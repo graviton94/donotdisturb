@@ -2097,6 +2097,8 @@ function evPop(short) {
   p.textContent = $t('event_p_bonus', short); p.classList.remove('go'); void p.offsetWidth; p.classList.add('go');
 }
 function play(o, quiet = false) {
+  AN.swipes++; if (!quiet) AN.manual++;
+  const waves = o.beats.filter(x => x.t === 'wave').length, lastLv = o.beats.filter(x => x.t === 'levelUp').pop();
   if (o.liveEventExtraP && o.liveEventExtraP !== '0') evPop(o.liveEventExtraPShort);
   if (plate.phase !== 'idle') finishPlate();
   boardBusy = true; busy = true;
@@ -2140,10 +2142,11 @@ function play(o, quiet = false) {
       after(t, () => { if (byId(d.id)) return; const r = mkRow(d, rowY(0) - 70 - rnd() * 20); r.a = 0; r.y.v = 260; board.splice(Math.min(slot, board.length), 0, r); layout(); if (!quiet) sfx.whoosh(); });
       t += .05 * sp;
     } else if (b.t === 'chainEnd') {
-      if (!quiet) track('chain', { k: b.chain || 0, bursts: b.bursts || 0, end: b.reason || '' });
+      if ((b.bursts || 0) >= 3) AN.phys3++;
+      if (Math.random() < .05) track('chain', { physical: b.bursts || 0, waves, k: b.chain || 0, end: b.reason || '', actor: quiet ? 'auto' : 'player', mode: chal ? 'challenge' : 'main', sample_rate: 20 });
       if (b.reason === 'spam') after(t + .05, () => say2($t('chain_end_spam'), 150, 22));
     } else if (b.t === 'spawned') arrivals.push(b.row.id);
-    else if (b.t === 'levelUp') { const lv = b.level; track('level_up', { level: lv }); after(t + .1, () => { say2($t('level_up', lv), 150, 28); phone('ui.levelup', .4); const o = opensAt(lv); if (o) after(.35, () => say(o, 182, 17, '#FFFFFF', '#9FE3FF', 1.8)); refreshGoal(true); }); }
+    else if (b.t === 'levelUp') { const lv = b.level; if (b === lastLv) { const hi = Math.max(lv, +localStorage.getItem('hiLv') || 0); localStorage.setItem('hiLv', String(hi)); track('level_up', { level: lv, highest: hi, mode: chal ? 'challenge' : 'main' }); } after(t + .1, () => { say2($t('level_up', lv), 150, 28); phone('ui.levelup', .4); const o = opensAt(lv); if (o) after(.35, () => say(o, 182, 17, '#FFFFFF', '#9FE3FF', 1.8)); refreshGoal(true); }); }
     else if (b.t === 'freeUpgrade') { const n = b.name, lv = b.level; after(t, () => say2($t('free_upgrade_to', n, lv), 150, 22)); }
   }
   window.__lastPlay = { beats: o.beats.map(b => b.t[0]).join(''), t: +t.toFixed(2), sp: +sp.toFixed(2) };  // QA: replay length
@@ -2990,6 +2993,7 @@ async function signIn(provider, b) {
   if (signingIn) return;  // one sign-in at a time: a second tap used to start a second Kakao/Google flow on top of the first
   signingIn = true; $('signing').classList.add('on');
   let r; try { r = await ask('signIn', provider); } finally { signingIn = false; $('signing').classList.remove('on'); }
+  track('login_result', { method: provider, outcome: r.ok ? r.reason || 'ok' : r.reason || 'fail' });
   if (!r.ok) { if (r.reason !== 'cancel' && r.reason !== 'busy') toast($t('sign_in_failed'), 'err'); return; }
   track('login', { method: provider });
   if (r.reason === 'conflict') {
@@ -3296,12 +3300,15 @@ async function sheetAct(x) {
   if (act === 'sync' && !armSync) { armSync = true; renderSheet(); sfx.snap(); return; }
   if (act === 'watchAd' && !P.bm.passActive) { if (!(await fakeAd(x.dataset.slot))) return; }
   const args = act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : {};
+  const firstApp = act === 'buy' && P.book && !P.book.collectedIds.includes(args.app), appTier = act === 'buy' ? (P.apps.find(a => a.id === args.app) || {}).tier : 0;
   const o = await api(act, args);
+  if (o.ok && firstApp) track('app_first_buy', { app: args.app, tier: appTier || 0, mode: 'main' });
+  if (o.ok && act === 'watchAd') track('ad_grant', { slot: args.slot, attempt_id: lastAdId, outcome: 'ok' });
   if (o.ok && act === 'claimBook') { const ms = (P.book && P.book.milestones || []).find(z => String(z.at) === String(args.at)); const r = ms ? ms.reward : {}; track('book_claim', { at: +args.at, pieces: r.pieces || 0, data: r.data || 0, vouchers: r.vouchers || 0 }); }
   if (o.ok && ACT_EVENT[act]) track(ACT_EVENT[act], { id: args.app || args.item || args.card || args.pack || args.kind || '', level: o.state ? o.state.level : 0 });
   if (act === 'buyBackup' && o.ok) { bkPop = x.dataset.item; sfx.unit(); buzz([20, 30, 40]); setTimeout(() => { bkPop = null; }, 700); }
   if ((act === 'reset' || act === 'sync') && o.ok) {
-    track(act, { amount: String(act === 'reset' ? P.state.backupFilesNow : P.gbNow), level: P.state.level }); const got = act === 'reset' ? P.state.backupFilesNow : P.gbNow; closeAll(); armSync = false; prestigeShow(act, got, o.state); }
+    track(act, { level: P.state.level, reward_log10: lg(act === 'reset' ? P.state.backupFilesNow : P.gbNow), active_ms: Math.round(AN.act) }); const got = act === 'reset' ? P.state.backupFilesNow : P.gbNow; closeAll(); armSync = false; prestigeShow(act, got, o.state); }
   afterAct(o, null, act);
 }
 async function offerDouble(total) {
@@ -3324,9 +3331,31 @@ async function offerDouble(total) {
 // Rewarded ad: the app's AdMob host when there is one (window.Game.showAd), else the 3-second stand-in for the browser
 const adWait = {};
 window.onAdResult = (id, earned, reason) => { const r = adWait[id]; delete adWait[id]; if (r) r(!!earned, reason); };
-const track = (name, params = {}) => { try { if (window.Game && window.Game.log) window.Game.log(name, JSON.stringify(params)); } catch (e) {} };
+// ---- analytics sessions (docs/balance/live-kpi.md): a session starts at the board and after 30 min in the background;
+// session_summary / economy_summary are checkpoints sent every time the app goes to the background (the last one per session counts)
+const AN = { sid: '', fgFrom: 0, fg: 0, act: 0, lastIn: 0, swipes: 0, manual: 0, phys3: 0, w0: -1, hidAt: 0 };
+const lg = v => { const l = L(v); return l > -Infinity ? +l.toFixed(3) : -1; };
+function anStart(trigger) {
+  Object.assign(AN, { sid: Math.random().toString(36).slice(2, 10), fgFrom: performance.now(), fg: 0, act: 0, swipes: 0, manual: 0, phys3: 0, w0: S ? lg(S.wallet) : -1 });
+  if (!localStorage.getItem('ft0')) localStorage.setItem('ft0', String(Date.now()));
+  track('game_session_start', { session_id: AN.sid, trigger });
+}
+function anCheckpoint() {
+  if (!AN.sid) return; const now = performance.now(); AN.fg += now - AN.fgFrom; AN.fgFrom = now;
+  track('session_summary', { session_id: AN.sid, foreground_ms: Math.round(AN.fg), active_ms: Math.round(AN.act), swipes: AN.swipes, profile: P && P.bm && P.bm.passActive ? 'pass' : 'free' });
+  track('economy_summary', { session_id: AN.sid, wallet_start_log10: AN.w0, wallet_end_log10: S ? lg(S.wallet) : -1, physical3: AN.phys3, manual_swipes: AN.manual, event_id: EV ? EV.id : '' });
+}
+addEventListener('pointerdown', () => { const n = performance.now(); AN.act += Math.min(5000, n - (AN.lastIn || n)); AN.lastIn = n; }, { passive: true });
+document.addEventListener('visibilitychange', () => {
+  if (!AN.sid) return;
+  if (document.hidden) { anCheckpoint(); AN.hidAt = Date.now(); AN.lastIn = 0; }
+  else if (Date.now() - AN.hidAt > 30 * 60000) anStart('resume'); else AN.fgFrom = performance.now();
+});
+const track = (name, params = {}) => { try { if (window.Game && window.Game.log) window.Game.log(name, JSON.stringify(params)); else (window.__trk || (window.__trk = [])).push([name, params]); } catch (e) {} };  // browser: kept for QA
+let lastAdId = '';
 function fakeAd(slot = '') {
-  if (window.Game && window.Game.showAd) return new Promise(res => { const id = 'ad' + Date.now(); track('ad_show', { slot });
+  lastAdId = 'ad-' + (slot || 'x') + '-' + Date.now();
+  if (window.Game && window.Game.showAd) return new Promise(res => { const id = lastAdId; track('ad_show', { slot, attempt_id: id });
     adWait[id] = (ok, reason) => { track(ok ? 'ad_reward' : 'ad_fail', { slot, code: reason || '' }); if (!ok && reason === 'loading') toast($t('loading_the_ad_tap_again'), 'err'); else if (!ok && reason === 'consent') toast($t('please_answer_the_ad_consent'), 'err'); res(ok); };
     window.Game.showAd(id); });
   return new Promise(res => { const ov = $('adov'); let n = 3; $('adt').textContent = n; ov.classList.add('on');
@@ -3413,7 +3442,7 @@ function bootAcct(a) {
   prog.stop(); sfx && ac && 0;
   await bootTitle();
   ac(); sfx.snap(); $('boot').classList.add('gone'); setTimeout(() => { $('boot').style.display = 'none'; }, 500);
-  started = true; idleT = 0; refreshGoal(true); BGM.start('main');
+  started = true; idleT = 0; refreshGoal(true); BGM.start('main'); anStart('launch');
   const fresh = st.swipes === 0 && st.level === 1 && !BOOTQ.has('noftue');
   if (FT.step < 9 && fresh) { autoOn = false; setTimeout(() => ftue('boot'), 600); }
   else { if (FT.step < 9) ftSave(9); afterGuide(); }
@@ -3481,7 +3510,7 @@ function coach({ rect, text, sub = '', finger = 'tap', step = '', place = 'below
     <div class="bub ${place}" style="${place === 'below' ? `top:${r.y + r.h + (finger === 'pull' ? 150 : 22)}px` : `top:${r.y - 22}px`}"><div class="bt"><span class="gi ${finger}">${GI[finger]}</span><b class="fit1">${text}</b></div>${sub ? `<span class="fit1">${sub}</span>` : ''}
       <div class="ft"><span class="st">${step}</span><button id="coach-skip">${$t('skip_guide')}</button></div></div>`;
   el.classList.add('on'); fitLines(el);
-  $('coach-skip').onclick = () => { el.classList.remove('on'); if (FT.step < 9) ftEnd(); };
+  $('coach-skip').onclick = () => { el.classList.remove('on'); if (FT.step < 9) ftEnd('skip'); };
 }
 
 
@@ -3604,7 +3633,7 @@ const FT = { step: +(localStorage.getItem('ftue') || 0) };  // 0 = not started, 
 let heldOffline = null;
 const ftSave = n => { FT.step = n; localStorage.setItem('ftue', n); track('ftue_step', { step: n }); };
 const ftOff = () => $('coach').classList.remove('on');
-const ftEnd = () => { const was = FT.step; ftSave(9); ftOff(); autoOn = !/[?&]auto=0/.test(location.search); if (was < 9 && started) afterGuide(); };
+const ftEnd = (outcome = 'done') => { const was = FT.step; if (was < 9) track('ftue_exit', { outcome, step: was, elapsed_ms: Date.now() - (+localStorage.getItem('ft0') || Date.now()) }); ftSave(9); ftOff(); autoOn = !/[?&]auto=0/.test(location.search); if (was < 9 && started) afterGuide(); };
 // the guide owns the screen: a blocked action re-shows what to do now
 function ftNudge() { sfx.snap(); toast(FT.step <= 2 ? $t('ft_nudge_swipe') : FT.step < 6 ? $t('ft_nudge_shop') : $t('ft_auto_title'), 'info'); }
 // first screen of the guide: what the game is, in one card
@@ -3644,7 +3673,7 @@ async function ftue(ev, arg) {
 
 // back from away: the app paid the time away (AwayClock) and hands the result here
 window.onOffline = o => {
-  track('offline_return', { away_min: Math.round((o.awayMs || 0) / 60000), paid: o.paidShort || '0' });
+  track('offline_paid', { away_ms: o.awayMs || 0, eligible_ms: o.eligibleMs || o.awayMs || 0, paid_log10: lg(o.paid || '0'), bonus_bp: o.bonusBp || 0 });
   if (!started || FT.step < 9) { heldOffline = o; return; }  // shown after the title and the guide
   if (L(o.paid) > -Infinity) { addWallet(L(o.paid)); showReturn(o); phone('ui.bonus', .4); }
   applyState(o.state); reconcile(o.state);

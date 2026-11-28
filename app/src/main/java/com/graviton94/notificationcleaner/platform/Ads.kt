@@ -72,7 +72,7 @@ class Ads(private val activity: Activity) {
     }
 
     /** Shows the loaded ad. [done] gets true only when the reward was earned; false if none was ready or it failed. */
-    fun show(done: (earned: Boolean, reason: String) -> Unit) = main.post {
+    fun show(onImpression: () -> Unit = {}, done: (earned: Boolean, reason: String) -> Unit) = main.post {
         val a = ad
         if (a == null) { load(); done(false, if (started.get()) "loading" else "consent"); return@post }
         ad = null
@@ -80,6 +80,7 @@ class Ads(private val activity: Activity) {
         a.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() { done(earned, if (earned) "ok" else "closed"); load() }
             override fun onAdFailedToShowFullScreenContent(e: AdError) { done(false, "show"); load() }
+            override fun onAdImpression() = onImpression()
         }
         a.show(activity) { earned = true }
     }

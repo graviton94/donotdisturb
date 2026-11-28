@@ -142,7 +142,12 @@ class GameBridge(private val context: Context) {
             else -> return false
         }
         save()
-        runCatching { JSONObject(out).optBoolean("ok", false) }.getOrDefault(false)
+        val ok = runCatching { JSONObject(out).optBoolean("ok", false) }.getOrDefault(false)
+        // purchase_granted: verified and saved by the core; first = this install's first successful grant
+        val first = ok && !prefs.getBoolean("paidOnce", false)
+        if (first) prefs.edit().putBoolean("paidOnce", true).apply()
+        Telemetry.event("purchase_granted", JSONObject().put("product", p.coreId).put("outcome", if (ok) "ok" else "refused").put("first", first).put("renewal", false).toString())
+        ok
     }
 
     /** {ready, prices: {playId: "₩5,500"}} — the page shows store prices when billing is up. */
@@ -295,7 +300,9 @@ class GameBridge(private val context: Context) {
     fun showAd(id: String) {
         val q = JSONObject.quote(id)
         val a = ads ?: return run { js?.invoke("window.onAdResult && window.onAdResult($q, false, 'none')") }
-        a.show { earned, reason ->
+        // ad_impression comes from the SDK's own callback; the attempt id is 'ad-<slot>-<time>' from the page
+        val slot = id.split('-').getOrNull(1) ?: ""
+        a.show({ Telemetry.event("ad_impression", JSONObject().put("slot", slot).put("attempt_id", id).toString()) }) { earned, reason ->
             if (earned) synchronized(lock) { adRewards.add("ad-" + java.util.UUID.randomUUID()) }
             js?.invoke("window.onAdResult && window.onAdResult($q, $earned, ${JSONObject.quote(reason)})")
         }

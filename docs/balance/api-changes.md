@@ -300,3 +300,23 @@ Firestore 동기화에서 쓰는 저장 데이터는 `SaveCodec` JSON 버전 1�
 
 [코어 API 원본](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt)
 - **이벤트 표시(화면, 11-28)**: `snapshot().liveEvent`가 있으면 판 아래쪽에 배너(제목, 규칙과 가산 %, 종료까지 남은 시간)를 띄운다. 스와이프 응답의 `liveEventExtraP`가 0이 아니면 배너 위에 "이벤트 +N P" 칩이 잠깐 뜬다. 제목·규칙 문구는 화면 키(`event_chain_week` 등)를 쓰고 코어의 `title`은 쓰지 않는다. 개발 서버 `/api/tune?json=…`로 원격 값을 넣어 볼 수 있다.
+
+## v1.6 분석 이벤트 — 화면·플랫폼 구현 (11-28)
+`live-kpi.md` 요청 목록을 넣었다. 웹은 `track()` → `GameBridge.log` → Firebase Analytics, 네이티브는 `Telemetry.event`.
+
+| 이벤트 | 보내는 곳 | 파라미터 | 비고 |
+|---|---|---|---|
+| `game_session_start` | 웹 | `session_id, trigger(launch/resume)` | 본게임 시작, 백그라운드 30분 넘으면 `resume`으로 새 세션 |
+| `session_summary` | 웹 | `session_id, foreground_ms, active_ms, swipes, profile(free/pass)` | 백그라운드로 갈 때마다 체크포인트. 세션별 마지막 값이 최종 |
+| `economy_summary` | 웹 | `session_id, wallet_start_log10, wallet_end_log10, physical3, manual_swipes, event_id` | **요청과 다름**: 활성·오프라인·잘린 P 분리는 화면이 알 수 없어 지갑 시작·끝 로그로 대신했다. 분리가 필요하면 코어가 세션 누계를 snapshot에 내줘야 한다. `tuning_revision`도 아직 없다. |
+| `ftue_exit` | 웹 | `outcome(done/skip), step, elapsed_ms` | 첫 실행 시각부터 |
+| `level_up` | 웹 | `level, highest, mode` | 한 번의 스와이프에서 여러 단계 올라도 마지막 값 1회 |
+| `app_first_buy` | 웹 | `app, tier, mode` | 도감 `collectedIds`에 없던 앱을 산 때 |
+| `reset`, `sync` | 웹 | `level, reward_log10, active_ms` | **요청과 다름**: `lifetime_log10`는 snapshot에 없어 뺐다 |
+| `chain` | 웹 | `physical, waves, k, end, actor(player/auto), mode, sample_rate(20)` | 1/20 표집 |
+| `offline_paid` | 웹 | `away_ms, eligible_ms, paid_log10, bonus_bp` | `eligible_ms`·`bonus_bp`는 코어 응답에 있으면 그 값, 없으면 부재 시간·0 |
+| `ad_show` / `ad_impression` / `ad_grant` | 웹 / 네이티브 / 웹 | `slot, attempt_id` / `slot, attempt_id` / `slot, attempt_id, outcome` | `attempt_id = ad-<slot>-<시각>`, 노출은 AdMob `onAdImpression` |
+| `purchase_granted` | 네이티브 | `product, outcome, first, renewal` | 코어 지급·저장 뒤. `first`는 이 설치의 첫 성공 지급. 갱신 구분은 아직 `false` 고정 |
+| `login_result` | 웹 | `method, outcome` | 기존 `login`(성공)과 함께 |
+| `book_claim` / `weekly_grant` | 웹 | `at, pieces, data, vouchers` / `tier, pieces` | 지급 성공 뒤 1회 |
+| `event_seen` | 웹 | `id` | 이벤트 배너를 처음 띄울 때 |
