@@ -51,7 +51,7 @@ def checkpoints(path, out):
                                round((float(row["cumulative_log10"]) - float(daily[day - 29]["cumulative_log10"])) / 28, 5),
                                sum(float(b["cumulative_log10"]) - float(a["cumulative_log10"]) < .001
                                    for a, b in zip(daily[day - 29:day - 1], last30)),
-                               max(int(r["days_since_new_digit"]) for r in last30)])
+                               max(int(r["days_since_new_digit"]) for r in last30), row.get("all_time_peak_app_rank")])
             for kind in ("reset", "sync"):
                 series = [r["interval_active_minutes"] for r in runs
                           if r["kind"] == kind and day - 28 < float(r["day"]) <= day and r["interval_active_minutes"]]
@@ -70,7 +70,7 @@ def checkpoints(path, out):
                 goals.append([profile, seed, day, axis, len(values), percentile(values, .5), percentile(values, .9)])
     write(out / "checkpoints.csv", ["profile", "seed", "day", "highest", "current_max_app_rank", "achievement_rank",
           "p_digits", "resets", "syncs", "lifetime_gb", "last_28_daily_log10_gain", "last_28_near_flat_days",
-          "last_28_longest_digit_gap"], milestones)
+          "last_28_longest_digit_gap", "all_time_peak_app_rank"], milestones)
     write(out / "cadence.csv", ["profile", "seed", "day", "kind", "pairs", "p50_active_minutes", "p90_active_minutes"], cadence)
     write(out / "goal-times.csv", ["profile", "seed", "day", "axis", "pairs", "p50_minutes", "p90_minutes"], goals)
 
