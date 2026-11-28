@@ -148,6 +148,8 @@ data class GameState(
     val rideBoost: Boolean = false,
     /** 와이: stacks this run (+2% to social apps each, max 15). */
     val whyStacks: Int = 0,
+    /** First-run price cohort locked at entry. Null is the default price. */
+    val openingUpgradeScalePermille: Int? = null,
 ) {
     fun assist(a: Assist): Int = assists[a] ?: 0
 }
@@ -243,6 +245,7 @@ data class OfflineSettlement(
     val paid: BigInteger,
     val basePaid: BigInteger,
     val bonus: OfflineBonusStatus,
+    val liveEventExtra: BigInteger = ZERO,
 )
 
 class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning()) {
@@ -464,6 +467,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             energy = rules.energyCap + 2 * backup.lv(BackupItem.Battery),
             wallet = BigInteger.valueOf(1_250L * backup.lv(BackupItem.StartFunds)),
             rng = seed, nextId = rows.size + 1L, backup = backup,
+            openingUpgradeScalePermille = tuning.openingUpgradeScalePermille.takeIf { firstRun(backup) && it != 1_000 },
         )
         return s
     }
@@ -481,7 +485,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             legacyAppUnlockLevel = legacyAppUnlockLevel(s),
             cloud = s.backup.cloud.let { c -> if (files > 0 && Catalog.packs.isNotEmpty()) c.copy(packResets = c.packResets + 1) else c }
                 .let { c -> c.copy(account = s.rememberCollection().account.copy(backupBoost = false)) },
-        )).copy(nextOverloadAt = s.nextOverloadAt, nextMajorEventAt = s.nextMajorEventAt, previousMajorEvent = s.previousMajorEvent)
+        )).copy(
+            nextOverloadAt = s.nextOverloadAt, nextMajorEventAt = s.nextMajorEventAt,
+            previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
+        )
     }
 
     /** Backup shop price after 클라우드 할인. */
@@ -532,7 +539,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         )
         return newGame(now, s.rng, Backup(bestLevel = maxOf(s.backup.bestLevel, s.level), cloud = cloud,
             legacyAppUnlockLevel = legacyAppUnlockLevel(s)))
-            .copy(nextOverloadAt = s.nextOverloadAt, nextMajorEventAt = s.nextMajorEventAt, previousMajorEvent = s.previousMajorEvent)
+            .copy(
+                nextOverloadAt = s.nextOverloadAt, nextMajorEventAt = s.nextMajorEventAt,
+                previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
+            )
     }
 
     /** A cloud item can be bought now: below max, enough syncs; pack items open one level per 3 resets after the update. */
@@ -1197,9 +1207,18 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun offlineCapMs(s: GameState): Long =
         (rules.step(rules.offlineCapSteps, s.level) + s.backup.lv(BackupItem.Offline) + s.backup.cloud.lv(CloudItem.CloudOffline)) * 3_600_000L
+    private fun veteran(s: GameState) = maxOf(s.level, s.backup.bestLevel) >= LiveTuning.VETERAN_LEVEL
+
+    private fun baseOfflinePercent(delta: Int) = (rules.offlineEfficiencyPercent + delta).coerceAtLeast(0)
+
+    fun offlineEventDelta(s: GameState, now: Long): Int =
+        if (veteran(s) && tuning.eventAt(now)?.event == LiveEvent.ReturnWeekend) {
+            baseOfflinePercent(1) - baseOfflinePercent(tuning.veteranOfflinePercentDelta)
+        } else 0
+
     fun offlinePercent(s: GameState): Int {
-        val veteranDelta = if (maxOf(s.level, s.backup.bestLevel) >= 124) tuning.veteranOfflinePercentDelta else 0
-        return (rules.offlineEfficiencyPercent + veteranDelta).coerceAtLeast(0) + 2 * s.backup.lv(BackupItem.Offline)
+        val veteranDelta = if (veteran(s)) tuning.veteranOfflinePercentDelta else 0
+        return baseOfflinePercent(veteranDelta) + 2 * s.backup.lv(BackupItem.Offline)
     }
 
     /** Eligibility at return time. A watched ad and a pass share one reward; Ultra multiplies that payout. */
@@ -1236,7 +1255,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val boosted = if (until <= 0L || sub >= rules.overclockPermille) 0L else maxOf(0L, minOf(now, until) - from)
         val effective = minOf(awayMs, offlineCapMs(s)) * sub / 1_000 + boosted * (rules.overclockPermille - 1_000) / 1_000
         val minutes = BigInteger.valueOf(effective / 60_000)
-        val pct = BigInteger.valueOf(offlinePercent(s).toLong())
+        val ordinaryPercent = offlinePercent(s)
+        val extraPercent = offlineEventDelta(s, now)
+        val pct = BigInteger.valueOf((ordinaryPercent + extraPercent).toLong())
         val income = s.earnRate * minutes * pct * BigInteger.valueOf(rules.offlineAutoPermille.toLong())
         val bonus = offlineBonus(s, now)
         val cap = jackpotRoom(s, (rules.offlineLevelCap * sub / 1_000).toInt())
@@ -1248,7 +1269,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val level = maxOf(s.level, rules.levelFor(runEarned, s.backup.lv(BackupItem.FastBoot)))
         val next = fillDeck(tick(s, now).copy(wallet = s.wallet + p, runEarned = runEarned, level = level, lastSwipeAt = 0,
             returnBurst = true, returnSwipes = 3, nightSwipes = if (Math.floorMod(now / 3_600_000L + 9, 24L) !in 7..21) 3 else 0))  // KST 22~7시
-        return OfflineSettlement(next, p, basePaid, bonus)
+        val extra = if (extraPercent == 0) ZERO else {
+            val ordinaryIncome = s.earnRate * minutes * BigInteger.valueOf(ordinaryPercent.toLong()) *
+                BigInteger.valueOf(rules.offlineAutoPermille.toLong())
+            val ordinaryPaid = (ordinaryIncome * BigInteger.valueOf(multiplier.toLong()) /
+                BigInteger.valueOf(100_000_000)).min(cap)
+            p - ordinaryPaid
+        }
+        return OfflineSettlement(next, p, basePaid, bonus, extra)
     }
 
     // Targeting ------------------------------------------------------------------------------
@@ -1322,13 +1350,21 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return if (s.saleNext) p / BigInteger.TWO else p
     }
 
-    private fun firstRun(s: GameState) = s.backup.bestLevel < rules.resetLevel && s.backup.resets == 0 && s.backup.cloud.syncs == 0
+    private fun firstRun(s: GameState) = firstRun(s.backup)
+
+    private fun firstRun(backup: Backup) =
+        backup.bestLevel < rules.resetLevel && backup.resets == 0 && backup.cloud.syncs == 0
 
     /** Upgrade price after 글린츠츠 (업무 −10%) and 페이팔팔 (금융 −10%). */
     fun upgradePrice(s: GameState, appId: String): BigInteger {
         val app = Catalog.app(appId)
         val rank = s.appLevels[appId] ?: 1
         var p = rules.upgradePrice(app, rank)
+        val openingScale = s.openingUpgradeScalePermille
+        if (openingScale == LiveTuning.OPENING_PILOT_PERMILLE && firstRun(s) && appId == "memo" && rank == 1) {
+            p = ((p * BigInteger.valueOf(openingScale.toLong()) + BigInteger.valueOf(500)) /
+                BigInteger.valueOf(1_000)).max(BigInteger.ONE)
+        }
         if (rules.firstRunRankPricePermille != 1_000 && firstRun(s) && s.level >= 8 && app.tier <= 2 && rank < 25)
             p = (p * BigInteger.valueOf(rules.firstRunRankPricePermille.toLong()) / BigInteger.valueOf(1_000)).max(BigInteger.ONE)
         if ((on(s, "glints") && app.category == Category.Work) || (on(s, "paypal") && app.category == Category.Money)) p = p * BigInteger.valueOf(9) / BigInteger.TEN

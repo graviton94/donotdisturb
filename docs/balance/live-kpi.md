@@ -39,3 +39,23 @@
 광고형 코호트의 광고 가속은 일괄 평균에서 인과 효과로 해석하지 않는다. 무광고·광고형의 활성 시간과 최고 도달 수준을 맞춰 경보를 본다. 롤아웃 시점은 앱 버전·콘텐츠 팩·튜닝 리비전으로 분리한다.
 
 [화면 이벤트 원본](../../tools/game-page/game.tpl.html) · [Firebase Analytics 브리지](../../app/src/main/java/com/graviton94/notificationcleaner/platform/Telemetry.kt) · [출시 기준선](LAUNCH-V15-REPORT.md)
+
+## v1.7 BigQuery
+
+[실행 SQL과 첫 주 대응표](kpi-sql/README.md)를 사용한다. 위치와 출력 열·경보 표본은 각 파일 머리에 있다. 초기 진행 경보는 첫 10분 p90 60초, 10~30분 p90 180초를 쓴다. 이는 출시 기준 16개와 별도의 라이브 지표다.
+
+화면의 기존 `level_up`, `chain`, `buy_*`, `reset`, `sync`, `offline_return`, `challenge_end`는 병합된 버전에서 확인했다. 다음 값은 조회에 필요한 계약이다.
+
+| 이벤트 | SQL에 필요한 값 |
+|---|---|
+| `level_up`, `app_first_buy` | 기존 `level,highest,mode` / `app,tier,mode`에 `session_id`와 단조 증가 `foreground_elapsed_ms`를 추가한다. `mode`는 `normal` 또는 `challenge`. 같은 정산에서 여러 레벨이 오르면 시각은 공유하고 `highest`는 최종 최고치다. 스와이프 외 복귀·보상 정산에서 레벨이 올랐을 때도 발행한다. |
+| `game_session_start`, `session_summary` | 같은 임의 `session_id`를 사용한다. `foreground_ms`는 배경 시간을 뺀 누적 화면 시간이며 `active_ms`는 그 안에서의 실제 입력/플레이 시간이다. 요약 갱신은 누적값이다. `profile`은 `free`, `ads`, `pass`, `spend30`, `spend100`이다. |
+| `chain` | `physical`, `waves`, `k`, `end`, `actor`, `mode`, `sample_rate`에 당시 `profile`을 추가한다. 일반 수동 스와이프의 성공 응답 전부를 결과와 독립적으로 1/20 표집한다. 물리 폭발이 0인 입력도 표본 후보에 포함한다. `actor`는 `player` 또는 `auto`, `sample_rate`는 0.05 같은 실제 표집 확률이다. 화면의 `chainEnd` 비트만 보내면 분모를 구성할 수 없다. |
+| `ftue_exit` | `outcome`은 `completed` 또는 `skipped`. 가이드 단계 9는 화면 종료 공통 상태다. |
+| `purchase_granted` | 지급 저장 성공 `outcome=granted`, 첫 실제 구매 `first=1`, 갱신 아님 `renewal=0`. 복원은 `outcome=restored`로 분리한다. |
+| `ad_impression`, `ad_grant` | 노출 콜백부터 저장 확인까지 동일한 로컬용 `attempt_id`. 지급 성공 `outcome=granted`. |
+| `content_unlock` | 진행 위험 분석용 추가 이벤트다. 영구 진전마다 `id,kind,mode`를 보낸다. 같은 ID는 설치 안에서 한 번으로 집계한다. 앱·카드·덱 슬롯·판/백업 상점의 실제 해금을 포함한다. |
+| `cosmetic_exchange` | 교환 저장 후 `id,kind,cost,pieces_after,first`를 발행한다. 첫 교환 여부는 저장 전 보유권으로 판정한다. |
+| `economy_summary` | 비교군 식별을 위해 `opening_upgrade_scale_permille`을 추가한다. **세이브에 잠긴 가격**을 보고하며 현재 RC 응답의 후보값과 구분한다. |
+
+기존 요청의 나머지 이벤트와 파라미터도 적용한다. 출시 첫 주에는 쿼리 경보와 필드 누락률을 함께 확인하고 실제 분석 데이터에 연결되기 전에는 라이브 값을 미관측으로 표시한다.

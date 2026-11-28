@@ -129,7 +129,7 @@ data class Account(
     /** Today's mission progress (Meta.kt), reset when [missionProgressDay] changes. */
     val missionProgress: Map<String, Long> = emptyMap(),
     val missionProgressDay: Long = -1,
-    /** 꾸미기 조각 from achievements and the daily challenge: 10 = one free cosmetic. */
+    /** Exchange currency from collection, challenges, achievements and weekly rankings. */
     val pieces: Int = 0,
     val collectedApps: Set<String> = emptySet(),
     val claimedBook: Set<Int> = emptySet(),
@@ -171,6 +171,10 @@ data class Account(
     val rookieClaimDay: Long = -1,
     /** Store products already bought once (first purchase pays double). */
     val firstBuys: Set<String> = emptySet(),
+    val ownedCosmetics: Set<String> = emptySet(),
+    val equippedCosmetics: Map<String, String> = emptyMap(),
+    /** A fingerprint of the authenticated save owner. Never store the external account identifier. */
+    val weeklyOwnerKey: String? = null,
 ) {
     fun stars(appId: String) = premium[appId] ?: 0
 }

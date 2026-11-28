@@ -1,0 +1,112 @@
+diff --git a/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt b/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt
+index baec658..7664e33 100644
+--- a/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt
++++ b/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt
+@@ -1357,7 +1357,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
+         val rank = s.appLevels[appId] ?: 1
+         var p = rules.upgradePrice(app, rank)
+         val openingScale = s.openingUpgradeScalePermille
+-        if (openingScale != null && openingScale < 1_000 && firstRun(s) && app.tier <= 2 && rank < 25) {
++        if (openingScale != null && openingScale < 1_000 && firstRun(s) && rank == rules.openingProbeRank &&
++            (app.id == rules.openingProbeApp || (rules.openingProbeApp == "starter" && app.id in Catalog.starter))) {
+             p = ((p * BigInteger.valueOf(openingScale.toLong()) + BigInteger.valueOf(500)) /
+                 BigInteger.valueOf(1_000)).max(BigInteger.ONE)
+         }
+diff --git a/core/src/main/kotlin/com/graviton94/notificationcleaner/core/LiveTuning.kt b/core/src/main/kotlin/com/graviton94/notificationcleaner/core/LiveTuning.kt
+index af1c75a..6abfc3a 100644
+--- a/core/src/main/kotlin/com/graviton94/notificationcleaner/core/LiveTuning.kt
++++ b/core/src/main/kotlin/com/graviton94/notificationcleaner/core/LiveTuning.kt
+@@ -53,7 +53,7 @@ data class LiveTuning(
+
+     companion object {
+         internal const val VETERAN_LEVEL = 124
+-        val OPENING_UPGRADE_RANGE = 975..1_000
++        val OPENING_UPGRADE_RANGE = 900..1_000
+         /** A fetched document replaces the last one. Each invalid or absent field falls back independently. */
+         fun parse(json: String): LiveTuning {
+             val root = runCatching { Json.parseToJsonElement(json) }.getOrNull() as? JsonObject ?: return LiveTuning()
+diff --git a/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Rules.kt b/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Rules.kt
+index fcc4404..0b8151b 100644
+--- a/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Rules.kt
++++ b/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Rules.kt
+@@ -148,6 +148,8 @@ data class RuleSet(
+     /** Candidate onboarding prices. Neutral values preserve the launch economy. */
+     val firstRunTier2PricePermille: Int = 1_000,
+     val firstRunRankPricePermille: Int = 1_000,
++    val openingProbeRank: Int = 1,
++    val openingProbeApp: String = "starter",
+     val firstRunEarlyPro: Boolean = false,
+     val appPriceTierRatio: Long = 60,
+     val appPriceOrderPermille: List<Int> = listOf(1_000, 1_600, 2_500, 4_000, 6_300, 10_000),
+diff --git a/tools/economy-sim/src/main/kotlin/Daily.kt b/tools/economy-sim/src/main/kotlin/Daily.kt
+index c87c37f..63412c4 100644
+--- a/tools/economy-sim/src/main/kotlin/Daily.kt
++++ b/tools/economy-sim/src/main/kotlin/Daily.kt
+@@ -45,6 +45,8 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
+             "overloadMinIntervalMs" -> r.copy(overloadMinIntervalMs = v.toLong())
+             "majorEventCooldownMs" -> r.copy(majorEventCooldownMs = v.toLong())
+             "resetLevel" -> r.copy(resetLevel = v.toInt())
++            "openingProbeRank" -> r.copy(openingProbeRank = v.toInt())
++            "openingProbeApp" -> r.copy(openingProbeApp = v)
+             "secondEventSlotResets" -> r.copy(secondEventSlotResets = v.toInt())
+             "syncLevel" -> r.copy(syncLevel = v.toInt())
+             "gaugePerMerge" -> r.copy(gaugePerMerge = v.toInt())
+diff --git a/tools/economy-sim/src/main/kotlin/EconomySim.kt b/tools/economy-sim/src/main/kotlin/EconomySim.kt
+index c2d496d..6585564 100644
+--- a/tools/economy-sim/src/main/kotlin/EconomySim.kt
++++ b/tools/economy-sim/src/main/kotlin/EconomySim.kt
+@@ -193,6 +193,7 @@ fun p50(xs: List<Double>) = pct(xs, .5)
+ fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
+
+ fun main(args: Array<String>) {
++    if (args.firstOrNull() == "opening-prefix") return openingPrefix()
+     if (args.firstOrNull() == "live-ops") {
+         val seeds = args.getOrNull(4)?.split(',')?.map(String::toInt) ?: (1..args[2].toInt()).toList()
+         return liveOperationsAudit(java.io.File(args[1]), seeds, args.getOrNull(3)?.toInt() ?: 84)
+diff --git a/tools/economy-sim/src/main/kotlin/OpeningPrefix.kt b/tools/economy-sim/src/main/kotlin/OpeningPrefix.kt
+new file mode 100644
+index 0000000..f4d04ee
+--- /dev/null
++++ b/tools/economy-sim/src/main/kotlin/OpeningPrefix.kt
+@@ -0,0 +1,41 @@
++import com.graviton94.notificationcleaner.core.*
++import java.security.MessageDigest
++
++private class ResetCheckpoint(val line: String) : RuntimeException(null, null, false, false)
++
++private class OpeningCheckpoint : DailyAudit {
++    override val throughDay = 3
++    private var input = Actor.Player
++    private var physical = 0
++    private var manual = 0
++
++    override fun input(actor: Actor) { input = actor }
++
++    override fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long) {
++        if (input != Actor.Player) return
++        manual++
++        if (outcome.beats.count { it is Beat.Burst } >= 3) physical++
++    }
++    override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) {
++        val saved = SaveCodec.encode(after.copy(openingUpgradeScalePermille = null))
++        val hash = MessageDigest.getInstance("SHA-256").digest(saved.toByteArray()).joinToString("") { "%02x".format(it) }
++        throw ResetCheckpoint("$now,$kind,$hash,$manual,$physical")
++    }
++    override fun endDay(day: Int, state: GameState) = Unit
++}
++
++fun openingPrefix() {
++    check(screenOnly)
++    val pairs = profilesFor("all").flatMap { p -> (1..8).map { p to it } }
++    val rows = pairs.parallelStream().map { (p, seed) ->
++        val checkpoint = try {
++            playDays(seed.toLong(), 3, DayPlan(), resets = true, payer = p.payer, slots = p.slots, audit = OpeningCheckpoint())
++            "missing"
++        } catch (e: ResetCheckpoint) {
++            e.line
++        }
++        "${p.payer},$seed,$checkpoint"
++    }.toList()
++    println("profile,seed,reset_at,prestige,normalized_state_sha256,manual,physical3")
++    rows.forEach(::println)
++}

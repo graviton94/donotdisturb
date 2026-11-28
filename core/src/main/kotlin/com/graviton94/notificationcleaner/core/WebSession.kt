@@ -24,10 +24,19 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     val engine: Engine get() = if (home == null) mainEngine else challengeEngine
     private val meta = Meta(challengeEngine)
     val shop = Shop(challengeEngine)
+    private var openingPricePending = state == null
     var state: GameState = installed(engine.restoreBoard(state ?: engine.newGame(now, now)).rememberCollection().migrateRewardClaims(now).expireRewardClaims(now), now)
         private set
 
+    // The Android host applies cached tuning before the first board is shown.
+    private fun lockOpeningPrice() {
+        if (!openingPricePending) return
+        state = state.copy(openingUpgradeScalePermille = mainEngine.tuning.openingUpgradeScalePermille.takeIf { it != 1_000 })
+        openingPricePending = false
+    }
+
     private fun tick(now: Long): GameState {
+        lockOpeningPrice()
         state = shop.claimPassDaily(engine.tick(state, now).expireRewardClaims(now), now)
         return state
     }
@@ -42,11 +51,38 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     fun claimBook(at: Int, now: Long = System.currentTimeMillis()): String =
         act(now) { if (home != null) it else CollectionRewards.claimBook(it, at, shop) ?: it }
 
-    /** Trusted host entry point for a verified server settlement. Never expose it as a WebView action. */
-    fun grantWeekly(claimId: String, tier: String, now: Long = System.currentTimeMillis()): String {
+    fun buyCosmetic(id: String, now: Long = System.currentTimeMillis()): String =
+        act(now) { if (home != null) it else Cosmetics.buy(it, id) ?: it }
+
+    fun equipCosmetic(id: String, now: Long = System.currentTimeMillis()): String =
+        act(now) { if (home != null) it else Cosmetics.equip(it, id) ?: it }
+
+    private var weeklyOwner: String? = null
+
+    /** After the host has selected the authenticated account's save. Null unbinds on sign-out. */
+    fun bindWeeklyAccount(accountUid: String?): Boolean {
+        weeklyOwner = null
+        if (accountUid == null) return true
+        if (accountUid.isBlank()) return false
+        val key = rewardKey(accountUid)
+        val save = home ?: state
+        val previous = save.account.weeklyOwnerKey
+        if (previous != null && previous != key) return false
+        if (previous == null) {
+            val bound = save.withAccount { it.copy(weeklyOwnerKey = key) }
+            if (home == null) state = bound else home = bound
+        }
+        weeklyOwner = key
+        return true
+    }
+
+    /** Trusted host entry point. Supply the UID captured before fetching the verified server result. */
+    fun grantWeekly(claimId: String, tier: String, now: Long = System.currentTimeMillis(), accountUid: String? = null): String {
+        val owner = accountUid?.let(::rewardKey)
+        if (owner == null || owner != weeklyOwner) return "{\"ok\":false}"
         val parked = home
-        if (parked == null) return act(now) { CollectionRewards.grantWeekly(it, claimId, tier, shop) ?: it }
-        val granted = CollectionRewards.grantWeekly(parked, claimId, tier, shop)
+        if (parked == null) return act(now) { CollectionRewards.grantWeekly(it, claimId, tier, owner, shop) ?: it }
+        val granted = CollectionRewards.grantWeekly(parked, claimId, tier, owner, shop)
         if (granted != null) home = granted
         return buildJsonObject { put("ok", granted != null); put("state", snap(state, now)) }.toString()
     }
@@ -78,6 +114,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
 
     /** Away time → offline pay (the host measures the time with [AwayClock]). */
     fun offline(awayMs: Long, now: Long): String {
+        lockOpeningPrice()
         val away = awayMs.coerceAtLeast(0)
         val cap = engine.offlineCapMs(state)
         val settlement = engine.settleOfflineWithBonus(state, away, now)
@@ -90,6 +127,10 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("basePaid", big(settlement.basePaid))
             put("basePaidShort", short(settlement.basePaid))
             put("awayMs", away)
+            if (engine.tuning.eventAt(now)?.event == LiveEvent.ReturnWeekend) {
+                put("liveEventExtraP", big(settlement.liveEventExtra))
+                put("liveEventExtraPShort", short(settlement.liveEventExtra))
+            }
             put("offlineCapMs", cap)
             put("baseOfflineCapMs", cap)
             put("exExtraEligibleMs", 0)
@@ -361,6 +402,18 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                     }
                 }
             }
+            putJsonObject("cosmetics") {
+                put("pieces", book.account.pieces)
+                putJsonArray("items") {
+                    Cosmetics.items.forEach { item ->
+                        add(buildJsonObject {
+                            put("id", item.id); put("kind", item.kind.id); put("cost", item.cost)
+                            put("owned", item.id in book.account.ownedCosmetics)
+                            put("equipped", book.account.equippedCosmetics[item.kind.id] == item.id)
+                        })
+                    }
+                }
+            }
             put("levelProgress", progress)
             put("nextLevelP", big(hi))
             put("bestChain", s.bestChain)
@@ -487,6 +540,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
 
     /** Uses a key and swaps in today's board for 60 seconds. */
     fun challengeStart(now: Long): String {
+        lockOpeningPrice()
         if (home != null) return buildJsonObject { put("ok", false); put("reason", "active") }.toString()
         val (used, board) = meta.startChallenge(engine.tick(state, now), now) ?: return buildJsonObject { put("ok", false); put("reason", "keys") }.toString()
         home = used; state = board; challengeEnds = now + 60_000
@@ -546,11 +600,21 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     }
 
     private fun snap(s: GameState, now: Long): JsonObject = buildJsonObject {
+        val main = home ?: s
+        put("openingUpgradeScalePermille", main.openingUpgradeScalePermille ?: 1_000)
+        val cosmetics = main.account.equippedCosmetics
+        if (cosmetics.isNotEmpty()) putJsonObject("cosmeticLoadout") {
+            cosmetics.forEach { (kind, id) -> put(kind, id) }
+        }
         engine.tuning.eventAt(now)?.let { e ->
             putJsonObject("liveEvent") {
                 put("id", e.event.id); put("title", e.event.title)
                 put("startsAt", e.startAt); put("endsAt", e.endAt); put("leftMs", e.endAt - now)
                 put("bonusBp", engine.tuning.bonusBasisPoints(e.event))
+                if (e.event == LiveEvent.ReturnWeekend) {
+                    put("offlineEfficiencyDeltaPercent", engine.offlineEventDelta(s, now))
+                    put("minHighestLevel", LiveTuning.VETERAN_LEVEL)
+                }
             }
         }
         put("offlineBonus", bonusJson(engine.offlineBonus(s, now)))

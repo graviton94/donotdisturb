@@ -1,0 +1,13 @@
+diff --git a/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt b/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt
+index baec658..5b9641c 100644
+--- a/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt
++++ b/core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt
+@@ -1357,7 +1357,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
+         val rank = s.appLevels[appId] ?: 1
+         var p = rules.upgradePrice(app, rank)
+         val openingScale = s.openingUpgradeScalePermille
+-        if (openingScale != null && openingScale < 1_000 && firstRun(s) && app.tier <= 2 && rank < 25) {
++        if (openingScale != null && openingScale < 1_000 && firstRun(s) && app.tier == 1 && rank < 10) {
+             p = ((p * BigInteger.valueOf(openingScale.toLong()) + BigInteger.valueOf(500)) /
+                 BigInteger.valueOf(1_000)).max(BigInteger.ONE)
+         }
