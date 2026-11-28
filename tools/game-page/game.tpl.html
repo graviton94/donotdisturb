@@ -735,6 +735,16 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #evbar .ev-pop.go{animation:evpop 1.2s ease-out}
 @keyframes evpop{0%{opacity:0;transform:translateY(10px) scale(.8)}20%{opacity:1;transform:translateY(0) scale(1.1)}70%{opacity:1;transform:translateY(-4px)}100%{opacity:0;transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){#evbar::after,#evbar .ev-pop.go{animation:none}}
+
+/* press feedback for surfaces that didn't have it: a slight sink while held (transform only, no layout) */
+#shade .tile,.pack,.book-i{transition:transform .12s var(--ease-std)}
+#shade .tile:active,.pack:active,.book-i:active{transform:scale(.97)}
+.pack,.book-i,#shade .tile{overflow:hidden;isolation:isolate}
+/* gain pop: what you just got rises from where you pressed, so the eye never has to leave the button */
+.gainpop{position:fixed;z-index:80;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:15px;pointer-events:none;white-space:nowrap;
+  font:900 14px/1 var(--font);color:#3A2200;background:linear-gradient(180deg,#FFE680,#FFC531);box-shadow:0 6px 16px rgba(240,150,0,.4);transform:translate(-50%,-50%)}
+.gainpop img,.gainpop .pc{width:18px;height:18px}.gainpop svg{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){#shade .tile:active,.pack:active,.book-i:active{transform:none}}
 /* best-chain x2 offer: a celebration card over a paused board */
 #bestpop{position:fixed;inset:0;z-index:62;display:grid;place-items:center;padding:24px;background:rgba(6,8,24,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .18s var(--ease-std)}
 #bestpop.on{opacity:1;pointer-events:auto}
@@ -3284,6 +3294,29 @@ function backupShopHTML(full) {
   }).join('');
 }
 const ACT_EVENT = { buy: 'buy_app', upgradeN: 'upgrade', buyPro: 'buy_pro', buyEvent: 'buy_card', buyAssist: 'buy_boost', buyBackup: 'buy_backup', buyCloud: 'buy_cloud', buyItem: 'use_item', premium: 'premium', attend: 'attend', claimMissions: 'missions_claim', watchAd: 'ad_reward_claim' };
+// the pop already says it at the button: no second message at the bottom of the screen for these
+const GAIN_SAYS = { upgradeN: 1, buyPro: 1, claimBook: 1, buyData: 1 };
+let gainAt = 0;
+function gainPop(fromEl, html) {
+  if (!fromEl || !html) return; gainAt = performance.now(); const r = fromEl.getBoundingClientRect(); if (!r.width) return;
+  const g = document.createElement('div'); g.className = 'gainpop'; g.innerHTML = html;
+  g.style.left = (r.left + r.width / 2) + 'px'; g.style.top = (r.top + r.height / 2) + 'px'; document.body.appendChild(g);
+  // easing per segment (an overall curve would rush through the hold): pop up with a little overshoot, hold to be read, drift and fade
+  const k = reduce ? [{ opacity: 1 }, { opacity: 1, offset: .75 }, { opacity: 0 }] : [
+    { transform: 'translate(-50%,-50%) scale(.6)', opacity: 0, easing: 'cubic-bezier(.2,1.5,.4,1)' }, { transform: 'translate(-50%,-115%) scale(1)', opacity: 1, offset: .22, easing: 'linear' },
+    { transform: 'translate(-50%,-135%) scale(1)', opacity: 1, offset: .72, easing: 'cubic-bezier(.4,0,1,1)' }, { transform: 'translate(-50%,-175%) scale(.94)', opacity: 0 }];
+  g.animate(k, { duration: 1200 }).onfinish = () => g.remove();
+}
+// what a successful action gave, as a short label for gainPop (null = nothing worth showing)
+function gainOf(act, x, args) {
+  if (act === 'buy') { const a = P.apps.find(z => z.id === args.app); return a ? `${ico(a.id, 0).replace('<img', '<img style="width:20px;height:20px;border-radius:5px"')}${$t('gain_new')}` : null; }
+  if (act === 'upgradeN') return `${IC.up || '▲'}Lv +${x.dataset.n || 1}`;
+  if (act === 'buyPro') return 'PRO';
+  if (act === 'claimBook') { const z = (P.book.milestones || []).find(m => String(m.at) === String(args.at)); return z ? `${PIECE}+${z.reward.pieces}` : null; }
+  if (act === 'buyData') { const pk = (P.bm.packs || []).find(m => m.id === args.pack); return pk ? `${DIMG}+${pk.gets.toLocaleString()}` : null; }
+  if (act === 'attend' || act === 'claimMissions' || act === 'watchAd' || act === 'claimRookie') return `${IC.check}${$t('gain_got')}`;
+  return null;
+}
 async function sheetAct(x) {
   const act = x.dataset.act;
   const playId = STORE.ready ? playIdOf(x) : null;
@@ -3302,6 +3335,7 @@ async function sheetAct(x) {
   const args = act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : {};
   const firstApp = act === 'buy' && P.book && !P.book.collectedIds.includes(args.app), appTier = act === 'buy' ? (P.apps.find(a => a.id === args.app) || {}).tier : 0;
   const o = await api(act, args);
+  if (o.ok) gainPop(x, gainOf(act, x, args));
   if (o.ok && firstApp) track('app_first_buy', { app: args.app, tier: appTier || 0, mode: 'main' });
   if (o.ok && act === 'watchAd') track('ad_grant', { slot: args.slot, attempt_id: lastAdId, outcome: 'ok' });
   if (o.ok && act === 'claimBook') { const ms = (P.book && P.book.milestones || []).find(z => String(z.at) === String(args.at)); const r = ms ? ms.reward : {}; track('book_claim', { at: +args.at, pieces: r.pieces || 0, data: r.data || 0, vouchers: r.vouchers || 0 }); }
@@ -3365,22 +3399,24 @@ const DONE = { buy: $t('app_bought_add_it_to'), upgradeN: $t('upgraded'), buyDat
   claimRookie: $t('today_s_data_50_claimed'), buyItem: $t('used'), watchAd: $t('reward_claimed'), buyPass: $t('pass_started'), premium: $t('premium_raised'),
   buyBackup: $t('backup_shop_upgraded'), buyCloud: $t('cloud_shop_upgraded'), attend: $t('checked_in'), claimMissions: $t('mission_reward_claimed'), setDeck: $t('deck_updated'), buyPro: $t('pro_bought'), buyEvent: $t('card_bought'), buyAssist: $t('assist_bought'), setCards: $t('cards_updated'), claimBook: $t('book_reward_claimed') };
 async function afterAct(o, failMsg, act) {
-  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act]) toast(DONE[act], 'ok'); if (act === 'buy') ftue('buy'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
+  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); if (act === 'buy') ftue('buy'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
   applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state);
   armReset = false; await loadPanel(); if (sheetKind) renderSheet();
 }
 
 lightQ.addEventListener('change', e => { day = e.matches; });
-// M3 ripple: a circle grows from the touch point inside the pressed control
+// M3 ripple: a circle grows from the touch point inside the pressed control (every pressable surface, not only buttons)
+const PRESSABLE = '.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
 document.addEventListener('pointerdown', e => {
-  const el = e.target.closest('.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button'); if (!el || el.disabled) return;
+  const el = e.target.closest(PRESSABLE); if (!el || el.disabled) return;
+  buzz(6);  // a light tick under the finger, like the system keyboard
   const r = el.getBoundingClientRect(), d = Math.hypot(r.width, r.height) * 2, c = document.createElement('span');
   c.className = 'rip'; Object.assign(c.style, { width: d + 'px', height: d + 'px', left: (e.clientX - r.left - d / 2) + 'px', top: (e.clientY - r.top - d / 2) + 'px' });
   el.appendChild(c); setTimeout(() => c.remove(), 500);
 }, true);
 // test hook for tools/game-page/*.js (browser only; the app has window.Game)
 document.getElementById('chud-x').onclick = () => { if (chal) chal.ends = Date.now(); };
-if (!window.Game) window.__dbg = { evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
+if (!window.Game) window.__dbg = { gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
     if (EVENTS[k]) { ev = null; busy = false; startEvent(k, a || {}); return; }
     if (k === 'wave') return waveHit(a || 0);
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
