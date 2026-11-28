@@ -84,6 +84,8 @@ class Meta(private val engine: Engine) {
                     weeklyGoals = a.weeklyGoals?.takeIf { active(s, now) }?.add(adds) ?: a.weeklyGoals)
             }
         }
+        next = GrowthProgress.keepStatOverflow(s, next, Achievement.Spam1000, Stat.SpamCleared, adds[Stat.SpamCleared] ?: 0)
+        next = GrowthProgress.keepStatOverflow(s, next, Achievement.Crash100, Stat.CrashRestarts, adds[Stat.CrashRestarts] ?: 0)
         for (ach in earned(next)) next = next.withAccount { it.copy(titles = it.titles + ach.title, pieces = it.pieces + ach.pieces) }
         return next
     }

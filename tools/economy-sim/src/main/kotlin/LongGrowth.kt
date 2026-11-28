@@ -4,7 +4,7 @@ import java.math.BigInteger
 
 private const val LONG_DAY_MS = 86_400_000L
 
-private class LongGrowth(private val profile: Profile, private val seed: Int) : DailyAudit {
+private class LongGrowth(private val profile: Profile, private val seed: Int, private val checkpoints: File) : DailyAudit {
     override val throughDay = 0
     private var foregroundMs = 0L
     private var eventP = BigInteger.ZERO
@@ -81,27 +81,37 @@ private class LongGrowth(private val profile: Profile, private val seed: Int) : 
             state.appLevels.values.maxOrNull(), rank, RuleSet.log10(cumulative), digits, day - lastDigitDay,
             timeline.resetDays.size, timeline.syncDays.size, state.backup.lifetimeExact, state.backup.cloud.lifetimeExact,
             eventP, timeline.activeMin)
+        if (day in listOf(84, 168, 365, 730, 1_095)) {
+            val milestone = File(checkpoints, "${profile.payer}-$seed.$day.csv")
+            csv(milestone, dailyFields, daily.takeLast(29).asSequence())
+        }
         eventP = BigInteger.ZERO
     }
 }
 
-fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>) {
-    require(screenOnly && days > 0 && seeds > 0)
+private val dailyFields = listOf("profile", "seed", "day", "level", "peak", "app_rank", "achievement_rank", "cumulative_log10",
+    "digits", "days_since_new_digit", "resets", "syncs", "cycle_files", "lifetime_gb", "event_p", "active_minutes")
+
+fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessions: Int = 4, minutes: Int = 15) {
+    require(screenOnly && days > 0 && seeds > 0 && sessions in 1..16 && minutes in 1..60)
     out.mkdirs()
+    val checkpoints = File(out, "checkpoints").apply { mkdirs() }
+    val parameters = "days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;tuning=$simTuningJson"
+    val manifest = File(out, "parameters.txt")
+    if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")
     val cases = profiles.flatMap { profile -> (1..seeds).map { seed -> profile to seed } }
     cases.parallelStream().forEach { (profile, seed) ->
         val prefix = "${profile.payer}-$seed"
         val last = File(out, "$prefix.daily.csv")
         if (last.isFile) return@forEach
-        val a = LongGrowth(profile, seed)
-        playDays(seed.toLong(), days, DayPlan(), true, payer = profile.payer, slots = profile.slots, audit = a)
+        val a = LongGrowth(profile, seed, checkpoints)
+        playDays(seed.toLong(), days, DayPlan(sessions, minutes), true, payer = profile.payer, slots = profile.slots, audit = a)
         csv(File(out, "$prefix.prestige.csv"),
             listOf("profile", "seed", "kind", "day", "interval_days", "interval_active_minutes", "level", "paid", "file_gain"), a.prestige.asSequence())
         csv(File(out, "$prefix.goals.csv"),
             listOf("profile", "seed", "axis", "time_minutes", "interval_minutes"), a.gaps.asSequence())
         val pending = File(out, "$prefix.pending")
-        csv(pending, listOf("profile", "seed", "day", "level", "peak", "app_rank", "achievement_rank", "cumulative_log10",
-            "digits", "days_since_new_digit", "resets", "syncs", "cycle_files", "lifetime_gb", "event_p", "active_minutes"), a.daily.asSequence())
+        csv(pending, dailyFields, a.daily.asSequence())
         check(pending.renameTo(last))
         println("complete $prefix $days")
     }

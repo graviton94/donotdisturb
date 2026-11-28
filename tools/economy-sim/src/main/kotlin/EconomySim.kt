@@ -6,6 +6,7 @@ import com.graviton94.notificationcleaner.core.CloudItem
 import com.graviton94.notificationcleaner.core.Engine
 import com.graviton94.notificationcleaner.core.EventCard
 import com.graviton94.notificationcleaner.core.GameState
+import com.graviton94.notificationcleaner.core.account
 import java.math.BigInteger
 import java.math.BigInteger.ZERO
 
@@ -97,6 +98,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
         val pro = s.active.firstOrNull { it !in s.pro && s.level >= e.proLevel(s, it) && e.proPrice(s, it) <= half }
         if (pro != null) { s = e.buyPro(s, pro); bought += "프로:${Catalog.app(pro).name}"; continue }
         // 3. The upgrade with the best value gain per P, unless saving for an app it would delay a lot.
+        if (s.account.dailyGoals != null) return spendVeteranUpgrades(s, appPrice, bought)
         val ups = s.active.asSequence().map { id -> id to e.upgradePrice(s, id) }
             .filter { (_, price) -> s.wallet >= price }
             .map { (id, price) ->
@@ -112,6 +114,40 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
         s = e.upgrade(s, up.first); bought += "강화"
     }
     return s to bought
+}
+
+/** Rank purchases only change the chosen app's quote. The wallet declines, so earlier-priority items stay unaffordable. */
+private fun spendVeteranUpgrades(input: GameState, appPrice: BigInteger?, bought: MutableList<String>): Pair<GameState, List<String>> {
+    data class Quote(val id: String, val price: BigInteger, val ratio: Double)
+    var state = input
+    fun quote(id: String): Quote? {
+        val price = e.upgradePrice(state, id)
+        if (price > state.wallet) return null
+        val gain = e.upgradeEarnGain(state, id, valuationCount)
+        val n = gain.toDouble()
+        val d = price.toDouble()
+        val ratio = if (n.isFinite() && d.isFinite()) n / d
+            else gain.toBigDecimal().divide(price.toBigDecimal(), java.math.MathContext.DECIMAL64).toDouble()
+        return Quote(id, price, ratio)
+    }
+    val quotes = state.active.map { quote(it) }.toMutableList()
+    while (true) {
+        var chosen = -1
+        var best = Double.NEGATIVE_INFINITY
+        for ((index, candidate) in quotes.withIndex()) {
+            if (candidate != null && candidate.price <= state.wallet && (chosen == -1 || candidate.ratio > best)) {
+                chosen = index
+                best = candidate.ratio
+            }
+        }
+        if (chosen == -1) break
+        val next = checkNotNull(quotes[chosen])
+        if (appPrice != null && next.price * BigInteger.TEN > appPrice && state.wallet < appPrice) break
+        state = e.upgrade(state, next.id)
+        bought += "강화"
+        quotes[chosen] = quote(next.id)
+    }
+    return state to bought
 }
 
 private val backupOrder = listOf(
@@ -198,7 +234,7 @@ fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 6
 fun main(args: Array<String>) {
     if (args.firstOrNull() == "weekday-challenge") return weekdayChallengeAudit(java.io.File(args[1]), args[2].toInt())
     if (args.firstOrNull() == "long-growth") return longGrowth(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
-        profilesFor(args.getOrNull(4)))
+        profilesFor(args.getOrNull(4)), args.getOrNull(5)?.toInt() ?: 4, args.getOrNull(6)?.toInt() ?: 15)
     if (args.firstOrNull() == "live-ops") {
         val seeds = args.getOrNull(4)?.split(',')?.map(String::toInt) ?: (1..args[2].toInt()).toList()
         return liveOperationsAudit(java.io.File(args[1]), seeds, args.getOrNull(3)?.toInt() ?: 84)

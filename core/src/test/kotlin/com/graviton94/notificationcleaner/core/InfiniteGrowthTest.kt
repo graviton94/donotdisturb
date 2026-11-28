@@ -94,6 +94,20 @@ class InfiniteGrowthTest {
         assertNull(GrowthProgress.claimAchievement(shop, granted, a, now))
     }
 
+    @Test fun achievementTargetsRemainClaimablePastLong() {
+        val achievement = Achievement.Pro10
+        val s = veteran().withAccount {
+            it.copy(titles = setOf(achievement.title), achievementRanks = mapOf(achievement.name to 1_000),
+                achievementCounts = mapOf(achievement.name to Long.MAX_VALUE),
+                achievementWideCounts = mapOf(achievement.name to BigInteger.TEN.shiftLeft(1_000)))
+        }
+        val loaded = SaveCodec.decode(SaveCodec.encode(s))
+        val next = assertNotNull(GrowthProgress.claimAchievement(shop, loaded, achievement, now))
+        assertEquals(1_001, GrowthProgress.achievement(next, achievement).rank)
+        assertEquals(0, next.account.pieces)
+        assertEquals(BigInteger.valueOf(8_000), next.runEarned)
+    }
+
     @Test fun cadenceRequiresManualPlayAndUsesOneClockPerPrestigeLayer() {
         val cultivated = GrowthProgress.lockPeriodAtEntry(veteran(), now)
         val prep = cultivated.copy(level = 75, runActiveMs = engine.rules.lateResetMinutes * 60_000L,

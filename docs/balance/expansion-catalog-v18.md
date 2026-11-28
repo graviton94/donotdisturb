@@ -21,6 +21,17 @@
 
 ## 시즌 꾸미기
 
-매 4주마다 테마·카드·칭호·연쇄 색 각 1종, 각각 10/12/14/16조각으로 총 52조각이다. 기존 8종과 독립이다. 첫 시즌 후보는 `season_neon_theme` (`#cos_season_neon_theme` 새벽 네온), `season_neon_card` (새벽 표지), `season_neon_title` (첫차 관리자), `season_neon_chain` (신호등 연쇄)다. 두 번째 후보는 `season_archive_{theme,card,title,chain}`이며 보관실, 색인 카드, 기록실지기, 인덱스 연쇄를 쓴다. 장착·보유가 획득량과 순위에는 영향이 없다.
+매 4주마다 테마·카드·칭호·연쇄 색 각 1종, 각각 10/12/14/16조각으로 총 52조각이다. 기존 8종과 독립이다. 장착·보유가 획득량과 순위에는 영향이 없다.
+
+| 키 | 한국어 | 조각 |
+|---|---|---:|
+| `#cos_season_neon_theme` | 새벽 네온 | 10 |
+| `#cos_season_neon_card` | 새벽 표지 | 12 |
+| `#cos_season_neon_title` | 첫차 관리자 | 14 |
+| `#cos_season_neon_chain` | 신호등 연쇄 | 16 |
+| `#cos_season_archive_theme` | 보관실 | 10 |
+| `#cos_season_archive_card` | 색인 카드 | 12 |
+| `#cos_season_archive_title` | 기록실지기 | 14 |
+| `#cos_season_archive_chain` | 인덱스 연쇄 | 16 |
 
 시즌이 끝나면 상설 보관함 가격에 +2조각을 적용한다. 반복 구매나 소유 해제는 없다. v1.7 주 3회 로그인 코호트의 4주 32조각이면 두 종 이상, 주 7회 48조각이면 세 종에 닿고, 84일 이전 기본 148조각 목표는 보존한다. 기본 8종을 다 모은 계정부터 추천하며 보관함 구매를 열기 전 화면에 종료 시각과 이후 가격을 표시한다.

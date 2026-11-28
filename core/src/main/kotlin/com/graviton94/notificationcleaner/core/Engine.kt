@@ -1347,8 +1347,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val sub = if (acc.speedPass != null && now < acc.speedPassUntil) acc.speedPass.speedPermille.toLong() else 1_000L
         val until = acc.overclockUntil
         val boosted = if (until <= 0L || sub >= rules.overclockPermille) 0L else maxOf(0L, minOf(now, until) - from)
-        val effective = minOf(awayMs, offlineCapMs(s)) * sub / 1_000 + boosted * (rules.overclockPermille - 1_000) / 1_000
-        val minutes = BigInteger.valueOf(effective / 60_000)
+        val thousand = BigInteger.valueOf(1_000)
+        val effective = BigInteger.valueOf(minOf(awayMs, offlineCapMs(s))) * BigInteger.valueOf(sub) / thousand +
+            BigInteger.valueOf(boosted) * BigInteger.valueOf(rules.overclockPermille.toLong() - 1_000) / thousand
+        val minutes = effective / BigInteger.valueOf(60_000)
         val ordinaryPercent = offlinePercent(s)
         val extraPercent = offlineEventDelta(s, now)
         val pct = BigInteger.valueOf((ordinaryPercent + extraPercent).toLong())

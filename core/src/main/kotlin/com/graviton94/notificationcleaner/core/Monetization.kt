@@ -132,6 +132,7 @@ data class Account(
     val growthEpochDay: Long = -1,
     val achievementRanks: Map<String, Int> = emptyMap(),
     val achievementCounts: Map<String, Long> = emptyMap(),
+    val achievementWideCounts: Map<String, @Serializable(with = BigIntegerSerializer::class) BigInteger> = emptyMap(),
     val dailyGoals: GoalPeriod? = null,
     val weeklyGoals: GoalPeriod? = null,
     /** Exchange currency from collection, challenges, achievements and weekly rankings. */

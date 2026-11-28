@@ -55,12 +55,12 @@ object GrowthProgress {
 
     internal fun wasHighMark(s: GameState, achievement: Achievement): Boolean = achievement.title in s.account.titles
 
-    private fun counter(s: GameState, a: Achievement): Long = when (a) {
-        Achievement.FirstReset, Achievement.FirstSync, Achievement.LastApp, Achievement.Pro10, Achievement.Streak30,
-        Achievement.Chain10, Achievement.Wave9 -> s.account.achievementCounts[a.name] ?: 0
-        Achievement.Spam1000 -> stat(s, Stat.SpamCleared)
-        Achievement.Crash100 -> stat(s, Stat.CrashRestarts)
-    }
+    private fun counter(s: GameState, a: Achievement): BigInteger =
+        s.account.achievementWideCounts[a.name] ?: BigInteger.valueOf(when (a) {
+            Achievement.Spam1000 -> stat(s, Stat.SpamCleared)
+            Achievement.Crash100 -> stat(s, Stat.CrashRestarts)
+            else -> s.account.achievementCounts[a.name] ?: 0
+        })
 
     fun achievement(s: GameState, a: Achievement): AchievementRank {
         val rank = maxOf(s.account.achievementRanks[a.name] ?: 0, if (wasHighMark(s, a)) 1 else 0)
@@ -74,7 +74,7 @@ object GrowthProgress {
             Achievement.Streak30 -> 30L
         }
         val goal = BigInteger.valueOf(base).shiftLeft(rank)
-        return AchievementRank(a.name, rank, BigInteger.valueOf(counter(s, a)), goal,
+        return AchievementRank(a.name, rank, counter(s, a), goal,
             if (rank in 1..3) 1 else 0)
     }
 
@@ -139,8 +139,17 @@ object GrowthProgress {
 
     internal fun recordCounter(s: GameState, a: Achievement): GameState {
         val current = s.account.achievementCounts[a.name] ?: 0
-        if (current == Long.MAX_VALUE) return s
-        return s.withAccount { it.copy(achievementCounts = it.achievementCounts + (a.name to current + 1)) }
+        if (current < Long.MAX_VALUE) return s.withAccount {
+            it.copy(achievementCounts = it.achievementCounts + (a.name to current + 1))
+        }
+        return s.withAccount { it.copy(achievementWideCounts = it.achievementWideCounts + (a.name to (counter(s, a) + ONE))) }
+    }
+
+    internal fun keepStatOverflow(before: GameState, after: GameState, a: Achievement, stat: Stat, add: Long): GameState {
+        val previous = stat(before, stat)
+        if (add == 0L || Long.MAX_VALUE - previous >= add) return after
+        val wide = counter(before, a) + BigInteger.valueOf(add)
+        return after.withAccount { it.copy(achievementWideCounts = it.achievementWideCounts + (a.name to wide)) }
     }
 
     fun progressPermille(progress: BigInteger, goal: BigInteger): Int =
