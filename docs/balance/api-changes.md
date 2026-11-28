@@ -288,7 +288,7 @@ Firestore 동기화에서 쓰는 저장 데이터는 `SaveCodec` JSON 버전 1�
 
 `claimBook(at)`를 일반 게임에서 호출한다. `owned >= at && !claimed`일 때 받기 버튼을 켠다. 반환은 기존 동작의 `{"ok":true,"state":{…}}` 형식이며 이후 `panel()`과 `meta()`를 새로 읽는다. 같은 목표를 다시 청구하거나 도전 중에 호출하면 `ok:false`다. 앱 수·마일스톤·이미 청구 여부는 초기화·동기화·저장 로드 뒤에도 유지된다.
 
-`grantWeekly(claimId, tier)`는 **검증된 서버 지급을 받는 네이티브 호스트**가 호출한다. 웹 JavaScript 액션 목록에는 두지 않는다. 구간 ID는 `first`(1위), `top10`(2~10위), `top100`(11~100위), `participant`(101위 이상, 그 주 유효 점수 제출자)다. 각각 조각 8·5·3·1개를 지급한다. 지급 ID는 서버에서 계정과 마감 UTC ISO 주 기준으로 한 번 만든다. 리그별 순위를 계산하더라도 같은 계정에는 그 주에 자격이 있는 최고 구간 1건을 보낸다. 재전송·구간을 바꾼 동일 ID는 추가 지급하지 않는다. 표시 순위와 같이 높은 점수 인원 수에 1을 더하므로 동점은 같은 구간을 받는다. 현재 클라이언트 제출 점수는 서버에서 결과를 검증하는 함수가 붙을 때 지급에 사용한다. 서버 지급 확인은 지급과 원장 기록을 포함한 저장이 끝난 뒤 한다. Firebase 계정 충돌 또는 새 기기에서는 서버의 권위 있는 주간 지급 기록을 유지한다.
+`grantWeekly(claimId, tier)`는 **검증된 서버 지급을 받는 네이티브 호스트**가 호출한다. 웹 JavaScript 액션 목록에는 두지 않는다. 구간 ID는 `first`(1위), `top10`(2~10위), `top100`(11~100위), `participant`(101위 이상, 그 주 유효 점수 제출자)다. 각각 조각 8·5·3·1개를 지급한다. 지급 ID는 서버에서 계정과 마감 UTC ISO 주 기준으로 한 번 만든다. 인증 인자와 바인딩은 [v1.7 주간 정산 계약](#주간-정산-계정-경계)을 사용한다. 리그별 순위를 계산하더라도 같은 계정에는 그 주에 자격이 있는 최고 구간 1건을 보낸다. 재전송·구간을 바꾼 동일 ID는 추가 지급하지 않는다. 표시 순위와 같이 높은 점수 인원 수에 1을 더하므로 동점은 같은 구간을 받는다. 현재 클라이언트 제출 점수는 서버에서 결과를 검증하는 함수가 붙을 때 지급에 사용한다. 서버 지급 확인은 지급과 원장 기록을 포함한 저장이 끝난 뒤 한다. Firebase 계정 충돌 또는 새 기기에서는 서버의 권위 있는 주간 지급 기록을 유지한다.
 
 `WebSession.applyTuning(json)`은 신뢰된 네이티브 브리지에서만 호출한다. 값, 날짜 형식과 되돌리기는 [원격 조정 계약](remote-tuning.md)을 따른다. 도전 중에도 호출할 수 있으며, 일반 게임에 돌아오면 반영된다. 적용·주간 지급은 기존 세션 잠금 안에서 호출한다. 세션 교체나 기기 재실행 뒤에는 캐시된 최신 JSON을 호스트가 다시 전달한다.
 
@@ -299,3 +299,44 @@ Firestore 동기화에서 쓰는 저장 데이터는 `SaveCodec` JSON 버전 1�
 `snapshot().liveEvent`와 `panel().state.liveEvent`는 활성 기간의 일반 게임 응답에서만 생긴다. 기간은 UTC epoch 밀리초이고 `bonusBp`는 자격 스와이프의 가산 bp다. 활성 중 성공한 스와이프 결과는 `liveEventExtraP`(정수 문자열)와 `liveEventExtraPShort`(표시 문자열)를 같이 준다. 실제 지급이 0일 때 둘 다 0이다. 기존 비트와 지갑 필드는 그대로 읽는다. 이벤트 종료 시 `snapshot()`을 갱신하면 배너를 내릴 수 있다.
 
 [코어 API 원본](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt)
+
+## v1.7 조각 교환소와 계정별 주간 지급
+
+`panel().cosmetics`는 잔액과 전체 카탈로그를 함께 보낸다. 아이템 색·이미지·연출은 화면이 아래 ID로 매핑한다.
+
+```json
+{"cosmetics":{"pieces":12,"items":[{"id":"mint_shade","kind":"theme","cost":8,"owned":false,"equipped":false}]}}
+```
+
+| ID | 종류 | 문구 키 | 이름 |
+|---|---|---|---|
+| `mint_shade` | `theme` | `#cos_mint_shade` | 민트 알림창 |
+| `paper_card` | `card` | `#cos_paper_card` | 종이 알림 카드 |
+| `quiet_keeper` | `title` | `#cos_quiet_keeper` | 고요 관리자 |
+| `lime_chain` | `chain` | `#cos_lime_chain` | 라임 연쇄 |
+| `midnight_shade` | `theme` | `#cos_midnight_shade` | 자정 알림창 |
+| `glass_card` | `card` | `#cos_glass_card` | 유리 알림 카드 |
+| `night_curator` | `title` | `#cos_night_curator` | 심야 큐레이터 |
+| `violet_chain` | `chain` | `#cos_violet_chain` | 보라 연쇄 |
+
+`buyCosmetic(id)`는 조각을 차감하고 보유권을 한 번 준다. 구매 직후에는 장착 버튼을 별도로 쓴다. `equipCosmetic(id)`는 이미 보유한 해당 종류의 장착품을 교체한다. 성공과 거절 응답은 기존 `{ok,state}` 형식이다. 재구매·잔액 부족·미보유 장착·같은 장착 재요청·도전 중 호출은 `ok:false`다. 지급과 보유는 한 저장으로 기록한다. `snapshot().cosmeticLoadout`은 장착품이 있을 때 `{"theme":"mint_shade","chain":"lime_chain"}`처럼 종류별 ID를 반환한다. 업적 칭호 목록은 그대로 쓰고 교환소 칭호는 `cosmeticLoadout.title`에서 함께 표시한다. 계정 저장은 초기화·동기화 후 유지된다.
+
+### 주간 정산 계정 경계
+
+서버 조회 경로는 `weekly/{YYYY-Www-L0}/results/{uid}`이고, 입력의 순위판 ID는 그대로 쓴다. 코어는 순위판에서 UTC ISO 주(`YYYY-Www`)를 추출하고 인증된 세이브 소유자 지문과 묶어 `weekly:hash(week:ownerKey)`로 저장한다. 같은 계정·주에 리그 ID가 바뀌어도 1회다. 이전 `L0` ID 원장도 인식한다. `participant`는 참가 보상이며 정산은 월요일 00:10 UTC다.
+
+1. 호스트가 세이브 선택과 인증 상태를 확정한 후 기존 세션 잠금 안에서 `bindWeeklyAccount(currentUid)`를 호출한다. 게스트 세이브는 해당 계정에 귀속시키기로 확정했을 때 한 번 바인딩한다. 다른 소유자 세이브는 `false`를 반환하므로 그 계정의 세이브를 로드한 뒤 바인딩한다.
+2. 네트워크 요청 **직전** UID를 캡처한다. 응답이 돌아온 뒤 현재 Firebase UID와 다시 비교한다. 세이브 선택·인증 콜백이 교차했다면 조회를 다시 한다.
+3. 잠금 안에서 `grantWeekly(claimId = boardId, tier = result.tier, accountUid = capturedUid)`를 호출한다. 세션 바인딩과 조회 UID가 모두 일치해야 지급한다. 성공 후 지급과 원장을 함께 저장하고 화면 알림을 표시한다. UID는 로깅하지 않는다.
+4. 로그아웃·계정 전환 시작 때 `bindWeeklyAccount(null)`로 세션 바인딩을 해제한다. 계정별 원장을 보존한 세이브로 바꾸고 소유자 지문 검증을 반복한다. 같은 설치 기기의 서로 다른 UID는 서로의 세이브·영수증을 복제하지 않는다.
+5. 여러 기기가 동시 지급하는 경우 서버의 계정×주 지급 기록과 최신 저장을 함께 보호해야 한다. 호스트의 UID 재확인과 코어의 원장 검사는 동일 세이브 재전송·계정 전환에 대한 보장이다. 클라우드 저장 충돌에서 지급 후 저장이 덮어쓰이지 않도록 기존 앱의 계정 분리를 적용한다.
+
+현재 `rankResult` 웹뷰 브리지는 서버 결과를 조회해 반환한다. 보상 적용은 위 신뢰된 네이티브 흐름에서 호출한다. 두 API의 JavaScript 노출 범위는 도감/꾸미기 상태 조회와 조각 상점 동작이다. 원격 적용·주간 계정 바인딩·주간 지급은 신뢰된 호스트에서 호출한다.
+
+### 초반 가격과 복귀 정산 주말
+
+스냅샷의 `openingUpgradeScalePermille`은 저장에 잠긴 실험군 값이다. 재실행과 새 회차 진입 뒤에도 비교군 식별자로 유지한다. 적용 가격은 이전과 같은 `price1`, `price10`, `maxN`을 읽는다.
+
+이벤트 `return_weekend` 활성 시 `state.liveEvent`는 `minHighestLevel:124`와 `offlineEfficiencyDeltaPercent`를 더 제공한다. `bonusBp:0`은 수동 스와이프 가산이 없음을 뜻한다. 같은 이벤트 창의 `offline()`에 `liveEventExtraP/liveEventExtraPShort`를 함께 내려준다. 기본 보상·광고/패스 보너스 계약은 그대로 사용하고 이벤트 고유 추가 P는 이미 지급 합계에 반영되며 별도 설명 줄로 표시할 수 있다.
+
+[코어 WebSession.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt) · [가격과 이벤트 운영 범위](remote-tuning.md)

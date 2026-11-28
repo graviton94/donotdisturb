@@ -20,6 +20,7 @@ enum class WeeklyTier(val id: String, val pieces: Int) {
 }
 
 object CollectionRewards {
+    private val weeklyBoard = Regex("""(\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3]))-L(?:0|[1-9]\d{0,2})""")
     val milestones = mapOf(
         10 to CollectionReward(pieces = 1),
         20 to CollectionReward(pieces = 2),
@@ -38,11 +39,17 @@ object CollectionRewards {
         return reward.grant(s, shop).withAccount { it.copy(claimedBook = it.claimedBook + at) }
     }
 
-    /** The host supplies an authenticated settlement id stable for the account and UTC ISO week. */
-    fun grantWeekly(s: GameState, claimId: String, tier: String, shop: Shop): GameState? {
-        if (claimId.isBlank() || claimId.length > 128) return null
+    /** The trusted host has already verified the settlement belongs to this save's owner. */
+    internal fun grantWeekly(s: GameState, board: String, tier: String, ownerKey: String, shop: Shop): GameState? {
+        if (ownerKey != s.account.weeklyOwnerKey) return null
+        val week = weeklyBoard.matchEntire(board)?.groupValues?.get(1) ?: return null
         val reward = WeeklyTier.entries.firstOrNull { it.id == tier } ?: return null
-        return shop.claimOnce(s, "weekly:${rewardKey(claimId)}") { CollectionReward(pieces = reward.pieces).grant(it, shop) }
+        // Older hosts used the leaderboard id. Honor an existing receipt for the launch league.
+        if ("weekly:${rewardKey(board)}" in s.account.processedClaims ||
+            "weekly:${rewardKey("$week-L0")}" in s.account.processedClaims) return null
+        return shop.claimOnce(s, "weekly:${rewardKey("$week:$ownerKey")}") {
+            CollectionReward(pieces = reward.pieces).grant(it, shop)
+        }
     }
 }
 

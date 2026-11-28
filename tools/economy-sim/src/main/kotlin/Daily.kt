@@ -45,6 +45,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "overloadMinIntervalMs" -> r.copy(overloadMinIntervalMs = v.toLong())
             "majorEventCooldownMs" -> r.copy(majorEventCooldownMs = v.toLong())
             "resetLevel" -> r.copy(resetLevel = v.toInt())
+            "secondEventSlotResets" -> r.copy(secondEventSlotResets = v.toInt())
             "syncLevel" -> r.copy(syncLevel = v.toInt())
             "gaugePerMerge" -> r.copy(gaugePerMerge = v.toInt())
             "gaugePerBurst" -> r.copy(gaugePerBurst = v.toInt())
@@ -160,6 +161,7 @@ interface DailyAudit {
     val throughDay: Int
     fun startSession(day: Int, state: GameState, now: Long) = Unit
     fun endSession() = Unit
+    fun offlineEvent(credited: java.math.BigInteger) = Unit
     fun adAward(slot: AdSlot, credited: java.math.BigInteger) = Unit
     fun activeTime(elapsedMs: Long) = Unit
     fun observe(engine: Engine, state: GameState, now: Long) = Unit
@@ -280,7 +282,10 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
         for (session in 0 until plan.sessions) {
             val begin = START + day * DAY + session * gap
             if (t < begin) {
-                val (back, got) = engine.settleOffline(s, begin - t, begin)
+                val settlement = engine.settleOfflineWithBonus(s, begin - t, begin)
+                val back = settlement.state
+                val got = settlement.paid
+                if (settlement.liveEventExtra.signum() > 0) audit?.offlineEvent(settlement.liveEventExtra)
                 s = if (screenOnly) shop.claimPassDaily(shop.claimAttendance(back, begin), begin) else back
                 tl.offlineP += got
                 t = begin

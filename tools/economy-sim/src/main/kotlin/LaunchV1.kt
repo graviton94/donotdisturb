@@ -66,6 +66,8 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
     val weeks = mutableListOf<String>()
     private var eventExtra = zero
     private var eventSwipes = 0L
+    private var offlineEventExtra = zero
+    private var offlineEventReturns = 0L
     private var previousEvent: String? = null
     private var day = 0
     private var actor = Actor.Player
@@ -88,6 +90,11 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
 
     override fun endSession() {
         if (!sessionOpening && newUnit) laterUnitSession++
+    }
+
+    override fun offlineEvent(credited: BigInteger) {
+        offlineEventExtra += credited
+        offlineEventReturns++
     }
 
     override fun adAward(slot: AdSlot, credited: BigInteger) {
@@ -158,7 +165,7 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
         if (day % 7 != 0) return
         val peak = timeline.bestLevelByWeek.getValue(day / 7)
         weeks += "$day,$peak,${timeline.activeP},${timeline.offlineP},$eventExtra,$eventSwipes," +
-            "${state.backup.resets},${state.backup.cloud.syncs},${state.account.claimedBook.size}"
+            "${state.backup.resets},${state.backup.cloud.syncs},${state.account.claimedBook.size},$offlineEventExtra,$offlineEventReturns"
     }
 }
 
@@ -188,7 +195,7 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     val stopPaidAfterDay = System.getenv("SIM_STOP_PAID_AFTER_DAY")?.toInt()
     require(stopPaidAfterDay == null || stopPaidAfterDay in 1..days)
     val earlyStop = stopPaidAfterDay?.let { ";stopPaidAfterDay=$it" }.orEmpty()
-    val signature = "launch-v1;schema=3;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop"
+    val signature = "launch-v1;schema=4;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop"
     out.mkdirs()
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == signature) { "Results directory already has different parameters" }
@@ -257,7 +264,7 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     val gaps = "profile,seed,input,from_day,from_unlock,to_day,to_unlock,gap_days"
     val outputs = mutableListOf(Triple("seeds.csv", metrics, "metrics"), Triple("ad-slots.csv", ads, "ads"),
         Triple("chain-paths.csv", chains, "chains"), Triple("unlock-gaps.csv", gaps, "unlocks"),
-        Triple("weeks.csv", "profile,seed,input,day,peak,active_p,offline_p,event_extra_p,event_swipes,cycle_resets,syncs,book_claims", "weeks"))
+        Triple("weeks.csv", "profile,seed,input,day,peak,active_p,offline_p,event_extra_p,event_swipes,cycle_resets,syncs,book_claims,offline_event_extra_p,offline_event_returns", "weeks"))
     if (screenOnly) outputs += Triple("screen-actions.csv", "profile,seed,input,action,item,count", "screen-actions")
     for ((file, header, extension) in outputs) {
         File(out,file).bufferedWriter().use { writer ->

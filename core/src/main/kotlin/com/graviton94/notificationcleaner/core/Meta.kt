@@ -89,9 +89,6 @@ class Meta(private val engine: Engine) {
         }
     }
 
-    /** 꾸미기 조각 → one free-line cosmetic. */
-    fun redeemPieces(s: GameState): GameState? = if (s.account.pieces < 10) null else s.withAccount { it.copy(pieces = it.pieces - 10) }
-
     // 일일 도전 (18 meta-and-ops §1) ------------------------------------------------------------
 
     /** Keys a day: 2, 3 from Lv52 (best level ever). Never sold. */

@@ -67,17 +67,22 @@ class LiveEconomyTest {
     @Test
     fun verifiedWeeklySettlementIsIdempotentEvenDuringChallenge() {
         val session = WebSession(now = now)
-        assertFalse(ok(session.grantWeekly("", "first", now)))
-        assertFalse(ok(session.grantWeekly("week-1", "unknown", now)))
-        assertTrue(ok(session.grantWeekly("week-1", "top100", now)))
-        assertFalse(ok(session.grantWeekly("week-1", "first", now)))
+        val user = "test-a"
+        assertFalse(ok(session.grantWeekly("2026-W48-L0", "first", now, user)))
+        assertTrue(session.bindWeeklyAccount(user))
+        assertFalse(ok(session.grantWeekly("", "first", now, user)))
+        assertFalse(ok(session.grantWeekly("2026-W48-L0", "unknown", now, user)))
+        assertTrue(ok(session.grantWeekly("2026-W48-L0", "top100", now, user)))
+        assertFalse(ok(session.grantWeekly("2026-W48-L1", "first", now, user)))
         assertTrue(ok(session.challengeStart(now)))
-        assertTrue(ok(session.grantWeekly("week-2", "first", now)))
+        assertTrue(ok(session.grantWeekly("2026-W49-L0", "first", now, user)))
         val save = SaveCodec.decode(session.save())
         assertEquals(11, save.account.pieces)
         assertEquals(0L, save.account.credits)
-        assertFalse(ok(session.grantWeekly("week-2", "first", now)))
-        assertFalse(ok(WebSession(state = save, now = now).grantWeekly("week-1", "top100", now)))
+        assertFalse(ok(session.grantWeekly("2026-W49-L0", "first", now, user)))
+        val restored = WebSession(state = save, now = now)
+        assertTrue(restored.bindWeeklyAccount(user))
+        assertFalse(ok(restored.grantWeekly("2026-W48-L0", "top100", now, user)))
         assertEquals(WeeklyTier.Top10, WeeklyTier.forRank(10))
         assertEquals(WeeklyTier.Top100, WeeklyTier.forRank(11))
         assertNull(WeeklyTier.forRank(0))
@@ -161,13 +166,18 @@ class LiveEconomyTest {
     fun rankedAndCollectionClaimsStayCompactAlongsideAFullYearOfAds() {
         val shop = Shop(engine)
         var s = engine.newGame(now, 9).withAccount { it.copy(collectedApps = Catalog.apps.map { app -> app.id }.toSet()) }
+        val ownerKey = rewardKey("yearly-test")
+        s = s.withAccount { it.copy(weeklyOwnerKey = ownerKey) }
         val launchGoals = CollectionRewards.milestones.keys.filter { it <= Catalog.apps.size }.toSet()
         for (at in launchGoals) s = CollectionRewards.claimBook(s, at, shop)!!
         repeat(365) { day ->
             repeat(5) { i ->
                 s = shop.claimAdOnce(s, "ad-day-$day-$i", now + day * DAY_MS) { it }!!
             }
-            if (day % 7 == 0) s = CollectionRewards.grantWeekly(s, "week-$day", "participant", shop)!!
+            if (day % 7 == 0) {
+                val week = (day / 7 + 1).toString().padStart(2, '0')
+                s = CollectionRewards.grantWeekly(s, "2026-W$week-L0", "participant", ownerKey, shop)!!
+            }
         }
         val stored = SaveCodec.encode(s)
         assertTrue(stored.toByteArray().size <= 20_000)
