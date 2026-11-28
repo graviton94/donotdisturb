@@ -83,24 +83,26 @@ class LaunchOperationsTest {
     @Test
     fun openingQuoteIsFixedBeforePlayAndPreservedOnReload() {
         val session = WebSession(now = now)
-        session.applyTuning("""{"openingUpgradeScalePermille":975}""")
+        session.applyTuning("""{"openingUpgradeScalePermille":990}""")
         session.panel(now)
         val initial = session.engine.upgradePrice(session.state, "memo")
-        assertEquals(975, session.state.openingUpgradeScalePermille)
-        assertTrue(initial < engine.upgradePrice(engine.newGame(now, 1), "memo"))
+        assertEquals(990, session.state.openingUpgradeScalePermille)
+        assertEquals(BigInteger.valueOf(61), initial)
+        assertEquals(engine.upgradePrice(engine.newGame(now, 1), "alarm"), session.engine.upgradePrice(session.state, "alarm"))
         session.applyTuning("""{"openingUpgradeScalePermille":1000}""")
         session.panel(now)
         assertEquals(initial, session.engine.upgradePrice(session.state, "memo"))
         val loaded = WebSession(state = SaveCodec.decode(session.save()), now = now)
         assertEquals(initial, loaded.engine.upgradePrice(loaded.state, "memo"))
         val old = WebSession(state = engine.newGame(now, 1), now = now)
-        old.applyTuning("""{"openingUpgradeScalePermille":975}""")
+        old.applyTuning("""{"openingUpgradeScalePermille":990}""")
         old.panel(now)
         assertEquals(engine.upgradePrice(engine.newGame(now, 1), "memo"), old.engine.upgradePrice(old.state, "memo"))
-        assertEquals(1_000, LiveTuning.parse("""{"openingUpgradeScalePermille":974}""").openingUpgradeScalePermille)
+        assertEquals(1_000, LiveTuning.parse("""{"openingUpgradeScalePermille":975}""").openingUpgradeScalePermille)
+        assertEquals(1_000, LiveTuning.parse("""{"openingUpgradeScalePermille":995}""").openingUpgradeScalePermille)
         val restarted = session.engine.factoryReset(session.state.copy(level = 25), now)!!
         assertEquals(engine.upgradePrice(engine.newGame(now, 1), "memo"), session.engine.upgradePrice(restarted, "memo"))
-        assertEquals(975, restarted.openingUpgradeScalePermille)
+        assertEquals(990, restarted.openingUpgradeScalePermille)
     }
 
     @Test

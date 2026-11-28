@@ -335,7 +335,7 @@ Firestore 동기화에서 쓰는 저장 데이터는 `SaveCodec` JSON 버전 1�
 
 ### 초반 가격과 복귀 정산 주말
 
-스냅샷의 `openingUpgradeScalePermille`은 저장에 잠긴 실험군 값이다. 재실행과 새 회차 진입 뒤에도 비교군 식별자로 유지한다. 적용 가격은 이전과 같은 `price1`, `price10`, `maxN`을 읽는다.
+스냅샷의 `openingUpgradeScalePermille`은 저장에 잠긴 실험군 값이다. 재실행과 새 회차 진입 뒤에도 비교군 식별자로 유지한다. 적용 가격은 이전과 같은 `price1`, `price10`, `maxN`을 읽는다. 새 설치의 첫 상태 조회 전에 호스트가 제한 시간 내 활성화된 Remote Config를 적용한다. 현재 이전 실행 캐시 방식은 첫 설치 실험군 전달을 별도로 연결해야 한다.
 
 이벤트 `return_weekend` 활성 시 `state.liveEvent`는 `minHighestLevel:124`와 `offlineEfficiencyDeltaPercent`를 더 제공한다. `bonusBp:0`은 수동 스와이프 가산이 없음을 뜻한다. 같은 이벤트 창의 `offline()`에 `liveEventExtraP/liveEventExtraPShort`를 함께 내려준다. 기본 보상·광고/패스 보너스 계약은 그대로 사용하고 이벤트 고유 추가 P는 이미 지급 합계에 반영되며 별도 설명 줄로 표시할 수 있다.
 

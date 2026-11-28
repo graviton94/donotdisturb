@@ -1209,12 +1209,16 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         (rules.step(rules.offlineCapSteps, s.level) + s.backup.lv(BackupItem.Offline) + s.backup.cloud.lv(CloudItem.CloudOffline)) * 3_600_000L
     private fun veteran(s: GameState) = maxOf(s.level, s.backup.bestLevel) >= LiveTuning.VETERAN_LEVEL
 
+    private fun baseOfflinePercent(delta: Int) = (rules.offlineEfficiencyPercent + delta).coerceAtLeast(0)
+
     fun offlineEventDelta(s: GameState, now: Long): Int =
-        if (veteran(s) && tuning.eventAt(now)?.event == LiveEvent.ReturnWeekend) 1 - tuning.veteranOfflinePercentDelta else 0
+        if (veteran(s) && tuning.eventAt(now)?.event == LiveEvent.ReturnWeekend) {
+            baseOfflinePercent(1) - baseOfflinePercent(tuning.veteranOfflinePercentDelta)
+        } else 0
 
     fun offlinePercent(s: GameState): Int {
         val veteranDelta = if (veteran(s)) tuning.veteranOfflinePercentDelta else 0
-        return (rules.offlineEfficiencyPercent + veteranDelta).coerceAtLeast(0) + 2 * s.backup.lv(BackupItem.Offline)
+        return baseOfflinePercent(veteranDelta) + 2 * s.backup.lv(BackupItem.Offline)
     }
 
     /** Eligibility at return time. A watched ad and a pass share one reward; Ultra multiplies that payout. */
@@ -1357,7 +1361,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val rank = s.appLevels[appId] ?: 1
         var p = rules.upgradePrice(app, rank)
         val openingScale = s.openingUpgradeScalePermille
-        if (openingScale != null && openingScale < 1_000 && firstRun(s) && app.tier <= 2 && rank < 25) {
+        if (openingScale == LiveTuning.OPENING_PILOT_PERMILLE && firstRun(s) && appId == "memo" && rank == 1) {
             p = ((p * BigInteger.valueOf(openingScale.toLong()) + BigInteger.valueOf(500)) /
                 BigInteger.valueOf(1_000)).max(BigInteger.ONE)
         }

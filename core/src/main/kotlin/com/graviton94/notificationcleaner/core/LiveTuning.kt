@@ -44,7 +44,7 @@ data class LiveTuning(
 ) {
     init {
         require(veteranOfflinePercentDelta in -1..1 && eventBonusScalePermille in 900..1_100)
-        require(openingUpgradeScalePermille in OPENING_UPGRADE_RANGE)
+        require(supportedOpeningPrice(openingUpgradeScalePermille))
     }
 
     fun eventAt(now: Long): LiveEventWindow? = event?.takeIf { it.active(now) }
@@ -53,7 +53,9 @@ data class LiveTuning(
 
     companion object {
         internal const val VETERAN_LEVEL = 124
-        val OPENING_UPGRADE_RANGE = 975..1_000
+        internal const val OPENING_PILOT_PERMILLE = 990
+
+        private fun supportedOpeningPrice(scale: Int) = scale == OPENING_PILOT_PERMILLE || scale == 1_000
         /** A fetched document replaces the last one. Each invalid or absent field falls back independently. */
         fun parse(json: String): LiveTuning {
             val root = runCatching { Json.parseToJsonElement(json) }.getOrNull() as? JsonObject ?: return LiveTuning()
@@ -68,7 +70,7 @@ data class LiveTuning(
                 if (LiveEventWindow.valid(event, from, to)) LiveEventWindow(event, from, to) else null
             }
             val opening = root.number("openingUpgradeScalePermille")?.intOrNull
-                ?.takeIf { it in OPENING_UPGRADE_RANGE } ?: 1_000
+                ?.takeIf(::supportedOpeningPrice) ?: 1_000
             return LiveTuning(offline, scale, window, opening)
         }
     }
