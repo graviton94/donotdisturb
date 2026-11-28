@@ -48,6 +48,8 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "buyBackup" -> session.buyBackup(q.getValue("item"), now)
             "buyPro" -> session.buyPro(q.getValue("app"), now)
             "claimBook" -> session.claimBook(q.getValue("at").toInt(), now)
+            // dev only: what the app passes from Remote Config (docs/balance/remote-tuning.md), e.g. an active chain_week
+            "tune" -> session.applyTuning(q.getValue("json"))
             "buyEvent" -> session.buyEvent(q.getValue("card"), now)
             "buyAssist" -> session.buyAssist(q.getValue("item"), now)
             "dnd" -> session.dnd(now)

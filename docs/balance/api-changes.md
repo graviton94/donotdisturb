@@ -299,3 +299,4 @@ Firestore 동기화에서 쓰는 저장 데이터는 `SaveCodec` JSON 버전 1�
 `snapshot().liveEvent`와 `panel().state.liveEvent`는 활성 기간의 일반 게임 응답에서만 생긴다. 기간은 UTC epoch 밀리초이고 `bonusBp`는 자격 스와이프의 가산 bp다. 활성 중 성공한 스와이프 결과는 `liveEventExtraP`(정수 문자열)와 `liveEventExtraPShort`(표시 문자열)를 같이 준다. 실제 지급이 0일 때 둘 다 0이다. 기존 비트와 지갑 필드는 그대로 읽는다. 이벤트 종료 시 `snapshot()`을 갱신하면 배너를 내릴 수 있다.
 
 [코어 API 원본](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt)
+- **이벤트 표시(화면, 11-28)**: `snapshot().liveEvent`가 있으면 판 아래쪽에 배너(제목, 규칙과 가산 %, 종료까지 남은 시간)를 띄운다. 스와이프 응답의 `liveEventExtraP`가 0이 아니면 배너 위에 "이벤트 +N P" 칩이 잠깐 뜬다. 제목·규칙 문구는 화면 키(`event_chain_week` 등)를 쓰고 코어의 `title`은 쓰지 않는다. 개발 서버 `/api/tune?json=…`로 원격 값을 넣어 볼 수 있다.
