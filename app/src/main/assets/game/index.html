@@ -895,6 +895,8 @@ const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 42
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const backOut = p => { const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
 const tier = n => LADDER.find(l => n >= l.from && n <= l.to);
+// chain title colours by stage: pop, chain, rampage, mega rampage (tsunami cycles through the rainbow)
+const STAGE_COL = [['#FFFFFF', [255, 214, 107]], ['#FFFFFF', [255, 214, 107]], ['#FFF3B0', [255, 138, 31]], ['#FFE0D6', [255, 59, 48]], ['#FFFFFF', [190, 120, 255]]];
 // colour of a pop: the app's own colour for small chains, then the combo bands take over (one hue family at a time, never a rainbow)
 const comboCol = (k, app) => k <= 3 ? app : k <= 5 ? [255, 150, 40] : k <= 8 ? [255, 64, 52] : mixc([186, 104, 255], [255, 204, 90], clamp((k - 9) / 6, 0, 1));
 const REGION_COL = { Global: [90, 170, 255], SEA: [60, 220, 140], Asia: [255, 90, 90], West: [120, 140, 255], Basic: [200, 200, 210] };
@@ -1235,7 +1237,7 @@ const CHIPX = 118, MULTX = 272, BOXY = 129, REVEAL_Y = 360 + Math.round(EX * .35
 const plate = { chips: -Infinity, chipsShown: -Infinity, chipSum: -Infinity, total: -Infinity, totalShown: -Infinity, earned: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, cs: spring(1), ms: spring(1), xs: spring(1), label: '', labelT: 9, labelSize: 24, k: 0, phase: 'idle', merge: 0, total: 0, ts: spring(1), showT: 0, capMode: false, capT: 9, best: 0, totalShown: 0, count: 0, landed: false, record: false, eq: '', tick: 0 };
 const mult = () => plate.base * plate.syn * plate.wmul;
 const parts = [], shards = [], tokens = [], pops = [], timeline = [];
-let camK = spring(0), lastThud = 0, stop = 0, slow = 0, shake = 0, zoom = spring(1), flash = 0, heat = 0, busy = false, pending = [], flashTimes = [], bandT = 9;
+let camKy = spring(0), camK = spring(0), lastThud = 0, stop = 0, slow = 0, shake = 0, zoom = spring(1), flash = 0, heat = 0, busy = false, pending = [], flashTimes = [], bandT = 9;
 const after = (sec, fn) => timeline.push({ at: sec, fn });
 const spawn = (k, x, y, vx, vy, life, col, size, extra) => {
   if (parts.length >= POOL) parts.shift();
@@ -2192,8 +2194,15 @@ function burstRow(b, k, quiet) {
   while (pops.length > 8) pops.shift();
   tokens.push({ x0: 318, y0: cy, cx: 60 + rnd() * 60, cy: cy - 120, x1: CHIPX, y1: BOXY, t: 0, dur: .3, col: [120, 190, 255], r: 7, done: () => { plate.chips = Ladd(plate.chips, val); plate.chipSum = Ladd(plate.chipSum, val); kick(plate.cs, 14); if (!quiet) sfx.chip(k); ripple(CHIPX, BOXY, .006); } });
   plate.base = 1 + k; plate.k = k; kick(plate.ms, 12); if (!quiet) sfx.mult(k);
-  plate.label = k === 1 ? $t('pop_2') : $t('chain_2', k, T.name); plate.labelT = 0; plate.labelSize = 24 + Math.min(k, 12) * 1.4;
-  stop = Math.max(stop, T.stop / 1000);
+  const si = LADDER.indexOf(T), stageUp = k > 1 && k === T.from;  // entering rampage / mega / tsunami
+  plate.label = k === 1 ? $t('pop_2') : $t('chain_2', k, T.name); plate.labelT = 0; plate.labelSize = 24 + Math.min(k, 12) * 1.4 + (stageUp ? 4 : 0); plate.labelStage = si; plate.labelUp = stageUp;
+  stop = Math.max(stop, T.stop / 1000 + (stageUp ? .03 + si * .012 : 0));
+  if (!reduce) kick(camKy, 70 + Math.min(k, 12) * 12);  // the hit pushes the view down a little
+  if (stageUp && !reduce) {
+    kick(zoom, .5 + si * .25); light('flare', 195, 92, { col: STAGE_COL[si][1], size: .7 + si * .18, life: .45 });
+    const now = performance.now(); flashTimes = flashTimes.filter(x => now - x < 1000); if (flashTimes.length < 3) { flash = Math.max(flash, .08 + si * .04); flashTimes.push(now); }
+    if (!quiet) buzz([16, 30, 26 + si * 8]);
+  }
   if (!reduce) shake = Math.max(shake, T.shake + Math.min(k, 12) * .25);
   heat = Math.max(heat, k >= 6 ? 1 : k >= 4 ? .55 : k >= 2 ? .25 : 0);
   if (k >= 9) { slow = .2; if (!reduce) { kick(zoom, 1.2); const now = performance.now(); flashTimes = flashTimes.filter(x => now - x < 1000); if (flashTimes.length < 3) { flash = .25; flashTimes.push(now); } } }
@@ -2294,7 +2303,7 @@ function draw(t) {
   drawDecor();
   // trauma shake: amplitude ∝ trauma², smooth high-frequency noise plus a little roll; camK = swipe-direction kick
   // pixel-art shake: a few hard pixel steps, no roll; camK = swipe-direction kick
-  const tr = Math.min(1, shake / 7), amp = 14 * tr * tr, q2 = v => Math.round(v / 2) * 2, ph = Math.floor(t * 40), sx = q2(amp * (((ph * 7) % 5) / 2 - 1) + camK.x), sy = q2(amp * (((ph * 3) % 5) / 2 - 1) * .7), sr = 0;
+  const tr = Math.min(1, shake / 7), amp = 14 * tr * tr, q2 = v => Math.round(v / 2) * 2, ph = Math.floor(t * 40), sx = q2(amp * (((ph * 7) % 5) / 2 - 1) + camK.x), sy = q2(amp * (((ph * 3) % 5) / 2 - 1) * .7 + camKy.x), sr = 0;
   const shaken = () => { ctx.translate(195 + sx, 420 + sy); ctx.rotate(sr); ctx.scale(zoom.x, zoom.x); ctx.translate(-195, -420); };
   ctx.save(); shaken();
   board.forEach(r => {
@@ -2404,7 +2413,10 @@ function draw(t) {
   }
   if (plate.labelT < 1 && plate.label) {
     const f = 1 - plate.labelT, sc = Math.min(1, 340 / (plate.label.length * plate.labelSize * .95));
-    gtext(plate.label, 195, 98, plate.labelSize * sc, { appear: plate.labelT * 6, alpha: Math.min(1, f * 4), wob: 2, t, top: '#FFFFFF', bot: plate.k >= 6 ? '#FF8A1F' : '#FFD66B' });
+    const si = plate.labelStage || 0, rb = si >= 4, hue = (t * 240) % 360;
+    const top = rb ? `hsl(${hue},100%,85%)` : STAGE_COL[si][0], bot = rb ? `hsl(${(hue + 70) % 360},100%,58%)` : toHex(STAGE_COL[si][1]);
+    const slamS = plate.labelUp && !reduce ? 1 + .7 * Math.pow(Math.max(0, 1 - plate.labelT * 5), 2) : 1;
+    gtext(plate.label, 195, 98, plate.labelSize * sc, { appear: plate.labelT * 6, alpha: Math.min(1, f * 4), wob: 2 + si * .6, t, top, bot, scale: slamS, rot: plate.labelUp ? -.04 * (slamS - 1) : 0 });
   }
   ctx.restore();
   for (const o of tokens) {
@@ -2443,9 +2455,9 @@ function frame(now) {
   const n = Math.ceil(dt / (1 / 240)), sd = dt / Math.max(1, n);
   for (let i = 0; i < n; i++) {
     [plate.cs, plate.ms, plate.xs, plate.ts, wallet.s, wallet.us, zoom].forEach(s => stepSpring(s, sd));
-    const rsd = gdt / Math.max(1, n); if (rsd > 0) board.forEach(r => { stepSpring(r.sc, rsd, 300, 16); stepSpring(r.q, rsd, 900, 11); stepRowY(r, rsd); }); stepSpring(camK, sd, 220, 13);
+    const rsd = gdt / Math.max(1, n); if (rsd > 0) board.forEach(r => { stepSpring(r.sc, rsd, 300, 16); stepSpring(r.q, rsd, 900, 11); stepRowY(r, rsd); }); stepSpring(camK, sd, 220, 13); stepSpring(camKy, sd, 260, 14);
   }
-  board.forEach(r => { r.a = Math.min(1, r.a + dt * 5); r.charge = Math.max(0, r.charge - dt * 11); if (r.fly) { r.dx += r.fly * dt * 3800; if (!r.streaked) { r.streaked = 1; camK.v += r.fly * 260; for (let j = 0; j < (reduce ? 3 : 9); j++) spawn('STREAK', 195 + r.fly * (40 + rnd() * 120), r.y.x + 8 + rnd() * (CH - 16), r.fly * (1400 + rnd() * 900), 0, .18 + rnd() * .1, [255, 255, 255], 1.5 + rnd() * 2); } } else if (r !== drag.r) r.dx *= Math.pow(.0005, dt); });
+  board.forEach(r => { r.a = Math.min(1, r.a + dt * 5); r.charge = Math.max(0, r.charge - dt * 11); if (r.fly) { r.dx += r.fly * dt * 3800; if (!r.streaked) { r.streaked = 1; camK.v += r.fly * 330; for (let j = 0; j < (reduce ? 3 : 9); j++) spawn('STREAK', 195 + r.fly * (40 + rnd() * 120), r.y.x + 8 + rnd() * (CH - 16), r.fly * (1400 + rnd() * 900), 0, .18 + rnd() * .1, [255, 255, 255], 1.5 + rnd() * 2); } } else if (r !== drag.r) r.dx *= Math.pow(.0005, dt); });
   shake = Math.max(0, shake - dt * 16); frameNo++; pixT = Math.max(0, pixT - dt * 7); psyT = Math.max(0, psyT - dt * (plate.phase === 'idle' ? 1.2 : .35)); noiT = Math.max(0, noiT - dt * 2.5);
   flash = Math.max(0, flash - dt * 3.5); heat = Math.max(0, heat - dt * .6); chroma *= Math.pow(.02, dt);
   plate.labelT += dt / 1.1; plate.showT += dt; if (plate.capT < 9) plate.capT += dt;
