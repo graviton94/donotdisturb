@@ -321,6 +321,26 @@ class GameBridge(private val context: Context) {
         runCatching { vibrator?.vibrate(VibrationEffect.createOneShot(ms.toLong().coerceIn(5, 80), VibrationEffect.DEFAULT_AMPLITUDE)) }
     }
 
+    /** One pulse with a strength (1..255) where the motor supports it: bursts hit harder as a chain climbs. */
+    @JavascriptInterface
+    fun buzzAmp(ms: Int, amp: Int) {
+        val v = vibrator ?: return
+        val a = if (v.hasAmplitudeControl()) amp.coerceIn(1, 255) else VibrationEffect.DEFAULT_AMPLITUDE
+        runCatching { v.vibrate(VibrationEffect.createOneShot(ms.toLong().coerceIn(5, 120), a)) }
+    }
+
+    /** A rhythm from the page, [on, off, on, ...] in ms (heartbeat, jackpot, wave), instead of one flat pulse. */
+    @JavascriptInterface
+    fun buzzPattern(json: String) {
+        val v = vibrator ?: return
+        val ms = runCatching { org.json.JSONArray(json) }.getOrNull() ?: return
+        val on = (0 until minOf(ms.length(), 12)).map { ms.optLong(it).coerceIn(0, 400) }
+        if (on.isEmpty()) return
+        val timings = longArrayOf(0) + on.toLongArray()  // waveform starts with an off segment
+        val amps = IntArray(timings.size) { i -> if (i % 2 == 1) VibrationEffect.DEFAULT_AMPLITUDE else 0 }
+        runCatching { v.vibrate(if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(timings, amps, -1) else VibrationEffect.createWaveform(timings, -1)) }
+    }
+
     /** On return: pay the time away (clock-tamper safe) and claim the daily attendance; null when nothing to show. */
     fun resume(): String? = synchronized(lock) {
         val lastWall = prefs.getLong("wall", 0L)

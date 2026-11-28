@@ -1018,7 +1018,7 @@ const sfx = {
   stamp() { tone('sine', 120, 38, .32, 1); hiss(.16, .55, { type: 'lowpass', f0: 1400, f1: 250 }); hiss(.7, .12, { type: 'highpass', f0: 2500, f1: 7000, a: .1, at: .1 }); },
   wave(w) { hiss(.55, .32, { f0: 260, f1: 5200, q: 2, a: .06 }); tone('sine', 110 - w * 12, 32, .7, .95); const f = 196 * Math.pow(2, w * 5 / 12); tone('sawtooth', f, f * 2, .4, .08, { filt: 2200, q: 6 }); },
 };
-const buzz = p => { if (!vibOn) return; try { if (window.Game) window.Game.buzz(Array.isArray(p) ? Math.min(80, p.reduce((a, b) => a + b, 0)) : p); else if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} };
+const buzz = (p, amp) => { if (!vibOn) return; try { const G = window.Game; if (G && Array.isArray(p) && G.buzzPattern) G.buzzPattern(JSON.stringify(p)); else if (G && amp && G.buzzAmp && !Array.isArray(p)) G.buzzAmp(p, amp); else if (G) G.buzz(Array.isArray(p) ? Math.min(80, p.reduce((a, b) => a + b, 0)) : p); else if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} };
 
 
 // ---------- phone sound layer (CC0 uisfx + self-made vibration, docs/bible/20-sound.md §7) ----------
@@ -2197,7 +2197,7 @@ function burstRow(b, k, quiet) {
   if (!reduce) shake = Math.max(shake, T.shake + Math.min(k, 12) * .25);
   heat = Math.max(heat, k >= 6 ? 1 : k >= 4 ? .55 : k >= 2 ? .25 : 0);
   if (k >= 9) { slow = .2; if (!reduce) { kick(zoom, 1.2); const now = performance.now(); flashTimes = flashTimes.filter(x => now - x < 1000); if (flashTimes.length < 3) { flash = .25; flashTimes.push(now); } } }
-  if (!quiet) { sfx.pop(k); buzz(Math.min(40, 8 + k * 3)); BGM.duck(k); if (k >= 2) BGM.heat = Math.max(BGM.heat, k >= 6 ? 4 : 2); }
+  if (!quiet) { sfx.pop(k); buzz(Math.min(40, 8 + k * 3), Math.min(255, 90 + k * 22)); BGM.duck(k); if (k >= 2) BGM.heat = Math.max(BGM.heat, k >= 6 ? 4 : 2); }
   const i = board.indexOf(r); if (i >= 0) board.splice(i, 1);
   layout();
 }
@@ -2538,11 +2538,14 @@ cv.addEventListener('pointermove', e => {
   }
   if (!drag.r) return; const [x] = toBoard(e);
   drag.r.dx = x - drag.x0; if (Math.abs(drag.r.dx) > 6) drag.moved = true;
+  // detent: past this line, letting go clears the notification (same 70 px as release); say so by feel
+  const armed = Math.abs(drag.r.dx) > 70;
+  if (armed !== !!drag.armed) { drag.armed = armed; if (armed) { buzz(10, 160); kick(drag.r.sc, 4); sfx.snap(); } else buzz(5, 60); }
 });
 const release = async e => {
   if (ev && EVENTS[ev.type].up) EVENTS[ev.type].up(ev);
   if (pull.on) { const was = pull; pull.on = false; if (was.dragging) shadeDragEnd(); else if (was.tile >= 0) tapTile(TILES[was.tile].key); else if (was.goal) { sfx.snap(); buzz(8); armScrim(); openSheet('shop'); } }
-  const r = drag.r; if (!r) return; drag.r = null;
+  const r = drag.r; if (!r) return; drag.r = null; drag.armed = false;
   const [x] = toBoard(e), dx = x - drag.x0, v = dx / Math.max(16, performance.now() - drag.t0);
   if (Math.abs(dx) > 70 || (Math.abs(dx) > 24 && Math.abs(v) > .5)) {
     r.fly = dx < 0 ? -1 : 1; r.dx = dx;
