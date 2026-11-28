@@ -769,6 +769,23 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 .cp-chain.lime_chain{color:#7BD800;text-shadow:0 2px 0 #2B4A00,0 0 14px #A6FF3D99}.cp-chain.violet_chain{color:#A97BFF;text-shadow:0 2px 0 #2A1460,0 0 14px #B98CFF99}
 html[data-cos-theme=mint_shade] #shade{background:linear-gradient(180deg,#E9FFF6f2,#C7F2E2f6)!important;color:#10352A}
 html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 85% 12%,#FFFFFF40 0 1px,transparent 2px),radial-gradient(circle at 20% 30%,#FFFFFF30 0 1px,transparent 2px),linear-gradient(180deg,#232A55f4,#0B0D1Ef8)!important;color:#EEF0FF}
+
+/* try-on banner and new-look celebration */
+#tryon{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:70;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.25s var(--ease-std);
+  display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:22px;background:rgba(20,16,40,.86);color:#fff;font-family:var(--font);box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap}
+#tryon.on{opacity:1;transform:translate(-50%,0)}#tryon b{font:800 14px/1 var(--font)}#tryon span{font:600 12px/1 var(--font);color:#C9B8FF}
+#tryon em{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#FFC531;color:#3A2200;font:900 14px/1 var(--font)}
+#cosget{position:fixed;inset:0;z-index:63;display:grid;place-items:center;padding:24px;background:rgba(6,8,24,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+#cosget.on{opacity:1;pointer-events:auto}
+#cosget .cg{width:100%;max-width:300px;padding:22px 20px 14px;border-radius:30px;text-align:center;color:#fff;font-family:var(--font);
+  background:radial-gradient(130% 80% at 50% 0%,#6B4BE6 0%,#2A1A6E 55%,#150D3A 100%);box-shadow:0 24px 60px rgba(20,8,60,.55),0 0 0 1.5px rgba(255,214,107,.35);transform:scale(.8);transition:transform .4s cubic-bezier(.2,1.5,.4,1)}
+#cosget.on .cg{transform:none}
+#cosget .cg-h{font:900 26px/1 var(--font);letter-spacing:-.02em;color:#FFE680;text-shadow:0 2px 0 #4A2600}
+#cosget .cg-p{margin:16px auto 12px;width:200px;transform:scale(1.15)}#cosget .cg-p .ttl{font-size:15px;height:34px;padding:0 16px}
+#cosget b{display:block;font:900 19px/1.2 var(--font)}#cosget .note{color:#C9B8FF}#cosget .mbtn{margin-top:14px}
+#cosget .no{margin-top:6px;height:40px;border:0;background:none;color:#B9AEE6;font:600 14px var(--font)}
+#sheet .cos-try{height:30px;margin-top:-2px;padding:0 12px;border:0;border-radius:15px;background:var(--m-s-highest);color:var(--m-on-surface);font:700 12.5px/1 var(--font)}
+#sheet .rank .ttl.cos{height:18px;padding:0 7px;font-size:10.5px;margin-left:4px;vertical-align:1px}
 /* best-chain x2 offer: a celebration card over a paused board */
 #bestpop{position:fixed;inset:0;z-index:62;display:grid;place-items:center;padding:24px;background:rgba(6,8,24,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .18s var(--ease-std)}
 #bestpop.on{opacity:1;pointer-events:auto}
@@ -830,7 +847,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
  <div class="start"><div class="panel"><button class="opt go" id="boot-go" data-i18n="tap_to_start"></button><div id="boot-acct" style="display:contents"></div><div class="bfoot" id="boot-foot2"></div></div></div>
  <div class="bfoot" id="boot-foot"></div></div>
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
-<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close">✕</button></div><div class="sheet-b" id="sheet-b"></div></div>
+<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><div id="tryon" aria-live="polite"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close">✕</button></div><div class="sheet-b" id="sheet-b"></div></div>
 <script>
 // ---------- i18n: every on-screen string is a key in tools/game-page/i18n/<lang>.json ----------
 // Code calls $t(<key>, ...args) with {0}{1}… placeholders; no display text lives in the code (build.py fails on Hangul literals
@@ -922,7 +939,7 @@ const tier = n => LADDER.find(l => n >= l.from && n <= l.to);
 // chain title colours by stage: pop, chain, rampage, mega rampage (tsunami cycles through the rainbow)
 const STAGE_COL = [['#FFFFFF', [255, 214, 107]], ['#FFFFFF', [255, 214, 107]], ['#FFF3B0', [255, 138, 31]], ['#FFE0D6', [255, 59, 48]], ['#FFFFFF', [190, 120, 255]]];
 // colour of a pop: the app's own colour for small chains, then the combo bands take over (one hue family at a time, never a rainbow)
-const comboCol = (k, app) => k <= 3 ? (COS_CHAIN[LOADOUT.chain] ? mixc(app, COS_CHAIN[LOADOUT.chain], .7) : app) : k <= 5 && COS_CHAIN[LOADOUT.chain] ? mixc([255, 150, 40], COS_CHAIN[LOADOUT.chain], .55) : k <= 5 ? [255, 150, 40] : k <= 8 ? [255, 64, 52] : mixc([186, 104, 255], [255, 204, 90], clamp((k - 9) / 6, 0, 1));
+const comboCol = (k, app) => COS_CHAIN[LOADOUT.chain] && k <= 8 ? mixc(COS_CHAIN[LOADOUT.chain], [255, 255, 255], Math.min(.35, k * .04)) : k <= 3 ? app : k <= 5 ? [255, 150, 40] : k <= 8 ? [255, 64, 52] : mixc([186, 104, 255], [255, 204, 90], clamp((k - 9) / 6, 0, 1));
 const REGION_COL = { Global: [90, 170, 255], SEA: [60, 220, 140], Asia: [255, 90, 90], West: [120, 140, 255], Basic: [200, 200, 210] };
 const toHex = c => '#' + c.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
 const spring = (v = 1) => ({ x: v, v: 0, t: v });
@@ -1436,10 +1453,12 @@ function flames(cx, cy, w, h, t, amt, hm = 1) {
 // moving colour blobs behind frosted glass; the tiny copy is the "blur"
 function paintBg(t) {
   bctx.setTransform(66 / W, 0, 0, 124 / H, 0, 0);
-  bctx.fillStyle = day ? '#E6ECF8' : '#0D0907'; bctx.fillRect(0, 0, W, H);
-  const blobs = day ? [[255, 170, 90, .55], [255, 120, 170, .4], [90, 140, 255, .5], [150, 110, 255, .35]] : [[255, 128, 24, .5], [226, 46, 120, .36], [56, 103, 240, .42], [122, 60, 255, .3]];
+  const TH = THEMES[LOADOUT.theme];
+  bctx.fillStyle = TH ? TH.base() : day ? '#E6ECF8' : '#0D0907'; bctx.fillRect(0, 0, W, H);
+  const blobs = TH ? TH.blobs() : day ? [[255, 170, 90, .55], [255, 120, 170, .4], [90, 140, 255, .5], [150, 110, 255, .35]] : [[255, 128, 24, .5], [226, 46, 120, .36], [56, 103, 240, .42], [122, 60, 255, .3]];
   blobs.forEach((c, i) => {
     const x = 195 + Math.sin(t * .31 + i * 1.9) * 170, y = 400 + Math.cos(t * .23 + i * 2.6) * 300, r = 200 + 50 * Math.sin(t * .4 + i);
+    if (i === 0 && heat > 0 && COS_CHAIN[LOADOUT.chain]) c = [...COS_CHAIN[LOADOUT.chain], c[3]];
     const a = Math.min(1, c[3] * (i === 0 ? 1 + heat * 1.2 : 1)), g = bctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, rgb(c, a)); g.addColorStop(1, rgb(c, 0)); bctx.fillStyle = g; bctx.fillRect(0, 0, W, H);
   });
@@ -1452,6 +1471,7 @@ function drawCard(c, r, y) {
   c.drawImage(bgT, 0, 0, W, H);
   const skin = LOADOUT.card;
   c.fillStyle = danger ? 'rgba(255,59,48,.16)' : ev ? 'rgba(239,160,63,.18)' : skin === 'paper_card' ? (day ? 'rgba(255,246,226,.86)' : 'rgba(255,236,200,.16)') : skin === 'glass_card' ? (day ? 'rgba(255,255,255,.28)' : 'rgba(180,220,255,.06)') : day ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.08)'; c.fillRect(CX0, y, CW, CH);
+  if (skin === 'glass_card' && !danger && !ev && !reduce) { const sx = ((performance.now() / 1000 * 140 + y * .9) % 900) - 250, sg = c.createLinearGradient(sx, y, sx + 90, y + CH); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, day ? 'rgba(255,255,255,.75)' : 'rgba(200,235,255,.22)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = sg; c.fillRect(CX0, y, CW, CH); }
   if (skin === 'paper_card' && !danger && !ev) { c.fillStyle = day ? 'rgba(160,120,60,.07)' : 'rgba(255,220,160,.05)'; for (let ly = y + 14; ly < y + CH; ly += 10) c.fillRect(CX0 + 10, ly, CW - 20, 1); }
   const g = c.createLinearGradient(0, y, 0, y + CH); g.addColorStop(0, day ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.14)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(CX0, y, CW, CH);
   c.restore();
@@ -2194,11 +2214,14 @@ function play(o, quiet = false) {
   S = o.state;
 }
 function burstRow(b, k, quiet) {
+  skinDebris(b, k);
   const r = byId(b.row.id); if (!r) return;
   const d = r.d, pal = ramp(colOf(d)), T = tier(k), y = r.y.x, cy = y + CH / 2, q = reduce ? .3 : 1;
   const ix = 110 + rnd() * 170, iy = y + 18 + rnd() * 24;
   pixelBurst(r, y, ix, iy, 1 + Math.min(k, 10) * .08);
-  pfx(k >= 4 ? 'critHit' : 'hitSpark', ix, iy, { angle: (rnd() - .5) * .6 });
+  const chainC = COS_CHAIN[LOADOUT.chain];
+  if (chainC) { for (let j = 0; j < (reduce ? 6 : 16 + Math.min(k, 8) * 3); j++) { const a = rnd() * 6.28, sp = 200 + rnd() * 380; spawn('SPARK', ix, iy, Math.cos(a) * sp, Math.sin(a) * sp * .75, .32, j % 3 ? chainC : mixc(chainC, [255, 255, 255], .65), 2.4); } light('flare', ix, iy, { col: chainC, size: .6 + Math.min(k, 10) * .05, life: .4 }); }
+  else pfx(k >= 4 ? 'critHit' : 'hitSpark', ix, iy, { angle: (rnd() - .5) * .6 });
   ripple(ix, iy, .014 + Math.min(k, 12) * .0022);
   chroma = Math.max(chroma, .003 + Math.min(k, 12) * .0006);
   // colour: the app's own hue, then the combo band; tier adds layers, combo adds scale
@@ -2266,7 +2289,7 @@ function payoff() {
     // a stream of small coins follows the total into the wallet, more for longer chains: each lands with a tick, a click and a nudge
     const coins = reduce ? 0 : Math.min(12, 3 + plate.k);
     for (let i = 0; i < coins; i++) after(.05 + i * .045, () => tokens.push({ x0: 195 + (rnd() - .5) * 60, y0: REVEAL_Y + (rnd() - .5) * 20, cx: 300 + rnd() * 90, cy: 120 + rnd() * 110,
-      x1: 195 + (rnd() - .5) * 26, y1: 54, t: 0, dur: .36 + rnd() * .1, col: [255, 214, 107], r: 4 + rnd() * 2.5,
+      x1: 195 + (rnd() - .5) * 26, y1: 54, t: 0, dur: .36 + rnd() * .1, col: COS_CHAIN[LOADOUT.chain] || [255, 214, 107], r: 4 + rnd() * 2.5,
       done: () => { kick(wallet.s, 1.6); sfx.coin(.55 + i / coins * .45); if (i % 2 === 0) buzz(4, 70); } }));
   });
 }
@@ -2325,7 +2348,8 @@ function draw(t) {
   ctx = sctx; paintBg(t);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.drawImage(bgS, 0, 0, W, H);
-  ctx.fillStyle = day ? 'rgba(255,255,255,.25)' : 'rgba(8,5,3,.3)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = THEMES[LOADOUT.theme] ? THEMES[LOADOUT.theme].veil() : day ? 'rgba(255,255,255,.25)' : 'rgba(8,5,3,.3)'; ctx.fillRect(0, 0, W, H);
+  if (THEMES[LOADOUT.theme]) THEMES[LOADOUT.theme].fx(t);
   drawDecor();
   // trauma shake: amplitude ∝ trauma², smooth high-frequency noise plus a little roll; camK = swipe-direction kick
   // pixel-art shake: a few hard pixel steps, no roll; camK = swipe-direction kick
@@ -2440,7 +2464,7 @@ function draw(t) {
   if (plate.labelT < 1 && plate.label) {
     const f = 1 - plate.labelT, sc = Math.min(1, 340 / (plate.label.length * plate.labelSize * .95));
     const si = plate.labelStage || 0, rb = si >= 4, hue = (t * 240) % 360;
-    const top = rb ? `hsl(${hue},100%,85%)` : STAGE_COL[si][0], bot = rb ? `hsl(${(hue + 70) % 360},100%,58%)` : toHex(STAGE_COL[si][1]);
+    const cc2 = COS_CHAIN[LOADOUT.chain], top = rb ? `hsl(${hue},100%,85%)` : STAGE_COL[si][0], bot = rb ? `hsl(${(hue + 70) % 360},100%,58%)` : toHex(cc2 ? mixc(cc2, STAGE_COL[si][1], si * .12) : STAGE_COL[si][1]);
     const slamS = plate.labelUp && !reduce ? 1 + .7 * Math.pow(Math.max(0, 1 - plate.labelT * 5), 2) : 1;
     gtext(plate.label, 195, 98, plate.labelSize * sc, { appear: plate.labelT * 6, alpha: Math.min(1, f * 4), wob: 2 + si * .6, t, top, bot, scale: slamS, rot: plate.labelUp ? -.04 * (slamS - 1) : 0 });
   }
@@ -2890,10 +2914,49 @@ const COS_K = { theme: $t('cos_kind_theme'), card: $t('cos_kind_card'), title: $
 const COS_N = { mint_shade: $t('cos_mint_shade'), paper_card: $t('cos_paper_card'), quiet_keeper: $t('cos_quiet_keeper'), lime_chain: $t('cos_lime_chain'),
   midnight_shade: $t('cos_midnight_shade'), glass_card: $t('cos_glass_card'), night_curator: $t('cos_night_curator'), violet_chain: $t('cos_violet_chain') };
 const COS_CHAIN = { lime_chain: [150, 235, 40], violet_chain: [160, 96, 255] };
-let LOADOUT = {};
-function applyLoadout(l) {
+let LOADOUT = {}, PREVIEW = null;
+function applyLoadout(l, force) {
+  if (PREVIEW && !force) return;
   const key = JSON.stringify(l); if (key === JSON.stringify(LOADOUT)) return; LOADOUT = l;
   document.documentElement.dataset.cosTheme = l.theme || '';
+}
+// themes: a whole board mood, not a tint. Each has a base, light blobs, a veil and its own moving layer
+const STARS = Array.from({ length: 70 }, (_, i) => ({ x: (i * 97.3) % 390, y: (i * 151.7) % 844, r: .6 + (i * 7 % 10) / 10 * 1.3, ph: i * 1.7 }));
+let meteor = null;
+const THEMES = {
+  mint_shade: { base: () => day ? '#C6F2E0' : '#041C17', veil: () => day ? 'rgba(220,255,240,.12)' : 'rgba(2,16,12,.28)',
+    blobs: () => day ? [[40, 210, 150, .7], [40, 190, 230, .55], [120, 245, 190, .55], [20, 160, 130, .45]] : [[40, 190, 150, .45], [30, 150, 190, .4], [90, 230, 180, .3], [20, 120, 110, .35]],
+    fx(t) { if (reduce) return; for (let i = 0; i < 3; i++) { const y0 = 180 + i * 230 + Math.sin(t * .5 + i) * 30;  // slow light bands, like light through water
+      const g = ctx.createLinearGradient(0, y0 - 60, 0, y0 + 60); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, day ? 'rgba(255,255,255,.22)' : 'rgba(140,255,220,.08)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, y0 - 60); for (let x = 0; x <= 390; x += 30) ctx.lineTo(x, y0 + Math.sin(x * .02 + t * .9 + i * 2) * 18); ctx.lineTo(390, y0 + 60); ctx.lineTo(0, y0 + 60); ctx.fill(); } } },
+  midnight_shade: { base: () => '#0A0C22', veil: () => 'rgba(4,5,18,.32)',
+    blobs: () => [[70, 90, 230, .45], [130, 70, 230, .35], [30, 40, 130, .5], [220, 130, 255, .18]],
+    fx(t) { ctx.save(); for (const s of STARS) { const a = .35 + .65 * Math.abs(Math.sin(t * 1.3 + s.ph)); ctx.globalAlpha = reduce ? .6 : a; ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill(); }
+      if (!reduce) { if (!meteor && rnd() < .004) meteor = { x: 60 + rnd() * 300, y: 40 + rnd() * 200, t: 0 };
+        if (meteor) { meteor.t += 1 / 60; const k = meteor.t / .9, mx = meteor.x + k * 260, my = meteor.y + k * 150, g = ctx.createLinearGradient(mx - 90, my - 52, mx, my);
+          g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(220,230,255,.95)'); ctx.globalAlpha = 1 - k; ctx.strokeStyle = g; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(mx - 90, my - 52); ctx.lineTo(mx, my); ctx.stroke(); if (k >= 1) meteor = null; } }
+      ctx.restore(); } },
+};
+// burst debris by card skin: glass shatters, paper tears
+function skinDebris(b, k) {
+  const sk = LOADOUT.card, r = byId(b.row && b.row.id); if (!sk || !r || reduce) return; const y = r.y.x + CH / 2;
+  for (let i = 0; i < 10 + Math.min(k, 8) * 2; i++) { const a = rnd() * 6.28, sp = 180 + rnd() * 320;
+    if (sk === 'glass_card') spawn('GLASS', 195 + (rnd() - .5) * 240, y, Math.cos(a) * sp, Math.sin(a) * sp - 120, .8, [200, 235, 255], 3 + rnd() * 4);
+    else spawn('DUST', 195 + (rnd() - .5) * 260, y, Math.cos(a) * sp * .6, Math.sin(a) * sp * .5 - 160, 1.1, [255, 244, 222], 5 + rnd() * 6); }
+}
+// try-on: wear it on the real board for a few seconds, then go back to the exchange
+function tryOn(c) {
+  const before = LOADOUT; PREVIEW = { ...before, [c.kind]: c.id }; closeAll(); applyLoadout(PREVIEW, true); track('cosmetic_preview', { id: c.id });
+  const el = $('tryon'); let n = 6; el.innerHTML = `<b>${$t('cos_preview_on', COS_N[c.id])}</b><span>${c.kind === 'chain' || c.kind === 'card' ? $t('cos_preview_swipe') : ''}</span><em id="tryon-n">${n}</em>`; el.classList.add('on');
+  const iv = setInterval(() => { n--; const e = $('tryon-n'); if (e) e.textContent = n; if (n <= 0) { clearInterval(iv); el.classList.remove('on'); PREVIEW = null; applyLoadout(S && S.cosmeticLoadout || {}, true); openSheet('cos'); } }, 1000);
+}
+// a new look: a moment of its own, with the option to wear it right away
+function cosCelebrate(c) {
+  const el = $('cosget'); el.innerHTML = `<div class="cg"><div class="cg-h">${$t('cos_new')}</div><div class="cg-p">${cosPreview(c)}</div><b>${COS_N[c.id]}</b><span class="note">${COS_K[c.kind]}</span>
+    <button class="mbtn gold big shine" id="cg-eq">${$t('cos_equip_now')}</button><button class="no" id="cg-no">${$t('later')}</button></div>`;
+  el.classList.add('on'); sfx.unit(); buzz([20, 40, 30, 40, 80]); pfx('confetti', 195, 300, { big: 1 }); light('rays', 195, 360, { col: [255, 214, 107], size: 1.2, life: 1.6 });
+  $('cg-eq').onclick = async () => { el.classList.remove('on'); const o = await api('equipCosmetic', { id: c.id }); if (o.ok) { applyState(o.state); track('cosmetic_equip', { id: c.id }); await loadPanel(); if (sheetKind) renderSheet(); } };
+  $('cg-no').onclick = () => el.classList.remove('on');
 }
 function cosPreview(c) {
   if (c.kind === 'theme') return `<span class="cp-shade ${c.id}"><i></i><i></i><i></i></span>`;
@@ -2909,8 +2972,9 @@ function renderCos(b) {
         const can = !c.owned && c.cost <= cm.pieces;
         const btn = c.equipped ? `<span class="cos-on">${IC.check}${$t('cos_equipped')}</span>`
           : c.owned ? `<button class="mbtn green" data-act="equipCosmetic" data-id="${c.id}">${$t('cos_equip')}</button>`
-          : `<button class="mbtn ${can ? 'gold shine' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${can ? '' : 'disabled'}>${PIECE}${c.cost}</button>`;
+          : `<button class="mbtn ${can ? 'gold shine' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${can ? '' : 'disabled'}>${PIECE}${c.cost}</button><button class="cos-try" data-try="${c.id}">${$t('cos_try')}</button>`;
         return `<div class="cos-i ${c.equipped ? 'eq' : c.owned ? 'own' : ''}">${cosPreview(c)}<b>${COS_N[c.id] || c.id}</b>${btn}</div>`; }).join('')}</div>`).join('');
+  b.querySelectorAll('[data-try]').forEach(x => x.addEventListener('click', () => tryOn(cm.items.find(c => c.id === x.dataset.try))));
 }
 function renderBook(b) {
   $('sheet-t').textContent = $t('app_book');
@@ -3415,6 +3479,7 @@ async function sheetAct(x) {
   const o = await api(act, args);
   if (o.ok) gainPop(x, gainOf(act, x, args));
   if (o.ok && firstApp) track('app_first_buy', { app: args.app, tier: appTier || 0, mode: 'main' });
+  if (o.ok && act === 'buyCosmetic') { const c = (P.cosmetics.items || []).find(z => z.id === args.id); if (c) setTimeout(() => cosCelebrate(c), 250); }
   if (o.ok && (act === 'buyCosmetic' || act === 'equipCosmetic')) track(act === 'buyCosmetic' ? 'cosmetic_buy' : 'cosmetic_equip', { id: args.id });
   if (o.ok && act === 'watchAd') track('ad_grant', { slot: args.slot, attempt_id: lastAdId, outcome: 'ok' });
   if (o.ok && act === 'claimBook') { const ms = (P.book && P.book.milestones || []).find(z => String(z.at) === String(args.at)); const r = ms ? ms.reward : {}; track('book_claim', { at: +args.at, pieces: r.pieces || 0, data: r.data || 0, vouchers: r.vouchers || 0 }); }
@@ -3495,7 +3560,7 @@ document.addEventListener('pointerdown', e => {
 }, true);
 // test hook for tools/game-page/*.js (browser only; the app has window.Game)
 document.getElementById('chud-x').onclick = () => { if (chal) chal.ends = Date.now(); };
-if (!window.Game) window.__dbg = { gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
+if (!window.Game) window.__dbg = { lo: () => LOADOUT, gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
     if (EVENTS[k]) { ev = null; busy = false; startEvent(k, a || {}); return; }
     if (k === 'wave') return waveHit(a || 0);
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
@@ -3682,7 +3747,7 @@ async function loadRank() {
   else r = { signedIn: false, top: [['M**', '412M'], ['J***', '388M'], ['H**', '301M'], ['#a1f2', '220M'], ['S***', '97.1M']].map(([name, score]) => ({ name, score })) };  // browser preview
   if (!$('rank-list')) return;
   if (!r) { el.innerHTML = `<div class="note">${$t('rank_offline')}</div>`; return; }
-  const rows = r.top.map((x, i) => `<div class="rk ${x.me ? 'me' : ''}"><b>${i + 1}</b><span>${x.name}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}</span><span class="t-gold">${x.score} P</span></div>`).join('') || `<div class="note">${$t('rank_empty')}</div>`;
+  const rows = r.top.map((x, i) => `<div class="rk ${x.me ? 'me' : ''}"><b>${i + 1}</b><span>${x.name}${x.me ? ` <em>${$t('rank_me')}</em>${LOADOUT.title ? ` <i class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</i>` : ''}` : ''}</span><span class="t-gold">${x.score} P</span></div>`).join('') || `<div class="note">${$t('rank_empty')}</div>`;
   const mine = r.mine && !r.top.some(x => x.me) ? `<div class="rk me"><b>${r.mine.rank}</b><span>${$t('rank_me')}</span><span class="t-gold">${r.mine.score} P</span></div>` : '';
   const guest = r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`;
   el.innerHTML = rows + mine + guest;
