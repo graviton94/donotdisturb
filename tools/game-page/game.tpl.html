@@ -3649,6 +3649,7 @@ async function loadLastWeek() {
     if (r.ok) { wkMark(board); track('weekly_grant', { tier: r.info.tier, pieces: r.info.pieces }); toast($t('weekly_reward_got', r.info.pieces), 'ok'); sfx.unit(); buzz([20, 30, 40]);
       if (r.info.state) { applyState(r.info.state); reconcile(r.info.state); } }
     else if (r.reason === 'claimed') { wkMark(board); toast($t('weekly_reward_already'), 'err'); }
+    else if (r.reason === 'other_account') { wkMark(board); toast($t('weekly_reward_other_account'), 'err'); }
     else { btn.disabled = false; toast($t('not_right_now'), 'err'); return; }
     btn.remove();
   };

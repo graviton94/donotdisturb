@@ -221,7 +221,7 @@ class GameBridge(private val context: Context) {
     }
 
     @JavascriptInterface
-    fun signOut(): String { account?.signOut(); return account() }
+    fun signOut(): String { account?.signOut(); synchronized(lock) { session.bindWeeklyAccount(null) }; return account() }  // weekly rewards stop binding to the old account
 
     /** Two taps in the page, then here: server data and the Firebase user go; this phone keeps playing as a guest. */
     @JavascriptInterface
@@ -256,10 +256,16 @@ class GameBridge(private val context: Context) {
         val acc = account?.takeIf { it.enabled && it.uid != null } ?: return cb("onRank", id, false, "guest", null)
         act.lifecycleScope.launch {
             try {
+                // capture the uid before the lookup: a sign-out or account switch while it is in flight must not pay the old account
+                val uid = acc.uid ?: return@launch cb("onRank", id, false, "guest", null)
                 val r = acc.weeklyResult(board) ?: return@launch cb("onRank", id, false, "none", null)
                 val tier = r.optString("tier")
                 val pieces = WeeklyTier.entries.firstOrNull { it.id == tier }?.pieces ?: 0
-                val res = JSONObject(synchronized(lock) { session.grantWeekly("${acc.uid}:$board", tier, now()) })
+                // core contract (api-changes v1.7): bind the save to this account (refused if it belongs to another), then grant with the captured uid
+                val out = synchronized(lock) {
+                    if (!session.bindWeeklyAccount(uid)) null else session.grantWeekly(board, tier, now(), uid)
+                } ?: return@launch cb("onRank", id, false, "other_account", null)
+                val res = JSONObject(out)
                 val ok = res.optBoolean("ok")
                 if (ok) save()
                 cb("onRank", id, ok, if (ok) "ok" else "claimed", JSONObject().put("tier", tier).put("pieces", pieces).put("state", res.optJSONObject("state")))
