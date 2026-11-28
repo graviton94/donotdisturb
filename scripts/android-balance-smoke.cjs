@@ -102,9 +102,15 @@ async function run() {
       await page.locator('#shade.open').waitFor();
     }
     else if (!(await page.locator('#shade.open').count())) {
-      const b = await page.locator('#stage').boundingBox();
-      const x = b.x + b.width / 2;
-      await drag(x, b.y + b.height * .145, x, b.y + b.height * .36);
+      // after a relaunch the board can still be settling (offline card, boot fade): retry the pull a few times
+      for (let i = 0; i < 4 && !(await page.locator('#shade.open').count()); i++) {
+        if (i) await page.waitForTimeout(1200);
+        await page.evaluate(() => { const ok = document.querySelector('#ret.on #ret-ok'); if (ok) ok.click(); });
+        const b = await page.locator('#stage').boundingBox();
+        const x = b.x + b.width / 2;
+        await drag(x, b.y + b.height * .145, x, b.y + b.height * .36);
+        await page.waitForTimeout(600);
+      }
     }
     // press the tile from inside the page: through the remote WebView a tile low in the shade can read as
     // off-viewport or unstable while the shade settles, and the pointer click then times out
