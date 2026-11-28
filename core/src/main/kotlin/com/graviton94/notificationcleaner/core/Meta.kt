@@ -41,7 +41,8 @@ class Meta(private val engine: Engine) {
     fun missionsDone(s: GameState, now: Long) = missionsFor(now).all { missionProgress(s, it, now) >= it.goal }
 
     /** Daily mission reward: the 데이터 payout once all of today's missions are done. */
-    fun claimMissions(shop: Shop, s: GameState, now: Long): GameState? = if (missionsDone(s, now)) shop.claimMissions(s, now) else null
+    fun claimMissions(shop: Shop, s: GameState, now: Long): GameState? =
+        if (missionsDone(s, now)) shop.claimMissions(s, now) else null
 
     /** Count what a swipe did; unlock achievements. */
     fun record(s: GameState, o: SwipeOutcome, now: Long): GameState {
@@ -49,26 +50,39 @@ class Meta(private val engine: Engine) {
         val waves = o.beats.filterIsInstance<Beat.Wave>().maxOfOrNull { it.index }?.toLong() ?: 0
         val spam = o.beats.count { it is Beat.Swiped && it.row.kind == RowKind.Spam }.toLong()
         val crash = o.beats.count { it is Beat.Swiped && it.row.alert == Alert.Crash }.toLong()
-        return bump(o.state, now, mapOf(Stat.Bursts to bursts, Stat.Swipes to 1, Stat.SpamCleared to spam, Stat.CrashRestarts to crash),
+        var counted = o.state
+        if (o.chain >= 10) counted = GrowthProgress.recordCounter(counted, Achievement.Chain10)
+        if (waves >= 9) counted = GrowthProgress.recordCounter(counted, Achievement.Wave9)
+        return bump(counted, now, mapOf(Stat.Bursts to bursts, Stat.Swipes to 1, Stat.SpamCleared to spam, Stat.CrashRestarts to crash),
             maxes = mapOf(Stat.BestChain to o.chain.toLong(), Stat.BestWave to waves))
     }
 
     fun upgraded(s: GameState, levels: Int, now: Long) = bump(s, now, mapOf(Stat.Upgrades to levels.toLong()))
 
-    fun reset(s: GameState, now: Long): GameState? = engine.factoryReset(s, now)?.let { bump(it, now, mapOf(Stat.Resets to 1)) }
+    fun reset(s: GameState, now: Long): GameState? = engine.factoryReset(s, now)?.let {
+        val next = if (it.backup.resets > s.backup.resets) GrowthProgress.recordCounter(it, Achievement.FirstReset) else it
+        bump(next, now, mapOf(Stat.Resets to 1))
+    }
 
-    fun sync(s: GameState, now: Long): GameState? = engine.sync(s, now)?.let { bump(it, now, mapOf(Stat.Syncs to 1)) }
+    fun sync(s: GameState, now: Long): GameState? = engine.sync(s, now)?.let {
+        val next = if (it.backup.cloud.syncs > s.backup.cloud.syncs) GrowthProgress.recordCounter(it, Achievement.FirstSync) else it
+        bump(next, now, mapOf(Stat.Syncs to 1))
+    }
 
     private fun bump(s: GameState, now: Long, adds: Map<Stat, Long>, maxes: Map<Stat, Long> = emptyMap()): GameState {
         val today = dayOf(now)
-        var next = s.withAccount { a ->
+        var next = GrowthProgress.rollPeriods(s, now).withAccount { a ->
             val stats = a.stats.toMutableMap()
-            adds.forEach { (k, v) -> if (v != 0L) stats.merge(k.name, v, Long::plus) }
+            adds.forEach { (k, v) -> if (v != 0L) stats.merge(k.name, v, { total, value -> if (Long.MAX_VALUE - total < value) Long.MAX_VALUE else total + value }) }
             maxes.forEach { (k, v) -> stats[k.name] = maxOf(stats[k.name] ?: 0L, v) }
             val prog = (if (a.missionProgressDay == today) a.missionProgress else emptyMap()).toMutableMap()
-            adds.forEach { (k, v) -> if (v != 0L) prog.merge(k.name, v, Long::plus) }
+            adds.forEach { (k, v) -> if (v != 0L) prog.merge(k.name, v, { total, value -> if (Long.MAX_VALUE - total < value) Long.MAX_VALUE else total + value }) }
             maxes.forEach { (k, v) -> prog[k.name] = maxOf(prog[k.name] ?: 0L, v) }
-            a.copy(stats = stats, missionProgress = prog, missionProgressDay = today)
+            with(GrowthProgress) {
+                a.copy(stats = stats, missionProgress = prog, missionProgressDay = today,
+                    dailyGoals = a.dailyGoals?.takeIf { active(s, now) }?.add(adds) ?: a.dailyGoals,
+                    weeklyGoals = a.weeklyGoals?.takeIf { active(s, now) }?.add(adds) ?: a.weeklyGoals)
+            }
         }
         for (ach in earned(next)) next = next.withAccount { it.copy(titles = it.titles + ach.title, pieces = it.pieces + ach.pieces) }
         return next

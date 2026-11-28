@@ -28,7 +28,22 @@ fun short(n: BigInteger): String {
 /** 1 K · 2 M · 3 B · 4 T · 5 aa · 6 ab … 30 az · 31 ba … */
 fun suffix(group: Int): String = when (group) {
     0 -> ""; 1 -> "K"; 2 -> "M"; 3 -> "B"; 4 -> "T"
-    else -> { val i = group - 5; "${'a' + i / 26}${'a' + i % 26}" }
+    else -> {
+        var i = group - 5
+        var block = 26 * 26L
+        var width = 2
+        while (i >= block) {
+            i -= block.toInt()
+            block *= 26
+            width++
+        }
+        CharArray(width) { 'a' }.also { letters ->
+            for (at in letters.indices.reversed()) {
+                letters[at] = 'a' + i % 26
+                i /= 26
+            }
+        }.concatToString()
+    }
 }
 
 private val cardText = mapOf(

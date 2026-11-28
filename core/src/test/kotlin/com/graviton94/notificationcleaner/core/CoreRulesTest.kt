@@ -933,11 +933,12 @@ class CoreRulesTest {
     fun prestigeBonusDoesNotOverflowLateGameFiles() {
         val e = Engine(); val shop = Shop(e)
         var s = e.newGame(0, 1)
-        s = shop.buySpeedPass(s, 0, SpeedPass.Ultra).copy(level = 125, runEarned = BigInteger.TEN.pow(110))
-        val plain = e.backupFilesNow(s)
-        assertTrue(plain > 10_000_000_000_000_000L, "late game pays $plain files")
+        s = shop.buySpeedPass(s, 0, SpeedPass.Ultra).copy(level = 401, runEarned = BigInteger.TEN.pow(180))
+        val plain = e.backupFilesExact(s)
+        assertTrue(plain > BigInteger.valueOf(Long.MAX_VALUE), "late game pays $plain files")
         val after = e.factoryReset(s, 1)!!
-        assertEquals(plain / 1_000 * 4_000 + plain % 1_000 * 4, after.backup.files)
+        assertEquals(plain * BigInteger.valueOf(4), after.backup.filesExact)
+        assertEquals(after, SaveCodec.decode(SaveCodec.encode(after)))
     }
 
     @Test

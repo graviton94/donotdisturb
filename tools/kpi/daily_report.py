@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Run the repository's GoogleSQL and emit an alerts-only Markdown report."""
+import argparse
+import datetime as dt
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+SQL = Path(__file__).resolve().parents[2] / "docs" / "balance" / "kpi-sql"
+DATASET = re.compile(r"[a-z][a-z0-9-]{4,28}[a-z0-9]\.analytics_\d+")
+SAMPLE_KEYS = {"installs", "eligible", "samples", "participants", "completed", "count", "summarized"}
+
+
+def alerts(row):
+    return [key for key, value in row.items() if (key == "alert" or key.endswith("_alert"))
+            and (value is True or isinstance(value, str) and value.lower() == "true")]
+
+
+def inline(value):
+    return str(value).replace("\n", " ").replace("`", "'")
+
+
+def report(dataset, launch, location, bytes_limit, today, cli="bq"):
+    lines = [f"# 밸런스 경보 {today}", "", f"데이터 세트 `{dataset}`", ""]
+    failures = 0
+    warnings = 0
+    for query in sorted(SQL.glob("*.sql")):
+        statement = query.read_text(encoding="utf-8").replace("PROJECT_ID.analytics_123456789", dataset)
+        command = [cli, f"--project_id={dataset.split('.')[0]}", f"--location={location}", "--quiet", "query",
+                   "--use_legacy_sql=false", "--format=json", "--max_rows=1000",
+                   f"--maximum_bytes_billed={bytes_limit}"]
+        if "@launch_day" in statement:
+            command.append(f"--parameter=launch_day:DATE:{launch}")
+        try:
+            result = subprocess.run(command, input=statement, text=True, capture_output=True, check=True, timeout=240)
+            rows = json.loads(result.stdout)
+            if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+                raise ValueError("expected BigQuery JSON rows")
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            # Print no CLI error bodies, credentials or row data on a query failure.
+            lines.append(f"- **실행 실패** `{query.stem}` ({type(error).__name__})")
+            failures += 1
+            continue
+        for row in rows:
+            matches = alerts(row)
+            if not matches:
+                continue
+            warnings += len(matches)
+            dimensions = ("utc_day", "day_n", "stage", "band", "phase", "profile", "kind", "source", "axis", "response")
+            details = [f"{k}={inline(v)}" for k, v in row.items() if v is not None and
+                       (k in dimensions or k in SAMPLE_KEYS or k.startswith(("p50", "p90", "threshold"))
+                        or k.endswith(("_rate", "_share", "_seconds", "_days", "_limit")))]
+            annotation = " · ".join(details)
+            lines.append(f"- `{query.stem}` — {', '.join(matches)}" + (f" · {annotation}" if annotation else ""))
+    if failures == 0 and warnings == 0:
+        lines.append("실행된 쿼리에 임계값 초과 경보가 없습니다.")
+    lines.extend(("", f"경보 {warnings}건 · 실행 실패 {failures}건", ""))
+    return "\n".join(lines), failures
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dataset", help="Google Cloud project and GA4 export dataset, e.g. project-id.analytics_123")
+    parser.add_argument("--launch-day", required=True, type=dt.date.fromisoformat, help="Public launch in UTC (YYYY-MM-DD)")
+    parser.add_argument("--location", default="US", help="BigQuery dataset location")
+    parser.add_argument("--max-bytes", default=20_000_000_000, type=int, help="Bytes billed per query")
+    parser.add_argument("--output", type=Path, help="Markdown path, stdout by default")
+    args = parser.parse_args()
+    if not DATASET.fullmatch(args.dataset) or args.max_bytes <= 0:
+        parser.error("expected project.analytics_<number> and a positive byte limit")
+    summary, failures = report(args.dataset, args.launch_day, args.location, args.max_bytes,
+                               dt.datetime.now(dt.timezone.utc).date())
+    if args.output is not None:
+        args.output.write_text(summary, encoding="utf-8")
+    else:
+        sys.stdout.write(summary)
+    return 2 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

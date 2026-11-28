@@ -101,7 +101,11 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
             .filter { (_, price) -> s.wallet >= price }
             .map { (id, price) ->
                 val gain = e.upgradeEarnGain(s, id, valuationCount)
-                Triple(id, price, gain.toDouble() / price.toDouble())
+                val n = gain.toDouble()
+                val d = price.toDouble()
+                val ratio = if (n.isFinite() && d.isFinite()) n / d
+                    else gain.toBigDecimal().divide(price.toBigDecimal(), java.math.MathContext.DECIMAL64).toDouble()
+                Triple(id, price, ratio)
             }
         val up = ups.maxByOrNull { it.third } ?: break
         if (appPrice != null && up.second * BigInteger.TEN > appPrice && s.wallet < appPrice) break
@@ -121,9 +125,9 @@ fun spendBackup(input: GameState): GameState {
     while (true) {
         val open = BackupItem.entries.filter { e.backupOpen(s, it) }
         // The infinite value sink first whenever it costs no more than twice the cheapest other item.
-        val cheapest = open.minByOrNull { e.backupPrice(s, it) } ?: break
+        val cheapest = open.minByOrNull { e.backupPriceExact(s, it) } ?: break
         val value = open.firstOrNull { it == BackupItem.Value }
-        val item = if (value != null && e.backupPrice(s, value) <= 2 * e.backupPrice(s, cheapest)) value else cheapest
+        val item = if (value != null && e.backupPriceExact(s, value) <= BigInteger.TWO * e.backupPriceExact(s, cheapest)) value else cheapest
         val next = e.buyBackup(s, item)
         if (next == s) break
         s = next
@@ -135,10 +139,9 @@ fun spendBackup(input: GameState): GameState {
 fun spendCloud(input: GameState): GameState {
     var s = input
     while (true) {
-        val c = s.backup.cloud
         val item = CloudItem.entries
             .filter { e.cloudOpen(s, it) }
-            .minByOrNull { e.rules.cloudPrice(it, c.lv(it)) } ?: break
+            .minByOrNull { e.cloudPriceExact(s, it) } ?: break
         val next = e.buyCloud(s, item)
         if (next == s) break
         s = next
@@ -193,6 +196,9 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "weekday-challenge") return weekdayChallengeAudit(java.io.File(args[1]), args[2].toInt())
+    if (args.firstOrNull() == "long-growth") return longGrowth(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
+        profilesFor(args.getOrNull(4)))
     if (args.firstOrNull() == "live-ops") {
         val seeds = args.getOrNull(4)?.split(',')?.map(String::toInt) ?: (1..args[2].toInt()).toList()
         return liveOperationsAudit(java.io.File(args[1]), seeds, args.getOrNull(3)?.toInt() ?: 84)

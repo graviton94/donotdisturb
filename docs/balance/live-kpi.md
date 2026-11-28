@@ -59,3 +59,16 @@
 | `economy_summary` | 비교군 식별을 위해 `opening_upgrade_scale_permille`을 추가한다. **세이브에 잠긴 가격**을 보고하며 현재 RC 응답의 후보값과 구분한다. |
 
 기존 요청의 나머지 이벤트와 파라미터도 적용한다. 출시 첫 주에는 쿼리 경보와 필드 누락률을 함께 확인하고 실제 분석 데이터에 연결되기 전에는 라이브 값을 미관측으로 표시한다.
+
+## v1.8 장기 성장 계측
+
+기존 이벤트는 유지한다. 장기 목표 수령과 장기 성장 창에서만 아래를 추가한다. 각 `metric_id`는 설치에서 중복되지 않는 세션 ID와 행동 순번의 조합을 쓴다. 구매 토큰, Firebase UID, 개인 식별자 및 큰 수 원문을 이 파라미터로 전송하지 않는다. 표본 미달은 품질 미확인으로 표시하고 실제 0과 구분한다.
+
+| 이벤트 | 파라미터 | 경보 |
+|---|---|---|
+| `growth_snapshot` | `metric_id, profile, age_days, max_app_rank` · 일반 세션 마지막에 1건 | 84일 지난 계정 300개 이상에서 단계 p50 <25 |
+| `achievement_rank` | `metric_id, id, rank, age_days` · 코어 지급 성공 및 하루 마지막 세션 때 전체 축의 0·1 포함 등급 | 해당 등급 활동 계정 300개 이상에서 p50 <2 |
+| `prestige_paid` | `metric_id, id=reset\|sync, interval_active_ms` · 같은 종류의 유효 지급 사이 일반 플레이 활성 시간. 첫 지급은 간격 표본에서 제외 | 초기화 p50 >45 또는 p90 >90분, 동기화 p50 >60 또는 p90 >120분 · 각 300개 계정 |
+| `income_reward` | `metric_id, id, quoted_milliminutes, actual_milliminutes` · 같은 코어 정산에서 `rewardMinutes`와 `actualRewardMinutes`를 1,000배 반올림 | 보상원별 300개 계정 이상이고 실제/표시 중앙값 <50% |
+
+계정 가입일 자료는 코어의 설치 UTC 일과 일치시킨다. 경보가 나면 과열 상한, 수입 표본 0, 활성 시간 단절, 이전 지급 마커 유무를 먼저 분리한다. 원격 조정에는 기존 `remote-tuning.md` 범위를 쓴다. 자동화 명령과 운영 권한은 [kpi-sql/README.md](kpi-sql/README.md)에 있다.

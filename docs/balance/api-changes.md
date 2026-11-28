@@ -362,3 +362,66 @@ Firestore 동기화에서 쓰는 저장 데이터는 `SaveCodec` JSON 버전 1�
 이벤트 `return_weekend` 활성 시 `state.liveEvent`는 `minHighestLevel:124`와 `offlineEfficiencyDeltaPercent`를 더 제공한다. `bonusBp:0`은 수동 스와이프 가산이 없음을 뜻한다. 같은 이벤트 창의 `offline()`에 `liveEventExtraP/liveEventExtraPShort`를 함께 내려준다. 기본 보상·광고/패스 보너스 계약은 그대로 사용하고 이벤트 고유 추가 P는 이미 지급 합계에 반영되며 별도 설명 줄로 표시할 수 있다.
 
 [코어 WebSession.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt) · [가격과 이벤트 운영 범위](remote-tuning.md)
+
+## v1.8 장기 성장과 요일 도전
+
+`panel().growth`와 `meta().growth`를 추가한다. `active`는 설치 UTC 일에서 84일이 지난 일반 계정을 표시한다. 기존 `achievements`·`titles`·`missions`·`missionsDone`은 그대로 읽는다. `growth.achievements[]`의 `rank/nextRank`와 `apps[].nextUpgrade.stage/nextStage`는 숫자로 표시한다. 업적 계정의 기존 칭호는 등급 1을 의미하며 기지급 조각은 반복 지급하지 않는다. 새 목표 화면은 `canClaim`을 먼저 확인한다.
+
+```json
+{
+  "growth": {
+    "active": true,
+    "achievements": [{
+      "id": "FirstReset", "rank": 2, "nextRank": 3, "goal": "4", "goalShort": "4",
+      "progress": "3", "progressShort": "3", "progressPermille": 750, "pieces": 1,
+      "canClaim": false,
+      "reward": {"rewardMinutes": 8.0, "actualRewardMinutes": 8.0,
+        "rewardP": "8000", "rewardPShort": "8K", "incomePerMinuteP": "1000", "incomePerMinutePShort": "1K"}
+    }],
+    "missions": [{"id": "daily", "period": 20785, "claimed": false, "canClaim": false, "goals": [],
+      "reward": {"rewardMinutes": 5.0, "actualRewardMinutes": 5.0,
+        "rewardP": "5000", "rewardPShort": "5K", "incomePerMinuteP": "1000", "incomePerMinutePShort": "1K"}}]
+  },
+  "nextLevelP": "5400", "nextLevelPShort": "5.4K",
+  "prestige": {"files": "2000", "filesShort": "2K", "filesNow": "20", "filesNowShort": "20"},
+  "apps": [{"id": "memo", "nextUpgrade": {"stage": 30, "nextStage": 31,
+    "goalP": "9000", "goalPShort": "9K", "clearGainP": "33", "clearGainPShort": "33",
+    "progressPermille": 550, "canBuy": false}}]
+}
+```
+
+- `claimGrowthMission("daily"|"weekly", now)`와 `claimAchievementRank(id, now)`는 `{ok, state, reward?}`를 반환한다. 지급 성공 응답의 `reward`가 정산 원본이다. P 표시와 실제 P가 다르면 과열 보호를 안내한다. 목표에 닿았어도 지급 가능한 P가 0이면 현재 회차에서 수입을 쌓은 뒤 다시 청구한다.
+- `bm().incomeRewards.{warp,bestDouble?,offlineDouble?}`와 `panel().timedIncomeRewards.{birthday,call,mega?}`가 함께 쓴다. 광고 P의 현재 환산 분은 지금 제안된 기록·복귀 금액 기준이며 오래된 광고 제안은 계속 만료한다. 생일·통화·메가앱의 판 정산은 다른 수입과 상한을 공유한다.
+- `snapshot`의 `walletShort`, `filesExact/Short`, `backupFilesNowExact/Short`, `gbExact/Short`, `gbNowExact/Short`와 `panel().prestige`의 정확 문자열 쌍을 쓴다. 여기서 `/Short`는 예를 들어 `filesExactShort`다. 구 숫자형 값은 Long 표현 범위에서 투영한다. `backupShop[]/cloudShop[]`의 `repeatable, priceExact, priceExactShort, canBuy`로 구매를 판정한다. 기존 최대 단계 값은 기본 구간의 값이다.
+- 4개 신규 이벤트는 `state.liveEvent.{descriptionKey, eligible, rewardMinutes, reward}`를 내고, 실제 추가 P는 기존 `liveEventExtraP/Short`로 낸다. 이벤트 기획은 [live-calendar.md](live-calendar.md)에 있다.
+
+### 일일 도전 L1
+
+`meta().todayChallengeRule = {id, descriptionKey, league:"L1", swipes, maxWeeklyPointsPerDay:1000}`. 신형 네이티브가 새 리그를 쓸 때만 `challengeStartV2(now)`를 호출한다. 기존 `challengeStart`는 L0 점수 계약을 유지한다. 신형 `challengeEnd()`에는 `{ok, rule, utcDay, rawScore, rawScoreShort, weeklyPoints, state}`가 있다. 표시 가능한 값의 범위는 0~1000이다. 일반판 버프·★·자동 정리는 L1에서 사용하지 않는다.
+
+Firestore는 UTC 날짜별 최고 L1 점수 한 개만 남기고 ISO 주의 최대 일곱 개를 합산한다. 동률이면 더 일찍 기록한 계정이 우선한다. L0/L1은 별도 게시판이며 두 리그를 동시에 순위 보상 대상으로 운영하지 않는다. 한 계정의 같은 ISO 주는 코어 지급 원장에서도 한 번이다. 최대 두 번 시도하며 기존 도전 키 사용과 합산한다. UTC 자정이 60초 이내면 다음 날까지 기다린다. 절대 원점수와 다른 요일 점수는 한 리그의 순위 입력에 섞지 않는다. 자동 시작이나 순위 게시를 연결하기 전에 서버 쓰기 권한과 정산 군을 갱신한다.
+
+| 키 | 한국어 |
+|---|---|
+| `#growth_rank_number` | 등급 {0} |
+| `#growth_stage_number` | 강화 {0}단계 |
+| `#growth_goal_next` | 다음 목표 |
+| `#growth_daily_mission` | 오늘의 성장 임무 |
+| `#growth_weekly_mission` | 주간 성장 임무 |
+| `#growth_income_minutes` | 최근 수입 {0}분치 |
+| `#growth_actual_income_minutes` | 지급 {0}분치 |
+| `#growth_reset_active_time` | 초기화까지 활성 플레이 {0}분 |
+| `#growth_sync_active_time` | 동기화까지 활성 플레이 {0}분 |
+| `#challenge_rule_classic` | 일반 정리 P를 점수로 |
+| `#challenge_rule_physical` | 물리 폭발 수의 제곱을 합산 |
+| `#challenge_rule_burst` | 물리 폭발이 번 P만 합산 |
+| `#challenge_rule_direct` | 직접 치운 줄의 P만 합산 |
+| `#challenge_rule_budget` | 12번 밀어서 최고 P 달성 |
+| `#challenge_rule_long_chain` | 한 번에 3폭발부터 가산 |
+| `#challenge_rule_relay` | 한 번에 터뜨린 서로 다른 앱 수를 합산 |
+| `#live_clean_relay_rule` | 물리 3폭발에서 최근 수입 0.03분치 |
+| `#live_quiet_inbox_rule` | 스팸·경고 스와이프에서 최근 수입 0.04분치 |
+| `#live_mixed_desk_rule` | 5분류 덱으로 2폭발에서 최근 수입 0.03분치 |
+| `#live_burst_workshop_rule` | 물리 5폭발에서 최근 수입 0.05분치 |
+
+L1은 월요일부터 위의 도전 7종 순서다. 하루 정규화 상한은 1,000점, 원점수 기준은 차례대로 700억 P / 180 / 500억 P / 40억 P / 250억 P / 18 / 65다. 30 UTC 주 동안 고정 제스처 간격 1.5초의 추천·무작위 플레이로 캘리브레이션했다. 전환 시 라이브에서 1,000점 포화와 요일별 순위 기여도를 다시 측정한다.

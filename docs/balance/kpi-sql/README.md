@@ -34,3 +34,21 @@ bq query --use_legacy_sql=false --parameter='launch_day:DATE:YYYY-MM-DD' < openi
 [분모와 이벤트 계약](../live-kpi.md) · [운영 설정](../remote-tuning.md) · [8주 운영표](../live-calendar.md)
 
 SQL 8개는 SQLGlot의 BigQuery 문법으로 파싱하고 합성 GA4 이벤트로 결과를 검증했다. 현장 프로젝트의 실행 결과는 계측 연결 뒤 확인한다. 재현은 저장소 루트에서 `python3 tools/economy-sim/check-kpi-sql.py`(SQLGlot 30.35.0, DuckDB 2.0.1)다. [합성 데이터 검증 원본](../../../tools/economy-sim/check-kpi-sql.py)
+
+## 매일 경보 요약
+
+Firebase 내보내기 조회 권한이 있는 운영 계정으로 Google Cloud CLI를 인증한 뒤 실행한다. 기본값은 쿼리당 20GB 상한, US 위치다. 데이터 세트 위치가 다르면 `--location`을 맞춘다. 조회 ID에는 환경의 실제 프로젝트 ID와 내보내기 데이터 세트를 붙인다.
+
+```bash
+python3 tools/kpi/daily_report.py my-project.analytics_123456789 \
+  --launch-day 2026-12-01 --location US --output daily-alerts.md
+```
+
+첫 주는 운영 담당자가 수동 확인한다. 예약 실행을 연결할 때는 작업 프로젝트의 BigQuery Job User와 해당 분석 데이터 세트의 BigQuery Data Viewer 권한만 읽기 전용 계정에 부여한다. 별도 결과 테이블과 서비스 키는 필요 없다. 표준 출력 또는 지정 마크다운에는 임계값에 걸린 행만 쓰고, 실패한 쿼리 이름과 실패 횟수를 구분한다. 실패가 있으면 종료 코드 2이므로 경보 0건과 구분한다.
+
+| 신규 SQL 원본 | 지표 |
+|---|---|
+| [achievement-ranks.sql](achievement-ranks.sql) | 업적 축별 최고 수령 등급 p50/p90 |
+| [app-upgrade-stages.sql](app-upgrade-stages.sql) | 프로필별 최고 앱 강화 단계 p50/p90 |
+| [prestige-intervals.sql](prestige-intervals.sql) | 유효 환생 사이 활성 플레이 p50/p90 |
+| [income-reward-minutes.sql](income-reward-minutes.sql) | 수입 기준 보상 표시 분과 실제 지급 분 p50/p90 |
