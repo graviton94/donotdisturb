@@ -48,6 +48,10 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "buyBackup" -> session.buyBackup(q.getValue("item"), now)
             "buyPro" -> session.buyPro(q.getValue("app"), now)
             "claimBook" -> session.claimBook(q.getValue("at").toInt(), now)
+            "buyCosmetic" -> session.buyCosmetic(q.getValue("id"), now)
+            "equipCosmetic" -> session.equipCosmetic(q.getValue("id"), now)
+            // dev only: pieces to try the exchange
+            "givePieces" -> { session = WebSession(state = session.state.withAccount { it.copy(pieces = it.pieces + (q["n"]?.toInt() ?: 50)) }, now = now); session.snapshot(now) }
             // dev only: what the app passes from Remote Config (docs/balance/remote-tuning.md), e.g. an active chain_week
             "tune" -> session.applyTuning(q.getValue("json"))
             "buyEvent" -> session.buyEvent(q.getValue("card"), now)

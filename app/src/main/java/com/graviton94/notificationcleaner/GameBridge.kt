@@ -96,6 +96,8 @@ class GameBridge(private val context: Context) {
             "buyBackup" -> session.buyBackup(a.optString("item"), t)
             "buyPro" -> session.buyPro(a.optString("app"), t)
             "claimBook" -> session.claimBook(a.optInt("at"), t)
+            "buyCosmetic" -> session.buyCosmetic(a.optString("id"), t)
+            "equipCosmetic" -> session.equipCosmetic(a.optString("id"), t)
             "buyEvent" -> session.buyEvent(a.optString("card"), t)
             "buyAssist" -> session.buyAssist(a.optString("item"), t)
             "dnd" -> session.dnd(t)

@@ -745,6 +745,30 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
   font:900 14px/1 var(--font);color:#3A2200;background:linear-gradient(180deg,#FFE680,#FFC531);box-shadow:0 6px 16px rgba(240,150,0,.4);transform:translate(-50%,-50%)}
 .gainpop img,.gainpop .pc{width:18px;height:18px}.gainpop svg{width:16px;height:16px}
 @media (prefers-reduced-motion:reduce){#shade .tile:active,.pack:active,.book-i:active{transform:none}}
+
+/* piece exchange */
+#sheet .cos-hero{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,#8B5CF6 22%,var(--g-card)),var(--g-card));border:1px solid var(--g-line);margin-bottom:6px}
+#sheet .cos-hero .pz .pc{width:40px;height:40px}#sheet .cos-hero b{display:block;font:900 30px/1 var(--font)}#sheet .cos-hero .note{display:block;margin-top:4px}
+#sheet .cos-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+#sheet .cos-i{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line);text-align:center;min-width:0}
+#sheet .cos-i>b{font:800 13.5px/1.2 var(--font)}#sheet .cos-i .mbtn{height:36px;width:100%;font-size:14px;gap:4px}#sheet .cos-i .mbtn .pc{width:18px;height:18px}
+#sheet .cos-i.eq{border-color:#34C759;box-shadow:0 0 0 3px color-mix(in srgb,#34C759 20%,transparent)}
+#sheet .cos-on{display:inline-flex;align-items:center;gap:4px;height:36px;font:800 13px/1 var(--font);color:#1E9E55}#sheet .cos-on svg{width:16px;height:16px}
+.cp-shade{display:flex;flex-direction:column;gap:4px;justify-content:center;width:100%;height:64px;padding:8px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.cp-shade i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.55)}.cp-shade i:nth-child(2){width:70%}.cp-shade i:nth-child(3){width:45%}
+.cp-shade.mint_shade{background:linear-gradient(180deg,#E9FFF6,#BDEFDC)}.cp-shade.mint_shade i{background:#2EB88A55}
+.cp-shade.midnight_shade{background:radial-gradient(circle at 80% 20%,#FFFFFF55 0 1px,transparent 2px),radial-gradient(circle at 25% 60%,#FFFFFF44 0 1px,transparent 2px),linear-gradient(180deg,#232A55,#0B0D1E)}.cp-shade.midnight_shade i{background:#8EA2FF44}
+.cp-card{position:relative;display:block;width:100%;height:64px;border-radius:14px;padding:10px 10px 10px 44px}
+.cp-card b{position:absolute;left:10px;top:14px;width:26px;height:26px;border-radius:7px;background:#3867F0}.cp-card i{display:block;height:8px;margin:4px 0;border-radius:4px;background:#0002}.cp-card i+i{width:60%}
+.cp-card.paper_card{background:repeating-linear-gradient(180deg,#FFF6E2 0 9px,#EEDDBB 9px 10px);box-shadow:inset 0 0 0 1px #D8BE8E}
+.cp-card.glass_card{background:linear-gradient(135deg,#FFFFFF66,#BFE3FF33);box-shadow:inset 0 0 0 1.5px #AEE1FF,0 6px 16px #6FB8FF33;backdrop-filter:blur(6px)}
+.ttl.cos.quiet_keeper{background:linear-gradient(135deg,#D8F3DC,#74C69D);color:#0F3D24}
+.ttl.cos.night_curator{background:linear-gradient(135deg,#2B2D6E,#6C3BD1);color:#FFE8A3;box-shadow:0 0 12px #6C3BD166}
+#sheet .cos-i .ttl{height:30px;padding:0 14px;font-size:13px;margin:17px 0}
+.cp-chain{display:grid;place-items:center;width:100%;height:64px;border-radius:14px;font:900 24px/1 var(--font);letter-spacing:-.02em;background:#00000010}
+.cp-chain.lime_chain{color:#7BD800;text-shadow:0 2px 0 #2B4A00,0 0 14px #A6FF3D99}.cp-chain.violet_chain{color:#A97BFF;text-shadow:0 2px 0 #2A1460,0 0 14px #B98CFF99}
+html[data-cos-theme=mint_shade] #shade{background:linear-gradient(180deg,#E9FFF6f2,#C7F2E2f6)!important;color:#10352A}
+html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 85% 12%,#FFFFFF40 0 1px,transparent 2px),radial-gradient(circle at 20% 30%,#FFFFFF30 0 1px,transparent 2px),linear-gradient(180deg,#232A55f4,#0B0D1Ef8)!important;color:#EEF0FF}
 /* best-chain x2 offer: a celebration card over a paused board */
 #bestpop{position:fixed;inset:0;z-index:62;display:grid;place-items:center;padding:24px;background:rgba(6,8,24,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .18s var(--ease-std)}
 #bestpop.on{opacity:1;pointer-events:auto}
@@ -898,7 +922,7 @@ const tier = n => LADDER.find(l => n >= l.from && n <= l.to);
 // chain title colours by stage: pop, chain, rampage, mega rampage (tsunami cycles through the rainbow)
 const STAGE_COL = [['#FFFFFF', [255, 214, 107]], ['#FFFFFF', [255, 214, 107]], ['#FFF3B0', [255, 138, 31]], ['#FFE0D6', [255, 59, 48]], ['#FFFFFF', [190, 120, 255]]];
 // colour of a pop: the app's own colour for small chains, then the combo bands take over (one hue family at a time, never a rainbow)
-const comboCol = (k, app) => k <= 3 ? app : k <= 5 ? [255, 150, 40] : k <= 8 ? [255, 64, 52] : mixc([186, 104, 255], [255, 204, 90], clamp((k - 9) / 6, 0, 1));
+const comboCol = (k, app) => k <= 3 ? (COS_CHAIN[LOADOUT.chain] ? mixc(app, COS_CHAIN[LOADOUT.chain], .7) : app) : k <= 5 && COS_CHAIN[LOADOUT.chain] ? mixc([255, 150, 40], COS_CHAIN[LOADOUT.chain], .55) : k <= 5 ? [255, 150, 40] : k <= 8 ? [255, 64, 52] : mixc([186, 104, 255], [255, 204, 90], clamp((k - 9) / 6, 0, 1));
 const REGION_COL = { Global: [90, 170, 255], SEA: [60, 220, 140], Asia: [255, 90, 90], West: [120, 140, 255], Basic: [200, 200, 210] };
 const toHex = c => '#' + c.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
 const spring = (v = 1) => ({ x: v, v: 0, t: v });
@@ -1426,10 +1450,12 @@ function drawCard(c, r, y) {
   const danger = d.kind === 'Spam' || d.kind === 'Call', ev = d.kind === 'Event';
   c.save(); rrc(c, CX0, y, CW, CH, 18); c.clip();
   c.drawImage(bgT, 0, 0, W, H);
-  c.fillStyle = danger ? 'rgba(255,59,48,.16)' : ev ? 'rgba(239,160,63,.18)' : day ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.08)'; c.fillRect(CX0, y, CW, CH);
+  const skin = LOADOUT.card;
+  c.fillStyle = danger ? 'rgba(255,59,48,.16)' : ev ? 'rgba(239,160,63,.18)' : skin === 'paper_card' ? (day ? 'rgba(255,246,226,.86)' : 'rgba(255,236,200,.16)') : skin === 'glass_card' ? (day ? 'rgba(255,255,255,.28)' : 'rgba(180,220,255,.06)') : day ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.08)'; c.fillRect(CX0, y, CW, CH);
+  if (skin === 'paper_card' && !danger && !ev) { c.fillStyle = day ? 'rgba(160,120,60,.07)' : 'rgba(255,220,160,.05)'; for (let ly = y + 14; ly < y + CH; ly += 10) c.fillRect(CX0 + 10, ly, CW - 20, 1); }
   const g = c.createLinearGradient(0, y, 0, y + CH); g.addColorStop(0, day ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.14)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(CX0, y, CW, CH);
   c.restore();
-  c.lineWidth = danger || ev ? 1.5 : 1; c.strokeStyle = danger ? 'rgba(255,90,80,.7)' : ev ? 'rgba(255,200,110,.75)' : day ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.2)'; rrc(c, CX0 + .5, y + .5, CW - 1, CH - 1, 18); c.stroke();
+  c.lineWidth = danger || ev ? 1.5 : 1; c.strokeStyle = danger ? 'rgba(255,90,80,.7)' : ev ? 'rgba(255,200,110,.75)' : skin === 'glass_card' ? 'rgba(170,225,255,.9)' : skin === 'paper_card' ? (day ? 'rgba(200,160,90,.6)' : 'rgba(255,220,160,.35)') : day ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.2)'; rrc(c, CX0 + .5, y + .5, CW - 1, CH - 1, 18); c.stroke();
   // icon: the app's own icon, else a badge for the system rows
   if (d.kind === 'App' && icon(d.app).complete && icon(d.app).naturalWidth) c.drawImage(icon(d.app), 26, y + 11, 38, 38);
   else {
@@ -2072,7 +2098,7 @@ function reconcile(st, arrivals = []) {
   layout();
 }
 function applyState(st) {
-  S = st; const w = L(st.wallet); showEvent(st.liveEvent);
+  S = st; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
   if (started && st.level != null) refreshGoal(st.level !== goalLv || !GOAL);  // keeps the next-goal chip current (throttled)
   if (w !== wallet.v && plate.phase === 'idle') { wallet.v = wallet.to = w; if (wallet.t >= 1) wallet.shown = w; }
 }
@@ -2650,7 +2676,7 @@ function drawHint(t) {
 const $ = id => document.getElementById(id);
 const shadeEl = $('shade'), sheetEl = $('sheet'), scrimEl = $('scrim');
 let P = null, sheetKind = null, upMode = '1', shopTier = 0, armReset = false, armSync = false;
-const ICONP = { book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
+const ICONP = { cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
   reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4', backup: 'M6 4h9l3 3v13H6zM9 4v5h6V4', cloud: 'M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z', rec: 'M5 19V9M12 19V5M19 19v-7' };
 const svg = d => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 // premium ★n wraps the icon in frame n: the icon is scaled to the frame's measured hole (centre, size, corner) so the
@@ -2728,11 +2754,12 @@ function renderShade() {
     ['premium', $t('premium'), P.bm && P.bm.vouchers ? $t('voucher', P.bm.vouchers) : $t('upgrade_2'), P.bm && P.bm.vouchers > 0],
     ['chal', $t('daily_challenge'), P.meta ? (P.meta.keys ? $t('keys', P.meta.keys, P.meta.keyCap) : $t('again_tomorrow')) : $t('challenge'), P.meta && P.meta.keys > 0],
     ['book', $t('app_book'), P.book && P.book.milestones.some(z => !z.claimed && P.book.owned >= z.at) ? $t('book_reward_ready') : $t('book_progress', P.book ? P.book.owned : apps.filter(a => a.owned).length, P.book ? P.book.total : apps.length), !!(P.book && P.book.milestones.some(z => !z.claimed && P.book.owned >= z.at))],
+    ['cos', $t('cos_exchange'), P.cosmetics && P.cosmetics.items.some(c => !c.owned && c.cost <= P.cosmetics.pieces) ? $t('cos_can_buy') : $t('cos_pieces', P.cosmetics ? P.cosmetics.pieces : 0), !!(P.cosmetics && P.cosmetics.items.some(c => !c.owned && c.cost <= P.cosmetics.pieces))],
     ['ach', $t('achievements_titles'), P.meta ? $t('titles', P.meta.titles.length, P.meta.achievements.length) : $t('achievements'), false],
     ['attend', $t('daily_visit'), P.bm ? (P.bm.claimedToday ? $t('day', P.bm.streak) : $t('check_in')) : $t('check_in_2'), P.bm && (!P.bm.claimedToday || P.bm.missionsDone)],
   ];
   shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-p.webp">${shortOf(st.wallet, st.walletShort)}</span><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.files)}</span></div><div class="sh-top"><div class="sh-wallet">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><div class="chip">🔋 ${st.energy}/${st.energyCap}</div><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
-    <div class="lv"><b>Lv ${st.level}</b>${TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
+    <div class="lv"><b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
     <div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot ? 'hot fx-shine' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
     <div class="row2"><label>${$t('sound_effects')}</label><input id="vol" type="range" min="0" max="100" value="${Math.round(vol * 100)}"></div>
     <div class="row2"><label>${$t('vibration')}</label><button class="sw ${vibOn ? 'on' : ''}" id="vib" role="switch" aria-checked="${vibOn}" aria-label="${$t('vibration')}"></button></div>
@@ -2857,6 +2884,34 @@ function cardsHTML(st) {
   }).join('');
 }
 // app collection book: every parody app, owned / seen / silhouette, by tier
+// ---- piece exchange (core Cosmetics): theme, card, title and chain colour; looks are drawn here, the core owns prices and ownership ----
+const COS_KINDS = ['theme', 'card', 'title', 'chain'];
+const COS_K = { theme: $t('cos_kind_theme'), card: $t('cos_kind_card'), title: $t('cos_kind_title'), chain: $t('cos_kind_chain') };
+const COS_N = { mint_shade: $t('cos_mint_shade'), paper_card: $t('cos_paper_card'), quiet_keeper: $t('cos_quiet_keeper'), lime_chain: $t('cos_lime_chain'),
+  midnight_shade: $t('cos_midnight_shade'), glass_card: $t('cos_glass_card'), night_curator: $t('cos_night_curator'), violet_chain: $t('cos_violet_chain') };
+const COS_CHAIN = { lime_chain: [150, 235, 40], violet_chain: [160, 96, 255] };
+let LOADOUT = {};
+function applyLoadout(l) {
+  const key = JSON.stringify(l); if (key === JSON.stringify(LOADOUT)) return; LOADOUT = l;
+  document.documentElement.dataset.cosTheme = l.theme || '';
+}
+function cosPreview(c) {
+  if (c.kind === 'theme') return `<span class="cp-shade ${c.id}"><i></i><i></i><i></i></span>`;
+  if (c.kind === 'card') return `<span class="cp-card ${c.id}"><b></b><i></i><i></i></span>`;
+  if (c.kind === 'title') return `<span class="ttl cos ${c.id}">${COS_N[c.id]}</span>`;
+  return `<span class="cp-chain ${c.id}">5${$t('cos_chain_sample')}</span>`;
+}
+function renderCos(b) {
+  $('sheet-t').textContent = $t('cos_exchange'); const cm = P.cosmetics || { pieces: 0, items: [] };
+  $('sheet-w').innerHTML = `${PIECE} ${cm.pieces}`;
+  b.innerHTML = `<div class="cos-hero"><span class="pz">${PIECE}</span><div><b>${cm.pieces}</b><span class="note">${$t('cos_hint')}</span></div></div>`
+    + COS_KINDS.map(k => `<div class="h3">${COS_K[k]}</div><div class="cos-g">${cm.items.filter(c => c.kind === k).map(c => {
+        const can = !c.owned && c.cost <= cm.pieces;
+        const btn = c.equipped ? `<span class="cos-on">${IC.check}${$t('cos_equipped')}</span>`
+          : c.owned ? `<button class="mbtn green" data-act="equipCosmetic" data-id="${c.id}">${$t('cos_equip')}</button>`
+          : `<button class="mbtn ${can ? 'gold shine' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${can ? '' : 'disabled'}>${PIECE}${c.cost}</button>`;
+        return `<div class="cos-i ${c.equipped ? 'eq' : c.owned ? 'own' : ''}">${cosPreview(c)}<b>${COS_N[c.id] || c.id}</b>${btn}</div>`; }).join('')}</div>`).join('');
+}
 function renderBook(b) {
   $('sheet-t').textContent = $t('app_book');
   const apps = P.apps, own = apps.filter(a => a.owned).length, pct = Math.floor(own / Math.max(1, apps.length) * 100);
@@ -2957,6 +3012,7 @@ function renderSheet() {
   else if (sheetKind === 'attend') renderAttend(b);
   else if (sheetKind === 'ach') renderAch(b);
   else if (sheetKind === 'book') renderBook(b);
+  else if (sheetKind === 'cos') renderCos(b);
   else if (sheetKind === 'chal') renderChal(b);
   b.querySelectorAll('[data-act]').forEach(x => x.addEventListener('click', () => sheetAct(x)));
   b.querySelectorAll('[data-info]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); appDetail(x.dataset.info); }));
@@ -3315,7 +3371,7 @@ function backupShopHTML(full) {
 }
 const ACT_EVENT = { buy: 'buy_app', upgradeN: 'upgrade', buyPro: 'buy_pro', buyEvent: 'buy_card', buyAssist: 'buy_boost', buyBackup: 'buy_backup', buyCloud: 'buy_cloud', buyItem: 'use_item', premium: 'premium', attend: 'attend', claimMissions: 'missions_claim', watchAd: 'ad_reward_claim' };
 // the pop already says it at the button: no second message at the bottom of the screen for these
-const GAIN_SAYS = { upgradeN: 1, buyPro: 1, claimBook: 1, buyData: 1 };
+const GAIN_SAYS = { upgradeN: 1, buyPro: 1, claimBook: 1, buyData: 1, buyCosmetic: 1, equipCosmetic: 1 };
 let gainAt = 0;
 function gainPop(fromEl, html) {
   if (!fromEl || !html) return; gainAt = performance.now(); const r = fromEl.getBoundingClientRect(); if (!r.width) return;
@@ -3332,6 +3388,8 @@ function gainOf(act, x, args) {
   if (act === 'buy') { const a = P.apps.find(z => z.id === args.app); return a ? `${ico(a.id, 0).replace('<img', '<img style="width:20px;height:20px;border-radius:5px"')}${$t('gain_new')}` : null; }
   if (act === 'upgradeN') return `${IC.up || '▲'}Lv +${x.dataset.n || 1}`;
   if (act === 'buyPro') return 'PRO';
+  if (act === 'buyCosmetic') return `${IC.check}${$t('cos_got')}`;
+  if (act === 'equipCosmetic') return `${IC.check}${$t('cos_equipped')}`;
   if (act === 'claimBook') { const z = (P.book.milestones || []).find(m => String(m.at) === String(args.at)); return z ? `${PIECE}+${z.reward.pieces}` : null; }
   if (act === 'buyData') { const pk = (P.bm.packs || []).find(m => m.id === args.pack); return pk ? `${DIMG}+${pk.gets.toLocaleString()}` : null; }
   if (act === 'attend' || act === 'claimMissions' || act === 'watchAd' || act === 'claimRookie') return `${IC.check}${$t('gain_got')}`;
@@ -3352,11 +3410,12 @@ async function sheetAct(x) {
   if (act === 'reset' && !armReset) { armReset = true; renderSheet(); sfx.snap(); return; }
   if (act === 'sync' && !armSync) { armSync = true; renderSheet(); sfx.snap(); return; }
   if (act === 'watchAd' && !P.bm.passActive) { if (!(await fakeAd(x.dataset.slot))) return; }
-  const args = act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : {};
+  const args = act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : act === 'buyCosmetic' || act === 'equipCosmetic' ? { id: x.dataset.id } : {};
   const firstApp = act === 'buy' && P.book && !P.book.collectedIds.includes(args.app), appTier = act === 'buy' ? (P.apps.find(a => a.id === args.app) || {}).tier : 0;
   const o = await api(act, args);
   if (o.ok) gainPop(x, gainOf(act, x, args));
   if (o.ok && firstApp) track('app_first_buy', { app: args.app, tier: appTier || 0, mode: 'main' });
+  if (o.ok && (act === 'buyCosmetic' || act === 'equipCosmetic')) track(act === 'buyCosmetic' ? 'cosmetic_buy' : 'cosmetic_equip', { id: args.id });
   if (o.ok && act === 'watchAd') track('ad_grant', { slot: args.slot, attempt_id: lastAdId, outcome: 'ok' });
   if (o.ok && act === 'claimBook') { const ms = (P.book && P.book.milestones || []).find(z => String(z.at) === String(args.at)); const r = ms ? ms.reward : {}; track('book_claim', { at: +args.at, pieces: r.pieces || 0, data: r.data || 0, vouchers: r.vouchers || 0 }); }
   if (o.ok && ACT_EVENT[act]) track(ACT_EVENT[act], { id: args.app || args.item || args.card || args.pack || args.kind || '', level: o.state ? o.state.level : 0 });
