@@ -2228,6 +2228,11 @@ function payoff() {
   after(.16 + .62 + (plate.capMode ? 2.35 : .6), () => {
     plate.phase = 'fly';
     tokens.push({ x0: 195, y0: REVEAL_Y, cx: 380, cy: 160, x1: 195, y1: 52, t: 0, dur: .4, col: [255, 214, 107], r: 10, big: fmtL(plate.total), done: () => { addWallet(plate.total); plate.phase = 'idle'; busy = false; if (S) { wallet.to = wallet.v = L(S.wallet); } } });
+    // a stream of small coins follows the total into the wallet, more for longer chains: each lands with a tick, a click and a nudge
+    const coins = reduce ? 0 : Math.min(12, 3 + plate.k);
+    for (let i = 0; i < coins; i++) after(.05 + i * .045, () => tokens.push({ x0: 195 + (rnd() - .5) * 60, y0: REVEAL_Y + (rnd() - .5) * 20, cx: 300 + rnd() * 90, cy: 120 + rnd() * 110,
+      x1: 195 + (rnd() - .5) * 26, y1: 54, t: 0, dur: .36 + rnd() * .1, col: [255, 214, 107], r: 4 + rnd() * 2.5,
+      done: () => { kick(wallet.s, 1.6); sfx.coin(.55 + i / coins * .45); if (i % 2 === 0) buzz(4, 70); } }));
   });
 }
 function slam() { // end of the count-up: the screen glass takes the hit
