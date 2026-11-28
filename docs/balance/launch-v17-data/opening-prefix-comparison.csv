@@ -1,0 +1,15 @@
+probe,cases,same_reset_time,same_normalized_checkpoint_and_manual_feel
+prefix-1000,40,40,40
+prefix-alarm-1-950,40,40,36
+prefix-alarm-10-950,40,36,9
+prefix-alarm-2-975,40,40,36
+prefix-alarm-3-975,40,40,37
+prefix-flash-1-950,40,36,21
+prefix-memo-1-950,40,40,27
+prefix-memo-1-990,40,40,37
+prefix-memo-10-950,40,38,14
+prefix-starter-1-975,40,39,23
+prefix-starter-10-950,40,36,6
+prefix-weather-1-950,40,39,33
+prefix-weather-1-980,40,40,36
+prefix-weather-10-950,40,39,12
