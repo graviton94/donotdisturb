@@ -1,0 +1,17 @@
+profile,seed,day,kind,pairs,p50_active_minutes,p90_active_minutes
+Free,1,84,reset,46,15.0,90.0
+Free,1,84,sync,6,285.0,367.5
+Free,1,168,reset,47,15.0,75.0
+Free,1,168,sync,6,262.5,345.0
+Free,1,365,reset,31,30.0,150.0
+Free,1,365,sync,4,450.0,496.5
+Free,1,1095,reset,8,180.0,352.5
+Free,1,1095,sync,0,,
+Spend100,1,84,reset,0,,
+Spend100,1,84,sync,0,,
+Spend100,1,168,reset,43,15.0,90.0
+Spend100,1,168,sync,8,210.0,259.5
+Spend100,1,365,reset,9,60.0,372.0
+Spend100,1,365,sync,1,1860.0,1860.0
+Spend100,1,1095,reset,3,525.0,561.0
+Spend100,1,1095,sync,0,,

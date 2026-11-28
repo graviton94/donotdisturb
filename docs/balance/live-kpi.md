@@ -66,7 +66,7 @@
 
 | 이벤트 | 파라미터 | 경보 |
 |---|---|---|
-| `growth_snapshot` | `metric_id, profile, age_days, max_app_rank` · 일반 세션 마지막에 1건 | 84일 지난 계정 300개 이상에서 단계 p50 <25 |
+| `growth_snapshot` | `metric_id, profile, age_days, max_app_rank` · 일반 세션 마지막에 1건. 세션 중 관측한 최고 강화 단계를 쓰고 초기화 직전 값을 포함 | 84일 지난 계정 300개 이상에서 단계 p50 <25 |
 | `achievement_rank` | `metric_id, id, rank, age_days` · 코어 지급 성공 및 하루 마지막 세션 때 전체 축의 0·1 포함 등급 | 해당 등급 활동 계정 300개 이상에서 p50 <2 |
 | `prestige_paid` | `metric_id, id=reset\|sync, interval_active_ms` · 같은 종류의 유효 지급 사이 일반 플레이 활성 시간. 첫 지급은 간격 표본에서 제외 | 초기화 p50 >45 또는 p90 >90분, 동기화 p50 >60 또는 p90 >120분 · 각 300개 계정 |
 | `income_reward` | `metric_id, id, quoted_milliminutes, actual_milliminutes` · 같은 코어 정산에서 `rewardMinutes`와 `actualRewardMinutes`를 1,000배 반올림 | 보상원별 300개 계정 이상이고 실제/표시 중앙값 <50% |

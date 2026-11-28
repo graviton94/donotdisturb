@@ -31,9 +31,9 @@ bq query --use_legacy_sql=false --parameter='launch_day:DATE:YYYY-MM-DD' < openi
 | 실험군에서 0~10분 p90 개선이 없거나 10~30분·가이드·첫 6티어 경보가 악화 | 원격값을 1000‰로 복귀. 첫 회차 가격을 이미 확정한 계정은 다음 회차까지 기존 가격을 쓴다. |
 | 두 구간이 목표 안이고 관측률도 유지 | 1000‰ 유지. 첫 60분은 출시 기본 경제 판정과 별도로 관리한다. |
 
-[분모와 이벤트 계약](../live-kpi.md) · [운영 설정](../remote-tuning.md) · [8주 운영표](../live-calendar.md)
+[분모와 이벤트 계약](../live-kpi.md) · [운영 설정](../remote-tuning.md) · [24주 운영표](../live-calendar.md)
 
-SQL 8개는 SQLGlot의 BigQuery 문법으로 파싱하고 합성 GA4 이벤트로 결과를 검증했다. 현장 프로젝트의 실행 결과는 계측 연결 뒤 확인한다. 재현은 저장소 루트에서 `python3 tools/economy-sim/check-kpi-sql.py`(SQLGlot 30.35.0, DuckDB 2.0.1)다. [합성 데이터 검증 원본](../../../tools/economy-sim/check-kpi-sql.py)
+SQL은 SQLGlot의 BigQuery 문법으로 파싱하고 합성 GA4 이벤트로 결과를 검증했다. 현장 프로젝트의 실행 결과는 계측 연결 뒤 확인한다. 재현은 저장소 루트에서 `python3 tools/economy-sim/check-kpi-sql.py`(SQLGlot 30.35.0, DuckDB 2.0.1)다. [합성 데이터 검증 원본](../../../tools/economy-sim/check-kpi-sql.py)
 
 ## 매일 경보 요약
 

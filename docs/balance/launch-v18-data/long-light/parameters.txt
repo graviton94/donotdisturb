@@ -1,0 +1,1 @@
+days=1095;seeds=1;profiles=[Free];sessions=1;minutes=15;tuning=

@@ -130,6 +130,16 @@ ev("risk", "2026-10-27", "session_summary", 60, profile="free")
 ev("risk", "2026-11-15", "content_unlock", 60, id="card-a", mode="normal")
 ev("risk", "2026-11-26", "app_first_buy", 60, tier=6, mode="normal")
 ev("risk", "2026-12-01", "level_up", 10, highest=76, mode="normal")
+# Stable old-veteran samples exercise alarms and suppress retied duplicate events.
+for i in range(301):
+    player = f"veteran-{i}"
+    ev(player, "2026-12-08", "achievement_rank", id="Chain10", metric_id="rank-8", rank=1, age_days=90)
+    ev(player, "2026-12-08", "growth_snapshot", metric_id="growth-8", profile="free", max_app_rank=24, age_days=90)
+    ev(player, "2026-12-08", "prestige_paid", id="sync", metric_id="sync-8", interval_active_ms=75 * 60_000)
+    ev(player, "2026-12-08", "prestige_paid", 3, id="sync", metric_id="sync-8", interval_active_ms=75 * 60_000)
+    ev(player, "2026-12-08", "income_reward", id="weekly", metric_id="reward-8",
+       quoted_milliminutes=15_000, actual_milliminutes=6_000)
+ev("debug-veteran", "2026-12-08", "achievement_rank", id="Chain10", metric_id="debug", rank=1, age_days=90, debug_mode=1)
 db.executemany("INSERT INTO fixture VALUES (?,?,?,?,?,?,?)", rows)
 
 
@@ -178,4 +188,12 @@ for p in sorted(Path("docs/balance/kpi-sql").glob("*.sql")):
         assert next(r["returned"] for r in result if r["day_n"] == 1) == 3
     if p.stem == "sessions":
         assert any(r["installs"] == 3 and r["summarized"] == 3 for r in result)
+    if p.stem == "achievement-ranks":
+        assert result[0]["installs"] == 301 and result[0]["p50_rank"] == 1 and result[0]["alert"]
+    if p.stem == "app-upgrade-stages":
+        assert result[0]["p50_stage"] == 24 and result[0]["alert"]
+    if p.stem == "prestige-intervals":
+        assert result[0]["p90_active_minutes"] == 75 and result[0]["completed"] == 301 and result[0]["alert"]
+    if p.stem == "income-reward-minutes":
+        assert result[0]["p50_actual_minutes"] == 6 and result[0]["p50_quoted_minutes"] == 15 and result[0]["alert"]
     print(p.name, len(result), "ok")

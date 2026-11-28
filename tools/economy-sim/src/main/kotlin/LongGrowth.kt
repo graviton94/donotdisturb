@@ -12,6 +12,8 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     private var digits = 0
     private var lastUpgradeAt = 0L
     private var observedUpgradeCount = 0L
+    private var dayRankPeak = 1
+    private var allTimeRankPeak = 1
     private val previousPrestige = mutableMapOf<String, Pair<Long, Long>>()
     private val previousClaim = mutableMapOf<String, Long>()
     val daily = mutableListOf<List<Any?>>()
@@ -31,6 +33,9 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
             gap("appUpgrade", foregroundMs, lastUpgradeAt)
             observedUpgradeCount = upgrades
             lastUpgradeAt = foregroundMs
+            val rank = state.appLevels.values.maxOrNull() ?: 1
+            dayRankPeak = maxOf(dayRankPeak, rank)
+            allTimeRankPeak = maxOf(allTimeRankPeak, rank)
         }
     }
 
@@ -80,7 +85,8 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
         daily += listOf(profile.payer, seed, day, state.level, maxOf(state.level, state.backup.bestLevel),
             state.appLevels.values.maxOrNull(), rank, RuleSet.log10(cumulative), digits, day - lastDigitDay,
             timeline.resetDays.size, timeline.syncDays.size, state.backup.lifetimeExact, state.backup.cloud.lifetimeExact,
-            eventP, timeline.activeMin)
+            eventP, timeline.activeMin, dayRankPeak, allTimeRankPeak)
+        dayRankPeak = 1
         if (day in listOf(84, 168, 365, 730, 1_095)) {
             val milestone = File(checkpoints, "${profile.payer}-$seed.$day.csv")
             csv(milestone, dailyFields, daily.takeLast(29).asSequence())
@@ -90,7 +96,8 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
 }
 
 private val dailyFields = listOf("profile", "seed", "day", "level", "peak", "app_rank", "achievement_rank", "cumulative_log10",
-    "digits", "days_since_new_digit", "resets", "syncs", "cycle_files", "lifetime_gb", "event_p", "active_minutes")
+    "digits", "days_since_new_digit", "resets", "syncs", "cycle_files", "lifetime_gb", "event_p", "active_minutes",
+    "day_peak_app_rank", "all_time_peak_app_rank")
 
 fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessions: Int = 4, minutes: Int = 15) {
     require(screenOnly && days > 0 && seeds > 0 && sessions in 1..16 && minutes in 1..60)

@@ -56,9 +56,17 @@ def checkpoints(path, out):
                 series = [r["interval_active_minutes"] for r in runs
                           if r["kind"] == kind and day - 28 < float(r["day"]) <= day and r["interval_active_minutes"]]
                 cadence.append([profile, seed, day, kind, len(series), percentile(series, .5), percentile(series, .9)])
+            prior = None
+            highs = []
+            for entry in daily[day - 29:day]:
+                if prior is None or int(entry["peak"]) > int(prior["peak"]):
+                    if prior is not None:
+                        highs.append(float(entry["active_minutes"]) - float(prior["active_minutes"]))
+                    prior = entry
+            goals.append([profile, seed, day, "highestLevelDay", len(highs), percentile(highs, .5), percentile(highs, .9)])
             for axis in sorted({g["axis"] for g in gaps}):
                 values = [g["interval_minutes"] for g in gaps if g["axis"] == axis and
-                          float(g["time_minutes"]) <= (day * 60 if axis == "appUpgrade" else day * 1440)]
+                          float(g["time_minutes"]) <= (float(row["active_minutes"]) if axis == "appUpgrade" else day * 1440)]
                 goals.append([profile, seed, day, axis, len(values), percentile(values, .5), percentile(values, .9)])
     write(out / "checkpoints.csv", ["profile", "seed", "day", "highest", "current_max_app_rank", "achievement_rank",
           "p_digits", "resets", "syncs", "lifetime_gb", "last_28_daily_log10_gain", "last_28_near_flat_days",
@@ -70,7 +78,10 @@ def checkpoints(path, out):
 def events(control, treatment, out):
     rows = []
     for file in sorted(treatment.glob("*.daily.csv")):
-        left = read(control / file.name)
+        baseline = control / file.name
+        if not baseline.is_file():
+            continue
+        left = read(baseline)
         right = read(file)
         for event, (start, end) in WINDOWS.items():
             if min(len(left), len(right)) < end + 7:
@@ -86,6 +97,21 @@ def events(control, treatment, out):
           "weekly_log10_relative_gain", "following_week_log10_rebound"], rows)
 
 
+    order = ("Free", "Ads", "Pass", "Spend30", "Spend100")
+    ordered = [(control / f"{p}-1.daily.csv", treatment / f"{p}-1.daily.csv") for p in order]
+    if all(a.is_file() and b.is_file() for a, b in ordered):
+        paths = [(read(a), read(b)) for a, b in ordered]
+        days = sorted({91, *(end for _, end in WINDOWS.values()), *(end + 7 for _, end in WINDOWS.values())})
+        rows = []
+        for day in days:
+            if any(len(series) < day for pair in paths for series in pair):
+                continue
+            scores = [[float(pair[i][day - 1]["cumulative_log10"]) for pair in paths] for i in range(2)]
+            reversals = [sum(a >= b for a, b in zip(score, score[1:])) for score in scores]
+            rows.append([day, *reversals, len(order) - 1])
+        write(out / "event-order.csv", ["day", "control_reverse_or_tie", "event_reverse_or_tie", "tests"], rows)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("control", type=Path)
@@ -93,9 +119,10 @@ def main():
     parser.add_argument("--treatment", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    checkpoints(args.control, args.output)
     if args.treatment:
         events(args.control, args.treatment, args.output)
+    else:
+        checkpoints(args.control, args.output)
 
 
 if __name__ == "__main__":
