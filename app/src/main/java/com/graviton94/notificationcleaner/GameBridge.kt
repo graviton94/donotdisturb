@@ -138,6 +138,13 @@ class GameBridge(private val context: Context) {
     private var cloudPending: Account.Cloud? = null
     /** Rewards AdMob confirmed and the page has not cashed in yet (one watchAd each). */
     private val adRewards = ArrayDeque<String>()
+    private val offlineForPage = ArrayDeque<String>()
+
+    /** Preserve the payout card on a cold launch until the WebView has registered its handler. */
+    fun enqueueOffline(result: String) = synchronized(lock) { offlineForPage.addLast(result) }
+
+    @JavascriptInterface
+    fun takeOffline(): String = synchronized(lock) { offlineForPage.removeFirstOrNull().orEmpty() }
 
     private fun cb(fn: String, vararg args: Any?) {
         val a = args.joinToString(",") { v -> when (v) { null -> "null"; is String -> JSONObject.quote(v); is Boolean, is Number -> v.toString(); is JSONObject -> v.toString(); else -> JSONObject.quote(v.toString()) } }

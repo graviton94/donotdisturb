@@ -111,7 +111,10 @@ class MainActivity : ComponentActivity() {
         web.onResume()
         bridge.billing?.restore()  // payments that finished while we were away (pending methods, other device)
         if (bridge.isSigningIn) return  // back from KakaoTalk / the Google sheet: not an offline return
-        bridge.resume()?.let { json -> web.evaluateJavascript("window.onOffline && window.onOffline($json)", null) }
+        bridge.resume()?.let { result ->
+            bridge.enqueueOffline(result)
+            web.evaluateJavascript("window.onOfflineReady && window.onOfflineReady()", null)
+        }
     }
 
     private val backupTick = object : Runnable {

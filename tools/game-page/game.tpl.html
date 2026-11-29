@@ -4320,7 +4320,7 @@ function bootAcct(a) {
   prog.stop(); sfx && ac && 0;
   await bootTitle();
   ac(); sfx.snap(); $('boot').classList.add('gone'); setTimeout(() => { $('boot').style.display = 'none'; }, 500);
-  started = true; idleT = 0; refreshGoal(true); BGM.start('main'); anStart('launch');
+  started = true; idleT = 0; lastEnergy = st.energy; refreshGoal(true); BGM.start('main'); anStart('launch');
   const fresh = st.swipes === 0 && st.level === 1;
   if (fresh && FT.step < 9 && !localStorage.getItem('ft0')) localStorage.setItem('ft0', String(Date.now()));
   if (FT.step < 9 && !BOOTQ.has('noftue')) {
@@ -5020,6 +5020,11 @@ window.onOffline = o => {
   applyState(o.state); reconcile(o.state);
   if (L(o.paid) > -Infinity) { animateWalletTo(L(o.state.wallet)); showReturn(o, o.awayMs); phone('ui.bonus', .4); }
 };
+window.onOfflineReady = () => {
+  const payout = window.Game?.takeOffline?.();
+  if (payout) window.onOffline(JSON.parse(payout));
+};
+window.onOfflineReady();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) api('snapshot').then(st => { applyState(st); reconcile(st); }); });
 }
 </script>

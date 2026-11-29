@@ -727,7 +727,6 @@
  "look_wallet": "Spend P on apps and upgrades in this run.",
  "look_level": "Your run's total earned P raises your level and unlocks apps, cards and features.",
  "stack_detail": "This row holds {0} notices. It bursts when {1} of the same app meet.",
- "notice_time_detail": "“Now” and “1m” show when the notice appeared on this board.",
  "goal_detail": "{0} costs {1}. You have saved {2}%. Open the store to highlight it.",
  "goal_level": "{0} unlocks at Lv {1}",
  "goal_named_pct": "{0} {1}%",
