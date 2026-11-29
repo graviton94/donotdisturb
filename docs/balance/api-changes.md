@@ -425,3 +425,48 @@ Firestore는 UTC 날짜별 최고 L1 점수 한 개만 남기고 ISO 주의 최�
 | `#live_burst_workshop_rule` | 물리 5폭발에서 최근 수입 0.05분치 |
 
 L1은 월요일부터 위의 도전 7종 순서다. 하루 정규화 상한은 1,000점, 원점수 기준은 차례대로 700억 P / 180 / 500억 P / 40억 P / 250억 P / 18 / 65다. 30 UTC 주 동안 고정 제스처 간격 1.5초의 추천·무작위 플레이로 캘리브레이션했다. 전환 시 라이브에서 1,000점 포화와 요일별 순위 기여도를 다시 측정한다.
+
+## v1.9 장기 성장·회계
+
+`panel().growth`와 `meta().growth`의 기존 구조를 화면에서 사용한다. 활성 계정의 성장 미션은 `claimGrowthMission(period="daily"|"weekly")`, 업적은 `claimAchievementRank(id)`로 다음 한 단계만 받는다. `rewardMinutes`, `rewardP/rewardPShort`로 청구 전 미리 보기를 그린다. 청구 응답의 같은 P 필드는 실제 지급액이다. 앱별 `nextUpgrade`의 목표 P와 지우기 가산 P를 읽으며 실제 구매 가능 여부는 기존 코어 판정을 따른다.
+
+장기 적립 P는 `snapshot.growthReserve/growthReserveShort`, 스와이프 응답은 `walletPaid/Short`, `growthReserveAdded/Short`, `growthReserveReleased/Short`를 추가한다. 기존 `earned`는 판 점수다. 적립 변화가 없으면 새 필드를 생략할 수 있다. 결제·도전·환생 입력에서 기존 필드 이름과 의미를 유지한다.
+
+```json
+{"earned":"18500","walletPaid":"19020","walletPaidShort":"19.02K",
+ "growthReserveAdded":"1480","growthReserveAddedShort":"1.48K",
+ "growthReserveReleased":"2000","growthReserveReleasedShort":"2K",
+ "economy":{"activeP":"19020","offlineP":"0","cappedP":"0"}}
+```
+
+`economy`는 분석에 쓰는 큰 수 정수 문자열이고 화면 표기 대상은 아니다. `offline()`에는 실제 지급과 과열 손실이 같은 구조로 들어온다. 이전 복귀 계약 `paid/basePaid/bonusPaid`, `...Short`, `awayMs`, `offlineCapMs`, `baseOfflineCapMs`, `exExtraEligibleMs`, `exExtraPShort`, `offlineBonus`를 유지한다. 스와이프 적립의 계정 필드와 시즌 보유는 SaveCodec 버전 1에서 기본값으로 읽는다.
+
+```json
+{"ok":true,"prestigeReceipt":{"paid":"4000","paidShort":"4K","lifetimeLog10":5.172,"intervalActiveMs":1260000}}
+```
+
+## v1.9 도전 L1, 순위 정산과 칭호
+
+UTC 2026-12-07 월요일 00:00을 L1 전환 기준으로 코드·서버·보안 규칙에 일치시켰다. 그 전에는 기존 L0를 쓰고, 전환 첫 주에는 전주 L0 결과도 읽는다. 전환일 전에 새 앱, Callable과 규칙이 배포되어야 한다. 일정 변경 시 `ChallengeLeague`, 화면 `RANK_L1_FROM`, `functions/weekly_rank.py`, `firestore.rules`를 함께 변경한다.
+
+`meta()`의 `challengeLeague`, `todayChallengeRule`, `l1Keys`, `l1Best`로 진입 버튼과 규칙을 표시한다. `challengeStartV2`는 60초 횟수 제한 보드와 오늘의 규칙을 돌려준다. UTC 날짜가 끝나기 60초 전부터 새 입장을 막는다. L1 종료 예시는 다음과 같다.
+
+```json
+{"ok":true,"utcDay":20797,"rawScore":"82000","rawScoreShort":"82K",
+ "weeklyPoints":74,"bestPoints":120,"newBest":false,"attempt":2,
+ "titleId":"quiet_keeper","piecesGot":1}
+```
+
+일반 순위판의 공개 `weekly/{board}/scores/{maskedKey}`에는 `name,points,days,titleId,rankKey,at`만 둔다. `name`은 그 주에만 쓰는 `#`+6자리 가명이다. 토요일 등 각 UTC 날짜의 최고점 한 번씩을 주 7개 합산한다. 순위 동률은 참여일 수, 일별 고득점, 주별 가명 순이다. 기존 두 칭호 ID `quiet_keeper`, `night_curator` 또는 빈 값만 서버가 허용한다. 기록은 인증된 Callable에 당일 UTC에만 전송하며 보류분은 당일 같은 계정에서만 다시 보낸다. 개인 시도와 실명 대신 쓰는 인증 UID 연결은 공개하지 않는다. `results/{uid}`는 기존 받기 흐름과 계정별 청구를 재사용한다. 이 버전의 점수는 앱 코어 계산을 받아 범위·시도 횟수·계정만 서버가 검사한다.
+
+## v1.9 조각 교환소 시즌 B
+
+`panel().cosmetics.items[]`와 기존 구매·장착 동작을 재사용한다. 시즌 행에 `rarity,season,archive,endsAt,featured,rotation,available`을 추가한다. `available`은 기본 8종 보유와 공개 시각까지 코어에서 검증한다. 보관함은 출시 28일 뒤 값이 2조각 늘고 계속 살 수 있다. `cosmeticLoadout`에 `burst,trail,sound,backdrop` 키를 추가한다. 해당 키는 화면의 미리 보기나 시각·청각 효과에만 쓰인다.
+
+```json
+{"pieces":52,"items":[{"id":"firework_burst","kind":"burst","cost":16,
+ "owned":false,"equipped":false,"rarity":"legendary","season":1,"archive":false,
+ "endsAt":1799020800000,"featured":true,"rotation":1,"available":true}]}
+```
+
+[화면 키 원문](launch-v19-data/screen-ko-keys.tsv) · [코어 시즌 원본](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/Cosmetics.kt) · [운영 계약](remote-tuning.md#v19-게시와-복원)

@@ -1,0 +1,15 @@
+scenario	exit	observations
+bignum	0	Chromium; resource 404 warnings: 1
+bm	0	Chromium; resource 404 warnings: 2
+book	0	Chromium; resource 404 warnings: 2
+cos	0	Chromium; resource 404 warnings: 2
+event	0	Chromium; resource 404 warnings: 2
+ftue	0	Chromium; resource 404 warnings: 0
+meta	0	Chromium; resource 404 warnings: 0
+panel	0	Chromium; resource 404 warnings: 2
+play	0	Chromium; resource 404 warnings: 2
+prestige	0	Chromium; resource 404 warnings: 0
+render	0	Chromium; resource 404 warnings: 0
+settings	0	Chromium; resource 404 warnings: 0
+theme	0	Chromium; resource 404 warnings: 0
+v1.9-growth-league-cosmetics	0	Light and dark at 2×, growth claims, L1, trial, exchange, equip

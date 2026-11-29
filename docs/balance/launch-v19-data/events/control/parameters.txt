@@ -1,0 +1,1 @@
+days=168;seeds=1;profiles=[Free, Ads, Pass, Spend30, Spend100];sessions=4;minutes=15;tuning=

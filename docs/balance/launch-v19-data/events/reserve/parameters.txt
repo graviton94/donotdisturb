@@ -1,0 +1,1 @@
+days=168;seeds=1;profiles=[Free, Ads, Pass, Spend30, Spend100];sessions=4;minutes=15;tuning={"schedule": [{"id": "clean_relay", "startAt": 7863400000, "endAt": 8468200000}, {"id": "quiet_inbox", "startAt": 9677800000, "endAt": 10282600000}, {"id": "mixed_desk", "startAt": 11492200000, "endAt": 12097000000}, {"id": "burst_workshop", "startAt": 13306600000, "endAt": 13911400000}]}

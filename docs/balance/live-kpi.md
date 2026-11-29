@@ -72,3 +72,16 @@
 | `income_reward` | `metric_id, id, quoted_milliminutes, actual_milliminutes` · 같은 코어 정산에서 `rewardMinutes`와 `actualRewardMinutes`를 1,000배 반올림 | 보상원별 300개 계정 이상이고 실제/표시 중앙값 <50% |
 
 계정 가입일 자료는 코어의 설치 UTC 일과 일치시킨다. 경보가 나면 과열 상한, 수입 표본 0, 활성 시간 단절, 이전 지급 마커 유무를 먼저 분리한다. 원격 조정에는 기존 `remote-tuning.md` 범위를 쓴다. 자동화 명령과 운영 권한은 [kpi-sql/README.md](kpi-sql/README.md)에 있다.
+
+## v1.9 자동 실행 및 계측
+
+- `economy_summary`는 세션의 직접·자동·활성 P, 실제 오프라인 P, 과열로 잘린 P를 따로 집계한다. 필드는 `active_p_log10`, `offline_p_log10`, `capped_p_log10`이며 방치 시간 상한으로 지나간 분은 과열 손실에 합산하지 않는다. 각 집계는 화면이 받은 정수 P를 먼저 합한 뒤 로그로 변환한다. 지급이 없으면 −1이다. 조각·데이터 및 도전판 P는 집계에서 제외한다.
+- `reset`·`sync`의 `lifetime_log10`은 갱신 직후 전체 백업파일 또는 전체 GB 값이다. `prestige_paid`는 실제 지급이 있고 활성 간격이 양수인 정산의 `interval_active_ms`를 담는다. `growth_snapshot`, `achievement_rank`, `income_reward`, `content_unlock`은 장기·해금 경보 쿼리의 모수다.
+- `chain`은 일반판 수동 스와이프를 성공 여부와 분리해 물리 폭발이 0개인 성공 입력도 약 5% 표본에 포함한다. 업적·순위·결제 이벤트에는 계정 이메일 또는 실제 이름을 실지 않는다.
+- **BigQuery balance alerts**는 `main`에서 매일 UTC 07:35와 수동으로 실행한다. 검증 브랜치 푸시에서도 생산 데이터 읽기 전용 점검을 실행한다. 데이터 세트가 하나면 자동 탐색한다. 여러 개면 저장소 변수 `BQ_DATASET`에 이 앱의 `analytics_<숫자>`를 지정한다. 공개 출시 UTC 날짜를 `BQ_LAUNCH_DAY`로 지정하면 첫 60분 경보도 실행한다. 지정 전에는 나머지 11개를 먼저 실행한다. 쿼리당 2GB 한도, 경보 Markdown 30일 보관으로 설정했다.
+
+**사용자가 할 IAM 설정**
+
+Google Cloud Console에서 앱의 Firebase 프로젝트를 열고 **IAM 및 관리자 → IAM → 기존 Firebase 배포 서비스 계정 → 역할 추가**에서 **BigQuery 작업 사용자**(`roles/bigquery.jobUser`)를 프로젝트에 추가한다. **BigQuery → analytics_<숫자> → 공유 → 권한 관리**에서 동일 계정에 **BigQuery 데이터 뷰어**(`roles/bigquery.dataViewer`)를 주면 판독 범위를 해당 데이터 세트로 좁힐 수 있다. 이 계정은 이미 GitHub의 `FIREBASE_SERVICE_ACCOUNT`에 등록되어 있다. 새 키나 시크릿을 만들 필요가 없다. 권한 적용 후 데이터를 읽어 실제 경보 집계를 확인한다.
+
+[자동화 원본](../../.github/workflows/kpi-nightly.yml) · [12개 SQL](kpi-sql/README.md) · [러너](../../tools/kpi/daily_report.py)

@@ -41,3 +41,20 @@ Firebase Remote Config의 JSON 값은 한 문서로 원자적으로 적용한다
 ## v1.8 비중첩 일정
 
 `schedule`은 선택적인 최대 8개 이벤트 창 배열이다. 창은 기존 `event`와 같은 `{id,startAt,endAt}` UTC ms 문법이며 시작 시간순으로 계산한다. 겹치는 배열은 적용하지 않는다. 수동 단일 `event`가 현재 활성일 때 우선한다. 운영 시 두 입력을 함께 쓰지 않는다. 출시 설정은 기본값과 연쇄 주간 1000‰로 유지하며 이후 일정은 [live-calendar.md](live-calendar.md)를 따른다. 장기 이벤트의 분치 보상은 상점 수치나 기존 이벤트 배율을 조정하지 않는다.
+
+## v1.9 게시와 복원
+
+기존 Firebase Remote Config JSON 매개변수 `tuning_json`을 사용한다. GitHub Actions의 **Publish tuning_json**에서 `main`을 선택한다. 운영 기본값은 다음 한 줄이다.
+
+```json
+{"openingUpgradeScalePermille":1000,"veteranOfflinePercentDelta":0,"eventBonusScalePermille":1000}
+```
+
+1. `tuning_json`에 한 줄을 붙여 넣고 `dry_run`을 켜서 실행한다. JSON 키·타입, 기간·중첩을 검사하고 Firebase에 검증용 요청을 보낸다.
+2. 같은 값을 게시하려면 `dry_run`을 끄고 다시 실행한다. 최신 템플릿에서 `tuning_json` 기본값만 바꾼다. 검증 뒤 다른 편집이 들어오면 버전 충돌로 실패한다. 실행 요약에 직전 버전과 새 버전이 남는다.
+3. 되돌릴 때는 `restore_version`에 직전 Firebase 버전 번호를 적고 JSON 입력을 비운다. 그 버전의 `tuning_json`만 가져와 새 버전으로 게시한다. 다른 Remote Config 설정은 현재 값을 유지한다.
+4. [운영표](live-calendar.md#v19-실제-게시) 기준으로 시작·종료 UTC를 넣는다. 운영 허용 ID는 `chain_week`(최대 7일), `return_weekend`(최대 48시간)이다. 복귀 주말은 운영표의 시험 결정 이후 게시한다. 조건별 `tuning_json`이 발견되면 작업이 실패해 콘솔의 대상 설정을 보존한다.
+
+이 워크플로의 기능 브랜치 푸시는 검증 코드만 실행한다. 실제 Firebase 게시에는 기존 `FIREBASE_SERVICE_ACCOUNT`를 사용한다. 업로드 파일과 로그에는 접근 토큰을 남기지 않는다. Android는 캐시를 적용한 뒤 새 값을 받아 다음 실행에 반영한다. 긴급 복원 후 기기에 이전 창이 잠시 보일 수 있어서 모든 이벤트에 종료 시각을 둔다. 새 앱이 아직 설치되지 않은 기기의 코어는 이전 빌드의 손잡이만 이해한다.
+
+[워크플로 원본](../../.github/workflows/remote-tuning.yml) · [검증·버전 복원 원본](../../tools/ops/remote_tuning.py)

@@ -1,0 +1,62 @@
+key	text
+#g19_swipes	수동·자동 정리
+#g19_bursts	물리 폭발
+#g19_upgrades	앱 강화
+#g19_daily	일일 성장 미션
+#g19_weekly	주간 성장 미션
+#g19_claimed	수령 완료
+#g19_income_quote	+{0}분치 · {1}
+#g19_achievement_ranks	업적 등급
+#g19_rank	등급 {0}
+#g19_claim_rank	등급 {0} 보상 받기
+#g19_stage	{0}단계
+#g19_upgrade_quote	{0}단계 · {1} · 알림당 +{2} P
+#g19_points	{0}점
+#g19_day_best	오늘 최고
+#g19_swipe_limit	밀기 {0}회
+#g19_weekly_top	하루 최고점 1개씩 주간 합산
+#g19_utc_close	하루 마감 중이에요. 잠시 뒤 다시 시작해 주세요.
+#g19_ch_classic	정리로 번 P
+#g19_ch_physical	폭발 수 제곱
+#g19_ch_burst	폭발로 번 P만
+#g19_ch_direct	직접 치운 P만
+#g19_ch_budget	12번 밀어 최고 P
+#g19_ch_long	3폭발부터 가산
+#g19_ch_relay	서로 다른 앱 폭발
+#cb19_burst	터짐 스킨
+#cb19_trail	스와이프 궤적
+#cb19_sound	효과음
+#cb19_backdrop	판 배경
+#cb19_pixel_burst	픽셀 팝
+#cb19_type_keys	타자기
+#cb19_office_desk	퇴근 전 사무실
+#cb19_firework_burst	불꽃놀이
+#cb19_pixel_tones	8비트
+#cb19_starlight_trail	별빛 꼬리
+#cb19_space_station	우주 정거장
+#cb19_lightning_burst	번개
+#cb19_bubble_wrap	뽁뽁이
+#cb19_prism_trail	프리즘 잔상
+#cb19_deep_sea	깊은 바닷속
+#cb19_heart_burst	하트 폭죽
+#cb19_common	일반
+#cb19_rare	희귀
+#cb19_legendary	전설
+#cb19_current	이번 시즌
+#cb19_classic	기본 컬렉션
+#cb19_archive	지난 시즌
+#cb19_season	시즌 {0}
+#cb19_empty	이곳에 아직 진열된 꾸미기가 없어요.
+#cb19_unlock	기본 꾸미기 8종을 모으면 시즌 제품을 교환할 수 있어요.
+#g19_reserve_pop	나눠 받는 P +{0}
+#g19_reserve_title	나눠 받는 P
+#g19_reserve_hint	모인 금액의 20%를 매일 첫 수동 정리에서 받습니다. 남은 금액은 환생해도 남아요.
+#g19_ev_deposit	이벤트 적립 +{0} P
+#g19_ev_relay	정리 릴레이
+#g19_ev_quiet	고요한 알림창
+#g19_ev_desk	다섯 색 책상
+#g19_ev_workshop	낙하 연쇄 실험실
+#g19_ev_relay_rule	물리 폭발 3회부터 P를 적립해요.
+#g19_ev_quiet_rule	스팸·경고를 치우고 P를 적립해요.
+#g19_ev_desk_rule	5개 분류 덱으로 2폭발부터 적립해요.
+#g19_ev_workshop_rule	물리 폭발 5회부터 P를 적립해요.
