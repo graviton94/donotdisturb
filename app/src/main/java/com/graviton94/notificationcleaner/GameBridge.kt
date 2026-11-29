@@ -54,6 +54,12 @@ class GameBridge(private val context: Context) {
     // An empty receipt is rejected by the reward ledgers.
     private fun debugReceipt(kind: String): String = if (debugTransactions) "$kind-${System.nanoTime()}" else ""
 
+    private fun requiresPlayPurchase(now: Long): String = JSONObject()
+        .put("ok", false)
+        .put("reason", "billing_required")
+        .put("state", JSONObject(session.snapshot(now)))
+        .toString()
+
     @JavascriptInterface
     fun call(method: String, argsJson: String): String = synchronized(lock) {
         val a = runCatching { JSONObject(argsJson) }.getOrDefault(JSONObject())
@@ -82,9 +88,9 @@ class GameBridge(private val context: Context) {
             "panel" -> session.panel(t)
             "bm" -> session.bm(t)
             // Play purchases go through Game.purchase. The fallback is restricted to debug builds.
-            "buyData" -> if (billing?.ready == true) session.snapshot(t) else session.buyData(a.optString("pack"), debugReceipt("fake"), t)
-            "buyStarter" -> if (billing?.ready == true) session.snapshot(t) else session.buyStarter(debugReceipt("fake"), t)
-            "buyRookie" -> if (billing?.ready == true) session.snapshot(t) else session.buyRookie(debugReceipt("fake"), t)
+            "buyData" -> if (billing?.ready == true) requiresPlayPurchase(t) else session.buyData(a.optString("pack"), debugReceipt("fake"), t)
+            "buyStarter" -> if (billing?.ready == true) requiresPlayPurchase(t) else session.buyStarter(debugReceipt("fake"), t)
+            "buyRookie" -> if (billing?.ready == true) requiresPlayPurchase(t) else session.buyRookie(debugReceipt("fake"), t)
             "claimRookie" -> session.claimRookie(t)
             "buyItem" -> session.buyItem(a.optString("item"), t)
             "watchAd" -> {
@@ -92,7 +98,7 @@ class GameBridge(private val context: Context) {
                     else adRewards.removeFirstOrNull() ?: debugReceipt("fakead")
                 session.watchAd(a.optString("slot"), receipt, t)
             }
-            "buyPass" -> if (billing?.ready == true) session.snapshot(t) else session.buyPass(a.optString("kind"), debugReceipt("fake"), t)
+            "buyPass" -> if (billing?.ready == true) requiresPlayPurchase(t) else session.buyPass(a.optString("kind"), debugReceipt("fake"), t)
             "premium" -> session.premium(a.optString("app"), a.optString("voucher") == "1", t)
             "claimMissions" -> session.claimMissions(t)
             "attend" -> session.attend(t)

@@ -22,6 +22,57 @@ class WebSessionTest {
         assertTrue(s.getValue("deckApps").jsonArray.isNotEmpty())
     }
 
+    @Test fun shopAndGoalQuoteAgreeAtTheExactPrice() {
+        val engine = Engine()
+        val base = engine.newGame(t0, 11).copy(level = 4)
+        val id = Catalog.apps.filter { it.id !in base.appLevels && engine.unlocked(base, it.id) }
+            .minBy { engine.appPrice(base, it.id) }.id
+        val price = engine.appPrice(base, id)
+
+        for (wallet in listOf(price - java.math.BigInteger.ONE, price)) {
+            val w = WebSession(engine, base.copy(wallet = wallet), t0)
+            val goal = parse(w.snapshot(t0)).getValue("shopApps").jsonArray.first().jsonObject
+            val store = parse(w.panel(t0)).getValue("apps").jsonArray.map { it.jsonObject }
+                .single { it.getValue("id").jsonPrimitive.content == id }
+            assertEquals(id, goal.getValue("id").jsonPrimitive.content)
+            assertEquals(store.getValue("price"), goal.getValue("price"))
+            assertEquals(store.getValue("priceShort"), goal.getValue("priceShort"))
+            assertEquals(store.getValue("canBuy"), goal.getValue("canBuy"))
+            assertEquals((wallet >= price).toString(), goal.getValue("canBuy").jsonPrimitive.content)
+        }
+    }
+
+    @Test fun upgradeAllUnavailableQuoteMatchesExecution() {
+        val engine = Engine()
+        val base = engine.newGame(t0, 11)
+        val price = base.active.minOf { engine.upgradePrice(base, it) }
+        for (wallet in listOf(price - java.math.BigInteger.ONE, price)) {
+            val w = WebSession(engine, base.copy(wallet = wallet), t0)
+            val quote = parse(w.panel(t0)).getValue("upgradeAll").jsonObject
+            val result = parse(w.upgradeN("", "all", t0))
+            assertEquals(result.getValue("ok"), quote.getValue("canBuy"))
+            assertEquals((price - wallet).toString(), quote.getValue("shortfallP").jsonPrimitive.content)
+        }
+    }
+
+    @Test fun activeSpeedBenefitsUseTheActualDailyGrantAndExpire() {
+        val engine = Engine()
+        val w = WebSession(engine, engine.newGame(t0, 11), t0)
+        assertEquals(null, parse(w.snapshot(t0))["activeSpeedPass"])
+        assertEquals("true", parse(w.buyPass("month", "fixture-month", t0)).getValue("ok").jsonPrimitive.content)
+        assertEquals("true", parse(w.buyPass("Ultra", "fixture-speed", t0)).getValue("ok").jsonPrimitive.content)
+        val before = parse(w.bm(t0)).getValue("activeSpeedPass").jsonObject
+        assertEquals("8000", before.getValue("speedPermille").jsonPrimitive.content)
+        assertEquals(engine.rules.passDailyCredits, before.getValue("todayData").jsonPrimitive.long)
+        val tomorrow = (dayOf(t0) + 1) * DAY_MS
+        val after = parse(w.bm(tomorrow)).getValue("activeSpeedPass").jsonObject
+        assertEquals(engine.rules.passDailyCredits + SpeedPass.Ultra.dailyData, after.getValue("todayData").jsonPrimitive.long)
+        val restored = WebSession(engine, SaveCodec.decode(w.save()), tomorrow)
+        assertEquals(after, parse(restored.bm(tomorrow)).getValue("activeSpeedPass"))
+        val expires = before.getValue("until").jsonPrimitive.long
+        assertEquals(null, parse(restored.snapshot(expires))["activeSpeedPass"])
+    }
+
     @Test fun existingLevel73DeckKeepsItsEquippedTenthSlot() {
         val engine = Engine()
         val apps = Catalog.apps.take(10).map { it.id }

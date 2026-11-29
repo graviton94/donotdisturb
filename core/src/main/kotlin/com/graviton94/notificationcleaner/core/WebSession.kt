@@ -410,6 +410,42 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         put("valueXDataOnly", offers.valueX(value.dataTotal, value.wonPrice))
     }
 
+    private fun activeSpeedPass(s: GameState, now: Long): JsonObject? {
+        val account = s.account
+        val pass = account.speedPass?.takeIf { now < account.speedPassUntil } ?: return null
+        return buildJsonObject {
+            put("id", pass.name)
+            put("until", account.speedPassUntil)
+            put("leftMs", account.speedPassUntil - now)
+            put("speedPermille", pass.speedPermille)
+            put("prestigePermille", pass.prestigePermille)
+        }
+    }
+
+    private fun speedBenefits(s: GameState, now: Long): JsonObject? {
+        val summary = activeSpeedPass(s, now) ?: return null
+        val account = s.account
+        val pass = requireNotNull(account.speedPass)
+        val dailyGranted = account.passDay == dayOf(now)
+        val files = engine.backupFilesExact(s).let { raw ->
+            if (account.backupBoost) raw * BigInteger.valueOf(100L + engine.rules.backupBoostPercent) / BigInteger.valueOf(100)
+            else raw
+        }
+        return buildJsonObject {
+            summary.forEach { (key, value) -> put(key, value) }
+            put("dataDaily", engine.rules.passDailyCredits + pass.dailyData)
+            put("dailyGranted", dailyGranted)
+            if (dailyGranted) account.passDailyPaidData?.let { put("todayData", it) }
+            amount("extraFiles", files * BigInteger.valueOf(pass.prestigePermille.toLong()) / BigInteger.valueOf(1_000) - files)
+            amount("recentRateP", s.earnRate / BigInteger.valueOf(60))
+        }
+    }
+
+    private fun putAppQuote(target: JsonObjectBuilder, s: GameState, id: String) = with(target) {
+        amount("price", engine.appPrice(s, id))
+        put("canBuy", engine.canBuy(s, id))
+    }
+
     fun bm(now: Long): String {
         val s = tick(now)
         val a = s.account
@@ -452,6 +488,8 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("passActive", shop.passActive(s, now))
             put("passDaysLeft", ((a.passUntil - now).coerceAtLeast(0) / 86_400_000L).toInt())
             put("speedPass", a.speedPass?.name ?: "")
+            speedBenefits(s, now)?.let { put("activeSpeedPass", it) }
+            if (a.passDay == dayOf(now)) a.passDailyPaidData?.let { put("passTodayData", it) }
             put("speedDaysLeft", ((a.speedPassUntil - now).coerceAtLeast(0) / 86_400_000L).toInt())
             put("boostLeftMin", ((a.boostUntil - now).coerceAtLeast(0) / 60_000L).toInt())
             put("overclockLeftMin", ((a.overclockUntil - now).coerceAtLeast(0) / 60_000L).toInt())
@@ -503,6 +541,11 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         val progress = if (hi > lo) ((s.runEarned - lo).max(BigInteger.ZERO) * BigInteger.valueOf(1000) / (hi - lo)).toInt().coerceIn(0, 1000) else 1000
         return buildJsonObject {
             put("state", snap(s, now))
+            val nextActivePrice = s.active.minOfOrNull { engine.upgradePrice(s, it) }
+            putJsonObject("upgradeAll") {
+                put("canBuy", nextActivePrice != null && s.wallet >= nextActivePrice)
+                amount("shortfallP", nextActivePrice?.minus(s.wallet)?.max(BigInteger.ZERO) ?: BigInteger.ZERO)
+            }
             val book = home ?: s
             val collected = CollectionRewards.owned(book).filter(Catalog::hasApp).sorted()
             putJsonObject("book") {
@@ -595,7 +638,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                             put("pro", a.id in s.pro)
                             put("proLevel", engine.proLevel(s, a.id))
                             if (a.id !in s.pro && Catalog.proLevel.containsKey(a.id)) put("proPrice", big(engine.proPrice(s, a.id)))
-                        } else if (open) put("price", big(engine.appPrice(s, a.id)))
+                        } else if (open) putAppQuote(this, s, a.id)
                     })
                 }
             }
@@ -891,6 +934,8 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         put("energy", s.energy)
         put("energyCap", engine.energyCap(s))
         put("nextChargeAt", s.nextChargeAt)
+        put("chargeEveryMs", engine.chargeMs(s, now))
+        activeSpeedPass(main, now)?.let { put("activeSpeedPass", it) }
         put("now", now)
         put("autoPausedUntil", s.autoPausedUntil)
         put("autoIntervalMs", engine.autoIntervalMs(s, now))
@@ -926,7 +971,10 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         putJsonArray("shopApps") {
             Catalog.apps.filter { it.id !in s.appLevels && engine.unlocked(s, it.id) }
                 .sortedBy { engine.appPrice(s, it.id) }.take(6).forEach { a ->
-                    add(buildJsonObject { put("id", a.id); put("name", a.name); put("tier", a.tier); put("price", big(engine.appPrice(s, a.id))) })
+                    add(buildJsonObject {
+                        put("id", a.id); put("name", a.name); put("tier", a.tier)
+                        putAppQuote(this, s, a.id)
+                    })
                 }
         }
     }

@@ -19,6 +19,7 @@ async function run() {
     const page = browser.contexts().flatMap(ctx => ctx.pages()).find(p => p.url().includes('/assets/game/index.html'));
     assert.ok(page, 'Android game WebView was not found');
     const errors = [];
+    page.setDefaultTimeout(12_000);
     page.on('pageerror', e => errors.push(e.message));
     const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
     const x = css => String(Math.round(css * w / viewport.width));
@@ -61,6 +62,8 @@ async function run() {
     }
     await page.locator('#boot.title').waitFor({ timeout: 40_000 });
     snap('title');
+    await page.locator('#boot-go').waitFor({ state: 'visible' });
+    await pause(350);
     assert.ok(await tapButton('#boot-go'), 'Title has no touchable start button');
     await page.locator('#cf.on #cf-ok').waitFor({ timeout: 30_000 });
     assert.ok(await tapButton('#cf.on #cf-ok'), 'Guide intro button has no hit target');
@@ -68,8 +71,9 @@ async function run() {
     assert.equal(initial.level, 1, 'The probe must begin in a clean save');
     assert.equal(initial.swipes, 0);
     assert.equal(await page.evaluate(() => !!window.__dbg), false);
+    console.log('::notice::Fresh touch passed title and intro on an empty save');
     const started = Date.now(), expires = started + Number(minutes) * 60_000;
-    const trace = [], failures = [], milestone = { firstApp: false, firstUpgrade: false, bulkUpgrade: false, guide: false, upSwipe: null, calledOut: 0 };
+    const trace = [], failures = [], milestone = { firstApp: false, firstUpgrade: false, bulkUpgrade: false, guide: false, upSwipe: null, calledOut: 0, downPull: false, footerTap: false, energyHelp: false, goalPurchase: false, offlineExplanation: false, offlinePaid: false };
     let turn = 0, frames = -1, lastPhase = -1, lastStep = 0, lastBulkCheck = 0, lastMenu = 0, initialApps = null;
     const log = value => {
       const row = { seconds: Math.round((Date.now() - started) / 1000), ...value };
@@ -79,6 +83,7 @@ async function run() {
     function check(ok, description) {
       log({ check: description, ok });
       if (!ok) failures.push(description);
+      console.log(`::${ok ? 'notice' : 'error'}::Fresh touch ${description}`);
     }
     function dragBoard(stage, fromX, fromY, toX, toY) {
       swipe(stage.x + stage.width * fromX, stage.y + stage.height * fromY,
@@ -86,6 +91,15 @@ async function run() {
     }
     const panelState = () => read('panel');
     const levels = p => Object.fromEntries(p.apps.filter(a => a.owned).map(a => [a.id, a.level]));
+    let testedPull = false, testedFooter = false, testedBattery = false, goalTried = false, testedOffline = false;
+    const waitFor = async (matches, ms = 4_000) => {
+      const end = Date.now() + ms;
+      while (Date.now() < end) {
+        if (await matches()) return true;
+        await pause(200);
+      }
+      return false;
+    };
     while (Date.now() < expires) {
       const t = (Date.now() - started) / 1000;
       const ui = await screen(), now = await read('snapshot');
@@ -98,14 +112,23 @@ async function run() {
       if (ui.phase === 9) milestone.guide = true;
       if (ui.next) milestone.calledOut++;
       if (ui.modal) {
+        if (ui.modal === 'hud-detail' && ui.phase === 6 && await tapButton('#hud-help-action')) {
+          milestone.offlineExplanation = await waitFor(async () => (await screen()).phase === 9);
+          check(milestone.offlineExplanation, 'offline guide acknowledgment completes the six steps');
+          continue;
+        }
         const selector = {ret:'#ret-ok',bestpop:'#bp-no',cf:'#cf-ok',chres:'#chres-ok',appd:'#appd-x',
           'hud-detail':'#hud-detail .x',acquisition:'#acquisition .x'}[ui.modal];
         if (!await tapButton(selector)) back();
       } else if (ui.sheet) {
         if (kind === 'shop' && !milestone.firstApp) {
           initialApps ||= levels(await panelState());
-          if (await tapButton('#sheet-b [data-act=buy]:not([disabled])')) {
-            await pause(1050);
+          const target = await button('#sheet-b .goal-highlight [data-act=buy]:not([disabled])');
+          const picked = target ? '#sheet-b .goal-highlight [data-act=buy]:not([disabled])' : '#sheet-b [data-act=buy]:not([disabled])';
+          if (await tapButton(picked)) {
+            const showed = await waitFor(async () => (await screen()).modal === 'acquisition', 1450);
+            if (strict) check(showed, 'first app shows an acquisition card');
+            if (showed) snap('first-acquisition');
             const current = levels(await panelState());
             milestone.firstApp = Object.keys(current).length > Object.keys(initialApps).length;
             check(milestone.firstApp, 'first app trigger changes owned apps');
@@ -113,7 +136,7 @@ async function run() {
         } else if (kind === 'up' && !milestone.firstUpgrade) {
           const prior = levels(await panelState());
           if (await tapButton('#sheet-b [data-act=upgradeN][data-id]:not([data-id=""]):not([disabled])')) {
-            await pause(650);
+            await pause(1050);
             const current = levels(await panelState());
             milestone.firstUpgrade = Object.keys(prior).some(id => current[id] > prior[id]);
             check(milestone.firstUpgrade, 'individual upgrade changes app level');
@@ -139,16 +162,59 @@ async function run() {
         } else if (!milestone.firstUpgrade || !milestone.bulkUpgrade) {
           if (!await tapButton('#shade [data-k=up]')) back();
         } else back();
-      } else if (t > 28 && milestone.upSwipe === null) {
-        dragBoard(ui.stage, .48, .925, .48, .62);
+      } else if (t > 12 && milestone.upSwipe === null) {
+        const footer = await button('#stage-footer');
+        if (footer) swipe(footer.px, footer.py, footer.px, footer.py - 170);
+        else dragBoard(ui.stage, .48, .925, .48, .62);
         await pause(650);
         const after = await screen();
         milestone.upSwipe = after.shade || after.sheet;
         check(!milestone.upSwipe, 'upward swipe from board footer must not open a menu');
+      } else if (strict && t > 16 && !testedPull) {
+        testedPull = true;
+        dragBoard(ui.stage, .48, .16, .48, .44);
+        milestone.downPull = await waitFor(async () => (await screen()).shade);
+        check(milestone.downPull, 'pulling down opens the shade while onboarding is active');
+        if (milestone.downPull) { back(); await pause(400); }
+      } else if (strict && t > 20 && !testedFooter) {
+        testedFooter = true;
+        const pressed = await tapButton('#stage-footer');
+        milestone.footerTap = pressed && await waitFor(async () => (await screen()).shade);
+        check(milestone.footerTap, 'tapping the footer opens the shade');
+        if (milestone.footerTap) { back(); await pause(400); }
+      } else if (strict && t > 25 && !testedBattery) {
+        testedBattery = true;
+        const pressed = await tapButton('#stage-energy');
+        milestone.energyHelp = pressed && await waitFor(async () => (await screen()).modal === 'hud-detail');
+        check(milestone.energyHelp, 'tapping swipe energy explains the meter');
+        if (milestone.energyHelp) {
+          snap('energy-help'); back();
+          check(await waitFor(async () => !(await screen()).modal), 'Android Back closes the energy card');
+        }
       } else if (await tapButton('#ftue-next[data-action=auto],#ftue-next[data-action=offline]')) {
         log({ action: 'touch guide control' });
       } else if (ui.phase === 6 && !strict) {
         tap(ui.stage.x + ui.stage.width * .16, ui.stage.y + ui.stage.height * .12);
+      } else if (strict && milestone.guide && milestone.firstUpgrade && t > 170 && !testedOffline) {
+        testedOffline = true;
+        const wallet = BigInt(now.wallet);
+        adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
+        await pause(65_000);
+        adb('shell', 'am', 'start', '-W', '-n',
+          'io.github.graviton94.donotdisturb/com.graviton94.notificationcleaner.MainActivity');
+        const visible = await waitFor(async () => (await screen()).modal === 'ret', 10_000);
+        milestone.offlinePaid = visible && BigInt((await read('snapshot')).wallet) >= wallet;
+        check(milestone.offlinePaid, 'real return shows the awarded offline payout for a 65-second absence');
+        if (visible) snap('offline-first-return');
+      } else if (strict && !milestone.firstApp && !goalTried && await tapButton('#stage-goal.ready')) {
+        goalTried = true;
+        milestone.goalPurchase = await waitFor(async () => !!await button('#sheet.open .goal-highlight [data-act=buy]:not([disabled])'));
+        check(milestone.goalPurchase, 'Buy goal opens the same enabled app row and highlights it');
+        if (milestone.goalPurchase) snap('goal-target');
+      } else if (strict && milestone.firstApp && !milestone.firstUpgrade && now.wallet !== '0' && t - lastMenu > 12 &&
+          await tapButton('#ftue-next[data-action=up]')) {
+        lastMenu = t;
+        check(await waitFor(async () => (await screen()).sheetKind === 'up'), 'the first upgrade prompt opens its sheet');
       } else if ((Number(now.wallet) >= 400 && !milestone.firstApp || milestone.firstApp && !milestone.firstUpgrade || milestone.guide && !milestone.bulkUpgrade && Number(now.wallet) >= 180) && t - lastMenu > 11) {
         lastMenu = t;
         dragBoard(ui.stage, .5, .17, .5, .42);
@@ -165,10 +231,17 @@ async function run() {
     log({ milestone, failures, pageErrors: errors, runtimeMinutes: (Date.now() - started) / 60000 });
     assert.deepEqual(errors, []);
     if (strict) {
-      assert.ok(milestone.guide && milestone.firstApp && milestone.firstUpgrade && milestone.bulkUpgrade, JSON.stringify(milestone));
+      console.log('::notice::Fresh touch summary ' + JSON.stringify(milestone));
+      assert.ok(milestone.guide && milestone.firstApp && milestone.firstUpgrade && milestone.bulkUpgrade &&
+        milestone.goalPurchase && milestone.downPull && milestone.footerTap && !milestone.upSwipe &&
+        milestone.energyHelp && milestone.offlineExplanation && milestone.offlinePaid, JSON.stringify(milestone));
       assert.ok(milestone.calledOut > 0, 'The first fifteen minutes showed no next action');
       assert.deepEqual(failures, [], 'visible touch regressions');
     }
   } finally { await browser.close(); }
 }
-run().catch(e => { console.error(e); process.exitCode = 1; });
+run().then(() => process.exit(0), error => {
+  console.error(error);
+  console.log('::error::Fresh touch ' + error.message.split('\n')[0].slice(0, 380));
+  process.exit(1);
+});

@@ -856,6 +856,39 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .mtag.cb19-legendary{background:#ffd783;color:#432700;box-shadow:0 3px 10px #b56a1840}
 .cb19-fleck{position:absolute;top:50%;left:50%;width:7px;height:7px;border-radius:2px;background:var(--gold);pointer-events:none}
 #cosget .cg-p{position:relative}
+#touch-safe{position:fixed;bottom:0;left:0;height:calc(24px + env(safe-area-inset-bottom,0px));visibility:hidden;pointer-events:none}
+#board-destination{position:fixed;left:50%;top:8%;width:1px;height:1px;pointer-events:none}
+#stage-energy,#stage-speed,#stage-goal,#stage-footer,#ftue-next{position:fixed;z-index:8;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:700 12px/1.2 var(--font);letter-spacing:0;border-radius:999px;margin:0;cursor:pointer}
+#stage-energy,#stage-speed,#stage-goal{padding:5px 10px;min-height:27px}
+#stage-energy{top:5px;right:12px}
+#stage-energy.energy-low{color:var(--m-error,#c53a36);border-color:currentColor}
+#stage-speed{top:5px;left:19%;background:var(--m-primary-c);color:var(--m-on-primary-c)}
+#stage-goal{top:5.3%;right:9px;max-width:43%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage-goal.ready{background:var(--m-primary-c);color:var(--m-on-primary-c);border-color:currentColor}
+#stage-footer{bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:6px 16px;min-height:32px;touch-action:none}
+#ftue-next{bottom:calc(59px + env(safe-area-inset-bottom,0px));left:12px;right:12px;min-height:35px;padding:6px 14px;text-align:center;background:var(--m-primary-c);color:var(--m-on-primary-c);z-index:66}
+#sheet-guide:not(:empty),#shade-guide:not(:empty){padding:4px 12px 6px;flex:none}
+#sheet-guide #ftue-next,#shade-guide #ftue-next{position:relative;inset:auto;width:100%;z-index:auto}
+#progress-notice{position:fixed;z-index:65;left:10%;right:10%;top:18%;max-width:420px;margin:auto;padding:8px 12px;border-radius:16px;background:var(--m-s-low);color:var(--m-on-surface);border:1px solid var(--g-line);text-align:center;font:700 12px/1.35 var(--font);pointer-events:none;opacity:0;transform:translateY(-5px);transition:opacity .18s,transform .18s}
+#progress-notice.on{opacity:1;transform:none}
+#hud-detail,#acquisition{position:fixed;inset:0;display:grid;place-items:center;padding:20px;visibility:hidden;z-index:84;opacity:0;pointer-events:none;background:#0c10205e;transition:opacity .18s}
+#hud-detail.on,#acquisition.on{visibility:visible;opacity:1;pointer-events:auto}
+.hud-help-card,.aq-card{position:relative;width:min(100%,350px);padding:24px;border-radius:26px;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 16px 45px #0004;text-align:center;font:500 14px/1.5 var(--font)}
+.hud-help-card h3{margin:4px 25px 10px}.hud-help-card p,.speed-benefits p{margin:.45em 0;overflow-wrap:anywhere}
+.hud-help-card .x,.aq-card .x{position:absolute;right:9px;top:9px}
+.hud-help-card .mbtn{margin-top:12px}
+.aq-card{display:grid;justify-items:center;gap:6px;padding-block:21px;border-color:#d09738;animation:aqEnter .42s cubic-bezier(.2,1.2,.32,1) both}
+.aq-card.aq-major{box-shadow:0 0 45px #f3bc6088,0 12px 34px #0005;background:radial-gradient(ellipse at 50% 0,#f9ba6750,transparent 84%),var(--m-s-low)}
+.aq-card img{width:56px;height:56px;border-radius:14px;object-fit:contain}
+.aq-card strong{font-size:19px}.aq-card span{font-size:13px}
+@keyframes aqEnter{from{opacity:0;transform:scale(.76) translateY(16px)}48%{opacity:1;transform:scale(1.06)}to{transform:none}}
+.aq-token{position:fixed;z-index:88;display:flex;align-items:center;gap:4px;padding:5px 8px;background:var(--m-s-low);color:var(--m-on-surface);border-radius:16px;pointer-events:none;font:800 13px/1 var(--font)}
+.aq-token img{width:24px;height:24px;object-fit:contain}
+.goal-highlight{outline:2px solid var(--m-primary);outline-offset:-1px}
+.first-sheet-help,.upgrade-shortfall{margin:4px 0 10px;padding:8px 10px;border-radius:12px;background:var(--g-card);color:var(--m-on-surface);font:500 12px/1.4 var(--font);border:1px solid var(--g-line)}
+.speed-benefits>img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto}.speed-benefits b{font-size:21px}
+.reduce #hud-detail,.reduce #acquisition,.reduce #progress-notice{transition:none}
+.reduce .aq-card{animation:none}
 </style>
 </head>
 <body>
@@ -866,7 +899,12 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
  <div class="start"><div class="panel"><button class="opt go" id="boot-go" data-i18n="tap_to_start"></button><div id="boot-acct" style="display:contents"></div><div class="bfoot" id="boot-foot2"></div></div></div>
  <div class="bfoot" id="boot-foot"></div></div>
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
-<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><div id="tryon" aria-live="polite"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close">✕</button></div><div class="sheet-b" id="sheet-b"></div></div>
+<div id="touch-safe"></div><div id="board-destination"></div>
+<button id="stage-energy" hidden></button><button id="stage-speed" hidden></button>
+<button id="stage-goal" hidden></button><button id="stage-footer" hidden data-i18n="guide_main_menu"></button>
+<button id="ftue-next" hidden></button><div id="progress-notice" role="status"></div>
+<div id="hud-detail"></div><div id="acquisition"></div>
+<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><div id="tryon" aria-live="polite"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close">✕</button></div><div id="sheet-guide"></div><div class="sheet-b" id="sheet-b"></div></div>
 <script>
 // ---------- i18n: every on-screen string is a key in tools/game-page/i18n/<lang>.json ----------
 // Code calls $t(<key>, ...args) with {0}{1}… placeholders; no display text lives in the code (build.py fails on Hangul literals
@@ -1507,7 +1545,7 @@ function drawCard(c, r, y) {
     else { c.fillStyle = '#fff'; c.font = `22px ${FD}`; c.textAlign = 'center'; c.fillText(d.kind === 'Wild' ? '★' : d.kind === 'Event' ? '🎁' : d.kind === 'App' ? (d.name || '?')[0] : '!', 45, y + 38); }
   }
   c.fillStyle = ink; c.textAlign = 'left'; c.font = `700 14px ${FB}`; c.fillText(nameOf(d), 76, y + 26);
-  const nw = c.measureText(nameOf(d)).width; c.fillStyle = sub; c.font = `400 11.5px ${FB}`; c.fillText(d.id % 4 === 0 ? $t('1m') : $t('now'), 82 + nw, y + 26);
+
   c.fillStyle = sub; c.font = `400 12px ${FB}`; c.fillText(fitText(c, msgOf(d), 268), 76, y + 45);
   if (d.merges) {
     // count toward the burst: filled pips + "2/4"
@@ -1574,7 +1612,7 @@ let started = false;  // nothing runs (auto-clean, events, input) until the play
 let dndEnd = 0, dndTotal = 20;  // the core's length (panel dnd.activeMs) replaces the 20 s default
 const dndLeft = () => Math.max(0, (dndEnd - performance.now()) / 1000);
 // ---- next goal chip (top right): the next app to buy with a progress ring, or the level that opens the next one ----
-let GOAL = null, goalAt = 0, goalLv = 0, GP = null, missDone = null;
+let GOAL = null, lastReadyId = '', goalAt = 0, goalLv = 0, GP = null, missDone = null;
 // what a new level opens, named in one line under the level-up banner (apps, event cards, board boosts, PRO versions)
 function opensAt(lv) {
   const p = GP || P; if (!p) return '';
@@ -1585,55 +1623,32 @@ function opensAt(lv) {
   return names.length ? $t('now_open', names.slice(0, 2).join(' · ') + (names.length > 2 ? ' +' + (names.length - 2) : '')) : '';
 }
 function computeGoal(p) {
-  const st = p.state, open = p.apps.filter(a => !a.owned && a.open && a.price);
-  if (open.length) { const a = open.sort((x, y) => L(x.price) - L(y.price))[0]; return { kind: 'app', id: a.id, price: a.price, priceShort: a.priceShort }; }
+  const st = p.state;
+  if (st.shopApps.length) { const a = st.shopApps[0]; return { kind: 'app', id: a.id, name: a.name, price: a.price, priceShort: a.priceShort }; }
   const next = p.apps.filter(a => !a.owned && !a.open && a.minResets <= (p.resets || 0) && a.unlockLevel > st.level).sort((x, y) => x.unlockLevel - y.unlockLevel)[0];
-  return next ? { kind: 'level', id: next.id, lv: next.unlockLevel } : null;
+  return next ? { kind: 'level', id: next.id, name: next.name, lv: next.unlockLevel } : null;
 }
 function refreshGoal(force) {
   const t = performance.now(); if (!force && t - goalAt < 2500) return; goalAt = t;
-  api('panel').then(p => { GOAL = computeGoal(p); goalLv = p.state.level; GP = p; }).catch(() => {});
+  api('panel').then(p => { GOAL = computeGoal(p); goalLv = p.state.level; GP = p; updateStageHud(); }).catch(() => {});
   // daily missions: say so the moment one is done (the reward waits in Daily visit)
-  api('bm').then(m => { const done = (m.missions || []).filter(x => x.now >= x.goal).map(x => x.label);
-    if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => setTimeout(() => { toast(m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l), 'ok'); sfx.badge(); buzz([10, 30, 10]); }, 900 + i * 1200));
+  api('bm').then(m => { if (started) showDailyData(m); const done = (m.missions || []).filter(x => x.now >= x.goal).map(x => x.label);
+    if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => showNotice(m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l), 0, 'mission-' + i));
     missDone = done; }).catch(() => {});
 }
 const goalFrac = () => !GOAL || GOAL.kind !== 'app' || !S ? 0 : Math.min(1, Math.pow(10, L(S.wallet) - L(GOAL.price)));
-function drawGoal(c) {
-  if (!S || !GOAL || !started) return;
-  const f = goalFrac(), ready = GOAL.kind === 'app' && f >= 1, t = performance.now() / 1000;
-  if (ready && GOAL.rang !== GOAL.id) { GOAL.rang = GOAL.id; if (goalAt > 0 && plate.phase === 'idle') { sfx.badge(); buzz(10); } }  // the moment the next app becomes affordable
-  const im = icon(GOAL.id), label = GOAL.kind === 'level' ? 'Lv ' + GOAL.lv : ready ? $t('goal_buy') : Math.floor(f * 100) + '%';
-  c.font = `800 11px ${FB}`; const tw = c.measureText(label).width, w = 30 + tw + 12, x0 = 22 - w;
-  c.fillStyle = ready ? (day ? '#3867F0' : ACC) : (day ? 'rgba(30,42,80,.08)' : 'rgba(255,255,255,.1)'); rrc(c, x0, -13, w, 26, 13); c.fill();
-  if (ready) { c.globalAlpha = .35 + .35 * Math.sin(t * 5); c.strokeStyle = day ? '#3867F0' : '#FFD66B'; c.lineWidth = 2; rrc(c, x0 - 2, -15, w + 4, 30, 15); c.stroke(); c.globalAlpha = 1; }
-  const cx = x0 + 14;
-  if (im.complete && im.naturalWidth) { c.save(); if (GOAL.kind === 'level') c.globalAlpha = .45; c.drawImage(im, cx - 9, -9, 18, 18); c.restore(); }
-  if (GOAL.kind === 'app') { c.strokeStyle = day ? 'rgba(30,42,80,.15)' : 'rgba(255,255,255,.18)'; c.lineWidth = 2.5; c.beginPath(); c.arc(cx, 0, 11.5, 0, 6.283); c.stroke();
-    c.strokeStyle = ready ? '#FFFFFF' : (day ? '#3867F0' : '#FFD66B'); c.beginPath(); c.arc(cx, 0, 11.5, -1.5708, -1.5708 + 6.283 * f); c.stroke(); }
-  c.fillStyle = ready ? (day ? '#FFFFFF' : '#1E1408') : ink0(); c.textAlign = 'left'; c.fillText(label, cx + 16, 4);
-}
 const TILES = [
   { key: 'auto', label: $t('auto'), on: () => autoOn, icon: 'M4 12a8 8 0 1 1 8 8M4 12h4m-4 0V8' },
   { key: 'dnd', label: $t('do_not_disturb'), on: () => dndLeft() > 0 || !sound, icon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' },
   { key: 'deck', label: $t('deck'), on: () => false, icon: 'M4 6h16M4 12h16M4 18h10' },
-  { key: 'speed', label: $t('speed'), on: () => false, icon: 'M5 6l7 6-7 6zM13 6l7 6-7 6z' },
+  { key: 'speed', label: $t('speed'), on: () => !!S?.activeSpeedPass, icon: 'M5 6l7 6-7 6zM13 6l7 6-7 6z' },
 ];
 const TILEY = 100, tileX = i => 18 + (354 / 4) * (i + .5);
 const tileIcon = (c, d) => { c.save(); c.translate(-12, -12); c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(new Path2D(d)); c.restore(); };
 const decor = [
   // status bar: real clock, the game battery is the phone battery
   { x: 40, y: 22, draw: c => { c.fillStyle = ink0(); c.font = `700 14px ${FB}`; c.textAlign = 'center'; c.fillText(clock(), 0, 5); } },
-  { x: 262, y: 20, draw: c => { c.fillStyle = ink0(); for (let i = 0; i < 4; i++) c.fillRect(-8 + i * 4, 4 - (i + 1) * 2.5, 3, (i + 1) * 2.5); } },
-  { x: 282, y: 20, draw: c => { c.strokeStyle = ink0(); c.lineWidth = 2; c.lineCap = 'round'; [9, 6, 3].forEach(r => { c.beginPath(); c.arc(0, 5, r, -2.4, -.74); c.stroke(); }); } },
-  { x: 312, y: 20, draw: c => {
-    const f = S ? S.energy / Math.max(1, S.energyCap) : 1, low = f <= .25;
-    c.strokeStyle = ink0(); c.lineWidth = 1.4; rrc(c, -11, -6, 22, 12, 3); c.stroke(); c.fillStyle = ink0(); c.fillRect(12, -2.5, 2, 5);
-    c.fillStyle = low ? (Math.sin(performance.now() / 110) > 0 ? '#FF3B30' : 'rgba(255,59,48,.3)') : '#5BD68A'; c.fillRect(-9, -4, Math.max(2, 18 * f), 8);
-    c.fillStyle = ink0(); c.font = `700 12px ${FB}`; c.textAlign = 'left'; c.fillText(S ? `${S.energy}/${S.energyCap}` : '', 17, 4);
-  } },
   { x: 40, y: 56, draw: c => { c.fillStyle = day ? '#3867F0' : ACC; rrc(c, -24, -11, 48, 22, 11); c.fill(); c.fillStyle = day ? '#FFFFFF' : '#1E1408'; c.font = `800 12px ${FB}`; c.textAlign = 'center'; c.fillText('Lv ' + (S ? S.level : 1), 0, 4); } },
-  { x: 350, y: 56, draw: c => drawGoal(c) },
   ...TILES.map((tl, i) => ({ x: tileX(i), y: TILEY, tile: true, draw: c => {
     const on = tl.on(), a = plate.phase === 'idle' ? 1 : 0;
     if (a <= 0) return;
@@ -1641,11 +1656,9 @@ const decor = [
     c.fillStyle = on ? (day ? '#3867F0' : ACC) : (day ? 'rgba(30,42,80,.08)' : 'rgba(255,255,255,.12)'); c.beginPath(); c.arc(0, 0, 26, 0, 6.28); c.fill();
     c.strokeStyle = on ? (day ? '#FFFFFF' : '#1E1408') : (day ? '#3C4250' : '#E9E3DC'); tileIcon(c, tl.icon);
     if (tl.key === 'dnd' && dndLeft() > 0) { const f = dndLeft() / dndTotal; c.strokeStyle = day ? '#3867F0' : '#FFD66B'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 30, -1.5708, -1.5708 + 6.2832 * f); c.stroke(); }
-    c.fillStyle = ink0(); c.font = `600 12px ${FB}`; c.textAlign = 'center'; c.fillText(tl.key === 'dnd' && dndLeft() > 0 ? Math.ceil(dndLeft()) + 's' : tl.label, 0, 44);
+    c.fillStyle = ink0(); c.font = `600 12px ${FB}`; c.textAlign = 'center'; c.fillText(tl.key === 'dnd' && dndLeft() > 0 ? Math.ceil(dndLeft()) + 's' : tl.key === 'speed' && S?.activeSpeedPass ? speedName(S.activeSpeedPass.id) + ' ×' + speedMultiplier(S.activeSpeedPass) : tl.label, 0, 44);
     c.globalAlpha = 1;
   } })),
-  { x: 195, y: 684 + EX + 6, draw: c => { c.fillStyle = day ? '#5F6674' : 'rgba(179,168,155,.9)'; c.font = `500 12px ${FB}`; c.textAlign = 'center'; c.fillText($t('pull_down_shop_upgrades_deck'), 0, 0); } },
-  { x: 195, y: 724 + EX, draw: c => { c.fillStyle = day ? 'rgba(22,24,29,.5)' : 'rgba(246,241,234,.85)'; rrc(c, -60, -2.5, 120, 5, 3); c.fill(); } },
 ].map(d => Object.assign(d, { ox: 0, oy: 0, rot: 0, vx: 0, vy: 0, vr: 0, mode: 'home', t: 0, sy: spring(0), sr: spring(0) }));
 function collapse(power) {
   decor.forEach((d, i) => {
@@ -2125,7 +2138,11 @@ function reconcile(st, arrivals = []) {
   let drop = 0;
   st.rows.forEach((d, i) => {
     let r = keep.get(d.id);
-    if (r) { r.d = d; }
+    if (r) {
+      r.d = d;
+      // The authoritative board supersedes any still-running merge or exit sprite.
+      if (r.slam || r.fly) { r.slam = null; r.fly = 0; r.streaked = 0; r.dx = 0; }
+    }
     else {
       const k = arrivals.indexOf(d.id); drop++;
       r = mkRow(d, rowY(0) - ROWH * (1.2 + drop * .55)); r.a = 0;
@@ -2138,6 +2155,7 @@ function reconcile(st, arrivals = []) {
 }
 function applyState(st) {
   S = st; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
+  watchIndicators(st); updateStageHud();
   if (started && st.level != null) refreshGoal(st.level !== goalLv || !GOAL);  // keeps the next-goal chip current (throttled)
   if (w !== wallet.v && plate.phase === 'idle') { wallet.v = wallet.to = w; if (wallet.t >= 1) wallet.shown = w; }
 }
@@ -2234,20 +2252,31 @@ function play(o, quiet = false) {
       after(t, () => { if (byId(d.id)) return; const r = mkRow(d, rowY(0) - 70 - rnd() * 20); r.a = 0; r.y.v = 260; board.splice(Math.min(slot, board.length), 0, r); layout(); if (!quiet) sfx.whoosh(); });
       t += .05 * sp;
     } else if (b.t === 'chainEnd') {
-      if (b.reason === 'spam') after(t + .05, () => say2($t('chain_end_spam'), 150, 22));
+      if (b.reason === 'spam') after(t + .05, () => showNotice($t('chain_end_spam'), 0, 'spam-end'));
     } else if (b.t === 'spawned') arrivals.push(b.row.id);
     else if (b.t === 'levelUp') { const lv = b.level; if (b === lastLv && !chal) {
       const hi = Math.max(lv, +localStorage.getItem('hiLv') || 0); localStorage.setItem('hiLv', String(hi));
       track('level_up', { level: lv, highest: hi, mode: 'normal', session_id: AN.sid, foreground_elapsed_ms: foregroundElapsed() });
     }
-    if (!chal) noteUnlocks(lv); after(t + .1, () => { say2($t('level_up', lv), 150, 28); phone('ui.levelup', .4); const o = opensAt(lv); if (o) after(.35, () => say(o, 182, 17, '#FFFFFF', '#9FE3FF', 1.8)); refreshGoal(true); }); }
+    if (!chal) noteUnlocks(lv);
+    if (b === lastLv) after(t + .1, () => {
+      showNotice($t('level_up', lv), 2, 'level');
+      phone('ui.levelup', .4);
+      const unlocks = opensAt(lv);
+      if (unlocks) showNotice(unlocks, 1, 'unlock-' + lv);
+      refreshGoal(true);
+    }); }
     else if (b.t === 'freeUpgrade') { const n = b.name, lv = b.level; after(t, () => say2($t('free_upgrade_to', n, lv), 150, 22)); }
   }
   window.__lastPlay = { beats: o.beats.map(b => b.t[0]).join(''), t: +t.toFixed(2), sp: +sp.toFixed(2) };  // QA: replay length
   after(t + .12, () => { reconcile(o.state, arrivals); boardBusy = false; });
   if (o.chain > 0) after(t + .38, payoff);
-  else after(t + (o.lotto ? 2.2 : .2), () => { if (!ev) busy = false; applyState(o.state); if (L(o.walletPaid || o.earned) > -Infinity) addWallet(L(o.walletPaid || o.earned)); });
-  S = o.state;
+  else after(t + (o.lotto ? 2.2 : .2), () => {
+    if (!ev) busy = false;
+    applyState(o.state);
+    if (L(o.walletPaid || o.earned) > -Infinity) animateWalletTo(L(o.state.wallet));
+  });
+  S = o.state; watchIndicators(S); updateStageHud();
 }
 function burstRow(b, k, quiet) {
   skinDebris(b, k); cb19Burst(b.row, k);
@@ -2321,7 +2350,7 @@ function payoff() {
   });
   after(.16 + .62 + (plate.capMode ? 2.35 : .6), () => {
     plate.phase = 'fly';
-    tokens.push({ x0: 195, y0: REVEAL_Y, cx: 380, cy: 160, x1: 195, y1: 52, t: 0, dur: .4, col: [255, 214, 107], r: 10, big: fmtL(plate.total), done: () => { addWallet(plate.total); plate.phase = 'idle'; busy = false; if (S) { wallet.to = wallet.v = L(S.wallet); } } });
+    tokens.push({ x0: 195, y0: REVEAL_Y, cx: 380, cy: 160, x1: 195, y1: 52, t: 0, dur: .4, col: [255, 214, 107], r: 10, big: fmtL(plate.total), done: () => { plate.phase = 'idle'; busy = false; if (S) animateWalletTo(L(S.wallet)); } });
     // a stream of small coins follows the total into the wallet, more for longer chains: each lands with a tick, a click and a nudge
     const coins = reduce ? 0 : Math.min(12, 3 + plate.k);
     for (let i = 0; i < coins; i++) after(.05 + i * .045, () => tokens.push({ x0: 195 + (rnd() - .5) * 60, y0: REVEAL_Y + (rnd() - .5) * 20, cx: 300 + rnd() * 90, cy: 120 + rnd() * 110,
@@ -2341,8 +2370,9 @@ function slam() { // end of the count-up: the screen glass takes the hit
   if (plate.capMode) after(.1, overheatSeq);
   if (plate.k >= 8 || plate.wmul > 1) after(.03, () => collapse(1 + Math.min(plate.k, 12) * .04));
 }
-function addWallet(x) {
-  wallet.from = wallet.shown; wallet.to = Ladd(wallet.v, x); wallet.v = wallet.to; wallet.t = 0; wallet.dur = .7; wallet.tick = 0;
+function addWallet(x) { animateWalletTo(Ladd(wallet.v, x)); }
+function animateWalletTo(total) {
+  wallet.from = wallet.shown; wallet.to = total; wallet.v = total; wallet.t = 0; wallet.dur = .7; wallet.tick = 0;
   kick(wallet.s, 9); sfx.land(); ripple(195, 52, .02);
   for (let i = 0; i < 14; i++) spawn('SPARK', 195, 52, (rnd() - .5) * 600, (rnd() - .2) * 300, .25, [255, 214, 107], 2.4);
 }
@@ -2580,10 +2610,11 @@ function frame(now) {
   // so the blurred glass above it stops being re-blurred every frame
   const covered = shadeEl && (shadeEl.classList.contains('open') || sheetEl.classList.contains('open')) && !shadeEl.style.transition;
   // nothing moving for a while (an idle game left open): paint at ~20 fps to save battery; the game itself keeps full rate
-  if (parts.length || pops.length || tokens.length || timeline.length || lights.length || shards.length || pfxLive.length || ev || busy || plate.phase !== 'idle' || wallet.t < 1 || drag.r || pull.on || shake > 0 || flash > 0
+  if (parts.length || pops.length || tokens.length || timeline.length || lights.length || shards.length || pfxLive.length || ev || busy || plate.phase !== 'idle' || wallet.t < 1 || drag.r || pointer || shake > 0 || flash > 0
     || board.some(r => r.fly || r.a < 1 || Math.abs(r.y.x - r.y.t) > .5 || Math.abs(r.q.x) > .01 || Math.abs(r.sc.x - 1) > .01)) lastActive = now;
   const calm = now - lastActive > 1500;
   if ((!covered || frameNo % 20 === 0) && (!calm || frameNo % 3 === 0)) draw(t);
+  nextNotice();
   adaptQuality(now, covered);
   requestAnimationFrame(frame);
 }
@@ -2601,10 +2632,14 @@ function adaptQuality(now, covered) {
 requestAnimationFrame(frame);
 
 // ---------- input: drag a card sideways to clear it ----------
-const drag = { r: null, x0: 0, y0: 0, t0: 0, moved: false }, pull = { on: false, y0: 0, x0: 0, tile: -1, dragging: false };
+const drag = { r: null, moved: false, armed: false };
 function tapTile(k) {
   sfx.snap(); buzz(8); armScrim();
-  if (k === 'auto') { if (FT.step > 0 && FT.step < 6) { ftNudge(); return; } autoOn = !autoOn; toast(autoOn ? $t('auto_clean_on') : $t('auto_clean_off')); if (FT.step === 6) ftue('auto'); }
+  if (k === 'auto') {
+    autoOn = !autoOn;
+    toast(autoOn ? $t('auto_clean_on') : $t('auto_clean_off'));
+    if (autoOn) ftue('auto');
+  }
   else if (k === 'dnd') (async () => {
     if (!P || !P.dnd) await loadPanel().catch(() => {});
     if (P && P.dnd && P.dnd.equipped) {  // the 방해 금지 card: a quiet, faster stretch a few times a day
@@ -2619,54 +2654,132 @@ function tapTile(k) {
     sound = !sound; if (sound) ac(); toast(sound ? $t('sound_on') : $t('do_not_disturb_sound_off'));
   })();
   else if (k === 'deck') openSheet('deck');
-  else openSheet('pass');
+  else openSheet(S?.activeSpeedPass ? 'speed' : 'pass');
 }
-const toBoard = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H]; };
-cv.addEventListener('pointerdown', e => {
-  if (!started) return;
-  phoneLoad(); idleT = 0;
+const toBoard = e => {
+  const b = cv.getBoundingClientRect();
+  return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H];
+};
+let pointer = null, awaitingSwipe = false;
+const tapSlop = 10;
+function beginPointer(e) {
+  if (!started || pointer || uiModalOpen()) return;
+  const bottomSafe = $('touch-safe').getBoundingClientRect().height;
+  if (e.clientY >= innerHeight - bottomSafe) return;
+  phoneLoad();
+  idleT = 0;
   const [x, y] = toBoard(e);
-  if (ev) { if (EVENTS[ev.type].tap) EVENTS[ev.type].tap(ev, x, y); return; }
-  if (y > 684 + EX - 16) { armScrim(); openShop(); return; }
-  if (y < ROW0 - 30) {  // top area (status bar, buttons): a tap presses a button on release, a drag pulls the shade
-    const i = plate.phase === 'idle' && Math.abs(y - TILEY) < 34 ? TILES.findIndex((_, k) => Math.abs(x - tileX(k)) < 32) : -1;
-    const goal = !!GOAL && Math.abs(y - 56) < 18 && x > 290;  // the next-goal chip
-    Object.assign(pull, { on: true, y0: e.clientY, x0: e.clientX, tile: i, goal, dragging: false });
-    cv.setPointerCapture(e.pointerId); return;
-  }
-  const r = board.find(r => y >= r.y.x && y <= r.y.x + CH && !r.fly);
-  if (!r || boardBusy) return;
-  Object.assign(drag, { r, x0: x, y0: y, t0: performance.now(), moved: false });
-  cv.setPointerCapture(e.pointerId);
-});
-cv.addEventListener('pointermove', e => {
-  if (pull.on) {
-    const dy = e.clientY - pull.y0;
-    if (!pull.dragging && dy > 8 && Math.abs(dy) > Math.abs(e.clientX - pull.x0)) { pull.dragging = shadeDragStart(pull.y0); if (!pull.dragging) pull.on = false; }
-    if (pull.dragging) shadeDragMove(e.clientY);
+  if (ev) {
+    EVENTS[ev.type].tap?.(ev, x, y);
     return;
   }
-  if (!drag.r) return; const [x] = toBoard(e);
-  cb19Trail(Math.max(40, Math.min(350, x)), drag.r.y.x + CH / 2, x - drag.x0);
-  drag.r.dx = x - drag.x0; if (Math.abs(drag.r.dx) > 6) drag.moved = true;
-  // detent: past this line, letting go clears the notification (same 70 px as release); say so by feel
-  const armed = Math.abs(drag.r.dx) > 70;
-  if (armed !== !!drag.armed) { drag.armed = armed; if (armed) { buzz(10, 160); kick(drag.r.sc, 4); sfx.snap(); } else buzz(5, 60); }
-});
-const release = async e => {
-  if (ev && EVENTS[ev.type].up) EVENTS[ev.type].up(ev);
-  if (pull.on) { const was = pull; pull.on = false; if (was.dragging) shadeDragEnd(); else if (was.tile >= 0) tapTile(TILES[was.tile].key); else if (was.goal) { sfx.snap(); buzz(8); armScrim(); openSheet('shop'); } }
-  const r = drag.r; if (!r) return; drag.r = null; drag.armed = false;
-  const [x] = toBoard(e), dx = x - drag.x0, v = dx / Math.max(16, performance.now() - drag.t0);
-  if (Math.abs(dx) > 70 || (Math.abs(dx) > 24 && Math.abs(v) > .5)) {
+  const footer = y >= 668 + EX;
+  const top = y < ROW0 - 30;
+  const gauge = y >= ROW0 - 36 && y < ROW0;
+  let row;
+  if (!footer && !top && !gauge && !awaitingSwipe && !boardBusy) {
+    row = board.find(r => y >= r.y.x && y <= r.y.x + CH && !r.fly);
+    if (!row) return;
+    Object.assign(drag, { r: row, x0: x, y0: y, t0: performance.now(), moved: false, armed: false });
+  }
+  const tile = top && plate.phase === 'idle' && Math.abs(y - TILEY) < 34 ? TILES.findIndex((_, i) => Math.abs(x - tileX(i)) < 33) : -1;
+  pointer = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x, y, start: performance.now(), top, footer, gauge, tile, row, moved: false };
+  cv.setPointerCapture(e.pointerId);
+}
+function movePointer(e) {
+  if (!pointer || pointer.id !== e.pointerId) return;
+  const dx = e.clientX - pointer.x0, dy = e.clientY - pointer.y0;
+  if (Math.hypot(dx, dy) > tapSlop) pointer.moved = true;
+  if (pointer.top) {
+    if (!pointer.shade && dy > tapSlop && Math.abs(dy) > Math.abs(dx)) {
+      pointer.shade = shadeDragStart(pointer.y0);
+    }
+    if (pointer.shade) shadeDragMove(e.clientY);
+    return;
+  }
+  const r = pointer.row;
+  if (!r) return;
+  const [x] = toBoard(e);
+  r.dx = x - pointer.x;
+  drag.moved = pointer.moved;
+  cb19Trail(Math.max(40, Math.min(350, x)), r.y.x + CH / 2, r.dx);
+  const armed = Math.abs(r.dx) > 70;
+  if (armed === drag.armed) return;
+  drag.armed = armed;
+  buzz(armed ? 10 : 5, armed ? 160 : 70);
+  if (armed) { kick(r.sc, 4); sfx.snap(); }
+}
+async function endPointer(e) {
+  if (ev && e.type === 'pointerup') EVENTS[ev.type].up?.(ev);
+  if (!pointer || pointer.id !== e.pointerId) return;
+  const held = pointer; pointer = null;
+  const r = held.row;
+  drag.r = null; drag.armed = false;
+  if (e.type === 'pointercancel') {
+    if (held.shade) { SD = null; shadeSettle(false); }
+    if (r) r.dx = 0;
+    return;
+  }
+  if (held.shade) { shadeDragEnd(); return; }
+  const delta = Math.hypot(e.clientX - held.x0, e.clientY - held.y0);
+  const tapped = !held.moved && delta <= tapSlop && performance.now() - held.start < 500;
+  if (held.footer && tapped) { armScrim(); openShade(); return; }
+  if (held.gauge && tapped) { openQuickHelp('overload'); return; }
+  if (held.top && tapped) {
+    if (held.gauge) openQuickHelp('overload');
+    else if (held.tile >= 0) tapTile(TILES[held.tile].key);
+    else if (held.y < 38 && held.x > 265) openQuickHelp('energy');
+    else if (held.y < 75 && held.x > 270) focusGoal();
+    else if (held.y < 76 && held.x < 270) openQuickHelp(held.x < 90 ? 'level' : 'wallet');
+    return;
+  }
+  if (!r || awaitingSwipe) return;
+  const [x] = toBoard(e), dx = x - held.x;
+  const speed = dx / Math.max(16, performance.now() - held.start);
+  if (Math.abs(dx) > 70 || Math.abs(dx) > 24 && Math.abs(speed) > .5) {
+    awaitingSwipe = true;
     r.fly = dx < 0 ? -1 : 1; r.dx = dx;
-    const o = await api('swipe', { id: r.id });
-    if (!o.ok) { r.fly = 0; applyState(o.state); toast(o.reason === 'battery' ? $t('battery_low_charging_for_a') : $t('that_notification_is_gone'), 'err'); sfx.snap(); return; }
-    swipes++; play(o); ftue('swipe', o);
-  } else if (!drag.moved) { kick(r.sc, -4); r.wob = 1; say2($t('swipe_sideways_to_clear'), r.y.x - 6, 18); }
-};
-cv.addEventListener('pointerup', release);
-cv.addEventListener('pointercancel', release);
+    try {
+      const o = await api('swipe', { id: r.id });
+      if (!o.ok) {
+        r.fly = r.dx = 0;
+        if (o.state) applyState(o.state);
+        if (o.reason === 'battery') showBatteryEmpty();
+        else toast($t('that_notification_is_gone'), 'err');
+        return;
+      }
+      swipes++; play(o); ftue('swipe', o);
+    } catch (error) {
+      r.fly = r.dx = 0;
+      toast($t('not_right_now'), 'err');
+    } finally { awaitingSwipe = false; }
+  } else if (tapped) {
+    openQuickHelp(r.d.kind === 'Spam' || r.d.kind === 'Call' ? 'spam' : 'stack', r.d);
+  }
+}
+cv.addEventListener('pointerdown', beginPointer);
+cv.addEventListener('pointermove', movePointer);
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+
+const footerButton = $('stage-footer');
+let footerTouch = null;
+footerButton.addEventListener('pointerdown', e => {
+  footerTouch = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), moved: false };
+  footerButton.setPointerCapture(e.pointerId);
+});
+footerButton.addEventListener('pointermove', e => {
+  if (footerTouch?.id === e.pointerId && Math.hypot(e.clientX - footerTouch.x, e.clientY - footerTouch.y) > tapSlop) footerTouch.moved = true;
+});
+footerButton.addEventListener('pointercancel', () => { footerTouch = null; });
+footerButton.addEventListener('click', e => {
+  const touch = footerTouch;
+  footerTouch = null;
+  const safe = e.clientY < innerHeight - $('touch-safe').getBoundingClientRect().height;
+  if (e.detail === 0 || touch && !touch.moved && safe && performance.now() - touch.at < 500) openShade();
+});
+$('stage-speed').onclick = () => openSheet('speed');
+$('stage-goal').onclick = () => focusGoal();
 
 // ---------- auto-clean, charge and the idle hint ----------
 async function tickGame(dt) {
@@ -2676,9 +2789,9 @@ async function tickGame(dt) {
     const id = pendingCall; pendingCall = null;
     if (byId(id)) { startEvent('call', { rowId: id }); return; }
   }
-  if (!S || boardBusy || busy || drag.r || ev || !autoOn) return;
+  if (!S || boardBusy || busy || awaitingSwipe || pointer || ev || !autoOn) return;
   // auto-clean is the idle helper: it waits while the player is touching, a panel/dialog is open or a guide is up
-  if (idleT < 4 || pull.on || shadeEl.classList.contains('open') || sheetEl.classList.contains('open') || $('cf').classList.contains('on') || $('bestpop').classList.contains('on') || $('ret').classList.contains('on') || $('coach').classList.contains('on')) return;
+  if (idleT < 4 || shadeEl.classList.contains('open') || sheetEl.classList.contains('open') || uiModalOpen() || $('coach').classList.contains('on')) return;
   autoClock -= dt;
   if (autoClock <= 0) {
     autoClock = Math.max(.8, (S.autoIntervalMs || 5000) / 1000);
@@ -2760,7 +2873,8 @@ const ico = (id, stars = starsOf(id)) => {
 const P$ = (n, short) => shortOf(n, short) + ' P';
 async function loadPanel() { const np = await api('panel'); np.bm = await api('bm'); np.meta = await api('meta'); P = np; applyState(P.state); return P; }  // swap in whole: a sheet may render meanwhile
 function closeAll() {
-  armSync = false; ftue('closed'); shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; }
+  armSync = false; shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; ftue('closed'); updateGuideStrip();
+}
 // A tap that opens a panel (top tiles open on release, the footer on press) is followed by the phone's own
 // "click" for the same touch, which lands on the scrim that just appeared and closed the panel again.
 let scrimArmedAt = 0;
@@ -2775,7 +2889,10 @@ let backArmedAt = 0;
 window.onBack = () => {
   const on = id => { const e = $(id); return !!e && e.classList.contains('on'); };
   if (on('signing')) return true;
-  if (on('cf')) { $('cf-no').click(); return true; }
+  if (on('acquisition')) { closeAcquisition(); return true; }
+  if (chal && !on('chres') && !sheetKind && !shadeEl.classList.contains('open')) { $('chud-x').click(); return true; }
+  if (on('hud-detail')) { closeQuickHelp(); return true; }
+  if (on('cf')) { const no = $('cf-no'); (no.style.display === 'none' ? $('cf-ok') : no).click(); return true; }
   if (on('bestpop')) { $('bp-no').click(); return true; }
   if (on('appd')) { $('appd-x').click(); return true; }
   if (on('chres')) { $('chres-ok').click(); return true; }
@@ -2789,11 +2906,11 @@ window.onBack = () => {
   return true;
 };
 async function openShade() {
-  if (!canOpenShade()) return;  // the guide owns the screen until it asks for the shade
-  await loadPanel(); renderShade();
-  shadeSettle(true);
+  if (!canOpenShade()) return;
+  try {
+    await loadPanel(); renderShade(); shadeSettle(true);
+  } catch (error) { toast($t('not_right_now'), 'err'); }
 }
-const openShop = openShade;  // the board's footer and pull-down both open the shade
 function recBoard(st) {
   const best = shortOf(st.bestSwipe, st.bestSwipeShort), nb = !!(plate && plate.newBest);
   return `<div class="rec-board"><div class="hd">${$t('my_best', svg('M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z'))}<span class="sp">${$t('kept_through_resets')}</span></div>
@@ -2826,15 +2943,20 @@ function renderShade() {
     ['ach', $t('achievements_titles'), P.meta ? $t('titles', P.meta.titles.length, P.meta.achievements.length) : $t('achievements'), false],
     ['attend', $t('daily_visit'), P.bm ? (P.bm.claimedToday ? $t('day', P.bm.streak) : $t('check_in')) : $t('check_in_2'), P.bm && (!P.bm.claimedToday || P.bm.missionsDone)],
   ];
-  shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-p.webp">${shortOf(st.wallet, st.walletShort)}</span><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div><div class="sh-top"><div class="sh-wallet">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><div class="chip">🔋 ${st.energy}/${st.energyCap}</div><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
+  shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-p.webp">${shortOf(st.wallet, st.walletShort)}</span><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div><div class="sh-top"><div class="sh-wallet">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><button class="chip" id="shade-energy">${$t('swipe_energy_count', st.energy, st.energyCap)}</button><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
     <div class="lv"><b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
-    <div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot ? 'hot fx-shine' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
+    <div id="shade-guide"></div><div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot ? 'hot fx-shine' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
     <div class="row2"><label>${$t('sound_effects')}</label><input id="vol" type="range" min="0" max="100" value="${Math.round(vol * 100)}"></div>
     <div class="row2"><label>${$t('vibration')}</label><button class="sw ${vibOn ? 'on' : ''}" id="vib" role="switch" aria-checked="${vibOn}" aria-label="${$t('vibration')}"></button></div>
     ${recBoard(st)}
     <div class="grab"></div>`;
+  if (!localStorage.getItem('seen-shade')) {
+    $('shade-guide').insertAdjacentHTML('beforebegin', `<p class="first-sheet-help">${$t('shade_help')}</p>`);
+  }
+  $('shade-energy').onclick = () => openQuickHelp('energy');
+  updateGuideStrip();
   stagger(shadeEl.querySelector('.grid'));
-  shadeEl.querySelectorAll('.tile').forEach(b => b.addEventListener('click', () => { if (!b.classList.contains('lock')) openSheet(b.dataset.k); else { sfx.snap(); } }));
+  shadeEl.querySelectorAll('.tile').forEach(b => b.addEventListener('click', () => { if (!b.classList.contains('lock')) openSheet(b.dataset.k === 'pass' && S?.activeSpeedPass ? 'speed' : b.dataset.k); else { toast(b.querySelector('em')?.textContent || $t('not_right_now'), 'info'); } }));
   $('gear').addEventListener('click', () => openSheet('settings'));
   $('vol').addEventListener('input', e => { vol = e.target.value / 100; if (A.m) A.m.gain.value = .6 * vol; sound = vol > 0; savePrefs(); });
   $('vib').addEventListener('click', e => { vibOn = !vibOn; e.currentTarget.classList.toggle('on', vibOn); e.currentTarget.setAttribute('aria-checked', vibOn); if (vibOn) buzz(20); savePrefs(); });
@@ -2854,17 +2976,18 @@ function shadeSettle(open) {
   shadePos(open ? 1 : 0, true);
   const clear = () => { shadeEl.style.transition = shadeEl.style.transform = ''; scrimEl.style.transition = scrimEl.style.opacity = scrimEl.style.pointerEvents = ''; };
   setTimeout(clear, 440);
-  if (open) { phone('phone.wake', .25); setTimeout(() => ftue('shade'), 450); } else ftue('closed');
+  if (open) { localStorage.setItem('seen-shade', '1'); phone('phone.wake', .25); ftue('shade'); } else ftue('closed');
+  updateGuideStrip();
 }
 function canOpenShade() {
   if (!started) return false;
-  if (FT.step > 0 && FT.step < 4) { ftNudge(); return false; }
+  if (uiModalOpen()) return false;
   if (chal) { toast($t('can_t_open_the_panel')); return false; }
   return true;
 }
 function shadeDragStart(y0, fromOpen) {
   if (!fromOpen && !canOpenShade()) return false;
-  if (!fromOpen) { if (P) renderShade(); loadPanel().then(() => { renderShade(); }); }
+  if (!fromOpen) { if (P) renderShade(); loadPanel().then(renderShade).catch(() => toast($t('not_right_now'), 'err')); }
   SD = { y0, open: fromOpen ? 1 : 0, s: [[performance.now(), y0]], armed: fromOpen };
   return true;
 }
@@ -2913,10 +3036,11 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
 })();
 
 async function openSheet(kind) {
-  sheetKind = kind; if (!P || !P.bm) await loadPanel();
+  sheetKind = kind; sheetEl.dataset.kind = kind;
+  if (!P || !P.bm) await loadPanel();
   shadeEl.classList.remove('open'); scrimEl.classList.add('open');
   renderSheet(); $('sheet-b').scrollTop = 0;
-  sheetEl.classList.add('open'); sfx.snap(); ftue('sheet', kind);
+  sheetEl.classList.add('open'); sfx.snap(); ftue('sheet', kind); updateGuideStrip();
 }
 // ---- in-run progression (balance v1.4): pro versions, board assists, event cards ----
 const CARD_ICON = { Update: 'M12 19V5M5 12l7-7 7 7', AllHands: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
@@ -3159,7 +3283,7 @@ function renderSheet() {
     b.innerHTML = `<div class="seg">${[0, ...tiers].map(t => `<button class="${t === shopTier ? 'on' : ''}" data-tier="${t}">${t ? t + $t('tier') : $t('all')}</button>`).join('')}</div>`
       + list.map(a => {
         const lock = !a.owned && !a.open;
-        const btn = a.owned ? `<span class="btn own">${$t('owned', ic('check'))}</span>` : lock ? `<button class="btn skin off" disabled>${$t('locked', ic('lock'))}</button>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${(a.canBuy != null ? a.canBuy : geq(st.wallet, a.price)) ? '' : 'disabled'}>${P$(a.price, a.priceShort)}</button>`;
+        const btn = a.owned ? `<span class="btn own">${$t('owned', ic('check'))}</span>` : lock ? `<button class="btn skin off" disabled>${$t('locked', ic('lock'))}</button>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${a.canBuy ? '' : 'disabled'}>${P$(a.price, a.priceShort)}</button>`;
         const caps = `<span class="cap">${a.region}</span><span class="cap">${a.cat}</span>${lock ? `<span class="cap lockc">${a.minResets > P.resets ? $t('at_reset', a.minResets) : `Lv ${a.unlockLevel}`}</span>` : ''}`;
         return `<div class="it ${lock ? 'lock' : ''}"><button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button><div class="t"><b>${a.name}</b><span class="tier ${a.tier >= 6 ? 't6' : a.tier >= 4 ? 't4' : ''}">${$t('tier_2', a.tier)}</span><div class="caps">${caps}</div></div>${btn}</div>`;
       }).join('');
@@ -3168,7 +3292,8 @@ function renderSheet() {
     $('sheet-t').textContent = $t('upgrade');
     const mine = apps.filter(a => a.owned).sort((x, y) => (y.active - x.active) || (L(x.price1) - L(y.price1)));
     b.innerHTML = `<div class="seg segm">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button class="${upMode === k ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('')}</div>
-      <button class="btn big skin claim ${mine.some(a => a.active && (a.canUpgrade != null ? a.canUpgrade : geq(st.wallet, a.price1))) ? 'fx-shine fx-glow' : ''}" data-act="upgradeN" data-id="" data-n="all">${$t('upgrade_all_cheapest_first')}</button>`
+      <button class="btn big skin claim ${P.upgradeAll.canBuy ? 'fx-shine fx-glow' : ''}" data-act="upgradeN" data-id="" data-n="all" ${P.upgradeAll.canBuy ? '' : 'disabled'}>${$t('upgrade_all_cheapest_first')}</button>
+      ${P.upgradeAll.canBuy ? '' : `<div class="upgrade-shortfall" data-upgrade-shortfall>${$t('upgrade_all_shortfall', P$(P.upgradeAll.shortfallP, P.upgradeAll.shortfallPShort))}</div>`}`
       + mine.map(a => {
         const prev = [0, 10, 25, 50, 100, 200, 300, 400, 500].filter(m => m <= a.level).pop() || 0, next = a.nextMilestone || a.level + 1;
         const stage = P.growth?.active ? a.nextUpgrade : null;
@@ -3222,6 +3347,7 @@ function renderSheet() {
   }
   else if (sheetKind === 'settings') renderSettings(b);
   else if (sheetKind === 'data') renderData(b);
+  else if (sheetKind === 'speed') renderMySpeed(b);
   else if (sheetKind === 'pass') renderPass(b);
   else if (sheetKind === 'premium') renderPremium(b);
   else if (sheetKind === 'attend') renderAttend(b);
@@ -3231,6 +3357,7 @@ function renderSheet() {
   else if (sheetKind === 'chal') renderChal(b);
   b.querySelectorAll('[data-act]').forEach(x => x.addEventListener('click', () => sheetAct(x)));
   b.querySelectorAll('[data-info]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); appDetail(x.dataset.info); }));
+  teachSheet(b, sheetKind);
   stagger(b); requestAnimationFrame(() => fitLines(b));
 }
 // one sentence, one line: shrink (never wrap) any .fit1 line that would overflow its box
@@ -3427,7 +3554,13 @@ const passId = k => (P.bm && P.bm.passProductIds && P.bm.passProductIds[k]) || P
 const playIdOf = x => { const a = x.dataset.act; return a === 'buyData' ? x.dataset.pack : a === 'buyStarter' ? (P.bm.starterProductId || 'starter_pack') : a === 'buyRookie' ? (P.bm.rookieProductId || 'rookie_pass') : a === 'buyPass' ? passId(x.dataset.kind) : null; };
 const waits = {}; let waitN = 0;
 const ask = (fn, ...args) => new Promise(res => { const id = 'r' + (++waitN); waits[id] = res; window.Game[fn](id, ...args); });
-window.onPurchase = (id, ok, reason) => { const w = waits[id]; delete waits[id]; if (w) w({ ok, reason }); else if (id === 'late' && ok) { toast($t('purchase_restored'), 'ok'); api('snapshot').then(st => afterAct({ ok: true, state: st }, null, null)); } };
+window.onPurchase = (id, ok, reason) => { const w = waits[id]; delete waits[id]; if (w) w({ ok, reason }); else if (id === 'late' && ok) { const prior = P?.bm?.activeSpeedPass;
+  api('snapshot').then(async st => {
+    await afterAct({ ok: true, state: st }, null, null);
+    const pass = P.bm.activeSpeedPass;
+    if (pass && pass.until !== prior?.until) activateSpeedVisual(pass);
+    else toast($t('purchase_restored'), 'ok');
+  }).catch(() => toast($t('purchase_failed'), 'err')); } };
 window.onRank = (id, ok, reason, info) => { const w = waits[id]; delete waits[id]; if (w) w({ ok, reason, info }); };
 window.onAccount = (id, ok, reason, info) => { const w = waits[id]; delete waits[id]; if (w) w({ ok, reason, info }); };
 // value against the smallest pack (₩22 per data, priced to be skipped): what every "N배 이득" means
@@ -3568,7 +3701,7 @@ function renderAttend(b) {
     return `<div class="${cls}"><i>${n}</i><img src="img/bm/${d.data ? 'currency-data' : ticketImg(d.tickets)}.webp"><b class="fit1">${d.data || what}</b>${n <= got ? sticker('stamp', $t('check_in_2'), 38, 'right:-6px;bottom:-6px;transform:rotate(-12deg)') : ''}</div>`;
   };
   b.innerHTML = (P.state.growthReserve ? `<article class="g19-card"><div class="g19-head"><b>${$t('g19_reserve_title')}</b><span class="mtag">${P$(P.state.growthReserve, P.state.growthReserveShort)}</span></div><span class="note">${$t('g19_reserve_hint')}</span></article>` : '') + `<div style="display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px"><span>${$t('streak')} <b style="font:800 22px Pretendard;color:var(--gold)">${$t('days', m.streak)}</b></span><span class="note">${$t('miss_a_day_and_you')}</span></div>
-    <div class="board">${m.board.map(cell).join('')}</div>
+    <div class="board">${m.board.map(cell).join('')}</div><p class="first-sheet-help">${$t('battery_attendance_help')}</p>
     ${m.claimedToday ? '' : `<button class="btn big skin claim" data-act="attend">${$t('check_in_day', m.today)}</button>`}
     ${growthMissions(P.growth)}
     <div class="h3">${$t('today_s_missions_finish_all', m.missionReward)}</div>
@@ -3631,12 +3764,26 @@ function gainOf(act, x, args) {
   if (act === 'attend' || act === 'claimMissions' || act === 'watchAd' || act === 'claimRookie') return `${IC.check}${$t('gain_got')}`;
   return null;
 }
+let purchaseOrAction = false;
 async function sheetAct(x) {
-  const act = x.dataset.act;
+  if (purchaseOrAction) { toast($t('action_preparing'), 'info'); return; }
+  purchaseOrAction = true;
+  try { await submitSheetAction(x); }
+  catch (error) { toast($t('not_right_now'), 'err'); }
+  finally { purchaseOrAction = false; }
+}
+async function submitSheetAction(x) {
+  const act = x.dataset.act, prior = P, from = x.getBoundingClientRect();
+  loadStore();
   const playId = STORE.ready ? playIdOf(x) : null;
   if (playId) {  // Play shows its own purchase sheet; the core grants inside the app (GameBridge.grant)
+    toast($t('purchase_store_opening'), 'info');
     const r = await ask('purchase', playId);
-    if (r.ok) { afterAct({ ok: true, state: await api('snapshot') }, null, act); track('purchase', { product: playId }); }
+    if (r.ok) {
+      await afterAct({ ok: true, state: await api('snapshot') }, null, act);
+      afterVisual({ type: act, from, prior });
+      track('purchase', { product: playId });
+    }
     else if (r.reason === 'pending') toast($t('purchase_pending'), 'info');
     else if (r.reason !== 'cancel') toast($t('purchase_failed'), 'err');
     return;
@@ -3649,9 +3796,14 @@ async function sheetAct(x) {
   const args = act === 'claimGrowthMission' ? { period: x.dataset.id } : act === 'claimAchievementRank' ? { id: x.dataset.id } : act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : act === 'buyCosmetic' || act === 'equipCosmetic' ? { id: x.dataset.id } : {};
   const firstApp = act === 'buy' && P.book && !P.book.collectedIds.includes(args.app), appTier = act === 'buy' ? (P.apps.find(a => a.id === args.app) || {}).tier : 0;
   const o = await api(act, args);
+  if (o.reason === 'billing_required') {
+    loadStore();
+    toast($t('purchase_store_retry'), 'info');
+    return;
+  }
   economyAdd(o);
   if (o.ok && o.reward) track('income_reward', { metric_id: metricId(), id: act === 'claimGrowthMission' ? args.period : 'achievement', quoted_milliminutes: Math.round(o.reward.rewardMinutes * 1000), actual_milliminutes: Math.round(o.reward.actualRewardMinutes * 1000) });
-  if (o.ok) gainPop(x, o.reward ? '+' + P$(o.reward.rewardP, o.reward.rewardPShort) : gainOf(act, x, args));
+  if (o.ok && !['buy','upgradeN','buyPass'].includes(act) && !REWARD_ACTS.has(act)) gainPop(x, o.reward ? '+' + P$(o.reward.rewardP, o.reward.rewardPShort) : gainOf(act, x, args));
   if (o.ok && firstApp) track('app_first_buy', { app: args.app, tier: appTier || 0, mode: 'normal', session_id: AN.sid, foreground_elapsed_ms: foregroundElapsed() });
   if (o.ok && act === 'buyCosmetic') { const c = (P.cosmetics.items || []).find(z => z.id === args.id); if (c) setTimeout(() => cosCelebrate(c), 250); }
   if (o.ok && (act === 'buyCosmetic' || act === 'equipCosmetic')) track(act === 'buyCosmetic' ? 'cosmetic_buy' : 'cosmetic_equip', { id: args.id });
@@ -3665,7 +3817,8 @@ async function sheetAct(x) {
     if (L(got) > -Infinity && receipt.intervalActiveMs > 0) track('prestige_paid', { metric_id: metricId(), id: act, interval_active_ms: receipt.intervalActiveMs });
     closeAll(); armSync = false; prestigeShow(act, got, o.state);
   }
-  afterAct(o, null, act);
+  await afterAct(o, null, act);
+  if (o.ok) afterVisual({ type:act, from, prior, args, reward:o.reward });
 }
 async function offerDouble(total) {
   if (chal) return;  // the challenge board is a side run: no ad offers on it
@@ -3694,8 +3847,8 @@ const AN = { sid: '', fgFrom: 0, fg: 0, act: 0, lastIn: 0, swipes: 0, manual: 0,
 const metricId = () => AN.sid + '_' + (++AN.seq);
 const foregroundElapsed = () => Math.max(0, Math.round(AN.fg + performance.now() - AN.fgFrom));
 function analyticsProfile() {
-  if (P?.bm?.speedPass === 'Ultra') return 'ultra';
-  if (P?.bm?.speedPass === 'Turbo') return 'turbo';
+  if (S?.activeSpeedPass?.id === 'Ultra') return 'ultra';
+  if (S?.activeSpeedPass?.id === 'Turbo') return 'turbo';
   if (P?.bm?.passActive) return 'pass';
   return AN.watchedAd || localStorage.getItem('watched_ad') ? 'ads' : 'free';
 }
@@ -3756,7 +3909,7 @@ let lastAdId = '';
 function fakeAd(slot = '') {
   lastAdId = 'ad-' + (slot || 'x') + '-' + Date.now();
   if (window.Game && window.Game.showAd) return new Promise(res => { const id = lastAdId; track('ad_show', { slot, attempt_id: id });
-    adWait[id] = (ok, reason) => { track(ok ? 'ad_reward' : 'ad_fail', { slot, code: reason || '' }); if (!ok && reason === 'loading') toast($t('loading_the_ad_tap_again'), 'err'); else if (!ok && reason === 'consent') toast($t('please_answer_the_ad_consent'), 'err'); res(ok); };
+    adWait[id] = (ok, reason) => { track(ok ? 'ad_reward' : 'ad_fail', { slot, code: reason || '' }); if (!ok && reason === 'loading') toast($t('loading_the_ad_tap_again'), 'err'); else if (!ok && reason === 'consent') toast($t('please_answer_the_ad_consent'), 'err'); else if (!ok) toast($t('ads_no_reward'), 'err'); res(ok); };
     window.Game.showAd(id); });
   return new Promise(res => { const ov = $('adov'); let n = 3; $('adt').textContent = n; ov.classList.add('on');
     const iv = setInterval(() => { n--; $('adt').textContent = n; if (n <= 0) { clearInterval(iv); ov.classList.remove('on'); res(true); } }, 1000); });
@@ -3765,14 +3918,19 @@ const DONE = { buy: $t('app_bought_add_it_to'), upgradeN: $t('upgraded'), buyDat
   claimRookie: $t('today_s_data_50_claimed'), buyItem: $t('used'), watchAd: $t('reward_claimed'), buyPass: $t('pass_started'), premium: $t('premium_raised'),
   buyBackup: $t('backup_shop_upgraded'), buyCloud: $t('cloud_shop_upgraded'), attend: $t('checked_in'), claimMissions: $t('mission_reward_claimed'), setDeck: $t('deck_updated'), buyPro: $t('pro_bought'), buyEvent: $t('card_bought'), buyAssist: $t('assist_bought'), setCards: $t('cards_updated'), claimBook: $t('book_reward_claimed') };
 async function afterAct(o, failMsg, act) {
-  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); if (act === 'buy') ftue('buy'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
-  applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state);
-  armReset = false; await loadPanel(); if (sheetKind) renderSheet();
+  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !['buy','upgradeN','buyPass'].includes(act) && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); if (act === 'buy') ftue('buy'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
+  const st = o.state || await api('snapshot');
+  applyState(st); wallet.v = wallet.to = wallet.shown = L(st.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(st);
+  armReset = false;
+  const scrollTop = $('sheet-b').scrollTop;
+  await loadPanel();
+  if (sheetKind) { renderSheet(); $('sheet-b').scrollTop = scrollTop; }
+  if (act === 'upgradeN' && o.ok) ftue('upgrade');
 }
 
 lightQ.addEventListener('change', e => { day = e.matches; });
 // M3 ripple: a circle grows from the touch point inside the pressed control (every pressable surface, not only buttons)
-const PRESSABLE = '#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
+const PRESSABLE = '#ftue-next,#stage-energy,#shade-energy,#stage-goal,#stage-speed,#stage-footer,#hud-help-action,#speed-ultra,#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
 document.addEventListener('pointerdown', e => {
   const el = e.target.closest(PRESSABLE); if (!el || el.disabled) return;
   buzz(6);  // a light tick under the finger, like the system keyboard
@@ -3845,15 +4003,44 @@ function bootAcct(a) {
   await bootTitle();
   ac(); sfx.snap(); $('boot').classList.add('gone'); setTimeout(() => { $('boot').style.display = 'none'; }, 500);
   started = true; idleT = 0; refreshGoal(true); BGM.start('main'); anStart('launch');
-  const fresh = st.swipes === 0 && st.level === 1 && !BOOTQ.has('noftue');
-  if (FT.step < 9 && fresh) { autoOn = false; setTimeout(() => ftue('boot'), 600); }
-  else { if (FT.step < 9) ftSave(9); afterGuide(); }
+  const fresh = st.swipes === 0 && st.level === 1;
+  if (fresh && FT.step < 9 && !localStorage.getItem('ft0')) localStorage.setItem('ft0', String(Date.now()));
+  if (FT.step < 9 && !BOOTQ.has('noftue')) {
+    if (!localStorage.getItem('guide-v2') && !fresh) {
+      if (st.level >= 19 || !localStorage.getItem('ft0')) ftSave(9);
+      else if (P.apps.some(a => a.owned && a.level > 1)) ftSave(5);
+      else if (P.apps.filter(a => a.owned).length > 3) ftSave(4);
+      else ftSave(st.swipes ? 2 : 1);
+    }
+    localStorage.setItem('guide-v2', '1');
+    autoOn = FT.step >= 6 && !BOOTQ.has('auto');
+  } else if (FT.step < 9) ftSave(9);
+  updateStageHud();
+  if (FT.step < 9) {
+    ftue('boot');
+    if (heldOffline) { const o = heldOffline; heldOffline = null; window.onOffline(o); }
+  } else afterGuide();
 })();
 // daily check-in (and a held away-payout card) once the player is in the game and no guide is running
 function afterGuide() {
   if (heldOffline) { const o = heldOffline; heldOffline = null; window.onOffline(o); }
   if (BOOTQ.has('noattend')) return;
-  setTimeout(async () => { const m = await api('bm'); if (!m.claimedToday) { const o = await api('attend'); if (o.ok) { applyState(o.state); openSheet('attend'); phone('ui.bonus', .5); } } }, 700);
+  setTimeout(async () => {
+    try {
+      const before = await api('bm');
+      if (before.claimedToday) return;
+      const o = await api('attend');
+      if (!o.ok) return;
+      const from = $('stage-footer').getBoundingClientRect();
+      await afterAct(o, null, 'attend');
+      if (!uiModalOpen() && !sheetKind && !shadeEl.classList.contains('open')) await openSheet('attend');
+      const current = P.bm, received = current.data - before.data;
+      const batteries = current.items.find(i => i.id === 'Battery').tickets - before.items.find(i => i.id === 'Battery').tickets;
+      if (received > 0) flyReward(from, DIMG, '+' + received.toLocaleString());
+      else if (batteries > 0) flyReward(from, '<img src="img/bm/currency-battery.webp" alt="">', '×' + batteries);
+      else flyReward(from, '<img src="img/ui/gift.webp" alt="">', $t('checked_in'));
+    } catch (error) { toast($t('not_right_now'), 'err'); }
+  }, 700);
 }
 
 // ---------- return-from-away card (bible 16 #13, B6) ----------
@@ -3883,7 +4070,23 @@ function showReturn(o, awayMs) {
   const close = () => el.classList.remove('on');
   $('ret-ok').onclick = () => { close(); sfx.snap(); };
   // the ad network confirms the reward first (GameBridge keeps its ad- id), then the core pays it once
-  if ($('ret-ad')) $('ret-ad').onclick = async () => { if (!(await fakeAd('OfflineDouble'))) return; const r = await api('watchAd', { slot: 'OfflineDouble' }); economyAdd(r); if (r.ok) { noteAdGrant('OfflineDouble'); applyState(r.state); } else toast($t('not_right_now'), 'err'); close(); };
+  if ($('ret-ad')) $('ret-ad').onclick = async () => {
+    const button = $('ret-ad');
+    button.disabled = true;
+    try {
+      if (!(await fakeAd('OfflineDouble'))) return;
+      const before = BigInt(S.wallet), from = button.getBoundingClientRect();
+      const r = await api('watchAd', { slot: 'OfflineDouble' });
+      economyAdd(r);
+      if (!r.ok) { toast($t('not_right_now'), 'err'); return; }
+      noteAdGrant('OfflineDouble');
+      applyState(r.state);
+      flyReward(from, '<img src="img/bm/currency-p.webp" alt="">', '+' + P$((BigInt(r.state.wallet) - before).toString()));
+      toast($t('ad_benefit_confirmed'), 'ok');
+      close();
+    } catch (error) { toast($t('not_right_now'), 'err'); }
+    finally { button.disabled = false; }
+  };
 }
 
 // ---------- first-run guide (bible 16 §2): one thing at a time, game-native bubble, always skippable ----------
@@ -4070,15 +4273,213 @@ async function endChallenge() {
   $('chres-ok').onclick = () => el.classList.remove('on');
 }
 
-// ---------- first-run flow: swipe → burst → pull the shade → app shop → first buy (bible 16 #1, #2, #7) ----------
-const FT = { step: +(localStorage.getItem('ftue') || 0) };  // 0 = not started, 9 = done
+// In-place onboarding and quiet HUD explanations.
 let heldOffline = null;
-const ftSave = n => { FT.step = n; localStorage.setItem('ftue', n); track('ftue_step', { step: n }); };
-const ftOff = () => $('coach').classList.remove('on');
-const ftEnd = (outcome = 'done') => { const was = FT.step; if (was < 9) track('ftue_exit', { outcome, step: was, elapsed_ms: Date.now() - (+localStorage.getItem('ft0') || Date.now()) }); ftSave(9); ftOff(); autoOn = !/[?&]auto=0/.test(location.search); if (was < 9 && started) afterGuide(); };
-// the guide owns the screen: a blocked action re-shows what to do now
-function ftNudge() { sfx.snap(); toast(FT.step <= 2 ? $t('ft_nudge_swipe') : FT.step < 6 ? $t('ft_nudge_shop') : $t('ft_auto_title'), 'info'); }
-// first screen of the guide: what the game is, in one card
+const FT = { step: +(localStorage.getItem('ftue') || 0) };
+const nextControl = $('ftue-next');
+const notice = { pending: [], active: false };
+let detailKind = null, detailRow = null, helpBusy = false, lastEnergy = null;
+const ftSave = n => {
+  if (FT.step === n && localStorage.getItem('ftue')) return;
+  FT.step = n;
+  localStorage.setItem('ftue', n);
+  track('ftue_step', { step: n });
+};
+function showNotice(message, priority = 0, key = message) {
+  if (!message) return;
+  const pending = notice.pending.find(n => n.key === key);
+  if (pending) { pending.message = message; return; }
+  notice.pending.push({ message, priority, key });
+  notice.pending.sort((a, b) => b.priority - a.priority);
+}
+function nextNotice() {
+  if (notice.active || !notice.pending.length || !started || boardBusy || busy || ev || chal || shadeEl.classList.contains('open') || sheetEl.classList.contains('open') || uiModalOpen()) return;
+  const item = notice.pending.shift(), el = $('progress-notice');
+  notice.active = true;
+  el.textContent = item.message;
+  el.classList.add('on');
+  setTimeout(() => { el.classList.remove('on'); notice.active = false; }, 1400);
+}
+function learn(key, message) {
+  if (localStorage.getItem('learn-' + key)) return;
+  localStorage.setItem('learn-' + key, '1');
+  showNotice(message, 0, key);
+}
+function watchIndicators(st) {
+  if (!started || chal || !st) return;
+  if (lastEnergy != null && st.energy !== lastEnergy) {
+    if (st.energy < lastEnergy && FT.step < 9 && lastEnergy === st.energyCap) learn('energy', $t('look_energy', Math.ceil((st.chargeEveryMs || 0) / 1000)));
+    $('stage-energy').classList.toggle('energy-low', st.energy <= 1);
+    if (!reduce) $('stage-energy').animate([{ transform:'scale(1)' },{ transform:`scale(${st.energy < lastEnergy ? .91 : 1.07})` },{ transform:'scale(1)' }], { duration: 230 });
+  }
+  lastEnergy = st.energy;
+  learn('overload', $t('look_overload'));
+  if (st.rows.some(r => r.count > 1)) learn('stack', $t('look_stack'));
+  if (st.rows.some(r => r.kind === 'Spam')) learn('spam', $t('look_spam'));
+  if (GOAL?.kind === 'app') learn('goal', $t('look_goal'));
+}
+function showBatteryEmpty() {
+  const el = $('stage-energy');
+  if (!reduce) el.animate([{ transform:'translateX(0)' },{ transform:'translateX(-5px)' },{ transform:'translateX(5px)' },{ transform:'translateX(0)' }], { duration:260, iterations:2 });
+  openQuickHelp('energy');
+}
+function uiModalOpen() {
+  return !!document.querySelector('#cf.on,#signing.on,#appd.on,#ret.on,#bestpop.on,#chres.on,#hud-detail.on,#acquisition.on');
+}
+function closeQuickHelp() {
+  $('hud-detail').classList.remove('on');
+  detailKind = detailRow = null;
+  updateGuideStrip();
+}
+function updateEnergyChip() {
+  if (!started || !S) return;
+  const node = $('stage-energy'), text = $t('swipe_energy_count', S.energy, S.energyCap);
+  if (node.textContent !== text) node.textContent = text;
+  node.hidden = !!chal;
+}
+function renderQuickHelp() {
+  if (!detailKind || !S) return;
+  const st = S, panel = $('hud-detail');
+  let title, body, action = '', ready = false;
+  if (detailKind === 'energy') {
+    const rate = Math.max(0, Math.ceil((st.chargeEveryMs || 0) / 1000));
+    const first = st.energy >= st.energyCap ? 0 : Math.max(0, Math.ceil((st.nextChargeAt - st.now) / 1000));
+    const remaining = Math.max(0, st.energyCap - st.energy);
+    const stock = P?.bm?.items?.find(i => i.id === 'Battery')?.tickets || 0;
+    title = $t('swipe_energy_count', st.energy, st.energyCap);
+    body = $t('energy_detail', rate, first, first + Math.max(0, remaining - 1) * rate, stock);
+    action = $t('energy_use'); ready = stock > 0 && remaining > 0;
+  } else if (detailKind === 'overload') {
+    title = $t('overload') + ' ' + st.gauge + '%';
+    body = $t('look_overload');
+  } else if (detailKind === 'stack') {
+    title = detailRow?.name || $t('notifications');
+    body = detailRow?.merges ? $t('stack_detail', detailRow.count, detailRow.threshold || 2) : $t('notice_card_detail');
+  } else if (detailKind === 'spam') {
+    title = $t('spam_text'); body = $t('look_spam');
+  } else if (detailKind === 'goal') {
+    title = GOAL?.name || $t('next_action');
+    body = GOAL?.kind === 'app' ? $t('goal_detail', GOAL.name, P$(GOAL.price, GOAL.priceShort), Math.floor(goalFrac() * 100))
+      : GOAL ? $t('goal_level', GOAL.name, GOAL.lv) : $t('look_wallet');
+    action = $t('app_store'); ready = true;
+  } else if (detailKind === 'wallet') {
+    title = P$(st.wallet, st.walletShort); body = $t('look_wallet');
+  } else if (detailKind === 'level') {
+    title = 'Lv ' + st.level; body = $t('look_level');
+  } else {
+    title = $t('away_income_title'); body = $t('away_income_guide');
+    action = $t('ok'); ready = true;
+  }
+  panel.innerHTML = `<section class="hud-help-card" role="dialog" aria-modal="true"><button class="x" aria-label="${$t('close')}">✕</button><h3>${title}</h3><p>${body}</p>${action ? `<button id="hud-help-action" class="mbtn green" ${ready ? '' : 'disabled'}>${action}</button>` : ''}</section>`;
+  panel.querySelector('.x').onclick = closeQuickHelp;
+  const btn = $('hud-help-action');
+  if (btn) btn.onclick = async () => {
+    const kind = detailKind;
+    if (kind === 'offline') { closeQuickHelp(); ftue('offline'); return; }
+    if (kind === 'goal') { closeQuickHelp(); await focusGoal(true); return; }
+    if (helpBusy) return;
+    helpBusy = true; btn.disabled = true;
+    try {
+      const o = await api('buyItem', { item:'Battery' });
+      if (o.state) applyState(o.state);
+      if (o.ok) toast($t('battery_charged'), 'ok');
+      else toast($t('not_right_now'), 'err');
+      await loadPanel();
+      if (detailKind === kind) renderQuickHelp();
+    } catch (error) { toast($t('not_right_now'), 'err'); }
+    finally { helpBusy = false; }
+  };
+}
+async function openQuickHelp(kind, row) {
+  detailKind = kind; detailRow = row;
+  $('hud-detail').classList.add('on');
+  renderQuickHelp();
+  if (kind === 'energy') {
+    await loadPanel().catch(() => {});
+    if (detailKind === kind) renderQuickHelp();
+  }
+}
+$('stage-energy').onclick = () => openQuickHelp('energy');
+function activeGuideTime() {
+  const first = Number(localStorage.getItem('ft0'));
+  return (first > 0 && Date.now() - first <= 15 * 60_000) || FT.step < 9;
+}
+function guideInstruction() {
+  if (FT.step <= 1) return { action:'swipe', text:$t('look_swipe') };
+  if (FT.step === 2) return { action:'swipe', text:$t('look_chain') };
+  if (FT.step === 3) return { action:'shop', text:GOAL?.kind === 'app'
+    ? (goalReady() ? $t('look_buy_now', GOAL.name, GOAL.priceShort) : $t('look_buy_save', GOAL.name, GOAL.priceShort)) : $t('look_open_shop') };
+  if (FT.step === 4) {
+    const quote = (GP || P)?.upgradeAll;
+    return { action:'up', text:quote && !quote.canBuy ? $t('look_first_upgrade_save', quote.shortfallPShort) : $t('look_first_upgrade') };
+  }
+  if (FT.step === 5) return { action:'auto', text:$t('ft_auto_title') };
+  if (FT.step === 6) return { action:'offline', text:$t('away_income_title') };
+  return { action:'goal', text:GOAL ? goalLabel() : $t('look_next_upgrade') };
+}
+function updateGuideStrip() {
+  if (!started) return;
+  const host = (sheetEl.classList.contains('open') && $('sheet-guide')) || (shadeEl.classList.contains('open') && $('shade-guide')) || document.body;
+  if (nextControl.parentElement !== host) host.appendChild(nextControl);
+  nextControl.hidden = !activeGuideTime() || !!chal;
+  const { action, text } = guideInstruction();
+  const label = FT.step < 9 ? $t('next_action_stage', FT.step, text) : $t('next_action_label', text);
+  if (nextControl.textContent !== label) nextControl.textContent = label;
+  if (nextControl.dataset.action !== action) nextControl.dataset.action = action;
+}
+function onGuideControl() {
+  if (FT.step <= 2) {
+    if (sheetKind || shadeEl.classList.contains('open')) closeAll();
+    guideSwipe().catch(() => {});
+  } else if (FT.step === 3) focusGoal(true);
+  else if (FT.step === 4) openSheet('up');
+  else if (FT.step === 5) { if (autoOn) ftue('auto'); else tapTile('auto'); }
+  else if (FT.step === 6) openQuickHelp('offline');
+  else if (GOAL) focusGoal();
+  else openSheet('up');
+}
+nextControl.onclick = onGuideControl;
+function ftOff() { $('coach').classList.remove('on'); }
+function ftEnd(outcome = 'done') {
+  const was = FT.step;
+  if (was < 9) track('ftue_exit', { outcome, step: was, elapsed_ms: Date.now() - (+localStorage.getItem('ft0') || Date.now()) });
+  ftSave(9);
+  ftOff();
+  if (outcome === 'skip') autoOn = !/[?&]auto=0/.test(location.search);
+  updateGuideStrip();
+  if (was < 9 && started) afterGuide();
+}
+async function guideSwipe() {
+  if (FT.step > 2 || !S) return;
+  const phase = FT.step;
+  const hint = await api('hint');
+  if (phase !== FT.step || sheetKind || shadeEl.classList.contains('open')) return;
+  const r = byId(hint.id) || board[Math.floor(board.length / 2)];
+  if (!r) return;
+  coach({ rect: { canvas: 1, x: CX0, y: r.y.t, w: CW, h: CH }, text: (phase === 1 ? $t('look_swipe') : $t('look_chain')),
+    finger: 'swipe', step: phase + ' / 6' });
+}
+async function ftue(event, value) {
+  if (FT.step >= 9) return;
+  if (event === 'boot') {
+    if (FT.step === 0) { await ftIntro(); ftSave(1); }
+    updateGuideStrip();
+    if (FT.step <= 2) guideSwipe().catch(() => {});
+    return;
+  }
+  if (event === 'swipe' && FT.step <= 2) {
+    const didBurst = (value.beats || []).some(b => b.t === 'burst');
+    if (FT.step === 1) ftSave(2);
+    if (didBurst && value.beats.some(b => b.t === 'merged')) ftSave(3);
+    ftOff();
+    if (FT.step === 2) setTimeout(() => guideSwipe().catch(() => {}), 1100);
+  } else if (event === 'buy' && FT.step === 3) ftSave(4);
+  else if (event === 'upgrade' && FT.step === 4) ftSave(5);
+  else if (event === 'auto' && FT.step === 5) ftSave(6);
+  else if (event === 'offline' && FT.step === 6) ftEnd();
+  if (event === 'shade' || event === 'sheet') ftOff();
+  updateGuideStrip();
+}
 function ftIntro() {
   return new Promise(res => {
     $('cf-t').textContent = $t('ft_intro_title');
@@ -4087,39 +4488,212 @@ function ftIntro() {
     $('cf-ok').onclick = () => { $('cf').classList.remove('on'); $('cf-no').style.display = ''; $('cf-ok').onclick = null; res(); };
   });
 }
-const rowRect = id => { const r = byId(id); return r ? { canvas: 1, x: CX0, y: r.y.t, w: CW, h: CH } : null; };
-async function ftHintRect() { const h = await api('hint'); return rowRect(h.id) || rowRect(board[Math.min(2, board.length - 1)].id); }
-async function ftue(ev, arg) {
-  if (FT.step >= 9) return;
-  if (ev === 'boot' && FT.step <= 1) { if (FT.step === 0) await ftIntro(); ftSave(1); coach({ rect: await ftHintRect(), text: $t('swipe_to_clear'), sub: $t('follow_the_finger_swipe_sideways'), finger: 'swipe', step: '1 / 6' }); }
-  else if (ev === 'swipe' && FT.step === 1) { ftOff(); if ((arg.beats || []).some(b => b.t === 'burst')) { ftSave(2); setTimeout(() => ftue('burst'), 1400); } else setTimeout(async () => FT.step === 1 && coach({ rect: await ftHintRect(), text: $t('swipe_this_one_to_merge'), sub: $t('same_apps_stick_together'), finger: 'swipe', step: '1 / 6' }), 900); }
-  else if (ev === 'burst' && FT.step === 2) { coach({ rect: await ftHintRect(), text: $t('4_of_the_same_app'), sub: $t('every_pop_stacks_p'), finger: 'swipe', step: '2 / 6' }); }
-  else if (ev === 'swipe' && FT.step === 2) { ftOff(); ftSave(3); }
-  else if (ev === 'swipe' && FT.step === 3) {
-    const pn = await api('panel'), can = pn.apps.some(a => !a.owned && a.open && (a.canBuy != null ? a.canBuy : geq(pn.state.wallet, a.price)));
-    if (can) { ftSave(4); setTimeout(() => coach({ rect: { x: 4, y: 4, w: innerWidth - 8, h: 64 }, text: $t('pull_down_to_open_the'), sub: $t('buy_new_apps_to_grow'), finger: 'pull', step: '3 / 6' }), 1200); }
+function goalOffer() {
+  if (GOAL?.kind !== 'app') return null;
+  return S?.shopApps?.find(a => a.id === GOAL.id) || null;
+}
+function goalReady() { return !!goalOffer()?.canBuy; }
+function goalLabel() {
+  if (!GOAL) return '';
+  if (GOAL.kind === 'level') return $t('goal_level', GOAL.name, GOAL.lv);
+  return goalReady() ? $t('goal_named_buy', GOAL.name) : $t('goal_named_pct', GOAL.name, Math.min(99, Math.floor(goalFrac() * 100)));
+}
+async function focusGoal(forceShop = false) {
+  if (!forceShop && !goalReady()) return openQuickHelp('goal');
+  const id = GOAL?.id;
+  try {
+    await loadPanel();
+    shopTier = 0;
+    await openSheet('shop');
+    if (!id) return;
+    const button = $('sheet-b').querySelector(`[data-act="buy"][data-id="${id}"]`);
+    const row = button?.closest('.it') || $('sheet-b').querySelector(`[data-info="${id}"]`)?.closest('.it');
+    if (!row) return;
+    row.scrollIntoView({ block: 'center', behavior: 'instant' });
+    row.classList.add('goal-highlight');
+    if (!reduce && !button?.disabled) button?.animate([{ transform:'scale(1)' }, { transform:'scale(1.07)' }, { transform:'scale(1)' }], { duration:440, iterations:2 });
+  } catch (error) {
+    toast($t('not_right_now'), 'err');
   }
-  else if (ev === 'shade' && FT.step === 4) { ftOff(); const t = shadeEl.querySelector('.tile[data-k="shop"]'); if (t) { const r = t.getBoundingClientRect(); coach({ rect: { x: r.x, y: r.y, w: r.width, h: r.height }, text: $t('tap_the_app_store'), finger: 'tap', step: '3 / 6' }); } }
-  else if (ev === 'sheet' && arg === 'shop' && FT.step === 4) {
-    ftOff(); ftSave(5);
-    setTimeout(() => { const btn = $('sheet-b').querySelector('[data-act="buy"]:not([disabled])'), row = btn && btn.closest('.it'); if (!row) return; row.scrollIntoView({ block: 'center' });
-      setTimeout(() => { const r = row.getBoundingClientRect(), a = P.apps.find(x => x.id === btn.dataset.id); coach({ rect: { x: r.x, y: r.y, w: r.width, h: r.height }, text: $t('buy_your_first_app'), sub: a ? `${a.name} · ${(TEXTS[a.id] || [[]])[0][1] || ''}` : '', finger: 'tap', step: '5 / 6', place: r.y > innerHeight * .55 ? 'above' : 'below' }); }, 350); }, 600);
+}
+function updateStageHud() {
+  if (!started || !S) return;
+  updateEnergyChip();
+  const pass = S.activeSpeedPass, chip = $('stage-speed'), goal = $('stage-goal');
+  chip.hidden = !pass || !!chal;
+  if (pass) {
+    const label = $t('speed_active_days', speedMultiplier(pass), evLeft(pass.leftMs));
+    if (chip.textContent !== label) chip.textContent = label;
   }
-  else if (ev === 'buy' && FT.step === 5) {
-    ftSave(6); toast($t('nice_now_upgrade_to_raise'), 'ok');
-    setTimeout(() => { closeAll(); const i = TILES.findIndex(t => t.key === 'auto'); setTimeout(() => coach({ rect: { canvas: 1, x: tileX(i) - 30, y: TILEY - 30, w: 60, h: 60 }, text: $t('ft_auto_title'), sub: $t('ft_auto_sub'), finger: 'tap', step: '6 / 6' }), 450); }, 1400);
+  goal.hidden = !GOAL || !!chal;
+  const label = goalLabel();
+  if (goal.textContent !== label) goal.textContent = label;
+  goal.classList.toggle('ready', goalReady());
+  const readyId = goalReady() ? GOAL.id : '';
+  if (readyId && readyId !== lastReadyId && plate.phase === 'idle') { sfx.badge(); buzz(8); }
+  lastReadyId = readyId;
+  $('stage-footer').hidden = !!chal || !!ev;
+  updateGuideStrip();
+}
+const speedName = id => id === 'Ultra' ? $t('ultra') : $t('turbo_pass');
+const speedMultiplier = pass => (pass.speedPermille / 1000).toLocaleString(I18N.lang);
+function showDailyData(m) {
+  const utcDay = Math.floor(m.state.now / 86400000), paid = m.passTodayData;
+  if (paid == null || localStorage.getItem('daily-data-shown') === String(utcDay)) return;
+  localStorage.setItem('daily-data-shown', String(utcDay));
+  flyReward($('stage-energy').getBoundingClientRect(), DIMG, '+' + paid.toLocaleString());
+  showNotice($t('speed_daily_paid', paid), 0, 'pass-data');
+}
+function renderMySpeed(b) {
+  const m = P.bm, pass = m.activeSpeedPass;
+  if (!pass) { renderPass(b); return; }
+  $('sheet-t').textContent = $t('already_active_pass');
+  $('sheet-w').textContent = '';
+  const daily = pass.todayData != null ? $t('speed_daily_paid', pass.todayData)
+    : pass.dailyGranted ? $t('speed_daily_previous') : $t('speed_daily_wait');
+  const resetGain = P.canReset ? $t('speed_files_bonus', pass.extraFilesShort) : $t('speed_files_locked', P.state.resetLevel);
+  b.innerHTML = `<div class="hero speed-benefits">
+    <img src="img/bm/boost-time-warp.webp" alt="">
+    <b>${$t('speed_active_title', speedName(pass.id), speedMultiplier(pass))}</b>
+    <p>${$t('speed_time_left', evLeft(pass.leftMs))}</p>
+    <p>${$t('speed_now_values', (P.state.autoIntervalMs / 1000).toLocaleString(), P$(pass.recentRateP, pass.recentRatePShort))}</p>
+    <p>${$t('speed_prestige', (pass.prestigePermille - 1000) / 10)} · ${resetGain}</p>
+    <p>${daily}<br>${$t('speed_apply_hint', pass.dataDaily)}</p>
+  </div>${pass.id === 'Turbo' ? `<button class="mbtn gold big" id="speed-ultra">${$t('speed_upgrade_ultra')}</button>` : ''}`;
+  const up = $('speed-ultra');
+  if (up) up.onclick = async () => {
+    await openSheet('pass');
+    const ultra = b.querySelector('[data-act="buyPass"][data-kind="Ultra"]');
+    ultra?.scrollIntoView({ block:'center' });
+    ultra?.focus({ preventScroll: true });
+  };
+}
+function teachSheet(b, kind) {
+  let message = '';
+  if (kind === 'deck') {
+    message = $t('first_help_deck');
+    if (P.cards?.some(c => c.open)) message += ' ' + $t('first_help_event');
+  } else if (kind === 'up' && P.apps.some(a => a.owned && a.proLevel > 0 && a.proLevel <= P.state.level)) {
+    message = $t('first_help_pro');
+  } else if (kind === 'reset') message = $t('first_help_reset');
+  else if (kind === 'chal') message = $t('first_help_challenge');
+  else if (kind === 'cos') message = $t('first_help_cos');
+  else if (kind === 'book') message = $t('first_help_book');
+  const key = 'seen-sheet-' + kind + (kind === 'deck' && P.cards?.some(c => c.open) ? '-cards' : '');
+  if (!message || localStorage.getItem(key) && kind !== 'reset') return;
+  localStorage.setItem(key, '1');
+  b.insertAdjacentHTML('afterbegin', `<p class="first-sheet-help">${message}</p>`);
+}
+let acquisitionTimer = null;
+function closeAcquisition() {
+  clearTimeout(acquisitionTimer);
+  $('acquisition').classList.remove('on');
+}
+function showAcquisition(iconHtml, title, subtitle, major) {
+  closeAcquisition();
+  const overlay = $('acquisition');
+  overlay.innerHTML = `<div class="aq-card ${major ? 'aq-major' : ''}" role="status">${iconHtml}<strong>${title}</strong>${subtitle ? `<span>${subtitle}</span>` : ''}
+    <button class="x" aria-label="${$t('close')}">✕</button></div>`;
+  overlay.onclick = closeAcquisition;
+  overlay.classList.add('on');
+  acquisitionTimer = setTimeout(closeAcquisition, reduce ? 480 : 780);
+  sfx.badge();
+  buzz(major ? [18, 25, 48, 22, 65] : [14, 28, 38]);
+}
+function pulseUpgrade(target, before, after, order) {
+  if (!target || reduce) return;
+  const badge = target.closest('.it')?.querySelector('.lvb');
+  const icon = target.closest('.it')?.querySelector('.appi');
+  const milestone = [10,25,50,100,200,300,400,500].some(n => before < n && n <= after);
+  const delay = Math.min(245, order * 35);
+  [badge, icon].forEach(node => node?.animate([
+    { transform:'scale(1)', opacity: .8 }, { transform:`scale(${milestone ? 1.22 : 1.12})`, opacity: 1 }, { transform:'scale(1)' },
+  ], { duration: milestone ? 365 : 240, delay }));
+  if (badge) {
+    const start = performance.now() + delay;
+    const roll = t => {
+      if (!badge.isConnected) return;
+      const f = clamp((t - start) / 240, 0, 1);
+      badge.textContent = 'Lv ' + Math.round(before + (after - before) * (1 - (1 - f) ** 3));
+      if (f < 1) requestAnimationFrame(roll);
+    };
+    requestAnimationFrame(roll);
   }
-  else if (ev === 'auto' && FT.step === 6) { ftEnd(); setTimeout(() => toast($t('ft_done'), 'ok'), 300); }
-  else if (ev === 'closed' && FT.step === 5) ftOff();
+}
+function flyReward(rect, iconHtml, caption) {
+  if (!rect) return;
+  const target = $('board-destination').getBoundingClientRect();
+  const token = document.createElement('span');
+  token.className = 'aq-token'; token.innerHTML = iconHtml + `<b>${caption}</b>`;
+  token.style.left = (rect.x + rect.width / 2) + 'px';
+  token.style.top = (rect.y + rect.height / 2) + 'px';
+  document.body.appendChild(token);
+  const endX = target.x + target.width / 2 - rect.x - rect.width / 2, endY = target.y - rect.y - rect.height / 2;
+  token.animate(reduce ? [{ opacity:1 }, { opacity:0 }] : [
+    { transform:'translate(-50%,-50%) scale(.82)', opacity:1 },
+    { transform:`translate(${endX * .55}px,${endY * .4}px) scale(1.1)`, opacity:1, offset:.32 },
+    { transform:`translate(${endX}px,${endY}px) scale(.52)`, opacity:.08 },
+  ], { duration: reduce ? 420 : 750 }).onfinish = () => token.remove();
+}
+const REWARD_ACTS = new Set(['attend','claimMissions','claimBook','claimGrowthMission','claimAchievementRank','claimRookie','watchAd','buyData','buyStarter','buyRookie','buyItem','premium']);
+function afterVisual({ type, from, prior, args = {}, reward }) {
+  if (type === 'buy') {
+    const newest = P.apps.find(a => a.id === args.app);
+    if (!newest) return;
+    const isFirst = !prior.apps.some(x => x.owned && !['memo','alarm','weather'].includes(x.id));
+    const newTier = !prior.apps.some(x => x.owned && x.tier === newest.tier);
+    showAcquisition(ico(newest.id, 0), $t('found_app', newest.name), (newest.active ? $t('app_added_to_board') : $t('app_now_in_deck')), isFirst || newTier);
+    if (!reduce && newest.active) {
+      const el = $('acquisition'), icon = el.querySelector('.aq-card img');
+      setTimeout(() => {
+        if (icon.isConnected && el.classList.contains('on')) flyReward(icon.getBoundingClientRect(), ico(newest.id, 0), '');
+      }, 460);
+    }
+    return;
+  }
+  if (type === 'upgradeN') {
+    const before = new Map(prior.apps.filter(a => a.owned).map(a => [a.id, a.level]));
+    const raised = P.apps.filter(a => before.has(a.id) && a.level > before.get(a.id));
+    const label = raised.length === 0 ? $t('upgraded') : args.n === 'all'
+      ? $t('upgrades_applied', raised.length, raised.reduce((sum, a) => sum + a.level - before.get(a.id), 0))
+      : $t('upgrade_applied', raised[0].level - before.get(raised[0].id));
+    const button = args.n === 'all' ? document.querySelector('[data-n=all]') : document.querySelector(`[data-act=upgradeN][data-id="${args.app}"]`);
+    if (button) gainPop(button, label);
+    raised.forEach((a, i) => pulseUpgrade(document.querySelector(`[data-act=upgradeN][data-id="${a.id}"]`), before.get(a.id), a.level, i));
+    buzz(raised.length > 1 ? [10, 20, 12, 22, 18] : 10);
+    return;
+  }
+  if (type === 'buyPass') {
+    if (P.bm.activeSpeedPass && P.bm.activeSpeedPass.until !== prior.bm.activeSpeedPass?.until) activateSpeedVisual(P.bm.activeSpeedPass);
+    else if (P.bm.passActive) flyReward(from, DIMG, $t('pass_started'));
+    return;
+  }
+  if (REWARD_ACTS.has(type)) {
+    const data = P.bm.data - prior.bm.data;
+    const pieces = (P.cosmetics?.pieces || 0) - (prior.cosmetics?.pieces || 0);
+    const vouchers = P.bm.vouchers - prior.bm.vouchers;
+    const actualP = BigInt(P.state.wallet) - BigInt(prior.state.wallet);
+    const energy = P.state.energy - prior.state.energy;
+    const label = data > 0 ? '+' + data.toLocaleString() : pieces > 0 ? '+' + pieces
+      : vouchers > 0 ? $t('voucher', vouchers) : reward ? '+' + P$(reward.rewardP, reward.rewardPShort)
+      : actualP > 0n ? '+' + P$(actualP.toString()) : energy > 0 ? $t('battery_charged') : $t('gain_got');
+    flyReward(from, data > 0 ? DIMG : pieces > 0 ? PIECE : '<img src="img/ui/gift.webp" alt="">', label);
+  }
+}
+function activateSpeedVisual(pass) {
+  const multiplier = (pass.speedPermille / 1000).toLocaleString(I18N.lang);
+  showAcquisition('<img src="img/bm/boost-time-warp.webp" alt="">', $t('speed_applied', speedName(pass.id), multiplier),
+    $t('speed_apply_hint', pass.dataDaily), true);
+  autoClock = Math.min(autoClock, S.autoIntervalMs / 1000);
 }
 
 // back from away: the app paid the time away (AwayClock) and hands the result here
 window.onOffline = o => {
-  if (!started || FT.step < 9) { heldOffline = o; return; }  // shown after the title and the guide
+  if (!started) { heldOffline = o; return; }  // present the payout even if onboarding is still in progress
   track('offline_paid', { away_ms: o.awayMs || 0, eligible_ms: o.eligibleMs ?? o.awayMs ?? 0, paid_log10: lg(o.paid || '0'), bonus_bp: o.bonusBp || 0 });
   economyAdd(o);
-  if (L(o.paid) > -Infinity) { addWallet(L(o.paid)); showReturn(o); phone('ui.bonus', .4); }
   applyState(o.state); reconcile(o.state);
+  if (L(o.paid) > -Infinity) { animateWalletTo(L(o.state.wallet)); showReturn(o, o.awayMs); phone('ui.bonus', .4); }
 };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) api('snapshot').then(st => { applyState(st); reconcile(st); }); });
 }

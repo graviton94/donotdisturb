@@ -169,6 +169,8 @@ data class Account(
     /** 월간 패스: ad-free rewards and daily credits until this time. */
     val passUntil: Long = 0,
     val passDay: Long = -1,
+    /** Exact Data granted on passDay, absent in saves written before receipt display. */
+    val passDailyPaidData: Long? = null,
     /** 백업 부스트 bought for the next factory reset. */
     val backupBoost: Boolean = false,
     val creditsFree: Long = 0,
@@ -336,7 +338,9 @@ class Shop(private val engine: Engine) {
     fun claimPassDaily(s: GameState, now: Long): GameState {
         if (!passActive(s, now) || s.account.passDay >= dayOf(now)) return s
         val extra = s.account.speedPass?.takeIf { now < s.account.speedPassUntil }?.dailyData ?: 0
-        return overclock(credit(s, rules.passDailyCredits + extra, bought = true).withAccount { it.copy(passDay = dayOf(now)) }, now, rules.passOverclockMinutes)
+        val paid = rules.passDailyCredits + extra
+        val grant = credit(s, paid, bought = true).withAccount { it.copy(passDay = dayOf(now), passDailyPaidData = paid) }
+        return overclock(grant, now, rules.passOverclockMinutes)
     }
 
     // Premium versions --------------------------------------------------------------------------
