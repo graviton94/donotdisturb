@@ -123,7 +123,7 @@ async function run() {
     checkpointStage(`confirm ${text} (${approve ? 'accept' : 'cancel'})`);
     await button.click();
     await page.locator('#cf.on').waitFor();
-    const confirmation = (await page.locator('#cf-p').innerText()).replace(/[^0-9]/g, '');
+    const confirmation = (await page.locator('#cf-p').innerText()).match(/[0-9][0-9,]*/)?.[0].replaceAll(',', '');
     assert.equal(confirmation, String(text));
     await page.locator(approve ? '#cf-ok' : '#cf-no').click();
     await page.locator('#cf.on').waitFor({ state: 'hidden' });
