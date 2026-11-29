@@ -4265,6 +4265,7 @@ lightQ.addEventListener('change', e => { day = e.matches; });
 // M3 ripple: a circle grows from the touch point inside the pressed control (every pressable surface, not only buttons)
 const PRESSABLE = '#tryon-close,#ftue-next,#stage-energy,#shade-energy,#stage-goal,#stage-speed,#stage-footer,#hud-help-action,#speed-ultra,#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
 document.addEventListener('pointerdown', e => {
+  scrimArmedAt = 0; // A new touch belongs to the control the player is now pressing.
   const el = e.target.closest(PRESSABLE); if (!el || el.disabled) return;
   buzz(6);  // a light tick under the finger, like the system keyboard
   const r = el.getBoundingClientRect(), d = Math.hypot(r.width, r.height) * 2, c = document.createElement('span');
