@@ -61,12 +61,13 @@ async function run() {
     });
     async function button(selector, verifyHit = true) {
       return page.evaluate(({ selector, verifyHit }) => {
-        const el = document.querySelector(selector);
-        if (!el) return null;
-        const b = el.getBoundingClientRect(), px = b.left + b.width / 2, py = b.top + b.height / 2;
-        if (b.width < 4 || b.height < 4 || px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) return null;
-        if (verifyHit && !el.contains(document.elementFromPoint(px, py))) return null;
-        return { px, py, disabled: el.disabled === true };
+        for (const el of document.querySelectorAll(selector)) {
+          const b = el.getBoundingClientRect(), px = b.left + b.width / 2, py = b.top + b.height / 2;
+          if (b.width < 4 || b.height < 4 || px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
+          if (verifyHit && !el.contains(document.elementFromPoint(px, py))) continue;
+          return { px, py, disabled: el.disabled === true };
+        }
+        return null;
       }, { selector, verifyHit });
     }
     async function tapButton(selector) {
@@ -212,13 +213,16 @@ async function run() {
             check(milestone.firstApp, 'first app trigger changes owned apps');
           } else back();
         } else if (kind === 'up' && !milestone.firstUpgrade) {
-          const prior = levels(await panelState());
+          const upPanel = await panelState(), prior = levels(upPanel);
           if (await tapButton('#sheet-b [data-act=upgradeN][data-id]:not([data-id=""]):not([disabled])')) {
             await pause(1050);
             const current = levels(await panelState());
             milestone.firstUpgrade = Object.keys(prior).some(id => current[id] > prior[id]);
             check(milestone.firstUpgrade, 'individual upgrade changes app level');
-          } else back();
+          } else {
+            if (upPanel.upgradeAll.canBuy) log({ action: 'cannot reach an affordable upgrade', screenFocus: focusStatus(), touchEvents: [...touchEvents] });
+            back();
+          }
         } else if (kind === 'up' && !milestone.bulkUpgrade && t - lastBulkCheck > 5) {
           lastBulkCheck = t;
           const before = levels(await panelState());
@@ -293,7 +297,7 @@ async function run() {
         milestone.goalPurchase = await waitFor(async () => !!await button('#sheet.open .goal-highlight [data-act=buy]:not([disabled])'));
         check(milestone.goalPurchase, 'Buy goal opens the same enabled app row and highlights it');
         if (milestone.goalPurchase) snap('goal-target');
-      } else if (strict && milestone.firstApp && !milestone.firstUpgrade && now.wallet !== '0' && t - lastMenu > 12 &&
+      } else if (strict && milestone.firstApp && !milestone.firstUpgrade && t - lastMenu > 12 && (await panelState()).upgradeAll.canBuy &&
           await tapButton('#ftue-next[data-action=up]')) {
         lastMenu = t;
         check(await waitFor(async () => (await screen()).sheetKind === 'up'), 'the first upgrade prompt opens its sheet');

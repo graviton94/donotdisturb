@@ -4766,12 +4766,26 @@ function updateGuideStrip() {
   if (nextControl.textContent !== label) nextControl.textContent = label;
   if (nextControl.dataset.action !== action) nextControl.dataset.action = action;
 }
+async function openGuideUpgrade() {
+  try {
+    await loadPanel();
+    upMode = '1';
+    await openSheet('up');
+    const button = $('sheet-b').querySelector('[data-act=upgradeN][data-n="1"]:not([disabled])');
+    if (button) {
+      button.closest('.it').scrollIntoView({ block: 'nearest' });
+      button.closest('.it').classList.add('goal-highlight');
+    }
+  } catch (error) {
+    toast($t('not_right_now'), 'err');
+  }
+}
 function onGuideControl() {
   if (FT.step <= 2) {
     if (sheetKind || shadeEl.classList.contains('open')) closeAll();
     guideSwipe().catch(() => {});
   } else if (FT.step === 3) focusGoal(true);
-  else if (FT.step === 4) openSheet('up');
+  else if (FT.step === 4) openGuideUpgrade();
   else if (FT.step === 5) { if (autoOn) ftue('auto'); else tapTile('auto'); }
   else if (FT.step === 6) openQuickHelp('offline');
   else if (GOAL) focusGoal();
