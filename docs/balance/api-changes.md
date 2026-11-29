@@ -494,7 +494,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```json
 {
   "chargeEveryMs": 1200,
-  "shopApps": [{"id":"flashlight","price":"400","priceShort":"400","canBuy":true}],
+  "shopApps": [{"id":"flash","price":"400","priceShort":"400","canBuy":true}],
   "activeSpeedPass":{"id":"Turbo","until":1796200000000,"leftMs":900000,"speedPermille":3500,"prestigePermille":1750}
 }
 ```

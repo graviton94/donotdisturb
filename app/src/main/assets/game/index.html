@@ -519,7 +519,9 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #ret .up{margin-top:12px;text-align:center;font:600 12px/1 var(--font);color:#B8862B}
 /* first-run guide */
 #coach{position:fixed;inset:0;z-index:64;pointer-events:none;opacity:0;transition:opacity .2s var(--ease-std);font-family:var(--font);word-break:keep-all}
+#coach:not(.on){visibility:hidden}
 #coach.on{opacity:1}
+#coach.on .bub button{pointer-events:auto}
 #coach .hole{position:absolute;border-radius:22px;box-shadow:0 0 0 9999px rgba(6,8,16,.62),0 0 0 2px rgba(255,255,255,.9),0 0 24px 4px rgba(255,255,255,.35);animation:holeP 1.6s var(--ease-std) infinite}
 @keyframes holeP{50%{box-shadow:0 0 0 9999px rgba(6,8,16,.62),0 0 0 3px #fff,0 0 34px 8px rgba(255,255,255,.5)}}
 #coach .g{position:absolute;width:0;height:0;pointer-events:none;--c:#fff}
@@ -563,7 +565,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 @keyframes giY{0%,100%{transform:translateY(-3px)}60%{transform:translateY(4px)}}
 @keyframes giT{0%,100%{transform:scale(1)}40%{transform:scale(.8)}}
 @media (prefers-reduced-motion: reduce){#coach .g *,#coach .gi svg{animation-duration:3.2s!important}}
-#coach .bub{position:absolute;left:20px;right:20px;pointer-events:auto;padding:16px 18px 10px;border-radius:24px;color:var(--m-on-surface);
+#coach .bub{position:absolute;left:20px;right:20px;pointer-events:none;padding:16px 18px 10px;border-radius:24px;color:var(--m-on-surface);
  background:color-mix(in srgb,var(--m-s-high) 82%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
  border:1px solid var(--g-line);box-shadow:var(--shadow),inset 0 1px 0 var(--g-hi);animation:bubIn .5s var(--ease-out) both}
 #coach .bub.above{transform:translateY(-100%)}
@@ -867,6 +869,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .mtag.cb19-legendary{background:#ffd783;color:#432700;box-shadow:0 3px 10px #b56a1840}
 .cb19-fleck{position:absolute;top:50%;left:50%;width:7px;height:7px;border-radius:2px;background:var(--gold);pointer-events:none}
 #cosget .cg-p{position:relative}
+#scrim{z-index:10}#sheet,#shade{z-index:11}
 #touch-safe{position:fixed;bottom:0;left:0;height:calc(24px + env(safe-area-inset-bottom,0px));visibility:hidden;pointer-events:none}
 #board-destination{position:fixed;left:50%;top:8%;width:1px;height:1px;pointer-events:none}
 #stage-energy,#stage-speed,#stage-goal,#stage-footer,#ftue-next{position:fixed;z-index:8;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:700 12px/1.2 var(--font);letter-spacing:0;border-radius:999px;margin:0;cursor:pointer}
@@ -1639,15 +1642,20 @@ function opensAt(lv) {
     ...p.apps.filter(a => a.owned && a.proLevel === lv).map(a => a.name + ' PRO')];
   return names.length ? $t('now_open', names.slice(0, 2).join(' · ') + (names.length > 2 ? ' +' + (names.length - 2) : '')) : '';
 }
+function appGoal(st) {
+  const app = st?.shopApps?.[0];
+  return app ? { kind: 'app', ...app } : null;
+}
 function computeGoal(p) {
   const st = p.state;
-  if (st.shopApps.length) { const a = st.shopApps[0]; return { kind: 'app', id: a.id, name: a.name, price: a.price, priceShort: a.priceShort }; }
+  const quote = appGoal(st);
+  if (quote) return quote;
   const next = p.apps.filter(a => !a.owned && !a.open && a.minResets <= (p.resets || 0) && a.unlockLevel > st.level).sort((x, y) => x.unlockLevel - y.unlockLevel)[0];
   return next ? { kind: 'level', id: next.id, name: next.name, lv: next.unlockLevel } : null;
 }
 function refreshGoal(force) {
   const t = performance.now(); if (!force && t - goalAt < 2500) return; goalAt = t;
-  api('panel').then(p => { GOAL = computeGoal(p); goalLv = p.state.level; GP = p; updateStageHud(); }).catch(() => {});
+  api('panel').then(p => { GOAL = appGoal(S) || computeGoal(p); goalLv = p.state.level; GP = p; updateStageHud(); }).catch(() => {});
   // daily missions: say so the moment one is done (the reward waits in Daily visit)
   api('bm').then(m => { if (started) showDailyData(m); const done = (m.missions || []).filter(x => x.now >= x.goal).map(x => x.label);
     if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => showNotice(m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l), 0, 'mission-' + i));
@@ -2178,6 +2186,7 @@ function reconcile(st, arrivals = []) {
 }
 function applyState(st) {
   S = st; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
+  GOAL = appGoal(st) || (GOAL?.kind === 'level' && GOAL.lv > st.level ? GOAL : null);
   watchIndicators(st); updateStageHud();
   if (started && st.level != null) refreshGoal(st.level !== goalLv || !GOAL);  // keeps the next-goal chip current (throttled)
   if (w !== wallet.v && plate.phase === 'idle') { wallet.v = wallet.to = w; if (wallet.t >= 1) wallet.shown = w; }
@@ -2857,7 +2866,7 @@ async function tickGame(dt) {
   }
   if (!S || boardBusy || busy || awaitingSwipe || pointer || ev || !autoOn) return;
   // auto-clean is the idle helper: it waits while the player is touching, a panel/dialog is open or a guide is up
-  if (idleT < 4 || shadeEl.classList.contains('open') || sheetEl.classList.contains('open') || uiModalOpen() || $('coach').classList.contains('on')) return;
+  if (idleT < 4 || sheetKind || shadeEl.classList.contains('open') || sheetEl.classList.contains('open') || uiModalOpen() || $('coach').classList.contains('on')) return;
   autoClock -= dt;
   if (autoClock <= 0) {
     autoClock = Math.max(.8, (S.autoIntervalMs || 5000) / 1000);
@@ -2958,7 +2967,7 @@ window.onBack = () => {
   const on = id => { const e = $(id); return !!e && e.classList.contains('on'); };
   if (cosTry) { endCosTry(); return true; }
   if (on('signing')) return true;
-  if (on('cosget')) { $('cosget').querySelector('.x,button')?.click(); return true; }
+  if (on('cosget')) { $('cg-no')?.click(); return true; }
   if (on('tryon')) { $('tryon-close')?.click(); return true; }
   if (on('acquisition')) { closeAcquisition(); return true; }
   if (chal && !on('chres') && !sheetKind && !shadeEl.classList.contains('open')) { $('chud-x').click(); return true; }
@@ -3107,7 +3116,7 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
 })();
 
 async function openSheet(kind) {
-  sheetKind = kind; sheetEl.dataset.kind = kind;
+  sheetKind = kind;
   if (!P || !P.bm) await loadPanel();
   shadeEl.classList.remove('open'); scrimEl.classList.add('open');
   renderSheet(); $('sheet-b').scrollTop = 0;
@@ -3856,7 +3865,7 @@ const won = n => '₩' + n.toLocaleString('ko-KR');
 const STORE = { ready: false, prices: {} };
 const loadStore = () => { try { if (window.Game && window.Game.store) Object.assign(STORE, JSON.parse(window.Game.store())); } catch (e) {} };
 loadStore();
-window.onStore = () => { loadStore(); if (sheetKind) renderSheet(); };
+window.onStore = () => { loadStore(); if (sheetKind === 'data' || sheetKind === 'pass') renderSheet(); };
 const priceOf = (playId, wonN) => STORE.prices[playId] || won(wonN);
 const PASS_ID0 = { month: 'pass_monthly', Turbo: 'pass_turbo', Ultra: 'pass_ultra' };
 const passId = k => (P.bm && P.bm.passProductIds && P.bm.passProductIds[k]) || PASS_ID0[k];
@@ -4317,8 +4326,8 @@ function bootAcct(a) {
   if (FT.step < 9 && !BOOTQ.has('noftue')) {
     if (!localStorage.getItem('guide-v2') && !fresh) {
       if (st.level >= 19 || !localStorage.getItem('ft0')) ftSave(9);
-      else if (P.apps.some(a => a.owned && a.level > 1)) ftSave(5);
-      else if (P.apps.filter(a => a.owned).length > 3) ftSave(4);
+      else if (st.deckApps.some(a => a.level > 1)) ftSave(5);
+      else if (st.deckApps.length > 3) ftSave(4);
       else ftSave(st.swipes ? 2 : 1);
     }
     localStorage.setItem('guide-v2', '1');
@@ -4823,7 +4832,9 @@ async function focusGoal(forceShop = false) {
     const button = $('sheet-b').querySelector(`[data-act="buy"][data-id="${id}"]`);
     const row = button?.closest('.it') || $('sheet-b').querySelector(`[data-info="${id}"]`)?.closest('.it');
     if (!row) return;
-    row.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const list = $('sheet-b');
+    const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    list.scrollTop += offset - (list.clientHeight - row.offsetHeight) / 2;
     row.classList.add('goal-highlight');
     if (!reduce && !button?.disabled) button?.animate([{ transform:'scale(1)' }, { transform:'scale(1.07)' }, { transform:'scale(1)' }], { duration:440, iterations:2 });
   } catch (error) {
