@@ -55,20 +55,27 @@ def game_pid():
     return adb("shell", "pidof", PACKAGE, capture_output=True, text=True, check=False, timeout=5).stdout.strip().split()
 
 
-def foreground_fixture():
+def focused_package():
+    windows = adb("shell", "dumpsys", "window", capture_output=True, text=True, timeout=12).stdout
+    focused = re.search(r"mCurrentFocus=Window\{[^}]*\s([\w.]+)/[\w.$]+\}", windows)
+    return focused.group(1) if focused else None
+
+
+def foreground_launch(*options, restart=False):
+    start(*options)
     for _ in range(3):
-        windows = adb("shell", "dumpsys", "window", capture_output=True, text=True, timeout=12).stdout
-        focused = re.search(r"mCurrentFocus=Window\{[^}]*\s([\w.]+)/[\w.$]+\}", windows)
-        if focused and focused.group(1) == PACKAGE:
+        time.sleep(1.2)
+        if focused_package() == PACKAGE:
             return
-        adb("shell", "input", "keyevent", "KEYCODE_BACK", timeout=10)
-        start("--ez", "balance_smoke", "true")
-        time.sleep(0.9)
-    raise AssertionError("Could not bring the fixture app to the foreground")
+        adb("shell", "cmd", "statusbar", "collapse", timeout=10, check=False)
+        adb("shell", "wm", "dismiss-keyguard", timeout=10, check=False)
+        if restart:
+            stop()
+        start(*options)
+    wait_for(lambda: focused_package() == PACKAGE, "Game did not get window focus after launch", timeout=8)
 
 
 def run_balance_phase(phase):
-    foreground_fixture()
     pid = wait_for(game_pid, "WebView app process did not start")[0]
     port = adb("forward", "tcp:0", f"localabstract:webview_devtools_remote_{pid}",
                capture_output=True, text=True, timeout=10).stdout.strip()
@@ -108,8 +115,8 @@ def balance_flow(fixture):
         adb("shell", "-T", "run-as", PACKAGE, "tee", "files/save.json", stdin=source,
             stdout=subprocess.DEVNULL, timeout=15)
     for phase in ("purchase", "reset", "verify"):
-        start("--ez", "balance_smoke", "true")
         try:
+            foreground_launch("--ez", "balance_smoke", "true")
             run_balance_phase(phase)
         except (AssertionError, subprocess.SubprocessError) as error:
             screenshot(f"failure-{phase}.png")
@@ -133,7 +140,11 @@ def fresh_touch_flow(apk, theme, minutes, mode):
     adb("install", "-r", apk, timeout=90)
     assert "Success" in adb("shell", "pm", "clear", PACKAGE, text=True, capture_output=True, timeout=20).stdout
     adb("logcat", "-c")
-    start()
+    try:
+        foreground_launch(restart=True)
+    except (AssertionError, subprocess.SubprocessError):
+        screenshot("failure-launch.png")
+        raise
     pid = wait_for(game_pid, "Fresh WebView process did not start")[0]
     port = adb("forward", "tcp:0", f"localabstract:webview_devtools_remote_{pid}",
                capture_output=True, text=True, timeout=10).stdout.strip()
