@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from bigquery_rest import BigQuery, QueryError
 
 SQL = Path(__file__).resolve().parents[2] / "docs" / "balance" / "kpi-sql"
 DATASET = re.compile(r"[a-z][a-z0-9-]{4,28}[a-z0-9]\.analytics_\d+")
@@ -23,6 +24,13 @@ def inline(value):
 
 
 def failure_reason(error):
+    if isinstance(error, QueryError):
+        return {
+            "accessDenied": "BigQuery 작업 또는 테이블 권한 필요",
+            "notFound": "데이터 세트 또는 일별 테이블 없음",
+            "invalidQuery": "GoogleSQL 검사 오류",
+            "quotaExceeded": "BigQuery 쿼리 한도 초과",
+        }.get(error.reason, f"BigQuery HTTP {error.code}")
     # Only fixed labels are written. BigQuery diagnostics may include project or row details.
     if isinstance(error, subprocess.CalledProcessError):
         detail = ((error.stderr or "") + "\n" + (error.stdout or "")).lower()
@@ -43,7 +51,7 @@ def failure_reason(error):
     return type(error).__name__
 
 
-def report(dataset, launch, location, bytes_limit, today, cli="bq"):
+def report(dataset, launch, location, bytes_limit, today, cli="bq", client=None):
     lines = [f"# 밸런스 경보 {today}", "", f"데이터 세트 `{dataset}`", ""]
     failures = 0
     warnings = 0
@@ -58,12 +66,15 @@ def report(dataset, launch, location, bytes_limit, today, cli="bq"):
                 continue
             command.append(f"--parameter=launch_day:DATE:{launch}")
         try:
-            result = subprocess.run(command, input=statement, text=True, capture_output=True, check=True, timeout=240)
-            output = result.stdout.strip()
-            rows = json.loads(output) if output else []
+            if client is None:
+                result = subprocess.run(command, input=statement, text=True, capture_output=True, check=True, timeout=240)
+                output = result.stdout.strip()
+                rows = json.loads(output) if output else []
+            else:
+                rows = client.query(statement, launch if "@launch_day" in statement else None)
             if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
                 raise ValueError("expected BigQuery JSON rows")
-        except (OSError, subprocess.SubprocessError, ValueError) as error:
+        except (OSError, subprocess.SubprocessError, ValueError, QueryError) as error:
             # Print no CLI error bodies, credentials or row data on a query failure.
             lines.append(f"- **실행 실패** `{query.stem}` ({failure_reason(error)})")
             failures += 1
@@ -94,11 +105,27 @@ def main():
     parser.add_argument("--location", default="US", help="BigQuery dataset location")
     parser.add_argument("--max-bytes", default=20_000_000_000, type=int, help="Bytes billed per query")
     parser.add_argument("--output", type=Path, help="Markdown path, stdout by default")
+    parser.add_argument("--rest", action="store_true", help="Read structured results through the BigQuery REST API")
+    parser.add_argument("--speed-grants", action="store_true", help="Include the aggregate speed subscription audit")
     args = parser.parse_args()
     if not DATASET.fullmatch(args.dataset) or args.max_bytes <= 0:
         parser.error("expected project.analytics_<number> and a positive byte limit")
+    client = BigQuery(args.dataset.split(".")[0], args.location, args.max_bytes) if args.rest else None
     summary, failures = report(args.dataset, args.launch_day, args.location, args.max_bytes,
-                               dt.datetime.now(dt.timezone.utc).date())
+                               dt.datetime.now(dt.timezone.utc).date(), client=client)
+    if args.speed_grants and client is not None:
+        audit = (SQL.parent / "speed-grant-audit.sql").read_text(encoding="utf-8")
+        try:
+            rows = client.query(audit.replace("PROJECT_ID.analytics_123456789", args.dataset))
+            summary += "\n## 배속 패스 지급 · 최근 14일 UTC\n"
+            for product in ("Turbo", "Ultra"):
+                row = next((r for r in rows if r.get("product") == product), {})
+                note = f"{product} · 지급 {int(row.get('granted', 0))} · 거부 {int(row.get('refused', 0))}"
+                summary += f"\n- {note}"
+                print(f"::notice::{note}", file=sys.stderr)
+        except (OSError, ValueError, QueryError) as error:
+            summary += f"\n- **실행 실패** `speed-grants` ({failure_reason(error)})\n"
+            failures += 1
     if args.output is not None:
         args.output.write_text(summary, encoding="utf-8")
     else:

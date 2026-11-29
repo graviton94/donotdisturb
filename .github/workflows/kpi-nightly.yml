@@ -53,15 +53,12 @@ jobs:
           location=$(metadata show "$PROJECT:$DATASET" | python3 -c 'import json,sys; raw=sys.stdin.read(); print(json.loads(raw)["location"]) if raw else sys.exit(2)')
           args=()
           if [[ -n "$LAUNCH_DAY" ]]; then args+=(--launch-day "$LAUNCH_DAY"); fi
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then args+=(--speed-grants); fi
           status=0
-          python3 tools/kpi/daily_report.py "$PROJECT.$DATASET" --location "$location" --max-bytes 2000000000 --output daily-alerts.md "${args[@]}" || status=$?
+          python3 tools/kpi/daily_report.py "$PROJECT.$DATASET" --location "$location" --max-bytes 2000000000 --output daily-alerts.md --rest "${args[@]}" || status=$?
           if [[ -f daily-alerts.md ]]; then cat daily-alerts.md >> "$GITHUB_STEP_SUMMARY"; fi
           if [[ "$status" != 0 ]]; then
             awk '/^- \*\*실행 실패\*\*/ { print "::error::" $0 }' daily-alerts.md
-          fi
-          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
-            sed "s/PROJECT_ID.analytics_123456789/$PROJECT.$DATASET/" docs/balance/speed-grant-audit.sql +              | bq --project_id="$PROJECT" --location="$location" --quiet query +                --use_legacy_sql=false --format=json --maximum_bytes_billed=2000000000 +                >"$RUNNER_TEMP/speed-grants.json" 2>"$RUNNER_TEMP/speed-grants-error" && +                python3 tools/kpi/speed_grant_summary.py "$RUNNER_TEMP/speed-grants.json" | tee -a "$GITHUB_STEP_SUMMARY" ||
-                echo "::notice::Speed grant audit unavailable; see KPI diagnostics"
           fi
           exit "$status"
       - uses: actions/upload-artifact@v4
