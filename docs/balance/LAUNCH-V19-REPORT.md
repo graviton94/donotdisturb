@@ -105,4 +105,6 @@ Kotlin 코어 121개, Functions 순위 합산 2개, Remote Config 검증·복원
 
 [회귀 실행 목록](launch-v19-data/browser-regression.tsv). 브라우저에서 기존 패널·상점·환생·도감·꾸미기·가이드·메타·플레이·렌더·테마·설정·이벤트·큰 수 13개 스크립트의 주요 검사를 통과했다. 일부 기존 스크립트에서 리소스 404 경고가 출력됐다. 스크립트 실패나 JavaScript 예외는 없었다. 수동 정리 후 백그라운드 전환에서 실제 브라우저 이벤트의 활성·오프라인·잘린 P 세 필드를 확인했다. 전용 화면 시나리오는 라이트·다크 모두 성장 보상, L1, 가린 이름·칭호, 배경 미리 보기, 불꽃놀이 교환·장착을 확인했다.
 
+최종 코드 `9bc9d82`의 Android 빌드·린트·에뮬레이터 스모크가 모두 통과했다. 최초 통합 코드에서도 같은 CI가 통과했다. 운영 Firebase L1의 배포와 실제 계정 기록은 다음 배포 검수 항목이다.
+
 [Functions 검증](https://github.com/graviton94/donotdisturb/actions/runs/46210048635) · [Remote Config 검증](https://github.com/graviton94/donotdisturb/actions/runs/46210048611) · [Android 빌드·스모크](https://github.com/graviton94/donotdisturb/actions/runs/46210762992) · [BigQuery 실데이터 점검](https://github.com/graviton94/donotdisturb/actions/runs/46210762987)
