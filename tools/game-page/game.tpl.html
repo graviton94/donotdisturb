@@ -845,12 +845,15 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .g19-card .mbtn{justify-self:stretch}.g19-meter{height:6px;background:var(--g-line);border-radius:8px;overflow:hidden}
 .g19-meter>i{display:block;height:100%;border-radius:inherit;background:var(--m-primary)}
 .g19-title{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:0}
-.g19-rules{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.g19-rules .mtag{text-align:center}
+.g19-rules{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.g19-rules .mtag{text-align:center;background:#302462;color:#f2eaff;box-shadow:none}
+.it .t div.g19-upgrade{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}
 
 .cb19-preview{display:grid;place-items:center;width:100%;height:67px;border-radius:13px;background:radial-gradient(ellipse at 58% -40%,var(--cb19-p),transparent 70%),linear-gradient(130deg,#171732,var(--cb19-q));isolation:isolate}
 .cb19-preview svg{width:55px;height:55px;fill:none;stroke:var(--cb19-p);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--cb19-p))}
 .cb19-preview.legendary svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px var(--cb19-p))}
-.cb19-common{color:var(--m-on-sv)}.cb19-rare{color:#698fff}.cb19-legendary{color:var(--gold)}
+.mtag.cb19-common{background:#e7e1ef;color:#332b42;box-shadow:none}
+.mtag.cb19-rare{background:#294584;color:#edf3ff;box-shadow:none}
+.mtag.cb19-legendary{background:#ffd783;color:#432700;box-shadow:0 3px 10px #b56a1840}
 .cb19-fleck{position:absolute;top:50%;left:50%;width:7px;height:7px;border-radius:2px;background:var(--gold);pointer-events:none}
 #cosget .cg-p{position:relative}
 </style>
@@ -2912,7 +2915,8 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
 async function openSheet(kind) {
   sheetKind = kind; if (!P || !P.bm) await loadPanel();
   shadeEl.classList.remove('open'); scrimEl.classList.add('open');
-  renderSheet(); sheetEl.classList.add('open'); sfx.snap(); ftue('sheet', kind);
+  renderSheet(); $('sheet-b').scrollTop = 0;
+  sheetEl.classList.add('open'); sfx.snap(); ftue('sheet', kind);
 }
 // ---- in-run progression (balance v1.4): pro versions, board assists, event cards ----
 const CARD_ICON = { Update: 'M12 19V5M5 12l7-7 7 7', AllHands: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
@@ -3173,7 +3177,7 @@ function renderSheet() {
         const label = upMode === 'max' ? (a.maxN ? $t('steps', a.maxN) : $t('short')) : P$(price, upMode === '10' ? a.price10Short : a.price1Short);
         const tv = a.level >= 500 ? 4 : a.level >= 300 ? 3 : a.level >= 100 ? 2 : 1, tc = tv > 1 ? 'lv' + tv : '';
         return `<div class="it ${tc} ${tv === 4 ? 'fx-ring' : ''}"><button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button><div class="t"><b class="${tv === 4 ? 't-holo' : tv === 3 ? 't-gold' : ''}">${a.name}</b><span class="lvb ${tc}">Lv ${a.level}</span> <span class="note">→ ${a.level + Math.max(1, n)}${a.active ? '' : $t('out_of_deck')}</span>
-          <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div><div class="note ${hot ? 'hot' : ''}">${stage ? $t('g19_upgrade_quote', stage.nextStage, P$(stage.goalP, stage.goalPShort), stage.clearGainPShort) : hot ? $t('more_to_lv_value_2', next, left) : $t('next_milestone_lv', next)}</div>${proLine(a, st)}</div>
+          <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div><div class="note ${stage ? 'g19-upgrade' : ''} ${hot ? 'hot' : ''}">${stage ? $t('g19_upgrade_quote', stage.nextStage, P$(stage.goalP, stage.goalPShort), stage.clearGainPShort) : hot ? $t('more_to_lv_value_2', next, left) : $t('next_milestone_lv', next)}</div>${proLine(a, st)}</div>
           <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${can ? '' : 'disabled'}>${label}</button></div>`;
       }).join('');
     b.insertAdjacentHTML('beforeend', assistHTML(st));

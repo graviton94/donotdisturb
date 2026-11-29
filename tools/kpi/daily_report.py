@@ -22,6 +22,23 @@ def inline(value):
     return str(value).replace("\n", " ").replace("`", "'")
 
 
+def failure_reason(error):
+    # Only fixed labels are written. BigQuery diagnostics may include project or row details.
+    if isinstance(error, subprocess.CalledProcessError):
+        detail = (error.stderr or "").lower()
+        if "bigquery.jobs.create" in detail:
+            return "프로젝트 BigQuery 작업 권한 필요"
+        if any(word in detail for word in ("bigquery.tables.getdata", "access denied", "permission denied")):
+            return "데이터 세트 또는 테이블 읽기 권한 필요"
+        if "has not been used" in detail or "api is disabled" in detail:
+            return "BigQuery API 비활성"
+        if "bytes billed" in detail:
+            return "쿼리 바이트 한도 초과"
+        if "not found" in detail:
+            return "데이터 세트 또는 일별 테이블 없음"
+    return type(error).__name__
+
+
 def report(dataset, launch, location, bytes_limit, today, cli="bq"):
     lines = [f"# 밸런스 경보 {today}", "", f"데이터 세트 `{dataset}`", ""]
     failures = 0
@@ -43,7 +60,7 @@ def report(dataset, launch, location, bytes_limit, today, cli="bq"):
                 raise ValueError("expected BigQuery JSON rows")
         except (OSError, subprocess.SubprocessError, ValueError) as error:
             # Print no CLI error bodies, credentials or row data on a query failure.
-            lines.append(f"- **실행 실패** `{query.stem}` ({type(error).__name__})")
+            lines.append(f"- **실행 실패** `{query.stem}` ({failure_reason(error)})")
             failures += 1
             continue
         for row in rows:

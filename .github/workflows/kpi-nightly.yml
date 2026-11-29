@@ -28,20 +28,35 @@ jobs:
           LAUNCH_DAY: ${{ vars.BQ_LAUNCH_DAY }}
         run: |
           set -euo pipefail
+          if ! command -v bq >/dev/null; then echo "::error::BigQuery CLI unavailable"; exit 2; fi
+          metadata() {
+            if ! bq --project_id="$PROJECT" --format=json "$@" 2>"$RUNNER_TEMP/bq-metadata-error"; then
+              if grep -Eiq 'access denied|permission.denied|403' "$RUNNER_TEMP/bq-metadata-error"; then
+                echo "::error::BigQuery metadata read denied. Check BigQuery Data Viewer on the Analytics export." >&2
+              else
+                echo "::error::BigQuery metadata could not be read. Check the API and Analytics export." >&2
+              fi
+              return 2
+            fi
+          }
           if [[ -z "$DATASET" ]]; then
-            DATASET=$(bq --project_id="$PROJECT" --format=json ls --max_results=1000 | python3 -c '
+            DATASET=$(metadata ls --max_results=1000 | python3 -c '
           import json, re, sys
-          names=[x["datasetReference"]["datasetId"] for x in json.load(sys.stdin) if re.fullmatch(r"analytics_\d+", x["datasetReference"]["datasetId"])]
-          if len(names) != 1: sys.exit("Set BQ_DATASET to the app's Firebase Analytics export dataset.")
+          raw=sys.stdin.read()
+          if not raw: sys.exit(2)
+          names=[x["datasetReference"]["datasetId"] for x in json.loads(raw) if re.fullmatch(r"analytics_\d+", x["datasetReference"]["datasetId"])]
+          if not names: sys.exit("::error::No visible Firebase Analytics export. Check dataset permissions and export.")
+          if len(names) != 1: sys.exit("::error::More than one Firebase Analytics export. Set BQ_DATASET for this app.")
           print(names[0])')
           fi
           if [[ ! "$DATASET" =~ ^analytics_[0-9]+$ ]]; then echo "::error::Invalid BQ_DATASET"; exit 2; fi
-          location=$(bq --project_id="$PROJECT" --format=json show "$PROJECT:$DATASET" | python3 -c 'import json,sys; print(json.load(sys.stdin)["location"])')
+          location=$(metadata show "$PROJECT:$DATASET" | python3 -c 'import json,sys; raw=sys.stdin.read(); print(json.loads(raw)["location"]) if raw else sys.exit(2)')
           args=()
           if [[ -n "$LAUNCH_DAY" ]]; then args+=(--launch-day "$LAUNCH_DAY"); fi
           status=0
           python3 tools/kpi/daily_report.py "$PROJECT.$DATASET" --location "$location" --max-bytes 2000000000 --output daily-alerts.md "${args[@]}" || status=$?
           if [[ -f daily-alerts.md ]]; then cat daily-alerts.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [[ "$status" != 0 ]]; then echo "::error::BigQuery queries failed. See the report for access or table diagnostics."; fi
           exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
