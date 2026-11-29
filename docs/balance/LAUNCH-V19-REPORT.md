@@ -22,7 +22,7 @@
 | 화면 | 원본 및 결과 |
 |---|---|
 | 업적 | 등급·다음 달성 수·진척과 청구 직전 분치/금액을 표시한다. [2× 전후](../design/v1.9/compare-ach.webp) |
-| 출석·성장 미션 | 일·주 목표, 보상과 적립금을 표시한다. [2× 전후](../design/v1.9/compare-attend.webp) |
+| 출석·성장 미션 | 일·주 목표, 보상과 적립금을 표시한다. [2× 전후](../design/v1.9/compare-attend.webp) · [미션 라이트](../design/v1.9/light-growth-missions.webp) · [미션 다크](../design/v1.9/dark-growth-missions.webp) |
 | 강화 | 다음 단계·필요 P·알림당 가산을 표기하고 수치가 길면 줄을 넘긴다. [2× 전후](../design/v1.9/compare-up.webp) |
 | 초기화·동기화 | 파일·GB 큰 수 견적과 유효 활성 시간을 기존 시트에서 읽는다. [2× 전후](../design/v1.9/compare-reset.webp) |
 | 일일 도전 | 오늘 규칙·제한·당일 최고·주간 상위권의 가린 이름과 칭호를 표시한다. [2× 전후](../design/v1.9/compare-chal.webp) |
@@ -103,6 +103,6 @@ python3 tools/economy-sim/long-growth-summary.py "$trial/event-control" "$trial/
 Kotlin 코어 121개, Functions 순위 합산 2개, Remote Config 검증·복원 2개 통과. 합성 BigQuery 응답으로 12개 쿼리 호출 및 권한·보고 형식을 점검했다. 별도 승인 없이 운영 환경에 값을 게시하거나 배포하지 않도록 Actions 경로를 결정했다. GitHub에서 기존 배포 계정 인증까지 진행했으며 BigQuery에 보이는 Analytics 데이터 세트가 0개여서 SQL에 진입하지 못했다. 해당 프로젝트와 Analytics 데이터 세트에 기존 배포 계정 권한을 연결한 뒤 다시 확인한다. [권한 및 집계 원본](live-kpi.md#v19-자동-실행-및-계측) · [Remote Config 원본](remote-tuning.md#v19-게시와-복원)
 
 
-[회귀 실행 목록](launch-v19-data/browser-regression.tsv). 브라우저에서 기존 패널·상점·환생·도감·꾸미기·가이드·메타·플레이·렌더·테마·설정·이벤트·큰 수 13개 스크립트의 주요 검사를 통과했다. 일부 기존 스크립트에서 리소스 404 경고가 출력됐다. 스크립트 실패나 JavaScript 예외는 없었다. 전용 화면 시나리오는 라이트·다크 모두 성장 보상, L1, 가린 이름·칭호, 배경 미리 보기, 불꽃놀이 교환·장착을 확인했다.
+[회귀 실행 목록](launch-v19-data/browser-regression.tsv). 브라우저에서 기존 패널·상점·환생·도감·꾸미기·가이드·메타·플레이·렌더·테마·설정·이벤트·큰 수 13개 스크립트의 주요 검사를 통과했다. 일부 기존 스크립트에서 리소스 404 경고가 출력됐다. 스크립트 실패나 JavaScript 예외는 없었다. 수동 정리 후 백그라운드 전환에서 실제 브라우저 이벤트의 활성·오프라인·잘린 P 세 필드를 확인했다. 전용 화면 시나리오는 라이트·다크 모두 성장 보상, L1, 가린 이름·칭호, 배경 미리 보기, 불꽃놀이 교환·장착을 확인했다.
 
 [Functions 검증](https://github.com/graviton94/donotdisturb/actions/runs/46210048635) · [Remote Config 검증](https://github.com/graviton94/donotdisturb/actions/runs/46210048611) · [Android 빌드·스모크](https://github.com/graviton94/donotdisturb/actions/runs/46210762992) · [BigQuery 실데이터 점검](https://github.com/graviton94/donotdisturb/actions/runs/46210762987)
