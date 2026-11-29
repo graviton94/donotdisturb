@@ -33,7 +33,8 @@ def page_errors():
 
 
 def start(*options):
-    result = adb("shell", "am", "start", "-W", "-n", PACKAGE + "/" + ACTIVITY, *options,
+    result = adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER",
+                 "-f", "0x10200000", "-n", PACKAGE + "/" + ACTIVITY, *options,
                  capture_output=True, text=True, timeout=30)
     assert "Error" not in result.stdout, result.stdout
 

@@ -144,7 +144,11 @@ class GameBridge(private val context: Context) {
     fun enqueueOffline(result: String) = synchronized(lock) { offlineForPage.addLast(result) }
 
     @JavascriptInterface
-    fun takeOffline(): String = synchronized(lock) { offlineForPage.removeFirstOrNull().orEmpty() }
+    fun takeOffline(): String = synchronized(lock) {
+        val payout = offlineForPage.removeFirstOrNull()
+        if (payout != null && debugTransactions) android.util.Log.d("OfflineReturn", "WebView read settlement")
+        payout.orEmpty()
+    }
 
     private fun cb(fn: String, vararg args: Any?) {
         val a = args.joinToString(",") { v -> when (v) { null -> "null"; is String -> JSONObject.quote(v); is Boolean, is Number -> v.toString(); is JSONObject -> v.toString(); else -> JSONObject.quote(v.toString()) } }
@@ -419,7 +423,10 @@ class GameBridge(private val context: Context) {
         val away = if (lastWall <= 0 || inForeground || !settle) 0L else
             AwayClock.awayMs(lastWall, wall, prefs.getLong("elapsed", 0L), elapsed, sameBoot = prefs.getInt("boot", -2) == boot)
         inForeground = true
-        if (away >= 60_000) session.offline(away, wall).also { save() }
+        if (away >= 60_000) session.offline(away, wall).also { result ->
+            if (debugTransactions) android.util.Log.d("OfflineReturn", "Settled ${away}ms, paid ${JSONObject(result).optString("paidShort")}")
+            save()
+        }
         else { recordDepartureClock(wall, elapsed, boot); null }
     }
 

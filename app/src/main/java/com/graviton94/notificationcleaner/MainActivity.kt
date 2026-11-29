@@ -112,8 +112,17 @@ class MainActivity : ComponentActivity() {
         bridge.billing?.restore()  // payments that finished while we were away (pending methods, other device)
         bridge.resume(settle = !bridge.isSigningIn)?.let { result ->
             bridge.enqueueOffline(result)
-            web.evaluateJavascript("window.onOfflineReady && window.onOfflineReady()", null)
+            notifyOfflineReady()
         }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && ::web.isInitialized) notifyOfflineReady()
+    }
+
+    private fun notifyOfflineReady() {
+        web.post { web.evaluateJavascript("window.onOfflineReady && window.onOfflineReady()", null) }
     }
 
     private val backupTick = object : Runnable {

@@ -10,6 +10,7 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const strict = mode === 'strict';
 const appPackage = 'io.github.graviton94.donotdisturb';
 const activity = appPackage + '/com.graviton94.notificationcleaner.MainActivity';
+const launchGame = () => adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-f', '0x10200000', '-n', activity);
 fs.mkdirSync(output, { recursive: true });
 const match = [...adb('shell', 'wm', 'size').toString().matchAll(/(\d+)x(\d+)/g)].at(-1);
 assert.ok(match, 'Cannot measure screen');
@@ -88,7 +89,7 @@ async function run() {
         // The isolated emulator can open the launcher assistant while Android is waking up.
         adb('shell', 'cmd', 'statusbar', 'collapse');
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
-        adb('shell', 'am', 'start', '-W', '-n', activity);
+        launchGame();
         await pause(1500);
       }
       const status = focusStatus();
@@ -160,7 +161,10 @@ async function run() {
       log({ check: description, ok });
       if (!ok) failures.push(description);
       console.log(`::${ok ? 'notice' : 'error'}::Fresh touch ${description}`);
-      if (!ok) log({ screenFocus: focusStatus(), touchEvents: [...touchEvents] });
+      if (!ok) {
+        log({ screenFocus: focusStatus(), touchEvents: [...touchEvents] });
+        console.log('::notice::Fresh touch input evidence ' + JSON.stringify(touchEvents.slice(-5)));
+      }
     }
     function dragBoard(stage, fromX, fromY, toX, toY) {
       swipe(stage.x + stage.width * fromX, stage.y + stage.height * fromY,
@@ -283,12 +287,17 @@ async function run() {
         await waitFor(async () => focusStatus().focus !== appPackage);
         log({ action: 'left the game', ...focusStatus(), wallet: String(wallet) });
         await pause(65_000);
-        adb('shell', 'am', 'start', '-W', '-n', activity);
+        launchGame();
         await foregroundGame();
         const visible = await waitFor(async () => (await screen()).modal === 'ret', 10_000);
         const returned = await read('snapshot');
         const payout = visible ? await page.locator('#ret-v').textContent() : '';
         log({ action: 'returned to game', ...focusStatus(), payout, wallet: String(returned.wallet) });
+        console.log(`::notice::Fresh touch return wallet ${wallet} → ${returned.wallet}, card ${visible ? 'visible' : 'missing'}`);
+        const bridgeTrace = adb('logcat', '-d', '-s', 'OfflineReturn:D').toString().split('\n')
+          .map(line => line.split('OfflineReturn: ').at(-1)).filter(line => /^(?:Settled |WebView read settlement)/.test(line));
+        log({ action: 'offline bridge', trace: bridgeTrace });
+        if (bridgeTrace.length) console.log('::notice::Fresh touch offline bridge ' + bridgeTrace.slice(-4).join(' | '));
         milestone.offlinePaid = visible && BigInt(returned.wallet) > wallet;
         check(milestone.offlinePaid, 'real return shows the awarded offline payout for a 65-second absence');
         if (visible) snap('offline-first-return');

@@ -2804,11 +2804,13 @@ async function endPointer(e) {
     if (r) r.dx = 0;
     return;
   }
-  if (held.shade) { shadeDragEnd(); return; }
+  if (held.shade) { shadeDragMove(e.clientY); shadeDragEnd(); return; }
   const delta = Math.hypot(e.clientX - held.x0, e.clientY - held.y0);
   const tapped = !held.moved && delta <= tapSlop && performance.now() - held.start < 500;
   if (held.footer && tapped) { armScrim(); openShade(); return; }
   if (held.gauge && tapped) { openQuickHelp('overload'); return; }
+  const dy = e.clientY - held.y0;
+  if (held.top && dy >= 110 && dy > Math.abs(e.clientX - held.x0)) { armScrim(); openShade(); return; }
   if (held.top && tapped) {
     if (held.gauge) openQuickHelp('overload');
     else if (held.tile >= 0) tapTile(TILES[held.tile].key);
@@ -2850,7 +2852,7 @@ cv.addEventListener('pointercancel', endPointer);
 const footerButton = document.getElementById('stage-footer');
 let footerTouch = null;
 footerButton.addEventListener('pointerdown', e => {
-  footerTouch = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), moved: false };
+  footerTouch = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
   footerButton.setPointerCapture(e.pointerId);
 });
 footerButton.addEventListener('pointermove', e => {
@@ -2862,8 +2864,7 @@ footerButton.addEventListener('pointerup', e => {
   footerTouch = null;
   if (touch?.id !== e.pointerId || touch.moved ||
       Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > tapSlop ||
-      e.clientY >= innerHeight - $('touch-safe').getBoundingClientRect().height ||
-      performance.now() - touch.at >= 500) return;
+      e.clientY >= innerHeight - $('touch-safe').getBoundingClientRect().height) return;
   armScrim();
   openShade();
 });
@@ -2969,11 +2970,16 @@ function closeAll() {
 }
 // A tap that opens a panel on release is followed by the phone's own
 // "click" for the same touch, which lands on the scrim that just appeared and closed the panel again.
-let scrimArmedAt = 0;
-const armScrim = () => { scrimArmedAt = performance.now() + 450; };
-// swallow that one stray click wherever it lands (scrim, a shade tile, a sheet button), but only in the moment
-// right after a panel opened from the board
-document.addEventListener('click', e => { if (performance.now() < scrimArmedAt && e.target !== cv) { e.stopPropagation(); e.preventDefault(); scrimArmedAt = 0; } }, true);
+let scrimClickPending = false;
+const armScrim = () => { scrimClickPending = true; };
+// A new pointerdown clears the guard. The click paired with the opening gesture can arrive a frame late on WebView.
+document.addEventListener('click', e => {
+  if (!scrimClickPending) return;
+  scrimClickPending = false;
+  if (e.detail === 0 || e.target === cv) return;
+  e.stopPropagation();
+  e.preventDefault();
+}, true);
 scrimEl.addEventListener('click', closeAll); $('sheet-x').addEventListener('click', () => { stopCosClips(); scrimEl.classList.remove('exchange-scrim'); sheetEl.classList.remove('open'); sheetKind = null; openShade(); });
 // Android back button (MainActivity asks the page first): close the top layer, like any phone app.
 // On the bare board the first press only warns; a second press within 2 s leaves the app.
@@ -4265,7 +4271,7 @@ lightQ.addEventListener('change', e => { day = e.matches; });
 // M3 ripple: a circle grows from the touch point inside the pressed control (every pressable surface, not only buttons)
 const PRESSABLE = '#tryon-close,#ftue-next,#stage-energy,#shade-energy,#stage-goal,#stage-speed,#stage-footer,#hud-help-action,#speed-ultra,#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
 document.addEventListener('pointerdown', e => {
-  scrimArmedAt = 0; // A new touch belongs to the control the player is now pressing.
+  scrimClickPending = false; // A new touch belongs to the control the player is now pressing.
   const el = e.target.closest(PRESSABLE); if (!el || el.disabled) return;
   buzz(6);  // a light tick under the finger, like the system keyboard
   const r = el.getBoundingClientRect(), d = Math.hypot(r.width, r.height) * 2, c = document.createElement('span');
@@ -5051,11 +5057,16 @@ window.onOffline = o => {
   if (L(o.paid) > -Infinity) { animateWalletTo(L(o.state.wallet)); showReturn(o, o.awayMs); phone('ui.bonus', .4); }
 };
 window.onOfflineReady = () => {
+  if (document.hidden) return;
   const payout = window.Game?.takeOffline?.();
   if (payout) window.onOffline(JSON.parse(payout));
 };
 window.onOfflineReady();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) api('snapshot').then(st => { applyState(st); reconcile(st); }); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  window.onOfflineReady();
+  api('snapshot').then(st => { applyState(st); reconcile(st); });
+});
 }
 </script>
 </body>
