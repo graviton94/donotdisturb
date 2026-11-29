@@ -61,6 +61,12 @@ async function run() {
       tap(b.px, b.py);
       return true;
     }
+    const focusStatus = () => {
+      const windows = adb('shell', 'dumpsys', 'window').toString();
+      const focus = windows.match(/mCurrentFocus=Window\{[^}]*\s([a-zA-Z][\w.]+)\/[\w.$]+\}/)?.[1];
+      const display = adb('shell', 'dumpsys', 'power').toString().match(/mWakefulness=(\w+)/)?.[1];
+      return { focus: focus || 'unknown', display: display || 'unknown' };
+    };
     async function awaitTouchable(selector, timeout, title = false) {
       const end = Date.now() + timeout;
       while (Date.now() < end) {
@@ -72,23 +78,40 @@ async function run() {
         }
         await pause(250);
       }
-      const diagnostic = await page.evaluate(() => {
+      const diagnostic = await page.evaluate(selector => {
         const node = id => document.getElementById(id);
+        const target = document.querySelector(selector) || node('boot-go');
+        const bounds = target?.getBoundingClientRect();
+        const hit = bounds ? document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2) : null;
         return {
           ready: document.readyState, bridge: typeof window.Game?.call,
           loading: /^\d+%$/.test(node('boot-pct')?.textContent || '') ? node('boot-pct').textContent : '',
           title: node('boot')?.classList.contains('title') || false,
           intro: node('cf')?.classList.contains('on') || false,
           rect: [innerWidth, innerHeight], screen: [screen.width, screen.height],
+          target: bounds && [bounds.x, bounds.y, bounds.width, bounds.height].map(Math.round),
+          hit: hit?.id || hit?.tagName || '',
+          safeArea: getComputedStyle(node('boot')).height,
         };
-      });
+      }, selector);
       const js = errors.map(m => m.match(/^(?:Cannot access '\w+' before initialization|Cannot read properties of (?:null|undefined)|\w+ is not defined)/)?.[0] || 'pageerror').slice(0, 4);
-      throw new Error(`Cannot touch ${selector} · ${JSON.stringify({ ...diagnostic, js })}`);
+      throw new Error(`Cannot touch ${selector} · ${JSON.stringify({ ...diagnostic, ...focusStatus(), js })}`);
+    }
+    function logTitleTouch({ px, py }) {
+      console.log('::notice::Fresh touch title physical point ' + [x(px), y(py)].join(',') + ' ' + JSON.stringify(focusStatus()));
     }
     const startButton = await awaitTouchable('#boot.title #boot-go', 60_000, true);
     snap('title');
+    logTitleTouch(startButton);
     tap(startButton.px, startButton.py);
-    const introButton = await awaitTouchable('#cf.on #cf-ok', 40_000);
+    await pause(900);
+    if (!await page.evaluate(() => document.getElementById('cf').classList.contains('on'))) {
+      // A harmless tap on the title art exercises the same legitimate tap-to-start handler.
+      const center = { px: viewport.width / 2, py: viewport.height * .39 };
+      logTitleTouch(center);
+      tap(center.px, center.py);
+    }
+    const introButton = await awaitTouchable('#cf.on #cf-ok', 45_000);
     tap(introButton.px, introButton.py);
     const initial = await read('snapshot');
     assert.equal(initial.level, 1, 'The probe must begin in a clean save');

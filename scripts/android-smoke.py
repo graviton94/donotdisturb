@@ -111,7 +111,11 @@ def fresh_touch_flow(apk, theme, minutes, mode):
     global OUTPUT
     OUTPUT = pathlib.Path("build/fresh-touch") / theme
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    wait_for(lambda: adb("shell", "getprop", "sys.boot_completed", capture_output=True,
+                         text=True, timeout=5).stdout.strip() == "1", "Android never finished booting")
     adb("shell", "svc", "power", "stayon", "true", timeout=10)
+    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP", timeout=10)
+    adb("shell", "wm", "dismiss-keyguard", timeout=10)
     adb("shell", "cmd", "uimode", "night", "yes" if theme == "dark" else "no", timeout=10)
     adb("install", "-r", apk, timeout=90)
     assert "Success" in adb("shell", "pm", "clear", PACKAGE, text=True, capture_output=True, timeout=20).stdout
