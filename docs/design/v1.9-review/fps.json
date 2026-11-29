@@ -1,0 +1,58 @@
+{
+  "light": {
+    "seconds": 6.01309999999851,
+    "rafFps": 59.370374681959134,
+    "p95Ms": 16.799999999999272,
+    "over25Ms": 1,
+    "previews": [
+      {
+        "id": "pixel_burst",
+        "fps": 59.370374681959134,
+        "chain": 2
+      },
+      {
+        "id": "type_keys",
+        "fps": 59.370374681959134,
+        "chain": 2
+      },
+      {
+        "id": "office_desk",
+        "fps": 59.370374681959134,
+        "chain": 2
+      },
+      {
+        "id": "firework_burst",
+        "fps": 59.370374681959134,
+        "chain": 3
+      }
+    ]
+  },
+  "dark": {
+    "seconds": 6.012699999997019,
+    "rafFps": 59.8732682489029,
+    "p95Ms": 16.799999999999727,
+    "over25Ms": 1,
+    "previews": [
+      {
+        "id": "pixel_burst",
+        "fps": 59.8732682489029,
+        "chain": 2
+      },
+      {
+        "id": "type_keys",
+        "fps": 59.8732682489029,
+        "chain": 2
+      },
+      {
+        "id": "office_desk",
+        "fps": 59.8732682489029,
+        "chain": 2
+      },
+      {
+        "id": "firework_burst",
+        "fps": 59.8732682489029,
+        "chain": 3
+      }
+    ]
+  }
+}
