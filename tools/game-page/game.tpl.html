@@ -4387,14 +4387,16 @@ function afterGuide() {
 // Reads today's offline() reply (paid) and, when the balance core lands, basePaid/bonusPaid/offlineBonus/EX fields.
 const hm = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60); if (h >= 48) return $t('days', Math.floor(h / 24)); return h ? $t('h', h, m % 60 ? ' ' + (m % 60) + $t('min_suffix') : '') : $t('m', m); };
 function showReturn(o, awayMs) {
-  const retN = +(localStorage.getItem('retN') || 0) + 1; localStorage.setItem('retN', retN);
+  const receivedP = L(o.paid) > -Infinity;
+  const retN = +(localStorage.getItem('retN') || 0) + (receivedP ? 1 : 0);
+  if (receivedP) localStorage.setItem('retN', retN);
   const el = $('ret'), b = o.offlineBonus || {}, cap = o.offlineCapMs || 43200000, base = o.baseOfflineCapMs || cap, exMs = o.exExtraEligibleMs || 0;
   const away = awayMs || o.awayMs || cap, over = Math.max(0, away - cap), total = Math.max(cap, away);
   const pct = v => (v / total * 100).toFixed(2) + '%';
   const rows = [[$t('base_payout'), `${hm(Math.min(away, base))}`, shortOf(o.basePaid || o.paid, o.basePaidShort || o.paidShort), '']];
   if (exMs) rows.push([$t('ex_extra_counted'), hm(exMs), o.exExtraPShort || '0', '<i class="cap ex">EX</i>']);
   if (o.bonusPaid && o.bonusPaid !== '0') rows.push([b.ultraActive ? $t('ultra_bonus') : b.passActive ? $t('pass_bonus') : $t('ad_bonus'), `+${((b.multiplierPermille || 1700) - 1000) / 10}%`, o.bonusPaidShort, `<i class="cap bon">${b.ultraActive ? $t('ultra') : b.passActive ? $t('pass') : $t('ad')}</i>`]);
-  const receivedP = L(o.paid) > -Infinity, adOffer = receivedP && !b.rewardActive;
+  const adOffer = receivedP && !b.rewardActive;
   el.dataset.paid = String(o.paid || '0');
   el.innerHTML = `<div class="card"><div class="top">${IC.clock.replace('<svg ', '<svg class="hd-ic" ')}<div><span class="l">${$t('while_you_were_away')}</span><b>${hm(away)}</b></div></div>
     <div class="amt"><span class="v t-gold" id="ret-v">+0</span><span class="u">P</span></div>
@@ -4409,7 +4411,10 @@ function showReturn(o, awayMs) {
   el.classList.add('on'); fitLines(el);
   const to = L(o.paid), t0 = performance.now(), v = $('ret-v');
   if (receivedP) (function tick() { const k = Math.min(1, (performance.now() - t0) / 1100), e = 1 - Math.pow(1 - k, 3); v.textContent = '+' + (k < 1 ? fmtL(lerpL(-1, to, e)) : shortOf(o.paid, o.paidShort)); if (k < 1 && el.classList.contains('on')) requestAnimationFrame(tick); })();
-  const close = () => el.classList.remove('on');
+  const close = () => {
+    if (!receivedP) localStorage.setItem('offline-zero-explained', '1');
+    el.classList.remove('on');
+  };
   $('ret-ok').onclick = () => { close(); sfx.snap(); };
   // the ad network confirms the reward first (GameBridge keeps its ad- id), then the core pays it once
   if ($('ret-ad')) $('ret-ad').onclick = async () => {
@@ -5056,8 +5061,9 @@ window.onOffline = o => {
   track('offline_paid', { away_ms: o.awayMs || 0, eligible_ms: o.eligibleMs ?? o.awayMs ?? 0, paid_log10: lg(o.paid || '0'), bonus_bp: o.bonusBp || 0 });
   economyAdd(o);
   applyState(o.state); reconcile(o.state);
-  if (L(o.paid) > -Infinity) { animateWalletTo(L(o.state.wallet)); phone('ui.bonus', .4); }
-  showReturn(o, o.awayMs);
+  const receivedP = L(o.paid) > -Infinity;
+  if (receivedP) { animateWalletTo(L(o.state.wallet)); phone('ui.bonus', .4); }
+  if (receivedP || !localStorage.getItem('offline-zero-explained')) showReturn(o, o.awayMs);
 };
 window.onOfflineReady = () => {
   if (document.hidden) return;
