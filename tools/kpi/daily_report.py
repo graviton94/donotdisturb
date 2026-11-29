@@ -25,7 +25,7 @@ def inline(value):
 def failure_reason(error):
     # Only fixed labels are written. BigQuery diagnostics may include project or row details.
     if isinstance(error, subprocess.CalledProcessError):
-        detail = (error.stderr or "").lower()
+        detail = ((error.stderr or "") + "\n" + (error.stdout or "")).lower()
         if "bigquery.jobs.create" in detail:
             return "프로젝트 BigQuery 작업 권한 필요"
         if any(word in detail for word in ("bigquery.tables.getdata", "access denied", "permission denied")):
@@ -36,6 +36,10 @@ def failure_reason(error):
             return "쿼리 바이트 한도 초과"
         if "not found" in detail:
             return "데이터 세트 또는 일별 테이블 없음"
+        if "unknown command line flag" in detail or "unrecognized flag" in detail:
+            return "BigQuery 명령 옵션 오류"
+        if "syntax error" in detail or "unrecognized name" in detail or "no matching signature" in detail:
+            return "GoogleSQL 검사 오류"
     return type(error).__name__
 
 
