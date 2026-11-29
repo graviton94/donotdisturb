@@ -318,4 +318,8 @@ async function run() {
 }
 
 // Disconnect Playwright without issuing Browser.close to the WebView.
-run().then(() => process.exit(0), error => { console.error(`${stage}: ${error.message}`); console.error(error); process.exit(1); });
+run().then(() => process.exit(0), error => {
+  console.log(`::error::Balance fixture failed at ${stage} (${error.name})`);
+  console.error(error);
+  process.exit(1);
+});

@@ -92,6 +92,7 @@ async function run() {
           target: bounds && [bounds.x, bounds.y, bounds.width, bounds.height].map(Math.round),
           hit: hit?.id || hit?.tagName || '',
           safeArea: getComputedStyle(node('boot')).height,
+          insetSupported: CSS.supports('inset', '0'),
         };
       }, selector);
       const js = errors.map(m => m.match(/^(?:Cannot access '\w+' before initialization|Cannot read properties of (?:null|undefined)|\w+ is not defined)/)?.[0] || 'pageerror').slice(0, 4);
