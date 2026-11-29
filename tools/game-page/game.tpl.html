@@ -894,7 +894,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-speed{top:5px;left:19%;background:var(--m-primary-c);color:var(--m-on-primary-c)}
 #stage-goal{top:5.3%;right:9px;max-width:43%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage-goal.ready{background:var(--m-primary-c);color:var(--m-on-primary-c);border-color:currentColor}
-#stage-footer{bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:6px 16px;min-height:32px;touch-action:none}
+#stage-footer{bottom:40px;bottom:calc(40px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:6px 16px;min-height:32px;touch-action:none}
 #ftue-next{bottom:calc(59px + env(safe-area-inset-bottom,0px));left:12px;right:12px;min-height:35px;padding:6px 14px;text-align:center;background:var(--m-primary-c);color:var(--m-on-primary-c);z-index:66}
 #sheet-guide:not(:empty),#shade-guide:not(:empty){padding:4px 12px 6px;flex:none}
 #sheet-guide #ftue-next,#shade-guide #ftue-next{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:100%;z-index:auto}
@@ -2967,7 +2967,7 @@ function closeAll() {
   scrimEl.classList.remove('exchange-scrim');
   armSync = false; shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; ftue('closed'); updateGuideStrip();
 }
-// A tap that opens a panel (top tiles open on release, the footer on press) is followed by the phone's own
+// A tap that opens a panel on release is followed by the phone's own
 // "click" for the same touch, which lands on the scrim that just appeared and closed the panel again.
 let scrimArmedAt = 0;
 const armScrim = () => { scrimArmedAt = performance.now() + 450; };

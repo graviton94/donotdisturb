@@ -408,22 +408,36 @@ class GameBridge(private val context: Context) {
         runCatching { v.vibrate(if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(timings, amps, -1) else VibrationEffect.createWaveform(timings, -1)) }
     }
 
-    /** On return: pay the time away (clock-tamper safe) and claim the daily attendance; null when nothing to show. */
-    fun resume(): String? = synchronized(lock) {
+    private var inForeground = false
+
+    /** On return: pay from the last departure, even if a background callback saved the game. */
+    fun resume(settle: Boolean = true): String? = synchronized(lock) {
         val lastWall = prefs.getLong("wall", 0L)
-        if (lastWall <= 0) { save(); return null }
-        val away = AwayClock.awayMs(lastWall, now(), prefs.getLong("elapsed", 0L), SystemClock.elapsedRealtime(), sameBoot = prefs.getInt("boot", -2) == bootCount())
-        if (away < 60_000) return null
-        val out = session.offline(away, now())
+        val wall = now()
+        val elapsed = SystemClock.elapsedRealtime()
+        val boot = bootCount()
+        val away = if (lastWall <= 0 || inForeground || !settle) 0L else
+            AwayClock.awayMs(lastWall, wall, prefs.getLong("elapsed", 0L), elapsed, sameBoot = prefs.getInt("boot", -2) == boot)
+        inForeground = true
+        if (away >= 60_000) session.offline(away, wall).also { save() }
+        else { recordDepartureClock(wall, elapsed, boot); null }
+    }
+
+    fun pause() = synchronized(lock) {
+        recordDepartureClock()
+        inForeground = false
         save()
-        out
     }
 
     fun save() = synchronized(lock) {
         val tmp = File(saveFile.path + ".tmp")
         tmp.writeText(session.save())
         tmp.renameTo(saveFile)
-        prefs.edit().putLong("wall", now()).putLong("elapsed", SystemClock.elapsedRealtime()).putInt("boot", bootCount()).apply()
+        if (inForeground) recordDepartureClock()
+    }
+
+    private fun recordDepartureClock(wall: Long = now(), elapsed: Long = SystemClock.elapsedRealtime(), boot: Int = bootCount()) {
+        prefs.edit().putLong("wall", wall).putLong("elapsed", elapsed).putInt("boot", boot).apply()
     }
 
     private fun bootCount() = runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT) }.getOrDefault(-1)

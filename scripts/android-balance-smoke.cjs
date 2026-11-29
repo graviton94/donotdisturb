@@ -97,27 +97,17 @@ async function run() {
   };
   const open = async kind => {
     checkpointStage(`open ${kind}`);
-    if (await page.locator('#sheet.open').count()) {  // same in-page press for the sheet's close button
-      await page.evaluate(() => document.getElementById('sheet-x').click());
-      await page.locator('#shade.open').waitFor();
-    }
-    else if (!(await page.locator('#shade.open').count())) {
-      // after a relaunch the board can still be settling (offline card, boot fade): retry the pull a few times
-      for (let i = 0; i < 4 && !(await page.locator('#shade.open').count()); i++) {
-        if (i) await page.waitForTimeout(1200);
-        await page.evaluate(() => { const ok = document.querySelector('#ret.on #ret-ok'); if (ok) ok.click(); });
-        const b = await page.locator('#stage').boundingBox();
-        const x = b.x + b.width / 2;
-        await drag(x, b.y + b.height * .145, x, b.y + b.height * .36);
-        await page.waitForTimeout(600);
-      }
-    }
-    // press the tile from inside the page: through the remote WebView a tile low in the shade can read as
-    // off-viewport or unstable while the shade settles, and the pointer click then times out
-    await page.locator('#shade.open').locator(`[data-k="${kind}"]`).waitFor({ state: 'attached' });
-    await page.waitForTimeout(450);
-    await page.evaluate(k => document.querySelector(`#shade.open [data-k="${k}"]`).click(), kind);
-    await page.locator('#sheet.open').waitFor();
+    await page.evaluate(() => {
+      document.querySelector('#ret.on #ret-ok')?.click();
+      if (document.querySelector('#sheet.open')) document.getElementById('sheet-x').click();
+      else if (!document.querySelector('#shade.open')) document.getElementById('stage-footer').click();
+    });
+    checkpointStage(`wait for ${kind} tile`);
+    await until(() => page.evaluate(k => !!document.querySelector(`#shade.open [data-k="${k}"]`), kind),
+      `Shade did not expose the ${kind} tile`);
+    await press(page.locator(`#shade.open [data-k="${kind}"]`));
+    await until(() => page.evaluate(k => document.querySelector('#sheet.open')?.dataset.kind === k, kind),
+      `Sheet ${kind} did not open after pressing its tile`);
   };
   // The seeded billing fixture tests the actual page handlers without waiting for animations to stop.
   // The clean-install job separately sends Android touch events to verify hit targets.
@@ -294,6 +284,16 @@ async function run() {
         'The emulator pass scenario is for debug transactions');
     }
     await open('pass');
+    const freeInterval = (await api('snapshot')).autoIntervalMs;
+    await pay(act('buyPass').and(attr('data-kind', 'Turbo')), 33000);
+    await until(async () => (await bm()).activeSpeedPass?.id === 'Turbo', 'The debug Turbo purchase was not granted');
+    const turbo = (await bm()).activeSpeedPass;
+    assert.equal(turbo.speedPermille, 3500);
+    assert.equal(turbo.dataDaily, 60);
+    assert.ok(turbo.todayData > 0 && turbo.todayData <= turbo.dataDaily);
+    assert.ok((await api('snapshot')).autoIntervalMs < freeInterval);
+    await shot('11-turbo-granted');
+    await until(() => page.evaluate(() => !document.querySelector('#acquisition.on')), 'Turbo acquisition did not close');
     await pay(act('buyPass').and(attr('data-kind', 'Ultra')), 99000);
     await until(async () => (await bm()).activeSpeedPass?.id === 'Ultra', 'The debug Ultra purchase was not granted');
     const ultra = (await bm()).offlineBonus;
@@ -304,7 +304,7 @@ async function run() {
     const status = (await bm()).activeSpeedPass;
     assert.equal(status.id, 'Ultra');
     assert.equal(status.speedPermille, 8000);
-    assert.ok(status.leftMs > 0 && status.leftMs <= 30 * 86_400_000);
+    assert.ok(status.leftMs > turbo.leftMs && status.leftMs <= 60 * 86_400_000);
     assert.ok(status.todayData > 0 && status.todayData <= status.dataDaily);
     assert.equal((await api('snapshot')).activeSpeedPass.id, status.id);
     await page.locator('#stage-speed:not([hidden])').waitFor();
@@ -313,10 +313,10 @@ async function run() {
     await press(page.locator('#stage-speed'));
     await page.locator('#sheet.open .speed-benefits').waitFor();
     assert.match(await page.locator('#sheet.open .speed-benefits').innerText(), /×8/);
-    await shot('11-active-speed-benefits');
+    await shot('12-active-speed-benefits');
     await close();
     fs.writeFileSync(path.join(output, 'offline-bonus-api.json'),
-      JSON.stringify({ initial, ad, pass, ultra }, null, 2));
+      JSON.stringify({ initial, ad, pass, turbo, ultra }, null, 2));
   }
 
   if (errors.length) throw new Error(`WebView errors: ${errors.join(' | ')}`);

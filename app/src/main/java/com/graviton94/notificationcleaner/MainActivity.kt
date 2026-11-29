@@ -110,8 +110,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         web.onResume()
         bridge.billing?.restore()  // payments that finished while we were away (pending methods, other device)
-        if (bridge.isSigningIn) return  // back from KakaoTalk / the Google sheet: not an offline return
-        bridge.resume()?.let { result ->
+        bridge.resume(settle = !bridge.isSigningIn)?.let { result ->
             bridge.enqueueOffline(result)
             web.evaluateJavascript("window.onOfflineReady && window.onOfflineReady()", null)
         }
@@ -125,7 +124,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() { web.removeCallbacks(backupTick); super.onStop() }
 
     override fun onPause() {
-        bridge.save()
+        bridge.pause()
         bridge.backup()
         web.onPause()
         super.onPause()

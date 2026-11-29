@@ -21,8 +21,20 @@ async function run() {
     const page = browser.contexts().flatMap(ctx => ctx.pages()).find(p => p.url().includes('/assets/game/index.html'));
     assert.ok(page, 'Android game WebView was not found');
     const errors = [];
+    const touchEvents = [];
     page.setDefaultTimeout(12_000);
     page.on('pageerror', e => errors.push(e.message));
+    page.on('console', msg => {
+      if (msg.text().startsWith('fresh-input ')) touchEvents.push(msg.text().slice(12));
+      if (touchEvents.length > 18) touchEvents.shift();
+    });
+    await page.evaluate(() => {
+      for (const name of ['pointerdown', 'pointerup', 'pointercancel']) {
+        document.addEventListener(name, e => {
+          console.debug(`fresh-input ${e.type} ${e.target.id || e.target.tagName} ${e.clientX},${e.clientY}`);
+        }, { capture: true, passive: true });
+      }
+    });
     const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
     const x = css => String(Math.round(css * w / viewport.width));
     const y = css => String(Math.round(css * h / viewport.height));
@@ -70,12 +82,13 @@ async function run() {
       return { focus: focus || 'unknown', display: display || 'unknown' };
     };
     async function foregroundGame() {
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < 4; attempt++) {
         if (focusStatus().focus === appPackage) return;
         // The isolated emulator can open the launcher assistant while Android is waking up.
+        adb('shell', 'cmd', 'statusbar', 'collapse');
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
         adb('shell', 'am', 'start', '-W', '-n', activity);
-        await pause(900);
+        await pause(1500);
       }
       const status = focusStatus();
       assert.equal(status.focus, appPackage, 'Cannot bring the game to the foreground: ' + JSON.stringify(status));
@@ -146,6 +159,7 @@ async function run() {
       log({ check: description, ok });
       if (!ok) failures.push(description);
       console.log(`::${ok ? 'notice' : 'error'}::Fresh touch ${description}`);
+      if (!ok) log({ screenFocus: focusStatus(), touchEvents: [...touchEvents] });
     }
     function dragBoard(stage, fromX, fromY, toX, toY) {
       swipe(stage.x + stage.width * fromX, stage.y + stage.height * fromY,
@@ -241,7 +255,7 @@ async function run() {
         milestone.downPull = await waitFor(async () => (await screen()).shade);
         check(milestone.downPull, 'pulling down opens the shade while onboarding is active');
         if (milestone.downPull) { back(); await pause(400); }
-      } else if (strict && t > 20 && !testedFooter) {
+      } else if (strict && t > 20 && !testedFooter && await button('#stage-footer')) {
         testedFooter = true;
         const pressed = await tapButton('#stage-footer');
         milestone.footerTap = pressed && await waitFor(async () => (await screen()).shade);
@@ -262,11 +276,16 @@ async function run() {
         testedOffline = true;
         const wallet = BigInt(now.wallet);
         adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
+        await waitFor(async () => focusStatus().focus !== appPackage);
+        log({ action: 'left the game', ...focusStatus(), wallet: String(wallet) });
         await pause(65_000);
         adb('shell', 'am', 'start', '-W', '-n', activity);
         await foregroundGame();
         const visible = await waitFor(async () => (await screen()).modal === 'ret', 10_000);
-        milestone.offlinePaid = visible && BigInt((await read('snapshot')).wallet) >= wallet;
+        const returned = await read('snapshot');
+        const payout = visible ? await page.locator('#ret-v').textContent() : '';
+        log({ action: 'returned to game', ...focusStatus(), payout, wallet: String(returned.wallet) });
+        milestone.offlinePaid = visible && BigInt(returned.wallet) > wallet;
         check(milestone.offlinePaid, 'real return shows the awarded offline payout for a 65-second absence');
         if (visible) snap('offline-first-return');
       } else if (strict && !milestone.firstApp && !goalTried && await tapButton('#stage-goal.ready')) {
