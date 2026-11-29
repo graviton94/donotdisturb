@@ -150,7 +150,7 @@ async function run() {
     assert.equal(await page.evaluate(() => !!window.__dbg), false);
     console.log('::notice::Fresh touch passed title and intro on an empty save');
     const started = Date.now(), expires = started + Number(minutes) * 60_000;
-    const trace = [], failures = [], milestone = { firstApp: false, firstUpgrade: false, bulkUpgrade: false, guide: false, upSwipe: null, calledOut: 0, downPull: false, footerTap: false, energyHelp: false, goalPurchase: false, offlineExplanation: false, offlinePaid: false };
+    const trace = [], failures = [], milestone = { firstApp: false, firstUpgrade: false, bulkUpgrade: false, guide: false, upSwipe: null, calledOut: 0, downPull: false, footerTap: false, energyHelp: false, goalPurchase: false, offlineExplanation: false, offlineReturn: false };
     let turn = 0, frames = -1, lastPhase = -1, lastStep = 0, lastBulkCheck = 0, lastMenu = 0, initialApps = null;
     const log = value => {
       const row = { seconds: Math.round((Date.now() - started) / 1000), ...value };
@@ -219,9 +219,10 @@ async function run() {
         } else if (kind === 'up' && !milestone.firstUpgrade) {
           const upPanel = await panelState(), prior = levels(upPanel);
           if (await tapButton('#sheet-b [data-act=upgradeN][data-id]:not([data-id=""]):not([disabled])')) {
-            await pause(1050);
-            const current = levels(await panelState());
-            milestone.firstUpgrade = Object.keys(prior).some(id => current[id] > prior[id]);
+            milestone.firstUpgrade = await waitFor(async () => {
+              const current = levels(await panelState());
+              return Object.keys(prior).some(id => current[id] > prior[id]);
+            }, 6_000);
             check(milestone.firstUpgrade, 'individual upgrade changes app level');
           } else {
             if (upPanel.upgradeAll.canBuy) log({ action: 'cannot reach an affordable upgrade', screenFocus: focusStatus(), touchEvents: [...touchEvents] });
@@ -233,9 +234,10 @@ async function run() {
           const target = await button('#sheet-b [data-n=all]');
           if (target && !target.disabled) {
             tap(target.px, target.py);
-            await pause(700);
-            const after = levels(await panelState());
-            milestone.bulkUpgrade = Object.keys(before).some(id => after[id] > before[id]);
+            milestone.bulkUpgrade = await waitFor(async () => {
+              const after = levels(await panelState());
+              return Object.keys(before).some(id => after[id] > before[id]);
+            }, 6_000);
             check(milestone.bulkUpgrade, 'upgrade all raises at least one app level');
           } else if (target && strict) {
             check(await page.locator('[data-upgrade-shortfall]').isVisible(), 'unaffordable upgrade all shows the remaining P');
@@ -291,15 +293,21 @@ async function run() {
         await foregroundGame();
         const visible = await waitFor(async () => (await screen()).modal === 'ret', 10_000);
         const returned = await read('snapshot');
-        const payout = visible ? await page.locator('#ret-v').textContent() : '';
-        log({ action: 'returned to game', ...focusStatus(), payout, wallet: String(returned.wallet) });
-        console.log(`::notice::Fresh touch return wallet ${wallet} → ${returned.wallet}, card ${visible ? 'visible' : 'missing'}`);
+        const card = visible ? await page.evaluate(() => {
+          const panel = document.getElementById('ret');
+          return { paid: panel.dataset.paid, zeroHelp: !!panel.querySelector('[data-offline-no-p]'), ad: !!panel.querySelector('#ret-ad') };
+        }) : null;
+        log({ action: 'returned to game', ...focusStatus(), card, wallet: String(returned.wallet) });
+        console.log(`::notice::Fresh touch return wallet ${wallet} → ${returned.wallet}, card ${card ? 'shows ' + card.paid + ' P' : 'missing'}`);
         const bridgeTrace = adb('logcat', '-d', '-s', 'OfflineReturn:D').toString().split('\n')
           .map(line => line.split('OfflineReturn: ').at(-1)).filter(line => /^(?:Settled |WebView read settlement)/.test(line));
         log({ action: 'offline bridge', trace: bridgeTrace });
         if (bridgeTrace.length) console.log('::notice::Fresh touch offline bridge ' + bridgeTrace.slice(-4).join(' | '));
-        milestone.offlinePaid = visible && BigInt(returned.wallet) > wallet;
-        check(milestone.offlinePaid, 'real return shows the awarded offline payout for a 65-second absence');
+        const settlement = bridgeTrace.map(line => line.match(/^Settled (\d+)ms, paid (.+)$/)).filter(Boolean).at(-1);
+        const exact = visible && settlement && Number(settlement[1]) >= 60_000 && await waitFor(async () =>
+          (await page.locator('#ret-v').textContent()) === '+' + settlement[2], 4000);
+        milestone.offlineReturn = !!exact && card?.paid !== undefined && (card.paid === '0' ? card.zeroHelp && !card.ad : BigInt(returned.wallet) >= wallet + BigInt(card.paid));
+        check(milestone.offlineReturn, 'real return after 65 seconds shows the actual offline amount and explains a zero payout');
         if (visible) snap('offline-first-return');
       } else if (strict && !milestone.firstApp && !goalTried && await tapButton('#stage-goal.ready')) {
         goalTried = true;
@@ -331,8 +339,8 @@ async function run() {
     if (strict) {
       console.log('::notice::Fresh touch summary ' + JSON.stringify(milestone));
       assert.ok(milestone.guide && milestone.firstApp && milestone.firstUpgrade && milestone.bulkUpgrade &&
-        milestone.goalPurchase && milestone.downPull && milestone.footerTap && !milestone.upSwipe &&
-        milestone.energyHelp && milestone.offlineExplanation && milestone.offlinePaid, JSON.stringify(milestone));
+        milestone.goalPurchase && milestone.downPull && milestone.footerTap && milestone.upSwipe === false &&
+        milestone.energyHelp && milestone.offlineExplanation && milestone.offlineReturn, JSON.stringify(milestone));
       assert.ok(milestone.calledOut > 0, 'The first fifteen minutes showed no next action');
       assert.deepEqual(failures, [], 'visible touch regressions');
     }

@@ -282,6 +282,7 @@
  "notifications": "Notifications",
  "now": "now",
  "offline_cap_note": "⚠ Anything past the {0} cap isn't paid out",
+ "offline_nothing_yet": "No P was earned this time. The payout uses your recent income and time away.",
  "ok": "OK",
  "on_a_new_best": "{0} on a new best",
  "on_completion": "On completion {0}",
