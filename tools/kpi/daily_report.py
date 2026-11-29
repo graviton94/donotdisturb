@@ -59,7 +59,8 @@ def report(dataset, launch, location, bytes_limit, today, cli="bq"):
             command.append(f"--parameter=launch_day:DATE:{launch}")
         try:
             result = subprocess.run(command, input=statement, text=True, capture_output=True, check=True, timeout=240)
-            rows = json.loads(result.stdout)
+            output = result.stdout.strip()
+            rows = json.loads(output) if output else []
             if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
                 raise ValueError("expected BigQuery JSON rows")
         except (OSError, subprocess.SubprocessError, ValueError) as error:
@@ -67,6 +68,8 @@ def report(dataset, launch, location, bytes_limit, today, cli="bq"):
             lines.append(f"- **실행 실패** `{query.stem}` ({failure_reason(error)})")
             failures += 1
             continue
+        if not rows:
+            lines.append(f"- **표본 없음** `{query.stem}`")
         for row in rows:
             matches = alerts(row)
             if not matches:

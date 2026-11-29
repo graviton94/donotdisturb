@@ -9,7 +9,7 @@ WITH grants AS (
     AND app_info.id = 'io.github.graviton94.donotdisturb' AND platform = 'ANDROID'
     AND event_name = 'purchase_granted'
 )
-SELECT product, COUNTIF(outcome = 'granted') AS granted, COUNTIF(outcome = 'refused') AS refused
-FROM grants
-WHERE product IN ('Turbo', 'Ultra')
-GROUP BY product
+SELECT pass_type AS product, COUNTIF(outcome = 'granted') AS granted, COUNTIF(outcome = 'refused') AS refused
+FROM UNNEST(['Turbo', 'Ultra']) AS pass_type
+LEFT JOIN grants ON grants.product = pass_type
+GROUP BY pass_type
