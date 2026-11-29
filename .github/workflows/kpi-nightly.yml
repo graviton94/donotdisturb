@@ -12,7 +12,7 @@ concurrency:
   group: balance-kpi
 jobs:
   report:
-    if: github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/ccr-balance-port' && github.event_name == 'push')
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ccr-balance-port'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
