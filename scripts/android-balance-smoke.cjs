@@ -119,13 +119,20 @@ async function run() {
     await page.evaluate(k => document.querySelector(`#shade.open [data-k="${k}"]`).click(), kind);
     await page.locator('#sheet.open').waitFor();
   };
+  // The seeded billing fixture tests the actual page handlers without waiting for animations to stop.
+  // The clean-install job separately sends Android touch events to verify hit targets.
+  const press = async button => {
+    await button.waitFor({ state: 'attached' });
+    assert.equal(await button.isDisabled(), false);
+    await button.evaluate(el => el.click());
+  };
   const pay = async (button, text, approve = true) => {
     checkpointStage(`confirm ${text} (${approve ? 'accept' : 'cancel'})`);
-    await button.click();
+    await press(button);
     await page.locator('#cf.on').waitFor();
     const confirmation = (await page.locator('#cf-p').innerText()).match(/[0-9][0-9,]*/)?.[0].replaceAll(',', '');
     assert.equal(confirmation, String(text));
-    await page.locator(approve ? '#cf-ok' : '#cf-no').click();
+    await press(page.locator(approve ? '#cf-ok' : '#cf-no'));
     await page.locator('#cf.on').waitFor({ state: 'hidden' });
   };
   const waitData = expected => until(async () => (await bm()).data === expected, 'Unexpected data balance');
@@ -201,7 +208,7 @@ async function run() {
     await shot('04-data-item');
 
     await open('premium');
-    await premium('alarm').click(); // Voucher payment.
+    await press(premium('alarm')); // Voucher payment.
     await until(async () => (await bm()).premium.find(a => a.id === 'alarm').stars === 1, 'Voucher did not grant a star');
     const preStar = await bm();
     const memo = preStar.premium.find(a => a.id === 'memo');
@@ -246,10 +253,10 @@ async function run() {
     await shot('08-relaunch');
     await open('reset');
     const pre = await progress();
-    await act('reset').click();
+    await press(act('reset'));
     // the armed label follows the device language (the CI emulator is English)
     await page.getByRole('button', { name: /정말 초기화할까요|Really reset/ }).waitFor();
-    await act('reset').click();
+    await press(act('reset'));
     await until(async () => (await panel()).resets === pre.resets + 1, 'Factory reset did not pay');
     const post = await progress();
     assert.ok(post.files > pre.files);
@@ -303,7 +310,7 @@ async function run() {
     await page.locator('#stage-speed:not([hidden])').waitFor();
     await page.locator('#acquisition.on').waitFor({ state: 'hidden' });
     await close();
-    await page.locator('#stage-speed').click();
+    await press(page.locator('#stage-speed'));
     await page.locator('#sheet.open .speed-benefits').waitFor();
     assert.match(await page.locator('#sheet.open .speed-benefits').innerText(), /×8/);
     await shot('11-active-speed-benefits');

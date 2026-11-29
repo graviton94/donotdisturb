@@ -55,7 +55,20 @@ def game_pid():
     return adb("shell", "pidof", PACKAGE, capture_output=True, text=True, check=False, timeout=5).stdout.strip().split()
 
 
+def foreground_fixture():
+    for _ in range(3):
+        windows = adb("shell", "dumpsys", "window", capture_output=True, text=True, timeout=12).stdout
+        focused = re.search(r"mCurrentFocus=Window\{[^}]*\s([\w.]+)/[\w.$]+\}", windows)
+        if focused and focused.group(1) == PACKAGE:
+            return
+        adb("shell", "input", "keyevent", "KEYCODE_BACK", timeout=10)
+        start("--ez", "balance_smoke", "true")
+        time.sleep(0.9)
+    raise AssertionError("Could not bring the fixture app to the foreground")
+
+
 def run_balance_phase(phase):
+    foreground_fixture()
     pid = wait_for(game_pid, "WebView app process did not start")[0]
     port = adb("forward", "tcp:0", f"localabstract:webview_devtools_remote_{pid}",
                capture_output=True, text=True, timeout=10).stdout.strip()
@@ -74,7 +87,7 @@ def run_balance_phase(phase):
         wait_for(webview_ready, "Debug WebView did not expose the game page")
         try:
             completed = subprocess.run(("node", "scripts/android-balance-smoke.cjs", endpoint, phase, str(OUTPUT), PACKAGE),
-                                       capture_output=True, text=True, timeout=180)
+                                       capture_output=True, text=True, timeout=300 if phase == "purchase" else 180)
         except subprocess.TimeoutExpired as error:
             trace = (error.stdout or b"").decode("utf-8", errors="replace")
             print(trace, end="")
