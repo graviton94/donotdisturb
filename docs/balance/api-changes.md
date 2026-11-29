@@ -488,6 +488,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 | `bm()` | `activeSpeedPass` + `dataDaily,dailyGranted,todayData?,extraFiles,extraFilesShort,recentRateP,recentRatePShort` | 내 혜택의 표시값이다. `todayData`는 그날 실제 지급된 양이다. 구버전 저장처럼 금액이 없으면 `dailyGranted`로 수령 여부를 표시한다. `recentRateP`는 최근 분당 관측 수입을 60으로 나눈 값이다. |
 | `bm()` | `passTodayData` | 월간 포함 당일 실제 패스 데이터 지급량이다. 같은 UTC 날짜에 지급된 기록이 있어야 들어온다. |
 | Android 결제 브리지 | `{ok:false,reason:"billing_required",state:{…}}` | Play가 준비된 뒤 웹의 옛 결제 경로가 호출됐을 때 반환한다. 웹은 상품 연결 상태를 읽어 다음 터치에서 Play 결제를 연다. |
+| Android 복귀 브리지 | `takeOffline()` | 화면이 준비되기 전에 계산한 기존 복귀 정산 JSON을 한 번 꺼낸다. 보류한 응답이 없으면 빈 문자열이다. 지금까지의 `offline()` 필드와 정산식은 유지한다. |
 
 예시 `snapshot()` 일부
 
