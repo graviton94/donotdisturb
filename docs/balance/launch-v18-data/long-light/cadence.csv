@@ -1,0 +1,9 @@
+profile,seed,day,kind,pairs,p50_active_minutes,p90_active_minutes
+Free,1,84,reset,15,15.0,84.0
+Free,1,84,sync,1,270.0,270.0
+Free,1,168,reset,21,15.0,30.0
+Free,1,168,sync,7,60.0,60.0
+Free,1,365,reset,21,15.0,30.0
+Free,1,365,sync,7,60.0,60.0
+Free,1,1095,reset,21,15.0,30.0
+Free,1,1095,sync,7,60.0,60.0

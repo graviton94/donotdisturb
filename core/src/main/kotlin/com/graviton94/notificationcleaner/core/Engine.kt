@@ -8,6 +8,9 @@ import kotlinx.serialization.UseSerializers
 import java.math.BigInteger
 import java.math.BigInteger.ZERO
 
+internal fun BigInteger.legacyPrestige(): Long = min(BigInteger.valueOf(Long.MAX_VALUE)).toLong()
+internal fun BigInteger.widePrestige(): BigInteger? = takeIf { it > BigInteger.valueOf(Long.MAX_VALUE) }
+
 enum class RowKind { App, Wild, Spam, Call, Event, Alert }
 
 /** System alerts (rules v3.1): they never merge; leaving them costs something, swiping them helps. */
@@ -48,7 +51,12 @@ data class Backup(
     val cloud: Cloud = Cloud(),
     /** Highest level earned before the app unlock gates moved in rules v5. */
     val legacyAppUnlockLevel: Int = 0,
+    val filesWide: BigInteger? = null,
+    val lifetimeWide: BigInteger? = null,
 ) {
+    val filesExact: BigInteger get() = filesWide ?: BigInteger.valueOf(files)
+    val lifetimeExact: BigInteger get() = lifetimeWide ?: BigInteger.valueOf(lifetime)
+
     fun lv(item: BackupItem): Int = items[item] ?: 0
 }
 
@@ -66,7 +74,14 @@ data class Cloud(
     val packResets: Int = 0,
     /** Credits, premium stars, ads and passes: permanent, survives everything (Monetization.kt). */
     val account: Account = Account(),
+    val gbWide: BigInteger? = null,
+    val lifetimeWide: BigInteger? = null,
+    val bestCycleFilesWide: BigInteger? = null,
 ) {
+    val gbExact: BigInteger get() = gbWide ?: BigInteger.valueOf(gb)
+    val lifetimeExact: BigInteger get() = lifetimeWide ?: BigInteger.valueOf(lifetime)
+    val bestCycleFilesExact: BigInteger get() = bestCycleFilesWide ?: BigInteger.valueOf(bestCycleFiles)
+
     fun lv(item: CloudItem): Int = items[item] ?: 0
 }
 
@@ -150,6 +165,9 @@ data class GameState(
     val whyStacks: Int = 0,
     /** First-run price cohort locked at entry. Null is the default price. */
     val openingUpgradeScalePermille: Int? = null,
+    val runActiveMs: Long = 0,
+    val cycleActiveMs: Long = 0,
+    val lastActiveSwipeAt: Long = -1,
 ) {
     fun assist(a: Assist): Int = assists[a] ?: 0
 }
@@ -271,7 +289,6 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     }.let { base -> maxOf(base * 1_000 / speedPermille(s, now), minOf(base, rules.minChargeMs)) }  // a thumb can't go faster than this
 
     /** [x] × [permille] / 1000 without overflowing: late-game backup files reach 10^16 and more. */
-    private fun scalePermille(x: Long, permille: Long): Long = if (permille == 1_000L) x else x / 1_000 * permille + x % 1_000 * permille / 1_000
 
     /** 속도 구독 bonus on backup files and GB, ‰. */
     fun prestigePermille(s: GameState, now: Long): Long {
@@ -315,7 +332,23 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun eventSlots(s: GameState) = rules.eventSlots(s.level, s.backup)
     fun bestTier(s: GameState) = s.active.maxOf { Catalog.app(it).tier }
     fun bestApp(s: GameState) = s.active.maxBy { Catalog.app(it).tier * 1_000 + (s.appLevels[it] ?: 1) }
-    fun backupFilesNow(s: GameState) = rules.backupFiles(s.runEarned, s.level, s.backup)
+    private fun longEconomy(s: GameState): Boolean =
+        s.account.dailyGoals != null || maxOf(s.level, s.backup.bestLevel) > 400 || s.backup.lifetimeWide != null
+
+    fun resetCadenceReady(s: GameState) =
+        longEconomy(s) && s.level >= rules.resetLevel && s.runActiveMs >= rules.lateResetMinutes * 60_000L
+
+    fun syncCadenceReady(s: GameState) =
+        longEconomy(s) && s.level >= rules.syncLevel && s.cycleActiveMs >= rules.lateSyncMinutes * 60_000L
+
+    fun backupFilesExact(s: GameState): BigInteger {
+        if (!longEconomy(s)) return BigInteger.valueOf(rules.backupFiles(s.runEarned, s.level, s.backup))
+        val record = rules.backupFilesExact(s.runEarned, s.level, s.backup)
+        val cadence = if (resetCadenceReady(s)) (s.backup.lifetimeExact / BigInteger.valueOf(5)).max(BigInteger.TEN) else ZERO
+        return record.max(cadence)
+    }
+
+    fun backupFilesNow(s: GameState) = backupFilesExact(s).legacyPrestige()
 
     /** The deck's synergy bonus % for an app's region and category (0 when alone). */
     fun synergy(s: GameState, appId: String): Pair<Int, Int> {
@@ -355,7 +388,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     private fun digits(n: BigInteger?) = if (n == null || n.signum() <= 0) 1 else n.toString().length
 
     private fun valueBase(s: GameState, app: AppDef, level: Int = s.appLevels[app.id] ?: 1): Pair<BigInteger, BigInteger> {
-        val (num, den) = rules.baseValue(app, level, s.backup)
+        val (num, den) = rules.baseValue(app, level, s.backup, taper = longEconomy(s))
         val rd = rules.regionDigitPercent * (digits(s.regionCleared[app.region]) - 1)
         val cd = rules.categoryDigitPercent * (digits(s.categoryCleared[app.category]) - 1)
         val pro = if (app.id in s.pro) BigInteger.valueOf(rules.proMultiplier) else BigInteger.ONE
@@ -469,34 +502,59 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             rng = seed, nextId = rows.size + 1L, backup = backup,
             openingUpgradeScalePermille = tuning.openingUpgradeScalePermille.takeIf { firstRun(backup) && it != 1_000 },
         )
-        return s
+        val next = GrowthProgress.rollPeriods(s, now)
+        if (!longEconomy(next)) return next
+        val funds = next.backup.lv(BackupItem.StartFunds)
+        if (funds == 0) return next
+        // Seed money has no recent swipes yet. Use the starting deck's representative direct P.
+        val startingClear = next.active.map { earn(next, it, BigInteger.TWO, 0, EarnCtx(direct = true)) }.sorted()
+        val rate = startingClear[startingClear.size / 2] * BigInteger.valueOf(60_000 / chargeMs(next, now))
+        return next.copy(wallet = rate * BigInteger.valueOf(funds.toLong() * 2))
     }
 
     /** Factory reset: converts this run into backup files. Null below the reset level. */
     fun factoryReset(s: GameState, now: Long): GameState? {
         if (s.level < rules.resetLevel) return null
-        val files = backupFilesNow(s).let { f -> if (s.backup.cloud.account.backupBoost) scalePermille(f, 10L * (100 + rules.backupBoostPercent)) else f }
-            .let { f -> scalePermille(f, prestigePermille(s, now)) }
-        // Only a reset that pays files counts toward reset-gated content; empty resets cannot farm the count.
+        val thousand = BigInteger.valueOf(1_000)
+        var paid = backupFilesExact(s)
+        if (s.account.backupBoost) paid = paid * BigInteger.valueOf(100L + rules.backupBoostPercent) / hundred
+        paid = paid * BigInteger.valueOf(prestigePermille(s, now)) / thousand
+        val files = s.backup.filesExact + paid
+        val lifetime = s.backup.lifetimeExact + paid
+        // Only a reset that pays files counts toward reset-gated content.
         return newGame(now, s.rng, s.backup.copy(
-            files = s.backup.files + files, resets = s.backup.resets + if (files > 0) 1 else 0,
-            lifetime = s.backup.lifetime + files, bestLevel = maxOf(s.backup.bestLevel, s.level),
+            files = files.legacyPrestige(), filesWide = files.widePrestige(),
+            lifetime = lifetime.legacyPrestige(), lifetimeWide = lifetime.widePrestige(),
+            resets = s.backup.resets + if (paid.signum() > 0) 1 else 0,
+            bestLevel = maxOf(s.backup.bestLevel, s.level),
             bestRunP = s.backup.bestRunP.max(s.runEarned),
             legacyAppUnlockLevel = legacyAppUnlockLevel(s),
-            cloud = s.backup.cloud.let { c -> if (files > 0 && Catalog.packs.isNotEmpty()) c.copy(packResets = c.packResets + 1) else c }
+            cloud = s.backup.cloud.let { c -> if (paid.signum() > 0 && Catalog.packs.isNotEmpty()) c.copy(packResets = c.packResets + 1) else c }
                 .let { c -> c.copy(account = s.rememberCollection().account.copy(backupBoost = false)) },
         )).copy(
             nextOverloadAt = s.nextOverloadAt, nextMajorEventAt = s.nextMajorEventAt,
             previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
+            cycleActiveMs = s.cycleActiveMs,
         )
     }
 
     /** Backup shop price after 클라우드 할인. */
-    fun backupPrice(s: GameState, item: BackupItem): Long {
+    fun backupPriceExact(s: GameState, item: BackupItem): BigInteger {
         val owned = s.backup.lv(item)
-        val price = if (item == BackupItem.EventSlot && owned == 1) rules.secondEventSlotPrice else rules.backupPrice(item, owned)
-        return maxOf(1L, price * (10 - s.backup.cloud.lv(CloudItem.Discount)) / 10)
+        if (!longEconomy(s)) {
+            val legacy = if (item == BackupItem.EventSlot && owned == 1) rules.secondEventSlotPrice else rules.backupPrice(item, owned)
+            return BigInteger.valueOf(maxOf(1L, legacy * (10 - s.backup.cloud.lv(CloudItem.Discount)) / 10))
+        }
+        val price = if (item == BackupItem.EventSlot && owned == 1) BigInteger.valueOf(rules.secondEventSlotPrice)
+            else rules.prestigePriceExact(item.base, item.growthPermille, owned)
+        return (price * BigInteger.valueOf(10L - s.backup.cloud.lv(CloudItem.Discount)) / BigInteger.TEN).max(BigInteger.ONE)
     }
+
+    fun backupPrice(s: GameState, item: BackupItem): Long = backupPriceExact(s, item).legacyPrestige()
+
+    fun cloudPriceExact(s: GameState, item: CloudItem): BigInteger =
+        if (longEconomy(s)) rules.prestigePriceExact(item.base, item.growthPermille, s.backup.cloud.lv(item))
+        else BigInteger.valueOf(rules.cloudPrice(item, s.backup.cloud.lv(item)))
 
     /** Reset count the backup shop gates on: real resets plus 백업 상점 단계 유지. */
     fun shopStage(s: GameState) = s.backup.resets + 3 * s.backup.cloud.lv(CloudItem.KeepShop)
@@ -508,21 +566,36 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         else -> 0
     }
 
-    fun backupOpen(s: GameState, item: BackupItem) = s.backup.lv(item) < backupMax(s, item) && shopStage(s) >= item.minResets
+    fun backupRepeats(s: GameState, item: BackupItem): Boolean =
+        longEconomy(s) && (item == BackupItem.Value || item == BackupItem.Offline)
+
+    fun cloudRepeats(s: GameState, item: CloudItem): Boolean =
+        longEconomy(s) && (item == CloudItem.SyncValue || item == CloudItem.CloudOffline || item == CloudItem.Compression)
+
+    fun backupOpen(s: GameState, item: BackupItem) =
+        (s.backup.lv(item) < backupMax(s, item) || backupRepeats(s, item)) && shopStage(s) >= item.minResets
 
     fun buyBackup(s: GameState, item: BackupItem): GameState {
         val owned = s.backup.lv(item)
-        val price = backupPrice(s, item)
-        if (!backupOpen(s, item) || s.backup.files < price) return s
-        return s.copy(backup = s.backup.copy(files = s.backup.files - price, items = s.backup.items + (item to owned + 1)))
+        val price = backupPriceExact(s, item)
+        if (!backupOpen(s, item) || s.backup.filesExact < price || owned == Int.MAX_VALUE) return s
+        val left = s.backup.filesExact - price
+        return s.copy(backup = s.backup.copy(files = left.legacyPrestige(), filesWide = left.widePrestige(),
+            items = s.backup.items + (item to owned + 1)))
     }
 
     /** GB a sync pays now: only what beating the best cycle adds. Includes this run's pending backup files. */
-    fun cloudGbNow(s: GameState): Long {
-        if (s.level < rules.syncLevel) return 0
-        val cycle = s.backup.lifetime + backupFilesNow(s)
-        return maxOf(0L, rules.cloudTotal(maxOf(cycle, s.backup.cloud.bestCycleFiles)) - s.backup.cloud.lifetime)
+    fun cloudGbExact(s: GameState): BigInteger {
+        if (s.level < rules.syncLevel) return ZERO
+        val cycle = s.backup.lifetimeExact + backupFilesExact(s)
+        val best = cycle.max(s.backup.cloud.bestCycleFilesExact)
+        val total = if (longEconomy(s)) rules.cloudTotalExact(best) else BigInteger.valueOf(rules.cloudTotal(best.toLong()))
+        val record = (total - s.backup.cloud.lifetimeExact).max(ZERO)
+        val cadence = if (syncCadenceReady(s)) (s.backup.cloud.lifetimeExact / BigInteger.TWO).max(BigInteger.ONE) else ZERO
+        return record.max(cadence)
     }
+
+    fun cloudGbNow(s: GameState): Long = cloudGbExact(s).legacyPrestige()
 
     /**
      * 클라우드 동기화 (2nd prestige): the run and the whole backup layer (files, shop, resets, best run) restart;
@@ -530,12 +603,17 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
      */
     fun sync(s: GameState, now: Long): GameState? {
         if (s.level < rules.syncLevel) return null
-        val gb = cloudGbNow(s)
+        val gb = cloudGbExact(s)
         val c = s.rememberCollection().backup.cloud
+        val spendable = c.gbExact + gb * BigInteger.valueOf(prestigePermille(s, now)) / BigInteger.valueOf(1_000)
+        val lifetime = c.lifetimeExact + gb
+        val best = c.bestCycleFilesExact.max(s.backup.lifetimeExact + backupFilesExact(s))
         val cloud = c.copy(
             // 속도 구독 bonus GB is spendable but not counted in lifetime, so later syncs still pay in full.
-            gb = c.gb + scalePermille(gb, prestigePermille(s, now)), syncs = c.syncs + if (gb > 0) 1 else 0, lifetime = c.lifetime + gb,
-            bestCycleFiles = maxOf(c.bestCycleFiles, s.backup.lifetime + backupFilesNow(s)),
+            gb = spendable.legacyPrestige(), gbWide = spendable.widePrestige(),
+            syncs = c.syncs + if (gb.signum() > 0) 1 else 0,
+            lifetime = lifetime.legacyPrestige(), lifetimeWide = lifetime.widePrestige(),
+            bestCycleFiles = best.legacyPrestige(), bestCycleFilesWide = best.widePrestige(),
         )
         return newGame(now, s.rng, Backup(bestLevel = maxOf(s.backup.bestLevel, s.level), cloud = cloud,
             legacyAppUnlockLevel = legacyAppUnlockLevel(s)))
@@ -549,7 +627,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun cloudOpen(s: GameState, item: CloudItem): Boolean {
         val c = s.backup.cloud
         val owned = c.lv(item)
-        if (owned >= item.max || c.syncs < item.minSyncs) return false
+        if ((owned >= item.max && !cloudRepeats(s, item)) || c.syncs < item.minSyncs) return false
         if (item.pack != null) return item.pack in Catalog.packs && owned < c.packResets / 3
         return true
     }
@@ -557,9 +635,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun buyCloud(s: GameState, item: CloudItem): GameState {
         val c = s.backup.cloud
         val owned = c.lv(item)
-        val price = rules.cloudPrice(item, owned)
-        if (!cloudOpen(s, item) || c.gb < price) return s
-        return s.copy(backup = s.backup.copy(cloud = c.copy(gb = c.gb - price, items = c.items + (item to owned + 1))))
+        val price = cloudPriceExact(s, item)
+        if (!cloudOpen(s, item) || c.gbExact < price || owned == Int.MAX_VALUE) return s
+        val left = c.gbExact - price
+        return s.copy(backup = s.backup.copy(cloud = c.copy(gb = left.legacyPrestige(), gbWide = left.widePrestige(),
+            items = c.items + (item to owned + 1))))
     }
 
     /** The save's board can be returned to the player before the clock ticks. */
@@ -737,7 +817,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             RowKind.Call -> {
                 pausedUntil = 0
                 if (on(state, "phone")) energyGain += 2  // 전화: answering recharges
-                val e = if (on(state, "meet")) state.earnRate else ZERO  // 주움: joining the call pays a minute of income
+                val e = if (on(state, "meet")) IncomeRewards.amount(state, 1_000) else ZERO  // 주움: joining the call pays a minute of income
                 earned += e
                 beats += Beat.Swiped(removed, e)
             }
@@ -770,7 +850,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     EventCard.GroupText -> for (i in rows.indices) if (rows[i].kind == RowKind.App) rows[i] = rows[i].copy(count = rows[i].count + 1)
                     EventCard.Firmware -> s = s.copy(appLevels = s.appLevels.mapValues { (id, lv) -> if (id in s.active) lv + 1 else lv })
                     EventCard.Lotto -> if (rng.next(2) == 1) e = state.lastEarned * BigInteger.valueOf(1L + rng.next(60))
-                    EventCard.Birthday -> e = state.earnRate * BigInteger.TEN
+                    EventCard.Birthday -> e = IncomeRewards.amount(state, 10_000)
                     EventCard.Drill -> { drillUntil = now + rules.drillMs; drillTaps = 0 }
                     EventCard.Dnd -> {}
                 }
@@ -931,7 +1011,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     Category.entries.forEach { c -> if (c != Catalog.app("superapp").category) categoryAdd.merge(c, BigInteger.valueOf(merged.count.toLong()), BigInteger::add) }
                     fired()
                 }
-                "mega" -> if (!preview) { earned += rules.appPrice(Catalog.app("mega")) * BigInteger.TWO / BigInteger.valueOf(1_000); fired() }
+                "mega" -> if (!preview) {
+                    earned += if (GrowthProgress.active(s, now)) IncomeRewards.amount(s, 2_000)
+                        else rules.appPrice(Catalog.app("mega")) * BigInteger.TWO / BigInteger.valueOf(1_000)
+                    fired()
+                }
                 // phase 2: 25% copies by hash roll, so the board's random sequence is untouched
                 "lazada", "dance" -> if (Math.floorMod(mix(roll xor (chain * 7919L)), 4L) == 0L) { pattern = pattern + burstApp; fired() }
                 "ride" -> if (merged.count >= 4 && !rideBoost) { rideBoost = true; fired() }
@@ -1042,9 +1126,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             earned = earned * BigInteger.valueOf(rules.lateDirectIncomePermille.toLong()) / BigInteger.valueOf(1_000)
         val beforeEvent = earned
         val event = if (auto) null else tuning.eventAt(now)?.event
-        if (event != null && event.qualifies(s.active, bursts)) {
-            val bp = tuning.bonusBasisPoints(event)
-            earned += earned * BigInteger.valueOf(bp.toLong()) / BigInteger.valueOf(10_000)
+        if (event != null && event.qualifies(s.active, bursts, removed)) {
+            if (event.rewardMilliMinutes == 0) {
+                val bp = tuning.bonusBasisPoints(event)
+                earned += earned * BigInteger.valueOf(bp.toLong()) / BigInteger.valueOf(10_000)
+            } else if (GrowthProgress.active(s, now) && veteran(s)) {
+                earned += IncomeRewards.amount(s, event.rewardMilliMinutes).min(earned / BigInteger.TEN)
+            }
         }
         // Jackpot cap: luck may jump a few levels, never the whole run.
         val capSteps = rules.swipeLevelCap + if (s.level >= rules.lateGrowthFrom) rules.lateSwipeCapSteps else 0
@@ -1062,7 +1150,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val dt = (if (s.lastSwipeAt == 0L) chargeMs(s) else now - s.lastSwipeAt).coerceIn(chargeMs(s, now), 60_000L)
         val rateWindow = rules.recentIncomeWindow.toLong()
         val rateIncome = baselineIncome.min(room)
+        // Continuous manual play only. A 12-second gap starts a new measurement segment.
+        val activeMs = if (!auto && !preview && longEconomy(s) && s.lastActiveSwipeAt >= 0)
+            (now - s.lastActiveSwipeAt).takeIf { it in 1..12_000L } ?: 0L else 0L
         var next = s.copy(
+            runActiveMs = if (activeMs > 0) s.runActiveMs + activeMs else s.runActiveMs,
+            lastActiveSwipeAt = if (!auto && !preview && longEconomy(s)) now else s.lastActiveSwipeAt,
+            cycleActiveMs = s.cycleActiveMs + activeMs,
             rows = rows,
             gauge = gauge,
             nextOverloadAt = if (overload) now + rules.overloadMinIntervalMs else s.nextOverloadAt,
@@ -1206,7 +1300,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     // Offline --------------------------------------------------------------------------------
 
     fun offlineCapMs(s: GameState): Long =
-        (rules.step(rules.offlineCapSteps, s.level) + s.backup.lv(BackupItem.Offline) + s.backup.cloud.lv(CloudItem.CloudOffline)) * 3_600_000L
+        (rules.step(rules.offlineCapSteps, s.level).toLong() + s.backup.lv(BackupItem.Offline) + s.backup.cloud.lv(CloudItem.CloudOffline)) * 3_600_000L
     private fun veteran(s: GameState) = maxOf(s.level, s.backup.bestLevel) >= LiveTuning.VETERAN_LEVEL
 
     private fun baseOfflinePercent(delta: Int) = (rules.offlineEfficiencyPercent + delta).coerceAtLeast(0)
@@ -1218,7 +1312,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun offlinePercent(s: GameState): Int {
         val veteranDelta = if (veteran(s)) tuning.veteranOfflinePercentDelta else 0
-        return baseOfflinePercent(veteranDelta) + 2 * s.backup.lv(BackupItem.Offline)
+        return baseOfflinePercent(veteranDelta) + 2 * minOf(BackupItem.Offline.max, s.backup.lv(BackupItem.Offline))
     }
 
     /** Eligibility at return time. A watched ad and a pass share one reward; Ultra multiplies that payout. */
@@ -1253,8 +1347,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val sub = if (acc.speedPass != null && now < acc.speedPassUntil) acc.speedPass.speedPermille.toLong() else 1_000L
         val until = acc.overclockUntil
         val boosted = if (until <= 0L || sub >= rules.overclockPermille) 0L else maxOf(0L, minOf(now, until) - from)
-        val effective = minOf(awayMs, offlineCapMs(s)) * sub / 1_000 + boosted * (rules.overclockPermille - 1_000) / 1_000
-        val minutes = BigInteger.valueOf(effective / 60_000)
+        val thousand = BigInteger.valueOf(1_000)
+        val effective = BigInteger.valueOf(minOf(awayMs, offlineCapMs(s))) * BigInteger.valueOf(sub) / thousand +
+            BigInteger.valueOf(boosted) * BigInteger.valueOf(rules.overclockPermille.toLong() - 1_000) / thousand
+        val minutes = effective / BigInteger.valueOf(60_000)
         val ordinaryPercent = offlinePercent(s)
         val extraPercent = offlineEventDelta(s, now)
         val pct = BigInteger.valueOf((ordinaryPercent + extraPercent).toLong())
@@ -1392,8 +1488,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (!canBuy(s, appId)) return s
         val active = if (s.active.size < maxSlots(s)) s.active + appId else s.active
         val start = if (on(s, "store")) 2 else 1  // 큐글플레이: new apps arrive upgraded once
-        return stabilizeBoard(s.copy(wallet = s.wallet - appPrice(s, appId), appLevels = s.appLevels + (appId to start),
-            active = active, saleNext = false, boostNext = on(s, "travel") || s.boostNext).rememberCollection())
+        val bought = s.copy(wallet = s.wallet - appPrice(s, appId), appLevels = s.appLevels + (appId to start),
+            active = active, saleNext = false, boostNext = on(s, "travel") || s.boostNext).rememberCollection()
+        return stabilizeBoard(if (appId == Catalog.apps.maxBy { it.unlockLevel }.id)
+            GrowthProgress.recordCounter(bought, Achievement.LastApp) else bought)
     }
 
     private val earlyProLevels = mapOf("alarm" to 10, "weather" to 11, "memo" to 12, "flash" to 13, "calc" to 14, "recorder" to 15)
@@ -1412,7 +1510,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (appId !in s.appLevels || appId in s.pro || s.level < proLevel(s, appId)) return s
         val price = proPrice(s, appId)
         if (s.wallet < price) return s
-        return s.copy(wallet = s.wallet - price, pro = s.pro + appId)
+        return GrowthProgress.recordCounter(s.copy(wallet = s.wallet - price, pro = s.pro + appId), Achievement.Pro10)
     }
 
     fun upgrade(s: GameState, appId: String): GameState {

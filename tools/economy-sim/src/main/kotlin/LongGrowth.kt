@@ -1,0 +1,156 @@
+import com.graviton94.notificationcleaner.core.*
+import java.io.File
+import java.math.BigInteger
+
+private const val LONG_DAY_MS = 86_400_000L
+
+private class LongGrowth(private val profile: Profile, private val seed: Int, private val checkpoints: File) : DailyAudit {
+    override val throughDay = 0
+    private var foregroundMs = 0L
+    private var eventP = BigInteger.ZERO
+    private var lastDigitDay = 0
+    private var digits = 0
+    private var lastUpgradeAt = 0L
+    private var observedUpgradeCount = 0L
+    private var dayRankPeak = 1
+    private var allTimeRankPeak = 1
+    private val previousPrestige = mutableMapOf<String, Pair<Long, Long>>()
+    private val previousClaim = mutableMapOf<String, Long>()
+    val daily = mutableListOf<List<Any?>>()
+    val prestige = mutableListOf<List<Any?>>()
+    val gaps = mutableListOf<List<Any?>>()
+    private fun gap(axis: String, now: Long, previous: Long?) {
+        if (previous != null) gaps += listOf(profile.payer, seed, axis, now / 60_000.0, (now - previous) / 60_000.0)
+    }
+
+    override fun activeTime(elapsedMs: Long) {
+        foregroundMs += elapsedMs
+    }
+
+    override fun observe(engine: Engine, state: GameState, now: Long) {
+        val upgrades = state.account.stats[Stat.Upgrades.name] ?: 0
+        if (upgrades > observedUpgradeCount) {
+            gap("appUpgrade", foregroundMs, lastUpgradeAt)
+            observedUpgradeCount = upgrades
+            lastUpgradeAt = foregroundMs
+            val rank = state.appLevels.values.maxOrNull() ?: 1
+            dayRankPeak = maxOf(dayRankPeak, rank)
+            allTimeRankPeak = maxOf(allTimeRankPeak, rank)
+        }
+    }
+
+    override fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long) {
+        eventP += outcome.liveEventExtra
+    }
+
+    override fun offlineEvent(credited: BigInteger) {
+        eventP += credited
+    }
+
+    override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) {
+        val paid = if (kind == "reset") after.backup.lifetimeExact - before.backup.lifetimeExact
+            else after.backup.cloud.lifetimeExact - before.backup.cloud.lifetimeExact
+        val previous = previousPrestige.put(kind, now to foregroundMs)
+        prestige += listOf(profile.payer, seed, kind, (now - 1_000_000L) / LONG_DAY_MS.toDouble(),
+            previous?.let { (now - it.first) / LONG_DAY_MS.toDouble() },
+            previous?.let { (foregroundMs - it.second) / 60_000.0 }, before.level, paid, gain)
+    }
+
+    override fun endDay(day: Int, state: GameState) = Unit
+
+    override fun dayEconomy(day: Int, state: GameState, timeline: Timeline) {
+        val cumulative = timeline.activeP + timeline.offlineP
+        val nextDigits = cumulative.toString().length
+        if (nextDigits > digits) {
+            lastDigitDay = day
+            digits = nextDigits
+        }
+        val rank = Achievement.entries.maxOf { GrowthProgress.achievement(state, it).rank }
+        val now = (day - 1L) * LONG_DAY_MS + 1_000_000
+        for ((axis, period) in listOf("daily" to state.account.dailyGoals, "weekly" to state.account.weeklyGoals)) {
+            if (period?.claimed == true && previousClaim[axis + "_period"] != period.key) {
+                gap(axis, now, previousClaim.put(axis, now))
+                previousClaim[axis + "_period"] = period.key
+            }
+        }
+        for ((id, reached) in state.account.achievementRanks) {
+            val axis = "achievement:$id"
+            if (previousClaim[axis + "_rank"] != reached.toLong()) {
+                gap(axis, now, previousClaim.put(axis, now))
+                previousClaim[axis + "_rank"] = reached.toLong()
+            }
+        }
+        if (day in listOf(84, 168, 365, 730, 1_095))
+            println("${profile.payer}/$seed day $day peak ${maxOf(state.level,state.backup.bestLevel)} digits $digits resets ${timeline.resetDays.size} syncs ${timeline.syncDays.size}")
+        daily += listOf(profile.payer, seed, day, state.level, maxOf(state.level, state.backup.bestLevel),
+            state.appLevels.values.maxOrNull(), rank, RuleSet.log10(cumulative), digits, day - lastDigitDay,
+            timeline.resetDays.size, timeline.syncDays.size, state.backup.lifetimeExact, state.backup.cloud.lifetimeExact,
+            eventP, timeline.activeMin, dayRankPeak, allTimeRankPeak)
+        dayRankPeak = 1
+        if (day in listOf(84, 168, 365, 730, 1_095)) {
+            val milestone = File(checkpoints, "${profile.payer}-$seed.$day.csv")
+            csv(milestone, dailyFields, daily.takeLast(29).asSequence())
+        }
+        eventP = BigInteger.ZERO
+    }
+}
+
+private val dailyFields = listOf("profile", "seed", "day", "level", "peak", "app_rank", "achievement_rank", "cumulative_log10",
+    "digits", "days_since_new_digit", "resets", "syncs", "cycle_files", "lifetime_gb", "event_p", "active_minutes",
+    "day_peak_app_rank", "all_time_peak_app_rank")
+
+fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessions: Int = 4, minutes: Int = 15) {
+    require(screenOnly && days > 0 && seeds > 0 && sessions in 1..16 && minutes in 1..60)
+    out.mkdirs()
+    val checkpoints = File(out, "checkpoints").apply { mkdirs() }
+    val parameters = "days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;tuning=$simTuningJson"
+    val manifest = File(out, "parameters.txt")
+    if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")
+    val cases = profiles.flatMap { profile -> (1..seeds).map { seed -> profile to seed } }
+    cases.parallelStream().forEach { (profile, seed) ->
+        val prefix = "${profile.payer}-$seed"
+        val last = File(out, "$prefix.daily.csv")
+        if (last.isFile) return@forEach
+        val a = LongGrowth(profile, seed, checkpoints)
+        playDays(seed.toLong(), days, DayPlan(sessions, minutes), true, payer = profile.payer, slots = profile.slots, audit = a)
+        csv(File(out, "$prefix.prestige.csv"),
+            listOf("profile", "seed", "kind", "day", "interval_days", "interval_active_minutes", "level", "paid", "file_gain"), a.prestige.asSequence())
+        csv(File(out, "$prefix.goals.csv"),
+            listOf("profile", "seed", "axis", "time_minutes", "interval_minutes"), a.gaps.asSequence())
+        val pending = File(out, "$prefix.pending")
+        csv(pending, dailyFields, a.daily.asSequence())
+        check(pending.renameTo(last))
+        println("complete $prefix $days")
+    }
+}
+
+fun weekdayChallengeAudit(output: File, weeks: Int) {
+    val engine = Engine()
+    val meta = Meta(engine)
+    val base = 350L * LONG_DAY_MS + 1_000_000
+    val rows = sequence {
+        for (week in 0 until weeks) for (day in 0..6) {
+            val start = base + (week * 7 + day) * LONG_DAY_MS
+            val rule = ChallengeRule.today(start)
+            for (strategy in listOf("Best", "Random")) {
+                val rng = kotlin.random.Random(25L * week + day)
+                var board = meta.challengeBoard(start)
+                var points = BigInteger.ZERO
+                var moves = 0
+                var now = start
+                while (moves < rule.swipeLimit) {
+                    now += 1_500
+                    if (now >= start + 60_000) break
+                    board = engine.tick(board, now)
+                    val id = if (strategy == "Best") engine.bestTarget(board, now) else board.rows.randomOrNull(rng)?.id
+                    val outcome = id?.let { engine.swipe(board, it, now) } ?: continue
+                    board = outcome.state
+                    moves++
+                    points += rule.points(outcome)
+                }
+                yield(listOf(week + 1, day, rule.id, strategy, moves, points, rule.normalized(points)))
+            }
+        }
+    }
+    csv(output, listOf("week", "day", "rule", "strategy", "swipes", "raw_points", "weekly_points"), rows)
+}

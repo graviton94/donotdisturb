@@ -8,16 +8,24 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 
 /** Scheduled content packs for ordinary play. The catalog and saved content version stay independent. */
-enum class LiveEvent(val id: String, val title: String, val bonusPermille: Int) {
+enum class LiveEvent(val id: String, val title: String, val bonusPermille: Int, val rewardMilliMinutes: Int = 0) {
     ChainWeek("chain_week", "연쇄 주간", 120),
     AsiaWeek("asia_week", "아시아권 시너지 주간", 180),
-    ReturnWeekend("return_weekend", "복귀 정산 주말", 0);
+    ReturnWeekend("return_weekend", "복귀 정산 주말", 0),
+    CleanRelay("clean_relay", "정리 릴레이", 0, 30),
+    QuietInbox("quiet_inbox", "고요한 알림창", 0, 40),
+    MixedDesk("mixed_desk", "다섯 색 책상", 0, 30),
+    BurstWorkshop("burst_workshop", "낙하 연쇄 실험실", 0, 50);
 
-    internal fun qualifies(deck: List<String>, bursts: List<Row>): Boolean = when (this) {
+    internal fun qualifies(deck: List<String>, bursts: List<Row>, swiped: Row): Boolean = when (this) {
         ReturnWeekend -> false
         ChainWeek -> bursts.size >= 3
         AsiaWeek -> deck.count { Catalog.app(it).region == Region.Asia } >= 2 &&
             bursts.any { it.app?.let { app -> Catalog.app(app).region == Region.Asia } == true }
+        CleanRelay -> bursts.size >= 3
+        QuietInbox -> swiped.kind == RowKind.Spam || swiped.kind == RowKind.Alert
+        MixedDesk -> bursts.size >= 2 && deck.map { Catalog.app(it).category }.distinct().size >= 5
+        BurstWorkshop -> bursts.size >= 5
     }
 }
 
@@ -41,13 +49,14 @@ data class LiveTuning(
     val eventBonusScalePermille: Int = 1_000,
     val event: LiveEventWindow? = null,
     val openingUpgradeScalePermille: Int = 1_000,
+    val schedule: List<LiveEventWindow> = emptyList(),
 ) {
     init {
         require(veteranOfflinePercentDelta in -1..1 && eventBonusScalePermille in 900..1_100)
         require(supportedOpeningPrice(openingUpgradeScalePermille))
     }
 
-    fun eventAt(now: Long): LiveEventWindow? = event?.takeIf { it.active(now) }
+    fun eventAt(now: Long): LiveEventWindow? = event?.takeIf { it.active(now) } ?: schedule.firstOrNull { it.active(now) }
 
     fun bonusBasisPoints(event: LiveEvent): Int = event.bonusPermille * eventBonusScalePermille / 100
 
@@ -62,16 +71,20 @@ data class LiveTuning(
             fun JsonObject.number(key: String) = (this[key] as? JsonPrimitive)?.takeUnless { it.isString }
             val offline = root.number("veteranOfflinePercentDelta")?.intOrNull?.takeIf { it in -1..1 } ?: 0
             val scale = root.number("eventBonusScalePermille")?.intOrNull?.takeIf { it in 900..1_100 } ?: 1_000
-            val window = (root["event"] as? JsonObject)?.let { obj ->
+            fun readWindow(obj: JsonObject): LiveEventWindow? {
                 val id = (obj["id"] as? JsonPrimitive)?.contentOrNull
-                val event = LiveEvent.entries.firstOrNull { it.id == id } ?: return@let null
-                val from = obj.number("startAt")?.longOrNull ?: return@let null
-                val to = obj.number("endAt")?.longOrNull ?: return@let null
-                if (LiveEventWindow.valid(event, from, to)) LiveEventWindow(event, from, to) else null
+                val event = LiveEvent.entries.firstOrNull { it.id == id } ?: return null
+                val from = obj.number("startAt")?.longOrNull ?: return null
+                val to = obj.number("endAt")?.longOrNull ?: return null
+                return if (LiveEventWindow.valid(event, from, to)) LiveEventWindow(event, from, to) else null
             }
+            val window = (root["event"] as? JsonObject)?.let(::readWindow)
+            val schedule = (root["schedule"] as? kotlinx.serialization.json.JsonArray)?.takeIf { it.size <= 8 }
+                ?.mapNotNull { (it as? JsonObject)?.let(::readWindow) }?.sortedBy { it.startAt }.orEmpty()
+            val nonOverlapping = schedule.takeIf { it.zipWithNext().all { (a, b) -> a.endAt <= b.startAt } }.orEmpty()
             val opening = root.number("openingUpgradeScalePermille")?.intOrNull
                 ?.takeIf(::supportedOpeningPrice) ?: 1_000
-            return LiveTuning(offline, scale, window, opening)
+            return LiveTuning(offline, scale, window, opening, nonOverlapping)
         }
     }
 }

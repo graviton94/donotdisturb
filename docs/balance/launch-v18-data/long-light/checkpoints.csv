@@ -1,0 +1,5 @@
+profile,seed,day,highest,current_max_app_rank,achievement_rank,p_digits,resets,syncs,lifetime_gb,last_28_daily_log10_gain,last_28_near_flat_days,last_28_longest_digit_gap,all_time_peak_app_rank
+Free,1,84,79,1,1,30,33,2,118,0.06265,16,20,196
+Free,1,168,124,1,7,43,95,20,193771,0.32122,17,7,316
+Free,1,365,240,1,10,81,239,70,14057372678127481,0.18498,20,11,636
+Free,1,1095,527,1,12,183,787,252,1572219964595143145426630338824477986660563478871,0.19149,22,14,1520

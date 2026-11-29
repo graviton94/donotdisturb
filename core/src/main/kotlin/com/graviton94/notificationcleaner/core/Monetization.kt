@@ -129,6 +129,12 @@ data class Account(
     /** Today's mission progress (Meta.kt), reset when [missionProgressDay] changes. */
     val missionProgress: Map<String, Long> = emptyMap(),
     val missionProgressDay: Long = -1,
+    val growthEpochDay: Long = -1,
+    val achievementRanks: Map<String, Int> = emptyMap(),
+    val achievementCounts: Map<String, Long> = emptyMap(),
+    val achievementWideCounts: Map<String, @Serializable(with = BigIntegerSerializer::class) BigInteger> = emptyMap(),
+    val dailyGoals: GoalPeriod? = null,
+    val weeklyGoals: GoalPeriod? = null,
     /** Exchange currency from collection, challenges, achievements and weekly rankings. */
     val pieces: Int = 0,
     val collectedApps: Set<String> = emptySet(),
@@ -236,7 +242,7 @@ fun RuleSet.premiumCost(app: AppDef, star: Int): Long {
 
 /** All monetization actions. Pure: state in, state out. */
 class Shop(private val engine: Engine) {
-    private val rules get() = engine.rules
+    internal val rules get() = engine.rules
 
     fun credit(s: GameState, n: Long, bought: Boolean = false): GameState = s.withAccount {
         it.copy(credits = it.credits + n, creditsFree = it.creditsFree + if (bought) 0 else n, creditsBought = it.creditsBought + if (bought) n else 0)
@@ -283,10 +289,11 @@ class Shop(private val engine: Engine) {
         if (s.account.attendDay >= dayOf(now)) return s
         val day = attendanceDay(s, now)
         val r = rules.attendanceBoard[day - 1]
-        return credit(s, r.data).withAccount { a ->
+        val reward = credit(s, r.data).withAccount { a ->
             val t = a.tickets.toMutableMap().also { m -> r.tickets.forEach { (k, n) -> m.merge(k, n, Int::plus) } }
             a.copy(attendDay = dayOf(now), streak = day, tickets = t, starVouchers = a.starVouchers + r.starVouchers, titles = a.titles + listOfNotNull(r.title))
         }
+        return GrowthProgress.recordCounter(reward, Achievement.Streak30)
     }
 
     /** Spend a 프리미엄 ★ 선택권 on [appId]. */
@@ -410,7 +417,10 @@ class Shop(private val engine: Engine) {
     private fun boost(s: GameState, now: Long) = s.withAccount { it.copy(boostUntil = maxOf(now, it.boostUntil) + rules.boostMinutes * 60_000L) }
 
     /** 시간 도약: [RuleSet.warpMinutes] of auto-clean income now (the recent rate at the auto share, no offline penalty). */
-    private fun warp(s: GameState) = grantP(s, s.earnRate * BigInteger.valueOf(rules.warpMinutes.toLong() * rules.offlineAutoPermille) / BigInteger.valueOf(1_000), rules.adLevelCap)
+    fun warpQuote(s: GameState): IncomeReward =
+        IncomeRewards.quote(engine, s, rules.warpMinutes * rules.offlineAutoPermille, rules.adLevelCap)
+
+    private fun warp(s: GameState) = grantP(s, warpQuote(s).paid, rules.adLevelCap)
 
     /** 보조배터리: full battery plus an overcharge above the cap. */
     private fun battery(s: GameState) = s.copy(energy = engine.energyCap(s) + rules.batteryOvercharge, nextChargeAt = 0)

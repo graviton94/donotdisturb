@@ -9,6 +9,7 @@ import com.graviton94.notificationcleaner.core.LiveTuning
 import com.graviton94.notificationcleaner.core.Engine
 import com.graviton94.notificationcleaner.core.EventCard
 import com.graviton94.notificationcleaner.core.GameState
+import com.graviton94.notificationcleaner.core.GrowthProgress
 import com.graviton94.notificationcleaner.core.Meta
 import com.graviton94.notificationcleaner.core.RowKind
 import com.graviton94.notificationcleaner.core.SwipeOutcome
@@ -240,7 +241,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
         if (screenOnly && state.equipped != next.equipped) audit?.screenAction("setCards", next.equipped.joinToString("|") { it.name })
         return next
     }
-    var s = refreshDeck(engine.newGame(START, seed))
+    var s = refreshDeck(GrowthProgress.begin(engine.newGame(START, seed), START))
     var t = START
     var everLevel = 1
     var everResets = 0
@@ -281,6 +282,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
         }
         for (session in 0 until plan.sessions) {
             val begin = START + day * DAY + session * gap
+            if (screenOnly) s = GrowthProgress.lockPeriodAtEntry(s, begin)
             if (t < begin) {
                 val settlement = engine.settleOfflineWithBonus(s, begin - t, begin)
                 val back = settlement.state
@@ -408,6 +410,14 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 if (claimed !== s) audit?.screenAction("claimMissions")
                 s = claimed
             }
+            if (screenOnly && GrowthProgress.active(s, t)) {
+                val before = s
+                s = GrowthProgress.claimMission(shop, s, t, false) ?: s
+                s = GrowthProgress.claimMission(shop, s, t, true) ?: s
+                for (achievement in com.graviton94.notificationcleaner.core.Achievement.entries)
+                    s = GrowthProgress.claimAchievement(shop, s, achievement, t) ?: s
+                tl.activeP += s.runEarned - before.runEarned
+            }
             if (screenOnly && claimBookRewards && s.account.claimedBook.size < CollectionRewards.milestones.keys.count { it <= Catalog.apps.size }) {
                 for (at in CollectionRewards.milestones.keys) {
                     val claimed = CollectionRewards.claimBook(s, at, shop) ?: continue
@@ -420,11 +430,17 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             // Reset when it raises the lifetime-file bonus by 60% or more, or when the run has stalled for 3 sessions.
             val offer = engine.backupFilesNow(s)
             val pct = engine.rules.lifetimeFilePercent
-            val gain = (100.0 + pct * (s.backup.lifetime + offer)) / (100.0 + pct * s.backup.lifetime)
+            val gain = if (s.backup.lifetimeWide == null && offer < Long.MAX_VALUE - s.backup.lifetime)
+                (100.0 + pct * (s.backup.lifetime + offer)) / (100.0 + pct * s.backup.lifetime)
+            else {
+                val base = java.math.BigInteger.valueOf(100) + java.math.BigInteger.valueOf(pct.toLong()) * s.backup.lifetimeExact
+                val add = java.math.BigInteger.valueOf(pct.toLong()) * engine.backupFilesExact(s)
+                (base + add).toBigDecimal().divide(base.toBigDecimal(), java.math.MathContext.DECIMAL64).toDouble()
+            }
             sinceReset++
             // 2nd prestige: sync at the wall, when resets have stopped paying for a while.
             val gb = engine.cloudGbNow(s)
-            if (resets && gb > 0 && sinceReset >= 4 && stallSessions >= 2) {
+            if (resets && gb > 0 && ((sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s))) {
                 if (traceResets && seed == traceSeed) println("  동기화 d${"%.1f".format(dayOf(t))} Lv${s.level} +$gb GB 평생 ${s.backup.cloud.lifetime + gb} 이번 주기 파일 ${s.backup.lifetime}")
                 tl.lastSyncLevel = s.level
                 val synced = (if (screenOnly) meta.sync(s, t) else engine.sync(s, t))!!
@@ -438,7 +454,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 sinceReset = 0
                 continue
             }
-            if (resets && s.level >= engine.rules.resetLevel && offer > 0 && (gain >= 1.6 || stallSessions >= 3)) {
+            if (resets && s.level >= engine.rules.resetLevel && offer > 0 && (gain >= 1.6 || stallSessions >= 3 || engine.resetCadenceReady(s))) {
                 if (traceResets && seed == traceSeed) println("  초기화 d${"%.1f".format(dayOf(t))} Lv${s.level} P${s.runEarned.toString().length}자리 +$offer 파일 평생 ${s.backup.lifetime + offer} 가치Lv${s.backup.lv(com.graviton94.notificationcleaner.core.BackupItem.Value)} 유효초기화 ${s.backup.resets} 덱 ${s.active.size} 최고티어 ${s.appLevels.keys.maxOf { com.graviton94.notificationcleaner.core.Catalog.app(it).tier }} 정체 $stallSessions")
                 tl.lastResetLevel = s.level
                 s = shop.useTicket(s, CreditItem.BackupBoost, t) ?: if (payer.monthlyData > 0) shop.buyItem(s, CreditItem.BackupBoost, t) ?: s else s

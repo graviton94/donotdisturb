@@ -1,5 +1,6 @@
 package com.graviton94.notificationcleaner.core
 
+import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.BigInteger.ONE
 import java.math.BigInteger.TEN
@@ -163,6 +164,8 @@ data class RuleSet(
     val upgradeGrowthPerTierPermille: Int = 0,
     // Progress
     val resetLevel: Int = 19,
+    val lateResetMinutes: Int = 20,
+    val lateSyncMinutes: Int = 50,
     /**
      * Level is the run's cumulative P: reaching level L needs levelPBase × ratio^(L−2), the ratio rising by
      * [levelRatioStepPermille] every level from [levelLateFrom]. The transition from [lateGrowthFrom]
@@ -232,33 +235,45 @@ data class RuleSet(
     fun minSlots(level: Int) = step(minSlotSteps, level)
     fun eventSlots(level: Int, backup: Backup) = step(eventSlotSteps, level) + if (level >= 6) backup.lv(BackupItem.EventSlot) + backup.cloud.lv(CloudItem.CloudEventSlot) else 0
 
-    /** Cumulative run P for each level. BigDecimal division rounds each step half-even at scale zero. */
-    private val levelTable: List<BigInteger> by lazy {
-        val t = mutableListOf(BigInteger.ZERO, BigInteger.ZERO) // index = level; level 1 is free
-        var q = java.math.BigDecimal(levelPBase)
-        var ratio = levelRatioPermille
-        for (l in 2..400) {
-            t += q.toBigInteger()
-            if (l >= levelLateFrom) ratio += levelRatioStepPermille
-            val lateMultiplier = if (l >= lateGrowthFrom) lateGrowthPermille else 1_000
-            q = q * java.math.BigDecimal(ratio.toLong() * lateMultiplier) / java.math.BigDecimal(1_000_000)
+    /** Preserve every shipped threshold. The tail holds the last marginal ratio constant. */
+    private val levelTable by lazy {
+        val values = mutableListOf(BigInteger.ZERO, BigInteger.ZERO)
+        var q = BigDecimal.valueOf(levelPBase)
+        var ratio = levelRatioPermille.toLong()
+        for (level in 2..400) {
+            values += q.toBigInteger()
+            if (level >= levelLateFrom) ratio += levelRatioStepPermille
+            val lateMultiplier = if (level >= lateGrowthFrom) lateGrowthPermille else 1_000
+            q = q * BigDecimal.valueOf(ratio * lateMultiplier) / BigDecimal.valueOf(1_000_000)
         }
-        t
+        values
+    }
+    private val tailNumerator = big((levelRatioPermille.toLong() +
+        (401L - levelLateFrom.coerceAtLeast(2)).coerceAtLeast(0) * levelRatioStepPermille) *
+        if (lateGrowthFrom <= 400) lateGrowthPermille else 1_000)
+    private fun extendLevel() {
+        levelTable += (levelTable.last() * tailNumerator / big(1_000_000)).max(levelTable.last() + ONE)
     }
 
     /** Cumulative run P needed to reach [level], before the FastBoot discount. */
-    fun levelP(level: Int): BigInteger = levelTable[level.coerceIn(1, levelTable.lastIndex)]
+    fun levelP(level: Int): BigInteger = synchronized(levelTable) {
+        while (levelTable.lastIndex < level) extendLevel()
+        levelTable[level.coerceAtLeast(1)]
+    }
 
     /** Level for [runEarned]; FastBoot lowers every threshold by 10% per step (multiplicative). */
     fun levelFor(runEarned: BigInteger, fastBoot: Int): Int {
-        val boosted = runEarned * big(10).pow(fastBoot) / big(9).pow(fastBoot)
-        var low = 1
-        var high = levelTable.lastIndex
-        while (low < high) {
-            val mid = (low + high + 1) ushr 1
-            if (boosted >= levelTable[mid]) low = mid else high = mid - 1
+        val boosted = if (fastBoot == 0) runEarned else runEarned * big(10).pow(fastBoot) / big(9).pow(fastBoot)
+        return synchronized(levelTable) {
+            while (boosted >= levelTable.last()) extendLevel()
+            var low = 1
+            var high = levelTable.lastIndex
+            while (low < high) {
+                val mid = low + (high - low + 1) / 2
+                if (boosted >= levelTable[mid]) low = mid else high = mid - 1
+            }
+            low
         }
-        return low
     }
 
     /** Run P at which [level] is reached with [fastBoot] (the raw threshold the player must earn). */
@@ -270,25 +285,37 @@ data class RuleSet(
         return base * (100 + 10 * backup.lv(BackupItem.Synergy)) / 100
     }
 
-    private data class BackupValue(val source: Backup, val numerator: BigInteger, val denominator: BigInteger)
+    private data class BackupValue(val source: Backup, val wide: Boolean, val numerator: BigInteger, val denominator: BigInteger)
     private val backupValues = ThreadLocal<BackupValue>()
-    private fun backupValue(backup: Backup): BackupValue {
-        backupValues.get()?.takeIf { it.source === backup }?.let { return it }
+    private fun backupValue(backup: Backup, wide: Boolean): BackupValue {
+        backupValues.get()?.takeIf { it.source === backup && it.wide == wide }?.let { return it }
         val v = backup.lv(BackupItem.Value)
-        val passive = Math.round(Math.pow(1.0 + lifetimeFilePercent / 100.0 * backup.lifetime, lifetimeExponentPermille / 1000.0) * 1e6)
+        val legacy = Math.pow(1.0 + lifetimeFilePercent / 100.0 * backup.lifetime, lifetimeExponentPermille / 1000.0) * 1e6
+        val passive = if (!wide || (backup.lifetimeWide == null && legacy < Long.MAX_VALUE.toDouble())) {
+            big(Math.round(legacy))
+        } else {
+            val base = big(100) + big(lifetimeFilePercent.toLong()) * backup.lifetimeExact
+            wideFromLog(6.0 + (log10(base) - 2.0) * lifetimeExponentPermille / 1_000.0)
+        }
         val sync = backup.cloud.lv(CloudItem.SyncValue)
         val ai = backup.cloud.lv(CloudItem.AiBoost)
-        return BackupValue(backup, big(5).pow(v) * big(passive) * big(2).pow(sync) * big(3).pow(ai),
+        return BackupValue(backup, wide, big(5).pow(v) * passive * big(2).pow(sync) * big(3).pow(ai),
             big(4).pow(v) * big(1_000_000)).also(backupValues::set)
     }
 
     /** One notification before deck multipliers, from its app rank and permanent upgrades. */
-    fun baseValue(app: AppDef, level: Int, backup: Backup): Pair<BigInteger, BigInteger> {
+    fun baseValue(app: AppDef, level: Int, backup: Backup, taper: Boolean = true): Pair<BigInteger, BigInteger> {
         val m = levelMilestones.count { level >= it }
         val k = backup.lv(BackupItem.Milestone).toLong()
-        val value = backupValue(backup)
-        val num = big(tierBase).pow(app.tier - 1) * big(level.toLong()) * big(20 + k).pow(m) * value.numerator
-        return num to TEN.pow(m) * value.denominator
+        val value = backupValue(backup, taper)
+        val rank = big(level.toLong())
+        // Match both value and slope at rank 500. Six decimal places keep each next rank valuable.
+        val flat = !taper || level <= 500
+        val rankScale = if (flat) ONE else big(1_000_000)
+        val valueRank = if (flat) rank else
+            (rank * big(2_000) * rankScale.pow(2)).sqrt() - big(500) * rankScale
+        val num = big(tierBase).pow(app.tier - 1) * valueRank * big(20 + k).pow(m) * value.numerator
+        return num to TEN.pow(m) * value.denominator * rankScale
     }
 
     /**
@@ -341,11 +368,10 @@ data class RuleSet(
     fun backupPrice(item: BackupItem, owned: Int): Long =
         Math.ceil(item.base * Math.pow(item.growthPermille / 1000.0, owned.toDouble())).toLong()
 
-    /** Total backup files ever earnable from a best run of [bestRunP]. */
-    fun backupTotal(bestRunP: BigInteger, firstCycle: Boolean = false): Long {
-        if (bestRunP.signum() <= 0) return 0
+    /** Shipped curve evaluated in log space so the permanent currencies cannot overflow. */
+    private fun backupLog(bestRunP: BigInteger, firstCycle: Boolean): Double {
         val lx = log10(bestRunP) - log10(levelP(resetLevel))
-        if (lx < 0) return 0
+        if (lx < 0) return Double.NEGATIVE_INFINITY
         val e = backupExponentPermille / 1000.0
         val logB = if (lx <= backupSoftcapDigits) e * lx else e * backupSoftcapDigits + e / 2 * (lx - backupSoftcapDigits)
         val wall = if (firstCycle) firstCycleFileWallPermille else 0
@@ -354,32 +380,81 @@ data class RuleSet(
             val end = log10(levelP(syncLevel))
             (log10(bestRunP) - start).coerceIn(0.0, end - start) * wall / 1_000.0
         }
-        return minOf(FILE_LIMIT, Math.floor(backupBase * Math.pow(10.0, logB + extra)).toLong())
+        return logB + extra
     }
 
-    /** Cloud multiplier on backup files: 압축 백업 ×1.5 per level × √(1 + [cloudFilePercent]% × GB ever synced). */
+    private fun backupCurve(log: Double): BigInteger {
+        val old = backupBase * Math.pow(10.0, log)
+        return if (old < FILE_LIMIT) big(old.toLong()) else wideFromLog(Math.log10(backupBase.toDouble()) + log)
+    }
+
+    fun backupTotalExact(bestRunP: BigInteger, firstCycle: Boolean = false): BigInteger =
+        backupCurve(backupLog(bestRunP, firstCycle))
+
+    fun backupTotal(bestRunP: BigInteger, firstCycle: Boolean = false): Long =
+        minOf(FILE_LIMIT, (backupBase * Math.pow(10.0, backupLog(bestRunP, firstCycle))).toLong())
+
+    /** Cloud multiplier on backup files. Historical path keeps its existing rounding. */
     fun fileMultiplier(cloud: Cloud): Double =
         Math.pow(1.5, cloud.lv(CloudItem.Compression).toDouble()) * Math.sqrt(1.0 + cloudFilePercent / 100.0 * cloud.lifetime)
 
-    /** Backup files a factory reset pays now: only what beating the best run adds (no farming of easy resets). */
+    fun backupFilesExact(runEarned: BigInteger, level: Int, backup: Backup): BigInteger {
+        if (level < resetLevel) return BigInteger.ZERO
+        val log = backupLog(runEarned.max(backup.bestRunP), backup.cloud.syncs == 0)
+        val raw = backupCurve(log)
+        val cloud = backup.cloud
+        val legacy = raw.toDouble() * fileMultiplier(cloud)
+        val total = if (legacy < FILE_LIMIT && cloud.lifetimeWide == null) big(legacy.toLong()) else {
+            val gbFactor = big(100) + big(cloudFilePercent.toLong()) * cloud.lifetimeExact
+            if (raw.signum() == 0) BigInteger.ZERO else wideFromLog(log10(raw) +
+                cloud.lv(CloudItem.Compression) * Math.log10(1.5) + (log10(gbFactor) - 2.0) / 2.0)
+        }
+        return (total - backup.lifetimeExact).max(BigInteger.ZERO)
+    }
+
     fun backupFiles(runEarned: BigInteger, level: Int, backup: Backup): Long {
         if (level < resetLevel) return 0
-        val total = minOf(FILE_LIMIT, Math.floor(backupTotal(runEarned.max(backup.bestRunP), backup.cloud.syncs == 0) * fileMultiplier(backup.cloud)).toLong())
-        return maxOf(0L, total - backup.lifetime)
+        val total = minOf(FILE_LIMIT, (backupTotal(runEarned.max(backup.bestRunP), backup.cloud.syncs == 0) *
+            fileMultiplier(backup.cloud)).toLong())
+        return (total - backup.lifetime).coerceAtLeast(0L)
     }
 
     /** Total GB ever earnable from a cycle that earned [cycleFiles] backup files. */
+    fun cloudTotalExact(cycleFiles: BigInteger): BigInteger {
+        val anchor = backupTotalExact(levelP(cloudAnchorLevel))
+        if (cycleFiles < anchor || anchor.signum() == 0) return BigInteger.ZERO
+        val exponent = cloudExponentPermille / 1000.0
+        val old = cloudBase * Math.pow(cycleFiles.toDouble() / anchor.toDouble(), exponent)
+        return if (old < FILE_LIMIT) big(old.toLong()) else
+            wideFromLog(Math.log10(cloudBase.toDouble()) + (log10(cycleFiles) - log10(anchor)) * exponent)
+    }
+
     fun cloudTotal(cycleFiles: Long): Long {
         val anchor = backupTotal(levelP(cloudAnchorLevel))
         if (cycleFiles < anchor || anchor <= 0) return 0
-        return Math.floor(cloudBase * Math.pow(cycleFiles.toDouble() / anchor, cloudExponentPermille / 1000.0)).toLong()
+        return Math.floor(cloudBase * Math.pow(cycleFiles.toDouble() / anchor, cloudExponentPermille / 1_000.0)).toLong()
     }
 
     fun cloudPrice(item: CloudItem, owned: Int): Long =
         Math.ceil(item.base * Math.pow(item.growthPermille / 1000.0, owned.toDouble())).toLong()
 
+    fun prestigePriceExact(base: Long, growth: Int, rank: Int): BigInteger {
+        val normal = Math.ceil(base * Math.pow(growth / 1000.0, rank.toDouble()))
+        if (normal < FILE_LIMIT) return big(normal.toLong())
+        val g = big(growth.toLong())
+        val divisor = g.gcd(big(1_000))
+        val denominator = (big(1_000) / divisor).pow(rank)
+        return (big(base) * (g / divisor).pow(rank) + denominator - ONE) / denominator
+    }
+
+    private fun wideFromLog(log: Double): BigInteger {
+        if (log < 0.0) return BigInteger.ZERO
+        val exponent = Math.floor(log).toInt()
+        return BigDecimal.valueOf(Math.pow(10.0, log - exponent)).scaleByPowerOfTen(exponent).toBigInteger()
+    }
+
     companion object {
-        /** Backup files and GB saturate here so sums never overflow a Long. */
+        /** Legacy API projection and transition to wide arithmetic. */
         const val FILE_LIMIT: Long = 100_000_000_000_000_000L
 
         fun log10(n: BigInteger): Double {

@@ -1,0 +1,170 @@
+package com.graviton94.notificationcleaner.core
+
+import java.math.BigInteger
+import java.math.BigInteger.ONE
+import java.math.BigInteger.TEN
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+class InfiniteGrowthTest {
+    private val engine = Engine()
+    private val shop = Shop(engine)
+    private val now = 200L * DAY_MS + 600_000
+    private fun veteran() = GrowthProgress.begin(engine.newGame(1, 12), 1)
+        .copy(earnRate = BigInteger.valueOf(1_000))
+
+    @Test fun levelAndRankAreMonotoneAtTheSeamsAndAtLargeValues() {
+        val rules = engine.rules
+        for (level in listOf(125, 399, 400, 401, 402, 9_999, 10_000)) {
+            val target = rules.levelP(level)
+            assertTrue(target > rules.levelP(level - 1))
+            assertEquals(level - 1, rules.levelFor(target - ONE, 0))
+            assertEquals(level, rules.levelFor(target, 0))
+        }
+        assertEquals("aaa", suffix(5 + 26 * 26))
+        val app = Catalog.app("memo")
+        val state = veteran().copy(appLevels = mapOf(app.id to 5_000), wallet = rules.upgradePrice(app, 5_000))
+        val next = engine.upgrade(state, app.id)
+        assertEquals(5_001, next.appLevels[app.id])
+        assertEquals(BigInteger.ZERO, next.wallet)
+        assertTrue(rules.upgradePrice(app, 5_001) > rules.upgradePrice(app, 5_000))
+        val (a, b) = rules.baseValue(app, 5_000, Backup())
+        val (c, d) = rules.baseValue(app, 5_001, Backup())
+        assertTrue(c * b > a * d)
+        assertEquals(next, SaveCodec.decode(SaveCodec.encode(next)))
+    }
+
+    @Test fun largeFilesGbAndTheirShopSpendPersistAcross500Resets() {
+        var s = veteran()
+        for (n in 1..500) {
+            val level = 401 + n * 2
+            val ready = s.copy(level = level, runEarned = engine.rules.levelP(level))
+            val delta = engine.backupFilesExact(ready)
+            assertTrue(delta.signum() > 0, "reset $n")
+            val next = assertNotNull(engine.factoryReset(ready, now + n))
+            assertEquals(s.backup.filesExact + delta, next.backup.filesExact, "reset $n")
+            s = next
+        }
+        assertEquals(500, s.backup.resets)
+        assertTrue(s.backup.lifetimeExact > BigInteger.valueOf(Long.MAX_VALUE))
+        val ready = s.copy(level = 1_500, runEarned = engine.rules.levelP(1_500))
+        val firstGb = engine.cloudGbExact(ready)
+        assertTrue(firstGb > BigInteger.valueOf(Long.MAX_VALUE))
+        val synced = assertNotNull(engine.sync(ready, now))
+        assertEquals(firstGb, synced.backup.cloud.gbExact)
+        val price = engine.cloudPriceExact(synced, CloudItem.SyncValue)
+        assertEquals(firstGb - price, engine.buyCloud(synced, CloudItem.SyncValue).backup.cloud.gbExact)
+        val loaded = SaveCodec.decode(SaveCodec.encode(synced))
+        assertEquals(synced, loaded)
+        assertTrue(engine.rules.prestigePriceExact(2, 2_600, 5_000) > TEN.pow(1_000))
+    }
+
+    @Test fun adaptiveGoalsLockAndClaimsUseRecentIncomeOnce() {
+        val old = veteran()
+        assertFalse(GrowthProgress.active(old, 83 * DAY_MS))
+        val state = GrowthProgress.lockPeriodAtEntry(old, now)
+        val p = GrowthProgress.period(state, now, false)
+        val w = GrowthProgress.period(state, now, true)
+        assertEquals(p, GrowthProgress.period(state.copy(level = 10_000, earnRate = TEN.pow(200)), now, false))
+        assertTrue(w.goals.values.sum() > p.goals.values.sum())
+        val complete = state.withAccount { it.copy(dailyGoals = p.copy(progress = p.goals)) }
+        val reward = assertNotNull(GrowthProgress.claimMission(shop, complete, now, false))
+        assertEquals(BigInteger.valueOf(5_000), reward.runEarned - complete.runEarned)
+        assertNull(GrowthProgress.claimMission(shop, reward, now, false))
+        assertFalse(GrowthProgress.period(reward, now + DAY_MS, false).claimed)
+        assertEquals(BigInteger.valueOf(10_000), IncomeRewards.amount(complete, 10_000))
+    }
+
+    @Test fun rankLegacyTitleMigratesAndOnlyTheNextRankPays() {
+        val a = Achievement.FirstReset
+        val old = veteran().withAccount { it.copy(titles = setOf(a.title),
+            achievementCounts = mapOf(a.name to 2)) }
+        assertEquals(1, GrowthProgress.achievement(old, a).rank)
+        val granted = assertNotNull(GrowthProgress.claimAchievement(shop, old, a, now))
+        assertEquals(2, GrowthProgress.achievement(granted, a).rank)
+        assertEquals(BigInteger.valueOf(4), GrowthProgress.achievement(granted, a).nextGoal)
+        assertEquals(1, granted.account.pieces)
+        assertNull(GrowthProgress.claimAchievement(shop, granted, a, now))
+    }
+
+    @Test fun achievementTargetsRemainClaimablePastLong() {
+        val achievement = Achievement.Pro10
+        val s = veteran().withAccount {
+            it.copy(titles = setOf(achievement.title), achievementRanks = mapOf(achievement.name to 1_000),
+                achievementCounts = mapOf(achievement.name to Long.MAX_VALUE),
+                achievementWideCounts = mapOf(achievement.name to BigInteger.TEN.shiftLeft(1_000)))
+        }
+        val loaded = SaveCodec.decode(SaveCodec.encode(s))
+        val next = assertNotNull(GrowthProgress.claimAchievement(shop, loaded, achievement, now))
+        assertEquals(1_001, GrowthProgress.achievement(next, achievement).rank)
+        assertEquals(0, next.account.pieces)
+        assertEquals(BigInteger.valueOf(8_000), next.runEarned)
+    }
+
+    @Test fun cadenceRequiresManualPlayAndUsesOneClockPerPrestigeLayer() {
+        val cultivated = GrowthProgress.lockPeriodAtEntry(veteran(), now)
+        val prep = cultivated.copy(level = 75, runActiveMs = engine.rules.lateResetMinutes * 60_000L,
+            cycleActiveMs = engine.rules.lateSyncMinutes * 60_000L, backup = cultivated.backup.copy(
+                lifetime = 10_000_000, cloud = cultivated.backup.cloud.copy(lifetime = 500)))
+        assertTrue(engine.resetCadenceReady(prep))
+        assertTrue(engine.syncCadenceReady(prep))
+        assertEquals(BigInteger.valueOf(2_000_000), engine.backupFilesExact(prep))
+        assertEquals(BigInteger.valueOf(250), engine.cloudGbExact(prep))
+        val fresh = assertNotNull(engine.factoryReset(prep, now))
+        assertEquals(0L, fresh.runActiveMs)
+        assertEquals(prep.cycleActiveMs, fresh.cycleActiveMs)
+        val synced = assertNotNull(engine.sync(prep, now))
+        assertEquals(0L, synced.cycleActiveMs)
+        assertEquals(0L, synced.runActiveMs)
+        val first = assertNotNull(engine.swipe(fresh, fresh.rows.first().id, now + 3000)).state
+        val second = assertNotNull(engine.swipe(first, first.rows.first().id, now + 6000)).state
+        assertEquals(3_000L, second.runActiveMs)
+        val third = assertNotNull(engine.swipe(second, second.rows.first().id, now + DAY_MS)).state
+        assertEquals(3_000L, third.runActiveMs)
+        assertEquals(3_000L, SaveCodec.decode(SaveCodec.encode(third)).runActiveMs)
+    }
+
+    @Test fun eventQueueRejectsOverlapAndDoesNotAffectNewUsers() {
+        val json = """{"schedule":[{"id":"clean_relay","startAt":${now - 1},"endAt":${now + 2}},
+              {"id":"burst_workshop","startAt":${now + 2},"endAt":${now + DAY_MS}}]}"""
+        val tuning = LiveTuning.parse(json)
+        assertEquals(LiveEvent.CleanRelay, tuning.eventAt(now)?.event)
+        assertEquals(LiveEvent.BurstWorkshop, tuning.eventAt(now + 2)?.event)
+        assertEquals(null, tuning.eventAt(now + DAY_MS))
+        val overlap = json.replaceAfter("burst_workshop", json.substringAfter("burst_workshop")
+            .replace((now + 2).toString(), now.toString()))
+        assertTrue(LiveTuning.parse(overlap).schedule.isEmpty())
+        val base = GrowthProgress.begin(engine.newGame(now, 56).copy(level = 124, earnRate = TEN.pow(14)), now)
+        val event = Engine(tuning = tuning)
+        for (row in base.rows) {
+            assertEquals(engine.swipe(base, row.id, now)?.earned, event.swipe(base, row.id, now)?.earned)
+        }
+    }
+
+    @Test fun rotatingRankedRulesAreSharedAndNeverReadNormalPower() {
+        val rules = (0..6).map { ChallengeRule.today(now + it * DAY_MS) }
+        assertEquals(7, rules.distinct().size)
+        val s = veteran().withAccount { it.copy(premium = mapOf("memo" to 5), credits = 9_000) }
+        val a = WebSession(state = s, now = now)
+        val b = WebSession(state = engine.newGame(now, 497), now = now)
+        fun payload(response: String) = Json.parseToJsonElement(response).jsonObject
+        assertEquals(payload(a.challengeStartV2(now))["rule"], payload(b.challengeStartV2(now))["rule"])
+        assertEquals(a.state.rows, b.state.rows)
+        assertEquals(a.state.account.premium, b.state.account.premium)
+        val first = a.state.rows.first().id
+        assertEquals("false", payload(a.swipe(first, now + 1, true))["ok"]!!.jsonPrimitive.content)
+        assertEquals("true", payload(a.swipe(first, now + 1))["ok"]!!.jsonPrimitive.content)
+        assertEquals("false", payload(a.swipe(a.state.rows.first().id, now + 60_000))["ok"]!!.jsonPrimitive.content)
+        assertNotNull(payload(a.challengeEnd(now + 61_000))["weeklyPoints"])
+        assertEquals(9_000, a.state.account.credits)
+        val next = WebSession(state = s, now = now)
+        assertEquals("false", payload(next.challengeStartV2((dayOf(now) + 1) * DAY_MS - 5))["ok"]!!.jsonPrimitive.content)
+    }
+}
