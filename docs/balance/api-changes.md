@@ -470,3 +470,33 @@ UTC 2026-12-07 월요일 00:00을 L1 전환 기준으로 코드·서버·보안 
 ```
 
 [화면 키 원문](launch-v19-data/screen-ko-keys.tsv) · [코어 시즌 원본](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/Cosmetics.kt) · [운영 계약](remote-tuning.md#v19-게시와-복원)
+
+## v1.9 화면 검수 후 추가
+
+L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자열), `rawTargetShort`를 추가했다. `maxWeeklyPointsPerDay`와 묶어서 결과 카드에서 소수점 버림과 1,000점 상한을 설명한다. 예: 직접 정리 규칙의 `{"rawUnit":"P","rawTarget":"4000000000","rawTargetShort":"4B","maxWeeklyPointsPerDay":1000}`. 요일별 점수 공식과 기존 응답 필드는 유지한다.
+
+`upgradeN("", "all")`은 덱에서 구매 가능한 앱을 현재 단계가 낮은 순서로 강화한다. 현재 단계 동률은 다음 단계 가격, 다시 동률이면 덱 순이다. 개별 강화 가격과 기존 응답 필드는 유지한다. 꾸미기 미리보기는 화면 내 장면이며 저장·게임 API에 새 입력을 만들지 않는다.
+
+## v1.9 새 설치 검수 이후 추가
+
+| 응답 | 추가 필드 | 소비 규칙 |
+|---|---|---|
+| `snapshot()` | `chargeEveryMs` | 현재 배속·배터리 상태가 반영된 밀기 에너지 한 칸의 회복 간격이다. `nextChargeAt - now`에서 다음 충전까지 남은 시간을 구한다. |
+| `snapshot().shopApps[]` · `panel().apps[]` | `canBuy`, `priceShort` | 같은 코어 견적이다. 목표 칩의 “구매!”와 상점 버튼의 활성화에 같이 쓴다. |
+| `panel()` | `upgradeAll={canBuy,shortfallP,shortfallPShort}` | 덱에서 살 수 있는 단계가 없으면 모두 강화를 비활성화한다. 부족분은 덱에서 가장 싼 다음 단계까지의 P다. |
+| `snapshot()` | `activeSpeedPass={id,until,leftMs,speedPermille,prestigePermille}` | 활성 배속 패스에만 들어온다. 기간이 끝나면 이 필드는 사라진다. |
+| `bm()` | `activeSpeedPass` + `dataDaily,dailyGranted,todayData?,extraFiles,extraFilesShort,recentRateP,recentRatePShort` | 내 혜택의 표시값이다. `todayData`는 그날 실제 지급된 양이다. 구버전 저장처럼 금액이 없으면 `dailyGranted`로 수령 여부를 표시한다. `recentRateP`는 최근 분당 관측 수입을 60으로 나눈 값이다. |
+| `bm()` | `passTodayData` | 월간 포함 당일 실제 패스 데이터 지급량이다. 같은 UTC 날짜에 지급된 기록이 있어야 들어온다. |
+| Android 결제 브리지 | `{ok:false,reason:"billing_required",state:{…}}` | Play가 준비된 뒤 웹의 옛 결제 경로가 호출됐을 때 반환한다. 웹은 상품 연결 상태를 읽어 다음 터치에서 Play 결제를 연다. |
+
+예시 `snapshot()` 일부
+
+```json
+{
+  "chargeEveryMs": 1200,
+  "shopApps": [{"id":"flashlight","price":"400","priceShort":"400","canBuy":true}],
+  "activeSpeedPass":{"id":"Turbo","until":1796200000000,"leftMs":900000,"speedPermille":3500,"prestigePermille":1750}
+}
+```
+
+장기 숫자는 정수 문자열과 `Short`를 같이 쓴다. 환생 배속 가산 표시는 기존 초기화 정산 순서대로 `floor((배속 적용 전 파일) × 배속 천분율 / 1000) - 배속 적용 전 파일`이다. `SaveCodec`은 저장 버전 1을 사용하며 예전 저장에서 일일 지급량이 비어 있어도 열 수 있다.

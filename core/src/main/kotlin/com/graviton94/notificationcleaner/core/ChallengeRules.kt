@@ -14,6 +14,10 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, val target: Long) 
     Relay("relay", 40, 65);
 
     val descriptionKey get() = "#challenge_rule_$id"
+    val rawUnit get() = when (this) {
+        Classic, Burst, Direct, Budget -> "P"
+        Physical, LongChain, Relay -> "count"
+    }
 
     fun points(outcome: SwipeOutcome): BigInteger {
         val bursts = outcome.beats.filterIsInstance<Beat.Burst>()
@@ -29,9 +33,11 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, val target: Long) 
 
     /** Daily maximum is equal in the weekly total, with one fixed calibration published per rule. */
     fun normalized(raw: BigInteger): Int =
-        (raw * BigInteger.valueOf(1_000) / BigInteger.valueOf(target)).min(BigInteger.valueOf(1_000)).toInt()
+        (raw * BigInteger.valueOf(MAX_WEEKLY_POINTS.toLong()) / BigInteger.valueOf(target))
+            .min(BigInteger.valueOf(MAX_WEEKLY_POINTS.toLong())).toInt()
 
     companion object {
+        const val MAX_WEEKLY_POINTS = 1_000
         fun today(now: Long) = entries[Math.floorMod(dayOf(now) + 3, 7).toInt()]
     }
 }

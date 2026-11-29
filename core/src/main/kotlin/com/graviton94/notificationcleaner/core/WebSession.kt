@@ -159,7 +159,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     fun upgrade(appId: String, now: Long): String = act(now) { s -> engine.upgrade(s, appId).let { n -> if (n !== s) meta.upgraded(n, 1, now) else n } }
     fun reset(now: Long): String = act(now, prestige = "reset") { s -> meta.reset(s, now)?.also { offlineAdOffer = null } ?: s }
 
-    /** ×1, ×10 or "max" levels of one app; "all" = cheapest first across the deck (screens-v1 Upgrade). */
+    /** ×1, ×10 or "max" levels of one app; "all" raises the lowest affordable levels across the deck. */
     fun upgradeN(appId: String, n: String, now: Long): String = act(now) { s ->
         val (next, done) = when (n) {
             "max" -> engine.upgradeMax(s, appId)
@@ -719,7 +719,9 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         put("descriptionKey", rule.descriptionKey)
         put("swipes", rule.swipeLimit)
         put("league", "L1")
-        put("maxWeeklyPointsPerDay", 1_000)
+        put("maxWeeklyPointsPerDay", ChallengeRule.MAX_WEEKLY_POINTS)
+        put("rawUnit", rule.rawUnit)
+        amount("rawTarget", BigInteger.valueOf(rule.target))
     }
 
     // The native leaderboard must explicitly select L1. L0 entry points retain their score formula.

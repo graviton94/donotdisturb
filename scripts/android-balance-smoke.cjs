@@ -288,6 +288,18 @@ async function run() {
     assert.ok(ultra.ultraLeftMs > 0);
     assert.equal(ultra.multiplierPermille, 2550);
     assert.equal(ultra.multiplierPermille, initial.ultraWithPassMultiplierPermille);
+    const status = (await bm()).activeSpeedPass;
+    assert.equal(status.id, 'Ultra');
+    assert.equal(status.speedPermille, 8000);
+    assert.ok(status.leftMs > 0 && status.leftMs <= 30 * 86_400_000);
+    assert.ok(status.todayData > 0 && status.todayData <= status.dataDaily);
+    assert.equal((await api('snapshot')).activeSpeedPass.id, status.id);
+    await page.locator('#stage-speed:not([hidden])').waitFor();
+    await page.locator('#stage-speed').click();
+    await page.locator('#sheet.open .speed-benefits').waitFor();
+    assert.match(await page.locator('#sheet.open .speed-benefits').innerText(), /×8/);
+    await shot('11-active-speed-benefits');
+    await close();
     fs.writeFileSync(path.join(output, 'offline-bonus-api.json'),
       JSON.stringify({ initial, ad, pass, ultra }, null, 2));
   }

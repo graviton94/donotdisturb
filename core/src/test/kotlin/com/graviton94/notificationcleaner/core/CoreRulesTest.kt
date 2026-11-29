@@ -650,11 +650,26 @@ class CoreRulesTest {
         assertEquals(11, ten.appLevels["memo"])
         val (max, m) = e.upgradeMax(s, "memo")
         assertTrue(m > 0 && e.upgradePrice(max, "memo") > max.wallet, "Max stops only when the next level is unaffordable")
-        // 모두 강화 buys the cheapest next level first: the deck ends up levelled evenly.
+        // 모두 강화 buys the lowest affordable level first, regardless of the app's base price.
         val (all, k) = e.upgradeAll(s)
         assertTrue(k > 0)
         val levels = s.active.map { all.appLevels.getValue(it) }
         assertTrue(levels.max() - levels.min() <= 3, "even levels $levels")
+    }
+
+    @Test
+    fun upgradeAllRaisesTheLowestAffordableAppBeforeACheaperHigherLevel() {
+        val low = Catalog.apps.maxBy { e.rules.upgradePrice(it, 1) }.id
+        val high = "memo"
+        val s = e.newGame(now, 1).copy(active = listOf(high, low), appLevels = mapOf(low to 1, high to 2))
+        val price = e.upgradePrice(s, low)
+        assertTrue(price > e.upgradePrice(s, high))
+        val (one, count) = e.upgradeAll(s.copy(wallet = price))
+        assertEquals(1, count)
+        assertEquals(mapOf(low to 2, high to 2), one.appLevels)
+        val (other, bought) = e.upgradeAll(s.copy(wallet = e.upgradePrice(s, high)))
+        assertEquals(1, bought)
+        assertEquals(mapOf(low to 1, high to 3), other.appLevels)
     }
 
     @Test

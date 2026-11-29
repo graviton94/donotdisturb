@@ -1569,18 +1569,25 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return total
     }
 
-    /**
-     * 모두 강화: spends the wallet on the deck, always buying the cheapest next level among deck apps, so low
-     * tiers catch up first. Returns the state and how many levels were bought.
-     */
+    /** Raise the lowest affordable app level first. Break level ties by price, then deck order. */
     fun upgradeAll(s: GameState): Pair<GameState, Int> {
         var cur = s
         var n = 0
         while (true) {
-            val id = cur.active.minByOrNull { upgradePrice(cur, it) } ?: break
-            val next = upgrade(cur, id)
-            if (next == cur) break
-            cur = next; n++
+            var choice: String? = null
+            var lowest = Int.MAX_VALUE
+            var cheapest = cur.wallet
+            for (id in cur.active) {
+                val level = cur.appLevels[id] ?: continue
+                if (level > lowest) continue
+                val price = upgradePrice(cur, id)
+                if (price > cur.wallet || (choice != null && level == lowest && price >= cheapest)) continue
+                choice = id
+                lowest = level
+                cheapest = price
+            }
+            cur = upgrade(cur, choice ?: break)
+            n++
         }
         return cur to n
     }
