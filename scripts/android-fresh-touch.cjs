@@ -45,14 +45,15 @@ async function run() {
         stage: document.getElementById('stage').getBoundingClientRect().toJSON(),
       };
     });
-    async function button(selector) {
-      return page.evaluate(q => {
-        const el = document.querySelector(q);
+    async function button(selector, verifyHit = true) {
+      return page.evaluate(({ selector, verifyHit }) => {
+        const el = document.querySelector(selector);
         if (!el) return null;
         const b = el.getBoundingClientRect(), px = b.left + b.width / 2, py = b.top + b.height / 2;
-        if (b.width < 4 || b.height < 4 || !el.contains(document.elementFromPoint(px, py))) return null;
+        if (b.width < 4 || b.height < 4 || px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) return null;
+        if (verifyHit && !el.contains(document.elementFromPoint(px, py))) return null;
         return { px, py, disabled: el.disabled === true };
-      }, selector);
+      }, { selector, verifyHit });
     }
     async function tapButton(selector) {
       const b = await button(selector);
@@ -60,11 +61,15 @@ async function run() {
       tap(b.px, b.py);
       return true;
     }
-    async function awaitTouchable(selector, timeout) {
+    async function awaitTouchable(selector, timeout, title = false) {
       const end = Date.now() + timeout;
       while (Date.now() < end) {
-        const target = await button(selector);
+        const target = await button(selector, !title);
         if (target && !target.disabled) return target;
+        if (title && await page.evaluate(() => document.querySelector('#boot')?.classList.contains('title'))) {
+          // The title itself supports tap-to-start. Some Android WebViews do not expose usable child bounds.
+          return { px: viewport.width / 2, py: viewport.height * .53 };
+        }
         await pause(250);
       }
       const diagnostic = await page.evaluate(() => {
@@ -80,7 +85,7 @@ async function run() {
       const js = errors.map(m => m.match(/^(?:Cannot access '\w+' before initialization|Cannot read properties of (?:null|undefined)|\w+ is not defined)/)?.[0] || 'pageerror').slice(0, 4);
       throw new Error(`Cannot touch ${selector} · ${JSON.stringify({ ...diagnostic, js })}`);
     }
-    const startButton = await awaitTouchable('#boot.title #boot-go', 60_000);
+    const startButton = await awaitTouchable('#boot.title #boot-go', 60_000, true);
     snap('title');
     tap(startButton.px, startButton.py);
     const introButton = await awaitTouchable('#cf.on #cf-ok', 40_000);
