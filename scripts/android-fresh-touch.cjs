@@ -295,7 +295,7 @@ async function run() {
         const returned = await read('snapshot');
         const card = visible ? await page.evaluate(() => {
           const panel = document.getElementById('ret');
-          return { paid: panel.dataset.paid, zeroHelp: !!panel.querySelector('[data-offline-no-p]'), ad: !!panel.querySelector('#ret-ad') };
+          return { paid: panel.dataset.paid, zeroHelp: !!panel.querySelector('[data-offline-no-p]'), ad: !!panel.querySelector('#ret-ad'), actionLabel: panel.querySelector('#ret-ok')?.textContent.trim() };
         }) : null;
         log({ action: 'returned to game', ...focusStatus(), card, wallet: String(returned.wallet) });
         console.log(`::notice::Fresh touch return wallet ${wallet} → ${returned.wallet}, card ${card ? 'shows ' + card.paid + ' P' : 'missing'}`);
@@ -306,7 +306,7 @@ async function run() {
         const settlement = bridgeTrace.map(line => line.match(/^Settled (\d+)ms, paid (.+)$/)).filter(Boolean).at(-1);
         const exact = visible && settlement && Number(settlement[1]) >= 60_000 && await waitFor(async () =>
           (await page.locator('#ret-v').textContent()) === '+' + settlement[2], 4000);
-        milestone.offlineReturn = !!exact && card?.paid !== undefined && (card.paid === '0' ? card.zeroHelp && !card.ad : BigInt(returned.wallet) >= wallet + BigInt(card.paid));
+        milestone.offlineReturn = !!exact && card?.paid !== undefined && (card.paid === '0' ? card.zeroHelp && !card.ad && ['OK', '확인'].includes(card.actionLabel) : BigInt(returned.wallet) >= wallet + BigInt(card.paid));
         check(milestone.offlineReturn, 'real return after 65 seconds shows the actual offline amount and explains a zero payout');
         if (visible) snap('offline-first-return');
       } else if (strict && !milestone.firstApp && !goalTried && await tapButton('#stage-goal.ready')) {

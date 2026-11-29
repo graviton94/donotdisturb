@@ -4404,7 +4404,7 @@ function showReturn(o, awayMs) {
     ${receivedP ? '' : `<div class="warn fit1" data-offline-no-p>${$t('offline_nothing_yet')}</div>`}
     ${over ? `<div class="warn fit1">${$t('offline_cap_note', hm(over))}</div>` : ''}
     ${b.rewardActive ? `<div class="on fit1">${$t('perk_active', IC.check.replace('<svg ', '<svg class="ic" '), b.passActive ? $t('pass') : $t('ad'), hm(b.passActive ? b.passLeftMs : b.adLeftMs))}</div>` : ''}
-    <div class="acts">${adOffer ? `<button class="btn adb" id="ret-ad"><img src="img/ui/ad.webp" alt="">${$t('watch_ad_get_70')}</button>` : ''}<button class="btn ${adOffer ? 'tonal' : 'skin gold'}" id="ret-ok">${$t('accept')}</button></div>
+    <div class="acts">${adOffer ? `<button class="btn adb" id="ret-ad"><img src="img/ui/ad.webp" alt="">${$t('watch_ad_get_70')}</button>` : ''}<button class="btn ${adOffer ? 'tonal' : 'skin gold'}" id="ret-ok">${receivedP ? $t('accept') : $t('ok')}</button></div>
     ${receivedP && !b.ultraActive && retN >= 3 ? `<div class="up fit1">${$t('ultra_return_bonus')}</div>` : ''}</div>`;
   el.classList.add('on'); fitLines(el);
   const to = L(o.paid), t0 = performance.now(), v = $('ret-v');
