@@ -282,7 +282,13 @@ async function run() {
     assert.equal(pass.passActive, true);
     assert.ok(pass.passLeftMs > 0);
     assert.equal(pass.multiplierPermille, 1700);
-    assert.equal((await api('buyPass', { kind: 'Ultra' })).ok, true);
+    if (!desktop) {
+      assert.equal(await page.evaluate(() => JSON.parse(window.Game.store()).ready), false,
+        'The emulator pass scenario is for debug transactions');
+    }
+    await open('pass');
+    await pay(act('buyPass').and(attr('data-kind', 'Ultra')), 99000);
+    await until(async () => (await bm()).activeSpeedPass?.id === 'Ultra', 'The debug Ultra purchase was not granted');
     const ultra = (await bm()).offlineBonus;
     assert.equal(ultra.ultraActive, true);
     assert.ok(ultra.ultraLeftMs > 0);
@@ -295,6 +301,8 @@ async function run() {
     assert.ok(status.todayData > 0 && status.todayData <= status.dataDaily);
     assert.equal((await api('snapshot')).activeSpeedPass.id, status.id);
     await page.locator('#stage-speed:not([hidden])').waitFor();
+    await page.locator('#acquisition.on').waitFor({ state: 'hidden' });
+    await close();
     await page.locator('#stage-speed').click();
     await page.locator('#sheet.open .speed-benefits').waitFor();
     assert.match(await page.locator('#sheet.open .speed-benefits').innerText(), /×8/);
