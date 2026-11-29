@@ -120,6 +120,8 @@ async function run() {
         const selector = {ret:'#ret-ok',bestpop:'#bp-no',cf:'#cf-ok',chres:'#chres-ok',appd:'#appd-x',
           'hud-detail':'#hud-detail .x',acquisition:'#acquisition .x'}[ui.modal];
         if (!await tapButton(selector)) back();
+      } else if (await tapButton('#ftue-next[data-action=auto],#ftue-next[data-action=offline]')) {
+        log({ action: 'touch guide control' });
       } else if (ui.sheet) {
         if (kind === 'shop' && !milestone.firstApp) {
           initialApps ||= levels(await panelState());
@@ -159,7 +161,8 @@ async function run() {
       } else if (ui.shade) {
         if (!milestone.firstApp) {
           if (!await tapButton('#shade [data-k=shop]')) back();
-        } else if (!milestone.firstUpgrade || !milestone.bulkUpgrade) {
+        } else if ((!milestone.firstUpgrade || !milestone.bulkUpgrade) &&
+            (!strict || (await panelState()).upgradeAll.canBuy)) {
           if (!await tapButton('#shade [data-k=up]')) back();
         } else back();
       } else if (t > 12 && milestone.upSwipe === null) {
@@ -191,8 +194,6 @@ async function run() {
           snap('energy-help'); back();
           check(await waitFor(async () => !(await screen()).modal), 'Android Back closes the energy card');
         }
-      } else if (await tapButton('#ftue-next[data-action=auto],#ftue-next[data-action=offline]')) {
-        log({ action: 'touch guide control' });
       } else if (ui.phase === 6 && !strict) {
         tap(ui.stage.x + ui.stage.width * .16, ui.stage.y + ui.stage.height * .12);
       } else if (strict && milestone.guide && milestone.firstUpgrade && t > 170 && !testedOffline) {
@@ -215,7 +216,10 @@ async function run() {
           await tapButton('#ftue-next[data-action=up]')) {
         lastMenu = t;
         check(await waitFor(async () => (await screen()).sheetKind === 'up'), 'the first upgrade prompt opens its sheet');
-      } else if ((Number(now.wallet) >= 400 && !milestone.firstApp || milestone.firstApp && !milestone.firstUpgrade || milestone.guide && !milestone.bulkUpgrade && Number(now.wallet) >= 180) && t - lastMenu > 11) {
+      } else if (t - lastMenu > 11 && (
+          strict ? milestone.firstApp && !milestone.bulkUpgrade && (await panelState()).upgradeAll.canBuy
+            : Number(now.wallet) >= 400 && !milestone.firstApp || milestone.firstApp && !milestone.firstUpgrade
+              || milestone.guide && !milestone.bulkUpgrade && Number(now.wallet) >= 180)) {
         lastMenu = t;
         dragBoard(ui.stage, .5, .17, .5, .42);
         await pause(600);
