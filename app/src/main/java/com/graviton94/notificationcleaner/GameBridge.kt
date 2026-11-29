@@ -429,7 +429,7 @@ class GameBridge(private val context: Context) {
         save()
     }
 
-    fun save() = synchronized(lock) {
+    fun save(): Unit = synchronized(lock) {
         val tmp = File(saveFile.path + ".tmp")
         tmp.writeText(session.save())
         tmp.renameTo(saveFile)
