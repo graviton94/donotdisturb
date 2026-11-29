@@ -60,13 +60,31 @@ async function run() {
       tap(b.px, b.py);
       return true;
     }
-    await page.locator('#boot.title').waitFor({ timeout: 40_000 });
+    async function awaitTouchable(selector, timeout) {
+      const end = Date.now() + timeout;
+      while (Date.now() < end) {
+        const target = await button(selector);
+        if (target && !target.disabled) return target;
+        await pause(250);
+      }
+      const diagnostic = await page.evaluate(() => {
+        const node = id => document.getElementById(id);
+        return {
+          ready: document.readyState, bridge: typeof window.Game?.call,
+          loading: /^\d+%$/.test(node('boot-pct')?.textContent || '') ? node('boot-pct').textContent : '',
+          title: node('boot')?.classList.contains('title') || false,
+          intro: node('cf')?.classList.contains('on') || false,
+          rect: [innerWidth, innerHeight], screen: [screen.width, screen.height],
+        };
+      });
+      const js = errors.map(m => m.match(/^(?:Cannot access '\w+' before initialization|Cannot read properties of (?:null|undefined)|\w+ is not defined)/)?.[0] || 'pageerror').slice(0, 4);
+      throw new Error(`Cannot touch ${selector} · ${JSON.stringify({ ...diagnostic, js })}`);
+    }
+    const startButton = await awaitTouchable('#boot.title #boot-go', 60_000);
     snap('title');
-    await page.locator('#boot-go').waitFor({ state: 'visible' });
-    await pause(350);
-    assert.ok(await tapButton('#boot-go'), 'Title has no touchable start button');
-    await page.locator('#cf.on #cf-ok').waitFor({ timeout: 30_000 });
-    assert.ok(await tapButton('#cf.on #cf-ok'), 'Guide intro button has no hit target');
+    tap(startButton.px, startButton.py);
+    const introButton = await awaitTouchable('#cf.on #cf-ok', 40_000);
+    tap(introButton.px, introButton.py);
     const initial = await read('snapshot');
     assert.equal(initial.level, 1, 'The probe must begin in a clean save');
     assert.equal(initial.swipes, 0);
