@@ -1,0 +1,52 @@
+name: BigQuery balance alerts
+on:
+  workflow_dispatch:
+  push:
+    branches: [ccr-balance-port]
+    paths: ['tools/kpi/**', '.github/workflows/kpi-nightly.yml', 'docs/balance/kpi-sql/**']
+  schedule:
+    - cron: '35 7 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: balance-kpi
+jobs:
+  report:
+    if: github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/ccr-balance-port' && github.event_name == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Read Firebase export for balance alerts
+        env:
+          PROJECT: ${{ steps.auth.outputs.project_id }}
+          DATASET: ${{ vars.BQ_DATASET }}
+          LAUNCH_DAY: ${{ vars.BQ_LAUNCH_DAY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$DATASET" ]]; then
+            DATASET=$(bq --project_id="$PROJECT" --format=json ls --max_results=1000 | python3 -c '
+          import json, re, sys
+          names=[x["datasetReference"]["datasetId"] for x in json.load(sys.stdin) if re.fullmatch(r"analytics_\d+", x["datasetReference"]["datasetId"])]
+          if len(names) != 1: sys.exit("Set BQ_DATASET to the app's Firebase Analytics export dataset.")
+          print(names[0])')
+          fi
+          if [[ ! "$DATASET" =~ ^analytics_[0-9]+$ ]]; then echo "::error::Invalid BQ_DATASET"; exit 2; fi
+          location=$(bq --project_id="$PROJECT" --format=json show "$PROJECT:$DATASET" | python3 -c 'import json,sys; print(json.load(sys.stdin)["location"])')
+          args=()
+          if [[ -n "$LAUNCH_DAY" ]]; then args+=(--launch-day "$LAUNCH_DAY"); fi
+          status=0
+          python3 tools/kpi/daily_report.py "$PROJECT.$DATASET" --location "$location" --max-bytes 2000000000 --output daily-alerts.md "${args[@]}" || status=$?
+          if [[ -f daily-alerts.md ]]; then cat daily-alerts.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-alerts
+          path: daily-alerts.md
+          retention-days: 30
+          if-no-files-found: ignore

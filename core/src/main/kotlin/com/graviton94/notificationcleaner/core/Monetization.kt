@@ -1,3 +1,5 @@
+@file:kotlinx.serialization.UseSerializers(BigIntegerSerializer::class)
+
 package com.graviton94.notificationcleaner.core
 
 import kotlinx.serialization.Serializable
@@ -143,6 +145,10 @@ data class Account(
     val challengeDay: Long = -1,
     val challengeKeys: Int = 0,
     val challengeBest: String = "0",
+    val rankedBestDay: Long = -1,
+    val rankedBestPoints: Int = 0,
+    val growthReserve: BigInteger = BigInteger.ZERO,
+    val growthReserveDay: Long = -1,
     /** Granted purchase ids. Older saves also stored debug ad ids here. */
     val processedClaims: List<String> = emptyList(),
     /** UTC claim day → compact rewarded ad ids, kept for seven calendar days. */

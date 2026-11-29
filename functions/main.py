@@ -13,6 +13,7 @@ import urllib.request
 
 from firebase_admin import auth, firestore, initialize_app
 from firebase_functions import https_fn, scheduler_fn
+from weekly_rank import TITLE_IDS, board_for, rank_id, accept_attempt, season_score
 
 initialize_app()
 
@@ -103,13 +104,63 @@ def deleteAccount(req: https_fn.CallableRequest) -> dict:  # noqa: N802 (the nam
         for league in range(5):
             db.collection('weekly').document(f'{y}-W{wk:02d}-L{league}').collection('scores').document(uid).delete()
             db.collection('weekly').document(f'{y}-W{wk:02d}-L{league}').collection('results').document(uid).delete()
+    owned_weeks = db.collection('weeklyRankOwners').document(uid).collection('weeks')
+    for record in owned_weeks.stream():
+        league_ref = db.collection('weekly').document(record.id)
+        public_id = rank_id(record.id, uid)
+        league_ref.collection('scores').document(public_id).delete()
+        league_ref.collection('daily').document(public_id).delete()
+        league_ref.collection('results').document(uid).delete()
+        record.reference.delete()
     auth.delete_user(uid)
     return {'ok': True}
 
 
-def _board(day: datetime.date) -> str:
-    y, w, _ = day.isocalendar()
-    return f'{y}-W{w:02d}-L0'
+@https_fn.on_call(region=REGION, max_instances=10)
+def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:  # noqa: N802
+    if req.auth is None:
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAUTHENTICATED, 'login required')
+    payload = req.data
+    if not isinstance(payload, dict) or set(payload) != {'utcDay', 'attempt', 'points', 'titleId', 'ownerKey'}:
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.INVALID_ARGUMENT, 'invalid attempt')
+    now = datetime.datetime.now(datetime.timezone.utc).date()
+    day_epoch = (now - datetime.date(1970, 1, 1)).days
+    day, attempt, points, title_id = (payload[k] for k in ('utcDay', 'attempt', 'points', 'titleId'))
+    if (any(type(n) is not int for n in (day, attempt, points)) or day != day_epoch
+            or attempt not in (1, 2) or not 0 <= points <= 1000 or not isinstance(title_id, str)
+            or (title_id and title_id not in TITLE_IDS)):
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.INVALID_ARGUMENT, 'invalid attempt')
+    board = board_for(now)
+    if not board.endswith('-L1'):
+        return {'accepted': False}
+
+    db = firestore.client()
+    uid = req.auth.uid
+    public_id = rank_id(board, uid)
+    if payload['ownerKey'] != public_id:
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.PERMISSION_DENIED, 'challenge owner mismatch')
+    ref = db.collection('weekly').document(board)
+    private = ref.collection('daily').document(public_id)
+    public = ref.collection('scores').document(public_id)
+    marker = db.collection('weeklyRankOwners').document(uid).collection('weeks').document(board)
+
+    @firestore.transactional
+    def update(tx):
+        header = ref.get(transaction=tx).to_dict() or {}
+        old = private.get(transaction=tx).to_dict() or {}
+        if header.get('settled'):
+            return False
+        daily = accept_attempt(old.get('days', {}), now.toordinal(), attempt, points)
+        if daily == old.get('days'):
+            return True
+        total, days, key = season_score(daily, now, public_id)
+        tx.set(private, {'days': daily, 'owner': uid})
+        tx.set(public, {'points': total, 'days': days, 'name': '#' + public_id[:6],
+                        'titleId': title_id, 'rankKey': key, 'at': firestore.SERVER_TIMESTAMP})
+        tx.set(marker, {'at': firestore.SERVER_TIMESTAMP})
+        return True
+
+    return {'accepted': update(db.transaction())}
 
 
 def _tier(rank: int) -> str:
@@ -123,18 +174,24 @@ def settleWeekly(event: scheduler_fn.ScheduledEvent) -> None:  # noqa: N802
     settling on Korean Monday would close the week 9 hours early. The app claims the reward through the core, once per board."""
     db = firestore.client()
     today = datetime.datetime.now(datetime.timezone.utc).date()
-    board = _board(today - datetime.timedelta(days=7))
+    board = board_for(today - datetime.timedelta(days=7))
     ref = db.collection('weekly').document(board)
     if (snap := ref.get()).exists and snap.to_dict().get('settled'):
         return
-    docs = list(ref.collection('scores').order_by('scoreLog', direction=firestore.Query.DESCENDING).stream())
-    batch, n = db.batch(), 0
-    for rank, d in enumerate(docs, start=1):
-        batch.set(ref.collection('results').document(d.id), {'rank': rank, 'tier': _tier(rank), 'of': len(docs)})
-        n += 1
-        if n % 400 == 0:
+    l1 = board.endswith('-L1')
+    ranking = 'rankKey' if l1 else 'scoreLog'
+    docs = list(ref.collection('scores').order_by(ranking, direction=firestore.Query.DESCENDING).stream())
+    if l1:
+        owners = {doc.id: doc.get('owner') for doc in ref.collection('daily').stream()}
+        ranked = [owners[doc.id] for doc in docs if doc.id in owners]
+    else:
+        ranked = [doc.id for doc in docs]
+    batch = db.batch()
+    for rank, uid in enumerate(ranked, start=1):
+        batch.set(ref.collection('results').document(uid), {'rank': rank, 'tier': _tier(rank), 'of': len(ranked)})
+        if rank % 400 == 0:
             batch.commit()
             batch = db.batch()
-    batch.set(ref, {'settled': True, 'players': len(docs), 'at': firestore.SERVER_TIMESTAMP}, merge=True)
+    batch.set(ref, {'settled': True, 'players': len(ranked), 'at': firestore.SERVER_TIMESTAMP}, merge=True)
     batch.commit()
-    print(f'settled {board}: {len(docs)} players')
+    print(f'settled {board}: {len(ranked)} players')

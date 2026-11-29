@@ -8,6 +8,7 @@ import android.os.Vibrator
 import android.provider.Settings
 import android.webkit.JavascriptInterface
 import com.graviton94.notificationcleaner.core.AwayClock
+import com.graviton94.notificationcleaner.core.ChallengeLeague
 import com.graviton94.notificationcleaner.core.SaveCodec
 import com.graviton94.notificationcleaner.core.WebSession
 import com.graviton94.notificationcleaner.core.WeeklyTier
@@ -63,10 +64,15 @@ class GameBridge(private val context: Context) {
             "sync" -> session.sync(t)
             "meta" -> session.meta(t)
             "challengeStart" -> session.challengeStart(t)
-            "challengeEnd" -> session.challengeEnd(t)
+            "challengeStartV2" -> session.challengeStartV2(t).also {
+                if (JSONObject(it).optBoolean("ok")) rankedStartUid = account?.uid
+            }
+            "challengeEnd" -> session.challengeEnd(t).also { rememberL1(it, t) }
+            "claimGrowthMission" -> session.claimGrowthMission(a.optString("period"), t)
+            "claimAchievementRank" -> session.claimAchievementRank(a.optString("id"), t)
             "buyCloud" -> session.buyCloud(a.optString("item"), t)
             "info" -> JSONObject().put("billing", billing?.ready == true).put("version", runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "").put("package", context.packageName).put("adPrivacy", ads?.privacyRequired == true).toString()
-            "wipe" -> { saveFile.delete(); File(saveFile.path + ".tmp").delete(); prefs.edit().clear().apply(); session = WebSession(now = t); tune(session); session.snapshot(t) }
+            "wipe" -> { saveFile.delete(); File(saveFile.path + ".tmp").delete(); prefs.edit().clear().apply(); rankPrefs.edit().clear().apply(); session = WebSession(now = t); tune(session); session.snapshot(t) }
             "swipe" -> session.swipe(a.optString("id").toLong(), t)
             "auto" -> session.auto(t)
             "hint" -> session.hint(t)
@@ -148,7 +154,7 @@ class GameBridge(private val context: Context) {
         // purchase_granted: verified and saved by the core; first = this install's first successful grant
         val first = ok && !prefs.getBoolean("paidOnce", false)
         if (first) prefs.edit().putBoolean("paidOnce", true).apply()
-        Telemetry.event("purchase_granted", JSONObject().put("product", p.coreId).put("outcome", if (ok) "ok" else "refused").put("first", first).put("renewal", false).toString())
+        Telemetry.event("purchase_granted", JSONObject().put("product", p.coreId).put("outcome", if (ok) "granted" else "refused").put("first", first).put("renewal", false).toString())
         ok
     }
 
@@ -233,6 +239,46 @@ class GameBridge(private val context: Context) {
         act.lifecycleScope.launch {
             try { acc.deleteAccount(); cb("onAccount", id, true, "deleted", JSONObject(acc.status().toString())) }
             catch (e: CancellationException) { throw e } catch (e: Exception) { cb("onAccount", id, false, "error", JSONObject().put("type", e.javaClass.simpleName)) }
+        }
+    }
+
+    private var rankedStartUid: String? = null
+    private val rankPrefs get() = context.getSharedPreferences("rank-pending", 0)
+
+    private fun rememberL1(output: String, now: Long) {
+        val started = rankedStartUid
+        rankedStartUid = null
+        val result = JSONObject(output)
+        if (started == null || account?.uid != started || ChallengeLeague.at(now) != "L1" ||
+            !result.optBoolean("ok") || !result.has("weeklyPoints")) return
+        val old = pendingRank(now, started)
+        if (old != null && old.optInt("points") >= result.optInt("weeklyPoints")) return
+        val next = JSONObject().put("uid", started).put("day", result.optLong("utcDay"))
+            .put("attempt", result.optInt("attempt")).put("points", result.optInt("weeklyPoints"))
+            .put("titleId", result.optString("titleId"))
+        rankPrefs.edit().putString("daily", next.toString()).apply()
+    }
+
+    private fun pendingRank(now: Long, uid: String): JSONObject? =
+        runCatching { JSONObject(rankPrefs.getString("daily", null).orEmpty()) }.getOrNull()
+            ?.takeIf { it.optString("uid") == uid && it.optLong("day") == now / 86_400_000L }
+
+    @JavascriptInterface
+    fun rankSubmitL1(id: String) {
+        val act = activity ?: return cb("onRank", id, false, "unavailable", null)
+        val acc = account?.takeIf { it.enabled } ?: return cb("onRank", id, false, "guest", null)
+        val uid = acc.uid ?: return cb("onRank", id, false, "guest", null)
+        val claim = synchronized(lock) { pendingRank(now(), uid) } ?: return cb("onRank", id, false, "none", null)
+        act.lifecycleScope.launch {
+            if (acc.uid != uid) return@launch cb("onRank", id, false, "guest", null)
+            try {
+                val ok = acc.submitWeeklyL1(claim.getLong("day"), claim.getInt("attempt"), claim.getInt("points"), claim.getString("titleId"), uid)
+                if (ok) synchronized(lock) {
+                    if (rankPrefs.getString("daily", null) == claim.toString()) rankPrefs.edit().remove("daily").apply()
+                }
+                cb("onRank", id, ok, if (ok) "ok" else "not_open", null)
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { cb("onRank", id, false, "error", null) }
         }
     }
 

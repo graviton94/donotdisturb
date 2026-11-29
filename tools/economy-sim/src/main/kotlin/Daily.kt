@@ -37,6 +37,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "passOverclockMinutes" -> r.copy(passOverclockMinutes = v.toInt())
             "boostPermille" -> r.copy(boostPermille = v.toInt())
             "warpMinutes" -> r.copy(warpMinutes = v.toInt())
+            "growthReservePermille" -> r.copy(growthReservePermille = v.toInt())
             "levelRatioPermille" -> r.copy(levelRatioPermille = v.toInt())
             "adWatchOfflinePermille" -> r.copy(adWatchOfflinePermille = v.toInt())
             "ultraOfflinePermille" -> r.copy(ultraOfflinePermille = v.toInt())
@@ -374,7 +375,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                         if (!screenOnly || tapAt <= end) s = engine.tapDrill(s, tapAt)
                     }
                 }
-                tl.activeP += o.earned
+                tl.activeP += o.walletPaid
                 val (spent, bought) = spend(s, DeckPolicy.Synergy)
                 s = spent
                 if (screenOnly) {

@@ -89,7 +89,7 @@ private class LiveOperationsAudit(val seed: Long, private val engine: Engine) : 
                 a = meta.finishChallenge(state.withAccount { a }, challenge).account
             }
             var wallet = state.withAccount { a }
-            for (item in Cosmetics.items) {
+            for (item in Cosmetics.items.filter { it.season == 0 }) {
                 val bought = Cosmetics.buy(wallet, item.id) ?: continue
                 wallet = bought
                 if (cohort.firstExchange == null) cohort.firstExchange = day

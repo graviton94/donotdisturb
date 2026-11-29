@@ -219,7 +219,11 @@ data class SwipeOutcome(
     /** P lost to the jackpot cap (RuleSet.swipeLevelCap). */
     val capped: BigInteger = ZERO,
     val liveEventExtra: BigInteger = ZERO,
-)
+    val reserveAdded: BigInteger = ZERO,
+    val reserveReleased: BigInteger = ZERO,
+) {
+    val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased
+}
 
 enum class Actor { Player, Auto }
 
@@ -264,6 +268,7 @@ data class OfflineSettlement(
     val basePaid: BigInteger,
     val bonus: OfflineBonusStatus,
     val liveEventExtra: BigInteger = ZERO,
+    val capped: BigInteger = ZERO,
 )
 
 class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning()) {
@@ -1126,12 +1131,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             earned = earned * BigInteger.valueOf(rules.lateDirectIncomePermille.toLong()) / BigInteger.valueOf(1_000)
         val beforeEvent = earned
         val event = if (auto) null else tuning.eventAt(now)?.event
+        var eventReserve = ZERO
         if (event != null && event.qualifies(s.active, bursts, removed)) {
             if (event.rewardMilliMinutes == 0) {
                 val bp = tuning.bonusBasisPoints(event)
                 earned += earned * BigInteger.valueOf(bp.toLong()) / BigInteger.valueOf(10_000)
-            } else if (GrowthProgress.active(s, now) && veteran(s)) {
-                earned += IncomeRewards.amount(s, event.rewardMilliMinutes).min(earned / BigInteger.TEN)
+            } else if (!preview && rules.growthReservePermille > 0 && GrowthProgress.active(s, now) && veteran(s)) {
+                // The four veteran campaigns fund tomorrow's reserve. They do not change the current run's
+                // score, cutoff, best record or wallet decision on the qualifying move.
+                eventReserve = IncomeRewards.amount(s, event.rewardMilliMinutes).min(earned / BigInteger.valueOf(40))
             }
         }
         // Jackpot cap: luck may jump a few levels, never the whole run.
@@ -1194,9 +1202,22 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             drillUntil = drillUntil,
             drillTaps = drillTaps,
         )
+        val staged = if (!preview && rules.growthReservePermille > 0 && veteran(s) && GrowthProgress.active(s, now)) {
+            val previous = s.account.growthReserve
+            val releases = !auto && today > s.account.growthReserveDay
+            val paid = if (releases) previous / BigInteger.valueOf(5) else ZERO
+            val held = beforeEvent.min(earned) * BigInteger.valueOf(rules.growthReservePermille.toLong()) / BigInteger.valueOf(1_000)
+            if (held.signum() > 0 || releases || eventReserve.signum() > 0) {
+                next = next.copy(wallet = next.wallet - held + paid).withAccount {
+                    it.copy(growthReserve = previous + held + eventReserve - paid, growthReserveDay = if (releases) today else it.growthReserveDay)
+                }
+            }
+            held to paid
+        } else ZERO to ZERO
         next = fillDeck(next)
         next = refill(next, now, beats)
-        return SwipeOutcome(next, beats, earned, chain, cleared, overload, capped, if (event != null) earned - beforeEvent.min(room) else ZERO)
+        return SwipeOutcome(next, beats, earned, chain, cleared, overload, capped,
+            if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */
@@ -1359,8 +1380,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val cap = jackpotRoom(s, (rules.offlineLevelCap * sub / 1_000).toInt())
         val basePaid = (income / BigInteger.valueOf(100_000)).min(cap)
         val multiplier = bonus.multiplierPermille
-        val p = if (multiplier == 1_000) basePaid else
-            (income * BigInteger.valueOf(multiplier.toLong()) / BigInteger.valueOf(100_000_000)).min(cap)
+        val offered = if (multiplier == 1_000) income / BigInteger.valueOf(100_000) else
+            income * BigInteger.valueOf(multiplier.toLong()) / BigInteger.valueOf(100_000_000)
+        val p = offered.min(cap)
         val runEarned = s.runEarned + p
         val level = maxOf(s.level, rules.levelFor(runEarned, s.backup.lv(BackupItem.FastBoot)))
         val next = fillDeck(tick(s, now).copy(wallet = s.wallet + p, runEarned = runEarned, level = level, lastSwipeAt = 0,
@@ -1372,7 +1394,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 BigInteger.valueOf(100_000_000)).min(cap)
             p - ordinaryPaid
         }
-        return OfflineSettlement(next, p, basePaid, bonus, extra)
+        return OfflineSettlement(next, p, basePaid, bonus, extra, (offered - p).max(ZERO))
     }
 
     // Targeting ------------------------------------------------------------------------------

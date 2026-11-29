@@ -32,6 +32,9 @@ def report(dataset, launch, location, bytes_limit, today, cli="bq"):
                    "--use_legacy_sql=false", "--format=json", "--max_rows=1000",
                    f"--maximum_bytes_billed={bytes_limit}"]
         if "@launch_day" in statement:
+            if launch is None:
+                lines.append("- **대기** `opening-gaps` · 공개 출시 UTC 날짜가 설정되면 실행합니다.")
+                continue
             command.append(f"--parameter=launch_day:DATE:{launch}")
         try:
             result = subprocess.run(command, input=statement, text=True, capture_output=True, check=True, timeout=240)
@@ -63,7 +66,7 @@ def report(dataset, launch, location, bytes_limit, today, cli="bq"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", help="Google Cloud project and GA4 export dataset, e.g. project-id.analytics_123")
-    parser.add_argument("--launch-day", required=True, type=dt.date.fromisoformat, help="Public launch in UTC (YYYY-MM-DD)")
+    parser.add_argument("--launch-day", type=dt.date.fromisoformat, help="Public launch in UTC (YYYY-MM-DD)")
     parser.add_argument("--location", default="US", help="BigQuery dataset location")
     parser.add_argument("--max-bytes", default=20_000_000_000, type=int, help="Bytes billed per query")
     parser.add_argument("--output", type=Path, help="Markdown path, stdout by default")

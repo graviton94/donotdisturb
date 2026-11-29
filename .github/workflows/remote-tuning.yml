@@ -1,0 +1,50 @@
+name: Publish tuning_json
+on:
+  push:
+    branches: [ccr-balance-port]
+    paths: ['tools/ops/**', '.github/workflows/remote-tuning.yml']
+  workflow_dispatch:
+    inputs:
+      tuning_json:
+        description: One-line JSON. Empty when restoring an older version.
+        type: string
+      restore_version:
+        description: Firebase version to copy tuning_json from. Empty for a new value.
+        type: string
+      dry_run:
+        description: Verify locally and with Firebase without publishing
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: remote-tuning-production
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -m unittest discover -s tools/ops -p 'test_*.py'
+  tuning:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify and update Firebase tuning_json
+        env:
+          PROJECT: ${{ steps.auth.outputs.project_id }}
+          TUNING_JSON: ${{ inputs.tuning_json }}
+          RESTORE_VERSION: ${{ inputs.restore_version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$DRY_RUN" == true ]]; then args+=(--dry-run); fi
+          if [[ -n "$RESTORE_VERSION" ]]; then args+=(--restore-version "$RESTORE_VERSION"); fi
+          python3 tools/ops/remote_tuning.py --project "$PROJECT" "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

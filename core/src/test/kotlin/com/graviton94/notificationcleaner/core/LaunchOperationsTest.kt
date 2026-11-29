@@ -1,6 +1,7 @@
 package com.graviton94.notificationcleaner.core
 
 import java.math.BigInteger
+import java.time.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
@@ -8,6 +9,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -78,6 +80,29 @@ class LaunchOperationsTest {
             assertEquals(loaded.account.ownedCosmetics, next.account.ownedCosmetics)
             assertEquals(loaded.account.equippedCosmetics, next.account.equippedCosmetics)
         }
+    }
+
+    @Test
+    fun seasonalCosmeticsRotateAndKeepArchivedOffers() {
+        val start = LocalDate.of(2026, 12, 7).toEpochDay() * DAY_MS
+        val s = engine.newGame(start, 12).withAccount { it.copy(pieces = 60) }
+        assertTrue(Cosmetics.offer(s, start - 1).none { it.item.season > 0 })
+        assertEquals(4, Cosmetics.offer(s, start).count { it.featured })
+        assertNull(Cosmetics.buy(s, "firework_burst", start))
+        val classic = Cosmetics.items.filter { it.season == 0 }.map { it.id }.toSet()
+        val eligible = s.withAccount { it.copy(ownedCosmetics = classic) }
+        val bought = assertNotNull(Cosmetics.buy(eligible, "firework_burst", start))
+        assertEquals(44, bought.account.pieces)
+        assertNull(Cosmetics.buy(bought, "firework_burst", start))
+        val archive = Cosmetics.offer(eligible, start + 28 * DAY_MS).single { it.item.id == "firework_burst" }
+        assertEquals(18, archive.cost)
+        assertTrue(archive.archive && !archive.featured && archive.available)
+        val rotation = Cosmetics.offer(eligible, start + 84 * DAY_MS)
+        assertEquals(4, rotation.count { it.featured && it.archive })
+        val worn = assertNotNull(Cosmetics.equip(bought, "firework_burst"))
+        assertEquals("firework_burst", SaveCodec.decode(SaveCodec.encode(worn)).account.equippedCosmetics["burst"])
+        assertEquals(engine.swipe(s, s.rows.first().id, start)?.earned,
+            engine.swipe(worn, worn.rows.first().id, start)?.earned)
     }
 
     @Test

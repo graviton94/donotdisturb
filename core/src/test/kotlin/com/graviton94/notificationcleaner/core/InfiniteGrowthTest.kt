@@ -167,4 +167,32 @@ class InfiniteGrowthTest {
         val next = WebSession(state = s, now = now)
         assertEquals("false", payload(next.challengeStartV2((dayOf(now) + 1) * DAY_MS - 5))["ok"]!!.jsonPrimitive.content)
     }
+
+    @Test fun growthReserveReleasesOncePerUtcDayAndCarriesAcrossPrestige() {
+        val reserve = BigInteger.valueOf(10_000)
+        val s = veteran().copy(level = 124).withAccount { it.copy(growthReserve = reserve) }
+        val auto = assertNotNull(engine.swipe(s, s.rows.first().id, now, Actor.Auto))
+        assertEquals(BigInteger.ZERO, auto.reserveReleased)
+
+        val first = assertNotNull(engine.swipe(s, s.rows.first().id, now))
+        assertEquals(BigInteger.valueOf(2_000), first.reserveReleased)
+        assertEquals(s.wallet + first.walletPaid, first.state.wallet)
+        assertEquals(s.wallet + reserve + first.earned, first.state.wallet + first.state.account.growthReserve)
+        val second = assertNotNull(engine.swipe(first.state, first.state.rows.first().id, now + 20_000))
+        assertEquals(BigInteger.ZERO, second.reserveReleased)
+        val nextDay = assertNotNull(engine.swipe(second.state, second.state.rows.first().id, now + DAY_MS))
+        assertEquals(second.state.account.growthReserve / BigInteger.valueOf(5), nextDay.reserveReleased)
+
+        val ready = nextDay.state.copy(level = 124, runEarned = engine.rules.levelP(124))
+        val loaded = SaveCodec.decode(SaveCodec.encode(ready))
+        assertEquals(ready.account.growthReserve, loaded.account.growthReserve)
+        assertEquals(ready.account.growthReserveDay, loaded.account.growthReserveDay)
+        for (reset in listOf(engine.factoryReset(loaded, now + DAY_MS), engine.sync(loaded, now + DAY_MS))) {
+            assertEquals(loaded.account.growthReserve, assertNotNull(reset).account.growthReserve)
+        }
+        val novice = engine.newGame(now, 12).copy(level = 124)
+        val opening = assertNotNull(engine.swipe(novice, novice.rows.first().id, now))
+        assertEquals(BigInteger.ZERO, opening.reserveAdded)
+        assertEquals(opening.earned, opening.walletPaid)
+    }
 }

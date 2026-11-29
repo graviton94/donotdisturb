@@ -137,6 +137,21 @@ class Account(private val context: Context) {
         }.await()
     }
 
+    suspend fun submitWeeklyL1(day: Long, attempt: Int, points: Int, titleId: String, startedUid: String): Boolean {
+        val date = java.time.LocalDate.ofEpochDay(day)
+        val iso = java.time.temporal.WeekFields.ISO
+        val board = String.format(java.util.Locale.ROOT, "%04d-W%02d-L1",
+            date.get(iso.weekBasedYear()), date.get(iso.weekOfWeekBasedYear()))
+        val result = functions.getHttpsCallable("submitWeeklyL1").call(
+            mapOf("utcDay" to day, "attempt" to attempt, "points" to points, "titleId" to titleId, "ownerKey" to rankedId(board, startedUid))
+        ).await().data as? Map<*, *>
+        return result?.get("accepted") == true
+    }
+
+    private fun rankedId(board: String, u: String): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest("$board:$u".toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+
     /** Last week's settled result for this player ({rank, tier, of}), or null before settlement / when absent. */
     suspend fun weeklyResult(board: String): JSONObject? {
         val u = uid ?: return null
@@ -147,16 +162,23 @@ class Account(private val context: Context) {
 
     /** Top 20 of a board, plus this player's entry and rank when signed in. */
     suspend fun topWeekly(board: String): JSONObject {
+        val l1 = board.endsWith("-L1")
         val col = db.collection("weekly").document(board).collection("scores")
-        val top = col.orderBy("scoreLog", com.google.firebase.firestore.Query.Direction.DESCENDING).limit(20).get().await()
+        val key = if (l1) "rankKey" else "scoreLog"
+        val id = uid?.let { if (l1) rankedId(board, it) else it }
+        val top = col.orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING).limit(20).get().await()
+        fun row(d: com.google.firebase.firestore.DocumentSnapshot): JSONObject {
+            val display = if (l1) (d.getLong("points") ?: 0L).toString() else d.getString("score").orEmpty()
+            return JSONObject().put("name", d.getString("name").orEmpty()).put("score", display)
+                .put("me", d.id == id).put("titleId", d.getString("titleId").orEmpty())
+        }
         val list = org.json.JSONArray()
-        top.documents.forEach { d -> list.put(JSONObject().put("name", d.getString("name") ?: "").put("score", d.getString("score") ?: "").put("me", d.id == uid)) }
-        val out = JSONObject().put("top", list).put("signedIn", uid != null)
-        val u = uid ?: return out
-        val mine = col.document(u).get().await()
-        val log = mine.getDouble("scoreLog") ?: return out
-        val above = col.whereGreaterThan("scoreLog", log).count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count
-        return out.put("mine", JSONObject().put("rank", above + 1).put("score", mine.getString("score") ?: ""))
+        top.documents.forEach { list.put(row(it)) }
+        val out = JSONObject().put("top", list).put("signedIn", id != null)
+        val mine = col.document(id ?: return out).get().await()
+        val value = mine.get(key) ?: return out
+        val above = col.whereGreaterThan(key, value).count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count
+        return out.put("mine", row(mine).put("rank", above + 1))
     }
 
     // ---- cloud save: users/{uid} = { save, level, savedAt, app } (firestore.rules: owner only)

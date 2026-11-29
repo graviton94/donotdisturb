@@ -165,6 +165,7 @@ data class RuleSet(
     // Progress
     val resetLevel: Int = 19,
     val lateResetMinutes: Int = 20,
+    val growthReservePermille: Int = 80,
     val lateSyncMinutes: Int = 50,
     /**
      * Level is the run's cumulative P: reaching level L needs levelPBase × ratio^(L−2), the ratio rising by

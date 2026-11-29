@@ -54,7 +54,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         act(now) { if (home != null) it else CollectionRewards.claimBook(it, at, shop) ?: it }
 
     fun buyCosmetic(id: String, now: Long = System.currentTimeMillis()): String =
-        act(now) { if (home != null) it else Cosmetics.buy(it, id) ?: it }
+        act(now) { if (home != null) it else Cosmetics.buy(it, id, now) ?: it }
 
     fun equipCosmetic(id: String, now: Long = System.currentTimeMillis()): String =
         act(now) { if (home != null) it else Cosmetics.equip(it, id) ?: it }
@@ -135,6 +135,8 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         return buildJsonObject {
             put("paid", big(settlement.paid))
             put("paidShort", short(settlement.paid))
+            put("economy", economy(offline = settlement.paid, capped = settlement.capped))
+            put("eligibleMs", minOf(settlingAway, cap))
             put("basePaid", big(settlement.basePaid))
             put("basePaidShort", short(settlement.basePaid))
             put("awayMs", away)
@@ -155,7 +157,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
 
     fun buy(appId: String, now: Long): String = act(now) { engine.buy(it, appId) }
     fun upgrade(appId: String, now: Long): String = act(now) { s -> engine.upgrade(s, appId).let { n -> if (n !== s) meta.upgraded(n, 1, now) else n } }
-    fun reset(now: Long): String = act(now) { s -> meta.reset(s, now)?.also { offlineAdOffer = null } ?: s }
+    fun reset(now: Long): String = act(now, prestige = "reset") { s -> meta.reset(s, now)?.also { offlineAdOffer = null } ?: s }
 
     /** ×1, ×10 or "max" levels of one app; "all" = cheapest first across the deck (screens-v1 Upgrade). */
     fun upgradeN(appId: String, n: String, now: Long): String = act(now) { s ->
@@ -171,7 +173,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     fun tapDrill(now: Long): String { state = engine.tapDrill(tick(now), now); return buildJsonObject { put("taps", state.drillTaps) }.toString() }
 
     /** 클라우드 동기화 (2nd prestige) and its shop: GB survives everything. */
-    fun sync(now: Long): String = act(now) { s -> meta.sync(s, now)?.also { offlineAdOffer = null } ?: s }
+    fun sync(now: Long): String = act(now, prestige = "sync") { s -> meta.sync(s, now)?.also { offlineAdOffer = null } ?: s }
 
     fun buyCloud(item: String, now: Long): String = act(now) { s ->
         CloudItem.entries.firstOrNull { it.name == item }?.let { engine.buyCloud(s, it) } ?: s
@@ -255,13 +257,25 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         else shop.credit(s, offers.rookieDaily, bought = true).withAccount { it.copy(rookieClaimDay = dayOf(now)) }
     }
 
-    fun buyItem(item: String, now: Long): String = act(now) { s ->
+    private fun warpOffer(s: GameState) =
+        IncomeRewards.amount(s, engine.rules.warpMinutes * engine.rules.offlineAutoPermille)
+
+    fun buyItem(item: String, now: Long): String = act(now, quoted = { if (item == "Warp") warpOffer(it) else BigInteger.ZERO }) { s ->
         val it = CreditItem.entries.firstOrNull { c -> c.name == item } ?: return@act s
         shop.useTicket(s, it, now) ?: shop.buyItem(s, it, now) ?: s
     }
 
     /** A rewarded placement; [adId] is the ad network's reward id (faked for now). With a month pass no ad is shown. */
-    fun watchAd(slot: String, adId: String, now: Long): String = act(now) { s ->
+    fun watchAd(slot: String, adId: String, now: Long): String = act(
+        now, offline = slot == "OfflineDouble", quoted = { s ->
+            when (slot) {
+                "BestDouble" -> s.bestSwipe
+                "OfflineDouble" -> offlineAdOffer?.paid ?: BigInteger.ZERO
+                "Warp" -> warpOffer(s)
+                else -> BigInteger.ZERO
+            }
+        },
+    ) { s ->
         val a = AdSlot.entries.firstOrNull { it.name == slot } ?: return@act s
         val offer = when (a) {
             AdSlot.BestDouble -> if (s.level >= engine.rules.bestDoubleFrom) s.bestSwipe else return@act s
@@ -312,7 +326,11 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         if (after != null) state = after
         return buildJsonObject {
             put("ok", after != null)
-            if (after != null) put("reward", IncomeReward(before.earnRate, minutes, after.runEarned - before.runEarned).json())
+            if (after != null) {
+                val paid = after.runEarned - before.runEarned
+                put("reward", IncomeReward(before.earnRate, minutes, paid).json())
+                put("economy", economy(active = paid, capped = (IncomeRewards.amount(before, minutes) - paid).max(BigInteger.ZERO)))
+            }
             put("state", snap(state, now))
         }.toString()
     }
@@ -507,9 +525,13 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             putJsonObject("cosmetics") {
                 put("pieces", book.account.pieces)
                 putJsonArray("items") {
-                    Cosmetics.items.forEach { item ->
+                    Cosmetics.offer(book, now).forEach { offer ->
+                        val item = offer.item
                         add(buildJsonObject {
-                            put("id", item.id); put("kind", item.kind.id); put("cost", item.cost)
+                            put("id", item.id); put("kind", item.kind.id); put("cost", offer.cost)
+                            put("available", offer.available); put("rarity", item.rarity.id); put("season", item.season)
+                            put("archive", offer.archive); put("featured", offer.featured); put("rotation", offer.rotation)
+                            offer.endsAt?.let { put("endsAt", it) }
                             put("owned", item.id in book.account.ownedCosmetics)
                             put("equipped", book.account.equippedCosmetics[item.kind.id] == item.id)
                         })
@@ -659,9 +681,13 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
 
     // The native leaderboard must explicitly select L1. L0 entry points retain their score formula.
     fun challengeStartV2(now: Long): String {
-        if (home != null || dayOf(now) != dayOf(now + 60_000) ||
-            (state.account.challengeDay == dayOf(now) && state.account.challengeKeys >= 2))
-            return buildJsonObject { put("ok", false) }.toString()
+        val rejection = when {
+            home != null -> "active"
+            dayOf(now) != dayOf(now + 60_000) -> "utc_close"
+            state.account.challengeDay == dayOf(now) && state.account.challengeKeys >= 2 -> "keys"
+            else -> null
+        }
+        if (rejection != null) return buildJsonObject { put("ok", false); put("reason", rejection) }.toString()
         val response = challengeStart(now)
         if (home == null) return response
         challengeRule = ChallengeRule.today(now)
@@ -702,6 +728,9 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("titles", JsonArray(s.account.titles.map { JsonPrimitive(it) }))
             put("growth", growth(s, now))
             put("todayChallengeRule", challengeRuleJson(ChallengeRule.today(now)))
+            put("challengeLeague", ChallengeLeague.at(now))
+            put("l1Keys", if (s.account.challengeDay == dayOf(now)) (2 - s.account.challengeKeys).coerceAtLeast(0) else 2)
+            put("l1Best", s.account.rankedBestPoints.takeIf { s.account.rankedBestDay == dayOf(now) } ?: 0)
             put("pieces", s.account.pieces)
             put("keys", meta.challengeKeys(s, now)); put("keyCap", if (maxOf(s.backup.bestLevel, s.level) >= 52) 3 else 2)
             put("best", s.account.challengeBest); put("bestShort", short(BigInteger(s.account.challengeBest)))
@@ -725,7 +754,11 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         val ranked = challengeRule
         if (ranked != null) {
             val accepted = dayOf(now) == challengeStartDay && challengeMoves > 0
-            state = mainEngine.tick(if (accepted) h.withAccount { it.copy(pieces = it.pieces + 1) } else h, now)
+            val points = if (accepted) ranked.normalized(challengeRaw) else 0
+            val oldBest = h.account.rankedBestPoints.takeIf { h.account.rankedBestDay == challengeStartDay } ?: 0
+            state = mainEngine.tick(if (accepted) h.withAccount {
+                it.copy(pieces = it.pieces + 1, rankedBestDay = challengeStartDay, rankedBestPoints = maxOf(points, oldBest))
+            } else h, now)
             home = null
             challengeEnds = 0
             challengeRule = null
@@ -734,7 +767,13 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 put("rule", challengeRuleJson(ranked))
                 put("utcDay", challengeStartDay)
                 amount("rawScore", challengeRaw)
-                put("weeklyPoints", if (accepted) ranked.normalized(challengeRaw) else 0)
+                put("weeklyPoints", points)
+                put("newBest", accepted && points > oldBest)
+                put("bestPoints", maxOf(oldBest, points))
+                put("piecesGot", if (accepted) 1 else 0)
+                put("pieces", state.account.pieces)
+                put("attempt", h.account.challengeKeys)
+                put("titleId", h.account.equippedCosmetics["title"] ?: "")
                 put("state", snap(state, now))
             }.toString()
         }
@@ -748,10 +787,39 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         }.toString()
     }
 
-    private fun act(now: Long, f: (GameState) -> GameState): String {
+    private fun economy(active: BigInteger = BigInteger.ZERO, offline: BigInteger = BigInteger.ZERO, capped: BigInteger = BigInteger.ZERO) =
+        buildJsonObject {
+            put("activeP", big(active)); put("offlineP", big(offline)); put("cappedP", big(capped))
+        }
+
+    private fun act(
+        now: Long, offline: Boolean = false, prestige: String? = null,
+        quoted: ((GameState) -> BigInteger)? = null, f: (GameState) -> GameState,
+    ): String {
         val before = tick(now)
+        val quote = quoted?.invoke(before) ?: BigInteger.ZERO
         if (challengeRule == null) state = f(before)
-        return buildJsonObject { put("ok", state !== before); put("state", snap(state, now)) }.toString()
+        val changed = state !== before
+        return buildJsonObject {
+            put("ok", changed)
+            if (changed && home == null) {
+                val earned = (state.runEarned - before.runEarned).max(BigInteger.ZERO)
+                if (prestige == null && (earned.signum() > 0 || quote.signum() > 0)) {
+                    val lost = (quote - earned).max(BigInteger.ZERO)
+                    put("economy", if (offline) economy(offline = earned, capped = lost) else economy(active = earned, capped = lost))
+                }
+                if (prestige != null) putJsonObject("prestigeReceipt") {
+                    val factory = prestige == "reset"
+                    val old = if (factory) before.backup.filesExact else before.backup.cloud.gbExact
+                    val wallet = if (factory) state.backup.filesExact else state.backup.cloud.gbExact
+                    val lifetime = if (factory) state.backup.lifetimeExact else state.backup.cloud.lifetimeExact
+                    amount("paid", (wallet - old).max(BigInteger.ZERO))
+                    put("lifetimeLog10", if (lifetime.signum() > 0) RuleSet.log10(lifetime) else -1.0)
+                    put("intervalActiveMs", if (factory) before.runActiveMs else before.cycleActiveMs)
+                }
+            }
+            put("state", snap(state, now))
+        }.toString()
     }
 
     // ---- JSON ------------------------------------------------------------------------------------------------
@@ -801,6 +869,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 put("bonusBp", engine.tuning.bonusBasisPoints(e.event))
                 if (e.event.rewardMilliMinutes > 0) {
                     put("reward", IncomeRewards.quote(engine, s, e.event.rewardMilliMinutes, engine.rules.swipeLevelCap).json())
+                    put("reserveDeposit", true)
                     put("eligible", GrowthProgress.active(s, now) && maxOf(s.level, s.backup.bestLevel) >= LiveTuning.VETERAN_LEVEL)
                     put("rewardMinutes", e.event.rewardMilliMinutes / 1_000.0)
                     put("descriptionKey", "#live_${e.event.id}_rule")
@@ -813,7 +882,10 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         }
         put("offlineBonus", bonusJson(engine.offlineBonus(s, now)))
         amount("wallet", s.wallet)
+        if (main.account.growthReserve.signum() > 0) amount("growthReserve", main.account.growthReserve)
         put("level", s.level)
+        put("maxAppRank", s.appLevels.values.maxOrNull() ?: 0)
+        put("ageDays", (dayOf(now) - main.account.growthEpochDay).coerceAtLeast(0))
         put("gauge", s.gauge)
         put("overloadReadyInMs", (s.nextOverloadAt - now).coerceAtLeast(0))
         put("energy", s.energy)
@@ -862,9 +934,15 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     private fun outcome(o: SwipeOutcome, now: Long, prevLast: BigInteger): JsonObject = buildJsonObject {
         put("ok", true)
         put("earned", big(o.earned))
+        if (o.reserveAdded.signum() > 0 || o.reserveReleased.signum() > 0) {
+            amount("walletPaid", o.walletPaid)
+            amount("growthReserveAdded", o.reserveAdded)
+            amount("growthReserveReleased", o.reserveReleased)
+        }
         put("chain", o.chain)
         put("overload", o.overload)
         put("capped", big(o.capped))
+        if (home == null) put("economy", economy(active = o.walletPaid, capped = o.capped))
         if (engine.tuning.eventAt(now) != null) {
             put("liveEventExtraP", big(o.liveEventExtra))
             put("liveEventExtraPShort", short(o.liveEventExtra))
