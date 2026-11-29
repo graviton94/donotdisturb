@@ -106,6 +106,43 @@ def balance_flow(fixture):
         stop()
 
 
+def fresh_touch_flow(apk, theme, minutes, mode):
+    """The fresh-input job owns this emulator's app data and starts at the title."""
+    global OUTPUT
+    OUTPUT = pathlib.Path("build/fresh-touch") / theme
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    adb("shell", "svc", "power", "stayon", "true", timeout=10)
+    adb("shell", "cmd", "uimode", "night", "yes" if theme == "dark" else "no", timeout=10)
+    adb("install", "-r", apk, timeout=90)
+    assert "Success" in adb("shell", "pm", "clear", PACKAGE, text=True, capture_output=True, timeout=20).stdout
+    adb("logcat", "-c")
+    start()
+    pid = wait_for(game_pid, "Fresh WebView process did not start")[0]
+    port = adb("forward", "tcp:0", f"localabstract:webview_devtools_remote_{pid}",
+               capture_output=True, text=True, timeout=10).stdout.strip()
+    endpoint = f"http://127.0.0.1:{port}"
+
+    def webview_ready():
+        try:
+            with urllib.request.urlopen(endpoint + "/json/list", timeout=2) as response:
+                return any("/assets/game/index.html" in target.get("url", "") for target in json.load(response))
+        except (OSError, urllib.error.URLError, ValueError):
+            return False
+
+    try:
+        wait_for(webview_ready, "Fresh WebView did not expose the game page")
+        subprocess.run(("node", "scripts/android-fresh-touch.cjs", endpoint, str(OUTPUT), minutes, mode),
+                       check=True, timeout=int(minutes) * 60 + 150)
+        assert alive(), "the app process exited during fresh touch play"
+        errors = page_errors()
+        assert not errors, "fresh-play errors:\n" + "\n".join(errors)
+    except (AssertionError, subprocess.SubprocessError):
+        screenshot("failure.png")
+        raise
+    finally:
+        adb("forward", "--remove", f"tcp:{port}", check=False, timeout=10)
+
+
 def main(apk, fixture=None):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     wait_for(lambda: adb("shell", "getprop", "sys.boot_completed", capture_output=True,
@@ -146,4 +183,7 @@ def main(apk, fixture=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if sys.argv[1] == "--fresh-touch":
+        fresh_touch_flow(*sys.argv[2:])
+    else:
+        main(*sys.argv[1:])
