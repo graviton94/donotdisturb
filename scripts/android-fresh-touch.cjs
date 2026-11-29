@@ -8,6 +8,8 @@ const [endpoint, output, minutes = '15', mode = 'strict'] = process.argv.slice(2
 const adb = (...input) => execFileSync('adb', input, { timeout: 18_000, maxBuffer: 64 * 1024 * 1024 });
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const strict = mode === 'strict';
+const appPackage = 'io.github.graviton94.donotdisturb';
+const activity = appPackage + '/com.graviton94.notificationcleaner.MainActivity';
 fs.mkdirSync(output, { recursive: true });
 const match = [...adb('shell', 'wm', 'size').toString().matchAll(/(\d+)x(\d+)/g)].at(-1);
 assert.ok(match, 'Cannot measure screen');
@@ -67,6 +69,17 @@ async function run() {
       const display = adb('shell', 'dumpsys', 'power').toString().match(/mWakefulness=(\w+)/)?.[1];
       return { focus: focus || 'unknown', display: display || 'unknown' };
     };
+    async function foregroundGame() {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (focusStatus().focus === appPackage) return;
+        // The isolated emulator can open the launcher assistant while Android is waking up.
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+        adb('shell', 'am', 'start', '-W', '-n', activity);
+        await pause(900);
+      }
+      const status = focusStatus();
+      assert.equal(status.focus, appPackage, 'Cannot bring the game to the foreground: ' + JSON.stringify(status));
+    }
     async function awaitTouchable(selector, timeout, title = false) {
       const end = Date.now() + timeout;
       while (Date.now() < end) {
@@ -101,12 +114,14 @@ async function run() {
     function logTitleTouch({ px, py }) {
       console.log('::notice::Fresh touch title physical point ' + [x(px), y(py)].join(',') + ' ' + JSON.stringify(focusStatus()));
     }
+    await foregroundGame();
     const startButton = await awaitTouchable('#boot.title #boot-go', 60_000, true);
     snap('title');
     logTitleTouch(startButton);
     tap(startButton.px, startButton.py);
     await pause(900);
     if (!await page.evaluate(() => document.getElementById('cf').classList.contains('on'))) {
+      await foregroundGame();
       // A harmless tap on the title art exercises the same legitimate tap-to-start handler.
       const center = { px: viewport.width / 2, py: viewport.height * .39 };
       logTitleTouch(center);
@@ -248,8 +263,8 @@ async function run() {
         const wallet = BigInt(now.wallet);
         adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
         await pause(65_000);
-        adb('shell', 'am', 'start', '-W', '-n',
-          'io.github.graviton94.donotdisturb/com.graviton94.notificationcleaner.MainActivity');
+        adb('shell', 'am', 'start', '-W', '-n', activity);
+        await foregroundGame();
         const visible = await waitFor(async () => (await screen()).modal === 'ret', 10_000);
         milestone.offlinePaid = visible && BigInt((await read('snapshot')).wallet) >= wallet;
         check(milestone.offlinePaid, 'real return shows the awarded offline payout for a 65-second absence');
