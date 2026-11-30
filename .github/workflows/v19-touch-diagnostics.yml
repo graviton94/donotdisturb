@@ -1,0 +1,23 @@
+name: Read the aborted Android touch step
+on:
+  push:
+    branches: [ccr-balance-port]
+    paths: [.github/workflows/v19-touch-diagnostics.yml]
+permissions:
+  actions: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report the early failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/141758178408/logs" > /tmp/android-early.log
+          python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('/tmp/android-early.log').read_text().splitlines()
+          for line in lines[-140:]:
+              if any(key in line.lower() for key in ('traceback', 'assert', 'error', 'did not', 'timeoutexpired', 'protocol', 'android-fresh-touch', 'foreground', 'calledprocess', 'fatal', 'expected', 'failed')):
+                  print('::notice::' + line[:420])
+          PY
