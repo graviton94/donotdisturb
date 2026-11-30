@@ -913,7 +913,10 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #hud-detail,#acquisition{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:20px;visibility:hidden;z-index:84;opacity:0;pointer-events:none;background:#0c10205e;transition:opacity .18s}
 #hud-detail.on,#acquisition.on{visibility:visible;opacity:1;pointer-events:auto}
 .hud-help-card,.aq-card{position:relative;width:min(100%,350px);padding:24px;border-radius:26px;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 16px 45px #0004;text-align:center;font:500 14px/1.5 var(--font)}
-.hud-help-card h3{margin:4px 25px 10px}.hud-help-card p,.speed-benefits p{margin:.45em 0;overflow-wrap:anywhere}
+.hud-help-card h3{margin:4px 25px 10px}.hud-help-card p{text-wrap:balance}
+.hh-bar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--m-on-surface) 12%,transparent);overflow:hidden;margin:6px 4px 8px}.hh-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#FFD166,#FF9F40)}
+.hh-nums{display:flex;justify-content:center;align-items:baseline;gap:6px;margin-bottom:6px;white-space:nowrap}.hh-nums b{font:800 18px/1 var(--font)}.hh-nums span{font:600 13px/1 var(--font);color:var(--m-on-sv)}
+@supports not (color:color-mix(in srgb,red,blue)){.hh-bar{background:rgba(127,127,127,.2)}}.hud-help-card p,.speed-benefits p{margin:.45em 0;overflow-wrap:anywhere}
 .hud-help-card .x,.aq-card .x{position:absolute;right:9px;top:9px}
 .hud-help-card .mbtn{margin-top:12px}
 .aq-card{display:grid;justify-items:center;gap:6px;padding-block:21px;border-color:#d09738;animation:aqEnter .42s cubic-bezier(.2,1.2,.32,1) both}
@@ -4046,7 +4049,7 @@ function renderPass(b) {
     const c = T[kind], v = passValue(kind), id = passId(kind), price = priceOf(id, c.won), krw = !STORE.prices[id] || /₩/.test(STORE.prices[id]);
     const art = `<div class="pz-art">${c.big ? `<b class="pz-big">${c.big}</b>` : ''}<img src="img/bm/pass-${c.art}.webp" onerror="this.onerror=null;${c.fb ? `this.src='${c.fb}'` : `this.remove()`}" alt=""></div>`;
     return `<div class="pz pz-${kind}">
-      <div class="pz-band">${kind === 'Ultra' ? perkImg('crown') : ''}${c.tag}</div>${c.active ? `<span class="pz-on">${$t('active')}</span>` : ''}
+      <div class="pz-band">${kind === 'Ultra' ? perkImg('crown') : ''}${c.tag}</div>${c.active ? `<span class="pz-on">${$t('active')}${m.passDaysLeft != null ? ' · ' + $t('days_left_n', Math.max(1, m.passDaysLeft)) : ''}</span>` : ''}
       <div class="pz-head"><div class="pz-txt"><div class="pz-name">${c.name}</div><div class="pz-hook">${c.hook}</div>
         ${kind === 'month' ? `<div class="pz-x"><b>${$t('pv_up_to', xStr(v.valueX))}</b><span>${$t('value')}</span></div>` : ''}</div>${art}</div>
       <div class="pz-perks">${c.perks.map(([i, t]) => `<div>${perkImg(i)}<span>${t}</span></div>`).join('')}</div>
@@ -4371,7 +4374,7 @@ if (window.Game) setTimeout(() => {
 document.addEventListener('contextmenu', e => e.preventDefault());
 // test hook for tools/game-page/*.js (browser only; the app has window.Game)
 document.getElementById('chud-x').onclick = () => { if (chal) chal.ends = Date.now(); };
-if (!window.Game) window.__dbg = { lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
+if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S) S.gauge = gauge; openQuickHelp(k); }, lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
     if (EVENTS[k]) { ev = null; busy = false; startEvent(k, a || {}); return; }
     if (k === 'wave') return waveHit(a || 0);
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
@@ -4765,6 +4768,7 @@ function learn(key, message) {
   localStorage.setItem('learn-' + key, '1');
   showNotice(message, 0, key);
 }
+let lastGauge = 0, overloadNoticeAt = -1e9;
 function watchIndicators(st) {
   if (!started || chal || !st) return;
   if (lastEnergy != null && st.energy !== lastEnergy) {
@@ -4773,7 +4777,10 @@ function watchIndicators(st) {
     if (!reduce) $('stage-energy').animate([{ transform:'scale(1)' },{ transform:`scale(${st.energy < lastEnergy ? .91 : 1.07})` },{ transform:'scale(1)' }], { duration: 230 });
   }
   lastEnergy = st.energy;
-  learn('overload', $t('look_overload'));
+  // overload: explained when the bar is visibly filling, and a nudge every time it is full (that is when a chain pays extra)
+  if (st.gauge >= 50) learn('overload', $t('look_overload'));
+  if (st.gauge >= 100 && lastGauge < 100 && performance.now() - overloadNoticeAt > 45_000) { overloadNoticeAt = performance.now(); showNotice($t('overload_full_now'), 2, 'overload-full'); }
+  lastGauge = st.gauge;
   if (st.rows.some(r => r.count > 1)) learn('stack', $t('look_stack'));
   if (st.rows.some(r => r.kind === 'Spam')) learn('spam', $t('look_spam'));
   if (GOAL?.kind === 'app') learn('goal', $t('look_goal'));
@@ -4800,7 +4807,7 @@ function updateEnergyChip() {
 function renderQuickHelp() {
   if (!detailKind || !S) return;
   const st = S, panel = $('hud-detail');
-  let title, body, action = '', ready = false;
+  let title, body, action = '', ready = false, extra = '';
   if (detailKind === 'energy') {
     const rate = Math.max(0, Math.ceil((st.chargeEveryMs || 0) / 1000));
     const first = st.energy >= st.energyCap ? 0 : Math.max(0, Math.ceil((st.nextChargeAt - st.now) / 1000));
@@ -4811,17 +4818,21 @@ function renderQuickHelp() {
     action = $t('energy_use'); ready = stock > 0 && remaining > 0;
   } else if (detailKind === 'overload') {
     title = $t('overload') + ' ' + st.gauge + '%';
-    body = $t('look_overload');
+    extra = `<div class="hh-bar"><i style="width:${Math.min(100, st.gauge)}%"></i></div>`;
+    body = st.gauge >= 100 ? $t('overload_full_detail') : $t('look_overload');
   } else if (detailKind === 'stack') {
     title = detailRow?.name || $t('notifications');
     body = detailRow?.merges ? $t('stack_detail', detailRow.count, detailRow.threshold || 2) : $t('notice_card_detail');
   } else if (detailKind === 'spam') {
     title = $t('spam_text'); body = $t('look_spam');
   } else if (detailKind === 'goal') {
-    title = GOAL?.name || $t('next_action');
-    body = GOAL?.kind === 'app' ? $t('goal_detail', GOAL.name, P$(GOAL.price, GOAL.priceShort), goalPercent())
-      : GOAL ? $t('goal_level', GOAL.name, GOAL.lv) : $t('look_wallet');
-    action = $t('app_store'); ready = true;
+    title = GOAL?.kind === 'app' ? $t('goal_next_app', GOAL.name) : GOAL?.name || $t('next_action');
+    if (GOAL?.kind === 'app') {
+      const pct = goalPercent();
+      extra = `<div class="hh-bar"><i style="width:${Math.min(100, pct)}%"></i></div><div class="hh-nums"><b>${P$(st.wallet, st.walletShort)}</b><span>/ ${P$(GOAL.price, GOAL.priceShort)} · ${pct}%</span></div>`;
+      body = goalReady() ? $t('goal_ready_body', GOAL.name) : $t('goal_save_body');
+    } else body = GOAL ? $t('goal_level', GOAL.name, GOAL.lv) : $t('look_wallet');
+    action = goalReady() ? $t('goal_buy_go', GOAL.name) : $t('app_store'); ready = true;
   } else if (detailKind === 'wallet') {
     title = P$(st.wallet, st.walletShort); body = $t('look_wallet');
   } else if (detailKind === 'level') {
@@ -4830,7 +4841,7 @@ function renderQuickHelp() {
     title = $t('away_income_title'); body = $t('away_income_guide');
     action = $t('ok'); ready = true;
   }
-  panel.innerHTML = `<section class="hud-help-card" role="dialog" aria-modal="true"><button class="x" aria-label="${$t('close')}">✕</button><h3>${title}</h3><p>${body}</p>${action ? `<button id="hud-help-action" class="mbtn green" ${ready ? '' : 'disabled'}>${action}</button>` : ''}</section>`;
+  panel.innerHTML = `<section class="hud-help-card" role="dialog" aria-modal="true"><button class="x" aria-label="${$t('close')}">✕</button><h3>${title}</h3>${extra}<p>${body}</p>${action ? `<button id="hud-help-action" class="mbtn green" ${ready ? '' : 'disabled'}>${action}</button>` : ''}</section>`;
   panel.querySelector('.x').onclick = closeQuickHelp;
   const btn = $('hud-help-action');
   if (btn) btn.onclick = async () => {
