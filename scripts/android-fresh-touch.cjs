@@ -34,7 +34,7 @@ async function run() {
     await page.evaluate(() => {
       for (const name of ['pointerdown', 'pointerup', 'pointercancel']) {
         document.addEventListener(name, e => {
-          console.debug(`fresh-input ${e.type} ${e.target.id || e.target.tagName} ${e.clientX},${e.clientY}`);
+          console.debug(`fresh-input ${e.type} ${e.target.id || e.target.tagName} ${e.clientX},${e.clientY} t=${Math.round(e.timeStamp)}`);
         }, { capture: true, passive: true });
       }
       // the click that follows: which action it reached, and whether a guard stopped it on the way down

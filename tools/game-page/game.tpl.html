@@ -4286,7 +4286,33 @@ document.addEventListener('pointerdown', e => {
   const r = el.getBoundingClientRect(), d = Math.hypot(r.width, r.height) * 2, c = document.createElement('span');
   c.className = 'rip'; Object.assign(c.style, { width: d + 'px', height: d + 'px', left: (e.clientX - r.left - d / 2) + 'px', top: (e.clientY - r.top - d / 2) + 'px' });
   el.appendChild(c); setTimeout(() => c.remove(), 500);
+  pressed = { el, x: e.clientX, y: e.clientY, id: e.pointerId };
 }, true);
+// A press held past the long-press time (a slow finger, or a busy phone) gets no "click" from the WebView:
+// the button lit up and nothing happened. Releasing on the same control still counts as pressing it, like a native button.
+// Controls that act on their own pointer events are left alone.
+let pressed = null, clickedAt = 0;
+const OWN_POINTER = '#stage-footer,#sheet .sheet-h';
+let synthetic = null;  // a late WebView click after our own release-click must not press the control twice
+document.addEventListener('click', e => {
+  if (!e.isTrusted) return;
+  clickedAt = performance.now();
+  if (synthetic && clickedAt - synthetic.at < 800 && synthetic.el.contains(e.target)) { synthetic = null; e.stopPropagation(); e.preventDefault(); }
+}, true);
+document.addEventListener('pointerup', e => {
+  const p = pressed; pressed = null;
+  if (!p || p.id !== e.pointerId || p.el.disabled || !p.el.isConnected || p.el.matches(OWN_POINTER)) return;
+  if (e.target.closest(PRESSABLE) !== p.el || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12) return;
+  const upAt = performance.now();
+  setTimeout(() => {
+    if (clickedAt >= upAt || p.el.disabled || !p.el.isConnected) return;  // the WebView sent its own click
+    actTrace('press', 'release-click', p.el.id || p.el.dataset.act || p.el.tagName);
+    synthetic = { el: p.el, at: performance.now() }; p.el.click();
+  }, 90);
+}, true);
+document.addEventListener('pointercancel', () => { pressed = null; }, true);
+// no copy/share bubble when a finger rests on the game
+document.addEventListener('contextmenu', e => e.preventDefault());
 // test hook for tools/game-page/*.js (browser only; the app has window.Game)
 document.getElementById('chud-x').onclick = () => { if (chal) chal.ends = Date.now(); };
 if (!window.Game) window.__dbg = { lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
