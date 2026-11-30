@@ -2170,6 +2170,8 @@ const EVENTS = {
 // ---------- chain choreography ----------
 // ---------- engine bridge: the Android app (window.Game) or the desktop dev server ----------
 let S = null;  // last engine snapshot
+// fresh-act lines: what happened to each pressed action (read by scripts/android-fresh-touch.cjs)
+const actTrace = (...a) => console.debug('fresh-act ' + a.join(' '));
 async function api(method, args = {}) {
   const o = window.Game ? JSON.parse(window.Game.call(method, JSON.stringify(args))) : await (await fetch('/api/' + method + (new URLSearchParams(args).toString() ? '?' + new URLSearchParams(args).toString() : ''))).json();
   return I18N.localizeCore(o);
@@ -3137,10 +3139,16 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
 })();
 
 async function openSheet(kind) {
+  // switching an open sheet to another kind replaces its contents where the finger is: hold taps until the new one is drawn
+  const body = $('sheet-b'), swap = sheetEl.classList.contains('open') && sheetKind && sheetKind !== kind;
+  if (swap) { body.style.pointerEvents = 'none'; actTrace('sheet', 'swap', sheetKind, kind); }
   sheetKind = kind;
-  if (!P || !P.bm) await loadPanel();
-  shadeEl.classList.remove('open'); scrimEl.classList.add('open');
-  renderSheet(); $('sheet-b').scrollTop = 0;
+  try {
+    if (!P || !P.bm) await loadPanel();
+    shadeEl.classList.remove('open'); scrimEl.classList.add('open');
+    renderSheet(); body.scrollTop = 0;
+  } finally { body.style.pointerEvents = ''; }
+  if (swap && !reduce) body.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' });
   sheetEl.classList.add('open'); sfx.snap(); ftue('sheet', kind); updateGuideStrip();
 }
 // ---- in-run progression (balance v1.4): pro versions, board assists, event cards ----
@@ -4105,10 +4113,11 @@ function gainOf(act, x, args) {
 }
 let purchaseOrAction = false;
 async function sheetAct(x) {
-  if (purchaseOrAction) { toast($t('action_preparing'), 'info'); return; }
-  purchaseOrAction = true;
-  try { await submitSheetAction(x); }
-  catch (error) { toast($t('not_right_now'), 'err'); }
+  const act = x.dataset.act, t0 = performance.now();
+  if (purchaseOrAction) { actTrace(act, 'busy'); toast($t('action_preparing'), 'info'); return; }
+  purchaseOrAction = true; actTrace(act, 'start', sheetKind || '-');
+  try { await submitSheetAction(x); actTrace(act, 'done', Math.round(performance.now() - t0) + 'ms'); }
+  catch (error) { actTrace(act, 'error', String(error && error.message || error).slice(0, 80)); toast($t('not_right_now'), 'err'); }
   finally { purchaseOrAction = false; }
 }
 async function submitSheetAction(x) {
@@ -4134,7 +4143,7 @@ async function submitSheetAction(x) {
   if (act === 'watchAd' && !P.bm.passActive) { if (!(await fakeAd(x.dataset.slot))) return; }
   const args = act === 'claimGrowthMission' ? { period: x.dataset.id } : act === 'claimAchievementRank' ? { id: x.dataset.id } : act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : act === 'buyCosmetic' || act === 'equipCosmetic' ? { id: x.dataset.id } : {};
   const firstApp = act === 'buy' && P.book && !P.book.collectedIds.includes(args.app), appTier = act === 'buy' ? (P.apps.find(a => a.id === args.app) || {}).tier : 0;
-  const o = await api(act, args);
+  const o = await api(act, args); actTrace(act, 'api', o.ok ? 'ok' : 'refused:' + (o.reason || '-'));
   if (o.reason === 'billing_required') {
     loadStore();
     toast($t('purchase_store_retry'), 'info');
