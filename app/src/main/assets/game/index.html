@@ -11,6 +11,8 @@
 #boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#fff;font-family:"Pretendard",system-ui,sans-serif;
  background:radial-gradient(120% 80% at 50% 10%,#FF8A2A 0%,#C2410C 30%,#3B1406 70%,#140806 100%);transition:opacity .45s ease}
 #boot.gone{opacity:0;pointer-events:none}
+#boot .bg,#boot .stk,#boot .mascot,#boot .logo img{transition:opacity .4s ease}
+#boot.art:not(.ready) .bg,#boot.art:not(.ready) .stk,#boot.art:not(.ready) .mascot,#boot.art:not(.ready) .logo img{opacity:0}
 #boot .bg{position:absolute;top:0;right:0;bottom:0;left:0;background:center/cover no-repeat}
 #boot .rays{position:absolute;left:50%;top:34%;width:1400px;height:1400px;margin:-700px 0 0 -700px;background:repeating-conic-gradient(from 0deg,rgba(255,240,200,.12) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 75%);mask:radial-gradient(closest-side,#000 15%,transparent 75%);animation:bootspin 30s linear infinite}
 #boot .pills{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
@@ -25,7 +27,7 @@
 #boot .bar{height:10px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
 #boot .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#FFD23F,#FF8A1F);box-shadow:0 0 12px rgba(255,200,60,.8);transition:width .25s ease}
 #boot .lk{display:flex;justify-content:space-between;margin-top:8px;font:700 12px "Pretendard";color:#FFE0BF}
-#boot .tip{margin-top:18px;min-height:2.6em;font:600 13.5px/1.35 "Pretendard";color:#FFF3E2;opacity:.92}
+#boot .tip{margin-top:18px;min-height:2.6em;font:600 13.5px/1.35 "Pretendard";color:#FFF3E2;opacity:.92;text-wrap:balance}
 #boot .start{position:absolute;left:0;right:0;bottom:calc(56px + var(--sb));z-index:2;display:none;padding:0 18px}
 #boot .panel{max-width:400px;margin:0 auto;padding:18px 16px 12px;border-radius:26px;background:rgba(20,10,6,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
 #boot .panel .opt{width:100%;height:54px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;gap:10px;font:800 16px/1 "Pretendard";cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .08s}
@@ -4390,16 +4392,22 @@ function bootDecor() {
   const L = I18N.lang, art = (id, src, ok) => { const name = src.split('/').pop().replace('.webp', ''); if (!TITLE_ART.has(name)) return; const im = $(id); im.onload = () => { im.style.display = ''; ok && ok(); }; im.src = src; };
   $('boot-lt').textContent = $t('do_not_disturb_2');
   art('boot-logo', `img/title/logo-${L === 'ko' ? 'ko' : 'en'}.webp`, () => { $('boot-lt').style.display = 'none'; });
-  if (TITLE_ART.has('bg')) { $('boot').classList.add('art'); const bg = new Image(); bg.onload = () => { $('boot-bg').style.backgroundImage = `url(${bg.src})`; }; bg.src = 'img/title/bg.webp'; }
+  // the key art, logo, stickers and mascot appear together once all of them are in (never one by one on an empty background)
+  const pieces = [];
+  if (TITLE_ART.has('bg')) { $('boot').classList.add('art'); pieces.push(preloadImg('img/title/bg.webp').then(() => { $('boot-bg').style.backgroundImage = 'url(img/title/bg.webp)'; })); }
   // delivered stickers float around the logo
   [['bubble-chat', 4, 26, -8], ['bubble-bell', 76, 24, 10], ['bubble-mail', 6, 40, 6], ['bubble-pop', 78, 39, -6]].forEach(([n, x, y, r], i) => { if (!TITLE_ART.has(n)) return;
-    const im = document.createElement('img'); im.className = 'stk'; im.alt = ''; im.src = `img/title/${n}.webp`; im.style.cssText = `left:${x}%;top:${y}%;transform:rotate(${r}deg);animation-delay:${-i * 1.2}s`; $('boot').appendChild(im); });
+    const im = document.createElement('img'); im.className = 'stk'; im.alt = ''; pieces.push(preloadImg(`img/title/${n}.webp`)); im.src = `img/title/${n}.webp`; im.style.cssText = `left:${x}%;top:${y}%;transform:rotate(${r}deg);animation-delay:${-i * 1.2}s`; $('boot').appendChild(im); });
   art('boot-mascot', 'img/title/mascot.webp');
+  ['img/title/mascot.webp', `img/title/logo-${L === 'ko' ? 'ko' : 'en'}.webp`].forEach(src => { if (TITLE_ART.has(src.split('/').pop().replace('.webp', ''))) pieces.push(preloadImg(src)); });
+  // reveal when everything is in, or after 2.5 s on a slow phone (the text logo and the bar carry the wait)
+  const artPromise = Promise.race([Promise.all(pieces), new Promise(r => setTimeout(r, 2500))]).then(() => $('boot').classList.add('ready'));
   // floating notification pills (the game's own apps) until the key art arrives
   const ids = ['chat', 'mail', 'weather', 'alarm', 'beat', 'mall', 'tube', 'photo'], pos = [[5, 7], [55, 5], [3, 19], [57, 17], [8, 30], [60, 31], [2, 62], [62, 64]];
   $('boot-pills').innerHTML = ids.map((id, i) => `<div class="pill" style="left:${pos[i][0]}%;top:${pos[i][1]}%;animation-delay:${-i * .9}s"><i style="background:${COLORS[id] || '#EFA03F'}"></i>${(TEXTS[id] && TEXTS[id][1][0] || '').slice(0, 18)}…</div>`).join('');
   const ver = window.Game && window.Game.call ? (JSON.parse(window.Game.call('info', '{}')).version || '') : '';
   $('boot-foot').innerHTML = `${ver ? 'v' + ver + ' · ' : ''}<a href="${SITE}privacy/">${$t('privacy_policy')}</a> · <a href="${SITE}terms/">${$t('terms_of_service')}</a>`;
+  return artPromise;
 }
 function bootProgress() {
   let done = 0, total = 0, tipN = 0; const bar = $('boot-bar'), pct = $('boot-pct'), tips = [$t('boot_tip_1'), $t('boot_tip_2'), $t('boot_tip_3'), $t('boot_tip_4'), $t('boot_tip_5')];
@@ -4407,7 +4415,7 @@ function bootProgress() {
   $('boot-tip').textContent = tips[0]; const tipT = setInterval(() => { $('boot-tip').textContent = tips[++tipN % tips.length]; }, 2600);
   return { add(p) { total++; show(); return Promise.resolve(p).catch(() => {}).then(v => { done++; show(); return v; }); }, stop() { clearInterval(tipT); done = total; show(); } };
 }
-const preloadImg = src => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = src; });
+function preloadImg(src) { return new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = src; }); }
 async function bootTitle() {
   const box = $('boot'), a = BOOTQ.has('fakeacct') ? { enabled: true, google: true, kakao: true } : acctInfo();  // fakeacct: screenshot the sign-in options in a browser
   box.classList.add('title'); BGM.start('title');  // the browser may hold it until the first tap; the app's WebView plays it at once
@@ -4424,8 +4432,9 @@ function bootAcct(a) {
   acct.querySelectorAll('[data-signin]').forEach(x => x.addEventListener('click', async ev => { ev.stopPropagation(); await signIn(x.dataset.signin); bootAcct(acctInfo()); }));
 }
 (async () => {
-  bootDecor();
+  const artReady = bootDecor();
   const prog = bootProgress(), t0 = performance.now();
+  prog.add(artReady);
   prog.add(document.fonts ? document.fonts.ready : null);
   ['img/bm/currency-p.webp', 'img/bm/currency-data.webp', 'img/bm/currency-backup.webp', 'img/hand-swipe.png'].forEach(src => prog.add(preloadImg(src)));
   const st = await prog.add(api('snapshot'));
@@ -4433,6 +4442,7 @@ function bootAcct(a) {
   applyState(st); wallet.v = wallet.to = wallet.shown = wallet.from = L(st.wallet); wallet.unit = splitL(wallet.v).unit;
   reconcile(st); board.forEach((r, i) => { r.y.x = rowY(i) - 60 - i * 30; r.a = 0; });
   await prog.add(new Promise(r => setTimeout(r, Math.max(0, 900 - (performance.now() - t0)))));  // never a flash: the logo stays up at least ~1 s
+  await artReady;  // the title opens with its art in place (capped at 2.5 s)
   prog.stop(); sfx && ac && 0;
   await bootTitle();
   ac(); sfx.snap(); $('boot').classList.add('gone'); setTimeout(() => { $('boot').style.display = 'none'; }, 500);
