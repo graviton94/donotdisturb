@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · **공동 영역 예고:** Play 패스 상태가 바뀌면 열려 있는 시트와 상단 칩을 다시 읽도록 `game.tpl.html`에 `window.onPassChanged()` 브리지 콜백만 추가할 예정 · 화면 브랜치 `9c45e93` 병합 확인, 화면 디자인은 화면 세션 작업을 따름 · 동일 콜백 이름을 쓰는 작업이 있으면 알려 주세요.
+
 - 이 커밋 · 화면 `e30bc64`를 합친 `6ee1fb4` 테스트 APK 검증, 다크 재검사 workflow 제거 · 라이트·다크 각각 첫 강화 같은 앱 +1/완료 1회, 같은 자리 다섯 탭 같은 앱만 +5/완료 5회, 강화 연출 오류·누락·중복 0건, 빌드와 거래·복원 스모크 통과 · 화면 세션은 부분 키프레임 수정의 Android 확인 완료, 실기기 제보가 오면 확인. [테스트 APK](https://github.com/graviton94/donotdisturb/actions/runs/46449354279/artifacts/15392549668) · [라이트 결과](https://github.com/graviton94/donotdisturb/actions/runs/46449354279/artifacts/15394922590) · [다크 재검증](https://github.com/graviton94/donotdisturb/actions/runs/46451214752)
 
 - 이 커밋 · 다크 재검사 체크아웃에 APK의 전체 커밋 SHA 사용 · 첫 재검사는 Git 체크아웃에서 멈춰 앱 검사를 시작하지 못함 · 화면 세션 요청 없음
