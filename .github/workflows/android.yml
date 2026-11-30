@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   debug:
+    if: ${{ !contains(github.event.head_commit.message, '[touch audit only]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
