@@ -26,7 +26,7 @@
 #boot .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#FFD23F,#FF8A1F);box-shadow:0 0 12px rgba(255,200,60,.8);transition:width .25s ease}
 #boot .lk{display:flex;justify-content:space-between;margin-top:8px;font:700 12px "Pretendard";color:#FFE0BF}
 #boot .tip{margin-top:18px;min-height:2.6em;font:600 13.5px/1.35 "Pretendard";color:#FFF3E2;opacity:.92}
-#boot .start{position:absolute;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:2;display:none;padding:0 18px}
+#boot .start{position:absolute;left:0;right:0;bottom:calc(56px + var(--sb));z-index:2;display:none;padding:0 18px}
 #boot .panel{max-width:400px;margin:0 auto;padding:18px 16px 12px;border-radius:26px;background:rgba(20,10,6,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
 #boot .panel .opt{width:100%;height:54px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;gap:10px;font:800 16px/1 "Pretendard";cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .08s}
 #boot .panel .opt:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -38,10 +38,10 @@
 #boot .panel .bfoot{position:static;font:600 11px "Pretendard";color:rgba(255,235,210,.6);text-align:center}
 #boot.title .load{display:none}#boot.title .start{display:block}
 
-#boot .bfoot{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2;text-align:center;font:600 11px "Pretendard";color:rgba(255,235,210,.7)}#boot.title>.bfoot{display:none}
+#boot .bfoot{position:absolute;left:0;right:0;bottom:calc(14px + var(--sb));z-index:2;text-align:center;font:600 11px "Pretendard";color:rgba(255,235,210,.7)}#boot.title>.bfoot{display:none}
 #boot .bfoot a{color:inherit;display:inline;text-decoration:underline}
 #boot.art .rays,#boot.art .pills{display:none}
-#boot.art .logo{position:absolute;top:calc(7vh + env(safe-area-inset-top));left:0;right:0;transform:none;display:flex;flex-direction:column;align-items:center}
+#boot.art .logo{position:absolute;top:calc(7vh + var(--st));left:0;right:0;transform:none;display:flex;flex-direction:column;align-items:center}
 #boot.art .logo img{width:min(84vw,460px)}#boot.art .logo .ls{display:none}
 #boot .stk{position:absolute;z-index:1;width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));animation:bootfloat 5s ease-in-out infinite}
 #boot.title .mascot{display:none!important}#boot.art .mascot{position:absolute;bottom:calc(13vh + 70px);width:104px;height:104px}
@@ -49,6 +49,7 @@
 @keyframes bootbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}@keyframes bootpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion: reduce){#boot *{animation:none!important}}
 *{box-sizing:border-box;margin:0}
+:root{--st:var(--panel-top-fallback,var(--inset-top,env(safe-area-inset-top,0px)));--sb:var(--inset-bottom,env(safe-area-inset-bottom,0px))}
 /* Korean line breaks: never split a word; avoid one-word last lines (WebViews without text-wrap ignore it) */
 body{word-break:keep-all;overflow-wrap:break-word}
 p,li,b,span,em,strong,h1,h2,h3,label,button,.note,.m,.l{text-wrap:pretty}
@@ -74,7 +75,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 .ov.open{pointer-events:auto}
 #scrim{position:fixed;top:0;right:0;bottom:0;left:0;background:#000a;opacity:0;transition:opacity .22s;pointer-events:none}
 #scrim.open{opacity:1;pointer-events:auto}
-#shade{position:fixed;left:0;right:0;top:0;max-height:92vh;color:var(--ink);font:14px/1.4 "Pretendard","Noto Sans KR",system-ui,sans-serif;overflow:auto;padding:18px 16px 14px;border-radius:0 0 28px 28px;
+#shade{position:fixed;left:0;right:0;top:0;max-height:92vh;color:var(--ink);font:14px/1.4 "Pretendard","Noto Sans KR",system-ui,sans-serif;overflow:auto;padding:calc(18px + var(--st)) 16px 14px;border-radius:0 0 28px 28px;
  background:var(--shade);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 50px #000c;
  transform:translateY(-104%);transition:transform .32s cubic-bezier(.2,1,.3,1)}
 #shade.open{transform:none}
@@ -95,14 +96,14 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 .row2 input{flex:1;accent-color:var(--acc)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{background:var(--soft);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--grab);margin:12px auto 0}
-#sheet{position:fixed;left:0;right:0;bottom:0;height:88vh;display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);font:14px/1.4 "Pretendard","Noto Sans KR",system-ui,sans-serif;border-radius:26px 26px 0 0;
+#sheet{position:fixed;left:0;right:0;bottom:0;height:min(88vh,calc(100vh - var(--st) - 16px));display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);font:14px/1.4 "Pretendard","Noto Sans KR",system-ui,sans-serif;border-radius:26px 26px 0 0;
  box-shadow:0 -14px 40px #000c;transform:translateY(104%);transition:transform .3s cubic-bezier(.2,1,.3,1)}
 #sheet.open{transform:none}
 .sheet-h{display:flex;align-items:center;gap:10px;padding:16px 16px 8px}
 .sheet-h h2{flex:1;margin:0;font:800 22px/1.15 "Pretendard",sans-serif;letter-spacing:-.02em}
 .sheet-h .w{font-weight:800;color:var(--acc2)}
 .x{background:var(--soft2);border:0;color:var(--ink);width:36px;height:36px;border-radius:999px;font-size:18px}
-.sheet-b{flex:1;overflow:auto;padding:4px 14px 30px}
+.sheet-b{flex:1;overflow:auto;padding:4px 14px calc(30px + var(--sb))}
 .seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .seg button{flex:none;height:32px;padding:0 12px;border-radius:999px;border:0;font:inherit;font-size:12.5px;font-weight:700;background:var(--soft);color:var(--ink)}
 .seg button.on{background:var(--acc);color:var(--on-acc)}
@@ -383,7 +384,7 @@ input[type=range]{accent-color:var(--m-primary)}
 #cf .ico{width:24px;height:24px;color:var(--m-primary);margin:0 auto 16px;display:block}
 #cf h3{text-align:center}
 /* toasts (snackbars) */
-#toasts{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:70}
+#toasts{position:fixed;left:0;right:0;bottom:calc(24px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:70}
 .toast{display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);min-height:48px;padding:12px 18px;border-radius:24px;color:var(--m-on-surface);
  font:500 14px/20px var(--font);opacity:0;transform:translateY(16px) scale(.96);transition:opacity .2s var(--ease-in),transform .2s var(--ease-in)}
 .toast.in{opacity:1;transform:none;transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
@@ -615,7 +616,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 .cbest{font:800 24px/1.2 var(--font)!important;display:block;margin-top:4px}
 .keys{display:flex;gap:6px;margin:6px 0 4px}.key{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--m-on-surface) 10%,transparent);position:relative}
 .key.on{background:linear-gradient(135deg,#FFE27A,#FFB300);box-shadow:0 3px 10px rgba(255,179,0,.4)}.key.on::after{content:"";position:absolute;top:8px;right:8px;bottom:8px;left:8px;border-radius:50%;background:#3A2400;opacity:.5}
-#chud{position:fixed;left:10px;top:calc(var(--inset-top,env(safe-area-inset-top,0px)) + 3px);white-space:nowrap;z-index:40;display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:18px;font-family:var(--font);color:#fff;
+#chud{position:fixed;left:10px;top:calc(var(--inset-top,0px) + 3px);white-space:nowrap;z-index:40;display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:18px;font-family:var(--font);color:#fff;
  background:linear-gradient(135deg,rgba(139,92,246,.92),rgba(59,130,246,.9));box-shadow:0 8px 24px rgba(60,40,160,.45),inset 0 1px 0 rgba(255,255,255,.3);transform:translate(0,-90px);transition:transform .4s var(--ease-out)}
 #chud.on{transform:none}#chud .lb{font:600 12px/1 var(--font);opacity:.85}#chud b{font:800 18px/1 var(--font);font-variant-numeric:tabular-nums}
 #chud #chud-s{font:700 14px/1 var(--font);font-variant-numeric:tabular-nums;min-width:64px}
@@ -744,7 +745,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #sheet .bm-i.done{opacity:.6}
 
 /* limited-time event banner: above the hint line on the board, Android tonal card with a warm accent and a light sweep */
-#evbar{position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom));z-index:9;width:min(92vw,360px);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease-std);
+#evbar{position:fixed;left:50%;bottom:calc(46px + var(--sb));z-index:9;width:min(92vw,360px);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease-std);
   padding:8px 14px 9px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#FF5A1F,#E0261C 55%,#B3125A);box-shadow:0 8px 22px rgba(224,38,28,.35),inset 0 1px 0 rgba(255,255,255,.3);font-family:var(--font)}
 #evbar.on{opacity:1;transform:translate(-50%,0)}
 #evbar::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%) 0 0/260% 100% no-repeat;animation:msweep 3.4s ease-in-out infinite}
@@ -780,7 +781,7 @@ html[data-cos-theme=mint_shade] #shade{background:linear-gradient(180deg,#E9FFF6
 html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 85% 12%,#FFFFFF40 0 1px,transparent 2px),radial-gradient(circle at 20% 30%,#FFFFFF30 0 1px,transparent 2px),linear-gradient(180deg,#232A55f4,#0B0D1Ef8)!important;color:#EEF0FF}
 
 /* try-on banner and new-look celebration */
-#tryon{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:70;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.25s var(--ease-std);
+#tryon{position:fixed;left:50%;bottom:calc(92px + var(--sb));z-index:70;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.25s var(--ease-std);
   display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:22px;background:rgba(20,16,40,.86);color:#fff;font-family:var(--font);box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap}
 #tryon.on{opacity:1;transform:translate(-50%,0)}#tryon b{font:800 14px/1 var(--font)}#tryon span{font:600 12px/1 var(--font);color:#C9B8FF}
 #tryon em{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#FFC531;color:#3A2200;font:900 14px/1 var(--font)}
@@ -893,17 +894,17 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .cb19-fleck{position:absolute;top:50%;left:50%;width:7px;height:7px;border-radius:2px;background:var(--gold);pointer-events:none}
 #cosget .cg-p{position:relative}
 #scrim{z-index:10}#sheet,#shade{z-index:11}
-#touch-safe{position:fixed;bottom:0;left:0;height:calc(24px + env(safe-area-inset-bottom,0px));visibility:hidden;pointer-events:none}
+#touch-safe{position:fixed;bottom:0;left:0;height:calc(24px + var(--sb));visibility:hidden;pointer-events:none}
 #board-destination{position:fixed;left:50%;top:8%;width:1px;height:1px;pointer-events:none}
 #stage-energy,#stage-speed,#stage-goal,#stage-footer,#ftue-next{position:fixed;z-index:8;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:700 12px/1.2 var(--font);letter-spacing:0;border-radius:999px;margin:0;cursor:pointer}
 #stage-energy,#stage-speed,#stage-goal{padding:5px 10px;min-height:27px}
-#stage-energy{top:5px;right:12px}
+#stage-energy{top:calc(var(--inset-top,0px) + 5px);right:12px}
 #stage-energy.energy-low{color:var(--m-error,#c53a36);border-color:currentColor}
-#stage-speed{top:5px;left:19%;background:var(--m-primary-c);color:var(--m-on-primary-c)}
-#stage-goal{top:5.3%;right:9px;max-width:43%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage-speed{top:calc(var(--inset-top,0px) + 5px);left:19%;background:var(--m-primary-c);color:var(--m-on-primary-c)}
+#stage-goal{top:calc(var(--inset-top,0px) + 5.3%);right:9px;max-width:43%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage-goal.ready{background:var(--m-primary-c);color:var(--m-on-primary-c);border-color:currentColor}
-#stage-footer{bottom:40px;bottom:calc(40px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:6px 16px;min-height:32px;touch-action:none}
-#ftue-next{bottom:82px;bottom:calc(82px + env(safe-area-inset-bottom,0px));left:12px;right:12px;min-height:35px;padding:6px 14px;text-align:center;background:var(--m-primary-c);color:var(--m-on-primary-c);z-index:66}
+#stage-footer{bottom:40px;bottom:calc(40px + var(--sb));left:50%;transform:translateX(-50%);padding:6px 16px;min-height:32px;touch-action:none}
+#ftue-next{bottom:82px;bottom:calc(82px + var(--sb));left:12px;right:12px;min-height:35px;padding:6px 14px;text-align:center;background:var(--m-primary-c);color:var(--m-on-primary-c);z-index:66}
 #sheet-guide:not(:empty),#shade-guide:not(:empty){padding:4px 12px 6px;flex:none}
 #sheet-guide #ftue-next,#shade-guide #ftue-next{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:100%;z-index:auto}
 #progress-notice{position:fixed;z-index:65;left:10%;right:10%;top:18%;max-width:420px;margin:auto;padding:8px 12px;border-radius:16px;background:var(--m-s-low);color:var(--m-on-surface);border:1px solid var(--g-line);text-align:center;font:700 12px/1.35 var(--font);pointer-events:none;opacity:0;transform:translateY(-5px);transition:opacity .18s,transform .18s}
@@ -1021,8 +1022,21 @@ let dpr = 1;
 let qScale = 1;  // adaptive: drops when frames run long (see frame())
 const fit = () => { dpr = Math.min(2, window.devicePixelRatio || 1) * qScale; cv.width = scene.width = ui.width = Math.round(W * dpr); cv.height = scene.height = ui.height = Math.round(H * dpr); if (gl) gl.viewport(0, 0, cv.width, cv.height); };
 // short screens (16:9 and wider): the board keeps its proportions, centred with thin side margins, instead of squashing
-const place = () => { const sc = Math.min(innerWidth / W, innerHeight / H), w = Math.round(W * sc), h = Math.round(H * sc), l = Math.round((innerWidth - w) / 2);
-  for (const el of [cv, gl ? uiEl : null, document.getElementById('cos-live-preview')]) if (el) Object.assign(el.style, { width: w + 'px', height: h + 'px', left: l + 'px', right: 'auto' }); };
+// system bars the app reports (window.setInsets): the board sits between them; with none (full screen) it fills the screen
+const insetPx = name => parseFloat(document.documentElement.style.getPropertyValue(name)) || 0;
+const place = () => { const top = insetPx('--inset-top'), bottom = insetPx('--inset-bottom'), avail = innerHeight - top - bottom;
+  const sc = Math.min(innerWidth / W, avail / H), w = Math.round(W * sc), h = Math.round(H * sc), l = Math.round((innerWidth - w) / 2);
+  for (const el of [cv, gl ? uiEl : null, document.getElementById('cos-live-preview')]) if (el) Object.assign(el.style, { width: w + 'px', height: h + 'px', left: l + 'px', right: 'auto', top: top + 'px' }); };
+// native: window.setInsets(topPx, bottomPx, leftPx, rightPx, statusBarPx) in CSS px, on start and whenever the bars change.
+// top/bottom: bars that stay visible (0 in full screen, so the board does not jump when a bar flashes in);
+// statusBarPx: the status bar height even while hidden, so pulled-down panels never sit under it.
+window.setInsets = (top = 0, bottom = 0, left = 0, right = 0, statusBar = top) => {
+  const r = document.documentElement.style;
+  r.setProperty('--panel-top-fallback', Math.max(top, statusBar) + 'px');
+  r.setProperty('--inset-top', top + 'px'); r.setProperty('--inset-bottom', bottom + 'px');
+  r.setProperty('--inset-left', left + 'px'); r.setProperty('--inset-right', right + 'px');
+  place();
+};
 place(); window.addEventListener('resize', place);
 fit(); window.addEventListener('resize', fit);
 if (document.fonts) { document.fonts.load('40px "Black Han Sans"'); document.fonts.load('700 14px "Pretendard"'); }
@@ -4347,6 +4361,12 @@ document.addEventListener('pointerup', e => {
   replayedTouches.push({ x, y, at: e.timeStamp });
   press.control.click();
 }, true);
+// Android shows its status bar over the game when a finger pulls from the top edge, even in full screen.
+// The app sets --inset-top/--inset-bottom from WindowInsets; until it does, keep panels clear of a typical bar.
+if (window.Game) setTimeout(() => {
+  const root = document.documentElement.style;
+  if (!root.getPropertyValue('--inset-top')) root.setProperty('--panel-top-fallback', '28px');  // panels only; the board waits for real numbers
+}, 1500);
 // no copy/share bubble when a finger rests on the game
 document.addEventListener('contextmenu', e => e.preventDefault());
 // test hook for tools/game-page/*.js (browser only; the app has window.Game)
