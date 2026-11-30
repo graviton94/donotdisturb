@@ -126,6 +126,7 @@
  "cosmetic_pieces": "Cosmetic pieces",
  "daily_challenge": "Daily Challenge",
  "daily_challenge_over": "Daily Challenge over!",
+ "chal_not_counted": "This run didn't count: the day changed or there were no swipes of your own.",
  "daily_visit": "Daily visit",
  "data": "Data",
  "data_200_daily": "Data +200 daily",

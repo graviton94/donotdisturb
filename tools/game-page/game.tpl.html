@@ -615,12 +615,14 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 .cbest{font:800 24px/1.2 var(--font)!important;display:block;margin-top:4px}
 .keys{display:flex;gap:6px;margin:6px 0 4px}.key{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--m-on-surface) 10%,transparent);position:relative}
 .key.on{background:linear-gradient(135deg,#FFE27A,#FFB300);box-shadow:0 3px 10px rgba(255,179,0,.4)}.key.on::after{content:"";position:absolute;top:8px;right:8px;bottom:8px;left:8px;border-radius:50%;background:#3A2400;opacity:.5}
-#chud{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));white-space:nowrap;z-index:40;display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 16px;border-radius:22px;font-family:var(--font);color:#fff;
- background:linear-gradient(135deg,rgba(139,92,246,.92),rgba(59,130,246,.9));box-shadow:0 8px 24px rgba(60,40,160,.45),inset 0 1px 0 rgba(255,255,255,.3);transform:translate(-50%,140px);transition:transform .4s var(--ease-out)}
-#chud.on{transform:translate(-50%,0)}#chud .lb{font:600 12px/1 var(--font);opacity:.85}#chud b{font:800 20px/1 var(--font);font-variant-numeric:tabular-nums}
+#chud{position:fixed;left:10px;top:calc(var(--inset-top,env(safe-area-inset-top,0px)) + 3px);white-space:nowrap;z-index:40;display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:18px;font-family:var(--font);color:#fff;
+ background:linear-gradient(135deg,rgba(139,92,246,.92),rgba(59,130,246,.9));box-shadow:0 8px 24px rgba(60,40,160,.45),inset 0 1px 0 rgba(255,255,255,.3);transform:translate(0,-90px);transition:transform .4s var(--ease-out)}
+#chud.on{transform:none}#chud .lb{font:600 12px/1 var(--font);opacity:.85}#chud b{font:800 18px/1 var(--font);font-variant-numeric:tabular-nums}
 #chud #chud-s{font:700 14px/1 var(--font);font-variant-numeric:tabular-nums;min-width:64px}
-#chud button{height:32px;padding:0 12px;border-radius:16px;border:0;background:rgba(255,255,255,.2);color:#fff;font:600 12px var(--font)}
-#chud.hurry b{color:#FFD166;animation:holeP 1s infinite}
+#chud button{height:28px;padding:0 10px;border-radius:14px;border:0;background:rgba(255,255,255,.2);color:#fff;font:600 12px var(--font)}
+#chud.hurry b{color:#FFD166;animation:chudTick 1s var(--ease-std) infinite}
+@keyframes chudTick{0%,100%{transform:scale(1)}12%{transform:scale(1.18)}30%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){#chud.hurry b{animation:none}}
 #chres{position:fixed;top:0;right:0;bottom:0;left:0;z-index:66;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s var(--ease-std)}
 #chres.on{opacity:1;pointer-events:auto}
 #chres .card{width:100%;max-width:340px;border-radius:28px;padding:22px 20px 18px;text-align:center;font-family:var(--font);color:var(--m-on-surface);
@@ -4679,9 +4681,14 @@ async function endChallenge() {
   if (!chal || chal.ending || boardBusy) return;
   chal.ending = true; clearInterval(chal.timer);
   const mode = chal; const o = await api('challengeEnd');
-  autoOn = mode.auto; chal = null; $('chud').classList.remove('on');
+  autoOn = mode.auto; chal = null; $('chud').classList.remove('on', 'hurry');
   if (o.state) { applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state); }
-  if (!o.ok) return;
+  if (!o.ok) {  // say why instead of dropping the player on the board
+    const el = $('chres');
+    el.innerHTML = `<div class="card"><span class="l">${$t('daily_challenge_over')}</span><div class="note" style="margin:16px 0">${$t('chal_not_counted')}</div><button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
+    el.classList.add('on'); $('chres-ok').onclick = () => { el.classList.remove('on'); armScrim(); openSheet('chal'); };
+    return;
+  }
   track('challenge_end', { score: mode.ranked ? String(o.weeklyPoints) : o.scoreShort, league: mode.ranked ? 'L1' : 'L0', new_best: !!o.newBest });
   submitRank(o);
   const el = $('chres'), resultScore = mode.ranked ? $t('g19_points', o.weeklyPoints) : o.scoreShort + ' P';
@@ -4691,7 +4698,9 @@ async function endChallenge() {
     <div class="got"><span class="cap on">${PIECE} ×${o.piecesGot}</span><span class="cap">${$t('pieces_owned', o.pieces)}</span></div>
     <button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
   el.classList.add('on'); fitLines(el); sfx.badge(); phone('ui.bonus', .5);
-  $('chres-ok').onclick = () => el.classList.remove('on');
+  updateGuideStrip();
+  // back to the challenge sheet: today's best, the ranking and the keys left are where the result belongs
+  $('chres-ok').onclick = async () => { el.classList.remove('on'); armScrim(); await loadPanel().catch(() => {}); openSheet('chal'); };
 }
 
 // In-place onboarding and quiet HUD explanations.
@@ -4856,7 +4865,7 @@ function updateGuideStrip() {
   coverNotice(sheetOpen || shadeOpen);
   const host = (sheetOpen && $('sheet-guide')) || (shadeOpen && $('shade-guide')) || document.body;
   if (nextControl.parentElement !== host) host.appendChild(nextControl);
-  nextControl.hidden = !activeGuideTime() || !!chal;
+  nextControl.hidden = !activeGuideTime() || !!chal || $('chres').classList.contains('on');
   const { action, text } = guideInstruction();
   const label = FT.step < 9 ? $t('next_action_stage', FT.step, text) : $t('next_action_label', text);
   if (nextControl.textContent !== label) nextControl.textContent = label;
