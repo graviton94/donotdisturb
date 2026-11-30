@@ -42,6 +42,7 @@ async function run() {
         const [act, phase] = text.slice(10).split(' ');
         if (phase === 'start' || phase === 'busy') actionDispatches.push({ act, phase });
         if (act === 'upgradeN' && phase === 'done') upgradeCompletions++;
+        if (phase === 'error') errors.push(text.slice(10));
       }
       if (touchEvents.length > 30) touchEvents.shift();
     });
