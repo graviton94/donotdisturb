@@ -410,16 +410,29 @@ class CoreRulesTest {
 
     @Test
     fun aBiggerBatteryKeepsCharging() {
-        // Battery bought after the run started: cap 14, energy 12, no charge scheduled yet.
+        // Battery bought after the run started adds two cells while charging from the original cap.
         val s = e.newGame(now, 1).copy(backup = Backup(items = mapOf(BackupItem.Battery to 1)))
         val first = e.tick(s, now)
-        assertEquals(12, first.energy)
-        assertEquals(14, e.tick(first, now + 10_000).energy)
+        assertEquals(e.rules.energyCap, first.energy)
+        assertEquals(e.rules.energyCap + 2, e.tick(first, now + 10_000).energy)
         var t = now
         var drained = s
-        repeat(12) { t += 100; drained = e.swipe(drained, drained.rows.last().id, t)!!.state }
+        repeat(s.energy) { t += 100; drained = e.swipe(drained, drained.rows.last().id, t)!!.state }
         assertEquals(0, drained.energy)
-        assertEquals(14, e.tick(drained, t + 60_000).energy)
+        assertEquals(e.rules.energyCap + 2, e.tick(drained, t + 60_000).energy)
+    }
+
+    @Test
+    fun powerBankReserveIsSpentOneCellAtATime() {
+        val s = e.newGame(now, 1)
+        val bank = Shop(e).useTicket(s.withAccount { it.copy(tickets = mapOf(CreditItem.Battery to 1)) }, CreditItem.Battery, now)!!
+        assertEquals(e.energyCap(s) + e.rules.batteryOvercharge, bank.energy)
+        var next = bank
+        repeat(e.rules.batteryOvercharge) { i ->
+            next = e.swipe(next, next.rows.last().id, now + 100 * (i + 1))!!.state
+            assertEquals(bank.energy - i - 1, next.energy)
+        }
+        assertEquals(e.energyCap(s), next.energy)
     }
 
     @Test
@@ -684,7 +697,7 @@ class CoreRulesTest {
     fun alertsCostWhileLeftAndHelpWhenSwiped() {
         val s = deckOf("memo", "alarm", "weather").copy(level = 60, energy = 2)
         val low = s.copy(rows = s.rows.toMutableList().also { it[0] = Row(90, RowKind.Alert, alert = Alert.LowBattery) })
-        assertEquals(e.chargeMs(s) * 13 / 10, e.chargeMs(low), "배터리 부족 left: charging 30% slower")
+        assertEquals(e.chargeMs(s, now) * 13 / 10, e.chargeMs(low, now), "배터리 부족 left: charging 30% slower")
         assertEquals(2 - 1 + 4, e.swipe(low, 90, now)!!.state.energy, "swiped: +4")
         val full = s.copy(rows = s.rows.toMutableList().also { it[0] = Row(91, RowKind.Alert, alert = Alert.Storage) })
         assertEquals(e.rowCount(s) - 1, e.rowCount(full), "저장공간 부족 left: one row less")
@@ -939,7 +952,10 @@ class CoreRulesTest {
         assertEquals(3_000L, e.chargeMs(s, 0))
         s = shop.buySpeedPass(s, 0, SpeedPass.Ultra)
         assertEquals(8_000L, e.speedPermille(s, day))
-        assertEquals(1_000L, e.chargeMs(s, day))
+        assertEquals(e.rules.minChargeMs, e.chargeMs(s, day))
+        assertEquals(e.rules.lowEnergyMinChargeMs, e.chargeMs(s.copy(energy = 3), day))
+        val upgraded = s.copy(energy = 3, backup = s.backup.copy(items = mapOf(BackupItem.Battery to 2)))
+        assertEquals(e.rules.lowEnergyMinChargeMs - 200, e.chargeMs(upgraded, day))
         assertTrue(shop.passActive(s, day))
         assertEquals(1_000L, e.speedPermille(s, 31 * day))
     }

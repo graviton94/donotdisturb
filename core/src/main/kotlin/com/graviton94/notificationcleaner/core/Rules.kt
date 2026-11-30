@@ -96,6 +96,8 @@ data class RuleSet(
     val overclockPermille: Int = 3_000,
     /** Fastest battery charge under any speed-up: direct swipes stay humanly possible. */
     val minChargeMs: Long = 1_000,
+    /** Sustained fast swipes should feel the last cells, even while the game is overclocked. */
+    val lowEnergyMinChargeMs: Long = 1_700,
     val passOverclockMinutes: Int = 180,
     /** P from an ad or a credit item (×2 offers, 시간 도약) raises the level by at most this. */
     val adLevelCap: Int = 1,

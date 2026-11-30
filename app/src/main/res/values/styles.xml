@@ -1,8 +1,12 @@
 <resources>
+    <color name="launch_background">#3B1406</color>
     <!-- Day: the game page follows this through prefers-color-scheme (light theme of screens-v1). -->
     <style name="Theme.NotificationCleaner" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#EEF1F7</item>
         <item name="android:colorAccent">#3867F0</item>
         <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.NotificationCleaner.Starting" parent="Theme.NotificationCleaner">
+        <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
 </resources>

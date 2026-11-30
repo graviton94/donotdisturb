@@ -144,7 +144,7 @@ class LaunchOperationsTest {
         val window = LiveEventWindow(LiveEvent.ReturnWeekend, now, now + DAY_MS)
         val tuned = Engine(tuning = LiveTuning(event = window))
         val veteran = engine.newGame(now, 7).copy(level = 124, earnRate = BigInteger.valueOf(10_000))
-        val away = 180_000L
+        val away = 300_000L
         val regular = engine.settleOfflineWithBonus(veteran, away, now)
         val live = tuned.settleOfflineWithBonus(veteran, away, now)
         assertTrue(live.liveEventExtra.signum() > 0)

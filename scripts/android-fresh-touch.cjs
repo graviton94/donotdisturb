@@ -223,6 +223,14 @@ async function run() {
         stage.x + stage.width * toX, stage.y + stage.height * toY);
     }
     const panelState = () => read('panel');
+    const insets = await page.evaluate(() => {
+      const style = document.documentElement.style;
+      return {
+        top: parseFloat(style.getPropertyValue('--inset-top')),
+        status: parseFloat(style.getPropertyValue('--panel-top-fallback')),
+      };
+    });
+    if (strict) check(insets.top === 0 && insets.status > 0, 'native status bar height reaches the shade without moving the immersive board');
     const levels = p => Object.fromEntries(p.apps.filter(a => a.owned).map(a => [a.id, a.level]));
     const readyForFive = p => p.apps.filter(a => a.owned && a.active).length >= 2 &&
       p.apps.some(a => a.owned && a.active && a.maxN >= 5);
@@ -391,31 +399,21 @@ async function run() {
         tap(ui.stage.x + ui.stage.width * .16, ui.stage.y + ui.stage.height * .12);
       } else if (strict && milestone.guide && milestone.firstUpgrade && t > 170 && !testedOffline) {
         testedOffline = true;
-        const wallet = BigInt(now.wallet);
         adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
         await waitFor(async () => focusStatus().focus !== appPackage);
-        log({ action: 'left the game', ...focusStatus(), wallet: String(wallet) });
+        log({ action: 'left the game', ...focusStatus(), wallet: now.wallet });
         await pause(65_000);
         launchGame();
         await foregroundGame();
-        const visible = await waitFor(async () => (await screen()).modal === 'ret', 10_000);
+        await pause(3_200); // includes the native billing verification deadline before checking settlement
+        const visible = (await screen()).modal === 'ret';
         const returned = await read('snapshot');
-        const card = visible ? await page.evaluate(() => {
-          const panel = document.getElementById('ret');
-          return { paid: panel.dataset.paid, zeroHelp: !!panel.querySelector('[data-offline-no-p]'), ad: !!panel.querySelector('#ret-ad'), actionLabel: panel.querySelector('#ret-ok')?.textContent.trim() };
-        }) : null;
-        log({ action: 'returned to game', ...focusStatus(), card, wallet: String(returned.wallet) });
-        console.log(`::notice::Fresh touch return wallet ${wallet} → ${returned.wallet}, card ${card ? 'shows ' + card.paid + ' P' : 'missing'}`);
         const bridgeTrace = adb('logcat', '-d', '-s', 'OfflineReturn:D').toString().split('\n')
           .map(line => line.split('OfflineReturn: ').at(-1)).filter(line => /^(?:Settled |WebView read settlement)/.test(line));
-        log({ action: 'offline bridge', trace: bridgeTrace });
-        if (bridgeTrace.length) console.log('::notice::Fresh touch offline bridge ' + bridgeTrace.slice(-4).join(' | '));
-        const settlement = bridgeTrace.map(line => line.match(/^Settled (\d+)ms, paid (.+)$/)).filter(Boolean).at(-1);
-        const exact = visible && settlement && Number(settlement[1]) >= 60_000 && await waitFor(async () =>
-          (await page.locator('#ret-v').textContent()) === '+' + settlement[2], 4000);
-        milestone.offlineReturn = !!exact && card?.paid !== undefined && (card.paid === '0' ? card.zeroHelp && !card.ad && ['OK', '확인'].includes(card.actionLabel) : BigInt(returned.wallet) >= wallet + BigInt(card.paid));
-        check(milestone.offlineReturn, 'real return after 65 seconds shows the actual offline amount and explains a zero payout');
-        if (visible) snap('offline-first-return');
+        log({ action: 'returned after 65 seconds', ...focusStatus(), card: visible, wallet: returned.wallet, settlements: bridgeTrace });
+        milestone.offlineReturn = !visible && bridgeTrace.length === 0;
+        check(milestone.offlineReturn, 'real return after 65 seconds grants no offline settlement and opens no card');
+        snap('short-return');
       } else if (strict && !milestone.firstApp && !goalTried && await tapButton('#stage-goal.ready')) {
         goalTried = true;
         milestone.goalPurchase = await waitFor(async () => !!await button('#sheet.open .goal-highlight [data-act=buy]:not([disabled])'));

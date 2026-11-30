@@ -3947,6 +3947,15 @@ const STORE = { ready: false, prices: {} };
 const loadStore = () => { try { if (window.Game && window.Game.store) Object.assign(STORE, JSON.parse(window.Game.store())); } catch (e) {} };
 loadStore();
 window.onStore = () => { loadStore(); if (sheetKind === 'data' || sheetKind === 'pass') renderSheet(); };
+window.onPassChanged = async () => {
+  if (!P) return;
+  await loadPanel();
+  updateStageHud();
+  if (sheetKind) {
+    const scroll = $('sheet-b').scrollTop;
+    renderSheet(); $('sheet-b').scrollTop = scroll;
+  } else if (shadeEl.classList.contains('open')) renderShade();
+};
 const priceOf = (playId, wonN) => STORE.prices[playId] || won(wonN);
 const PASS_ID0 = { month: 'pass_monthly', Turbo: 'pass_turbo', Ultra: 'pass_ultra' };
 const passId = k => (P.bm && P.bm.passProductIds && P.bm.passProductIds[k]) || PASS_ID0[k];

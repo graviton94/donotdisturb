@@ -38,6 +38,7 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, val target: Long) 
 
     companion object {
         const val MAX_WEEKLY_POINTS = 1_000
+        const val BATTERY_CAP = 12
         fun today(now: Long) = entries[Math.floorMod(dayOf(now) + 3, 7).toInt()]
     }
 }

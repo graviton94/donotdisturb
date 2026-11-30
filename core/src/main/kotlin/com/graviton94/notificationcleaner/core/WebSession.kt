@@ -20,12 +20,15 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     private data class OfflineAdOffer(val day: Long, val paid: BigInteger)
     private var offlineAdOffer: OfflineAdOffer? = null
     private val baseEngine = engine
-    private val challengeEngine = if (engine.tuning == LiveTuning()) engine else Engine(engine.rules)
+    private val challengeRules = engine.rules.copy(energyCap = ChallengeRule.BATTERY_CAP,
+        lowEnergyMinChargeMs = engine.rules.minChargeMs)
+    private val challengeEngine = if (engine.tuning == LiveTuning() && challengeRules == engine.rules) engine else Engine(challengeRules)
     private var mainEngine = engine
     val engine: Engine get() = if (home == null) mainEngine else challengeEngine
     private val meta = Meta(challengeEngine)
     val shop = Shop(challengeEngine)
     private var openingPricePending = state == null
+    private var deferPassDaily = false
     var state: GameState = installed(GrowthProgress.begin(engine.restoreBoard(state ?: engine.newGame(now, now)), now).rememberCollection().migrateRewardClaims(now).expireRewardClaims(now), now)
         private set
 
@@ -38,7 +41,8 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
 
     private fun tick(now: Long): GameState {
         lockOpeningPrice()
-        state = shop.claimPassDaily(engine.tick(state, now).expireRewardClaims(now), now)
+        state = engine.tick(state, now).expireRewardClaims(now)
+        if (!deferPassDaily) state = shop.claimPassDaily(state, now)
         if (home == null) state = GrowthProgress.rollPeriods(state, now)
         return state
     }
@@ -122,21 +126,28 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     fun autoIntervalMs(now: Long): Long = engine.autoIntervalMs(state, now)
 
     /** Away time → offline pay (the host measures the time with [AwayClock]). */
+    val offlineMinimumMs: Long get() = mainEngine.tuning.offlineMinimumMs
+    fun canSettleOffline(awayMs: Long): Boolean = home == null && awayMs >= offlineMinimumMs
+
     fun offline(awayMs: Long, now: Long): String {
         lockOpeningPrice()
         if (home == null) state = GrowthProgress.rollPeriods(state, now)
         val away = awayMs.coerceAtLeast(0)
         val cap = engine.offlineCapMs(state)
-        val settlingAway = if (challengeRule == null) away else 0L
+        val settlingAway = if (canSettleOffline(away)) away else 0L
         val settlement = engine.settleOfflineWithBonus(state, settlingAway, now)
-        if (challengeRule == null) state = shop.claimPassDaily(shop.claimAttendance(settlement.state, now), now)
-        if (settlement.paid.signum() > 0) offlineAdOffer = OfflineAdOffer(dayOf(now), settlement.paid)
+        if (settlingAway > 0L) {
+            state = shop.claimAttendance(settlement.state, now)
+            if (!deferPassDaily) state = shop.claimPassDaily(state, now)
+            offlineAdOffer = settlement.paid.takeIf { it.signum() > 0 }?.let { OfflineAdOffer(dayOf(now), it) }
+        }
         val bonusPaid = settlement.paid - settlement.basePaid
         return buildJsonObject {
             put("paid", big(settlement.paid))
             put("paidShort", short(settlement.paid))
             put("economy", economy(offline = settlement.paid, capped = settlement.capped))
             put("eligibleMs", minOf(settlingAway, cap))
+            put("minimumAwayMs", offlineMinimumMs)
             put("basePaid", big(settlement.basePaid))
             put("basePaidShort", short(settlement.basePaid))
             put("awayMs", away)
@@ -297,6 +308,19 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             }
             shop.claimPassDaily(subscribed, now)
         } ?: s
+    }
+
+    /** Native billing only. A pending query withholds new daily grants while a stored pass is being checked. */
+    fun deferPlayPassDaily(defer: Boolean) { deferPassDaily = defer }
+
+    data class PlayPassUpdate(val changed: Boolean, val granted: Boolean)
+
+    fun reconcilePlayPass(kind: String?, receipt: String?, expiry: Long, now: Long, manageLegacy: Boolean): PlayPassUpdate {
+        val before = home ?: state
+        val (owned, granted) = shop.reconcilePlayPass(before, kind, receipt, expiry, now, manageLegacy)
+        val after = if (!deferPassDaily) shop.claimPassDaily(owned, now) else owned
+        if (home == null) state = after else home = after
+        return PlayPassUpdate(after !== before, granted)
     }
 
     fun premium(appId: String, voucher: Boolean, now: Long): String = act(now) { s ->
@@ -487,6 +511,8 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             putJsonArray("ads") { AdSlot.entries.forEach { ad -> add(buildJsonObject { put("id", ad.name); put("label", ad.label); put("left", shop.adsLeft(s, ad, now)); put("daily", ad.daily) }) } }
             put("passActive", shop.passActive(s, now))
             put("passDaysLeft", ((a.passUntil - now).coerceAtLeast(0) / 86_400_000L).toInt())
+            put("passUntil", a.passUntil.takeIf { it > now } ?: 0)
+            put("passExpiryEstimated", a.playPassManaged && a.passUntil > now)
             put("speedPass", a.speedPass?.name ?: "")
             speedBenefits(s, now)?.let { put("activeSpeedPass", it) }
             if (a.passDay == dayOf(now)) a.passDailyPaidData?.let { put("passTodayData", it) }
@@ -935,6 +961,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         put("overloadReadyInMs", (s.nextOverloadAt - now).coerceAtLeast(0))
         put("energy", s.energy)
         put("energyCap", engine.energyCap(s))
+        put("powerBankReserve", s.powerBankReserve)
         put("nextChargeAt", s.nextChargeAt)
         put("chargeEveryMs", engine.chargeMs(s, now))
         activeSpeedPass(main, now)?.let { put("activeSpeedPass", it) }

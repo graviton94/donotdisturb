@@ -50,17 +50,21 @@ data class LiveTuning(
     val event: LiveEventWindow? = null,
     val openingUpgradeScalePermille: Int = 1_000,
     val schedule: List<LiveEventWindow> = emptyList(),
+    val offlineMinimumMinutes: Int = DEFAULT_OFFLINE_MINUTES,
 ) {
     init {
         require(veteranOfflinePercentDelta in -1..1 && eventBonusScalePermille in 900..1_100)
         require(supportedOpeningPrice(openingUpgradeScalePermille))
+        require(offlineMinimumMinutes in DEFAULT_OFFLINE_MINUTES..15)
     }
 
     fun eventAt(now: Long): LiveEventWindow? = event?.takeIf { it.active(now) } ?: schedule.firstOrNull { it.active(now) }
 
     fun bonusBasisPoints(event: LiveEvent): Int = event.bonusPermille * eventBonusScalePermille / 100
+    val offlineMinimumMs: Long get() = offlineMinimumMinutes * 60_000L
 
     companion object {
+        const val DEFAULT_OFFLINE_MINUTES = 5
         internal const val VETERAN_LEVEL = 124
         internal const val OPENING_PILOT_PERMILLE = 990
 
@@ -84,7 +88,9 @@ data class LiveTuning(
             val nonOverlapping = schedule.takeIf { it.zipWithNext().all { (a, b) -> a.endAt <= b.startAt } }.orEmpty()
             val opening = root.number("openingUpgradeScalePermille")?.intOrNull
                 ?.takeIf(::supportedOpeningPrice) ?: 1_000
-            return LiveTuning(offline, scale, window, opening, nonOverlapping)
+            val minimum = root.number("offlineMinimumMinutes")?.intOrNull
+                ?.takeIf { it in DEFAULT_OFFLINE_MINUTES..15 } ?: DEFAULT_OFFLINE_MINUTES
+            return LiveTuning(offline, scale, window, opening, nonOverlapping, minimum)
         }
     }
 }

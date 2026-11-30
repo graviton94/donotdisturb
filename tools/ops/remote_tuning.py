@@ -15,6 +15,7 @@ RULES = {
     "openingUpgradeScalePermille": {990, 1000},
     "veteranOfflinePercentDelta": range(-1, 2),
     "eventBonusScalePermille": range(900, 1101),
+    "offlineMinimumMinutes": range(5, 16),
 }
 # The veteran campaigns and the Asia experiment are held in the operating calendar.
 EVENTS = {"chain_week": 7 * DAY, "return_weekend": 2 * DAY}

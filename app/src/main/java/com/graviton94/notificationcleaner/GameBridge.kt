@@ -40,9 +40,17 @@ class GameBridge(private val context: Context) {
     }
     // Remote Config knobs (platform/Tuning): applied to every session this bridge creates, never saved.
     private var tuning = "{}"
+    private var deferPlayDaily = false
+    private data class PlayPassProof(val kind: String?, val receipt: String?, val expiry: Long)
+    private var playPassProof: PlayPassProof? = null
     /** Remote Config knobs into the core (docs/balance/remote-tuning.md): out-of-range values fall back to defaults there. */
     private fun tune(s: WebSession) {
         if (tuning != "{}") s.applyTuning(tuning)
+        s.deferPlayPassDaily(deferPlayDaily)
+        val t = now()
+        playPassProof?.takeIf { it.kind == null || t < it.expiry }?.let {
+            s.reconcilePlayPass(it.kind, it.receipt, it.expiry, t, manageLegacy = !debugTransactions)
+        }
     }
     fun applyTuning(json: String) = synchronized(lock) { tuning = json; tune(session) }
 
@@ -174,16 +182,39 @@ class GameBridge(private val context: Context) {
             "data" -> session.buyData(p.coreId, claim, t)
             "starter" -> session.buyStarter(claim, t)
             "rookie" -> session.buyRookie(claim, t)
-            "pass" -> session.buyPass(p.coreId, claim, t)
             else -> return false
         }
         save()
         val ok = runCatching { JSONObject(out).optBoolean("ok", false) }.getOrDefault(false)
+        trackGrant(p.coreId, ok)
+        ok
+    }
+
+    private fun trackGrant(product: String, ok: Boolean) {
         // purchase_granted: verified and saved by the core; first = this install's first successful grant
         val first = ok && !prefs.getBoolean("paidOnce", false)
         if (first) prefs.edit().putBoolean("paidOnce", true).apply()
-        Telemetry.event("purchase_granted", JSONObject().put("product", p.coreId).put("outcome", if (ok) "granted" else "refused").put("first", first).put("renewal", false).toString())
-        ok
+        Telemetry.event("purchase_granted", JSONObject().put("product", product).put("outcome", if (ok) "granted" else "refused").put("first", first).put("renewal", false).toString())
+    }
+
+    fun deferPlayPassDaily(defer: Boolean) = synchronized(lock) {
+        deferPlayDaily = defer
+        session.deferPlayPassDaily(defer)
+    }
+
+    fun reconcilePlayPass(product: Billing.Product?, receipt: String?, expiry: Long): Boolean {
+        val result = synchronized(lock) {
+            playPassProof = PlayPassProof(product?.coreId, receipt, expiry)
+            session.reconcilePlayPass(product?.coreId, receipt, expiry, now(), manageLegacy = !debugTransactions).also {
+                if (it.changed) save()
+                if (it.granted && product != null) trackGrant(product.coreId, true)
+            }
+        }
+        if (debugTransactions && result.changed) {
+            android.util.Log.d("PlayPass", "Verified Play pass: ${product?.coreId ?: "none"}")
+        }
+        if (result.changed && !result.granted) cb("onPassChanged")
+        return result.granted
     }
 
     /** {ready, prices: {playId: "₩5,500"}} — the page shows store prices when billing is up. */
@@ -426,15 +457,13 @@ class GameBridge(private val context: Context) {
     private var inForeground = false
 
     /** On return: pay from the last departure, even if a background callback saved the game. */
-    fun resume(settle: Boolean = true): String? = synchronized(lock) {
+    fun resume(settle: Boolean, wall: Long, elapsed: Long): String? = synchronized(lock) {
         val lastWall = prefs.getLong("wall", 0L)
-        val wall = now()
-        val elapsed = SystemClock.elapsedRealtime()
         val boot = bootCount()
         val away = if (lastWall <= 0 || inForeground || !settle) 0L else
             AwayClock.awayMs(lastWall, wall, prefs.getLong("elapsed", 0L), elapsed, sameBoot = prefs.getInt("boot", -2) == boot)
         inForeground = true
-        if (away >= 60_000) session.offline(away, wall).also { result ->
+        if (session.canSettleOffline(away)) session.offline(away, wall).also { result ->
             if (debugTransactions) android.util.Log.d("OfflineReturn", "Settled ${away}ms, paid ${JSONObject(result).optString("paidShort")}")
             save()
         }

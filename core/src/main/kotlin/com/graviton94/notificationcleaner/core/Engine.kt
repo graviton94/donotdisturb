@@ -100,6 +100,7 @@ data class GameState(
     val assists: Map<Assist, Int> = emptyMap(),
     val gauge: Int = 0,
     val energy: Int,
+    val powerBankReserve: Int = 0,
     val nextChargeAt: Long = 0,
     val wallet: BigInteger = ZERO,
     /** P earned in this run; converts into backup files on a factory reset. */
@@ -289,9 +290,16 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun on(s: GameState, appId: String) = appId in s.active
 
     fun energyCap(s: GameState) = rules.energyCap + 2 * s.backup.lv(BackupItem.Battery) + if (on(s, "grab")) 2 else 0
-    fun chargeMs(s: GameState, now: Long = Long.MIN_VALUE) = (rules.chargeMs - 200L * s.backup.lv(BackupItem.Battery)).let {
-        if (s.rows.any { r -> r.alert == Alert.LowBattery }) it * 13 / 10 else it  // 배터리 부족 left on the board
-    }.let { base -> maxOf(base * 1_000 / speedPermille(s, now), minOf(base, rules.minChargeMs)) }  // a thumb can't go faster than this
+    fun chargeMs(s: GameState, now: Long = Long.MIN_VALUE): Long = chargeMs(s, now, s.energy)
+
+    private fun chargeMs(s: GameState, now: Long, cells: Int): Long {
+        val upgrade = s.backup.lv(BackupItem.Battery)
+        val nominal = rules.chargeMs - 200L * upgrade
+        val base = if (s.rows.any { it.alert == Alert.LowBattery }) nominal * 13 / 10 else nominal
+        val floor = if (cells <= 3) maxOf(rules.minChargeMs, rules.lowEnergyMinChargeMs - 100L * upgrade)
+            else rules.minChargeMs
+        return maxOf(base * 1_000 / speedPermille(s, now), minOf(base, floor))
+    }
 
     /** [x] × [permille] / 1000 without overflowing: late-game backup files reach 10^16 and more. */
 
@@ -664,10 +672,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (s.energy >= cap) return if (s.nextChargeAt == 0L) s else s.copy(nextChargeAt = 0)
         if (s.nextChargeAt == 0L) return s.copy(nextChargeAt = now + chargeMs(s, now))
         if (now < s.nextChargeAt) return s
-        val ms = chargeMs(s, now)
-        val steps = ((now - s.nextChargeAt) / ms + 1).coerceAtMost((cap - s.energy).toLong()).toInt()
-        val energy = s.energy + steps
-        return s.copy(energy = energy, nextChargeAt = if (energy >= cap) 0 else s.nextChargeAt + steps * ms)
+        var energy = s.energy
+        var at = s.nextChargeAt
+        while (now >= at) {
+            if (++energy == cap) return s.copy(energy = energy, nextChargeAt = 0)
+            at += chargeMs(s, now, energy)
+        }
+        return s.copy(energy = energy, nextChargeAt = at)
     }
 
     // Swipe ----------------------------------------------------------------------------------
@@ -1156,6 +1167,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
         val cap = energyCap(s)
         val dt = (if (s.lastSwipeAt == 0L) chargeMs(s) else now - s.lastSwipeAt).coerceIn(chargeMs(s, now), 60_000L)
+        val energy = minOf(cap + state.powerBankReserve, state.energy - (if (usesBattery) 1 else 0) + energyGain)
         val rateWindow = rules.recentIncomeWindow.toLong()
         val rateIncome = baselineIncome.min(room)
         // Continuous manual play only. A 12-second gap starts a new measurement segment.
@@ -1168,7 +1180,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             rows = rows,
             gauge = gauge,
             nextOverloadAt = if (overload) now + rules.overloadMinIntervalMs else s.nextOverloadAt,
-            energy = minOf(energyCap(s), state.energy - (if (usesBattery) 1 else 0) + energyGain),
+            // A power bank can go above the rechargeable capacity. Each swipe spends only its own cell.
+            energy = energy,
+            powerBankReserve = (energy - cap).coerceAtLeast(0),
             // Any swipe below a full battery keeps a charge scheduled, even if the cap grew meanwhile.
             nextChargeAt = if (state.nextChargeAt == 0L) now + chargeMs(s, now) else state.nextChargeAt,
             wallet = s.wallet + earned,
@@ -1362,6 +1376,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
      * in P; the level follows. The battery refills through [tick] as usual.
      */
     fun settleOfflineWithBonus(s: GameState, awayMs: Long, now: Long): OfflineSettlement {
+        if (awayMs < tuning.offlineMinimumMs) {
+            return OfflineSettlement(tick(s, now), ZERO, ZERO, offlineBonus(s, now), ZERO, ZERO)
+        }
         // 오버클럭 time inside the away window counts that many times over.
         val from = now - awayMs
         val acc = s.backup.cloud.account

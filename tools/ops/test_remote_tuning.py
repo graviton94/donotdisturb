@@ -15,12 +15,14 @@ class Response(io.BytesIO):
 class TuningTest(unittest.TestCase):
     def test_validate_rejects_overlap_unapproved_campaigns_and_out_of_range_values(self):
         approved = {"id": "chain_week", "startAt": 100, "endAt": 200}
+        self.assertEqual('{"offlineMinimumMinutes":15}', tuning.valid_tuning('{"offlineMinimumMinutes":15}'))
         self.assertEqual({"schedule": [approved]}, json.loads(tuning.valid_tuning(json.dumps({"schedule": [approved]}))))
         for payload in (
             {"schedule": [approved, approved]},
             {"event": {**approved, "id": "clean_relay"}},
             {"openingUpgradeScalePermille": 991},
             {"eventBonusScalePermille": True},
+            {"offlineMinimumMinutes": 4},
             {"event": {**approved, "endAt": tuning.DAY * 8}},
         ):
             with self.subTest(payload=payload), self.assertRaises(ValueError):

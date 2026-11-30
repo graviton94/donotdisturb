@@ -226,7 +226,7 @@ class CommerceTest {
         val w = WebSession(engine, watched, now)
         val snapshot = Json.parseToJsonElement(w.snapshot(now)).jsonObject
         val bm = Json.parseToJsonElement(w.bm(now)).jsonObject
-        val settlement = Json.parseToJsonElement(w.offline(60_000L, now)).jsonObject
+        val settlement = Json.parseToJsonElement(w.offline(300_000L, now)).jsonObject
         val bonus = snapshot.getValue("offlineBonus").jsonObject
         assertEquals(bonus, bm.getValue("offlineBonus"))
         assertEquals(bonus, bm.getValue("state").jsonObject.getValue("offlineBonus"))
@@ -248,7 +248,7 @@ class CommerceTest {
         val level = engine.rules.jackpotCapFrom
         val base = engine.newGame(now, 11).copy(level = level, runEarned = engine.rules.levelP(level),
             earnRate = BigInteger.TEN.pow(400))
-        val result = engine.settleOfflineWithBonus(Shop(engine).buyPass(base, now), 60_000, now)
+        val result = engine.settleOfflineWithBonus(Shop(engine).buyPass(base, now), 300_000, now)
         assertEquals(1_700, result.bonus.multiplierPermille)
         assertTrue(result.paid.signum() > 0)
         assertEquals(result.basePaid, result.paid)
@@ -269,6 +269,53 @@ class CommerceTest {
             restored.panel(now + 30 * day)
             assertEquals(420L + 2 * extra, restored.state.account.credits)
         }
+    }
+
+    @Test fun confirmedPlayRevocationKeepsReceiptsAndSeparatelyBoughtOverclock() {
+        val expiry = now + 30 * day
+        val first = session()
+        assertTrue(first.reconcilePlayPass("Ultra", "play:GPA.test", expiry, now, manageLegacy = false).granted)
+        val gifted = first.state.account.credits
+        assertEquals(560L, gifted)
+        val paidClock = first.shop.credit(first.state, 200).let {
+            first.shop.buyItem(it, CreditItem.Overclock, now)!!
+        }
+        val restored = WebSession(engine, SaveCodec.decode(SaveCodec.encode(paidClock)), now)
+        val revoke = restored.reconcilePlayPass(null, null, 0, now, manageLegacy = false)
+        assertTrue(revoke.changed)
+        assertFalse(restored.shop.passActive(restored.state, now))
+        assertEquals(null, restored.state.account.speedPass)
+        assertEquals(now + 3_600_000L, restored.state.account.overclockUntil)
+        assertEquals(0L, restored.state.account.playPassOverclockMs)
+        val afterRefund = restored.state.account.credits
+        assertFalse(restored.reconcilePlayPass("Ultra", "play:GPA.test", expiry, now, manageLegacy = false).granted)
+        assertEquals(afterRefund, restored.state.account.credits)
+        assertEquals(expiry, Json.parseToJsonElement(restored.bm(now)).jsonObject.getValue("passUntil").jsonPrimitive.long)
+    }
+
+    @Test fun emptyPlayQueryMigratesOldRealPassButKeepsDebugPass() {
+        val legacy = session()
+        legacy.buyPass("Turbo", "play:GPA.legacy", now)
+        assertTrue(legacy.reconcilePlayPass(null, null, 0, now, manageLegacy = false).changed)
+        assertFalse(legacy.shop.passActive(legacy.state, now))
+        assertEquals(now, legacy.state.account.overclockUntil)
+        val debug = session()
+        debug.buyPass("Turbo", "fake-test", now)
+        assertFalse(debug.reconcilePlayPass(null, null, 0, now, manageLegacy = false).changed)
+        assertTrue(debug.shop.passActive(debug.state, now))
+    }
+
+    @Test fun pendingPlayQueryDoesNotGrantDailyBeforeRevocation() {
+        val w = session()
+        w.reconcilePlayPass("month", "play:GPA.test", now + 30 * day, now, manageLegacy = false)
+        val credits = w.state.account.credits
+        w.deferPlayPassDaily(true)
+        w.snapshot(now + day)
+        assertEquals(credits, w.state.account.credits)
+        w.reconcilePlayPass(null, null, 0, now + day, manageLegacy = false)
+        w.deferPlayPassDaily(false)
+        w.snapshot(now + day)
+        assertEquals(credits, w.state.account.credits)
     }
 
     @Test fun oldFormatStillLoadsWithDefaultEconomyFields() {

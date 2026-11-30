@@ -8,6 +8,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 
 PACKAGE = "io.github.graviton94.donotdisturb"
 ACTIVITY = "com.graviton94.notificationcleaner.MainActivity"
@@ -138,6 +139,31 @@ def balance_flow(fixture):
         stop()
 
 
+def verify_long_offline_return():
+    # This emulator owns a debug save. Simulate a reboot with a persisted departure over five minutes ago.
+    clock = "shared_prefs/clock.xml"
+    saved = adb("exec-out", "run-as", PACKAGE, "cat", clock, capture_output=True, timeout=10).stdout
+    root = ET.fromstring(saved)
+    wall = root.find("./long[@name='wall']")
+    boot = root.find("./int[@name='boot']")
+    assert wall is not None and boot is not None, "Missing persisted departure clock"
+    wall.set("value", str(int(wall.attrib["value"]) - 305_000))
+    boot.set("value", "-2")
+    adb("shell", "-T", "run-as", PACKAGE, "tee", clock, input=ET.tostring(root),
+        stdout=subprocess.DEVNULL, timeout=10)
+    adb("logcat", "-c", timeout=10)
+    foreground_launch()
+
+    def paid_and_delivered():
+        trace = adb("logcat", "-d", "-s", "OfflineReturn:D", capture_output=True, text=True, timeout=10).stdout
+        times = re.findall(r"Settled (\d+)ms, paid ", trace)
+        return times and int(times[-1]) >= 300_000 and "WebView read settlement" in trace
+
+    wait_for(paid_and_delivered, "Eligible offline settlement did not reach WebView")
+    screenshot("long-offline-return.png")
+    print("Verified an eligible cold return queues a settlement and WebView reads it.")
+
+
 def fresh_touch_flow(apk, theme, minutes, mode):
     """The fresh-input job owns this emulator's app data and starts at the title."""
     global OUTPUT
@@ -197,6 +223,11 @@ def main(apk, fixture=None):
     foreground_launch(restart=True)
     time.sleep(8)
     screenshot("board.png")
+    api = int(adb("shell", "getprop", "ro.build.version.sdk", capture_output=True, text=True, timeout=5).stdout)
+    if api >= 31:
+        launch_log = adb("logcat", "-d", "-s", "GameLaunch:D", capture_output=True, text=True, timeout=10).stdout
+        assert "First WebView frame ready" in launch_log, "Splash never received the first WebView frame signal"
+        print("Verified Android SplashScreen received the first WebView frame.")
     w, h = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size", stdout=subprocess.PIPE, text=True).stdout)[-1])
     board_h = max(740, round(390 * h / w))
     row0 = 176 + round((board_h - 740) * .35)
@@ -222,6 +253,7 @@ def main(apk, fixture=None):
     print("Verified the web board loads, eight swipes without errors, and relaunch from save.")
     if fixture:
         balance_flow(fixture)
+        verify_long_offline_return()
         errors = page_errors()
         assert not errors, "page errors during balance flow:\n" + "\n".join(errors)
 

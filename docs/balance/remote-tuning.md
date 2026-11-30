@@ -5,6 +5,7 @@
 | `veteranOfflinePercentDelta` | 정수 | 0 | −1…+1 (%p) | Lv124에 한 번 도달한 계정의 오프라인 기본 효율 9%에 적용한다. 예를 들어 +1은 10%다. 백업 강화 단계당 +2%p는 그대로 더한다. |
 | `eventBonusScalePermille` | 정수 | 1000 | 900…1100 | 활성 이벤트의 추가 P에만 적용하는 배율이다. 가산 bp는 `floor(기본 가산 bp × 배율 / 1000)`이다. P 지급과 화면 표시가 이 값을 공유한다. |
 | `event` | 객체 또는 미지정 | 미지정 | 등록 ID 1개, 양 끝은 UTC epoch 정수 밀리초, 0 < 기간 ≤7일 | `chain_week`, `asia_week`, `return_weekend` 중 1개를 시작 이상·종료 미만에서 켠다. 복귀 정산 주말은 최대 48시간이다. |
+| `offlineMinimumMinutes` | 정수 | 5 | 5…15 (분) | 이 시간 미만에 복귀하면 P와 복귀 보너스를 지급하지 않고 카드도 띄우지 않는다. 짧은 부재는 쌓아 두지 않는다. |
 
 ```json
 {"veteranOfflinePercentDelta":0,"eventBonusScalePermille":1000,"event":{"id":"chain_week","startAt":1795824000000,"endAt":1796428800000}}

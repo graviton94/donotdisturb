@@ -176,6 +176,26 @@ class WebSessionTest {
         assertEquals("false", parse(w.watchAd("OfflineDouble", "ad-other", t0)).getValue("ok").jsonPrimitive.content)
     }
 
+    @Test fun returningBeforeFiveMinutesMakesNoSettlementOrReturnBuff() {
+        val e = Engine()
+        val w = WebSession(e, e.newGame(t0, 4).copy(earnRate = 50_000.toBigInteger()), t0)
+        val early = parse(w.offline(299_999L, t0))
+        assertEquals(300_000L, early.getValue("minimumAwayMs").jsonPrimitive.long)
+        assertEquals(0L, early.getValue("eligibleMs").jsonPrimitive.long)
+        assertEquals("0", early.getValue("paid").jsonPrimitive.content)
+        assertEquals(0, w.state.returnSwipes)
+        assertTrue(w.canSettleOffline(300_000L))
+        assertTrue(parse(w.offline(300_000L, t0)).getValue("paid").jsonPrimitive.content.toBigInteger().signum() > 0)
+        assertEquals(3, w.state.returnSwipes)
+
+        w.applyTuning("""{"offlineMinimumMinutes":8}""")
+        assertEquals(480_000L, w.offlineMinimumMs)
+        assertTrue(w.canSettleOffline(480_000L))
+        assertEquals(0L, parse(w.offline(479_999L, t0)).getValue("eligibleMs").jsonPrimitive.long)
+        w.applyTuning("""{"offlineMinimumMinutes":4}""")
+        assertEquals(300_000L, w.offlineMinimumMs)
+    }
+
     @Test fun refusedSwipeSaysWhy() {
         val w = WebSession(state = Engine().newGame(t0, 11), now = t0)
         val o = parse(w.swipe(9_999, t0))

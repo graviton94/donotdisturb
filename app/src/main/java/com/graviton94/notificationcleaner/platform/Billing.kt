@@ -2,6 +2,8 @@ package com.graviton94.notificationcleaner.platform
 
 import android.app.Activity
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
@@ -17,16 +19,24 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import org.json.JSONObject
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 
 /**
  * Google Play Billing (17 monetization §8, 21 platform §5). Play only says "paid"; what the purchase grants is decided by
- * the core ([grant] → WebSession.buy*), once per claim id: purchase token for one-time products, order id for each
- * subscription period (renewals get a new order id). Grant first, then consume/acknowledge, so a crash in between is
+ * the core, once per claim id: purchase token for one-time products and the order id Play reports for subscriptions.
+ * Grant first, then consume/acknowledge, so a crash in between is
  * healed on the next start by [restore] (the core ignores a claim it has already paid).
  *
  * Product ids are the Play Console ids (tools/play/products.json); the core ids they map to are in [PRODUCTS].
  */
-class Billing(private val context: Context, private val grant: (Product, String) -> Boolean) : PurchasesUpdatedListener {
+class Billing(
+    context: Context,
+    private val grant: (Product, String) -> Boolean,
+    private val reconcilePass: (Product?, String?, Long) -> Boolean,
+) : PurchasesUpdatedListener {
     /** kind: "data" (pack id) · "starter" · "rookie" · "pass" (month/Turbo/Ultra). */
     data class Product(val playId: String, val type: String, val kind: String, val coreId: String)
 
@@ -35,6 +45,13 @@ class Billing(private val context: Context, private val grant: (Product, String)
         .enableAutoServiceReconnection().build()
     private val details = HashMap<String, ProductDetails>()
     private var pending: ((Boolean, String) -> Unit)? = null
+    private val main = Handler(Looper.getMainLooper())
+    private var connecting = false
+    private var restoring = false
+    private var closed = false
+    private var subscriptionRevision = 0
+    private var restoreEpoch = 0
+    private val afterSubscriptionQuery = mutableListOf<() -> Unit>()
     var onReady: (() -> Unit)? = null
     /** Purchases that finish later (pending payment methods, restores): page gets a fresh state. */
     var onLateGrant: ((Product) -> Unit)? = null
@@ -42,13 +59,38 @@ class Billing(private val context: Context, private val grant: (Product, String)
     val ready get() = client.isReady && details.isNotEmpty()
 
     fun start() {
+        if (closed || connecting || client.isReady) return
+        connecting = true
         client.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(r: BillingResult) {
-                if (r.responseCode != BillingClient.BillingResponseCode.OK) { Log.w(TAG, "billing setup ${r.responseCode}"); return }
-                query(ProductType.INAPP); query(ProductType.SUBS); restore()
+                main.post {
+                    if (closed) return@post
+                    connecting = false
+                    if (r.responseCode != BillingClient.BillingResponseCode.OK) {
+                        Log.w(TAG, "billing setup ${r.responseCode}")
+                        finishSubscriptionQuery()
+                        return@post
+                    }
+                    query(ProductType.INAPP); query(ProductType.SUBS); restore()
+                }
             }
-            override fun onBillingServiceDisconnected() {}
+            override fun onBillingServiceDisconnected() {
+                main.post {
+                    connecting = false
+                    restoring = false
+                    restoreEpoch++
+                    finishSubscriptionQuery()
+                }
+            }
         })
+    }
+
+    fun close() {
+        closed = true
+        afterSubscriptionQuery.clear()
+        onReady = null
+        onLateGrant = null
+        client.endConnection()
     }
 
     private fun query(type: String) {
@@ -91,11 +133,25 @@ class Billing(private val context: Context, private val grant: (Product, String)
     private var currentSub: Purchase? = null
 
     override fun onPurchasesUpdated(r: BillingResult, purchases: MutableList<Purchase>?) {
+        main.post { if (!closed) handlePurchasesUpdate(r, purchases) }
+    }
+
+    private fun handlePurchasesUpdate(r: BillingResult, purchases: List<Purchase>?) {
         val cb = pending; pending = null
         when (r.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 var any = false; var waiting = false
-                purchases?.forEach { p -> if (p.purchaseState == Purchase.PurchaseState.PURCHASED) any = handle(p) || any else if (p.purchaseState == Purchase.PurchaseState.PENDING) waiting = true }
+                purchases?.forEach { p ->
+                    if (p.purchaseState == Purchase.PurchaseState.PENDING) waiting = true
+                    if (p.purchaseState != Purchase.PurchaseState.PURCHASED) return@forEach
+                    val product = product(p) ?: return@forEach
+                    val granted = if (product.type == ProductType.SUBS) {
+                        subscriptionRevision++
+                        syncSubscription(p)
+                    } else handleOneTime(p, product)
+                    if (granted && cb == null) onLateGrant?.invoke(product)
+                    any = granted || any
+                }
                 cb?.invoke(any, if (any) "ok" else if (waiting) "pending" else "none")
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> cb?.invoke(false, "cancel")
@@ -104,29 +160,65 @@ class Billing(private val context: Context, private val grant: (Product, String)
         }
     }
 
-    /** Grant through the core, then consume (one-time) or acknowledge (subscription). */
-    private fun handle(p: Purchase): Boolean {
-        val prod = PRODUCTS.firstOrNull { it.playId == p.products.firstOrNull() } ?: return false
-        val claim = if (prod.type == ProductType.SUBS) "play:" + (p.orderId ?: p.purchaseToken) else "play:" + p.purchaseToken
-        val ok = grant(prod, claim)
-        if (prod.type == ProductType.INAPP) client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { cr, _ -> if (cr.responseCode != 0) Log.w(TAG, "consume ${cr.responseCode}") }
-        else {
-            currentSub = p
-            if (!p.isAcknowledged) client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { ar -> if (ar.responseCode != 0) Log.w(TAG, "ack ${ar.responseCode}") }
+    private fun product(purchase: Purchase) = PRODUCTS.firstOrNull { it.playId in purchase.products }
+
+    private fun handleOneTime(p: Purchase, product: Product): Boolean {
+        val ok = grant(product, "play:" + p.purchaseToken)
+        client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { cr, _ ->
+            if (cr.responseCode != 0) Log.w(TAG, "consume ${cr.responseCode}")
         }
         return ok
     }
 
-    /** Unfinished one-time purchases and the live subscription (each renewal pays its new period once). */
-    fun restore() {
-        if (!client.isReady) return
-        for (type in listOf(ProductType.INAPP, ProductType.SUBS)) {
-            client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build()) { r, list ->
-                if (r.responseCode != BillingClient.BillingResponseCode.OK) return@queryPurchasesAsync
-                list.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }.forEach { p ->
-                    val prod = PRODUCTS.firstOrNull { it.playId == p.products.firstOrNull() }
-                    if (handle(p) && prod != null) onLateGrant?.invoke(prod)
+    private fun syncSubscription(p: Purchase?): Boolean {
+        currentSub = p
+        if (p == null) return reconcilePass(null, null, 0)
+        val product = product(p) ?: return false
+        val ok = reconcilePass(product, "play:" + (p.orderId ?: p.purchaseToken),
+            estimatedPeriodEnd(p.purchaseTime, System.currentTimeMillis()))
+        if (!p.isAcknowledged) {
+            client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { ar ->
+                if (ar.responseCode != 0) Log.w(TAG, "ack ${ar.responseCode}")
+            }
+        }
+        return ok
+    }
+
+    private fun finishSubscriptionQuery() {
+        val callbacks = afterSubscriptionQuery.toList()
+        afterSubscriptionQuery.clear()
+        callbacks.forEach { it() }
+    }
+
+    /** On launch/return, a successful empty list revokes benefits. An error is not evidence of a refund. */
+    fun restore(onSubscriptionsChecked: (() -> Unit)? = null) {
+        if (closed) return
+        onSubscriptionsChecked?.let(afterSubscriptionQuery::add)
+        if (!client.isReady) { start(); return }
+        if (restoring) return
+        restoring = true
+        val revision = subscriptionRevision
+        val epoch = ++restoreEpoch
+        fun params(type: String) = QueryPurchasesParams.newBuilder().setProductType(type).build()
+        client.queryPurchasesAsync(params(ProductType.INAPP)) { r, list ->
+            main.post {
+                if (closed || r.responseCode != BillingClient.BillingResponseCode.OK) return@post
+                for (p in list.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }) {
+                    val product = product(p)?.takeIf { it.type == ProductType.INAPP } ?: continue
+                    if (handleOneTime(p, product)) onLateGrant?.invoke(product)
                 }
+            }
+        }
+        client.queryPurchasesAsync(params(ProductType.SUBS)) { r, list ->
+            main.post {
+                if (closed || epoch != restoreEpoch) return@post
+                restoring = false
+                if (r.responseCode == BillingClient.BillingResponseCode.OK && revision == subscriptionRevision) {
+                    val active = list.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && product(it)?.type == ProductType.SUBS }
+                        .maxWithOrNull(compareBy<Purchase>({ it.purchaseTime }, { product(it)?.let(PRODUCTS::indexOf) ?: -1 }))
+                    if (syncSubscription(active) && active != null) product(active)?.let { onLateGrant?.invoke(it) }
+                }
+                finishSubscriptionQuery()
             }
         }
     }
@@ -147,4 +239,14 @@ class Billing(private val context: Context, private val grant: (Product, String)
             Product("pass_ultra", ProductType.SUBS, "pass", "Ultra"),
         )
     }
+}
+
+// Billing's client response confirms ownership but has no expiryTime. The UI uses the next monthly anniversary
+// as an estimate; the ownership query, never this estimate, decides immediate revocation online.
+internal fun estimatedPeriodEnd(purchasedAt: Long, now: Long): Long {
+    val first = Instant.ofEpochMilli(purchasedAt.takeIf { it in 1..now } ?: now).atZone(ZoneOffset.UTC)
+    val today = Instant.ofEpochMilli(now).atZone(ZoneOffset.UTC)
+    val elapsedMonths = ChronoUnit.MONTHS.between(YearMonth.from(first), YearMonth.from(today))
+    val boundary = first.plusMonths(elapsedMonths)
+    return (if (boundary > today) boundary else first.plusMonths(elapsedMonths + 1)).toInstant().toEpochMilli()
 }

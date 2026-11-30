@@ -501,3 +501,15 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 장기 숫자는 정수 문자열과 `Short`를 같이 쓴다. 환생 배속 가산 표시는 기존 초기화 정산 순서대로 `floor((배속 적용 전 파일) × 배속 천분율 / 1000) - 배속 적용 전 파일`이다. `SaveCodec`은 저장 버전 1을 사용하며 예전 저장에서 일일 지급량이 비어 있어도 열 수 있다.
+
+## 실기기 피드백 — 시스템 바, 복귀, Play 패스
+
+| 경로 | 추가 필드 또는 호출 | 값 |
+|---|---|---|
+| Android → 웹 | `setInsets(top,bottom,left,right,statusBar)` | CSS px. 몰입 모드의 잠깐 나타나는 시스템 바는 판을 밀지 않는다. 마지막 인자는 상태바가 숨겨져도 유지하는 높이다. |
+| `offline()` | `minimumAwayMs` | 기본 `300000`. 이 값 미만이면 `eligibleMs:0`, `paid:"0"`이다. Android는 정산 호출과 복귀 카드를 건너뛴다. |
+| `bm()` | `passUntil`, `passExpiryEstimated` | 활성 패스 만료 시각은 UTC epoch ms, 비활성은 `0`. Play 클라이언트가 만료일을 주지 않아 월별 갱신일을 추정했으면 `passExpiryEstimated:true`다. |
+| Android → 웹 | `onPassChanged()` | Play 조회로 지급 여부나 기간이 바뀌면 열려 있는 화면과 상단 배속을 다시 읽는다. |
+| `snapshot()` | `powerBankReserve` | 보조배터리의 남은 초과 충전 칸. `energy`, `energyCap`, `chargeEveryMs`는 기존 단위를 유지한다. |
+
+저장 버전은 1이다. 새로운 Play 패스 확인 표시와 보조배터리 잔량은 기존 저장에 없으면 기본값으로 시작한다.

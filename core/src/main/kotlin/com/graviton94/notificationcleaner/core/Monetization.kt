@@ -168,6 +168,10 @@ data class Account(
     val speedPassUntil: Long = 0,
     /** 월간 패스: ad-free rewards and daily credits until this time. */
     val passUntil: Long = 0,
+    /** Set on Play entitlement reconciliation. Local debug transactions and simulator passes stay separate. */
+    val playPassManaged: Boolean = false,
+    /** Unspent Play-pass overclock is attributed at the tail of the shared overclock timer. */
+    val playPassOverclockMs: Long = 0,
     val passDay: Long = -1,
     /** Exact Data granted on passDay, absent in saves written before receipt display. */
     val passDailyPaidData: Long? = null,
@@ -340,7 +344,35 @@ class Shop(private val engine: Engine) {
         val extra = s.account.speedPass?.takeIf { now < s.account.speedPassUntil }?.dailyData ?: 0
         val paid = rules.passDailyCredits + extra
         val grant = credit(s, paid, bought = true).withAccount { it.copy(passDay = dayOf(now), passDailyPaidData = paid) }
-        return overclock(grant, now, rules.passOverclockMinutes)
+        return overclock(grant, now, rules.passOverclockMinutes, fromPlayPass = s.account.playPassManaged)
+    }
+
+    /** Only a successful Play ownership query may clear a missing subscription. */
+    internal fun reconcilePlayPass(
+        s: GameState, kind: String?, claim: String?, until: Long, now: Long, manageLegacy: Boolean,
+    ): Pair<GameState, Boolean> {
+        val account = s.account
+        val speed = SpeedPass.entries.firstOrNull { it.name == kind }
+        if (kind != null && ((kind != "month" && speed == null) || claim.isNullOrBlank() || until <= now)) return s to false
+        val legacy = !account.playPassManaged && account.passUntil > 0 &&
+            (manageLegacy || account.processedClaims.any { it.startsWith("play:GPA.") })
+        if (kind == null && !legacy && !account.playPassManaged) return s to false
+
+        val overclockLeft = (account.overclockUntil - now).coerceAtLeast(0)
+        val legacyPassClock = if (legacy && account.passDay == dayOf(now)) rules.passOverclockMinutes * 60_000L else 0
+        val playClock = minOf(overclockLeft, maxOf(legacyPassClock, account.playPassOverclockMs))
+        val adjusted = account.copy(
+            playPassManaged = true,
+            passUntil = if (kind == null) 0 else until,
+            speedPass = speed,
+            speedPassUntil = if (speed == null) 0 else until,
+            overclockUntil = if (kind == null) account.overclockUntil - playClock else account.overclockUntil,
+            playPassOverclockMs = if (kind == null) 0 else playClock,
+        )
+        val available = if (adjusted == account) s else s.withAccount { adjusted }
+        if (kind == null) return available to false
+        val paid = claimOnce(available, requireNotNull(claim)) { credit(it, rules.passInstantCredits, bought = true) }
+        return (paid ?: available) to (paid != null)
     }
 
     // Premium versions --------------------------------------------------------------------------
@@ -420,7 +452,12 @@ class Shop(private val engine: Engine) {
 
     fun overclockActive(s: GameState, now: Long) = now < s.account.overclockUntil
 
-    private fun overclock(s: GameState, now: Long, minutes: Int) = s.withAccount { it.copy(overclockUntil = maxOf(now, it.overclockUntil) + minutes * 60_000L) }
+    private fun overclock(s: GameState, now: Long, minutes: Int, fromPlayPass: Boolean = false) = s.withAccount {
+        val start = maxOf(now, it.overclockUntil)
+        val length = minutes * 60_000L
+        val playClock = minOf(start - now, it.playPassOverclockMs) + if (fromPlayPass) length else 0
+        it.copy(overclockUntil = start + length, playPassOverclockMs = playClock)
+    }
 
     fun boostActive(s: GameState, now: Long) = now < s.account.boostUntil
 
@@ -433,7 +470,8 @@ class Shop(private val engine: Engine) {
     private fun warp(s: GameState) = grantP(s, warpQuote(s).paid, rules.adLevelCap)
 
     /** 보조배터리: full battery plus an overcharge above the cap. */
-    private fun battery(s: GameState) = s.copy(energy = engine.energyCap(s) + rules.batteryOvercharge, nextChargeAt = 0)
+    private fun battery(s: GameState) =
+        s.copy(energy = engine.energyCap(s) + rules.batteryOvercharge, powerBankReserve = rules.batteryOvercharge, nextChargeAt = 0)
 
     /** P granted outside a swipe; the one-shot level cap still applies (과열 보호). */
     fun grantP(s: GameState, p: BigInteger, levelCap: Int): GameState {
