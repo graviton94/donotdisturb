@@ -2950,6 +2950,7 @@ function drawHint(t) {
 // ---------- pull-down shade and its sheets (screens-v1, M3) ----------
 const $ = id => document.getElementById(id);
 const shadeEl = $('shade'), sheetEl = $('sheet'), scrimEl = $('scrim');
+let upOrder = null;
 let P = null, sheetKind = null, upMode = '1', shopTier = 0, armReset = false, armSync = false;
 const ICONP = { cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
   reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4', backup: 'M6 4h9l3 3v13H6zM9 4v5h6V4', cloud: 'M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z', rec: 'M5 19V9M12 19V5M19 19v-7' };
@@ -3159,6 +3160,7 @@ async function openSheet(kind) {
   // switching an open sheet to another kind replaces its contents where the finger is: hold taps until the new one is drawn
   const body = $('sheet-b'), swap = sheetEl.classList.contains('open') && sheetKind && sheetKind !== kind;
   if (swap) { body.style.pointerEvents = 'none'; actTrace('sheet', 'swap', sheetKind, kind); }
+  if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;  // fresh order on each opening
   sheetKind = kind;
   try {
     if (!P || !P.bm) await loadPanel();
@@ -3648,7 +3650,11 @@ function renderSheet() {
     b.querySelectorAll('[data-tier]').forEach(x => x.addEventListener('click', () => { shopTier = +x.dataset.tier; renderSheet(); }));
   } else if (sheetKind === 'up') {
     $('sheet-t').textContent = $t('upgrade');
-    const mine = apps.filter(a => a.owned).sort((x, y) => (y.active - x.active) || (L(x.price1) - L(y.price1)));
+    // rows keep the order they had when the sheet opened: re-sorting after each upgrade moved another app under a tapping finger
+    const sorted = apps.filter(a => a.owned).sort((x, y) => (y.active - x.active) || (L(x.price1) - L(y.price1)));
+    if (!upOrder) upOrder = sorted.map(a => a.id);
+    const rank = id => { const i = upOrder.indexOf(id); return i < 0 ? 1e9 : i; };
+    const mine = sorted.slice().sort((x, y) => rank(x.id) - rank(y.id));
     b.innerHTML = `<div class="seg segm">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button class="${upMode === k ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('')}</div>
       <button class="btn big skin claim ${P.upgradeAll.canBuy ? 'fx-shine fx-glow' : ''}" data-act="upgradeN" data-id="" data-n="all" ${P.upgradeAll.canBuy ? '' : 'disabled'}>${$t('upgrade_all_lowest_first')}</button>
       ${P.upgradeAll.canBuy ? '' : `<div class="upgrade-shortfall" data-upgrade-shortfall>${$t('upgrade_all_shortfall', P$(P.upgradeAll.shortfallP, P.upgradeAll.shortfallPShort))}</div>`}`
