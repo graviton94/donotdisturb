@@ -709,6 +709,7 @@
  "look_swipe": "알림 한 줄을 옆으로 밀어 P를 모으세요",
  "look_chain": "다른 알림을 밀어 같은 앱끼리 닿게 하세요",
  "look_open_shop": "알림창을 내려 다음 앱을 확인하세요",
+ "look_reach_level": "{0} · Lv {1}에 열려요 · 계속 밀어요",
  "look_buy_now": "{0} 구매 · {1} P",
  "look_buy_save": "{0} · {1} P까지 알림을 밀어 모아요",
  "look_first_upgrade": "강화에서 앱 하나를 한 단계 올리세요",

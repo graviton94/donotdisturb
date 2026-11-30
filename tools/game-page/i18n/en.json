@@ -709,6 +709,7 @@
  "look_swipe": "Swipe a notice sideways to earn P",
  "look_chain": "Swipe the notice between matching apps to start a chain",
  "look_open_shop": "Pull down to see your next app",
+ "look_reach_level": "Swipe to Lv {1} to unlock {0}",
  "look_buy_now": "Buy {0} · {1} P",
  "look_buy_save": "Swipe to save {1} P for {0}",
  "look_first_upgrade": "Open Upgrades and raise one app by a level",

@@ -583,7 +583,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #coach .bub::before{content:"";position:absolute;left:50%;width:16px;height:16px;margin-left:-8px;background:inherit;border:inherit;transform:rotate(45deg);border-radius:3px;backdrop-filter:none}
 #coach .bub.below::before{top:-8.5px;border-right:0;border-bottom:0}#coach .bub.above::before{bottom:-8.5px;border-left:0;border-top:0}
 @keyframes bubIn{from{opacity:0;scale:.92}to{opacity:1;scale:1}}
-#coach .bt b{min-width:0;flex:1}
+#coach .bt b{min-width:0;flex:1;white-space:normal;word-break:keep-all;line-height:1.3}
 #coach .bub b{display:block;font:800 21px/1.3 var(--font);letter-spacing:-.02em}
 #coach .bub>span{display:block;font:500 14px/1.45 var(--font);color:var(--m-on-sv);margin-top:2px}
 #coach .ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
@@ -4519,7 +4519,7 @@ function coach({ rect, text, sub = '', finger = 'tap', step = '', place = 'below
   const ox = cv.getBoundingClientRect().left, r = rect.canvas ? { x: ox + rect.x * k, y: rect.y * k, w: rect.w * k, h: rect.h * k } : rect;
   el.innerHTML = `<div class="hole" style="left:${r.x - 6}px;top:${r.y - 6}px;width:${r.w + 12}px;height:${r.h + 12}px"></div>
     ${gesture(finger, r)}
-    <div class="bub ${place}" style="${place === 'below' ? `top:${r.y + r.h + (finger === 'pull' ? 150 : 22)}px` : `top:${r.y - 22}px`}"><div class="bt"><span class="gi ${finger}">${GI[finger]}</span><b class="fit1">${text}</b></div>${sub ? `<span class="fit1">${sub}</span>` : ''}
+    <div class="bub ${place}" style="${place === 'below' ? `top:${r.y + r.h + (finger === 'pull' ? 150 : 22)}px` : `top:${r.y - 22}px`}"><div class="bt"><span class="gi ${finger}">${GI[finger]}</span><b>${text}</b></div>${sub ? `<span class="fit1">${sub}</span>` : ''}
       <div class="ft"><span class="st">${step}</span><button id="coach-skip">${$t('skip_guide')}</button></div></div>`;
   el.classList.add('on'); fitLines(el);
   $('coach-skip').onclick = () => { el.classList.remove('on'); if (FT.step < 9) ftEnd('skip'); };
@@ -4829,6 +4829,8 @@ function activeGuideTime() {
 function guideInstruction() {
   if (FT.step <= 1) return { action:'swipe', text:$t('look_swipe') };
   if (FT.step === 2) return { action:'swipe', text:$t('look_chain') };
+  // nothing to buy yet (the first app opens with a level): keep the player swiping instead of sending them to a shop of locked apps
+  if (FT.step === 3 && GOAL?.kind === 'level') return { action:'swipe', text:$t('look_reach_level', GOAL.name, GOAL.lv) };
   if (FT.step === 3) return { action:'shop', text:GOAL?.kind === 'app'
     ? (goalReady() ? $t('look_buy_now', GOAL.name, GOAL.priceShort) : $t('look_buy_save', GOAL.name, GOAL.priceShort)) : $t('look_open_shop') };
   if (FT.step === 4) {
@@ -4869,7 +4871,8 @@ function onGuideControl() {
   if (FT.step <= 2) {
     if (sheetKind || shadeEl.classList.contains('open')) closeAll();
     guideSwipe().catch(() => {});
-  } else if (FT.step === 3) focusGoal(true);
+  } else if (FT.step === 3 && GOAL?.kind === 'level') guideSwipe().catch(() => {});
+  else if (FT.step === 3) focusGoal(true);
   else if (FT.step === 4) openGuideUpgrade();
   else if (FT.step === 5) { if (autoOn) ftue('auto'); else tapTile('auto'); }
   else if (FT.step === 6) openQuickHelp('offline');
