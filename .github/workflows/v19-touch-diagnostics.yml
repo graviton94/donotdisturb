@@ -1,4 +1,4 @@
-name: Read Android touch evidence
+name: Compare Android tap transport
 on:
   push:
     branches: [ccr-balance-port]
@@ -7,30 +7,47 @@ permissions:
   actions: read
   contents: read
 jobs:
-  evidence:
+  compare:
     runs-on: ubuntu-latest
+    timeout-minutes: 14
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
           run-id: 46350761504
-          name: fresh-touch-light
-          path: evidence
-      - name: Read failed physical taps and bridge latency
+          name: notification-cleaner-debug
+          path: probe/apk
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46350761504
+          name: android-smoke-screens
+          path: probe/save
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix probe/tools --no-save --no-package-lock playwright-core@1.62.1
+      - name: Enable emulator acceleration
         run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          trace = next(Path('evidence').rglob('events.jsonl'))
-          failed = None
-          for line in trace.read_text().splitlines():
-              row = json.loads(line)
-              if row.get('check') and row.get('ok') is False:
-                  failed = row['check']
-              if row.get('action') == 'upgrade all outcome' or ('touchEvents' in row and failed):
-                  record = {key: row[key] for key in ('seconds', 'outcome', 'bridgeSlow') if key in row}
-                  record['check'] = failed
-                  record['trace'] = row['touchEvents'][-9:]
-                  print('::notice title=Touch evidence::' + json.dumps(record, ensure_ascii=True))
-                  failed = None
-          PY
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          profile: pixel_4
+          disable-linux-hw-accel: auto
+          disable-animations: false
+          script: SMOKE_PLAYWRIGHT="$PWD/probe/tools/node_modules/playwright-core" python3 scripts/android-touch-probe.py
