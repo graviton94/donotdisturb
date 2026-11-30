@@ -4152,7 +4152,7 @@ async function submitSheetAction(x) {
     const r = await ask('purchase', playId);
     if (r.ok) {
       await afterAct({ ok: true, state: await api('snapshot') }, null, act);
-      afterVisual({ type: act, from, prior });
+      try { afterVisual({ type: act, from, prior }); } catch (error) { actTrace(act, 'visual-error', String(error && error.message || error).slice(0, 80)); }
       track('purchase', { product: playId });
     }
     else if (r.reason === 'pending') toast($t('purchase_pending'), 'info');
@@ -4189,7 +4189,8 @@ async function submitSheetAction(x) {
     closeAll(); armSync = false; prestigeShow(act, got, o.state);
   }
   await afterAct(o, null, act);
-  if (o.ok) afterVisual({ type:act, from, prior, args, reward:o.reward });
+  // a visual that fails on an old WebView must not turn a granted action into an error
+  if (o.ok) try { afterVisual({ type:act, from, prior, args, reward:o.reward }); } catch (error) { actTrace(act, 'visual-error', String(error && error.message || error).slice(0, 80)); }
 }
 async function offerDouble(total) {
   if (chal) return;  // the challenge board is a side run: no ad offers on it
@@ -5050,7 +5051,8 @@ function pulseUpgrade(target, before, after, order) {
   const milestone = [10,25,50,100,200,300,400,500].some(n => before < n && n <= after);
   const delay = Math.min(245, order * 35);
   [badge, icon].forEach(node => node?.animate([
-    { transform:'scale(1)', opacity: .8 }, { transform:`scale(${milestone ? 1.22 : 1.12})`, opacity: 1 }, { transform:'scale(1)' },
+    // every keyframe names the same properties: older Android WebViews reject partial keyframes and throw
+    { transform:'scale(1)', opacity: .8 }, { transform:`scale(${milestone ? 1.22 : 1.12})`, opacity: 1 }, { transform:'scale(1)', opacity: 1 },
   ], { duration: milestone ? 365 : 240, delay }));
   if (badge) {
     const start = performance.now() + delay;
