@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   debug:
-    if: ${{ !contains(github.event.head_commit.message, '[theme probe only]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -107,6 +106,7 @@ jobs:
           if-no-files-found: ignore
 
   fresh-touch:
+    name: Fresh touch (${{ matrix.theme }}, run ${{ matrix.repetition }})
     needs: debug
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -114,6 +114,7 @@ jobs:
       fail-fast: false
       matrix:
         theme: [light, dark]
+        repetition: ${{ fromJSON(contains(github.event.head_commit.message || '', '[repeat touch]') && '[1,2]' || '[1]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -150,6 +151,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fresh-touch-${{ matrix.theme }}
+          name: fresh-touch-${{ matrix.theme }}${{ matrix.repetition == 2 && '-2' || '' }}
           path: build/fresh-touch/
           if-no-files-found: ignore

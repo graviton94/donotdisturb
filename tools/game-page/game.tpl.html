@@ -2975,8 +2975,22 @@ function closeAll() {
 // "click" for the same touch, which lands on the scrim that just appeared and closed the panel again.
 let scrimClickPending = false;
 const armScrim = () => { scrimClickPending = true; };
+const REPLAYED_TOUCH_MS = 800, REPLAYED_TOUCH_RADIUS = 24;
+let replayedTouches = [];
+function pruneReplayedTouches(now) {
+  replayedTouches = replayedTouches.filter(touch => now - touch.at <= REPLAYED_TOUCH_MS);
+}
 // A new pointerdown clears the guard. The click paired with the opening gesture can arrive a frame late on WebView.
 document.addEventListener('click', e => {
+  if (replayedTouches.length && e.isTrusted && (e.detail || e.clientX || e.clientY)) {
+    pruneReplayedTouches(performance.now());
+    // The native click can hit a newly opened scrim instead of the original control.
+    if (replayedTouches.some(touch => Math.hypot(e.clientX - touch.x, e.clientY - touch.y) <= REPLAYED_TOUCH_RADIUS)) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      return;
+    }
+  }
   if (!scrimClickPending) return;
   scrimClickPending = false;
   if (e.detail === 0 || e.target === cv) return;
@@ -4280,13 +4294,42 @@ async function afterAct(o, failMsg, act) {
 lightQ.addEventListener('change', e => { day = e.matches; });
 // M3 ripple: a circle grows from the touch point inside the pressed control (every pressable surface, not only buttons)
 const PRESSABLE = '#tryon-close,#ftue-next,#stage-energy,#shade-energy,#stage-goal,#stage-speed,#stage-footer,#hud-help-action,#speed-ultra,#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
+const PRESS_MOVE_LIMIT = 12;
+let touchPress = null;
+function touchControl(target) {
+  if (!(target instanceof Element) || target.closest('#stage-footer,.sheet-h,canvas')) return null;
+  const control = target.closest(PRESSABLE);
+  return control && !control.matches(':disabled,[aria-disabled="true"]') ? control : null;
+}
 document.addEventListener('pointerdown', e => {
   scrimClickPending = false; // A new touch belongs to the control the player is now pressing.
+  if (e.isTrusted && e.pointerType === 'touch' && e.isPrimary && e.button === 0) {
+    const control = touchControl(e.target);
+    touchPress = control ? { id: e.pointerId, control, x: e.clientX, y: e.clientY } : null;
+  }
   const el = e.target.closest(PRESSABLE); if (!el || el.disabled) return;
   buzz(6);  // a light tick under the finger, like the system keyboard
   const r = el.getBoundingClientRect(), d = Math.hypot(r.width, r.height) * 2, c = document.createElement('span');
   c.className = 'rip'; Object.assign(c.style, { width: d + 'px', height: d + 'px', left: (e.clientX - r.left - d / 2) + 'px', top: (e.clientY - r.top - d / 2) + 'px' });
   el.appendChild(c); setTimeout(() => c.remove(), 500);
+}, true);
+document.addEventListener('pointermove', e => {
+  if (touchPress?.id === e.pointerId && Math.hypot(e.clientX - touchPress.x, e.clientY - touchPress.y) > PRESS_MOVE_LIMIT) touchPress = null;
+}, { capture: true, passive: true });
+document.addEventListener('pointercancel', e => {
+  if (touchPress?.id === e.pointerId) touchPress = null;
+}, true);
+document.addEventListener('pointerup', e => {
+  const press = touchPress;
+  if (!e.isTrusted || !press || e.pointerId !== press.id) return;
+  touchPress = null;
+  const { clientX: x, clientY: y } = e;
+  if (Math.hypot(x - press.x, y - press.y) > PRESS_MOVE_LIMIT || !press.control.isConnected ||
+      touchControl(e.target) !== press.control || touchControl(document.elementFromPoint(x, y)) !== press.control) return;
+  const at = performance.now();
+  pruneReplayedTouches(at);
+  replayedTouches.push({ x, y, at });
+  press.control.click();
 }, true);
 // no copy/share bubble when a finger rests on the game
 document.addEventListener('contextmenu', e => e.preventDefault());

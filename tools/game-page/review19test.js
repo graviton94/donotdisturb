@@ -15,10 +15,10 @@ async function api(path) {
   return response.json();
 }
 
-async function fixture(browser, scheme, perf = false, reducedMotion = 'no-preference') {
+async function fixture(browser, scheme, perf = false, reducedMotion = 'no-preference', hasTouch = false) {
   await api('v19Fixture?level=80');
   const page = await browser.newPage({
-    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion,
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion, hasTouch,
   });
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error('Browser:', e.message); });
@@ -31,6 +31,30 @@ async function fixture(browser, scheme, perf = false, reducedMotion = 'no-prefer
     await page.waitForTimeout(540);
   };
   return { page, open, errors };
+}
+
+async function verifyLateClick(browser) {
+  const { page, errors } = await fixture(browser, 'light', false, 'no-preference', true);
+  try {
+    const goal = page.locator('#stage-goal.ready');
+    await goal.waitFor();
+    const { x, y, width, height } = await goal.boundingBox();
+    const point = { x: x + width / 2, y: y + height / 2 };
+    await page.evaluate(() => {
+      window.goalClicks = [];
+      document.getElementById('stage-goal').addEventListener('click', e => window.goalClicks.push(e.isTrusted));
+    });
+    await page.touchscreen.tap(point.x, point.y);
+    await page.waitForFunction(() => document.querySelector('#sheet.open')?.dataset.kind === 'shop');
+    assert.deepEqual(await page.evaluate(() => window.goalClicks), [false]);
+    assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, point), 'scrim');
+    await page.mouse.click(point.x, point.y);
+    assert.equal(await page.locator('#sheet.open').count(), 1, 'a click at the prior release point must not close the new sheet');
+    await page.waitForTimeout(850);
+    await page.mouse.click(point.x, point.y);
+    assert.equal(await page.locator('#sheet.open').count(), 0, 'the same point can be clicked again after the guard expires');
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
 }
 
 async function take(page, scheme, name, target) {
@@ -207,6 +231,7 @@ async function verifyDefaultBudget(browser) {
   const browser = await chromium.launch();
   try {
     if (process.env.REVIEW_PERF !== '1') {
+      if (!before) await verifyLateClick(browser);
       for (const scheme of ['light', 'dark']) await exercise(browser, scheme);
     }
     if (!before && process.env.REVIEW_SHOTS_ONLY !== '1') {

@@ -22,13 +22,17 @@ async function run() {
     const page = browser.contexts().flatMap(ctx => ctx.pages()).find(p => p.url().includes('/assets/game/index.html'));
     assert.ok(page, 'Android game WebView was not found');
     const errors = [];
-    const touchEvents = [];
+    const touchEvents = [], actionDispatches = [];
     page.setDefaultTimeout(12_000);
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', msg => {
       const text = msg.text();
       if (text.startsWith('fresh-input ')) touchEvents.push(text.slice(12));
-      if (text.startsWith('fresh-act ')) touchEvents.push((Date.now() % 100000) + ' act ' + text.slice(10));
+      if (text.startsWith('fresh-act ')) {
+        touchEvents.push((Date.now() % 100000) + ' act ' + text.slice(10));
+        const [act, phase] = text.slice(10).split(' ');
+        if (phase === 'start' || phase === 'busy') actionDispatches.push({ act, phase });
+      }
       if (touchEvents.length > 30) touchEvents.shift();
     });
     await page.evaluate(() => {
@@ -38,7 +42,7 @@ async function run() {
         }, { capture: true, passive: true });
       }
       // the click that follows: which action it reached, and whether a guard stopped it on the way down
-      document.addEventListener('click', e => {
+      window.addEventListener('click', e => {
         const a = e.target.closest && e.target.closest('[data-act]');
         setTimeout(() => console.debug(`fresh-input click ${a ? a.dataset.act + ':' + (a.dataset.n || a.dataset.id || '') : e.target.id || e.target.tagName} prevented=${e.defaultPrevented} trusted=${e.isTrusted} t=${Math.round(e.timeStamp)}`), 0);
       }, { capture: true, passive: true });
@@ -158,6 +162,7 @@ async function run() {
     console.log('::notice::Fresh touch passed title and intro on an empty save');
     const started = Date.now(), expires = started + Number(minutes) * 60_000;
     const trace = [], failures = [], milestone = { firstApp: false, firstUpgrade: false, bulkUpgrade: false, guide: false, upSwipe: null, calledOut: 0, downPull: false, footerTap: false, energyHelp: false, goalPurchase: false, offlineExplanation: false, offlineReturn: false };
+    const actionChecks = { checked: 0, missing: 0, duplicate: 0 };
     let turn = 0, frames = -1, lastPhase = -1, lastStep = 0, lastBulkCheck = 0, lastMenu = 0, initialApps = null;
     const log = value => {
       const row = { seconds: Math.round((Date.now() - started) / 1000), ...value };
@@ -172,6 +177,16 @@ async function run() {
         log({ screenFocus: focusStatus(), touchEvents: [...touchEvents] });
         console.log('::notice::Fresh touch input evidence ' + JSON.stringify(touchEvents.slice(-5)));
       }
+    }
+    async function checkActionDispatches(from, act, description) {
+      if (!strict) return;
+      await pause(900); // include the entire 800ms native click suppression window
+      const related = actionDispatches.slice(from).filter(event => event.act === act);
+      actionChecks.checked++;
+      if (!related.some(event => event.phase === 'start')) actionChecks.missing++;
+      actionChecks.duplicate += Math.max(0, related.length - 1);
+      log({ action: 'dispatch audit', description, events: related });
+      check(related.length === 1 && related[0].phase === 'start', description + ' dispatches once');
     }
     function dragBoard(stage, fromX, fromY, toX, toY) {
       swipe(stage.x + stage.width * fromX, stage.y + stage.height * fromY,
@@ -215,6 +230,7 @@ async function run() {
           initialApps ||= levels(await panelState());
           const target = await button('#sheet-b .goal-highlight [data-act=buy]:not([disabled])');
           const picked = target ? '#sheet-b .goal-highlight [data-act=buy]:not([disabled])' : '#sheet-b [data-act=buy]:not([disabled])';
+          const from = actionDispatches.length;
           if (await tapButton(picked)) {
             const showed = await waitFor(async () => (await screen()).modal === 'acquisition', 1450);
             if (strict) check(showed, 'first app shows an acquisition card');
@@ -222,15 +238,18 @@ async function run() {
             const current = levels(await panelState());
             milestone.firstApp = Object.keys(current).length > Object.keys(initialApps).length;
             check(milestone.firstApp, 'first app trigger changes owned apps');
+            await checkActionDispatches(from, 'buy', 'first app purchase');
           } else back();
         } else if (kind === 'up' && !milestone.firstUpgrade) {
           const upPanel = await panelState(), prior = levels(upPanel);
+          const from = actionDispatches.length;
           if (await tapButton('#sheet-b [data-act=upgradeN][data-id]:not([data-id=""]):not([disabled])')) {
             milestone.firstUpgrade = await waitFor(async () => {
               const current = levels(await panelState());
               return Object.keys(prior).some(id => current[id] > prior[id]);
             }, 6_000);
             check(milestone.firstUpgrade, 'individual upgrade changes app level');
+            await checkActionDispatches(from, 'upgradeN', 'individual upgrade');
           } else {
             if (upPanel.upgradeAll.canBuy) log({ action: 'cannot reach an affordable upgrade', screenFocus: focusStatus(), touchEvents: [...touchEvents] });
             back();
@@ -240,6 +259,7 @@ async function run() {
           const before = levels(await panelState());
           const target = await button('#sheet-b [data-n=all]');
           if (target && !target.disabled) {
+            const from = actionDispatches.length;
             tap(target.px, target.py);
             milestone.bulkUpgrade = await waitFor(async () => {
               const after = levels(await panelState());
@@ -256,6 +276,7 @@ async function run() {
               console.log(`::notice::Fresh touch upgrade all ${late ? 'raised a level only after 6 s' : 'tap reached no upgrade within 16 s'} ${JSON.stringify(touchEvents.slice(-8))} ${JSON.stringify(slow)}`);
             }
             check(milestone.bulkUpgrade, 'upgrade all raises at least one app level');
+            await checkActionDispatches(from, 'upgradeN', 'upgrade all');
           } else if (target && strict) {
             check(await page.locator('[data-upgrade-shortfall]').isVisible(), 'unaffordable upgrade all shows the remaining P');
             back();
@@ -351,14 +372,16 @@ async function run() {
       await pause(1650);
     }
     snap('finish');
-    log({ milestone, failures, pageErrors: errors, runtimeMinutes: (Date.now() - started) / 60000 });
+    log({ milestone, actionChecks, failures, pageErrors: errors, runtimeMinutes: (Date.now() - started) / 60000 });
     assert.deepEqual(errors, []);
     if (strict) {
+      console.log('::notice::Fresh touch action dispatch audit ' + JSON.stringify(actionChecks));
       console.log('::notice::Fresh touch summary ' + JSON.stringify(milestone));
       assert.ok(milestone.guide && milestone.firstApp && milestone.firstUpgrade && milestone.bulkUpgrade &&
         milestone.goalPurchase && milestone.downPull && milestone.footerTap && milestone.upSwipe === false &&
         milestone.energyHelp && milestone.offlineExplanation && milestone.offlineReturn, JSON.stringify(milestone));
       assert.ok(milestone.calledOut > 0, 'The first fifteen minutes showed no next action');
+      assert.deepEqual(actionChecks, { checked: 3, missing: 0, duplicate: 0 });
       assert.deepEqual(failures, [], 'visible touch regressions');
     }
   } finally { await browser.close(); }
