@@ -56,8 +56,7 @@ async function exercise(browser, scheme) {
     assert.equal(await notice.count(), 0, 'a board explanation must pause when the upgrade sheet opens');
     await take(page, scheme, '09-notice-upgrade');
     await page.locator('#scrim').dispatchEvent('click');
-    await notice.waitFor();
-    assert.equal(await notice.textContent(), message, 'the interrupted explanation should resume on the board');
+    await page.waitForFunction(text => document.querySelector('#progress-notice.on')?.textContent === text, message);
     await take(page, scheme, '09-notice-resumed');
   }
 
