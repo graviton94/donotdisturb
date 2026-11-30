@@ -900,6 +900,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #sheet-guide #ftue-next,#shade-guide #ftue-next{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:100%;z-index:auto}
 #progress-notice{position:fixed;z-index:65;left:10%;right:10%;top:18%;max-width:420px;margin:auto;padding:8px 12px;border-radius:16px;background:var(--m-s-low);color:var(--m-on-surface);border:1px solid var(--g-line);text-align:center;font:700 12px/1.35 var(--font);pointer-events:none;opacity:0;transform:translateY(-5px);transition:opacity .18s,transform .18s}
 #progress-notice.on{opacity:1;transform:none}
+#progress-notice.covered{visibility:hidden}
 #hud-detail,#acquisition{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:20px;visibility:hidden;z-index:84;opacity:0;pointer-events:none;background:#0c10205e;transition:opacity .18s}
 #hud-detail.on,#acquisition.on{visibility:visible;opacity:1;pointer-events:auto}
 .hud-help-card,.aq-card{position:relative;width:min(100%,350px);padding:24px;border-radius:26px;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 16px 45px #0004;text-align:center;font:500 14px/1.5 var(--font)}
@@ -4640,7 +4641,7 @@ async function endChallenge() {
 let heldOffline = null;
 const FT = { step: +(localStorage.getItem('ftue') || 0) };
 const nextControl = $('ftue-next');
-const notice = { pending: [], active: false };
+const notice = { pending: [], active: null, timer: 0 };
 let detailKind = null, detailRow = null, helpBusy = false, lastEnergy = null;
 const ftSave = n => {
   if (FT.step === n && localStorage.getItem('ftue')) return;
@@ -4658,10 +4659,20 @@ function showNotice(message, priority = 0, key = message) {
 function nextNotice() {
   if (notice.active || !notice.pending.length || !started || boardBusy || busy || ev || chal || shadeEl.classList.contains('open') || sheetEl.classList.contains('open') || uiModalOpen()) return;
   const item = notice.pending.shift(), el = $('progress-notice');
-  notice.active = true;
+  notice.active = item;
   el.textContent = item.message;
   el.classList.add('on');
-  setTimeout(() => { el.classList.remove('on'); notice.active = false; }, 1400);
+  notice.timer = setTimeout(() => { el.classList.remove('on'); notice.active = null; }, 1400);
+}
+function coverNotice(covered) {
+  const el = $('progress-notice');
+  el.classList.toggle('covered', covered);
+  if (!covered || !notice.active) return;
+  const { message, priority, key } = notice.active;
+  clearTimeout(notice.timer);
+  notice.active = null;
+  el.classList.remove('on');
+  if (!notice.pending.some(item => item.key === key)) showNotice(message, priority, key);
 }
 function learn(key, message) {
   if (localStorage.getItem('learn-' + key)) return;
@@ -4782,7 +4793,9 @@ function guideInstruction() {
 }
 function updateGuideStrip() {
   if (!started) return;
-  const host = (sheetEl.classList.contains('open') && $('sheet-guide')) || (shadeEl.classList.contains('open') && $('shade-guide')) || document.body;
+  const sheetOpen = sheetEl.classList.contains('open'), shadeOpen = shadeEl.classList.contains('open');
+  coverNotice(sheetOpen || shadeOpen);
+  const host = (sheetOpen && $('sheet-guide')) || (shadeOpen && $('shade-guide')) || document.body;
   if (nextControl.parentElement !== host) host.appendChild(nextControl);
   nextControl.hidden = !activeGuideTime() || !!chal;
   const { action, text } = guideInstruction();

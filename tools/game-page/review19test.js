@@ -47,6 +47,20 @@ const gameProgress = ({ wallet, swipes, energy, rows, cosmeticLoadout }) =>
 async function exercise(browser, scheme) {
   const { page, open, errors } = await fixture(browser, scheme);
 
+  if (!before) {
+    await page.evaluate(() => window.__dbg.refresh());
+    const notice = page.locator('#progress-notice.on');
+    await notice.waitFor();
+    const message = await notice.textContent();
+    await open('up');
+    assert.equal(await notice.count(), 0, 'a board explanation must pause when the upgrade sheet opens');
+    await take(page, scheme, '09-notice-upgrade');
+    await page.locator('#scrim').dispatchEvent('click');
+    await notice.waitFor();
+    assert.equal(await notice.textContent(), message, 'the interrupted explanation should resume on the board');
+    await take(page, scheme, '09-notice-resumed');
+  }
+
   await open('ach');
   await take(page, scheme, '01-achievement-footer', '[data-act=claimAchievementRank]');
   await take(page, scheme, '03-achievement-progress', '[data-act=claimAchievementRank]');
