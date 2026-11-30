@@ -49,6 +49,10 @@
 @keyframes bootbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}@keyframes bootpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion: reduce){#boot *{animation:none!important}}
 *{box-sizing:border-box;margin:0}
+/* Korean line breaks: never split a word; avoid one-word last lines (WebViews without text-wrap ignore it) */
+body{word-break:keep-all;overflow-wrap:break-word}
+p,li,b,span,em,strong,h1,h2,h3,label,button,.note,.m,.l{text-wrap:pretty}
+h1,h2,h3,.bp-h{text-wrap:balance}
 html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;display:block;touch-action:none}
@@ -535,35 +539,35 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #coach.on .bub button{pointer-events:auto}
 #coach .hole{position:absolute;border-radius:22px;box-shadow:0 0 0 9999px rgba(6,8,16,.62),0 0 0 2px rgba(255,255,255,.9),0 0 24px 4px rgba(255,255,255,.35);animation:holeP 1.6s var(--ease-std) infinite}
 @keyframes holeP{50%{box-shadow:0 0 0 9999px rgba(6,8,16,.62),0 0 0 3px #fff,0 0 34px 8px rgba(255,255,255,.5)}}
-#coach .g{position:absolute;width:0;height:0;pointer-events:none;--c:#fff}
+#coach .cg{position:absolute;width:0;height:0;pointer-events:none;--c:#fff}
 #coach .fing{position:absolute;left:0;top:0;width:54px;height:54px;margin:-3px 0 0 -25px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));z-index:3}
-#coach .rip,#coach .ring,#coach .dot{position:absolute;left:0;top:0;border-radius:50%}
-#coach .rip{width:44px;height:44px;margin:-22px 0 0 -22px;border:2.5px solid var(--c);opacity:0}
+#coach .crip,#coach .ring,#coach .dot{position:absolute;left:0;top:0;border-radius:50%}
+#coach .crip{width:44px;height:44px;margin:-22px 0 0 -22px;border:2.5px solid var(--c);opacity:0}
 #coach .trk{position:absolute;background:rgba(255,255,255,.14);border-radius:6px}
 #coach .trail{position:absolute;border-radius:6px;background:linear-gradient(var(--dir),rgba(255,255,255,0),rgba(255,255,255,.85))}
 #coach .chev{position:absolute;display:flex;color:#fff}#coach .chev svg{width:22px;height:22px;opacity:.25;animation:chev 1.6s infinite}
 #coach .chev svg:nth-child(2){animation-delay:.15s}#coach .chev svg:nth-child(3){animation-delay:.3s}
 @keyframes chev{0%,100%{opacity:.2}30%{opacity:1}}
 /* swipe → */
-#coach .sw{--dir:90deg}#coach .sw .trk{left:-110px;top:-5px;width:220px;height:10px}
-#coach .sw .trail{left:-100px;top:-5px;width:200px;height:10px;transform-origin:left;animation:trailX 1.6s var(--ease-std) infinite}
-#coach .sw .chev{left:58px;top:-36px}
-#coach .sw .fing{animation:fingX 1.6s var(--ease-std) infinite}#coach .sw .rip{left:-100px;animation:rip 1.6s infinite}
-@keyframes fingX{0%{transform:translate(-100px,0) scale(1.08);opacity:0}10%{transform:translate(-100px,0) scale(1);opacity:1}70%{transform:translate(100px,0);opacity:1}85%,100%{transform:translate(110px,0);opacity:0}}
+#coach .cg-sw{--dir:90deg}#coach .cg-sw .trk{left:-125px;top:-5px;width:200px;height:10px}
+#coach .cg-sw .trail{left:-115px;top:-5px;width:185px;height:10px;transform-origin:left;animation:trailX 1.6s var(--ease-std) infinite}
+#coach .cg-sw .chev{left:84px;top:-9px}#coach .cg-sw .chev svg{width:18px;height:18px}
+#coach .cg-sw .fing{animation:fingX 1.6s var(--ease-std) infinite}#coach .cg-sw .crip{left:-115px;animation:crip 1.6s infinite}
+@keyframes fingX{0%{transform:translate(-115px,0) scale(1.08);opacity:0}10%{transform:translate(-115px,0) scale(1);opacity:1}70%{transform:translate(70px,0);opacity:1}85%,100%{transform:translate(78px,0);opacity:0}}
 @keyframes trailX{0%,10%{transform:scaleX(0);opacity:1}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
 /* pull ↓ */
-#coach .pl{--dir:180deg}#coach .pl .trk{left:-5px;top:0;width:10px;height:150px}
-#coach .pl .trail{left:-5px;top:0;width:10px;height:140px;transform-origin:top;animation:trailY 1.6s var(--ease-std) infinite}
-#coach .pl .chev{left:22px;top:60px;flex-direction:column}#coach .pl .chev svg{transform:rotate(90deg);margin:-4px 0}
-#coach .pl .fing{animation:fingY 1.6s var(--ease-std) infinite}#coach .pl .rip{animation:rip 1.6s infinite}
+#coach .cg-pl{--dir:180deg}#coach .cg-pl .trk{left:-5px;top:0;width:10px;height:150px}
+#coach .cg-pl .trail{left:-5px;top:0;width:10px;height:140px;transform-origin:top;animation:trailY 1.6s var(--ease-std) infinite}
+#coach .cg-pl .chev{left:22px;top:60px;flex-direction:column}#coach .cg-pl .chev svg{transform:rotate(90deg);margin:-4px 0}
+#coach .cg-pl .fing{animation:fingY 1.6s var(--ease-std) infinite}#coach .cg-pl .crip{animation:crip 1.6s infinite}
 @keyframes fingY{0%{transform:translate(0,0) scale(1.08);opacity:0}10%{transform:none;opacity:1}70%{transform:translate(0,140px);opacity:1}85%,100%{transform:translate(0,150px);opacity:0}}
 @keyframes trailY{0%,10%{transform:scaleY(0);opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-@keyframes rip{0%,6%{transform:scale(.3);opacity:0}12%{opacity:1}40%,100%{transform:scale(1.6);opacity:0}}
+@keyframes crip{0%,6%{transform:scale(.3);opacity:0}12%{opacity:1}40%,100%{transform:scale(1.6);opacity:0}}
 /* tap ● */
-#coach .tp .dot{width:18px;height:18px;margin:-9px 0 0 -9px;background:#fff;box-shadow:0 0 16px 4px rgba(255,255,255,.7);animation:dot 1.2s infinite}
-#coach .tp .ring{width:60px;height:60px;margin:-30px 0 0 -30px;border:3px solid #fff;animation:ring 1.2s var(--ease-out) infinite}
-#coach .tp .r2{animation-delay:.25s}
-#coach .tp .fing{animation:fTap 1.2s var(--ease-std) infinite}
+#coach .cg-tp .dot{width:18px;height:18px;margin:-9px 0 0 -9px;background:#fff;box-shadow:0 0 16px 4px rgba(255,255,255,.7);animation:dot 1.2s infinite}
+#coach .cg-tp .ring{width:60px;height:60px;margin:-30px 0 0 -30px;border:3px solid #fff;animation:ring 1.2s var(--ease-out) infinite}
+#coach .cg-tp .r2{animation-delay:.25s}
+#coach .cg-tp .fing{animation:fTap 1.2s var(--ease-std) infinite}
 @keyframes fTap{0%,100%{transform:translate(6px,10px)}35%,55%{transform:translate(0,0) scale(.92)}}
 @keyframes dot{0%,30%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.2)}}
 @keyframes ring{0%,35%{transform:scale(.3);opacity:0}45%{opacity:1}100%{transform:scale(1.5);opacity:0}}
@@ -575,7 +579,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 @keyframes giX{0%,100%{transform:translateX(-3px)}60%{transform:translateX(4px)}}
 @keyframes giY{0%,100%{transform:translateY(-3px)}60%{transform:translateY(4px)}}
 @keyframes giT{0%,100%{transform:scale(1)}40%{transform:scale(.8)}}
-@media (prefers-reduced-motion: reduce){#coach .g *,#coach .gi svg{animation-duration:3.2s!important}}
+@media (prefers-reduced-motion: reduce){#coach .cg *,#coach .gi svg{animation-duration:3.2s!important}}
 #coach .bub{position:absolute;left:20px;right:20px;pointer-events:none;padding:16px 18px 10px;border-radius:24px;color:var(--m-on-surface);
  background:color-mix(in srgb,var(--m-s-high) 82%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
  border:1px solid var(--g-line);box-shadow:var(--shadow),inset 0 1px 0 var(--g-hi);animation:bubIn .5s var(--ease-out) both}
@@ -584,7 +588,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #coach .bub.below::before{top:-8.5px;border-right:0;border-bottom:0}#coach .bub.above::before{bottom:-8.5px;border-left:0;border-top:0}
 @keyframes bubIn{from{opacity:0;scale:.92}to{opacity:1;scale:1}}
 #coach .bt b{min-width:0;flex:1;white-space:normal;word-break:keep-all;line-height:1.3}
-#coach .bub b{display:block;font:800 21px/1.3 var(--font);letter-spacing:-.02em}
+#coach .bub b{display:block;font:700 16px/1.4 var(--font);letter-spacing:-.01em;text-wrap:balance}
 #coach .bub>span{display:block;font:500 14px/1.45 var(--font);color:var(--m-on-sv);margin-top:2px}
 #coach .ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 #coach .st{font:700 12px/1 var(--font);color:var(--m-primary);letter-spacing:.04em}
@@ -2177,6 +2181,7 @@ async function api(method, args = {}) {
   const o = window.Game ? JSON.parse(window.Game.call(method, JSON.stringify(args))) : await (await fetch('/api/' + method + (new URLSearchParams(args).toString() ? '?' + new URLSearchParams(args).toString() : ''))).json();
   return I18N.localizeCore(o);
 }
+const coachEl = document.getElementById('coach');
 let pendingCall = null, boardBusy = false, idleT = 0, hintId = null, hintT = 0, autoClock = 1.5, swipes = 0;
 const say2 = (text, y, size = 26) => say(text, y, size, '#FFFFFF', '#FFD66B', 1.3);
 
@@ -2935,7 +2940,8 @@ function drawPrestige(t) {
 }
 function drawHint(t) {
   drawPrestige(t);
-  if (!hintId) return;
+  // the guide draws its own finger and track: two hints at different heights (and opposite directions) read as misaligned
+  if (!hintId || coachEl.classList.contains('on')) return;
   const r = byId(hintId);
   if (!r || idleT < .5) { hintId = idleT < .5 ? null : hintId; return; }
   const p = (hintT % 1.6) / 1.6, e = p < .7 ? p / .7 : 1, a = p < .7 ? 1 : 1 - (p - .7) / .3;
@@ -4509,11 +4515,11 @@ const GI = {
 function gesture(kind, r) {
   const F = `<div class="fing">${COACH_FINGER}</div>`;
   if (kind === 'swipe') { const cx = r.x + r.w * .5, cy = r.y + r.h * .5;
-    return `<div class="g sw" style="left:${cx}px;top:${cy}px"><i class="trk"></i><i class="trail"></i><span class="chev">${CHEV}${CHEV}${CHEV}</span><i class="rip"></i>${F}</div>`; }
+    return `<div class="cg cg-sw" style="left:${cx}px;top:${cy}px"><i class="trk"></i><i class="trail"></i><span class="chev">${CHEV}${CHEV}${CHEV}</span><i class="crip"></i>${F}</div>`; }
   if (kind === 'pull') { const cx = innerWidth * .82, cy = r.y + r.h * .45;  // right of the wallet so the total stays readable
-    return `<div class="g pl" style="left:${cx}px;top:${cy}px"><i class="trk"></i><i class="trail"></i><span class="chev">${CHEV}${CHEV}${CHEV}</span><i class="rip"></i>${F}</div>`; }
+    return `<div class="cg cg-pl" style="left:${cx}px;top:${cy}px"><i class="trk"></i><i class="trail"></i><span class="chev">${CHEV}${CHEV}${CHEV}</span><i class="crip"></i>${F}</div>`; }
   const cx = r.x + r.w * .5, cy = r.y + r.h * .5;
-  return `<div class="g tp" style="left:${cx}px;top:${cy}px"><i class="ring"></i><i class="ring r2"></i><i class="dot"></i>${F}</div>`;
+  return `<div class="cg cg-tp" style="left:${cx}px;top:${cy}px"><i class="ring"></i><i class="ring r2"></i><i class="dot"></i>${F}</div>`;
 }
 function coach({ rect, text, sub = '', finger = 'tap', step = '', place = 'below' }) {
   const el = $('coach'), k = cv.clientWidth / W;
