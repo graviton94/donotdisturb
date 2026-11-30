@@ -48,7 +48,20 @@ async function run() {
       }
       if (touchEvents.length > 30) touchEvents.shift();
     });
+    await page.locator('#acquisition').waitFor({ state: 'attached' });
     await page.evaluate(() => {
+      // An ADB call can finish after the card's 780ms animation. Measure the DOM lifetime in the page.
+      const acquisition = document.getElementById('acquisition');
+      const seen = window.__freshAcquisition = { openedAt: null, elapsedMs: 0 };
+      new MutationObserver(() => {
+        const now = performance.now();
+        if (acquisition.classList.contains('on')) {
+          if (seen.openedAt === null) seen.openedAt = now;
+        } else if (seen.openedAt !== null) {
+          seen.elapsedMs = Math.max(seen.elapsedMs, now - seen.openedAt);
+          seen.openedAt = null;
+        }
+      }).observe(acquisition, { attributes: true, attributeFilter: ['class'] });
       for (const name of ['pointerdown', 'pointerup', 'pointercancel']) {
         document.addEventListener(name, e => {
           const control = e.target.closest?.('[data-act]');
@@ -302,10 +315,16 @@ async function run() {
           const target = await button('#sheet-b .goal-highlight [data-act=buy]:not([disabled])');
           const picked = target ? '#sheet-b .goal-highlight [data-act=buy]:not([disabled])' : '#sheet-b [data-act=buy]:not([disabled])';
           const from = actionDispatches.length;
+          await page.evaluate(() => { window.__freshAcquisition.elapsedMs = 0; });
           if (await tapButton(picked)) {
-            const showed = await waitFor(async () => (await screen()).modal === 'acquisition', 1450);
-            if (strict) check(showed, 'first app shows an acquisition card');
-            if (showed) snap('first-acquisition');
+            const duration = () => page.evaluate(() => {
+              const { openedAt, elapsedMs } = window.__freshAcquisition;
+              return Math.round(Math.max(elapsedMs, openedAt === null ? 0 : performance.now() - openedAt));
+            });
+            if ((await screen()).modal === 'acquisition') snap('first-acquisition');
+            const showed = await waitFor(async () => await duration() >= 400, 2_000);
+            log({ action: 'first acquisition card', visibleMs: await duration() });
+            if (strict) check(showed, 'first app shows an acquisition card for at least 400ms');
             const current = levels(await panelState());
             milestone.firstApp = Object.keys(current).length > Object.keys(initialApps).length;
             check(milestone.firstApp, 'first app trigger changes owned apps');

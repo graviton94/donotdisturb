@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 라이트 획득 카드 유지 시간을 DOM에서 바로 재고 동일 APK로 라이트만 재검사 · Android 12 스플래시·5분 복귀·거래/복원 및 다크 15분 통과. 처음 라이트는 구매 직후 발생한 클릭이 획득 카드에 도착해 차단됐지만 검사기가 카드 표시 시간 안에 읽지 못함 · 화면 세션 새 요청 없음. [기존 CI](https://github.com/graviton94/donotdisturb/actions/runs/46537100248)
+
 - 이 커밋 · WebView 로딩 준비 신호로 Android 12 스플래시 넘김, 읽기 전용 진단 CI 정리 · 코어 131건 통과, 에너지 84일 40개 시나리오 16/16과 역전·동률 0/32, Android 12 재검사 · 화면 세션 요청: `review19test.js`의 결과 확인 뒤 도전 시트 복귀 대기를 반영해 주세요. [첫 Android 12 실패 로그](https://github.com/graviton94/donotdisturb/actions/runs/46536451628)
 
 - 이 커밋 · **공동 영역 예고:** 로딩 화면 준비 뒤 `window.Game.ready()`를 한 번 알리는 호출을 추가한다 · Android 12에서 WebView 프레임 대기 신호가 오지 않았음 확인 · 화면 로딩 UI는 그대로 두고 준비 신호만 추가
