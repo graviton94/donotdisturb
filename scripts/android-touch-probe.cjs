@@ -48,18 +48,23 @@ async function run() {
       current = sheet;
       console.log('probe panel', sheet);
     }
-    const button = page.locator(selector).first();
-    await button.evaluate(element => element.scrollIntoView({ block: 'center' }), null, { timeout: 10_000 });
+    await page.evaluate(selector => {
+      const button = document.querySelector(selector);
+      if (!button) throw Error('no enabled probe target: ' + selector);
+      button.scrollIntoView({ block: 'center' });
+    }, selector);
     await pause(600);
     for (let pair = 0; pair < 8; pair++) {
       for (const style of pair % 2 ? ['held', 'instant'] : ['instant', 'held']) {
-        const point = await button.evaluate(target => {
+        const point = await page.evaluate(selector => {
+          const target = document.querySelector(selector);
+          if (!target) throw Error('probe target changed: ' + selector);
           const box = target.getBoundingClientRect();
           const x = box.left + box.width / 2, y = box.top + box.height / 2;
           if (!target.contains(document.elementFromPoint(x, y))) throw Error('probe target obstructed');
           window.tapProbe = { target, events: [] };
           return { x: x / innerWidth, y: y / innerHeight };
-        });
+        }, selector);
         const x = String(Math.round(point.x * Number(width))), y = String(Math.round(point.y * Number(height)));
         if (style === 'instant') adb('shell','input','tap',x,y);
         else adb('shell','input','swipe',x,y,x,y,'90');
