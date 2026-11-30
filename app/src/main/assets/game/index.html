@@ -4303,7 +4303,7 @@ function touchControl(target) {
 }
 document.addEventListener('pointerdown', e => {
   scrimClickPending = false; // A new touch belongs to the control the player is now pressing.
-  if (e.isTrusted && e.pointerType === 'touch' && e.isPrimary && e.button === 0) {
+  if (e.isTrusted && e.pointerType === 'touch') {
     const control = touchControl(e.target);
     touchPress = control ? { id: e.pointerId, control, x: e.clientX, y: e.clientY } : null;
   }
@@ -4313,9 +4313,6 @@ document.addEventListener('pointerdown', e => {
   c.className = 'rip'; Object.assign(c.style, { width: d + 'px', height: d + 'px', left: (e.clientX - r.left - d / 2) + 'px', top: (e.clientY - r.top - d / 2) + 'px' });
   el.appendChild(c); setTimeout(() => c.remove(), 500);
 }, true);
-document.addEventListener('pointermove', e => {
-  if (touchPress?.id === e.pointerId && Math.hypot(e.clientX - touchPress.x, e.clientY - touchPress.y) > PRESS_MOVE_LIMIT) touchPress = null;
-}, { capture: true, passive: true });
 document.addEventListener('pointercancel', e => {
   if (touchPress?.id === e.pointerId) touchPress = null;
 }, true);
@@ -4324,8 +4321,7 @@ document.addEventListener('pointerup', e => {
   if (!e.isTrusted || !press || e.pointerId !== press.id) return;
   touchPress = null;
   const { clientX: x, clientY: y } = e;
-  if (Math.hypot(x - press.x, y - press.y) > PRESS_MOVE_LIMIT || !press.control.isConnected ||
-      touchControl(e.target) !== press.control || touchControl(document.elementFromPoint(x, y)) !== press.control) return;
+  if (Math.hypot(x - press.x, y - press.y) > PRESS_MOVE_LIMIT || !press.control.isConnected || touchControl(e.target) !== press.control) return;
   const at = performance.now();
   pruneReplayedTouches(at);
   replayedTouches.push({ x, y, at });

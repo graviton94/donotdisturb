@@ -38,7 +38,9 @@ async function run() {
     await page.evaluate(() => {
       for (const name of ['pointerdown', 'pointerup', 'pointercancel']) {
         document.addEventListener(name, e => {
-          console.debug(`fresh-input ${e.type} ${e.target.id || e.target.tagName} ${e.clientX},${e.clientY} t=${Math.round(e.timeStamp)}`);
+          const control = e.target.closest?.('[data-act]');
+          const label = control ? control.dataset.act + ':' + (control.dataset.n || control.dataset.id || '') : e.target.id || e.target.tagName;
+          console.debug(`fresh-input ${e.type} ${label} ${e.clientX},${e.clientY} t=${Math.round(e.timeStamp)} id=${e.pointerId} type=${e.pointerType}`);
         }, { capture: true, passive: true });
       }
       // the click that follows: which action it reached, and whether a guard stopped it on the way down
