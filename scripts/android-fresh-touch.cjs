@@ -26,8 +26,10 @@ async function run() {
     page.setDefaultTimeout(12_000);
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', msg => {
-      if (msg.text().startsWith('fresh-input ')) touchEvents.push(msg.text().slice(12));
-      if (touchEvents.length > 18) touchEvents.shift();
+      const text = msg.text();
+      if (text.startsWith('fresh-input ')) touchEvents.push(text.slice(12));
+      if (text.startsWith('fresh-act ')) touchEvents.push((Date.now() % 100000) + ' act ' + text.slice(10));
+      if (touchEvents.length > 30) touchEvents.shift();
     });
     await page.evaluate(() => {
       for (const name of ['pointerdown', 'pointerup', 'pointercancel']) {
@@ -35,6 +37,11 @@ async function run() {
           console.debug(`fresh-input ${e.type} ${e.target.id || e.target.tagName} ${e.clientX},${e.clientY}`);
         }, { capture: true, passive: true });
       }
+      // the click that follows: which action it reached, and whether a guard stopped it on the way down
+      document.addEventListener('click', e => {
+        const a = e.target.closest && e.target.closest('[data-act]');
+        setTimeout(() => console.debug(`fresh-input click ${a ? a.dataset.act + ':' + (a.dataset.n || a.dataset.id || '') : e.target.id || e.target.tagName} prevented=${e.defaultPrevented}`), 0);
+      }, { capture: true, passive: true });
     });
     const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
     const x = css => String(Math.round(css * w / viewport.width));
@@ -238,6 +245,16 @@ async function run() {
               const after = levels(await panelState());
               return Object.keys(before).some(id => after[id] > before[id]);
             }, 6_000);
+            if (!milestone.bulkUpgrade) {
+              // tell a late answer from a lost tap before failing, so the report can say which one it was
+              const late = await waitFor(async () => {
+                const after = levels(await panelState());
+                return Object.keys(before).some(id => after[id] > before[id]);
+              }, 10_000);
+              const slow = adb('logcat', '-d', '-s', 'BridgeSlow:D').toString().split('\n').filter(l => l.includes('BridgeSlow')).slice(-6);
+              log({ action: 'upgrade all outcome', outcome: late ? 'late (>6 s)' : 'lost', bridgeSlow: slow, touchEvents: [...touchEvents] });
+              console.log(`::notice::Fresh touch upgrade all ${late ? 'raised a level only after 6 s' : 'tap reached no upgrade within 16 s'} ${JSON.stringify(touchEvents.slice(-8))} ${JSON.stringify(slow)}`);
+            }
             check(milestone.bulkUpgrade, 'upgrade all raises at least one app level');
           } else if (target && strict) {
             check(await page.locator('[data-upgrade-shortfall]').isVisible(), 'unaffordable upgrade all shows the remaining P');

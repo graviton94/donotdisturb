@@ -60,8 +60,19 @@ class GameBridge(private val context: Context) {
         .put("state", JSONObject(session.snapshot(now)))
         .toString()
 
+    /** Page → core. Slow answers (waiting for the lock or a long action) are logged under BridgeSlow for the touch tests. */
     @JavascriptInterface
-    fun call(method: String, argsJson: String): String = synchronized(lock) {
+    fun call(method: String, argsJson: String): String {
+        val asked = SystemClock.elapsedRealtime()
+        val out = callLocked(method, argsJson, asked)
+        val total = SystemClock.elapsedRealtime() - asked
+        if (total >= 400) android.util.Log.d("BridgeSlow", "$method ${total}ms")
+        return out
+    }
+
+    private fun callLocked(method: String, argsJson: String, asked: Long): String = synchronized(lock) {
+        val waited = SystemClock.elapsedRealtime() - asked
+        if (waited >= 400) android.util.Log.d("BridgeSlow", "$method waited ${waited}ms for the lock")
         val a = runCatching { JSONObject(argsJson) }.getOrDefault(JSONObject())
         val t = now()
         val previousPassDay = session.state.account.passDay
