@@ -50,4 +50,12 @@ jobs:
           profile: pixel_4
           disable-linux-hw-accel: auto
           disable-animations: false
-          script: SMOKE_PLAYWRIGHT="$PWD/probe/tools/node_modules/playwright-core" python3 scripts/android-touch-probe.py
+          script: |
+            export SMOKE_PLAYWRIGHT="$PWD/probe/tools/node_modules/playwright-core"
+            if SMOKE_PLAYWRIGHT="$SMOKE_PLAYWRIGHT" python3 scripts/android-touch-probe.py > probe/diagnosis.log 2>&1; then
+              cat probe/diagnosis.log
+            else
+              cat probe/diagnosis.log
+              python3 -c 'from pathlib import Path; s=Path("probe/diagnosis.log").read_text().splitlines(); print("::error title=Tap comparison setup::"+" | ".join(s[-24:])[-1900:])'
+              exit 1
+            fi

@@ -10,6 +10,7 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function run() {
   const browser = await chromium.connectOverCDP(endpoint, { noDefaults: true, timeout: 25_000 });
+  console.log('probe WebView connected');
   const page = browser.contexts().flatMap(context => context.pages()).find(tab => tab.url().includes('/assets/game/index.html'));
   assert.ok(page);
   await page.waitForFunction(() => !!document.querySelector('#boot.title #boot-go'), null, { timeout: 30_000 });
@@ -45,9 +46,10 @@ async function run() {
       await page.evaluate(k => document.querySelector(`#shade.open [data-k="${k}"]`).click(), sheet);
       await page.waitForFunction(k => document.querySelector('#sheet.open')?.dataset.kind === k, sheet);
       current = sheet;
+      console.log('probe panel', sheet);
     }
     const button = page.locator(selector).first();
-    await button.scrollIntoViewIfNeeded();
+    await button.evaluate(element => element.scrollIntoView({ block: 'center' }), null, { timeout: 10_000 });
     await pause(600);
     for (let pair = 0; pair < 8; pair++) {
       for (const style of pair % 2 ? ['held', 'instant'] : ['instant', 'held']) {
