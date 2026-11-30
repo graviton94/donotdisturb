@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { chromium } = require(process.env.SMOKE_PLAYWRIGHT || 'playwright-core');
-const [endpoint, output, minutes = '15', mode = 'strict'] = process.argv.slice(2);
+const [endpoint, output, minutes = '15', mode = 'strict', theme] = process.argv.slice(2);
 const adb = (...input) => execFileSync('adb', input, { timeout: 18_000, maxBuffer: 64 * 1024 * 1024 });
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const strict = mode === 'strict';
@@ -21,6 +21,13 @@ async function run() {
   try {
     const page = browser.contexts().flatMap(ctx => ctx.pages()).find(p => p.url().includes('/assets/game/index.html'));
     assert.ok(page, 'Android game WebView was not found');
+    if (theme) {
+      // On the older emulator WebView, Android night mode alone can leave the page dark.
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
+      assert.ok(await page.evaluate(theme => matchMedia('(prefers-color-scheme: ' + theme + ')').matches, theme),
+        'WebView did not apply ' + theme);
+    }
     const errors = [];
     const touchEvents = [], actionDispatches = [];
     page.setDefaultTimeout(12_000);
@@ -46,7 +53,7 @@ async function run() {
       // the click that follows: which action it reached, and whether a guard stopped it on the way down
       window.addEventListener('click', e => {
         const a = e.target.closest && e.target.closest('[data-act]');
-        setTimeout(() => console.debug(`fresh-input click ${a ? a.dataset.act + ':' + (a.dataset.n || a.dataset.id || '') : e.target.id || e.target.tagName} prevented=${e.defaultPrevented} trusted=${e.isTrusted} t=${Math.round(e.timeStamp)}`), 0);
+        setTimeout(() => console.debug(`fresh-input click ${a ? a.dataset.act + ':' + (a.dataset.n || a.dataset.id || '') : e.target.id || e.target.tagName} prevented=${e.defaultPrevented} trusted=${e.isTrusted} t=${Math.round(e.timeStamp)} xy=${e.clientX},${e.clientY} detail=${e.detail}`), 0);
       }, { capture: true, passive: true });
     });
     const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));

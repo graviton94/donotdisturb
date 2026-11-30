@@ -160,7 +160,7 @@ def fresh_touch_flow(apk, theme, minutes, mode):
 
     try:
         wait_for(webview_ready, "Fresh WebView did not expose the game page")
-        subprocess.run(("node", "scripts/android-fresh-touch.cjs", endpoint, str(OUTPUT), minutes, mode),
+        subprocess.run(("node", "scripts/android-fresh-touch.cjs", endpoint, str(OUTPUT), minutes, mode, theme),
                        check=True, timeout=int(minutes) * 60 + 150)
         assert alive(), "the app process exited during fresh touch play"
         errors = page_errors()

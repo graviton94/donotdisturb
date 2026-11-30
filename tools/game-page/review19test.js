@@ -50,15 +50,23 @@ async function verifyLateClick(browser, legacyWebView = false) {
           window.Game = { buzz() {} };
         }, { capture: true, once: true });
         window.addEventListener('pointerdown', () => { delete window.Game; }, { once: true });
+        window.addEventListener('pointerup', e => { window.releaseTime = e.timeStamp; }, { capture: true, once: true });
       }
     }, legacyWebView);
     await page.touchscreen.tap(point.x, point.y);
     await page.waitForFunction(() => document.querySelector('#sheet.open')?.dataset.kind === 'shop');
     assert.deepEqual(await page.evaluate(() => window.goalClicks), [false]);
     assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, point), 'scrim');
+    if (legacyWebView) {
+      await page.waitForTimeout(850);
+      // Input generated with pointerup can be delivered after that input's 800ms window.
+      await page.evaluate(() => window.addEventListener('click', e => {
+        Object.defineProperty(e, 'timeStamp', { value: window.releaseTime });
+      }, { capture: true, once: true }));
+    }
     await page.mouse.click(point.x, point.y);
     assert.equal(await page.locator('#sheet.open').count(), 1, 'a click at the prior release point must not close the new sheet');
-    await page.waitForTimeout(850);
+    if (!legacyWebView) await page.waitForTimeout(850);
     await page.mouse.click(point.x, point.y);
     assert.equal(await page.locator('#sheet.open').count(), 0, 'the same point can be clicked again after the guard expires');
     assert.deepEqual(errors, []);

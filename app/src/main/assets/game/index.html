@@ -2983,9 +2983,11 @@ function pruneReplayedTouches(now) {
 // A new pointerdown clears the guard. The click paired with the opening gesture can arrive a frame late on WebView.
 document.addEventListener('click', e => {
   if (replayedTouches.length && e.isTrusted && (e.detail || e.clientX || e.clientY)) {
-    pruneReplayedTouches(performance.now());
-    // The native click can hit a newly opened scrim instead of the original control.
-    if (replayedTouches.some(touch => Math.hypot(e.clientX - touch.x, e.clientY - touch.y) <= REPLAYED_TOUCH_RADIUS)) {
+    // Use input time because WebView can deliver a queued click after JS returns.
+    pruneReplayedTouches(e.timeStamp);
+    // The native click can hit a newly opened overlay instead of the original control.
+    if (replayedTouches.some(touch => touch.at <= e.timeStamp &&
+      Math.hypot(e.clientX - touch.x, e.clientY - touch.y) <= REPLAYED_TOUCH_RADIUS)) {
       e.stopImmediatePropagation();
       e.preventDefault();
       return;
@@ -4324,9 +4326,8 @@ document.addEventListener('pointerup', e => {
   touchPress = null;
   const { clientX: x, clientY: y } = e;
   if (Math.hypot(x - press.x, y - press.y) > PRESS_MOVE_LIMIT || !press.control.isConnected || touchControl(e.target) !== press.control) return;
-  const at = performance.now();
-  pruneReplayedTouches(at);
-  replayedTouches.push({ x, y, at });
+  pruneReplayedTouches(e.timeStamp);
+  replayedTouches.push({ x, y, at: e.timeStamp });
   press.control.click();
 }, true);
 // no copy/share bubble when a finger rests on the game
