@@ -3,31 +3,43 @@ import json
 import pathlib
 import runpy
 import subprocess
+import traceback
 import urllib.request
 
-smoke = runpy.run_path('scripts/android-smoke.py')
-adb = smoke['adb']
-package = smoke['PACKAGE']
-fixture = json.loads(next(pathlib.Path('probe/save').rglob('00-attendance.json')).read_text())
-fixture['state']['wallet'] = '1000000000000000'
-adb('shell', 'svc', 'power', 'stayon', 'true', timeout=10)
-adb('shell', 'wm', 'dismiss-keyguard', timeout=10, check=False)
-adb('install', '-r', 'probe/apk/app-debug.apk', timeout=90)
-adb('shell', 'run-as', package, 'mkdir', '-p', 'files', timeout=10)
-adb('shell', '-T', 'run-as', package, 'tee', 'files/save.json', input=json.dumps(fixture), text=True,
-    stdout=subprocess.DEVNULL, timeout=10)
-smoke['foreground_launch']('--ez', 'balance_smoke', 'true', restart=True)
-pid = smoke['wait_for'](smoke['game_pid'], 'The game did not start')[0]
-port = adb('forward', 'tcp:0', f'localabstract:webview_devtools_remote_{pid}',
-           capture_output=True, text=True, timeout=10).stdout.strip()
-endpoint = f'http://127.0.0.1:{port}'
+def main():
+    smoke = runpy.run_path('scripts/android-smoke.py')
+    adb = smoke['adb']
+    package = smoke['PACKAGE']
+    fixture = json.loads(next(pathlib.Path('probe/save').rglob('00-attendance.json')).read_text())
+    fixture['state']['wallet'] = '1000000000000000'
+    adb('shell', 'svc', 'power', 'stayon', 'true', timeout=10)
+    adb('shell', 'wm', 'dismiss-keyguard', timeout=10, check=False)
+    adb('install', '-r', 'probe/apk/app-debug.apk', timeout=90)
+    adb('shell', 'run-as', package, 'mkdir', '-p', 'files', timeout=10)
+    adb('shell', '-T', 'run-as', package, 'tee', 'files/save.json', input=json.dumps(fixture), text=True,
+        stdout=subprocess.DEVNULL, timeout=10)
+    smoke['foreground_launch']('--ez', 'balance_smoke', 'true', restart=True)
+    pid = smoke['wait_for'](smoke['game_pid'], 'The game did not start')[0]
+    port = adb('forward', 'tcp:0', f'localabstract:webview_devtools_remote_{pid}',
+               capture_output=True, text=True, timeout=10).stdout.strip()
+    endpoint = f'http://127.0.0.1:{port}'
 
-def ready():
-    try:
-        with urllib.request.urlopen(endpoint + '/json/list', timeout=3) as res:
-            return any('/assets/game/index.html' in tab.get('url', '') for tab in json.load(res))
-    except OSError:
-        return False
+    def ready():
+        try:
+            with urllib.request.urlopen(endpoint + '/json/list', timeout=3) as res:
+                return any('/assets/game/index.html' in tab.get('url', '') for tab in json.load(res))
+        except OSError:
+            return False
 
-smoke['wait_for'](ready, 'No debug WebView page')
-subprocess.run(['node', 'scripts/android-touch-probe.cjs', endpoint], check=True, timeout=240)
+    smoke['wait_for'](ready, 'No debug WebView page')
+    result = subprocess.run(['node', 'scripts/android-touch-probe.cjs', endpoint], capture_output=True, text=True, timeout=240)
+    print(result.stdout, end='')
+    if result.returncode:
+        raise RuntimeError(' | '.join(result.stderr.splitlines()[:12]) or f'Node exited with {result.returncode}')
+
+try:
+    main()
+except Exception:
+    detail = ' | '.join(traceback.format_exc().splitlines()[-11:])
+    print('::error title=Touch comparison::'+detail[-1900:], flush=True)
+    raise SystemExit(1)
