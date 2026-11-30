@@ -1,0 +1,40 @@
+name: Read Android 12 smoke diagnostics
+on:
+  push:
+    branches: [ccr-balance-port]
+    paths: [.github/workflows/device-smoke-evidence.yml]
+permissions:
+  actions: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read launch error
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import gzip,io,os,re,urllib.request,zipfile
+          url = os.environ['GITHUB_API_URL']+'/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/jobs/142259332874/logs'
+          try:
+              data=urllib.request.urlopen(urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']}),timeout=30).read()
+              if data.startswith(b'\x1f\x8b'): data=gzip.decompress(data)
+              if data.startswith(b'PK\x03\x04'):
+                  with zipfile.ZipFile(io.BytesIO(data)) as arc: data=b'\n'.join(arc.read(name) for name in arc.namelist() if name.endswith('.txt'))
+              for line in data.decode(errors='replace').splitlines():
+                  if re.search(r'AssertionError|Splash never|FATAL EXCEPTION|TimeoutExpired|Game did not|CalledProcessError|RuntimeError|NameError|ValueError|No such file',line):
+                      print('::notice::'+line[-700:])
+          except Exception as e:
+              print('::notice::Log retrieval: '+str(e))
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46534852125
+          name: android-smoke-screens
+          path: evidence
+      - run: |
+          for frame in evidence/*.png; do
+            echo "::notice::$(basename "$frame") $(stat -c %s "$frame") bytes"
+            if command -v tesseract; then tesseract "$frame" stdout 2>/dev/null | head -15; fi
+          done
