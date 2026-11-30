@@ -146,6 +146,10 @@ class GameBridge(private val context: Context) {
     /** Set by MainActivity: the rewarded-ad host, billing, sign-in and a way to call back into the page. */
     var ads: Ads? = null
     var js: ((String) -> Unit)? = null
+    @Volatile var webReady: (() -> Unit)? = null
+
+    @JavascriptInterface
+    fun ready() { webReady?.invoke() }
     var activity: ComponentActivity? = null
     var billing: Billing? = null
     var account: Account? = null

@@ -4443,6 +4443,7 @@ function bootAcct(a) {
 (async () => {
   const artReady = bootDecor();
   const prog = bootProgress(), t0 = performance.now();
+  if (window.Game && window.Game.ready) window.Game.ready();
   prog.add(artReady);
   prog.add(document.fonts ? document.fonts.ready : null);
   ['img/bm/currency-p.webp', 'img/bm/currency-data.webp', 'img/bm/currency-backup.webp', 'img/hand-swipe.png'].forEach(src => prog.add(preloadImg(src)));

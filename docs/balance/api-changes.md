@@ -507,6 +507,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 | 경로 | 추가 필드 또는 호출 | 값 |
 |---|---|---|
 | Android → 웹 | `setInsets(top,bottom,left,right,statusBar)` | CSS px. 몰입 모드의 잠깐 나타나는 시스템 바는 판을 밀지 않는다. 마지막 인자는 상태바가 숨겨져도 유지하는 높이다. |
+| 웹 → Android | `Game.ready()` | 로딩 화면이 준비됐음을 한 번 알린다. Android 12 이상에서 시스템 스플래시를 닫는다. |
 | `offline()` | `minimumAwayMs` | 기본 `300000`. 이 값 미만이면 `eligibleMs:0`, `paid:"0"`이다. Android는 정산 호출과 복귀 카드를 건너뛴다. |
 | `bm()` | `passUntil`, `passExpiryEstimated` | 활성 패스 만료 시각은 UTC epoch ms, 비활성은 `0`. Play 클라이언트가 만료일을 주지 않아 월별 갱신일을 추정했으면 `passExpiryEstimated:true`다. |
 | Android → 웹 | `onPassChanged()` | Play 조회로 지급 여부나 기간이 바뀌면 열려 있는 화면과 상단 배속을 다시 읽는다. |

@@ -42,7 +42,10 @@ class MainActivity : ComponentActivity() {
     private var lastInsetsScript: String? = null
     private var pendingResume: Runnable? = null
 
-    private val splashTimeout = Runnable { finishSplash() }
+    private val splashTimeout = Runnable {
+        Log.w("GameLaunch", "WebView did not signal ready before the splash timeout")
+        finishSplash()
+    }
 
     private fun finishSplash() {
         firstFrameReady = true
@@ -94,17 +97,6 @@ class MainActivity : ComponentActivity() {
                 override fun onPageFinished(view: WebView, url: String) {
                     lastInsetsScript = null
                     sendInsets()
-                    if (!firstFrameReady) {
-                        view.evaluateJavascript("Boolean(document.getElementById('boot') && window.setInsets)") { ready ->
-                            if (ready == "true") view.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
-                                override fun onComplete(requestId: Long) {
-                                    if (firstFrameReady) return
-                                    if (debuggable) Log.d("GameLaunch", "First WebView frame ready")
-                                    finishSplash()
-                                }
-                            })
-                        }
-                    }
                 }
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = assets.shouldInterceptRequest(request.url)
                 // privacy policy / terms links open in the browser, the game page stays in the app
@@ -128,7 +120,17 @@ class MainActivity : ComponentActivity() {
         }
         setContentView(web)
         ViewCompat.requestApplyInsets(web)
-        web.postDelayed(splashTimeout, 6_000)
+        bridge.webReady = {
+            web.post {
+                lastInsetsScript = null
+                sendInsets()
+                if (!firstFrameReady) {
+                    if (debuggable) Log.d("GameLaunch", "WebView loading screen ready")
+                    finishSplash()
+                }
+            }
+        }
+        web.postDelayed(splashTimeout, 10_000)
         web.loadUrl("https://appassets.androidplatform.net/assets/game/index.html" + testQuery)
         bridge.js = { script -> web.post { web.evaluateJavascript(script, null) } }
         // Back closes the page's top layer (dialog, sheet, shade); on the bare board the page asks for a second press.
@@ -229,6 +231,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        bridge.webReady = null
         finishSplash()
         bridge.billing?.close()
         web.destroy()

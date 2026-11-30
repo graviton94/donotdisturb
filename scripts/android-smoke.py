@@ -225,9 +225,14 @@ def main(apk, fixture=None):
     screenshot("board.png")
     api = int(adb("shell", "getprop", "ro.build.version.sdk", capture_output=True, text=True, timeout=5).stdout)
     if api >= 31:
-        launch_log = adb("logcat", "-d", "-s", "GameLaunch:D", capture_output=True, text=True, timeout=10).stdout
-        assert "First WebView frame ready" in launch_log, "Splash never received the first WebView frame signal"
-        print("Verified Android SplashScreen received the first WebView frame.")
+        def ready():
+            trace = adb("logcat", "-d", "-s", "GameLaunch:D", capture_output=True, text=True, timeout=10).stdout
+            if "splash timeout" in trace:
+                raise AssertionError("Splash did not receive the WebView loading screen signal before its timeout")
+            return "WebView loading screen ready" in trace
+
+        wait_for(ready, "Splash never received the WebView loading screen signal", timeout=15)
+        print("Verified Android SplashScreen received the WebView loading screen signal.")
     w, h = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size", stdout=subprocess.PIPE, text=True).stdout)[-1])
     board_h = max(740, round(390 * h / w))
     row0 = 176 + round((board_h - 740) * .35)
@@ -267,3 +272,6 @@ if __name__ == "__main__":
     except WindowFocusError as error:
         print(f"::error title=Android emulator infrastructure::{error} App verification incomplete.")
         sys.exit(INFRA_EXIT)
+    except (AssertionError, subprocess.SubprocessError) as error:
+        print(f"::error title=Android smoke::{str(error).splitlines()[0]}")
+        raise
