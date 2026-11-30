@@ -4,13 +4,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { chromium } = require(process.env.SMOKE_PLAYWRIGHT || 'playwright-core');
-const [endpoint, output, minutes = '15', mode = 'strict', theme] = process.argv.slice(2);
+const [endpoint, output, minutes = '15', mode = 'strict', theme, startupFocus] = process.argv.slice(2);
 const adb = (...input) => execFileSync('adb', input, { timeout: 18_000, maxBuffer: 64 * 1024 * 1024 });
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const strict = mode === 'strict';
 const appPackage = 'io.github.graviton94.donotdisturb';
 const activity = appPackage + '/com.graviton94.notificationcleaner.MainActivity';
 const launchGame = () => adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-f', '0x10200000', '-n', activity);
+class WindowFocusError extends Error {}
 fs.mkdirSync(output, { recursive: true });
 const match = [...adb('shell', 'wm', 'size').toString().matchAll(/(\d+)x(\d+)/g)].at(-1);
 assert.ok(match, 'Cannot measure screen');
@@ -30,6 +31,7 @@ async function run() {
     }
     const errors = [];
     const touchEvents = [], actionDispatches = [];
+    let upgradeCompletions = 0;
     page.setDefaultTimeout(12_000);
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', msg => {
@@ -39,6 +41,7 @@ async function run() {
         touchEvents.push((Date.now() % 100000) + ' act ' + text.slice(10));
         const [act, phase] = text.slice(10).split(' ');
         if (phase === 'start' || phase === 'busy') actionDispatches.push({ act, phase });
+        if (act === 'upgradeN' && phase === 'done') upgradeCompletions++;
       }
       if (touchEvents.length > 30) touchEvents.shift();
     });
@@ -86,7 +89,7 @@ async function run() {
           const b = el.getBoundingClientRect(), px = b.left + b.width / 2, py = b.top + b.height / 2;
           if (b.width < 4 || b.height < 4 || px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
           if (verifyHit && !el.contains(document.elementFromPoint(px, py))) continue;
-          return { px, py, disabled: el.disabled === true };
+          return { px, py, disabled: el.disabled === true, id: el.dataset.id };
         }
         return null;
       }, { selector, verifyHit });
@@ -103,17 +106,31 @@ async function run() {
       const display = adb('shell', 'dumpsys', 'power').toString().match(/mWakefulness=(\w+)/)?.[1];
       return { focus: focus || 'unknown', display: display || 'unknown' };
     };
-    async function foregroundGame() {
-      for (let attempt = 0; attempt < 4; attempt++) {
-        if (focusStatus().focus === appPackage) return;
-        // The isolated emulator can open the launcher assistant while Android is waking up.
+    let startupRetryUsed = startupFocus === 'retried';
+    async function foregroundGame(beforePlay = false) {
+      if (focusStatus().focus === appPackage) return;
+      if (!beforePlay || !startupRetryUsed) {
+        if (beforePlay) startupRetryUsed = true;
+        console.log('::notice title=Android emulator infrastructure::Window focus missing; retrying launch once.');
+        // The isolated emulator can leave the keyguard or launcher assistant in front.
+        adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
         adb('shell', 'cmd', 'statusbar', 'collapse');
-        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+        adb('shell', 'wm', 'dismiss-keyguard');
+        if (focusStatus().focus !== appPackage) adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
         launchGame();
-        await pause(1500);
       }
-      const status = focusStatus();
-      assert.equal(status.focus, appPackage, 'Cannot bring the game to the foreground: ' + JSON.stringify(status));
+      const until = Date.now() + 8_000;
+      let status;
+      do {
+        status = focusStatus();
+        if (status.focus === appPackage) return;
+        await pause(250);
+      } while (Date.now() < until);
+      const message = 'Cannot bring the game to the foreground: ' + JSON.stringify(status);
+      if (beforePlay && errors.length === 0 && adb('shell', 'pidof', appPackage).toString().trim()) {
+        throw new WindowFocusError(message);
+      }
+      assert.fail(message);
     }
     async function awaitTouchable(selector, timeout, title = false) {
       const end = Date.now() + timeout;
@@ -149,14 +166,14 @@ async function run() {
     function logTitleTouch({ px, py }) {
       console.log('::notice::Fresh touch title physical point ' + [x(px), y(py)].join(',') + ' ' + JSON.stringify(focusStatus()));
     }
-    await foregroundGame();
+    await foregroundGame(true);
     const startButton = await awaitTouchable('#boot.title #boot-go', 60_000, true);
     snap('title');
     logTitleTouch(startButton);
     tap(startButton.px, startButton.py);
     await pause(900);
     if (!await page.evaluate(() => document.getElementById('cf').classList.contains('on'))) {
-      await foregroundGame();
+      await foregroundGame(true);
       // A harmless tap on the title art exercises the same legitimate tap-to-start handler.
       const center = { px: viewport.width / 2, py: viewport.height * .39 };
       logTitleTouch(center);
@@ -170,7 +187,7 @@ async function run() {
     assert.equal(await page.evaluate(() => !!window.__dbg), false);
     console.log('::notice::Fresh touch passed title and intro on an empty save');
     const started = Date.now(), expires = started + Number(minutes) * 60_000;
-    const trace = [], failures = [], milestone = { firstApp: false, firstUpgrade: false, bulkUpgrade: false, guide: false, upSwipe: null, calledOut: 0, downPull: false, footerTap: false, energyHelp: false, goalPurchase: false, offlineExplanation: false, offlineReturn: false };
+    const trace = [], failures = [], milestone = { firstApp: false, firstUpgrade: false, bulkUpgrade: false, fiveUpgrades: null, guide: false, upSwipe: null, calledOut: 0, downPull: false, footerTap: false, energyHelp: false, goalPurchase: false, offlineExplanation: false, offlineReturn: false };
     const actionChecks = { checked: 0, missing: 0, duplicate: 0 };
     let turn = 0, frames = -1, lastPhase = -1, lastStep = 0, lastBulkCheck = 0, lastMenu = 0, initialApps = null;
     const log = value => {
@@ -187,15 +204,16 @@ async function run() {
         console.log('::notice::Fresh touch input evidence ' + JSON.stringify(touchEvents.slice(-5)));
       }
     }
-    async function checkActionDispatches(from, act, description) {
+    async function checkActionDispatches(from, act, description, taps = 1) {
       if (!strict) return;
       await pause(900); // include the entire 800ms native click suppression window
       const related = actionDispatches.slice(from).filter(event => event.act === act);
-      actionChecks.checked++;
-      if (!related.some(event => event.phase === 'start')) actionChecks.missing++;
-      actionChecks.duplicate += Math.max(0, related.length - 1);
+      const started = related.filter(event => event.phase === 'start').length;
+      actionChecks.checked += taps;
+      actionChecks.missing += Math.max(0, taps - started);
+      actionChecks.duplicate += Math.max(0, related.length - taps);
       log({ action: 'dispatch audit', description, events: related });
-      check(related.length === 1 && related[0].phase === 'start', description + ' dispatches once');
+      check(related.length === taps && started === taps, description + ' dispatches once per tap');
     }
     function dragBoard(stage, fromX, fromY, toX, toY) {
       swipe(stage.x + stage.width * fromX, stage.y + stage.height * fromY,
@@ -203,15 +221,45 @@ async function run() {
     }
     const panelState = () => read('panel');
     const levels = p => Object.fromEntries(p.apps.filter(a => a.owned).map(a => [a.id, a.level]));
+    const readyForFive = p => p.apps.filter(a => a.owned && a.active).length >= 2 &&
+      p.apps.some(a => a.owned && a.active && a.maxN >= 5);
+    const needsUpgrade = p => milestone.firstApp && (!milestone.firstUpgrade || !milestone.bulkUpgrade
+      ? p.upgradeAll.canBuy : milestone.fiveUpgrades === null && readyForFive(p));
     let testedPull = false, testedFooter = false, testedBattery = false, goalTried = false, testedOffline = false;
-    const waitFor = async (matches, ms = 4_000) => {
+    const waitFor = async (matches, ms = 4_000, interval = 200) => {
       const end = Date.now() + ms;
       while (Date.now() < end) {
         if (await matches()) return true;
-        await pause(200);
+        await pause(interval);
       }
       return false;
     };
+    async function verifyFiveUpgrades() {
+      const p = await panelState();
+      if (!readyForFive(p)) return;
+      const selector = p.apps.filter(a => a.owned && a.active && a.maxN >= 5)
+        .map(a => `#sheet-b [data-act=upgradeN][data-n="1"][data-id=${JSON.stringify(a.id)}]:not([disabled])`).join(',');
+      const target = await button(selector);
+      if (!target) return;
+      const before = levels(p), from = actionDispatches.length, times = [];
+      for (let i = 0; i < 5; i++) {
+        const completed = upgradeCompletions;
+        times.push(Date.now());
+        tap(target.px, target.py);
+        // Keep one point for the entire sequence. Wait only for the live action gate to reopen.
+        if (!await waitFor(() => upgradeCompletions > completed, 6_000, 25)) break;
+        await pause(Math.max(0, 150 - (Date.now() - times.at(-1))));
+      }
+      const after = levels(await panelState());
+      const expected = { ...before, [target.id]: before[target.id] + 5 };
+      milestone.fiveUpgrades = times.length === 5 &&
+        Object.keys(expected).length === Object.keys(after).length &&
+        Object.keys(expected).every(id => expected[id] === after[id]);
+      log({ action: 'five upgrades at one point', id: target.id, before, after,
+        intervalsMs: times.slice(1).map((ms, i) => ms - times[i]) });
+      check(milestone.fiveUpgrades, 'five taps at the same upgrade ×1 point raise only the same app by five');
+      await checkActionDispatches(from, 'upgradeN', 'same-position five upgrades', 5);
+    }
     while (Date.now() < expires) {
       const t = (Date.now() - started) / 1000;
       const ui = await screen(), now = await read('snapshot');
@@ -290,12 +338,14 @@ async function run() {
             check(await page.locator('[data-upgrade-shortfall]').isVisible(), 'unaffordable upgrade all shows the remaining P');
             back();
           } else back();
+        } else if (kind === 'up' && strict && milestone.bulkUpgrade && milestone.fiveUpgrades === null) {
+          await verifyFiveUpgrades();
+          back();
         } else back();
       } else if (ui.shade) {
         if (!milestone.firstApp) {
           if (!await tapButton('#shade [data-k=shop]')) back();
-        } else if ((!milestone.firstUpgrade || !milestone.bulkUpgrade) &&
-            (!strict || (await panelState()).upgradeAll.canBuy)) {
+        } else if (strict ? needsUpgrade(await panelState()) : !milestone.firstUpgrade || !milestone.bulkUpgrade) {
           if (!await tapButton('#shade [data-k=up]')) back();
         } else back();
       } else if (t > 12 && milestone.upSwipe === null) {
@@ -366,7 +416,7 @@ async function run() {
         lastMenu = t;
         check(await waitFor(async () => (await screen()).sheetKind === 'up'), 'the first upgrade prompt opens its sheet');
       } else if (t - lastMenu > 11 && (
-          strict ? milestone.firstApp && !milestone.bulkUpgrade && (await panelState()).upgradeAll.canBuy
+          strict ? needsUpgrade(await panelState())
             : Number(now.wallet) >= 400 && !milestone.firstApp || milestone.firstApp && !milestone.firstUpgrade
               || milestone.guide && !milestone.bulkUpgrade && Number(now.wallet) >= 180)) {
         lastMenu = t;
@@ -386,17 +436,18 @@ async function run() {
     if (strict) {
       console.log('::notice::Fresh touch action dispatch audit ' + JSON.stringify(actionChecks));
       console.log('::notice::Fresh touch summary ' + JSON.stringify(milestone));
-      assert.ok(milestone.guide && milestone.firstApp && milestone.firstUpgrade && milestone.bulkUpgrade &&
+      assert.ok(milestone.guide && milestone.firstApp && milestone.firstUpgrade && milestone.bulkUpgrade && milestone.fiveUpgrades &&
         milestone.goalPurchase && milestone.downPull && milestone.footerTap && milestone.upSwipe === false &&
         milestone.energyHelp && milestone.offlineExplanation && milestone.offlineReturn, JSON.stringify(milestone));
       assert.ok(milestone.calledOut > 0, 'The first fifteen minutes showed no next action');
-      assert.deepEqual(actionChecks, { checked: 3, missing: 0, duplicate: 0 });
+      assert.deepEqual(actionChecks, { checked: 8, missing: 0, duplicate: 0 });
       assert.deepEqual(failures, [], 'visible touch regressions');
     }
   } finally { await browser.close(); }
 }
 run().then(() => process.exit(0), error => {
   console.error(error);
+  if (error instanceof WindowFocusError) return process.exit(75);
   console.log('::error::Fresh touch ' + error.message.split('\n')[0].slice(0, 380));
   process.exit(1);
 });

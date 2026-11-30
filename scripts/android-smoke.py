@@ -12,6 +12,11 @@ import urllib.request
 PACKAGE = "io.github.graviton94.donotdisturb"
 ACTIVITY = "com.graviton94.notificationcleaner.MainActivity"
 OUTPUT = pathlib.Path("build/smoke")
+INFRA_EXIT = 75
+
+
+class WindowFocusError(RuntimeError):
+    """The app is running but the emulator did not foreground its window."""
 
 
 def adb(*args, check=True, **options):
@@ -43,13 +48,13 @@ def stop():
     adb("shell", "am", "force-stop", PACKAGE, timeout=15)
 
 
-def wait_for(check, message, timeout=45):
+def wait_for(check, message, timeout=45, failure=AssertionError):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if result := check():
             return result
         time.sleep(0.5)
-    raise AssertionError(message)
+    raise failure(message)
 
 
 def game_pid():
@@ -63,17 +68,23 @@ def focused_package():
 
 
 def foreground_launch(*options, restart=False):
-    start(*options)
-    for _ in range(3):
-        time.sleep(1.2)
-        if focused_package() == PACKAGE:
-            return
-        adb("shell", "cmd", "statusbar", "collapse", timeout=10, check=False)
-        adb("shell", "wm", "dismiss-keyguard", timeout=10, check=False)
-        if restart:
-            stop()
+    for attempt in range(2):
         start(*options)
-    wait_for(lambda: focused_package() == PACKAGE, "Game did not get window focus after launch", timeout=8)
+        try:
+            wait_for(lambda: focused_package() == PACKAGE,
+                     "Game did not get window focus after launch", timeout=8, failure=WindowFocusError)
+            return attempt > 0
+        except WindowFocusError:
+            errors = page_errors()
+            assert alive() and not errors, "App failed while starting:\n" + "\n".join(errors)
+            if attempt:
+                raise
+            print("::notice title=Android emulator infrastructure::Window focus missing; retrying launch once.")
+            adb("shell", "input", "keyevent", "KEYCODE_WAKEUP", timeout=10, check=False)
+            adb("shell", "cmd", "statusbar", "collapse", timeout=10, check=False)
+            adb("shell", "wm", "dismiss-keyguard", timeout=10, check=False)
+            if restart:
+                stop()
 
 
 def run_balance_phase(phase):
@@ -142,8 +153,8 @@ def fresh_touch_flow(apk, theme, minutes, mode):
     assert "Success" in adb("shell", "pm", "clear", PACKAGE, text=True, capture_output=True, timeout=20).stdout
     adb("logcat", "-c")
     try:
-        foreground_launch(restart=True)
-    except (AssertionError, subprocess.SubprocessError):
+        focus_retried = foreground_launch(restart=True)
+    except (AssertionError, subprocess.SubprocessError, WindowFocusError):
         screenshot("failure-launch.png")
         raise
     pid = wait_for(game_pid, "Fresh WebView process did not start")[0]
@@ -160,12 +171,16 @@ def fresh_touch_flow(apk, theme, minutes, mode):
 
     try:
         wait_for(webview_ready, "Fresh WebView did not expose the game page")
-        subprocess.run(("node", "scripts/android-fresh-touch.cjs", endpoint, str(OUTPUT), minutes, mode, theme),
-                       check=True, timeout=int(minutes) * 60 + 150)
+        run = subprocess.run(("node", "scripts/android-fresh-touch.cjs", endpoint, str(OUTPUT), minutes, mode, theme,
+                              "retried" if focus_retried else "initial"),
+                             timeout=int(minutes) * 60 + 150)
+        if run.returncode == INFRA_EXIT:
+            raise WindowFocusError("Fresh install lost window focus before play could start.")
+        run.check_returncode()
         assert alive(), "the app process exited during fresh touch play"
         errors = page_errors()
         assert not errors, "fresh-play errors:\n" + "\n".join(errors)
-    except (AssertionError, subprocess.SubprocessError):
+    except (AssertionError, subprocess.SubprocessError, WindowFocusError):
         screenshot("failure.png")
         raise
     finally:
@@ -179,7 +194,7 @@ def main(apk, fixture=None):
     adb("shell", "svc", "power", "stayon", "true", timeout=10)
     adb("install", "-r", apk, timeout=90)
     adb("logcat", "-c")
-    start()
+    foreground_launch(restart=True)
     time.sleep(8)
     screenshot("board.png")
     w, h = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size", stdout=subprocess.PIPE, text=True).stdout)[-1])
@@ -198,7 +213,7 @@ def main(apk, fixture=None):
     errors = page_errors()
     assert not errors, "page errors:\n" + "\n".join(errors)
     stop()
-    start()
+    foreground_launch()
     time.sleep(6)
     screenshot("after-restart.png")
     assert alive(), "app died on relaunch"
@@ -212,7 +227,11 @@ def main(apk, fixture=None):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--fresh-touch":
-        fresh_touch_flow(*sys.argv[2:])
-    else:
-        main(*sys.argv[1:])
+    try:
+        if sys.argv[1] == "--fresh-touch":
+            fresh_touch_flow(*sys.argv[2:])
+        else:
+            main(*sys.argv[1:])
+    except WindowFocusError as error:
+        print(f"::error title=Android emulator infrastructure::{error} App verification incomplete.")
+        sys.exit(INFRA_EXIT)
