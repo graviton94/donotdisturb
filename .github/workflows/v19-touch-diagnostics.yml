@@ -2,7 +2,7 @@ name: Compare Android tap transport
 on:
   push:
     branches: [ccr-balance-port]
-    paths: [.github/workflows/v19-touch-diagnostics.yml]
+    paths: ['.github/workflows/v19-touch-diagnostics.yml', 'scripts/android-touch-probe.*']
 permissions:
   actions: read
   contents: read
