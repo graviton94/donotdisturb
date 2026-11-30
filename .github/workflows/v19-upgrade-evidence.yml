@@ -1,0 +1,30 @@
+name: Read Android five-tap evidence
+on:
+  push:
+    branches: [ccr-balance-port]
+    paths: [.github/workflows/v19-upgrade-evidence.yml]
+permissions:
+  actions: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46439519295
+          pattern: fresh-touch-*
+          path: evidence
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          for trace in sorted(Path('evidence').rglob('events.jsonl')):
+              label=trace.parent.name
+              rows=[json.loads(line) for line in trace.read_text().splitlines()]
+              index=next(i for i,r in enumerate(rows) if r.get('action')=='five upgrades at one point')
+              for row in rows[index:index+7]:
+                  if 'touchEvents' in row:
+                      row['touchEvents']=row['touchEvents'][-14:]
+                  print(f'::notice title={label}::'+json.dumps(row,ensure_ascii=False)[:1800])
+          PY
