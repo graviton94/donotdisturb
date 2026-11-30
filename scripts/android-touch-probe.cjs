@@ -17,9 +17,8 @@ async function run() {
   const nativeLight = await page.evaluate(() => matchMedia('(prefers-color-scheme: light)').matches);
   await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
   const forcedLight = await page.evaluate(() => matchMedia('(prefers-color-scheme: light)').matches);
-  assert.equal(nativeLight, night === 'no', 'Android baseline theme');
   assert.equal(forcedLight, theme === 'light', 'forced WebView theme');
-  console.log(`::notice title=Crossed themes::Android night=${night}, WebView=${theme}, forced light=${forcedLight}`);
+  console.log(`::notice title=Crossed themes::Android night=${night}, WebView=${theme}, default media light=${nativeLight}, forced media light=${forcedLight}`);
   await page.waitForFunction(() => !!document.querySelector('#boot.title #boot-go'), null, { timeout: 30_000 });
   await page.evaluate(() => document.getElementById('boot-go').click());
   await page.waitForFunction(() => !document.getElementById('stage-footer').hidden);

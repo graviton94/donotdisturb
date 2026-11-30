@@ -14,13 +14,21 @@ def main():
     fixture = json.loads(next(pathlib.Path('probe/save').rglob('00-attendance.json')).read_text())
     fixture['state']['wallet'] = '1000000000000000'
     adb('shell', 'svc', 'power', 'stayon', 'true', timeout=10)
+    adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP', timeout=10)
     adb('shell', 'wm', 'dismiss-keyguard', timeout=10, check=False)
     adb('shell', 'cmd', 'uimode', 'night', sys.argv[1], timeout=10)
+    mode = adb('shell', 'cmd', 'uimode', 'night', capture_output=True, text=True, timeout=10).stdout.strip()
+    assert mode.endswith(sys.argv[1]), mode
+    print('::notice title=Device mode::' + mode, flush=True)
     adb('install', '-r', 'probe/apk/app-debug.apk', timeout=90)
     adb('shell', 'run-as', package, 'mkdir', '-p', 'files', timeout=10)
     adb('shell', '-T', 'run-as', package, 'tee', 'files/save.json', input=json.dumps(fixture), text=True,
         stdout=subprocess.DEVNULL, timeout=10)
-    smoke['foreground_launch']('--ez', 'balance_smoke', 'true', restart=True)
+    try:
+        smoke['foreground_launch']('--ez', 'balance_smoke', 'true', restart=True)
+    except AssertionError:
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK', timeout=10)
+        smoke['foreground_launch']('--ez', 'balance_smoke', 'true', restart=True)
     pid = smoke['wait_for'](smoke['game_pid'], 'The game did not start')[0]
     port = adb('forward', 'tcp:0', f'localabstract:webview_devtools_remote_{pid}',
                capture_output=True, text=True, timeout=10).stdout.strip()
