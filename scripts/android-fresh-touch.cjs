@@ -40,7 +40,7 @@ async function run() {
       // the click that follows: which action it reached, and whether a guard stopped it on the way down
       document.addEventListener('click', e => {
         const a = e.target.closest && e.target.closest('[data-act]');
-        setTimeout(() => console.debug(`fresh-input click ${a ? a.dataset.act + ':' + (a.dataset.n || a.dataset.id || '') : e.target.id || e.target.tagName} prevented=${e.defaultPrevented}`), 0);
+        setTimeout(() => console.debug(`fresh-input click ${a ? a.dataset.act + ':' + (a.dataset.n || a.dataset.id || '') : e.target.id || e.target.tagName} prevented=${e.defaultPrevented} trusted=${e.isTrusted} t=${Math.round(e.timeStamp)}`), 0);
       }, { capture: true, passive: true });
     });
     const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
