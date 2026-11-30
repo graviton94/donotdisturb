@@ -53,6 +53,8 @@
 body{word-break:keep-all;overflow-wrap:break-word}
 p,li,b,span,em,strong,h1,h2,h3,label,button,.note,.m,.l{text-wrap:pretty}
 h1,h2,h3,.bp-h{text-wrap:balance}
+/* pills and value chips are one unit: never break them ("P" or "이득" alone on a second line) */
+.pro-b,.vchip,.chip,.cap,.mtag,.tag,.lvb{white-space:nowrap}
 html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;display:block;touch-action:none}
