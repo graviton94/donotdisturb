@@ -30,6 +30,7 @@ async function run() {
         'WebView did not apply ' + theme);
     }
     const errors = [];
+    const upgradeVisualErrors = [];
     const touchEvents = [], actionDispatches = [];
     let upgradeCompletions = 0;
     page.setDefaultTimeout(12_000);
@@ -42,6 +43,7 @@ async function run() {
         const [act, phase] = text.slice(10).split(' ');
         if (phase === 'start' || phase === 'busy') actionDispatches.push({ act, phase });
         if (act === 'upgradeN' && phase === 'done') upgradeCompletions++;
+        if (act === 'upgradeN' && phase === 'visual-error') upgradeVisualErrors.push(text.slice(10));
         if (phase === 'error') errors.push(text.slice(10));
       }
       if (touchEvents.length > 30) touchEvents.shift();
@@ -243,6 +245,7 @@ async function run() {
       const target = await button(selector);
       if (!target) return;
       const before = levels(p), from = actionDispatches.length, times = [];
+      const completedBefore = upgradeCompletions;
       for (let i = 0; i < 5; i++) {
         const completed = upgradeCompletions;
         times.push(Date.now());
@@ -252,12 +255,14 @@ async function run() {
         await pause(Math.max(0, 150 - (Date.now() - times.at(-1))));
       }
       const after = levels(await panelState());
+      const completed = upgradeCompletions - completedBefore;
       const expected = { ...before, [target.id]: before[target.id] + 5 };
-      milestone.fiveUpgrades = times.length === 5 &&
+      milestone.fiveUpgrades = times.length === 5 && completed === 5 &&
         Object.keys(expected).length === Object.keys(after).length &&
         Object.keys(expected).every(id => expected[id] === after[id]);
-      log({ action: 'five upgrades at one point', id: target.id, before, after,
+      log({ action: 'five upgrades at one point', id: target.id, before, after, completed,
         intervalsMs: times.slice(1).map((ms, i) => ms - times[i]) });
+      console.log(`::notice::Fresh touch upgrade ×5 ${target.id}: ${before[target.id]} → ${after[target.id]}, done=${completed}`);
       check(milestone.fiveUpgrades, 'five taps at the same upgrade ×1 point raise only the same app by five');
       await checkActionDispatches(from, 'upgradeN', 'same-position five upgrades', 5);
     }
@@ -301,12 +306,16 @@ async function run() {
         } else if (kind === 'up' && !milestone.firstUpgrade) {
           const upPanel = await panelState(), prior = levels(upPanel);
           const from = actionDispatches.length;
-          if (await tapButton('#sheet-b [data-act=upgradeN][data-id]:not([data-id=""]):not([disabled])')) {
-            milestone.firstUpgrade = await waitFor(async () => {
-              const current = levels(await panelState());
-              return Object.keys(prior).some(id => current[id] > prior[id]);
-            }, 6_000);
-            check(milestone.firstUpgrade, 'individual upgrade changes app level');
+          const target = await button('#sheet-b [data-act=upgradeN][data-n="1"][data-id]:not([data-id=""]):not([disabled])');
+          if (target) {
+            const completedBefore = upgradeCompletions;
+            tap(target.px, target.py);
+            const finished = await waitFor(() => upgradeCompletions > completedBefore, 6_000, 25);
+            const level = levels(await panelState())[target.id];
+            milestone.firstUpgrade = finished && level === prior[target.id] + 1;
+            log({ action: 'first upgrade completion', id: target.id, before: prior[target.id], after: level, finished });
+            console.log(`::notice::Fresh touch upgrade ×1 ${target.id}: ${prior[target.id]} → ${level}, done=${finished}`);
+            check(milestone.firstUpgrade, 'first upgrade finishes and raises its app by one');
             await checkActionDispatches(from, 'upgradeN', 'individual upgrade');
           } else {
             if (upPanel.upgradeAll.canBuy) log({ action: 'cannot reach an affordable upgrade', screenFocus: focusStatus(), touchEvents: [...touchEvents] });
@@ -432,9 +441,11 @@ async function run() {
       await pause(1650);
     }
     snap('finish');
-    log({ milestone, actionChecks, failures, pageErrors: errors, runtimeMinutes: (Date.now() - started) / 60000 });
+    log({ milestone, actionChecks, failures, pageErrors: errors, upgradeVisualErrors, runtimeMinutes: (Date.now() - started) / 60000 });
     assert.deepEqual(errors, []);
     if (strict) {
+      console.log('::notice::Fresh touch upgrade visual errors: ' + upgradeVisualErrors.length);
+      assert.deepEqual(upgradeVisualErrors, [], 'upgrade visual errors');
       console.log('::notice::Fresh touch action dispatch audit ' + JSON.stringify(actionChecks));
       console.log('::notice::Fresh touch summary ' + JSON.stringify(milestone));
       assert.ok(milestone.guide && milestone.firstApp && milestone.firstUpgrade && milestone.bulkUpgrade && milestone.fiveUpgrades &&
