@@ -4303,7 +4303,9 @@ function touchControl(target) {
 }
 document.addEventListener('pointerdown', e => {
   scrimClickPending = false; // A new touch belongs to the control the player is now pressing.
-  if (e.isTrusted && e.pointerType === 'touch') {
+  // Older Android WebViews can leave pointerType empty even for a physical tap.
+  const touchInput = e.pointerType === 'touch' || (window.Game && e.pointerType === '');
+  if (e.isTrusted && touchInput) {
     const control = touchControl(e.target);
     touchPress = control ? { id: e.pointerId, control, x: e.clientX, y: e.clientY } : null;
   }

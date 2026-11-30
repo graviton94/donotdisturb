@@ -33,17 +33,25 @@ async function fixture(browser, scheme, perf = false, reducedMotion = 'no-prefer
   return { page, open, errors };
 }
 
-async function verifyLateClick(browser) {
+async function verifyLateClick(browser, legacyWebView = false) {
   const { page, errors } = await fixture(browser, 'light', false, 'no-preference', true);
   try {
     const goal = page.locator('#stage-goal.ready');
     await goal.waitFor();
     const { x, y, width, height } = await goal.boundingBox();
     const point = { x: x + width / 2, y: y + height / 2 };
-    await page.evaluate(() => {
+    await page.evaluate(legacyWebView => {
       window.goalClicks = [];
       document.getElementById('stage-goal').addEventListener('click', e => window.goalClicks.push(e.isTrusted));
-    });
+      if (legacyWebView) {
+        // Match the old Android pointerdown while keeping the real browser touch and development API.
+        window.addEventListener('pointerdown', e => {
+          Object.defineProperty(e, 'pointerType', { value: '' });
+          window.Game = { buzz() {} };
+        }, { capture: true, once: true });
+        window.addEventListener('pointerdown', () => { delete window.Game; }, { once: true });
+      }
+    }, legacyWebView);
     await page.touchscreen.tap(point.x, point.y);
     await page.waitForFunction(() => document.querySelector('#sheet.open')?.dataset.kind === 'shop');
     assert.deepEqual(await page.evaluate(() => window.goalClicks), [false]);
@@ -231,7 +239,10 @@ async function verifyDefaultBudget(browser) {
   const browser = await chromium.launch();
   try {
     if (process.env.REVIEW_PERF !== '1') {
-      if (!before) await verifyLateClick(browser);
+      if (!before) {
+        await verifyLateClick(browser);
+        await verifyLateClick(browser, true);
+      }
       for (const scheme of ['light', 'dark']) await exercise(browser, scheme);
     }
     if (!before && process.env.REVIEW_SHOTS_ONLY !== '1') {
