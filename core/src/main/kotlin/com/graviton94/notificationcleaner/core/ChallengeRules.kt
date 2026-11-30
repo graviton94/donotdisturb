@@ -45,6 +45,6 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, val target: Long) 
 
 /** UTC Monday shared with the Functions cutoff. Old boards keep their existing scores and rewards. */
 object ChallengeLeague {
-    private val l1From = java.time.LocalDate.of(2026, 12, 7).toEpochDay()
+    private val l1From = java.time.LocalDate.of(2026, 12, 14).toEpochDay()
     fun at(now: Long): String = if (dayOf(now) >= l1From) "L1" else "L0"
 }

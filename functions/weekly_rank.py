@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 import hashlib
 
-L1_FROM = date(2026, 12, 7)
+L1_FROM = date(2026, 12, 14)
 TITLE_IDS = frozenset({"quiet_keeper", "night_curator"})
 
 

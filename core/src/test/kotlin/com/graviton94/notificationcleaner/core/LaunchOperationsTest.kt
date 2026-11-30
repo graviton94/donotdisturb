@@ -83,6 +83,14 @@ class LaunchOperationsTest {
     }
 
     @Test
+    fun challengeLeagueSwitchesAtDecember14UtcBoundary() {
+        val start = LocalDate.of(2026, 12, 14).toEpochDay() * DAY_MS
+        assertEquals("L0", ChallengeLeague.at(start - 7 * DAY_MS))
+        assertEquals("L0", ChallengeLeague.at(start - 1))
+        assertEquals("L1", ChallengeLeague.at(start))
+    }
+
+    @Test
     fun seasonalCosmeticsRotateAndKeepArchivedOffers() {
         val start = LocalDate.of(2026, 12, 7).toEpochDay() * DAY_MS
         val s = engine.newGame(start, 12).withAccount { it.copy(pieces = 60) }

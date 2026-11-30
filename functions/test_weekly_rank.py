@@ -6,12 +6,13 @@ from weekly_rank import accept_attempt, board_for, rank_id, season_score
 
 class WeeklyLeagueTest(unittest.TestCase):
     def test_utc_cutover_and_iso_week_boundary(self):
-        self.assertEqual(board_for(date(2026, 12, 6)), "2026-W49-L0")
-        self.assertEqual(board_for(date(2026, 12, 7)), "2026-W50-L1")
+        self.assertEqual(board_for(date(2026, 12, 7)), "2026-W50-L0")
+        self.assertEqual(board_for(date(2026, 12, 13)), "2026-W50-L0")
+        self.assertEqual(board_for(date(2026, 12, 14)), "2026-W51-L1")
         self.assertEqual(board_for(date(2027, 1, 1)), "2026-W53-L1")
 
     def test_daily_best_and_duplicate_receipt(self):
-        monday = date(2026, 12, 7)
+        monday = date(2026, 12, 14)
         day = monday.toordinal()
         entries = accept_attempt({}, day, 1, 200)
         entries = accept_attempt(entries, day, 2, 450)
