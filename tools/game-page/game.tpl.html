@@ -915,7 +915,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #hud-detail,#acquisition{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:20px;visibility:hidden;z-index:84;opacity:0;pointer-events:none;background:#0c10205e;transition:opacity .18s}
 #hud-detail.on,#acquisition.on{visibility:visible;opacity:1;pointer-events:auto}
 .hud-help-card,.aq-card{position:relative;width:min(100%,350px);padding:24px;border-radius:26px;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 16px 45px #0004;text-align:center;font:500 14px/1.5 var(--font)}
-.hud-help-card h3{margin:4px 25px 10px}.hud-help-card p{text-wrap:balance}
+.hud-help-card h3{margin:4px 25px 10px}.en-plus{color:#34C759;font-weight:800}.hud-help-card p{text-wrap:balance}
 .hh-bar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--m-on-surface) 12%,transparent);overflow:hidden;margin:6px 4px 8px}.hh-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#FFD166,#FF9F40)}
 .hh-nums{display:flex;justify-content:center;align-items:baseline;gap:6px;margin-bottom:6px;white-space:nowrap}.hh-nums b{font:800 18px/1 var(--font)}.hh-nums span{font:600 13px/1 var(--font);color:var(--m-on-sv)}
 @supports not (color:color-mix(in srgb,red,blue)){.hh-bar{background:rgba(127,127,127,.2)}}.hud-help-card p,.speed-benefits p{margin:.45em 0;overflow-wrap:anywhere}
@@ -4060,7 +4060,7 @@ function renderPass(b) {
     const c = T[kind], v = passValue(kind), id = passId(kind), price = priceOf(id, c.won), krw = !STORE.prices[id] || /₩/.test(STORE.prices[id]);
     const art = `<div class="pz-art">${c.big ? `<b class="pz-big">${c.big}</b>` : ''}<img src="img/bm/pass-${c.art}.webp" onerror="this.onerror=null;${c.fb ? `this.src='${c.fb}'` : `this.remove()`}" alt=""></div>`;
     return `<div class="pz pz-${kind}">
-      <div class="pz-band">${kind === 'Ultra' ? perkImg('crown') : ''}${c.tag}</div>${c.active ? `<span class="pz-on">${$t('active')}${m.passDaysLeft != null ? ' · ' + $t('days_left_n', Math.max(1, m.passDaysLeft)) : ''}</span>` : ''}
+      <div class="pz-band">${kind === 'Ultra' ? perkImg('crown') : ''}${c.tag}</div>${c.active ? `<span class="pz-on">${$t('active')}${m.passDaysLeft != null ? ' · ' + $t(m.passExpiryEstimated ? 'days_left_about' : 'days_left_n', Math.max(1, m.passDaysLeft)) : ''}</span>` : ''}
       <div class="pz-head"><div class="pz-txt"><div class="pz-name">${c.name}</div><div class="pz-hook">${c.hook}</div>
         ${kind === 'month' ? `<div class="pz-x"><b>${$t('pv_up_to', xStr(v.valueX))}</b><span>${$t('value')}</span></div>` : ''}</div>${art}</div>
       <div class="pz-perks">${c.perks.map(([i, t]) => `<div>${perkImg(i)}<span>${t}</span></div>`).join('')}</div>
@@ -4820,8 +4820,10 @@ function closeQuickHelp() {
 }
 function updateEnergyChip() {
   if (!started || !S) return;
-  const node = $('stage-energy'), text = $t('swipe_energy_count', S.energy, S.energyCap);
-  if (node.textContent !== text) node.textContent = text;
+  // energy above the cap is power-bank charge: shown as its own green "+N" so the meter never reads 15/12
+  const node = $('stage-energy'), main = Math.min(S.energy, S.energyCap), extra = Math.max(0, S.energy - S.energyCap);
+  const html = $t('swipe_energy_count', main, S.energyCap) + (extra ? ` <b class="en-plus">+${extra}</b>` : '');
+  if (node.innerHTML !== html) node.innerHTML = html;
   node.hidden = !!chal;
 }
 function renderQuickHelp() {
@@ -4829,12 +4831,13 @@ function renderQuickHelp() {
   const st = S, panel = $('hud-detail');
   let title, body, action = '', ready = false, extra = '';
   if (detailKind === 'energy') {
-    const rate = Math.max(0, Math.ceil((st.chargeEveryMs || 0) / 1000));
-    const first = st.energy >= st.energyCap ? 0 : Math.max(0, Math.ceil((st.nextChargeAt - st.now) / 1000));
+    const sec = ms => { const v = Math.max(0, ms) / 1000; return v >= 10 || Number.isInteger(v) ? String(Math.ceil(v)) : v.toFixed(1); };
+    const rateMs = st.chargeEveryMs || 0, rate = sec(rateMs), extra = Math.max(0, st.energy - st.energyCap);
+    const firstMs = st.energy >= st.energyCap ? 0 : Math.max(0, st.nextChargeAt - st.now), first = sec(firstMs);
     const remaining = Math.max(0, st.energyCap - st.energy);
     const stock = P?.bm?.items?.find(i => i.id === 'Battery')?.tickets || 0;
-    title = $t('swipe_energy_count', st.energy, st.energyCap);
-    body = $t('energy_detail', rate, first, first + Math.max(0, remaining - 1) * rate, stock);
+    title = $t('swipe_energy_count', Math.min(st.energy, st.energyCap), st.energyCap) + (extra ? ` <b class="en-plus">+${extra}</b>` : '');
+    body = $t('energy_detail', rate, first, sec(firstMs + Math.max(0, remaining - 1) * rateMs), stock) + (extra ? `<br><b class="en-plus">${$t('energy_reserve', extra)}</b>` : '');
     action = $t('energy_use'); ready = stock > 0 && remaining > 0;
   } else if (detailKind === 'overload') {
     title = $t('overload') + ' ' + st.gauge + '%';
