@@ -21,6 +21,13 @@ const SHOTS = [  // key, theme, game state, how to reach the moment, when to tak
       await get('new?seed=5'); await get(state);
       const p = await b.newPage({ viewport: { width: 390, height: 693 }, deviceScaleFactor: 1080 / 390, colorScheme: theme });
       const errs = []; p.on('pageerror', e => errs.push(e.message));
+      // a returning player's screen: guides, first-visit notes and the early 'buy next app' chip are not part of a store shot
+      await p.addInitScript(() => {
+        localStorage.setItem('ftue', '9'); localStorage.setItem('ft0', '1'); localStorage.setItem('seen-shade', '1');
+        for (const k of ['deck', 'deck-cards', 'up', 'chal', 'cos', 'book']) localStorage.setItem('seen-sheet-' + k, '1');
+        for (const k of ['energy', 'overload', 'stack', 'spam', 'goal']) localStorage.setItem('learn-' + k, '1');
+        addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '#stage-goal,#ftue-next,#progress-notice{display:none!important}'; document.head.appendChild(st); });
+      });
       await p.clock.install(); await p.goto(`http://127.0.0.1:8765/index.html?notitle&auto=0&noftue&noattend&lang=${lang}`);
       for (let i = 0; i < 40; i++) { await p.clock.runFor(100); await p.waitForTimeout(10); }
       const now = await p.evaluate(() => Date.now()); await p.clock.pauseAt(now + 3000);
