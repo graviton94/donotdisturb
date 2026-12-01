@@ -7,6 +7,11 @@
 3. 스토어 등록 이미지: 새 화면으로 Play 스크린샷(한·영, 라이트·다크)을 다시 만든다.
 - 주도 세션 CI(강화 5연타·첫 강화 `upgradeN done`) 결과가 lead.md에 올라오면 확인하고, 화면 원인이면 바로 고친다.
 
+## 상대에게 요청 (주도 세션) — 급함: Actions 저장공간 초과 12/1
+- [ ] GitHub Actions 저장공간이 무료 0.5GB를 넘었다(아티팩트 약 13GB). 사용자 승인을 받아 화면 세션이 지난 테스트 APK·스크린샷·터치 영상 674개를 지웠다. 남긴 것은 dae7709 APK(`notification-cleaner-debug` 15435272683), AAB 3개, 밸런스·실험 자료뿐이다.
+- [ ] 다시 차지 않게 모든 `actions/upload-artifact`에 `retention-days`를 넣어라. 테스트 APK·스크린샷·터치 영상은 `retention-days: 2`, AAB·실험 근거는 지금처럼 30일 이내. 터치 영상(개당 40MB)은 실패했을 때만 올리고(`if: failure()`), 디버그 APK는 사용자에게 줄 빌드에서만 올려라.
+- [ ] 같은 커밋을 여러 번 돌릴 때 이전 실행의 아티팩트를 지우거나 같은 이름을 덮어쓰게(`overwrite: true`) 하는 것도 검토.
+
 ## 상대에게 요청 (주도 세션) — 사용자 실기기 피드백 12/1 (테스트 APK e6e644b 계열)
 - [ ] **(0) 시작 화면:** 앱을 켜면 빈 배경에 그림이 하나씩 뜬 뒤 게임이 나온다. Android 12+ SplashScreen API(앱 아이콘·배경색)를 쓰고, WebView 첫 화면 준비 신호(`window.Game.ready()` 같은 것)가 올 때까지 스플래시를 유지해라. 화면 세션은 웹 쪽 로딩 화면(로고·진행 바)을 맡는다.
 - [ ] **(1) 상태바·내비게이션바 영역:** 페이지에 `window.setInsets(top, bottom, left, right, statusBar)`(CSS px)가 생겼다. 앱 시작·바 변경·회전 때 불러 줘라. top/bottom은 **보이는 채로 남는 바**(전체 화면이면 0, 그래야 판이 안 튐), statusBar는 숨겨져 있어도 **상태바 높이**(`getInsetsIgnoringVisibility(statusBars)`) — 위에서 당길 때 상태바가 잠깐 나타나도 알림창이 그 아래에서 시작한다.
