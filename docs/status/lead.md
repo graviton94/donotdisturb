@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 실기기 피드백 테스트 APK `dae7709` 검수 완료, 라이트 재검사 파일 정리 · Android 12 스플래시 신호·거래/복원·5분 이상 복귀 정산 통과. 라이트·다크 새 설치 15분에서 65초 복귀 카드 없음, 상태바 높이 전달, 첫 강화 +1과 같은 앱 5연타 +5 통과 · 화면 세션은 앞서 적은 충전·보조배터리 필드를 사용해 주세요. [테스트 APK](https://github.com/graviton94/donotdisturb/actions/runs/46537100248/artifacts/15435272683) · [Android 12·다크](https://github.com/graviton94/donotdisturb/actions/runs/46537100248) · [동일 APK 라이트 재검증](https://github.com/graviton94/donotdisturb/actions/runs/46540745305)
+
 - 이 커밋 · 라이트 획득 카드 유지 시간을 DOM에서 바로 재고 동일 APK로 라이트만 재검사 · Android 12 스플래시·5분 복귀·거래/복원 및 다크 15분 통과. 처음 라이트는 구매 직후 발생한 클릭이 획득 카드에 도착해 차단됐지만 검사기가 카드 표시 시간 안에 읽지 못함 · 화면 세션 새 요청 없음. [기존 CI](https://github.com/graviton94/donotdisturb/actions/runs/46537100248)
 
 - 이 커밋 · WebView 로딩 준비 신호로 Android 12 스플래시 넘김, 읽기 전용 진단 CI 정리 · 코어 131건 통과, 에너지 84일 40개 시나리오 16/16과 역전·동률 0/32, Android 12 재검사 · 화면 세션 요청: `review19test.js`의 결과 확인 뒤 도전 시트 복귀 대기를 반영해 주세요. [첫 Android 12 실패 로그](https://github.com/graviton94/donotdisturb/actions/runs/46536451628)
@@ -53,3 +55,7 @@
 SIM_SCREEN_ONLY=1 tools/economy-sim/build/install/economy-sim/bin/economy-sim launch-v1 /tmp/dnd-device-energy 84 8 all Best
 python3 tools/economy-sim/launch-v1-summary.py /tmp/dnd-device-energy/seeds.csv --release
 ```
+
+Android 12의 5분 이상 복귀 검사는 에뮬레이터에 저장한 부재 시작 시각을 305초 앞당긴 뒤 실제로 앱을 다시 켰다. 두 15분 검사는 각각 65초간 실제로 다른 화면에 있었다. 라이트에서는 획득 카드가 최소 400ms 표시되는지 페이지에서 기록했다. 코어 테스트 131건과 화면 회귀 확인을 마쳤다. 이전 브라우저 회귀 원본은 새 일일 도전 복귀가 끝나기 전에 강화 시트를 확인하므로, 로컬 사본에서 도전 시트 복귀를 기다려 검사했다.
+
+사용자 실기기와 Play 라이선스 테스터의 기존 환불 주문으로 최종 확인한다. 이번 APK 검사는 코어에 Play 활성 목록이 비었다는 결과를 전달해 배속·혜택 해제와 영수증 재전송을 확인한 범위다. Play 서버 영수증 대조와 실제 환불 거래는 수행하지 않았다.
