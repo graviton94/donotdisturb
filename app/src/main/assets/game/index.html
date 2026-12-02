@@ -777,7 +777,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 
 /* piece exchange */
 #sheet .cos-hero{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,#8B5CF6 22%,var(--g-card)),var(--g-card));border:1px solid var(--g-line);margin-bottom:6px}
-#sheet .cos-hero .pz .pc{width:40px;height:40px}#sheet .cos-hero b{display:block;font:900 30px/1 var(--font)}#sheet .cos-hero .note{display:block;margin-top:4px}
+#sheet .cos-hero .pzi .pc{width:40px;height:40px}#sheet .cos-hero b{display:block;font:900 30px/1 var(--font)}#sheet .cos-hero .note{display:block;margin-top:4px}
 #sheet .cos-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 14px}
 #sheet .cos-i{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line);text-align:center;min-width:0}
 #sheet .cos-i>b{font:800 13.5px/1.2 var(--font)}#sheet .cos-i .mbtn{height:36px;width:100%;font-size:14px;gap:4px}#sheet .cos-i .mbtn .pc{width:18px;height:18px}
@@ -1030,8 +1030,9 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .reduce .aq-card{animation:none}
 .cb19-flecks{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;border-radius:13px;pointer-events:none}
 #sheet .cos-hero{gap:10px;padding-inline:14px}
-#sheet .cos-hero .pz{width:44px;height:44px;flex:none;display:grid;place-items:center}
-#sheet .cos-hero .pz .pc{width:48px;height:48px;margin:0}
+#sheet .cos-hero .pzi{width:44px;height:44px;flex:none;display:grid;place-items:center}
+#sheet .cos-hero .pzi .pc{width:44px;height:44px;margin:0}
+#sheet .cos-hero .cb19-balance{display:flex;align-items:center;gap:8px}#sheet .cos-hero .cb19-balance b{line-height:1}
 #sheet .cos-hero .cb19-balance{display:flex;gap:8px;align-items:center}
 #sheet .cos-hero .cb19-balance b{line-height:1;margin:0}
 </style>
@@ -3938,7 +3939,7 @@ function renderCos(b) {
   const where = cosmeticTab === 'season' && deck.length ? `<div class="h3">${$t('cb19_season', last)} <span class="note">· ${evLeft(Math.max(0, deck[0].endsAt - (P.state.now || Date.now())))}</span></div>` : '';
   const list = cosmeticTab === 'classic' ? COS_KINDS.map(k => {const v=deck.filter(c=>c.kind===k);return v.length?`<div class="h3">${COS_K[k]}</div><div class="cos-g">${v.map(card).join('')}</div>`:''}).join('')
     : (deck.length ? `<div class="cos-g">${deck.map(card).join('')}</div>` : `<div class="note">${$t('cb19_empty')}</div>`);
-  b.innerHTML = `<div class="cos-hero"><div><div class="cb19-balance"><span class="pz">${PIECE}</span><b>${cm.pieces}</b></div><span class="note">${$t('cos_hint')}</span></div></div>` + tabs
+  b.innerHTML = `<div class="cos-hero"><div><div class="cb19-balance"><span class="pzi">${PIECE}</span><b>${cm.pieces}</b></div><span class="note">${$t('cos_hint')}</span></div></div>` + tabs
     + (cosmeticTab !== 'classic' && deck.some(c=>!c.available) ? `<div class="g19-card note">${$t('cb19_unlock')}</div>` : '') + where + list;
   startCosClips(b, deck);
   b.querySelectorAll('[data-cbtab]').forEach(x => x.onclick = () => { cosmeticTab=x.dataset.cbtab; renderSheet(); });
@@ -4960,7 +4961,7 @@ function renderAch(b) {
 
 // ---------- 일일 도전: today's shared board, 60 seconds, best score ----------
 // pictograms: 꾸미기 조각 (puzzle piece) and the challenge key
-const PIECE = '<svg class="pc" viewBox="0.5 3.35 18 18"><defs><linearGradient id="pcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A2FF"/><stop offset="1" stop-color="#7B4DFF"/></linearGradient></defs><path d="M4 8h3.2a2.3 2.3 0 1 1 4.6 0H15v3.2a2.3 2.3 0 1 1 0 4.6V19H4v-3.4a2.3 2.3 0 1 0 0-4.4z" fill="url(#pcg)" stroke="rgba(0,0,0,.18)" stroke-width=".8"/><path d="M5.2 9.2h2.4" stroke="rgba(255,255,255,.6)" stroke-width="1.2" stroke-linecap="round"/></svg>';
+const PIECE = '<img class="pc" src="img/ui/piece.webp" alt="">';  // the delivered gem (v2-hud), same icon everywhere pieces show
 const KEY = '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12.4 12H21M18 12v3.4M15.4 12v2.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 const RANK_L1_FROM = Date.UTC(2026, 11, 14);
 const RANK_RULE = {
