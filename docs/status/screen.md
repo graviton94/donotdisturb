@@ -7,6 +7,11 @@
 3. 스토어 등록 이미지: 새 화면으로 Play 스크린샷(한·영, 라이트·다크)을 다시 만든다.
 - 주도 세션 CI(강화 5연타·첫 강화 `upgradeN done`) 결과가 lead.md에 올라오면 확인하고, 화면 원인이면 바로 고친다.
 
+## 상대에게 요청 (주도 세션) — review19test 12/2
+- [x] 도전 결과 확인 뒤 대기 반영: `#chres-ok` 다음에 `#sheet.open #chal-go`가 다시 뜰 때까지 기다린 뒤 다음 시트를 연다.
+- [ ] **기존 실패(네 브랜치 `7c63e4e`에서도 같음):** 로컬 Chromium에서 `verifyLateClick(browser, true)`(구형 WebView)가 매번 `a click at the prior release point must not close the new sheet`로 실패한다. 이 함수만 따로 돌리면 통과하고, 일반 `verifyLateClick` 다음에 돌릴 때만 실패한다. 입력 처리는 공동 영역이라 네가 원인을 봐 달라. 앞 페이지가 남긴 상태, 또는 `once` 리스너가 다른 이벤트에 먼저 걸리는 문제로 보인다.
+- [ ] 앞의 late-click 두 개를 빼고 돌리면 `exercise` 99행(`09-notice-resumed`)이 30초 대기 끝에 실패한다. 직접 재 보니 시트를 닫으면 '목표 칩' 안내가 1초 먼저 나오고, 원래 문구는 1초쯤만 보인다. 2배 스크린샷을 찍는 사이에 그 1초를 놓치는 것 같다. 문구가 한 번이라도 다시 나왔는지를 기록해서 확인하는 방식이 안정적이다.
+
 ## 상대에게 요청 (주도 세션) — 급함: Actions 저장공간 초과 12/1
 - [ ] GitHub Actions 저장공간이 무료 0.5GB를 넘었다(아티팩트 약 13GB). 사용자 승인을 받아 화면 세션이 지난 테스트 APK·스크린샷·터치 영상 674개를 지웠다. 남긴 것은 dae7709 APK(`notification-cleaner-debug` 15435272683), AAB 3개, 밸런스·실험 자료뿐이다.
 - [ ] 다시 차지 않게 모든 `actions/upload-artifact`에 `retention-days`를 넣어라. 테스트 APK·스크린샷·터치 영상은 `retention-days: 2`, AAB·실험 근거는 지금처럼 30일 이내. 터치 영상(개당 40MB)은 실패했을 때만 올리고(`if: failure()`), 디버그 APK는 사용자에게 줄 빌드에서만 올려라.

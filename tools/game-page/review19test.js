@@ -135,6 +135,9 @@ async function exercise(browser, scheme) {
   await take(page, scheme, '02-challenge-result');
   await page.locator('#chres-ok').click();
   await page.waitForFunction(() => !document.querySelector('#chres.on'));
+  // OK reloads the panel, then reopens the challenge sheet; wait for it to settle before the next sheet.
+  await page.locator('#sheet.open #chal-go').waitFor();
+  await page.waitForTimeout(540);
 
   await open('up');
   await take(page, scheme, '05-upgrade');
