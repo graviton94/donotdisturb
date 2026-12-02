@@ -32,7 +32,7 @@ enum class AdSlot(val label: String, val daily: Int) {
 enum class CreditItem(val label: String, val price: Long, val daily: Int) {
     Boost("수입 부스트 ×2", 40, 6),
     Warp("시간 도약", 80, 12),
-    Battery("보조배터리", 10, 20),
+    Battery("보조배터리", 10, 2),
     BackupBoost("백업 부스트 (다음 초기화 파일 ×2)", 150, 1),
     Overclock("오버클럭 1시간", 40, 24),
 }
@@ -417,7 +417,7 @@ class Shop(private val engine: Engine) {
             AdSlot.OfflineDouble -> grantP(counted, offerP, rules.adLevelCap)
             AdSlot.Boost -> boost(counted, now)
             AdSlot.Warp -> warp(counted)
-            AdSlot.Battery -> battery(counted)
+            AdSlot.Battery -> engine.addEnergy(counted, rules.batteryAdCells, now)
             AdSlot.CreditBox -> credit(counted, rules.adCredits)
             AdSlot.Overclock -> overclock(counted, now, 60)
             AdSlot.FreeUpgrade -> engine.bestApp(counted).let { id -> counted.copy(appLevels = counted.appLevels + (id to (counted.appLevels[id] ?: 1) + rules.freeUpgradeLevels)) }
@@ -445,7 +445,7 @@ class Shop(private val engine: Engine) {
     private fun apply(s: GameState, item: CreditItem, now: Long): GameState = when (item) {
         CreditItem.Boost -> boost(s, now)
         CreditItem.Warp -> warp(s)
-        CreditItem.Battery -> battery(s)
+        CreditItem.Battery -> engine.addEnergy(s, rules.powerBankCells, now, allowReserve = true)
         CreditItem.BackupBoost -> s.withAccount { it.copy(backupBoost = true) }
         CreditItem.Overclock -> overclock(s, now, 60)
     }
@@ -463,15 +463,11 @@ class Shop(private val engine: Engine) {
 
     private fun boost(s: GameState, now: Long) = s.withAccount { it.copy(boostUntil = maxOf(now, it.boostUntil) + rules.boostMinutes * 60_000L) }
 
-    /** 시간 도약: [RuleSet.warpMinutes] of auto-clean income now (the recent rate at the auto share, no offline penalty). */
+    /** 시간 도약: [RuleSet.warpMinutes] of passive income now (before offline efficiency). */
     fun warpQuote(s: GameState): IncomeReward =
-        IncomeRewards.quote(engine, s, rules.warpMinutes * rules.offlineAutoPermille, rules.adLevelCap)
+        IncomeRewards.quote(engine, s, rules.warpMinutes * rules.passiveYieldPermille, rules.adLevelCap)
 
     private fun warp(s: GameState) = grantP(s, warpQuote(s).paid, rules.adLevelCap)
-
-    /** 보조배터리: full battery plus an overcharge above the cap. */
-    private fun battery(s: GameState) =
-        s.copy(energy = engine.energyCap(s) + rules.batteryOvercharge, powerBankReserve = rules.batteryOvercharge, nextChargeAt = 0)
 
     /** P granted outside a swipe; the one-shot level cap still applies (과열 보호). */
     fun grantP(s: GameState, p: BigInteger, levelCap: Int): GameState {

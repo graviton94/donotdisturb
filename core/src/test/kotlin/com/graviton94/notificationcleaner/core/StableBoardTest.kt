@@ -25,25 +25,23 @@ class StableBoardTest {
     }
 
     @Test
-    fun expiryAndFinalPatternCannotLeavePairsAfterTheWave() {
+    fun expiryAndFinalPatternCannotLeavePairsAfterTheChain() {
         val e = Engine(RuleSet(fallMatchPermille = 1_000))
         val base = e.newGame(start, 11)
         val rows = listOf(app(10, "memo"), Row(11, RowKind.Event, event = EventCard.Otp, expireAt = 1),
             app(12, "memo"), app(13, "alarm"), app(14, "weather"), app(15, "alarm"), app(16, "weather"))
-        val s = base.copy(rows = rows, gauge = 100, pattern = listOf("weather", "weather", "weather"), nextId = 17)
+        val s = base.copy(rows = rows, feverGaugeBp = 10_000, pattern = listOf("weather", "weather", "weather"), nextId = 17)
         val result = assertNotNull(e.swipe(s, 14, start))
         val end = result.beats.filterIsInstance<Beat.ChainEnd>().single()
-        assertEquals(ChainEndReason.Wave, end.reason)
-        assertEquals(1, end.bursts)
-        assertTrue(result.beats.indexOfLast { it is Beat.Wave } < result.beats.indexOf(end))
-        assertTrue(result.beats.drop(result.beats.indexOf(end)).none { it is Beat.Burst || it is Beat.Wave })
-        stable(result.state, "wave/OTP/pattern")
+        assertTrue(end.bursts >= 1)
+        assertTrue(result.beats.drop(result.beats.indexOf(end)).none { it is Beat.Burst })
+        stable(result.state, "chain/OTP/pattern")
     }
 
     @Test
     fun oldSaveSettlesWithoutCreditAndEnablingMapsCannotLeavePairs() {
         val base = engine.newGame(start, 11)
-        val stopped = base.copy(rulesVersion = 4, energy = 8, gauge = 64, wallet = BigInteger.TEN,
+        val stopped = base.copy(rulesVersion = 4, energy = 8, feverGaugeBp = 6400, wallet = BigInteger.TEN,
             nextId = 21, nextChargeAt = start + 100_000,
             rows = listOf(app(18, "alarm"), app(19, "alarm"), Row(20, RowKind.Wild, count = 2, threshold = 2),
                 app(17, "weather"), Row(16, RowKind.Alert, alert = Alert.Storage)))
@@ -54,7 +52,7 @@ class StableBoardTest {
             assertEquals(stopped.wallet, loaded.wallet)
             assertEquals(stopped.runEarned, loaded.runEarned)
             assertEquals(stopped.energy, loaded.energy)
-            assertEquals(stopped.gauge, loaded.gauge)
+            assertEquals(stopped.feverGaugeBp, loaded.feverGaugeBp)
             assertEquals(stopped.swipes, loaded.swipes)
             assertEquals(stopped.rng, loaded.rng)
             assertEquals(stopped.rows.last(), loaded.rows.last())
@@ -71,7 +69,7 @@ class StableBoardTest {
     @Test
     fun mixedActionsNeverReturnAnUnresolvedPair() {
         var manual = 0
-        var auto = 0
+        var selected = 0
         var appliedSwipes = 0
         var offline = 0
         var reload = 0
@@ -91,15 +89,15 @@ class StableBoardTest {
                 assists = if (level == 7) emptyMap() else mapOf(Assist.Wild to 8, Assist.Board to 3))
             var now = start
             repeat(1_000) { step ->
-                now += 3_000
+                now += 60_000
                 when (random.nextInt(10)) {
                     in 0..6 -> {
-                        val isAuto = step % 3 == 0
-                        val actor = if (isAuto) Actor.Auto else Actor.Player
+                        val seekChain = step % 3 == 0
                         s = engine.tick(s, now)
-                        val id = if (isAuto) engine.autoTarget(s, now) else s.rows.random(random).id
-                        if (isAuto) auto++ else manual++
-                        val result = id?.let { engine.swipe(s, it, now, actor) }
+                        s = engine.startFever(s, now)
+                        val id = if (seekChain) engine.bestTarget(s, now) else s.rows.random(random).id
+                        if (seekChain) selected++ else manual++
+                        val result = id?.let { engine.swipe(s, it, now) }
                         if (result != null) {
                             appliedSwipes++
                             val swiped = result.beats.filterIsInstance<Beat.Swiped>().single().row
@@ -125,11 +123,11 @@ class StableBoardTest {
                 assertEquals(s.rows.size, s.rows.distinctBy(Row::id).size)
             }
         }
-        println("stable-board mix: manual=$manual auto=$auto appliedSwipes=$appliedSwipes offline=$offline reload=$reload " +
+        println("stable-board mix: manual=$manual selected=$selected appliedSwipes=$appliedSwipes offline=$offline reload=$reload " +
             "events=$eventRowsSwiped alerts=$alertRowsSwiped fallingWild=$wildSeen endings=$endings")
-        assertEquals(12_000, manual + auto + offline + reload)
+        assertEquals(12_000, manual + selected + offline + reload)
         assertTrue(appliedSwipes + offline + reload >= 10_000)
-        assertTrue(listOf(manual, auto, offline, reload, eventRowsSwiped, alertRowsSwiped, wildSeen).all { it > 0 })
-        assertTrue(endings.containsAll(listOf(ChainEndReason.Natural, ChainEndReason.Spam, ChainEndReason.Wave)))
+        assertTrue(listOf(manual, selected, offline, reload, eventRowsSwiped, alertRowsSwiped, wildSeen).all { it > 0 })
+        assertTrue(endings.containsAll(listOf(ChainEndReason.Natural, ChainEndReason.Spam)))
     }
 }

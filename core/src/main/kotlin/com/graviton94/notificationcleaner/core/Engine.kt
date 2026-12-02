@@ -98,9 +98,9 @@ data class GameState(
     /** The event deck: owned cards that appear on the board. */
     val equipped: List<EventCard> = emptyList(),
     val assists: Map<Assist, Int> = emptyMap(),
-    val gauge: Int = 0,
-    val feverGaugeBp: Int = gauge.coerceIn(0, 100) * 100,
+    val feverGaugeBp: Int = 0,
     val feverUntil: Long = 0,
+    val feverDurationAtStart: Long = 0,
     val feverMultAtStart: Int = 0,
     val energy: Int,
     val powerBankReserve: Int = 0,
@@ -113,10 +113,8 @@ data class GameState(
     val bestChain: Int = 0,
     val level: Int = 1,
     val swipes: Int = 0,
-    val nextOverloadAt: Long = 0,
     val nextMajorEventAt: Long = 0,
     val previousMajorEvent: String? = null,
-    val autoPausedUntil: Long = 0,
     val regionCleared: Map<Region, BigInteger> = emptyMap(),
     val categoryCleared: Map<Category, BigInteger> = emptyMap(),
     /** Apps queued to arrive next, in order (from @모두 공지). */
@@ -130,7 +128,6 @@ data class GameState(
     val pro: Set<String> = emptySet(),
     /** 앱스토어 세일: the next app bought costs half. */
     val saleNext: Boolean = false,
-    val lastSwipeAt: Long = 0,
     // Unique-effect state (docs/bible/15-unique-effects.md)
     /** 배다른민족: swipes left that cost no battery. */
     val freeSwipes: Int = 0,
@@ -163,8 +160,6 @@ data class GameState(
     val echoSwipes: Int = 0,
     /** 쿠빵: swipes left of the dawn-delivery ×2 after a night return. */
     val nightSwipes: Int = 0,
-    /** 우바: the next auto-clean waits 2 s less. */
-    val rideBoost: Boolean = false,
     /** 와이: stacks this run (+2% to social apps each, max 15). */
     val whyStacks: Int = 0,
     /** First-run price cohort locked at entry. Null is the default price. */
@@ -179,8 +174,7 @@ data class GameState(
 /** How a notification was cleared, for value effects. */
 data class EarnCtx(
     val direct: Boolean = false,
-    val wave: Boolean = false,
-    val auto: Boolean = false,
+    val fever: Boolean = false,
     /** 로빈훗훗: the swipe's gamble multiplier in ‰. */
     val gamblePermille: Int = 1_000,
     /** 핀트레스트: rows of this app on the board. */
@@ -193,7 +187,7 @@ data class EarnCtx(
 /** What happened, in order. The UI replays these; the state is already final. */
 data class BurstSynergy(val kind: String, val key: String, val percent: Int)
 
-enum class ChainEndReason { Natural, Spam, Wave, Cap }
+enum class ChainEndReason { Natural, Spam, Cap }
 
 sealed interface Beat {
     data class Swiped(val row: Row, val earned: BigInteger) : Beat
@@ -202,7 +196,6 @@ sealed interface Beat {
         val row: Row, val chain: Int, val earned: BigInteger,
         val valueApp: String, val synergy: BurstSynergy? = null, val effects: Set<String> = emptySet(),
     ) : Beat
-    data class Wave(val index: Int, val chain: Int, val cleared: BigInteger, val earned: BigInteger) : Beat
     data class Spawned(val row: Row) : Beat
     data class Spawn(val row: Row, val slot: Int, val chain: Int) : Beat
     data class ChainEnd(val reason: ChainEndReason, val chain: Int, val bursts: Int, val steps: Int) : Beat
@@ -216,10 +209,10 @@ data class SwipeOutcome(
     val state: GameState,
     val beats: List<Beat>,
     val earned: BigInteger,
-    /** Scoring chain number, including chain-number effects and overload waves. */
+    /** Scoring chain number, including chain-number effects. */
     val chain: Int,
     val cleared: BigInteger,
-    val overload: Boolean,
+    val fever: Boolean,
     /** P lost to the jackpot cap (RuleSet.swipeLevelCap). */
     val capped: BigInteger = ZERO,
     val liveEventExtra: BigInteger = ZERO,
@@ -228,8 +221,6 @@ data class SwipeOutcome(
 ) {
     val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased
 }
-
-enum class Actor { Player, Auto }
 
 /** SplitMix64. The whole state of the generator is one Long kept in GameState. */
 internal class Rng(var seed: Long) {
@@ -292,16 +283,18 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** Unique effects work only while the app is in the deck. */
     fun on(s: GameState, appId: String) = appId in s.active
 
-    fun energyCap(s: GameState) = rules.energyCap + 2 * s.backup.lv(BackupItem.Battery) + if (on(s, "grab")) 2 else 0
-    fun chargeMs(s: GameState, now: Long = Long.MIN_VALUE): Long = chargeMs(s, now, s.energy)
+    fun energyCap() = rules.energyCap
+    fun chargeMs() = rules.chargeMs
+    fun alertBatteryGain(s: GameState) = 2 + s.backup.lv(BackupItem.Battery).coerceIn(0, 5) / 2 +
+        if (on(s, "grab")) 1 else 0
 
-    private fun chargeMs(s: GameState, now: Long, cells: Int): Long {
-        val upgrade = s.backup.lv(BackupItem.Battery)
-        val nominal = rules.chargeMs - 200L * upgrade
-        val base = if (s.rows.any { it.alert == Alert.LowBattery }) nominal * 13 / 10 else nominal
-        val floor = if (cells <= 3) maxOf(rules.minChargeMs, rules.lowEnergyMinChargeMs - 100L * upgrade)
-            else rules.minChargeMs
-        return maxOf(base * 1_000 / speedPermille(s, now), minOf(base, floor))
+    fun addEnergy(s: GameState, amount: Int, now: Long, allowReserve: Boolean = false): GameState {
+        val current = tick(s, now)
+        val cap = energyCap()
+        val limit = if (allowReserve) Int.MAX_VALUE else maxOf(cap, current.energy)
+        val energy = (current.energy.toLong() + amount).coerceIn(0, limit.toLong()).toInt()
+        return current.copy(energy = energy, powerBankReserve = (energy - cap).coerceAtLeast(0),
+            nextChargeAt = if (energy >= cap) 0 else current.nextChargeAt)
     }
 
     /** [x] × [permille] / 1000 without overflowing: late-game backup files reach 10^16 and more. */
@@ -319,32 +312,22 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val sub = if (a.speedPass != null && now < a.speedPassUntil) a.speedPass.speedPermille.toLong() else 1_000L
         return maxOf(oc, sub)
     }
-    fun autoIntervalMs(s: GameState): Long {
-        val reductions = 300L * s.backup.lv(BackupItem.AutoClean) + 500L * s.backup.cloud.lv(CloudItem.CloudAuto) +
-            (if (on(s, "settings")) 300L else 0L) + (if (on(s, "ai")) 500L else 0L)
-        return (rules.autoIntervalMs - reductions).coerceAtLeast(500L)
-    }
     fun feverLevel(s: GameState) = s.backup.lv(BackupItem.Fever)
     fun feverDurationMs(s: GameState) = 10_000L + 200L * feverLevel(s)
     fun feverMultiplier(s: GameState) = 2_000 + 40 * feverLevel(s)
     fun feverActive(s: GameState, now: Long) = s.feverUntil > now
     fun startFever(s: GameState, now: Long): GameState {
         if (s.feverGaugeBp < 10_000 || feverActive(s, now)) return s
-        return s.copy(gauge = 0, feverGaugeBp = 0, feverUntil = now + feverDurationMs(s), feverMultAtStart = feverMultiplier(s))
+        val duration = feverDurationMs(s)
+        return s.copy(feverGaugeBp = 0, feverUntil = now + duration,
+            feverDurationAtStart = duration, feverMultAtStart = feverMultiplier(s))
     }
 
-    fun overloadDepth(s: GameState) = 1 + s.assist(Assist.Overload) + s.backup.lv(BackupItem.DeepOverload)
     fun rowCount(s: GameState) = minOf(
         rules.maxRows,
         rules.baseRows + maxOf(0, s.active.size - 4) / rules.appsPerExtraRow + s.assist(Assist.Board) + s.backup.lv(BackupItem.Board),
     ) - if (s.rows.any { it.alert == Alert.Storage }) 1 else 0  // 저장공간 부족 left on the board
 
-    /** 방해 금지 doubles auto speed while it runs. */
-    fun autoIntervalMs(s: GameState, now: Long): Long {
-        val interval = autoIntervalMs(s) - if (s.rideBoost) 2_000L else 0L
-        val dnd = if (now < s.dndUntil) 2 else 1
-        return (interval * 1_000 / (dnd * speedPermille(s, now))).coerceAtLeast(500L)
-    }
     fun sandwichPercent(s: GameState) = rules.sandwichPercent + rules.sandwichPerExtraApp * maxOf(0, s.active.size - 4) +
         rules.sandwichPerAssist * s.assist(Assist.Sandwich) + 2 * s.backup.lv(BackupItem.Sandwich) + if (on(s, "feed")) 10 else 0
     fun wildPercent(s: GameState) = rules.wildPerAssist * s.assist(Assist.Wild) + s.backup.lv(BackupItem.Wild)
@@ -445,11 +428,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             chainNum, effectPermille(s, app, count, chain, ctx), premium)
     }
 
+    fun manualP(value: BigInteger): BigInteger =
+        value * BigInteger.valueOf(rules.manualIncomePermille.toLong()) / BigInteger.valueOf(1_000)
+
     /** P per minute at a common reference of 20 single-notification clears. */
     fun appIncomePerMinute(s: GameState, appId: String): BigInteger {
         val base = valueBase(s, Catalog.app(appId))
-        return base.first * BigInteger.valueOf(20L * rules.premiumPermille(s.account.stars(appId))) /
+        val rate = base.first * BigInteger.valueOf(rules.referenceClearsPerMinute * rules.premiumPermille(s.account.stars(appId))) /
             (base.second * BigInteger.valueOf(1_000))
+        return manualP(rate)
     }
 
     /** Difference between the exact rounded values before and after one app rank, holding the deck fixed. */
@@ -494,16 +481,16 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         fun countCategory(category: Category, excludingSelf: Boolean = false) =
             s.active.count { (!excludingSelf || it != id) && Catalog.app(it).category == category }
         if (id == "memo" && ctx.direct) times(2_000)
-        if (id == "calc" && on(s, id) && chain > 0 && chain % 2 == 0 && !ctx.wave) times(1_500)
+        if (id == "calc" && on(s, id) && chain > 0 && chain % 2 == 0) times(1_500)
         if (id == "pin" && ctx.pile >= 3) times(1_200)
         if (id == "contacts") times(1_000L + 150L * countCategory(Category.Social, excludingSelf = true))
         if (id == "photo") times(1_000L + 150L * countCategory(Category.Media, excludingSelf = true))
         if (id == "career") times(1_000L + 100L * s.active.map { Catalog.app(it).category }.distinct().count { it != app.category })
         if (on(s, "jobs") && app.category == Category.Work && countCategory(Category.Work) >= 3) times(1_200, "jobs")
-        if (id == "joox" && ctx.wave) times(1_500)
-        if (id == "beat" && ctx.auto && chain > 0 && !ctx.wave) times(1_300)
+        if (id == "joox" && ctx.fever) times(1_500)
+        if (id == "beat" && ctx.fever && chain > 0) times(1_300)
         if (id == "mail" && chain >= 2) times(1_500)
-        if (id == "robin" && chain > 0 && !ctx.wave) times(ctx.gamblePermille.toLong())
+        if (id == "robin" && chain > 0) times(ctx.gamblePermille.toLong())
         if (on(s, "portal") && s.trend == app.category) times(2_000, "portal")
         if (id == "duo") times(1_000L + 20L * minOf(30, s.backup.cloud.account.streak))  // 듀오링구: login streak
         if (on(s, "why") && app.category == Category.Social) times(1_000L + 20L * s.whyStacks, "why")  // 와이
@@ -529,7 +516,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val s = GameState(
             rulesVersion = rules.version, rows = rows,
             appLevels = (Catalog.starter + remembered).associateWith { 1 }, active = Catalog.starter,
-            energy = rules.energyCap + 2 * backup.lv(BackupItem.Battery),
+            energy = energyCap(),
             wallet = BigInteger.valueOf(1_250L * backup.lv(BackupItem.StartFunds)),
             rng = seed, nextId = rows.size + 1L, backup = backup,
             openingUpgradeScalePermille = tuning.openingUpgradeScalePermille.takeIf { firstRun(backup) && it != 1_000 },
@@ -540,7 +527,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (funds == 0) return next
         // Seed money has no recent swipes yet. Use the starting deck's representative direct P.
         val startingClear = next.active.map { earn(next, it, BigInteger.TWO, 0, EarnCtx(direct = true)) }.sorted()
-        val rate = startingClear[startingClear.size / 2] * BigInteger.valueOf(60_000 / chargeMs(next, now))
+        val rate = startingClear[startingClear.size / 2] * BigInteger.valueOf(rules.referenceClearsPerMinute.toLong())
         return next.copy(wallet = rate * BigInteger.valueOf(funds.toLong() * 2))
     }
 
@@ -564,7 +551,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             cloud = s.backup.cloud.let { c -> if (paid.signum() > 0 && Catalog.packs.isNotEmpty()) c.copy(packResets = c.packResets + 1) else c }
                 .let { c -> c.copy(account = s.rememberCollection().account.copy(backupBoost = false)) },
         )).copy(
-            nextOverloadAt = s.nextOverloadAt, nextMajorEventAt = s.nextMajorEventAt,
+            nextMajorEventAt = s.nextMajorEventAt,
             previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
             cycleActiveMs = s.cycleActiveMs,
         )
@@ -651,7 +638,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return newGame(now, s.rng, Backup(bestLevel = maxOf(s.backup.bestLevel, s.level), cloud = cloud,
             legacyAppUnlockLevel = legacyAppUnlockLevel(s)))
             .copy(
-                nextOverloadAt = s.nextOverloadAt, nextMajorEventAt = s.nextMajorEventAt,
+                nextMajorEventAt = s.nextMajorEventAt,
                 previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
             )
     }
@@ -688,15 +675,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** Battery recharge up to [now]. */
     fun tick(input: GameState, now: Long): GameState {
         val s = restoreBoard(input)
-        val cap = energyCap(s)
+        val cap = energyCap()
         if (s.energy >= cap) return if (s.nextChargeAt == 0L) s else s.copy(nextChargeAt = 0)
-        if (s.nextChargeAt == 0L) return s.copy(nextChargeAt = now + chargeMs(s, now))
+        if (s.nextChargeAt == 0L) return s.copy(nextChargeAt = now + chargeMs())
         if (now < s.nextChargeAt) return s
         var energy = s.energy
         var at = s.nextChargeAt
         while (now >= at) {
             if (++energy == cap) return s.copy(energy = energy, nextChargeAt = 0)
-            at += chargeMs(s, now, energy)
+            at += chargeMs()
         }
         return s.copy(energy = energy, nextChargeAt = at)
     }
@@ -793,15 +780,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return if (rows === s.rows) s else s.copy(rows = rows)
     }
 
-    fun swipe(input: GameState, rowId: Long, now: Long, actor: Actor = Actor.Player, visuals: Boolean = false): SwipeOutcome? =
-        swipe(input, rowId, now, actor, preview = false, visuals = visuals)
+    fun swipe(input: GameState, rowId: Long, now: Long, visuals: Boolean = false): SwipeOutcome? =
+        swipe(input, rowId, now, preview = false, visuals = visuals)
 
-    private fun swipe(input: GameState, rowId: Long, now: Long, actor: Actor, preview: Boolean, visuals: Boolean = false): SwipeOutcome? {
+    private fun swipe(input: GameState, rowId: Long, now: Long, preview: Boolean, visuals: Boolean = false): SwipeOutcome? {
         val state = tick(input, now)
-        val auto = actor == Actor.Auto
-        val fever = !auto && feverActive(state, now)
-        if (state.energy <= 0 && !fever) return null
-        if (actor == Actor.Auto && now < state.autoPausedUntil) return null
+        val fever = feverActive(state, now)
+        if (state.energy <= 0 && state.freeSwipes <= 0 && !fever) return null
         val index = state.rows.indexOfFirst { it.id == rowId }
         if (index < 0) return null
 
@@ -815,7 +800,6 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var chain = 0
         var merges = 0
         var igniterBp = 0
-        var pausedUntil = state.autoPausedUntil
         var pattern = state.pattern
         val regionAdd = mutableMapOf<Region, BigInteger>()
         val categoryAdd = mutableMapOf<Category, BigInteger>()
@@ -823,7 +807,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var crashBoost = state.crashBoost
         var drillUntil = state.drillUntil
         var drillTaps = state.drillTaps
-        var freeSwipes = maxOf(0, state.freeSwipes - if (state.freeSwipes > 0) 1 else 0)
+        var freeSwipes = if (fever) state.freeSwipes else (state.freeSwipes - 1).coerceAtLeast(0)
         val usesBattery = !fever && state.freeSwipes <= 0
         // 로빈훗훗: one gamble roll per swipe, ×0.5 to ×3 (mean about ×1.4). Hashed from the state so effects never
         // shift the board's random sequence for decks without the app.
@@ -831,8 +815,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val rollStep = Math.floorMod(roll, 2_501L).toInt()
         val gamble = if (rollStep < 1_500) 500 + rollStep * 800 / 1_500 else 1_300 + (rollStep - 1_500) * 1_700 / 1_000
         fun pileOf(app: String?) = rows.count { it.app == app }
-        fun ctx(wave: Boolean = false, direct: Boolean = false, app: String? = null, effects: MutableSet<String>? = null) =
-            EarnCtx(direct = direct, wave = wave, auto = auto, gamblePermille = gamble, pile = pileOf(app),
+        fun ctx(direct: Boolean = false, app: String? = null, effects: MutableSet<String>? = null) =
+            EarnCtx(direct = direct, fever = fever, gamblePermille = gamble, pile = pileOf(app),
                 boosted = now < state.backup.cloud.account.boostUntil, effects = effects)
 
         fun track(row: Row, n: BigInteger) {
@@ -846,14 +830,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             removed.event == EventCard.Firmware) when (removed.kind) {
             RowKind.App, RowKind.Wild -> {
                 val n = BigInteger.valueOf(removed.count.toLong())
-                val e = earn(state, valueApp(state, removed), n, 0, ctx(direct = !auto, app = removed.app))
+                val e = manualP(earn(state, valueApp(state, removed), n, 0, ctx(direct = true, app = removed.app)))
                 earned += e
                 cleared += n
                 track(removed, n)
                 beats += Beat.Swiped(removed, e)
             }
             RowKind.Call -> {
-                pausedUntil = 0
                 if (on(state, "phone")) energyGain += 2  // 전화: answering recharges
                 val e = if (on(state, "meet")) IncomeRewards.amount(state, 1_000) else ZERO  // 주움: joining the call pays a minute of income
                 earned += e
@@ -862,7 +845,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             RowKind.Spam -> beats += Beat.Swiped(removed, ZERO)
             RowKind.Alert -> {
                 when (removed.alert!!) {
-                    Alert.LowBattery -> energyGain += 4  // 절전 모드
+                    Alert.LowBattery -> energyGain += alertBatteryGain(state)
                     Alert.Storage -> {}
                     Alert.Crash -> crashBoost = removed.app
                 }
@@ -941,11 +924,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
             return null
         }
-        // When falling is disabled, keep the old collapse and wave ordering for backtests.
+        // When falling is disabled, keep the old collapse ordering for backtests.
         val bursts = mutableListOf<Row>()
         val burstEffects = if (visuals) mutableListOf<MutableSet<String>>() else null
         var pendingChainEffect = false
-        var rideBoost = state.rideBoost && !auto  // the boosted auto-clean uses it up
         var whyStacks = state.whyStacks
         val bestTier = bestTier(s)
         var pivot = index
@@ -1005,7 +987,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 if (matched) effects?.add("match")
                 if (taxiPulled) effects?.add("ctaxi")
                 if (pendingChainEffect) effects?.add("music")
-                val e = earn(s, burstApp, n, chain + chainBonus, ctx(app = burstApp, effects = effects))
+                val e = manualP(earn(s, burstApp, n, chain + chainBonus, ctx(app = burstApp, effects = effects)))
                 earned += e
                 cleared += n
                 track(merged, n)
@@ -1038,7 +1020,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     ?.let { rows[pivot] = it.copy(count = it.count + 1); fired() }
                 "reddit" -> for (i in rows.indices) rows[i].app?.takeIf { it != "reddit" && Catalog.app(it).category == Category.Social }
                     ?.let { rows[i] = rows[i].copy(count = rows[i].count + 1); fired() }
-                "pay" -> { energyGain++; if (state.energy - (if (usesBattery) 1 else 0) + energyGain <= energyCap(s)) fired() }
+                "pay" -> { energyGain++; if (state.energy - (if (usesBattery) 1 else 0) + energyGain <= energyCap()) fired() }
                 "food" -> { if (freeSwipes < 3) fired(); freeSwipes = 3 }
                 "zalo" -> { igniterBp += 2 * s.active.count { Catalog.app(it).region == Region.SoutheastAsia }; fired() }
                 "line" -> { igniterBp += 2 * s.active.count { Catalog.app(it).region == Region.Asia }; fired() }
@@ -1054,7 +1036,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 }
                 // phase 2: 25% copies by hash roll, so the board's random sequence is untouched
                 "lazada", "dance" -> if (Math.floorMod(mix(roll xor (chain * 7919L)), 4L) == 0L) { pattern = pattern + burstApp; fired() }
-                "ride" -> if (merged.count >= 4 && !rideBoost) { rideBoost = true; fired() }
+                "ride" -> if (merged.count >= 4) { igniterBp += 10; fired() }
+                "edit" -> if (fever) {
+                    for (i in rows.indices) if (rows[i].app == "edit") rows[i] = rows[i].copy(count = rows[i].count + 1)
+                    fired()
+                }
                 "why" -> if (whyStacks < 15) { whyStacks++; fired() }
             }
             if (falling) {
@@ -1074,8 +1060,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
         if (preview) return SwipeOutcome(state, beats, ZERO, chain, ZERO, false, ZERO)
         if (falling && physicalBursts > 0) beats += Beat.ChainEnd(stop, chain, physicalBursts, steps)
-        val gaugeGain = if (usesBattery && !auto) {
-            165 + 10 * merges.coerceAtMost(2) + 20 * physicalBursts.coerceAtMost(2) + igniterBp.coerceAtMost(30)
+        val gaugeGain = if (usesBattery) {
+            val chainBoost = if (physicalBursts > 0) 3 * s.assist(Assist.Overload) + 5 * s.backup.lv(BackupItem.DeepOverload) else 0
+            val deckBoost = if (merges > 0) listOf("search", "settings", "ai").count { on(s, it) } * 5 else 0
+            (165 + 10 * merges.coerceAtMost(2) + 20 * physicalBursts.coerceAtMost(2) +
+                                (igniterBp + chainBoost + deckBoost).coerceAtMost(30)).coerceAtMost(216)
         } else 0
         if (chain >= 2 && on(s, "camera")) rows.filter { it.kind == RowKind.App }.takeIf { it.isNotEmpty() }
             ?.let { apps ->
@@ -1119,13 +1108,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         // 메이버: a new trending category every 10 swipes.
         val trend = if (on(s, "portal") && s.swipes % 10 == 0) Category.entries[Math.floorMod(mix(roll), Category.entries.size.toLong()).toInt()] else s.trend
 
-        if (auto && rules.autoSwipePermille != 1_000)
-            earned = earned * BigInteger.valueOf(rules.autoSwipePermille.toLong()) / BigInteger.valueOf(1_000)
         val baselineIncome = earned
-        if (!auto && s.level >= rules.lateDirectIncomeFrom)
+        val speedBonus = minOf(2_000L, speedPermille(s, now) - 1_000L) * rules.activeSpeedIncomePermille / 1_000
+        if (speedBonus > 0) earned = earned * BigInteger.valueOf(1_000 + speedBonus) / BigInteger.valueOf(1_000)
+        if (s.level >= rules.lateDirectIncomeFrom)
             earned = earned * BigInteger.valueOf(rules.lateDirectIncomePermille.toLong()) / BigInteger.valueOf(1_000)
         val beforeEvent = earned
-        val event = if (auto) null else tuning.eventAt(now)?.event
+        val event = tuning.eventAt(now)?.event
         var eventReserve = ZERO
         if (event != null && event.qualifies(s.active, bursts, removed)) {
             if (event.rewardMilliMinutes == 0) {
@@ -1149,17 +1138,17 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val level = maxOf(s.level, rules.levelFor(runEarned, s.backup.lv(BackupItem.FastBoot)))
         for (l in s.level + 1..level) beats += Beat.LevelUp(l)
 
-        val cap = energyCap(s)
-        val dt = (if (s.lastSwipeAt == 0L) chargeMs(s) else now - s.lastSwipeAt).coerceIn(chargeMs(s, now), 60_000L)
-        val energy = minOf(cap + state.powerBankReserve, state.energy - (if (usesBattery) 1 else 0) + energyGain)
+        val cap = energyCap()
+        val left = state.energy - if (usesBattery) 1 else 0
+        val energy = if (left < cap) minOf(cap, left + energyGain) else left
         val rateWindow = rules.recentIncomeWindow.toLong()
         val rateIncome = baselineIncome.min(room)
         // Continuous manual play only. A 12-second gap starts a new measurement segment.
-        val activeMs = if (!auto && !preview && longEconomy(s) && s.lastActiveSwipeAt >= 0)
+        val activeMs = if (longEconomy(s) && s.lastActiveSwipeAt >= 0)
             (now - s.lastActiveSwipeAt).takeIf { it in 1..12_000L } ?: 0L else 0L
         var next = s.copy(
             runActiveMs = if (activeMs > 0) s.runActiveMs + activeMs else s.runActiveMs,
-            lastActiveSwipeAt = if (!auto && !preview && longEconomy(s)) now else s.lastActiveSwipeAt,
+            lastActiveSwipeAt = if (longEconomy(s)) now else s.lastActiveSwipeAt,
             cycleActiveMs = s.cycleActiveMs + activeMs,
             rows = rows,
             feverGaugeBp = (state.feverGaugeBp + gaugeGain).coerceAtMost(10_000),
@@ -1167,7 +1156,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             energy = energy,
             powerBankReserve = (energy - cap).coerceAtLeast(0),
             // Any swipe below a full battery keeps a charge scheduled, even if the cap grew meanwhile.
-            nextChargeAt = if (state.nextChargeAt == 0L) now + chargeMs(s, now) else state.nextChargeAt,
+            nextChargeAt = when {
+                energy >= cap -> 0
+                state.nextChargeAt > 0 -> state.nextChargeAt
+                else -> now + chargeMs()
+            },
             wallet = s.wallet + earned,
             runEarned = runEarned,
             lastEarned = earned,
@@ -1175,19 +1168,21 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             bestChain = maxOf(s.bestChain, chain),
             level = level,
             swipes = s.swipes + 1,
-            autoPausedUntil = pausedUntil,
             pattern = pattern,
             nextId = nextId,
             regionCleared = s.regionCleared.toMutableMap().also { m -> regionAdd.forEach { (k, v) -> m.merge(k, v, BigInteger::add) } },
             categoryCleared = s.categoryCleared.toMutableMap().also { m -> categoryAdd.forEach { (k, v) -> m.merge(k, v, BigInteger::add) } },
             rng = rng.seed,
-            // 수입 부스트 is left out of the rate, so offline settlement and 시간 도약 don't inherit it.
-            earnRate = (s.earnRate * BigInteger.valueOf(rateWindow - 1) + (if (now < s.backup.cloud.account.boostUntil) rateIncome * BigInteger.valueOf(1_000) / BigInteger.valueOf(rules.boostPermille.toLong()) else rateIncome) * BigInteger.valueOf(60_000 / dt)) / BigInteger.valueOf(rateWindow),
-            lastSwipeAt = now,
+            // Ignore fever swipes and normalize the timed income boost out of the measured manual rate.
+            earnRate = if (fever) s.earnRate else {
+                val neutral = if (now < s.account.boostUntil) rateIncome * BigInteger.valueOf(1_000) /
+                    BigInteger.valueOf(rules.boostPermille.toLong()) else rateIncome
+                (s.earnRate * BigInteger.valueOf(rateWindow - 1) +
+                    neutral * BigInteger.valueOf(rules.referenceClearsPerMinute.toLong())) / BigInteger.valueOf(rateWindow)
+            },
             lastBurstP = lastBurstP,
             echoSwipes = echoSwipes,
             nightSwipes = nightSwipes,
-            rideBoost = rideBoost,
             whyStacks = whyStacks,
             freeSwipes = freeSwipes,
             boostNext = boostNext,
@@ -1201,7 +1196,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         )
         val staged = if (!preview && rules.growthReservePermille > 0 && veteran(s) && GrowthProgress.active(s, now)) {
             val previous = s.account.growthReserve
-            val releases = !auto && today > s.account.growthReserveDay
+            val releases = today > s.account.growthReserveDay
             val paid = if (releases) previous / BigInteger.valueOf(5) else ZERO
             val held = beforeEvent.min(earned) * BigInteger.valueOf(rules.growthReservePermille.toLong()) / BigInteger.valueOf(1_000)
             if (held.signum() > 0 || releases || eventReserve.signum() > 0) {
@@ -1213,7 +1208,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         } else ZERO to ZERO
         next = fillDeck(next)
         next = refill(next, now, beats)
-        return SwipeOutcome(next, beats, earned, chain, cleared, false, capped,
+        return SwipeOutcome(next, beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second)
     }
 
@@ -1232,7 +1227,6 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val surviving = state.rows.filterNot { it.kind == RowKind.Event && it.expireAt in 1..n }
         val rows = quietRows(state, surviving).toMutableList()
         var id = state.nextId
-        var pausedUntil = state.autoPausedUntil
         val pattern = state.pattern.toMutableList()
 
         // Spam copies itself only while the board holds fewer than spamMax: otherwise young copies keep every refill spam
@@ -1271,7 +1265,6 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 call && majorAllowed("call") -> {
                     call = false
                     majorSpawned("call")
-                    pausedUntil = now + rules.callPauseMs / (if (on(state, "secret")) 2 else 1)
                     Row(id++, RowKind.Call)
                 }
                 spam -> { spam = false; Row(id++, RowKind.Spam, copyAt = n + rules.spamCopyAfterSwipes) }
@@ -1299,7 +1292,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             rows.add(0, arrival)
             beats += Beat.Spawned(arrival)
         }
-        return state.copy(rows = rows, rng = rng.seed, nextId = id, autoPausedUntil = pausedUntil, pattern = pattern, birthdayDay = birthdayDay,
+        return state.copy(rows = rows, rng = rng.seed, nextId = id, pattern = pattern, birthdayDay = birthdayDay,
             nextMajorEventAt = nextMajor, previousMajorEvent = previousMajor)
     }
 
@@ -1375,7 +1368,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val ordinaryPercent = offlinePercent(s)
         val extraPercent = offlineEventDelta(s, now)
         val pct = BigInteger.valueOf((ordinaryPercent + extraPercent).toLong())
-        val income = s.earnRate * minutes * pct * BigInteger.valueOf(rules.offlineAutoPermille.toLong())
+        val income = s.earnRate * minutes * pct * BigInteger.valueOf(rules.passiveYieldPermille.toLong())
         val bonus = offlineBonus(s, now)
         val cap = jackpotRoom(s, (rules.offlineLevelCap * sub / 1_000).toInt())
         val basePaid = (income / BigInteger.valueOf(100_000)).min(cap)
@@ -1385,11 +1378,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val p = offered.min(cap)
         val runEarned = s.runEarned + p
         val level = maxOf(s.level, rules.levelFor(runEarned, s.backup.lv(BackupItem.FastBoot)))
-        val next = fillDeck(tick(s, now).copy(wallet = s.wallet + p, runEarned = runEarned, level = level, lastSwipeAt = 0,
+        val next = fillDeck(tick(s, now).copy(wallet = s.wallet + p, runEarned = runEarned, level = level,
             returnBurst = true, returnSwipes = 3, nightSwipes = if (Math.floorMod(now / 3_600_000L + 9, 24L) !in 7..21) 3 else 0))  // KST 22~7시
         val extra = if (extraPercent == 0) ZERO else {
             val ordinaryIncome = s.earnRate * minutes * BigInteger.valueOf(ordinaryPercent.toLong()) *
-                BigInteger.valueOf(rules.offlineAutoPermille.toLong())
+                BigInteger.valueOf(rules.passiveYieldPermille.toLong())
             val ordinaryPaid = (ordinaryIncome * BigInteger.valueOf(multiplier.toLong()) /
                 BigInteger.valueOf(100_000_000)).min(cap)
             p - ordinaryPaid
@@ -1406,39 +1399,17 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         a != null && b != null && canMerge(s, a, b)
     }.map { s.rows[it] }
 
-    /**
-     * Auto-clean is deliberately simple: the lowest row that makes a merge, else an event card, else spam,
-     * else the bottom row. From AutoClean backup level 5 it looks one move ahead like [bestTarget].
-     */
-    fun autoTarget(s: GameState, now: Long): Long? {
-        if (on(s, "ai")) return bestTwoStepTarget(s, now)
-        if (s.backup.lv(BackupItem.AutoClean) >= rules.smartAutoLevel || on(s, "search")) return bestTarget(s, now)
-        return mergeTargets(s).lastOrNull()?.id
-            ?: s.rows.lastOrNull { it.kind == RowKind.Event }?.id
-            ?: s.rows.lastOrNull { it.kind == RowKind.Spam }?.id
-            ?: s.rows.lastOrNull()?.id
-    }
-
-    private fun bestTwoStepTarget(s: GameState, now: Long): Long? {
-        val candidates = mergeTargets(s)
-        if (candidates.size < 2) return bestTarget(s, now)
-        // Only forecast genuine merge targets. Each simulated move works on an independent copy of the RNG and board.
-        return candidates.mapNotNull { row ->
-            val first = swipe(s, row.id, now, Actor.Auto) ?: return@mapNotNull null
-            val nextAt = now + autoIntervalMs(first.state, now)
-            val next = bestTarget(first.state, nextAt)?.let { swipe(first.state, it, nextAt, Actor.Auto, preview = true) }
-            row.id to (first.chain + (next?.chain ?: 0))
-        }.maxByOrNull { it.second }?.first ?: bestTarget(s, now)
-    }
+    fun tutorialTarget(s: GameState, now: Long): Long? =
+        mergeTargets(s).lastOrNull()?.id ?: bestTarget(s, now)
 
     /**
      * Reference "good player" for simulators: tries every row and keeps the best immediate result
-     * (chain, overload, merges, then event cards and spam). Ties go to the lower row.
+     * (chain, merges, then event cards and spam). Ties go to the lower row.
      */
     fun bestTarget(s: GameState, now: Long): Long? {
         val state = tick(s, now)
         val fever = feverActive(state, now)
-        if (state.energy <= 0 && !fever) return null
+        if (state.energy <= 0 && state.freeSwipes <= 0 && !fever) return null
         var best: Long? = null
         var bestKey = -1L
         val rows = state.rows
@@ -1446,12 +1417,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val before = rows.getOrNull(i - 1)
             val after = rows.getOrNull(i + 1)
             val o = if (before != null && after != null && canMerge(state, before, after))
-                swipe(state, row.id, now, Actor.Player, preview = true) else null
+                swipe(state, row.id, now, preview = true) else null
             val chain = o?.chain ?: 0
-            val overload = if (o?.overload == true) 1 else 0
             val merges = o?.beats?.count { it is Beat.Merged } ?: 0
             val kind = when (row.kind) { RowKind.Event -> 2; RowKind.Spam -> 1; else -> 0 }
-            val key = ((chain * 2L + overload) * (rows.size + 1) + merges) * 3 + kind
+            val key = (chain.toLong() * (rows.size + 1) + merges) * 3 + kind
             if (key >= bestKey) { best = row.id; bestKey = key }
         }
         return best
@@ -1629,10 +1599,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return s.copy(wallet = s.wallet - price, assists = s.assists + (a to owned + 1))
     }
 
+    fun canSetDeck(s: GameState, apps: List<String>): Boolean =
+        apps.size in maxOf(2, minSlots(s))..maxSlots(s) && apps.distinct().size == apps.size &&
+            s.appLevels.keys.containsAll(apps)
+
     /** Set both decks. Apps: owned, distinct, between the level's minimum and maximum. Takes effect on new rows. */
     fun setDeck(s: GameState, apps: List<String>, cards: List<EventCard> = s.equipped): GameState? {
-        val ok = apps.distinct().size == apps.size && apps.size >= maxOf(2, minSlots(s)) && apps.size <= maxSlots(s) &&
-            s.appLevels.keys.containsAll(apps) && cards.distinct().size == cards.size && cards.size <= eventSlots(s) &&
+        val ok = canSetDeck(s, apps) && cards.distinct().size == cards.size && cards.size <= eventSlots(s) &&
             s.events.containsAll(cards)
         return if (ok) stabilizeBoard(s.copy(active = apps, equipped = cards)) else null
     }

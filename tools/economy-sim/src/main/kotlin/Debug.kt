@@ -11,7 +11,7 @@ fun debugRun() {
         val start = s.runEarned; var swipes = 0; var nulls = 0
         val end = t + 15 * 60_000L
         while (t < end) {
-            t += e.chargeMs(s); s = e.tick(s, t)
+            t += 3_000L; s = e.tick(s, t)
             val target = e.bestTarget(s, t); if (target == null) { nulls++; continue }
             val o = e.swipe(s, target, t); if (o == null) { nulls++; continue }
             s = spend(o.state, DeckPolicy.Synergy).first; s = chooseDeck(s, DeckPolicy.Synergy); swipes++

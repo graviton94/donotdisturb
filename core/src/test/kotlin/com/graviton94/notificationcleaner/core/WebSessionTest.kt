@@ -67,6 +67,18 @@ class WebSessionTest {
         assertTrue(incoming in stronger.state.appLevels)
     }
 
+    @Test fun deckPreviewUsesSameQuoteWithoutChangingTheSave() {
+        val session = WebSession(now = t0)
+        val panel = parse(session.panel(t0))
+        val before = session.save()
+        val deck = session.state.active.reversed()
+        val preview = parse(session.deckPreview(deck))
+        assertEquals(panel["deckPower"], preview["power"])
+        assertEquals(panel["deckPowerShort"], preview["powerShort"])
+        assertEquals("false", parse(session.deckPreview(listOf(deck.first(), deck.first()))).getValue("ok").jsonPrimitive.content)
+        assertEquals(before, session.save())
+    }
+
     @Test fun shopAndGoalQuoteAgreeAtTheExactPrice() {
         val engine = Engine()
         val base = engine.newGame(t0, 11).copy(level = 4)

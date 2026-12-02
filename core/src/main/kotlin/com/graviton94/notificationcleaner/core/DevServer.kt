@@ -53,7 +53,6 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "info" -> """{"version":"dev","package":"devserver"}"""
             "wipe" -> { session = WebSession(now = now); session.snapshot(now) }
             "swipe" -> session.swipe(q.getValue("id").toLong(), now)
-            "auto" -> session.auto(now)
             "fever" -> session.fever(now)
             "hint" -> session.hint(now)
             "panel" -> session.panel(now)
@@ -70,6 +69,7 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "attend" -> session.attend(now)
             "drill" -> session.tapDrill(now)
             "upgradeN" -> session.upgradeN(q["app"] ?: "", q["n"] ?: "1", now)
+            "deckPreview" -> session.deckPreview((q["apps"] ?: "").split(",").filter { it.isNotBlank() })
             "setDeck" -> session.setDeck((q["apps"] ?: "").split(",").filter { it.isNotBlank() }, now)
             "buyBackup" -> session.buyBackup(q.getValue("item"), now)
             "buyPro" -> session.buyPro(q.getValue("app"), now)

@@ -1,4 +1,3 @@
-import com.graviton94.notificationcleaner.core.Actor
 import com.graviton94.notificationcleaner.core.account
 import com.graviton94.notificationcleaner.core.AdSlot
 import com.graviton94.notificationcleaner.core.Alert
@@ -25,14 +24,12 @@ private data class ChainPath(
     val period: String,
     val physicalBursts: Int,
     val matchBonus: Int,
-    val waves: Int,
     val scoringChain: Int,
-    val actor: Actor,
     val end: String,
     val steps: Int,
 )
 
-/** Collects actual committed swipes. A wave can raise the scoring chain but is not an additional direct explosion. */
+/** Collects actual committed swipes. Fever multiplies income and does not add physical explosions. */
 private class LaunchFeel(override val throughDay: Int) : DailyAudit {
     var sessions = 0L
     var opening = 0L
@@ -42,7 +39,7 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
     var chains2 = 0L
     var chains4 = 0L
     var chains9 = 0L
-    var waves = 0L
+    var feverSwipes = 0L
     var firstWeekRecords = 0L
     var laterRecords = 0L
     var laterSessions = 0L
@@ -70,8 +67,6 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
     private var offlineEventReturns = 0L
     private var previousEvent: String? = null
     private var day = 0
-    private var actor = Actor.Player
-    override fun input(actor: Actor) { this.actor = actor }
     private var limit = BigInteger.valueOf(1_000)
     private var newUnit = false
     private var sessionBegan = 0L
@@ -109,14 +104,12 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
         }
         var physicalBursts = 0
         var preWaveChain = 0
-        var waveCount = 0
         var chainEnd: Beat.ChainEnd? = null
         for (beat in outcome.beats) when (beat) {
             is Beat.Burst -> {
                 physicalBursts++
                 preWaveChain = beat.chain
             }
-            is Beat.Wave -> waveCount++
             is Beat.ChainEnd -> chainEnd = beat
             is Beat.Spawned -> {
                 val row = beat.row
@@ -136,14 +129,14 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
         }
         val burst = physicalBursts > 0
         val path = ChainPath(if (day <= 14) "days1_14" else "day15_on", physicalBursts, preWaveChain - physicalBursts,
-            waveCount, outcome.chain, actor, chainEnd?.reason?.name?.lowercase() ?: "", chainEnd?.steps ?: 0)
+            outcome.chain, chainEnd?.reason?.name?.lowercase() ?: "", chainEnd?.steps ?: 0)
         chainPaths.merge(path, 1, Long::plus)
         if (before.level <= 10) { opening++; if (burst) earlyBlast++ }
         else { late++; if (burst) lateBlast++ }
         if (outcome.chain >= 2) chains2++
         if (outcome.chain >= 4) chains4++
         if (outcome.chain >= 9) chains9++
-        if (outcome.overload) waves++
+        if (outcome.fever) feverSwipes++
         if (outcome.earned > before.bestSwipe) {
             if (day <= 7) firstWeekRecords++ else laterRecords++
         }
@@ -187,15 +180,15 @@ private data class LaunchCase(val profile: Profile, val seed: Int, val input: In
 }
 
 fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: Set<String>) {
-    require(days > 0 && seeds > 0 && modes.all { it in setOf("Best", "Random", "Auto", "NoReset") })
+    require(days > 0 && seeds > 0 && modes.all { it in setOf("Best", "Random", "NoReset") })
     require(profiles.map { it.payer }.distinct().size == profiles.size) { "Each payer needs its own results directory" }
     val slots = profiles.joinToString(";") { "${it.payer}=${it.slots.map { slot -> slot.name }.sorted()}" }
-    val actionPlan = if (screenOnly) ";screenOnly=true;screenActions=v1.5" else ""
+    val actionPlan = if (screenOnly) ";screenOnly=true;screenActions=v2" else ""
     val adPlan = if (scheduledAds) ";adsPlan=scheduled" else ""
     val stopPaidAfterDay = System.getenv("SIM_STOP_PAID_AFTER_DAY")?.toInt()
     require(stopPaidAfterDay == null || stopPaidAfterDay in 1..days)
     val earlyStop = stopPaidAfterDay?.let { ";stopPaidAfterDay=$it" }.orEmpty()
-    val signature = "launch-v1;schema=4;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop"
+    val signature = "launch-v1;schema=5;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop"
     out.mkdirs()
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == signature) { "Results directory already has different parameters" }
@@ -209,7 +202,7 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     } }
     val metrics = "profile,seed,input,days,reset_day,tier5_day,tier6_day,sync_day,lv124_day,last_app_day,peak," +
         "stalled_weeks,unlock_gap_days,offline_share,opening_swipes,late_swipes,opening_burst,late_burst,chain2,chain4,chain9," +
-        "overloads_per_session,first_week_records_per_day,late_records_per_session,opening_first_unit_minutes,late_unit_sessions_share," +
+        "fever_swipes_per_session,first_week_records_per_day,late_records_per_session,opening_first_unit_minutes,late_unit_sessions_share," +
         "events_per_session,repeat_events,clipped_swipe_share,clipped_p_share,max_spam,ads_per_day,weekly_peaks"
     val ads = "profile,seed,input,slot,claims,credited_p"
     cases.parallelStream().forEach { case ->
@@ -237,17 +230,17 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
             weeks.zipWithNext().count { (a,b) -> b <= a }, fixed(gap), pct(tl.offlineP, tl.offlineP + tl.activeP),
             feel.opening, feel.late, fixed(ratio(feel.earlyBlast, feel.opening)), fixed(ratio(feel.lateBlast, feel.late)),
             fixed(ratio(feel.chains2, swipes)), fixed(ratio(feel.chains4, swipes)), fixed(ratio(feel.chains9, swipes)),
-            fixed(ratio(feel.waves, feel.sessions)), fixed(ratio(feel.firstWeekRecords, minOf(horizon, 7).toLong())),
+            fixed(ratio(feel.feverSwipes, feel.sessions)), fixed(ratio(feel.firstWeekRecords, minOf(horizon, 7).toLong())),
             fixed(ratio(feel.laterRecords, feel.laterSessions)), num(if (feel.openingUnitRise == 0L) null else ratio(feel.openingFirstUnitMs, feel.openingUnitRise) / 60_000),
             fixed(ratio(feel.laterUnitSession, feel.laterUnitSessions)), fixed(ratio(feel.majorEvents, feel.sessions)), feel.repeatedEvents,
             fixed(ratio(feel.cappedSwipes, swipes)), pct(feel.clipped, feel.earned + feel.clipped), feel.spamMax,
             fixed(tl.ads.toDouble() / horizon), weeks.joinToString("|")).joinToString(",")
         ad.writeText(AdSlot.entries.joinToString("\n", postfix = "\n") { "${case.key},${it.name},${feel.adCounts[it] ?: 0},${feel.adP[it] ?: zero}" })
         storeCompletedCase(chain, feel.chainPaths.entries
-            .sortedWith(compareBy({ it.key.period }, { it.key.scoringChain }, { it.key.physicalBursts }, { it.key.matchBonus }, { it.key.waves },
-                { it.key.actor.name }, { it.key.end }, { it.key.steps }))
+            .sortedWith(compareBy({ it.key.period }, { it.key.scoringChain }, { it.key.physicalBursts }, { it.key.matchBonus },
+                { it.key.end }, { it.key.steps }))
             .joinToString("\n", postfix = "\n") { (path, count) ->
-                "${case.key},${path.period},${path.physicalBursts},${path.matchBonus},${path.waves},${path.scoringChain},$count,${path.actor.name},${path.end},${path.steps}"
+                "${case.key},${path.period},${path.physicalBursts},${path.matchBonus},0,${path.scoringChain},$count,Player,${path.end},${path.steps}"
             })
         fun quote(label: String) = "\"" + label.replace("\"", "\"\"") + "\""
         storeCompletedCase(span, "${case.key},${fixed(gapFrom.first)},${quote(gapFrom.second)},${fixed(gapTo.first)},${quote(gapTo.second)},${fixed(gap)}\n")

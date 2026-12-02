@@ -529,3 +529,15 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 `api('fever')`가 성공하면 `{"ok":true,"state":{"fever":{"gauge":0,"ready":false,"activeMs":10000,"durationMs":10000,"multPermille":2000,"level":0}},"beats":[{"t":"fever_start"}]}`를 반환한다. 종료 직후 `snapshot` 또는 밀기 응답의 `beats` 배열에 `{"t":"fever_end"}`가 한 번 추가된다. 피버 중에는 에너지가 0이어도 밀 수 있다. 화면은 `fever.activeMs`를 남은 시간 기준으로 쓴다. 백업 상점의 새 항목 ID는 `Fever`다.
+
+### 덱 파워와 미리 보기
+
+`panel()`의 `deckPower`는 현재 덱의 예상 P/분을 담은 정수 문자열이다. 덱의 앱이 같은 횟수로 밀린다고 보고 시너지와 세트 효과를 곱한 값을 평균 낸다. 화면에는 `deckPowerShort`를 표시한다.
+
+`api('deckPreview', { apps: ['alarm', 'memo', 'weather'] })`는 저장을 건드리지 않는다. 예시 응답은 `{"power":"300","powerShort":"300","synergies":[{"kind":"cat","name":"생활","count":2,"pct":25}]}`다. 권역은 `region`, 분류는 `cat`이다. 보유하지 않은 앱이나 중복이 있으면 `{"ok":false,"reason":"deck"}`로 응답한다. 기존 쉼표 문자열도 받는다.
+
+### 에너지와 자동 정리
+
+`energyCap`은 30, `chargeEveryMs`는 60000이다. 보조배터리는 한 개에 15칸이다. `energy`에 전체 칸 수를, 자연 충전 한도를 넘긴 부분에 `powerBankReserve`를 보낸다. 예를 들어 30칸에서 두 개를 쓰면 `{"energy":60,"energyCap":30,"powerBankReserve":30,"chargeEveryMs":60000}`이다. 충전 광고는 자연 충전 칸에 최대 15칸을 더한다.
+
+`auto` 호출과 `autoPausedUntil`, `autoIntervalMs`, `autoIncomePermille`, `overloadReadyInMs`, 최상위 `gauge` 필드를 제거했다. `hint`는 수동 밀기 추천으로 유지한다. 기존 복귀 카드 응답의 필드와 단위는 그대로 쓴다.

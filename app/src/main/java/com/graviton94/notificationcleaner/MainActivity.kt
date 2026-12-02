@@ -232,6 +232,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         bridge.webReady = null
+        bridge.close()
         finishSplash()
         bridge.billing?.close()
         web.destroy()

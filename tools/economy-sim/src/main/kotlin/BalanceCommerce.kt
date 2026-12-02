@@ -66,7 +66,7 @@ fun balanceCommerce(output: File) {
                 if (w.state.account.starVouchers > 0) w.premium(app, true, now)
                 w.premium(app, false, now)
                 repeat(20) {
-                    now += engine.chargeMs(w.state, now)
+                    now += 3_000L
                     engine.bestTarget(w.state, now)?.let { w.swipe(it, now) }
                 }
                 w.claimMissions(now)

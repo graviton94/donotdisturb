@@ -212,7 +212,7 @@ class CommerceTest {
             val base = reference.settleOffline(active, away, now).second
             assertEquals(base, result.basePaid)
             assertEquals(base * BigInteger.valueOf(multiplier) / BigInteger.valueOf(1_000), result.paid)
-            assertEquals(reference.chargeMs(active, now), engine.chargeMs(active, now))
+            assertEquals(reference.chargeMs(), engine.chargeMs())
             assertEquals(reference.prestigePermille(active, now), engine.prestigePermille(active, now))
             val expiration = active.account.speedPassUntil
             assertEquals(reference.settleOffline(active, away, expiration), engine.settleOffline(active, away, expiration))

@@ -58,7 +58,7 @@ enum class EventCard(val label: String, val unlockLevel: Int, val price: Long, v
     /** A 30-second drill: every tap on the panel raises all income by 1%, up to ×2, while it runs. */
     Drill("알림훈련", 15, 0, 60),
 
-    /** Not a row: switched on up to 3 times a day for 20 s without interruptions and with auto twice as fast. */
+    /** Not a row: switched on up to 3 times a day for 20 s without interruptions. */
     Dnd("방해 금지", 13, 0, 0),
 }
 
@@ -67,7 +67,7 @@ enum class EventCard(val label: String, val unlockLevel: Int, val price: Long, v
  * higher caps as content. Backup items raise their starting values.
  */
 enum class Assist(val label: String, val unlockLevel: Int, val caps: List<Pair<Int, Int>>, val base: Long, val growth: Long) {
-    Overload("과부하 깊이", 8, listOf(8 to 6, 19 to 7, 54 to 8, 83 to 9), 2_000, 400),
+    Overload("피버 충전", 8, listOf(8 to 6, 19 to 7, 54 to 8, 83 to 9), 2_000, 400),
     Sandwich("샌드위치", 10, listOf(10 to 5, 24 to 6, 47 to 8), 20_000, 15),
     Board("넓은 알림창", 12, listOf(12 to 2, 39 to 3), 500_000, 200),
     Wild("와일드 알림", 20, listOf(20 to 5, 69 to 6, 70 to 7, 71 to 8), 1_000_000, 30),
@@ -88,13 +88,12 @@ enum class BackupItem(val label: String, val max: Int, val base: Long, val growt
     Offline("오프라인 정산 +2%p · +1시간", 10, 4, 1_500, 1),
     Sandwich("샌드위치 +2%p", 10, 3, 1_500, 2),
     ChainBoost("연쇄 증폭 +0.1", 10, 8, 1_800, 2),
-    AutoClean("자동 정리 −0.3초", 10, 4, 1_500, 3),
     Fever("피버 +0.2초 · 수입 배율 +0.04", 5, 4, 1_600, 2),
     Synergy("시너지 +10%", 10, 6, 1_600, 3),
     Milestone("마일스톤 +0.1", 10, 10, 1_900, 4),
     RememberedApps("기억된 앱", 8, 5, 2_000, 4),
-    Battery("배터리 +2 · 충전 −0.2초", 5, 5, 2_000, 5),
-    DeepOverload("시작 과부하 깊이 +1", 3, 20, 3_000, 6),
+    Battery("절전 알림 충전 · 2단계마다 +1칸", 5, 5, 2_000, 5),
+    DeepOverload("피버 충전 보조", 3, 20, 3_000, 6),
     ExtraSlot("앱 슬롯 +1", 2, 15, 3_000, 8),
     Board("넓은 알림창 +1", 2, 12, 3_000, 10),
     Wild("와일드 알림 +1%p", 10, 4, 1_500, 12),
@@ -115,8 +114,7 @@ enum class CloudItem(val label: String, val max: Int, val base: Long, val growth
     CloudSlot("앱 슬롯 +1", 1, 10, 1_000, 3),
     CloudOffline("오프라인 상한 +1시간", 4, 3, 2_000, 4),
     CloudEventSlot("이벤트 슬롯 +1", 1, 20, 1_000, 5),
-    CloudAuto("자동 정리 −0.5초", 3, 8, 2_000, 6),
-    CloudChain("연쇄 증폭 +0.2", 5, 10, 2_000, 8),
+    CloudChain("연쇄 증폭 +0.2", 5, 10, 2_000, 6),
     /** Ships with update 1: a fresh growth axis for veterans (value ×3 per level), one level per 3 factory resets after the update. */
     AiBoost("AI 가속 · 알림 가치 ×3", 10, 5, 2_400, 0, ContentPack.AiTier),
 }

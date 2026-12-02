@@ -28,7 +28,8 @@ data class RuleSet(
     val stableSandwichFrom: Int = 85,
     val lateDirectIncomeFrom: Int = 85,
     val lateDirectIncomePermille: Int = 1_200,
-    val firstCycleFileWallPermille: Int = 25,
+    val firstCycleFileWallFrom: Int = 48,
+    val firstCycleFileWallPermille: Int = 40,
     val secondEventSlotResets: Int = 19,
     val secondEventSlotPrice: Long = 200_000,
     /** Chain spam starts at this many physical bursts and gains one step per further burst. */
@@ -90,14 +91,9 @@ data class RuleSet(
     val boostMinutes: Int = 60,
     val boostPermille: Int = 2_000,
     val warpMinutes: Int = 120,
-    val batteryOvercharge: Int = 6,
     val backupBoostPercent: Int = 100,
-    /** 오버클럭: game speed while on (battery, auto-clean, offline time). */
+    /** 오버클럭: game speed while on (offline time). */
     val overclockPermille: Int = 3_000,
-    /** Fastest battery charge under any speed-up: direct swipes stay humanly possible. */
-    val minChargeMs: Long = 1_000,
-    /** Sustained fast swipes should feel the last cells, even while the game is overclocked. */
-    val lowEnergyMinChargeMs: Long = 1_700,
     val passOverclockMinutes: Int = 180,
     /** P from an ad or a credit item (×2 offers, 시간 도약) raises the level by at most this. */
     val adLevelCap: Int = 1,
@@ -106,23 +102,15 @@ data class RuleSet(
     val freeUpgradeLevels: Int = 5,
     /** 최고 기록 ×2 is offered from this level. */
     val bestDoubleFrom: Int = 20,
-    // Battery and auto
-    val energyCap: Int = 12,
-    val chargeMs: Long = 3_000,
-    val autoIntervalMs: Long = 4_500,
-    /** Active auto-clean settles at this fraction of equivalent player P before the swipe cap. */
-    val autoSwipePermille: Int = 600,
-    /** AutoClean backup level at which auto starts looking one move ahead. */
-    val smartAutoLevel: Int = 5,
-    // Overload and igniters
-    val gaugePerMerge: Int = 0,
-    val gaugePerBurst: Int = 1,
-    /** Extra gauge for a burst per tier it sits below the deck's best app: low tiers ignite. */
-    val igniterGaugePerTier: Int = 4,
-    val waveFactor: Int = 3,
-    val waveIncomePermille: Int = 1_000,
-    /** A charged gauge waits at 100 until this much wall-clock time has passed since the last wave. */
-    val overloadMinIntervalMs: Long = 360_000,
+    // Battery and manual income
+    val energyCap: Int = 30,
+    val chargeMs: Long = 60_000,
+    val batteryAdCells: Int = 15,
+    val powerBankCells: Int = 15,
+    val referenceClearsPerMinute: Int = 20,
+    val manualIncomePermille: Int = 7_000,
+    /** Replace part of the old extra turns with P; the battery clock remains fixed. */
+    val activeSpeedIncomePermille: Int = 400,
     // Interruptions (base rules, not cards)
     val spamEverySwipes: Int = 11,
     val spamCopyAfterSwipes: Int = 3,
@@ -130,7 +118,6 @@ data class RuleSet(
     val spamMax: Int = 3,
     val callEverySwipes: Int = 23,
     val callUnlockLevel: Int = 2,
-    val callPauseMs: Long = 5_000,
     /** Shared arrival cooldown for call, low battery, crash, drill, and lotto. 0 preserves legacy cadence. */
     val majorEventCooldownMs: Long = 450_000,
     val otpLifeSwipes: Int = 3,
@@ -180,14 +167,14 @@ data class RuleSet(
     val levelRatioStepPermille: Int = 1,
     /** Multiplier on level-to-level P growth from this level onward. */
     val lateGrowthFrom: Int = 69,
-    val lateGrowthPermille: Int = 840,
+    val lateGrowthPermille: Int = 855,
     /** Every backup file ever earned adds this % to all notification values. Compounds across resets. */
     val lifetimeFilePercent: Int = 5,
     /** Passive bonus = (1 + 5% × lifetime files)^0.85: compounding, but tapering (research A3). */
     val lifetimeExponentPermille: Int = 850,
     // Offline settlement
-    /** Offline pays the auto-clean rate (≈ this ‰ of the direct-play rate) × efficiency, up to the cap (research E1). */
-    val offlineAutoPermille: Int = 400,
+    /** Offline pays this fraction of the reference manual rate × efficiency, up to the cap (research E1). */
+    val passiveYieldPermille: Int = 65,
     /** Number of swipes over which recent P/minute is smoothed. The baseline weight of a new swipe is 1/window. */
     val recentIncomeWindow: Int = 180,
     val offlineEfficiencyPercent: Int = 9,
@@ -206,7 +193,8 @@ data class RuleSet(
      * exponent halves. Paid as the delta over files already earned (research A2). The anchor follows the level
      * curve, so reaching the reset level always pays the first 10 files whatever the value tuning.
      */
-    val backupExponentPermille: Int = 450,
+    val backupExponentPermille: Int = 585,
+    val postSyncBackupExponentPermille: Int = 530,
     val backupSoftcapDigits: Int = 8,
     /** Backup files paid by a run that just reaches the reset level. */
     val backupBase: Long = 10,
@@ -215,8 +203,6 @@ data class RuleSet(
     val swipeLevelCap: Int = 3,
     /** Additional swipe headroom once the condensed late level curve begins. */
     val lateSwipeCapSteps: Int = 3,
-    /** Extra payout room for overload waves after reaching the launch milestone once. */
-    val post124WaveCapSteps: Int = 8,
     /** The caps apply from this level: the first levels are the tutorial and may jump freely. */
     val jackpotCapFrom: Int = 10,
     /** One offline settlement raises the level by at most this many steps. */
@@ -375,11 +361,11 @@ data class RuleSet(
     private fun backupLog(bestRunP: BigInteger, firstCycle: Boolean): Double {
         val lx = log10(bestRunP) - log10(levelP(resetLevel))
         if (lx < 0) return Double.NEGATIVE_INFINITY
-        val e = backupExponentPermille / 1000.0
+        val e = (if (firstCycle) backupExponentPermille else postSyncBackupExponentPermille) / 1000.0
         val logB = if (lx <= backupSoftcapDigits) e * lx else e * backupSoftcapDigits + e / 2 * (lx - backupSoftcapDigits)
         val wall = if (firstCycle) firstCycleFileWallPermille else 0
         val extra = if (wall == 0) 0.0 else {
-            val start = log10(levelP(syncLevel - 6))
+            val start = log10(levelP(firstCycleFileWallFrom))
             val end = log10(levelP(syncLevel))
             (log10(bestRunP) - start).coerceIn(0.0, end - start) * wall / 1_000.0
         }

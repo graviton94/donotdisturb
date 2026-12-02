@@ -21,13 +21,12 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     private data class OfflineAdOffer(val day: Long, val paid: BigInteger)
     private var offlineAdOffer: OfflineAdOffer? = null
     private val baseEngine = engine
-    private val challengeRules = engine.rules.copy(energyCap = ChallengeRule.BATTERY_CAP,
-        lowEnergyMinChargeMs = engine.rules.minChargeMs)
-    private val challengeEngine = if (engine.tuning == LiveTuning() && challengeRules == engine.rules) engine else Engine(challengeRules)
+    private val challengeEngine = Engine(RuleSet())
     private var mainEngine = engine
     val engine: Engine get() = if (home == null) mainEngine else challengeEngine
-    private val meta = Meta(challengeEngine)
-    val shop = Shop(challengeEngine)
+    private val meta = Meta(baseEngine)
+    private val challengeMeta = Meta(challengeEngine)
+    val shop = Shop(baseEngine)
     private var feverEndPending = false
     private var openingPricePending = state == null
     private var deferPassDaily = false
@@ -47,7 +46,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         if (!deferPassDaily) state = shop.claimPassDaily(state, now)
         if (home == null) {
             if (state.feverUntil != 0L && !engine.feverActive(state, now)) {
-                state = state.copy(feverUntil = 0, feverMultAtStart = 0)
+                state = state.copy(feverUntil = 0, feverDurationAtStart = 0, feverMultAtStart = 0)
                 feverEndPending = true
             }
             state = GrowthProgress.rollPeriods(state, now)
@@ -132,14 +131,14 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         }
     }
 
-    /** A player swipe (or the auto-cleaner's). Null outcome = refused (no battery, row gone). */
-    fun swipe(rowId: Long, now: Long, auto: Boolean = false): String {
+    /** A player swipe. Null outcome = refused (no battery, row gone). */
+    fun swipe(rowId: Long, now: Long): String {
         val current = tick(now)
         val ranked = challengeRule
-        if (ranked != null && (auto || now >= challengeEnds || challengeMoves >= ranked.swipeLimit))
+        if (ranked != null && (now >= challengeEnds || challengeMoves >= ranked.swipeLimit))
             return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
-        val o = engine.swipe(current, rowId, now, if (auto) Actor.Auto else Actor.Player, visuals = true)
-            ?: return buildJsonObject { put("ok", false); put("reason", if (current.energy <= 0 && !engine.feverActive(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
+        val o = engine.swipe(current, rowId, now, visuals = true)
+            ?: return buildJsonObject { put("ok", false); put("reason", if (current.energy <= 0 && current.freeSwipes <= 0 && !engine.feverActive(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
         state = meta.record(o.state, o, now)
         if (ranked != null) {
             challengeMoves++
@@ -148,18 +147,8 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         return outcome(o, now, current.lastEarned).toString()
     }
 
-    /** The auto-cleaner's move if it is due, else just the refreshed state. */
-    fun auto(now: Long): String {
-        tick(now)
-        if (now < state.autoPausedUntil) return buildJsonObject { put("ok", false); put("state", snap(state, now)) }.toString()
-        val target = engine.autoTarget(state, now) ?: return buildJsonObject { put("ok", false); put("state", snap(state, now)) }.toString()
-        return swipe(target, now, auto = true)
-    }
-
-    /** The row the auto-cleaner would pick: the tutorial glove points at it. */
-    fun hint(now: Long): String = buildJsonObject { put("id", engine.autoTarget(tick(now), now)) }.toString()
-
-    fun autoIntervalMs(now: Long): Long = engine.autoIntervalMs(state, now)
+    /** A suggested row for the manual-play tutorial. */
+    fun hint(now: Long): String = buildJsonObject { put("id", engine.tutorialTarget(tick(now), now)) }.toString()
 
     /** Away time → offline pay (the host measures the time with [AwayClock]). */
     val offlineMinimumMs: Long get() = mainEngine.tuning.offlineMinimumMs
@@ -169,7 +158,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         lockOpeningPrice()
         if (home == null) {
             if (state.feverUntil != 0L && !engine.feverActive(state, now)) {
-                state = state.copy(feverUntil = 0, feverMultAtStart = 0)
+                state = state.copy(feverUntil = 0, feverDurationAtStart = 0, feverMultAtStart = 0)
                 feverEndPending = true
             }
             state = GrowthProgress.rollPeriods(state, now)
@@ -242,6 +231,33 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         CloudItem.entries.firstOrNull { it.name == item }?.let { engine.buyCloud(s, it) } ?: s
     }
 
+    fun deckPreview(apps: List<String>): String {
+        val s = home ?: state
+        if (!engine.canSetDeck(s, apps)) {
+            return """{"ok":false,"reason":"deck"}"""
+        }
+        val proposed = s.copy(active = apps)
+        return buildJsonObject {
+            amount("power", deckPower(proposed))
+            putJsonArray("synergies") {
+                fun group(kind: String, name: String, count: Int, pct: Int) = buildJsonObject {
+                    put("kind", kind); put("name", name); put("count", count); put("pct", pct)
+                }
+                val definitions = apps.map(Catalog::app)
+                definitions.filter { it.region != Region.Stock }.groupBy { it.region }.forEach { (region, members) ->
+                    if (members.size > 1) add(group("region", region.label, members.size, engine.synergy(proposed, members.first().id).first))
+                }
+                definitions.groupBy { it.category }.forEach { (category, members) ->
+                    if (members.size > 1) add(group("cat", category.label, members.size, engine.synergy(proposed, members.first().id).second))
+                }
+            }
+        }.toString()
+    }
+
+    private fun deckPower(s: GameState): BigInteger = if (s.active.isEmpty()) BigInteger.ZERO else
+        engine.manualP(engine.deckValuation(s, BigInteger.valueOf(engine.rules.referenceClearsPerMinute.toLong()))(s.active)) /
+            BigInteger.valueOf(s.active.size.toLong())
+
     fun setDeck(apps: List<String>, now: Long): String = act(now) { engine.setDeck(it, apps) ?: it }
 
     // ---- in-run progression the screen opens from v1.4 on (pro versions, event cards, board assists) ----
@@ -259,7 +275,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         Assist.entries.firstOrNull { it.name == id }?.let { engine.buyAssist(s, it) } ?: s
     }
 
-    /** 방해 금지 card: 20 s without interruptions and faster auto, a few times a day (needs the card equipped). */
+    /** 방해 금지 card: 20 s without interruptions, a few times a day (needs the card equipped). */
     fun dnd(now: Long): String = act(now) { engine.activateDnd(it, now) }
 
     /** Equipped event cards (owned, distinct, at most the card slots); the app deck stays as it is. */
@@ -321,7 +337,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     }
 
     private fun warpOffer(s: GameState) =
-        IncomeRewards.amount(s, engine.rules.warpMinutes * engine.rules.offlineAutoPermille)
+        IncomeRewards.amount(s, engine.rules.warpMinutes * engine.rules.passiveYieldPermille)
 
     fun buyItem(item: String, now: Long): String = act(now, quoted = { if (item == "Warp") warpOffer(it) else BigInteger.ZERO }) { s ->
         val it = CreditItem.entries.firstOrNull { c -> c.name == item } ?: return@act s
@@ -518,8 +534,9 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     }
 
     private fun putAppQuote(target: JsonObjectBuilder, s: GameState, id: String) = with(target) {
-        amount("price", engine.appPrice(s, id))
-        put("canBuy", engine.canBuy(s, id))
+        val price = engine.appPrice(s, id)
+        amount("price", price)
+        put("canBuy", id !in s.appLevels && engine.unlocked(s, id) && s.wallet >= price)
     }
 
     fun bm(now: Long): String {
@@ -616,9 +633,10 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         val fb = s.backup.lv(BackupItem.FastBoot)
         val lo = r.levelCeil(s.level, fb)
         val hi = r.levelCeil(s.level + 1, fb)
+        val filesNow = engine.backupFilesExact(s)
         val progress = if (hi > lo) ((s.runEarned - lo).max(BigInteger.ZERO) * BigInteger.valueOf(1000) / (hi - lo)).toInt().coerceIn(0, 1000) else 1000
         return buildJsonObject {
-            put("state", snap(s, now))
+            put("state", snap(s, now, filesNow))
             val nextActivePrice = s.active.minOfOrNull { engine.upgradePrice(s, it) }
             putJsonObject("upgradeAll") {
                 put("canBuy", nextActivePrice != null && s.wallet >= nextActivePrice)
@@ -669,7 +687,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             }
             putJsonObject("prestige") {
                 amount("files", s.backup.filesExact)
-                amount("filesNow", engine.backupFilesExact(s))
+                amount("filesNow", filesNow)
                 amount("gb", s.backup.cloud.gbExact)
                 amount("gbNow", engine.cloudGbExact(s))
                 amount("filesLifetime", s.backup.lifetimeExact)
@@ -685,6 +703,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("minSlots", engine.minSlots(s))
             put("maxSlots", engine.maxSlots(s))
             put("sets", engine.activeSets(s))
+            amount("deckPower", deckPower(s))
             val income = s.appLevels.keys.associateWith { engine.appIncomePerMinute(s, it) }
             val ranks = income.values.distinct().sorted().withIndex().associate { (rank, value) -> value to rank + 1 }
             putJsonArray("apps") {
@@ -785,7 +804,8 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         }.toString()
     }
 
-    fun save(): String = SaveCodec.encode(home ?: state)
+    fun saveState(): GameState = home ?: state
+    fun save(): String = SaveCodec.encode(saveState())
 
     // ---- 업적 · 칭호 · 일일 도전 (18 meta-and-ops) -------------------------------------------------------------
 
@@ -863,7 +883,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("keys", meta.challengeKeys(s, now)); put("keyCap", if (maxOf(s.backup.bestLevel, s.level) >= 52) 3 else 2)
             put("best", s.account.challengeBest); put("bestShort", short(BigInteger(s.account.challengeBest)))
             put("active", home != null); put("endsAt", challengeEnds)
-            putJsonArray("deck") { meta.challengeBoard(now).active.forEach { id -> add(buildJsonObject { put("id", id); put("name", Catalog.app(id).name) }) } }
+            putJsonArray("deck") { challengeMeta.challengeBoard(now).active.forEach { id -> add(buildJsonObject { put("id", id); put("name", Catalog.app(id).name) }) } }
         }.toString()
     }
 
@@ -871,7 +891,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     fun challengeStart(now: Long): String {
         lockOpeningPrice()
         if (home != null) return buildJsonObject { put("ok", false); put("reason", "active") }.toString()
-        val (used, board) = meta.startChallenge(engine.tick(state, now), now) ?: return buildJsonObject { put("ok", false); put("reason", "keys") }.toString()
+        val (used, board) = challengeMeta.startChallenge(engine.tick(state, now), now) ?: return buildJsonObject { put("ok", false); put("reason", "keys") }.toString()
         home = used; state = board; challengeEnds = now + 60_000
         return buildJsonObject { put("ok", true); put("endsAt", challengeEnds); put("state", snap(state, now)) }.toString()
     }
@@ -983,7 +1003,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         put("multiplierPermille", bonus.multiplierPermille)
     }
 
-    private fun snap(s: GameState, now: Long): JsonObject = buildJsonObject {
+    private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
         val main = home ?: s
         put("openingUpgradeScalePermille", main.openingUpgradeScalePermille ?: 1_000)
         val cosmetics = main.account.equippedCosmetics
@@ -1019,29 +1039,26 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("gauge", if (home == null) s.feverGaugeBp / 100 else 0)
             put("ready", home == null && activeMs == 0L && s.feverGaugeBp >= 10_000)
             put("activeMs", activeMs)
-            put("durationMs", engine.feverDurationMs(s))
+            put("durationMs", if (activeMs > 0 && s.feverDurationAtStart > 0) s.feverDurationAtStart else engine.feverDurationMs(s))
             put("multPermille", if (activeMs > 0) s.feverMultAtStart else engine.feverMultiplier(s))
             put("level", engine.feverLevel(s))
         }
         put("energy", s.energy)
-        put("energyCap", engine.energyCap(s))
+        put("energyCap", engine.energyCap())
         put("powerBankReserve", s.powerBankReserve)
         put("nextChargeAt", s.nextChargeAt)
-        put("chargeEveryMs", engine.chargeMs(s, now))
+        put("chargeEveryMs", engine.chargeMs())
         activeSpeedPass(main, now)?.let { put("activeSpeedPass", it) }
         put("now", now)
-        put("autoPausedUntil", s.autoPausedUntil)
-        put("autoIntervalMs", engine.autoIntervalMs(s, now))
-        put("autoIncomePermille", engine.rules.autoSwipePermille)
         put("swipes", s.swipes)
         put("bestSwipe", big(s.bestSwipe))
         put("deck", s.active.size)
         put("slots", engine.maxSlots(s))
         put("resetLevel", engine.rules.resetLevel)
-        put("backupFilesNow", engine.backupFilesNow(s))
+        put("backupFilesNow", filesNow.legacyPrestige())
         put("files", s.backup.files)
         amount("filesExact", s.backup.filesExact)
-        amount("backupFilesNowExact", engine.backupFilesExact(s))
+        amount("backupFilesNowExact", filesNow)
         amount("gbExact", s.backup.cloud.gbExact)
         amount("gbNowExact", engine.cloudGbExact(s))
         challengeRule?.let {
@@ -1081,7 +1098,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             amount("growthReserveReleased", o.reserveReleased)
         }
         put("chain", o.chain)
-        put("overload", o.overload)
+        put("overload", false)
         put("capped", big(o.capped))
         if (home == null) put("economy", economy(active = o.walletPaid, capped = o.capped))
         if (engine.tuning.eventAt(now) != null) {
@@ -1113,7 +1130,6 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             // chips × mult: the engine pays count × value × (1 + chain); the plate shows the two factors.
             put("chips", big(b.earned / BigInteger.valueOf(1L + b.chain)))
         }
-        is Beat.Wave -> buildJsonObject { put("t", "wave"); put("index", b.index); put("waveIndex", b.index); put("chain", b.chain); put("earned", big(b.earned)) }
         is Beat.Spawn -> buildJsonObject {
             put("t", "spawn"); put("row", row(b.row)); put("slot", b.slot); put("chain", b.chain)
         }

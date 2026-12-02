@@ -10,7 +10,7 @@ enum class Mission(val label: String, val stat: Stat, val goal: Long) {
     Chain("5연쇄 한 번", Stat.BestChain, 5),
     Spam("스팸 10개 치우기", Stat.SpamCleared, 10),
     Upgrades("앱 강화 20번", Stat.Upgrades, 20),
-    Waves("과부하 파동 3번", Stat.BestWave, 3),
+    Waves("피버 중 3번 밀기", Stat.BestWave, 3),
 }
 
 /** Achievements → titles (18 meta-and-ops). Rewards are 꾸미기 조각 only, never progress. */
@@ -47,14 +47,14 @@ class Meta(private val engine: Engine) {
     /** Count what a swipe did; unlock achievements. */
     fun record(s: GameState, o: SwipeOutcome, now: Long): GameState {
         val bursts = o.beats.count { it is Beat.Burst }.toLong()
-        val waves = o.beats.filterIsInstance<Beat.Wave>().maxOfOrNull { it.index }?.toLong() ?: 0
+        val feverSwipes = (s.account.stats[Stat.BestWave.name] ?: 0) + if (o.fever) 1 else 0
         val spam = o.beats.count { it is Beat.Swiped && it.row.kind == RowKind.Spam }.toLong()
         val crash = o.beats.count { it is Beat.Swiped && it.row.alert == Alert.Crash }.toLong()
         var counted = o.state
         if (o.chain >= 10) counted = GrowthProgress.recordCounter(counted, Achievement.Chain10)
-        if (waves >= 9) counted = GrowthProgress.recordCounter(counted, Achievement.Wave9)
+        if (o.fever && feverSwipes >= 9) counted = GrowthProgress.recordCounter(counted, Achievement.Wave9)
         return bump(counted, now, mapOf(Stat.Bursts to bursts, Stat.Swipes to 1, Stat.SpamCleared to spam, Stat.CrashRestarts to crash),
-            maxes = mapOf(Stat.BestChain to o.chain.toLong(), Stat.BestWave to waves))
+            maxes = mapOf(Stat.BestChain to o.chain.toLong(), Stat.BestWave to feverSwipes))
     }
 
     fun upgraded(s: GameState, levels: Int, now: Long) = bump(s, now, mapOf(Stat.Upgrades to levels.toLong()))
@@ -119,7 +119,7 @@ class Meta(private val engine: Engine) {
         val pool = Catalog.apps.filter { it.tier in 3..8 }
         val deck = (0 until pool.size).map { pool[Math.floorMod(day * 31 + it * 17, pool.size.toLong()).toInt()].id }.distinct().take(6)
         val g = engine.newGame(now, 0x5EED0000L + day)
-        return g.copy(level = 40, appLevels = deck.associateWith { 30 }, active = deck, energy = 60)
+        return g.copy(level = 40, appLevels = deck.associateWith { 30 }, active = deck, energy = engine.energyCap())
     }
 
     /** Uses a key: returns the board to play for 60 seconds, or null with no keys left. */

@@ -2,13 +2,16 @@ package com.graviton94.notificationcleaner
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.os.Looper
 import android.os.SystemClock
+import android.util.AtomicFile
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.Settings
 import android.webkit.JavascriptInterface
 import com.graviton94.notificationcleaner.core.AwayClock
 import com.graviton94.notificationcleaner.core.ChallengeLeague
+import com.graviton94.notificationcleaner.core.GameState
 import com.graviton94.notificationcleaner.core.SaveCodec
 import com.graviton94.notificationcleaner.core.WebSession
 import com.graviton94.notificationcleaner.core.WeeklyTier
@@ -19,10 +22,13 @@ import com.graviton94.notificationcleaner.platform.Account
 import com.graviton94.notificationcleaner.platform.Ads
 import com.graviton94.notificationcleaner.platform.Billing
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import com.graviton94.notificationcleaner.platform.Telemetry
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.Executors
 
 /**
  * window.Game for the game page (assets/game): every call runs the core engine through [WebSession] and answers JSON.
@@ -33,9 +39,18 @@ class GameBridge(private val context: Context) {
     private val saveFile = File(context.filesDir, "save.json")
     private val prefs = context.getSharedPreferences("clock", 0)
     private val lock = Any()
+    private val diskLock = Any()
+    private val disk = AtomicFile(saveFile)
+    private data class SaveRequest(val state: GameState, val revision: Long, val queuedAt: Long)
+    private val saveWorker = Executors.newSingleThreadExecutor()
+    private var pendingSave: SaveRequest? = null
+    private var saveWorkerQueued = false
+    private var saveRevision = 0L
+    private var lastWrittenRevision = 0L
+    private var lastRequestedState: GameState? = null
     // var: 설정의 "게임 데이터 초기화" replaces the whole session (privacy policy §데이터 삭제)
     private var session: WebSession = synchronized(lock) {
-        val saved = runCatching { SaveCodec.decode(saveFile.readText()) }.getOrNull()
+        val saved = runCatching { disk.openRead().bufferedReader().use { SaveCodec.decode(it.readText()) } }.getOrNull()
         WebSession(state = saved, now = now())
     }
     // Remote Config knobs (platform/Tuning): applied to every session this bridge creates, never saved.
@@ -82,8 +97,13 @@ class GameBridge(private val context: Context) {
         val waited = SystemClock.elapsedRealtime() - asked
         if (waited >= 400) android.util.Log.d("BridgeSlow", "$method waited ${waited}ms for the lock")
         val a = runCatching { JSONObject(argsJson) }.getOrDefault(JSONObject())
+        fun deckApps(): List<String> = a.optJSONArray("apps")?.let { array ->
+            List(array.length()) { array.optString(it) }
+        } ?: a.optString("apps").split(",").filter { it.isNotBlank() }
         val t = now()
         val previousPassDay = session.state.account.passDay
+        val previousFever = session.state.feverUntil
+        val replyStarted = SystemClock.elapsedRealtime()
         val out = when (method) {
             "snapshot" -> session.snapshot(t)
             "sync" -> session.sync(t)
@@ -97,9 +117,8 @@ class GameBridge(private val context: Context) {
             "claimAchievementRank" -> session.claimAchievementRank(a.optString("id"), t)
             "buyCloud" -> session.buyCloud(a.optString("item"), t)
             "info" -> JSONObject().put("billing", billing?.ready == true).put("version", runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "").put("package", context.packageName).put("adPrivacy", ads?.privacyRequired == true).toString()
-            "wipe" -> { saveFile.delete(); File(saveFile.path + ".tmp").delete(); prefs.edit().clear().apply(); rankPrefs.edit().clear().apply(); session = WebSession(now = t); tune(session); session.snapshot(t) }
+            "wipe" -> { wipeSave(); prefs.edit().clear().apply(); rankPrefs.edit().clear().apply(); session = WebSession(now = t); tune(session); session.snapshot(t) }
             "swipe" -> session.swipe(a.optString("id").toLong(), t)
-            "auto" -> session.auto(t)
             "fever" -> session.fever(t)
             "hint" -> session.hint(t)
             "buy" -> session.buy(a.optString("app"), t, equip = a.optInt("equip") == 1)
@@ -124,7 +143,8 @@ class GameBridge(private val context: Context) {
             "attend" -> session.attend(t)
             "drill" -> session.tapDrill(t)
             "upgradeN" -> session.upgradeN(a.optString("app"), a.optString("n", "1"), t)
-            "setDeck" -> session.setDeck(a.optString("apps").split(",").filter { it.isNotBlank() }, t)
+            "deckPreview" -> session.deckPreview(deckApps())
+            "setDeck" -> session.setDeck(deckApps(), t)
             "buyBackup" -> session.buyBackup(a.optString("item"), t)
             "buyPro" -> session.buyPro(a.optString("app"), t)
             "claimBook" -> session.claimBook(a.optInt("at"), t)
@@ -137,10 +157,19 @@ class GameBridge(private val context: Context) {
             else -> "{}"
         }
         val changesState = when (method) {
-            "snapshot", "hint", "panel", "drill", "bm" -> false
+            "snapshot", "hint", "panel", "drill", "bm", "meta", "info", "deckPreview" -> false
             else -> true
         }
-        if (changesState || previousPassDay != session.state.account.passDay) save()
+        val replied = SystemClock.elapsedRealtime()
+        when {
+            previousPassDay != session.state.account.passDay -> save()
+            method == "swipe" || method == "fever" || previousFever != session.state.feverUntil -> queueProgressSave()
+            changesState -> save()
+        }
+        if (debugTransactions && method in PROFILED_CALLS) {
+            val duration = SystemClock.elapsedRealtime() - replied
+            android.util.Log.d("BridgeSlow", "phase call=$method wait=$waited reply=${replied - replyStarted} save=$duration main=${onMainThread()}")
+        }
         out
     }
 
@@ -408,9 +437,12 @@ class GameBridge(private val context: Context) {
     /** Cloud backup of the save while signed in (MainActivity: on pause and every few minutes). */
     fun backup() {
         val acc = account ?: return
-        if (acc.uid == null) return
-        val (save, lv) = synchronized(lock) { session.save() to session.state.level }
-        activity?.lifecycleScope?.launch { acc.upload(save, lv) }
+        val uid = acc.uid ?: return
+        val snapshot = synchronized(lock) { session.saveState() }
+        activity?.lifecycleScope?.launch {
+            val save = withContext(Dispatchers.IO) { SaveCodec.encode(snapshot) }
+            if (acc.uid == uid) acc.upload(save, snapshot.level)
+        }
     }
 
     /** Page asks for a rewarded ad; the answer comes back as window.onAdResult(id, earned, reason). */
@@ -478,14 +510,79 @@ class GameBridge(private val context: Context) {
     fun pause() = synchronized(lock) {
         recordDepartureClock()
         inForeground = false
-        save()
+        queueProgressSave()
     }
 
+    /** Purchases, grants and other durable operations flush the latest state before returning. */
     fun save(): Unit = synchronized(lock) {
-        val tmp = File(saveFile.path + ".tmp")
-        tmp.writeText(session.save())
-        tmp.renameTo(saveFile)
+        val request = SaveRequest(session.saveState(), ++saveRevision, SystemClock.elapsedRealtime())
+        persist(request)
+        lastRequestedState = request.state
         if (inForeground) recordDepartureClock()
+    }
+
+    /** Swipes queue immutable state. A newer durable write can overtake a queued ordinary save. */
+    private fun queueProgressSave() {
+        val state = session.saveState()
+        if (lastRequestedState === state || saveWorker.isShutdown) return
+        lastRequestedState = state
+        pendingSave = SaveRequest(state, ++saveRevision, SystemClock.elapsedRealtime())
+        if (inForeground) recordDepartureClock()
+        if (!saveWorkerQueued) {
+            saveWorkerQueued = true
+            saveWorker.execute {
+                while (true) {
+                    val request = synchronized(lock) {
+                        val latest = pendingSave
+                        pendingSave = null
+                        if (latest == null) saveWorkerQueued = false
+                        latest
+                    } ?: break
+                    runCatching { persist(request) }.onFailure {
+                        synchronized(lock) { if (lastRequestedState === request.state) lastRequestedState = null }
+                        android.util.Log.w("BridgeSlow", "Could not save progress: ${it.javaClass.simpleName}")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun persist(request: SaveRequest) {
+        val started = SystemClock.elapsedRealtime()
+        val encoded = SaveCodec.encode(request.state).toByteArray(Charsets.UTF_8)
+        val ready = SystemClock.elapsedRealtime()
+        synchronized(diskLock) {
+            if (request.revision <= lastWrittenRevision) return
+            val stream = disk.startWrite()
+            try {
+                stream.write(encoded)
+                disk.finishWrite(stream)
+                lastWrittenRevision = request.revision
+            } catch (error: Exception) {
+                disk.failWrite(stream)
+                throw error
+            }
+        }
+        if (debugTransactions) android.util.Log.d("BridgeSlow",
+            "phase persist queue=${started - request.queuedAt} encode=${ready - started} disk=${SystemClock.elapsedRealtime() - ready} main=${onMainThread()}")
+    }
+
+    private fun wipeSave() {
+        pendingSave = null
+        lastRequestedState = null
+        synchronized(diskLock) {
+            lastWrittenRevision = ++saveRevision
+            disk.delete()
+            File(saveFile.path + ".tmp").delete()
+        }
+    }
+
+    fun close() = synchronized(lock) { saveWorker.shutdown() }
+
+    private fun onMainThread() = Looper.myLooper() == Looper.getMainLooper()
+
+    private companion object {
+        val PROFILED_CALLS = setOf("swipe", "snapshot", "panel", "bm", "meta")
     }
 
     private fun recordDepartureClock(wall: Long = now(), elapsed: Long = SystemClock.elapsedRealtime(), boot: Int = bootCount()) {

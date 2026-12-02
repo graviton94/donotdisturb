@@ -26,7 +26,7 @@ FREE = (
     ("chain2", "2연쇄 이상", "30~40%", .30, .40, "%", 100),
     ("chain4", "4연쇄 이상", "8~15%", .08, .15, "%", 100),
     ("chain9", "9연쇄 이상", "0.5~2%", .005, .02, "%", 100),
-    ("overloads_per_session", "과부하/15분", "1~3회", 1, 3, "회", 1),
+
     ("first_week_records_per_day", "1주 차 기록/일", "≥5회", 5, float("inf"), "회", 1),
     ("late_records_per_session", "2주 차 이후 기록/15분", "약 1회", .5, 1.5, "회", 1),
     ("opening_first_unit_minutes", "초반 첫 지갑 단위 상승", "1~5분", 1, 5, "분", 1),
@@ -113,13 +113,13 @@ def render(rows, expected):
     print()
     print("| 행동 | 관측 일수 | 최고 레벨 중앙 | 시드 최소~최대 | 마지막 앱 도달 |")
     print("|---|---:|---:|---:|---:|")
-    for policy in ("Best", "Random", "Auto", "NoReset"):
+    for policy in ("Best", "Random", "NoReset"):
         cohort = [row for row in rows if row["profile"] == "Free" and row["input"] == policy]
         if cohort:
             mid, span, _, _ = stats(cohort, "peak")
             print(f"| {policy} | {cohort[0]['days']} | {mid} | {span} | {sum(bool(row['last_app_day']) for row in cohort)}/{len(cohort)} |")
     manual = {row["seed"]: row["weekly_peaks"].split("|") for row in free}
-    for policy in ("Random", "Auto"):
+    for policy in ("Random",):
         ahead = samples = 0
         for row in rows:
             if row["profile"] == "Free" and row["input"] == policy:
@@ -158,14 +158,15 @@ def screen_physical_rates(path, expected):
 
 def render_release(directory, rows, expected, variant=False):
     manifest = (directory / "parameters.txt").read_text(encoding="utf-8")
-    if "screenOnly=true;screenActions=v1.5" not in manifest or not (directory / "screen-actions.csv").is_file():
-        raise ValueError("Release requires SIM_SCREEN_ONLY=1 and the v1.5 screen action audit")
+    is_v2 = "screenOnly=true;screenActions=v2" in manifest
+    if (not is_v2 and "screenOnly=true;screenActions=v1.5" not in manifest) or not (directory / "screen-actions.csv").is_file():
+        raise ValueError("Release requires the screen-only action audit")
     if not manifest.startswith("launch-v1;") or (not variant and ";rules=;" not in manifest):
         raise ValueError("Release requires the operating engine without probe overrides")
     if not variant and ("bookClaims=true;" in manifest or "stopPaidAfterDay=" in manifest
                         or ("liveTuning=" in manifest and ";liveTuning=;" not in manifest)):
         raise ValueError("Release requires default live settings and actions wired in the shipping screen")
-    if "adsPlan=scheduled" in manifest:
+    if not variant and "adsPlan=scheduled" in manifest:
         raise ValueError("Use the baseline ad policy for the release verdict")
     cohorts = checked_screen_cohorts(rows, expected)
     free = cohorts["Free"]
