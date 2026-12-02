@@ -785,7 +785,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #sheet .kl-col h4{margin:0 0 8px;font:800 12.5px/1 var(--font);display:flex;align-items:center;gap:4px}
 #sheet .kl-col.no h4{color:#D8323C}#sheet .kl-col.ok h4{color:#14904A}
 #sheet .kl-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#sheet .kl-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border-radius:12px;font:700 10px/1.15 var(--font);text-align:center;word-break:keep-all}
+#sheet .kl-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border-radius:12px;font:700 10.5px/1.15 var(--font);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet .kl-t .kl-ic{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
 #sheet .kl-t .kl-ic svg,#sheet .kl-t .kl-img{width:24px;height:24px;object-fit:contain}
 #sheet .kl-t.no{background:rgba(120,128,148,.12);color:var(--sub)}
@@ -1870,11 +1870,11 @@ function heatPill(cx, cy, w, h, s, hk, col, hot, seed) {
   ctx.restore();
   // rim: a crisp glowing outline that thickens with heat and kicks on every hit
   ctx.save(); rr(-w / 2, -h / 2, w, h, h / 2); ctx.shadowColor = rgb(col, 1); ctx.shadowBlur = 6 + hk * 12 + pulse * 10; ctx.lineWidth = 1.5 + hk * 1.8 + pulse * 1.5; ctx.strokeStyle = rgb(hot, .55 + hk * .4); ctx.stroke(); ctx.restore();
-  // top edge: a few small tongues lick upward once it is properly hot
-  if (hk > .45) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 4; i++) { const x = -w / 2 + 20 + i * (w - 40) / 3, fl = .7 + .3 * Math.sin(now * (13 + i * 3) + i + seed), sz = (18 + hk * 26) * fl; texAt(i % 2 ? 'wisp-b' : 'wisp-a', i % 2 ? hot : col, x, -h / 2 - sz * .3, sz, (hk - .45) * 1.6 * fl, 0, i % 2 ? -1 : 1); }
-    ctx.restore(); }
+  // when properly hot: small arcs crawl along the rim (contained in the pill's outline)
+  if (hk > .6 && (frameNo & 1)) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const t2 = now * 6 + seed * 3, ang = t2 % 6.283, px = Math.cos(ang) * (w / 2 - h * .25), py = Math.sin(ang) * h * .5;
+    texAt('crackle', hot, px, py, 28 + hk * 14, (hk - .6) * 2.2, t2); ctx.restore(); }
   ctx.restore();
+  if (hk > .4 && rnd() < hk * .3) spawn('SPARK', cx + (rnd() - .5) * w * .8, cy - h * .45, (rnd() - .5) * 60, -260 - rnd() * 200, .3 + rnd() * .15, rnd() < .5 ? hot : col, .9);   // bright sparks spit off the top edge
   if (pulse > .4 && rnd() < .5) for (let j = 0; j < 2; j++) { const a = -Math.PI / 2 + (rnd() - .5) * 2.2; spawn('SPARK', cx + Math.cos(a) * w * .45, cy + Math.sin(a) * h * .5, Math.cos(a) * (160 + rnd() * 160), Math.sin(a) * (160 + rnd() * 160), .25, j ? hot : col, 1.2); }
 }
 function scorePill(cx, cy, w, h, c0, c1, s, cap) {
@@ -4326,10 +4326,10 @@ function keepLose(kind) {
   const ic = d => svg(d), I = { lv: ic('M4 20V10M10 20V4M16 20v-7M22 20H2'), apps: ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'), up: ic('M12 19V5M5 12l7-7 7 7'), deck: ic('M3 7h18v12H3zM7 3h10v4'), shop: ic('M4 8h16l-1 12H5zM8 8V6a4 4 0 018 0v2'), title: ic('M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'), cloud: ic('M7 18h10a4 4 0 000-8 6 6 0 00-11.6 2A3 3 0 007 18z') };
   const cur = k => `<img class="kl-img" src="${CUR_IMG[k]}" alt="">`;
   const T = (icon, label) => ({ icon, label });
+  const paid = ic('M3 7h18v12H3zM3 11h18M7 15h3');
   const lose = kind === 'reset' ? [T(cur('p'), 'P'), T(I.lv, $t('level')), T(I.apps, $t('apps')), T(I.up, $t('upgrade')), T(I.deck, $t('deck'))]
-    : [T(cur('p'), 'P'), T(I.lv, $t('level')), T(I.apps, $t('apps')), T(cur('backup'), $t('backup_files')), T(I.shop, $t('backup_shop'))];
-  const keep = kind === 'reset' ? [T(cur('backup'), $t('backup_files')), T(I.shop, $t('backup_shop')), T(cur('data'), $t('data')), T(I.title, $t('title_2')), T(cur('piece'), $t('kl_pieces'))]
-    : [T(cur('gb'), 'GB'), T(I.cloud, $t('kl_cloud_shop')), T(cur('data'), $t('data')), T(I.title, $t('title_2')), T(cur('piece'), $t('kl_pieces'))];
+    : [T(cur('p'), 'P'), T(I.lv, $t('level')), T(I.apps, $t('apps')), T(I.up, $t('upgrade')), T(cur('backup'), $t('kl_backup'))];
+  const keep = (kind === 'reset' ? [T(cur('backup'), $t('kl_backup'))] : []).concat([T(cur('gb'), 'GB'), T(cur('data'), $t('kl_data')), T(I.title, $t('kl_title')), T(paid, $t('kl_paid'))]);
   const tile = (x, ok) => `<div class="kl-t ${ok ? 'ok' : 'no'}"><span class="kl-ic">${x.icon}</span><i>${ok ? IC.check : '×'}</i><span class="kl-l">${x.label}</span></div>`;
   return `<div class="kl"><div class="kl-col no"><h4>${$t('kl_gone')}</h4><div class="kl-g">${lose.map(x => tile(x, false)).join('')}</div></div><div class="kl-col ok"><h4>${$t('kl_kept')}</h4><div class="kl-g">${keep.map(x => tile(x, true)).join('')}</div></div></div>`;
 }
