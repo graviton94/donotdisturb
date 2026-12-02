@@ -464,13 +464,14 @@ input[type=range]{accent-color:var(--m-primary)}
 .rec-board{margin-top:14px;border-radius:24px;padding:14px 14px 12px;background:var(--g-card);border:1px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-hi)}
 .rec-board .hd{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--font);color:var(--m-on-sv);margin-bottom:10px}
 .rec-board .hd svg{width:18px;height:18px;color:var(--m-primary)}
+.rec-board .hd .rb-ic{width:20px;height:20px;object-fit:contain}
 .rec-board .hd .sp{margin-left:auto;font-weight:400;font-size:12px}
 .rec-board .g{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
 .rec-board .c{position:relative;border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--m-on-surface) 5%,transparent);min-width:0}
 .rec-board .c.main{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;
  background:linear-gradient(150deg,color-mix(in srgb,var(--m-primary) 26%,transparent),color-mix(in srgb,var(--m-primary) 6%,transparent))}
 .rec-board .l{display:flex;align-items:center;gap:5px;font:500 11.5px/1 var(--font);color:var(--m-on-sv)}
-.rec-board .l img,.rec-board .l svg{width:14px;height:14px}
+.rec-board .l img,.rec-board .l svg{width:16px;height:16px;object-fit:contain}
 .rec-board .v{font:700 18px/1.15 var(--font);font-variant-numeric:tabular-nums;color:var(--m-on-surface);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-board .main .v{font:800 28px/1.05 var(--font);margin-top:8px}
 .rec-board .main .v small{font-size:15px;margin-left:2px}
@@ -3560,10 +3561,10 @@ async function openShade() {
 }
 function recBoard(st) {
   const best = shortOf(st.bestSwipe, st.bestSwipeShort), nb = !!(plate && plate.newBest);
-  return `<div class="rec-board"><div class="hd">${$t('my_best', svg('M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z'))}<span class="sp">${$t('kept_through_resets')}</span></div>
-    <div class="g"><div class="c main">${nb ? '<i class="new">NEW</i>' : ''}<span class="l">${$t('best_hit')}</span><span class="v ${P.resets >= 10 ? 't-holo' : 't-gold'}">${best.replace(/([A-Za-z]+)$/, '<small>$1</small>')}<small>P</small></span></div>
-    <div class="c"><span class="l">${$t('best_chain')}</span><span class="v">${P.bestChain}<small style="font-size:12px;font-weight:500"> ${$t('rows')}</small></span></div>
-    <div class="c"><span class="l">${$t('reset')}</span><span class="v">${P.resets}<small style="font-size:12px;font-weight:500"> ${$t('times')}</small></span></div></div>
+  return `<div class="rec-board"><div class="hd">${$t('my_best', '<img class="rb-ic" src="img/ui/asset/asset-best-hit.webp" alt="">')}<span class="sp">${$t('kept_through_resets')}</span></div>
+    <div class="g"><div class="c main">${nb ? '<i class="new">NEW</i>' : ''}<span class="l"><img src="img/ui/asset/asset-best-hit.webp" alt="">${$t('best_hit')}</span><span class="v ${P.resets >= 10 ? 't-holo' : 't-gold'}">${best.replace(/([A-Za-z]+)$/, '<small>$1</small>')}<small>P</small></span></div>
+    <div class="c"><span class="l"><img src="img/ui/asset/asset-best-chain.webp" alt="">${$t('best_chain')}</span><span class="v">${P.bestChain}<small style="font-size:12px;font-weight:500"> ${$t('rows')}</small></span></div>
+    <div class="c"><span class="l"><img src="img/ui/asset/asset-resets.webp" alt="">${$t('reset')}</span><span class="v">${P.resets}<small style="font-size:12px;font-weight:500"> ${$t('times')}</small></span></div></div>
     <div class="g" style="grid-template-columns:1fr;margin-top:8px"><div class="c" style="display:flex;align-items:center;justify-content:space-between"><span class="l"><img src="img/bm/currency-backup.webp">${$t('backup_files_collected')}</span><span class="v" style="margin:0">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div></div></div>`;
 }
 function renderShade() {
@@ -4342,10 +4343,10 @@ function keepLose(kind) {
   const ic = d => svg(d), I = { lv: ic('M4 20V10M10 20V4M16 20v-7M22 20H2'), apps: ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'), up: ic('M12 19V5M5 12l7-7 7 7'), deck: ic('M3 7h18v12H3zM7 3h10v4'), shop: ic('M4 8h16l-1 12H5zM8 8V6a4 4 0 018 0v2'), title: ic('M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'), cloud: ic('M7 18h10a4 4 0 000-8 6 6 0 00-11.6 2A3 3 0 007 18z') };
   const cur = k => `<img class="kl-img" src="${CUR_IMG[k]}" alt="">`;
   const T = (icon, label) => ({ icon, label });
-  const paid = ic('M3 7h18v12H3zM3 11h18M7 15h3');
-  const lose = kind === 'reset' ? [T(cur('p'), 'P'), T(I.lv, $t('level')), T(I.apps, $t('apps')), T(I.up, $t('upgrade')), T(I.deck, $t('deck'))]
-    : [T(cur('p'), 'P'), T(I.lv, $t('level')), T(I.apps, $t('apps')), T(I.up, $t('upgrade')), T(cur('backup'), $t('kl_backup'))];
-  const keep = (kind === 'reset' ? [T(cur('backup'), $t('kl_backup'))] : []).concat([T(cur('gb'), 'GB'), T(cur('data'), $t('kl_data')), T(I.title, $t('kl_title')), T(paid, $t('kl_paid'))]);
+  const A = n => `<img class="kl-img" src="img/ui/asset/asset-${n}.webp" alt="">`, paid = A('paid');
+  const lose = kind === 'reset' ? [T(cur('p'), 'P'), T(A('level'), $t('level')), T(A('apps'), $t('apps')), T(A('upgrade'), $t('upgrade')), T(A('deck'), $t('deck'))]
+    : [T(cur('p'), 'P'), T(A('level'), $t('level')), T(A('apps'), $t('apps')), T(A('upgrade'), $t('upgrade')), T(cur('backup'), $t('kl_backup'))];
+  const keep = (kind === 'reset' ? [T(cur('backup'), $t('kl_backup'))] : []).concat([T(cur('gb'), 'GB'), T(cur('data'), $t('kl_data')), T(A('title'), $t('kl_title')), T(paid, $t('kl_paid'))]);
   const tile = (x, ok) => `<div class="kl-t ${ok ? 'ok' : 'no'}"><span class="kl-ic">${x.icon}</span><i>${ok ? IC.check : '×'}</i><span class="kl-l">${x.label}</span></div>`;
   return `<div class="kl"><div class="kl-col no"><h4>${$t('kl_gone')}</h4><div class="kl-g">${lose.map(x => tile(x, false)).join('')}</div></div><div class="kl-col ok"><h4>${$t('kl_kept')}</h4><div class="kl-g">${keep.map(x => tile(x, true)).join('')}</div></div></div>`;
 }
