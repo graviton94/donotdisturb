@@ -39,7 +39,7 @@ fun growthTailAudit(output: File) {
         listOf("rank", "memo_price_short", "memo_price_digits", "file_upgrade_short", "gb_upgrade_short", "offline_hours"), quoteRows)
     val payouts = sequence {
         for (level in marks) {
-            val run = engine.newGame(1L, 17L, Backup(bestLevel = 401)).copy(level = level, runEarned = rules.levelP(level))
+            val run = engine.newGame(1L, 17L, Backup(bestLevel = 401, resets = rules.syncMinResets)).copy(level = level, runEarned = rules.levelP(level))
             val files = engine.backupFilesExact(run)
             val gb = engine.cloudGbExact(run)
             yield(listOf(level, files.toString().length, short(files), gb.toString().length, short(gb)))

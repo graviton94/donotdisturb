@@ -75,7 +75,8 @@ class LaunchOperationsTest {
         assertEquals(originalSwipe.earned, styledSwipe.earned)
         assertEquals(originalSwipe.beats, styledSwipe.beats)
         assertEquals(originalSwipe.state.rows, styledSwipe.state.rows)
-        val loaded = SaveCodec.decode(session.save()).copy(level = engine.rules.syncLevel)
+        val saved = SaveCodec.decode(session.save())
+        val loaded = saved.copy(level = engine.rules.syncLevel, backup = saved.backup.copy(resets = engine.rules.syncMinResets))
         for (next in listOf(engine.factoryReset(loaded, now)!!, engine.sync(loaded, now)!!)) {
             assertEquals(loaded.account.ownedCosmetics, next.account.ownedCosmetics)
             assertEquals(loaded.account.equippedCosmetics, next.account.equippedCosmetics)

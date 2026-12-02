@@ -1,0 +1,97 @@
+{
+    "passing": false,
+    "syncs": 113,
+    "invalidSyncs": 0,
+    "profiles": {
+        "Ads": {
+            "runs": 2,
+            "firstSyncDays": [
+                33.34375,
+                36.010416666666664
+            ],
+            "advancing": 134,
+            "pairs": 134,
+            "bigWallCrossings": 27,
+            "bigWallPairs": 27,
+            "resetMedianActiveMinutes": 72.80833333333334,
+            "replayMedian": 0.42027583209130703,
+            "replayInBand": 114,
+            "replaySamples": 134,
+            "replayFaster": 20,
+            "replaySlower": 0,
+            "firstSyncPastWatch": 0
+        },
+        "Free": {
+            "runs": 2,
+            "firstSyncDays": [
+                44.510416666666664,
+                41.510416666666664
+            ],
+            "advancing": 124,
+            "pairs": 124,
+            "bigWallCrossings": 23,
+            "bigWallPairs": 23,
+            "resetMedianActiveMinutes": 73.8,
+            "replayMedian": 0.4205245526571405,
+            "replayInBand": 109,
+            "replaySamples": 124,
+            "replayFaster": 15,
+            "replaySlower": 0,
+            "firstSyncPastWatch": 1
+        },
+        "Pass": {
+            "runs": 2,
+            "firstSyncDays": [
+                29.510416666666668,
+                31.177083333333332
+            ],
+            "advancing": 128,
+            "pairs": 128,
+            "bigWallCrossings": 26,
+            "bigWallPairs": 26,
+            "resetMedianActiveMinutes": 72.90833333333333,
+            "replayMedian": 0.4202587985724292,
+            "replayInBand": 109,
+            "replaySamples": 128,
+            "replayFaster": 19,
+            "replaySlower": 0,
+            "firstSyncPastWatch": 0
+        },
+        "Spend100": {
+            "runs": 2,
+            "firstSyncDays": [
+                32.34375,
+                32.34375
+            ],
+            "advancing": 140,
+            "pairs": 140,
+            "bigWallCrossings": 8,
+            "bigWallPairs": 8,
+            "resetMedianActiveMinutes": 72.89791666666667,
+            "replayMedian": 0.4203270595515607,
+            "replayInBand": 127,
+            "replaySamples": 140,
+            "replayFaster": 13,
+            "replaySlower": 0,
+            "firstSyncPastWatch": 0
+        },
+        "Spend30": {
+            "runs": 2,
+            "firstSyncDays": [
+                21.510416666666668,
+                22.177083333333332
+            ],
+            "advancing": 124,
+            "pairs": 124,
+            "bigWallCrossings": 29,
+            "bigWallPairs": 29,
+            "resetMedianActiveMinutes": 72.22183333333334,
+            "replayMedian": 0.4203157595457747,
+            "replayInBand": 108,
+            "replaySamples": 124,
+            "replayFaster": 16,
+            "replaySlower": 0,
+            "firstSyncPastWatch": 0
+        }
+    }
+}

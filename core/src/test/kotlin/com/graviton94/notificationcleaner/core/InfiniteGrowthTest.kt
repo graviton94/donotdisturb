@@ -110,9 +110,11 @@ class InfiniteGrowthTest {
 
     @Test fun cadenceRequiresManualPlayAndUsesOneClockPerPrestigeLayer() {
         val cultivated = GrowthProgress.lockPeriodAtEntry(veteran(), now)
-        val prep = cultivated.copy(level = 75, runActiveMs = engine.rules.lateResetMinutes * 60_000L,
-            cycleActiveMs = engine.rules.lateSyncMinutes * 60_000L, backup = cultivated.backup.copy(
-                lifetime = 10_000_000, cloud = cultivated.backup.cloud.copy(lifetime = 500)))
+        val prep = cultivated.copy(level = 75, runActiveMs = 60 * 60_000L,
+            cycleActiveMs = 30 * 60_000L,
+            prestigeRhythm = PrestigeRhythm(windows = 3, latestRate = .02, peakRate = .2, previousRun = PrestigeRun(75, BigInteger.TEN),
+                latestRun = PrestigeRun(76, BigInteger.TEN)), backup = cultivated.backup.copy(
+                resets = engine.rules.syncMinResets, lifetime = 10_000_000, cloud = cultivated.backup.cloud.copy(lifetime = 500)))
         assertTrue(engine.resetCadenceReady(prep))
         assertTrue(engine.syncCadenceReady(prep))
         assertEquals(BigInteger.valueOf(2_000_000), engine.backupFilesExact(prep))
@@ -181,7 +183,8 @@ class InfiniteGrowthTest {
         val nextDay = assertNotNull(engine.swipe(second.state, second.state.rows.first().id, now + DAY_MS))
         assertEquals(second.state.account.growthReserve / BigInteger.valueOf(5), nextDay.reserveReleased)
 
-        val ready = nextDay.state.copy(level = 124, runEarned = engine.rules.levelP(124))
+        val ready = nextDay.state.copy(level = 124, runEarned = engine.rules.levelP(124),
+            backup = nextDay.state.backup.copy(resets = engine.rules.syncMinResets))
         val loaded = SaveCodec.decode(SaveCodec.encode(ready))
         assertEquals(ready.account.growthReserve, loaded.account.growthReserve)
         assertEquals(ready.account.growthReserveDay, loaded.account.growthReserveDay)

@@ -69,7 +69,11 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
         val previous = previousPrestige.put(kind, now to foregroundMs)
         prestige += listOf(profile.payer, seed, kind, (now - 1_000_000L) / LONG_DAY_MS.toDouble(),
             previous?.let { (now - it.first) / LONG_DAY_MS.toDouble() },
-            (foregroundMs - (previous?.second ?: 0L)) / 60_000.0, before.level, paid, gain)
+            (foregroundMs - (previous?.second ?: 0L)) / 60_000.0, before.level, paid, gain,
+            before.prestigeRhythm.activeMs / 60_000.0, before.backup.resets, before.prestigeRhythm.wallLevel,
+            before.prestigeRhythm.wallReachedMs.takeIf { it > 0 }?.let { it / before.prestigeRhythm.wallActiveMs.toDouble() },
+            before.prestigeRhythm.levelImprovement(), before.prestigeRhythm.fileImprovementPermille(),
+            before.prestigeRhythm.rateRatioPermille(), before.prestigeRhythm.bigWallLevel)
     }
 
     override fun endDay(day: Int, state: GameState) = Unit
@@ -119,7 +123,7 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
     require(screenOnly && days > 0 && seeds > 0 && sessions in 1..16 && minutes in 1..60)
     out.mkdirs()
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
-    val parameters = "days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"}"
+    val parameters = "schema=2;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"}"
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")
     val cases = profiles.flatMap { profile -> (1..seeds).map { seed -> profile to seed } }
@@ -130,7 +134,9 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
         val a = LongGrowth(profile, seed, checkpoints)
         val timeline = playDays(seed.toLong(), days, DayPlan(sessions, minutes), true, payer = profile.payer, slots = profile.slots, audit = a)
         csv(File(out, "$prefix.prestige.csv"),
-            listOf("profile", "seed", "kind", "day", "interval_days", "interval_active_minutes", "level", "paid", "file_gain"), a.prestige.asSequence())
+            listOf("profile", "seed", "kind", "day", "interval_days", "interval_active_minutes", "level", "paid", "file_gain", "run_active_minutes",
+                "resets_in_cycle", "previous_wall_level", "wall_replay_ratio", "cycle_level_delta", "cycle_file_delta_permille",
+                "shallow_wall_ratio_permille", "previous_big_wall_level"), a.prestige.asSequence())
         csv(File(out, "$prefix.goals.csv"),
             listOf("profile", "seed", "axis", "time_minutes", "interval_minutes"), a.gaps.asSequence())
         csv(File(out, "$prefix.milestones.csv"), listOf("milestone", "day"),

@@ -164,6 +164,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             state = GrowthProgress.rollPeriods(state, now, engine.rules)
         }
         val away = awayMs.coerceAtLeast(0)
+        if (home == null && away > 0 && engine.rules.progressionV3) state = state.copy(lastActiveSwipeAt = -1)
         val cap = engine.offlineCapMs(state)
         val settlingAway = if (canSettleOffline(away)) away else 0L
         val settlement = engine.settleOfflineWithBonus(state, settlingAway, now)
@@ -701,10 +702,10 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 amount("filesLifetime", s.backup.lifetimeExact)
                 amount("gbLifetime", s.backup.cloud.lifetimeExact)
                 put("resetActiveMs", s.runActiveMs)
-                put("resetGoalMs", engine.rules.lateResetMinutes * 60_000L)
+                put("resetGoalMs", 0L)
                 put("resetCadenceReady", engine.resetCadenceReady(s))
                 put("syncActiveMs", s.cycleActiveMs)
-                put("syncGoalMs", engine.syncGoalMs(s))
+                put("syncGoalMs", 0L)
                 put("syncCadenceReady", engine.syncCadenceReady(s))
                 if (engine.rules.progressionV3) put("syncEntryLevel", engine.syncEntryLevel(s))
             }
@@ -788,6 +789,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("canReset", s.level >= r.resetLevel)
             put("syncLevel", r.syncLevel)
             put("canSync", engine.canSync(s))
+            put("syncMinResets", r.syncMinResets)
             put("gbNow", engine.cloudGbNow(s))
             put("gb", s.backup.cloud.gb)
             put("syncs", s.backup.cloud.syncs)
@@ -1098,6 +1100,18 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         amount("wallet", s.wallet)
         if (main.account.growthReserve.signum() > 0) amount("growthReserve", main.account.growthReserve)
         put("level", s.level)
+        putJsonObject("prestigeRhythm") {
+            val rhythm = s.prestigeRhythm
+            put("activeMs", rhythm.activeMs)
+            put("growthRateRatioPermille", rhythm.rateRatioPermille()?.let(::JsonPrimitive) ?: JsonNull)
+            val ratio = engine.resetTimeRatio(s)
+            put("nextRunTimeRatioPermille", ratio?.let(::JsonPrimitive) ?: JsonNull)
+            put("nextRunSpeedPermille", ratio?.takeIf { it > 0 }?.let { JsonPrimitive(1_000_000 / it) } ?: JsonNull)
+            put("cycleFileImprovementPermille", rhythm.fileImprovementPermille()?.let(::JsonPrimitive) ?: JsonNull)
+            put("cycleLevelDelta", rhythm.levelImprovement()?.let(::JsonPrimitive) ?: JsonNull)
+            put("resetSuggested", engine.resetWall(s))
+            put("syncSuggested", engine.syncWall(s))
+        }
         put("maxAppRank", s.appLevels.values.maxOrNull() ?: 0)
         put("ageDays", (dayOf(now) - main.account.growthEpochDay).coerceAtLeast(0))
         putJsonObject("fever") {

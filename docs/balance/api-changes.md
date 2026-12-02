@@ -579,7 +579,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 }
 ```
 
-### v3 반복 동기화
+### v3 반복 동기화 (시간제 이전 후보)
 
 `panel().prestige.syncEntryLevel`은 이번 진입 기준 레벨이다. 첫 동기화는 기존 Lv75를 쓰고, 후보의 반복 동기화는 Lv19 도달 또는 이번 주기에 지급받은 백업파일이 필요하다. `syncActiveMs`에는 실제 밀기 사이의 충전 대기를 포함한다. 오프라인 정산을 사이에 두거나 충전 간격보다 5초 넘게 쉬면 그 간격은 적립하지 않는다. `syncGoalMs`, `syncCadenceReady`, `panel().canSync`를 함께 사용한다. 기존 `panel().syncLevel`은 첫 관문 값이다.
 
@@ -592,3 +592,26 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 `price1`, `price10`, `maxN`, `upgradeN`의 형식은 그대로다. v3 후보는 500단계 이후 누적 가격의 차이로 일괄 구매를 계산한다. 단건·일괄·최대 구매의 할인과 실제 잔액이 일치한다.
+
+### 환생 리듬과 동기화 잠금
+
+`panel().syncMinResets`는 현재 규칙의 최소 초기화 횟수다. `panel().resets`가 이 수보다 작으면 `canSync`는 거짓이며 지급 견적은 0이다. 코어 동기화 호출에도 같은 잠금이 적용된다. 지급이 있는 공장 초기화만 횟수에 들어가며 동기화 뒤 0부터 다시 센다. `panel().syncLevel`은 첫 동기화의 레벨 관문이다. v3 후보의 실제 레벨 조건은 `panel().prestige.syncEntryLevel`에서 읽는다. 폐기한 시간제 진입 목표의 `resetGoalMs`와 `syncGoalMs`는 호환을 위해 0을 보낸다.
+
+`snapshot().prestigeRhythm`의 단위는 아래 예시를 따른다. 성장률과 회차 개선은 비교할 표본이 없으면 `null`이다. v2의 다음 판 시간·배율 예측은 `null`이다. v3의 값은 활동 중 이전 벽 재도달에 쓰는 이어받기 모델의 예상치다. 오프라인 지급으로 바로 받을 수 있는 수치를 뜻하지 않는다.
+
+```json
+{
+  "prestigeRhythm": {
+    "activeMs": 4320000,
+    "growthRateRatioPermille": 230,
+    "nextRunTimeRatioPermille": 420,
+    "nextRunSpeedPermille": 2380,
+    "cycleFileImprovementPermille": 350,
+    "cycleLevelDelta": 2,
+    "resetSuggested": true,
+    "syncSuggested": false
+  }
+}
+```
+
+`growthRateRatioPermille` 230은 이번 판의 최근 활동 구간 성장률이 최고 구간의 23%라는 뜻이다. `cycleFileImprovementPermille` 350은 직전 지급 대비 +35%다. `resetSuggested`는 얕은 벽, `syncSuggested`는 최소 초기화·레벨 관문과 큰 벽을 모두 만족했다는 뜻이다. 실제 액션 활성화에는 `canReset`과 `canSync`를 쓴다.

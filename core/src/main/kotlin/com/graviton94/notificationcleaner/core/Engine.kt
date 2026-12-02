@@ -167,6 +167,7 @@ data class GameState(
     val runActiveMs: Long = 0,
     val cycleActiveMs: Long = 0,
     val lastActiveSwipeAt: Long = -1,
+    val prestigeRhythm: PrestigeRhythm = PrestigeRhythm(),
 ) {
     fun assist(a: Assist): Int = assists[a] ?: 0
 }
@@ -381,21 +382,39 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             (rules.progressionV3 && rules.v3LongUnlockLevel > 0 && s.backup.cloud.syncs > 0 &&
                 maxOf(s.level, s.backup.bestLevel) >= rules.v3LongUnlockLevel)
 
-    fun resetCadenceReady(s: GameState) =
-        longEconomy(s) && s.level >= rules.resetLevel && s.runActiveMs >= rules.lateResetMinutes * 60_000L
+    fun resetWall(s: GameState): Boolean {
+        val rhythm = s.prestigeRhythm
+        return s.level >= rules.resetLevel && rhythm.windows >= rules.wallMinWindows &&
+            (!rules.progressionV3 || s.level > rhythm.wallLevel) &&
+            (rhythm.rateRatioPermille() ?: 1_000) <= rules.shallowWallRatioPermille
+    }
+
+    fun resetCadenceReady(s: GameState) = (rules.progressionV3 || longEconomy(s)) && resetWall(s)
 
     private fun repeatSync(s: GameState) = rules.progressionV3 && s.backup.cloud.syncs > 0
-    fun syncGoalMs(s: GameState) = (if (repeatSync(s)) rules.v3SyncMinutes else rules.lateSyncMinutes) * 60_000L
     fun syncEntryLevel(s: GameState) = if (repeatSync(s)) rules.resetLevel else rules.syncLevel
-    fun canSync(s: GameState) = if (repeatSync(s)) syncCadenceReady(s) else s.level >= rules.syncLevel
+    fun canSync(s: GameState): Boolean {
+        if (s.backup.resets < rules.syncMinResets) return false
+        val level = if (rules.progressionV3) maxOf(s.level, s.prestigeRhythm.latestRun?.level ?: 0) else s.level
+        return level >= syncEntryLevel(s)
+    }
 
-    fun syncCadenceReady(s: GameState) =
-        if (repeatSync(s)) s.cycleActiveMs >= syncGoalMs(s) &&
-            (s.level >= syncEntryLevel(s) || s.backup.lifetimeExact.signum() > 0)
-        else longEconomy(s) && s.level >= rules.syncLevel && s.cycleActiveMs >= syncGoalMs(s)
+    fun syncWall(s: GameState): Boolean {
+        if (!canSync(s)) return false
+        val rhythm = s.prestigeRhythm
+        return (rhythm.levelImprovement() ?: Int.MAX_VALUE) <= rules.syncLevelImprovement &&
+            (rhythm.fileImprovementPermille() ?: Int.MAX_VALUE) <= rules.syncFileImprovementPermille
+    }
+
+    fun syncCadenceReady(s: GameState) = (rules.progressionV3 || longEconomy(s)) && syncWall(s)
+
+    fun resetTimeRatio(s: GameState): Int? =
+        rules.replayTimePermille.takeIf { rules.progressionV3 &&
+            s.level >= maxOf(rules.resetLevel, s.prestigeRhythm.wallLevel) &&
+            s.prestigeRhythm.activeMs > 0 && backupFilesExact(s).signum() > 0 }
 
     fun backupFilesExact(s: GameState): BigInteger {
-        if (!longEconomy(s)) return BigInteger.valueOf(rules.backupFiles(s.runEarned, s.level, s.backup))
+        if (!longEconomy(s) && !rules.progressionV3) return BigInteger.valueOf(rules.backupFiles(s.runEarned, s.level, s.backup))
         val record = rules.backupFilesExact(s.runEarned, s.level, s.backup)
         val cadence = if (resetCadenceReady(s)) (s.backup.lifetimeExact / BigInteger.valueOf(5)).max(BigInteger.TEN) else ZERO
         return record.max(cadence)
@@ -478,7 +497,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun manualP(s: GameState, value: BigInteger): BigInteger {
         val stage = (maxOf(s.level, s.backup.bestLevel) - 35).coerceIn(0, 25)
-        val scale = rules.manualIncomePermille.toLong() * (1_000 + stage * rules.manualIncomeRampPermille) / 1_000
+        val scale = rules.manualSourceAfterValve.toLong() * (1_000 + stage * rules.manualIncomeRampPermille) / 1_000
         return value * BigInteger.valueOf(scale) / BigInteger.valueOf(1_000)
     }
 
@@ -552,6 +571,21 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return m
     }
 
+    private fun rhythmElapsed(s: GameState, now: Long): Long =
+        if (s.lastActiveSwipeAt < 0) 0L else (now - s.lastActiveSwipeAt).takeIf { it in 1..(chargeMs(s) + 5_000L) } ?: 0L
+
+    private fun replayFloor(s: GameState, elapsed: Long): BigInteger {
+        val r = s.prestigeRhythm
+        if (r.wallLevel <= 1 || r.wallActiveMs <= 0 || s.level > r.wallLevel) return ZERO
+        val time = (r.activeMs + elapsed).toDouble() / r.wallActiveMs
+        if (time <= 0) return ZERO
+        val atWall = rules.replayTimePermille / 1_000.0
+        val oldLevel = if (time >= atWall) r.wallLevel else
+            (1 + (r.wallLevel - 1) * (time / atWall)).toInt().coerceAtLeast(1)
+        val target = if (time >= .90) oldLevel + 1 else oldLevel
+        return rules.levelCeil(target, s.backup.lv(BackupItem.FastBoot))
+    }
+
     /** Most P this run can still gain in one go without rising more than [steps] levels. */
     fun jackpotRoom(s: GameState, steps: Int): BigInteger =
         if (s.level < rules.jackpotCapFrom) BigInteger.TEN.pow(400) else (rules.levelCeil(s.level + steps + 1, s.backup.lv(BackupItem.FastBoot)) - BigInteger.ONE - s.runEarned).max(ZERO)
@@ -609,7 +643,19 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             nextMajorEventAt = s.nextMajorEventAt,
             previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
             cycleActiveMs = s.cycleActiveMs,
+            prestigeRhythm = afterResetRhythm(s, paid),
         )
+    }
+
+    private fun afterResetRhythm(s: GameState, paid: BigInteger): PrestigeRhythm {
+        val r = s.prestigeRhythm
+        val record = paid.signum() > 0
+        val useWall = record && s.level >= r.wallLevel && r.activeMs > 0
+        return PrestigeRhythm(wallLevel = if (useWall) s.level else r.wallLevel,
+            wallActiveMs = if (useWall) r.activeMs else r.wallActiveMs,
+            previousRun = if (record) r.latestRun else r.previousRun,
+            latestRun = if (record) PrestigeRun(s.level, paid, r.activeMs) else r.latestRun,
+            bigWallLevel = r.bigWallLevel)
     }
 
     /** Backup shop price after 클라우드 할인. */
@@ -684,7 +730,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (!canSync(s)) return ZERO
         val cycle = s.backup.lifetimeExact + backupFilesExact(s)
         val best = cycle.max(s.backup.cloud.bestCycleFilesExact)
-        val total = if (longEconomy(s)) rules.cloudTotalExact(best) else BigInteger.valueOf(rules.cloudTotal(best.toLong()))
+        val total = if (longEconomy(s) || rules.progressionV3) rules.cloudTotalExact(best) else BigInteger.valueOf(rules.cloudTotal(best.toLong()))
         val record = (total - s.backup.cloud.lifetimeExact).max(ZERO)
         if (repeatSync(s)) {
             val ceiling = rules.repeatGbCeiling(s.backup.cloud.syncs)
@@ -714,11 +760,23 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             lifetime = lifetime.legacyPrestige(), lifetimeWide = lifetime.widePrestige(),
             bestCycleFiles = best.legacyPrestige(), bestCycleFilesWide = best.widePrestige(),
         )
+        val rhythm = s.prestigeRhythm
+        val last = rhythm.latestRun
+        val bigWall = maxOf(s.level, last?.level ?: 0, rhythm.wallLevel)
+        val carryTime = when {
+            rhythm.wallLevel == bigWall && rhythm.wallActiveMs > 0 -> rhythm.wallActiveMs
+            last?.level == bigWall -> last.activeMs
+            else -> rhythm.activeMs
+        }
+        val afterSync = if (rules.progressionV3 && gb.signum() > 0 && carryTime > 0)
+            PrestigeRhythm(wallLevel = bigWall, wallActiveMs = carryTime, bigWallLevel = bigWall)
+        else PrestigeRhythm(bigWallLevel = bigWall)
         return newGame(now, s.rng, Backup(bestLevel = maxOf(s.backup.bestLevel, s.level), cloud = cloud,
             legacyAppUnlockLevel = legacyAppUnlockLevel(s)))
             .copy(
                 nextMajorEventAt = s.nextMajorEventAt,
                 previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
+                prestigeRhythm = afterSync,
             )
     }
 
@@ -1228,6 +1286,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         // Jackpot cap: luck may jump a few levels, never the whole run.
         val capSteps = rules.swipeLevelCap + if (s.level >= rules.lateGrowthFrom) rules.lateSwipeCapSteps else 0
         if (fever) earned = earned * BigInteger.valueOf(state.feverMultAtStart.toLong()) / BigInteger.valueOf(1_000)
+        val elapsed = rhythmElapsed(s, now)
+        if (rules.progressionV3) earned = earned.max(replayFloor(s, elapsed) - s.runEarned)
         val room = jackpotRoom(s, capSteps)
         val capped = (earned - room).max(ZERO)
         if (capped.signum() > 0) { earned = room; beats += Beat.Capped(capped) }
@@ -1242,17 +1302,17 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val energy = if (left < cap) minOf(cap, left + energyGain) else left
         val rateWindow = rules.recentIncomeWindow.toLong()
         val rateIncome = baselineIncome.min(room)
-        val trackRun = longEconomy(s)
-        val trackCycle = repeatSync(s)
-        val sinceSwipe = now - s.lastActiveSwipeAt
-        // The repeat-sync clock counts a regular charge wait between actual swipes.
-        val activeMs = if (trackRun && s.lastActiveSwipeAt >= 0 && sinceSwipe in 1..12_000L) sinceSwipe else 0L
-        val cycleMs = if (trackCycle && s.lastActiveSwipeAt >= 0)
-            sinceSwipe.takeIf { it in 1..(chargeMs(s) + 5_000L) } ?: 0L else activeMs
+        val liveRun = longEconomy(s)
+        val fastElapsed = if (liveRun && s.lastActiveSwipeAt >= 0 && now - s.lastActiveSwipeAt in 1..12_000L)
+            now - s.lastActiveSwipeAt else 0L
+        val activeMs = if (rules.progressionV3) elapsed else fastElapsed
+        val rhythm = if (preview) s.prestigeRhythm else
+            s.prestigeRhythm.afterSwipe(elapsed, baselineIncome, level, rules.wallWindowMinutes * 60_000L)
         var next = s.copy(
-            runActiveMs = if (activeMs > 0) s.runActiveMs + activeMs else s.runActiveMs,
-            lastActiveSwipeAt = if (trackRun || trackCycle) now else s.lastActiveSwipeAt,
-            cycleActiveMs = s.cycleActiveMs + cycleMs,
+            runActiveMs = s.runActiveMs + activeMs,
+            lastActiveSwipeAt = now,
+            cycleActiveMs = s.cycleActiveMs + activeMs,
+            prestigeRhythm = rhythm,
             rows = rows,
             feverGaugeBp = (state.feverGaugeBp + gaugeGain).coerceAtMost(10_000),
             // A power bank can go above the rechargeable capacity. Each swipe spends only its own cell.
@@ -1455,7 +1515,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
      * Returning after [awayMs]: pays the recent income rate for the capped time at the offline efficiency,
      * in P; the level follows. The battery refills through [tick] as usual.
      */
-    fun settleOfflineWithBonus(s: GameState, awayMs: Long, now: Long): OfflineSettlement {
+    fun settleOfflineWithBonus(input: GameState, awayMs: Long, now: Long): OfflineSettlement {
+        val s = if (awayMs > 0 && rules.progressionV3) input.copy(lastActiveSwipeAt = -1) else input
         if (awayMs < tuning.offlineMinimumMs) {
             return OfflineSettlement(tick(s, now), ZERO, ZERO, offlineBonus(s, now), ZERO, ZERO)
         }
@@ -1483,7 +1544,6 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val runEarned = s.runEarned + p
         val level = maxOf(s.level, rules.levelFor(runEarned, s.backup.lv(BackupItem.FastBoot)))
         val next = fillDeck(tick(s, now).copy(wallet = s.wallet + p, runEarned = runEarned, level = level,
-            lastActiveSwipeAt = if (repeatSync(s)) -1 else s.lastActiveSwipeAt,
             returnBurst = true, returnSwipes = 3, nightSwipes = if (Math.floorMod(now / 3_600_000L + 9, 24L) !in 7..21) 3 else 0))  // KST 22~7시
         val extra = if (extraPercent == 0) ZERO else {
             val ordinaryIncome = s.earnRate * minutes * BigInteger.valueOf(ordinaryPercent.toLong()) *

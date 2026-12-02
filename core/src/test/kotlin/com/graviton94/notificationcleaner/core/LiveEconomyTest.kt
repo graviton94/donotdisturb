@@ -23,7 +23,7 @@ class LiveEconomyTest {
     @Test
     fun collectionMigratesKnownOwnershipAndPaysEachMilestoneOnce() {
         val ownedApps = Catalog.apps.take(10).associate { it.id to 1 }
-        val original = engine.newGame(now, 7).copy(appLevels = ownedApps, level = engine.rules.syncLevel)
+        val original = engine.newGame(now, 7, Backup(resets = engine.rules.syncMinResets)).copy(appLevels = ownedApps, level = engine.rules.syncLevel)
             .withAccount { Account() }
         val oldSave = SaveCodec.encode(original)
         assertFalse("collectedApps" in oldSave)

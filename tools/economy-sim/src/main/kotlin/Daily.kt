@@ -46,7 +46,13 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "v3RepeatGbBase" -> r.copy(v3RepeatGbBase = v.toLong())
             "v3AppCurve" -> r.copy(v3AppCurve = v.toBooleanStrict())
             "v3AppSlopePermille" -> r.copy(v3AppSlopePermille = v.toInt())
-            "v3SyncMinutes" -> r.copy(v3SyncMinutes = v.toInt())
+            "syncMinResets" -> r.copy(syncMinResets = v.toInt())
+            "wallWindowMinutes" -> r.copy(wallWindowMinutes = v.toInt())
+            "shallowWallRatioPermille" -> r.copy(shallowWallRatioPermille = v.toInt())
+            "syncFileImprovementPermille" -> r.copy(syncFileImprovementPermille = v.toInt())
+            "syncLevelImprovement" -> r.copy(syncLevelImprovement = v.toInt())
+            "v3ManualOverflowPermille" -> r.copy(v3ManualOverflowPermille = v.toInt())
+            "replayTimePermille" -> r.copy(replayTimePermille = v.toInt())
             "v3BackupAlphaPermille" -> r.copy(v3BackupAlphaPermille = v.toInt())
             "v3GbAlphaPermille" -> r.copy(v3GbAlphaPermille = v.toInt())
             "v3SoftcapGammaPermille" -> r.copy(v3SoftcapGammaPermille = v.toInt())
@@ -462,7 +468,9 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             if (savingForLastApp(s)) continue
             // 2nd prestige: sync at the wall, when resets have stopped paying for a while.
             val gb = engine.cloudGbNow(s)
-            if (resets && gb > 0 && ((sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s))) {
+            val syncChoice = if (engine.rules.progressionV3) engine.syncWall(s) else
+                (sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s)
+            if (resets && gb > 0 && syncChoice) {
                 if (traceResets && seed == traceSeed) println("  동기화 d${"%.1f".format(dayOf(t))} Lv${s.level} +$gb GB 평생 ${s.backup.cloud.lifetime + gb} 이번 주기 파일 ${s.backup.lifetime}")
                 tl.lastSyncLevel = s.level
                 val synced = (if (screenOnly) meta.sync(s, t) else engine.sync(s, t))!!
@@ -481,7 +489,9 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val resetSlope = Math.log(gain) / (tl.activeMin - resetClock).coerceAtLeast(1.0)
             val resetByPolicy = if (derivativeReset) bestResetSlope > 0 && resetSlope < 0.95 * bestResetSlope else gain >= 1.6
             bestResetSlope = maxOf(bestResetSlope, resetSlope)
-            if (resets && s.level >= engine.rules.resetLevel && offer > 0 && (resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s))) {
+            val resetChoice = if (engine.rules.progressionV3) engine.resetWall(s) else
+                resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s)
+            if (resets && s.level >= engine.rules.resetLevel && offer > 0 && resetChoice) {
                 if (traceResets && seed == traceSeed) println("  초기화 d${"%.1f".format(dayOf(t))} Lv${s.level} P${s.runEarned.toString().length}자리 +$offer 파일 평생 ${s.backup.lifetime + offer} 가치Lv${s.backup.lv(com.graviton94.notificationcleaner.core.BackupItem.Value)} 유효초기화 ${s.backup.resets} 덱 ${s.active.size} 최고티어 ${s.appLevels.keys.maxOf { com.graviton94.notificationcleaner.core.Catalog.app(it).tier }} 정체 $stallSessions")
                 tl.lastResetLevel = s.level
                 s = shop.useTicket(s, CreditItem.BackupBoost, t) ?: if (payer.monthlyData > 0) shop.buyItem(s, CreditItem.BackupBoost, t) ?: s else s

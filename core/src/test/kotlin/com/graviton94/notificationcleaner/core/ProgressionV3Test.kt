@@ -48,22 +48,56 @@ class ProgressionV3Test {
     }
 
     @Test
-    fun repeatSyncUsesChargeWaitsButFirstSyncAndDefaultRetainTheirGate() {
-        val base = engine.newGame(1, 17, Backup(cloud = Cloud(syncs = 1, lifetime = 20)))
-        val target = base.copy(level = rules.resetLevel, cycleActiveMs = engine.syncGoalMs(base) - 60_000,
-            lastActiveSwipeAt = 1)
-        val swipe = assertNotNull(engine.swipe(target, target.rows.first().id, 60_001)).state
-        assertTrue(engine.canSync(swipe))
-        assertTrue(engine.cloudGbExact(swipe).signum() > 0)
-        val synced = assertNotNull(engine.sync(swipe, 60_002))
-        assertEquals(0L, synced.cycleActiveMs)
-        assertFalse(engine.canSync(synced))
+    fun syncGateIsSharedByQuoteActionAndPanelAndResetsWithTheCycle() {
+        val rhythm = PrestigeRhythm(previousRun = PrestigeRun(76, BigInteger.valueOf(500)),
+            latestRun = PrestigeRun(78, BigInteger.valueOf(600)))
+        for (rule in listOf(rules, RuleSet())) {
+            val e = Engine(rule)
+            val s = e.newGame(1, 17, Backup(lifetime = 100_000, resets = rule.syncMinResets - 1))
+                .copy(level = rule.syncLevel, runEarned = rule.levelP(rule.syncLevel), prestigeRhythm = rhythm)
+            val session = WebSession(e, s, 1)
+            val panel = Json.parseToJsonElement(session.panel(1)).jsonObject
+            assertEquals(rule.syncMinResets.toString(), panel.getValue("syncMinResets").jsonPrimitive.content)
+            assertFalse(panel.getValue("canSync").jsonPrimitive.boolean)
+            assertEquals(BigInteger.ZERO, e.cloudGbExact(s))
+            assertEquals(null, e.sync(s, 1))
+            val ready = s.copy(backup = s.backup.copy(resets = rule.syncMinResets))
+            assertTrue(e.canSync(ready))
+            assertTrue(e.syncWall(ready))
+            val synced = assertNotNull(e.sync(ready, 1))
+            assertEquals(0, synced.backup.resets)
+            assertFalse(e.canSync(synced))
+        }
+    }
 
-        val withoutSync = target.copy(backup = Backup())
-        assertFalse(engine.canSync(withoutSync))
-        assertFalse(Engine().canSync(swipe))
-        val returned = engine.settleOffline(target, 300_000, 600_000).first
+    @Test
+    fun wallUsesGrowthAndTheNextRunNeedsActiveSwipesForItsReplayFloor() {
+        val rate = PrestigeRhythm(activeMs = 90 * 60_000L, windows = 4, latestRate = .02, peakRate = .15)
+        val run = engine.newGame(1, 17).copy(level = 50, runEarned = rules.levelP(50), prestigeRhythm = rate)
+        assertTrue(engine.resetWall(run))
+        assertEquals(420, engine.resetTimeRatio(run))
+        assertEquals(null, engine.resetTimeRatio(run.copy(prestigeRhythm = rate.copy(wallLevel = 51))))
+        assertFalse(engine.resetWall(run.copy(prestigeRhythm = rate.copy(latestRate = .1))))
+        val fresh = assertNotNull(engine.factoryReset(run, 1))
+        assertEquals(50, fresh.prestigeRhythm.wallLevel)
+        assertEquals(0L, fresh.prestigeRhythm.activeMs)
+        val returned = engine.settleOffline(fresh.copy(lastActiveSwipeAt = 1), 60_000, 60_001).first
         assertEquals(-1L, returned.lastActiveSwipeAt)
+        assertEquals(BigInteger.ZERO, returned.runEarned)
+        val loaded = SaveCodec.decode(SaveCodec.encode(fresh))
+        assertEquals(fresh.prestigeRhythm, loaded.prestigeRhythm)
+    }
+
+    @Test
+    fun directSourceOverflowIsLogarithmicAndDoesNotChangeTheV2OrNominalSupply() {
+        val ordinary = RuleSet(progressionV3 = true)
+        assertEquals(7_000, ordinary.manualSourceAfterValve)
+        assertEquals(70_000, RuleSet(manualIncomePermille = 70_000).manualSourceAfterValve)
+        assertEquals(70_000, ordinary.copy(manualIncomePermille = 70_000).manualSourceAfterValve)
+        val valve = ordinary.copy(v3ManualOverflowPermille = 3)
+        val shock = valve.copy(manualIncomePermille = 70_000).manualSourceAfterValve
+        assertEquals(7_048, shock)
+        assertTrue(valve.copy(manualIncomePermille = 700_000).manualSourceAfterValve > shock)
     }
 
     @Test
