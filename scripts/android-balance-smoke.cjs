@@ -229,7 +229,7 @@ async function run() {
     console.log('BridgeSlow ' + JSON.stringify(summary));
   }
 
-  if (phase === 'v2' && !desktop) {
+  if (phase === 'vfx' && !desktop) {
     checkpointStage('WebView 9-chain frame budget');
     const report = await page.evaluate(async () => {
       const delay = ms => new Promise(resolve => setTimeout(resolve, ms));

@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 통합 CI에서 쇼핑 뒤 덱 시트를 기다리다가 실패해 VFX까지 진행하지 못함 · APK `34e2e52`만 재사용하는 에뮬레이터 VFX 검사를 추가, Node·Python 문법 검사 통과 · 화면 쪽은 기존 덱 진입 실패를 확인해 주세요. [기존 Android 실행](https://github.com/graviton94/donotdisturb/actions/runs/46885887798)
+
 - 이 커밋 · v3 반복 동기화가 밀기 사이 충전 시간을 세도록 변경 · 5프로필 60일에서 중앙 45분, 311/311쌍 30~60분. 첫 동기화 Lv75 유지 · 후보 UI는 `panel().prestige.syncEntryLevel`과 `canSync`를 사용합니다.
 
 - 이 커밋 · 화면 VFX 3748d02 병합, Android WebView 연쇄 9 계측 추가, 미사용 pixelfx 웹 사본과 빌드 스크립트 정리 · Node 문법과 현재 Android 소스 참조 확인, 통합 CI 1회 예약 · 화면 쪽은 `game.tpl.html`의 옛 pixelfx 주석을 정리해 주세요. 보관용 네이티브 그림의 고지는 `app/legacy/pixelfx/NOTICE.txt`에 있습니다.

@@ -5,12 +5,19 @@ on:
     branches: [main, 'ccr-*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      vfx_apk_run_id:
+        description: Reuse an existing Android APK to run only the VFX benchmark
+        required: false
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   debug:
+    if: ${{ inputs.vfx_apk_run_id == '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -61,6 +68,7 @@ jobs:
 
   smoke:
     needs: debug
+    if: ${{ always() && (needs.debug.result == 'success' || inputs.vfx_apk_run_id != '') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -68,6 +76,8 @@ jobs:
         with:
           name: notification-cleaner-debug
           path: build/apk
+          run-id: ${{ inputs.vfx_apk_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -98,7 +108,7 @@ jobs:
           profile: pixel_4
           disable-linux-hw-accel: auto
           disable-animations: false
-          script: SMOKE_PLAYWRIGHT="$PWD/build/smoke-tools/node_modules/playwright-core" python3 scripts/android-smoke.py build/apk/app-debug.apk build/balance-fixture.json
+          script: SMOKE_PLAYWRIGHT="$PWD/build/smoke-tools/node_modules/playwright-core" python3 scripts/android-smoke.py ${{ inputs.vfx_apk_run_id != '' && '--vfx-only' || '' }} build/apk/app-debug.apk build/balance-fixture.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
