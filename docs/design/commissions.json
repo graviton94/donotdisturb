@@ -2,6 +2,80 @@
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
  "pending": [
   {
+   "id": "game-app-icons",
+   "title": "앱 아이콘 · 게임 카테고리 8종 (전경, 시트 1장)",
+   "priority": 1,
+   "cols": 4,
+   "rows": 2,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/app-icons/_game-sheet.png",
+   "intro": "Launcher icon foregrounds for 8 made-up mobile game apps. Original designs: do not imitate any real game, character, logo or brand.",
+   "items": [
+    {
+     "id": "game_match",
+     "note": "팡팡매치 (Pop Match) · 아시아권 · 3티어 · Lv 15 · 배경 #FF5FA2",
+     "desc": "three round candy gems in a row, the middle one bursting with a small star-shaped pop"
+    },
+    {
+     "id": "game_jelly",
+     "note": "젤리블라스트 (Jelly Blast) · 서양권 · 5티어 · Lv 44 · 초기화 1회 · 배경 #7B61FF",
+     "desc": "a wobbly translucent jelly cube with a happy face, splitting apart in a little splash"
+    },
+    {
+     "id": "game_dash",
+     "note": "쿠키대쉬 (Cookie Dash) · 아시아권 · 5티어 · Lv 48 · 초기화 1회 · 배경 #FFB020",
+     "desc": "a round cookie character with chocolate-chip eyes, running to the right, three speed lines behind"
+    },
+    {
+     "id": "game_arena",
+     "note": "레전드 아레나 (Legend Arena) · 동남아권 · 6티어 · Lv 52 · 초기화 2회 · 배경 #2A3B8F",
+     "desc": "two crossed swords over a hexagonal shield, one blue side and one red side (two teams)"
+    },
+    {
+     "id": "game_royale",
+     "note": "라스트 서바이버 (Last Survivor) · 동남아권 · 6티어 · Lv 56 · 초기화 2회 · 배경 #FF6A2B",
+     "desc": "a small parachute dropping into the middle of a dashed shrinking circle"
+    },
+    {
+     "id": "game_kingdom",
+     "note": "킹덤 레이드 (Kingdom Raid) · 서양권 · 7티어 · Lv 62 · 초기화 3회 · 배경 #3A9B4A",
+     "desc": "a chunky castle tower with a flag, a round boulder flying at it in an arc"
+    },
+    {
+     "id": "game_monster",
+     "note": "몬스터 워크 (Monster Walk) · 글로벌 · 7티어 · Lv 66 · 초기화 4회 · 배경 #00B5E2",
+     "desc": "a cute round one-eyed monster sitting on top of a map location pin"
+    },
+    {
+     "id": "game_blocks",
+     "note": "블록 월드 (Block World) · 글로벌 · 8티어 · Lv 70 · 초기화 5회 · 배경 #E23B3B",
+     "desc": "toy building blocks stacked into a tiny smiling square-headed figure waving"
+    }
+   ]
+  },
+  {
+   "id": "v2-synergy-game",
+   "title": "시너지 아이콘 · 게임 1종",
+   "priority": 1,
+   "cols": 1,
+   "rows": 1,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/v2-synergy/game.png",
+   "items": [
+    {
+     "id": "game",
+     "note": "게임 카테고리 시너지",
+     "desc": "a round glossy orange badge #FF8A1F with a cream game controller (d-pad and two buttons) in the middle"
+    }
+   ]
+  },
+  {
    "id": "ui-asset-icons",
    "title": "UI 21. 자산 아이콘 (초기화 남음/사라짐 타일·기록판)",
    "priority": 1,
