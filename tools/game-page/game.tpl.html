@@ -283,7 +283,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 .seg{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
 .seg button{position:relative;overflow:hidden;flex:none;height:32px;padding:0 16px;border-radius:8px;border:1px solid var(--m-outline);background:transparent;color:var(--m-on-sv);font:500 14px/1 var(--font)}
 .seg button.on{background:var(--m-sec-c);color:var(--m-on-sec-c);border-color:transparent;padding-left:10px}
-.seg button.on::after{content:"✓";margin-left:-2px;order:-1}
+.seg button.on::after{content:"";width:12px;height:12px;margin-left:-2px;order:-1;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7%27 fill=%27none%27 stroke=%27black%27 stroke-width=%273.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7%27 fill=%27none%27 stroke=%27black%27 stroke-width=%273.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/contain no-repeat}
 .seg button.on{display:inline-flex;align-items:center;gap:6px}
 .seg.segm{gap:0;display:inline-flex;border:1px solid var(--m-outline);border-radius:20px;padding:0;margin-bottom:12px;overflow:hidden}
 .seg.segm button{height:40px;min-width:72px;border:0;border-radius:0;border-right:1px solid var(--m-outline);justify-content:center}
@@ -780,12 +780,22 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #sheet .cos-hero .pzi .pc{width:40px;height:40px}#sheet .cos-hero b{display:block;font:900 30px/1 var(--font)}#sheet .cos-hero .note{display:block;margin-top:4px}
 #acquisition .aq-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #acquisition .aq-card{position:relative;z-index:1}
+#sheet .layer-hint{font-size:12px;line-height:1.45;color:var(--sub);margin:2px 2px 10px}
+#sheet .layer{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;padding:4px 12px 4px 4px;border-radius:14px;font:800 12px/1 var(--font)}
+#sheet .layer span{width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px}
+#sheet .layer.l1{background:rgba(56,103,240,.12);color:#2F5BD8}#sheet .layer.l1 span{background:#3867F0}
+#sheet .layer.l2{background:rgba(124,77,255,.14);color:#6A3FE0}#sheet .layer.l2 span{background:linear-gradient(135deg,#8E5CFF,#5B2EE0)}
+#sheet .sync-wrap{position:relative;margin-top:14px;padding:10px 10px 12px;border-radius:22px;border:1.5px solid rgba(124,77,255,.35);background:linear-gradient(180deg,rgba(124,77,255,.07),rgba(124,77,255,.02))}
+#sheet .sync-wrap.locked>*:not(.sync-cover){filter:grayscale(.8) blur(1.5px);opacity:.55;pointer-events:none}
+#sheet .sync-cover{position:absolute;inset:0;border-radius:22px;background:rgba(18,16,40,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:16px}
+#sheet .sync-cover b{font:800 15px/1.3 var(--font)}#sheet .sync-cover span{font-size:12px;opacity:.75}
+#sheet .sync-pips{display:flex;gap:6px}#sheet .sync-pips i{width:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}#sheet .sync-pips i.on{background:#B69BFF}
 #sheet .kl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
 #sheet .kl-col{padding:10px 8px;border-radius:18px;background:var(--g-card);border:1px solid var(--g-line)}
 #sheet .kl-col h4{margin:0 0 8px;font:800 12.5px/1 var(--font);display:flex;align-items:center;gap:4px}
 #sheet .kl-col.no h4{color:#D8323C}#sheet .kl-col.ok h4{color:#14904A}
 #sheet .kl-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#sheet .kl-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border-radius:12px;font:700 10px/1.15 var(--font);text-align:center;word-break:keep-all}
+#sheet .kl-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border-radius:12px;font:700 10.5px/1.15 var(--font);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet .kl-t .kl-ic{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
 #sheet .kl-t .kl-ic svg,#sheet .kl-t .kl-img{width:24px;height:24px;object-fit:contain}
 #sheet .kl-t.no{background:rgba(120,128,148,.12);color:var(--sub)}
@@ -1084,7 +1094,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 <button id="stage-goal" hidden></button><button id="stage-footer" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><div id="stage-buffs" aria-live="polite"></div>
 <button id="ftue-next" hidden></button><div id="progress-notice" role="status"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
-<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close">✕</button></div><div id="sheet-guide"></div><div class="sheet-b" id="sheet-b"></div></div>
+<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sheet-guide"></div><div class="sheet-b" id="sheet-b"></div></div>
 <script>
 // ---------- i18n: every on-screen string is a key in tools/game-page/i18n/<lang>.json ----------
 // Code calls $t(<key>, ...args) with {0}{1}… placeholders; no display text lives in the code (build.py fails on Hangul literals
@@ -1870,11 +1880,11 @@ function heatPill(cx, cy, w, h, s, hk, col, hot, seed) {
   ctx.restore();
   // rim: a crisp glowing outline that thickens with heat and kicks on every hit
   ctx.save(); rr(-w / 2, -h / 2, w, h, h / 2); ctx.shadowColor = rgb(col, 1); ctx.shadowBlur = 6 + hk * 12 + pulse * 10; ctx.lineWidth = 1.5 + hk * 1.8 + pulse * 1.5; ctx.strokeStyle = rgb(hot, .55 + hk * .4); ctx.stroke(); ctx.restore();
-  // top edge: a few small tongues lick upward once it is properly hot
-  if (hk > .45) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 4; i++) { const x = -w / 2 + 20 + i * (w - 40) / 3, fl = .7 + .3 * Math.sin(now * (13 + i * 3) + i + seed), sz = (18 + hk * 26) * fl; texAt(i % 2 ? 'wisp-b' : 'wisp-a', i % 2 ? hot : col, x, -h / 2 - sz * .3, sz, (hk - .45) * 1.6 * fl, 0, i % 2 ? -1 : 1); }
-    ctx.restore(); }
+  // when properly hot: small arcs crawl along the rim (contained in the pill's outline)
+  if (hk > .6 && (frameNo & 1)) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const t2 = now * 6 + seed * 3, ang = t2 % 6.283, px = Math.cos(ang) * (w / 2 - h * .25), py = Math.sin(ang) * h * .5;
+    texAt('crackle', hot, px, py, 28 + hk * 14, (hk - .6) * 2.2, t2); ctx.restore(); }
   ctx.restore();
+  if (hk > .4 && rnd() < hk * .3) spawn('SPARK', cx + (rnd() - .5) * w * .8, cy - h * .45, (rnd() - .5) * 60, -260 - rnd() * 200, .3 + rnd() * .15, rnd() < .5 ? hot : col, .9);   // bright sparks spit off the top edge
   if (pulse > .4 && rnd() < .5) for (let j = 0; j < 2; j++) { const a = -Math.PI / 2 + (rnd() - .5) * 2.2; spawn('SPARK', cx + Math.cos(a) * w * .45, cy + Math.sin(a) * h * .5, Math.cos(a) * (160 + rnd() * 160), Math.sin(a) * (160 + rnd() * 160), .25, j ? hot : col, 1.2); }
 }
 function scorePill(cx, cy, w, h, c0, c1, s, cap) {
@@ -1939,7 +1949,9 @@ function drawCard(c, r, y, skin = LOADOUT.card, texture = bgT) {
       c.save(); c.translate(31, y + 16); c.scale(28 / 24, 28 / 24); c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineCap = c.lineJoin = 'round';
       c.stroke(CARD_PATH[d.event] || (CARD_PATH[d.event] = new Path2D(CARD_ICON[d.event]))); c.restore();
     }
-    else { c.fillStyle = '#fff'; c.font = `22px ${FD}`; c.textAlign = 'center'; c.fillText(d.kind === 'Wild' ? '★' : d.kind === 'Event' ? '🎁' : d.kind === 'App' ? (d.name || '?')[0] : '!', 45, y + 38); }
+    else if (d.kind === 'Wild' || d.kind === 'Event') { c.save(); c.translate(31, y + 16); c.scale(28 / 24, 28 / 24); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = 2;
+      if (d.kind === 'Wild') c.fill(GLYPH.star); else c.stroke(GLYPH.gift); c.restore(); }
+    else { c.fillStyle = '#fff'; c.font = `22px ${FD}`; c.textAlign = 'center'; c.fillText(d.kind === 'App' ? (d.name || '?')[0] : '!', 45, y + 38); }
   }
   c.fillStyle = ink; c.textAlign = 'left'; c.font = `700 14px ${FB}`; c.fillText(nameOf(d), 76, y + 26);
 
@@ -1957,6 +1969,7 @@ function drawCard(c, r, y, skin = LOADOUT.card, texture = bgT) {
     c.fillStyle = danger ? (day ? '#D81E2A' : '#FF8A80') : ev ? (day ? '#B25F00' : '#FFD66B') : sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillText(danger ? $t('doesn_t_merge') : ev ? $t('reward') : $t('handled'), CX0 + CW - 14, y + 34);
   }
 }
+const GLYPH = { star: new Path2D('M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z'), gift: new Path2D('M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z') };
 function snapCard(r, y) {
   const s = document.createElement('canvas'); s.width = (CW + 8) * dpr; s.height = (CH + 8) * dpr;
   const c = s.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, (4 - CX0) * dpr, (4 - y) * dpr); drawCard(c, r, y); return s;
@@ -3346,9 +3359,9 @@ const footerButton = document.getElementById('stage-footer');
 function updateBuffs() {
   const host = $('stage-buffs'); if (!host || !started || !S) return;
   const out = [];
-  if (feverLeft() > 0 && S.fever) out.push(`<span class="buff fv" style="--p:${(feverLeft() / Math.max(1, S.fever.durationMs)).toFixed(3)}">⚡ ×${(S.fever.multPermille / 1000).toLocaleString(I18N.lang)} · ${countdown(feverLeft())}</span>`);
+  if (feverLeft() > 0 && S.fever) out.push(`<span class="buff fv" style="--p:${(feverLeft() / Math.max(1, S.fever.durationMs)).toFixed(3)}">${ic('bolt', 'width:12px;height:12px')} ×${(S.fever.multPermille / 1000).toLocaleString(I18N.lang)} · ${countdown(feverLeft())}</span>`);
   if (S.activeSpeedPass) out.push(`<span class="buff sp">» ${speedName(S.activeSpeedPass.id)} ×${speedMultiplier(S.activeSpeedPass)}</span>`);
-  if (dndLeft() > 0) out.push(`<span class="buff dnd" style="--p:${(dndLeft() / Math.max(1, dndTotal)).toFixed(3)}">☾ ${countdown(dndLeft() * 1000)}</span>`);
+  if (dndLeft() > 0) out.push(`<span class="buff dnd" style="--p:${(dndLeft() / Math.max(1, dndTotal)).toFixed(3)}">${ic('moon', 'width:12px;height:12px')} ${countdown(dndLeft() * 1000)}</span>`);
   const html = out.join(''); if (host.innerHTML !== html) host.innerHTML = html;
   host.hidden = !!chal || !!ev;
 }
@@ -4204,7 +4217,7 @@ function tryOn(c) {
   delete canvas.dataset.audioBursts;
   const scene = makeCosScene(c, canvas, true);
   track('cosmetic_preview', { id: c.id });
-  badge.innerHTML = `<b>${$t('cos_preview_on', COS_N[c.id])}</b><em id="tryon-n">6</em><button class="x" id="tryon-close" aria-label="${$t('close')}">✕</button>`;
+  badge.innerHTML = `<b>${$t('cos_preview_on', COS_N[c.id])}</b><em id="tryon-n">6</em><button class="x" id="tryon-close" aria-label="${$t('close')}">${ic('close', 'width:18px;height:18px')}</button>`;
   badge.classList.add('on');
   $('tryon-close').onclick = endCosTry;
   const startedAt = performance.now();
@@ -4298,7 +4311,7 @@ function renderBook(b) {
   const tiers = [...new Set(apps.map(a => a.tier))].sort((x, y) => x - y);
   const bk = P.book || { owned: own, total: apps.length, milestones: [] }, have = bk.owned, total = bk.total || apps.length, bpct = Math.floor(have / Math.max(1, total) * 100);
   // milestone rewards: claimable ones glow and pulse, claimed ones get a check, the rest show how far away they are
-  const rw = r => [r.pieces ? `<span>${PIECE}×${r.pieces}</span>` : '', r.data ? `<span>${DIMG}${r.data}</span>` : '', r.vouchers ? `<span>★×${r.vouchers}</span>` : ''].join('');
+  const rw = r => [r.pieces ? `<span>${PIECE}×${r.pieces}</span>` : '', r.data ? `<span>${DIMG}${r.data}</span>` : '', r.vouchers ? `<span>${ic('star', 'width:13px;height:13px;color:#F5A623')}×${r.vouchers}</span>` : ''].join('');
   const miles = bk.milestones.map(z => { const can = !z.claimed && have >= z.at;
     return `<div class="bm-i ${z.claimed ? 'done' : can ? 'can' : ''}"><b>${$t('book_n_apps', z.at)}</b><div class="rw">${rw(z.reward)}</div>${z.claimed ? `<span class="ok">${IC.check}${$t('book_claimed')}</span>`
       : can ? `<button class="mbtn green shine pulse" data-act="claimBook" data-at="${z.at}">${$t('book_claim_reward')}</button>` : `<span class="left">${have}/${z.at}</span>`}</div>`; }).join('');
@@ -4307,7 +4320,7 @@ function renderBook(b) {
     + tiers.map(t => { const list = apps.filter(a => a.tier === t); const n = list.filter(a => a.owned).length;
       return `<div class="h3">${$t('tier_2', t)} <span class="note">${n}/${list.length}</span></div><div class="book-g">${list.map(a => {
         const lock = !a.owned && !a.open, cls = a.owned ? 'own' : lock ? 'lock' : 'seen';
-        const tag = a.owned ? '<i class="bdg own">✓</i>' : !lock && a.price && geq(P.state.wallet, a.price) ? `<i class="bdg buy">${$t('book_can_buy')}</i>` : '';
+        const tag = a.owned ? `<i class="bdg own">${ic('check', 'width:11px;height:11px')}</i>` : !lock && a.price && geq(P.state.wallet, a.price) ? `<i class="bdg buy">${$t('book_can_buy')}</i>` : '';
         return `<button class="book-i ${cls}" data-book="${a.id}" data-lv="${a.minResets > P.resets ? 'r' + a.minResets : a.unlockLevel}">${ico(a.id)}${tag}<span>${lock ? '???' : a.name}</span></button>`; }).join('')}</div>`; }).join('');
   b.querySelectorAll('[data-book]').forEach(x => x.addEventListener('click', () => {
     if (!x.classList.contains('lock')) return appDetail(x.dataset.book);
@@ -4326,10 +4339,10 @@ function keepLose(kind) {
   const ic = d => svg(d), I = { lv: ic('M4 20V10M10 20V4M16 20v-7M22 20H2'), apps: ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'), up: ic('M12 19V5M5 12l7-7 7 7'), deck: ic('M3 7h18v12H3zM7 3h10v4'), shop: ic('M4 8h16l-1 12H5zM8 8V6a4 4 0 018 0v2'), title: ic('M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'), cloud: ic('M7 18h10a4 4 0 000-8 6 6 0 00-11.6 2A3 3 0 007 18z') };
   const cur = k => `<img class="kl-img" src="${CUR_IMG[k]}" alt="">`;
   const T = (icon, label) => ({ icon, label });
+  const paid = ic('M3 7h18v12H3zM3 11h18M7 15h3');
   const lose = kind === 'reset' ? [T(cur('p'), 'P'), T(I.lv, $t('level')), T(I.apps, $t('apps')), T(I.up, $t('upgrade')), T(I.deck, $t('deck'))]
-    : [T(cur('p'), 'P'), T(I.lv, $t('level')), T(I.apps, $t('apps')), T(cur('backup'), $t('backup_files')), T(I.shop, $t('backup_shop'))];
-  const keep = kind === 'reset' ? [T(cur('backup'), $t('backup_files')), T(I.shop, $t('backup_shop')), T(cur('data'), $t('data')), T(I.title, $t('title_2')), T(cur('piece'), $t('kl_pieces'))]
-    : [T(cur('gb'), 'GB'), T(I.cloud, $t('kl_cloud_shop')), T(cur('data'), $t('data')), T(I.title, $t('title_2')), T(cur('piece'), $t('kl_pieces'))];
+    : [T(cur('p'), 'P'), T(I.lv, $t('level')), T(I.apps, $t('apps')), T(I.up, $t('upgrade')), T(cur('backup'), $t('kl_backup'))];
+  const keep = (kind === 'reset' ? [T(cur('backup'), $t('kl_backup'))] : []).concat([T(cur('gb'), 'GB'), T(cur('data'), $t('kl_data')), T(I.title, $t('kl_title')), T(paid, $t('kl_paid'))]);
   const tile = (x, ok) => `<div class="kl-t ${ok ? 'ok' : 'no'}"><span class="kl-ic">${x.icon}</span><i>${ok ? IC.check : '×'}</i><span class="kl-l">${x.label}</span></div>`;
   return `<div class="kl"><div class="kl-col no"><h4>${$t('kl_gone')}</h4><div class="kl-g">${lose.map(x => tile(x, false)).join('')}</div></div><div class="kl-col ok"><h4>${$t('kl_kept')}</h4><div class="kl-g">${keep.map(x => tile(x, true)).join('')}</div></div></div>`;
 }
@@ -4387,13 +4400,15 @@ function renderSheet() {
   } else if (sheetKind === 'reset' || sheetKind === 'backup') {
     $('sheet-t').textContent = sheetKind === 'reset' ? $t('reset_sync') : $t('backup_shop');
     const files = st.backupFilesNowExact || st.backupFilesNow;
-    b.innerHTML = (sheetKind === 'reset' ? `<div class="hero">${$t('backup_files_you_ll_get')}<b>+${shortOf(files, st.backupFilesNowExactShort)}</b><span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span></div>
+    const syncNeed = P.syncMinResets ?? 3, syncHave = P.resets || 0, syncLocked = syncHave < syncNeed;   // layer 2 opens only after N factory resets since the last sync (core enforces: syncMinResets)
+    b.innerHTML = (sheetKind === 'reset' ? `<div class="layer-hint">${$t('layer_hint')}</div><div class="layer l1"><span>1</span>${$t('layer_1')}</div><div class="hero">${$t('backup_files_you_ll_get')}<b>+${shortOf(files, st.backupFilesNowExactShort)}</b><span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span></div>
       ${keepLose('reset')}
       <button class="btn big skin claim" data-act="reset" ${P.canReset && L(files) > -Infinity ? '' : 'disabled'}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button>` : '')
-      + (sheetKind === 'reset' ? `<div class="h3">${$t('cloud_sync_second_prestige')}</div>
+      + (sheetKind === 'reset' ? `<div class="sync-wrap ${syncLocked ? 'locked' : ''}"><div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="h3">${$t('cloud_sync_second_prestige')}</div>
       <div class="hero">${$t('you_get_gb')}<b>+${shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b><span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div>
       ${keepLose('sync')}
-      <button class="btn big" data-act="sync" ${P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity ? '' : 'disabled'}>${armSync ? $t('really_sync_tap_again') : $t('cloud_sync_2')}</button>
+      <button class="btn big" data-act="sync" ${!syncLocked && P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity ? '' : 'disabled'}>${armSync ? $t('really_sync_tap_again') : $t('cloud_sync_2')}</button>
+      ${syncLocked ? `<div class="sync-cover">${ic('lock', 'width:34px;height:34px')}<b>${$t('sync_locked', syncNeed)}</b><div class="sync-pips">${Array.from({ length: syncNeed }, (_, i) => `<i class="${i < syncHave ? 'on' : ''}"></i>`).join('')}</div><span>${$t('sync_locked_now', Math.min(syncHave, syncNeed), syncNeed)}</span></div>` : ''}</div>
       <div class="h3" data-cloud>${$t('cloud_shop_gb_owned', shortOf(P.prestige?.gb || P.gb, P.prestige?.gbShort))}</div>`
       + P.cloudShop.map(x => `<div class="it ${x.open ? '' : 'lock'}"><div class="t"><b>${x.label}</b><div class="m">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}${x.open ? '' : $t('at_sync_n', x.minSyncs)}</div></div><button class="btn" data-act="buyCloud" data-item="${x.id}" ${(x.canBuy ?? (x.open && geq(P.gb, x.price))) ? '' : 'disabled'}>${!x.repeatable && x.lv >= x.max ? $t('done') : curIc('gb', 'pi') + shortOf(x.priceExact || x.price, x.priceExactShort)}</button></div>`).join('') : '')
       + backupShopHTML(sheetKind === 'backup');
@@ -4438,7 +4453,7 @@ function appDetail(id) {
     rows.push([$t('price'), a.price != null ? P$(a.price, a.priceShort) : `<span class="sub">${$t('revealed_on_unlock')}</span>`]);
     rows.push([$t('unlock'), a.minResets > P.resets ? $t('at_reset', a.minResets) : `Lv ${a.unlockLevel}${st.level >= a.unlockLevel ? ` <span class="sub">${$t('achieved')}</span>` : ''}`]);
   }
-  rows.push([$t('premium'), stars ? `<span class="t-gold">${'★'.repeat(stars)}</span>` : `<span class="sub">${$t('none')}</span>`]);
+  rows.push([$t('premium'), stars ? `<span class="t-gold">${ic('star', 'width:14px;height:14px').repeat(stars)}</span>` : `<span class="sub">${$t('none')}</span>`]);
   const can = a.owned ? (a.canUpgrade != null ? a.canUpgrade : geq(st.wallet, a.price1)) : (a.canBuy != null ? a.canBuy : geq(st.wallet, a.price));
   const act = a.owned ? `<button class="btn skin gold" data-act="upgradeN" data-id="${a.id}" data-n="1" ${can ? '' : 'disabled'}>${$t('upgrade_3', P$(a.price1, a.price1Short))}</button>`
     : lock ? '' : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${can ? '' : 'disabled'}>${$t('buy', P$(a.price, a.priceShort))}</button>`;
@@ -4562,6 +4577,11 @@ const IC = {
   cart: '<path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/>',
   warn: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z"/></svg>',
   crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>',
 };
 const ic = (k, st = '') => IC[k].replace('<svg ', `<svg class="ic" style="${st}" `);
@@ -4572,7 +4592,7 @@ const vchip = (x, size = '') => `<span class="vchip ${size}">${TREND}<b>${xStr(x
 function sticker(kind, lines, w, style = '') {
   const t = Array.isArray(lines) ? lines : [lines];
   if (kind === 'ribbon') return `<span class="pb mtag pb-first">${t[0]}</span>`;
-  if (kind === 'rosette') return `<span class="pb mtag gold pb-rec" style="right:8px;top:8px">★ ${t[0]}</span>`;
+  if (kind === 'rosette') return `<span class="pb mtag gold pb-rec" style="right:8px;top:8px">${ic('star', 'width:11px;height:11px')} ${t[0]}</span>`;
   if (kind === 'burst') return `<span class="mbadge">${t[0]}${t[1] ? `<small>${t[1]}</small>` : ''}</span>`;
   if (kind === 'bolt') return `<span class="d">${IC.clock}${t[0]}</span>`;
   if (kind === 'stamp') return `<span class="pb pb-stamp" aria-label="${t[0]}">${IC.check}</span>`;
@@ -4677,7 +4697,7 @@ function renderData(b) {
       <button class="dbtn skin green" data-act="buyItem" data-item="${it.id}" ${it.left > 0 && (it.tickets || m.data >= it.price) ? '' : 'disabled'}>${it.tickets ? $t('free') : DIMG + it.price}</button></div>`).join('')
     + `<div class="sx-h"><img src="img/ui/ad.webp" alt="">${m.passActive ? $t('pass_claim_no_ad') : $t('watch_ad_to_claim')}</div>` + m.ads.filter(a => a.id !== 'BestDouble' && a.id !== 'OfflineDouble').map(a => `<div class="it"><img src="img/bm/${AD_IMG[a.id]}.webp"><div class="t"><b>${a.label}</b><div class="m">${$t('today', a.left, a.daily)}</div></div>
       <button class="dbtn skin blue" data-act="watchAd" data-slot="${a.id}" ${a.left > 0 ? '' : 'disabled'}>${m.passActive ? $t('accept') : `<img src="img/ui/ad.webp">${$t('ad')}`}</button></div>`).join('')
-    + foot([$t('n_value_is_based_on'), $t('vouchers_and_boosts_valued_at'), $t('no_random_chance_items'), ...(STORE.ready ? [] : [$t('purchases_are_test_only_for')])]);
+    + foot([$t('n_value_is_based_on'), $t('vouchers_and_boosts_valued_at'), $t('no_random_chance_items'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
   b.innerHTML = h;
 }
 // pass value: the core's bm().passValues when present (balance brief v1.1 §3), else the 17-monetization table
@@ -4697,7 +4717,7 @@ function passTable(k) {
   if (v.prestigePermille) rows.push([$t('pv_prestige', v.prestigePermille / 1000), '']);
   rows.push([$t('pv_now'), DIMG + n(v.dataNow)], [$t('pv_daily', n(v.dataDaily), v.days), DIMG + n(v.dataDaily * v.days)]);
   if (v.overclockHoursDaily) rows.push([$t('pv_oc', v.overclockHoursDaily), $t('pv_hours', v.overclockHoursDaily * v.days)]);
-  if (v.adFree) rows.push([$t('pv_adfree', (P.bm.ads || []).length || 8), '✓']);
+  if (v.adFree) rows.push([$t('pv_adfree', (P.bm.ads || []).length || 8), ic('check', 'width:14px;height:14px')]);
   return `<div class="pv"><div class="pv-h">${$t('pv_title')}</div>${rows.map(([a, b]) => `<div class="pv-r"><span>${a}</span><b>${b}</b></div>`).join('')}
     <div class="pv-t"><span>${$t('pv_total', n(v.dataTotal))}</span><b>${$t('pv_worth', won(Math.round(v.dataTotal * P.bm.baseWon)))}</b></div></div>`;
 }
@@ -4726,7 +4746,7 @@ function renderPass(b) {
       ${passTable(kind)}</div>`;
   };
   b.innerHTML = card('month') + card('Turbo') + card('Ultra')
-    + foot([$t('30_days_auto_renews_cancel'), $t('cancel_anytime_remaining_days_stay'), $t('upgrade_your_pass_and_pay'), $t('pv_note'), ...(STORE.ready ? [] : [$t('purchases_are_test_only_for')])]);
+    + foot([$t('30_days_auto_renews_cancel'), $t('cancel_anytime_remaining_days_stay'), $t('upgrade_your_pass_and_pay'), $t('pv_note'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
 }
 function renderPremium(b) {
   const m = P.bm; $('sheet-t').textContent = $t('premium_version'); $('sheet-w').innerHTML = walletCaps('data', P.state);
@@ -4799,7 +4819,7 @@ function backupShopHTML(full) {
   return hero + items.map((x, i) => {
     const done = !x.repeatable && x.lv >= x.max, bar = x.repeatable ? '' : x.max <= 12 ? `<div class="bar">${Array.from({ length: x.max }, (_, k) => `<i class="${k < x.lv ? 'on' : ''}"></i>`).join('')}</div>` : `<div class="pr"><i style="width:${x.lv / x.max * 100}%"></i></div>`;
     const isNew = x.open && x.minResets === P.resets && x.lv === 0;
-    return `<div class="bk-it ${x.open ? '' : 'lock'} ${done ? 'max' : ''} ${bkPop === x.id ? 'pop' : ''}" style="animation-delay:${bkFresh ? .5 + i * .07 : i * .03}s"><div class="tier">${x.open ? (done ? 'MAX' : `Lv<small>${x.lv}</small>`) : '🔒'}</div>
+    return `<div class="bk-it ${x.open ? '' : 'lock'} ${done ? 'max' : ''} ${bkPop === x.id ? 'pop' : ''}" style="animation-delay:${bkFresh ? .5 + i * .07 : i * .03}s"><div class="tier">${x.open ? (done ? 'MAX' : `Lv<small>${x.lv}</small>`) : ic('lock', 'width:18px;height:18px')}</div>
       <div class="t"><b>${x.label}</b>${x.open ? bar + `<div class="lvl">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}</div>` : `<div class="lvl">${$t('opens_at_reset', x.minResets)}</div>`}</div>
       <button class="btn skin gold" data-act="buyBackup" data-item="${x.id}" ${(x.canBuy ?? (x.open && !done && geq(P.files, x.price))) ? '' : 'disabled'}>${done ? $t('done') : `<img src="img/bm/currency-backup.webp" alt="">${shortOf(x.priceExact || x.price, x.priceExactShort)}`}</button>${isNew ? '<span class="new">NEW</span>' : ''}</div>`;
   }).join('');
@@ -5239,7 +5259,7 @@ function showReturn(o, awayMs) {
     <div class="tlk"><span>0</span><span>${$t('cap', hm(cap))}</span></div>
     <dl>${rows.map(([k, sub, v, tag]) => `<dt>${k}${tag}<small>${sub}</small></dt><dd>+${v}</dd>`).join('')}</dl>
     ${receivedP ? '' : `<div class="warn fit1" data-offline-no-p>${$t('offline_nothing_yet')}</div>`}
-    ${over ? `<div class="warn fit1">${$t('offline_cap_note', hm(over))}</div>` : ''}
+    ${over ? `<div class="warn fit1">${ic('alert', 'width:14px;height:14px;vertical-align:-2px')} ${$t('offline_cap_note', hm(over))}</div>` : ''}
     ${b.passActive ? `<div class="on fit1">${$t('perk_active', IC.check.replace('<svg ', '<svg class="ic" '), $t('pass'), hm(b.passLeftMs))}</div>` : ''}
     <div class="acts">${adOffer ? `<button class="btn adb" id="ret-ad"><img src="img/ui/ad.webp" alt="">${$t('watch_ad_get_70')}</button>` : ''}<button class="btn ${adOffer ? 'tonal' : 'skin gold'}" id="ret-ok">${receivedP ? $t('accept') : $t('ok')}</button></div>
     ${receivedP && !b.ultraActive && retN >= 3 ? `<div class="up fit1">${$t('ultra_return_bonus')}</div>` : ''}</div>`;
@@ -5644,7 +5664,7 @@ function renderQuickHelp() {
     title = $t('away_income_title'); body = $t('away_income_guide');
     action = $t('ok'); ready = true;
   }
-  panel.innerHTML = `<section class="hud-help-card" role="dialog" aria-modal="true"><button class="x" aria-label="${$t('close')}">✕</button><h3>${title}</h3>${extra}${body ? `<p>${body}</p>` : ""}${action ? `<button id="hud-help-action" class="mbtn green" ${ready ? '' : 'disabled'}>${action}</button>` : ''}${secondary ? `<button class="mbtn tonal" data-hh-second>${secondary}</button>` : ''}</section>`;
+  panel.innerHTML = `<section class="hud-help-card" role="dialog" aria-modal="true"><button class="x" aria-label="${$t('close')}">${ic('close', 'width:18px;height:18px')}</button><h3>${title}</h3>${extra}${body ? `<p>${body}</p>` : ""}${action ? `<button id="hud-help-action" class="mbtn green" ${ready ? '' : 'disabled'}>${action}</button>` : ''}${secondary ? `<button class="mbtn tonal" data-hh-second>${secondary}</button>` : ''}</section>`;
   const second = panel.querySelector('[data-hh-second]'); if (second) second.onclick = async () => { closeQuickHelp(); await loadPanel().catch(() => {}); openSheet('up'); };
   panel.querySelector('.x').onclick = closeQuickHelp;
   const btn = $('hud-help-action');
