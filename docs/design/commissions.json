@@ -2,71 +2,6 @@
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
  "pending": [
   {
-   "id": "fx-light",
-   "title": "VFX 1. 빛 텍스처 (번쩍·플레어·불꽃 줄기)",
-   "priority": 1,
-   "cols": 4,
-   "rows": 2,
-   "cell": [
-    512,
-    512
-   ],
-   "dest": "docs/design/ui-assets/fx-light/",
-   "intro": "Light textures used in every pop and flash. They are scaled, rotated and tinted by the game and drawn with additive blending.",
-   "items": [
-    {
-     "id": "glow",
-     "note": "빛 덩어리",
-     "desc": "a soft round glow orb: tiny white-hot centre, smooth falloff to black, no hard edge",
-     "out": 512
-    },
-    {
-     "id": "flare4",
-     "note": "4갈래 플레어",
-     "desc": "a four-point star flare: thin sharp rays, two long (horizontal) and two shorter (vertical), a bright round core",
-     "out": 512
-    },
-    {
-     "id": "flare6",
-     "note": "6갈래 플레어",
-     "desc": "a six-point star flare with uneven ray lengths and a soft halo",
-     "out": 512
-    },
-    {
-     "id": "lens-streak",
-     "note": "가로 렌즈 광선",
-     "desc": "a long thin horizontal anamorphic lens streak, brightest in the middle, filling 90% of the cell width",
-     "out": 512
-    },
-    {
-     "id": "spark",
-     "note": "불꽃 줄기",
-     "desc": "a single spark streak pointing up: hot round head at the top, tapering glowing tail downward",
-     "out": 512
-    },
-    {
-     "id": "ember",
-     "note": "불씨",
-     "desc": "a small irregular glowing ember with a faint halo",
-     "out": 512
-    },
-    {
-     "id": "ray-fan",
-     "note": "광선 다발",
-     "desc": "a burst of 16 thin light rays of uneven length radiating from the centre, fading outward",
-     "out": 512
-    },
-    {
-     "id": "ring-ghost",
-     "note": "빛 고리",
-     "desc": "a thin glowing ring with a soft inner and outer falloff, slightly brighter on the top left",
-     "out": 512
-    }
-   ],
-   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
-   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
-  },
-  {
    "id": "fx-blast",
    "title": "VFX 2. 폭발 텍스처 (코어·플라즈마·충격파·연기)",
    "priority": 1,
@@ -345,6 +280,10 @@
   },
   {
    "title": "v2 시너지 아이콘 9종 (권역 4 · 기능 5)",
+   "date": "12-02"
+  },
+  {
+   "title": "VFX 1. 빛 텍스처 (번쩍·플레어·불꽃 줄기)",
    "date": "12-02"
   }
  ],
@@ -893,6 +832,71 @@
      "desc": "round gold #FFC233 badge with a stack of coins"
     }
    ]
+  },
+  {
+   "id": "fx-light",
+   "title": "VFX 1. 빛 텍스처 (번쩍·플레어·불꽃 줄기)",
+   "priority": 1,
+   "cols": 4,
+   "rows": 2,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/fx-light/",
+   "intro": "Light textures used in every pop and flash. They are scaled, rotated and tinted by the game and drawn with additive blending.",
+   "items": [
+    {
+     "id": "glow",
+     "note": "빛 덩어리",
+     "desc": "a soft round glow orb: tiny white-hot centre, smooth falloff to black, no hard edge",
+     "out": 512
+    },
+    {
+     "id": "flare4",
+     "note": "4갈래 플레어",
+     "desc": "a four-point star flare: thin sharp rays, two long (horizontal) and two shorter (vertical), a bright round core",
+     "out": 512
+    },
+    {
+     "id": "flare6",
+     "note": "6갈래 플레어",
+     "desc": "a six-point star flare with uneven ray lengths and a soft halo",
+     "out": 512
+    },
+    {
+     "id": "lens-streak",
+     "note": "가로 렌즈 광선",
+     "desc": "a long thin horizontal anamorphic lens streak, brightest in the middle, filling 90% of the cell width",
+     "out": 512
+    },
+    {
+     "id": "spark",
+     "note": "불꽃 줄기",
+     "desc": "a single spark streak pointing up: hot round head at the top, tapering glowing tail downward",
+     "out": 512
+    },
+    {
+     "id": "ember",
+     "note": "불씨",
+     "desc": "a small irregular glowing ember with a faint halo",
+     "out": 512
+    },
+    {
+     "id": "ray-fan",
+     "note": "광선 다발",
+     "desc": "a burst of 16 thin light rays of uneven length radiating from the centre, fading outward",
+     "out": 512
+    },
+    {
+     "id": "ring-ghost",
+     "note": "빛 고리",
+     "desc": "a thin glowing ring with a soft inner and outer falloff, slightly brighter on the top left",
+     "out": 512
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
   }
  ]
 }

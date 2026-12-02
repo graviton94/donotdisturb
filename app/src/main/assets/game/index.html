@@ -1556,12 +1556,28 @@ function glowTex(col) {   // a soft radial light: white-hot middle, the colour, 
   g.addColorStop(0, rgb(mixc(col, WHITE, .85), 1)); g.addColorStop(.18, rgb(mixc(col, WHITE, .35), .9)); g.addColorStop(.45, rgb(col, .38)); g.addColorStop(1, rgb(col, 0));
   c.fillStyle = g; c.fillRect(0, 0, 64, 64); if (glowCache.size > 200) glowCache.clear(); glowCache.set(key, cv); return cv;
 }
-function glow(x, y, r, col, a) { if (a <= .01 || r < 1) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(glowTex(col), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
+// commissioned light textures (docs/design/ui-assets/fx-light): white light on alpha; tinted per colour and cached. Until they load, the generated glow stands in.
+const FXT = {}; ['glow', 'flare4', 'flare6', 'lens-streak', 'spark', 'ember', 'ray-fan', 'ring-ghost'].forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'img/ui/fx/' + n + '.webp'; FXT[n] = im; });
+const fxTintCache = new Map();
+function fxTex(n, col) {
+  const im = FXT[n]; if (!im || !im.complete || !im.naturalWidth) return null;
+  const key = n + col.map(v => v & 0xF0).join(','); let cv = fxTintCache.get(key); if (cv) return cv;
+  const S2 = n === 'ray-fan' || n === 'ring-ghost' || n === 'lens-streak' ? 256 : 128; cv = document.createElement('canvas'); cv.width = cv.height = S2; const c = cv.getContext('2d');
+  c.drawImage(im, 0, 0, S2, S2); c.globalCompositeOperation = 'source-atop'; c.fillStyle = rgb(mixc(col, WHITE, .12)); c.fillRect(0, 0, S2, S2);
+  c.globalCompositeOperation = 'lighter'; c.globalAlpha = .28; c.drawImage(im, 0, 0, S2, S2);   // keep a white-hot core
+  if (fxTintCache.size > 400) fxTintCache.clear(); fxTintCache.set(key, cv); return cv;
+}
+function texAt(n, col, x, y, size, a, rot = 0, sx = 1, sy = 1) {   // size = full width of the texture square on screen
+  const t = fxTex(n, col); if (!t || a <= .01 || size < 1) return !!t; ctx.save(); ctx.globalAlpha = Math.min(1, a); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+  ctx.drawImage(t, -size / 2, -size / 2, size, size); ctx.restore(); return true;
+}
+function glow(x, y, r, col, a) { if (a <= .01 || r < 1) return; if (texAt('glow', col, x, y, r * 2.2, a)) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(glowTex(col), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
 function streak(x0, y0, x1, y1, w, col, a) {   // a light streak: colour halo, bright body, white core
   if (a <= .01) return; ctx.lineCap = 'round';
   [[w * 3.6, rgb(col, .28 * a)], [w * 1.7, rgb(mixc(col, WHITE, .35), .75 * a)], [w * .7, `rgba(255,255,255,${a})`]].forEach(([lw, st]) => { ctx.lineWidth = lw; ctx.strokeStyle = st; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); });
 }
 function flare(x, y, r, col, a) {   // star flare: glow + crossed thin rays
+  if (texAt('flare4', col, x, y, r * 3.2, a)) { glow(x, y, r * .5, col, a * .7); return; }
   glow(x, y, r * .7, col, a); streak(x - r * 1.4, y, x + r * 1.4, y, Math.max(.8, r * .07), col, a * .9); streak(x, y - r, x, y + r, Math.max(.8, r * .06), col, a * .7);
 }
 const eo = u => 1 - Math.pow(1 - Math.min(1, u), 3);
@@ -1571,9 +1587,9 @@ function popDraw(p, u) {
   if (u < .1) glow(x, y, R * (1.3 + u * 5), WHITE, 1 - u * 6);
   const hot = mixc(col, WHITE, Math.max(0, .7 - u * 1.6));
   for (let i = 0; i < 9; i++) { const an = sd * 7 + i * 2.39, d = R * .5 * eo(u * 1.6) * (.4 + ((sd * 13 + i * 7) % 10) / 14), rr = R * (.45 + .55 * eo(u * 2)) * (.7 + (i % 3) * .18);
-    glow(x + Math.cos(an) * d, y + Math.sin(an) * d * .85, rr, i % 3 ? hot : col, fade * (i % 3 ? .9 : .7)); }
-  if (u < .4) for (let i = 0; i < 12; i++) { const an = sd * 3 + i / 12 * 6.283 + (i % 2) * .13, l = R * (1.1 + (i % 3) * .35) * eo(u * 3.2), r0 = R * .25; streak(x + Math.cos(an) * r0, y + Math.sin(an) * r0, x + Math.cos(an) * l, y + Math.sin(an) * l, 1.2 + (i % 3), col, (1 - u / .4) * .9); }
-  const rr = R * (.35 + 1.6 * eo(u * 1.3)); ctx.lineWidth = 1 + 7 * (1 - u); ctx.strokeStyle = rgb(mixc(col, WHITE, .3), .8 * fade); ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.283); ctx.stroke();
+    glow(x + Math.cos(an) * d, y + Math.sin(an) * d * .85, rr, i % 3 ? hot : col, fade * (i % 3 ? .6 : .75)); }
+  if (u < .4 && texAt('ray-fan', col, x, y, R * 3.4 * eo(u * 3.2), (1 - u / .4), sd)) {} else if (u < .4) for (let i = 0; i < 12; i++) { const an = sd * 3 + i / 12 * 6.283 + (i % 2) * .13, l = R * (1.1 + (i % 3) * .35) * eo(u * 3.2), r0 = R * .25; streak(x + Math.cos(an) * r0, y + Math.sin(an) * r0, x + Math.cos(an) * l, y + Math.sin(an) * l, 1.2 + (i % 3), col, (1 - u / .4) * .9); }
+  const rr = R * (.35 + 1.6 * eo(u * 1.3)); if (texAt('ring-ghost', col, x, y, rr * 2.15, fade * 1.2, sd)) return; ctx.lineWidth = 1 + 7 * (1 - u); ctx.strokeStyle = rgb(mixc(col, WHITE, .3), .8 * fade); ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.283); ctx.stroke();
   ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(255,255,255,${.7 * fade})`; ctx.beginPath(); ctx.arc(x, y, rr * .97, 0, 6.283); ctx.stroke();
 }
 function popBase(p, u) {   // the explosion's body in normal blending, so it reads on the bright shade before the light goes on top
@@ -1614,12 +1630,13 @@ function pblob(x, y, r, col, a, soft) { const g = ctx.createRadialGradient(x, y,
 function pstar(x, y, r, col, a) { ctx.globalCompositeOperation = 'lighter'; flare(x, y, r, col, a); ctx.globalCompositeOperation = 'source-over'; }
 function pring(p, f) {
   const e = 1 - f, x = p.k === 'RING' ? 1 - Math.pow(2, -10 * e) : 1 - e * e, r = p.k === 'RING' ? 6 + p.size * x : p.size * (1 - x) + 4;
+  if (texAt('ring-ghost', p.col, p.x, p.y, r * 2.15, Math.min(1, f * 1.6))) return;
   ctx.lineWidth = 2 + 9 * f * f; ctx.strokeStyle = rgb(p.col, .55 * f); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.stroke();
   ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(255,255,255,${f})`; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.stroke();
 }
 function plaser(p, f) {   // a hot light blade through the popped row
   const e = 1 - f, reach = W * Math.min(1, e * 6), th = Math.max(1.5, p.size * (f > .7 ? (1 - f) / .3 : f / .7));
-  streak(195 - reach / 2, p.y, 195 + reach / 2, p.y, th * .5, p.col, Math.min(1, f * 1.4)); glow(195, p.y, th * 4, p.col, f * .6);
+  if (!texAt('lens-streak', p.col, 195, p.y, reach * 1.05, Math.min(1, f * 1.6), 0, 1, Math.max(.6, th * .5))) streak(195 - reach / 2, p.y, 195 + reach / 2, p.y, th * .5, p.col, Math.min(1, f * 1.4)); glow(195, p.y, th * 4, p.col, f * .6);
 }
 function pbeam(p, f) {   // a light beam from the pop to the score, with a travelling hot head
   const x0 = p.x, y0 = p.y, x1 = p.vx, y1 = p.vy, h = Math.min(1, (1 - f) * 3);
@@ -2571,7 +2588,7 @@ const CAT_BITS = { Social: 'spark', Work: 'shard', Daily: 'spark', Media: 'shard
 let lastPop = null, chainGlitch = 0, comboDim = 0, popDim = 0;
 function popBurst(d, x, y, k) {
   const col = hex(colOf(d)), kk = Math.min(k, 12), R = 34 + kk * 4 + Math.min(d.tier || 1, 10) * 1.6, sh = CAT_BITS[d.cat] || 'spark', now = performance.now();
-  pop(x, y, R, col); popDim = Math.max(popDim, Math.min(.62, .16 + kk * .05));
+  pop(x, y, R, col); popDim = Math.max(popDim, Math.min(.7, .18 + kk * .055));
   for (let j = 0, n = reduce ? 3 : 6 + Math.min(kk, 8); j < n; j++) bit(sh, x, y, rnd() * 6.283, 260 + rnd() * 340 + kk * 20, sh === 'coin' ? GOLDC : j % 3 ? col : WHITE, sh === 'coin' ? 5 + rnd() * 2 : 3 + rnd() * 3, .7);
   if (lastPop && k > 1 && now - lastPop.t < 1400 && !reduce) chainBolt(lastPop.x, lastPop.y, x, y, mixc(col, WHITE, .2), .8 + kk * .06, .3 + kk * .015);
   lastPop = { x, y, t: now };
@@ -2752,10 +2769,10 @@ function drawParticles(parts) {
     else if (p.k === 'RING' || p.k === 'RINGIN') pring(p, f);
     else if (p.k === 'LASER') plaser(p, f);
     else if (p.k === 'BEAM') pbeam(p, f);
-    else if (p.k === 'SPARK' || (p.k === 'BIT' && p.sh !== 'shard' && p.sh !== 'chip' && p.sh !== 'coin')) { const sp = Math.hypot(p.vx, p.vy) || 1, l = Math.min(26, 3 + sp * .03), w = (p.k === 'SPARK' ? .8 + p.size * .45 : .6 + p.size * .25) * (.4 + .6 * f); streak(p.x - p.vx / sp * l, p.y - p.vy / sp * l, p.x, p.y, w, p.col, Math.min(1, f * 1.6)); }
+    else if (p.k === 'SPARK' || (p.k === 'BIT' && p.sh !== 'shard' && p.sh !== 'chip' && p.sh !== 'coin')) { const sp = Math.hypot(p.vx, p.vy) || 1, l = Math.min(26, 3 + sp * .03), w = (p.k === 'SPARK' ? .8 + p.size * .45 : .6 + p.size * .25) * (.4 + .6 * f); if (!texAt('spark', p.col, p.x - p.vx / sp * l * .3, p.y - p.vy / sp * l * .3, l * 2.4 * (.5 + w * .35), Math.min(1, f * 1.6), Math.atan2(p.vy, p.vx) + Math.PI / 2)) streak(p.x - p.vx / sp * l, p.y - p.vy / sp * l, p.x, p.y, w, p.col, Math.min(1, f * 1.6)); }
     else if (p.k === 'STREAK') { const sp = Math.hypot(p.vx, p.vy) || 1; streak(p.x - p.vx / sp * 40, p.y - p.vy / sp * 40, p.x, p.y, 1 + p.size * .5, p.col, Math.min(1, f * 2)); }
-    else if (p.k === 'EMBERF' || p.k === 'EMBER' || p.k === 'MOTE' || p.k === 'DROP' || p.k === 'INK') glow(p.x, p.y, (p.k === 'EMBERF' ? 7 : 5) + p.size, p.col, f * (.6 + .4 * Math.sin(p.life * 40 + p.x)));
-    else if (p.k === 'CORE') flare(p.x, p.y, p.size * (1.15 - f * .5), p.col, f);
+    else if (p.k === 'EMBERF' || p.k === 'EMBER' || p.k === 'MOTE' || p.k === 'DROP' || p.k === 'INK') { const a2 = f * (.6 + .4 * Math.sin(p.life * 40 + p.x)); if (!texAt('ember', p.col, p.x, p.y, ((p.k === 'EMBERF' ? 7 : 5) + p.size) * 2.6, a2, p.rot)) glow(p.x, p.y, (p.k === 'EMBERF' ? 7 : 5) + p.size, p.col, a2); }
+    else if (p.k === 'CORE') { if (!texAt('flare6', p.col, p.x, p.y, p.size * 2.6 * (1.15 - f * .5), f, p.rot * .2)) flare(p.x, p.y, p.size * (1.15 - f * .5), p.col, f); }
   }
 }
 const coinStamps = new Map();
@@ -2818,7 +2835,7 @@ function draw(t) {
     ctx.restore();
   }
   // the lights go down as a chain builds, so the explosions read on the bright shade (Balatro's dark table, for a moment)
-  { popDim *= Math.pow(.25, 1 / 60); const dT = reduce ? 0 : Math.max(popDim, plate.phase !== 'idle' ? Math.min(.62, .14 + (plate.k || 1) * .055) : 0); comboDim += (dT - comboDim) * (dT > comboDim ? .3 : .05);
+  { popDim *= Math.pow(.25, 1 / 60); const dT = reduce ? 0 : Math.max(popDim, plate.phase !== 'idle' ? Math.min(.7, .16 + (plate.k || 1) * .06) : 0); comboDim += (dT - comboDim) * (dT > comboDim ? .3 : .05);
     if (comboDim > .01) { const g = ctx.createRadialGradient(195, H * .55, 60, 195, H * .55, H * .75); g.addColorStop(0, `rgba(16,10,34,${comboDim * .75})`); g.addColorStop(1, `rgba(8,4,20,${Math.min(.85, comboDim * 1.25)})`); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40); } }
   drawParticles(parts);
   drawCoins(tokens);
