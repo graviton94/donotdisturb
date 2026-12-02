@@ -103,6 +103,114 @@
      "desc": "a pink-orange comic burst star (explosion shape) with small flying sparks, no text"
     }
    ]
+  },
+  {
+   "id": "v2-hud",
+   "title": "v2 HUD 아이콘: 조각 재화·피버 번개·덱 파워",
+   "priority": 1,
+   "cols": 4,
+   "rows": 1,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/v2-hud/",
+   "intro": "Four HUD icons for a casual phone-notification merge game, drawn in the shared sticker style. They sit next to numbers in small capsules (24-32 px on screen), so silhouettes must read instantly.",
+   "items": [
+    {
+     "id": "piece",
+     "note": "조각 재화(교환소). 보라 보석 조각",
+     "out": 512,
+     "desc": "a faceted purple gem shard (currency for a cosmetics exchange), light violet #C9A2FF top to deep violet #7B4DFF bottom, one sharp sparkle"
+    },
+    {
+     "id": "fever-frame",
+     "note": "피버 번개 빈 틀(안은 투명, 코드가 물결로 채움)",
+     "out": 512,
+     "desc": "a bold lightning bolt drawn ONLY as a thick ink outline with a thin inner glass rim; the inside of the bolt is completely EMPTY and transparent (code fills it with liquid)"
+    },
+    {
+     "id": "fever-full",
+     "note": "피버 번개 가득 찬 상태",
+     "out": 512,
+     "desc": "the exact same lightning bolt silhouette and outline as cell 2, now fully filled with hot glowing energy: yellow #FFE27A top to orange #FF6B3D bottom, bright highlight"
+    },
+    {
+     "id": "deck-power",
+     "note": "덱 파워(전투력처럼 쓰는 수치)",
+     "out": 512,
+     "desc": "a sturdy rounded shield with a small lightning bolt on its face, gold rim #FFD23F, blue body #3867F0 to #1E3FA8"
+    }
+   ]
+  },
+  {
+   "id": "v2-synergy",
+   "title": "v2 시너지 아이콘 9종 (권역 4 · 기능 5)",
+   "priority": 2,
+   "cols": 3,
+   "rows": 3,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/v2-synergy/",
+   "intro": "Nine small badge icons for deck synergies, shown at 20-28 px inside coloured capsules on deck slots and synergy chips. Each is a simple symbol on a round badge in the listed colour; all nine share the same badge shape, size, outline and lighting.",
+   "items": [
+    {
+     "id": "asia",
+     "note": "권역: 아시아권",
+     "out": 512,
+     "desc": "round red #FF5A4A badge with a pagoda-roof symbol"
+    },
+    {
+     "id": "southeast-asia",
+     "note": "권역: 동남아권",
+     "out": 512,
+     "desc": "round teal #12A1A1 badge with a palm tree symbol"
+    },
+    {
+     "id": "west",
+     "note": "권역: 서양권",
+     "out": 512,
+     "desc": "round blue #3A7BFF badge with a classic column-and-arch symbol"
+    },
+    {
+     "id": "global",
+     "note": "권역: 글로벌",
+     "out": 512,
+     "desc": "round indigo #5B5BF0 badge with a simple globe with meridians"
+    },
+    {
+     "id": "social",
+     "note": "기능: 소통",
+     "out": 512,
+     "desc": "round green #22A86B badge with two overlapping speech bubbles"
+    },
+    {
+     "id": "work",
+     "note": "기능: 업무",
+     "out": 512,
+     "desc": "round slate #5C6B80 badge with a briefcase"
+    },
+    {
+     "id": "daily",
+     "note": "기능: 생활",
+     "out": 512,
+     "desc": "round orange #FF9F1C badge with a little house"
+    },
+    {
+     "id": "media",
+     "note": "기능: 미디어",
+     "out": 512,
+     "desc": "round magenta #E0408C badge with a play triangle"
+    },
+    {
+     "id": "money",
+     "note": "기능: 금융",
+     "out": 512,
+     "desc": "round gold #FFC233 badge with a stack of coins"
+    }
+   ]
   }
  ],
  "delivered": [
