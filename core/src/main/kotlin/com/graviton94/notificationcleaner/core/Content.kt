@@ -89,6 +89,7 @@ enum class BackupItem(val label: String, val max: Int, val base: Long, val growt
     Sandwich("샌드위치 +2%p", 10, 3, 1_500, 2),
     ChainBoost("연쇄 증폭 +0.1", 10, 8, 1_800, 2),
     AutoClean("자동 정리 −0.3초", 10, 4, 1_500, 3),
+    Fever("피버 +0.2초 · 수입 배율 +0.04", 5, 4, 1_600, 2),
     Synergy("시너지 +10%", 10, 6, 1_600, 3),
     Milestone("마일스톤 +0.1", 10, 10, 1_900, 4),
     RememberedApps("기억된 앱", 8, 5, 2_000, 4),

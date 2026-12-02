@@ -520,3 +520,12 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 `buy({ app, equip: 1 })`은 `{"ok":true,"state":{…},"equipped":true,"replaced":"weather"}`를 반환한다. 빈 자리나 미장착 구매에서는 `replaced`가 `null`이다. 구매한 앱이 가장 약한 장착 앱보다 약하면 보유만 한다. 같은 수입이면 가장 앞선 최약 슬롯을 교체한다. `equip`을 생략하면 기존 방식대로 빈 자리만 채운다.
 
 `panel().apps[]`의 보유 앱에는 `incomeScore`(낮은 순서부터 1, 동률은 같은 값)와 `incomePerMinShort`가 있다. 수입 값은 1개짜리 알림을 분당 20번 지운다는 기준으로 강화·PRO·영구 효과를 반영한다. 슬롯은 `snapshot().deckApps` 순서로 그린다. `setDeck`은 받은 순서대로 저장한다.
+
+## v2 수동 피버
+
+대기 중인 `snapshot().fever` 예시
+```json
+{"gauge":100,"ready":true,"activeMs":0,"durationMs":10000,"multPermille":2000,"level":0}
+```
+
+`api('fever')`가 성공하면 `{"ok":true,"state":{"fever":{"gauge":0,"ready":false,"activeMs":10000,"durationMs":10000,"multPermille":2000,"level":0}},"beats":[{"t":"fever_start"}]}`를 반환한다. 종료 직후 `snapshot` 또는 밀기 응답의 `beats` 배열에 `{"t":"fever_end"}`가 한 번 추가된다. 피버 중에는 에너지가 0이어도 밀 수 있다. 화면은 `fever.activeMs`를 남은 시간 기준으로 쓴다. 백업 상점의 새 항목 ID는 `Fever`다.

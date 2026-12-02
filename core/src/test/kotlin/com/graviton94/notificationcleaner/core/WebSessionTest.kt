@@ -22,6 +22,25 @@ class WebSessionTest {
         assertTrue(s.getValue("deckApps").jsonArray.isNotEmpty())
     }
 
+    @Test fun feverStartsManuallyAllowsEmptyBatteryAndEndsOnce() {
+        val engine = Engine()
+        val state = engine.newGame(t0, 11).copy(energy = 0, feverGaugeBp = 10_000)
+        val session = WebSession(engine, state, t0)
+        val ready = parse(session.snapshot(t0)).getValue("fever").jsonObject
+        assertEquals("true", ready.getValue("ready").jsonPrimitive.content)
+        val start = parse(session.fever(t0))
+        assertEquals("true", start.getValue("ok").jsonPrimitive.content)
+        assertEquals("fever_start", start.getValue("beats").jsonArray.single().jsonObject.getValue("t").jsonPrimitive.content)
+        assertEquals("false", parse(session.fever(t0)).getValue("ok").jsonPrimitive.content)
+        val swipe = parse(session.swipe(session.state.rows.first().id, t0 + 1))
+        assertEquals("true", swipe.getValue("ok").jsonPrimitive.content)
+        assertEquals(0, session.state.energy)
+        assertEquals(0, session.state.feverGaugeBp)
+        val ended = parse(session.snapshot(t0 + 10_000))
+        assertEquals("fever_end", ended.getValue("beats").jsonArray.single().jsonObject.getValue("t").jsonPrimitive.content)
+        assertTrue("beats" !in parse(session.snapshot(t0 + 10_001)))
+    }
+
     @Test fun buyCanReplaceInPlaceAndDeckOrderSurvivesSave() {
         val engine = Engine()
         val base = engine.newGame(t0, 11).copy(level = 30, wallet = java.math.BigInteger.TEN.pow(300))
@@ -131,7 +150,7 @@ class WebSessionTest {
     }
 
     @Test fun fallingBeatsPreserveReplayOrderAndExposeSlotsAndReasons() {
-        val engine = Engine(RuleSet(fallMatchPermille = 1_000, gaugePerBurst = 25, fallSpamStepPermille = 0))
+        val engine = Engine(RuleSet(fallMatchPermille = 1_000, fallSpamStepPermille = 0))
         val session = WebSession(engine, engine.newGame(t0, 41), t0)
         val outcome = parse(session.swipe(4, t0))
         val beats = outcome.getValue("beats").jsonArray.map { it.jsonObject }
@@ -143,12 +162,12 @@ class WebSessionTest {
         assertTrue(fall.getValue("row").jsonObject.getValue("id").jsonPrimitive.long > 7)
         val ends = beats.filter { it.getValue("t").jsonPrimitive.content == "chainEnd" }
         assertEquals(1, ends.size)
-        assertEquals("wave", ends.single().getValue("reason").jsonPrimitive.content)
-        assertTrue(kinds.indexOf("chainEnd") > kinds.lastIndexOf("wave"))
+        assertEquals("cap", ends.single().getValue("reason").jsonPrimitive.content)
+        assertTrue(kinds.indexOf("chainEnd") > kinds.lastIndexOf("burst"))
         assertTrue(kinds.indexOf("spawned") > kinds.indexOf("chainEnd"))
     }
 
-    @Test fun burstAndWaveExposeActualPresentationMetadata() {
+    @Test fun burstExposesActualPresentationMetadata() {
         val e = Engine()
         val s = e.newGame(t0, 11).copy(
             rows = listOf(
@@ -158,17 +177,16 @@ class WebSessionTest {
             ),
             active = listOf("green", "memo", "weather", "alarm", "maps"),
             appLevels = listOf("green", "memo", "weather", "alarm", "maps").associateWith { 1 },
-            gauge = 100,
+            feverGaugeBp = 10_000,
         )
         val w = WebSession(e, s, t0)
         val bits = parse(w.swipe(2, t0)).getValue("beats").jsonArray.map { it.jsonObject }
         val burst = bits.first { it["t"]?.jsonPrimitive?.content == "burst" }
-        val wave = bits.first { it["t"]?.jsonPrimitive?.content == "wave" }
+        assertTrue(bits.none { it["t"]?.jsonPrimitive?.content == "wave" })
         assertEquals(Catalog.app("green").region.id, burst.getValue("row").jsonObject.getValue("region").jsonPrimitive.content)
         assertEquals(Catalog.app("green").tier.toString(), burst.getValue("tierMax").jsonPrimitive.content)
         assertTrue(burst.getValue("effect").jsonArray.any { it.jsonPrimitive.content == "green" })
         assertEquals("region", burst.getValue("synergy").jsonObject.getValue("kind").jsonPrimitive.content)
-        assertEquals(wave.getValue("index"), wave.getValue("waveIndex"))
     }
 
     @Test fun delayedBestDoubleCreditsTheRecordInsteadOfTheLastSwipe() {

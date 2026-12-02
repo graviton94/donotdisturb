@@ -100,6 +100,7 @@ class GameBridge(private val context: Context) {
             "wipe" -> { saveFile.delete(); File(saveFile.path + ".tmp").delete(); prefs.edit().clear().apply(); rankPrefs.edit().clear().apply(); session = WebSession(now = t); tune(session); session.snapshot(t) }
             "swipe" -> session.swipe(a.optString("id").toLong(), t)
             "auto" -> session.auto(t)
+            "fever" -> session.fever(t)
             "hint" -> session.hint(t)
             "buy" -> session.buy(a.optString("app"), t, equip = a.optInt("equip") == 1)
             "upgrade" -> session.upgrade(a.optString("app"), t)

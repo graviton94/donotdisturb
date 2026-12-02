@@ -28,6 +28,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     val engine: Engine get() = if (home == null) mainEngine else challengeEngine
     private val meta = Meta(challengeEngine)
     val shop = Shop(challengeEngine)
+    private var feverEndPending = false
     private var openingPricePending = state == null
     private var deferPassDaily = false
     var state: GameState = installed(GrowthProgress.begin(engine.restoreBoard(state ?: engine.newGame(now, now)), now).rememberCollection().migrateRewardClaims(now).expireRewardClaims(now), now)
@@ -44,7 +45,13 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         lockOpeningPrice()
         state = engine.tick(state, now).expireRewardClaims(now)
         if (!deferPassDaily) state = shop.claimPassDaily(state, now)
-        if (home == null) state = GrowthProgress.rollPeriods(state, now)
+        if (home == null) {
+            if (state.feverUntil != 0L && !engine.feverActive(state, now)) {
+                state = state.copy(feverUntil = 0, feverMultAtStart = 0)
+                feverEndPending = true
+            }
+            state = GrowthProgress.rollPeriods(state, now)
+        }
         return state
     }
 
@@ -95,7 +102,35 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     }
 
     /** Board, HUD and shop data. */
-    fun snapshot(now: Long): String = snap(tick(now), now).toString()
+    fun snapshot(now: Long): String {
+        val current = snap(tick(now), now)
+        if (home != null || !feverEndPending) return current.toString()
+        return buildJsonObject {
+            current.forEach { (key, value) -> put(key, value) }
+            putFeverBeats()
+        }.toString()
+    }
+
+    fun fever(now: Long): String {
+        val before = tick(now)
+        if (home == null) state = engine.startFever(before, now)
+        val started = state !== before
+        return buildJsonObject {
+            put("ok", started)
+            put("state", snap(state, now))
+            putFeverBeats(started = started)
+        }.toString()
+    }
+
+    private fun JsonObjectBuilder.putFeverBeats(started: Boolean = false, beats: List<JsonObject> = emptyList()) {
+        val ended = home == null && feverEndPending
+        if (ended) feverEndPending = false
+        if (ended || started || beats.isNotEmpty()) putJsonArray("beats") {
+            if (ended) add(buildJsonObject { put("t", "fever_end") })
+            if (started) add(buildJsonObject { put("t", "fever_start") })
+            beats.forEach { add(it) }
+        }
+    }
 
     /** A player swipe (or the auto-cleaner's). Null outcome = refused (no battery, row gone). */
     fun swipe(rowId: Long, now: Long, auto: Boolean = false): String {
@@ -104,7 +139,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         if (ranked != null && (auto || now >= challengeEnds || challengeMoves >= ranked.swipeLimit))
             return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
         val o = engine.swipe(current, rowId, now, if (auto) Actor.Auto else Actor.Player, visuals = true)
-            ?: return buildJsonObject { put("ok", false); put("reason", if (current.energy <= 0) "battery" else "gone"); put("state", snap(current, now)) }.toString()
+            ?: return buildJsonObject { put("ok", false); put("reason", if (current.energy <= 0 && !engine.feverActive(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
         state = meta.record(o.state, o, now)
         if (ranked != null) {
             challengeMoves++
@@ -132,7 +167,13 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
 
     fun offline(awayMs: Long, now: Long): String {
         lockOpeningPrice()
-        if (home == null) state = GrowthProgress.rollPeriods(state, now)
+        if (home == null) {
+            if (state.feverUntil != 0L && !engine.feverActive(state, now)) {
+                state = state.copy(feverUntil = 0, feverMultAtStart = 0)
+                feverEndPending = true
+            }
+            state = GrowthProgress.rollPeriods(state, now)
+        }
         val away = awayMs.coerceAtLeast(0)
         val cap = engine.offlineCapMs(state)
         val settlingAway = if (canSettleOffline(away)) away else 0L
@@ -973,8 +1014,15 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         put("level", s.level)
         put("maxAppRank", s.appLevels.values.maxOrNull() ?: 0)
         put("ageDays", (dayOf(now) - main.account.growthEpochDay).coerceAtLeast(0))
-        put("gauge", s.gauge)
-        put("overloadReadyInMs", (s.nextOverloadAt - now).coerceAtLeast(0))
+        putJsonObject("fever") {
+            val activeMs = if (home == null) (s.feverUntil - now).coerceAtLeast(0) else 0
+            put("gauge", if (home == null) s.feverGaugeBp / 100 else 0)
+            put("ready", home == null && activeMs == 0L && s.feverGaugeBp >= 10_000)
+            put("activeMs", activeMs)
+            put("durationMs", engine.feverDurationMs(s))
+            put("multPermille", if (activeMs > 0) s.feverMultAtStart else engine.feverMultiplier(s))
+            put("level", engine.feverLevel(s))
+        }
         put("energy", s.energy)
         put("energyCap", engine.energyCap(s))
         put("powerBankReserve", s.powerBankReserve)
@@ -1041,7 +1089,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("liveEventExtraPShort", short(o.liveEventExtra))
         }
         val tierMax = o.beats.filterIsInstance<Beat.Burst>().maxOfOrNull { Catalog.app(it.valueApp).tier }
-        put("beats", JsonArray(o.beats.map { beat(it, prevLast, tierMax) }))
+        putFeverBeats(beats = o.beats.map { beat(it, prevLast, tierMax) })
         put("state", snap(state, now))
     }
 

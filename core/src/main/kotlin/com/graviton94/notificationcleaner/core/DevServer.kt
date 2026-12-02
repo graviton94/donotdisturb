@@ -54,6 +54,7 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "wipe" -> { session = WebSession(now = now); session.snapshot(now) }
             "swipe" -> session.swipe(q.getValue("id").toLong(), now)
             "auto" -> session.auto(now)
+            "fever" -> session.fever(now)
             "hint" -> session.hint(now)
             "panel" -> session.panel(now)
             "bm" -> session.bm(now)
