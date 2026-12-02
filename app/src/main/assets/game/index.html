@@ -1727,15 +1727,51 @@ function drawEventFx() {   // light pieces for interruption events (additive pas
   else if (ev.type === 'crash' && fx.crt > .3) texAt('crt-line', WHITE, 195, H / 2, W * 1.2, fx.crt, 0, 1, .3);
   else if (ev.type === 'lotto' && ev.d.phase === 'res' && ev.d.res > 0) { texAt('crown-glow', GOLDC, 195, 330, 150, Math.min(1, (T - ev.d.endT) * 3) * .8); texAt('sparkle-burst-gold', GOLDC, 195, 400, 340, Math.max(0, 1 - (T - ev.d.endT) * .8)); }
 }
+// ---------- hack mode (fever / overload = unlimited energy): swiped cards are hacked away, code pours, the board glitches ----------
+const CODE = ['if (notif.spam) block();', 'sudo rm -rf ~/alerts', 'while (true) swipe();', '0xDEADBEEF', 'kill -9 $(pidof ads)', 'mute --all --force', 'for (n of inbox) n.pop()', 'git push --force', 'chmod 000 /spam', 'overclock(cpu, 200)', 'fever.mult *= 2', 'DROP TABLE notifications;', 'exec("silence")', 'energy = Infinity;', 'ping -c 0 boss', 'return null; // bye', 'await purge(queue)', '>>> ACCESS GRANTED', 'patch --skip-ads', 'sys.notify = noop'];
+const HACK = [120, 225, 255], BSOD = [16, 72, 214];
+let hackFlash = 0; const hackGhosts = [];
+const codeLine = () => CODE[Math.floor(rnd() * CODE.length)];
+function hackRow(r) {   // the card freezes, turns blue-screen, code runs over it, it tears and dithers away; code drips from it
+  const y = r.y.x; hackGhosts.push({ snap: snapCard(r, y), x: CX0 - 4, y: y - 4, w: CW + 8, h: CH + 8, t: 0, seed: rnd() * 1e3, lines: Array.from({ length: 7 }, codeLine) });
+  r.a = 0; r.hacked = 1; r.streaked = 1; if (hackGhosts.length > 4) hackGhosts.shift();
+  for (let j = 0; j < (reduce ? 2 : 7); j++) after(.08 + j * .04, () => spawn('CODE', CX0 + 20 + rnd() * (CW - 40), y + CH * .6, (rnd() - .5) * 40, 60 + rnd() * 120, .7 + rnd() * .3, HACK, 9 + rnd() * 3, { txt: codeLine() }));
+  chainGlitch = Math.max(chainGlitch, .28); sfx.glitch && sfx.glitch();
+}
+const hackCv = document.createElement('canvas'), hackCx = hackCv.getContext('2d');
+function drawHackGhosts(dt) {
+  for (let i = hackGhosts.length - 1; i >= 0; i--) {
+    const g = hackGhosts[i]; g.t += dt; const u = g.t / .55; if (u >= 1) { hackGhosts.splice(i, 1); continue; }
+    const k = Math.min(3, dpr || 1); if (hackCv.width !== Math.ceil(g.w * k)) { hackCv.width = Math.ceil(g.w * k); hackCv.height = Math.ceil(g.h * k); }
+    const c = hackCx; c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, g.w, g.h); c.drawImage(g.snap, 0, 0, g.w, g.h);
+    c.globalCompositeOperation = 'source-atop'; c.fillStyle = rgb(BSOD, Math.min(1, u * 5) * .93); c.fillRect(0, 0, g.w, g.h);   // blue screen
+    c.font = `700 9px ui-monospace,Menlo,Consolas,monospace`; c.textAlign = 'left';
+    g.lines.forEach((l, j) => { const ly = ((j * 11 + u * 150) % (g.h + 10)) - 2; c.fillStyle = j % 3 ? 'rgba(220,240,255,.95)' : rgb(HACK, 1); c.fillText(l.slice(0, Math.floor(l.length * Math.min(1, u * 3 + j * .05))), 12, ly); });
+    if (u > .4) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; const th = (u - .4) / .6 * 1.15;   // dither dissolve, 4 px cells
+      for (let yy = 0; yy < g.h; yy += 4) for (let xx = 0; xx < g.w; xx += 4) { const bx = (xx >> 2) & 3, by = (yy >> 2) & 3, b = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][by * 4 + bx] / 16; if (b < th) c.fillRect(xx, yy, 4, 4); } }
+    const tear = u > .12 && u < .7 && !reduce;
+    for (let sl = 0; sl < 6; sl++) { const sy = sl * g.h / 6, off = tear ? (Math.sin(g.seed + sl * 7.3 + Math.floor(g.t * 30)) * 14) : 0;
+      ctx.drawImage(hackCv, 0, sy * k, g.w * k, g.h / 6 * k, g.x + off, g.y + sy, g.w, g.h / 6); }
+    if (tear) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35; ctx.drawImage(hackCv, g.x + 4, g.y, g.w, g.h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  }
+}
+// code pouring down the sides while hack mode is on, and a blue-screen flash when it starts
+const codeCols = Array.from({ length: 7 }, (_, i) => ({ x: i < 3 ? 6 + i * 26 : 290 + (i - 3) * 26, y: Math.random() * 600, v: 70 + Math.random() * 90, lines: Array.from({ length: 9 }, () => CODE[Math.floor(Math.random() * CODE.length)]) }));
+function drawCodeRain(a, dt) {
+  if (a <= .02) return; ctx.save(); ctx.font = `700 10px ui-monospace,Menlo,Consolas,monospace`; ctx.textAlign = 'left';
+  for (const cc of codeCols) { cc.y += cc.v * dt; if (cc.y > H + 200) { cc.y = -120; cc.lines.unshift(codeLine()); cc.lines.pop(); }
+    cc.lines.forEach((l, j) => { const y = cc.y - j * 14; if (y < 60 || y > H) return; ctx.save(); ctx.translate(cc.x, y); ctx.rotate(Math.PI / 2); ctx.fillStyle = j ? rgb(HACK, a * (1 - j / 10) * .7) : `rgba(235,250,255,${a})`; ctx.fillText(l, 0, 0); ctx.restore(); }); }
+  ctx.restore();
+}
 function drawFeverFx() {
   const fv = S && S.fever; if (!fv || reduce) return; const live = feverLeft() > 0, ready = fv.ready && !live, now = performance.now() / 1000;
   if (ready) { const ph = (now % .83) / .83; texAt('pulse-ring', [255, 200, 80], tileX(0), TILEY, 70 + ph * 40, (1 - ph) * .9 * heart(ph)); }
   if (live) { const ph = (now % .5) / .5, b = heart(ph);
     texAt('aura-ring', [255, 70, 50], tileX(0), TILEY, 92 + b * 14, .55 + .4 * b, now * .7);
-    for (const side of [-1, 1]) { const fl = .75 + .25 * Math.sin(now * 13 + side); texAt(side < 0 ? 'wisp-a' : 'wisp-b', [255, 90, 40], 195 + side * 168, H - 70, 210 * fl, .38 * fl, side * .05, side, 1.2); }
+    if (Math.floor(now * 2) % 5 === 0) texAt('crackle', [255, 220, 120], tileX(0), TILEY, 70, .6 * b, now * 9);   // the charge icon fizzes now and then
+    texAt('scanlines', HACK, W / 2, H / 2, H, .05 + .04 * b, 0);
     texAt('edge-glow', [255, 60, 40], W / 2, H / 2, W * 1.02, .3 + .35 * b, 0, 1, H / W);
-    texAt('rush-streaks', [255, 120, 70], 195, H * .55 - (now * 600) % 120, H * .9, .14 + .1 * b, 0);
-    texAt('ember-column', [255, 140, 60], 195 + Math.sin(now * .9) * 120, H - 120, 220, .25 + .15 * b, 0); }
+  }
 }
 function chainBolt(x0, y0, x1, y1, col, w = 1, life = .32) { spawn('BOLT', x0, y0, 0, 0, life, col, w, { tx: x1, ty: y1 }); }
 function pfxStep() {}
@@ -2601,7 +2637,7 @@ function play(o, quiet = false) {
     if (b.t === 'swiped') {
       const r = byId(b.id);
       specialSwipe(b, o);
-      if (r) { r.fly = r.dx < 0 ? -1 : 1; if (!quiet) sfx.whoosh(); swipeFx(r); }
+      if (r) { r.fly = r.dx < 0 ? -1 : 1; if (!quiet) sfx.whoosh(); if (feverLeft() > 0 && !r.hacked) hackRow(r); else swipeFx(r); }
       after(t + .05, () => { const i = board.indexOf(r); if (i >= 0) board.splice(i, 1); layout(); });
       const e = L(b.earned), es = shortOf(b.earned, b.earnedShort);
       if (e > -Infinity && o.chain === 0) after(t + .08, () => pops.push({ x: 300, y: (r ? r.y.x : 300) + 10, text: '+' + es, t: 0, life: .8, rot: -.1, size: 22 }));
@@ -2740,10 +2776,8 @@ function waveHit(w) {
   if (!reduce) { const ec = [255, 215, 110], hc = [120, 225, 255]; popDim = Math.max(popDim, .72); chainGlitch = Math.max(chainGlitch, .45 + w * .08);
     tex('arc-ring', tileX(0), TILEY, 170, ec, .6, { grow: .6 }); tex('plasma-ball', MULTX, BOXY, 120, ec, .5, { grow: .5, amax: .6 }); tex('arc-ring', MULTX, BOXY, 140, ec, .55, { grow: .7 });
     [0, .2].forEach((d, i) => after(d, () => { kick(zoom, .5 - i * .2); tex('pulse-ring', 195, H * .5, 300 + i * 120, ec, .45, { rot: 0, grow: 1.4, amax: .7 }); tex('shock-ring', 195, H * .5, 260, ec, .4, { grow: 1.6, amax: .6 }); }));   // ba-bump
-    board.forEach((r, i) => after(.03 + i * .045, () => { const y = r.y.x + CH / 2; chainBolt(-10, y + (rnd() - .5) * 20, W + 10, y + (rnd() - .5) * 20, ec, -.9, .3); tex('crackle', 20 + rnd() * 350, y, 70, ec, .25); }));
-    chainBolt(tileX(0), TILEY, MULTX, BOXY, ec, 1.2, .45);
-    tex('data-stream', 34, H * .55, 360, hc, .9, { rot: 0, grow: .1, vy: -260, amax: .6 }); tex('binary-rain', 356, H * .45, 360, hc, .9, { rot: 0, grow: .1, vy: 260, amax: .6 });
-    tex('scanlines', 195, H * .5, H, hc, .5, { rot: 0, grow: 0, amax: .1 }); tex('static', 195, H * .5, H, WHITE, .16, { rot: 0, grow: 0, amax: .1 }); }
+    tex('crackle', tileX(0), TILEY, 100, ec, .35, { grow: .4 }); hackFlash = Math.max(hackFlash, .55);
+        tex('scanlines', 195, H * .5, H, hc, .5, { rot: 0, grow: 0, amax: .1 }); tex('static', 195, H * .5, H, WHITE, .16, { rot: 0, grow: 0, amax: .1 }); }
   plate.wmul *= 3; kick(plate.ms, 26); ripple(MULTX, BOXY, .02);
   plate.label = $t('overload_wave', Math.pow(3, w + 1)); plate.labelT = 0; plate.labelSize = 30 + w * 3;
   stop = Math.max(stop, .04); if (!reduce) shake = 4; chroma = Math.max(chroma, .008);
@@ -2803,6 +2837,7 @@ function stepParticles(parts, dt) {
     else if (p.k === 'STREAK') { p.vx *= Math.pow(.05, dt); }
     else if (p.k === 'BLOCK') { p.vx *= Math.pow(.35, dt); p.vy += 1500 * dt; }
     else if (p.k === 'BIT') { p.vx *= Math.pow(.08, dt); p.vy = p.vy * Math.pow(.08, dt) + 900 * dt; p.rot += p.vr * .5 * dt; }
+    else if (p.k === 'CODE') { p.vy += 220 * dt; }
     else if (p.k === 'CONF') { p.vx = p.vx * Math.pow(.25, dt) + Math.sin(p.life * 7 + p.rot) * 40 * dt; p.vy = p.vy * Math.pow(.2, dt) + 320 * dt; p.rot += p.vr * .3 * dt; }
     else if (p.k === 'SOLID') { p.vx *= Math.pow(.3, dt); p.vy = p.vy * Math.pow(.3, dt) + (p.g || 0) * dt; p.rot += p.vr * .2 * dt; }
     p.x += p.vx * dt; p.y += p.vy * dt;
@@ -2828,7 +2863,7 @@ const tokPos = (o, t) => { const u = 1 - t; return [u * u * o.x0 + 2 * u * t * o
 function drawRows(rows, skin = LOADOUT.card, texture = bgT, card = drawCard) {
   rows.forEach(r => {
     const y = r.y.x;
-    if (r.fly && !reduce) for (let g = 3; g >= 1; g--) {  // afterimages behind a flung card
+    if (r.fly && !reduce && !r.hacked) for (let g = 3; g >= 1; g--) {  // afterimages behind a flung card
       ctx.save(); ctx.globalAlpha = r.a * (.32 - g * .08); ctx.translate(195 + r.dx - r.fly * g * 34, y + CH / 2); ctx.scale(1.08, .94); ctx.translate(-195, -(y + CH / 2)); card(ctx, r, y, skin, texture); ctx.restore();
     }
     const qx = r.q.x, st = r.fly ? 1.1 : 1 + qx * .45, sv = r.fly ? .92 : 1 - qx;
@@ -2873,6 +2908,7 @@ function drawParticles(parts) {
     else if (p.k === 'SPARK' || (p.k === 'BIT' && p.sh !== 'shard' && p.sh !== 'chip' && p.sh !== 'coin' && p.sh !== 'paper' && !p.sh.startsWith('cat-'))) { const sp = Math.hypot(p.vx, p.vy) || 1, l = Math.min(26, 3 + sp * .03), w = (p.k === 'SPARK' ? .8 + p.size * .45 : .6 + p.size * .25) * (.4 + .6 * f); if (!texAt('spark', p.col, p.x - p.vx / sp * l * .3, p.y - p.vy / sp * l * .3, l * 2.4 * (.5 + w * .35), Math.min(1, f * 1.6), Math.atan2(p.vy, p.vx) + Math.PI / 2)) streak(p.x - p.vx / sp * l, p.y - p.vy / sp * l, p.x, p.y, w, p.col, Math.min(1, f * 1.6)); }
     else if (p.k === 'STREAK') { const sp = Math.hypot(p.vx, p.vy) || 1; streak(p.x - p.vx / sp * 40, p.y - p.vy / sp * 40, p.x, p.y, 1 + p.size * .5, p.col, Math.min(1, f * 2)); }
     else if (p.k === 'EMBERF' || p.k === 'EMBER' || p.k === 'MOTE' || p.k === 'DROP' || p.k === 'INK') { const a2 = f * (.6 + .4 * Math.sin(p.life * 40 + p.x)); if (!texAt('ember', p.col, p.x, p.y, ((p.k === 'EMBERF' ? 7 : 5) + p.size) * 2.6, a2, p.rot)) glow(p.x, p.y, (p.k === 'EMBERF' ? 7 : 5) + p.size, p.col, a2); }
+    else if (p.k === 'CODE') { ctx.font = `700 ${p.size | 0}px ui-monospace,Menlo,Consolas,monospace`; ctx.textAlign = 'center'; ctx.fillStyle = rgb(p.col, Math.min(1, f * 2)); ctx.fillText(p.txt, p.x, p.y); }
     else if (p.k === 'CORE') { if (!texAt('flare6', p.col, p.x, p.y, p.size * 2.6 * (1.15 - f * .5), f, p.rot * .2)) flare(p.x, p.y, p.size * (1.15 - f * .5), p.col, f); }
   }
 }
@@ -2939,7 +2975,9 @@ function draw(t) {
   // the lights go down as a chain builds, so the explosions read on the bright shade (Balatro's dark table, for a moment)
   { popDim *= Math.pow(.25, 1 / 60); const dT = reduce ? 0 : Math.max(popDim, plate.phase !== 'idle' ? Math.min(.7, .16 + (plate.k || 1) * .06) : 0); comboDim += (dT - comboDim) * (dT > comboDim ? .3 : .05);
     if (comboDim > .01) { const g = ctx.createRadialGradient(195, H * .55, 60, 195, H * .55, H * .75); g.addColorStop(0, `rgba(16,10,34,${comboDim * .75})`); g.addColorStop(1, `rgba(8,4,20,${Math.min(.85, comboDim * 1.25)})`); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40); } }
+  drawHackGhosts(1 / 60);
   drawParticles(parts); drawGlitchFx(); drawFeverFx(); drawEventFx();
+  { const live = S && S.fever && feverLeft() > 0; hackFlash *= .9; drawCodeRain(reduce ? 0 : Math.max(live ? .55 : 0, hackFlash), 1 / 60); if (hackFlash > .03) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = rgb(BSOD, hackFlash * .55); ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter'; } }
   drawCoins(tokens);
   if (S && !S.fever) {
     ctx.font = `700 12px ${FB}`; const gy = ROW0 - 22, gx = Math.max(64, 18 + ctx.measureText($t('overload')).width + 10), gw = 338 - gx;  // the label sets where the bar starts (Overload is wider than 과부하)
@@ -3049,7 +3087,7 @@ function frame(now) {
     [plate.cs, plate.ms, plate.xs, plate.ts, wallet.s, wallet.us, zoom].forEach(s => stepSpring(s, sd));
     const rsd = gdt / Math.max(1, n); if (rsd > 0) board.forEach(r => { stepSpring(r.sc, rsd, 300, 16); stepSpring(r.q, rsd, 900, 11); stepRowY(r, rsd); }); stepSpring(camK, sd, 220, 13); stepSpring(camKy, sd, 260, 14);
   }
-  board.forEach(r => { r.a = Math.min(1, r.a + dt * 5); r.charge = Math.max(0, r.charge - dt * 11); if (r.fly) { r.dx += r.fly * dt * 3800; if (!r.streaked) { r.streaked = 1; camK.v += r.fly * 330; for (let j = 0; j < (reduce ? 3 : 9); j++) spawn('STREAK', 195 + r.fly * (40 + rnd() * 120), r.y.x + 8 + rnd() * (CH - 16), r.fly * (1400 + rnd() * 900), 0, .18 + rnd() * .1, [255, 255, 255], 1.5 + rnd() * 2); } } else if (r !== drag.r) r.dx *= Math.pow(.0005, dt); });
+  board.forEach(r => { r.a = r.hacked ? 0 : Math.min(1, r.a + dt * 5); r.charge = Math.max(0, r.charge - dt * 11); if (r.fly) { r.dx += r.fly * dt * 3800; if (!r.streaked) { r.streaked = 1; camK.v += r.fly * 330; for (let j = 0; j < (reduce ? 3 : 9); j++) spawn('STREAK', 195 + r.fly * (40 + rnd() * 120), r.y.x + 8 + rnd() * (CH - 16), r.fly * (1400 + rnd() * 900), 0, .18 + rnd() * .1, [255, 255, 255], 1.5 + rnd() * 2); } } else if (r !== drag.r) r.dx *= Math.pow(.0005, dt); });
   shake = Math.max(0, shake - dt * 16); frameNo++; pixT = Math.max(0, pixT - dt * 7); psyT = Math.max(0, psyT - dt * (plate.phase === 'idle' ? 1.2 : .35)); noiT = Math.max(0, noiT - dt * 2.5);
   flash = Math.max(0, flash - dt * 3.5); heat = Math.max(0, heat - dt * .6); chroma *= Math.pow(.02, dt);
   plate.labelT += dt / 1.1; plate.showT += dt; if (plate.capT < 9) plate.capT += dt;
@@ -3205,7 +3243,7 @@ async function endPointer(e) {
   const speed = dx / Math.max(16, performance.now() - held.start);
   if (Math.abs(dx) > 70 || Math.abs(dx) > 24 && Math.abs(speed) > .5) {
     awaitingSwipe = true;
-    r.fly = dx < 0 ? -1 : 1; r.dx = dx; swipeFx(r);
+    r.fly = dx < 0 ? -1 : 1; r.dx = dx; if (feverLeft() > 0) hackRow(r); else swipeFx(r);
     try {
       const o = await api('swipe', { id: r.id });
       if (!o.ok) {
@@ -4960,6 +4998,7 @@ if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S)
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
     if (k === 'reset' || k === 'sync') return prestigeShow(k, a || '12345', S);
     if (k === 'feverfx') return feverFx();
+    if (k === 'hackmode') { feverEnd = performance.now() + (a || 8000); return feverFx(); }
     if (k === 'levelup') { say2($t('level_up', (S && S.level || 1) + 1), 150, 28); celebrate(195, 150, 58, GOLDC); tex('halo', 195, 150, 260, GOLDC, .8, { grow: .4, amax: .6 }); phone('ui.levelup', .4); return; }
     if (k === 'unit') return addWallet(wallet.v + 3.2);
   }, pop: (k, app, t, i = 3) => { const r = board[i]; if (!r) return; Object.assign(r.d, { app, tier: t, kind: 'App' }); burstRow({ row: { id: r.id }, chips: '5', chipsShort: '5' }, k); }, swipeHint: async () => { const h = await api('hint'); const r = byId(h.id); if (!r) return false; r.fly = 1; r.dx = 120; const o = await api('swipe', { id: h.id }); if (o.ok) { swipes++; play(o); } return !!o.ok; }, ret: (o, ms) => showReturn(o, ms), coach: c => coach(c), rows: () => board.map((r, i) => ({ id: r.id, kind: r.d.kind, app: r.d.app, y: r.y.t })), ROWH, CX0, CW, CH };
@@ -5389,7 +5428,12 @@ function feverBanner(fv) {
   const b = $('fever-banner'); b.innerHTML = `<b>FEVER!</b><small>${$t('fever_banner', Math.round((fv.durationMs || 10000) / 1000))}</small>`;
   b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
 }
-function feverFx() { celebrate(tileX(0), TILEY, 50, GOLDC, 22); tex('arc-ring', tileX(0), TILEY, 150, GOLDC, .8, { grow: .5 }); tex('vortex', 195, 420, 260, [255, 150, 50], .9, { grow: .7, amax: .6 }); tex('beam-up', 195, 300, 520, [255, 190, 80], .7, { grow: .1, rot: 0, amax: .7 }); popDim = Math.max(popDim, .6); after(.1, () => tex('plasma-ball', 195, 420, 180, [255, 150, 40], .7, { grow: .6, amax: .7 })); after(.1, () => { pop(195, 420, 90, GOLDC, .75); spawn('RING', 195, 420, 0, 0, .55, [255, 138, 31], 230); }); }
+function feverFx() {   // pa-jijik at the charge icon, a pulse BANG, then hack mode switches on
+  const tx = tileX(0), ty = TILEY; popDim = Math.max(popDim, .45);
+  tex('zap', tx + 30, ty - 10, 120, [255, 225, 120], .2, { rot: -.6 }); tex('crackle', tx, ty, 110, [255, 225, 120], .35, { grow: .4 }); tex('arc-ring', tx, ty, 130, [255, 210, 90], .5, { grow: .5 });
+  after(.09, () => { tex('pulse-ring', tx, ty, 120, [255, 210, 90], .5, { rot: 0, grow: 2.4 }); tex('shock-ring', tx, ty, 140, [255, 210, 90], .45, { grow: 2.8 }); tex('impact-flash', tx, ty, 160, WHITE, .2, { grow: .3, amax: .8 }); if (!reduce) { kick(zoom, .6); shake = Math.max(shake, 5); } });
+  after(.2, () => { hackFlash = reduce ? 0 : .9; chainGlitch = Math.max(chainGlitch, .7); tex('scanlines', 195, H / 2, H, HACK, .6, { rot: 0, grow: 0, amax: .25 }); tex('broken-frame', 195, H / 2, W * 1.1, HACK, .4, { rot: 0, grow: .05, amax: .7 }); });
+}
 async function startFever() {
   const fv = S?.fever;
   if (!fv || feverLeft() > 0 || !fv.ready) { openQuickHelp('overload'); return; }
