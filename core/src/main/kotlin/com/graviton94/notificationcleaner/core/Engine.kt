@@ -243,11 +243,10 @@ internal class Rng(var seed: Long) {
 data class OfflineBonusStatus(
     val rewardBonusPermille: Int,
     val ultraBonusPermille: Int,
-    val adLeftMs: Long,
     val passLeftMs: Long,
     val ultraLeftMs: Long,
 ) {
-    val rewardActive get() = adLeftMs > 0 || passLeftMs > 0
+    val rewardActive get() = passLeftMs > 0
     val ultraWithPassMultiplierPermille get() =
         ((1_000L + rewardBonusPermille) * (1_000L + ultraBonusPermille) / 1_000L).toInt()
     val multiplierPermille get() = when {
@@ -783,13 +782,20 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return if (rows === s.rows) s else s.copy(rows = rows)
     }
 
+    fun guideSwipe(s: GameState): Boolean =
+        s.swipes < rules.firstRunFreeSwipes && s.backup.bestLevel == 0 &&
+            s.backup.resets == 0 && s.backup.cloud.syncs == 0
+
+    fun canSwipe(s: GameState, now: Long): Boolean =
+        s.energy > 0 || s.freeSwipes > 0 || feverActive(s, now) || guideSwipe(s)
+
     fun swipe(input: GameState, rowId: Long, now: Long, visuals: Boolean = false): SwipeOutcome? =
         swipe(input, rowId, now, preview = false, visuals = visuals)
 
     private fun swipe(input: GameState, rowId: Long, now: Long, preview: Boolean, visuals: Boolean = false): SwipeOutcome? {
         val state = tick(input, now)
         val fever = feverActive(state, now)
-        if (state.energy <= 0 && state.freeSwipes <= 0 && !fever) return null
+        if (!canSwipe(state, now)) return null
         val index = state.rows.indexOfFirst { it.id == rowId }
         if (index < 0) return null
 
@@ -810,8 +816,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var crashBoost = state.crashBoost
         var drillUntil = state.drillUntil
         var drillTaps = state.drillTaps
-        var freeSwipes = if (fever) state.freeSwipes else (state.freeSwipes - 1).coerceAtLeast(0)
-        val usesBattery = !fever && state.freeSwipes <= 0
+        val guided = guideSwipe(state)
+        var freeSwipes = if (fever || guided) state.freeSwipes else (state.freeSwipes - 1).coerceAtLeast(0)
+        val usesBattery = !fever && !guided && state.freeSwipes <= 0
         // 로빈훗훗: one gamble roll per swipe, ×0.5 to ×3 (mean about ×1.4). Hashed from the state so effects never
         // shift the board's random sequence for decks without the app.
         val roll = mix(state.rng xor state.swipes.toLong())
@@ -1063,7 +1070,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
         if (preview) return SwipeOutcome(state, beats, ZERO, chain, ZERO, false, ZERO)
         if (falling && physicalBursts > 0) beats += Beat.ChainEnd(stop, chain, physicalBursts, steps)
-        val gaugeGain = if (usesBattery) {
+        val gaugeGain = if (!fever && (usesBattery || guided)) {
             val chainBoost = if (physicalBursts > 0) 3 * s.assist(Assist.Overload) + 5 * s.backup.lv(BackupItem.DeepOverload) else 0
             val deckBoost = if (merges > 0) listOf("search", "settings", "ai").count { on(s, it) } * 5 else 0
             (165 + 10 * merges.coerceAtMost(2) + 20 * physicalBursts.coerceAtMost(2) +
@@ -1329,18 +1336,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return baseOfflinePercent(veteranDelta) + 2 * minOf(BackupItem.Offline.max, s.backup.lv(BackupItem.Offline))
     }
 
-    /** Eligibility at return time. A watched ad and a pass share one reward; Ultra multiplies that payout. */
+    /** Only active subscriptions affect subsequent returns. */
     fun offlineBonus(s: GameState, now: Long): OfflineBonusStatus {
         val acc = s.account
-        val today = dayOf(now)
-        // A watched ad pays once, on the settlement it was offered for (WebSession OfflineDouble); it no longer
-        // leaves a window that boosts later returns. Only a pass or Ultra raises every settlement.
-        val adLeftMs = 0L
         val speedLeftMs = if (acc.speedPass != null) (acc.speedPassUntil - now).coerceAtLeast(0) else 0
         return OfflineBonusStatus(
-            rewardBonusPermille = rules.adWatchOfflinePermille - 1_000,
+            rewardBonusPermille = rules.passOfflinePermille - 1_000,
             ultraBonusPermille = rules.ultraOfflinePermille - 1_000,
-            adLeftMs = adLeftMs,
             passLeftMs = maxOf(0, acc.passUntil - now, speedLeftMs),
             ultraLeftMs = if (acc.speedPass == SpeedPass.Ultra) speedLeftMs else 0,
         )
@@ -1412,8 +1414,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
      */
     fun bestTarget(s: GameState, now: Long): Long? {
         val state = tick(s, now)
-        val fever = feverActive(state, now)
-        if (state.energy <= 0 && state.freeSwipes <= 0 && !fever) return null
+        if (!canSwipe(state, now)) return null
         var best: Long? = null
         var bestKey = -1L
         val rows = state.rows

@@ -181,17 +181,17 @@ class CommerceTest {
         assertEquals(1, shop.claimAttendance(state, now + 31 * day).account.streak)
     }
 
-    @Test fun watchedAdsAndAnActivePassBothGrantOneSharedOfflineReward() {
-        val reference = Engine(engine.rules.copy(adWatchOfflinePermille = 1_000))
+    @Test fun ordinaryAdsLeaveTheBasePayoutAndAnActivePassAddsSeventyPercent() {
+        val reference = Engine(engine.rules.copy(passOfflinePermille = 1_000))
         val shop = Shop(engine)
-        val away = 60_000L
-        val s = engine.newGame(now, 11).copy(earnRate = BigInteger.valueOf(10_000))
+        val away = 300_000L
+        val s = engine.newGame(now, 11).copy(earnRate = BigInteger.valueOf(20_000))
         val watched = assertNotNull(shop.watchAd(s, AdSlot.CreditBox, now))
         val paid = shop.buyPass(s, now)
         val claimedWithPass = assertNotNull(shop.watchAd(paid, AdSlot.CreditBox, now))
-        assertEquals(-1L, claimedWithPass.account.lastAdWatchDay)
         val passAndAd = watched.withAccount { it.copy(passUntil = paid.account.passUntil) }
-        for (state in listOf(watched, paid, claimedWithPass, passAndAd)) {
+        assertEquals(reference.settleOffline(watched, away, now + day), engine.settleOffline(watched, away, now + day))
+        for (state in listOf(paid, claimedWithPass, passAndAd)) {
             val base = reference.settleOffline(state, away, now + day).second
             assertEquals(base * BigInteger.valueOf(17) / BigInteger.TEN,
                 engine.settleOffline(state, away, now + day).second)
@@ -203,9 +203,9 @@ class CommerceTest {
     }
 
     @Test fun speedPassesIncludeTheSharedRewardAndOnlyUltraStacksAnExtraBonus() {
-        val reference = Engine(engine.rules.copy(ultraOfflinePermille = 1_000, adWatchOfflinePermille = 1_000))
-        val away = 60_000L
-        val s = engine.newGame(now, 11).copy(earnRate = BigInteger.valueOf(10_000))
+        val reference = Engine(engine.rules.copy(ultraOfflinePermille = 1_000, passOfflinePermille = 1_000))
+        val away = 300_000L
+        val s = engine.newGame(now, 11).copy(earnRate = BigInteger.valueOf(20_000))
         for ((kind, multiplier) in listOf(SpeedPass.Turbo to 1_700L, SpeedPass.Ultra to 2_550L)) {
             val active = Shop(engine).buySpeedPass(s, now - 1, kind)
             val result = engine.settleOfflineWithBonus(active, away, now)
@@ -222,8 +222,7 @@ class CommerceTest {
     @Test fun offlineBonusIsConsistentInSnapshotShopAndSettlement() {
         val base = engine.newGame(now, 11).copy(earnRate = BigInteger.valueOf(10_000))
         val bought = Shop(engine).buySpeedPass(base, now, SpeedPass.Ultra)
-        val watched = bought.withAccount { it.copy(lastAdWatchDay = dayOf(now)) }
-        val w = WebSession(engine, watched, now)
+        val w = WebSession(engine, bought, now)
         val snapshot = Json.parseToJsonElement(w.snapshot(now)).jsonObject
         val bm = Json.parseToJsonElement(w.bm(now)).jsonObject
         val settlement = Json.parseToJsonElement(w.offline(300_000L, now)).jsonObject
@@ -231,10 +230,9 @@ class CommerceTest {
         assertEquals(bonus, bm.getValue("offlineBonus"))
         assertEquals(bonus, bm.getValue("state").jsonObject.getValue("offlineBonus"))
         assertEquals(bonus, settlement.getValue("offlineBonus"))
-        assertFalse(bonus.getValue("adActive").jsonPrimitive.boolean)  // a watched ad no longer opens a window
+        assertTrue("adLeftMs" !in bonus && "adActive" !in bonus)
         assertTrue(bonus.getValue("passActive").jsonPrimitive.boolean)
         assertTrue(bonus.getValue("ultraActive").jsonPrimitive.boolean)
-        assertEquals(0L, bonus.getValue("adLeftMs").jsonPrimitive.long)
         assertEquals(30 * day, bonus.getValue("passLeftMs").jsonPrimitive.long)
         assertEquals(30 * day, bonus.getValue("ultraLeftMs").jsonPrimitive.long)
         assertEquals(2_550L, bonus.getValue("multiplierPermille").jsonPrimitive.long)

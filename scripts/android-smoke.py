@@ -141,18 +141,30 @@ def balance_flow(fixture):
         stop()
 
 
-def verify_long_offline_return():
-    # This emulator owns a debug save. Simulate a reboot with a persisted departure over five minutes ago.
+def set_debug_departure(away_ms):
+    # Change only the emulator's debug save clock and simulate a different boot.
     clock = "shared_prefs/clock.xml"
     saved = adb("exec-out", "run-as", PACKAGE, "cat", clock, capture_output=True, timeout=10).stdout
     root = ET.fromstring(saved)
     wall = root.find("./long[@name='wall']")
     boot = root.find("./int[@name='boot']")
     assert wall is not None and boot is not None, "Missing persisted departure clock"
-    wall.set("value", str(int(wall.attrib["value"]) - 305_000))
+    wall.set("value", str(int(time.time() * 1000) - away_ms))
     boot.set("value", "-2")
     adb("shell", "-T", "run-as", PACKAGE, "tee", clock, input=ET.tostring(root),
         stdout=subprocess.DEVNULL, timeout=10)
+
+
+def verify_offline_return_window():
+    set_debug_departure(240_000)
+    adb("logcat", "-c", timeout=10)
+    foreground_launch("--ez", "balance_smoke", "true")
+    run_balance_phase("short-return")
+    trace = adb("logcat", "-d", "-s", "OfflineReturn:D", capture_output=True, text=True, timeout=10).stdout
+    assert "Settled " not in trace, "A return under five minutes paid a settlement"
+    stop()
+
+    set_debug_departure(305_000)
     adb("logcat", "-c", timeout=10)
     foreground_launch()
 
@@ -260,7 +272,7 @@ def main(apk, fixture=None):
     print("Verified the web board loads, eight swipes without errors, and relaunch from save.")
     if fixture:
         balance_flow(fixture)
-        verify_long_offline_return()
+        verify_offline_return_window()
         errors = page_errors()
         assert not errors, "page errors during balance flow:\n" + "\n".join(errors)
 

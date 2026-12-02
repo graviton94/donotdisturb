@@ -149,7 +149,7 @@ fun main(args: Array<String> = emptyArray()) {
         require(engine.backupFilesNow(fixture) > 0)
         val output = java.io.File(args[1])
         output.writeText(SaveCodec.encode(fixture))
-        val v2 = fixture.copy(energy = 0, feverGaugeBp = 10_000, wallet = engine.rules.levelP(22))
+        val v2 = fixture.copy(swipes = engine.rules.firstRunFreeSwipes, energy = 0, feverGaugeBp = 10_000, wallet = engine.rules.levelP(22))
         output.resolveSibling("v2-fixture.json").writeText(SaveCodec.encode(v2))
         return
     }

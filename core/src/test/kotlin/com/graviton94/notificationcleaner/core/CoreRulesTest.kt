@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 /** Pins the examples in docs/core-rules-v3.md. If a number here changes, the document changes too. */
 class CoreRulesTest {
-    private val e = Engine()
+    private val e = Engine(RuleSet(firstRunFreeSwipes = 0))
     private val now = 1_000_000L
 
     @Test

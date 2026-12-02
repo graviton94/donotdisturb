@@ -24,7 +24,7 @@ class WebSessionTest {
 
     @Test fun feverStartsManuallyAllowsEmptyBatteryAndEndsOnce() {
         val engine = Engine()
-        val state = engine.newGame(t0, 11).copy(energy = 0, feverGaugeBp = 10_000)
+        val state = engine.newGame(t0, 11).copy(swipes = engine.rules.firstRunFreeSwipes, energy = 0, feverGaugeBp = 10_000)
         val session = WebSession(engine, state, t0)
         val ready = parse(session.snapshot(t0)).getValue("fever").jsonObject
         assertEquals("true", ready.getValue("ready").jsonPrimitive.content)
@@ -228,20 +228,43 @@ class WebSessionTest {
         val room = e.jackpotRoom(w.state, e.rules.adLevelCap)
         assertEquals("true", parse(w.watchAd("OfflineDouble", "ad-paid", t0)).getValue("ok").jsonPrimitive.content)
         // one ad tops up this return by +70% (not a second full settlement), and leaves no boost for later returns
-        val topUp = paid * (e.rules.adWatchOfflinePermille - 1_000).toBigInteger() / 1_000.toBigInteger()
+        val topUp = paid * 70.toBigInteger() / 100.toBigInteger()
         assertEquals(topUp.min(room), w.state.wallet - before)
-        assertEquals(0L, parse(w.snapshot(t0)).getValue("offlineBonus").jsonObject.getValue("adLeftMs").jsonPrimitive.long)
+        assertTrue("adLeftMs" !in parse(w.snapshot(t0)).getValue("offlineBonus").jsonObject)
         assertEquals("false", parse(w.watchAd("OfflineDouble", "ad-paid", t0)).getValue("ok").jsonPrimitive.content)
         assertEquals("false", parse(w.watchAd("OfflineDouble", "ad-other", t0)).getValue("ok").jsonPrimitive.content)
     }
 
-    @Test fun firstRunGuideSwipesLeaveEnergyAlone() {
+    @Test fun anAdNeverBoostsTheNextReturnAndPassDoesNotDoubleClaim() {
         val e = Engine()
-        val w = WebSession(e, e.newGame(t0, 5), t0)
-        val start = w.state.energy
-        repeat(5) { val id = parse(w.hint(t0)).getValue("id").jsonPrimitive.long; w.swipe(id, t0) }
-        assertEquals(start, w.state.energy)
-        assertTrue(w.state.swipes >= 5)
+        val w = WebSession(e, e.newGame(t0, 11).copy(earnRate = 50_000.toBigInteger()), t0)
+        assertEquals("true", parse(w.watchAd("CreditBox", "ad-credits", t0)).getValue("ok").jsonPrimitive.content)
+        val away = 300_000L
+        val first = parse(w.offline(away, t0))
+        assertEquals("0", first.getValue("bonusPaid").jsonPrimitive.content)
+        assertEquals("true", first.getValue("adOfferAvailable").jsonPrimitive.content)
+        assertEquals("true", parse(w.watchAd("OfflineDouble", "ad-return", t0)).getValue("ok").jsonPrimitive.content)
+        val second = parse(w.offline(away, t0 + away))
+        assertEquals("0", second.getValue("bonusPaid").jsonPrimitive.content)
+        assertEquals("false", second.getValue("adOfferAvailable").jsonPrimitive.content)
+        w.buyPass("month", "test-pass", t0 + away)
+        val pass = parse(w.offline(away, t0 + 86_400_000L))
+        assertTrue(pass.getValue("bonusPaid").jsonPrimitive.content.toBigInteger().signum() > 0)
+        assertEquals("false", pass.getValue("adOfferAvailable").jsonPrimitive.content)
+    }
+
+    @Test fun firstSixtyGuideSwipesWorkAtZeroAndChargeFever() {
+        val e = Engine()
+        val w = WebSession(e, e.newGame(t0, 5).copy(energy = 0), t0)
+        repeat(60) {
+            val id = parse(w.hint(t0)).getValue("id").jsonPrimitive.long
+            assertEquals("true", parse(w.swipe(id, t0)).getValue("ok").jsonPrimitive.content)
+        }
+        assertEquals(0, w.state.energy)
+        assertEquals(60, w.state.swipes)
+        assertEquals(10_000, w.state.feverGaugeBp)
+        val afterGuide = parse(w.swipe(w.state.rows.first().id, t0))
+        assertEquals("battery", afterGuide.getValue("reason").jsonPrimitive.content)
     }
 
     @Test fun returningBeforeFiveMinutesMakesNoSettlementOrReturnBuff() {
@@ -252,6 +275,8 @@ class WebSessionTest {
         assertEquals(0L, early.getValue("eligibleMs").jsonPrimitive.long)
         assertEquals("0", early.getValue("paid").jsonPrimitive.content)
         assertEquals(0, w.state.returnSwipes)
+        assertEquals("false", early.getValue("adOfferAvailable").jsonPrimitive.content)
+        assertEquals("false", parse(w.watchAd("OfflineDouble", "ad-early", t0)).getValue("ok").jsonPrimitive.content)
         assertTrue(w.canSettleOffline(300_000L))
         assertTrue(parse(w.offline(300_000L, t0)).getValue("paid").jsonPrimitive.content.toBigInteger().signum() > 0)
         assertEquals(3, w.state.returnSwipes)

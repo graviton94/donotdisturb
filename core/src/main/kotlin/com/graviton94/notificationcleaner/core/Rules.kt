@@ -98,7 +98,7 @@ data class RuleSet(
     /** P from an ad or a credit item (×2 offers, 시간 도약) raises the level by at most this. */
     val adLevelCap: Int = 1,
     /** 오프라인 광고: the settlement once more at this percent. */
-    val offlineAdPercent: Int = 50,
+    val offlineAdPercent: Int = 70,
     val freeUpgradeLevels: Int = 5,
     /** 최고 기록 ×2 is offered from this level. */
     val bestDoubleFrom: Int = 20,
@@ -183,8 +183,8 @@ data class RuleSet(
     val offlineEfficiencyPercent: Int = 9,
     /** Offline multiplier for Ultra alone. Multiplies the payout after the pass reward. */
     val ultraOfflinePermille: Int = 1_500,
-    /** Offline multiplier for an active pass; also the size of the one-off ad top-up on a return (+70%). */
-    val adWatchOfflinePermille: Int = 1_700,
+    /** Offline multiplier for an active pass. */
+    val passOfflinePermille: Int = 1_700,
     val offlineCapSteps: List<Pair<Int, Int>> = listOf(1 to 8, 7 to 10, 35 to 12),
     /** Content priced from the level curve: a pro version costs this ‰ of the P its level needs. */
     val proPricePermille: Int = 1_000,

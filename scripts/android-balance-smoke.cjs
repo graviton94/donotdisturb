@@ -157,6 +157,15 @@ async function run() {
   const pack = attr('data-pack', 'data_1200');
   const premium = app => act('premium').and(attr('data-id', app));
 
+  if (phase === 'short-return') {
+    checkpointStage('no return card or ad below five minutes');
+    const store = await bm();
+    assert.ok(store.state);
+    assert.ok(!store.incomeRewards.offlineDouble);
+    assert.equal(await page.locator('#ret.on, #ret-ad').count(), 0);
+    await shot('short-offline-no-card');
+  }
+
   if (phase === 'v2') {
     checkpointStage('v2 fixed battery and fever');
     const state = await api('snapshot');
@@ -334,9 +343,9 @@ async function run() {
     assert.equal(initial.ultraBonusPermille, 500);
     assert.equal((await api('watchAd', { slot: 'CreditBox' })).ok, true);
     const ad = (await bm()).offlineBonus;
-    assert.equal(ad.adActive, true);
-    assert.ok(ad.adLeftMs > 0 && ad.adLeftMs <= 48 * 3_600_000);
-    assert.equal(ad.multiplierPermille, 1700);
+    assert.ok(!('adActive' in ad) && !('adLeftMs' in ad));
+    assert.equal(ad.multiplierPermille, 1000);
+    assert.equal(ad.rewardActive, false);
     assert.equal((await api('buyPass', { kind: 'month' })).ok, true);
     const pass = (await api('snapshot')).offlineBonus;
     assert.equal(pass.passActive, true);

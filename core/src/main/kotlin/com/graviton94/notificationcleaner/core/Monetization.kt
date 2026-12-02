@@ -19,7 +19,7 @@ import java.util.Base64
 /** Rewarded ad placements and their daily caps. A month pass gives the same rewards without the ad. */
 enum class AdSlot(val label: String, val daily: Int) {
     BestDouble("최고 기록 ×2", 2),
-    OfflineDouble("오프라인 ×2", 1),
+    OfflineDouble("복귀 보상 +70%", 1),
     Boost("수입 부스트 ×2", 2),
     Warp("시간 도약", 1),
     Overclock("오버클럭 1시간", 2),
@@ -155,7 +155,6 @@ data class Account(
     val processedAdClaims: Map<Long, List<String>> = emptyMap(),
     val missionDay: Long = -1,
     val adDay: Long = -1,
-    val lastAdWatchDay: Long = -1,
     val adUses: Map<AdSlot, Int> = emptyMap(),
     val shopDay: Long = -1,
     val shopUses: Map<CreditItem, Int> = emptyMap(),
@@ -399,22 +398,26 @@ class Shop(private val engine: Engine) {
         return if (a.adDay < dayOf(now)) slot.daily else slot.daily - (a.adUses[slot] ?: 0)
     }
 
+    fun offlineAdExtra(paid: BigInteger): BigInteger =
+        paid * BigInteger.valueOf(rules.offlineAdPercent.toLong()) / BigInteger.valueOf(100)
+
     /**
      * One rewarded placement (an ad watched, or claimed directly with a month pass). [offerP] is the P the
-     * offer doubles: the swipe for [AdSlot.BestDouble], the settlement for [AdSlot.OfflineDouble].
+     * offer is the last swipe or settlement before its bonus is applied.
      */
     fun watchAd(s: GameState, slot: AdSlot, now: Long, offerP: BigInteger = BigInteger.ZERO): GameState? {
         if (adsLeft(s, slot, now) <= 0) return null
-        if ((slot == AdSlot.BestDouble || slot == AdSlot.OfflineDouble) && offerP.signum() <= 0) return null
+        if (slot == AdSlot.BestDouble && offerP.signum() <= 0) return null
+        if (slot == AdSlot.OfflineDouble && (passActive(s, now) || offlineAdExtra(offerP).signum() <= 0 ||
+                engine.jackpotRoom(s, rules.adLevelCap).signum() <= 0)) return null
         val counted = s.withAccount { a ->
             val uses = if (a.adDay < dayOf(now)) emptyMap() else a.adUses
             val today = dayOf(now)
-            val watched = if (passActive(s, now)) a.lastAdWatchDay else maxOf(a.lastAdWatchDay, today)
-            a.copy(adDay = today, lastAdWatchDay = watched, adUses = uses + (slot to (uses[slot] ?: 0) + 1))
+            a.copy(adDay = today, adUses = uses + (slot to (uses[slot] ?: 0) + 1))
         }
         return when (slot) {
             AdSlot.BestDouble -> grantP(counted, offerP, rules.adLevelCap)
-            AdSlot.OfflineDouble -> grantP(counted, offerP, rules.adLevelCap)
+            AdSlot.OfflineDouble -> grantP(counted, offlineAdExtra(offerP), rules.adLevelCap)
             AdSlot.Boost -> boost(counted, now)
             AdSlot.Warp -> warp(counted)
             AdSlot.Battery -> engine.addEnergy(counted, rules.batteryAdCells, now)

@@ -21,7 +21,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     private data class OfflineAdOffer(val day: Long, val paid: BigInteger)
     private var offlineAdOffer: OfflineAdOffer? = null
     private val baseEngine = engine
-    private val challengeEngine = Engine(RuleSet())
+    private val challengeEngine = Engine(RuleSet(firstRunFreeSwipes = 0))
     private var mainEngine = engine
     val engine: Engine get() = if (home == null) mainEngine else challengeEngine
     private val meta = Meta(baseEngine)
@@ -138,18 +138,13 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         if (ranked != null && (now >= challengeEnds || challengeMoves >= ranked.swipeLimit))
             return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
         val o = engine.swipe(current, rowId, now, visuals = true)
-            ?: return buildJsonObject { put("ok", false); put("reason", if (current.energy <= 0 && current.freeSwipes <= 0 && !engine.feverActive(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
-        // the first guide never stalls on an empty meter: a first run's opening swipes leave energy where it was
-        // (the swipe still counts as spent for the fever gauge, so the guide also shows the gauge filling)
-        val guided = ranked == null && home == null && current.backup.resets == 0 && current.backup.cloud.syncs == 0 &&
-            current.swipes < engine.rules.firstRunFreeSwipes
-        val kept = if (guided) o.copy(state = o.state.copy(energy = maxOf(o.state.energy, current.energy))) else o
-        state = meta.record(kept.state, kept, now)
+            ?: return buildJsonObject { put("ok", false); put("reason", if (!engine.canSwipe(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
+        state = meta.record(o.state, o, now)
         if (ranked != null) {
             challengeMoves++
             challengeRaw += ranked.points(o)
         }
-        return outcome(kept, now, current.lastEarned).toString()
+        return outcome(o, now, current.lastEarned).toString()
     }
 
     /** A suggested row for the manual-play tutorial. */
@@ -172,6 +167,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         val cap = engine.offlineCapMs(state)
         val settlingAway = if (canSettleOffline(away)) away else 0L
         val settlement = engine.settleOfflineWithBonus(state, settlingAway, now)
+        offlineAdOffer = null
         if (settlingAway > 0L) {
             state = shop.claimAttendance(settlement.state, now)
             if (!deferPassDaily) state = shop.claimPassDaily(state, now)
@@ -184,6 +180,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("economy", economy(offline = settlement.paid, capped = settlement.capped))
             put("eligibleMs", minOf(settlingAway, cap))
             put("minimumAwayMs", offlineMinimumMs)
+            put("adOfferAvailable", availableOfflineAd(state, now) != null)
             put("basePaid", big(settlement.basePaid))
             put("basePaidShort", short(settlement.basePaid))
             put("awayMs", away)
@@ -349,12 +346,17 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         shop.useTicket(s, it, now) ?: shop.buyItem(s, it, now) ?: s
     }
 
+    private fun availableOfflineAd(s: GameState, now: Long): OfflineAdOffer? =
+        offlineAdOffer?.takeIf { home == null && it.day == dayOf(now) && !shop.passActive(s, now) &&
+            shop.adsLeft(s, AdSlot.OfflineDouble, now) > 0 && shop.offlineAdExtra(it.paid).signum() > 0 &&
+            engine.jackpotRoom(s, engine.rules.adLevelCap).signum() > 0 }
+
     /** A rewarded placement; [adId] is the ad network's reward id (faked for now). With a month pass no ad is shown. */
     fun watchAd(slot: String, adId: String, now: Long): String = act(
         now, offline = slot == "OfflineDouble", quoted = { s ->
             when (slot) {
                 "BestDouble" -> s.bestSwipe
-                "OfflineDouble" -> offlineAdOffer?.paid ?: BigInteger.ZERO
+                "OfflineDouble" -> availableOfflineAd(s, now)?.let { shop.offlineAdExtra(it.paid) } ?: BigInteger.ZERO
                 "Warp" -> warpOffer(s)
                 else -> BigInteger.ZERO
             }
@@ -363,10 +365,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         val a = AdSlot.entries.firstOrNull { it.name == slot } ?: return@act s
         val offer = when (a) {
             AdSlot.BestDouble -> if (s.level >= engine.rules.bestDoubleFrom) s.bestSwipe else return@act s
-            // one ad, one return: +70% of the settlement just paid (the card says +70%)
-            AdSlot.OfflineDouble -> offlineAdOffer?.takeIf { it.day == dayOf(now) }?.paid
-                ?.let { it * BigInteger.valueOf(engine.rules.adWatchOfflinePermille - 1_000L) / BigInteger.valueOf(1_000) }
-                ?.takeIf { it.signum() > 0 } ?: return@act s
+            AdSlot.OfflineDouble -> availableOfflineAd(s, now)?.paid ?: return@act s
             else -> BigInteger.ZERO
         }
         val next = shop.claimAdOnce(s, adId, now) { shop.watchAd(it, a, now, offer) } ?: return@act s
@@ -624,8 +623,8 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 put("warp", shop.warpQuote(s).json())
                 if (s.level >= engine.rules.bestDoubleFrom && s.bestSwipe.signum() > 0)
                     put("bestDouble", IncomeRewards.contextual(engine, s, s.bestSwipe, r.adLevelCap).json())
-                offlineAdOffer?.takeIf { it.day == dayOf(now) }?.let {
-                    put("offlineDouble", IncomeRewards.contextual(engine, s, it.paid, r.adLevelCap).json())
+                availableOfflineAd(s, now)?.let {
+                    put("offlineDouble", IncomeRewards.contextual(engine, s, shop.offlineAdExtra(it.paid), r.adLevelCap).json())
                 }
             }
             put("missionsDone", meta.missionsDone(s, now))
@@ -1001,8 +1000,6 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         put("rewardBonusPermille", bonus.rewardBonusPermille)
         put("ultraBonusPermille", bonus.ultraBonusPermille)
         put("ultraWithPassMultiplierPermille", bonus.ultraWithPassMultiplierPermille)
-        put("adActive", bonus.adLeftMs > 0)
-        put("adLeftMs", bonus.adLeftMs)
         put("passActive", bonus.passLeftMs > 0)
         put("passLeftMs", bonus.passLeftMs)
         put("ultraActive", bonus.ultraLeftMs > 0)

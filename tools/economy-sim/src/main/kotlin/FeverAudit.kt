@@ -20,7 +20,7 @@ fun feverAudit(out: File) {
                 }
                 val unlocked = Catalog.apps.filter { it.unlockLevel <= level && it.minResets == 0 }
                 val deck = (base.active + unlocked.takeLast(5).map { it.id }).distinct().take(engine.maxSlots(base.copy(level = level)))
-                var state = engine.setDeck(base.copy(level = level, runEarned = engine.rules.levelP(level),
+                var state = engine.setDeck(base.copy(level = level, swipes = engine.rules.firstRunFreeSwipes, runEarned = engine.rules.levelP(level),
                     appLevels = deck.associateWith { 1 }), deck)!!
                 var firstReady: Int? = null
                 var firstGauge = 0

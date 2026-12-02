@@ -541,3 +541,15 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 `energyCap`은 30, `chargeEveryMs`는 60000이다. 보조배터리는 한 개에 15칸이다. `energy`에 전체 칸 수를, 자연 충전 한도를 넘긴 부분에 `powerBankReserve`를 보낸다. 예를 들어 30칸에서 두 개를 쓰면 `{"energy":60,"energyCap":30,"powerBankReserve":30,"chargeEveryMs":60000}`이다. 충전 광고는 자연 충전 칸에 최대 22칸을 더한다.
 
 `auto` 호출과 `autoPausedUntil`, `autoIntervalMs`, `autoIncomePermille`, `overloadReadyInMs`, 최상위 `gauge` 필드를 제거했다. `hint`는 수동 밀기 추천으로 유지한다. 기존 복귀 카드 응답의 필드와 단위는 그대로 쓴다.
+
+### 복귀 광고는 현재 정산에 한 번
+
+광고 `OfflineDouble`은 제안한 정산의 실제 지급 P에 70%를 곱하고 소수점을 버린 금액을 한 번 준다. 기존 광고 지급 상한은 그대로 적용한다. 다른 광고나 이 광고가 다음 정산에 배율을 남기지 않는다. 기존 지급 ID와 하루 1회 제한은 그대로다.
+
+`offline()`에 `adOfferAvailable`을 추가했다. 광고 버튼은 이 값이 `true`일 때 표시한다. 부재가 기본 300,000ms 미만이거나, 이미 받았거나, 정산액이 없거나, 패스가 켜져 있으면 `false`다. `bm().incomeRewards.offlineDouble`에는 받을 수 있을 때만 실제 가산액 견적이 들어간다.
+
+`offlineBonus.adActive`와 `adLeftMs`를 제거했다. `rewardActive`, `passActive`, `passLeftMs`는 패스에만 적용된다. 월간·터보는 +70%, 울트라는 합계 ×2.55다.
+
+첫 회차의 첫 60회는 배터리 없이 밀 수 있고 피버 게이지도 오른다. 일반 회차에서만 적용하며 에너지를 0에서 복구하기 위해 대기할 필요가 없다. 도전과 환생 이후에는 이 60회 혜택이 없다.
+
+보조 강화 ID `Overload`와 업적 ID `Wave9`는 기존 진행 상태를 위해 유지한다. `Overload`는 폭발이 있는 밀기에서 단계당 피버 게이지 0.03%p를 더한다. `Wave9`는 피버가 켜진 동안 총 9회 밀면 달성하며 기존 획득 칭호는 그대로 표시한다.

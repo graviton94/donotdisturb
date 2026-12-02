@@ -38,7 +38,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "warpMinutes" -> r.copy(warpMinutes = v.toInt())
             "growthReservePermille" -> r.copy(growthReservePermille = v.toInt())
             "levelRatioPermille" -> r.copy(levelRatioPermille = v.toInt())
-            "adWatchOfflinePermille" -> r.copy(adWatchOfflinePermille = v.toInt())
+            "passOfflinePermille" -> r.copy(passOfflinePermille = v.toInt())
             "ultraOfflinePermille" -> r.copy(ultraOfflinePermille = v.toInt())
             "offlineEfficiencyPercent" -> r.copy(offlineEfficiencyPercent = v.toInt())
             "boostMinutes" -> r.copy(boostMinutes = v.toInt())
@@ -283,7 +283,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 if (reachedTarget(day)) break@play
                 // Save one of the five ads for the longest return; reserve the others for the planned boosts.
                 val takeReturnAd = !scheduledAds || payer != Payer.Ads || session == if (day == 0) plan.sessions / 2 else 0
-                if (takeReturnAd && AdSlot.OfflineDouble in slots && got.signum() > 0 && ads.take(t)) {
+                if (!payer.pass && takeReturnAd && AdSlot.OfflineDouble in slots && got.signum() > 0 && ads.take(t)) {
                     shop.watchAd(s, AdSlot.OfflineDouble, t, got)?.let {
                         val credited = it.runEarned - s.runEarned
                         s = it
@@ -308,7 +308,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val controls = SessionControls(t, end)
             while (t < end) {
                 val canStartFever = s.feverGaugeBp >= 10_000
-                val hasEnergy = s.energy > 0 || s.freeSwipes > 0 || engine.feverActive(s, t) || canStartFever
+                val hasEnergy = engine.canSwipe(s, t) || canStartFever
                 val waitForEnergy = if (hasEnergy) t else maxOf(s.nextChargeAt, t + 1)
                 val move = controls.next(t, maxOf(plan.manualFloorMs, 3_000L), waitForEnergy)
                 val step = (move ?: end) - t
