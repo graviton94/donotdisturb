@@ -1747,8 +1747,11 @@ function drawHackGhosts(dt) {
     c.globalCompositeOperation = 'source-atop'; c.fillStyle = rgb(BSOD, Math.min(1, u * 5) * .93); c.fillRect(0, 0, g.w, g.h);   // blue screen
     c.font = `700 9px ui-monospace,Menlo,Consolas,monospace`; c.textAlign = 'left';
     g.lines.forEach((l, j) => { const ly = ((j * 11 + u * 150) % (g.h + 10)) - 2; c.fillStyle = j % 3 ? 'rgba(220,240,255,.95)' : rgb(HACK, 1); c.fillText(l.slice(0, Math.floor(l.length * Math.min(1, u * 3 + j * .05))), 12, ly); });
-    if (u > .4) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; const th = (u - .4) / .6 * 1.15;   // dither dissolve, 4 px cells
-      for (let yy = 0; yy < g.h; yy += 4) for (let xx = 0; xx < g.w; xx += 4) { const bx = (xx >> 2) & 3, by = (yy >> 2) & 3, b = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][by * 4 + bx] / 16; if (b < th) c.fillRect(xx, yy, 4, 4); } }
+    if (u > .32) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000';   // erodes bottom-up, dot by dot, ragged: each 3 px dot has its own moment to break off
+      const pr = (u - .32) / .68 * 1.25, prev = g.pr || 0; g.pr = pr; let falls = 0;
+      for (let yy = 0; yy < g.h; yy += 3) for (let xx = 0; xx < g.w; xx += 3) {
+        const hsh = Math.sin(xx * 12.9898 + yy * 78.233 + g.seed) * 43758.5453, rn = hsh - Math.floor(hsh), when = (1 - yy / g.h) * .62 + rn * .38;
+        if (when < pr) { c.fillRect(xx, yy, 3, 3); if (when >= prev && falls < 26 && rn > .55 && !reduce) { falls++; spawn('DOT', g.x + xx, g.y + yy, (rn - .7) * 90, 40 + rn * 120, .45 + rn * .4, rn > .8 ? HACK : BSOD, 3); } } } }
     const tear = u > .12 && u < .7 && !reduce;
     for (let sl = 0; sl < 6; sl++) { const sy = sl * g.h / 6, off = tear ? (Math.sin(g.seed + sl * 7.3 + Math.floor(g.t * 30)) * 14) : 0;
       ctx.drawImage(hackCv, 0, sy * k, g.w * k, g.h / 6 * k, g.x + off, g.y + sy, g.w, g.h / 6); }
@@ -2838,6 +2841,7 @@ function stepParticles(parts, dt) {
     else if (p.k === 'BLOCK') { p.vx *= Math.pow(.35, dt); p.vy += 1500 * dt; }
     else if (p.k === 'BIT') { p.vx *= Math.pow(.08, dt); p.vy = p.vy * Math.pow(.08, dt) + 900 * dt; p.rot += p.vr * .5 * dt; }
     else if (p.k === 'CODE') { p.vy += 220 * dt; }
+    else if (p.k === 'DOT') { p.vy += 700 * dt; p.vx *= Math.pow(.4, dt); }
     else if (p.k === 'CONF') { p.vx = p.vx * Math.pow(.25, dt) + Math.sin(p.life * 7 + p.rot) * 40 * dt; p.vy = p.vy * Math.pow(.2, dt) + 320 * dt; p.rot += p.vr * .3 * dt; }
     else if (p.k === 'SOLID') { p.vx *= Math.pow(.3, dt); p.vy = p.vy * Math.pow(.3, dt) + (p.g || 0) * dt; p.rot += p.vr * .2 * dt; }
     p.x += p.vx * dt; p.y += p.vy * dt;
@@ -2877,7 +2881,8 @@ function drawRows(rows, skin = LOADOUT.card, texture = bgT, card = drawCard) {
 function drawParticles(parts) {
   for (const p of parts) {   // normal blending: smoke, glass, coins, cosmetic shapes
     const f = p.life / p.max;
-    if (p.k === 'CONF') { const fl = Math.cos(p.life * 9 + p.rot * 3); solidTintAt(p.tex, p.col, p.x, p.y, p.size, Math.min(1, f * 4), p.rot, Math.max(.15, Math.abs(fl)) * (fl < 0 ? -1 : 1)); }
+    if (p.k === 'DOT') { ctx.fillStyle = rgb(p.col, Math.min(1, f * 2)); ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size); }
+    else if (p.k === 'CONF') { const fl = Math.cos(p.life * 9 + p.rot * 3); solidTintAt(p.tex, p.col, p.x, p.y, p.size, Math.min(1, f * 4), p.rot, Math.max(.15, Math.abs(fl)) * (fl < 0 ? -1 : 1)); }
     else if (p.k === 'SOLID') { const sc = p.slam ? 1 + .7 * Math.pow(Math.max(0, 1 - (1 - f) * p.max * 8), 2) : p.grow ? 1 + p.grow * eo(1 - f) : 1; if (p.tint) solidTintAt(p.tex, p.col, p.x, p.y, p.size * sc, Math.min(1, f * 3), p.rot); else solidAt(p.tex, p.x, p.y, p.size * sc, Math.min(1, f * 3), p.rot); }
     else if (p.k === 'POP') popBase(p, 1 - f);
     else if (p.k === 'TEX' && !p.add) texAt(p.tex, p.col, p.x, p.y, p.size * (1 + (p.grow || 0) * eo(1 - f)), Math.min(1, f * (p.hold || 2.5)) * (p.amax ?? 1), p.r0 || 0);
@@ -2958,6 +2963,7 @@ function draw(t) {
   const tr = Math.min(1, shake / 7), amp = 14 * tr * tr, q2 = v => Math.round(v / 2) * 2, ph = Math.floor(t * 40), sx = q2(amp * (((ph * 7) % 5) / 2 - 1) + camK.x), sy = q2(amp * (((ph * 3) % 5) / 2 - 1) * .7 + camKy.x), sr = 0;
   const shaken = () => { ctx.translate(195 + sx, 420 + sy); ctx.rotate(sr); ctx.scale(zoom.x, zoom.x); ctx.translate(-195, -420); };
   ctx.save(); shaken();
+  { const d0 = comboDim; if (d0 > .01) { const g0 = ctx.createRadialGradient(195, H * .55, 60, 195, H * .55, H * .75); g0.addColorStop(0, `rgba(16,10,34,${d0 * .8})`); g0.addColorStop(1, `rgba(8,4,20,${Math.min(.88, d0 * 1.3)})`); ctx.fillStyle = g0; ctx.fillRect(-20, -20, W + 40, H + 40); } }   // backdrop behind the cards
   drawRows(board);
   // glass shards cut from the card image: crack lines first, then they fly
   for (const s of shards) {
@@ -2974,7 +2980,7 @@ function draw(t) {
   }
   // the lights go down as a chain builds, so the explosions read on the bright shade (Balatro's dark table, for a moment)
   { popDim *= Math.pow(.25, 1 / 60); const dT = reduce ? 0 : Math.max(popDim, plate.phase !== 'idle' ? Math.min(.7, .16 + (plate.k || 1) * .06) : 0); comboDim += (dT - comboDim) * (dT > comboDim ? .3 : .05);
-    if (comboDim > .01) { const g = ctx.createRadialGradient(195, H * .55, 60, 195, H * .55, H * .75); g.addColorStop(0, `rgba(16,10,34,${comboDim * .75})`); g.addColorStop(1, `rgba(8,4,20,${Math.min(.85, comboDim * 1.25)})`); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40); } }
+    if (comboDim > .01) { ctx.fillStyle = `rgba(14,8,30,${comboDim * .22})`; ctx.fillRect(-20, -20, W + 40, H + 40); } }   // the cards only a touch
   drawHackGhosts(1 / 60);
   drawParticles(parts); drawGlitchFx(); drawFeverFx(); drawEventFx();
   { const live = S && S.fever && feverLeft() > 0; hackFlash *= .9; drawCodeRain(reduce ? 0 : Math.max(live ? .55 : 0, hackFlash), 1 / 60); if (hackFlash > .03) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = rgb(BSOD, hackFlash * .55); ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter'; } }
