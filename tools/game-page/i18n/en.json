@@ -812,5 +812,8 @@
  "dur_m": "{0}m",
  "dur_s": "{0}s",
  "energy_empty_title": "Out of swipe energy",
- "energy_empty_upgrade": "Upgrade while you wait"
+ "energy_empty_upgrade": "Upgrade while you wait",
+ "next_charge_in": "Next charge in",
+ "power_bank_use": "Power bank +15 · {0} left",
+ "fever_banner": "Infinite energy for {0}s"
 }

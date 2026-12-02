@@ -812,5 +812,8 @@
  "dur_m": "{0}분",
  "dur_s": "{0}초",
  "energy_empty_title": "밀기 에너지가 떨어졌어요",
- "energy_empty_upgrade": "기다리는 동안 강화하기"
+ "energy_empty_upgrade": "기다리는 동안 강화하기",
+ "next_charge_in": "다음 충전까지",
+ "power_bank_use": "보조배터리 +15 · {0}개",
+ "fever_banner": "{0}초간 에너지 무한"
 }
