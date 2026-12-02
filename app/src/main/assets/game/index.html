@@ -973,7 +973,8 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .t11{background:linear-gradient(90deg,#FF7AB6,#A77BFF,#4FC3FF,#7CFFB2,#FF7AB6);background-size:300% 100%;animation:holo 3s linear infinite;box-shadow:0 0 10px #A77BFF99}
 .trc.shine::after,.trb.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#FFFFFFB0 50%,transparent 70%) 0 0/250% 100%;animation:tshine 2.6s ease-in-out infinite}
 @keyframes holo{to{background-position:300% 0}}@keyframes tshine{0%,40%{background-position:150% 0}100%{background-position:-100% 0}}
-.tseg button.trb{color:#fff;border:0;opacity:.62;position:relative;overflow:hidden}.tseg button.trb.t9{color:#3A2400}.tseg button.trb.on{opacity:1;box-shadow:0 0 0 2px var(--m-surface,#fff),0 0 0 4px currentColor}
+.tseg button.trb{color:#fff;border:0;opacity:.62;position:relative;overflow:hidden;font-weight:900}
+.tseg .trb.t1{background:#8A94A6}.tseg .trb.t2{background:#6E8FA8}.tseg .trb.t3{background:#22A86B}.tseg .trb.t4{background:#12A1A1}.tseg .trb.t5{background:#3A7BFF}.tseg .trb.t6{background:#5B5BF0}.tseg .trb.t7{background:linear-gradient(135deg,#8B5CF6,#6D28D9)}.tseg .trb.t8{background:linear-gradient(135deg,#E0408C,#9D1D6B)}.tseg .trb.t9{background:linear-gradient(135deg,#FFE27A,#FFB000)}.tseg .trb.t10{background:linear-gradient(135deg,#FF9A6B,#E0263C)}.tseg .trb.t11{background:linear-gradient(90deg,#FF7AB6,#A77BFF,#4FC3FF,#7CFFB2,#FF7AB6);background-size:300% 100%;animation:holo 3s linear infinite}.tseg button.trb.t9{color:#3A2400}.tseg button.trb.on{opacity:1;box-shadow:0 0 0 2px var(--m-surface,#fff),0 0 0 4px currentColor}
 .l1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.scap{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:999px;font:800 11px/1 var(--font);color:#fff;white-space:nowrap}
 .it.tc9{border:1.5px solid #FFC94A;box-shadow:0 0 0 3px #FFD66B33}.it.tc11{border:1.5px solid transparent;background:linear-gradient(var(--m-s-high,#fff),var(--m-s-high,#fff)) padding-box,linear-gradient(90deg,#FF7AB6,#A77BFF,#4FC3FF,#7CFFB2) border-box}
 .reduce .t11,.reduce .trc.shine::after{animation:none}
@@ -3249,7 +3250,7 @@ function renderShade() {
     ['ach', $t('achievements_titles'), P.meta ? $t('titles', P.meta.titles.length, P.meta.achievements.length) : $t('achievements'), false],
     ['attend', $t('daily_visit'), P.bm ? (P.bm.claimedToday ? $t('day', P.bm.streak) : $t('check_in')) : $t('check_in_2'), P.bm && (!P.bm.claimedToday || P.bm.missionsDone)],
   ];
-  shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-p.webp">${shortOf(st.wallet, st.walletShort)}</span><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div><div class="sh-top"><div class="sh-wallet">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><button class="chip" id="shade-energy">${$t('swipe_energy_count', st.energy, st.energyCap)}</button><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
+  shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-p.webp">${shortOf(st.wallet, st.walletShort)}</span><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div><div class="sh-top"><div class="sh-wallet">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><button class="chip" id="shade-energy">${curIc('battery', 'en-ic')}${Math.min(st.energy, st.energyCap)}/${st.energyCap}${st.energy > st.energyCap ? ` <b class="en-plus">+${st.energy - st.energyCap}</b>` : ''}</button><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
     <div class="lv"><b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
     <div id="shade-guide"></div><div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot ? 'hot fx-shine' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
     <div class="row2"><label>${$t('sound_effects')}</label><input id="vol" type="range" min="0" max="100" value="${Math.round(vol * 100)}"></div>
@@ -3257,7 +3258,7 @@ function renderShade() {
     ${recBoard(st)}
     <div class="grab"></div>`;
   if (!localStorage.getItem('seen-shade')) {
-    $('shade-guide').insertAdjacentHTML('beforebegin', `<p class="first-sheet-help">${$t('shade_help')}</p>`);
+    // no paragraph of help here: the tiles say what they are
   }
   $('shade-energy').onclick = () => openQuickHelp('energy');
   updateGuideStrip();
@@ -3526,7 +3527,7 @@ function assistHTML(st) {
   return `<div class="h3">${$t('board_boosts')}</div>` + list.map(x => {
     const done = x.max > 0 && x.lv >= x.max, bar = `<div class="prog"><i style="width:${x.max ? Math.round(x.lv / x.max * 100) : 0}%"></i></div>`;
     return `<div class="it ${x.open ? '' : 'lock'}"><div class="t"><b>${ASSIST_T[x.id] ? ASSIST_T[x.id][0] : x.id}</b> <span class="note">${x.open ? `${x.lv}/${x.max}` : `Lv ${x.unlockLevel}`}</span><div class="m wrap">${ASSIST_T[x.id] ? ASSIST_T[x.id][1] : ''}</div>${x.open ? bar : ''}</div>
-      <button class="btn skin gold" data-act="buyAssist" data-item="${x.id}" ${x.open && !done && geq(st.wallet, x.price) ? '' : 'disabled'}>${!x.open ? $t('locked', ic('lock')) : done ? $t('done') : P$(x.price)}</button></div>`;
+      <button class="btn skin gold" data-act="buyAssist" data-item="${x.id}" ${x.open && !done && geq(st.wallet, x.price) ? '' : 'disabled'}>${!x.open ? $t('locked', ic('lock')) : done ? $t('done') : P$h(x.price)}</button></div>`;
   }).join('');
 }
 function cardsHTML(st) {
@@ -3983,7 +3984,7 @@ function renderSheet() {
     $('sheet-t').textContent = $t('app_store');
     const tiers = [...new Set(apps.map(a => a.tier))];
     const list = apps.filter(a => !shopTier || a.tier === shopTier);
-    b.innerHTML = `<div class="seg tseg">${[0, ...tiers].map(t => `<button class="${t === shopTier ? 'on' : ''} ${t ? 'trb ' + tierCls(t) : ''}" data-tier="${t}">${t ? 'T' + t : $t('all')}</button>`).join('')}</div>`
+    b.innerHTML = `<div class="seg tseg">${[0, ...tiers].map(t => `<button class="${t === shopTier ? 'on' : ''} ${t ? 'trb ' + tierCls(t) + (t >= 9 && t <= 10 ? ' shine' : '') : ''}" data-tier="${t}">${t ? 'T' + t : $t('all')}</button>`).join('')}</div>`
       + list.map(a => {
         const lock = !a.owned && !a.open;
         const btn = a.owned ? `<span class="btn own">${$t('owned', ic('check'))}</span>` : lock ? `<button class="btn skin off" disabled>${$t('locked', ic('lock'))}</button>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${a.canBuy ? '' : 'disabled'}>${P$h(a.price, a.priceShort)}</button>`;
@@ -5140,6 +5141,7 @@ function coverNotice(covered) {
 }
 function learn(key, message) {
   if (localStorage.getItem('learn-' + key)) return;
+  if (FT.step < 3 || $('coach').classList.contains('on')) return;  // the guide speaks first; tips come after
   localStorage.setItem('learn-' + key, '1');
   showNotice(message, 0, key);
 }
@@ -5377,7 +5379,7 @@ async function guideSwipe() {
   const r = byId(hint.id) || board[Math.floor(board.length / 2)];
   if (!r) return;
   coach({ rect: { canvas: 1, x: CX0, y: r.y.t, w: CW, h: CH }, text: (phase === 1 ? $t('look_swipe') : $t('look_chain')),
-    finger: 'swipe', step: phase + ' / 6' });
+    finger: 'swipe', step: phase + ' / 5' });
 }
 async function ftue(event, value) {
   if (FT.step >= 9) return;

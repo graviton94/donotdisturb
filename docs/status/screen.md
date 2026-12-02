@@ -4,6 +4,9 @@
 - 승인 시안(https://claude.ai/artifact/KBjRbNH7BaHwRSvwc1VwTa) A~G 구현 완료: a39dec0, e1238f0, 3abfcf1, 이 커밋. 원칙은 docs/design/vfx-principles.md.
 - 주도 세션 코어(91b5367)와 합침: fever·deckPower·deckPreview·incomeScore·state.deckApps 연결됨. buy equip=1은 코어 결과(replaced)를 씀.
 - 남은 화면 일: 기타 UX 전수 점검. APK는 아래 코어 요청(광고 1회성, 가이드 중 에너지)이 들어온 뒤 한 번 굽는다.
+## 상대에게 요청 (주도 세션) — 과부하 흔적 12/2
+- [ ] 과부하가 피버로 바뀌었는데 코어 데이터에 예전 말이 남아 있다: 업적 '알림 해일'(과부하 파동 9단까지), 강화 화면 보조 강화 '과부하 깊이'(과부하 파동이 더 깊이 쓸어 가요). 피버에 맞는 업적·강화로 바꾸거나 없애라. 피버 강화(시간·배율)가 들어갈 자리도 여기와 겹치는지 정리하라.
+
 ## 화면 세션이 대신 한 코어 수정 12/2 (사용자 지시: 주도 세션은 v2 개편 1~7을 마무리, 그 뒤 일은 화면 세션이 함)
 - `Engine.offlineBonus`: 광고 창(`adLeftMs`)을 0으로 고정. 광고를 봐도 이후 정산이 오르지 않는다. 패스·울트라는 그대로.
 - `WebSession.watchAd(OfflineDouble)`: 지금 정산액의 +70%(`adWatchOfflinePermille - 1000`)만 더 준다. 예전엔 정산액을 한 번 더(+100%) 줬다. 카드 문구 '+70%'와 맞춘 것.
