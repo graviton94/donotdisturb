@@ -17,6 +17,16 @@ class ProgressionV3Test {
     private val engine = Engine(rules)
 
     @Test
+    fun defaultMainSessionUsesTheVerifiedV3Rules() {
+        val main = WebSession(now = 1)
+        assertEquals(RuleSet.live(), main.engine.rules)
+        assertTrue(main.engine.rules.progressionV3)
+        assertFalse(RuleSet().progressionV3)
+        assertEquals(58, main.engine.syncEntryLevel(main.state))
+        assertEquals(7_048, main.engine.rules.copy(manualIncomePermille = 70_000).manualSourceAfterValve)
+    }
+
+    @Test
     fun feverStepsAndEnergyUseTheBoughtRanks() {
         val backup = Backup(resets = 4, items = mapOf(BackupItem.Fever to 9, BackupItem.EnergyCap to 10),
             cloud = Cloud(syncs = 3, items = mapOf(CloudItem.Recharge to 10)))
@@ -49,24 +59,44 @@ class ProgressionV3Test {
 
     @Test
     fun syncGateIsSharedByQuoteActionAndPanelAndResetsWithTheCycle() {
+        val proportional = PrestigeRhythm(
+            previousRun = PrestigeRun(76, BigInteger.valueOf(100), 120_000, BigInteger.valueOf(100)),
+            latestRun = PrestigeRun(77, BigInteger.valueOf(200), 120_000, BigInteger.valueOf(200)),
+        )
+        assertEquals(1_000, proportional.fileImprovementPermille())
+        assertEquals(0, proportional.fileYieldImprovementPermille())
         val rhythm = PrestigeRhythm(previousRun = PrestigeRun(76, BigInteger.valueOf(500)),
-            latestRun = PrestigeRun(78, BigInteger.valueOf(600)))
+            latestRun = PrestigeRun(78, BigInteger.valueOf(600)), cycleStartedAt = 1)
+        val unlockAt = 1 + rules.v3FirstSyncMinDays * 86_400_000L
         for (rule in listOf(rules, RuleSet())) {
             val e = Engine(rule)
             val s = e.newGame(1, 17, Backup(lifetime = 100_000, resets = rule.syncMinResets - 1))
                 .copy(level = rule.syncLevel, runEarned = rule.levelP(rule.syncLevel), prestigeRhythm = rhythm)
             val session = WebSession(e, s, 1)
-            val panel = Json.parseToJsonElement(session.panel(1)).jsonObject
+            val panel = Json.parseToJsonElement(session.panel(unlockAt)).jsonObject
             assertEquals(rule.syncMinResets.toString(), panel.getValue("syncMinResets").jsonPrimitive.content)
             assertFalse(panel.getValue("canSync").jsonPrimitive.boolean)
             assertEquals(BigInteger.ZERO, e.cloudGbExact(s))
             assertEquals(null, e.sync(s, 1))
             val ready = s.copy(backup = s.backup.copy(resets = rule.syncMinResets))
-            assertTrue(e.canSync(ready))
-            assertTrue(e.syncWall(ready))
-            val synced = assertNotNull(e.sync(ready, 1))
+            if (rule.progressionV3) {
+                assertFalse(e.canSync(ready, unlockAt - 1))
+                assertEquals(null, e.sync(ready, unlockAt - 1))
+                val improving = ready.copy(prestigeRhythm = rhythm.copy(latestRun = PrestigeRun(82, BigInteger.valueOf(600))))
+                assertFalse(e.canSync(improving, unlockAt))
+            }
+            assertTrue(e.canSync(ready, unlockAt))
+            assertTrue(e.syncWall(ready, unlockAt))
+            val synced = assertNotNull(e.sync(ready, unlockAt))
             assertEquals(0, synced.backup.resets)
-            assertFalse(e.canSync(synced))
+            assertFalse(e.canSync(synced, unlockAt))
+            val repeated = ready.copy(backup = ready.backup.copy(cloud = synced.backup.cloud),
+                prestigeRhythm = rhythm.copy(cycleStartedAt = unlockAt))
+            if (rule.progressionV3) {
+                val repeatAt = unlockAt + rules.v3RepeatSyncMinDays * 86_400_000L
+                assertFalse(e.canSync(repeated, repeatAt - 1))
+                assertTrue(e.canSync(repeated, repeatAt))
+            }
         }
     }
 
@@ -75,10 +105,16 @@ class ProgressionV3Test {
         val rate = PrestigeRhythm(activeMs = 90 * 60_000L, windows = 4, latestRate = .02, peakRate = .15)
         val run = engine.newGame(1, 17).copy(level = 50, runEarned = rules.levelP(50), prestigeRhythm = rate)
         assertTrue(engine.resetWall(run))
+        assertFalse(engine.resetWall(run.copy(prestigeRhythm = rate.copy(paidResets = 20))))
         assertEquals(420, engine.resetTimeRatio(run))
         assertEquals(null, engine.resetTimeRatio(run.copy(prestigeRhythm = rate.copy(wallLevel = 51))))
-        assertFalse(engine.resetWall(run.copy(prestigeRhythm = rate.copy(latestRate = .1))))
-        val fresh = assertNotNull(engine.factoryReset(run, 1))
+        assertFalse(engine.resetWall(run.copy(prestigeRhythm = rate.copy(latestRate = .15))))
+        val tracking = run.copy(prestigeRhythm = rate.copy(windowAtMs = rate.activeMs))
+        val lit = assertNotNull(engine.swipe(tracking, tracking.rows.first().id, 2)).state
+        assertTrue(engine.resetSuggested(lit))
+        assertTrue(engine.resetSuggested(lit.copy(prestigeRhythm = lit.prestigeRhythm.copy(latestRate = .15))))
+        val fresh = assertNotNull(engine.factoryReset(lit, 2))
+        assertFalse(engine.resetSuggested(fresh))
         assertEquals(50, fresh.prestigeRhythm.wallLevel)
         assertEquals(0L, fresh.prestigeRhythm.activeMs)
         val returned = engine.settleOffline(fresh.copy(lastActiveSwipeAt = 1), 60_000, 60_001).first

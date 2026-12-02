@@ -4,6 +4,7 @@ import com.graviton94.notificationcleaner.core.Catalog
 import com.graviton94.notificationcleaner.core.Cloud
 import com.graviton94.notificationcleaner.core.CloudItem
 import com.graviton94.notificationcleaner.core.Engine
+import com.graviton94.notificationcleaner.core.PrestigeRun
 import com.graviton94.notificationcleaner.core.short
 import java.io.File
 import java.math.BigInteger
@@ -39,9 +40,12 @@ fun growthTailAudit(output: File) {
         listOf("rank", "memo_price_short", "memo_price_digits", "file_upgrade_short", "gb_upgrade_short", "offline_hours"), quoteRows)
     val payouts = sequence {
         for (level in marks) {
-            val run = engine.newGame(1L, 17L, Backup(bestLevel = 401, resets = rules.syncMinResets)).copy(level = level, runEarned = rules.levelP(level))
+            val fresh = engine.newGame(1L, 17L, Backup(bestLevel = 401, resets = rules.syncMinResets))
+            val sample = PrestigeRun(level, BigInteger.TEN)
+            val run = fresh.copy(level = level, runEarned = rules.levelP(level),
+                prestigeRhythm = fresh.prestigeRhythm.copy(previousRun = sample, latestRun = sample))
             val files = engine.backupFilesExact(run)
-            val gb = engine.cloudGbExact(run)
+            val gb = engine.cloudGbExact(run, 1 + rules.v3FirstSyncMinDays * 86_400_000L)
             yield(listOf(level, files.toString().length, short(files), gb.toString().length, short(gb)))
         }
     }

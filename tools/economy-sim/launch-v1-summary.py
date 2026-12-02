@@ -161,7 +161,7 @@ def render_release(directory, rows, expected, variant=False):
     is_v2 = "screenOnly=true;screenActions=v2" in manifest
     if (not is_v2 and "screenOnly=true;screenActions=v1.5" not in manifest) or not (directory / "screen-actions.csv").is_file():
         raise ValueError("Release requires the screen-only action audit")
-    if not manifest.startswith("launch-v1;") or (not variant and ";rules=;" not in manifest):
+    if not manifest.startswith("launch-v1;") or (not variant and (";rules=;" not in manifest or ";preset=v3" in manifest)):
         raise ValueError("Release requires the operating engine without probe overrides")
     if not variant and ("bookClaims=true;" in manifest or "stopPaidAfterDay=" in manifest
                         or ("liveTuning=" in manifest and ";liveTuning=;" not in manifest)):

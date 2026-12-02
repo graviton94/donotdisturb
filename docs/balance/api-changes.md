@@ -595,7 +595,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 
 ### 환생 리듬과 동기화 잠금
 
-`panel().syncMinResets`는 현재 규칙의 최소 초기화 횟수다. `panel().resets`가 이 수보다 작으면 `canSync`는 거짓이며 지급 견적은 0이다. 코어 동기화 호출에도 같은 잠금이 적용된다. 지급이 있는 공장 초기화만 횟수에 들어가며 동기화 뒤 0부터 다시 센다. `panel().syncLevel`은 첫 동기화의 레벨 관문이다. v3 후보의 실제 레벨 조건은 `panel().prestige.syncEntryLevel`에서 읽는다. 폐기한 시간제 진입 목표의 `resetGoalMs`와 `syncGoalMs`는 호환을 위해 0을 보낸다.
+`panel().syncMinResets`는 현재 규칙의 최소 초기화 횟수다. `panel().resets`가 이 수보다 작으면 `canSync`는 거짓이며 지급 견적은 0이다. 코어 동기화 호출에도 같은 잠금이 적용된다. 지급이 있는 공장 초기화만 횟수에 들어가며 동기화 뒤 0부터 다시 센다. `panel().syncLevel`은 v2 기준 레벨이다. v3 후보의 실제 레벨 조건은 `panel().prestige.syncEntryLevel`에서 읽는다. v3는 첫 판 시작 후 21일, 이후 동기화부터는 직전 동기화 후 3일의 최소 간격과 회차 개선 정체도 확인한다. 실제 버튼 활성화는 `canSync`를 읽는다. 옛 시간제 목표 키 `resetGoalMs`와 `syncGoalMs`는 호환을 위해 0이다.
 
 `snapshot().prestigeRhythm`의 단위는 아래 예시를 따른다. 성장률과 회차 개선은 비교할 표본이 없으면 `null`이다. v2의 다음 판 시간·배율 예측은 `null`이다. v3의 값은 활동 중 이전 벽 재도달에 쓰는 이어받기 모델의 예상치다. 오프라인 지급으로 바로 받을 수 있는 수치를 뜻하지 않는다.
 
@@ -607,6 +607,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
     "nextRunTimeRatioPermille": 420,
     "nextRunSpeedPermille": 2380,
     "cycleFileImprovementPermille": 350,
+    "cycleFileYieldImprovementPermille": 120,
     "cycleLevelDelta": 2,
     "resetSuggested": true,
     "syncSuggested": false
@@ -614,4 +615,4 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 }
 ```
 
-`growthRateRatioPermille` 230은 이번 판의 최근 활동 구간 성장률이 최고 구간의 23%라는 뜻이다. `cycleFileImprovementPermille` 350은 직전 지급 대비 +35%다. `resetSuggested`는 얕은 벽, `syncSuggested`는 최소 초기화·레벨 관문과 큰 벽을 모두 만족했다는 뜻이다. 실제 액션 활성화에는 `canReset`과 `canSync`를 쓴다.
+`growthRateRatioPermille` 230은 이번 판의 최근 활동 구간 성장률이 최고 구간의 23%라는 뜻이다. `cycleFileImprovementPermille` 350은 직전 지급 대비 +35%다. 추가 키 `cycleFileYieldImprovementPermille` 120은 활동 분당 파일 비중 수익률이 직전 판보다 +12%라는 뜻이다. 옛 저장처럼 비교 시간이나 기준 파일이 없으면 기존 지급 증가율로 계산한다. `resetSuggested`는 v2와 v3 모두 유효 밀기로 얕은 벽에 처음 진입하면 켜지고, 초기화나 동기화로 다음 판이 시작되면 꺼진다. 한 판 중에는 재점등하지 않는다. 셔터의 초기화 타일과 메뉴의 빨간 점에 사용한다. `syncSuggested`는 큰 벽과 해당 동기화 관문을 충족했다는 뜻이다. 실제 액션 활성화에는 `canReset`과 `canSync`를 쓴다.

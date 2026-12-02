@@ -384,29 +384,56 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun resetWall(s: GameState): Boolean {
         val rhythm = s.prestigeRhythm
-        return s.level >= rules.resetLevel && rhythm.windows >= rules.wallMinWindows &&
-            (!rules.progressionV3 || s.level > rhythm.wallLevel) &&
-            (rhythm.rateRatioPermille() ?: 1_000) <= rules.shallowWallRatioPermille
+        if (s.level < rules.resetLevel || rhythm.windows < rules.wallMinWindows) return false
+        val ratio = rhythm.rateRatioPermille() ?: return false
+        if (!rules.progressionV3) return ratio <= rules.shallowWallRatioPermille
+        if (s.level <= rhythm.wallLevel) return false
+        val resets = maxOf(rhythm.paidResets.toLong(), s.backup.resets.toLong(),
+            s.account.achievementWideCounts[Achievement.FirstReset.name]?.min(BigInteger.valueOf(Int.MAX_VALUE.toLong()))?.toLong()
+                ?: s.account.achievementCounts[Achievement.FirstReset.name] ?: 0L)
+        val floor = rules.v3WallStartMinutes + rules.v3WallExtensionMinutes.toLong() * resets / (resets + rules.v3WallRampResets)
+        val extraMinutes = rhythm.activeMs / 60_000L - floor
+        if (extraMinutes < 0) return false
+        val limit = (rules.v3ShallowWallRatioPermille + extraMinutes.coerceAtMost(30) * 16).coerceAtMost(830)
+        return ratio <= limit
     }
 
-    fun resetCadenceReady(s: GameState) = (rules.progressionV3 || longEconomy(s)) && resetWall(s)
+    fun resetSuggested(s: GameState) = s.prestigeRhythm.resetSuggested
+
+    fun resetCadenceReady(s: GameState) =
+        if (rules.progressionV3) resetSuggested(s) else longEconomy(s) && resetWall(s)
 
     private fun repeatSync(s: GameState) = rules.progressionV3 && s.backup.cloud.syncs > 0
-    fun syncEntryLevel(s: GameState) = if (repeatSync(s)) rules.resetLevel else rules.syncLevel
-    fun canSync(s: GameState): Boolean {
-        if (s.backup.resets < rules.syncMinResets) return false
-        val level = if (rules.progressionV3) maxOf(s.level, s.prestigeRhythm.latestRun?.level ?: 0) else s.level
-        return level >= syncEntryLevel(s)
+    fun syncEntryLevel(s: GameState) = when {
+        repeatSync(s) -> rules.resetLevel
+        rules.progressionV3 -> rules.v3FirstSyncLevel
+        else -> rules.syncLevel
     }
 
-    fun syncWall(s: GameState): Boolean {
-        if (!canSync(s)) return false
+    fun canSync(s: GameState, now: Long = s.lastActiveSwipeAt): Boolean {
+        if (s.backup.resets < rules.syncMinResets) return false
+        if (!rules.progressionV3) return s.level >= rules.syncLevel
         val rhythm = s.prestigeRhythm
-        return (rhythm.levelImprovement() ?: Int.MAX_VALUE) <= rules.syncLevelImprovement &&
+        val level = maxOf(s.level, rhythm.latestRun?.level ?: 0)
+        if (level < syncEntryLevel(s)) return false
+        val cycleStart = rhythm.cycleStartedAt ?: s.account.growthEpochDay.takeIf { !repeatSync(s) && it >= 0 }?.times(86_400_000L)
+        val minDays = if (repeatSync(s)) rules.v3RepeatSyncMinDays else rules.v3FirstSyncMinDays
+        return (cycleStart == null || now - cycleStart >= minDays * 86_400_000L) && stalledCycle(rhythm)
+    }
+
+    private fun stalledCycle(rhythm: PrestigeRhythm): Boolean {
+        if ((rhythm.levelImprovement() ?: Int.MAX_VALUE) > rules.syncLevelImprovement) return false
+        return if (rules.progressionV3)
+            (rhythm.fileYieldImprovementPermille() ?: Int.MAX_VALUE) <= rules.v3SyncYieldImprovementPermille
+        else
             (rhythm.fileImprovementPermille() ?: Int.MAX_VALUE) <= rules.syncFileImprovementPermille
     }
 
-    fun syncCadenceReady(s: GameState) = (rules.progressionV3 || longEconomy(s)) && syncWall(s)
+    fun syncWall(s: GameState, now: Long = s.lastActiveSwipeAt) =
+        canSync(s, now) && (rules.progressionV3 || stalledCycle(s.prestigeRhythm))
+
+    fun syncCadenceReady(s: GameState, now: Long = s.lastActiveSwipeAt) =
+        (rules.progressionV3 || longEconomy(s)) && syncWall(s, now)
 
     fun resetTimeRatio(s: GameState): Int? =
         rules.replayTimePermille.takeIf { rules.progressionV3 &&
@@ -498,7 +525,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun manualP(s: GameState, value: BigInteger): BigInteger {
         val stage = (maxOf(s.level, s.backup.bestLevel) - 35).coerceIn(0, 25)
         val scale = rules.manualSourceAfterValve.toLong() * (1_000 + stage * rules.manualIncomeRampPermille) / 1_000
-        return value * BigInteger.valueOf(scale) / BigInteger.valueOf(1_000)
+        val opening = if (rules.progressionV3 && firstRun(s) && s.level < rules.resetLevel &&
+            s.backup.lifetimeExact.signum() == 0)
+            rules.v3OpeningManualPermille.toLong() else 1_000
+        return if (opening == 1_000L) value * BigInteger.valueOf(scale) / BigInteger.valueOf(1_000)
+            else value * BigInteger.valueOf(scale * opening) / BigInteger.valueOf(1_000_000)
     }
 
     /** P per minute at a common reference of 20 single-notification clears. */
@@ -608,6 +639,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             energy = capacity(backup),
             wallet = BigInteger.valueOf(1_250L * backup.lv(BackupItem.StartFunds)),
             rng = seed, nextId = rows.size + 1L, backup = backup,
+            prestigeRhythm = PrestigeRhythm(cycleStartedAt = now.takeIf { rules.progressionV3 }),
             openingUpgradeScalePermille = tuning.openingUpgradeScalePermille.takeIf { firstRun(backup) && it != 1_000 },
         )
         val next = GrowthProgress.rollPeriods(s, now, rules)
@@ -654,8 +686,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return PrestigeRhythm(wallLevel = if (useWall) s.level else r.wallLevel,
             wallActiveMs = if (useWall) r.activeMs else r.wallActiveMs,
             previousRun = if (record) r.latestRun else r.previousRun,
-            latestRun = if (record) PrestigeRun(s.level, paid, r.activeMs) else r.latestRun,
-            bigWallLevel = r.bigWallLevel)
+            latestRun = if (record) PrestigeRun(s.level, paid, r.activeMs, s.backup.lifetimeExact) else r.latestRun,
+            bigWallLevel = r.bigWallLevel, cycleStartedAt = r.cycleStartedAt,
+            paidResets = r.paidResets + if (record) 1 else 0)
     }
 
     /** Backup shop price after 클라우드 할인. */
@@ -726,8 +759,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     }
 
     /** GB a sync pays now: only what beating the best cycle adds. Includes this run's pending backup files. */
-    fun cloudGbExact(s: GameState): BigInteger {
-        if (!canSync(s)) return ZERO
+    fun cloudGbExact(s: GameState, now: Long = s.lastActiveSwipeAt): BigInteger {
+        if (!canSync(s, now)) return ZERO
         val cycle = s.backup.lifetimeExact + backupFilesExact(s)
         val best = cycle.max(s.backup.cloud.bestCycleFilesExact)
         val total = if (longEconomy(s) || rules.progressionV3) rules.cloudTotalExact(best) else BigInteger.valueOf(rules.cloudTotal(best.toLong()))
@@ -736,19 +769,19 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val ceiling = rules.repeatGbCeiling(s.backup.cloud.syncs)
             return record.coerceIn(ceiling / BigInteger.valueOf(4), ceiling)
         }
-        val cadence = if (syncCadenceReady(s)) (s.backup.cloud.lifetimeExact / BigInteger.TWO).max(BigInteger.ONE) else ZERO
+        val cadence = if (syncCadenceReady(s, now)) (s.backup.cloud.lifetimeExact / BigInteger.TWO).max(BigInteger.ONE) else ZERO
         return record.max(cadence)
     }
 
-    fun cloudGbNow(s: GameState): Long = cloudGbExact(s).legacyPrestige()
+    fun cloudGbNow(s: GameState, now: Long = s.lastActiveSwipeAt): Long = cloudGbExact(s, now).legacyPrestige()
 
     /**
      * 클라우드 동기화 (2nd prestige): the run and the whole backup layer (files, shop, resets, best run) restart;
      * GB, the cloud shop and app unlocks (best level) stay. [canSync] controls entry.
      */
     fun sync(s: GameState, now: Long): GameState? {
-        if (!canSync(s)) return null
-        val gb = cloudGbExact(s)
+        if (!canSync(s, now)) return null
+        val gb = cloudGbExact(s, now)
         val c = s.rememberCollection().backup.cloud
         val spendable = c.gbExact + gb * BigInteger.valueOf(prestigePermille(s, now)) / BigInteger.valueOf(1_000)
         val lifetime = c.lifetimeExact + gb
@@ -768,9 +801,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             last?.level == bigWall -> last.activeMs
             else -> rhythm.activeMs
         }
-        val afterSync = if (rules.progressionV3 && gb.signum() > 0 && carryTime > 0)
-            PrestigeRhythm(wallLevel = bigWall, wallActiveMs = carryTime, bigWallLevel = bigWall)
-        else PrestigeRhythm(bigWallLevel = bigWall)
+        val afterSync = PrestigeRhythm(bigWallLevel = bigWall, cycleStartedAt = now, paidResets = rhythm.paidResets)
+            .let { if (rules.progressionV3 && gb.signum() > 0 && carryTime > 0)
+                it.copy(wallLevel = bigWall, wallActiveMs = carryTime) else it }
         return newGame(now, s.rng, Backup(bestLevel = maxOf(s.backup.bestLevel, s.level), cloud = cloud,
             legacyAppUnlockLevel = legacyAppUnlockLevel(s)))
             .copy(
@@ -1306,8 +1339,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val fastElapsed = if (liveRun && s.lastActiveSwipeAt >= 0 && now - s.lastActiveSwipeAt in 1..12_000L)
             now - s.lastActiveSwipeAt else 0L
         val activeMs = if (rules.progressionV3) elapsed else fastElapsed
+        val windowMinutes = if (rules.progressionV3) rules.v3WallWindowMinutes else rules.wallWindowMinutes
         val rhythm = if (preview) s.prestigeRhythm else
-            s.prestigeRhythm.afterSwipe(elapsed, baselineIncome, level, rules.wallWindowMinutes * 60_000L)
+            s.prestigeRhythm.afterSwipe(elapsed, baselineIncome, level, windowMinutes * 60_000L, rules.progressionV3)
         var next = s.copy(
             runActiveMs = s.runActiveMs + activeMs,
             lastActiveSwipeAt = now,
@@ -1357,6 +1391,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             drillUntil = drillUntil,
             drillTaps = drillTaps,
         )
+        if (!preview && !rhythm.resetSuggested && resetWall(next))
+            next = next.copy(prestigeRhythm = rhythm.copy(resetSuggested = true))
         val staged = if (!preview && rules.growthReservePermille > 0 && veteran(s) && GrowthProgress.active(s, now, rules)) {
             val previous = s.account.growthReserve
             val releases = today > s.account.growthReserveDay

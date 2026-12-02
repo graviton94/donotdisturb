@@ -17,7 +17,7 @@ import java.math.BigInteger
  * and answers JSON the page can replay. The Android bridge and the desktop dev server both sit on top of it, so the
  * page behaves the same in a browser as on the phone. Persistence and clocks are the host's job.
  */
-class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long = System.currentTimeMillis()) {
+class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = null, now: Long = System.currentTimeMillis()) {
     private data class OfflineAdOffer(val day: Long, val paid: BigInteger)
     private var offlineAdOffer: OfflineAdOffer? = null
     private val baseEngine = engine
@@ -698,7 +698,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 amount("files", s.backup.filesExact)
                 amount("filesNow", filesNow)
                 amount("gb", s.backup.cloud.gbExact)
-                amount("gbNow", engine.cloudGbExact(s))
+                amount("gbNow", engine.cloudGbExact(s, now))
                 amount("filesLifetime", s.backup.lifetimeExact)
                 amount("gbLifetime", s.backup.cloud.lifetimeExact)
                 put("resetActiveMs", s.runActiveMs)
@@ -706,7 +706,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 put("resetCadenceReady", engine.resetCadenceReady(s))
                 put("syncActiveMs", s.cycleActiveMs)
                 put("syncGoalMs", 0L)
-                put("syncCadenceReady", engine.syncCadenceReady(s))
+                put("syncCadenceReady", engine.syncCadenceReady(s, now))
                 if (engine.rules.progressionV3) put("syncEntryLevel", engine.syncEntryLevel(s))
             }
             put("bestChain", s.bestChain)
@@ -788,9 +788,9 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             }
             put("canReset", s.level >= r.resetLevel)
             put("syncLevel", r.syncLevel)
-            put("canSync", engine.canSync(s))
+            put("canSync", engine.canSync(s, now))
             put("syncMinResets", r.syncMinResets)
-            put("gbNow", engine.cloudGbNow(s))
+            put("gbNow", engine.cloudGbNow(s, now))
             put("gb", s.backup.cloud.gb)
             put("syncs", s.backup.cloud.syncs)
             putJsonArray("cloudShop") {
@@ -1108,9 +1108,10 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("nextRunTimeRatioPermille", ratio?.let(::JsonPrimitive) ?: JsonNull)
             put("nextRunSpeedPermille", ratio?.takeIf { it > 0 }?.let { JsonPrimitive(1_000_000 / it) } ?: JsonNull)
             put("cycleFileImprovementPermille", rhythm.fileImprovementPermille()?.let(::JsonPrimitive) ?: JsonNull)
+            put("cycleFileYieldImprovementPermille", rhythm.fileYieldImprovementPermille()?.let(::JsonPrimitive) ?: JsonNull)
             put("cycleLevelDelta", rhythm.levelImprovement()?.let(::JsonPrimitive) ?: JsonNull)
-            put("resetSuggested", engine.resetWall(s))
-            put("syncSuggested", engine.syncWall(s))
+            put("resetSuggested", engine.resetSuggested(s))
+            put("syncSuggested", engine.syncWall(s, now))
         }
         put("maxAppRank", s.appLevels.values.maxOrNull() ?: 0)
         put("ageDays", (dayOf(now) - main.account.growthEpochDay).coerceAtLeast(0))
@@ -1140,7 +1141,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         amount("filesExact", s.backup.filesExact)
         amount("backupFilesNowExact", filesNow)
         amount("gbExact", s.backup.cloud.gbExact)
-        amount("gbNowExact", engine.cloudGbExact(s))
+        amount("gbNowExact", engine.cloudGbExact(s, now))
         challengeRule?.let {
             putJsonObject("challengeV2") {
                 put("rule", challengeRuleJson(it))

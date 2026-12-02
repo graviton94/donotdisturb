@@ -26,8 +26,11 @@ import com.graviton94.notificationcleaner.core.account
  */
 
 /** SIM_RULES="overclockPermille=3000,premiumStepPermille=2000": try rule values without touching the engine. */
+internal val simLiveRules = System.getenv("SIM_LIVE_RULES") == "1"
+
 internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
-    var r = com.graviton94.notificationcleaner.core.RuleSet()
+    var r = if (simLiveRules) com.graviton94.notificationcleaner.core.RuleSet.live()
+        else com.graviton94.notificationcleaner.core.RuleSet()
     System.getenv("SIM_RULES")?.split(",")?.filter { "=" in it }?.forEach { kv ->
         val (k, v) = kv.split("=")
         r = when (k.trim()) {
@@ -243,14 +246,14 @@ fun unlockLevels(): Map<Int, List<String>> {
 }
 
 /** [update]: on this day (0-based) the pack is switched on, as a content update reaching a veteran save. */
-fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolean = false, update: Pair<Int, com.graviton94.notificationcleaner.core.ContentPack>? = null, payer: Payer = Payer.Free, slots: Set<AdSlot> = AdSlot.entries.toSet(), stopAtLv124: Boolean = false, stopPaidAfterDay: Int? = null, audit: DailyAudit? = null, input: InputPolicy = InputPolicy.Best): Timeline {
+fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolean = false, update: Pair<Int, com.graviton94.notificationcleaner.core.ContentPack>? = null, payer: Payer = Payer.Free, slots: Set<AdSlot> = AdSlot.entries.toSet(), stopAtLv124: Boolean = false, stopPaidAfterDay: Int? = null, audit: DailyAudit? = null, input: InputPolicy = InputPolicy.Best, deckPolicy: DeckPolicy = DeckPolicy.Synergy): Timeline {
     if (Catalog.packs.isNotEmpty()) Catalog.packs = emptySet()  // shared global: only touch it when needed (parallel runs)
     require(!screenOnly || payer.monthlyData == 0L) { "Screen profiles must use a Play product for data purchases" }
     val tl = Timeline()
     val planBatteryAds = screenOnly && payer == Payer.Ads && !scheduledAds
     var levels = unlockLevels()
     fun refreshDeck(state: GameState): GameState {
-        val next = chooseDeck(state, DeckPolicy.Synergy)
+        val next = chooseDeck(state, deckPolicy)
         if (screenOnly && state.equipped != next.equipped) audit?.screenAction("setCards", next.equipped.joinToString("|") { it.name })
         return next
     }
@@ -400,7 +403,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     }
                 }
                 tl.activeP += o.walletPaid
-                val (spent, bought) = spend(s, DeckPolicy.Synergy)
+                val (spent, bought) = spend(s, deckPolicy)
                 s = spent
                 if (screenOnly) {
                     val upgrades = bought.count { it == "강화" }
@@ -427,7 +430,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 if (tl.lastAppDay == null && LAST_APP in s.appLevels) tl.lastAppDay = dayOf(t)
                 // Exploit probe: from week 2, reset the moment Lv25 is reached.
                 if (spam && day >= 7 && s.level >= engine.rules.resetLevel && engine.backupFilesNow(s) > 0) {
-                    s = chooseDeck(spendBackup(engine.factoryReset(s, t)!!), DeckPolicy.Synergy)
+                    s = chooseDeck(spendBackup(engine.factoryReset(s, t)!!), deckPolicy)
                     tl.resetDays += dayOf(t)
                 }
             }
@@ -467,9 +470,9 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             sinceReset++
             if (savingForLastApp(s)) continue
             // 2nd prestige: sync at the wall, when resets have stopped paying for a while.
-            val gb = engine.cloudGbNow(s)
-            val syncChoice = if (engine.rules.progressionV3) engine.syncWall(s) else
-                (sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s)
+            val gb = engine.cloudGbNow(s, t)
+            val syncChoice = if (engine.rules.progressionV3) engine.syncWall(s, t) else
+                (sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s, t)
             if (resets && gb > 0 && syncChoice) {
                 if (traceResets && seed == traceSeed) println("  동기화 d${"%.1f".format(dayOf(t))} Lv${s.level} +$gb GB 평생 ${s.backup.cloud.lifetime + gb} 이번 주기 파일 ${s.backup.lifetime}")
                 tl.lastSyncLevel = s.level
@@ -489,7 +492,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val resetSlope = Math.log(gain) / (tl.activeMin - resetClock).coerceAtLeast(1.0)
             val resetByPolicy = if (derivativeReset) bestResetSlope > 0 && resetSlope < 0.95 * bestResetSlope else gain >= 1.6
             bestResetSlope = maxOf(bestResetSlope, resetSlope)
-            val resetChoice = if (engine.rules.progressionV3) engine.resetWall(s) else
+            val resetChoice = if (engine.rules.progressionV3) engine.resetSuggested(s) else
                 resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s)
             if (resets && s.level >= engine.rules.resetLevel && offer > 0 && resetChoice) {
                 if (traceResets && seed == traceSeed) println("  초기화 d${"%.1f".format(dayOf(t))} Lv${s.level} P${s.runEarned.toString().length}자리 +$offer 파일 평생 ${s.backup.lifetime + offer} 가치Lv${s.backup.lv(com.graviton94.notificationcleaner.core.BackupItem.Value)} 유효초기화 ${s.backup.resets} 덱 ${s.active.size} 최고티어 ${s.appLevels.keys.maxOf { com.graviton94.notificationcleaner.core.Catalog.app(it).tier }} 정체 $stallSessions")

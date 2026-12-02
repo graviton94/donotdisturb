@@ -16,8 +16,18 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     private var allTimeRankPeak = 1
     private val previousPrestige = mutableMapOf<String, Pair<Long, Long>>()
     private val previousClaim = mutableMapOf<String, Long>()
+    private var run = 1
+    private var runAt = 0L
+    private var runStartActiveMs = 0L
+    private var wasSuggested = false
+    private var suggestionCount = 0
+    private var firstSuggestionAt: Long? = null
+    private var firstSuggestionActiveMs: Long? = null
+    private var firstSuggestionLevel: Int? = null
+    private var firstSuggestionRatio: Int? = null
     val daily = mutableListOf<List<Any?>>()
     val prestige = mutableListOf<List<Any?>>()
+    val rhythm = mutableListOf<List<Any?>>()
     val gaps = mutableListOf<List<Any?>>()
     val purchases = sortedMapOf<String, Long>()
     private var permanent: Backup? = null
@@ -34,6 +44,18 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     }
 
     override fun observe(engine: Engine, state: GameState, now: Long) {
+        if (runAt == 0L) runAt = now
+        val suggested = engine.resetSuggested(state)
+        if (suggested && !wasSuggested) {
+            suggestionCount++
+            if (firstSuggestionAt == null) {
+                firstSuggestionAt = now
+                firstSuggestionActiveMs = state.prestigeRhythm.activeMs
+                firstSuggestionLevel = state.level
+                firstSuggestionRatio = state.prestigeRhythm.rateRatioPermille()
+            }
+        }
+        wasSuggested = suggested
         if (permanent !== state.backup) {
             permanent?.let { old ->
                 if (state.backup.resets == old.resets && state.backup.cloud.syncs == old.cloud.syncs) {
@@ -62,23 +84,44 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
         eventP += credited
     }
 
+    fun finishRun(kind: String, state: GameState, now: Long, signalAfter: Boolean?) {
+        val date = (now - 1_000_000L) / LONG_DAY_MS.toDouble()
+        rhythm += listOf(profile.payer, seed, run, kind, (runAt - 1_000_000L) / LONG_DAY_MS.toDouble(),
+            date, state.prestigeRhythm.activeMs / 60_000.0, (foregroundMs - runStartActiveMs) / 60_000.0,
+            state.level, suggestionCount, firstSuggestionAt?.let { (it - 1_000_000L) / LONG_DAY_MS.toDouble() },
+            firstSuggestionActiveMs?.div(60_000.0), firstSuggestionLevel, firstSuggestionRatio, wasSuggested, signalAfter)
+    }
+
     override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) {
         val paid = if (kind == "reset") after.backup.lifetimeExact - before.backup.lifetimeExact
             else after.backup.cloud.lifetimeExact - before.backup.cloud.lifetimeExact
         permanent = after.backup
         val previous = previousPrestige.put(kind, now to foregroundMs)
+        val signalAfter = after.prestigeRhythm.resetSuggested
+        finishRun(kind, before, now, signalAfter)
+        run++
+        runAt = now
+        runStartActiveMs = foregroundMs
+        wasSuggested = signalAfter
+        suggestionCount = 0
+        firstSuggestionAt = null
+        firstSuggestionActiveMs = null
+        firstSuggestionLevel = null
+        firstSuggestionRatio = null
         prestige += listOf(profile.payer, seed, kind, (now - 1_000_000L) / LONG_DAY_MS.toDouble(),
             previous?.let { (now - it.first) / LONG_DAY_MS.toDouble() },
             (foregroundMs - (previous?.second ?: 0L)) / 60_000.0, before.level, paid, gain,
             before.prestigeRhythm.activeMs / 60_000.0, before.backup.resets, before.prestigeRhythm.wallLevel,
             before.prestigeRhythm.wallReachedMs.takeIf { it > 0 }?.let { it / before.prestigeRhythm.wallActiveMs.toDouble() },
             before.prestigeRhythm.levelImprovement(), before.prestigeRhythm.fileImprovementPermille(),
-            before.prestigeRhythm.rateRatioPermille(), before.prestigeRhythm.bigWallLevel)
+            before.prestigeRhythm.rateRatioPermille(), before.prestigeRhythm.bigWallLevel,
+            before.prestigeRhythm.fileYieldImprovementPermille())
     }
 
     override fun endDay(day: Int, state: GameState) = Unit
 
     override fun dayEconomy(day: Int, state: GameState, timeline: Timeline) {
+        lastState = state
         val cumulative = timeline.activeP + timeline.offlineP
         val nextDigits = cumulative.toString().length
         if (nextDigits > digits) {
@@ -113,17 +156,24 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
         }
         eventP = BigInteger.ZERO
     }
+
+    private var lastState: GameState? = null
+    fun emitOpenRun(days: Int) {
+        lastState?.let { finishRun("open", it, 1_000_000L + days * LONG_DAY_MS, null) }
+    }
 }
 
 private val dailyFields = listOf("profile", "seed", "day", "level", "peak", "app_rank", "achievement_rank", "cumulative_log10",
     "digits", "days_since_new_digit", "resets", "syncs", "cycle_files", "lifetime_gb", "event_p", "active_minutes",
     "day_peak_app_rank", "all_time_peak_app_rank")
 
-fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessions: Int = 4, minutes: Int = 15) {
+fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessions: Int = 4, minutes: Int = 15,
+    input: InputPolicy = InputPolicy.Best, deckPolicy: DeckPolicy = DeckPolicy.Synergy) {
     require(screenOnly && days > 0 && seeds > 0 && sessions in 1..16 && minutes in 1..60)
     out.mkdirs()
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
-    val parameters = "schema=2;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"}"
+    val parameters = "schema=5;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"}" +
+        if (simLiveRules) ";preset=v3" else ""
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")
     val cases = profiles.flatMap { profile -> (1..seeds).map { seed -> profile to seed } }
@@ -132,11 +182,16 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
         val last = File(out, "$prefix.daily.csv")
         if (last.isFile) return@forEach
         val a = LongGrowth(profile, seed, checkpoints)
-        val timeline = playDays(seed.toLong(), days, DayPlan(sessions, minutes), true, payer = profile.payer, slots = profile.slots, audit = a)
+        val timeline = playDays(seed.toLong(), days, DayPlan(sessions, minutes), true, payer = profile.payer,
+            slots = profile.slots, audit = a, input = input, deckPolicy = deckPolicy)
+        a.emitOpenRun(days)
+        csv(File(out, "$prefix.rhythm.csv"), listOf("profile", "seed", "run", "ending", "start_day", "end_day",
+            "wall_active_minutes", "foreground_minutes", "end_level", "dot_rises", "first_dot_day", "first_dot_wall_minutes",
+            "first_dot_level", "first_dot_rate_permille", "dot_at_end", "dot_after_prestige"), a.rhythm.asSequence())
         csv(File(out, "$prefix.prestige.csv"),
             listOf("profile", "seed", "kind", "day", "interval_days", "interval_active_minutes", "level", "paid", "file_gain", "run_active_minutes",
                 "resets_in_cycle", "previous_wall_level", "wall_replay_ratio", "cycle_level_delta", "cycle_file_delta_permille",
-                "shallow_wall_ratio_permille", "previous_big_wall_level"), a.prestige.asSequence())
+                "shallow_wall_ratio_permille", "previous_big_wall_level", "cycle_file_yield_delta_permille"), a.prestige.asSequence())
         csv(File(out, "$prefix.goals.csv"),
             listOf("profile", "seed", "axis", "time_minutes", "interval_minutes"), a.gaps.asSequence())
         csv(File(out, "$prefix.milestones.csv"), listOf("milestone", "day"),

@@ -40,7 +40,12 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
                 session = WebSession(state = ready, now = stamp)
                 session.snapshot(stamp)
             }
-            "new" -> { val seed = q["seed"]?.toLongOrNull() ?: now; session = WebSession(state = Engine().newGame(now, seed), now = now); session.snapshot(now) }
+            "new" -> {
+                val seed = q["seed"]?.toLongOrNull() ?: now
+                val live = Engine(RuleSet.live())
+                session = WebSession(live, live.newGame(now, seed), now)
+                session.snapshot(now)
+            }
             "snapshot" -> session.snapshot(now)
             "sync" -> session.sync(now)
             "meta" -> session.meta(now)

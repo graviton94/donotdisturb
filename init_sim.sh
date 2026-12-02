@@ -34,7 +34,7 @@ python3 tools/economy-sim/progression-v3-summary.py "$out" balance_goals.json
 if [[ ${SIM_RELEASE:-0} == 1 ]]; then
   "$sim" launch-v1 "$out/release" 84 8 all Best
   verdict=--release
-  if [[ -n ${SIM_RULES:-} ]]; then verdict=--variant; fi
+  if [[ -n ${SIM_RULES:-} || ${SIM_LIVE_RULES:-0} == 1 ]]; then verdict=--variant; fi
   python3 tools/economy-sim/launch-v1-summary.py "$out/release/seeds.csv" "$verdict" | tee "$out/release/verdict.md"
 fi
 
