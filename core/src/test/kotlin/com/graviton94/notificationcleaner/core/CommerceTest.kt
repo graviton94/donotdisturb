@@ -205,7 +205,7 @@ class CommerceTest {
     @Test fun speedPassesIncludeTheSharedRewardAndOnlyUltraStacksAnExtraBonus() {
         val reference = Engine(engine.rules.copy(ultraOfflinePermille = 1_000, passOfflinePermille = 1_000))
         val away = 300_000L
-        val s = engine.newGame(now, 11).copy(earnRate = BigInteger.valueOf(20_000))
+        val s = engine.newGame(now, 11).copy(earnRate = BigInteger.valueOf(100_000))
         for ((kind, multiplier) in listOf(SpeedPass.Turbo to 1_700L, SpeedPass.Ultra to 2_550L)) {
             val active = Shop(engine).buySpeedPass(s, now - 1, kind)
             val result = engine.settleOfflineWithBonus(active, away, now)

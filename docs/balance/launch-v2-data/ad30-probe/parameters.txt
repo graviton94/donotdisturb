@@ -1,0 +1,1 @@
+launch-v1;schema=6;bookClaims=false;liveTuning=;days=84;seeds=8;profiles=[Ads];modes=[Best];rules=batteryAdCells=30;slots=Ads=[Battery, BestDouble, Boost, CreditBox, FreeUpgrade, OfflineDouble, Overclock, Warp];screenOnly=true;screenActions=v2;saveForLastApp=true

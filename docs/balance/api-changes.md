@@ -538,7 +538,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 
 ### 에너지와 자동 정리
 
-`energyCap`은 30, `chargeEveryMs`는 60000이다. 보조배터리는 한 개에 15칸이다. `energy`에 전체 칸 수를, 자연 충전 한도를 넘긴 부분에 `powerBankReserve`를 보낸다. 예를 들어 30칸에서 두 개를 쓰면 `{"energy":60,"energyCap":30,"powerBankReserve":30,"chargeEveryMs":60000}`이다. 충전 광고는 자연 충전 칸에 최대 22칸을 더한다.
+`energyCap`은 30, `chargeEveryMs`는 60000이다. 보조배터리는 한 개에 15칸이다. `energy`에 전체 칸 수를, 자연 충전 한도를 넘긴 부분에 `powerBankReserve`를 보낸다. 예를 들어 30칸에서 두 개를 쓰면 `{"energy":60,"energyCap":30,"powerBankReserve":30,"chargeEveryMs":60000}`이다. 충전 광고는 자연 충전 칸에 최대 26칸을 더한다.
 
 `auto` 호출과 `autoPausedUntil`, `autoIntervalMs`, `autoIncomePermille`, `overloadReadyInMs`, 최상위 `gauge` 필드를 제거했다. `hint`는 수동 밀기 추천으로 유지한다. 기존 복귀 카드 응답의 필드와 단위는 그대로 쓴다.
 

@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · Lv75 진입과 동기화 이후 파일 곡선을 조정 · 코어 135건 통과, 화면 기준 16/16, 단계 역전·동률 0/32, 광고 55.50일·1.311배. 부스트와 오버클럭을 한 접속에 사용한 광고 8판만 다시 실행 · 복귀 광고 버튼에 `adOfferAvailable`을 연결한 뒤 통합 Android CI와 APK를 한 번 진행합니다. 피버 문구 키는 다음 줄에 있습니다. [검증 보고서](../balance/LAUNCH-V2-REPORT.md)
+
 - 이 커밋 · 복귀 광고 +70%를 그 정산에만 지급하고 첫 회차 60회 무료 밀기를 앱·시뮬 공용 코어로 옮김 · 코어 135건, 브라우저에서 덱 순서와 299,999/300,000ms 경계 확인. 84일은 11/16, 역전 1/32 · 화면 요청은 복귀 버튼에 `adOfferAvailable` 연결과 `overload_wave_up_to_9`(피버 중 밀기 9회), `assist_Overload`·`assist_Overload_d`(피버 충전) 문구 반영입니다. [API 계약](../balance/api-changes.md#복귀-광고는-현재-정산에-한-번)
 
 - 이 커밋 · v2 운영 기본값과 대조군 84일 원자료·재현 명령 정리 · 코어 133개, 피버 90/90, 화면 기준 14/16, 과금 역전·동률 0/32, 광고 1.260배. 오프라인 52.90%와 해금 공백 9.41/20.00일 미달. BridgeSlow 계측·스모크는 추가했고 Android 실행과 APK는 보류 · 화면 세션은 `renderDeck`의 `state.deckApps` 순서와 `deckPreview`, 백업 `Fever` 표시를 연결해 주세요. [검증 보고서](../balance/LAUNCH-V2-REPORT.md) · [화면 계약](../balance/api-changes.md)

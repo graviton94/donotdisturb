@@ -93,6 +93,7 @@ private val shop = com.graviton94.notificationcleaner.core.Shop(engine)
 private val meta = Meta(engine)
 /** An alternate visible ad policy for comparison against the historical opportunistic policy. */
 internal val scheduledAds = screenOnly && System.getenv("SIM_AD_PLAN") == "scheduled"
+internal val splitAdBoosts = screenOnly && System.getenv("SIM_AD_PLAN") == "split"
 private val traceDays = System.getenv("SIM_TRACE") != null
 private val traceResets = System.getenv("SIM_RESETS") != null
 private val traceSeed = System.getenv("SIM_SEED")?.toLongOrNull() ?: 1L
@@ -110,7 +111,10 @@ enum class Payer(val label: String, val adsPerDay: Int, val pass: Boolean, val m
 /** A spending profile; [slots] limits which ad placements it uses (for one-at-a-time ablation). */
 data class Profile(val label: String, val payer: Payer, val slots: Set<AdSlot> = AdSlot.entries.toSet())
 /** The app with the highest unlock level: "last app" in the reports. */
-private val LAST_APP get() = Catalog.apps.maxBy { it.unlockLevel }.id
+internal val lastApp get() = Catalog.apps.maxBy { it.unlockLevel }
+private val LAST_APP get() = lastApp.id
+internal fun savingForLastApp(s: GameState): Boolean =
+    screenOnly && s.level >= lastApp.unlockLevel && LAST_APP !in s.appLevels
 private const val START = 1_000_000L
 private const val DAY = 86_400_000L
 
@@ -223,6 +227,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
     if (Catalog.packs.isNotEmpty()) Catalog.packs = emptySet()  // shared global: only touch it when needed (parallel runs)
     require(!screenOnly || payer.monthlyData == 0L) { "Screen profiles must use a Play product for data purchases" }
     val tl = Timeline()
+    val planBatteryAds = screenOnly && payer == Payer.Ads && !scheduledAds
     var levels = unlockLevels()
     fun refreshDeck(state: GameState): GameState {
         val next = chooseDeck(state, DeckPolicy.Synergy)
@@ -282,7 +287,8 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 observe()
                 if (reachedTarget(day)) break@play
                 // Save one of the five ads for the longest return; reserve the others for the planned boosts.
-                val takeReturnAd = !scheduledAds || payer != Payer.Ads || session == if (day == 0) plan.sessions / 2 else 0
+                val takeReturnAd = if (planBatteryAds) session == 0 else !scheduledAds || payer != Payer.Ads ||
+                    session == if (day == 0) plan.sessions / 2 else 0
                 if (!payer.pass && takeReturnAd && AdSlot.OfflineDouble in slots && got.signum() > 0 && ads.take(t)) {
                     shop.watchAd(s, AdSlot.OfflineDouble, t, got)?.let {
                         val credited = it.runEarned - s.runEarned
@@ -338,7 +344,8 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 observe()
                 if (reachedTarget(day)) break@play
                 // 최고 기록 ×2: offered when a swipe beats the run's best (only worth it once the run is going).
-                val takeRecordAd = !scheduledAds || payer != Payer.Ads || session == plan.sessions - 1
+                val takeRecordAd = if (planBatteryAds) shop.adsLeft(s, AdSlot.Battery, t) == 0 else
+                    !scheduledAds || payer != Payer.Ads || session == plan.sessions - 1
                 if (takeRecordAd && AdSlot.BestDouble in slots && s.level >= engine.rules.bestDoubleFrom && o.earned > best &&
                     shop.adsLeft(s, AdSlot.BestDouble, t) > 0 && ads.take(t)) {
                     shop.watchAd(s, AdSlot.BestDouble, t, o.earned)?.let {
@@ -434,6 +441,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 (base + add).toBigDecimal().divide(base.toBigDecimal(), java.math.MathContext.DECIMAL64).toDouble()
             }
             sinceReset++
+            if (savingForLastApp(s)) continue
             // 2nd prestige: sync at the wall, when resets have stopped paying for a while.
             val gb = engine.cloudGbNow(s)
             if (resets && gb > 0 && ((sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s))) {
@@ -524,10 +532,14 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
             tl.ads++
         } ?: ads.refund()
     }
-    // A steady ad watcher's day: boost in two sessions, one time warp; a pass claims every placement.
-    // Steady watcher (5 a day): boost, two overclocks, a warp, plus the offline double on return.
-    if (session == 0) { if (!shop.boostActive(s, t)) ad(AdSlot.Boost); ad(AdSlot.Warp) }
-    if (session == 1 || session == 3) ad(AdSlot.Overclock)
+    // A screen-only watcher stacks the income boost and overclock before using refills.
+    val planBatteryAds = screenOnly && payer == Payer.Ads && !scheduledAds
+    if (session == 0) {
+        if (!shop.boostActive(s, t)) ad(AdSlot.Boost)
+        if (!planBatteryAds) ad(AdSlot.Warp)
+    }
+    val overclockSession = if (planBatteryAds && !splitAdBoosts) 0 else 1
+    if (session == overclockSession || (session == 3 && !planBatteryAds)) ad(AdSlot.Overclock)
     if (payer.pass && session == 2 && !shop.boostActive(s, t)) ad(AdSlot.Boost)
     if (payer.pass && session == 1) { ad(AdSlot.CreditBox); ad(AdSlot.FreeUpgrade) }
     // Attendance tickets.

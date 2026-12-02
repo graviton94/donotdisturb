@@ -107,7 +107,7 @@ data class RuleSet(
     /** Swipes that cost no energy on a brand-new game (no factory reset yet), enough to finish the first guide. */
     val firstRunFreeSwipes: Int = 60,
     val chargeMs: Long = 60_000,
-    val batteryAdCells: Int = 22,
+    val batteryAdCells: Int = 26,
     val powerBankCells: Int = 15,
     val referenceClearsPerMinute: Int = 20,
     val manualIncomePermille: Int = 7_000,
@@ -177,7 +177,7 @@ data class RuleSet(
     val lifetimeExponentPermille: Int = 850,
     // Offline settlement
     /** Offline pays this fraction of the reference manual rate × efficiency, up to the cap (research E1). */
-    val passiveYieldPermille: Int = 65,
+    val passiveYieldPermille: Int = 62,
     /** Number of swipes over which recent P/minute is smoothed. The baseline weight of a new swipe is 1/window. */
     val recentIncomeWindow: Int = 180,
     val offlineEfficiencyPercent: Int = 9,
@@ -197,7 +197,7 @@ data class RuleSet(
      * curve, so reaching the reset level always pays the first 10 files whatever the value tuning.
      */
     val backupExponentPermille: Int = 605,
-    val postSyncBackupExponentPermille: Int = 550,
+    val postSyncBackupExponentPermille: Int = 535,
     val backupSoftcapDigits: Int = 8,
     /** Backup files paid by a run that just reaches the reset level. */
     val backupBase: Long = 10,
@@ -214,6 +214,7 @@ data class RuleSet(
     val synergyCapPermille: Int = 4_000,
     // 2nd prestige: 클라우드 동기화
     val syncLevel: Int = 75,
+    val syncGatePermille: Int = 580,
     val cloudAnchorLevel: Int = 60,
     /** GB total = ⌊cloudBase × (backup files of the best cycle ÷ files of a Lv[cloudAnchorLevel] run)^exponent⌋, paid as a delta. */
     val cloudBase: Long = 10,
@@ -227,13 +228,14 @@ data class RuleSet(
     fun minSlots(level: Int) = step(minSlotSteps, level)
     fun eventSlots(level: Int, backup: Backup) = step(eventSlotSteps, level) + if (level >= 6) backup.lv(BackupItem.EventSlot) + backup.cloud.lv(CloudItem.CloudEventSlot) else 0
 
-    /** Preserve every shipped threshold. The tail holds the last marginal ratio constant. */
+    /** Ease the sync entry threshold alone. The tail holds the last marginal ratio constant. */
     private val levelTable by lazy {
         val values = mutableListOf(BigInteger.ZERO, BigInteger.ZERO)
         var q = BigDecimal.valueOf(levelPBase)
         var ratio = levelRatioPermille.toLong()
         for (level in 2..400) {
-            values += q.toBigInteger()
+            val threshold = if (level == syncLevel) q * BigDecimal.valueOf(syncGatePermille.toLong(), 3) else q
+            values += threshold.toBigInteger().max(values.last() + ONE)
             if (level >= levelLateFrom) ratio += levelRatioStepPermille
             val lateMultiplier = if (level >= lateGrowthFrom) lateGrowthPermille else 1_000
             q = q * BigDecimal.valueOf(ratio * lateMultiplier) / BigDecimal.valueOf(1_000_000)

@@ -183,12 +183,17 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     require(days > 0 && seeds > 0 && modes.all { it in setOf("Best", "Random", "NoReset") })
     require(profiles.map { it.payer }.distinct().size == profiles.size) { "Each payer needs its own results directory" }
     val slots = profiles.joinToString(";") { "${it.payer}=${it.slots.map { slot -> slot.name }.sorted()}" }
-    val actionPlan = if (screenOnly) ";screenOnly=true;screenActions=v2" else ""
-    val adPlan = if (scheduledAds) ";adsPlan=scheduled" else ""
+    val actionPlan = if (screenOnly) ";screenOnly=true;screenActions=v2;saveForLastApp=true" else ""
+    val adPlan = when {
+        scheduledAds -> ";adsPlan=scheduled"
+        splitAdBoosts -> ";adsPlan=split"
+        screenOnly -> ";adsPlan=stacked"
+        else -> ""
+    }
     val stopPaidAfterDay = System.getenv("SIM_STOP_PAID_AFTER_DAY")?.toInt()
     require(stopPaidAfterDay == null || stopPaidAfterDay in 1..days)
     val earlyStop = stopPaidAfterDay?.let { ";stopPaidAfterDay=$it" }.orEmpty()
-    val signature = "launch-v1;schema=5;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop"
+    val signature = "launch-v1;schema=6;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop"
     out.mkdirs()
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == signature) { "Results directory already has different parameters" }

@@ -1,0 +1,2708 @@
+profile,seed,input,action,item,count
+Free,1,Best,buyAssist,"넓은 알림창",320
+Free,1,Best,buyAssist,"샌드위치",847
+Free,1,Best,buyAssist,"와일드 알림",732
+Free,1,Best,buyAssist,"피버 충전",832
+Free,1,Best,buyEvent,"@모두 공지",115
+Free,1,Best,buyEvent,"단체 문자",103
+Free,1,Best,buyEvent,"방해 금지",115
+Free,1,Best,buyEvent,"생일 축하",115
+Free,1,Best,buyEvent,"알림훈련",115
+Free,1,Best,buyEvent,"앱스토어 세일",107
+Free,1,Best,buyEvent,"업데이트",115
+Free,1,Best,buyEvent,"인증번호",115
+Free,1,Best,buyEvent,"펌웨어 업데이트",94
+Free,1,Best,buyEvent,"행운 알림",72
+Free,1,Best,buyPro,"그래브",6
+Free,1,Best,buyPro,"글린츠츠",80
+Free,1,Best,buyPro,"너튜브",1
+Free,1,Best,buyPro,"넷플러그",1
+Free,1,Best,buyPro,"듀오링구",2
+Free,1,Best,buyPro,"라잉",2
+Free,1,Best,buyPro,"라자다다",1
+Free,1,Best,buyPro,"래딧",60
+Free,1,Best,buyPro,"링크드아웃",56
+Free,1,Best,buyPro,"마마고",24
+Free,1,Best,buyPro,"메롱",10
+Free,1,Best,buyPro,"메시지",2
+Free,1,Best,buyPro,"메이버",2
+Free,1,Best,buyPro,"모모모",5
+Free,1,Best,buyPro,"배다른민족",79
+Free,1,Best,buyPro,"비고고",63
+Free,1,Best,buyPro,"쇼피피",5
+Free,1,Best,buyPro,"스팟티파이",5
+Free,1,Best,buyPro,"시계",1
+Free,1,Best,buyPro,"아마좀",7
+Free,1,Best,buyPro,"에어방앤방",2
+Free,1,Best,buyPro,"연락처",1
+Free,1,Best,buyPro,"와이",5
+Free,1,Best,buyPro,"위잿",5
+Free,1,Best,buyPro,"잘로로",3
+Free,1,Best,buyPro,"잡스트리트",11
+Free,1,Best,buyPro,"전화",3
+Free,1,Best,buyPro,"주움",70
+Free,1,Best,buyPro,"쥬욱스",65
+Free,1,Best,buyPro,"카메라",2
+Free,1,Best,buyPro,"컵컷",73
+Free,1,Best,buyPro,"코코아T",85
+Free,1,Best,buyPro,"코코아톡",6
+Free,1,Best,buyPro,"텔레그림",2
+Free,1,Best,buyPro,"토스트",72
+Free,1,Best,buyPro,"트래블로까",69
+Free,1,Best,buyPro,"틱특",6
+Free,1,Best,buyPro,"핀트레스트",72
+Free,1,Best,claimMissions,"",82
+Free,1,Best,fever,"",429
+Free,1,Best,setCards,"AllHands|Birthday",12
+Free,1,Best,setCards,"AllHands|Birthday|Update",6
+Free,1,Best,setCards,"AllHands|Drill",25
+Free,1,Best,setCards,"AllHands|Drill|Lotto|Otp",6
+Free,1,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",13
+Free,1,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",53
+Free,1,Best,setCards,"AllHands|Drill|Otp",33
+Free,1,Best,setCards,"AllHands|Drill|Otp|Birthday",26
+Free,1,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",43
+Free,1,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",12
+Free,1,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",5
+Free,1,Best,setCards,"AllHands|Otp",10
+Free,1,Best,setCards,"AllHands|Otp|Birthday",2
+Free,1,Best,setCards,"Birthday",9
+Free,1,Best,setCards,"Birthday|Update",6
+Free,2,Best,buyAssist,"넓은 알림창",285
+Free,2,Best,buyAssist,"샌드위치",761
+Free,2,Best,buyAssist,"와일드 알림",658
+Free,2,Best,buyAssist,"피버 충전",749
+Free,2,Best,buyEvent,"@모두 공지",103
+Free,2,Best,buyEvent,"단체 문자",91
+Free,2,Best,buyEvent,"방해 금지",103
+Free,2,Best,buyEvent,"생일 축하",103
+Free,2,Best,buyEvent,"알림훈련",103
+Free,2,Best,buyEvent,"앱스토어 세일",96
+Free,2,Best,buyEvent,"업데이트",103
+Free,2,Best,buyEvent,"인증번호",103
+Free,2,Best,buyEvent,"펌웨어 업데이트",84
+Free,2,Best,buyEvent,"행운 알림",65
+Free,2,Best,buyPro,"갤러리",2
+Free,2,Best,buyPro,"그래브",5
+Free,2,Best,buyPro,"글린츠츠",67
+Free,2,Best,buyPro,"너튜브",1
+Free,2,Best,buyPro,"넷플러그",1
+Free,2,Best,buyPro,"듀오링구",3
+Free,2,Best,buyPro,"라잉",5
+Free,2,Best,buyPro,"래딧",57
+Free,2,Best,buyPro,"로빈훗훗",5
+Free,2,Best,buyPro,"링크드아웃",52
+Free,2,Best,buyPro,"마마고",13
+Free,2,Best,buyPro,"메롱",14
+Free,2,Best,buyPro,"메시지",1
+Free,2,Best,buyPro,"모모모",2
+Free,2,Best,buyPro,"배다른민족",72
+Free,2,Best,buyPro,"비고고",49
+Free,2,Best,buyPro,"쇼피피",5
+Free,2,Best,buyPro,"스팟티파이",4
+Free,2,Best,buyPro,"시계",1
+Free,2,Best,buyPro,"아마좀",9
+Free,2,Best,buyPro,"연락처",3
+Free,2,Best,buyPro,"와이",5
+Free,2,Best,buyPro,"위잿",6
+Free,2,Best,buyPro,"잘로로",8
+Free,2,Best,buyPro,"잡스트리트",11
+Free,2,Best,buyPro,"전화",3
+Free,2,Best,buyPro,"주움",64
+Free,2,Best,buyPro,"쥬욱스",62
+Free,2,Best,buyPro,"카메라",3
+Free,2,Best,buyPro,"컵컷",65
+Free,2,Best,buyPro,"코코아T",77
+Free,2,Best,buyPro,"코코아톡",6
+Free,2,Best,buyPro,"큐글플레이",1
+Free,2,Best,buyPro,"텔레그림",3
+Free,2,Best,buyPro,"토스트",70
+Free,2,Best,buyPro,"트래블로까",58
+Free,2,Best,buyPro,"틱특",6
+Free,2,Best,buyPro,"핀트레스트",63
+Free,2,Best,claimMissions,"",71
+Free,2,Best,fever,"",452
+Free,2,Best,setCards,"AllHands|Birthday",10
+Free,2,Best,setCards,"AllHands|Birthday|Update",5
+Free,2,Best,setCards,"AllHands|Drill",26
+Free,2,Best,setCards,"AllHands|Drill|Lotto|Otp",4
+Free,2,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",19
+Free,2,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",42
+Free,2,Best,setCards,"AllHands|Drill|Otp",29
+Free,2,Best,setCards,"AllHands|Drill|Otp|Birthday",29
+Free,2,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",35
+Free,2,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",4
+Free,2,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",7
+Free,2,Best,setCards,"AllHands|Otp",11
+Free,2,Best,setCards,"AllHands|Otp|Birthday",2
+Free,2,Best,setCards,"Birthday",5
+Free,2,Best,setCards,"Birthday|Update",8
+Free,3,Best,buyAssist,"넓은 알림창",338
+Free,3,Best,buyAssist,"샌드위치",890
+Free,3,Best,buyAssist,"와일드 알림",769
+Free,3,Best,buyAssist,"피버 충전",871
+Free,3,Best,buyEvent,"@모두 공지",121
+Free,3,Best,buyEvent,"단체 문자",108
+Free,3,Best,buyEvent,"방해 금지",121
+Free,3,Best,buyEvent,"생일 축하",121
+Free,3,Best,buyEvent,"알림훈련",121
+Free,3,Best,buyEvent,"앱스토어 세일",114
+Free,3,Best,buyEvent,"업데이트",121
+Free,3,Best,buyEvent,"인증번호",121
+Free,3,Best,buyEvent,"펌웨어 업데이트",99
+Free,3,Best,buyEvent,"행운 알림",78
+Free,3,Best,buyPro,"그래브",7
+Free,3,Best,buyPro,"글린츠츠",79
+Free,3,Best,buyPro,"듀오링구",2
+Free,3,Best,buyPro,"라잉",4
+Free,3,Best,buyPro,"라자다다",3
+Free,3,Best,buyPro,"래딧",59
+Free,3,Best,buyPro,"링크드아웃",61
+Free,3,Best,buyPro,"마마고",22
+Free,3,Best,buyPro,"메롱",16
+Free,3,Best,buyPro,"메시지",4
+Free,3,Best,buyPro,"메이버",7
+Free,3,Best,buyPro,"모모모",3
+Free,3,Best,buyPro,"배다른민족",83
+Free,3,Best,buyPro,"비고고",75
+Free,3,Best,buyPro,"설정",1
+Free,3,Best,buyPro,"쇼피피",8
+Free,3,Best,buyPro,"스팟티파이",5
+Free,3,Best,buyPro,"아마좀",11
+Free,3,Best,buyPro,"에어방앤방",2
+Free,3,Best,buyPro,"연락처",2
+Free,3,Best,buyPro,"와이",5
+Free,3,Best,buyPro,"위잿",6
+Free,3,Best,buyPro,"잘로로",2
+Free,3,Best,buyPro,"잡스트리트",13
+Free,3,Best,buyPro,"전화",8
+Free,3,Best,buyPro,"주움",75
+Free,3,Best,buyPro,"쥬욱스",68
+Free,3,Best,buyPro,"카메라",2
+Free,3,Best,buyPro,"컵컷",75
+Free,3,Best,buyPro,"코코아T",85
+Free,3,Best,buyPro,"코코아톡",7
+Free,3,Best,buyPro,"쿠빵",1
+Free,3,Best,buyPro,"텔레그림",2
+Free,3,Best,buyPro,"토스트",70
+Free,3,Best,buyPro,"트래블로까",72
+Free,3,Best,buyPro,"틱특",7
+Free,3,Best,buyPro,"핀트레스트",74
+Free,3,Best,claimMissions,"",84
+Free,3,Best,fever,"",416
+Free,3,Best,setCards,"AllHands|Birthday",11
+Free,3,Best,setCards,"AllHands|Birthday|Update",5
+Free,3,Best,setCards,"AllHands|Drill",28
+Free,3,Best,setCards,"AllHands|Drill|Lotto|Otp",4
+Free,3,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",17
+Free,3,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",57
+Free,3,Best,setCards,"AllHands|Drill|Otp",33
+Free,3,Best,setCards,"AllHands|Drill|Otp|Birthday",24
+Free,3,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",47
+Free,3,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",8
+Free,3,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",5
+Free,3,Best,setCards,"AllHands|Otp",14
+Free,3,Best,setCards,"AllHands|Otp|Birthday",3
+Free,3,Best,setCards,"Birthday",7
+Free,3,Best,setCards,"Birthday|Update",7
+Free,4,Best,buyAssist,"넓은 알림창",293
+Free,4,Best,buyAssist,"샌드위치",767
+Free,4,Best,buyAssist,"와일드 알림",671
+Free,4,Best,buyAssist,"피버 충전",756
+Free,4,Best,buyEvent,"@모두 공지",104
+Free,4,Best,buyEvent,"단체 문자",93
+Free,4,Best,buyEvent,"방해 금지",104
+Free,4,Best,buyEvent,"생일 축하",104
+Free,4,Best,buyEvent,"알림훈련",104
+Free,4,Best,buyEvent,"앱스토어 세일",99
+Free,4,Best,buyEvent,"업데이트",104
+Free,4,Best,buyEvent,"인증번호",104
+Free,4,Best,buyEvent,"펌웨어 업데이트",86
+Free,4,Best,buyEvent,"행운 알림",69
+Free,4,Best,buyPro,"갤러리",1
+Free,4,Best,buyPro,"그래브",8
+Free,4,Best,buyPro,"글린츠츠",60
+Free,4,Best,buyPro,"너튜브",1
+Free,4,Best,buyPro,"넷플러그",1
+Free,4,Best,buyPro,"듀오링구",1
+Free,4,Best,buyPro,"라잉",6
+Free,4,Best,buyPro,"라자다다",5
+Free,4,Best,buyPro,"래딧",55
+Free,4,Best,buyPro,"로빈훗훗",2
+Free,4,Best,buyPro,"링크드아웃",53
+Free,4,Best,buyPro,"마마고",16
+Free,4,Best,buyPro,"메롱",11
+Free,4,Best,buyPro,"메시지",2
+Free,4,Best,buyPro,"메이버",3
+Free,4,Best,buyPro,"모모모",4
+Free,4,Best,buyPro,"배다른민족",70
+Free,4,Best,buyPro,"비고고",51
+Free,4,Best,buyPro,"쇼피피",10
+Free,4,Best,buyPro,"스팟티파이",6
+Free,4,Best,buyPro,"아마좀",10
+Free,4,Best,buyPro,"에어방앤방",1
+Free,4,Best,buyPro,"연락처",1
+Free,4,Best,buyPro,"와이",5
+Free,4,Best,buyPro,"위잿",5
+Free,4,Best,buyPro,"잘로로",9
+Free,4,Best,buyPro,"잡스트리트",9
+Free,4,Best,buyPro,"전화",5
+Free,4,Best,buyPro,"주움",65
+Free,4,Best,buyPro,"쥬욱스",60
+Free,4,Best,buyPro,"카메라",2
+Free,4,Best,buyPro,"컵컷",68
+Free,4,Best,buyPro,"코코아T",73
+Free,4,Best,buyPro,"코코아톡",8
+Free,4,Best,buyPro,"큐글플레이",1
+Free,4,Best,buyPro,"텔레그림",3
+Free,4,Best,buyPro,"토스트",65
+Free,4,Best,buyPro,"트래블로까",60
+Free,4,Best,buyPro,"틱특",9
+Free,4,Best,buyPro,"핀트레스트",63
+Free,4,Best,claimMissions,"",79
+Free,4,Best,fever,"",451
+Free,4,Best,setCards,"AllHands|Birthday",10
+Free,4,Best,setCards,"AllHands|Birthday|Update",4
+Free,4,Best,setCards,"AllHands|Drill",23
+Free,4,Best,setCards,"AllHands|Drill|Lotto|Otp",6
+Free,4,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",20
+Free,4,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",43
+Free,4,Best,setCards,"AllHands|Drill|Otp",28
+Free,4,Best,setCards,"AllHands|Drill|Otp|Birthday",30
+Free,4,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",35
+Free,4,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",7
+Free,4,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",7
+Free,4,Best,setCards,"AllHands|Otp",12
+Free,4,Best,setCards,"AllHands|Otp|Birthday",1
+Free,4,Best,setCards,"Birthday",8
+Free,4,Best,setCards,"Birthday|Update",5
+Free,5,Best,buyAssist,"넓은 알림창",348
+Free,5,Best,buyAssist,"샌드위치",914
+Free,5,Best,buyAssist,"와일드 알림",803
+Free,5,Best,buyAssist,"피버 충전",897
+Free,5,Best,buyEvent,"@모두 공지",124
+Free,5,Best,buyEvent,"단체 문자",111
+Free,5,Best,buyEvent,"방해 금지",124
+Free,5,Best,buyEvent,"생일 축하",124
+Free,5,Best,buyEvent,"알림훈련",124
+Free,5,Best,buyEvent,"앱스토어 세일",118
+Free,5,Best,buyEvent,"업데이트",124
+Free,5,Best,buyEvent,"인증번호",124
+Free,5,Best,buyEvent,"펌웨어 업데이트",104
+Free,5,Best,buyEvent,"행운 알림",82
+Free,5,Best,buyPro,"그래브",7
+Free,5,Best,buyPro,"글린츠츠",78
+Free,5,Best,buyPro,"넷플러그",2
+Free,5,Best,buyPro,"듀오링구",1
+Free,5,Best,buyPro,"라잉",3
+Free,5,Best,buyPro,"라자다다",4
+Free,5,Best,buyPro,"래딧",68
+Free,5,Best,buyPro,"링크드아웃",62
+Free,5,Best,buyPro,"마마고",20
+Free,5,Best,buyPro,"메롱",8
+Free,5,Best,buyPro,"메모",1
+Free,5,Best,buyPro,"메시지",5
+Free,5,Best,buyPro,"모모모",3
+Free,5,Best,buyPro,"배다른민족",87
+Free,5,Best,buyPro,"비고고",77
+Free,5,Best,buyPro,"설정",1
+Free,5,Best,buyPro,"쇼피피",7
+Free,5,Best,buyPro,"스팟티파이",7
+Free,5,Best,buyPro,"아마좀",11
+Free,5,Best,buyPro,"에어방앤방",4
+Free,5,Best,buyPro,"연락처",2
+Free,5,Best,buyPro,"와이",5
+Free,5,Best,buyPro,"위잿",6
+Free,5,Best,buyPro,"잘로로",9
+Free,5,Best,buyPro,"잡스트리트",11
+Free,5,Best,buyPro,"전화",6
+Free,5,Best,buyPro,"주움",76
+Free,5,Best,buyPro,"쥬욱스",73
+Free,5,Best,buyPro,"카메라",4
+Free,5,Best,buyPro,"컵컷",84
+Free,5,Best,buyPro,"코코아T",90
+Free,5,Best,buyPro,"코코아톡",7
+Free,5,Best,buyPro,"쿠빵",4
+Free,5,Best,buyPro,"텔레그림",2
+Free,5,Best,buyPro,"토스트",77
+Free,5,Best,buyPro,"트래블로까",75
+Free,5,Best,buyPro,"틱특",10
+Free,5,Best,buyPro,"핀트레스트",79
+Free,5,Best,claimMissions,"",84
+Free,5,Best,fever,"",454
+Free,5,Best,setCards,"AllHands|Birthday",11
+Free,5,Best,setCards,"AllHands|Birthday|Update",6
+Free,5,Best,setCards,"AllHands|Drill",27
+Free,5,Best,setCards,"AllHands|Drill|Lotto|Otp",6
+Free,5,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",18
+Free,5,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",58
+Free,5,Best,setCards,"AllHands|Drill|Otp",33
+Free,5,Best,setCards,"AllHands|Drill|Otp|Birthday",29
+Free,5,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",46
+Free,5,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",11
+Free,5,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",6
+Free,5,Best,setCards,"AllHands|Otp",11
+Free,5,Best,setCards,"AllHands|Otp|Birthday",3
+Free,5,Best,setCards,"Birthday",9
+Free,5,Best,setCards,"Birthday|Update",7
+Free,6,Best,buyAssist,"넓은 알림창",329
+Free,6,Best,buyAssist,"샌드위치",867
+Free,6,Best,buyAssist,"와일드 알림",748
+Free,6,Best,buyAssist,"피버 충전",850
+Free,6,Best,buyEvent,"@모두 공지",117
+Free,6,Best,buyEvent,"단체 문자",105
+Free,6,Best,buyEvent,"방해 금지",117
+Free,6,Best,buyEvent,"생일 축하",117
+Free,6,Best,buyEvent,"알림훈련",117
+Free,6,Best,buyEvent,"앱스토어 세일",113
+Free,6,Best,buyEvent,"업데이트",117
+Free,6,Best,buyEvent,"인증번호",117
+Free,6,Best,buyEvent,"펌웨어 업데이트",96
+Free,6,Best,buyEvent,"행운 알림",78
+Free,6,Best,buyPro,"그래브",7
+Free,6,Best,buyPro,"글린츠츠",69
+Free,6,Best,buyPro,"날씨",1
+Free,6,Best,buyPro,"너튜브",1
+Free,6,Best,buyPro,"넷플러그",2
+Free,6,Best,buyPro,"듀오링구",1
+Free,6,Best,buyPro,"라잉",6
+Free,6,Best,buyPro,"라자다다",2
+Free,6,Best,buyPro,"래딧",57
+Free,6,Best,buyPro,"링크드아웃",56
+Free,6,Best,buyPro,"마마고",28
+Free,6,Best,buyPro,"메롱",7
+Free,6,Best,buyPro,"메모",1
+Free,6,Best,buyPro,"메시지",6
+Free,6,Best,buyPro,"메이버",1
+Free,6,Best,buyPro,"모모모",5
+Free,6,Best,buyPro,"배다른민족",81
+Free,6,Best,buyPro,"비고고",77
+Free,6,Best,buyPro,"쇼피피",8
+Free,6,Best,buyPro,"스팟티파이",6
+Free,6,Best,buyPro,"아마좀",11
+Free,6,Best,buyPro,"에어방앤방",1
+Free,6,Best,buyPro,"연락처",2
+Free,6,Best,buyPro,"와이",6
+Free,6,Best,buyPro,"위잿",6
+Free,6,Best,buyPro,"잘로로",3
+Free,6,Best,buyPro,"잡스트리트",12
+Free,6,Best,buyPro,"전화",10
+Free,6,Best,buyPro,"주움",69
+Free,6,Best,buyPro,"쥬욱스",64
+Free,6,Best,buyPro,"카메라",2
+Free,6,Best,buyPro,"컵컷",77
+Free,6,Best,buyPro,"코코아T",84
+Free,6,Best,buyPro,"코코아톡",7
+Free,6,Best,buyPro,"쿠빵",3
+Free,6,Best,buyPro,"텔레그림",2
+Free,6,Best,buyPro,"토스트",74
+Free,6,Best,buyPro,"트래블로까",69
+Free,6,Best,buyPro,"틱특",8
+Free,6,Best,buyPro,"핀트레스트",76
+Free,6,Best,claimMissions,"",81
+Free,6,Best,fever,"",428
+Free,6,Best,setCards,"AllHands|Birthday",9
+Free,6,Best,setCards,"AllHands|Birthday|Update",5
+Free,6,Best,setCards,"AllHands|Drill",27
+Free,6,Best,setCards,"AllHands|Drill|Lotto|Otp",8
+Free,6,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",15
+Free,6,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",55
+Free,6,Best,setCards,"AllHands|Drill|Otp",34
+Free,6,Best,setCards,"AllHands|Drill|Otp|Birthday",24
+Free,6,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",42
+Free,6,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",11
+Free,6,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",10
+Free,6,Best,setCards,"AllHands|Otp",10
+Free,6,Best,setCards,"Birthday",8
+Free,6,Best,setCards,"Birthday|Update",5
+Free,7,Best,buyAssist,"넓은 알림창",301
+Free,7,Best,buyAssist,"샌드위치",796
+Free,7,Best,buyAssist,"와일드 알림",694
+Free,7,Best,buyAssist,"피버 충전",788
+Free,7,Best,buyEvent,"@모두 공지",108
+Free,7,Best,buyEvent,"단체 문자",96
+Free,7,Best,buyEvent,"방해 금지",108
+Free,7,Best,buyEvent,"생일 축하",108
+Free,7,Best,buyEvent,"알림훈련",108
+Free,7,Best,buyEvent,"앱스토어 세일",102
+Free,7,Best,buyEvent,"업데이트",108
+Free,7,Best,buyEvent,"인증번호",108
+Free,7,Best,buyEvent,"펌웨어 업데이트",89
+Free,7,Best,buyEvent,"행운 알림",72
+Free,7,Best,buyPro,"갤러리",1
+Free,7,Best,buyPro,"그래브",5
+Free,7,Best,buyPro,"글린츠츠",76
+Free,7,Best,buyPro,"넷플러그",2
+Free,7,Best,buyPro,"듀오링구",3
+Free,7,Best,buyPro,"라잉",4
+Free,7,Best,buyPro,"라자다다",1
+Free,7,Best,buyPro,"래딧",58
+Free,7,Best,buyPro,"로빈훗훗",4
+Free,7,Best,buyPro,"링크드아웃",57
+Free,7,Best,buyPro,"마마고",13
+Free,7,Best,buyPro,"메롱",15
+Free,7,Best,buyPro,"메시지",4
+Free,7,Best,buyPro,"메이버",3
+Free,7,Best,buyPro,"모모모",5
+Free,7,Best,buyPro,"배다른민족",77
+Free,7,Best,buyPro,"비고고",56
+Free,7,Best,buyPro,"쇼피피",5
+Free,7,Best,buyPro,"스팟티파이",5
+Free,7,Best,buyPro,"아마좀",10
+Free,7,Best,buyPro,"에어방앤방",2
+Free,7,Best,buyPro,"연락처",1
+Free,7,Best,buyPro,"와이",5
+Free,7,Best,buyPro,"위잿",3
+Free,7,Best,buyPro,"잘로로",2
+Free,7,Best,buyPro,"잡스트리트",13
+Free,7,Best,buyPro,"전화",8
+Free,7,Best,buyPro,"주움",69
+Free,7,Best,buyPro,"쥬욱스",66
+Free,7,Best,buyPro,"컵컷",70
+Free,7,Best,buyPro,"코코아T",79
+Free,7,Best,buyPro,"코코아톡",7
+Free,7,Best,buyPro,"큐글플레이",1
+Free,7,Best,buyPro,"텔레그림",3
+Free,7,Best,buyPro,"토스트",72
+Free,7,Best,buyPro,"트래블로까",66
+Free,7,Best,buyPro,"틱특",5
+Free,7,Best,buyPro,"핀트레스트",70
+Free,7,Best,claimMissions,"",76
+Free,7,Best,fever,"",454
+Free,7,Best,setCards,"AllHands|Birthday",12
+Free,7,Best,setCards,"AllHands|Birthday|Update",3
+Free,7,Best,setCards,"AllHands|Drill",24
+Free,7,Best,setCards,"AllHands|Drill|Lotto|Otp",6
+Free,7,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",19
+Free,7,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",47
+Free,7,Best,setCards,"AllHands|Drill|Otp",29
+Free,7,Best,setCards,"AllHands|Drill|Otp|Birthday",30
+Free,7,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",35
+Free,7,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",9
+Free,7,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",3
+Free,7,Best,setCards,"AllHands|Otp",9
+Free,7,Best,setCards,"AllHands|Otp|Birthday",2
+Free,7,Best,setCards,"Birthday",7
+Free,7,Best,setCards,"Birthday|Update",6
+Free,8,Best,buyAssist,"넓은 알림창",288
+Free,8,Best,buyAssist,"샌드위치",768
+Free,8,Best,buyAssist,"와일드 알림",666
+Free,8,Best,buyAssist,"피버 충전",757
+Free,8,Best,buyEvent,"@모두 공지",104
+Free,8,Best,buyEvent,"단체 문자",93
+Free,8,Best,buyEvent,"방해 금지",104
+Free,8,Best,buyEvent,"생일 축하",104
+Free,8,Best,buyEvent,"알림훈련",104
+Free,8,Best,buyEvent,"앱스토어 세일",98
+Free,8,Best,buyEvent,"업데이트",104
+Free,8,Best,buyEvent,"인증번호",104
+Free,8,Best,buyEvent,"펌웨어 업데이트",85
+Free,8,Best,buyEvent,"행운 알림",68
+Free,8,Best,buyPro,"갤러리",1
+Free,8,Best,buyPro,"그래브",6
+Free,8,Best,buyPro,"글린츠츠",67
+Free,8,Best,buyPro,"넷플러그",6
+Free,8,Best,buyPro,"듀오링구",2
+Free,8,Best,buyPro,"라잉",4
+Free,8,Best,buyPro,"래딧",54
+Free,8,Best,buyPro,"로빈훗훗",2
+Free,8,Best,buyPro,"링크드아웃",50
+Free,8,Best,buyPro,"마마고",16
+Free,8,Best,buyPro,"메롱",14
+Free,8,Best,buyPro,"메시지",2
+Free,8,Best,buyPro,"모모모",1
+Free,8,Best,buyPro,"배다른민족",72
+Free,8,Best,buyPro,"비고고",53
+Free,8,Best,buyPro,"쇼피피",7
+Free,8,Best,buyPro,"스팟티파이",5
+Free,8,Best,buyPro,"시계",1
+Free,8,Best,buyPro,"아마좀",10
+Free,8,Best,buyPro,"연락처",3
+Free,8,Best,buyPro,"와이",5
+Free,8,Best,buyPro,"위잿",6
+Free,8,Best,buyPro,"잘로로",7
+Free,8,Best,buyPro,"잡스트리트",10
+Free,8,Best,buyPro,"전화",6
+Free,8,Best,buyPro,"주움",63
+Free,8,Best,buyPro,"쥬욱스",56
+Free,8,Best,buyPro,"카메라",2
+Free,8,Best,buyPro,"컵컷",66
+Free,8,Best,buyPro,"코코아T",73
+Free,8,Best,buyPro,"코코아톡",7
+Free,8,Best,buyPro,"텔레그림",4
+Free,8,Best,buyPro,"토스트",68
+Free,8,Best,buyPro,"트래블로까",64
+Free,8,Best,buyPro,"틱특",9
+Free,8,Best,buyPro,"핀트레스트",65
+Free,8,Best,claimMissions,"",79
+Free,8,Best,fever,"",453
+Free,8,Best,setCards,"AllHands|Birthday",12
+Free,8,Best,setCards,"AllHands|Birthday|Update",2
+Free,8,Best,setCards,"AllHands|Drill",25
+Free,8,Best,setCards,"AllHands|Drill|Lotto|Otp",5
+Free,8,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",21
+Free,8,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",42
+Free,8,Best,setCards,"AllHands|Drill|Otp",26
+Free,8,Best,setCards,"AllHands|Drill|Otp|Birthday",31
+Free,8,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",35
+Free,8,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",5
+Free,8,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",5
+Free,8,Best,setCards,"AllHands|Otp",11
+Free,8,Best,setCards,"Birthday",8
+Free,8,Best,setCards,"Birthday|Update",5
+Ads,1,Best,buyAssist,"넓은 알림창",264
+Ads,1,Best,buyAssist,"샌드위치",701
+Ads,1,Best,buyAssist,"와일드 알림",603
+Ads,1,Best,buyAssist,"피버 충전",687
+Ads,1,Best,buyEvent,"@모두 공지",95
+Ads,1,Best,buyEvent,"단체 문자",84
+Ads,1,Best,buyEvent,"방해 금지",95
+Ads,1,Best,buyEvent,"생일 축하",95
+Ads,1,Best,buyEvent,"알림훈련",95
+Ads,1,Best,buyEvent,"앱스토어 세일",89
+Ads,1,Best,buyEvent,"업데이트",95
+Ads,1,Best,buyEvent,"인증번호",95
+Ads,1,Best,buyEvent,"펌웨어 업데이트",77
+Ads,1,Best,buyEvent,"행운 알림",60
+Ads,1,Best,buyPro,"갤러리",1
+Ads,1,Best,buyPro,"그래브",5
+Ads,1,Best,buyPro,"글린츠츠",66
+Ads,1,Best,buyPro,"듀오링구",4
+Ads,1,Best,buyPro,"라잉",3
+Ads,1,Best,buyPro,"라자다다",2
+Ads,1,Best,buyPro,"래딧",51
+Ads,1,Best,buyPro,"링크드아웃",47
+Ads,1,Best,buyPro,"마마고",14
+Ads,1,Best,buyPro,"메롱",6
+Ads,1,Best,buyPro,"메시지",2
+Ads,1,Best,buyPro,"메이버",3
+Ads,1,Best,buyPro,"모모모",4
+Ads,1,Best,buyPro,"배다른민족",67
+Ads,1,Best,buyPro,"비고고",55
+Ads,1,Best,buyPro,"설정",1
+Ads,1,Best,buyPro,"쇼피피",6
+Ads,1,Best,buyPro,"스팟티파이",4
+Ads,1,Best,buyPro,"시계",1
+Ads,1,Best,buyPro,"아마좀",8
+Ads,1,Best,buyPro,"에어방앤방",4
+Ads,1,Best,buyPro,"연락처",1
+Ads,1,Best,buyPro,"와이",4
+Ads,1,Best,buyPro,"위잿",4
+Ads,1,Best,buyPro,"잡스트리트",11
+Ads,1,Best,buyPro,"전화",4
+Ads,1,Best,buyPro,"주움",60
+Ads,1,Best,buyPro,"쥬욱스",53
+Ads,1,Best,buyPro,"카메라",2
+Ads,1,Best,buyPro,"컵컷",59
+Ads,1,Best,buyPro,"코코아T",69
+Ads,1,Best,buyPro,"코코아톡",5
+Ads,1,Best,buyPro,"큐글플레이",1
+Ads,1,Best,buyPro,"텔레그림",4
+Ads,1,Best,buyPro,"토스트",57
+Ads,1,Best,buyPro,"트래블로까",56
+Ads,1,Best,buyPro,"틱특",5
+Ads,1,Best,buyPro,"핀트레스트",59
+Ads,1,Best,claimMissions,"",68
+Ads,1,Best,fever,"",501
+Ads,1,Best,setCards,"AllHands|Birthday",8
+Ads,1,Best,setCards,"AllHands|Birthday|Update",4
+Ads,1,Best,setCards,"AllHands|Drill",23
+Ads,1,Best,setCards,"AllHands|Drill|Lotto|Otp",5
+Ads,1,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",18
+Ads,1,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",37
+Ads,1,Best,setCards,"AllHands|Drill|Otp",28
+Ads,1,Best,setCards,"AllHands|Drill|Otp|Birthday",28
+Ads,1,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",30
+Ads,1,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",3
+Ads,1,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",3
+Ads,1,Best,setCards,"AllHands|Otp",9
+Ads,1,Best,setCards,"AllHands|Otp|Birthday",3
+Ads,1,Best,setCards,"Birthday",9
+Ads,1,Best,setCards,"Birthday|Update",6
+Ads,2,Best,buyAssist,"넓은 알림창",269
+Ads,2,Best,buyAssist,"샌드위치",715
+Ads,2,Best,buyAssist,"와일드 알림",625
+Ads,2,Best,buyAssist,"피버 충전",707
+Ads,2,Best,buyEvent,"@모두 공지",97
+Ads,2,Best,buyEvent,"단체 문자",87
+Ads,2,Best,buyEvent,"방해 금지",97
+Ads,2,Best,buyEvent,"생일 축하",97
+Ads,2,Best,buyEvent,"알림훈련",97
+Ads,2,Best,buyEvent,"앱스토어 세일",91
+Ads,2,Best,buyEvent,"업데이트",97
+Ads,2,Best,buyEvent,"인증번호",97
+Ads,2,Best,buyEvent,"펌웨어 업데이트",79
+Ads,2,Best,buyEvent,"행운 알림",64
+Ads,2,Best,buyPro,"그래브",5
+Ads,2,Best,buyPro,"글린츠츠",61
+Ads,2,Best,buyPro,"날씨",1
+Ads,2,Best,buyPro,"넷플러그",3
+Ads,2,Best,buyPro,"듀오링구",3
+Ads,2,Best,buyPro,"라잉",2
+Ads,2,Best,buyPro,"라자다다",1
+Ads,2,Best,buyPro,"래딧",53
+Ads,2,Best,buyPro,"링크드아웃",50
+Ads,2,Best,buyPro,"마마고",23
+Ads,2,Best,buyPro,"메롱",7
+Ads,2,Best,buyPro,"메시지",2
+Ads,2,Best,buyPro,"메이버",5
+Ads,2,Best,buyPro,"모모모",7
+Ads,2,Best,buyPro,"배다른민족",70
+Ads,2,Best,buyPro,"비고고",50
+Ads,2,Best,buyPro,"쇼피피",7
+Ads,2,Best,buyPro,"스팟티파이",4
+Ads,2,Best,buyPro,"아마좀",11
+Ads,2,Best,buyPro,"에어방앤방",2
+Ads,2,Best,buyPro,"연락처",2
+Ads,2,Best,buyPro,"와이",5
+Ads,2,Best,buyPro,"위잿",5
+Ads,2,Best,buyPro,"잘로로",1
+Ads,2,Best,buyPro,"잡스트리트",14
+Ads,2,Best,buyPro,"전화",4
+Ads,2,Best,buyPro,"주움",62
+Ads,2,Best,buyPro,"쥬욱스",52
+Ads,2,Best,buyPro,"카메라",1
+Ads,2,Best,buyPro,"컵컷",62
+Ads,2,Best,buyPro,"코코아T",71
+Ads,2,Best,buyPro,"코코아톡",6
+Ads,2,Best,buyPro,"큐글플레이",1
+Ads,2,Best,buyPro,"텔레그림",2
+Ads,2,Best,buyPro,"토스트",59
+Ads,2,Best,buyPro,"트래블로까",59
+Ads,2,Best,buyPro,"틱특",7
+Ads,2,Best,buyPro,"핀트레스트",61
+Ads,2,Best,claimMissions,"",68
+Ads,2,Best,fever,"",503
+Ads,2,Best,setCards,"AllHands|Birthday",11
+Ads,2,Best,setCards,"AllHands|Birthday|Update",3
+Ads,2,Best,setCards,"AllHands|Drill",25
+Ads,2,Best,setCards,"AllHands|Drill|Lotto|Otp",7
+Ads,2,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",20
+Ads,2,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",37
+Ads,2,Best,setCards,"AllHands|Drill|Otp",26
+Ads,2,Best,setCards,"AllHands|Drill|Otp|Birthday",30
+Ads,2,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",26
+Ads,2,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",4
+Ads,2,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",2
+Ads,2,Best,setCards,"AllHands|Otp",11
+Ads,2,Best,setCards,"AllHands|Otp|Birthday",1
+Ads,2,Best,setCards,"Birthday",8
+Ads,2,Best,setCards,"Birthday|Update",4
+Ads,3,Best,buyAssist,"넓은 알림창",274
+Ads,3,Best,buyAssist,"샌드위치",723
+Ads,3,Best,buyAssist,"와일드 알림",632
+Ads,3,Best,buyAssist,"피버 충전",713
+Ads,3,Best,buyEvent,"@모두 공지",98
+Ads,3,Best,buyEvent,"단체 문자",89
+Ads,3,Best,buyEvent,"방해 금지",98
+Ads,3,Best,buyEvent,"생일 축하",98
+Ads,3,Best,buyEvent,"알림훈련",98
+Ads,3,Best,buyEvent,"앱스토어 세일",92
+Ads,3,Best,buyEvent,"업데이트",98
+Ads,3,Best,buyEvent,"인증번호",98
+Ads,3,Best,buyEvent,"펌웨어 업데이트",80
+Ads,3,Best,buyEvent,"행운 알림",63
+Ads,3,Best,buyPro,"갤러리",2
+Ads,3,Best,buyPro,"그래브",8
+Ads,3,Best,buyPro,"글린츠츠",58
+Ads,3,Best,buyPro,"너튜브",2
+Ads,3,Best,buyPro,"넷플러그",3
+Ads,3,Best,buyPro,"듀오링구",1
+Ads,3,Best,buyPro,"라잉",5
+Ads,3,Best,buyPro,"라자다다",2
+Ads,3,Best,buyPro,"래딧",48
+Ads,3,Best,buyPro,"링크드아웃",48
+Ads,3,Best,buyPro,"마마고",19
+Ads,3,Best,buyPro,"메롱",8
+Ads,3,Best,buyPro,"메시지",2
+Ads,3,Best,buyPro,"메이버",2
+Ads,3,Best,buyPro,"모모모",2
+Ads,3,Best,buyPro,"배다른민족",65
+Ads,3,Best,buyPro,"비고고",48
+Ads,3,Best,buyPro,"쇼피피",10
+Ads,3,Best,buyPro,"스팟티파이",7
+Ads,3,Best,buyPro,"시계",3
+Ads,3,Best,buyPro,"아고다다",1
+Ads,3,Best,buyPro,"아마좀",12
+Ads,3,Best,buyPro,"에어방앤방",2
+Ads,3,Best,buyPro,"연락처",2
+Ads,3,Best,buyPro,"와이",7
+Ads,3,Best,buyPro,"우바",1
+Ads,3,Best,buyPro,"위잿",6
+Ads,3,Best,buyPro,"잘로로",9
+Ads,3,Best,buyPro,"잡스트리트",12
+Ads,3,Best,buyPro,"전화",8
+Ads,3,Best,buyPro,"주움",57
+Ads,3,Best,buyPro,"쥬욱스",55
+Ads,3,Best,buyPro,"카메라",4
+Ads,3,Best,buyPro,"컵컷",61
+Ads,3,Best,buyPro,"코코아T",68
+Ads,3,Best,buyPro,"코코아톡",8
+Ads,3,Best,buyPro,"텔레그림",3
+Ads,3,Best,buyPro,"토스트",59
+Ads,3,Best,buyPro,"트래블로까",55
+Ads,3,Best,buyPro,"틱특",10
+Ads,3,Best,buyPro,"핀트레스트",62
+Ads,3,Best,claimMissions,"",74
+Ads,3,Best,fever,"",518
+Ads,3,Best,setCards,"AllHands|Birthday",9
+Ads,3,Best,setCards,"AllHands|Birthday|Update",5
+Ads,3,Best,setCards,"AllHands|Drill",24
+Ads,3,Best,setCards,"AllHands|Drill|Lotto|Otp",5
+Ads,3,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",19
+Ads,3,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",39
+Ads,3,Best,setCards,"AllHands|Drill|Otp",28
+Ads,3,Best,setCards,"AllHands|Drill|Otp|Birthday",28
+Ads,3,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",26
+Ads,3,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",4
+Ads,3,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",1
+Ads,3,Best,setCards,"AllHands|Otp",8
+Ads,3,Best,setCards,"AllHands|Otp|Birthday",1
+Ads,3,Best,setCards,"Birthday",8
+Ads,3,Best,setCards,"Birthday|Update",4
+Ads,4,Best,buyAssist,"넓은 알림창",250
+Ads,4,Best,buyAssist,"샌드위치",665
+Ads,4,Best,buyAssist,"와일드 알림",580
+Ads,4,Best,buyAssist,"피버 충전",657
+Ads,4,Best,buyEvent,"@모두 공지",90
+Ads,4,Best,buyEvent,"단체 문자",81
+Ads,4,Best,buyEvent,"방해 금지",90
+Ads,4,Best,buyEvent,"생일 축하",90
+Ads,4,Best,buyEvent,"알림훈련",90
+Ads,4,Best,buyEvent,"앱스토어 세일",85
+Ads,4,Best,buyEvent,"업데이트",90
+Ads,4,Best,buyEvent,"인증번호",90
+Ads,4,Best,buyEvent,"펌웨어 업데이트",73
+Ads,4,Best,buyEvent,"행운 알림",57
+Ads,4,Best,buyPro,"갤러리",1
+Ads,4,Best,buyPro,"그래브",8
+Ads,4,Best,buyPro,"글린츠츠",58
+Ads,4,Best,buyPro,"너튜브",1
+Ads,4,Best,buyPro,"넷플러그",4
+Ads,4,Best,buyPro,"듀오링구",3
+Ads,4,Best,buyPro,"라잉",3
+Ads,4,Best,buyPro,"라자다다",3
+Ads,4,Best,buyPro,"래딧",47
+Ads,4,Best,buyPro,"로빈훗훗",1
+Ads,4,Best,buyPro,"링크드아웃",41
+Ads,4,Best,buyPro,"마마고",27
+Ads,4,Best,buyPro,"메롱",7
+Ads,4,Best,buyPro,"메시지",2
+Ads,4,Best,buyPro,"메이버",3
+Ads,4,Best,buyPro,"모모모",5
+Ads,4,Best,buyPro,"배다른민족",61
+Ads,4,Best,buyPro,"비고고",47
+Ads,4,Best,buyPro,"설정",1
+Ads,4,Best,buyPro,"쇼피피",8
+Ads,4,Best,buyPro,"스팟티파이",7
+Ads,4,Best,buyPro,"아마좀",9
+Ads,4,Best,buyPro,"에어방앤방",4
+Ads,4,Best,buyPro,"와이",6
+Ads,4,Best,buyPro,"위잿",6
+Ads,4,Best,buyPro,"잘로로",2
+Ads,4,Best,buyPro,"잡스트리트",11
+Ads,4,Best,buyPro,"전화",4
+Ads,4,Best,buyPro,"주움",53
+Ads,4,Best,buyPro,"쥬욱스",51
+Ads,4,Best,buyPro,"카메라",3
+Ads,4,Best,buyPro,"컵컷",56
+Ads,4,Best,buyPro,"코코아T",60
+Ads,4,Best,buyPro,"코코아톡",8
+Ads,4,Best,buyPro,"텔레그림",1
+Ads,4,Best,buyPro,"토스트",52
+Ads,4,Best,buyPro,"트래블로까",51
+Ads,4,Best,buyPro,"틱특",8
+Ads,4,Best,buyPro,"핀트레스트",56
+Ads,4,Best,claimMissions,"",65
+Ads,4,Best,fever,"",529
+Ads,4,Best,setCards,"AllHands|Birthday",11
+Ads,4,Best,setCards,"AllHands|Birthday|Update",4
+Ads,4,Best,setCards,"AllHands|Drill",23
+Ads,4,Best,setCards,"AllHands|Drill|Lotto|Otp",4
+Ads,4,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",20
+Ads,4,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",33
+Ads,4,Best,setCards,"AllHands|Drill|Otp",24
+Ads,4,Best,setCards,"AllHands|Drill|Otp|Birthday",29
+Ads,4,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",22
+Ads,4,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",5
+Ads,4,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",3
+Ads,4,Best,setCards,"AllHands|Otp",9
+Ads,4,Best,setCards,"Birthday",9
+Ads,4,Best,setCards,"Birthday|Update",4
+Ads,5,Best,buyAssist,"넓은 알림창",243
+Ads,5,Best,buyAssist,"샌드위치",645
+Ads,5,Best,buyAssist,"와일드 알림",571
+Ads,5,Best,buyAssist,"피버 충전",645
+Ads,5,Best,buyEvent,"@모두 공지",87
+Ads,5,Best,buyEvent,"단체 문자",80
+Ads,5,Best,buyEvent,"방해 금지",87
+Ads,5,Best,buyEvent,"생일 축하",87
+Ads,5,Best,buyEvent,"알림훈련",87
+Ads,5,Best,buyEvent,"앱스토어 세일",82
+Ads,5,Best,buyEvent,"업데이트",87
+Ads,5,Best,buyEvent,"인증번호",87
+Ads,5,Best,buyEvent,"펌웨어 업데이트",71
+Ads,5,Best,buyEvent,"행운 알림",58
+Ads,5,Best,buyPro,"갤러리",1
+Ads,5,Best,buyPro,"그래브",7
+Ads,5,Best,buyPro,"글린츠츠",56
+Ads,5,Best,buyPro,"날씨",1
+Ads,5,Best,buyPro,"넷플러그",1
+Ads,5,Best,buyPro,"듀오링구",3
+Ads,5,Best,buyPro,"라잉",4
+Ads,5,Best,buyPro,"라자다다",3
+Ads,5,Best,buyPro,"래딧",49
+Ads,5,Best,buyPro,"링크드아웃",45
+Ads,5,Best,buyPro,"마마고",22
+Ads,5,Best,buyPro,"메롱",5
+Ads,5,Best,buyPro,"메시지",3
+Ads,5,Best,buyPro,"메이버",4
+Ads,5,Best,buyPro,"모모모",2
+Ads,5,Best,buyPro,"배다른민족",61
+Ads,5,Best,buyPro,"비고고",43
+Ads,5,Best,buyPro,"쇼피피",8
+Ads,5,Best,buyPro,"스팟티파이",5
+Ads,5,Best,buyPro,"아마좀",11
+Ads,5,Best,buyPro,"에어방앤방",2
+Ads,5,Best,buyPro,"와이",5
+Ads,5,Best,buyPro,"위잿",5
+Ads,5,Best,buyPro,"잘로로",1
+Ads,5,Best,buyPro,"잡스트리트",15
+Ads,5,Best,buyPro,"전화",2
+Ads,5,Best,buyPro,"주움",50
+Ads,5,Best,buyPro,"쥬욱스",47
+Ads,5,Best,buyPro,"카메라",4
+Ads,5,Best,buyPro,"컵컷",54
+Ads,5,Best,buyPro,"코코아T",60
+Ads,5,Best,buyPro,"코코아톡",9
+Ads,5,Best,buyPro,"큐글플레이",1
+Ads,5,Best,buyPro,"텔레그림",4
+Ads,5,Best,buyPro,"토스트",49
+Ads,5,Best,buyPro,"트래블로까",53
+Ads,5,Best,buyPro,"틱특",9
+Ads,5,Best,buyPro,"핀트레스트",47
+Ads,5,Best,claimMissions,"",71
+Ads,5,Best,fever,"",491
+Ads,5,Best,setCards,"AllHands|Birthday",10
+Ads,5,Best,setCards,"AllHands|Birthday|Update",4
+Ads,5,Best,setCards,"AllHands|Drill",24
+Ads,5,Best,setCards,"AllHands|Drill|Lotto|Otp",7
+Ads,5,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",21
+Ads,5,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",30
+Ads,5,Best,setCards,"AllHands|Drill|Otp",25
+Ads,5,Best,setCards,"AllHands|Drill|Otp|Birthday",31
+Ads,5,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",17
+Ads,5,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",2
+Ads,5,Best,setCards,"AllHands|Otp",9
+Ads,5,Best,setCards,"Birthday",6
+Ads,5,Best,setCards,"Birthday|Update",5
+Ads,6,Best,buyAssist,"넓은 알림창",266
+Ads,6,Best,buyAssist,"샌드위치",702
+Ads,6,Best,buyAssist,"와일드 알림",609
+Ads,6,Best,buyAssist,"피버 충전",696
+Ads,6,Best,buyEvent,"@모두 공지",95
+Ads,6,Best,buyEvent,"단체 문자",85
+Ads,6,Best,buyEvent,"방해 금지",95
+Ads,6,Best,buyEvent,"생일 축하",95
+Ads,6,Best,buyEvent,"알림훈련",95
+Ads,6,Best,buyEvent,"앱스토어 세일",90
+Ads,6,Best,buyEvent,"업데이트",95
+Ads,6,Best,buyEvent,"인증번호",95
+Ads,6,Best,buyEvent,"펌웨어 업데이트",78
+Ads,6,Best,buyEvent,"행운 알림",63
+Ads,6,Best,buyPro,"갤러리",1
+Ads,6,Best,buyPro,"그래브",6
+Ads,6,Best,buyPro,"글린츠츠",65
+Ads,6,Best,buyPro,"듀오링구",2
+Ads,6,Best,buyPro,"라잉",5
+Ads,6,Best,buyPro,"라자다다",1
+Ads,6,Best,buyPro,"래딧",49
+Ads,6,Best,buyPro,"링크드아웃",49
+Ads,6,Best,buyPro,"마마고",27
+Ads,6,Best,buyPro,"메롱",7
+Ads,6,Best,buyPro,"메시지",1
+Ads,6,Best,buyPro,"메이버",7
+Ads,6,Best,buyPro,"모모모",3
+Ads,6,Best,buyPro,"배다른민족",65
+Ads,6,Best,buyPro,"비고고",52
+Ads,6,Best,buyPro,"쇼피피",9
+Ads,6,Best,buyPro,"스팟티파이",7
+Ads,6,Best,buyPro,"시계",1
+Ads,6,Best,buyPro,"아마좀",9
+Ads,6,Best,buyPro,"에어방앤방",1
+Ads,6,Best,buyPro,"와이",5
+Ads,6,Best,buyPro,"위잿",6
+Ads,6,Best,buyPro,"잘로로",3
+Ads,6,Best,buyPro,"잡스트리트",12
+Ads,6,Best,buyPro,"전화",2
+Ads,6,Best,buyPro,"주움",55
+Ads,6,Best,buyPro,"쥬욱스",53
+Ads,6,Best,buyPro,"카메라",2
+Ads,6,Best,buyPro,"컵컷",58
+Ads,6,Best,buyPro,"코코아T",66
+Ads,6,Best,buyPro,"코코아톡",8
+Ads,6,Best,buyPro,"큐글플레이",1
+Ads,6,Best,buyPro,"텔레그림",2
+Ads,6,Best,buyPro,"토스트",56
+Ads,6,Best,buyPro,"트래블로까",55
+Ads,6,Best,buyPro,"틱특",9
+Ads,6,Best,buyPro,"핀트레스트",56
+Ads,6,Best,claimMissions,"",63
+Ads,6,Best,fever,"",509
+Ads,6,Best,setCards,"AllHands|Birthday",8
+Ads,6,Best,setCards,"AllHands|Birthday|Update",2
+Ads,6,Best,setCards,"AllHands|Drill",22
+Ads,6,Best,setCards,"AllHands|Drill|Lotto|Otp",6
+Ads,6,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",20
+Ads,6,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",37
+Ads,6,Best,setCards,"AllHands|Drill|Otp",26
+Ads,6,Best,setCards,"AllHands|Drill|Otp|Birthday",30
+Ads,6,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",28
+Ads,6,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",5
+Ads,6,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",2
+Ads,6,Best,setCards,"AllHands|Otp",10
+Ads,6,Best,setCards,"Birthday",8
+Ads,6,Best,setCards,"Birthday|Update",5
+Ads,7,Best,buyAssist,"넓은 알림창",269
+Ads,7,Best,buyAssist,"샌드위치",712
+Ads,7,Best,buyAssist,"와일드 알림",619
+Ads,7,Best,buyAssist,"피버 충전",704
+Ads,7,Best,buyEvent,"@모두 공지",96
+Ads,7,Best,buyEvent,"단체 문자",86
+Ads,7,Best,buyEvent,"방해 금지",96
+Ads,7,Best,buyEvent,"생일 축하",96
+Ads,7,Best,buyEvent,"알림훈련",96
+Ads,7,Best,buyEvent,"앱스토어 세일",90
+Ads,7,Best,buyEvent,"업데이트",96
+Ads,7,Best,buyEvent,"인증번호",96
+Ads,7,Best,buyEvent,"펌웨어 업데이트",80
+Ads,7,Best,buyEvent,"행운 알림",63
+Ads,7,Best,buyPro,"그래브",5
+Ads,7,Best,buyPro,"글린츠츠",58
+Ads,7,Best,buyPro,"너튜브",1
+Ads,7,Best,buyPro,"넷플러그",1
+Ads,7,Best,buyPro,"듀오링구",1
+Ads,7,Best,buyPro,"라잉",3
+Ads,7,Best,buyPro,"라자다다",2
+Ads,7,Best,buyPro,"래딧",53
+Ads,7,Best,buyPro,"링크드아웃",50
+Ads,7,Best,buyPro,"마마고",19
+Ads,7,Best,buyPro,"메롱",12
+Ads,7,Best,buyPro,"메시지",7
+Ads,7,Best,buyPro,"메이버",1
+Ads,7,Best,buyPro,"모모모",8
+Ads,7,Best,buyPro,"배다른민족",71
+Ads,7,Best,buyPro,"비고고",49
+Ads,7,Best,buyPro,"쇼피피",9
+Ads,7,Best,buyPro,"스팟티파이",4
+Ads,7,Best,buyPro,"시계",1
+Ads,7,Best,buyPro,"아고다다",2
+Ads,7,Best,buyPro,"아마좀",9
+Ads,7,Best,buyPro,"에어방앤방",1
+Ads,7,Best,buyPro,"연락처",4
+Ads,7,Best,buyPro,"와이",3
+Ads,7,Best,buyPro,"위잿",5
+Ads,7,Best,buyPro,"잘로로",4
+Ads,7,Best,buyPro,"잡스트리트",9
+Ads,7,Best,buyPro,"전화",8
+Ads,7,Best,buyPro,"주움",61
+Ads,7,Best,buyPro,"쥬욱스",55
+Ads,7,Best,buyPro,"컵컷",65
+Ads,7,Best,buyPro,"코코아T",72
+Ads,7,Best,buyPro,"코코아톡",5
+Ads,7,Best,buyPro,"큐글플레이",1
+Ads,7,Best,buyPro,"텔레그림",2
+Ads,7,Best,buyPro,"토스트",61
+Ads,7,Best,buyPro,"트래블로까",61
+Ads,7,Best,buyPro,"틱특",9
+Ads,7,Best,buyPro,"핀트레스트",62
+Ads,7,Best,claimMissions,"",67
+Ads,7,Best,fever,"",521
+Ads,7,Best,setCards,"AllHands|Birthday",9
+Ads,7,Best,setCards,"AllHands|Birthday|Update",3
+Ads,7,Best,setCards,"AllHands|Drill",22
+Ads,7,Best,setCards,"AllHands|Drill|Lotto|Otp",7
+Ads,7,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",20
+Ads,7,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",36
+Ads,7,Best,setCards,"AllHands|Drill|Otp",27
+Ads,7,Best,setCards,"AllHands|Drill|Otp|Birthday",33
+Ads,7,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",30
+Ads,7,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",5
+Ads,7,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",5
+Ads,7,Best,setCards,"AllHands|Otp",9
+Ads,7,Best,setCards,"AllHands|Otp|Birthday",1
+Ads,7,Best,setCards,"Birthday",4
+Ads,7,Best,setCards,"Birthday|Update",4
+Ads,8,Best,buyAssist,"넓은 알림창",255
+Ads,8,Best,buyAssist,"샌드위치",668
+Ads,8,Best,buyAssist,"와일드 알림",589
+Ads,8,Best,buyAssist,"피버 충전",667
+Ads,8,Best,buyEvent,"@모두 공지",90
+Ads,8,Best,buyEvent,"단체 문자",82
+Ads,8,Best,buyEvent,"방해 금지",90
+Ads,8,Best,buyEvent,"생일 축하",90
+Ads,8,Best,buyEvent,"알림훈련",90
+Ads,8,Best,buyEvent,"앱스토어 세일",85
+Ads,8,Best,buyEvent,"업데이트",90
+Ads,8,Best,buyEvent,"인증번호",90
+Ads,8,Best,buyEvent,"펌웨어 업데이트",75
+Ads,8,Best,buyEvent,"행운 알림",62
+Ads,8,Best,buyPro,"그래브",6
+Ads,8,Best,buyPro,"글린츠츠",53
+Ads,8,Best,buyPro,"듀오링구",3
+Ads,8,Best,buyPro,"라잉",4
+Ads,8,Best,buyPro,"라자다다",6
+Ads,8,Best,buyPro,"래딧",49
+Ads,8,Best,buyPro,"링크드아웃",47
+Ads,8,Best,buyPro,"마마고",16
+Ads,8,Best,buyPro,"메롱",11
+Ads,8,Best,buyPro,"메시지",1
+Ads,8,Best,buyPro,"모모모",2
+Ads,8,Best,buyPro,"배다른민족",63
+Ads,8,Best,buyPro,"비고고",44
+Ads,8,Best,buyPro,"설정",1
+Ads,8,Best,buyPro,"쇼피피",8
+Ads,8,Best,buyPro,"스팟티파이",6
+Ads,8,Best,buyPro,"시계",1
+Ads,8,Best,buyPro,"아고다다",5
+Ads,8,Best,buyPro,"아마좀",11
+Ads,8,Best,buyPro,"에어방앤방",1
+Ads,8,Best,buyPro,"와이",5
+Ads,8,Best,buyPro,"위잿",6
+Ads,8,Best,buyPro,"잘로로",4
+Ads,8,Best,buyPro,"잡스트리트",12
+Ads,8,Best,buyPro,"전화",3
+Ads,8,Best,buyPro,"주움",55
+Ads,8,Best,buyPro,"쥬욱스",52
+Ads,8,Best,buyPro,"카메라",2
+Ads,8,Best,buyPro,"컵컷",60
+Ads,8,Best,buyPro,"코코아T",65
+Ads,8,Best,buyPro,"코코아톡",7
+Ads,8,Best,buyPro,"큐글플레이",1
+Ads,8,Best,buyPro,"텔레그림",3
+Ads,8,Best,buyPro,"토스트",57
+Ads,8,Best,buyPro,"트래블로까",56
+Ads,8,Best,buyPro,"틱특",10
+Ads,8,Best,buyPro,"핀트레스트",56
+Ads,8,Best,claimMissions,"",65
+Ads,8,Best,fever,"",521
+Ads,8,Best,setCards,"AllHands|Birthday",7
+Ads,8,Best,setCards,"AllHands|Birthday|Update",2
+Ads,8,Best,setCards,"AllHands|Drill",23
+Ads,8,Best,setCards,"AllHands|Drill|Lotto|Otp",9
+Ads,8,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",21
+Ads,8,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",32
+Ads,8,Best,setCards,"AllHands|Drill|Otp",27
+Ads,8,Best,setCards,"AllHands|Drill|Otp|Birthday",32
+Ads,8,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",20
+Ads,8,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",2
+Ads,8,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",1
+Ads,8,Best,setCards,"AllHands|Otp",9
+Ads,8,Best,setCards,"Birthday",6
+Ads,8,Best,setCards,"Birthday|Update",3
+Pass,1,Best,buyAssist,"넓은 알림창",214
+Pass,1,Best,buyAssist,"샌드위치",567
+Pass,1,Best,buyAssist,"와일드 알림",501
+Pass,1,Best,buyAssist,"피버 충전",560
+Pass,1,Best,buyEvent,"@모두 공지",76
+Pass,1,Best,buyEvent,"단체 문자",70
+Pass,1,Best,buyEvent,"방해 금지",76
+Pass,1,Best,buyEvent,"생일 축하",76
+Pass,1,Best,buyEvent,"알림훈련",76
+Pass,1,Best,buyEvent,"앱스토어 세일",73
+Pass,1,Best,buyEvent,"업데이트",76
+Pass,1,Best,buyEvent,"인증번호",76
+Pass,1,Best,buyEvent,"펌웨어 업데이트",64
+Pass,1,Best,buyEvent,"행운 알림",51
+Pass,1,Best,buyPro,"그래브",5
+Pass,1,Best,buyPro,"글린츠츠",41
+Pass,1,Best,buyPro,"날씨",2
+Pass,1,Best,buyPro,"너튜브",2
+Pass,1,Best,buyPro,"넷플러그",1
+Pass,1,Best,buyPro,"라잉",4
+Pass,1,Best,buyPro,"라자다다",1
+Pass,1,Best,buyPro,"래딧",42
+Pass,1,Best,buyPro,"링크드아웃",38
+Pass,1,Best,buyPro,"마마고",11
+Pass,1,Best,buyPro,"메롱",6
+Pass,1,Best,buyPro,"메시지",2
+Pass,1,Best,buyPro,"모모모",5
+Pass,1,Best,buyPro,"배다른민족",53
+Pass,1,Best,buyPro,"비고고",41
+Pass,1,Best,buyPro,"쇼피피",11
+Pass,1,Best,buyPro,"스팟티파이",4
+Pass,1,Best,buyPro,"시계",1
+Pass,1,Best,buyPro,"아고다다",1
+Pass,1,Best,buyPro,"아마좀",10
+Pass,1,Best,buyPro,"에어방앤방",1
+Pass,1,Best,buyPro,"연락처",2
+Pass,1,Best,buyPro,"와이",4
+Pass,1,Best,buyPro,"위잿",6
+Pass,1,Best,buyPro,"인싸그램",1
+Pass,1,Best,buyPro,"잘로로",2
+Pass,1,Best,buyPro,"잡스트리트",10
+Pass,1,Best,buyPro,"전화",14
+Pass,1,Best,buyPro,"주움",48
+Pass,1,Best,buyPro,"쥬욱스",45
+Pass,1,Best,buyPro,"카메라",1
+Pass,1,Best,buyPro,"컵컷",51
+Pass,1,Best,buyPro,"코코아T",55
+Pass,1,Best,buyPro,"코코아톡",7
+Pass,1,Best,buyPro,"텔레그림",4
+Pass,1,Best,buyPro,"토스트",37
+Pass,1,Best,buyPro,"트래블로까",48
+Pass,1,Best,buyPro,"틱특",7
+Pass,1,Best,buyPro,"핀트레스트",45
+Pass,1,Best,claimMissions,"",60
+Pass,1,Best,fever,"",505
+Pass,1,Best,setCards,"AllHands|Birthday",6
+Pass,1,Best,setCards,"AllHands|Birthday|Update",1
+Pass,1,Best,setCards,"AllHands|Drill",18
+Pass,1,Best,setCards,"AllHands|Drill|Lotto|Otp",10
+Pass,1,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",19
+Pass,1,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",22
+Pass,1,Best,setCards,"AllHands|Drill|Otp",25
+Pass,1,Best,setCards,"AllHands|Drill|Otp|Birthday",31
+Pass,1,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",11
+Pass,1,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",1
+Pass,1,Best,setCards,"AllHands|Otp",3
+Pass,1,Best,setCards,"AllHands|Otp|Birthday",2
+Pass,1,Best,setCards,"Birthday",6
+Pass,1,Best,setCards,"Birthday|Update",3
+Pass,2,Best,buyAssist,"넓은 알림창",238
+Pass,2,Best,buyAssist,"샌드위치",625
+Pass,2,Best,buyAssist,"와일드 알림",548
+Pass,2,Best,buyAssist,"피버 충전",619
+Pass,2,Best,buyEvent,"@모두 공지",84
+Pass,2,Best,buyEvent,"단체 문자",76
+Pass,2,Best,buyEvent,"방해 금지",84
+Pass,2,Best,buyEvent,"생일 축하",84
+Pass,2,Best,buyEvent,"알림훈련",84
+Pass,2,Best,buyEvent,"앱스토어 세일",81
+Pass,2,Best,buyEvent,"업데이트",84
+Pass,2,Best,buyEvent,"인증번호",84
+Pass,2,Best,buyEvent,"펌웨어 업데이트",71
+Pass,2,Best,buyEvent,"행운 알림",55
+Pass,2,Best,buyPro,"그래브",11
+Pass,2,Best,buyPro,"글린츠츠",41
+Pass,2,Best,buyPro,"너튜브",1
+Pass,2,Best,buyPro,"넷플러그",2
+Pass,2,Best,buyPro,"듀오링구",2
+Pass,2,Best,buyPro,"라잉",8
+Pass,2,Best,buyPro,"라자다다",7
+Pass,2,Best,buyPro,"래딧",41
+Pass,2,Best,buyPro,"링크드아웃",38
+Pass,2,Best,buyPro,"마마고",19
+Pass,2,Best,buyPro,"메롱",6
+Pass,2,Best,buyPro,"메시지",3
+Pass,2,Best,buyPro,"메이버",3
+Pass,2,Best,buyPro,"모모모",2
+Pass,2,Best,buyPro,"배다른민족",54
+Pass,2,Best,buyPro,"비고고",42
+Pass,2,Best,buyPro,"설정",2
+Pass,2,Best,buyPro,"쇼피피",12
+Pass,2,Best,buyPro,"스팟티파이",9
+Pass,2,Best,buyPro,"아마좀",12
+Pass,2,Best,buyPro,"에어방앤방",3
+Pass,2,Best,buyPro,"연락처",2
+Pass,2,Best,buyPro,"와이",9
+Pass,2,Best,buyPro,"위잿",11
+Pass,2,Best,buyPro,"인싸그램",1
+Pass,2,Best,buyPro,"잘로로",2
+Pass,2,Best,buyPro,"잡스트리트",13
+Pass,2,Best,buyPro,"전화",11
+Pass,2,Best,buyPro,"주움",46
+Pass,2,Best,buyPro,"쥬욱스",46
+Pass,2,Best,buyPro,"카메라",1
+Pass,2,Best,buyPro,"컵컷",55
+Pass,2,Best,buyPro,"코코아T",55
+Pass,2,Best,buyPro,"코코아톡",12
+Pass,2,Best,buyPro,"큐글플레이",1
+Pass,2,Best,buyPro,"텔레그림",5
+Pass,2,Best,buyPro,"토스트",35
+Pass,2,Best,buyPro,"트래블로까",47
+Pass,2,Best,buyPro,"틱특",12
+Pass,2,Best,buyPro,"핀트레스트",45
+Pass,2,Best,claimMissions,"",70
+Pass,2,Best,fever,"",510
+Pass,2,Best,setCards,"AllHands|Birthday",9
+Pass,2,Best,setCards,"AllHands|Birthday|Update",1
+Pass,2,Best,setCards,"AllHands|Drill",18
+Pass,2,Best,setCards,"AllHands|Drill|Lotto|Otp",8
+Pass,2,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",20
+Pass,2,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",27
+Pass,2,Best,setCards,"AllHands|Drill|Otp",27
+Pass,2,Best,setCards,"AllHands|Drill|Otp|Birthday",29
+Pass,2,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",13
+Pass,2,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",1
+Pass,2,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",1
+Pass,2,Best,setCards,"AllHands|Otp",8
+Pass,2,Best,setCards,"AllHands|Otp|Birthday",2
+Pass,2,Best,setCards,"Birthday",6
+Pass,2,Best,setCards,"Birthday|Update",1
+Pass,3,Best,buyAssist,"넓은 알림창",248
+Pass,3,Best,buyAssist,"샌드위치",650
+Pass,3,Best,buyAssist,"와일드 알림",585
+Pass,3,Best,buyAssist,"피버 충전",650
+Pass,3,Best,buyEvent,"@모두 공지",87
+Pass,3,Best,buyEvent,"단체 문자",80
+Pass,3,Best,buyEvent,"방해 금지",87
+Pass,3,Best,buyEvent,"생일 축하",87
+Pass,3,Best,buyEvent,"알림훈련",87
+Pass,3,Best,buyEvent,"앱스토어 세일",84
+Pass,3,Best,buyEvent,"업데이트",87
+Pass,3,Best,buyEvent,"인증번호",87
+Pass,3,Best,buyEvent,"펌웨어 업데이트",75
+Pass,3,Best,buyEvent,"행운 알림",62
+Pass,3,Best,buyPro,"그래브",10
+Pass,3,Best,buyPro,"글린츠츠",56
+Pass,3,Best,buyPro,"너튜브",3
+Pass,3,Best,buyPro,"넷플러그",3
+Pass,3,Best,buyPro,"듀오링구",1
+Pass,3,Best,buyPro,"라잉",9
+Pass,3,Best,buyPro,"라자다다",3
+Pass,3,Best,buyPro,"래딧",46
+Pass,3,Best,buyPro,"링크드아웃",43
+Pass,3,Best,buyPro,"마마고",17
+Pass,3,Best,buyPro,"메롱",6
+Pass,3,Best,buyPro,"메모",1
+Pass,3,Best,buyPro,"메이버",10
+Pass,3,Best,buyPro,"모모모",4
+Pass,3,Best,buyPro,"배다른민족",59
+Pass,3,Best,buyPro,"비고고",44
+Pass,3,Best,buyPro,"설정",1
+Pass,3,Best,buyPro,"쇼피피",11
+Pass,3,Best,buyPro,"스팟티파이",10
+Pass,3,Best,buyPro,"시계",1
+Pass,3,Best,buyPro,"아마좀",13
+Pass,3,Best,buyPro,"에어방앤방",2
+Pass,3,Best,buyPro,"연락처",2
+Pass,3,Best,buyPro,"와이",7
+Pass,3,Best,buyPro,"위잿",11
+Pass,3,Best,buyPro,"인싸그램",1
+Pass,3,Best,buyPro,"잘로로",3
+Pass,3,Best,buyPro,"잡스트리트",16
+Pass,3,Best,buyPro,"전화",6
+Pass,3,Best,buyPro,"주움",54
+Pass,3,Best,buyPro,"쥐메일",1
+Pass,3,Best,buyPro,"쥬욱스",50
+Pass,3,Best,buyPro,"카메라",1
+Pass,3,Best,buyPro,"컵컷",58
+Pass,3,Best,buyPro,"코코아T",60
+Pass,3,Best,buyPro,"코코아톡",11
+Pass,3,Best,buyPro,"텔레그림",6
+Pass,3,Best,buyPro,"토스트",50
+Pass,3,Best,buyPro,"트래블로까",51
+Pass,3,Best,buyPro,"틱특",11
+Pass,3,Best,buyPro,"핀트레스트",51
+Pass,3,Best,claimMissions,"",66
+Pass,3,Best,fever,"",532
+Pass,3,Best,setCards,"AllHands|Birthday",5
+Pass,3,Best,setCards,"AllHands|Birthday|Update",3
+Pass,3,Best,setCards,"AllHands|Drill",18
+Pass,3,Best,setCards,"AllHands|Drill|Lotto|Otp",11
+Pass,3,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",18
+Pass,3,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",33
+Pass,3,Best,setCards,"AllHands|Drill|Otp",27
+Pass,3,Best,setCards,"AllHands|Drill|Otp|Birthday",30
+Pass,3,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",13
+Pass,3,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",4
+Pass,3,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",1
+Pass,3,Best,setCards,"AllHands|Otp",7
+Pass,3,Best,setCards,"AllHands|Otp|Birthday",1
+Pass,3,Best,setCards,"Birthday",7
+Pass,3,Best,setCards,"Birthday|Update",1
+Pass,4,Best,buyAssist,"넓은 알림창",230
+Pass,4,Best,buyAssist,"샌드위치",613
+Pass,4,Best,buyAssist,"와일드 알림",533
+Pass,4,Best,buyAssist,"피버 충전",602
+Pass,4,Best,buyEvent,"@모두 공지",82
+Pass,4,Best,buyEvent,"단체 문자",74
+Pass,4,Best,buyEvent,"방해 금지",82
+Pass,4,Best,buyEvent,"생일 축하",82
+Pass,4,Best,buyEvent,"알림훈련",82
+Pass,4,Best,buyEvent,"앱스토어 세일",80
+Pass,4,Best,buyEvent,"업데이트",82
+Pass,4,Best,buyEvent,"인증번호",82
+Pass,4,Best,buyEvent,"펌웨어 업데이트",67
+Pass,4,Best,buyEvent,"행운 알림",55
+Pass,4,Best,buyPro,"갤러리",1
+Pass,4,Best,buyPro,"그래브",8
+Pass,4,Best,buyPro,"글린츠츠",46
+Pass,4,Best,buyPro,"너튜브",1
+Pass,4,Best,buyPro,"넷플러그",4
+Pass,4,Best,buyPro,"듀오링구",2
+Pass,4,Best,buyPro,"라잉",6
+Pass,4,Best,buyPro,"라자다다",3
+Pass,4,Best,buyPro,"래딧",44
+Pass,4,Best,buyPro,"링크드아웃",42
+Pass,4,Best,buyPro,"마마고",15
+Pass,4,Best,buyPro,"메롱",5
+Pass,4,Best,buyPro,"메모",1
+Pass,4,Best,buyPro,"메이버",1
+Pass,4,Best,buyPro,"모모모",3
+Pass,4,Best,buyPro,"배다른민족",57
+Pass,4,Best,buyPro,"비고고",42
+Pass,4,Best,buyPro,"쇼피피",9
+Pass,4,Best,buyPro,"스팟티파이",8
+Pass,4,Best,buyPro,"시계",3
+Pass,4,Best,buyPro,"아마좀",10
+Pass,4,Best,buyPro,"에어방앤방",3
+Pass,4,Best,buyPro,"연락처",2
+Pass,4,Best,buyPro,"와이",5
+Pass,4,Best,buyPro,"위잿",6
+Pass,4,Best,buyPro,"인싸그램",1
+Pass,4,Best,buyPro,"잘로로",1
+Pass,4,Best,buyPro,"잡스트리트",9
+Pass,4,Best,buyPro,"전화",13
+Pass,4,Best,buyPro,"주움",49
+Pass,4,Best,buyPro,"쥬욱스",45
+Pass,4,Best,buyPro,"카메라",1
+Pass,4,Best,buyPro,"컵컷",52
+Pass,4,Best,buyPro,"코코아T",57
+Pass,4,Best,buyPro,"코코아톡",9
+Pass,4,Best,buyPro,"큐글플레이",1
+Pass,4,Best,buyPro,"텔레그림",3
+Pass,4,Best,buyPro,"토스트",40
+Pass,4,Best,buyPro,"트래블로까",49
+Pass,4,Best,buyPro,"틱특",8
+Pass,4,Best,buyPro,"핀트레스트",46
+Pass,4,Best,claimMissions,"",61
+Pass,4,Best,fever,"",517
+Pass,4,Best,setCards,"AllHands|Birthday",8
+Pass,4,Best,setCards,"AllHands|Birthday|Update",3
+Pass,4,Best,setCards,"AllHands|Drill",20
+Pass,4,Best,setCards,"AllHands|Drill|Lotto|Otp",8
+Pass,4,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",18
+Pass,4,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",29
+Pass,4,Best,setCards,"AllHands|Drill|Otp",25
+Pass,4,Best,setCards,"AllHands|Drill|Otp|Birthday",31
+Pass,4,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",20
+Pass,4,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",4
+Pass,4,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",2
+Pass,4,Best,setCards,"AllHands|Otp",6
+Pass,4,Best,setCards,"Birthday",7
+Pass,4,Best,setCards,"Birthday|Update",3
+Pass,5,Best,buyAssist,"넓은 알림창",211
+Pass,5,Best,buyAssist,"샌드위치",560
+Pass,5,Best,buyAssist,"와일드 알림",491
+Pass,5,Best,buyAssist,"피버 충전",555
+Pass,5,Best,buyEvent,"@모두 공지",75
+Pass,5,Best,buyEvent,"단체 문자",67
+Pass,5,Best,buyEvent,"방해 금지",75
+Pass,5,Best,buyEvent,"생일 축하",75
+Pass,5,Best,buyEvent,"알림훈련",75
+Pass,5,Best,buyEvent,"앱스토어 세일",73
+Pass,5,Best,buyEvent,"업데이트",75
+Pass,5,Best,buyEvent,"인증번호",75
+Pass,5,Best,buyEvent,"펌웨어 업데이트",62
+Pass,5,Best,buyEvent,"행운 알림",50
+Pass,5,Best,buyPro,"갤러리",1
+Pass,5,Best,buyPro,"그래브",7
+Pass,5,Best,buyPro,"글린츠츠",37
+Pass,5,Best,buyPro,"너튜브",2
+Pass,5,Best,buyPro,"넷플러그",2
+Pass,5,Best,buyPro,"듀오링구",2
+Pass,5,Best,buyPro,"라잉",4
+Pass,5,Best,buyPro,"라자다다",3
+Pass,5,Best,buyPro,"래딧",40
+Pass,5,Best,buyPro,"링크드아웃",37
+Pass,5,Best,buyPro,"마마고",11
+Pass,5,Best,buyPro,"메롱",2
+Pass,5,Best,buyPro,"메시지",3
+Pass,5,Best,buyPro,"메이버",2
+Pass,5,Best,buyPro,"모모모",5
+Pass,5,Best,buyPro,"배다른민족",52
+Pass,5,Best,buyPro,"비고고",40
+Pass,5,Best,buyPro,"설정",1
+Pass,5,Best,buyPro,"쇼피피",12
+Pass,5,Best,buyPro,"스팟티파이",6
+Pass,5,Best,buyPro,"시계",1
+Pass,5,Best,buyPro,"아마좀",10
+Pass,5,Best,buyPro,"에어방앤방",2
+Pass,5,Best,buyPro,"연락처",1
+Pass,5,Best,buyPro,"와이",5
+Pass,5,Best,buyPro,"위잿",6
+Pass,5,Best,buyPro,"인싸그램",1
+Pass,5,Best,buyPro,"잘로로",2
+Pass,5,Best,buyPro,"잡스트리트",11
+Pass,5,Best,buyPro,"전화",15
+Pass,5,Best,buyPro,"주움",44
+Pass,5,Best,buyPro,"쥬욱스",44
+Pass,5,Best,buyPro,"카메라",2
+Pass,5,Best,buyPro,"컵컷",49
+Pass,5,Best,buyPro,"코코아T",52
+Pass,5,Best,buyPro,"코코아톡",7
+Pass,5,Best,buyPro,"큐글플레이",1
+Pass,5,Best,buyPro,"텔레그림",2
+Pass,5,Best,buyPro,"토스트",36
+Pass,5,Best,buyPro,"트래블로까",44
+Pass,5,Best,buyPro,"틱특",9
+Pass,5,Best,buyPro,"핀트레스트",41
+Pass,5,Best,claimMissions,"",61
+Pass,5,Best,fever,"",523
+Pass,5,Best,setCards,"AllHands|Birthday",8
+Pass,5,Best,setCards,"AllHands|Birthday|Update",2
+Pass,5,Best,setCards,"AllHands|Drill",18
+Pass,5,Best,setCards,"AllHands|Drill|Lotto|Otp",9
+Pass,5,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",17
+Pass,5,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",24
+Pass,5,Best,setCards,"AllHands|Drill|Otp",25
+Pass,5,Best,setCards,"AllHands|Drill|Otp|Birthday",27
+Pass,5,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",9
+Pass,5,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",1
+Pass,5,Best,setCards,"AllHands|Otp",7
+Pass,5,Best,setCards,"Birthday",7
+Pass,5,Best,setCards,"Birthday|Update",1
+Pass,6,Best,buyAssist,"넓은 알림창",221
+Pass,6,Best,buyAssist,"샌드위치",586
+Pass,6,Best,buyAssist,"와일드 알림",517
+Pass,6,Best,buyAssist,"피버 충전",582
+Pass,6,Best,buyEvent,"@모두 공지",78
+Pass,6,Best,buyEvent,"단체 문자",71
+Pass,6,Best,buyEvent,"방해 금지",78
+Pass,6,Best,buyEvent,"생일 축하",78
+Pass,6,Best,buyEvent,"알림훈련",78
+Pass,6,Best,buyEvent,"앱스토어 세일",76
+Pass,6,Best,buyEvent,"업데이트",78
+Pass,6,Best,buyEvent,"인증번호",78
+Pass,6,Best,buyEvent,"펌웨어 업데이트",67
+Pass,6,Best,buyEvent,"행운 알림",53
+Pass,6,Best,buyPro,"갤러리",1
+Pass,6,Best,buyPro,"그래브",5
+Pass,6,Best,buyPro,"글린츠츠",45
+Pass,6,Best,buyPro,"날씨",2
+Pass,6,Best,buyPro,"너튜브",2
+Pass,6,Best,buyPro,"넷플러그",2
+Pass,6,Best,buyPro,"듀오링구",2
+Pass,6,Best,buyPro,"라잉",4
+Pass,6,Best,buyPro,"라자다다",2
+Pass,6,Best,buyPro,"래딧",43
+Pass,6,Best,buyPro,"링크드아웃",42
+Pass,6,Best,buyPro,"마마고",20
+Pass,6,Best,buyPro,"메롱",4
+Pass,6,Best,buyPro,"메시지",3
+Pass,6,Best,buyPro,"메이버",4
+Pass,6,Best,buyPro,"모모모",2
+Pass,6,Best,buyPro,"배다른민족",55
+Pass,6,Best,buyPro,"비고고",48
+Pass,6,Best,buyPro,"설정",1
+Pass,6,Best,buyPro,"쇼피피",9
+Pass,6,Best,buyPro,"스팟티파이",5
+Pass,6,Best,buyPro,"아마좀",10
+Pass,6,Best,buyPro,"에어방앤방",2
+Pass,6,Best,buyPro,"연락처",1
+Pass,6,Best,buyPro,"와이",6
+Pass,6,Best,buyPro,"위잿",4
+Pass,6,Best,buyPro,"잘로로",4
+Pass,6,Best,buyPro,"잡스트리트",12
+Pass,6,Best,buyPro,"전화",12
+Pass,6,Best,buyPro,"주움",51
+Pass,6,Best,buyPro,"쥬욱스",48
+Pass,6,Best,buyPro,"카메라",1
+Pass,6,Best,buyPro,"컵컷",53
+Pass,6,Best,buyPro,"코코아T",58
+Pass,6,Best,buyPro,"코코아톡",7
+Pass,6,Best,buyPro,"텔레그림",2
+Pass,6,Best,buyPro,"토스트",35
+Pass,6,Best,buyPro,"트래블로까",49
+Pass,6,Best,buyPro,"틱특",6
+Pass,6,Best,buyPro,"핀트레스트",46
+Pass,6,Best,claimMissions,"",66
+Pass,6,Best,fever,"",521
+Pass,6,Best,setCards,"AllHands|Birthday",6
+Pass,6,Best,setCards,"AllHands|Birthday|Update",2
+Pass,6,Best,setCards,"AllHands|Drill",18
+Pass,6,Best,setCards,"AllHands|Drill|Lotto|Otp",10
+Pass,6,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",18
+Pass,6,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",25
+Pass,6,Best,setCards,"AllHands|Drill|Otp",26
+Pass,6,Best,setCards,"AllHands|Drill|Otp|Birthday",29
+Pass,6,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",11
+Pass,6,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",2
+Pass,6,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",1
+Pass,6,Best,setCards,"AllHands|Otp",7
+Pass,6,Best,setCards,"AllHands|Otp|Birthday",1
+Pass,6,Best,setCards,"Birthday",8
+Pass,7,Best,buyAssist,"넓은 알림창",215
+Pass,7,Best,buyAssist,"샌드위치",571
+Pass,7,Best,buyAssist,"와일드 알림",502
+Pass,7,Best,buyAssist,"피버 충전",571
+Pass,7,Best,buyEvent,"@모두 공지",76
+Pass,7,Best,buyEvent,"단체 문자",70
+Pass,7,Best,buyEvent,"방해 금지",76
+Pass,7,Best,buyEvent,"생일 축하",76
+Pass,7,Best,buyEvent,"알림훈련",76
+Pass,7,Best,buyEvent,"앱스토어 세일",74
+Pass,7,Best,buyEvent,"업데이트",76
+Pass,7,Best,buyEvent,"인증번호",76
+Pass,7,Best,buyEvent,"펌웨어 업데이트",64
+Pass,7,Best,buyEvent,"행운 알림",53
+Pass,7,Best,buyPro,"갤러리",1
+Pass,7,Best,buyPro,"그래브",8
+Pass,7,Best,buyPro,"글린츠츠",34
+Pass,7,Best,buyPro,"날씨",1
+Pass,7,Best,buyPro,"너튜브",3
+Pass,7,Best,buyPro,"넷플러그",2
+Pass,7,Best,buyPro,"듀오링구",1
+Pass,7,Best,buyPro,"라잉",8
+Pass,7,Best,buyPro,"라자다다",5
+Pass,7,Best,buyPro,"래딧",40
+Pass,7,Best,buyPro,"링크드아웃",40
+Pass,7,Best,buyPro,"마마고",11
+Pass,7,Best,buyPro,"메롱",4
+Pass,7,Best,buyPro,"메시지",2
+Pass,7,Best,buyPro,"모모모",3
+Pass,7,Best,buyPro,"배다른민족",53
+Pass,7,Best,buyPro,"비고고",40
+Pass,7,Best,buyPro,"쇼피피",13
+Pass,7,Best,buyPro,"스팟티파이",7
+Pass,7,Best,buyPro,"시계",3
+Pass,7,Best,buyPro,"아마좀",13
+Pass,7,Best,buyPro,"에어방앤방",1
+Pass,7,Best,buyPro,"연락처",2
+Pass,7,Best,buyPro,"와이",6
+Pass,7,Best,buyPro,"위잿",7
+Pass,7,Best,buyPro,"잘로로",2
+Pass,7,Best,buyPro,"잡스트리트",10
+Pass,7,Best,buyPro,"전화",11
+Pass,7,Best,buyPro,"주움",46
+Pass,7,Best,buyPro,"쥬욱스",43
+Pass,7,Best,buyPro,"카메라",1
+Pass,7,Best,buyPro,"컵컷",51
+Pass,7,Best,buyPro,"코코아T",52
+Pass,7,Best,buyPro,"코코아톡",9
+Pass,7,Best,buyPro,"텔레그림",4
+Pass,7,Best,buyPro,"토스트",35
+Pass,7,Best,buyPro,"트래블로까",46
+Pass,7,Best,buyPro,"틱특",8
+Pass,7,Best,buyPro,"핀트레스트",47
+Pass,7,Best,claimMissions,"",66
+Pass,7,Best,fever,"",506
+Pass,7,Best,setCards,"AllHands|Birthday",7
+Pass,7,Best,setCards,"AllHands|Drill",17
+Pass,7,Best,setCards,"AllHands|Drill|Lotto|Otp",10
+Pass,7,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",21
+Pass,7,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",22
+Pass,7,Best,setCards,"AllHands|Drill|Otp",24
+Pass,7,Best,setCards,"AllHands|Drill|Otp|Birthday",30
+Pass,7,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",7
+Pass,7,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",1
+Pass,7,Best,setCards,"AllHands|Otp",7
+Pass,7,Best,setCards,"AllHands|Otp|Birthday",1
+Pass,7,Best,setCards,"Birthday",7
+Pass,7,Best,setCards,"Birthday|Update",1
+Pass,8,Best,buyAssist,"넓은 알림창",217
+Pass,8,Best,buyAssist,"샌드위치",576
+Pass,8,Best,buyAssist,"와일드 알림",502
+Pass,8,Best,buyAssist,"피버 충전",569
+Pass,8,Best,buyEvent,"@모두 공지",77
+Pass,8,Best,buyEvent,"단체 문자",70
+Pass,8,Best,buyEvent,"방해 금지",77
+Pass,8,Best,buyEvent,"생일 축하",77
+Pass,8,Best,buyEvent,"알림훈련",77
+Pass,8,Best,buyEvent,"앱스토어 세일",75
+Pass,8,Best,buyEvent,"업데이트",77
+Pass,8,Best,buyEvent,"인증번호",77
+Pass,8,Best,buyEvent,"펌웨어 업데이트",63
+Pass,8,Best,buyEvent,"행운 알림",52
+Pass,8,Best,buyPro,"갤러리",1
+Pass,8,Best,buyPro,"그래브",8
+Pass,8,Best,buyPro,"글린츠츠",42
+Pass,8,Best,buyPro,"날씨",1
+Pass,8,Best,buyPro,"넷플러그",1
+Pass,8,Best,buyPro,"듀오링구",2
+Pass,8,Best,buyPro,"라잉",3
+Pass,8,Best,buyPro,"라자다다",2
+Pass,8,Best,buyPro,"래딧",42
+Pass,8,Best,buyPro,"링크드아웃",40
+Pass,8,Best,buyPro,"마마고",13
+Pass,8,Best,buyPro,"메롱",3
+Pass,8,Best,buyPro,"메시지",1
+Pass,8,Best,buyPro,"메이버",2
+Pass,8,Best,buyPro,"모모모",4
+Pass,8,Best,buyPro,"배다른민족",53
+Pass,8,Best,buyPro,"비고고",39
+Pass,8,Best,buyPro,"설정",1
+Pass,8,Best,buyPro,"쇼피피",9
+Pass,8,Best,buyPro,"스팟티파이",7
+Pass,8,Best,buyPro,"시계",1
+Pass,8,Best,buyPro,"아마좀",8
+Pass,8,Best,buyPro,"에어방앤방",3
+Pass,8,Best,buyPro,"와이",5
+Pass,8,Best,buyPro,"위잿",6
+Pass,8,Best,buyPro,"잘로로",4
+Pass,8,Best,buyPro,"잡스트리트",9
+Pass,8,Best,buyPro,"전화",11
+Pass,8,Best,buyPro,"주움",46
+Pass,8,Best,buyPro,"쥬욱스",43
+Pass,8,Best,buyPro,"카메라",1
+Pass,8,Best,buyPro,"컵컷",54
+Pass,8,Best,buyPro,"코코아T",53
+Pass,8,Best,buyPro,"코코아톡",8
+Pass,8,Best,buyPro,"큐글플레이",1
+Pass,8,Best,buyPro,"텔레그림",3
+Pass,8,Best,buyPro,"토스트",39
+Pass,8,Best,buyPro,"트래블로까",48
+Pass,8,Best,buyPro,"틱특",8
+Pass,8,Best,buyPro,"핀트레스트",42
+Pass,8,Best,claimMissions,"",62
+Pass,8,Best,fever,"",519
+Pass,8,Best,setCards,"AllHands|Birthday",8
+Pass,8,Best,setCards,"AllHands|Birthday|Update",1
+Pass,8,Best,setCards,"AllHands|Drill",19
+Pass,8,Best,setCards,"AllHands|Drill|Lotto|Otp",11
+Pass,8,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",18
+Pass,8,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",23
+Pass,8,Best,setCards,"AllHands|Drill|Otp",26
+Pass,8,Best,setCards,"AllHands|Drill|Otp|Birthday",29
+Pass,8,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",10
+Pass,8,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware|GroupText",2
+Pass,8,Best,setCards,"AllHands|Drill|Otp|Birthday|GroupText",1
+Pass,8,Best,setCards,"AllHands|Otp",8
+Pass,8,Best,setCards,"AllHands|Otp|Birthday",2
+Pass,8,Best,setCards,"Birthday",6
+Pass,8,Best,setCards,"Birthday|Update",3
+Spend30,1,Best,buyAssist,"넓은 알림창",193
+Spend30,1,Best,buyAssist,"샌드위치",502
+Spend30,1,Best,buyAssist,"와일드 알림",445
+Spend30,1,Best,buyAssist,"피버 충전",501
+Spend30,1,Best,buyEvent,"@모두 공지",68
+Spend30,1,Best,buyEvent,"단체 문자",62
+Spend30,1,Best,buyEvent,"방해 금지",68
+Spend30,1,Best,buyEvent,"생일 축하",68
+Spend30,1,Best,buyEvent,"알림훈련",68
+Spend30,1,Best,buyEvent,"앱스토어 세일",66
+Spend30,1,Best,buyEvent,"업데이트",68
+Spend30,1,Best,buyEvent,"인증번호",68
+Spend30,1,Best,buyEvent,"펌웨어 업데이트",58
+Spend30,1,Best,buyEvent,"행운 알림",45
+Spend30,1,Best,buyPro,"그래브",13
+Spend30,1,Best,buyPro,"글린츠츠",34
+Spend30,1,Best,buyPro,"날씨",2
+Spend30,1,Best,buyPro,"너튜브",2
+Spend30,1,Best,buyPro,"듀오링구",1
+Spend30,1,Best,buyPro,"라잉",12
+Spend30,1,Best,buyPro,"라자다다",10
+Spend30,1,Best,buyPro,"래딧",30
+Spend30,1,Best,buyPro,"링크드아웃",27
+Spend30,1,Best,buyPro,"마마고",6
+Spend30,1,Best,buyPro,"메롱",6
+Spend30,1,Best,buyPro,"메시지",2
+Spend30,1,Best,buyPro,"메이버",1
+Spend30,1,Best,buyPro,"모모모",1
+Spend30,1,Best,buyPro,"배다른민족",37
+Spend30,1,Best,buyPro,"비고고",30
+Spend30,1,Best,buyPro,"쇼피피",14
+Spend30,1,Best,buyPro,"스팟티파이",13
+Spend30,1,Best,buyPro,"시계",1
+Spend30,1,Best,buyPro,"아고다다",2
+Spend30,1,Best,buyPro,"아마좀",15
+Spend30,1,Best,buyPro,"에어방앤방",1
+Spend30,1,Best,buyPro,"연락처",1
+Spend30,1,Best,buyPro,"와이",13
+Spend30,1,Best,buyPro,"우바",1
+Spend30,1,Best,buyPro,"위잿",12
+Spend30,1,Best,buyPro,"잘로로",3
+Spend30,1,Best,buyPro,"잡스트리트",16
+Spend30,1,Best,buyPro,"전화",4
+Spend30,1,Best,buyPro,"주움",31
+Spend30,1,Best,buyPro,"쥬욱스",29
+Spend30,1,Best,buyPro,"컵컷",37
+Spend30,1,Best,buyPro,"코코아T",38
+Spend30,1,Best,buyPro,"코코아톡",13
+Spend30,1,Best,buyPro,"큐글플레이",1
+Spend30,1,Best,buyPro,"텔레그림",8
+Spend30,1,Best,buyPro,"토스트",33
+Spend30,1,Best,buyPro,"트래블로까",32
+Spend30,1,Best,buyPro,"틱특",13
+Spend30,1,Best,buyPro,"핀트레스트",34
+Spend30,1,Best,claimMissions,"",59
+Spend30,1,Best,fever,"",521
+Spend30,1,Best,setCards,"AllHands|Birthday",7
+Spend30,1,Best,setCards,"AllHands|Drill",15
+Spend30,1,Best,setCards,"AllHands|Drill|Lotto|Otp",9
+Spend30,1,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",16
+Spend30,1,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",20
+Spend30,1,Best,setCards,"AllHands|Drill|Otp",23
+Spend30,1,Best,setCards,"AllHands|Drill|Otp|Birthday",24
+Spend30,1,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",6
+Spend30,1,Best,setCards,"AllHands|Otp",5
+Spend30,1,Best,setCards,"Birthday",5
+Spend30,1,Best,setCards,"Birthday|Update",2
+Spend30,2,Best,buyAssist,"넓은 알림창",156
+Spend30,2,Best,buyAssist,"샌드위치",417
+Spend30,2,Best,buyAssist,"와일드 알림",362
+Spend30,2,Best,buyAssist,"피버 충전",409
+Spend30,2,Best,buyEvent,"@모두 공지",56
+Spend30,2,Best,buyEvent,"단체 문자",50
+Spend30,2,Best,buyEvent,"방해 금지",56
+Spend30,2,Best,buyEvent,"생일 축하",56
+Spend30,2,Best,buyEvent,"알림훈련",56
+Spend30,2,Best,buyEvent,"앱스토어 세일",54
+Spend30,2,Best,buyEvent,"업데이트",56
+Spend30,2,Best,buyEvent,"인증번호",56
+Spend30,2,Best,buyEvent,"펌웨어 업데이트",46
+Spend30,2,Best,buyEvent,"행운 알림",35
+Spend30,2,Best,buyPro,"그래브",8
+Spend30,2,Best,buyPro,"글린츠츠",30
+Spend30,2,Best,buyPro,"너튜브",1
+Spend30,2,Best,buyPro,"넷플러그",4
+Spend30,2,Best,buyPro,"듀오링구",2
+Spend30,2,Best,buyPro,"라잉",5
+Spend30,2,Best,buyPro,"라자다다",1
+Spend30,2,Best,buyPro,"래딧",28
+Spend30,2,Best,buyPro,"링크드아웃",26
+Spend30,2,Best,buyPro,"마마고",6
+Spend30,2,Best,buyPro,"메롱",5
+Spend30,2,Best,buyPro,"메시지",2
+Spend30,2,Best,buyPro,"메이버",3
+Spend30,2,Best,buyPro,"모모모",3
+Spend30,2,Best,buyPro,"배다른민족",33
+Spend30,2,Best,buyPro,"비고고",27
+Spend30,2,Best,buyPro,"설정",1
+Spend30,2,Best,buyPro,"쇼피피",10
+Spend30,2,Best,buyPro,"스팟티파이",6
+Spend30,2,Best,buyPro,"아마좀",10
+Spend30,2,Best,buyPro,"에어방앤방",2
+Spend30,2,Best,buyPro,"연락처",2
+Spend30,2,Best,buyPro,"와이",6
+Spend30,2,Best,buyPro,"위잿",4
+Spend30,2,Best,buyPro,"인싸그램",1
+Spend30,2,Best,buyPro,"잘로로",2
+Spend30,2,Best,buyPro,"잡스트리트",11
+Spend30,2,Best,buyPro,"전화",5
+Spend30,2,Best,buyPro,"주움",27
+Spend30,2,Best,buyPro,"쥐메일",1
+Spend30,2,Best,buyPro,"쥬욱스",29
+Spend30,2,Best,buyPro,"카메라",2
+Spend30,2,Best,buyPro,"컵컷",32
+Spend30,2,Best,buyPro,"코코아T",34
+Spend30,2,Best,buyPro,"코코아톡",8
+Spend30,2,Best,buyPro,"큐글플레이",1
+Spend30,2,Best,buyPro,"텔레그림",5
+Spend30,2,Best,buyPro,"토스트",25
+Spend30,2,Best,buyPro,"트래블로까",29
+Spend30,2,Best,buyPro,"틱특",9
+Spend30,2,Best,buyPro,"핀트레스트",28
+Spend30,2,Best,claimMissions,"",56
+Spend30,2,Best,fever,"",500
+Spend30,2,Best,setCards,"AllHands|Birthday",8
+Spend30,2,Best,setCards,"AllHands|Drill",13
+Spend30,2,Best,setCards,"AllHands|Drill|Lotto|Otp",8
+Spend30,2,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",18
+Spend30,2,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",9
+Spend30,2,Best,setCards,"AllHands|Drill|Otp",20
+Spend30,2,Best,setCards,"AllHands|Drill|Otp|Birthday",24
+Spend30,2,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",6
+Spend30,2,Best,setCards,"AllHands|Otp",3
+Spend30,2,Best,setCards,"Birthday",6
+Spend30,3,Best,buyAssist,"넓은 알림창",177
+Spend30,3,Best,buyAssist,"샌드위치",472
+Spend30,3,Best,buyAssist,"와일드 알림",417
+Spend30,3,Best,buyAssist,"피버 충전",465
+Spend30,3,Best,buyEvent,"@모두 공지",64
+Spend30,3,Best,buyEvent,"단체 문자",60
+Spend30,3,Best,buyEvent,"방해 금지",64
+Spend30,3,Best,buyEvent,"생일 축하",64
+Spend30,3,Best,buyEvent,"알림훈련",64
+Spend30,3,Best,buyEvent,"앱스토어 세일",61
+Spend30,3,Best,buyEvent,"업데이트",64
+Spend30,3,Best,buyEvent,"인증번호",64
+Spend30,3,Best,buyEvent,"펌웨어 업데이트",52
+Spend30,3,Best,buyEvent,"행운 알림",41
+Spend30,3,Best,buyPro,"갤러리",1
+Spend30,3,Best,buyPro,"그래브",10
+Spend30,3,Best,buyPro,"글린츠츠",33
+Spend30,3,Best,buyPro,"날씨",1
+Spend30,3,Best,buyPro,"너튜브",3
+Spend30,3,Best,buyPro,"넷플러그",3
+Spend30,3,Best,buyPro,"듀오링구",1
+Spend30,3,Best,buyPro,"라잉",8
+Spend30,3,Best,buyPro,"라자다다",7
+Spend30,3,Best,buyPro,"래딧",25
+Spend30,3,Best,buyPro,"링크드아웃",25
+Spend30,3,Best,buyPro,"마마고",6
+Spend30,3,Best,buyPro,"메롱",5
+Spend30,3,Best,buyPro,"메시지",1
+Spend30,3,Best,buyPro,"모모모",4
+Spend30,3,Best,buyPro,"배다른민족",37
+Spend30,3,Best,buyPro,"비고고",33
+Spend30,3,Best,buyPro,"설정",1
+Spend30,3,Best,buyPro,"쇼피피",11
+Spend30,3,Best,buyPro,"스팟티파이",10
+Spend30,3,Best,buyPro,"시계",3
+Spend30,3,Best,buyPro,"아마좀",13
+Spend30,3,Best,buyPro,"와이",10
+Spend30,3,Best,buyPro,"위잿",9
+Spend30,3,Best,buyPro,"인싸그램",1
+Spend30,3,Best,buyPro,"잘로로",1
+Spend30,3,Best,buyPro,"잡스트리트",14
+Spend30,3,Best,buyPro,"전화",2
+Spend30,3,Best,buyPro,"주움",31
+Spend30,3,Best,buyPro,"쥬욱스",33
+Spend30,3,Best,buyPro,"카메라",1
+Spend30,3,Best,buyPro,"컵컷",37
+Spend30,3,Best,buyPro,"코코아T",38
+Spend30,3,Best,buyPro,"코코아톡",11
+Spend30,3,Best,buyPro,"쿠빵",2
+Spend30,3,Best,buyPro,"텔레그림",6
+Spend30,3,Best,buyPro,"토스트",32
+Spend30,3,Best,buyPro,"트래블로까",33
+Spend30,3,Best,buyPro,"틱특",12
+Spend30,3,Best,buyPro,"핀트레스트",32
+Spend30,3,Best,claimMissions,"",54
+Spend30,3,Best,fever,"",495
+Spend30,3,Best,setCards,"AllHands|Birthday",7
+Spend30,3,Best,setCards,"AllHands|Birthday|Update",1
+Spend30,3,Best,setCards,"AllHands|Drill",15
+Spend30,3,Best,setCards,"AllHands|Drill|Lotto|Otp",8
+Spend30,3,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",14
+Spend30,3,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",19
+Spend30,3,Best,setCards,"AllHands|Drill|Otp",22
+Spend30,3,Best,setCards,"AllHands|Drill|Otp|Birthday",21
+Spend30,3,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",7
+Spend30,3,Best,setCards,"AllHands|Otp",7
+Spend30,3,Best,setCards,"Birthday",6
+Spend30,3,Best,setCards,"Birthday|Update",1
+Spend30,4,Best,buyAssist,"넓은 알림창",179
+Spend30,4,Best,buyAssist,"샌드위치",466
+Spend30,4,Best,buyAssist,"와일드 알림",417
+Spend30,4,Best,buyAssist,"피버 충전",465
+Spend30,4,Best,buyEvent,"@모두 공지",63
+Spend30,4,Best,buyEvent,"단체 문자",58
+Spend30,4,Best,buyEvent,"방해 금지",63
+Spend30,4,Best,buyEvent,"생일 축하",63
+Spend30,4,Best,buyEvent,"알림훈련",63
+Spend30,4,Best,buyEvent,"앱스토어 세일",62
+Spend30,4,Best,buyEvent,"업데이트",63
+Spend30,4,Best,buyEvent,"인증번호",63
+Spend30,4,Best,buyEvent,"펌웨어 업데이트",54
+Spend30,4,Best,buyEvent,"행운 알림",41
+Spend30,4,Best,buyPro,"갤러리",1
+Spend30,4,Best,buyPro,"그래브",10
+Spend30,4,Best,buyPro,"글린츠츠",30
+Spend30,4,Best,buyPro,"너튜브",4
+Spend30,4,Best,buyPro,"넷플러그",8
+Spend30,4,Best,buyPro,"듀오링구",2
+Spend30,4,Best,buyPro,"라잉",10
+Spend30,4,Best,buyPro,"라자다다",2
+Spend30,4,Best,buyPro,"래딧",33
+Spend30,4,Best,buyPro,"링크드아웃",28
+Spend30,4,Best,buyPro,"마마고",5
+Spend30,4,Best,buyPro,"메롱",6
+Spend30,4,Best,buyPro,"모모모",2
+Spend30,4,Best,buyPro,"배다른민족",37
+Spend30,4,Best,buyPro,"비고고",31
+Spend30,4,Best,buyPro,"설정",1
+Spend30,4,Best,buyPro,"쇼피피",13
+Spend30,4,Best,buyPro,"스팟티파이",10
+Spend30,4,Best,buyPro,"아마좀",12
+Spend30,4,Best,buyPro,"에어방앤방",1
+Spend30,4,Best,buyPro,"와이",9
+Spend30,4,Best,buyPro,"위잿",8
+Spend30,4,Best,buyPro,"인싸그램",1
+Spend30,4,Best,buyPro,"잡스트리트",12
+Spend30,4,Best,buyPro,"전화",1
+Spend30,4,Best,buyPro,"주움",33
+Spend30,4,Best,buyPro,"쥬욱스",34
+Spend30,4,Best,buyPro,"카메라",1
+Spend30,4,Best,buyPro,"컵컷",36
+Spend30,4,Best,buyPro,"코코아T",39
+Spend30,4,Best,buyPro,"코코아톡",11
+Spend30,4,Best,buyPro,"큐글플레이",1
+Spend30,4,Best,buyPro,"텔레그림",5
+Spend30,4,Best,buyPro,"토스트",30
+Spend30,4,Best,buyPro,"트래블로까",33
+Spend30,4,Best,buyPro,"틱특",11
+Spend30,4,Best,buyPro,"핀트레스트",33
+Spend30,4,Best,claimMissions,"",53
+Spend30,4,Best,fever,"",506
+Spend30,4,Best,setCards,"AllHands|Birthday",5
+Spend30,4,Best,setCards,"AllHands|Drill",14
+Spend30,4,Best,setCards,"AllHands|Drill|Lotto|Otp",8
+Spend30,4,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",14
+Spend30,4,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",19
+Spend30,4,Best,setCards,"AllHands|Drill|Otp",21
+Spend30,4,Best,setCards,"AllHands|Drill|Otp|Birthday",25
+Spend30,4,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",8
+Spend30,4,Best,setCards,"AllHands|Otp",5
+Spend30,4,Best,setCards,"AllHands|Otp|Birthday",2
+Spend30,4,Best,setCards,"Birthday",6
+Spend30,4,Best,setCards,"Birthday|Update",2
+Spend30,5,Best,buyAssist,"넓은 알림창",193
+Spend30,5,Best,buyAssist,"샌드위치",504
+Spend30,5,Best,buyAssist,"와일드 알림",452
+Spend30,5,Best,buyAssist,"피버 충전",507
+Spend30,5,Best,buyEvent,"@모두 공지",68
+Spend30,5,Best,buyEvent,"단체 문자",63
+Spend30,5,Best,buyEvent,"방해 금지",68
+Spend30,5,Best,buyEvent,"생일 축하",68
+Spend30,5,Best,buyEvent,"알림훈련",68
+Spend30,5,Best,buyEvent,"앱스토어 세일",66
+Spend30,5,Best,buyEvent,"업데이트",68
+Spend30,5,Best,buyEvent,"인증번호",68
+Spend30,5,Best,buyEvent,"펌웨어 업데이트",59
+Spend30,5,Best,buyEvent,"행운 알림",46
+Spend30,5,Best,buyPro,"그래브",13
+Spend30,5,Best,buyPro,"글린츠츠",30
+Spend30,5,Best,buyPro,"듀오링구",1
+Spend30,5,Best,buyPro,"라잉",11
+Spend30,5,Best,buyPro,"라자다다",11
+Spend30,5,Best,buyPro,"래딧",32
+Spend30,5,Best,buyPro,"링크드아웃",29
+Spend30,5,Best,buyPro,"마마고",7
+Spend30,5,Best,buyPro,"메롱",5
+Spend30,5,Best,buyPro,"메시지",5
+Spend30,5,Best,buyPro,"메이버",1
+Spend30,5,Best,buyPro,"모모모",3
+Spend30,5,Best,buyPro,"배다른민족",38
+Spend30,5,Best,buyPro,"비고고",28
+Spend30,5,Best,buyPro,"설정",1
+Spend30,5,Best,buyPro,"쇼피피",13
+Spend30,5,Best,buyPro,"스팟티파이",12
+Spend30,5,Best,buyPro,"아마좀",13
+Spend30,5,Best,buyPro,"연락처",5
+Spend30,5,Best,buyPro,"와이",12
+Spend30,5,Best,buyPro,"우바",2
+Spend30,5,Best,buyPro,"위잿",12
+Spend30,5,Best,buyPro,"잡스트리트",15
+Spend30,5,Best,buyPro,"전화",6
+Spend30,5,Best,buyPro,"주움",34
+Spend30,5,Best,buyPro,"쥬욱스",32
+Spend30,5,Best,buyPro,"카메라",1
+Spend30,5,Best,buyPro,"컵컷",36
+Spend30,5,Best,buyPro,"코코아T",40
+Spend30,5,Best,buyPro,"코코아톡",13
+Spend30,5,Best,buyPro,"큐글플레이",1
+Spend30,5,Best,buyPro,"텔레그림",5
+Spend30,5,Best,buyPro,"토스트",33
+Spend30,5,Best,buyPro,"트래블로까",35
+Spend30,5,Best,buyPro,"틱특",13
+Spend30,5,Best,buyPro,"핀트레스트",34
+Spend30,5,Best,claimMissions,"",55
+Spend30,5,Best,fever,"",522
+Spend30,5,Best,setCards,"AllHands|Birthday",5
+Spend30,5,Best,setCards,"AllHands|Drill",14
+Spend30,5,Best,setCards,"AllHands|Drill|Lotto|Otp",9
+Spend30,5,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",16
+Spend30,5,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",21
+Spend30,5,Best,setCards,"AllHands|Drill|Otp",23
+Spend30,5,Best,setCards,"AllHands|Drill|Otp|Birthday",26
+Spend30,5,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",9
+Spend30,5,Best,setCards,"AllHands|Otp",5
+Spend30,5,Best,setCards,"AllHands|Otp|Birthday",1
+Spend30,5,Best,setCards,"Birthday",7
+Spend30,6,Best,buyAssist,"넓은 알림창",150
+Spend30,6,Best,buyAssist,"샌드위치",399
+Spend30,6,Best,buyAssist,"와일드 알림",348
+Spend30,6,Best,buyAssist,"피버 충전",390
+Spend30,6,Best,buyEvent,"@모두 공지",54
+Spend30,6,Best,buyEvent,"단체 문자",48
+Spend30,6,Best,buyEvent,"방해 금지",54
+Spend30,6,Best,buyEvent,"생일 축하",54
+Spend30,6,Best,buyEvent,"알림훈련",54
+Spend30,6,Best,buyEvent,"앱스토어 세일",52
+Spend30,6,Best,buyEvent,"업데이트",54
+Spend30,6,Best,buyEvent,"인증번호",54
+Spend30,6,Best,buyEvent,"펌웨어 업데이트",43
+Spend30,6,Best,buyEvent,"행운 알림",34
+Spend30,6,Best,buyPro,"그래브",7
+Spend30,6,Best,buyPro,"글린츠츠",27
+Spend30,6,Best,buyPro,"날씨",2
+Spend30,6,Best,buyPro,"듀오링구",1
+Spend30,6,Best,buyPro,"라잉",4
+Spend30,6,Best,buyPro,"라자다다",5
+Spend30,6,Best,buyPro,"래딧",26
+Spend30,6,Best,buyPro,"링크드아웃",24
+Spend30,6,Best,buyPro,"마마고",8
+Spend30,6,Best,buyPro,"메롱",3
+Spend30,6,Best,buyPro,"모모모",1
+Spend30,6,Best,buyPro,"배다른민족",32
+Spend30,6,Best,buyPro,"비고고",23
+Spend30,6,Best,buyPro,"쇼피피",7
+Spend30,6,Best,buyPro,"스팟티파이",6
+Spend30,6,Best,buyPro,"시계",2
+Spend30,6,Best,buyPro,"아고다다",6
+Spend30,6,Best,buyPro,"아마좀",8
+Spend30,6,Best,buyPro,"에어방앤방",1
+Spend30,6,Best,buyPro,"와이",6
+Spend30,6,Best,buyPro,"우바",1
+Spend30,6,Best,buyPro,"위잿",6
+Spend30,6,Best,buyPro,"잘로로",1
+Spend30,6,Best,buyPro,"잡스트리트",8
+Spend30,6,Best,buyPro,"주움",29
+Spend30,6,Best,buyPro,"쥬욱스",26
+Spend30,6,Best,buyPro,"컵컷",30
+Spend30,6,Best,buyPro,"코코아T",34
+Spend30,6,Best,buyPro,"코코아톡",7
+Spend30,6,Best,buyPro,"큐글플레이",1
+Spend30,6,Best,buyPro,"텔레그림",3
+Spend30,6,Best,buyPro,"토스트",25
+Spend30,6,Best,buyPro,"트래블로까",29
+Spend30,6,Best,buyPro,"틱특",7
+Spend30,6,Best,buyPro,"핀트레스트",30
+Spend30,6,Best,claimMissions,"",56
+Spend30,6,Best,fever,"",495
+Spend30,6,Best,setCards,"AllHands|Birthday",8
+Spend30,6,Best,setCards,"AllHands|Birthday|Update",1
+Spend30,6,Best,setCards,"AllHands|Drill",15
+Spend30,6,Best,setCards,"AllHands|Drill|Lotto|Otp",9
+Spend30,6,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",14
+Spend30,6,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",11
+Spend30,6,Best,setCards,"AllHands|Drill|Otp",19
+Spend30,6,Best,setCards,"AllHands|Drill|Otp|Birthday",20
+Spend30,6,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",6
+Spend30,6,Best,setCards,"AllHands|Otp",3
+Spend30,6,Best,setCards,"Birthday",8
+Spend30,6,Best,setCards,"Birthday|Update",1
+Spend30,7,Best,buyAssist,"넓은 알림창",152
+Spend30,7,Best,buyAssist,"샌드위치",408
+Spend30,7,Best,buyAssist,"와일드 알림",348
+Spend30,7,Best,buyAssist,"피버 충전",400
+Spend30,7,Best,buyEvent,"@모두 공지",55
+Spend30,7,Best,buyEvent,"단체 문자",49
+Spend30,7,Best,buyEvent,"방해 금지",55
+Spend30,7,Best,buyEvent,"생일 축하",55
+Spend30,7,Best,buyEvent,"알림훈련",55
+Spend30,7,Best,buyEvent,"앱스토어 세일",53
+Spend30,7,Best,buyEvent,"업데이트",55
+Spend30,7,Best,buyEvent,"인증번호",55
+Spend30,7,Best,buyEvent,"펌웨어 업데이트",44
+Spend30,7,Best,buyEvent,"행운 알림",35
+Spend30,7,Best,buyPro,"갤러리",1
+Spend30,7,Best,buyPro,"그래브",7
+Spend30,7,Best,buyPro,"글린츠츠",28
+Spend30,7,Best,buyPro,"너튜브",2
+Spend30,7,Best,buyPro,"넷플러그",3
+Spend30,7,Best,buyPro,"듀오링구",2
+Spend30,7,Best,buyPro,"라잉",6
+Spend30,7,Best,buyPro,"라자다다",2
+Spend30,7,Best,buyPro,"래딧",23
+Spend30,7,Best,buyPro,"링크드아웃",23
+Spend30,7,Best,buyPro,"마마고",6
+Spend30,7,Best,buyPro,"메롱",5
+Spend30,7,Best,buyPro,"메시지",1
+Spend30,7,Best,buyPro,"메이버",1
+Spend30,7,Best,buyPro,"모모모",5
+Spend30,7,Best,buyPro,"배다른민족",32
+Spend30,7,Best,buyPro,"비고고",25
+Spend30,7,Best,buyPro,"쇼피피",7
+Spend30,7,Best,buyPro,"스팟티파이",7
+Spend30,7,Best,buyPro,"시계",1
+Spend30,7,Best,buyPro,"아고다다",2
+Spend30,7,Best,buyPro,"아마좀",9
+Spend30,7,Best,buyPro,"에어방앤방",1
+Spend30,7,Best,buyPro,"와이",7
+Spend30,7,Best,buyPro,"위잿",7
+Spend30,7,Best,buyPro,"인싸그램",1
+Spend30,7,Best,buyPro,"잘로로",1
+Spend30,7,Best,buyPro,"잡스트리트",10
+Spend30,7,Best,buyPro,"전화",2
+Spend30,7,Best,buyPro,"주움",27
+Spend30,7,Best,buyPro,"쥬욱스",28
+Spend30,7,Best,buyPro,"카메라",3
+Spend30,7,Best,buyPro,"컵컷",34
+Spend30,7,Best,buyPro,"코코아T",34
+Spend30,7,Best,buyPro,"코코아톡",7
+Spend30,7,Best,buyPro,"텔레그림",3
+Spend30,7,Best,buyPro,"토스트",29
+Spend30,7,Best,buyPro,"트래블로까",28
+Spend30,7,Best,buyPro,"틱특",7
+Spend30,7,Best,buyPro,"핀트레스트",31
+Spend30,7,Best,claimMissions,"",44
+Spend30,7,Best,fever,"",503
+Spend30,7,Best,setCards,"AllHands|Birthday",6
+Spend30,7,Best,setCards,"AllHands|Birthday|Update",1
+Spend30,7,Best,setCards,"AllHands|Drill",15
+Spend30,7,Best,setCards,"AllHands|Drill|Lotto|Otp",8
+Spend30,7,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",16
+Spend30,7,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",11
+Spend30,7,Best,setCards,"AllHands|Drill|Otp",19
+Spend30,7,Best,setCards,"AllHands|Drill|Otp|Birthday",21
+Spend30,7,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",6
+Spend30,7,Best,setCards,"AllHands|Otp",5
+Spend30,7,Best,setCards,"AllHands|Otp|Birthday",1
+Spend30,7,Best,setCards,"Birthday",7
+Spend30,8,Best,buyAssist,"넓은 알림창",177
+Spend30,8,Best,buyAssist,"샌드위치",468
+Spend30,8,Best,buyAssist,"와일드 알림",411
+Spend30,8,Best,buyAssist,"피버 충전",461
+Spend30,8,Best,buyEvent,"@모두 공지",63
+Spend30,8,Best,buyEvent,"단체 문자",58
+Spend30,8,Best,buyEvent,"방해 금지",63
+Spend30,8,Best,buyEvent,"생일 축하",63
+Spend30,8,Best,buyEvent,"알림훈련",63
+Spend30,8,Best,buyEvent,"앱스토어 세일",60
+Spend30,8,Best,buyEvent,"업데이트",63
+Spend30,8,Best,buyEvent,"인증번호",63
+Spend30,8,Best,buyEvent,"펌웨어 업데이트",52
+Spend30,8,Best,buyEvent,"행운 알림",42
+Spend30,8,Best,buyPro,"갤러리",1
+Spend30,8,Best,buyPro,"그래브",10
+Spend30,8,Best,buyPro,"글린츠츠",32
+Spend30,8,Best,buyPro,"날씨",3
+Spend30,8,Best,buyPro,"넷플러그",1
+Spend30,8,Best,buyPro,"라잉",9
+Spend30,8,Best,buyPro,"라자다다",6
+Spend30,8,Best,buyPro,"래딧",29
+Spend30,8,Best,buyPro,"링크드아웃",27
+Spend30,8,Best,buyPro,"마마고",4
+Spend30,8,Best,buyPro,"메롱",4
+Spend30,8,Best,buyPro,"모모모",5
+Spend30,8,Best,buyPro,"배다른민족",37
+Spend30,8,Best,buyPro,"비고고",30
+Spend30,8,Best,buyPro,"쇼피피",11
+Spend30,8,Best,buyPro,"스팟티파이",10
+Spend30,8,Best,buyPro,"아고다다",7
+Spend30,8,Best,buyPro,"아마좀",11
+Spend30,8,Best,buyPro,"에어방앤방",1
+Spend30,8,Best,buyPro,"와이",9
+Spend30,8,Best,buyPro,"우바",2
+Spend30,8,Best,buyPro,"위잿",9
+Spend30,8,Best,buyPro,"잘로로",2
+Spend30,8,Best,buyPro,"잡스트리트",12
+Spend30,8,Best,buyPro,"전화",1
+Spend30,8,Best,buyPro,"주움",31
+Spend30,8,Best,buyPro,"쥬욱스",31
+Spend30,8,Best,buyPro,"컵컷",35
+Spend30,8,Best,buyPro,"코코아T",37
+Spend30,8,Best,buyPro,"코코아톡",10
+Spend30,8,Best,buyPro,"큐글플레이",2
+Spend30,8,Best,buyPro,"텔레그림",4
+Spend30,8,Best,buyPro,"토스트",31
+Spend30,8,Best,buyPro,"트래블로까",32
+Spend30,8,Best,buyPro,"틱특",10
+Spend30,8,Best,buyPro,"핀트레스트",31
+Spend30,8,Best,claimMissions,"",52
+Spend30,8,Best,fever,"",496
+Spend30,8,Best,setCards,"AllHands|Birthday",7
+Spend30,8,Best,setCards,"AllHands|Birthday|Update",1
+Spend30,8,Best,setCards,"AllHands|Drill",15
+Spend30,8,Best,setCards,"AllHands|Drill|Lotto|Otp",9
+Spend30,8,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",13
+Spend30,8,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",20
+Spend30,8,Best,setCards,"AllHands|Drill|Otp",21
+Spend30,8,Best,setCards,"AllHands|Drill|Otp|Birthday",26
+Spend30,8,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",8
+Spend30,8,Best,setCards,"AllHands|Otp",6
+Spend30,8,Best,setCards,"AllHands|Otp|Birthday",2
+Spend30,8,Best,setCards,"Birthday",7
+Spend30,8,Best,setCards,"Birthday|Update",2
+Spend100,1,Best,buyAssist,"넓은 알림창",88
+Spend100,1,Best,buyAssist,"샌드위치",232
+Spend100,1,Best,buyAssist,"와일드 알림",202
+Spend100,1,Best,buyAssist,"피버 충전",227
+Spend100,1,Best,buyEvent,"@모두 공지",32
+Spend100,1,Best,buyEvent,"단체 문자",29
+Spend100,1,Best,buyEvent,"방해 금지",32
+Spend100,1,Best,buyEvent,"생일 축하",32
+Spend100,1,Best,buyEvent,"알림훈련",32
+Spend100,1,Best,buyEvent,"앱스토어 세일",31
+Spend100,1,Best,buyEvent,"업데이트",32
+Spend100,1,Best,buyEvent,"인증번호",32
+Spend100,1,Best,buyEvent,"펌웨어 업데이트",25
+Spend100,1,Best,buyEvent,"행운 알림",19
+Spend100,1,Best,buyPro,"그래브",5
+Spend100,1,Best,buyPro,"글린츠츠",10
+Spend100,1,Best,buyPro,"날씨",1
+Spend100,1,Best,buyPro,"너튜브",2
+Spend100,1,Best,buyPro,"넷플러그",2
+Spend100,1,Best,buyPro,"라잉",4
+Spend100,1,Best,buyPro,"라자다다",4
+Spend100,1,Best,buyPro,"래딧",14
+Spend100,1,Best,buyPro,"링크드아웃",13
+Spend100,1,Best,buyPro,"마마고",3
+Spend100,1,Best,buyPro,"메롱",2
+Spend100,1,Best,buyPro,"모모모",2
+Spend100,1,Best,buyPro,"배다른민족",18
+Spend100,1,Best,buyPro,"비고고",10
+Spend100,1,Best,buyPro,"설정",2
+Spend100,1,Best,buyPro,"쇼피피",4
+Spend100,1,Best,buyPro,"스팟티파이",4
+Spend100,1,Best,buyPro,"시계",2
+Spend100,1,Best,buyPro,"아고다다",2
+Spend100,1,Best,buyPro,"아마좀",5
+Spend100,1,Best,buyPro,"에어방앤방",2
+Spend100,1,Best,buyPro,"와이",4
+Spend100,1,Best,buyPro,"위잿",4
+Spend100,1,Best,buyPro,"잘로로",1
+Spend100,1,Best,buyPro,"잡스트리트",6
+Spend100,1,Best,buyPro,"전화",2
+Spend100,1,Best,buyPro,"주움",12
+Spend100,1,Best,buyPro,"쥬욱스",15
+Spend100,1,Best,buyPro,"컵컷",19
+Spend100,1,Best,buyPro,"코코아T",17
+Spend100,1,Best,buyPro,"코코아톡",5
+Spend100,1,Best,buyPro,"큐글플레이",1
+Spend100,1,Best,buyPro,"텔레그림",4
+Spend100,1,Best,buyPro,"토스트",14
+Spend100,1,Best,buyPro,"트래블로까",14
+Spend100,1,Best,buyPro,"틱특",6
+Spend100,1,Best,buyPro,"핀트레스트",15
+Spend100,1,Best,claimMissions,"",40
+Spend100,1,Best,fever,"",487
+Spend100,1,Best,setCards,"AllHands|Birthday",3
+Spend100,1,Best,setCards,"AllHands|Drill",11
+Spend100,1,Best,setCards,"AllHands|Drill|Lotto|Otp",5
+Spend100,1,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",11
+Spend100,1,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",3
+Spend100,1,Best,setCards,"AllHands|Drill|Otp",11
+Spend100,1,Best,setCards,"AllHands|Drill|Otp|Birthday",10
+Spend100,1,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",1
+Spend100,1,Best,setCards,"AllHands|Otp",5
+Spend100,1,Best,setCards,"Birthday",5
+Spend100,2,Best,buyAssist,"넓은 알림창",100
+Spend100,2,Best,buyAssist,"샌드위치",264
+Spend100,2,Best,buyAssist,"와일드 알림",231
+Spend100,2,Best,buyAssist,"피버 충전",261
+Spend100,2,Best,buyEvent,"@모두 공지",36
+Spend100,2,Best,buyEvent,"단체 문자",34
+Spend100,2,Best,buyEvent,"방해 금지",36
+Spend100,2,Best,buyEvent,"생일 축하",36
+Spend100,2,Best,buyEvent,"알림훈련",36
+Spend100,2,Best,buyEvent,"앱스토어 세일",35
+Spend100,2,Best,buyEvent,"업데이트",36
+Spend100,2,Best,buyEvent,"인증번호",36
+Spend100,2,Best,buyEvent,"펌웨어 업데이트",29
+Spend100,2,Best,buyEvent,"행운 알림",23
+Spend100,2,Best,buyPro,"갤러리",1
+Spend100,2,Best,buyPro,"그래브",7
+Spend100,2,Best,buyPro,"글린츠츠",14
+Spend100,2,Best,buyPro,"날씨",1
+Spend100,2,Best,buyPro,"너튜브",3
+Spend100,2,Best,buyPro,"넷플러그",3
+Spend100,2,Best,buyPro,"라잉",5
+Spend100,2,Best,buyPro,"라자다다",4
+Spend100,2,Best,buyPro,"래딧",15
+Spend100,2,Best,buyPro,"링크드아웃",14
+Spend100,2,Best,buyPro,"마마고",5
+Spend100,2,Best,buyPro,"메롱",6
+Spend100,2,Best,buyPro,"메시지",2
+Spend100,2,Best,buyPro,"메이버",2
+Spend100,2,Best,buyPro,"모모모",1
+Spend100,2,Best,buyPro,"배다른민족",21
+Spend100,2,Best,buyPro,"비고고",13
+Spend100,2,Best,buyPro,"쇼피피",6
+Spend100,2,Best,buyPro,"스팟티파이",7
+Spend100,2,Best,buyPro,"시계",1
+Spend100,2,Best,buyPro,"아고다다",2
+Spend100,2,Best,buyPro,"아마좀",7
+Spend100,2,Best,buyPro,"연락처",2
+Spend100,2,Best,buyPro,"와이",6
+Spend100,2,Best,buyPro,"우바",2
+Spend100,2,Best,buyPro,"위잿",6
+Spend100,2,Best,buyPro,"인싸그램",1
+Spend100,2,Best,buyPro,"잡스트리트",8
+Spend100,2,Best,buyPro,"전화",3
+Spend100,2,Best,buyPro,"주움",15
+Spend100,2,Best,buyPro,"쥐메일",1
+Spend100,2,Best,buyPro,"쥬욱스",19
+Spend100,2,Best,buyPro,"카메라",1
+Spend100,2,Best,buyPro,"컵컷",21
+Spend100,2,Best,buyPro,"코코아T",19
+Spend100,2,Best,buyPro,"코코아톡",6
+Spend100,2,Best,buyPro,"큐글플레이",1
+Spend100,2,Best,buyPro,"텔레그림",4
+Spend100,2,Best,buyPro,"토스트",16
+Spend100,2,Best,buyPro,"트래블로까",16
+Spend100,2,Best,buyPro,"틱특",6
+Spend100,2,Best,buyPro,"핀트레스트",18
+Spend100,2,Best,claimMissions,"",46
+Spend100,2,Best,fever,"",492
+Spend100,2,Best,setCards,"AllHands|Birthday",6
+Spend100,2,Best,setCards,"AllHands|Drill",11
+Spend100,2,Best,setCards,"AllHands|Drill|Lotto|Otp",6
+Spend100,2,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",11
+Spend100,2,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",6
+Spend100,2,Best,setCards,"AllHands|Drill|Otp",12
+Spend100,2,Best,setCards,"AllHands|Drill|Otp|Birthday",12
+Spend100,2,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",1
+Spend100,2,Best,setCards,"AllHands|Otp",2
+Spend100,2,Best,setCards,"Birthday",5
+Spend100,3,Best,buyAssist,"넓은 알림창",92
+Spend100,3,Best,buyAssist,"샌드위치",242
+Spend100,3,Best,buyAssist,"와일드 알림",211
+Spend100,3,Best,buyAssist,"피버 충전",238
+Spend100,3,Best,buyEvent,"@모두 공지",33
+Spend100,3,Best,buyEvent,"단체 문자",30
+Spend100,3,Best,buyEvent,"방해 금지",33
+Spend100,3,Best,buyEvent,"생일 축하",33
+Spend100,3,Best,buyEvent,"알림훈련",33
+Spend100,3,Best,buyEvent,"앱스토어 세일",32
+Spend100,3,Best,buyEvent,"업데이트",33
+Spend100,3,Best,buyEvent,"인증번호",33
+Spend100,3,Best,buyEvent,"펌웨어 업데이트",27
+Spend100,3,Best,buyEvent,"행운 알림",22
+Spend100,3,Best,buyPro,"갤러리",1
+Spend100,3,Best,buyPro,"그래브",6
+Spend100,3,Best,buyPro,"글린츠츠",10
+Spend100,3,Best,buyPro,"날씨",1
+Spend100,3,Best,buyPro,"너튜브",2
+Spend100,3,Best,buyPro,"넷플러그",2
+Spend100,3,Best,buyPro,"라잉",4
+Spend100,3,Best,buyPro,"라자다다",2
+Spend100,3,Best,buyPro,"래딧",14
+Spend100,3,Best,buyPro,"링크드아웃",15
+Spend100,3,Best,buyPro,"마마고",3
+Spend100,3,Best,buyPro,"메롱",6
+Spend100,3,Best,buyPro,"메시지",1
+Spend100,3,Best,buyPro,"모모모",1
+Spend100,3,Best,buyPro,"배다른민족",18
+Spend100,3,Best,buyPro,"비고고",12
+Spend100,3,Best,buyPro,"쇼피피",6
+Spend100,3,Best,buyPro,"스팟티파이",5
+Spend100,3,Best,buyPro,"시계",1
+Spend100,3,Best,buyPro,"아고다다",1
+Spend100,3,Best,buyPro,"아마좀",6
+Spend100,3,Best,buyPro,"연락처",1
+Spend100,3,Best,buyPro,"와이",5
+Spend100,3,Best,buyPro,"우바",1
+Spend100,3,Best,buyPro,"위잿",6
+Spend100,3,Best,buyPro,"인싸그램",1
+Spend100,3,Best,buyPro,"잡스트리트",6
+Spend100,3,Best,buyPro,"전화",3
+Spend100,3,Best,buyPro,"주움",13
+Spend100,3,Best,buyPro,"쥬욱스",17
+Spend100,3,Best,buyPro,"카메라",1
+Spend100,3,Best,buyPro,"컵컷",19
+Spend100,3,Best,buyPro,"코코아T",19
+Spend100,3,Best,buyPro,"코코아톡",6
+Spend100,3,Best,buyPro,"텔레그림",5
+Spend100,3,Best,buyPro,"토스트",13
+Spend100,3,Best,buyPro,"트래블로까",15
+Spend100,3,Best,buyPro,"틱특",5
+Spend100,3,Best,buyPro,"핀트레스트",15
+Spend100,3,Best,claimMissions,"",43
+Spend100,3,Best,fever,"",483
+Spend100,3,Best,setCards,"AllHands|Birthday",4
+Spend100,3,Best,setCards,"AllHands|Drill",11
+Spend100,3,Best,setCards,"AllHands|Drill|Lotto|Otp",7
+Spend100,3,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",13
+Spend100,3,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",2
+Spend100,3,Best,setCards,"AllHands|Drill|Otp",13
+Spend100,3,Best,setCards,"AllHands|Drill|Otp|Birthday",8
+Spend100,3,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",2
+Spend100,3,Best,setCards,"AllHands|Otp",3
+Spend100,3,Best,setCards,"Birthday",5
+Spend100,3,Best,setCards,"Birthday|Update",1
+Spend100,4,Best,buyAssist,"넓은 알림창",98
+Spend100,4,Best,buyAssist,"샌드위치",255
+Spend100,4,Best,buyAssist,"와일드 알림",225
+Spend100,4,Best,buyAssist,"피버 충전",257
+Spend100,4,Best,buyEvent,"@모두 공지",35
+Spend100,4,Best,buyEvent,"단체 문자",32
+Spend100,4,Best,buyEvent,"방해 금지",35
+Spend100,4,Best,buyEvent,"생일 축하",35
+Spend100,4,Best,buyEvent,"알림훈련",35
+Spend100,4,Best,buyEvent,"앱스토어 세일",34
+Spend100,4,Best,buyEvent,"업데이트",35
+Spend100,4,Best,buyEvent,"인증번호",35
+Spend100,4,Best,buyEvent,"펌웨어 업데이트",29
+Spend100,4,Best,buyEvent,"행운 알림",24
+Spend100,4,Best,buyPro,"갤러리",1
+Spend100,4,Best,buyPro,"그래브",6
+Spend100,4,Best,buyPro,"글린츠츠",8
+Spend100,4,Best,buyPro,"너튜브",2
+Spend100,4,Best,buyPro,"넷플러그",5
+Spend100,4,Best,buyPro,"라잉",5
+Spend100,4,Best,buyPro,"래딧",16
+Spend100,4,Best,buyPro,"링크드아웃",15
+Spend100,4,Best,buyPro,"마마고",3
+Spend100,4,Best,buyPro,"메롱",6
+Spend100,4,Best,buyPro,"메시지",1
+Spend100,4,Best,buyPro,"배다른민족",19
+Spend100,4,Best,buyPro,"비고고",15
+Spend100,4,Best,buyPro,"설정",2
+Spend100,4,Best,buyPro,"쇼피피",6
+Spend100,4,Best,buyPro,"스팟티파이",6
+Spend100,4,Best,buyPro,"시계",1
+Spend100,4,Best,buyPro,"아마좀",7
+Spend100,4,Best,buyPro,"에어방앤방",2
+Spend100,4,Best,buyPro,"연락처",2
+Spend100,4,Best,buyPro,"와이",6
+Spend100,4,Best,buyPro,"위잿",7
+Spend100,4,Best,buyPro,"인싸그램",1
+Spend100,4,Best,buyPro,"잡스트리트",6
+Spend100,4,Best,buyPro,"전화",3
+Spend100,4,Best,buyPro,"주움",11
+Spend100,4,Best,buyPro,"쥬욱스",16
+Spend100,4,Best,buyPro,"카메라",1
+Spend100,4,Best,buyPro,"컵컷",19
+Spend100,4,Best,buyPro,"코코아T",19
+Spend100,4,Best,buyPro,"코코아톡",6
+Spend100,4,Best,buyPro,"텔레그림",4
+Spend100,4,Best,buyPro,"토스트",13
+Spend100,4,Best,buyPro,"트래블로까",17
+Spend100,4,Best,buyPro,"틱특",6
+Spend100,4,Best,buyPro,"핀트레스트",18
+Spend100,4,Best,claimMissions,"",42
+Spend100,4,Best,fever,"",489
+Spend100,4,Best,setCards,"AllHands|Birthday",4
+Spend100,4,Best,setCards,"AllHands|Drill",11
+Spend100,4,Best,setCards,"AllHands|Drill|Lotto|Otp",9
+Spend100,4,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",12
+Spend100,4,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",3
+Spend100,4,Best,setCards,"AllHands|Drill|Otp",14
+Spend100,4,Best,setCards,"AllHands|Drill|Otp|Birthday",8
+Spend100,4,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",2
+Spend100,4,Best,setCards,"AllHands|Otp",4
+Spend100,4,Best,setCards,"Birthday",4
+Spend100,4,Best,setCards,"Birthday|Update",1
+Spend100,5,Best,buyAssist,"넓은 알림창",99
+Spend100,5,Best,buyAssist,"샌드위치",263
+Spend100,5,Best,buyAssist,"와일드 알림",233
+Spend100,5,Best,buyAssist,"피버 충전",259
+Spend100,5,Best,buyEvent,"@모두 공지",36
+Spend100,5,Best,buyEvent,"단체 문자",33
+Spend100,5,Best,buyEvent,"방해 금지",36
+Spend100,5,Best,buyEvent,"생일 축하",36
+Spend100,5,Best,buyEvent,"알림훈련",36
+Spend100,5,Best,buyEvent,"앱스토어 세일",35
+Spend100,5,Best,buyEvent,"업데이트",36
+Spend100,5,Best,buyEvent,"인증번호",36
+Spend100,5,Best,buyEvent,"펌웨어 업데이트",28
+Spend100,5,Best,buyEvent,"행운 알림",22
+Spend100,5,Best,buyPro,"갤러리",1
+Spend100,5,Best,buyPro,"그래브",6
+Spend100,5,Best,buyPro,"글린츠츠",9
+Spend100,5,Best,buyPro,"날씨",1
+Spend100,5,Best,buyPro,"너튜브",3
+Spend100,5,Best,buyPro,"넷플러그",3
+Spend100,5,Best,buyPro,"라잉",3
+Spend100,5,Best,buyPro,"라자다다",3
+Spend100,5,Best,buyPro,"래딧",16
+Spend100,5,Best,buyPro,"링크드아웃",14
+Spend100,5,Best,buyPro,"마마고",5
+Spend100,5,Best,buyPro,"메롱",4
+Spend100,5,Best,buyPro,"메모",1
+Spend100,5,Best,buyPro,"모모모",3
+Spend100,5,Best,buyPro,"배다른민족",19
+Spend100,5,Best,buyPro,"비고고",16
+Spend100,5,Best,buyPro,"설정",1
+Spend100,5,Best,buyPro,"쇼피피",7
+Spend100,5,Best,buyPro,"스팟티파이",6
+Spend100,5,Best,buyPro,"아마좀",7
+Spend100,5,Best,buyPro,"에어방앤방",1
+Spend100,5,Best,buyPro,"와이",6
+Spend100,5,Best,buyPro,"우바",1
+Spend100,5,Best,buyPro,"위잿",4
+Spend100,5,Best,buyPro,"인싸그램",1
+Spend100,5,Best,buyPro,"잡스트리트",7
+Spend100,5,Best,buyPro,"주움",15
+Spend100,5,Best,buyPro,"쥬욱스",18
+Spend100,5,Best,buyPro,"카메라",1
+Spend100,5,Best,buyPro,"컵컷",20
+Spend100,5,Best,buyPro,"코코아T",19
+Spend100,5,Best,buyPro,"코코아톡",6
+Spend100,5,Best,buyPro,"쿠빵",1
+Spend100,5,Best,buyPro,"텔레그림",4
+Spend100,5,Best,buyPro,"토스트",14
+Spend100,5,Best,buyPro,"트래블로까",17
+Spend100,5,Best,buyPro,"틱특",6
+Spend100,5,Best,buyPro,"핀트레스트",17
+Spend100,5,Best,claimMissions,"",44
+Spend100,5,Best,fever,"",478
+Spend100,5,Best,setCards,"AllHands|Birthday",5
+Spend100,5,Best,setCards,"AllHands|Drill",10
+Spend100,5,Best,setCards,"AllHands|Drill|Lotto|Otp",6
+Spend100,5,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",11
+Spend100,5,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",5
+Spend100,5,Best,setCards,"AllHands|Drill|Otp",12
+Spend100,5,Best,setCards,"AllHands|Drill|Otp|Birthday",11
+Spend100,5,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",1
+Spend100,5,Best,setCards,"AllHands|Otp",3
+Spend100,5,Best,setCards,"Birthday",3
+Spend100,5,Best,setCards,"Birthday|Update",1
+Spend100,6,Best,buyAssist,"넓은 알림창",92
+Spend100,6,Best,buyAssist,"샌드위치",241
+Spend100,6,Best,buyAssist,"와일드 알림",207
+Spend100,6,Best,buyAssist,"피버 충전",236
+Spend100,6,Best,buyEvent,"@모두 공지",33
+Spend100,6,Best,buyEvent,"단체 문자",29
+Spend100,6,Best,buyEvent,"방해 금지",33
+Spend100,6,Best,buyEvent,"생일 축하",33
+Spend100,6,Best,buyEvent,"알림훈련",33
+Spend100,6,Best,buyEvent,"앱스토어 세일",32
+Spend100,6,Best,buyEvent,"업데이트",33
+Spend100,6,Best,buyEvent,"인증번호",33
+Spend100,6,Best,buyEvent,"펌웨어 업데이트",26
+Spend100,6,Best,buyEvent,"행운 알림",21
+Spend100,6,Best,buyPro,"갤러리",1
+Spend100,6,Best,buyPro,"그래브",6
+Spend100,6,Best,buyPro,"글린츠츠",10
+Spend100,6,Best,buyPro,"너튜브",2
+Spend100,6,Best,buyPro,"넷플러그",3
+Spend100,6,Best,buyPro,"라잉",5
+Spend100,6,Best,buyPro,"라자다다",2
+Spend100,6,Best,buyPro,"래딧",13
+Spend100,6,Best,buyPro,"링크드아웃",14
+Spend100,6,Best,buyPro,"마마고",3
+Spend100,6,Best,buyPro,"메롱",5
+Spend100,6,Best,buyPro,"메시지",1
+Spend100,6,Best,buyPro,"모모모",1
+Spend100,6,Best,buyPro,"배다른민족",17
+Spend100,6,Best,buyPro,"비고고",11
+Spend100,6,Best,buyPro,"설정",1
+Spend100,6,Best,buyPro,"쇼피피",6
+Spend100,6,Best,buyPro,"스팟티파이",6
+Spend100,6,Best,buyPro,"아마좀",6
+Spend100,6,Best,buyPro,"에어방앤방",2
+Spend100,6,Best,buyPro,"연락처",2
+Spend100,6,Best,buyPro,"와이",5
+Spend100,6,Best,buyPro,"위잿",5
+Spend100,6,Best,buyPro,"인싸그램",1
+Spend100,6,Best,buyPro,"잘로로",1
+Spend100,6,Best,buyPro,"잡스트리트",5
+Spend100,6,Best,buyPro,"전화",3
+Spend100,6,Best,buyPro,"주움",14
+Spend100,6,Best,buyPro,"쥬욱스",16
+Spend100,6,Best,buyPro,"카메라",1
+Spend100,6,Best,buyPro,"컵컷",19
+Spend100,6,Best,buyPro,"코코아T",18
+Spend100,6,Best,buyPro,"코코아톡",6
+Spend100,6,Best,buyPro,"텔레그림",3
+Spend100,6,Best,buyPro,"토스트",13
+Spend100,6,Best,buyPro,"트래블로까",16
+Spend100,6,Best,buyPro,"틱특",6
+Spend100,6,Best,buyPro,"핀트레스트",15
+Spend100,6,Best,claimMissions,"",51
+Spend100,6,Best,fever,"",491
+Spend100,6,Best,setCards,"AllHands|Birthday",4
+Spend100,6,Best,setCards,"AllHands|Drill",12
+Spend100,6,Best,setCards,"AllHands|Drill|Lotto|Otp",7
+Spend100,6,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",12
+Spend100,6,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",2
+Spend100,6,Best,setCards,"AllHands|Drill|Otp",13
+Spend100,6,Best,setCards,"AllHands|Drill|Otp|Birthday",8
+Spend100,6,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",1
+Spend100,6,Best,setCards,"AllHands|Otp",4
+Spend100,6,Best,setCards,"Birthday",5
+Spend100,7,Best,buyAssist,"넓은 알림창",100
+Spend100,7,Best,buyAssist,"샌드위치",264
+Spend100,7,Best,buyAssist,"와일드 알림",228
+Spend100,7,Best,buyAssist,"피버 충전",260
+Spend100,7,Best,buyEvent,"@모두 공지",36
+Spend100,7,Best,buyEvent,"단체 문자",33
+Spend100,7,Best,buyEvent,"방해 금지",36
+Spend100,7,Best,buyEvent,"생일 축하",36
+Spend100,7,Best,buyEvent,"알림훈련",36
+Spend100,7,Best,buyEvent,"앱스토어 세일",35
+Spend100,7,Best,buyEvent,"업데이트",36
+Spend100,7,Best,buyEvent,"인증번호",36
+Spend100,7,Best,buyEvent,"펌웨어 업데이트",29
+Spend100,7,Best,buyEvent,"행운 알림",23
+Spend100,7,Best,buyPro,"갤러리",1
+Spend100,7,Best,buyPro,"그래브",5
+Spend100,7,Best,buyPro,"글린츠츠",14
+Spend100,7,Best,buyPro,"너튜브",3
+Spend100,7,Best,buyPro,"넷플러그",4
+Spend100,7,Best,buyPro,"라잉",5
+Spend100,7,Best,buyPro,"라자다다",1
+Spend100,7,Best,buyPro,"래딧",15
+Spend100,7,Best,buyPro,"로빈훗훗",1
+Spend100,7,Best,buyPro,"링크드아웃",15
+Spend100,7,Best,buyPro,"마마고",4
+Spend100,7,Best,buyPro,"메롱",5
+Spend100,7,Best,buyPro,"메모",1
+Spend100,7,Best,buyPro,"메시지",1
+Spend100,7,Best,buyPro,"배다른민족",20
+Spend100,7,Best,buyPro,"비고고",16
+Spend100,7,Best,buyPro,"설정",1
+Spend100,7,Best,buyPro,"쇼피피",6
+Spend100,7,Best,buyPro,"스팟티파이",5
+Spend100,7,Best,buyPro,"시계",2
+Spend100,7,Best,buyPro,"아마좀",7
+Spend100,7,Best,buyPro,"에어방앤방",1
+Spend100,7,Best,buyPro,"연락처",1
+Spend100,7,Best,buyPro,"와이",5
+Spend100,7,Best,buyPro,"위잿",4
+Spend100,7,Best,buyPro,"인싸그램",1
+Spend100,7,Best,buyPro,"잡스트리트",6
+Spend100,7,Best,buyPro,"전화",1
+Spend100,7,Best,buyPro,"주움",15
+Spend100,7,Best,buyPro,"쥬욱스",19
+Spend100,7,Best,buyPro,"카메라",2
+Spend100,7,Best,buyPro,"컵컷",23
+Spend100,7,Best,buyPro,"코코아T",21
+Spend100,7,Best,buyPro,"코코아톡",5
+Spend100,7,Best,buyPro,"텔레그림",4
+Spend100,7,Best,buyPro,"토스트",16
+Spend100,7,Best,buyPro,"트래블로까",17
+Spend100,7,Best,buyPro,"틱특",6
+Spend100,7,Best,buyPro,"핀트레스트",18
+Spend100,7,Best,claimMissions,"",44
+Spend100,7,Best,fever,"",492
+Spend100,7,Best,setCards,"AllHands|Birthday",4
+Spend100,7,Best,setCards,"AllHands|Drill",11
+Spend100,7,Best,setCards,"AllHands|Drill|Lotto|Otp",6
+Spend100,7,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",12
+Spend100,7,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",5
+Spend100,7,Best,setCards,"AllHands|Drill|Otp",12
+Spend100,7,Best,setCards,"AllHands|Drill|Otp|Birthday",11
+Spend100,7,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",2
+Spend100,7,Best,setCards,"AllHands|Otp",3
+Spend100,7,Best,setCards,"Birthday",5
+Spend100,7,Best,setCards,"Birthday|Update",1
+Spend100,8,Best,buyAssist,"넓은 알림창",100
+Spend100,8,Best,buyAssist,"샌드위치",264
+Spend100,8,Best,buyAssist,"와일드 알림",230
+Spend100,8,Best,buyAssist,"피버 충전",260
+Spend100,8,Best,buyEvent,"@모두 공지",36
+Spend100,8,Best,buyEvent,"단체 문자",33
+Spend100,8,Best,buyEvent,"방해 금지",36
+Spend100,8,Best,buyEvent,"생일 축하",36
+Spend100,8,Best,buyEvent,"알림훈련",36
+Spend100,8,Best,buyEvent,"앱스토어 세일",35
+Spend100,8,Best,buyEvent,"업데이트",36
+Spend100,8,Best,buyEvent,"인증번호",36
+Spend100,8,Best,buyEvent,"펌웨어 업데이트",29
+Spend100,8,Best,buyEvent,"행운 알림",22
+Spend100,8,Best,buyPro,"그래브",7
+Spend100,8,Best,buyPro,"글린츠츠",14
+Spend100,8,Best,buyPro,"날씨",1
+Spend100,8,Best,buyPro,"너튜브",3
+Spend100,8,Best,buyPro,"넷플러그",4
+Spend100,8,Best,buyPro,"라잉",6
+Spend100,8,Best,buyPro,"라자다다",4
+Spend100,8,Best,buyPro,"래딧",15
+Spend100,8,Best,buyPro,"링크드아웃",14
+Spend100,8,Best,buyPro,"마마고",3
+Spend100,8,Best,buyPro,"메롱",4
+Spend100,8,Best,buyPro,"메시지",1
+Spend100,8,Best,buyPro,"배다른민족",18
+Spend100,8,Best,buyPro,"비고고",12
+Spend100,8,Best,buyPro,"설정",1
+Spend100,8,Best,buyPro,"쇼피피",7
+Spend100,8,Best,buyPro,"스팟티파이",6
+Spend100,8,Best,buyPro,"아고다다",2
+Spend100,8,Best,buyPro,"아마좀",7
+Spend100,8,Best,buyPro,"에어방앤방",1
+Spend100,8,Best,buyPro,"와이",6
+Spend100,8,Best,buyPro,"위잿",6
+Spend100,8,Best,buyPro,"잡스트리트",9
+Spend100,8,Best,buyPro,"전화",1
+Spend100,8,Best,buyPro,"주움",14
+Spend100,8,Best,buyPro,"쥬욱스",19
+Spend100,8,Best,buyPro,"컵컷",21
+Spend100,8,Best,buyPro,"코코아T",20
+Spend100,8,Best,buyPro,"코코아톡",6
+Spend100,8,Best,buyPro,"큐글플레이",1
+Spend100,8,Best,buyPro,"텔레그림",5
+Spend100,8,Best,buyPro,"토스트",15
+Spend100,8,Best,buyPro,"트래블로까",15
+Spend100,8,Best,buyPro,"틱특",6
+Spend100,8,Best,buyPro,"핀트레스트",16
+Spend100,8,Best,claimMissions,"",45
+Spend100,8,Best,fever,"",479
+Spend100,8,Best,setCards,"AllHands|Birthday",6
+Spend100,8,Best,setCards,"AllHands|Drill",11
+Spend100,8,Best,setCards,"AllHands|Drill|Lotto|Otp",5
+Spend100,8,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday",11
+Spend100,8,Best,setCards,"AllHands|Drill|Lotto|Otp|Birthday|Firmware",6
+Spend100,8,Best,setCards,"AllHands|Drill|Otp",11
+Spend100,8,Best,setCards,"AllHands|Drill|Otp|Birthday",13
+Spend100,8,Best,setCards,"AllHands|Drill|Otp|Birthday|Firmware",2
+Spend100,8,Best,setCards,"AllHands|Otp",2
+Spend100,8,Best,setCards,"Birthday",4
+Spend100,8,Best,setCards,"Birthday|Update",1

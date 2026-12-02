@@ -19,6 +19,11 @@ class CoreRulesTest {
     fun levelThresholdsUseRunPAndMatchThePublishedCurve() {
         val r = e.rules
         assertEquals(listOf(30L, 71L, 168L).map(::valueOf), (2..4).map(r::levelP))
+        val originalSyncGate = r.copy(syncGatePermille = 1_000)
+        assertEquals(originalSyncGate.levelP(74), r.levelP(74))
+        assertTrue(r.levelP(75) in (r.levelP(74) + BigInteger.ONE)..originalSyncGate.levelP(75))
+        assertEquals(originalSyncGate.levelP(75) * valueOf(580) / valueOf(1_000), r.levelP(75))
+        assertEquals(originalSyncGate.levelP(76), r.levelP(76))
         val withoutLateAdjustment = r.copy(lateGrowthPermille = 1_000)
         assertEquals(withoutLateAdjustment.levelP(r.lateGrowthFrom), r.levelP(r.lateGrowthFrom))
         assertTrue(withoutLateAdjustment.levelP(r.lateGrowthFrom + 1) > r.levelP(r.lateGrowthFrom + 1))
@@ -229,9 +234,9 @@ class CoreRulesTest {
     fun offlinePaysTheRecentRateAtLowEfficiency() {
         val s = e.newGame(now, 1).copy(earnRate = valueOf(1_000))
         val (_, p) = e.settleOffline(s, 3 * 3_600_000L, now + 3 * 3_600_000L)
-        assertEquals(valueOf(1_053L), p) // 180 min × 1,000 P/min × 6.5% × 9%
+        assertEquals(valueOf(1_004L), p) // 180 min × 1,000 P/min × 6.2% × 9%
         val withItem = s.copy(backup = Backup(items = mapOf(BackupItem.Offline to 2)))
-        assertEquals(valueOf(1_521L), e.settleOffline(withItem, 3 * 3_600_000L, now).second)
+        assertEquals(valueOf(1_450L), e.settleOffline(withItem, 3 * 3_600_000L, now).second)
     }
 
     @Test
@@ -283,8 +288,8 @@ class CoreRulesTest {
         assertEquals(valueOf(9), RuleSet.cubeRoot(valueOf(999)))
         val anchor = e.rules.levelP(e.rules.resetLevel)
         assertEquals(10L, e.rules.backupTotal(anchor))
-        assertEquals(446L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(3)))
-        assertEquals(3_162_277L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(12)))
+        assertEquals(402L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(3)))
+        assertEquals(2_238_721L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(12)))
         assertEquals(653L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(3), firstCycle = true))
     }
 

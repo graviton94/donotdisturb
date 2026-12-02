@@ -77,6 +77,10 @@ fun chooseDeck(s: GameState, policy: DeckPolicy): GameState {
 
 /** Greedy spending. Returns the new state and what was bought. */
 fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
+    if (savingForLastApp(input)) {
+        val bought = e.buy(input, lastApp.id, equip = true)
+        return bought to if (bought === input) emptyList() else listOf("앱:${lastApp.name}")
+    }
     var s = input
     val bought = mutableListOf<String>()
     while (true) {
