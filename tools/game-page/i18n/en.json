@@ -831,5 +831,13 @@
  "sync_locked": "Available after {0} factory resets",
  "sync_locked_now": "{0}/{1}",
  "layer_1": "Step 1",
- "layer_2": "Step 2"
+ "layer_2": "Step 2",
+ "first_help_shop": "Buy new apps with P · auto-equipped to a free deck slot",
+ "first_help_up": "Raise app levels with P · higher levels pay more",
+ "first_help_data": "Data: spend on power banks, items and premium",
+ "first_help_pass": "While active: faster game, more backup, daily data",
+ "first_help_premium": "Raise an app's ★ · boosts its value, kept through resets and syncs",
+ "first_help_attend": "Daily check-in reward · special rewards on days 10, 20 and 30",
+ "first_help_ach": "Achievements unlock titles",
+ "first_help_backup": "Spend backup files on permanent upgrades · kept after resets"
 }

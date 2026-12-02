@@ -5888,19 +5888,21 @@ function renderMySpeed(b) {
     ultra?.focus({ preventScroll: true });
   };
 }
+// first visit to each menu: one line of what it is for (system tone), shown once per menu
+const FIRST_HELP = { shop: 'first_help_shop', data: 'first_help_data', pass: 'first_help_pass', premium: 'first_help_premium', attend: 'first_help_attend',
+  ach: 'first_help_ach', backup: 'first_help_backup', reset: 'first_help_reset', chal: 'first_help_challenge', cos: 'first_help_cos', book: 'first_help_book' };
 function teachSheet(b, kind) {
-  let message = '';
+  let message = '', key = 'seen-sheet-' + kind;
   if (kind === 'deck') {
-    message = $t('first_help_deck');
-    if (P.cards?.some(c => c.open)) message += ' ' + $t('first_help_event');
-  } else if (kind === 'up' && P.apps.some(a => a.owned && a.proLevel > 0 && a.proLevel <= P.state.level)) {
-    message = $t('first_help_pro');
-  } else if (kind === 'reset') message = $t('first_help_reset');
-  else if (kind === 'chal') message = $t('first_help_challenge');
-  else if (kind === 'cos') message = $t('first_help_cos');
-  else if (kind === 'book') message = $t('first_help_book');
-  const key = 'seen-sheet-' + kind + (kind === 'deck' && P.cards?.some(c => c.open) ? '-cards' : '');
-  if (!message || localStorage.getItem(key) && kind !== 'reset') return;
+    const cards = P.cards?.some(c => c.open);
+    message = $t('first_help_deck') + (cards ? ' ' + $t('first_help_event') : '');
+    if (cards) key += '-cards';
+  } else if (kind === 'up') {
+    const pro = P.apps.some(a => a.owned && a.proLevel > 0 && a.proLevel <= P.state.level);
+    message = localStorage.getItem(key) && pro ? $t('first_help_pro') : $t('first_help_up');
+    if (localStorage.getItem(key) && pro) key += '-pro';
+  } else if (FIRST_HELP[kind]) message = $t(FIRST_HELP[kind]);
+  if (!message || localStorage.getItem(key)) return;
   localStorage.setItem(key, '1');
   b.insertAdjacentHTML('afterbegin', `<p class="first-sheet-help">${message}</p>`);
 }

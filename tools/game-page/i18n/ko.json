@@ -831,5 +831,13 @@
  "sync_locked": "공장 초기화 {0}회 후 사용 가능",
  "sync_locked_now": "{0}/{1}",
  "layer_1": "1단계",
- "layer_2": "2단계"
+ "layer_2": "2단계",
+ "first_help_shop": "P로 새 앱 구매 · 빈 덱 슬롯에 자동 장착",
+ "first_help_up": "P로 앱 레벨 상승 · 레벨이 오를수록 알림 가치 상승",
+ "first_help_data": "데이터: 보조배터리·아이템·프리미엄에 사용",
+ "first_help_pass": "패스 기간 동안 게임 속도·백업·매일 데이터 보너스",
+ "first_help_premium": "앱 ★ 등급 상승 · 해당 앱 가치 상승, 초기화·동기화 후에도 유지",
+ "first_help_attend": "매일 1회 출석 보상 · 10·20·30일째 특별 보상",
+ "first_help_ach": "업적 달성 시 칭호 획득",
+ "first_help_backup": "백업파일로 영구 강화 구매 · 초기화 후에도 유지"
 }
