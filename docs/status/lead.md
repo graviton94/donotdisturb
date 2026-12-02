@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · v3 반복 동기화가 밀기 사이 충전 시간을 세도록 변경 · 5프로필 60일에서 중앙 45분, 311/311쌍 30~60분. 첫 동기화 Lv75 유지 · 후보 UI는 `panel().prestige.syncEntryLevel`과 `canSync`를 사용합니다.
+
 - 이 커밋 · 화면 VFX 3748d02 병합, Android WebView 연쇄 9 계측 추가, 미사용 pixelfx 웹 사본과 빌드 스크립트 정리 · Node 문법과 현재 Android 소스 참조 확인, 통합 CI 1회 예약 · 화면 쪽은 `game.tpl.html`의 옛 pixelfx 주석을 정리해 주세요. 보관용 네이티브 그림의 고지는 `app/legacy/pixelfx/NOTICE.txt`에 있습니다.
 
 - 이 커밋 · 성장 v3 하니스와 단계표, 피버·방해·에너지·환생 후보, 시즌 1 세 품목 공개와 피버 칭호 정리 · 코어 140건 통과, v3 7/16·불변식 2/6로 v2 기본값 유지, 40판 16/16·역전/동률 0/32 원자료 일치 · 화면은 `cosmeticReveal`과 카드 `revealed`를 읽고 `notification_tsunami`, `overload_wave_up_to_9`, `assist_Overload`·`assist_Overload_d`를 피버 문구로 바꿔 주세요. 타격감 실이식이 올라오면 통합 Android CI 1회. [v3 보고](../balance/progression-v3-report.md) · [API](../balance/api-changes.md#v3-성장-후보와-시즌-1-공개)

@@ -578,3 +578,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
   }
 }
 ```
+
+### v3 반복 동기화
+
+`panel().prestige.syncEntryLevel`은 이번 진입 기준 레벨이다. 첫 동기화는 기존 Lv75를 쓰고, 후보의 반복 동기화는 Lv19 도달 또는 이번 주기에 지급받은 백업파일이 필요하다. `syncActiveMs`에는 실제 밀기 사이의 충전 대기를 포함한다. 오프라인 정산을 사이에 두거나 충전 간격보다 5초 넘게 쉬면 그 간격은 적립하지 않는다. `syncGoalMs`, `syncCadenceReady`, `panel().canSync`를 함께 사용한다. 기존 `panel().syncLevel`은 첫 관문 값이다.

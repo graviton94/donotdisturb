@@ -382,8 +382,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun resetCadenceReady(s: GameState) =
         longEconomy(s) && s.level >= rules.resetLevel && s.runActiveMs >= rules.lateResetMinutes * 60_000L
 
+    private fun repeatSync(s: GameState) = rules.progressionV3 && s.backup.cloud.syncs > 0
+    fun syncGoalMs(s: GameState) = (if (repeatSync(s)) rules.v3SyncMinutes else rules.lateSyncMinutes) * 60_000L
+    fun syncEntryLevel(s: GameState) = if (repeatSync(s)) rules.resetLevel else rules.syncLevel
+    fun canSync(s: GameState) = if (repeatSync(s)) syncCadenceReady(s) else s.level >= rules.syncLevel
+
     fun syncCadenceReady(s: GameState) =
-        longEconomy(s) && s.level >= rules.syncLevel && s.cycleActiveMs >= rules.lateSyncMinutes * 60_000L
+        if (repeatSync(s)) s.cycleActiveMs >= syncGoalMs(s) &&
+            (s.level >= syncEntryLevel(s) || s.backup.lifetimeExact.signum() > 0)
+        else longEconomy(s) && s.level >= rules.syncLevel && s.cycleActiveMs >= syncGoalMs(s)
 
     fun backupFilesExact(s: GameState): BigInteger {
         if (!longEconomy(s)) return BigInteger.valueOf(rules.backupFiles(s.runEarned, s.level, s.backup))
@@ -665,7 +672,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     /** GB a sync pays now: only what beating the best cycle adds. Includes this run's pending backup files. */
     fun cloudGbExact(s: GameState): BigInteger {
-        if (s.level < rules.syncLevel) return ZERO
+        if (!canSync(s)) return ZERO
         val cycle = s.backup.lifetimeExact + backupFilesExact(s)
         val best = cycle.max(s.backup.cloud.bestCycleFilesExact)
         val total = if (longEconomy(s)) rules.cloudTotalExact(best) else BigInteger.valueOf(rules.cloudTotal(best.toLong()))
@@ -681,7 +688,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
      * GB, the cloud shop and app unlocks (best level) stay. Null below [RuleSet.syncLevel].
      */
     fun sync(s: GameState, now: Long): GameState? {
-        if (s.level < rules.syncLevel) return null
+        if (!canSync(s)) return null
         val gb = cloudGbExact(s)
         val c = s.rememberCollection().backup.cloud
         val spendable = c.gbExact + gb * BigInteger.valueOf(prestigePermille(s, now)) / BigInteger.valueOf(1_000)
@@ -1222,13 +1229,17 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val energy = if (left < cap) minOf(cap, left + energyGain) else left
         val rateWindow = rules.recentIncomeWindow.toLong()
         val rateIncome = baselineIncome.min(room)
-        // Continuous manual play only. A 12-second gap starts a new measurement segment.
-        val activeMs = if (longEconomy(s) && s.lastActiveSwipeAt >= 0)
-            (now - s.lastActiveSwipeAt).takeIf { it in 1..12_000L } ?: 0L else 0L
+        val trackRun = longEconomy(s)
+        val trackCycle = repeatSync(s)
+        val sinceSwipe = now - s.lastActiveSwipeAt
+        // The repeat-sync clock counts a regular charge wait between actual swipes.
+        val activeMs = if (trackRun && s.lastActiveSwipeAt >= 0 && sinceSwipe in 1..12_000L) sinceSwipe else 0L
+        val cycleMs = if (trackCycle && s.lastActiveSwipeAt >= 0)
+            sinceSwipe.takeIf { it in 1..(chargeMs(s) + 5_000L) } ?: 0L else activeMs
         var next = s.copy(
             runActiveMs = if (activeMs > 0) s.runActiveMs + activeMs else s.runActiveMs,
-            lastActiveSwipeAt = if (longEconomy(s)) now else s.lastActiveSwipeAt,
-            cycleActiveMs = s.cycleActiveMs + activeMs,
+            lastActiveSwipeAt = if (trackRun || trackCycle) now else s.lastActiveSwipeAt,
+            cycleActiveMs = s.cycleActiveMs + cycleMs,
             rows = rows,
             feverGaugeBp = (state.feverGaugeBp + gaugeGain).coerceAtMost(10_000),
             // A power bank can go above the rechargeable capacity. Each swipe spends only its own cell.
@@ -1459,6 +1470,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val runEarned = s.runEarned + p
         val level = maxOf(s.level, rules.levelFor(runEarned, s.backup.lv(BackupItem.FastBoot)))
         val next = fillDeck(tick(s, now).copy(wallet = s.wallet + p, runEarned = runEarned, level = level,
+            lastActiveSwipeAt = if (repeatSync(s)) -1 else s.lastActiveSwipeAt,
             returnBurst = true, returnSwipes = 3, nightSwipes = if (Math.floorMod(now / 3_600_000L + 9, 24L) !in 7..21) 3 else 0))  // KST 22~7시
         val extra = if (extraPercent == 0) ZERO else {
             val ordinaryIncome = s.earnRate * minutes * BigInteger.valueOf(ordinaryPercent.toLong()) *

@@ -197,6 +197,7 @@ data class RuleSet(
      * curve, so reaching the reset level always pays the first 10 files whatever the value tuning.
      */
     val progressionV3: Boolean = false,
+    val v3SyncMinutes: Int = 36,
     val v3BackupAlphaPermille: Int = 450,
     val v3GbAlphaPermille: Int = 450,
     val v3SoftcapGammaPermille: Int = 550,

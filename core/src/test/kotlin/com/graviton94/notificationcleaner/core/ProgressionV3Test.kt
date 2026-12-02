@@ -48,6 +48,25 @@ class ProgressionV3Test {
     }
 
     @Test
+    fun repeatSyncUsesChargeWaitsButFirstSyncAndDefaultRetainTheirGate() {
+        val base = engine.newGame(1, 17, Backup(cloud = Cloud(syncs = 1, lifetime = 20)))
+        val target = base.copy(level = rules.resetLevel, cycleActiveMs = engine.syncGoalMs(base) - 60_000,
+            lastActiveSwipeAt = 1)
+        val swipe = assertNotNull(engine.swipe(target, target.rows.first().id, 60_001)).state
+        assertTrue(engine.canSync(swipe))
+        assertTrue(engine.cloudGbExact(swipe).signum() > 0)
+        val synced = assertNotNull(engine.sync(swipe, 60_002))
+        assertEquals(0L, synced.cycleActiveMs)
+        assertFalse(engine.canSync(synced))
+
+        val withoutSync = target.copy(backup = Backup())
+        assertFalse(engine.canSync(withoutSync))
+        assertFalse(Engine().canSync(swipe))
+        val returned = engine.settleOffline(target, 300_000, 600_000).first
+        assertEquals(-1L, returned.lastActiveSwipeAt)
+    }
+
+    @Test
     fun curvesRemainContinuousAndQuotableBeyondCampaign() {
         val anchor = rules.levelP(124)
         val prior = RuleSet()

@@ -704,8 +704,9 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 put("resetGoalMs", engine.rules.lateResetMinutes * 60_000L)
                 put("resetCadenceReady", engine.resetCadenceReady(s))
                 put("syncActiveMs", s.cycleActiveMs)
-                put("syncGoalMs", engine.rules.lateSyncMinutes * 60_000L)
+                put("syncGoalMs", engine.syncGoalMs(s))
                 put("syncCadenceReady", engine.syncCadenceReady(s))
+                if (engine.rules.progressionV3) put("syncEntryLevel", engine.syncEntryLevel(s))
             }
             put("bestChain", s.bestChain)
             put("minSlots", engine.minSlots(s))
@@ -786,7 +787,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             }
             put("canReset", s.level >= r.resetLevel)
             put("syncLevel", r.syncLevel)
-            put("canSync", s.level >= r.syncLevel)
+            put("canSync", engine.canSync(s))
             put("gbNow", engine.cloudGbNow(s))
             put("gb", s.backup.cloud.gb)
             put("syncs", s.backup.cloud.syncs)

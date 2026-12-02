@@ -38,6 +38,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "warpMinutes" -> r.copy(warpMinutes = v.toInt())
             "growthReservePermille" -> r.copy(growthReservePermille = v.toInt())
             "progressionV3" -> r.copy(progressionV3 = v.toBooleanStrict())
+            "v3SyncMinutes" -> r.copy(v3SyncMinutes = v.toInt())
             "v3BackupAlphaPermille" -> r.copy(v3BackupAlphaPermille = v.toInt())
             "v3GbAlphaPermille" -> r.copy(v3GbAlphaPermille = v.toInt())
             "v3SoftcapGammaPermille" -> r.copy(v3SoftcapGammaPermille = v.toInt())
