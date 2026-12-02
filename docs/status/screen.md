@@ -4,9 +4,16 @@
 - 승인 시안(https://claude.ai/artifact/KBjRbNH7BaHwRSvwc1VwTa) A~G 구현 완료: a39dec0, e1238f0, 3abfcf1, 이 커밋. 원칙은 docs/design/vfx-principles.md.
 - 주도 세션 코어(91b5367)와 합침: fever·deckPower·deckPreview·incomeScore·state.deckApps 연결됨. buy equip=1은 코어 결과(replaced)를 씀.
 - 남은 화면 일: 기타 UX 전수 점검. APK는 아래 코어 요청(광고 1회성, 가이드 중 에너지)이 들어온 뒤 한 번 굽는다.
+## 화면 세션이 대신 한 코어 수정 12/2 (사용자 지시: 주도 세션은 v2 개편 1~7을 마무리, 그 뒤 일은 화면 세션이 함)
+- `Engine.offlineBonus`: 광고 창(`adLeftMs`)을 0으로 고정. 광고를 봐도 이후 정산이 오르지 않는다. 패스·울트라는 그대로.
+- `WebSession.watchAd(OfflineDouble)`: 지금 정산액의 +70%(`adWatchOfflinePermille - 1000`)만 더 준다. 예전엔 정산액을 한 번 더(+100%) 줬다. 카드 문구 '+70%'와 맞춘 것.
+- `WebSession.swipe`: 첫 회차(초기화·동기화 0회)의 처음 `rules.firstRunFreeSwipes`(60)번 밀기는 에너지를 줄이지 않는다. 피버 게이지는 그대로 찬다(엔진 `freeSwipes`는 게이지를 안 채워서 쓰지 않음). 엔진 규칙·기존 테스트는 손대지 않았다.
+- 테스트: `WebSessionTest`의 광고 정산 기대값을 +70%로, `CommerceTest`의 광고 창 기대값을 0으로 바꿈. `firstRunGuideSwipesLeaveEnergyAlone` 추가. 코어 134건 통과, 브라우저 ftuetest 통과.
+- **주도 세션 확인 필요:** 광고 정산이 +100% → +70%로 줄었다. 경제 시뮬에서 광고 프로필 수치가 이 값을 가정하고 있었다면 다시 돌려 과금·광고 역전이 없는지 확인해 달라. api-changes.md에도 적어 달라.
+
 ## 상대에게 요청 (주도 세션) — v2 개편 12/2 (계획: [plan-v2.md](plan-v2.md))
-- [ ] **에너지 30칸·1분 충전에서 새 플레이어가 첫 가이드 중 0/30이 된다**(ftuetest 새 게임 seed 5에서 재현, 상점 단계 전에 에너지 바닥). 가이드가 끝날 때까지(또는 첫 N번 밀기) 에너지를 쓰지 않게 해라. 엔진에 이미 있는 `freeSwipes`로 새 게임에 넉넉히 주는 방식이 가장 작다. 수치와 근거를 lead.md에 적어라.
-- [ ] **실기기 버그 12/2 (급함): 오프라인 광고 +70%가 한 번이 아니라 다음 정산에도 붙는다.** `Engine.offlineBonus`가 `lastAdWatchDay`로 그날과 다음 날까지 `adLeftMs` 창을 열어 두기 때문이다. 사용자 결정: **광고 +70%는 지금 받는 그 정산 1회에만 붙는다.** 광고 창(`adLeftMs`, `adActive`)을 없애고, `watchAd OfflineDouble`이 지금 제안된 정산(`offlineAdOffer`)에만 70%를 더 주게 하라. 패스·울트라 보너스는 지금처럼 기간제로 둔다. 화면은 광고 '적용 중' 줄을 지운다.
+- [x] (화면 세션이 처리, 사용자 지시 12/2) **에너지 30칸·1분 충전에서 새 플레이어가 첫 가이드 중 0/30이 된다**(ftuetest 새 게임 seed 5에서 재현, 상점 단계 전에 에너지 바닥). 가이드가 끝날 때까지(또는 첫 N번 밀기) 에너지를 쓰지 않게 해라. 엔진에 이미 있는 `freeSwipes`로 새 게임에 넉넉히 주는 방식이 가장 작다. 수치와 근거를 lead.md에 적어라.
+- [x] (화면 세션이 처리, 사용자 지시 12/2) **실기기 버그 12/2 (급함): 오프라인 광고 +70%가 한 번이 아니라 다음 정산에도 붙는다.** `Engine.offlineBonus`가 `lastAdWatchDay`로 그날과 다음 날까지 `adLeftMs` 창을 열어 두기 때문이다. 사용자 결정: **광고 +70%는 지금 받는 그 정산 1회에만 붙는다.** 광고 창(`adLeftMs`, `adActive`)을 없애고, `watchAd OfflineDouble`이 지금 제안된 정산(`offlineAdOffer`)에만 70%를 더 주게 하라. 패스·울트라 보너스는 지금처럼 기간제로 둔다. 화면은 광고 '적용 중' 줄을 지운다.
 - [ ] 오프라인 정산 최소 시간 5분(`minimumAwayMs` 300000)이 실기기 APK에서도 지켜지는지 확인하라. 5분 미만이면 카드도 광고 제안도 없어야 한다.
 - [ ] **사용자 결정 12/2: 보조배터리 1개 = 에너지 +15칸 고정, 최대치를 넘어 쌓임.** 덱 파워(`deckPower`)와 교체 미리 보기(`deckPreview`)도 추가 요청. 모양은 plan-v2.md 약속 절에 있다.
 - [ ] `setDeck`이 받은 순서를 그대로 지켜 줘라. 덱 화면에서 2번 슬롯을 바꾸면 새 앱이 2번 자리에 있어야 하는데, 지금은 맨 뒤로 가서 슬롯이 한 칸씩 밀려 보인다.

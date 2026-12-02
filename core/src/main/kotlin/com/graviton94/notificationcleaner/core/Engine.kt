@@ -1333,8 +1333,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun offlineBonus(s: GameState, now: Long): OfflineBonusStatus {
         val acc = s.account
         val today = dayOf(now)
-        val adLeftMs = if (acc.lastAdWatchDay >= 0 && acc.lastAdWatchDay in (today - 1)..today)
-            (acc.lastAdWatchDay + 2) * DAY_MS - now else 0
+        // A watched ad pays once, on the settlement it was offered for (WebSession OfflineDouble); it no longer
+        // leaves a window that boosts later returns. Only a pass or Ultra raises every settlement.
+        val adLeftMs = 0L
         val speedLeftMs = if (acc.speedPass != null) (acc.speedPassUntil - now).coerceAtLeast(0) else 0
         return OfflineBonusStatus(
             rewardBonusPermille = rules.adWatchOfflinePermille - 1_000,

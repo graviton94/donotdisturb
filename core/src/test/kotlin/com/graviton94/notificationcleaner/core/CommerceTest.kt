@@ -231,10 +231,10 @@ class CommerceTest {
         assertEquals(bonus, bm.getValue("offlineBonus"))
         assertEquals(bonus, bm.getValue("state").jsonObject.getValue("offlineBonus"))
         assertEquals(bonus, settlement.getValue("offlineBonus"))
-        assertTrue(bonus.getValue("adActive").jsonPrimitive.boolean)
+        assertFalse(bonus.getValue("adActive").jsonPrimitive.boolean)  // a watched ad no longer opens a window
         assertTrue(bonus.getValue("passActive").jsonPrimitive.boolean)
         assertTrue(bonus.getValue("ultraActive").jsonPrimitive.boolean)
-        assertEquals(47 * 3_600_000L, bonus.getValue("adLeftMs").jsonPrimitive.long)
+        assertEquals(0L, bonus.getValue("adLeftMs").jsonPrimitive.long)
         assertEquals(30 * day, bonus.getValue("passLeftMs").jsonPrimitive.long)
         assertEquals(30 * day, bonus.getValue("ultraLeftMs").jsonPrimitive.long)
         assertEquals(2_550L, bonus.getValue("multiplierPermille").jsonPrimitive.long)

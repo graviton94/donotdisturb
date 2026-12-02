@@ -139,12 +139,17 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
         val o = engine.swipe(current, rowId, now, visuals = true)
             ?: return buildJsonObject { put("ok", false); put("reason", if (current.energy <= 0 && current.freeSwipes <= 0 && !engine.feverActive(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
-        state = meta.record(o.state, o, now)
+        // the first guide never stalls on an empty meter: a first run's opening swipes leave energy where it was
+        // (the swipe still counts as spent for the fever gauge, so the guide also shows the gauge filling)
+        val guided = ranked == null && home == null && current.backup.resets == 0 && current.backup.cloud.syncs == 0 &&
+            current.swipes < engine.rules.firstRunFreeSwipes
+        val kept = if (guided) o.copy(state = o.state.copy(energy = maxOf(o.state.energy, current.energy))) else o
+        state = meta.record(kept.state, kept, now)
         if (ranked != null) {
             challengeMoves++
             challengeRaw += ranked.points(o)
         }
-        return outcome(o, now, current.lastEarned).toString()
+        return outcome(kept, now, current.lastEarned).toString()
     }
 
     /** A suggested row for the manual-play tutorial. */
@@ -358,7 +363,10 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         val a = AdSlot.entries.firstOrNull { it.name == slot } ?: return@act s
         val offer = when (a) {
             AdSlot.BestDouble -> if (s.level >= engine.rules.bestDoubleFrom) s.bestSwipe else return@act s
-            AdSlot.OfflineDouble -> offlineAdOffer?.takeIf { it.day == dayOf(now) }?.paid ?: return@act s
+            // one ad, one return: +70% of the settlement just paid (the card says +70%)
+            AdSlot.OfflineDouble -> offlineAdOffer?.takeIf { it.day == dayOf(now) }?.paid
+                ?.let { it * BigInteger.valueOf(engine.rules.adWatchOfflinePermille - 1_000L) / BigInteger.valueOf(1_000) }
+                ?.takeIf { it.signum() > 0 } ?: return@act s
             else -> BigInteger.ZERO
         }
         val next = shop.claimAdOnce(s, adId, now) { shop.watchAd(it, a, now, offer) } ?: return@act s

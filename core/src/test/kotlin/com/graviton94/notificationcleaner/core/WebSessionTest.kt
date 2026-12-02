@@ -227,9 +227,21 @@ class WebSessionTest {
         val before = w.state.wallet
         val room = e.jackpotRoom(w.state, e.rules.adLevelCap)
         assertEquals("true", parse(w.watchAd("OfflineDouble", "ad-paid", t0)).getValue("ok").jsonPrimitive.content)
-        assertEquals(paid.min(room), w.state.wallet - before)
+        // one ad tops up this return by +70% (not a second full settlement), and leaves no boost for later returns
+        val topUp = paid * (e.rules.adWatchOfflinePermille - 1_000).toBigInteger() / 1_000.toBigInteger()
+        assertEquals(topUp.min(room), w.state.wallet - before)
+        assertEquals(0L, parse(w.snapshot(t0)).getValue("offlineBonus").jsonObject.getValue("adLeftMs").jsonPrimitive.long)
         assertEquals("false", parse(w.watchAd("OfflineDouble", "ad-paid", t0)).getValue("ok").jsonPrimitive.content)
         assertEquals("false", parse(w.watchAd("OfflineDouble", "ad-other", t0)).getValue("ok").jsonPrimitive.content)
+    }
+
+    @Test fun firstRunGuideSwipesLeaveEnergyAlone() {
+        val e = Engine()
+        val w = WebSession(e, e.newGame(t0, 5), t0)
+        val start = w.state.energy
+        repeat(5) { val id = parse(w.hint(t0)).getValue("id").jsonPrimitive.long; w.swipe(id, t0) }
+        assertEquals(start, w.state.energy)
+        assertTrue(w.state.swipes >= 5)
     }
 
     @Test fun returningBeforeFiveMinutesMakesNoSettlementOrReturnBuff() {

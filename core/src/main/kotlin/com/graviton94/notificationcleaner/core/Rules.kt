@@ -104,6 +104,8 @@ data class RuleSet(
     val bestDoubleFrom: Int = 20,
     // Battery and manual income
     val energyCap: Int = 30,
+    /** Swipes that cost no energy on a brand-new game (no factory reset yet), enough to finish the first guide. */
+    val firstRunFreeSwipes: Int = 60,
     val chargeMs: Long = 60_000,
     val batteryAdCells: Int = 22,
     val powerBankCells: Int = 15,
@@ -181,7 +183,7 @@ data class RuleSet(
     val offlineEfficiencyPercent: Int = 9,
     /** Offline multiplier for Ultra alone. Multiplies the payout after the pass reward. */
     val ultraOfflinePermille: Int = 1_500,
-    /** Offline multiplier for an active pass or through the UTC day following a watched rewarded ad. */
+    /** Offline multiplier for an active pass; also the size of the one-off ad top-up on a return (+70%). */
     val adWatchOfflinePermille: Int = 1_700,
     val offlineCapSteps: List<Pair<Int, Int>> = listOf(1 to 8, 7 to 10, 35 to 12),
     /** Content priced from the level curve: a pro version costs this ‰ of the P its level needs. */
