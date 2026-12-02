@@ -1,226 +1,6 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [
-  {
-   "id": "fx-bits",
-   "title": "VFX 5. 작은 조각 (동전·반짝·하트·음표 등)",
-   "priority": 1,
-   "cols": 4,
-   "rows": 3,
-   "cell": [
-    256,
-    256
-   ],
-   "dest": "docs/design/ui-assets/fx-bits/",
-   "intro": "Small pieces that fly out of pops in large numbers, assembled by the game. Light pieces are white on black (additive); pieces marked ALPHA are solid objects on a transparent background in their own colours.",
-   "items": [
-    {
-     "id": "coin-front",
-     "note": "동전 정면",
-     "desc": "ALPHA: a shiny gold coin seen from the front, a simple raised star in the middle, bright rim highlight, own gold colours",
-     "out": 256
-    },
-    {
-     "id": "coin-tilt",
-     "note": "동전 기운것",
-     "desc": "ALPHA: the same gold coin turned 60 degrees, a narrow ellipse showing its thick edge",
-     "out": 256
-    },
-    {
-     "id": "coin-edge",
-     "note": "동전 옆면",
-     "desc": "ALPHA: the same gold coin edge-on, a thin vertical bar with a highlight",
-     "out": 256
-    },
-    {
-     "id": "twinkle",
-     "note": "반짝",
-     "desc": "a tiny sharp four-point twinkle with a bright dot core",
-     "out": 256
-    },
-    {
-     "id": "dot-cluster",
-     "note": "반짝 가루",
-     "desc": "a loose cluster of 12 tiny glowing dots of different sizes",
-     "out": 256
-    },
-    {
-     "id": "heart",
-     "note": "하트 빛",
-     "desc": "a glowing heart shape made of light, soft halo",
-     "out": 256
-    },
-    {
-     "id": "note",
-     "note": "음표 빛",
-     "desc": "a glowing eighth-note symbol made of light",
-     "out": 256
-    },
-    {
-     "id": "bell",
-     "note": "알림 종 빛",
-     "desc": "a glowing notification bell symbol made of light",
-     "out": 256
-    },
-    {
-     "id": "paper",
-     "note": "종이 한 장",
-     "desc": "ALPHA: a white sheet of paper, slightly curled, three grey text bars, soft shadow",
-     "out": 256
-    },
-    {
-     "id": "plus",
-     "note": "더하기 빛",
-     "desc": "a glowing plus sign made of light",
-     "out": 256
-    },
-    {
-     "id": "diamond",
-     "note": "다이아 빛",
-     "desc": "a tall thin glowing diamond (rhombus) sparkle",
-     "out": 256
-    },
-    {
-     "id": "trail",
-     "note": "꼬리 궤적",
-     "desc": "a thin curved glowing trail ribbon, bright at the head (top right), fading to nothing at the tail",
-     "out": 256
-    }
-   ],
-   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
-   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
-  },
-  {
-   "id": "fx-glitch",
-   "title": "VFX 6. 글리치·화면 깨짐 조각",
-   "priority": 1,
-   "cols": 4,
-   "rows": 2,
-   "cell": [
-    512,
-    512
-   ],
-   "dest": "docs/design/ui-assets/fx-glitch/",
-   "intro": "Pieces laid over the UI so it looks like the phone screen is breaking: torn bands, block noise, colour splits. White and greys on black (additive), unless marked.",
-   "items": [
-    {
-     "id": "tear-band",
-     "note": "찢어진 띠",
-     "desc": "a wide horizontal band of torn scanlines, ragged left and right ends, some lines shifted sideways",
-     "out": 512
-    },
-    {
-     "id": "block-noise",
-     "note": "블록 노이즈",
-     "desc": "a tile of random rectangular digital noise blocks of mixed sizes, sharp edges",
-     "out": 512
-    },
-    {
-     "id": "scanlines",
-     "note": "주사선",
-     "desc": "fine horizontal scanlines filling the cell, slightly uneven brightness",
-     "out": 512
-    },
-    {
-     "id": "vhs-band",
-     "note": "VHS 트래킹 띠",
-     "desc": "a VHS tracking-error band: bright wavy horizontal streak with noisy edges",
-     "out": 512
-    },
-    {
-     "id": "rgb-split",
-     "note": "색 갈라짐 띠",
-     "desc": "ALPHA: a horizontal bar split into three offset copies in pure red, green and blue, on transparent background",
-     "out": 512
-    },
-    {
-     "id": "pixel-smear",
-     "note": "픽셀 번짐",
-     "desc": "vertical pixel-sort smear streaks dripping down from a ragged top edge",
-     "out": 512
-    },
-    {
-     "id": "static",
-     "note": "지지직",
-     "desc": "a tile of fine TV static noise",
-     "out": 512
-    },
-    {
-     "id": "broken-frame",
-     "note": "깨진 UI 틀",
-     "desc": "the outline of a rounded rectangle phone notification card broken into offset glitchy segments",
-     "out": 512
-    }
-   ],
-   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
-   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
-  },
-  {
-   "id": "fx-energy",
-   "title": "VFX 7. 피버 에너지 (오라·불꽃 혀·소용돌이)",
-   "priority": 2,
-   "cols": 4,
-   "rows": 2,
-   "cell": [
-    512,
-    512
-   ],
-   "dest": "docs/design/ui-assets/fx-energy/",
-   "intro": "Energy pieces for the fever state (gold while ready, red while live) and for big level-ups. White on black, additive; the game tints them.",
-   "items": [
-    {
-     "id": "aura-ring",
-     "note": "오라 고리",
-     "desc": "a soft pulsing aura ring with wispy flickering outer edge",
-     "out": 512
-    },
-    {
-     "id": "wisp-a",
-     "note": "에너지 불꽃 혀 A",
-     "desc": "a tall wispy energy flame tongue rising upward, bright base, tapering flickering tip",
-     "out": 512
-    },
-    {
-     "id": "wisp-b",
-     "note": "에너지 불꽃 혀 B",
-     "desc": "a different shorter energy flame tongue curling to the right",
-     "out": 512
-    },
-    {
-     "id": "vortex",
-     "note": "소용돌이",
-     "desc": "a spiral vortex of light streaks swirling into the centre",
-     "out": 512
-    },
-    {
-     "id": "ember-column",
-     "note": "불씨 기둥",
-     "desc": "a column of small rising embers and sparks from the bottom centre",
-     "out": 512
-    },
-    {
-     "id": "pulse-ring",
-     "note": "심박 고리",
-     "desc": "a crisp thin ring with a soft glow, slightly thicker on one side",
-     "out": 512
-    },
-    {
-     "id": "beam-up",
-     "note": "솟는 광선",
-     "desc": "a vertical beam of light shooting up from the bottom, brightest at the base",
-     "out": 512
-    },
-    {
-     "id": "halo",
-     "note": "후광",
-     "desc": "a large soft halo disc with faint radial streaks",
-     "out": 512
-    }
-   ],
-   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
-   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
-  }
- ],
+ "pending": [],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
@@ -320,6 +100,18 @@
   },
   {
    "title": "VFX 4. 유리 금·파편",
+   "date": "12-02"
+  },
+  {
+   "title": "VFX 5. 작은 조각 (동전·반짝·하트·음표 등)",
+   "date": "12-02"
+  },
+  {
+   "title": "VFX 6. 글리치·화면 깨짐 조각",
+   "date": "12-02"
+  },
+  {
+   "title": "VFX 7. 피버 에너지 (오라·불꽃 혀·소용돌이)",
    "date": "12-02"
   }
  ],
@@ -1123,6 +915,225 @@
      "id": "shard-d",
      "note": "유리 가루",
      "desc": "ALPHA: a cluster of tiny glass glints and dust, on transparent background",
+     "out": 512
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
+  },
+  {
+   "id": "fx-bits",
+   "title": "VFX 5. 작은 조각 (동전·반짝·하트·음표 등)",
+   "priority": 1,
+   "cols": 4,
+   "rows": 3,
+   "cell": [
+    256,
+    256
+   ],
+   "dest": "docs/design/ui-assets/fx-bits/",
+   "intro": "Small pieces that fly out of pops in large numbers, assembled by the game. Light pieces are white on black (additive); pieces marked ALPHA are solid objects on a transparent background in their own colours.",
+   "items": [
+    {
+     "id": "coin-front",
+     "note": "동전 정면",
+     "desc": "ALPHA: a shiny gold coin seen from the front, a simple raised star in the middle, bright rim highlight, own gold colours",
+     "out": 256
+    },
+    {
+     "id": "coin-tilt",
+     "note": "동전 기운것",
+     "desc": "ALPHA: the same gold coin turned 60 degrees, a narrow ellipse showing its thick edge",
+     "out": 256
+    },
+    {
+     "id": "coin-edge",
+     "note": "동전 옆면",
+     "desc": "ALPHA: the same gold coin edge-on, a thin vertical bar with a highlight",
+     "out": 256
+    },
+    {
+     "id": "twinkle",
+     "note": "반짝",
+     "desc": "a tiny sharp four-point twinkle with a bright dot core",
+     "out": 256
+    },
+    {
+     "id": "dot-cluster",
+     "note": "반짝 가루",
+     "desc": "a loose cluster of 12 tiny glowing dots of different sizes",
+     "out": 256
+    },
+    {
+     "id": "heart",
+     "note": "하트 빛",
+     "desc": "a glowing heart shape made of light, soft halo",
+     "out": 256
+    },
+    {
+     "id": "note",
+     "note": "음표 빛",
+     "desc": "a glowing eighth-note symbol made of light",
+     "out": 256
+    },
+    {
+     "id": "bell",
+     "note": "알림 종 빛",
+     "desc": "a glowing notification bell symbol made of light",
+     "out": 256
+    },
+    {
+     "id": "paper",
+     "note": "종이 한 장",
+     "desc": "ALPHA: a white sheet of paper, slightly curled, three grey text bars, soft shadow",
+     "out": 256
+    },
+    {
+     "id": "plus",
+     "note": "더하기 빛",
+     "desc": "a glowing plus sign made of light",
+     "out": 256
+    },
+    {
+     "id": "diamond",
+     "note": "다이아 빛",
+     "desc": "a tall thin glowing diamond (rhombus) sparkle",
+     "out": 256
+    },
+    {
+     "id": "trail",
+     "note": "꼬리 궤적",
+     "desc": "a thin curved glowing trail ribbon, bright at the head (top right), fading to nothing at the tail",
+     "out": 256
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
+  },
+  {
+   "id": "fx-glitch",
+   "title": "VFX 6. 글리치·화면 깨짐 조각",
+   "priority": 1,
+   "cols": 4,
+   "rows": 2,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/fx-glitch/",
+   "intro": "Pieces laid over the UI so it looks like the phone screen is breaking: torn bands, block noise, colour splits. White and greys on black (additive), unless marked.",
+   "items": [
+    {
+     "id": "tear-band",
+     "note": "찢어진 띠",
+     "desc": "a wide horizontal band of torn scanlines, ragged left and right ends, some lines shifted sideways",
+     "out": 512
+    },
+    {
+     "id": "block-noise",
+     "note": "블록 노이즈",
+     "desc": "a tile of random rectangular digital noise blocks of mixed sizes, sharp edges",
+     "out": 512
+    },
+    {
+     "id": "scanlines",
+     "note": "주사선",
+     "desc": "fine horizontal scanlines filling the cell, slightly uneven brightness",
+     "out": 512
+    },
+    {
+     "id": "vhs-band",
+     "note": "VHS 트래킹 띠",
+     "desc": "a VHS tracking-error band: bright wavy horizontal streak with noisy edges",
+     "out": 512
+    },
+    {
+     "id": "rgb-split",
+     "note": "색 갈라짐 띠",
+     "desc": "ALPHA: a horizontal bar split into three offset copies in pure red, green and blue, on transparent background",
+     "out": 512
+    },
+    {
+     "id": "pixel-smear",
+     "note": "픽셀 번짐",
+     "desc": "vertical pixel-sort smear streaks dripping down from a ragged top edge",
+     "out": 512
+    },
+    {
+     "id": "static",
+     "note": "지지직",
+     "desc": "a tile of fine TV static noise",
+     "out": 512
+    },
+    {
+     "id": "broken-frame",
+     "note": "깨진 UI 틀",
+     "desc": "the outline of a rounded rectangle phone notification card broken into offset glitchy segments",
+     "out": 512
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
+  },
+  {
+   "id": "fx-energy",
+   "title": "VFX 7. 피버 에너지 (오라·불꽃 혀·소용돌이)",
+   "priority": 2,
+   "cols": 4,
+   "rows": 2,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/fx-energy/",
+   "intro": "Energy pieces for the fever state (gold while ready, red while live) and for big level-ups. White on black, additive; the game tints them.",
+   "items": [
+    {
+     "id": "aura-ring",
+     "note": "오라 고리",
+     "desc": "a soft pulsing aura ring with wispy flickering outer edge",
+     "out": 512
+    },
+    {
+     "id": "wisp-a",
+     "note": "에너지 불꽃 혀 A",
+     "desc": "a tall wispy energy flame tongue rising upward, bright base, tapering flickering tip",
+     "out": 512
+    },
+    {
+     "id": "wisp-b",
+     "note": "에너지 불꽃 혀 B",
+     "desc": "a different shorter energy flame tongue curling to the right",
+     "out": 512
+    },
+    {
+     "id": "vortex",
+     "note": "소용돌이",
+     "desc": "a spiral vortex of light streaks swirling into the centre",
+     "out": 512
+    },
+    {
+     "id": "ember-column",
+     "note": "불씨 기둥",
+     "desc": "a column of small rising embers and sparks from the bottom centre",
+     "out": 512
+    },
+    {
+     "id": "pulse-ring",
+     "note": "심박 고리",
+     "desc": "a crisp thin ring with a soft glow, slightly thicker on one side",
+     "out": 512
+    },
+    {
+     "id": "beam-up",
+     "note": "솟는 광선",
+     "desc": "a vertical beam of light shooting up from the bottom, brightest at the base",
+     "out": 512
+    },
+    {
+     "id": "halo",
+     "note": "후광",
+     "desc": "a large soft halo disc with faint radial streaks",
      "out": 512
     }
    ],
