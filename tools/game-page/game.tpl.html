@@ -98,14 +98,14 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 .row2 input{flex:1;accent-color:var(--acc)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{background:var(--soft);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--grab);margin:12px auto 0}
-#sheet{position:fixed;left:0;right:0;bottom:0;height:min(88vh,calc(100vh - var(--st) - 16px));display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);font:14px/1.4 "Pretendard","Noto Sans KR",system-ui,sans-serif;border-radius:26px 26px 0 0;
- box-shadow:0 -14px 40px #000c;transform:translateY(104%);transition:transform .3s cubic-bezier(.2,1,.3,1)}
+#sheet{position:fixed;left:0;right:0;top:0;height:min(92vh,calc(100vh - var(--sb) - 12px));display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);font:14px/1.4 "Pretendard","Noto Sans KR",system-ui,sans-serif;border-radius:0 0 26px 26px;
+ box-shadow:0 14px 40px #000c;transform:translateY(-104%);transition:transform .3s cubic-bezier(.2,1,.3,1)}
 #sheet.open{transform:none}
-.sheet-h{display:flex;align-items:center;gap:10px;padding:16px 16px 8px}
+.sheet-h{display:flex;align-items:center;gap:10px;padding:calc(16px + var(--st)) 16px 8px}
 .sheet-h h2{flex:1;margin:0;font:800 22px/1.15 "Pretendard",sans-serif;letter-spacing:-.02em}
 .sheet-h .w{font-weight:800;color:var(--acc2)}
 .x{background:var(--soft2);border:0;color:var(--ink);width:36px;height:36px;border-radius:999px;font-size:18px}
-.sheet-b{flex:1;overflow:auto;padding:4px 14px calc(30px + var(--sb))}
+.sheet-b{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 14px 18px}
 .seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .seg button{flex:none;height:32px;padding:0 12px;border-radius:999px;border:0;font:inherit;font-size:12.5px;font-weight:700;background:var(--soft);color:var(--ink)}
 .seg button.on{background:var(--acc);color:var(--on-acc)}
@@ -294,9 +294,9 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 .m3b{position:absolute;top:-2px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--m-badge);color:var(--m-on-badge);font:500 11px/16px var(--font);text-align:center;letter-spacing:.3px}
 .tile{position:relative}
 /* bottom sheet + drag handle, list items */
-#sheet{background:var(--m-s-low);color:var(--m-on-surface);border-radius:28px 28px 0 0}
-#sheet::before{content:"";display:block;width:32px;height:4px;border-radius:2px;background:var(--m-on-sv);opacity:.4;margin:16px auto 0}
-.sheet-h{padding:8px 12px 8px 24px}
+#sheet{background:var(--m-s-low);color:var(--m-on-surface);border-radius:0 0 28px 28px}
+#sheet::after{content:"";display:block;flex:none;width:32px;height:4px;border-radius:2px;background:var(--m-on-sv);opacity:.4;margin:2px auto 12px}
+.sheet-h{padding:calc(12px + var(--st)) 12px 8px 24px}
 .sheet-h h2{font:400 22px/28px var(--font);color:var(--m-on-surface)}
 .sheet-h .w{font:500 14px var(--font);color:var(--m-on-sv)}
 .it{background:var(--m-s);border:0;border-radius:16px;min-height:72px}
@@ -345,7 +345,7 @@ input[type=range]{accent-color:var(--m-primary)}
 /* glass surfaces */
 #sheet,#shade,#cf .box,.toast{background:var(--g-bg);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);will-change:transform;
  border:1px solid var(--g-line);box-shadow:var(--shadow),inset 0 1px 0 var(--g-hi)}
-#sheet{border-bottom:0;transition:transform .2s var(--ease-in)}
+#sheet{border-top:0;transition:transform .2s var(--ease-in)}
 #sheet.open{transition:transform .45s var(--ease-out)}
 #shade{border-top:0;border-radius:0 0 32px 32px;transition:transform .2s var(--ease-in)}
 #shade.open{transition:transform .45s var(--ease-out)}
@@ -901,6 +901,9 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-energy,#stage-speed,#stage-goal,#stage-footer,#ftue-next{position:fixed;z-index:8;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:700 12px/1.2 var(--font);letter-spacing:0;border-radius:999px;margin:0;cursor:pointer}
 #stage-energy,#stage-speed,#stage-goal{padding:5px 10px;min-height:27px}
 #stage-energy{top:calc(var(--inset-top,0px) + 5px);right:12px}
+#stage-energy,#stage-goal{isolation:isolate;overflow:hidden;--p:0}
+#stage-energy::before,#stage-goal::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(90deg,#34C75933,#34C75966);transform-origin:left;transform:scaleX(var(--p));transition:transform .6s cubic-bezier(.2,0,0,1)}
+#stage-goal::before{background:linear-gradient(90deg,#4F7BFF26,#4F7BFF59)}#stage-goal.ready::before{transform:scaleX(1);background:none}
 #stage-energy.energy-low{color:var(--m-error,#c53a36);border-color:currentColor}
 #stage-speed{top:calc(var(--inset-top,0px) + 5px);left:19%;background:var(--m-primary-c);color:var(--m-on-primary-c)}
 #stage-goal{top:calc(var(--inset-top,0px) + 5.3%);right:9px;max-width:43%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2597,9 +2600,13 @@ function draw(t) {
     ctx.font = `700 12px ${FB}`; const gy = ROW0 - 22, gx = Math.max(64, 18 + ctx.measureText($t('overload')).width + 10), gw = 338 - gx;  // the label sets where the bar starts (Overload is wider than 과부하)
     ctx.fillStyle = day ? '#B25F00' : '#FFD66B'; ctx.textAlign = 'left'; ctx.fillText($t('overload'), 18, gy + 8);
     ctx.fillStyle = day ? 'rgba(30,42,80,.1)' : 'rgba(255,255,255,.08)'; rr(gx, gy, gw, 8, 4); ctx.fill();
-    const gg = ctx.createLinearGradient(gx, 0, gx + gw, 0); gg.addColorStop(0, '#F6C453'); gg.addColorStop(1, S.gauge >= 80 ? '#FF6B3D' : '#FFD66B');
-    ctx.fillStyle = gg; rr(gx, gy, Math.max(8, gw * Math.min(1, S.gauge / 100)), 8, 4); ctx.fill();
-    ctx.fillStyle = S.gauge >= 80 ? (day ? '#D81E2A' : '#FF8A80') : (day ? '#5F6674' : '#B3A89B'); ctx.font = `600 12px ${FB}`; ctx.textAlign = 'right'; ctx.fillText(`${S.gauge}%`, 372, gy + 8);
+    const target = Math.min(100, S.gauge), rising = target > gaugeShown + .3;
+    gaugeShown = reduce || target < gaugeShown ? target : gaugeShown + (target - gaugeShown) * .08;
+    const gg = ctx.createLinearGradient(gx, 0, gx + gw, 0); gg.addColorStop(0, '#F6C453'); gg.addColorStop(1, gaugeShown >= 80 ? '#FF6B3D' : '#FFD66B');
+    const fw = Math.max(8, gw * gaugeShown / 100);
+    ctx.fillStyle = gg; rr(gx, gy, fw, 8, 4); ctx.fill();
+    if (rising) { ctx.save(); ctx.shadowColor = '#FFE9A8'; ctx.shadowBlur = 10; ctx.fillStyle = '#FFF6D8'; rr(gx + fw - 6, gy, 6, 8, 3); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = gaugeShown >= 80 ? (day ? '#D81E2A' : '#FF8A80') : (day ? '#5F6674' : '#B3A89B'); ctx.font = `600 12px ${FB}`; ctx.textAlign = 'right'; ctx.fillText(`${Math.round(gaugeShown)}%`, 372, gy + 8);
   }
   pfxDraw();
   if (heat > .02) { const e = ctx.createRadialGradient(195, 400, 230, 195, 400, 470); e.addColorStop(0, 'rgba(255,90,20,0)'); e.addColorStop(1, `rgba(255,90,20,${.38 * heat})`); ctx.fillStyle = e; ctx.fillRect(0, 0, W, H); }
@@ -3058,7 +3065,7 @@ window.onBack = () => {
 async function openShade() {
   if (!canOpenShade()) return;
   try {
-    await loadPanel(); renderShade(); shadeSettle(true);
+    await loadPanel(); renderShade(); shadeEl.scrollTop = 0; shadeSettle(true);
   } catch (error) { toast($t('not_right_now'), 'err'); }
 }
 function recBoard(st) {
@@ -3137,7 +3144,7 @@ function canOpenShade() {
 }
 function shadeDragStart(y0, fromOpen) {
   if (!fromOpen && !canOpenShade()) return false;
-  if (!fromOpen) { if (P) renderShade(); loadPanel().then(renderShade).catch(() => toast($t('not_right_now'), 'err')); }
+  if (!fromOpen) { shadeEl.scrollTop = 0; if (P) renderShade(); loadPanel().then(renderShade).catch(() => toast($t('not_right_now'), 'err')); }
   SD = { y0, open: fromOpen ? 1 : 0, s: [[performance.now(), y0]], armed: fromOpen };
   return true;
 }
@@ -3164,22 +3171,23 @@ shadeEl.addEventListener('pointermove', e => {
 });
 const shadeUp = () => { const g = shadeEl._g; shadeEl._g = null; if (g && g.on) shadeDragEnd(); };
 shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointercancel', shadeUp);
-// bottom sheets: pull down from the header, or from the list once it is scrolled to the top, to dismiss
+// top sheets: push up from the header, the handle at the bottom edge, or the list once it is scrolled to its end, to dismiss
 (() => {
   let g = null; const body = () => $('sheet-b');
-  sheetEl.addEventListener('pointerdown', e => { if (sheetEl.classList.contains('open') && (e.target.closest('.sheet-h') || body().scrollTop <= 0)) g = { y0: e.clientY, x0: e.clientX, id: e.pointerId, on: false, s: [[performance.now(), e.clientY]], armed: false }; });
+  const atEnd = () => { const b = body(); return b.scrollTop + b.clientHeight >= b.scrollHeight - 2; };
+  sheetEl.addEventListener('pointerdown', e => { if (sheetEl.classList.contains('open') && (e.target.closest('.sheet-h') || e.clientY > sheetEl.getBoundingClientRect().bottom - 28 || atEnd())) g = { y0: e.clientY, x0: e.clientX, id: e.pointerId, on: false, s: [[performance.now(), e.clientY]], armed: false }; });
   sheetEl.addEventListener('pointermove', e => {
-    if (!g) return; const dy = e.clientY - g.y0;
+    if (!g) return; const dy = g.y0 - e.clientY;  // positive = pushed up
     if (!g.on) { if (dy > 8 && dy > Math.abs(e.clientX - g.x0)) { g.on = true; sheetEl.setPointerCapture(g.id); } else { if (dy < -8) g = null; return; } }
-    const h = sheetEl.offsetHeight, y = dy < 0 ? dy * .25 : dy; sheetEl.style.transition = 'none'; sheetEl.style.transform = `translateY(${y}px)`;
+    const y = dy < 0 ? dy * .25 : dy; sheetEl.style.transition = 'none'; sheetEl.style.transform = `translateY(${-y}px)`;
     g.s.push([performance.now(), e.clientY]); if (g.s.length > 6) g.s.shift();
     const past = dy > 130; if (past !== g.armed) { g.armed = past; buzz(6); } e.preventDefault();
   });
   const up = () => {
     if (!g) return; const was = g; g = null; if (!was.on) return;
-    const a = was.s[0], b = was.s[was.s.length - 1], v = (b[1] - a[1]) / Math.max(16, b[0] - a[0]), dy = b[1] - was.y0;
+    const a = was.s[0], b = was.s[was.s.length - 1], v = (a[1] - b[1]) / Math.max(16, b[0] - a[0]), dy = was.y0 - b[1];
     const close = v > .3 || (v > -.2 && dy > 130);
-    sheetEl.style.transition = SPRING; sheetEl.style.transform = close ? 'translateY(105%)' : 'translateY(0)'; buzz(close ? 10 : 6);
+    sheetEl.style.transition = SPRING; sheetEl.style.transform = close ? 'translateY(-105%)' : 'translateY(0)'; buzz(close ? 10 : 6);
     setTimeout(() => { sheetEl.style.transition = sheetEl.style.transform = ''; if (close) closeAll(); }, 420);
   };
   sheetEl.addEventListener('pointerup', up); sheetEl.addEventListener('pointercancel', up);
@@ -4818,12 +4826,16 @@ function closeQuickHelp() {
   detailKind = detailRow = null;
   updateGuideStrip();
 }
+let gaugeShown = 0, energyShown = -1;
 function updateEnergyChip() {
   if (!started || !S) return;
   // energy above the cap is power-bank charge: shown as its own green "+N" so the meter never reads 15/12
   const node = $('stage-energy'), main = Math.min(S.energy, S.energyCap), extra = Math.max(0, S.energy - S.energyCap);
   const html = $t('swipe_energy_count', main, S.energyCap) + (extra ? ` <b class="en-plus">+${extra}</b>` : '');
   if (node.innerHTML !== html) node.innerHTML = html;
+  node.style.setProperty('--p', Math.min(1, main / Math.max(1, S.energyCap)).toFixed(3));
+  if (energyShown >= 0 && S.energy > energyShown && !reduce) node.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
+  energyShown = S.energy;
   node.hidden = !!chal;
 }
 function renderQuickHelp() {
@@ -5043,6 +5055,7 @@ function updateStageHud() {
   goal.hidden = !GOAL || !!chal;
   const label = goalLabel();
   if (goal.textContent !== label) goal.textContent = label;
+  goal.style.setProperty('--p', GOAL && GOAL.kind !== 'level' ? (Math.min(100, goalPercent()) / 100).toFixed(3) : '0');
   goal.classList.toggle('ready', goalReady());
   const readyId = goalReady() ? GOAL.id : '';
   if (readyId && readyId !== lastReadyId && plate.phase === 'idle') { sfx.badge(); buzz(8); }

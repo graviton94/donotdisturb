@@ -741,7 +741,7 @@
  "overload_full_detail": "The gauge is full. Your next chain fires an overload wave that sweeps the rest of the board at once.",
  "days_left_n": "{0} days left",
  "goal_level": "{0} unlocks at Lv {1}",
- "goal_named_pct": "{0} {1}%",
+ "goal_named_pct": "{1}% to {0}",
  "goal_named_buy": "Buy {0}!",
  "away_income_title": "Earn P while away",
  "away_income_guide": "When you return, see your time away and the P you earned. Earnings accumulate up to the shown time limit.",
