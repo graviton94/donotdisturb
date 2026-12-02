@@ -130,7 +130,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        web.postDelayed(splashTimeout, 10_000)
+        // Fallback only: phones signal in about a second; a cold software-GL emulator can take over 10 s.
+        web.postDelayed(splashTimeout, 20_000)
         web.loadUrl("https://appassets.androidplatform.net/assets/game/index.html" + testQuery)
         bridge.js = { script -> web.post { web.evaluateJavascript(script, null) } }
         // Back closes the page's top layer (dialog, sheet, shade); on the bare board the page asks for a second press.
