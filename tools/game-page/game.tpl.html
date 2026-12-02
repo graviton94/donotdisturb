@@ -4865,7 +4865,7 @@ function showReturn(o, awayMs) {
   const rows = [[$t('base_payout'), `${hm(Math.min(away, base))}`, shortOf(o.basePaid || o.paid, o.basePaidShort || o.paidShort), '']];
   if (exMs) rows.push([$t('ex_extra_counted'), hm(exMs), o.exExtraPShort || '0', '<i class="cap ex">EX</i>']);
   if (o.bonusPaid && o.bonusPaid !== '0') rows.push([b.ultraActive ? $t('ultra_bonus') : b.passActive ? $t('pass_bonus') : $t('ad_bonus'), `+${((b.multiplierPermille || 1700) - 1000) / 10}%`, o.bonusPaidShort, `<i class="cap bon">${b.ultraActive ? $t('ultra') : b.passActive ? $t('pass') : $t('ad')}</i>`]);
-  const adOffer = receivedP && !b.rewardActive;
+  const adOffer = receivedP && !b.passActive;  // the ad boost is for this payout only (one ad, one return)
   el.dataset.paid = String(o.paid || '0');
   el.innerHTML = `<div class="card"><div class="top">${IC.clock.replace('<svg ', '<svg class="hd-ic" ')}<div><span class="l">${$t('while_you_were_away')}</span><b>${hm(away)}</b></div></div>
     <div class="amt"><span class="v t-gold" id="ret-v">+0</span><span class="u">P</span></div>
@@ -4874,7 +4874,7 @@ function showReturn(o, awayMs) {
     <dl>${rows.map(([k, sub, v, tag]) => `<dt>${k}${tag}<small>${sub}</small></dt><dd>+${v}</dd>`).join('')}</dl>
     ${receivedP ? '' : `<div class="warn fit1" data-offline-no-p>${$t('offline_nothing_yet')}</div>`}
     ${over ? `<div class="warn fit1">${$t('offline_cap_note', hm(over))}</div>` : ''}
-    ${b.rewardActive ? `<div class="on fit1">${$t('perk_active', IC.check.replace('<svg ', '<svg class="ic" '), b.passActive ? $t('pass') : $t('ad'), hm(b.passActive ? b.passLeftMs : b.adLeftMs))}</div>` : ''}
+    ${b.passActive ? `<div class="on fit1">${$t('perk_active', IC.check.replace('<svg ', '<svg class="ic" '), $t('pass'), hm(b.passLeftMs))}</div>` : ''}
     <div class="acts">${adOffer ? `<button class="btn adb" id="ret-ad"><img src="img/ui/ad.webp" alt="">${$t('watch_ad_get_70')}</button>` : ''}<button class="btn ${adOffer ? 'tonal' : 'skin gold'}" id="ret-ok">${receivedP ? $t('accept') : $t('ok')}</button></div>
     ${receivedP && !b.ultraActive && retN >= 3 ? `<div class="up fit1">${$t('ultra_return_bonus')}</div>` : ''}</div>`;
   el.classList.add('on'); fitLines(el);
@@ -5148,18 +5148,13 @@ function watchIndicators(st) {
   noteFever(st);
   if (!started || chal || !st) return;
   if (lastEnergy != null && st.energy !== lastEnergy) {
-    if (st.energy < lastEnergy && FT.step < 9 && lastEnergy === st.energyCap) learn('energy', $t('look_energy', Math.ceil((st.chargeEveryMs || 0) / 1000)));
     $('stage-energy').classList.toggle('energy-low', st.energy <= 1);
     if (!reduce) $('stage-energy').animate([{ transform:'scale(1)' },{ transform:`scale(${st.energy < lastEnergy ? .91 : 1.07})` },{ transform:'scale(1)' }], { duration: 230 });
   }
   lastEnergy = st.energy;
-  // overload: explained when the bar is visibly filling, and a nudge every time it is full (that is when a chain pays extra)
-  if (st.gauge >= 50) learn('overload', $t('look_overload'));
-  if (st.gauge >= 100 && lastGauge < 100 && performance.now() - overloadNoticeAt > 45_000) { overloadNoticeAt = performance.now(); showNotice($t('overload_full_now'), 2, 'overload-full'); }
   lastGauge = st.gauge;
   if (st.rows.some(r => r.count > 1)) learn('stack', $t('look_stack'));
   if (st.rows.some(r => r.kind === 'Spam')) learn('spam', $t('look_spam'));
-  if (GOAL?.kind === 'app') learn('goal', $t('look_goal'));
 }
 // fever (v2): the gauge fills from chains; at 100 the player starts it. While on, swipes cost no energy and pay more.
 let feverEnd = 0, feverWasOn = false;
@@ -5206,12 +5201,14 @@ function closeQuickHelp() {
 }
 let gaugeShown = 0, energyShown = -1;
 const countdown = ms => { const v = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
-setInterval(() => { const c = document.getElementById('hh-count'); if (c && S) c.textContent = countdown(S.nextChargeAt - Date.now()); }, 250);
+// time to the next cell; a state older than one cycle keeps counting the following cycles instead of sitting at 0:00
+const nextChargeMs = () => { const rate = S.chargeEveryMs || 60000, d = S.nextChargeAt - Date.now(); return d > 0 ? d : rate - ((-d) % rate); };
+setInterval(() => { const c = document.getElementById('hh-count'); if (c && S) c.textContent = countdown(nextChargeMs()); }, 250);
 // the liquid shows how close the next cell is (full when the meter is full); it creeps between state updates
 function energyFill() {
   const node = $('stage-energy'); if (!S || !node) return;
   const full = S.energy >= S.energyCap || feverLeft() > 0, rate = S.chargeEveryMs || 60000;
-  const p = full ? 1 : clamp(1 - (S.nextChargeAt - Date.now()) / rate, 0, 1);
+  const p = full ? 1 : clamp(1 - nextChargeMs() / rate, 0, 1);
   node.style.setProperty('--p', p.toFixed(3));
 }
 setInterval(energyFill, 500);
@@ -5238,7 +5235,7 @@ function renderQuickHelp() {
     const over = Math.max(0, st.energy - st.energyCap), stock = P?.bm?.items?.find(i => i.id === 'Battery')?.tickets || 0;
     title = `<span class="hh-en">${curIc('battery', 'en-ic')}${Math.min(st.energy, st.energyCap)}/${st.energyCap}${over ? ` <b class="en-plus">+${over}</b>` : ''}</span>`;
     if (st.energy <= 0) title = $t('energy_empty_title');
-    extra = st.energy >= st.energyCap ? '' : `<div class="hh-sub">${$t('next_charge_in')}</div><div class="hh-count" id="hh-count">${countdown(st.nextChargeAt - Date.now())}</div>`;
+    extra = st.energy >= st.energyCap ? '' : `<div class="hh-sub">${$t('next_charge_in')}</div><div class="hh-count" id="hh-count">${countdown(nextChargeMs())}</div>`;
     body = '';
     action = `${curIc('bank', 'en-ic')}${$t('power_bank_use', stock)}`; ready = stock > 0;
     if (st.energy <= 0) secondary = $t('energy_empty_upgrade');
@@ -5331,7 +5328,7 @@ function updateGuideStrip() {
   if (nextControl.parentElement !== host) host.appendChild(nextControl);
   nextControl.hidden = !activeGuideTime() || !!chal || $('chres').classList.contains('on');
   const { action, text } = guideInstruction();
-  const label = FT.step < 9 ? $t('next_action_stage', FT.step, text) : $t('next_action_label', text);
+  const label = FT.step < 9 ? $t('next_action_stage', FT.step >= 6 ? FT.step - 1 : FT.step, text) : $t('next_action_label', text);  // step 5 (auto-clean) is gone
   if (nextControl.textContent !== label) nextControl.textContent = label;
   if (nextControl.dataset.action !== action) nextControl.dataset.action = action;
 }
@@ -5591,12 +5588,6 @@ function afterVisual({ type, from, prior, args = {}, reward }) {
       action: weakest ? $t('aq_put_in_deck', weakest.name) : null,
       onAction: async () => { const ids = P.apps.filter(a => a.active).map(a => a.id).map(id => id === weakest.id ? newest.id : id); await afterAct(await api('setDeck', { apps: ids.join(',') }), null, 'setDeck'); },
     });
-    if (!reduce && newest.active) {
-      const el = $('acquisition'), icon = el.querySelector('.aq-card img');
-      setTimeout(() => {
-        if (icon.isConnected && el.classList.contains('on')) flyReward(icon.getBoundingClientRect(), ico(newest.id, 0), '');
-      }, 460);
-    }
     return;
   }
   if (type === 'upgradeN') {
