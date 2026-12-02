@@ -224,13 +224,13 @@ async function run() {
     assert.ok(stageBox);
     const dimensions = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
     const h = Math.max(740, Math.round(390 * dimensions.h / dimensions.w));
-    // Fever starts from the charge (bolt) icon, the first quick tile drawn on the board canvas at y=100.
-    const boltX = stageBox.x + (18 + 354 / 8) / 390 * stageBox.width, boltY = stageBox.y + 100 / h * stageBox.height;
-    await until(async () => {
-      await drag(boltX, boltY, boltX, boltY);
-      await new Promise(resolve => setTimeout(resolve, 600));
-      return (await api('snapshot')).fever.activeMs > 0;
-    }, 'Tapping the charge icon did not start fever');
+    // Fever starts from the charge (bolt) icon, the first quick tile on the board canvas. On the software-GL emulator a
+    // real tap is held past the 500 ms tap window while a frame draws, so call the tile's tap handler directly
+    // (the fresh-touch job checks real touches separately).
+    await page.evaluate(() => document.querySelector('#ret.on #ret-ok')?.click());
+    await until(() => page.evaluate(() => !uiModalOpen()), 'A dialog stayed open over the board');
+    await page.evaluate(() => tapTile('fever'));
+    await until(async () => (await api('snapshot')).fever.activeMs > 0, 'The charge icon did not start fever');
     await close();
     const y = stageBox.y + (206 + Math.round((h - 740) * .35) + 3 * 72) / h * stageBox.height;
     await drag(stageBox.x + stageBox.width * .75, y, stageBox.x + stageBox.width * .2, y);
