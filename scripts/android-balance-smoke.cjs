@@ -229,6 +229,81 @@ async function run() {
     console.log('BridgeSlow ' + JSON.stringify(summary));
   }
 
+  if (phase === 'v2' && !desktop) {
+    checkpointStage('WebView 9-chain frame budget');
+    const report = await page.evaluate(async () => {
+      const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const stats = values => {
+        const sorted = values.slice().sort((a, b) => a - b);
+        const pct = q => Number(sorted[Math.max(0, Math.ceil(sorted.length * q) - 1)]?.toFixed(2));
+        return { n: sorted.length, p50: pct(.5), p95: pct(.95), max: pct(1),
+          over16: values.filter(value => value > 16).length };
+      };
+      const original = { draw, chainBolt, crackAt, collapse, popBase, adaptQuality, reduce, qScale };
+      let counts, drawTimes;
+      adaptQuality = () => {}; // hold the selected resolution for each comparison
+      draw = function (...args) {
+        const start = performance.now();
+        try { return original.draw(...args); }
+        finally { drawTimes.push(performance.now() - start); }
+      };
+      chainBolt = (...args) => { counts.bolts++; return original.chainBolt(...args); };
+      crackAt = (...args) => { counts.cracks++; return original.crackAt(...args); };
+      collapse = (...args) => { counts.collapses++; return original.collapse(...args); };
+      popBase = (...args) => { counts.popBasePasses++; return original.popBase(...args); };
+      const modes = {};
+      try {
+        for (const [mode, scale, reduced] of [['normal', 1, false], ['lowScale', .75, false], ['reduceMotion', 1, true]]) {
+          counts = { bolts: 0, cracks: 0, collapses: 0, popBasePasses: 0 };
+          drawTimes = [];
+          reduce = reduced;
+          qScale = scale;
+          fit();
+          if (!board.length) throw new Error('The chain benchmark needs the game board');
+          const gaps = [];
+          let previous;
+          let raf;
+          const sample = time => {
+            if (previous != null) gaps.push(time - previous);
+            previous = time;
+            raf = requestAnimationFrame(sample);
+          };
+          for (let trial = 0; trial < 3; trial++) {
+            lastPop = null;
+            previous = undefined;
+            raf = requestAnimationFrame(sample);
+            try {
+              for (let chain = 1; chain <= 9; chain++) {
+                const row = board[(chain - 1) % board.length];
+                burstRow({ row: { id: row.id }, chips: '5', chipsShort: '5' }, chain, true);
+                board.push(row); // refill this visual-only replay without a core write
+                layout();
+                await delay(110);
+              }
+              await delay(850);
+            } finally {
+              cancelAnimationFrame(raf);
+            }
+            await delay(300);
+          }
+          modes[mode] = { scale: qScale, reduced: reduce, rafMs: stats(gaps),
+            canvasDrawMs: stats(drawTimes), effects: { ...counts } };
+        }
+      } finally {
+        ({ draw, chainBolt, crackAt, collapse, popBase, adaptQuality, reduce, qScale } = original);
+        fit();
+      }
+      return modes;
+    });
+    assert.ok(report.normal.effects.cracks > 0 && report.normal.effects.bolts > 0,
+      'The normal chain did not reach the 9-chain renderer');
+    assert.ok(report.normal.rafMs.n > 30 && report.normal.canvasDrawMs.n > 30);
+    assert.equal(report.lowScale.scale, .75);
+    for (const key of ['bolts', 'cracks', 'collapses']) assert.equal(report.reduceMotion.effects[key], 0, key);
+    fs.writeFileSync(path.join(output, 'vfx-chain9-frames.json'), JSON.stringify(report, null, 2));
+    console.log('VFX chain 9 ' + JSON.stringify(report));
+  }
+
   if (phase === 'purchase' || desktop) {
     checkpointStage('claim attendance');
     await until(async () => (await bm()).claimedToday, 'The game did not claim attendance');
