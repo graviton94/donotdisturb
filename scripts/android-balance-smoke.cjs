@@ -478,7 +478,7 @@ async function run() {
     const pre = await progress();
     await press(act('reset'));
     // the armed label follows the device language (the CI emulator is English)
-    await page.getByRole('button', { name: /정말 초기화할까요|Really reset/ }).waitFor();
+    await page.getByRole('button', { name: /다시 탭하여 초기화|Tap again to reset/ }).waitFor();
     await press(act('reset'));
     await until(async () => (await panel()).resets === pre.resets + 1, 'Factory reset did not pay');
     const post = await progress();
