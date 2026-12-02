@@ -254,6 +254,11 @@ def main(apk, fixture=None):
                          text=True, timeout=5).stdout.strip() == "1", "Android never finished booting")
     adb("shell", "svc", "power", "stayon", "true", timeout=10)
     adb("install", "-r", apk, timeout=90)
+    # Warm-up launch: on a just-booted emulator the first WebView start (provider init under software GL)
+    # can alone pass the app's 10 s splash timeout. Real devices start in about a second, so measure the second launch.
+    foreground_launch(restart=True)
+    time.sleep(12)
+    stop()
     adb("logcat", "-c")
     foreground_launch(restart=True)
     time.sleep(8)
