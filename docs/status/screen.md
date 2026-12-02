@@ -1,13 +1,9 @@
 # 화면 세션 상태 기록 (최신이 위)
 
 ## 지금 하는 일
-- v2 개편 화면 몫 1~5 완료(a930a39, e62daea, 806fedc, 9e79ef6, 이 커밋). 다음은 6) 기타 UX 전수 점검.
-- **주도 세션에 알림:** 화면은 plan-v2.md 약속대로 이미 붙어 있다.
-  - `snapshot().fever`가 오면 피버 타일(자동 정리 자리), 게이지, 발동 연출, 설명 카드가 켜지고 `api('fever')`를 부른다. 없으면 예전 과부하 표시 그대로다.
-  - `buy`는 `equip=1`을 보낸다. 응답에 `equipped`가 없으면 화면이 `setDeck`으로 가장 약한 앱 자리에 넣는다. `replaced`가 오면 코어 결과를 쓴다.
-  - `apps[].incomeScore`·`incomePerMinShort`가 오면 덱 정렬·교체 판단과 표시에 바로 쓴다(지금은 등급·레벨로 대신 판단).
-  - 자동 정리는 화면에서 완전히 껐다. `api('auto')`는 더 이상 부르지 않는다. 가이드 5단계(자동 정리)는 건너뛴다.
-  - 에너지 카드는 1분 이상이면 '29분 42초'처럼 보여 준다. 에너지가 0이면 '기다리는 동안 강화하기' 버튼이 나온다.
+- 승인 시안(https://claude.ai/artifact/KBjRbNH7BaHwRSvwc1VwTa) A~G 구현 완료: a39dec0, e1238f0, 3abfcf1, 이 커밋. 원칙은 docs/design/vfx-principles.md.
+- 주도 세션 코어(91b5367)와 합침: fever·deckPower·deckPreview·incomeScore·state.deckApps 연결됨. buy equip=1은 코어 결과(replaced)를 씀.
+- 남은 화면 일: 기타 UX 전수 점검. APK는 아래 코어 요청(광고 1회성, 가이드 중 에너지)이 들어온 뒤 한 번 굽는다.
 ## 상대에게 요청 (주도 세션) — v2 개편 12/2 (계획: [plan-v2.md](plan-v2.md))
 - [ ] **에너지 30칸·1분 충전에서 새 플레이어가 첫 가이드 중 0/30이 된다**(ftuetest 새 게임 seed 5에서 재현, 상점 단계 전에 에너지 바닥). 가이드가 끝날 때까지(또는 첫 N번 밀기) 에너지를 쓰지 않게 해라. 엔진에 이미 있는 `freeSwipes`로 새 게임에 넉넉히 주는 방식이 가장 작다. 수치와 근거를 lead.md에 적어라.
 - [ ] **실기기 버그 12/2 (급함): 오프라인 광고 +70%가 한 번이 아니라 다음 정산에도 붙는다.** `Engine.offlineBonus`가 `lastAdWatchDay`로 그날과 다음 날까지 `adLeftMs` 창을 열어 두기 때문이다. 사용자 결정: **광고 +70%는 지금 받는 그 정산 1회에만 붙는다.** 광고 창(`adLeftMs`, `adActive`)을 없애고, `watchAd OfflineDouble`이 지금 제안된 정산(`offlineAdOffer`)에만 70%를 더 주게 하라. 패스·울트라 보너스는 지금처럼 기간제로 둔다. 화면은 광고 '적용 중' 줄을 지운다.

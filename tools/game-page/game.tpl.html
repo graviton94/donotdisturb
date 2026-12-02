@@ -1536,7 +1536,7 @@ function slamMerge(from, into, k, onHit) {  // the upper card is thrown onto the
     const cy = into.y.x + 2;
     pfx('hitSpark', 195, cy + 2, { angle: Math.PI / 2 }); pfx('hitSpark', 195, cy + 2, { angle: -Math.PI / 2, flip: true });
     for (let j = 0; j < (reduce ? 4 : 14); j++) { const side = j % 2 ? 1 : -1; spawn('DUST', 195 + side * (40 + rnd() * 140), cy, side * (260 + rnd() * 420), (rnd() - .5) * 80, .35 + rnd() * .2, [255, 244, 225], 6 + rnd() * 6); }
-    stop = Math.max(stop, .045); if (!reduce) shake = Math.max(shake, 2.4 + Math.min(k, 8) * .35); pixT = Math.max(pixT, .22); noiT = Math.max(noiT, .35);
+    if (k >= 4) stop = Math.max(stop, .045); if (!reduce) shake = Math.max(shake, k >= 4 ? 2.4 + Math.min(k, 8) * .35 : 1.2); pixT = Math.max(pixT, .22); noiT = Math.max(noiT, .35);
     sfx.thud(1); buzz(18); onHit && onHit();
   } };
 }
@@ -5510,10 +5510,11 @@ function teachSheet(b, kind) {
 let acquisitionTimer = null;
 function confettiBurst(card) {
   const colors = ['#FFD66B', '#FF6B3D', '#34C759', '#4F7BFF', '#C86BFF', '#FFFFFF'];
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 26; i++) {
     const c = document.createElement('i'); c.className = 'aq-conf'; c.style.background = colors[i % colors.length];
+    const size = [[5, 7], [8, 12], [11, 16]][i % 7 === 0 ? 2 : i % 3 === 0 ? 1 : 0]; c.style.width = size[0] + 'px'; c.style.height = size[1] + 'px';
     card.appendChild(c);
-    const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, d = 120 + Math.random() * 140, x = Math.cos(a) * d, y = Math.sin(a) * d;
+    const a = -Math.PI / 2 + (Math.random() - .35) * 2.2, d = 90 + Math.random() * 170, x = Math.cos(a) * d, y = Math.sin(a) * d;
     c.animate([{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: `translate(${x}px,${y}px) rotate(${Math.random() * 540}deg)`, opacity: 1, offset: .55 },
       { transform: `translate(${x * 1.15}px,${y + 160}px) rotate(${Math.random() * 900}deg)`, opacity: 0 }], { duration: 1300 + Math.random() * 500, easing: 'cubic-bezier(.15,.7,.4,1)' }).onfinish = () => c.remove();
   }
@@ -5580,10 +5581,11 @@ function afterVisual({ type, from, prior, args = {}, reward }) {
     const newTier = !prior.apps.some(x => x.owned && x.tier === newest.tier);
     const deckLine = newest.active ? (args.replaced ? $t('aq_swapped_in', args.replaced) : $t('app_added_to_board')) : $t('aq_deck_full');
     const weakest = !newest.active && P.apps.filter(a => a.active).sort((x, y) => appPower(x) - appPower(y))[0];
-    const extra = `<div class="aq-tags"><span class="tier ${newest.tier >= 6 ? 't6' : newest.tier >= 4 ? 't4' : ''}">${$t('tier_2', newest.tier)}</span><span class="cap">${newest.region}</span><span class="cap">${newest.cat}</span></div>`
+    const extra = `<div class="aq-tags">${tierCap(newest.tier)}${synCaps(newest)}</div>`
       + (newest.incomePerMinShort ? `<div class="aq-inc">${$t('income_per_min', newest.incomePerMinShort)}</div>` : '') + `<div class="aq-deck ${newest.active ? 'on' : ''}">${deckLine}</div>`;
     sfx.unit(); phone('ui.levelup', .35);
-    showAcquisition(ico(newest.id, 0), newest.name, '', true, {
+    if ((isFirst || newTier) && !reduce) { shake = Math.max(shake, 4); buzz([20, 40, 60]); }
+    showAcquisition(ico(newest.id, 0), newest.name, '', isFirst || newTier, {
       head: isFirst || newTier ? $t('aq_head_new_tier') : $t('aq_head_new_app'), extra,
       action: weakest ? $t('aq_put_in_deck', weakest.name) : null,
       onAction: async () => { const ids = P.apps.filter(a => a.active).map(a => a.id).map(id => id === weakest.id ? newest.id : id); await afterAct(await api('setDeck', { apps: ids.join(',') }), null, 'setDeck'); },
