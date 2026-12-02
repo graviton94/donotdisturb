@@ -778,6 +778,24 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 /* piece exchange */
 #sheet .cos-hero{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,#8B5CF6 22%,var(--g-card)),var(--g-card));border:1px solid var(--g-line);margin-bottom:6px}
 #sheet .cos-hero .pzi .pc{width:40px;height:40px}#sheet .cos-hero b{display:block;font:900 30px/1 var(--font)}#sheet .cos-hero .note{display:block;margin-top:4px}
+#sheet .cs-pick{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center;padding:12px;margin:8px 0 12px;border-radius:22px;background:var(--g-card);border:1px solid var(--g-line)}
+#sheet .cs-pick .cb19-preview{width:132px;height:132px}
+#sheet .cs-pick .cs-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+#sheet .cs-pick .cs-info b{font-size:17px}
+#sheet .cs-pick .cs-kind{font-size:12px;opacity:.7}
+#sheet .cs-pick .cs-btns{display:flex;gap:6px;flex-wrap:wrap}
+#sheet .cs-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+#sheet .cs-t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;border-radius:18px;border:2px solid transparent;background:linear-gradient(160deg,#E9EEF8,#CBD5E8);color:#1E2A50;font:700 11px/1.2 var(--font);padding:6px}
+#sheet .cs-t svg{width:30px;height:30px}
+#sheet .cs-t.rare{background:linear-gradient(160deg,#DCE6FF,#9DB4FF)}
+#sheet .cs-t.legendary{background:linear-gradient(160deg,#FFF3C4,#FFC23D);color:#5A3300}
+#sheet .cs-t.sel{border-color:#3867F0;box-shadow:0 0 0 3px rgba(56,103,240,.25)}
+#sheet .cs-t .cs-p{font-size:11px;opacity:.85;display:flex;align-items:center;gap:2px}
+#sheet .cs-t .cs-p .pzi{width:13px;height:13px}
+#sheet .cs-t.lock{background:linear-gradient(160deg,#5A6277,#2E3446);color:#E6EAF5}
+#sheet .cs-t.lock svg{opacity:.8}
+#sheet .cs-t .cs-own{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:9px;background:#18A957;color:#fff;display:flex;align-items:center;justify-content:center}
+#sheet .cs-t .cs-own svg{width:12px;height:12px}
 #sheet .cos-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 14px}
 #sheet .cos-i{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line);text-align:center;min-width:0}
 #sheet .cos-i>b{font:800 13.5px/1.2 var(--font)}#sheet .cos-i .mbtn{height:36px;width:100%;font-size:14px;gap:4px}#sheet .cos-i .mbtn .pc{width:18px;height:18px}
@@ -4195,7 +4213,7 @@ function cosPreview(c) {
   const silent = c.kind === 'sound' ? `<span class="cb19-silent" role="img" aria-label="${$t('cos_silent_preview')}">${svg('M4 9h4l4-4v14l-4-4H4zM16 9l5 6m0-6-5 6')}</span>` : '';
   return `<span class="cb19-preview ${c.rarity || ''}"><span class="cb19-viewport"><canvas data-clip="${c.id}" aria-hidden="true"></canvas></span>${silent}</span>`;
 }
-let cosmeticTab = 'season';
+let cosmeticTab = 'season', cosSel = null;
 function renderCos(b) {
   $('sheet-t').textContent = $t('cos_exchange'); const cm = P.cosmetics || { pieces: 0, items: [] };
   $('sheet-w').innerHTML = walletCaps('cos', P.state);
@@ -4211,6 +4229,30 @@ function renderCos(b) {
     return `<div class="cos-i ${c.equipped ? 'eq' : c.owned ? 'own' : ''}">${cosPreview(c)}<b>${COS_N[c.id] || c.id}</b>
         ${c.season ? `<span class="mtag cb19-${c.rarity}">${CB19_RARITY[c.rarity]}</span>` : ''}${btn}<button class="cos-try" data-try="${c.id}">${$t('cos_try')}</button></div>`;
   };
+  if (cosmeticTab === 'season') {
+    const now = P.state.now || Date.now(), items = cm.items.filter(c => c.season > 0 && !c.archive && (c.featured || c.revealed === false));
+    if (items.length) {
+      const pickable = items.filter(c => c.revealed !== false), sel = pickable.find(c => c.id === cosSel) || pickable[0];
+      const KIND_IC = { burst: 'M12 2l2.4 6.6L21 9l-5 4.6L17.5 21 12 17l-5.5 4L8 13.6 3 9l6.6-.4z', trail: 'M3 18c5-1 8-4 10-8s5-6 8-6M3 13c3-1 5-3 7-6', sound: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12', backdrop: 'M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6' };
+      const ic = k => svg(KIND_IC[k] || 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6');
+      const lockIc = svg('M6 11h12v9H6zM8 11V8a4 4 0 018 0v3');
+      const btnFor = c => { const can = c.available && !c.owned && c.cost <= cm.pieces;
+        return c.equipped ? `<span class="cos-on">${IC.check}${$t('cos_equipped')}</span>` : c.owned ? `<button class="mbtn green" data-act="equipCosmetic" data-id="${c.id}">${$t('cos_equip')}</button>`
+          : `<button class="mbtn ${can ? 'gold shine' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${can ? '' : 'disabled'}>${PIECE}${c.cost}</button>`; };
+      const pick = sel ? `<div class="cs-pick">${cosPreview(sel)}<div class="cs-info"><span class="mtag cb19-${sel.rarity}">${CB19_RARITY[sel.rarity]}</span><b>${COS_N[sel.id] || sel.id}</b><span class="cs-kind">${COS_K[sel.kind] || ''}</span><div class="cs-btns">${btnFor(sel)}<button class="cos-try" data-try="${sel.id}">${$t('cos_try')}</button></div></div></div>` : '';
+      const thumbs = `<div class="cs-thumbs">${items.map(c => c.revealed === false
+          ? `<button class="cs-t lock" disabled>${lockIc}<span>${c.revealAt ? $t('cb19_reveal_days', Math.max(1, Math.ceil((c.revealAt - now) / 864e5))) : $t('cb19_locked')}</span></button>`
+          : `<button class="cs-t ${c.rarity || ''} ${sel && c.id === sel.id ? 'sel' : ''}" data-sel="${c.id}">${c.owned ? `<i class="cs-own">${IC.check}</i>` : ''}${ic(c.kind)}<span>${COS_N[c.id] || c.id}</span><span class="cs-p">${c.owned ? $t('cos_owned') : `<span class="pzi">${PIECE}</span>${c.cost}`}</span></button>`).join('')}</div>`;
+      const left = items[0].endsAt ? `<div class="h3">${$t('cb19_season', last)} <span class="note">· ${evLeft(Math.max(0, items[0].endsAt - now))}</span></div>` : '';
+      b.innerHTML = `<div class="cos-hero"><div><div class="cb19-balance"><span class="pzi">${PIECE}</span><b>${cm.pieces}</b></div><span class="note">${$t('cos_hint')}</span></div></div>` + tabs
+        + (items.some(c => c.revealed !== false && !c.available && !c.owned) ? `<div class="g19-card note">${$t('cb19_unlock')}</div>` : '') + left + pick + thumbs;
+      if (sel) startCosClips(b, [sel]);
+      b.querySelectorAll('[data-cbtab]').forEach(x => x.onclick = () => { cosmeticTab = x.dataset.cbtab; renderSheet(); });
+      b.querySelectorAll('[data-sel]').forEach(x => x.onclick = () => { cosSel = x.dataset.sel; sfx.snap(); renderSheet(); });
+      b.querySelectorAll('[data-try]').forEach(x => x.onclick = () => tryOn(cm.items.find(c => c.id === x.dataset.try)));
+      return;
+    }
+  }
   const where = cosmeticTab === 'season' && deck.length ? `<div class="h3">${$t('cb19_season', last)} <span class="note">· ${evLeft(Math.max(0, deck[0].endsAt - (P.state.now || Date.now())))}</span></div>` : '';
   const list = cosmeticTab === 'classic' ? COS_KINDS.map(k => {const v=deck.filter(c=>c.kind===k);return v.length?`<div class="h3">${COS_K[k]}</div><div class="cos-g">${v.map(card).join('')}</div>`:''}).join('')
     : (deck.length ? `<div class="cos-g">${deck.map(card).join('')}</div>` : `<div class="note">${$t('cb19_empty')}</div>`);
