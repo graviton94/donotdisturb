@@ -2,6 +2,67 @@
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
  "pending": [
   {
+   "id": "ui-asset-icons",
+   "title": "UI 21. 자산 아이콘 (초기화 남음/사라짐 타일·기록판)",
+   "priority": 1,
+   "cols": 3,
+   "rows": 3,
+   "cell": [
+    384,
+    384
+   ],
+   "dest": "docs/design/ui-assets/asset-icons/",
+   "out": 192,
+   "intro": "Icons for things the player owns, shown next to the existing currency icons (P coin, backup file, GB cloud, data bars). Same sticker style, scale, outline and lighting as that currency set.",
+   "items": [
+    {
+     "id": "asset-level",
+     "note": "레벨",
+     "desc": "a rounded shield badge with three rising bars on it, blue gradient"
+    },
+    {
+     "id": "asset-apps",
+     "note": "앱",
+     "desc": "four small rounded app tiles in a 2x2 grid, slightly fanned, each a different pastel colour"
+    },
+    {
+     "id": "asset-upgrade",
+     "note": "강화",
+     "desc": "a chunky upward arrow on a round green badge"
+    },
+    {
+     "id": "asset-deck",
+     "note": "덱",
+     "desc": "three playing cards fanned out, front card purple with a simple star mark"
+    },
+    {
+     "id": "asset-title",
+     "note": "칭호",
+     "desc": "a name ribbon banner with folded tails, gold"
+    },
+    {
+     "id": "asset-paid",
+     "note": "유료 구매",
+     "desc": "a payment card in front of a small paper receipt, teal card"
+    },
+    {
+     "id": "asset-best-hit",
+     "note": "최고 한 방",
+     "desc": "a gold trophy cup with a small spark at the rim"
+    },
+    {
+     "id": "asset-best-chain",
+     "note": "최고 연쇄",
+     "desc": "three linked chain rings with a small lightning bolt, orange"
+    },
+    {
+     "id": "asset-resets",
+     "note": "초기화 횟수",
+     "desc": "two curved arrows forming a circle around a small phone, magenta"
+    }
+   ]
+  },
+  {
    "id": "fx-reward",
    "title": "VFX 20. 보상·도전·순위 (출석·미션·광고 보상·일일 도전·주간 순위·교환소)",
    "priority": 2,
