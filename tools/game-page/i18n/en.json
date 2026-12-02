@@ -818,5 +818,10 @@
  "deck_drag_once": "Drag to change your deck",
  "cb19_reveal_days": "Reveals in {0}d",
  "cb19_tap_preview": "Tap to preview",
- "cb19_locked": "Next week"
+ "cb19_locked": "Next week",
+ "kl_gone": "Wiped",
+ "kl_kept": "Kept",
+ "kl_cloud_shop": "Cloud shop",
+ "kl_pieces": "Pieces & cosmetics",
+ "kl_sync_title": "On sync"
 }

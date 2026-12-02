@@ -778,6 +778,22 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 /* piece exchange */
 #sheet .cos-hero{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,#8B5CF6 22%,var(--g-card)),var(--g-card));border:1px solid var(--g-line);margin-bottom:6px}
 #sheet .cos-hero .pzi .pc{width:40px;height:40px}#sheet .cos-hero b{display:block;font:900 30px/1 var(--font)}#sheet .cos-hero .note{display:block;margin-top:4px}
+#acquisition .aq-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#acquisition .aq-card{position:relative;z-index:1}
+#sheet .kl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+#sheet .kl-col{padding:10px 8px;border-radius:18px;background:var(--g-card);border:1px solid var(--g-line)}
+#sheet .kl-col h4{margin:0 0 8px;font:800 12.5px/1 var(--font);display:flex;align-items:center;gap:4px}
+#sheet .kl-col.no h4{color:#D8323C}#sheet .kl-col.ok h4{color:#14904A}
+#sheet .kl-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#sheet .kl-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border-radius:12px;font:700 10px/1.15 var(--font);text-align:center;word-break:keep-all}
+#sheet .kl-t .kl-ic{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+#sheet .kl-t .kl-ic svg,#sheet .kl-t .kl-img{width:24px;height:24px;object-fit:contain}
+#sheet .kl-t.no{background:rgba(120,128,148,.12);color:var(--sub)}
+#sheet .kl-t.no .kl-ic{filter:grayscale(1);opacity:.45}
+#sheet .kl-t.ok{background:rgba(24,169,87,.1);color:var(--ink,#16181D)}
+#sheet .kl-t i{position:absolute;top:2px;right:4px;width:15px;height:15px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:900 11px/1 var(--font);font-style:normal;color:#fff}
+#sheet .kl-t.no i{background:#E5484D}#sheet .kl-t.ok i{background:#18A957}
+#sheet .kl-t.ok i svg{width:10px;height:10px}
 #sheet .cs-pick{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center;padding:12px;margin:8px 0 12px;border-radius:22px;background:var(--g-card);border:1px solid var(--g-line)}
 #sheet .cs-pick .cb19-preview{width:132px;height:132px}
 #sheet .cs-pick .cs-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
@@ -4291,6 +4307,18 @@ const tierCap = t => `<span class="trc ${tierCls(t)} ${t >= 9 && t <= 10 ? 'shin
 const SYN_COL = Object.fromEntries($t('syn_colors').split('|').map(x => x.split('=')));  // label=colour pairs live in i18n (labels are words)
 const synCol = label => SYN_COL[label] || ['#FF5A4A', '#12A1A1', '#3A7BFF', '#5B5BF0', '#22A86B', '#5C6B80', '#FF9F1C', '#E0408C', '#E8A400'][[...String(label)].reduce((h, ch) => h * 31 + ch.charCodeAt(0) >>> 0, 7) % 9];
 const synCaps = a => (a.region && a.region !== $t('built_in') ? `<span class="scap" style="background:${synCol(a.region)}">${a.region}</span>` : '') + `<span class="scap" style="background:${synCol(a.cat)}">${a.cat}</span>`;
+// what a reset / sync wipes and what survives, as icon tiles: wiped ones grey with a red cross, kept ones bright with a green check
+function keepLose(kind) {
+  const ic = d => svg(d), I = { lv: ic('M4 20V10M10 20V4M16 20v-7M22 20H2'), apps: ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'), up: ic('M12 19V5M5 12l7-7 7 7'), deck: ic('M3 7h18v12H3zM7 3h10v4'), shop: ic('M4 8h16l-1 12H5zM8 8V6a4 4 0 018 0v2'), title: ic('M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'), cloud: ic('M7 18h10a4 4 0 000-8 6 6 0 00-11.6 2A3 3 0 007 18z') };
+  const cur = k => `<img class="kl-img" src="${CUR_IMG[k]}" alt="">`;
+  const T = (icon, label) => ({ icon, label });
+  const lose = kind === 'reset' ? [T(cur('p'), 'P'), T(I.lv, $t('level')), T(I.apps, $t('apps')), T(I.up, $t('upgrade')), T(I.deck, $t('deck'))]
+    : [T(cur('p'), 'P'), T(I.lv, $t('level')), T(I.apps, $t('apps')), T(cur('backup'), $t('backup_files')), T(I.shop, $t('backup_shop'))];
+  const keep = kind === 'reset' ? [T(cur('backup'), $t('backup_files')), T(I.shop, $t('backup_shop')), T(cur('data'), $t('data')), T(I.title, $t('title_2')), T(cur('piece'), $t('kl_pieces'))]
+    : [T(cur('gb'), 'GB'), T(I.cloud, $t('kl_cloud_shop')), T(cur('data'), $t('data')), T(I.title, $t('title_2')), T(cur('piece'), $t('kl_pieces'))];
+  const tile = (x, ok) => `<div class="kl-t ${ok ? 'ok' : 'no'}"><span class="kl-ic">${x.icon}</span><i>${ok ? IC.check : '×'}</i><span class="kl-l">${x.label}</span></div>`;
+  return `<div class="kl"><div class="kl-col no"><h4>${$t('kl_gone')}</h4><div class="kl-g">${lose.map(x => tile(x, false)).join('')}</div></div><div class="kl-col ok"><h4>${$t('kl_kept')}</h4><div class="kl-g">${keep.map(x => tile(x, true)).join('')}</div></div></div>`;
+}
 function renderSheet() {
   stopCosClips();
   sheetEl.dataset.kind = sheetKind || '';
@@ -4346,10 +4374,11 @@ function renderSheet() {
     $('sheet-t').textContent = sheetKind === 'reset' ? $t('reset_sync') : $t('backup_shop');
     const files = st.backupFilesNowExact || st.backupFilesNow;
     b.innerHTML = (sheetKind === 'reset' ? `<div class="hero">${$t('backup_files_you_ll_get')}<b>+${shortOf(files, st.backupFilesNowExactShort)}</b><span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span></div>
-      <div class="cols"><div><h4>${$t('what_resets')}</h4><div class="caps"><span class="cap">P</span><span class="cap">${$t('level')}</span><span class="cap">${$t('apps')}</span><span class="cap">${$t('upgrade')}</span><span class="cap">${$t('deck')}</span></div></div><div><h4>${$t('what_stays')}</h4><div class="caps"><span class="cap">${$t('backup_files')}</span><span class="cap">${$t('backup_shop')}</span><span class="cap">${$t('data')}</span><span class="cap">${$t('title_2')}</span></div></div></div>
+      ${keepLose('reset')}
       <button class="btn big skin claim" data-act="reset" ${P.canReset && L(files) > -Infinity ? '' : 'disabled'}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button>` : '')
       + (sheetKind === 'reset' ? `<div class="h3">${$t('cloud_sync_second_prestige')}</div>
       <div class="hero">${$t('you_get_gb')}<b>+${shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b><span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div>
+      ${keepLose('sync')}
       <button class="btn big" data-act="sync" ${P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity ? '' : 'disabled'}>${armSync ? $t('really_sync_tap_again') : $t('cloud_sync_2')}</button>
       <div class="h3" data-cloud>${$t('cloud_shop_gb_owned', shortOf(P.prestige?.gb || P.gb, P.prestige?.gbShort))}</div>`
       + P.cloudShop.map(x => `<div class="it ${x.open ? '' : 'lock'}"><div class="t"><b>${x.label}</b><div class="m">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}${x.open ? '' : $t('at_sync_n', x.minSyncs)}</div></div><button class="btn" data-act="buyCloud" data-item="${x.id}" ${(x.canBuy ?? (x.open && geq(P.gb, x.price))) ? '' : 'disabled'}>${!x.repeatable && x.lv >= x.max ? $t('done') : curIc('gb', 'pi') + shortOf(x.priceExact || x.price, x.priceExactShort)}</button></div>`).join('') : '')
@@ -5065,6 +5094,7 @@ if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S)
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
     if (k === 'reset' || k === 'sync') return prestigeShow(k, a || '12345', S);
     if (k === 'feverfx') return feverFx();
+    if (k === 'acq') return showAcquisition(ico(a || 'kakao', 0), a || 'kakao', '', true, { head: $t('aq_head_new_tier'), tierCol: hex(colOf({ app: a || 'kakao', kind: 'App' })) });
     if (k === 'chips') { Object.assign(plate, { phase: 'chain', k: a || 1, merge: 0 }); return; }
     if (k === 'hackmode') { feverEnd = performance.now() + (a || 8000); return feverFx(); }
     if (k === 'levelup') { say2($t('level_up', (S && S.level || 1) + 1), 150, 28); celebrate(195, 150, 58, GOLDC); tex('halo', 195, 150, 260, GOLDC, .8, { grow: .4, amax: .6 }); phone('ui.levelup', .4); return; }
@@ -5853,6 +5883,21 @@ function closeAcquisition() {
   clearTimeout(acquisitionTimer);
   $('acquisition').classList.remove('on');
 }
+// the new-tier light show lives in the acquisition overlay itself (the board canvas sits under the sheet and the scrim): pillar, wings, rank burst, gem
+function acqLight(overlay, col) {
+  const cv = document.createElement('canvas'), k = Math.min(2, devicePixelRatio || 1), w = overlay.clientWidth || innerWidth, h = overlay.clientHeight || innerHeight;
+  cv.width = w * k; cv.height = h * k; cv.className = 'aq-fx'; overlay.prepend(cv); const c = cv.getContext('2d'), card = overlay.querySelector('.aq-card'), r = card ? card.getBoundingClientRect() : { left: w / 2, top: h / 2, width: 0, height: 0 }, cx = r.left + r.width / 2, cy = r.top + 40;
+  const t0 = performance.now();
+  const put = (n, x, y, size, a, rot = 0, add = true) => { const t = add ? fxTex(n, col) : FXT[n]; if (!t || !(t.width || t.naturalWidth) || a <= .01) return; c.save(); c.globalCompositeOperation = add ? 'lighter' : 'source-over'; c.globalAlpha = Math.min(1, a); c.translate(x, y); c.rotate(rot); c.drawImage(t, -size / 2, -size / 2, size, size); c.restore(); };
+  (function loop(now) {
+    if (!cv.isConnected) return; const u = (now - t0) / 1000; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h);
+    const e = 1 - Math.pow(1 - Math.min(1, u / .5), 3), fade = u < 1.6 ? 1 : Math.max(0, 1 - (u - 1.6) / .8);
+    put('pillar', cx, h * .5, h * 1.05, .8 * fade); put('rank-burst', cx, cy, 320 * (.6 + .5 * e), (1 - Math.min(1, u / .9)) * .9, u * .3);
+    put('wings', cx, cy + 10, 420 * (.5 + .5 * e), .85 * fade); put('halo', cx, cy, 300, .5 * fade, u * .2);
+    put('tier-gem', cx, cy - 120 + (1 - e) * -60, 76 * (u < .25 ? 1.6 - u * 2.4 : 1), Math.min(1, u * 4) * fade, 0, false);
+    if (u < 2.4) requestAnimationFrame(loop); else cv.remove();
+  })(t0);
+}
 function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
   closeAcquisition();
   const overlay = $('acquisition');
@@ -5861,7 +5906,7 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
   overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-aq-ok]')) closeAcquisition(); };
   const go = overlay.querySelector('[data-aq-go]'); if (go) go.onclick = async () => { go.disabled = true; try { await opts.onAction(); } finally { closeAcquisition(); } };
   overlay.classList.add('on');
-  if (major && !reduce) confettiBurst(overlay.querySelector('.aq-card'));
+  if (major && !reduce) { confettiBurst(overlay.querySelector('.aq-card')); acqLight(overlay, opts.tierCol || [255, 200, 80]); }
   acquisitionTimer = setTimeout(closeAcquisition, opts.action ? 9000 : reduce ? 2500 : 5000);
   sfx.badge();
   buzz(major ? [18, 25, 48, 22, 65] : [14, 28, 38]);
@@ -5914,8 +5959,9 @@ function afterVisual({ type, from, prior, args = {}, reward }) {
     const extra = `<div class="aq-tags">${tierCap(newest.tier)}${synCaps(newest)}</div>`
       + (newest.incomePerMinShort ? `<div class="aq-inc">${$t('income_per_min', newest.incomePerMinShort)}</div>` : '') + `<div class="aq-deck ${newest.active ? 'on' : ''}">${deckLine}</div>`;
     sfx.unit(); phone('ui.levelup', .35);
-    if ((isFirst || newTier) && !reduce) { shake = Math.max(shake, 4); buzz([20, 40, 60]); const tc = hex(colOf({ app: newest.id, kind: 'App' })); popDim = Math.max(popDim, .5); tex('pillar', 195, H * .5, 520, tc, 1.4, { rot: 0, grow: .1, amax: .8 }); tex('wings', 195, H * .42, 380, tc, 1.4, { rot: 0, grow: .25, amax: .8 }); tex('rank-burst', 195, H * .42, 320, GOLDC, .9, { rot: 0, grow: .5 }); spawn('SOLID', 195, H * .42 - 150, 0, 0, 1.4, WHITE, 90, { tex: 'tier-gem', slam: 1 }); Object.assign(parts[parts.length - 1], { rot: 0, vr: 0 }); confetti(195, H * .45, 34, 260, 600); poppers(); }
+    if ((isFirst || newTier) && !reduce) { shake = Math.max(shake, 4); buzz([20, 40, 60]); }
     showAcquisition(ico(newest.id, 0), newest.name, '', isFirst || newTier, {
+      tierCol: hex(colOf({ app: newest.id, kind: 'App' })),
       head: isFirst || newTier ? $t('aq_head_new_tier') : $t('aq_head_new_app'), extra,
       action: weakest ? $t('aq_put_in_deck', weakest.name) : null,
       onAction: async () => { const ids = P.apps.filter(a => a.active).map(a => a.id).map(id => id === weakest.id ? newest.id : id); await afterAct(await api('setDeck', { apps: ids.join(',') }), null, 'setDeck'); },

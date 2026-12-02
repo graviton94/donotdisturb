@@ -818,5 +818,10 @@
  "deck_drag_once": "끌어서 덱 변경",
  "cb19_reveal_days": "{0}일 뒤 공개",
  "cb19_tap_preview": "눌러서 미리 보기",
- "cb19_locked": "다음 주 공개"
+ "cb19_locked": "다음 주 공개",
+ "kl_gone": "사라져요",
+ "kl_kept": "남아요",
+ "kl_cloud_shop": "클라우드 상점",
+ "kl_pieces": "조각·꾸미기",
+ "kl_sync_title": "동기화하면"
 }
