@@ -776,7 +776,7 @@
  "ad_benefit_confirmed": "광고 보상 적용",
  "purchase_store_opening": "구매 창을 여는 중이에요",
  "purchase_store_retry": "Play 상품 연결을 확인했어요. 다시 눌러 주세요.",
- "guide_main_menu": "알림창 열기",
+ "guide_main_menu": "메뉴",
  "look_first_upgrade_save": "첫 강화까지 {0} P를 더 모으세요",
  "speed_files_locked": "초기화는 Lv{0}부터",
  "speed_prestige": "초기화 파일·동기화 GB +{0}%",
@@ -815,5 +815,8 @@
  "energy_empty_upgrade": "기다리는 동안 강화하기",
  "next_charge_in": "다음 충전까지",
  "power_bank_use": "보조배터리 +15 · {0}개",
- "fever_banner": "{0}초간 에너지 무한"
+ "fever_banner": "{0}초간 에너지 무한",
+ "syn_colors": "아시아권=#FF5A4A|동남아권=#12A1A1|서양권=#3A7BFF|글로벌=#5B5BF0|소통=#22A86B|업무=#5C6B80|생활=#FF9F1C|미디어=#E0408C|금융=#E8A400|Asia=#FF5A4A|Southeast Asia=#12A1A1|West=#3A7BFF|Global=#5B5BF0|Social=#22A86B|Work=#5C6B80|Daily=#FF9F1C|Media=#E0408C|Money=#E8A400",
+ "deck_power": "덱 파워",
+ "deck_drag_once": "끌어서 덱 변경"
 }
