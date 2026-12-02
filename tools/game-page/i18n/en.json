@@ -720,7 +720,7 @@
  "next_action_label": "Next · {0}",
  "look_energy": "A swipe uses 1 energy. Recover 1 every {0}s.",
  "swipe_energy_count": "Swipe energy {0}/{1}",
- "energy_detail": "Each swipe uses 1 cell; 1 cell refills every {0}s.<br>Next cell in {1}s · full in {2}s<br>Power banks: {3}<br>Auto clean keeps running even when you run out.",
+ "energy_detail": "Each swipe uses 1.<br>One refills every {0}.<br>Next in {1}<br>Full in {2}<br>Power banks: {3}",
  "energy_reserve": "{0} extra from a power bank · used before the regular cells",
  "days_left_about": "about {0} days left",
  "energy_use": "Use a power bank",
@@ -799,5 +799,18 @@
  "aq_put_in_deck": "Swap out {0} for it",
  "aq_pro_title": "{0} PRO",
  "aq_card_on": "Equipped right away.",
- "aq_card_off": "No free card slot. Swap cards on the deck screen."
+ "aq_card_off": "No free card slot. Swap cards on the deck screen.",
+ "fever": "Fever",
+ "fever_go": "Fever!",
+ "fever_over": "Fever over",
+ "fever_ready_now": "Fever is full! Tap the bolt to start it",
+ "fever_start": "Fever ×{0}!",
+ "fever_free": "Fever · swipes are free",
+ "fever_detail": "Chains fill the gauge.<br>When it is full, tap the bolt.<br>For {0} s, swipes cost no energy<br>and pay ×{1}.",
+ "fever_level": "Fever upgrade level {0}",
+ "dur_m_s": "{0}m {1}s",
+ "dur_m": "{0}m",
+ "dur_s": "{0}s",
+ "energy_empty_title": "Out of swipe energy",
+ "energy_empty_upgrade": "Upgrade while you wait"
 }

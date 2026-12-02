@@ -720,7 +720,7 @@
  "next_action_label": "다음 · {0}",
  "look_energy": "밀기 한 번에 에너지 1칸 · {0}초마다 1칸 충전",
  "swipe_energy_count": "밀기 에너지 {0}/{1}",
- "energy_detail": "한 번 밀면 1칸을 쓰고 {0}초마다 1칸씩 차요.<br>다음 충전 {1}초 · 가득 차기까지 {2}초<br>가진 보조배터리 {3}개<br>에너지가 없어도 자동 정리는 계속 돌아가요.",
+ "energy_detail": "한 번 밀 때마다 1칸을 써요.<br>{0}마다 1칸씩 차요.<br>다음 충전까지 {1}<br>가득 차기까지 {2}<br>가진 보조배터리 {3}개",
  "energy_reserve": "보조배터리로 채운 여분 {0}칸 · 가득 찬 칸보다 먼저 써요",
  "days_left_about": "약 {0}일 남음",
  "energy_use": "보조배터리 사용",
@@ -799,5 +799,18 @@
  "aq_put_in_deck": "{0} 빼고 덱에 넣기",
  "aq_pro_title": "{0} PRO",
  "aq_card_on": "바로 장착했어요.",
- "aq_card_off": "빈 카드 칸이 없어요. 덱 화면에서 바꿀 수 있어요."
+ "aq_card_off": "빈 카드 칸이 없어요. 덱 화면에서 바꿀 수 있어요.",
+ "fever": "피버",
+ "fever_go": "피버!",
+ "fever_over": "피버 끝",
+ "fever_ready_now": "피버가 찼어요! 번개 버튼을 눌러 켜세요",
+ "fever_start": "피버 ×{0}!",
+ "fever_free": "피버 중 · 에너지 안 씀",
+ "fever_detail": "연쇄로 알림을 치우면 게이지가 차요.<br>가득 차면 번개 버튼을 누르세요.<br>{0}초 동안 에너지가 줄지 않고<br>수입이 ×{1}이 돼요.",
+ "fever_level": "피버 강화 {0}단계",
+ "dur_m_s": "{0}분 {1}초",
+ "dur_m": "{0}분",
+ "dur_s": "{0}초",
+ "energy_empty_title": "밀기 에너지가 떨어졌어요",
+ "energy_empty_upgrade": "기다리는 동안 강화하기"
 }
