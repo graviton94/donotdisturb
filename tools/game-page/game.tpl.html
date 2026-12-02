@@ -1557,7 +1557,7 @@ function glowTex(col) {   // a soft radial light: white-hot middle, the colour, 
   c.fillStyle = g; c.fillRect(0, 0, 64, 64); if (glowCache.size > 200) glowCache.clear(); glowCache.set(key, cv); return cv;
 }
 // commissioned light textures (docs/design/ui-assets/fx-light): white light on alpha; tinted per colour and cached. Until they load, the generated glow stands in.
-const FXT = {}; ['glow', 'flare4', 'flare6', 'lens-streak', 'spark', 'ember', 'ray-fan', 'ring-ghost', 'burst-core', 'plasma', 'shock-ring', 'shock-dust', 'smoke-a', 'smoke-b', 'debris-fan', 'speed-burst', 'bolt-a', 'bolt-b', 'bolt-c', 'bolt-d', 'arc-ring', 'crackle', 'plasma-ball', 'zap', 'crack-big', 'crack-small', 'crack-line', 'impact-flash', 'shard-a', 'shard-b', 'shard-c', 'shard-d', 'coin-front', 'coin-tilt', 'coin-edge', 'twinkle', 'dot-cluster', 'heart', 'note', 'bell', 'paper', 'plus', 'diamond', 'trail', 'tear-band', 'block-noise', 'scanlines', 'vhs-band', 'rgb-split', 'pixel-smear', 'static', 'broken-frame', 'aura-ring', 'wisp-a', 'wisp-b', 'vortex', 'ember-column', 'pulse-ring', 'beam-up', 'halo'].forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'img/ui/fx/' + n + '.webp'; FXT[n] = im; });
+const FXT = {}; ['glow', 'flare4', 'flare6', 'lens-streak', 'spark', 'ember', 'ray-fan', 'ring-ghost', 'burst-core', 'plasma', 'shock-ring', 'shock-dust', 'smoke-a', 'smoke-b', 'debris-fan', 'speed-burst', 'bolt-a', 'bolt-b', 'bolt-c', 'bolt-d', 'arc-ring', 'crackle', 'plasma-ball', 'zap', 'crack-big', 'crack-small', 'crack-line', 'impact-flash', 'shard-a', 'shard-b', 'shard-c', 'shard-d', 'coin-front', 'coin-tilt', 'coin-edge', 'twinkle', 'dot-cluster', 'heart', 'note', 'bell', 'paper', 'plus', 'diamond', 'trail', 'conf-rect', 'conf-rect-tilt', 'conf-circle', 'conf-star', 'conf-heart', 'conf-triangle', 'ribbon-curl', 'ribbon-wave', 'streamer', 'balloon', 'party-popper', 'gift-lid', 'sym-7', 'sym-cherry', 'sym-bell', 'sym-bar', 'sym-star', 'sym-diamond', 'sym-clover', 'sym-coin', 'sym-crown', 'sym-x', 'sym-bomb', 'sym-skull', 'card-shard-a', 'card-shard-b', 'card-shard-c', 'card-shard-d', 'card-crumple', 'card-fold', 'card-chip', 'card-ghost', 'gear-big', 'gear-small', 'cloud-glow', 'upload-arrow', 'sync-arrows', 'progress-ring', 'data-stream', 'binary-rain', 'file-icon', 'gb-chip', 'portal', 'shockwave-big', 'slash-arc', 'slash-double', 'slash-x', 'swipe-wide', 'punch-ring', 'hit-fan', 'ground-crack', 'speed-lines-h', 'vibrate-arcs', 'call-rings', 'siren-beam', 'warning-glow', 'battery-bolt', 'battery-low', 'moon-glow', 'zzz', 'spam-mark', 'lock-glow', 'sparkle-burst-gold', 'heat-haze', 'num-burst', 'num-ribbon', 'combo-flame', 'mult-ring', 'up-arrows', 'crown-glow', 'badge-shine', 'count-trail', 'bokeh-a', 'bokeh-hex', 'motes', 'light-leak', 'edge-glow', 'god-rays', 'sparkle-trail', 'soft-ring', 'wipe-band', 'iris', 'shutter', 'crt-line', 'flash-frame', 'diag-sweep', 'radial-zoom', 'pixel-dissolve', 'tear-band', 'block-noise', 'scanlines', 'vhs-band', 'rgb-split', 'pixel-smear', 'static', 'broken-frame', 'aura-ring', 'wisp-a', 'wisp-b', 'vortex', 'ember-column', 'pulse-ring', 'beam-up', 'halo'].forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'img/ui/fx/' + n + '.webp'; FXT[n] = im; });
 const fxTintCache = new Map();
 function fxTex(n, col) {
   const im = FXT[n]; if (!im || !im.complete || !im.naturalWidth) return null;
@@ -1567,7 +1567,14 @@ function fxTex(n, col) {
   c.globalCompositeOperation = 'lighter'; c.globalAlpha = .28; c.drawImage(im, 0, 0, S2, S2);   // keep a white-hot core
   if (fxTintCache.size > 400) fxTintCache.clear(); fxTintCache.set(key, cv); return cv;
 }
-const FX_SOLID = new Set(['coin-front', 'coin-tilt', 'coin-edge', 'paper', 'rgb-split']);   // drawn in their own colours, never tinted
+const FX_SOLID = new Set(['coin-front', 'coin-tilt', 'coin-edge', 'paper', 'rgb-split']);
+const solidTintCache = new Map();
+function solidTintAt(n, col, x, y, size, a, rot = 0, sx = 1, sy = 1) {   // white SOLID pieces (confetti, card shards) multiplied by a colour, alpha kept
+  const im = FXT[n]; if (!im || !im.complete || !im.naturalWidth || a <= .01) return false;
+  const key = n + col.map(v => v & 0xF0).join(','); let cv = solidTintCache.get(key);
+  if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d'); c.drawImage(im, 0, 0, 96, 96); c.globalCompositeOperation = 'multiply'; c.fillStyle = rgb(col); c.fillRect(0, 0, 96, 96); c.globalCompositeOperation = 'destination-in'; c.drawImage(im, 0, 0, 96, 96); if (solidTintCache.size > 300) solidTintCache.clear(); solidTintCache.set(key, cv); }
+  ctx.save(); ctx.globalAlpha = Math.min(1, a); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (sx !== 1 || sy !== 1) ctx.scale(sx, sy); ctx.drawImage(cv, -size / 2, -size / 2, size, size); ctx.restore(); return true;
+}   // drawn in their own colours, never tinted
 function solidAt(n, x, y, size, a, rot = 0, sx = 1, sy = 1) {
   const im = FXT[n]; if (!im || !im.complete || !im.naturalWidth || a <= .01) return !!(im && im.naturalWidth); ctx.save(); ctx.globalAlpha = Math.min(1, a); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
   ctx.drawImage(im, -size / 2, -size / 2, size, size); ctx.restore(); return true;
@@ -1668,21 +1675,30 @@ const PXS = 3, PFW = Math.ceil(W / PXS), PFH = Math.ceil(H / PXS);
 const pfxLive = [];
 function pfx(name, x, y, o = {}) {   // the old effect names now play the rendered recipes
   if (reduce && o.big) return; const col = o.col || GOLDC;
+  if (name === 'hitSpark' && !o.flip) { tex('punch-ring', x, y, 150, WHITE, .3, { grow: .6 }); tex('hit-fan', x + 60, y, 170, [255, 230, 190], .22, { rot: 0 }); tex('hit-fan', x - 60, y, 170, [255, 230, 190], .22, { rot: Math.PI }); }
   if (name === 'hitSpark') { tex('zap', x, y, 110, [255, 240, 200], .18, { grow: .3, rot: (o.angle || 0) - Math.PI / 2 }); }
   if (name === 'hitSpark') { for (let j = 0; j < 6; j++) bit('spark', x, y, (o.angle || 0) + (rnd() - .5) * 1.2, 260 + rnd() * 320, j % 2 ? WHITE : [255, 230, 170], 2 + rnd(), .28); return; }
   if (name === 'critHit') { pop(x, y, 50, col); spawn('RING', x, y, 0, 0, .42, col, 120); return; }
   if (name === 'coinCollect') { for (let j = 0; j < (reduce ? 4 : 14); j++) bit('coin', x, y, -Math.PI / 2 + (rnd() - .5) * 2.4, 280 + rnd() * 320, GOLDC, 6 + rnd() * 2, .9); return; }
+  if (name === 'confetti') { confetti(x, y, 34); return; }
   if (name === 'confetti') { for (let j = 0; j < (reduce ? 8 : 36); j++) bit(j % 3 ? 'spark' : 'shard', x + (rnd() - .5) * 200, y, -Math.PI / 2 + (rnd() - .5) * 2, 320 + rnd() * 520, BAL[j % BAL.length], 3 + rnd() * 3, 1.1); return; }
   pop(x, y, name === 'fireworkBurst' ? 95 : 60, col); for (let j = 0; j < (reduce ? 6 : 20); j++) bit('spark', x, y, rnd() * 6.283, 300 + rnd() * 450, j % 3 ? col : WHITE, 2 + rnd() * 2, .6);
 }
 function celebrate(x, y, R, col, n = 16) {   // weight 4: gold/app pop, ring, a spray of stars, a beat later two side pops
-  popDim = Math.max(popDim, .45);
+  popDim = Math.max(popDim, .45); confetti(x, y + 20, 22, 160, 460); tex('god-rays', x - 70, y + 40, 420, col, 1.2, { rot: 0, grow: .1, amax: .45 });
   pop(x, y, R, col, .7); spawn('RING', x, y, 0, 0, .5, col, R * 2.1);
   for (let j = 0; j < (reduce ? 5 : n); j++) bit(['star5', 'plus', 'star4', 'dot'][j % 4], x, y, rnd() * 6.283, 260 + rnd() * 380, j % 3 ? col : WHITE, 4.5 + rnd() * 3, .8);
   if (!reduce) for (const side of [-1, 1]) after(.12 + rnd() * .06, () => pop(x + side * (60 + rnd() * 50), y + (rnd() - .3) * 60, R * .45, col, .45));
 }
 function pop(x, y, R, col, life = .62) { spawn('POP', x, y, 0, 0, life, col, R, { seed: 1 + rnd() * 97 }); }
 function bit(sh, x, y, ang, sp, col, size, life = .6) { spawn('BIT', x, y, Math.cos(ang) * sp, Math.sin(ang) * sp, life * (.75 + rnd() * .5), col, size, { sh }); }
+const CONF_TEX = ['conf-rect', 'conf-rect', 'conf-circle', 'conf-star', 'conf-heart', 'conf-triangle', 'ribbon-curl', 'ribbon-wave', 'streamer'];
+const CONF_COL = [[255, 95, 85], [0, 157, 255], [253, 190, 30], [75, 194, 146], [158, 113, 245], [255, 120, 200]];
+function confetti(x, y, n, spread = 200, up = 520, cols = CONF_COL) { for (let j = 0; j < (reduce ? Math.min(6, n) : n); j++) { const a = -Math.PI / 2 + (rnd() - .5) * 2.2; spawn('CONF', x + (rnd() - .5) * spread, y, Math.cos(a) * (200 + rnd() * up) * .7, Math.sin(a) * (200 + rnd() * up), 1.6 + rnd() * .8, cols[j % cols.length], 14 + rnd() * 10, { tex: CONF_TEX[Math.floor(rnd() * CONF_TEX.length)] }); } }
+function poppers() { if (reduce) return; for (const side of [-1, 1]) { const x = 195 + side * 150, y = H - 150; spawn('SOLID', x, y, 0, 0, .9, WHITE, 74, { tex: 'party-popper', r0: 0, grow: .15 }); Object.assign(parts[parts.length - 1], { rot: side < 0 ? -.3 : -1.3, vr: 0 });
+  for (let j = 0; j < 26; j++) { const a = -Math.PI / 2 - side * (.35 + rnd() * .55); spawn('CONF', x, y - 20, Math.cos(a) * (500 + rnd() * 500), Math.sin(a) * (500 + rnd() * 500), 1.8 + rnd() * .8, CONF_COL[j % CONF_COL.length], 13 + rnd() * 9, { tex: CONF_TEX[Math.floor(rnd() * CONF_TEX.length)] }); } } }
+function stamp(n, x, y, size, life = .9) { spawn('SOLID', x, y, 0, 0, life, WHITE, size, { tex: n, slam: 1 }); Object.assign(parts[parts.length - 1], { rot: (rnd() - .5) * .3, vr: 0 }); }
+function swipeFx(r) { if (reduce || r.swFx) return; r.swFx = 1; const col = r.d && r.d.kind === 'App' ? hex(colOf(r.d)) : [200, 210, 235]; tex('swipe-wide', 195 + r.fly * 40, r.y.x + CH / 2, 400, col, .3, { rot: r.fly < 0 ? Math.PI : 0, grow: .25 }); tex('speed-lines-h', 195, r.y.x + CH / 2, 380, WHITE, .22, { rot: 0, grow: .3, amax: .5 }); }
 function tex(n, x, y, size, col, life, o = {}) { spawn('TEX', x, y, o.vx || 0, o.vy || 0, life, col, size, Object.assign({ tex: n, add: true, r0: o.rot ?? rnd() * 6.283, grow: o.grow ?? .4 }, o)); }
 // the UI breaking: torn bands, block noise, colour splits and a broken card frame over the board while a glitch is on (chains 4+, the crash event)
 let glitchSeed = 0, glitchNext = 0;
@@ -1702,12 +1718,22 @@ function drawGlitchFx() {
   if (g > .5) texAt('static', [255, 255, 255], W / 2, H / 2, Math.max(W, H) * 1.1, g * .18, 0);
 }
 // fever energy: a gold pulse ring on the beat while ready, a red aura and rising flame wisps while live
+function drawEventFx() {   // light pieces for interruption events (additive pass)
+  if (!ev || reduce) return; const T = ev.t, now = performance.now() / 1000;
+  if (ev.type === 'call') { const ph = (now % .6) / .6; texAt('call-rings', [255, 90, 80], 195, 380, 150 + ph * 80, (1 - ph) * .8); texAt('vibrate-arcs', [255, 255, 255], 195 + Math.sin(now * 60) * 3, 420, 330, .5 + .3 * Math.sin(now * 20)); }
+  else if (ev.type === 'drill') { texAt('siren-beam', [255, 60, 50], 195, 70, 520, .55, now * 4); texAt('warning-glow', [255, 200, 60], 50, 330, 80, .5 + .4 * Math.sin(now * 10)); }
+  else if (ev.type === 'battery') texAt('battery-low', [255, 60, 50], 195, 455, 260, .35 + .35 * Math.sin(now * 8));
+  else if (ev.type === 'dnd') { texAt('moon-glow', [170, 190, 255], 300, 210, 150, .7); texAt('zzz', [200, 215, 255], 330 + Math.sin(now) * 6, 160 - (now * 20) % 30, 110, .5); }
+  else if (ev.type === 'crash' && fx.crt > .3) texAt('crt-line', WHITE, 195, H / 2, W * 1.2, fx.crt, 0, 1, .3);
+  else if (ev.type === 'lotto' && ev.d.phase === 'res' && ev.d.res > 0) { texAt('crown-glow', GOLDC, 195, 330, 150, Math.min(1, (T - ev.d.endT) * 3) * .8); texAt('sparkle-burst-gold', GOLDC, 195, 400, 340, Math.max(0, 1 - (T - ev.d.endT) * .8)); }
+}
 function drawFeverFx() {
   const fv = S && S.fever; if (!fv || reduce) return; const live = feverLeft() > 0, ready = fv.ready && !live, now = performance.now() / 1000;
   if (ready) { const ph = (now % .83) / .83; texAt('pulse-ring', [255, 200, 80], tileX(0), TILEY, 70 + ph * 40, (1 - ph) * .9 * heart(ph)); }
   if (live) { const ph = (now % .5) / .5, b = heart(ph);
     texAt('aura-ring', [255, 70, 50], tileX(0), TILEY, 92 + b * 14, .55 + .4 * b, now * .7);
     for (const side of [-1, 1]) { const fl = .75 + .25 * Math.sin(now * 13 + side); texAt(side < 0 ? 'wisp-a' : 'wisp-b', [255, 90, 40], 195 + side * 168, H - 70, 210 * fl, .38 * fl, side * .05, side, 1.2); }
+    texAt('edge-glow', [255, 60, 40], W / 2, H / 2, W * 1.02, .3 + .35 * b, 0, 1, H / W);
     texAt('ember-column', [255, 140, 60], 195 + Math.sin(now * .9) * 120, H - 120, 220, .25 + .15 * b, 0); }
 }
 function chainBolt(x0, y0, x1, y1, col, w = 1, life = .32) { spawn('BOLT', x0, y0, 0, 0, life, col, w, { tx: x1, ty: y1 }); }
@@ -1842,6 +1868,7 @@ const pbCtx = pbCv.getContext('2d', { willReadFrequently: true });
 function pixelBurst(r, y, ix, iy, power) {   // name kept for callers: the row pops as a candy sticker
   const col = r.d && r.d.kind === 'App' ? hex(colOf(r.d)) : [200, 206, 222];
   pop(ix, iy, 28 + 10 * power, col, .5);
+  for (let j = 0; j < (reduce ? 1 : 4); j++) { const a = rnd() * 6.283; spawn('SOLID', ix + (rnd() - .5) * 200, iy, Math.cos(a) * 300, Math.sin(a) * 300 - 250, 1, mixc(col, WHITE, .75), 30 + rnd() * 20, { tex: ['card-shard-a', 'card-shard-b', 'card-shard-c', 'card-chip'][j], tint: true, g: 1400 }); }
   for (let j = 0; j < (reduce ? 2 : 5); j++) bit(['dot', 'star4', 'chip'][j % 3], ix, iy, rnd() * 6.283, (180 + rnd() * 240) * power, j % 2 ? col : WHITE, 4 + rnd() * 2, .6);
 }
 function shatter(r, y, ix, iy, power) { shatterImg(snapCard(r, y), CX0, y, CW, CH, 18, ix, iy, power, 1); }
@@ -2177,7 +2204,7 @@ function drawOverheatUI(t) {
   }
 }
 
-const LOTTO_SYM = ['7', '★', '×', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '◆', '★'];
+const LOTTO_SYM = ['sym-7', 'sym-cherry', 'sym-bell', 'sym-bar', 'sym-star', 'sym-diamond', 'sym-clover', 'sym-coin', 'sym-crown'];
 function lottoReels(d, s, now, t) {   // three reel windows inside the plate; symbols scroll with motion stretch, stop with an overshoot
   const WW = 52, HH = 64, cy = 400;
   d.reels.forEach((q, i) => {
@@ -2193,7 +2220,7 @@ function lottoReels(d, s, now, t) {   // three reel windows inside the plate; sy
       const label = q.stopped ? (j === 0 ? q.target : LOTTO_SYM[(base + j + 99) % LOTTO_SYM.length]) : LOTTO_SYM[(base - j + 999) % LOTTO_SYM.length];
       const y = cy + 16 + j * 58 + pos;
       ctx.save(); if (fast) { ctx.translate(cx, y - 16); ctx.scale(1, 1.45); ctx.translate(-cx, -(y - 16)); ctx.globalAlpha = .55; }
-      gtext(label, cx, y, label.length > 1 ? 30 : 40, { top: '#FFFFFF', bot: label === '7' ? '#FF5A4A' : label === '★' ? '#FFC23D' : '#FFE27A' }); ctx.restore();
+      if (!solidAt(label, cx, y - 16, 48, 1)) gtext(label.replace('sym-', '')[0], cx, y, 30, { top: '#FFFFFF', bot: '#FFE27A' }); ctx.restore();
     }
     const sh = ctx.createLinearGradient(0, cy - HH / 2, 0, cy + HH / 2); sh.addColorStop(0, 'rgba(60,30,0,.45)'); sh.addColorStop(.25, 'rgba(60,30,0,0)'); sh.addColorStop(.75, 'rgba(60,30,0,0)'); sh.addColorStop(1, 'rgba(60,30,0,.45)');
     ctx.fillStyle = sh; ctx.fillRect(cx - WW / 2, cy - HH / 2, WW, HH); ctx.restore();
@@ -2411,7 +2438,7 @@ const EVENTS = {
   lotto: {
     start(e) { lottoCount++; Object.assign(e.d, { val: 1, iv: .035, acc: 0, spin: 2.1, res: e.d.force != null ? e.d.force : lottoCount === 1 ? 47 : rnd() < .5 ? 0 : 1 + Math.floor(rnd() * 60), phase: 'spin', bs: spring(0) }); e.d.bs.t = 1;
       // slot reels (look only: the result is decided above). Three windows spin, then stop left to right: brrrr... clack, clack, ba-bam
-      const r = e.d.res, tgt = r <= 0 ? ['7', '★', '◆'] : r < 10 ? ['★', '×', String(r)] : ['×', String(Math.floor(r / 10)), String(r % 10)];
+      const r = e.d.res, win = r >= 40 ? 'sym-7' : r >= 25 ? 'sym-crown' : r >= 15 ? 'sym-diamond' : r >= 8 ? 'sym-bell' : 'sym-cherry', tgt = r <= 0 ? ['sym-bomb', 'sym-cherry', 'sym-skull'] : [win, win, win];
       e.d.reels = tgt.map((t, i) => ({ p: rnd() * LOTTO_SYM.length, v: 26 + i * 3, stopAt: e.d.spin - (2 - i) * .42, target: t, stopped: false, st: 0 })); },
     update(e, dt) {
       const d = e.d; sstep(d.bs, dt, 300, 12);
@@ -2423,7 +2450,7 @@ const EVENTS = {
           d.phase = 'res'; d.endT = e.t; d.val = d.res;
           if (d.res > 0) {
             collapse(1.3); sfx.jackpot(); phone('ui.bonus', .6); buzz([60, 40, 60, 40, 200]); fx.tint = [1, .8, .2, .25]; if (!reduce) { flash = .35; shake = 7; } ripple(195, 400, .06); chroma = .02; kick(d.bs, 22);
-            pfx('critHit', 195, 400); pfx('coinCollect', 195, 440); pfx('fireworkBurst', 195, 600, { big: 1 }); pfx('confetti', 195, 520, { big: 1 }); stop = Math.max(stop, .08); pixT = Math.max(pixT, .3); psyT = .45;
+            pfx('critHit', 195, 400); pfx('coinCollect', 195, 440); pfx('fireworkBurst', 195, 600, { big: 1 }); confetti(195, 380, 40, 260, 600); poppers(); stop = Math.max(stop, .08); pixT = Math.max(pixT, .3); psyT = .45;
             say($t('jackpot', d.res), 490, 46, '#FFFFFF', '#FFC23D', 1.8);
           } else {
             sfx.fail(); d.bs.t = .72; fx.sat = .25;
@@ -2573,7 +2600,7 @@ function play(o, quiet = false) {
     if (b.t === 'swiped') {
       const r = byId(b.id);
       specialSwipe(b, o);
-      if (r) { r.fly = r.dx < 0 ? -1 : 1; if (!quiet) sfx.whoosh(); }
+      if (r) { r.fly = r.dx < 0 ? -1 : 1; if (!quiet) sfx.whoosh(); swipeFx(r); }
       after(t + .05, () => { const i = board.indexOf(r); if (i >= 0) board.splice(i, 1); layout(); });
       const e = L(b.earned), es = shortOf(b.earned, b.earnedShort);
       if (e > -Infinity && o.chain === 0) after(t + .08, () => pops.push({ x: 300, y: (r ? r.y.x : 300) + 10, text: '+' + es, t: 0, life: .8, rot: -.1, size: 22 }));
@@ -2603,7 +2630,7 @@ function play(o, quiet = false) {
       after(t, () => { if (byId(d.id)) return; const r = mkRow(d, rowY(0) - 70 - rnd() * 20); r.a = 0; r.y.v = 260; board.splice(Math.min(slot, board.length), 0, r); layout(); if (!quiet) sfx.whoosh(); });
       t += .05 * sp;
     } else if (b.t === 'chainEnd') {
-      if (b.reason === 'spam') after(t + .05, () => showNotice($t('chain_end_spam'), 0, 'spam-end'));
+      if (b.reason === 'spam') after(t + .05, () => { showNotice($t('chain_end_spam'), 0, 'spam-end'); stamp('spam-mark', 195, 300, 120); });
     } else if (b.t === 'spawned') arrivals.push(b.row.id);
     else if (b.t === 'levelUp') { const lv = b.level; if (b === lastLv && !chal) {
       const hi = Math.max(lv, +localStorage.getItem('hiLv') || 0); localStorage.setItem('hiLv', String(hi));
@@ -2611,7 +2638,7 @@ function play(o, quiet = false) {
     }
     if (!chal) noteUnlocks(lv);
     if (b === lastLv) after(t + .1, () => {
-      showNotice($t('level_up', lv), 2, 'level'); celebrate(195, 150, 58, GOLDC); tex('halo', 195, 150, 260, GOLDC, .8, { grow: .4, amax: .6 }); tex('beam-up', 195, 60, 300, GOLDC, .6, { rot: Math.PI, grow: .1, amax: .6 });
+      showNotice($t('level_up', lv), 2, 'level'); celebrate(195, 150, 58, GOLDC); tex('halo', 195, 150, 260, GOLDC, .8, { grow: .4, amax: .6 }); tex('up-arrows', 195, 150, 120, GOLDC, .9, { rot: 0, grow: .2, vy: -60 }); tex('beam-up', 195, 60, 300, GOLDC, .6, { rot: Math.PI, grow: .1, amax: .6 });
       phone('ui.levelup', .4);
       const unlocks = opensAt(lv);
       if (unlocks) showNotice(unlocks, 1, 'unlock-' + lv);
@@ -2640,6 +2667,10 @@ function popBurst(d, x, y, k) {
   for (let j = 0, n = reduce ? 3 : 6 + Math.min(kk, 8); j < n; j++) bit(j % 3 === 2 ? 'spark' : sh, x, y, rnd() * 6.283, 260 + rnd() * 340 + kk * 20, sh === 'coin' ? GOLDC : j % 3 ? col : WHITE, sh === 'coin' ? 6 + rnd() * 2 : sh === 'paper' ? 7 + rnd() * 3 : 5 + rnd() * 3, sh === 'paper' ? 1 : .75);
   if (lastPop && k > 1 && now - lastPop.t < 1400 && !reduce) chainBolt(lastPop.x, lastPop.y, x, y, mixc(col, WHITE, .2), .8 + kk * .06, .3 + kk * .015);
   lastPop = { x, y, t: now };
+  for (let j = 0, n = reduce ? 1 : 2 + Math.min(kk, 4); j < n; j++) { const a = rnd() * 6.283, sp2 = 220 + rnd() * 300; spawn('SOLID', x + (rnd() - .5) * 60, y, Math.cos(a) * sp2, Math.sin(a) * sp2 - 200, .8 + rnd() * .3, mixc(col, WHITE, .72), 26 + rnd() * 18, { tex: ['card-shard-a', 'card-shard-b', 'card-shard-c', 'card-shard-d'][j % 4], tint: true, g: 1300 }); }
+  if (k >= 6 && !reduce) { spawn('SOLID', x, y, (rnd() - .5) * 300, -420, 1, mixc(col, WHITE, .75), 40, { tex: rnd() < .5 ? 'card-crumple' : 'card-fold', tint: true, g: 1400 }); tex('slash-x', x, y, R * 3, col, .28, { grow: .25 }); tex('motes', 195, y, 380, col, 1.6, { grow: .3, amax: .5 }); }
+  if (k >= 8 && !reduce) tex('ground-crack', x, y, R * 4, col, .8, { grow: .15, hold: 5 });
+  if (k >= 9 && !reduce) { tex('radial-zoom', 195, H / 2, H * 1.1, WHITE, .4, { grow: .2, amax: .28, rot: 0 }); tex('flash-frame', 195, H / 2, H * 1.3, WHITE, .1, { grow: 0, amax: .22, rot: 0 }); }
   if (k >= 4) { tex('debris-fan', x, y, R * 3, col, .5, { rot: (rnd() - .5) * .9, grow: .5 }); tex('shard-d', x, y, R * 2.4, WHITE, .7, { grow: .6 }); }
   if (k >= 4) { spawn('RING', x, y, 0, 0, .45, col, 90 + kk * 12); if (!reduce) chainGlitch = Math.max(chainGlitch, .22 + kk * .035); }
   if (k >= 6 && !reduce) { tex('shock-dust', x, y, R * 3.2, mixc(col, WHITE, .4), .6, { grow: .8 }); tex('crack-small', x + (rnd() - .5) * 60, y + (rnd() - .5) * 40, 120 + kk * 6, WHITE, 1, { hold: 6, grow: .05 }); }
@@ -2680,6 +2711,7 @@ function burstRow(b, k, quiet) {
   stop = Math.max(stop, T.stop / 1000 + (stageUp ? .03 + si * .012 : 0));
   if (!reduce) kick(camKy, 70 + Math.min(k, 12) * 12);  // the hit pushes the view down a little
   if (stageUp && !reduce) {
+    tex('speed-lines-h', 195, 98, 420, STAGE_COL[si][1], .4, { rot: 0, grow: .2 }); if (si >= 2) tex('combo-flame', 195, 104, 300, STAGE_COL[si][1], .9, { grow: .25, amax: .7 });
     kick(zoom, .5 + si * .25); light('flare', 195, 92, { col: STAGE_COL[si][1], size: .7 + si * .18, life: .45 });
     const now = performance.now(); flashTimes = flashTimes.filter(x => now - x < 1000); if (flashTimes.length < 3) { flash = Math.max(flash, .08 + si * .04); flashTimes.push(now); }
     if (!quiet) buzz([16, 30, 26 + si * 8]);
@@ -2760,6 +2792,8 @@ function stepParticles(parts, dt) {
     else if (p.k === 'STREAK') { p.vx *= Math.pow(.05, dt); }
     else if (p.k === 'BLOCK') { p.vx *= Math.pow(.35, dt); p.vy += 1500 * dt; }
     else if (p.k === 'BIT') { p.vx *= Math.pow(.08, dt); p.vy = p.vy * Math.pow(.08, dt) + 900 * dt; p.rot += p.vr * .5 * dt; }
+    else if (p.k === 'CONF') { p.vx = p.vx * Math.pow(.25, dt) + Math.sin(p.life * 7 + p.rot) * 40 * dt; p.vy = p.vy * Math.pow(.2, dt) + 320 * dt; p.rot += p.vr * .3 * dt; }
+    else if (p.k === 'SOLID') { p.vx *= Math.pow(.3, dt); p.vy = p.vy * Math.pow(.3, dt) + (p.g || 0) * dt; p.rot += p.vr * .2 * dt; }
     p.x += p.vx * dt; p.y += p.vy * dt;
   }
 }
@@ -2797,7 +2831,9 @@ function drawRows(rows, skin = LOADOUT.card, texture = bgT, card = drawCard) {
 function drawParticles(parts) {
   for (const p of parts) {   // normal blending: smoke, glass, coins, cosmetic shapes
     const f = p.life / p.max;
-    if (p.k === 'POP') popBase(p, 1 - f);
+    if (p.k === 'CONF') { const fl = Math.cos(p.life * 9 + p.rot * 3); solidTintAt(p.tex, p.col, p.x, p.y, p.size, Math.min(1, f * 4), p.rot, Math.max(.15, Math.abs(fl)) * (fl < 0 ? -1 : 1)); }
+    else if (p.k === 'SOLID') { const sc = p.slam ? 1 + .7 * Math.pow(Math.max(0, 1 - (1 - f) * p.max * 8), 2) : p.grow ? 1 + p.grow * eo(1 - f) : 1; if (p.tint) solidTintAt(p.tex, p.col, p.x, p.y, p.size * sc, Math.min(1, f * 3), p.rot); else solidAt(p.tex, p.x, p.y, p.size * sc, Math.min(1, f * 3), p.rot); }
+    else if (p.k === 'POP') popBase(p, 1 - f);
     else if (p.k === 'TEX' && !p.add) texAt(p.tex, p.col, p.x, p.y, p.size * (1 + (p.grow || 0) * eo(1 - f)), Math.min(1, f * (p.hold || 2.5)) * (p.amax ?? 1), p.r0 || 0);
     else if (p.k === 'GLASS') glassShard(p.x, p.y, p.size * 1.1, p.rot, p.col, Math.min(1, f * 2.5));
     else if (p.k === 'BIT' && (p.sh === 'shard' || p.sh === 'chip')) glassShard(p.x, p.y, p.size * 1.6, p.rot, p.col, Math.min(1, f * 2.5));
@@ -2847,6 +2883,7 @@ function coinStamp(color, trail) {
 function drawCoins(tokens, cached = false) {
   for (const o of tokens) {
     if (o.text || o.big) continue;
+    { const e2 = o.t * o.t, [x1, y1] = tokPos(o, e2), [x0, y0] = tokPos(o, Math.max(0, e2 - .08)); texAt('count-trail', o.col, x1, y1, 70, .7 * (1 - e2 * .5), Math.atan2(y1 - y0, x1 - x0) + Math.PI * .75); }
     for (let j = 5; j >= 0; j--) {
       const tt = Math.max(0, o.t * o.t - j * .035), [x, y] = tokPos(o, tt), r = o.r * (1 - j * .13) * 2.4;
       if (cached) ctx.drawImage(coinStamp(o.col, j), x - r, y - r, r * 2, r * 2);
@@ -2891,7 +2928,7 @@ function draw(t) {
   // the lights go down as a chain builds, so the explosions read on the bright shade (Balatro's dark table, for a moment)
   { popDim *= Math.pow(.25, 1 / 60); const dT = reduce ? 0 : Math.max(popDim, plate.phase !== 'idle' ? Math.min(.7, .16 + (plate.k || 1) * .06) : 0); comboDim += (dT - comboDim) * (dT > comboDim ? .3 : .05);
     if (comboDim > .01) { const g = ctx.createRadialGradient(195, H * .55, 60, 195, H * .55, H * .75); g.addColorStop(0, `rgba(16,10,34,${comboDim * .75})`); g.addColorStop(1, `rgba(8,4,20,${Math.min(.85, comboDim * 1.25)})`); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40); } }
-  drawParticles(parts); drawGlitchFx(); drawFeverFx();
+  drawParticles(parts); drawGlitchFx(); drawFeverFx(); drawEventFx();
   drawCoins(tokens);
   if (S && !S.fever) {
     ctx.font = `700 12px ${FB}`; const gy = ROW0 - 22, gx = Math.max(64, 18 + ctx.measureText($t('overload')).width + 10), gw = 338 - gx;  // the label sets where the bar starts (Overload is wider than 과부하)
@@ -2971,6 +3008,7 @@ function draw(t) {
   if (ev && EVENTS[ev.type].ui) EVENTS[ev.type].ui(ev, t);
   for (const p of pops) {
     const f = p.t / p.life;
+    if (p.t > 0 && p.size >= 30 && !p.red) { ctx.globalCompositeOperation = 'lighter'; texAt('num-burst', p.col0 ? hex(p.col0[1].length === 7 ? p.col0[1] : '#FFD66B') : [255, 214, 107], p.x, p.y - 10 - Math.pow(f, .5) * 34, p.size * 3.2 * (.7 + .3 * Math.min(1, p.t * 12)), Math.min(1, (1 - f) * 2) * .6, p.rot); ctx.globalCompositeOperation = 'source-over'; }
     if (p.t > 0) gtext(p.text, p.x, p.y - Math.pow(f, .5) * 34, p.size, { appear: p.t * 9, rot: p.rot, alpha: Math.min(1, (1 - f) * 3), top: p.col0 ? p.col0[0] : '#FFFFFF', bot: p.col0 ? p.col0[1] : p.red ? '#FF6B5A' : '#6FB6FF', wob: 1.2, t });
   }
   drawHint(t);
@@ -3156,7 +3194,7 @@ async function endPointer(e) {
   const speed = dx / Math.max(16, performance.now() - held.start);
   if (Math.abs(dx) > 70 || Math.abs(dx) > 24 && Math.abs(speed) > .5) {
     awaitingSwipe = true;
-    r.fly = dx < 0 ? -1 : 1; r.dx = dx;
+    r.fly = dx < 0 ? -1 : 1; r.dx = dx; swipeFx(r);
     try {
       const o = await api('swipe', { id: r.id });
       if (!o.ok) {
@@ -3239,6 +3277,7 @@ function prestigeShow(kind, amount, st) {
   pres = { kind, amount: L(amount), t: 0, t0: performance.now(), landed: false };
   busy = boardBusy = true;
   if (!reduce) { flash = .45; shake = 8; kick(zoom, 1.4); }
+  { const pc = kind === 'reset' ? [110, 200, 255] : [190, 140, 255]; tex('portal', 195, REVEAL_Y - 30, 320, pc, 1.3, { grow: .6, amax: .8 }); tex('flash-frame', 195, H / 2, H * 1.3, WHITE, .18, { rot: 0, grow: 0, amax: .7 }); tex('iris', 195, REVEAL_Y - 30, 200, pc, .5, { grow: 3, amax: .6 }); }
   chroma = .02; ripple(195, REVEAL_Y - 30, .07); light('flare', 195, REVEAL_Y - 30, { col: kind === 'reset' ? [110, 200, 255] : [190, 140, 255], size: 1.5, life: .7 });
   board.slice().forEach((r, i) => after(.05 * i, () => { pixelBurst(r, r.y.x, 195, r.y.x + CH / 2, 1.3); const bi = board.indexOf(r); if (bi >= 0) board.splice(bi, 1); sfx.thud && sfx.thud(.5); if (!reduce) shake = Math.max(shake, 4); }));
   pres.files = []; const nf = reduce ? 8 : 26; for (let i = 0; i < nf; i++) pres.files.push({ x: 30 + rnd() * 330, y: 140 + rnd() * 560, d: .35 + i * .028 + rnd() * .05, done: 0, s: .8 + rnd() * .5 });
@@ -3256,14 +3295,20 @@ function drawPrestige(t) {
   if (!pres) return;
   pres.t = (performance.now() - pres.t0) / 1000;
   const e = Math.min(1, pres.t / .9), shown = e > 0 ? pres.amount + Math.log10(1 - Math.pow(1 - e, 3) || 1e-9) : -Infinity;
-  if (e >= 1 && !pres.landed) { pres.landed = true; sfx.payoff(9); if (!reduce) shake = 6; stop = Math.max(stop, .06); light('flare', 195, REVEAL_Y - 20, { col: [140, 215, 255], size: 1.6 }); pfx('collectBurst', 195, REVEAL_Y - 20); }
+  if (e >= 1 && !pres.landed) { pres.landed = true; sfx.payoff(9); if (!reduce) shake = 6; stop = Math.max(stop, .06); light('flare', 195, REVEAL_Y - 20, { col: [140, 215, 255], size: 1.6 }); pfx('collectBurst', 195, REVEAL_Y - 20); { const pc = pres.kind === 'reset' ? [110, 200, 255] : [190, 140, 255]; tex('shockwave-big', 195, REVEAL_Y - 20, 460, pc, .9, { grow: .9 }); tex('sparkle-burst-gold', 195, REVEAL_Y - 20, 320, GOLDC, .9, { grow: .4 }); confetti(195, REVEAL_Y, 30, 240, 560, [pc, [255, 214, 107], [255, 255, 255]]); } }
   const a = Math.min(1, pres.t * 4) * (pres.t > 3 ? Math.max(0, 1 - (pres.t - 3) * 3) : 1);
   ctx.fillStyle = `rgba(8,5,3,${.62 * a})`; ctx.fillRect(0, 0, W, H);
   drawLights();
+  { const pc = pres.kind === 'reset' ? [110, 200, 255] : [190, 140, 255], cy0 = REVEAL_Y - 20, sp = pres.t; ctx.globalCompositeOperation = 'lighter';   // the ceremony: gears or cloud, data streams, a spinning progress ring until it lands
+    if (pres.kind === 'reset') { texAt('gear-big', pc, 195 - 120, cy0 - 20, 200, a * .5, sp * 1.1); texAt('gear-small', pc, 195 + 115, cy0 + 20, 125, a * .5, -sp * 1.8); }
+    else { texAt('cloud-glow', pc, 195, cy0 - 160, 240, a * .6); texAt('upload-arrow', pc, 195, cy0 - 150 - (sp * 90) % 50, 130, a * .7); texAt('sync-arrows', pc, 195, cy0 - 10, 270, a * .4, sp * 2); }
+    if (!pres.landed) texAt('progress-ring', pc, 195, cy0 - 10, 250, a * .8, sp * 5);
+    texAt('data-stream', pc, 38, H * .5 - (sp * 180) % 140, 320, a * .35); texAt('binary-rain', pc, 352, H * .5 + (sp * 180) % 140, 320, a * .35);
+    texAt('light-leak', pc, 60, 200, 420, a * .35); ctx.globalCompositeOperation = 'source-over'; }
   // backup files fly out of the wreck into the counter, each landing ticks it
   if (BKIMG.complete && pres.files) { ctx.save(); ctx.globalAlpha = a; for (const f of pres.files) { const u = clamp((pres.t - f.d) / .55, 0, 1); if (u <= 0 || f.done) continue; const ee = u * u * (3 - 2 * u), cx = 195, cy = REVEAL_Y - 20, bx = f.x + (cx - f.x) * ee, by = f.y + (cy - f.y) * ee - Math.sin(Math.PI * ee) * 120, sz = 30 * f.s * (1 - .45 * ee);
     ctx.globalCompositeOperation = 'lighter'; const gg = ctx.createRadialGradient(bx, by, 0, bx, by, sz); gg.addColorStop(0, 'rgba(120,210,255,.5)'); gg.addColorStop(1, 'rgba(120,210,255,0)'); ctx.fillStyle = gg; ctx.fillRect(bx - sz, by - sz, sz * 2, sz * 2); ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(BKIMG, bx - sz / 2, by - sz / 2, sz, sz); if (u >= 1) { f.done = 1; sfx.reel && sfx.reel(); } } ctx.restore(); }
+    { const fi = pres.kind === 'sync' ? FXT['gb-chip'] : BKIMG; ctx.drawImage(fi && fi.complete && fi.naturalWidth ? fi : BKIMG, bx - sz / 2, by - sz / 2, sz, sz); } if (u >= 1) { f.done = 1; sfx.reel && sfx.reel(); } } ctx.restore(); }
   if (pres.t > 2.4 && pres.kind === 'reset') { const u = clamp((pres.t - 2.4) * 4, 0, 1), sc = u < 1 ? 1.6 - .6 * u : 1;
     ctx.save(); ctx.globalAlpha = a * u; ctx.translate(195, REVEAL_Y + 130); ctx.scale(sc, sc); const gb = ctx.createLinearGradient(-150, 0, 150, 0); gb.addColorStop(0, 'rgba(30,110,220,0)'); gb.addColorStop(.2, 'rgba(30,110,220,.95)'); gb.addColorStop(.8, 'rgba(30,110,220,.95)'); gb.addColorStop(1, 'rgba(30,110,220,0)'); ctx.fillStyle = gb; ctx.fillRect(-190, -24, 380, 48); ctx.fillStyle = 'rgba(160,225,255,.9)'; ctx.fillRect(-150, -24, 300, 2); ctx.fillRect(-150, 22, 300, 2); ctx.restore();
     gtext($t('backup_shop_open'), 195, REVEAL_Y + 131, 26 * sc, { alpha: a * u, top: '#FFFFFF', bot: '#9FE3FF', wob: 1.5, t }); }
