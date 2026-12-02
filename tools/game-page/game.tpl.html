@@ -949,6 +949,18 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .aq-card.aq-major{box-shadow:0 0 45px #f3bc6088,0 12px 34px #0005;background:radial-gradient(ellipse at 50% 0,#f9ba6750,transparent 84%),var(--m-s-low)}
 .aq-card img{width:56px;height:56px;border-radius:14px;object-fit:contain}
 .aq-card strong{font-size:19px}.aq-card span{font-size:13px}
+.aq-card{overflow:visible}.aq-card .aq-h{font:900 13px/1 var(--font);font-style:normal;letter-spacing:.08em;color:#C27A00;text-transform:uppercase}
+.aq-icon{position:relative;display:grid;place-items:center;width:120px;height:110px}
+.aq-major .aq-icon::before{content:"";position:absolute;inset:-30px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#FFD66B55 0 10deg,transparent 10deg 24deg);animation:aqRays 6s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+.aq-icon img,.aq-icon .fr{position:relative;width:84px!important;height:84px!important;border-radius:20px;animation:aqDrop .6s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 10px 24px #0003}
+.aq-card strong{font:900 22px/1.2 var(--font)}
+.aq-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.aq-inc{font:800 15px/1.2 var(--font);color:#34A853}
+.aq-deck{margin-top:4px;padding:8px 12px;border-radius:14px;background:var(--m-s-high,#0001);font:600 13px/1.4 var(--font);color:var(--m-on-sv)}.aq-deck.on{color:#1E8E3E;background:#34C75922}
+.aq-btns{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:10px}.aq-btns .mbtn{width:100%}
+.aq-conf{position:absolute;left:50%;top:34%;width:8px;height:12px;border-radius:2px;pointer-events:none}
+.aq-pro{position:absolute;right:4px;bottom:8px}.aq-cardi{transform:scale(2);margin:20px}.aq-big{font-size:46px;line-height:1}
+@keyframes aqRays{to{transform:rotate(360deg)}}@keyframes aqDrop{from{opacity:0;transform:translateY(-40px) scale(.5)}to{opacity:1;transform:none}}
+.reduce .aq-icon::before,.reduce .aq-icon img{animation:none}
 @keyframes aqEnter{from{opacity:0;transform:scale(.76) translateY(16px)}48%{opacity:1;transform:scale(1.06)}to{transform:none}}
 .aq-token{position:fixed;z-index:88;display:flex;align-items:center;gap:4px;padding:5px 8px;background:var(--m-s-low);color:var(--m-on-surface);border-radius:16px;pointer-events:none;font:800 13px/1 var(--font)}
 .aq-token img{width:24px;height:24px;object-fit:contain}
@@ -4266,6 +4278,20 @@ function gainOf(act, x, args) {
   if (act === 'attend' || act === 'claimMissions' || act === 'watchAd' || act === 'claimRookie') return `${IC.check}${$t('gain_got')}`;
   return null;
 }
+// put a bought app straight into the deck: a free slot, or in place of the weakest app if the new one is stronger
+async function equipBought(id, o) {
+  try {
+    const p = await api('panel'), mine = p.apps.find(a => a.id === id);
+    if (!mine || mine.active) return {};
+    const act = p.apps.filter(a => a.active), ids = act.map(a => a.id);
+    if (act.length < p.maxSlots) { const r = await api('setDeck', { apps: [...ids, id].join(',') }); if (r.ok) o.state = r.state; return {}; }
+    const weakest = act.sort((x, y) => appPower(x) - appPower(y))[0];
+    if (!weakest || appPower(mine) <= appPower(weakest)) return {};
+    const r = await api('setDeck', { apps: ids.map(x => x === weakest.id ? id : x).join(',') });
+    if (!r.ok) return {};
+    o.state = r.state; return { replaced: weakest.name };
+  } catch (_) { return {}; }
+}
 let purchaseOrAction = false;
 async function sheetAct(x) {
   const act = x.dataset.act, t0 = performance.now();
@@ -4296,7 +4322,7 @@ async function submitSheetAction(x) {
   if (act === 'reset' && !armReset) { armReset = true; renderSheet(); sfx.snap(); return; }
   if (act === 'sync' && !armSync) { armSync = true; renderSheet(); sfx.snap(); return; }
   if (act === 'watchAd' && !P.bm.passActive) { if (!(await fakeAd(x.dataset.slot))) return; }
-  const args = act === 'claimGrowthMission' ? { period: x.dataset.id } : act === 'claimAchievementRank' ? { id: x.dataset.id } : act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : act === 'buyCosmetic' || act === 'equipCosmetic' ? { id: x.dataset.id } : {};
+  const args = act === 'claimGrowthMission' ? { period: x.dataset.id } : act === 'claimAchievementRank' ? { id: x.dataset.id } : act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id, equip: '1' } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : act === 'buyCosmetic' || act === 'equipCosmetic' ? { id: x.dataset.id } : {};
   const firstApp = act === 'buy' && P.book && !P.book.collectedIds.includes(args.app), appTier = act === 'buy' ? (P.apps.find(a => a.id === args.app) || {}).tier : 0;
   const o = await api(act, args); actTrace(act, 'api', o.ok ? 'ok' : 'refused:' + (o.reason || '-'));
   if (o.reason === 'billing_required') {
@@ -4320,6 +4346,8 @@ async function submitSheetAction(x) {
     if (L(got) > -Infinity && receipt.intervalActiveMs > 0) track('prestige_paid', { metric_id: metricId(), id: act, interval_active_ms: receipt.intervalActiveMs });
     closeAll(); armSync = false; prestigeShow(act, got, o.state);
   }
+  if (o.ok && act === 'buy' && o.equipped === undefined) Object.assign(args, await equipBought(args.app, o));
+  else if (o.ok && act === 'buy' && o.replaced) args.replaced = (P.apps.find(a => a.id === o.replaced) || {}).name;
   await afterAct(o, null, act);
   // a visual that fails on an old WebView must not turn a granted action into an error
   if (o.ok) try { afterVisual({ type:act, from, prior, args, reward:o.reward }); } catch (error) { actTrace(act, 'visual-error', String(error && error.message || error).slice(0, 80)); }
@@ -4420,11 +4448,12 @@ function fakeAd(slot = '') {
   return new Promise(res => { const ov = $('adov'); let n = 3; $('adt').textContent = n; ov.classList.add('on');
     const iv = setInterval(() => { n--; $('adt').textContent = n; if (n <= 0) { clearInterval(iv); ov.classList.remove('on'); res(true); } }, 1000); });
 }
+const POPUP_ACTS = ['buyPro', 'buyEvent', 'buyAssist', 'buyBackup', 'buyCloud'];
 const DONE = { buy: $t('app_bought_add_it_to'), upgradeN: $t('upgraded'), buyData: $t('data_added'), buyStarter: $t('starter_pack_claimed'), buyRookie: $t('beginner_pass_started'),
   claimRookie: $t('today_s_data_50_claimed'), buyItem: $t('used'), watchAd: $t('reward_claimed'), buyPass: $t('pass_started'), premium: $t('premium_raised'),
   buyBackup: $t('backup_shop_upgraded'), buyCloud: $t('cloud_shop_upgraded'), attend: $t('checked_in'), claimMissions: $t('mission_reward_claimed'), setDeck: $t('deck_updated'), buyPro: $t('pro_bought'), buyEvent: $t('card_bought'), buyAssist: $t('assist_bought'), setCards: $t('cards_updated'), claimBook: $t('book_reward_claimed') };
 async function afterAct(o, failMsg, act) {
-  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !['buy','upgradeN','buyPass'].includes(act) && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); if (act === 'buy') ftue('buy'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
+  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !['buy','upgradeN','buyPass',...POPUP_ACTS].includes(act) && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); if (act === 'buy') ftue('buy'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
   const st = o.state || await api('snapshot');
   applyState(st); wallet.v = wallet.to = wallet.shown = L(st.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(st);
   armReset = false;
@@ -5201,18 +5230,30 @@ function teachSheet(b, kind) {
   b.insertAdjacentHTML('afterbegin', `<p class="first-sheet-help">${message}</p>`);
 }
 let acquisitionTimer = null;
+function confettiBurst(card) {
+  const colors = ['#FFD66B', '#FF6B3D', '#34C759', '#4F7BFF', '#C86BFF', '#FFFFFF'];
+  for (let i = 0; i < 28; i++) {
+    const c = document.createElement('i'); c.className = 'aq-conf'; c.style.background = colors[i % colors.length];
+    card.appendChild(c);
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, d = 120 + Math.random() * 140, x = Math.cos(a) * d, y = Math.sin(a) * d;
+    c.animate([{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: `translate(${x}px,${y}px) rotate(${Math.random() * 540}deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(${x * 1.15}px,${y + 160}px) rotate(${Math.random() * 900}deg)`, opacity: 0 }], { duration: 1300 + Math.random() * 500, easing: 'cubic-bezier(.15,.7,.4,1)' }).onfinish = () => c.remove();
+  }
+}
 function closeAcquisition() {
   clearTimeout(acquisitionTimer);
   $('acquisition').classList.remove('on');
 }
-function showAcquisition(iconHtml, title, subtitle, major) {
+function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
   closeAcquisition();
   const overlay = $('acquisition');
-  overlay.innerHTML = `<div class="aq-card ${major ? 'aq-major' : ''}" role="status">${iconHtml}<strong>${title}</strong>${subtitle ? `<span>${subtitle}</span>` : ''}
-    <button class="x" aria-label="${$t('close')}">✕</button></div>`;
-  overlay.onclick = closeAcquisition;
+  overlay.innerHTML = `<div class="aq-card ${major ? 'aq-major' : ''}" role="dialog">${opts.head ? `<em class="aq-h">${opts.head}</em>` : ''}<div class="aq-icon">${iconHtml}</div><strong>${title}</strong>${subtitle ? `<span>${subtitle}</span>` : ''}${opts.extra || ''}
+    <div class="aq-btns">${opts.action ? `<button class="mbtn green" data-aq-go>${opts.action}</button>` : ''}<button class="mbtn gold big" data-aq-ok>${$t('ok')}</button></div></div>`;
+  overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-aq-ok]')) closeAcquisition(); };
+  const go = overlay.querySelector('[data-aq-go]'); if (go) go.onclick = async () => { go.disabled = true; try { await opts.onAction(); } finally { closeAcquisition(); } };
   overlay.classList.add('on');
-  acquisitionTimer = setTimeout(closeAcquisition, reduce ? 480 : 780);
+  if (major && !reduce) confettiBurst(overlay.querySelector('.aq-card'));
+  acquisitionTimer = setTimeout(closeAcquisition, opts.action ? 9000 : reduce ? 2500 : 5000);
   sfx.badge();
   buzz(major ? [18, 25, 48, 22, 65] : [14, 28, 38]);
 }
@@ -5259,7 +5300,16 @@ function afterVisual({ type, from, prior, args = {}, reward }) {
     if (!newest) return;
     const isFirst = !prior.apps.some(x => x.owned && !['memo','alarm','weather'].includes(x.id));
     const newTier = !prior.apps.some(x => x.owned && x.tier === newest.tier);
-    showAcquisition(ico(newest.id, 0), $t('found_app', newest.name), (newest.active ? $t('app_added_to_board') : $t('app_now_in_deck')), isFirst || newTier);
+    const deckLine = newest.active ? (args.replaced ? $t('aq_swapped_in', args.replaced) : $t('app_added_to_board')) : $t('aq_deck_full');
+    const weakest = !newest.active && P.apps.filter(a => a.active).sort((x, y) => appPower(x) - appPower(y))[0];
+    const extra = `<div class="aq-tags"><span class="tier ${newest.tier >= 6 ? 't6' : newest.tier >= 4 ? 't4' : ''}">${$t('tier_2', newest.tier)}</span><span class="cap">${newest.region}</span><span class="cap">${newest.cat}</span></div>`
+      + (newest.incomePerMinShort ? `<div class="aq-inc">${$t('income_per_min', newest.incomePerMinShort)}</div>` : '') + `<div class="aq-deck ${newest.active ? 'on' : ''}">${deckLine}</div>`;
+    sfx.unit(); phone('ui.levelup', .35);
+    showAcquisition(ico(newest.id, 0), newest.name, '', true, {
+      head: isFirst || newTier ? $t('aq_head_new_tier') : $t('aq_head_new_app'), extra,
+      action: weakest ? $t('aq_put_in_deck', weakest.name) : null,
+      onAction: async () => { const ids = P.apps.filter(a => a.active).map(a => a.id).map(id => id === weakest.id ? newest.id : id); await afterAct(await api('setDeck', { apps: ids.join(',') }), null, 'setDeck'); },
+    });
     if (!reduce && newest.active) {
       const el = $('acquisition'), icon = el.querySelector('.aq-card img');
       setTimeout(() => {
@@ -5278,6 +5328,20 @@ function afterVisual({ type, from, prior, args = {}, reward }) {
     if (button) gainPop(button, label);
     raised.forEach((a, i) => pulseUpgrade(document.querySelector(`[data-act=upgradeN][data-id="${a.id}"]`), before.get(a.id), a.level, i));
     buzz(raised.length > 1 ? [10, 20, 12, 22, 18] : 10);
+    return;
+  }
+  if (POPUP_ACTS.includes(type)) {
+    sfx.unit();
+    if (type === 'buyPro') { const a = P.apps.find(z => z.id === args.app); if (a) showAcquisition(ico(a.id, 0) + '<span class="pro on aq-pro">PRO</span>', $t('aq_pro_title', a.name), $t('pro_owned', P.proMultiplier || 2), true, { head: $t('aq_head_upgrade') }); return; }
+    if (type === 'buyEvent') {
+      const c = (P.cards || []).find(z => z.id === args.card); if (!c) return;
+      const free = !c.equipped && (P.cards || []).filter(z => z.equipped).length < (P.eventSlots || 0);
+      showAcquisition(`<span class="cardi aq-cardi">${svg(CARD_ICON[c.id])}</span>`, cardName(c.id), cardLine(c.id), true, { head: $t('aq_head_card'), extra: `<div class="aq-deck ${c.equipped ? 'on' : ''}">${c.equipped ? $t('aq_card_on') : $t('aq_card_off')}</div>`,
+        action: free ? $t('equip') : null, onAction: async () => { const eq = P.cards.filter(z => z.equipped).map(z => z.id); await afterAct(await api('setCards', { cards: [...eq, c.id].join(',') }), $t('card_slots_full'), 'setCards'); } });
+      return;
+    }
+    const label = type === 'buyAssist' ? (ASSIST_T[args.item] || [DONE[type]])[0] : DONE[type];
+    showAcquisition(`<span class="aq-big">${IC.up || '▲'}</span>`, label, type === 'buyAssist' ? (ASSIST_T[args.item] || [, ''])[1] : '', false, { head: $t('aq_head_upgrade') });
     return;
   }
   if (type === 'buyPass') {

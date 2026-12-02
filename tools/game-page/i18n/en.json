@@ -789,5 +789,15 @@
  "deck_min_reached": "Your deck needs at least {0} apps. Swap in another app instead.",
  "deck_count": "Deck {0}/{1}",
  "deck_min": "At least {0}",
- "income_per_min": "{0}/min"
+ "income_per_min": "{0}/min",
+ "aq_head_new_app": "New app",
+ "aq_head_new_tier": "New tier unlocked",
+ "aq_head_card": "New event card",
+ "aq_head_upgrade": "Upgraded",
+ "aq_swapped_in": "Swapped in for {0}. Its alerts now reach the board.",
+ "aq_deck_full": "Your deck is full, so it went to your owned apps.",
+ "aq_put_in_deck": "Swap out {0} for it",
+ "aq_pro_title": "{0} PRO",
+ "aq_card_on": "Equipped right away.",
+ "aq_card_off": "No free card slot. Swap cards on the deck screen."
 }
