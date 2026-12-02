@@ -1,0 +1,74 @@
+{
+  "normal": {
+    "scale": 1,
+    "reduced": false,
+    "rafMs": {
+      "n": 4,
+      "p50": 550.01,
+      "p95": 2400.01,
+      "max": 2400.01,
+      "over16": 4
+    },
+    "canvasDrawMs": {
+      "n": 11,
+      "p50": 438,
+      "p95": 1482.6,
+      "max": 1482.6,
+      "over16": 11
+    },
+    "effects": {
+      "bolts": 24,
+      "cracks": 0,
+      "collapses": 12,
+      "popBasePasses": 153
+    }
+  },
+  "lowScale": {
+    "scale": 0.75,
+    "reduced": false,
+    "rafMs": {
+      "n": 55,
+      "p50": 866.69,
+      "p95": 1649.99,
+      "max": 1933.4,
+      "over16": 55
+    },
+    "canvasDrawMs": {
+      "n": 64,
+      "p50": 689.6,
+      "p95": 1207.2,
+      "max": 1746,
+      "over16": 64
+    },
+    "effects": {
+      "bolts": 25,
+      "cracks": 2,
+      "collapses": 14,
+      "popBasePasses": 1255
+    }
+  },
+  "reduceMotion": {
+    "scale": 1,
+    "reduced": true,
+    "rafMs": {
+      "n": 55,
+      "p50": 616.68,
+      "p95": 933.36,
+      "max": 1100.01,
+      "over16": 55
+    },
+    "canvasDrawMs": {
+      "n": 64,
+      "p50": 576.5,
+      "p95": 799.5,
+      "max": 912.8,
+      "over16": 64
+    },
+    "effects": {
+      "bolts": 0,
+      "cracks": 0,
+      "collapses": 0,
+      "popBasePasses": 1048
+    }
+  }
+}

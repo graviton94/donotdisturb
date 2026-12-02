@@ -38,8 +38,16 @@ Lv100 후보의 90일 충격 차이는 +2.255·+1.863·−0.886자리로 두 시
 
 ## 3. Android 테스트 APK와 프레임
 
-`34e2e52`는 화면 `3748d02` 이식본을 포함한다. 통합 CI에서 APK를 한 번 만들었다. 구매 스모크는 녹음기를 덱에 넣는 단계에서 실패해 원래 실행의 프레임 시험까지 가지 못했다. 기존 검사는 클릭만 보내고 덱 타일은 포인터 누름·떼기로 선택한다. 검사 입력을 맞췄다. 원래 실행의 라이트·다크 15분 터치 검사는 첫 강화와 같은 앱 +5를 모두 통과했다. 같은 APK를 재사용하는 VFX 전용 작업으로 이어서 진단했다. [통합 CI](https://github.com/graviton94/donotdisturb/actions/runs/46885887798) · [첫 VFX 재검사](https://github.com/graviton94/donotdisturb/actions/runs/46888048116)
+`34e2e52`는 화면 `3748d02` 이식본을 포함한다. 통합 CI에서 APK를 한 번 만들었다. 구매 스모크는 녹음기를 덱에 넣는 단계에서 실패해 원래 실행의 프레임 시험까지 가지 못했다. 기존 검사는 클릭만 보내고 덱 타일은 포인터 누름·떼기로 선택한다. 검사 입력을 맞췄다. Chromium에서 클릭만으로는 선택되지 않고 포인터 탭으로 장착되는 것을 재현했다. 원래 실행의 라이트·다크 15분 터치 검사는 첫 강화와 같은 앱 +5를 모두 통과했다. 같은 APK를 재사용하는 VFX 전용 작업으로 이어서 진단했다. [통합 CI](https://github.com/graviton94/donotdisturb/actions/runs/46885887798) · [첫 VFX 재검사](https://github.com/graviton94/donotdisturb/actions/runs/46888048116)
 
 렌더러에 1~9연쇄를 110ms 간격으로 세 번 전달했다. 같은 에뮬레이터에서 정상 해상도, 0.75배 해상도 강제, 인앱 동작 줄이기를 따로 계측했다. `requestAnimationFrame` 간격은 표시 주기를 포함한다. `canvasDrawMs`는 WebView JS에서 그리기 함수를 호출하고 반환되기까지의 시간이며 GPU 합성 완료 시간은 포함하지 않는다.
+
+| 모드 | 화면 프레임 간격 p95 ms / 표본 | Canvas JS p95 ms / 표본 | 번개 / 유리 금 / UI 붕괴 |
+|---|---:|---:|---:|
+| 기본 해상도 | 2,400.01 / 4 | 1,482.60 / 11 | 24 / 0 / 12 |
+| 0.75배 해상도 | 1,649.99 / 55 | 1,207.20 / 64 | 25 / 2 / 14 |
+| 동작 줄이기 | 933.36 / 55 | 799.50 / 64 | 0 / 0 / 0 |
+
+API 30 에뮬레이터는 세 모드 모두 16ms를 초과했다. 기본 모드는 프레임 표본이 4개뿐이고 유리 금 재생도 확인되지 않아 9연쇄 구간의 확정 p95로 쓰기 어렵다. 0.75배 해상도에서 유리 금까지 확인했으며 큰 효과도 계속 켜졌다. 동작 줄이기에서는 번개·유리 금·UI 붕괴가 0회였고 기본 폭발은 계속 그렸다. 계측은 같은 APK를 사용했고, 물리 기기에서는 재지 않았다. [Android 계측 원본](progression-v3-data/iteration2/android-vfx-chain9-frames.json) · [계측 CI](https://github.com/graviton94/donotdisturb/actions/runs/46918787628) · [테스트 APK](https://github.com/graviton94/donotdisturb/actions/runs/46885887798/artifacts/15608200193)
 
 배포 APK에서 사용하지 않던 pixelfx 웹 벤더·번들·빌드 스크립트를 제거했다. 초기 Android 시연의 렌더 이미지 두 장과 MIT 고지는 `app/legacy/pixelfx`에 보관했다.

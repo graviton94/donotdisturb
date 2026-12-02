@@ -366,7 +366,7 @@ async function run() {
     assert.equal(report.lowScale.scale, .75);
     for (const key of ['bolts', 'cracks', 'collapses']) assert.equal(report.reduceMotion.effects[key], 0, key);
     assert.deepEqual(errors, [], 'JS errors while replaying the 9-chain renderer');
-    await browser.close();
+    if (desktop) await browser.close();
     return;
   }
 
