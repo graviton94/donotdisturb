@@ -1748,10 +1748,10 @@ function drawHackGhosts(dt) {
     c.font = `700 9px ui-monospace,Menlo,Consolas,monospace`; c.textAlign = 'left';
     g.lines.forEach((l, j) => { const ly = ((j * 11 + u * 150) % (g.h + 10)) - 2; c.fillStyle = j % 3 ? 'rgba(220,240,255,.95)' : rgb(HACK, 1); c.fillText(l.slice(0, Math.floor(l.length * Math.min(1, u * 3 + j * .05))), 12, ly); });
     if (u > .32) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000';   // erodes bottom-up, dot by dot, ragged: each 3 px dot has its own moment to break off
-      const pr = (u - .32) / .68 * 1.25, prev = g.pr || 0; g.pr = pr; let falls = 0;
-      for (let yy = 0; yy < g.h; yy += 3) for (let xx = 0; xx < g.w; xx += 3) {
-        const hsh = Math.sin(xx * 12.9898 + yy * 78.233 + g.seed) * 43758.5453, rn = hsh - Math.floor(hsh), when = (1 - yy / g.h) * .62 + rn * .38;
-        if (when < pr) { c.fillRect(xx, yy, 3, 3); if (when >= prev && falls < 26 && rn > .55 && !reduce) { falls++; spawn('DOT', g.x + xx, g.y + yy, (rn - .7) * 90, 40 + rn * 120, .45 + rn * .4, rn > .8 ? HACK : BSOD, 3); } } } }
+      const pr = (u - .32) / .68 * 1.2, prev = g.pr || 0; g.pr = pr; let falls = 0;
+      for (let yy = 0; yy < g.h; yy += 8) for (let xx = 0; xx < g.w; xx += 8) {
+        const hsh = Math.sin(xx * 12.9898 + yy * 78.233 + g.seed) * 43758.5453, rn = hsh - Math.floor(hsh), when = (1 - yy / g.h) * .55 + rn * .45;
+        if (when < pr) { c.fillRect(xx, yy, 8, 8); if (when >= prev && falls < 12 && rn > .45 && !reduce) { falls++; spawn('DOT', g.x + xx, g.y + yy, (rn - .7) * 120, 20 + rn * 140, .55 + rn * .4, rn > .82 ? HACK : rn > .62 ? [235, 245, 255] : BSOD, rn > .75 ? 8 : 5); } } } }
     const tear = u > .12 && u < .7 && !reduce;
     for (let sl = 0; sl < 6; sl++) { const sy = sl * g.h / 6, off = tear ? (Math.sin(g.seed + sl * 7.3 + Math.floor(g.t * 30)) * 14) : 0;
       ctx.drawImage(hackCv, 0, sy * k, g.w * k, g.h / 6 * k, g.x + off, g.y + sy, g.w, g.h / 6); }
@@ -3021,8 +3021,21 @@ function draw(t) {
     ctx.globalAlpha = (live ? 1 : .4) * (1 - e * .9);
     const cxp = CHIPX + (195 - CHIPX) * e, mxp = MULTX + (195 - MULTX) * e;
     const pcs = clamp(plate.cs.x, .94, 1.1), pms = clamp(plate.ms.x, .94, 1.1);  // a short pop, never wide enough to touch the neighbour
-    scorePill(cxp, BOXY, 124, 40, 'rgba(76,140,255,.95)', 'rgba(36,83,214,.95)', pcs);
-    scorePill(mxp, BOXY, 124, 40, 'rgba(255,107,90,.95)', 'rgba(217,45,58,.95)', pms);
+    // heat: the longer the chain, the hotter both chips burn (glow → flames → haze → crackle, colours toward white-hot, a jitter)
+    const hk = live ? clamp(((plate.k || 1) - 1) / 9, 0, 1) : 0, now2 = performance.now() / 1000, fl = .8 + .2 * Math.sin(now2 * 23) + .1 * Math.sin(now2 * 41);
+    const cJ = hk > .5 && !reduce ? (rnd() - .5) * (hk - .5) * 5 : 0, mJ = hk > .4 && !reduce ? (rnd() - .5) * (hk - .4) * 7 : 0;
+    const bC = mixc([76, 140, 255], [150, 235, 255], hk), mC = mixc([255, 107, 90], [255, 200, 70], hk);
+    if (hk > .04 && !reduce) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      texAt('glow', bC, cxp, BOXY, 150 + hk * 130, (.25 + hk * .55) * fl); texAt('glow', mC, mxp, BOXY, 160 + hk * 160, (.3 + hk * .6) * fl);
+      if (hk > .2) { texAt('combo-flame', mixc([60, 140, 255], [170, 235, 255], hk), cxp, BOXY - 16, 120 + hk * 110, (hk - .2) * 1.1 * fl, 0); texAt('combo-flame', mixc([255, 80, 40], [255, 210, 90], hk), mxp, BOXY - 18, 130 + hk * 140, (hk - .15) * 1.25 * fl, 0); }
+      if (hk > .45) { texAt('heat-haze', [255, 190, 130], mxp, BOXY - 46, 120, (hk - .45) * 1.3 * fl, 0); texAt('heat-haze', [170, 220, 255], cxp, BOXY - 44, 110, (hk - .5) * 1.1 * fl, 0); }
+      if (hk > .65 && (frameNo & 3) === 0) { texAt('crackle', [255, 230, 150], mxp + (rnd() - .5) * 110, BOXY + (rnd() - .5) * 30, 70, .9, rnd() * 6); texAt('crackle', [180, 230, 255], cxp + (rnd() - .5) * 110, BOXY + (rnd() - .5) * 30, 60, .8, rnd() * 6); }
+      ctx.restore();
+      if (rnd() < hk * .6) spawn('EMBERF', mxp + (rnd() - .5) * 100, BOXY - 8, (rnd() - .5) * 80, -160 - rnd() * 200, .5 + rnd() * .3, mixc(mC, [255, 255, 200], .3), 2 + rnd() * 2);
+      if (rnd() < hk * .35) spawn('EMBERF', cxp + (rnd() - .5) * 100, BOXY - 8, (rnd() - .5) * 80, -140 - rnd() * 160, .45, mixc(bC, WHITE, .3), 2); }
+    const hot = (c, k) => rgb(mixc(c, [255, 255, 235], k), .95);
+    scorePill(cxp + cJ, BOXY, 124 + hk * 8, 40 + hk * 3, hot([76, 140, 255], hk * .45), hot([36, 83, 214], hk * .25), pcs);
+    scorePill(mxp + mJ, BOXY, 124 + hk * 10, 40 + hk * 4, hot(mixc([255, 107, 90], [255, 150, 40], hk), hk * .4), hot(mixc([217, 45, 58], [230, 90, 20], hk), hk * .2), pms);
     stext(fmtL(plate.chipsShown), cxp, BOXY + 1, 22, { scale: pcs });
     stext('×' + fmtMult(plate.multShown), mxp, BOXY + 1, 22, { scale: pms });
     ctx.globalAlpha = 1;
@@ -5004,6 +5017,7 @@ if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S)
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
     if (k === 'reset' || k === 'sync') return prestigeShow(k, a || '12345', S);
     if (k === 'feverfx') return feverFx();
+    if (k === 'chips') { Object.assign(plate, { phase: 'chain', k: a || 1, merge: 0 }); return; }
     if (k === 'hackmode') { feverEnd = performance.now() + (a || 8000); return feverFx(); }
     if (k === 'levelup') { say2($t('level_up', (S && S.level || 1) + 1), 150, 28); celebrate(195, 150, 58, GOLDC); tex('halo', 195, 150, 260, GOLDC, .8, { grow: .4, amax: .6 }); phone('ui.levelup', .4); return; }
     if (k === 'unit') return addWallet(wallet.v + 3.2);
