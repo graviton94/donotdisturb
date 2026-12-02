@@ -27,6 +27,9 @@
 - `apps[].incomeScore`(보유 앱): 덱 정렬·교체 판단용 비교값. `apps[].incomePerMinShort`: 사람에게 보여 줄 예상 수입(P/분).
 - 에너지: `energy`, `energyCap`(30), `chargeEveryMs`(60000), `powerBankReserve`는 지금 이름 그대로 쓴다.
 - 자동 정리: `auto*` 필드와 `auto` 관련 호출을 없앤다. 화면은 이 필드가 없으면 아무것도 그리지 않는다.
+- **보조배터리(사용자 결정 12/2): 1개 = 에너지 +15칸 고정, 최대치를 넘어서도 쌓인다.** 지금의 '가득 + 넘침 6'을 바꾼다. 넘친 양은 `powerBankReserve`로 그대로 내준다.
+- 덱 파워: `panel().deckPower`, `deckPowerShort` = 지금 덱의 분당 예상 수입(시너지·세트 포함). 덱 화면 숫자와 '전투력' 변화 연출에 쓴다.
+- 교체 미리 보기: `api('deckPreview', { apps })` → `{ power, powerShort, synergies: [{ kind: 'region'|'cat', name, count, pct }] }`. 저장하지 않고 계산만 한다. 화면이 끌기 중 슬롯 위에 올릴 때 부른다.
 - `setDeck`은 지금 그대로 쓴다. 교체는 화면이 한 번의 `setDeck`으로 보낸다.
 
 ## 화면 세션 순서
