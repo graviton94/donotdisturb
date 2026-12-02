@@ -4867,7 +4867,7 @@ function showReturn(o, awayMs) {
   const rows = [[$t('base_payout'), `${hm(Math.min(away, base))}`, shortOf(o.basePaid || o.paid, o.basePaidShort || o.paidShort), '']];
   if (exMs) rows.push([$t('ex_extra_counted'), hm(exMs), o.exExtraPShort || '0', '<i class="cap ex">EX</i>']);
   if (o.bonusPaid && o.bonusPaid !== '0') rows.push([b.ultraActive ? $t('ultra_bonus') : b.passActive ? $t('pass_bonus') : $t('ad_bonus'), `+${((b.multiplierPermille || 1700) - 1000) / 10}%`, o.bonusPaidShort, `<i class="cap bon">${b.ultraActive ? $t('ultra') : b.passActive ? $t('pass') : $t('ad')}</i>`]);
-  const adOffer = receivedP && !b.passActive;  // the ad boost is for this payout only (one ad, one return)
+  const adOffer = receivedP && (o.adOfferAvailable ?? !b.passActive);  // the core decides: one ad, this return only
   el.dataset.paid = String(o.paid || '0');
   el.innerHTML = `<div class="card"><div class="top">${IC.clock.replace('<svg ', '<svg class="hd-ic" ')}<div><span class="l">${$t('while_you_were_away')}</span><b>${hm(away)}</b></div></div>
     <div class="amt"><span class="v t-gold" id="ret-v">+0</span><span class="u">P</span></div>
