@@ -235,7 +235,7 @@ async function run() {
     const y = stageBox.y + (206 + Math.round((h - 740) * .35) + 3 * 72) / h * stageBox.height;
     await drag(stageBox.x + stageBox.width * .75, y, stageBox.x + stageBox.width * .2, y);
     // Open the screen as the board is still replaying the chain.
-    await open('upgrade');
+    await open('up');
     const moved = await api('snapshot');
     assert.equal(moved.swipes, state.swipes + 1);
     assert.equal(moved.energy, 0);
