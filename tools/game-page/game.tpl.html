@@ -1734,7 +1734,7 @@ function drawFeverFx() {
     texAt('aura-ring', [255, 70, 50], tileX(0), TILEY, 92 + b * 14, .55 + .4 * b, now * .7);
     for (const side of [-1, 1]) { const fl = .75 + .25 * Math.sin(now * 13 + side); texAt(side < 0 ? 'wisp-a' : 'wisp-b', [255, 90, 40], 195 + side * 168, H - 70, 210 * fl, .38 * fl, side * .05, side, 1.2); }
     texAt('edge-glow', [255, 60, 40], W / 2, H / 2, W * 1.02, .3 + .35 * b, 0, 1, H / W);
-    texAt('rush-streaks', [255, 120, 70], 195, H * .55 - (now * 600) % 120, H * .9, .14 + .1 * b, 0); texAt('bubbles', [255, 190, 150], 60 + Math.sin(now * .7) * 20, H - 260 - (now * 60) % 200, 120, .35, 0);
+    texAt('rush-streaks', [255, 120, 70], 195, H * .55 - (now * 600) % 120, H * .9, .14 + .1 * b, 0);
     texAt('ember-column', [255, 140, 60], 195 + Math.sin(now * .9) * 120, H - 120, 220, .25 + .15 * b, 0); }
 }
 function chainBolt(x0, y0, x1, y1, col, w = 1, life = .32) { spawn('BOLT', x0, y0, 0, 0, life, col, w, { tx: x1, ty: y1 }); }
@@ -2733,11 +2733,17 @@ function finishPlate() {
   wallet.to = wallet.v; wallet.t = Math.min(wallet.t, .999);
 }
 function waveHit(w) {
-  // the wave: a hot light sheet sweeps down the board, the multiplier pill flares
-  light('sweep', 0, 120, { col: [255, 150, 60], dist: -(H + 160), life: .6, down: 1 }); light('flare', MULTX, BOXY, { col: [255, 110, 70], size: .9 + w * .15, life: .5 });
-  for (let i = 0; i < (reduce ? 6 : 22); i++) spawn('STREAK', rnd() * W, 140 + rnd() * 30, (rnd() - .5) * 60, 1400 + rnd() * 900, .22, [255, 200, 140], 1.4 + rnd() * 1.4);
-  if (!reduce) { const wc = [255, 140, 70]; popDim = Math.max(popDim, .55); tex('wave-wall', 195, H - 200, H * .8, wc, .7, { rot: 0, grow: .15, vy: -900, amax: .42 }); tex('wave-crest', -40, H * .45, 420, wc, .7, { rot: 0, grow: .2, vx: 700, amax: .75 }); tex('rush-streaks', 195, H * .5, H * .8, [255, 200, 150], .45, { rot: 0, grow: .1, amax: .3 });
-    tex('foam-splash', MULTX, BOXY + 30, 200, wc, .6, { rot: 0, grow: .4 }); tex('ripples', MULTX, BOXY + 10, 200, wc, .8, { rot: 0, grow: .8 }); tex('surge-ring', 195, H * .5, 420, wc, .55, { rot: 0, grow: .9 }); tex('droplets', 195 + (rnd() - .5) * 120, H * .4, 260, [255, 230, 200], .8, { vy: 120, grow: .3 }); }
+  // the overload surge (vfx-tone.md §4): heartbeat, current across the rows, a short hack
+  light('flare', MULTX, BOXY, { col: [255, 200, 90], size: .9 + w * .15, life: .5 });
+  if (reduce) for (let i = 0; i < 6; i++) spawn('STREAK', rnd() * W, 140 + rnd() * 30, (rnd() - .5) * 60, 1400 + rnd() * 900, .22, [255, 220, 140], 1.4);
+  // overload = an electrical surge with a heartbeat: two thumps, current arcs across every row, the phone gets hacked for a moment
+  if (!reduce) { const ec = [255, 215, 110], hc = [120, 225, 255]; popDim = Math.max(popDim, .72); chainGlitch = Math.max(chainGlitch, .45 + w * .08);
+    tex('arc-ring', tileX(0), TILEY, 170, ec, .6, { grow: .6 }); tex('plasma-ball', MULTX, BOXY, 120, ec, .5, { grow: .5, amax: .6 }); tex('arc-ring', MULTX, BOXY, 140, ec, .55, { grow: .7 });
+    [0, .2].forEach((d, i) => after(d, () => { kick(zoom, .5 - i * .2); tex('pulse-ring', 195, H * .5, 300 + i * 120, ec, .45, { rot: 0, grow: 1.4, amax: .7 }); tex('shock-ring', 195, H * .5, 260, ec, .4, { grow: 1.6, amax: .6 }); }));   // ba-bump
+    board.forEach((r, i) => after(.03 + i * .045, () => { const y = r.y.x + CH / 2; chainBolt(-10, y + (rnd() - .5) * 20, W + 10, y + (rnd() - .5) * 20, ec, -.9, .3); tex('crackle', 20 + rnd() * 350, y, 70, ec, .25); }));
+    chainBolt(tileX(0), TILEY, MULTX, BOXY, ec, 1.2, .45);
+    tex('data-stream', 34, H * .55, 360, hc, .9, { rot: 0, grow: .1, vy: -260, amax: .6 }); tex('binary-rain', 356, H * .45, 360, hc, .9, { rot: 0, grow: .1, vy: 260, amax: .6 });
+    tex('scanlines', 195, H * .5, H, hc, .5, { rot: 0, grow: 0, amax: .1 }); tex('static', 195, H * .5, H, WHITE, .16, { rot: 0, grow: 0, amax: .1 }); }
   plate.wmul *= 3; kick(plate.ms, 26); ripple(MULTX, BOXY, .02);
   plate.label = $t('overload_wave', Math.pow(3, w + 1)); plate.labelT = 0; plate.labelSize = 30 + w * 3;
   stop = Math.max(stop, .04); if (!reduce) shake = 4; chroma = Math.max(chroma, .008);
