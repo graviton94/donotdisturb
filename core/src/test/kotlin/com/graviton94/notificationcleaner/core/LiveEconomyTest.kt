@@ -130,7 +130,6 @@ class LiveEconomyTest {
                 assertTrue(live.beats.count { it is Beat.Burst } >= 3)
             } else untouchedSwipes++
             assertTrue(without == null || without.liveEventExtra.signum() == 0)
-            assertEquals(BigInteger.ZERO, model.swipe(state, target, time, Actor.Auto)?.liveEventExtra ?: BigInteger.ZERO)
             state = raw.state
         }
         assertTrue(paidSwipes > 0)

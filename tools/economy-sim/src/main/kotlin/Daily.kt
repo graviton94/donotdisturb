@@ -1,4 +1,3 @@
-import com.graviton94.notificationcleaner.core.Actor
 import com.graviton94.notificationcleaner.core.Assist
 import com.graviton94.notificationcleaner.core.BackupItem
 import com.graviton94.notificationcleaner.core.Beat
@@ -44,14 +43,10 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "offlineEfficiencyPercent" -> r.copy(offlineEfficiencyPercent = v.toInt())
             "boostMinutes" -> r.copy(boostMinutes = v.toInt())
             "upgradeGrowthPerTierPermille" -> r.copy(upgradeGrowthPerTierPermille = v.toInt())
-            "overloadMinIntervalMs" -> r.copy(overloadMinIntervalMs = v.toLong())
             "majorEventCooldownMs" -> r.copy(majorEventCooldownMs = v.toLong())
             "resetLevel" -> r.copy(resetLevel = v.toInt())
             "secondEventSlotResets" -> r.copy(secondEventSlotResets = v.toInt())
             "syncLevel" -> r.copy(syncLevel = v.toInt())
-            "gaugePerMerge" -> r.copy(gaugePerMerge = v.toInt())
-            "gaugePerBurst" -> r.copy(gaugePerBurst = v.toInt())
-            "igniterGaugePerTier" -> r.copy(igniterGaugePerTier = v.toInt())
             "fallingChains" -> r.copy(fallingChains = v.toBooleanStrict())
             "fallMatchPermille" -> r.copy(fallMatchPermille = v.toInt())
             "fallSpamStepPermille" -> r.copy(fallSpamStepPermille = v.toInt())
@@ -62,18 +57,23 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "sandwichPercent" -> r.copy(sandwichPercent = v.toInt())
             "sandwichPerAssist" -> r.copy(sandwichPerAssist = v.toInt())
             "wildPerAssist" -> r.copy(wildPerAssist = v.toInt())
-            "waveFactor" -> r.copy(waveFactor = v.toInt())
-            "waveIncomePermille" -> r.copy(waveIncomePermille = v.toInt())
             "recentIncomeWindow" -> r.copy(recentIncomeWindow = v.toInt())
-            "offlineAutoPermille" -> r.copy(offlineAutoPermille = v.toInt())
-            "autoSwipePermille" -> r.copy(autoSwipePermille = v.toInt())
+            "passiveYieldPermille" -> r.copy(passiveYieldPermille = v.toInt())
+            "activeSpeedIncomePermille" -> r.copy(activeSpeedIncomePermille = v.toInt())
+            "manualIncomePermille" -> r.copy(manualIncomePermille = v.toInt())
+            "referenceClearsPerMinute" -> r.copy(referenceClearsPerMinute = v.toInt())
+            "batteryAdCells" -> r.copy(batteryAdCells = v.toInt())
+            "powerBankCells" -> r.copy(powerBankCells = v.toInt())
             "firstRunEarlyPro" -> r.copy(firstRunEarlyPro = v.toBooleanStrict())
             "firstRunRankPricePermille" -> r.copy(firstRunRankPricePermille = v.toInt())
             "firstRunTier2PricePermille" -> r.copy(firstRunTier2PricePermille = v.toInt())
             "appPriceLevelPermille" -> r.copy(appPriceLevelPermille = v.toInt())
             "tierBase" -> r.copy(tierBase = v.toLong())
             "callEverySwipes" -> r.copy(callEverySwipes = v.toInt())
+            "firstCycleFileWallFrom" -> r.copy(firstCycleFileWallFrom = v.toInt())
+            "firstCycleFileWallPermille" -> r.copy(firstCycleFileWallPermille = v.toInt())
             "backupExponentPermille" -> r.copy(backupExponentPermille = v.toInt())
+            "postSyncBackupExponentPermille" -> r.copy(postSyncBackupExponentPermille = v.toInt())
             "cloudExponentPermille" -> r.copy(cloudExponentPermille = v.toInt())
             "lateGrowthFrom" -> r.copy(lateGrowthFrom = v.toInt())
             "lateGrowthPermille" -> r.copy(lateGrowthPermille = v.toInt())
@@ -115,37 +115,24 @@ private const val DAY = 86_400_000L
 
 data class DayPlan(val sessions: Int = 4, val sessionMin: Int = 15, val manualFloorMs: Long = 0)
 
-enum class InputPolicy { Best, Random, Auto }
+enum class InputPolicy { Best, Random }
 
-private data class SessionInput(val at: Long, val actor: Actor)
-
-/** Manually play 90 s, browse a sheet for 4 s, then leave the board clear for 6 s. */
-private class SessionControls(private val start: Long, private val end: Long, private val autoOnly: Boolean) {
+/** Allow screens to settle between taps and skip the time spent in a sheet. */
+private class SessionControls(private val start: Long, private val end: Long) {
     private var boardReady = start
-    private var lastAuto: Long? = null
 
-    fun next(t: Long, manualInterval: Long, autoInterval: Long): SessionInput? {
-        val autoCadence = autoInterval.coerceAtLeast(800L)
-        val nextAuto = lastAuto?.plus(autoCadence) ?: (start + 5_500)
-        if (autoOnly) return maxOf(nextAuto, boardReady, t + 1).takeIf { it <= end }
-            ?.let { SessionInput(it, Actor.Auto) }
-        val manuallyAt = maxOf(t + manualInterval, boardReady)
-        val block = start + (t - start) / 100_000 * 100_000
-        if (manuallyAt < block + 90_000) return manuallyAt.takeIf { it <= end }?.let { SessionInput(it, Actor.Player) }
-        // The idle clock restarts on closing the sheet. Hold it for 4 seconds, then resume the auto clock.
-        val idleAt = maxOf(block + 99_500, nextAuto, boardReady, t + 1)
-        if (idleAt < block + 100_000 && idleAt <= end) return SessionInput(idleAt, Actor.Auto)
-        val nextBlock = maxOf(block + 100_000 + manualInterval, boardReady)
-        return nextBlock.takeIf { it <= end }?.let { SessionInput(it, Actor.Player) }
+    fun next(t: Long, interval: Long, waitForEnergy: Long): Long? {
+        val first = maxOf(t + interval, boardReady, waitForEnergy)
+        val inBlock = (first - start) % 100_000
+        val available = if (inBlock < 90_000) first else first + (100_000 - inBlock)
+        return available.takeIf { it <= end }
     }
 
-    fun dispatched(input: SessionInput, outcome: SwipeOutcome?) {
-        if (input.actor == Actor.Auto) lastAuto = input.at
+    fun dispatched(at: Long, outcome: SwipeOutcome?) {
         if (outcome == null) return
         // Simulate a bounded board replay. The same board must be free before the next touch or auto swipe.
         val animations = outcome.beats.count { it is Beat.Merged || it is Beat.Burst || it is Beat.Spawn }
-        val waves = outcome.beats.count { it is Beat.Wave }
-        val replayMs = minOf(6_000L, 250L + animations * 85L + waves * 300L)
+        val replayMs = minOf(6_000L, 250L + animations * 85L)
         val eventMs = if (!screenOnly) 0L else {
             val row = outcome.beats.filterIsInstance<Beat.Swiped>().firstOrNull()?.row
             when {
@@ -155,7 +142,7 @@ private class SessionControls(private val start: Long, private val end: Long, pr
                 else -> 0L
             }
         }
-        boardReady = input.at + maxOf(replayMs, eventMs)
+        boardReady = at + maxOf(replayMs, eventMs)
     }
 }
 
@@ -167,7 +154,6 @@ interface DailyAudit {
     fun adAward(slot: AdSlot, credited: java.math.BigInteger) = Unit
     fun activeTime(elapsedMs: Long) = Unit
     fun observe(engine: Engine, state: GameState, now: Long) = Unit
-    fun input(actor: Actor) = Unit
     fun screenAction(action: String, item: String = "") = Unit
     fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long)
     fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int)
@@ -314,19 +300,17 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val quiet = engine.activateDnd(s, t)  // 방해 금지 at the start of a session
             if (screenOnly && quiet !== s) audit?.screenAction("dnd")
             s = quiet
-            if (traceDays && seed == traceSeed && day in 4..5) println("  세션 d$day s$session lv=${s.level} levelFor=${engine.rules.levelFor(s.runEarned, s.backup.lv(BackupItem.FastBoot))} room=${engine.jackpotRoom(s, 3)} run=${s.runEarned} rows=" + s.rows.joinToString(" ") { "${it.kind}:${it.app}:${it.count}${it.alert ?: ""}" } + " deck=${s.active} drill=${s.drillUntil - t} dnd=${s.dndUntil - t} paused=${s.autoPausedUntil - t} crash=${s.crashBoost}")
+            if (traceDays && seed == traceSeed && day in 4..5) println("  세션 d$day s$session lv=${s.level} levelFor=${engine.rules.levelFor(s.runEarned, s.backup.lv(BackupItem.FastBoot))} room=${engine.jackpotRoom(s, 3)} run=${s.runEarned} rows=" + s.rows.joinToString(" ") { "${it.kind}:${it.app}:${it.count}${it.alert ?: ""}" } + " deck=${s.active} drill=${s.drillUntil - t} dnd=${s.dndUntil - t} crash=${s.crashBoost}")
             audit?.startSession(day + 1, s, t)
             val levelAtStart = s.level
             val end = t + plan.sessionMin * 60_000L
-            val controls = SessionControls(t, end, input == InputPolicy.Auto)
+            val controls = SessionControls(t, end)
             while (t < end) {
-                val move = if (engine.rules.fallingChains) {
-                    controls.next(t, maxOf(plan.manualFloorMs, engine.chargeMs(s, t)), engine.autoIntervalMs(s, t))
-                } else {
-                    val legacyStep = if (input == InputPolicy.Auto) engine.autoIntervalMs(s, t) else engine.chargeMs(s, t)
-                    SessionInput(t + legacyStep, if (input == InputPolicy.Auto) Actor.Auto else Actor.Player)
-                }
-                val step = (move?.at ?: end) - t
+                val canStartFever = s.feverGaugeBp >= 10_000
+                val hasEnergy = s.energy > 0 || s.freeSwipes > 0 || engine.feverActive(s, t) || canStartFever
+                val waitForEnergy = if (hasEnergy) t else maxOf(s.nextChargeAt, t + 1)
+                val move = controls.next(t, maxOf(plan.manualFloorMs, 3_000L), waitForEnergy)
+                val step = (move ?: end) - t
                 check(step > 0) { "${input.name} clock must advance at Lv${s.level}" }
                 audit?.activeTime(minOf(step, end - t))
                 t += step
@@ -334,19 +318,19 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 if (move == null) break
                 s = engine.tick(s, t)
                 observe()
-                val actor = move.actor
+                val started = engine.startFever(s, t)
+                if (started !== s) audit?.screenAction("fever")
+                s = started
                 val target = when {
-                    actor == Actor.Auto -> engine.autoTarget(s, t)
                     input == InputPolicy.Random -> s.rows.randomOrNull(inputRandom)?.id
                     else -> if (screenOnly) s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?: engine.bestTarget(s, t)
                         else engine.bestTarget(s, t)
                 }
-                val o0 = target?.let { engine.swipe(s, it, t, actor) }
+                val o0 = target?.let { engine.swipe(s, it, t) }
                 if (engine.rules.fallingChains) controls.dispatched(move, o0)
                 if (o0 == null && traceDays && seed == traceSeed && day == 5 && session == 0 && t < begin + 20_000) println("  막힘 target=$target energy=${s.energy} rows=" + s.rows.joinToString(" ") { "${it.kind}:${it.app}:${it.count}${it.alert ?: ""}" })
                 val best = s.bestSwipe
                 val o = o0 ?: continue
-                audit?.input(actor)
                 audit?.swipe(engine, s, o, t)
                 s = if (screenOnly) meta.record(o.state, o, t) else o.state
                 if (stopAtLv124) tl.bestSwipeP = tl.bestSwipeP.max(o.earned)
@@ -365,11 +349,21 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     } ?: ads.refund()
                 }
                 if (s.energy == 0) shop.useTicket(s, CreditItem.Battery, t)?.let { s = it }
-                if (payer.pass && AdSlot.Battery in slots && s.energy == 0) {
-                    shop.watchAd(s, AdSlot.Battery, t)?.let { s = it; tl.ads++; audit?.adAward(AdSlot.Battery, java.math.BigInteger.ZERO) }
+                val takeBatteryAd = !scheduledAds || payer != Payer.Ads || session == plan.sessions - 1
+                if (takeBatteryAd && AdSlot.Battery in slots && s.energy == 0 && !engine.feverActive(s, t) &&
+                    shop.adsLeft(s, AdSlot.Battery, t) > 0 && ads.take(t)) {
+                    shop.watchAd(s, AdSlot.Battery, t)?.let {
+                        s = it
+                        tl.ads++
+                        audit?.adAward(AdSlot.Battery, java.math.BigInteger.ZERO)
+                    } ?: ads.refund()
+                }
+                // A pass holder can spend the data received with the pass on a fixed-size power bank.
+                if (payer.pass && s.energy == 0 && !engine.feverActive(s, t)) {
+                    shop.buyItem(s, CreditItem.Battery, t)?.let { s = it }
                 }
                 // Five taps per second while the drill overlay has the board locked.
-                if ((screenOnly || actor == Actor.Player) && o.beats.any { it is Beat.Swiped && it.row.event == EventCard.Drill }) {
+                if (o.beats.any { it is Beat.Swiped && it.row.event == EventCard.Drill }) {
                     repeat(50) { i ->
                         val tapAt = if (screenOnly) t + (i + 1) * 200L else t
                         if (!screenOnly || tapAt <= end) s = engine.tapDrill(s, tapAt)

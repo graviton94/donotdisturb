@@ -87,7 +87,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
         // 1. A new app: always for a new tier, otherwise only while the deck has room or the policy wants options.
         if (nextApp != null && s.wallet >= e.appPrice(s, nextApp.id) &&
             (nextApp.tier > bestTier || s.active.size < e.maxSlots(s) || policy != DeckPolicy.Min)) {
-            s = e.buy(s, nextApp.id); bought += "앱:${nextApp.name}"; continue
+            s = e.buy(s, nextApp.id, equip = screenOnly); bought += "앱:${nextApp.name}"; continue
         }
         // 2. Event cards, board assists and Pro versions when they cost at most half the wallet.
         val half = s.wallet / BigInteger.TWO
@@ -153,7 +153,7 @@ private fun spendVeteranUpgrades(input: GameState, appPrice: BigInteger?, bought
 private val backupOrder = listOf(
     BackupItem.Value, BackupItem.FastBoot, BackupItem.StartFunds, BackupItem.Sandwich, BackupItem.ChainBoost,
     BackupItem.Milestone, BackupItem.Synergy, BackupItem.RememberedApps, BackupItem.DeepOverload, BackupItem.Battery,
-    BackupItem.AutoClean, BackupItem.ExtraSlot, BackupItem.Board, BackupItem.Wild, BackupItem.EventSlot,
+    BackupItem.Fever, BackupItem.ExtraSlot, BackupItem.Board, BackupItem.Wild, BackupItem.EventSlot,
 )
 
 fun spendBackup(input: GameState): GameState {
@@ -195,7 +195,7 @@ fun playRun(start: GameState, policy: DeckPolicy, capHours: Double): Pair<GameSt
     val marks = listOf(1, 5, 15, 30, 60, 120, 240, 360, 480, 720)
     var mark = 0
     while (t < T0 + (capHours * 3_600_000).toLong()) {
-        t += e.chargeMs(s)
+        t += e.chargeMs()
         val min = (t - T0) / 60_000.0
         while (mark < marks.size && min >= marks[mark]) { log.digitsAt[marks[mark]] = digits(s.bestSwipe); mark++ }
         s = e.tick(s, t)
@@ -232,6 +232,7 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "fever-audit") return feverAudit(java.io.File(args[1]))
     if (args.firstOrNull() == "weekday-challenge") return weekdayChallengeAudit(java.io.File(args[1]), args[2].toInt())
     if (args.firstOrNull() == "long-growth") return longGrowth(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
         profilesFor(args.getOrNull(4)), args.getOrNull(5)?.toInt() ?: 4, args.getOrNull(6)?.toInt() ?: 15)

@@ -56,11 +56,11 @@ private val cardText = mapOf(
     EventCard.Lotto to "절반 확률로 직전 스와이프 P × 1~60",
     EventCard.Birthday to "하루 첫 접속에 나옴. 밀면 최근 10분 수입",
     EventCard.Drill to "30초 훈련: 패널을 탭할 때마다 모든 수입 +1%, 최대 ×2",
-    EventCard.Dnd to "하루 3회 직접 켬: 20초 동안 돌발 없음, 자동 정리 2배 빠르게",
+    EventCard.Dnd to "하루 3회 직접 켬: 20초 동안 돌발 없음",
 )
 
 private val assistText = mapOf(
-    Assist.Overload to "과부하 파동 +1",
+    Assist.Overload to "폭발하면 피버 게이지 추가",
     Assist.Sandwich to "A·X·A 보충 확률 +3%p",
     Assist.Board to "판 +1줄",
     Assist.Wild to "와일드 줄 확률 +2%p",
@@ -116,7 +116,7 @@ fun contentDoc(): String = buildString {
     appendLine("| 알림 | 등장 | 규칙 |")
     appendLine("|---|---|---|")
     appendLine("| 스팸 | ${rules.spamEverySwipes}스와이프마다 | 합쳐지지 않음. ${rules.spamCopyAfterSwipes}스와이프 안에 안 지우면 복제 |")
-    appendLine("| 전화 | Lv${rules.callUnlockLevel}부터 ${rules.callEverySwipes}스와이프마다 | ${rules.callPauseMs / 1000}초 동안 자동 정리 정지, 밀면 재개 |")
+    appendLine("| 전화 | Lv${rules.callUnlockLevel}부터 ${rules.callEverySwipes}스와이프마다 | 밀어서 받기 |")
     appendLine()
     appendLine("## 5. 판 강화 (P, 회차마다 초기화)")
     appendLine()
@@ -163,7 +163,7 @@ fun contentDoc(): String = buildString {
     val ls = listOf(2, 5, 10, 15, 20, 25, 30, 36, 42, 48, 55, 64, 72, 80, 88)
     ls.chunked(3).forEach { row -> appendLine("| " + row.joinToString(" | ") { "Lv$it | ${short(rules.levelP(it))}" } + " |") }
     appendLine()
-    appendLine("Lv2 기준 P는 ${rules.levelPBase}이다. 각 레벨의 다음 기준은 직전 기준에 기본 배수 ${rules.levelRatioPermille / 1000.0}을 곱해 정수로 반올림한다. Lv${rules.levelLateFrom}부터 단계마다 배수가 ${rules.levelRatioStepPermille / 1000.0}씩 오르며, Lv${rules.lateGrowthFrom}에서 다음 레벨로 갈 때부터 그 단계 배수에 ×${rules.lateGrowthPermille / 1000.0}를 적용한다. 오프라인은 자동 정리 기준 속도(직접의 ${rules.offlineAutoPermille / 10}%)에 효율 ${rules.offlineEfficiencyPercent}%를 곱한다. 상한은 ${steps(rules.offlineCapSteps, "시간")}.")
+    appendLine("Lv2 기준 P는 ${rules.levelPBase}이다. 각 레벨의 다음 기준은 직전 기준에 기본 배수 ${rules.levelRatioPermille / 1000.0}을 곱해 정수로 반올림한다. Lv${rules.levelLateFrom}부터 단계마다 배수가 ${rules.levelRatioStepPermille / 1000.0}씩 오르며, Lv${rules.lateGrowthFrom}에서 다음 레벨로 갈 때부터 그 단계 배수에 ×${rules.lateGrowthPermille / 1000.0}를 적용한다. 오프라인은 분당 ${rules.referenceClearsPerMinute}회 기준 수입의 ${rules.passiveYieldPermille / 10}%에 효율 ${rules.offlineEfficiencyPercent}%를 곱한다. 상한은 ${steps(rules.offlineCapSteps, "시간")}.")
     appendLine()
     appendLine("## 10. 수익화 (17장)")
     appendLine()

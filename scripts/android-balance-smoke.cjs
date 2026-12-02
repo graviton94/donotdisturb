@@ -148,7 +148,7 @@ async function run() {
     const p = await panel();
     return {
       account: await account(), wallet: p.state.wallet, level: p.state.level,
-      deck: p.apps.filter(a => a.active).map(a => a.id), files: p.files, resets: p.resets,
+      deck: p.state.deckApps.map(a => a.id), files: p.files, resets: p.resets,
     };
   };
   const checkpoint = name => path.join(output, name + '-checkpoint.json');
@@ -156,6 +156,69 @@ async function run() {
   const write = async name => fs.writeFileSync(checkpoint(name), JSON.stringify(await progress(), null, 2));
   const pack = attr('data-pack', 'data_1200');
   const premium = app => act('premium').and(attr('data-id', app));
+
+  if (phase === 'v2') {
+    checkpointStage('v2 fixed battery and fever');
+    const state = await api('snapshot');
+    assert.equal(state.energy, 0);
+    assert.equal(state.energyCap, 30);
+    assert.equal(state.chargeEveryMs, 60000);
+    assert.equal(state.fever.ready, true);
+    assert.ok(!('autoIntervalMs' in state));
+    await page.evaluate(() => document.querySelector('#stage-footer').click());
+    await page.locator('#shade.open [data-k="fever"]').waitFor();
+    await press(page.locator('#shade.open [data-k="fever"]'));
+    await until(async () => (await api('snapshot')).fever.activeMs > 0, 'The fever button did not start fever');
+    await close();
+    const stageBox = await page.locator('#stage').boundingBox();
+    assert.ok(stageBox);
+    const dimensions = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+    const h = Math.max(740, Math.round(390 * dimensions.h / dimensions.w));
+    const y = stageBox.y + (206 + Math.round((h - 740) * .35) + 3 * 72) / h * stageBox.height;
+    await drag(stageBox.x + stageBox.width * .75, y, stageBox.x + stageBox.width * .2, y);
+    // Open the screen as the board is still replaying the chain.
+    await open('upgrade');
+    const moved = await api('snapshot');
+    assert.equal(moved.swipes, state.swipes + 1);
+    assert.equal(moved.energy, 0);
+    assert.equal(moved.fever.multPermille, 2000);
+    await shot('13-fever-chain-upgrade');
+    await close();
+
+    const before = await panel();
+    const candidate = before.apps.filter(a => a.canBuy).at(-1);
+    assert.ok(candidate, 'v2 fixture has no purchasable app');
+    const buy = await api('buy', { app: candidate.id, equip: 1 });
+    assert.equal(buy.ok, true);
+    assert.equal(buy.equipped, true);
+    assert.ok(buy.state.deckApps.some(a => a.id === candidate.id));
+
+    // Use the same synchronous JS-interface calls as live mode, and sample the native phases.
+    for (let i = 0; i < 20; i++) {
+      await api('snapshot');
+      await panel();
+    }
+    const lines = adb('logcat', '-d', '-s', 'BridgeSlow:D').toString().split('\n')
+      .map(line => line.slice(line.indexOf('phase '))).filter(line => line.startsWith('phase '));
+    const timings = {};
+    for (const line of lines) {
+      const label = /call=(\w+)/.exec(line)?.[1] ?? 'persist';
+      const group = timings[label] ??= {};
+      for (const entry of line.matchAll(/(wait|reply|save|queue|encode|disk)=(\d+)/g)) {
+        (group[entry[1]] ??= []).push(Number(entry[2]));
+      }
+    }
+    const summary = Object.fromEntries(Object.entries(timings).map(([label, fields]) => [label,
+      Object.fromEntries(Object.entries(fields).map(([key, samples]) => {
+        samples.sort((a, b) => a - b);
+        return [key, { n: samples.length, p50: samples[Math.ceil(samples.length * .5) - 1],
+          p95: samples[Math.ceil(samples.length * .95) - 1], max: samples.at(-1) }];
+      }))]));
+    assert.ok(summary.panel?.reply?.n >= 20, 'Panel timing was not recorded');
+    assert.ok(lines.some(line => line.startsWith('phase persist') && line.includes('main=false')), 'Background writes were not recorded');
+    fs.writeFileSync(path.join(output, 'bridge-slow-summary.json'), JSON.stringify(summary, null, 2));
+    console.log('BridgeSlow ' + JSON.stringify(summary));
+  }
 
   if (phase === 'purchase' || desktop) {
     checkpointStage('claim attendance');
@@ -208,13 +271,13 @@ async function run() {
     await shot('05-premium');
 
     await open('deck');
-    // the deck can already be full here (purchases above can fill a slot): free one first, then add the recorder
-    if (await attr('data-in', 'recorder').isDisabled()) {
-      await page.evaluate(() => { const o = [...document.querySelectorAll('#sheet-b [data-out]')].find(x => x.dataset.out !== 'recorder' && !x.disabled); if (o) o.click(); });
-      await page.waitForTimeout(600);
+    const ownRecorder = page.locator('[data-dk="own"][data-id="recorder"]');
+    if (await ownRecorder.count()) {
+      await press(ownRecorder);
+      const target = page.locator('[data-dk="empty"], [data-dk="slot"]').last();
+      await press(target);
     }
-    await page.evaluate(() => document.querySelector('#sheet-b [data-in="recorder"]').click());
-    await attr('data-out', 'recorder').waitFor();
+    await page.locator('[data-dk="slot"][data-id="recorder"]').waitFor();
     await shot('06-deck');
 
     await close();
@@ -284,14 +347,15 @@ async function run() {
         'The emulator pass scenario is for debug transactions');
     }
     await open('pass');
-    const freeInterval = (await api('snapshot')).autoIntervalMs;
+    const freeInterval = (await api('snapshot')).chargeEveryMs;
+    assert.equal(freeInterval, 60000);
     await pay(act('buyPass').and(attr('data-kind', 'Turbo')), 33000);
     await until(async () => (await bm()).activeSpeedPass?.id === 'Turbo', 'The debug Turbo purchase was not granted');
     const turbo = (await bm()).activeSpeedPass;
     assert.equal(turbo.speedPermille, 3500);
     assert.equal(turbo.dataDaily, 60);
     assert.ok(turbo.todayData > 0 && turbo.todayData <= turbo.dataDaily);
-    assert.ok((await api('snapshot')).autoIntervalMs < freeInterval);
+    assert.equal((await api('snapshot')).chargeEveryMs, freeInterval);
     await shot('11-turbo-granted');
     await until(() => page.evaluate(() => !document.querySelector('#acquisition.on')), 'Turbo acquisition did not close');
     await pay(act('buyPass').and(attr('data-kind', 'Ultra')), 99000);

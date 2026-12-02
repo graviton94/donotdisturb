@@ -159,7 +159,7 @@ class InfiniteGrowthTest {
         assertEquals(a.state.rows, b.state.rows)
         assertEquals(a.state.account.premium, b.state.account.premium)
         val first = a.state.rows.first().id
-        assertEquals("false", payload(a.swipe(first, now + 1, true))["ok"]!!.jsonPrimitive.content)
+        assertEquals("false", payload(a.fever(now + 1))["ok"]!!.jsonPrimitive.content)
         assertEquals("true", payload(a.swipe(first, now + 1))["ok"]!!.jsonPrimitive.content)
         assertEquals("false", payload(a.swipe(a.state.rows.first().id, now + 60_000))["ok"]!!.jsonPrimitive.content)
         assertNotNull(payload(a.challengeEnd(now + 61_000))["weeklyPoints"])
@@ -171,8 +171,6 @@ class InfiniteGrowthTest {
     @Test fun growthReserveReleasesOncePerUtcDayAndCarriesAcrossPrestige() {
         val reserve = BigInteger.valueOf(10_000)
         val s = veteran().copy(level = 124).withAccount { it.copy(growthReserve = reserve) }
-        val auto = assertNotNull(engine.swipe(s, s.rows.first().id, now, Actor.Auto))
-        assertEquals(BigInteger.ZERO, auto.reserveReleased)
 
         val first = assertNotNull(engine.swipe(s, s.rows.first().id, now))
         assertEquals(BigInteger.valueOf(2_000), first.reserveReleased)

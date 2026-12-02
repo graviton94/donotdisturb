@@ -124,10 +124,12 @@ def run_balance_phase(phase):
 
 def balance_flow(fixture):
     stop()
-    with pathlib.Path(fixture).open("rb") as source:
-        adb("shell", "-T", "run-as", PACKAGE, "tee", "files/save.json", stdin=source,
-            stdout=subprocess.DEVNULL, timeout=15)
-    for phase in ("purchase", "reset", "verify"):
+    for phase in ("purchase", "reset", "verify", "v2"):
+        if phase in ("purchase", "v2"):
+            save = pathlib.Path(fixture) if phase == "purchase" else pathlib.Path(fixture).with_name("v2-fixture.json")
+            with save.open("rb") as source:
+                adb("shell", "-T", "run-as", PACKAGE, "tee", "files/save.json", stdin=source,
+                    stdout=subprocess.DEVNULL, timeout=15)
         try:
             foreground_launch("--ez", "balance_smoke", "true")
             run_balance_phase(phase)

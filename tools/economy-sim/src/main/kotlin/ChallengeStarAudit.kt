@@ -11,8 +11,8 @@ private fun playMinute(engine: Engine, board: GameState, now: Long): GameState {
     var state = board
     var time = now
     val limit = now + 60_000
-    while (time + engine.chargeMs(state, time) <= limit) {
-        time += engine.chargeMs(state, time)
+    while (time + 3_000L <= limit) {
+        time += 3_000L
         val row = engine.bestTarget(state, time) ?: continue
         state = engine.swipe(state, row, time)?.state ?: state
     }

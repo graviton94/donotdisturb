@@ -60,10 +60,6 @@ object FxPlan {
                 }
                 t += s.hitStopMs + burstGap(k)
             }
-            is Beat.Wave -> {
-                add(Cue(t, CueKind.HitStop, 40.0)); add(Cue(t, CueKind.Wave, b.index.toDouble()))
-                add(Cue(t, CueKind.Sound, sound = "wave.${minOf(3, b.index)}")); t += 450
-            }
             is Beat.Capped -> add(Cue(t + 900, CueKind.Overheat))
             is Beat.LevelUp -> { add(Cue(t, CueKind.LevelUp, b.level.toDouble())); add(Cue(t, CueKind.Sound, sound = "ui.levelup")) }
             // New rows arrive like real phone notifications: a different ping per app category (CC0 layer, 20 sound).
@@ -78,7 +74,7 @@ object FxPlan {
             add(Cue(slam, CueKind.Payoff, o.chain.toDouble()))
             add(Cue(slam, CueKind.Sound, sound = "payoff.${listOf(1, 3, 5, 8).last { it <= maxOf(1, o.chain) }}"))
             if (!reducedMotion) { add(Cue(slam, CueKind.ScreenCrack, 1.0)); add(Cue(slam, CueKind.Ripple, 0.045)) }
-            if (o.chain >= 8 || o.overload) add(Cue(slam + 30, CueKind.DecorCollapse, 1.0 + minOf(o.chain, 12) * 0.04))
+            if (o.chain >= 8 || o.fever) add(Cue(slam + 30, CueKind.DecorCollapse, 1.0 + minOf(o.chain, 12) * 0.04))
         }
         return cues.sortedBy { it.atMs }
     }

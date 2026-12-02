@@ -53,7 +53,7 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "info" -> """{"version":"dev","package":"devserver"}"""
             "wipe" -> { session = WebSession(now = now); session.snapshot(now) }
             "swipe" -> session.swipe(q.getValue("id").toLong(), now)
-            "auto" -> session.auto(now)
+            "fever" -> session.fever(now)
             "hint" -> session.hint(now)
             "panel" -> session.panel(now)
             "bm" -> session.bm(now)
@@ -69,6 +69,7 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "attend" -> session.attend(now)
             "drill" -> session.tapDrill(now)
             "upgradeN" -> session.upgradeN(q["app"] ?: "", q["n"] ?: "1", now)
+            "deckPreview" -> session.deckPreview((q["apps"] ?: "").split(",").filter { it.isNotBlank() })
             "setDeck" -> session.setDeck((q["apps"] ?: "").split(",").filter { it.isNotBlank() }, now)
             "buyBackup" -> session.buyBackup(q.getValue("item"), now)
             "buyPro" -> session.buyPro(q.getValue("app"), now)
@@ -96,7 +97,7 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             // dev only: jump to a level with its run P (and wallet), to try the late panels
             "cheat" -> { val lv = q["level"]?.toInt() ?: 30; val r = session.engine.rules; val p = r.levelCeil(lv, 0)
                 session = WebSession(state = session.state.copy(level = lv, runEarned = p, wallet = p * java.math.BigInteger.valueOf((q["wallet"] ?: "3").toLong()), appLevels = q["apps"]?.split(",")?.mapIndexed { i, v -> session.state.appLevels.keys.elementAtOrNull(i) to v.toInt() }?.filter { it.first != null }?.associate { it.first!! to it.second }?.let { session.state.appLevels + it } ?: session.state.appLevels), now = now); session.snapshot(now) }
-            "buy" -> session.buy(q.getValue("app"), now)
+            "buy" -> session.buy(q.getValue("app"), now, equip = q["equip"] == "1")
             "upgrade" -> session.upgrade(q.getValue("app"), now)
             "reset" -> session.reset(now)
             "offline" -> session.offline(q.getValue("ms").toLong(), now)

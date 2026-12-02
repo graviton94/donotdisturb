@@ -31,20 +31,17 @@ private class LiveOperationsAudit(val seed: Long, private val engine: Engine) : 
     private var claimedBook = emptySet<Int>()
     private var physical3 = 0
     private var swipes = 0
-    private var waveSwipes = 0
-    private var actor = Actor.Player
+    private var feverSwipes = 0
 
     override fun startSession(day: Int, state: GameState, now: Long) {
         if (epoch == 0L) epoch = now
     }
 
-    override fun input(actor: Actor) { this.actor = actor }
 
     override fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long) {
-        if (actor != Actor.Player) return
         swipes++
         if (outcome.beats.count { it is Beat.Burst } >= 3) physical3++
-        if (outcome.overload) waveSwipes++
+        if (outcome.fever) feverSwipes++
     }
 
     override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) {
@@ -56,10 +53,10 @@ private class LiveOperationsAudit(val seed: Long, private val engine: Engine) : 
     override fun endDay(day: Int, state: GameState) {
         val peak = maxOf(state.level, state.backup.bestLevel)
         daily += "$seed,$day,$peak,${state.level},${state.wallet},${state.backup.lifetime},${state.backup.resets}," +
-            "${state.backup.cloud.syncs},${state.active.joinToString("|")},$swipes,$physical3,$waveSwipes"
+            "${state.backup.cloud.syncs},${state.active.joinToString("|")},$swipes,$physical3,$feverSwipes"
         swipes = 0
         physical3 = 0
-        waveSwipes = 0
+        feverSwipes = 0
 
         val newAchievements = state.account.pieces - previousPieces
         previousPieces = state.account.pieces
@@ -133,7 +130,7 @@ fun liveOperationsAudit(out: File, seeds: List<Int>, days: Int) {
             rows.forEach(csv::println)
         }
     }
-    write("daily.csv", "seed,day,peak,run_level,wallet,cycle_files,resets,syncs,deck,manual_swipes,physical3,wave_swipes",
+    write("daily.csv", "seed,day,peak,run_level,wallet,cycle_files,resets,syncs,deck,manual_swipes,physical3,fever_swipes",
         results.flatMap { it.first.daily })
     write("prestige.csv", "seed,day,kind,level,run_p,files_before,files_quote,files_after,resets,syncs,gain,stalls,sessions",
         results.flatMap { it.first.prestiges })

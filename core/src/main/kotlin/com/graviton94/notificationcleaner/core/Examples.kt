@@ -27,7 +27,6 @@ fun beats(o: SwipeOutcome): String = o.beats.filter { it !is Beat.Spawned }.join
         is Beat.Swiped -> "밀기 ${name(b.row)}(+${b.earned})"
         is Beat.Merged -> "합치기 ${name(b.into)}/${b.into.threshold}"
         is Beat.Burst -> "${b.chain}연쇄 폭발(+${b.earned})"
-        is Beat.Wave -> "파동${b.index} ${b.cleared}개(+${b.earned})"
         is Beat.FreeUpgrade -> "무료 강화 ${Catalog.app(b.app).name} Lv${b.level}"
         is Beat.LevelUp -> "Lv${b.level}"
         is Beat.Capped -> "과열 보호(−${b.lost})"
@@ -58,24 +57,21 @@ fun touchPair(): Pair<GameState, SwipeOutcome> =
 fun doubleChain(): Pair<GameState, SwipeOutcome> =
     with(rows("alarm" to 1, "memo" to 2, "alarm" to 3, "weather" to 1, "alarm" to 1, "memo" to 2, "weather" to 2)).let { it to engine.swipe(it, 103, NOW)!! }
 
-/** 3: the same swipe with just enough charge for overload depth 3 (two Overload assists). */
-fun overload(): Pair<GameState, SwipeOutcome> {
-    val gauge = 100 - 2 * (engine.rules.gaugePerMerge + engine.rules.gaugePerBurst)
-    val s = doubleChain().first.copy(gauge = gauge, assists = mapOf(Assist.Overload to 2))
-    return s to engine.swipe(s, 103, NOW)!!
+/** 3: same board during a manually activated fever. */
+fun feverExample(): Pair<GameState, SwipeOutcome> {
+    val ready = doubleChain().first.copy(feverGaugeBp = 10_000)
+    val state = engine.startFever(ready, NOW)
+    return state to engine.swipe(state, 103, NOW)!!
 }
 
 /** 4: the same swipe after upgrades: 톡탁톡 Lv10 (milestone ×2), 메일소포 Lv4. */
 fun upgraded(): Pair<GameState, SwipeOutcome> =
-    overload().first.let { it.copy(appLevels = it.appLevels + ("alarm" to 10) + ("memo" to 4)) }.let { it to engine.swipe(it, 103, NOW)!! }
+    doubleChain().first.let { it.copy(appLevels = it.appLevels + ("alarm" to 10) + ("memo" to 4)) }.let { it to engine.swipe(it, 103, NOW)!! }
 
-/**
- * 5: igniter. Deck 시계(1티어) · 메롱(3티어) · 아고다다(6티어). A 시계 burst under a 6-tier deck adds
- * base burst gauge plus 4×5 and raises the chain number, so the 6-tier burst after it pays ×3.
- */
+/** 5: a low-tier alarm burst gives more fever charge in a high-tier deck. */
 fun igniter(): Pair<GameState, SwipeOutcome> = with(
     rows("agoda" to 2, "alarm" to 2, "music" to 1, "alarm" to 2, "agoda" to 2, "music" to 2, "alarm" to 1),
-) { it.copy(appLevels = mapOf("alarm" to 1, "music" to 1, "agoda" to 1), active = listOf("alarm", "music", "agoda"), level = 40, gauge = 100 - 2 * (engine.rules.gaugePerMerge + engine.rules.gaugePerBurst) - 5 * engine.rules.igniterGaugePerTier) }
+) { it.copy(appLevels = mapOf("alarm" to 1, "music" to 1, "agoda" to 1), active = listOf("alarm", "music", "agoda"), level = 40) }
     .let { it to engine.swipe(it, 102, NOW)!! }
 
 /** 6: the same 4 notifications of 듀오링구 under different decks. Synergy only (서양권 3개 뒤로는 다른 권역 업무 앱). */
@@ -123,7 +119,7 @@ fun deckRun(seed: Long, size: Int, assists: Boolean, rules: RuleSet = engine.rul
         val target = game.bestTarget(s, t) ?: continue
         val o = game.swipe(s, target, t) ?: continue
         bursts += o.beats.count { it is Beat.Burst }
-        if (o.overload) overloads++
+        if (o.fever) overloads++
         s = o.state.copy(active = ids)
     }
     return DeckRun(size, game.rowCount(s), s.swipes, bursts, overloads, s.bestChain)
@@ -151,17 +147,20 @@ fun main(args: Array<String> = emptyArray()) {
         val fixture = state.copy(level = level, runEarned = engine.rules.levelP(level),
             appLevels = deck.associateWith { 1 }, active = deck.dropLast(1))
         require(engine.backupFilesNow(fixture) > 0)
-        java.io.File(args[1]).writeText(SaveCodec.encode(fixture))
+        val output = java.io.File(args[1])
+        output.writeText(SaveCodec.encode(fixture))
+        val v2 = fixture.copy(energy = 0, feverGaugeBp = 10_000, wallet = engine.rules.levelP(22))
+        output.resolveSibling("v2-fixture.json").writeText(SaveCodec.encode(v2))
         return
     }
     if (args.firstOrNull() == "serve") return serve(args.getOrNull(1)?.toInt() ?: 8765, java.io.File(args.getOrNull(2) ?: "../app/src/main/assets/game"), args.getOrNull(3)?.let { java.io.File(it) })
-    for ((title, pair) in listOf("1 첫 스와이프" to firstSwipe(), "규칙 B의 1+1 즉시 폭발" to touchPair(), "2 두 단계 연쇄" to doubleChain(), "3 과부하 (과부하 직전 게이지, 깊이 3)" to overload(),
+    for ((title, pair) in listOf("1 첫 스와이프" to firstSwipe(), "규칙 B의 1+1 즉시 폭발" to touchPair(), "2 두 단계 연쇄" to doubleChain(), "3 수동 피버" to feverExample(),
         "4 강화 후 같은 스와이프" to upgraded(), "5 점화제" to igniter(), "7 와일드" to wildMerge(), "8 @모두 공지" to allHands())) {
         val (s, o) = pair
         println("### 예시 $title")
         println("- 판: ${board(s)}")
         println("- 진행: ${beats(o)}")
-        println("- 합계: ${o.chain}연쇄 · ${o.cleared}개 · +${o.earned} P · 게이지 ${s.gauge} → ${o.state.gauge} · 다음 줄 예약 ${o.state.pattern.map { Catalog.app(it).name }}")
+        println("- 합계: ${o.chain}연쇄 · ${o.cleared}개 · +${o.earned} P · 게이지 ${s.feverGaugeBp / 100} → ${o.state.feverGaugeBp / 100} · 다음 줄 예약 ${o.state.pattern.map { Catalog.app(it).name }}")
         println()
     }
     println("### 예시 6 시너지 (일정찍 4개, 강화 1)")

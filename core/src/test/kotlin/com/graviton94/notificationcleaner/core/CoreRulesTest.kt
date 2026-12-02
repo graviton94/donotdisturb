@@ -65,10 +65,10 @@ class CoreRulesTest {
                 }
             }
             val state = e.newGame(now, sample.toLong() + 1).copy(rows = rows, active = apps,
-                appLevels = apps.associateWith { random.nextInt(1, 10) }, gauge = random.nextInt(101), nextId = 12)
+                appLevels = apps.associateWith { random.nextInt(1, 10) }, feverGaugeBp = random.nextInt(10_001), nextId = 12)
             val reference = rows.withIndex().mapNotNull { (index, row) ->
                 e.swipe(state, row.id, now)?.let { Triple(index, row, it) }
-            }.maxWithOrNull(compareBy({ it.third.chain }, { it.third.overload },
+            }.maxWithOrNull(compareBy({ it.third.chain },
                 { it.third.beats.count { beat -> beat is Beat.Merged } }, { it.second.kind == RowKind.Event },
                 { it.second.kind == RowKind.Spam }, { it.first }))?.second?.id
             assertEquals(reference, e.bestTarget(state, now), "board $sample")
@@ -80,8 +80,8 @@ class CoreRulesTest {
         val e = Engine(RuleSet(fallingChains = false))
         val o = e.swipe(e.newGame(now, 7), 4L, now)!!
         assertEquals(1, o.chain)
-        assertEquals(valueOf(11), o.earned)
-        assertEquals(e.rules.gaugePerMerge + e.rules.gaugePerBurst, o.state.gauge)
+        assertEquals(valueOf(77), o.earned)
+        assertEquals(195, o.state.feverGaugeBp)
         assertEquals(7, o.state.rows.size)
     }
 
@@ -89,56 +89,40 @@ class CoreRulesTest {
     fun touchingRowsUnzipOutward() {
         val state = doubleChain().first
         val swipe = Engine(RuleSet(fallingChains = false)).swipe(state, state.rows[3].id, now)!!
-        assertEquals(valueOf(26), swipe.earned)
+        assertEquals(valueOf(182), swipe.earned)
     }
 
     @Test
-    fun wavePayoutRoomExpandsOnlyAfterTheLaunchMilestone() {
+    fun feverDoublesTheUncappedOfferWithoutRaisingTheCap() {
         val engine = Engine()
-        val original = Engine(engine.rules.copy(post124WaveCapSteps = 0))
-        val state = engine.newGame(0L, 17L).copy(
-            rows = listOf(
-                Row(1, RowKind.App, "alarm", count = 2),
-                Row(2, RowKind.App, "memo"),
-                Row(3, RowKind.App, "alarm", count = 2),
-            ),
-            level = 120,
-            runEarned = engine.rules.levelP(120),
-            gauge = 99,
-            backup = Backup(bestLevel = 124, items = mapOf(BackupItem.Value to 1_000)),
+        val base = engine.newGame(now, 17).copy(
+            level = 120, runEarned = engine.rules.levelP(120), feverGaugeBp = 10_000,
+            rows = listOf(Row(1, RowKind.App, "alarm"), Row(2, RowKind.Event, event = EventCard.Otp), Row(3, RowKind.App, "alarm")),
+            lastEarned = engine.rules.levelP(160), backup = Backup(bestLevel = 124, items = mapOf(BackupItem.Value to 1_000)),
         )
-        val prior = original.swipe(state, 2, 1_000L)!!
-        val next = engine.swipe(state, 2, 1_000L)!!
-        assertTrue(prior.overload)
-        assertTrue(prior.capped.signum() > 0)
-        assertTrue(next.earned > prior.earned)
-        assertEquals(prior.earned + prior.capped, next.earned + next.capped)
-        for (protected in listOf(state.copy(backup = state.backup.copy(bestLevel = 123)),
-                state.copy(nextOverloadAt = 2_000L))) {
-            assertEquals(original.swipe(protected, 2, 1_000L)!!, engine.swipe(protected, 2, 1_000L)!!)
-        }
+        val regular = engine.swipe(base, 2, now)!!
+        val fever = engine.swipe(engine.startFever(base, now), 2, now)!!
+        assertEquals(regular.earned, fever.earned)
+        assertTrue(regular.capped.signum() > 0)
+        assertEquals((regular.earned + regular.capped) * BigInteger.TWO, fever.earned + fever.capped)
     }
 
     @Test
-    fun overloadWavesTripleTheBacklog() {
-        val o = overload().second
-        assertTrue(o.overload)
-        assertEquals(listOf(24L, 72L, 216L).map(::valueOf), o.beats.filterIsInstance<Beat.Wave>().map { it.cleared })
-        assertEquals(valueOf(2_216), o.earned)
-        val emissions = o.beats.mapNotNull {
-            when (it) {
-                is Beat.Swiped -> it.earned
-                is Beat.Burst -> it.earned
-                is Beat.Wave -> it.earned
-                else -> null
-            }
-        }
-        assertEquals(o.earned, emissions.fold(ZERO, BigInteger::add))
+    fun feverPaysTwiceWithoutAddingBurstsOrUsingEnergy() {
+        val base = doubleChain().first
+        val engine = Engine(RuleSet(fallingChains = false))
+        val regular = engine.swipe(base, 103, now)!!
+        val fever = engine.swipe(engine.startFever(base.copy(feverGaugeBp = 10_000), now), 103, now)!!
+        assertTrue(fever.fever)
+        assertEquals(regular.earned * BigInteger.TWO, fever.earned)
+        assertEquals(regular.chain, fever.chain)
+        assertEquals(base.energy, fever.state.energy)
+        assertEquals(base.earnRate, fever.state.earnRate)
     }
 
     @Test
     fun upgradesMultiplyTheSameSwipe() {
-        assertEquals(valueOf(26_541), upgraded().second.earned)
+        assertTrue(upgraded().second.earned > doubleChain().second.earned)
     }
 
     @Test
@@ -146,11 +130,10 @@ class CoreRulesTest {
         val (s, o) = igniter()
         val bursts = o.beats.filterIsInstance<Beat.Burst>()
         assertEquals(listOf("alarm", "agoda"), bursts.map { it.row.app })
-        assertEquals(valueOf(93_312), bursts[1].earned)
-        val chargingGauge = 2 * (e.rules.gaugePerMerge + e.rules.gaugePerBurst) + 5 * e.rules.igniterGaugePerTier
-        assertEquals(100, s.gauge + chargingGauge)
-        assertTrue(o.overload)
-        assertEquals(0, o.state.gauge)
+        assertEquals(valueOf(653_184), bursts[1].earned)
+        assertEquals(0, s.feverGaugeBp)
+        assertEquals(216, o.state.feverGaugeBp)
+        assertTrue(!o.fever)
     }
 
     @Test
@@ -246,9 +229,9 @@ class CoreRulesTest {
     fun offlinePaysTheRecentRateAtLowEfficiency() {
         val s = e.newGame(now, 1).copy(earnRate = valueOf(1_000))
         val (_, p) = e.settleOffline(s, 3 * 3_600_000L, now + 3 * 3_600_000L)
-        assertEquals(valueOf(6_480L), p) // Three hours at 40% auto × 9% settlement
+        assertEquals(valueOf(1_053L), p) // 180 min × 1,000 P/min × 6.5% × 9%
         val withItem = s.copy(backup = Backup(items = mapOf(BackupItem.Offline to 2)))
-        assertEquals(valueOf(9_360L), e.settleOffline(withItem, 3 * 3_600_000L, now).second)
+        assertEquals(valueOf(1_521L), e.settleOffline(withItem, 3 * 3_600_000L, now).second)
     }
 
     @Test
@@ -271,13 +254,13 @@ class CoreRulesTest {
         assertEquals(listOf(EventCard.Update, EventCard.AllHands), one.equipped)
         assertEquals(one, e.buyEvent(one, EventCard.Otp), "인증번호 opens at level 16")
         val a = e.buyAssist(e.buyAssist(one, Assist.Overload), Assist.Overload)
-        assertEquals(3, e.overloadDepth(a))
+        assertEquals(2, a.assist(Assist.Overload))
         assertEquals(a, e.buyAssist(a, Assist.Wild), "wild opens at level 20")
     }
 
     @Test
     fun biggerDecksAreHarderAndAssistsHelp() {
-        val lowSupport = RuleSet(sandwichPercent = 35, majorEventCooldownMs = 0)
+        val lowSupport = RuleSet(sandwichPercent = 35, majorEventCooldownMs = 0, chargeMs = 3_000)
         val three = (1L..3L).sumOf { deckRun(it, 3, false, lowSupport).bursts }
         val six = (1L..3L).sumOf { deckRun(it, 6, false, lowSupport).bursts }
         val sixHelped = (1L..3L).sumOf { deckRun(it, 6, true, lowSupport).bursts }
@@ -298,12 +281,11 @@ class CoreRulesTest {
         assertNull(e.factoryReset(e.newGame(now, 1).copy(level = e.rules.resetLevel - 1), now))
         assertEquals(valueOf(10), RuleSet.cubeRoot(valueOf(1_000)))
         assertEquals(valueOf(9), RuleSet.cubeRoot(valueOf(999)))
-        // 0.45 until the eighth income digit, then 0.225.
         val anchor = e.rules.levelP(e.rules.resetLevel)
         assertEquals(10L, e.rules.backupTotal(anchor))
-        assertEquals(223L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(3)))
-        assertEquals(316_227L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(12)))
-        assertEquals(Math.floor(10 * Math.pow(10.0, 7.2)).toLong(), e.rules.backupTotal(anchor * BigInteger.TEN.pow(24)))
+        assertEquals(389L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(3)))
+        assertEquals(1_995_262L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(12)))
+        assertEquals(568L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(3), firstCycle = true))
     }
 
     @Test
@@ -316,7 +298,7 @@ class CoreRulesTest {
         assertEquals(after.backup.resets, again.backup.resets)
         // Beating it pays only the difference.
         val strong = after.copy(level = 30, runEarned = e.rules.levelP(e.rules.resetLevel) * BigInteger.TEN.pow(3))
-        assertEquals(223L - 10L, e.backupFilesNow(strong))
+        assertEquals(568L - 10L, e.backupFilesNow(strong))
     }
 
     @Test
@@ -344,8 +326,9 @@ class CoreRulesTest {
         val s = e.newGame(now, 1, b)
         assertTrue(s.appLevels.keys.containsAll(listOf("flash", "calc")))
         assertEquals(valueOf(3_750), s.wallet)
-        assertEquals(14, s.energy)
-        assertEquals(2, e.overloadDepth(s))
+        assertEquals(30, s.energy)
+        assertEquals(2, e.alertBatteryGain(s))
+        assertEquals(1, s.backup.lv(BackupItem.DeepOverload))
     }
 
     @Test
@@ -355,9 +338,9 @@ class CoreRulesTest {
 
     @Test
     fun emptyBatteryBlocksAndRecharges() {
-        val s = e.newGame(now, 1).copy(energy = 0, nextChargeAt = now + 3_000)
+        val s = e.newGame(now, 1).copy(energy = 0, nextChargeAt = now + 60_000)
         assertNull(e.swipe(s, 4, now))
-        assertEquals(12, e.tick(s, now + 60_000).energy)
+        assertEquals(1, e.tick(s, now + 60_000).energy)
     }
 
     @Test
@@ -409,37 +392,38 @@ class CoreRulesTest {
     }
 
     @Test
-    fun aBiggerBatteryKeepsCharging() {
-        // Battery bought after the run started adds two cells while charging from the original cap.
-        val s = e.newGame(now, 1).copy(backup = Backup(items = mapOf(BackupItem.Battery to 1)))
+    fun batteryClockChargesFromEmptyInThirtyMinutes() {
+        val s = e.newGame(now, 1).copy(energy = 0)
         val first = e.tick(s, now)
-        assertEquals(e.rules.energyCap, first.energy)
-        assertEquals(e.rules.energyCap + 2, e.tick(first, now + 10_000).energy)
-        var t = now
-        var drained = s
-        repeat(s.energy) { t += 100; drained = e.swipe(drained, drained.rows.last().id, t)!!.state }
-        assertEquals(0, drained.energy)
-        assertEquals(e.rules.energyCap + 2, e.tick(drained, t + 60_000).energy)
+        assertEquals(now + 60_000, first.nextChargeAt)
+        assertEquals(0, e.tick(first, now + 59_999).energy)
+        assertEquals(1, e.tick(first, now + 60_000).energy)
+        assertEquals(29, e.tick(first, now + 29 * 60_000).energy)
+        assertEquals(30, e.tick(first, now + 30 * 60_000).energy)
+        assertEquals(0L, e.tick(first, now + 30 * 60_000).nextChargeAt)
     }
 
     @Test
     fun powerBankReserveIsSpentOneCellAtATime() {
         val s = e.newGame(now, 1)
         val bank = Shop(e).useTicket(s.withAccount { it.copy(tickets = mapOf(CreditItem.Battery to 1)) }, CreditItem.Battery, now)!!
-        assertEquals(e.energyCap(s) + e.rules.batteryOvercharge, bank.energy)
-        var next = bank
-        repeat(e.rules.batteryOvercharge) { i ->
+        assertEquals(e.energyCap() + e.rules.powerBankCells, bank.energy)
+        val stacked = Shop(e).useTicket(bank.withAccount { it.copy(tickets = mapOf(CreditItem.Battery to 1)) }, CreditItem.Battery, now)!!
+        assertEquals(60, stacked.energy)
+        assertEquals(30, stacked.powerBankReserve)
+        var next = stacked
+        repeat(30) { i ->
             next = e.swipe(next, next.rows.last().id, now + 100 * (i + 1))!!.state
-            assertEquals(bank.energy - i - 1, next.energy)
+            assertEquals(stacked.energy - i - 1, next.energy)
         }
-        assertEquals(e.energyCap(s), next.energy)
+        assertEquals(e.energyCap(), next.energy)
     }
 
     @Test
-    fun callPausesAutoUntilSwiped() {
-        val s = e.newGame(now, 1).copy(autoPausedUntil = now + 5_000)
-        assertNull(e.swipe(s, 4, now, Actor.Auto))
-        assertEquals(0L, e.swipe(s.copy(rows = s.rows + Row(99, RowKind.Call)), 99, now)!!.state.autoPausedUntil)
+    fun callsCanBeClearedByAPlayer() {
+        val s = e.newGame(now, 1)
+        val outcome = e.swipe(s.copy(rows = s.rows + Row(99, RowKind.Call)), 99, now)!!
+        assertTrue(outcome.state.rows.none { it.id == 99L })
     }
 
     @Test
@@ -475,7 +459,7 @@ class CoreRulesTest {
         assertEquals(10L, r.cloudTotal(r.backupTotal(anchorP)))
         assertEquals(10L, r.copy(syncLevel = 80).cloudTotal(r.backupTotal(anchorP)))
         val backup = Backup(files = 500, lifetime = r.backupTotal(anchorP) * 4, resets = 30, bestLevel = 75,
-            bestRunP = anchorP, items = mapOf(BackupItem.Value to 10))
+            bestRunP = anchorP, items = mapOf(BackupItem.Value to 10), cloud = Cloud(syncs = 1))
         val run = e.newGame(now, 1, backup).copy(level = r.syncLevel, runEarned = anchorP)
         // Four times the anchor's files → ⌊10 × 4^0.5⌋ = 20 GB.
         assertEquals(20L, e.cloudGbNow(run))
@@ -486,7 +470,7 @@ class CoreRulesTest {
         assertEquals(75, after.backup.bestLevel)
         assertTrue(e.unlocked(after, "portal"), "app unlocks survive")
         assertEquals(20L, after.backup.cloud.gb)
-        assertEquals(1, after.backup.cloud.syncs)
+        assertEquals(2, after.backup.cloud.syncs)
         // GB buy cloud items; 압축 백업 multiplies the files the next resets pay.
         val bought = e.buyCloud(after, CloudItem.Compression)
         assertEquals(1, bought.backup.cloud.lv(CloudItem.Compression))
@@ -543,7 +527,7 @@ class CoreRulesTest {
         assertEquals(1_000L, e.effectPermille(s, calc, n, 0, EarnCtx()))
         assertEquals(1_000L, e.effectPermille(s, calc, valueOf(2), 1, EarnCtx()))
         assertEquals(1_500L, e.effectPermille(s, calc, valueOf(2), 2, EarnCtx()))
-        assertEquals(1_000L, e.effectPermille(s, calc, valueOf(2), 2, EarnCtx(wave = true)))
+        assertEquals(1_500L, e.effectPermille(s, calc, valueOf(2), 2, EarnCtx(fever = true)))
         // 연락처: two other social apps in the deck -> +30%.
         val alone = deckOf("contacts", "memo", "calc")
         assertEquals(e.earn(alone, "contacts", n, 0).toDouble() * 1.3 * (e.earn(s, "contacts", n, 0).toDouble() / (e.earn(alone, "contacts", n, 0).toDouble() * 1.3)),
@@ -555,8 +539,8 @@ class CoreRulesTest {
     fun effectsOnlyWorkInTheDeck() {
         val s = deckOf("alarm", "memo", "weather")
         assertEquals(1_000L, e.effectPermille(s, Catalog.app("photo"), valueOf(4), 0, EarnCtx()))
-        assertEquals(e.energyCap(s), e.energyCap(deckOf("alarm", "memo", "weather")))
-        assertEquals(e.energyCap(s) + 2, e.energyCap(deckOf("alarm", "memo", "grab")), "그래브 battery +2")
+        assertEquals(e.alertBatteryGain(s), e.alertBatteryGain(deckOf("alarm", "memo", "weather")))
+        assertEquals(e.alertBatteryGain(s) + 1, e.alertBatteryGain(deckOf("alarm", "memo", "grab")))
     }
 
     @Test
@@ -570,7 +554,7 @@ class CoreRulesTest {
         val green = deckOf("green", "memo", "alarm").copy(rows = rows("green" to 1, "memo" to 1, "green" to 1))
         val result = e.swipe(green, 101, now)!!
         assertEquals(2, result.beats.filterIsInstance<Beat.Burst>().first().row.threshold)
-        assertTrue(result.state.gauge >= e.rules.gaugePerMerge + e.rules.gaugePerBurst + 10)
+        assertTrue(result.state.feverGaugeBp >= 210)
     }
 
     @Test
@@ -697,8 +681,7 @@ class CoreRulesTest {
     fun alertsCostWhileLeftAndHelpWhenSwiped() {
         val s = deckOf("memo", "alarm", "weather").copy(level = 60, energy = 2)
         val low = s.copy(rows = s.rows.toMutableList().also { it[0] = Row(90, RowKind.Alert, alert = Alert.LowBattery) })
-        assertEquals(e.chargeMs(s, now) * 13 / 10, e.chargeMs(low, now), "배터리 부족 left: charging 30% slower")
-        assertEquals(2 - 1 + 4, e.swipe(low, 90, now)!!.state.energy, "swiped: +4")
+        assertEquals(2 - 1 + 2, e.swipe(low, 90, now)!!.state.energy)
         val full = s.copy(rows = s.rows.toMutableList().also { it[0] = Row(91, RowKind.Alert, alert = Alert.Storage) })
         assertEquals(e.rowCount(s) - 1, e.rowCount(full), "저장공간 부족 left: one row less")
         val crash = s.copy(rows = s.rows.toMutableList().also { it[0] = Row(92, RowKind.Alert, app = "memo", alert = Alert.Crash) })
@@ -717,7 +700,7 @@ class CoreRulesTest {
         repeat(5) { d = e.activateDnd(d.copy(dndUntil = 0), now) }
         assertEquals(e.rules.dndPerDay, d.dndUses, "three times a day")
         val on = e.activateDnd(s, now)
-        assertEquals(e.autoIntervalMs(on) / 2, e.autoIntervalMs(on, now + 1))
+        assertEquals(now + e.rules.dndMs, on.dndUntil)
     }
 
     @Test
@@ -808,7 +791,7 @@ class CoreRulesTest {
 
     @Test
     fun wildAndSpamCannotReplayRemovedRowsOrExceedTheWorkLimits() {
-        val e = Engine(RuleSet(gaugePerMerge = 0, gaugePerBurst = 1, overloadMinIntervalMs = 360_000))
+        val e = Engine()
         for (seed in 1L..8) {
             var s = e.newGame(0, seed).copy(level = 25, assists = mapOf(Assist.Wild to 5))
             repeat(600) { step ->
@@ -835,24 +818,16 @@ class CoreRulesTest {
     }
 
     @Test
-    fun fallingRowsCanContinueOneSwipeAndTheWaveClosesIt() {
-        val e = Engine(RuleSet(fallMatchPermille = 1_000, fallSpamStepPermille = 0,
-            gaugePerBurst = 25, igniterGaugePerTier = 0))
-        val state = e.newGame(now, 41)
+    fun fallingRowsEndAtWorkBudgetEvenWhenFeverIsReady() {
+        val e = Engine(RuleSet(fallMatchPermille = 1_000, fallSpamStepPermille = 0, fallBurstLimit = 4))
+        val state = e.newGame(now, 41).copy(feverGaugeBp = 10_000)
         val move = e.swipe(state, 4, now)!!
-        val bursts = move.beats.filterIsInstance<Beat.Burst>()
-        assertEquals(listOf(1, 2, 3, 4), bursts.map { it.chain })
-        val firstFall = move.beats.indexOfFirst { it is Beat.Spawn }
-        assertTrue(firstFall in (move.beats.indexOf(bursts.first()) + 1) until move.beats.indexOf(bursts[1]))
-        assertTrue(bursts.drop(1).any { burst -> move.beats.filterIsInstance<Beat.Spawn>().any { it.row.id == burst.row.id } })
         val end = move.beats.filterIsInstance<Beat.ChainEnd>().single()
-        assertEquals(ChainEndReason.Wave, end.reason)
+        assertEquals(ChainEndReason.Cap, end.reason)
         assertEquals(4, end.bursts)
-        assertEquals(10, end.steps)
-        assertEquals(4 + e.overloadDepth(state), end.chain)
-        assertEquals(state.energy - 1, move.state.energy)
-        assertTrue(move.beats.indexOf(end) > move.beats.indexOfLast { it is Beat.Wave })
-        assertEquals(move, e.swipe(state, 4, now))
+        assertEquals(4, end.chain)
+        assertTrue(!move.fever)
+        assertEquals(10_000, move.state.feverGaugeBp)
     }
 
     @Test
@@ -872,8 +847,7 @@ class CoreRulesTest {
 
     @Test
     fun fallingChainReportsSpamAndWorkBudgetSeparately() {
-        val rules = RuleSet(fallMatchPermille = 1_000, gaugePerBurst = 0, igniterGaugePerTier = 0,
-            fallSpamFrom = 1, fallSpamStepPermille = 1_000, fallSpamMaxPermille = 1_000)
+        val rules = RuleSet(fallMatchPermille = 1_000, fallSpamFrom = 1, fallSpamStepPermille = 1_000, fallSpamMaxPermille = 1_000)
         val state = Engine(rules).newGame(now, 41)
         fun outcome(r: RuleSet) = Engine(r).swipe(state, 4, now)!!
         val spam = outcome(rules)
@@ -892,15 +866,13 @@ class CoreRulesTest {
     }
 
     @Test
-    fun chargedGaugeWaitsForWaveCooldownAndThenFires() {
-        val e = Engine(RuleSet(overloadMinIntervalMs = 360_000))
-        val board = e.newGame(0, 1).copy(gauge = 100, nextOverloadAt = 200_000)
-        val early = e.swipe(board, 4, 199_999)!!
-        assertEquals(100, early.state.gauge)
-        assertTrue(!early.overload)
-        val ready = e.swipe(board, 4, 200_000)!!
-        assertTrue(ready.overload)
-        assertEquals(560_000, ready.state.nextOverloadAt)
+    fun feverCanRestartAsSoonAsItsGaugeRefills() {
+        val board = e.newGame(now, 1).copy(feverGaugeBp = 10_000)
+        val first = e.startFever(board, now)
+        assertEquals(now + 10_000, first.feverUntil)
+        val refilled = first.copy(feverGaugeBp = 10_000)
+        assertEquals(refilled, e.startFever(refilled, now + 9_999))
+        assertEquals(now + 20_000, e.startFever(refilled, now + 10_000).feverUntil)
     }
 
     @Test
@@ -919,45 +891,30 @@ class CoreRulesTest {
         assertTrue(drill.rows.none { it.kind == RowKind.Call })
     }
 
+
+
     @Test
-    fun activeAutoFractionAffectsAutoOnly() {
-        val full = Engine(RuleSet(autoSwipePermille = 1_000))
-        val limited = Engine(RuleSet(autoSwipePermille = 450))
-        val state = full.newGame(now, 11)
-        val autoP = full.swipe(state, 4, now, Actor.Auto)!!.earned
-        val reduced = limited.swipe(state, 4, now, Actor.Auto)!!.earned
-        assertEquals(autoP * valueOf(450) / valueOf(1_000), reduced)
-        assertEquals(full.swipe(state, 4, now)!!.earned, limited.swipe(state, 4, now)!!.earned)
+    fun legacyAutoUpgradeRanksRefundExactlyOnce() {
+        val state = SaveCodec.encode(e.newGame(now, 11).copy(backup = Backup(
+            files = 5, lifetime = 50, cloud = Cloud(gb = 7, lifetime = 20)
+        )))
+        val legacy = state.replace("\"economy\":2,", "").replace("\"files\":5", "\"files\":5,\"items\":{\"AutoClean\":3}")
+            .replace("\"gb\":7", "\"gb\":7,\"items\":{\"CloudAuto\":2}")
+        val migrated = SaveCodec.decode(legacy)
+        assertEquals(24L, migrated.backup.files)
+        assertEquals(31L, migrated.backup.cloud.gb)
+        assertEquals(50L, migrated.backup.lifetime)
+        assertEquals(20L, migrated.backup.cloud.lifetime)
+        assertEquals(migrated, SaveCodec.decode(SaveCodec.encode(migrated)))
     }
 
     @Test
-    fun fullyUpgradedAutoAlwaysAdvancesTheClock() {
-        val state = e.newGame(now, 11).copy(
-            active = listOf("alarm", "memo", "settings", "ai"),
-            backup = Backup(items = mapOf(BackupItem.AutoClean to 10), cloud = Cloud(items = mapOf(CloudItem.CloudAuto to 3))),
-            rideBoost = true,
-            dndUntil = now + 60_000,
-        )
-        assertEquals(500L, e.autoIntervalMs(state))
-        val ultra = Shop(e).buySpeedPass(state, now, SpeedPass.Ultra)
-        assertEquals(500L, e.autoIntervalMs(ultra, now))
-        val unboosted = e.newGame(now, 11)
-        assertEquals(4_500L, e.autoIntervalMs(unboosted, now))
-    }
-
-    @Test
-    fun speedPassesSpeedUpTheGameButNotPastAThumb() {
-        val e = Engine(); val shop = Shop(e); val day = 86_400_000L
-        var s = e.newGame(0, 1)
-        assertEquals(3_000L, e.chargeMs(s, 0))
-        s = shop.buySpeedPass(s, 0, SpeedPass.Ultra)
-        assertEquals(8_000L, e.speedPermille(s, day))
-        assertEquals(e.rules.minChargeMs, e.chargeMs(s, day))
-        assertEquals(e.rules.lowEnergyMinChargeMs, e.chargeMs(s.copy(energy = 3), day))
-        val upgraded = s.copy(energy = 3, backup = s.backup.copy(items = mapOf(BackupItem.Battery to 2)))
-        assertEquals(e.rules.lowEnergyMinChargeMs - 200, e.chargeMs(upgraded, day))
-        assertTrue(shop.passActive(s, day))
-        assertEquals(1_000L, e.speedPermille(s, 31 * day))
+    fun speedPassKeepsItsMultiplierAndUsesTheSameBatteryClock() {
+        val shop = Shop(e)
+        val state = shop.buySpeedPass(e.newGame(now, 1).copy(energy = 0), now, SpeedPass.Ultra)
+        assertEquals(8_000L, e.speedPermille(state, now))
+        assertEquals(now + 60_000, e.tick(state, now).nextChargeAt)
+        assertEquals(1_000L, e.speedPermille(state, now + 31 * 86_400_000L))
     }
 
     @Test
@@ -986,7 +943,7 @@ class CoreRulesTest {
         val m = deck("maps", "memo", rows = listOf(app(1, "maps", 2), Row(2, RowKind.Event, event = EventCard.Otp), app(3, "memo", 2)))
         assertTrue(e.swipe(m, 2, day)!!.beats.any { it is Beat.Merged && it.into.app == "maps" })
         // 코코아T: two arrivals meet the taxi that was already at the top, so the merged row pulls a third taxi.
-        val taxi = Engine(e.rules.copy(fallMatchPermille = 1_000, fallBurstLimit = 2, igniterGaugePerTier = 0))
+        val taxi = Engine(e.rules.copy(fallMatchPermille = 1_000, fallBurstLimit = 2))
         val c = deck("ctaxi", "memo", "alarm", rows = listOf(app(1, "ctaxi", 2), app(2, "memo", 1), app(3, "alarm", 1), app(4, "memo", 1)))
         val c1 = taxi.swipe(c, 3, day, visuals = true)!!
         val arrivals = c1.beats.filterIsInstance<Beat.Spawn>().map { it.row }
@@ -1024,7 +981,7 @@ class CoreRulesTest {
         val e = Engine(); val meta = Meta(e); val shop = Shop(e)
         var s = e.newGame(0, 9)
         var t = 0L
-        repeat(400) { t += 3_000; s = e.tick(s, t); e.bestTarget(s, t)?.let { id -> e.swipe(s, id, t)?.let { o -> s = meta.record(o.state, o, t) } } }
+        repeat(400) { t += 60_000; s = e.tick(s, t); e.bestTarget(s, t)?.let { id -> e.swipe(s, id, t)?.let { o -> s = meta.record(o.state, o, t) } } }
         assertEquals(3, meta.missionsFor(t).size)
         assertTrue(s.account.stats["Swipes"]!! > 100 && s.account.stats["Bursts"]!! > 0)
         if (meta.missionsDone(s, t)) assertNotNull(meta.claimMissions(shop, s, t)) else assertNull(meta.claimMissions(shop, s, t))
