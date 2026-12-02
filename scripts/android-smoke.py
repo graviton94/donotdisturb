@@ -233,6 +233,7 @@ def vfx_only(apk, fixture):
                          text=True, timeout=5).stdout.strip() == "1", "Android never finished booting")
     adb("install", "-r", apk, timeout=90)
     stop()
+    adb("shell", "run-as", PACKAGE, "mkdir", "-p", "files", timeout=10)
     with pathlib.Path(fixture).with_name("v2-fixture.json").open("rb") as source:
         adb("shell", "-T", "run-as", PACKAGE, "tee", "files/save.json", stdin=source,
             stdout=subprocess.DEVNULL, timeout=15)

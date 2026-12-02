@@ -231,6 +231,7 @@ async function run() {
 
   if (phase === 'vfx' && !desktop) {
     checkpointStage('WebView 9-chain frame budget');
+    await page.waitForFunction(() => started && board.length > 0);
     const report = await page.evaluate(async () => {
       const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       const stats = values => {
@@ -295,13 +296,13 @@ async function run() {
       }
       return modes;
     });
+    fs.writeFileSync(path.join(output, 'vfx-chain9-frames.json'), JSON.stringify(report, null, 2));
+    console.log('::notice title=VFX chain 9 frames::' + JSON.stringify(report));
     assert.ok(report.normal.effects.cracks > 0 && report.normal.effects.bolts > 0,
       'The normal chain did not reach the 9-chain renderer');
     assert.ok(report.normal.rafMs.n > 30 && report.normal.canvasDrawMs.n > 30);
     assert.equal(report.lowScale.scale, .75);
     for (const key of ['bolts', 'cracks', 'collapses']) assert.equal(report.reduceMotion.effects[key], 0, key);
-    fs.writeFileSync(path.join(output, 'vfx-chain9-frames.json'), JSON.stringify(report, null, 2));
-    console.log('VFX chain 9 ' + JSON.stringify(report));
   }
 
   if (phase === 'purchase' || desktop) {
