@@ -220,15 +220,18 @@ async function run() {
     assert.equal(state.chargeEveryMs, 60000);
     assert.equal(state.fever.ready, true);
     assert.ok(!('autoIntervalMs' in state));
-    await page.evaluate(() => document.querySelector('#stage-footer').click());
-    await page.locator('#shade.open [data-k="fever"]').waitFor();
-    await press(page.locator('#shade.open [data-k="fever"]'));
-    await until(async () => (await api('snapshot')).fever.activeMs > 0, 'The fever button did not start fever');
-    await close();
     const stageBox = await page.locator('#stage').boundingBox();
     assert.ok(stageBox);
     const dimensions = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
     const h = Math.max(740, Math.round(390 * dimensions.h / dimensions.w));
+    // Fever starts from the charge (bolt) icon, the first quick tile drawn on the board canvas at y=100.
+    const boltX = stageBox.x + (18 + 354 / 8) / 390 * stageBox.width, boltY = stageBox.y + 100 / h * stageBox.height;
+    await until(async () => {
+      await drag(boltX, boltY, boltX, boltY);
+      await new Promise(resolve => setTimeout(resolve, 600));
+      return (await api('snapshot')).fever.activeMs > 0;
+    }, 'Tapping the charge icon did not start fever');
+    await close();
     const y = stageBox.y + (206 + Math.round((h - 740) * .35) + 3 * 72) / h * stageBox.height;
     await drag(stageBox.x + stageBox.width * .75, y, stageBox.x + stageBox.width * .2, y);
     // Open the screen as the board is still replaying the chain.
