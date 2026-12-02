@@ -576,7 +576,8 @@ class CoreRulesTest {
         val reset = e.factoryReset(migrated, now)!!
         assertTrue(e.unlocked(reset, "mall"))
         val syncLevel = e.rules.syncLevel
-        val synced = e.sync(reset.copy(level = syncLevel, runEarned = e.rules.levelP(syncLevel)), now)!!
+        val synced = e.sync(reset.copy(level = syncLevel, runEarned = e.rules.levelP(syncLevel),
+            backup = reset.backup.copy(resets = e.rules.syncMinResets)), now)!!
         val reloaded = SaveCodec.decode(SaveCodec.encode(synced))
         assertEquals(60, reloaded.backup.legacyAppUnlockLevel)
         assertFalse(e.unlocked(e.newGame(now, 21).copy(level = 60), "mall"))
@@ -750,7 +751,8 @@ class CoreRulesTest {
         val after = e.factoryReset(s, 1)!!
         assertEquals(1, after.account.stars("memo"))
         assertEquals(s.account.credits, after.account.credits)
-        val synced = e.sync(after.copy(level = e.rules.syncLevel, runEarned = e.rules.levelP(e.rules.syncLevel)), 2)!!
+        val synced = e.sync(after.copy(level = e.rules.syncLevel, runEarned = e.rules.levelP(e.rules.syncLevel),
+            backup = after.backup.copy(resets = e.rules.syncMinResets)), 2)!!
         assertEquals(1, synced.account.stars("memo"))
     }
 

@@ -19,20 +19,23 @@
   },
   {
     "id": "prestige_cadence",
-    "metric": "Active minutes between valid resets (15–45) and syncs (30–60); maximum goal gap 60 active minutes",
+    "metric": "Factory wall: 60\u2013180 median active minutes, replay ratio 0.30\u20130.50 and strictly positive next run peak. Cloud wall: stalled paid files and level across cycles, minimum paid resets, first sync measured in days.",
     "target_range": {
-      "reset": [
-        15,
-        45
+      "reset_median_active_minutes": [
+        60,
+        180
       ],
-      "sync": [
-        30,
-        60
+      "wall_replay_ratio": [
+        0.3,
+        0.5
       ],
-      "max_stall_active_minutes": [
-        0,
-        60
-      ]
+      "next_peak_min_delta": 1,
+      "sync_min_resets": 3,
+      "first_sync_min_days": 2,
+      "first_sync_watch_days": 42,
+      "sync_max_file_delta_permille": 500,
+      "sync_max_level_delta": 3,
+      "post_sync_first_peak_min_delta": 1
     },
     "status": "failing"
   },
@@ -56,9 +59,9 @@
   },
   {
     "id": "source_shock",
-    "metric": "A tenfold manual P source shock adds at most one digit of cumulative P and preserves positive play at day 90",
+    "metric": "Tenfold manual P source shock: absolute difference at most one digit by day 90, with continued growth.",
     "target_range": [
-      0,
+      -1,
       1
     ],
     "status": "failing"

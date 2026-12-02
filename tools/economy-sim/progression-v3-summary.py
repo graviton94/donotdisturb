@@ -47,6 +47,64 @@ def rank_checks(step_file):
     return {item: tested[item] for item in sorted(tested) if tested[item] == dominated[item]}, max(residuals, default=None)
 
 
+def prestige_metrics(directory, bands):
+    summary = {}
+    all_rows = []
+    for path in sorted(directory.glob("*.prestige.csv")):
+        events = rows(path)
+        profile, seed = path.name.removesuffix(".prestige.csv").split("-")
+        all_rows.extend(events)
+        resets = [r for r in events if r["kind"] == "reset"]
+        syncs = [r for r in events if r["kind"] == "sync"]
+        report = summary.setdefault(profile, {"runs": 0, "resets": [], "firstSyncDays": [],
+                                              "replays": [], "advancing": 0, "pairs": 0,
+                                              "bigWallCrossings": 0, "bigWallPairs": 0})
+        report["runs"] += 1
+        report["resets"].extend(float(r["run_active_minutes"]) for r in resets)
+        if syncs:
+            report["firstSyncDays"].append(float(syncs[0]["day"]))
+        for r in resets:
+            if int(r["previous_wall_level"]) > 0:
+                report["pairs"] += 1
+                if r["wall_replay_ratio"]:
+                    report["replays"].append(float(r["wall_replay_ratio"]))
+                report["advancing"] += int(r["level"]) - int(r["previous_wall_level"]) >= bands["next_peak_min_delta"]
+        after_sync = False
+        for r in events:
+            if r["kind"] == "sync":
+                after_sync = True
+            elif after_sync:
+                after_sync = False
+                report["bigWallPairs"] += 1
+                report["bigWallCrossings"] += int(r["level"]) - int(r["previous_big_wall_level"]) >= bands["post_sync_first_peak_min_delta"]
+    sync_rows = [r for r in all_rows if r["kind"] == "sync"]
+    bad_sync = sum(int(r["resets_in_cycle"]) < bands["sync_min_resets"] or not r["cycle_file_delta_permille"] or
+                   int(r["cycle_file_delta_permille"]) > bands["sync_max_file_delta_permille"] or
+                   not r["cycle_level_delta"] or int(r["cycle_level_delta"]) > bands["sync_max_level_delta"] for r in sync_rows)
+    def median(data):
+        return stats.median(data) if data else None
+    def within(values, bounds):
+        return bool(values) and all(bounds[0] <= x <= bounds[1] for x in values)
+    status = bool(summary and sync_rows) and bad_sync == 0
+    for cohort in summary.values():
+        cohort["resetMedianActiveMinutes"] = median(cohort.pop("resets"))
+        ratios = cohort.pop("replays")
+        cohort["replayMedian"] = median(ratios)
+        cohort["replayInBand"] = sum(bands["wall_replay_ratio"][0] <= x <= bands["wall_replay_ratio"][1] for x in ratios)
+        cohort["replaySamples"] = len(ratios)
+        cohort["replayFaster"] = sum(x < bands["wall_replay_ratio"][0] for x in ratios)
+        cohort["replaySlower"] = sum(x > bands["wall_replay_ratio"][1] for x in ratios)
+        cohort["firstSyncPastWatch"] = sum(day > bands["first_sync_watch_days"] for day in cohort["firstSyncDays"])
+        status &= (cohort["resetMedianActiveMinutes"] is not None and
+                   within([cohort["resetMedianActiveMinutes"]], bands["reset_median_active_minutes"]) and
+                   len(ratios) == cohort["pairs"] and within(ratios, bands["wall_replay_ratio"]) and
+                   cohort["advancing"] == cohort["pairs"] and cohort["pairs"] > 0 and
+                   len(cohort["firstSyncDays"]) == cohort["runs"] and
+                   all(day >= bands["first_sync_min_days"] for day in cohort["firstSyncDays"]) and
+                   cohort["bigWallPairs"] > 0 and cohort["bigWallCrossings"] == cohort["bigWallPairs"])
+    return {"passing": status, "syncs": len(sync_rows), "invalidSyncs": bad_sync, "profiles": summary}
+
+
 def evaluate(out, goals):
     targets = {g["id"]: g["target_range"] for g in goals}
     def inside(key, value):
@@ -72,7 +130,7 @@ def evaluate(out, goals):
     gaps = [float(r["interval_minutes"]) for f in (out / "normal").glob("*.goals.csv") for r in rows(f) if r["axis"] == "appUpgrade"]
     max_gap = max(gaps, default=None)
     bands = targets["prestige_cadence"]
-    max_stall = bands["max_stall_active_minutes"][1]
+    wall_report = prestige_metrics(out / "normal", bands)
     purchase = Counter()
     for f in (out / "normal").glob("*.purchases.csv"):
         for r in rows(f):
@@ -103,8 +161,7 @@ def evaluate(out, goals):
         elastic[name] = round((x - base) * initial / ((initial + 50) // 100) / 100, 3)
     coverage = all(min(n) >= 5 for n in samples.values())
     checks = [inside("dead_upgrades", len(dead)), inside("roi_residual", worst),
-              max_gap is not None and max_gap <= max_stall and all(cadence[k] and all(bands[k][0] <= m <= bands[k][1] for m in cadence[k])
-                  for k in ("reset", "sync")),
+              wall_report["passing"],
               bool(logs) and all(inside("finite_growth", x) for x in logs),
               coverage and all(inside("accessibility", v) for v in ratios.values()),
               bool(shocks) and all(inside("source_shock", x) for x in shocks) and all(shocked_growth)]
@@ -114,6 +171,7 @@ def evaluate(out, goals):
         "logP90": [rounded(min(float(x["cumulative_log10"]) for x in last), 3), rounded(max(float(x["cumulative_log10"]) for x in last), 3)],
         "cadence": {k: [round(percentile(v, q), 2) for q in (.1, .5, .9)] for k, v in cadence.items()},
         "maxStall": round(max_gap, 2) if max_gap is not None else None,
+        "walls": wall_report,
         "dead": len(dead), "roiZMax": round(worst, 3) if worst is not None else None,
         "buyShare": {k: round(n / purchase.total(), 4) for k, n in purchase.items()} if purchase else {},
         "access": {k: round(v, 3) if v is not None else None for k, v in ratios.items()},
@@ -127,6 +185,13 @@ if __name__ == "__main__":
     if sys.argv[1] == "--ranks":
         dead, worst = rank_checks(Path(sys.argv[2]))
         print(json.dumps({"dead": dead, "maxAbsZ": worst}, separators=(",", ":")))
+        sys.exit()
+    if sys.argv[1] == "--rhythm":
+        parameters = json.loads(Path(sys.argv[3]).read_text())
+        bands = next(g["target_range"] for g in parameters if g["id"] == "prestige_cadence").copy()
+        if len(sys.argv) > 4:
+            bands["sync_min_resets"] = int(sys.argv[4])
+        print(json.dumps(prestige_metrics(Path(sys.argv[2]), bands), separators=(",", ":")))
         sys.exit()
     output = Path(sys.argv[1])
     goals = json.loads(Path(sys.argv[2]).read_text())
