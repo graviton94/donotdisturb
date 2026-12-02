@@ -48,8 +48,12 @@ object GrowthProgress {
             it.copy(growthEpochDay = it.installDay.takeIf { day -> day >= 0 } ?: dayOf(now))
         }
 
-    fun active(s: GameState, now: Long): Boolean =
-        s.account.growthEpochDay >= 0 && dayOf(now) - s.account.growthEpochDay >= LEGACY_DAYS
+    fun active(s: GameState, now: Long, rules: RuleSet? = null): Boolean {
+        if (s.account.growthEpochDay < 0) return false
+        if (dayOf(now) - s.account.growthEpochDay >= LEGACY_DAYS) return true
+        return rules?.progressionV3 == true && rules.v3GrowthUnlockLevel > 0 && s.backup.cloud.syncs > 0 &&
+            maxOf(s.level, s.backup.bestLevel) >= rules.v3GrowthUnlockLevel
+    }
 
     private fun stat(s: GameState, k: Stat) = s.account.stats[k.name] ?: 0L
 
@@ -79,7 +83,7 @@ object GrowthProgress {
     }
 
     fun claimAchievement(shop: Shop, s: GameState, a: Achievement, now: Long): GameState? {
-        if (!active(s, now)) return null
+        if (!active(s, now, shop.rules)) return null
         val next = achievement(s, a)
         if (next.rank == 0 || next.progress < next.nextGoal) return null
         val paid = shop.grantP(s, IncomeRewards.amount(s, ACHIEVEMENT_MINUTES), shop.rules.adLevelCap)
@@ -104,10 +108,10 @@ object GrowthProgress {
         return GoalPeriod(key, mapOf(Stat.Swipes.name to 60 * n, Stat.Bursts.name to 55 * n, Stat.Upgrades.name to 12 * n))
     }
 
-    fun lockPeriodAtEntry(s: GameState, now: Long): GameState = rollPeriods(s, now)
+    fun lockPeriodAtEntry(s: GameState, now: Long, rules: RuleSet? = null): GameState = rollPeriods(s, now, rules)
 
-    internal fun rollPeriods(s: GameState, now: Long): GameState {
-        if (!active(s, now)) return s
+    internal fun rollPeriods(s: GameState, now: Long, rules: RuleSet? = null): GameState {
+        if (!active(s, now, rules)) return s
         val daily = period(s, now, false)
         val weekly = period(s, now, true)
         if (daily === s.account.dailyGoals && weekly === s.account.weeklyGoals) return s
@@ -115,7 +119,7 @@ object GrowthProgress {
     }
 
     fun claimMission(shop: Shop, s: GameState, now: Long, weekly: Boolean): GameState? {
-        if (!active(s, now)) return null
+        if (!active(s, now, shop.rules)) return null
         val period = period(s, now, weekly)
         if (period.claimed || period.goals.any { (k, goal) -> (period.progress[k] ?: 0) < goal }) return null
         val paid = shop.grantP(s, IncomeRewards.amount(s, if (weekly) WEEKLY_MINUTES else DAILY_MINUTES), shop.rules.adLevelCap)

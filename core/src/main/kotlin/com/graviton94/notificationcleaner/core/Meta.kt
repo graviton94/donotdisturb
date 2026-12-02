@@ -71,7 +71,7 @@ class Meta(private val engine: Engine) {
 
     private fun bump(s: GameState, now: Long, adds: Map<Stat, Long>, maxes: Map<Stat, Long> = emptyMap()): GameState {
         val today = dayOf(now)
-        var next = GrowthProgress.rollPeriods(s, now).withAccount { a ->
+        var next = GrowthProgress.rollPeriods(s, now, engine.rules).withAccount { a ->
             val stats = a.stats.toMutableMap()
             adds.forEach { (k, v) -> if (v != 0L) stats.merge(k.name, v, { total, value -> if (Long.MAX_VALUE - total < value) Long.MAX_VALUE else total + value }) }
             maxes.forEach { (k, v) -> stats[k.name] = maxOf(stats[k.name] ?: 0L, v) }
@@ -80,8 +80,8 @@ class Meta(private val engine: Engine) {
             maxes.forEach { (k, v) -> prog[k.name] = maxOf(prog[k.name] ?: 0L, v) }
             with(GrowthProgress) {
                 a.copy(stats = stats, missionProgress = prog, missionProgressDay = today,
-                    dailyGoals = a.dailyGoals?.takeIf { active(s, now) }?.add(adds) ?: a.dailyGoals,
-                    weeklyGoals = a.weeklyGoals?.takeIf { active(s, now) }?.add(adds) ?: a.weeklyGoals)
+                    dailyGoals = a.dailyGoals?.takeIf { active(s, now, engine.rules) }?.add(adds) ?: a.dailyGoals,
+                    weeklyGoals = a.weeklyGoals?.takeIf { active(s, now, engine.rules) }?.add(adds) ?: a.weeklyGoals)
             }
         }
         next = GrowthProgress.keepStatOverflow(s, next, Achievement.Spam1000, Stat.SpamCleared, adds[Stat.SpamCleared] ?: 0)

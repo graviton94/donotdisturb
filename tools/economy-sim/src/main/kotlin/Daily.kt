@@ -38,6 +38,14 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "warpMinutes" -> r.copy(warpMinutes = v.toInt())
             "growthReservePermille" -> r.copy(growthReservePermille = v.toInt())
             "progressionV3" -> r.copy(progressionV3 = v.toBooleanStrict())
+            "v3ShopPowerSoftcapDigits" -> r.copy(v3ShopPowerSoftcapDigits = v.toInt())
+            "v3ShopPowerSyncRampPermille" -> r.copy(v3ShopPowerSyncRampPermille = v.toInt())
+            "v3GrowthUnlockLevel" -> r.copy(v3GrowthUnlockLevel = v.toInt())
+            "v3LongUnlockLevel" -> r.copy(v3LongUnlockLevel = v.toInt())
+            "v3ShopPowerTailPermille" -> r.copy(v3ShopPowerTailPermille = v.toInt())
+            "v3RepeatGbBase" -> r.copy(v3RepeatGbBase = v.toLong())
+            "v3AppCurve" -> r.copy(v3AppCurve = v.toBooleanStrict())
+            "v3AppSlopePermille" -> r.copy(v3AppSlopePermille = v.toInt())
             "v3SyncMinutes" -> r.copy(v3SyncMinutes = v.toInt())
             "v3BackupAlphaPermille" -> r.copy(v3BackupAlphaPermille = v.toInt())
             "v3GbAlphaPermille" -> r.copy(v3GbAlphaPermille = v.toInt())
@@ -283,7 +291,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
         }
         for (session in 0 until plan.sessions) {
             val begin = START + day * DAY + session * gap
-            if (screenOnly) s = GrowthProgress.lockPeriodAtEntry(s, begin)
+            if (screenOnly) s = GrowthProgress.lockPeriodAtEntry(s, begin, engine.rules)
             if (t < begin) {
                 val settlement = engine.settleOfflineWithBonus(s, begin - t, begin)
                 val back = settlement.state
@@ -423,7 +431,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 if (claimed !== s) audit?.screenAction("claimMissions")
                 s = claimed
             }
-            if (screenOnly && GrowthProgress.active(s, t)) {
+            if (screenOnly && GrowthProgress.active(s, t, engine.rules)) {
                 val before = s
                 s = GrowthProgress.claimMission(shop, s, t, false) ?: s
                 s = GrowthProgress.claimMission(shop, s, t, true) ?: s

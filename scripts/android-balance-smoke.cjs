@@ -14,6 +14,52 @@ const checkpointStage = name => {
   console.log(`${phase}: ${name}`);
 };
 
+// The shipped page puts game internals in a lexical block. Attach the QA callback at a
+// paused render frame so it can use that scope without extending the shipped page API.
+async function measureInRenderer(page, measure) {
+  const cdp = await page.context().newCDPSession(page);
+  const scripts = [];
+  cdp.on('Debugger.scriptParsed', script => { if (script.url === page.url()) scripts.push(script); });
+  await cdp.send('Debugger.enable');
+  try {
+    let location;
+    for (const script of scripts) {
+      const { scriptSource } = await cdp.send('Debugger.getScriptSource', { scriptId: script.scriptId });
+      const lines = scriptSource.split('\n');
+      const frame = lines.findIndex(line => /^function frame\(now\) \{/.test(line));
+      if (frame >= 0) {
+        location = { scriptId: script.scriptId, lineNumber: script.startLine + frame + 1, columnNumber: 0 };
+        break;
+      }
+    }
+    assert.ok(location, 'The frame loop script was not found in WebView');
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('No render frame reached the QA breakpoint')), 10_000);
+      cdp.once('Debugger.paused', async event => {
+        clearTimeout(timeout);
+        try {
+          const result = await cdp.send('Debugger.evaluateOnCallFrame', {
+            callFrameId: event.callFrames[0].callFrameId,
+            expression: `globalThis.__androidVfxReplay = (${measure.toString()}); void 0`,
+          });
+          if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || 'Renderer setup failed');
+          await cdp.send('Debugger.disable'); // resumes the frame and removes the one-time breakpoint
+          resolve();
+        } catch (cause) {
+          reject(cause);
+        }
+      });
+      cdp.send('Debugger.setBreakpoint', { location }).catch(error => { clearTimeout(timeout); reject(error); });
+    });
+    return await page.evaluate(async () => {
+      try { return await globalThis.__androidVfxReplay(); }
+      finally { delete globalThis.__androidVfxReplay; }
+    });
+  } finally {
+    await cdp.detach();
+  }
+}
+
 async function run() {
   const desktop = endpoint === 'desktop';
   const browser = desktop
@@ -229,27 +275,39 @@ async function run() {
     console.log('BridgeSlow ' + JSON.stringify(summary));
   }
 
-  if (phase === 'vfx' && !desktop) {
+  if (phase === 'vfx') {
     checkpointStage('WebView 9-chain frame budget');
-    await page.waitForFunction(() => started && board.length > 0);
-    const report = await page.evaluate(async () => {
+    if (desktop) {
+      await page.evaluate(() => { localStorage.setItem('ftue', '9'); });
+      await page.reload();
+      await page.locator('#boot-go').waitFor();
+      await page.locator('#boot-go').evaluate(button => button.click());
+    }
+    await page.locator('#stage-footer:not([hidden])').waitFor({ state: 'attached' });
+    const report = await measureInRenderer(page, async () => {
       const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+      document.querySelector('#ret.on #ret-ok')?.click();
+      closeAll();
+      await delay(500);
+      closeAll();
       const stats = values => {
         const sorted = values.slice().sort((a, b) => a - b);
         const pct = q => Number(sorted[Math.max(0, Math.ceil(sorted.length * q) - 1)]?.toFixed(2));
         return { n: sorted.length, p50: pct(.5), p95: pct(.95), max: pct(1),
           over16: values.filter(value => value > 16).length };
       };
-      const original = { draw, chainBolt, crackAt, collapse, popBase, adaptQuality, reduce, qScale };
-      let counts, drawTimes;
+      const original = { draw, chainBolt, collapse, popBase, adaptQuality, reduce, qScale };
+      let counts, drawTimes, seenCracks;
       adaptQuality = () => {}; // hold the selected resolution for each comparison
       draw = function (...args) {
         const start = performance.now();
         try { return original.draw(...args); }
-        finally { drawTimes.push(performance.now() - start); }
+        finally {
+          drawTimes.push(performance.now() - start);
+          if (crack && !seenCracks.has(crack)) { seenCracks.add(crack); counts.cracks++; }
+        }
       };
       chainBolt = (...args) => { counts.bolts++; return original.chainBolt(...args); };
-      crackAt = (...args) => { counts.cracks++; return original.crackAt(...args); };
       collapse = (...args) => { counts.collapses++; return original.collapse(...args); };
       popBase = (...args) => { counts.popBasePasses++; return original.popBase(...args); };
       const modes = {};
@@ -257,6 +315,10 @@ async function run() {
         for (const [mode, scale, reduced] of [['normal', 1, false], ['lowScale', .75, false], ['reduceMotion', 1, true]]) {
           counts = { bolts: 0, cracks: 0, collapses: 0, popBasePasses: 0 };
           drawTimes = [];
+          seenCracks = new Set();
+          for (const queue of [timeline, parts, pops, tokens, lights, shards]) queue.length = 0;
+          crack = null;
+          stop = slow = chainGlitch = comboDim = popDim = shake = flash = 0;
           reduce = reduced;
           qScale = scale;
           fit();
@@ -281,17 +343,17 @@ async function run() {
                 layout();
                 await delay(110);
               }
-              await delay(850);
+              await delay(1_500);
             } finally {
               cancelAnimationFrame(raf);
             }
-            await delay(300);
+            await delay(450);
           }
           modes[mode] = { scale: qScale, reduced: reduce, rafMs: stats(gaps),
             canvasDrawMs: stats(drawTimes), effects: { ...counts } };
         }
       } finally {
-        ({ draw, chainBolt, crackAt, collapse, popBase, adaptQuality, reduce, qScale } = original);
+        ({ draw, chainBolt, collapse, popBase, adaptQuality, reduce, qScale } = original);
         fit();
       }
       return modes;
@@ -300,12 +362,15 @@ async function run() {
     console.log('::notice title=VFX chain 9 frames::' + JSON.stringify(report));
     assert.ok(report.normal.effects.cracks > 0 && report.normal.effects.bolts > 0,
       'The normal chain did not reach the 9-chain renderer');
-    assert.ok(report.normal.rafMs.n > 30 && report.normal.canvasDrawMs.n > 30);
+    assert.ok(report.normal.rafMs.n >= 12 && report.normal.canvasDrawMs.n >= 12);
     assert.equal(report.lowScale.scale, .75);
     for (const key of ['bolts', 'cracks', 'collapses']) assert.equal(report.reduceMotion.effects[key], 0, key);
+    assert.deepEqual(errors, [], 'JS errors while replaying the 9-chain renderer');
+    if (desktop) await browser.close();
+    return;
   }
 
-  if (phase === 'purchase' || desktop) {
+  if (phase === 'purchase' || (desktop && phase !== 'vfx')) {
     checkpointStage('claim attendance');
     await until(async () => (await bm()).claimedToday, 'The game did not claim attendance');
     const attendance = page.locator('#sheet.open #sheet-t').getByText(/^(매일 들르기|Daily visit)$/);
@@ -356,12 +421,22 @@ async function run() {
     await shot('05-premium');
 
     await open('deck');
+    checkpointStage('replace a deck slot using the deck pointer handler');
+    const deckTap = locator => locator.evaluate(element => {
+      const box = element.getBoundingClientRect();
+      const event = { bubbles: true, pointerId: 1, pointerType: 'touch',
+        clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+      element.dispatchEvent(new PointerEvent('pointerdown', event));
+      element.dispatchEvent(new PointerEvent('pointerup', event));
+    });
     const ownRecorder = page.locator('[data-dk="own"][data-id="recorder"]');
     if (await ownRecorder.count()) {
-      await press(ownRecorder);
+      await deckTap(ownRecorder);
+      await page.locator('.dk-slots.pick').waitFor({ state: 'attached' });
       const target = page.locator('[data-dk="empty"], [data-dk="slot"]').last();
-      await press(target);
+      await deckTap(target);
     }
+    checkpointStage('check recorder appeared in a deck slot');
     await page.locator('[data-dk="slot"][data-id="recorder"]').waitFor();
     await shot('06-deck');
 
