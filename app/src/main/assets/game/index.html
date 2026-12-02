@@ -2794,7 +2794,8 @@ function popBurst(d, x, y, k) {
   if (k >= 4) { spawn('RING', x, y, 0, 0, .45, col, 90 + kk * 12); if (!reduce) chainGlitch = Math.max(chainGlitch, .22 + kk * .035); }
   if (k >= 6 && !reduce) { tex('shock-dust', x, y, R * 3, deepCol(col), .5, { grow: .7, amax: .45 }); tex('crack-small', x + (rnd() - .5) * 60, y + (rnd() - .5) * 40, 120 + kk * 6, WHITE, 1, { hold: 6, grow: .05 }); }
   if (k >= 6 && !reduce) { for (const side of [-1, 1]) after(.04 + rnd() * .07, () => { const rx = 195 + side * (70 + rnd() * 90), ry = y + (rnd() - .5) * 160; pop(rx, ry, R * .6, col, .5); ripple(rx, ry, .012); chainBolt(x, y, rx, ry, col, .7, .22); }); collapse(.12 + (kk - 6) * .05); }
-  if (k >= 9) { after(.06, () => { pop(195, y + CH / 2, 90, GOLDC, .8); tex('speed-burst', 195, y + CH / 2, 480, deepCol(GOLDC), .45, { grow: .5, hold: 3, amax: .35 }); tex('impact-flash', x, y, 200, WHITE, .2, { grow: .3, amax: .5 }); if (!reduce) { crackAt(x, y, .5 + Math.min(kk - 9, 3) * .1); collapse(.7); chainGlitch = .8; tex('crack-big', x, y, 420, WHITE, 1.4, { hold: 8, grow: .03 }); tex('crack-line', 195, H * .45, 560, WHITE, 1.4, { hold: 8, grow: .02, rot: -.5 + rnd() }); } }); }
+  if (k >= 9 && !reduce) { crackAt(x, y, .5 + Math.min(kk - 9, 3) * .1); collapse(.7); }   // the glass cracks on the hit itself, not a beat later
+  if (k >= 9) { after(.06, () => { pop(195, y + CH / 2, 90, GOLDC, .8); tex('speed-burst', 195, y + CH / 2, 480, deepCol(GOLDC), .45, { grow: .5, hold: 3, amax: .35 }); tex('impact-flash', x, y, 200, WHITE, .2, { grow: .3, amax: .5 }); if (!reduce) { chainGlitch = .8; tex('crack-big', x, y, 420, WHITE, 1.4, { hold: 8, grow: .03 }); tex('crack-line', 195, H * .45, 560, WHITE, 1.4, { hold: 8, grow: .02, rot: -.5 + rnd() }); } }); }
 }
 function burstRow(b, k, quiet) {
   skinDebris(b, k); cb19Burst(b.row, k);
