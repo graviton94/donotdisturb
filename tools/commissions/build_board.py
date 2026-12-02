@@ -86,8 +86,7 @@ pre{{white-space:pre-wrap;background:var(--code);border-radius:12px;padding:12px
 <h1>에셋 발주 보드</h1>
 <p class="lead">대기 중인 발주 {len(d["pending"])}장 · 요소 {total}개. 한 프롬프트 = <b>시트 한 장</b>(요소를 격자 칸에 정위치). "프롬프트 복사"는 공통 사양까지 한 번에 복사합니다. 시트를 대화에 올리면 칸별로 잘라 반입하고 이 목록에서 지웁니다.</p>
 {cards}
-<h2 style="margin-top:28px">반입 완료</h2>
-<ul class="done">{done}</ul>
+<p class="meta">완료 {len(d["delivered"])}건은 목록에서 뺐습니다(기록은 commissions.json).</p>
 </main><div class="toast" role="status" aria-live="polite"></div>
 <script>
 {{

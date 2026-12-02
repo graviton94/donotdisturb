@@ -1,218 +1,6 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [
-  {
-   "id": "title-bg",
-   "title": "타이틀·로딩 배경 일러스트 (세로)",
-   "priority": 1,
-   "cols": 1,
-   "rows": 1,
-   "cell": [
-    1080,
-    1920
-   ],
-   "dest": "docs/design/title/bg.webp",
-   "spec": "Bright, punchy casual mobile game illustration that matches a sticker-style UI: thick dark ink outlines #1A0E06, chunky bevelled shapes, warm saturated colours (orange #FF8A2A, gold #FFD23F, hot pink #FF4FA0, electric blue #3867F0), light from the top left, clean cel shading, no photo realism, no noise. Theme: a smartphone being flooded with notifications in a funny, satisfying way. Do not copy real app logos or brands.",
-   "intro": "Full-bleed portrait background for the title and loading screen (1080x1920, NOT transparent). Composition: a giant cartoon smartphone seen from slightly below, its screen bursting with dozens of colourful notification bubbles and app-icon-like tiles that fly outward and pop into sparkles; warm orange-to-gold sunburst sky behind it. Keep the top 40% calmer and darker in the centre (the game logo sits there) and the bottom 25% simple (a start button sits there); the action happens in the middle band and the edges. No text, letters, numbers or logos anywhere.",
-   "rules": "ONE image only, exactly 1080x1920 portrait, full-bleed, opaque background. No text, no watermark, no border, no UI elements.",
-   "items": [
-    {
-     "id": "bg",
-     "note": "세로 키아트 1080×1920, 위 40%·아래 25%는 비워 둠",
-     "out": 1080,
-     "desc": "the title key art described above"
-    }
-   ]
-  },
-  {
-   "id": "title-logo",
-   "title": "게임 로고 · 영어 / 한국어 (글자 있음)",
-   "priority": 1,
-   "cols": 1,
-   "rows": 2,
-   "cell": [
-    1600,
-    700
-   ],
-   "dest": "docs/design/title/logo-en.webp, logo-ko.webp",
-   "spec": "Game logo wordmark in the same sticker style as the game UI: very bold rounded display lettering, golden yellow fill #FFE34D to #FFB020, thick dark brown outline #2A0F04, a hard drop shadow in the same brown straight below, small glossy highlight on the top left of each letter, slight playful tilt and bounce between letters. A small notification bell with a red badge dot sits on the exclamation mark. Lettering IS required here and must be spelled exactly as given.",
-   "intro": "Two logo versions on one sheet, each centred in its cell, transparent background.",
-   "rules": "ONE image only: 1 column x 2 rows, each cell 1600x700, whole sheet 1600x1400. Each logo centred in its cell with at least 8% empty margin, nothing crossing cell borders. Transparent background; if impossible, flat solid #FF00FF outside the letters. Spell the words exactly; no other text, no tagline, no watermark.",
-   "items": [
-    {
-     "id": "logo-en",
-     "note": "영어: Do Not Disturb!",
-     "out": 1600,
-     "desc": "the English logo reading exactly \"Do Not Disturb!\" on two lines (\"Do Not\" small above, \"Disturb!\" big below)"
-    },
-    {
-     "id": "logo-ko",
-     "note": "한국어: 방해 금지!",
-     "out": 1600,
-     "desc": "the Korean logo reading exactly \"방해 금지!\" (Hangul, one line, heavy rounded Korean display lettering, same colours and outline as the English one)"
-    }
-   ]
-  },
-  {
-   "id": "title-stickers",
-   "title": "로딩·온보딩 마스코트와 꾸밈 스티커 6종",
-   "priority": 1,
-   "cols": 3,
-   "rows": 2,
-   "cell": [
-    512,
-    512
-   ],
-   "dest": "docs/design/title/<id>.webp",
-   "intro": "Mascot and decoration stickers for the loading screen, title screen and the first-run guide.",
-   "items": [
-    {
-     "id": "mascot",
-     "note": "마스코트: 알림에 시달리는 폰 (로딩·가이드 첫 카드)",
-     "out": 512,
-     "desc": "MASCOT: a cute chubby smartphone character with big round eyes and tiny arms, sweating comically while three notification bubbles stack on its head; friendly, slightly panicked smile. Body graphite #2A2D35 with a glowing screen #8CC4FF"
-    },
-    {
-     "id": "mascot-cheer",
-     "note": "마스코트 환호 (가이드 완료)",
-     "out": 512,
-     "desc": "MASCOT CHEER: the same phone character jumping with both arms up, eyes closed happily, confetti and a gold star around it"
-    },
-    {
-     "id": "bubble-chat",
-     "note": "꾸밈: 말풍선 알림",
-     "out": 512,
-     "desc": "a chunky yellow chat-bubble notification with a small red badge dot, tilted 10 degrees, no text"
-    },
-    {
-     "id": "bubble-bell",
-     "note": "꾸밈: 종 알림",
-     "out": 512,
-     "desc": "a ringing gold notification bell with motion arcs and a red badge dot"
-    },
-    {
-     "id": "bubble-mail",
-     "note": "꾸밈: 메일 알림",
-     "out": 512,
-     "desc": "a puffy blue envelope with a red badge dot and a tiny sparkle"
-    },
-    {
-     "id": "bubble-pop",
-     "note": "꾸밈: 팡 터짐",
-     "out": 512,
-     "desc": "a pink-orange comic burst star (explosion shape) with small flying sparks, no text"
-    }
-   ]
-  },
-  {
-   "id": "v2-hud",
-   "title": "v2 HUD 아이콘: 조각 재화·피버 번개·덱 파워",
-   "priority": 1,
-   "cols": 4,
-   "rows": 1,
-   "cell": [
-    512,
-    512
-   ],
-   "dest": "docs/design/ui-assets/v2-hud/",
-   "intro": "Four HUD icons for a casual phone-notification merge game, drawn in the shared sticker style. They sit next to numbers in small capsules (24-32 px on screen), so silhouettes must read instantly.",
-   "items": [
-    {
-     "id": "piece",
-     "note": "조각 재화(교환소). 보라 보석 조각",
-     "out": 512,
-     "desc": "a faceted purple gem shard (currency for a cosmetics exchange), light violet #C9A2FF top to deep violet #7B4DFF bottom, one sharp sparkle"
-    },
-    {
-     "id": "fever-frame",
-     "note": "피버 번개 빈 틀(안은 투명, 코드가 물결로 채움)",
-     "out": 512,
-     "desc": "a bold lightning bolt drawn ONLY as a thick ink outline with a thin inner glass rim; the inside of the bolt is completely EMPTY and transparent (code fills it with liquid)"
-    },
-    {
-     "id": "fever-full",
-     "note": "피버 번개 가득 찬 상태",
-     "out": 512,
-     "desc": "the exact same lightning bolt silhouette and outline as cell 2, now fully filled with hot glowing energy: yellow #FFE27A top to orange #FF6B3D bottom, bright highlight"
-    },
-    {
-     "id": "deck-power",
-     "note": "덱 파워(전투력처럼 쓰는 수치)",
-     "out": 512,
-     "desc": "a sturdy rounded shield with a small lightning bolt on its face, gold rim #FFD23F, blue body #3867F0 to #1E3FA8"
-    }
-   ]
-  },
-  {
-   "id": "v2-synergy",
-   "title": "v2 시너지 아이콘 9종 (권역 4 · 기능 5)",
-   "priority": 2,
-   "cols": 3,
-   "rows": 3,
-   "cell": [
-    512,
-    512
-   ],
-   "dest": "docs/design/ui-assets/v2-synergy/",
-   "intro": "Nine small badge icons for deck synergies, shown at 20-28 px inside coloured capsules on deck slots and synergy chips. Each is a simple symbol on a round badge in the listed colour; all nine share the same badge shape, size, outline and lighting.",
-   "items": [
-    {
-     "id": "asia",
-     "note": "권역: 아시아권",
-     "out": 512,
-     "desc": "round red #FF5A4A badge with a pagoda-roof symbol"
-    },
-    {
-     "id": "southeast-asia",
-     "note": "권역: 동남아권",
-     "out": 512,
-     "desc": "round teal #12A1A1 badge with a palm tree symbol"
-    },
-    {
-     "id": "west",
-     "note": "권역: 서양권",
-     "out": 512,
-     "desc": "round blue #3A7BFF badge with a classic column-and-arch symbol"
-    },
-    {
-     "id": "global",
-     "note": "권역: 글로벌",
-     "out": 512,
-     "desc": "round indigo #5B5BF0 badge with a simple globe with meridians"
-    },
-    {
-     "id": "social",
-     "note": "기능: 소통",
-     "out": 512,
-     "desc": "round green #22A86B badge with two overlapping speech bubbles"
-    },
-    {
-     "id": "work",
-     "note": "기능: 업무",
-     "out": 512,
-     "desc": "round slate #5C6B80 badge with a briefcase"
-    },
-    {
-     "id": "daily",
-     "note": "기능: 생활",
-     "out": 512,
-     "desc": "round orange #FF9F1C badge with a little house"
-    },
-    {
-     "id": "media",
-     "note": "기능: 미디어",
-     "out": 512,
-     "desc": "round magenta #E0408C badge with a play triangle"
-    },
-    {
-     "id": "money",
-     "note": "기능: 금융",
-     "out": 512,
-     "desc": "round gold #FFC233 badge with a stack of coins"
-    }
-   ]
-  }
- ],
+ "pending": [],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
@@ -277,6 +65,26 @@
    "id": "ui-frames-2",
    "date": "11-28",
    "title": "UI 틀 보완 2종 (모서리 띠·리본 v2) · 외부 납품이 규격 미달이라 직접 제작"
+  },
+  {
+   "title": "타이틀·로딩 배경 일러스트 (세로)",
+   "date": "12-02"
+  },
+  {
+   "title": "게임 로고 · 영어 / 한국어 (글자 있음)",
+   "date": "12-02"
+  },
+  {
+   "title": "로딩·온보딩 마스코트와 꾸밈 스티커 6종",
+   "date": "12-02"
+  },
+  {
+   "title": "v2 HUD 아이콘: 조각 재화·피버 번개·덱 파워",
+   "date": "12-02"
+  },
+  {
+   "title": "v2 시너지 아이콘 9종 (권역 4 · 기능 5)",
+   "date": "12-02"
   }
  ],
  "sheetRules": "ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, outline weight and lighting for all items. Transparent background; if transparency is impossible, fill everything outside the items with flat solid #FF00FF magenta. No grid lines, no cell borders, no labels, no numbers, no text anywhere.",
@@ -611,6 +419,217 @@
       512
      ],
      "desc": "a small rocket lifting off with a blue document file and green data gems trailing behind"
+    }
+   ]
+  },
+  {
+   "id": "title-bg",
+   "title": "타이틀·로딩 배경 일러스트 (세로)",
+   "priority": 1,
+   "cols": 1,
+   "rows": 1,
+   "cell": [
+    1080,
+    1920
+   ],
+   "dest": "docs/design/title/bg.webp",
+   "spec": "Bright, punchy casual mobile game illustration that matches a sticker-style UI: thick dark ink outlines #1A0E06, chunky bevelled shapes, warm saturated colours (orange #FF8A2A, gold #FFD23F, hot pink #FF4FA0, electric blue #3867F0), light from the top left, clean cel shading, no photo realism, no noise. Theme: a smartphone being flooded with notifications in a funny, satisfying way. Do not copy real app logos or brands.",
+   "intro": "Full-bleed portrait background for the title and loading screen (1080x1920, NOT transparent). Composition: a giant cartoon smartphone seen from slightly below, its screen bursting with dozens of colourful notification bubbles and app-icon-like tiles that fly outward and pop into sparkles; warm orange-to-gold sunburst sky behind it. Keep the top 40% calmer and darker in the centre (the game logo sits there) and the bottom 25% simple (a start button sits there); the action happens in the middle band and the edges. No text, letters, numbers or logos anywhere.",
+   "rules": "ONE image only, exactly 1080x1920 portrait, full-bleed, opaque background. No text, no watermark, no border, no UI elements.",
+   "items": [
+    {
+     "id": "bg",
+     "note": "세로 키아트 1080×1920, 위 40%·아래 25%는 비워 둠",
+     "out": 1080,
+     "desc": "the title key art described above"
+    }
+   ]
+  },
+  {
+   "id": "title-logo",
+   "title": "게임 로고 · 영어 / 한국어 (글자 있음)",
+   "priority": 1,
+   "cols": 1,
+   "rows": 2,
+   "cell": [
+    1600,
+    700
+   ],
+   "dest": "docs/design/title/logo-en.webp, logo-ko.webp",
+   "spec": "Game logo wordmark in the same sticker style as the game UI: very bold rounded display lettering, golden yellow fill #FFE34D to #FFB020, thick dark brown outline #2A0F04, a hard drop shadow in the same brown straight below, small glossy highlight on the top left of each letter, slight playful tilt and bounce between letters. A small notification bell with a red badge dot sits on the exclamation mark. Lettering IS required here and must be spelled exactly as given.",
+   "intro": "Two logo versions on one sheet, each centred in its cell, transparent background.",
+   "rules": "ONE image only: 1 column x 2 rows, each cell 1600x700, whole sheet 1600x1400. Each logo centred in its cell with at least 8% empty margin, nothing crossing cell borders. Transparent background; if impossible, flat solid #FF00FF outside the letters. Spell the words exactly; no other text, no tagline, no watermark.",
+   "items": [
+    {
+     "id": "logo-en",
+     "note": "영어: Do Not Disturb!",
+     "out": 1600,
+     "desc": "the English logo reading exactly \"Do Not Disturb!\" on two lines (\"Do Not\" small above, \"Disturb!\" big below)"
+    },
+    {
+     "id": "logo-ko",
+     "note": "한국어: 방해 금지!",
+     "out": 1600,
+     "desc": "the Korean logo reading exactly \"방해 금지!\" (Hangul, one line, heavy rounded Korean display lettering, same colours and outline as the English one)"
+    }
+   ]
+  },
+  {
+   "id": "title-stickers",
+   "title": "로딩·온보딩 마스코트와 꾸밈 스티커 6종",
+   "priority": 1,
+   "cols": 3,
+   "rows": 2,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/title/<id>.webp",
+   "intro": "Mascot and decoration stickers for the loading screen, title screen and the first-run guide.",
+   "items": [
+    {
+     "id": "mascot",
+     "note": "마스코트: 알림에 시달리는 폰 (로딩·가이드 첫 카드)",
+     "out": 512,
+     "desc": "MASCOT: a cute chubby smartphone character with big round eyes and tiny arms, sweating comically while three notification bubbles stack on its head; friendly, slightly panicked smile. Body graphite #2A2D35 with a glowing screen #8CC4FF"
+    },
+    {
+     "id": "mascot-cheer",
+     "note": "마스코트 환호 (가이드 완료)",
+     "out": 512,
+     "desc": "MASCOT CHEER: the same phone character jumping with both arms up, eyes closed happily, confetti and a gold star around it"
+    },
+    {
+     "id": "bubble-chat",
+     "note": "꾸밈: 말풍선 알림",
+     "out": 512,
+     "desc": "a chunky yellow chat-bubble notification with a small red badge dot, tilted 10 degrees, no text"
+    },
+    {
+     "id": "bubble-bell",
+     "note": "꾸밈: 종 알림",
+     "out": 512,
+     "desc": "a ringing gold notification bell with motion arcs and a red badge dot"
+    },
+    {
+     "id": "bubble-mail",
+     "note": "꾸밈: 메일 알림",
+     "out": 512,
+     "desc": "a puffy blue envelope with a red badge dot and a tiny sparkle"
+    },
+    {
+     "id": "bubble-pop",
+     "note": "꾸밈: 팡 터짐",
+     "out": 512,
+     "desc": "a pink-orange comic burst star (explosion shape) with small flying sparks, no text"
+    }
+   ]
+  },
+  {
+   "id": "v2-hud",
+   "title": "v2 HUD 아이콘: 조각 재화·피버 번개·덱 파워",
+   "priority": 1,
+   "cols": 4,
+   "rows": 1,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/v2-hud/",
+   "intro": "Four HUD icons for a casual phone-notification merge game, drawn in the shared sticker style. They sit next to numbers in small capsules (24-32 px on screen), so silhouettes must read instantly.",
+   "items": [
+    {
+     "id": "piece",
+     "note": "조각 재화(교환소). 보라 보석 조각",
+     "out": 512,
+     "desc": "a faceted purple gem shard (currency for a cosmetics exchange), light violet #C9A2FF top to deep violet #7B4DFF bottom, one sharp sparkle"
+    },
+    {
+     "id": "fever-frame",
+     "note": "피버 번개 빈 틀(안은 투명, 코드가 물결로 채움)",
+     "out": 512,
+     "desc": "a bold lightning bolt drawn ONLY as a thick ink outline with a thin inner glass rim; the inside of the bolt is completely EMPTY and transparent (code fills it with liquid)"
+    },
+    {
+     "id": "fever-full",
+     "note": "피버 번개 가득 찬 상태",
+     "out": 512,
+     "desc": "the exact same lightning bolt silhouette and outline as cell 2, now fully filled with hot glowing energy: yellow #FFE27A top to orange #FF6B3D bottom, bright highlight"
+    },
+    {
+     "id": "deck-power",
+     "note": "덱 파워(전투력처럼 쓰는 수치)",
+     "out": 512,
+     "desc": "a sturdy rounded shield with a small lightning bolt on its face, gold rim #FFD23F, blue body #3867F0 to #1E3FA8"
+    }
+   ]
+  },
+  {
+   "id": "v2-synergy",
+   "title": "v2 시너지 아이콘 9종 (권역 4 · 기능 5)",
+   "priority": 2,
+   "cols": 3,
+   "rows": 3,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/v2-synergy/",
+   "intro": "Nine small badge icons for deck synergies, shown at 20-28 px inside coloured capsules on deck slots and synergy chips. Each is a simple symbol on a round badge in the listed colour; all nine share the same badge shape, size, outline and lighting.",
+   "items": [
+    {
+     "id": "asia",
+     "note": "권역: 아시아권",
+     "out": 512,
+     "desc": "round red #FF5A4A badge with a pagoda-roof symbol"
+    },
+    {
+     "id": "southeast-asia",
+     "note": "권역: 동남아권",
+     "out": 512,
+     "desc": "round teal #12A1A1 badge with a palm tree symbol"
+    },
+    {
+     "id": "west",
+     "note": "권역: 서양권",
+     "out": 512,
+     "desc": "round blue #3A7BFF badge with a classic column-and-arch symbol"
+    },
+    {
+     "id": "global",
+     "note": "권역: 글로벌",
+     "out": 512,
+     "desc": "round indigo #5B5BF0 badge with a simple globe with meridians"
+    },
+    {
+     "id": "social",
+     "note": "기능: 소통",
+     "out": 512,
+     "desc": "round green #22A86B badge with two overlapping speech bubbles"
+    },
+    {
+     "id": "work",
+     "note": "기능: 업무",
+     "out": 512,
+     "desc": "round slate #5C6B80 badge with a briefcase"
+    },
+    {
+     "id": "daily",
+     "note": "기능: 생활",
+     "out": 512,
+     "desc": "round orange #FF9F1C badge with a little house"
+    },
+    {
+     "id": "media",
+     "note": "기능: 미디어",
+     "out": 512,
+     "desc": "round magenta #E0408C badge with a play triangle"
+    },
+    {
+     "id": "money",
+     "note": "기능: 금융",
+     "out": 512,
+     "desc": "round gold #FFC233 badge with a stack of coins"
     }
    ]
   }
