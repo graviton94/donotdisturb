@@ -3,64 +3,112 @@
  "pending": [
   {
    "id": "fx-burst",
-   "title": "VFX 1. 터짐 폭발 (불 4단계 + 색입힘용 4단계)",
+   "title": "VFX 1. 터짐 폭발 플립북 (불 8프레임 + 색입힘용 8프레임)",
    "priority": 1,
    "cols": 4,
-   "rows": 2,
+   "rows": 4,
    "cell": [
     512,
     512
    ],
    "dest": "docs/design/ui-assets/fx-burst/",
-   "intro": "Four stages of one cartoon explosion, played in order when same apps merge and pop. Row 1 is the fire version, row 2 is the same four stages as TINT versions. All eight share the same centre point and the same maximum size (stage 2 fills about 85% of the cell).",
+   "intro": "An 8-frame flipbook of one cartoon explosion, played in order at about 24 fps when same apps merge and pop. Rows 1-2 are the fire version, rows 3-4 are the same 8 frames as TINT versions. Every frame shares the same centre point; frame 3 is the largest (about 85% of the cell). Consecutive frames must change only a little, like real hand-drawn animation in-betweens, so playback is smooth.",
    "items": [
     {
      "id": "fire-1",
      "note": "불 1: 번쩍",
-     "desc": "stage 1: a small spiky white-yellow flash star with 8 uneven points and a hot yellow core, about 45% of the cell",
-     "out": 512
+     "out": 512,
+     "desc": "fire frame 1: a small spiky white-yellow flash star with 8 uneven points, about 35% of the cell"
     },
     {
      "id": "fire-2",
-     "note": "불 2: 최대 폭발",
-     "desc": "stage 2: the biggest moment, a lumpy round fireball cloud made of 7-9 overlapping round puffs, yellow core, orange middle, red-orange rim, a few short spikes poking out",
-     "out": 512
+     "note": "불 2: 부풀기",
+     "out": 512,
+     "desc": "fire frame 2: the flash swells into a lumpy round cloud of 5 puffs, mostly white-yellow, about 60% of the cell"
     },
     {
      "id": "fire-3",
-     "note": "불 3: 식는 중",
-     "desc": "stage 3: the cloud breaks into 5-6 separate puffs drifting outward, orange fading to dark red-brown smoke on the outer puffs, holes opening in the middle",
-     "out": 512
+     "note": "불 3: 최대",
+     "out": 512,
+     "desc": "fire frame 3: the biggest moment: a lumpy fireball cloud of 8 overlapping puffs, yellow core, orange middle, red-orange rim, short spikes poking out, about 85% of the cell"
     },
     {
      "id": "fire-4",
-     "note": "불 4: 흩어짐",
-     "desc": "stage 4: only 4-5 small dark grey-brown smoke puffs left at the rim with a few tiny embers",
-     "out": 512
+     "note": "불 4: 최대 직후",
+     "out": 512,
+     "desc": "fire frame 4: the same cloud slightly bigger and rounder, the core turning orange, the rim darkening"
+    },
+    {
+     "id": "fire-5",
+     "note": "불 5: 구멍",
+     "out": 512,
+     "desc": "fire frame 5: a hole opens in the middle, the cloud becomes a thick lumpy ring of 7 puffs, orange to red-brown"
+    },
+    {
+     "id": "fire-6",
+     "note": "불 6: 갈라짐",
+     "out": 512,
+     "desc": "fire frame 6: the ring breaks into 6 separate puffs drifting outward, red-brown with dark smoke tops"
+    },
+    {
+     "id": "fire-7",
+     "note": "불 7: 식음",
+     "out": 512,
+     "desc": "fire frame 7: 5 smaller dark grey-brown smoke puffs near the rim, a few tiny embers"
+    },
+    {
+     "id": "fire-8",
+     "note": "불 8: 사라짐",
+     "out": 512,
+     "desc": "fire frame 8: 3 tiny dark smoke puffs at the rim, almost gone"
     },
     {
      "id": "tint-1",
      "note": "색입힘 1: 번쩍",
-     "desc": "TINT, stage 1: same spiky flash star as fire-1",
-     "out": 512
+     "out": 512,
+     "desc": "TINT frame 1: the same shape as fire frame 1"
     },
     {
      "id": "tint-2",
-     "note": "색입힘 2: 최대",
-     "desc": "TINT, stage 2: same lumpy burst cloud as fire-2",
-     "out": 512
+     "note": "색입힘 2: 부풀기",
+     "out": 512,
+     "desc": "TINT frame 2: the same shape as fire frame 2"
     },
     {
      "id": "tint-3",
-     "note": "색입힘 3: 갈라짐",
-     "desc": "TINT, stage 3: same breaking puffs as fire-3",
-     "out": 512
+     "note": "색입힘 3: 최대",
+     "out": 512,
+     "desc": "TINT frame 3: the same shape as fire frame 3"
     },
     {
      "id": "tint-4",
-     "note": "색입힘 4: 흩어짐",
-     "desc": "TINT, stage 4: same few leftover puffs as fire-4",
-     "out": 512
+     "note": "색입힘 4: 최대 직후",
+     "out": 512,
+     "desc": "TINT frame 4: the same shape as fire frame 4"
+    },
+    {
+     "id": "tint-5",
+     "note": "색입힘 5: 구멍",
+     "out": 512,
+     "desc": "TINT frame 5: the same shape as fire frame 5"
+    },
+    {
+     "id": "tint-6",
+     "note": "색입힘 6: 갈라짐",
+     "out": 512,
+     "desc": "TINT frame 6: the same shape as fire frame 6"
+    },
+    {
+     "id": "tint-7",
+     "note": "색입힘 7: 식음",
+     "out": 512,
+     "desc": "TINT frame 7: the same shape as fire frame 7"
+    },
+    {
+     "id": "tint-8",
+     "note": "색입힘 8: 사라짐",
+     "out": 512,
+     "desc": "TINT frame 8: the same shape as fire frame 8"
     }
    ],
    "spec": "Cartoon VFX sprites for a casual phone-notification merge game, in the same sticker-comic style as its UI: thick dark ink outline #1A0E06 (about 4% of the cell width, thinner on the smallest pieces), flat cel shading with 2-3 hard-edged tone steps, one small glossy highlight at the top left, light from the top left, chubby rounded shapes with sharp tapered tips. No soft airbrush, no photo texture, no noise, no blur, no outer glow, no pixel art, no 3D render. No letters, numbers, emoji or logos. Shapes must read at 24-64 px on a phone. Items marked TINT are drawn in a white-to-light-grey body (#FFFFFF top, #C9C9D3 shadow tone) with the ink outline, so the game can multiply any app colour onto them; never colour TINT items."
