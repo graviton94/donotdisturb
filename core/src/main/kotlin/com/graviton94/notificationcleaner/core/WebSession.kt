@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -166,7 +167,17 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
         }.toString()
     }
 
-    fun buy(appId: String, now: Long): String = act(now) { engine.buy(it, appId) }
+    fun buy(appId: String, now: Long, equip: Boolean = false): String {
+        val before = tick(now)
+        if (challengeRule == null) state = engine.buy(before, appId, equip)
+        val bought = state !== before
+        return buildJsonObject {
+            put("ok", bought)
+            put("state", snap(state, now))
+            put("equipped", bought && appId in state.active)
+            put("replaced", before.active.firstOrNull { it !in state.active }?.let(::JsonPrimitive) ?: JsonNull)
+        }.toString()
+    }
     fun upgrade(appId: String, now: Long): String = act(now) { s -> engine.upgrade(s, appId).let { n -> if (n !== s) meta.upgraded(n, 1, now) else n } }
     fun reset(now: Long): String = act(now, prestige = "reset") { s -> meta.reset(s, now)?.also { offlineAdOffer = null } ?: s }
 
@@ -633,6 +644,8 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("minSlots", engine.minSlots(s))
             put("maxSlots", engine.maxSlots(s))
             put("sets", engine.activeSets(s))
+            val income = s.appLevels.keys.associateWith { engine.appIncomePerMinute(s, it) }
+            val ranks = income.values.distinct().sorted().withIndex().associate { (rank, value) -> value to rank + 1 }
             putJsonArray("apps") {
                 Catalog.apps.sortedWith(compareBy({ it.tier }, { it.order })).forEach { a ->
                     val owned = a.id in s.appLevels
@@ -646,6 +659,9 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                         if (owned) {
                             val lv = s.appLevels[a.id] ?: 1
                             put("level", lv)
+                            val rate = income.getValue(a.id)
+                            put("incomeScore", ranks.getValue(rate))
+                            put("incomePerMinShort", short(rate))
                             val price = engine.upgradePrice(s, a.id)
                             amount("price1", price)
                             putJsonObject("nextUpgrade") {

@@ -22,6 +22,32 @@ class WebSessionTest {
         assertTrue(s.getValue("deckApps").jsonArray.isNotEmpty())
     }
 
+    @Test fun buyCanReplaceInPlaceAndDeckOrderSurvivesSave() {
+        val engine = Engine()
+        val base = engine.newGame(t0, 11).copy(level = 30, wallet = java.math.BigInteger.TEN.pow(300))
+        val deck = Catalog.apps.take(engine.maxSlots(base)).map { it.id }
+        val incoming = Catalog.apps.last { it.id !in deck && engine.unlocked(base, it.id) }.id
+        val ranked = base.copy(active = deck, appLevels = deck.associateWith { if (it == deck[1]) 1 else 100 })
+        val session = WebSession(engine, ranked, t0)
+        val result = parse(session.buy(incoming, t0, equip = true))
+        assertEquals("true", result.getValue("equipped").jsonPrimitive.content)
+        assertEquals(deck[1], result.getValue("replaced").jsonPrimitive.content)
+        val expected = deck.toMutableList().apply { this[1] = incoming }
+        assertEquals(expected, session.state.active)
+        assertEquals(expected, SaveCodec.decode(session.save()).active)
+        val reversed = expected.reversed()
+        session.setDeck(reversed, t0)
+        assertEquals(reversed, SaveCodec.decode(session.save()).active)
+
+        val stronger = WebSession(engine, ranked.copy(appLevels = deck.associateWith { 100 }), t0)
+        val unequipped = parse(stronger.buy(incoming, t0, equip = true))
+        assertEquals("true", unequipped.getValue("ok").jsonPrimitive.content)
+        assertEquals("false", unequipped.getValue("equipped").jsonPrimitive.content)
+        assertEquals("null", unequipped.getValue("replaced").toString())
+        assertEquals(deck, stronger.state.active)
+        assertTrue(incoming in stronger.state.appLevels)
+    }
+
     @Test fun shopAndGoalQuoteAgreeAtTheExactPrice() {
         val engine = Engine()
         val base = engine.newGame(t0, 11).copy(level = 4)

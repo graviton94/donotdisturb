@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 앱 구매 즉시 장착, 수입 순위, 덱 순서 저장 적용 · 코어 테스트 132건 통과 · 화면 세션은 `state.deckApps` 순서로 슬롯을 그려 주세요.
+
 - 이 커밋 · **공동 영역 예고:** Android와 개발 서버의 `buy`에 `equip` 전달, `fever` 호출, 스냅샷의 피버 종료 비트를 연결한다. 이후 BridgeSlow에 저장·잠금·응답 계산 시간을 기록한다 · 화면 브랜치 `64617a6`의 계약과 현재 호출 확인 · 화면 세션은 덱 슬롯을 `state.deckApps` 순으로 그려 주세요.
 
 - 이 커밋 · 실기기 피드백 테스트 APK `dae7709` 검수 완료, 라이트 재검사 파일 정리 · Android 12 스플래시 신호·거래/복원·5분 이상 복귀 정산 통과. 라이트·다크 새 설치 15분에서 65초 복귀 카드 없음, 상태바 높이 전달, 첫 강화 +1과 같은 앱 5연타 +5 통과 · 화면 세션은 앞서 적은 충전·보조배터리 필드를 사용해 주세요. [테스트 APK](https://github.com/graviton94/donotdisturb/actions/runs/46537100248/artifacts/15435272683) · [Android 12·다크](https://github.com/graviton94/donotdisturb/actions/runs/46537100248) · [동일 APK 라이트 재검증](https://github.com/graviton94/donotdisturb/actions/runs/46540745305)

@@ -101,7 +101,7 @@ class GameBridge(private val context: Context) {
             "swipe" -> session.swipe(a.optString("id").toLong(), t)
             "auto" -> session.auto(t)
             "hint" -> session.hint(t)
-            "buy" -> session.buy(a.optString("app"), t)
+            "buy" -> session.buy(a.optString("app"), t, equip = a.optInt("equip") == 1)
             "upgrade" -> session.upgrade(a.optString("app"), t)
             "reset" -> session.reset(t)
             "panel" -> session.panel(t)

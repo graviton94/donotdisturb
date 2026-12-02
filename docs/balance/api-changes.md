@@ -514,3 +514,9 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 | `snapshot()` | `powerBankReserve` | 보조배터리의 남은 초과 충전 칸. `energy`, `energyCap`, `chargeEveryMs`는 기존 단위를 유지한다. |
 
 저장 버전은 1이다. 새로운 Play 패스 확인 표시와 보조배터리 잔량은 기존 저장에 없으면 기본값으로 시작한다.
+
+## v2 앱 구매와 덱
+
+`buy({ app, equip: 1 })`은 `{"ok":true,"state":{…},"equipped":true,"replaced":"weather"}`를 반환한다. 빈 자리나 미장착 구매에서는 `replaced`가 `null`이다. 구매한 앱이 가장 약한 장착 앱보다 약하면 보유만 한다. 같은 수입이면 가장 앞선 최약 슬롯을 교체한다. `equip`을 생략하면 기존 방식대로 빈 자리만 채운다.
+
+`panel().apps[]`의 보유 앱에는 `incomeScore`(낮은 순서부터 1, 동률은 같은 값)와 `incomePerMinShort`가 있다. 수입 값은 1개짜리 알림을 분당 20번 지운다는 기준으로 강화·PRO·영구 효과를 반영한다. 슬롯은 `snapshot().deckApps` 순서로 그린다. `setDeck`은 받은 순서대로 저장한다.

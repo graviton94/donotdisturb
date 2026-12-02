@@ -433,6 +433,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             chainNum, effectPermille(s, app, count, chain, ctx), premium)
     }
 
+    /** P per minute at a common reference of 20 single-notification clears. */
+    fun appIncomePerMinute(s: GameState, appId: String): BigInteger {
+        val base = valueBase(s, Catalog.app(appId))
+        return base.first * BigInteger.valueOf(20L * rules.premiumPermille(s.account.stars(appId))) /
+            (base.second * BigInteger.valueOf(1_000))
+    }
+
     /** Difference between the exact rounded values before and after one app rank, holding the deck fixed. */
     fun upgradeEarnGain(s: GameState, appId: String, count: BigInteger): BigInteger {
         val app = Catalog.app(appId)
@@ -1522,15 +1529,25 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun canBuy(s: GameState, appId: String): Boolean =
         appId !in s.appLevels && unlocked(s, appId) && s.wallet >= appPrice(s, appId)
 
-    /** A bought app joins the deck if a slot is free; otherwise the player swaps it in. */
-    fun buy(s: GameState, appId: String): GameState {
-        if (!canBuy(s, appId)) return s
-        val active = if (s.active.size < maxSlots(s)) s.active + appId else s.active
-        val start = if (on(s, "store")) 2 else 1  // 큐글플레이: new apps arrive upgraded once
+    /** A bought app fills free slots. An opted-in purchase may also replace a weaker app. */
+    fun buy(s: GameState, appId: String, equip: Boolean = false): GameState {
+        if (!Catalog.hasApp(appId) || !canBuy(s, appId)) return s
+        val start = if (on(s, "store")) 2 else 1
         val bought = s.copy(wallet = s.wallet - appPrice(s, appId), appLevels = s.appLevels + (appId to start),
-            active = active, saleNext = false, boostNext = on(s, "travel") || s.boostNext).rememberCollection()
+            saleNext = false, boostNext = on(s, "travel") || s.boostNext).rememberCollection()
+        val active = when {
+            s.active.size < maxSlots(s) -> s.active + appId
+            equip -> {
+                val weakest = s.active.indices.minBy { appIncomePerMinute(s, s.active[it]) }
+                if (appIncomePerMinute(bought, appId) >= appIncomePerMinute(s, s.active[weakest]))
+                    s.active.toMutableList().apply { this[weakest] = appId }
+                else s.active
+            }
+            else -> s.active
+        }
+        val equipped = bought.copy(active = active)
         return stabilizeBoard(if (appId == Catalog.apps.maxBy { it.unlockLevel }.id)
-            GrowthProgress.recordCounter(bought, Achievement.LastApp) else bought)
+            GrowthProgress.recordCounter(equipped, Achievement.LastApp) else equipped)
     }
 
     private val earlyProLevels = mapOf("alarm" to 10, "weather" to 11, "memo" to 12, "flash" to 13, "calc" to 14, "recorder" to 15)
