@@ -60,6 +60,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "recentIncomeWindow" -> r.copy(recentIncomeWindow = v.toInt())
             "passiveYieldPermille" -> r.copy(passiveYieldPermille = v.toInt())
             "activeSpeedIncomePermille" -> r.copy(activeSpeedIncomePermille = v.toInt())
+            "manualIncomeRampPermille" -> r.copy(manualIncomeRampPermille = v.toInt())
             "manualIncomePermille" -> r.copy(manualIncomePermille = v.toInt())
             "referenceClearsPerMinute" -> r.copy(referenceClearsPerMinute = v.toInt())
             "batteryAdCells" -> r.copy(batteryAdCells = v.toInt())

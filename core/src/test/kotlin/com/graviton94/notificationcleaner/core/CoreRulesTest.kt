@@ -130,7 +130,7 @@ class CoreRulesTest {
         val (s, o) = igniter()
         val bursts = o.beats.filterIsInstance<Beat.Burst>()
         assertEquals(listOf("alarm", "agoda"), bursts.map { it.row.app })
-        assertEquals(valueOf(653_184), bursts[1].earned)
+        assertEquals(e.manualP(s, valueOf(93_312)), bursts[1].earned)
         assertEquals(0, s.feverGaugeBp)
         assertEquals(216, o.state.feverGaugeBp)
         assertTrue(!o.fever)
@@ -283,9 +283,9 @@ class CoreRulesTest {
         assertEquals(valueOf(9), RuleSet.cubeRoot(valueOf(999)))
         val anchor = e.rules.levelP(e.rules.resetLevel)
         assertEquals(10L, e.rules.backupTotal(anchor))
-        assertEquals(389L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(3)))
-        assertEquals(1_995_262L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(12)))
-        assertEquals(568L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(3), firstCycle = true))
+        assertEquals(446L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(3)))
+        assertEquals(3_162_277L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(12)))
+        assertEquals(653L, e.rules.backupTotal(anchor * BigInteger.TEN.pow(3), firstCycle = true))
     }
 
     @Test
@@ -298,7 +298,7 @@ class CoreRulesTest {
         assertEquals(after.backup.resets, again.backup.resets)
         // Beating it pays only the difference.
         val strong = after.copy(level = 30, runEarned = e.rules.levelP(e.rules.resetLevel) * BigInteger.TEN.pow(3))
-        assertEquals(568L - 10L, e.backupFilesNow(strong))
+        assertEquals(653L - 10L, e.backupFilesNow(strong))
     }
 
     @Test

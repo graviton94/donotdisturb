@@ -255,7 +255,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     }
 
     private fun deckPower(s: GameState): BigInteger = if (s.active.isEmpty()) BigInteger.ZERO else
-        engine.manualP(engine.deckValuation(s, BigInteger.valueOf(engine.rules.referenceClearsPerMinute.toLong()))(s.active)) /
+        engine.manualP(s, engine.deckValuation(s, BigInteger.valueOf(engine.rules.referenceClearsPerMinute.toLong()))(s.active)) /
             BigInteger.valueOf(s.active.size.toLong())
 
     fun setDeck(apps: List<String>, now: Long): String = act(now) { engine.setDeck(it, apps) ?: it }

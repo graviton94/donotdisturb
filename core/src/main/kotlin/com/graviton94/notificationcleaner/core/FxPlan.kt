@@ -5,7 +5,7 @@ package com.graviton94.notificationcleaner.core
  * decided everything; this only says *when* and *how hard* to show it, so it is pure and testable.
  * Values mirror docs/design/tokens.json → fx and the demo (docs/design/fx-demo).
  */
-enum class CueKind { Swipe, Merge, HitStop, Shatter, Shake, Ripple, ScreenCrack, Sound, Haptic, ChipAdd, MultUp, Wave, Payoff, Overheat, LevelUp, DecorCollapse, SlowMo, Flash }
+enum class CueKind { Swipe, Merge, HitStop, Shatter, Shake, Ripple, ScreenCrack, Sound, Haptic, ChipAdd, MultUp, Payoff, Overheat, LevelUp, DecorCollapse, SlowMo, Flash }
 
 data class Cue(val atMs: Long, val kind: CueKind, val value: Double = 0.0, val sound: String? = null, val chain: Int = 0, val rowId: Long = 0)
 

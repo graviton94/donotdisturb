@@ -428,15 +428,18 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             chainNum, effectPermille(s, app, count, chain, ctx), premium)
     }
 
-    fun manualP(value: BigInteger): BigInteger =
-        value * BigInteger.valueOf(rules.manualIncomePermille.toLong()) / BigInteger.valueOf(1_000)
+    fun manualP(s: GameState, value: BigInteger): BigInteger {
+        val stage = (maxOf(s.level, s.backup.bestLevel) - 35).coerceIn(0, 25)
+        val scale = rules.manualIncomePermille.toLong() * (1_000 + stage * rules.manualIncomeRampPermille) / 1_000
+        return value * BigInteger.valueOf(scale) / BigInteger.valueOf(1_000)
+    }
 
     /** P per minute at a common reference of 20 single-notification clears. */
     fun appIncomePerMinute(s: GameState, appId: String): BigInteger {
         val base = valueBase(s, Catalog.app(appId))
         val rate = base.first * BigInteger.valueOf(rules.referenceClearsPerMinute * rules.premiumPermille(s.account.stars(appId))) /
             (base.second * BigInteger.valueOf(1_000))
-        return manualP(rate)
+        return manualP(s, rate)
     }
 
     /** Difference between the exact rounded values before and after one app rank, holding the deck fixed. */
@@ -830,7 +833,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             removed.event == EventCard.Firmware) when (removed.kind) {
             RowKind.App, RowKind.Wild -> {
                 val n = BigInteger.valueOf(removed.count.toLong())
-                val e = manualP(earn(state, valueApp(state, removed), n, 0, ctx(direct = true, app = removed.app)))
+                val e = manualP(state, earn(state, valueApp(state, removed), n, 0, ctx(direct = true, app = removed.app)))
                 earned += e
                 cleared += n
                 track(removed, n)
@@ -987,7 +990,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 if (matched) effects?.add("match")
                 if (taxiPulled) effects?.add("ctaxi")
                 if (pendingChainEffect) effects?.add("music")
-                val e = manualP(earn(s, burstApp, n, chain + chainBonus, ctx(app = burstApp, effects = effects)))
+                val e = manualP(s, earn(s, burstApp, n, chain + chainBonus, ctx(app = burstApp, effects = effects)))
                 earned += e
                 cleared += n
                 track(merged, n)
@@ -1044,17 +1047,17 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 "why" -> if (whyStacks < 15) { whyStacks++; fired() }
             }
             if (falling) {
-                    if (physicalBursts >= rules.fallBurstLimit || steps >= rules.fallWorkLimit) {
-                        stop = ChainEndReason.Cap
-                        break
-                    }
-                    val addedBefore = rows.size
-                    val spawnedSpam = refillChain()
-                    pivot += rows.size - addedBefore
-                    if (spawnedSpam || steps >= rules.fallWorkLimit) {
-                        stop = if (spawnedSpam) ChainEndReason.Spam else ChainEndReason.Cap
-                        break
-                    }
+                if (physicalBursts >= rules.fallBurstLimit || steps >= rules.fallWorkLimit) {
+                    stop = ChainEndReason.Cap
+                    break
+                }
+                val addedBefore = rows.size
+                val spawnedSpam = refillChain()
+                pivot += rows.size - addedBefore
+                if (spawnedSpam || steps >= rules.fallWorkLimit) {
+                    stop = if (spawnedSpam) ChainEndReason.Spam else ChainEndReason.Cap
+                    break
+                }
             }
         }
 

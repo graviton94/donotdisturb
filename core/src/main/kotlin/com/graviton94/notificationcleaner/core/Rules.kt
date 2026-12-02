@@ -105,10 +105,11 @@ data class RuleSet(
     // Battery and manual income
     val energyCap: Int = 30,
     val chargeMs: Long = 60_000,
-    val batteryAdCells: Int = 15,
+    val batteryAdCells: Int = 22,
     val powerBankCells: Int = 15,
     val referenceClearsPerMinute: Int = 20,
     val manualIncomePermille: Int = 7_000,
+    val manualIncomeRampPermille: Int = 55,
     /** Replace part of the old extra turns with P; the battery clock remains fixed. */
     val activeSpeedIncomePermille: Int = 400,
     // Interruptions (base rules, not cards)
@@ -193,8 +194,8 @@ data class RuleSet(
      * exponent halves. Paid as the delta over files already earned (research A2). The anchor follows the level
      * curve, so reaching the reset level always pays the first 10 files whatever the value tuning.
      */
-    val backupExponentPermille: Int = 585,
-    val postSyncBackupExponentPermille: Int = 530,
+    val backupExponentPermille: Int = 605,
+    val postSyncBackupExponentPermille: Int = 550,
     val backupSoftcapDigits: Int = 8,
     /** Backup files paid by a run that just reaches the reset level. */
     val backupBase: Long = 10,
