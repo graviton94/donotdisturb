@@ -231,14 +231,21 @@ def vfx_only(apk, fixture):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     wait_for(lambda: adb("shell", "getprop", "sys.boot_completed", capture_output=True,
                          text=True, timeout=5).stdout.strip() == "1", "Android never finished booting")
+    adb("shell", "svc", "power", "stayon", "true", timeout=10)
+    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP", timeout=10)
+    adb("shell", "wm", "dismiss-keyguard", timeout=10)
     adb("install", "-r", apk, timeout=90)
     stop()
     adb("shell", "run-as", PACKAGE, "mkdir", "-p", "files", timeout=10)
     with pathlib.Path(fixture).with_name("v2-fixture.json").open("rb") as source:
         adb("shell", "-T", "run-as", PACKAGE, "tee", "files/save.json", stdin=source,
             stdout=subprocess.DEVNULL, timeout=15)
-    foreground_launch("--ez", "balance_smoke", "true")
-    run_balance_phase("vfx")
+    try:
+        foreground_launch("--ez", "balance_smoke", "true", restart=True)
+        run_balance_phase("vfx")
+    except (AssertionError, subprocess.SubprocessError, WindowFocusError):
+        screenshot("failure-vfx.png")
+        raise
 
 
 def main(apk, fixture=None):
