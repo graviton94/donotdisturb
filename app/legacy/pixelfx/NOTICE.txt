@@ -1,0 +1,6 @@
+Hit spark and Critical hit sprite sheets rendered from pixelfx at 5294518 (MIT)
+https://github.com/patch-gg/pixelfx
+Copyright (c) 2026 Patch and Hugo Duprez
+Hit spark adapts Sprite Fusion's open-source impact effect.
+https://www.spritefusion.com/pixel-art-vfx/impact
+These sprites are retained with the Android prototype under app/legacy.

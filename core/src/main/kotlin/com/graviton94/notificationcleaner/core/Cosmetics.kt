@@ -12,7 +12,7 @@ data class Cosmetic(
     val rarity: CosmeticRarity = CosmeticRarity.Common, val season: Int = 0,
 )
 
-data class CosmeticOffer(val item: Cosmetic, val cost: Int, val available: Boolean, val archive: Boolean, val endsAt: Long?, val featured: Boolean, val rotation: Long)
+data class CosmeticOffer(val item: Cosmetic, val cost: Int, val available: Boolean, val archive: Boolean, val endsAt: Long?, val featured: Boolean, val rotation: Long, val revealed: Boolean, val revealAt: Long?)
 
 /** Piece exchange has no gameplay effects. The original eight slots remain the first collection. */
 object Cosmetics {
@@ -45,6 +45,19 @@ object Cosmetics {
     )
     val items = classic + seasons
     private val byId = items.associateBy(Cosmetic::id)
+    private val seasonOne = seasons.filter { it.season == 1 }
+    private val seasonOnePremiere = setOf("firework_burst", "office_desk", "type_keys")
+
+    fun seasonOneReveals(account: Account, now: Long) =
+        seasonOne.filter { dayOf(now) >= starts || it.id in account.ownedCosmetics }
+
+    fun revealAt(item: Cosmetic): Long? {
+        if (item.season != 1 || item.id in seasonOnePremiere) return null
+        return (starts + 7) * DAY_MS
+    }
+
+    fun revealed(item: Cosmetic, account: Account, now: Long): Boolean =
+        item.id in account.ownedCosmetics || revealAt(item)?.let { now >= it } != false
 
     fun offer(s: GameState, now: Long): List<CosmeticOffer> {
         val day = dayOf(now)
@@ -56,10 +69,11 @@ object Cosmetics {
             if (item.season != 0 && day < from && item.id !in s.account.ownedCosmetics) return@mapNotNull null
             val ends = if (item.season == 0) null else from + DAYS
             val archive = ends != null && day >= ends
-            val featured = item.season > 0 && item.season == featuredSet
+            val revealed = revealed(item, s.account, now)
+            val featured = item.season > 0 && item.season == featuredSet && revealed
             val deadline = if (featured) starts + rotation * DAYS else ends
-            CosmeticOffer(item, item.cost + if (archive) ARCHIVE_EXTRA else 0, item.season == 0 || unlock,
-                archive, deadline?.times(DAY_MS), featured, rotation)
+            CosmeticOffer(item, item.cost + if (archive) ARCHIVE_EXTRA else 0, revealed && (item.season == 0 || unlock),
+                archive, deadline?.times(DAY_MS), featured, rotation, revealed, revealAt(item))
         }
     }
 

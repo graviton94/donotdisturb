@@ -11,7 +11,7 @@ import java.math.BigInteger
 /** Structural stress on the shipping core. Ordinary play and cadence are measured by long-growth. */
 fun growthTailAudit(output: File) {
     output.mkdirs()
-    val engine = Engine()
+    val engine = Engine(simRules())
     val rules = engine.rules
     val marks = listOf(124, 399, 400, 401, 500, 1_000, 10_000)
     csv(File(output, "level-tail.csv"),

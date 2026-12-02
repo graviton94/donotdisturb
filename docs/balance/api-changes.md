@@ -553,3 +553,32 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 첫 회차의 첫 60회는 배터리 없이 밀 수 있고 피버 게이지도 오른다. 일반 회차에서만 적용하며 에너지를 0에서 복구하기 위해 대기할 필요가 없다. 도전과 환생 이후에는 이 60회 혜택이 없다.
 
 보조 강화 ID `Overload`와 업적 ID `Wave9`는 기존 진행 상태를 위해 유지한다. `Overload`는 폭발이 있는 밀기에서 단계당 피버 게이지 0.03%p를 더한다. `Wave9`는 피버가 켜진 동안 총 9회 밀면 달성하며 기존 획득 칭호는 그대로 표시한다.
+
+## v3 성장 후보와 시즌 1 공개
+
+기존 소비·장착 호출과 저장 버전 1을 유지한다. 조각 교환소 공개 조건과 피버 제목은 기본 모드에 적용된다. 새 성장 수치는 `RuleSet(progressionV3 = true)`에서 비교한다.
+
+- `snapshot().cosmeticReveal[id]`에는 시즌 1의 `revealed`와 해당하는 경우 공개 시각 `revealAt`(UTC epoch ms)가 들어간다. `panel().cosmetics.items[]`에도 같은 필드를 둔다. `available`은 구매 조건까지 통과했을 때 참이다. `revealed: false`에서는 구매와 미리보기를 열지 않고 '다음 주 공개'를 표시한다. 이미 보유한 아이템은 표시·장착 상태를 유지한다.
+- 첫 공개는 `firework_burst`(전설 폭발), `office_desk`(희귀 배경), `type_keys`(일반 소리)다. `pixel_burst`는 시즌 시작 7일 뒤에 공개한다.
+- 성장 후보의 `snapshot().progressionV3`에는 `spamIntervalSwipes`, `spamCopyCap`, `feverNextStep`, 현재 덱의 `appsNextStep[id]`가 들어간다. 다음 계단이 있으면 `rank`와 `remaining`이 있다. 피버는 `extraDurationMs`와 `extraMultPermille`, 앱은 `multPermille`을 받는다. 앱 계단은 `panel().apps[].nextStep`에도 있다. `utilityNextStep[id]`에도 단계와 남은 횟수가 있고, 강화에 따라 `spamCopyCap`, `extraCapacity`, `extraIntervalPct`, `extraChargeCutMs`가 온다.
+- 기존 `snapshot().energyCap`과 `chargeEveryMs`는 보유 단계가 반영된 실제 값이다. 신규 상점 키는 백업의 `SpamFilter`, `EnergyCap`과 클라우드의 `QuietHours`, `Recharge`다. 기존 백업·클라우드 구매 호출을 쓴다.
+- 옛 업적 ID `Wave9`와 보조 강화 ID `Overload`, 백업 강화 ID `DeepOverload`는 저장 호환용으로 유지한다. 표시 이름은 '피버 질주', '피버 충전', '피버 점화'다. 옛 칭호를 저장에서 읽으면 새 이름으로 바꾸며 조각을 다시 지급하지 않는다.
+
+```json
+{
+  "cosmeticReveal": {
+    "firework_burst": {"revealed": true},
+    "pixel_burst": {"revealed": false, "revealAt": 1797206400000}
+  },
+  "progressionV3": {
+    "spamIntervalSwipes": 19,
+    "spamCopyCap": 2,
+    "feverNextStep": {"rank": 10, "remaining": 1, "extraDurationMs": 1000, "extraMultPermille": 100},
+    "appsNextStep": {"memo": {"rank": 25, "remaining": 1, "multPermille": 2000}}
+  }
+}
+```
+
+### v3 반복 동기화
+
+`panel().prestige.syncEntryLevel`은 이번 진입 기준 레벨이다. 첫 동기화는 기존 Lv75를 쓰고, 후보의 반복 동기화는 Lv19 도달 또는 이번 주기에 지급받은 백업파일이 필요하다. `syncActiveMs`에는 실제 밀기 사이의 충전 대기를 포함한다. 오프라인 정산을 사이에 두거나 충전 간격보다 5초 넘게 쉬면 그 간격은 적립하지 않는다. `syncGoalMs`, `syncCadenceReady`, `panel().canSync`를 함께 사용한다. 기존 `panel().syncLevel`은 첫 관문 값이다.

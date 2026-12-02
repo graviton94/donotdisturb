@@ -95,10 +95,13 @@ class LaunchOperationsTest {
         val start = LocalDate.of(2026, 12, 7).toEpochDay() * DAY_MS
         val s = engine.newGame(start, 12).withAccount { it.copy(pieces = 60) }
         assertTrue(Cosmetics.offer(s, start - 1).none { it.item.season > 0 })
-        assertEquals(4, Cosmetics.offer(s, start).count { it.featured })
+        assertEquals(setOf("firework_burst", "office_desk", "type_keys"),
+            Cosmetics.offer(s, start).filter { it.featured }.map { it.item.id }.toSet())
         assertNull(Cosmetics.buy(s, "firework_burst", start))
         val classic = Cosmetics.items.filter { it.season == 0 }.map { it.id }.toSet()
         val eligible = s.withAccount { it.copy(ownedCosmetics = classic) }
+        assertNull(Cosmetics.buy(eligible, "pixel_burst", start + 7 * DAY_MS - 1))
+        assertNotNull(Cosmetics.buy(eligible, "pixel_burst", start + 7 * DAY_MS))
         val bought = assertNotNull(Cosmetics.buy(eligible, "firework_burst", start))
         assertEquals(44, bought.account.pieces)
         assertNull(Cosmetics.buy(bought, "firework_burst", start))

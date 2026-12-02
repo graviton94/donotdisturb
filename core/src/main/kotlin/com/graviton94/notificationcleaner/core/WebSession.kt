@@ -677,6 +677,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                             put("id", item.id); put("kind", item.kind.id); put("cost", offer.cost)
                             put("available", offer.available); put("rarity", item.rarity.id); put("season", item.season)
                             put("archive", offer.archive); put("featured", offer.featured); put("rotation", offer.rotation)
+                            put("revealed", offer.revealed); offer.revealAt?.let { put("revealAt", it) }
                             offer.endsAt?.let { put("endsAt", it) }
                             put("owned", item.id in book.account.ownedCosmetics)
                             put("equipped", book.account.equippedCosmetics[item.kind.id] == item.id)
@@ -703,8 +704,9 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 put("resetGoalMs", engine.rules.lateResetMinutes * 60_000L)
                 put("resetCadenceReady", engine.resetCadenceReady(s))
                 put("syncActiveMs", s.cycleActiveMs)
-                put("syncGoalMs", engine.rules.lateSyncMinutes * 60_000L)
+                put("syncGoalMs", engine.syncGoalMs(s))
                 put("syncCadenceReady", engine.syncCadenceReady(s))
+                if (engine.rules.progressionV3) put("syncEntryLevel", engine.syncEntryLevel(s))
             }
             put("bestChain", s.bestChain)
             put("minSlots", engine.minSlots(s))
@@ -741,7 +743,14 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                             }
                             put("price10", big(engine.upgradeCost(s, a.id, 10)))
                             put("maxN", engine.upgradeMax(s, a.id).second)
-                            put("nextMilestone", r.levelMilestones.firstOrNull { it > lv } ?: 0)
+                            put("nextMilestone", r.nextAppMilestone(lv) ?: 0)
+                            if (r.progressionV3) r.nextAppMilestone(lv)?.let { next ->
+                                putJsonObject("nextStep") {
+                                    put("rank", next); put("remaining", next - lv)
+                                    put("multPermille", if (next <= Progression.APP_CONTINUATION)
+                                        2_000 + 100 * s.backup.lv(BackupItem.Milestone) else 10 * Progression.appStepPercent(a))
+                                }
+                            }
                             val (rs, cs) = engine.synergy(s, a.id)
                             put("synRegion", rs); put("synCat", cs)
                             put("pro", a.id in s.pro)
@@ -778,16 +787,16 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             }
             put("canReset", s.level >= r.resetLevel)
             put("syncLevel", r.syncLevel)
-            put("canSync", s.level >= r.syncLevel)
+            put("canSync", engine.canSync(s))
             put("gbNow", engine.cloudGbNow(s))
             put("gb", s.backup.cloud.gb)
             put("syncs", s.backup.cloud.syncs)
             putJsonArray("cloudShop") {
-                CloudItem.entries.filter { it.pack == null || it.pack in Catalog.packs }.forEach { c ->
+                CloudItem.entries.filter { engine.cloudVisible(it) && (it.pack == null || it.pack in Catalog.packs) }.forEach { c ->
                     add(buildJsonObject {
                         put("id", c.name); put("label", c.label); put("lv", s.backup.cloud.lv(c)); put("max", c.max)
-                        put("price", r.cloudPrice(c, s.backup.cloud.lv(c))); put("open", engine.cloudOpen(s, c)); put("minSyncs", c.minSyncs)
                         val exact = engine.cloudPriceExact(s, c)
+                        put("price", exact.legacyPrestige()); put("open", engine.cloudOpen(s, c)); put("minSyncs", c.minSyncs)
                         amount("priceExact", exact)
                         put("repeatable", engine.cloudRepeats(s, c))
                         put("canBuy", engine.cloudOpen(s, c) && s.backup.cloud.gbExact >= exact)
@@ -797,9 +806,11 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("files", s.backup.files)
             put("resets", s.backup.resets)
             putJsonArray("backupShop") {
-                BackupItem.entries.forEach { b ->
+                BackupItem.entries.filter(engine::backupVisible).forEach { b ->
                     add(buildJsonObject {
-                        put("id", b.name); put("label", b.label); put("lv", s.backup.lv(b)); put("max", engine.backupMax(s, b))
+                        put("id", b.name)
+                        put("label", if (r.progressionV3 && b == BackupItem.Fever) "피버 지속·수입" else b.label)
+                        put("lv", s.backup.lv(b)); put("max", engine.backupMax(s, b))
                         put("price", engine.backupPrice(s, b)); put("open", engine.backupOpen(s, b)); put("minResets", b.minResets)
                         val exact = engine.backupPriceExact(s, b)
                         amount("priceExact", exact)
@@ -1011,6 +1022,55 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
         val main = home ?: s
         put("openingUpgradeScalePermille", main.openingUpgradeScalePermille ?: 1_000)
+        putJsonObject("cosmeticReveal") {
+            Cosmetics.seasonOneReveals(main.account, now).forEach { item ->
+                putJsonObject(item.id) {
+                    put("revealed", Cosmetics.revealed(item, main.account, now))
+                    Cosmetics.revealAt(item)?.let { put("revealAt", it) }
+                }
+            }
+        }
+        if (engine.rules.progressionV3) putJsonObject("progressionV3") {
+            put("spamIntervalSwipes", engine.spamInterval(s))
+            put("spamCopyCap", engine.spamCap(s))
+            val feverRank = engine.feverLevel(s)
+            Progression.next(feverRank, emptyList(), 10)?.takeIf { it <= engine.backupMax(s, BackupItem.Fever) }?.let { rank ->
+                putJsonObject("feverNextStep") {
+                    put("rank", rank); put("remaining", rank - feverRank)
+                    put("extraDurationMs", 1_000); put("extraMultPermille", 100)
+                }
+            }
+            putJsonObject("utilityNextStep") {
+                fun step(id: String, current: Int, maxRank: Int, effect: JsonObjectBuilder.(Int) -> Unit) {
+                    val next = Progression.next(current, emptyList(), 10)?.takeIf { it <= maxRank } ?: return
+                    putJsonObject(id) { put("rank", next); put("remaining", next - current); effect(next) }
+                }
+                step(BackupItem.SpamFilter.name, s.backup.lv(BackupItem.SpamFilter), BackupItem.SpamFilter.max) { next ->
+                    put("spamCopyCap", (engine.rules.spamMax - next / 10).coerceAtLeast(1))
+                }
+                step(BackupItem.EnergyCap.name, s.backup.lv(BackupItem.EnergyCap), BackupItem.EnergyCap.max) {
+                    put("extraCapacity", 2)
+                }
+                step(CloudItem.QuietHours.name, s.backup.cloud.lv(CloudItem.QuietHours), CloudItem.QuietHours.max) {
+                    put("extraIntervalPct", 15)
+                }
+                step(CloudItem.Recharge.name, s.backup.cloud.lv(CloudItem.Recharge), CloudItem.Recharge.max) {
+                    put("extraChargeCutMs", 2_000)
+                }
+            }
+            putJsonObject("appsNextStep") {
+                s.active.forEach { id -> s.appLevels[id]?.let { lv ->
+                    engine.rules.nextAppMilestone(lv)?.let { rank ->
+                        putJsonObject(id) {
+                            put("rank", rank); put("remaining", rank - lv)
+                            put("multPermille", if (rank <= Progression.APP_CONTINUATION)
+                                2_000 + 100 * s.backup.lv(BackupItem.Milestone) else
+                                10 * Progression.appStepPercent(Catalog.app(id)))
+                        }
+                    }
+                } }
+            }
+        }
         val cosmetics = main.account.equippedCosmetics
         if (cosmetics.isNotEmpty()) putJsonObject("cosmeticLoadout") {
             cosmetics.forEach { (kind, id) -> put(kind, id) }
@@ -1049,10 +1109,10 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             put("level", engine.feverLevel(s))
         }
         put("energy", s.energy)
-        put("energyCap", engine.energyCap())
+        put("energyCap", engine.energyCap(s))
         put("powerBankReserve", s.powerBankReserve)
         put("nextChargeAt", s.nextChargeAt)
-        put("chargeEveryMs", engine.chargeMs())
+        put("chargeEveryMs", engine.chargeMs(s))
         activeSpeedPass(main, now)?.let { put("activeSpeedPass", it) }
         put("now", now)
         put("swipes", s.swipes)

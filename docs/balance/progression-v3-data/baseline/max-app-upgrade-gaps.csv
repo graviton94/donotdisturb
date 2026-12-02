@@ -1,0 +1,13 @@
+scenario,case,max_active_minutes
+cheap,Free-1,10.05
+elastic-levelRatioPermille,Free-1,14.875
+elastic-manualIncomePermille,Free-1,71.71666666666667
+elastic-passiveYieldPermille,Free-1,72.38333333333334
+normal,Ads-1,56.36666666666667
+normal,Free-1,59.95
+normal,Pass-1,45.0
+normal,Spend100-1,705.0
+normal,Spend30-1,49.233333333333334
+payback,Free-1,122.0065
+roi,Free-1,59.95
+shock,Free-1,105.05

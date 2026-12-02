@@ -124,8 +124,8 @@ def run_balance_phase(phase):
 
 def balance_flow(fixture):
     stop()
-    for phase in ("purchase", "reset", "verify", "v2"):
-        if phase in ("purchase", "v2"):
+    for phase in ("vfx", "purchase", "reset", "verify", "v2"):
+        if phase in ("vfx", "purchase", "v2"):
             save = pathlib.Path(fixture) if phase == "purchase" else pathlib.Path(fixture).with_name("v2-fixture.json")
             with save.open("rb") as source:
                 adb("shell", "-T", "run-as", PACKAGE, "tee", "files/save.json", stdin=source,
@@ -227,6 +227,20 @@ def fresh_touch_flow(apk, theme, minutes, mode):
         adb("forward", "--remove", f"tcp:{port}", check=False, timeout=10)
 
 
+def vfx_only(apk, fixture):
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    wait_for(lambda: adb("shell", "getprop", "sys.boot_completed", capture_output=True,
+                         text=True, timeout=5).stdout.strip() == "1", "Android never finished booting")
+    adb("install", "-r", apk, timeout=90)
+    stop()
+    adb("shell", "run-as", PACKAGE, "mkdir", "-p", "files", timeout=10)
+    with pathlib.Path(fixture).with_name("v2-fixture.json").open("rb") as source:
+        adb("shell", "-T", "run-as", PACKAGE, "tee", "files/save.json", stdin=source,
+            stdout=subprocess.DEVNULL, timeout=15)
+    foreground_launch("--ez", "balance_smoke", "true")
+    run_balance_phase("vfx")
+
+
 def main(apk, fixture=None):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     wait_for(lambda: adb("shell", "getprop", "sys.boot_completed", capture_output=True,
@@ -281,6 +295,8 @@ if __name__ == "__main__":
     try:
         if sys.argv[1] == "--fresh-touch":
             fresh_touch_flow(*sys.argv[2:])
+        elif sys.argv[1] == "--vfx-only":
+            vfx_only(*sys.argv[2:])
         else:
             main(*sys.argv[1:])
     except WindowFocusError as error:
