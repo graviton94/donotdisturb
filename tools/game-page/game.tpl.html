@@ -780,6 +780,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #sheet .cos-hero .pzi .pc{width:40px;height:40px}#sheet .cos-hero b{display:block;font:900 30px/1 var(--font)}#sheet .cos-hero .note{display:block;margin-top:4px}
 #acquisition .aq-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #acquisition .aq-card{position:relative;z-index:1}
+#sheet .rhythm{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:9px 11px;border-radius:14px;background:color-mix(in srgb,var(--m-tertiary-c,#ffe0b2) 70%,transparent);color:var(--m-on-surface);font-size:12.5px;line-height:1.45}#sheet .rhythm svg{flex:none;margin-top:1px}#sheet .rhythm b{display:block;font-size:13px}
 #sheet .layer-hint{font-size:12px;line-height:1.45;color:var(--sub);margin:2px 2px 10px}
 #sheet .layer{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;padding:4px 12px 4px 4px;border-radius:14px;font:800 12px/1 var(--font)}
 #sheet .layer span{width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px}
@@ -3566,6 +3567,17 @@ function recBoard(st) {
     <div class="c"><span class="l">${$t('reset')}</span><span class="v">${P.resets}<small style="font-size:12px;font-weight:500"> ${$t('times')}</small></span></div></div>
     <div class="g" style="grid-template-columns:1fr;margin-top:8px"><div class="c" style="display:flex;align-items:center;justify-content:space-between"><span class="l"><img src="img/bm/currency-backup.webp">${$t('backup_files_collected')}</span><span class="v" style="margin:0">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div></div></div>`;
 }
+// growth-wall signal from the core (snapshot().prestigeRhythm): a shallow wall suggests a factory reset, a big one a sync
+function rhythmHint(kind) {
+  const r = S?.prestigeRhythm; if (!r) return '';
+  if (kind === 'reset' && r.resetSuggested) {
+    const x = r.nextRunSpeedPermille > 1000 ? (r.nextRunSpeedPermille / 1000).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }) : null;
+    const up = r.cycleFileImprovementPermille > 0 ? Math.round(r.cycleFileImprovementPermille / 10) : null;
+    return `<div class="rhythm">${ic('alert', 'width:16px;height:16px')}<span><b>${$t('rhythm_slow')}</b>${x ? $t('rhythm_reset_x', x) : $t('rhythm_reset')}${up ? ' · ' + $t('rhythm_better', up) : ''}</span></div>`;
+  }
+  if (kind === 'sync' && r.syncSuggested) return `<div class="rhythm">${ic('alert', 'width:16px;height:16px')}<span><b>${$t('rhythm_wall')}</b>${$t('rhythm_sync')}</span></div>`;
+  return '';
+}
 function renderShade() {
   const st = P.state, w = L(st.wallet), apps = P.apps;
   const canBuy = a => a.canBuy != null ? a.canBuy : geq(st.wallet, a.price), canUp = a => a.canUpgrade != null ? a.canUpgrade : geq(st.wallet, a.price1);
@@ -3581,7 +3593,7 @@ function renderShade() {
     ['up', $t('upgrade'), proReady ? $t('pro_ready') : cheap ? $t('upgrade_all') : boostReady ? $t('boost_ready') : $t('upgrade'), cheap || proReady || boostReady],
     ['deck', $t('deck'), cardReady ? $t('new_card_ready') : slotFree ? $t('card_slot_free') : $t('slots', st.deck, P.maxSlots), cardReady || slotFree],
     ['data', $t('top_up_data'), `${fmt(P.bm ? P.bm.data : 0)}`, false],
-    ['reset', $t('reset'), P.canReset ? $t('files', shortOf(st.backupFilesNow)) : $t('from_lv', st.resetLevel), P.canReset && st.backupFilesNow > 0],
+    ['reset', $t('reset'), P.canReset ? $t('files', shortOf(st.backupFilesNow)) : $t('from_lv', st.resetLevel), P.canReset && (st.backupFilesNow > 0 || !!S?.prestigeRhythm?.resetSuggested)],
     ['pass', $t('go_faster'), P.bm && P.bm.passActive ? $t('pass_days', P.bm.passDaysLeft) : $t('pass'), false],
     ['premium', $t('premium'), P.bm && P.bm.vouchers ? $t('voucher', P.bm.vouchers) : $t('upgrade_2'), P.bm && P.bm.vouchers > 0],
     ['chal', $t('daily_challenge'), P.meta ? (P.meta.keys ? $t('keys', P.meta.keys, P.meta.keyCap) : $t('again_tomorrow')) : $t('challenge'), P.meta && P.meta.keys > 0],
@@ -4404,10 +4416,10 @@ function renderSheet() {
     $('sheet-t').textContent = sheetKind === 'reset' ? $t('reset_sync') : $t('backup_shop');
     const files = st.backupFilesNowExact || st.backupFilesNow;
     const syncNeed = P.syncMinResets ?? 3, syncHave = P.resets || 0, syncLocked = syncHave < syncNeed;   // layer 2 opens only after N factory resets since the last sync (core enforces: syncMinResets)
-    b.innerHTML = (sheetKind === 'reset' ? `<div class="layer-hint">${$t('layer_hint')}</div><div class="layer l1"><span>1</span>${$t('layer_1')}</div><div class="hero">${$t('backup_files_you_ll_get')}<b>+${shortOf(files, st.backupFilesNowExactShort)}</b><span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span></div>
+    b.innerHTML = (sheetKind === 'reset' ? `<div class="layer-hint">${$t('layer_hint')}</div><div class="layer l1"><span>1</span>${$t('layer_1')}</div>${rhythmHint('reset')}<div class="hero">${$t('backup_files_you_ll_get')}<b>+${shortOf(files, st.backupFilesNowExactShort)}</b><span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span></div>
       ${keepLose('reset')}
       <button class="btn big skin claim" data-act="reset" ${P.canReset && L(files) > -Infinity ? '' : 'disabled'}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button>` : '')
-      + (sheetKind === 'reset' ? `<div class="sync-wrap ${syncLocked ? 'locked' : ''}"><div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="h3">${$t('cloud_sync_second_prestige')}</div>
+      + (sheetKind === 'reset' ? `<div class="sync-wrap ${syncLocked ? 'locked' : ''}"><div class="layer l2"><span>2</span>${$t('layer_2')}</div>${syncLocked ? '' : rhythmHint('sync')}<div class="h3">${$t('cloud_sync_second_prestige')}</div>
       <div class="hero">${$t('you_get_gb')}<b>+${shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b><span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div>
       ${keepLose('sync')}
       <button class="btn big" data-act="sync" ${!syncLocked && P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity ? '' : 'disabled'}>${armSync ? $t('really_sync_tap_again') : $t('cloud_sync_2')}</button>

@@ -832,5 +832,11 @@
  "sync_locked_now": "{0}/{1} so far",
  "layer_1": "Prestige 1",
  "layer_2": "Prestige 2 · above",
- "layer_hint": "Factory resets build up backups; once you have enough, a cloud sync turns all of them into GB and lifts you a level up"
+ "layer_hint": "Factory resets build up backups; once you have enough, a cloud sync turns all of them into GB and lifts you a level up",
+ "rhythm_slow": "Growth has slowed",
+ "rhythm_reset": "A factory reset now makes the next run faster",
+ "rhythm_reset_x": "A factory reset now makes the next run about ×{0} faster",
+ "rhythm_better": "backup +{0}% over your last reset",
+ "rhythm_wall": "You've hit a big wall",
+ "rhythm_sync": "Cloud sync now to restart one level higher"
 }
