@@ -377,7 +377,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun bestTier(s: GameState) = s.active.maxOf { Catalog.app(it).tier }
     fun bestApp(s: GameState) = s.active.maxBy { Catalog.app(it).tier * 1_000 + (s.appLevels[it] ?: 1) }
     private fun longEconomy(s: GameState): Boolean =
-        s.account.dailyGoals != null || maxOf(s.level, s.backup.bestLevel) > 400 || s.backup.lifetimeWide != null
+        s.account.dailyGoals != null || maxOf(s.level, s.backup.bestLevel) > 400 || s.backup.lifetimeWide != null ||
+            (rules.progressionV3 && rules.v3LongUnlockLevel > 0 && s.backup.cloud.syncs > 0 &&
+                maxOf(s.level, s.backup.bestLevel) >= rules.v3LongUnlockLevel)
 
     fun resetCadenceReady(s: GameState) =
         longEconomy(s) && s.level >= rules.resetLevel && s.runActiveMs >= rules.lateResetMinutes * 60_000L
@@ -408,7 +410,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val r = if (app.region == Region.Stock) 0 else s.active.count { Catalog.app(it).region == app.region }
         val c = s.active.count { Catalog.app(it).category == app.category }
         val rs = rules.synergyPercent(r, s.backup, rules.regionSynergySteps).let { if (on(s, "papago")) it * 110 / 100 else it }
-        return rs to rules.synergyPercent(c, s.backup, rules.categorySynergySteps)
+        val extra = if (c >= 2) rules.earlyAppSynergy(app, s.appLevels[appId] ?: 1) else 0
+        return rs to (rules.synergyPercent(c, s.backup, rules.categorySynergySteps) + extra)
     }
 
     /** Regions and categories with 2+ apps in the deck: each multiplies every value by RuleSet.diversityPermille. */
@@ -429,10 +432,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     private data class DeckMultiplier(val region: Int, val category: Int, val sets: Int)
 
-    private fun deckMultiplier(s: GameState, app: AppDef, groups: DeckGroups): DeckMultiplier {
+    private fun deckMultiplier(s: GameState, app: AppDef, groups: DeckGroups, rank: Int = s.appLevels[app.id] ?: 1): DeckMultiplier {
         val region = if (app.region == Region.Stock) 0 else groups.regions[app.region.ordinal]
         val rs = rules.synergyPercent(region, s.backup, rules.regionSynergySteps).let { if (on(s, "papago")) it * 110 / 100 else it }
-        val cs = rules.synergyPercent(groups.categories[app.category.ordinal], s.backup, rules.categorySynergySteps)
+        val c = groups.categories[app.category.ordinal]
+        val extra = if (c >= 2) rules.earlyAppSynergy(app, rank) else 0
+        val cs = rules.synergyPercent(c, s.backup, rules.categorySynergySteps) + extra
         return DeckMultiplier(rs, cs, maxOf(0, groups.sets - 1))
     }
 
@@ -488,12 +493,16 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** Difference between the exact rounded values before and after one app rank, holding the deck fixed. */
     fun upgradeEarnGain(s: GameState, appId: String, count: BigInteger): BigInteger {
         val app = Catalog.app(appId)
-        val deck = deckMultiplier(s, app, DeckGroups(s.active))
+        val groups = DeckGroups(s.active)
         val effect = effectPermille(s, app, count, 0, EarnCtx())
         val premium = rules.premiumPermille(s.account.stars(appId)) * 1_000L
         val current = s.appLevels.getValue(appId)
-        fun income(level: Int) = valueAfterMultipliers(valueBase(s, app, level), count, deck, 10L, effect, premium)
-        return income(current + 1) - income(current)
+        val deck = deckMultiplier(s, app, groups, current)
+        val nextDeck = if (rules.progressionV3 && rules.v3AppCurve && current + 1 == rules.earlyAppStep(app))
+            deckMultiplier(s, app, groups, current + 1) else deck
+        fun income(level: Int, multiplier: DeckMultiplier) =
+            valueAfterMultipliers(valueBase(s, app, level), count, multiplier, 10L, effect, premium)
+        return income(current + 1, nextDeck) - income(current, deck)
     }
 
     /** Compare many decks at one unchanged progression state with the same per-app rounding as [earn]. */
@@ -567,7 +576,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             rng = seed, nextId = rows.size + 1L, backup = backup,
             openingUpgradeScalePermille = tuning.openingUpgradeScalePermille.takeIf { firstRun(backup) && it != 1_000 },
         )
-        val next = GrowthProgress.rollPeriods(s, now)
+        val next = GrowthProgress.rollPeriods(s, now, rules)
         if (!longEconomy(next)) return next
         val funds = next.backup.lv(BackupItem.StartFunds)
         if (funds == 0) return next
@@ -677,6 +686,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val best = cycle.max(s.backup.cloud.bestCycleFilesExact)
         val total = if (longEconomy(s)) rules.cloudTotalExact(best) else BigInteger.valueOf(rules.cloudTotal(best.toLong()))
         val record = (total - s.backup.cloud.lifetimeExact).max(ZERO)
+        if (repeatSync(s)) {
+            val ceiling = rules.repeatGbCeiling(s.backup.cloud.syncs)
+            return record.coerceIn(ceiling / BigInteger.valueOf(4), ceiling)
+        }
         val cadence = if (syncCadenceReady(s)) (s.backup.cloud.lifetimeExact / BigInteger.TWO).max(BigInteger.ONE) else ZERO
         return record.max(cadence)
     }
@@ -685,7 +698,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     /**
      * 클라우드 동기화 (2nd prestige): the run and the whole backup layer (files, shop, resets, best run) restart;
-     * GB, the cloud shop and app unlocks (best level) stay. Null below [RuleSet.syncLevel].
+     * GB, the cloud shop and app unlocks (best level) stay. [canSync] controls entry.
      */
     fun sync(s: GameState, now: Long): GameState? {
         if (!canSync(s)) return null
@@ -1116,7 +1129,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     fired()
                 }
                 "mega" -> if (!preview) {
-                    earned += if (GrowthProgress.active(s, now)) IncomeRewards.amount(s, 2_000)
+                    earned += if (GrowthProgress.active(s, now, rules)) IncomeRewards.amount(s, 2_000)
                         else rules.appPrice(Catalog.app("mega")) * BigInteger.TWO / BigInteger.valueOf(1_000)
                     fired()
                 }
@@ -1206,7 +1219,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             if (event.rewardMilliMinutes == 0) {
                 val bp = tuning.bonusBasisPoints(event)
                 earned += earned * BigInteger.valueOf(bp.toLong()) / BigInteger.valueOf(10_000)
-            } else if (!preview && rules.growthReservePermille > 0 && GrowthProgress.active(s, now) && veteran(s)) {
+            } else if (!preview && rules.growthReservePermille > 0 && GrowthProgress.active(s, now, rules) && veteran(s)) {
                 // The four veteran campaigns fund tomorrow's reserve. They do not change the current run's
                 // score, cutoff, best record or wallet decision on the qualifying move.
                 eventReserve = IncomeRewards.amount(s, event.rewardMilliMinutes).min(earned / BigInteger.valueOf(40))
@@ -1284,7 +1297,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             drillUntil = drillUntil,
             drillTaps = drillTaps,
         )
-        val staged = if (!preview && rules.growthReservePermille > 0 && veteran(s) && GrowthProgress.active(s, now)) {
+        val staged = if (!preview && rules.growthReservePermille > 0 && veteran(s) && GrowthProgress.active(s, now, rules)) {
             val previous = s.account.growthReserve
             val releases = today > s.account.growthReserveDay
             val paid = if (releases) previous / BigInteger.valueOf(5) else ZERO
@@ -1536,18 +1549,25 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         backup.bestLevel < rules.resetLevel && backup.resets == 0 && backup.cloud.syncs == 0
 
     /** Upgrade price after 글린츠츠 (업무 −10%) and 페이팔팔 (금융 −10%). */
-    fun upgradePrice(s: GameState, appId: String): BigInteger {
-        val app = Catalog.app(appId)
-        val rank = s.appLevels[appId] ?: 1
+    fun upgradePrice(s: GameState, appId: String): BigInteger =
+        priceAtRank(s, Catalog.app(appId), s.appLevels[appId] ?: 1)
+
+    private fun rankDiscount(s: GameState, app: AppDef): Int =
+        if ((on(s, "glints") && app.category == Category.Work) || (on(s, "paypal") && app.category == Category.Money)) 900 else 1_000
+
+    private fun priceAtRank(s: GameState, app: AppDef, rank: Int): BigInteger {
+        if (rank == Int.MAX_VALUE) return s.wallet + BigInteger.ONE
+        val discount = rankDiscount(s, app)
+        if (rules.progressionV3 && rank >= Progression.APP_CONTINUATION) return rules.tailUpgradeCost(app, rank, 1, discount)
         var p = rules.upgradePrice(app, rank)
         val openingScale = s.openingUpgradeScalePermille
-        if (openingScale == LiveTuning.OPENING_PILOT_PERMILLE && firstRun(s) && appId == "memo" && rank == 1) {
+        if (openingScale == LiveTuning.OPENING_PILOT_PERMILLE && firstRun(s) && app.id == "memo" && rank == 1) {
             p = ((p * BigInteger.valueOf(openingScale.toLong()) + BigInteger.valueOf(500)) /
                 BigInteger.valueOf(1_000)).max(BigInteger.ONE)
         }
         if (rules.firstRunRankPricePermille != 1_000 && firstRun(s) && s.level >= 8 && app.tier <= 2 && rank < 25)
             p = (p * BigInteger.valueOf(rules.firstRunRankPricePermille.toLong()) / BigInteger.valueOf(1_000)).max(BigInteger.ONE)
-        if ((on(s, "glints") && app.category == Category.Work) || (on(s, "paypal") && app.category == Category.Money)) p = p * BigInteger.valueOf(9) / BigInteger.TEN
+        if (discount != 1_000) p = p * BigInteger.valueOf(discount.toLong()) / BigInteger.valueOf(1_000)
         return p
     }
 
@@ -1609,8 +1629,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun upgrade(s: GameState, appId: String): GameState {
         val level = s.appLevels[appId] ?: return s
+        if (level == Int.MAX_VALUE) return s
         val price = upgradePrice(s, appId)
-        if (s.wallet < price || level == Int.MAX_VALUE) return s
+        if (s.wallet < price) return s
         return s.copy(wallet = s.wallet - price, appLevels = s.appLevels + (appId to level + 1))
     }
 
@@ -1619,6 +1640,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var cur = s
         var n = 0
         while (n < times) {
+            val rank = cur.appLevels[appId] ?: break
+            if (rules.progressionV3 && rank >= Progression.APP_CONTINUATION) {
+                val extra = buyTailRanks(cur, Catalog.app(appId), rank, times - n)
+                return extra.first to n + extra.second
+            }
             val next = upgrade(cur, appId)
             if (next === cur || next == cur) break
             cur = next; n++
@@ -1626,18 +1652,38 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return cur to n
     }
 
+    private fun buyTailRanks(s: GameState, app: AppDef, rank: Int, remaining: Int): Pair<GameState, Int> {
+        val limit = minOf(remaining, Int.MAX_VALUE - rank)
+        if (limit == 0) return s to 0
+        val discount = rankDiscount(s, app)
+        fun cost(count: Int) = rules.tailUpgradeCost(app, rank, count, discount)
+        var low = 0
+        var high = 1
+        while (cost(high) <= s.wallet) {
+            low = high
+            if (high == limit) break
+            high = minOf(limit.toLong(), high.toLong() * 2).toInt()
+        }
+        while (low + 1 < high) {
+            val mid = low + (high - low) / 2
+            if (cost(mid) <= s.wallet) low = mid else high = mid
+        }
+        if (low == 0) return s to 0
+        return s.copy(wallet = s.wallet - cost(low), appLevels = s.appLevels + (app.id to rank + low)) to low
+    }
+
     /** Max button: as many levels of one app as the wallet allows. */
     fun upgradeMax(s: GameState, appId: String): Pair<GameState, Int> = upgradeMany(s, appId, Int.MAX_VALUE)
 
     /** Total price of the next [times] levels of an app (what the x10 button shows). */
     fun upgradeCost(s: GameState, appId: String, times: Int): BigInteger {
+        val app = Catalog.app(appId)
+        val rank = s.appLevels[appId] ?: 1
+        val count = times.coerceIn(0, Int.MAX_VALUE - rank)
+        val individual = if (rules.progressionV3) minOf(count, (Progression.APP_CONTINUATION - rank).coerceAtLeast(0)) else count
         var total = ZERO
-        var cur = s
-        repeat(times) {
-            val p = upgradePrice(cur, appId)
-            total += p
-            cur = cur.copy(appLevels = cur.appLevels + (appId to (cur.appLevels[appId] ?: 1) + 1))
-        }
+        for (offset in 0 until individual) total += priceAtRank(s, app, rank + offset)
+        if (count > individual) total += rules.tailUpgradeCost(app, rank + individual, count - individual, rankDiscount(s, app))
         return total
     }
 

@@ -1,0 +1,7 @@
+fixed_after_sync/normal: days=90;seeds=8;profiles=[Free];sessions=4;minutes=15;tuning=;rules=progressionV3=true;player=roi;reset=threshold
+fixed_after_sync/shock: days=90;seeds=3;profiles=[Free];sessions=4;minutes=15;tuning=;rules=progressionV3=true,manualIncomePermille=70000;player=roi;reset=threshold
+sync_ramp/normal: days=90;seeds=8;profiles=[Free];sessions=4;minutes=15;tuning=;rules=progressionV3=true,v3ShopPowerSyncRampPermille=6000;player=roi;reset=threshold
+sync_ramp/shock: days=90;seeds=3;profiles=[Free];sessions=4;minutes=15;tuning=;rules=progressionV3=true,v3ShopPowerSyncRampPermille=6000,manualIncomePermille=70000;player=roi;reset=threshold
+repeat_unlocked_lv90/normal: days=84;seeds=8;profiles=[Free];sessions=4;minutes=15;tuning=;rules=progressionV3=true,v3ShopPowerSyncRampPermille=6000,v3LongUnlockLevel=90;player=roi;reset=threshold
+growth_goals_lv100/normal: days=90;seeds=8;profiles=[Free];sessions=4;minutes=15;tuning=;rules=progressionV3=true,v3ShopPowerSyncRampPermille=6000,v3GrowthUnlockLevel=100;player=roi;reset=threshold
+growth_goals_lv100/shock: days=90;seeds=3;profiles=[Free];sessions=4;minutes=15;tuning=;rules=progressionV3=true,v3ShopPowerSyncRampPermille=6000,v3GrowthUnlockLevel=100,manualIncomePermille=70000;player=roi;reset=threshold

@@ -198,6 +198,14 @@ data class RuleSet(
      */
     val progressionV3: Boolean = false,
     val v3SyncMinutes: Int = 36,
+    val v3ShopPowerSoftcapDigits: Int = 8,
+    val v3ShopPowerTailPermille: Int = 250,
+    val v3ShopPowerSyncRampPermille: Int = 0,
+    val v3LongUnlockLevel: Int = 0,
+    val v3GrowthUnlockLevel: Int = 0,
+    val v3RepeatGbBase: Long = 32,
+    val v3AppCurve: Boolean = false,
+    val v3AppSlopePermille: Int = 167,
     val v3BackupAlphaPermille: Int = 450,
     val v3GbAlphaPermille: Int = 450,
     val v3SoftcapGammaPermille: Int = 550,
@@ -300,8 +308,31 @@ data class RuleSet(
         }
         val sync = backup.cloud.lv(CloudItem.SyncValue)
         val ai = backup.cloud.lv(CloudItem.AiBoost)
-        return BackupValue(backup, wide, big(5).pow(v) * passive * big(2).pow(sync) * big(3).pow(ai),
-            big(4).pow(v) * big(1_000_000)).also(backupValues::set)
+        val numerator = big(5).pow(v) * passive * big(2).pow(sync) * big(3).pow(ai)
+        val denominator = big(4).pow(v) * big(1_000_000)
+        if (progressionV3 && backup.cloud.syncs > 0) {
+            val log = log10(numerator) - log10(denominator)
+            if (log > shopPowerThreshold(backup.cloud.syncs)) return BackupValue(backup, wide,
+                wideFromLog(6.0 + shopPowerLog(log, backup.cloud.syncs)), big(1_000_000)).also(backupValues::set)
+        }
+        return BackupValue(backup, wide, numerator, denominator).also(backupValues::set)
+    }
+
+    private val affinity = java.util.concurrent.ConcurrentHashMap<AppDef, BigInteger>()
+    private fun appAffinity(app: AppDef): BigInteger = affinity.computeIfAbsent(app) {
+        val unit = log10(openingRankPrice(Catalog.app("alarm"), 1))
+        wideFromLog(6.0 + (log10(openingRankPrice(app, 1)) - unit) * v3AppSlopePermille / 1_000.0)
+    }
+
+    fun earlyAppStep(app: AppDef): Int = 5 + app.order % 3
+    private fun earlyAppStepPermille(app: AppDef): Int = 1_030 + 6 * ((app.tier + app.order) % 4)
+    fun earlyAppSynergy(app: AppDef, rank: Int): Int =
+        if (progressionV3 && v3AppCurve && rank >= earlyAppStep(app)) 2 + ((app.tier + app.order) % 4) else 0
+
+    fun appMilestonePermille(app: AppDef, milestone: Int, backup: Backup): Int = when {
+        progressionV3 && v3AppCurve && milestone == earlyAppStep(app) -> earlyAppStepPermille(app)
+        milestone <= Progression.APP_CONTINUATION -> 2_000 + 100 * backup.lv(BackupItem.Milestone)
+        else -> 10 * Progression.appStepPercent(app)
     }
 
     /** One notification before deck multipliers, from its app rank and permanent upgrades. */
@@ -317,9 +348,14 @@ data class RuleSet(
         val rankScale = if (flat) ONE else big(1_000_000)
         val valueRank = if (flat) rank else
             (rank * big(2_000) * rankScale.pow(2)).sqrt() - big(500) * rankScale
-        val num = big(tierBase).pow(app.tier - 1) * valueRank * big(20 + k).pow(m) * value.numerator
+        val useAffinity = progressionV3 && v3AppCurve
+        val base = if (useAffinity) appAffinity(app) else big(tierBase).pow(app.tier - 1)
+        val activeStep = useAffinity && level >= earlyAppStep(app)
+        val num = base * valueRank * big(20 + k).pow(m) * value.numerator *
+            big(if (activeStep) earlyAppStepPermille(app).toLong() else 1)
+        val scale = if (activeStep) 1_000_000_000L else if (useAffinity) 1_000_000L else 1L
         return num * big(Progression.appStepPercent(app).toLong()).pow(extraMilestones) to
-            TEN.pow(m) * value.denominator * rankScale * big(100).pow(extraMilestones)
+            TEN.pow(m) * value.denominator * rankScale * big(100).pow(extraMilestones) * big(scale)
     }
 
     /**
@@ -337,13 +373,23 @@ data class RuleSet(
 
     private data class RankQuote(val level: Int, val numerator: BigInteger, val denominator: BigInteger, val price: BigInteger)
     private val nextQuotes = ThreadLocal.withInitial { mutableMapOf<AppDef, RankQuote>() }
-    fun nextAppMilestone(rank: Int) = Progression.next(rank, levelMilestones, if (progressionV3) Progression.APP_REPEAT else 0)
+    fun nextAppMilestone(rank: Int, app: AppDef? = null): Int? {
+        if (progressionV3 && v3AppCurve && app != null && rank < earlyAppStep(app)) return earlyAppStep(app)
+        return Progression.next(rank, levelMilestones, if (progressionV3) Progression.APP_REPEAT else 0)
+    }
 
-    fun upgradePrice(app: AppDef, level: Int): BigInteger {
-        if (progressionV3 && level > Progression.APP_CONTINUATION) {
-            val anchor = upgradePrice(app, Progression.APP_CONTINUATION)
-            return Progression.rankedPrice(anchor, upgradeGrowth(app), level - Progression.APP_CONTINUATION, 100, 40)
-        }
+    fun upgradePrice(app: AppDef, level: Int): BigInteger =
+        if (progressionV3 && level in Progression.APP_CONTINUATION until Int.MAX_VALUE)
+            tailUpgradeCost(app, level, 1, 1_000) else openingRankPrice(app, level)
+
+    internal fun tailUpgradeCost(app: AppDef, rank: Int, count: Int, discountPermille: Int): BigInteger {
+        val anchor = openingRankPrice(app, Progression.APP_CONTINUATION)
+        val offset = rank - Progression.APP_CONTINUATION
+        val ratio = upgradeGrowth(app)
+        return Progression.cumulativePrice(anchor, ratio, offset + count, discountPermille) -
+            Progression.cumulativePrice(anchor, ratio, offset, discountPermille)
+    }
+    private fun openingRankPrice(app: AppDef, level: Int): BigInteger {
         val quotes = nextQuotes.get()
         val last = quotes[app]
         if (last != null && last.level == level) return last.price
@@ -418,7 +464,23 @@ data class RuleSet(
 
     /** Cloud multiplier on backup files. Historical path keeps its existing rounding. */
     fun fileMultiplier(cloud: Cloud): Double =
-        Math.pow(1.5, cloud.lv(CloudItem.Compression).toDouble()) * Math.sqrt(1.0 + cloudFilePercent / 100.0 * cloud.lifetime)
+        if (progressionV3) Math.pow(10.0, shopPowerLog(cloudFilePowerLog(cloud), cloud.syncs)) else
+            Math.pow(1.5, cloud.lv(CloudItem.Compression).toDouble()) * Math.sqrt(1.0 + cloudFilePercent / 100.0 * cloud.lifetime)
+
+    private fun cloudFilePowerLog(cloud: Cloud): Double {
+        val gbFactor = big(100) + big(cloudFilePercent.toLong()) * cloud.lifetimeExact
+        return cloud.lv(CloudItem.Compression) * Math.log10(1.5) + (log10(gbFactor) - 2.0) / 2.0
+    }
+
+    private fun shopPowerThreshold(syncs: Int): Double =
+        v3ShopPowerSoftcapDigits + Math.log10(syncs.toDouble() + 1) * v3ShopPowerSyncRampPermille / 1_000.0
+
+    private fun shopPowerLog(digits: Double, syncs: Int): Double {
+        val threshold = shopPowerThreshold(syncs)
+        return if (digits <= threshold) digits else threshold + (digits - threshold) * v3ShopPowerTailPermille / 1_000.0
+    }
+
+    fun repeatGbCeiling(syncs: Int): BigInteger = big(v3RepeatGbBase) * big(syncs.toLong() + 1).pow(2)
 
     fun backupFilesExact(runEarned: BigInteger, level: Int, backup: Backup): BigInteger {
         if (level < resetLevel) return BigInteger.ZERO
@@ -427,9 +489,14 @@ data class RuleSet(
         val cloud = backup.cloud
         val legacy = raw.toDouble() * fileMultiplier(cloud)
         val total = if (legacy < FILE_LIMIT && cloud.lifetimeWide == null) big(legacy.toLong()) else {
-            val gbFactor = big(100) + big(cloudFilePercent.toLong()) * cloud.lifetimeExact
-            if (raw.signum() == 0) BigInteger.ZERO else wideFromLog(log10(raw) +
-                cloud.lv(CloudItem.Compression) * Math.log10(1.5) + (log10(gbFactor) - 2.0) / 2.0)
+            if (raw.signum() == 0) BigInteger.ZERO else {
+                if (progressionV3) wideFromLog(log10(raw) + shopPowerLog(cloudFilePowerLog(cloud), cloud.syncs))
+                else {
+                    val gbFactor = big(100) + big(cloudFilePercent.toLong()) * cloud.lifetimeExact
+                    wideFromLog(log10(raw) + cloud.lv(CloudItem.Compression) * Math.log10(1.5) +
+                        (log10(gbFactor) - 2.0) / 2.0)
+                }
+            }
         }
         return (total - backup.lifetimeExact).max(BigInteger.ZERO)
     }

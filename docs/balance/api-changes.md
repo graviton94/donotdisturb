@@ -582,3 +582,13 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ### v3 반복 동기화
 
 `panel().prestige.syncEntryLevel`은 이번 진입 기준 레벨이다. 첫 동기화는 기존 Lv75를 쓰고, 후보의 반복 동기화는 Lv19 도달 또는 이번 주기에 지급받은 백업파일이 필요하다. `syncActiveMs`에는 실제 밀기 사이의 충전 대기를 포함한다. 오프라인 정산을 사이에 두거나 충전 간격보다 5초 넘게 쉬면 그 간격은 적립하지 않는다. `syncGoalMs`, `syncCadenceReady`, `panel().canSync`를 함께 사용한다. 기존 `panel().syncLevel`은 첫 관문 값이다.
+
+### v3 초반 앱 계단과 일괄 구매
+
+앱 계단 후보에서 `snapshot().progressionV3.appsNextStep[id]`와 `panel().apps[].nextStep`에 `rank`(도달할 단계), `remaining`(남은 구매 횟수), `multPermille`(앱 자체 배율)을 제공한다. 같은 분야 앱이 덱에 둘 이상일 때의 추가 비율은 `categorySynergyPct`다. 이 값은 퍼센트포인트다.
+
+```json
+{"rank":7,"remaining":2,"multPermille":1048,"categorySynergyPct":5}
+```
+
+`price1`, `price10`, `maxN`, `upgradeN`의 형식은 그대로다. v3 후보는 500단계 이후 누적 가격의 차이로 일괄 구매를 계산한다. 단건·일괄·최대 구매의 할인과 실제 잔액이 일치한다.

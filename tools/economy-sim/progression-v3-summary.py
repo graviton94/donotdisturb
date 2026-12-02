@@ -25,13 +25,8 @@ def rounded(value, digits):
     return round(value, digits) if math.isfinite(value) else None
 
 
-def evaluate(out, goals):
-    targets = {g["id"]: g["target_range"] for g in goals}
-    def inside(key, value):
-        lo, hi = targets[key]
-        return value is not None and lo <= value <= hi
-
-    steps = [r for r in rows(out / "steps.csv") if r["log10_gain"]]
+def rank_checks(step_file):
+    steps = [r for r in rows(step_file) if r["log10_gain"]]
     grouped = defaultdict(list)
     for r in steps:
         grouped[r["rank"]].append((r["item"], logbig(r["next_cost"]), float(r["log10_gain"])))
@@ -46,13 +41,23 @@ def evaluate(out, goals):
                 dominated[item] += any(p <= price and g >= gain and (p < price or g > gain) for p, g in peers)
         fit = stats.linear_regression([p for _, p, _ in choices], [g for _, _, g in choices])
         errors = [g - fit.intercept - fit.slope * p for _, p, g in choices]
-        sigma = stats.pstdev(errors)
-        residuals.extend(abs(e) / sigma for e in errors if sigma)
-    dead = sorted(item for item in tested if tested[item] == dominated[item])
+        # Six-decimal fixed-point affinity can make a perfect fit look like a sigma outlier.
+        sigma = max(1e-6, stats.pstdev(errors))
+        residuals.extend(abs(e) / sigma for e in errors)
+    return {item: tested[item] for item in sorted(tested) if tested[item] == dominated[item]}, max(residuals, default=None)
+
+
+def evaluate(out, goals):
+    targets = {g["id"]: g["target_range"] for g in goals}
+    def inside(key, value):
+        lo, hi = targets[key]
+        return value is not None and lo <= value <= hi
+
+    dead, worst = rank_checks(out / "steps.csv")
     with (out / "dead-upgrades.csv").open("w") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(("item", "sampled_comparable_ranks"))
-        writer.writerows((item, tested[item]) for item in dead)
+        writer.writerows(dead.items())
     normal = sorted((out / "normal").glob("*.daily.csv"))
     data = {p.name: {int(r["day"]): r for r in rows(p)} for p in normal}
     last = [d[90] for d in data.values()]
@@ -97,7 +102,7 @@ def evaluate(out, goals):
         initial = {"manualIncomePermille": 7000, "passiveYieldPermille": 62, "levelRatioPermille": 2330}[name]
         elastic[name] = round((x - base) * initial / ((initial + 50) // 100) / 100, 3)
     coverage = all(min(n) >= 5 for n in samples.values())
-    checks = [inside("dead_upgrades", len(dead)), inside("roi_residual", max(residuals, default=None)),
+    checks = [inside("dead_upgrades", len(dead)), inside("roi_residual", worst),
               max_gap is not None and max_gap <= max_stall and all(cadence[k] and all(bands[k][0] <= m <= bands[k][1] for m in cadence[k])
                   for k in ("reset", "sync")),
               bool(logs) and all(inside("finite_growth", x) for x in logs),
@@ -109,7 +114,7 @@ def evaluate(out, goals):
         "logP90": [rounded(min(float(x["cumulative_log10"]) for x in last), 3), rounded(max(float(x["cumulative_log10"]) for x in last), 3)],
         "cadence": {k: [round(percentile(v, q), 2) for q in (.1, .5, .9)] for k, v in cadence.items()},
         "maxStall": round(max_gap, 2) if max_gap is not None else None,
-        "dead": len(dead), "roiZMax": round(max(residuals), 3),
+        "dead": len(dead), "roiZMax": round(worst, 3) if worst is not None else None,
         "buyShare": {k: round(n / purchase.total(), 4) for k, n in purchase.items()} if purchase else {},
         "access": {k: round(v, 3) if v is not None else None for k, v in ratios.items()},
         "accessN": samples, "shockDigits": [rounded(n, 3) for n in shocks], "elastic": elastic,
@@ -119,6 +124,10 @@ def evaluate(out, goals):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--ranks":
+        dead, worst = rank_checks(Path(sys.argv[2]))
+        print(json.dumps({"dead": dead, "maxAbsZ": worst}, separators=(",", ":")))
+        sys.exit()
     output = Path(sys.argv[1])
     goals = json.loads(Path(sys.argv[2]).read_text())
     result = json.dumps(evaluate(output, goals), ensure_ascii=False, allow_nan=False, separators=(",", ":"))

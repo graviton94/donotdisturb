@@ -49,7 +49,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 state = state.copy(feverUntil = 0, feverDurationAtStart = 0, feverMultAtStart = 0)
                 feverEndPending = true
             }
-            state = GrowthProgress.rollPeriods(state, now)
+            state = GrowthProgress.rollPeriods(state, now, engine.rules)
         }
         return state
     }
@@ -161,7 +161,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 state = state.copy(feverUntil = 0, feverDurationAtStart = 0, feverMultAtStart = 0)
                 feverEndPending = true
             }
-            state = GrowthProgress.rollPeriods(state, now)
+            state = GrowthProgress.rollPeriods(state, now, engine.rules)
         }
         val away = awayMs.coerceAtLeast(0)
         val cap = engine.offlineCapMs(state)
@@ -449,7 +449,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
     }
 
     private fun growth(s: GameState, now: Long) = buildJsonObject {
-        put("active", GrowthProgress.active(s, now) && home == null)
+        put("active", GrowthProgress.active(s, now, engine.rules) && home == null)
         putJsonArray("achievements") {
             Achievement.entries.forEach { a ->
                 val rank = GrowthProgress.achievement(s, a)
@@ -460,7 +460,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                     amount("progress", rank.progress)
                     amount("goal", rank.nextGoal)
                     put("progressPermille", GrowthProgress.progressPermille(rank.progress, rank.nextGoal))
-                    put("canClaim", GrowthProgress.active(s, now) && rank.rank > 0 && rank.progress >= rank.nextGoal)
+                    put("canClaim", GrowthProgress.active(s, now, engine.rules) && rank.rank > 0 && rank.progress >= rank.nextGoal)
                     put("pieces", rank.pieces)
                     put("reward", IncomeRewards.quote(engine, s, if (rank.rank == 0) 0 else GrowthProgress.ACHIEVEMENT_MINUTES,
                         engine.rules.adLevelCap).json())
@@ -474,7 +474,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                     put("id", if (weekly) "weekly" else "daily")
                     put("period", period.key)
                     put("claimed", period.claimed)
-                    put("canClaim", GrowthProgress.active(s, now) && !period.claimed &&
+                    put("canClaim", GrowthProgress.active(s, now, engine.rules) && !period.claimed &&
                         period.goals.all { (id, wanted) -> (period.progress[id] ?: 0) >= wanted })
                     putJsonArray("goals") {
                         period.goals.forEach { (id, goal) ->
@@ -691,7 +691,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             putJsonObject("timedIncomeRewards") {
                 put("birthday", IncomeRewards.quote(engine, s, 10_000, engine.rules.swipeLevelCap).json())
                 put("call", IncomeRewards.quote(engine, s, 1_000, engine.rules.swipeLevelCap).json())
-                if (GrowthProgress.active(s, now)) put("mega", IncomeRewards.quote(engine, s, 2_000, engine.rules.swipeLevelCap).json())
+                if (GrowthProgress.active(s, now, engine.rules)) put("mega", IncomeRewards.quote(engine, s, 2_000, engine.rules.swipeLevelCap).json())
             }
             putJsonObject("prestige") {
                 amount("files", s.backup.filesExact)
@@ -743,12 +743,12 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                             }
                             put("price10", big(engine.upgradeCost(s, a.id, 10)))
                             put("maxN", engine.upgradeMax(s, a.id).second)
-                            put("nextMilestone", r.nextAppMilestone(lv) ?: 0)
-                            if (r.progressionV3) r.nextAppMilestone(lv)?.let { next ->
+                            put("nextMilestone", r.nextAppMilestone(lv, a) ?: 0)
+                            if (r.progressionV3) r.nextAppMilestone(lv, a)?.let { next ->
                                 putJsonObject("nextStep") {
                                     put("rank", next); put("remaining", next - lv)
-                                    put("multPermille", if (next <= Progression.APP_CONTINUATION)
-                                        2_000 + 100 * s.backup.lv(BackupItem.Milestone) else 10 * Progression.appStepPercent(a))
+                                    put("multPermille", r.appMilestonePermille(a, next, s.backup))
+                                    if (next == r.earlyAppStep(a)) put("categorySynergyPct", r.earlyAppSynergy(a, next))
                                 }
                             }
                             val (rs, cs) = engine.synergy(s, a.id)
@@ -1060,12 +1060,13 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
             }
             putJsonObject("appsNextStep") {
                 s.active.forEach { id -> s.appLevels[id]?.let { lv ->
-                    engine.rules.nextAppMilestone(lv)?.let { rank ->
+                    val app = Catalog.app(id)
+                    engine.rules.nextAppMilestone(lv, app)?.let { rank ->
                         putJsonObject(id) {
                             put("rank", rank); put("remaining", rank - lv)
-                            put("multPermille", if (rank <= Progression.APP_CONTINUATION)
-                                2_000 + 100 * s.backup.lv(BackupItem.Milestone) else
-                                10 * Progression.appStepPercent(Catalog.app(id)))
+                            put("multPermille", engine.rules.appMilestonePermille(app, rank, s.backup))
+                            if (rank == engine.rules.earlyAppStep(app))
+                                put("categorySynergyPct", engine.rules.earlyAppSynergy(app, rank))
                         }
                     }
                 } }
@@ -1083,7 +1084,7 @@ class WebSession(engine: Engine = Engine(), state: GameState? = null, now: Long 
                 if (e.event.rewardMilliMinutes > 0) {
                     put("reward", IncomeRewards.quote(engine, s, e.event.rewardMilliMinutes, engine.rules.swipeLevelCap).json())
                     put("reserveDeposit", true)
-                    put("eligible", GrowthProgress.active(s, now) && maxOf(s.level, s.backup.bestLevel) >= LiveTuning.VETERAN_LEVEL)
+                    put("eligible", GrowthProgress.active(s, now, engine.rules) && maxOf(s.level, s.backup.bestLevel) >= LiveTuning.VETERAN_LEVEL)
                     put("rewardMinutes", e.event.rewardMilliMinutes / 1_000.0)
                     put("descriptionKey", "#live_${e.event.id}_rule")
                 }

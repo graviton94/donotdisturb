@@ -7,14 +7,14 @@ fun progressionAudit(out: File) {
     out.mkdirs()
     val engine = Engine(simRules())
     val rules = engine.rules
-    val marks = listOf(1, 5, 9, 10, 24, 25, 49, 50, 99, 100, 199, 200, 499, 500, 501, 600, 1000)
+    val marks = listOf(1, 4, 5, 6, 7, 9, 10, 24, 25, 49, 50, 99, 100, 199, 200, 499, 500, 501, 600, 1000)
     val rows = sequence {
         for (app in Catalog.apps) for (rank in marks) {
             val current = rules.baseValue(app, rank, Backup()).let { RuleSet.log10(it.first) - RuleSet.log10(it.second) }
             val next = rules.baseValue(app, rank + 1, Backup()).let { RuleSet.log10(it.first) - RuleSet.log10(it.second) }
             val gain = next + kotlin.math.log10(-Math.expm1((current - next) * kotlin.math.ln(10.0)))
             yield(listOf("P", app.id, rank, rules.upgradePrice(app, rank), current, gain,
-                rules.nextAppMilestone(rank) == rank + 1, "notificationP"))
+                rules.nextAppMilestone(rank, app) == rank + 1, "notificationP"))
         }
         val veteran = engine.newGame(1, 17, Backup(bestLevel = 401, resets = 100, cloud = Cloud(syncs = 100)))
         for (item in BackupItem.entries) for (rank in (0..30) + marks.filter { it > 30 }) {

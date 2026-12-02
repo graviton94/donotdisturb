@@ -135,7 +135,7 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
             listOf("profile", "seed", "axis", "time_minutes", "interval_minutes"), a.gaps.asSequence())
         csv(File(out, "$prefix.milestones.csv"), listOf("milestone", "day"),
             sequenceOf("reset" to timeline.resetDays.firstOrNull(), "lv60" to timeline.levelDays[60],
-                "lv124" to timeline.level124Day, "sync" to timeline.syncDays.firstOrNull()).map { listOf(it.first, it.second) })
+                "lv124" to timeline.level124Day, "last_app" to timeline.lastAppDay, "sync" to timeline.syncDays.firstOrNull()).map { listOf(it.first, it.second) })
         csv(File(out, "$prefix.purchases.csv"), listOf("currency", "count"), a.purchases.asSequence().map { listOf(it.key,it.value) })
         val pending = File(out, "$prefix.pending")
         csv(pending, dailyFields, a.daily.asSequence())

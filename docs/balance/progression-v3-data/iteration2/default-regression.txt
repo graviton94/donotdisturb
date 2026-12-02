@@ -1,0 +1,4 @@
+84 days, 8 seeds, 5 profiles, SIM_SCREEN_ONLY=1, no SIM_RULES overrides
+16/16, paid reversals or ties 0/32
+seeds.csv SHA-256 c754709882a07d05d403d406ff708b3e77cc4c979ee6ea9a58bfe0b698fb6af4
+Same bytes as d12d757:docs/balance/launch-v2-data/rebalanced/seeds.csv

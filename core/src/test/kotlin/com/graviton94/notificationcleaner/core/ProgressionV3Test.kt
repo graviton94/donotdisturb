@@ -79,6 +79,60 @@ class ProgressionV3Test {
     }
 
     @Test
+    fun bulkAndSingleQuotesAgreeAtBothBandBoundaries() {
+        val start = engine.newGame(1, 17).let {
+            it.copy(active = it.active + "glints", appLevels = it.appLevels + ("memo" to 497))
+        }
+        val quoted = engine.upgradeCost(start, "memo", 111)
+        val funded = start.copy(wallet = quoted)
+        val many = engine.upgradeMax(funded, "memo")
+        var singles = funded
+        repeat(111) { singles = engine.upgrade(singles, "memo") }
+        assertEquals(111, many.second)
+        assertEquals(singles, many.first)
+        assertEquals(BigInteger.ZERO, many.first.wallet)
+        assertEquals(110, engine.upgradeMax(funded.copy(wallet = quoted - BigInteger.ONE), "memo").second)
+    }
+
+    @Test
+    fun productionValveStartsAfterFirstSyncAndDoesNotSetAPermanentCap() {
+        val files = BigInteger.TEN.pow(30)
+        val original = Engine()
+        val base = engine.newGame(1, 17, Backup(lifetimeWide = files, cloud = Cloud(items = mapOf(CloudItem.SyncValue to 40))))
+        assertEquals(original.appIncomePerMinute(base, "memo"), engine.appIncomePerMinute(base, "memo"))
+        val after = base.copy(backup = base.backup.copy(cloud = base.backup.cloud.copy(syncs = 4)))
+        val high = after.copy(backup = after.backup.copy(lifetimeWide = files.pow(2)))
+        val limited = engine.appIncomePerMinute(after, "memo")
+        assertTrue(limited < original.appIncomePerMinute(after, "memo"))
+        assertTrue(engine.appIncomePerMinute(high, "memo") > limited)
+    }
+
+    @Test
+    fun earlyStepAndItsCategoryBonusComeFromOneQuote() {
+        val tuned = Engine(rules.copy(v3AppCurve = true))
+        val base = tuned.newGame(1, 17)
+        val app = Catalog.app("memo")
+        val next = tuned.rules.earlyAppStep(app)
+        val before = base.copy(appLevels = base.appLevels + ("memo" to next - 1))
+        val size = BigInteger.valueOf(100)
+        val gain = tuned.upgradeEarnGain(before, "memo", size)
+        val after = before.copy(appLevels = before.appLevels + ("memo" to next))
+        assertEquals(tuned.earn(after, "memo", size, 0) - tuned.earn(before, "memo", size, 0), gain)
+        assertEquals(tuned.rules.earlyAppSynergy(app, next), tuned.synergy(after, "memo").second - tuned.synergy(before, "memo").second)
+        assertEquals(next, tuned.rules.nextAppMilestone(next - 1, app))
+    }
+
+    @Test
+    fun earlyGrowthClaimRequiresTheCandidateRulesAndAConfirmedSync() {
+        val sandbox = Engine(rules.copy(v3GrowthUnlockLevel = 100))
+        val initial = engine.newGame(1, 17, Backup(bestLevel = 100, cloud = Cloud(syncs = 1)))
+        val ready = GrowthProgress.begin(initial, 1)
+        assertTrue(GrowthProgress.active(ready, 2, sandbox.rules))
+        assertFalse(GrowthProgress.active(ready, 2, RuleSet(v3GrowthUnlockLevel = 100)))
+        assertFalse(GrowthProgress.active(ready.copy(backup = ready.backup.copy(cloud = Cloud())), 2, sandbox.rules))
+    }
+
+    @Test
     fun oldFeverTitleSurvivesWithoutClaimingPiecesAgain() {
         val old = engine.newGame(1L, 17).withAccount {
             it.copy(titles = setOf("알림 해일"), pieces = 7, stats = mapOf(Stat.BestWave.name to 9))
