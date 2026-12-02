@@ -531,10 +531,16 @@ async function run() {
     assert.ok(status.leftMs > turbo.leftMs && status.leftMs <= 60 * 86_400_000);
     assert.ok(status.todayData > 0 && status.todayData <= status.dataDaily);
     assert.equal((await api('snapshot')).activeSpeedPass.id, status.id);
-    await page.locator('#stage-speed:not([hidden])').waitFor();
+    // The active pass shows as a capsule in the footer buff strip; its sheet opens from the shade's pass tile.
+    await until(() => page.evaluate(() => /×8/.test(document.querySelector('#stage-buffs .buff.sp')?.textContent || '')),
+      'The footer did not show the active Ultra pass');
     await page.locator('#acquisition.on').waitFor({ state: 'hidden' });
     await close();
-    await press(page.locator('#stage-speed'));
+    await page.evaluate(() => { if (!document.querySelector('#shade.open')) document.getElementById('stage-footer').click(); });
+    await until(() => page.evaluate(() => !!document.querySelector('#shade.open [data-k="pass"]')), 'Shade did not expose the pass tile');
+    await press(page.locator('#shade.open [data-k="pass"]'));
+    await until(() => page.evaluate(() => document.querySelector('#sheet.open')?.dataset.kind === 'speed'),
+      'The pass tile did not open the active speed sheet');
     await page.locator('#sheet.open .speed-benefits').waitFor();
     assert.match(await page.locator('#sheet.open .speed-benefits').innerText(), /×8/);
     await shot('12-active-speed-benefits');
