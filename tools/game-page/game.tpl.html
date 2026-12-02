@@ -1646,6 +1646,11 @@ function pfx(name, x, y, o = {}) {   // the old pixel-library names now play sti
   if (name === 'fireworkBurst' || name === 'smallExplosion' || name === 'collectBurst') { pop(x, y, name === 'fireworkBurst' ? 90 : 56, col); for (let j = 0; j < (reduce ? 6 : 18); j++) bit(j % 2 ? 'star4' : 'dot', x, y, rnd() * 6.283, 250 + rnd() * 400, j % 3 ? col : WHITE, 4 + rnd() * 3, .7); return; }
   pop(x, y, 40, col);
 }
+function celebrate(x, y, R, col, n = 16) {   // weight 4: gold/app pop, ring, a spray of stars, a beat later two side pops
+  pop(x, y, R, col, .7); spawn('RING', x, y, 0, 0, .5, col, R * 2.1);
+  for (let j = 0; j < (reduce ? 5 : n); j++) bit(['star5', 'plus', 'star4', 'dot'][j % 4], x, y, rnd() * 6.283, 260 + rnd() * 380, j % 3 ? col : WHITE, 4.5 + rnd() * 3, .8);
+  if (!reduce) for (const side of [-1, 1]) after(.12 + rnd() * .06, () => pop(x + side * (60 + rnd() * 50), y + (rnd() - .3) * 60, R * .45, col, .45));
+}
 function pop(x, y, R, col, life = .6) { spawn('POP', x, y, 0, 0, life, col, R); }
 function bit(sh, x, y, ang, sp, col, size, life = .6) { spawn('BIT', x, y, Math.cos(ang) * sp, Math.sin(ang) * sp, life * (.75 + rnd() * .5), col, size, { sh }); }
 function pfxStep() {}
@@ -1776,18 +1781,10 @@ function snapCard(r, y) {
 // one pixel per 10 px block, on a small CPU-side canvas: reading a full-size GPU canvas back stalled phones on every pop
 const pbCv = document.createElement('canvas'); pbCv.width = Math.ceil(CW / 10); pbCv.height = Math.ceil(CH / 10);
 const pbCtx = pbCv.getContext('2d', { willReadFrequently: true });
-function pixelBurst(r, y, ix, iy, power) {
-  const B = 10;
-  pbCtx.setTransform(1, 0, 0, 1, 0, 0); pbCtx.clearRect(0, 0, pbCv.width, pbCv.height);
-  pbCtx.setTransform(1 / B, 0, 0, 1 / B, -CX0 / B, -y / B); drawCard(pbCtx, r, y);
-  const data = pbCtx.getImageData(0, 0, pbCv.width, pbCv.height).data;
-  const step = reduce ? 2 : 1;
-  for (let by = 0; by < CH; by += B * step) for (let bx = 0; bx < CW; bx += B * step) {
-    const o = (Math.floor(by / B) * pbCv.width + Math.floor(bx / B)) * 4;
-    if (data[o + 3] < 40) continue;
-    const x = CX0 + bx + B / 2, yy = y + by + B / 2, dx = x - ix, dy = yy - iy, d = Math.hypot(dx, dy) + 8, sp = (220 + rnd() * 380) * power * (60 / (d + 40));
-    spawn('BLOCK', x, yy, dx / d * sp * 4 + (rnd() - .5) * 120, dy / d * sp * 3 - 160 - rnd() * 220, .55 + rnd() * .45, [data[o], data[o + 1], data[o + 2]], B);
-  }
+function pixelBurst(r, y, ix, iy, power) {   // name kept for callers: the row pops as a candy sticker
+  const col = r.d && r.d.kind === 'App' ? hex(colOf(r.d)) : [200, 206, 222];
+  pop(ix, iy, 28 + 10 * power, col, .5);
+  for (let j = 0; j < (reduce ? 2 : 5); j++) bit(['dot', 'star4', 'chip'][j % 3], ix, iy, rnd() * 6.283, (180 + rnd() * 240) * power, j % 2 ? col : WHITE, 4 + rnd() * 2, .6);
 }
 function shatter(r, y, ix, iy, power) { shatterImg(snapCard(r, y), CX0, y, CW, CH, 18, ix, iy, power, 1); }
 function shatterImg(snap, x0, y0, w, h, rad0, ix, iy, power, scale) {
@@ -2525,7 +2522,7 @@ function play(o, quiet = false) {
     }
     if (!chal) noteUnlocks(lv);
     if (b === lastLv) after(t + .1, () => {
-      showNotice($t('level_up', lv), 2, 'level');
+      showNotice($t('level_up', lv), 2, 'level'); celebrate(195, 150, 58, GOLDC);
       phone('ui.levelup', .4);
       const unlocks = opensAt(lv);
       if (unlocks) showNotice(unlocks, 1, 'unlock-' + lv);
@@ -2721,7 +2718,7 @@ function drawParticles(parts) {
     else if (p.k === 'RING' || p.k === 'RINGIN') pring(p, f);
     else if (p.k === 'LASER') plaser(p, f);
     else if (p.k === 'BEAM') pbeam(p, f);
-    else if (p.k === 'STREAK') stk('streak', p.x, p.y, 5 + p.size * 1.5, p.col, Math.min(1, f * 2), Math.atan2(p.vy, p.vx) - Math.PI / 2);
+    else if (p.k === 'STREAK') stk('diamond', p.x, p.y, 6 + p.size * 2, mixc(p.col, WHITE, .3), Math.min(1, f * 2), Math.atan2(p.vy, p.vx) - Math.PI / 2);
     else if (p.k === 'EMBERF') stk(p.size > 2.5 ? 'star4' : 'dot', p.x, p.y, (p.size > 2.5 ? 6 : 3.5) * grow(f), p.col, 1, p.rot);
     else if (p.k === 'SPARK') { if (!p.sh) p.sh = ['star4', 'dot', 'plus', 'diamond', 'dot'][(p.x * 7 + p.y * 3 | 0) % 5 + 5 & 3]; stk(p.sh, p.x, p.y, (2.5 + p.size * 1.4) * grow(f), p.col, 1, p.sh === 'diamond' ? Math.atan2(p.vy, p.vx) + Math.PI / 2 : p.rot); }
     else if (p.k === 'DROP' || p.k === 'EMBER' || p.k === 'MOTE') stk(p.k === 'DROP' ? 'streak' : 'dot', p.x, p.y, p.k === 'DROP' ? 5 : 3, p.col, f);
@@ -4800,7 +4797,8 @@ if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S)
     if (k === 'wave') return waveHit(a || 0);
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
     if (k === 'reset' || k === 'sync') return prestigeShow(k, a || '12345', S);
-    if (k === 'levelup') { say2($t('level_up', (S && S.level || 1) + 1), 150, 28); phone('ui.levelup', .4); return; }
+    if (k === 'feverfx') return feverFx();
+    if (k === 'levelup') { say2($t('level_up', (S && S.level || 1) + 1), 150, 28); celebrate(195, 150, 58, GOLDC); phone('ui.levelup', .4); return; }
     if (k === 'unit') return addWallet(wallet.v + 3.2);
   }, pop: (k, app, t, i = 3) => { const r = board[i]; if (!r) return; Object.assign(r.d, { app, tier: t, kind: 'App' }); burstRow({ row: { id: r.id }, chips: '5', chipsShort: '5' }, k); }, swipeHint: async () => { const h = await api('hint'); const r = byId(h.id); if (!r) return false; r.fly = 1; r.dx = 120; const o = await api('swipe', { id: h.id }); if (o.ok) { swipes++; play(o); } return !!o.ok; }, ret: (o, ms) => showReturn(o, ms), coach: c => coach(c), rows: () => board.map((r, i) => ({ id: r.id, kind: r.d.kind, app: r.d.app, y: r.y.t })), ROWH, CX0, CW, CH };
 
@@ -5229,6 +5227,7 @@ function feverBanner(fv) {
   const b = $('fever-banner'); b.innerHTML = `<b>FEVER!</b><small>${$t('fever_banner', Math.round((fv.durationMs || 10000) / 1000))}</small>`;
   b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
 }
+function feverFx() { celebrate(tileX(0), TILEY, 50, GOLDC, 22); after(.1, () => { pop(195, 420, 90, GOLDC, .75); spawn('RING', 195, 420, 0, 0, .55, [255, 138, 31], 230); }); }
 async function startFever() {
   const fv = S?.fever;
   if (!fv || feverLeft() > 0 || !fv.ready) { openQuickHelp('overload'); return; }
@@ -5238,6 +5237,7 @@ async function startFever() {
   const m = ((o.state.fever?.multPermille || fv.multPermille) / 1000).toLocaleString(I18N.lang);
   sfx.unit(); phone('ui.levelup', .4); buzz([30, 40, 60, 40, 90]);
   fvHitAt = performance.now() / 1000; if (!reduce) { stop = .06; shake = Math.max(shake, 4); chroma = .015; }
+  feverFx();
   setTimeout(() => feverBanner(o.state.fever || fv), reduce ? 0 : 300);
   track('fever_start', { level: o.state.level, fever_level: o.state.fever?.level || 0 });
 }
