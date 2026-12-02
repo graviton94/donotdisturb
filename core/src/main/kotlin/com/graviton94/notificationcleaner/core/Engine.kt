@@ -284,12 +284,40 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun energyCap() = rules.energyCap
     fun chargeMs() = rules.chargeMs
+
+    private fun capacity(backup: Backup): Int {
+        val rank = backup.lv(BackupItem.EnergyCap).coerceIn(0, 30)
+        return energyCap() + if (rules.progressionV3) rank + (rank / 10) * 2 else 0
+    }
+
+    fun energyCap(s: GameState) = capacity(s.backup)
+
+    fun chargeMs(s: GameState): Long {
+        val rank = s.backup.cloud.lv(CloudItem.Recharge).coerceIn(0, 30)
+        val cut = if (rules.progressionV3) 500L * rank + 2_000L * (rank / 10) else 0
+        return (chargeMs() - cut).coerceAtLeast(chargeMs() / 2)
+    }
+
+    private fun beginnerQuiet(s: GameState) = rules.progressionV3 && firstRun(s) && s.level <= 10
+    fun spamInterval(s: GameState): Int {
+        val base = rules.spamEverySwipes * if (beginnerQuiet(s)) 2 else 1
+        val rank = if (rules.progressionV3) s.backup.lv(BackupItem.SpamFilter).coerceIn(0, 30) else 0
+        return (base * (100 + 7 * rank) + 50) / 100
+    }
+
+    fun spamCap(s: GameState): Int = if (rules.progressionV3)
+        (rules.spamMax - s.backup.lv(BackupItem.SpamFilter) / 10).coerceAtLeast(1) else rules.spamMax
+
+    fun interruptionInterval(s: GameState, base: Int): Int {
+        val rank = if (rules.progressionV3) s.backup.cloud.lv(CloudItem.QuietHours).coerceIn(0, 30) else 0
+        return (base * (100 + 5 * rank + 15 * (rank / 10)) + 50) / 100
+    }
     fun alertBatteryGain(s: GameState) = 2 + s.backup.lv(BackupItem.Battery).coerceIn(0, 5) / 2 +
         if (on(s, "grab")) 1 else 0
 
     fun addEnergy(s: GameState, amount: Int, now: Long, allowReserve: Boolean = false): GameState {
         val current = tick(s, now)
-        val cap = energyCap()
+        val cap = energyCap(current)
         val limit = if (allowReserve) Int.MAX_VALUE else maxOf(cap, current.energy)
         val energy = (current.energy.toLong() + amount).coerceIn(0, limit.toLong()).toInt()
         return current.copy(energy = energy, powerBankReserve = (energy - cap).coerceAtLeast(0),
@@ -312,8 +340,17 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return maxOf(oc, sub)
     }
     fun feverLevel(s: GameState) = s.backup.lv(BackupItem.Fever)
-    fun feverDurationMs(s: GameState) = 10_000L + 200L * feverLevel(s)
-    fun feverMultiplier(s: GameState) = 2_000 + 40 * feverLevel(s)
+    fun feverDurationMs(s: GameState): Long {
+        val rank = feverLevel(s).coerceIn(0, if (rules.progressionV3) 50 else 5)
+        if (!rules.progressionV3) return 10_000L + 200L * rank
+        return 10_000L + 150L * rank + 1_000L * (rank / 10)
+    }
+
+    fun feverMultiplier(s: GameState): Int {
+        val rank = feverLevel(s).coerceIn(0, if (rules.progressionV3) 50 else 5)
+        if (!rules.progressionV3) return 2_000 + 40 * rank
+        return 2_000 + 30 * rank + 100 * (rank / 10)
+    }
     fun feverActive(s: GameState, now: Long) = s.feverUntil > now
     fun startFever(s: GameState, now: Long): GameState {
         if (s.feverGaugeBp < 10_000 || feverActive(s, now)) return s
@@ -518,7 +555,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val s = GameState(
             rulesVersion = rules.version, rows = rows,
             appLevels = (Catalog.starter + remembered).associateWith { 1 }, active = Catalog.starter,
-            energy = energyCap(),
+            energy = capacity(backup),
             wallet = BigInteger.valueOf(1_250L * backup.lv(BackupItem.StartFunds)),
             rng = seed, nextId = rows.size + 1L, backup = backup,
             openingUpgradeScalePermille = tuning.openingUpgradeScalePermille.takeIf { firstRun(backup) && it != 1_000 },
@@ -562,7 +599,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** Backup shop price after 클라우드 할인. */
     fun backupPriceExact(s: GameState, item: BackupItem): BigInteger {
         val owned = s.backup.lv(item)
-        if (item == BackupItem.Fever) return BigInteger.valueOf(listOf(4L, 7L, 11L, 17L, 27L)[owned.coerceAtMost(4)])
+        if (item == BackupItem.Fever) {
+            val old = listOf(4L, 7L, 11L, 17L, 27L)
+            if (!rules.progressionV3 || owned < old.size) return BigInteger.valueOf(old[owned.coerceAtMost(4)])
+            return Progression.repeatPrice(old.last(), owned - 3, item.growthPermille, 1)
+        }
+        if (rules.progressionV3 && (item == BackupItem.SpamFilter || item == BackupItem.EnergyCap))
+            return Progression.repeatPrice(item.base, owned, item.growthPermille, 0)
+        if (rules.progressionV3 && longEconomy(s) && (item == BackupItem.Value || item == BackupItem.Offline) && owned >= item.max)
+            return Progression.repeatPrice(item.base, owned, item.growthPermille, item.max)
         if (!longEconomy(s)) {
             val legacy = if (item == BackupItem.EventSlot && owned == 1) rules.secondEventSlotPrice else rules.backupPrice(item, owned)
             return BigInteger.valueOf(maxOf(1L, legacy * (10 - s.backup.cloud.lv(CloudItem.Discount)) / 10))
@@ -574,9 +619,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun backupPrice(s: GameState, item: BackupItem): Long = backupPriceExact(s, item).legacyPrestige()
 
-    fun cloudPriceExact(s: GameState, item: CloudItem): BigInteger =
-        if (longEconomy(s)) rules.prestigePriceExact(item.base, item.growthPermille, s.backup.cloud.lv(item))
-        else BigInteger.valueOf(rules.cloudPrice(item, s.backup.cloud.lv(item)))
+    fun cloudPriceExact(s: GameState, item: CloudItem): BigInteger {
+        val rank = s.backup.cloud.lv(item)
+        if (rules.progressionV3 && (item == CloudItem.Recharge || item == CloudItem.QuietHours))
+            return Progression.repeatPrice(item.base, rank, item.growthPermille, 0)
+        if (rules.progressionV3 && cloudRepeats(s, item) && rank >= item.max)
+            return Progression.repeatPrice(item.base, rank, item.growthPermille, item.max)
+        return if (longEconomy(s)) rules.prestigePriceExact(item.base, item.growthPermille, rank)
+            else BigInteger.valueOf(rules.cloudPrice(item, rank))
+    }
 
     /** Reset count the backup shop gates on: real resets plus 백업 상점 단계 유지. */
     fun shopStage(s: GameState) = s.backup.resets + 3 * s.backup.cloud.lv(CloudItem.KeepShop)
@@ -585,6 +636,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun backupMax(s: GameState, item: BackupItem) = item.max + when {
         item == BackupItem.Value -> 10 * s.backup.cloud.lv(CloudItem.ValueCap)
         item == BackupItem.EventSlot && s.backup.resets >= rules.secondEventSlotResets -> 1
+        item == BackupItem.Fever && rules.progressionV3 -> 45
+        item == BackupItem.SpamFilter || item == BackupItem.EnergyCap -> if (rules.progressionV3) 0 else -item.max
         else -> 0
     }
 
@@ -594,6 +647,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun cloudRepeats(s: GameState, item: CloudItem): Boolean =
         longEconomy(s) && (item == CloudItem.SyncValue || item == CloudItem.CloudOffline || item == CloudItem.Compression)
 
+    fun backupVisible(item: BackupItem) = rules.progressionV3 || (item != BackupItem.SpamFilter && item != BackupItem.EnergyCap)
+    fun cloudVisible(item: CloudItem) = rules.progressionV3 || (item != CloudItem.QuietHours && item != CloudItem.Recharge)
+
     fun backupOpen(s: GameState, item: BackupItem) =
         (s.backup.lv(item) < backupMax(s, item) || backupRepeats(s, item)) && shopStage(s) >= item.minResets
 
@@ -602,8 +658,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val price = backupPriceExact(s, item)
         if (!backupOpen(s, item) || s.backup.filesExact < price || owned == Int.MAX_VALUE) return s
         val left = s.backup.filesExact - price
-        return s.copy(backup = s.backup.copy(files = left.legacyPrestige(), filesWide = left.widePrestige(),
+        val next = s.copy(backup = s.backup.copy(files = left.legacyPrestige(), filesWide = left.widePrestige(),
             items = s.backup.items + (item to owned + 1)))
+        return if (item == BackupItem.EnergyCap) next.copy(powerBankReserve = (next.energy - energyCap(next)).coerceAtLeast(0)) else next
     }
 
     /** GB a sync pays now: only what beating the best cycle adds. Includes this run's pending backup files. */
@@ -649,6 +706,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun cloudOpen(s: GameState, item: CloudItem): Boolean {
         val c = s.backup.cloud
         val owned = c.lv(item)
+        if (!cloudVisible(item)) return false
         if ((owned >= item.max && !cloudRepeats(s, item)) || c.syncs < item.minSyncs) return false
         if (item.pack != null) return item.pack in Catalog.packs && owned < c.packResets / 3
         return true
@@ -677,15 +735,20 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** Battery recharge up to [now]. */
     fun tick(input: GameState, now: Long): GameState {
         val s = restoreBoard(input)
-        val cap = energyCap()
-        if (s.energy >= cap) return if (s.nextChargeAt == 0L) s else s.copy(nextChargeAt = 0)
-        if (s.nextChargeAt == 0L) return s.copy(nextChargeAt = now + chargeMs())
+        val cap = energyCap(s)
+        val charge = chargeMs(s)
+        if (s.energy >= cap) {
+            val reserve = s.energy - cap
+            return if (s.nextChargeAt == 0L && s.powerBankReserve == reserve) s
+                else s.copy(nextChargeAt = 0, powerBankReserve = reserve)
+        }
+        if (s.nextChargeAt == 0L) return s.copy(nextChargeAt = now + charge)
         if (now < s.nextChargeAt) return s
         var energy = s.energy
         var at = s.nextChargeAt
         while (now >= at) {
             if (++energy == cap) return s.copy(energy = energy, nextChargeAt = 0)
-            at += chargeMs()
+            at += charge
         }
         return s.copy(energy = energy, nextChargeAt = at)
     }
@@ -852,7 +915,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 earned += e
                 beats += Beat.Swiped(removed, e)
             }
-            RowKind.Spam -> beats += Beat.Swiped(removed, ZERO)
+            RowKind.Spam -> {
+                val p = if (fever && rules.progressionV3)
+                    manualP(state, earn(state, bestApp(state), BigInteger.TWO, 0, ctx(direct = true))) else ZERO
+                earned += p
+                beats += Beat.Swiped(removed, p)
+            }
             RowKind.Alert -> {
                 when (removed.alert!!) {
                     Alert.LowBattery -> energyGain += alertBatteryGain(state)
@@ -903,10 +971,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             var spawnedSpam = false
             while (rows.size < fallBoardSize && steps < rules.fallWorkLimit) {
                 val below = rows.firstOrNull()
-                val spamChance = ((physicalBursts - rules.fallSpamFrom + 1).coerceAtLeast(0) *
+                val baseSpamChance = ((physicalBursts - rules.fallSpamFrom + 1).coerceAtLeast(0) *
                     rules.fallSpamStepPermille).coerceAtMost(rules.fallSpamMaxPermille)
+                val spamChance = baseSpamChance * rules.spamEverySwipes / spamInterval(s)
                 val row = when {
-                    now >= s.dndUntil && spamChance > 0 && rows.count { it.kind == RowKind.Spam } < rules.spamMax &&
+                    now >= s.dndUntil && spamChance > 0 && rows.count { it.kind == RowKind.Spam } < spamCap(s) &&
                         rng.next(1_000) < spamChance ->
                         Row(nextId++, RowKind.Spam, copyAt = s.swipes + 1 + rules.spamCopyAfterSwipes)
                     pattern.isNotEmpty() -> Row(nextId++, RowKind.App, pattern.first(),
@@ -1030,7 +1099,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     ?.let { rows[pivot] = it.copy(count = it.count + 1); fired() }
                 "reddit" -> for (i in rows.indices) rows[i].app?.takeIf { it != "reddit" && Catalog.app(it).category == Category.Social }
                     ?.let { rows[i] = rows[i].copy(count = rows[i].count + 1); fired() }
-                "pay" -> { energyGain++; if (state.energy - (if (usesBattery) 1 else 0) + energyGain <= energyCap()) fired() }
+                "pay" -> { energyGain++; if (state.energy - (if (usesBattery) 1 else 0) + energyGain <= energyCap(state)) fired() }
                 "food" -> { if (freeSwipes < 3) fired(); freeSwipes = 3 }
                 "zalo" -> { igniterBp += 2 * s.active.count { Catalog.app(it).region == Region.SoutheastAsia }; fired() }
                 "line" -> { igniterBp += 2 * s.active.count { Catalog.app(it).region == Region.Asia }; fired() }
@@ -1148,7 +1217,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val level = maxOf(s.level, rules.levelFor(runEarned, s.backup.lv(BackupItem.FastBoot)))
         for (l in s.level + 1..level) beats += Beat.LevelUp(l)
 
-        val cap = energyCap()
+        val cap = energyCap(s)
         val left = state.energy - if (usesBattery) 1 else 0
         val energy = if (left < cap) minOf(cap, left + energyGain) else left
         val rateWindow = rules.recentIncomeWindow.toLong()
@@ -1169,7 +1238,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             nextChargeAt = when {
                 energy >= cap -> 0
                 state.nextChargeAt > 0 -> state.nextChargeAt
-                else -> now + chargeMs()
+                else -> now + chargeMs(s)
             },
             wallet = s.wallet + earned,
             runEarned = runEarned,
@@ -1242,11 +1311,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         // Spam copies itself only while the board holds fewer than spamMax: otherwise young copies keep every refill spam
         // and the board locks into spam forever (found by the BM simulator, 11-23).
         val spamRows = rows.count { it.kind == RowKind.Spam }
-        val overdue = if (on(state, "secret") || spamRows >= rules.spamMax) -1 else rows.indexOfFirst { it.kind == RowKind.Spam && it.copyAt in 1..n }  // 텔레그림
+        val spamMax = spamCap(state)
+        val overdue = if (beginnerQuiet(state) || on(state, "secret") || spamRows >= spamMax) -1 else rows.indexOfFirst { it.kind == RowKind.Spam && it.copyAt in 1..n }  // 텔레그림
         if (overdue >= 0) rows[overdue] = rows[overdue].copy(copyAt = 0)
         val quiet = now < state.dndUntil  // 방해 금지: no interruptions
-        var spam = !quiet && spamRows < rules.spamMax && (overdue >= 0 || n % rules.spamEverySwipes == 0)
-        var call = !quiet && state.level >= rules.callUnlockLevel && n % rules.callEverySwipes == 0 && rows.none { it.kind == RowKind.Call }
+        var spam = !quiet && spamRows < spamMax && (overdue >= 0 || n % spamInterval(state) == 0)
+        val callLevel = if (rules.progressionV3 && firstRun(state)) maxOf(5, rules.callUnlockLevel) else rules.callUnlockLevel
+        var call = !quiet && state.level >= callLevel && n % interruptionInterval(state, rules.callEverySwipes) == 0 &&
+            rows.none { it.kind == RowKind.Call }
         val cards = state.equipped.filter { c -> c.everySwipes > 0 && n % c.everySwipes == 0 && rows.none { it.event == c } }.toMutableList()
         val today = now / 86_400_000L
         var birthdayDay = state.birthdayDay
@@ -1255,8 +1327,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val alerts = mutableListOf<Row>()
         if (!quiet) {
             if (state.level >= rules.lowBatteryLevel && state.energy <= rules.lowBatteryAt && noAlert(Alert.LowBattery)) alerts += Row(0, RowKind.Alert, alert = Alert.LowBattery)
-            if (state.level >= rules.storageLevel && n % rules.storageEverySwipes == rules.storageEverySwipes / 2 && noAlert(Alert.Storage)) alerts += Row(0, RowKind.Alert, alert = Alert.Storage)
-            if (state.level >= rules.crashLevel && n % rules.crashEverySwipes == rules.crashEverySwipes / 2 && noAlert(Alert.Crash) && state.active.size >= 2)
+            val storage = interruptionInterval(state, rules.storageEverySwipes)
+            val crash = interruptionInterval(state, rules.crashEverySwipes)
+            if (!beginnerQuiet(state) && state.level >= rules.storageLevel && n % storage == storage / 2 && noAlert(Alert.Storage)) alerts += Row(0, RowKind.Alert, alert = Alert.Storage)
+            if (state.level >= rules.crashLevel && n % crash == crash / 2 && noAlert(Alert.Crash) && state.active.size >= 2)
                 alerts += Row(0, RowKind.Alert, app = state.active[rng.next(state.active.size)], alert = Alert.Crash)
         }
 
@@ -1524,7 +1598,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun upgrade(s: GameState, appId: String): GameState {
         val level = s.appLevels[appId] ?: return s
         val price = upgradePrice(s, appId)
-        if (s.wallet < price) return s
+        if (s.wallet < price || level == Int.MAX_VALUE) return s
         return s.copy(wallet = s.wallet - price, appLevels = s.appLevels + (appId to level + 1))
     }
 

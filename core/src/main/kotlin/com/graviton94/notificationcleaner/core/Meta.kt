@@ -16,7 +16,7 @@ enum class Mission(val label: String, val stat: Stat, val goal: Long) {
 /** Achievements → titles (18 meta-and-ops). Rewards are 꾸미기 조각 only, never progress. */
 enum class Achievement(val title: String, val pieces: Int) {
     FirstReset("초기화 입문", 1), FirstSync("클라우드 이민자", 2), LastApp("알림 없는 사람", 3),
-    Chain10("연쇄 반응", 2), Wave9("알림 해일", 2), Spam1000("스팸 사냥꾼", 2), Crash100("재부팅 장인", 2),
+    Chain10("연쇄 반응", 2), Wave9("피버 질주", 2), Spam1000("스팸 사냥꾼", 2), Crash100("재부팅 장인", 2),
     Pro10("프로 정리왕", 2), Streak30("알림 개근왕", 3),
 }
 
@@ -91,7 +91,7 @@ class Meta(private val engine: Engine) {
     }
 
     /** Achievements met now and not yet held. */
-    fun earned(s: GameState): List<Achievement> = Achievement.entries.filter { it.title !in s.account.titles }.filter { a ->
+    fun earned(s: GameState): List<Achievement> = Achievement.entries.filter { it.title !in s.account.titles && (it != Achievement.Wave9 || "알림 해일" !in s.account.titles) }.filter { a ->
         when (a) {
             Achievement.FirstReset -> stat(s, Stat.Resets) >= 1
             Achievement.FirstSync -> stat(s, Stat.Syncs) >= 1

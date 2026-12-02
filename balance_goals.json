@@ -1,0 +1,66 @@
+[
+  {
+    "id": "dead_upgrades",
+    "metric": "Strictly dominated repeatable same-currency choices at every sampled comparable checkpoint",
+    "target_range": [
+      0,
+      0
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "roi_residual",
+    "metric": "Largest absolute standardized residual of log cost versus log incremental output",
+    "target_range": [
+      0,
+      2
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "prestige_cadence",
+    "metric": "Active minutes between valid resets (15–45) and syncs (30–60); maximum goal gap 60 active minutes",
+    "target_range": {
+      "reset": [
+        15,
+        45
+      ],
+      "sync": [
+        30,
+        60
+      ],
+      "max_stall_active_minutes": [
+        0,
+        60
+      ]
+    },
+    "status": "failing"
+  },
+  {
+    "id": "finite_growth",
+    "metric": "Finite cumulative log10 P at day 30 and 90 and no log above the numeric guard",
+    "target_range": [
+      0,
+      43429448
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "accessibility",
+    "metric": "Casual p95 time to first reset divided by hardcore p50 time; core milestone also checked at Lv60",
+    "target_range": [
+      1,
+      5
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "source_shock",
+    "metric": "A tenfold manual P source shock adds at most one digit of cumulative P and preserves positive play at day 90",
+    "target_range": [
+      0,
+      1
+    ],
+    "status": "failing"
+  }
+]

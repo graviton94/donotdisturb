@@ -196,6 +196,12 @@ data class RuleSet(
      * exponent halves. Paid as the delta over files already earned (research A2). The anchor follows the level
      * curve, so reaching the reset level always pays the first 10 files whatever the value tuning.
      */
+    val progressionV3: Boolean = false,
+    val v3BackupAlphaPermille: Int = 450,
+    val v3GbAlphaPermille: Int = 450,
+    val v3SoftcapGammaPermille: Int = 550,
+    val v3BackupSoftcapDigits: Int = 8,
+    val v3GbSoftcapDigits: Int = 4,
     val backupExponentPermille: Int = 605,
     val postSyncBackupExponentPermille: Int = 535,
     val backupSoftcapDigits: Int = 8,
@@ -299,7 +305,9 @@ data class RuleSet(
 
     /** One notification before deck multipliers, from its app rank and permanent upgrades. */
     fun baseValue(app: AppDef, level: Int, backup: Backup, taper: Boolean = true): Pair<BigInteger, BigInteger> {
+        val v3 = progressionV3 && level >= Progression.APP_CONTINUATION
         val m = levelMilestones.count { level >= it }
+        val extraMilestones = if (v3) (level - Progression.APP_CONTINUATION) / Progression.APP_REPEAT else 0
         val k = backup.lv(BackupItem.Milestone).toLong()
         val value = backupValue(backup, taper)
         val rank = big(level.toLong())
@@ -309,7 +317,8 @@ data class RuleSet(
         val valueRank = if (flat) rank else
             (rank * big(2_000) * rankScale.pow(2)).sqrt() - big(500) * rankScale
         val num = big(tierBase).pow(app.tier - 1) * valueRank * big(20 + k).pow(m) * value.numerator
-        return num to TEN.pow(m) * value.denominator * rankScale
+        return num * big(Progression.appStepPercent(app).toLong()).pow(extraMilestones) to
+            TEN.pow(m) * value.denominator * rankScale * big(100).pow(extraMilestones)
     }
 
     /**
@@ -327,7 +336,13 @@ data class RuleSet(
 
     private data class RankQuote(val level: Int, val numerator: BigInteger, val denominator: BigInteger, val price: BigInteger)
     private val nextQuotes = ThreadLocal.withInitial { mutableMapOf<AppDef, RankQuote>() }
+    fun nextAppMilestone(rank: Int) = Progression.next(rank, levelMilestones, if (progressionV3) Progression.APP_REPEAT else 0)
+
     fun upgradePrice(app: AppDef, level: Int): BigInteger {
+        if (progressionV3 && level > Progression.APP_CONTINUATION) {
+            val anchor = upgradePrice(app, Progression.APP_CONTINUATION)
+            return Progression.rankedPrice(anchor, upgradeGrowth(app), level - Progression.APP_CONTINUATION, 100, 40)
+        }
         val quotes = nextQuotes.get()
         val last = quotes[app]
         if (last != null && last.level == level) return last.price
@@ -377,16 +392,28 @@ data class RuleSet(
         return logB + extra
     }
 
+    // Anchor both curves at the campaign's last app. This keeps the launch cadence while
+    // making the marginal reward beyond the campaign independent of the v2 exponent.
+    private fun softcapLog(log: Double, threshold: Int): Double =
+        if (log <= threshold) log else threshold + (log - threshold) * v3SoftcapGammaPermille / 1_000.0
+
+    private fun v3BackupLog(p: BigInteger, firstCycle: Boolean): Double {
+        val anchor = levelP(124)
+        if (!progressionV3 || p <= anchor) return backupLog(p, firstCycle)
+        val above = log10(p) - log10(anchor)
+        return backupLog(anchor, firstCycle) + v3BackupAlphaPermille / 1_000.0 * softcapLog(above, v3BackupSoftcapDigits)
+    }
+
     private fun backupCurve(log: Double): BigInteger {
         val old = backupBase * Math.pow(10.0, log)
         return if (old < FILE_LIMIT) big(old.toLong()) else wideFromLog(Math.log10(backupBase.toDouble()) + log)
     }
 
     fun backupTotalExact(bestRunP: BigInteger, firstCycle: Boolean = false): BigInteger =
-        backupCurve(backupLog(bestRunP, firstCycle))
+        backupCurve(v3BackupLog(bestRunP, firstCycle))
 
     fun backupTotal(bestRunP: BigInteger, firstCycle: Boolean = false): Long =
-        minOf(FILE_LIMIT, (backupBase * Math.pow(10.0, backupLog(bestRunP, firstCycle))).toLong())
+        minOf(FILE_LIMIT, (backupBase * Math.pow(10.0, v3BackupLog(bestRunP, firstCycle))).toLong())
 
     /** Cloud multiplier on backup files. Historical path keeps its existing rounding. */
     fun fileMultiplier(cloud: Cloud): Double =
@@ -394,7 +421,7 @@ data class RuleSet(
 
     fun backupFilesExact(runEarned: BigInteger, level: Int, backup: Backup): BigInteger {
         if (level < resetLevel) return BigInteger.ZERO
-        val log = backupLog(runEarned.max(backup.bestRunP), backup.cloud.syncs == 0)
+        val log = v3BackupLog(runEarned.max(backup.bestRunP), backup.cloud.syncs == 0)
         val raw = backupCurve(log)
         val cloud = backup.cloud
         val legacy = raw.toDouble() * fileMultiplier(cloud)
@@ -418,12 +445,17 @@ data class RuleSet(
         val anchor = backupTotalExact(levelP(cloudAnchorLevel))
         if (cycleFiles < anchor || anchor.signum() == 0) return BigInteger.ZERO
         val exponent = cloudExponentPermille / 1000.0
+        val v3Anchor = if (progressionV3) backupTotalExact(levelP(124)) else cycleFiles
         val old = cloudBase * Math.pow(cycleFiles.toDouble() / anchor.toDouble(), exponent)
-        return if (old < FILE_LIMIT) big(old.toLong()) else
-            wideFromLog(Math.log10(cloudBase.toDouble()) + (log10(cycleFiles) - log10(anchor)) * exponent)
+        if (cycleFiles <= v3Anchor && old < FILE_LIMIT) return big(old.toLong())
+        val start = cycleFiles.min(v3Anchor)
+        val growth = if (cycleFiles > start) softcapLog(log10(cycleFiles) - log10(start), v3GbSoftcapDigits) *
+            v3GbAlphaPermille / 1_000.0 else 0.0
+        return wideFromLog(Math.log10(cloudBase.toDouble()) + (log10(start) - log10(anchor)) * exponent + growth)
     }
 
     fun cloudTotal(cycleFiles: Long): Long {
+        if (progressionV3) return cloudTotalExact(big(cycleFiles)).legacyPrestige()
         val anchor = backupTotal(levelP(cloudAnchorLevel))
         if (cycleFiles < anchor || anchor <= 0) return 0
         return Math.floor(cloudBase * Math.pow(cycleFiles.toDouble() / anchor, cloudExponentPermille / 1_000.0)).toLong()

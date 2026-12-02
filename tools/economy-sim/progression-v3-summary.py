@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+import csv
+import json
+import math
+import statistics as stats
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+
+def rows(path):
+    with path.open() as file:
+        return list(csv.DictReader(file))
+
+
+def percentile(values, q):
+    return stats.quantiles(values, n=100, method="inclusive")[round(q * 100) - 1] if len(values) > 1 else next(iter(values), None)
+
+
+def logbig(value):
+    return math.log10(int(value[:15])) + max(len(value) - 15, 0)
+
+
+def rounded(value, digits):
+    return round(value, digits) if math.isfinite(value) else None
+
+
+def evaluate(out, goals):
+    targets = {g["id"]: g["target_range"] for g in goals}
+    def inside(key, value):
+        lo, hi = targets[key]
+        return value is not None and lo <= value <= hi
+
+    steps = [r for r in rows(out / "steps.csv") if r["log10_gain"]]
+    grouped = defaultdict(list)
+    for r in steps:
+        grouped[r["rank"]].append((r["item"], logbig(r["next_cost"]), float(r["log10_gain"])))
+    dominated = Counter()
+    tested = Counter()
+    residuals = []
+    for choices in grouped.values():
+        for item, price, gain in choices:
+            peers = [(p, g) for other, p, g in choices if other != item and abs(p - price) <= 1]
+            if peers:
+                tested[item] += 1
+                dominated[item] += any(p <= price and g >= gain and (p < price or g > gain) for p, g in peers)
+        fit = stats.linear_regression([p for _, p, _ in choices], [g for _, _, g in choices])
+        errors = [g - fit.intercept - fit.slope * p for _, p, g in choices]
+        sigma = stats.pstdev(errors)
+        residuals.extend(abs(e) / sigma for e in errors if sigma)
+    dead = sorted(item for item in tested if tested[item] == dominated[item])
+    with (out / "dead-upgrades.csv").open("w") as file:
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow(("item", "sampled_comparable_ranks"))
+        writer.writerows((item, tested[item]) for item in dead)
+    normal = sorted((out / "normal").glob("*.daily.csv"))
+    data = {p.name: {int(r["day"]): r for r in rows(p)} for p in normal}
+    last = [d[90] for d in data.values()]
+    logs = [float(d[day]["cumulative_log10"]) for d in data.values() for day in (30, 90)]
+    if any(x > targets["finite_growth"][1] for x in logs):
+        print("ln(P) > 1e8", file=sys.stderr)
+    cadence = defaultdict(list)
+    for file in (out / "normal").glob("*.prestige.csv"):
+        for r in rows(file):
+            if r["interval_days"]:
+                cadence[r["kind"]].append(float(r["interval_active_minutes"]))
+    gaps = [float(r["interval_minutes"]) for f in (out / "normal").glob("*.goals.csv") for r in rows(f) if r["axis"] == "appUpgrade"]
+    max_gap = max(gaps, default=None)
+    bands = targets["prestige_cadence"]
+    max_stall = bands["max_stall_active_minutes"][1]
+    purchase = Counter()
+    for f in (out / "normal").glob("*.purchases.csv"):
+        for r in rows(f):
+            purchase[r["currency"]] += int(r["count"])
+
+    ratios, samples = {}, {}
+    for key in ("reset", "lv60"):
+        def times(case):
+            return [float(r["day"]) if r["day"] else math.inf
+                    for f in sorted((out / case).glob("*.milestones.csv")) for r in rows(f) if r["milestone"] == key]
+        casual, hard = times("cheap"), times("payback")
+        samples[key] = [len(casual), len(hard)]
+        a, b = percentile(casual, .95), stats.median(hard) if hard else None
+        ratios[key] = a / b if a is not None and b and math.isfinite(a) and math.isfinite(b) else None
+
+    shocks, shocked_growth = [], []
+    for f in (out / "shock").glob("*.daily.csv"):
+        days = rows(f)
+        d = data[f.name]
+        shocks.append(float(days[-1]["cumulative_log10"]) - float(d[90]["cumulative_log10"]))
+        shocked_growth.append(float(days[-1]["cumulative_log10"]) > float(days[-29]["cumulative_log10"]))
+    base = float(data["Free-1.daily.csv"][30]["cumulative_log10"])
+    elastic = {}
+    for test in sorted(out.glob("elastic-*")):
+        x = float(rows(test / "Free-1.daily.csv")[-1]["cumulative_log10"])
+        name = test.name.removeprefix("elastic-")
+        initial = {"manualIncomePermille": 7000, "passiveYieldPermille": 62, "levelRatioPermille": 2330}[name]
+        elastic[name] = round((x - base) * initial / ((initial + 50) // 100) / 100, 3)
+    coverage = all(min(n) >= 5 for n in samples.values())
+    checks = [inside("dead_upgrades", len(dead)), inside("roi_residual", max(residuals, default=None)),
+              max_gap is not None and max_gap <= max_stall and all(cadence[k] and all(bands[k][0] <= m <= bands[k][1] for m in cadence[k])
+                  for k in ("reset", "sync")),
+              bool(logs) and all(inside("finite_growth", x) for x in logs),
+              coverage and all(inside("accessibility", v) for v in ratios.values()),
+              bool(shocks) and all(inside("source_shock", x) for x in shocks) and all(shocked_growth)]
+    report = {
+        "passes": dict(zip((g["id"] for g in goals), checks)),
+        "runs": len(normal), "resets": sum(int(x["resets"]) for x in last), "syncs": sum(int(x["syncs"]) for x in last),
+        "logP90": [rounded(min(float(x["cumulative_log10"]) for x in last), 3), rounded(max(float(x["cumulative_log10"]) for x in last), 3)],
+        "cadence": {k: [round(percentile(v, q), 2) for q in (.1, .5, .9)] for k, v in cadence.items()},
+        "maxStall": round(max_gap, 2) if max_gap is not None else None,
+        "dead": len(dead), "roiZMax": round(max(residuals), 3),
+        "buyShare": {k: round(n / purchase.total(), 4) for k, n in purchase.items()} if purchase else {},
+        "access": {k: round(v, 3) if v is not None else None for k, v in ratios.items()},
+        "accessN": samples, "shockDigits": [rounded(n, 3) for n in shocks], "elastic": elastic,
+        "coverage": "P rank quote dominance only",
+    }
+    return report
+
+
+if __name__ == "__main__":
+    output = Path(sys.argv[1])
+    goals = json.loads(Path(sys.argv[2]).read_text())
+    result = json.dumps(evaluate(output, goals), ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    (output / "summary.json").write_text(result + "\n")
+    print(result)

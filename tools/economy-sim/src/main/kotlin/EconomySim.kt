@@ -39,6 +39,16 @@ class RunLog {
 }
 
 private fun digits(n: BigInteger) = if (n.signum() <= 0) 1 else n.toString().length
+internal enum class UpgradePolicy { cheap, roi, payback }
+internal val upgradePolicy = System.getenv("SIM_PLAYER")?.let(UpgradePolicy::valueOf) ?: UpgradePolicy.roi
+
+private fun upgradePriority(state: GameState, id: String, gain: Double, price: BigInteger): Double =
+    when (upgradePolicy) {
+        UpgradePolicy.cheap -> -com.graviton94.notificationcleaner.core.RuleSet.log10(price)
+        UpgradePolicy.roi -> gain
+        UpgradePolicy.payback -> gain * state.rows.count { it.app == id }.coerceAtLeast(1)
+    }
+
 private val valuationCount = BigInteger.valueOf(1_000)
 private fun perNotification(s: GameState, app: String): BigInteger = e.earn(s, app, valuationCount, 0)
 private val appPrices = java.util.concurrent.ConcurrentHashMap<com.graviton94.notificationcleaner.core.AppDef, BigInteger>()
@@ -111,7 +121,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
                 val d = price.toDouble()
                 val ratio = if (n.isFinite() && d.isFinite()) n / d
                     else gain.toBigDecimal().divide(price.toBigDecimal(), java.math.MathContext.DECIMAL64).toDouble()
-                Triple(id, price, ratio)
+                Triple(id, price, upgradePriority(s, id, ratio, price))
             }
         val up = ups.maxByOrNull { it.third } ?: break
         if (appPrice != null && up.second * BigInteger.TEN > appPrice && s.wallet < appPrice) break
@@ -132,7 +142,7 @@ private fun spendVeteranUpgrades(input: GameState, appPrice: BigInteger?, bought
         val d = price.toDouble()
         val ratio = if (n.isFinite() && d.isFinite()) n / d
             else gain.toBigDecimal().divide(price.toBigDecimal(), java.math.MathContext.DECIMAL64).toDouble()
-        return Quote(id, price, ratio)
+        return Quote(id, price, upgradePriority(state, id, ratio, price))
     }
     val quotes = state.active.map { quote(it) }.toMutableList()
     while (true) {
@@ -236,6 +246,7 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "progression-audit") return progressionAudit(java.io.File(args[1]))
     if (args.firstOrNull() == "fever-audit") return feverAudit(java.io.File(args[1]))
     if (args.firstOrNull() == "weekday-challenge") return weekdayChallengeAudit(java.io.File(args[1]), args[2].toInt())
     if (args.firstOrNull() == "long-growth") return longGrowth(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),

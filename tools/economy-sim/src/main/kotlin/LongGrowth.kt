@@ -19,6 +19,12 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     val daily = mutableListOf<List<Any?>>()
     val prestige = mutableListOf<List<Any?>>()
     val gaps = mutableListOf<List<Any?>>()
+    val purchases = sortedMapOf<String, Long>()
+    private var permanent: Backup? = null
+
+    override fun screenAction(action: String, item: String) {
+        if (action in setOf("buy", "buyEvent", "buyAssist", "buyPro", "upgrade")) purchases.merge("P", 1, Long::plus)
+    }
     private fun gap(axis: String, now: Long, previous: Long?) {
         if (previous != null) gaps += listOf(profile.payer, seed, axis, now / 60_000.0, (now - previous) / 60_000.0)
     }
@@ -28,6 +34,15 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     }
 
     override fun observe(engine: Engine, state: GameState, now: Long) {
+        if (permanent !== state.backup) {
+            permanent?.let { old ->
+                if (state.backup.resets == old.resets && state.backup.cloud.syncs == old.cloud.syncs) {
+                    for ((key, lv) in state.backup.items) if (lv > old.lv(key)) purchases.merge("files", (lv - old.lv(key)).toLong(), Long::plus)
+                    for ((key, lv) in state.backup.cloud.items) if (lv > old.cloud.lv(key)) purchases.merge("GB", (lv - old.cloud.lv(key)).toLong(), Long::plus)
+                }
+            }
+            permanent = state.backup
+        }
         val upgrades = state.account.stats[Stat.Upgrades.name] ?: 0
         if (upgrades > observedUpgradeCount) {
             gap("appUpgrade", foregroundMs, lastUpgradeAt)
@@ -50,10 +65,11 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) {
         val paid = if (kind == "reset") after.backup.lifetimeExact - before.backup.lifetimeExact
             else after.backup.cloud.lifetimeExact - before.backup.cloud.lifetimeExact
+        permanent = after.backup
         val previous = previousPrestige.put(kind, now to foregroundMs)
         prestige += listOf(profile.payer, seed, kind, (now - 1_000_000L) / LONG_DAY_MS.toDouble(),
             previous?.let { (now - it.first) / LONG_DAY_MS.toDouble() },
-            previous?.let { (foregroundMs - it.second) / 60_000.0 }, before.level, paid, gain)
+            (foregroundMs - (previous?.second ?: 0L)) / 60_000.0, before.level, paid, gain)
     }
 
     override fun endDay(day: Int, state: GameState) = Unit
@@ -103,7 +119,7 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
     require(screenOnly && days > 0 && seeds > 0 && sessions in 1..16 && minutes in 1..60)
     out.mkdirs()
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
-    val parameters = "days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;tuning=$simTuningJson"
+    val parameters = "days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"}"
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")
     val cases = profiles.flatMap { profile -> (1..seeds).map { seed -> profile to seed } }
@@ -112,11 +128,15 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
         val last = File(out, "$prefix.daily.csv")
         if (last.isFile) return@forEach
         val a = LongGrowth(profile, seed, checkpoints)
-        playDays(seed.toLong(), days, DayPlan(sessions, minutes), true, payer = profile.payer, slots = profile.slots, audit = a)
+        val timeline = playDays(seed.toLong(), days, DayPlan(sessions, minutes), true, payer = profile.payer, slots = profile.slots, audit = a)
         csv(File(out, "$prefix.prestige.csv"),
             listOf("profile", "seed", "kind", "day", "interval_days", "interval_active_minutes", "level", "paid", "file_gain"), a.prestige.asSequence())
         csv(File(out, "$prefix.goals.csv"),
             listOf("profile", "seed", "axis", "time_minutes", "interval_minutes"), a.gaps.asSequence())
+        csv(File(out, "$prefix.milestones.csv"), listOf("milestone", "day"),
+            sequenceOf("reset" to timeline.resetDays.firstOrNull(), "lv60" to timeline.levelDays[60],
+                "lv124" to timeline.level124Day, "sync" to timeline.syncDays.firstOrNull()).map { listOf(it.first, it.second) })
+        csv(File(out, "$prefix.purchases.csv"), listOf("currency", "count"), a.purchases.asSequence().map { listOf(it.key,it.value) })
         val pending = File(out, "$prefix.pending")
         csv(pending, dailyFields, a.daily.asSequence())
         check(pending.renameTo(last))

@@ -93,11 +93,13 @@ enum class BackupItem(val label: String, val max: Int, val base: Long, val growt
     Milestone("마일스톤 +0.1", 10, 10, 1_900, 4),
     RememberedApps("기억된 앱", 8, 5, 2_000, 4),
     Battery("절전 알림 충전 · 2단계마다 +1칸", 5, 5, 2_000, 5),
-    DeepOverload("피버 충전 보조", 3, 20, 3_000, 6),
+    DeepOverload("피버 점화", 3, 20, 3_000, 6),
     ExtraSlot("앱 슬롯 +1", 2, 15, 3_000, 8),
     Board("넓은 알림창 +1", 2, 12, 3_000, 10),
     Wild("와일드 알림 +1%p", 10, 4, 1_500, 12),
     EventSlot("이벤트 슬롯 +1", 1, 25, 1_000, 15),
+    SpamFilter("스팸 필터", 30, 7, 1_100, 2),
+    EnergyCap("배터리 용량", 30, 12, 1_140, 3),
 }
 
 /**
@@ -117,6 +119,8 @@ enum class CloudItem(val label: String, val max: Int, val base: Long, val growth
     CloudChain("연쇄 증폭 +0.2", 5, 10, 2_000, 6),
     /** Ships with update 1: a fresh growth axis for veterans (value ×3 per level), one level per 3 factory resets after the update. */
     AiBoost("AI 가속 · 알림 가치 ×3", 10, 5, 2_400, 0, ContentPack.AiTier),
+    QuietHours("방해 차단", 30, 6, 1_140, 2),
+    Recharge("충전 속도", 30, 8, 1_140, 3),
 }
 
 /** A post-launch content pack. */

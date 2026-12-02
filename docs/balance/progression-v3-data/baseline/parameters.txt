@@ -1,0 +1,8 @@
+cheap: days=90;seeds=1;profiles=[Free];sessions=2;minutes=10;tuning=;rules=;player=cheap;reset=threshold
+elastic-levelRatioPermille: days=30;seeds=1;profiles=[Free];sessions=4;minutes=15;tuning=;rules=levelRatioPermille=2353;player=roi;reset=threshold
+elastic-manualIncomePermille: days=30;seeds=1;profiles=[Free];sessions=4;minutes=15;tuning=;rules=manualIncomePermille=7070;player=roi;reset=threshold
+elastic-passiveYieldPermille: days=30;seeds=1;profiles=[Free];sessions=4;minutes=15;tuning=;rules=passiveYieldPermille=63;player=roi;reset=threshold
+normal: days=90;seeds=1;profiles=[Free, Ads, Pass, Spend30, Spend100];sessions=4;minutes=15;tuning=;rules=;player=roi;reset=threshold
+payback: days=90;seeds=1;profiles=[Free];sessions=6;minutes=20;tuning=;rules=;player=payback;reset=derivative
+roi: days=90;seeds=1;profiles=[Free];sessions=4;minutes=15;tuning=;rules=;player=roi;reset=threshold
+shock: days=90;seeds=1;profiles=[Free];sessions=4;minutes=15;tuning=;rules=manualIncomePermille=70000;player=roi;reset=threshold

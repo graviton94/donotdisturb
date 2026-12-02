@@ -35,10 +35,10 @@ object SaveCodec {
         val version = root["save"]?.toString()?.toInt() ?: 0
         require(version <= SAVE_VERSION) { "save $version is newer than this build ($SAVE_VERSION)" }
         val saved = root.getValue("state").jsonObject
-        if (root["economy"]?.jsonPrimitive?.intOrNull == 2) {
-            return json.decodeFromJsonElement(GameState.serializer(), saved)
-        }
-        return migrateEconomy(saved)
+        val state = if (root["economy"]?.jsonPrimitive?.intOrNull == 2)
+            json.decodeFromJsonElement(GameState.serializer(), saved) else migrateEconomy(saved)
+        if ("알림 해일" !in state.account.titles) return state
+        return state.withAccount { it.copy(titles = it.titles - "알림 해일" + Achievement.Wave9.title) }
     }
 
     private fun migrateEconomy(saved: JsonObject): GameState {

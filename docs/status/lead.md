@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 성장 v3 하니스와 단계표, 피버·방해·에너지·환생 후보, 시즌 1 세 품목 공개와 피버 칭호 정리 · 코어 140건 통과, v3 7/16·불변식 2/6로 v2 기본값 유지, 40판 16/16·역전/동률 0/32 원자료 일치 · 화면은 `cosmeticReveal`과 카드 `revealed`를 읽고 `notification_tsunami`, `overload_wave_up_to_9`, `assist_Overload`·`assist_Overload_d`를 피버 문구로 바꿔 주세요. 타격감 실이식이 올라오면 통합 Android CI 1회. [v3 보고](../balance/progression-v3-report.md) · [API](../balance/api-changes.md#v3-성장-후보와-시즌-1-공개)
+
 - 이 커밋 · Lv75 진입과 동기화 이후 파일 곡선을 조정 · 코어 135건 통과, 화면 기준 16/16, 단계 역전·동률 0/32, 광고 55.50일·1.311배. 부스트와 오버클럭을 한 접속에 사용한 광고 8판만 다시 실행 · 복귀 광고 버튼에 `adOfferAvailable`을 연결한 뒤 통합 Android CI와 APK를 한 번 진행합니다. 피버 문구 키는 다음 줄에 있습니다. [검증 보고서](../balance/LAUNCH-V2-REPORT.md)
 
 - 이 커밋 · 복귀 광고 +70%를 그 정산에만 지급하고 첫 회차 60회 무료 밀기를 앱·시뮬 공용 코어로 옮김 · 코어 135건, 브라우저에서 덱 순서와 299,999/300,000ms 경계 확인. 84일은 11/16, 역전 1/32 · 화면 요청은 복귀 버튼에 `adOfferAvailable` 연결과 `overload_wave_up_to_9`(피버 중 밀기 9회), `assist_Overload`·`assist_Overload_d`(피버 충전) 문구 반영입니다. [API 계약](../balance/api-changes.md#복귀-광고는-현재-정산에-한-번)
