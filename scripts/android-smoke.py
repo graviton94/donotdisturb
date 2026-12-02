@@ -69,19 +69,22 @@ def focused_package():
 
 
 def foreground_launch(*options, restart=False):
-    for attempt in range(2):
+    # The software-GL CI emulator can take well over 8 s to hand focus to a new activity, and a slow system UI
+    # sometimes leaves an "isn't responding" dialog on top. Wait longer, close system dialogs, try three times.
+    for attempt in range(3):
         start(*options)
         try:
             wait_for(lambda: focused_package() == PACKAGE,
-                     "Game did not get window focus after launch", timeout=8, failure=WindowFocusError)
+                     "Game did not get window focus after launch", timeout=20, failure=WindowFocusError)
             return attempt > 0
         except WindowFocusError:
             errors = page_errors()
             assert alive() and not errors, "App failed while starting:\n" + "\n".join(errors)
-            if attempt:
+            if attempt == 2:
                 raise
-            print("::notice title=Android emulator infrastructure::Window focus missing; retrying launch once.")
+            print(f"::notice title=Android emulator infrastructure::Window focus missing (focus: {focused_package()}); retrying launch.")
             adb("shell", "input", "keyevent", "KEYCODE_WAKEUP", timeout=10, check=False)
+            adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS", timeout=10, check=False)
             adb("shell", "cmd", "statusbar", "collapse", timeout=10, check=False)
             adb("shell", "wm", "dismiss-keyguard", timeout=10, check=False)
             if restart:
