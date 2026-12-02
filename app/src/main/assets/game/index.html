@@ -1556,12 +1556,28 @@ function glowTex(col) {   // a soft radial light: white-hot middle, the colour, 
   g.addColorStop(0, rgb(mixc(col, WHITE, .85), 1)); g.addColorStop(.18, rgb(mixc(col, WHITE, .35), .9)); g.addColorStop(.45, rgb(col, .38)); g.addColorStop(1, rgb(col, 0));
   c.fillStyle = g; c.fillRect(0, 0, 64, 64); if (glowCache.size > 200) glowCache.clear(); glowCache.set(key, cv); return cv;
 }
-function glow(x, y, r, col, a) { if (a <= .01 || r < 1) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(glowTex(col), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
+// commissioned light textures (docs/design/ui-assets/fx-light): white light on alpha; tinted per colour and cached. Until they load, the generated glow stands in.
+const FXT = {}; ['glow', 'flare4', 'flare6', 'lens-streak', 'spark', 'ember', 'ray-fan', 'ring-ghost', 'burst-core', 'plasma', 'shock-ring', 'shock-dust', 'smoke-a', 'smoke-b', 'debris-fan', 'speed-burst', 'bolt-a', 'bolt-b', 'bolt-c', 'bolt-d', 'arc-ring', 'crackle', 'plasma-ball', 'zap', 'crack-big', 'crack-small', 'crack-line', 'impact-flash', 'shard-a', 'shard-b', 'shard-c', 'shard-d'].forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'img/ui/fx/' + n + '.webp'; FXT[n] = im; });
+const fxTintCache = new Map();
+function fxTex(n, col) {
+  const im = FXT[n]; if (!im || !im.complete || !im.naturalWidth) return null;
+  const key = n + col.map(v => v & 0xF0).join(','); let cv = fxTintCache.get(key); if (cv) return cv;
+  const S2 = /ray-fan|ring|lens|burst|plasma|shock|bolt|crack|smoke/.test(n) ? 256 : 128; cv = document.createElement('canvas'); cv.width = cv.height = S2; const c = cv.getContext('2d');
+  c.drawImage(im, 0, 0, S2, S2); c.globalCompositeOperation = 'source-atop'; c.fillStyle = rgb(mixc(col, WHITE, .12)); c.fillRect(0, 0, S2, S2);
+  c.globalCompositeOperation = 'lighter'; c.globalAlpha = .28; c.drawImage(im, 0, 0, S2, S2);   // keep a white-hot core
+  if (fxTintCache.size > 400) fxTintCache.clear(); fxTintCache.set(key, cv); return cv;
+}
+function texAt(n, col, x, y, size, a, rot = 0, sx = 1, sy = 1) {   // size = full width of the texture square on screen
+  const t = fxTex(n, col); if (!t || a <= .01 || size < 1) return !!t; ctx.save(); ctx.globalAlpha = Math.min(1, a); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+  ctx.drawImage(t, -size / 2, -size / 2, size, size); ctx.restore(); return true;
+}
+function glow(x, y, r, col, a) { if (a <= .01 || r < 1) return; if (texAt('glow', col, x, y, r * 2.2, a)) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(glowTex(col), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
 function streak(x0, y0, x1, y1, w, col, a) {   // a light streak: colour halo, bright body, white core
   if (a <= .01) return; ctx.lineCap = 'round';
   [[w * 3.6, rgb(col, .28 * a)], [w * 1.7, rgb(mixc(col, WHITE, .35), .75 * a)], [w * .7, `rgba(255,255,255,${a})`]].forEach(([lw, st]) => { ctx.lineWidth = lw; ctx.strokeStyle = st; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); });
 }
 function flare(x, y, r, col, a) {   // star flare: glow + crossed thin rays
+  if (texAt('flare4', col, x, y, r * 3.2, a)) { glow(x, y, r * .5, col, a * .7); return; }
   glow(x, y, r * .7, col, a); streak(x - r * 1.4, y, x + r * 1.4, y, Math.max(.8, r * .07), col, a * .9); streak(x, y - r, x, y + r, Math.max(.8, r * .06), col, a * .7);
 }
 const eo = u => 1 - Math.pow(1 - Math.min(1, u), 3);
@@ -1570,10 +1586,15 @@ function popDraw(p, u) {
   if (u >= 1) return; const R = p.size, col = p.col, x = p.x, y = p.y, sd = p.seed || 1, fade = Math.pow(1 - u, 1.6);
   if (u < .1) glow(x, y, R * (1.3 + u * 5), WHITE, 1 - u * 6);
   const hot = mixc(col, WHITE, Math.max(0, .7 - u * 1.6));
+  if (FXT.plasma.complete && FXT.plasma.naturalWidth) {   // commissioned layers: burst core (first 30%), plasma body that swells and cools, a softer glow under it
+    if (u < .32) texAt('burst-core', hot, x, y, R * 2.9 * eo(u * 4), (1 - u / .32) * .8, sd);
+    texAt('plasma', u < .12 ? hot : col, x, y, R * 2.3 * (.55 + .6 * eo(u * 1.8)), fade * .9, sd + u * .8);
+    glow(x, y, R * 1.2 * (.6 + .5 * eo(u * 2)), col, fade * .55);
+  } else
   for (let i = 0; i < 9; i++) { const an = sd * 7 + i * 2.39, d = R * .5 * eo(u * 1.6) * (.4 + ((sd * 13 + i * 7) % 10) / 14), rr = R * (.45 + .55 * eo(u * 2)) * (.7 + (i % 3) * .18);
-    glow(x + Math.cos(an) * d, y + Math.sin(an) * d * .85, rr, i % 3 ? hot : col, fade * (i % 3 ? .9 : .7)); }
-  if (u < .4) for (let i = 0; i < 12; i++) { const an = sd * 3 + i / 12 * 6.283 + (i % 2) * .13, l = R * (1.1 + (i % 3) * .35) * eo(u * 3.2), r0 = R * .25; streak(x + Math.cos(an) * r0, y + Math.sin(an) * r0, x + Math.cos(an) * l, y + Math.sin(an) * l, 1.2 + (i % 3), col, (1 - u / .4) * .9); }
-  const rr = R * (.35 + 1.6 * eo(u * 1.3)); ctx.lineWidth = 1 + 7 * (1 - u); ctx.strokeStyle = rgb(mixc(col, WHITE, .3), .8 * fade); ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.283); ctx.stroke();
+    glow(x + Math.cos(an) * d, y + Math.sin(an) * d * .85, rr, i % 3 ? hot : col, fade * (i % 3 ? .6 : .75)); }
+  if (u < .4 && texAt('ray-fan', col, x, y, R * 3.4 * eo(u * 3.2), (1 - u / .4) * .55, sd)) {} else if (u < .4) for (let i = 0; i < 12; i++) { const an = sd * 3 + i / 12 * 6.283 + (i % 2) * .13, l = R * (1.1 + (i % 3) * .35) * eo(u * 3.2), r0 = R * .25; streak(x + Math.cos(an) * r0, y + Math.sin(an) * r0, x + Math.cos(an) * l, y + Math.sin(an) * l, 1.2 + (i % 3), col, (1 - u / .4) * .9); }
+  const rr = R * (.35 + 1.6 * eo(u * 1.3)); if (texAt('ring-ghost', col, x, y, rr * 2.15, fade * 1.2, sd)) return; ctx.lineWidth = 1 + 7 * (1 - u); ctx.strokeStyle = rgb(mixc(col, WHITE, .3), .8 * fade); ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.283); ctx.stroke();
   ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(255,255,255,${.7 * fade})`; ctx.beginPath(); ctx.arc(x, y, rr * .97, 0, 6.283); ctx.stroke();
 }
 function popBase(p, u) {   // the explosion's body in normal blending, so it reads on the bright shade before the light goes on top
@@ -1589,6 +1610,12 @@ function boltPath(x0, y0, x1, y1, disp, depth, out, br) {   // recursive midpoin
   boltPath(x0, y0, mx, my, disp / 2, depth - 1, out, br); boltPath(mx, my, x1, y1, disp / 2, depth - 1, out, br);
 }
 function drawBolt(p, f) {   // reseeded every ~50 ms, sometimes a blank frame: it crackles
+  if (FXT['bolt-a'].complete && FXT['bolt-a'].naturalWidth) {
+    p.nx = (p.nx || 0) - 1; if (p.nx <= 0) { p.nx = 3; p.blank = rnd() < .15; p.v = 'abcd'[Math.floor(rnd() * 4)]; p.flip = rnd() < .5 ? -1 : 1; }
+    if (p.blank) return; const a = f > .7 ? 1 : f / .7, dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
+    texAt('bolt-' + p.v, mixc(p.col, WHITE, .25), (p.x + p.tx) / 2, (p.y + p.ty) / 2, d * 1.06, a, Math.atan2(dy, dx), 1, p.flip * Math.min(1, 130 / Math.max(60, d)) * (.8 + p.size * .3));
+    texAt('crackle', p.col, p.x, p.y, 60 * p.size, a * .9, p.nx); texAt('crackle', p.col, p.tx, p.ty, 70 * p.size, a, -p.nx); return;
+  }
   p.nx = (p.nx || 0) - 1; if (!p.path || p.nx <= 0) { p.nx = 3; p.blank = rnd() < .15; p.path = [[p.x, p.y]]; p.br = []; boltPath(p.x, p.y, p.tx, p.ty, Math.hypot(p.tx - p.x, p.ty - p.y) * .3, 6, p.path, p.br); }
   if (p.blank) return; const a = f > .7 ? 1 : f / .7, line = (pts, w, st) => { ctx.lineWidth = w; ctx.strokeStyle = st; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); };
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -1597,6 +1624,7 @@ function drawBolt(p, f) {   // reseeded every ~50 ms, sometimes a blank frame: i
   glow(p.x, p.y, 18 * p.size, p.col, a * .8); glow(p.tx, p.ty, 22 * p.size, p.col, a);
 }
 function glassShard(x, y, z, rot, col, a) {   // a piece of the screen: pale glass, bright edge, one glint
+  if (texAt(['shard-a', 'shard-b', 'shard-c'][(Math.abs(x * 3 + y) | 0) % 3], mixc(col, WHITE, .6), x, y, z * 2.6, a, rot)) return;
   if (a <= .02) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = Math.min(1, a);
   ctx.beginPath(); ctx.moveTo(-z * .1, -z); ctx.lineTo(z * .6, z * .65); ctx.lineTo(-z * .55, z * .45); ctx.closePath();
   ctx.fillStyle = rgb(mixc(col, WHITE, .75), .35); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.stroke();
@@ -1610,16 +1638,18 @@ function coinDraw(x, y, r, spin, a) {   // a shiny coin: gold disc with a rim, s
   ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(-r * .3, -r * .35, r * .22, r * .12, -.6, 0, 6.283); ctx.fill(); ctx.restore();
 }
 function px(x, y, s, col, a) { ctx.globalCompositeOperation = 'lighter'; glow(x, y, s * 1.6, col, a); ctx.globalCompositeOperation = 'source-over'; }
-function pblob(x, y, r, col, a, soft) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgb(mixc(col, WHITE, .4), a * (soft ? .5 : .9))); g.addColorStop(1, rgb(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
+function pblob(x, y, r, col, a, soft) {
+  if (soft && texAt(r > 14 ? 'smoke-a' : 'smoke-b', mixc(col, WHITE, .35), x, y, r * 2.4, Math.min(1, a * 1.9), x * .01)) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgb(mixc(col, WHITE, .4), a * (soft ? .5 : .9))); g.addColorStop(1, rgb(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
 function pstar(x, y, r, col, a) { ctx.globalCompositeOperation = 'lighter'; flare(x, y, r, col, a); ctx.globalCompositeOperation = 'source-over'; }
 function pring(p, f) {
   const e = 1 - f, x = p.k === 'RING' ? 1 - Math.pow(2, -10 * e) : 1 - e * e, r = p.k === 'RING' ? 6 + p.size * x : p.size * (1 - x) + 4;
+  if (texAt('shock-ring', p.col, p.x, p.y, r * 2.15, Math.min(1, f * 1.8), p.rot)) return;
   ctx.lineWidth = 2 + 9 * f * f; ctx.strokeStyle = rgb(p.col, .55 * f); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.stroke();
   ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(255,255,255,${f})`; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.stroke();
 }
 function plaser(p, f) {   // a hot light blade through the popped row
   const e = 1 - f, reach = W * Math.min(1, e * 6), th = Math.max(1.5, p.size * (f > .7 ? (1 - f) / .3 : f / .7));
-  streak(195 - reach / 2, p.y, 195 + reach / 2, p.y, th * .5, p.col, Math.min(1, f * 1.4)); glow(195, p.y, th * 4, p.col, f * .6);
+  if (!texAt('lens-streak', p.col, 195, p.y, reach * 1.05, Math.min(1, f * 1.6), 0, 1, Math.max(.6, th * .5))) streak(195 - reach / 2, p.y, 195 + reach / 2, p.y, th * .5, p.col, Math.min(1, f * 1.4)); glow(195, p.y, th * 4, p.col, f * .6);
 }
 function pbeam(p, f) {   // a light beam from the pop to the score, with a travelling hot head
   const x0 = p.x, y0 = p.y, x1 = p.vx, y1 = p.vy, h = Math.min(1, (1 - f) * 3);
@@ -1632,6 +1662,7 @@ const PXS = 3, PFW = Math.ceil(W / PXS), PFH = Math.ceil(H / PXS);
 const pfxLive = [];
 function pfx(name, x, y, o = {}) {   // the old effect names now play the rendered recipes
   if (reduce && o.big) return; const col = o.col || GOLDC;
+  if (name === 'hitSpark') { tex('zap', x, y, 110, [255, 240, 200], .18, { grow: .3, rot: (o.angle || 0) - Math.PI / 2 }); }
   if (name === 'hitSpark') { for (let j = 0; j < 6; j++) bit('spark', x, y, (o.angle || 0) + (rnd() - .5) * 1.2, 260 + rnd() * 320, j % 2 ? WHITE : [255, 230, 170], 2 + rnd(), .28); return; }
   if (name === 'critHit') { pop(x, y, 50, col); spawn('RING', x, y, 0, 0, .42, col, 120); return; }
   if (name === 'coinCollect') { for (let j = 0; j < (reduce ? 4 : 14); j++) bit('coin', x, y, -Math.PI / 2 + (rnd() - .5) * 2.4, 280 + rnd() * 320, GOLDC, 6 + rnd() * 2, .9); return; }
@@ -1639,12 +1670,14 @@ function pfx(name, x, y, o = {}) {   // the old effect names now play the render
   pop(x, y, name === 'fireworkBurst' ? 95 : 60, col); for (let j = 0; j < (reduce ? 6 : 20); j++) bit('spark', x, y, rnd() * 6.283, 300 + rnd() * 450, j % 3 ? col : WHITE, 2 + rnd() * 2, .6);
 }
 function celebrate(x, y, R, col, n = 16) {   // weight 4: gold/app pop, ring, a spray of stars, a beat later two side pops
+  popDim = Math.max(popDim, .45);
   pop(x, y, R, col, .7); spawn('RING', x, y, 0, 0, .5, col, R * 2.1);
   for (let j = 0; j < (reduce ? 5 : n); j++) bit(['star5', 'plus', 'star4', 'dot'][j % 4], x, y, rnd() * 6.283, 260 + rnd() * 380, j % 3 ? col : WHITE, 4.5 + rnd() * 3, .8);
   if (!reduce) for (const side of [-1, 1]) after(.12 + rnd() * .06, () => pop(x + side * (60 + rnd() * 50), y + (rnd() - .3) * 60, R * .45, col, .45));
 }
 function pop(x, y, R, col, life = .62) { spawn('POP', x, y, 0, 0, life, col, R, { seed: 1 + rnd() * 97 }); }
 function bit(sh, x, y, ang, sp, col, size, life = .6) { spawn('BIT', x, y, Math.cos(ang) * sp, Math.sin(ang) * sp, life * (.75 + rnd() * .5), col, size, { sh }); }
+function tex(n, x, y, size, col, life, o = {}) { spawn('TEX', x, y, o.vx || 0, o.vy || 0, life, col, size, Object.assign({ tex: n, add: true, r0: o.rot ?? rnd() * 6.283, grow: o.grow ?? .4 }, o)); }
 function chainBolt(x0, y0, x1, y1, col, w = 1, life = .32) { spawn('BOLT', x0, y0, 0, 0, life, col, w, { tx: x1, ty: y1 }); }
 function pfxStep() {}
 function pfxDraw() {}
@@ -2571,13 +2604,15 @@ const CAT_BITS = { Social: 'spark', Work: 'shard', Daily: 'spark', Media: 'shard
 let lastPop = null, chainGlitch = 0, comboDim = 0, popDim = 0;
 function popBurst(d, x, y, k) {
   const col = hex(colOf(d)), kk = Math.min(k, 12), R = 34 + kk * 4 + Math.min(d.tier || 1, 10) * 1.6, sh = CAT_BITS[d.cat] || 'spark', now = performance.now();
-  pop(x, y, R, col); popDim = Math.max(popDim, Math.min(.62, .16 + kk * .05));
+  pop(x, y, R, col); popDim = Math.max(popDim, Math.min(.7, .18 + kk * .055));
   for (let j = 0, n = reduce ? 3 : 6 + Math.min(kk, 8); j < n; j++) bit(sh, x, y, rnd() * 6.283, 260 + rnd() * 340 + kk * 20, sh === 'coin' ? GOLDC : j % 3 ? col : WHITE, sh === 'coin' ? 5 + rnd() * 2 : 3 + rnd() * 3, .7);
   if (lastPop && k > 1 && now - lastPop.t < 1400 && !reduce) chainBolt(lastPop.x, lastPop.y, x, y, mixc(col, WHITE, .2), .8 + kk * .06, .3 + kk * .015);
   lastPop = { x, y, t: now };
+  if (k >= 4) { tex('debris-fan', x, y, R * 3, col, .5, { rot: (rnd() - .5) * .9, grow: .5 }); tex('shard-d', x, y, R * 2.4, WHITE, .7, { grow: .6 }); }
   if (k >= 4) { spawn('RING', x, y, 0, 0, .45, col, 90 + kk * 12); if (!reduce) chainGlitch = Math.max(chainGlitch, .22 + kk * .035); }
+  if (k >= 6 && !reduce) { tex('shock-dust', x, y, R * 3.2, mixc(col, WHITE, .4), .6, { grow: .8 }); tex('crack-small', x + (rnd() - .5) * 60, y + (rnd() - .5) * 40, 120 + kk * 6, WHITE, 1, { hold: 6, grow: .05 }); }
   if (k >= 6 && !reduce) { for (const side of [-1, 1]) after(.04 + rnd() * .07, () => { const rx = 195 + side * (70 + rnd() * 90), ry = y + (rnd() - .5) * 160; pop(rx, ry, R * .6, col, .5); ripple(rx, ry, .012); chainBolt(x, y, rx, ry, col, .7, .22); }); collapse(.12 + (kk - 6) * .05); }
-  if (k >= 9) { after(.06, () => { pop(195, y + CH / 2, Math.min(130, R * 1.7), GOLDC, .8); if (!reduce) { crackAt(x, y, .5 + Math.min(kk - 9, 3) * .1); collapse(.7); chainGlitch = .8; } }); }
+  if (k >= 9) { after(.06, () => { pop(195, y + CH / 2, Math.min(130, R * 1.7), GOLDC, .8); tex('speed-burst', 195, y + CH / 2, 520, mixc(GOLDC, WHITE, .3), .5, { grow: .5, hold: 3, amax: .55 }); tex('impact-flash', x, y, 260, WHITE, .25, { grow: .3, amax: .7 }); if (!reduce) { crackAt(x, y, .5 + Math.min(kk - 9, 3) * .1); collapse(.7); chainGlitch = .8; tex('crack-big', x, y, 420, WHITE, 1.4, { hold: 8, grow: .03 }); tex('crack-line', 195, H * .45, 560, WHITE, 1.4, { hold: 8, grow: .02, rot: -.5 + rnd() }); } }); }
 }
 function burstRow(b, k, quiet) {
   skinDebris(b, k); cb19Burst(b.row, k);
@@ -2595,7 +2630,7 @@ function burstRow(b, k, quiet) {
   if (k >= 4) for (let j = 0; j < Math.min(k - 3, 3); j++) after(.03 * (j + 1), () => spawn('LASER', 195, y + (j + 1) * CH / 4, 0, 0, .1, cc, 4 + j * 2));
   for (let j = 0; j < (reduce ? 4 : 10 + tl * 4); j++) { const a = rnd() * 6.28, sp = 220 + rnd() * (260 + tl * 70); spawn('SPARK', ix, iy, Math.cos(a) * sp, Math.sin(a) * sp * .7, .28 + tl * .04, j % 3 ? cc : mixc(cc, [255, 255, 255], .6), 2 + tl * .3); }
   if (tl >= 2 || k >= 4) light('flare', ix, iy, { col: cc, size: .45 + tl * .12 + Math.min(k, 12) * .04, life: .35 + tl * .04 });
-  if (tl >= 3 || k >= 6) light('rays', k >= 9 ? 195 : ix, cy, { col: cc, size: k >= 9 ? .95 + Math.min(k - 9, 6) * .04 : .45 + tl * .08 + Math.min(k, 12) * .03, life: k >= 9 ? 1 : .7 + tl * .1 });
+  if (false) light('rays', k >= 9 ? 195 : ix, cy, { col: cc, size: k >= 9 ? .95 + Math.min(k - 9, 6) * .04 : .45 + tl * .08 + Math.min(k, 12) * .03, life: k >= 9 ? 1 : .7 + tl * .1 });
   if (tl >= 4) { for (let j = 0; j < (reduce ? 6 : 22); j++) spawn('SPARK', CX0 + rnd() * CW, y + rnd() * CH, (rnd() - .5) * 160, -120 - rnd() * 260, .7, [255, 214, 120], 2.2); light('flare', 195, cy, { col: [255, 205, 110], size: .9, life: .5 }); }
   if (tl >= 5) { if (!reduce) flash = Math.max(flash, .16); stop = Math.max(stop, .03); light('sweep', 0, y + CH + 40, { col: [255, 236, 190], dist: 260, life: .45 }); }
   if (k === 6) { light('sweep', 0, H + 40, { col: cc, dist: H + 160, life: .55 }); }
@@ -2731,6 +2766,7 @@ function drawParticles(parts) {
   for (const p of parts) {   // normal blending: smoke, glass, coins, cosmetic shapes
     const f = p.life / p.max;
     if (p.k === 'POP') popBase(p, 1 - f);
+    else if (p.k === 'TEX' && !p.add) texAt(p.tex, p.col, p.x, p.y, p.size * (1 + (p.grow || 0) * eo(1 - f)), Math.min(1, f * (p.hold || 2.5)) * (p.amax ?? 1), p.r0 || 0);
     else if (p.k === 'GLASS') glassShard(p.x, p.y, p.size * 1.1, p.rot, p.col, Math.min(1, f * 2.5));
     else if (p.k === 'BIT' && (p.sh === 'shard' || p.sh === 'chip')) glassShard(p.x, p.y, p.size * 1.6, p.rot, p.col, Math.min(1, f * 2.5));
     else if (p.k === 'BIT' && p.sh === 'coin') coinDraw(p.x, p.y, p.size, p.rot * 3, Math.min(1, f * 3));
@@ -2748,14 +2784,15 @@ function drawParticles(parts) {
   for (const p of parts) {
     const f = p.life / p.max;
     if (p.k === 'POP') popDraw(p, 1 - f);
+    else if (p.k === 'TEX' && p.add) texAt(p.tex, p.col, p.x, p.y, p.size * (1 + (p.grow || 0) * eo(1 - f)), Math.min(1, f * (p.hold || 2.5)) * (p.amax ?? 1), p.r0 || 0);
     else if (p.k === 'BOLT') drawBolt(p, f);
     else if (p.k === 'RING' || p.k === 'RINGIN') pring(p, f);
     else if (p.k === 'LASER') plaser(p, f);
     else if (p.k === 'BEAM') pbeam(p, f);
-    else if (p.k === 'SPARK' || (p.k === 'BIT' && p.sh !== 'shard' && p.sh !== 'chip' && p.sh !== 'coin')) { const sp = Math.hypot(p.vx, p.vy) || 1, l = Math.min(26, 3 + sp * .03), w = (p.k === 'SPARK' ? .8 + p.size * .45 : .6 + p.size * .25) * (.4 + .6 * f); streak(p.x - p.vx / sp * l, p.y - p.vy / sp * l, p.x, p.y, w, p.col, Math.min(1, f * 1.6)); }
+    else if (p.k === 'SPARK' || (p.k === 'BIT' && p.sh !== 'shard' && p.sh !== 'chip' && p.sh !== 'coin')) { const sp = Math.hypot(p.vx, p.vy) || 1, l = Math.min(26, 3 + sp * .03), w = (p.k === 'SPARK' ? .8 + p.size * .45 : .6 + p.size * .25) * (.4 + .6 * f); if (!texAt('spark', p.col, p.x - p.vx / sp * l * .3, p.y - p.vy / sp * l * .3, l * 2.4 * (.5 + w * .35), Math.min(1, f * 1.6), Math.atan2(p.vy, p.vx) + Math.PI / 2)) streak(p.x - p.vx / sp * l, p.y - p.vy / sp * l, p.x, p.y, w, p.col, Math.min(1, f * 1.6)); }
     else if (p.k === 'STREAK') { const sp = Math.hypot(p.vx, p.vy) || 1; streak(p.x - p.vx / sp * 40, p.y - p.vy / sp * 40, p.x, p.y, 1 + p.size * .5, p.col, Math.min(1, f * 2)); }
-    else if (p.k === 'EMBERF' || p.k === 'EMBER' || p.k === 'MOTE' || p.k === 'DROP' || p.k === 'INK') glow(p.x, p.y, (p.k === 'EMBERF' ? 7 : 5) + p.size, p.col, f * (.6 + .4 * Math.sin(p.life * 40 + p.x)));
-    else if (p.k === 'CORE') flare(p.x, p.y, p.size * (1.15 - f * .5), p.col, f);
+    else if (p.k === 'EMBERF' || p.k === 'EMBER' || p.k === 'MOTE' || p.k === 'DROP' || p.k === 'INK') { const a2 = f * (.6 + .4 * Math.sin(p.life * 40 + p.x)); if (!texAt('ember', p.col, p.x, p.y, ((p.k === 'EMBERF' ? 7 : 5) + p.size) * 2.6, a2, p.rot)) glow(p.x, p.y, (p.k === 'EMBERF' ? 7 : 5) + p.size, p.col, a2); }
+    else if (p.k === 'CORE') { if (!texAt('flare6', p.col, p.x, p.y, p.size * 2.6 * (1.15 - f * .5), f, p.rot * .2)) flare(p.x, p.y, p.size * (1.15 - f * .5), p.col, f); }
   }
 }
 const coinStamps = new Map();
@@ -2818,7 +2855,7 @@ function draw(t) {
     ctx.restore();
   }
   // the lights go down as a chain builds, so the explosions read on the bright shade (Balatro's dark table, for a moment)
-  { popDim *= Math.pow(.25, 1 / 60); const dT = reduce ? 0 : Math.max(popDim, plate.phase !== 'idle' ? Math.min(.62, .14 + (plate.k || 1) * .055) : 0); comboDim += (dT - comboDim) * (dT > comboDim ? .3 : .05);
+  { popDim *= Math.pow(.25, 1 / 60); const dT = reduce ? 0 : Math.max(popDim, plate.phase !== 'idle' ? Math.min(.7, .16 + (plate.k || 1) * .06) : 0); comboDim += (dT - comboDim) * (dT > comboDim ? .3 : .05);
     if (comboDim > .01) { const g = ctx.createRadialGradient(195, H * .55, 60, 195, H * .55, H * .75); g.addColorStop(0, `rgba(16,10,34,${comboDim * .75})`); g.addColorStop(1, `rgba(8,4,20,${Math.min(.85, comboDim * 1.25)})`); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40); } }
   drawParticles(parts);
   drawCoins(tokens);
@@ -5262,7 +5299,7 @@ function feverBanner(fv) {
   const b = $('fever-banner'); b.innerHTML = `<b>FEVER!</b><small>${$t('fever_banner', Math.round((fv.durationMs || 10000) / 1000))}</small>`;
   b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
 }
-function feverFx() { celebrate(tileX(0), TILEY, 50, GOLDC, 22); after(.1, () => { pop(195, 420, 90, GOLDC, .75); spawn('RING', 195, 420, 0, 0, .55, [255, 138, 31], 230); }); }
+function feverFx() { celebrate(tileX(0), TILEY, 50, GOLDC, 22); tex('arc-ring', tileX(0), TILEY, 150, GOLDC, .8, { grow: .5 }); popDim = Math.max(popDim, .6); after(.1, () => tex('plasma-ball', 195, 420, 180, [255, 150, 40], .7, { grow: .6, amax: .7 })); after(.1, () => { pop(195, 420, 90, GOLDC, .75); spawn('RING', 195, 420, 0, 0, .55, [255, 138, 31], 230); }); }
 async function startFever() {
   const fv = S?.fever;
   if (!fv || feverLeft() > 0 || !fv.ready) { openQuickHelp('overload'); return; }
