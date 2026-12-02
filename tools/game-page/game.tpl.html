@@ -1316,7 +1316,7 @@ void main(){
     float row=floor(v.y*34.)+floor(t*24.)*7.;float hh=fract(sin(row*12.9898)*43758.5453);
     if(hh>1.-glitch*.55){off.x+=(fract(hh*91.7)-.5)*.18*glitch;ca+=.025*glitch;}
     float blk=fract(sin(dot(floor(v*vec2(10.,36.))+floor(t*16.),vec2(7.13,3.71)))*9137.);
-    if(blk>1.-glitch*.1)dark+=.7;
+    if(blk>1.-glitch*.12){off.x+=(fract(blk*37.)-.5)*.12*glitch;off.y+=(fract(blk*53.)-.5)*.02*glitch;ca+=.05*glitch;lit+=.12*glitch;}
   }
   for(int i=0;i<8;i++){
     vec4 r=rip[i];
@@ -1383,7 +1383,7 @@ function present(t) {
   ripArr.fill(0); rips.slice(-8).forEach((r, i) => ripArr.set([r.x, r.y, r.age, r.amp], i * 4));
   gl.uniform4fv(U.rip, ripArr);
   gl.uniform4f(U.crk, crack ? crack.x : 0, crack ? crack.y : 0, crack ? crack.age : 0, crack ? crack.amp : 0);
-  gl.uniform1f(U.seed, crack ? crack.seed : 0); gl.uniform1f(U.heat, heat); gl.uniform1f(U.chroma, chroma * .3);
+  gl.uniform1f(U.seed, crack ? crack.seed : 0); gl.uniform1f(U.heat, heat); gl.uniform1f(U.chroma, chroma);
   gl.uniform1f(U.amt, reduce ? 0 : 1); gl.uniform1f(U.band, band); gl.uniform1f(U.bandAmp, bandAmp); gl.uniform1f(U.t, t % 1000); gl.uniform1f(U.pix, 0); gl.uniform1f(U.noi, reduce ? .02 : .05 + noiT * .8); gl.uniform1f(U.psy, 0);
   gl.uniform1f(U.glitch, reduce ? 0 : fx.glitch); gl.uniform1f(U.crt, fx.crt); gl.uniform1f(U.sat, fx.sat); gl.uniform1f(U.bright, fx.bright); gl.uniform1f(U.alarm, reduce ? fx.alarm * .4 : fx.alarm); gl.uniform4f(U.tint, ...fx.tint);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -1546,113 +1546,106 @@ function slamMerge(from, into, k, onHit) {  // the upper card is thrown onto the
 const BAL = [[254, 95, 85], [0, 157, 255], [253, 162, 0], [75, 194, 146], [138, 113, 225], [255, 255, 255]];
 const balc = i => BAL[((i % BAL.length) + BAL.length) % BAL.length];
 let pixT = 0, psyT = 0, noiT = 0, frameNo = 0;
-// ---------- sticker VFX (docs/design/vfx-tone.md): every piece is a candy sticker, like the game's lettering:
-// ink outline, flat body with one hard shade step, a top-left gloss, a hard drop shadow. No pixels, no free-floating glow. ----------
-const INK = [26, 14, 6], INKS = '#1A0E06', WHITE = [255, 255, 255], GOLDC = [255, 214, 107];
-const stkCache = new Map();
-function stkPath(c, sh, r) {
-  c.beginPath();
-  if (sh === 'star4' || sh === 'star5') { const n = sh === 'star4' ? 4 : 5, ri = sh === 'star4' ? .34 : .5; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * 6.283 - Math.PI / 2, q = i % 2 ? r * ri : r; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); }
-  else if (sh === 'plus') { const t = r * .34; c.roundRect(-t, -r, t * 2, r * 2, t); c.roundRect(-r, -t, r * 2, t * 2, t); }
-  else if (sh === 'diamond') { c.moveTo(0, -r); c.lineTo(r * .48, 0); c.lineTo(0, r); c.lineTo(-r * .48, 0); c.closePath(); }
-  else if (sh === 'chip') c.roundRect(-r * .62, -r * .62, r * 1.24, r * 1.24, r * .26);
-  else if (sh === 'shard') { c.moveTo(-r * .1, -r); c.lineTo(r * .55, r * .7); c.lineTo(-r * .5, r * .45); c.closePath(); }
-  else if (sh === 'streak') { c.arc(0, -r * .6, r * .32, Math.PI, 0); c.lineTo(0, r); c.closePath(); }
-  else if (sh === 'heart') { c.moveTo(0, r * .85); c.bezierCurveTo(-r * 1.15, 0, -r * .7, -r * .95, 0, -r * .35); c.bezierCurveTo(r * .7, -r * .95, r * 1.15, 0, 0, r * .85); c.closePath(); }
-  else if (sh === 'cloud') { c.arc(-r * .45, r * .12, r * .45, 0, 6.283); c.moveTo(r * .65, -r * .1); c.arc(r * .1, -r * .1, r * .55, 0, 6.283); c.moveTo(r * .9, r * .18); c.arc(r * .5, r * .18, r * .4, 0, 6.283); c.roundRect(-r * .8, r * .05, r * 1.6, r * .52, r * .26); }
-  else if (sh === 'coin') c.arc(0, 0, r * .78, 0, 6.283);
-  else c.arc(0, 0, r * .62, 0, 6.283);   // dot
+// ---------- rendered VFX (docs/design/vfx-tone.md): additive light, hot white cores in the app colour, glass, lightning.
+// The game's lettering stays sticker-style; effects are light. Textures are generated here until the commissioned sheets arrive. ----------
+const WHITE = [255, 255, 255], GOLDC = [255, 200, 80];
+const glowCache = new Map();
+function glowTex(col) {   // a soft radial light: white-hot middle, the colour, then nothing
+  const key = col.map(v => v & 0xF0).join(','); let cv = glowCache.get(key); if (cv) return cv;
+  cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, rgb(mixc(col, WHITE, .85), 1)); g.addColorStop(.18, rgb(mixc(col, WHITE, .35), .9)); g.addColorStop(.45, rgb(col, .38)); g.addColorStop(1, rgb(col, 0));
+  c.fillStyle = g; c.fillRect(0, 0, 64, 64); if (glowCache.size > 200) glowCache.clear(); glowCache.set(key, cv); return cv;
 }
-// paint one sticker at the origin: shadow, outline, body, shade crescent, gloss
-function stkPaint(c, sh, r, col) {
-  const lw = Math.max(.9, r * (r < 7 ? .13 : .18)), body = mixc(col, WHITE, .1), shade = mixc(col, INK, .28);
-  c.lineJoin = 'round'; c.lineCap = 'round';
-  c.save(); c.translate(0, Math.max(1, r * .16)); stkPath(c, sh, r); c.fillStyle = INKS; c.fill(); c.lineWidth = lw * 2; c.strokeStyle = INKS; c.stroke(); c.restore();
-  stkPath(c, sh, r); c.lineWidth = lw * 2; c.strokeStyle = INKS; c.stroke(); c.fillStyle = rgb(shade); c.fill();
-  c.save(); stkPath(c, sh, r); c.clip(); c.translate(-r * .14, -r * .18); stkPath(c, sh, r); c.fillStyle = rgb(body); c.fill(); c.restore();
-  if (r >= 3.5 && sh !== 'streak') { c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.ellipse(-r * .3, -r * .38, Math.max(1, r * .2), Math.max(.7, r * .11), -.6, 0, 6.283); c.fill(); }
+function glow(x, y, r, col, a) { if (a <= .01 || r < 1) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(glowTex(col), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
+function streak(x0, y0, x1, y1, w, col, a) {   // a light streak: colour halo, bright body, white core
+  if (a <= .01) return; ctx.lineCap = 'round';
+  [[w * 3.6, rgb(col, .28 * a)], [w * 1.7, rgb(mixc(col, WHITE, .35), .75 * a)], [w * .7, `rgba(255,255,255,${a})`]].forEach(([lw, st]) => { ctx.lineWidth = lw; ctx.strokeStyle = st; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); });
 }
-function stkStamp(sh, col, r) {
-  r = Math.max(2, Math.round(r)); const cq = col.map(v => (v & 0xF8) | 4), key = sh + cq.join(',') + ':' + r;
-  let s = stkCache.get(key); if (s) return s;
-  const h = Math.ceil(r * 1.45 + 6), cv = document.createElement('canvas'), k = Math.min(3, dpr || 1); cv.width = cv.height = h * 2 * k;
-  const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, h * k, h * k); stkPaint(c, sh, r, cq);
-  if (stkCache.size > 900) stkCache.clear(); s = { cv, h }; stkCache.set(key, s); return s;
+function flare(x, y, r, col, a) {   // star flare: glow + crossed thin rays
+  glow(x, y, r * .7, col, a); streak(x - r * 1.4, y, x + r * 1.4, y, Math.max(.8, r * .07), col, a * .9); streak(x, y - r, x, y + r, Math.max(.8, r * .06), col, a * .7);
 }
-function stk(sh, x, y, r, col, a = 1, rot = 0, sx = 1) {
-  if (a <= .02 || r < 1) return; const s = stkStamp(sh, col, r);
-  ctx.save(); ctx.globalAlpha *= Math.min(1, a); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (sx !== 1) ctx.scale(sx, 1); ctx.drawImage(s.cv, -s.h, -s.h, s.h * 2, s.h * 2); ctx.restore();
+const eo = u => 1 - Math.pow(1 - Math.min(1, u), 3);
+// the explosion: white flash → energy ball of overlapping lights blooming outward → burst rays → a ring → cooling sparks of light
+function popDraw(p, u) {
+  if (u >= 1) return; const R = p.size, col = p.col, x = p.x, y = p.y, sd = p.seed || 1, fade = Math.pow(1 - u, 1.6);
+  if (u < .1) glow(x, y, R * (1.3 + u * 5), WHITE, 1 - u * 6);
+  const hot = mixc(col, WHITE, Math.max(0, .7 - u * 1.6));
+  for (let i = 0; i < 9; i++) { const an = sd * 7 + i * 2.39, d = R * .5 * eo(u * 1.6) * (.4 + ((sd * 13 + i * 7) % 10) / 14), rr = R * (.45 + .55 * eo(u * 2)) * (.7 + (i % 3) * .18);
+    glow(x + Math.cos(an) * d, y + Math.sin(an) * d * .85, rr, i % 3 ? hot : col, fade * (i % 3 ? .9 : .7)); }
+  if (u < .4) for (let i = 0; i < 12; i++) { const an = sd * 3 + i / 12 * 6.283 + (i % 2) * .13, l = R * (1.1 + (i % 3) * .35) * eo(u * 3.2), r0 = R * .25; streak(x + Math.cos(an) * r0, y + Math.sin(an) * r0, x + Math.cos(an) * l, y + Math.sin(an) * l, 1.2 + (i % 3), col, (1 - u / .4) * .9); }
+  const rr = R * (.35 + 1.6 * eo(u * 1.3)); ctx.lineWidth = 1 + 7 * (1 - u); ctx.strokeStyle = rgb(mixc(col, WHITE, .3), .8 * fade); ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.283); ctx.stroke();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(255,255,255,${.7 * fade})`; ctx.beginPath(); ctx.arc(x, y, rr * .97, 0, 6.283); ctx.stroke();
 }
-// the candy pop: flash star → lumpy burst → ring of bumps → blobs flying apart → dots (one flipbook, drawn live)
-function popDraw(x, y, R, col, u, a = 1) {
-  if (u >= 1 || a <= .02) return; ctx.save(); ctx.translate(x, y); ctx.globalAlpha *= a;
-  const lw = Math.max(2, Math.min(4, R * .05)), body = mixc(col, WHITE, .12), shade = mixc(col, INK, .18), core = mixc(col, WHITE, .72);
-  const shape = (rr, holes) => {   // path for the current frame at scale rr
-    ctx.beginPath();
-    if (u < .1) { const q = R * (.35 + 2.2 * u); for (let i = 0; i < 16; i++) { const an = i / 16 * 6.283 - Math.PI / 2, d = i % 2 ? q * .42 : q * (i % 4 ? .78 : 1); ctx.lineTo(Math.cos(an) * d * rr, Math.sin(an) * d * rr); } ctx.closePath(); return; }
-    if (u < .5) { const e = (u - .1) / .4, q = R * (.6 + .4 * (1 - Math.pow(1 - Math.min(1, e * 2.2), 3))) * rr, n = 10;
-      ctx.arc(0, 0, q * .72, 0, 6.283); for (let i = 0; i < n; i++) { const an = i / n * 6.283 + .2, bx = Math.cos(an) * q * .72, by = Math.sin(an) * q * .72; ctx.moveTo(bx + q * .3, by); ctx.arc(bx, by, q * .3, 0, 6.283); }
-      if (e < .6) for (let i = 0; i < n; i++) { const an = (i + .5) / n * 6.283 + .2, s1 = q * (1.12 - e * .3); ctx.moveTo(Math.cos(an - .09) * q * .8, Math.sin(an - .09) * q * .8); ctx.lineTo(Math.cos(an) * s1, Math.sin(an) * s1); ctx.lineTo(Math.cos(an + .09) * q * .8, Math.sin(an + .09) * q * .8); ctx.closePath(); }
-      return; }
-    const e = (u - .5) / .5, n = 11, ring = R * (.8 + e * .7) * rr, br = Math.min(10, R * .15) * Math.pow(1 - e, 1.4) * rr;
-    for (let i = 0; i < n; i++) { const an = i / n * 6.283 + .2 + e * .3, bx = Math.cos(an) * ring, by = Math.sin(an) * ring; if (br < .8) continue; ctx.moveTo(bx + br, by); ctx.arc(bx, by, br, 0, 6.283); }
-  };
-  ctx.lineJoin = 'round';
-  ctx.save(); ctx.translate(0, lw * 1.2); shape(1); ctx.fillStyle = INKS; ctx.fill(); ctx.restore();
-  shape(1); ctx.lineWidth = lw * 2; ctx.strokeStyle = INKS; ctx.stroke(); ctx.fillStyle = rgb(shade); ctx.fill();
-  const off = u >= .5 ? Math.min(10, R * .15) * Math.pow(1 - (u - .5) / .5, 1.4) * .3 : R * .06;
-  ctx.save(); shape(1); ctx.clip(); ctx.translate(-off, -off * 1.3); shape(1); ctx.fillStyle = rgb(body); ctx.fill();
-  if (u < .5) { ctx.fillStyle = rgb(core); ctx.beginPath(); ctx.arc(-R * .05, -R * .07, R * (u < .1 ? .3 : .42 * (1 - (u - .1) / .48)), 0, 6.283); ctx.fill(); }
-  ctx.restore();
-  if (u >= .1 && u < .5) { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.ellipse(-R * .36, -R * .42, R * .14, R * .07, -.6, 0, 6.283); ctx.fill(); }
-  ctx.restore();
+function popBase(p, u) {   // the explosion's body in normal blending, so it reads on the bright shade before the light goes on top
+  if (u >= 1) return; const R = p.size, sd = p.seed || 1, fade = Math.pow(1 - u, 1.4), deep = mixc(p.col, [20, 6, 30], .25);
+  for (let i = 0; i < 6; i++) { const an = sd * 5 + i * 2.39, d = R * .55 * eo(u * 1.5) * (.5 + (i % 3) * .25), rr = R * (.5 + .6 * eo(u * 2)) * (.75 + (i % 2) * .2), x = p.x + Math.cos(an) * d, y = p.y + Math.sin(an) * d * .85;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, rgb(deep, .62 * fade)); g.addColorStop(.6, rgb(deep, .3 * fade)); g.addColorStop(1, rgb(deep, 0)); ctx.fillStyle = g; ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
 }
-function stkRing(x, y, r, th, col, a) {   // a thick candy shockwave ring with notches
-  if (a <= .02 || th < .6 || r < 2) return; const lw = Math.max(1.6, th * .3), body = mixc(col, WHITE, .1);
-  ctx.save(); ctx.globalAlpha *= Math.min(1, a); ctx.lineCap = 'butt';
-  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < 4; i++) { const a0 = i / 4 * 6.283 + .25 + r * .004, a1 = a0 + 6.283 / 4 - .22; ctx.beginPath(); ctx.arc(x, y, r, a0, a1); ctx.lineWidth = pass ? th : th + lw * 2; ctx.strokeStyle = pass ? rgb(body) : INKS; ctx.stroke(); }
-  ctx.restore();
+let boltSeed = 0;
+function boltPath(x0, y0, x1, y1, disp, depth, out, br) {   // recursive midpoint displacement with occasional branches
+  if (depth === 0 || disp < 2) { out.push([x1, y1]); return; }
+  const mx = (x0 + x1) / 2 + (rnd() - .5) * disp, my = (y0 + y1) / 2 + (rnd() - .5) * disp;
+  if (br && rnd() < .22) { const b = [[mx, my]]; boltPath(mx, my, mx + (rnd() - .5) * disp * 2, my + (rnd() - .5) * disp * 2, disp / 2, depth - 2, b, null); br.push(b); }
+  boltPath(x0, y0, mx, my, disp / 2, depth - 1, out, br); boltPath(mx, my, x1, y1, disp / 2, depth - 1, out, br);
 }
-function px(x, y, s, col, a) { stk('dot', x, y, Math.max(1.5, s * .55), col, a); }
-function pblob(x, y, r, col, a, soft) {   // soft = a white sticker cloud; otherwise a dot
-  if (a <= .02 || r < 2) return; if (soft) stk('cloud', x, y, r * .7, mixc(col, WHITE, .55), Math.min(1, a * 1.8)); else stk('dot', x, y, r * .8, col, a);
+function drawBolt(p, f) {   // reseeded every ~50 ms, sometimes a blank frame: it crackles
+  p.nx = (p.nx || 0) - 1; if (!p.path || p.nx <= 0) { p.nx = 3; p.blank = rnd() < .15; p.path = [[p.x, p.y]]; p.br = []; boltPath(p.x, p.y, p.tx, p.ty, Math.hypot(p.tx - p.x, p.ty - p.y) * .3, 6, p.path, p.br); }
+  if (p.blank) return; const a = f > .7 ? 1 : f / .7, line = (pts, w, st) => { ctx.lineWidth = w; ctx.strokeStyle = st; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); };
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  line(p.path, 12 * p.size, rgb(p.col, .22 * a)); line(p.path, 4.5 * p.size, rgb(mixc(p.col, WHITE, .4), .8 * a)); line(p.path, 1.6 * p.size, `rgba(255,255,255,${a})`);
+  p.br.forEach(b => { line(b, 2.6 * p.size, rgb(mixc(p.col, WHITE, .4), .55 * a)); line(b, 1 * p.size, `rgba(255,255,255,${.8 * a})`); });
+  glow(p.x, p.y, 18 * p.size, p.col, a * .8); glow(p.tx, p.ty, 22 * p.size, p.col, a);
 }
-function pstar(x, y, r, col, a) { stk('star4', x, y, r * .55, mixc(col, WHITE, .45), a); }
+function glassShard(x, y, z, rot, col, a) {   // a piece of the screen: pale glass, bright edge, one glint
+  if (a <= .02) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = Math.min(1, a);
+  ctx.beginPath(); ctx.moveTo(-z * .1, -z); ctx.lineTo(z * .6, z * .65); ctx.lineTo(-z * .55, z * .45); ctx.closePath();
+  ctx.fillStyle = rgb(mixc(col, WHITE, .75), .35); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.stroke();
+  ctx.strokeStyle = rgb(col, .8); ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-z * .55, z * .45); ctx.lineTo(z * .6, z * .65); ctx.stroke();
+  const gl = .5 + .5 * Math.sin(rot * 5); ctx.fillStyle = `rgba(255,255,255,${gl})`; ctx.beginPath(); ctx.moveTo(-z * .05, -z * .6); ctx.lineTo(z * .1, -z * .2); ctx.lineTo(-z * .15, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function coinDraw(x, y, r, spin, a) {   // a shiny coin: gold disc with a rim, squashed as it spins
+  const sx = Math.max(.12, Math.abs(Math.cos(spin))); ctx.save(); ctx.globalAlpha = Math.min(1, a); ctx.translate(x, y); ctx.scale(sx, 1);
+  const g = ctx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, '#FFF6C2'); g.addColorStop(.45, '#FFC83D'); g.addColorStop(1, '#C96F00');
+  ctx.fillStyle = '#8A4B00'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * .84, 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(-r * .3, -r * .35, r * .22, r * .12, -.6, 0, 6.283); ctx.fill(); ctx.restore();
+}
+function px(x, y, s, col, a) { ctx.globalCompositeOperation = 'lighter'; glow(x, y, s * 1.6, col, a); ctx.globalCompositeOperation = 'source-over'; }
+function pblob(x, y, r, col, a, soft) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgb(mixc(col, WHITE, .4), a * (soft ? .5 : .9))); g.addColorStop(1, rgb(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
+function pstar(x, y, r, col, a) { ctx.globalCompositeOperation = 'lighter'; flare(x, y, r, col, a); ctx.globalCompositeOperation = 'source-over'; }
 function pring(p, f) {
   const e = 1 - f, x = p.k === 'RING' ? 1 - Math.pow(2, -10 * e) : 1 - e * e, r = p.k === 'RING' ? 6 + p.size * x : p.size * (1 - x) + 4;
-  stkRing(p.x, p.y, r, 1.5 + 5.5 * f * f, mixc(p.col, WHITE, .25), Math.min(1, f * 3));
+  ctx.lineWidth = 2 + 9 * f * f; ctx.strokeStyle = rgb(p.col, .55 * f); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.stroke();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(255,255,255,${f})`; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.stroke();
 }
-function plaser(p, f) {   // the row's slice: a fat white candy swoosh with an ink edge, quick in, slow out
-  const e = 1 - f, reach = W * Math.min(1, e * 6) * .9, th = Math.max(2, p.size * .9 * (f > .7 ? (1 - f) / .3 : f / .7)), y = p.y;
-  if (reach < 6) return; ctx.save(); ctx.lineJoin = 'round';
-  const path = () => { ctx.beginPath(); ctx.moveTo(195 - reach / 2, y); ctx.quadraticCurveTo(195, y - th, 195 + reach / 2, y); ctx.quadraticCurveTo(195, y + th, 195 - reach / 2, y); ctx.closePath(); };
-  path(); ctx.lineWidth = 3; ctx.strokeStyle = INKS; ctx.stroke(); ctx.fillStyle = rgb(mixc(p.col, WHITE, .55)); ctx.fill(); ctx.restore();
+function plaser(p, f) {   // a hot light blade through the popped row
+  const e = 1 - f, reach = W * Math.min(1, e * 6), th = Math.max(1.5, p.size * (f > .7 ? (1 - f) / .3 : f / .7));
+  streak(195 - reach / 2, p.y, 195 + reach / 2, p.y, th * .5, p.col, Math.min(1, f * 1.4)); glow(195, p.y, th * 4, p.col, f * .6);
 }
-function pbeam(p, f) {   // a dotted candy trail from the pop to the score
-  const x0 = p.x, y0 = p.y, x1 = p.vx, y1 = p.vy, d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.ceil(d / 16));
-  for (let i = 0; i <= n; i++) { const u = i / n; if (u > 1 - f + .15) break; stk('dot', x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, (2 + p.size * .3) * (1 - u * .4), p.col, f); }
+function pbeam(p, f) {   // a light beam from the pop to the score, with a travelling hot head
+  const x0 = p.x, y0 = p.y, x1 = p.vx, y1 = p.vy, h = Math.min(1, (1 - f) * 3);
+  streak(x0, y0, x0 + (x1 - x0) * h, y0 + (y1 - y0) * h, 1.5 + p.size * .25 * f, p.col, f); glow(x0 + (x1 - x0) * h, y0 + (y1 - y0) * h, 10 + p.size, p.col, f);
 }
 
 // ---------- pixelfx layer (patch-gg/pixelfx, MIT): effects drawn at half resolution into colour + light buffers,
 // stepped at 120 Hz, composited (light added on top) and scaled up as hard pixels ----------
 const PXS = 3, PFW = Math.ceil(W / PXS), PFH = Math.ceil(H / PXS);
 const pfxLive = [];
-function pfx(name, x, y, o = {}) {   // the old pixel-library names now play sticker recipes
+function pfx(name, x, y, o = {}) {   // the old effect names now play the rendered recipes
   if (reduce && o.big) return; const col = o.col || GOLDC;
-  if (name === 'hitSpark') { for (let j = 0; j < 4; j++) bit(['star4', 'dot', 'plus'][j % 3], x, y, (o.angle || 0) + (rnd() - .5) * 1.4, 160 + rnd() * 220, WHITE, 3 + rnd() * 2, .3); return; }
-  if (name === 'critHit') { pop(x, y, 46, col); spawn('RING', x, y, 0, 0, .42, col, 110); return; }
-  if (name === 'coinCollect') { for (let j = 0; j < (reduce ? 4 : 12); j++) bit('coin', x, y, -Math.PI / 2 + (rnd() - .5) * 2.4, 260 + rnd() * 300, GOLDC, 6 + rnd() * 2, .8); return; }
-  if (name === 'confetti') { for (let j = 0; j < (reduce ? 8 : 40); j++) bit(['chip', 'star5', 'diamond', 'dot', 'heart'][j % 5], x + (rnd() - .5) * 200, y, -Math.PI / 2 + (rnd() - .5) * 2, 300 + rnd() * 500, BAL[j % BAL.length], 4 + rnd() * 3, 1.3); return; }
-  if (name === 'fireworkBurst' || name === 'smallExplosion' || name === 'collectBurst') { pop(x, y, name === 'fireworkBurst' ? 90 : 56, col); for (let j = 0; j < (reduce ? 6 : 18); j++) bit(j % 2 ? 'star4' : 'dot', x, y, rnd() * 6.283, 250 + rnd() * 400, j % 3 ? col : WHITE, 4 + rnd() * 3, .7); return; }
-  pop(x, y, 40, col);
+  if (name === 'hitSpark') { for (let j = 0; j < 6; j++) bit('spark', x, y, (o.angle || 0) + (rnd() - .5) * 1.2, 260 + rnd() * 320, j % 2 ? WHITE : [255, 230, 170], 2 + rnd(), .28); return; }
+  if (name === 'critHit') { pop(x, y, 50, col); spawn('RING', x, y, 0, 0, .42, col, 120); return; }
+  if (name === 'coinCollect') { for (let j = 0; j < (reduce ? 4 : 14); j++) bit('coin', x, y, -Math.PI / 2 + (rnd() - .5) * 2.4, 280 + rnd() * 320, GOLDC, 6 + rnd() * 2, .9); return; }
+  if (name === 'confetti') { for (let j = 0; j < (reduce ? 8 : 36); j++) bit(j % 3 ? 'spark' : 'shard', x + (rnd() - .5) * 200, y, -Math.PI / 2 + (rnd() - .5) * 2, 320 + rnd() * 520, BAL[j % BAL.length], 3 + rnd() * 3, 1.1); return; }
+  pop(x, y, name === 'fireworkBurst' ? 95 : 60, col); for (let j = 0; j < (reduce ? 6 : 20); j++) bit('spark', x, y, rnd() * 6.283, 300 + rnd() * 450, j % 3 ? col : WHITE, 2 + rnd() * 2, .6);
 }
 function celebrate(x, y, R, col, n = 16) {   // weight 4: gold/app pop, ring, a spray of stars, a beat later two side pops
   pop(x, y, R, col, .7); spawn('RING', x, y, 0, 0, .5, col, R * 2.1);
   for (let j = 0; j < (reduce ? 5 : n); j++) bit(['star5', 'plus', 'star4', 'dot'][j % 4], x, y, rnd() * 6.283, 260 + rnd() * 380, j % 3 ? col : WHITE, 4.5 + rnd() * 3, .8);
   if (!reduce) for (const side of [-1, 1]) after(.12 + rnd() * .06, () => pop(x + side * (60 + rnd() * 50), y + (rnd() - .3) * 60, R * .45, col, .45));
 }
-function pop(x, y, R, col, life = .6) { spawn('POP', x, y, 0, 0, life, col, R); }
+function pop(x, y, R, col, life = .62) { spawn('POP', x, y, 0, 0, life, col, R, { seed: 1 + rnd() * 97 }); }
 function bit(sh, x, y, ang, sp, col, size, life = .6) { spawn('BIT', x, y, Math.cos(ang) * sp, Math.sin(ang) * sp, life * (.75 + rnd() * .5), col, size, { sh }); }
+function chainBolt(x0, y0, x1, y1, col, w = 1, life = .32) { spawn('BOLT', x0, y0, 0, 0, life, col, w, { tx: x1, ty: y1 }); }
 function pfxStep() {}
 function pfxDraw() {}
 function rrc(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
@@ -2119,6 +2112,31 @@ function drawOverheatUI(t) {
   }
 }
 
+const LOTTO_SYM = ['7', '★', '×', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '◆', '★'];
+function lottoReels(d, s, now, t) {   // three reel windows inside the plate; symbols scroll with motion stretch, stop with an overshoot
+  const WW = 52, HH = 64, cy = 400;
+  d.reels.forEach((q, i) => {
+    const cx = 195 + (i - 1) * 58;
+    ctx.save(); ctx.translate(195, cy); ctx.scale(s, s); ctx.translate(-195, -cy);
+    ctx.fillStyle = '#FFFDF3'; rr(cx - WW / 2, cy - HH / 2, WW, HH, 10); ctx.fill();
+    ctx.save(); rr(cx - WW / 2, cy - HH / 2, WW, HH, 10); ctx.clip();
+    let pos, sym;
+    if (q.stopped) { const k = now - q.st, ov = Math.exp(-k * 14) * Math.cos(k * 38) * 14; sym = [null, q.target, null]; pos = ov; }
+    else pos = (q.p % 1) * 58;
+    const base = Math.floor(q.p), fast = !q.stopped && q.v > 14;
+    for (let j = -1; j <= 1; j++) {
+      const label = q.stopped ? (j === 0 ? q.target : LOTTO_SYM[(base + j + 99) % LOTTO_SYM.length]) : LOTTO_SYM[(base - j + 999) % LOTTO_SYM.length];
+      const y = cy + 16 + j * 58 + pos;
+      ctx.save(); if (fast) { ctx.translate(cx, y - 16); ctx.scale(1, 1.45); ctx.translate(-cx, -(y - 16)); ctx.globalAlpha = .55; }
+      gtext(label, cx, y, label.length > 1 ? 30 : 40, { top: '#FFFFFF', bot: label === '7' ? '#FF5A4A' : label === '★' ? '#FFC23D' : '#FFE27A' }); ctx.restore();
+    }
+    const sh = ctx.createLinearGradient(0, cy - HH / 2, 0, cy + HH / 2); sh.addColorStop(0, 'rgba(60,30,0,.45)'); sh.addColorStop(.25, 'rgba(60,30,0,0)'); sh.addColorStop(.75, 'rgba(60,30,0,0)'); sh.addColorStop(1, 'rgba(60,30,0,.45)');
+    ctx.fillStyle = sh; ctx.fillRect(cx - WW / 2, cy - HH / 2, WW, HH); ctx.restore();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#1A0E06'; rr(cx - WW / 2, cy - HH / 2, WW, HH, 10); ctx.stroke();
+    if (q.stopped && now - q.st < .25) { ctx.globalCompositeOperation = 'lighter'; glow(cx, cy, 46, [255, 220, 120], 1 - (now - q.st) / .25); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.restore();
+  });
+}
 const EVENTS = {
   // alert drill: siren, banner, mash the screen; +2% per tap (demo), max x2
   drill: {
@@ -2326,11 +2344,16 @@ const EVENTS = {
   },
   // lotto: slot reel; jackpot = gold shower + glass break, miss = deflate + sad trombone
   lotto: {
-    start(e) { lottoCount++; Object.assign(e.d, { val: 1, iv: .035, acc: 0, spin: 1.7, res: e.d.force != null ? e.d.force : lottoCount === 1 ? 47 : rnd() < .5 ? 0 : 1 + Math.floor(rnd() * 60), phase: 'spin', bs: spring(0) }); e.d.bs.t = 1; },
+    start(e) { lottoCount++; Object.assign(e.d, { val: 1, iv: .035, acc: 0, spin: 2.1, res: e.d.force != null ? e.d.force : lottoCount === 1 ? 47 : rnd() < .5 ? 0 : 1 + Math.floor(rnd() * 60), phase: 'spin', bs: spring(0) }); e.d.bs.t = 1;
+      // slot reels (look only: the result is decided above). Three windows spin, then stop left to right: brrrr... clack, clack, ba-bam
+      const r = e.d.res, tgt = r <= 0 ? ['7', '★', '◆'] : r < 10 ? ['★', '×', String(r)] : ['×', String(Math.floor(r / 10)), String(r % 10)];
+      e.d.reels = tgt.map((t, i) => ({ p: rnd() * LOTTO_SYM.length, v: 26 + i * 3, stopAt: e.d.spin - (2 - i) * .42, target: t, stopped: false, st: 0 })); },
     update(e, dt) {
       const d = e.d; sstep(d.bs, dt, 300, 12);
       if (d.phase === 'spin') {
-        d.acc += dt; if (d.acc > d.iv) { d.acc = 0; d.val = 1 + Math.floor(rnd() * 60); d.iv *= 1.09; sfx.reel(); kick(d.bs, 1.5); }
+        d.acc += dt; if (d.acc > d.iv) { d.acc = 0; d.val = 1 + Math.floor(rnd() * 60); d.iv = Math.min(.09, d.iv * 1.04); if (d.reels.some(q => !q.stopped)) sfx.reel(); }
+        for (const q of d.reels) { if (q.stopped) continue; q.p += q.v * dt; if (e.t >= q.stopAt - .35) q.v = Math.max(9, q.v - dt * 40);   // slows just before the clack
+          if (e.t >= q.stopAt) { q.stopped = true; q.st = e.t; sfx.thud(1); buzz(22); kick(d.bs, 9); if (!reduce) shake = Math.max(shake, 3); } }
         if (e.t > d.spin) {
           d.phase = 'res'; d.endT = e.t; d.val = d.res;
           if (d.res > 0) {
@@ -2352,7 +2375,8 @@ const EVENTS = {
       ctx.fillStyle = '#E8DCCB'; ctx.font = `700 12px ${FB}`; ctx.textAlign = 'center'; ctx.fillText($t('50_50_last_swipe_1'), 195, 336);
       const miss = d.phase === 'res' && d.res === 0;
       box(195, 400, 200, 86, miss ? '#9A9A9A' : '#FFE27A', miss ? '#5A5A5A' : '#E09A00', s);
-      gtext(miss ? $t('miss_2') : '×' + d.val, 195, 420, 56, { scale: s, top: '#FFFFFF', bot: miss ? '#BDBDBD' : '#FFF0B0', wob: d.phase === 'res' && !miss ? 2 : 0, t });
+      lottoReels(d, s, e.t, t);
+      if (miss && d.phase === 'res') gtext($t('miss_2'), 195, 470, 30, { scale: s, top: '#FFFFFF', bot: '#BDBDBD' });
     },
   },
   // do not disturb: night tint, moon, slowed time, cards cleared quietly
@@ -2540,15 +2564,20 @@ function play(o, quiet = false) {
   });
   S = o.state; watchIndicators(S); updateStageHud();
 }
-// the pop recipe (vfx-tone.md §4): candy pop in the app colour, the category's own bits, rings from 4, side pops from 6, a gold pop from 9
-const CAT_BITS = { Social: ['heart', 'dot', 'star4'], Work: ['chip', 'plus', 'dot'], Daily: ['star5', 'dot', 'plus'], Media: ['diamond', 'star4', 'dot'], Money: ['coin', 'star4', 'dot'] };
+// the chain recipe (vfx-tone.md §4). Every pop: a light explosion in the app colour + sparks; the previous pop arcs lightning into this one.
+// 4+: shockwave ring and a glitch tear through the UI. 6+: extra blasts at random left/right spots, the HUD jolts loose.
+// 9+: the screen glass cracks, a gold blast, the HUD collapses and springs back.
+const CAT_BITS = { Social: 'spark', Work: 'shard', Daily: 'spark', Media: 'shard', Money: 'coin' };
+let lastPop = null, chainGlitch = 0, comboDim = 0, popDim = 0;
 function popBurst(d, x, y, k) {
-  const col = hex(colOf(d)), kk = Math.min(k, 12), R = 30 + kk * 3.2 + Math.min(d.tier || 1, 10) * 1.4, sh = CAT_BITS[d.cat] || ['star4', 'dot', 'plus'];
-  pop(x, y, R, col);
-  for (let j = 0, n = reduce ? 3 : 6 + Math.min(kk, 8); j < n; j++) { const s1 = sh[j % sh.length]; bit(s1, x, y, rnd() * 6.283, 200 + rnd() * 260 + kk * 18, s1 === 'coin' ? GOLDC : j % 3 ? col : WHITE, 4 + rnd() * 3 + kk * .25, .7); }
-  if (k >= 4) spawn('RING', x, y, 0, 0, .42, col, 80 + kk * 10);
-  if (k >= 6 && !reduce) for (const side of [-1, 1]) after(.04 + rnd() * .06, () => { const rx = 195 + side * (70 + rnd() * 80), ry = y + (rnd() - .5) * 140; pop(rx, ry, R * .55, col, .4); spawn('RING', rx, ry, 0, 0, .36, col, 60 + kk * 6); });
-  if (k >= 9) after(.08, () => pop(195, y + CH / 2, Math.min(95, R * 1.5), GOLDC, .7));
+  const col = hex(colOf(d)), kk = Math.min(k, 12), R = 34 + kk * 4 + Math.min(d.tier || 1, 10) * 1.6, sh = CAT_BITS[d.cat] || 'spark', now = performance.now();
+  pop(x, y, R, col); popDim = Math.max(popDim, Math.min(.62, .16 + kk * .05));
+  for (let j = 0, n = reduce ? 3 : 6 + Math.min(kk, 8); j < n; j++) bit(sh, x, y, rnd() * 6.283, 260 + rnd() * 340 + kk * 20, sh === 'coin' ? GOLDC : j % 3 ? col : WHITE, sh === 'coin' ? 5 + rnd() * 2 : 3 + rnd() * 3, .7);
+  if (lastPop && k > 1 && now - lastPop.t < 1400 && !reduce) chainBolt(lastPop.x, lastPop.y, x, y, mixc(col, WHITE, .2), .8 + kk * .06, .3 + kk * .015);
+  lastPop = { x, y, t: now };
+  if (k >= 4) { spawn('RING', x, y, 0, 0, .45, col, 90 + kk * 12); if (!reduce) chainGlitch = Math.max(chainGlitch, .22 + kk * .035); }
+  if (k >= 6 && !reduce) { for (const side of [-1, 1]) after(.04 + rnd() * .07, () => { const rx = 195 + side * (70 + rnd() * 90), ry = y + (rnd() - .5) * 160; pop(rx, ry, R * .6, col, .5); ripple(rx, ry, .012); chainBolt(x, y, rx, ry, col, .7, .22); }); collapse(.12 + (kk - 6) * .05); }
+  if (k >= 9) { after(.06, () => { pop(195, y + CH / 2, Math.min(130, R * 1.7), GOLDC, .8); if (!reduce) { crackAt(x, y, .5 + Math.min(kk - 9, 3) * .1); collapse(.7); chainGlitch = .8; } }); }
 }
 function burstRow(b, k, quiet) {
   skinDebris(b, k); cb19Burst(b.row, k);
@@ -2699,33 +2728,35 @@ function drawRows(rows, skin = LOADOUT.card, texture = bgT, card = drawCard) {
 }
 // Leaves additive mode active for the coin and light layers.
 function drawParticles(parts) {
-  // sticker pass (normal blending): pops, bits, sparks, glass, clouds, rings, slices
-  const grow = f => f > .86 ? (1 - f) / .14 : f < .3 ? f / .3 : 1;   // pop in fast, shrink out at the end
-  for (const p of parts) {
+  for (const p of parts) {   // normal blending: smoke, glass, coins, cosmetic shapes
     const f = p.life / p.max;
-    if (p.k === 'POP') popDraw(p.x, p.y, p.size, p.col, 1 - f);
-    else if (p.k === 'BIT') stk(p.sh, p.x, p.y, p.size * grow(f), p.col, 1, p.sh === 'coin' ? 0 : p.rot, p.sh === 'coin' ? Math.max(.15, Math.abs(Math.cos(p.rot * 3))) : 1);
-    else if (p.k === 'GLASS') stk('shard', p.x, p.y, p.size * 1.1, mixc(p.col, WHITE, .35), Math.min(1, f * 2.5), p.rot);
-    else if (p.k === 'BLOCK') stk('chip', p.x, p.y, p.size * .5 * grow(f), p.col, 1, p.rot * .3);
+    if (p.k === 'POP') popBase(p, 1 - f);
+    else if (p.k === 'GLASS') glassShard(p.x, p.y, p.size * 1.1, p.rot, p.col, Math.min(1, f * 2.5));
+    else if (p.k === 'BIT' && (p.sh === 'shard' || p.sh === 'chip')) glassShard(p.x, p.y, p.size * 1.6, p.rot, p.col, Math.min(1, f * 2.5));
+    else if (p.k === 'BIT' && p.sh === 'coin') coinDraw(p.x, p.y, p.size, p.rot * 3, Math.min(1, f * 3));
+    else if (p.k === 'BLOCK') glassShard(p.x, p.y, p.size * .9, p.rot, p.col, Math.min(1, f * 2));
     else if (p.k === 'CB19_HEART' || p.k === 'CB19_BOLT') {
       const shape = CB19_PARTICLE_SHAPES[p.k];
       ctx.save(); ctx.globalAlpha=f; ctx.translate(p.x,p.y); ctx.scale(p.size/24,p.size/24); ctx.translate(-31,-31);
       ctx.fillStyle=rgb(p.col,1); ctx.fill(cb19Path(shape)); ctx.restore();
     }
-    else if (p.k === 'INK') stk('dot', p.x, p.y, p.size * .8, p.col, Math.min(1, f * 1.5));
-    else if (p.k === 'VAPOUR') stk('cloud', p.x, p.y, p.size * (1.4 - f * .5), mixc(p.col, WHITE, .6), Math.min(1, f * 2));
-    else if (p.k === 'DUST' || p.k === 'SMOKE') { if ((p.x * 13 | 0) % 3 === 0) stk('cloud', p.x, p.y, p.size * (.55 + (1 - f) * .5) * (f < .3 ? f / .3 : 1), mixc(p.col, WHITE, .75), 1); }
+    else if (p.k === 'VAPOUR') pblob(p.x, p.y, p.size * (1.8 - f), p.col, .3 * f, true);
+    else if (p.k === 'DUST' || p.k === 'SMOKE') { const e = 1 - f; pblob(p.x, p.y, p.size * (1 + e * (p.k === 'SMOKE' ? 1.6 : 1.1)), p.col, (p.k === 'SMOKE' ? .5 : .4) * f, true); }
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'lighter';   // light: stays on for the coin and light layers after this
+  for (const p of parts) {
+    const f = p.life / p.max;
+    if (p.k === 'POP') popDraw(p, 1 - f);
+    else if (p.k === 'BOLT') drawBolt(p, f);
     else if (p.k === 'RING' || p.k === 'RINGIN') pring(p, f);
     else if (p.k === 'LASER') plaser(p, f);
     else if (p.k === 'BEAM') pbeam(p, f);
-    else if (p.k === 'STREAK') stk('diamond', p.x, p.y, 6 + p.size * 2, mixc(p.col, WHITE, .3), Math.min(1, f * 2), Math.atan2(p.vy, p.vx) - Math.PI / 2);
-    else if (p.k === 'EMBERF') stk(p.size > 2.5 ? 'star4' : 'dot', p.x, p.y, (p.size > 2.5 ? 6 : 3.5) * grow(f), p.col, 1, p.rot);
-    else if (p.k === 'SPARK') { if (!p.sh) p.sh = ['star4', 'dot', 'plus', 'diamond', 'dot'][(p.x * 7 + p.y * 3 | 0) % 5 + 5 & 3]; stk(p.sh, p.x, p.y, (2.5 + p.size * 1.4) * grow(f), p.col, 1, p.sh === 'diamond' ? Math.atan2(p.vy, p.vx) + Math.PI / 2 : p.rot); }
-    else if (p.k === 'DROP' || p.k === 'EMBER' || p.k === 'MOTE') stk(p.k === 'DROP' ? 'streak' : 'dot', p.x, p.y, p.k === 'DROP' ? 5 : 3, p.col, f);
-    else if (p.k === 'CORE') stk('star4', p.x, p.y, p.size * .5 * (1.15 - f * .5), mixc(p.col, WHITE, .5), Math.min(1, f * 2));
+    else if (p.k === 'SPARK' || (p.k === 'BIT' && p.sh !== 'shard' && p.sh !== 'chip' && p.sh !== 'coin')) { const sp = Math.hypot(p.vx, p.vy) || 1, l = Math.min(26, 3 + sp * .03), w = (p.k === 'SPARK' ? .8 + p.size * .45 : .6 + p.size * .25) * (.4 + .6 * f); streak(p.x - p.vx / sp * l, p.y - p.vy / sp * l, p.x, p.y, w, p.col, Math.min(1, f * 1.6)); }
+    else if (p.k === 'STREAK') { const sp = Math.hypot(p.vx, p.vy) || 1; streak(p.x - p.vx / sp * 40, p.y - p.vy / sp * 40, p.x, p.y, 1 + p.size * .5, p.col, Math.min(1, f * 2)); }
+    else if (p.k === 'EMBERF' || p.k === 'EMBER' || p.k === 'MOTE' || p.k === 'DROP' || p.k === 'INK') glow(p.x, p.y, (p.k === 'EMBERF' ? 7 : 5) + p.size, p.col, f * (.6 + .4 * Math.sin(p.life * 40 + p.x)));
+    else if (p.k === 'CORE') flare(p.x, p.y, p.size * (1.15 - f * .5), p.col, f);
   }
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'lighter';   // left on for the coin and light layers
 }
 const coinStamps = new Map();
 function coinStamp(color, trail) {
@@ -2786,6 +2817,9 @@ function draw(t) {
     ctx.lineWidth = cracking ? 1.4 : 1; ctx.strokeStyle = `rgba(255,255,255,${cracking ? .95 : .55})`; ctx.stroke();
     ctx.restore();
   }
+  // the lights go down as a chain builds, so the explosions read on the bright shade (Balatro's dark table, for a moment)
+  { popDim *= Math.pow(.25, 1 / 60); const dT = reduce ? 0 : Math.max(popDim, plate.phase !== 'idle' ? Math.min(.62, .14 + (plate.k || 1) * .055) : 0); comboDim += (dT - comboDim) * (dT > comboDim ? .3 : .05);
+    if (comboDim > .01) { const g = ctx.createRadialGradient(195, H * .55, 60, 195, H * .55, H * .75); g.addColorStop(0, `rgba(16,10,34,${comboDim * .75})`); g.addColorStop(1, `rgba(8,4,20,${Math.min(.85, comboDim * 1.25)})`); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40); } }
   drawParticles(parts);
   drawCoins(tokens);
   if (S && !S.fever) {
@@ -2879,7 +2913,8 @@ function frame(now) {
   if (stop > 0) { stop -= dt; gdt = 0; } else if (slow > 0) { slow -= dt; gdt = dt * .35; }
   if (ev && ev.type === 'dnd') gdt *= .55;
   if (ev) { ev.t += dt; EVENTS[ev.type].update(ev, dt, t); }
-  else { fx.glitch = 0; fx.crt = 0; fx.alarm *= Math.pow(.01, dt); }
+  else { fx.glitch = chainGlitch > .02 && rnd() < .55 ? chainGlitch : 0; fx.crt = 0; fx.alarm *= Math.pow(.01, dt); }
+  chainGlitch *= Math.pow(.02, dt);
   fx.tint[3] *= Math.pow(.15, dt); fx.sat += (fxT.sat - fx.sat) * Math.min(1, dt * 4); fx.bright += (fxT.bright - fx.bright) * Math.min(1, dt * 4);
   updateOverheat(dt, t);
   if (gdt > 0 && timeline.length) {

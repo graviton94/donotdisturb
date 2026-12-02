@@ -2,232 +2,8 @@
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
  "pending": [
   {
-   "id": "fx-pop",
-   "title": "VFX 1. 캔디 팝 플립북 (앱 색 8프레임 + 금빛 8프레임)",
-   "priority": 1,
-   "cols": 4,
-   "rows": 4,
-   "cell": [
-    512,
-    512
-   ],
-   "dest": "docs/design/ui-assets/fx-pop/",
-   "intro": "An 8-frame flipbook of one candy-sticker pop, played at about 24 fps when notifications merge and pop. Rows 1-2: TINT version. Rows 3-4: the same 8 frames in GOLD for rewards and big chains. Every frame shares the same centre; frame 3 is the largest. Consecutive frames change only a little, like hand-drawn in-betweens, so playback is smooth.",
-   "items": [
-    {
-     "id": "tint-1",
-     "note": "앱 색 1: 번쩍",
-     "desc": "TINT frame 1: a small chubby 8-point flash star, about 30% of the cell",
-     "out": 512
-    },
-    {
-     "id": "tint-2",
-     "note": "앱 색 2: 부풀기",
-     "desc": "TINT frame 2: the star swells into a round candy blob with 6 soft bumps, about 55% of the cell",
-     "out": 512
-    },
-    {
-     "id": "tint-3",
-     "note": "앱 색 3: 최대",
-     "desc": "TINT frame 3: the biggest moment: a round candy burst with 10 rounded bumps around the rim and short sharp spikes between them, about 85% of the cell",
-     "out": 512
-    },
-    {
-     "id": "tint-4",
-     "note": "앱 색 4: 최대 직후",
-     "desc": "TINT frame 4: the same burst slightly bigger and rounder, spikes shorter",
-     "out": 512
-    },
-    {
-     "id": "tint-5",
-     "note": "앱 색 5: 구멍",
-     "desc": "TINT frame 5: a hole opens in the middle: a thick ring of 8 candy bumps",
-     "out": 512
-    },
-    {
-     "id": "tint-6",
-     "note": "앱 색 6: 갈라짐",
-     "desc": "TINT frame 6: the ring breaks into 8 separate round candy blobs moving outward",
-     "out": 512
-    },
-    {
-     "id": "tint-7",
-     "note": "앱 색 7: 작아짐",
-     "desc": "TINT frame 7: 8 smaller round blobs near the rim, with tiny sparkles between them",
-     "out": 512
-    },
-    {
-     "id": "tint-8",
-     "note": "앱 색 8: 사라짐",
-     "desc": "TINT frame 8: 8 tiny dots at the rim, almost gone",
-     "out": 512
-    },
-    {
-     "id": "gold-1",
-     "note": "금빛 1: 번쩍",
-     "desc": "GOLD frame 1: the same shape as TINT frame 1",
-     "out": 512
-    },
-    {
-     "id": "gold-2",
-     "note": "금빛 2: 부풀기",
-     "desc": "GOLD frame 2: the same shape as TINT frame 2",
-     "out": 512
-    },
-    {
-     "id": "gold-3",
-     "note": "금빛 3: 최대",
-     "desc": "GOLD frame 3: the same shape as TINT frame 3",
-     "out": 512
-    },
-    {
-     "id": "gold-4",
-     "note": "금빛 4: 최대 직후",
-     "desc": "GOLD frame 4: the same shape as TINT frame 4",
-     "out": 512
-    },
-    {
-     "id": "gold-5",
-     "note": "금빛 5: 구멍",
-     "desc": "GOLD frame 5: the same shape as TINT frame 5",
-     "out": 512
-    },
-    {
-     "id": "gold-6",
-     "note": "금빛 6: 갈라짐",
-     "desc": "GOLD frame 6: the same shape as TINT frame 6",
-     "out": 512
-    },
-    {
-     "id": "gold-7",
-     "note": "금빛 7: 작아짐",
-     "desc": "GOLD frame 7: the same shape as TINT frame 7",
-     "out": 512
-    },
-    {
-     "id": "gold-8",
-     "note": "금빛 8: 사라짐",
-     "desc": "GOLD frame 8: the same shape as TINT frame 8",
-     "out": 512
-    }
-   ],
-   "spec": "Candy-sticker VFX sprites for a bright casual phone game. The game screen is a light pastel frosted-glass phone notification shade, and all text is chunky sticker lettering with a dark ink outline; these effect pieces must look like they come from the same sticker set. Style: thick dark ink outline #1A0E06 (about 4% of the cell width, thinner on tiny pieces), flat cel shading with 2-3 hard tone steps, one glossy white highlight at the top left, light from the top left, chubby rounded candy shapes with crisp tapered tips. Bright, clean and cheerful. No fire, no dark smoke, no soot, no soft airbrush, no blur, no outer glow, no noise, no pixel art, no 3D render. No letters, numbers, emoji or logos. Shapes must read at 24-64 px on a phone. Items marked TINT are drawn with a white-to-light-grey body (#FFFFFF top, #C9CCD8 shadow step) plus the ink outline, so the game can multiply any app colour onto them; never colour TINT items. Items marked GOLD use #FFF3B0 highlight, #FFD66B body, #FF8A1F shadow step."
-  },
-  {
-   "id": "fx-bits",
-   "title": "VFX 2. 캔디 조각 (별·점·반짝·유리 조각·동전)",
-   "priority": 1,
-   "cols": 4,
-   "rows": 4,
-   "cell": [
-    256,
-    256
-   ],
-   "dest": "docs/design/ui-assets/fx-bits/",
-   "intro": "Small pieces that fly out of every pop in large numbers. Each is drawn alone, centred, pointing straight up where it has a direction.",
-   "items": [
-    {
-     "id": "star-4",
-     "note": "반짝 별 4갈래",
-     "desc": "TINT: a four-pointed twinkle star with long thin points and a round core",
-     "out": 256
-    },
-    {
-     "id": "star-5",
-     "note": "통통한 별",
-     "desc": "TINT: a chubby five-pointed star with rounded tips",
-     "out": 256
-    },
-    {
-     "id": "dot",
-     "note": "점",
-     "desc": "TINT: a plain round candy dot",
-     "out": 256
-    },
-    {
-     "id": "plus",
-     "note": "더하기 반짝",
-     "desc": "TINT: a chubby plus-sign sparkle with rounded ends",
-     "out": 256
-    },
-    {
-     "id": "diamond",
-     "note": "다이아 반짝",
-     "desc": "TINT: a tall thin diamond (rhombus) sparkle",
-     "out": 256
-    },
-    {
-     "id": "ribbon",
-     "note": "리본 조각",
-     "desc": "TINT: a short curled confetti ribbon, S-shaped",
-     "out": 256
-    },
-    {
-     "id": "chip",
-     "note": "네모 칩",
-     "desc": "TINT: a small rounded square chip, slightly rotated, bevelled",
-     "out": 256
-    },
-    {
-     "id": "drop",
-     "note": "물방울",
-     "desc": "TINT: a teardrop pointing up",
-     "out": 256
-    },
-    {
-     "id": "shard-big",
-     "note": "유리 조각 큰것",
-     "desc": "TINT: a big sharp triangular glass shard with a shine stripe, like a piece of a broken phone screen",
-     "out": 256
-    },
-    {
-     "id": "shard-mid",
-     "note": "유리 조각 중간",
-     "desc": "TINT: a medium thin glass sliver",
-     "out": 256
-    },
-    {
-     "id": "shard-small",
-     "note": "유리 조각 작은것",
-     "desc": "TINT: a small chunky four-sided glass chip",
-     "out": 256
-    },
-    {
-     "id": "streak",
-     "note": "불꽃 줄기",
-     "desc": "TINT: a long thin streak, round head at the top, needle-thin tail at the bottom",
-     "out": 256
-    },
-    {
-     "id": "coin-front",
-     "note": "동전 정면",
-     "desc": "GOLD: a coin seen from the front, a simple raised star in the middle, thick rim",
-     "out": 256
-    },
-    {
-     "id": "coin-tilt",
-     "note": "동전 기운것",
-     "desc": "GOLD: the same coin turned 60 degrees, a narrow oval showing its thick edge",
-     "out": 256
-    },
-    {
-     "id": "coin-edge",
-     "note": "동전 옆면",
-     "desc": "GOLD: the same coin seen exactly edge-on, a thin vertical bar",
-     "out": 256
-    },
-    {
-     "id": "heart",
-     "note": "하트",
-     "desc": "TINT: a chubby heart",
-     "out": 256
-    }
-   ],
-   "spec": "Candy-sticker VFX sprites for a bright casual phone game. The game screen is a light pastel frosted-glass phone notification shade, and all text is chunky sticker lettering with a dark ink outline; these effect pieces must look like they come from the same sticker set. Style: thick dark ink outline #1A0E06 (about 4% of the cell width, thinner on tiny pieces), flat cel shading with 2-3 hard tone steps, one glossy white highlight at the top left, light from the top left, chubby rounded candy shapes with crisp tapered tips. Bright, clean and cheerful. No fire, no dark smoke, no soot, no soft airbrush, no blur, no outer glow, no noise, no pixel art, no 3D render. No letters, numbers, emoji or logos. Shapes must read at 24-64 px on a phone. Items marked TINT are drawn with a white-to-light-grey body (#FFFFFF top, #C9CCD8 shadow step) plus the ink outline, so the game can multiply any app colour onto them; never colour TINT items. Items marked GOLD use #FFF3B0 highlight, #FFD66B body, #FF8A1F shadow step."
-  },
-  {
-   "id": "fx-impact",
-   "title": "VFX 3. 충격 (고리·집중선·궤적·번개)",
+   "id": "fx-light",
+   "title": "VFX 1. 빛 텍스처 (번쩍·플레어·불꽃 줄기)",
    "priority": 1,
    "cols": 4,
    "rows": 2,
@@ -235,229 +11,255 @@
     512,
     512
    ],
-   "dest": "docs/design/ui-assets/fx-impact/",
-   "intro": "Big impact pieces that the game scales up fast from the centre and fades. All TINT. Rings are centred and perfectly round.",
+   "dest": "docs/design/ui-assets/fx-light/",
+   "intro": "Light textures used in every pop and flash. They are scaled, rotated and tinted by the game and drawn with additive blending.",
    "items": [
     {
-     "id": "ring-thick",
-     "note": "두꺼운 고리",
-     "desc": "TINT: a thick candy shockwave ring, about 11% of the cell thick, with 4 small notches",
+     "id": "glow",
+     "note": "빛 덩어리",
+     "desc": "a soft round glow orb: tiny white-hot centre, smooth falloff to black, no hard edge",
      "out": 512
     },
     {
-     "id": "ring-dash",
-     "note": "점선 고리",
-     "desc": "TINT: a ring made of 12 rounded dashes of slightly uneven length",
+     "id": "flare4",
+     "note": "4갈래 플레어",
+     "desc": "a four-point star flare: thin sharp rays, two long (horizontal) and two shorter (vertical), a bright round core",
      "out": 512
     },
     {
-     "id": "speed-lines",
-     "note": "집중선",
-     "desc": "TINT: radial comic speed lines, 16 thin tapered wedges pointing at an empty centre, uneven lengths",
+     "id": "flare6",
+     "note": "6갈래 플레어",
+     "desc": "a six-point star flare with uneven ray lengths and a soft halo",
      "out": 512
     },
     {
-     "id": "spike-ring",
-     "note": "가시 고리",
-     "desc": "TINT: a ring of 12 chubby triangular spikes pointing outward around an empty centre",
+     "id": "lens-streak",
+     "note": "가로 렌즈 광선",
+     "desc": "a long thin horizontal anamorphic lens streak, brightest in the middle, filling 90% of the cell width",
      "out": 512
     },
     {
-     "id": "swoosh",
-     "note": "휘두름 궤적",
-     "desc": "TINT: a curved crescent swoosh, thick at the head and thinning to a point, about 120 degrees of arc",
+     "id": "spark",
+     "note": "불꽃 줄기",
+     "desc": "a single spark streak pointing up: hot round head at the top, tapering glowing tail downward",
      "out": 512
     },
+    {
+     "id": "ember",
+     "note": "불씨",
+     "desc": "a small irregular glowing ember with a faint halo",
+     "out": 512
+    },
+    {
+     "id": "ray-fan",
+     "note": "광선 다발",
+     "desc": "a burst of 16 thin light rays of uneven length radiating from the centre, fading outward",
+     "out": 512
+    },
+    {
+     "id": "ring-ghost",
+     "note": "빛 고리",
+     "desc": "a thin glowing ring with a soft inner and outer falloff, slightly brighter on the top left",
+     "out": 512
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
+  },
+  {
+   "id": "fx-blast",
+   "title": "VFX 2. 폭발 텍스처 (코어·플라즈마·충격파·연기)",
+   "priority": 1,
+   "cols": 4,
+   "rows": 2,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/fx-blast/",
+   "intro": "Layers the game stacks to build an explosion: a burst core, a plasma ball, shock rings, smoke. Not animation frames: each is one reusable texture the game scales and fades.",
+   "items": [
+    {
+     "id": "burst-core",
+     "note": "폭발 코어",
+     "desc": "an explosion core seen head-on: white-hot centre with jagged wispy energy tendrils spraying outward",
+     "out": 512
+    },
+    {
+     "id": "plasma",
+     "note": "플라즈마 덩어리",
+     "desc": "a turbulent plasma fireball, swirling billowy detail, brightest inside, darker billows at the rim",
+     "out": 512
+    },
+    {
+     "id": "shock-ring",
+     "note": "충격파 고리",
+     "desc": "a sharp shockwave ring with a bright leading edge and a soft trailing blur inside it",
+     "out": 512
+    },
+    {
+     "id": "shock-dust",
+     "note": "충격파 먼지 고리",
+     "desc": "a wide ring of fine dust and debris particles blown outward, ragged edge",
+     "out": 512
+    },
+    {
+     "id": "smoke-a",
+     "note": "연기 A",
+     "desc": "ALPHA: a puffy billowing smoke cloud in light grey, soft volumetric shading, on transparent background",
+     "out": 512
+    },
+    {
+     "id": "smoke-b",
+     "note": "연기 B",
+     "desc": "ALPHA: a thinner wispy curling smoke trail in light grey, on transparent background",
+     "out": 512
+    },
+    {
+     "id": "debris-fan",
+     "note": "파편 분사",
+     "desc": "a fan of tiny bright debris sparks shooting up and outward from the bottom centre",
+     "out": 512
+    },
+    {
+     "id": "speed-burst",
+     "note": "속도선 폭발",
+     "desc": "radial speed lines bursting out from an empty centre, sharp thin lines of uneven length",
+     "out": 512
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
+  },
+  {
+   "id": "fx-electric",
+   "title": "VFX 3. 번개·전기",
+   "priority": 1,
+   "cols": 4,
+   "rows": 2,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/fx-electric/",
+   "intro": "Lightning that links one popped notification to the next in a chain, and electric crackle around big hits. The game stretches bolts between two points, so bolts run straight from the left edge to the right edge of their cell.",
+   "items": [
     {
      "id": "bolt-a",
      "note": "번개 A",
-     "desc": "TINT: a vertical chubby zigzag lightning bolt with 3 turns, thick top tapering to a point",
+     "desc": "a horizontal lightning bolt from left edge margin to right edge margin, white-hot core, glowing halo, 2 small branches",
      "out": 512
     },
     {
      "id": "bolt-b",
      "note": "번개 B",
-     "desc": "TINT: a different vertical bolt with 4 turns and one small branch",
+     "desc": "a different horizontal bolt with sharper zigzags and 3 branches",
      "out": 512
     },
     {
      "id": "bolt-c",
      "note": "번개 C",
-     "desc": "TINT: a short wide horizontal crackle, 3 turns",
+     "desc": "a thinner, more chaotic horizontal bolt with many tiny forks",
+     "out": 512
+    },
+    {
+     "id": "bolt-d",
+     "note": "번개 D",
+     "desc": "a thick horizontal bolt with a wide glow, few turns",
+     "out": 512
+    },
+    {
+     "id": "arc-ring",
+     "note": "전기 고리",
+     "desc": "a ring of crackling electric arcs around an empty centre",
+     "out": 512
+    },
+    {
+     "id": "crackle",
+     "note": "전기 튐",
+     "desc": "a small burst of short electric crackles from the centre",
+     "out": 512
+    },
+    {
+     "id": "plasma-ball",
+     "note": "전기 구슬",
+     "desc": "a glowing orb with electric filaments inside reaching to its rim",
+     "out": 512
+    },
+    {
+     "id": "zap",
+     "note": "찌릿",
+     "desc": "a short sharp zigzag zap with a bright flash where it ends",
      "out": 512
     }
    ],
-   "spec": "Candy-sticker VFX sprites for a bright casual phone game. The game screen is a light pastel frosted-glass phone notification shade, and all text is chunky sticker lettering with a dark ink outline; these effect pieces must look like they come from the same sticker set. Style: thick dark ink outline #1A0E06 (about 4% of the cell width, thinner on tiny pieces), flat cel shading with 2-3 hard tone steps, one glossy white highlight at the top left, light from the top left, chubby rounded candy shapes with crisp tapered tips. Bright, clean and cheerful. No fire, no dark smoke, no soot, no soft airbrush, no blur, no outer glow, no noise, no pixel art, no 3D render. No letters, numbers, emoji or logos. Shapes must read at 24-64 px on a phone. Items marked TINT are drawn with a white-to-light-grey body (#FFFFFF top, #C9CCD8 shadow step) plus the ink outline, so the game can multiply any app colour onto them; never colour TINT items. Items marked GOLD use #FFF3B0 highlight, #FFD66B body, #FF8A1F shadow step."
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
   },
   {
-   "id": "fx-cloud",
-   "title": "VFX 4. 흰 스티커 구름·착지 먼지",
+   "id": "fx-glass",
+   "title": "VFX 4. 유리 금·파편",
    "priority": 2,
    "cols": 4,
    "rows": 2,
    "cell": [
-    256,
-    256
+    512,
+    512
    ],
-   "dest": "docs/design/ui-assets/fx-cloud/",
-   "intro": "Clean white cartoon cloud puffs, like cotton candy stickers, for landings, disappearing and crashes. White body #FFFFFF with a pale blue-grey #D9DEEA shadow step and the ink outline. Never dark, never smoky.",
+   "dest": "docs/design/ui-assets/fx-glass/",
+   "intro": "The phone screen cracking and shattering at the biggest chains. Crack overlays are drawn over the whole board; shards fly off.",
    "items": [
     {
-     "id": "cloud-l",
-     "note": "구름 큰것",
-     "desc": "a big round puff made of 3 bumps",
-     "out": 256
+     "id": "crack-big",
+     "note": "큰 금",
+     "desc": "ALPHA: a big spider-web crack on glass: impact point in the centre, long radial cracks with concentric breaks, thin bright white lines with faint glint, on transparent background",
+     "out": 512
     },
     {
-     "id": "cloud-m",
-     "note": "구름 중간",
-     "desc": "a medium puff made of 2 bumps, different silhouette",
-     "out": 256
+     "id": "crack-small",
+     "note": "작은 금",
+     "desc": "ALPHA: a small star crack, 8 short radial lines, on transparent background",
+     "out": 512
     },
     {
-     "id": "cloud-s",
-     "note": "구름 작은것",
-     "desc": "a small single round puff",
-     "out": 256
+     "id": "crack-line",
+     "note": "길게 간 금",
+     "desc": "ALPHA: one long jagged crack line running corner to corner with small side splinters, on transparent background",
+     "out": 512
     },
     {
-     "id": "cloud-pop",
-     "note": "구름 터짐",
-     "desc": "a puff breaking into 4 small round pieces",
-     "out": 256
+     "id": "impact-flash",
+     "note": "충격 번쩍",
+     "desc": "a white impact flash star with tiny glass glints around it, on black",
+     "out": 512
     },
     {
-     "id": "dust-left",
-     "note": "착지 먼지 왼쪽",
-     "desc": "a flat skid of 3 puffs getting smaller toward the left, flat bottom edge",
-     "out": 256
+     "id": "shard-a",
+     "note": "유리 조각 A",
+     "desc": "ALPHA: a large sharp triangular shard of clear glass, bright refractive edges and one glint, on transparent background",
+     "out": 512
     },
     {
-     "id": "dust-right",
-     "note": "착지 먼지 오른쪽",
-     "desc": "the mirror of dust-left",
-     "out": 256
+     "id": "shard-b",
+     "note": "유리 조각 B",
+     "desc": "ALPHA: a long thin glass sliver, on transparent background",
+     "out": 512
     },
     {
-     "id": "dust-ring",
-     "note": "착지 먼지 고리",
-     "desc": "a flat oval ring of small puffs seen slightly from above, open in the middle",
-     "out": 256
+     "id": "shard-c",
+     "note": "유리 조각 C",
+     "desc": "ALPHA: a chunky four-sided glass piece, on transparent background",
+     "out": 512
     },
     {
-     "id": "poof",
-     "note": "뿅 사라짐",
-     "desc": "a round poof: a ring of 6 puffs with 3 small sparkles",
-     "out": 256
+     "id": "shard-d",
+     "note": "유리 가루",
+     "desc": "ALPHA: a cluster of tiny glass glints and dust, on transparent background",
+     "out": 512
     }
    ],
-   "spec": "Candy-sticker VFX sprites for a bright casual phone game. The game screen is a light pastel frosted-glass phone notification shade, and all text is chunky sticker lettering with a dark ink outline; these effect pieces must look like they come from the same sticker set. Style: thick dark ink outline #1A0E06 (about 4% of the cell width, thinner on tiny pieces), flat cel shading with 2-3 hard tone steps, one glossy white highlight at the top left, light from the top left, chubby rounded candy shapes with crisp tapered tips. Bright, clean and cheerful. No fire, no dark smoke, no soot, no soft airbrush, no blur, no outer glow, no noise, no pixel art, no 3D render. No letters, numbers, emoji or logos. Shapes must read at 24-64 px on a phone. Items marked TINT are drawn with a white-to-light-grey body (#FFFFFF top, #C9CCD8 shadow step) plus the ink outline, so the game can multiply any app colour onto them; never colour TINT items. Items marked GOLD use #FFF3B0 highlight, #FFD66B body, #FF8A1F shadow step."
-  },
-  {
-   "id": "fx-signature",
-   "title": "VFX 5. 분야별 조각 (소통·업무·생활·미디어·금융)",
-   "priority": 2,
-   "cols": 5,
-   "rows": 3,
-   "cell": [
-    256,
-    256
-   ],
-   "dest": "docs/design/ui-assets/fx-signature/",
-   "intro": "Themed pieces mixed into the pop when an app of that category bursts. Columns: 1 social, 2 work, 3 daily life, 4 media, 5 money. Columns 1-4 are TINT, column 5 is GOLD except the banknote.",
-   "items": [
-    {
-     "id": "social-heart",
-     "note": "소통: 하트 말풍선",
-     "desc": "TINT: a small round speech bubble with a heart inside",
-     "out": 256
-    },
-    {
-     "id": "work-paper",
-     "note": "업무: 종이",
-     "desc": "TINT: a sheet of paper with a folded corner and three bars of fake text",
-     "out": 256
-    },
-    {
-     "id": "daily-sun",
-     "note": "생활: 해",
-     "desc": "TINT: a chubby sun with 8 rounded rays",
-     "out": 256
-    },
-    {
-     "id": "media-play",
-     "note": "미디어: 재생",
-     "desc": "TINT: a rounded play-button triangle",
-     "out": 256
-    },
-    {
-     "id": "money-coin",
-     "note": "금융: 동전",
-     "desc": "GOLD: a coin with a raised star",
-     "out": 256
-    },
-    {
-     "id": "social-bubble",
-     "note": "소통: 말풍선",
-     "desc": "TINT: a round speech bubble with three dots",
-     "out": 256
-    },
-    {
-     "id": "work-plane",
-     "note": "업무: 종이비행기",
-     "desc": "TINT: a paper plane flying up-right",
-     "out": 256
-    },
-    {
-     "id": "daily-leaf",
-     "note": "생활: 잎",
-     "desc": "TINT: a single chubby leaf",
-     "out": 256
-    },
-    {
-     "id": "media-note",
-     "note": "미디어: 음표",
-     "desc": "TINT: a chubby eighth note symbol",
-     "out": 256
-    },
-    {
-     "id": "money-gem",
-     "note": "금융: 보석",
-     "desc": "GOLD: a faceted gem",
-     "out": 256
-    },
-    {
-     "id": "social-thumb",
-     "note": "소통: 엄지 척",
-     "desc": "TINT: a cartoon thumbs-up hand",
-     "out": 256
-    },
-    {
-     "id": "work-check",
-     "note": "업무: 체크",
-     "desc": "TINT: a chubby check mark",
-     "out": 256
-    },
-    {
-     "id": "daily-drop",
-     "note": "생활: 물방울",
-     "desc": "TINT: a water drop with a highlight",
-     "out": 256
-    },
-    {
-     "id": "media-film",
-     "note": "미디어: 필름",
-     "desc": "TINT: a single film frame with sprocket holes",
-     "out": 256
-    },
-    {
-     "id": "money-bill",
-     "note": "금융: 지폐",
-     "desc": "a mint-green banknote, slightly curved, a plain circle in the middle, no text",
-     "out": 256
-    }
-   ],
-   "spec": "Candy-sticker VFX sprites for a bright casual phone game. The game screen is a light pastel frosted-glass phone notification shade, and all text is chunky sticker lettering with a dark ink outline; these effect pieces must look like they come from the same sticker set. Style: thick dark ink outline #1A0E06 (about 4% of the cell width, thinner on tiny pieces), flat cel shading with 2-3 hard tone steps, one glossy white highlight at the top left, light from the top left, chubby rounded candy shapes with crisp tapered tips. Bright, clean and cheerful. No fire, no dark smoke, no soot, no soft airbrush, no blur, no outer glow, no noise, no pixel art, no 3D render. No letters, numbers, emoji or logos. Shapes must read at 24-64 px on a phone. Items marked TINT are drawn with a white-to-light-grey body (#FFFFFF top, #C9CCD8 shadow step) plus the ink outline, so the game can multiply any app colour onto them; never colour TINT items. Items marked GOLD use #FFF3B0 highlight, #FFD66B body, #FF8A1F shadow step."
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
   }
  ],
  "delivered": [
