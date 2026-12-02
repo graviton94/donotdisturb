@@ -912,6 +912,25 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-goal.ready{background:var(--m-primary-c);color:var(--m-on-primary-c);border-color:currentColor}
 #stage-footer{bottom:40px;bottom:calc(40px + var(--sb));left:50%;transform:translateX(-50%);padding:6px 16px;min-height:32px;touch-action:none}
 #ftue-next{bottom:82px;bottom:calc(82px + var(--sb));left:12px;right:12px;min-height:35px;padding:6px 14px;text-align:center;background:var(--m-primary-c);color:var(--m-on-primary-c);z-index:66}
+.dk-head{display:flex;align-items:baseline;justify-content:space-between;margin:2px 4px 8px}.dk-head b{font:800 16px/1.2 var(--font)}.dk-head span{font:600 12px/1.2 var(--font);color:var(--m-on-sv)}
+.dk-slots,.dk-own{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dk-own{padding:6px;margin:0 -6px;border-radius:20px;transition:background .2s}
+.dk-t{position:relative;height:92px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;background:var(--m-s-high,var(--card));border:1.5px solid transparent;color:inherit;font-family:var(--font);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+.dk-t img{width:40px;height:40px;border-radius:11px;pointer-events:none}.dk-t .fr{width:52px;height:52px;margin:-6px 0 -6px;pointer-events:none}
+.dk-t b{max-width:100%;font:700 11.5px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t span{font:600 10.5px/1.1 var(--font);color:var(--m-on-sv);white-space:nowrap}
+.dk-t.empty{background:transparent;border:1.5px dashed var(--m-outline,var(--dash));color:var(--m-on-sv);font:600 12px/1 var(--font)}
+.dk-t.sel{border-color:var(--m-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-primary) 25%,transparent);transform:translateY(-2px)}
+.pick>.dk-t{border-color:color-mix(in srgb,var(--m-primary) 45%,transparent);border-style:dashed}
+.dk-own.pick{background:color-mix(in srgb,var(--m-primary) 8%,transparent)}
+.dk-t.over,.dk-own.over{border-color:var(--m-primary);border-style:solid;background:color-mix(in srgb,var(--m-primary) 16%,var(--m-s-high,var(--card)));transform:scale(1.05)}
+.dk-t.lifted{opacity:.35}
+.dk-ghost{position:fixed;z-index:80;pointer-events:none;margin:0;box-shadow:0 14px 30px #0006;border-color:var(--m-primary)}
+.dk-hint{display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;margin:6px 0 2px;font:600 12.5px/1.3 var(--font);color:var(--m-on-sv);text-align:center}.dk-hint.on{color:var(--m-primary)}
+.ec-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ec{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:18px;background:var(--m-s-high,var(--card));border:1.5px solid transparent;content-visibility:auto;contain-intrinsic-size:auto 150px}
+.ec.eq{border-color:var(--m-primary);background:color-mix(in srgb,var(--m-primary) 10%,var(--m-s-high,var(--card)))}.ec.lock{opacity:.55}
+.ec-h{display:flex;align-items:center;gap:8px}.ec-h b{font:700 14px/1.2 var(--font)}.ec .m{flex:1;font:500 12px/1.4 var(--font);color:var(--m-on-sv)}.ec .btn{width:100%;margin:0}
+.dk-syn{display:flex;flex-wrap:wrap;gap:6px;margin:4px 2px 0}
 #sheet-guide:not(:empty),#shade-guide:not(:empty){padding:4px 12px 6px;flex:none}
 #sheet-guide #ftue-next,#shade-guide #ftue-next{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:100%;z-index:auto}
 #progress-notice{position:fixed;z-index:65;left:10%;right:10%;top:18%;max-width:420px;margin:auto;padding:8px 12px;border-radius:16px;background:var(--m-s-low);color:var(--m-on-surface);border:1px solid var(--g-line);text-align:center;font:700 12px/1.35 var(--font);pointer-events:none;opacity:0;transform:translateY(-5px);transition:opacity .18s,transform .18s}
@@ -3177,7 +3196,7 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
 (() => {
   let g = null; const body = () => $('sheet-b');
   const atEnd = () => { const b = body(); return b.scrollTop + b.clientHeight >= b.scrollHeight - 2; };
-  sheetEl.addEventListener('pointerdown', e => { if (sheetEl.classList.contains('open') && (e.target.closest('.sheet-h') || e.clientY > sheetEl.getBoundingClientRect().bottom - 28 || atEnd())) g = { y0: e.clientY, x0: e.clientX, id: e.pointerId, on: false, s: [[performance.now(), e.clientY]], armed: false }; });
+  sheetEl.addEventListener('pointerdown', e => { if (sheetEl.classList.contains('open') && !e.target.closest('[data-dk]') && (e.target.closest('.sheet-h') || e.clientY > sheetEl.getBoundingClientRect().bottom - 28 || atEnd())) g = { y0: e.clientY, x0: e.clientX, id: e.pointerId, on: false, s: [[performance.now(), e.clientY]], armed: false }; });
   sheetEl.addEventListener('pointermove', e => {
     if (!g) return; const dy = g.y0 - e.clientY;  // positive = pushed up
     if (!g.on) { if (dy > 8 && dy > Math.abs(e.clientX - g.x0)) { g.on = true; sheetEl.setPointerCapture(g.id); } else { if (dy < -8) g = null; return; } }
@@ -3209,6 +3228,89 @@ async function openSheet(kind) {
   if (swap && !reduce) body.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' });
   sheetEl.classList.add('open'); sfx.snap(); ftue('sheet', kind); updateGuideStrip();
 }
+// ---- deck: slots on top, owned apps in a grid. Drag an app onto a slot, or tap one then the other, to swap ----
+let deckSel = null;  // { from: 'slot' | 'own', id }
+// a lifted tile follows the finger: stop the list from scrolling under it
+document.addEventListener('touchmove', e => { if (document.querySelector('.dk-ghost')) e.preventDefault(); }, { passive: false });
+const appPower = a => a.incomeScore != null ? +a.incomeScore : a.tier * 1e4 + (a.level || 0);
+function deckTile(a, where, sel) {
+  const sub = a.incomePerMinShort ? $t('income_per_min', a.incomePerMinShort) : `Lv ${a.level}`;
+  return `<div class="dk-t ${sel ? 'sel' : ''}" data-dk="${where}" data-id="${a.id}" role="button" tabindex="0">${ico(a.id)}<b>${a.name}</b><span>${sub}</span></div>`;
+}
+function renderDeck(b, st, apps) {
+  const act = apps.filter(a => a.active), rest = apps.filter(a => a.owned && !a.active).sort((x, y) => appPower(y) - appPower(x));
+  const minN = Math.max(2, P.minSlots);
+  if (deckSel && !apps.some(a => a.id === deckSel.id && a.owned && (deckSel.from === 'slot') === !!a.active)) deckSel = null;
+  const count = key => { const m = {}; act.forEach(a => m[a[key]] = (m[a[key]] || 0) + 1); return Object.entries(m).filter(([, n]) => n >= 2); };
+  const synVal = (key, name, field) => { const a = act.find(x => x[key] === name); return a ? a[field] : 0; };
+  const syn = [...count('region').filter(([r]) => r !== $t('built_in')).map(([r, n]) => [`${r} ${n}`, synVal('region', r, 'synRegion')]), ...count('cat').map(([c, n]) => [`${c} ${n}`, synVal('cat', c, 'synCat')])];
+  const hint = !deckSel ? $t('deck_hint') : deckSel.from === 'own' ? $t('deck_pick_slot') : $t('deck_pick_app');
+  const selSlot = deckSel?.from === 'slot';
+  b.innerHTML = `<div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b><span>${$t('deck_min', minN)}</span></div>
+    <div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id) : `<div class="dk-t empty" data-dk="empty">${$t('empty')}</div>`).join('')}</div>
+    <div class="dk-hint ${deckSel ? 'on' : ''}">${hint}${selSlot ? ` <button class="btn tonal sm" data-dk-out ${act.length > minN ? '' : 'disabled'}>${$t('deck_remove')}</button>` : ''}</div>
+    <div class="dk-syn">${syn.length ? syn.map(([l, v]) => `<span class="cap on">${l} +${v}%</span>`).join('') : `<span class="note">${$t('put_2_or_more_apps')}</span>`}<span class="cap">${$t('set_of', P.sets)} ×${P.sets > 1 ? '1.22^' + (P.sets - 1) : '1'}</span></div>
+    <div class="h3">${$t('owned_apps')} ${rest.length}</div>
+    ${rest.length ? `<div class="dk-own ${selSlot ? 'pick' : ''}">${rest.map(a => deckTile(a, 'own', deckSel?.from === 'own' && deckSel.id === a.id)).join('')}</div>` : `<div class="note">${$t('apps_you_buy_in_the')}</div>`}
+    ${cardsHTML(st)}`;
+  const ids = act.map(a => a.id);
+  const setDeck = async (next, flashId) => {
+    deckSel = null;
+    const o = await api('setDeck', { apps: next.join(',') });
+    await afterAct(o, $t('deck_min_reached', minN), 'setDeck');
+    if (o.ok && flashId) { const t = $('sheet-b').querySelector(`.dk-slots [data-id="${flashId}"]`); if (t && !reduce) t.animate([{ transform: 'scale(.8)', opacity: .4 }, { transform: 'scale(1.08)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.2,0,0,1)' }); }
+  };
+  // one move: an owned app onto a slot (swap) or an empty slot (add); a slot app back to the owned list (remove)
+  const place = (ownId, slotId) => setDeck(slotId ? ids.map(id => id === slotId ? ownId : id) : [...ids, ownId], ownId);
+  const remove = slotId => { if (ids.length <= minN) { toast($t('deck_min_reached', minN), 'err'); return; } setDeck(ids.filter(id => id !== slotId)); };
+  const tap = (kind, id) => {
+    if (kind === 'empty') { if (deckSel?.from === 'own') place(deckSel.id, null); return; }
+    if (deckSel && deckSel.id === id) { deckSel = null; renderDeck(b, st, apps); return; }
+    if (kind === 'own' && deckSel?.from === 'slot') return place(id, deckSel.id);
+    if (kind === 'slot' && deckSel?.from === 'own') return place(deckSel.id, id);
+    deckSel = { from: kind, id }; buzz(6); renderDeck(b, st, apps);
+  };
+  const out = b.querySelector('[data-dk-out]'); if (out) out.onclick = () => remove(deckSel.id);
+  // press, then move: a long press (or a sideways move) lifts the tile; a short press without moving is a tap
+  b.querySelectorAll('[data-dk]').forEach(el => el.addEventListener('pointerdown', e => {
+    const kind = el.dataset.dk, id = el.dataset.id, x0 = e.clientX, y0 = e.clientY, t0 = performance.now();
+    let ghost = null, over = null, timer = 0;
+    const lift = () => {
+      if (ghost || kind === 'empty') return;
+      const r = el.getBoundingClientRect(); ghost = el.cloneNode(true); ghost.className = 'dk-t dk-ghost';
+      Object.assign(ghost.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+      document.body.appendChild(ghost); el.classList.add('lifted'); b.classList.add('dragging'); buzz(10);
+      b.querySelector(kind === 'own' ? '.dk-slots' : '.dk-own')?.classList.add('pick');
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    };
+    timer = setTimeout(lift, 260);
+    const move = m => {
+      const dx = m.clientX - x0, dy = m.clientY - y0;
+      if (!ghost) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) lift(); else if (Math.hypot(dx, dy) > 10) { clearTimeout(timer); cleanup(); } return; }
+      m.preventDefault(); ghost.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`;
+      ghost.style.visibility = 'hidden'; const hit = document.elementFromPoint(m.clientX, m.clientY); ghost.style.visibility = '';
+      const t = hit?.closest(kind === 'own' ? '.dk-slots [data-dk]' : '.dk-own, .dk-own [data-dk]');
+      if (t !== over) { over?.classList.remove('over'); over = t; over?.classList.add('over'); if (t) buzz(4); }
+    };
+    const up = u => {
+      clearTimeout(timer);
+      if (!ghost) { if (u.type === 'pointerup' && Math.hypot(u.clientX - x0, u.clientY - y0) < 10 && performance.now() - t0 < 600) tap(kind, id); cleanup(); return; }
+      const target = over; cleanup();
+      if (!target) return;
+      if (kind === 'own') place(id, target.dataset.dk === 'slot' ? target.dataset.id : null);
+      else remove(id);
+    };
+    const cleanup = () => {
+      ghost?.remove(); ghost = null; over?.classList.remove('over'); el.classList.remove('lifted'); b.classList.remove('dragging');
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    };
+    addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }));
+  const eq = (P.cards || []).filter(c => c.equipped).map(c => c.id);
+  const setCards = async ids => { const o = await api('setCards', { cards: ids.join(',') }); afterAct(o, $t('card_slots_full'), 'setCards'); };
+  b.querySelectorAll('[data-equip]').forEach(x => x.addEventListener('click', () => setCards([...eq, x.dataset.equip])));
+  b.querySelectorAll('[data-unequip]').forEach(x => x.addEventListener('click', () => setCards(eq.filter(id => id !== x.dataset.unequip))));
+}
 // ---- in-run progression (balance v1.4): pro versions, board assists, event cards ----
 const CARD_ICON = { Update: 'M12 19V5M5 12l7-7 7 7', AllHands: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
   Otp: 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z', Sale: 'M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01',
@@ -3235,13 +3337,13 @@ function assistHTML(st) {
 function cardsHTML(st) {
   const list = (P.cards || []).filter(c => CARD_T[c.id]); if (!list.length) return '';
   const used = list.filter(c => c.equipped).length, slots = P.eventSlots || 0;
-  return `<div class="h3">${$t('event_cards_slots', used, slots)}</div>` + list.map(c => {
+  return `<div class="h3">${$t('event_cards_slots', used, slots)}</div><div class="ec-g">` + list.map(c => {
     const btn = !c.open ? `<button class="btn skin off" disabled>Lv ${c.unlockLevel}</button>`
       : !c.owned ? `<button class="btn skin gold" data-act="buyEvent" data-item="${c.id}" ${geq(st.wallet, c.price) ? '' : 'disabled'}>${P$(c.price)}</button>`
       : c.equipped ? `<button class="btn tonal" data-unequip="${c.id}">${$t('unequip')}</button>`
       : `<button class="btn skin gold" data-equip="${c.id}" ${used < slots ? '' : 'disabled'}>${$t('equip')}</button>`;
-    return `<div class="it ${c.open ? '' : 'lock'} ${c.equipped ? 'eq' : ''}"><span class="cardi">${svg(CARD_ICON[c.id])}</span><div class="t"><b>${cardName(c.id)}</b>${c.equipped ? ` <span class="cap">${$t('equipped')}</span>` : ''}<div class="m wrap">${cardLine(c.id)}</div></div>${btn}</div>`;
-  }).join('');
+    return `<div class="ec ${c.open ? '' : 'lock'} ${c.equipped ? 'eq' : ''}"><div class="ec-h"><span class="cardi">${svg(CARD_ICON[c.id])}</span><b>${cardName(c.id)}</b></div><div class="m">${cardLine(c.id)}</div>${btn}</div>`;
+  }).sort((x, y) => (y.includes('ec eq') ? 1 : 0) - (x.includes('ec eq') ? 1 : 0)).join('') + '</div>';
 }
 // app collection book: every parody app, owned / seen / silhouette, by tier
 // ---- piece exchange (core Cosmetics): theme, card, title and chain colour; looks are drawn here, the core owns prices and ownership ----
@@ -3718,25 +3820,7 @@ function renderSheet() {
     b.querySelectorAll('[data-mode]').forEach(x => x.addEventListener('click', () => { upMode = x.dataset.mode; renderSheet(); }));
   } else if (sheetKind === 'deck') {
     $('sheet-t').textContent = $t('deck');
-    const act = apps.filter(a => a.active), rest = apps.filter(a => a.owned && !a.active);
-    const count = (key) => { const m = {}; act.forEach(a => m[a[key]] = (m[a[key]] || 0) + 1); return Object.entries(m).filter(([, n]) => n >= 2); };
-    const synVal = (key, name, field) => { const a = act.find(x => x[key] === name); return a ? a[field] : 0; };
-    const syn = [...count('region').filter(([r]) => r !== $t('built_in')).map(([r, n]) => [`${r} ${n}`, synVal('region', r, 'synRegion')]), ...count('cat').map(([c, n]) => [`${c} ${n}`, synVal('cat', c, 'synCat')])];
-    b.innerHTML = `<div class="note" style="margin:0 2px 8px">${$t('slots_min_only_apps_in', act.length, P.maxSlots, Math.max(2, P.minSlots))}</div>
-      <div class="slots">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? `<button class="slot" data-out="${act[i].id}">${ico(act[i].id)}${act[i].name}</button>` : `<div class="slot empty">${$t('empty')}</div>`).join('')}</div>
-      <div class="h3">${$t('synergy_preview')}</div>
-      ${syn.length ? syn.map(([l, v]) => `<div class="syn"><span>${l}</span><span class="bar"><i style="width:${Math.min(100, v / 2)}%"></i></span><span class="v">+${v}%</span></div>`).join('') : `<div class="note">${$t('put_2_or_more_apps')}</div>`}
-      <div class="syn"><span>${$t('set_of', P.sets)}</span><span class="bar"><i style="width:${Math.min(100, P.sets * 14)}%;background:#FF8A1F"></i></span><span class="v">×${P.sets > 1 ? '1.22^' + (P.sets - 1) : '1'}</span></div>
-      ${cardsHTML(st)}
-      <div class="h3">${$t('owned_apps')}</div>
-      ${rest.length ? rest.map(a => `<div class="it">${ico(a.id)}<div class="t"><b>${a.name}</b><span class="tier">${$t('tier_2', a.tier)}</span><div class="m">${a.region} · ${a.cat} · Lv ${a.level}</div></div><button class="btn skin gold" data-in="${a.id}" ${act.length < P.maxSlots ? '' : 'disabled'}>${$t('deck_add')}</button></div>`).join('') : `<div class="note">${$t('apps_you_buy_in_the')}</div>`}`;
-    const setDeck = async ids => { const o = await api('setDeck', { apps: ids.join(',') }); afterAct(o, $t('deck_needs_at_least') + Math.max(2, P.minSlots) + $t('slots_2'), 'setDeck'); };
-    b.querySelectorAll('[data-out]').forEach(x => x.addEventListener('click', () => setDeck(act.map(a => a.id).filter(id => id !== x.dataset.out))));
-    b.querySelectorAll('[data-in]').forEach(x => x.addEventListener('click', () => setDeck([...act.map(a => a.id), x.dataset.in])));
-    const eq = (P.cards || []).filter(c => c.equipped).map(c => c.id);
-    const setCards = async ids => { const o = await api('setCards', { cards: ids.join(',') }); afterAct(o, $t('card_slots_full'), 'setCards'); };
-    b.querySelectorAll('[data-equip]').forEach(x => x.addEventListener('click', () => setCards([...eq, x.dataset.equip])));
-    b.querySelectorAll('[data-unequip]').forEach(x => x.addEventListener('click', () => setCards(eq.filter(id => id !== x.dataset.unequip))));
+    renderDeck(b, st, apps);
   } else if (sheetKind === 'reset' || sheetKind === 'backup') {
     $('sheet-t').textContent = sheetKind === 'reset' ? $t('reset_sync') : $t('backup_shop');
     const files = st.backupFilesNowExact || st.backupFilesNow;

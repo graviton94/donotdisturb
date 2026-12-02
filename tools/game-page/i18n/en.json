@@ -781,5 +781,13 @@
  "speed_files_locked": "Resets unlock at Lv {0}",
  "speed_prestige": "Reset files and sync GB +{0}%",
  "action_preparing": "Finishing the previous request",
- "notice_card_detail": "This notice does not match adjacent rows. Swipe it aside to clear it."
+ "notice_card_detail": "This notice does not match adjacent rows. Swipe it aside to clear it.",
+ "deck_hint": "Drag an app onto a slot to swap it in, or tap the app and then the slot.",
+ "deck_pick_slot": "Tap the slot to replace",
+ "deck_pick_app": "Tap the app to put in its place",
+ "deck_remove": "Remove",
+ "deck_min_reached": "Your deck needs at least {0} apps. Swap in another app instead.",
+ "deck_count": "Deck {0}/{1}",
+ "deck_min": "At least {0}",
+ "income_per_min": "{0}/min"
 }
