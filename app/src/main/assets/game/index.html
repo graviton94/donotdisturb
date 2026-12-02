@@ -1557,7 +1557,7 @@ function glowTex(col) {   // a soft radial light: white-hot middle, the colour, 
   c.fillStyle = g; c.fillRect(0, 0, 64, 64); if (glowCache.size > 200) glowCache.clear(); glowCache.set(key, cv); return cv;
 }
 // commissioned light textures (docs/design/ui-assets/fx-light): white light on alpha; tinted per colour and cached. Until they load, the generated glow stands in.
-const FXT = {}; ['glow', 'flare4', 'flare6', 'lens-streak', 'spark', 'ember', 'ray-fan', 'ring-ghost', 'burst-core', 'plasma', 'shock-ring', 'shock-dust', 'smoke-a', 'smoke-b', 'debris-fan', 'speed-burst', 'bolt-a', 'bolt-b', 'bolt-c', 'bolt-d', 'arc-ring', 'crackle', 'plasma-ball', 'zap', 'crack-big', 'crack-small', 'crack-line', 'impact-flash', 'shard-a', 'shard-b', 'shard-c', 'shard-d', 'coin-front', 'coin-tilt', 'coin-edge', 'twinkle', 'dot-cluster', 'heart', 'note', 'bell', 'paper', 'plus', 'diamond', 'trail', 'conf-rect', 'conf-rect-tilt', 'conf-circle', 'conf-star', 'conf-heart', 'conf-triangle', 'ribbon-curl', 'ribbon-wave', 'streamer', 'balloon', 'party-popper', 'gift-lid', 'sym-7', 'sym-cherry', 'sym-bell', 'sym-bar', 'sym-star', 'sym-diamond', 'sym-clover', 'sym-coin', 'sym-crown', 'sym-x', 'sym-bomb', 'sym-skull', 'card-shard-a', 'card-shard-b', 'card-shard-c', 'card-shard-d', 'card-crumple', 'card-fold', 'card-chip', 'card-ghost', 'gear-big', 'gear-small', 'cloud-glow', 'upload-arrow', 'sync-arrows', 'progress-ring', 'data-stream', 'binary-rain', 'file-icon', 'gb-chip', 'portal', 'shockwave-big', 'slash-arc', 'slash-double', 'slash-x', 'swipe-wide', 'punch-ring', 'hit-fan', 'ground-crack', 'speed-lines-h', 'vibrate-arcs', 'call-rings', 'siren-beam', 'warning-glow', 'battery-bolt', 'battery-low', 'moon-glow', 'zzz', 'spam-mark', 'lock-glow', 'sparkle-burst-gold', 'heat-haze', 'num-burst', 'num-ribbon', 'combo-flame', 'mult-ring', 'up-arrows', 'crown-glow', 'badge-shine', 'count-trail', 'bokeh-a', 'bokeh-hex', 'motes', 'light-leak', 'edge-glow', 'god-rays', 'sparkle-trail', 'soft-ring', 'wipe-band', 'iris', 'shutter', 'crt-line', 'flash-frame', 'diag-sweep', 'radial-zoom', 'pixel-dissolve', 'tear-band', 'block-noise', 'scanlines', 'vhs-band', 'rgb-split', 'pixel-smear', 'static', 'broken-frame', 'aura-ring', 'wisp-a', 'wisp-b', 'vortex', 'ember-column', 'pulse-ring', 'beam-up', 'halo'].forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'img/ui/fx/' + n + '.webp'; FXT[n] = im; });
+const FXT = {}; ['glow', 'flare4', 'flare6', 'lens-streak', 'spark', 'ember', 'ray-fan', 'ring-ghost', 'burst-core', 'plasma', 'shock-ring', 'shock-dust', 'smoke-a', 'smoke-b', 'debris-fan', 'speed-burst', 'bolt-a', 'bolt-b', 'bolt-c', 'bolt-d', 'arc-ring', 'crackle', 'plasma-ball', 'zap', 'crack-big', 'crack-small', 'crack-line', 'impact-flash', 'shard-a', 'shard-b', 'shard-c', 'shard-d', 'coin-front', 'coin-tilt', 'coin-edge', 'twinkle', 'dot-cluster', 'heart', 'note', 'bell', 'paper', 'plus', 'diamond', 'trail', 'cat-social-chat', 'cat-work-mail', 'cat-daily-sun', 'cat-media-play', 'cat-money-card', 'cat-social-smile', 'cat-work-calendar', 'cat-daily-leaf', 'cat-media-camera', 'cat-money-chart', 'cat-social-thumb', 'cat-work-brief', 'cat-daily-drop', 'cat-media-film', 'cat-money-wallet', 'wings', 'laurel', 'shield', 'stars-3', 'rank-burst', 'pillar', 'step-stairs', 'tier-gem', 'wave-crest', 'wave-wall', 'foam-splash', 'ripples', 'droplets', 'rush-streaks', 'surge-ring', 'bubbles', 'conf-rect', 'conf-rect-tilt', 'conf-circle', 'conf-star', 'conf-heart', 'conf-triangle', 'ribbon-curl', 'ribbon-wave', 'streamer', 'balloon', 'party-popper', 'gift-lid', 'sym-7', 'sym-cherry', 'sym-bell', 'sym-bar', 'sym-star', 'sym-diamond', 'sym-clover', 'sym-coin', 'sym-crown', 'sym-x', 'sym-bomb', 'sym-skull', 'card-shard-a', 'card-shard-b', 'card-shard-c', 'card-shard-d', 'card-crumple', 'card-fold', 'card-chip', 'card-ghost', 'gear-big', 'gear-small', 'cloud-glow', 'upload-arrow', 'sync-arrows', 'progress-ring', 'data-stream', 'binary-rain', 'file-icon', 'gb-chip', 'portal', 'shockwave-big', 'slash-arc', 'slash-double', 'slash-x', 'swipe-wide', 'punch-ring', 'hit-fan', 'ground-crack', 'speed-lines-h', 'vibrate-arcs', 'call-rings', 'siren-beam', 'warning-glow', 'battery-bolt', 'battery-low', 'moon-glow', 'zzz', 'spam-mark', 'lock-glow', 'sparkle-burst-gold', 'heat-haze', 'num-burst', 'num-ribbon', 'combo-flame', 'mult-ring', 'up-arrows', 'crown-glow', 'badge-shine', 'count-trail', 'bokeh-a', 'bokeh-hex', 'motes', 'light-leak', 'edge-glow', 'god-rays', 'sparkle-trail', 'soft-ring', 'wipe-band', 'iris', 'shutter', 'crt-line', 'flash-frame', 'diag-sweep', 'radial-zoom', 'pixel-dissolve', 'tear-band', 'block-noise', 'scanlines', 'vhs-band', 'rgb-split', 'pixel-smear', 'static', 'broken-frame', 'aura-ring', 'wisp-a', 'wisp-b', 'vortex', 'ember-column', 'pulse-ring', 'beam-up', 'halo'].forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'img/ui/fx/' + n + '.webp'; FXT[n] = im; });
 const fxTintCache = new Map();
 function fxTex(n, col) {
   const im = FXT[n]; if (!im || !im.complete || !im.naturalWidth) return null;
@@ -1567,7 +1567,7 @@ function fxTex(n, col) {
   c.globalCompositeOperation = 'lighter'; c.globalAlpha = .28; c.drawImage(im, 0, 0, S2, S2);   // keep a white-hot core
   if (fxTintCache.size > 400) fxTintCache.clear(); fxTintCache.set(key, cv); return cv;
 }
-const FX_SOLID = new Set(['coin-front', 'coin-tilt', 'coin-edge', 'paper', 'rgb-split']);
+const FX_SOLID = new Set(['coin-front', 'coin-tilt', 'coin-edge', 'paper', 'rgb-split', 'tier-gem']);
 const solidTintCache = new Map();
 function solidTintAt(n, col, x, y, size, a, rot = 0, sx = 1, sy = 1) {   // white SOLID pieces (confetti, card shards) multiplied by a colour, alpha kept
   const im = FXT[n]; if (!im || !im.complete || !im.naturalWidth || a <= .01) return false;
@@ -1734,6 +1734,7 @@ function drawFeverFx() {
     texAt('aura-ring', [255, 70, 50], tileX(0), TILEY, 92 + b * 14, .55 + .4 * b, now * .7);
     for (const side of [-1, 1]) { const fl = .75 + .25 * Math.sin(now * 13 + side); texAt(side < 0 ? 'wisp-a' : 'wisp-b', [255, 90, 40], 195 + side * 168, H - 70, 210 * fl, .38 * fl, side * .05, side, 1.2); }
     texAt('edge-glow', [255, 60, 40], W / 2, H / 2, W * 1.02, .3 + .35 * b, 0, 1, H / W);
+    texAt('rush-streaks', [255, 120, 70], 195, H * .55 - (now * 600) % 120, H * .9, .14 + .1 * b, 0); texAt('bubbles', [255, 190, 150], 60 + Math.sin(now * .7) * 20, H - 260 - (now * 60) % 200, 120, .35, 0);
     texAt('ember-column', [255, 140, 60], 195 + Math.sin(now * .9) * 120, H - 120, 220, .25 + .15 * b, 0); }
 }
 function chainBolt(x0, y0, x1, y1, col, w = 1, life = .32) { spawn('BOLT', x0, y0, 0, 0, life, col, w, { tx: x1, ty: y1 }); }
@@ -2638,7 +2639,7 @@ function play(o, quiet = false) {
     }
     if (!chal) noteUnlocks(lv);
     if (b === lastLv) after(t + .1, () => {
-      showNotice($t('level_up', lv), 2, 'level'); celebrate(195, 150, 58, GOLDC); tex('halo', 195, 150, 260, GOLDC, .8, { grow: .4, amax: .6 }); tex('up-arrows', 195, 150, 120, GOLDC, .9, { rot: 0, grow: .2, vy: -60 }); tex('beam-up', 195, 60, 300, GOLDC, .6, { rot: Math.PI, grow: .1, amax: .6 });
+      showNotice($t('level_up', lv), 2, 'level'); celebrate(195, 150, 58, GOLDC); tex('halo', 195, 150, 260, GOLDC, .8, { grow: .4, amax: .6 }); tex('up-arrows', 195, 150, 120, GOLDC, .9, { rot: 0, grow: .2, vy: -60 }); tex('laurel', 195, 156, 210, GOLDC, 1.1, { rot: 0, grow: .15, amax: .8 }); tex('stars-3', 195, 108, 150, GOLDC, 1, { rot: 0, grow: .2, vy: -30 }); if (lv % 10 === 0) { tex('step-stairs', 300, 190, 150, GOLDC, 1.3, { rot: 0, grow: .2 }); tex('rank-burst', 195, 150, 220, GOLDC, .8, { rot: 0, grow: .4 }); } tex('beam-up', 195, 60, 300, GOLDC, .6, { rot: Math.PI, grow: .1, amax: .6 });
       phone('ui.levelup', .4);
       const unlocks = opensAt(lv);
       if (unlocks) showNotice(unlocks, 1, 'unlock-' + lv);
@@ -2661,10 +2662,12 @@ function play(o, quiet = false) {
 // 9+: the screen glass cracks, a gold blast, the HUD collapses and springs back.
 const CAT_BITS = { Social: 'heart', Work: 'paper', Daily: 'twinkle', Media: 'note', Money: 'coin' };
 let lastPop = null, chainGlitch = 0, comboDim = 0, popDim = 0;
+const CAT_SYM = { Social: ['cat-social-chat', 'cat-social-smile', 'cat-social-thumb'], Work: ['cat-work-mail', 'cat-work-calendar', 'cat-work-brief'], Daily: ['cat-daily-sun', 'cat-daily-leaf', 'cat-daily-drop'], Media: ['cat-media-play', 'cat-media-camera', 'cat-media-film'], Money: ['cat-money-card', 'cat-money-chart', 'cat-money-wallet'] };
+const appSym = d => { const l = CAT_SYM[d.cat]; if (!l) return null; let h = 0; for (const ch of String(d.app || '')) h = (h * 31 + ch.charCodeAt(0)) | 0; return l[Math.abs(h) % 3]; };
 function popBurst(d, x, y, k) {
   const col = hex(colOf(d)), kk = Math.min(k, 12), R = 34 + kk * 4 + Math.min(d.tier || 1, 10) * 1.6, sh = CAT_BITS[d.cat] || 'spark', now = performance.now();
   pop(x, y, R, col); popDim = Math.max(popDim, Math.min(.7, .18 + kk * .055));
-  for (let j = 0, n = reduce ? 3 : 6 + Math.min(kk, 8); j < n; j++) bit(j % 3 === 2 ? 'spark' : sh, x, y, rnd() * 6.283, 260 + rnd() * 340 + kk * 20, sh === 'coin' ? GOLDC : j % 3 ? col : WHITE, sh === 'coin' ? 6 + rnd() * 2 : sh === 'paper' ? 7 + rnd() * 3 : 5 + rnd() * 3, sh === 'paper' ? 1 : .75);
+  for (let j = 0, n = reduce ? 3 : 6 + Math.min(kk, 8); j < n; j++) bit(j % 3 === 2 ? 'spark' : j % 3 === 1 && appSym(d) ? appSym(d) : sh, x, y, rnd() * 6.283, 260 + rnd() * 340 + kk * 20, sh === 'coin' ? GOLDC : j % 3 ? col : WHITE, sh === 'coin' ? 6 + rnd() * 2 : sh === 'paper' ? 7 + rnd() * 3 : 5 + rnd() * 3, sh === 'paper' ? 1 : .75);
   if (lastPop && k > 1 && now - lastPop.t < 1400 && !reduce) chainBolt(lastPop.x, lastPop.y, x, y, mixc(col, WHITE, .2), .8 + kk * .06, .3 + kk * .015);
   lastPop = { x, y, t: now };
   for (let j = 0, n = reduce ? 1 : 2 + Math.min(kk, 4); j < n; j++) { const a = rnd() * 6.283, sp2 = 220 + rnd() * 300; spawn('SOLID', x + (rnd() - .5) * 60, y, Math.cos(a) * sp2, Math.sin(a) * sp2 - 200, .8 + rnd() * .3, mixc(col, WHITE, .72), 26 + rnd() * 18, { tex: ['card-shard-a', 'card-shard-b', 'card-shard-c', 'card-shard-d'][j % 4], tint: true, g: 1300 }); }
@@ -2733,6 +2736,8 @@ function waveHit(w) {
   // the wave: a hot light sheet sweeps down the board, the multiplier pill flares
   light('sweep', 0, 120, { col: [255, 150, 60], dist: -(H + 160), life: .6, down: 1 }); light('flare', MULTX, BOXY, { col: [255, 110, 70], size: .9 + w * .15, life: .5 });
   for (let i = 0; i < (reduce ? 6 : 22); i++) spawn('STREAK', rnd() * W, 140 + rnd() * 30, (rnd() - .5) * 60, 1400 + rnd() * 900, .22, [255, 200, 140], 1.4 + rnd() * 1.4);
+  if (!reduce) { const wc = [255, 140, 70]; popDim = Math.max(popDim, .55); tex('wave-wall', 195, H - 200, H * .8, wc, .7, { rot: 0, grow: .15, vy: -900, amax: .42 }); tex('wave-crest', -40, H * .45, 420, wc, .7, { rot: 0, grow: .2, vx: 700, amax: .75 }); tex('rush-streaks', 195, H * .5, H * .8, [255, 200, 150], .45, { rot: 0, grow: .1, amax: .3 });
+    tex('foam-splash', MULTX, BOXY + 30, 200, wc, .6, { rot: 0, grow: .4 }); tex('ripples', MULTX, BOXY + 10, 200, wc, .8, { rot: 0, grow: .8 }); tex('surge-ring', 195, H * .5, 420, wc, .55, { rot: 0, grow: .9 }); tex('droplets', 195 + (rnd() - .5) * 120, H * .4, 260, [255, 230, 200], .8, { vy: 120, grow: .3 }); }
   plate.wmul *= 3; kick(plate.ms, 26); ripple(MULTX, BOXY, .02);
   plate.label = $t('overload_wave', Math.pow(3, w + 1)); plate.labelT = 0; plate.labelSize = 30 + w * 3;
   stop = Math.max(stop, .04); if (!reduce) shake = 4; chroma = Math.max(chroma, .008);
@@ -2858,8 +2863,8 @@ function drawParticles(parts) {
     else if (p.k === 'RING' || p.k === 'RINGIN') pring(p, f);
     else if (p.k === 'LASER') plaser(p, f);
     else if (p.k === 'BEAM') pbeam(p, f);
-    else if (p.k === 'BIT' && ['heart', 'note', 'bell', 'plus', 'diamond', 'twinkle', 'dot-cluster'].includes(p.sh)) texAt(p.sh, p.col, p.x, p.y, p.size * 4.2 * (f > .85 ? (1 - f) / .15 : 1), Math.min(1, f * 2), Math.sin(p.rot) * .4);
-    else if (p.k === 'SPARK' || (p.k === 'BIT' && p.sh !== 'shard' && p.sh !== 'chip' && p.sh !== 'coin' && p.sh !== 'paper')) { const sp = Math.hypot(p.vx, p.vy) || 1, l = Math.min(26, 3 + sp * .03), w = (p.k === 'SPARK' ? .8 + p.size * .45 : .6 + p.size * .25) * (.4 + .6 * f); if (!texAt('spark', p.col, p.x - p.vx / sp * l * .3, p.y - p.vy / sp * l * .3, l * 2.4 * (.5 + w * .35), Math.min(1, f * 1.6), Math.atan2(p.vy, p.vx) + Math.PI / 2)) streak(p.x - p.vx / sp * l, p.y - p.vy / sp * l, p.x, p.y, w, p.col, Math.min(1, f * 1.6)); }
+    else if (p.k === 'BIT' && (p.sh.startsWith('cat-') || ['heart', 'note', 'bell', 'plus', 'diamond', 'twinkle', 'dot-cluster'].includes(p.sh))) texAt(p.sh, p.col, p.x, p.y, p.size * 4.2 * (f > .85 ? (1 - f) / .15 : 1), Math.min(1, f * 2), Math.sin(p.rot) * .4);
+    else if (p.k === 'SPARK' || (p.k === 'BIT' && p.sh !== 'shard' && p.sh !== 'chip' && p.sh !== 'coin' && p.sh !== 'paper' && !p.sh.startsWith('cat-'))) { const sp = Math.hypot(p.vx, p.vy) || 1, l = Math.min(26, 3 + sp * .03), w = (p.k === 'SPARK' ? .8 + p.size * .45 : .6 + p.size * .25) * (.4 + .6 * f); if (!texAt('spark', p.col, p.x - p.vx / sp * l * .3, p.y - p.vy / sp * l * .3, l * 2.4 * (.5 + w * .35), Math.min(1, f * 1.6), Math.atan2(p.vy, p.vx) + Math.PI / 2)) streak(p.x - p.vx / sp * l, p.y - p.vy / sp * l, p.x, p.y, w, p.col, Math.min(1, f * 1.6)); }
     else if (p.k === 'STREAK') { const sp = Math.hypot(p.vx, p.vy) || 1; streak(p.x - p.vx / sp * 40, p.y - p.vy / sp * 40, p.x, p.y, 1 + p.size * .5, p.col, Math.min(1, f * 2)); }
     else if (p.k === 'EMBERF' || p.k === 'EMBER' || p.k === 'MOTE' || p.k === 'DROP' || p.k === 'INK') { const a2 = f * (.6 + .4 * Math.sin(p.life * 40 + p.x)); if (!texAt('ember', p.col, p.x, p.y, ((p.k === 'EMBERF' ? 7 : 5) + p.size) * 2.6, a2, p.rot)) glow(p.x, p.y, (p.k === 'EMBERF' ? 7 : 5) + p.size, p.col, a2); }
     else if (p.k === 'CORE') { if (!texAt('flare6', p.col, p.x, p.y, p.size * 2.6 * (1.15 - f * .5), f, p.rot * .2)) flare(p.x, p.y, p.size * (1.15 - f * .5), p.col, f); }
@@ -5791,7 +5796,7 @@ function afterVisual({ type, from, prior, args = {}, reward }) {
     const extra = `<div class="aq-tags">${tierCap(newest.tier)}${synCaps(newest)}</div>`
       + (newest.incomePerMinShort ? `<div class="aq-inc">${$t('income_per_min', newest.incomePerMinShort)}</div>` : '') + `<div class="aq-deck ${newest.active ? 'on' : ''}">${deckLine}</div>`;
     sfx.unit(); phone('ui.levelup', .35);
-    if ((isFirst || newTier) && !reduce) { shake = Math.max(shake, 4); buzz([20, 40, 60]); }
+    if ((isFirst || newTier) && !reduce) { shake = Math.max(shake, 4); buzz([20, 40, 60]); const tc = hex(colOf({ app: newest.id, kind: 'App' })); popDim = Math.max(popDim, .5); tex('pillar', 195, H * .5, 520, tc, 1.4, { rot: 0, grow: .1, amax: .8 }); tex('wings', 195, H * .42, 380, tc, 1.4, { rot: 0, grow: .25, amax: .8 }); tex('rank-burst', 195, H * .42, 320, GOLDC, .9, { rot: 0, grow: .5 }); spawn('SOLID', 195, H * .42 - 150, 0, 0, 1.4, WHITE, 90, { tex: 'tier-gem', slam: 1 }); Object.assign(parts[parts.length - 1], { rot: 0, vr: 0 }); confetti(195, H * .45, 34, 260, 600); poppers(); }
     showAcquisition(ico(newest.id, 0), newest.name, '', isFirst || newTier, {
       head: isFirst || newTier ? $t('aq_head_new_tier') : $t('aq_head_new_app'), extra,
       action: weakest ? $t('aq_put_in_deck', weakest.name) : null,

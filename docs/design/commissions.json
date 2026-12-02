@@ -2,236 +2,88 @@
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
  "pending": [
   {
-   "id": "fx-category",
-   "title": "VFX 17. 분야별 빛 조각 (분야마다 3종)",
-   "priority": 1,
-   "cols": 5,
+   "id": "fx-reward",
+   "title": "VFX 20. 보상·도전·순위 (출석·미션·광고 보상·일일 도전·주간 순위·교환소)",
+   "priority": 2,
+   "cols": 4,
    "rows": 3,
    "cell": [
     384,
     384
    ],
-   "dest": "docs/design/ui-assets/fx-category/",
-   "intro": "Light symbols that fly out when an app of each category pops, so every category feels different. Columns: 1 social, 2 work, 3 daily life, 4 media, 5 money. All light on black, simple bold silhouettes, no letters.",
+   "dest": "docs/design/ui-assets/fx-reward/",
+   "intro": "Pieces for reward moments outside the board: daily check-in, missions, ad rewards, the daily challenge timer, the weekly leaderboard and the piece exchange. Light on black unless marked COLOR.",
    "items": [
     {
-     "id": "cat-social-chat",
-     "note": "소통: 말풍선",
-     "desc": "a glowing round chat bubble with three dots",
+     "id": "check-burst",
+     "note": "완료 체크 폭발",
+     "desc": "a bold glowing check mark with a ring of short rays",
      "out": 320
     },
     {
-     "id": "cat-work-mail",
-     "note": "업무: 편지 봉투",
-     "desc": "a glowing mail envelope",
+     "id": "stamp-ok",
+     "note": "출석 도장",
+     "desc": "COLOR: a round red ink stamp with a star in the middle, slightly rough edge",
      "out": 320
     },
     {
-     "id": "cat-daily-sun",
-     "note": "생활: 해",
-     "desc": "a glowing sun with short rays",
+     "id": "gift-open",
+     "note": "선물 열림 빛",
+     "desc": "light bursting up out of an open gift box (box drawn faintly, light dominant)",
      "out": 320
     },
     {
-     "id": "cat-media-play",
-     "note": "미디어: 재생",
-     "desc": "a glowing rounded play triangle",
+     "id": "hourglass",
+     "note": "모래시계 빛",
+     "desc": "a glowing hourglass",
      "out": 320
     },
     {
-     "id": "cat-money-card",
-     "note": "금융: 카드",
-     "desc": "a glowing credit card outline with a chip",
+     "id": "clock-glow",
+     "note": "시계 빛",
+     "desc": "a glowing round clock face with two hands",
      "out": 320
     },
     {
-     "id": "cat-social-smile",
-     "note": "소통: 웃는 얼굴",
-     "desc": "a glowing simple smiling face circle (two dots and a curve)",
+     "id": "medal-gold",
+     "note": "금메달",
+     "desc": "COLOR: a shiny gold medal with a red ribbon",
      "out": 320
     },
     {
-     "id": "cat-work-calendar",
-     "note": "업무: 달력",
-     "desc": "a glowing calendar page with rings on top",
+     "id": "medal-silver",
+     "note": "은메달",
+     "desc": "COLOR: a shiny silver medal with a blue ribbon",
      "out": 320
     },
     {
-     "id": "cat-daily-leaf",
-     "note": "생활: 잎",
-     "desc": "a glowing leaf",
+     "id": "medal-bronze",
+     "note": "동메달",
+     "desc": "COLOR: a shiny bronze medal with a green ribbon",
      "out": 320
     },
     {
-     "id": "cat-media-camera",
-     "note": "미디어: 카메라",
-     "desc": "a glowing camera outline",
+     "id": "trophy",
+     "note": "트로피",
+     "desc": "COLOR: a shiny gold trophy cup",
      "out": 320
     },
     {
-     "id": "cat-money-chart",
-     "note": "금융: 오르는 그래프",
-     "desc": "a glowing zigzag line chart arrow going up",
+     "id": "puzzle-shine",
+     "note": "퍼즐 조각 빛",
+     "desc": "a glowing jigsaw puzzle piece",
      "out": 320
     },
     {
-     "id": "cat-social-thumb",
-     "note": "소통: 엄지",
-     "desc": "a glowing thumbs-up",
+     "id": "key-glow",
+     "note": "열쇠 빛",
+     "desc": "a glowing key",
      "out": 320
     },
     {
-     "id": "cat-work-brief",
-     "note": "업무: 서류 가방",
-     "desc": "a glowing briefcase",
-     "out": 320
-    },
-    {
-     "id": "cat-daily-drop",
-     "note": "생활: 물방울",
-     "desc": "a glowing water drop",
-     "out": 320
-    },
-    {
-     "id": "cat-media-film",
-     "note": "미디어: 필름",
-     "desc": "a glowing film strip frame",
-     "out": 320
-    },
-    {
-     "id": "cat-money-wallet",
-     "note": "금융: 지갑",
-     "desc": "a glowing wallet",
-     "out": 320
-    }
-   ],
-   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
-   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
-  },
-  {
-   "id": "fx-tier",
-   "title": "VFX 18. 티어 상승·랭크 업",
-   "priority": 1,
-   "cols": 4,
-   "rows": 2,
-   "cell": [
-    384,
-    384
-   ],
-   "dest": "docs/design/ui-assets/fx-tier/",
-   "intro": "Pieces for buying a new-tier app, rank-ups and milestone steps (계단). Light on black unless marked.",
-   "items": [
-    {
-     "id": "wings",
-     "note": "날개",
-     "desc": "a pair of glowing feathered wings spreading out from an empty centre",
-     "out": 320
-    },
-    {
-     "id": "laurel",
-     "note": "월계관",
-     "desc": "a glowing laurel wreath, open at the top",
-     "out": 320
-    },
-    {
-     "id": "shield",
-     "note": "방패",
-     "desc": "a glowing shield outline",
-     "out": 320
-    },
-    {
-     "id": "stars-3",
-     "note": "별 3개",
-     "desc": "three glowing stars in a gentle arc, middle one bigger",
-     "out": 320
-    },
-    {
-     "id": "rank-burst",
-     "note": "랭크 업 폭발",
-     "desc": "a glowing upward chevron with a burst of rays behind it",
-     "out": 320
-    },
-    {
-     "id": "pillar",
-     "note": "빛 기둥",
-     "desc": "a tall pillar of light rising from a glowing ring on the ground",
-     "out": 320
-    },
-    {
-     "id": "step-stairs",
-     "note": "계단",
-     "desc": "three glowing ascending steps with a spark on the top step",
-     "out": 320
-    },
-    {
-     "id": "tier-gem",
-     "note": "티어 보석",
-     "desc": "COLOR: a faceted gem, violet to pink gradient, very glossy",
-     "out": 320
-    }
-   ],
-   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
-   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
-  },
-  {
-   "id": "fx-wave",
-   "title": "VFX 19. 과부하 파동·피버 질주",
-   "priority": 1,
-   "cols": 4,
-   "rows": 2,
-   "cell": [
-    384,
-    384
-   ],
-   "dest": "docs/design/ui-assets/fx-wave/",
-   "intro": "Pieces for the overload wave that sweeps the board, and the fever rush. Light on black, tinted by the game.",
-   "items": [
-    {
-     "id": "wave-crest",
-     "note": "파도 마루",
-     "desc": "a curling wave crest made of light, breaking to the right",
-     "out": 320
-    },
-    {
-     "id": "wave-wall",
-     "note": "빛의 벽",
-     "desc": "a wide horizontal wall of light streaks rushing upward, ragged top edge",
-     "out": 320
-    },
-    {
-     "id": "foam-splash",
-     "note": "물보라",
-     "desc": "a splash of light droplets and foam bursting upward",
-     "out": 320
-    },
-    {
-     "id": "ripples",
-     "note": "물결 고리",
-     "desc": "three concentric soft ripple rings seen slightly from above",
-     "out": 320
-    },
-    {
-     "id": "droplets",
-     "note": "물방울들",
-     "desc": "a scatter of small glowing droplets",
-     "out": 320
-    },
-    {
-     "id": "rush-streaks",
-     "note": "질주 줄기",
-     "desc": "vertical speed streaks rushing upward, dense in the middle",
-     "out": 320
-    },
-    {
-     "id": "surge-ring",
-     "note": "파동 고리",
-     "desc": "a ring with a sharp bright front edge and a trailing wake",
-     "out": 320
-    },
-    {
-     "id": "bubbles",
-     "note": "거품",
-     "desc": "a cluster of glowing bubbles of various sizes",
+     "id": "ad-play-burst",
+     "note": "광고 재생 빛",
+     "desc": "a glowing play button inside a circle with rays (ad reward)",
      "out": 320
     }
    ],
@@ -386,6 +238,18 @@
   },
   {
    "title": "VFX 16. 화면 전환",
+   "date": "12-02"
+  },
+  {
+   "title": "VFX 17. 분야별 빛 조각 (분야마다 3종)",
+   "date": "12-02"
+  },
+  {
+   "title": "VFX 18. 티어 상승·랭크 업",
+   "date": "12-02"
+  },
+  {
+   "title": "VFX 19. 과부하 파동·피버 질주",
    "date": "12-02"
   }
  ],
@@ -2090,6 +1954,243 @@
      "note": "조각 사라짐",
      "desc": "a field of small square fragments fading from solid on the left to scattered on the right",
      "out": 384
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
+  },
+  {
+   "id": "fx-category",
+   "title": "VFX 17. 분야별 빛 조각 (분야마다 3종)",
+   "priority": 1,
+   "cols": 5,
+   "rows": 3,
+   "cell": [
+    384,
+    384
+   ],
+   "dest": "docs/design/ui-assets/fx-category/",
+   "intro": "Light symbols that fly out when an app of each category pops, so every category feels different. Columns: 1 social, 2 work, 3 daily life, 4 media, 5 money. All light on black, simple bold silhouettes, no letters.",
+   "items": [
+    {
+     "id": "cat-social-chat",
+     "note": "소통: 말풍선",
+     "desc": "a glowing round chat bubble with three dots",
+     "out": 320
+    },
+    {
+     "id": "cat-work-mail",
+     "note": "업무: 편지 봉투",
+     "desc": "a glowing mail envelope",
+     "out": 320
+    },
+    {
+     "id": "cat-daily-sun",
+     "note": "생활: 해",
+     "desc": "a glowing sun with short rays",
+     "out": 320
+    },
+    {
+     "id": "cat-media-play",
+     "note": "미디어: 재생",
+     "desc": "a glowing rounded play triangle",
+     "out": 320
+    },
+    {
+     "id": "cat-money-card",
+     "note": "금융: 카드",
+     "desc": "a glowing credit card outline with a chip",
+     "out": 320
+    },
+    {
+     "id": "cat-social-smile",
+     "note": "소통: 웃는 얼굴",
+     "desc": "a glowing simple smiling face circle (two dots and a curve)",
+     "out": 320
+    },
+    {
+     "id": "cat-work-calendar",
+     "note": "업무: 달력",
+     "desc": "a glowing calendar page with rings on top",
+     "out": 320
+    },
+    {
+     "id": "cat-daily-leaf",
+     "note": "생활: 잎",
+     "desc": "a glowing leaf",
+     "out": 320
+    },
+    {
+     "id": "cat-media-camera",
+     "note": "미디어: 카메라",
+     "desc": "a glowing camera outline",
+     "out": 320
+    },
+    {
+     "id": "cat-money-chart",
+     "note": "금융: 오르는 그래프",
+     "desc": "a glowing zigzag line chart arrow going up",
+     "out": 320
+    },
+    {
+     "id": "cat-social-thumb",
+     "note": "소통: 엄지",
+     "desc": "a glowing thumbs-up",
+     "out": 320
+    },
+    {
+     "id": "cat-work-brief",
+     "note": "업무: 서류 가방",
+     "desc": "a glowing briefcase",
+     "out": 320
+    },
+    {
+     "id": "cat-daily-drop",
+     "note": "생활: 물방울",
+     "desc": "a glowing water drop",
+     "out": 320
+    },
+    {
+     "id": "cat-media-film",
+     "note": "미디어: 필름",
+     "desc": "a glowing film strip frame",
+     "out": 320
+    },
+    {
+     "id": "cat-money-wallet",
+     "note": "금융: 지갑",
+     "desc": "a glowing wallet",
+     "out": 320
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
+  },
+  {
+   "id": "fx-tier",
+   "title": "VFX 18. 티어 상승·랭크 업",
+   "priority": 1,
+   "cols": 4,
+   "rows": 2,
+   "cell": [
+    384,
+    384
+   ],
+   "dest": "docs/design/ui-assets/fx-tier/",
+   "intro": "Pieces for buying a new-tier app, rank-ups and milestone steps (계단). Light on black unless marked.",
+   "items": [
+    {
+     "id": "wings",
+     "note": "날개",
+     "desc": "a pair of glowing feathered wings spreading out from an empty centre",
+     "out": 320
+    },
+    {
+     "id": "laurel",
+     "note": "월계관",
+     "desc": "a glowing laurel wreath, open at the top",
+     "out": 320
+    },
+    {
+     "id": "shield",
+     "note": "방패",
+     "desc": "a glowing shield outline",
+     "out": 320
+    },
+    {
+     "id": "stars-3",
+     "note": "별 3개",
+     "desc": "three glowing stars in a gentle arc, middle one bigger",
+     "out": 320
+    },
+    {
+     "id": "rank-burst",
+     "note": "랭크 업 폭발",
+     "desc": "a glowing upward chevron with a burst of rays behind it",
+     "out": 320
+    },
+    {
+     "id": "pillar",
+     "note": "빛 기둥",
+     "desc": "a tall pillar of light rising from a glowing ring on the ground",
+     "out": 320
+    },
+    {
+     "id": "step-stairs",
+     "note": "계단",
+     "desc": "three glowing ascending steps with a spark on the top step",
+     "out": 320
+    },
+    {
+     "id": "tier-gem",
+     "note": "티어 보석",
+     "desc": "COLOR: a faceted gem, violet to pink gradient, very glossy",
+     "out": 320
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
+  },
+  {
+   "id": "fx-wave",
+   "title": "VFX 19. 과부하 파동·피버 질주",
+   "priority": 1,
+   "cols": 4,
+   "rows": 2,
+   "cell": [
+    384,
+    384
+   ],
+   "dest": "docs/design/ui-assets/fx-wave/",
+   "intro": "Pieces for the overload wave that sweeps the board, and the fever rush. Light on black, tinted by the game.",
+   "items": [
+    {
+     "id": "wave-crest",
+     "note": "파도 마루",
+     "desc": "a curling wave crest made of light, breaking to the right",
+     "out": 320
+    },
+    {
+     "id": "wave-wall",
+     "note": "빛의 벽",
+     "desc": "a wide horizontal wall of light streaks rushing upward, ragged top edge",
+     "out": 320
+    },
+    {
+     "id": "foam-splash",
+     "note": "물보라",
+     "desc": "a splash of light droplets and foam bursting upward",
+     "out": 320
+    },
+    {
+     "id": "ripples",
+     "note": "물결 고리",
+     "desc": "three concentric soft ripple rings seen slightly from above",
+     "out": 320
+    },
+    {
+     "id": "droplets",
+     "note": "물방울들",
+     "desc": "a scatter of small glowing droplets",
+     "out": 320
+    },
+    {
+     "id": "rush-streaks",
+     "note": "질주 줄기",
+     "desc": "vertical speed streaks rushing upward, dense in the middle",
+     "out": 320
+    },
+    {
+     "id": "surge-ring",
+     "note": "파동 고리",
+     "desc": "a ring with a sharp bright front edge and a trailing wake",
+     "out": 320
+    },
+    {
+     "id": "bubbles",
+     "note": "거품",
+     "desc": "a cluster of glowing bubbles of various sizes",
+     "out": 320
     }
    ],
    "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
