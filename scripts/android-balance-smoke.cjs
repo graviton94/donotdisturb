@@ -149,8 +149,13 @@ async function run() {
       else if (!document.querySelector('#shade.open')) document.getElementById('stage-footer').click();
     });
     checkpointStage(`wait for ${kind} tile`);
-    await until(() => page.evaluate(k => !!document.querySelector(`#shade.open [data-k="${k}"]`), kind),
-      `Shade did not expose the ${kind} tile`);
+    // A level-up, best-record or help popup from the last chain blocks the shade: close it the way Back does, then retry.
+    await until(() => page.evaluate(k => {
+      if (document.querySelector(`#shade.open [data-k="${k}"]`)) return true;
+      if (uiModalOpen()) { window.onBack?.(); return false; }
+      if (!document.querySelector('#shade.open,#sheet.open')) document.getElementById('stage-footer').click();
+      return false;
+    }, kind), `Shade did not expose the ${kind} tile`);
     await press(page.locator(`#shade.open [data-k="${kind}"]`));
     await until(() => page.evaluate(k => document.querySelector('#sheet.open')?.dataset.kind === k, kind),
       `Sheet ${kind} did not open after pressing its tile`);
