@@ -1009,5 +1009,10 @@
  "time_up": "TIME UP!",
  "piece_name": "Pieces",
  "voucher_name": "Vouchers",
- "energy": "Energy"
+ "energy": "Energy",
+ "cta_claim": "Claim rewards",
+ "cta_fever": "Start fever!",
+ "cta_buy": "New app · {0}",
+ "cta_up": "Upgrade {0} ▲",
+ "cta_reset": "Time to reset"
 }

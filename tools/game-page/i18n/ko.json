@@ -1009,5 +1009,10 @@
  "time_up": "타임 업!",
  "piece_name": "조각",
  "voucher_name": "선택권",
- "energy": "에너지"
+ "energy": "에너지",
+ "cta_claim": "보상 받기",
+ "cta_fever": "피버 켜기!",
+ "cta_buy": "새 앱 · {0}",
+ "cta_up": "{0} 강화 ▲",
+ "cta_reset": "공장 초기화할 때"
 }
