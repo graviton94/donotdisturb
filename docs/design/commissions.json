@@ -3,7 +3,7 @@
  "pending": [
   {
    "id": "game-app-icons",
-   "title": "앱 아이콘 · 게임 카테고리 8종 (전경, 시트 1장)",
+   "title": "앱 아이콘 · 게임 카테고리 8종 v2 (원작 아이콘 패러디, 전경 시트 1장)",
    "priority": 1,
    "cols": 4,
    "rows": 2,
@@ -12,47 +12,46 @@
     512
    ],
    "dest": "docs/design/app-icons/_game-sheet.png",
-   "intro": "Launcher icon foregrounds for 8 made-up mobile game apps. Original designs: do not imitate any real game, character, logo or brand.",
    "items": [
     {
      "id": "game_match",
-     "note": "팡팡매치 (Pop Match) · 아시아권 · 3티어 · Lv 15 · 배경 #FF5FA2",
-     "desc": "three round candy gems in a row, the middle one bursting with a small star-shaped pop"
+     "note": "애니빵 · 아시아권 · 3티어 · Lv 15 · 배경 #FFE24A",
+     "desc": "a cute round white rabbit face with pink cheeks and big shiny eyes, like a classic casual animal-matching game mascot. TWIST: the rabbit's head is a fluffy bread bun with a toasted brown top and a little steam curl. Palette #FFFFFF, #FF9EC4 cheeks, #C98A4B toasted top"
     },
     {
      "id": "game_jelly",
-     "note": "젤리블라스트 (Jelly Blast) · 서양권 · 5티어 · Lv 44 · 초기화 1회 · 배경 #7B61FF",
-     "desc": "a wobbly translucent jelly cube with a happy face, splitting apart in a little splash"
+     "note": "캔디크러쉬쉬 · 서양권 · 5티어 · Lv 44 · 초기화 1회 · 배경 #8FD3FF",
+     "desc": "a big glossy orange wrapped candy with twisted wrapper ends and white candy stripes, in the bright candy-shop look of the famous candy match-3 game. TWIST: the candy is cracked in half with little sugar shards flying out (the 'crush'). Palette #FF8A1F, #FFC53D, #FFFFFF stripes, #FF4F7B wrapper"
     },
     {
      "id": "game_dash",
-     "note": "쿠키대쉬 (Cookie Dash) · 아시아권 · 5티어 · Lv 48 · 초기화 1회 · 배경 #FFB020",
-     "desc": "a round cookie character with chocolate-chip eyes, running to the right, three speed lines behind"
+     "note": "쿠키런런 · 아시아권 · 5티어 · Lv 48 · 초기화 1회 · 배경 #FF9A2E",
+     "desc": "the face of a cheerful gingerbread-man cookie with white icing eyebrows, a wide grin and a red gumdrop button, like the hero of the famous cookie runner game. TWIST: he is drenched in sweat and wearing a tiny sweatband, out of breath from running twice ('런런'). Palette #C8733A cookie, #FFFFFF icing, #E83A3A gumdrop, #4FC3F7 sweat"
     },
     {
      "id": "game_arena",
-     "note": "레전드 아레나 (Legend Arena) · 동남아권 · 6티어 · Lv 52 · 초기화 2회 · 배경 #2A3B8F",
-     "desc": "two crossed swords over a hexagonal shield, one blue side and one red side (two teams)"
+     "note": "모바일 레전드드 · 동남아권 · 6티어 · Lv 52 · 초기화 2회 · 배경 #2B2F7A",
+     "desc": "a golden heraldic shield emblem with a sharp sword behind it and wing shapes on both sides, in the epic gold-and-indigo style of a famous Southeast-Asian mobile MOBA logo. TWIST: the sword blade is a smartphone stylus and the shield has a tiny battery-low icon. Palette #F5C542 gold, #FFE58A highlight, #2B2F7A indigo"
     },
     {
      "id": "game_royale",
-     "note": "라스트 서바이버 (Last Survivor) · 동남아권 · 6티어 · Lv 56 · 초기화 2회 · 배경 #FF6A2B",
-     "desc": "a small parachute dropping into the middle of a dashed shrinking circle"
+     "note": "프리 파이어어 · 동남아권 · 6티어 · Lv 56 · 초기화 2회 · 배경 #1C1C1C",
+     "desc": "a bold stylised orange-yellow flame emblem with sharp angular tongues, in the style of a famous Southeast-Asian battle-royale game logo. TWIST: the flame burns on the head of a giant match stick that is hanging from a small parachute. Palette #FF6A00, #FFC400, #FFFFFF parachute, #8B5A2B match stick"
     },
     {
      "id": "game_kingdom",
-     "note": "킹덤 레이드 (Kingdom Raid) · 서양권 · 7티어 · Lv 62 · 초기화 3회 · 배경 #3A9B4A",
-     "desc": "a chunky castle tower with a flag, a round boulder flying at it in an arc"
+     "note": "클래시 오브 클랜랜 · 서양권 · 7티어 · Lv 62 · 초기화 3회 · 배경 #E84A3A",
+     "desc": "the angry face of a blond barbarian with a huge bushy yellow moustache, thick eyebrows and gritted teeth, in the style of the famous village-raid strategy game. TWIST: his huge moustache is braided and curled into the shape of a sword. Palette #FFC83D hair, #F2B48A skin, #FFFFFF teeth, #6B3A1E brows"
     },
     {
      "id": "game_monster",
-     "note": "몬스터 워크 (Monster Walk) · 글로벌 · 7티어 · Lv 66 · 초기화 4회 · 배경 #00B5E2",
-     "desc": "a cute round one-eyed monster sitting on top of a map location pin"
+     "note": "몬스터 고고 · 글로벌 · 7티어 · Lv 66 · 초기화 4회 · 배경 #FFFFFF",
+     "desc": "a round red-over-white capture ball with a thick black band and a white centre button, in the style of the famous location-based monster-catching game. TWIST: the ball is stretched into the shape of a map location pin, with the pointed tip at the bottom. Palette #E3350D, #FFFFFF, #222222 band"
     },
     {
      "id": "game_blocks",
-     "note": "블록 월드 (Block World) · 글로벌 · 8티어 · Lv 70 · 초기화 5회 · 배경 #E23B3B",
-     "desc": "toy building blocks stacked into a tiny smiling square-headed figure waving"
+     "note": "로블롹스 · 글로벌 · 8티어 · Lv 70 · 초기화 5회 · 배경 #FFFFFF",
+     "desc": "a single dark charcoal square tilted about 15 degrees with a small square hole cut in its centre, in the minimal style of a famous block-world sandbox platform logo. TWIST: the square hole is a tiny smiling blocky face (two square eyes and a square mouth). Palette #393B3D, #FFFFFF"
     }
    ]
   },
