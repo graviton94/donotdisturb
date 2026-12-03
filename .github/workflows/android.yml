@@ -29,6 +29,9 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Save the dependency cache from branch builds too, so the Kakao Maven host (often unreachable) is only needed once.
+          cache-read-only: false
       - name: Firebase config (only when the repository secret is set)
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}

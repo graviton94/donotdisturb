@@ -724,7 +724,7 @@
  "battery_charged": "밀기 에너지 충전",
  "look_overload": "알림을 치우면 과부하가 찹니다. 100%에서 연쇄 시 파동 발동",
  "look_stack": "같은 앱끼리 합쳐짐",
- "look_spam": "스팸은 밀어서 정리",
+ "look_spam": "연쇄가 스팸에 닿으면 멈춤 · 밀어서 정리",
  "look_goal": "목표 칩은 다음 앱에 필요한 P를 얼마나 모았는지 보여 줘요.",
  "look_wallet": "P로 앱 구매·강화",
  "look_level": "레벨이 오르면 앱·카드·기능이 열립니다",
@@ -846,5 +846,7 @@
  "call_fooled": "낚였다!",
  "call_fooled_sub": "스팸 통화 중 · 알림 그대로",
  "call_talking": "통화 중 {0}초",
- "call_pitch": "고객님, 저금리 대출|상품 안내드리려고|연락드렸습니다…"
+ "call_pitch": "고객님, 저금리 대출|상품 안내드리려고|연락드렸습니다…",
+ "spam_breaks_chain": "연쇄 차단",
+ "alert_no_merge": "합체 안 됨"
 }

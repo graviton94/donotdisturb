@@ -724,7 +724,7 @@
  "battery_charged": "Swipe energy recharged",
  "look_overload": "Clearing fills overload. Chain at 100% to fire the wave",
  "look_stack": "Same apps merge",
- "look_spam": "Swipe spam away",
+ "look_spam": "A chain stops at spam · swipe it away",
  "look_goal": "The goal chip shows how much you have saved for your next app.",
  "look_wallet": "Spend P on apps and upgrades",
  "look_level": "Levels unlock apps, cards and features",
@@ -846,5 +846,7 @@
  "call_fooled": "Got hooked!",
  "call_fooled_sub": "Stuck on a spam call · it stays",
  "call_talking": "On a call · {0}s",
- "call_pitch": "Dear customer, we have|a special low-interest|loan offer for you…"
+ "call_pitch": "Dear customer, we have|a special low-interest|loan offer for you…",
+ "spam_breaks_chain": "Chain stop",
+ "alert_no_merge": "Won't merge"
 }

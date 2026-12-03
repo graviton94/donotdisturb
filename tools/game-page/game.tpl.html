@@ -1968,6 +1968,10 @@ function drawCard(c, r, y, skin = LOADOUT.card, texture = bgT) {
   c.fillStyle = ink; c.textAlign = 'left'; c.font = `700 14px ${FB}`; c.fillText(nameOf(d), 76, y + 26);
 
   c.fillStyle = sub; c.font = `400 12px ${FB}`; c.fillText(fitText(c, msgOf(d), 268), 76, y + 45);
+  if ((d.kind === 'Spam' || d.kind === 'Alert') && !d.merges) {   // what it does, on the card itself: spam stops a chain, an alert never merges
+    const t = $t(d.kind === 'Spam' ? 'spam_breaks_chain' : 'alert_no_merge'); c.font = `800 11px ${FB}`; const tw = c.measureText(t).width + 16, px = CX0 + CW - 12 - tw;
+    c.fillStyle = d.kind === 'Spam' ? '#FF3B30' : '#8E8E93'; rrc(c, px, y + 12, tw, 20, 10); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(t, px + tw / 2, y + 26); c.textAlign = 'left';
+  }
   if (d.merges) {
     // count toward the burst: filled pips + "2/4"
     const n = d.threshold || 4;
@@ -1977,7 +1981,7 @@ function drawCard(c, r, y, skin = LOADOUT.card, texture = bgT) {
     } else
     for (let k = 0; k < n; k++) { c.fillStyle = k < d.count ? col : (day ? 'rgba(30,42,80,.15)' : 'rgba(255,255,255,.15)'); c.beginPath(); c.arc(CX0 + CW - 18 - (n - 1 - k) * 13, y + 24, 4.5, 0, 6.28); c.fill(); }
     if (n > 2) { c.fillStyle = d.count >= n - 1 ? (day ? '#B25F00' : '#FFD66B') : sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillText(d.count >= n - 1 ? $t('one_more') : `${d.count}/${n}`, CX0 + CW - 14, y + 46); }
-  } else {
+  } else if (d.kind !== 'Spam' && d.kind !== 'Alert') {   // spam and alerts carry their tag instead
     c.fillStyle = danger ? (day ? '#D81E2A' : '#FF8A80') : ev ? (day ? '#B25F00' : '#FFD66B') : sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillText(danger ? $t('doesn_t_merge') : ev ? $t('reward') : $t('handled'), CX0 + CW - 14, y + 34);
   }
 }
