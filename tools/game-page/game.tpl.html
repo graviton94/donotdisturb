@@ -1038,6 +1038,18 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #sheet .att-actions{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px}#sheet .att-mis{padding:12px;border-radius:18px;background:var(--m-s-high,rgba(127,127,127,.12))}#sheet .att-mis .h3{margin-top:0}#sheet .mis.done .note{color:#34C759;font-weight:800}#sheet .att-mis .mis{display:grid;grid-template-columns:minmax(0,1fr) 40% 46px;align-items:center;gap:10px}#sheet .att-mis .mis>span{flex:none!important;min-width:0}#sheet .att-mis .mis .bar{width:100%;margin:0}#sheet .att-mis .mis .note{text-align:right}
 .rw-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 4px}.rw-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;background:rgba(255,214,107,.16);border:1px solid rgba(255,214,107,.45);font:800 15px/1 var(--font)}.rw-chip img{width:26px;height:26px;object-fit:contain}
 .fanfare{position:fixed;inset:0;z-index:120;pointer-events:none;overflow:hidden;perspective:600px}.fanfare i{position:absolute;display:block;margin:-8px 0 0 -8px;will-change:transform}.fanfare .ff-paper{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}.fanfare .ff-petal{border-radius:80% 0 80% 0}.fanfare .ff-solid{background-size:contain;background-repeat:no-repeat;background-position:center}
+.rw-card{padding-top:64px!important;margin-top:56px;background:radial-gradient(ellipse at 50% 0,#FFD66B44,transparent 70%),var(--m-s-low)!important;border:2px solid #FFC23D!important;box-shadow:0 0 0 4px #FFC23D22,0 16px 45px #0006!important}
+.rw-head{position:absolute;left:50%;top:-74px;width:240px;height:130px;transform:translateX(-50%);pointer-events:none}
+.rw-head img{position:absolute;border-radius:0!important;object-fit:contain;filter:drop-shadow(0 4px 6px #0005)}
+.rw-head .rw-box{left:50%;top:0;width:118px!important;height:118px!important;margin-left:-59px;z-index:2}
+.rw-head .rw-glow{position:absolute;left:50%;top:58px;width:220px;height:110px;margin:-55px 0 0 -110px;border-radius:50%;background:radial-gradient(#FFE08A 0,#FFC23D66 40%,transparent 70%)}
+.rw-head .rw-d{width:40px!important;height:40px!important;z-index:1}.rw-d0{left:6px;top:58px;transform:rotate(-18deg)}.rw-d1{left:36px;top:20px;transform:rotate(-8deg) scale(.85)}.rw-d2{right:30px;top:18px;transform:rotate(14deg) scale(.85)}.rw-d3{right:4px;top:62px;transform:rotate(10deg)}.rw-d4{left:58px;top:84px;transform:rotate(-6deg) scale(.7)}
+.rw-head .rw-gem{right:56px;top:82px;width:30px!important;height:30px!important;z-index:3;transform:rotate(12deg)}
+.rw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;width:100%;margin:12px 0 4px}.rw-grid.one{grid-template-columns:1fr}
+.rw-it{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;border-radius:18px;background:linear-gradient(#FFF3CF,#FFE3A0);border:2px solid #FFC23D;color:#3A2600}
+.rw-grid.one .rw-it{flex-direction:row;justify-content:center;gap:14px;padding:14px}
+.rw-it img{width:54px!important;height:54px!important;border-radius:0!important}.rw-grid.one .rw-it img{width:64px!important;height:64px!important}
+.rw-it b{font:900 22px/1 var(--font)}.rw-grid.one .rw-it b{font-size:30px}.rw-it span{font:700 11px/1.2 var(--font);opacity:.75}
 #fx-strip{position:fixed;z-index:66;left:50%;top:18%;transform:translateX(-50%);max-width:80%;padding:7px 16px;border-radius:16px;color:#fff;text-align:center;font:900 13px/1.3 var(--font);text-shadow:0 1px 0 #0006;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 4px 14px #0004}#fx-strip.on{opacity:1}
 #progress-notice.covered{visibility:hidden}
 #hud-detail,#acquisition{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:20px;visibility:hidden;z-index:84;opacity:0;pointer-events:none;background:#0c10205e;transition:opacity .18s}
@@ -6145,6 +6157,22 @@ function acqLight(overlay, col) {
     if (u < 2.4) requestAnimationFrame(loop); else cv.remove();
   })(t0);
 }
+// reward card: the gift box straddles the top edge with our currencies tumbling around it; the body lists every gain as a big tile
+function showReward(title, items) {
+  closeAcquisition();
+  const overlay = $('acquisition'), deco = ['currency-p', 'currency-data', 'currency-battery', 'currency-gb', 'currency-backup'];
+  overlay.innerHTML = `<div class="aq-card rw-card" role="dialog"><div class="rw-head"><i class="rw-glow"></i>${deco.map((d, i) => `<img class="rw-d rw-d${i}" src="img/bm/${d}.webp" alt="">`).join('')}<img class="rw-gem" src="img/ui/piece.webp" alt=""><img class="rw-box" src="img/ui/gift.webp" alt=""></div>
+    <em class="aq-h">${$t('gain_got')}</em><strong>${title}</strong>
+    <div class="rw-grid ${items.length === 1 ? 'one' : ''}">${items.map(it => `<div class="rw-it"><img src="${it.img}" alt=""><b>${it.amt}</b>${it.label ? `<span>${it.label}</span>` : ''}</div>`).join('')}</div>
+    <div class="aq-btns"><button class="mbtn gold big" data-aq-ok>${$t('ok')}</button></div></div>`;
+  overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-aq-ok]')) closeAcquisition(); };
+  overlay.classList.add('on');
+  if (!reduce) { overlay.querySelectorAll('.rw-it').forEach((x, i) => x.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .65 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 260 + i * 110, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }));
+    overlay.querySelector('.rw-box').animate([{ transform: 'translateY(30px) scale(.5) rotate(-10deg)' }, { transform: 'translateY(-8px) scale(1.1) rotate(4deg)', offset: .6 }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    fanfare(.8); }
+  acquisitionTimer = setTimeout(closeAcquisition, reduce ? 3000 : 6000);
+  sfx.badge(); buzz([18, 25, 48]);
+}
 function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
   closeAcquisition();
   const overlay = $('acquisition');
@@ -6269,17 +6297,16 @@ function afterVisual({ type, from, prior, args = {}, reward }) {
     const label = data > 0 ? '+' + data.toLocaleString() : pieces > 0 ? '+' + pieces
       : vouchers > 0 ? $t('voucher', vouchers) : reward ? '+' + P$(reward.rewardP, reward.rewardPShort)
       : actualP > 0n ? '+' + P$(actualP.toString()) : energy > 0 ? $t('battery_charged') : $t('gain_got');
-    // everything gained shows in one popup, so the player sees what they got (not only a number flying off a button)
-    const chips = [];
-    if (data > 0) chips.push(`<span class="rw-chip">${DIMG}${data.toLocaleString(I18N.lang)}</span>`);
-    if (pieces > 0) chips.push(`<span class="rw-chip">${PIECE}${pieces}</span>`);
-    if (vouchers > 0) chips.push(`<span class="rw-chip"><img src="img/bm/badge-star-on.webp" alt="">${$t('voucher', vouchers)}</span>`);
-    if (actualP > 0n || reward) chips.push(`<span class="rw-chip">${curIc('p')}${reward ? P$(reward.rewardP, reward.rewardPShort) : P$(actualP.toString())}</span>`);
-    (P.bm.items || []).forEach(it => { const was = (prior.bm.items || []).find(z => z.id === it.id)?.tickets || 0; if (it.tickets > was) chips.push(`<span class="rw-chip"><img src="img/bm/${ITEM_IMG[it.id] || 'boost-power-bank'}.webp" alt="">${(it.label || '').split(' ')[0]} ×${it.tickets - was}</span>`); });
-    if (!chips.length && energy > 0) chips.push(`<span class="rw-chip">${curIc('battery')}+${energy}</span>`);
-    const head = $t(REWARD_HEAD[type] || 'reward_got');
+    // everything gained shows in one reward card: the gift box sits on the card's top edge, the gains are big tiles in the body
+    const items = [];
+    if (data > 0) items.push({ img: 'img/bm/currency-data.webp', amt: '+' + data.toLocaleString(I18N.lang), label: $t('kl_data') });
+    if (pieces > 0) items.push({ img: 'img/ui/piece.webp', amt: '+' + pieces, label: $t('piece_name') });
+    if (vouchers > 0) items.push({ img: 'img/bm/badge-star-on.webp', amt: '+' + vouchers, label: $t('voucher_name') });
+    if (actualP > 0n || reward) items.push({ img: 'img/bm/currency-p.webp', amt: '+' + (reward ? P$(reward.rewardP, reward.rewardPShort) : P$(actualP.toString())), label: 'P' });
+    (P.bm.items || []).forEach(it => { const was = (prior.bm.items || []).find(z => z.id === it.id)?.tickets || 0; if (it.tickets > was) items.push({ img: `img/bm/${ITEM_IMG[it.id] || 'boost-power-bank'}.webp`, amt: '×' + (it.tickets - was), label: (it.label || '').split(' ')[0] }); });
+    if (!items.length && energy > 0) items.push({ img: 'img/bm/currency-battery.webp', amt: '+' + energy, label: $t('energy') });
     sfx.unit(); buzz([14, 30, 20]);
-    showAcquisition('<img src="img/ui/gift.webp" alt="">', head, '', true, { head: $t('gain_got'), extra: `<div class="rw-chips">${chips.join('') || label}</div>` });
+    showReward($t(REWARD_HEAD[type] || 'reward_got'), items.length ? items : [{ img: 'img/ui/gift.webp', amt: label, label: '' }]);
   }
 }
 function activateSpeedVisual(pass) {

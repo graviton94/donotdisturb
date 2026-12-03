@@ -1006,5 +1006,8 @@
  "reward_head_ad": "광고 보상",
  "reward_got": "보상 획득",
  "row_app_info": "Lv {0} · 분당 {1} P",
- "time_up": "타임 업!"
+ "time_up": "타임 업!",
+ "piece_name": "조각",
+ "voucher_name": "선택권",
+ "energy": "에너지"
 }

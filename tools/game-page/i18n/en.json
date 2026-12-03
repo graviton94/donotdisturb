@@ -1006,5 +1006,8 @@
  "reward_head_ad": "Ad reward",
  "reward_got": "Reward",
  "row_app_info": "Lv {0} · {1} P/min",
- "time_up": "TIME UP!"
+ "time_up": "TIME UP!",
+ "piece_name": "Pieces",
+ "voucher_name": "Vouchers",
+ "energy": "Energy"
 }
