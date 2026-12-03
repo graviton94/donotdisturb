@@ -1033,5 +1033,9 @@
  "ret_unlocked": "New: {0}",
  "ret_expired": "{0} ended",
  "boost_name": "Boost",
- "overclock_name": "Overclock"
+ "overclock_name": "Overclock",
+ "pt_inbox": "Your rewards gather here",
+ "pt_fever": "Tap the bolt for fever!",
+ "pt_cta": "Your next move is here",
+ "pt_deck": "Put your new card in the deck"
 }

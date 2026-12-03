@@ -1033,5 +1033,9 @@
  "ret_unlocked": "새로 열림: {0}",
  "ret_expired": "{0} 종료",
  "boost_name": "부스트",
- "overclock_name": "오버클럭"
+ "overclock_name": "오버클럭",
+ "pt_inbox": "받을 보상 모음",
+ "pt_fever": "번개 탭하여 피버",
+ "pt_cta": "다음 할 일",
+ "pt_deck": "새 카드 장착"
 }
