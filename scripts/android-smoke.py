@@ -83,10 +83,13 @@ def foreground_launch(*options, restart=False):
             if attempt == 2:
                 raise
             print(f"::notice title=Android emulator infrastructure::Window focus missing (focus: {focused_package()}); retrying launch.")
-            adb("shell", "input", "keyevent", "KEYCODE_WAKEUP", timeout=10, check=False)
-            adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS", timeout=10, check=False)
-            adb("shell", "cmd", "statusbar", "collapse", timeout=10, check=False)
-            adb("shell", "wm", "dismiss-keyguard", timeout=10, check=False)
+            for nudge in (("input", "keyevent", "KEYCODE_WAKEUP"),
+                          ("am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS"),
+                          ("cmd", "statusbar", "collapse"), ("wm", "dismiss-keyguard")):
+                try:   # best effort: a stalled emulator may not answer in time
+                    adb("shell", *nudge, timeout=20, check=False)
+                except subprocess.TimeoutExpired:
+                    pass
             if restart:
                 stop()
 
