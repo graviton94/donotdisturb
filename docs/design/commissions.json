@@ -2,8 +2,8 @@
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
  "pending": [
   {
-   "id": "mascot-f",
-   "title": "마스코트 F. 스탠딩 일러스트 (일반 비율 전신 6종: 대화창·중요 화면)",
+   "id": "mascot-f1",
+   "title": "마스코트 F1. 대화 일러스트 · 설명 흐름 6컷",
    "priority": 1,
    "cols": 3,
    "rows": 2,
@@ -11,67 +11,279 @@
     512,
     1024
    ],
-   "spec": "CHARACTER — \"Alli\", the notification-helper mascot of a comedy phone game. Follow this exactly.\n- Look: cheerful teen girl, slim, NORMAL anime proportions, about 6 heads tall, long legs.\n- Hair: very long, soft and wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, NO antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) on the jacket sleeve, the backpack and the phone case. Never draw any real company logo.\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000, honey #F5B544, gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n\nREFERENCE — attach docs/design/mascot/model-sheet-v2.png and copy the character from it exactly (face, hair, ribbons and clock charms, outfit, colours).\n\nSTYLE — STANDING ILLUSTRATION (visual-novel / RPG talk-box portrait). This is NOT chibi, NOT SD, NOT a sticker.\n- Clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, one bright highlight in the eyes and hair. No painterly texture.\n- No white die-cut outline, no drop shadow, no background, no scenery, no props other than her phone. Only small effect marks right next to her (a sweat drop, a few sparkles) are allowed.\n- The game crops each figure at the waist to sit above a talk box, and shows it whole on the title and purchase-complete screens, so face and hands must read clearly in the upper half.",
-   "intro": "Six full-body standing poses of the SAME character, one per cell. Every figure stands upright facing the viewer at a slight 3/4 angle, the same height and scale in every cell: top of the head (including the buns and ribbons) about 5% below the cell top, soles about 4% above the cell bottom, figure centred left-right.",
-   "rules": "ONE image only. The whole sheet is exactly 1536x2048 px (3 columns x 2 rows of 512x1024 portrait cells). Each figure stays inside its own cell; nothing touches or crosses a cell border. Transparent background; if transparency is impossible, fill everything outside the figures with flat solid #FF00FF magenta. No grid lines, no labels, no numbers, no text anywhere.",
+   "dest": "docs/design/mascot/sheets/F1.png",
+   "spec": "CHARACTER — \"Alli\", the notification-helper mascot of a comedy phone game. Follow this exactly.\n- Look: cheerful teen girl, slim, NORMAL anime proportions, about 6 heads tall, long legs.\n- Hair: very long, soft and wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, NO antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) on the jacket sleeve, the backpack and the phone case. Never draw any real company logo.\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000, honey #F5B544, gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n\nREFERENCE — attach docs/design/mascot/model-sheet-v2.png and copy the character from it exactly (face, hair, ribbons and clock charms, outfit, colours).\n\nSTYLE — CUTSCENE DIALOGUE PORTRAITS, like the talking character art of a story-driven mobile game or a visual novel: the character acts while she talks. NOT chibi, NOT SD, NOT a sticker.\n- Every cell is a different ACTING moment: change the body angle, the shoulders, the head tilt, the arms and hands, the weight and the expression. Avoid stiff, symmetric, front-on \"standing doll\" poses; use lively silhouettes (leaning in, turning, one hip out, hands in motion, looking back, small hops).\n- Expressions are big, readable and specific (smug, pouting, scheming, sparkling, shocked, sheepish…), drawn with clean anime acting: eyebrows, mouth shape and blush carry the emotion.\n- ABSOLUTELY NO TEARS anywhere: no crying, no teary or watery eyes, no tear drops, no sad sobbing. Sweat drops and blush are fine.\n- Clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, one bright highlight in the eyes and hair. No painterly texture.\n- No white die-cut outline, no drop shadow, no background, no scenery. Her phone is the only prop unless a cell says otherwise. Small effect marks next to her (sparkles, a sweat drop, motion lines, a \"!\" or \"?\" puff without letters) are allowed.\n\nFRAMING (so poses can be swapped mid-conversation without the character jumping):\n- Full body in every cell, normal proportions (about 6 heads). The game crops at the waist above a talk box, so face, hands and the phone must read clearly in the upper half.\n- Same character scale in every cell. Her eye line sits at about 15% of the cell height in every cell (leaning or bending poses may move it a little, never more than 4%). Feet stay inside the cell with at least 3% margin; a hop may lift the feet but nothing leaves the cell.",
+   "intro": "Sheet F1 of 4 — EXPLAINING FLOW. Six moments from one tutorial conversation; read in order they should feel like one continuous scene where she keeps moving while she explains.",
+   "rules": "ONE image only. The whole sheet is exactly 1536x2048 px (3 columns x 2 rows of 512x1024 portrait cells). Each figure stays inside its own cell; nothing touches or crosses a cell border. Transparent background; if transparency is impossible, fill everything outside the figures with flat solid #FF00FF magenta. No grid lines, no labels, no letters, no numbers, no text anywhere.",
    "items": [
     {
-     "id": "f01",
-     "note": "기본 대화·타이틀: 인사",
-     "desc": "default talk pose: friendly open smile, one hand waving at shoulder height, the phone held loosely in the other hand",
+     "id": "f11",
+     "note": "말 걸기",
+     "desc": "turning toward the viewer mid-step, one hand raised in a quick hello near her face, the other holding the phone at her hip, bright 'oh, there you are!' face",
      "out": [
       400,
       800
      ]
     },
     {
-     "id": "f02",
-     "note": "안내: 설명",
-     "desc": "explaining: index finger raised and pointing up toward the viewer's left, mouth open mid-sentence, leaning slightly forward",
+     "id": "f12",
+     "note": "화면 보여주기",
+     "desc": "leaning forward and holding the phone out toward the viewer at arm's length, screen facing us, eyebrows up, eager 'look at this!' mouth",
      "out": [
       400,
       800
      ]
     },
     {
-     "id": "f03",
-     "note": "축하·결제 완료: 신남",
-     "desc": "excited: both fists raised to chest height, sparkling eyes, big open smile, one heel lifted",
+     "id": "f13",
+     "note": "손가락 세우기",
+     "desc": "weight on one leg, index finger up beside her cheek like making a point, eyes closed in a confident little smile, other hand on her hip",
      "out": [
       400,
       800
      ]
     },
     {
-     "id": "f04",
-     "note": "허당·당황",
-     "desc": "flustered klutz: wide surprised eyes, one sweat drop, both hands up near her cheeks, the phone slipping out of her fingers",
+     "id": "f14",
+     "note": "손짓 설명",
+     "desc": "both hands open and spread to one side as if showing something big that sits next to her, looking at the viewer, mouth open mid-word",
      "out": [
       400,
       800
      ]
     },
     {
-     "id": "f05",
-     "note": "사과·아쉬움",
-     "desc": "apologetic: a small bow, hands together in front of her skirt, teary eyes but a brave little smile",
+     "id": "f15",
+     "note": "밀기 시범",
+     "desc": "swiping a finger across the phone screen with a quick motion line, tongue slightly out in concentration, body twisted a little toward the phone",
      "out": [
       400,
       800
      ]
     },
     {
-     "id": "f06",
-     "note": "감사·결제 감사",
-     "desc": "thankful: holding the phone to her chest with both hands, eyes closed, warm happy smile",
+     "id": "f16",
+     "note": "확인",
+     "desc": "pointing straight at the viewer with a wink and a playful grin, other hand on the phone held to her chest, 'got it?' energy",
      "out": [
       400,
       800
      ]
     }
+   ]
+  },
+  {
+   "id": "mascot-f2",
+   "title": "마스코트 F2. 대화 일러스트 · 기쁨·칭찬 6컷",
+   "priority": 1,
+   "cols": 3,
+   "rows": 2,
+   "cell": [
+    512,
+    1024
    ],
-   "note": "12/3: 대화창(온보딩·세계관·마일스톤)용 일반 비율 스탠딩 일러스트. 허리 위로 잘라 대화창 위에, 타이틀·결제 완료에는 전신. 플레이 중 짧은 반응은 SD 스티커(A~E). 로딩·피처 그래픽·키 아트는 별도 발주.",
-   "dest": "docs/design/mascot/sheets/F.png"
+   "dest": "docs/design/mascot/sheets/F2.png",
+   "spec": "CHARACTER — \"Alli\", the notification-helper mascot of a comedy phone game. Follow this exactly.\n- Look: cheerful teen girl, slim, NORMAL anime proportions, about 6 heads tall, long legs.\n- Hair: very long, soft and wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, NO antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) on the jacket sleeve, the backpack and the phone case. Never draw any real company logo.\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000, honey #F5B544, gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n\nREFERENCE — attach docs/design/mascot/model-sheet-v2.png and copy the character from it exactly (face, hair, ribbons and clock charms, outfit, colours).\n\nSTYLE — CUTSCENE DIALOGUE PORTRAITS, like the talking character art of a story-driven mobile game or a visual novel: the character acts while she talks. NOT chibi, NOT SD, NOT a sticker.\n- Every cell is a different ACTING moment: change the body angle, the shoulders, the head tilt, the arms and hands, the weight and the expression. Avoid stiff, symmetric, front-on \"standing doll\" poses; use lively silhouettes (leaning in, turning, one hip out, hands in motion, looking back, small hops).\n- Expressions are big, readable and specific (smug, pouting, scheming, sparkling, shocked, sheepish…), drawn with clean anime acting: eyebrows, mouth shape and blush carry the emotion.\n- ABSOLUTELY NO TEARS anywhere: no crying, no teary or watery eyes, no tear drops, no sad sobbing. Sweat drops and blush are fine.\n- Clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, one bright highlight in the eyes and hair. No painterly texture.\n- No white die-cut outline, no drop shadow, no background, no scenery. Her phone is the only prop unless a cell says otherwise. Small effect marks next to her (sparkles, a sweat drop, motion lines, a \"!\" or \"?\" puff without letters) are allowed.\n\nFRAMING (so poses can be swapped mid-conversation without the character jumping):\n- Full body in every cell, normal proportions (about 6 heads). The game crops at the waist above a talk box, so face, hands and the phone must read clearly in the upper half.\n- Same character scale in every cell. Her eye line sits at about 15% of the cell height in every cell (leaning or bending poses may move it a little, never more than 4%). Feet stay inside the cell with at least 3% margin; a hop may lift the feet but nothing leaves the cell.",
+   "intro": "Sheet F2 of 4 — JOY AND PRAISE. Six different kinds of happiness, each with its own body language.",
+   "rules": "ONE image only. The whole sheet is exactly 1536x2048 px (3 columns x 2 rows of 512x1024 portrait cells). Each figure stays inside its own cell; nothing touches or crosses a cell border. Transparent background; if transparency is impossible, fill everything outside the figures with flat solid #FF00FF magenta. No grid lines, no labels, no letters, no numbers, no text anywhere.",
+   "items": [
+    {
+     "id": "f21",
+     "note": "깡충 환호",
+     "desc": "small hop with both fists pumped down at her sides, eyes squeezed shut in a huge grin, skirt and hair lifted by the jump",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f22",
+     "note": "반짝 감탄",
+     "desc": "hands clasped under her chin, leaning in with star-sparkling eyes and an open 'wow' mouth, sparkles around her",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f23",
+     "note": "칭찬 박수",
+     "desc": "clapping at chest height with a proud, warm smile, head tilted, looking at the viewer like praising a younger sibling",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f24",
+     "note": "의기양양",
+     "desc": "one hand on her hip, the other giving a thumbs-up toward the viewer, chin up, smug confident smile, one eye closed",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f25",
+     "note": "빙글 춤",
+     "desc": "spinning on one foot mid-twirl, arms out, hair and skirt flaring, laughing with an open mouth, motion lines",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f26",
+     "note": "하이파이브",
+     "desc": "leaning forward with one palm raised toward the viewer for a high five, grinning wide, other arm swinging back",
+     "out": [
+      400,
+      800
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mascot-f3",
+   "title": "마스코트 F3. 대화 일러스트 · 허당·당황 6컷 (눈물 없음)",
+   "priority": 1,
+   "cols": 3,
+   "rows": 2,
+   "cell": [
+    512,
+    1024
+   ],
+   "dest": "docs/design/mascot/sheets/F3.png",
+   "spec": "CHARACTER — \"Alli\", the notification-helper mascot of a comedy phone game. Follow this exactly.\n- Look: cheerful teen girl, slim, NORMAL anime proportions, about 6 heads tall, long legs.\n- Hair: very long, soft and wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, NO antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) on the jacket sleeve, the backpack and the phone case. Never draw any real company logo.\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000, honey #F5B544, gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n\nREFERENCE — attach docs/design/mascot/model-sheet-v2.png and copy the character from it exactly (face, hair, ribbons and clock charms, outfit, colours).\n\nSTYLE — CUTSCENE DIALOGUE PORTRAITS, like the talking character art of a story-driven mobile game or a visual novel: the character acts while she talks. NOT chibi, NOT SD, NOT a sticker.\n- Every cell is a different ACTING moment: change the body angle, the shoulders, the head tilt, the arms and hands, the weight and the expression. Avoid stiff, symmetric, front-on \"standing doll\" poses; use lively silhouettes (leaning in, turning, one hip out, hands in motion, looking back, small hops).\n- Expressions are big, readable and specific (smug, pouting, scheming, sparkling, shocked, sheepish…), drawn with clean anime acting: eyebrows, mouth shape and blush carry the emotion.\n- ABSOLUTELY NO TEARS anywhere: no crying, no teary or watery eyes, no tear drops, no sad sobbing. Sweat drops and blush are fine.\n- Clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, one bright highlight in the eyes and hair. No painterly texture.\n- No white die-cut outline, no drop shadow, no background, no scenery. Her phone is the only prop unless a cell says otherwise. Small effect marks next to her (sparkles, a sweat drop, motion lines, a \"!\" or \"?\" puff without letters) are allowed.\n\nFRAMING (so poses can be swapped mid-conversation without the character jumping):\n- Full body in every cell, normal proportions (about 6 heads). The game crops at the waist above a talk box, so face, hands and the phone must read clearly in the upper half.\n- Same character scale in every cell. Her eye line sits at about 15% of the cell height in every cell (leaning or bending poses may move it a little, never more than 4%). Feet stay inside the cell with at least 3% margin; a hop may lift the feet but nothing leaves the cell.",
+   "intro": "Sheet F3 of 4 — KLUTZ AND TROUBLE. Funny, flustered and sheepish moments. Comedic, never sad. No tears.",
+   "rules": "ONE image only. The whole sheet is exactly 1536x2048 px (3 columns x 2 rows of 512x1024 portrait cells). Each figure stays inside its own cell; nothing touches or crosses a cell border. Transparent background; if transparency is impossible, fill everything outside the figures with flat solid #FF00FF magenta. No grid lines, no labels, no letters, no numbers, no text anywhere.",
+   "items": [
+    {
+     "id": "f31",
+     "note": "깜짝 놀람",
+     "desc": "jolting backward with both hands up, hair puffed up, mouth a big round 'O', a '!' puff above her head",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f32",
+     "note": "폰 저글링",
+     "desc": "fumbling the phone in the air with both hands, one knee bent, panicked wobbly mouth, sweat drop",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f33",
+     "note": "머쓱 웃음",
+     "desc": "scratching the back of her head with an embarrassed grin, eyes looking away, light blush, shoulders up",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f34",
+     "note": "볼 부풀리기",
+     "desc": "pouting with puffed cheeks, arms crossed, looking away with one eye peeking back, sulky but cute",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f35",
+     "note": "어질어질",
+     "desc": "dizzy sway with swirl eyes and a wobbly smile, one hand on her forehead, little stars circling her head",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f36",
+     "note": "앗 실수",
+     "desc": "hands pressed over her mouth in a 'oops!' gasp, knees knocked together, eyes wide, big sweat drop",
+     "out": [
+      400,
+      800
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mascot-f4",
+   "title": "마스코트 F4. 대화 일러스트 · 성격·분위기 6컷",
+   "priority": 1,
+   "cols": 3,
+   "rows": 2,
+   "cell": [
+    512,
+    1024
+   ],
+   "dest": "docs/design/mascot/sheets/F4.png",
+   "spec": "CHARACTER — \"Alli\", the notification-helper mascot of a comedy phone game. Follow this exactly.\n- Look: cheerful teen girl, slim, NORMAL anime proportions, about 6 heads tall, long legs.\n- Hair: very long, soft and wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, NO antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) on the jacket sleeve, the backpack and the phone case. Never draw any real company logo.\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000, honey #F5B544, gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n\nREFERENCE — attach docs/design/mascot/model-sheet-v2.png and copy the character from it exactly (face, hair, ribbons and clock charms, outfit, colours).\n\nSTYLE — CUTSCENE DIALOGUE PORTRAITS, like the talking character art of a story-driven mobile game or a visual novel: the character acts while she talks. NOT chibi, NOT SD, NOT a sticker.\n- Every cell is a different ACTING moment: change the body angle, the shoulders, the head tilt, the arms and hands, the weight and the expression. Avoid stiff, symmetric, front-on \"standing doll\" poses; use lively silhouettes (leaning in, turning, one hip out, hands in motion, looking back, small hops).\n- Expressions are big, readable and specific (smug, pouting, scheming, sparkling, shocked, sheepish…), drawn with clean anime acting: eyebrows, mouth shape and blush carry the emotion.\n- ABSOLUTELY NO TEARS anywhere: no crying, no teary or watery eyes, no tear drops, no sad sobbing. Sweat drops and blush are fine.\n- Clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, one bright highlight in the eyes and hair. No painterly texture.\n- No white die-cut outline, no drop shadow, no background, no scenery. Her phone is the only prop unless a cell says otherwise. Small effect marks next to her (sparkles, a sweat drop, motion lines, a \"!\" or \"?\" puff without letters) are allowed.\n\nFRAMING (so poses can be swapped mid-conversation without the character jumping):\n- Full body in every cell, normal proportions (about 6 heads). The game crops at the waist above a talk box, so face, hands and the phone must read clearly in the upper half.\n- Same character scale in every cell. Her eye line sits at about 15% of the cell height in every cell (leaning or bending poses may move it a little, never more than 4%). Feet stay inside the cell with at least 3% margin; a hop may lift the feet but nothing leaves the cell.",
+   "intro": "Sheet F4 of 4 — PERSONALITY AND MOOD. The quieter and sneakier moments that make her feel alive in story scenes.",
+   "rules": "ONE image only. The whole sheet is exactly 1536x2048 px (3 columns x 2 rows of 512x1024 portrait cells). Each figure stays inside its own cell; nothing touches or crosses a cell border. Transparent background; if transparency is impossible, fill everything outside the figures with flat solid #FF00FF magenta. No grid lines, no labels, no letters, no numbers, no text anywhere.",
+   "items": [
+    {
+     "id": "f41",
+     "note": "곰곰이",
+     "desc": "thinking: finger on her chin, eyes rolled up to the side, mouth pursed, a small '?' puff, weight on one leg",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f42",
+     "note": "꿍꿍이",
+     "desc": "scheming: rubbing her hands together with a sly half-lidded smile, leaning slightly, a mischievous glint in her eyes",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f43",
+     "note": "비밀 속삭임",
+     "desc": "leaning in toward the viewer with one hand cupped beside her mouth, finger of the other hand on her lips, secretive wink",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f44",
+     "note": "결심",
+     "desc": "determined: both fists in front of her chest, eyebrows set, small confident smile, a gust of motion lines in her hair",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f45",
+     "note": "졸림",
+     "desc": "sleepy: big yawn with one hand over the mouth, eyes half closed, the phone dangling from her other hand, shoulders slumped",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f46",
+     "note": "뒤돌아 손 흔들기",
+     "desc": "seen from a 3/4 back view, walking away but looking back over her shoulder with a cheerful smile, waving goodbye",
+     "out": [
+      400,
+      800
+     ]
+    }
+   ]
   }
  ],
  "delivered": [
