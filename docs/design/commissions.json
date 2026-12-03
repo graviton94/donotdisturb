@@ -3,7 +3,7 @@
  "pending": [
   {
    "id": "mascot-a",
-   "title": "마스코트 A. 안내·온보딩 (스티커·SD 피규어 12종)",
+   "title": "마스코트 A. 안내·온보딩 (상반신 스티커 12종)",
    "priority": 1,
    "cols": 4,
    "rows": 3,
@@ -12,75 +12,75 @@
     512
    ],
    "dest": "docs/design/mascot/sheets/A.png",
-   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.\n- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).\n- SD proportions: 2.5 heads tall, big head, small body, short limbs, same outfit details as the reference.\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.",
+   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.\n- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
    "intro": "Mascot stickers for: 첫 실행 안내, 메뉴 첫 설명, 빈 화면. Poses below.",
    "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v1.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
    "items": [
     {
      "id": "a01",
      "note": "waving hello with a big smile",
-     "desc": "waving hello with a big smile"
+     "desc": "waist-up: waving hello with a big smile"
     },
     {
      "id": "a02",
      "note": "pointing up-right with the index finger,",
-     "desc": "pointing up-right with the index finger, explaining (eyes on the viewer)"
+     "desc": "waist-up: pointing up-right with the index finger, explaining (eyes on the viewer)"
     },
     {
      "id": "a03",
      "note": "pointing down-left, explaining",
-     "desc": "pointing down-left, explaining"
+     "desc": "waist-up: pointing down-left, explaining"
     },
     {
      "id": "a04",
      "note": "holding up the phone screen toward the v",
-     "desc": "holding up the phone screen toward the viewer, cheerful"
+     "desc": "waist-up: holding up the phone screen toward the viewer, cheerful"
     },
     {
      "id": "a05",
      "note": "swiping a finger sideways across the pho",
-     "desc": "swiping a finger sideways across the phone screen (teaching the swipe), motion lines"
+     "desc": "waist-up: swiping a finger sideways across the phone screen (teaching the swipe), motion lines"
     },
     {
      "id": "a06",
      "note": "holding a small blank white sign board w",
-     "desc": "holding a small blank white sign board with both hands (sign is empty)"
+     "desc": "waist-up: holding a small blank white sign board with both hands (sign is empty)"
     },
     {
      "id": "a07",
      "note": "thumbs up with a wink",
-     "desc": "thumbs up with a wink"
+     "desc": "waist-up: thumbs up with a wink"
     },
     {
      "id": "a08",
      "note": "hand on chin, thinking, small \"?\" puff",
-     "desc": "hand on chin, thinking, small \"?\" puff"
+     "desc": "waist-up: hand on chin, thinking, small \"?\" puff"
     },
     {
      "id": "a09",
      "note": "pointing at a floating amber notificatio",
-     "desc": "pointing at a floating amber notification bell"
+     "desc": "waist-up: pointing at a floating amber notification bell"
     },
     {
      "id": "a10",
      "note": "clapping, sparkles",
-     "desc": "clapping, sparkles"
+     "desc": "waist-up: clapping, sparkles"
     },
     {
      "id": "a11",
      "note": "peeking in from the left edge of the cel",
-     "desc": "peeking in from the left edge of the cell, only head, hands and shoulders visible"
+     "desc": "waist-up: peeking in from the left edge of the cell, only head, hands and shoulders visible"
     },
     {
      "id": "a12",
      "note": "bowing politely, \"thank you\" pose",
-     "desc": "bowing politely, \"thank you\" pose"
+     "desc": "waist-up: bowing politely, \"thank you\" pose"
     }
    ]
   },
   {
    "id": "mascot-b",
-   "title": "마스코트 B. 콤보·흥분 (스티커·SD 피규어 12종)",
+   "title": "마스코트 B. 콤보·흥분 (상반신 스티커 12종)",
    "priority": 1,
    "cols": 4,
    "rows": 3,
@@ -89,75 +89,75 @@
     512
    ],
    "dest": "docs/design/mascot/sheets/B.png",
-   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.\n- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).\n- SD proportions: 2.5 heads tall, big head, small body, short limbs, same outfit details as the reference.\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.",
+   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.\n- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
    "intro": "Mascot stickers for: 연쇄 달성, 피버, 최고 기록, 레벨업. Poses below.",
    "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v1.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
    "items": [
     {
      "id": "b01",
      "note": "small cheer, one fist up (\"nice\")",
-     "desc": "small cheer, one fist up (\"nice\")"
+     "desc": "waist-up: small cheer, one fist up (\"nice\")"
     },
     {
      "id": "b02",
-     "note": "both fists up, jumping, sparkles",
-     "desc": "both fists up, jumping, sparkles"
+     "note": "bouncing up with both fists raised high,",
+     "desc": "waist-up: bouncing up with both fists raised high, sparkles"
     },
     {
      "id": "b03",
      "note": "shocked wide eyes, hair standing up, \"!\"",
-     "desc": "shocked wide eyes, hair standing up, \"!\" burst"
+     "desc": "waist-up: shocked wide eyes, hair standing up, \"!\" burst"
     },
     {
      "id": "b04",
-     "note": "riding a lightning bolt, fever mode, ele",
-     "desc": "riding a lightning bolt, fever mode, electric sparks in amber and blue"
+     "note": "lightning crackling around her raised fi",
+     "desc": "waist-up: lightning crackling around her raised fist, fever mode, electric sparks in amber and blue"
     },
     {
      "id": "b05",
-     "note": "headphones on, dancing, music notes",
-     "desc": "headphones on, dancing, music notes"
+     "note": "headphones on, swaying with eyes closed,",
+     "desc": "waist-up: headphones on, swaying with eyes closed, music notes"
     },
     {
      "id": "b06",
      "note": "victory V-sign, starry eyes",
-     "desc": "victory V-sign, starry eyes"
+     "desc": "waist-up: victory V-sign, starry eyes"
     },
     {
      "id": "b07",
      "note": "hands on cheeks, screaming with exciteme",
-     "desc": "hands on cheeks, screaming with excitement, hearts"
+     "desc": "waist-up: hands on cheeks, screaming with excitement, hearts"
     },
     {
      "id": "b08",
-     "note": "flying through the air in a superhero po",
-     "desc": "flying through the air in a superhero pose"
+     "note": "one fist punched toward the viewer, hair",
+     "desc": "waist-up: one fist punched toward the viewer, hair blown back by wind lines"
     },
     {
      "id": "b09",
      "note": "holding a gold trophy above her head",
-     "desc": "holding a gold trophy above her head"
+     "desc": "waist-up: holding a gold trophy above her head"
     },
     {
      "id": "b10",
      "note": "sweating and grinning, phone buzzing lik",
-     "desc": "sweating and grinning, phone buzzing like crazy in her hand (combo frenzy)"
+     "desc": "waist-up: sweating and grinning, phone buzzing like crazy in her hand (combo frenzy)"
     },
     {
      "id": "b11",
      "note": "fire-hot pose: both arms out, little amb",
-     "desc": "fire-hot pose: both arms out, little amber flames around her (not burning)"
+     "desc": "waist-up: fire-hot pose: both arms out, little amber flames around her (not burning)"
     },
     {
      "id": "b12",
-     "note": "collapsed happily on the floor, swirl ey",
-     "desc": "collapsed happily on the floor, swirl eyes, after a huge combo"
+     "note": "slumped forward happily with swirl eyes ",
+     "desc": "waist-up: slumped forward happily with swirl eyes and a tiny soul puff after a huge combo"
     }
    ]
   },
   {
    "id": "mascot-c",
-   "title": "마스코트 C. 상태·감정 (스티커·SD 피규어 12종)",
+   "title": "마스코트 C. 상태·감정 (상반신 스티커 12종)",
    "priority": 1,
    "cols": 4,
    "rows": 3,
@@ -166,75 +166,75 @@
     512
    ],
    "dest": "docs/design/mascot/sheets/C.png",
-   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.\n- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).\n- SD proportions: 2.5 heads tall, big head, small body, short limbs, same outfit details as the reference.\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.",
+   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.\n- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
    "intro": "Mascot stickers for: 에너지 부족, 복귀, 스팸·전화, 실패. Poses below.",
    "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v1.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
    "items": [
     {
      "id": "c01",
      "note": "sleepy, yawning, holding the alarm clock",
-     "desc": "sleepy, yawning, holding the alarm clock (offline / away)"
+     "desc": "waist-up: sleepy, yawning, holding the alarm clock (offline / away)"
     },
     {
      "id": "c02",
-     "note": "waking up and stretching, sun sparkles (",
-     "desc": "waking up and stretching, sun sparkles (welcome back)"
+     "note": "stretching both arms up, yawning, waking",
+     "desc": "waist-up: stretching both arms up, yawning, waking up, sun sparkles (welcome back)"
     },
     {
      "id": "c03",
      "note": "holding an empty battery (no green cells",
-     "desc": "holding an empty battery (no green cells), sad tears (out of energy)"
+     "desc": "waist-up: holding an empty battery (no green cells), sad tears (out of energy)"
     },
     {
      "id": "c04",
      "note": "plugging a cable into a power bank, reli",
-     "desc": "plugging a cable into a power bank, relieved smile (recharging)"
+     "desc": "waist-up: plugging a cable into a power bank, relieved smile (recharging)"
     },
     {
      "id": "c05",
-     "note": "buried under a pile of notification card",
-     "desc": "buried under a pile of notification cards, only head and one hand out, panic"
+     "note": "notification cards piled on her head and",
+     "desc": "waist-up: notification cards piled on her head and shoulders, only head and one hand out, panic"
     },
     {
      "id": "c06",
      "note": "angry pout, swatting away a red spam car",
-     "desc": "angry pout, swatting away a red spam card"
+     "desc": "waist-up: angry pout, swatting away a red spam card"
     },
     {
      "id": "c07",
      "note": "on the phone, bored face, a long sales-p",
-     "desc": "on the phone, bored face, a long sales-pitch speech bubble with only dots (spam call)"
+     "desc": "waist-up: on the phone, bored face, a long sales-pitch speech bubble with only dots (spam call)"
     },
     {
      "id": "c08",
      "note": "holding a cracked phone, teary (crash / ",
-     "desc": "holding a cracked phone, teary (crash / error)"
+     "desc": "waist-up: holding a cracked phone, teary (crash / error)"
     },
     {
      "id": "c09",
      "note": "hiding behind her backpack, scared, swea",
-     "desc": "hiding behind her backpack, scared, sweat drops"
+     "desc": "waist-up: hiding behind her backpack, scared, sweat drops"
     },
     {
      "id": "c10",
      "note": "dizzy, swirl eyes, little stars circling",
-     "desc": "dizzy, swirl eyes, little stars circling"
+     "desc": "waist-up: dizzy, swirl eyes, little stars circling"
     },
     {
      "id": "c11",
      "note": "\"do not disturb\": eyes closed, finger on",
-     "desc": "\"do not disturb\": eyes closed, finger on lips, crescent moon"
+     "desc": "waist-up: \"do not disturb\": eyes closed, finger on lips, crescent moon"
     },
     {
      "id": "c12",
      "note": "determined face, rolling up her sleeves,",
-     "desc": "determined face, rolling up her sleeves, ready to try again"
+     "desc": "waist-up: determined face, rolling up her sleeves, ready to try again"
     }
    ]
   },
   {
    "id": "mascot-d",
-   "title": "마스코트 D. 보상·상점 (스티커·SD 피규어 12종)",
+   "title": "마스코트 D. 보상·상점 (상반신 스티커 12종)",
    "priority": 1,
    "cols": 4,
    "rows": 3,
@@ -243,69 +243,69 @@
     512
    ],
    "dest": "docs/design/mascot/sheets/D.png",
-   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.\n- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).\n- SD proportions: 2.5 heads tall, big head, small body, short limbs, same outfit details as the reference.\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.",
+   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.\n- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
    "intro": "Mascot stickers for: 보상 카드, 상점, 교환소, 패스. Poses below.",
    "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v1.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
    "items": [
     {
      "id": "d01",
      "note": "opening a red gift box, golden light com",
-     "desc": "opening a red gift box, golden light coming out"
+     "desc": "waist-up: opening a red gift box, golden light coming out"
     },
     {
      "id": "d02",
      "note": "hugging a pile of gold coins",
-     "desc": "hugging a pile of gold coins"
+     "desc": "waist-up: hugging a pile of gold coins"
     },
     {
      "id": "d03",
      "note": "holding a big purple gem with both hands",
-     "desc": "holding a big purple gem with both hands, sparkly eyes"
+     "desc": "waist-up: holding a big purple gem with both hands, sparkly eyes"
     },
     {
      "id": "d04",
      "note": "shopping: carrying a little shopping bag",
-     "desc": "shopping: carrying a little shopping bag with the bell emblem"
+     "desc": "waist-up: shopping: carrying a little shopping bag with the bell emblem"
     },
     {
      "id": "d05",
      "note": "tapping \"buy\" on the phone, excited",
-     "desc": "tapping \"buy\" on the phone, excited"
+     "desc": "waist-up: tapping \"buy\" on the phone, excited"
     },
     {
      "id": "d06",
      "note": "receiving a sealed envelope ticket, happ",
-     "desc": "receiving a sealed envelope ticket, happy"
+     "desc": "waist-up: receiving a sealed envelope ticket, happy"
     },
     {
      "id": "d07",
      "note": "wearing a tiny crown, smug (premium)",
-     "desc": "wearing a tiny crown, smug (premium)"
+     "desc": "waist-up: wearing a tiny crown, smug (premium)"
     },
     {
      "id": "d08",
      "note": "holding a calendar page with a check mar",
-     "desc": "holding a calendar page with a check mark (daily check-in)"
+     "desc": "waist-up: holding a calendar page with a check mark (daily check-in)"
     },
     {
      "id": "d09",
      "note": "catching falling confetti with open arms",
-     "desc": "catching falling confetti with open arms"
+     "desc": "waist-up: catching falling confetti with open arms"
     },
     {
      "id": "d10",
      "note": "counting coins on her fingers, thinking",
-     "desc": "counting coins on her fingers, thinking"
+     "desc": "waist-up: counting coins on her fingers, thinking"
     },
     {
      "id": "d11",
      "note": "presenting with both open palms toward t",
-     "desc": "presenting with both open palms toward the bottom of the cell (to introduce an item)"
+     "desc": "waist-up: presenting with both open palms toward the bottom of the cell (to introduce an item)"
     },
     {
      "id": "d12",
      "note": "bowing with a small gift held out (thank",
-     "desc": "bowing with a small gift held out (thank you for buying)"
+     "desc": "waist-up: bowing with a small gift held out (thank you for buying)"
     }
    ]
   },
@@ -320,180 +320,91 @@
     256
    ],
    "dest": "docs/design/mascot/sheets/E.png",
-   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.\n- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).\n- SD proportions: 2.5 heads tall, big head, small body, short limbs, same outfit details as the reference.\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.",
+   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.\n- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
    "intro": "Small head-and-shoulders face stickers for speech bubbles, toasts and buttons.",
    "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v1.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
    "items": [
     {
      "id": "e01",
-     "note": "happy",
+     "note": "head-and-shoulders sticker, happy face",
      "desc": "head-and-shoulders sticker, happy face"
     },
     {
      "id": "e02",
-     "note": "big laugh",
+     "note": "head-and-shoulders sticker, big laugh fa",
      "desc": "head-and-shoulders sticker, big laugh face"
     },
     {
      "id": "e03",
-     "note": "wink",
+     "note": "head-and-shoulders sticker, wink face",
      "desc": "head-and-shoulders sticker, wink face"
     },
     {
      "id": "e04",
-     "note": "smug",
+     "note": "head-and-shoulders sticker, smug face",
      "desc": "head-and-shoulders sticker, smug face"
     },
     {
      "id": "e05",
-     "note": "surprised",
+     "note": "head-and-shoulders sticker, surprised fa",
      "desc": "head-and-shoulders sticker, surprised face"
     },
     {
      "id": "e06",
-     "note": "shocked",
+     "note": "head-and-shoulders sticker, shocked face",
      "desc": "head-and-shoulders sticker, shocked face"
     },
     {
      "id": "e07",
-     "note": "thinking",
+     "note": "head-and-shoulders sticker, thinking fac",
      "desc": "head-and-shoulders sticker, thinking face"
     },
     {
      "id": "e08",
-     "note": "confused",
+     "note": "head-and-shoulders sticker, confused fac",
      "desc": "head-and-shoulders sticker, confused face"
     },
     {
      "id": "e09",
-     "note": "sleepy",
+     "note": "head-and-shoulders sticker, sleepy face",
      "desc": "head-and-shoulders sticker, sleepy face"
     },
     {
      "id": "e10",
-     "note": "crying",
+     "note": "head-and-shoulders sticker, crying face",
      "desc": "head-and-shoulders sticker, crying face"
     },
     {
      "id": "e11",
-     "note": "angry pout",
+     "note": "head-and-shoulders sticker, angry pout f",
      "desc": "head-and-shoulders sticker, angry pout face"
     },
     {
      "id": "e12",
-     "note": "panic sweat",
+     "note": "head-and-shoulders sticker, panic sweat ",
      "desc": "head-and-shoulders sticker, panic sweat face"
     },
     {
      "id": "e13",
-     "note": "starry eyes",
+     "note": "head-and-shoulders sticker, starry eyes ",
      "desc": "head-and-shoulders sticker, starry eyes face"
     },
     {
      "id": "e14",
-     "note": "love hearts",
+     "note": "head-and-shoulders sticker, love hearts ",
      "desc": "head-and-shoulders sticker, love hearts face"
     },
     {
      "id": "e15",
-     "note": "determined",
+     "note": "head-and-shoulders sticker, determined f",
      "desc": "head-and-shoulders sticker, determined face"
     },
     {
      "id": "e16",
-     "note": "bowing, apologetic",
+     "note": "head-and-shoulders sticker, bowing, apol",
      "desc": "head-and-shoulders sticker, bowing, apologetic face"
     }
    ]
-  },
-  {
-   "id": "fx-reward",
-   "title": "VFX 20. 보상·도전·순위 (출석·미션·광고 보상·일일 도전·주간 순위·교환소)",
-   "priority": 2,
-   "cols": 4,
-   "rows": 3,
-   "cell": [
-    384,
-    384
-   ],
-   "dest": "docs/design/ui-assets/fx-reward/",
-   "intro": "Pieces for reward moments outside the board: daily check-in, missions, ad rewards, the daily challenge timer, the weekly leaderboard and the piece exchange. Light on black unless marked COLOR.",
-   "items": [
-    {
-     "id": "check-burst",
-     "note": "완료 체크 폭발",
-     "desc": "a bold glowing check mark with a ring of short rays",
-     "out": 320
-    },
-    {
-     "id": "stamp-ok",
-     "note": "출석 도장",
-     "desc": "COLOR: a round red ink stamp with a star in the middle, slightly rough edge",
-     "out": 320
-    },
-    {
-     "id": "gift-open",
-     "note": "선물 열림 빛",
-     "desc": "light bursting up out of an open gift box (box drawn faintly, light dominant)",
-     "out": 320
-    },
-    {
-     "id": "hourglass",
-     "note": "모래시계 빛",
-     "desc": "a glowing hourglass",
-     "out": 320
-    },
-    {
-     "id": "clock-glow",
-     "note": "시계 빛",
-     "desc": "a glowing round clock face with two hands",
-     "out": 320
-    },
-    {
-     "id": "medal-gold",
-     "note": "금메달",
-     "desc": "COLOR: a shiny gold medal with a red ribbon",
-     "out": 320
-    },
-    {
-     "id": "medal-silver",
-     "note": "은메달",
-     "desc": "COLOR: a shiny silver medal with a blue ribbon",
-     "out": 320
-    },
-    {
-     "id": "medal-bronze",
-     "note": "동메달",
-     "desc": "COLOR: a shiny bronze medal with a green ribbon",
-     "out": 320
-    },
-    {
-     "id": "trophy",
-     "note": "트로피",
-     "desc": "COLOR: a shiny gold trophy cup",
-     "out": 320
-    },
-    {
-     "id": "puzzle-shine",
-     "note": "퍼즐 조각 빛",
-     "desc": "a glowing jigsaw puzzle piece",
-     "out": 320
-    },
-    {
-     "id": "key-glow",
-     "note": "열쇠 빛",
-     "desc": "a glowing key",
-     "out": 320
-    },
-    {
-     "id": "ad-play-burst",
-     "note": "광고 재생 빛",
-     "desc": "a glowing play button inside a circle with rays (ad reward)",
-     "out": 320
-    }
-   ],
-   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
-   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
   }
  ],
  "delivered": [
@@ -670,6 +581,11 @@
   {
    "id": "ui-asset-icons",
    "title": "UI 21. 자산 아이콘 (초기화 남음/사라짐 타일·기록판)",
+   "date": "12-03"
+  },
+  {
+   "id": "fx-reward",
+   "title": "VFX 20. 보상·도전·순위 (출석·미션·광고 보상·일일 도전·주간 순위·교환소)",
    "date": "12-03"
   }
  ],
@@ -2610,6 +2526,95 @@
      "id": "bubbles",
      "note": "거품",
      "desc": "a cluster of glowing bubbles of various sizes",
+     "out": 320
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
+  },
+  {
+   "id": "fx-reward",
+   "title": "VFX 20. 보상·도전·순위 (출석·미션·광고 보상·일일 도전·주간 순위·교환소)",
+   "priority": 2,
+   "cols": 4,
+   "rows": 3,
+   "cell": [
+    384,
+    384
+   ],
+   "dest": "docs/design/ui-assets/fx-reward/",
+   "intro": "Pieces for reward moments outside the board: daily check-in, missions, ad rewards, the daily challenge timer, the weekly leaderboard and the piece exchange. Light on black unless marked COLOR.",
+   "items": [
+    {
+     "id": "check-burst",
+     "note": "완료 체크 폭발",
+     "desc": "a bold glowing check mark with a ring of short rays",
+     "out": 320
+    },
+    {
+     "id": "stamp-ok",
+     "note": "출석 도장",
+     "desc": "COLOR: a round red ink stamp with a star in the middle, slightly rough edge",
+     "out": 320
+    },
+    {
+     "id": "gift-open",
+     "note": "선물 열림 빛",
+     "desc": "light bursting up out of an open gift box (box drawn faintly, light dominant)",
+     "out": 320
+    },
+    {
+     "id": "hourglass",
+     "note": "모래시계 빛",
+     "desc": "a glowing hourglass",
+     "out": 320
+    },
+    {
+     "id": "clock-glow",
+     "note": "시계 빛",
+     "desc": "a glowing round clock face with two hands",
+     "out": 320
+    },
+    {
+     "id": "medal-gold",
+     "note": "금메달",
+     "desc": "COLOR: a shiny gold medal with a red ribbon",
+     "out": 320
+    },
+    {
+     "id": "medal-silver",
+     "note": "은메달",
+     "desc": "COLOR: a shiny silver medal with a blue ribbon",
+     "out": 320
+    },
+    {
+     "id": "medal-bronze",
+     "note": "동메달",
+     "desc": "COLOR: a shiny bronze medal with a green ribbon",
+     "out": 320
+    },
+    {
+     "id": "trophy",
+     "note": "트로피",
+     "desc": "COLOR: a shiny gold trophy cup",
+     "out": 320
+    },
+    {
+     "id": "puzzle-shine",
+     "note": "퍼즐 조각 빛",
+     "desc": "a glowing jigsaw puzzle piece",
+     "out": 320
+    },
+    {
+     "id": "key-glow",
+     "note": "열쇠 빛",
+     "desc": "a glowing key",
+     "out": 320
+    },
+    {
+     "id": "ad-play-burst",
+     "note": "광고 재생 빛",
+     "desc": "a glowing play button inside a circle with rays (ad reward)",
      "out": 320
     }
    ],
