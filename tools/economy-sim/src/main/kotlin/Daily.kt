@@ -41,6 +41,9 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "warpMinutes" -> r.copy(warpMinutes = v.toInt())
             "growthReservePermille" -> r.copy(growthReservePermille = v.toInt())
             "progressionV3" -> r.copy(progressionV3 = v.toBooleanStrict())
+            "v3GameApps" -> r.copy(v3GameApps = v.toBooleanStrict())
+            "v3FirstRunSupport" -> r.copy(v3FirstRunSupport = v.toBooleanStrict())
+            "v3StartFundsLevelCap" -> r.copy(v3StartFundsLevelCap = v.toInt())
             "v3ShopPowerSoftcapDigits" -> r.copy(v3ShopPowerSoftcapDigits = v.toInt())
             "v3ShopPowerSyncRampPermille" -> r.copy(v3ShopPowerSyncRampPermille = v.toInt())
             "v3GrowthUnlockLevel" -> r.copy(v3GrowthUnlockLevel = v.toInt())
@@ -143,7 +146,7 @@ private const val DAY = 86_400_000L
 
 data class DayPlan(val sessions: Int = 4, val sessionMin: Int = 15, val manualFloorMs: Long = 0)
 
-enum class InputPolicy { Best, Random }
+enum class InputPolicy { Best, Random, Novice }
 
 /** Allow screens to settle between taps and skip the time spent in a sheet. */
 private class SessionControls(private val start: Long, private val end: Long) {
@@ -231,7 +234,7 @@ fun unlockLevels(): Map<Int, List<String>> {
     val r = engine.rules
     val m = sortedMapOf<Int, MutableList<String>>()
     fun add(l: Int, s: String) { m.getOrPut(l) { mutableListOf() } += s }
-    Catalog.apps.filter { it.unlockLevel > 1 }.forEach { add(it.unlockLevel, "앱 ${it.name}") }
+    Catalog.forRules(engine.rules).filter { it.unlockLevel > 1 && !it.gameExpansion }.forEach { add(it.unlockLevel, "앱 ${it.name}") }
     EventCard.entries.forEach { add(it.unlockLevel, "카드 ${it.label}") }
     Assist.entries.forEach { a -> add(a.unlockLevel, "판 강화 ${a.label}"); a.caps.drop(1).forEach { add(it.first, "${a.label} 최대 ${it.second}") } }
     Catalog.proLevel.forEach { (id, l) -> add(l, "${Catalog.app(id).name} 프로") }
@@ -246,7 +249,7 @@ fun unlockLevels(): Map<Int, List<String>> {
 }
 
 /** [update]: on this day (0-based) the pack is switched on, as a content update reaching a veteran save. */
-fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolean = false, update: Pair<Int, com.graviton94.notificationcleaner.core.ContentPack>? = null, payer: Payer = Payer.Free, slots: Set<AdSlot> = AdSlot.entries.toSet(), stopAtLv124: Boolean = false, stopPaidAfterDay: Int? = null, audit: DailyAudit? = null, input: InputPolicy = InputPolicy.Best, deckPolicy: DeckPolicy = DeckPolicy.Synergy): Timeline {
+fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolean = false, update: Pair<Int, com.graviton94.notificationcleaner.core.ContentPack>? = null, payer: Payer = Payer.Free, slots: Set<AdSlot> = AdSlot.entries.toSet(), stopAtLv124: Boolean = false, stopPaidAfterDay: Int? = null, audit: DailyAudit? = null, input: InputPolicy = InputPolicy.Best, deckPolicy: DeckPolicy = DeckPolicy.Synergy, stopAtFirstReset: Boolean = false): Timeline {
     if (Catalog.packs.isNotEmpty()) Catalog.packs = emptySet()  // shared global: only touch it when needed (parallel runs)
     require(!screenOnly || payer.monthlyData == 0L) { "Screen profiles must use a Play product for data purchases" }
     val tl = Timeline()
@@ -271,6 +274,10 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
     val inputRandom = kotlin.random.Random(seed xor 0x52554c4542L)
     fun dayOf(ms: Long) = (ms - START) / DAY.toDouble()
     fun note(label: String) { tl.unlocks += Triple(tl.activeMin, dayOf(t), label) }
+    val gameApps = if (engine.rules.gameExpansion) Catalog.forRules(engine.rules).filter { it.gameExpansion } else emptyList()
+    val gameUnlocks = mutableSetOf<String>()
+    var evaluatedGameLevel = 0
+    var evaluatedGameResets = -1L
     var seenLevels: Map<String, Int>? = null
     var highestLevel = 0
     var weekRunPeak = 1
@@ -278,6 +285,18 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
     fun reachedTarget(day: Int) = stopAtLv124 && day >= (audit?.throughDay ?: 0) && tl.level124Day != null
     fun observe() {
         audit?.observe(engine, s, t)
+        if (gameApps.isNotEmpty()) {
+            val level = maxOf(s.level, s.backup.bestLevel)
+            val resets = engine.paidFactoryResets(s)
+            if (level != evaluatedGameLevel || resets != evaluatedGameResets) {
+                evaluatedGameLevel = level
+                evaluatedGameResets = resets
+                gameApps.filter { it.id !in gameUnlocks && engine.unlocked(s, it.id) }.forEach {
+                    gameUnlocks.add(it.id)
+                    note("앱 ${it.name}")
+                }
+            }
+        }
         weekRunPeak = maxOf(weekRunPeak, s.level)
         while (highestLevel < s.level) tl.levelDays[++highestLevel] = dayOf(t)
         if (s.appLevels === seenLevels) return
@@ -355,6 +374,10 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 s = started
                 val target = when {
                     input == InputPolicy.Random -> s.rows.randomOrNull(inputRandom)?.id
+                    input == InputPolicy.Novice && inputRandom.nextInt(4) != 0 ->
+                        s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?:
+                            s.rows.filter { it.kind == RowKind.App || it.kind == RowKind.Wild }.randomOrNull(inputRandom)?.id ?:
+                            engine.bestTarget(s, t)
                     else -> if (screenOnly) s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?: engine.bestTarget(s, t)
                         else engine.bestTarget(s, t)
                 }
@@ -492,7 +515,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val resetSlope = Math.log(gain) / (tl.activeMin - resetClock).coerceAtLeast(1.0)
             val resetByPolicy = if (derivativeReset) bestResetSlope > 0 && resetSlope < 0.95 * bestResetSlope else gain >= 1.6
             bestResetSlope = maxOf(bestResetSlope, resetSlope)
-            val resetChoice = if (engine.rules.progressionV3) engine.resetSuggested(s) else
+            val resetChoice = if (engine.rules.progressionV3) engine.resetCadenceReady(s) else
                 resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s)
             if (resets && s.level >= engine.rules.resetLevel && offer > 0 && resetChoice) {
                 if (traceResets && seed == traceSeed) println("  초기화 d${"%.1f".format(dayOf(t))} Lv${s.level} P${s.runEarned.toString().length}자리 +$offer 파일 평생 ${s.backup.lifetime + offer} 가치Lv${s.backup.lv(com.graviton94.notificationcleaner.core.BackupItem.Value)} 유효초기화 ${s.backup.resets} 덱 ${s.active.size} 최고티어 ${s.appLevels.keys.maxOf { com.graviton94.notificationcleaner.core.Catalog.app(it).tier }} 정체 $stallSessions")
@@ -502,6 +525,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 audit?.prestige("reset", s, reset, t, gain, stallSessions, sinceReset)
                 s = reset
                 tl.resetDays += dayOf(t)
+                if (stopAtFirstReset) break@play
                 everResets++
                 if (s.backup.cloud.syncs == 0) BackupItem.entries
                     .filter { it.minResets == everResets && engine.backupVisible(it) }

@@ -32,7 +32,7 @@ object FxPlan {
         RowKind.Alert -> "phone.buzz"
         else -> when (r.app?.let { Catalog.app(it).category }) {
             Category.Social -> "notify.social"; Category.Work -> "notify.work"; Category.Daily -> "notify.daily"
-            Category.Media -> "notify.media"; Category.Money -> "notify.money"; null -> "notify.stock"
+            Category.Media -> "notify.media"; Category.Money -> "notify.money"; Category.Game -> "notify.media"; null -> "notify.stock"
         }
     }
 

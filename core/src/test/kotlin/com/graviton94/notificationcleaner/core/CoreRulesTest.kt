@@ -490,7 +490,7 @@ class CoreRulesTest {
         assertEquals(60, apps.map { it.name }.toSet().size)
         for (t in 1..10) assertEquals((0..5).toList(), apps.filter { it.tier == t }.map { it.order }, "tier $t")
         Region.entries.forEach { r -> assertEquals(12, apps.count { it.region == r }, r.label) }
-        Category.entries.forEach { c -> assertEquals(12, apps.count { it.category == c }, c.label) }
+        Catalog.categories(gameExpansion = false).forEach { c -> assertEquals(12, apps.count { it.category == c }, c.label) }
         // The first app of each tier opens in sequence; the tail of a tier may overlap.
         val firstUnlocks = apps.groupBy { it.tier }.values.map { it.first().unlockLevel }
         assertTrue(firstUnlocks.zipWithNext().all { (lower, higher) -> lower < higher })
@@ -1056,7 +1056,7 @@ class CoreRulesTest {
         assertEquals(80, FxPlan.step(12).hitStopMs)
         // every sound id the planner can name exists as a file
         val ids = plan.mapNotNull { it.sound } + listOf("notify.spam", "phone.buzz.ring", "notify.event", "phone.buzz") +
-            Category.entries.map { "notify." + it.name.lowercase() } + "ui.levelup"
+            Catalog.forRules(RuleSet.live()).map { FxPlan.arrivalSound(Row(1, RowKind.App, it.id)) } + "ui.levelup"
         val dir = java.io.File("../assets-src/sfx")
         ids.distinct().forEach { id -> assertTrue(java.io.File(dir, "$id.ogg").exists() || java.io.File(dir, "cc0/$id.ogg").exists(), "missing sound $id") }
     }

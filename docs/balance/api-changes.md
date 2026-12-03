@@ -616,3 +616,31 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 `growthRateRatioPermille` 230은 이번 판의 최근 활동 구간 성장률이 최고 구간의 23%라는 뜻이다. `cycleFileImprovementPermille` 350은 직전 지급 대비 +35%다. 추가 키 `cycleFileYieldImprovementPermille` 120은 활동 분당 파일 비중 수익률이 직전 판보다 +12%라는 뜻이다. 옛 저장처럼 비교 시간이나 기준 파일이 없으면 기존 지급 증가율로 계산한다. `resetSuggested`는 v2와 v3 모두 유효 밀기로 얕은 벽에 처음 진입하면 켜지고, 초기화나 동기화로 다음 판이 시작되면 꺼진다. 한 판 중에는 재점등하지 않는다. 셔터의 초기화 타일과 메뉴의 빨간 점에 사용한다. `syncSuggested`는 큰 벽과 해당 동기화 관문을 충족했다는 뜻이다. 실제 액션 활성화에는 `canReset`과 `canSync`를 쓴다.
+
+### v3 첫 판과 게임 앱
+
+`prestigeRhythm.resetSuggested`는 표시 전용 래치다. 초기 네 판은 관측 기준보다 최대 2활동분, 이후에는 최대 5활동분 앞서 확인한다. 실제 지급을 결정하는 얕은 벽 판정은 그대로 따로 계산한다. 초기화나 동기화 다음 응답에서 점이 꺼진다.
+
+`panel().apps`에 `game_*` 8종이 기존 앱과 같은 구조로 들어온다. `cat`은 `게임`이고 시너지 ID는 `Game`이다. 해당 앱의 `minResets`는 평생 유효 초기화 목표이며 `resetsRemaining`이 남은 횟수다. `panel().lifetimeResets`로 평생 횟수를 읽는다. `panel().resets`는 종전대로 이번 동기화 주기의 횟수다. 횟수 안내는 `resetsRemaining`, 잠금은 `open`을 쓴다.
+
+### 일일 도전 전용 판
+
+`challengeStart`와 `challengeStartV2`의 `state.rows` 및 `state.deckApps`가 전용 판이다. `snapshot().challenge` 및 `panel().challenge`도 도전 중에만 내려온다. `panel().state.challenge`는 snapshot과 같다.
+
+```json
+{
+  "challenge": {
+    "active": true,
+    "endsAt": 1700000060000,
+    "remainingMs": 60000,
+    "batteryUnlimited": true,
+    "deck": [{"id": "music", "name": "메롱", "level": 30}]
+  }
+}
+```
+
+덱은 UTC 날짜별 고정 6종이다. 예시는 한 항목만 적었다. `batteryUnlimited`가 참이면 배터리·피버 조작을 숨기고, L1의 요일별 횟수 제한은 기존 `state.challengeV2.swipesLeft`를 쓴다. L0·L1 모두 60초가 지나면 밀기가 `challenge_limit`로 거절된다. 도전 진입 키와 결과 점수·조각만 본편 계정에 반영한다. 본편 판·덱·지갑·레벨·환생 신호는 보관했다가 되돌린다.
+
+### 스팸 전화 받기
+
+`api('answerCall', { id })`는 판에 있는 전화 한 건당 한 번 적용한다. 응답은 `{ok, gaugeLostBp, state}`다. 예를 들어 `gaugeLostBp: 1000`은 피버 10%p가 줄었다는 뜻이다. 잔여 게이지가 부족하면 실제 차감량만 보낸다. 전화 줄, P, 에너지는 그대로이며 동일 ID 재전송이나 이미 사라진 줄은 `ok=false`다. 차단 버튼은 기존 `swipe(id)`를 쓴다. 화면에서 받기 성공 응답의 `state`를 반영하면 게이지가 즉시 갱신된다.

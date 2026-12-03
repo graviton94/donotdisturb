@@ -2,6 +2,14 @@
  "locale": "en",
  "note": "Parody names: evoke the original, never identical. Korean puns are re-made in English, not translated.",
  "apps": {
+ "game_match": "Anibbang",
+ "game_jelly": "Cookie Crush",
+ "game_dash": "Candy Run",
+ "game_arena": "Mobile Legendary",
+ "game_royale": "Freeze Fire",
+ "game_kingdom": "Clash of Crew",
+ "game_monster": "Forkmon Go",
+ "game_blocks": "Noblox",
   "alarm": "Clock",
   "weather": "Weather",
   "memo": "Memo",
@@ -102,6 +110,46 @@
   "deepseek": "seek → sick"
  },
  "lines": {
+ "game_match": [
+  "A heart just arrived",
+  "Today's puzzle is open",
+  "Your fruit friends are here"
+ ],
+ "game_jelly": [
+  "The cookie box is open",
+  "The jelly path is sparkling",
+  "A friend sent a star"
+ ],
+ "game_dash": [
+  "Energy is full",
+  "A new course is open",
+  "Your candy bag arrived"
+ ],
+ "game_arena": [
+  "A teammate joined",
+  "A new hero is waiting",
+  "Today's battle is open"
+ ],
+ "game_royale": [
+  "The safe zone is shrinking",
+  "A supply box just dropped",
+  "The next safe zone is marked"
+ ],
+ "game_kingdom": [
+  "Your village is under attack",
+  "The wall repairs are done",
+  "A crewmate sent help"
+ ],
+ "game_monster": [
+  "A Forkmon is nearby",
+  "Your egg is about to hatch",
+  "A walk reward arrived"
+ ],
+ "game_blocks": [
+  "New blocks arrived",
+  "A friend opened a world",
+  "Today's map is published"
+ ],
   "alarm": [
    "Snoozing for 5 more minutes (7th time)",
    "Alarm dismissed. Are you actually up?",

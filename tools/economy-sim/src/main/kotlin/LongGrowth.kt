@@ -167,12 +167,27 @@ private val dailyFields = listOf("profile", "seed", "day", "level", "peak", "app
     "digits", "days_since_new_digit", "resets", "syncs", "cycle_files", "lifetime_gb", "event_p", "active_minutes",
     "day_peak_app_rank", "all_time_peak_app_rank")
 
+fun firstWall(out: File, seeds: Int, input: InputPolicy) {
+    require(screenOnly && seeds > 0)
+    val checkpoints = File(out, "checkpoints").apply { mkdirs() }
+    val profile = profilesFor("Free").single()
+    val first = (1..seeds).toList().parallelStream().map { seed ->
+        val audit = LongGrowth(profile, seed, checkpoints)
+        playDays(seed.toLong(), 14, DayPlan(), true, payer = profile.payer, slots = profile.slots,
+            audit = audit, input = input, stopAtFirstReset = true)
+        val run = audit.rhythm.firstOrNull()
+        listOf(seed, input, run?.get(5), run?.get(6), run?.get(8), run?.get(11))
+    }.toList()
+    csv(File(out, "first-wall.csv"), listOf("seed", "input", "reset_day", "active_minutes", "level", "dot_minutes"),
+        first.asSequence())
+}
+
 fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessions: Int = 4, minutes: Int = 15,
     input: InputPolicy = InputPolicy.Best, deckPolicy: DeckPolicy = DeckPolicy.Synergy) {
     require(screenOnly && days > 0 && seeds > 0 && sessions in 1..16 && minutes in 1..60)
     out.mkdirs()
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
-    val parameters = "schema=5;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"}" +
+    val parameters = "schema=6;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"}" +
         if (simLiveRules) ";preset=v3" else ""
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")
@@ -198,6 +213,8 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
             sequenceOf("reset" to timeline.resetDays.firstOrNull(), "lv60" to timeline.levelDays[60],
                 "lv124" to timeline.level124Day, "last_app" to timeline.lastAppDay, "sync" to timeline.syncDays.firstOrNull()).map { listOf(it.first, it.second) })
         csv(File(out, "$prefix.purchases.csv"), listOf("currency", "count"), a.purchases.asSequence().map { listOf(it.key,it.value) })
+        csv(File(out, "$prefix.game-apps.csv"), listOf("profile", "seed", "app", "first_purchase_day"),
+            timeline.appBuys.asSequence().filter { Catalog.app(it.key).gameExpansion }.map { listOf(profile.payer, seed, it.key, it.value) })
         val pending = File(out, "$prefix.pending")
         csv(pending, dailyFields, a.daily.asSequence())
         check(pending.renameTo(last))

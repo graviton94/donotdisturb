@@ -57,10 +57,10 @@ internal object Progression {
         return sumNum / sumDen
     }
 
-    fun repeatPrice(base: Long, currentRank: Int, shippedGrowth: Int, pivot: Int): BigInteger {
+    fun repeatPrice(base: Long, currentRank: Int, shippedGrowth: Int, pivot: Int, tailGrowth: Int = 1_100): BigInteger {
         val before = minOf(pivot, currentRank)
         val initial = rankedPrice(BigInteger.valueOf(base), shippedGrowth, before, maxOf(before, 1), 0)
-        return rankedPrice(initial, 1_100, currentRank - before, 10, 35)
+        return rankedPrice(initial, tailGrowth, currentRank - before, 10, 35)
     }
 
     fun next(rank: Int, steps: List<Int>, repeat: Int = 0): Int? =

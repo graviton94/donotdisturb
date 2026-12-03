@@ -315,4 +315,52 @@ class WebSessionTest {
         assertEquals(1, parse(w.meta(t0 + 60_000)).getValue("keys").jsonPrimitive.content.toInt())
         assertTrue(mainSave.isNotEmpty())
     }
+
+    @Test fun dailyChallengeUsesOnlyItsFixedDeckAndClock() {
+        val e = Engine(RuleSet.live())
+        val main = e.newGame(t0, 77).copy(energy = 4, nextChargeAt = t0 + 90_000, feverGaugeBp = 8_250,
+            prestigeRhythm = PrestigeRhythm(activeMs = 3_000_000, resetSuggested = true),
+            wallet = java.math.BigInteger.TEN, level = 32)
+        val a = WebSession(e, main, t0)
+        val b = WebSession(now = t0 + 1_000)
+        a.challengeStart(t0)
+        b.challengeStart(t0 + 1_000)
+        assertEquals(a.state.rows, b.state.rows)
+        assertEquals(a.state.active, b.state.active)
+        assertTrue(a.state.rows.all { it.app in a.state.active })
+        assertEquals("true", parse(a.panel(t0)).getValue("challenge").jsonObject.getValue("batteryUnlimited").jsonPrimitive.content)
+        val startEnergy = a.state.energy
+        repeat(45) { i ->
+            assertEquals("true", parse(a.swipe(a.state.rows.first().id, t0 + (i + 1) * 1_000)).getValue("ok").jsonPrimitive.content)
+        }
+        assertEquals(startEnergy, a.state.energy)
+        assertEquals(0, a.state.feverGaugeBp)
+        assertEquals("false", parse(a.upgrade(a.state.active.first(), t0 + 45_000)).getValue("ok").jsonPrimitive.content)
+        assertEquals("challenge_limit", parse(a.swipe(a.state.rows.first().id, t0 + 60_000)).getValue("reason").jsonPrimitive.content)
+        a.challengeEnd(t0 + 60_000)
+        assertEquals(main.level, a.state.level)
+        assertEquals(main.wallet, a.state.wallet)
+        assertEquals(main.energy, a.state.energy)
+        assertEquals(main.feverGaugeBp, a.state.feverGaugeBp)
+        assertEquals(main.prestigeRhythm, a.state.prestigeRhythm)
+    }
+
+    @Test fun answeringASpamCallKeepsTheRowAndPaysTheGaugePenaltyOnce() {
+        val engine = Engine(RuleSet.live())
+        val main = engine.newGame(t0, 17)
+        val incoming = Row(900, RowKind.Call)
+        val w = WebSession(engine, main.copy(rows = listOf(incoming) + main.rows, feverGaugeBp = 2_000), t0)
+        val before = w.state
+        val response = parse(w.answerCall(900, t0))
+        assertEquals("true", response.getValue("ok").jsonPrimitive.content)
+        assertEquals("1000", response.getValue("gaugeLostBp").jsonPrimitive.content)
+        assertEquals(before.rows, w.state.rows)
+        assertEquals(before.energy, w.state.energy)
+        assertEquals(before.wallet, w.state.wallet)
+        assertEquals("false", parse(w.answerCall(900, t0 + 1)).getValue("ok").jsonPrimitive.content)
+        val restored = WebSession(engine, SaveCodec.decode(w.save()), t0 + 1)
+        assertEquals("false", parse(restored.answerCall(900, t0 + 1)).getValue("ok").jsonPrimitive.content)
+        assertEquals("true", parse(restored.swipe(900, t0 + 2)).getValue("ok").jsonPrimitive.content)
+        assertTrue(restored.state.rows.none { it.id == 900L })
+    }
 }

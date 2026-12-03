@@ -95,7 +95,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
     val bought = mutableListOf<String>()
     while (true) {
         val bestTier = s.appLevels.keys.maxOf { Catalog.app(it).tier }
-        val nextApp = Catalog.apps.asSequence().filter { it.id !in s.appLevels && e.unlocked(s, it.id) }
+        val nextApp = Catalog.forRules(e.rules).asSequence().filter { it.id !in s.appLevels && e.unlocked(s, it.id) }
             .minByOrNull { appPrices.computeIfAbsent(it, e.rules::appPrice) }
         val appPrice = nextApp?.let { appPrices.computeIfAbsent(it, e.rules::appPrice) }
         // 1. A new app: always for a new tier, otherwise only while the deck has room or the policy wants options.
@@ -246,6 +246,16 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "game-app-values") {
+        val rules = simRules()
+        val games = Catalog.forRules(rules).filter { it.gameExpansion }
+        require(games.isNotEmpty())
+        val out = java.io.File(args[1]).apply { mkdirs() }
+        csv(java.io.File(out, "game-app-values.csv"), listOf("id", "tier", "region", "level", "paid_resets", "price_p"),
+            games.asSequence().map { listOf(it.id, it.tier, it.region.id, it.unlockLevel, it.minResets, rules.appPrice(it)) })
+        return
+    }
+    if (args.firstOrNull() == "first-wall") return firstWall(java.io.File(args[1]), args[2].toInt(), InputPolicy.valueOf(args[3]))
     if (args.firstOrNull() == "progression-audit") return progressionAudit(java.io.File(args[1]))
     if (args.firstOrNull() == "fever-audit") return feverAudit(java.io.File(args[1]))
     if (args.firstOrNull() == "weekday-challenge") return weekdayChallengeAudit(java.io.File(args[1]), args[2].toInt())

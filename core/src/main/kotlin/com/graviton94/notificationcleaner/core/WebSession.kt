@@ -135,16 +135,26 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun swipe(rowId: Long, now: Long): String {
         val current = tick(now)
         val ranked = challengeRule
-        if (ranked != null && (now >= challengeEnds || challengeMoves >= ranked.swipeLimit))
+        if (home != null && (now >= challengeEnds || (ranked != null && challengeMoves >= ranked.swipeLimit)))
             return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
         val o = engine.swipe(current, rowId, now, visuals = true)
             ?: return buildJsonObject { put("ok", false); put("reason", if (!engine.canSwipe(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
-        state = meta.record(o.state, o, now)
+        state = if (home == null) meta.record(o.state, o, now) else o.state
         if (ranked != null) {
             challengeMoves++
             challengeRaw += ranked.points(o)
         }
         return outcome(o, now, current.lastEarned).toString()
+    }
+
+    fun answerCall(rowId: Long, now: Long): String {
+        val before = tick(now)
+        if (home == null) state = engine.answerCall(before, rowId)
+        return buildJsonObject {
+            put("ok", state !== before)
+            put("gaugeLostBp", before.feverGaugeBp - state.feverGaugeBp)
+            put("state", snap(state, now))
+        }.toString()
     }
 
     /** A suggested row for the manual-play tutorial. */
@@ -168,7 +178,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val cap = engine.offlineCapMs(state)
         val settlingAway = if (canSettleOffline(away)) away else 0L
         val settlement = engine.settleOfflineWithBonus(state, settlingAway, now)
-        offlineAdOffer = null
+        if (home == null) offlineAdOffer = null
         if (settlingAway > 0L) {
             state = shop.claimAttendance(settlement.state, now)
             if (!deferPassDaily) state = shop.claimPassDaily(state, now)
@@ -202,7 +212,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
 
     fun buy(appId: String, now: Long, equip: Boolean = false): String {
         val before = tick(now)
-        if (challengeRule == null) state = engine.buy(before, appId, equip)
+        if (home == null) state = engine.buy(before, appId, equip)
         val bought = state !== before
         return buildJsonObject {
             put("ok", bought)
@@ -645,6 +655,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val progress = if (hi > lo) ((s.runEarned - lo).max(BigInteger.ZERO) * BigInteger.valueOf(1000) / (hi - lo)).toInt().coerceIn(0, 1000) else 1000
         return buildJsonObject {
             put("state", snap(s, now, filesNow))
+            if (home != null) put("challenge", challengeState(s, now))
             val nextActivePrice = s.active.minOfOrNull { engine.upgradePrice(s, it) }
             putJsonObject("upgradeAll") {
                 put("canBuy", nextActivePrice != null && s.wallet >= nextActivePrice)
@@ -655,10 +666,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             putJsonObject("book") {
                 put("owned", collected.size)
                 put("collectedIds", JsonArray(collected.map(::JsonPrimitive)))
-                put("total", Catalog.apps.size)
+                put("total", Catalog.forRules(mainEngine.rules).size)
                 putJsonArray("milestones") {
                     CollectionRewards.milestones.forEach { (at, reward) ->
-                        if (at > Catalog.apps.size) return@forEach
+                        if (at > Catalog.forRules(mainEngine.rules).size) return@forEach
                         add(buildJsonObject {
                             put("at", at)
                             putJsonObject("reward") {
@@ -717,7 +728,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             val income = s.appLevels.keys.associateWith { engine.appIncomePerMinute(s, it) }
             val ranks = income.values.distinct().sorted().withIndex().associate { (rank, value) -> value to rank + 1 }
             putJsonArray("apps") {
-                Catalog.apps.sortedWith(compareBy({ it.tier }, { it.order })).forEach { a ->
+                Catalog.forRules(r).sortedWith(compareBy({ it.tier }, { it.order })).forEach { a ->
                     val owned = a.id in s.appLevels
                     val open = engine.unlocked(s, a.id)
                     if (!owned && !open && a.unlockLevel > s.level + 40 && a.minResets > s.backup.resets) return@forEach
@@ -726,6 +737,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                         put("region", a.region.label); put("cat", a.category.label)
                         put("owned", owned); put("active", a.id in s.active); put("open", open)
                         put("unlockLevel", a.unlockLevel); put("minResets", a.minResets)
+                        if (a.gameExpansion) put("resetsRemaining", (a.minResets - engine.paidFactoryResets(s)).coerceAtLeast(0))
                         if (owned) {
                             val lv = s.appLevels[a.id] ?: 1
                             put("level", lv)
@@ -786,7 +798,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     })
                 }
             }
-            put("canReset", s.level >= r.resetLevel)
+            put("canReset", home == null && s.level >= r.resetLevel)
             put("syncLevel", r.syncLevel)
             put("canSync", engine.canSync(s, now))
             put("syncMinResets", r.syncMinResets)
@@ -807,6 +819,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             }
             put("files", s.backup.files)
             put("resets", s.backup.resets)
+            if (r.gameExpansion) put("lifetimeResets", engine.paidFactoryResets(s))
             putJsonArray("backupShop") {
                 BackupItem.entries.filter(engine::backupVisible).forEach { b ->
                     add(buildJsonObject {
@@ -836,6 +849,20 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     private var challengeRaw = BigInteger.ZERO
     private var challengeMoves = 0
     private var challengeStartDay = -1L
+
+    private fun challengeState(s: GameState, now: Long) = buildJsonObject {
+        put("active", true)
+        put("endsAt", challengeEnds)
+        put("remainingMs", (challengeEnds - now).coerceAtLeast(0))
+        put("batteryUnlimited", true)
+        putJsonArray("deck") {
+            s.active.forEach { id ->
+                add(buildJsonObject {
+                    put("id", id); put("name", Catalog.app(id).name); put("level", s.appLevels.getValue(id))
+                })
+            }
+        }
+    }
 
     private fun challengeRuleJson(rule: ChallengeRule) = buildJsonObject {
         put("id", rule.id)
@@ -912,7 +939,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         lockOpeningPrice()
         if (home != null) return buildJsonObject { put("ok", false); put("reason", "active") }.toString()
         val (used, board) = challengeMeta.startChallenge(engine.tick(state, now), now) ?: return buildJsonObject { put("ok", false); put("reason", "keys") }.toString()
-        home = used; state = board; challengeEnds = now + 60_000
+        home = used.copy(lastActiveSwipeAt = -1)
+        state = board
+        challengeEnds = now + 60_000
         return buildJsonObject { put("ok", true); put("endsAt", challengeEnds); put("state", snap(state, now)) }.toString()
     }
 
@@ -947,7 +976,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }
         val score = state.runEarned
         val best = BigInteger(h.account.challengeBest)
-        state = engine.tick(meta.finishChallenge(h, state), now); home = null; challengeEnds = 0
+        state = mainEngine.tick(meta.finishChallenge(h, state), now); home = null; challengeEnds = 0
         return buildJsonObject {
             put("ok", true); put("score", score.toString()); put("scoreShort", short(score)); put("newBest", score > best)
             put("best", state.account.challengeBest); put("bestShort", short(BigInteger(state.account.challengeBest)))
@@ -966,7 +995,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     ): String {
         val before = tick(now)
         val quote = quoted?.invoke(before) ?: BigInteger.ZERO
-        if (challengeRule == null) state = f(before)
+        if (home == null) state = f(before)
         val changed = state !== before
         return buildJsonObject {
             put("ok", changed)
@@ -1142,6 +1171,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         amount("backupFilesNowExact", filesNow)
         amount("gbExact", s.backup.cloud.gbExact)
         amount("gbNowExact", engine.cloudGbExact(s, now))
+        if (home != null) put("challenge", challengeState(s, now))
         challengeRule?.let {
             putJsonObject("challengeV2") {
                 put("rule", challengeRuleJson(it))
@@ -1160,7 +1190,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             }
         }
         putJsonArray("shopApps") {
-            Catalog.apps.filter { it.id !in s.appLevels && engine.unlocked(s, it.id) }
+            Catalog.forRules(engine.rules).filter { it.id !in s.appLevels && engine.unlocked(s, it.id) }
                 .sortedBy { engine.appPrice(s, it.id) }.take(6).forEach { a ->
                     add(buildJsonObject {
                         put("id", a.id); put("name", a.name); put("tier", a.tier)

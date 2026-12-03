@@ -10,7 +10,7 @@ enum class Region(val label: String, val id: String) {
 }
 
 /** App category. Category synergy counts apps of the same category in the deck. */
-enum class Category(val label: String) { Social("소통"), Work("업무"), Daily("생활"), Media("미디어"), Money("금융") }
+enum class Category(val label: String) { Social("소통"), Work("업무"), Daily("생활"), Media("미디어"), Money("금융"), Game("게임") }
 
 /**
  * One parody app (docs/content/notification-catalog.html). Tiers follow real-world reach: Android's stock apps at
@@ -27,6 +27,7 @@ data class AppDef(
     val unlockLevel: Int,
     /** Factory resets needed before the shop offers it: late apps are run-count goals as well as level goals. */
     val minResets: Int = 0,
+    val gameExpansion: Boolean = false,
 )
 
 /** Event cards are bought with P and equipped in their own slots. Only equipped cards appear on the board. */
@@ -207,6 +208,20 @@ object Catalog {
         app("ai", "챗GTP", 10, 5, GL, Category.Work, 124), // ChatGPT 패러디
     )
     val starter = listOf("alarm", "memo", "weather")
+    private val games = listOf(
+        app("game_match", "애니빵", 3, 2, AS, Category.Game, 15),
+        app("game_jelly", "쿠키크러쉬", 5, 2, WE, Category.Game, 44, 1),
+        app("game_dash", "캔디런", 5, 3, AS, Category.Game, 48, 1),
+        app("game_arena", "모바일 레전더리", 6, 0, SE, Category.Game, 52, 2),
+        app("game_royale", "프리즈 파이어", 6, 1, SE, Category.Game, 56, 2),
+        app("game_kingdom", "클래시 오브 크루", 7, 0, WE, Category.Game, 62, 3),
+        app("game_monster", "포크몬 고", 7, 1, GL, Category.Game, 66, 4),
+        app("game_blocks", "노블록스", 8, 0, GL, Category.Game, 70, 5),
+    ).map { it.copy(gameExpansion = true) }
+    private val legacyCategories = Category.entries.filter { it != Category.Game }
+    fun categories(gameExpansion: Boolean): List<Category> = if (gameExpansion) Category.entries else legacyCategories
+
+    fun forRules(rules: RuleSet): List<AppDef> = if (rules.gameExpansion) appsWithGames else apps
 
     /** Previous gates that were raised in rules v5. Keep the app unlocks the player had earned. */
     internal val legacyAppUnlockLevels = mapOf(
@@ -251,15 +266,17 @@ object Catalog {
 
     var apps: List<AppDef> = launchApps
         private set
-    var proLevel: Map<String, Int> = launchPro
+    private var appsWithGames = launchApps + games
+    var proLevel: Map<String, Int> = launchPro + games.associate { it.id to it.unlockLevel + 25 }
         private set
-    private var byId: Map<String, AppDef> = launchApps.associateBy { it.id }
+    private var byId: Map<String, AppDef> = appsWithGames.associateBy { it.id }
 
     private fun rebuild() {
         val extra = packs.sortedBy { it.ordinal }.flatMap { packApps.getValue(it) }
         apps = launchApps + extra
-        proLevel = launchPro + extra.associate { it.id to it.unlockLevel + 25 }
-        byId = apps.associateBy { it.id }
+        appsWithGames = launchApps + games + extra
+        proLevel = launchPro + (games + extra).associate { it.id to it.unlockLevel + 25 }
+        byId = appsWithGames.associateBy { it.id }
     }
 
     fun hasApp(id: String): Boolean = id in byId

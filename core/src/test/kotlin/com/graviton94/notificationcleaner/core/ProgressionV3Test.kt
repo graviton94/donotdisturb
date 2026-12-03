@@ -27,6 +27,48 @@ class ProgressionV3Test {
     }
 
     @Test
+    fun gameAppsKeepTheirUnlocksAfterSyncAndDoNotChangeTheV2Catalogue() {
+        val live = Engine(RuleSet.live())
+        val s = live.newGame(1, 17, Backup(bestLevel = 70))
+        val games = Catalog.forRules(live.rules).filter { it.gameExpansion }
+        assertEquals(8, games.size)
+        assertTrue(Catalog.forRules(RuleSet()).none { it.gameExpansion })
+        for (app in games) {
+            val ready = s.copy(level = app.unlockLevel, backup = s.backup.copy(bestLevel = app.unlockLevel),
+                prestigeRhythm = s.prestigeRhythm.copy(paidResets = app.minResets), wallet = live.rules.appPrice(app))
+            assertTrue(live.unlocked(ready, app.id))
+            assertTrue(app.id in live.buy(ready, app.id).appLevels)
+            assertFalse(Engine().unlocked(ready, app.id))
+            if (app.minResets > 0) assertFalse(live.unlocked(ready.copy(
+                prestigeRhythm = ready.prestigeRhythm.copy(paidResets = app.minResets - 1)), app.id))
+        }
+        val deck = listOf("game_blocks", "game_match", "game_monster")
+        val combo = s.copy(active = deck, appLevels = deck.associateWith { 10 })
+            .withAccount { it.copy(collectedApps = Catalog.apps.take(16).map { app -> app.id }.toSet()) }
+        assertEquals(1_456L, live.effectPermille(combo, Catalog.app("game_match"), BigInteger.valueOf(live.rules.threshold.toLong()), 1, EarnCtx()))
+        assertEquals(1_400L, live.effectPermille(combo, Catalog.app("game_monster"), BigInteger.ONE, 0, EarnCtx()))
+        val uncapped = Engine(live.rules.copy(v3ManualOverflowPermille = 0))
+        val top = combo.copy(appLevels = deck.associateWith { 500 })
+        for (state in listOf(combo, top)) {
+            val score = live.earn(state, "game_match", BigInteger.valueOf(live.rules.threshold.toLong()), 1)
+            assertEquals(uncapped.manualP(state, score), live.manualP(state, score))
+        }
+    }
+
+    @Test
+    fun enteringLongEconomyDoesNotCutAlreadyAvailablePrestigePrices() {
+        val e = Engine(RuleSet.live())
+        val before = e.newGame(1, 17, Backup(items = mapOf(BackupItem.Value to 80),
+            cloud = Cloud(syncs = 6, items = mapOf(CloudItem.ValueCap to 4, CloudItem.Discount to 2, CloudItem.SyncValue to 35))))
+        val after = before.withAccount { it.copy(dailyGoals = GoalPeriod(1, emptyMap())) }
+        assertTrue(e.backupOpen(before.copy(backup = before.backup.copy(resets = 1)), BackupItem.Value))
+        assertTrue(e.backupPriceExact(after, BackupItem.Value) >= e.backupPriceExact(before, BackupItem.Value))
+        assertTrue(e.cloudPriceExact(after, CloudItem.SyncValue) >= e.cloudPriceExact(before, CloudItem.SyncValue))
+        val previous = after.copy(backup = after.backup.copy(items = mapOf(BackupItem.Value to 79)))
+        assertTrue(e.backupPriceExact(after, BackupItem.Value) > e.backupPriceExact(previous, BackupItem.Value))
+    }
+
+    @Test
     fun feverStepsAndEnergyUseTheBoughtRanks() {
         val backup = Backup(resets = 4, items = mapOf(BackupItem.Fever to 9, BackupItem.EnergyCap to 10),
             cloud = Cloud(syncs = 3, items = mapOf(CloudItem.Recharge to 10)))

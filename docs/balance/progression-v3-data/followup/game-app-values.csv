@@ -1,0 +1,9 @@
+id,tier,region,level,paid_resets,price_p
+game_match,3,asia,15,0,900000
+game_jelly,5,west,44,1,15012057596334125
+game_dash,5,asia,48,1,482883508913391585
+game_arena,6,southeast_asia,52,2,15637231537550536657
+game_royale,6,southeast_asia,56,2,509785896137022000140
+game_kingdom,7,west,62,3,96089559286554668779644
+game_monster,7,global,66,4,3185363725035809909441667
+game_blocks,8,global,70,5,90886936000134933181823826

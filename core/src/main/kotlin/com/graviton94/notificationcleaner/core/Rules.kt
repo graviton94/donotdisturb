@@ -156,6 +156,7 @@ data class RuleSet(
     val upgradeGrowthPerTierPermille: Int = 0,
     // Progress
     val resetLevel: Int = 19,
+    val answeredCallGaugeLossBp: Int = 1_000,
     val growthReservePermille: Int = 80,
     /**
      * Level is the run's cumulative P: reaching level L needs levelPBase × ratio^(L−2), the ratio rising by
@@ -195,6 +196,7 @@ data class RuleSet(
      * curve, so reaching the reset level always pays the first 10 files whatever the value tuning.
      */
     val progressionV3: Boolean = false,
+    val v3GameApps: Boolean = false,
     val wallWindowMinutes: Int = 20,
     val wallMinWindows: Int = 3,
     val shallowWallRatioPermille: Int = 350,
@@ -204,6 +206,9 @@ data class RuleSet(
     val v3WallRampResets: Int = 7,
     val v3ShallowWallRatioPermille: Int = 450,
     val v3OpeningManualPermille: Int = 2_500,
+    val v3FirstRunSupport: Boolean = true,
+    val v3StartFundsLevelCap: Int = 0,
+    val v3ResetHintLeadMinutes: Int = 5,
     val syncMinResets: Int = 3,
     val v3FirstSyncLevel: Int = 58,
     val v3FirstSyncMinDays: Int = 21,
@@ -252,6 +257,8 @@ data class RuleSet(
     /** Every GB ever synced adds this % to backup files paid by factory resets. */
     val cloudFilePercent: Int = 10,
 ) {
+    val gameExpansion: Boolean get() = progressionV3 && v3GameApps
+
     fun step(steps: List<Pair<Int, Int>>, level: Int): Int = steps.lastOrNull { level >= it.first }?.second ?: 0
 
     fun maxSlots(level: Int, backup: Backup) = step(maxSlotSteps, level) + backup.lv(BackupItem.ExtraSlot) + backup.cloud.lv(CloudItem.CloudSlot)
@@ -556,6 +563,10 @@ data class RuleSet(
         return (big(base) * (g / divisor).pow(rank) + denominator - ONE) / denominator
     }
 
+    /** Opening the repeat shop preserves the previous price through the join, including rounding. */
+    fun continuedPrestigePrice(base: Long, growth: Int, rank: Int, pivot: Int): BigInteger =
+        Progression.repeatPrice(base, rank, growth, pivot, growth).max(prestigePriceExact(base, growth, rank))
+
     // The launch's nominal direct-P supply is the neutral point. Above it, a rule-source
     // increase remains positive but arrives logarithmically before it can recycle through prestige.
     // App, deck and offer bonuses are separate multipliers and keep their advertised rules.
@@ -578,7 +589,8 @@ data class RuleSet(
 
         /** Main game's verified growth rules. Bare RuleSet() retains the v2 comparison. */
         fun live() = RuleSet(progressionV3 = true, v3ShopPowerSyncRampPermille = 6_000,
-            v3GrowthUnlockLevel = 100, v3AppCurve = true, v3ManualOverflowPermille = 3)
+            v3GrowthUnlockLevel = 100, v3AppCurve = true, v3ManualOverflowPermille = 3,
+            v3GameApps = true, v3StartFundsLevelCap = 16)
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()

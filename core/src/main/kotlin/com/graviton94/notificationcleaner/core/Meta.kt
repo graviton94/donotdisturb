@@ -118,8 +118,10 @@ class Meta(private val engine: Engine) {
         val day = dayOf(now)
         val pool = Catalog.apps.filter { it.tier in 3..8 }
         val deck = (0 until pool.size).map { pool[Math.floorMod(day * 31 + it * 17, pool.size.toLong()).toInt()].id }.distinct().take(6)
-        val g = engine.newGame(now, 0x5EED0000L + day)
-        return g.copy(level = 40, appLevels = deck.associateWith { 30 }, active = deck, energy = engine.energyCap())
+        val g = engine.newGame(day * 86_400_000L, 0x5EED0000L + day)
+        val rows = deck.mapIndexed { i, app -> Row(i + 1L, RowKind.App, app, count = 1) }
+        return g.copy(level = 40, appLevels = deck.associateWith { 30 }, active = deck, energy = engine.energyCap(),
+            rows = rows, nextId = rows.size + 1L, challengeBoard = true, prestigeRhythm = PrestigeRhythm())
     }
 
     /** Uses a key: returns the board to play for 60 seconds, or null with no keys left. */

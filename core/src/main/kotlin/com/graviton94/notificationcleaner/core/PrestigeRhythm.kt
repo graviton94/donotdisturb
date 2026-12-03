@@ -26,6 +26,7 @@ data class PrestigeRhythm(
     val cycleStartedAt: Long? = null,
     val paidResets: Int = 0,
     val resetSuggested: Boolean = false,
+    val resetReady: Boolean = resetSuggested,
 )
 
 @Serializable

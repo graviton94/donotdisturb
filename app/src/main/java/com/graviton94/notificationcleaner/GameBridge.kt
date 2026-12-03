@@ -119,6 +119,7 @@ class GameBridge(private val context: Context) {
             "info" -> JSONObject().put("billing", billing?.ready == true).put("version", runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "").put("package", context.packageName).put("adPrivacy", ads?.privacyRequired == true).toString()
             "wipe" -> { wipeSave(); prefs.edit().clear().apply(); rankPrefs.edit().clear().apply(); session = WebSession(now = t); tune(session); session.snapshot(t) }
             "swipe" -> session.swipe(a.optString("id").toLong(), t)
+            "answerCall" -> session.answerCall(a.optLong("id", -1), t)
             "fever" -> session.fever(t)
             "hint" -> session.hint(t)
             "buy" -> session.buy(a.optString("app"), t, equip = a.optInt("equip") == 1)

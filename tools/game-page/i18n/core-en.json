@@ -1,5 +1,13 @@
 {
  "apps": {
+ "game_match": "Anibbang",
+ "game_jelly": "Cookie Crush",
+ "game_dash": "Candy Run",
+ "game_arena": "Mobile Legendary",
+ "game_royale": "Freeze Fire",
+ "game_kingdom": "Clash of Crew",
+ "game_monster": "Forkmon Go",
+ "game_blocks": "Noblox",
   "agoda": "Agodada",
   "ai": "ChatGTP",
   "airbnb": "Airbnbnb",
@@ -118,6 +126,7 @@
   "item.Warp": "Time warp"
  },
  "text": {
+ "게임": "Games",
   "#연쇄 한 번": "One #-chain",
   "과부하 파동 #번": "# overload waves",
   "글로벌": "Global",
