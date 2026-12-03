@@ -3,7 +3,7 @@
  "pending": [
   {
    "id": "mascot-f",
-   "title": "마스코트 F. 스탠딩 일러스트 (일반 비율 전신, 대화창·중요 화면 6종)",
+   "title": "마스코트 F. 스탠딩 일러스트 (일반 비율 전신 6종: 대화창·중요 화면)",
    "priority": 1,
    "cols": 3,
    "rows": 2,
@@ -11,43 +11,67 @@
     512,
     1024
    ],
-   "dest": "docs/design/mascot/sheets/F.png",
-   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, no antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — STANDING ILLUSTRATION (tachie) for an RPG-style talk box. NOT chibi, NOT SD, NOT a sticker.\n- Use the attached model sheet (model-sheet-v2.png) as the exact reference: normal anime proportions, about 6 heads tall, slim, long legs, natural relaxed posture with a light S-curve. Same face, hair, ribbons + alarm-clock charms on both buns, outfit and colours.\n- Rendering: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, one bright highlight in the eyes and hair. No texture, no painterly look.\n- NO white die-cut border, NO drop shadow, NO background, NO effect marks that leave the silhouette. Transparent background; if impossible, flat solid #FF00FF magenta outside the character.\n- The game crops these at the waist for the talk box and shows them whole on the title, loading and purchase-complete screens, so the face and hands must read clearly in the top half.\n\nSHEET — ONE image 1536×2048, 3 columns × 2 rows, each cell 512×1024 (portrait). One full-body figure per cell, standing, facing the viewer at a slight 3/4 angle, feet near the bottom with 4% margin, head top at about 6% from the cell top, the SAME height and scale in every cell. Nothing crosses a cell border. No text, no labels, no grid lines.\nPoses, left to right, top to bottom:\n1. default talk pose: friendly smile, one hand waving at shoulder height, phone in the other hand\n2. explaining: index finger pointing up and toward the viewer's left, mouth open mid-sentence, slight lean forward\n3. excited: both fists up, sparkling eyes, big open smile, one heel lifted\n4. flustered klutz: surprised wide eyes, sweat drop, hands up near the cheeks, phone slipping from her fingers\n5. apologetic / sad: small bow, hands together in front, teary but smiling\n6. proud and thankful: holding the bell-emblem phone to her chest with both hands, eyes closed, warm smile (purchase complete / title)\n",
-   "intro": "Full-body SD key poses used only on the most important screens: login/title, loading, purchase complete, store screenshots, store feature graphic and key art.",
-   "rules": "ONE image only: a sprite sheet. Attach BOTH as references: the model sheet docs/design/mascot/model-sheet-v2.png (outfit and colours) and the delivered sticker sheet docs/design/mascot/sheets/A.png (face, eyes and drawing style to match exactly). Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
+   "spec": "CHARACTER — \"Alli\", the notification-helper mascot of a comedy phone game. Follow this exactly.\n- Look: cheerful teen girl, slim, NORMAL anime proportions, about 6 heads tall, long legs.\n- Hair: very long, soft and wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, NO antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) on the jacket sleeve, the backpack and the phone case. Never draw any real company logo.\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000, honey #F5B544, gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n\nREFERENCE — attach docs/design/mascot/model-sheet-v2.png and copy the character from it exactly (face, hair, ribbons and clock charms, outfit, colours).\n\nSTYLE — STANDING ILLUSTRATION (visual-novel / RPG talk-box portrait). This is NOT chibi, NOT SD, NOT a sticker.\n- Clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, one bright highlight in the eyes and hair. No painterly texture.\n- No white die-cut outline, no drop shadow, no background, no scenery, no props other than her phone. Only small effect marks right next to her (a sweat drop, a few sparkles) are allowed.\n- The game crops each figure at the waist to sit above a talk box, and shows it whole on the title and purchase-complete screens, so face and hands must read clearly in the upper half.",
+   "intro": "Six full-body standing poses of the SAME character, one per cell. Every figure stands upright facing the viewer at a slight 3/4 angle, the same height and scale in every cell: top of the head (including the buns and ribbons) about 5% below the cell top, soles about 4% above the cell bottom, figure centred left-right.",
+   "rules": "ONE image only. The whole sheet is exactly 1536x2048 px (3 columns x 2 rows of 512x1024 portrait cells). Each figure stays inside its own cell; nothing touches or crosses a cell border. Transparent background; if transparency is impossible, fill everything outside the figures with flat solid #FF00FF magenta. No grid lines, no labels, no numbers, no text anywhere.",
    "items": [
     {
      "id": "f01",
-     "note": "로그인·타이틀: 인사",
-     "desc": "full body: standing, waving hello with one hand, the phone in the other, big smile (title / login screen)"
+     "note": "기본 대화·타이틀: 인사",
+     "desc": "default talk pose: friendly open smile, one hand waving at shoulder height, the phone held loosely in the other hand",
+     "out": [
+      400,
+      800
+     ]
     },
     {
      "id": "f02",
-     "note": "로딩: 달리기",
-     "desc": "full body: running happily to the right holding the phone up, little dust puffs behind the sneakers (loading screen)"
+     "note": "안내: 설명",
+     "desc": "explaining: index finger raised and pointing up toward the viewer's left, mouth open mid-sentence, leaning slightly forward",
+     "out": [
+      400,
+      800
+     ]
     },
     {
      "id": "f03",
-     "note": "결제 완료: 환호",
-     "desc": "full body: jumping a little with both arms up in joy, confetti and a gift box beside her (purchase complete)"
+     "note": "축하·결제 완료: 신남",
+     "desc": "excited: both fists raised to chest height, sparkling eyes, big open smile, one heel lifted",
+     "out": [
+      400,
+      800
+     ]
     },
     {
      "id": "f04",
-     "note": "스토어 스크린샷: 폰 소개",
-     "desc": "full body: standing, presenting the phone screen toward the viewer with one hand, winking (store screenshot)"
+     "note": "허당·당황",
+     "desc": "flustered klutz: wide surprised eyes, one sweat drop, both hands up near her cheeks, the phone slipping out of her fingers",
+     "out": [
+      400,
+      800
+     ]
     },
     {
      "id": "f05",
-     "note": "피처 그래픽: 알림 파도",
-     "desc": "full body: surfing on a wave of colourful notification cards, arms out for balance, excited (store feature graphic)"
+     "note": "사과·아쉬움",
+     "desc": "apologetic: a small bow, hands together in front of her skirt, teary eyes but a brave little smile",
+     "out": [
+      400,
+      800
+     ]
     },
     {
      "id": "f06",
-     "note": "키 아트: 종 위에 앉기",
-     "desc": "full body: sitting on top of a giant amber notification bell with a red '1' badge, legs dangling, holding the phone, cheerful (key art)"
+     "note": "감사·결제 감사",
+     "desc": "thankful: holding the phone to her chest with both hands, eyes closed, warm happy smile",
+     "out": [
+      400,
+      800
+     ]
     }
    ],
-   "note": "12/3 사용자 제안 반영: 대화창(온보딩·세계관·마일스톤 대화)은 일반 비율 스탠딩 일러스트, 플레이 중 짧은 반응은 기존 SD 스티커(A~E). 허리 위로 잘라 대화창 위에, 중요 화면에는 전신."
+   "note": "12/3: 대화창(온보딩·세계관·마일스톤)용 일반 비율 스탠딩 일러스트. 허리 위로 잘라 대화창 위에, 타이틀·결제 완료에는 전신. 플레이 중 짧은 반응은 SD 스티커(A~E). 로딩·피처 그래픽·키 아트는 별도 발주.",
+   "dest": "docs/design/mascot/sheets/F.png"
   }
  ],
  "delivered": [

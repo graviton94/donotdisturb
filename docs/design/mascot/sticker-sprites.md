@@ -1,6 +1,6 @@
 # 알리 스티커 · SD 피규어 스프라이트 발주서
 
-정본: `model-sheet-v1.png` (12/3 납품). **모든 발주에 이 시트를 참조 이미지로 첨부**하고, `character-sheet.md`의 CHARACTER CANON 블록과 아래 STYLE 블록을 프롬프트 앞에 붙인다.
+정본: `model-sheet-v2.png` (12/3 교체: 머리띠 없음, 양쪽 번에 파란 리본 + 앰버 알람시계 장식). **모든 발주에 이 시트를 참조 이미지로 첨부**하고, `character-sheet.md`의 CHARACTER CANON 블록과 아래 STYLE 블록을 프롬프트 앞에 붙인다.
 
 ## 쓰는 곳
 
@@ -15,7 +15,7 @@
 ## STYLE 블록 (CANON 블록 다음에 붙인다)
 
 ```
-STYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, outfit, colours, emblem, headband).
+STYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, ribbons and clock charms on both buns, outfit, colours, emblem; NO headband).
 - SD proportions: 2.5 heads tall, big head, small body, short limbs, same outfit details as the reference.
 - Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.
 - Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.
@@ -116,4 +116,4 @@ Head-and-shoulders face stickers, left to right, top to bottom:
 ## 반입 규칙
 
 - 받은 시트는 `docs/design/mascot/sheets/<A|B|C|D|E>.png`로 넣는다. 화면 세션이 잘라서 `tools/game-page/ui/mascot/<시트>-<번호>.webp`로 반입한다.
-- 정본과 다른 점(머리띠 안테나 개수, 리본 위치, 종 문양 배지, 색)이 보이면 그 칸만 다시 뽑는다.
+- 정본과 다른 점(머리띠가 그려짐, 리본·시계 장식 위치, 종 문양 배지, 색)이 보이면 그 칸만 다시 뽑는다.

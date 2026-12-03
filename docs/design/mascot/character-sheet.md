@@ -1,13 +1,13 @@
 # 마스코트 정본 설정 · 알리 (가칭)
 
-원본 컨셉: `concept-v0.png` (사용자 제공 12/3). **현재 정본 시트: `model-sheet-v2.png`** (머리띠 없음, 양쪽 파란 리본 + 알람시계 장식). 아래 정본은 그 인상(긴 웨이브 머리, 안테나 머리띠, 후드 재킷 + 세일러 리본, 플리츠 스커트, 알람시계 머리핀·가방 장식, 폰을 든 포즈)을 따르고, 색을 게임 팔레트(앰버 + 파랑 + 초록)로 바꾼다.
+원본 컨셉: `concept-v0.png` (사용자 제공 12/3). **현재 정본 시트: `model-sheet-v2.png`** (머리띠 없음, 양쪽 파란 리본 + 알람시계 장식). 아래 정본은 그 인상(긴 웨이브 머리, 양쪽 번의 리본 + 알람시계 장식, 후드 재킷 + 세일러 리본, 플리츠 스커트, 알람시계 머리핀·가방 장식, 폰을 든 포즈)을 따르고, 색을 게임 팔레트(앰버 + 파랑 + 초록)로 바꾼다.
 
 ## 바꾼 점 (컨셉 v0 → 정본)
 
 | 항목 | v0 | 정본 | 이유 |
 |---|---|---|---|
 | 상징 문양 | 안드로이드 로봇 로고 | 빨간 숫자 배지가 붙은 **알림 종** 문양 | 실존 상표 회피, 게임 주제(알림) |
-| 머리띠 | 로봇 더듬이 | 끝이 둥근 **안테나 두 개 + 신호 막대 3칸** | 상표 회피, 폰 신호 모티프 |
+| 머리 장식 | 로봇 더듬이 | **머리띠 없음**, 양쪽 번에 파란 리본 + 앰버 알람시계 (v2) | 상표 회피, 알림 모티프 |
 | 머리 | 라벤더 실버 | **은백색, 끝으로 갈수록 꿀색 앰버** 그라데이션 | 앰버 주색 |
 | 눈 | 분홍 | **앰버 금색**, 동공에 작은 별 반짝임 | 앰버 주색 |
 | 리본·머리핀 리본 | 분홍 | **파랑** (#3A7BFF) | 파랑 포인트 |
@@ -20,7 +20,7 @@
 
 ```
 CHARACTER CANON — "Alli", the notification-helper mascot of a comedy phone game. Always follow this exactly.
-- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.
+- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall). (For SD sticker orders add the SD line from sticker-sprites.md; for standing art keep 6 heads.)
 - Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.
 - Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, no antennae.
 - Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.
