@@ -437,7 +437,7 @@
  "reset_unlocks_at": "Lv {0}부터 사용 가능 · 현재 Lv {1}",
  "resets": "초기화 {0}회",
  "restart": "다시 시작",
- "restarted_income_30": "재시작! 수입 +30%",
+ "restarted_income_30": "재시작!",
  "revealed_on_unlock": "해금 후 공개",
  "reward": "보상",
  "reward_claimed": "보상 받음",
@@ -848,5 +848,12 @@
  "call_talking": "통화 중 {0}초",
  "call_pitch": "고객님, 저금리 대출|상품 안내드리려고|연락드렸습니다…",
  "spam_breaks_chain": "연쇄 차단",
- "alert_no_merge": "합체 안 됨"
+ "alert_no_merge": "합체 안 됨",
+ "app_effect": "{0} 효과!",
+ "event_swipe_fires": "밀면 발동",
+ "learn_wild": "와일드 알림 · 어떤 앱과도 합쳐짐",
+ "learn_alert": "시스템 알림 · 합쳐지지 않음, 밀어서 정리",
+ "learn_event": "이벤트 카드 알림 · 밀면 카드 효과 발동",
+ "crash_sub": "{0} · 다음 폭발 ×2",
+ "drill_done": "연타 {0}회 · 훈련 동안 수입 ×{1}"
 }

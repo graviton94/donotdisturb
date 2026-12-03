@@ -437,7 +437,7 @@
  "reset_unlocks_at": "Available from Lv {0} · now Lv {1}",
  "resets": "{0} resets",
  "restart": "Restart",
- "restarted_income_30": "RESTARTED! INCOME +30%",
+ "restarted_income_30": "Rebooted!",
  "revealed_on_unlock": "Revealed on unlock",
  "reward": "Reward",
  "reward_claimed": "Reward claimed",
@@ -848,5 +848,12 @@
  "call_talking": "On a call · {0}s",
  "call_pitch": "Dear customer, we have|a special low-interest|loan offer for you…",
  "spam_breaks_chain": "Chain stop",
- "alert_no_merge": "Won't merge"
+ "alert_no_merge": "Won't merge",
+ "app_effect": "{0} effect!",
+ "event_swipe_fires": "Swipe to fire",
+ "learn_wild": "Wild alert · merges with any app",
+ "learn_alert": "System alert · never merges, swipe it away",
+ "learn_event": "Event card alert · swipe to fire its effect",
+ "crash_sub": "{0} · next burst ×2",
+ "drill_done": "{0} taps · income ×{1} during the drill"
 }

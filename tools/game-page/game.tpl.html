@@ -772,6 +772,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
   font:900 14px/1 var(--font);color:#3A2200;background:linear-gradient(180deg,#FFE680,#FFC531);box-shadow:0 6px 16px rgba(240,150,0,.4);transform:translate(-50%,-50%)}
 .pi{width:18px;height:18px;margin:-2px 3px -4px -3px;vertical-align:-3px;flex:none}.btn .pi,.mbtn .pi{filter:drop-shadow(0 1px 0 #0003)}
 .gainpop img,.gainpop .pc{width:18px;height:18px}.gainpop svg{width:16px;height:16px}
+.fxtag{position:fixed;z-index:94;pointer-events:none;max-width:300px;padding:6px 12px;border-radius:14px;background:#1A0E06E6;border:2px solid #FFD66B;color:#fff;text-align:center;font:500 11px/1.3 var(--font);box-shadow:0 6px 16px #0006}.fxtag b{display:block;font:900 14px/1.2 var(--font);color:#FFD66B}.fxtag span{display:block;opacity:.9}
 .fpop{position:fixed;z-index:95;display:inline-flex;align-items:center;gap:4px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);
   font:900 18px/1 var(--font);letter-spacing:-.01em;color:#FFE27A;-webkit-text-stroke:4px #1A0E06;paint-order:stroke fill;filter:drop-shadow(0 2px 0 #1A0E06)}
 .fpop img{width:22px;height:22px;filter:drop-shadow(0 1px 0 #1A0E06)}.fpop.gain{color:#7CF29C}.fpop.spend{color:#FF8A7A}.fpop.gold{color:#FFE27A}.fpop.energy{color:#9BF0B0}
@@ -1841,6 +1842,22 @@ function drawFeverFx() {
     texAt('edge-glow', [255, 60, 40], W / 2, H / 2, W * 1.02, .3 + .35 * b, 0, 1, H / W);
   }
 }
+// a deck app's unique effect fired on this burst: a sticker tag over the row, "<app> effect" + its one-line rule (once per app per swipe)
+const fxShown = new Set(); let fxSwipe = -1;
+function effectTag(id, rowId) {
+  const T = TEXTS[id]; if (!T || !T[0]) return;
+  if (fxSwipe !== swipes) { fxSwipe = swipes; fxShown.clear(); }
+  if (fxShown.has(id)) return; fxShown.add(id);
+  const r = byId(rowId), cb = cv.getBoundingClientRect(), y = r ? r.y.x + 6 : 300;
+  const name = (P?.apps || []).find(a => a.id === id)?.name || (I18N.apps?.[id] || id);
+  const el = document.createElement('div'); el.className = 'fxtag';
+  el.innerHTML = `<b>${$t('app_effect', name)}</b><span>${String(T[0]).replace(/[,.·\s]+$/, "")}</span>`;
+  el.style.left = (cb.left + cb.width / 2) + 'px'; el.style.top = (cb.top + y / H * cb.height) + 'px';
+  document.body.appendChild(el);
+  el.animate(reduce ? [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }] : [
+    { transform: 'translate(-50%,-50%) scale(.6) rotate(-4deg)', opacity: 0 }, { transform: 'translate(-50%,-60%) scale(1.06) rotate(-2deg)', opacity: 1, offset: .12 },
+    { transform: 'translate(-50%,-70%) scale(1) rotate(-2deg)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-95%) scale(.96) rotate(-2deg)', opacity: 0 }], { duration: 1900, easing: 'ease-out' }).onfinish = () => el.remove();
+}
 function chainBolt(x0, y0, x1, y1, col, w = 1, life = .32) { spawn('BOLT', x0, y0, 0, 0, life, col, w, { tx: x1, ty: y1 }); }
 function pfxStep() {}
 function pfxDraw() {}
@@ -1968,9 +1985,9 @@ function drawCard(c, r, y, skin = LOADOUT.card, texture = bgT) {
   c.fillStyle = ink; c.textAlign = 'left'; c.font = `700 14px ${FB}`; c.fillText(nameOf(d), 76, y + 26);
 
   c.fillStyle = sub; c.font = `400 12px ${FB}`; c.fillText(fitText(c, msgOf(d), 268), 76, y + 45);
-  if ((d.kind === 'Spam' || d.kind === 'Alert') && !d.merges) {   // what it does, on the card itself: spam stops a chain, an alert never merges
-    const t = $t(d.kind === 'Spam' ? 'spam_breaks_chain' : 'alert_no_merge'); c.font = `800 11px ${FB}`; const tw = c.measureText(t).width + 16, px = CX0 + CW - 12 - tw;
-    c.fillStyle = d.kind === 'Spam' ? '#FF3B30' : '#8E8E93'; rrc(c, px, y + 12, tw, 20, 10); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(t, px + tw / 2, y + 26); c.textAlign = 'left';
+  if ((d.kind === 'Spam' || d.kind === 'Alert' || d.kind === 'Event') && !d.merges) {   // what it does, on the card itself: spam stops a chain, an alert never merges, a card fires when swiped
+    const t = $t(d.kind === 'Spam' ? 'spam_breaks_chain' : d.kind === 'Alert' ? 'alert_no_merge' : 'event_swipe_fires'); c.font = `800 11px ${FB}`; const tw = c.measureText(t).width + 16, px = CX0 + CW - 12 - tw;
+    c.fillStyle = d.kind === 'Spam' ? '#FF3B30' : d.kind === 'Event' ? '#E8890C' : '#8E8E93'; rrc(c, px, y + 12, tw, 20, 10); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(t, px + tw / 2, y + 26); c.textAlign = 'left';
   }
   if (d.merges) {
     // count toward the burst: filled pips + "2/4"
@@ -1981,7 +1998,7 @@ function drawCard(c, r, y, skin = LOADOUT.card, texture = bgT) {
     } else
     for (let k = 0; k < n; k++) { c.fillStyle = k < d.count ? col : (day ? 'rgba(30,42,80,.15)' : 'rgba(255,255,255,.15)'); c.beginPath(); c.arc(CX0 + CW - 18 - (n - 1 - k) * 13, y + 24, 4.5, 0, 6.28); c.fill(); }
     if (n > 2) { c.fillStyle = d.count >= n - 1 ? (day ? '#B25F00' : '#FFD66B') : sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillText(d.count >= n - 1 ? $t('one_more') : `${d.count}/${n}`, CX0 + CW - 14, y + 46); }
-  } else if (d.kind !== 'Spam' && d.kind !== 'Alert') {   // spam and alerts carry their tag instead
+  } else if (d.kind !== 'Spam' && d.kind !== 'Alert' && d.kind !== 'Event') {   // spam and alerts carry their tag instead
     c.fillStyle = danger ? (day ? '#D81E2A' : '#FF8A80') : ev ? (day ? '#B25F00' : '#FFD66B') : sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillText(danger ? $t('doesn_t_merge') : ev ? $t('reward') : $t('handled'), CX0 + CW - 14, y + 34);
   }
 }
@@ -2400,6 +2417,7 @@ const EVENTS = {
       stop = Math.max(stop, .09); if (!reduce) { flash = .45; shake = 7; } noiT = 1; light('flare', 195, 440, { col: [255, 190, 70], size: 1.4 }); light('rays', 195, 440, { col: [255, 180, 60], size: 1.1, life: 2.2 });
       pfx('fireworkBurst', 195, 560, { big: 1 }); pfx('critHit', 195, 420); pfx('coinCollect', 195, 470); pfx('confetti', 195, 520, { big: 1 });
       sfx.payoff(9); sfx.jackpot(); buzz([60, 40, 60, 40, 200]); ripple(195, 420, .07);
+      after(.6, () => say2($t('drill_done', e.d.taps, (e.d.mult).toLocaleString(I18N.lang, { maximumFractionDigits: 2 })), 520, 20));
     },
     tap(e, x, y) {
       const d = e.d; if (d.done) return;
@@ -2450,7 +2468,7 @@ const EVENTS = {
       if (d.phase === 'glitch') { fx.glitch = Math.min(1, e.t / .3); fxT.sat = .45; if (!reduce) shake = 2; if (e.t > .45) { d.phase = 'dialog'; d.dlg.t = 1; sfx.glitch(); } }
       else if (d.phase === 'dialog') { fx.glitch = rnd() < .08 ? .5 : .06; fxT.sat = .3; fxT.bright = .8; if (e.t > 3) this.tap(e); }
       else if (d.phase === 'off') { d.ct += dt; const u = Math.min(1, d.ct / .3); fx.crt = u * u * u * u; if (u > .9 && !d.dot) { d.dot = 1; light('flare', 195, 422, { col: [140, 200, 255], size: 1.1, life: .55 }); } fx.glitch = 0; if (d.ct > .55) { d.phase = 'on'; d.ct = 0; light('flare', 195, 422, { col: [160, 215, 255], size: .9, life: .45 }); sfx.boot(); phone('phone.wake', .5); fxT.sat = 1; fxT.bright = 1; fx.sat = 1.3; } }
-      else if (d.phase === 'on') { d.ct += dt; const u = Math.min(1, d.ct / .42), eb = 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); fx.crt = Math.max(0, 1 - eb); fx.bright = 1 + .6 * Math.max(0, 1 - u * 2.2); if (d.ct > .42) { light('flare', 195, 400, { col: [120, 210, 255], size: 1.3 }); light('rays', 195, 400, { col: [110, 200, 255], size: .9, life: 1.2 }); d.phase = 'done'; d.ct = 0; fx.crt = 0; ripple(195, 400, .045); say($t('restarted_income_30'), 420, 34, '#FFFFFF', '#7CE0FF', 1.3); sfx.badge(); for (let i = 0; i < 22; i++) { const a = rnd() * 6.28, sp = 220 + rnd() * 380; spawn('SPARK', 195, 400, Math.cos(a) * sp, Math.sin(a) * sp * .45, .35, [170, 230, 255], 2); } } }
+      else if (d.phase === 'on') { d.ct += dt; const u = Math.min(1, d.ct / .42), eb = 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); fx.crt = Math.max(0, 1 - eb); fx.bright = 1 + .6 * Math.max(0, 1 - u * 2.2); if (d.ct > .42) { light('flare', 195, 400, { col: [120, 210, 255], size: 1.3 }); light('rays', 195, 400, { col: [110, 200, 255], size: .9, life: 1.2 }); d.phase = 'done'; d.ct = 0; fx.crt = 0; ripple(195, 400, .045); say($t('restarted_income_30'), 420, 34, '#FFFFFF', '#7CE0FF', 1.3); after(.45, () => say2($t('crash_sub', d.appName), 470, 20)); sfx.badge(); for (let i = 0; i < 22; i++) { const a = rnd() * 6.28, sp = 220 + rnd() * 380; spawn('SPARK', 195, 400, Math.cos(a) * sp, Math.sin(a) * sp * .45, .35, [170, 230, 255], 2); } } }
       else if (d.phase === 'done') { d.ct += dt; if (d.ct > 1.3) endEvent(); }
     },
     tap(e) { if (e.d.phase !== 'dialog') return; e.d.phase = 'off'; e.d.ct = 0; e.d.dlg.t = 0; sfx.powerDown(); phone('phone.lock', .6); buzz(40); },
@@ -2755,6 +2773,7 @@ function play(o, quiet = false) {
       k++; const kk = k, tt = t;
       after(tt, () => { const r = byId(b.row.id); if (r) { r.d = b.row; r.charge = 1; r.q.x = Math.max(r.q.x, .12); spawn('CORE', 195, r.y.x + CH / 2, 0, 0, .06, [255, 255, 255], 50); } });
       after(tt + .06, () => burstRow(b, kk, quiet));
+      if (b.effect && !quiet) after(tt + .12, () => b.effect.forEach(id => effectTag(id, b.row.id)));
       t += Math.max(.1, .19 - (kk - 1) * .011) * sp;
     } else if (b.t === 'wave') {
       const w = b.index - 1; after(t + .2 * sp, () => waveHit(w)); t += Math.max(.3, .45 * sp);
@@ -5596,6 +5615,9 @@ function watchIndicators(st) {
   lastGauge = st.gauge;
   if (st.rows.some(r => r.count > 1)) learn('stack', $t('look_stack'));
   if (st.rows.some(r => r.kind === 'Spam')) learn('spam', $t('look_spam'));
+  if (st.rows.some(r => r.kind === 'Wild')) learn('wild', $t('learn_wild'));
+  if (st.rows.some(r => r.kind === 'Alert')) learn('alert', $t('learn_alert'));
+  if (st.rows.some(r => r.kind === 'Event')) learn('event', $t('learn_event'));
 }
 // fever (v2): the gauge fills from chains; at 100 the player starts it. While on, swipes cost no energy and pay more.
 let feverEnd = 0, feverWasOn = false;
