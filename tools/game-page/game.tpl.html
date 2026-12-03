@@ -1037,7 +1037,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .hh-nums{display:flex;justify-content:center;align-items:baseline;gap:6px;margin-bottom:6px;white-space:nowrap}.hh-nums b{font:800 18px/1 var(--font)}.hh-nums span{font:600 13px/1 var(--font);color:var(--m-on-sv)}
 @supports not (color:color-mix(in srgb,red,blue)){.hh-bar{background:rgba(127,127,127,.2)}}.hud-help-card p,.speed-benefits p{margin:.45em 0;overflow-wrap:anywhere}
 .hud-help-card .x,.aq-card .x{position:absolute;right:9px;top:9px}
-.hud-help-card .mbtn{margin-top:12px}
+.hud-help-card .mbtn{margin-top:12px;width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px}
 .aq-card{display:grid;justify-items:center;gap:6px;padding-block:21px;border-color:#d09738;animation:aqEnter .42s cubic-bezier(.2,1.2,.32,1) both}
 .aq-card.aq-major{box-shadow:0 0 45px #f3bc6088,0 12px 34px #0005;background:radial-gradient(ellipse at 50% 0,#f9ba6750,transparent 84%),var(--m-s-low)}
 .aq-card img{width:56px;height:56px;border-radius:14px;object-fit:contain}
@@ -1060,12 +1060,21 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #fever-banner b{display:block;font:900 28px/1 var(--font);letter-spacing:.05em;background:linear-gradient(180deg,#FFF6C8,#FFB000 60%,#FF6B3D);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3px}
 #fever-banner.go{animation:fvBan 1.9s cubic-bezier(.16,1,.3,1) forwards}
 @keyframes fvBan{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
-#fever-fx.on{opacity:1}.reduce #fever-fx{animation:none}
+#fever-fx.on{opacity:1}#fever-fx.ending{animation-duration:.25s}.reduce #fever-fx{animation:none}
+#fever-banner.end{background:linear-gradient(100deg,#141A28,#1E2638);border-color:#8FB4FF66;color:#C9D8FF}#fever-banner.end b{background:linear-gradient(180deg,#FFFFFF,#9FB8FF 60%,#5A78D8);-webkit-background-clip:text;background-clip:text}
 @keyframes feverGlow{0%,70%,100%{box-shadow:inset 0 0 0 2px #FF8A3D66,inset 0 0 36px 2px #FF3D2D26}14%{box-shadow:inset 0 0 0 2px #FF9A7Aaa,inset 0 0 52px 6px #FF3D2D4d}40%{box-shadow:inset 0 0 0 2px #FF8A6Aa0,inset 0 0 46px 4px #FF3D2D40}}
 .en-fever{color:#FF6B3D;font-weight:800}.hh-bar.fever i{background:linear-gradient(90deg,#FFB000,#FF6B3D)}
-.hud-help-card .mbtn.tonal{margin-top:8px;width:100%}
+.hud-help-card .mbtn.tonal{margin-top:8px}
 .hh-en{display:inline-flex;align-items:center;gap:6px}.hh-sub{font:600 13px/1 var(--font);color:var(--m-on-sv);margin-top:4px}.hh-count{font:900 40px/1.1 var(--font);font-variant-numeric:tabular-nums;margin:4px 0 6px}
+#upsum{position:fixed;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;padding:24px;background:#0005;animation:usIn .22s ease-out}#upsum.out{opacity:0;transition:opacity .25s}
+#upsum .us-card{width:min(100%,330px);padding:18px 18px 14px;border-radius:24px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 16px 45px #0005;font:500 13px/1.4 var(--font)}
+#upsum h4{margin:0 0 10px;font:800 16px/1.2 var(--font);text-align:center}#upsum .us-list{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+#upsum .us-row{display:flex;align-items:center;gap:10px}#upsum .us-row>:first-child{width:30px;height:30px;flex:none;border-radius:8px;overflow:hidden}#upsum .us-row b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}#upsum .us-row span{white-space:nowrap;color:var(--m-on-sv)}#upsum .us-row em{font-style:normal;font-weight:800;color:var(--m-primary)}
+#upsum .us-more{text-align:center;color:var(--m-on-sv)}#upsum .us-pw{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:16px;background:var(--m-primary-c);color:var(--m-on-primary-c)}#upsum .us-pw img{width:26px;height:26px}#upsum .us-pw span{flex:1;font-weight:600}#upsum .us-pw b{font:800 18px/1 var(--font)}#upsum .us-pw i{font-style:normal;font-weight:800;color:#1E9E4A}
+@keyframes usIn{from{opacity:0}to{opacity:1}}
+#sheet .dk-t{position:relative}#sheet .dk-t .dk-dots{position:absolute;left:6px;top:6px;display:flex;gap:3px;pointer-events:none}#sheet .dk-t .dk-dots i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px var(--m-s-low,#fff)}
 #hud-help-action{display:flex;align-items:center;justify-content:center;gap:6px}
+.bank-fly{position:fixed;left:0;top:0;z-index:60;pointer-events:none;width:40px;height:40px;filter:drop-shadow(0 4px 10px #0006)}.bank-fly img,.bank-fly svg{width:40px;height:40px}
 @keyframes aqEnter{from{opacity:0;transform:scale(.76) translateY(16px)}48%{opacity:1;transform:scale(1.06)}to{transform:none}}
 .aq-token{position:fixed;z-index:88;display:flex;align-items:center;gap:4px;padding:5px 8px;background:var(--m-s-low);color:var(--m-on-surface);border-radius:16px;pointer-events:none;font:800 13px/1 var(--font)}
 .aq-token img{width:24px;height:24px;object-fit:contain}
@@ -2482,15 +2491,22 @@ const EVENTS = {
     },
     tap(e, x, y) {
       const d = e.d; if (d.phase !== 'ring') return;
+      // the green button answers the spam call: a few seconds lost to a sales pitch, and the spam stays on the board
+      if (x > 195 && y > ROW0 + d.y.x + 360) { d.phase = 'talk'; d.endT = e.t + 3.2; sfx.land(); buzz([60, 40, 60]); if (!reduce) shake = 4;
+        say($t('call_fooled'), 420, 52, '#FFFFFF', '#8A8A8A', 1.4); after(.5, () => say2($t('call_fooled_sub'), 480, 20)); return; }
       d.phase = 'blocked'; d.endT = e.t;
       const s = document.createElement('canvas'); s.width = (362 + 8) * dpr; s.height = (492 + 8) * dpr;
       const c = s.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, -10 * dpr, (4 - ROW0) * dpr); this.draw(c, ROW0, e.t);
       shatterImg(s, 14, ROW0, 362, 492, 28, x, y, 1.7, 2.4);
       crackAt(x, y, .9); ripple(x, y, .055); chroma = .02; sfx.smash(); buzz([40, 30, 90]); if (!reduce) shake = 7;
       say($t('blocked'), 420, 64, '#FFFFFF', '#FF3B30', 1.2);
+      after(.45, () => say2($t('blocked_sub'), 480, 20));
       if (d.rowId) api('swipe', { id: d.rowId }).then(o => { if (o.ok) { swipes++; play(o, true); } else { applyState(o.state); reconcile(o.state); } });
     },
-    world(e, t) { if (e.d.phase === 'ring') this.draw(ctx, ROW0 + e.d.y.x, t); },
+    world(e, t) { if (e.d.phase === 'ring') this.draw(ctx, ROW0 + e.d.y.x, t);
+      else if (e.d.phase === 'talk') { const y0 = ROW0 + e.d.y.x; panel(14, y0, 362, 260, 28, 'rgba(22,14,12,.92)', 'rgba(120,120,120,.6)');
+        ctx.fillStyle = '#34C759'; ctx.font = `700 13px ${FB}`; ctx.textAlign = 'center'; ctx.fillText($t('call_talking', Math.max(0, Math.ceil(e.d.endT - e.t))), 195, y0 + 50);
+        ctx.fillStyle = '#F6F1EA'; ctx.font = `600 16px ${FB}`; const lines = $t('call_pitch').split('|'); lines.forEach((l, i) => ctx.fillText(l, 195, y0 + 110 + i * 26)); } },
     ui(e) {
       if (e.d.phase !== 'ring') return;
       ctx.fillStyle = 'rgba(255,59,48,.9)'; rr(120, 84, 150, 26, 13); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.font = `700 12px ${FB}`; ctx.textAlign = 'center'; ctx.fillText($t('auto_clean_paused'), 195, 101);
@@ -3718,7 +3734,7 @@ function synGroups(list) {
 function deckTile(a, where, sel, groups = []) {
   const mine = groups.filter(g => g.ids.includes(a.id)), c1 = mine[0] && synCol(mine[0].name), c2 = mine[1] && synCol(mine[1].name);
   const order = mine[0] ? mine[0].ids.indexOf(a.id) : 0;
-  return `<div class="dk-t ${sel ? 'sel' : ''} ${c1 ? 'syn' : ''}" data-dk="${where}" data-id="${a.id}" role="button" tabindex="0" style="${c1 ? `--c:${c1};--d:${(order * .35).toFixed(2)}s` : ''}">${c2 ? `<i class="dk-c2" style="background:${c2}"></i>` : ''}${ico(a.id)}<b>${a.name}</b>${where === 'own' ? tierCap(a.tier) : `<span>Lv ${a.level}</span>`}</div>`;
+  return `<div class="dk-t ${sel ? 'sel' : ''} ${c1 ? 'syn' : ''}" data-dk="${where}" data-id="${a.id}" role="button" tabindex="0" style="${c1 ? `--c:${c1};--d:${(order * .35).toFixed(2)}s` : ''}">${c2 ? `<i class="dk-c2" style="background:${c2}"></i>` : ''}${ico(a.id)}<i class="dk-dots">${a.region && SYN_COL[a.region] ? `<i style="background:${SYN_COL[a.region]}"></i>` : ''}${a.cat && SYN_COL[a.cat] ? `<i style="background:${SYN_COL[a.cat]}"></i>` : ''}</i><b>${a.name}</b>${where === 'own' ? tierCap(a.tier) : `<span>Lv ${a.level}</span>`}</div>`;
 }
 const synChip = (g, cls = '') => `<span class="dk-chip ${cls}" style="background:${synCol(g.name)}">${g.name} ${g.ids.length} · +${g.pct}%</span>`;
 let deckPowerShown = null, deckPrevGroups = null;
@@ -3796,7 +3812,7 @@ function renderDeck(b, st, apps) {
       b.querySelector(kind === 'own' ? '.dk-slots' : '.dk-own')?.classList.add('pick');
       try { el.setPointerCapture(e.pointerId); } catch (_) {}
     };
-    timer = setTimeout(lift, 260);
+    timer = setTimeout(lift, 150);
     const move = m => {
       const dx = m.clientX - x0, dy = m.clientY - y0;
       if (!ghost) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) lift(); else if (Math.hypot(dx, dy) > 10) { clearTimeout(timer); cleanup(); } return; }
@@ -4946,6 +4962,7 @@ async function submitSheetAction(x) {
   if (act === 'watchAd' && !P.bm.passActive) { if (!(await fakeAd(x.dataset.slot))) return; }
   const args = act === 'claimGrowthMission' ? { period: x.dataset.id } : act === 'claimAchievementRank' ? { id: x.dataset.id } : act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id, equip: '1' } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : act === 'buyCosmetic' || act === 'equipCosmetic' ? { id: x.dataset.id } : {};
   const firstApp = act === 'buy' && P.book && !P.book.collectedIds.includes(args.app), appTier = act === 'buy' ? (P.apps.find(a => a.id === args.app) || {}).tier : 0;
+  const upBefore = act === 'upgradeN' && P ? { lv: Object.fromEntries(P.apps.filter(a => a.owned).map(a => [a.id, a.level])), pw: P.deckPower, pws: P.deckPowerShort } : null;
   const o = await api(act, args); actTrace(act, 'api', o.ok ? 'ok' : 'refused:' + (o.reason || '-'));
   if (o.reason === 'billing_required') {
     loadStore();
@@ -4971,9 +4988,31 @@ async function submitSheetAction(x) {
   if (o.ok && act === 'buy' && o.equipped === undefined) Object.assign(args, await equipBought(args.app, o));
   else if (o.ok && act === 'buy' && o.replaced) args.replaced = (P.apps.find(a => a.id === o.replaced) || {}).name;
   await afterAct(o, null, act);
+  if (o.ok && upBefore && args.n === 'all') try { upgradeSummary(upBefore); } catch (_) {}
   if (o.ok) try { currencyPops(document.body.contains(x) ? x : { left: from.left, top: from.top, width: from.width, height: from.height, getBoundingClientRect() { return from; } }, prior, act); } catch (_) {}
   // a visual that fails on an old WebView must not turn a granted action into an error
   if (o.ok) try { afterVisual({ type:act, from, prior, args, reward:o.reward }); } catch (error) { actTrace(act, 'visual-error', String(error && error.message || error).slice(0, 80)); }
+}
+// after an upgrade: which apps went up (icon + Lv a → b) and the deck power rolling up, on a card over the sheet
+function upgradeSummary(before) {
+  const ups = P.apps.filter(a => a.owned && before.lv[a.id] != null && a.level > before.lv[a.id]);
+  if (!ups.length) return;
+  const d = before.pw && P.deckPower ? L(P.deckPower) - L(before.pw) : 0, pct = (Math.pow(10, d) - 1) * 100;
+  const gain = d > 0 ? (pct >= 1000 ? '×' + Math.pow(10, d).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }) : '+' + Math.round(pct) + '%') : '';
+  const shown = ups.slice(0, 8), more = ups.length - shown.length;
+  document.getElementById('upsum')?.remove();
+  const el = document.createElement('div'); el.id = 'upsum'; el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="us-card"><h4>${$t('upgrade_summary', ups.length)}</h4><div class="us-list">${shown.map(a => `<div class="us-row">${ico(a.id)}<b>${a.name}</b><span>Lv ${before.lv[a.id]} → <em>${a.level}</em></span></div>`).join('')}${more > 0 ? `<div class="us-more">+${more}</div>` : ''}</div>`
+    + (gain ? `<div class="us-pw"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="us-pw">${before.pws}</b><i>▲ ${gain}</i></div>` : '') + `</div>`;
+  document.body.appendChild(el);
+  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 260); };
+  el.onclick = close; setTimeout(close, 2600);
+  if (!reduce) el.querySelectorAll('.us-row').forEach((r, i) => r.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 60 * i, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }));
+  const num = el.querySelector('#us-pw');
+  if (num && d > 0) { const a0 = L(before.pw), t0 = performance.now() + (reduce ? 0 : 200), T = reduce ? 1 : 900;
+    const step = t => { const f = clamp((t - t0) / T, 0, 1), e = 1 - Math.pow(1 - f, 3); num.textContent = f < 1 ? fmtL(a0 + d * e) : P.deckPowerShort; if (f < 1) requestAnimationFrame(step); else if (!reduce) num.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 }); };
+    requestAnimationFrame(step); }
+  sfx.unit(); buzz([10, 30, 16]);
 }
 async function offerDouble(total) {
   if (chal) return;  // the challenge board is a side run: no ad offers on it
@@ -5561,15 +5600,31 @@ function noteFever(st) {
   const fv = st.fever; if (!fv) return;
   feverEnd = fv.activeMs > 0 ? performance.now() + fv.activeMs : 0;
   const on = fv.activeMs > 0;
-  if (on !== feverWasOn) { $('fever-fx').classList.toggle('on', on); if (!on) { say2($t('fever_over'), 120, 22); } }
   feverWasOn = on;
   if (fv.ready && !on && lastFeverReady === false) { sfx.badge(); buzz([12, 30, 12]); }
   lastFeverReady = fv.ready && !on;
 }
 let lastFeverReady = null;
+// the screen border, the countdown and the end banner follow the real time left, not the last state the core sent
+let fvLocalOn = false, fvLastSec = -1;
+function feverTick() {
+  if (!started || !S?.fever) return;
+  const left = feverLeft(), live = left > 0, fx = $('fever-fx');
+  fx.classList.toggle('on', live); fx.classList.toggle('ending', live && left < 3000);
+  if (live && left < 3000) { const sec = Math.ceil(left / 1000); if (sec !== fvLastSec) { fvLastSec = sec; say2(String(sec), 150, 34); sfx.snap(); buzz(8); } }
+  if (fvLocalOn && !live) feverOver();
+  if (live) { if (!fvLocalOn) fvLastSec = -1; } fvLocalOn = live;
+}
+setInterval(feverTick, 100);
+function feverOver() {
+  const b = $('fever-banner'); b.innerHTML = `<b>${$t('fever_over')}</b><small>${$t('fever_end_sub')}</small>`;
+  b.classList.remove('go', 'end'); void b.offsetWidth; b.classList.add('go', 'end');
+  sfx.land(); buzz([30, 40, 60]);
+  if (!reduce) { shake = Math.max(shake, 3); hackFlash = Math.max(hackFlash, .5); chroma = .012; }
+}
 function feverBanner(fv) {
   const b = $('fever-banner'); b.innerHTML = `<b>FEVER!</b><small>${$t('fever_banner', Math.round((fv.durationMs || 10000) / 1000))}</small>`;
-  b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
+  b.classList.remove('go', 'end'); void b.offsetWidth; b.classList.add('go');
 }
 function feverFx() {   // pa-jijik at the charge icon, a pulse BANG, then hack mode switches on
   const tx = tileX(0), ty = TILEY; popDim = Math.max(popDim, .45);
@@ -5689,13 +5744,32 @@ function renderQuickHelp() {
     try {
       const before = S.energy, o = await api('buyItem', { item:'Battery' });
       if (o.state) applyState(o.state);
-      if (o.ok) { energyShown = S.energy; floatPop(btn, `${curIc('battery')}+${Math.max(0, S.energy - before)}`, 'energy'); sfx.badge(); buzz(12); updateEnergyChip(); }
-      else toast($t('not_right_now'), 'err');
+      if (o.ok) {   // close the card at once, then the power bank flies into the energy meter and charges it
+        const from = btn.getBoundingClientRect(), gain = Math.max(0, S.energy - before);
+        closeQuickHelp(); bankCharge(from, gain);
+        loadPanel().catch(() => {});
+        return;
+      }
+      toast($t('not_right_now'), 'err');
       await loadPanel();
       if (detailKind === kind) renderQuickHelp();
     } catch (error) { toast($t('not_right_now'), 'err'); }
     finally { helpBusy = false; }
   };
+}
+// power bank used: the bank icon arcs from the button into the energy meter, the meter flashes and fills, "+N" pops there
+function bankCharge(from, gain) {
+  const chip = $('stage-energy'), to = chip.getBoundingClientRect();
+  const done = () => { energyShown = S.energy; updateEnergyChip(); energyFill(); floatPop(chip, `${curIc('battery')}+${gain}`, 'energy'); sfx.badge(); buzz([10, 30, 14]);
+    if (!reduce) chip.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.18)', filter: 'brightness(1.6)', offset: .3 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
+  if (reduce) return done();
+  const b = document.createElement('div'); b.className = 'bank-fly'; b.innerHTML = curIc('bank', 'en-ic'); document.body.appendChild(b);
+  const x0 = from.left + from.width / 2, y0 = from.top + from.height / 2, x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
+  const a = b.animate([
+    { transform: `translate(${x0}px,${y0}px) translate(-50%,-50%) scale(1)`, opacity: 1 },
+    { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 80}px) translate(-50%,-50%) scale(1.4) rotate(-12deg)`, opacity: 1, offset: .5 },
+    { transform: `translate(${x1}px,${y1}px) translate(-50%,-50%) scale(.6)`, opacity: .9 }], { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)' });
+  a.onfinish = () => { b.remove(); done(); };
 }
 async function openQuickHelp(kind, row) {
   detailKind = kind; detailRow = row;
@@ -5995,6 +6069,19 @@ function flyReward(rect, iconHtml, caption) {
   ], { duration: reduce ? 420 : 750 }).onfinish = () => token.remove();
 }
 const REWARD_ACTS = new Set(['attend','claimMissions','claimBook','claimGrowthMission','claimAchievementRank','claimRookie','watchAd','buyData','buyStarter','buyRookie','buyItem','premium']);
+// "put in deck" from the purchase card: open the deck, let the old app fly out and the new one drop into its slot, then the power rolls up
+async function swapIntoDeck(newId, oldId) {
+  closeAcquisition();
+  await openSheet('deck');
+  await new Promise(r => setTimeout(r, reduce ? 0 : 380));
+  const out = document.querySelector(`#sheet .dk-slots [data-id="${oldId}"]`);
+  if (out && !reduce) await out.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(40px) scale(.7) rotate(-8deg)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished.catch(() => {});
+  const ids = P.apps.filter(a => a.active).map(a => a.id).map(id => id === oldId ? newId : id);
+  await afterAct(await api('setDeck', { apps: ids.join(',') }), null, 'setDeck');   // re-renders the deck; the power box rolls from the old value
+  const into = document.querySelector(`#sheet .dk-slots [data-id="${newId}"]`);
+  if (into && !reduce) { into.animate([{ transform: 'translateY(-60px) scale(1.25)', opacity: 0 }, { transform: 'translateY(4px) scale(.96)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  buzz([14, 40, 20]);
+}
 function afterVisual({ type, from, prior, args = {}, reward }) {
   if (type === 'buy') {
     const newest = P.apps.find(a => a.id === args.app);
@@ -6011,7 +6098,7 @@ function afterVisual({ type, from, prior, args = {}, reward }) {
       tierCol: hex(colOf({ app: newest.id, kind: 'App' })),
       head: isFirst || newTier ? $t('aq_head_new_tier') : $t('aq_head_new_app'), extra,
       action: weakest ? $t('aq_put_in_deck', weakest.name) : null,
-      onAction: async () => { const ids = P.apps.filter(a => a.active).map(a => a.id).map(id => id === weakest.id ? newest.id : id); await afterAct(await api('setDeck', { apps: ids.join(',') }), null, 'setDeck'); },
+      onAction: () => swapIntoDeck(newest.id, weakest.id),
     });
     return;
   }

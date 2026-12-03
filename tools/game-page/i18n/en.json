@@ -839,5 +839,12 @@
  "first_help_premium": "Raise an app's ★ · boosts its value, kept through resets and syncs",
  "first_help_attend": "Daily check-in reward · special rewards on days 10, 20 and 30",
  "first_help_ach": "Achievements unlock titles",
- "first_help_backup": "Spend backup files on permanent upgrades · kept after resets"
+ "first_help_backup": "Spend backup files on permanent upgrades · kept after resets",
+ "fever_end_sub": "Energy use is back",
+ "upgrade_summary": "{0} apps upgraded",
+ "blocked_sub": "Spam cleared · reward paid",
+ "call_fooled": "Got hooked!",
+ "call_fooled_sub": "Stuck on a spam call · it stays",
+ "call_talking": "On a call · {0}s",
+ "call_pitch": "Dear customer, we have|a special low-interest|loan offer for you…"
 }

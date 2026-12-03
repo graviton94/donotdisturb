@@ -839,5 +839,12 @@
  "first_help_premium": "앱 ★ 등급 상승 · 해당 앱 가치 상승, 초기화·동기화 후에도 유지",
  "first_help_attend": "매일 1회 출석 보상 · 10·20·30일째 특별 보상",
  "first_help_ach": "업적 달성 시 칭호 획득",
- "first_help_backup": "백업파일로 영구 강화 구매 · 초기화 후에도 유지"
+ "first_help_backup": "백업파일로 영구 강화 구매 · 초기화 후에도 유지",
+ "fever_end_sub": "에너지 소모 재개",
+ "upgrade_summary": "앱 {0}개 강화됨",
+ "blocked_sub": "스팸 정리 · 보상 지급",
+ "call_fooled": "낚였다!",
+ "call_fooled_sub": "스팸 통화 중 · 알림 그대로",
+ "call_talking": "통화 중 {0}초",
+ "call_pitch": "고객님, 저금리 대출|상품 안내드리려고|연락드렸습니다…"
 }
