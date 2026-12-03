@@ -2,6 +2,8 @@
 
 ## 1. 기준
 
+코어·시뮬·원자료 커밋은 `ccr-balance-port`의 `bfa4ef0`이다.
+
 화면 브랜치 `ccr-9efafd3c-bh5fdz`의 `a600257`에 있는 `docs/design/ux-overhaul-v3.md` 「사용자 지적에서 뽑은 원칙」·「역할 나누기」를 기준으로 삼았다. 같은 커밋에서 추가한 `bm().missionsClaimed`를 유지했다. 테스트는 수령 전·후, 저장 복원, 다음 날을 확인한다.
 
 ## 2. 모음함, 다음 행동, 복귀 요약

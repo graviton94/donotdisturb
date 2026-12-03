@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- `bfa4ef0` · 모음함·모두 받기·다음 행동 견적·강화 차이·복귀 요약과 첫 10분 보상 · 코어 156/156, v2 16/16·과금 역전과 동률 0/32, v3 초기화 첫 40건 동일. 60시드 최장 공백 50초 · 화면은 모음함 배지에 `bulkEligible`, 추천 묶음에 `n`, 안내 중 신규 보상에는 `openingRewardNextAt`의 1회 갱신을 연결해 주세요. [검증 보고](../balance/ux-overhaul-core-v3.md) · [API 예시](../balance/api-changes.md#ux-대개편의-코어-계약)
+
 - `0c19d80` · 게임 앱 8종·도전 전용 판·전화 받기 −10%p·첫 판 보정과 표시 신호 적용 · 코어 152/152, v2 16/16·역전과 동률 0/32, v3 유지. 점등 5~15분 전 중앙 15/15구간, 서툰 첫 판 P90 98.4분, 수입원 충격 −0.64/−0.86자리. 광고 한 시드 반복 동기화 중앙 8.17일 · 화면은 `answerCall{id}` 응답 `state`, `challenge.batteryUnlimited`와 `deck`, 게임 앱의 `resetsRemaining`을 연결해 주세요. [검증 보고](../balance/progression-v3-followup.md) · [화면 계약](../balance/api-changes.md#v3-첫-판과-게임-앱)
 
 - `1b99171` · 회차별 성장 둔화와 주간 동기화를 검증해 기본 게임에 v3 활성화 · 대표 10판 초반 70~84분, 후반 126~129분, 첫 동기화 21~25일, 반복 개인 중앙 6.75~7일. v2 16/16·역전과 동률 0/32, 코어 148/148. 운영 수입원 방어의 짝 비교 −0.54/+0.23자리 · 화면은 `snapshot().prestigeRhythm.resetSuggested`가 참일 때 초기화 타일과 메뉴에 빨간 점을 표시해 주세요. [검증 보고 §3~6](../balance/progression-v3-cadence.md) · [API 예시](../balance/api-changes.md#환생-리듬과-동기화-잠금)
