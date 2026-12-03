@@ -996,5 +996,15 @@
  "resets_left": "{0} more resets",
  "call_fooled_fever": "Spam call · fever −{0} pts",
  "chal_today_deck": "Today's deck",
- "chal_free_swipes": "Unlimited swipes"
+ "chal_free_swipes": "Unlimited swipes",
+ "reward_head_attend": "Check-in reward",
+ "reward_head_missions": "Mission reward",
+ "reward_head_book": "Collection reward",
+ "reward_head_growth": "Growth reward",
+ "reward_head_ach": "Achievement reward",
+ "reward_head_rookie": "Rookie reward",
+ "reward_head_ad": "Ad reward",
+ "reward_got": "Reward",
+ "row_app_info": "Lv {0} · {1} P/min",
+ "time_up": "TIME UP!"
 }

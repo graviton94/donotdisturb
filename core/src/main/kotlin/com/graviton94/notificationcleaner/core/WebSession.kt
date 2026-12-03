@@ -639,6 +639,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 }
             }
             put("missionsDone", meta.missionsDone(s, now))
+            put("missionsClaimed", s.account.missionDay >= dayOf(now))   // screen: today's mission payout already taken
             put("missionReward", r.missionCredits)
             put("titles", JsonArray(a.titles.map { JsonPrimitive(it) }))
         }.toString()

@@ -996,5 +996,15 @@
  "resets_left": "초기화 {0}회 더",
  "call_fooled_fever": "스팸 통화 · 피버 −{0}%p",
  "chal_today_deck": "오늘의 덱",
- "chal_free_swipes": "밀기 무제한"
+ "chal_free_swipes": "밀기 무제한",
+ "reward_head_attend": "출석 보상",
+ "reward_head_missions": "미션 보상",
+ "reward_head_book": "도감 보상",
+ "reward_head_growth": "성장 미션 보상",
+ "reward_head_ach": "업적 보상",
+ "reward_head_rookie": "초심자 보상",
+ "reward_head_ad": "광고 보상",
+ "reward_got": "보상 획득",
+ "row_app_info": "Lv {0} · 분당 {1} P",
+ "time_up": "타임 업!"
 }
