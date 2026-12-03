@@ -1059,6 +1059,9 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #next-cta[hidden]{display:none}#next-cta svg{width:20px;height:20px;flex:none}#next-cta span{overflow:hidden;text-overflow:ellipsis}#next-cta:active{transform:translateX(-50%) translateY(3px);box-shadow:0 1px 0 #1A0E06}
 @keyframes ctaBob{0%,100%{margin-bottom:0}50%{margin-bottom:3px}}.reduce #next-cta{animation:none}
 #stage-buffs{display:none!important}
+#sheet .ib-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}#sheet .ib-row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:var(--m-s-high,rgba(127,127,127,.12))}#sheet .ib-t{flex:1;min-width:0}#sheet .ib-t b{font:700 14px/1.3 var(--font)}#sheet .ib-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#sheet .ib-r span{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;background:rgba(255,194,61,.18);font:800 12px/1.2 var(--font)}#sheet .ib-r img{width:18px;height:18px;object-fit:contain}
+#sheet .gpm{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:rgba(52,199,89,.16);color:#1E9E4A;font:800 11px/1.5 var(--font)}
+#ret .ret-sum{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}#ret .ret-sum span{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:12px;background:rgba(127,127,127,.14);font:700 12px/1.2 var(--font)}#ret .ret-sum img{width:18px;height:18px;object-fit:contain}#ret .ret-sum .new{background:rgba(52,199,89,.18);color:#1E9E4A}#ret .ret-sum .end{background:rgba(255,59,48,.12);color:#D81E2A}
 #fx-strip{position:fixed;z-index:66;left:50%;top:18%;transform:translateX(-50%);max-width:80%;padding:7px 16px;border-radius:16px;color:#fff;text-align:center;font:900 13px/1.3 var(--font);text-shadow:0 1px 0 #0006;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 4px 14px #0004}#fx-strip.on{opacity:1}
 #progress-notice.covered{visibility:hidden}
 #hud-detail,#acquisition{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:20px;visibility:hidden;z-index:84;opacity:0;pointer-events:none;background:#0c10205e;transition:opacity .18s}
@@ -2145,7 +2148,7 @@ function goalPercent() {
 const TILES = [
   { key: 'fever', label: $t('fever'), on: () => feverLeft() > 0, icon: 'M13 2L3 14h9l-1 8 10-12h-9z' },
   { key: 'dnd', label: $t('do_not_disturb'), on: () => dndLeft() > 0 || !sound, icon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' },
-  { key: 'deck', label: $t('deck'), on: () => false, icon: 'M4 6h16M4 12h16M4 18h10' },
+  { key: 'inbox', label: $t('inbox'), on: () => inboxCount() > 0, icon: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z' },   // the deck lives in the bottom dock now
   { key: 'speed', label: $t('speed'), on: () => !!S?.activeSpeedPass, icon: 'M5 6l7 6-7 6zM13 6l7 6-7 6z' },
 ];
 const TILEY = 100, tileX = i => 18 + (354 / 4) * (i + .5);
@@ -2210,7 +2213,7 @@ const decor = [
       c.strokeStyle = on ? (day ? '#FFFFFF' : '#1E1408') : (day ? '#3C4250' : '#E9E3DC'); tileIcon(c, tl.icon);
     }
     if (tl.key === 'dnd' && dndLeft() > 0) { const f = dndLeft() / dndTotal; c.strokeStyle = day ? '#3867F0' : '#FFD66B'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 30, -1.5708, -1.5708 + 6.2832 * f); c.stroke(); }
-    c.fillStyle = ink0(); c.font = `600 12px ${FB}`; c.textAlign = 'center'; c.fillText(tl.key === 'fever' && S?.fever ? (feverLeft() > 0 ? Math.ceil(feverLeft() / 1000) + 's' : S.fever.ready ? $t('fever_go') : Math.round(feverShown * 100) + '%') : tl.key === 'dnd' && dndLeft() > 0 ? Math.ceil(dndLeft()) + 's' : tl.key === 'speed' && S?.activeSpeedPass ? speedName(S.activeSpeedPass.id) + ' ×' + speedMultiplier(S.activeSpeedPass) : tl.label, 0, 44);
+    c.fillStyle = ink0(); c.font = `600 12px ${FB}`; c.textAlign = 'center'; c.fillText(tl.key === 'fever' && S?.fever ? (feverLeft() > 0 ? Math.ceil(feverLeft() / 1000) + 's' : S.fever.ready ? $t('fever_go') : Math.round(feverShown * 100) + '%') : tl.key === 'dnd' && dndLeft() > 0 ? Math.ceil(dndLeft()) + 's' : tl.key === 'inbox' && inboxCount() ? $t('inbox_n', inboxCount()) : tl.key === 'speed' && S?.activeSpeedPass ? speedName(S.activeSpeedPass.id) + ' ×' + speedMultiplier(S.activeSpeedPass) : tl.label, 0, 44);
     c.globalAlpha = 1;
   } })),
 ].map(d => Object.assign(d, { ox: 0, oy: 0, rot: 0, vx: 0, vy: 0, vr: 0, mode: 'home', t: 0, sy: spring(0), sr: spring(0) }));
@@ -3349,7 +3352,7 @@ function tapTile(k) {
     }
     sound = !sound; if (sound) ac(); toast(sound ? $t('sound_on') : $t('do_not_disturb_sound_off'));
   })();
-  else if (k === 'deck') openSheet('deck');
+  else if (k === 'inbox') openSheet('inbox');
   else openSheet(S?.activeSpeedPass ? 'speed' : 'pass');
 }
 const toBoard = e => {
@@ -3631,7 +3634,7 @@ document.addEventListener('click', e => {
   e.stopPropagation();
   e.preventDefault();
 }, true);
-scrimEl.addEventListener('click', closeAll); $('sheet-x').addEventListener('click', () => { stopCosClips(); scrimEl.classList.remove('exchange-scrim'); sheetEl.classList.remove('open'); sheetKind = null; openShade(); });
+scrimEl.addEventListener('click', closeAll); $('sheet-x').addEventListener('click', () => { stopCosClips(); scrimEl.classList.remove('exchange-scrim'); sheetEl.classList.remove('open'); sheetKind = null; if (sheetFromShade) openShade(); else closeAll(); });
 // Android back button (MainActivity asks the page first): close the top layer, like any phone app.
 // On the bare board the first press only warns; a second press within 2 s leaves the app.
 let backArmedAt = 0;
@@ -3794,7 +3797,9 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
   sheetEl.addEventListener('pointerup', up); sheetEl.addEventListener('pointercancel', up);
 })();
 
+let sheetFromShade = false;   // X goes back where the sheet came from: the shade, or straight to the board (dock, next-action, tiles)
 async function openSheet(kind) {
+  if (!sheetEl.classList.contains('open')) sheetFromShade = shadeEl.classList.contains('open');
   // switching an open sheet to another kind replaces its contents where the finger is: hold taps until the new one is drawn
   const body = $('sheet-b'), swap = sheetEl.classList.contains('open') && sheetKind && sheetKind !== kind;
   if (swap) { body.style.pointerEvents = 'none'; actTrace('sheet', 'swap', sheetKind, kind); }
@@ -4501,7 +4506,7 @@ function renderSheet() {
         const advance = !stage || n > 1 ? ` → ${a.level + Math.max(1, n)}` : '';
         return `<div class="it g19-upcard ${tc} ${tv === 4 ? 'fx-ring' : ''}">
           <button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button>
-          <div class="t"><b>${a.name}</b> <span class="lvb ${tc}">Lv ${a.level}</span><span class="note">${advance}${a.active ? '' : $t('out_of_deck')}</span>${proLine(a, st)}</div>
+          <div class="t"><b>${a.name}</b> <span class="lvb ${tc}">Lv ${a.level}</span><span class="note">${advance}${a.active ? '' : $t('out_of_deck')}</span>${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${proLine(a, st)}</div>
           <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${can ? '' : 'disabled'}>${label}</button>
           <div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
           <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div></div>`;
@@ -4537,6 +4542,7 @@ function renderSheet() {
   else if (sheetKind === 'pass') renderPass(b);
   else if (sheetKind === 'premium') renderPremium(b);
   else if (sheetKind === 'attend') renderAttend(b);
+  else if (sheetKind === 'inbox') renderInbox(b);
   else if (sheetKind === 'ach') renderAch(b);
   else if (sheetKind === 'book') renderBook(b);
   else if (sheetKind === 'cos') renderCos(b);
@@ -4889,6 +4895,38 @@ function growthAchievements(m) {
       ${g19Goal(g19Reward(a.reward), a)}
       <button class="mbtn green" data-act="claimAchievementRank" data-id="${a.id}" ${a.canClaim ? '' : 'disabled'}>${$t('g19_claim_rank', a.nextRank)}${a.pieces ? PIECE + '+' + a.pieces : ''}</button></article>`;
   }).join('');
+}
+// ---- reward inbox: everything claimable in one list (core snapshot().claimables), one button takes them all ----
+const inboxCount = () => (S?.claimables || []).filter(c => c.bulkEligible).length;
+const REWARD_ICON = { data: 'img/bm/currency-data.webp', pieces: 'img/ui/piece.webp', vouchers: 'img/bm/badge-star-on.webp', p: 'img/bm/currency-p.webp' };
+function rewardTiles(r) {   // the reward structure → [{img, amt, label}]
+  const out = []; if (!r) return out;
+  if (r.data > 0) out.push({ img: REWARD_ICON.data, amt: '+' + r.data.toLocaleString(I18N.lang), label: $t('kl_data') });
+  if (r.pieces > 0) out.push({ img: REWARD_ICON.pieces, amt: '+' + r.pieces, label: $t('piece_name') });
+  if (r.vouchers > 0) out.push({ img: REWARD_ICON.vouchers, amt: '+' + r.vouchers, label: $t('voucher_name') });
+  if (r.p && r.p !== '0') out.push({ img: REWARD_ICON.p, amt: '+' + P$(r.p, r.pShort), label: 'P' });
+  (r.items || []).forEach(it => { const id = { battery_cells: 'Battery', boost_minutes: 'Boost', overclock_minutes: 'Overclock' }[it.id] || it.id;
+    out.push({ img: `img/bm/${ITEM_IMG[id] || 'boost-power-bank'}.webp`, amt: '×' + it.n, label: ((P?.bm?.items || []).find(z => z.id === id)?.label || '').split(' ')[0] }); });
+  (r.titles || []).forEach(t => out.push({ img: 'img/ui/asset/asset-title.webp', amt: '「' + t + '」', label: $t('kl_title') }));
+  return out;
+}
+function renderInbox(b) {
+  $('sheet-t').textContent = $t('inbox'); $('sheet-w').innerHTML = '';
+  const list = S?.claimables || [], bulk = list.filter(c => c.bulkEligible);
+  const row = c => { const tiles = rewardTiles(c.reward);
+    const btn = c.kind === 'action' ? `<button class="btn skin gold" data-inbox-go="chal">${$t('inbox_go')}</button>`
+      : c.kind === 'ad' ? `<button class="btn skin gold" data-act="watchAd" data-slot="${c.id}">${c.requiresAd ? $t('inbox_ad') : $t('inbox_take')}</button>` : '';
+    return `<div class="ib-row"><div class="ib-t"><b>${c.label}</b><div class="ib-r">${tiles.map(t => `<span><img src="${t.img}" alt="">${t.amt}</span>`).join('') || (c.remaining ? `<span>${$t('inbox_left', c.remaining)}</span>` : '')}</div></div>${btn}</div>`; };
+  b.innerHTML = (bulk.length ? `<button class="btn big skin claim fx-shine" data-inbox-all>${$t('inbox_all', bulk.length)}</button>` : `<p class="first-sheet-help">${$t('inbox_empty')}</p>`)
+    + `<div class="ib-list">${list.map(row).join('')}</div>`;
+  b.querySelector('[data-inbox-all]')?.addEventListener('click', async e => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try { const o = await api('claimAll'); if (!o.ok) { toast($t('not_right_now'), 'err'); btn.disabled = false; return; }
+      if (o.state) { applyState(o.state); reconcile(o.state); } await loadPanel().catch(() => {}); renderSheet();
+      const tiles = rewardTiles(o.total); showReward($t('inbox_got', (o.claimed || []).length), tiles.length ? tiles : [{ img: 'img/ui/gift.webp', amt: '✓', label: '' }]);
+    } catch (_) { toast($t('not_right_now'), 'err'); btn.disabled = false; }
+  });
+  b.querySelector('[data-inbox-go]')?.addEventListener('click', () => openSheet('chal'));
 }
 function renderAttend(b) {
   const m = P.bm; $('sheet-t').textContent = $t('daily_visit'); $('sheet-w').innerHTML = '';
@@ -5377,6 +5415,17 @@ function afterGuide() {
 // ---------- return-from-away card (bible 16 #13, B6) ----------
 // Reads today's offline() reply (paid) and, when the balance core lands, basePaid/bonusPaid/offlineBonus/EX fields.
 const hm = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60); if (h >= 48) return $t('days', Math.floor(h / 24)); return h ? $t('h', h, m % 60 ? ' ' + (m % 60) + $t('min_suffix') : '') : $t('m', m); };
+// what happened while away (core returnSummary): battery refilled, levels gained, effects that ended, things that opened
+function retSummary(r) {
+  if (!r) return '';
+  const chips = [];
+  if (r.batteryRecharged > 0) chips.push(`<span><img src="img/bm/currency-battery.webp" alt="">${$t('ret_battery', r.batteryRecharged)}</span>`);
+  if (r.levelTo > r.levelFrom) chips.push(`<span><img src="img/ui/asset/asset-level.webp" alt="">Lv ${r.levelFrom} → ${r.levelTo}</span>`);
+  (r.unlocked || []).slice(0, 3).forEach(u => chips.push(`<span class="new">${$t('ret_unlocked', u.label || u.id)}</span>`));
+  (r.expired || []).slice(0, 2).forEach(x => chips.push(`<span class="end">${$t('ret_expired', EXP_T[x.id] || x.id)}</span>`));
+  return chips.length ? `<div class="ret-sum">${chips.join('')}</div>` : '';
+}
+const EXP_T = { boost: $t('boost_name'), overclock: $t('overclock_name'), pass: $t('pass'), speed: $t('speed'), fever: $t('fever'), dnd: $t('do_not_disturb') };
 function showReturn(o, awayMs) {
   const receivedP = L(o.paid) > -Infinity;
   const retN = +(localStorage.getItem('retN') || 0) + (receivedP ? 1 : 0);
@@ -5394,6 +5443,7 @@ function showReturn(o, awayMs) {
     <div class="tl"><i class="b" style="width:${pct(Math.min(away, base))}"></i>${exMs ? `<i class="e" style="width:${pct(exMs)}"></i>` : ''}${over ? `<i class="o" style="width:${pct(over)}"></i>` : ''}</div>
     <div class="tlk"><span>0</span><span>${$t('cap', hm(cap))}</span></div>
     <dl>${rows.map(([k, sub, v, tag]) => `<dt>${k}${tag}<small>${sub}</small></dt><dd>+${v}</dd>`).join('')}</dl>
+    ${retSummary(o.returnSummary)}
     ${receivedP ? '' : `<div class="warn fit1" data-offline-no-p>${$t('offline_nothing_yet')}</div>`}
     ${over ? `<div class="warn fit1">${ic('alert', 'width:14px;height:14px;vertical-align:-2px')} ${$t('offline_cap_note', hm(over))}</div>` : ''}
     ${b.passActive ? `<div class="on fit1">${$t('perk_active', IC.check.replace('<svg ', '<svg class="ic" '), $t('pass'), hm(b.passLeftMs))}</div>` : ''}
@@ -6040,7 +6090,15 @@ document.querySelectorAll('#dock [data-dock]').forEach(b => b.addEventListener('
   if (!started || chal || uiModalOpen()) return; sfx.snap(); buzz(8); armScrim();
   if (!P) await loadPanel().catch(() => {}); openSheet(b.dataset.dock);
 }));
+// the first-10-minute rewards open on a clock: ask for the state once when the next one is due so the inbox badge shows on time
+let openingTimer = 0, openingAt = 0;
+function watchOpening() {
+  const at = S?.openingRewardNextAt || 0; if (!at || at === openingAt) return;
+  openingAt = at; clearTimeout(openingTimer);
+  openingTimer = setTimeout(() => api('snapshot').then(st => { if (!chal) { applyState(st); reconcile(st); updateDock(); } }).catch(() => {}), Math.max(500, at - Date.now() + 300));
+}
 function updateDock() {
+  watchOpening();
   const dock = $('dock'); if (!dock) return;
   dock.hidden = !started || !!chal || !!ev;
   let flags = {}; try { if (P) shadeTiles().T.forEach(t => { flags[t[0]] = !!(t[3] && !t[4]); }); } catch (_) {}
@@ -6050,7 +6108,20 @@ function updateDock() {
 }
 // the single best thing to do next, from what the panel says is possible (claim > fever > new app > upgrade > reset)
 function nextAction() {
-  if (!P || !S) return null;
+  if (!S) return null;
+  if (inboxCount() > 0) return { kind: 'claim', text: $t('cta_claim_n', inboxCount()), icon: 'gift' };
+  const na = (S.nextActions || [])[0], name = id => (P?.apps || []).find(a => a.id === id)?.name || I18N.apps?.[id] || id;
+  const gain = na && na.gainPct > 0 ? ` +${na.gainPct >= 10 ? Math.round(na.gainPct) : na.gainPct.toFixed(1)}%` : '';
+  if (na) {   // the core ranks what P can buy by income gained per P spent; free actions (fever, reset, claim) come first
+    if (na.kind === 'fever') return { kind: 'fever', text: $t('cta_fever'), icon: 'bolt' };
+    if (na.kind === 'upgrade') return { kind: 'up', text: $t('cta_up', name(na.id)) + (na.n > 1 ? ` ×${na.n}` : '') + gain, app: na.id, n: na.n || 1, icon: 'up' };
+    if (na.kind === 'buy') return { kind: 'buy', text: $t('cta_buy', name(na.id)) + gain, app: na.id, icon: 'shop' };
+    if (na.kind === 'reset' || na.kind === 'sync') return { kind: 'reset', text: $t(na.kind === 'sync' ? 'cta_sync' : 'cta_reset'), icon: 'reset' };
+    if (na.kind === 'claim') return { kind: 'claim', text: $t('cta_claim'), icon: 'gift' };
+    if (na.kind === 'pro' || na.kind === 'assist') return { kind: 'sheet', sheet: 'up', text: $t('cta_more_up'), icon: 'up' };
+    if (na.kind === 'card') return { kind: 'sheet', sheet: 'deck', text: $t('cta_card'), icon: 'deck' };
+  }
+  if (!P) return null;
   const bm = P.bm || {}, st = P.state;
   if (bm.claimedToday === false || (bm.missionsDone && !bm.missionsClaimed)) return { kind: 'claim', text: $t('cta_claim'), icon: 'gift' };
   if (S.fever?.ready && feverLeft() <= 0) return { kind: 'fever', text: $t('cta_fever'), icon: 'bolt' };
@@ -6066,8 +6137,8 @@ function updateNextAction() {
   const b = $('next-cta'); if (!b) return;
   const a = started && !chal && !ev && !boardBusy && FT.step >= 9 && !$('coach').classList.contains('on') ? nextAction() : null;   // the first-run guide speaks first
   b.hidden = !a; if (!a) { ctaKey = ''; return; }
-  const key = a.kind + (a.app || '');
-  if (key !== ctaKey) { ctaKey = key; b.innerHTML = `${svg({ gift: ICONP.attend, bolt: 'M13 2L3 14h9l-1 8 10-12h-9z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4' }[a.icon] || ICONP[a.icon] || ICONP.shop)}<span>${a.text}</span>`; b.dataset.kind = a.kind; b.dataset.app = a.app || '';
+  const key = a.kind + (a.app || '') + a.text;
+  if (key !== ctaKey) { ctaKey = key; b.innerHTML = `${svg({ gift: ICONP.attend, bolt: 'M13 2L3 14h9l-1 8 10-12h-9z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4' }[a.icon] || ICONP[a.icon] || ICONP.shop)}<span>${a.text}</span>`; b.dataset.kind = a.kind; b.dataset.app = a.app || ''; b.dataset.upn = a.n || 1; b.dataset.sheet = a.sheet || '';
     if (!reduce) b.animate([{ transform: 'translateX(-50%) scale(.7)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.08)', opacity: 1, offset: .6 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
 }
 $('next-cta').addEventListener('click', async e => {
@@ -6075,10 +6146,11 @@ $('next-cta').addEventListener('click', async e => {
   sfx.snap(); buzz(10);
   if (k === 'fever') return startFever();
   if (k === 'up' || k === 'buy') {   // one tap upgrades or buys right here (same handler as the sheet buttons, so pops and cards match)
-    b.dataset.act = k === 'up' ? 'upgradeN' : 'buy'; b.dataset.id = b.dataset.app; b.dataset.n = '1';
+    b.dataset.act = k === 'up' ? 'upgradeN' : 'buy'; b.dataset.id = b.dataset.app; b.dataset.n = b.dataset.upn || '1';
     await sheetAct(b); delete b.dataset.act; ctaKey = ''; updateDock(); return; }
   armScrim();
-  if (k === 'claim') return openSheet('attend');
+  if (k === 'claim') return openSheet('inbox');
+  if (k === 'sheet') return openSheet(b.dataset.sheet);
   if (k === 'reset') return openSheet('reset');
 });
 setInterval(() => { if (started && !chal && !boardBusy && !sheetKind && !shadeEl.classList.contains('open') && document.visibilityState === 'visible') loadPanel().then(updateDock).catch(() => {}); }, 4000);
