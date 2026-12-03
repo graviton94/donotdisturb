@@ -644,3 +644,72 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ### 스팸 전화 받기
 
 `api('answerCall', { id })`는 판에 있는 전화 한 건당 한 번 적용한다. 응답은 `{ok, gaugeLostBp, state}`다. 예를 들어 `gaugeLostBp: 1000`은 피버 10%p가 줄었다는 뜻이다. 잔여 게이지가 부족하면 실제 차감량만 보낸다. 전화 줄, P, 에너지는 그대로이며 동일 ID 재전송이나 이미 사라진 줄은 `ok=false`다. 차단 버튼은 기존 `swipe(id)`를 쓴다. 화면에서 받기 성공 응답의 `state`를 반영하면 게이지가 즉시 갱신된다.
+
+## UX 대개편의 코어 계약
+
+### 받을 것 모음함
+
+`snapshot().claimables`와 일반 액션 응답의 `state.claimables`는 같은 목록이다. 도전 중에는 빈 배열이다. `kind`는 `attendance`, `mission`, `book`, `growth`, `achievement`, `rookie`, `opening`, `ad`, `action` 중 하나다. 배지는 `bulkEligible: true`인 항목을 센다. 광고와 도전 열쇠는 목록에 보이며 배치 지급 대상에서 빠진다. 광고 면의 `requiresAd: false`는 패스 보상 지면이다. 이 경우에도 기존 `watchAd` 호출로 그 지면을 선택해 지급한다.
+
+```json
+{
+  "claimables": [
+    {"kind":"book","id":"10","label":"도감 10종 보상","bulkEligible":true,
+     "reward":{"data":0,"pieces":1,"vouchers":0,"p":"0","pShort":"0","items":[]}},
+    {"kind":"ad","id":"CreditBox","label":"데이터 상자","bulkEligible":false,"remaining":1,"requiresAd":true,
+     "reward":{"data":15,"pieces":0,"vouchers":0,"p":"0","pShort":"0","items":[]}},
+    {"kind":"action","id":"challenge","label":"일일 도전 열쇠","bulkEligible":false,"remaining":2,
+     "reward":{"data":0,"pieces":0,"vouchers":0,"p":"0","pShort":"0","items":[]}}
+  ],
+  "openingRewardNextAt": 1700000050000
+}
+```
+
+`claimAll()`의 `{ok, claimed, total, state}`에서 `claimed`는 실제 지급 행과 실제 지급량이고 `total`은 같은 보상 구조의 합계다. 일일 미션과 성장 미션이 데이터 원장을 공유하면 한 번만 지급한다. 먼저 지급한 P로 다음 항목의 1회 상한이 달라질 수 있어, 합계에는 실제 지급을 쓴다. 입력 인수와 광고 영수증을 받지 않는다. 수령한 보상은 재호출·저장 복원 뒤 목록에서 빠진다.
+
+받은 내역 예시다. 응답의 `state`에는 보상 적용 뒤 전체 스냅샷이 함께 들어온다.
+
+```json
+{
+  "ok": true,
+  "claimed": [
+    {"kind":"opening","id":"opening","label":"첫 10분 보상","bulkEligible":true,
+     "reward":{"data":0,"pieces":2,"vouchers":0,"p":"0","pShort":"0","items":[]}}
+  ],
+  "total":{"data":0,"pieces":2,"vouchers":0,"p":"0","pShort":"0","items":[]}
+}
+```
+
+`items[].id`는 표준 교환권 이름과 광고 효과용 `battery_cells`, `boost_minutes`, `overclock_minutes`, `upgrade_ranks`를 사용할 수 있다. 칭호 보상은 `reward.titles`에 들어간다. `opening` 항목은 `claimOpening()`이나 모두 받기로 적립된 조각을 받는다. `openingRewardNextAt`는 UTC 밀리초이며 필드가 있을 때까지 진행 판을 계속 새로고침할 필요는 없다. 해당 시각에 상태를 한 번 요청하면 다음 보상이 반영된다. 백그라운드에서 돌아오면 기존 상태 새로고침을 사용한다.
+
+### 다음 행동과 강화 수치
+
+```json
+{
+  "nextActions":[
+    {"kind":"upgrade","id":"memo","n":3,"costP":"1740","costPShort":"1.74K",
+     "gainPerMin":"2240","gainPerMinShort":"2.24K","gainPerMinPermille":120,"gainPct":12.0,"reason":"income_per_p"}
+  ],
+  "apps":[{"id":"memo","nextUpgrade":{"stage":4,"nextStage":5,"goalP":"620","goalPShort":"620",
+    "gainPerMin":"800","gainPerMinShort":"800","deckPowerDelta":"270","deckPowerDeltaShort":"270","canBuy":true}}]
+}
+```
+
+상태에는 실행 가능한 추천이 최대 세 개다. 구입은 `buy(app,equip=1)`과 같은 장착을 가정한다. 강화는 `n`이 없으면 한 단계, 있으면 묶음 전체의 가격과 이득이며 기존 `upgradeN(app,n)`로 실행한다. 가격이 있는 직접 성장 후보는 실제로 지불할 P당 덱의 예상 분당 증가량이 큰 순으로 정렬한다. 피버·환생·수령처럼 지금 실행할 무료 행동을 우선 표시한다. 카드·판 보조 기능은 슬롯과 구매 조건을 갖춘 경우에만 보조 추천으로 넣고, 직접 수입 예측값이 없는 경우 `gainPct: 0`이다. 각 `reason`은 화면의 문구 키 매핑에 쓴다.
+
+`panel().apps[].nextUpgrade.gainPerMin`은 한 단계의 해당 앱 기준 P/분 증가량이다. `deckPowerDelta`는 현재 장착 덱의 전투력 변동이며, 미장착 앱은 0이다. 수치는 고정 기준 밀기량을 적용한 비교 견적이다. 실제 연쇄·판 확률과 기간제 효과의 실측 수입은 플레이에 따라 달라진다.
+
+### 복귀 요약
+
+기존 `offline()` 응답에 실제 정산 요약을 추가한다. `paid`/복귀 광고 필드는 기존 계약을 쓴다.
+
+```json
+{
+  "returnSummary":{"earnedP":"12345","earnedPShort":"12.3K","autoClears":0,"batteryRecharged":8,
+    "levelFrom":3,"levelTo":5,
+    "expired":[{"id":"boost","endedAt":1700000040000}],
+    "unlocked":[{"kind":"card","id":"Update","label":"업데이트"}]}
+}
+```
+
+자동 정리는 v2에서 제거됐으므로 `autoClears`는 0이다. 충전 칸 수는 정산 전후 차이이며, `expired`에는 실제 부재 시간에 끝난 패스·배속 패스·부스트·오버클럭·피버·방해 금지 효과만 들어간다. `unlocked`는 이번 복귀 직전과 정산 뒤를 비교한 신규 기능이다.

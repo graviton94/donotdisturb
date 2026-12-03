@@ -7,6 +7,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -166,6 +168,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
 
     fun offline(awayMs: Long, now: Long): String {
         lockOpeningPrice()
+        val before = state
         if (home == null) {
             if (state.feverUntil != 0L && !engine.feverActive(state, now)) {
                 state = state.copy(feverUntil = 0, feverDurationAtStart = 0, feverMultAtStart = 0)
@@ -183,7 +186,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             state = shop.claimAttendance(settlement.state, now)
             if (!deferPassDaily) state = shop.claimPassDaily(state, now)
             offlineAdOffer = settlement.paid.takeIf { it.signum() > 0 }?.let { OfflineAdOffer(dayOf(now), it) }
-        }
+        } else if (home == null) state = settlement.state
         val bonusPaid = settlement.paid - settlement.basePaid
         return buildJsonObject {
             put("paid", big(settlement.paid))
@@ -206,8 +209,55 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("bonusPaid", big(bonusPaid))
             put("bonusPaidShort", short(bonusPaid))
             put("offlineBonus", bonusJson(settlement.bonus))
+            put("returnSummary", returnSummary(before, if (home == null) settlement.state else before, away, now, settlement.paid))
             put("state", snap(state, now))
         }.toString()
+    }
+
+    private fun returnSummary(before: GameState, after: GameState, away: Long, now: Long, paid: BigInteger) = buildJsonObject {
+        amount("earnedP", paid)
+        put("autoClears", 0)
+        put("batteryRecharged", (after.energy - before.energy).coerceAtLeast(0))
+        put("levelFrom", before.level)
+        put("levelTo", after.level)
+        val leftAt = now - away
+        putJsonArray("expired") {
+            if (home != null || away == 0L) return@putJsonArray
+            fun ended(id: String, at: Long) {
+                if (at > 0 && at > leftAt && at <= now) add(buildJsonObject { put("id", id); put("endedAt", at) })
+            }
+            val account = before.account
+            ended("pass", account.passUntil)
+            ended("speed_pass", account.speedPassUntil)
+            ended("boost", account.boostUntil)
+            ended("overclock", account.overclockUntil)
+            ended("fever", before.feverUntil)
+            ended("dnd", before.dndUntil)
+        }
+        putJsonArray("unlocked") {
+            if (home != null || away == 0L) return@putJsonArray
+            fun opened(kind: String, id: String, label: String) {
+                add(buildJsonObject { put("kind", kind); put("id", id); put("label", label) })
+            }
+            if (after.level > before.level) {
+                for (app in Catalog.forRules(engine.rules)) {
+                    if (!engine.unlocked(before, app.id) && engine.unlocked(after, app.id))
+                        opened("buy", app.id, app.name)
+                    if (app.id in before.appLevels && engine.proLevel(after, app.id) in before.level + 1..after.level)
+                        opened("pro", app.id, app.name)
+                }
+                for (card in EventCard.entries) if (card.unlockLevel in before.level + 1..after.level)
+                    opened("card", card.name, card.label)
+                for (assist in Assist.entries) if (assist.unlockLevel in before.level + 1..after.level)
+                    opened("assist", assist.name, assist.label)
+                if (engine.rules.resetLevel in before.level + 1..after.level) opened("reset", "reset", "공장 초기화")
+                if (engine.maxSlots(after) > engine.maxSlots(before)) opened("deck", "slot", "덱 슬롯")
+            }
+            if (!engine.canSync(before, leftAt) && engine.canSync(after, now))
+                opened("sync", "sync", "클라우드 동기화")
+            if (!GrowthProgress.active(before, leftAt, engine.rules) && GrowthProgress.active(after, now, engine.rules))
+                opened("growth", "growth", "성장 미션")
+        }
     }
 
     fun buy(appId: String, now: Long, equip: Boolean = false): String {
@@ -267,9 +317,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }.toString()
     }
 
-    private fun deckPower(s: GameState): BigInteger = if (s.active.isEmpty()) BigInteger.ZERO else
-        engine.manualP(s, engine.deckValuation(s, BigInteger.valueOf(engine.rules.referenceClearsPerMinute.toLong()))(s.active)) /
-            BigInteger.valueOf(s.active.size.toLong())
+    private fun deckPower(s: GameState): BigInteger = ActionForecast(engine, s).power
 
     fun setDeck(apps: List<String>, now: Long): String = act(now) { engine.setDeck(it, apps) ?: it }
 
@@ -343,11 +391,15 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     }
 
     /** The pass's daily 50: once a day for 7 days from the purchase day. */
-    fun claimRookie(now: Long): String = act(now) { s ->
+    private fun rookieClaim(s: GameState, now: Long): GameState? {
         val a = s.account
-        if (a.rookieDay < 0 || rookieDayNo(s, now) !in 0 until offers.rookieDays || a.rookieClaimDay == dayOf(now)) s
-        else shop.credit(s, offers.rookieDaily, bought = true).withAccount { it.copy(rookieClaimDay = dayOf(now)) }
+        if (a.rookieDay < 0 || rookieDayNo(s, now) !in 0 until offers.rookieDays || a.rookieClaimDay >= dayOf(now)) return null
+        return shop.credit(s, offers.rookieDaily, bought = true).withAccount { it.copy(rookieClaimDay = dayOf(now)) }
     }
+
+    fun claimRookie(now: Long): String = act(now) { s -> rookieClaim(s, now) ?: s }
+
+    fun claimOpening(now: Long): String = act(now) { s -> OpeningRewards.claim(s, now, mainEngine.rules) ?: s }
 
     private fun warpOffer(s: GameState) =
         IncomeRewards.amount(s, engine.rules.warpMinutes * engine.rules.passiveYieldPermille)
@@ -417,6 +469,145 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun attend(now: Long): String = act(now) { shop.claimAttendance(it, now) }
 
     fun claimMissions(now: Long): String = act(now) { meta.claimMissions(shop, it, now) ?: it }
+
+    private data class ClaimOffer(
+        val kind: String,
+        val id: String,
+        val label: String,
+        val reward: JsonObject,
+        val grant: ((GameState) -> GameState?)? = null,
+        val remaining: Int? = null,
+        val requiresAd: Boolean = false,
+    ) {
+        fun json() = buildJsonObject {
+            put("kind", kind); put("id", id); put("label", label); put("reward", reward)
+            put("bulkEligible", grant != null)
+            remaining?.let { put("remaining", it) }
+            if (kind == "ad") put("requiresAd", requiresAd)
+        }
+    }
+
+    private fun rewardChanges(before: GameState, after: GameState, now: Long): JsonObject = buildJsonObject {
+        val a = before.account
+        val b = after.account
+        put("data", b.credits - a.credits)
+        put("pieces", b.pieces - a.pieces)
+        put("vouchers", b.starVouchers - a.starVouchers)
+        amount("p", after.runEarned - before.runEarned)
+        putJsonArray("items") {
+            fun item(id: String, n: Long) {
+                if (n > 0) add(buildJsonObject { put("id", id); put("n", n) })
+            }
+            for ((ticket, count) in b.tickets) item(ticket.name, (count - (a.tickets[ticket] ?: 0)).toLong())
+            item("battery_cells", (after.energy - before.energy).toLong())
+            item("boost_minutes", (b.boostUntil - maxOf(a.boostUntil, now)) / 60_000)
+            item("overclock_minutes", (b.overclockUntil - maxOf(a.overclockUntil, now)) / 60_000)
+            val ranks = after.appLevels.entries.sumOf { (id, rank) ->
+                (rank.toLong() - (before.appLevels[id] ?: rank)).coerceAtLeast(0)
+            }
+            item("upgrade_ranks", ranks)
+        }
+        val titles = b.titles - a.titles
+        if (titles.isNotEmpty()) put("titles", JsonArray(titles.map(::JsonPrimitive)))
+    }
+
+    private fun inbox(s: GameState, now: Long, includeActions: Boolean): List<ClaimOffer> = buildList {
+        if (home != null) return@buildList
+        fun regular(kind: String, id: String, label: String, quotedFrom: GameState = s, grant: (GameState) -> GameState?) {
+            val after = grant(quotedFrom) ?: return
+            if (after !== quotedFrom) add(ClaimOffer(kind, id, label, rewardChanges(quotedFrom, after, now), grant))
+        }
+        regular("attendance", "attendance", "출석 보상") { shop.claimAttendance(it, now) }
+        val directDaily = s.account.missionDay < dayOf(now) && meta.missionsDone(s, now)
+        if (directDaily) regular("mission", "mission", "일일 미션 보상") { meta.claimMissions(shop, it, now) }
+        val collected = CollectionRewards.owned(s).count(Catalog::hasApp)
+        for (at in CollectionRewards.milestones.keys) {
+            if (at <= collected && at !in s.account.claimedBook)
+                regular("book", at.toString(), "도감 ${at}종 보상") { CollectionRewards.claimBook(it, at, shop) }
+        }
+        if (GrowthProgress.active(s, now, mainEngine.rules)) {
+            val dailyQuote = if (directDaily) s.withAccount { it.copy(missionDay = dayOf(now)) } else s
+            regular("growth", "daily", "일일 성장 미션", dailyQuote) { GrowthProgress.claimMission(shop, it, now, false) }
+            regular("growth", "weekly", "주간 성장 미션") { GrowthProgress.claimMission(shop, it, now, true) }
+            for (achievement in Achievement.entries) {
+                regular("achievement", achievement.name, achievement.title) { GrowthProgress.claimAchievement(shop, it, achievement, now) }
+            }
+        }
+        regular("rookie", "rookie", "초심자 패스 보상") { rookieClaim(it, now) }
+        regular("opening", "opening", "첫 10분 보상") { OpeningRewards.claim(it, now, mainEngine.rules) }
+        if (!includeActions) return@buildList
+        val pass = shop.passActive(s, now)
+        for (ad in AdSlot.entries) {
+            val left = shop.adsLeft(s, ad, now)
+            if (left <= 0) continue
+            val offer = when (ad) {
+                AdSlot.BestDouble -> s.bestSwipe.takeIf { s.level >= mainEngine.rules.bestDoubleFrom } ?: continue
+                AdSlot.OfflineDouble -> availableOfflineAd(s, now)?.paid ?: continue
+                else -> BigInteger.ZERO
+            }
+            val after = shop.watchAd(s, ad, now, offer) ?: continue
+            val reward = rewardChanges(s, after, now)
+            if (reward.getValue("p").jsonPrimitive.content != "0" ||
+                reward.getValue("data").jsonPrimitive.content != "0" || reward.getValue("items").jsonArray.isNotEmpty())
+                add(ClaimOffer("ad", ad.name, ad.label, reward, remaining = left, requiresAd = !pass))
+        }
+        val ranked = ChallengeLeague.at(now) == "L1"
+        val keys = if (ranked) {
+            if (dayOf(now) != dayOf(now + 60_000)) 0
+            else if (s.account.challengeDay == dayOf(now)) (2 - s.account.challengeKeys).coerceAtLeast(0) else 2
+        } else meta.challengeKeys(s, now)
+        if (keys > 0) add(ClaimOffer("action", "challenge", "일일 도전 열쇠", rewardChanges(s, s, now), remaining = keys))
+    }
+
+    fun claimAll(now: Long): String {
+        val before = tick(now)
+        var current = before
+        val claimed = buildList {
+            for (offer in inbox(before, now, includeActions = false)) {
+                val previous = current
+                val after = offer.grant?.invoke(previous) ?: continue
+                if (after === previous) continue
+                current = after
+                add(offer.copy(reward = rewardChanges(previous, after, now)).json())
+            }
+        }
+        state = current
+        return buildJsonObject {
+            put("ok", claimed.isNotEmpty())
+            put("claimed", JsonArray(claimed))
+            put("total", rewardChanges(before, state, now))
+            put("state", snap(state, now))
+        }.toString()
+    }
+
+    private fun actions(s: GameState, now: Long, filesNow: BigInteger, offers: List<ClaimOffer>): List<JsonObject> {
+        if (home != null) return emptyList()
+        val current = ActionForecast(engine, s)
+        val actions = buildList {
+            if (s.feverGaugeBp >= 10_000 && !engine.feverActive(s, now)) {
+                val gain = current.power * BigInteger.valueOf(engine.feverMultiplier(s) - 1_000L) / BigInteger.valueOf(1_000)
+                add(NextAction("fever", "fever", gain = gain, reason = "fever_ready"))
+            }
+            if (engine.syncCadenceReady(s, now) && engine.cloudGbExact(s, now).signum() > 0)
+                add(NextAction("sync", "sync", reason = "cloud_wall"))
+            else if (engine.resetSuggested(s) && engine.resetCadenceReady(s) && filesNow.signum() > 0)
+                add(NextAction("reset", "reset", reason = "factory_wall"))
+            if (offers.any { it.grant != null }) add(NextAction("claim", "claimAll", reason = "rewards_ready"))
+            if (size < 3) addAll(current.spending().take(3 - size))
+        }
+        return actions.map { a ->
+            val gain = if (a.gain.signum() <= 0 || current.power.signum() == 0) 0 else
+                (a.gain * BigInteger.valueOf(1_000) / current.power).min(BigInteger.valueOf(Int.MAX_VALUE.toLong())).toInt()
+            buildJsonObject {
+                put("kind", a.kind); put("id", a.id); put("reason", a.reason)
+                if (a.count > 1) put("n", a.count)
+                amount("costP", a.cost)
+                amount("gainPerMin", a.gain)
+                put("gainPerMinPermille", gain)
+                put("gainPct", gain / 10.0)
+            }
+        }
+    }
 
     fun claimGrowthMission(period: String, now: Long): String {
         if (period != "daily" && period != "weekly") return claimIncome(now, 0) { null }
@@ -725,7 +916,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("minSlots", engine.minSlots(s))
             put("maxSlots", engine.maxSlots(s))
             put("sets", engine.activeSets(s))
-            amount("deckPower", deckPower(s))
+            val forecast = ActionForecast(engine, s)
+            amount("deckPower", forecast.power)
             val income = s.appLevels.keys.associateWith { engine.appIncomePerMinute(s, it) }
             val ranks = income.values.distinct().sorted().withIndex().associate { (rank, value) -> value to rank + 1 }
             putJsonArray("apps") {
@@ -753,7 +945,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                                 amount("goalP", price)
                                 put("progressPermille", GrowthProgress.progressPermille(s.wallet, price))
                                 amount("clearGainP", engine.upgradeEarnGain(s, a.id, BigInteger.ONE))
-                                put("canBuy", s.wallet >= price)
+                                val (appGain, deckGain) = forecast.upgradeGain(a.id)
+                                amount("gainPerMin", appGain)
+                                amount("deckPowerDelta", deckGain)
+                                put("canBuy", lv < Int.MAX_VALUE && s.wallet >= price)
                             }
                             put("price10", big(engine.upgradeCost(s, a.id, 10)))
                             put("maxN", engine.upgradeMax(s, a.id).second)
@@ -1053,6 +1248,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
 
     private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
         val main = home ?: s
+        val offers = inbox(s, now, includeActions = true)
+        put("claimables", JsonArray(offers.map { it.json() }))
+        put("nextActions", JsonArray(actions(s, now, filesNow, offers)))
+        OpeningRewards.nextAt(s, now, engine.rules)?.let { put("openingRewardNextAt", it) }
         put("openingUpgradeScalePermille", main.openingUpgradeScalePermille ?: 1_000)
         putJsonObject("cosmeticReveal") {
             Cosmetics.seasonOneReveals(main.account, now).forEach { item ->

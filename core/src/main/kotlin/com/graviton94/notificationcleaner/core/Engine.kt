@@ -1744,6 +1744,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     /** A bought app fills free slots. An opted-in purchase may also replace a weaker app. */
     fun buy(s: GameState, appId: String, equip: Boolean = false): GameState {
+        val equipped = purchaseQuote(s, appId, equip)
+        if (equipped === s) return s
+        return stabilizeBoard(if (appId == Catalog.apps.maxBy { it.unlockLevel }.id)
+            GrowthProgress.recordCounter(equipped, Achievement.LastApp) else equipped)
+    }
+
+    internal fun purchaseQuote(s: GameState, appId: String, equip: Boolean): GameState {
         if (!Catalog.hasApp(appId) || !canBuy(s, appId)) return s
         val start = if (on(s, "store")) 2 else 1
         val bought = s.copy(wallet = s.wallet - appPrice(s, appId), appLevels = s.appLevels + (appId to start),
@@ -1758,9 +1765,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
             else -> s.active
         }
-        val equipped = bought.copy(active = active)
-        return stabilizeBoard(if (appId == Catalog.apps.maxBy { it.unlockLevel }.id)
-            GrowthProgress.recordCounter(equipped, Achievement.LastApp) else equipped)
+        return bought.copy(active = active)
     }
 
     private val earlyProLevels = mapOf("alarm" to 10, "weather" to 11, "memo" to 12, "flash" to 13, "calc" to 14, "recorder" to 15)

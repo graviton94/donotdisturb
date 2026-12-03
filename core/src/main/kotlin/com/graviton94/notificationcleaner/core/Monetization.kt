@@ -154,6 +154,8 @@ data class Account(
     /** UTC claim day → compact rewarded ad ids, kept for seven calendar days. */
     val processedAdClaims: Map<Long, List<String>> = emptyMap(),
     val missionDay: Long = -1,
+    val openingFirstSwipeAt: Long = -1,
+    val openingRewardsClaimed: Int = 0,
     val adDay: Long = -1,
     val adUses: Map<AdSlot, Int> = emptyMap(),
     val shopDay: Long = -1,

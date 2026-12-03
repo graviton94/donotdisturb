@@ -44,6 +44,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "v3GameApps" -> r.copy(v3GameApps = v.toBooleanStrict())
             "v3FirstRunSupport" -> r.copy(v3FirstRunSupport = v.toBooleanStrict())
             "v3StartFundsLevelCap" -> r.copy(v3StartFundsLevelCap = v.toInt())
+            "openingRewardStepMs" -> r.copy(openingRewardStepMs = v.toLong())
             "v3ShopPowerSoftcapDigits" -> r.copy(v3ShopPowerSoftcapDigits = v.toInt())
             "v3ShopPowerSyncRampPermille" -> r.copy(v3ShopPowerSyncRampPermille = v.toInt())
             "v3GrowthUnlockLevel" -> r.copy(v3GrowthUnlockLevel = v.toInt())
@@ -184,6 +185,7 @@ interface DailyAudit {
     fun offlineEvent(credited: java.math.BigInteger) = Unit
     fun adAward(slot: AdSlot, credited: java.math.BigInteger) = Unit
     fun activeTime(elapsedMs: Long) = Unit
+    fun untilInput(engine: Engine, state: GameState, from: Long, to: Long) = Unit
     fun observe(engine: Engine, state: GameState, now: Long) = Unit
     fun screenAction(action: String, item: String = "") = Unit
     fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long)
@@ -364,6 +366,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 val step = (move ?: end) - t
                 check(step > 0) { "${input.name} clock must advance at Lv${s.level}" }
                 audit?.activeTime(minOf(step, end - t))
+                audit?.untilInput(engine, s, t, t + step)
                 t += step
                 tl.activeMin += step / 60_000.0
                 if (move == null) break

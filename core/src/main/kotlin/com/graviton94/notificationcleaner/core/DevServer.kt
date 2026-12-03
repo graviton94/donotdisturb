@@ -72,6 +72,8 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "buyPass" -> session.buyPass(q.getValue("kind"), "fake-" + System.nanoTime(), now)
             "premium" -> session.premium(q.getValue("app"), q["voucher"] == "1", now)
             "claimMissions" -> session.claimMissions(now)
+            "claimAll" -> session.claimAll(now)
+            "claimOpening" -> session.claimOpening(now)
             "attend" -> session.attend(now)
             "drill" -> session.tapDrill(now)
             "upgradeN" -> session.upgradeN(q["app"] ?: "", q["n"] ?: "1", now)

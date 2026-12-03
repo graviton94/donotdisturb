@@ -141,6 +141,8 @@ class GameBridge(private val context: Context) {
             "buyPass" -> if (billing?.ready == true) requiresPlayPurchase(t) else session.buyPass(a.optString("kind"), debugReceipt("fake"), t)
             "premium" -> session.premium(a.optString("app"), a.optString("voucher") == "1", t)
             "claimMissions" -> session.claimMissions(t)
+            "claimAll" -> session.claimAll(t)
+            "claimOpening" -> session.claimOpening(t)
             "attend" -> session.attend(t)
             "drill" -> session.tapDrill(t)
             "upgradeN" -> session.upgradeN(a.optString("app"), a.optString("n", "1"), t)

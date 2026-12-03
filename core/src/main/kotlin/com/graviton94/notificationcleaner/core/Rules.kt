@@ -208,6 +208,7 @@ data class RuleSet(
     val v3OpeningManualPermille: Int = 2_500,
     val v3FirstRunSupport: Boolean = true,
     val v3StartFundsLevelCap: Int = 0,
+    val openingRewardStepMs: Long = 0,
     val v3ResetHintLeadMinutes: Int = 5,
     val syncMinResets: Int = 3,
     val v3FirstSyncLevel: Int = 58,
@@ -590,7 +591,7 @@ data class RuleSet(
         /** Main game's verified growth rules. Bare RuleSet() retains the v2 comparison. */
         fun live() = RuleSet(progressionV3 = true, v3ShopPowerSyncRampPermille = 6_000,
             v3GrowthUnlockLevel = 100, v3AppCurve = true, v3ManualOverflowPermille = 3,
-            v3GameApps = true, v3StartFundsLevelCap = 16)
+            v3GameApps = true, v3StartFundsLevelCap = 16, openingRewardStepMs = 50_000)
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()

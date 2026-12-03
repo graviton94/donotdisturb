@@ -50,7 +50,7 @@ class Meta(private val engine: Engine) {
         val feverSwipes = (s.account.stats[Stat.BestWave.name] ?: 0) + if (o.fever) 1 else 0
         val spam = o.beats.count { it is Beat.Swiped && it.row.kind == RowKind.Spam }.toLong()
         val crash = o.beats.count { it is Beat.Swiped && it.row.alert == Alert.Crash }.toLong()
-        var counted = o.state
+        var counted = OpeningRewards.begin(o.state, now, engine.rules)
         if (o.chain >= 10) counted = GrowthProgress.recordCounter(counted, Achievement.Chain10)
         if (o.fever && feverSwipes >= 9) counted = GrowthProgress.recordCounter(counted, Achievement.Wave9)
         return bump(counted, now, mapOf(Stat.Bursts to bursts, Stat.Swipes to 1, Stat.SpamCleared to spam, Stat.CrashRestarts to crash),

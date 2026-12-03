@@ -126,6 +126,14 @@
   "item.Warp": "Time warp"
  },
  "text": {
+  "출석 보상": "Attendance reward",
+  "일일 미션 보상": "Daily mission reward",
+  "도감 #종 보상": "Collection reward: # apps",
+  "일일 성장 미션": "Daily growth mission",
+  "주간 성장 미션": "Weekly growth mission",
+  "초심자 패스 보상": "Rookie pass reward",
+  "일일 도전 열쇠": "Daily challenge keys",
+  "첫 #분 보상": "First # minutes reward",
  "게임": "Games",
   "#연쇄 한 번": "One #-chain",
   "과부하 파동 #번": "# overload waves",

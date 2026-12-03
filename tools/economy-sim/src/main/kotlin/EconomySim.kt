@@ -267,7 +267,8 @@ fun main(args: Array<String>) {
         val seeds = args.getOrNull(4)?.split(',')?.map(String::toInt) ?: (1..args[2].toInt()).toList()
         return liveOperationsAudit(java.io.File(args[1]), seeds, args.getOrNull(3)?.toInt() ?: 84)
     }
-    if (args.firstOrNull() == "opening") return opening(java.io.File(args[1]), args[2].toInt())
+    if (args.firstOrNull() == "opening") return opening(java.io.File(args[1]), args[2].toInt(),
+        args.getOrNull(3)?.toInt() ?: 60, args.getOrNull(4)?.let(InputPolicy::valueOf) ?: InputPolicy.Best)
     if (args.firstOrNull() == "launch-v1") return launchV1(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
         profilesFor(args.getOrNull(4)), (args.getOrNull(5) ?: "Best").split(',').toSet())
     if (args.firstOrNull() == "challenge-star-audit") return challengeStarAudit(java.io.File(args.getOrNull(1) ?: error("Choose a CSV output file")))
