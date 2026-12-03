@@ -1,0 +1,422 @@
+{
+  "passing": true,
+  "syncs": 101,
+  "invalidSyncs": 0,
+  "profiles": {
+    "Ads": {
+      "players": {
+        "1": {
+          "firstSyncDay": 23.34375,
+          "repeatSyncDays": {
+            "n": 8,
+            "p10": 6.166666666666668,
+            "median": 6.75,
+            "p90": 7.65,
+            "min": 6.166666666666667,
+            "max": 9.166666666666666
+          }
+        },
+        "2": {
+          "firstSyncDay": 25.34375,
+          "repeatSyncDays": {
+            "n": 9,
+            "p10": 6.166666666666668,
+            "median": 7.0,
+            "p90": 7.433333333333333,
+            "min": 6.166666666666667,
+            "max": 9.166666666666666
+          }
+        }
+      },
+      "stages": {
+        "early": {
+          "n": 8,
+          "p10": 84.0,
+          "median": 84.075,
+          "p90": 84.34833333333331,
+          "min": 84.0,
+          "max": 84.38333333333334
+        },
+        "middle": {
+          "n": 16,
+          "p10": 84.075,
+          "median": 99.05,
+          "p90": 108.325,
+          "min": 84.0,
+          "max": 112.95
+        },
+        "late": {
+          "n": 62,
+          "p10": 112.175,
+          "median": 126.2875,
+          "p90": 134.55,
+          "min": 104.65,
+          "max": 137.65
+        }
+      },
+      "dotCounts": {
+        "1": 86,
+        "0": 21
+      },
+      "dotMinutes": {
+        "n": 86,
+        "p10": 79.575,
+        "median": 114.89375,
+        "p90": 123.03591666666667,
+        "min": 70.25,
+        "max": 134.76666666666668
+      },
+      "unexpectedDotAfterPrestige": 0,
+      "repeatSyncDays": {
+        "n": 17,
+        "p10": 6.166666666666668,
+        "median": 6.833333333333332,
+        "p90": 7.866666666666666,
+        "min": 6.166666666666667,
+        "max": 9.166666666666666
+      },
+      "advancing": 84,
+      "pairs": 84,
+      "bigWallCrossings": 18,
+      "bigWallPairs": 18,
+      "factoryPassing": true,
+      "syncPassing": true,
+      "repeatInBand": 15,
+      "dotPassing": true,
+      "replayMedian": 0.4202863828694802,
+      "replayInBand": 67
+    },
+    "Free": {
+      "players": {
+        "1": {
+          "firstSyncDay": 25.010416666666668,
+          "repeatSyncDays": {
+            "n": 9,
+            "p10": 6.166666666666668,
+            "median": 7.0,
+            "p90": 7.1,
+            "min": 6.166666666666667,
+            "max": 7.5
+          }
+        },
+        "2": {
+          "firstSyncDay": 24.34375,
+          "repeatSyncDays": {
+            "n": 9,
+            "p10": 6.166666666666668,
+            "median": 7.0,
+            "p90": 7.433333333333333,
+            "min": 6.166666666666667,
+            "max": 9.166666666666666
+          }
+        }
+      },
+      "stages": {
+        "early": {
+          "n": 8,
+          "p10": 56.23333333333334,
+          "median": 70.075,
+          "p90": 84.0,
+          "min": 56.0,
+          "max": 84.0
+        },
+        "middle": {
+          "n": 16,
+          "p10": 84.0,
+          "median": 99.45,
+          "p90": 109.025,
+          "min": 84.0,
+          "max": 113.7
+        },
+        "late": {
+          "n": 62,
+          "p10": 112.355,
+          "median": 126.60950000000001,
+          "p90": 134.19335000000004,
+          "min": 112.0,
+          "max": 136.06666666666666
+        }
+      },
+      "dotCounts": {
+        "1": 86,
+        "0": 22
+      },
+      "dotMinutes": {
+        "n": 86,
+        "p10": 78.0,
+        "median": 114.3,
+        "p90": 123.22208333333332,
+        "min": 50.333333333333336,
+        "max": 132.33333333333334
+      },
+      "unexpectedDotAfterPrestige": 0,
+      "repeatSyncDays": {
+        "n": 18,
+        "p10": 6.166666666666668,
+        "median": 7.0,
+        "p90": 7.15,
+        "min": 6.166666666666667,
+        "max": 9.166666666666666
+      },
+      "advancing": 84,
+      "pairs": 84,
+      "bigWallCrossings": 19,
+      "bigWallPairs": 19,
+      "factoryPassing": true,
+      "syncPassing": true,
+      "repeatInBand": 16,
+      "dotPassing": true,
+      "replayMedian": 0.4204855863028014,
+      "replayInBand": 70
+    },
+    "Pass": {
+      "players": {
+        "1": {
+          "firstSyncDay": 22.34375,
+          "repeatSyncDays": {
+            "n": 9,
+            "p10": 6.166666666666668,
+            "median": 7.0,
+            "p90": 7.0,
+            "min": 6.166666666666667,
+            "max": 7.0
+          }
+        },
+        "2": {
+          "firstSyncDay": 21.010416666666668,
+          "repeatSyncDays": {
+            "n": 9,
+            "p10": 6.166666666666668,
+            "median": 7.0,
+            "p90": 8.333333333333332,
+            "min": 6.166666666666667,
+            "max": 9.0
+          }
+        }
+      },
+      "stages": {
+        "early": {
+          "n": 8,
+          "p10": 56.33333333333334,
+          "median": 77.0,
+          "p90": 84.75,
+          "min": 56.333333333333336,
+          "max": 86.03333333333333
+        },
+        "middle": {
+          "n": 16,
+          "p10": 85.0,
+          "median": 100.33333333333331,
+          "p90": 108.325,
+          "min": 84.95,
+          "max": 112.98333333333333
+        },
+        "late": {
+          "n": 62,
+          "p10": 115.41333333333334,
+          "median": 127.73333333333333,
+          "p90": 134.55,
+          "min": 104.65,
+          "max": 134.55
+        }
+      },
+      "dotCounts": {
+        "1": 87,
+        "0": 21
+      },
+      "dotMinutes": {
+        "n": 87,
+        "p10": 78.67,
+        "median": 114.0,
+        "p90": 123.0382,
+        "min": 48.333333333333336,
+        "max": 124.63333333333334
+      },
+      "unexpectedDotAfterPrestige": 0,
+      "repeatSyncDays": {
+        "n": 18,
+        "p10": 6.166666666666668,
+        "median": 7.0,
+        "p90": 7.35,
+        "min": 6.166666666666667,
+        "max": 9.0
+      },
+      "advancing": 84,
+      "pairs": 84,
+      "bigWallCrossings": 20,
+      "bigWallPairs": 20,
+      "factoryPassing": true,
+      "syncPassing": true,
+      "repeatInBand": 16,
+      "dotPassing": true,
+      "replayMedian": 0.42012017967681603,
+      "replayInBand": 66
+    },
+    "Spend100": {
+      "players": {
+        "1": {
+          "firstSyncDay": 21.010416666666668,
+          "repeatSyncDays": {
+            "n": 8,
+            "p10": 6.75,
+            "median": 7.0,
+            "p90": 9.616666666666667,
+            "min": 6.166666666666667,
+            "max": 10.666666666666666
+          }
+        },
+        "2": {
+          "firstSyncDay": 21.010416666666668,
+          "repeatSyncDays": {
+            "n": 10,
+            "p10": 6.166666666666666,
+            "median": 6.833333333333332,
+            "p90": 7.0,
+            "min": 6.166666666666667,
+            "max": 7.0
+          }
+        }
+      },
+      "stages": {
+        "early": {
+          "n": 8,
+          "p10": 55.77,
+          "median": 72.07833333333333,
+          "p90": 88.53333333333332,
+          "min": 55.11666666666667,
+          "max": 98.33333333333333
+        },
+        "middle": {
+          "n": 16,
+          "p10": 85.525,
+          "median": 102.45,
+          "p90": 104.65,
+          "min": 84.0,
+          "max": 104.65
+        },
+        "late": {
+          "n": 62,
+          "p10": 114.865,
+          "median": 129.14166666666665,
+          "p90": 133.68833333333333,
+          "min": 104.65,
+          "max": 134.55
+        }
+      },
+      "dotCounts": {
+        "1": 86,
+        "0": 22
+      },
+      "dotMinutes": {
+        "n": 86,
+        "p10": 80.51666666666667,
+        "median": 114.03049999999999,
+        "p90": 123.33333333333331,
+        "min": 55.05,
+        "max": 133.3
+      },
+      "unexpectedDotAfterPrestige": 0,
+      "repeatSyncDays": {
+        "n": 18,
+        "p10": 6.166666666666668,
+        "median": 7.0,
+        "p90": 8.466666666666667,
+        "min": 6.166666666666667,
+        "max": 10.666666666666666
+      },
+      "advancing": 84,
+      "pairs": 84,
+      "bigWallCrossings": 19,
+      "bigWallPairs": 19,
+      "factoryPassing": true,
+      "syncPassing": true,
+      "repeatInBand": 15,
+      "dotPassing": true,
+      "replayMedian": 0.4202315869850765,
+      "replayInBand": 73
+    },
+    "Spend30": {
+      "players": {
+        "1": {
+          "firstSyncDay": 21.010416666666668,
+          "repeatSyncDays": {
+            "n": 10,
+            "p10": 6.166666666666666,
+            "median": 6.75,
+            "p90": 7.0,
+            "min": 6.166666666666667,
+            "max": 7.0
+          }
+        },
+        "2": {
+          "firstSyncDay": 21.34375,
+          "repeatSyncDays": {
+            "n": 10,
+            "p10": 6.166666666666666,
+            "median": 7.0,
+            "p90": 7.0,
+            "min": 6.166666666666667,
+            "max": 7.0
+          }
+        }
+      },
+      "stages": {
+        "early": {
+          "n": 8,
+          "p10": 56.23333333333334,
+          "median": 77.05,
+          "p90": 98.65833333333332,
+          "min": 56.0,
+          "max": 98.95
+        },
+        "middle": {
+          "n": 16,
+          "p10": 86.45,
+          "median": 99.775,
+          "p90": 107.58333333333331,
+          "min": 85.05,
+          "max": 114.75
+        },
+        "late": {
+          "n": 62,
+          "p10": 113.135,
+          "median": 128.51666666666665,
+          "p90": 134.53000000000003,
+          "min": 112.2,
+          "max": 134.55
+        }
+      },
+      "dotCounts": {
+        "1": 86,
+        "0": 24
+      },
+      "dotMinutes": {
+        "n": 86,
+        "p10": 83.8,
+        "median": 114.07208333333334,
+        "p90": 123.02758333333333,
+        "min": 54.333333333333336,
+        "max": 124.48333333333333
+      },
+      "unexpectedDotAfterPrestige": 0,
+      "repeatSyncDays": {
+        "n": 20,
+        "p10": 6.166666666666666,
+        "median": 6.916666666666666,
+        "p90": 7.0,
+        "min": 6.166666666666667,
+        "max": 7.0
+      },
+      "advancing": 84,
+      "pairs": 84,
+      "bigWallCrossings": 20,
+      "bigWallPairs": 20,
+      "factoryPassing": true,
+      "syncPassing": true,
+      "repeatInBand": 20,
+      "dotPassing": true,
+      "replayMedian": 0.4202016060066856,
+      "replayInBand": 69
+    }
+  }
+}

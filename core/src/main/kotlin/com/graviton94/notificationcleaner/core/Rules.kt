@@ -198,7 +198,17 @@ data class RuleSet(
     val wallWindowMinutes: Int = 20,
     val wallMinWindows: Int = 3,
     val shallowWallRatioPermille: Int = 350,
+    val v3WallWindowMinutes: Int = 12,
+    val v3WallStartMinutes: Int = 44,
+    val v3WallExtensionMinutes: Int = 94,
+    val v3WallRampResets: Int = 7,
+    val v3ShallowWallRatioPermille: Int = 450,
+    val v3OpeningManualPermille: Int = 2_500,
     val syncMinResets: Int = 3,
+    val v3FirstSyncLevel: Int = 58,
+    val v3FirstSyncMinDays: Int = 21,
+    val v3RepeatSyncMinDays: Int = 3,
+    val v3SyncYieldImprovementPermille: Int = 700,
     val syncFileImprovementPermille: Int = 500,
     val syncLevelImprovement: Int = 3,
     val replayTimePermille: Int = 420,
@@ -565,6 +575,10 @@ data class RuleSet(
     companion object {
         /** Legacy API projection and transition to wide arithmetic. */
         const val FILE_LIMIT: Long = 100_000_000_000_000_000L
+
+        /** Main game's verified growth rules. Bare RuleSet() retains the v2 comparison. */
+        fun live() = RuleSet(progressionV3 = true, v3ShopPowerSyncRampPermille = 6_000,
+            v3GrowthUnlockLevel = 100, v3AppCurve = true, v3ManualOverflowPermille = 3)
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()

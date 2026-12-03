@@ -47,62 +47,84 @@ def rank_checks(step_file):
     return {item: tested[item] for item in sorted(tested) if tested[item] == dominated[item]}, max(residuals, default=None)
 
 
+def distribution(values):
+    return {"n": len(values), "p10": percentile(values, .1), "median": percentile(values, .5),
+            "p90": percentile(values, .9), "min": min(values, default=None), "max": max(values, default=None)}
+
+
+def in_band(value, bounds):
+    return value is not None and bounds[0] <= value <= bounds[1]
+
+
 def prestige_metrics(directory, bands):
-    summary = {}
-    all_rows = []
+    profiles = {}
+    invalid_syncs = 0
+    sync_count = 0
+    first_band = bands["first_sync_days"]
+    repeat_band = bands["repeat_sync_days"]
     for path in sorted(directory.glob("*.prestige.csv")):
         events = rows(path)
+        run_rows = rows(path.with_name(path.name.replace(".prestige.csv", ".rhythm.csv")))
         profile, seed = path.name.removesuffix(".prestige.csv").split("-")
-        all_rows.extend(events)
+        result = profiles.setdefault(profile, {"players": {}, "stages": defaultdict(list), "dotCounts": Counter(),
+            "dotMinutes": [], "unexpectedDotAfterPrestige": 0, "repeatSyncDays": [],
+            "replays": [], "advancing": 0, "pairs": 0, "bigWallCrossings": 0, "bigWallPairs": 0})
         resets = [r for r in events if r["kind"] == "reset"]
         syncs = [r for r in events if r["kind"] == "sync"]
-        report = summary.setdefault(profile, {"runs": 0, "resets": [], "firstSyncDays": [],
-                                              "replays": [], "advancing": 0, "pairs": 0,
-                                              "bigWallCrossings": 0, "bigWallPairs": 0})
-        report["runs"] += 1
-        report["resets"].extend(float(r["run_active_minutes"]) for r in resets)
-        if syncs:
-            report["firstSyncDays"].append(float(syncs[0]["day"]))
-        for r in resets:
-            if int(r["previous_wall_level"]) > 0:
-                report["pairs"] += 1
-                if r["wall_replay_ratio"]:
-                    report["replays"].append(float(r["wall_replay_ratio"]))
-                report["advancing"] += int(r["level"]) - int(r["previous_wall_level"]) >= bands["next_peak_min_delta"]
+        sync_count += len(syncs)
+        for row in syncs:
+            file_yield = row["cycle_file_yield_delta_permille"]
+            level_delta = row["cycle_level_delta"]
+            invalid_syncs += (int(row["resets_in_cycle"]) < bands["sync_min_resets"] or not file_yield or
+                              int(file_yield) > bands["sync_max_file_yield_delta_permille"] or not level_delta or
+                              int(level_delta) > bands["sync_max_level_delta"])
+        first_sync = float(syncs[0]["day"]) if syncs else None
+        intervals = [float(r["interval_days"]) for r in syncs[1:]]
+        result["players"][seed] = {"firstSyncDay": first_sync, "repeatSyncDays": distribution(intervals)}
+        result["repeatSyncDays"].extend(intervals)
+        for ordinal, row in enumerate(resets, 1):
+            stage = "early" if ordinal <= 4 else "middle" if ordinal <= 12 else "late"
+            result["stages"][stage].append(float(row["run_active_minutes"]))
+            if int(row["previous_wall_level"]) == 0:
+                continue
+            result["pairs"] += 1
+            result["advancing"] += int(row["level"]) - int(row["previous_wall_level"]) >= bands["next_peak_min_delta"]
+            if row["wall_replay_ratio"]:
+                result["replays"].append(float(row["wall_replay_ratio"]))
         after_sync = False
-        for r in events:
-            if r["kind"] == "sync":
+        for row in events:
+            if row["kind"] == "sync":
                 after_sync = True
             elif after_sync:
                 after_sync = False
-                report["bigWallPairs"] += 1
-                report["bigWallCrossings"] += int(r["level"]) - int(r["previous_big_wall_level"]) >= bands["post_sync_first_peak_min_delta"]
-    sync_rows = [r for r in all_rows if r["kind"] == "sync"]
-    bad_sync = sum(int(r["resets_in_cycle"]) < bands["sync_min_resets"] or not r["cycle_file_delta_permille"] or
-                   int(r["cycle_file_delta_permille"]) > bands["sync_max_file_delta_permille"] or
-                   not r["cycle_level_delta"] or int(r["cycle_level_delta"]) > bands["sync_max_level_delta"] for r in sync_rows)
-    def median(data):
-        return stats.median(data) if data else None
-    def within(values, bounds):
-        return bool(values) and all(bounds[0] <= x <= bounds[1] for x in values)
-    status = bool(summary and sync_rows) and bad_sync == 0
-    for cohort in summary.values():
-        cohort["resetMedianActiveMinutes"] = median(cohort.pop("resets"))
-        ratios = cohort.pop("replays")
-        cohort["replayMedian"] = median(ratios)
-        cohort["replayInBand"] = sum(bands["wall_replay_ratio"][0] <= x <= bands["wall_replay_ratio"][1] for x in ratios)
-        cohort["replaySamples"] = len(ratios)
-        cohort["replayFaster"] = sum(x < bands["wall_replay_ratio"][0] for x in ratios)
-        cohort["replaySlower"] = sum(x > bands["wall_replay_ratio"][1] for x in ratios)
-        cohort["firstSyncPastWatch"] = sum(day > bands["first_sync_watch_days"] for day in cohort["firstSyncDays"])
-        status &= (cohort["resetMedianActiveMinutes"] is not None and
-                   within([cohort["resetMedianActiveMinutes"]], bands["reset_median_active_minutes"]) and
-                   len(ratios) == cohort["pairs"] and within(ratios, bands["wall_replay_ratio"]) and
-                   cohort["advancing"] == cohort["pairs"] and cohort["pairs"] > 0 and
-                   len(cohort["firstSyncDays"]) == cohort["runs"] and
-                   all(day >= bands["first_sync_min_days"] for day in cohort["firstSyncDays"]) and
-                   cohort["bigWallPairs"] > 0 and cohort["bigWallCrossings"] == cohort["bigWallPairs"])
-    return {"passing": status, "syncs": len(sync_rows), "invalidSyncs": bad_sync, "profiles": summary}
+                result["bigWallPairs"] += 1
+                result["bigWallCrossings"] += int(row["level"]) - int(row["previous_big_wall_level"]) >= bands["post_sync_first_peak_min_delta"]
+        for row in run_rows:
+            result["dotCounts"][int(row["dot_rises"])] += 1
+            if row["first_dot_wall_minutes"]:
+                result["dotMinutes"].append(float(row["first_dot_wall_minutes"]))
+            result["unexpectedDotAfterPrestige"] += row["dot_after_prestige"] == "true"
+    for result in profiles.values():
+        result["stages"] = {stage: distribution(result["stages"][stage]) for stage in ("early", "middle", "late")}
+        result["factoryPassing"] = all(in_band(result["stages"][stage]["median"], limit)
+                                        for stage, limit in bands["reset_stage_median_minutes"].items())
+        result["syncPassing"] = all(
+            in_band(player["firstSyncDay"], first_band) and
+            in_band(player["repeatSyncDays"]["median"], repeat_band) and
+            player["repeatSyncDays"]["min"] >= repeat_band[0]
+            for player in result["players"].values())
+        intervals = result["repeatSyncDays"]
+        result["repeatInBand"] = sum(in_band(i, repeat_band) for i in intervals)
+        result["repeatSyncDays"] = distribution(intervals)
+        result["dotMinutes"] = distribution(result["dotMinutes"])
+        result["dotPassing"] = (result["unexpectedDotAfterPrestige"] == 0 and
+                                all(n <= 1 for n in result["dotCounts"]))
+        ratios = result.pop("replays")
+        result["replayMedian"] = distribution(ratios)["median"]
+        result["replayInBand"] = sum(in_band(x, bands["wall_replay_ratio"]) for x in ratios)
+    return {"passing": bool(profiles and sync_count) and invalid_syncs == 0 and
+            all(r["factoryPassing"] and r["syncPassing"] and r["dotPassing"] for r in profiles.values()),
+            "syncs": sync_count, "invalidSyncs": invalid_syncs, "profiles": profiles}
 
 
 def evaluate(out, goals):

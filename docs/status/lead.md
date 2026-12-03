@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- `1b99171` · 회차별 성장 둔화와 주간 동기화를 검증해 기본 게임에 v3 활성화 · 대표 10판 초반 70~84분, 후반 126~129분, 첫 동기화 21~25일, 반복 개인 중앙 6.75~7일. v2 16/16·역전과 동률 0/32, 코어 148/148. 운영 수입원 방어의 짝 비교 −0.54/+0.23자리 · 화면은 `snapshot().prestigeRhythm.resetSuggested`가 참일 때 초기화 타일과 메뉴에 빨간 점을 표시해 주세요. [검증 보고 §3~6](../balance/progression-v3-cadence.md) · [API 예시](../balance/api-changes.md#환생-리듬과-동기화-잠금)
+
 - 이 커밋 · 화면 브랜치 `9cfec18`까지 병합하고 성장률 기반 초기화 후보, 동기화 최소 3회 잠금, 벽 신호를 코어에 추가 · 코어 147/147, 기본 v2 화면 기준 16/16·과금 역전과 동률 0/32. v3 초기화 활동 중앙 72.22~73.80분, 큰 벽 통과 113/113. 수입 10배 충격 미달로 v3 비활성 · 화면은 `panel().syncMinResets`와 `snapshot().prestigeRhythm` 계약을 참고해 주세요. [검증 보고 §1~5](../balance/progression-v3-rhythm.md) · [API 예시](../balance/api-changes.md#환생-리듬과-동기화-잠금)
 
 - 이 커밋 · 같은 `34e2e52` APK에서 실제 Android WebView 프레임을 계측 · API 30 화면 간격 p95 기본 2,400.01ms(4표본·유리 금 미확인), 0.75배 1,649.99ms, 동작 줄이기 933.36ms. 동작 줄이기 큰 효과 0회, 저해상도에서는 큰 효과 유지. 라이트·다크 15분 터치 통과, 통합 구매 스모크는 덱 장착 단계 미통과 · 화면은 기본 폭발의 Canvas 그리기 부하와 저해상도의 큰 효과를 줄여 주세요. [계측·검증 보고](../balance/progression-v3-iteration2.md#3-android-테스트-apk와-프레임) · [테스트 APK](https://github.com/graviton94/donotdisturb/actions/runs/46885887798/artifacts/15608200193)
