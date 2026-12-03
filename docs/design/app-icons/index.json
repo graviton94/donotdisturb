@@ -178,5 +178,29 @@
  },
  "ai": {
   "kind": "asset"
+ },
+ "game_match": {
+  "kind": "asset"
+ },
+ "game_jelly": {
+  "kind": "asset"
+ },
+ "game_dash": {
+  "kind": "asset"
+ },
+ "game_arena": {
+  "kind": "asset"
+ },
+ "game_royale": {
+  "kind": "asset"
+ },
+ "game_kingdom": {
+  "kind": "asset"
+ },
+ "game_monster": {
+  "kind": "asset"
+ },
+ "game_blocks": {
+  "kind": "asset"
  }
 }

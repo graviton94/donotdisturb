@@ -11,7 +11,10 @@ from PIL import Image
 DIR = pathlib.Path(__file__).resolve().parents[2] / "docs/design/app-icons"
 SIZE, SAFE = 432, 0.66
 BG = {"papago": "#E9FBEF", "duo": "#FFFFFF", "reddit": "#FF4500", "robin": "#0B0B0B", "ai": "#000000",
-      "jobs": "#0D3880", "glints": "#FF5C35", "edit": "#000000", "travel": "#EAF5FE"}
+      "jobs": "#0D3880", "glints": "#FF5C35", "edit": "#000000", "travel": "#EAF5FE",
+      # game category (parodies, delivered 12-03)
+      "game_match": "#FFE24A", "game_jelly": "#8FD3FF", "game_dash": "#FF9A2E", "game_arena": "#2B2F7A",
+      "game_royale": "#1C2A44", "game_kingdom": "#E84A3A", "game_monster": "#FFFFFF", "game_blocks": "#FFFFFF"}
 # Delivered with a noisy semi-transparent halo: keep only near-opaque pixels, then soften one pixel.
 CLEAN = {"papago": 200}
 # Centre on the art's mass (the character's head) instead of its bounding box: antenna and props stick out.
