@@ -1,6 +1,6 @@
 # 마스코트 정본 설정 · 알리 (가칭)
 
-원본 컨셉: `concept-v0.png` (사용자 제공 12/3). 아래 정본은 그 인상(긴 웨이브 머리, 안테나 머리띠, 후드 재킷 + 세일러 리본, 플리츠 스커트, 알람시계 머리핀·가방 장식, 폰을 든 포즈)을 따르고, 색을 게임 팔레트(앰버 + 파랑 + 초록)로 바꾼다.
+원본 컨셉: `concept-v0.png` (사용자 제공 12/3). **현재 정본 시트: `model-sheet-v2.png`** (머리띠 없음, 양쪽 파란 리본 + 알람시계 장식). 아래 정본은 그 인상(긴 웨이브 머리, 안테나 머리띠, 후드 재킷 + 세일러 리본, 플리츠 스커트, 알람시계 머리핀·가방 장식, 폰을 든 포즈)을 따르고, 색을 게임 팔레트(앰버 + 파랑 + 초록)로 바꾼다.
 
 ## 바꾼 점 (컨셉 v0 → 정본)
 
@@ -21,8 +21,8 @@
 ```
 CHARACTER CANON — "Alli", the notification-helper mascot of a comedy phone game. Always follow this exactly.
 - Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.
-- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small side buns; long side locks; one blue ribbon (#3A7BFF) tied on the left bun.
-- Head: a white headband with two short antennae ending in round amber balls (#FFB000) and a tiny 3-bar signal icon on the band; an amber alarm-clock hairpin with a white face on the right side.
+- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.
+- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, no antennae.
 - Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.
 - Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.
 - Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.
@@ -44,7 +44,7 @@ Layout:
 - Middle: full-body TURNAROUND at normal proportions, same height and scale, feet on one baseline: front view, 3/4 view, side view, back view (backpack and hair fully readable from behind).
 - Right column top: the same character as a CHIBI (2.5 heads), front view and 3/4 view, same outfit and colours.
 - Bottom strip: 8 head-and-shoulders EXPRESSIONS in equal boxes: big happy smile, surprised (mouth open, startled by a phone buzz), sleepy yawning, pouting angry, teary crying, smug wink, panicking (sweat drops, phone flooded with notifications), sparkling excited (stars in eyes).
-- Right column bottom: PROPS drawn separately at large size: the phone (front and back), the amber alarm-clock hairpin, the bell emblem, the headphones, the antenna headband, one sneaker.
+- Right column bottom: PROPS drawn separately at large size: the phone (front and back), the amber alarm-clock hairpin, the bell emblem, the headphones, one ribbon-and-clock ornament, one sneaker.
 - A row of flat COLOUR SWATCH circles under the props using exactly the canon palette.
 
 Consistency rules: identical face, hair length and parting, outfit details and colours in every view; same line weight everywhere.
