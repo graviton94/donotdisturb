@@ -2,7 +2,7 @@
 
 ## 1. 기준과 표본
 
-화면 브랜치 `ccr-9efafd3c-bh5fdz`의 `5d74300`을 병합했다. 앱 제원은 같은 브랜치의 `docs/design/commission-game-apps.md`를, 효과 예산은 `docs/bible/15-unique-effects.md` §1~2를 따른다. 판 길이 기준과 이전 원자료는 `ccr-balance-port`의 `7a0f547`, `docs/balance/progression-v3-cadence.md` §3~5를 사용했다.
+코어·시뮬·원자료는 `ccr-balance-port`의 `0c19d80`에 있다. 화면 브랜치 `ccr-9efafd3c-bh5fdz`는 사용자 피드백 `5d74300`을 포함해 `020421b`까지 병합했다. 앱 제원은 화면 브랜치 `5d74300`의 `docs/design/commission-game-apps.md` 첫 표를, 효과 예산은 같은 기준의 `docs/bible/15-unique-effects.md` §1~2를 따른다. 판 길이 기준과 이전 원자료는 `ccr-balance-port`의 `7a0f547`, `docs/balance/progression-v3-cadence.md` §3~5를 사용했다.
 
 ## 2. 초기화 빨간 점
 
