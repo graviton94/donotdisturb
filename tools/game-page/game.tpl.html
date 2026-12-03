@@ -622,6 +622,8 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 .cbest{font:800 24px/1.2 var(--font)!important;display:block;margin-top:4px}
 .keys{display:flex;gap:6px;margin:6px 0 4px}.key{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--m-on-surface) 10%,transparent);position:relative}
 .key.on{background:linear-gradient(135deg,#FFE27A,#FFB300);box-shadow:0 3px 10px rgba(255,179,0,.4)}.key.on::after{content:"";position:absolute;top:8px;right:8px;bottom:8px;left:8px;border-radius:50%;background:#3A2400;opacity:.5}
+body.chal-free #stage-energy,body.chal-free #stage-buffs{display:none!important}
+#chal-deck{position:fixed;z-index:39;left:50%;transform:translateX(-50%);top:calc(var(--inset-top,0px) + 92px);display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:16px;background:#1A1028D9;color:#fff;font:700 11px/1 var(--font);white-space:nowrap;box-shadow:0 4px 12px #0005}#chal-deck span,#chal-deck em{flex:none;white-space:nowrap}#chal-deck i{flex:none;width:24px;height:24px;border-radius:6px;overflow:hidden;display:block}#chal-deck i>*{width:24px;height:24px}#chal-deck em{font-style:normal;color:#7CF29C;margin-left:4px}
 #chud{position:fixed;left:10px;top:calc(var(--inset-top,0px) + 3px);white-space:nowrap;z-index:40;display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:18px;font-family:var(--font);color:#fff;
  background:linear-gradient(135deg,rgba(139,92,246,.92),rgba(59,130,246,.9));box-shadow:0 8px 24px rgba(60,40,160,.45),inset 0 1px 0 rgba(255,255,255,.3);transform:translate(0,-90px);transition:transform .4s var(--ease-out)}
 #chud.on{transform:none}#chud .lb{font:600 12px/1 var(--font);opacity:.85}#chud b{font:800 18px/1 var(--font);font-variant-numeric:tabular-nums}
@@ -1029,6 +1031,8 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #sheet-guide #ftue-next,#shade-guide #ftue-next{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:100%;z-index:auto}
 #progress-notice{position:fixed;z-index:65;left:10%;right:10%;top:18%;max-width:420px;margin:auto;padding:8px 12px;border-radius:16px;background:var(--m-s-low);color:var(--m-on-surface);border:1px solid var(--g-line);text-align:center;font:700 12px/1.35 var(--font);pointer-events:none;opacity:0;transform:translateY(-5px);transition:opacity .18s,transform .18s}
 #progress-notice.on{opacity:1;transform:none}
+#sheet .it .fxl{font:500 11.5px/1.3 var(--font);color:var(--m-on-sv);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fx-strip{position:fixed;z-index:66;left:50%;top:18%;transform:translateX(-50%);max-width:80%;padding:7px 16px;border-radius:16px;color:#fff;text-align:center;font:900 13px/1.3 var(--font);text-shadow:0 1px 0 #0006;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 4px 14px #0004}#fx-strip.on{opacity:1}
 #progress-notice.covered{visibility:hidden}
 #hud-detail,#acquisition{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:20px;visibility:hidden;z-index:84;opacity:0;pointer-events:none;background:#0c10205e;transition:opacity .18s}
 #hud-detail.on,#acquisition.on{visibility:visible;opacity:1;pointer-events:auto}
@@ -1106,7 +1110,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 <button id="stage-goal" hidden></button><button id="stage-footer" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><div id="stage-buffs" aria-live="polite"></div>
 <button id="ftue-next" hidden></button><div id="progress-notice" role="status"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
-<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sheet-guide"></div><div class="sheet-b" id="sheet-b"></div></div>
+<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sheet-guide"></div><div class="sheet-b" id="sheet-b"></div></div>
 <script>
 // ---------- i18n: every on-screen string is a key in tools/game-page/i18n/<lang>.json ----------
 // Code calls $t(<key>, ...args) with {0}{1}… placeholders; no display text lives in the code (build.py fails on Hangul literals
@@ -1842,21 +1846,48 @@ function drawFeverFx() {
     texAt('edge-glow', [255, 60, 40], W / 2, H / 2, W * 1.02, .3 + .35 * b, 0, 1, H / W);
   }
 }
-// a deck app's unique effect fired on this burst: a sticker tag over the row, "<app> effect" + its one-line rule (once per app per swipe)
+// a deck app's unique effect fired on this burst. First time per app: what the effect is (description tag).
+// After that: the RESULT, "<app> : <result>!" in the app's colour with a light burst, and the top capsule flicks through
+// every effect firing right now (it only has to feel busy, not be read).
 const fxShown = new Set(); let fxSwipe = -1;
 function effectTag(id, rowId) {
-  const key = 'fx_' + id, line = $t(key); if (line === key) return;   // short player-facing rule per app (i18n fx_<id>)
   if (fxSwipe !== swipes) { fxSwipe = swipes; fxShown.clear(); }
   if (fxShown.has(id)) return; fxShown.add(id);
-  const r = byId(rowId), cb = cv.getBoundingClientRect(), y = r ? r.y.x + 6 : 300;
-  const name = (P?.apps || []).find(a => a.id === id)?.name || (I18N.apps?.[id] || id);
-  const el = document.createElement('div'); el.className = 'fxtag';
+  const r = byId(rowId), y = r ? r.y.x + CH / 2 : 300;
+  const name = (P?.apps || []).find(a => a.id === id)?.name || (I18N.apps?.[id] || id), col = COLORS[id] || '#FFD66B';
+  const rk = 'fxr_' + id, res = $t(rk);
+  if (!localStorage.getItem('seen-fx-' + id)) {   // first sight: explain it once
+    const dk = 'fx_' + id, line = $t(dk); localStorage.setItem('seen-fx-' + id, '1');
+    if (line !== dk) return fxDescribe(name, line, y);
+  }
+  if (res === rk) return;
+  const nth = fxShown.size - 1;   // several effects in one swipe stack upward instead of on top of each other
+  pops.push({ x: 195 + (rnd() - .5) * 40, y: y - 6 - nth * 34, text: `${name} : ${res}`, t: 0, life: 1.15, rot: (rnd() - .5) * .12, size: fitSize(`${name} : ${res}`, 24), col0: ['#FFFFFF', col] });
+  if (!reduce) { tex('flare4', 195, y, 220, hex(col), .35, { grow: .5 }); tex('num-burst', 195, y, 160, hex(col), .3, { grow: .4 }); }
+  fxStrip(`${name} : ${res}`, col);
+}
+function fxDescribe(name, line, y) {
+  const cb = cv.getBoundingClientRect(), el = document.createElement('div'); el.className = 'fxtag';
   el.innerHTML = `<b>${name}</b><span>${line}</span>`;
-  el.style.left = (cb.left + cb.width / 2) + 'px'; el.style.top = (cb.top + y / H * cb.height) + 'px';
+  el.style.left = (cb.left + cb.width / 2) + 'px'; el.style.top = (cb.top + (y - 24) / H * cb.height) + 'px';
   document.body.appendChild(el);
   el.animate(reduce ? [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }] : [
     { transform: 'translate(-50%,-50%) scale(.6) rotate(-4deg)', opacity: 0 }, { transform: 'translate(-50%,-60%) scale(1.06) rotate(-2deg)', opacity: 1, offset: .12 },
-    { transform: 'translate(-50%,-70%) scale(1) rotate(-2deg)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-95%) scale(.96) rotate(-2deg)', opacity: 0 }], { duration: 1900, easing: 'ease-out' }).onfinish = () => el.remove();
+    { transform: 'translate(-50%,-70%) scale(1) rotate(-2deg)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-95%) scale(.96) rotate(-2deg)', opacity: 0 }], { duration: 2200, easing: 'ease-out' }).onfinish = () => el.remove();
+}
+// the capsule under the quick tiles flicks from effect to effect in each app's colour, then fades
+const fxQ = []; let fxTimer = 0;
+function fxStrip(text, col) {
+  fxQ.push([text, col]); if (fxQ.length > 8) fxQ.shift();
+  const el = $('fx-strip'); if (!el || fxTimer) return;
+  const step = () => {
+    const it = fxQ.shift();
+    if (!it) { el.classList.remove('on'); fxTimer = 0; return; }
+    el.textContent = it[0]; el.style.background = it[1]; el.classList.add('on');
+    if (!reduce) el.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 160 });
+    fxTimer = setTimeout(step, fxQ.length ? 170 : 650);
+  };
+  step();
 }
 function chainBolt(x0, y0, x1, y1, col, w = 1, life = .32) { spawn('BOLT', x0, y0, 0, 0, life, col, w, { tx: x1, ty: y1 }); }
 function pfxStep() {}
@@ -2143,7 +2174,7 @@ const decor = [
   { x: 40, y: 22, draw: c => { c.fillStyle = ink0(); c.font = `700 14px ${FB}`; c.textAlign = 'center'; c.fillText(clock(), 0, 5); } },
   { x: 40, y: 56, draw: c => { c.fillStyle = day ? '#3867F0' : ACC; rrc(c, -24, -11, 48, 22, 11); c.fill(); c.fillStyle = day ? '#FFFFFF' : '#1E1408'; c.font = `800 12px ${FB}`; c.textAlign = 'center'; c.fillText('Lv ' + (S ? S.level : 1), 0, 4); } },
   ...TILES.map((tl, i) => ({ x: tileX(i), y: TILEY, tile: true, draw: c => {
-    const on = tl.on(), a = plate.phase === 'idle' ? 1 : 0;
+    const on = tl.on(), a = plate.phase === 'idle' && !(chal && chal.free) ? 1 : 0;   // the challenge board has no battery, fever or deck controls
     if (a <= 0) return;
     c.globalAlpha = a;
     if (tl.key === 'fever' && S?.fever) drawFeverTile(c);
@@ -2515,7 +2546,12 @@ const EVENTS = {
       const d = e.d; if (d.phase !== 'ring') return;
       // the green button answers the spam call: a few seconds lost to a sales pitch, and the spam stays on the board
       if (x > 195 && y > ROW0 + d.y.x + 360) { d.phase = 'talk'; d.endT = e.t + 3.2; sfx.land(); buzz([60, 40, 60]); if (!reduce) shake = 4;
-        say($t('call_fooled'), 420, 52, '#FFFFFF', '#8A8A8A', 1.4); after(.5, () => say2($t('call_fooled_sub'), 480, 20)); return; }
+        say($t('call_fooled'), 420, 52, '#FFFFFF', '#8A8A8A', 1.4);
+        if (d.rowId) api('answerCall', { id: d.rowId }).then(o => { if (o.state) { applyState(o.state); reconcile(o.state); }
+          const lost = o.ok ? Math.round((o.gaugeLostBp || 0) / 100) : 0;
+          after(.5, () => say2(lost > 0 ? $t('call_fooled_fever', lost) : $t('call_fooled_sub'), 480, 20)); }).catch(() => after(.5, () => say2($t('call_fooled_sub'), 480, 20)));
+        else after(.5, () => say2($t('call_fooled_sub'), 480, 20));
+        return; }
       d.phase = 'blocked'; d.endT = e.t;
       const s = document.createElement('canvas'); s.width = (362 + 8) * dpr; s.height = (492 + 8) * dpr;
       const c = s.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, -10 * dpr, (4 - ROW0) * dpr); this.draw(c, ROW0, e.t);
@@ -3524,6 +3560,7 @@ const svg = d => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" st
 // ring covers its edge exactly (holes measured from img/bm/badge-frame-n.webp, see tools/game-page/build.py notes)
 const FRAME = {"1": {"cx": 0.4948, "cy": 0.4922, "s": 0.5348, "r": 0.1543}, "2": {"cx": 0.4974, "cy": 0.4922, "s": 0.5296, "r": 0.172}, "3": {"cx": 0.4948, "cy": 0.5312, "s": 0.5035, "r": 0.1187}, "4": {"cx": 0.4948, "cy": 0.5052, "s": 0.514, "r": 0.1543}, "5": {"cx": 0.4922, "cy": 0.5521, "s": 0.4775, "r": 0.1009}};
 const starsOf = id => (P && P.bm && (P.bm.premium.find(a => a.id === id) || {}).stars) || 0;
+const fxLine = id => { const k = 'fx_' + id, v = $t(k); return v === k ? '' : v; };   // one-line rule per app (shop, detail)
 const ico = (id, stars = starsOf(id)) => {
   const img = `<img src="icons/${id}.svg" alt="" decoding="async" loading="lazy" onerror="this.style.visibility='hidden'"`;
   if (!stars) return img + '>';
@@ -4411,8 +4448,8 @@ function renderSheet() {
       + list.map(a => {
         const lock = !a.owned && !a.open;
         const btn = a.owned ? `<span class="btn own">${$t('owned', ic('check'))}</span>` : lock ? `<button class="btn skin off" disabled>${$t('locked', ic('lock'))}</button>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${a.canBuy ? '' : 'disabled'}>${P$h(a.price, a.priceShort)}</button>`;
-        const caps = synCaps(a) + (lock ? `<span class="cap lockc">${a.minResets > P.resets ? $t('at_reset', a.minResets) : `Lv ${a.unlockLevel}`}</span>` : '');
-        return `<div class="it ${lock ? 'lock' : ''} ${a.tier >= 11 ? 'tc11' : a.tier >= 9 ? 'tc9' : ''}"><button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button><div class="t"><div class="l1"><b>${a.name}</b>${tierCap(a.tier)}</div><div class="caps">${caps}</div></div>${btn}</div>`;
+        const caps = synCaps(a) + (lock ? `<span class="cap lockc">${a.resetsRemaining > 0 ? $t('resets_left', a.resetsRemaining) : a.resetsRemaining == null && a.minResets > P.resets ? $t('at_reset', a.minResets) : `Lv ${a.unlockLevel}`}</span>` : '');
+        return `<div class="it ${lock ? 'lock' : ''} ${a.tier >= 11 ? 'tc11' : a.tier >= 9 ? 'tc9' : ''}"><button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button><div class="t"><div class="l1"><b>${a.name}</b>${tierCap(a.tier)}</div><div class="caps">${caps}</div>${fxLine(a.id) ? `<div class="fxl">${fxLine(a.id)}</div>` : ''}</div>${btn}</div>`;
       }).join('');
     b.querySelectorAll('[data-tier]').forEach(x => x.addEventListener('click', () => { shopTier = +x.dataset.tier; renderSheet(); }));
   } else if (sheetKind === 'up') {
@@ -4510,7 +4547,7 @@ function appDetail(id) {
   const el = $('appd');
   el.innerHTML = `<div class="card" role="dialog" aria-label="${a.name}"><button class="x" id="appd-x" aria-label="${$t('close')}">${svg('M6 6l12 12M18 6 6 18')}</button>
     <div class="hd"><div class="big">${ico(a.id)}</div><div><b>${a.name}</b><div class="caps"><span class="tier ${a.tier >= 6 ? 't6' : a.tier >= 4 ? 't4' : ''}">${$t('tier_2', a.tier)}</span><span class="cap">${a.region}</span><span class="cap">${a.cat}</span><span class="cap ${stat[1]}">${stat[0]}</span></div></div></div>
-    ${fx ? `<div class="fx"><span class="l">${$t('unique_effect')}</span><span class="ln w fit1">${fx[0]}</span><span class="ln t fit1">${fx[1]}</span>${fx[2] ? `<span class="ln n fit1">${fx[2]}</span>` : ''}</div>` : ''}
+    ${fxLine(id) ? `<div class="fx"><span class="l">${$t('unique_effect')}</span><span class="ln w fit1">${fxLine(id)}</span></div>` : fx ? `<div class="fx"><span class="l">${$t('unique_effect')}</span><span class="ln w fit1">${fx[0]}</span><span class="ln t fit1">${fx[1]}</span>${fx[2] ? `<span class="ln n fit1">${fx[2]}</span>` : ''}</div>` : ''}
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     ${msgs.length ? `<div class="l">${$t('app_notifications')}</div>${msgs.map(m => `<div class="msg">${ico(a.id, 0)}<span><b>${a.name}</b>${m}</span></div>`).join('')}` : ''}
     ${act ? `<div class="act">${act}</div>` : ''}</div>`;
@@ -5519,6 +5556,11 @@ async function startChallenge() {
     return;
   }
   closeAll(); chal = { ends: Date.now() + Math.max(0, o.endsAt - (o.state.now || Date.now())), auto: autoOn, ranked, points: 0 }; autoOn = false;
+  const cd = o.state.challenge;   // dedicated board: fixed deck of the day, unlimited swipes, main game untouched
+  chal.free = !!cd?.batteryUnlimited; document.body.classList.toggle('chal-free', chal.free);
+  if (cd?.deck?.length) { const strip = document.createElement('div'); strip.id = 'chal-deck';
+    strip.innerHTML = `<span>${$t('chal_today_deck')}</span>${cd.deck.map(a => `<i title="${a.name}">${ico(a.id, 0)}</i>`).join('')}${chal.free ? `<em>${$t('chal_free_swipes')}</em>` : ''}`;
+    document.body.appendChild(strip); }
   applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state);
   $('chud').classList.add('on'); phone('ui.levelup', .4);
   chal.timer = setInterval(() => {
@@ -5538,7 +5580,7 @@ async function endChallenge() {
   if (!chal || chal.ending || boardBusy) return;
   chal.ending = true; clearInterval(chal.timer);
   const mode = chal; const o = await api('challengeEnd');
-  autoOn = mode.auto; chal = null; $('chud').classList.remove('on', 'hurry');
+  autoOn = mode.auto; chal = null; $('chud').classList.remove('on', 'hurry'); document.body.classList.remove('chal-free'); $('chal-deck')?.remove();
   if (o.state) { applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state); }
   if (!o.ok) {  // say why instead of dropping the player on the board
     const el = $('chres');
