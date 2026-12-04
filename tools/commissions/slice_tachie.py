@@ -31,8 +31,32 @@ def clean(cell):
     a[..., 3] = al
     return Image.fromarray(a)
 
+# cuts where the generator left an opaque white puff that is not part of the drawing: (x0, y0, x1, y1) on the 512x1024 cut
+HAZE = {"f32": (350, 255, 485, 385),   # smoke puff between the flying phone and the open hand
+        "f35": (140, 5, 275, 70)}      # glow fill inside the dizzy halo above her head
+
+def dehaze(img, box):
+    """Inside box, removes near-white, colourless areas that touch the transparent background. Line art separates
+    the real white parts (phone screen, hair, sleeves) from the background, so they never touch it and stay."""
+    a = np.asarray(img).copy()
+    x0, y0, x1, y1 = box
+    rgb = a[y0:y1, x0:x1, :3].astype(int); al = a[y0:y1, x0:x1, 3]
+    spread = rgb.max(axis=2) - rgb.min(axis=2)   # skin and hair are warm (wide spread); the puff is neutral grey-white
+    white = (rgb.min(axis=2) > 205) & (spread < 14) & (al > 0)
+    lab, n = ndimage.label(white)
+    bg = ndimage.binary_dilation(al < 20, iterations=6)   # the puff fades out over a few px of greyer, thinner pixels
+    drop = np.zeros_like(white)
+    for i in range(1, n + 1):
+        c = lab == i
+        if (c & bg).any(): drop |= c
+    drop = ndimage.binary_dilation(drop, iterations=5) & ((rgb.min(axis=2) > 150) & (spread < 14) | (al < 200))   # take the soft rim too
+    al[drop] = 0
+    a[y0:y1, x0:x1, 3] = al
+    return Image.fromarray(a)
+
 def save(img, cid):
     img = img.resize((W, H), Image.LANCZOS)
+    if cid in HAZE: img = dehaze(img, HAZE[cid])
     img.save(OUT / f"{cid}.webp", quality=92)
     a = np.asarray(img).copy()
     cut = int(H * CALF); fade = int(H * 0.05)
