@@ -1,5 +1,10 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/4 꾸미기 복장 반입 · 배경 재발주 · 검수 추가
+- 복장 4종 원본 `docs/design/cosmetics/outfit/alli_outfit_*.png`, 전신·종아리 컷 `outfit/f/<k>_title|talk(.webp, -calf.webp)` (`slice_tachie.py --up`), SD 12컷 `docs/design/ui-assets/cos-outfit-sd/` → `outfit/sd/*.webp` 480. 게임 연결은 주도 세션 몫(카탈로그 판매 등록 전).
+- 타이틀 배경 4장은 블록 스케치 참고 이미지 때문에 결과가 나빠 참고 없이 설명·화풍만으로 재발주. 복장 참고 이미지(자세·크기)는 유지.
+- 검수 추가(사용자 지적): 온보딩 강조 단계에서 전신 일러스트가 대화 상자 왼쪽 안에 작게 끼어 이름표를 가림 / 옛 타이틀(키아트·TAP TO START)이 게임 위에 반투명으로 남는 장면 있음(`?notitle&novn&onb=next`).
+
 ## 12/4 lead 978883c 검수 (온보딩 v3 · 한 줄 버튼)
 - 통과: onbtest, vntest, pacetest, lvtest, cttest, ftuetest. 360×800 한국어 단계별 캡처로 인사 → HUD 3장 → 판 → 다음 행동 → 도크 5장 → 강조 줄 밀기 → 칭찬 → 전환 → 60초 뒤 레벨업 카드 → 첫 해금 → 마무리까지 끊김 없이 이어지는 것 확인.
 - 실패: paneltest. 다음 행동 버튼이 판 위 y≈160~200에 상시 떠 있어 거기서 시작한 아래로 끌기가 알림창을 열지 못함(68143b8에서는 같은 동작이 열림).

@@ -73,16 +73,16 @@ def outline(img, px, S=2):
     w = Image.new("RGBA", img.size, (255, 255, 255, 255)); w.putalpha(m); w.alpha_composite(img)
     return w
 
-def save(img, cid):
+def save(img, cid, out=OUT):
     img = img.resize((W, H), Image.LANCZOS)
     if cid in HAZE: img = dehaze(img, HAZE[cid])
     img = outline(img, round(OUTLINE.get(cid, 3) * K))
-    img.save(OUT / f"{cid}.webp", quality=90)
+    img.save(out / f"{cid}.webp", quality=90)
     a = np.asarray(img).copy()
     cut = int(H * CALF); fade = int(H * 0.05)
     ramp = np.linspace(1, 0, fade)[:, None]
     a = a[:cut]; a[cut - fade:, :, 3] = (a[cut - fade:, :, 3] * ramp).astype(np.uint8)
-    Image.fromarray(a).save(OUT / f"{cid}-calf.webp", quality=90)
+    Image.fromarray(a).save(out / f"{cid}-calf.webp", quality=90)
 
 def cell(cid, raw):
     return Image.open(UP / f"up_{cid}.png").convert("RGBA") if UP and (UP / f"up_{cid}.png").exists() else raw
@@ -99,6 +99,14 @@ for n, (cols, rows) in GRID.items():
         r, c = divmod(i, cols)
         c = s.crop((round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch)))
         save(clean(cell(f"f{n}{i + 1}", c)), f"f{n}{i + 1}")
+# cosmetics outfit skins (12/4): docs/design/cosmetics/outfit/alli_outfit_<k>.png, 2 cells (title wave, talk pose)
+COS = ROOT / "docs/design/cosmetics/outfit"; COS_OUT = COS / "f"; COS_OUT.mkdir(parents=True, exist_ok=True)
+for src in sorted(COS.glob("alli_outfit_*.png")):
+    k = src.stem[len("alli_outfit_"):]
+    s = Image.open(src).convert("RGBA"); cw = s.width / 2
+    for i, pose in enumerate(("title", "talk")):
+        cid = f"{k}_{pose}"
+        save(clean(cell(cid, s.crop((round(i * cw), 0, round((i + 1) * cw), s.height)))), cid, COS_OUT)
 # contact sheet of the dialogue crops
 tiles = [Image.open(p) for p in sorted(OUT.glob("*-calf.webp"))]
 tw, th = 128, int(128 * H * CALF / W)
