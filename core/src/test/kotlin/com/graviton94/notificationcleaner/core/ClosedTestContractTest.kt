@@ -101,6 +101,30 @@ class ClosedTestContractTest {
         assertFalse("action" in claimed)
     }
 
+    @Test fun sceneDeliverySeparatesFullScenesSdLinesAndExistingGuideSteps() {
+        val season = java.time.LocalDate.of(2026, 12, 7).toEpochDay() * DAY_MS
+        val session = WebSession(engine, engine.newGame(season, 5), season)
+        fun signal(reply: JsonObject, key: String) = reply.getValue("alliScenes").jsonArray.map { it.jsonObject }
+            .single { it.getValue("key").jsonPrimitive.content == key }
+        val full = signal(parse(session.snapshot(season)), "alli_season_start")
+        assertEquals("full", full.getValue("tier").jsonPrimitive.content)
+        assertNull(full["mergeInto"])
+        val hint = assertNotNull(engine.tutorialTarget(session.state, season))
+        val first = parse(session.swipe(hint, season + 1))
+        val merged = signal(first, "alli_tutorial_swipe")
+        assertEquals("merged", merged.getValue("tier").jsonPrimitive.content)
+        assertEquals("ftue:swipe", merged.getValue("mergeInto").jsonPrimitive.content)
+        val paid = parse(session.buyData("data_100", "test-receipt", season + 2))
+        assertTrue(paid.getValue("ok").jsonPrimitive.boolean)
+        val sd = signal(parse(session.snapshot(season + 3)), "alli_purchase_thanks")
+        assertEquals("sd", sd.getValue("tier").jsonPrimitive.content)
+        assertEquals("d05", sd.getValue("art").jsonPrimitive.content)
+        assertEquals("alli_purchase_thanks", sd.getValue("id").jsonPrimitive.content)
+        val restored = WebSession(engine, SaveCodec.decode(session.save()), season + 4)
+        assertTrue(parse(restored.snapshot(season + 4)).keys().isEmpty())
+        assertEquals(47, AlliSceneDelivery.keys.size)
+    }
+
     @Test fun openingOfferCountsUnclaimedCheckpointsAcrossSaveAndBothClaimPaths() {
         val session = WebSession(engine, now = now)
         repeat(9) { session.swipe(session.state.rows.first().id, now + it * 1_000) }

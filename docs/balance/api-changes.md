@@ -759,3 +759,17 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 기본 타이틀은 낮 화면이다. 예시 ID는 정식 판매 목록에 올리기 전까지 샘플 저장에서만 쓴다. [슬롯·가격 제안](cosmetic-expansion-slots.md)
+
+### 알리 대화 표시 등급
+
+`alliScenes[]`가 `tier`를 내보낸다. ID·대사 키·수령 기록은 같은 기준을 쓴다.
+
+```json
+{"alliScenes":[
+  {"id":"alli_unlock_fever","key":"alli_unlock_fever","tier":"full"},
+  {"id":"alli_unlock_deck","key":"alli_unlock_deck","tier":"sd","art":"a04"},
+  {"id":"alli_unlock_pro","key":"alli_unlock_pro","tier":"merged","mergeInto":"level_up:unlocks"}
+]}
+```
+
+전신만 기존 `vnQ`에 넣는다. SD는 같은 키의 한 줄과 `art` 스티커로 처리하고, 합침은 `mergeInto`의 기존 화면이나 장면을 사용한다. 기기에 보관된 이전 대기열도 전신 키만 남기도록 정리한다. [47개 분류와 회귀 표](alli-scene-triggers.md#4-표시-분류)

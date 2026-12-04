@@ -22,6 +22,7 @@ private data class Arrival(
     val time: Long,
     val method: String,
     val scene: String? = null,
+    val tier: String? = null,
     val from: Int = 0,
     val to: Int = 0,
     val unlocks: List<String> = emptyList(),
@@ -38,7 +39,10 @@ private class PendingLevel(level: Arrival) {
     val unlocks = level.unlocks.toMutableSet()
     private var qualifiesAt: Long? = null
 
-    fun big(open: Boolean) = to / 5 > from / 5 || (!open && unlocks.isNotEmpty())
+    var bannered = false
+
+    fun big(open: Boolean) = if (open) listOf(5, 10, 15).any { from < it && to >= it }
+        else to / 5 > from / 5 || unlocks.isNotEmpty()
 
     fun updated(now: Long, open: Boolean) {
         if (qualifiesAt == null && big(open)) qualifiesAt = now
@@ -52,8 +56,8 @@ private class PendingLevel(level: Arrival) {
     fun waitMs(now: Long, guideDoneAt: Long = 0L) = now - maxOf(requireNotNull(qualifiesAt), guideDoneAt)
 }
 
-/** Replays the 6be9650 queue on the input-ready clock. Modal reading time is outside that clock. */
-private fun paceOpening(arrivals: List<Arrival>, guideDoneAt: Long, deferredGap: Long = SHARED_GAP_MS): PaceResult {
+/** Replays the c3071f9 queue on the input-ready clock. Modal reading time is outside that clock. */
+private fun paceOpening(arrivals: List<Arrival>, guideDoneAt: Long, routeTiers: Boolean): PaceResult {
     val shown = mutableListOf<Display>()
     val scenes = mutableListOf<Arrival>()
     var pending: PendingLevel? = null
@@ -77,13 +81,15 @@ private fun paceOpening(arrivals: List<Arrival>, guideDoneAt: Long, deferredGap:
             frozenAtWindow = true
             deferred = scenes.mapNotNull(Arrival::scene).toSet()
             remaining = deferred
+            if (remaining.isEmpty()) drainAt = now
         }
         while (arrivals.getOrNull(index)?.time == now) {
             val entry = arrivals[index++]
             if (entry.scene == null) {
                 pending = pending?.apply { merge(entry) } ?: PendingLevel(entry)
                 pending.updated(now, open)
-            } else if (!entry.scene.startsWith("alli_tutorial_") || entry.scene == "alli_tutorial_done") {
+            } else if ((!routeTiers || entry.tier == "full") &&
+                (!entry.scene.startsWith("alli_tutorial_") || entry.scene == "alli_tutorial_done")) {
                 scenes += entry
             }
             if (nextPump == Long.MAX_VALUE && (pending != null || scenes.isNotEmpty())) nextPump = now + PUMP_MS
@@ -106,12 +112,14 @@ private fun paceOpening(arrivals: List<Arrival>, guideDoneAt: Long, deferredGap:
                 shown += Display(now, "level_screen", "${level.from}->${level.to}", level.waitMs(now), level.waitMs(now, guideDoneAt))
                 pending = null
                 lastFull = now
+            } else if (!level.bannered && SHARED_GAP_MS - (now - lastFull) > 30_000) {
+                level.bannered = true
+                shown += Display(now, "early_banner", "${level.from}->${level.to}")
             }
         } else if (paceOk && scenes.isNotEmpty() && (!open || openingScenesShown < 3)) {
             val preferred = if (open) scenes.indexOfFirst { it.scene in openingScenes } else -1
             val pick = preferred.coerceAtLeast(0)
             val key = requireNotNull(scenes[pick].scene)
-            if (key in remaining && now - lastFull < deferredGap) continue
             scenes.removeAt(pick)
             shown += Display(now, "scene", key)
             if (open) openingScenesShown++
@@ -139,7 +147,8 @@ private class OpeningPresentationRun(private val payer: Payer, private val seed:
             val scene = value.jsonObject
             val id = scene.getValue("id").jsonPrimitive.content
             val key = scene.getValue("key").jsonPrimitive.content
-            if (scenes.add(id)) points += Arrival(readyMs, method, scene = key)
+            if (scenes.add(id)) points += Arrival(readyMs, method, scene = key,
+                tier = scene["tier"]?.jsonPrimitive?.content ?: "full")
         }
         json["levelUp"]?.jsonObject?.let { level ->
             val from = level.getValue("from").jsonPrimitive.int
@@ -223,13 +232,17 @@ fun openingPresentation(out: File, seeds: Int) {
     val displayRows = mutableListOf<List<Any?>>()
     for ((case, arrivals) in results) {
         val (plan, payer, seed) = case
-        for ((policy, gap) in listOf("screen" to SHARED_GAP_MS, "defer120" to 2 * SHARED_GAP_MS)) {
-            val result = paceOpening(arrivals, guideDoneAt = 60_000L, deferredGap = gap)
-            val visible = result.displays.filter { it.kind != "banner" }
+        for ((policy, routeTiers) in listOf("classified" to true, "all_full" to false)) {
+            val result = paceOpening(arrivals, guideDoneAt = 60_000L, routeTiers = routeTiers)
+            val visible = result.displays.filter { it.kind == "scene" || it.kind == "level_screen" }
             val gaps = visible.zipWithNext { a, b -> b.time - a.time }
             check(gaps.all { it >= SHARED_GAP_MS })
             val first = visible.filter { it.time < OPENING_LIMIT_MS }
             check(first.count { it.kind == "scene" } <= 3)
+            if (routeTiers) {
+                check(visible.count { it.kind == "scene" } <= 8)
+                check(requireNotNull(result.drainAt) <= OPENING_LIMIT_MS * 2)
+            }
             summaries += listOf(plan, payer.name, seed, policy, first.count { it.kind == "scene" }, first.count { it.kind == "level_screen" },
                 visible.count { it.kind == "scene" }, visible.count { it.kind == "level_screen" },
                 result.deferred, result.drainAt, gaps.minOrNull())

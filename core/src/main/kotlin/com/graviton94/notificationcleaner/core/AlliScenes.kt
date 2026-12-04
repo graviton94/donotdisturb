@@ -95,6 +95,7 @@ internal class AlliScenes(private val engine: Engine) {
     private fun signal(key: String, id: String, detail: String?) = buildJsonObject {
         put("key", key)
         put("id", id)
+        AlliSceneDelivery.putIn(this, key)
         detail?.let { put("detail", it) }
     }
 
