@@ -19,4 +19,14 @@ for r in range(4):
     for c, g in enumerate(('a01', 'g11', 'g12')):
         im = Image.open(SD / f'{g}.webp').convert('RGBA').resize((448, 448), Image.LANCZOS); sh.alpha_composite(im, (c * 512 + 32, r * 512 + 32))
 sh.convert('RGB').save(OUT / 'outfit_sd.png')
+
+# title pose v2 (12/4): each outfit gets its own title pose. Left half = this outfit as delivered (clothes to keep),
+# right half = the pose to copy, drawn in the default outfit.
+POSE2 = {'winter_knit': 'f22', 'winter_post': 'f51', 'thaw_commute': 'f46', 'raincoat': 'f21'}
+COS_F = R / 'docs/design/cosmetics/outfit/f'
+for k, fid in POSE2.items():
+    sh = Image.new('RGBA', (1024, 1024), MAG + (255,))
+    sh.alpha_composite(Image.open(COS_F / f'{k}_title.webp').convert('RGBA').resize((512, 1024), Image.LANCZOS), (0, 0))
+    sh.alpha_composite(cell(fid), (512, 0))
+    sh.convert('RGB').save(OUT / f'pose2_{k}.png')
 print('ok', sorted(p.name for p in OUT.iterdir()))
