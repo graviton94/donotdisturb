@@ -7,49 +7,75 @@
 <link rel="stylesheet" href="fonts/black-han-sans/index.css">
 <link rel="stylesheet" href="fonts/pretendard/index.css">
 <style>
-/* ---- boot: loading (real progress) → title (tap to start). Art: img/title/* (commission), code fallbacks until delivered ---- */
-#boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#fff;font-family:"Pretendard",system-ui,sans-serif;
- background:radial-gradient(120% 80% at 50% 10%,#FF8A2A 0%,#C2410C 30%,#3B1406 70%,#140806 100%);transition:opacity .45s ease}
-#boot.gone{opacity:0;pointer-events:none}
-#boot .bg,#boot .stk,#boot .mascot,#boot .logo img{transition:opacity .4s ease}
-#boot.art:not(.ready) .bg,#boot.art:not(.ready) .stk,#boot.art:not(.ready) .mascot,#boot.art:not(.ready) .logo img{opacity:0}
-#boot .bg{position:absolute;top:0;right:0;bottom:0;left:0;background:center/cover no-repeat}
-#boot .rays{position:absolute;left:50%;top:34%;width:1400px;height:1400px;margin:-700px 0 0 -700px;background:repeating-conic-gradient(from 0deg,rgba(255,240,200,.12) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 75%);mask:radial-gradient(closest-side,#000 15%,transparent 75%);animation:bootspin 30s linear infinite}
-#boot .pills{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
-#boot .pill{position:absolute;display:flex;align-items:center;gap:8px;padding:9px 13px 9px 9px;border-radius:16px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);font:700 12px/1.2 "Pretendard";color:#fff;white-space:nowrap;animation:bootfloat 7s ease-in-out infinite}
-#boot .pill i{width:22px;height:22px;border-radius:7px;flex:none}
-#boot .logo{position:relative;z-index:2;text-align:center;transform:translateY(-6vh)}
-#boot .logo img{width:min(86vw,520px);height:auto;display:block;filter:drop-shadow(0 10px 0 rgba(40,12,2,.55))}
-#boot .logo .lt{font:400 clamp(56px,16vw,92px)/.95 "Black Han Sans","Pretendard",sans-serif;color:#FFE34D;-webkit-text-stroke:9px #2A0F04;paint-order:stroke fill;text-shadow:0 10px 0 #2A0F04;letter-spacing:-.01em}
-#boot .logo .ls{margin-top:14px;font:800 15px/1.2 "Pretendard";letter-spacing:.18em;text-transform:uppercase;color:#FFE9C8;text-shadow:0 2px 6px rgba(0,0,0,.5)}
-#boot .mascot{position:relative;z-index:2;width:120px;height:120px;margin-top:-2vh;object-fit:contain;animation:bootbob 1.6s ease-in-out infinite}
-#boot .load{position:absolute;left:12%;right:12%;bottom:13vh;z-index:2;text-align:center}
-#boot .bar{height:10px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
-#boot .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#FFD23F,#FF8A1F);box-shadow:0 0 12px rgba(255,200,60,.8);transition:width .25s ease}
-#boot .lk{display:flex;justify-content:space-between;margin-top:8px;font:700 12px "Pretendard";color:#FFE0BF}
-#boot .tip{margin-top:18px;min-height:2.6em;font:600 13.5px/1.35 "Pretendard";color:#FFF3E2;opacity:.92;text-wrap:balance}
-#boot .start{position:absolute;left:0;right:0;bottom:calc(56px + var(--sb));z-index:2;display:none;padding:0 18px}
-#boot .panel{max-width:400px;margin:0 auto;padding:18px 16px 12px;border-radius:26px;background:rgba(20,10,6,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
-#boot .panel .opt{width:100%;height:54px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;gap:10px;font:800 16px/1 "Pretendard";cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .08s}
-#boot .panel .opt:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
-#boot .panel .opt svg{width:20px;height:20px;margin:0!important}
-#boot .panel .go{background:linear-gradient(#FFE27A,#F0A000);color:#2A1800;font-size:18px;font-weight:900;animation:bootpulse 1.6s ease-in-out infinite}
-#boot .panel .g{background:#fff;color:#1F1F1F}#boot .panel .k{background:#FEE500;color:rgba(0,0,0,.85)}
-#boot .panel .or{display:flex;align-items:center;gap:10px;font:700 11.5px "Pretendard";color:rgba(255,235,210,.75)}#boot .panel .or::before,#boot .panel .or::after{content:"";flex:1;height:1px;background:rgba(255,235,210,.25)}
-#boot .panel .note{font:600 11.5px/1.45 "Pretendard";color:rgba(255,235,210,.8);text-align:center;margin:0}
-#boot .panel .bfoot{position:static;font:600 11px "Pretendard";color:rgba(255,235,210,.6);text-align:center}
-#boot.title .load{display:none}#boot.title .start{display:block}
-
-#boot .bfoot{position:absolute;left:0;right:0;bottom:calc(14px + var(--sb));z-index:2;text-align:center;font:600 11px "Pretendard";color:rgba(255,235,210,.7)}#boot.title>.bfoot{display:none}
-#boot .bfoot a{color:inherit;display:inline;text-decoration:underline}
-#boot.art .rays,#boot.art .pills{display:none}
-#boot.art .logo{position:absolute;top:calc(7vh + var(--st));left:0;right:0;transform:none;display:flex;flex-direction:column;align-items:center}
-#boot.art .logo img{width:min(84vw,460px)}#boot.art .logo .ls{display:none}
-#boot .stk{position:absolute;z-index:1;width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));animation:bootfloat 5s ease-in-out infinite}
-#boot.title .mascot{display:none!important}#boot.art .mascot{position:absolute;bottom:calc(13vh + 70px);width:104px;height:104px}
-@keyframes bootspin{to{transform:rotate(360deg)}}@keyframes bootfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-@keyframes bootbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}@keyframes bootpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@media (prefers-reduced-motion: reduce){#boot *{animation:none!important}}
+/* Daylight lock screen shared by the startup title and the cosmetic preview. */
+#boot,#title-preview{position:fixed;inset:0;z-index:100;overflow:hidden;color:#23345c;background:linear-gradient(160deg,#b3dcff 0%,#cbd9ff 49%,#e7d9f5 100%);font-family:var(--font,system-ui,sans-serif)}
+#boot[hidden],#title-preview[hidden],.lock-scene [hidden]{display:none}
+#boot .boot-load{height:100%;display:grid;align-content:center;justify-items:center;gap:14px;padding:20px;text-align:center}
+.lock-logo,#boot .boot-logo{font:900 clamp(30px,9vw,64px)/1.12 var(--font,system-ui,sans-serif);letter-spacing:-.05em;color:#20345f;text-wrap:balance}
+#boot .boot-load>img{width:min(128px,19dvh);height:min(128px,19dvh);object-fit:contain}
+#boot .load-card{width:min(340px,100%);padding:16px 18px 14px;border:1px solid #fff9;border-radius:22px;background:#fffffff5;box-shadow:0 12px 36px #23387226}
+#boot .lk{display:flex;justify-content:space-between;margin-bottom:8px;font:800 13px/1.3 var(--font)}
+#boot .bar{height:8px;border-radius:99px;background:#e0e9ff;overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4d71e4,#8366d1)}
+#boot .tip{margin-top:12px;min-height:2.5em;font:700 13px/1.3 var(--font);text-wrap:balance}
+.lock-scene,.lock-bg,.lock-fx{position:absolute;inset:0}
+.lock-scene{touch-action:none;color:#23345c;isolation:isolate}
+.lock-bg{background:center/cover no-repeat}
+.lock-fx{width:100%;height:100%;pointer-events:none}
+.lock-scene.has-skin .lock-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#eff5ff67,transparent 40% 75%,#eff5ffa0)}
+.lock-top{position:absolute;inset:calc(var(--st,0px) + 10px) 18px auto;display:flex;justify-content:space-between;align-items:center;font:800 12px/1.2 var(--font)}
+.lock-status{display:flex;align-items:center;gap:6px}
+.lock-status svg,.lock-dnd svg{width:13px;height:13px}
+.lock-heading{position:absolute;inset:calc(var(--st,0px) + 34px) 16px auto;display:grid;justify-items:center;gap:5px;text-align:center}
+.lock-dnd{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#f8f9ffdd;font:800 11px/1.1 var(--font)}
+.lock-date{font:800 13px/1.3 var(--font)}
+.lock-notes{position:absolute;top:max(24%,calc(var(--st,0px) + 150px));left:50%;width:min(88%,344px);transform:translateX(-50%);display:grid;gap:7px}
+.lock-note{position:relative;display:flex;align-items:center;gap:9px;min-width:0;padding:7px 10px;border:1px solid #fff9;border-radius:14px;background:#ffffffe8;box-shadow:0 7px 24px #2d3f6b1f}
+.lock-note{animation:lockArrival .36s ease-out backwards}
+.lock-note:nth-child(2){animation-delay:.15s}
+.lock-note:nth-child(3){animation-delay:.3s}
+@keyframes lockArrival{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.reduce .lock-note{animation:none}
+@media(prefers-reduced-motion:reduce){.lock-note{animation:none}}
+.lock-note img{width:25px;height:25px;border-radius:7px;flex:none}
+.lock-note span{min-width:0}
+.lock-note b,.lock-note small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lock-note b{font:800 11px/1.2 var(--font)}
+.lock-note small{font:650 11px/1.3 var(--font);color:#495878}
+.lock-mascot{position:absolute;left:50%;bottom:clamp(95px,19%,160px);height:44%;width:min(72vw,380px);object-fit:contain;object-position:center bottom;transform:translateX(-50%);filter:drop-shadow(0 9px 14px #3444754f);pointer-events:none}
+.lock-decor{position:absolute;inset:0;pointer-events:none}
+.lock-decor :is(img,svg){position:absolute;width:clamp(20px,8vw,42px);height:clamp(20px,8vw,42px);object-fit:contain}
+.lock-decor svg{padding:5px;border-radius:11px;background:#fff9}
+.lock-entry{position:absolute;inset:auto 14px calc(var(--sb,0px) + 12px);display:grid;justify-items:center;gap:5px}
+.lock-slide{position:relative;width:min(310px,100%);height:51px;padding:0 38px;border:1px solid #fff;border-radius:999px;background:#f9fbffeb;color:#23345c;box-shadow:0 5px 17px #2d3f6b33;font:850 15px/1 var(--font);touch-action:none}
+.lock-slide i{position:absolute;top:5px;left:6px;width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:#4866bf;color:#fff;transform:translateX(var(--slide-px,0px));pointer-events:none}
+.lock-slide svg{width:19px;height:19px}
+.lock-acct{width:min(310px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:4px;justify-content:center}
+.lock-acct .opt{display:flex;align-items:center;justify-content:center;gap:5px;height:29px;border:0;border-radius:999px;background:#fff;color:#253657;font:800 11px/1 var(--font)}
+.lock-acct .opt svg{width:13px;height:13px;margin:0!important}
+.lock-acct .opt.k{background:#fee500}
+.lock-acct .note{grid-column:1/-1;text-align:center;font:700 10px/1.25 var(--font)}
+.lock-foot{font:700 10px/1.25 var(--font);text-align:center;color:#344873}
+.lock-foot a{color:inherit}
+#title-preview{z-index:99}
+.look-scene-host{position:absolute;inset:0}
+.look-preview-tabs{display:flex;gap:4px}
+.look-preview-controls{position:absolute;z-index:2;inset:calc(var(--st,0px) + 6px) 12px auto;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.look-preview-controls .btn{min-width:0;height:31px;padding:0 11px;background:#fff;color:#263a65}
+.look-preview-controls .btn[aria-pressed=true]{color:#fff;background:#4866bf}
+#title-preview .lock-top{top:calc(var(--st,0px) + 43px)}
+#title-preview .lock-heading{top:calc(var(--st,0px) + 63px)}
+#title-preview .lock-notes{top:max(25%,calc(var(--st,0px) + 169px))}
+.look-talk{position:absolute;inset:0;background:linear-gradient(160deg,#baccec,#e0d8f6)}
+.look-talk img{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 101px);width:min(90%,480px);height:65%;object-fit:contain;object-position:center bottom;transform:translateX(-50%)}
+.look-dialogue{position:absolute;inset:auto 15px calc(var(--sb,0px) + 24px);min-height:90px;padding:20px 17px 13px;border:2px solid #273a64;border-radius:18px;background:#fff;color:#273a64;font:800 16px/1.35 var(--font)}
+.look-dialogue b{position:absolute;top:-12px;left:16px;padding:3px 10px;border-radius:10px;background:#4866bf;color:#fff;font-size:12px}
+.look-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.look-card{display:grid;gap:6px;padding:8px;border:1px solid var(--g-line);border-radius:15px;background:var(--m-s-low);text-align:center;min-width:0}
+.look-card img{width:100%;height:112px;object-fit:cover;border-radius:8px;background:#cbd9ff}
+.look-card.outfit img{object-fit:contain}
+.look-card b{font:800 12px/1.3 var(--font)}
+@media(max-height:680px){.lock-note:nth-child(3){display:none}.lock-mascot{height:42%;bottom:clamp(85px,18%,120px)}.lock-notes{gap:5px}}
 *{box-sizing:border-box;margin:0}
 :root{--st:var(--panel-top-fallback,var(--inset-top,env(safe-area-inset-top,0px)));--sb:var(--inset-bottom,env(safe-area-inset-bottom,0px))}
 /* Korean line breaks: never split a word; avoid one-word last lines (WebViews without text-wrap ignore it) */
@@ -1125,13 +1151,15 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #vn .vn-hole{position:absolute;box-sizing:border-box;border:2px solid #fff5b0;border-radius:16px;box-shadow:0 0 0 200vmax #0a0c20b8;pointer-events:none}
 #vn .vn-hole[hidden],#vn .vn-skip[hidden],#vn .vn-action[hidden]{display:none}
 #vn.onb-cut::before{display:none}
-#vn.onb-cut .vn-box,#vn.onb-swipe .vn-box{min-height:86px;padding:21px 13px 16px 90px}
-#vn.onb-cut .vn-tx,#vn.onb-swipe .vn-tx{min-height:0;font-size:16px}
-#vn.onb-cut .vn-box.r,#vn.onb-swipe .vn-box.r{padding:21px 90px 16px 13px}
-#vn.onb-cut .vn-ch,#vn.onb-swipe .vn-ch{z-index:1;left:18px;right:auto;bottom:calc(var(--sb,0px) + 22px);width:78px;height:115px;max-height:18vh;object-fit:contain;object-position:50% 100%;transform:none}
-#vn.onb-cut .vn-ch.r,#vn.onb-swipe .vn-ch.r{left:auto;right:18px}
-#vn.onb-high .vn-box{top:calc(var(--st,0px) + 34px);bottom:auto}
-#vn.onb-high .vn-ch{top:calc(var(--st,0px) + 14px);bottom:auto}
+#vn.onb-sd .vn-ch{display:none}
+#vn.onb-sd .vn-box{min-height:86px;padding:21px 18px 16px}
+#vn.onb-sd .vn-tx{min-height:0;font-size:16px}
+#vn .vn-sd{position:absolute;bottom:calc(100% - 4px);right:10px;width:clamp(64px,21vw,94px);height:clamp(64px,21vw,94px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 5px #0005);pointer-events:none}
+#vn .vn-sd[hidden]{display:none}
+#vn.onb-sd-left .vn-sd{right:auto;left:10px}
+#vn.onb-sd-left .vn-nm{left:auto;right:20px}
+#vn.onb-dock .vn-box{bottom:calc(var(--sb,0px) + 83px)}
+#vn.onb-high .vn-box{top:calc(var(--st,0px) + clamp(84px,24vw,110px));bottom:auto}
 #vn.onb-swipe,#vn.onb-swipe .vn-box{pointer-events:none}
 #vn.onb-swipe .vn-hole::after{content:"";position:absolute;inset:-2px;border:2px solid #fff;border-radius:inherit;animation:onbPulse 1.25s ease-in-out infinite}
 @keyframes onbPulse{50%{opacity:.26}}
@@ -1139,7 +1167,13 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #vn .vn-action{position:absolute;right:24px;bottom:calc(var(--sb,0px) + 32px);min-height:34px}
 #vn .vn-box:has(~ .vn-action:not([hidden])){padding-bottom:55px}
 #vn .vn-box:has(~ .vn-action:not([hidden])) .vn-nx{display:none}
-#l3 .l3-mid{top:calc(var(--st,0px) + min(340px,49dvh));bottom:calc(var(--sb,0px) + min(250px,31dvh))}
+#l3 .l3-mid{top:calc(var(--st,0px) + min(340px,49dvh));bottom:calc(var(--sb,0px) + 114px + var(--lv-art,0px))}
+#l3 .l3-al{bottom:calc(var(--sb,0px) + 112px);width:var(--lv-art,0px);height:var(--lv-art,0px);pointer-events:none}
+#l3 .l3-al[hidden]{display:none}
+#next-cta{touch-action:none}
+#progress-notice{top:auto;bottom:var(--notice-bottom,84dvh)}
+.pz-buy b,.pz-buy small{display:block;white-space:nowrap}
+body:has(#shade.open,#sheet.open,#cf.on,#appd.on,#ret.on,#bestpop.on,#chres.on,#hud-detail.on,#acquisition.on,#adov.on,#cosget.on,#tryon.on,#upsum,#signing.on,#l3:not([hidden]),#vn:not([hidden]),#title-preview:not([hidden])) :is(#spot,#alli[data-guide]){visibility:hidden;pointer-events:none}
 /* Button summaries are centered and stay on one line. Multi-field tiles keep each field on its own line. */
 button,[role=button]{text-align:center;white-space:nowrap;text-wrap:nowrap}
 .mbtn,.btn,.dbtn,.won,.chip,#next-cta,#alli-act,.seg button,#cf .row button,.l3-ok,.vn-action{justify-content:center}
@@ -1161,19 +1195,19 @@ button.it .t{text-align:center}
 </style>
 </head>
 <body>
-<div id="boot"><div class="bg" id="boot-bg"></div><div class="rays"></div><div class="pills" id="boot-pills"></div>
- <div class="logo"><img id="boot-logo" alt="" style="display:none"><div class="lt" id="boot-lt"></div><div class="ls" data-i18n="boot_sub"></div></div>
- <img class="mascot" id="boot-mascot" alt="" style="display:none">
- <div class="load"><div class="bar"><i id="boot-bar"></i></div><div class="lk"><span data-i18n="boot_loading"></span><span id="boot-pct">0%</span></div><div class="tip" id="boot-tip"></div></div>
- <div class="start"><div class="panel"><button class="opt go" id="boot-go" data-i18n="tap_to_start"></button><div id="boot-acct" style="display:contents"></div><div class="bfoot" id="boot-foot2"></div></div></div>
- <div class="bfoot" id="boot-foot"></div></div>
+<div id="boot"><div class="boot-load">
+  <b class="boot-logo" data-i18n="do_not_disturb_2"></b><img src="img/ui/mascot/b02.webp" alt="">
+  <div class="load-card"><div class="lk"><span data-i18n="boot_loading"></span><span id="boot-pct">0%</span></div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="boot-bar"></i></div><p class="tip" id="boot-tip"></p></div>
+</div></div>
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
 <button id="stage-lv" hidden></button><button id="stage-energy" hidden></button><button id="stage-speed" hidden></button>
-<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button></div><button id="mrest" hidden><img alt=""><i></i></button><div id="alli" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="alli-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
-<div id="progress-notice" role="status"></div>
+<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><img class="vn-sd" hidden alt=""><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button></div><button id="mrest" hidden><img alt=""><i></i></button><div id="alli" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="alli-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
+<div id="progress-notice" role="status"></div><div id="title-preview" hidden role="dialog" aria-modal="true"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
 <div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
+<script src="title-fx.js"></script>
 <script>
 // ---------- i18n: every on-screen string is a key in tools/game-page/i18n/<lang>.json ----------
 // Code calls $t(<key>, ...args) with {0}{1}… placeholders; no display text lives in the code (build.py fails on Hangul literals
@@ -3676,6 +3710,7 @@ scrimEl.addEventListener('click', closeAll); $('sheet-x').addEventListener('clic
 let backArmedAt = 0;
 window.onBack = () => {
   const on = id => { const e = $(id); return !!e && e.classList.contains('on'); };
+  if (titlePreview) { closeTitlePreview(); return true; }
   if (cosTry) { endCosTry(); return true; }
   if (on('signing')) return true;
   if (on('cosget')) { $('cg-no')?.click(); return true; }
@@ -4418,13 +4453,81 @@ function cosPreview(c) {
   const silent = c.kind === 'sound' ? `<span class="cb19-silent" role="img" aria-label="${$t('cos_silent_preview')}">${svg('M4 9h4l4-4v14l-4-4H4zM16 9l5 6m0-6-5 6')}</span>` : '';
   return `<span class="cb19-preview ${c.rarity || ''}"><span class="cb19-viewport"><canvas data-clip="${c.id}" aria-hidden="true"></canvas></span>${silent}</span>`;
 }
+const TITLE_LOOK_NAMES = {
+  title_bg_winter_bus_stop: $t('look_title_bus_stop'), title_bg_winter_window_desk: $t('look_title_desk'),
+  title_bg_thaw_walkway: $t('look_title_walkway'), title_bg_rainy_rooftop: $t('look_title_rooftop'),
+  alli_outfit_winter_knit: $t('look_outfit_knit'), alli_outfit_winter_post: $t('look_outfit_post'),
+  alli_outfit_raincoat: $t('look_outfit_raincoat'), alli_outfit_thaw_commute: $t('look_outfit_commute'),
+};
+let titlePreview = null;
+function closeTitlePreview() {
+  titlePreview?.stop?.();
+  titlePreview = null;
+  const el = $('title-preview');
+  el.hidden = true;
+  el.replaceChildren();
+}
+function showTitlePreview(id, pose = 'title') {
+  const outfit = TITLE_OUTFITS.has(id), background = Object.hasOwn(TITLE_SKINS.effects, id);
+  if (!outfit && !background) return false;
+  const el = $('title-preview');
+  titlePreview?.stop?.();
+  titlePreview = { id, pose, stop: null };
+  el.hidden = false;
+  el.setAttribute('aria-label', TITLE_LOOK_NAMES[id]);
+  el.innerHTML = '<div class="look-scene-host"></div><div class="look-preview-controls"></div>';
+  const content = el.firstElementChild;
+  if (outfit && pose === 'talk') {
+    content.innerHTML = `<div class="look-talk"><img src="${outfitUrl(id, 'talk-calf')}" alt="">
+      <div class="look-dialogue"><b>${$t('alli_logo_name')}</b>${$t('onb_greet')}</div></div>`;
+  } else {
+    titlePreview.stop = mountLockScene(content, {
+      background: background ? id : LOADOUT.title_bg, outfit: outfit ? id : LOADOUT.alli_outfit, preview: true,
+    });
+  }
+  el.lastElementChild.innerHTML = `<button class="btn" data-look-close>${$t('close')}</button>${outfit ?
+    `<span class="look-preview-tabs"><button class="btn" data-look-pose="title" aria-pressed="${pose === 'title'}">${$t('look_tab_title')}</button>
+      <button class="btn" data-look-pose="talk" aria-pressed="${pose === 'talk'}">${$t('look_tab_talk')}</button></span>` : ''}`;
+  el.querySelector('[data-look-close]').onclick = closeTitlePreview;
+  el.querySelector('[data-look-close]').focus({ preventScroll: true });
+  el.querySelectorAll('[data-look-pose]').forEach(button => button.onclick = () => showTitlePreview(id, button.dataset.lookPose));
+  return true;
+}
+function lookGallery() {
+  const cards = (ids, outfit) => ids.map(id => {
+    const thumb = outfit ? outfitUrl(id, 'title') : titleBgUrl(id, true);
+    return `<div class="look-card ${outfit ? 'outfit' : ''}"><img loading="lazy" src="${thumb}" alt=""><b>${TITLE_LOOK_NAMES[id]}</b>
+      <button class="mbtn big" data-title-try="${id}">${$t('cos_try')}</button></div>`;
+  }).join('');
+  return `<p class="note">${$t('look_preview_only')}</p><div class="h3">${$t('look_group_backgrounds')}</div>
+    <div class="look-grid">${cards(Object.keys(TITLE_SKINS.effects), false)}</div><div class="h3">${$t('look_group_outfits')}</div>
+    <div class="look-grid">${cards(TITLE_SKINS.outfits, true)}</div>`;
+}
+if (!window.Game) window.__titleV3 = {
+  preview: showTitlePreview, close: closeTitlePreview,
+  state: () => ({ boot: !$('boot').hidden, title: !!$('boot').querySelector('[data-lock-title]'),
+    preview: titlePreview?.id || null, pose: titlePreview?.pose || null,
+    motion: document.querySelector('#title-preview .lock-fx, #boot .lock-fx')?.dataset.motion || null,
+    particles: +(document.querySelector('#title-preview .lock-fx, #boot .lock-fx')?.dataset.particles || 0) }),
+};
+
 let cosmeticTab = 'season', cosSel = null;
 function renderCos(b) {
   $('sheet-t').textContent = $t('cos_exchange'); const cm = P.cosmetics || { pieces: 0, items: [] };
   $('sheet-w').innerHTML = walletCaps('cos', P.state);
   const season = cm.items.filter(c => c.season > 0), last = Math.max(0, ...season.map(c => c.rotation || c.season));
-  if (!last) cosmeticTab = 'classic';
-  const tabs = last ? `<div class="seg">${['season','classic','archive'].map(k => `<button data-cbtab="${k}" class="${cosmeticTab===k?'on':''}">${k==='season'?$t('cb19_current'):k==='classic'?$t('cb19_classic'):$t('cb19_archive')}</button>`).join('')}</div>` : '';
+  if (!last && cosmeticTab !== 'looks') cosmeticTab = 'classic';
+  const tabs = `<div class="seg">${(last ? ['season','classic','archive','looks'] : ['classic','looks']).map(k =>
+    `<button data-cbtab="${k}" class="${cosmeticTab === k ? 'on' : ''}">${k === 'season' ? $t('cb19_current') : k === 'classic' ? $t('cb19_classic') : k === 'archive' ? $t('cb19_archive') : $t('look_collection')}</button>`).join('')}</div>`;
+  if (cosmeticTab === 'looks') {
+    b.innerHTML = tabs + lookGallery();
+    b.querySelectorAll('[data-cbtab]').forEach(x => x.onclick = () => { cosmeticTab = x.dataset.cbtab; renderSheet(); });
+    b.querySelectorAll('[data-title-try]').forEach(x => x.onclick = () => {
+      track('cosmetic_preview', { id: x.dataset.titleTry });
+      showTitlePreview(x.dataset.titleTry);
+    });
+    return;
+  }
   const deck = cm.items.filter(c => cosmeticTab === 'classic' ? !c.season : cosmeticTab === 'season' ? c.featured : c.archive);
   const card = c => {
     const can = c.available && !c.owned && c.cost <= cm.pieces;
@@ -5411,7 +5514,7 @@ const PRESSABLE = '#tryon-close,#next-cta,#alli-act,#vn .vn-action,.l3-ok,#stage
 const PRESS_MOVE_LIMIT = 12;
 let touchPress = null;
 function touchControl(target) {
-  if (!(target instanceof Element) || target.closest('#stage-footer,.sheet-h,canvas')) return null;
+  if (!(target instanceof Element) || target.closest('#stage-footer,#next-cta,.sheet-h,canvas')) return null;
   const control = target.closest(PRESSABLE);
   return control && !control.matches(':disabled,[aria-disabled="true"]') ? control : null;
 }
@@ -5465,68 +5568,154 @@ if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S)
     if (k === 'unit') return addWallet(wallet.v + 3.2);
   }, pop: (k, app, t, i = 3) => { const r = board[i]; if (!r) return; Object.assign(r.d, { app, tier: t, kind: 'App' }); burstRow({ row: { id: r.id }, chips: '5', chipsShort: '5' }, k); }, swipeHint: async () => { const h = await api('hint'); const r = byId(h.id); if (!r) return false; r.fly = 1; r.dx = 120; const o = await api('swipe', { id: h.id }); if (o.ok) { swipes++; play(o); } return !!o.ok; }, ret: (o, ms) => showReturn(o, ms), rows: () => board.map((r, i) => ({ id: r.id, kind: r.d.kind, app: r.d.app, y: r.y.t })), ROWH, CX0, CW, CH };
 
-// ---------- boot: loading (real work) → title (tap to start) → guide or daily check-in ----------
+// Startup and cosmetic previews mount the same lock screen. The loader is independent of the title.
 const BOOTQ = new URLSearchParams(location.search);
-const TITLE_ART = new Set(__TITLE_ART__);  // delivered title art (docs/design/title), so missing files are never requested
-function bootDecor() {
-  const L = I18N.lang, art = (id, src, ok) => { const name = src.split('/').pop().replace('.webp', ''); if (!TITLE_ART.has(name)) return; const im = $(id); im.onload = () => { im.style.display = ''; ok && ok(); }; im.src = src; };
-  $('boot-lt').textContent = $t('do_not_disturb_2');
-  art('boot-logo', `img/title/logo-${L === 'ko' ? 'ko' : 'en'}.webp`, () => { $('boot-lt').style.display = 'none'; });
-  // the key art, logo, stickers and mascot appear together once all of them are in (never one by one on an empty background)
-  const pieces = [];
-  if (TITLE_ART.has('bg')) { $('boot').classList.add('art'); pieces.push(preloadImg('img/title/bg.webp').then(() => { $('boot-bg').style.backgroundImage = 'url(img/title/bg.webp)'; })); }
-  // delivered stickers float around the logo
-  [['bubble-chat', 4, 26, -8], ['bubble-bell', 76, 24, 10], ['bubble-mail', 6, 40, 6], ['bubble-pop', 78, 39, -6]].forEach(([n, x, y, r], i) => { if (!TITLE_ART.has(n)) return;
-    const im = document.createElement('img'); im.className = 'stk'; im.alt = ''; pieces.push(preloadImg(`img/title/${n}.webp`)); im.src = `img/title/${n}.webp`; im.style.cssText = `left:${x}%;top:${y}%;transform:rotate(${r}deg);animation-delay:${-i * 1.2}s`; $('boot').appendChild(im); });
-  art('boot-mascot', 'img/title/mascot.webp');
-  ['img/title/mascot.webp', `img/title/logo-${L === 'ko' ? 'ko' : 'en'}.webp`].forEach(src => { if (TITLE_ART.has(src.split('/').pop().replace('.webp', ''))) pieces.push(preloadImg(src)); });
-  // reveal when everything is in, or after 2.5 s on a slow phone (the text logo and the bar carry the wait)
-  const artPromise = Promise.race([Promise.all(pieces), new Promise(r => setTimeout(r, 2500))]).then(() => $('boot').classList.add('ready'));
-  // floating notification pills (the game's own apps) until the key art arrives
-  const ids = ['chat', 'mail', 'weather', 'alarm', 'beat', 'mall', 'tube', 'photo'], pos = [[5, 7], [55, 5], [3, 19], [57, 17], [8, 30], [60, 31], [2, 62], [62, 64]];
-  $('boot-pills').innerHTML = ids.map((id, i) => `<div class="pill" style="left:${pos[i][0]}%;top:${pos[i][1]}%;animation-delay:${-i * .9}s"><i style="background:${COLORS[id] || '#EFA03F'}"></i>${(TEXTS[id] && TEXTS[id][1][0] || '').slice(0, 18)}…</div>`).join('');
-  const ver = window.Game && window.Game.call ? (JSON.parse(window.Game.call('info', '{}')).version || '') : '';
-  $('boot-foot').innerHTML = `${ver ? 'v' + ver + ' · ' : ''}<a href="${SITE}privacy/">${$t('privacy_policy')}</a> · <a href="${SITE}terms/">${$t('terms_of_service')}</a>`;
-  return artPromise;
-}
+const TITLE_SKINS = __TITLE_SKINS__, LOADING_COPY = __LOADING_COPY__, TITLE_NOTES = __TITLE_NOTES__;
+const TITLE_OUTFITS = new Set(TITLE_SKINS.outfits);
+const titleBgUrl = (id, thumb = false) => `img/title-bg/${id}${thumb ? '_thumb' : ''}.webp`;
+const outfitUrl = (id, pose) => TITLE_OUTFITS.has(id) ?
+  `img/title-outfit/${id.slice('alli_outfit_'.length)}_${pose}${pose.startsWith('sd_') ? '.png' : '.webp'}` : '';
+const wornSd = (pose, fallback) => outfitUrl(LOADOUT.alli_outfit, 'sd_' + pose) || `img/ui/mascot/${fallback}.webp`;
+const titleLow = () => fxLite() || (!window.Game && BOOTQ.has('titlelow'))
+  || navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4
+  || navigator.deviceMemory > 0 && navigator.deviceMemory <= 3;
 function bootProgress() {
-  let done = 0, total = 0, tipN = 0; const bar = $('boot-bar'), pct = $('boot-pct'), tips = [$t('boot_tip_1'), $t('boot_tip_2'), $t('boot_tip_3'), $t('boot_tip_4'), $t('boot_tip_5')];
-  const show = () => { const k = total ? Math.min(1, done / total) : 0; bar.style.width = (k * 100).toFixed(0) + '%'; pct.textContent = Math.round(k * 100) + '%'; };
-  $('boot-tip').textContent = tips[0]; const tipT = setInterval(() => { $('boot-tip').textContent = tips[++tipN % tips.length]; }, 2600);
-  return { add(p) { total++; show(); return Promise.resolve(p).catch(() => {}).then(v => { done++; show(); return v; }); }, stop() { clearInterval(tipT); done = total; show(); } };
+  const tips = LOADING_COPY.map(row => row[I18N.lang] || row.en);
+  let done = 0, total = 0, tip = 0;
+  const bar = $('boot-bar'), pct = $('boot-pct'), line = $('boot-tip');
+  const show = () => {
+    const n = total ? Math.floor(done / total * 100) : 0;
+    bar.style.width = n + '%'; pct.textContent = n + '%';
+    bar.parentElement.setAttribute('aria-valuenow', n);
+  };
+  line.textContent = tips[0];
+  const timer = setInterval(() => { line.textContent = tips[++tip % tips.length]; }, 2600);
+  return {
+    add(promise) { total++; show(); return promise.finally(() => { done++; show(); }); },
+    stop() { clearInterval(timer); done = total; show(); },
+  };
 }
-function preloadImg(src) { return new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = src; }); }
+function preloadImg(src) { return new Promise(resolve => { const image = new Image(); image.onload = image.onerror = resolve; image.src = src; }); }
+const LOCK_WIFI = 'M3 9a15 15 0 0118 0M6 13a10 10 0 0112 0m-9 4a5 5 0 016 0m-3 3h.01';
+const LOCK_BATTERY = 'M3 7h16v10H3zM21 10v4M6 10h8v4H6z';
+const LOCK_DECOR = [
+  ['bubble-chat', 10, 56, -12], ['bubble-bell', 84, 56, 13], ['bubble-mail', 7, 70, 11], ['bubble-pop', 87, 72, -10],
+  [LOCK_WIFI, 17, 47, -10], [LOCK_BATTERY, 73, 48, 12],
+  ['M3 13l18-8-6 15-3-6-9-1z', 78, 65, 16],
+  ['M12 3v18l6-5-12-8m6-5 6 5-12 8', 13, 65, -9],
+  ['M10 8L5 11H3v4h2l5 3V8zm5 2 6 6m0-6-6 6', 79, 77, 9],
+  ['M4 7h16M4 12h16M4 17h16M9 5v4m5 1v4m-6 1v4', 17, 78, -11],
+];
+const escapeLock = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+function titleDecor() {
+  return LOCK_DECOR.map(([icon, x, y, angle]) => {
+    const pos = `left:${x}%;top:${y}%;transform:translate(-50%,-50%) rotate(${angle}deg)`;
+    return icon.startsWith('bubble-') ? `<img src="img/title/${icon}.webp" alt="" style="${pos}">`
+      : svg(icon).replace('<svg ', `<svg style="${pos}" `);
+  }).join('');
+}
+function mountLockScene(host, { background, outfit, preview = false, onStart }) {
+  const layers = Object.hasOwn(TITLE_SKINS.effects, background) ? TITLE_SKINS.effects[background] : [];
+  const skin = layers.length > 0;
+  const look = outfitUrl(outfit, 'title') || 'img/ui/mascot-f/f12.webp';
+  const now = new Date();
+  const time = new Intl.DateTimeFormat(I18N.lang, { hour: 'numeric', minute: '2-digit' }).format(now);
+  const date = new Intl.DateTimeFormat(I18N.lang, { weekday: 'long', month: 'long', day: 'numeric' }).format(now);
+  const moon = svg('M20 16a9 9 0 01-12-12 9 9 0 1012 12z');
+  const slides = TITLE_NOTES.slice(0, 3).map(row => {
+    const copy = row[I18N.lang] || row.en;
+    return `<div class="lock-note">${ico(row.appId)}<span><b>${escapeLock(copy.app)}</b><small>${escapeLock(copy.text)}</small></span></div>`;
+  }).join('');
+  host.innerHTML = `<div class="lock-scene ${skin ? 'has-skin' : ''}" data-lock-title>
+    <div class="lock-bg"></div><canvas class="lock-fx" aria-hidden="true"></canvas>
+    <div class="lock-top"><span>${time}</span><span class="lock-status">${moon}${svg(LOCK_WIFI)}${svg(LOCK_BATTERY)}</span></div>
+    <div class="lock-heading"><span class="lock-dnd">${moon}${$t('title_dnd_on')}</span><b class="lock-logo">${$t('do_not_disturb_2')}</b><span class="lock-date">${date}</span></div>
+    <div class="lock-notes">${slides}</div>
+    <div class="lock-decor" aria-hidden="true">${titleDecor()}</div>
+    <img class="lock-mascot" src="${look}" alt="">
+    <div class="lock-entry"><button id="${preview ? 'look-slide' : 'boot-go'}" class="lock-slide" ${preview ? 'disabled' : ''}>
+      <i aria-hidden="true">${svg('M5 12h14m-6-6 6 6-6 6')}</i>${$t('title_slide_start')}</button>
+      ${preview ? '' : '<div id="boot-acct" class="lock-acct"></div><div id="boot-foot" class="lock-foot"></div>'}</div></div>`;
+  const scene = host.firstElementChild;
+  if (skin) scene.querySelector('.lock-bg').style.backgroundImage = `url("${titleBgUrl(background)}")`;
+  const image = scene.querySelector('.lock-mascot');
+  image.onerror = () => { image.onerror = null; image.src = 'img/ui/mascot-f/f12.webp'; };
+  if (!preview) {
+    const slider = $('boot-go');
+    let drag = null;
+    scene.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || drag || e.target.closest('a,[data-signin]')) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      scene.setPointerCapture(e.pointerId);
+    });
+    scene.addEventListener('pointermove', e => {
+      if (drag?.id !== e.pointerId) return;
+      slider.style.setProperty('--slide-px', Math.min(slider.clientWidth - 50, Math.max(0, e.clientX - drag.x)) + 'px');
+    });
+    const endDrag = e => {
+      if (drag?.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x, up = drag.y - e.clientY;
+      drag = null;
+      slider.style.removeProperty('--slide-px');
+      if (e.type === 'pointerup' && (Math.abs(dx) >= 58 || up >= 58)) onStart();
+    };
+    scene.addEventListener('pointerup', endDrag);
+    scene.addEventListener('pointercancel', endDrag);
+    slider.onclick = e => { if (e.detail === 0) onStart(); }; // keyboard and assistive activation
+  }
+  return mountTitleFx(scene.querySelector('canvas'), layers, { reduced: () => reduce, low: titleLow });
+}
 async function bootTitle() {
-  const box = $('boot'), a = BOOTQ.has('fakeacct') ? { enabled: true, google: true, kakao: true } : acctInfo();  // fakeacct: screenshot the sign-in options in a browser
-  box.classList.add('title'); BGM.start('title');  // the browser may hold it until the first tap; the app's WebView plays it at once
-  $('boot-foot2').innerHTML = $('boot-foot').innerHTML;
-  bootAcct(a);
-  if (BOOTQ.has('notitle')) return;
-  await new Promise(res => box.addEventListener('click', function go(ev) { if (ev.target.closest('a,[data-signin]')) return; box.removeEventListener('click', go); res(); }));
+  const box = $('boot');
+  if (BOOTQ.has('notitle')) { box.hidden = true; box.replaceChildren(); return; }
+  const artwork = [outfitUrl(LOADOUT.alli_outfit, 'title') || 'img/ui/mascot-f/f12.webp'];
+  if (Object.hasOwn(TITLE_SKINS.effects, LOADOUT.title_bg)) artwork.push(titleBgUrl(LOADOUT.title_bg));
+  artwork.push(...LOCK_DECOR.filter(([icon]) => icon.startsWith('bubble-')).map(([icon]) => `img/title/${icon}.webp`));
+  await Promise.race([Promise.all(artwork.map(preloadImg)), new Promise(resolve => setTimeout(resolve, 2200))]);
+  BGM.start('title');
+  box.classList.add('title');
+  await new Promise(resolve => {
+    const stop = mountLockScene(box, { background: LOADOUT.title_bg, outfit: LOADOUT.alli_outfit, onStart: () => {
+      stop(); box.hidden = true; box.replaceChildren(); resolve();
+    } });
+    const ver = appInfo?.version || '';
+    $('boot-foot').innerHTML = `${ver ? 'v' + ver + ' · ' : ''}<a href="${SITE}privacy/">${$t('privacy_policy')}</a> · <a href="${SITE}terms/">${$t('terms_of_service')}</a>`;
+    bootAcct(BOOTQ.has('fakeacct') ? { enabled: true, google: true, kakao: true } : acctInfo());
+  });
 }
-function bootAcct(a) {
+function bootAcct(account) {
   const acct = $('boot-acct');
-  if (a.enabled && !a.signedIn && (a.google || a.kakao)) acct.innerHTML = `<div class="or">${$t('or_sign_in')}</div>${a.google ? `<button class="opt g" data-signin="google">${GLOGO}${$t('sign_in_google')}</button>` : ''}${a.kakao ? `<button class="opt k" data-signin="kakao">${KLOGO}${$t('sign_in_kakao')}</button>` : ''}<p class="note">${$t('guest_note')}</p>`;
-  else if (a.signedIn) acct.innerHTML = `<p class="note">${a.name ? $t('welcome_back', a.name) : $t('signed_in')}</p>`;
-  else acct.innerHTML = '';
-  acct.querySelectorAll('[data-signin]').forEach(x => x.addEventListener('click', async ev => { ev.stopPropagation(); await signIn(x.dataset.signin); bootAcct(acctInfo()); }));
+  if (account.enabled && !account.signedIn && (account.google || account.kakao)) {
+    acct.innerHTML = `${account.google ? `<button class="opt g" data-signin="google">${GLOGO}${$t('sign_in_google')}</button>` : ''}${account.kakao ? `<button class="opt k" data-signin="kakao">${KLOGO}${$t('sign_in_kakao')}</button>` : ''}
+      <p class="note">${$t('guest_note')}</p>`;
+  } else {
+    acct.innerHTML = '';
+    if (account.signedIn) {
+      const note = document.createElement('p'); note.className = 'note';
+      note.textContent = account.name ? $t('welcome_back', account.name) : $t('signed_in');
+      acct.appendChild(note);
+    }
+  }
+  acct.querySelectorAll('[data-signin]').forEach(button => button.onclick = async () => {
+    await signIn(button.dataset.signin);
+    if ($('boot-acct')) bootAcct(acctInfo());
+  });
 }
 (async () => {
-  const artReady = bootDecor();
   const prog = bootProgress(), t0 = performance.now();
   if (window.Game && window.Game.ready) window.Game.ready();
-  prog.add(artReady);
-  prog.add(document.fonts ? document.fonts.ready : null);
-  ['img/bm/currency-p.webp', 'img/bm/currency-data.webp', 'img/bm/currency-backup.webp', 'img/hand-swipe.png'].forEach(src => prog.add(preloadImg(src)));
+  const info = api('info').then(value => { appInfo = value; }).catch(() => {});
+  const assets = [info, document.fonts ? document.fonts.ready : Promise.resolve(),
+    ...['img/ui/mascot/b02.webp','img/bm/currency-p.webp','img/bm/currency-data.webp','img/bm/currency-backup.webp'].map(preloadImg)].map(p => prog.add(p));
   const st = await prog.add(api('snapshot'));
-  (st.deckApps || []).forEach(a => prog.add(preloadImg(icon(a.id || a.app).src)));
+  (st.deckApps || []).forEach(a => assets.push(prog.add(preloadImg(icon(a.id || a.app).src))));
   applyState(st); wallet.v = wallet.to = wallet.shown = wallet.from = L(st.wallet); wallet.unit = splitL(wallet.v).unit;
   reconcile(st); board.forEach((r, i) => { r.y.x = rowY(i) - 60 - i * 30; r.a = 0; });
-  await prog.add(new Promise(r => setTimeout(r, Math.max(0, 900 - (performance.now() - t0)))));  // never a flash: the logo stays up at least ~1 s
-  await artReady;  // the title opens with its art in place (capped at 2.5 s)
-  prog.stop(); sfx && ac && 0;
+  const floor = new Promise(resolve => setTimeout(resolve, Math.max(0, 900 - (performance.now() - t0))));
+  await Promise.all([floor, Promise.race([Promise.all(assets), new Promise(resolve => setTimeout(resolve, 2200))])]);
+  prog.stop();
   await bootTitle();
-  ac(); sfx.snap(); $('boot').classList.add('gone'); setTimeout(() => { $('boot').style.display = 'none'; }, 500);
+  ac(); sfx.snap();
   started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch');
   const guiding = onbBoot(st);
   updateStageHud(); refreshGoal(true);
@@ -5535,6 +5724,7 @@ function bootAcct(a) {
     setTimeout(() => alliSay('a01', 'hello', { force: true }), 1600);
   }
 })();
+
 // daily check-in (and a held away-payout card) once the player is in the game and no guide is running
 function afterGuide() {
   if (heldOffline) { const o = heldOffline; heldOffline = null; window.onOffline(o); }
@@ -5926,7 +6116,7 @@ function showBatteryEmpty() {
   alliSay('c03', 'energy', { gap: 30000 });
 }
 function uiModalOpen() {
-  return !!document.querySelector('#cf.on,#signing.on,#appd.on,#ret.on,#bestpop.on,#chres.on,#hud-detail.on,#acquisition.on,#adov.on,#cosget.on,#tryon.on');
+  return !!document.querySelector('#title-preview:not([hidden]),#cf.on,#signing.on,#appd.on,#ret.on,#bestpop.on,#chres.on,#hud-detail.on,#acquisition.on,#adov.on,#cosget.on,#tryon.on');
 }
 function closeQuickHelp() {
   $('hud-detail').classList.remove('on');
@@ -6084,6 +6274,11 @@ const ONB_PAGES = [
   ['return', $t('onb_return'), 'f26', 'r'],
 ];
 const ONB_BY_STEP = new Map(ONB_PAGES.map(page => [page[0], page]));
+const ONB_STICKERS = {
+  hud_points: 'a01', hud_level: 'a01', hud_battery: 'a01', board: 'a01', next: 'a02',
+  dock_menu: 'a02', dock_shop: 'a02', dock_upgrade: 'a02', dock_deck: 'a02',
+  dock_reward: 'a02', swipe: 'a05', praise: 'a10',
+};
 let onb = null, onbRowId = null, onbPlaying = false, onbHintBusy = false, onbHintRetry = 0, onbQa = false;
 const onbActive = () => !!onb && onb.step !== 'done';
 const onbLocked = () => onbActive() && onb.step !== 'wait';
@@ -6127,10 +6322,12 @@ function onbRender() {
     return;
   }
   const [step, line, art, side] = page;
-  vnShow({ key: 'onb_' + step, art, side, line, onboarding: true });
+  const sticker = ONB_STICKERS[step];
+  vnShow({ key: 'onb_' + step, art, side: sticker ? side : 'c', line, onboarding: true, sticker });
   el.dataset.onbStep = step;
   el.classList.toggle('onb-swipe', step === 'swipe');
-  el.classList.toggle('onb-high', step.startsWith('dock_') || step === 'next' || step === 'board' || step === 'praise');
+  el.classList.toggle('onb-high', step === 'board' || step === 'praise');
+  el.classList.toggle('onb-dock', step.startsWith('dock_'));
   if (step === 'swipe') onbHint();
   updateDock();
   onbSpot();
@@ -6221,6 +6418,7 @@ function onbSpot() {
     else if (step !== 'swipe') r = canvasRect(CX0, rowY(0), CW, rowY(Math.max(0, board.length - 1)) - rowY(0) + CH);
   }
   const visible = !!r && r.right > r.left && r.bottom > r.top;
+  el.classList.toggle('onb-sd-left', visible && (r.left + r.right) / 2 >= innerWidth / 2);
   hole.hidden = !visible;
   el.classList.toggle('onb-cut', visible);
   if (!visible) return;
@@ -6355,9 +6553,12 @@ function alliSay(sticker, key, opt = {}) {
   if (!opt.act && alliPg?.act && alliState === 'on' && now - alliOfferAt < 2500) alliShownKey = '';   // an offer cut short comes back after this line
   if (opt.act) alliOfferAt = now;
   alliAt = now;
-  const el = $('alli'), dock = $('dock'), dr = dock && !dock.hidden ? dock.getBoundingClientRect() : null;
+  const el = $('alli');
+  if (opt.guide) el.dataset.guide = opt.guide;
+  else delete el.dataset.guide;
+  const dock = $('dock'), dr = dock && !dock.hidden ? dock.getBoundingClientRect() : null;
   el.style.bottom = (dr ? Math.max(16, innerHeight - dr.top + 8) : 24) + 'px';
-  const img = el.querySelector('.ab'); img.src = `img/ui/mascot/${sticker}.webp`; img.style.transform = '';
+  const img = el.querySelector('.ab'); img.src = wornSd('talk', sticker); img.style.transform = '';
   el.querySelector('.ax b').textContent = $t('alli_logo_name');
   let text = opt.line || alliLine(key); if (text.includes('|')) { const v = text.split('|'); text = v[Math.floor(Math.random() * v.length)]; }
   if (opt.act) $('alli-act').innerHTML = opt.act.html;
@@ -6383,7 +6584,7 @@ function alliRest() {
   if (alliState !== 'off') alliMove('off');   // she leaves when done; the wall peek is now only her way in (alliSay)
 }
 function alliOffer(force) {   // say the next best action with a one-tap button
-  if (!alliNext) return false;
+  if (!alliNext || guideCovered()) return false;
   const k = alliNext.kind, line = ['claim', 'up', 'buy', 'fever', 'reset', 'sheet'].includes(k) ? 'cta_' + k : 'cta';
   const ok = alliSay(k === 'claim' ? 'd01' : k === 'fever' ? 'b04' : k === 'reset' ? 'a09' : k === 'buy' ? 'd11' : 'a07', line, { force, gap: 3500, ms: 7000, act: { html: $('next-cta').innerHTML } });
   if (ok) alliShownKey = alliOfferedKey;
@@ -6448,6 +6649,19 @@ function lvMini(u, early) {
   lvMiniT = setTimeout(() => { if (reduce) { el.hidden = true; return; } el.animate([{ opacity: 1 }, { transform: 'translate(-50%,-16px)', opacity: 0 }], { duration: 260 }).onfinish = () => { el.hidden = true; }; }, 2600);
 }
 let lvMiniT = 0;
+function layoutLevelArt() {
+  const el = $('l3');
+  if (el.hidden) return;
+  const list = el.querySelector('.l3-mid'), button = el.querySelector('.l3-ok'), art = el.querySelector('.l3-al');
+  el.style.setProperty('--lv-art', '0px');
+  const lastItem = list.lastElementChild;
+  const contentHeight = lastItem ? lastItem.offsetTop + lastItem.offsetHeight : 0;
+  const space = button.getBoundingClientRect().top - 16 - list.getBoundingClientRect().top - contentHeight;
+  const size = space < 67 ? 0 : Math.min(150, Math.floor(space));
+  art.hidden = size === 0;
+  el.style.setProperty('--lv-art', size + 'px');
+}
+window.addEventListener('resize', layoutLevelArt);
 function lvShow(guideLevel, onDone) {
   const u = guideLevel || lvPend, el = $('l3');
   if (!guideLevel) lvPend = null;
@@ -6462,12 +6676,12 @@ function lvShow(guideLevel, onDone) {
     <div class="l3-lb">${$t('lv3_reached', u.to)}</div></div>
     <div class="l3-mid">${u.unlocks.length ? `<div class="l3-sec"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div><div class="l3-ls">${items}</div>` : ''}</div>
     <div class="l3-fan"></div>${conf}<img class="l3-al" src="img/ui/mascot/b02.webp" alt=""><button class="l3-ok">${$t('lv3_ok')}</button>`;
-  el.hidden = false; vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
+  el.hidden = false; layoutLevelArt(); vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
   try { fanfare(.8); } catch (_) {}
   if (!reduce) {
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     el.querySelector('.l3-nm').animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 520, delay: 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-    el.querySelector('.l3-al').animate([{ transform: 'translateY(90px)' }, { transform: 'translateY(-14px) scale(.95,1.08)', offset: .6 }, { transform: 'none' }], { duration: 560, delay: 380, easing: 'ease-out', fill: 'backwards' });
+    el.querySelector('.l3-al').animate([{ transform: 'translateY(-22px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: 380, easing: 'ease-out', fill: 'backwards' });
     el.querySelectorAll('.l3-cf').forEach((c, i) => c.animate([{ transform: c.style.transform + ' translateY(60px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: c.style.transform + ' translateY(-30px)', opacity: 0 }], { duration: 1400 + i * 40, delay: 450 + i * 25, iterations: 2 }));
     el.querySelectorAll('.l3-it').forEach((c, i) => c.animate([{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 500 + i * 90, fill: 'backwards' }));
   }
@@ -6540,6 +6754,10 @@ function vnShow(sc) {
   vnCur = { ...sc, pages: sc.onboarding ? [sc.line] : alliPages(alliLine(sc.key)), i: 0 };
   if (!sc.onboarding) vnMark(sc.id);
   el.classList.toggle('onb', !!sc.onboarding);
+  el.classList.toggle('onb-sd', !!sc.sticker);
+  const sticker = el.querySelector('.vn-sd');
+  sticker.hidden = !sc.sticker;
+  if (sc.sticker) sticker.src = `img/ui/mascot/${sc.sticker}.webp`;
   const swipe = sc.key === 'onb_swipe';
   el.querySelector('.vn-skip').hidden = !!sc.onboarding;
   const box = el.querySelector('.vn-box');
@@ -6548,7 +6766,8 @@ function vnShow(sc) {
   const action = el.querySelector('.vn-action');
   action.hidden = true;
   if (alliState !== 'off') alliMove('off');
-  img.className = 'vn-ch ' + side; img.src = `img/ui/mascot-f/${art}.webp`;
+  img.className = 'vn-ch ' + side;
+  if (!sc.sticker) img.src = `img/ui/mascot-f/${art}.webp`;
   el.querySelector('.vn-box').className = 'vn-box ' + side;
   el.setAttribute('aria-label', $t('alli_name'));
   el.querySelector('.vn-nm').textContent = $t('alli_logo_name');
@@ -6579,7 +6798,7 @@ function vnHide() {
   clearInterval(vnTyping); vnTyping = 0; vnCur = null;
   const el = $('vn');
   el.hidden = true;
-  el.classList.remove('onb', 'onb-swipe', 'onb-cut', 'onb-high');
+  el.classList.remove('onb', 'onb-swipe', 'onb-cut', 'onb-high', 'onb-dock', 'onb-sd', 'onb-sd-left');
   el.querySelector('.vn-hole').hidden = true;
   delete el.dataset.onbStep;
   vnPause(false);
@@ -6611,8 +6830,9 @@ function mrestTick() {
   const el = $('mrest'); if (!el) return;
   const show = started && !chal && !onbLocked() && !localStorage.getItem('alliOff') && alliState === 'off' && !vnCur && $('l3').hidden && !sheetKind && !shadeEl.classList.contains('open') && !uiModalOpen() && !$('dock').hidden;
   el.hidden = !show; if (!show) return;
-  const pose = idleT > 90 ? 'g12' : 'g11', img = el.querySelector('img');
-  if (!img.src.endsWith(pose + '.webp')) img.src = `img/ui/mascot/${pose}.webp`;
+  const sleepy = idleT > 90, img = el.querySelector('img');
+  const src = wornSd(sleepy ? 'doze' : 'rest', sleepy ? 'g12' : 'g11');
+  if (img.getAttribute('src') !== src) img.src = src;
   el.classList.toggle('dot', !!alliNext); el.setAttribute('aria-label', $t('alli_name'));
 }
 setInterval(mrestTick, 600); window.__mrest = () => ({ started, chal: !!chal, ft: onbActive() ? onb.step : 9, st: alliState, vn: !!vnCur, l3: $('l3').hidden, sheet: sheetKind, shade: shadeEl.classList.contains('open'), modal: uiModalOpen(), dock: $('dock').hidden });   // QA
@@ -6638,7 +6858,7 @@ function alliCovers(r) {
 // spotlight: target is an element or a function giving a rect; the bright area is its box grown by pad (share of its size)
 let spotOn = null;
 function scrollerOf(el) { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const oy = getComputedStyle(p).overflowY; if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) return p; } return null; }
-function spotlight(target, { pad = .12, ms = 9000, lock = false } = {}) {
+function spotlight(target, { pad = .12, ms = 9000, lock = false, onFinish } = {}) {
   spotOff();
   const el = $('spot'), sh = el.querySelector('.sh'), sf = el.querySelector('.sf'), sr = el.querySelector('.sr');
   if (!sf.innerHTML) sf.innerHTML = COACH_FINGER;
@@ -6651,28 +6871,63 @@ function spotlight(target, { pad = .12, ms = 9000, lock = false } = {}) {
     Object.assign(sf.style, { left: cx + 'px', top: cy + 'px' }); Object.assign(sr.style, { left: cx + 'px', top: cy + 'px' });
     el.classList.add('on'); me.raf = requestAnimationFrame(place); };
   me.off = () => { cancelAnimationFrame(me.raf); clearTimeout(me.timer); el.classList.remove('on'); removeEventListener('pointerdown', me.tap, true); if (spotOn === me) spotOn = null; };
-  me.tap = () => setTimeout(me.off, 60);
+  const finish = completed => { if (spotOn === me) { me.off(); onFinish?.(completed); } };
+  me.tap = e => {
+    const r = rectOf();
+    const hit = r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    setTimeout(() => finish(hit), 60);
+  };
   // never light up something off screen: scroll its scroller so it sits in view first, then hold that scroll while guiding
   const elT = typeof target === 'function' ? null : target, sc = elT && scrollerOf(elT);
   if (elT) { const r0 = elT.getBoundingClientRect(), box = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight };
     if (r0.top < box.top + 8 || r0.bottom > box.bottom - 8) elT.scrollIntoView({ block: 'center', behavior: 'auto' }); }
   if (sc && lock) { const ov = sc.style.overflowY; sc.style.overflowY = 'hidden'; const o0 = me.off; me.off = () => { sc.style.overflowY = ov; o0(); }; }
-  spotOn = me; place(); me.timer = setTimeout(me.off, ms);
+  spotOn = me; place(); me.timer = setTimeout(() => finish(true), ms);
   setTimeout(() => { if (spotOn === me) addEventListener('pointerdown', me.tap, true); }, 350);
   return rectOf();
 }
 function spotOff() { spotOn?.off(); }
 // first-time pointer: spotlight on the real component, Miru explains from the corner and points toward it
-function pointAt(key, target, line) {
-  if (spotOn || localStorage.getItem('pt-' + key) || onbLocked() || uiModalOpen() || sheetKind || shadeEl.classList.contains('open') || !target) return;
-  localStorage.setItem('pt-' + key, '1');
-  const r = spotlight(target); if (!r) return;
-  const left = alliCovers(r), low = r.top + r.height / 2 > innerHeight / 2;
-  alliSay(left ? (low ? 'a03' : 'a02') : (low ? 'a03' : 'a02'), '', { force: true, line, ms: 6000, side: left ? 'l' : 'r' });
+let pointerGuide = null;
+function dismissGuide(completed) {
+  if (!pointerGuide) return;
+  const key = pointerGuide;
+  pointerGuide = null;
+  spotOff();
+  if (completed) localStorage.setItem('pt-' + key, '1');
+  const el = $('alli');
+  if (el.dataset.guide !== key) return;
+  delete el.dataset.guide;
+  clearTimeout(alliEnterT); clearTimeout(alliT); clearInterval(alliTyping); alliTyping = 0;
+  alliPg = null; el.querySelector('.ax').classList.remove('more', 'tap');
+  $('alli-act').hidden = true;
+  alliMove('off'); alliAnim?.cancel();
 }
+function guideCovered() {
+  return uiModalOpen() || !!sheetKind || shadeEl.classList.contains('open') || !!$('upsum') || !$('l3').hidden || !$('vn').hidden;
+}
+function pointAt(key, target, line) {
+  if (spotOn || localStorage.getItem('pt-' + key) || onbLocked() || guideCovered() || !target) return;
+  const r = spotlight(target, { ms: 6000, onFinish: dismissGuide });
+  if (!r || !r.width) { spotOff(); return; }
+  pointerGuide = key;
+  const left = alliCovers(r), low = r.top + r.height / 2 > innerHeight / 2;
+  alliSay(low ? 'a03' : 'a02', '', { force: true, line, ms: 6000, guide: key, side: left ? 'l' : 'r' });
+}
+let guidesWereCovered = false;
+const guideSurfaces = new MutationObserver(() => {
+  const covered = guideCovered();
+  if (covered === guidesWereCovered) return;
+  guidesWereCovered = covered;
+  if (covered) dismissGuide(false);
+  else firstPointers();
+});
+for (const id of ['sheet','shade','cf','appd','ret','bestpop','chres','hud-detail','acquisition','adov','cosget','tryon','signing','l3','vn','title-preview'])
+  guideSurfaces.observe($(id), { attributes: true, attributeFilter: ['class','hidden'] });
+guideSurfaces.observe(document.body, { childList: true });
 const tileRect = i => { const cb = cv.getBoundingClientRect(), k = cb.width / W; return { left: cb.left + (tileX(i) - 30) * k, top: cb.top + (TILEY - 30) * k, width: 60 * k, height: 60 * k }; };
 function firstPointers() {
-  if (!started || onbActive() || chal || ev || boardBusy) return;
+  if (!started || onbActive() || chal || ev || boardBusy || busy || guideCovered()) return;
   if (inboxCount() > 0) pointAt('inbox', document.querySelector('#dock [data-dock="inbox"]'), $t('pt_inbox'));
   else if (S?.fever?.ready && feverLeft() <= 0) pointAt('fever', () => tileRect(0), $t('pt_fever'));
   else if (P && (P.cards || []).some(c => c.owned && !c.equipped) && (P.cards || []).filter(c => c.equipped).length < (P.eventSlots || 0)) pointAt('deck', document.querySelector('#dock [data-dock="deck"]'), $t('pt_deck'));
@@ -6691,7 +6946,8 @@ function updateDock() {
 // the single best thing to do next, from what the panel says is possible (claim > fever > new app > upgrade > reset)
 function nextAction() {
   if (!S) return null;
-  if (inboxCount() > 0) return { kind: 'claim', text: $t('cta_claim_n', inboxCount()), icon: 'gift' };
+  const rewards = inboxCount();
+  if (rewards > 0) return { kind: 'claim', text: rewards === 1 ? $t('cta_claim_one') : $t('cta_claim_n', rewards), icon: 'gift' };
   const na = (S.nextActions || [])[0], name = id => (P?.apps || []).find(a => a.id === id)?.name || I18N.apps?.[id] || id;
   const gain = na && na.gainPct > 0 ? ` +${na.gainPct >= 10 ? Math.round(na.gainPct) : na.gainPct.toFixed(1)}%` : '';
   if (na) {   // the core ranks what P can buy by income gained per P spent; free actions (fever, reset, claim) come first
@@ -6722,6 +6978,7 @@ function placeNextButton() {
   const button = $('next-cta');
   button.style.setProperty('--cta-top', Math.round(topOfRows - height - 6) + 'px');
   button.style.setProperty('--cta-height', Math.floor(height) + 'px');
+  $('progress-notice').style.setProperty('--notice-bottom', Math.round(innerHeight - topOfRows + height + 14) + 'px');
 }
 window.addEventListener('resize', () => { placeNextButton(); onbSpot(); });
 function renderNextButton(button, action) {
@@ -6757,7 +7014,40 @@ function updateNextAction() {
   if (key !== ctaKey) { ctaKey = key; renderNextButton(b, a); b.dataset.kind = a.kind; b.dataset.app = a.app || ''; b.dataset.upn = a.n || 1; b.dataset.sheet = a.sheet || '';
     if (!reduce) b.animate([{ transform: 'translateX(-50%) scale(.7)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.08)', opacity: 1, offset: .6 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
 }
-$('next-cta').addEventListener('click', async e => {
+const nextButton = $('next-cta');
+let nextPointer = null;
+nextButton.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || onbLocked() || nextPointer) return;
+  nextPointer = { id: e.pointerId, x: e.clientX, y: e.clientY, shade: false, moved: false };
+  nextButton.setPointerCapture(e.pointerId);
+});
+function moveNextPointer(e) {
+  const g = nextPointer;
+  if (!g || g.id !== e.pointerId) return;
+  const dx = e.clientX - g.x, dy = e.clientY - g.y;
+  if (Math.hypot(dx, dy) > tapSlop) g.moved = true;
+  if (!g.shade && dy > tapSlop && dy > Math.abs(dx)) g.shade = shadeDragStart(g.y);
+  if (g.shade) shadeDragMove(e.clientY);
+}
+nextButton.addEventListener('pointermove', moveNextPointer);
+function cancelNextPointer(e) {
+  if (nextPointer?.id !== e.pointerId) return;
+  if (nextPointer.shade) { SD = null; shadeSettle(false); }
+  nextPointer = null;
+}
+nextButton.addEventListener('pointercancel', cancelNextPointer);
+nextButton.addEventListener('lostpointercapture', cancelNextPointer);
+nextButton.addEventListener('pointerup', e => {
+  if (nextPointer?.id !== e.pointerId) return;
+  moveNextPointer(e);
+  const gesture = nextPointer;
+  nextPointer = null;
+  pruneReplayedTouches(e.timeStamp);
+  replayedTouches.push({ x: e.clientX, y: e.clientY, at: e.timeStamp });
+  if (gesture.shade) shadeDragEnd();
+  else if (!gesture.moved) nextButton.click();
+});
+nextButton.addEventListener('click', async e => {
   const b = e.currentTarget, k = b.dataset.kind; if (!k || onbLocked() || uiModalOpen()) return;
   sfx.snap(); buzz(10);
   if (k !== 'up' && k !== 'buy' && k !== 'fever') ctTap('opened');
