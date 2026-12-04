@@ -1,9 +1,8 @@
 # 화면 세션 상태 기록 (최신이 위)
 
-## 12/4 타이틀 방향 변경 (사용자)
-- 기본 타이틀은 예전 키아트(터지는 폰 · 스티커 로고 · 터치해서 시작) 유지. 잠금 화면 구성의 타이틀 v3는 쓰지 않음.
-- 꾸미기 타이틀 배경은 같은 틀(로고 · 떠다니는 알림 스티커 · 시작 버튼)에서 배경만 바꾸고, 가운데에 장착 복장 미르 전신. 시안 `docs/design/cosmetics/title-mock-keyart.png`.
-
+## 12/4 타이틀 방향 확정 (사용자)
+- 기본 타이틀은 시안 5차 타이틀 v3(잠금 화면 · 알림 묶음 · 가운데 전신 미르 · 밀어서 시작)에 꾸밈을 더한 안. 시안 `docs/design/title-v3plus.html`(움직이는 페이지). 잠시 검토한 "예전 키아트 유지"안(`cosmetics/title-mock-keyart.png`)은 쓰지 않음.
+- 꾸미기 타이틀 배경은 같은 v3 틀에서 배경만 바꾸고 가운데 미르를 장착 복장으로.
 ## 12/4 꾸미기 복장 반입 · 배경 재발주 · 검수 추가
 - 복장 4종 원본 `docs/design/cosmetics/outfit/alli_outfit_*.png`, 전신·종아리 컷 `outfit/f/<k>_title|talk(.webp, -calf.webp)` (`slice_tachie.py --up`), SD 12컷 `docs/design/ui-assets/cos-outfit-sd/` → `outfit/sd/*.webp` 480. 게임 연결은 주도 세션 몫(카탈로그 판매 등록 전).
 - 타이틀 배경 4장은 블록 스케치 참고 이미지 때문에 결과가 나빠 참고 없이 설명·화풍만으로 재발주. 복장 참고 이미지(자세·크기)는 유지.
