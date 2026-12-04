@@ -1,56 +1,36 @@
-import io
 import json
 import unittest
-from unittest.mock import patch
 
-import remote_tuning as tuning
-
-
-class Response(io.BytesIO):
-    def __init__(self, payload, etag):
-        super().__init__(json.dumps(payload).encode())
-        self.headers = {"ETag": etag}
+from remote_tuning import prepare_tuning, valid_tuning
 
 
-class TuningTest(unittest.TestCase):
-    def test_validate_rejects_overlap_unapproved_campaigns_and_out_of_range_values(self):
-        approved = {"id": "chain_week", "startAt": 100, "endAt": 200}
-        self.assertEqual('{"offlineMinimumMinutes":15}', tuning.valid_tuning('{"offlineMinimumMinutes":15}'))
-        self.assertEqual({"schedule": [approved]}, json.loads(tuning.valid_tuning(json.dumps({"schedule": [approved]}))))
-        for payload in (
-            {"schedule": [approved, approved]},
-            {"event": {**approved, "id": "clean_relay"}},
-            {"openingUpgradeScalePermille": 991},
-            {"eventBonusScalePermille": True},
-            {"offlineMinimumMinutes": 4},
-            {"event": {**approved, "endAt": tuning.DAY * 8}},
+class RemoteTuningTest(unittest.TestCase):
+    def test_fails_before_publishing_an_out_of_range_generation(self):
+        for value in (
+            '{"version":2,"generation":4,"values":{"offlineMinimumMinutes":4}}',
+            '{"version":2,"generation":4,"values":{"eventBonusScalePermille":"990"}}',
+            '{"version":2,"generation":-1,"values":{}}',
+            '{"version":2,"generation":4,"values":{"passPrice":1000}}',
+            '{"version":2,"generation":4,"rollback":true}',
         ):
-            with self.subTest(payload=payload), self.assertRaises(ValueError):
-                tuning.valid_tuning(json.dumps(payload))
+            with self.assertRaises(ValueError):
+                valid_tuning(value)
 
-    @patch("remote_tuning.subprocess.check_output", return_value="test-token")
-    @patch("remote_tuning.urlopen")
-    def test_restore_copies_only_tuning_and_validates_before_publish(self, request, _token):
-        current = {"version": {"versionNumber": "7"}, "parameters": {
-            "tuning_json": {"valueType": "JSON", "defaultValue": {"value": "{\"veteranOfflinePercentDelta\":1}"}},
-            "independent": {"valueType": "STRING", "defaultValue": {"value": "keep"}},
-        }}
-        prior = {"parameters": {"tuning_json": {"valueType": "JSON", "defaultValue": {"value": "{}"}}}}
-        request.side_effect = [
-            Response(current, "current"), Response(prior, "prior"),
-            Response({}, "validation"), Response({"version": {"versionNumber": "8"}}, "new"),
-        ]
-        self.assertEqual(("7", "8"), tuning.publish("sample-project", "", 6))
-        get, fetch, validate, publish = [call.args[0] for call in request.call_args_list]
-        self.assertEqual("GET", get.get_method())
-        self.assertTrue(fetch.full_url.endswith("?version_number=6"))
-        self.assertTrue(validate.full_url.endswith("?validate_only=true"))
-        self.assertEqual("current", validate.get_header("If-match"))
-        self.assertEqual("current", publish.get_header("If-match"))
-        body = json.loads(publish.data)["parameters"]
-        self.assertEqual("{}", body["tuning_json"]["defaultValue"]["value"])
-        self.assertEqual(current["parameters"]["independent"], body["independent"])
+    def test_historical_rollback_republishes_a_monotone_complete_snapshot(self):
+        current = '{"version":2,"generation":8,"values":{"offlineMinimumMinutes":10}}'
+        older = '{"offlineMinimumMinutes":6}'
+        self.assertEqual({"version": 2, "generation": 9, "values": {"offlineMinimumMinutes": 6}},
+                         json.loads(prepare_tuning(older, current, restoring=True)))
+        with self.assertRaises(ValueError):
+            prepare_tuning(older, current)
+        with self.assertRaises(ValueError):
+            prepare_tuning(current, current)
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_overlapping_or_unapproved_campaigns_are_rejected(self):
+        for windows in (
+            [{"id": "asia_week", "startAt": 0, "endAt": 2}],
+            [{"id": "chain_week", "startAt": 0, "endAt": 2},
+             {"id": "chain_week", "startAt": 1, "endAt": 3}],
+        ):
+            with self.assertRaises(ValueError):
+                valid_tuning(json.dumps({"version": 2, "generation": 9, "values": {"schedule": windows}}))

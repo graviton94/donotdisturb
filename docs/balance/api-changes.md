@@ -811,3 +811,17 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 `writeCloudSave({save,expectedRevision})`는 이 기기의 변경을 저장할 때 사용한다. 새 계정은 `expectedRevision:null`이다. 응답 `{"ok":false,"reason":"conflict","revision":"newer-revision"}`이면 먼저 새 세이브를 내려받는다. 로컬 유지가 선택된 뒤에만 새 revision을 써서 재전송한다. 성공하면 `{"ok":true,"revision":"example-revision"}`이다. 호스트가 버전 2 쓰기를 시작할 때 `saveChecked()`를 사용한다.
+
+## 원격 조정 적용 응답
+
+기존 `applyTuning` 호출은 유지한다. 새 입력과 응답의 예시는 다음과 같다.
+
+```json
+{"version":2,"generation":7,"values":{"offlineMinimumMinutes":8}}
+```
+
+```json
+{"ok":true,"generation":7}
+```
+
+`generation`은 전체 설정을 식별하는 단조 증가 정수다. 거부 시 `{"ok":false,"generation":7,"reason":"stale_generation"}`처럼 현재 사용 중인 순번을 돌려준다. 호스트의 다음 세션 캐시에는 성공한 JSON만 남긴다.

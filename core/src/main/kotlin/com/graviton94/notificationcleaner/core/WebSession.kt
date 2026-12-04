@@ -7,6 +7,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -59,11 +62,42 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         return state
     }
 
-    /** Used by the trusted native config bridge. Kept in memory and the challenge stays on its fixed rules. */
+    private var tuningGeneration = 0L
+    private var previousTuning: LiveTuning? = null
+
+    /** Versioned documents replace the active configuration only after all checks pass. */
     fun applyTuning(json: String): String {
-        val tuning = LiveTuning.parse(json)
-        mainEngine = if (tuning == baseEngine.tuning) baseEngine else Engine(baseEngine.rules, tuning)
-        return "{\"ok\":true}"
+        fun reply(ok: Boolean, reason: String? = null) = buildJsonObject {
+            put("ok", ok)
+            put("generation", tuningGeneration)
+            if (reason != null) put("reason", reason)
+        }.toString()
+        fun apply(tuning: LiveTuning) {
+            mainEngine = if (tuning == baseEngine.tuning) baseEngine else Engine(baseEngine.rules, tuning)
+        }
+
+        val document = LiveTuning.document(json)
+        if (document == null || "version" !in document) {
+            if (tuningGeneration != 0L) return reply(false, "unversioned")
+            apply(LiveTuning.parse(json))
+            return reply(true)
+        }
+        fun scalar(key: String) = (document[key] as? JsonPrimitive)?.takeUnless { it.isString }
+        val generation = scalar("generation")?.longOrNull
+        if (scalar("version")?.intOrNull != 2 || generation == null || generation !in 1..9_007_199_254_740_991L)
+            return reply(false, "invalid_config")
+        if (generation <= tuningGeneration) return reply(false, "stale_generation")
+        val rollback = scalar("rollback")?.booleanOrNull == true
+        val tuning = when {
+            rollback && document.keys == setOf("version", "generation", "rollback") -> previousTuning ?: baseEngine.tuning
+            document.keys == setOf("version", "generation", "values") ->
+                (document["values"] as? JsonObject)?.let(LiveTuning::validated)
+            else -> null
+        } ?: return reply(false, "invalid_config")
+        previousTuning = mainEngine.tuning
+        apply(tuning)
+        tuningGeneration = generation
+        return reply(true)
     }
 
     fun claimBook(at: Int, now: Long = System.currentTimeMillis()): String =
