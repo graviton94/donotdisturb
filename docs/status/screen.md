@@ -1,5 +1,10 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/4 꾸미기 8종 그림 발주
+- 발주 보드 대기 9건(우선 3): 타이틀 배경 4장(1080×1920, 위 30%·가운데 아래 캐릭터 자리 비움), 복장 4종 전신 2컷씩(타이틀 정면·대화 기본 F0 자세), 복장 SD 1장(4복장 × 말하기·도크 쉬기·졸기).
+- 근거: `docs/balance/season-cosmetics-catalog-draft.md` §2 품목 메모, §5 결과물 표. 썸네일은 받은 뒤 원본에서 크롭.
+- 받으면 저장 위치: `docs/design/cosmetics/title-bg/`, `docs/design/cosmetics/outfit/`.
+
 ## 12/4 lead c7cee08 인계 반영 · S5·S7 · 구매 감사 A
 - 대화 등급: `alliScenes[].tier` full만 전신 장면 대기열, sd는 구석 SD 한 줄(같은 응답에서 첫 줄 하나만, 40초 안에 못 띄우면 버림), merged는 수령 표시만. `tier` 없는 응답은 §4 표를 화면 안에 둔 기본표로 분기. 기기 `vnQ`는 불러올 때 전신 키만 남김. SD 그림은 G 스티커가 더 맞는 키(unlock_deck g07, unlock_book g09, unlock_reset g05, unlock_cloud g06, purchase_thanks d12)를 화면에서 우선 사용(lead에 `art` 갱신 요청).
 - 구매 감사 A안: purchase_thanks SD 한 줄은 완료 카드가 떠 있어도 바로 옆에서 말함. f23 전신 장면은 쓰지 않음.
