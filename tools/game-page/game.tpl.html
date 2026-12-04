@@ -1092,6 +1092,12 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #l3 .l3-cf{position:absolute;border-radius:2px}
 #l3 .l3-al{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 62px);width:200px;height:200px;margin-left:-100px;object-fit:contain;z-index:1;filter:drop-shadow(0 8px 14px #0008)}
 #l3 .l3-ok{position:absolute;left:20px;right:20px;bottom:calc(var(--sb,0px) + 44px);height:58px;border:0;border-radius:18px;z-index:2;font:800 17px sans-serif;color:#2E1C00;background:linear-gradient(#FFE08A,#FFC24A);box-shadow:0 10px 30px #FFB54044,inset 0 1px 0 #fff8}
+#l3m{position:fixed;left:50%;top:calc(var(--st,0px) + 92px);transform:translateX(-50%);z-index:88;pointer-events:none;min-width:210px;padding:10px 22px 11px;border-radius:20px;text-align:center;color:#fff;background:linear-gradient(180deg,#2A2470ee,#1A1546ee);box-shadow:0 10px 26px #0006,inset 0 0 0 1.5px #FFD98A66}
+#l3m[hidden]{display:none}
+#l3m i{display:block;font:800 11px sans-serif;font-style:normal;letter-spacing:.38em;color:#FFE3A8;padding-left:.38em}
+#l3m b{display:block;font:900 40px/1.05 sans-serif;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#l3m b s{margin-right:10px;font-size:20px;text-decoration:none;opacity:.35;-webkit-text-fill-color:#fff;vertical-align:middle}
+#l3m small{display:block;margin-top:2px;font:700 12.5px sans-serif;color:#C9C3EE}
 /* Alli's normal-proportion scenes (alliScenes): the board stops, she stands over a wide talk box (persona.md) */
 #vn{position:fixed;inset:0;z-index:96;pointer-events:auto}
 #vn[hidden]{display:none}
@@ -1207,7 +1213,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
 <button id="stage-lv" hidden></button><button id="stage-energy" hidden></button><button id="stage-speed" hidden></button>
-<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="vn" hidden role="dialog" aria-live="polite"><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div></div><div id="alli" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="alli-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
+<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div></div><div id="alli" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="alli-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
 <button id="ftue-next" hidden></button><div id="progress-notice" role="status"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
 <div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sheet-guide"></div><div class="sheet-b" id="sheet-b"></div></div>
@@ -6400,10 +6406,29 @@ function lvIcon(u) {
   const k = String(u.icon || '').replace(/^\w+:/, '');
   return svg(ICONP[u.kind === 'card' ? 'deck' : u.kind === 'assist' ? 'board' : k] || ICONP.up);
 }
+// a level that opens nothing still gets its moment: a gold banner under the HUD with what the next level brings; never blocks the board
+function lvNext(lv) {
+  const p = GP || P; if (!p) return null;
+  const c = [...p.apps.filter(a => !a.owned && a.unlockLevel > lv && a.minResets <= (p.resets || 0)).map(a => [a.unlockLevel, a.name]),
+    ...(p.cards || []).filter(x => x.unlockLevel > lv && CARD_T[x.id]).map(x => [x.unlockLevel, CARD_T[x.id][0]]),
+    ...(p.assists || []).filter(x => x.unlockLevel > lv && ASSIST_T[x.id]).map(x => [x.unlockLevel, ASSIST_T[x.id][0]]),
+    ...p.apps.filter(a => a.owned && a.proLevel > lv).map(a => [a.proLevel, a.name + ' PRO'])].sort((a, b) => a[0] - b[0]);
+  return c[0] || null;
+}
+function lvMini(u) {
+  const el = $('l3m'), nx = lvNext(u.to);
+  el.innerHTML = `<i>LEVEL UP</i><b><s>${u.from}</s>${u.to}</b>${nx ? `<small>${$t('lv3_next', nx[0], nx[1])}</small>` : ''}`;
+  el.hidden = false; celebrate(195, 150, 58, GOLDC); phone('ui.levelup', .4); buzz([12, 30, 12]); refreshGoal(true);
+  clearTimeout(lvMiniT); el.getAnimations().forEach(a => a.cancel());
+  if (!reduce) { el.animate([{ transform: 'translate(-50%,-30px) scale(.8)', opacity: 0 }, { transform: 'translate(-50%,4px) scale(1.04)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    el.querySelector('b').animate([{ transform: 'scale(1.5)', color: '#fff' }, { transform: 'none' }], { duration: 500, delay: 150, easing: 'ease-out', fill: 'backwards' }); }
+  lvMiniT = setTimeout(() => { if (reduce) { el.hidden = true; return; } el.animate([{ opacity: 1 }, { transform: 'translate(-50%,-16px)', opacity: 0 }], { duration: 260 }).onfinish = () => { el.hidden = true; }; }, 2600);
+}
+let lvMiniT = 0;
 function lvShow() {
   const u = lvPend; lvPend = null; const el = $('l3');
   const big = u.unlocks.length > 0 || Math.floor(u.to / 5) > Math.floor(u.from / 5);
-  if (!big) { showNotice($t('level_up', u.to), 2, 'level'); celebrate(195, 150, 58, GOLDC); phone('ui.levelup', .4); refreshGoal(true); return; }
+  if (!big) { lvMini(u); return; }
   const star = '<svg viewBox="0 0 24 24" fill="#FFE7B0"><path d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z"/></svg>';
   const sp = [[70, 150, 16, .9], [312, 132, 12, .7], [92, 270, 10, .5], [300, 262, 18, .85], [44, 212, 8, .4], [338, 205, 9, .45]].map(([x, y, z, o]) => `<i style="position:absolute;left:${x / 3.9}%;top:calc(var(--st,0px) + ${y}px);width:${z}px;height:${z}px;opacity:${o}">${star}</i>`).join('');
   const conf = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283 - 1.57, r = 110 + (i * 37) % 60, x = Math.cos(a) * r, y = Math.sin(a) * r * .8;
@@ -6494,7 +6519,7 @@ $('vn').addEventListener('click', e => {
   buzz(6); if (c.i < c.pages.length - 1) vnType(c.i + 1); else vnClose();
 });
 if (vnQ.length) vnPump = setInterval(vnTry, 700);
-window.__api = api;   // QA: calls through the scene hook
+window.__api = api; window.__lv = queueLevelUp;   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
 window.__vn = () => ({ open: !$('vn').hidden, cur: vnCur && vnCur.key, queue: vnQ.map(q => q.key), seen: [...vnSeen] });
 window.__alli = () => ({ state: alliState, side: alliSide, next: alliNext && alliNext.kind, pages: alliPg && alliPg.pages, text: $('alli').querySelector('.ax > span').textContent });
 $('alli').querySelector('.ab').addEventListener('click', () => { if (alliState === 'peek') { sfx.snap(); buzz(8); alliOffer(true); } });

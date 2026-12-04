@@ -1454,5 +1454,6 @@
  "unlock_desc_feature_growth": "일일·주간 성장 미션 추가",
  "lv3_reached": "레벨 <b>{0}</b> 달성!",
  "lv3_new": "새로 열림",
- "lv3_ok": "좋아요!"
+ "lv3_ok": "좋아요!",
+ "lv3_next": "다음: Lv {0} {1}"
 }
