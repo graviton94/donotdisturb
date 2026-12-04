@@ -96,14 +96,14 @@
     "art": "c06"
   },
   "alli_spam_call": {
-    "ko": "앗, 스팸 전화였어요!|앗, 제 귀가 속았어요!",
-    "en": "Oops, it was a spam call!|Oops, it fooled my ears!",
+    "ko": "앗, 스팸 전화였네요…|에이, 속았어요…",
+    "en": "Oh, it was a spam call…|Aw, I fell for it…",
     "scene": "sd",
     "art": "c07"
   },
   "alli_crash": {
-    "ko": "어라, 앱이 얼음 됐어요!|다시 켜 볼까요?",
-    "en": "Huh, the app froze solid!|Want to restart it?",
+    "ko": "앗, 앱이 멈췄어요.|다시 켜 볼까요?",
+    "en": "Oops, the app stopped.|Want to restart it?",
     "scene": "sd",
     "art": "c08"
   },
@@ -486,8 +486,8 @@
     "art": "f23"
   },
   "alli_first_down": {
-    "ko": "어라, 앱이 얼음 됐어요!|다시 시작을 눌러 봐요!",
-    "en": "Huh, the app froze solid!|Try the restart button!",
+    "ko": "어라, 앱이 꼼짝도 안 해요.|다시 시작을 눌러 봐요!",
+    "en": "Huh, the app won't budge.|Try the restart button!",
     "scene": "full",
     "art": "f36"
   }
