@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- `59546ec` · 화면 `82b672f` 병합, 타이틀 v3+·정본 FX·불빛 광장·힌트별 로딩 SD·P 강조·Android 온보딩 스모크 이식 · `python3 tools/game-page/build.py` 통과, FX 원본과 번들 바이트 일치. 로컬 시안의 Chromium 렌더링은 조직 정책 차단으로 소스에서 옮겼음 · 화면 세션은 [인계 §4](../design/handoff-title-fx-loading.md#4-게임-검수-주소와-분기)의 주소로 세 해상도, 360px 한·영, paneltest와 Android 스모크를 검수.
+
 - `da9f2ab` · 화면 `4ca6821`까지 병합, 강조 SD·알림창 끌기·레벨업 카드·보상 안내·영문 단수·가격 예외, 낮 잠금 화면과 꾸미기 8종 미리보기 · `python3 tools/game-page/build.py` 통과, `paneltest.js` 원본 유지 · 현재 요청대로 옛 키아트를 제거하고 잠금 화면 v3 사용. 화면 브랜치의 키아트 유지 메모와 다른 점은 검수 문서 §3에 남김. `?notitle&novn&onb=next&lang=en`, `__titleV3` 및 360px 한·영은 화면 세션 검수. [검수 위치 §2](../qa/title-v3-review-fixes.md#2-검수-위치)
 
 - `8b03fb5` · 화면 `68143b8` 병합, 미르 온보딩 v3·재실행·60초 후속 안내, 버튼 한 줄 정렬과 시즌 f51 연결 · `python3 tools/game-page/build.py` 통과 · 화면 세션은 `?onb=swipe`, `?onb=progress`와 `__onb()`, `onbtest.js`로 검수. 360px 한·영 버튼은 [검수 범위와 전후 문구](../design/button-copy-360.md) 참고. Android 첫 터치 스모크는 구 FT 선택자를 사용 중이므로 다음 기기 검증에서 `__onb()`로 전환 필요. [온보딩 검수 §6](../design/mascot/onboarding-v3.md#6-화면-구현과-검수-위치)
