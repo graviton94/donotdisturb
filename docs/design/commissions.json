@@ -1,6 +1,131 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [],
+ "pending": [
+  {
+   "id": "mascot-g",
+   "title": "마스코트 G. 화면 상황 소품 (상반신 스티커 12종)",
+   "priority": 1,
+   "cols": 4,
+   "rows": 3,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/mascot/sheets/G.png",
+   "spec": "CHARACTER CANON — \"Alli\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, no antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, ribbons and clock charms, outfit, colours, emblem).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
+   "intro": "Mascot stickers for specific game screens: empty states, waiting, upgrade, reset, sync, event cards, ad rewards, the collection book, pointing at a button, and two small resting poses for her spot above the bottom menu. Each sticker holds the prop that names the screen. Poses below.",
+   "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v2.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
+   "items": [
+    {
+     "id": "g01",
+     "note": "빈 카드 들고 갸웃 (덱 빈칸)",
+     "desc": "waist-up: holding one blank white card with no picture in front of her chest, head tilted, small \"?\" puff, curious smile",
+     "out": 384
+    },
+    {
+     "id": "g02",
+     "note": "빈 상자 들고 으쓱 (받을 것 없음)",
+     "desc": "waist-up: holding an open empty cardboard box toward the viewer, little shrug, eyebrows raised, friendly \"nothing here yet\" smile",
+     "out": 384
+    },
+    {
+     "id": "g03",
+     "note": "시계 보며 기다림 (내일 다시, 대기)",
+     "desc": "waist-up: looking at her amber alarm-clock charm held up in one hand, other hand on her hip, patient smile, small tick marks around the clock",
+     "out": 384
+    },
+    {
+     "id": "g04",
+     "note": "망치로 강화",
+     "desc": "waist-up: holding a small toy hammer up over her shoulder, an amber up-arrow sparkle above it, determined grin (upgrade)",
+     "out": 384
+    },
+    {
+     "id": "g05",
+     "note": "큰 빨간 리셋 버튼 누르기",
+     "desc": "waist-up: pressing a big round red button on a small white box with both palms, eyes squeezed shut in excitement, a ring of motion lines (factory reset)",
+     "out": 384
+    },
+    {
+     "id": "g06",
+     "note": "구름 안고 있기 (동기화)",
+     "desc": "waist-up: hugging a soft white cloud with a small blue circular-arrow mark on it, cheek pressed against it, content smile (cloud sync)",
+     "out": 384
+    },
+    {
+     "id": "g07",
+     "note": "카드 부채처럼 펼쳐 들기 (이벤트 카드)",
+     "desc": "waist-up: holding a fan of four colourful blank cards (amber, blue, green, red backs, no letters) like a card player, playful wink",
+     "out": 384
+    },
+    {
+     "id": "g08",
+     "note": "폰으로 영상 보기 (광고 보상)",
+     "desc": "waist-up: watching her phone held sideways with both hands, the screen glowing, a small amber play-triangle and a coin popping out of it, delighted",
+     "out": 384
+    },
+    {
+     "id": "g09",
+     "note": "앱 아이콘 상자 정리 (도감·상점)",
+     "desc": "waist-up: carrying a small open crate full of rounded-square blank app tiles in assorted canon colours, proud smile",
+     "out": 384
+    },
+    {
+     "id": "g10",
+     "note": "아래를 가리키기 (버튼 안내)",
+     "desc": "waist-up: leaning forward and pointing straight DOWN toward the bottom edge of the cell with one index finger, other hand cupped by her mouth as if calling, cheerful",
+     "out": 384
+    },
+    {
+     "id": "g11",
+     "note": "도크 자리 · 앉아 쉬기",
+     "desc": "waist-up: resting pose for a small round badge: relaxed, chin on folded arms as if leaning on a ledge just below the frame, soft smile, eyes open; keep the head large and centred so it reads inside a 58 px circle",
+     "out": 384
+    },
+    {
+     "id": "g12",
+     "note": "도크 자리 · 꾸벅 졸기",
+     "desc": "waist-up: dozing pose for a small round badge: chin on folded arms on the same ledge, eyes closed, a tiny bubble at the nose, head slightly tilted; keep the head large and centred so it reads inside a 58 px circle",
+     "out": 384
+    }
+   ]
+  },
+  {
+   "id": "mascot-f5",
+   "title": "마스코트 F5. 대화 일러스트 · 선물·초기화 설명 2컷",
+   "priority": 1,
+   "cols": 2,
+   "rows": 1,
+   "cell": [
+    512,
+    1024
+   ],
+   "dest": "docs/design/mascot/sheets/F5.png",
+   "spec": "CHARACTER — \"Alli\", the notification-helper mascot of a comedy phone game. Follow this exactly.\n- Look: cheerful teen girl, slim, NORMAL anime proportions, about 6 heads tall, long legs.\n- Hair: very long, softly wavy with natural flowing locks and the same volume as the reference, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, NO antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) on the jacket sleeve, the backpack and the phone case. Never draw any real company logo.\n- Phone: white smartphone with the bell emblem sticker.\n- Colour hues: amber/honey hair tips and clock charms, gold-amber eyes, blue ribbons and bow, navy plaid, green battery cells, red badge, cream-white jacket. Take the exact values and saturation from the reference image, never more saturated.\n\nREFERENCE — STRICT ART STYLE LOCK. Attach these images; each has a job:\n- Image 1, model-sheet-v2.png: outfit, props, colours and body proportions (use the turnaround and the large key pose; IGNORE the small expression strip at the bottom).\n- Image 2, ref-face.png: face construction, eyes, lashes, line quality and colouring.\n- Image 3, ref-body.png: head size, leg length, jacket and skirt silhouette at normal proportions.\n- Image 4, F0.png: the approved base portrait. Match its drawing style exactly; it is the style anchor for this sheet.\nThe results must look like additional drawings from the SAME model sheet by the SAME illustrator: same facial construction, line quality, colouring and shading. If any written style instruction conflicts with the reference images, follow the reference images. Do NOT borrow anything from earlier chibi or sticker versions of this character.\n\nART DIRECTION — ON-MODEL ANIME ILLUSTRATION\n- Linework: the reference's warm dark lines with natural, tapered, slightly variable weight; thin interior detail lines. Never thick, uniform sticker-style outlines.\n- Face: keep the reference's exact construction: eye shape and iris size, upper lashes, eyebrow placement, cheek line, small nose, mouth size, softly tapered chin.\n- Expressions: lively but strictly on-model; act with eyebrows, eyelids, mouth and blush without redesigning or distorting the face.\n- Eyes: luminous amber-gold with the reference's restrained highlights; no oversized pupils, no star pupils, no glassy over-reflections.\n- Hair: the reference's soft flowing structure, bangs, side locks, buns and waves; same volume and silhouette, no inflated or tangled hair.\n- Colouring and shading: the reference's soft, warm, low-contrast anime colouring with gentle shadow tones and subtle highlights only where the reference has them.\n- Clothing: the reference's relaxed oversized jacket, natural economical folds, plaid skirt construction and accessory sizes.\n- Anatomy: the turnaround's normal proportions (about 6 heads); identical head size, shoulder width, torso and leg length and sneaker size in every pose.\n- Acting: natural anime character acting. Each pose is a new on-model drawing of the same girl: body angle, weight, head tilt, arms and hands change; design and style never do.\n\nSTYLE EXCLUSIONS — no chibi, no SD, no sticker look, no vinyl-figure or glossy plastic rendering, no thick outlines, no heavy gradients, no oversaturated colours, no harsh contrast, no oversized eyes, no inflated hair, no exaggerated facial distortion, no 3D rendering, no painterly texture, no white die-cut border, no drop shadow, no background or scenery, NO TEARS of any kind (no crying, no watery eyes), no decorative effects except the small ones a cell asks for.\n\nFRAMING (so poses can be swapped mid-conversation without the character jumping):\n- Full body in every cell. The game crops at the waist above a talk box, so face, hands and the phone must read clearly in the upper half.\n- Same character scale in every cell; her eye line sits at about 15% of the cell height (bending or leaning may move it by at most 4%). Feet stay inside the cell with at least 3% margin.",
+   "intro": "Sheet F5 — two extra story poses: handing over a present, and explaining the big reset button.",
+   "rules": "ONE image only. The whole sheet is exactly 1024x1024 px (2 columns x 1 row of 512x1024 portrait cells). Each figure stays inside its own cell; nothing touches or crosses a cell border. Transparent background; if transparency is impossible, fill everything outside the figures with flat solid #FF00FF magenta. No grid lines, no labels, no letters, no numbers, no text anywhere.",
+   "items": [
+    {
+     "id": "f51",
+     "note": "선물 상자 건네기 (보상·시즌 시작)",
+     "desc": "holding out a red gift box with a gold ribbon toward the viewer with both hands, leaning forward slightly, bright smile, a few small sparkles around the box",
+     "out": [
+      400,
+      800
+     ]
+    },
+    {
+     "id": "f52",
+     "note": "리셋 버튼 앞 설명 (초기화 해금)",
+     "desc": "standing beside a waist-high white pedestal with a big round red button on top, one hand resting near the button, the other index finger raised as if explaining, confident smile; the pedestal is plain with no letters",
+     "out": [
+      400,
+      800
+     ]
+    }
+   ]
+  }
+ ],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
