@@ -21,6 +21,13 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   console.log('full', full.join(','), '| banners', banners.length, '| scenes', scenes.join(','));
   if (full.some(lv => lv % 5 && lv > 0 && !full.includes(lv))) errors.push('full screen off the 5s');
   if (scenes.length > 1) errors.push('more than one scene inside 60 s');
+  if (scenes.length) {   // the 60 s gap left after that scene must survive a restart
+    await p.waitForTimeout(5500); await p.reload(); await p.waitForTimeout(4000);
+    const st = await p.evaluate(() => ({ left: +localStorage.getItem('paceLeft'), vn: window.__vn() }));
+    console.log('after restart: gap left', st.left, 'ms, scene open', st.vn.open, 'queued', st.vn.queue.length);
+    if (!(st.left > 0)) errors.push('gap not kept across restart');
+    if (st.vn.open) errors.push('scene opened right after restart inside the gap');
+  }
   console.log(errors.length ? errors.join('\n') : 'no errors');
   await b.close();
 })();

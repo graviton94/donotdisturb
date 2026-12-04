@@ -4758,7 +4758,7 @@ async function renderSettings(b) {
     wipeArm = 0;
     const ok = await confirmPay($t('erase_game_data'), $t('all_progress_and_currency_will'), $t('erase_now'));
     if (!ok) { renderSettings(b); return; }
-    try { ['prefs', 'vnQ', 'vnSeen', 'vnWinN'].forEach(k => localStorage.removeItem(k)); } catch (e) {} vnQ.length = 0; vnSeen.clear();
+    try { ['prefs', 'vnQ', 'vnSeen', 'vnWinN', 'paceLeft'].forEach(k => localStorage.removeItem(k)); } catch (e) {} vnQ.length = 0; vnSeen.clear();
     const st = await api('wipe'); closeAll(); P = null;
     applyState(st); wallet.v = wallet.to = wallet.shown = wallet.from = L(st.wallet); wallet.unit = splitL(wallet.v).unit;
     board.length = 0; reconcile(st); swipes = 0; toast($t('game_data_erased_starting_fresh'), 'ok');
@@ -5333,6 +5333,7 @@ setInterval(() => {
   const now = performance.now(), dt = Math.min(2000, now - CT.tickAt); CT.tickAt = now;
   if (!ctReadyNow() || chal) return;
   CT.ready += dt;
+  if (Math.round(CT.ready / 5000) !== Math.round((CT.ready - dt) / 5000)) paceKeep();
   const reward = inboxCount() > 0, action = !$('next-cta').hidden && CT.nextKind && CT.nextKind !== 'claim';
   if (reward) CT.gapReward += dt; if (action) CT.gapAction += dt; if (reward && !action) CT.gapRewardOnly += dt;
   if (+localStorage.getItem('ct_first') && !CT.winDone) {   // the first 10 minutes from the install's first swipe
@@ -6397,11 +6398,16 @@ function alliOffer(force) {   // say the next best action with a one-tap button
 // swipe at most 3 Alli scenes and a full level-up screen only on passing Lv5/10/15 (other unlocks ride the gold banner);
 // always 60 s of input-ready time between two full presentations, and level-ups that pile up meanwhile become one screen
 const PACE_GAP = 60000, VN_FIRST = ['tutorial_done', 'unlock_event_cards', 'unlock_fever'];
-let presAt = -Infinity;
+// the shared gap survives a restart: what is left of it is kept on the device and counted down on the input-ready clock
+let presAt = localStorage.getItem('paceLeft') != null ? +localStorage.getItem('paceLeft') - PACE_GAP : -Infinity;
+function paceKeep() { const left = Math.max(0, PACE_GAP - (CT.ready - presAt)); if (left > 0) localStorage.setItem('paceLeft', String(Math.round(left))); else localStorage.removeItem('paceLeft'); }
 const NO_PACE = /[?&]nopace\b/.test(location.search);   // QA: scene and level-up tests skip the pacing
 const inOpening = () => !NO_PACE && !!+localStorage.getItem('ct_first') && !CT.winDone;
 const paceOk = () => NO_PACE || CT.ready - presAt >= PACE_GAP;
-function lvBig(u) { const five = Math.floor(u.to / 5) > Math.floor(u.from / 5); return inOpening() ? five : five || u.unlocks.length > 0; }
+function lvBig(u) {   // in the opening only passing Lv5, 10 or 15 earns the full screen
+  const five = Math.floor(u.to / 5) > Math.floor(u.from / 5), early = [5, 10, 15].some(m => u.from < m && u.to >= m);
+  return inOpening() ? early : five || u.unlocks.length > 0;
+}
 // ---- level-up v3: the reply's levelUp (any source) is merged until the board is free, then shown once
 let lvPend = null;
 function queueLevelUp(u) {
@@ -6424,7 +6430,7 @@ function lvNext(lv) {
     ...p.apps.filter(a => a.owned && a.proLevel > lv).map(a => [a.proLevel, a.name + ' PRO'])].sort((a, b) => a[0] - b[0]);
   return c[0] || null;
 }
-function lvMini(u) {
+function lvMini(u, early) {
   const el = $('l3m'), nx = lvNext(u.to), names = u.unlocks.map(x => $t(x.nameKey));
   const line = names.length ? $t('lv3_opened', names.slice(0, 2).join(' · ') + (names.length > 2 ? ' +' + (names.length - 2) : '')) : nx ? $t('lv3_next', nx[0], nx[1]) : '';
   el.innerHTML = `<i>LEVEL UP</i><b><s>${u.from}</s>${u.to}</b>${line ? `<small>${line}</small>` : ''}`;
@@ -6457,7 +6463,7 @@ function lvShow() {
     el.querySelectorAll('.l3-cf').forEach((c, i) => c.animate([{ transform: c.style.transform + ' translateY(60px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: c.style.transform + ' translateY(-30px)', opacity: 0 }], { duration: 1400 + i * 40, delay: 450 + i * 25, iterations: 2 }));
     el.querySelectorAll('.l3-it').forEach((c, i) => c.animate([{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 500 + i * 90, fill: 'backwards' }));
   }
-  el.querySelector('.l3-ok').onclick = () => { sfx.snap(); buzz(8); el.hidden = true; el.innerHTML = ''; vnPause(false); vnHoldUntil = performance.now() + 500; presAt = CT.ready; refreshGoal(true); };
+  el.querySelector('.l3-ok').onclick = () => { sfx.snap(); buzz(8); el.hidden = true; el.innerHTML = ''; vnPause(false); vnHoldUntil = performance.now() + 500; presAt = CT.ready; paceKeep(); refreshGoal(true); };
 }
 // ---- Alli's normal-proportion scenes (docs/balance/alli-scene-triggers.md §1). The host has already saved the reply that
 // carried them, so a scene shown once never comes back after a restart. Queue in the order received, one id once,
@@ -6491,6 +6497,7 @@ function vnTry() {
   if (!vnQ.length && !lvPend) { clearInterval(vnPump); vnPump = 0; return; }
   if (!vnIdle()) return;
   if (lvPend && (!lvBig(lvPend) || paceOk())) return lvShow();
+  if (lvPend && !lvPend.bannered && PACE_GAP - (CT.ready - presAt) > 30000) { lvPend.bannered = true; lvMini(lvPend, true); }   // a long wait: say it now, the full card follows
   if (lvPend || VN_OFF || !vnQ.length || !paceOk()) return;
   const open = inOpening(), shown = +localStorage.getItem('vnWinN') || 0;
   if (open && shown >= 3) return;   // the rest wait on the device until the opening window ends
@@ -6522,7 +6529,7 @@ function vnType(i) {
 }
 function vnClose() {
   clearInterval(vnTyping); vnTyping = 0; vnCur = null; $('vn').hidden = true; vnPause(false);
-  vnHoldUntil = performance.now() + 600; presAt = CT.ready;
+  vnHoldUntil = performance.now() + 600; presAt = CT.ready; paceKeep();
 }
 $('vn').addEventListener('click', e => {
   const c = vnCur; if (!c) return;
