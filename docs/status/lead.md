@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- `4fb5f1d` · 비공개 테스트 이벤트 20종, 레벨업 해금 167개, 알리 본편 장면 47개와 반복 동기화 보정 · 코어 165/165, v2 16/16·역전/동률 0/32 및 원자료 일치, 광고 시드 2의 간격 8.17 → 7.00일(90일 동일 시드 5프로필 × 8) · 화면은 계측·해금 locale·`alliScenes` 큐를 연결하고 호스트는 신호 응답을 전달하기 전에 세이브를 기록해 주세요. 특히 달력·구매 감사가 오는 `snapshot`에서 필요합니다. [계측표](../balance/closed-test-metrics.md) · [API 계약](../balance/api-changes.md#비공개-테스트-계측--레벨업--알리-장면) · [장면 신호 §1](../balance/alli-scene-triggers.md#1-화면-계약과-저장) · [동기화 검증](../balance/closed-test-sync-bottleneck.md)
+
 - `bfa4ef0` · 모음함·모두 받기·다음 행동 견적·강화 차이·복귀 요약과 첫 10분 보상 · 코어 156/156, v2 16/16·과금 역전과 동률 0/32, v3 초기화 첫 40건 동일. 60시드 최장 공백 50초 · 화면은 모음함 배지에 `bulkEligible`, 추천 묶음에 `n`, 안내 중 신규 보상에는 `openingRewardNextAt`의 1회 갱신을 연결해 주세요. [검증 보고](../balance/ux-overhaul-core-v3.md) · [API 예시](../balance/api-changes.md#ux-대개편의-코어-계약)
 
 - `0c19d80` · 게임 앱 8종·도전 전용 판·전화 받기 −10%p·첫 판 보정과 표시 신호 적용 · 코어 152/152, v2 16/16·역전과 동률 0/32, v3 유지. 점등 5~15분 전 중앙 15/15구간, 서툰 첫 판 P90 98.4분, 수입원 충격 −0.64/−0.86자리. 광고 한 시드 반복 동기화 중앙 8.17일 · 화면은 `answerCall{id}` 응답 `state`, `challenge.batteryUnlimited`와 `deck`, 게임 앱의 `resetsRemaining`을 연결해 주세요. [검증 보고](../balance/progression-v3-followup.md) · [화면 계약](../balance/api-changes.md#v3-첫-판과-게임-앱)
