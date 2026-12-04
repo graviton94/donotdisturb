@@ -4,8 +4,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && request.auth.uid == uid && !('revision' in resource.data);
       allow create, update: if request.auth != null && request.auth.uid == uid
+        && (resource == null || !('revision' in resource.data))
         && request.resource.data.keys().hasOnly(['save', 'level', 'savedAt', 'app'])
         && request.resource.data.save is string && request.resource.data.save.size() < 900000
         && request.resource.data.level is int
@@ -32,6 +34,9 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /weekly/{board}/rejected/{id}/{path=**} {
+      allow read, write: if false;
+    }
+    match /cloudSaveRecovery/{uid} {
       allow read, write: if false;
     }
     match /playReceipts/{id} {

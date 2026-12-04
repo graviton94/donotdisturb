@@ -1,0 +1,11 @@
+**
+!gradlew
+!gradle/
+!gradle/wrapper/
+!gradle/wrapper/**
+!core/
+!core/build.gradle.kts
+!core/settings.gradle.kts
+!core/src/
+!core/src/main/
+!core/src/main/**

@@ -3,6 +3,7 @@ package com.graviton94.notificationcleaner.core
 import com.sun.net.httpserver.HttpServer
 import java.math.BigInteger
 import java.net.InetSocketAddress
+import java.util.concurrent.Executors
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -39,27 +40,39 @@ object RankReplay {
     }
 }
 
-/** Cloud Run owns authentication and permits only the ranking Functions service account. */
+/** Cloud Run owns authentication and permits only the Functions service account. */
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
-    HttpServer.create(InetSocketAddress(port), 0).apply {
-        createContext("/verify") { exchange ->
-            val (status, body) = try {
-                require(exchange.requestMethod == "POST")
-                val payload = exchange.requestBody.readNBytes(8_193)
-                require(payload.size <= 8_192)
-                val result = RankReplay.verify(Json.decodeFromString<RankRun>(payload.decodeToString()))
-                200 to Json.encodeToString(result)
-            } catch (_: IllegalArgumentException) {
-                422 to "{}"
-            }
-            exchange.use {
-                val bytes = body.encodeToByteArray()
-                it.responseHeaders.set("Content-Type", "application/json")
-                it.sendResponseHeaders(status, bytes.size.toLong())
-                it.responseBody.write(bytes)
-            }
+    HttpServer.create(InetSocketAddress(port), 32).apply {
+        executor = Executors.newFixedThreadPool(4)
+        jsonEndpoint("/verify", 8_192) { payload ->
+            Json.encodeToString(RankReplay.verify(Json.decodeFromString<RankRun>(payload)))
+        }
+        jsonEndpoint("/save/check", 900_000) { payload ->
+            val save = SaveCodec.decode(payload)
+            """{"level":${save.level}}"""
         }
         start()
+    }
+}
+
+private fun HttpServer.jsonEndpoint(path: String, limit: Int, operation: (String) -> String) {
+    createContext(path) { exchange ->
+        exchange.use {
+            val (status, body) = try {
+                require(it.requestMethod == "POST" && it.requestURI.path == path)
+                val payload = it.requestBody.readNBytes(limit + 1)
+                require(payload.size <= limit)
+                200 to operation(payload.decodeToString())
+            } catch (_: IllegalArgumentException) {
+                422 to "{}"
+            } catch (_: NoSuchElementException) {
+                422 to "{}"
+            }
+            val bytes = body.encodeToByteArray()
+            it.responseHeaders.set("Content-Type", "application/json")
+            it.sendResponseHeaders(status, bytes.size.toLong())
+            it.responseBody.write(bytes)
+        }
     }
 }

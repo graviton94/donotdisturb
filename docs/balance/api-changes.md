@@ -801,3 +801,13 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 위 모양으로 `submitWeeklyL1`을 호출한다. 서버는 실제 보드를 재생한 결과를 비교해 `{"accepted":true,"points":120}`을 돌려준다. 같은 ID의 기록은 두 번 반영하지 않는다. Firebase 일시 오류는 같은 ID로 재시도할 수 있다. 로컬 도전 또는 네트워크 없는 도전은 기존대로 플레이할 수 있으며 순위 기록에는 서버에서 발급한 ID가 있어야 한다.
+
+## 세이브 이관·복구
+
+로그인 후 자동 업로드 전에 `readCloudSave({})`로 최신 revision과 두 세대를 받는다. `save`와 `previous`는 원래 세이브 JSON 문자열 또는 null이다. 손상 여부를 검사할 때 `SaveCodec.recover`를 사용하고, 두 세대가 읽히지 않거나 새 버전인 경우 로컬 원본을 보존한다.
+
+```json
+{"revision":null,"save":null,"previous":null}
+```
+
+`writeCloudSave({save,expectedRevision})`는 이 기기의 변경을 저장할 때 사용한다. 새 계정은 `expectedRevision:null`이다. 응답 `{"ok":false,"reason":"conflict","revision":"newer-revision"}`이면 먼저 새 세이브를 내려받는다. 로컬 유지가 선택된 뒤에만 새 revision을 써서 재전송한다. 성공하면 `{"ok":true,"revision":"example-revision"}`이다. 호스트가 버전 2 쓰기를 시작할 때 `saveChecked()`를 사용한다.

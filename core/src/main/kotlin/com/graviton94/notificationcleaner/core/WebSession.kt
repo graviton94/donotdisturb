@@ -1068,6 +1068,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun saveState(): GameState = home ?: state
     fun save(): String = SaveCodec.encode(saveState())
 
+    fun saveChecked(): String = SaveCodec.encode(saveState(), checked = true)
+
     // ---- 업적 · 칭호 · 일일 도전 (18 meta-and-ops) -------------------------------------------------------------
 
     /** Main game parked while a 60-second challenge board is played; saves always write the main game. */

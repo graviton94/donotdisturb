@@ -20,9 +20,10 @@ from firebase_admin import auth, firestore, initialize_app
 from firebase_functions import https_fn, pubsub_fn, scheduler_fn
 from play_billing import Billing, DAY_MS, Publisher, PublisherError, ReceiptError, SCOPE, account_key
 from play_store import PlayStore
-from rank_replay import replay
+from cloud_save import revision, valid_write, write_choice
+from rank_replay import check_save, replay
 from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
-                         attempt_shape, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score)
+                         attempt_shape, checking, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score)
 
 initialize_app()
 
@@ -106,6 +107,7 @@ def deleteAccount(req: https_fn.CallableRequest) -> dict:  # noqa: N802 (the nam
     uid = req.auth.uid
     db = firestore.client()
     db.collection('users').document(uid).delete()
+    db.collection('cloudSaveRecovery').document(uid).delete()
     # weekly ranking entries of the last 10 weeks in every league (older boards are no longer shown)
     today = datetime.date.today()
     for w in range(10):
@@ -189,6 +191,66 @@ def reconcileVoidedPlayPurchases(event: scheduler_fn.ScheduledEvent) -> None:
         raise RuntimeError("Play refund reconciliation unavailable") from None
 
 
+def _save_refs(req):
+    if req.auth is None:
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAUTHENTICATED, "login required")
+    db = firestore.client()
+    uid = req.auth.uid
+    return db, db.collection("users").document(uid), db.collection("cloudSaveRecovery").document(uid)
+
+
+@https_fn.on_call(region=REGION, max_instances=10)
+def readCloudSave(req: https_fn.CallableRequest) -> dict:
+    db, head, recovery = _save_refs(req)
+
+    @firestore.transactional
+    def load(tx):
+        current = head.get(transaction=tx).to_dict() or {}
+        previous = recovery.get(transaction=tx).to_dict() or {}
+        return {"revision": revision(current), "save": current.get("save"), "previous": previous.get("save")}
+
+    return load(db.transaction(read_only=True))
+
+
+@https_fn.on_call(region=REGION, max_instances=10)
+def writeCloudSave(req: https_fn.CallableRequest) -> dict:
+    db, head, recovery = _save_refs(req)
+    if not valid_write(req.data):
+        return {"ok": False, "reason": "invalid_payload"}
+    raw, expected = req.data["save"], req.data["expectedRevision"]
+    initial = head.get().to_dict() or {}
+    if initial.get("save") == raw:
+        return {"ok": True, "revision": revision(initial)}
+    if revision(initial) != expected:
+        return {"ok": False, "reason": "conflict", "revision": revision(initial)}
+    try:
+        checked = check_save(raw)
+        old = initial.get("save")
+        # Also check the current head: a damaged generation must not replace a valid recovery copy.
+        previous = check_save(old) if isinstance(old, str) else None
+    except (ValueError, OSError):
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "save verification unavailable") from None
+    if not checked or type(checked.get("level")) is not int:
+        return {"ok": False, "reason": "unreadable"}
+    next_revision = secrets.token_hex(16)
+
+    @firestore.transactional
+    def commit(tx):
+        current = head.get(transaction=tx).to_dict() or {}
+        choice = write_choice(current, expected, raw, bool(previous))
+        if choice == "unchanged":
+            return {"ok": True, "revision": revision(current)}
+        if choice == "conflict":
+            return {"ok": False, "reason": "conflict", "revision": revision(current)}
+        if choice == "retain_head":
+            tx.set(recovery, {"save": current["save"], "revision": revision(current)})
+        tx.set(head, {"save": raw, "level": checked["level"], "revision": next_revision,
+                      "savedAt": firestore.SERVER_TIMESTAMP})
+        return {"ok": True, "revision": next_revision}
+
+    return commit(db.transaction())
+
+
 def _rank_context(req):
     if req.auth is None:
         raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAUTHENTICATED, "login required")
@@ -206,6 +268,8 @@ def beginWeeklyL1(req: https_fn.CallableRequest) -> dict:
     now, day, _, board, db, uid, public_id = _rank_context(req)
     if not board.endswith("-L1"):
         return {"ok": False, "reason": "league_inactive"}
+    if (now + CHALLENGE_MS) // DAY_MS != day:
+        return {"ok": False, "reason": "day_ending"}
     ref = db.collection("weekly").document(board)
     private = ref.collection("daily").document(public_id)
     owner = db.collection("weeklyRankOwners").document(uid).collection("weeks").document(board)
@@ -237,14 +301,30 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
     private = ref.collection("daily").document(public_id)
     public = ref.collection("scores").document(public_id)
     run_id = payload["runId"]
-    run = open_run((private.get().to_dict() or {}).get("runs", {}), run_id, day)
-    if not run:
-        return {"accepted": False, "reason": "invalid_or_used_run"}
+    check_id = secrets.token_hex(16)
+
+    @firestore.transactional
+    def reserve(tx):
+        old = private.get(transaction=tx).to_dict() or {}
+        runs = old.get("runs", {})
+        run = open_run(runs, run_id, day)
+        if not run:
+            return None, "invalid_or_used_run"
+        if checking(run, now):
+            return None, "processing"
+        runs[run_id] = {**run, "checkId": check_id, "checkingUntil": now + 15_000}
+        tx.set(private, {"runs": runs}, merge=True)
+        return run, None
+
+    run, rejected = reserve(db.transaction())
+    if rejected:
+        return {"accepted": False, "reason": rejected}
     reason = reject_run(payload, day, now - run["startedAtMs"]) if attempt_shape(payload) else "invalid_payload"
     if not reason:
         try:
             reason = replay_reason(payload, replay(day, payload["moves"]), day)
         except (ValueError, OSError):
+            # The lease expires shortly and the host may retry the same run.
             raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "rank verification unavailable") from None
 
     @firestore.transactional
@@ -253,7 +333,7 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
         old = private.get(transaction=tx).to_dict() or {}
         runs = old.get("runs", {})
         current = open_run(runs, run_id, day)
-        if header.get("settled") or not current:
+        if header.get("settled") or not current or current.get("checkId") != check_id:
             return {"accepted": False, "reason": "invalid_or_used_run"}
         runs[run_id] = {**current, "used": True}
         if reason:

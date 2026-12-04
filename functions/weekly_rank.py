@@ -61,6 +61,10 @@ def open_run(runs, run_id, utc_day):
     return run if run and run["day"] == utc_day and not run["used"] else None
 
 
+def checking(run, now):
+    return run.get("checkingUntil", 0) > now
+
+
 def attempt_shape(payload):
     """Inspect bounded fields before looking up or disclosing attempt state."""
     return (isinstance(payload, dict)

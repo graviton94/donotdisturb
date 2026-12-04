@@ -10,8 +10,8 @@ class PlayStore:
     def get(self, key):
         return self.ledger.document(key).get().to_dict()
 
-    def for_user(self, uid):
-        return [row.to_dict() for row in self.ledger.where(filter=firestore.FieldFilter("owner", "==", uid)).stream()]
+    def for_user(self, owner):
+        return [row.to_dict() for row in self.ledger.where(filter=firestore.FieldFilter("owner", "==", owner)).stream()]
 
     def upsert(self, key, record, replaced):
         ref = self.ledger.document(key)

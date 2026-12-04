@@ -1,6 +1,6 @@
 """Google Play receipt verification and an account-bound entitlement ledger."""
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from hashlib import sha256
 import time
 
@@ -96,7 +96,9 @@ class Receipt:
 def millis(rfc3339):
     if not isinstance(rfc3339, str):
         return 0
-    return int(datetime.fromisoformat(rfc3339.replace("Z", "+00:00")).timestamp() * 1000)
+    date = datetime.fromisoformat(rfc3339.replace("Z", "+00:00"))
+    delta = date - datetime(1970, 1, 1, tzinfo=timezone.utc)
+    return (delta.days * 86_400 + delta.seconds) * 1_000 + delta.microseconds // 1_000
 
 
 def read_receipt(sku, raw):
@@ -145,25 +147,24 @@ class Billing:
         key = digest(token)
         now = self.clock()
         existing = self.store.get(key)
-        if uid is None:
-            if not existing or not existing.get("owner"):
-                return None
-            uid = existing["owner"]
-        elif existing and existing.get("owner") not in (None, uid):
+        owner = account_key(uid) if uid is not None else (existing or {}).get("owner")
+        if owner is None:
+            return None
+        if existing and existing.get("owner") not in (None, owner):
             raise ReceiptError("account_mismatch")
         try:
             receipt = read_receipt(sku, self.play.get(sku, token))
         except PublisherError as error:
             if error.status == 410 and existing:
                 self.store.expire(key, now)
-                return self.status(uid)
+                return self._status(owner)
             if error.status in (400, 404, 410):
                 raise ReceiptError("unknown_purchase") from None
             raise
         linked = digest(receipt.linked) if receipt.linked else None
         previous = self.store.get(linked) if linked else None
-        known = (existing and existing.get("owner") == uid) or (previous and previous.get("owner") == uid)
-        if (receipt.account and receipt.account != account_key(uid)) or (not receipt.account and not known):
+        known = (existing and existing.get("owner") == owner) or (previous and previous.get("owner") == owner)
+        if (receipt.account and receipt.account != owner) or (not receipt.account and not known):
             raise ReceiptError("account_mismatch")
         if receipt.test and not self.allow_test:
             raise ReceiptError("test_purchase_disabled")
@@ -174,10 +175,10 @@ class Billing:
         eligible = (receipt.state in ACTIVE and receipt.expiry > now) if receipt.subscription else receipt.state == "PURCHASED"
         # A previously consumed legacy receipt cannot create a new grant.
         grant = eligible and bool(receipt.order) and (not receipt.consumed or bool(existing and existing.get("grant")))
-        claim = ("play-order:" + digest(receipt.order)) if receipt.order else None
-        record = dict(owner=uid, sku=receipt.sku, state=receipt.state, expiry=receipt.expiry, renew=receipt.renew,
+        claim = ("play-order:" + digest(receipt.order)) if receipt.order else (existing or {}).get("claim")
+        record = dict(owner=owner, sku=receipt.sku, state=receipt.state, expiry=receipt.expiry, renew=receipt.renew,
                       grant=grant, claim=claim, observed=now, acknowledged=receipt.acknowledged)
-        saved = self.store.upsert(key, record, linked if previous and previous.get("owner") == uid and eligible else None)
+        saved = self.store.upsert(key, record, linked if previous and previous.get("owner") == owner and eligible else None)
         if eligible and saved.get("grant") and saved.get("claim") == claim and not receipt.acknowledged and not saved.get("voided"):
             try:
                 self.play.acknowledge(receipt, token)
@@ -193,13 +194,13 @@ class Billing:
                     grant={"productId": saved["sku"], "claimId": saved["claim"]}
                     if not receipt.subscription and saved.get("grant") and saved.get("acknowledged")
                     and not saved.get("voided") and saved["state"] == "PURCHASED" else None,
-                    subscription=self.status(uid)["subscription"])
+                    subscription=self._status(owner)["subscription"])
 
     def delivered(self, sku, token, uid, claim):
         """Call after the host commits the grant in its account save."""
         self.valid_token(token)
         record = self.store.get(digest(token)) or {}
-        if (not isinstance(sku, str) or sku not in PRODUCTS or record.get("sku") != sku or record.get("owner") != uid
+        if (not isinstance(sku, str) or sku not in PRODUCTS or record.get("sku") != sku or record.get("owner") != account_key(uid)
                 or not claim or record.get("claim") != claim or not record.get("grant")
                 or not record.get("acknowledged") or record.get("voided") or record.get("state") != "PURCHASED"):
             raise ReceiptError("delivery_mismatch")
@@ -215,7 +216,10 @@ class Billing:
         return {"ok": True}
 
     def status(self, uid):
-        records = self.store.for_user(uid)
+        return self._status(account_key(uid))
+
+    def _status(self, owner):
+        records = self.store.for_user(owner)
         now = self.clock()
         subscription = active_pass(records, now)
         latest = max(

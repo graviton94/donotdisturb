@@ -80,6 +80,7 @@ class BillingTest(unittest.TestCase):
         first = self.sync()
         self.assertEqual(first, self.sync())
         self.assertEqual(["token"], self.play.acks)
+        self.assertEqual(account_key("owner"), self.store.get(digest("token"))["owner"])
         self.assertFalse(self.play.consumes)
         claim = first["grant"]["claimId"]
         self.service.delivered("data_100", "token", "owner", claim)

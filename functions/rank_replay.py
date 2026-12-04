@@ -6,14 +6,14 @@ from google.oauth2.id_token import fetch_id_token
 import requests
 
 
-def replay(day, moves):
+def verify(path, **payload):
     endpoint = os.environ.get("RANK_VERIFIER_URL", "").rstrip("/")
     if not endpoint.startswith("https://"):
         raise ValueError("rank verifier is not configured")
     response = requests.post(
-        endpoint + "/verify",
+        endpoint + path,
         headers={"Authorization": "Bearer " + fetch_id_token(Request(), endpoint)},
-        json={"utcDay": day, "moves": moves}, timeout=8,
+        timeout=8, **payload,
     )
     if response.status_code == 422:
         return None
@@ -22,3 +22,11 @@ def replay(day, moves):
     if not isinstance(result, dict):
         raise ValueError("invalid verifier response")
     return result
+
+
+def replay(day, moves):
+    return verify("/verify", json={"utcDay": day, "moves": moves})
+
+
+def check_save(raw):
+    return verify("/save/check", data=raw.encode())

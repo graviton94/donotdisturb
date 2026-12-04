@@ -64,3 +64,10 @@ class RankedReceiptTest(unittest.TestCase):
         self.assertEqual("invalid_board_replay", replay_reason(self.payload, None, self.day))
         with self.assertRaises(ValueError):
             replay_reason(self.payload, {"points": 20, "cap": 1000, "swipeLimit": 40}, self.day)
+
+    def test_parallel_replay_runs_share_a_short_lease(self):
+        from weekly_rank import checking
+
+        self.assertFalse(checking({}, 20))
+        self.assertTrue(checking({"checkingUntil": 600}, 599))
+        self.assertFalse(checking({"checkingUntil": 600}, 600))
