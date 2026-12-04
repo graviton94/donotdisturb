@@ -82,6 +82,7 @@
 <div class="opts"><label><input type="checkbox" id="optRm"> 움직임 줄이기로 보기</label></div>
 <div class="phone" id="phone">
   <div class="bg default" id="bg"></div>
+  <canvas class="fx" id="cv2"></canvas>
   <canvas class="fx" id="cv"></canvas>
   <div class="ui">
     <div class="status"><span id="clock">12:00</span><span>●●● 5G ▮</span></div>
@@ -112,16 +113,16 @@
   </div>
 </div>
 <ul class="notes" id="notes"></ul>
+<script src="cosmetics/title-bg/fx.js"></script>
 <script>
 const SETS = {
   default: { name: '기본 (낮)', bg: null, miru: 'ui-assets/mascot-f/f11.webp' },
   title_bg_winter_bus_stop: { name: '눈 내린 정류장', bg: 'cosmetics/title-bg/title_bg_winter_bus_stop.webp', miru: 'cosmetics/outfit/f/winter_knit_title.webp' },
-  title_bg_winter_window_desk: { name: '서리 낀 책상', bg: 'cosmetics/title-bg/title_bg_winter_window_desk.webp', miru: 'cosmetics/outfit/f/winter_post_title.webp' },
   title_bg_thaw_walkway: { name: '햇살 드는 산책로', bg: 'cosmetics/title-bg/title_bg_thaw_walkway.webp', miru: 'cosmetics/outfit/f/thaw_commute_title.webp' },
   title_bg_rainy_rooftop: { name: '비 그친 옥상', bg: 'cosmetics/title-bg/title_bg_rainy_rooftop.webp', miru: 'cosmetics/outfit/f/raincoat_title.webp' },
 };
 const NOTES = [
-  '배경: 기본은 라벤더 그라데이션 위에 천천히 떠도는 빛 덩어리 2개 + 위로 떠오르는 작은 반짝이·하트. 꾸미기 배경은 fx.json 파티클.',
+  '배경: 기본은 라벤더 그라데이션 위에 천천히 떠도는 빛 덩어리 2개 + 위로 떠오르는 작은 반짝이·하트. 꾸미기 배경은 fx.json v2 + fx.js(바닥·물웅덩이 좌표를 아는 파티클). 불빛 광장은 재발주 중.',
   '로고: 5초마다 종이 흔들리듯 살짝 까딱, 주변 반짝이 3개가 번갈아 켜짐.',
   '알림 묶음: 3초마다 새 알림이 위에서 튕기며 들어오고 맨 아래 것은 사라짐. "알림 99+" 배지가 두근거림.',
   '미르: 뒤에 빛 후광(천천히 도는 빛살), 발밑 그림자, 숨 쉬듯 위아래로 살짝.',
@@ -177,6 +178,7 @@ tick(); setInterval(tick, 10000);
 
 // particles: default = rising sparkles and tiny hearts; cosmetic backgrounds = fx.json
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const fx2 = new TitleFX(document.getElementById('cv2')); fx2.setReduce(matchMedia('(prefers-reduced-motion: reduce)').matches);
 let W = 0, H = 0, FX = {}, cur = 'default', parts = [], last = performance.now(), t0 = last;
 const rnd = (a, b) => a + Math.random() * (b - a), pick = r => Array.isArray(r) ? rnd(r[0], r[1]) : r;
 function resize() { const r = cv.getBoundingClientRect(), k = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * k; cv.height = H * k; ctx.setTransform(k, 0, 0, k, 0, 0); }
@@ -195,7 +197,8 @@ function spawn(L, init) {
   }
 }
 function setup() {
-  const layers = cur === 'default' ? [{ type: 'sparkle', count: 26 }] : (FX[cur] || []);
+  const layers = cur === 'default' ? [{ type: 'sparkle', count: 26 }] : [];
+  fx2.setScene(cur === 'default' ? null : FX[cur] || null);
   parts = layers.map(L => ({ L, ps: Array.from({ length: ['sparkle', 'fall', 'drift', 'rise', 'float', 'glint', 'drip', 'ripple'].includes(L.type) ? L.count || 0 : 0 }, () => spawn(L, true)) }));
 }
 function star(x, y, r, a) {
@@ -241,9 +244,9 @@ function show(k) {
 }
 const tabs = document.getElementById('tabs');
 for (const k of Object.keys(SETS)) { const b = document.createElement('button'); b.textContent = SETS[k].name; b.dataset.k = k; b.onclick = () => show(k); tabs.append(b); }
-document.getElementById('optRm').onchange = e => { reduce = e.target.checked; document.getElementById('phone').classList.toggle('reduce', reduce); };
+document.getElementById('optRm').onchange = e => { reduce = e.target.checked; fx2.setReduce(reduce); document.getElementById('phone').classList.toggle('reduce', reduce); };
 fetch('cosmetics/title-bg/fx.json').then(r => r.json()).then(j => { FX = j; }).catch(() => {}).finally(() => { resize(); show('default'); requestAnimationFrame(draw); });
-addEventListener('resize', () => { resize(); setup(); });
+addEventListener('resize', () => { resize(); fx2.resize(); setup(); });
 </script>
 </body>
 </html>

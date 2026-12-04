@@ -33,175 +33,48 @@
 <div class="opts">
   <label><input type="checkbox" id="optUi" checked> 타이틀 화면(로고·알림 줄·복장 미르) 겹쳐 보기</label>
   <label><input type="checkbox" id="optFx" checked> 파티클 켜기</label>
+  <label><input type="checkbox" id="optGeo"> 바닥·물웅덩이 좌표 보기</label>
 </div>
 <div class="phone" id="phone">
   <img class="bg" id="bg" alt="">
   <canvas id="cv"></canvas>
+  <svg id="geo" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
   <div class="ui on" id="ui"><div class="logo">로고 · 시계 자리</div><div class="stack" id="stack"></div><img class="mascot" id="mascot" alt=""><div class="start">밀어서 시작</div></div>
 </div>
 <p class="note" id="note"></p>
+<script src="fx.js"></script>
 <script>
 const NAMES = {
-  title_bg_winter_bus_stop: ['눈 내린 정류장', 'winter_knit'],
-  title_bg_winter_window_desk: ['서리 낀 책상', 'winter_post'],
-  title_bg_thaw_walkway: ['햇살 드는 산책로', 'thaw_commute'],
-  title_bg_rainy_rooftop: ['비 그친 옥상', 'raincoat'],
+  title_bg_winter_bus_stop: ['눈 내린 정류장', 'winter_knit', '눈 3단 깊이(먼 눈·가까운 보케) · 가지에서 떨어지는 눈덩이 · 가로등 빛 · 전광판 흐름 · 빛줄기 먼지 · 눈 바닥 반짝임'],
+  title_bg_thaw_walkway: ['햇살 드는 산책로', 'thaw_commute', '벚꽃잎(앞뒤 색이 다른 입체 회전) · 오른쪽 위 햇살 · 물웅덩이 안에서만 일렁임·반짝임 · 강물 반짝임'],
+  title_bg_rainy_rooftop: ['비 그친 옥상', 'raincoat', '처마 물방울은 화분 뒤에서 멈춤(파문 없음) · 우산 끝 물방울은 젖은 바닥에 작은 튐 · 난간 물방울 · 파문은 물웅덩이 안에서만 · 빛내림'],
+  title_bg_winter_lights_plaza: ['불빛 광장 (재발주 중)', 'winter_post', '그림 수령 후 좌표를 잡습니다'],
 };
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let FX = {}, cur = null, parts = [], last = 0, W = 0, H = 0, t0 = performance.now();
-const rnd = (a, b) => a + Math.random() * (b - a);
-const pick = r => Array.isArray(r) ? rnd(r[0], r[1]) : r;
-
-function resize() {
-  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
-  W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-}
-const S = () => W / 1080;   // sizes in fx.json are for a 1080-wide screen
-
-function spawn(L, init) {
-  const s = S();
-  switch (L.type) {
-    case 'fall': {
-      const c = L.clip || [0, 0, 1, 1], z = Math.random() < .35 ? 1.5 : 1;
-      return { x: rnd(c[0], c[2]) * W, y: init ? rnd(c[1], c[3]) * H : c[1] * H - 8, r: pick(L.size) * s * 1.6 * z, v: pick(L.speed) * s * 2 * z, a: pick(L.alpha), ph: rnd(0, 6.3), sw: L.sway * s * 2 };
-    }
-    case 'drift': {
-      const f = L.from;
-      return { x: rnd(f[0], f[2]) * W, y: init ? rnd(0, 1) * H : rnd(f[1], f[3]) * H, r: pick(L.size) * s * 2, v: pick(L.speed) * s * 2, wx: L.wind * s * 2 * rnd(.6, 1.2), rot: rnd(0, 6.3), vr: rnd(-2, 2), ph: rnd(0, 6.3) };
-    }
-    case 'rise':
-      return { x: (L.x + rnd(-L.spread, L.spread)) * W, y: L.y * H, r: pick(L.size) * s * 2, v: pick(L.speed) * s * 2, age: init ? rnd(0, L.life) : 0, life: L.life, ph: rnd(0, 6.3) };
-    case 'float': {
-      const a = L.area;
-      return { x: rnd(a[0], a[2]) * W, y: rnd(a[1], a[3]) * H, r: pick(L.size) * s * 2, vx: rnd(-1, 1) * pick(L.speed) * s * 2, vy: rnd(-1, .4) * pick(L.speed) * s * 2, a: pick(L.alpha), ph: rnd(0, 6.3) };
-    }
-    case 'glint': {
-      let x, y;
-      if (L.spots) { const p = L.spots[Math.floor(Math.random() * L.spots.length)]; x = (p[0] + rnd(-p[2], p[2])) * W; y = (p[1] + rnd(-p[3], p[3])) * H; }
-      else { const a = L.area; x = rnd(a[0], a[2]) * W; y = rnd(a[1], a[3]) * H; }
-      return { x, y, r: pick(L.size) * s * 2, age: init ? rnd(-L.life, L.life) : rnd(-L.life * 1.5, 0), life: L.life };
-    }
-    case 'drip': {
-      const e = L.edge, k = Math.random();
-      return { x: (e[0] + (e[2] - e[0]) * k) * W, y0: e[1] * H, y: e[1] * H, wait: rnd(0, pick(L.every) * 2), v: 0, land: (e[1] + L.fall * rnd(.85, 1.1)) * H, ring: 0 };
-    }
-    case 'ripple': {
-      const p = L.spots[Math.floor(Math.random() * L.spots.length)];
-      return { x: (p[0] + rnd(-p[2], p[2])) * W, y: (p[1] + rnd(-p[3], p[3])) * H, age: init ? rnd(-2, 1.2) : rnd(-pick(L.every), 0), life: 1.2 };
-    }
-  }
-}
-
-function setup(name) {
-  cur = name; parts = (FX[name] || []).map(L => {
-    const n = ['fall', 'drift', 'rise', 'float', 'glint', 'drip', 'ripple'].includes(L.type) ? (L.count || 0) : 0;
-    return { L, ps: Array.from({ length: n }, () => spawn(L, true)) };
-  });
-}
-
-function star(x, y, r, a) {   // four-point sparkle
-  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y);
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.4); g.addColorStop(0, '#fff'); g.addColorStop(1, '#fff0');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.4, 0, 7); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.beginPath();
-  for (let i = 0; i < 4; i++) { const an = i * Math.PI / 2; ctx.lineTo(Math.cos(an) * r * 2.4, Math.sin(an) * r * 2.4); ctx.lineTo(Math.cos(an + Math.PI / 4) * r * .35, Math.sin(an + Math.PI / 4) * r * .35); }
-  ctx.closePath(); ctx.fill(); ctx.restore();
-}
-
-function draw(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
-  ctx.clearRect(0, 0, W, H);
-  if (document.getElementById('optFx').checked) for (const { L, ps } of parts) {
-    const s = S();
-    if (L.type === 'glow') {
-      const a = reduce ? L.pulse[0] : L.pulse[0] + (L.pulse[1] - L.pulse[0]) * (.5 + .5 * Math.sin(t * 2 * Math.PI / L.period));
-      const g = ctx.createRadialGradient(L.x * W, L.y * H, 0, L.x * W, L.y * H, L.r * W);
-      g.addColorStop(0, L.color + 'ff'); g.addColorStop(1, L.color + '00');
-      ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; continue;
-    }
-    if (L.type === 'flicker') {
-      const a = reduce ? L.alpha[0] : L.alpha[0] + (L.alpha[1] - L.alpha[0]) * (.5 + .5 * Math.sin(t * 2 * Math.PI / L.period) * (Math.random() < .04 ? 0 : 1));
-      ctx.globalAlpha = a; ctx.fillStyle = L.color; ctx.shadowColor = L.color; ctx.shadowBlur = 14 * s * 2;
-      ctx.fillRect((L.x - L.w / 2) * W, (L.y - L.h / 2) * H, L.w * W, L.h * H); ctx.shadowBlur = 0; ctx.globalAlpha = 1; continue;
-    }
-    if (L.type === 'rays') {
-      ctx.save(); ctx.translate(L.x * W, L.y * H); ctx.globalCompositeOperation = 'screen';
-      for (let i = 0; i < L.count; i++) {
-        const an = (L.angle - L.spread / 2 + L.spread * (i + .5) / L.count) * Math.PI / 180;
-        const a = reduce ? L.alpha[0] : L.alpha[0] + (L.alpha[1] - L.alpha[0]) * (.5 + .5 * Math.sin(t * 2 * Math.PI / L.period + i * 1.7));
-        ctx.save(); ctx.rotate(an); const len = H * .55, wd = W * .05;
-        const g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, L.color); g.addColorStop(1, L.color + '00');
-        ctx.globalAlpha = a; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, -wd); ctx.lineTo(len, wd); ctx.closePath(); ctx.fill(); ctx.restore();
-      }
-      ctx.restore(); continue;
-    }
-    if (reduce) continue;
-    for (let i = 0; i < ps.length; i++) {
-      let p = ps[i];
-      switch (L.type) {
-        case 'fall': {
-          p.y += p.v * dt; p.ph += dt; const x = p.x + Math.sin(p.ph * 1.3) * p.sw; const c = L.clip || [0, 0, 1, 1];
-          if (p.y > c[3] * H + 6) { ps[i] = spawn(L); break; }
-          ctx.save(); if (L.clip) { ctx.beginPath(); ctx.rect(c[0] * W, c[1] * H, (c[2] - c[0]) * W, (c[3] - c[1]) * H); ctx.clip(); }
-          const g = ctx.createRadialGradient(x, p.y, 0, x, p.y, p.r); g.addColorStop(0, `rgba(255,255,255,${p.a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, 7); ctx.fill(); ctx.restore(); break;
-        }
-        case 'drift': {
-          p.ph += dt; p.y += p.v * dt; p.x += (p.wx + Math.sin(p.ph * 1.7) * p.wx * .6) * dt; p.rot += p.vr * dt;
-          if (p.y > H + 10 || p.x > W + 20) { ps[i] = spawn(L); break; }
-          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, .55 + .45 * Math.abs(Math.sin(p.ph * 2.2)));
-          ctx.fillStyle = L.color; ctx.strokeStyle = L.edge; ctx.lineWidth = .8; ctx.globalAlpha = .9;
-          ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.quadraticCurveTo(p.r * .9, -p.r * .2, 0, p.r); ctx.quadraticCurveTo(-p.r * .9, -p.r * .2, 0, -p.r); ctx.fill(); ctx.stroke(); ctx.restore(); break;
-        }
-        case 'rise': {
-          p.age += dt; if (p.age > p.life) { ps[i] = spawn(L); break; }
-          const k = p.age / p.life, y = p.y - p.v * p.age, x = p.x + Math.sin(p.ph + p.age * 1.6) * p.r * .5, r = p.r * (.6 + k);
-          const a = L.alpha[1] * Math.sin(Math.PI * k);
-          const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); break;
-        }
-        case 'float': {
-          p.ph += dt; p.x += p.vx * dt; p.y += p.vy * dt; const a = L.area;
-          if (p.x < a[0] * W || p.x > a[2] * W || p.y < a[1] * H || p.y > a[3] * H) { ps[i] = spawn(L); break; }
-          ctx.globalAlpha = p.a * (.6 + .4 * Math.sin(p.ph * 2)); ctx.fillStyle = L.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; break;
-        }
-        case 'glint': {
-          p.age += dt; if (p.age > p.life) { ps[i] = spawn(L); break; }
-          if (p.age > 0) star(p.x, p.y, p.r * .5, Math.sin(Math.PI * p.age / p.life) * .9); break;
-        }
-        case 'drip': {
-          if (p.wait > 0) { p.wait -= dt; ctx.fillStyle = 'rgba(232,242,255,.8)'; ctx.beginPath(); ctx.arc(p.x, p.y0 + 3, 2.2 * s * 2 * Math.max(0, 1 - p.wait / 3), 0, 7); ctx.fill(); break; }
-          if (p.ring) { p.ring += dt; const k = p.ring / .9; if (k > 1) { ps[i] = spawn(L); break; }
-            ctx.strokeStyle = `rgba(255,255,255,${.6 * (1 - k)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(p.x, p.land, 4 + k * 22 * s * 2, (4 + k * 22 * s * 2) * .3, 0, 0, 7); ctx.stroke(); break; }
-          p.v += 1800 * s * 2 * dt; p.y += p.v * dt;
-          if (p.y >= p.land) { p.ring = L.ripple ? .001 : 0; if (!L.ripple) ps[i] = spawn(L); break; }
-          ctx.strokeStyle = 'rgba(232,242,255,.85)'; ctx.lineWidth = 2 * s * 2; ctx.beginPath(); ctx.moveTo(p.x, p.y - 8 * s * 2); ctx.lineTo(p.x, p.y); ctx.stroke(); break;
-        }
-        case 'ripple': {
-          p.age += dt; if (p.age > p.life) { ps[i] = spawn(L); break; }
-          if (p.age > 0) { const k = p.age / p.life, r = (5 + k * 30) * s * 2;
-            ctx.strokeStyle = `rgba(255,255,255,${.55 * (1 - k)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * .28, 0, 0, 7); ctx.stroke(); }
-          break;
-        }
-      }
-    }
-  }
-  requestAnimationFrame(draw);
+const fx = new TitleFX(document.getElementById('cv')); fx.setReduce(reduce);
+let FX = {}, cur = null;
+function setup(name) { cur = name; fx.setScene(FX[name] || null); drawGeo(); }
+function drawGeo() {   // debug: floor polygon and puddles over the picture
+  const on = document.getElementById('optGeo').checked, sv = document.getElementById('geo'); sv.innerHTML = '';
+  const g = (FX[cur] || {}).geometry; if (!on || !g) return;
+  const ns = 'http://www.w3.org/2000/svg', add = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); sv.append(e); };
+  if (g.floor) add('polygon', { points: g.floor.map(p => `${p[0] * 1080},${p[1] * 1920}`).join(' '), fill: '#4af3', stroke: '#4af', 'stroke-width': 4 });
+  for (const p of g.puddles || []) add('ellipse', { cx: p.c[0] * 1080, cy: p.c[1] * 1920, rx: p.r[0] * 1080, ry: p.r[1] * 1920, fill: '#f4a5', stroke: '#f4a', 'stroke-width': 4 });
+  if (g.horizon) add('line', { x1: 0, x2: 1080, y1: g.horizon * 1920, y2: g.horizon * 1920, stroke: '#ff0', 'stroke-dasharray': '16 10', 'stroke-width': 3 });
 }
 
 function show(name) {
-  document.getElementById('bg').src = name + '.webp';
+  const bg = document.getElementById('bg'); bg.style.visibility = FX[name] ? '' : 'hidden'; bg.src = name + '.webp';
   document.getElementById('mascot').src = '../outfit/f/' + NAMES[name][1] + '_title.webp';
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-pressed', b.dataset.k === name);
-  document.getElementById('note').textContent = (FX[name] || []).map(L => L.what).join(' · ');
+  document.getElementById('note').textContent = NAMES[name][2];
   setup(name);
 }
 
 fetch('fx.json').then(r => r.json()).then(j => {
   FX = j; const tabs = document.getElementById('tabs');
   for (const k of Object.keys(NAMES)) { const b = document.createElement('button'); b.textContent = NAMES[k][0]; b.dataset.k = k; b.onclick = () => show(k); tabs.append(b); }
-  resize(); show(Object.keys(NAMES)[0]); requestAnimationFrame(t => { last = t; draw(t); });
+  show(Object.keys(NAMES)[0]);
 });
 
 // lock-screen notification stack of title v3: a new row slides in on top every few seconds
@@ -216,7 +89,9 @@ function pushNote() {
 }
 for (let i = 0; i < 3; i++) pushNote();
 if (!reduce) setInterval(pushNote, 2600);
-addEventListener('resize', () => { resize(); setup(cur); });
+addEventListener('resize', () => fx.resize());
+document.getElementById('optFx').onchange = e => { document.getElementById('cv').style.display = e.target.checked ? '' : 'none'; };
+document.getElementById('optGeo').onchange = drawGeo;
 document.getElementById('optUi').onchange = e => document.getElementById('ui').classList.toggle('on', e.target.checked);
 document.getElementById('mascot').onerror = e => { e.target.style.display = 'none'; };
 document.getElementById('mascot').onload = e => { e.target.style.display = ''; };

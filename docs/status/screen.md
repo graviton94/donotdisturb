@@ -127,3 +127,7 @@
 | 5b33146 | 1차 재검수 문서 | — | |
 | 328014f | 대체 클릭 되돌림, 클릭 시각 추적 | Android CI 전부 통과 | |
 | a1fabc8 | 시트 전환 중 탭 보호, `fresh-act` 추적, `BridgeSlow` 로그 | 브라우저 회귀 통과 | |
+
+### 12/4 파티클 v2 · 책상 배경 교체
+- `docs/design/cosmetics/title-bg/fx.js` 공용 렌더러 + `fx.json` v2(바닥 다각형·물웅덩이 타원·지평선 좌표). 파문은 물웅덩이 안에서만, 처마 물방울은 화분 윗선에서 멈춤, 우산 끝은 젖은 바닥에 작은 튐.
+- preview.html·title-v3plus.html 모두 fx.js 사용. 서리 낀 책상 배경 삭제 → 불빛 광장(title_bg_winter_lights_plaza) 재발주.

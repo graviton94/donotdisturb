@@ -1,6 +1,30 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [],
+ "pending": [
+  {
+   "id": "cos-title-bg-winter-lights-plaza",
+   "title": "꾸미기 타이틀 배경 (재발주) · 불빛 광장 (Winter Lights Plaza) — 서리 낀 책상 대체",
+   "priority": 3,
+   "cols": 1,
+   "rows": 1,
+   "cell": [
+    1080,
+    1920
+   ],
+   "dest": "docs/design/cosmetics/title-bg/title_bg_winter_lights_plaza.webp",
+   "spec": "Anime background art, like a background painting from a gentle slice-of-life TV anime: hand-painted look with clean shapes, soft natural light, airy atmosphere, mild depth haze toward the far distance, rich but soft colours, believable perspective and scale, tidy detail that stays readable on a phone. It must sit well behind a soft anime character illustration (warm, low-contrast colouring), so avoid harsh contrast, neon saturation, heavy black outlines, sticker or flat-vector looks, 3D renders and photo realism.\n\nCOMPOSITION (it is a phone title screen, portrait): a single eye-level view with a gentle vanishing point near the centre. The top third is mostly open sky, a window, or a soft out-of-focus area, because a big clock-style logo and the date are placed there. The lower-middle centre stays open and calm (a clear ground, floor or path) because a full-body character stands there, about 44% of the image height, feet near the bottom. The very bottom strip stays plain for a \"slide to start\" hint. Put the named props and the interesting detail at the left and right sides and in the far background.\n\nNever draw people, characters, animals, readable text, letters, numbers, signs with writing, logos, watermarks or UI.\n\nPERSPECTIVE (strict): one-point perspective at a standing adult's eye level. The horizon and the single vanishing point sit at about 55% of the image height, horizontally near the centre. Every receding line (building bases and roof lines, kerbs, paving joints, rows of lights, benches) converges exactly to that point. Objects shrink consistently with distance; doors, benches and lamp posts keep believable human scale. The ground is one flat, continuous plane with no tilt, no warping and no floating objects. Nothing is cut off awkwardly at the frame edge except things that clearly continue outside the picture.",
+   "intro": "Full-bleed portrait title background \"Winter Lights Plaza\": a small European-style town square on a snowy winter afternoon, just before sunset. Low warm golden sunlight from the right, soft blue shadows on the snow. Strings of small warm fairy lights hang in gentle swags high above the square from building to building, starting near the top corners and receding toward the vanishing point. Two- and three-storey shop fronts with warm glowing windows, awnings and snow on the ledges line both sides of the square. In the left mid-distance a tall evergreen tree decorated with simple warm lights and a few red ornaments; on the right a snow-topped bench and an old-fashioned street lamp. Light snow is falling. The lower-middle of the picture is an open, snow-dusted cobblestone ground with a few footprints, uncluttered, because a full-body character stands there. The upper third is mostly evening sky with soft peach-to-blue gradient and the hanging lights, kept calm behind a logo.",
+   "rules": "ONE image only, exactly 1080x1920 portrait, full-bleed, opaque background. No text, no watermark, no border, no UI elements, no characters.",
+   "items": [
+    {
+     "id": "title_bg_winter_lights_plaza",
+     "note": "세로 배경 1080×1920 · 참고 이미지 없이 · 원근 규칙 강화 (책상 배경 대체)",
+     "out": 1080,
+     "desc": "the title background described above"
+    }
+   ]
+  }
+ ],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",

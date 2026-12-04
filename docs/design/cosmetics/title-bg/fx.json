@@ -1,26 +1,47 @@
 {
- "_doc": "Ambient particles for the cosmetic title backgrounds. Coordinates are 0..1 of the 1080x1920 image (map them through the same cover transform as the image). Layers draw in order over the background and under the title UI. Preview: preview.html in this folder. All counts are for a 1080-wide screen; scale with width, halve on low-end, and with reduced motion keep only the static glows (lamp, glints at rest) without movement.",
- "title_bg_winter_bus_stop": [
-  {"type": "fall", "what": "snow", "count": 46, "size": [2, 6], "speed": [26, 60], "sway": 18, "alpha": [0.55, 0.95], "depth": 2},
-  {"type": "glow", "what": "lamp", "x": 0.885, "y": 0.335, "r": 0.075, "color": "#FFE9B8", "pulse": [0.35, 0.6], "period": 4.5},
-  {"type": "flicker", "what": "led board", "x": 0.11, "y": 0.5, "w": 0.13, "h": 0.022, "color": "#FF9A3C", "alpha": [0.15, 0.4], "period": 1.6},
-  {"type": "glint", "what": "snow sparkle", "area": [0.05, 0.66, 0.95, 0.98], "count": 7, "size": [5, 10], "life": 1.6, "color": "#FFFFFF"}
+ "_doc": [
+  "Ambient effects for the cosmetic title backgrounds, v2 (12/4). Reference renderer: fx.js in this folder (used by preview.html and ../../title-v3plus.html).",
+  "All coordinates are 0..1 of the 1080x1920 image. The renderer maps them through the same cover transform as the image, so they stay glued to the picture on any phone shape.",
+  "geometry: floor = polygon of the walkable/wet ground; puddles = ellipses {c:[x,y], r:[rx,ry]} drawn in the picture's perspective (ry/rx is the puddle's own foreshortening); horizon = y of the vanishing line, used to shrink ripples and flakes with distance.",
+  "Rain rules: drops only ripple where they land inside a puddle; on wet floor they make a tiny splash; drops that fall behind something (planters, foliage) stop at that thing's top edge ('stop') and never ripple. Ripples are clipped to their puddle.",
+  "Budget: at most ~90 live particles per scene at 1080 width; halve on low-end. Reduced motion: keep glow/rays at their resting level, no moving particles."
  ],
- "title_bg_winter_window_desk": [
-  {"type": "fall", "what": "snow behind the glass", "clip": [0.085, 0.05, 0.93, 0.555], "count": 26, "size": [1.5, 4], "speed": [16, 34], "sway": 10, "alpha": [0.5, 0.85], "depth": 1},
-  {"type": "rise", "what": "mug steam", "x": 0.105, "y": 0.615, "spread": 0.03, "count": 5, "size": [16, 34], "speed": [16, 26], "life": 3.2, "color": "#FFFFFF", "alpha": [0.0, 0.28]},
-  {"type": "float", "what": "dust in the sunbeam", "area": [0.1, 0.56, 0.9, 0.86], "count": 22, "size": [1.5, 3.5], "speed": [3, 9], "color": "#FFE2A8", "alpha": [0.25, 0.7]},
-  {"type": "glint", "what": "frost sparkle", "area": [0.085, 0.05, 0.93, 0.13], "count": 4, "size": [4, 8], "life": 1.8, "color": "#FFFFFF"}
- ],
- "title_bg_thaw_walkway": [
-  {"type": "drift", "what": "blossom petals", "from": [0.0, 0.0, 0.55, 0.38], "count": 16, "size": [6, 11], "speed": [22, 40], "wind": 28, "spin": true, "color": "#FFD3E0", "edge": "#F4A7BE"},
-  {"type": "glint", "what": "puddle shine", "spots": [[0.22, 0.68, 0.12, 0.012], [0.61, 0.64, 0.1, 0.01], [0.83, 0.815, 0.1, 0.012]], "count": 5, "size": [6, 12], "life": 1.4, "color": "#FFFFFF"},
-  {"type": "glow", "what": "sun haze", "x": 0.75, "y": 0.05, "r": 0.35, "color": "#FFF4D6", "pulse": [0.08, 0.18], "period": 7}
- ],
- "title_bg_rainy_rooftop": [
-  {"type": "rays", "what": "light through clouds", "x": 0.78, "y": 0.33, "angle": 115, "spread": 26, "count": 4, "color": "#FFF2D0", "alpha": [0.04, 0.14], "period": 6},
-  {"type": "drip", "what": "drops from the eaves", "edge": [0.0, 0.322, 0.235, 0.322], "count": 3, "every": [0.8, 2.2], "fall": 0.33, "color": "#E8F2FF", "ripple": true},
-  {"type": "ripple", "what": "puddle rings", "spots": [[0.22, 0.815, 0.1, 0.012], [0.62, 0.745, 0.08, 0.01], [0.86, 0.905, 0.08, 0.01]], "every": [0.7, 1.8], "color": "#FFFFFF"},
-  {"type": "glint", "what": "wet floor shine", "area": [0.15, 0.62, 0.95, 0.95], "count": 5, "size": [5, 10], "life": 1.5, "color": "#FFFFFF"}
- ]
+ "title_bg_winter_bus_stop": {
+  "geometry": { "horizon": 0.555, "floor": [[0.0, 0.70], [0.42, 0.66], [0.62, 0.66], [1.0, 0.74], [1.0, 1.0], [0.0, 1.0]] },
+  "layers": [
+   { "type": "glow", "x": 0.885, "y": 0.333, "r": 0.06, "color": "#FFE7B0", "rest": 0.42, "amp": 0.06, "period": 5.5 },
+   { "type": "marquee", "rect": [0.058, 0.483, 0.175, 0.512], "color": "#FFB060", "speed": 0.05 },
+   { "type": "motes", "rect": [0.245, 0.50, 0.36, 0.655], "count": 10, "color": "#FFF1D0" },
+   { "type": "snow", "far": 34, "mid": 22, "near": 5, "wind": 0.012 },
+   { "type": "clump", "rect": [0.0, 0.27, 0.17, 0.37], "every": [6, 11], "fall": 0.18 },
+   { "type": "glint", "area": [[0.1, 0.74], [0.95, 0.76], [0.95, 0.97], [0.25, 0.97]], "count": 4, "size": 9, "tint": "#EAF4FF" }
+  ]
+ },
+ "title_bg_thaw_walkway": {
+  "geometry": { "horizon": 0.55,
+   "floor": [[0.0, 0.62], [0.30, 0.575], [0.42, 0.575], [1.0, 0.78], [1.0, 1.0], [0.0, 1.0]],
+   "puddles": [ { "c": [0.22, 0.69], "r": [0.14, 0.017] }, { "c": [0.615, 0.641], "r": [0.075, 0.0065] }, { "c": [0.845, 0.783], "r": [0.165, 0.02] } ] },
+  "layers": [
+   { "type": "glow", "x": 0.92, "y": 0.0, "r": 0.45, "color": "#FFF6DE", "rest": 0.16, "amp": 0.05, "period": 9 },
+   { "type": "petals", "from": [0.0, 0.0, 0.42, 0.33], "count": 14, "wind": 0.018 },
+   { "type": "shimmer", "in": "puddles", "count": 2, "color": "#FFFFFF" },
+   { "type": "glint", "in": "puddles", "count": 2, "size": 8, "tint": "#FFFFFF" },
+   { "type": "glint", "area": [[0.72, 0.555], [1.0, 0.555], [1.0, 0.62], [0.72, 0.60]], "count": 4, "size": 6, "tint": "#FFF8E8" }
+  ]
+ },
+ "title_bg_rainy_rooftop": {
+  "geometry": { "horizon": 0.47,
+   "floor": [[0.15, 0.635], [0.70, 0.635], [0.80, 0.68], [1.0, 0.77], [1.0, 1.0], [0.0, 1.0], [0.0, 0.72], [0.145, 0.70]],
+   "puddles": [ { "c": [0.245, 0.803], "r": [0.17, 0.02] }, { "c": [0.216, 0.703], "r": [0.065, 0.0065] }, { "c": [0.281, 0.766], "r": [0.065, 0.006] },
+    { "c": [0.638, 0.742], "r": [0.05, 0.005] }, { "c": [0.875, 0.889], "r": [0.105, 0.012] } ] },
+  "layers": [
+   { "type": "rays", "x": 0.80, "y": 0.26, "angle": 118, "spread": 30, "count": 5, "length": 0.55, "color": "#FFF3D6", "rest": 0.07, "amp": 0.05, "period": 8 },
+   { "type": "drip", "from": [0.015, 0.333, 0.125, 0.333], "stop": 0.575, "every": [1.2, 2.6], "note": "eaves; lands behind the hydrangea planter, no ripple" },
+   { "type": "drip", "from": [0.79, 0.688, 0.79, 0.688], "land": 0.705, "every": [2.5, 4.5], "note": "umbrella tip onto wet floor: tiny splash" },
+   { "type": "railbeads", "line": [0.30, 0.508, 0.98, 0.508], "count": 5, "stop": 0.598, "every": [3, 6] },
+   { "type": "ripple", "in": "puddles", "every": [1.4, 3.2] },
+   { "type": "shimmer", "in": "puddles", "count": 2, "color": "#FFF6E6" },
+   { "type": "glint", "area": [[0.5, 0.70], [0.8, 0.70], [0.85, 0.86], [0.45, 0.86]], "count": 2, "size": 8, "tint": "#FFF3DC" }
+  ]
+ }
 }
