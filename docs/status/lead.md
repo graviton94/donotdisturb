@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · Play 구매 검증·승인 및 회수 원장 · Python 13건 통과 · 화면 세션 요청 결제 전 계정 키, 지급 전 검증, 저장 후 소비, 복원 시 서버 구독 확인.
+
 - `59546ec` · 화면 `82b672f` 병합, 타이틀 v3+·정본 FX·불빛 광장·힌트별 로딩 SD·P 강조·Android 온보딩 스모크 이식 · `python3 tools/game-page/build.py` 통과, FX 원본과 번들 바이트 일치. 로컬 시안의 Chromium 렌더링은 조직 정책 차단으로 소스에서 옮겼음 · 화면 세션은 [인계 §4](../design/handoff-title-fx-loading.md#4-게임-검수-주소와-분기)의 주소로 세 해상도, 360px 한·영, paneltest와 Android 스모크를 검수.
 
 - `da9f2ab` · 화면 `4ca6821`까지 병합, 강조 SD·알림창 끌기·레벨업 카드·보상 안내·영문 단수·가격 예외, 낮 잠금 화면과 꾸미기 8종 미리보기 · `python3 tools/game-page/build.py` 통과, `paneltest.js` 원본 유지 · 현재 요청대로 옛 키아트를 제거하고 잠금 화면 v3 사용. 화면 브랜치의 키아트 유지 메모와 다른 점은 검수 문서 §3에 남김. `?notitle&novn&onb=next&lang=en`, `__titleV3` 및 360px 한·영은 화면 세션 검수. [검수 위치 §2](../qa/title-v3-review-fixes.md#2-검수-위치)

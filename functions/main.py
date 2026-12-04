@@ -11,8 +11,13 @@ import os
 import urllib.error
 import urllib.request
 
+import google.auth
+from google.auth.transport.requests import AuthorizedSession
+
 from firebase_admin import auth, firestore, initialize_app
-from firebase_functions import https_fn, scheduler_fn
+from firebase_functions import https_fn, pubsub_fn, scheduler_fn
+from play_billing import Billing, DAY_MS, Publisher, PublisherError, ReceiptError, SCOPE, account_key
+from play_store import PlayStore
 from weekly_rank import TITLE_IDS, board_for, rank_id, accept_attempt, season_score
 
 initialize_app()
@@ -114,6 +119,67 @@ def deleteAccount(req: https_fn.CallableRequest) -> dict:  # noqa: N802 (the nam
         record.reference.delete()
     auth.delete_user(uid)
     return {'ok': True}
+
+
+def _billing():
+    credentials, _ = google.auth.default(scopes=[SCOPE])
+    return Billing(Publisher(AuthorizedSession(credentials)), PlayStore(firestore.client()),
+                   allow_test=os.environ.get("PLAY_ALLOW_TEST_PURCHASES") == "true")
+
+
+def _billing_call(req, operation):
+    if req.auth is None:
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAUTHENTICATED, "login required")
+    data = req.data if isinstance(req.data, dict) else {}
+    billing = _billing()
+    try:
+        return operation(billing, req.auth.uid, data)
+    except ReceiptError as error:
+        return {"ok": False, "reason": str(error)}
+    except (PublisherError, OSError):
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "Play verification unavailable") from None
+
+
+@https_fn.on_call(region=REGION, max_instances=10)
+def verifyPlayPurchase(req: https_fn.CallableRequest) -> dict:
+    return _billing_call(req, lambda service, uid, data: service.sync(
+        data.get("productId"), data.get("purchaseToken"), uid))
+
+
+@https_fn.on_call(region=REGION, max_instances=10)
+def finishPlayDelivery(req: https_fn.CallableRequest) -> dict:
+    return _billing_call(req, lambda service, uid, data: service.delivered(
+        data.get("productId"), data.get("purchaseToken"), uid, data.get("claimId")))
+
+
+@https_fn.on_call(region=REGION, max_instances=10)
+def playEntitlement(req: https_fn.CallableRequest) -> dict:
+    return _billing_call(req, lambda service, uid, _: {**service.status(uid), "billingAccountKey": account_key(uid)})
+
+
+@pubsub_fn.on_message_published(topic="play-billing-rtdn", region=REGION, retry=True)
+def receivePlayPurchase(event: pubsub_fn.CloudEvent[pubsub_fn.MessagePublishedData]) -> None:
+    try:
+        payload = event.data.message.json
+        _billing().notification(payload)
+    except (ValueError, KeyError, ReceiptError):
+        # Invalid messages never reach the ledger. Transient Publisher failures retry.
+        return
+    except PublisherError:
+        raise RuntimeError("Play verification unavailable") from None
+
+
+@scheduler_fn.on_schedule(schedule="17 * * * *", timezone=scheduler_fn.Timezone("UTC"), region=REGION)
+def reconcileVoidedPlayPurchases(event: scheduler_fn.ScheduledEvent) -> None:
+    service = _billing()
+    end = service.clock()
+    try:
+        # Overlap and replay protect against late records and a missed schedule.
+        for record in service.play.voided(end - 29 * DAY_MS, end):
+            order = record.get("orderId")
+            service.void(record["purchaseToken"], order)
+    except PublisherError:
+        raise RuntimeError("Play refund reconciliation unavailable") from None
 
 
 @https_fn.on_call(region=REGION, max_instances=10)

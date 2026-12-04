@@ -777,3 +777,17 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ### 미르 온보딩 v3
 
 화면 표시 이름 키 `alli_name`은 ko `미르`, en `Miru`다. 내부 키와 세이브 경로는 그대로 쓴다. 첫 성공은 `hint().id` 행을 안내하고, `swipe` 응답의 `ok`, `telemetryEvent.firstSwipe`, `beats` 및 기존 `levelUp`으로 확인한다. 첫 레벨업·해금 후속 안내에는 새 코어 필드가 필요 없다. 기존 `alli_tutorial_done`은 `{"key":"alli_tutorial_done","id":"alli_tutorial_done","tier":"merged","mergeInto":"ftue:handoff"}`로 전달된다. [대사 키·그림·강조 ID와 화면 조건](../design/mascot/onboarding-v3.md#1-대사와-강조-위치)
+
+## 서버 Play 영수증 검증
+
+`playEntitlement({})`는 로그인 직후와 복귀 때 호출한다. 결제창 전에 `billingAccountKey`를 Play obfuscated account ID에 넣는다. `verifyPlayPurchase({productId,purchaseToken})`는 신규 구매·복원에서 Play 토큰을 받았을 때 호출한다. `grant`는 일회성 상품 지급이고, `subscription`은 활성 패스다. `expiresAtMs`는 UTC 유닉스 밀리초다. 같은 지급 ID를 한 번만 적용한다. 일회성 상품 지급 저장 뒤에만 `finishPlayDelivery({productId,purchaseToken,claimId})`를 호출한다.
+
+```json
+{"ok":true,"state":"PURCHASED","grant":{"productId":"data_100","claimId":"play-order:example"},"subscription":null}
+```
+
+```json
+{"ok":true,"subscription":{"productId":"pass_monthly","state":"CANCELED","expiresAtMs":1798761600000,"autoRenewing":false,"claimId":"play-order:example"},"subscriptionStatus":{"productId":"pass_monthly","state":"CANCELED","expiresAtMs":1798761600000,"autoRenewing":false},"billingAccountKey":"example","revokedOneTimeClaims":[]}
+```
+
+활성 패스가 없으면 `subscription:null`이다. 실패 응답 `{"ok":false,"reason":"account_mismatch"}` 또는 Firebase 일시 오류를 받을 수 있다. 일시 오류를 빈 구독으로 처리하면 안 된다. `revokedOneTimeClaims`는 같은 계정에서 회수된 일회성 지급 ID의 목록이다.
