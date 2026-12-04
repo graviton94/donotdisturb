@@ -38,9 +38,21 @@ for n, line in enumerate(page.splitlines(), 1):  # display text must come from t
     code_part = re.split(r"(?<![:'\"])//\s|/\*", line)[0] if "<script" not in line else line
     if HAN.search(code_part) and not re.match(r"\s*(\*|<!--)", line): problems.append(f"game.tpl.html:{n}: Korean text in code — move it to i18n/ko.json")
 if problems: raise SystemExit("i18n check failed:\n  " + "\n  ".join(problems[:60]) + (f"\n  … {len(problems) - 60} more" if len(problems) > 60 else ""))
-TITLE_DIR = ROOT / "docs/design/title"  # title/loading art (commission pass-title); only files that exist are requested
-title_art = sorted(f.stem for f in TITLE_DIR.glob("*.webp")) if TITLE_DIR.exists() else []
-page = page.replace("__TITLE_ART__", json.dumps(title_art))
+TITLE_DIR = ROOT / "docs/design/title"
+COSMETICS = ROOT / "docs/design/cosmetics"
+TITLE_BG = COSMETICS / "title-bg"
+OUTFIT_F = COSMETICS / "outfit/f"
+OUTFIT_SD = ROOT / "docs/design/ui-assets/cos-outfit-sd"
+COPY_DIR = ROOT / "docs/design/copy"
+title_fx = {
+    key: value for key, value in json.loads((TITLE_BG / "fx.json").read_text()).items()
+    if key.startswith("title_bg_")
+}
+outfits = sorted(path.stem.removesuffix("_title") for path in OUTFIT_F.glob("*_title.webp"))
+title_skins = {"effects": title_fx, "outfits": ["alli_outfit_" + name for name in outfits]}
+for mark, file_name in (("__LOADING_COPY__", "loading-tips.json"), ("__TITLE_NOTES__", "title-notifications.json")):
+    page = page.replace(mark, json.dumps(json.loads((COPY_DIR / file_name).read_text()), ensure_ascii=False))
+page = page.replace("__TITLE_SKINS__", json.dumps(title_skins))
 page = page.replace("__MUSIC__", json.dumps(json.load(open(pathlib.Path(__file__).parent / "music.json", encoding="utf-8")), ensure_ascii=False))  # background music score
 page = page.replace("__I18N__", json.dumps(locs, ensure_ascii=False)).replace("__I18N_CORE__", json.dumps(core, ensure_ascii=False)).replace("__TEXTS_EN__", json.dumps(texts_en, ensure_ascii=False))
 page = page.replace("__COLORS__", json.dumps(colors)).replace("__TEXTS__", json.dumps(texts, ensure_ascii=False)).replace("__HANDSET__", repr((FX / "handset.b64").read_text().strip())).replace("__PHONE__", (FX / "phone-sfx.json").read_text())
@@ -55,5 +67,21 @@ shutil.copytree(ROOT / "tools/brand/fonts/pretendard", OUT / "fonts/pretendard")
 shutil.copy(ROOT / "docs/design/ui-assets/tutorial/hand-swipe.png", OUT / "img/hand-swipe.png")
 shutil.copytree(ROOT / "docs/design/bm-screens/img", OUT / "img/bm")
 shutil.copytree(ROOT / "tools/game-page/ui", OUT / "img/ui")
-if title_art: shutil.copytree(TITLE_DIR, OUT / "img/title", ignore=shutil.ignore_patterns("*.png", "*.md"))  # cta + promo commissions, tight-cropped webp
+for name in ("title", "title-bg", "title-outfit"):
+    (OUT / "img" / name).mkdir()
+for art in sorted(TITLE_DIR.glob("bubble-*.webp")) + [TITLE_DIR / f"logo-{lang}.webp" for lang in ("ko", "en")]:
+    shutil.copy(art, OUT / "img/title")
+for background in title_fx:
+    for name in (background, background + "_thumb"):
+        shutil.copy(TITLE_BG / (name + ".webp"), OUT / "img/title-bg")
+for outfit in outfits:
+    for pose in ("title", "talk-calf"):
+        shutil.copy(OUTFIT_F / f"{outfit}_{pose}.webp", OUT / "img/title-outfit")
+    for pose in ("talk", "rest", "doze"):
+        shutil.copy(OUTFIT_SD / f"{outfit}_sd_{pose}.png", OUT / "img/title-outfit")
+for name in ("fx.js", "fx.json"):
+    source = TITLE_BG / name
+    packaged = OUT / "img/title-bg" / name
+    shutil.copyfile(source, packaged)
+    assert packaged.read_bytes() == source.read_bytes(), name
 print("built", OUT, len(page), "bytes,", len(colors), "colours,", len(list((OUT / "icons").glob("*.svg"))), "icons")
