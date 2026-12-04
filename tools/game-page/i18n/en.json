@@ -1455,5 +1455,6 @@
  "lv3_reached": "Reached level <b>{0}</b>!",
  "lv3_new": "NEW",
  "lv3_ok": "Nice!",
- "lv3_next": "Next: Lv {0} {1}"
+ "lv3_next": "Next: Lv {0} {1}",
+ "lv3_opened": "New: {0}"
 }

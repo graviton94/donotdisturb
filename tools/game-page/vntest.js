@@ -6,7 +6,7 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text()));
-  const boot = async () => { await p.goto('http://127.0.0.1:8765/index.html?notitle&auto=0&lang=ko&noftue'); await p.waitForTimeout(3500);
+  const boot = async () => { await p.goto('http://127.0.0.1:8765/index.html?nopace&notitle&auto=0&lang=ko&noftue'); await p.waitForTimeout(3500);
     await p.evaluate(() => document.querySelector('#acquisition.on [data-aq-ok]')?.click()); await p.waitForTimeout(300);
     await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(400); };
   await boot();

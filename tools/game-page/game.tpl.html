@@ -4758,7 +4758,7 @@ async function renderSettings(b) {
     wipeArm = 0;
     const ok = await confirmPay($t('erase_game_data'), $t('all_progress_and_currency_will'), $t('erase_now'));
     if (!ok) { renderSettings(b); return; }
-    try { ['prefs', 'vnQ', 'vnSeen'].forEach(k => localStorage.removeItem(k)); } catch (e) {} vnQ.length = 0; vnSeen.clear();
+    try { ['prefs', 'vnQ', 'vnSeen', 'vnWinN'].forEach(k => localStorage.removeItem(k)); } catch (e) {} vnQ.length = 0; vnSeen.clear();
     const st = await api('wipe'); closeAll(); P = null;
     applyState(st); wallet.v = wallet.to = wallet.shown = wallet.from = L(st.wallet); wallet.unit = splitL(wallet.v).unit;
     board.length = 0; reconcile(st); swipes = 0; toast($t('game_data_erased_starting_fresh'), 'ok');
@@ -5398,11 +5398,11 @@ function ctObserve2(method, o) {
       : { active_ms: r.intervalActiveMs, interval_ms: r.intervalMs, sync_no: te.syncCount, gb_log10: ctLog(r.paidLog10), lifetime_log10: ctLog(r.lifetimeLog10) });
     ctProgress(); CT.gate = null;
   }
-  if (Array.isArray(o.claimed)) { for (const c of o.claimed) ctEvent('ct_reward_claimed', ctReward(c.id || c.kind, c.progressClass, c.kind === 'opening' ? c.remaining : 0)); if (o.claimed.length) CT.prev = 'reward_claimed'; }
+  if (Array.isArray(o.claimed)) { for (const c of o.claimed) ctEvent('ct_reward_claimed', ctReward(c.id || c.kind, c.progressClass, c.kind === 'opening' ? c.offerN ?? c.remaining : 0)); if (o.claimed.length) CT.prev = 'reward_claimed'; }
   const cl = o.claimables || (o.state && o.state.claimables);
   if (Array.isArray(cl) && started && !$('dock').hidden) for (const c of cl) {   // a count or card the player can see and take
     const id = c.id || c.kind; if (CT.shown.has(id)) continue; CT.shown.add(id);
-    ctEvent('ct_reward_shown', ctReward(id, c.progressClass, c.kind === 'opening' ? c.remaining : 0));
+    ctEvent('ct_reward_shown', ctReward(id, c.progressClass, c.kind === 'opening' ? c.offerN ?? c.remaining : 0));
   }
   if (S && S.telemetry) ctGate(false);
 }
@@ -6393,6 +6393,15 @@ function alliOffer(force) {   // say the next best action with a one-tap button
   else if (alliState !== 'on') alliRest();
   return ok;
 }
+// pacing (docs/balance/closed-test-opening-presentation.md §3): in the first 10 input-ready minutes after the install's first
+// swipe at most 3 Alli scenes and a full level-up screen only on passing Lv5/10/15 (other unlocks ride the gold banner);
+// always 60 s of input-ready time between two full presentations, and level-ups that pile up meanwhile become one screen
+const PACE_GAP = 60000, VN_FIRST = ['tutorial_done', 'unlock_event_cards', 'unlock_fever'];
+let presAt = -Infinity;
+const NO_PACE = /[?&]nopace\b/.test(location.search);   // QA: scene and level-up tests skip the pacing
+const inOpening = () => !NO_PACE && !!+localStorage.getItem('ct_first') && !CT.winDone;
+const paceOk = () => NO_PACE || CT.ready - presAt >= PACE_GAP;
+function lvBig(u) { const five = Math.floor(u.to / 5) > Math.floor(u.from / 5); return inOpening() ? five : five || u.unlocks.length > 0; }
 // ---- level-up v3: the reply's levelUp (any source) is merged until the board is free, then shown once
 let lvPend = null;
 function queueLevelUp(u) {
@@ -6416,8 +6425,9 @@ function lvNext(lv) {
   return c[0] || null;
 }
 function lvMini(u) {
-  const el = $('l3m'), nx = lvNext(u.to);
-  el.innerHTML = `<i>LEVEL UP</i><b><s>${u.from}</s>${u.to}</b>${nx ? `<small>${$t('lv3_next', nx[0], nx[1])}</small>` : ''}`;
+  const el = $('l3m'), nx = lvNext(u.to), names = u.unlocks.map(x => $t(x.nameKey));
+  const line = names.length ? $t('lv3_opened', names.slice(0, 2).join(' · ') + (names.length > 2 ? ' +' + (names.length - 2) : '')) : nx ? $t('lv3_next', nx[0], nx[1]) : '';
+  el.innerHTML = `<i>LEVEL UP</i><b><s>${u.from}</s>${u.to}</b>${line ? `<small>${line}</small>` : ''}`;
   el.hidden = false; celebrate(195, 150, 58, GOLDC); phone('ui.levelup', .4); buzz([12, 30, 12]); refreshGoal(true);
   clearTimeout(lvMiniT); el.getAnimations().forEach(a => a.cancel());
   if (!reduce) { el.animate([{ transform: 'translate(-50%,-30px) scale(.8)', opacity: 0 }, { transform: 'translate(-50%,4px) scale(1.04)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -6427,8 +6437,7 @@ function lvMini(u) {
 let lvMiniT = 0;
 function lvShow() {
   const u = lvPend; lvPend = null; const el = $('l3');
-  const big = u.unlocks.length > 0 || Math.floor(u.to / 5) > Math.floor(u.from / 5);
-  if (!big) { lvMini(u); return; }
+  if (!lvBig(u)) { lvMini(u); return; }
   const star = '<svg viewBox="0 0 24 24" fill="#FFE7B0"><path d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z"/></svg>';
   const sp = [[70, 150, 16, .9], [312, 132, 12, .7], [92, 270, 10, .5], [300, 262, 18, .85], [44, 212, 8, .4], [338, 205, 9, .45]].map(([x, y, z, o]) => `<i style="position:absolute;left:${x / 3.9}%;top:calc(var(--st,0px) + ${y}px);width:${z}px;height:${z}px;opacity:${o}">${star}</i>`).join('');
   const conf = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283 - 1.57, r = 110 + (i * 37) % 60, x = Math.cos(a) * r, y = Math.sin(a) * r * .8;
@@ -6448,7 +6457,7 @@ function lvShow() {
     el.querySelectorAll('.l3-cf').forEach((c, i) => c.animate([{ transform: c.style.transform + ' translateY(60px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: c.style.transform + ' translateY(-30px)', opacity: 0 }], { duration: 1400 + i * 40, delay: 450 + i * 25, iterations: 2 }));
     el.querySelectorAll('.l3-it').forEach((c, i) => c.animate([{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 500 + i * 90, fill: 'backwards' }));
   }
-  el.querySelector('.l3-ok').onclick = () => { sfx.snap(); buzz(8); el.hidden = true; el.innerHTML = ''; vnPause(false); vnHoldUntil = performance.now() + 500; refreshGoal(true); };
+  el.querySelector('.l3-ok').onclick = () => { sfx.snap(); buzz(8); el.hidden = true; el.innerHTML = ''; vnPause(false); vnHoldUntil = performance.now() + 500; presAt = CT.ready; refreshGoal(true); };
 }
 // ---- Alli's normal-proportion scenes (docs/balance/alli-scene-triggers.md §1). The host has already saved the reply that
 // carried them, so a scene shown once never comes back after a restart. Queue in the order received, one id once,
@@ -6481,9 +6490,12 @@ function vnTry() {
   if (vnCur || !$('l3').hidden) return;
   if (!vnQ.length && !lvPend) { clearInterval(vnPump); vnPump = 0; return; }
   if (!vnIdle()) return;
-  if (lvPend) return lvShow();
-  if (VN_OFF) return;
-  const sc = vnQ.shift(); vnKeep(); vnShow(sc);
+  if (lvPend && (!lvBig(lvPend) || paceOk())) return lvShow();
+  if (lvPend || VN_OFF || !vnQ.length || !paceOk()) return;
+  const open = inOpening(), shown = +localStorage.getItem('vnWinN') || 0;
+  if (open && shown >= 3) return;   // the rest wait on the device until the opening window ends
+  let k = open ? vnQ.findIndex(q => VN_FIRST.includes(q.key)) : -1; if (k < 0) k = 0;
+  const sc = vnQ.splice(k, 1)[0]; vnKeep(); if (open) localStorage.setItem('vnWinN', String(shown + 1)); vnShow(sc);
 }
 function vnShow(sc) {
   const art = ALLI_F[sc.key], side = ALLI_F_SIDE[art] || 'c', el = $('vn'), img = el.querySelector('.vn-ch');
@@ -6510,7 +6522,7 @@ function vnType(i) {
 }
 function vnClose() {
   clearInterval(vnTyping); vnTyping = 0; vnCur = null; $('vn').hidden = true; vnPause(false);
-  vnHoldUntil = performance.now() + 600;   // a breath between two scenes
+  vnHoldUntil = performance.now() + 600; presAt = CT.ready;
 }
 $('vn').addEventListener('click', e => {
   const c = vnCur; if (!c) return;
