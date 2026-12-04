@@ -1,0 +1,11 @@
+metric,profile,samples,installs,eligible_installs,value,p90,status
+first_app_p90,all,11,11,12,60,60,warning
+first_fever_p90,all,11,11,12,330,330,warning
+first_sync_days,all,12,12,24,28,28,normal
+first_upgrade_p90,all,11,11,12,80,80,warning
+offer_click_p90,all,10,10,12,30,30,warning
+offer_no_valid_click_60_share,all,12,11,12,0.16666666666666666,,normal
+opening_gap_over120_share,all,12,12,12,0.16666666666666666,,warning
+opening_longest_gap_p90,all,12,12,12,160,160,problem
+repeat_sync_days,ads,12,12,,7,9.25,warning
+reward_only_gap_share,all,2,2,12,0.25,,insufficient

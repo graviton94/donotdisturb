@@ -12,14 +12,125 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 private const val PRESENTATION_MINUTE = 60_000L
+private const val OPENING_LIMIT_MS = 600_000L
+private const val SHARED_GAP_MS = 60_000L
+private const val PUMP_MS = 700L
+private val openingScenes = setOf("alli_tutorial_done", "alli_unlock_event_cards", "alli_unlock_fever")
 private val presentationStart = Instant.parse("2026-12-04T00:00:00Z").toEpochMilli()
+
+private data class Arrival(
+    val time: Long,
+    val method: String,
+    val scene: String? = null,
+    val from: Int = 0,
+    val to: Int = 0,
+    val unlocks: List<String> = emptyList(),
+)
+
+private data class Display(
+    val time: Long, val kind: String, val key: String = "", val waitMs: Long? = null, val readyWaitMs: Long? = null,
+)
+private data class PaceResult(val displays: List<Display>, val deferred: Int, val drainAt: Long?)
+
+private class PendingLevel(level: Arrival) {
+    val from = level.from
+    var to = level.to
+    val unlocks = level.unlocks.toMutableSet()
+    private var qualifiesAt: Long? = null
+
+    fun big(open: Boolean) = to / 5 > from / 5 || (!open && unlocks.isNotEmpty())
+
+    fun updated(now: Long, open: Boolean) {
+        if (qualifiesAt == null && big(open)) qualifiesAt = now
+    }
+
+    fun merge(level: Arrival) {
+        to = maxOf(to, level.to)
+        unlocks += level.unlocks
+    }
+
+    fun waitMs(now: Long, guideDoneAt: Long = 0L) = now - maxOf(requireNotNull(qualifiesAt), guideDoneAt)
+}
+
+/** Replays the 6be9650 queue on the input-ready clock. Modal reading time is outside that clock. */
+private fun paceOpening(arrivals: List<Arrival>, guideDoneAt: Long, deferredGap: Long = SHARED_GAP_MS): PaceResult {
+    val shown = mutableListOf<Display>()
+    val scenes = mutableListOf<Arrival>()
+    var pending: PendingLevel? = null
+    var openingScenesShown = 0
+    var nextPump = Long.MAX_VALUE
+    var index = 0
+    var lastFull = -SHARED_GAP_MS
+    var frozenAtWindow = false
+    var deferred = emptySet<String>()
+    var remaining = emptySet<String>()
+    var drainAt: Long? = null
+    val timeLimit = 60 * PRESENTATION_MINUTE
+
+    while (true) {
+        val arrivalAt = arrivals.getOrNull(index)?.time ?: Long.MAX_VALUE
+        val boundary = if (frozenAtWindow) Long.MAX_VALUE else OPENING_LIMIT_MS
+        val now = minOf(arrivalAt, nextPump, boundary)
+        if (now >= timeLimit) break
+        val open = now < OPENING_LIMIT_MS
+        if (!frozenAtWindow && !open) {
+            frozenAtWindow = true
+            deferred = scenes.mapNotNull(Arrival::scene).toSet()
+            remaining = deferred
+        }
+        while (arrivals.getOrNull(index)?.time == now) {
+            val entry = arrivals[index++]
+            if (entry.scene == null) {
+                pending = pending?.apply { merge(entry) } ?: PendingLevel(entry)
+                pending.updated(now, open)
+            } else if (!entry.scene.startsWith("alli_tutorial_") || entry.scene == "alli_tutorial_done") {
+                scenes += entry
+            }
+            if (nextPump == Long.MAX_VALUE && (pending != null || scenes.isNotEmpty())) nextPump = now + PUMP_MS
+        }
+        pending?.updated(now, open)
+        if (now != nextPump) continue
+        nextPump = now + PUMP_MS
+        val level = pending
+        if (level == null && scenes.isEmpty()) {
+            nextPump = Long.MAX_VALUE
+            continue
+        }
+        if (now < guideDoneAt) continue
+        val paceOk = now - lastFull >= SHARED_GAP_MS
+        if (level != null) {
+            if (!level.big(open)) {
+                shown += Display(now, "banner", "${level.from}->${level.to}")
+                pending = null
+            } else if (paceOk) {
+                shown += Display(now, "level_screen", "${level.from}->${level.to}", level.waitMs(now), level.waitMs(now, guideDoneAt))
+                pending = null
+                lastFull = now
+            }
+        } else if (paceOk && scenes.isNotEmpty() && (!open || openingScenesShown < 3)) {
+            val preferred = if (open) scenes.indexOfFirst { it.scene in openingScenes } else -1
+            val pick = preferred.coerceAtLeast(0)
+            val key = requireNotNull(scenes[pick].scene)
+            if (key in remaining && now - lastFull < deferredGap) continue
+            scenes.removeAt(pick)
+            shown += Display(now, "scene", key)
+            if (open) openingScenesShown++
+            lastFull = now
+            if (key in remaining) {
+                remaining = remaining - key
+                if (remaining.isEmpty()) drainAt = now
+            }
+        }
+    }
+    return PaceResult(shown, deferred.size, drainAt)
+}
 
 /** Records candidates with their ready-time so responses in the same tick can be grouped. */
 private class OpeningPresentationRun(private val payer: Payer, private val seed: Int, private val plan: String) {
     private val engine = Engine(simRules())
     private val game = WebSession(engine, engine.newGame(presentationStart, seed.toLong()), presentationStart)
     private var readyMs = 0L
-    private val points = mutableListOf<List<Any?>>()
+    private val points = mutableListOf<Arrival>()
     private val scenes = mutableSetOf<String>()
 
     private fun record(method: String, response: String) {
@@ -28,7 +139,7 @@ private class OpeningPresentationRun(private val payer: Payer, private val seed:
             val scene = value.jsonObject
             val id = scene.getValue("id").jsonPrimitive.content
             val key = scene.getValue("key").jsonPrimitive.content
-            if (scenes.add(id)) points += row(method, "scene", key = key)
+            if (scenes.add(id)) points += Arrival(readyMs, method, scene = key)
         }
         json["levelUp"]?.jsonObject?.let { level ->
             val from = level.getValue("from").jsonPrimitive.int
@@ -37,14 +148,11 @@ private class OpeningPresentationRun(private val payer: Payer, private val seed:
                 val unlock = item.jsonObject
                 "${unlock.getValue("kind").jsonPrimitive.content}:${unlock.getValue("id").jsonPrimitive.content}"
             }
-            if (ids.isNotEmpty() || to / 5 > from / 5) points += row(method, "level_screen", from, to, ids.joinToString("|"))
+            points += Arrival(readyMs, method, from = from, to = to, unlocks = ids)
         }
     }
 
-    private fun row(method: String, kind: String, from: Int? = null, to: Int? = null, key: String = "") =
-        listOf(plan, payer.name, seed, readyMs, method, kind, from, to, key)
-
-    fun play(): List<List<Any?>> {
+    fun play(): List<Arrival> {
         record("snapshot", game.snapshot(presentationStart))
         if (payer.pass) {
             record("buyPass", game.buyPass(payer.speed?.name ?: "month", "presentation-pass", presentationStart))
@@ -101,7 +209,38 @@ fun openingPresentation(out: File, seeds: Int) {
     val cases = listOf("continuous", "visits").flatMap { plan ->
         Payer.entries.flatMap { payer -> (1..seeds).map { seed -> Triple(plan, payer, seed) } }
     }
-    val results = cases.parallelStream().map { (plan, payer, seed) -> OpeningPresentationRun(payer, seed, plan).play() }.toList()
+    val results = cases.parallelStream().map { (plan, payer, seed) ->
+        Triple(plan, payer, seed) to OpeningPresentationRun(payer, seed, plan).play()
+    }.toList()
     csv(out, listOf("plan", "profile", "seed", "ready_ms", "method", "kind", "from", "to", "keys"),
-        results.asSequence().flatten())
+        results.asSequence().flatMap { (case, arrivals) -> arrivals.asSequence().filter {
+            it.scene != null || it.unlocks.isNotEmpty() || it.to / 5 > it.from / 5
+        }.map { row ->
+            listOf(case.first, case.second.name, case.third, row.time, row.method, if (row.scene != null) "scene" else "level_screen",
+                row.from.takeIf { row.scene == null }, row.to.takeIf { row.scene == null }, row.scene ?: row.unlocks.joinToString("|"))
+        } })
+    val summaries = mutableListOf<List<Any?>>()
+    val displayRows = mutableListOf<List<Any?>>()
+    for ((case, arrivals) in results) {
+        val (plan, payer, seed) = case
+        for ((policy, gap) in listOf("screen" to SHARED_GAP_MS, "defer120" to 2 * SHARED_GAP_MS)) {
+            val result = paceOpening(arrivals, guideDoneAt = 60_000L, deferredGap = gap)
+            val visible = result.displays.filter { it.kind != "banner" }
+            val gaps = visible.zipWithNext { a, b -> b.time - a.time }
+            check(gaps.all { it >= SHARED_GAP_MS })
+            val first = visible.filter { it.time < OPENING_LIMIT_MS }
+            check(first.count { it.kind == "scene" } <= 3)
+            summaries += listOf(plan, payer.name, seed, policy, first.count { it.kind == "scene" }, first.count { it.kind == "level_screen" },
+                visible.count { it.kind == "scene" }, visible.count { it.kind == "level_screen" },
+                result.deferred, result.drainAt, gaps.minOrNull())
+            displayRows.addAll(result.displays.map {
+                listOf(plan, payer.name, seed, policy, it.time, it.kind, it.key, it.waitMs, it.readyWaitMs)
+            })
+        }
+    }
+    csv(out.resolveSibling("${out.nameWithoutExtension}-summary.csv"),
+        listOf("plan", "profile", "seed", "policy", "scene10", "level10", "sceneTotal", "levelTotal", "deferredAt10", "drainReadyMs", "minFullGapMs"),
+        summaries.asSequence())
+    csv(out.resolveSibling("${out.nameWithoutExtension}-display.csv"),
+        listOf("plan", "profile", "seed", "policy", "readyMs", "kind", "id", "waitMs", "readyWaitMs"), displayRows.asSequence())
 }

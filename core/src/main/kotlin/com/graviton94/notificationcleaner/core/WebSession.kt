@@ -1393,7 +1393,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             }
         }
         val cosmetics = main.account.equippedCosmetics
-        if (cosmetics.isNotEmpty()) putJsonObject("cosmeticLoadout") {
+        putJsonObject("cosmeticLoadout") {
+            for (kind in listOf(CosmeticKind.TitleBackground, CosmeticKind.AlliOutfit)) {
+                if (kind.id !in cosmetics) put(kind.id, JsonNull)
+            }
             cosmetics.forEach { (kind, id) -> put(kind, id) }
         }
         engine.tuning.eventAt(now)?.let { e ->

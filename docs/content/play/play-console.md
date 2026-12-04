@@ -43,6 +43,8 @@
 
 ### 2-2. 데이터 보안 — CSV
 
+비공개 테스트의 20종 계측과 빌드 명칭은 [데이터 보안 검토](closed-test-data-safety-review.md)에 정리했다.
+
 1. `python3 make_data_safety_csv.py profile_donotdisturb.json data_safety_import.csv` (이 폴더, 이미 생성됨)
 2. 콘솔 → 데이터 보안 → 가져오기·내보내기 → **CSV 가져오기** → 미리보기 → 저장
 

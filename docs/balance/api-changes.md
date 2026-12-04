@@ -749,3 +749,13 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 오프닝 보상을 보여 줄 때 `ct_reward_shown.offer_n`은 `claimables[].offerN`에서 읽는다. 모두 받기는 `claimed[].offerN`, 개별 받기는 `telemetryEvent.pieces`를 사용한다. 광고·도전의 `remaining`은 남은 사용 횟수다. 앱 호스트 `info().cohort`가 있으면 `ct_cohort`로 쓰고, 비어 있으면 필드가 생략되므로 버전의 `v` 접두사를 사용한다. [빌드 속성과 계측 규칙](closed-test-metrics.md#오프닝-보상과-빌드-이름)
+
+### 타이틀 배경·알리 복장 자리
+
+`snapshot().cosmeticLoadout`에 `title_bg`와 `alli_outfit`이 추가된다. 각 값은 장착 ID 또는 `null`이다. 기존 `theme`과 `backdrop`은 판의 꾸미기 목록으로 계속 사용한다.
+
+```json
+{"cosmeticLoadout":{"theme":"mint_shade","title_bg":null,"alli_outfit":"alli_outfit_raincoat"}}
+```
+
+기본 타이틀은 낮 화면이다. 예시 ID는 정식 판매 목록에 올리기 전까지 샘플 저장에서만 쓴다. [슬롯·가격 제안](cosmetic-expansion-slots.md)

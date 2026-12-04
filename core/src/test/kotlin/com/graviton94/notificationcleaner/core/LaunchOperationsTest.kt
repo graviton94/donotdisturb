@@ -3,6 +3,7 @@ package com.graviton94.notificationcleaner.core
 import java.math.BigInteger
 import java.time.LocalDate
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -81,6 +82,37 @@ class LaunchOperationsTest {
             assertEquals(loaded.account.ownedCosmetics, next.account.ownedCosmetics)
             assertEquals(loaded.account.equippedCosmetics, next.account.equippedCosmetics)
         }
+    }
+
+    @Test
+    fun displayOnlyCosmeticSlotsStayEmptyUntilOwnedAndDoNotChangeTheSeasonShop() {
+        val s = engine.newGame(now, 5).withAccount { it.copy(pieces = 100) }
+        fun loadout(session: WebSession) =
+            Json.parseToJsonElement(session.snapshot(now)).jsonObject.getValue("cosmeticLoadout").jsonObject
+        val session = WebSession(engine, s, now)
+        val samples = Cosmetics.expansionExamples
+        assertEquals(setOf("title_bg", "alli_outfit"), samples.map { it.kind.id }.toSet())
+        for (item in samples) {
+            assertEquals(JsonNull, loadout(session)[item.kind.id])
+            assertNull(Cosmetics.equip(s, item.id))
+            val seasonStart = LocalDate.of(2026, 12, 7).toEpochDay() * DAY_MS
+            assertNull(Cosmetics.buy(s, item.id, seasonStart + 90 * DAY_MS))
+            assertTrue(Cosmetics.offer(s, seasonStart + 90 * DAY_MS).none { it.item.id == item.id })
+        }
+        val owned = s.withAccount { it.copy(ownedCosmetics = samples.map { item -> item.id }.toSet() + "mint_shade") }
+        val equipped = (samples.map { it.id } + "mint_shade").fold(owned) { prev, id ->
+            assertNotNull(Cosmetics.equip(prev, id))
+        }
+        val restored = SaveCodec.decode(SaveCodec.encode(equipped))
+        val selected = loadout(WebSession(engine, restored, now))
+        samples.forEach { assertEquals(it.id, selected.getValue(it.kind.id).jsonPrimitive.content) }
+        assertEquals("mint_shade", selected.getValue("theme").jsonPrimitive.content)
+        val ready = restored.copy(level = engine.rules.syncLevel, backup = restored.backup.copy(resets = engine.rules.syncMinResets))
+        for (next in listOf(engine.factoryReset(ready, now)!!, engine.sync(ready, now)!!)) {
+            assertEquals(restored.account.equippedCosmetics, next.account.equippedCosmetics)
+        }
+        assertEquals(100, restored.account.pieces)
+        assertEquals(engine.swipe(s, 4, now)?.earned, engine.swipe(restored, 4, now)?.earned)
     }
 
     @Test
