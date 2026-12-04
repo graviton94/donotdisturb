@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- `215e043` · 화면 `7cf6de0` 병합, 초반 알리 자격·오프닝 `offerN`·옵션 `info().cohort` · 기존 165건 유지, 신규 포함 167/167, v2 16/16·역전/동률 0/32 및 CSV 일치. 시드 5 초기 신호 JSON 확인, 40판 첫 10분 대화 후보 16~19건·레벨업 9~13건 · 화면은 보상 계측에 `claimables[].offerN`/`claimed[].offerN`을 써 주세요. 대화 최대 3장/60초, 레벨업 Lv5·10·15 제안은 별도 표시 정책으로 검토할 수 있습니다. [빈도 검증 §1~4](../balance/closed-test-opening-presentation.md) · [필드와 예시](../balance/closed-test-metrics.md#오프닝-보상과-빌드-이름)
+
 - `4fb5f1d` · 비공개 테스트 이벤트 20종, 레벨업 해금 167개, 알리 본편 장면 47개와 반복 동기화 보정 · 코어 165/165, v2 16/16·역전/동률 0/32 및 원자료 일치, 광고 시드 2의 간격 8.17 → 7.00일(90일 동일 시드 5프로필 × 8) · 화면은 계측·해금 locale·`alliScenes` 큐를 연결하고 호스트는 신호 응답을 전달하기 전에 세이브를 기록해 주세요. 특히 달력·구매 감사가 오는 `snapshot`에서 필요합니다. [계측표](../balance/closed-test-metrics.md) · [API 계약](../balance/api-changes.md#비공개-테스트-계측--레벨업--알리-장면) · [장면 신호 §1](../balance/alli-scene-triggers.md#1-화면-계약과-저장) · [동기화 검증](../balance/closed-test-sync-bottleneck.md)
 
 - `bfa4ef0` · 모음함·모두 받기·다음 행동 견적·강화 차이·복귀 요약과 첫 10분 보상 · 코어 156/156, v2 16/16·과금 역전과 동률 0/32, v3 초기화 첫 40건 동일. 60시드 최장 공백 50초 · 화면은 모음함 배지에 `bulkEligible`, 추천 묶음에 `n`, 안내 중 신규 보상에는 `openingRewardNextAt`의 1회 갱신을 연결해 주세요. [검증 보고](../balance/ux-overhaul-core-v3.md) · [API 예시](../balance/api-changes.md#ux-대개편의-코어-계약)
