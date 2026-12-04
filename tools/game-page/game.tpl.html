@@ -340,7 +340,6 @@ input[type=range]{accent-color:var(--m-primary)}
    --dis:rgba(26,27,33,.12);--dis-ink:rgba(26,27,33,.55)}
  }
  #sheet[data-kind=cos]{background:var(--m-s-low)}
- #coach .bub{background:var(--m-s-high)}
 }
 /* glass surfaces */
 #sheet,#shade,#cf .box,.toast{background:var(--g-bg);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);will-change:transform;
@@ -541,88 +540,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #ret .adb img{width:24px;height:24px}
 #ret .btn.tonal{background:color-mix(in srgb,var(--m-on-surface) 8%,transparent);color:var(--m-on-surface);border:0;border-radius:26px}
 #ret .up{margin-top:12px;text-align:center;font:600 12px/1 var(--font);color:#B8862B}
-/* first-run guide */
-#coach{position:fixed;top:0;right:0;bottom:0;left:0;z-index:64;pointer-events:none;opacity:0;transition:opacity .2s var(--ease-std);font-family:var(--font);word-break:keep-all}
-#coach:not(.on){visibility:hidden}
-#coach.on{opacity:1}
-#coach.on .bub button{pointer-events:auto}
-#coach .hole{position:absolute;border-radius:22px;box-shadow:0 0 0 9999px rgba(6,8,16,.62),0 0 0 2px rgba(255,255,255,.9),0 0 24px 4px rgba(255,255,255,.35);animation:holeP 1.6s var(--ease-std) infinite}
-@keyframes holeP{50%{box-shadow:0 0 0 9999px rgba(6,8,16,.62),0 0 0 3px #fff,0 0 34px 8px rgba(255,255,255,.5)}}
-#coach .cg{position:absolute;width:0;height:0;pointer-events:none;--c:#fff}
-#coach .fing{position:absolute;left:0;top:0;width:54px;height:54px;margin:-3px 0 0 -25px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));z-index:3}
-#coach .crip,#coach .ring,#coach .dot{position:absolute;left:0;top:0;border-radius:50%}
-#coach .crip{width:44px;height:44px;margin:-22px 0 0 -22px;border:2.5px solid var(--c);opacity:0}
-#coach .trk{position:absolute;background:rgba(255,255,255,.14);border-radius:6px}
-#coach .trail{position:absolute;border-radius:6px;background:linear-gradient(var(--dir),rgba(255,255,255,0),rgba(255,255,255,.85))}
-#coach .chev{position:absolute;display:flex;color:#fff}#coach .chev svg{width:22px;height:22px;opacity:.25;animation:chev 1.6s infinite}
-#coach .chev svg:nth-child(2){animation-delay:.15s}#coach .chev svg:nth-child(3){animation-delay:.3s}
-@keyframes chev{0%,100%{opacity:.2}30%{opacity:1}}
-/* swipe → */
-#coach .cg-sw{--dir:90deg}#coach .cg-sw .trk{left:-125px;top:-5px;width:200px;height:10px}
-#coach .cg-sw .trail{left:-115px;top:-5px;width:185px;height:10px;transform-origin:left;animation:trailX 1.6s var(--ease-std) infinite}
-#coach .cg-sw .chev{left:84px;top:-9px}#coach .cg-sw .chev svg{width:18px;height:18px}
-#coach .cg-sw .fing{animation:fingX 1.6s var(--ease-std) infinite}#coach .cg-sw .crip{left:-115px;animation:crip 1.6s infinite}
-@keyframes fingX{0%{transform:translate(-115px,0) scale(1.08);opacity:0}10%{transform:translate(-115px,0) scale(1);opacity:1}70%{transform:translate(70px,0);opacity:1}85%,100%{transform:translate(78px,0);opacity:0}}
-@keyframes trailX{0%,10%{transform:scaleX(0);opacity:1}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
-/* pull ↓ */
-#coach .cg-pl{--dir:180deg}#coach .cg-pl .trk{left:-5px;top:0;width:10px;height:150px}
-#coach .cg-pl .trail{left:-5px;top:0;width:10px;height:140px;transform-origin:top;animation:trailY 1.6s var(--ease-std) infinite}
-#coach .cg-pl .chev{left:22px;top:60px;flex-direction:column}#coach .cg-pl .chev svg{transform:rotate(90deg);margin:-4px 0}
-#coach .cg-pl .fing{animation:fingY 1.6s var(--ease-std) infinite}#coach .cg-pl .crip{animation:crip 1.6s infinite}
-@keyframes fingY{0%{transform:translate(0,0) scale(1.08);opacity:0}10%{transform:none;opacity:1}70%{transform:translate(0,140px);opacity:1}85%,100%{transform:translate(0,150px);opacity:0}}
-@keyframes trailY{0%,10%{transform:scaleY(0);opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-@keyframes crip{0%,6%{transform:scale(.3);opacity:0}12%{opacity:1}40%,100%{transform:scale(1.6);opacity:0}}
-/* tap ● */
-#coach .cg-tp .dot{width:18px;height:18px;margin:-9px 0 0 -9px;background:#fff;box-shadow:0 0 16px 4px rgba(255,255,255,.7);animation:dot 1.2s infinite}
-#coach .cg-tp .ring{width:60px;height:60px;margin:-30px 0 0 -30px;border:3px solid #fff;animation:ring 1.2s var(--ease-out) infinite}
-#coach .cg-tp .r2{animation-delay:.25s}
-#coach .cg-tp .fing{animation:fTap 1.2s var(--ease-std) infinite}
-@keyframes fTap{0%,100%{transform:translate(6px,10px)}35%,55%{transform:translate(0,0) scale(.92)}}
-@keyframes dot{0%,30%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.2)}}
-@keyframes ring{0%,35%{transform:scale(.3);opacity:0}45%{opacity:1}100%{transform:scale(1.5);opacity:0}}
-/* gesture glyph in the bubble */
-#coach .bt{display:flex;align-items:center;gap:10px}
-#coach .gi{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--m-primary-c);color:var(--m-on-primary-c)}
-#coach .gi svg{width:20px;height:20px}
-#coach .gi.swipe svg{animation:giX 1.6s var(--ease-std) infinite}#coach .gi.pull svg{animation:giY 1.6s var(--ease-std) infinite}#coach .gi.tap svg{animation:giT 1.2s infinite}
-@keyframes giX{0%,100%{transform:translateX(-3px)}60%{transform:translateX(4px)}}
-@keyframes giY{0%,100%{transform:translateY(-3px)}60%{transform:translateY(4px)}}
-@keyframes giT{0%,100%{transform:scale(1)}40%{transform:scale(.8)}}
-@media (prefers-reduced-motion: reduce){#coach .cg *,#coach .gi svg{animation-duration:3.2s!important}}
-#coach .bub{position:absolute;left:20px;right:20px;pointer-events:none;padding:16px 18px 10px;border-radius:24px;color:var(--m-on-surface);
- background:color-mix(in srgb,var(--m-s-high) 82%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
- border:1px solid var(--g-line);box-shadow:var(--shadow),inset 0 1px 0 var(--g-hi);animation:bubIn .5s var(--ease-out) both}
-#coach .bub.above{transform:translateY(-100%)}
-#coach .bub::before{content:"";position:absolute;left:50%;width:16px;height:16px;margin-left:-8px;background:inherit;border:inherit;transform:rotate(45deg);border-radius:3px;backdrop-filter:none}
-#coach .bub.below::before{top:-8.5px;border-right:0;border-bottom:0}#coach .bub.above::before{bottom:-8.5px;border-left:0;border-top:0}
-@keyframes bubIn{from{opacity:0;scale:.92}to{opacity:1;scale:1}}
-#coach .bt b{min-width:0;flex:1;white-space:normal;word-break:keep-all;line-height:1.3}
-#coach .bub b{display:block;font:700 16px/1.4 var(--font);letter-spacing:-.01em;text-wrap:balance}
-#coach .bub>span{display:block;font:500 14px/1.45 var(--font);color:var(--m-on-sv);margin-top:2px}
-#coach .ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-#coach .st{font:700 12px/1 var(--font);color:var(--m-primary);letter-spacing:.04em}
-#coach button{background:none;border:0;font:600 13px var(--font);color:var(--m-on-sv);padding:8px 4px}
-/* 업적 · 칭호 */
-.ttl{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font:700 11.5px/1 var(--font);color:#3A2400;background:linear-gradient(135deg,#FFE27A,#FFB300);white-space:nowrap}
-.ttl.big{height:32px;padding:0 14px;border-radius:16px;font-size:15px}
-.achsum{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-bottom:4px}
-.achsum>div{border-radius:20px;padding:12px 14px;background:var(--g-card);border:1px solid var(--g-line)}
-.achsum .l{display:block;font:500 12px/1 var(--font);color:var(--m-on-sv)}.achsum b{display:block;font:800 26px/1.2 var(--font);margin-top:6px}.achsum small{font-size:14px;color:var(--m-on-sv);font-weight:500}
-.ttlnow{display:flex;align-items:center;gap:10px;min-height:40px}
-.it.ach .medal{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--m-on-surface) 8%,transparent);color:var(--m-on-sv)}
-.it.ach.got .medal{background:linear-gradient(135deg,#FFE27A,#FFB300);color:#3A2400;box-shadow:0 4px 14px rgba(255,179,0,.35)}
-.it.ach:not(.got){opacity:.92}.it.ach:not(.got) b{color:var(--m-on-sv)}
-.btn.sm{height:36px;padding:0 14px;font-size:13px}
-/* 일일 도전 */
-.chero{border-radius:24px;padding:14px;margin-bottom:10px;background:linear-gradient(150deg,color-mix(in srgb,#8B5CF6 26%,transparent),color-mix(in srgb,#4FC3FF 10%,transparent));border:1px solid var(--g-line)}
-.chero .l{font:600 12px/1 var(--font);color:var(--m-on-sv)}
-.cdeck{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 12px}.cdk{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.cdk img{width:40px;height:40px;border-radius:11px}.cdk em{font:500 10.5px/1 var(--font);font-style:normal;max-width:100%;color:var(--m-on-sv)}
-.rule{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.rule span{font:500 13px/1.4 var(--font);color:var(--m-on-sv)}.rule b{font:800 18px/1.35 var(--font)}.rule .n{font-size:12px}
-.rule>*{display:block;max-width:100%}
-.cbest{font:800 24px/1.2 var(--font)!important;display:block;margin-top:4px}
-.keys{display:flex;gap:6px;margin:6px 0 4px}.key{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--m-on-surface) 10%,transparent);position:relative}
-.key.on{background:linear-gradient(135deg,#FFE27A,#FFB300);box-shadow:0 3px 10px rgba(255,179,0,.4)}.key.on::after{content:"";position:absolute;top:8px;right:8px;bottom:8px;left:8px;border-radius:50%;background:#3A2400;opacity:.5}
-body.chal-on #chud{left:50%;transform:translateX(-50%);top:calc(var(--inset-top,0px) + 96px);height:44px;padding:0 6px 0 16px;border-radius:22px}body.chal-on #chud #chud-t{font-size:28px}#chud .lb{white-space:nowrap}body.chal-on #stage-footer,body.chal-on #stage-goal,body.chal-on #stage-lv{display:none!important}
+#chud{left:50%;transform:translateX(-50%);top:calc(var(--inset-top,0px) + 96px);height:44px;padding:0 6px 0 16px;border-radius:22px}body.chal-on #chud #chud-t{font-size:28px}#chud .lb{white-space:nowrap}body.chal-on #stage-footer,body.chal-on #stage-goal,body.chal-on #stage-lv{display:none!important}
 #chal-count{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;pointer-events:none}#chal-count b{font:900 240px/1 var(--font-d,var(--font));color:#fff;-webkit-text-stroke:8px #1A0E06;paint-order:stroke;text-shadow:0 10px 0 #1A0E06,0 0 40px #FF3B30;opacity:0}
 body.chal-free #stage-energy,body.chal-free #stage-buffs{display:none!important}
 #chal-deck{position:fixed;z-index:39;left:50%;transform:translateX(-50%);bottom:calc(var(--sb,0px) + 30px);display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:16px;background:#1A1028D9;color:#fff;font:700 11px/1 var(--font);white-space:nowrap;box-shadow:0 4px 12px #0005}#chal-deck span,#chal-deck em{flex:none;white-space:nowrap}#chal-deck i{flex:none;width:24px;height:24px;border-radius:6px;overflow:hidden;display:block}#chal-deck i>*{width:24px;height:24px}#chal-deck em{font-style:normal;color:#7CF29C;margin-left:4px}
@@ -956,7 +874,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #scrim{z-index:10}#sheet,#shade{z-index:11}
 #touch-safe{position:fixed;bottom:0;left:0;height:calc(24px + var(--sb));visibility:hidden;pointer-events:none}
 #board-destination{position:fixed;left:50%;top:8%;width:1px;height:1px;pointer-events:none}
-#stage-energy,#stage-speed,#stage-goal,#stage-lv,#stage-footer,#ftue-next{position:fixed;z-index:8;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:700 12px/1.2 var(--font);letter-spacing:0;border-radius:999px;margin:0;cursor:pointer}
+#stage-energy,#stage-speed,#stage-goal,#stage-lv,#stage-footer{position:fixed;z-index:8;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:700 12px/1.2 var(--font);letter-spacing:0;border-radius:999px;margin:0;cursor:pointer}
 #stage-energy,#stage-speed,#stage-goal,#stage-lv{padding:0 11px;height:28px;min-height:28px;display:inline-flex;align-items:center;gap:4px;font:800 12.5px/1 var(--font);font-variant-numeric:tabular-nums}
 /* top HUD (12/4): two rows, one pill family. Row 1: clock (canvas, left) and energy (right). Row 2: level (left), P (canvas, centre), next goal (right). Fill colour says what the bar is: level blue, energy green, goal gold. */
 #stage-energy[hidden],#stage-speed[hidden],#stage-goal[hidden],#stage-lv[hidden]{display:none}
@@ -980,7 +898,6 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .buff{position:relative;overflow:hidden;isolation:isolate;flex:none;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:999px;color:#fff;font:900 12.5px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 6px #0002}
 .buff::before{content:"";position:absolute;inset:0;z-index:-1;background:#FFFFFF38;transform-origin:left;transform:scaleX(var(--p,1));transition:transform .25s linear}
 .buff.fv{background:linear-gradient(90deg,#FF5A3D,#FFB000)}.buff.sp{background:#3A7BFF}.buff.dnd{background:#5B5BF0}
-#ftue-next{bottom:82px;bottom:calc(82px + var(--sb));left:12px;right:12px;min-height:35px;padding:6px 14px;text-align:center;background:var(--m-primary-c);color:var(--m-on-primary-c);z-index:66}
 .dk-head{display:flex;align-items:baseline;justify-content:space-between;margin:2px 4px 8px}.dk-head b{font:800 16px/1.2 var(--font)}.dk-head span{font:600 12px/1.2 var(--font);color:var(--m-on-sv)}
 .dk-slots,.dk-own{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .dk-own{padding:6px;margin:0 -6px;border-radius:20px;transition:background .2s}
@@ -1034,8 +951,6 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .l1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.scap{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:999px;font:800 11px/1 var(--font);color:#fff;white-space:nowrap}
 .it.tc9{border:1.5px solid #FFC94A;box-shadow:0 0 0 3px #FFD66B33}.it.tc11{border:1.5px solid transparent;background:linear-gradient(var(--m-s-high,#fff),var(--m-s-high,#fff)) padding-box,linear-gradient(90deg,#FF7AB6,#A77BFF,#4FC3FF,#7CFFB2) border-box}
 .reduce .t11,.reduce .trc.shine::after{animation:none}
-#sheet-guide:not(:empty),#shade-guide:not(:empty){padding:4px 12px 6px;flex:none}
-#sheet-guide #ftue-next,#shade-guide #ftue-next{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:100%;z-index:auto}
 #progress-notice{position:fixed;z-index:65;left:10%;right:10%;top:18%;max-width:420px;margin:auto;padding:8px 12px;border-radius:16px;background:var(--m-s-low);color:var(--m-on-surface);border:1px solid var(--g-line);text-align:center;font:700 12px/1.35 var(--font);pointer-events:none;opacity:0;transform:translateY(-5px);transition:opacity .18s,transform .18s}
 #progress-notice.on{opacity:1;transform:none}
 #sheet .it .fxl{font:500 11.5px/1.3 var(--font);color:var(--m-on-sv);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1060,16 +975,15 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #dock .dock-b{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border:0;border-radius:18px;background:transparent;color:var(--m-on-surface);font:700 11px/1 var(--font);cursor:pointer}
 #dock .dock-b svg{width:22px;height:22px}#dock .dock-b:active,#dock #stage-footer:active{transform:scale(.94)}
 #dock .dock-b.dot::after,#dock #stage-footer.dot::after{content:'';position:absolute;top:4px;right:calc(50% - 20px);left:auto;width:9px;height:9px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 2px var(--m-s-low,#fff),0 0 8px #FF3B30aa;animation:rdot 2.4s ease-in-out infinite}
-#next-cta{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(var(--sb,0px) + 78px);display:flex;align-items:center;gap:8px;max-width:86%;min-height:42px;padding:0 18px 0 14px;border:2px solid #1A0E06;border-radius:21px;background:linear-gradient(#FFD66B,#FFB000);color:#1A0E06;font:900 14px/1 var(--font);white-space:nowrap;box-shadow:0 4px 0 #1A0E06,0 8px 18px #0004;cursor:pointer;animation:ctaBob 2.2s ease-in-out infinite}
-#next-cta,#next-cta[hidden]{display:none!important}#next-cta svg{width:20px;height:20px;flex:none}#next-cta span{overflow:hidden;text-overflow:ellipsis}#next-cta:active{transform:translateX(-50%) translateY(3px);box-shadow:0 1px 0 #1A0E06}
-@keyframes ctaBob{0%,100%{margin-bottom:0}50%{margin-bottom:3px}}.reduce #next-cta{animation:none}
+#next-cta{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:var(--cta-top,140px);height:var(--cta-height,42px);display:flex;align-items:center;gap:8px;max-width:86%;padding:0 18px 0 14px;border:2px solid #1A0E06;border-radius:21px;background:linear-gradient(#FFD66B,#FFB000);color:#1A0E06;font:900 14px/1 var(--font);white-space:nowrap;box-shadow:0 4px 0 #1A0E06,0 8px 18px #0004;cursor:pointer}
+#next-cta[hidden]{display:none!important}#next-cta svg{width:20px;height:20px;flex:none}#next-cta span{overflow:hidden;text-overflow:ellipsis}#next-cta:active{transform:translateX(-50%) translateY(3px);box-shadow:0 1px 0 #1A0E06}
 #stage-buffs{display:none!important}
 #sheet .ib-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}#sheet .ib-row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:var(--m-s-high,rgba(127,127,127,.12))}#sheet .ib-t{flex:1;min-width:0}#sheet .ib-t b{font:700 14px/1.3 var(--font)}#sheet .ib-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#sheet .ib-r span{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;background:rgba(255,194,61,.18);font:800 12px/1.2 var(--font)}#sheet .ib-r img{width:18px;height:18px;object-fit:contain}
 #sheet .gpm{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:rgba(52,199,89,.16);color:#1E9E4A;font:800 11px/1.5 var(--font)}
 #ret .ret-sum{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}#ret .ret-sum span{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:12px;background:rgba(127,127,127,.14);font:700 12px/1.2 var(--font)}#ret .ret-sum img{width:18px;height:18px;object-fit:contain}#ret .ret-sum .new{background:rgba(52,199,89,.18);color:#1E9E4A}#ret .ret-sum .end{background:rgba(255,59,48,.12);color:#D81E2A}
-/* Alli: one fixed size. Lower-right zone above the dock (lower-left only when the right one would cover a guided target):
+/* Miru: one fixed size. Lower-right zone above the dock (lower-left only when the right one would cover a guided target):
    SD bust, then the talk box right under it hiding the cut edge. Slides in from its own side with a bounce, slides back out */
-/* level-up v3 (persona.md): one screen for a level that opens something or every fifth level; SD Alli behind the button */
+/* level-up v3 (persona.md): one screen for a level that opens something or every fifth level; SD Miru behind the button */
 #l3{position:fixed;inset:0;z-index:97;overflow:hidden;color:#fff;backdrop-filter:blur(14px) saturate(.8);background:linear-gradient(180deg,#0E1230e6 0,#1A1546f0 60%,#120E2Ef5 100%)}
 #l3[hidden]{display:none}
 #l3 .l3-bl{position:absolute;left:50%;top:calc(var(--st,0px) + 200px);width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,#FFD27A55,#FFB0402a 45%,transparent 72%)}
@@ -1098,7 +1012,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #l3m b{display:block;font:900 40px/1.05 sans-serif;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 #l3m b s{margin-right:10px;font-size:20px;text-decoration:none;opacity:.35;-webkit-text-fill-color:#fff;vertical-align:middle}
 #l3m small{display:block;margin-top:2px;font:700 12.5px sans-serif;color:#C9C3EE}
-/* Alli's normal-proportion scenes (alliScenes): the board stops, she stands over a wide talk box (persona.md) */
+/* Miru's normal-proportion scenes (alliScenes): the board stops, she stands over a wide talk box (persona.md) */
 #vn{position:fixed;inset:0;z-index:96;pointer-events:auto}
 #vn[hidden]{display:none}
 #vn::before{content:'';position:absolute;inset:0;background:rgba(10,12,28,.58);backdrop-filter:blur(3px)}
@@ -1107,7 +1021,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #vn .vn-box{position:absolute;left:12px;right:12px;bottom:calc(var(--sb,0px) + 22px);min-height:128px;padding:24px 20px 26px;background:#FFFDF8;border:3px solid #2A1E14;border-radius:20px;box-shadow:0 10px 28px #0007;text-align:left}
 #vn .vn-nm{position:absolute;top:-17px;left:20px;padding:4px 16px;border-radius:12px;background:#3A7BFF;color:#fff;font:800 15px/1.4 sans-serif}
 #vn .vn-box.r .vn-nm{left:auto;right:20px}
-#vn .vn-tx{color:#2A1E14;font:700 18px/1.5 sans-serif;min-height:54px}
+#vn .vn-tx{white-space:normal;text-wrap:pretty;color:#2A1E14;font:700 18px/1.5 sans-serif;min-height:54px}
 #vn .vn-nx{position:absolute;right:18px;bottom:12px;width:0;height:0;border:8px solid transparent;border-top:10px solid #3A7BFF;border-bottom:0;opacity:0}
 #vn .vn-box.more .vn-nx{opacity:1;animation:vnblink 1s steps(2) infinite}
 @keyframes vnblink{50%{opacity:.2}}
@@ -1207,6 +1121,43 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #sheet .cos-hero .cb19-balance{display:flex;align-items:center;gap:8px}#sheet .cos-hero .cb19-balance b{line-height:1}
 #sheet .cos-hero .cb19-balance{display:flex;gap:8px;align-items:center}
 #sheet .cos-hero .cb19-balance b{line-height:1;margin:0}
+/* Keep the active HUD item, row or dock button visible through the rounded cutout. */
+#vn .vn-hole{position:absolute;box-sizing:border-box;border:2px solid #fff5b0;border-radius:16px;box-shadow:0 0 0 200vmax #0a0c20b8;pointer-events:none}
+#vn .vn-hole[hidden],#vn .vn-skip[hidden],#vn .vn-action[hidden]{display:none}
+#vn.onb-cut::before{display:none}
+#vn.onb-cut .vn-box,#vn.onb-swipe .vn-box{min-height:86px;padding:21px 13px 16px 90px}
+#vn.onb-cut .vn-tx,#vn.onb-swipe .vn-tx{min-height:0;font-size:16px}
+#vn.onb-cut .vn-box.r,#vn.onb-swipe .vn-box.r{padding:21px 90px 16px 13px}
+#vn.onb-cut .vn-ch,#vn.onb-swipe .vn-ch{z-index:1;left:18px;right:auto;bottom:calc(var(--sb,0px) + 22px);width:78px;height:115px;max-height:18vh;object-fit:contain;object-position:50% 100%;transform:none}
+#vn.onb-cut .vn-ch.r,#vn.onb-swipe .vn-ch.r{left:auto;right:18px}
+#vn.onb-high .vn-box{top:calc(var(--st,0px) + 34px);bottom:auto}
+#vn.onb-high .vn-ch{top:calc(var(--st,0px) + 14px);bottom:auto}
+#vn.onb-swipe,#vn.onb-swipe .vn-box{pointer-events:none}
+#vn.onb-swipe .vn-hole::after{content:"";position:absolute;inset:-2px;border:2px solid #fff;border-radius:inherit;animation:onbPulse 1.25s ease-in-out infinite}
+@keyframes onbPulse{50%{opacity:.26}}
+.reduce #vn .vn-hole::after,.reduce #vn .vn-nx{animation:none}
+#vn .vn-action{position:absolute;right:24px;bottom:calc(var(--sb,0px) + 32px);min-height:34px}
+#vn .vn-box:has(~ .vn-action:not([hidden])){padding-bottom:55px}
+#vn .vn-box:has(~ .vn-action:not([hidden])) .vn-nx{display:none}
+#l3 .l3-mid{top:calc(var(--st,0px) + min(340px,49dvh));bottom:calc(var(--sb,0px) + min(250px,31dvh))}
+/* Button summaries are centered and stay on one line. Multi-field tiles keep each field on its own line. */
+button,[role=button]{text-align:center;white-space:nowrap;text-wrap:nowrap}
+.mbtn,.btn,.dbtn,.won,.chip,#next-cta,#alli-act,.seg button,#cf .row button,.l3-ok,.vn-action{justify-content:center}
+#dock .dock-b,#dock #stage-footer{min-width:0}
+#dock .dock-b span,#dock #stage-footer span{letter-spacing:-.015em}
+#shade .tile .tx{min-width:0;text-align:center}
+button.it .t{text-align:center}
+#shade .tile .tx b,#shade .tile .tx em,.pack-name,.book-i .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#next-cta{max-width:calc(100% - 24px)}
+#next-cta span.cta-label,#alli .ax button span.cta-label{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#alli .ax:has(#alli-act:not([hidden])){width:min(304px,calc(100vw - 28px))}
+#next-cta .cta-up-badge,#alli .ax button .cta-up-badge{flex:none;padding:2px 5px;border-radius:999px;background:#fff2c5;color:#4b2900;font:900 10px/1.3 var(--font);letter-spacing:.02em}
+#next-cta:disabled{cursor:default;opacity:1}
+@media(max-width:380px){
+  #dock .dock-b,#dock #stage-footer{font-size:10px}
+  .mbtn,.btn,.dbtn,.won,#cf .row button{padding-inline:clamp(8px,3vw,12px)}
+  #next-cta,#alli .ax button{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1219,10 +1170,10 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
 <button id="stage-lv" hidden></button><button id="stage-energy" hidden></button><button id="stage-speed" hidden></button>
-<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="alli" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="alli-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
-<button id="ftue-next" hidden></button><div id="progress-notice" role="status"></div>
+<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button></div><button id="mrest" hidden><img alt=""><i></i></button><div id="alli" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="alli-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
+<div id="progress-notice" role="status"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
-<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sheet-guide"></div><div class="sheet-b" id="sheet-b"></div></div>
+<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
 <script>
 // ---------- i18n: every on-screen string is a key in tools/game-page/i18n/<lang>.json ----------
 // Code calls $t(<key>, ...args) with {0}{1}… placeholders; no display text lives in the code (build.py fails on Hangul literals
@@ -1308,6 +1259,7 @@ window.setInsets = (top = 0, bottom = 0, left = 0, right = 0, statusBar = top) =
   r.setProperty('--inset-top', top + 'px'); r.setProperty('--inset-bottom', bottom + 'px');
   r.setProperty('--inset-left', left + 'px'); r.setProperty('--inset-right', right + 'px');
   place();
+  window.dispatchEvent(new Event('resize'));
 };
 place(); window.addEventListener('resize', place);
 fit(); window.addEventListener('resize', fit);
@@ -2811,7 +2763,6 @@ async function api(method, args = {}) {
   try { ctObserve(method, o); } catch (e) {}
   return I18N.localizeCore(o);
 }
-const coachEl = document.getElementById('coach');
 let pendingCall = null, boardBusy = false, idleT = 0, hintId = null, hintT = 0, autoClock = 1.5, swipes = 0;
 const say2 = (text, y, size = 26) => say(text, y, size, '#FFFFFF', '#FFD66B', 1.3);
 
@@ -2932,7 +2883,7 @@ function play(o, quiet = false) {
       // a new notification drops in from the top mid-chain; later merged/burst beats find it by id
       const d = b.row, slot = b.slot || 0;
       // the first time a dropped notification keeps a chain going, say what just happened (once per install)
-      if (!quiet && FT.step >= 9 && !localStorage.getItem('seenCascade') && o.beats.some(x => x.t === 'merged' && (x.from === d.id || (x.into && x.into.id === d.id)))) {
+      if (!quiet && !onbLocked() && !localStorage.getItem('seenCascade') && o.beats.some(x => x.t === 'merged' && (x.from === d.id || (x.into && x.into.id === d.id)))) {
         localStorage.setItem('seenCascade', '1'); after(t + .3, () => say2($t('cascade_first'), 150, 22));
       }
       after(t, () => { if (byId(d.id)) return; const r = mkRow(d, rowY(0) - 70 - rnd() * 20); r.a = 0; r.y.v = 260; board.splice(Math.min(slot, board.length), 0, r); layout(); if (!quiet) sfx.whoosh(); });
@@ -3445,7 +3396,7 @@ const toBoard = e => {
 let pointer = null, awaitingSwipe = false;
 const tapSlop = 10;
 function beginPointer(e) {
-  if (!started || pointer || uiModalOpen()) return;
+  if (!started || pointer || uiModalOpen() || (onbLocked() && (onb.step !== 'swipe' || onbRowId == null))) return;
   const bottomSafe = $('touch-safe').getBoundingClientRect().height;
   if (e.clientY >= innerHeight - bottomSafe) return;
   phoneLoad();
@@ -3461,9 +3412,10 @@ function beginPointer(e) {
   let row;
   if (!footer && !top && !gauge && !awaitingSwipe && !boardBusy) {
     row = board.find(r => y >= r.y.x && y <= r.y.x + CH && !r.fly);
-    if (!row) return;
+    if (!row || (onbLocked() && row.id !== onbRowId)) return;
     Object.assign(drag, { r: row, x0: x, y0: y, t0: performance.now(), moved: false, armed: false });
   }
+  if (onbLocked() && !row) return;
   const tile = top && plate.phase === 'idle' && Math.abs(y - TILEY) < 34 ? TILES.findIndex((_, i) => Math.abs(x - tileX(i)) < 33) : -1;
   pointer = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x, y, start: performance.now(), top, footer, gauge, tile, row, moved: false };
   cv.setPointerCapture(e.pointerId);
@@ -3532,13 +3484,14 @@ async function endPointer(e) {
         else toast($t('that_notification_is_gone'), 'err');
         return;
       }
-      swipes++; play(o); ftue('swipe', o);
+      onbAcceptSwipe(o);
+      swipes++; play(o);
     } catch (error) {
       console.warn('Swipe could not be completed', error);
       r.fly = r.dx = 0;
       toast($t('not_right_now'), 'err');
     } finally { awaitingSwipe = false; }
-  } else if (tapped) {
+  } else if (tapped && !onbLocked()) {
     openQuickHelp(r.d.kind === 'Spam' || r.d.kind === 'Call' ? 'spam' : 'stack', r.d);
   }
 }
@@ -3584,15 +3537,15 @@ document.getElementById('stage-lv').onclick = () => openQuickHelp('level');
 
 // ---------- auto-clean, charge and the idle hint ----------
 async function tickGame(dt) {
-  if (!started || cosTry) return;
+  if (!started || cosTry || onbLocked()) return;
   idleT += dt; hintT += dt;
-  if (pendingCall && FT.step >= 9 && S && !boardBusy && !busy && !ev && plate.phase === 'idle') {
+  if (pendingCall && S && !boardBusy && !busy && !ev && plate.phase === 'idle') {
     const id = pendingCall; pendingCall = null;
     if (byId(id)) { startEvent('call', { rowId: id }); return; }
   }
   if (!S || boardBusy || busy || awaitingSwipe || pointer || ev || !autoOn) return;
   // auto-clean is the idle helper: it waits while the player is touching, a panel/dialog is open or a guide is up
-  if (idleT < 4 || sheetKind || shadeEl.classList.contains('open') || sheetEl.classList.contains('open') || uiModalOpen() || $('coach').classList.contains('on')) return;
+  if (idleT < 4 || sheetKind || shadeEl.classList.contains('open') || sheetEl.classList.contains('open') || uiModalOpen()) return;
   autoClock -= dt;
   if (autoClock <= 0) {
     autoClock = Math.max(.8, (S.autoIntervalMs || 5000) / 1000);
@@ -3650,7 +3603,7 @@ function drawPrestige(t) {
 function drawHint(t) {
   drawPrestige(t);
   // the guide draws its own finger and track: two hints at different heights (and opposite directions) read as misaligned
-  if (!hintId || coachEl.classList.contains('on')) return;
+  if (!hintId || onbLocked()) return;
   const r = byId(hintId);
   if (!r || idleT < .5) { hintId = idleT < .5 ? null : hintId; return; }
   const p = (hintT % 1.6) / 1.6, e = p < .7 ? p / .7 : 1, a = p < .7 ? 1 : 1 - (p - .7) / .3;
@@ -3659,7 +3612,6 @@ function drawHint(t) {
   ctx.strokeStyle = 'rgba(255,246,216,.8)'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + 30, y + 6); ctx.lineTo(x + 30 + 70 * e, y + 6); ctx.stroke();
   if (GLOVE.complete) { ctx.translate(x, y); ctx.rotate(-.35); ctx.drawImage(GLOVE, -18, -10, 54, 68); }
   ctx.restore();
-  if (swipes < 3) { gtext($t('swipe_away_the_one_in'), 195, 684 + EX - 52, 15, { top: '#FFFFFF', bot: '#FFE2A0' }); gtext($t('same_apps_snap_together_4'), 195, 684 + EX - 32, 15, { top: '#FFFFFF', bot: '#FFE2A0' }); }
 }
 
 // ---------- pull-down shade and its sheets (screens-v1, M3) ----------
@@ -3688,7 +3640,7 @@ async function loadPanel() { const np = await api('panel'); np.bm = await api('b
 function closeAll() {
   stopCosClips();
   scrimEl.classList.remove('exchange-scrim');
-  armSync = false; shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; ftue('closed'); updateGuideStrip();
+  armSync = false; shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; updateNoticeCover();
 }
 // A tap that opens a panel on release is followed by the phone's own
 // "click" for the same touch, which lands on the scrim that just appeared and closed the panel again.
@@ -3736,6 +3688,7 @@ window.onBack = () => {
   if (on('appd')) { $('appd-x').click(); return true; }
   if (on('chres')) { $('chres-ok').click(); return true; }
   if (on('ret')) { $('ret-ok').click(); return true; }
+  if (!$('l3').hidden) { $('l3').querySelector('.l3-ok')?.click(); return true; }
   if (sheetEl.classList.contains('open')) { $('sheet-x').click(); return true; }
   if (shadeEl.classList.contains('open')) { shadeSettle(false); return true; }
   if (!started) return false;  // loading / title: just leave
@@ -3745,6 +3698,7 @@ window.onBack = () => {
   return true;
 };
 async function openShade() {
+  if (onbLocked()) return;
   if (!canOpenShade()) return;
   try {
     await loadPanel(); renderShade(); shadeEl.scrollTop = 0; shadeSettle(true);
@@ -3790,7 +3744,7 @@ function renderShade() {
   const { T, st, w, apps, newApps } = shadeTiles(); updateMenuDot();
   shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-p.webp">${shortOf(st.wallet, st.walletShort)}</span><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div><div class="sh-top"><div class="sh-wallet">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><button class="chip" id="shade-energy">${curIc('battery', 'en-ic')}${Math.min(st.energy, st.energyCap)}/${st.energyCap}${st.energy > st.energyCap ? ` <b class="en-plus">+${st.energy - st.energyCap}</b>` : ''}</button><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
     <div class="lv"><b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
-    <div id="shade-guide"></div><div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot && !lock ? 'dot' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
+    <div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot && !lock ? 'dot' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
     <div class="row2"><label>${$t('sound_effects')}</label><input id="vol" type="range" min="0" max="100" value="${Math.round(vol * 100)}"></div>
     <div class="row2"><label>${$t('vibration')}</label><button class="sw ${vibOn ? 'on' : ''}" id="vib" role="switch" aria-checked="${vibOn}" aria-label="${$t('vibration')}"></button></div>
     ${recBoard(st)}
@@ -3799,7 +3753,7 @@ function renderShade() {
     // no paragraph of help here: the tiles say what they are
   }
   $('shade-energy').onclick = () => openQuickHelp('energy');
-  updateGuideStrip();
+  updateNoticeCover();
   stagger(shadeEl.querySelector('.grid'));
   shadeEl.querySelectorAll('.tile').forEach(b => b.addEventListener('click', () => { if (!b.classList.contains('lock')) openSheet(b.dataset.k === 'pass' && S?.activeSpeedPass ? 'speed' : b.dataset.k); else { toast(b.querySelector('em')?.textContent || $t('not_right_now'), 'info'); } }));
   $('gear').addEventListener('click', () => openSheet('settings'));
@@ -3821,8 +3775,8 @@ function shadeSettle(open) {
   shadePos(open ? 1 : 0, true);
   const clear = () => { shadeEl.style.transition = shadeEl.style.transform = ''; scrimEl.style.transition = scrimEl.style.opacity = scrimEl.style.pointerEvents = ''; };
   setTimeout(clear, 440);
-  if (open) { localStorage.setItem('seen-shade', '1'); phone('phone.wake', .25); ftue('shade'); } else ftue('closed');
-  updateGuideStrip();
+  if (open) { localStorage.setItem('seen-shade', '1'); phone('phone.wake', .25); }
+  updateNoticeCover();
 }
 function canOpenShade() {
   if (!started) return false;
@@ -3883,6 +3837,7 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
 
 let sheetFromShade = false;   // X goes back where the sheet came from: the shade, or straight to the board (dock, next-action, tiles)
 async function openSheet(kind) {
+  if (onbLocked()) return;
   if (!sheetEl.classList.contains('open')) sheetFromShade = shadeEl.classList.contains('open');
   // switching an open sheet to another kind replaces its contents where the finger is: hold taps until the new one is drawn
   const body = $('sheet-b'), swap = sheetEl.classList.contains('open') && sheetKind && sheetKind !== kind;
@@ -3895,8 +3850,8 @@ async function openSheet(kind) {
     renderSheet(); body.scrollTop = 0;
   } finally { body.style.pointerEvents = ''; }
   if (swap && !reduce) body.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' });
-  sheetEl.classList.add('open'); sfx.snap(); ftue('sheet', kind); updateGuideStrip();
-  // the first time a reset is really possible, Alli explains the red button over the sheet (f52, screen-only scene)
+  sheetEl.classList.add('open'); sfx.snap(); updateNoticeCover();
+  // the first time a reset is really possible, Miru explains the red button over the sheet (f52, screen-only scene)
   if (kind === 'reset' && !VN_OFF && P?.canReset && !chal && !vnCur && !vnSeen.has('screen:reset_intro') && !localStorage.getItem('alliOff')) setTimeout(() => { if (sheetKind === 'reset' && !vnCur) vnShow({ id: 'screen:reset_intro', key: 'reset_intro' }); }, 380);
 }
 // ---- deck: slots on top, owned apps in a grid. Drag an app onto a slot, or tap one then the other, to swap ----
@@ -4075,7 +4030,7 @@ function assistHTML(st) {
 function cardsHTML(st) {
   const list = (P.cards || []).filter(c => CARD_T[c.id]); if (!list.length) return '';
   const used = list.filter(c => c.equipped).length, slots = P.eventSlots || 0;
-  // S7: an open card slot with nothing in it -> Alli points at the cards below
+  // S7: an open card slot with nothing in it -> Miru points at the cards below
   const empty = slots > 0 && !used && list.some(c => c.open) ? `<div class="alli-empty"><img src="img/ui/mascot/g01.webp" alt=""><p>${alliLine('deck_card_empty')}</p><small>${$t('deck_card_empty')}</small><button class="btn big skin gold" data-empty-cards>${$t('deck_card_go')}</button></div>` : '';
   return empty + `<div class="h3">${$t('event_cards_slots', used, slots)}</div><div class="ec-g">` + list.map(c => {
     const btn = !c.open ? `<button class="btn skin off" disabled>Lv ${c.unlockLevel}</button>`
@@ -4564,7 +4519,7 @@ function renderSheet() {
     $('sheet-t').textContent = $t('app_store');
     const tiers = [...new Set(apps.map(a => a.tier))];
     const list = apps.filter(a => !shopTier || a.tier === shopTier);
-    // S7: nothing left to buy here -> Alli says so, where the next app comes from, and the way on (upgrade)
+    // S7: nothing left to buy here -> Miru says so, where the next app comes from, and the way on (upgrade)
     let done = '';
     if (!shopTier && !apps.some(a => !a.owned && a.open)) {
       const nx = apps.filter(a => !a.owned).sort((x, y) => x.unlockLevel - y.unlockLevel)[0], lv = S?.level || 0;
@@ -4747,7 +4702,7 @@ async function renderSettings(b) {
     <div class="it"><div class="t"><b>${$t('do_not_disturb_2')}</b><div class="m">${$t('version', appInfo.version || '-')}</div></div></div>
     <a class="it" href="${SITE}privacy/" style="text-decoration:none;color:inherit"><div class="t"><b>${$t('privacy_policy')}</b><div class="m">${$t('what_we_collect_and_how')}</div></div><span class="note">›</span></a>
     <a class="it" href="${SITE}terms/" style="text-decoration:none;color:inherit"><div class="t"><b>${$t('terms_of_service')}</b><div class="m">${$t('includes_payment_refund_info')}</div></div><span class="note">›</span></a>
-    ${appInfo.adPrivacy ? `<button class="it" id="adpriv" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><div class="t"><b>${$t('ad_privacy')}</b><div class="m fit1">${$t('ad_privacy_sub')}</div></div><span class="note">›</span></button>` : ''}
+    ${appInfo.adPrivacy ? `<button class="it" id="adpriv" style="width:100%;font:inherit;color:inherit;cursor:pointer"><div class="t"><b>${$t('ad_privacy')}</b><div class="m fit1">${$t('ad_privacy_sub')}</div></div><span class="note">›</span></button>` : ''}
     <div class="h3" style="color:var(--m-error)">${$t('data')}</div>
     <div class="it"><div class="t"><b>${$t('erase_game_data')}</b><div class="m fit1">${$t('erases_progress_currency_attendance_and')}</div><div class="m fit1" style="color:var(--m-error)">${$t('this_can_t_be_undone')}</div></div></div>
     <button class="btn big" id="wipe" style="background:var(--m-error);color:var(--m-on-error)">${wipeArm ? $t('erase_confirm') : $t('erase_game_data')}</button>`;
@@ -5344,12 +5299,13 @@ function ctEvent(name, fields = {}) {
 }
 const ctLog = v => v > 0 ? +(+v).toFixed(3) : undefined;   // log10 fields are left out at zero
 // the input-ready clock runs while the board can be played or a sheet browsed; it stands still in the background,
-// while the board animates a swipe, and while a forced dialogue (Alli's scene) holds the screen
-function ctReadyNow() { return started && !document.hidden && !vnPaused && !boardBusy && FT.step >= 0; }
+// while the board animates a swipe, and while a forced dialogue (Miru's scene) holds the screen
+function ctReadyNow() { return started && !document.hidden && !vnPaused && !boardBusy && !onbLocked(); }
 setInterval(() => {
   const now = performance.now(), dt = Math.min(2000, now - CT.tickAt); CT.tickAt = now;
-  if (!ctReadyNow() || chal) return;
+  if (!ctReadyNow() || chal) { if (started && !document.hidden) onbTick(); return; }
   CT.ready += dt;
+  onbTick(dt);
   if (Math.round(CT.ready / 5000) !== Math.round((CT.ready - dt) / 5000)) paceKeep();
   const reward = inboxCount() > 0, action = !$('next-cta').hidden && CT.nextKind && CT.nextKind !== 'claim';
   if (reward) CT.gapReward += dt; if (action) CT.gapAction += dt; if (reward && !action) CT.gapRewardOnly += dt;
@@ -5358,6 +5314,7 @@ setInterval(() => {
     if (CT.win >= 600000) { CT.winDone = true; localStorage.setItem('ct_win_done', '1'); ctGap('window_end'); anCheckpoint(); }
   }
 }, 500);
+document.addEventListener('visibilitychange', () => { CT.tickAt = performance.now(); });
 // a real step forward (buy, paid upgrade, PRO/card/assist, fever, level from a swipe, reset, sync) closes the idle gap
 function ctProgress() { ctGap('progress'); CT.gapFrom = CT.ready; CT.gapReward = CT.gapAction = CT.gapRewardOnly = 0; CT.gapSent = 0; }
 function ctGap(why) {
@@ -5439,19 +5396,18 @@ const DONE = { buy: $t('app_bought_add_it_to'), upgradeN: $t('upgraded'), buyDat
   claimRookie: $t('today_s_data_50_claimed'), buyItem: $t('used'), watchAd: $t('reward_claimed'), buyPass: $t('pass_started'), premium: $t('premium_raised'),
   buyBackup: $t('backup_shop_upgraded'), buyCloud: $t('cloud_shop_upgraded'), attend: $t('checked_in'), claimMissions: $t('mission_reward_claimed'), setDeck: $t('deck_updated'), buyPro: $t('pro_bought'), buyEvent: $t('card_bought'), buyAssist: $t('assist_bought'), setCards: $t('cards_updated'), claimBook: $t('book_reward_claimed') };
 async function afterAct(o, failMsg, act) {
-  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !['buy','upgradeN','buyPass',...POPUP_ACTS].includes(act) && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); if (act === 'buy') ftue('buy'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
+  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !['buy','upgradeN','buyPass',...POPUP_ACTS].includes(act) && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
   const st = o.state || await api('snapshot');
   applyState(st); wallet.v = wallet.to = wallet.shown = L(st.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(st);
   armReset = false;
   const scrollTop = $('sheet-b').scrollTop;
   await loadPanel();
   if (sheetKind) { renderSheet(); $('sheet-b').scrollTop = scrollTop; }
-  if (act === 'upgradeN' && o.ok) ftue('upgrade');
 }
 
 lightQ.addEventListener('change', e => { day = e.matches; });
 // M3 ripple: a circle grows from the touch point inside the pressed control (every pressable surface, not only buttons)
-const PRESSABLE = '#tryon-close,#ftue-next,#stage-energy,#stage-lv,#shade-energy,#stage-goal,#stage-speed,#stage-footer,#hud-help-action,#speed-ultra,#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
+const PRESSABLE = '#tryon-close,#next-cta,#alli-act,#vn .vn-action,.l3-ok,#stage-energy,#stage-lv,#shade-energy,#stage-goal,#stage-speed,#stage-footer,#hud-help-action,#speed-ultra,#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
 const PRESS_MOVE_LIMIT = 12;
 let touchPress = null;
 function touchControl(target) {
@@ -5507,7 +5463,7 @@ if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S)
     if (k === 'hackmode') { feverEnd = performance.now() + (a || 8000); return feverFx(); }
     if (k === 'levelup') { say2($t('level_up', (S && S.level || 1) + 1), 150, 28); celebrate(195, 150, 58, GOLDC); tex('halo', 195, 150, 260, GOLDC, .8, { grow: .4, amax: .6 }); phone('ui.levelup', .4); return; }
     if (k === 'unit') return addWallet(wallet.v + 3.2);
-  }, pop: (k, app, t, i = 3) => { const r = board[i]; if (!r) return; Object.assign(r.d, { app, tier: t, kind: 'App' }); burstRow({ row: { id: r.id }, chips: '5', chipsShort: '5' }, k); }, swipeHint: async () => { const h = await api('hint'); const r = byId(h.id); if (!r) return false; r.fly = 1; r.dx = 120; const o = await api('swipe', { id: h.id }); if (o.ok) { swipes++; play(o); } return !!o.ok; }, ret: (o, ms) => showReturn(o, ms), coach: c => coach(c), rows: () => board.map((r, i) => ({ id: r.id, kind: r.d.kind, app: r.d.app, y: r.y.t })), ROWH, CX0, CW, CH };
+  }, pop: (k, app, t, i = 3) => { const r = board[i]; if (!r) return; Object.assign(r.d, { app, tier: t, kind: 'App' }); burstRow({ row: { id: r.id }, chips: '5', chipsShort: '5' }, k); }, swipeHint: async () => { const h = await api('hint'); const r = byId(h.id); if (!r) return false; r.fly = 1; r.dx = 120; const o = await api('swipe', { id: h.id }); if (o.ok) { swipes++; play(o); } return !!o.ok; }, ret: (o, ms) => showReturn(o, ms), rows: () => board.map((r, i) => ({ id: r.id, kind: r.d.kind, app: r.d.app, y: r.y.t })), ROWH, CX0, CW, CH };
 
 // ---------- boot: loading (real work) → title (tap to start) → guide or daily check-in ----------
 const BOOTQ = new URLSearchParams(location.search);
@@ -5571,24 +5527,13 @@ function bootAcct(a) {
   prog.stop(); sfx && ac && 0;
   await bootTitle();
   ac(); sfx.snap(); $('boot').classList.add('gone'); setTimeout(() => { $('boot').style.display = 'none'; }, 500);
-  started = true; idleT = 0; lastEnergy = st.energy; refreshGoal(true); BGM.start('main'); anStart('launch'); setTimeout(() => alliSay('a01', 'hello', { force: true }), 1600);
-  const fresh = st.swipes === 0 && st.level === 1;
-  if (fresh && FT.step < 9 && !localStorage.getItem('ft0')) localStorage.setItem('ft0', String(Date.now()));
-  if (FT.step < 9 && !BOOTQ.has('noftue')) {
-    if (!localStorage.getItem('guide-v2') && !fresh) {
-      if (st.level >= 19 || !localStorage.getItem('ft0')) ftSave(9);
-      else if (st.deckApps.some(a => a.level > 1)) ftSave(5);
-      else if (st.deckApps.length > 3) ftSave(4);
-      else ftSave(st.swipes ? 2 : 1);
-    }
-    localStorage.setItem('guide-v2', '1');
-    autoOn = false;
-  } else if (FT.step < 9) ftSave(9);
-  updateStageHud();
-  if (FT.step < 9) {
-    ftue('boot');
-    if (heldOffline) { const o = heldOffline; heldOffline = null; window.onOffline(o); }
-  } else afterGuide();
+  started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch');
+  const guiding = onbBoot(st);
+  updateStageHud(); refreshGoal(true);
+  if (!guiding) {
+    afterGuide();
+    setTimeout(() => alliSay('a01', 'hello', { force: true }), 1600);
+  }
 })();
 // daily check-in (and a held away-payout card) once the player is in the game and no guide is running
 function afterGuide() {
@@ -5677,36 +5622,6 @@ function showReturn(o, awayMs) {
 
 // ---------- first-run guide (bible 16 §2): one thing at a time, game-native bubble, always skippable ----------
 const COACH_FINGER = '<svg viewBox="0 0 48 48"><path d="M19 6a3.5 3.5 0 0 1 7 0v15l9.5 2a4.5 4.5 0 0 1 3.5 5l-2 11a6 6 0 0 1-6 5H22a6 6 0 0 1-4.6-2.2L8.3 30.6a3.2 3.2 0 0 1 4.6-4.4L19 31z" fill="#fff" stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"/></svg>';
-// gesture demo layer: the finger moves along a visible track, touch-down ripples, chevrons show the direction
-const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
-const GI = {
-  swipe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h15M14 7l5 5-5 5"/></svg>',
-  pull: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v15M7 14l5 5 5-5"/></svg>',
-  tap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="8.5" opacity=".5"/></svg>',
-};
-function gesture(kind, r) {
-  const F = `<div class="fing">${COACH_FINGER}</div>`;
-  if (kind === 'swipe') { const cx = r.x + r.w * .5, cy = r.y + r.h * .5;
-    return `<div class="cg cg-sw" style="left:${cx}px;top:${cy}px"><i class="trk"></i><i class="trail"></i><span class="chev">${CHEV}${CHEV}${CHEV}</span><i class="crip"></i>${F}</div>`; }
-  if (kind === 'pull') { const cx = innerWidth * .82, cy = r.y + r.h * .45;  // right of the wallet so the total stays readable
-    return `<div class="cg cg-pl" style="left:${cx}px;top:${cy}px"><i class="trk"></i><i class="trail"></i><span class="chev">${CHEV}${CHEV}${CHEV}</span><i class="crip"></i>${F}</div>`; }
-  const cx = r.x + r.w * .5, cy = r.y + r.h * .5;
-  return `<div class="cg cg-tp" style="left:${cx}px;top:${cy}px"><i class="ring"></i><i class="ring r2"></i><i class="dot"></i>${F}</div>`;
-}
-function coach({ rect, text, sub = '', finger = 'tap', step = '', place = 'below' }) {
-  const el = $('coach'), k = cv.clientWidth / W;
-  const ox = cv.getBoundingClientRect().left, r = rect.canvas ? { x: ox + rect.x * k, y: rect.y * k, w: rect.w * k, h: rect.h * k } : rect;
-  const px = Math.max(6, r.w * .06), py = Math.max(6, r.h * .12);
-  el.innerHTML = `<div class="hole" style="left:${r.x - px}px;top:${r.y - py}px;width:${r.w + px * 2}px;height:${r.h + py * 2}px"></div>
-    ${gesture(finger, r)}
-    <div class="bub ${place}" style="${place === 'below' ? `top:${r.y + r.h + (finger === 'pull' ? 150 : 22)}px` : `top:${r.y - 22}px`}"><div class="bt"><span class="gi ${finger}">${GI[finger]}</span><b>${text}</b></div>${sub ? `<span class="fit1">${sub}</span>` : ''}
-      <div class="ft"><span class="st">${step}</span><button id="coach-skip">${$t('skip_guide')}</button></div></div>`;
-  el.classList.add('on'); fitLines(el);
-  $('coach-skip').onclick = () => { el.classList.remove('on'); if (FT.step < 9) ftEnd('skip'); };
-}
-
-
-
 // ---------- 업적 · 칭호 ----------
 const TITLE = () => localStorage.getItem('titleOn') || '';
 const ACH_DESC = { FirstReset: $t('do_your_first_factory_reset'), FirstSync: $t('do_your_first_cloud_sync'), LastApp: $t('collect_every_last_app'), Chain10: $t('pop_a_10_chain_in'),
@@ -5893,23 +5808,15 @@ async function endChallenge() {
     <button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
   el.classList.add('on'); fitLines(el); sfx.badge(); phone('ui.bonus', .5);
   chalResultShow(el, mode.ranked ? null : o, !!o.newBest);
-  updateGuideStrip();
+  updateNoticeCover();
   // back to the challenge sheet: today's best, the ranking and the keys left are where the result belongs
   $('chres-ok').onclick = async () => { el.classList.remove('on'); armScrim(); await loadPanel().catch(() => {}); openSheet('chal'); };
 }
 
 // In-place onboarding and quiet HUD explanations.
 let heldOffline = null;
-const FT = { step: +(localStorage.getItem('ftue') || 0) };
-const nextControl = $('ftue-next');
 const notice = { pending: [], active: null, timer: 0 };
 let detailKind = null, detailRow = null, helpBusy = false, lastEnergy = null;
-const ftSave = n => {
-  if (FT.step === n && localStorage.getItem('ftue')) return;
-  FT.step = n;
-  localStorage.setItem('ftue', n);
-  track('ftue_step', { step: n });
-};
 function showNotice(message, priority = 0, key = message) {
   if (!message) return;
   const pending = notice.pending.find(n => n.key === key);
@@ -5937,7 +5844,7 @@ function coverNotice(covered) {
 }
 function learn(key, message) {
   if (localStorage.getItem('learn-' + key)) return;
-  if (FT.step < 3 || $('coach').classList.contains('on')) return;  // the guide speaks first; tips come after
+  if (onbLocked()) return;  // the guide speaks first; tips come after
   localStorage.setItem('learn-' + key, '1');
   showNotice(message, 0, key);
 }
@@ -6024,7 +5931,7 @@ function uiModalOpen() {
 function closeQuickHelp() {
   $('hud-detail').classList.remove('on');
   detailKind = detailRow = null;
-  updateGuideStrip();
+  updateNoticeCover();
 }
 let gaugeShown = 0, energyShown = -1;
 const countdown = ms => { const v = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
@@ -6105,7 +6012,7 @@ function renderQuickHelp() {
   const btn = $('hud-help-action');
   if (btn) btn.onclick = async () => {
     const kind = detailKind;
-    if (kind === 'offline') { closeQuickHelp(); ftue('offline'); return; }
+    if (kind === 'offline') { closeQuickHelp(); return; }
     if (kind === 'goal') { closeQuickHelp(); await focusGoal(true); return; }
     if (kind === 'overload') { closeQuickHelp(); await startFever(); return; }
     if (helpBusy) return;
@@ -6141,6 +6048,7 @@ function bankCharge(from, gain) {
   a.onfinish = () => { b.remove(); done(); };
 }
 async function openQuickHelp(kind, row) {
+  if (onbLocked()) return;
   detailKind = kind; detailRow = row;
   $('hud-detail').classList.add('on');
   renderQuickHelp();
@@ -6150,113 +6058,180 @@ async function openQuickHelp(kind, row) {
   }
 }
 $('stage-energy').onclick = () => openQuickHelp('energy');
-function activeGuideTime() {
-  const first = Number(localStorage.getItem('ft0'));
-  return FT.step < 9;  // after the guide, the top-right chip alone says what's next
+function updateNoticeCover() {
+  if (started) coverNotice(sheetEl.classList.contains('open') || shadeEl.classList.contains('open'));
 }
-function guideInstruction() {
-  if (FT.step <= 1) return { action:'swipe', text:$t('look_swipe') };
-  if (FT.step === 2) return { action:'swipe', text:$t('look_chain') };
-  // nothing to buy yet (the first app opens with a level): keep the player swiping instead of sending them to a shop of locked apps
-  if (FT.step === 3 && GOAL?.kind === 'level') return { action:'swipe', text:$t('look_reach_level', GOAL.name, GOAL.lv) };
-  if (FT.step === 3) return { action:'shop', text:GOAL?.kind === 'app'
-    ? (goalReady() ? $t('look_buy_now', GOAL.name, GOAL.priceShort) : $t('look_buy_save', GOAL.name, GOAL.priceShort)) : $t('look_open_shop') };
-  if (FT.step === 4) {
-    const quote = (GP || P)?.upgradeAll;
-    return { action:'up', text:quote && !quote.canBuy ? $t('look_first_upgrade_save', quote.shortfallPShort) : $t('look_first_upgrade') };
-  }
-  if (FT.step === 6) return { action:'offline', text:$t('away_income_title') };
-  return { action:'goal', text:GOAL ? goalLabel() : $t('look_next_upgrade') };
+// The onboarding uses the existing VN and level-up surfaces, with its own device checkpoint.
+const ONB_KEY = 'onboarding-v3', ONB_DELAY = 60000;
+const ONB_PAGES = [
+  ['greet', $t('onb_greet'), 'f11', 'r'],
+  ['world', $t('onb_world'), 'f12', 'c'],
+  ['hud_points', $t('onb_hud_points'), 'f13', 'c', 'hud'],
+  ['hud_level', $t('onb_hud_level'), 'f13', 'c', 'hud'],
+  ['hud_battery', $t('onb_hud_battery'), 'f14', 'l', 'hud'],
+  ['board', $t('onb_board'), 'f12', 'c', 'board'],
+  ['next', $t('onb_next'), 'f14', 'l', 'next'],
+  ['dock_menu', $t('onb_dock_menu'), 'f14', 'l', 'dock-menu'],
+  ['dock_shop', $t('onb_dock_shop'), 'f12', 'c', 'dock-shop'],
+  ['dock_upgrade', $t('onb_dock_upgrade'), 'f13', 'c', 'dock-upgrade'],
+  ['dock_deck', $t('onb_dock_deck'), 'f12', 'c', 'dock-deck'],
+  ['dock_reward', $t('onb_dock_reward'), 'f14', 'l', 'dock-reward'],
+  ['swipe', $t('onb_swipe'), 'f15', 'c', 'board'],
+  ['praise', $t('onb_praise'), 'f23', 'c', 'board'],
+  ['handoff', $t('onb_handoff'), 'f26', 'r'],
+  ['first_level', $t('onb_first_level'), 'f24', 'c', 'hud'],
+  ['first_unlock', $t('onb_first_unlock'), 'f22', 'c'],
+  ['return', $t('onb_return'), 'f26', 'r'],
+];
+const ONB_BY_STEP = new Map(ONB_PAGES.map(page => [page[0], page]));
+let onb = null, onbRowId = null, onbPlaying = false, onbHintBusy = false, onbHintRetry = 0, onbQa = false;
+const onbActive = () => !!onb && onb.step !== 'done';
+const onbLocked = () => onbActive() && onb.step !== 'wait';
+function onbSave() { if (!onbQa) localStorage.setItem(ONB_KEY, JSON.stringify(onb)); }
+function onbSet(step) {
+  onb.step = step;
+  onbSave();
+  // Preserve the meaning of old step numbers. The new pages have ids of their own.
+  const legacyStep = { greet: 1, praise: 2, wait: 9 }[step];
+  ctEvent('ftue_step', { flow: 'onboarding_v3', step: legacyStep, step_id: step });
 }
-function updateGuideStrip() {
-  if (!started) return;
-  const sheetOpen = sheetEl.classList.contains('open'), shadeOpen = shadeEl.classList.contains('open');
-  coverNotice(sheetOpen || shadeOpen);
-  const host = (sheetOpen && $('sheet-guide')) || (shadeOpen && $('shade-guide')) || document.body;
-  if (nextControl.parentElement !== host) host.appendChild(nextControl);
-  nextControl.hidden = !activeGuideTime() || !!chal || $('chres').classList.contains('on');
-  const { action, text } = guideInstruction();
-  const label = FT.step < 9 ? $t('next_action_stage', FT.step >= 6 ? FT.step - 1 : FT.step, text) : $t('next_action_label', text);  // step 5 (auto-clean) is gone
-  if (nextControl.textContent !== label) nextControl.textContent = label;
-  if (nextControl.dataset.action !== action) nextControl.dataset.action = action;
+function onbBoot(st) {
+  if (BOOTQ.has('noftue')) return false;
+  const jump = (BOOTQ.get('onb') || '').replace(/^onb_/, '').replaceAll('-', '_');
+  onbQa = !window.Game && (ONB_BY_STEP.has(jump) || ['wait', 'progress'].includes(jump));
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(ONB_KEY)); } catch (_) {}
+  const life = st.telemetry || {};
+  const played = life.lifetimeSwipes > 0 || life.highest > 1 || life.resets > 0 || life.syncCount > 0 || st.swipes > 0 || st.level > 1;
+  const oldGuide = localStorage.getItem('guide-v2') || localStorage.getItem('ftue');
+  if (!onbQa && (saved?.step === 'done' || (!saved && (played || oldGuide)))) return false;
+  onb = onbQa ? { step: jump, left: jump === 'progress' ? 0 : ONB_DELAY, progress: jump === 'progress' ? { from: Math.max(1, st.level - 1), to: st.level, unlocks: [] } : null } :
+    saved || { step: 'greet', left: ONB_DELAY, progress: null };
+  // A committed swipe can reach disk immediately before the app receives its reply.
+  if (!onbQa && onb.step === 'swipe' && (life.lifetimeSwipes > 0 || st.swipes > 0)) {
+    if (!localStorage.getItem('ct_first')) localStorage.setItem('ct_first', String(Date.now()));
+    if (!onb.progress && st.level > 1) onb.progress = { from: 1, to: st.level, unlocks: [] };
+    onbSet('praise');
+  } else if (!saved || onbQa) onbSet(onb.step);
+  spotOff();
+  onbRender();
+  return true;
 }
-async function openGuideUpgrade() {
-  try {
-    await loadPanel();
-    upMode = '1';
-    await openSheet('up');
-    const button = $('sheet-b').querySelector('[data-act=upgradeN][data-n="1"]:not([disabled])');
-    if (button) {
-      button.closest('.it').scrollIntoView({ block: 'nearest' });
-      button.closest('.it').classList.add('goal-highlight');
-      setTimeout(() => spotlight(button, { pad: .15, ms: 15000, lock: true }), 350);
-    }
-  } catch (error) {
-    toast($t('not_right_now'), 'err');
-  }
-}
-function onGuideControl() {
-  if (FT.step <= 2) {
-    if (sheetKind || shadeEl.classList.contains('open')) closeAll();
-    guideSwipe().catch(() => {});
-  } else if (FT.step === 3 && GOAL?.kind === 'level') guideSwipe().catch(() => {});
-  else if (FT.step === 3) focusGoal(true);
-  else if (FT.step === 4) openGuideUpgrade();
-  else if (FT.step === 5) ftSave(6);
-  else if (FT.step === 6) openQuickHelp('offline');
-  else if (GOAL) focusGoal();
-  else openSheet('up');
-}
-nextControl.onclick = onGuideControl;
-function ftOff() { $('coach').classList.remove('on'); }
-function ftEnd(outcome = 'done') {
-  const was = FT.step;
-  if (was < 9) track('ftue_exit', { outcome, step: was, elapsed_ms: Date.now() - (+localStorage.getItem('ft0') || Date.now()) });
-  ftSave(9);
-  ftOff();
-  if (outcome === 'skip') autoOn = false;
-  updateGuideStrip();
-  if (was < 9 && started) afterGuide();
-}
-async function guideSwipe() {
-  if (FT.step > 2 || !S) return;
-  const phase = FT.step;
-  const hint = await api('hint');
-  if (phase !== FT.step || sheetKind || shadeEl.classList.contains('open')) return;
-  const r = byId(hint.id) || board[Math.floor(board.length / 2)];
-  if (!r) return;
-  coach({ rect: { canvas: 1, x: CX0, y: r.y.t, w: CW, h: CH }, text: (phase === 1 ? $t('look_swipe') : $t('look_chain')),
-    finger: 'swipe', step: phase + ' / 5' });
-}
-async function ftue(event, value) {
-  if (FT.step >= 9) return;
-  if (event === 'boot') {
-    if (FT.step === 0) { await ftIntro(); ftSave(1); }
-    updateGuideStrip();
-    if (FT.step <= 2) guideSwipe().catch(() => {});
+function onbRender() {
+  const el = $('vn'), page = ONB_BY_STEP.get(onb.step);
+  $('dock').inert = onbLocked();
+  for (const id of ['stage-lv', 'stage-energy', 'stage-goal', 'stage-speed']) $(id).inert = onbLocked();
+  if (!page) {
+    if (onb.step === 'progress') lvShow(onb.progress, () => onbGo(onb.progress.unlocks.length ? 'first_unlock' : 'first_level'));
+    else vnPause(false);
     return;
   }
-  if (event === 'swipe' && FT.step <= 2) {
-    const didBurst = (value.beats || []).some(b => b.t === 'burst');
-    if (FT.step === 1) ftSave(2);
-    if (didBurst && value.beats.some(b => b.t === 'merged')) ftSave(3);
-    ftOff();
-    if (FT.step === 2) setTimeout(() => guideSwipe().catch(() => {}), 1100);
-  } else if (event === 'buy' && FT.step === 3) ftSave(4);
-  else if (event === 'upgrade' && FT.step === 4) ftSave(6);  // step 5 (auto-clean) was removed
-  else if (event === 'auto' && FT.step === 5) ftSave(6);
-  else if (event === 'offline' && FT.step === 6) ftEnd();
-  if (event === 'shade' || event === 'sheet') ftOff();
-  updateGuideStrip();
+  const [step, line, art, side] = page;
+  vnShow({ key: 'onb_' + step, art, side, line, onboarding: true });
+  el.dataset.onbStep = step;
+  el.classList.toggle('onb-swipe', step === 'swipe');
+  el.classList.toggle('onb-high', step.startsWith('dock_') || step === 'next' || step === 'board' || step === 'praise');
+  if (step === 'swipe') onbHint();
+  updateDock();
+  onbSpot();
 }
-function ftIntro() {
-  return new Promise(res => {
-    $('cf-t').textContent = $t('ft_intro_title');
-    $('cf-w').innerHTML = `${TITLE_ART.has('mascot') ? '<img src="img/title/mascot.webp" alt="" style="width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 8px">' : ''}${$t('ft_intro_body')}`;
-    $('cf-p').innerHTML = ''; $('cf-ok').textContent = $t('ft_intro_ok'); $('cf-no').style.display = 'none'; $('cf-ico').innerHTML = ''; $('cf').classList.add('on');
-    $('cf-ok').onclick = () => { $('cf').classList.remove('on'); $('cf-no').style.display = ''; $('cf-ok').onclick = null; res(); };
-  });
+function onbGo(step) {
+  if (vnCur?.onboarding) vnHide();
+  onbSet(step);
+  onbRender();
+  if (step === 'wait') {
+    ctEvent('ftue_exit', { flow: 'onboarding_v3', outcome: 'completed', step: 9, elapsed_ms: Date.now() - (+localStorage.getItem('ft0') || Date.now()) });
+    CT.tickAt = performance.now();
+    if (heldOffline) { const o = heldOffline; heldOffline = null; window.onOffline(o); }
+    refreshGoal(true);
+  }
+  if (step === 'done') {
+    presAt = CT.ready; paceKeep(); vnHoldUntil = performance.now() + 600;
+    onb.progress = null; onbSave();
+    afterGuide();
+  }
+  updateDock();
 }
+function onbNext() {
+  const step = onb.step;
+  if (step === 'swipe') return;
+  if (step === 'handoff') return onbGo('wait');
+  if (step === 'first_unlock' || step === 'first_level') return onbGo('return');
+  if (step === 'return') return onbGo('done');
+  const next = ONB_PAGES[ONB_PAGES.findIndex(page => page[0] === step) + 1];
+  if (next) onbGo(next[0]);
+}
+async function onbHint() {
+  if (onbHintBusy || onb.step !== 'swipe') return;
+  onbHintBusy = true;
+  try {
+    const hint = await api('hint');
+    if (onb.step === 'swipe' && byId(hint.id)) {
+      onbRowId = hint.id;
+      onbSpot();
+    }
+  } catch (_) {
+    // Retrying the read leaves the board untouched.
+  } finally {
+    onbHintBusy = false;
+    if (onb.step === 'swipe' && onbRowId == null) {
+      clearTimeout(onbHintRetry);
+      onbHintRetry = setTimeout(onbHint, 800);
+    }
+  }
+}
+function onbAcceptSwipe(reply) {
+  if (onb?.step !== 'swipe' || !reply.ok || !reply.telemetryEvent?.firstSwipe) return;
+  onbPlaying = true;
+  onbRowId = null;
+  vnHide();
+  onbSet('praise');
+}
+function onbTick(dt = 0) {
+  if (onbPlaying && !busy && !boardBusy && plate.phase === 'idle') {
+    onbPlaying = false;
+    onbRender();
+  }
+  if (onb?.step !== 'wait' || busy || boardBusy || pointer || awaitingSwipe || ev || uiModalOpen() || vnCur) return;
+  if (onb.left > 0 && dt > 0) {
+    onb.left = Math.max(0, onb.left - dt);
+    onbSave();
+  }
+  if (!onb.left && onb.progress && !sheetKind && !shadeEl.classList.contains('open') && $('l3').hidden) onbGo('progress');
+}
+function canvasRect(x, y, w, h) {
+  const r = cv.getBoundingClientRect(), sx = r.width / W, sy = r.height / H;
+  return { left: r.left + x * sx, top: r.top + y * sy, right: r.left + (x + w) * sx, bottom: r.top + (y + h) * sy };
+}
+// Spotlight IDs: hud = canvas P / #stage-lv / #stage-energy; board = canvas row stack (or hinted row).
+// next = #next-cta; dock-menu = #stage-footer; dock-shop/up/deck/reward map to shop/up/deck/inbox within #dock.
+const ONB_DOCK = { 'dock-menu': '#stage-footer', 'dock-shop': '#dock [data-dock=shop]', 'dock-upgrade': '#dock [data-dock=up]',
+  'dock-deck': '#dock [data-dock=deck]', 'dock-reward': '#dock [data-dock=inbox]' };
+function onbSpot() {
+  if (!vnCur?.onboarding) return;
+  const el = $('vn'), hole = el.querySelector('.vn-hole'), step = onb.step, area = ONB_BY_STEP.get(step)?.[4];
+  let r;
+  if (area === 'hud') r = step === 'hud_points' ? canvasRect(92, 32, 206, 38) :
+    $(step === 'hud_battery' ? 'stage-energy' : 'stage-lv').getBoundingClientRect();
+  if (area === 'next') r = $('next-cta').getBoundingClientRect();
+  if (ONB_DOCK[area]) r = document.querySelector(ONB_DOCK[area]).getBoundingClientRect();
+  if (area === 'board') {
+    const row = step === 'swipe' ? byId(onbRowId) : null;
+    if (row) r = canvasRect(CX0, row.y.t, CW, CH);
+    else if (step !== 'swipe') r = canvasRect(CX0, rowY(0), CW, rowY(Math.max(0, board.length - 1)) - rowY(0) + CH);
+  }
+  const visible = !!r && r.right > r.left && r.bottom > r.top;
+  hole.hidden = !visible;
+  el.classList.toggle('onb-cut', visible);
+  if (!visible) return;
+  const x = Math.max(4, r.left - 5), y = Math.max(4, r.top - 5);
+  const w = Math.min(innerWidth - 4, r.right + 5) - x, h = Math.min(innerHeight - 4, r.bottom + 5) - y;
+  Object.assign(hole.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+}
+window.addEventListener('resize', onbSpot);
+window.__onb = () => ({ step: onbPlaying ? 'swipe_animating' : onb?.step || 'done', locked: onbLocked(), rowId: onbRowId,
+  leftMs: onbActive() ? Math.ceil(onb.left) : 0 });
+
 function goalOffer() {
   if (GOAL?.kind !== 'app') return null;
   return S?.shopApps?.find(a => a.id === GOAL.id) || null;
@@ -6282,7 +6257,6 @@ async function focusGoal(forceShop = false) {
     const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
     list.scrollTop += offset - (list.clientHeight - row.offsetHeight) / 2;
     row.classList.add('goal-highlight');
-    if (FT.step < 9 && button) setTimeout(() => spotlight(button, { pad: .15, ms: 15000, lock: true }), 350);
     if (!reduce && !button?.disabled) button?.animate([{ transform:'scale(1)' }, { transform:'scale(1.07)' }, { transform:'scale(1)' }], { duration:440, iterations:2 });
   } catch (error) {
     toast($t('not_right_now'), 'err');
@@ -6302,11 +6276,11 @@ function watchOpening() {
   openingTimer = setTimeout(() => api('snapshot').then(st => { if (!chal) { applyState(st); reconcile(st); updateDock(); } }).catch(() => {}), Math.max(500, at - Date.now() + 300));
 }
 // ---- first-time pointers: a bobbing hand + one short line on the thing to press, once each, gone on the next tap ----
-// Alli, the mascot: a fixed bottom-corner talk box (bust + bubble under it); never blocks a tap, never talks over herself
+// Miru, the mascot: a fixed bottom-corner talk box (bust + bubble under it); never blocks a tap, never talks over herself
 let alliAt = 0, alliT = 0;
 const ALLI_SEEN = new Set();
 function alliLine(key) { const k = 'alli_' + key, v = String($t(k)).split('|'); return v[Math.floor(Math.random() * v.length)]; }
-let alliNext = null;   // the next best action Alli is holding; while one is waiting she peeks from the edge
+let alliNext = null;   // the next best action Miru is holding; while one is waiting she peeks from the edge
 let alliState = 'off', alliSide = 'r', alliAnim = null, alliPg = null, alliTyping = 0;
 // motion: in from her own side fast with an overshoot and a wobble; out with a small wind-up then a whoosh
 function alliMove(state, side = alliSide) {
@@ -6349,13 +6323,18 @@ function typeSteps(str) {
     else { base += ch; if (ch !== ' ') out.push(base); } }
   return out;
 }
+function showAlliAction() {
+  const button = $('alli-act');
+  button.hidden = false;
+  fitLines(button);
+}
 function alliType(i) {
   const pg = alliPg; if (!pg) return;
   pg.i = i; const box = $('alli').querySelector('.ax'), sp = box.querySelector('span'), steps = typeSteps(pg.pages[i]), last = i === pg.pages.length - 1;
   box.classList.remove('more'); $('alli-act').hidden = true; clearTimeout(alliT); clearInterval(alliTyping);
   const done = () => { clearInterval(alliTyping); alliTyping = 0; sp.textContent = pg.pages[i];
     box.classList.toggle('more', !last || pg.pages.length > 1 && !pg.act);
-    if (last && pg.act) $('alli-act').hidden = false;
+    if (last && pg.act) showAlliAction();
     if (last) alliT = setTimeout(alliRest, pg.ms); };
   if (reduce) return done();
   let n = 0; sp.textContent = '';
@@ -6364,11 +6343,11 @@ function alliType(i) {
 function alliTap() {
   const pg = alliPg; if (!pg) return;
   if (alliTyping) { const i = pg.i; clearInterval(alliTyping); alliTyping = 0; const sp = $('alli').querySelector('.ax > span'); sp.textContent = pg.pages[i];
-    const last = i === pg.pages.length - 1; $('alli').querySelector('.ax').classList.toggle('more', !last || !pg.act); if (last && pg.act) $('alli-act').hidden = false; if (last) { clearTimeout(alliT); alliT = setTimeout(alliRest, pg.ms); } return; }
+    const last = i === pg.pages.length - 1; $('alli').querySelector('.ax').classList.toggle('more', !last || !pg.act); if (last && pg.act) showAlliAction(); if (last) { clearTimeout(alliT); alliT = setTimeout(alliRest, pg.ms); } return; }
   if (pg.i < pg.pages.length - 1) { buzz(6); alliType(pg.i + 1); } else { clearTimeout(alliT); alliRest(); }
 }
 function alliSay(sticker, key, opt = {}) {
-  if (!started || FT.step < 9 || localStorage.getItem('alliOff')) return false;
+  if (!started || onbLocked() || localStorage.getItem('alliOff')) return false;
   if (!opt.force && (sheetKind || uiModalOpen())) return false;
   const now = performance.now();
   if (!opt.force && now - alliAt < (opt.gap ?? 7000)) return false;
@@ -6379,7 +6358,7 @@ function alliSay(sticker, key, opt = {}) {
   const el = $('alli'), dock = $('dock'), dr = dock && !dock.hidden ? dock.getBoundingClientRect() : null;
   el.style.bottom = (dr ? Math.max(16, innerHeight - dr.top + 8) : 24) + 'px';
   const img = el.querySelector('.ab'); img.src = `img/ui/mascot/${sticker}.webp`; img.style.transform = '';
-  el.querySelector('.ax b').textContent = $t('alli_name');
+  el.querySelector('.ax b').textContent = $t('alli_logo_name');
   let text = opt.line || alliLine(key); if (text.includes('|')) { const v = text.split('|'); text = v[Math.floor(Math.random() * v.length)]; }
   if (opt.act) $('alli-act').innerHTML = opt.act.html;
   alliPg = { pages: alliPages(text), i: 0, act: !!opt.act, ms: opt.ms || 2600 };
@@ -6412,9 +6391,9 @@ function alliOffer(force) {   // say the next best action with a one-tap button
   return ok;
 }
 // pacing (docs/balance/closed-test-opening-presentation.md §3): in the first 10 input-ready minutes after the install's first
-// swipe at most 3 Alli scenes and a full level-up screen only on passing Lv5/10/15 (other unlocks ride the gold banner);
+// swipe at most 3 Miru scenes and a full level-up screen only on passing Lv5/10/15 (other unlocks ride the gold banner);
 // always 60 s of input-ready time between two full presentations, and level-ups that pile up meanwhile become one screen
-const PACE_GAP = 60000, VN_FIRST = ['tutorial_done', 'unlock_event_cards', 'unlock_fever'];
+const PACE_GAP = 60000, VN_FIRST = ['unlock_event_cards', 'unlock_fever'];
 // the shared gap survives a restart: what is left of it is kept on the device and counted down on the input-ready clock
 let presAt = localStorage.getItem('paceLeft') != null ? +localStorage.getItem('paceLeft') - PACE_GAP : -Infinity;
 function paceKeep() { const left = Math.max(0, PACE_GAP - (CT.ready - presAt)); if (left > 0) localStorage.setItem('paceLeft', String(Math.round(left))); else localStorage.removeItem('paceLeft'); }
@@ -6427,10 +6406,21 @@ function lvBig(u) {   // in the opening only passing Lv5, 10 or 15 earns the ful
 }
 // ---- level-up v3: the reply's levelUp (any source) is merged until the board is free, then shown once
 let lvPend = null;
+function mergeLevel(u, into) {
+  const progress = into || { from: u.from, to: u.to, unlocks: [] };
+  progress.from = Math.min(progress.from, u.from);
+  progress.to = Math.max(progress.to, u.to);
+  for (const x of u.unlocks || []) if (!progress.unlocks.some(y => y.kind === x.kind && y.id === x.id)) progress.unlocks.push(x);
+  return progress;
+}
 function queueLevelUp(u) {
   if (chal || !u) return;
-  if (!lvPend) lvPend = { from: u.from, to: u.to, unlocks: [] }; else lvPend.to = Math.max(lvPend.to, u.to);
-  for (const x of u.unlocks || []) if (!lvPend.unlocks.some(y => y.kind === x.kind && y.id === x.id)) lvPend.unlocks.push(x);
+  if (onbActive() && !['progress', 'first_level', 'first_unlock', 'return'].includes(onb.step)) {
+    onb.progress = mergeLevel(u, onb.progress);
+    onbSave();
+    return;
+  }
+  lvPend = mergeLevel(u, lvPend);
   if (!vnPump) vnPump = setInterval(vnTry, 700);
 }
 function lvIcon(u) {
@@ -6458,15 +6448,16 @@ function lvMini(u, early) {
   lvMiniT = setTimeout(() => { if (reduce) { el.hidden = true; return; } el.animate([{ opacity: 1 }, { transform: 'translate(-50%,-16px)', opacity: 0 }], { duration: 260 }).onfinish = () => { el.hidden = true; }; }, 2600);
 }
 let lvMiniT = 0;
-function lvShow() {
-  const u = lvPend; lvPend = null; const el = $('l3');
-  if (!lvBig(u)) { lvMini(u); return; }
+function lvShow(guideLevel, onDone) {
+  const u = guideLevel || lvPend, el = $('l3');
+  if (!guideLevel) lvPend = null;
+  if (!guideLevel && !lvBig(u)) { lvMini(u); return; }
   const star = '<svg viewBox="0 0 24 24" fill="#FFE7B0"><path d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z"/></svg>';
   const sp = [[70, 150, 16, .9], [312, 132, 12, .7], [92, 270, 10, .5], [300, 262, 18, .85], [44, 212, 8, .4], [338, 205, 9, .45]].map(([x, y, z, o]) => `<i style="position:absolute;left:${x / 3.9}%;top:calc(var(--st,0px) + ${y}px);width:${z}px;height:${z}px;opacity:${o}">${star}</i>`).join('');
   const conf = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283 - 1.57, r = 110 + (i * 37) % 60, x = Math.cos(a) * r, y = Math.sin(a) * r * .8;
     return y < 75 ? `<i class="l3-cf" style="left:calc(50% + ${x.toFixed(0)}px);bottom:calc(var(--sb,0px) + ${(175 - y).toFixed(0)}px);width:${i % 3 ? 7 : 5}px;height:${i % 3 ? 12 : 5}px;background:${['#FFD34D', '#FF7AA8', '#7CE0FF', '#FFFFFF', '#9CFF8A', '#FF9A5A'][i % 6]};transform:rotate(${i * 47}deg)"></i>` : ''; }).join('');
-  const items = u.unlocks.slice(0, 6).map(x => `<div class="l3-it"><i>${lvIcon(x)}</i><div><b>${$t(x.nameKey)}</b><small>${$t(x.descKey)}</small></div><em>NEW</em></div>`).join('')
-    + (u.unlocks.length > 6 ? `<div class="l3-lb" style="text-align:center">+${u.unlocks.length - 6}</div>` : '');
+  const items = (guideLevel ? u.unlocks : u.unlocks.slice(0, 6)).map(x => `<div class="l3-it"><i>${lvIcon(x)}</i><div><b>${$t(x.nameKey)}</b><small>${$t(x.descKey)}</small></div><em>NEW</em></div>`).join('')
+    + (!guideLevel && u.unlocks.length > 6 ? `<div class="l3-lb" style="text-align:center">+${u.unlocks.length - 6}</div>` : '');
   el.innerHTML = `<div class="l3-bl"></div><div class="l3-rg"></div>${sp}<div class="l3-top"><div class="l3-ey">LEVEL UP</div><div class="l3-gh">${u.from}</div><div class="l3-nm">${u.to}</div>
     <div class="l3-lb">${$t('lv3_reached', u.to)}</div></div>
     <div class="l3-mid">${u.unlocks.length ? `<div class="l3-sec"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div><div class="l3-ls">${items}</div>` : ''}</div>
@@ -6480,12 +6471,12 @@ function lvShow() {
     el.querySelectorAll('.l3-cf').forEach((c, i) => c.animate([{ transform: c.style.transform + ' translateY(60px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: c.style.transform + ' translateY(-30px)', opacity: 0 }], { duration: 1400 + i * 40, delay: 450 + i * 25, iterations: 2 }));
     el.querySelectorAll('.l3-it').forEach((c, i) => c.animate([{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 500 + i * 90, fill: 'backwards' }));
   }
-  el.querySelector('.l3-ok').onclick = () => { sfx.snap(); buzz(8); el.hidden = true; el.innerHTML = ''; vnPause(false); vnHoldUntil = performance.now() + 500; presAt = CT.ready; paceKeep(); refreshGoal(true); };
+  el.querySelector('.l3-ok').onclick = () => { sfx.snap(); buzz(8); el.hidden = true; el.innerHTML = ''; vnPause(false); if (onDone) return onDone(); vnHoldUntil = performance.now() + 500; presAt = CT.ready; paceKeep(); refreshGoal(true); };
 }
-// ---- Alli's normal-proportion scenes (docs/balance/alli-scene-triggers.md §1). The host has already saved the reply that
+// ---- Miru's normal-proportion scenes (docs/balance/alli-scene-triggers.md §1). The host has already saved the reply that
 // carried them, so a scene shown once never comes back after a restart. Queue in the order received, one id once,
 // never in a challenge, and only when nothing else is up (the level-up card and other popups close first).
-const ALLI_F = {"world_greet":"f11","world_home":"f12","world_pile":"f31","world_team":"f44","tutorial_swipe":"f15","tutorial_chain":"f13","tutorial_goal":"f14","tutorial_buy":"f12","tutorial_upgrade":"f24","tutorial_offline":"f45","tutorial_done":"f26","unlock_shop":"f14","unlock_upgrade":"f24","unlock_deck":"f12","unlock_synergy":"f22","unlock_battery":"f41","unlock_power_bank":"f12","unlock_fever":"f21","unlock_event_cards":"f12","unlock_assists":"f14","unlock_pro":"f23","unlock_game_apps":"f25","unlock_inbox":"f14","unlock_book":"f12","unlock_attendance":"f11","unlock_missions":"f13","unlock_achievements":"f23","unlock_daily_challenge":"f16","unlock_leaderboard":"f22","unlock_cosmetics":"f25","unlock_spam_filter":"f16","unlock_interrupt_block":"f44","unlock_dnd":"f43","unlock_growth":"f24","unlock_reset":"f52","reset_intro":"f52","unlock_cloud":"f12","unlock_backup_shop":"f14","unlock_cloud_shop":"f14","unlock_premium":"f22","unlock_ads":"f14","unlock_data_shop":"f12","unlock_pass":"f12","milestone_25":"f21","milestone_50":"f21","milestone_75":"f21","first_reset":"f44","first_sync":"f22","season_start":"f43","event_start":"f43","purchase_thanks":"f23","first_down":"f36"};
+const ALLI_F = {"world_greet":"f11","world_home":"f12","world_pile":"f31","world_team":"f44","tutorial_swipe":"f15","tutorial_chain":"f13","tutorial_goal":"f14","tutorial_buy":"f12","tutorial_upgrade":"f24","tutorial_offline":"f45","tutorial_done":"f26","unlock_shop":"f14","unlock_upgrade":"f24","unlock_deck":"f12","unlock_synergy":"f22","unlock_battery":"f41","unlock_power_bank":"f12","unlock_fever":"f21","unlock_event_cards":"f12","unlock_assists":"f14","unlock_pro":"f23","unlock_game_apps":"f25","unlock_inbox":"f14","unlock_book":"f12","unlock_attendance":"f11","unlock_missions":"f13","unlock_achievements":"f23","unlock_daily_challenge":"f16","unlock_leaderboard":"f22","unlock_cosmetics":"f25","unlock_spam_filter":"f16","unlock_interrupt_block":"f44","unlock_dnd":"f43","unlock_growth":"f24","unlock_reset":"f52","reset_intro":"f52","unlock_cloud":"f12","unlock_backup_shop":"f14","unlock_cloud_shop":"f14","unlock_premium":"f22","unlock_ads":"f14","unlock_data_shop":"f12","unlock_pass":"f12","milestone_25":"f21","milestone_50":"f21","milestone_75":"f21","first_reset":"f44","first_sync":"f22","season_start":"f51","event_start":"f43","purchase_thanks":"f23","first_down":"f36"};
 const ALLI_F_SIDE = { f11: 'r', f26: 'r', f34: 'r', f35: 'r', f14: 'l', f32: 'l', f46: 'l' };   // the rest stand in the middle
 const vnSeen = new Set(JSON.parse(localStorage.getItem('vnSeen') || '[]'));
 let vnPaused = false;   // while true the input-ready clock (telemetry) stands still: the board is behind a forced dialogue
@@ -6528,10 +6519,11 @@ function vnKeep() { localStorage.setItem('vnQ', JSON.stringify(vnQ)); }
 function vnMark(id) { vnSeen.add(id); localStorage.setItem('vnSeen', JSON.stringify([...vnSeen].slice(-120))); }
 const VN_OFF = /[?&]novn\b/.test(location.search);   // QA: older screen tests keep the scenes queued
 function vnIdle() {
-  return started && !chal && FT.step >= 9 && !sheetKind && !sheetEl.classList.contains('open') && !shadeEl.classList.contains('open') && !uiModalOpen() && !busy && !boardBusy && performance.now() > vnHoldUntil && document.visibilityState === 'visible';
+  return started && !chal && !onbLocked() && !sheetKind && !sheetEl.classList.contains('open') && !shadeEl.classList.contains('open') && !uiModalOpen() && !busy && !boardBusy && performance.now() > vnHoldUntil && document.visibilityState === 'visible';
 }
 function vnTry() {
-  if (vnCur || !$('l3').hidden) return;
+  if (vnCur || !$('l3').hidden || onbLocked()) return;
+  if (onbActive()) return sdTry();
   if (!vnQ.length && !lvPend && !sdPend) { clearInterval(vnPump); vnPump = 0; return; }
   if (!vnIdle()) return sdPend?.key === 'purchase_thanks' ? sdTry() : undefined;
   if (!lvPend && !vnQ.length) return sdTry();
@@ -6544,14 +6536,24 @@ function vnTry() {
   const sc = vnQ.splice(k, 1)[0]; vnKeep(); if (open) localStorage.setItem('vnWinN', String(shown + 1)); vnShow(sc);
 }
 function vnShow(sc) {
-  const art = ALLI_F[sc.key], side = ALLI_F_SIDE[art] || 'c', el = $('vn'), img = el.querySelector('.vn-ch');
-  vnCur = { ...sc, pages: alliPages(alliLine(sc.key)), i: 0 };
-  vnMark(sc.id);
+  const art = sc.art || ALLI_F[sc.key], side = sc.side || ALLI_F_SIDE[art] || 'c', el = $('vn'), img = el.querySelector('.vn-ch');
+  vnCur = { ...sc, pages: sc.onboarding ? [sc.line] : alliPages(alliLine(sc.key)), i: 0 };
+  if (!sc.onboarding) vnMark(sc.id);
+  el.classList.toggle('onb', !!sc.onboarding);
+  const swipe = sc.key === 'onb_swipe';
+  el.querySelector('.vn-skip').hidden = !!sc.onboarding;
+  const box = el.querySelector('.vn-box');
+  box.tabIndex = swipe ? -1 : 0;
+  box.setAttribute('role', swipe ? 'group' : 'button');
+  const action = el.querySelector('.vn-action');
+  action.hidden = true;
   if (alliState !== 'off') alliMove('off');
   img.className = 'vn-ch ' + side; img.src = `img/ui/mascot-f/${art}.webp`;
   el.querySelector('.vn-box').className = 'vn-box ' + side;
-  el.querySelector('.vn-nm').textContent = $t('alli_name');
+  el.setAttribute('aria-label', $t('alli_name'));
+  el.querySelector('.vn-nm').textContent = $t('alli_logo_name');
   el.hidden = false; vnPause(true);
+  if (sc.onboarding && !swipe) box.focus({ preventScroll: true });
   if (!reduce) { img.animate([{ transform: img.style.transform + ' translateY(24px)', opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out', composite: 'add' });
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); }
   sfx.key(); vnType(0);
@@ -6561,34 +6563,59 @@ function vnType(i) {
   c.i = i; const box = $('vn').querySelector('.vn-box'), tx = box.querySelector('.vn-tx'), steps = typeSteps(c.pages[i]);
   box.querySelector('.vn-pg').textContent = c.pages.length > 1 ? `${i + 1} / ${c.pages.length}` : '';
   box.classList.remove('more'); clearInterval(vnTyping);
-  const done = () => { clearInterval(vnTyping); vnTyping = 0; tx.textContent = c.pages[i]; box.classList.add('more'); };
+  const done = () => vnReveal(c);
   if (reduce) return done();
   let n = 0; tx.textContent = '';
   vnTyping = setInterval(() => { tx.textContent = steps[n++]; if (n % 2 === 0) try { sfx.key(); } catch (_) {} if (n >= steps.length) done(); }, 26);
 }
+function vnReveal(c) {
+  clearInterval(vnTyping); vnTyping = 0;
+  const el = $('vn');
+  el.querySelector('.vn-tx').textContent = c.pages[c.i];
+  el.querySelector('.vn-box').classList.toggle('more', c.key !== 'onb_swipe');
+  el.querySelector('.vn-action').hidden = c.key !== 'season_start' || c.i + 1 < c.pages.length;
+}
+function vnHide() {
+  clearInterval(vnTyping); vnTyping = 0; vnCur = null;
+  const el = $('vn');
+  el.hidden = true;
+  el.classList.remove('onb', 'onb-swipe', 'onb-cut', 'onb-high');
+  el.querySelector('.vn-hole').hidden = true;
+  delete el.dataset.onbStep;
+  vnPause(false);
+}
 function vnClose() {
-  clearInterval(vnTyping); vnTyping = 0; vnCur = null; $('vn').hidden = true; vnPause(false);
+  vnHide();
   vnHoldUntil = performance.now() + 600; presAt = CT.ready; paceKeep();
 }
 $('vn').addEventListener('click', e => {
-  const c = vnCur; if (!c) return;
+  const c = vnCur; if (!c || c.key === 'onb_swipe') return;
+  if (e.target.closest('.vn-action')) { vnClose(); armScrim(); openSheet('cos'); return; }
   if (e.target.closest('.vn-skip')) { buzz(6); return vnClose(); }
-  if (vnTyping) { clearInterval(vnTyping); vnTyping = 0; $('vn').querySelector('.vn-tx').textContent = c.pages[c.i]; $('vn').querySelector('.vn-box').classList.add('more'); return; }
-  buzz(6); if (c.i < c.pages.length - 1) vnType(c.i + 1); else vnClose();
+  if (vnTyping) return vnReveal(c);
+  buzz(6);
+  if (c.onboarding) onbNext();
+  else if (c.i < c.pages.length - 1) vnType(c.i + 1);
+  else vnClose();
+});
+$('vn').querySelector('.vn-box').addEventListener('keydown', e => {
+  if (e.target !== e.currentTarget || !['Enter', ' '].includes(e.key)) return;
+  e.preventDefault();
+  e.currentTarget.click();
 });
 if (vnQ.length) vnPump = setInterval(vnTry, 700);
 window.__api = api; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'alli_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
-// S5 resting spot: between lines Alli sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
+// S5 resting spot: between lines Miru sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
 // A red dot means she holds a tip (the next best action); a tap hears it, else one idle line. Hidden while she talks.
 function mrestTick() {
   const el = $('mrest'); if (!el) return;
-  const show = started && !chal && FT.step >= 9 && !localStorage.getItem('alliOff') && alliState === 'off' && !vnCur && $('l3').hidden && !sheetKind && !shadeEl.classList.contains('open') && !uiModalOpen() && !$('dock').hidden;
+  const show = started && !chal && !onbLocked() && !localStorage.getItem('alliOff') && alliState === 'off' && !vnCur && $('l3').hidden && !sheetKind && !shadeEl.classList.contains('open') && !uiModalOpen() && !$('dock').hidden;
   el.hidden = !show; if (!show) return;
   const pose = idleT > 90 ? 'g12' : 'g11', img = el.querySelector('img');
   if (!img.src.endsWith(pose + '.webp')) img.src = `img/ui/mascot/${pose}.webp`;
   el.classList.toggle('dot', !!alliNext); el.setAttribute('aria-label', $t('alli_name'));
 }
-setInterval(mrestTick, 600); window.__mrest = () => ({ started, chal: !!chal, ft: FT.step, st: alliState, vn: !!vnCur, l3: $('l3').hidden, sheet: sheetKind, shade: shadeEl.classList.contains('open'), modal: uiModalOpen(), dock: $('dock').hidden });   // QA
+setInterval(mrestTick, 600); window.__mrest = () => ({ started, chal: !!chal, ft: onbActive() ? onb.step : 9, st: alliState, vn: !!vnCur, l3: $('l3').hidden, sheet: sheetKind, shade: shadeEl.classList.contains('open'), modal: uiModalOpen(), dock: $('dock').hidden });   // QA
 $('mrest').addEventListener('click', () => { sfx.snap(); buzz(8); idleT = 0; $('mrest').hidden = true;
   if (!(alliNext && alliOffer(true))) alliSay('a01', 'idle', { force: true }); });
 $('sheet-b').addEventListener('click', e => {   // S7 empty-state buttons
@@ -6603,7 +6630,7 @@ window.__alli = () => ({ state: alliState, side: alliSide, next: alliNext && all
 $('alli').querySelector('.ab').addEventListener('click', () => { if (alliState === 'peek') { sfx.snap(); buzz(8); alliOffer(true); } });
 $('alli').querySelector('.ax').addEventListener('click', e => { if (e.target.closest('#alli-act')) return; alliTap(); });
 $('alli-act').addEventListener('click', e => { e.stopPropagation(); clearTimeout(alliT); alliNext = null; alliRest(); $('next-cta').click(); });
-// would Alli's lower-right zone cover this rect?
+// would Miru's lower-right zone cover this rect?
 function alliCovers(r) {
   const dock = $('dock'), top = dock && !dock.hidden ? dock.getBoundingClientRect().top : innerHeight - 16;
   return r.right > innerWidth - 8 - 260 && r.bottom > top - 8 - 190 && r.top < top - 8;
@@ -6635,9 +6662,9 @@ function spotlight(target, { pad = .12, ms = 9000, lock = false } = {}) {
   return rectOf();
 }
 function spotOff() { spotOn?.off(); }
-// first-time pointer: spotlight on the real component, Alli explains from the corner and points toward it
+// first-time pointer: spotlight on the real component, Miru explains from the corner and points toward it
 function pointAt(key, target, line) {
-  if (spotOn || localStorage.getItem('pt-' + key) || FT.step < 9 || uiModalOpen() || sheetKind || shadeEl.classList.contains('open') || !target) return;
+  if (spotOn || localStorage.getItem('pt-' + key) || onbLocked() || uiModalOpen() || sheetKind || shadeEl.classList.contains('open') || !target) return;
   localStorage.setItem('pt-' + key, '1');
   const r = spotlight(target); if (!r) return;
   const left = alliCovers(r), low = r.top + r.height / 2 > innerHeight / 2;
@@ -6645,8 +6672,7 @@ function pointAt(key, target, line) {
 }
 const tileRect = i => { const cb = cv.getBoundingClientRect(), k = cb.width / W; return { left: cb.left + (tileX(i) - 30) * k, top: cb.top + (TILEY - 30) * k, width: 60 * k, height: 60 * k }; };
 function firstPointers() {
-  if (!started || chal || ev || boardBusy) return;
-  const cta = $('next-cta');
+  if (!started || onbActive() || chal || ev || boardBusy) return;
   if (inboxCount() > 0) pointAt('inbox', document.querySelector('#dock [data-dock="inbox"]'), $t('pt_inbox'));
   else if (S?.fever?.ready && feverLeft() <= 0) pointAt('fever', () => tileRect(0), $t('pt_fever'));
   else if (P && (P.cards || []).some(c => c.owned && !c.equipped) && (P.cards || []).filter(c => c.equipped).length < (P.eventSlots || 0)) pointAt('deck', document.querySelector('#dock [data-dock="deck"]'), $t('pt_deck'));
@@ -6689,20 +6715,50 @@ function nextAction() {
   return null;
 }
 let ctaKey = '', alliOfferedKey = '';
+function placeNextButton() {
+  const topOfRows = canvasRect(CX0, ROW0, CW, CH).top;
+  const belowTiles = canvasRect(0, TILEY + 29, W, 1).bottom;
+  const height = Math.max(32, Math.min(42, topOfRows - belowTiles - 10));
+  const button = $('next-cta');
+  button.style.setProperty('--cta-top', Math.round(topOfRows - height - 6) + 'px');
+  button.style.setProperty('--cta-height', Math.floor(height) + 'px');
+}
+window.addEventListener('resize', () => { placeNextButton(); onbSpot(); });
+function renderNextButton(button, action) {
+  placeNextButton();
+  const icons = { gift: ICONP.attend, bolt: 'M13 2L3 14h9l-1 8 10-12h-9z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4' };
+  const prefix = action.kind === 'up' ? '<span class="cta-up-badge" aria-hidden="true">UP!</span>'
+    : svg(icons[action.icon] || ICONP[action.icon] || ICONP.shop);
+  button.innerHTML = prefix + '<span class="cta-label fit1"></span>';
+  button.querySelector('.cta-label').textContent = action.text;
+  button.title = action.text;
+  fitLines(button);
+}
 function updateNextAction() {
   const b = $('next-cta'); if (!b) return;
-  const a = started && !chal && !ev && !boardBusy && FT.step >= 9 && !$('coach').classList.contains('on') ? nextAction() : null;   // the first-run guide speaks first
+  const preview = onb?.step === 'next';
+  b.disabled = preview;
+  if (preview) {
+    const offer = nextAction() || { text: $t('onb_next_placeholder'), icon: 'board' };
+    b.hidden = false;
+    if (ctaKey !== 'preview:' + offer.text) {
+      ctaKey = 'preview:' + offer.text;
+      renderNextButton(b, offer);
+    }
+    return;
+  }
+  const a = started && !chal && !ev && !boardBusy && !onbLocked() ? nextAction() : null;
   b.hidden = !a; alliNext = a; if (!a) { ctaKey = ''; CT.nextKind = ''; CT.offerKey = ''; if (alliState === 'peek') alliRest(); return; }
   const offerKey = a.kind + (a.app || '');
   if (offerKey !== alliOfferedKey) { alliOfferedKey = offerKey; setTimeout(() => { if (!boardBusy && !busy) alliOffer(false); else alliRest(); }, 900); }
   else if (alliState !== 'on') alliRest();
   ctOffer(a);
   const key = a.kind + (a.app || '') + a.text;
-  if (key !== ctaKey) { ctaKey = key; b.innerHTML = `${svg({ gift: ICONP.attend, bolt: 'M13 2L3 14h9l-1 8 10-12h-9z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4' }[a.icon] || ICONP[a.icon] || ICONP.shop)}<span>${a.text}</span>`; b.dataset.kind = a.kind; b.dataset.app = a.app || ''; b.dataset.upn = a.n || 1; b.dataset.sheet = a.sheet || '';
+  if (key !== ctaKey) { ctaKey = key; renderNextButton(b, a); b.dataset.kind = a.kind; b.dataset.app = a.app || ''; b.dataset.upn = a.n || 1; b.dataset.sheet = a.sheet || '';
     if (!reduce) b.animate([{ transform: 'translateX(-50%) scale(.7)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.08)', opacity: 1, offset: .6 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
 }
 $('next-cta').addEventListener('click', async e => {
-  const b = e.currentTarget, k = b.dataset.kind; if (!k || uiModalOpen()) return;
+  const b = e.currentTarget, k = b.dataset.kind; if (!k || onbLocked() || uiModalOpen()) return;
   sfx.snap(); buzz(10);
   if (k !== 'up' && k !== 'buy' && k !== 'fever') ctTap('opened');
   if (k === 'fever') { CT.lastOk = null; await startFever(); return ctTap(CT.lastOk === false ? 'rejected' : 'ok'); }
@@ -6735,7 +6791,7 @@ function updateStageHud() {
   if (readyId && readyId !== lastReadyId && plate.phase === 'idle') { sfx.badge(); buzz(8); }
   lastReadyId = readyId;
   $('stage-footer').hidden = !!chal || !!ev; updateDock();
-  updateGuideStrip();
+  updateNoticeCover();
 }
 const speedName = id => id === 'Ultra' ? $t('ultra') : $t('turbo_pass');
 const speedMultiplier = pass => (pass.speedPermille / 1000).toLocaleString(I18N.lang);
@@ -7011,12 +7067,17 @@ function activateSpeedVisual(pass) {
 
 // back from away: the app paid the time away (AwayClock) and hands the result here
 window.onOffline = o => {
-  if (!started) { heldOffline = o; return; }  // present the payout even if onboarding is still in progress
+  if (!started || onbLocked()) { heldOffline = o; return; }
+  if (o.levelUp) queueLevelUp(o.levelUp);
   track('offline_paid', { away_ms: o.awayMs || 0, eligible_ms: o.eligibleMs ?? o.awayMs ?? 0, paid_log10: lg(o.paid || '0'), bonus_bp: o.bonusBp || 0 });
   economyAdd(o);
-  applyState(o.state); reconcile(o.state);
+  const current = !S || o.state.now >= S.now;
+  if (current) { applyState(o.state); reconcile(o.state); }
   const receivedP = L(o.paid) > -Infinity;
-  if (receivedP) { animateWalletTo(L(o.state.wallet)); phone('ui.bonus', .4); }
+  if (receivedP) {
+    if (current) animateWalletTo(L(o.state.wallet));
+    phone('ui.bonus', .4);
+  }
   if (receivedP || !localStorage.getItem('offline-zero-explained')) showReturn(o, o.awayMs);
 };
 window.onOfflineReady = () => {

@@ -1,4 +1,4 @@
-// Opening pacing: a fresh game swiped fast shows at most one Alli scene per 60 s of input-ready time and, in the first
+// Opening pacing: a fresh game swiped fast shows at most one Miru scene per 60 s of input-ready time and, in the first
 // 10 minutes, the full level-up screen only when a reply passes Lv5/10/15 (other levels: the gold banner).
 // Run after /api/new?seed=5. node tools/game-page/pacetest.js <outDir>
 const { chromium } = require('playwright');

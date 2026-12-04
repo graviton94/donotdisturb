@@ -17,6 +17,7 @@
 ## 기존 이벤트 해석
 
 - `ftue_step{step}`은 로컬 진행 저장 시 발행된다. 9는 완료와 건너뛰기가 합쳐져 있고, 복귀 로드로 초기 단계가 다시 발행될 수 있다. 설치×단계의 첫 발생만 쓴다.
+- 온보딩 v3는 `flow=onboarding_v3`와 `step_id`로 페이지를 구분한다. 기존 번호는 인사(1), 첫 폭발 뒤 칭찬(2), 자유 플레이 전환(9)에만 붙인다. 전환은 `ftue_exit{outcome:completed,step:9}`, 첫 후속 안내의 끝은 `ftue_step{step_id:done}`이다. 기존 3~6단계 알림은 v3에서 의미가 달라 해당 버전 코호트에 적용하지 않는다.
 - `purchase{product}`는 Play 응답 성공을 받았을 때 웹에서 발생한다. 복원·갱신·일회 지급과 정확히 구별하려면 네이티브 거래 처리 결과를 사용한다.
 - `ad_show{slot}`은 SDK 호출 시도다. `ad_reward{slot,code}`는 SDK 보상 응답이며 코어 지급 여부와 구분한다. `ad_fail`의 `code`로 로딩·동의·실패를 구분한다.
 - `login{method}`는 시도다. 성공 및 본게임 진입과 구분한다. Firebase 자동 `first_open`, `session_start`, `user_engagement`로 설치·전경 사용을 대조할 수 있지만 타이틀과 실제 판 이용 시간은 구분되지 않는다.

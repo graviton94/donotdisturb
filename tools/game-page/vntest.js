@@ -1,4 +1,4 @@
-// Alli's normal-proportion scenes: core signals split by tier (full scene / SD corner line / merged receipt), a full scene
+// Miru's normal-proportion scenes: core signals split by tier (full scene / SD corner line / merged receipt), a full scene
 // opens once, taps page through it, a reload does not repeat it, and an old device queue keeps only full keys.
 // Run after /api/new?seed=5 (no cheat). node tools/game-page/vntest.js <outDir>
 const { chromium } = require('playwright');

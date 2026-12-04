@@ -76,3 +76,12 @@ SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1 tools/economy-sim/build/install/economy-sim/b
 - `ccr-9efafd3c-bh5fdz`의 `c3071f9`, `docs/status/screen.md` 「12/4 lead 778fe0b·2ee3c63 인계 반영」, `tools/game-page/game.tpl.html`의 `lvBig`·`vnTry`. [기존 표시 규칙](../../status/screen.md)
 - 같은 브랜치의 `81ecdaf`, `docs/design/mascot/sticker-sprites.md` §G와 `docs/design/mascot/persona.md` 「스탠딩 일러스트 F0~F4」 그림표. [SD 그림](sticker-sprites.md) · [전신 그림](persona.md)
 - `ccr-balance-port`의 `c7cee08`, `docs/balance/alli-scene-triggers.md` §4~5. [장면 분류 원본](../../balance/alli-scene-triggers.md#4-표시-분류)
+
+## 6. 화면 구현과 검수 위치
+
+- `/index.html?notitle&noattend`에서 새 게임으로 전체 흐름을 확인한다. 제목을 포함해 실제와 같이 보려면 플래그 없이 연다.
+- `?onb=swipe`, `?onb=next`, `?onb=progress`로 각 화면을 검수한다. 화면 키의 `onb_` 접두어를 그대로 붙여도 된다. 브라우저 전용이며, 단계 점프는 기기의 온보딩 세이브를 덮지 않는다. `?noftue`가 있으면 전부 생략한다. `?novn`은 일반 전신 대사를 막으며 새 게임 안내와 기존 레벨업 카드에는 영향을 주지 않는다.
+- `window.__onb()`는 `step`, `locked`, `rowId`, `leftMs`를 돌려준다. 첫 밀기 연출 중에는 `swipe_animating`, 정상 플레이는 대기 중 `wait`, 첫 후속 카드에서는 `progress`, 끝나면 `done`이다.
+- `node tools/game-page/onbtest.js <출력폴더>`로 잘못된 줄, 재실행, 첫 후속 카드, 기존 세이브 및 플래그를 확인한다. 기존 `ftuetest.js`는 같은 시나리오를 실행한다. 360px의 한·영 버튼 검수 항목과 문구 변경은 [버튼 문구 §1~2](../button-copy-360.md)에 있다.
+- 시즌 장면은 일반 전신 흐름으로 `f51`을 사용한다. 마지막 대사를 읽으면 **꾸미기 구경**이 열리고, 누르면 조각 교환소로 간다.
+- Android의 기존 첫 터치 스모크 `scripts/android-fresh-touch.cjs`는 구 FT 단계와 코치 선택자를 사용한다. 다음 기기 검증에서 `__onb()`를 읽도록 교체하는 작업이 남아 있다.
