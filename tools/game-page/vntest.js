@@ -1,4 +1,5 @@
-// Alli's normal-proportion scenes: real core signals open the scene once, taps page through it, and a reload does not repeat it.
+// Alli's normal-proportion scenes: core signals split by tier (full scene / SD corner line / merged receipt), a full scene
+// opens once, taps page through it, a reload does not repeat it, and an old device queue keeps only full keys.
 // Run after /api/new?seed=5 (no cheat). node tools/game-page/vntest.js <outDir>
 const { chromium } = require('playwright');
 const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
@@ -18,6 +19,17 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   }
   console.log('signals', got.join(','));
   await p.waitForTimeout(1500);
+  // merged: receipt only, no scene, no line
+  await p.evaluate(() => window.__scene('unlock_pro')); await p.waitForTimeout(1600);
+  if ((await p.evaluate(() => window.__vn())).open) errors.push('merged key opened a scene');
+  // sd: one line from the corner sticker, never the scene
+  await p.evaluate(() => window.__scene('unlock_reset'));
+  const sd = await p.waitForFunction(() => { const a = document.querySelector('#alli .ab'); return /g05/.test(a?.src || '') && document.querySelector('#alli .ax span')?.textContent; }, null, { timeout: 8000 }).then(() => true).catch(() => false);
+  await p.screenshot({ path: `${out}/0-sd.png` });
+  if (!sd) errors.push('sd line with g05 did not show'); if ((await p.evaluate(() => window.__vn())).open) errors.push('sd key opened a scene');
+  await p.waitForTimeout(4500);
+  // full: the scene
+  await p.evaluate(() => window.__scene('milestone_25')); await p.waitForTimeout(2500);
   const v1 = await p.evaluate(() => window.__vn());
   console.log('scene', JSON.stringify(v1));
   await p.screenshot({ path: `${out}/1-scene.png` });
@@ -34,6 +46,12 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   const v2 = await p.evaluate(() => window.__vn());
   console.log('after reload', JSON.stringify(v2));
   if (v2.open && v1.cur === v2.cur) errors.push('scene repeated after reload');
+  // an older build's device queue: only full keys survive the load
+  await p.evaluate(() => localStorage.setItem('vnQ', JSON.stringify([{ id: 'x1', key: 'unlock_pro' }, { id: 'x2', key: 'unlock_deck' }, { id: 'x3', key: 'first_down' }])));
+  await p.goto('http://127.0.0.1:8765/index.html?novn&notitle&auto=0&lang=ko&noftue'); await p.waitForTimeout(2500);
+  const mq = await p.evaluate(() => window.__vn().queue);
+  console.log('migrated queue', mq.join(','));
+  if (mq.join(',') !== 'first_down') errors.push('old queue not cleaned: ' + mq.join(','));
   console.log(errors.length ? errors.join('\n') : 'no errors');
   await b.close();
 })();
