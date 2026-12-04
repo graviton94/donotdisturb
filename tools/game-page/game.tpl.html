@@ -9,16 +9,20 @@
 <style>
 /* Daylight lock screen shared by the startup title and the cosmetic preview. */
 #boot,#title-preview{position:fixed;inset:0;z-index:100;overflow:hidden;color:#23345c;background:linear-gradient(160deg,#b3dcff 0%,#cbd9ff 49%,#e7d9f5 100%);font-family:var(--font,system-ui,sans-serif)}
+#boot{background:radial-gradient(90% 55% at 80% 8%,#FFE3F1 0,transparent 60%),radial-gradient(90% 60% at 10% 30%,#CFE0FF 0,transparent 65%),linear-gradient(#B9C8FF,#D8CCFF 55%,#F4D9E8)}
 #boot[hidden],#title-preview[hidden],.lock-scene [hidden]{display:none}
-#boot .boot-load{height:100%;display:grid;align-content:center;justify-items:center;gap:14px;padding:20px;text-align:center}
+#boot .boot-load{position:absolute;inset:0;text-align:center}
+#boot .boot-dnd{position:absolute;top:calc(var(--st,0px) + 56px);left:50%;transform:translateX(-50%);width:max-content;display:flex;align-items:center;gap:7px;padding:6px 13px 6px 9px;border-radius:99px;background:#ffffff66;color:#3B2F8A;font:700 12.5px/1.2 var(--font);white-space:nowrap;backdrop-filter:blur(10px)}
+#boot .boot-dnd svg{width:15px;height:15px;flex:none}
 .lock-logo{font:900 clamp(30px,9vw,64px)/1.12 var(--font,system-ui,sans-serif);letter-spacing:-.05em;color:#20345f;text-wrap:balance}
-#boot .boot-logo{width:min(72vw,300px);height:auto;margin-bottom:16px;filter:drop-shadow(0 4px 10px #4a3a8a33)}
-#boot .boot-sd{width:clamp(88px,31.12vw,132px);height:clamp(88px,31.12vw,132px);object-fit:contain;object-position:bottom;pointer-events:none;position:relative;z-index:1;margin-top:16px;margin-bottom:-24px}
-#boot .load-card{width:min(340px,100%);padding:16px 18px 14px;border:1px solid #fff9;border-radius:22px;background:#fffffff5;box-shadow:0 12px 36px #23387226}
-#boot .lk{display:flex;justify-content:space-between;margin-bottom:8px;font:800 13px/1.3 var(--font)}
-#boot .bar{height:8px;border-radius:99px;background:#e0e9ff;overflow:hidden}
-#boot .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4d71e4,#8366d1)}
-#boot .tip{margin-top:12px;min-height:2.5em;font:700 13px/1.3 var(--font);text-wrap:balance}
+#boot .boot-logo{position:absolute;left:50%;top:calc(var(--st,0px) + 92px);width:min(74%,320px);height:auto;transform:translateX(-50%) rotate(-2deg);filter:drop-shadow(0 6px 0 #2A0F0455)}
+#boot .boot-sd{position:absolute;left:50%;top:44%;width:clamp(130px,43.6vw,190px);height:auto;margin-left:calc(clamp(130px,43.6vw,190px) / -2);pointer-events:none;z-index:1;filter:drop-shadow(0 8px 14px #3A2E7A44)}
+#boot .load-card{position:absolute;left:24px;right:24px;bottom:calc(var(--sb,0px) + 64px);z-index:3;max-width:420px;margin:0 auto;padding:14px 16px 12px;border-radius:20px;background:#ffffffd0;color:#2A2350;box-shadow:0 10px 26px #4A3AA026;backdrop-filter:blur(14px);text-align:left}
+#boot .lk{display:flex;justify-content:space-between;margin-top:8px;font:800 13px/1.3 var(--font)}
+#boot .bar{height:10px;border-radius:99px;background:#2A23501a;overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#7C8CFF,#4F6BFF);box-shadow:0 0 10px #4F6BFF88}
+#boot .tip{margin:8px 0 0;padding-top:9px;border-top:1px solid #2A235014;min-height:2.9em;font:600 13.5px/1.45 var(--font);color:#3E3670;word-break:keep-all}
+#boot .tip b{color:#4F6BFF}
 /* Title percentages and movement mirror docs/design/title-v3plus.html. */
 .lock-scene{position:absolute;inset:0;container-type:inline-size;isolation:isolate;touch-action:none}
 .lock-bg { position: absolute; inset: 0; }
@@ -1094,9 +1098,9 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 @keyframes vnblink{50%{opacity:.2}}
 #vn .vn-pg{position:absolute;left:20px;bottom:10px;color:#9A8F80;font:700 12px sans-serif}
 #vn .vn-skip{position:absolute;top:calc(var(--st,0px) + 58px);right:14px;padding:6px 14px;border:0;border-radius:14px;background:#0007;color:#fff;font:700 13px sans-serif}
-#mrest{position:fixed;z-index:10;right:14px;bottom:calc(var(--sb,0px) + 60px);width:58px;height:58px;padding:0;border:3px solid #fff;border-radius:50%;background:#fff;box-shadow:0 4px 12px #0004;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mrest{position:fixed;z-index:10;right:14px;bottom:calc(var(--sb,0px) + 64px);width:58px;height:58px;padding:0;border:3px solid #fff;border-radius:50%;background:#fff;box-shadow:0 4px 12px #0004;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #mrest{overflow:hidden}
-#mrest img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;transform:scale(1.4);transform-origin:50% 28%}
+#mrest img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 #mrest i{position:absolute;right:2px;top:2px;z-index:1;width:14px;height:14px;border-radius:50%;background:#FF5B4A;border:2px solid #fff;display:none}
 #mrest.dot i{display:block}
 #mrest[hidden]{display:none}
@@ -1117,6 +1121,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #alli .ax button:active{transform:translateY(2px);box-shadow:0 1px 0 #C27F00}#alli .ax button[hidden]{display:none}#alli .ax button svg{width:18px;height:18px;flex:none}
 #alli .ax button span{font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .alli-empty{display:grid;justify-items:center;gap:4px;padding:18px 0;text-align:center}.alli-empty img{width:120px;height:120px;object-fit:contain}.alli-empty p{margin:0;font-weight:800;font-size:15px}.alli-empty small{opacity:.6}.alli-empty .btn{margin-top:12px;width:100%}
+.alli-empty .btn.gold{background:linear-gradient(180deg,#FFDB5C,#FFB000);color:#3A2200;box-shadow:0 2px 0 #C98400,0 6px 18px rgba(255,170,0,.38)}
 /* spotlight: the real component's box plus a margin stays bright, the rest dims a little; a finger taps it */
 #spot{position:fixed;inset:0;z-index:69;pointer-events:none;opacity:0;transition:opacity .25s}#spot.on{opacity:1}
 #spot .sh{position:absolute;border-radius:18px;box-shadow:0 0 0 9999px rgba(6,8,16,.42),0 0 0 2.5px #FFD66B,0 0 22px 6px #FFD66B88;animation:spotP 1.2s ease-in-out infinite}
@@ -1196,16 +1201,15 @@ body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
 #vn.onb-sd .vn-ch{display:none}
 #vn.onb-sd .vn-box{min-height:86px;padding:21px 18px 16px}
 #vn.onb-sd .vn-tx{min-height:0;font-size:16px}
-#vn{--sdw:clamp(104px,31vw,132px)}
-#vn.onb-high{--sdw:clamp(92px,26vw,112px)}
-#vn .vn-sd{position:absolute;bottom:calc(100% + 8px);right:14px;width:var(--sdw);height:var(--sdw);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 5px #0005);pointer-events:none}
+/* v5 (purchase thanks A, #alli): 140px SD, its lower 28px hidden behind the box, small nameplate on the box corner under it. */
+#vn .vn-sd{position:absolute;bottom:calc(100% - 28px);right:6px;width:140px;height:140px;object-fit:contain;object-position:center bottom;clip-path:inset(-20px -20px 28px -20px);filter:drop-shadow(0 4px 8px #0004);pointer-events:none}
 #vn .vn-sd[hidden]{display:none}
-#vn.onb-sd .vn-nm{left:auto;right:calc(14px + var(--sdw) / 2);transform:translateX(50%);white-space:nowrap;z-index:1}
-#vn.onb-sd-left .vn-sd{right:auto;left:14px}
-#vn.onb-sd-left .vn-nm{right:auto;left:calc(14px + var(--sdw) / 2);transform:translateX(-50%)}
+#vn.onb-sd .vn-nm{top:-12px;left:auto;right:14px;padding:2px 10px;border-radius:10px;font:800 12px/1.3 var(--font,sans-serif);z-index:1}
+#vn.onb-sd-left .vn-sd{right:auto;left:6px}
+#vn.onb-sd-left .vn-nm{right:auto;left:14px}
 #vn.onb-dock .vn-box{bottom:calc(var(--sb,0px) + 83px)}
-#vn.onb-high .vn-box{top:calc(var(--st,0px) + var(--sdw) + 18px);bottom:auto}
-#vn.onb-high.onb-sd .vn-box{min-height:76px}
+#vn.onb-high .vn-box{top:calc(var(--st,0px) + clamp(84px,24vw,110px));bottom:auto}
+#vn.onb-high.onb-sd .vn-box{top:calc(var(--st,0px) + 118px);min-height:72px}
 #vn.onb-swipe,#vn.onb-swipe .vn-box{pointer-events:none}
 #vn.onb-swipe .vn-hole::after{content:"";position:absolute;inset:-2px;border:2px solid #fff;border-radius:inherit;animation:onbPulse 1.25s ease-in-out infinite}
 @keyframes onbPulse{50%{opacity:.26}}
@@ -1213,8 +1217,8 @@ body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
 #vn .vn-action{position:absolute;right:24px;bottom:calc(var(--sb,0px) + 32px);min-height:34px}
 #vn .vn-box:has(~ .vn-action:not([hidden])){padding-bottom:55px}
 #vn .vn-box:has(~ .vn-action:not([hidden])) .vn-nx{display:none}
-#l3 .l3-mid{top:calc(var(--st,0px) + min(340px,49dvh));bottom:calc(var(--sb,0px) + 114px + var(--lv-art,0px))}
-#l3 .l3-al{bottom:calc(var(--sb,0px) + 112px);width:var(--lv-art,0px);height:var(--lv-art,0px);pointer-events:none}
+#l3 .l3-mid{top:calc(var(--st,0px) + min(340px,49dvh));bottom:calc(var(--sb,0px) + 74px + max(40px,var(--lv-art,0px)))}
+#l3 .l3-al{bottom:calc(var(--sb,0px) + 62px);width:var(--lv-art,0px);height:var(--lv-art,0px);margin-left:calc(var(--lv-art,0px) / -2);object-position:center bottom;pointer-events:none}
 #l3 .l3-al[hidden]{display:none}
 #next-cta{touch-action:none}
 #progress-notice{top:auto;bottom:var(--notice-bottom,84dvh)}
@@ -1242,9 +1246,10 @@ button.it .t{text-align:center}
 </head>
 <body>
 <div id="boot"><div class="boot-load">
+  <div class="boot-dnd"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span data-i18n="boot_dnd_on"></span></div>
   <img class="boot-logo" id="boot-logo" alt=""><img class="boot-sd" id="boot-sd" alt="">
-  <div class="load-card"><div class="lk"><span data-i18n="boot_loading"></span><span id="boot-pct">0%</span></div>
-  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="boot-bar"></i></div><p class="tip" id="boot-tip"></p></div>
+  <div class="load-card"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="boot-bar"></i></div>
+  <div class="lk"><span data-i18n="boot_loading"></span><span id="boot-pct">0%</span></div><p class="tip"><b data-i18n="boot_tip"></b> · <span id="boot-tip"></span></p></div>
 </div></div>
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
@@ -6938,8 +6943,9 @@ function layoutLevelArt() {
   el.style.setProperty('--lv-art', '0px');
   const lastItem = list.lastElementChild;
   const contentHeight = lastItem ? lastItem.offsetTop + lastItem.offsetHeight : 0;
-  const space = button.getBoundingClientRect().top - 16 - list.getBoundingClientRect().top - contentHeight;
-  const size = space < 67 ? 0 : Math.min(150, Math.floor(space));
+  // v5: the 200px sticker stands behind the button top by 40px, like the approved mock.
+  const space = button.getBoundingClientRect().top + 40 - 12 - list.getBoundingClientRect().top - contentHeight;
+  const size = space < 96 ? 0 : Math.min(200, Math.floor(space));
   art.hidden = size === 0;
   el.style.setProperty('--lv-art', size + 'px');
 }
