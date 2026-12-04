@@ -1,8 +1,8 @@
-# 알리 대사 v2
+# 미르 대사 v2
 
 ## 1. 페르소나와 넘겨받을 파일
 
-알리는 폰에 사는 명랑한 알림 비서다. 알림이 쌓이면 먼저 놀라고, 연쇄가 터지면 같이 신난다. 플레이어가 막혔을 때는 짧은 힌트를 건넨다. 느낌은 구체적인 말과 소리로 낸다. “띵동, 알리 왔어요!”는 성격과 상황을 같이 전하고, “번개가 반짝거려요!”는 다음에 볼 곳을 가리킨다. 알리가 자기 기분이나 행동을 말할 때는 “저는”, “제가”, “저도”, “제”를 가끔 쓴다. 이름으로 자기를 부르는 말은 인사처럼 어울리는 자리에 남겼다.
+미르는 폰에 사는 명랑한 알림 비서다. 알림이 쌓이면 먼저 놀라고, 연쇄가 터지면 같이 신난다. 플레이어가 막혔을 때는 짧은 힌트를 건넨다. 느낌은 구체적인 말과 소리로 낸다. “띵동, 미르 왔어요!”는 성격과 상황을 같이 전하고, “번개가 반짝거려요!”는 다음에 볼 곳을 가리킨다. 미르가 자기 기분이나 행동을 말할 때는 “저는”, “제가”, “저도”, “제”를 가끔 쓴다. 이름으로 자기를 부르는 말은 인사처럼 어울리는 자리에 남겼다.
 
 | 층 | 적용 |
 |---|---|
@@ -21,13 +21,13 @@
 
 | 키 | 판정 | 한국어·영어 확인 및 변경 이유 |
 |---|---|---|
-| `alli_best` | 고침 | “최고 기록! 알리가 봤어요!”와 “New best! Alli saw it!”은 두 토막이다. “신기록이에요”를 살리고, 알리가 눈을 비비는 놀람을 더했다. |
+| `alli_best` | 고침 | “최고 기록! 미르가 봤어요!”와 “New best! Miru saw it!”은 두 토막이다. “신기록이에요”를 살리고, 미르가 눈을 비비는 놀람을 더했다. |
 | `alli_buy` | 고침 | “새 앱이다!”의 반말 감탄을 해요체로 바꿨다. 영어는 새 앱 구매가 성공한 순간에만 맞는 환영 문구를 유지했다. |
 | `alli_c4` | 고침 | “오! 연쇄다!”는 반말이고 “Ooh! A chain!”은 둘로 끊긴다. “바로 그거예요!”와 가벼운 연쇄 소리를 남겼다. |
 | `alli_c6` | 고침 | “와르르! 완전 멋져요!”는 감탄과 반응이 갈라지며 “Crash!”는 앱 다운과 헷갈린다. 이어 터지는 연쇄에 놀라고 박수 칠 틈을 찾는 반응으로 바꿨다. |
 | `alli_c9` | 고침 | “전설이다”는 반말이고 “기절할 뻔했어요”는 다운과 구분하기 어렵다. 한국어·영어 모두 놀람을 한 문장으로 압축했다. |
 | `alli_crash` | 고침 | 기존 두 문장을 나누고 알림 판의 앱 중지로 대상을 밝혔다. 실제 서비스 장애나 폰 고장에 연결할 대사가 아니다. |
-| `alli_cta` | 고침 | “우와! 이거 해 봐요!”는 감탄을 별도로 끊고, 영어 “Try this!”는 지시처럼 들린다. 알리와 같이 해 보자는 질문으로 바꿨다. |
+| `alli_cta` | 고침 | “우와! 이거 해 봐요!”는 감탄을 별도로 끊고, 영어 “Try this!”는 지시처럼 들린다. 미르와 같이 해 보자는 질문으로 바꿨다. |
 | `alli_cta_buy` | 고침 | “사 봐요!”, “Get it!”은 급하게 구매를 유도하는 말로 읽힌다. 앱과 상점을 구경하는 제안으로 바꿨다. |
 | `alli_cta_claim` | 고침 | “얼른 받아요!”와 “Take it quick!”에 있는 재촉을 뺐다. 받을 수 있는 선물을 발견한 기분을 남겼다. |
 | `alli_cta_fever` | 고침 | “번개 꽉 찼어요! 피버 켜요!”와 영어도 두 부분으로 갈린다. 켜 볼지 묻거나 번개를 가리키는 짧은 변형으로 나눴다. |
@@ -38,9 +38,9 @@
 | `alli_fever` | 고침 | “막 밀어요!”, “Swipe like crazy!”는 몰아붙이는 지시다. 피버가 켜진 순간과 반짝이는 효과에 환호한다. |
 | `alli_fever_end` | 고침 | “끝났다!”는 반말이다. “next fever soon”은 다음 시점을 약속한다. 끝난 순간과 번개 재충전 힌트를 각 변형에 나눴다. |
 | `alli_hello` | 고침 | “띵동!”을 본문에 연결했다. “기다렸어요?”와 영어의 “did you wait for me?”를 다시 와야 한다는 압박 없이 인사하는 변형으로 바꿨다. |
-| `alli_inbox_empty` | 고침 | “이따 또 와요!”와 “Come back later!”는 비어 있는 상태에서 재접속을 재촉한다. 지금 비어 있는 상자를 보고 알리가 혼잣말한다. |
+| `alli_inbox_empty` | 고침 | “이따 또 와요!”와 “Come back later!”는 비어 있는 상태에서 재접속을 재촉한다. 지금 비어 있는 상자를 보고 미르가 혼잣말한다. |
 | `alli_level` | 고침 | “레벨 업! 짜잔!”은 팝핑 글자 두 개를 이어 놓은 형태다. 감탄과 올라갔다는 반응을 한 문장으로 바꿨다. |
-| `alli_name` | OK | “알리”와 “Alli”를 화자 라벨에 그대로 사용한다. |
+| `alli_name` | OK | “미르”와 “Miru”를 화자 라벨에 그대로 사용한다. |
 | `alli_return` | 고침 | “왔다!”는 반말이고 “I waited so long!”은 기다린 시간을 부담으로 준다. 돌아온 것을 반기거나 모아 둔 보상을 가리킨다. |
 | `alli_reward` | 고침 | “득템”과 “Loot time”은 장르 은어다. “선물이에요”를 살리고 감탄을 쉼표로 잇는다. |
 | `alli_spam_call` | 고침 | “괜히 받았어요”와 “Shouldn't have picked up”은 오선택을 탓하는 말로 들린다. 전화를 받고 스팸임이 드러나면 잠깐 놀란 뒤 목소리가 시무룩하게 가라앉는다. |
@@ -49,7 +49,7 @@
 | `pt_fever` | 고침 | “번개를 톡!”은 미완 문장이다. 게이지가 준비된 상태에서 번개를 눌러 켜는 동작 하나로 잇는다. |
 | `pt_inbox` | OK | “선물은 여기 모여요”, “여기서 선물을 받아요”처럼 구어체 참여 동작이라 방향을 유지했다. “전부”와 영어의 “all”을 빼서 표시 범위를 단정하지 않는다. |
 
-확인한 혼용은 반말 어미(“연쇄다”, “전설이다”, “끝났다”, “왔다”, “새 앱이다”), UI 제목처럼 끝나는 단편(“레벨 업”, “새 카드”, “번개를 톡”), 어른스러운 장르 은어·효율 보장(“득템”, “엄청 남아요”)이다. 기존 27개 알리 키 안에서 한국어 `-습니다` 종결은 발견되지 않았다. 화면의 시스템 문구는 그 층에 그대로 둔다.
+확인한 혼용은 반말 어미(“연쇄다”, “전설이다”, “끝났다”, “왔다”, “새 앱이다”), UI 제목처럼 끝나는 단편(“레벨 업”, “새 카드”, “번개를 톡”), 어른스러운 장르 은어·효율 보장(“득템”, “엄청 남아요”)이다. 기존 27개 미르 키 안에서 한국어 `-습니다` 종결은 발견되지 않았다. 화면의 시스템 문구는 그 층에 그대로 둔다.
 
 ## 3. 화면에 연결할 장면
 
@@ -150,7 +150,7 @@
 
 첫 만남은 인사하고 집을 소개하다가 알림에 놀란 뒤, 금방 정신을 차리고 같이 치우자고 한다.
 
-> 안녕, 알리예요!\
+> 안녕, 미르예요!\
 > 저는 폰 속에 살아요.\
 > 히익, 알림에 묻히겠어요!\
 > 저랑 같이 치워요!
@@ -165,7 +165,7 @@
 
 ### 말투와 형식
 
-| 참고한 말의 형태 | 알리용으로 새로 쓴 예 | 적용 장면 |
+| 참고한 말의 형태 | 미르를 위해 새로 쓴 예 | 적용 장면 |
 |---|---|---|
 | 발견하고 한마디 `~예요` | “우와, 선물이에요!” | 선물·기록·첫 발견 |
 | 같이 해 보자는 `~볼까요?` | “덱을 열어 볼까요?” | 가리키기·선택 |
@@ -173,7 +173,7 @@
 | 소리와 행동 `쓱 / 톡` | “이 줄을 쓱 밀어 봐요!” | 짧은 조작 힌트 |
 | 고마움을 가까운 말로 `~줘서 고마워요` | “골라 줘서 고마워요!” | 성공 지급 뒤 감사 |
 
-원문은 공개 게임의 장면 구성과 한국어 어미의 차이를 참고했다. 대사집에 쓴 문장은 알리용으로 작성했으며 기존 프로젝트 대사 중 기준에 맞는 부분은 유지했다.
+원문은 공개 게임의 장면 구성과 한국어 어미의 차이를 참고했다. 대사집에 쓴 문장은 미르를 위해 작성했으며 기존 프로젝트 대사 중 기준에 맞는 부분은 유지했다.
 
 82개 키(SD 31개, 기본 비율 51개). 이름 라벨을 뺀 81개 키의 변형 수·한영 대응·종결 부호·숫자·길이·포즈 ID를 정적으로 검사했다. 언어별 168개 변형을 확인했다. 실제 최장 문장은 한국어 16자, 영어 32자이며 공백과 문장부호를 포함한다. 장면을 연결할 때도 `|`로 페이지를 나누지 않는다.
 
@@ -181,14 +181,14 @@
 
 ### 프로젝트 원본
 
-- `ccr-9efafd3c-bh5fdz`의 `90b4ead`, `docs/design/mascot/persona.md`의 「성격」, 「말투 규칙」, 「스탠딩 일러스트 F0~F4」, 「SD 알리 vs 기본 비율 알리」. [페르소나 원본](./persona.md)
-- 같은 브랜치의 `5a2c52a`, `docs/design/copy-tone.md`의 첫 표와 「알리 말풍선 층」. [문구 원본](../copy-tone.md)
+- `ccr-9efafd3c-bh5fdz`의 `90b4ead`, `docs/design/mascot/persona.md`의 「성격」, 「말투 규칙」, 「스탠딩 일러스트 F0~F4」, 「SD 미르 vs 기본 비율 미르」. [페르소나 원본](./persona.md)
+- 같은 브랜치의 `5a2c52a`, `docs/design/copy-tone.md`의 첫 표와 「미르 말풍선 층」. [문구 원본](../copy-tone.md)
 - 같은 브랜치의 `5a2c52a`, `tools/game-page/i18n/ko.json` 및 `tools/game-page/i18n/en.json`의 `alli_*`와 `pt_*` 키 전체. [한국어 원본](../../../tools/game-page/i18n/ko.json) · [영어 원본](../../../tools/game-page/i18n/en.json)
 - 같은 브랜치의 `d6b8812` 트리, `tools/game-page/game.tpl.html`의 `ftue`, `alliLine`, `alliPages`, `alliOffer`, `firstPointers`, `crash`, `shadeTiles`. 단계와 호출 시점만 대조했다. [호출 원본](../../../tools/game-page/game.tpl.html)
 
 ### 외부
 
-- **A Dark Room** 모바일판이 있는 증분 게임. `master`의 `script/room.js`에서 건축가의 `availableMsg`와 `updateBuilderState`를 읽었다. 건축가가 새 일이 열리는 때 짧게 반응하는 구조를 참고해 알리의 기능 소개를 첫 개방 시점에 배치했다. [공개 원문](https://github.com/doublespeakgames/adarkroom/blob/master/script/room.js)
-- **Cookie Clicker** 방치형 캐릭터 대사. 공개 미러 `master`의 `loc/KO.js`에서 `Ticker (grandma)`와 `Cookie blab`을 대조했다. 평상시 혼잣말을 여러 줄로 돌리는 구조와 `-란다`, `-습니다`, `-어요`가 주는 거리 차이를 참고했다. “고마워요”처럼 짧은 해요체 어미만 참고하고 할머니의 반말, 윽박, 참여 재촉은 알리에게 쓰지 않았다. [한국어 원문](https://github.com/ozh/cookieclicker/blob/master/loc/KO.js)
-- **Dungeon Janitor** PuzzleScript 퍼즐 예제. `master`의 `src/demo/dungeon janitor.txt` 중 `LEVELS`의 `MESSAGE`에서 조작과 조작 사이에 들어가는 주인공 혼잣말을 읽었다. 방의 변화에 반응하는 짧은 말과 발걸음 의성어를 참고해 알리는 막 들린 알림 소리와 방금 벌어진 연쇄에 반응하게 했다. [공개 원문](https://github.com/increpare/PuzzleScript/blob/master/src/demo/dungeon%20janitor.txt)
-- **Ren’Py Tutorial** 비주얼노벨 안내 캐릭터 아일린. `master`의 `tutorial/game/script.rpy` 중 `start`·`tutorials`와 `tutorial/game/tl/korean/script.rpy`의 인사·마무리를 비교했다. 인사하고 함께 할 일을 제안하는 순서, 대화와 포즈를 같이 바꾸는 방식, 선택 전에 안내를 한 번 끝내는 흐름을 참고했다. 한국어판의 “~이야”, “~해 봐” 같은 친근한 반말 형태는 알리의 해요체 기준에 맞춰 “~예요”, “~해 봐요”로 적용했다. [영어 원문](https://github.com/renpy/renpy/blob/master/tutorial/game/script.rpy) · [한국어 원문](https://github.com/renpy/renpy/blob/master/tutorial/game/tl/korean/script.rpy)
+- **A Dark Room** 모바일판이 있는 증분 게임. `master`의 `script/room.js`에서 건축가의 `availableMsg`와 `updateBuilderState`를 읽었다. 건축가가 새 일이 열리는 때 짧게 반응하는 구조를 참고해 미르의 기능 소개를 첫 개방 시점에 배치했다. [공개 원문](https://github.com/doublespeakgames/adarkroom/blob/master/script/room.js)
+- **Cookie Clicker** 방치형 캐릭터 대사. 공개 미러 `master`의 `loc/KO.js`에서 `Ticker (grandma)`와 `Cookie blab`을 대조했다. 평상시 혼잣말을 여러 줄로 돌리는 구조와 `-란다`, `-습니다`, `-어요`가 주는 거리 차이를 참고했다. “고마워요”처럼 짧은 해요체 어미만 참고하고 할머니의 반말, 윽박, 참여 재촉은 미르에게 쓰지 않았다. [한국어 원문](https://github.com/ozh/cookieclicker/blob/master/loc/KO.js)
+- **Dungeon Janitor** PuzzleScript 퍼즐 예제. `master`의 `src/demo/dungeon janitor.txt` 중 `LEVELS`의 `MESSAGE`에서 조작과 조작 사이에 들어가는 주인공 혼잣말을 읽었다. 방의 변화에 반응하는 짧은 말과 발걸음 의성어를 참고해 미르는 막 들린 알림 소리와 방금 벌어진 연쇄에 반응하게 했다. [공개 원문](https://github.com/increpare/PuzzleScript/blob/master/src/demo/dungeon%20janitor.txt)
+- **Ren’Py Tutorial** 비주얼노벨 안내 캐릭터 아일린. `master`의 `tutorial/game/script.rpy` 중 `start`·`tutorials`와 `tutorial/game/tl/korean/script.rpy`의 인사·마무리를 비교했다. 인사하고 함께 할 일을 제안하는 순서, 대화와 포즈를 같이 바꾸는 방식, 선택 전에 안내를 한 번 끝내는 흐름을 참고했다. 한국어판의 “~이야”, “~해 봐” 같은 친근한 반말 형태는 미르의 해요체 기준에 맞춰 “~예요”, “~해 봐요”로 적용했다. [영어 원문](https://github.com/renpy/renpy/blob/master/tutorial/game/script.rpy) · [한국어 원문](https://github.com/renpy/renpy/blob/master/tutorial/game/tl/korean/script.rpy)

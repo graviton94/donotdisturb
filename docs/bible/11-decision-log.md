@@ -4,6 +4,7 @@
 
 | 날짜 | 결정 | 근거 / 문서 |
 |---|---|---|
+| 12-04 | 마스코트 표시 이름은 한국어 **미르**, 영어 **Miru**. 첫 안내는 화면 설명 → 직접 밀기 → 자유 플레이 → 첫 진전 안내 순서다. | 사용자, [첫 사용자 흐름 v3](../design/mascot/onboarding-v3.md) |
 | 11-27 | 동기화 진입 Lv75, GB 환산 기준 Lv60. 5→6티어 해금 간격을 배치부터 조정하고 기존 앱 해금은 보존한다. | 사용자 지시 · [v1.1 출시 검증](../balance/LAUNCH-V11-REPORT.md) |
 | 11-27 | 월간 패스의 30일 데이터 최대 가치를 ×8.4로 표시. 오버클럭 90시간은 별도 행과 코어 환산 값으로 제공. | [17 수익화](17-monetization.md) · [API](../balance/api-changes.md#v11-패스-가치) |
 | 11-26 | 프로젝트명 Do Not Disturb! / 방해 금지!, Android 설치 ID `io.github.graviton94.donotdisturb` | 사용자 · [인수인계](../HANDOFF.md) |

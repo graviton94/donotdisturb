@@ -714,7 +714,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 
 자동 정리는 v2에서 제거됐으므로 `autoClears`는 0이다. 충전 칸 수는 정산 전후 차이이며, `expired`에는 실제 부재 시간에 끝난 패스·배속 패스·부스트·오버클럭·피버·방해 금지 효과만 들어간다. `unlocked`는 이번 복귀 직전과 정산 뒤를 비교한 신규 기능이다.
 
-## 비공개 테스트 계측 · 레벨업 · 알리 장면
+## 비공개 테스트 계측 · 레벨업 · 미르 장면
 
 기존 `beats`, `state`, `prestigeReceipt`를 유지한다. 최상위 `levelUp`은 본편의 한 응답에서 레벨이 실제로 오를 때만 있다. 시작 레벨과 최종 레벨 사이에서 열린 항목을 합치고, 열림 레벨·종류·ID 순서로 정렬한다. 출현 순서와 기존 `levelUp` 비트는 그대로 재생할 수 있다. 이 응답은 렌더링과 한 번의 레벨업 통계를 위한 것이다. 아래 예시에서는 해금 항목 두 개를 발췌했다.
 
@@ -736,7 +736,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 
 - `kind`는 `app | pro | card | assist | feature`다. `icon`은 `app:<id>`, `card:<id>`, `assist:<id>` 또는 기존 기능 아이콘 이름이다. app과 PRO는 같은 앱 그림을 쓴다. 순서대로 내려오는 이름·설명 키는 [levelup-unlocks.json](levelup-unlocks.json)의 해당 `ko` / `en` 값을 locale에 넣어 쓴다. 슬롯 종류마다 한 카드에 합친다.
 - `rewards`는 별도의 레벨 통과 보상 배열 `[{kind,amount}]`다. 현행 규칙에서 레벨 통과 자체에는 지급이 없어 빈 배열이다. 밀기·복귀·보상 수령으로 들어온 P는 계속 기존 정산 필드를 사용한다. UI에 빈 보상 상자를 띄우거나 정산 P를 레벨 보상으로 한 번 더 더하지 않는다.
-- [계측 계약](closed-test-metrics.md#4-화면코어-필드)의 `telemetry`, `telemetryEvent`, `progressClass`와 [알리 장면 계약](alli-scene-triggers.md#1-화면-계약과-저장)의 `alliScenes`를 추가한다.
+- [계측 계약](closed-test-metrics.md#4-화면코어-필드)의 `telemetry`, `telemetryEvent`, `progressClass`와 [미르 장면 계약](alli-scene-triggers.md#1-화면-계약과-저장)의 `alliScenes`를 추가한다.
 
 ### 첫 보상 미수령 수와 비공개 빌드 이름
 
@@ -750,7 +750,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 
 오프닝 보상을 보여 줄 때 `ct_reward_shown.offer_n`은 `claimables[].offerN`에서 읽는다. 모두 받기는 `claimed[].offerN`, 개별 받기는 `telemetryEvent.pieces`를 사용한다. 광고·도전의 `remaining`은 남은 사용 횟수다. 앱 호스트 `info().cohort`가 있으면 `ct_cohort`로 쓰고, 비어 있으면 필드가 생략되므로 버전의 `v` 접두사를 사용한다. [빌드 속성과 계측 규칙](closed-test-metrics.md#오프닝-보상과-빌드-이름)
 
-### 타이틀 배경·알리 복장 자리
+### 타이틀 배경·미르 복장 자리
 
 `snapshot().cosmeticLoadout`에 `title_bg`와 `alli_outfit`이 추가된다. 각 값은 장착 ID 또는 `null`이다. 기존 `theme`과 `backdrop`은 판의 꾸미기 목록으로 계속 사용한다.
 
@@ -760,16 +760,20 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 
 기본 타이틀은 낮 화면이다. 예시 ID는 정식 판매 목록에 올리기 전까지 샘플 저장에서만 쓴다. [슬롯·가격 제안](cosmetic-expansion-slots.md)
 
-### 알리 대화 표시 등급
+### 미르 대화 표시 등급
 
 `alliScenes[]`가 `tier`를 내보낸다. ID·대사 키·수령 기록은 같은 기준을 쓴다.
 
 ```json
 {"alliScenes":[
   {"id":"alli_unlock_fever","key":"alli_unlock_fever","tier":"full"},
-  {"id":"alli_unlock_deck","key":"alli_unlock_deck","tier":"sd","art":"a04"},
+  {"id":"alli_unlock_deck","key":"alli_unlock_deck","tier":"sd","art":"g07"},
   {"id":"alli_unlock_pro","key":"alli_unlock_pro","tier":"merged","mergeInto":"level_up:unlocks"}
 ]}
 ```
 
 전신만 기존 `vnQ`에 넣는다. SD는 같은 키의 한 줄과 `art` 스티커로 처리하고, 합침은 `mergeInto`의 기존 화면이나 장면을 사용한다. 기기에 보관된 이전 대기열도 전신 키만 남기도록 정리한다. [47개 분류와 회귀 표](alli-scene-triggers.md#4-표시-분류)
+
+### 미르 온보딩 v3
+
+화면 표시 이름 키 `alli_name`은 ko `미르`, en `Miru`다. 내부 키와 세이브 경로는 그대로 쓴다. 첫 성공은 `hint().id` 행을 안내하고, `swipe` 응답의 `ok`, `telemetryEvent.firstSwipe`, `beats` 및 기존 `levelUp`으로 확인한다. 첫 레벨업·해금 후속 안내에는 새 코어 필드가 필요 없다. 기존 `alli_tutorial_done`은 `{"key":"alli_tutorial_done","id":"alli_tutorial_done","tier":"merged","mergeInto":"ftue:handoff"}`로 전달된다. [대사 키·그림·강조 ID와 화면 조건](../design/mascot/onboarding-v3.md#1-대사와-강조-위치)

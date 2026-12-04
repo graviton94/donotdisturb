@@ -1,13 +1,13 @@
 {
   "alli_name": {
-    "ko": "알리",
-    "en": "Alli",
+    "ko": "미르",
+    "en": "Miru",
     "scene": "sd",
     "art": "a01"
   },
   "alli_hello": {
-    "ko": "띵동, 알리 왔어요!|안녕, 알리예요!|오늘도 같이 치워요!",
-    "en": "Ding-dong, Alli's here!|Hi, I'm Alli!|Let's tidy up together!",
+    "ko": "띵동, 미르 왔어요!|안녕, 미르예요!|오늘도 같이 치워요!",
+    "en": "Ding-dong, Miru's here!|Hi, I'm Miru!|Let's tidy up together!",
     "scene": "sd",
     "art": "a01"
   },
@@ -156,8 +156,8 @@
     "art": "a06"
   },
   "alli_idle": {
-    "ko": "알리도 기지개 켜요!|알림들, 잠든 거예요?|앗, 제가 먼저 졸려요!",
-    "en": "Alli's having a stretch!|Are the alerts asleep?|Oops, I got sleepy first!",
+    "ko": "미르도 기지개 켜요!|알림들, 잠든 거예요?|앗, 제가 먼저 졸려요!",
+    "en": "Miru's having a stretch!|Are the alerts asleep?|Oops, I got sleepy first!",
     "scene": "sd",
     "art": "c01"
   },
@@ -186,14 +186,14 @@
     "art": "a03"
   },
   "alli_world_greet": {
-    "ko": "안녕, 알리예요!|띵동, 알리가 왔어요!",
-    "en": "Hi, I'm Alli!|Ding-dong, Alli's here!",
+    "ko": "안녕, 미르예요!|띵동, 미르가 왔어요!",
+    "en": "Hi, I'm Miru!|Ding-dong, Miru's here!",
     "scene": "full",
     "art": "f11"
   },
   "alli_world_home": {
-    "ko": "저는 폰 속에 살아요.|여긴 알리네 집이에요!",
-    "en": "I live in this phone.|This phone is Alli's home!",
+    "ko": "저는 폰 속에 살아요.|여긴 미르네 집이에요!",
+    "en": "I live in this phone.|This phone is Miru's home!",
     "scene": "full",
     "art": "f12"
   },
@@ -204,8 +204,8 @@
     "art": "f31"
   },
   "alli_world_team": {
-    "ko": "저랑 같이 치워요!|알리랑 정리해 볼까요?",
-    "en": "Let's tidy up together!|Want to tidy up with Alli?",
+    "ko": "저랑 같이 치워요!|미르랑 정리해 볼까요?",
+    "en": "Let's tidy up together!|Want to tidy up with Miru?",
     "scene": "full",
     "art": "f44"
   },

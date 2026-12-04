@@ -118,11 +118,46 @@ class ClosedTestContractTest {
         assertTrue(paid.getValue("ok").jsonPrimitive.boolean)
         val sd = signal(parse(session.snapshot(season + 3)), "alli_purchase_thanks")
         assertEquals("sd", sd.getValue("tier").jsonPrimitive.content)
-        assertEquals("d05", sd.getValue("art").jsonPrimitive.content)
+        assertEquals("d12", sd.getValue("art").jsonPrimitive.content)
         assertEquals("alli_purchase_thanks", sd.getValue("id").jsonPrimitive.content)
         val restored = WebSession(engine, SaveCodec.decode(session.save()), season + 4)
         assertTrue(parse(restored.snapshot(season + 4)).keys().isEmpty())
         assertEquals(47, AlliSceneDelivery.keys.size)
+    }
+
+    @Test fun guidedFirstSwipeBurstsOnTheSameStarterRowAcrossSeeds() {
+        for (seed in 0L..63L) {
+            val session = WebSession(engine, engine.newGame(now, seed), now)
+            val hint = parse(session.hint(now)).getValue("id").jsonPrimitive.content.toLong()
+            assertEquals(4L, hint)
+            val result = parse(session.swipe(hint, now))
+            val facts = result.getValue("telemetryEvent").jsonObject
+            assertTrue(result.getValue("ok").jsonPrimitive.boolean, "seed $seed")
+            assertTrue(facts.getValue("firstSwipe").jsonPrimitive.boolean, "seed $seed")
+            assertTrue(facts.getValue("physical").jsonPrimitive.int > 0, "seed $seed")
+            assertTrue(result.getValue("earned").jsonPrimitive.content.toBigInteger().signum() > 0, "seed $seed")
+            assertTrue(result.getValue("beats").jsonArray.any {
+                it.jsonObject.getValue("t").jsonPrimitive.content == "burst"
+            }, "seed $seed")
+        }
+    }
+
+    @Test fun revisedSceneArtAndGuideHandoffKeepTheSameKeys() {
+        val stickers = mapOf(
+            "alli_unlock_reset" to "g05", "alli_unlock_cloud" to "g06",
+            "alli_unlock_book" to "g09", "alli_unlock_deck" to "g07",
+            "alli_purchase_thanks" to "d12",
+        )
+        for ((key, art) in stickers) {
+            val signal = kotlinx.serialization.json.buildJsonObject { AlliSceneDelivery.putIn(this, key) }
+            assertEquals("sd", signal.getValue("tier").jsonPrimitive.content)
+            assertEquals(art, signal.getValue("art").jsonPrimitive.content)
+        }
+        val handoff = kotlinx.serialization.json.buildJsonObject {
+            AlliSceneDelivery.putIn(this, "alli_tutorial_done")
+        }
+        assertEquals("merged", handoff.getValue("tier").jsonPrimitive.content)
+        assertEquals("ftue:handoff", handoff.getValue("mergeInto").jsonPrimitive.content)
     }
 
     @Test fun openingOfferCountsUnclaimedCheckpointsAcrossSaveAndBothClaimPaths() {
