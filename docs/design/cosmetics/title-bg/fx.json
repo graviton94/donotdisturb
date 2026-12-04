@@ -2,46 +2,621 @@
  "_doc": [
   "Ambient effects for the cosmetic title backgrounds, v2 (12/4). Reference renderer: fx.js in this folder (used by preview.html and ../../title-v3plus.html).",
   "All coordinates are 0..1 of the 1080x1920 image. The renderer maps them through the same cover transform as the image, so they stay glued to the picture on any phone shape.",
-  "geometry: floor = polygon of the walkable/wet ground; puddles = ellipses {c:[x,y], r:[rx,ry]} drawn in the picture's perspective (ry/rx is the puddle's own foreshortening); horizon = y of the vanishing line, used to shrink ripples and flakes with distance.",
+  "geometry: floor = polygon of the walkable/wet ground; puddles = ellipses {c:[x,y], r:[rx,ry]} drawn in the picture's perspective (ry/rx is the puddle's own foreshortening); horizon = y of the vanishing line, used to shrink ripples and flakes with distance. rain = sparse drizzle aimed at puddles/floor.",
   "Rain rules: drops only ripple where they land inside a puddle; on wet floor they make a tiny splash; drops that fall behind something (planters, foliage) stop at that thing's top edge ('stop') and never ripple. Ripples are clipped to their puddle.",
   "Budget: at most ~90 live particles per scene at 1080 width; halve on low-end. Reduced motion: keep glow/rays at their resting level, no moving particles."
  ],
  "title_bg_winter_bus_stop": {
-  "geometry": { "horizon": 0.555, "floor": [[0.0, 0.70], [0.42, 0.66], [0.62, 0.66], [1.0, 0.74], [1.0, 1.0], [0.0, 1.0]] },
+  "geometry": {
+   "horizon": 0.555,
+   "floor": [
+    [
+     0.0,
+     0.7
+    ],
+    [
+     0.42,
+     0.66
+    ],
+    [
+     0.62,
+     0.66
+    ],
+    [
+     1.0,
+     0.74
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  },
   "layers": [
-   { "type": "glow", "x": 0.885, "y": 0.333, "r": 0.06, "color": "#FFE7B0", "rest": 0.42, "amp": 0.06, "period": 5.5 },
-   { "type": "marquee", "rect": [0.058, 0.483, 0.175, 0.512], "color": "#FFB060", "speed": 0.05 },
-   { "type": "motes", "rect": [0.245, 0.50, 0.36, 0.655], "count": 10, "color": "#FFF1D0" },
-   { "type": "snow", "far": 34, "mid": 22, "near": 5, "wind": 0.012 },
-   { "type": "clump", "rect": [0.0, 0.27, 0.17, 0.37], "every": [6, 11], "fall": 0.18 },
-   { "type": "glint", "area": [[0.1, 0.74], [0.95, 0.76], [0.95, 0.97], [0.25, 0.97]], "count": 4, "size": 9, "tint": "#EAF4FF" }
+   {
+    "type": "glow",
+    "x": 0.885,
+    "y": 0.333,
+    "r": 0.06,
+    "color": "#FFE7B0",
+    "rest": 0.42,
+    "amp": 0.06,
+    "period": 5.5
+   },
+   {
+    "type": "marquee",
+    "rect": [
+     0.058,
+     0.483,
+     0.175,
+     0.512
+    ],
+    "color": "#FFB060",
+    "speed": 0.05
+   },
+   {
+    "type": "motes",
+    "rect": [
+     0.245,
+     0.5,
+     0.36,
+     0.655
+    ],
+    "count": 10,
+    "color": "#FFF1D0"
+   },
+   {
+    "type": "snow",
+    "far": 48,
+    "mid": 30,
+    "near": 6,
+    "wind": 0.012
+   },
+   {
+    "type": "clump",
+    "rect": [
+     0.0,
+     0.27,
+     0.17,
+     0.37
+    ],
+    "every": [
+     4,
+     8
+    ],
+    "fall": 0.18
+   },
+   {
+    "type": "glint",
+    "area": [
+     [
+      0.1,
+      0.74
+     ],
+     [
+      0.95,
+      0.76
+     ],
+     [
+      0.95,
+      0.97
+     ],
+     [
+      0.25,
+      0.97
+     ]
+    ],
+    "count": 6,
+    "size": 9,
+    "tint": "#EAF4FF"
+   }
   ]
  },
  "title_bg_thaw_walkway": {
-  "geometry": { "horizon": 0.55,
-   "floor": [[0.0, 0.62], [0.30, 0.575], [0.42, 0.575], [1.0, 0.78], [1.0, 1.0], [0.0, 1.0]],
-   "puddles": [ { "c": [0.22, 0.69], "r": [0.14, 0.017] }, { "c": [0.615, 0.641], "r": [0.075, 0.0065] }, { "c": [0.845, 0.783], "r": [0.165, 0.02] } ] },
+  "geometry": {
+   "horizon": 0.55,
+   "floor": [
+    [
+     0.0,
+     0.62
+    ],
+    [
+     0.3,
+     0.575
+    ],
+    [
+     0.42,
+     0.575
+    ],
+    [
+     1.0,
+     0.78
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "puddles": [
+    {
+     "c": [
+      0.22,
+      0.69
+     ],
+     "r": [
+      0.14,
+      0.017
+     ]
+    },
+    {
+     "c": [
+      0.615,
+      0.641
+     ],
+     "r": [
+      0.075,
+      0.0065
+     ]
+    },
+    {
+     "c": [
+      0.845,
+      0.783
+     ],
+     "r": [
+      0.165,
+      0.02
+     ]
+    }
+   ]
+  },
   "layers": [
-   { "type": "glow", "x": 0.92, "y": 0.0, "r": 0.45, "color": "#FFF6DE", "rest": 0.16, "amp": 0.05, "period": 9 },
-   { "type": "petals", "from": [0.0, 0.0, 0.42, 0.33], "count": 14, "wind": 0.018 },
-   { "type": "shimmer", "in": "puddles", "count": 2, "color": "#FFFFFF" },
-   { "type": "glint", "in": "puddles", "count": 2, "size": 8, "tint": "#FFFFFF" },
-   { "type": "glint", "area": [[0.72, 0.555], [1.0, 0.555], [1.0, 0.62], [0.72, 0.60]], "count": 4, "size": 6, "tint": "#FFF8E8" }
+   {
+    "type": "glow",
+    "x": 0.92,
+    "y": 0.0,
+    "r": 0.45,
+    "color": "#FFF6DE",
+    "rest": 0.16,
+    "amp": 0.05,
+    "period": 9
+   },
+   {
+    "type": "petals",
+    "from": [
+     0.0,
+     0.0,
+     0.42,
+     0.33
+    ],
+    "count": 22,
+    "wind": 0.018
+   },
+   {
+    "type": "shimmer",
+    "in": "puddles",
+    "count": 2,
+    "color": "#FFFFFF"
+   },
+   {
+    "type": "glint",
+    "in": "puddles",
+    "count": 2,
+    "size": 8,
+    "tint": "#FFFFFF"
+   },
+   {
+    "type": "glint",
+    "area": [
+     [
+      0.72,
+      0.555
+     ],
+     [
+      1.0,
+      0.555
+     ],
+     [
+      1.0,
+      0.62
+     ],
+     [
+      0.72,
+      0.6
+     ]
+    ],
+    "count": 4,
+    "size": 6,
+    "tint": "#FFF8E8"
+   }
   ]
  },
  "title_bg_rainy_rooftop": {
-  "geometry": { "horizon": 0.47,
-   "floor": [[0.15, 0.635], [0.70, 0.635], [0.80, 0.68], [1.0, 0.77], [1.0, 1.0], [0.0, 1.0], [0.0, 0.72], [0.145, 0.70]],
-   "puddles": [ { "c": [0.245, 0.803], "r": [0.17, 0.02] }, { "c": [0.216, 0.703], "r": [0.065, 0.0065] }, { "c": [0.281, 0.766], "r": [0.065, 0.006] },
-    { "c": [0.638, 0.742], "r": [0.05, 0.005] }, { "c": [0.875, 0.889], "r": [0.105, 0.012] } ] },
+  "geometry": {
+   "horizon": 0.47,
+   "floor": [
+    [
+     0.15,
+     0.635
+    ],
+    [
+     0.7,
+     0.635
+    ],
+    [
+     0.8,
+     0.68
+    ],
+    [
+     1.0,
+     0.77
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     0.72
+    ],
+    [
+     0.145,
+     0.7
+    ]
+   ],
+   "puddles": [
+    {
+     "c": [
+      0.245,
+      0.803
+     ],
+     "r": [
+      0.17,
+      0.02
+     ]
+    },
+    {
+     "c": [
+      0.216,
+      0.703
+     ],
+     "r": [
+      0.065,
+      0.0065
+     ]
+    },
+    {
+     "c": [
+      0.281,
+      0.766
+     ],
+     "r": [
+      0.065,
+      0.006
+     ]
+    },
+    {
+     "c": [
+      0.638,
+      0.742
+     ],
+     "r": [
+      0.05,
+      0.005
+     ]
+    },
+    {
+     "c": [
+      0.875,
+      0.889
+     ],
+     "r": [
+      0.105,
+      0.012
+     ]
+    }
+   ]
+  },
   "layers": [
-   { "type": "rays", "x": 0.80, "y": 0.26, "angle": 118, "spread": 30, "count": 5, "length": 0.55, "color": "#FFF3D6", "rest": 0.07, "amp": 0.05, "period": 8 },
-   { "type": "drip", "from": [0.015, 0.333, 0.125, 0.333], "stop": 0.575, "every": [1.2, 2.6], "note": "eaves; lands behind the hydrangea planter, no ripple" },
-   { "type": "drip", "from": [0.79, 0.688, 0.79, 0.688], "land": 0.705, "every": [2.5, 4.5], "note": "umbrella tip onto wet floor: tiny splash" },
-   { "type": "railbeads", "line": [0.30, 0.508, 0.98, 0.508], "count": 5, "stop": 0.598, "every": [3, 6] },
-   { "type": "ripple", "in": "puddles", "every": [1.4, 3.2] },
-   { "type": "shimmer", "in": "puddles", "count": 2, "color": "#FFF6E6" },
-   { "type": "glint", "area": [[0.5, 0.70], [0.8, 0.70], [0.85, 0.86], [0.45, 0.86]], "count": 2, "size": 8, "tint": "#FFF3DC" }
+   {
+    "type": "rays",
+    "x": 0.8,
+    "y": 0.26,
+    "angle": 118,
+    "spread": 30,
+    "count": 5,
+    "length": 0.55,
+    "color": "#FFF3D6",
+    "rest": 0.07,
+    "amp": 0.05,
+    "period": 8
+   },
+   {
+    "type": "rain",
+    "count": 10,
+    "puddleShare": 0.6,
+    "slant": 0.1,
+    "note": "last drizzle: every drop is aimed at a puddle (ripple) or the open floor (tiny splash); never lands on planters or the wall"
+   },
+   {
+    "type": "drip",
+    "from": [
+     0.015,
+     0.333,
+     0.125,
+     0.333
+    ],
+    "stop": 0.575,
+    "every": [
+     0.9,
+     2.0
+    ],
+    "note": "eaves; lands behind the hydrangea planter, no ripple"
+   },
+   {
+    "type": "drip",
+    "from": [
+     0.79,
+     0.688,
+     0.79,
+     0.688
+    ],
+    "land": 0.705,
+    "every": [
+     1.6,
+     3.0
+    ],
+    "note": "umbrella tip onto wet floor: tiny splash"
+   },
+   {
+    "type": "railbeads",
+    "line": [
+     0.3,
+     0.508,
+     0.98,
+     0.508
+    ],
+    "count": 5,
+    "stop": 0.598,
+    "every": [
+     3,
+     6
+    ]
+   },
+   {
+    "type": "ripple",
+    "in": "puddles",
+    "every": [
+     0.6,
+     1.4
+    ]
+   },
+   {
+    "type": "shimmer",
+    "in": "puddles",
+    "count": 2,
+    "color": "#FFF6E6"
+   },
+   {
+    "type": "glint",
+    "area": [
+     [
+      0.5,
+      0.7
+     ],
+     [
+      0.8,
+      0.7
+     ],
+     [
+      0.85,
+      0.86
+     ],
+     [
+      0.45,
+      0.86
+     ]
+    ],
+    "count": 2,
+    "size": 8,
+    "tint": "#FFF3DC"
+   }
+  ]
+ },
+ "title_bg_winter_lights_plaza": {
+  "geometry": {
+   "horizon": 0.56,
+   "floor": [
+    [
+     0.25,
+     0.575
+    ],
+    [
+     0.75,
+     0.575
+    ],
+    [
+     1.0,
+     0.7
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     0.68
+    ]
+   ]
+  },
+  "layers": [
+   {
+    "type": "glow",
+    "x": 0.86,
+    "y": 0.395,
+    "r": 0.09,
+    "color": "#FFD98A",
+    "rest": 0.45,
+    "amp": 0.07,
+    "period": 5
+   },
+   {
+    "type": "glow",
+    "x": 0.045,
+    "y": 0.485,
+    "r": 0.05,
+    "color": "#FFD98A",
+    "rest": 0.4,
+    "amp": 0.06,
+    "period": 6.5
+   },
+   {
+    "type": "glow",
+    "x": 0.5,
+    "y": 0.47,
+    "r": 0.35,
+    "color": "#FFC8A0",
+    "rest": 0.12,
+    "amp": 0.04,
+    "period": 10
+   },
+   {
+    "type": "twinkle",
+    "color": "#FFDD99",
+    "size": 16,
+    "count": 30,
+    "note": "the three light swags",
+    "lines": [
+     [
+      0.0,
+      0.235,
+      0.156,
+      0.279,
+      0.29,
+      0.306,
+      0.45,
+      0.313,
+      0.608,
+      0.308,
+      0.696,
+      0.295,
+      0.783,
+      0.276,
+      0.875,
+      0.25,
+      0.95,
+      0.222
+     ],
+     [
+      0.22,
+      0.375,
+      0.3,
+      0.393,
+      0.4,
+      0.41,
+      0.5,
+      0.412,
+      0.6,
+      0.4,
+      0.7,
+      0.38,
+      0.8,
+      0.35
+     ],
+     [
+      0.0,
+      0.075,
+      0.08,
+      0.058,
+      0.135,
+      0.045,
+      0.18,
+      0.03,
+      0.24,
+      0.01
+     ],
+     [
+      0.77,
+      0.01,
+      0.82,
+      0.025,
+      0.86,
+      0.04,
+      0.92,
+      0.06,
+      0.97,
+      0.075
+     ]
+    ]
+   },
+   {
+    "type": "glint",
+    "area": [
+     [
+      0.295,
+      0.385
+     ],
+     [
+      0.37,
+      0.53
+     ],
+     [
+      0.22,
+      0.53
+     ]
+    ],
+    "count": 5,
+    "size": 5,
+    "tint": "#FFE6A8",
+    "note": "tree lights"
+   },
+   {
+    "type": "snow",
+    "far": 44,
+    "mid": 26,
+    "near": 5,
+    "wind": 0.008
+   },
+   {
+    "type": "glint",
+    "area": [
+     [
+      0.05,
+      0.72
+     ],
+     [
+      0.95,
+      0.72
+     ],
+     [
+      1.0,
+      0.97
+     ],
+     [
+      0.0,
+      0.97
+     ]
+    ],
+    "count": 5,
+    "size": 8,
+    "tint": "#FFF2DC"
+   }
   ]
  }
 }
