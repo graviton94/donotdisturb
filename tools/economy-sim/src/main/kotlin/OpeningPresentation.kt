@@ -6,6 +6,7 @@ import com.graviton94.notificationcleaner.core.WebSession
 import java.io.File
 import java.time.Instant
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -32,6 +33,8 @@ private data class Display(
     val time: Long, val kind: String, val key: String = "", val waitMs: Long? = null, val readyWaitMs: Long? = null,
 )
 private data class PaceResult(val displays: List<Display>, val deferred: Int, val drainAt: Long?)
+private data class GuidedSwipe(val rowId: Long, val ok: Boolean, val physical: Int, val earned: String)
+private data class OpeningTrace(val arrivals: List<Arrival>, val swipe: GuidedSwipe)
 
 private class PendingLevel(level: Arrival) {
     val from = level.from
@@ -57,7 +60,7 @@ private class PendingLevel(level: Arrival) {
 }
 
 /** Replays the c3071f9 queue on the input-ready clock. Modal reading time is outside that clock. */
-private fun paceOpening(arrivals: List<Arrival>, guideDoneAt: Long, routeTiers: Boolean): PaceResult {
+private fun paceOpening(arrivals: List<Arrival>, guideDoneAt: Long, routeTiers: Boolean, onboardingV3: Boolean = false): PaceResult {
     val shown = mutableListOf<Display>()
     val scenes = mutableListOf<Arrival>()
     var pending: PendingLevel? = null
@@ -69,12 +72,14 @@ private fun paceOpening(arrivals: List<Arrival>, guideDoneAt: Long, routeTiers: 
     var deferred = emptySet<String>()
     var remaining = emptySet<String>()
     var drainAt: Long? = null
+    var followUpAt = if (onboardingV3) arrivals.firstOrNull { it.to > it.from }
+        ?.let { maxOf(SHARED_GAP_MS, it.time) } ?: Long.MAX_VALUE else Long.MAX_VALUE
     val timeLimit = 60 * PRESENTATION_MINUTE
 
     while (true) {
         val arrivalAt = arrivals.getOrNull(index)?.time ?: Long.MAX_VALUE
         val boundary = if (frozenAtWindow) Long.MAX_VALUE else OPENING_LIMIT_MS
-        val now = minOf(arrivalAt, nextPump, boundary)
+        val now = minOf(arrivalAt, nextPump, boundary, followUpAt)
         if (now >= timeLimit) break
         val open = now < OPENING_LIMIT_MS
         if (!frozenAtWindow && !open) {
@@ -88,13 +93,21 @@ private fun paceOpening(arrivals: List<Arrival>, guideDoneAt: Long, routeTiers: 
             if (entry.scene == null) {
                 pending = pending?.apply { merge(entry) } ?: PendingLevel(entry)
                 pending.updated(now, open)
-            } else if ((!routeTiers || entry.tier == "full") &&
+            } else if ((!routeTiers || entry.tier == "full" || !onboardingV3 && entry.scene == "alli_tutorial_done") &&
+                (!onboardingV3 || entry.scene != "alli_tutorial_done") &&
                 (!entry.scene.startsWith("alli_tutorial_") || entry.scene == "alli_tutorial_done")) {
                 scenes += entry
             }
             if (nextPump == Long.MAX_VALUE && (pending != null || scenes.isNotEmpty())) nextPump = now + PUMP_MS
         }
         pending?.updated(now, open)
+        if (now == followUpAt) {
+            val level = requireNotNull(pending)
+            shown += Display(now, "onboarding_followup", "${level.from}->${level.to}")
+            pending = null
+            lastFull = now
+            followUpAt = Long.MAX_VALUE
+        }
         if (now != nextPump) continue
         nextPump = now + PUMP_MS
         val level = pending
@@ -103,6 +116,7 @@ private fun paceOpening(arrivals: List<Arrival>, guideDoneAt: Long, routeTiers: 
             continue
         }
         if (now < guideDoneAt) continue
+        if (onboardingV3 && followUpAt != Long.MAX_VALUE) continue
         val paceOk = now - lastFull >= SHARED_GAP_MS
         if (level != null) {
             if (!level.big(open)) {
@@ -161,7 +175,7 @@ private class OpeningPresentationRun(private val payer: Payer, private val seed:
         }
     }
 
-    fun play(): List<Arrival> {
+    fun play(): OpeningTrace {
         record("snapshot", game.snapshot(presentationStart))
         if (payer.pass) {
             record("buyPass", game.buyPass(payer.speed?.name ?: "month", "presentation-pass", presentationStart))
@@ -170,6 +184,7 @@ private class OpeningPresentationRun(private val payer: Payer, private val seed:
         val ads = listOf(AdSlot.CreditBox, AdSlot.Boost, AdSlot.Overclock, AdSlot.Battery, AdSlot.Battery)
         var adUsed = 0
         var nextClaim = 50_000L
+        var guidedSwipe: GuidedSwipe? = null
         val visits = if (plan == "continuous") 1 else 4
         val duration = if (visits == 1) 60 * PRESENTATION_MINUTE else 15 * PRESENTATION_MINUTE
         repeat(visits) { visit ->
@@ -191,7 +206,14 @@ private class OpeningPresentationRun(private val payer: Payer, private val seed:
                 if (game.state.feverGaugeBp >= 10_000) record("fever", game.fever(now))
                 val target = if (game.state.swipes == 0) engine.tutorialTarget(game.state, now) else engine.bestTarget(game.state, now)
                 if (target != null) {
-                    record("swipe", game.swipe(target, now))
+                    val reply = game.swipe(target, now)
+                    if (guidedSwipe == null) {
+                        val json = Json.parseToJsonElement(reply).jsonObject
+                        guidedSwipe = GuidedSwipe(target, json.getValue("ok").jsonPrimitive.boolean,
+                            json["telemetryEvent"]?.jsonObject?.get("physical")?.jsonPrimitive?.int ?: 0,
+                            json["earned"]?.jsonPrimitive?.content ?: "0")
+                    }
+                    record("swipe", reply)
                     // The first available app, then a deck upgrade, with a separate purchase for the first eligible card.
                     val s = game.state
                     Catalog.forRules(engine.rules).firstOrNull { engine.canBuy(s, it.id) }?.let {
@@ -209,7 +231,7 @@ private class OpeningPresentationRun(private val payer: Payer, private val seed:
                 local += 4_500
             }
         }
-        return points
+        return OpeningTrace(points, requireNotNull(guidedSwipe))
     }
 }
 
@@ -222,7 +244,7 @@ fun openingPresentation(out: File, seeds: Int) {
         Triple(plan, payer, seed) to OpeningPresentationRun(payer, seed, plan).play()
     }.toList()
     csv(out, listOf("plan", "profile", "seed", "ready_ms", "method", "kind", "from", "to", "keys"),
-        results.asSequence().flatMap { (case, arrivals) -> arrivals.asSequence().filter {
+        results.asSequence().flatMap { (case, trace) -> trace.arrivals.asSequence().filter {
             it.scene != null || it.unlocks.isNotEmpty() || it.to / 5 > it.from / 5
         }.map { row ->
             listOf(case.first, case.second.name, case.third, row.time, row.method, if (row.scene != null) "scene" else "level_screen",
@@ -230,11 +252,15 @@ fun openingPresentation(out: File, seeds: Int) {
         } })
     val summaries = mutableListOf<List<Any?>>()
     val displayRows = mutableListOf<List<Any?>>()
-    for ((case, arrivals) in results) {
+    val onboardingRows = mutableListOf<List<Any?>>()
+    for ((case, trace) in results) {
         val (plan, payer, seed) = case
-        for ((policy, routeTiers) in listOf("classified" to true, "all_full" to false)) {
-            val result = paceOpening(arrivals, guideDoneAt = 60_000L, routeTiers = routeTiers)
-            val visible = result.displays.filter { it.kind == "scene" || it.kind == "level_screen" }
+        val arrivals = trace.arrivals
+        for (policy in listOf("classified", "all_full", "onboarding_v3")) {
+            val routeTiers = policy != "all_full"
+            val v3 = policy == "onboarding_v3"
+            val result = paceOpening(arrivals, guideDoneAt = if (v3) 0 else 60_000L, routeTiers = routeTiers, onboardingV3 = v3)
+            val visible = result.displays.filter { it.kind == "scene" || it.kind == "level_screen" || it.kind == "onboarding_followup" }
             val gaps = visible.zipWithNext { a, b -> b.time - a.time }
             check(gaps.all { it >= SHARED_GAP_MS })
             val first = visible.filter { it.time < OPENING_LIMIT_MS }
@@ -242,6 +268,17 @@ fun openingPresentation(out: File, seeds: Int) {
             if (routeTiers) {
                 check(visible.count { it.kind == "scene" } <= 8)
                 check(requireNotNull(result.drainAt) <= OPENING_LIMIT_MS * 2)
+            }
+            if (v3) {
+                val swipe = trace.swipe
+                check(swipe.ok && swipe.physical > 0 && swipe.earned.toBigInteger().signum() > 0)
+                val followUp = visible.single { it.kind == "onboarding_followup" }
+                check(followUp.time in 60_000L..180_000L)
+                val levels = arrivals.filter { it.to > it.from }
+                onboardingRows += listOf(plan, payer.name, seed, swipe.rowId, swipe.ok, swipe.physical, swipe.earned,
+                    levels.firstOrNull()?.time, levels.firstOrNull { it.unlocks.isNotEmpty() }?.time,
+                    levels.firstOrNull { it.time > 0 }?.time,
+                    levels.firstOrNull { it.time > 0 && it.unlocks.isNotEmpty() }?.time, followUp.time)
             }
             summaries += listOf(plan, payer.name, seed, policy, first.count { it.kind == "scene" }, first.count { it.kind == "level_screen" },
                 visible.count { it.kind == "scene" }, visible.count { it.kind == "level_screen" },
@@ -256,4 +293,7 @@ fun openingPresentation(out: File, seeds: Int) {
         summaries.asSequence())
     csv(out.resolveSibling("${out.nameWithoutExtension}-display.csv"),
         listOf("plan", "profile", "seed", "policy", "readyMs", "kind", "id", "waitMs", "readyWaitMs"), displayRows.asSequence())
+    csv(out.resolveSibling("${out.nameWithoutExtension}-onboarding.csv"),
+        listOf("plan", "profile", "seed", "guidedRowId", "guidedOk", "guidedPhysical", "guidedEarned", "firstLevelMs",
+            "firstUnlockMs", "firstPostHandoffLevelMs", "firstPostHandoffUnlockMs", "followupShownMs"), onboardingRows.asSequence())
 }

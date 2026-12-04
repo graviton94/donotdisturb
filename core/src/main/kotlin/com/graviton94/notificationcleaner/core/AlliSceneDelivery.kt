@@ -6,17 +6,17 @@ import kotlinx.serialization.json.put
 /** The key and id still cover eligibility and the save ledger. Delivery controls presentation only. */
 internal object AlliSceneDelivery {
     private val full = setOf(
-        "alli_tutorial_done", "alli_unlock_event_cards", "alli_unlock_fever",
+        "alli_unlock_event_cards", "alli_unlock_fever",
         "alli_milestone_25", "alli_milestone_50", "alli_milestone_75",
         "alli_first_reset", "alli_first_sync", "alli_first_down", "alli_season_start", "alli_event_start",
     )
     private val sd = mapOf(
-        "alli_unlock_deck" to "a04", "alli_unlock_synergy" to "b04", "alli_unlock_battery" to "c03",
-        "alli_unlock_power_bank" to "c04", "alli_unlock_game_apps" to "d11", "alli_unlock_book" to "a04",
+        "alli_unlock_deck" to "g07", "alli_unlock_synergy" to "b04", "alli_unlock_battery" to "c03",
+        "alli_unlock_power_bank" to "c04", "alli_unlock_game_apps" to "d11", "alli_unlock_book" to "g09",
         "alli_unlock_missions" to "a08", "alli_unlock_achievements" to "b09", "alli_unlock_daily_challenge" to "b08",
         "alli_unlock_cosmetics" to "d11", "alli_unlock_spam_filter" to "c06", "alli_unlock_interrupt_block" to "c11",
-        "alli_unlock_growth" to "a07", "alli_unlock_reset" to "a09", "alli_unlock_cloud" to "a04",
-        "alli_purchase_thanks" to "d05",
+        "alli_unlock_growth" to "a07", "alli_unlock_reset" to "g05", "alli_unlock_cloud" to "g06",
+        "alli_purchase_thanks" to "d12",
     )
     private val merged = mapOf(
         "alli_tutorial_swipe" to "ftue:swipe",
@@ -25,6 +25,7 @@ internal object AlliSceneDelivery {
         "alli_tutorial_buy" to "ftue:buy",
         "alli_tutorial_upgrade" to "ftue:upgrade",
         "alli_tutorial_offline" to "ftue:offline",
+        "alli_tutorial_done" to "ftue:handoff",
         "alli_unlock_shop" to "ftue:buy",
         "alli_unlock_upgrade" to "ftue:upgrade",
         "alli_unlock_assists" to "level_up:unlocks",
@@ -55,7 +56,7 @@ internal object AlliSceneDelivery {
                 put("tier", "merged")
                 put("mergeInto", anchor)
             }
-            else -> error("Missing Alli scene delivery: $key")
+            else -> error("Missing scene delivery: $key")
         }
     }
 }

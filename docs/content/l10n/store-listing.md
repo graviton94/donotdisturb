@@ -10,7 +10,7 @@
 
 **자세한 설명**
 
-> 띵동, 띵동, 또 띵동. 폰이 알림으로 터지기 직전이에요.
+> 띵동, 띵동, 또 띵동. 폰이 알림으로 터지기 직전이에요. 폰 안에 사는 미르와 차근차근 정리해요.
 >
 > **밀어서, 합치고, 터뜨리세요.** 알림 한 줄을 밀면 위 알림이 떨어지고, 같은 앱끼리 닿는 순간 팡! 연쇄가 이어질수록 화면이 흔들리고 빛이 터지고 숫자가 폭발해요.
 >
@@ -34,7 +34,7 @@
 
 **Full description**
 
-> Ding. Ding. Ding. Your phone is about to burst with notifications.
+> Ding. Ding. Ding. Your phone is about to burst with notifications. Join Miru, who lives inside your phone, and clear the pile.
 >
 > **Swipe, merge, pop.** Swipe a notification away, the rows above drop down, and the moment two matching apps touch — POP! Keep the chain going and the screen shakes, light bursts and the numbers explode.
 >

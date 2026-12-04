@@ -41,9 +41,18 @@
 
 - `ccr-balance-port`의 `778fe0b`, `docs/balance/cosmetic-expansion-slots.md` §1~2. 타이틀 기본과 장착, 기존 18~24·24~32 가격 안. [슬롯과 가격 원본](cosmetic-expansion-slots.md)
 - `ccr-balance-port`의 `7497659`, `docs/balance/LAUNCH-V17-REPORT.md` §2와 `8f6e11d`, `docs/balance/LAUNCH-V19-REPORT.md` 「시즌 꾸미기」. 기본 8종, 기존 148조각 관문과 +2조각 보관가. [기존 수급 비교](LAUNCH-V17-REPORT.md#2-조각-교환소)
-- 화면 브랜치 `ccr-9efafd3c-bh5fdz`의 `58bc2bc`, `docs/design/mascot/persona.md` 「SD 알리 vs 기본 비율 알리」의 12/4 타이틀·로딩 결정. [낮 타이틀 원본](../design/mascot/persona.md#sd-알리-vs-기본-비율-알리-123-확정)
+- 화면 브랜치 `ccr-9efafd3c-bh5fdz`의 `58bc2bc`, `docs/design/mascot/persona.md` 「SD 미르 vs 기본 비율 미르」의 12/4 타이틀·로딩 결정. [낮 타이틀 원본](../design/mascot/persona.md#sd-미르-vs-기본-비율-미르-123-확정)
 
 ```bash
 ./gradlew -p tools/economy-sim installDist
 SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1 tools/economy-sim/build/install/economy-sim/bin/economy-sim season-pieces /tmp/dnd-season-pieces.csv 8 112
 ```
+
+## 5. 썸네일과 미리 보기 발주
+
+| 용도 | 대상 ID | 필요한 결과물 |
+|---|---|---|
+| 타이틀 배경 | `title_bg_winter_bus_stop`, `title_bg_winter_window_desk`, `title_bg_thaw_walkway`, `title_bg_rainy_rooftop` | 세로형 배경 원본과 같은 장면의 썸네일 크롭. 미리 보기는 실제 타이틀에 원본을 적용한다. 로고·시작 버튼·전신 캐릭터 자리는 비워 둔다. |
+| 미르 복장 | `alli_outfit_winter_knit`, `alli_outfit_winter_post`, `alli_outfit_raincoat`, `alli_outfit_thaw_commute` | 투명 전신 타이틀 컷, 대화용 기본 자세 컷, SD 말하기·도크 쉬기 자세. 썸네일은 전신을 크롭한다. 미리 보기는 타이틀과 말풍선에서 각각 새 복장이 실제로 보이게 한다. |
+
+그림의 구체적인 소재와 색은 §2의 품목별 발주 메모를 따른다. 남은 표정은 복장별 대응 원본이 생길 때까지 기존 그림으로 표시한다.
