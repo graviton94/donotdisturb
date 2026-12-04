@@ -56,6 +56,33 @@ class ClosedTestContractTest {
         assertNull(parse(restore.swipe(-1, now + 4))["telemetryEvent"])
     }
 
+    @Test fun freshSeedFiveOnlyIntroducesFeaturesAtTheirMeaningfulOpportunities() {
+        val beforeSeason = java.time.LocalDate.of(2026, 12, 4).toEpochDay() * DAY_MS
+        val session = WebSession(engine, engine.newGame(beforeSeason, 5), beforeSeason)
+        assertTrue(parse(session.snapshot(beforeSeason)).keys().isEmpty())
+        assertEquals(0L, session.state.account.credits)
+        assertTrue(engine.activeSets(session.state) > 0) // Clock and Memo already form a starter pair.
+
+        val hint = assertNotNull(engine.tutorialTarget(session.state, beforeSeason))
+        val first = parse(session.swipe(hint, beforeSeason + 4_500))
+        assertFalse("alli_unlock_synergy" in first.keys())
+        assertFalse("alli_unlock_data_shop" in first.keys())
+        assertFalse("alli_unlock_missions" in first.keys())
+        assertEquals(Catalog.forRules(engine.rules).any { engine.canBuy(session.state, it.id) }, "alli_unlock_shop" in first.keys())
+        assertEquals(session.state.active.any { session.state.wallet >= engine.upgradePrice(session.state, it) }, "alli_unlock_upgrade" in first.keys())
+
+        val nextHint = assertNotNull(engine.tutorialTarget(session.state, beforeSeason + 9_000))
+        val second = parse(session.swipe(nextHint, beforeSeason + 9_000))
+        assertTrue("alli_unlock_shop" in second.keys())
+        val paid = parse(session.attend(beforeSeason + 9_001))
+        assertTrue(session.state.account.credits > 0)
+        assertTrue("alli_unlock_data_shop" in paid.keys())
+        assertTrue(parse(session.snapshot(beforeSeason + 9_002)).keys().isEmpty())
+        val app = Catalog.forRules(engine.rules).first { engine.canBuy(session.state, it.id) }
+        val buy = parse(session.buy(app.id, beforeSeason + 9_003, equip = true))
+        assertTrue("alli_unlock_synergy" in buy.keys())
+    }
+
     @Test fun timedRewardVersusRegularRewardIsVisibleBeforeAndAfterClaim() {
         val session = WebSession(engine, now = now)
         repeat(3) { i -> session.swipe(session.state.rows.first().id, now + i * 1_000L) }
@@ -72,6 +99,24 @@ class ClosedTestContractTest {
         assertEquals("timed", claimed["opening"])
         assertEquals("reward", claimed["attendance"])
         assertFalse("action" in claimed)
+    }
+
+    @Test fun openingOfferCountsUnclaimedCheckpointsAcrossSaveAndBothClaimPaths() {
+        val session = WebSession(engine, now = now)
+        repeat(9) { session.swipe(session.state.rows.first().id, now + it * 1_000) }
+        val opened = now + 151_000
+        val restored = WebSession(engine, SaveCodec.decode(session.save()), opened)
+        val offers = parse(restored.snapshot(opened)).getValue("claimables").jsonArray.map { it.jsonObject }
+        val opening = offers.single { it.getValue("kind").jsonPrimitive.content == "opening" }
+        assertEquals(3, opening.getValue("offerN").jsonPrimitive.int)
+        assertNull(opening["remaining"])
+        assertTrue(offers.filter { it !== opening }.none { "offerN" in it })
+        val direct = parse(restored.claimOpening(opened)).getValue("telemetryEvent").jsonObject
+        assertEquals(3, direct.getValue("pieces").jsonPrimitive.int)
+        assertTrue(parse(restored.snapshot(opened)).getValue("claimables").jsonArray.none { "offerN" in it.jsonObject })
+        val bulk = parse(session.claimAll(opened)).getValue("claimed").jsonArray.map { it.jsonObject }
+            .single { it.getValue("kind").jsonPrimitive.content == "opening" }
+        assertEquals(3, bulk.getValue("offerN").jsonPrimitive.int)
     }
 
     @Test fun milestonesHandleALeapAndDoNotReplayFromAnOldSave() {

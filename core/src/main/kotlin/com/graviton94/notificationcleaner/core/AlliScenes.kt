@@ -108,10 +108,10 @@ internal class AlliScenes(private val engine: Engine) {
         val top = highest(s)
         val resets = engine.paidFactoryResets(s)
         val synced = s.backup.cloud.syncs > 0
-        addWhen("shop") { started }
-        addWhen("upgrade") { started }
+        addWhen("shop") { started && (firstBuy || Catalog.forRules(engine.rules).any { engine.canBuy(s, it.id) }) }
+        addWhen("upgrade") { started && (upgrades(s) > 0 || s.active.any { s.wallet >= engine.upgradePrice(s, it) }) }
         addWhen("deck") { started && firstBuy }
-        addWhen("synergy") { engine.activeSets(s) > 0 }
+        addWhen("synergy") { started && s.active.any { it !in Catalog.starter } && engine.activeSets(s) > 0 }
         addWhen("battery") { started && !s.challengeBoard && s.energy < engine.energyCap(s) }
         addWhen("power_bank") { s.powerBankReserve > 0 || (s.account.tickets[CreditItem.Battery] ?: 0) > 0 }
         addWhen("fever") { s.feverGaugeBp >= 10_000 || engine.feverActive(s, now) }
@@ -122,7 +122,11 @@ internal class AlliScenes(private val engine: Engine) {
         addWhen("inbox") { started && (s.account.attendDay < dayOf(now) || OpeningRewards.earned(s, now, engine.rules) > 0) }
         addWhen("book") { started && firstBuy }
         addWhen("attendance") { started && s.account.attendDay < dayOf(now) }
-        addWhen("missions") { started && s.account.missionProgressDay == dayOf(now) }
+        addWhen("missions") {
+            if (!started) false else Meta(engine).let { meta ->
+                meta.missionsFor(now).any { meta.missionProgress(s, it, now) >= it.goal }
+            }
+        }
         addWhen("achievements") { s.account.titles.isNotEmpty() }
         addWhen("daily_challenge") { s.account.challengeDay >= 0 }
         addWhen("leaderboard") { s.account.rankedBestDay >= 0 || s.account.challengeBest != "0" }
@@ -137,7 +141,7 @@ internal class AlliScenes(private val engine: Engine) {
         addWhen("cloud_shop") { synced }
         addWhen("premium") { s.account.starVouchers > 0 || s.account.premium.isNotEmpty() }
         addWhen("ads") { started && s.account.adUses.values.any { it > 0 } }
-        addWhen("data_shop") { s.account.credits > 0 }
+        addWhen("data_shop") { started && s.account.credits > 0 }
         addWhen("pass") { s.account.passUntil > now }
         for (level in listOf(25, 50, 75)) if (top >= level) add("alli_milestone_$level")
     }

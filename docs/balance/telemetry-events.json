@@ -2,7 +2,7 @@
   "version": 1,
   "common": {
     "ct_version": "int, 계약 버전 1",
-    "ct_cohort": "string, 승인된 비공개 빌드 이름",
+    "ct_cohort": "string, info().cohort 우선, 없으면 v + info().version, 개발 서버는 dev",
     "session_id": "string, 기존 game_session_start의 임의 ID",
     "foreground_elapsed_ms": "int, 전경 누적 단조 시계",
     "level": "int, 본편 현재 레벨",
@@ -11,7 +11,7 @@
     "prev_action": "string?, 직전에 성공한 본편 행동 종류",
     "next_kind": "string?, 실제 보이는 추천 종류",
     "mode": "string, normal 또는 challenge",
-    "input_ready_elapsed_ms": "int, 본편 조작 가능 누적 단조 시계"
+    "input_ready_elapsed_ms": "int, 조작 가능 누적 단조 시계. 백그라운드·밀기 연출·대화·레벨업 화면에서 정지"
   },
   "events": {
     "game_session_start": {
@@ -40,7 +40,7 @@
       }
     },
     "chain": {
-      "when": "실제 폭발이 있었던 본편 밀기. 기존 5% 표본은 유지하고 비공개 첫 10분은 대체하여 전수",
+      "when": "실제 폭발이 있었던 본편 밀기. 첫 성공 밀기부터 조작 가능 시간 10분까지 전수, 이후 5% 표본",
       "source": "telemetryEvent",
       "fields": {
         "physical": "실제 Burst 개수",
@@ -84,12 +84,12 @@
     },
     "ct_reward_shown": {
       "when": "보상 카운트나 카드가 처음 눈에 보이고 획득 가능해진 시점",
-      "source": "claimables[].progressClass, claimables[].id; 실제 표시 시각은 화면",
+      "source": "claimables[].id, progressClass, offerN; 실제 표시 시각은 화면",
       "fields": {
         "reward_id": "안정 ID",
         "reward_kind": "opening / book / growth / 기타",
         "progress_class": "timed / reward / action",
-        "offer_n": "오프닝에서 누적 미수령 칸 수"
+        "offer_n": "오프닝 항목의 claimables[].offerN. 누적 미수령 칸 수"
       }
     },
     "ct_reward_claimed": {
@@ -99,7 +99,7 @@
         "reward_id": "안정 ID",
         "reward_kind": "opening / book / growth / 기타",
         "progress_class": "timed / reward",
-        "offer_n": "실제 수령한 오프닝 칸 수"
+        "offer_n": "claimed[].offerN(모두 받기) 또는 telemetryEvent.pieces(개별 받기). 실제 지급 칸 수"
       }
     },
     "ct_next_action_shown": {

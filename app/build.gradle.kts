@@ -28,6 +28,8 @@ android {
         // Play versionCode = 1000 + AAB workflow run number (always above the old test builds); local/test builds stay 4
         versionCode = System.getenv("DND_VERSION_CODE")?.toIntOrNull()?.let { 1000 + it } ?: 4
         versionName = System.getenv("DND_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.4.0-web"
+        val cohort = prop("DND_COHORT", "").trim().takeIf { it.matches(Regex("[A-Za-z0-9._-]{1,64}")) }.orEmpty()
+        buildConfigField("String", "CLOSED_TEST_COHORT", "\"$cohort\"")
         buildConfigField("boolean", "FIREBASE", hasFirebase.toString())
         // Kakao native app key (public, ships in the APK; secret KAKAO_NATIVE_APP_KEY in CI). Empty = Kakao sign-in hidden.
         val kakaoKey = prop("KAKAO_NATIVE_APP_KEY", "")

@@ -116,7 +116,9 @@ class GameBridge(private val context: Context) {
             "claimGrowthMission" -> session.claimGrowthMission(a.optString("period"), t)
             "claimAchievementRank" -> session.claimAchievementRank(a.optString("id"), t)
             "buyCloud" -> session.buyCloud(a.optString("item"), t)
-            "info" -> JSONObject().put("billing", billing?.ready == true).put("version", runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "").put("package", context.packageName).put("adPrivacy", ads?.privacyRequired == true).toString()
+            "info" -> JSONObject().put("billing", billing?.ready == true).put("version", runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "").put("package", context.packageName).put("adPrivacy", ads?.privacyRequired == true)
+                .apply { BuildConfig.CLOSED_TEST_COHORT.takeIf(String::isNotBlank)?.let { put("cohort", it) } }
+                .toString()
             "wipe" -> { wipeSave(); prefs.edit().clear().apply(); rankPrefs.edit().clear().apply(); session = WebSession(now = t); tune(session); session.snapshot(t) }
             "swipe" -> session.swipe(a.optString("id").toLong(), t)
             "answerCall" -> session.answerCall(a.optLong("id", -1), t)
