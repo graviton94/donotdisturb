@@ -1751,7 +1751,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (app.gameExpansion) {
             if (!rules.gameExpansion || paidFactoryResets(s) < app.minResets) return false
         } else if (s.backup.resets < app.minResets) return false
-        if (maxOf(s.level, s.backup.bestLevel) >= app.unlockLevel) return true
+        if (maxOf(s.level, s.backup.bestLevel) >= rules.appUnlockLevel(app)) return true
         val previousGate = Catalog.legacyAppUnlockLevels[appId] ?: return false
         return legacyAppUnlockLevel(s) >= previousGate
     }

@@ -204,6 +204,8 @@ data class RuleSet(
     val v3WallStartMinutes: Int = 44,
     val v3WallExtensionMinutes: Int = 94,
     val v3WallRampResets: Int = 7,
+    val appUnlockOverrides: Map<String, Int> = emptyMap(),
+    val appPurchaseScalePermille: Map<String, Int> = emptyMap(),
     val v3ShallowWallRatioPermille: Int = 450,
     val v3OpeningManualPermille: Int = 2_500,
     val v3FirstRunSupport: Boolean = true,
@@ -388,9 +390,13 @@ data class RuleSet(
      * high tiers stay out of reach at the start of a run and are bought one after another.
      */
     private val purchasePrices = java.util.concurrent.ConcurrentHashMap<AppDef, BigInteger>()
+    fun appUnlockLevel(app: AppDef): Int = appUnlockOverrides[app.id] ?: app.unlockLevel
+
     fun appPrice(app: AppDef): BigInteger = purchasePrices.computeIfAbsent(app) {
         val ladder = big(appPriceBase) * big(appPriceTierRatio).pow(app.tier - 1) * big(appPriceOrderPermille[app.order].toLong()) / big(1_000)
-        ladder.max(levelP(app.unlockLevel) * big(appPriceLevelPermille.toLong()) / big(1_000))
+        val base = ladder.max(levelP(appUnlockLevel(app)) * big(appPriceLevelPermille.toLong()) / big(1_000))
+        val scale = appPurchaseScalePermille[app.id] ?: 1_000
+        base * big(scale.toLong()) / big(1_000)
     }
 
     fun upgradeGrowth(app: AppDef): Int = upgradeGrowthPermille + upgradeGrowthPerTierPermille * (app.tier - 1)
@@ -592,7 +598,10 @@ data class RuleSet(
         /** Main game's verified growth rules. Bare RuleSet() retains the v2 comparison. */
         fun live() = RuleSet(progressionV3 = true, v3ShopPowerSyncRampPermille = 6_000,
             v3GrowthUnlockLevel = 100, v3AppCurve = true, v3ManualOverflowPermille = 3,
-            v3GameApps = true, v3StartFundsLevelCap = 16, openingRewardStepMs = 50_000)
+            v3GameApps = true, v3StartFundsLevelCap = 16, openingRewardStepMs = 50_000,
+            v3WallExtensionMinutes = 96,
+            appUnlockOverrides = mapOf("gallery" to 13, "contacts" to 20, "settings" to 22, "food" to 22),
+            appPurchaseScalePermille = mapOf("food" to 450))
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()

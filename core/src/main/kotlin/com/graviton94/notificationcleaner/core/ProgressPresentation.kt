@@ -23,7 +23,7 @@ internal object ProgressPresentation {
         val unlocks = buildList {
             for (app in Catalog.forRules(engine.rules)) {
                 if (!engine.unlocked(before, app.id) && engine.unlocked(after, app.id))
-                    add(Unlock(app.id, "app", "app:${app.id}", app.unlockLevel))
+                    add(Unlock(app.id, "app", "app:${app.id}", engine.rules.appUnlockLevel(app)))
                 val proLevel = engine.proLevel(after, app.id)
                 if (app.id in after.appLevels && app.id !in after.pro && proLevel in before.level + 1..after.level)
                     add(Unlock(app.id, "pro", "app:${app.id}", proLevel))

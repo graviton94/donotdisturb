@@ -825,3 +825,11 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 `generation`은 전체 설정을 식별하는 단조 증가 정수다. 거부 시 `{"ok":false,"generation":7,"reason":"stale_generation"}`처럼 현재 사용 중인 순번을 돌려준다. 호스트의 다음 세션 캐시에는 성공한 JSON만 남긴다.
+
+## 비공개 테스트 해금 레벨
+
+기존 `levelUp.unlocks`와 `panel.apps`의 숫자만 바뀐다. `gallery`는 Lv13, `contacts`는 Lv20, `settings`와 `food`는 Lv22다. 기존 이름과 설명 키를 읽으면 된다.
+
+```json
+{"from":12,"to":13,"unlocks":[{"id":"gallery","kind":"app","icon":"app:gallery","atLevel":13,"nameKey":"unlock_name_app_gallery","descKey":"unlock_desc_app_gallery"}]}
+```

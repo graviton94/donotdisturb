@@ -237,7 +237,7 @@ fun unlockLevels(): Map<Int, List<String>> {
     val r = engine.rules
     val m = sortedMapOf<Int, MutableList<String>>()
     fun add(l: Int, s: String) { m.getOrPut(l) { mutableListOf() } += s }
-    Catalog.forRules(engine.rules).filter { it.unlockLevel > 1 && !it.gameExpansion }.forEach { add(it.unlockLevel, "앱 ${it.name}") }
+    Catalog.forRules(r).filter { r.appUnlockLevel(it) > 1 && !it.gameExpansion }.forEach { add(r.appUnlockLevel(it), "앱 ${it.name}") }
     EventCard.entries.forEach { add(it.unlockLevel, "카드 ${it.label}") }
     Assist.entries.forEach { a -> add(a.unlockLevel, "판 강화 ${a.label}"); a.caps.drop(1).forEach { add(it.first, "${a.label} 최대 ${it.second}") } }
     Catalog.proLevel.forEach { (id, l) -> add(l, "${Catalog.app(id).name} 프로") }

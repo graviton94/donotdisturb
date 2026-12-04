@@ -990,12 +990,12 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 Catalog.forRules(r).sortedWith(compareBy({ it.tier }, { it.order })).forEach { a ->
                     val owned = a.id in s.appLevels
                     val open = engine.unlocked(s, a.id)
-                    if (!owned && !open && a.unlockLevel > s.level + 40 && a.minResets > s.backup.resets) return@forEach
+                    if (!owned && !open && r.appUnlockLevel(a) > s.level + 40 && a.minResets > s.backup.resets) return@forEach
                     add(buildJsonObject {
                         put("id", a.id); put("name", a.name); put("tier", a.tier)
                         put("region", a.region.label); put("cat", a.category.label)
                         put("owned", owned); put("active", a.id in s.active); put("open", open)
-                        put("unlockLevel", a.unlockLevel); put("minResets", a.minResets)
+                        put("unlockLevel", r.appUnlockLevel(a)); put("minResets", a.minResets)
                         if (a.gameExpansion) put("resetsRemaining", (a.minResets - engine.paidFactoryResets(s)).coerceAtLeast(0))
                         if (owned) {
                             val lv = s.appLevels[a.id] ?: 1

@@ -193,7 +193,7 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     val stopPaidAfterDay = System.getenv("SIM_STOP_PAID_AFTER_DAY")?.toInt()
     require(stopPaidAfterDay == null || stopPaidAfterDay in 1..days)
     val earlyStop = stopPaidAfterDay?.let { ";stopPaidAfterDay=$it" }.orEmpty()
-    val signature = "launch-v1;schema=7;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop" +
+    val signature = "launch-v1;schema=8;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop" +
         if (simLiveRules) ";preset=v3" else ""
     out.mkdirs()
     val manifest = File(out, "parameters.txt")
@@ -209,7 +209,7 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     val metrics = "profile,seed,input,days,reset_day,tier5_day,tier6_day,sync_day,lv124_day,last_app_day,peak," +
         "stalled_weeks,unlock_gap_days,offline_share,opening_swipes,late_swipes,opening_burst,late_burst,chain2,chain4,chain9," +
         "fever_swipes_per_session,first_week_records_per_day,late_records_per_session,opening_first_unit_minutes,late_unit_sessions_share," +
-        "events_per_session,repeat_events,clipped_swipe_share,clipped_p_share,max_spam,ads_per_day,weekly_peaks"
+        "events_per_session,repeat_events,clipped_swipe_share,clipped_p_share,max_spam,ads_per_day,weekly_peaks,tier5_first_app,day1_unlocks,day1_unlock_cluster,late_resets,late_reset_gap_days"
     val ads = "profile,seed,input,slot,claims,credited_p"
     cases.parallelStream().forEach { case ->
         val filename = case.key.replace(',', '-')
@@ -231,6 +231,12 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
         val weeks = tl.bestLevelByWeek.values.toList()
         val swipes = feel.opening + feel.late
         fun pct(a: BigInteger, b: BigInteger): String = if (b.signum() <= 0) "0" else a.toBigDecimal().divide(b.toBigDecimal(), MathContext.DECIMAL64).toPlainString()
+        val firstDayUnlocks = tl.unlocks.filter { it.second < 1.0 }
+        val lateResets = tl.resetDays.filter { it >= 28.0 }
+        val lateGaps = lateResets.zipWithNext { a, b -> b - a }.sorted()
+        val lateMedian = lateGaps.takeIf { it.isNotEmpty() }?.let { (it[it.size / 2] + it[(it.size - 1) / 2]) / 2 }
+        val firstTier5 = tl.appBuys.entries.filter { com.graviton94.notificationcleaner.core.Catalog.app(it.key).tier == 5 }
+            .minWithOrNull(compareBy({ it.value }, { it.key }))?.key.orEmpty()
         val record = listOf(case.key, horizon, num(tl.resetDays.firstOrNull()), num(tl.tierDay[5]), num(tl.tierDay[6]),
             num(tl.syncDays.firstOrNull()), num(tl.level124Day), num(tl.lastAppDay), weeks.maxOrNull() ?: tl.finalLevel,
             weeks.zipWithNext().count { (a,b) -> b <= a }, fixed(gap), pct(tl.offlineP, tl.offlineP + tl.activeP),
@@ -240,7 +246,9 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
             fixed(ratio(feel.laterRecords, feel.laterSessions)), num(if (feel.openingUnitRise == 0L) null else ratio(feel.openingFirstUnitMs, feel.openingUnitRise) / 60_000),
             fixed(ratio(feel.laterUnitSession, feel.laterUnitSessions)), fixed(ratio(feel.majorEvents, feel.sessions)), feel.repeatedEvents,
             fixed(ratio(feel.cappedSwipes, swipes)), pct(feel.clipped, feel.earned + feel.clipped), feel.spamMax,
-            fixed(tl.ads.toDouble() / horizon), weeks.joinToString("|")).joinToString(",")
+            fixed(tl.ads.toDouble() / horizon), weeks.joinToString("|"), firstTier5, firstDayUnlocks.size,
+            firstDayUnlocks.groupingBy { it.second }.eachCount().values.maxOrNull() ?: 0,
+            lateResets.size, num(lateMedian)).joinToString(",")
         ad.writeText(AdSlot.entries.joinToString("\n", postfix = "\n") { "${case.key},${it.name},${feel.adCounts[it] ?: 0},${feel.adP[it] ?: zero}" })
         storeCompletedCase(chain, feel.chainPaths.entries
             .sortedWith(compareBy({ it.key.period }, { it.key.scoringChain }, { it.key.physicalBursts }, { it.key.matchBonus },
