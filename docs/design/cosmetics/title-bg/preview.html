@@ -19,19 +19,25 @@
   .ui .logo { position: absolute; left: 14%; right: 14%; top: 9%; height: 15%; border-radius: 18px; background: #ffffff55; backdrop-filter: blur(2px); display: grid; place-items: center; color: #223; font-weight: 800; font-size: 13px; }
   .ui .mascot { position: absolute; left: 50%; bottom: 7%; height: 44%; transform: translateX(-50%); }
   .ui .start { position: absolute; left: 25%; right: 25%; bottom: 2.5%; height: 4%; border-radius: 999px; background: #ffffff88; display: grid; place-items: center; color: #223; font-size: 12px; font-weight: 700; }
+  .ui .stack { position: absolute; left: 7%; right: 7%; top: 26%; height: 24%; overflow: hidden; display: flex; flex-direction: column; gap: 6px; }
+  .ui .nt { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; background: #ffffffb8; backdrop-filter: blur(6px); box-shadow: 0 2px 8px #0002; color: #223; font-size: 11px; transition: transform .45s cubic-bezier(.2,.9,.3,1.2), opacity .45s; }
+  .ui .nt i { width: 22px; height: 22px; border-radius: 6px; flex: none; }
+  .ui .nt b { display: block; font-size: 11px; } .ui .nt span { opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .ui .nt div { min-width: 0; flex: 1; }
+  .ui .nt.new { transform: translateY(-120%); opacity: 0; }
   p.note { max-width: 520px; font-size: 13px; line-height: 1.5; color: #b8bdd6; text-align: center; margin: 0; }
 </style>
 </head>
 <body>
 <div class="tabs" id="tabs"></div>
 <div class="opts">
-  <label><input type="checkbox" id="optUi" checked> 타이틀 자리·복장 미르 겹쳐 보기</label>
+  <label><input type="checkbox" id="optUi" checked> 타이틀 화면(로고·알림 줄·복장 미르) 겹쳐 보기</label>
   <label><input type="checkbox" id="optFx" checked> 파티클 켜기</label>
 </div>
 <div class="phone" id="phone">
   <img class="bg" id="bg" alt="">
   <canvas id="cv"></canvas>
-  <div class="ui on" id="ui"><div class="logo">로고 · 시계 자리</div><img class="mascot" id="mascot" alt=""><div class="start">밀어서 시작</div></div>
+  <div class="ui on" id="ui"><div class="logo">로고 · 시계 자리</div><div class="stack" id="stack"></div><img class="mascot" id="mascot" alt=""><div class="start">밀어서 시작</div></div>
 </div>
 <p class="note" id="note"></p>
 <script>
@@ -197,6 +203,19 @@ fetch('fx.json').then(r => r.json()).then(j => {
   for (const k of Object.keys(NAMES)) { const b = document.createElement('button'); b.textContent = NAMES[k][0]; b.dataset.k = k; b.onclick = () => show(k); tabs.append(b); }
   resize(); show(Object.keys(NAMES)[0]); requestAnimationFrame(t => { last = t; draw(t); });
 });
+
+// lock-screen notification stack of title v3: a new row slides in on top every few seconds
+const APPS = [['시계', '알람이 꺼졌습니다. 일어나셨나요?', '#3a7bff'], ['날씨', '체감 온도 영하 12도', '#4fb3ff'], ['메모', '작성 중인 메모가 있어요', '#f5b544'],
+  ['메신저', '읽지 않은 메시지 27개', '#34c759'], ['쇼핑', '장바구니에 담긴 상품이 품절 임박!', '#ff6f8e'], ['배터리', '배터리 20% 남음', '#8a6cff']];
+let apIx = 0;
+function pushNote() {
+  const st = document.getElementById('stack'); const [n, s, c] = APPS[apIx++ % APPS.length];
+  const el = document.createElement('div'); el.className = 'nt new'; el.innerHTML = `<i style="background:${c}"></i><div><b>${n}</b><span>${s}</span></div>`;
+  st.prepend(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('new')));
+  while (st.children.length > 5) st.lastChild.remove();
+}
+for (let i = 0; i < 3; i++) pushNote();
+if (!reduce) setInterval(pushNote, 2600);
 addEventListener('resize', () => { resize(); setup(cur); });
 document.getElementById('optUi').onchange = e => document.getElementById('ui').classList.toggle('on', e.target.checked);
 document.getElementById('mascot').onerror = e => { e.target.style.display = 'none'; };
