@@ -1456,5 +1456,14 @@
  "lv3_new": "NEW",
  "lv3_ok": "Nice!",
  "lv3_next": "Next: Lv {0} {1}",
- "lv3_opened": "New: {0}"
+ "lv3_opened": "New: {0}",
+ "alli_shop_done": "You've got every app here!",
+ "shop_done_next": "The next app opens at Lv {0}",
+ "shop_done_reset": "A reset opens more apps",
+ "shop_done_go": "Go upgrade",
+ "alli_deck_card_empty": "Your card slot is empty!",
+ "deck_card_empty": "An event card changes how the board plays",
+ "deck_card_go": "Pick a card",
+ "empty_next": "What's next",
+ "alli_reset_intro": "This is the factory reset button! Start over and come back stronger!"
 }

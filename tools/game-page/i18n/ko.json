@@ -1456,5 +1456,14 @@
  "lv3_new": "새로 열림",
  "lv3_ok": "좋아요!",
  "lv3_next": "다음: Lv {0} {1}",
- "lv3_opened": "새로 열림: {0}"
+ "lv3_opened": "새로 열림: {0}",
+ "alli_shop_done": "여기 있는 앱은 다 모았어요!",
+ "shop_done_next": "다음 앱은 Lv {0}에 열려요",
+ "shop_done_reset": "초기화하면 새 앱이 더 열려요",
+ "shop_done_go": "강화하러 가기",
+ "alli_deck_card_empty": "카드 칸이 비어 있어요!",
+ "deck_card_empty": "이벤트 카드를 끼우면 판이 달라져요",
+ "deck_card_go": "카드 고르기",
+ "empty_next": "다음 할 일",
+ "alli_reset_intro": "이게 공장 초기화 버튼이에요! 다시 시작하면 더 강해져요!"
 }

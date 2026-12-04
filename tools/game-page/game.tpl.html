@@ -1135,7 +1135,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #alli .ax button{pointer-events:auto;display:flex;align-items:center;gap:6px;width:100%;margin-top:8px;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:linear-gradient(#FFD66B,#FFB000);color:#2A1E14;font:800 14px/1.1 var(--font,sans-serif);box-shadow:0 3px 0 #C27F00}
 #alli .ax button:active{transform:translateY(2px);box-shadow:0 1px 0 #C27F00}#alli .ax button[hidden]{display:none}#alli .ax button svg{width:18px;height:18px;flex:none}
 #alli .ax button span{font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.alli-empty{display:grid;justify-items:center;gap:4px;padding:18px 0;text-align:center}.alli-empty img{width:120px;height:120px;object-fit:contain}.alli-empty p{margin:0;font-weight:800;font-size:15px}.alli-empty small{opacity:.6}
+.alli-empty{display:grid;justify-items:center;gap:4px;padding:18px 0;text-align:center}.alli-empty img{width:120px;height:120px;object-fit:contain}.alli-empty p{margin:0;font-weight:800;font-size:15px}.alli-empty small{opacity:.6}.alli-empty .btn{margin-top:12px;width:100%}
 /* spotlight: the real component's box plus a margin stays bright, the rest dims a little; a finger taps it */
 #spot{position:fixed;inset:0;z-index:69;pointer-events:none;opacity:0;transition:opacity .25s}#spot.on{opacity:1}
 #spot .sh{position:absolute;border-radius:18px;box-shadow:0 0 0 9999px rgba(6,8,16,.42),0 0 0 2.5px #FFD66B,0 0 22px 6px #FFD66B88;animation:spotP 1.2s ease-in-out infinite}
@@ -3896,6 +3896,8 @@ async function openSheet(kind) {
   } finally { body.style.pointerEvents = ''; }
   if (swap && !reduce) body.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' });
   sheetEl.classList.add('open'); sfx.snap(); ftue('sheet', kind); updateGuideStrip();
+  // the first time a reset is really possible, Alli explains the red button over the sheet (f52, screen-only scene)
+  if (kind === 'reset' && !VN_OFF && P?.canReset && !chal && !vnCur && !vnSeen.has('screen:reset_intro') && !localStorage.getItem('alliOff')) setTimeout(() => { if (sheetKind === 'reset' && !vnCur) vnShow({ id: 'screen:reset_intro', key: 'reset_intro' }); }, 380);
 }
 // ---- deck: slots on top, owned apps in a grid. Drag an app onto a slot, or tap one then the other, to swap ----
 let deckSel = null;  // { from: 'slot' | 'own', id }
@@ -4073,7 +4075,9 @@ function assistHTML(st) {
 function cardsHTML(st) {
   const list = (P.cards || []).filter(c => CARD_T[c.id]); if (!list.length) return '';
   const used = list.filter(c => c.equipped).length, slots = P.eventSlots || 0;
-  return `<div class="h3">${$t('event_cards_slots', used, slots)}</div><div class="ec-g">` + list.map(c => {
+  // S7: an open card slot with nothing in it -> Alli points at the cards below
+  const empty = slots > 0 && !used && list.some(c => c.open) ? `<div class="alli-empty"><img src="img/ui/mascot/g01.webp" alt=""><p>${alliLine('deck_card_empty')}</p><small>${$t('deck_card_empty')}</small><button class="btn big skin gold" data-empty-cards>${$t('deck_card_go')}</button></div>` : '';
+  return empty + `<div class="h3">${$t('event_cards_slots', used, slots)}</div><div class="ec-g">` + list.map(c => {
     const btn = !c.open ? `<button class="btn skin off" disabled>Lv ${c.unlockLevel}</button>`
       : !c.owned ? `<button class="btn skin gold" data-act="buyEvent" data-item="${c.id}" ${geq(st.wallet, c.price) ? '' : 'disabled'}>${P$h(c.price)}</button>`
       : c.equipped ? `<button class="btn tonal" data-unequip="${c.id}">${$t('unequip')}</button>`
@@ -4560,7 +4564,14 @@ function renderSheet() {
     $('sheet-t').textContent = $t('app_store');
     const tiers = [...new Set(apps.map(a => a.tier))];
     const list = apps.filter(a => !shopTier || a.tier === shopTier);
-    b.innerHTML = `<div class="seg tseg">${[0, ...tiers].map(t => `<button class="${t === shopTier ? 'on' : ''} ${t ? 'trb ' + tierCls(t) + (t >= 9 && t <= 10 ? ' shine' : '') : ''}" data-tier="${t}">${t ? 'T' + t : $t('all')}</button>`).join('')}</div>`
+    // S7: nothing left to buy here -> Alli says so, where the next app comes from, and the way on (upgrade)
+    let done = '';
+    if (!shopTier && !apps.some(a => !a.owned && a.open)) {
+      const nx = apps.filter(a => !a.owned).sort((x, y) => x.unlockLevel - y.unlockLevel)[0], lv = S?.level || 0;
+      const sub = !nx ? '' : nx.unlockLevel > lv && !(nx.minResets > (P.resets || 0)) ? $t('shop_done_next', nx.unlockLevel) : $t('shop_done_reset');
+      done = `<div class="alli-empty"><img src="img/ui/mascot/g09.webp" alt=""><p>${alliLine('shop_done')}</p>${sub ? `<small>${sub}</small>` : ''}<button class="btn big skin gold" data-empty-sheet="up">${$t('shop_done_go')}</button></div>`;
+    }
+    b.innerHTML = done + `<div class="seg tseg">${[0, ...tiers].map(t => `<button class="${t === shopTier ? 'on' : ''} ${t ? 'trb ' + tierCls(t) + (t >= 9 && t <= 10 ? ' shine' : '') : ''}" data-tier="${t}">${t ? 'T' + t : $t('all')}</button>`).join('')}</div>`
       + list.map(a => {
         const lock = !a.owned && !a.open;
         const btn = a.owned ? `<span class="btn own">${$t('owned', ic('check'))}</span>` : lock ? `<button class="btn skin off" disabled>${$t('locked', ic('lock'))}</button>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${a.canBuy ? '' : 'disabled'}>${P$h(a.price, a.priceShort)}</button>`;
@@ -5001,7 +5012,7 @@ function renderInbox(b) {
     const btn = c.kind === 'action' ? `<button class="btn skin gold" data-inbox-go="chal">${$t('inbox_go')}</button>`
       : c.kind === 'ad' ? `<button class="btn skin gold" data-act="watchAd" data-slot="${c.id}">${c.requiresAd ? $t('inbox_ad') : $t('inbox_take')}</button>` : '';
     return `<div class="ib-row"><div class="ib-t"><b>${c.label}</b><div class="ib-r">${tiles.map(t => `<span><img src="${t.img}" alt="">${t.amt}</span>`).join('') || (c.remaining ? `<span>${$t('inbox_left', c.remaining)}</span>` : '')}</div></div>${btn}</div>`; };
-  b.innerHTML = (bulk.length ? `<button class="btn big skin claim fx-shine" data-inbox-all>${$t('inbox_all', bulk.length)}</button>` : `<div class="alli-empty"><img src="img/ui/mascot/a06.webp" alt=""><p>${alliLine('inbox_empty')}</p><small>${$t('inbox_empty')}</small></div>`)
+  b.innerHTML = (bulk.length ? `<button class="btn big skin claim fx-shine" data-inbox-all>${$t('inbox_all', bulk.length)}</button>` : `<div class="alli-empty"><img src="img/ui/mascot/g02.webp" alt=""><p>${alliLine('inbox_empty')}</p><small>${$t('inbox_empty')}</small>${alliNext ? `<button class="btn big skin gold" data-empty-next>${$t('empty_next')}</button>` : ''}</div>`)
     + `<div class="ib-list">${list.map(row).join('')}</div>`;
   b.querySelector('[data-inbox-all]')?.addEventListener('click', async e => {
     const btn = e.currentTarget; btn.disabled = true;
@@ -6474,7 +6485,7 @@ function lvShow() {
 // ---- Alli's normal-proportion scenes (docs/balance/alli-scene-triggers.md §1). The host has already saved the reply that
 // carried them, so a scene shown once never comes back after a restart. Queue in the order received, one id once,
 // never in a challenge, and only when nothing else is up (the level-up card and other popups close first).
-const ALLI_F = {"world_greet":"f11","world_home":"f12","world_pile":"f31","world_team":"f44","tutorial_swipe":"f15","tutorial_chain":"f13","tutorial_goal":"f14","tutorial_buy":"f12","tutorial_upgrade":"f24","tutorial_offline":"f45","tutorial_done":"f26","unlock_shop":"f14","unlock_upgrade":"f24","unlock_deck":"f12","unlock_synergy":"f22","unlock_battery":"f41","unlock_power_bank":"f12","unlock_fever":"f21","unlock_event_cards":"f12","unlock_assists":"f14","unlock_pro":"f23","unlock_game_apps":"f25","unlock_inbox":"f14","unlock_book":"f12","unlock_attendance":"f11","unlock_missions":"f13","unlock_achievements":"f23","unlock_daily_challenge":"f16","unlock_leaderboard":"f22","unlock_cosmetics":"f25","unlock_spam_filter":"f16","unlock_interrupt_block":"f44","unlock_dnd":"f43","unlock_growth":"f24","unlock_reset":"f52","unlock_cloud":"f12","unlock_backup_shop":"f14","unlock_cloud_shop":"f14","unlock_premium":"f22","unlock_ads":"f14","unlock_data_shop":"f12","unlock_pass":"f12","milestone_25":"f21","milestone_50":"f21","milestone_75":"f21","first_reset":"f44","first_sync":"f22","season_start":"f43","event_start":"f43","purchase_thanks":"f23","first_down":"f36"};
+const ALLI_F = {"world_greet":"f11","world_home":"f12","world_pile":"f31","world_team":"f44","tutorial_swipe":"f15","tutorial_chain":"f13","tutorial_goal":"f14","tutorial_buy":"f12","tutorial_upgrade":"f24","tutorial_offline":"f45","tutorial_done":"f26","unlock_shop":"f14","unlock_upgrade":"f24","unlock_deck":"f12","unlock_synergy":"f22","unlock_battery":"f41","unlock_power_bank":"f12","unlock_fever":"f21","unlock_event_cards":"f12","unlock_assists":"f14","unlock_pro":"f23","unlock_game_apps":"f25","unlock_inbox":"f14","unlock_book":"f12","unlock_attendance":"f11","unlock_missions":"f13","unlock_achievements":"f23","unlock_daily_challenge":"f16","unlock_leaderboard":"f22","unlock_cosmetics":"f25","unlock_spam_filter":"f16","unlock_interrupt_block":"f44","unlock_dnd":"f43","unlock_growth":"f24","unlock_reset":"f52","reset_intro":"f52","unlock_cloud":"f12","unlock_backup_shop":"f14","unlock_cloud_shop":"f14","unlock_premium":"f22","unlock_ads":"f14","unlock_data_shop":"f12","unlock_pass":"f12","milestone_25":"f21","milestone_50":"f21","milestone_75":"f21","first_reset":"f44","first_sync":"f22","season_start":"f43","event_start":"f43","purchase_thanks":"f23","first_down":"f36"};
 const ALLI_F_SIDE = { f11: 'r', f26: 'r', f34: 'r', f35: 'r', f14: 'l', f32: 'l', f46: 'l' };   // the rest stand in the middle
 const vnSeen = new Set(JSON.parse(localStorage.getItem('vnSeen') || '[]'));
 let vnPaused = false;   // while true the input-ready clock (telemetry) stands still: the board is behind a forced dialogue
@@ -6484,7 +6495,7 @@ const vnQ = JSON.parse(localStorage.getItem('vnQ') || '[]'); let vnCur = null, v
 // display tier (docs/balance/alli-scene-triggers.md §4): only 'full' keys get the scene; 'sd' is one line from the corner
 // sticker; 'merged' is already told by the screen it points at (mergeInto), so only its receipt is kept.
 // Replies without a tier (older cores) use the same table.
-const VN_FULL = new Set(['world_greet', 'world_home', 'world_pile', 'world_team', 'tutorial_done', 'unlock_event_cards', 'unlock_fever', 'milestone_25', 'milestone_50', 'milestone_75', 'first_reset', 'first_sync', 'season_start', 'event_start', 'first_down']);
+const VN_FULL = new Set(['reset_intro', 'world_greet', 'world_home', 'world_pile', 'world_team', 'tutorial_done', 'unlock_event_cards', 'unlock_fever', 'milestone_25', 'milestone_50', 'milestone_75', 'first_reset', 'first_sync', 'season_start', 'event_start', 'first_down']);
 const SD_ART = { unlock_deck: 'g07', unlock_synergy: 'b04', unlock_battery: 'c03', unlock_power_bank: 'c04', unlock_game_apps: 'd11', unlock_book: 'g09', unlock_missions: 'a08', unlock_achievements: 'b09', unlock_daily_challenge: 'b08', unlock_cosmetics: 'd11', unlock_spam_filter: 'c06', unlock_interrupt_block: 'c11', unlock_growth: 'a07', unlock_reset: 'g05', unlock_cloud: 'g06', purchase_thanks: 'd12' };
 const SD_PREFER = { unlock_deck: 'g07', unlock_book: 'g09', unlock_reset: 'g05', unlock_cloud: 'g06', purchase_thanks: 'd12' };   // new G props fit better than the core's pick
 const vnTier = (key, sc) => sc?.tier || (VN_FULL.has(key) ? 'full' : SD_ART[key] ? 'sd' : 'merged');
@@ -6580,6 +6591,13 @@ function mrestTick() {
 setInterval(mrestTick, 600); window.__mrest = () => ({ started, chal: !!chal, ft: FT.step, st: alliState, vn: !!vnCur, l3: $('l3').hidden, sheet: sheetKind, shade: shadeEl.classList.contains('open'), modal: uiModalOpen(), dock: $('dock').hidden });   // QA
 $('mrest').addEventListener('click', () => { sfx.snap(); buzz(8); idleT = 0; $('mrest').hidden = true;
   if (!(alliNext && alliOffer(true))) alliSay('a01', 'idle', { force: true }); });
+$('sheet-b').addEventListener('click', e => {   // S7 empty-state buttons
+  const t = e.target.closest('[data-empty-next],[data-empty-sheet],[data-empty-cards]'); if (!t) return;
+  sfx.snap(); buzz(8);
+  if (t.dataset.emptySheet) return openSheet(t.dataset.emptySheet);
+  if (t.hasAttribute('data-empty-cards')) { $('sheet-b').querySelector('.ec-g')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return; }
+  closeAll(); setTimeout(() => $('next-cta').click(), 250);
+});
 window.__vn = () => ({ open: !$('vn').hidden, cur: vnCur && vnCur.key, queue: vnQ.map(q => q.key), seen: [...vnSeen] });
 window.__alli = () => ({ state: alliState, side: alliSide, next: alliNext && alliNext.kind, pages: alliPg && alliPg.pages, text: $('alli').querySelector('.ax > span').textContent });
 $('alli').querySelector('.ab').addEventListener('click', () => { if (alliState === 'peek') { sfx.snap(); buzz(8); alliOffer(true); } });
