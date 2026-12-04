@@ -59,9 +59,11 @@ object Cosmetics {
     fun revealed(item: Cosmetic, account: Account, now: Long): Boolean =
         item.id in account.ownedCosmetics || revealAt(item)?.let { now >= it } != false
 
+    internal fun rotation(now: Long): Long = dayOf(now).let { if (it < starts) 0 else 1 + (it - starts) / DAYS }
+
     fun offer(s: GameState, now: Long): List<CosmeticOffer> {
         val day = dayOf(now)
-        val rotation = if (day < starts) 0 else 1 + (day - starts) / DAYS
+        val rotation = rotation(now)
         val featuredSet = if (rotation == 0L) 0 else (1 + (rotation - 1) % 3).toInt()
         val unlock = classic.all { it.id in s.account.ownedCosmetics }
         return items.mapNotNull { item ->

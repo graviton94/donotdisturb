@@ -194,6 +194,7 @@ data class Account(
     val equippedCosmetics: Map<String, String> = emptyMap(),
     /** A fingerprint of the authenticated save owner. Never store the external account identifier. */
     val weeklyOwnerKey: String? = null,
+    val alliSceneHistory: AlliSceneHistory? = null,
 ) {
     fun stars(appId: String) = premium[appId] ?: 0
 }

@@ -1,0 +1,179 @@
+package com.graviton94.notificationcleaner.core
+
+import java.math.BigInteger
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ClosedTestContractTest {
+    private val now = 1_800_000_000_000L
+    private val engine = Engine(RuleSet.live())
+    private fun parse(json: String) = Json.parseToJsonElement(json).jsonObject
+    private fun JsonObject.keys() = get("alliScenes")?.jsonArray.orEmpty().map { it.jsonObject.getValue("key").jsonPrimitive.content }
+
+    @Test fun progressReceiptAggregatesSeveralLevelsAndDoesNotMintAReward() {
+        val before = engine.newGame(now, 5).copy(level = 3, runEarned = engine.rules.levelP(3),
+            earnRate = engine.rules.levelP(18), energy = engine.rules.energyCap)
+        val session = WebSession(engine, before, now)
+        val result = parse(session.offline(3_600_000, now + 3_600_000))
+        val levelUp = result.getValue("levelUp").jsonObject
+        assertEquals(3, levelUp.getValue("from").jsonPrimitive.int)
+        assertEquals(session.state.level, levelUp.getValue("to").jsonPrimitive.int)
+        assertTrue(session.state.level > 4)
+        assertEquals("offline", levelUp.getValue("source").jsonPrimitive.content)
+        val unlocks = levelUp.getValue("unlocks").jsonArray.map { it.jsonObject }
+        assertTrue(unlocks.any { it.getValue("id").jsonPrimitive.content == "Update" })
+        assertEquals(unlocks.toSet().size, unlocks.size)
+        assertEquals(unlocks.map { it.getValue("atLevel").jsonPrimitive.int }.sorted(), unlocks.map { it.getValue("atLevel").jsonPrimitive.int })
+        assertTrue(unlocks.all { "icon" in it && "nameKey" in it && "descKey" in it })
+        assertTrue(levelUp.getValue("rewards").jsonArray.isEmpty())
+    }
+
+    @Test fun gameplayTelemetryAndOnceOnlySignalsFollowTheCommittedSwipe() {
+        val session = WebSession(engine, now = now)
+        val target = assertNotNull(engine.tutorialTarget(session.state, now))
+        val result = parse(session.swipe(target, now + 1))
+        val facts = result.getValue("telemetryEvent").jsonObject
+        assertTrue(facts.getValue("firstSwipe").jsonPrimitive.boolean)
+        assertTrue(facts.getValue("physical").jsonPrimitive.int > 0)
+        assertTrue("alli_tutorial_swipe" in result.keys())
+        assertTrue("alli_tutorial_chain" in result.keys())
+        val restore = WebSession(engine, SaveCodec.decode(session.save()), now + 2)
+        val next = parse(restore.swipe(restore.state.rows.first().id, now + 3))
+        assertFalse(next.getValue("telemetryEvent").jsonObject.getValue("firstSwipe").jsonPrimitive.boolean)
+        assertFalse("alli_tutorial_swipe" in next.keys())
+        assertFalse("alli_tutorial_chain" in next.keys())
+        assertNull(parse(restore.swipe(-1, now + 4))["telemetryEvent"])
+    }
+
+    @Test fun timedRewardVersusRegularRewardIsVisibleBeforeAndAfterClaim() {
+        val session = WebSession(engine, now = now)
+        repeat(3) { i -> session.swipe(session.state.rows.first().id, now + i * 1_000L) }
+        fun tags(values: List<kotlinx.serialization.json.JsonElement>) = values.associate {
+            val item = it.jsonObject
+            item.getValue("kind").jsonPrimitive.content to item.getValue("progressClass").jsonPrimitive.content
+        }
+        val at = now + 51_000
+        val offers = tags(parse(session.snapshot(at)).getValue("claimables").jsonArray)
+        assertEquals("timed", offers["opening"])
+        assertEquals("action", offers["action"])
+        assertEquals("reward", offers["attendance"])
+        val claimed = tags(parse(session.claimAll(at)).getValue("claimed").jsonArray)
+        assertEquals("timed", claimed["opening"])
+        assertEquals("reward", claimed["attendance"])
+        assertFalse("action" in claimed)
+    }
+
+    @Test fun milestonesHandleALeapAndDoNotReplayFromAnOldSave() {
+        val history = AlliSceneHistory()
+        val state = engine.newGame(now, 8).copy(level = 79, wallet = BigInteger.valueOf(100_000))
+            .withAccount { it.copy(alliSceneHistory = history) }
+        val session = WebSession(engine, state, now)
+        val levelKeys = listOf("alli_milestone_25", "alli_milestone_50", "alli_milestone_75")
+        val result = parse(session.upgrade("memo", now + 1))
+        assertEquals(levelKeys, result.keys().filter { it.startsWith("alli_milestone") })
+        val restored = WebSession(engine, SaveCodec.decode(session.save()), now + 2)
+        assertTrue(parse(restored.upgrade("memo", now + 3)).keys().none { it in levelKeys })
+        val oldSave = state.withAccount { it.copy(alliSceneHistory = null, stats = mapOf(Stat.Swipes.name to 100L)) }
+        val old = WebSession(engine, SaveCodec.decode(SaveCodec.encode(oldSave)), now)
+        assertTrue(parse(old.upgrade("memo", now + 1)).keys().none { it in levelKeys })
+    }
+
+    @Test fun calendarSignalsAndConfirmedPurchaseSurviveSaveRestore() {
+        val event = LiveEventWindow(LiveEvent.ChainWeek, now, now + DAY_MS)
+        val tuned = Engine(engine.rules, LiveTuning(event = event))
+        val session = WebSession(tuned, now = now)
+        val granted = parse(session.buyData("data_100", "receipt", now))
+        assertTrue(granted.getValue("ok").jsonPrimitive.boolean)
+        assertTrue(granted.keys().none { it == "alli_purchase_thanks" })
+        val waiting = WebSession(tuned, SaveCodec.decode(session.save()), now)
+        val first = parse(waiting.snapshot(now))
+        assertEquals(listOf("alli_season_start", "alli_event_start", "alli_purchase_thanks"), first.keys())
+        val restore = WebSession(tuned, SaveCodec.decode(waiting.save()), now)
+        assertTrue(parse(restore.snapshot(now)).keys().isEmpty())
+        assertFalse(parse(restore.buyData("data_100", "receipt", now)).getValue("ok").jsonPrimitive.boolean)
+        val later = now + 2 * DAY_MS
+        val next = Engine(engine.rules, LiveTuning(event = LiveEventWindow(LiveEvent.ChainWeek, later, later + DAY_MS)))
+        val returned = WebSession(next, SaveCodec.decode(restore.save()), later)
+        assertEquals(listOf("alli_event_start"), parse(returned.snapshot(later)).keys())
+    }
+
+    @Test fun challengeCannotSpendMainSceneSignalsOrEmitProgressTelemetry() {
+        val seasonBefore = java.time.LocalDate.of(2026, 12, 6).toEpochDay() * DAY_MS
+        val session = WebSession(engine, now = seasonBefore)
+        session.challengeStartV2(seasonBefore)
+        val changed = parse(session.swipe(session.state.rows.first().id, seasonBefore + 1_000))
+        assertNull(changed["levelUp"])
+        assertNull(changed["telemetryEvent"])
+        assertTrue(changed.keys().isEmpty())
+        assertEquals("challenge", changed.getValue("state").jsonObject.getValue("telemetry").jsonObject.getValue("mode").jsonPrimitive.content)
+        session.challengeEnd(seasonBefore + 60_000)
+        assertTrue("alli_season_start" in parse(session.snapshot(seasonBefore + DAY_MS)).keys())
+    }
+
+    @Test fun theFirstPaidResetAndSyncSendSeparateOpeningAndCompletionSignals() {
+        val fresh = engine.newGame(now, 7).withAccount { it.copy(alliSceneHistory = AlliSceneHistory()) }
+        val ready = fresh.copy(level = 19, runEarned = engine.rules.levelP(19), wallet = engine.rules.levelP(19))
+        val session = WebSession(engine, ready, now)
+        assertTrue("alli_unlock_reset" in parse(session.upgrade("memo", now)).keys())
+        val reset = parse(session.reset(now + 1))
+        assertTrue("alli_first_reset" in reset.keys())
+        assertFalse("alli_unlock_reset" in reset.keys())
+        val restored = SaveCodec.decode(session.save())
+        val syncReady = restored.copy(level = 59, backup = restored.backup.copy(resets = 3, lifetime = 50),
+            prestigeRhythm = PrestigeRhythm(paidResets = 3, cycleStartedAt = now - 22 * DAY_MS,
+                previousRun = PrestigeRun(58, BigInteger.TEN), latestRun = PrestigeRun(59, BigInteger.TEN)))
+        val waiting = WebSession(engine, syncReady, now)
+        assertTrue("alli_unlock_cloud" in parse(waiting.snapshot(now)).keys())
+        val sync = parse(waiting.sync(now + 1))
+        assertTrue("alli_first_sync" in sync.keys())
+        assertFalse("alli_unlock_cloud" in sync.keys())
+        assertFalse(sync.getValue("prestigeReceipt").jsonObject.containsKey("intervalMs"))
+        assertFalse("alli_first_sync" in parse(WebSession(engine, SaveCodec.decode(waiting.save()), now).snapshot(now)).keys())
+    }
+
+    @Test fun aCrashThatIsClearedInTheSameResponseStillGetsOnlyOneScene() {
+        val state = engine.newGame(now, 4)
+        val crash = Row(state.nextId, RowKind.Alert, "memo", alert = Alert.Crash)
+        val session = WebSession(engine, state.copy(rows = listOf(crash) + state.rows.dropLast(1), nextId = crash.id + 1), now)
+        val result = parse(session.swipe(crash.id, now + 1))
+        val scene = result.getValue("alliScenes").jsonArray.map { it.jsonObject }
+            .single { it.getValue("key").jsonPrimitive.content == "alli_first_down" }
+        assertEquals("memo", scene.getValue("detail").jsonPrimitive.content)
+        val restored = WebSession(engine, SaveCodec.decode(session.save()), now + 2)
+        assertFalse("alli_first_down" in parse(restored.swipe(restored.state.rows.first().id, now + 3)).keys())
+    }
+
+    @Test fun repeatSyncGraceOnlyAcceptsOneNearBoundaryAtTheMinimumResetCount() {
+        fun atBoundary(resets: Int, syncs: Int, levelDelta: Int, paid: Long, elapsedDays: Long): GameState {
+            val fresh = engine.newGame(now, 7)
+            return fresh.copy(level = 65, backup = fresh.backup.copy(resets = resets, cloud = fresh.backup.cloud.copy(syncs = syncs)),
+                prestigeRhythm = PrestigeRhythm(previousRun = PrestigeRun(60, BigInteger.valueOf(100)),
+                    latestRun = PrestigeRun(60 + levelDelta, BigInteger.valueOf(paid)), cycleStartedAt = now - elapsedDays * DAY_MS))
+        }
+        val fileEdge = atBoundary(3, 1, 1, 176, 7)
+        assertTrue(engine.canSync(fileEdge, now))
+        assertTrue(engine.canSync(atBoundary(3, 1, 4, 100, 7), now))
+        assertFalse(engine.canSync(atBoundary(3, 1, 4, 176, 7), now))
+        assertFalse(engine.canSync(atBoundary(3, 1, 1, 181, 7), now))
+        assertFalse(engine.canSync(atBoundary(4, 1, 1, 176, 7), now))
+        assertFalse(engine.canSync(atBoundary(3, 0, 1, 176, 30), now))
+        assertFalse(engine.canSync(atBoundary(3, 1, 1, 176, 2), now))
+        val control = Engine(engine.rules.copy(v3RepeatSyncBoundaryGrace = false))
+        assertFalse(control.canSync(fileEdge, now))
+        val session = WebSession(engine, fileEdge, now)
+        val status = assertNotNull(parse(session.snapshot(now))["telemetry"]).jsonObject.getValue("syncGate").jsonObject
+        assertTrue(status.getValue("canSync").jsonPrimitive.boolean)
+        assertTrue(status.getValue("blocked").jsonArray.isEmpty())
+    }
+}

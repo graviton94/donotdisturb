@@ -713,3 +713,27 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 자동 정리는 v2에서 제거됐으므로 `autoClears`는 0이다. 충전 칸 수는 정산 전후 차이이며, `expired`에는 실제 부재 시간에 끝난 패스·배속 패스·부스트·오버클럭·피버·방해 금지 효과만 들어간다. `unlocked`는 이번 복귀 직전과 정산 뒤를 비교한 신규 기능이다.
+
+## 비공개 테스트 계측 · 레벨업 · 알리 장면
+
+기존 `beats`, `state`, `prestigeReceipt`를 유지한다. 최상위 `levelUp`은 본편의 한 응답에서 레벨이 실제로 오를 때만 있다. 시작 레벨과 최종 레벨 사이에서 열린 항목을 합치고, 열림 레벨·종류·ID 순서로 정렬한다. 출현 순서와 기존 `levelUp` 비트는 그대로 재생할 수 있다. 이 응답은 렌더링과 한 번의 레벨업 통계를 위한 것이다. 아래 예시에서는 해금 항목 두 개를 발췌했다.
+
+```json
+{
+  "levelUp": {
+    "from": 3, "to": 6, "source": "swipe",
+    "unlocks": [
+      {"id":"Update","kind":"card","icon":"card:Update","atLevel":4,
+       "nameKey":"unlock_name_card_update","descKey":"unlock_desc_card_update"},
+      {"id":"event_slot","kind":"feature","icon":"deck","atLevel":6,
+       "nameKey":"unlock_name_feature_event_slot","descKey":"unlock_desc_feature_event_slot"}
+    ],
+    "rewards": []
+  },
+  "telemetryEvent":{"kind":"swipe","firstSwipe":true,"physical":3,"k":3,"waves":0,"end":"natural"}
+}
+```
+
+- `kind`는 `app | pro | card | assist | feature`다. `icon`은 `app:<id>`, `card:<id>`, `assist:<id>` 또는 기존 기능 아이콘 이름이다. app과 PRO는 같은 앱 그림을 쓴다. 순서대로 내려오는 이름·설명 키는 [levelup-unlocks.json](levelup-unlocks.json)의 해당 `ko` / `en` 값을 locale에 넣어 쓴다. 슬롯 종류마다 한 카드에 합친다.
+- `rewards`는 별도의 레벨 통과 보상 배열 `[{kind,amount}]`다. 현행 규칙에서 레벨 통과 자체에는 지급이 없어 빈 배열이다. 밀기·복귀·보상 수령으로 들어온 P는 계속 기존 정산 필드를 사용한다. UI에 빈 보상 상자를 띄우거나 정산 P를 레벨 보상으로 한 번 더 더하지 않는다.
+- [계측 계약](closed-test-metrics.md#4-화면코어-필드)의 `telemetry`, `telemetryEvent`, `progressClass`와 [알리 장면 계약](alli-scene-triggers.md#1-화면-계약과-저장)의 `alliScenes`를 추가한다.

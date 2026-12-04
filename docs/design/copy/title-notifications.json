@@ -1,0 +1,12 @@
+[
+  {"appId":"game_match", "ko":{"app":"애니빵","text":"친구가 하트를 두고 갔어요."},"en":{"app":"Anibbang","text":"A friend left you a heart."}},
+  {"appId":"game_jelly", "ko":{"app":"쿠키크러쉬","text":"쿠키가 식기 전에 퍼즐이 왔어요."},"en":{"app":"Cookie Crush","text":"A puzzle arrived with warm cookies."}},
+  {"appId":"game_dash", "ko":{"app":"캔디런","text":"사탕 길이 새로 열렸어요."},"en":{"app":"Candy Run","text":"A new candy lane just opened."}},
+  {"appId":"game_arena", "ko":{"app":"모바일 레전더리","text":"우리 팀이 대기실에서 모였어요."},"en":{"app":"Mobile Legendary","text":"Your squad has gathered in the lobby."}},
+  {"appId":"game_royale", "ko":{"app":"프리즈 파이어","text":"안전 구역이 줄어들고 있어요."},"en":{"app":"Freeze Fire","text":"The safe zone is shrinking."}},
+  {"appId":"game_kingdom", "ko":{"app":"클래시 오브 크루","text":"마을 성벽이 수리를 마쳤어요."},"en":{"app":"Clash of Crew","text":"The village walls are patched up."}},
+  {"appId":"game_monster", "ko":{"app":"포크몬 고","text":"풀숲에서 뭔가 바스락거려요."},"en":{"app":"Forkmon Go","text":"Something rustled in the tall grass."}},
+  {"appId":"game_blocks", "ko":{"app":"노블록스","text":"친구가 블록 섬으로 초대했어요."},"en":{"app":"Noblox","text":"A friend invited you to Block Island."}},
+  {"appId":"feed", "ko":{"app":"테이크북","text":"친구가 점심 사진을 또 올렸어요."},"en":{"app":"Takebook","text":"A friend posted yet another lunch photo."}},
+  {"appId":"search", "ko":{"app":"큐글","text":"잊고 있던 검색어가 다시 떴어요."},"en":{"app":"Qoogle","text":"An old search popped up again."}}
+]

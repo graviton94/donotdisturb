@@ -423,7 +423,24 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (level < syncEntryLevel(s)) return false
         val cycleStart = rhythm.cycleStartedAt ?: s.account.growthEpochDay.takeIf { !repeatSync(s) && it >= 0 }?.times(86_400_000L)
         val minDays = if (repeatSync(s)) rules.v3RepeatSyncMinDays else rules.v3FirstSyncMinDays
-        return (cycleStart == null || now - cycleStart >= minDays * 86_400_000L) && stalledCycle(rhythm)
+        return (cycleStart == null || now - cycleStart >= minDays * DAY_MS) &&
+            syncStallBlockers(s).isEmpty()
+    }
+
+    /** A single near-boundary measurement at the first repeat opportunity need not cost an entire extra run. */
+    internal fun syncStallBlockers(s: GameState): List<String> {
+        val rhythm = s.prestigeRhythm
+        val levelDelta = rhythm.levelImprovement() ?: Int.MAX_VALUE
+        val yieldDelta = rhythm.fileYieldImprovementPermille() ?: Int.MAX_VALUE
+        val levelLimit = rules.syncLevelImprovement
+        val yieldLimit = rules.v3SyncYieldImprovementPermille
+        val levelStalled = levelDelta <= levelLimit
+        val yieldStalled = yieldDelta <= yieldLimit
+        val boundary = repeatSync(s) && rules.v3RepeatSyncBoundaryGrace && s.backup.resets == rules.syncMinResets
+        return buildList {
+            if (!levelStalled && !(boundary && yieldStalled && levelDelta <= levelLimit + 1)) add("level_growth")
+            if (!yieldStalled && !(boundary && levelStalled && yieldDelta <= yieldLimit + 100)) add("file_yield")
+        }
     }
 
     private fun stalledCycle(rhythm: PrestigeRhythm): Boolean {

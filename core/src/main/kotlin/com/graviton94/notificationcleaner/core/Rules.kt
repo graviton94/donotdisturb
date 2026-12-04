@@ -215,6 +215,7 @@ data class RuleSet(
     val v3FirstSyncMinDays: Int = 21,
     val v3RepeatSyncMinDays: Int = 3,
     val v3SyncYieldImprovementPermille: Int = 700,
+    val v3RepeatSyncBoundaryGrace: Boolean = true,
     val syncFileImprovementPermille: Int = 500,
     val syncLevelImprovement: Int = 3,
     val replayTimePermille: Int = 420,

@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "common": {
+    "ct_version": "int, 계약 버전 1",
+    "ct_cohort": "string, 승인된 비공개 빌드 이름",
+    "session_id": "string, 기존 game_session_start의 임의 ID",
+    "foreground_elapsed_ms": "int, 전경 누적 단조 시계",
+    "level": "int, 본편 현재 레벨",
+    "energy": "int, 현재 배터리(초과분 포함)",
+    "wallet_log10": "double?, 지갑 P가 양수일 때만",
+    "prev_action": "string?, 직전에 성공한 본편 행동 종류",
+    "next_kind": "string?, 실제 보이는 추천 종류",
+    "mode": "string, normal 또는 challenge",
+    "input_ready_elapsed_ms": "int, 본편 조작 가능 누적 단조 시계"
+  },
+  "events": {
+    "game_session_start": {
+      "when": "시작 후 조작 가능한 본편 첫 진입 또는 30분 뒤 새 게임 세션",
+      "source": "snapshot.telemetry",
+      "fields": {
+        "trigger": "launch 또는 resume"
+      }
+    },
+    "session_summary": {
+      "when": "백그라운드 진입 및 첫 10분 끝에 누적 체크포인트",
+      "source": "화면 전경 시계 + snapshot.telemetry",
+      "fields": {
+        "foreground_ms": "전경 밀리초",
+        "active_ms": "입력 활동 밀리초",
+        "swipes": "성공 밀기 누적",
+        "profile": "세션 기준 과금 프로필",
+        "input_ready_ms": "본편 조작 가능 누적 밀리초"
+      }
+    },
+    "first_swipe": {
+      "when": "본편 성공 밀기 이후 계정의 통산 성공 밀기가 1",
+      "source": "telemetryEvent.firstSwipe",
+      "fields": {
+        "is_install_first": "int 1"
+      }
+    },
+    "chain": {
+      "when": "실제 폭발이 있었던 본편 밀기. 기존 5% 표본은 유지하고 비공개 첫 10분은 대체하여 전수",
+      "source": "telemetryEvent",
+      "fields": {
+        "physical": "실제 Burst 개수",
+        "k": "점수 연쇄",
+        "waves": "자동 파동 개수, 현행 0",
+        "end": "natural / spam / cap / none",
+        "sample_rate": "0.05 또는 1"
+      }
+    },
+    "app_first_buy": {
+      "when": "본편 앱 구매 성공. 설치 중 같은 앱 첫 성공만 기존 전환 이벤트에 집계",
+      "source": "telemetryEvent.app_buy",
+      "fields": {
+        "app": "카탈로그 ID",
+        "tier": "앱 티어"
+      }
+    },
+    "ct_app_buy": {
+      "when": "회차 내 앱 구매 성공 전체",
+      "source": "telemetryEvent.app_buy",
+      "fields": {
+        "app": "카탈로그 ID",
+        "tier": "앱 티어"
+      }
+    },
+    "ct_upgrade_buy": {
+      "when": "P 유료 강화 버튼으로 단계가 실제 오른 경우. 무료 카드 효과 제외",
+      "source": "telemetryEvent.upgrade_buy",
+      "fields": {
+        "app": "앱 ID 또는 all",
+        "n": "실제 상승 단계 수"
+      }
+    },
+    "ct_fever_start": {
+      "when": "게이지 충족 및 실제 발동 성공",
+      "source": "telemetryEvent.fever_start",
+      "fields": {
+        "duration_ms": "실제 예정 시간",
+        "mult_permille": "실제 적용 배율"
+      }
+    },
+    "ct_reward_shown": {
+      "when": "보상 카운트나 카드가 처음 눈에 보이고 획득 가능해진 시점",
+      "source": "claimables[].progressClass, claimables[].id; 실제 표시 시각은 화면",
+      "fields": {
+        "reward_id": "안정 ID",
+        "reward_kind": "opening / book / growth / 기타",
+        "progress_class": "timed / reward / action",
+        "offer_n": "오프닝에서 누적 미수령 칸 수"
+      }
+    },
+    "ct_reward_claimed": {
+      "when": "서버 또는 코어의 성공 지급. 모두 받기는 지급된 항목마다 한 번",
+      "source": "claimed[] 또는 telemetryEvent.reward_claimed",
+      "fields": {
+        "reward_id": "안정 ID",
+        "reward_kind": "opening / book / growth / 기타",
+        "progress_class": "timed / reward",
+        "offer_n": "실제 수령한 오프닝 칸 수"
+      }
+    },
+    "ct_next_action_shown": {
+      "when": "조작 가능한 본편에서 실행 버튼까지 실제 노출된 추천이 처음 나타나거나 추천 대상이 바뀔 때",
+      "source": "snapshot.nextActions + 화면 실제 표시",
+      "fields": {
+        "offer_id": "세션 내 추천 노출 순번",
+        "next_id": "추천 카탈로그 ID",
+        "has_parallel_reward": "받을 보상이 같이 보이면 1"
+      }
+    },
+    "ct_next_action_tapped": {
+      "when": "실제 추천 버튼 클릭. 새 노출 전까지 첫 클릭만 기록",
+      "source": "화면 클릭과 짝이 되는 offer_id",
+      "fields": {
+        "offer_id": "노출과 동일한 순번",
+        "result": "ok / rejected / opened"
+      }
+    },
+    "ct_idle_gap": {
+      "when": "조작 가능한 시간으로 실질 진전 공백 60초를 넘긴 뒤 구간 종료 또는 체크포인트",
+      "source": "화면 차분 + snapshot.telemetry",
+      "fields": {
+        "gap_ms": "동일 공백 누적 조작 가능 시간",
+        "gap_id": "세션 내 순번",
+        "has_reward": "보상만 보인 구간이면 1",
+        "with_action_ms": "비보상 다음 행동이 보인 시간",
+        "ended_by": "progress / background / window_end",
+        "reward_only_ms": "보상만 보이고 비보상 추천이 없는 시간의 교집합 밀리초"
+      }
+    },
+    "level_up": {
+      "when": "단일 응답에서 본편 레벨 상승. 한꺼번에 상승해도 한 번",
+      "source": "levelUp",
+      "fields": {
+        "from_level": "이전 레벨",
+        "highest": "최종 레벨",
+        "source": "swipe / offline / reward / 기타"
+      }
+    },
+    "reset": {
+      "when": "공장 초기화 지급 및 상태 전환 성공",
+      "source": "prestigeReceipt + telemetryEvent.reset",
+      "fields": {
+        "active_ms": "이번 판 활동 밀리초",
+        "resets": "동기화 이후 유효 초기화 누적",
+        "files_log10": "지급 파일의 log10, 0이면 생략"
+      }
+    },
+    "sync": {
+      "when": "동기화 지급 및 상태 전환 성공",
+      "source": "prestigeReceipt + telemetryEvent.sync",
+      "fields": {
+        "active_ms": "주기 활동 밀리초",
+        "interval_ms": "직전 동기화부터 실제 경과. 최초는 생략",
+        "sync_no": "지급 직후 평생 동기화 횟수",
+        "gb_log10": "지급 GB의 log10, 0이면 생략"
+      }
+    },
+    "ct_sync_gate": {
+      "when": "초기화 후, 차단 사유 집합이 달라진 첫 관찰, 또는 접속당 최종 관찰",
+      "source": "snapshot.telemetry.syncGate",
+      "fields": {
+        "sync_no": "지급 전 동기화 횟수",
+        "resets": "주기 유효 초기화 횟수",
+        "age_ms": "현재 주기 실제 경과",
+        "active_ms": "주기 활동 밀리초",
+        "gate": "blocked 코드를 쉼표로 연결",
+        "level_delta": "직전 두 완료 판 레벨 차이",
+        "yield_delta": "직전 두 완료 판 시간당 파일 몫 개선율 ‰"
+      }
+    },
+    "ct_purchase_view": {
+      "when": "결제 확인 화면 노출",
+      "source": "화면, 상품 ID는 bm",
+      "fields": {
+        "product": "Play 상품 ID"
+      }
+    },
+    "purchase_granted": {
+      "when": "Play 구매 검증 및 코어 지급 처리. 신규 성공을 결제 전환으로 센다",
+      "source": "기존 네이티브 purchase_granted",
+      "fields": {
+        "product": "Play 상품 ID",
+        "outcome": "granted / refused / restored",
+        "first": "최초 지급 플래그",
+        "renewal": "갱신 여부"
+      }
+    },
+    "ct_progress_buy": {
+      "when": "본편 PRO·이벤트 카드·판 강화 구매가 성공. 시트 열기와 덱 장착은 제외",
+      "source": "telemetryEvent.pro_buy / card_buy / assist_buy",
+      "fields": {
+        "purchase_kind": "pro_buy / card_buy / assist_buy",
+        "id": "카탈로그 ID"
+      }
+    }
+  }
+}

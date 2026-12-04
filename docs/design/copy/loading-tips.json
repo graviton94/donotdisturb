@@ -1,0 +1,14 @@
+[
+  {"id":"swipe", "ko":"알림 줄을 옆으로 밀어 정리해요.", "en":"Swipe an alert row sideways to clear it."},
+  {"id":"match", "ko":"같은 앱 알림이 맞닿으면 연쇄가 이어져요.", "en":"Matching alerts keep a chain going."},
+  {"id":"spam", "ko":"스팸 알림이 끼면 이어지던 연쇄가 끊겨요.", "en":"Spam breaks an ongoing chain."},
+  {"id":"fever", "ko":"번개가 꽉 차면 눌러서 피버를 켜요.", "en":"Tap the full bolt to start Fever."},
+  {"id":"fever_energy", "ko":"피버 중에는 밀어도 배터리가 줄지 않아요.", "en":"Swiping during Fever costs no energy."},
+  {"id":"charge", "ko":"밀기를 쉬는 동안 배터리가 다시 차요.", "en":"Your battery recharges while you rest."},
+  {"id":"deck", "ko":"덱에 장착한 앱에서 알림이 와요.", "en":"Equipped apps send alerts to the board."},
+  {"id":"synergy", "ko":"같은 카테고리 앱을 넣으면 시너지가 생겨요.", "en":"Apps in the same category can form a synergy."},
+  {"id":"event_cards", "ko":"덱에 끼운 이벤트 카드가 판에 나타나요.", "en":"Equipped event cards can appear on the board."},
+  {"id":"return", "ko":"자리를 비웠다가 돌아오면 수입을 정산해요.", "en":"Collect away earnings when you return."},
+  {"id":"factory_reset", "ko":"공장 초기화로 받은 백업 파일은 다음 판에 써요.", "en":"Spend your backup files in the next run."},
+  {"id":"daily_challenge", "ko":"일일 도전은 본편 배터리를 쓰지 않아요.", "en":"Daily Challenges don’t use your main battery."}
+]

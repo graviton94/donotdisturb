@@ -58,6 +58,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "shallowWallRatioPermille" -> r.copy(shallowWallRatioPermille = v.toInt())
             "syncFileImprovementPermille" -> r.copy(syncFileImprovementPermille = v.toInt())
             "syncLevelImprovement" -> r.copy(syncLevelImprovement = v.toInt())
+            "v3RepeatSyncBoundaryGrace" -> r.copy(v3RepeatSyncBoundaryGrace = v.toBooleanStrict())
             "v3ManualOverflowPermille" -> r.copy(v3ManualOverflowPermille = v.toInt())
             "replayTimePermille" -> r.copy(replayTimePermille = v.toInt())
             "v3BackupAlphaPermille" -> r.copy(v3BackupAlphaPermille = v.toInt())

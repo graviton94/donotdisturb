@@ -1,0 +1,2340 @@
+{
+  "app_alarm": {
+    "id": "alarm",
+    "kind": "app",
+    "nameKey": "unlock_name_app_alarm",
+    "descKey": "unlock_desc_app_alarm",
+    "ko": {
+      "name": "시계",
+      "desc": "폭발 뒤 시계 알림 예약"
+    },
+    "en": {
+      "name": "Clock",
+      "desc": "Queues a clock alert after a burst."
+    }
+  },
+  "pro_alarm": {
+    "id": "alarm",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_alarm",
+    "descKey": "unlock_desc_pro_alarm",
+    "ko": {
+      "name": "시계 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Clock PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_weather": {
+    "id": "weather",
+    "kind": "app",
+    "nameKey": "unlock_name_app_weather",
+    "descKey": "unlock_desc_app_weather",
+    "ko": {
+      "name": "날씨",
+      "desc": "첫 밀기에 날씨 알림 증가"
+    },
+    "en": {
+      "name": "Weather",
+      "desc": "Adds weather alerts on the first swipe."
+    }
+  },
+  "pro_weather": {
+    "id": "weather",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_weather",
+    "descKey": "unlock_desc_pro_weather",
+    "ko": {
+      "name": "날씨 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Weather PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_memo": {
+    "id": "memo",
+    "kind": "app",
+    "nameKey": "unlock_name_app_memo",
+    "descKey": "unlock_desc_app_memo",
+    "ko": {
+      "name": "메모",
+      "desc": "직접 밀 때 메모 수입 증가"
+    },
+    "en": {
+      "name": "Memo",
+      "desc": "Earn more by swiping memos directly."
+    }
+  },
+  "pro_memo": {
+    "id": "memo",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_memo",
+    "descKey": "unlock_desc_pro_memo",
+    "ko": {
+      "name": "메모 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Memo PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_flash": {
+    "id": "flash",
+    "kind": "app",
+    "nameKey": "unlock_name_app_flash",
+    "descKey": "unlock_desc_app_flash",
+    "ko": {
+      "name": "손전등",
+      "desc": "폭발하면 스팸 문자 정리"
+    },
+    "en": {
+      "name": "Flashlight",
+      "desc": "Clears a spam text when it bursts."
+    }
+  },
+  "pro_flash": {
+    "id": "flash",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_flash",
+    "descKey": "unlock_desc_pro_flash",
+    "ko": {
+      "name": "손전등 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Flashlight PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_calc": {
+    "id": "calc",
+    "kind": "app",
+    "nameKey": "unlock_name_app_calc",
+    "descKey": "unlock_desc_app_calc",
+    "ko": {
+      "name": "계산기",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Calculator",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_calc": {
+    "id": "calc",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_calc",
+    "descKey": "unlock_desc_pro_calc",
+    "ko": {
+      "name": "계산기 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Calculator PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_recorder": {
+    "id": "recorder",
+    "kind": "app",
+    "nameKey": "unlock_name_app_recorder",
+    "descKey": "unlock_desc_app_recorder",
+    "ko": {
+      "name": "음성 녹음",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Voice Recorder",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_recorder": {
+    "id": "recorder",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_recorder",
+    "descKey": "unlock_desc_pro_recorder",
+    "ko": {
+      "name": "음성 녹음 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Voice Recorder PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_phone": {
+    "id": "phone",
+    "kind": "app",
+    "nameKey": "unlock_name_app_phone",
+    "descKey": "unlock_desc_app_phone",
+    "ko": {
+      "name": "전화",
+      "desc": "스팸 전화 차단 시 충전"
+    },
+    "en": {
+      "name": "Phone",
+      "desc": "Block a spam call to gain energy."
+    }
+  },
+  "pro_phone": {
+    "id": "phone",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_phone",
+    "descKey": "unlock_desc_pro_phone",
+    "ko": {
+      "name": "전화 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Phone PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_sms": {
+    "id": "sms",
+    "kind": "app",
+    "nameKey": "unlock_name_app_sms",
+    "descKey": "unlock_desc_app_sms",
+    "ko": {
+      "name": "메시지",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Messages",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_sms": {
+    "id": "sms",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_sms",
+    "descKey": "unlock_desc_pro_sms",
+    "ko": {
+      "name": "메시지 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Messages PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_camera": {
+    "id": "camera",
+    "kind": "app",
+    "nameKey": "unlock_name_app_camera",
+    "descKey": "unlock_desc_app_camera",
+    "ko": {
+      "name": "카메라",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Camera",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_camera": {
+    "id": "camera",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_camera",
+    "descKey": "unlock_desc_pro_camera",
+    "ko": {
+      "name": "카메라 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Camera PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_gallery": {
+    "id": "gallery",
+    "kind": "app",
+    "nameKey": "unlock_name_app_gallery",
+    "descKey": "unlock_desc_app_gallery",
+    "ko": {
+      "name": "갤러리",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Gallery",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_gallery": {
+    "id": "gallery",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_gallery",
+    "descKey": "unlock_desc_pro_gallery",
+    "ko": {
+      "name": "갤러리 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Gallery PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_contacts": {
+    "id": "contacts",
+    "kind": "app",
+    "nameKey": "unlock_name_app_contacts",
+    "descKey": "unlock_desc_app_contacts",
+    "ko": {
+      "name": "연락처",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Contacts",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_contacts": {
+    "id": "contacts",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_contacts",
+    "descKey": "unlock_desc_pro_contacts",
+    "ko": {
+      "name": "연락처 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Contacts PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_settings": {
+    "id": "settings",
+    "kind": "app",
+    "nameKey": "unlock_name_app_settings",
+    "descKey": "unlock_desc_app_settings",
+    "ko": {
+      "name": "설정",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Settings",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_settings": {
+    "id": "settings",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_settings",
+    "descKey": "unlock_desc_pro_settings",
+    "ko": {
+      "name": "설정 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Settings PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_music": {
+    "id": "music",
+    "kind": "app",
+    "nameKey": "unlock_name_app_music",
+    "descKey": "unlock_desc_app_music",
+    "ko": {
+      "name": "메롱",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Mellow",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_music": {
+    "id": "music",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_music",
+    "descKey": "unlock_desc_pro_music",
+    "ko": {
+      "name": "메롱 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Mellow PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_papago": {
+    "id": "papago",
+    "kind": "app",
+    "nameKey": "unlock_name_app_papago",
+    "descKey": "unlock_desc_app_papago",
+    "ko": {
+      "name": "마마고",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Mamago",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_papago": {
+    "id": "papago",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_papago",
+    "descKey": "unlock_desc_pro_papago",
+    "ko": {
+      "name": "마마고 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Mamago PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_zalo": {
+    "id": "zalo",
+    "kind": "app",
+    "nameKey": "unlock_name_app_zalo",
+    "descKey": "unlock_desc_app_zalo",
+    "ko": {
+      "name": "잘로로",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Zaloo",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_zalo": {
+    "id": "zalo",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_zalo",
+    "descKey": "unlock_desc_pro_zalo",
+    "ko": {
+      "name": "잘로로 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Zaloo PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_momo": {
+    "id": "momo",
+    "kind": "app",
+    "nameKey": "unlock_name_app_momo",
+    "descKey": "unlock_desc_app_momo",
+    "ko": {
+      "name": "모모모",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "MoMoMo",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_momo": {
+    "id": "momo",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_momo",
+    "descKey": "unlock_desc_pro_momo",
+    "ko": {
+      "name": "모모모 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "MoMoMo PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_airbnb": {
+    "id": "airbnb",
+    "kind": "app",
+    "nameKey": "unlock_name_app_airbnb",
+    "descKey": "unlock_desc_app_airbnb",
+    "ko": {
+      "name": "에어방앤방",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Airbnbnb",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_airbnb": {
+    "id": "airbnb",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_airbnb",
+    "descKey": "unlock_desc_pro_airbnb",
+    "ko": {
+      "name": "에어방앤방 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Airbnbnb PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_duo": {
+    "id": "duo",
+    "kind": "app",
+    "nameKey": "unlock_name_app_duo",
+    "descKey": "unlock_desc_app_duo",
+    "ko": {
+      "name": "듀오링구",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Duolingu",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_duo": {
+    "id": "duo",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_duo",
+    "descKey": "unlock_desc_pro_duo",
+    "ko": {
+      "name": "듀오링구 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Duolingu PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_ctaxi": {
+    "id": "ctaxi",
+    "kind": "app",
+    "nameKey": "unlock_name_app_ctaxi",
+    "descKey": "unlock_desc_app_ctaxi",
+    "ko": {
+      "name": "코코아T",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Cocoa T",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_ctaxi": {
+    "id": "ctaxi",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_ctaxi",
+    "descKey": "unlock_desc_pro_ctaxi",
+    "ko": {
+      "name": "코코아T PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Cocoa T PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_pay": {
+    "id": "pay",
+    "kind": "app",
+    "nameKey": "unlock_name_app_pay",
+    "descKey": "unlock_desc_app_pay",
+    "ko": {
+      "name": "토스트",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Toast",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_pay": {
+    "id": "pay",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_pay",
+    "descKey": "unlock_desc_pro_pay",
+    "ko": {
+      "name": "토스트 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Toast PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_glints": {
+    "id": "glints",
+    "kind": "app",
+    "nameKey": "unlock_name_app_glints",
+    "descKey": "unlock_desc_app_glints",
+    "ko": {
+      "name": "글린츠츠",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Glintz",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_glints": {
+    "id": "glints",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_glints",
+    "descKey": "unlock_desc_pro_glints",
+    "ko": {
+      "name": "글린츠츠 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Glintz PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_bigo": {
+    "id": "bigo",
+    "kind": "app",
+    "nameKey": "unlock_name_app_bigo",
+    "descKey": "unlock_desc_app_bigo",
+    "ko": {
+      "name": "비고고",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Bigogo",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_bigo": {
+    "id": "bigo",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_bigo",
+    "descKey": "unlock_desc_pro_bigo",
+    "ko": {
+      "name": "비고고 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Bigogo PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_pin": {
+    "id": "pin",
+    "kind": "app",
+    "nameKey": "unlock_name_app_pin",
+    "descKey": "unlock_desc_app_pin",
+    "ko": {
+      "name": "핀트레스트",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Pinrest",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_pin": {
+    "id": "pin",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_pin",
+    "descKey": "unlock_desc_pro_pin",
+    "ko": {
+      "name": "핀트레스트 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Pinrest PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_meet": {
+    "id": "meet",
+    "kind": "app",
+    "nameKey": "unlock_name_app_meet",
+    "descKey": "unlock_desc_app_meet",
+    "ko": {
+      "name": "주움",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Zooom",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_meet": {
+    "id": "meet",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_meet",
+    "descKey": "unlock_desc_pro_meet",
+    "ko": {
+      "name": "주움 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Zooom PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_food": {
+    "id": "food",
+    "kind": "app",
+    "nameKey": "unlock_name_app_food",
+    "descKey": "unlock_desc_app_food",
+    "ko": {
+      "name": "배다른민족",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Hungry Tribe",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_food": {
+    "id": "food",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_food",
+    "descKey": "unlock_desc_pro_food",
+    "ko": {
+      "name": "배다른민족 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Hungry Tribe PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_edit": {
+    "id": "edit",
+    "kind": "app",
+    "nameKey": "unlock_name_app_edit",
+    "descKey": "unlock_desc_app_edit",
+    "ko": {
+      "name": "컵컷",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "CupCut",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_edit": {
+    "id": "edit",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_edit",
+    "descKey": "unlock_desc_pro_edit",
+    "ko": {
+      "name": "컵컷 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "CupCut PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_travel": {
+    "id": "travel",
+    "kind": "app",
+    "nameKey": "unlock_name_app_travel",
+    "descKey": "unlock_desc_app_travel",
+    "ko": {
+      "name": "트래블로까",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Travelocka",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_travel": {
+    "id": "travel",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_travel",
+    "descKey": "unlock_desc_pro_travel",
+    "ko": {
+      "name": "트래블로까 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Travelocka PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_joox": {
+    "id": "joox",
+    "kind": "app",
+    "nameKey": "unlock_name_app_joox",
+    "descKey": "unlock_desc_app_joox",
+    "ko": {
+      "name": "쥬욱스",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Jooxx",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_joox": {
+    "id": "joox",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_joox",
+    "descKey": "unlock_desc_pro_joox",
+    "ko": {
+      "name": "쥬욱스 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Jooxx PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_reddit": {
+    "id": "reddit",
+    "kind": "app",
+    "nameKey": "unlock_name_app_reddit",
+    "descKey": "unlock_desc_app_reddit",
+    "ko": {
+      "name": "래딧",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Raddit",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_reddit": {
+    "id": "reddit",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_reddit",
+    "descKey": "unlock_desc_pro_reddit",
+    "ko": {
+      "name": "래딧 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Raddit PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_career": {
+    "id": "career",
+    "kind": "app",
+    "nameKey": "unlock_name_app_career",
+    "descKey": "unlock_desc_app_career",
+    "ko": {
+      "name": "링크드아웃",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "LinkedOut",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_career": {
+    "id": "career",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_career",
+    "descKey": "unlock_desc_pro_career",
+    "ko": {
+      "name": "링크드아웃 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "LinkedOut PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_mall": {
+    "id": "mall",
+    "kind": "app",
+    "nameKey": "unlock_name_app_mall",
+    "descKey": "unlock_desc_app_mall",
+    "ko": {
+      "name": "쿠빵",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Coupbang",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_mall": {
+    "id": "mall",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_mall",
+    "descKey": "unlock_desc_pro_mall",
+    "ko": {
+      "name": "쿠빵 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Coupbang PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_portal": {
+    "id": "portal",
+    "kind": "app",
+    "nameKey": "unlock_name_app_portal",
+    "descKey": "unlock_desc_app_portal",
+    "ko": {
+      "name": "메이버",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "MAVER",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_portal": {
+    "id": "portal",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_portal",
+    "descKey": "unlock_desc_pro_portal",
+    "ko": {
+      "name": "메이버 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "MAVER PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_michat": {
+    "id": "michat",
+    "kind": "app",
+    "nameKey": "unlock_name_app_michat",
+    "descKey": "unlock_desc_app_michat",
+    "ko": {
+      "name": "미챗챗",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "MiChatChat",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_michat": {
+    "id": "michat",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_michat",
+    "descKey": "unlock_desc_pro_michat",
+    "ko": {
+      "name": "미챗챗 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "MiChatChat PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_agoda": {
+    "id": "agoda",
+    "kind": "app",
+    "nameKey": "unlock_name_app_agoda",
+    "descKey": "unlock_desc_app_agoda",
+    "ko": {
+      "name": "아고다다",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Agodada",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_agoda": {
+    "id": "agoda",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_agoda",
+    "descKey": "unlock_desc_pro_agoda",
+    "ko": {
+      "name": "아고다다 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Agodada PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_paypal": {
+    "id": "paypal",
+    "kind": "app",
+    "nameKey": "unlock_name_app_paypal",
+    "descKey": "unlock_desc_app_paypal",
+    "ko": {
+      "name": "페이팔팔",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "PayPalPal",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_paypal": {
+    "id": "paypal",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_paypal",
+    "descKey": "unlock_desc_pro_paypal",
+    "ko": {
+      "name": "페이팔팔 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "PayPalPal PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_match": {
+    "id": "match",
+    "kind": "app",
+    "nameKey": "unlock_name_app_match",
+    "descKey": "unlock_desc_app_match",
+    "ko": {
+      "name": "튄더",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Tender",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_match": {
+    "id": "match",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_match",
+    "descKey": "unlock_desc_pro_match",
+    "ko": {
+      "name": "튄더 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Tender PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_superapp": {
+    "id": "superapp",
+    "kind": "app",
+    "nameKey": "unlock_name_app_superapp",
+    "descKey": "unlock_desc_app_superapp",
+    "ko": {
+      "name": "위잿",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "WeChad",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_superapp": {
+    "id": "superapp",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_superapp",
+    "descKey": "unlock_desc_pro_superapp",
+    "ko": {
+      "name": "위잿 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "WeChad PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_line": {
+    "id": "line",
+    "kind": "app",
+    "nameKey": "unlock_name_app_line",
+    "descKey": "unlock_desc_app_line",
+    "ko": {
+      "name": "라잉",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "LYING",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_line": {
+    "id": "line",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_line",
+    "descKey": "unlock_desc_pro_line",
+    "ko": {
+      "name": "라잉 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "LYING PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_jobs": {
+    "id": "jobs",
+    "kind": "app",
+    "nameKey": "unlock_name_app_jobs",
+    "descKey": "unlock_desc_app_jobs",
+    "ko": {
+      "name": "잡스트리트",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "JobStreat",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_jobs": {
+    "id": "jobs",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_jobs",
+    "descKey": "unlock_desc_pro_jobs",
+    "ko": {
+      "name": "잡스트리트 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "JobStreat PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_lazada": {
+    "id": "lazada",
+    "kind": "app",
+    "nameKey": "unlock_name_app_lazada",
+    "descKey": "unlock_desc_app_lazada",
+    "ko": {
+      "name": "라자다다",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Lazadada",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_lazada": {
+    "id": "lazada",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_lazada",
+    "descKey": "unlock_desc_pro_lazada",
+    "ko": {
+      "name": "라자다다 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Lazadada PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_ride": {
+    "id": "ride",
+    "kind": "app",
+    "nameKey": "unlock_name_app_ride",
+    "descKey": "unlock_desc_app_ride",
+    "ko": {
+      "name": "우바",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Ubah",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_ride": {
+    "id": "ride",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_ride",
+    "descKey": "unlock_desc_pro_ride",
+    "ko": {
+      "name": "우바 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Ubah PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_robin": {
+    "id": "robin",
+    "kind": "app",
+    "nameKey": "unlock_name_app_robin",
+    "descKey": "unlock_desc_app_robin",
+    "ko": {
+      "name": "로빈훗훗",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Robinhoot",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_robin": {
+    "id": "robin",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_robin",
+    "descKey": "unlock_desc_pro_robin",
+    "ko": {
+      "name": "로빈훗훗 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Robinhoot PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_dance": {
+    "id": "dance",
+    "kind": "app",
+    "nameKey": "unlock_name_app_dance",
+    "descKey": "unlock_desc_app_dance",
+    "ko": {
+      "name": "틱특",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "TikTuk",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_dance": {
+    "id": "dance",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_dance",
+    "descKey": "unlock_desc_pro_dance",
+    "ko": {
+      "name": "틱특 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "TikTuk PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_chat": {
+    "id": "chat",
+    "kind": "app",
+    "nameKey": "unlock_name_app_chat",
+    "descKey": "unlock_desc_app_chat",
+    "ko": {
+      "name": "코코아톡",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "CocoaTalk",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_chat": {
+    "id": "chat",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_chat",
+    "descKey": "unlock_desc_pro_chat",
+    "ko": {
+      "name": "코코아톡 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "CocoaTalk PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_grab": {
+    "id": "grab",
+    "kind": "app",
+    "nameKey": "unlock_name_app_grab",
+    "descKey": "unlock_desc_app_grab",
+    "ko": {
+      "name": "그래브",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Grabb",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_grab": {
+    "id": "grab",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_grab",
+    "descKey": "unlock_desc_pro_grab",
+    "ko": {
+      "name": "그래브 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Grabb PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_shopee": {
+    "id": "shopee",
+    "kind": "app",
+    "nameKey": "unlock_name_app_shopee",
+    "descKey": "unlock_desc_app_shopee",
+    "ko": {
+      "name": "쇼피피",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Shopippy",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_shopee": {
+    "id": "shopee",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_shopee",
+    "descKey": "unlock_desc_pro_shopee",
+    "ko": {
+      "name": "쇼피피 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Shopippy PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_beat": {
+    "id": "beat",
+    "kind": "app",
+    "nameKey": "unlock_name_app_beat",
+    "descKey": "unlock_desc_app_beat",
+    "ko": {
+      "name": "스팟티파이",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Spotifly",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_beat": {
+    "id": "beat",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_beat",
+    "descKey": "unlock_desc_pro_beat",
+    "ko": {
+      "name": "스팟티파이 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Spotifly PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_why": {
+    "id": "why",
+    "kind": "app",
+    "nameKey": "unlock_name_app_why",
+    "descKey": "unlock_desc_app_why",
+    "ko": {
+      "name": "와이",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Y",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_why": {
+    "id": "why",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_why",
+    "descKey": "unlock_desc_pro_why",
+    "ko": {
+      "name": "와이 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Y PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_mega": {
+    "id": "mega",
+    "kind": "app",
+    "nameKey": "unlock_name_app_mega",
+    "descKey": "unlock_desc_app_mega",
+    "ko": {
+      "name": "아마좀",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Amazin'",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_mega": {
+    "id": "mega",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_mega",
+    "descKey": "unlock_desc_pro_mega",
+    "ko": {
+      "name": "아마좀 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Amazin' PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_ott": {
+    "id": "ott",
+    "kind": "app",
+    "nameKey": "unlock_name_app_ott",
+    "descKey": "unlock_desc_app_ott",
+    "ko": {
+      "name": "넷플러그",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Netplug",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_ott": {
+    "id": "ott",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_ott",
+    "descKey": "unlock_desc_pro_ott",
+    "ko": {
+      "name": "넷플러그 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Netplug PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_secret": {
+    "id": "secret",
+    "kind": "app",
+    "nameKey": "unlock_name_app_secret",
+    "descKey": "unlock_desc_app_secret",
+    "ko": {
+      "name": "텔레그림",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Telegrim",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_secret": {
+    "id": "secret",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_secret",
+    "descKey": "unlock_desc_pro_secret",
+    "ko": {
+      "name": "텔레그림 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Telegrim PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_mail": {
+    "id": "mail",
+    "kind": "app",
+    "nameKey": "unlock_name_app_mail",
+    "descKey": "unlock_desc_app_mail",
+    "ko": {
+      "name": "쥐메일",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Qmail",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_mail": {
+    "id": "mail",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_mail",
+    "descKey": "unlock_desc_pro_mail",
+    "ko": {
+      "name": "쥐메일 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Qmail PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_maps": {
+    "id": "maps",
+    "kind": "app",
+    "nameKey": "unlock_name_app_maps",
+    "descKey": "unlock_desc_app_maps",
+    "ko": {
+      "name": "큐글맵스",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Qoogle Maps",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_maps": {
+    "id": "maps",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_maps",
+    "descKey": "unlock_desc_pro_maps",
+    "ko": {
+      "name": "큐글맵스 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Qoogle Maps PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_store": {
+    "id": "store",
+    "kind": "app",
+    "nameKey": "unlock_name_app_store",
+    "descKey": "unlock_desc_app_store",
+    "ko": {
+      "name": "큐글플레이",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Qoogle Play",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_store": {
+    "id": "store",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_store",
+    "descKey": "unlock_desc_pro_store",
+    "ko": {
+      "name": "큐글플레이 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Qoogle Play PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_tube": {
+    "id": "tube",
+    "kind": "app",
+    "nameKey": "unlock_name_app_tube",
+    "descKey": "unlock_desc_app_tube",
+    "ko": {
+      "name": "너튜브",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "YouTub",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_tube": {
+    "id": "tube",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_tube",
+    "descKey": "unlock_desc_pro_tube",
+    "ko": {
+      "name": "너튜브 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "YouTub PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_photo": {
+    "id": "photo",
+    "kind": "app",
+    "nameKey": "unlock_name_app_photo",
+    "descKey": "unlock_desc_app_photo",
+    "ko": {
+      "name": "인싸그램",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Instagrand",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_photo": {
+    "id": "photo",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_photo",
+    "descKey": "unlock_desc_pro_photo",
+    "ko": {
+      "name": "인싸그램 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Instagrand PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_feed": {
+    "id": "feed",
+    "kind": "app",
+    "nameKey": "unlock_name_app_feed",
+    "descKey": "unlock_desc_app_feed",
+    "ko": {
+      "name": "테이크북",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Takebook",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_feed": {
+    "id": "feed",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_feed",
+    "descKey": "unlock_desc_pro_feed",
+    "ko": {
+      "name": "테이크북 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Takebook PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_green": {
+    "id": "green",
+    "kind": "app",
+    "nameKey": "unlock_name_app_green",
+    "descKey": "unlock_desc_app_green",
+    "ko": {
+      "name": "왔썹",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "WhatsUpp",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_green": {
+    "id": "green",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_green",
+    "descKey": "unlock_desc_pro_green",
+    "ko": {
+      "name": "왔썹 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "WhatsUpp PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_search": {
+    "id": "search",
+    "kind": "app",
+    "nameKey": "unlock_name_app_search",
+    "descKey": "unlock_desc_app_search",
+    "ko": {
+      "name": "큐글",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Qoogle",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_search": {
+    "id": "search",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_search",
+    "descKey": "unlock_desc_pro_search",
+    "ko": {
+      "name": "큐글 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Qoogle PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_ai": {
+    "id": "ai",
+    "kind": "app",
+    "nameKey": "unlock_name_app_ai",
+    "descKey": "unlock_desc_app_ai",
+    "ko": {
+      "name": "챗GTP",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "ChatGTP",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_ai": {
+    "id": "ai",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_ai",
+    "descKey": "unlock_desc_pro_ai",
+    "ko": {
+      "name": "챗GTP PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "ChatGTP PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_game_match": {
+    "id": "game_match",
+    "kind": "app",
+    "nameKey": "unlock_name_app_game_match",
+    "descKey": "unlock_desc_app_game_match",
+    "ko": {
+      "name": "애니빵",
+      "desc": "기본 개수 첫 폭발 수입 증가"
+    },
+    "en": {
+      "name": "Anibbang",
+      "desc": "Boosts the first exact-count burst."
+    }
+  },
+  "pro_game_match": {
+    "id": "game_match",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_game_match",
+    "descKey": "unlock_desc_pro_game_match",
+    "ko": {
+      "name": "애니빵 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Anibbang PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_game_jelly": {
+    "id": "game_jelly",
+    "kind": "app",
+    "nameKey": "unlock_name_app_game_jelly",
+    "descKey": "unlock_desc_app_game_jelly",
+    "ko": {
+      "name": "쿠키크러쉬",
+      "desc": "폭발 옆 게임 알림 증가"
+    },
+    "en": {
+      "name": "Cookie Crush",
+      "desc": "Adds an alert beside the first burst."
+    }
+  },
+  "pro_game_jelly": {
+    "id": "game_jelly",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_game_jelly",
+    "descKey": "unlock_desc_pro_game_jelly",
+    "ko": {
+      "name": "쿠키크러쉬 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Cookie Crush PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_game_dash": {
+    "id": "game_dash",
+    "kind": "app",
+    "nameKey": "unlock_name_app_game_dash",
+    "descKey": "unlock_desc_app_game_dash",
+    "ko": {
+      "name": "캔디런",
+      "desc": "배터리가 적을 때 충전 기회"
+    },
+    "en": {
+      "name": "Candy Run",
+      "desc": "Can refund energy when it runs low."
+    }
+  },
+  "pro_game_dash": {
+    "id": "game_dash",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_game_dash",
+    "descKey": "unlock_desc_pro_game_dash",
+    "ko": {
+      "name": "캔디런 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Candy Run PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_game_arena": {
+    "id": "game_arena",
+    "kind": "app",
+    "nameKey": "unlock_name_app_game_arena",
+    "descKey": "unlock_desc_app_game_arena",
+    "ko": {
+      "name": "모바일 레전더리",
+      "desc": "충전된 피버 게이지 보강"
+    },
+    "en": {
+      "name": "Mobile Legendary",
+      "desc": "Boosts a half-full Fever gauge."
+    }
+  },
+  "pro_game_arena": {
+    "id": "game_arena",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_game_arena",
+    "descKey": "unlock_desc_pro_game_arena",
+    "ko": {
+      "name": "모바일 레전더리 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Mobile Legendary PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_game_royale": {
+    "id": "game_royale",
+    "kind": "app",
+    "nameKey": "unlock_name_app_game_royale",
+    "descKey": "unlock_desc_app_game_royale",
+    "ko": {
+      "name": "프리즈 파이어",
+      "desc": "스팸 전화 차단 시 피버 충전"
+    },
+    "en": {
+      "name": "Freeze Fire",
+      "desc": "Blocking spam builds Fever."
+    }
+  },
+  "pro_game_royale": {
+    "id": "game_royale",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_game_royale",
+    "descKey": "unlock_desc_pro_game_royale",
+    "ko": {
+      "name": "프리즈 파이어 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Freeze Fire PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_game_kingdom": {
+    "id": "game_kingdom",
+    "kind": "app",
+    "nameKey": "unlock_name_app_game_kingdom",
+    "descKey": "unlock_desc_app_game_kingdom",
+    "ko": {
+      "name": "클래시 오브 크루",
+      "desc": "복귀 직후 폭발 수입 증가"
+    },
+    "en": {
+      "name": "Clash of Crew",
+      "desc": "Boosts early bursts after a return."
+    }
+  },
+  "pro_game_kingdom": {
+    "id": "game_kingdom",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_game_kingdom",
+    "descKey": "unlock_desc_pro_game_kingdom",
+    "ko": {
+      "name": "클래시 오브 크루 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Clash of Crew PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_game_monster": {
+    "id": "game_monster",
+    "kind": "app",
+    "nameKey": "unlock_name_app_game_monster",
+    "descKey": "unlock_desc_app_game_monster",
+    "ko": {
+      "name": "포크몬 고",
+      "desc": "도감이 차면 알림 가치 증가"
+    },
+    "en": {
+      "name": "Forkmon Go",
+      "desc": "More collected apps boost its value."
+    }
+  },
+  "pro_game_monster": {
+    "id": "game_monster",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_game_monster",
+    "descKey": "unlock_desc_pro_game_monster",
+    "ko": {
+      "name": "포크몬 고 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Forkmon Go PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_game_blocks": {
+    "id": "game_blocks",
+    "kind": "app",
+    "nameKey": "unlock_name_app_game_blocks",
+    "descKey": "unlock_desc_app_game_blocks",
+    "ko": {
+      "name": "노블록스",
+      "desc": "게임 덱의 앱 수입 증가"
+    },
+    "en": {
+      "name": "Noblox",
+      "desc": "Boosts income from a game deck."
+    }
+  },
+  "pro_game_blocks": {
+    "id": "game_blocks",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_game_blocks",
+    "descKey": "unlock_desc_pro_game_blocks",
+    "ko": {
+      "name": "노블록스 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Noblox PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_gemini": {
+    "id": "gemini",
+    "kind": "app",
+    "nameKey": "unlock_name_app_gemini",
+    "descKey": "unlock_desc_app_gemini",
+    "ko": {
+      "name": "재미나이",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Jeminai",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_gemini": {
+    "id": "gemini",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_gemini",
+    "descKey": "unlock_desc_pro_gemini",
+    "ko": {
+      "name": "재미나이 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Jeminai PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_claude": {
+    "id": "claude",
+    "kind": "app",
+    "nameKey": "unlock_name_app_claude",
+    "descKey": "unlock_desc_app_claude",
+    "ko": {
+      "name": "클로디",
+      "desc": "소통 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Claudy",
+      "desc": "Add a social app to the deck."
+    }
+  },
+  "pro_claude": {
+    "id": "claude",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_claude",
+    "descKey": "unlock_desc_pro_claude",
+    "ko": {
+      "name": "클로디 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Claudy PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_copilot": {
+    "id": "copilot",
+    "kind": "app",
+    "nameKey": "unlock_name_app_copilot",
+    "descKey": "unlock_desc_app_copilot",
+    "ko": {
+      "name": "코파일롯",
+      "desc": "업무 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Copylot",
+      "desc": "Add a work app to the deck."
+    }
+  },
+  "pro_copilot": {
+    "id": "copilot",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_copilot",
+    "descKey": "unlock_desc_pro_copilot",
+    "ko": {
+      "name": "코파일롯 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Copylot PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_perplexity": {
+    "id": "perplexity",
+    "kind": "app",
+    "nameKey": "unlock_name_app_perplexity",
+    "descKey": "unlock_desc_app_perplexity",
+    "ko": {
+      "name": "퍼플렉씨",
+      "desc": "생활 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Purplexity",
+      "desc": "Add a daily app to the deck."
+    }
+  },
+  "pro_perplexity": {
+    "id": "perplexity",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_perplexity",
+    "descKey": "unlock_desc_pro_perplexity",
+    "ko": {
+      "name": "퍼플렉씨 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Purplexity PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_deepseek": {
+    "id": "deepseek",
+    "kind": "app",
+    "nameKey": "unlock_name_app_deepseek",
+    "descKey": "unlock_desc_app_deepseek",
+    "ko": {
+      "name": "딥씨크",
+      "desc": "금융 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "DeepSick",
+      "desc": "Add a finance app to the deck."
+    }
+  },
+  "pro_deepseek": {
+    "id": "deepseek",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_deepseek",
+    "descKey": "unlock_desc_pro_deepseek",
+    "ko": {
+      "name": "딥씨크 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "DeepSick PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "app_midjourney": {
+    "id": "midjourney",
+    "kind": "app",
+    "nameKey": "unlock_name_app_midjourney",
+    "descKey": "unlock_desc_app_midjourney",
+    "ko": {
+      "name": "미드저니어",
+      "desc": "미디어 앱을 덱에 추가"
+    },
+    "en": {
+      "name": "Midjourneyer",
+      "desc": "Add a media app to the deck."
+    }
+  },
+  "pro_midjourney": {
+    "id": "midjourney",
+    "kind": "pro",
+    "nameKey": "unlock_name_pro_midjourney",
+    "descKey": "unlock_desc_pro_midjourney",
+    "ko": {
+      "name": "미드저니어 PRO",
+      "desc": "앱 알림 가치 3배"
+    },
+    "en": {
+      "name": "Midjourneyer PRO",
+      "desc": "Triple this app’s alert value."
+    }
+  },
+  "card_update": {
+    "id": "Update",
+    "kind": "card",
+    "nameKey": "unlock_name_card_update",
+    "descKey": "unlock_desc_card_update",
+    "ko": {
+      "name": "업데이트",
+      "desc": "장착 앱 하나를 무료 강화"
+    },
+    "en": {
+      "name": "Update",
+      "desc": "Upgrade one equipped app for free."
+    }
+  },
+  "card_allhands": {
+    "id": "AllHands",
+    "kind": "card",
+    "nameKey": "unlock_name_card_allhands",
+    "descKey": "unlock_desc_card_allhands",
+    "ko": {
+      "name": "@모두 공지",
+      "desc": "같은 앱 줄을 번갈아 배치"
+    },
+    "en": {
+      "name": "@All notice",
+      "desc": "Queue alternating app rows."
+    }
+  },
+  "card_otp": {
+    "id": "Otp",
+    "kind": "card",
+    "nameKey": "unlock_name_card_otp",
+    "descKey": "unlock_desc_card_otp",
+    "ko": {
+      "name": "인증번호",
+      "desc": "기한 안에 밀면 보너스"
+    },
+    "en": {
+      "name": "One-time code",
+      "desc": "Swipe it in time for bonus P."
+    }
+  },
+  "card_sale": {
+    "id": "Sale",
+    "kind": "card",
+    "nameKey": "unlock_name_card_sale",
+    "descKey": "unlock_desc_card_sale",
+    "ko": {
+      "name": "앱스토어 세일",
+      "desc": "다음 앱 구매가 반값"
+    },
+    "en": {
+      "name": "App store sale",
+      "desc": "The next app costs half as much."
+    }
+  },
+  "card_grouptext": {
+    "id": "GroupText",
+    "kind": "card",
+    "nameKey": "unlock_name_card_grouptext",
+    "descKey": "unlock_desc_card_grouptext",
+    "ko": {
+      "name": "단체 문자",
+      "desc": "판의 앱 알림 수량 증가"
+    },
+    "en": {
+      "name": "Group text",
+      "desc": "Adds an alert to every app row."
+    }
+  },
+  "card_firmware": {
+    "id": "Firmware",
+    "kind": "card",
+    "nameKey": "unlock_name_card_firmware",
+    "descKey": "unlock_desc_card_firmware",
+    "ko": {
+      "name": "펌웨어 업데이트",
+      "desc": "장착한 앱을 모두 무료 강화"
+    },
+    "en": {
+      "name": "Firmware update",
+      "desc": "Upgrade every equipped app for free."
+    }
+  },
+  "card_lotto": {
+    "id": "Lotto",
+    "kind": "card",
+    "nameKey": "unlock_name_card_lotto",
+    "descKey": "unlock_desc_card_lotto",
+    "ko": {
+      "name": "행운 알림",
+      "desc": "밀어서 행운 수입 확인"
+    },
+    "en": {
+      "name": "Lucky alert",
+      "desc": "Swipe to reveal a lucky P payout."
+    }
+  },
+  "card_birthday": {
+    "id": "Birthday",
+    "kind": "card",
+    "nameKey": "unlock_name_card_birthday",
+    "descKey": "unlock_desc_card_birthday",
+    "ko": {
+      "name": "생일 축하",
+      "desc": "최근 수입을 바탕으로 선물"
+    },
+    "en": {
+      "name": "Birthday",
+      "desc": "Gets a gift based on recent income."
+    }
+  },
+  "card_drill": {
+    "id": "Drill",
+    "kind": "card",
+    "nameKey": "unlock_name_card_drill",
+    "descKey": "unlock_desc_card_drill",
+    "ko": {
+      "name": "알림훈련",
+      "desc": "훈련 중 탭으로 수입 증가"
+    },
+    "en": {
+      "name": "Notification drill",
+      "desc": "Tap during the drill to boost income."
+    }
+  },
+  "card_dnd": {
+    "id": "Dnd",
+    "kind": "card",
+    "nameKey": "unlock_name_card_dnd",
+    "descKey": "unlock_desc_card_dnd",
+    "ko": {
+      "name": "방해 금지",
+      "desc": "잠시 방해 알림 차단"
+    },
+    "en": {
+      "name": "Do Not Disturb",
+      "desc": "Pause interruptions for a short time."
+    }
+  },
+  "assist_overload": {
+    "id": "Overload",
+    "kind": "assist",
+    "nameKey": "unlock_name_assist_overload",
+    "descKey": "unlock_desc_assist_overload",
+    "ko": {
+      "name": "피버 충전",
+      "desc": "게이지를 더 빨리 충전"
+    },
+    "en": {
+      "name": "Fever charge",
+      "desc": "Fill the Fever gauge faster."
+    }
+  },
+  "assist_sandwich": {
+    "id": "Sandwich",
+    "kind": "assist",
+    "nameKey": "unlock_name_assist_sandwich",
+    "descKey": "unlock_desc_assist_sandwich",
+    "ko": {
+      "name": "샌드위치",
+      "desc": "같은 앱 사이 배치 확률 증가"
+    },
+    "en": {
+      "name": "Sandwich",
+      "desc": "More alternating app layouts."
+    }
+  },
+  "assist_board": {
+    "id": "Board",
+    "kind": "assist",
+    "nameKey": "unlock_name_assist_board",
+    "descKey": "unlock_desc_assist_board",
+    "ko": {
+      "name": "넓은 알림창",
+      "desc": "판에 알림 줄 추가"
+    },
+    "en": {
+      "name": "Wide shade",
+      "desc": "Add notification rows to the board."
+    }
+  },
+  "assist_wild": {
+    "id": "Wild",
+    "kind": "assist",
+    "nameKey": "unlock_name_assist_wild",
+    "descKey": "unlock_desc_assist_wild",
+    "ko": {
+      "name": "와일드 알림",
+      "desc": "와일드 알림 등장 확률 증가"
+    },
+    "en": {
+      "name": "Wild alerts",
+      "desc": "Wild alerts appear more often."
+    }
+  },
+  "feature_deck_slot": {
+    "id": "deck_slot",
+    "kind": "feature",
+    "nameKey": "unlock_name_feature_deck_slot",
+    "descKey": "unlock_desc_feature_deck_slot",
+    "ko": {
+      "name": "앱 슬롯",
+      "desc": "덱에 앱을 더 장착"
+    },
+    "en": {
+      "name": "App slot",
+      "desc": "Equip more apps in the deck."
+    }
+  },
+  "feature_event_slot": {
+    "id": "event_slot",
+    "kind": "feature",
+    "nameKey": "unlock_name_feature_event_slot",
+    "descKey": "unlock_desc_feature_event_slot",
+    "ko": {
+      "name": "이벤트 카드 슬롯",
+      "desc": "이벤트 카드를 더 장착"
+    },
+    "en": {
+      "name": "Event card slot",
+      "desc": "Equip more event cards."
+    }
+  },
+  "feature_reset": {
+    "id": "reset",
+    "kind": "feature",
+    "nameKey": "unlock_name_feature_reset",
+    "descKey": "unlock_desc_feature_reset",
+    "ko": {
+      "name": "공장 초기화",
+      "desc": "백업 파일을 받고 새 판 시작"
+    },
+    "en": {
+      "name": "Factory reset",
+      "desc": "Earn backup files and start a new run."
+    }
+  },
+  "feature_sync": {
+    "id": "sync",
+    "kind": "feature",
+    "nameKey": "unlock_name_feature_sync",
+    "descKey": "unlock_desc_feature_sync",
+    "ko": {
+      "name": "클라우드 동기화",
+      "desc": "클라우드 GB 획득 가능"
+    },
+    "en": {
+      "name": "Cloud sync",
+      "desc": "Earn GB by syncing your progress."
+    }
+  },
+  "feature_growth": {
+    "id": "growth",
+    "kind": "feature",
+    "nameKey": "unlock_name_feature_growth",
+    "descKey": "unlock_desc_feature_growth",
+    "ko": {
+      "name": "성장 미션",
+      "desc": "일일·주간 성장 미션 추가"
+    },
+    "en": {
+      "name": "Growth missions",
+      "desc": "Open daily and weekly growth missions."
+    }
+  }
+}
