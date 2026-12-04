@@ -1,7 +1,7 @@
 """Cuts the standing-portrait sheets (F0-F4) into one image per cut, keeping every cut on the same scale and eye line.
 
 Usage: python3 tools/commissions/slice_tachie.py [--up <dir>]
-Reads docs/design/mascot/sheets/F0..F4.png, writes docs/design/ui-assets/mascot-f/<id>.webp (whole figure on a 1024x2048
+Reads docs/design/mascot/sheets/F0..F5.png, writes docs/design/ui-assets/mascot-f/<id>.webp (whole figure on a 1024x2048
 canvas, same placement as in the sheet cell) and <id>-calf.webp (the usual dialogue crop: down to mid-calf, soft fade).
 --up <dir>: use AI-upscaled cells <dir>/up_<id>.png (made with tools/commissions/esrgan_np.py from the sheet cells;
 weights: RealESRGAN_x4plus_anime_6B.pth from the Real-ESRGAN v0.2.2.4 release) instead of the raw sheet cells.
@@ -89,11 +89,14 @@ def cell(cid, raw):
 
 f0 = Image.open(ROOT / "docs/design/mascot/sheets/F0.png").convert("RGBA")
 save(clean(cell("f00", f0)), "f00")
-for n in range(1, 5):
-    s = Image.open(ROOT / f"docs/design/mascot/sheets/F{n}.png").convert("RGBA")
-    cw, ch = s.width / 3, s.height / 2
-    for i in range(6):
-        r, c = divmod(i, 3)
+GRID = {1: (3, 2), 2: (3, 2), 3: (3, 2), 4: (3, 2), 5: (2, 1)}   # F5 (12/4): gift and reset-button cuts, 2 side by side
+for n, (cols, rows) in GRID.items():
+    src = ROOT / f"docs/design/mascot/sheets/F{n}.png"
+    if not src.exists(): continue
+    s = Image.open(src).convert("RGBA")
+    cw, ch = s.width / cols, s.height / rows
+    for i in range(cols * rows):
+        r, c = divmod(i, cols)
         c = s.crop((round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch)))
         save(clean(cell(f"f{n}{i + 1}", c)), f"f{n}{i + 1}")
 # contact sheet of the dialogue crops
