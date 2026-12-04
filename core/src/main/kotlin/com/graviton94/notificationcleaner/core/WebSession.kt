@@ -508,6 +508,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("kind", kind); put("id", id); put("label", label); put("reward", reward)
             put("bulkEligible", grant != null)
             put("progressClass", rewardProgressClass(kind))
+            if (kind == "opening") put("offerN", reward.getValue("pieces"))
             remaining?.let { put("remaining", it) }
             if (kind == "ad") put("requiresAd", requiresAd)
         }

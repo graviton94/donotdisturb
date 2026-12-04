@@ -737,3 +737,15 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 - `kind`는 `app | pro | card | assist | feature`다. `icon`은 `app:<id>`, `card:<id>`, `assist:<id>` 또는 기존 기능 아이콘 이름이다. app과 PRO는 같은 앱 그림을 쓴다. 순서대로 내려오는 이름·설명 키는 [levelup-unlocks.json](levelup-unlocks.json)의 해당 `ko` / `en` 값을 locale에 넣어 쓴다. 슬롯 종류마다 한 카드에 합친다.
 - `rewards`는 별도의 레벨 통과 보상 배열 `[{kind,amount}]`다. 현행 규칙에서 레벨 통과 자체에는 지급이 없어 빈 배열이다. 밀기·복귀·보상 수령으로 들어온 P는 계속 기존 정산 필드를 사용한다. UI에 빈 보상 상자를 띄우거나 정산 P를 레벨 보상으로 한 번 더 더하지 않는다.
 - [계측 계약](closed-test-metrics.md#4-화면코어-필드)의 `telemetry`, `telemetryEvent`, `progressClass`와 [알리 장면 계약](alli-scene-triggers.md#1-화면-계약과-저장)의 `alliScenes`를 추가한다.
+
+### 첫 보상 미수령 수와 비공개 빌드 이름
+
+```json
+{"claimables":[{"kind":"opening","id":"opening","progressClass":"timed","offerN":3,"reward":{"pieces":3}}]}
+```
+
+```json
+{"version":"0.7.0","cohort":"closed-01"}
+```
+
+오프닝 보상을 보여 줄 때 `ct_reward_shown.offer_n`은 `claimables[].offerN`에서 읽는다. 모두 받기는 `claimed[].offerN`, 개별 받기는 `telemetryEvent.pieces`를 사용한다. 광고·도전의 `remaining`은 남은 사용 횟수다. 앱 호스트 `info().cohort`가 있으면 `ct_cohort`로 쓰고, 비어 있으면 필드가 생략되므로 버전의 `v` 접두사를 사용한다. [빌드 속성과 계측 규칙](closed-test-metrics.md#오프닝-보상과-빌드-이름)

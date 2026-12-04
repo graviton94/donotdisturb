@@ -45,10 +45,10 @@
 
 | 대사 키 | 코어 조건 |
 |---|---|
-| `alli_unlock_shop` | 본편 성공 밀기 후 앱 상점 안내를 시작할 수 있음. |
-| `alli_unlock_upgrade` | 본편 성공 밀기 후 강화 안내를 시작할 수 있음. 실제 가격은 강화 시트가 표시. |
+| `alli_unlock_shop` | 본편 성공 밀기와 함께 살 수 있는 미보유 앱이 있거나 시작 덱 밖의 앱을 이미 구매함. |
+| `alli_unlock_upgrade` | 본편 성공 밀기와 함께 장착 앱 강화를 살 수 있거나 실제로 강화함. |
 | `alli_unlock_deck` | 본편 밀기 이후 시작 덱 밖의 앱을 수집함. |
-| `alli_unlock_synergy` | 장착 덱의 `Engine.activeSets > 0`. |
+| `alli_unlock_synergy` | 성공 밀기 후, 시작 덱 밖의 앱을 하나 이상 장착했고 `Engine.activeSets > 0`. 시작 덱의 시너지는 첫 덱 변경을 경험한 뒤 소개한다. |
 | `alli_unlock_battery` | 첫 안내 이후 에너지가 최대치보다 낮아짐. 무료 밀기 동안에는 배터리를 쓰지 않음. |
 | `alli_unlock_power_bank` | 보조배터리 사용 뒤 초과 보유량이 생기거나 보조배터리 교환권이 들어옴. |
 | `alli_unlock_fever` | 게이지 10,000bp 도달 또는 피버 실제 발동. |
@@ -59,7 +59,7 @@
 | `alli_unlock_inbox` | 밀기 시작 후 출석 수령 자격 또는 오프닝 조각 수령 자격이 생김. |
 | `alli_unlock_book` | 시작 덱 밖의 첫 앱이 수집 기록에 들어옴. |
 | `alli_unlock_attendance` | 밀기 시작 후 이날 출석 수령 자격이 있음. |
-| `alli_unlock_missions` | 이날의 미션 진행이 본편에서 기록됨. |
+| `alli_unlock_missions` | 성공 밀기 후, 오늘 미션 중 최소 한 항목의 실제 진행이 목표에 도달함. |
 | `alli_unlock_achievements` | 계정에 첫 업적 칭호가 들어옴. |
 | `alli_unlock_daily_challenge` | 첫 도전 열쇠를 실제로 사용한 뒤 본편에 복귀한 성공 응답. |
 | `alli_unlock_leaderboard` | 첫 도전 결과를 당시 리그의 본편 기록에 저장함. |
@@ -72,7 +72,7 @@
 | `alli_unlock_cloud_shop` | 첫 유효 클라우드 동기화 이후. |
 | `alli_unlock_premium` | 프리미엄 선택권 또는 앱 별이 계정에 있음. |
 | `alli_unlock_ads` | 보상형 슬롯의 첫 성공 지급이 사용 횟수에 반영됨. |
-| `alli_unlock_data_shop` | 데이터 잔고가 양수가 되어 데이터 상점을 설명할 수 있음. |
+| `alli_unlock_data_shop` | 본편 성공 밀기 이후 실제 데이터 잔고가 양수일 때. |
 | `alli_unlock_pass` | 패스 혜택 종료 시각이 현재보다 미래. |
 
 ## 4. 원본과 테스트
