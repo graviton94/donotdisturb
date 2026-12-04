@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- `8b03fb5` · 화면 `68143b8` 병합, 미르 온보딩 v3·재실행·60초 후속 안내, 버튼 한 줄 정렬과 시즌 f51 연결 · `python3 tools/game-page/build.py` 통과 · 화면 세션은 `?onb=swipe`, `?onb=progress`와 `__onb()`, `onbtest.js`로 검수. 360px 한·영 버튼은 [검수 범위와 전후 문구](../design/button-copy-360.md) 참고. Android 첫 터치 스모크는 구 FT 선택자를 사용 중이므로 다음 기기 검증에서 `__onb()`로 전환 필요. [온보딩 검수 §6](../design/mascot/onboarding-v3.md#6-화면-구현과-검수-위치)
+
 - `0d52ad8` · 화면 `d05c525`의 장면 분기·기기 큐 정리·구매 감사 A를 병합 · 생성 HTML이 병합된 원본 빌드와 바이트 일치 · 화면 v3 연결 때 `VN_FULL`의 구버전 폴백과 기존 `vnQ`에서도 `tutorial_done`을 빼 주세요. `sdTry`에서 `|`를 공백으로 합치면 구매 감사의 변형이 이어서 나오므로 한 변형만 골라 주세요. [온보딩 §2](../design/mascot/onboarding-v3.md#2-기존-키와-첫-조작-계약)
 
 - `50801fa` · 미르/Miru 이름, 온보딩 대사 18키와 첫 밀기·후속 안내 재생, SD 그림 5종 교체 · 코어 171/171, 안내 행은 64시드 전부 폭발, 40판 모두 첫 레벨업·해금 즉시/다음 4.5초, 후속 표시 60초, 첫 10분 일반 전신 2장·대기 0, 게임 페이지 생성 검사 통과 · 화면은 `hint().id` 행을 한 번 밀게 하고 기존 `levelUp`을 모아 후속 안내 한 장으로 보여 주세요. `alli_tutorial_done` → `tier:merged`, `mergeInto:ftue:handoff`. 구매 감사 `d12`, 초기화 설명 `f52`·SD `g05`, 시즌 시작 `f51` 제안. [온보딩 §1~4](../design/mascot/onboarding-v3.md) · [API](../balance/api-changes.md#미르-온보딩-v3) · [꾸미기 발주 §5](../balance/season-cosmetics-catalog-draft.md#5-썸네일과-미리-보기-발주)
