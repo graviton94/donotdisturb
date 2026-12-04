@@ -6538,7 +6538,7 @@ $('vn').addEventListener('click', e => {
   buzz(6); if (c.i < c.pages.length - 1) vnType(c.i + 1); else vnClose();
 });
 if (vnQ.length) vnPump = setInterval(vnTry, 700);
-window.__api = api; window.__lv = queueLevelUp;   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
+window.__api = api; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'alli_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
 window.__vn = () => ({ open: !$('vn').hidden, cur: vnCur && vnCur.key, queue: vnQ.map(q => q.key), seen: [...vnSeen] });
 window.__alli = () => ({ state: alliState, side: alliSide, next: alliNext && alliNext.kind, pages: alliPg && alliPg.pages, text: $('alli').querySelector('.ax > span').textContent });
 $('alli').querySelector('.ab').addEventListener('click', () => { if (alliState === 'peek') { sfx.snap(); buzz(8); alliOffer(true); } });
