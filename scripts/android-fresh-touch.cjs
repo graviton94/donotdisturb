@@ -88,10 +88,12 @@ async function run() {
     }, name);
     const screen = () => page.evaluate(() => {
       const get = q => document.querySelector(q);
+      const onb = window.__onb?.();
       return {
-        phase: Number(localStorage.getItem('ftue') || 0),
-        coach: get('#coach.on')?.innerText || '',
-        next: get('#ftue-next:not([hidden])')?.innerText || '',
+        phase: onb?.step || 'loading', locked: !!onb?.locked,
+        dialogue: get('#vn:not([hidden]) .vn-tx')?.innerText || '',
+        guidedRow: onb?.rowId ? get('#vn.onb-swipe .vn-hole:not([hidden])')?.getBoundingClientRect().toJSON() : null,
+        next: get('#next-cta:not([hidden]):not(:disabled)')?.innerText || '',
         sheet: !!get('#sheet.open'), sheetTitle: get('#sheet.open #sheet-t')?.innerText || '',
         sheetKind: get('#sheet.open')?.dataset.kind || '',
         shade: !!get('#shade.open'),
@@ -186,26 +188,27 @@ async function run() {
     const startButton = await awaitTouchable('#boot.title #boot-go', 60_000, true);
     snap('title');
     logTitleTouch(startButton);
-    tap(startButton.px, startButton.py);
-    await pause(900);
-    if (!await page.evaluate(() => document.getElementById('cf').classList.contains('on'))) {
+    const startBySwipe = ({ px, py }) => swipe(Math.max(1, px - 78), py, Math.min(viewport.width - 1, px + 82), py);
+    const greetReady = () => page.waitForFunction(() => window.__onb?.().step === 'greet', null, { timeout: 4500 });
+    startBySwipe(startButton);
+    try { await greetReady(); }
+    catch (error) {
+      if (error.name !== 'TimeoutError') throw error;
       await foregroundGame(true);
-      // A harmless tap on the title art exercises the same legitimate tap-to-start handler.
-      const center = { px: viewport.width / 2, py: viewport.height * .39 };
-      logTitleTouch(center);
-      tap(center.px, center.py);
+      const retry = await awaitTouchable('#boot.title #boot-go', 10_000, true);
+      logTitleTouch(retry);
+      startBySwipe(retry);
+      await greetReady();
     }
-    const introButton = await awaitTouchable('#cf.on #cf-ok', 45_000);
-    tap(introButton.px, introButton.py);
     const initial = await read('snapshot');
     assert.equal(initial.level, 1, 'The probe must begin in a clean save');
     assert.equal(initial.swipes, 0);
     assert.equal(await page.evaluate(() => !!window.__dbg), false);
-    console.log('::notice::Fresh touch passed title and intro on an empty save');
+    console.log('::notice::Fresh touch swiped through the title to the onboarding greeting on an empty save');
     const started = Date.now(), expires = started + Number(minutes) * 60_000;
-    const trace = [], failures = [], milestone = { firstApp: false, firstUpgrade: false, bulkUpgrade: false, fiveUpgrades: null, guide: false, upSwipe: null, calledOut: 0, downPull: false, footerTap: false, energyHelp: false, goalPurchase: false, offlineExplanation: false, offlineReturn: false };
+    const trace = [], failures = [], milestone = { firstApp: false, firstUpgrade: false, bulkUpgrade: false, fiveUpgrades: null, guide: false, upSwipe: null, calledOut: 0, downPull: false, footerTap: false, energyHelp: false, goalPurchase: false, followupCard: false, offlineReturn: false };
     const actionChecks = { checked: 0, missing: 0, duplicate: 0 };
-    let turn = 0, frames = -1, lastPhase = -1, lastStep = 0, lastBulkCheck = 0, lastMenu = 0, initialApps = null;
+    let turn = 0, frames = -1, lastPhase = null, lastStep = 0, lastBulkCheck = 0, lastMenu = 0, initialApps = null;
     const log = value => {
       const row = { seconds: Math.round((Date.now() - started) / 1000), ...value };
       trace.push(row);
@@ -293,22 +296,30 @@ async function run() {
       const kind = ui.sheetKind || ({ '앱 상점': 'shop', 'App store': 'shop', 'App Store': 'shop', '강화':'up', 'Upgrade':'up', '배속':'pass','덱':'deck', 'Deck':'deck' }[ui.sheetTitle] || '');
       if (t < 600 && Math.floor(t / 15) > frames) { frames = Math.floor(t / 15); snap(String(frames * 15).padStart(3, '0')); }
       if (ui.phase !== lastPhase || t - lastStep >= 30) {
-        log({ action: 'progress', phase: ui.phase, coach: ui.coach, next: ui.next, level: now.level, swipes: now.swipes, wallet: String(now.wallet), energy: now.energy });
+        log({ action: 'progress', phase: ui.phase, dialogue: ui.dialogue, next: ui.next, level: now.level, swipes: now.swipes, wallet: String(now.wallet), energy: now.energy });
         lastPhase = ui.phase; lastStep = t;
       }
-      if (ui.phase === 9) milestone.guide = true;
+      if (ui.phase === 'done') milestone.guide = true;
       if (ui.next) milestone.calledOut++;
-      if (ui.modal) {
-        if (ui.modal === 'hud-detail' && ui.phase === 6 && await tapButton('#hud-help-action')) {
-          milestone.offlineExplanation = await waitFor(async () => (await screen()).phase === 9);
-          check(milestone.offlineExplanation, 'offline guide acknowledgment completes the six steps');
-          continue;
+      if (ui.locked) {
+        if (ui.phase === 'swipe' && ui.guidedRow) {
+          const row = ui.guidedRow;
+          const y = row.y + row.height / 2;
+          swipe(row.x + row.width * .22, y, row.x + row.width * .79, y);
+          log({ action: 'guided swipe' });
+        } else if (ui.phase === 'progress') {
+          const tapped = await tapButton('#l3:not([hidden]) .l3-ok');
+          if (tapped) {
+            milestone.followupCard = await waitFor(async () => ['first_level', 'first_unlock'].includes((await screen()).phase));
+            check(milestone.followupCard, 'first level-up card opens the follow-up dialogue');
+          }
+        } else if (ui.phase !== 'swipe_animating') {
+          await tapButton('#vn:not([hidden])[data-onb-step] .vn-box.more');
         }
+      } else if (ui.modal) {
         const selector = {ret:'#ret-ok',bestpop:'#bp-no',cf:'#cf-ok',chres:'#chres-ok',appd:'#appd-x',
           'hud-detail':'#hud-detail .x',acquisition:'#acquisition .x'}[ui.modal];
         if (!await tapButton(selector)) back();
-      } else if (await tapButton('#ftue-next[data-action=auto],#ftue-next[data-action=offline]')) {
-        log({ action: 'touch guide control' });
       } else if (ui.sheet) {
         if (kind === 'shop' && !milestone.firstApp) {
           initialApps ||= levels(await panelState());
@@ -397,7 +408,7 @@ async function run() {
         testedPull = true;
         dragBoard(ui.stage, .48, .16, .48, .44);
         milestone.downPull = await waitFor(async () => (await screen()).shade);
-        check(milestone.downPull, 'pulling down opens the shade while onboarding is active');
+        check(milestone.downPull, 'pulling down opens the shade once onboarding allows play');
         if (milestone.downPull) { back(); await pause(400); }
       } else if (strict && t > 20 && !testedFooter && await button('#stage-footer')) {
         testedFooter = true;
@@ -414,8 +425,6 @@ async function run() {
           snap('energy-help'); back();
           check(await waitFor(async () => !(await screen()).modal), 'Android Back closes the energy card');
         }
-      } else if (ui.phase === 6 && !strict) {
-        tap(ui.stage.x + ui.stage.width * .16, ui.stage.y + ui.stage.height * .12);
       } else if (strict && milestone.guide && milestone.firstUpgrade && t > 170 && !testedOffline) {
         testedOffline = true;
         adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
@@ -439,9 +448,9 @@ async function run() {
         check(milestone.goalPurchase, 'Buy goal opens the same enabled app row and highlights it');
         if (milestone.goalPurchase) snap('goal-target');
       } else if (strict && milestone.firstApp && !milestone.firstUpgrade && t - lastMenu > 12 && (await panelState()).upgradeAll.canBuy &&
-          await tapButton('#ftue-next[data-action=up]')) {
+          await tapButton('#dock [data-dock=up]')) {
         lastMenu = t;
-        check(await waitFor(async () => (await screen()).sheetKind === 'up'), 'the first upgrade prompt opens its sheet');
+        check(await waitFor(async () => (await screen()).sheetKind === 'up'), 'the dock upgrade button opens its sheet');
       } else if (t - lastMenu > 11 && (
           strict ? needsUpgrade(await panelState())
             : Number(now.wallet) >= 400 && !milestone.firstApp || milestone.firstApp && !milestone.firstUpgrade
@@ -449,7 +458,7 @@ async function run() {
         lastMenu = t;
         dragBoard(ui.stage, .5, .17, .5, .42);
         await pause(600);
-        if (!(await screen()).shade) log({ action: 'pull', opened: false, coach: ui.coach });
+        if (!(await screen()).shade) log({ action: 'pull', opened: false, dialogue: ui.dialogue });
       } else if (now.energy > 0) {
         const y0 = (176 + Math.round((Math.max(740, 390 * ui.stage.height / ui.stage.width) - 740) * .35) + [3,2,4,1,5,0,6][turn++ % 7] * 72 + 30)
           / Math.max(740, 390 * ui.stage.height / ui.stage.width);
@@ -467,7 +476,7 @@ async function run() {
       console.log('::notice::Fresh touch summary ' + JSON.stringify(milestone));
       assert.ok(milestone.guide && milestone.firstApp && milestone.firstUpgrade && milestone.bulkUpgrade && milestone.fiveUpgrades &&
         milestone.goalPurchase && milestone.downPull && milestone.footerTap && milestone.upSwipe === false &&
-        milestone.energyHelp && milestone.offlineExplanation && milestone.offlineReturn, JSON.stringify(milestone));
+        milestone.energyHelp && milestone.followupCard && milestone.offlineReturn, JSON.stringify(milestone));
       assert.ok(milestone.calledOut > 0, 'The first fifteen minutes showed no next action');
       assert.deepEqual(actionChecks, { checked: 8, missing: 0, duplicate: 0 });
       assert.deepEqual(failures, [], 'visible touch regressions');

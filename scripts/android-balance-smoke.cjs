@@ -93,16 +93,24 @@ async function run() {
   // The app opens on the title screen and runs the first-run guide before attendance: mark the guide done,
   // reload, and tap through the title so the balance checks start from the board.
   if (!desktop) {
-    if (await page.evaluate(() => localStorage.getItem('ftue') !== '9')) {
-      await page.evaluate(() => { localStorage.setItem('ftue', '9'); location.reload(); });
-      await page.waitForLoadState('load').catch(() => {});
+    if (await page.evaluate(() => {
+      const key = 'onboarding-v3';
+      const checkpoint = JSON.stringify({ step: 'done', left: 0, progress: null });
+      if (localStorage.getItem(key) === checkpoint) return false;
+      localStorage.setItem(key, checkpoint);
+      return true;
+    })) {
+      await page.reload();
       await page.locator('#stage').waitFor();
     }
     const go = page.locator('#boot-go');
     // a page click: the remote WebView reports its buttons as off-viewport
     try { await go.waitFor({ state: 'visible', timeout: 15_000 }); await page.evaluate(() => document.getElementById('boot-go').click()); } catch (error) { if (error.name !== 'TimeoutError') throw error; }
   }
-  if (!desktop) assert.equal(await page.evaluate(() => typeof window.Game.call), 'function');
+  if (!desktop) {
+    await page.waitForFunction(() => document.getElementById('boot').hidden && window.__onb?.().step === 'done');
+    assert.equal(await page.evaluate(() => typeof window.Game.call), 'function');
+  }
   const api = (method, args = {}) => page.evaluate(async ({ method, args }) => {
     if (window.Game) return JSON.parse(window.Game.call(method, JSON.stringify(args)));
     const q = new URLSearchParams(args);
@@ -286,10 +294,8 @@ async function run() {
   if (phase === 'vfx') {
     checkpointStage('WebView 9-chain frame budget');
     if (desktop) {
-      await page.evaluate(() => { localStorage.setItem('ftue', '9'); });
-      await page.reload();
-      await page.locator('#boot-go').waitFor();
-      await page.locator('#boot-go').evaluate(button => button.click());
+      await page.goto(localUrl + '&notitle&noftue');
+      await page.waitForFunction(() => document.getElementById('boot').hidden && window.__onb?.().step === 'done');
     }
     await page.locator('#stage-footer:not([hidden])').waitFor({ state: 'attached' });
     const report = await measureInRenderer(page, async () => {

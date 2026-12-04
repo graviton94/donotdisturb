@@ -69,8 +69,8 @@ shutil.copytree(ROOT / "docs/design/bm-screens/img", OUT / "img/bm")
 shutil.copytree(ROOT / "tools/game-page/ui", OUT / "img/ui")
 for name in ("title", "title-bg", "title-outfit"):
     (OUT / "img" / name).mkdir()
-for sticker in sorted(TITLE_DIR.glob("bubble-*.webp")):
-    shutil.copy(sticker, OUT / "img/title")
+for art in sorted(TITLE_DIR.glob("bubble-*.webp")) + [TITLE_DIR / f"logo-{lang}.webp" for lang in ("ko", "en")]:
+    shutil.copy(art, OUT / "img/title")
 for background in title_fx:
     for name in (background, background + "_thumb"):
         shutil.copy(TITLE_BG / (name + ".webp"), OUT / "img/title-bg")
@@ -79,5 +79,9 @@ for outfit in outfits:
         shutil.copy(OUTFIT_F / f"{outfit}_{pose}.webp", OUT / "img/title-outfit")
     for pose in ("talk", "rest", "doze"):
         shutil.copy(OUTFIT_SD / f"{outfit}_sd_{pose}.png", OUT / "img/title-outfit")
-shutil.copy(ROOT / "tools/game-page/title-fx.js", OUT / "title-fx.js")
+for name in ("fx.js", "fx.json"):
+    source = TITLE_BG / name
+    packaged = OUT / "img/title-bg" / name
+    shutil.copyfile(source, packaged)
+    assert packaged.read_bytes() == source.read_bytes(), name
 print("built", OUT, len(page), "bytes,", len(colors), "colours,", len(list((OUT / "icons").glob("*.svg"))), "icons")
