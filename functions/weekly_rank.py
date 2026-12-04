@@ -36,3 +36,65 @@ def season_score(daily, day: date, pseudonym: str):
     vector = sorted(scores, reverse=True) + [0] * (7 - len(scores))
     key = f"{total:04d}{len(scores)}" + "".join(f"{n:04d}" for n in vector) + pseudonym
     return total, len(scores), key
+
+
+CHALLENGE_MS = 60_000
+SUBMISSION_GRACE_MS = 30_000
+MAX_ATTEMPTS = 2
+SWIPE_LIMITS = (40, 40, 40, 40, 12, 40, 40)
+
+
+def run_id_ok(run_id):
+    return (isinstance(run_id, str) and len(run_id) == 32
+            and all(c in "0123456789abcdef" for c in run_id))
+
+
+def issue_run(runs, run_id, utc_day, now):
+    count = sum(run["day"] == utc_day for run in runs.values())
+    if count >= MAX_ATTEMPTS:
+        return None
+    return {**runs, run_id: {"day": utc_day, "startedAtMs": now, "attempt": count + 1, "used": False}}
+
+
+def open_run(runs, run_id, utc_day):
+    run = runs.get(run_id)
+    return run if run and run["day"] == utc_day and not run["used"] else None
+
+
+def attempt_shape(payload):
+    """Inspect bounded fields before looking up or disclosing attempt state."""
+    return (isinstance(payload, dict)
+            and set(payload) == {"runId", "points", "titleId", "moves"}
+            and run_id_ok(payload["runId"])
+            and type(payload["points"]) is int and 0 <= payload["points"] <= 1000
+            and isinstance(payload["titleId"], str)
+            and (not payload["titleId"] or payload["titleId"] in TITLE_IDS)
+            and isinstance(payload["moves"], list) and 0 < len(payload["moves"]) <= max(SWIPE_LIMITS))
+
+
+def reject_run(payload, day_epoch, elapsed):
+    if not 0 <= elapsed < CHALLENGE_MS + SUBMISSION_GRACE_MS:
+        return "window"
+    if len(payload["moves"]) > SWIPE_LIMITS[(day_epoch + 3) % 7]:
+        return "swipe_budget"
+    last = -1
+    for move in payload["moves"]:
+        if (not isinstance(move, dict) or set(move) != {"rowId", "atMs"}
+                or type(move["rowId"]) is not int or not 1 <= move["rowId"] <= 1_000_000
+                or type(move["atMs"]) is not int or not max(0, last) <= move["atMs"] < CHALLENGE_MS
+                or move["atMs"] > elapsed):
+            return "timing_or_move"
+        last = move["atMs"]
+    return None
+
+
+def replay_reason(payload, result, day_epoch):
+    limit = SWIPE_LIMITS[(day_epoch + 3) % 7]
+    if result is None:
+        return "invalid_board_replay"
+    if (type(result.get("cap")) is not int or result["cap"] != 1000
+            or result.get("swipeLimit") != limit or type(result.get("points")) is not int):
+        raise ValueError("rank verifier rules differ")
+    if not 0 <= result["points"] <= result["cap"] or result["points"] != payload["points"]:
+        return "score_mismatch"
+    return None

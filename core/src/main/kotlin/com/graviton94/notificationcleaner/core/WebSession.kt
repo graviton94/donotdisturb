@@ -148,13 +148,13 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun swipe(rowId: Long, now: Long): String {
         val current = tick(now)
         val ranked = challengeRule
-        if (home != null && (now >= challengeEnds || (ranked != null && challengeMoves >= ranked.swipeLimit)))
+        if (home != null && (now >= challengeEnds || (ranked != null && challengeMoves.size >= ranked.swipeLimit)))
             return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
         val o = engine.swipe(current, rowId, now, visuals = true)
             ?: return buildJsonObject { put("ok", false); put("reason", if (!engine.canSwipe(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
         state = if (home == null) meta.record(o.state, o, now) else o.state
         if (ranked != null) {
-            challengeMoves++
+            challengeMoves.add(RankMove(rowId, now - (challengeEnds - RANK_RUN_MS)))
             challengeRaw += ranked.points(o)
         }
         return outcome(o, now, current, takeScenes(current, now, "swipe", o)).toString()
@@ -1075,7 +1075,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     private var challengeEnds = 0L
     private var challengeRule: ChallengeRule? = null
     private var challengeRaw = BigInteger.ZERO
-    private var challengeMoves = 0
+    private val challengeMoves = mutableListOf<RankMove>()
     private var challengeStartDay = -1L
 
     private fun challengeState(s: GameState, now: Long) = buildJsonObject {
@@ -1116,7 +1116,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         challengeRule = ChallengeRule.today(now)
         challengeStartDay = dayOf(now)
         challengeRaw = BigInteger.ZERO
-        challengeMoves = 0
+        challengeMoves.clear()
         return buildJsonObject {
             put("ok", true)
             put("endsAt", challengeEnds)
@@ -1169,7 +1169,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val (used, board) = challengeMeta.startChallenge(engine.tick(state, now), now) ?: return buildJsonObject { put("ok", false); put("reason", "keys") }.toString()
         home = used.copy(lastActiveSwipeAt = -1)
         state = board
-        challengeEnds = now + 60_000
+        challengeEnds = now + RANK_RUN_MS
         return buildJsonObject { put("ok", true); put("endsAt", challengeEnds); put("state", snap(state, now)) }.toString()
     }
 
@@ -1178,7 +1178,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val h = home ?: return buildJsonObject { put("ok", false) }.toString()
         val ranked = challengeRule
         if (ranked != null) {
-            val accepted = dayOf(now) == challengeStartDay && challengeMoves > 0
+            val accepted = dayOf(now) == challengeStartDay && challengeMoves.isNotEmpty()
             val points = if (accepted) ranked.normalized(challengeRaw) else 0
             val oldBest = h.account.rankedBestPoints.takeIf { h.account.rankedBestDay == challengeStartDay } ?: 0
             state = mainEngine.tick(if (accepted) h.withAccount {
@@ -1195,6 +1195,12 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 put("utcDay", challengeStartDay)
                 amount("rawScore", challengeRaw)
                 put("weeklyPoints", points)
+                putJsonArray("rankMoves") {
+                    challengeMoves.forEach { move -> add(buildJsonObject {
+                        put("rowId", move.rowId)
+                        put("atMs", move.atMs)
+                    }) }
+                }
                 put("newBest", accepted && points > oldBest)
                 put("bestPoints", maxOf(oldBest, points))
                 put("piecesGot", if (accepted) 1 else 0)
@@ -1467,7 +1473,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         challengeRule?.let {
             putJsonObject("challengeV2") {
                 put("rule", challengeRuleJson(it))
-                put("swipesLeft", it.swipeLimit - challengeMoves)
+                put("swipesLeft", it.swipeLimit - challengeMoves.size)
                 put("weeklyPoints", it.normalized(challengeRaw))
             }
         }

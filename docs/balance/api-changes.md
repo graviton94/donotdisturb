@@ -791,3 +791,13 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 활성 패스가 없으면 `subscription:null`이다. 실패 응답 `{"ok":false,"reason":"account_mismatch"}` 또는 Firebase 일시 오류를 받을 수 있다. 일시 오류를 빈 구독으로 처리하면 안 된다. `revokedOneTimeClaims`는 같은 계정에서 회수된 일회성 지급 ID의 목록이다.
+
+## L1 주간 도전 서버 재생
+
+로그인 상태에서 순위 도전을 시작하기 직전에 `beginWeeklyL1({})`를 호출한다. 예시 응답은 `{"ok":true,"runId":"0123456789abcdef0123456789abcdef","utcDay":20801,"durationMs":60000}`이다. 받은 `utcDay`가 코어 도전일과 일치할 때만 순위에 제출한다. `challengeEnd()`의 신규 `rankMoves`에 성공한 밀기만 담긴다. `atMs`는 도전 시작 기준 밀리초다. 전용 밀기 한도는 요일 규칙의 `swipeLimit`을 쓰며 본편 배터리와 분리한다.
+
+```json
+{"runId":"0123456789abcdef0123456789abcdef","points":120,"titleId":"","moves":[{"rowId":2,"atMs":700}]}
+```
+
+위 모양으로 `submitWeeklyL1`을 호출한다. 서버는 실제 보드를 재생한 결과를 비교해 `{"accepted":true,"points":120}`을 돌려준다. 같은 ID의 기록은 두 번 반영하지 않는다. Firebase 일시 오류는 같은 ID로 재시도할 수 있다. 로컬 도전 또는 네트워크 없는 도전은 기존대로 플레이할 수 있으며 순위 기록에는 서버에서 발급한 ID가 있어야 한다.

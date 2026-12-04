@@ -8,6 +8,8 @@ Same login pattern as the sister app mint-and-friends.
 import datetime
 import json
 import os
+import secrets
+import time
 import urllib.error
 import urllib.request
 
@@ -18,7 +20,9 @@ from firebase_admin import auth, firestore, initialize_app
 from firebase_functions import https_fn, pubsub_fn, scheduler_fn
 from play_billing import Billing, DAY_MS, Publisher, PublisherError, ReceiptError, SCOPE, account_key
 from play_store import PlayStore
-from weekly_rank import TITLE_IDS, board_for, rank_id, accept_attempt, season_score
+from rank_replay import replay
+from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
+                         attempt_shape, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score)
 
 initialize_app()
 
@@ -116,6 +120,9 @@ def deleteAccount(req: https_fn.CallableRequest) -> dict:  # noqa: N802 (the nam
         league_ref.collection('scores').document(public_id).delete()
         league_ref.collection('daily').document(public_id).delete()
         league_ref.collection('results').document(uid).delete()
+        rejected = league_ref.collection('rejected').document(public_id).collection('runs')
+        for attempt in rejected.stream():
+            attempt.reference.delete()
         record.reference.delete()
     auth.delete_user(uid)
     return {'ok': True}
@@ -182,51 +189,86 @@ def reconcileVoidedPlayPurchases(event: scheduler_fn.ScheduledEvent) -> None:
         raise RuntimeError("Play refund reconciliation unavailable") from None
 
 
-@https_fn.on_call(region=REGION, max_instances=10)
-def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:  # noqa: N802
+def _rank_context(req):
     if req.auth is None:
-        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAUTHENTICATED, 'login required')
-    payload = req.data
-    if not isinstance(payload, dict) or set(payload) != {'utcDay', 'attempt', 'points', 'titleId', 'ownerKey'}:
-        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.INVALID_ARGUMENT, 'invalid attempt')
-    now = datetime.datetime.now(datetime.timezone.utc).date()
-    day_epoch = (now - datetime.date(1970, 1, 1)).days
-    day, attempt, points, title_id = (payload[k] for k in ('utcDay', 'attempt', 'points', 'titleId'))
-    if (any(type(n) is not int for n in (day, attempt, points)) or day != day_epoch
-            or attempt not in (1, 2) or not 0 <= points <= 1000 or not isinstance(title_id, str)
-            or (title_id and title_id not in TITLE_IDS)):
-        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.INVALID_ARGUMENT, 'invalid attempt')
-    board = board_for(now)
-    if not board.endswith('-L1'):
-        return {'accepted': False}
-
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAUTHENTICATED, "login required")
+    now = time.time_ns() // 1_000_000
+    utc_day = now // DAY_MS
+    date = datetime.date(1970, 1, 1) + datetime.timedelta(days=utc_day)
+    board = board_for(date)
     db = firestore.client()
     uid = req.auth.uid
-    public_id = rank_id(board, uid)
-    if payload['ownerKey'] != public_id:
-        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.PERMISSION_DENIED, 'challenge owner mismatch')
-    ref = db.collection('weekly').document(board)
-    private = ref.collection('daily').document(public_id)
-    public = ref.collection('scores').document(public_id)
-    marker = db.collection('weeklyRankOwners').document(uid).collection('weeks').document(board)
+    return now, utc_day, date, board, db, uid, rank_id(board, uid)
+
+
+@https_fn.on_call(region=REGION, max_instances=10)
+def beginWeeklyL1(req: https_fn.CallableRequest) -> dict:
+    now, day, _, board, db, uid, public_id = _rank_context(req)
+    if not board.endswith("-L1"):
+        return {"ok": False, "reason": "league_inactive"}
+    ref = db.collection("weekly").document(board)
+    private = ref.collection("daily").document(public_id)
+    owner = db.collection("weeklyRankOwners").document(uid).collection("weeks").document(board)
+    run_id = secrets.token_hex(16)
+
+    @firestore.transactional
+    def issue(tx):
+        header = ref.get(transaction=tx).to_dict() or {}
+        old = private.get(transaction=tx).to_dict() or {}
+        runs = issue_run(old.get("runs", {}), run_id, day, now)
+        if header.get("settled") or runs is None:
+            return {"ok": False, "reason": "attempt_limit"}
+        tx.set(private, {"owner": uid, "runs": runs}, merge=True)
+        tx.set(owner, {"at": firestore.SERVER_TIMESTAMP})
+        return {"ok": True, "runId": run_id, "utcDay": day, "durationMs": CHALLENGE_MS}
+
+    return issue(db.transaction())
+
+
+@https_fn.on_call(region=REGION, max_instances=10)
+def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
+    now, day, date, board, db, uid, public_id = _rank_context(req)
+    payload = req.data
+    if not isinstance(payload, dict) or not run_id_ok(payload.get("runId")):
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.INVALID_ARGUMENT, "invalid attempt")
+    if not board.endswith("-L1"):
+        return {"accepted": False, "reason": "league_inactive"}
+    ref = db.collection("weekly").document(board)
+    private = ref.collection("daily").document(public_id)
+    public = ref.collection("scores").document(public_id)
+    run_id = payload["runId"]
+    run = open_run((private.get().to_dict() or {}).get("runs", {}), run_id, day)
+    if not run:
+        return {"accepted": False, "reason": "invalid_or_used_run"}
+    reason = reject_run(payload, day, now - run["startedAtMs"]) if attempt_shape(payload) else "invalid_payload"
+    if not reason:
+        try:
+            reason = replay_reason(payload, replay(day, payload["moves"]), day)
+        except (ValueError, OSError):
+            raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "rank verification unavailable") from None
 
     @firestore.transactional
     def update(tx):
         header = ref.get(transaction=tx).to_dict() or {}
         old = private.get(transaction=tx).to_dict() or {}
-        if header.get('settled'):
-            return False
-        daily = accept_attempt(old.get('days', {}), now.toordinal(), attempt, points)
-        if daily == old.get('days'):
-            return True
-        total, days, key = season_score(daily, now, public_id)
-        tx.set(private, {'days': daily, 'owner': uid})
-        tx.set(public, {'points': total, 'days': days, 'name': '#' + public_id[:6],
-                        'titleId': title_id, 'rankKey': key, 'at': firestore.SERVER_TIMESTAMP})
-        tx.set(marker, {'at': firestore.SERVER_TIMESTAMP})
-        return True
+        runs = old.get("runs", {})
+        current = open_run(runs, run_id, day)
+        if header.get("settled") or not current:
+            return {"accepted": False, "reason": "invalid_or_used_run"}
+        runs[run_id] = {**current, "used": True}
+        if reason:
+            quarantine = ref.collection("rejected").document(public_id).collection("runs").document(run_id)
+            tx.set(quarantine, {"reason": reason, "at": firestore.SERVER_TIMESTAMP})
+            tx.set(private, {"runs": runs}, merge=True)
+            return {"accepted": False, "reason": reason}
+        daily = accept_attempt(old.get("days", {}), date.toordinal(), run["attempt"], payload["points"])
+        total, days, key = season_score(daily, date, public_id)
+        tx.set(private, {"days": daily, "owner": uid, "runs": runs})
+        tx.set(public, {"points": total, "days": days, "name": "#" + public_id[:6],
+                        "titleId": payload["titleId"], "rankKey": key, "at": firestore.SERVER_TIMESTAMP})
+        return {"accepted": True, "points": payload["points"]}
 
-    return {'accepted': update(db.transaction())}
+    return update(db.transaction())
 
 
 def _tier(rank: int) -> str:

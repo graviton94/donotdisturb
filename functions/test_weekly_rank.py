@@ -23,3 +23,44 @@ class WeeklyLeagueTest(unittest.TestCase):
         self.assertEqual((score, days), (750, 2))
         self.assertTrue(key.startswith("07502"))
         self.assertNotEqual(rank_id(board_for(monday), "fixture"), rank_id(board_for(monday + timedelta(weeks=1)), "fixture"))
+
+
+class RankedReceiptTest(unittest.TestCase):
+    def setUp(self):
+        from weekly_rank import SWIPE_LIMITS
+
+        self.day = 1
+        self.assertEqual(12, SWIPE_LIMITS[(self.day + 3) % 7])
+        self.payload = {"runId": "f" * 32, "points": 20, "titleId": "",
+                        "moves": [{"rowId": 2, "atMs": 30}]}
+
+    def test_two_account_attempts_per_utc_day_and_no_reopen(self):
+        from weekly_rank import issue_run, open_run
+
+        runs = issue_run({}, "a", 1, 20)
+        runs = issue_run(runs, "b", 1, 21)
+        self.assertIsNone(issue_run(runs, "c", 1, 22))
+        runs["a"]["used"] = True
+        self.assertIsNone(open_run(runs, "a", 1))
+        self.assertIsNone(open_run(runs, "b", 2))
+        self.assertEqual(1, issue_run(runs, "new", 2, 22)["new"]["attempt"])
+
+    def test_elapsed_and_budget(self):
+        from weekly_rank import attempt_shape, reject_run
+
+        self.assertTrue(attempt_shape(self.payload))
+        self.assertIsNone(reject_run(self.payload, self.day, 40))
+        self.assertEqual("timing_or_move", reject_run(self.payload, self.day, 29))
+        self.assertEqual("window", reject_run(self.payload, self.day, 90_000))
+        self.payload["moves"] *= 13
+        self.assertEqual("swipe_budget", reject_run(self.payload, self.day, 40))
+
+    def test_replay_checks_score_and_core_rules(self):
+        from weekly_rank import replay_reason
+
+        self.assertIsNone(replay_reason(self.payload, {"points": 20, "cap": 1000, "swipeLimit": 12}, self.day))
+        self.assertEqual("score_mismatch",
+                         replay_reason(self.payload, {"points": 1000, "cap": 1000, "swipeLimit": 12}, self.day))
+        self.assertEqual("invalid_board_replay", replay_reason(self.payload, None, self.day))
+        with self.assertRaises(ValueError):
+            replay_reason(self.payload, {"points": 20, "cap": 1000, "swipeLimit": 40}, self.day)
