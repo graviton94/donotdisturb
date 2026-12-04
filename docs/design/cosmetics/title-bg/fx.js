@@ -1,5 +1,6 @@
 /* Title background ambient effects, reference renderer (12/4, v2).
- * Usage: const fx = new TitleFX(canvas); fx.setScene(specFromFxJson); fx.setReduce(bool); fx.setDensity(0.5 on low-end);
+ * Usage: const fx = new TitleFX(canvas); fx.setScene(specFromFxJson); fx.setReduce(bool); fx.setDensity(0.5 on low-end); fx.setDebug(true) on ?fxgeo;
+ * Copy this file unchanged into the game; all positions live in fx.json and are owned by the screen session.
  * The canvas must cover the same box as the background image (object-fit: cover, 1080x1920 art).
  * Every coordinate in the spec is 0..1 of the art; sizes are px at 1080 art width. */
 (function () {
@@ -34,7 +35,7 @@
     X(x) { return this.ox + x * ART_W * this.s; } Y(y) { return this.oy + y * ART_H * this.s; } P(px) { return px * this.s; }
     toArt(sx, sy) { return [(sx - this.ox) / (ART_W * this.s), (sy - this.oy) / (ART_H * this.s)]; }
     depth(y) { const hz = this.geo.horizon ?? .5; return Math.max(.25, Math.min(1.2, (y - hz) / (1 - hz) * 1.1 + .15)); }
-    setReduce(v) { this.reduce = v; } setDensity(v) { this.density = v; if (this.scene) this.setScene(this.scene); }
+    setReduce(v) { this.reduce = v; } setDebug(v) { this.debug = v; } setDensity(v) { this.density = v; if (this.scene) this.setScene(this.scene); }
     setScene(spec) { this.scene = spec; this.geo = spec?.geometry || {}; this.L = (spec?.layers || []).map(l => this.init(l)); }
     n(c) { return Math.max(0, Math.round(c * this.density)); }
 
@@ -64,6 +65,14 @@
       const dt = Math.min(.05, (now - this.last) / 1000); this.last = now; this.t += dt;
       const g = this.g; g.clearRect(0, 0, this.W, this.H);
       for (const st of this.L) { g.save(); this['draw_' + st.l.type]?.(st, dt); g.restore(); }
+      if (this.debug && this.geo) {   // ?fxgeo: draw floor, puddles, horizon and light points so placement can be checked in the real app
+        g.save(); g.lineWidth = 2; const poly = (pts, c) => { g.strokeStyle = c; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(this.X(x), this.Y(y)) : g.moveTo(this.X(x), this.Y(y))); g.closePath(); g.stroke(); };
+        if (this.geo.floor) poly(this.geo.floor, '#3af');
+        for (const p of this.geo.puddles || []) { g.strokeStyle = '#f3a'; g.beginPath(); g.ellipse(this.X(p.c[0]), this.Y(p.c[1]), p.r[0] * ART_W * this.s, p.r[1] * ART_H * this.s, 0, 0, 7); g.stroke(); }
+        if (this.geo.horizon != null) { g.strokeStyle = '#ff0'; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(0, this.Y(this.geo.horizon)); g.lineTo(this.W, this.Y(this.geo.horizon)); g.stroke(); g.setLineDash([]); }
+        g.strokeStyle = '#0ff'; for (const st of this.L) for (const [x, y] of st.l.points || []) { g.beginPath(); g.arc(this.X(x), this.Y(y), 5, 0, 7); g.stroke(); }
+        g.restore();
+      }
       requestAnimationFrame(this.loop);
     }
     pulse(l, i = 0) { return this.reduce ? l.rest : l.rest + l.amp * Math.sin(this.t * 2 * Math.PI / l.period + i * 1.9); }
@@ -215,7 +224,8 @@
     }
     draw_twinkle(st, dt) {   // string lights / tree lights: warm points that breathe out of step along polylines
       const l = st.l, g = this.g; g.globalCompositeOperation = 'screen';
-      if (!st.pts) { st.pts = []; for (const line of l.lines) { const segs = []; let tot = 0; for (let i = 0; i + 3 < line.length; i += 2) { const d = Math.hypot(line[i + 2] - line[i], line[i + 3] - line[i + 1]); segs.push([line[i], line[i + 1], line[i + 2], line[i + 3], d]); tot += d; } st.pts.push({ segs, tot }); }
+      if (!st.ps && l.points) st.ps = l.points.map(([x, y]) => ({ x, y, ph: rnd(0, 6.28), sp: rnd(.6, 1.4) * (l.speed || 1) }));
+      if (!st.ps) { st.pts = []; for (const line of l.lines) { const segs = []; let tot = 0; for (let i = 0; i + 3 < line.length; i += 2) { const d = Math.hypot(line[i + 2] - line[i], line[i + 3] - line[i + 1]); segs.push([line[i], line[i + 1], line[i + 2], line[i + 3], d]); tot += d; } st.pts.push({ segs, tot }); }
         st.ps = []; const per = this.n(l.count); for (let i = 0; i < per; i++) { const L = st.pts[i % st.pts.length]; let u = rnd(0, L.tot), pt; for (const sg of L.segs) { if (u <= sg[4]) { const k = u / sg[4]; pt = [sg[0] + (sg[2] - sg[0]) * k, sg[1] + (sg[3] - sg[1]) * k]; break; } u -= sg[4]; } st.ps.push({ x: pt[0], y: pt[1], ph: rnd(0, 6.28), sp: rnd(.6, 1.4) }); } }
       if (!st.spr) st.spr = sprite(64, (q, z) => { const r = q.createRadialGradient(z / 2, z / 2, 0, z / 2, z / 2, z / 2); r.addColorStop(0, '#ffffff'); r.addColorStop(.18, l.color); r.addColorStop(1, l.color + '00'); q.fillStyle = r; q.fillRect(0, 0, z, z); });
       for (const p of st.ps) {
