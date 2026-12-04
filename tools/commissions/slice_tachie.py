@@ -23,7 +23,7 @@ import sys
 UP = pathlib.Path(sys.argv[sys.argv.index('--up') + 1]) if '--up' in sys.argv else None
 OUTLINE = {'f11': 4}   # px at 512 scale; default 3
 
-def clean(cell):
+def clean(cell, min_px=None):
     a = np.asarray(cell).copy()
     al = a[..., 3]
     al[al < 40] = 0
@@ -32,7 +32,7 @@ def clean(cell):
     if n:
         sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
         big = sizes.max()
-        keep = [i + 1 for i, s in enumerate(sizes) if s >= max(1500 * (al.shape[0] / 724) ** 2, big * 0.004)]
+        keep = [i + 1 for i, s in enumerate(sizes) if s >= (min_px if min_px is not None else max(1500 * (al.shape[0] / 724) ** 2, big * 0.004))]
         mask = np.isin(lab, keep)
         al[~mask] = 0
     a[..., 3] = al
@@ -101,11 +101,14 @@ for n, (cols, rows) in GRID.items():
         save(clean(cell(f"f{n}{i + 1}", c)), f"f{n}{i + 1}")
 # cosmetics outfit skins (12/4): docs/design/cosmetics/outfit/alli_outfit_<k>.png, 2 cells (title wave, talk pose)
 COS = ROOT / "docs/design/cosmetics/outfit"; COS_OUT = COS / "f"; COS_OUT.mkdir(parents=True, exist_ok=True)
-for src in sorted(COS.glob("alli_outfit_*.png")):
+for src in sorted(p for p in COS.glob("alli_outfit_*.png") if not p.stem.endswith("_title2")):
     k = src.stem[len("alli_outfit_"):]
     s = Image.open(src).convert("RGBA"); cw = s.width / 2
     for i, pose in enumerate(("title", "talk")):
         cid = f"{k}_{pose}"
+        t2 = COS / f"alli_outfit_{k}_title2.png"   # 12/4 re-commissioned title pose (one full-body image) replaces cell 1
+        if pose == "title" and t2.exists():
+            save(clean(Image.open(t2).convert("RGBA"), min_px=600), cid, COS_OUT); continue
         save(clean(cell(cid, s.crop((round(i * cw), 0, round((i + 1) * cw), s.height)))), cid, COS_OUT)
 # contact sheet of the dialogue crops
 tiles = [Image.open(p) for p in sorted(OUT.glob("*-calf.webp"))]

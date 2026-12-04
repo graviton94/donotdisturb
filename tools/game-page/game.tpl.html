@@ -11,7 +11,8 @@
 #boot,#title-preview{position:fixed;inset:0;z-index:100;overflow:hidden;color:#23345c;background:linear-gradient(160deg,#b3dcff 0%,#cbd9ff 49%,#e7d9f5 100%);font-family:var(--font,system-ui,sans-serif)}
 #boot[hidden],#title-preview[hidden],.lock-scene [hidden]{display:none}
 #boot .boot-load{height:100%;display:grid;align-content:center;justify-items:center;gap:14px;padding:20px;text-align:center}
-.lock-logo,#boot .boot-logo{font:900 clamp(30px,9vw,64px)/1.12 var(--font,system-ui,sans-serif);letter-spacing:-.05em;color:#20345f;text-wrap:balance}
+.lock-logo{font:900 clamp(30px,9vw,64px)/1.12 var(--font,system-ui,sans-serif);letter-spacing:-.05em;color:#20345f;text-wrap:balance}
+#boot .boot-logo{width:min(72vw,300px);height:auto;margin-bottom:16px;filter:drop-shadow(0 4px 10px #4a3a8a33)}
 #boot .boot-sd{width:clamp(88px,31.12vw,132px);height:clamp(88px,31.12vw,132px);object-fit:contain;object-position:bottom;pointer-events:none;position:relative;z-index:1;margin-top:16px;margin-bottom:-24px}
 #boot .load-card{width:min(340px,100%);padding:16px 18px 14px;border:1px solid #fff9;border-radius:22px;background:#fffffff5;box-shadow:0 12px 36px #23387226}
 #boot .lk{display:flex;justify-content:space-between;margin-bottom:8px;font:800 13px/1.3 var(--font)}
@@ -59,9 +60,7 @@
   .lock-halo::after { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: repeating-conic-gradient(from 0deg, #ffffff38 0 6deg, #ffffff00 6deg 20deg); mask: radial-gradient(circle, #000 25%, transparent 70%); animation: lock-spin 40s linear infinite; }
   @keyframes lock-halo { 50% { transform: translate(-50%, -50%) scale(1.06); opacity: .85; } }
   @keyframes lock-spin { to { transform: rotate(1turn); } }
-  .lock-shadow { z-index: 2; position: absolute; left: 50%; bottom: 13.3%; width: 34%; height: 2.2%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(#3a2a6a55, #3a2a6a00 70%); animation: lock-shadow 3.2s ease-in-out infinite; }
-  @keyframes lock-shadow { 50% { transform: translateX(-50%) scale(.9); opacity: .7; } }
-  .lock-mascot { z-index: 3; position: absolute; left: 50%; top: 41.5%; height: 45%; max-width: 75%; object-fit: contain; object-position: bottom; transform: translateX(-50%); animation: lock-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 .3em .5em #4a3a8a30); }
+  .lock-mascot { z-index: 3; position: absolute; left: 50%; top: 43%; height: 49%; max-width: 75%; object-fit: contain; object-position: bottom; transform: translateX(-50%); animation: lock-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 .3em .5em #4a3a8a30); }
   @keyframes lock-bob { 50% { transform: translateX(-50%) translateY(-1.2%); } }
 
   .lock-sticker { z-index: 4; position: absolute; width: 17%; filter: drop-shadow(0 .35em .4em #3a2a6a38); animation: lock-float var(--float-period,4s) ease-in-out infinite; }
@@ -69,7 +68,7 @@
   .lock-tile svg { width: 56%; height: 56%; }
   @keyframes lock-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-9%) rotate(calc(var(--r, 0deg) * -1)); } }
 
-  .lock-slide { z-index: 5; position: absolute; left: 7%; right: 7%; bottom: 5.6%; height: 6.8%; border-radius: 999px; background: #ffffffc4; backdrop-filter: blur(10px); box-shadow: 0 .3em 1.2em #5b55a040; display: grid; place-items: center; color: #3b3f8f; font-weight: 800; font-size: 1.35em; overflow: hidden; }
+  .lock-slide { z-index: 5; position: absolute; left: 7%; right: 7%; bottom: 5.6%; height: 6.8%; border-radius: 999px; background: #fffffff2; box-shadow: 0 -.2em 1em #5b55a033, 0 .3em 1.2em #5b55a040; display: grid; place-items: center; color: #3b3f8f; font-weight: 800; font-size: 1.35em; overflow: hidden; }
   .lock-slide::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffffcc 50%, transparent 70%); transform: translateX(-100%); animation: lock-sheen 2.8s ease-in-out infinite; }
   @keyframes lock-sheen { 60%, 100% { transform: translateX(100%); } }
   .lock-knob { position: absolute; left: .45em; top: 50%; height: 84%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: linear-gradient(#ffd451, #ffb000); box-shadow: 0 .2em .5em #c07a0066; display: grid; place-items: center; animation: lock-nudge 1.6s ease-in-out infinite; }
@@ -88,9 +87,9 @@
 .lock-note.enter{opacity:0}
 .lock-note.leaving{pointer-events:none}
 .lock-scene .lock-entry{position:absolute;z-index:6;inset:auto 12px calc(var(--sb,0px) + 4px);display:grid;justify-items:center;gap:3px}
-.lock-scene:has(.lock-acct .opt) .lock-home{display:none}
+.lock-scene:has(.lock-acct .opt) .lock-home,.lock-scene:has(.lock-foot:not(:empty)) .lock-home{display:none}
 .lock-scene:has(.lock-acct .opt) .lock-entry .note{display:none}
-.lock-scene.lock-reduce :is(.lock-bg,.lock-moon,.lock-logo,.lock-badge,.lock-halo,.lock-shadow,.lock-mascot,.lock-sticker,.lock-tile,.lock-slide,.lock-knob),
+.lock-scene.lock-reduce :is(.lock-bg,.lock-moon,.lock-logo,.lock-badge,.lock-halo,.lock-mascot,.lock-sticker,.lock-tile,.lock-slide,.lock-knob),
 .lock-scene.lock-reduce .lock-bg::before,.lock-scene.lock-reduce .lock-bg::after,.lock-scene.lock-reduce .lock-halo::after,.lock-scene.lock-reduce .lock-slide::before{animation:none!important;transition:none!important}
 .lock-scene.lock-reduce .lock-twinkle{display:none}
 .lock-scene.lock-reduce .lock-slide::before{display:none}
@@ -104,6 +103,7 @@
 .lock-foot a{color:inherit}
 #title-preview{z-index:99}
 .look-scene-host{position:absolute;inset:0}
+.look-scene-host .lock-top{visibility:hidden}
 .look-preview-tabs{display:flex;gap:4px}
 .look-preview-controls{position:absolute;z-index:2;inset:calc(var(--st,0px) + 6px) 12px auto;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .look-preview-controls .btn{min-width:0;height:31px;padding:0 11px;background:#fff;color:#263a65}
@@ -1196,12 +1196,16 @@ body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
 #vn.onb-sd .vn-ch{display:none}
 #vn.onb-sd .vn-box{min-height:86px;padding:21px 18px 16px}
 #vn.onb-sd .vn-tx{min-height:0;font-size:16px}
-#vn .vn-sd{position:absolute;bottom:calc(100% - 4px);right:10px;width:clamp(64px,21vw,94px);height:clamp(64px,21vw,94px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 5px #0005);pointer-events:none}
+#vn{--sdw:clamp(104px,31vw,132px)}
+#vn.onb-high{--sdw:clamp(92px,26vw,112px)}
+#vn .vn-sd{position:absolute;bottom:calc(100% + 8px);right:14px;width:var(--sdw);height:var(--sdw);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 5px #0005);pointer-events:none}
 #vn .vn-sd[hidden]{display:none}
-#vn.onb-sd-left .vn-sd{right:auto;left:10px}
-#vn.onb-sd-left .vn-nm{left:auto;right:20px}
+#vn.onb-sd .vn-nm{left:auto;right:calc(14px + var(--sdw) / 2);transform:translateX(50%);white-space:nowrap;z-index:1}
+#vn.onb-sd-left .vn-sd{right:auto;left:14px}
+#vn.onb-sd-left .vn-nm{right:auto;left:calc(14px + var(--sdw) / 2);transform:translateX(-50%)}
 #vn.onb-dock .vn-box{bottom:calc(var(--sb,0px) + 83px)}
-#vn.onb-high .vn-box{top:calc(var(--st,0px) + clamp(84px,24vw,110px));bottom:auto}
+#vn.onb-high .vn-box{top:calc(var(--st,0px) + var(--sdw) + 18px);bottom:auto}
+#vn.onb-high.onb-sd .vn-box{min-height:76px}
 #vn.onb-swipe,#vn.onb-swipe .vn-box{pointer-events:none}
 #vn.onb-swipe .vn-hole::after{content:"";position:absolute;inset:-2px;border:2px solid #fff;border-radius:inherit;animation:onbPulse 1.25s ease-in-out infinite}
 @keyframes onbPulse{50%{opacity:.26}}
@@ -1238,7 +1242,7 @@ button.it .t{text-align:center}
 </head>
 <body>
 <div id="boot"><div class="boot-load">
-  <b class="boot-logo" data-i18n="do_not_disturb_2"></b><img class="boot-sd" id="boot-sd" alt="">
+  <img class="boot-logo" id="boot-logo" alt=""><img class="boot-sd" id="boot-sd" alt="">
   <div class="load-card"><div class="lk"><span data-i18n="boot_loading"></span><span id="boot-pct">0%</span></div>
   <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="boot-bar"></i></div><p class="tip" id="boot-tip"></p></div>
 </div></div>
@@ -5634,6 +5638,7 @@ const titleLow = () => fxLite() || (!window.Game && BOOTQ.has('titlelow'))
   || navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4
   || navigator.deviceMemory > 0 && navigator.deviceMemory <= 3;
 function bootProgress() {
+  const logo = $('boot-logo'); logo.src = lockLogoUrl(); logo.alt = $t('do_not_disturb_2');
   const fixed = !window.Game && LOADING_COPY.find(row => row.id === BOOTQ.get('bootq'));
   const swipe = LOADING_COPY.find(row => row.id === 'swipe');
   const pool = LOADING_COPY.filter(row => row !== swipe);
@@ -5723,7 +5728,7 @@ const LOCK_TILES = [
 ];
 const LOCK_SLOTS = [[0, 0, -1.2], [26, 4, .8], [52, 3, -.6], [78, 8, .6]];
 const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.webp`;
-const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/f11.webp';
+const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/f11_title.webp';   // full figure: the dialogue cut f11 fades out at the calves
 function titleDecor() {
   return LOCK_STICKERS.map(([id, pos, period, delay]) =>
     `<img class="lock-sticker" src="img/title/bubble-${id}.webp" alt="" style="${pos};--float-period:${period}s;animation-delay:${delay}s">`).join('')
@@ -5843,7 +5848,7 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
         <span class="lock-twinkle" style="left:46%;bottom:-8%;animation-delay:1.8s;width:1.1em;height:1.1em"></span></div>
       <div class="lock-date">${date}</div>
       <div class="lock-notes"><div class="lock-badge">${$t('title_notification_badge')}</div></div>
-      <div class="lock-halo"></div><div class="lock-shadow"></div>
+      <div class="lock-halo"></div>
       <img class="lock-mascot" alt="">
       ${titleDecor()}
       <button id="${preview ? 'look-slide' : 'boot-go'}" class="lock-slide" ${preview ? 'disabled' : ''}>
