@@ -1,9 +1,8 @@
 # 화면 세션 상태 기록 (최신이 위)
 
-## 12/4 타이틀 방향 변경 (사용자)
-- 기본 타이틀은 예전 키아트(터지는 폰 · 스티커 로고 · 터치해서 시작) 유지. 잠금 화면 구성의 타이틀 v3는 쓰지 않음.
-- 꾸미기 타이틀 배경은 같은 틀(로고 · 떠다니는 알림 스티커 · 시작 버튼)에서 배경만 바꾸고, 가운데에 장착 복장 미르 전신. 시안 `docs/design/cosmetics/title-mock-keyart.png`.
-
+## 12/4 타이틀 방향 확정 (사용자)
+- 기본 타이틀은 시안 5차 타이틀 v3(잠금 화면 · 알림 묶음 · 가운데 전신 미르 · 밀어서 시작)에 꾸밈을 더한 안. 시안 `docs/design/title-v3plus.html`(움직이는 페이지). 잠시 검토한 "예전 키아트 유지"안(`cosmetics/title-mock-keyart.png`)은 쓰지 않음.
+- 꾸미기 타이틀 배경은 같은 v3 틀에서 배경만 바꾸고 가운데 미르를 장착 복장으로.
 ## 12/4 꾸미기 복장 반입 · 배경 재발주 · 검수 추가
 - 복장 4종 원본 `docs/design/cosmetics/outfit/alli_outfit_*.png`, 전신·종아리 컷 `outfit/f/<k>_title|talk(.webp, -calf.webp)` (`slice_tachie.py --up`), SD 12컷 `docs/design/ui-assets/cos-outfit-sd/` → `outfit/sd/*.webp` 480. 게임 연결은 주도 세션 몫(카탈로그 판매 등록 전).
 - 타이틀 배경 4장은 블록 스케치 참고 이미지 때문에 결과가 나빠 참고 없이 설명·화풍만으로 재발주. 복장 참고 이미지(자세·크기)는 유지.
@@ -128,3 +127,9 @@
 | 5b33146 | 1차 재검수 문서 | — | |
 | 328014f | 대체 클릭 되돌림, 클릭 시각 추적 | Android CI 전부 통과 | |
 | a1fabc8 | 시트 전환 중 탭 보호, `fresh-act` 추적, `BridgeSlow` 로그 | 브라우저 회귀 통과 | |
+
+### 12/4 파티클 v2 · 책상 배경 교체
+- `docs/design/cosmetics/title-bg/fx.js` 공용 렌더러 + `fx.json` v2(바닥 다각형·물웅덩이 타원·지평선 좌표). 파문은 물웅덩이 안에서만, 처마 물방울은 화분 윗선에서 멈춤, 우산 끝은 젖은 바닥에 작은 튐.
+- preview.html·title-v3plus.html 모두 fx.js 사용. 서리 낀 책상 배경 삭제 → 불빛 광장(title_bg_winter_lights_plaza) 재발주.
+- 12/4 후속: 파티클 가시성 상향(눈 크기·밝기·테두리, 벚꽃 크기·그림자, 반짝임·파문·물방울 확대), 옥상에 가랑비(rain: 웅덩이·바닥만 겨냥) 추가. 불빛 광장 수령 → webp/썸네일·fx(전구 줄 twinkle·트리 전구·가로등·눈) 적용.
+- 리드 da9f2ab 확인: SD 대화창 밖 배치 OK. 타이틀은 v3+ 꾸미기 미적용(텍스트 로고·부채꼴 스택/99+/후광/색 타일 없음), 꾸미기 FX는 자체 title-fx.js + fx.json v1 → fx.js v2로 교체 필요.
