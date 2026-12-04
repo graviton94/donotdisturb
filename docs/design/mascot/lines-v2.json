@@ -12,56 +12,56 @@
     "art": "a01"
   },
   "alli_c4": {
-    "ko": "바로 그거예요!|우와, 줄줄이 터져요!|연쇄가 톡톡 터져요!",
-    "en": "That's it!|Wow, look at them pop!|Pop-pop goes the chain!",
+    "ko": "바로 그거예요!|우와, 줄줄이 터져요!|앗, 뒤에도 따라와요!",
+    "en": "That's it!|Wow, look at them pop!|Oops, here comes another!",
     "scene": "sd",
     "art": "b01"
   },
   "alli_c6": {
-    "ko": "와르르, 다 이어져요!|우와, 또 터져요!|손끝이 반짝여요!",
-    "en": "Whoa, they all link up!|Wow, they're still popping!|Your fingertips are sparkling!",
+    "ko": "와르르, 다 이어져요!|어라, 아직도 터져요?|박수 칠 틈도 없어요!",
+    "en": "Whoa, they all link up!|Huh, still popping?|No time to clap yet!",
     "scene": "sd",
     "art": "b06"
   },
   "alli_c9": {
-    "ko": "히익, 이게 돼요?|우와, 판이 들썩여요!|알리도 깜짝 놀랐어요!",
-    "en": "Eep, that really worked?|Whoa, the board's shaking!|Ooh, you surprised Alli!",
+    "ko": "히익, 이게 돼요?|우와, 판이 들썩여요!|저도 폴짝 뛰었어요!",
+    "en": "Eep, that really worked?|Whoa, the board's shaking!|I jumped too!",
     "scene": "sd",
     "art": "b03"
   },
   "alli_best": {
-    "ko": "우와, 신기록이에요!|지난 기록을 넘었어요!",
-    "en": "Wow, that's a new record!|You beat your best!",
+    "ko": "우와, 신기록이에요!|제가 눈을 비볐어요!",
+    "en": "Wow, that's a new record!|I had to rub my eyes!",
     "scene": "sd",
     "art": "b09"
   },
   "alli_level": {
-    "ko": "짜잔, 레벨이 올랐어요!|헤헤, 또 자랐어요!",
-    "en": "Ta-da, you leveled up!|Hehe, you grew again!",
+    "ko": "짜잔, 레벨이 올랐어요!|헤헤, 제가 더 신나요!",
+    "en": "Ta-da, you leveled up!|Hehe, I'm even more excited!",
     "scene": "sd",
     "art": "b02"
   },
   "alli_fever": {
-    "ko": "와아, 피버가 켜졌어요!|피버 불꽃이 반짝여요!",
-    "en": "Yay, Fever's on!|The Fever sparks are dancing!",
+    "ko": "와아, 피버가 켜졌어요!|앗, 제 발도 들썩여요!",
+    "en": "Yay, Fever's on!|Oops, my feet are dancing too!",
     "scene": "sd",
     "art": "b04"
   },
   "alli_fever_end": {
-    "ko": "후우, 피버가 끝났어요!|번개를 다시 모아 봐요!",
-    "en": "Phew, Fever's over!|Let's fill up the bolt again!",
+    "ko": "후우, 피버가 끝났어요!|저도 숨 좀 고를게요!",
+    "en": "Phew, Fever's over!|I'll catch my breath too!",
     "scene": "sd",
     "art": "c10"
   },
   "alli_energy": {
-    "ko": "배터리도 쉬어야 해요!|배터리가 텅 비었어요!",
-    "en": "Even batteries need a nap!|The battery's all out!",
+    "ko": "배터리도 낮잠을 자나 봐요!|배터리가 텅 비었어요!",
+    "en": "Maybe the battery's napping!|The battery's all out!",
     "scene": "sd",
     "art": "c03"
   },
   "alli_return": {
-    "ko": "헤헤, 돌아왔네요!|모아 둔 게 있어요!",
-    "en": "Hehe, you're back!|I saved something for you!",
+    "ko": "헤헤, 돌아왔네요!|제가 챙겨 뒀어요!",
+    "en": "Hehe, you're back!|I saved it for you!",
     "scene": "sd",
     "art": "c02"
   },
@@ -72,8 +72,8 @@
     "art": "d01"
   },
   "alli_buy": {
-    "ko": "새 친구가 왔어요!|우와, 새 앱이 왔어요!",
-    "en": "A new friend's here!|Wow, a new app just moved in!",
+    "ko": "새 친구가 왔어요!|제가 먼저 인사할래요!",
+    "en": "A new friend's here!|I'll say hi first!",
     "scene": "sd",
     "art": "d04"
   },
@@ -84,26 +84,26 @@
     "art": "d05"
   },
   "alli_spam_ring": {
-    "ko": "띠리링, 전화가 왔어요!|앗, 벨이 울려요!",
-    "en": "Ring-ring, a call came in!|Oh, the phone is ringing!",
+    "ko": "띠리링, 전화가 왔어요!|어라, 제 전화예요?",
+    "en": "Ring-ring, a call came in!|Huh, is that for me?",
     "scene": "sd",
     "art": "c07"
   },
   "alli_spam_block": {
-    "ko": "스팸을 쓱 막았어요!|휴, 스팸을 막았어요!",
-    "en": "That spam call is blocked!|Phew, we blocked the spam!",
+    "ko": "스팸을 쓱 막았어요!|휴, 벨이 조용해졌어요!",
+    "en": "That spam call is blocked!|Phew, the ringing stopped!",
     "scene": "sd",
     "art": "c06"
   },
   "alli_spam_call": {
-    "ko": "앗, 스팸 전화였어요!|스팸이 전화를 걸었어요!",
-    "en": "Oops, it was a spam call!|The spam card called us!",
+    "ko": "앗, 스팸 전화였어요!|앗, 제 귀가 속았어요!",
+    "en": "Oops, it was a spam call!|Oops, it fooled my ears!",
     "scene": "sd",
     "art": "c07"
   },
   "alli_crash": {
-    "ko": "앗, 앱이 멈췄어요!|다시 켜 볼까요?",
-    "en": "Oops, the app froze!|Want to restart it?",
+    "ko": "어라, 앱이 얼음 됐어요!|다시 켜 볼까요?",
+    "en": "Huh, the app froze solid!|Want to restart it?",
     "scene": "sd",
     "art": "c08"
   },
@@ -150,14 +150,14 @@
     "art": "a04"
   },
   "alli_inbox_empty": {
-    "ko": "지금은 선물이 없어요.|아직 빈칸이에요!",
-    "en": "There's no gift just now.|It's still empty!",
+    "ko": "지금은 선물이 없어요.|어라, 상자가 홀쭉해요!",
+    "en": "There's no gift just now.|Huh, the box is empty!",
     "scene": "sd",
     "art": "a06"
   },
   "alli_idle": {
-    "ko": "알리도 기지개 켜요!|알림들, 잠든 거예요?|알리도 살짝 쉬어요!",
-    "en": "Alli's having a stretch!|Are the alerts asleep?|Alli's taking a little break!",
+    "ko": "알리도 기지개 켜요!|알림들, 잠든 거예요?|앗, 제가 먼저 졸려요!",
+    "en": "Alli's having a stretch!|Are the alerts asleep?|Oops, I got sleepy first!",
     "scene": "sd",
     "art": "c01"
   },
@@ -192,19 +192,19 @@
     "art": "f11"
   },
   "alli_world_home": {
-    "ko": "알리는 폰 속에 살아요.|여긴 알리네 집이에요!",
-    "en": "Alli lives in this phone.|This phone is Alli's home!",
+    "ko": "저는 폰 속에 살아요.|여긴 알리네 집이에요!",
+    "en": "I live in this phone.|This phone is Alli's home!",
     "scene": "full",
     "art": "f12"
   },
   "alli_world_pile": {
-    "ko": "히익, 알림이 쌓였어요!|알림이 와르르 왔어요!",
-    "en": "Eep, the alerts piled up!|Here come all the alerts!",
+    "ko": "히익, 알림에 묻히겠어요!|어라, 알림이 산 같아요!",
+    "en": "Eep, I'll get buried in alerts!|Whoa, a mountain of alerts!",
     "scene": "full",
     "art": "f31"
   },
   "alli_world_team": {
-    "ko": "알리랑 같이 치워요!|알리랑 정리해 볼까요?",
+    "ko": "저랑 같이 치워요!|알리랑 정리해 볼까요?",
     "en": "Let's tidy up together!|Want to tidy up with Alli?",
     "scene": "full",
     "art": "f44"
@@ -246,8 +246,8 @@
     "art": "f45"
   },
   "alli_tutorial_done": {
-    "ko": "이제 같이 치워요!|헤헤, 알리랑 가 봐요!",
-    "en": "Now let's tidy up together!|Hehe, let's go with Alli!",
+    "ko": "이제 같이 치워요!|저도 준비됐어요!",
+    "en": "Now let's tidy up together!|I'm ready too!",
     "scene": "full",
     "art": "f26"
   },
@@ -438,8 +438,8 @@
     "art": "f12"
   },
   "alli_milestone_25": {
-    "ko": "우와, 여기까지 왔어요!|알리가 박수 쳐요!",
-    "en": "Wow, look how far we got!|Alli's clapping for you!",
+    "ko": "우와, 여기까지 왔어요!|제 박수도 들려요?",
+    "en": "Wow, look how far we got!|Can you hear me clapping?",
     "scene": "full",
     "art": "f21"
   },
@@ -450,8 +450,8 @@
     "art": "f21"
   },
   "alli_milestone_75": {
-    "ko": "우리 발자국이 길어요!|알리랑 손바닥 짝 해요!|저 멀리까지 왔어요!",
-    "en": "Look at the trail we made!|High-five Alli!|We made it all the way here!",
+    "ko": "우리 발자국이 쭉 이어져요!|저랑 손바닥 짝 해요!|저 멀리까지 왔어요!",
+    "en": "Look at the trail we made!|Give me a high-five!|We made it all the way here!",
     "scene": "full",
     "art": "f21"
   },
@@ -468,16 +468,16 @@
     "art": "f22"
   },
   "alli_season_start": {
-    "ko": "새 시즌이 열렸어요!|새 꾸미기를 구경해요!",
-    "en": "A new season is here!|Let's peek at the new looks!",
+    "ko": "쉿, 새 시즌이 열렸어요!|새 꾸미기를 구경해요!",
+    "en": "Psst, the new season's here!|Let's peek at the new looks!",
     "scene": "full",
-    "art": "f25"
+    "art": "f43"
   },
   "alli_event_start": {
-    "ko": "이벤트가 열렸어요!|오늘은 새 놀이가 있어요!",
-    "en": "The event is open!|There's a new way to play!",
+    "ko": "쉿, 새 놀이가 생겼어요!|같이 놀아 볼까요?",
+    "en": "Psst, a new way to play!|Want to play together?",
     "scene": "full",
-    "art": "f21"
+    "art": "f43"
   },
   "alli_purchase_thanks": {
     "ko": "와아, 정말 고마워요!|골라 줘서 고마워요!",
@@ -486,8 +486,8 @@
     "art": "f23"
   },
   "alli_first_down": {
-    "ko": "앗, 앱이 잠깐 멈췄어요!|화면의 버튼을 눌러 봐요!",
-    "en": "Oops, the app froze!|Try the button on the screen!",
+    "ko": "어라, 앱이 얼음 됐어요!|다시 시작을 눌러 봐요!",
+    "en": "Huh, the app froze solid!|Try the restart button!",
     "scene": "full",
     "art": "f36"
   }
