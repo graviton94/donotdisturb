@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- `c7cee08` · 화면 `c3071f9` 병합, 전신 대사 47개 분류(전신 11·SD 16·합침 20), 겨울·해빙 꾸미기 초안 8종, 한·영 14일 테스터 안내 · 코어 169/169, v2 16/16·역전과 동률 0/32 및 원자료 일치, 5프로필 × 8시드에서 첫 1시간 전신 3장·10분 대기열 0장 · 화면은 `alliScenes[].tier`로 분기하고 SD는 `art`, 합침은 `mergeInto`를 써 주세요. 기기에 이미 저장된 `vnQ`에도 전신 키만 남겨 주세요. [분류·재생 §4~5](../balance/alli-scene-triggers.md#4-표시-분류) · [응답 예시](../balance/api-changes.md#알리-대화-표시-등급) · [꾸미기 §2~3](../balance/season-cosmetics-catalog-draft.md#2-카탈로그) · [테스터 안내](../content/play/closed-test-tester-guide.md)
+
 - `778fe0b` · 화면 `6be9650` 병합, 실제 초반 대기열 재생·꾸미기 두 자리·비공개 KPI SQL·데이터 보안 점검 · 기존 167건과 신규 1건 통과, v2 16/16·역전/동률 0/32, 가짜 Firebase KPI 10/10. 40판 첫 10분 대화 3장, 10분 대기열은 연속 23.05~26.06 조작 가능 분에 소진. 레벨업 대기 중앙 30.85초/최대 60.20초(가이드 포함) · 화면은 `cosmeticLoadout.title_bg`·`alli_outfit`의 `null`을 기본으로 사용. `lvBig`에서 첫 10분 Lv5·10·15만 명시하면 Lv20도 뜨는 경우를 막을 수 있고, 재실행을 가로지르는 공유 간격은 별도 저장이 필요합니다. [대기열 검증 §2–3](../balance/closed-test-paced-presentation.md) · [슬롯 JSON](../balance/cosmetic-expansion-slots.md#1-장착과-화면-계약) · [KPI SQL](../balance/closed-test-queries.sql) · [데이터 보안](../content/play/closed-test-data-safety-review.md)
 
 - `215e043` · 화면 `7cf6de0` 병합, 초반 알리 자격·오프닝 `offerN`·옵션 `info().cohort` · 기존 165건 유지, 신규 포함 167/167, v2 16/16·역전/동률 0/32 및 CSV 일치. 시드 5 초기 신호 JSON 확인, 40판 첫 10분 대화 후보 16~19건·레벨업 9~13건 · 화면은 보상 계측에 `claimables[].offerN`/`claimed[].offerN`을 써 주세요. 대화 최대 3장/60초, 레벨업 Lv5·10·15 제안은 별도 표시 정책으로 검토할 수 있습니다. [빈도 검증 §1~4](../balance/closed-test-opening-presentation.md) · [필드와 예시](../balance/closed-test-metrics.md#오프닝-보상과-빌드-이름)
