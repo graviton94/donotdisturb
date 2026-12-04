@@ -47,7 +47,7 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   console.log('after reload', JSON.stringify(v2));
   if (v2.open && v1.cur === v2.cur) errors.push('scene repeated after reload');
   // an older build's device queue: only full keys survive the load
-  await p.evaluate(() => localStorage.setItem('vnQ', JSON.stringify([{ id: 'x1', key: 'unlock_pro' }, { id: 'x2', key: 'unlock_deck' }, { id: 'x3', key: 'first_down' }])));
+  await p.evaluate(() => localStorage.setItem('vnQ', JSON.stringify([{ id: 'x1', key: 'unlock_pro' }, { id: 'x2', key: 'unlock_deck' }, { id: 'x4', key: 'tutorial_done' }, { id: 'x3', key: 'first_down' }])));
   await p.goto('http://127.0.0.1:8765/index.html?novn&notitle&auto=0&lang=ko&noftue'); await p.waitForTimeout(2500);
   const mq = await p.evaluate(() => window.__vn().queue);
   console.log('migrated queue', mq.join(','));

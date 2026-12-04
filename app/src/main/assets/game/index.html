@@ -6495,7 +6495,7 @@ const vnQ = JSON.parse(localStorage.getItem('vnQ') || '[]'); let vnCur = null, v
 // display tier (docs/balance/alli-scene-triggers.md §4): only 'full' keys get the scene; 'sd' is one line from the corner
 // sticker; 'merged' is already told by the screen it points at (mergeInto), so only its receipt is kept.
 // Replies without a tier (older cores) use the same table.
-const VN_FULL = new Set(['reset_intro', 'world_greet', 'world_home', 'world_pile', 'world_team', 'tutorial_done', 'unlock_event_cards', 'unlock_fever', 'milestone_25', 'milestone_50', 'milestone_75', 'first_reset', 'first_sync', 'season_start', 'event_start', 'first_down']);
+const VN_FULL = new Set(['reset_intro', 'world_greet', 'world_home', 'world_pile', 'world_team', 'unlock_event_cards', 'unlock_fever', 'milestone_25', 'milestone_50', 'milestone_75', 'first_reset', 'first_sync', 'season_start', 'event_start', 'first_down']);
 const SD_ART = { unlock_deck: 'g07', unlock_synergy: 'b04', unlock_battery: 'c03', unlock_power_bank: 'c04', unlock_game_apps: 'd11', unlock_book: 'g09', unlock_missions: 'a08', unlock_achievements: 'b09', unlock_daily_challenge: 'b08', unlock_cosmetics: 'd11', unlock_spam_filter: 'c06', unlock_interrupt_block: 'c11', unlock_growth: 'a07', unlock_reset: 'g05', unlock_cloud: 'g06', purchase_thanks: 'd12' };
 const SD_PREFER = { unlock_deck: 'g07', unlock_book: 'g09', unlock_reset: 'g05', unlock_cloud: 'g06', purchase_thanks: 'd12' };   // new G props fit better than the core's pick
 const vnTier = (key, sc) => sc?.tier || (VN_FULL.has(key) ? 'full' : SD_ART[key] ? 'sd' : 'merged');
@@ -6521,7 +6521,7 @@ function sdTry() {   // the corner sticker says it when the board is free; a lin
   if (performance.now() - sdPend.at > 40000) { sdPend = null; return; }
   const thanks = sdPend.key === 'purchase_thanks';   // A plan: says it beside the purchase card, even while it is up
   if (thanks ? (!started || chal || alliPg) : (!vnIdle() || alliPg)) return;
-  const k = 'alli_' + sdPend.key, t = String($t(k)).split('|').join(' ');
+  const t = alliLine(sdPend.key);   // '|' separates variants: one of them, never all in a row
   if (alliSay(sdPend.art, sdPend.key, { line: t, gap: 2500, ms: 3200, force: thanks })) sdPend = null;
 }
 function vnKeep() { localStorage.setItem('vnQ', JSON.stringify(vnQ)); }
