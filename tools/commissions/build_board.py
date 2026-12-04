@@ -38,7 +38,11 @@ def meta(g):
     n = sum(1 for it in g["items"] if it); dest = html.escape(g.get("dest", "docs/design/ui-assets/" + g["id"] + "/"))
     if g.get("format") == "svg":
         return f'SVG {n}개 · 회색 5단계만 사용(색은 게임이 헥스로 입힘) · 늘림 수치는 border-image 기준(왼,위,오른,아래) · 받으면 <code>{dest}</code>에 저장'
-    return f'시트 1장 · {g["cols"]}×{g["rows"]}칸 · 요소 {n}개 · 받으면 칸별로 잘라 <code>{dest}</code>에 저장'
+    ref = ''
+    if g.get("ref"):  # layout reference attached with the prompt; served next to the page as refs/<name>
+        name = html.escape(g["ref"].rsplit("/", 1)[1])
+        ref = f' · 배치 참고 이미지 <code>{html.escape(g["ref"])}</code> 함께 첨부<br><a href="refs/{name}" target="_blank"><img src="refs/{name}" alt="" style="max-height:220px;margin-top:8px;border-radius:8px"></a>'
+    return f'시트 1장 · {g["cols"]}×{g["rows"]}칸 · 요소 {n}개 · 받으면 칸별로 잘라 <code>{dest}</code>에 저장' + ref
 
 def card(g):
     full = prompt(g)
