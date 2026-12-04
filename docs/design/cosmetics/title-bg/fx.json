@@ -1,0 +1,26 @@
+{
+ "_doc": "Ambient particles for the cosmetic title backgrounds. Coordinates are 0..1 of the 1080x1920 image (map them through the same cover transform as the image). Layers draw in order over the background and under the title UI. Preview: preview.html in this folder. All counts are for a 1080-wide screen; scale with width, halve on low-end, and with reduced motion keep only the static glows (lamp, glints at rest) without movement.",
+ "title_bg_winter_bus_stop": [
+  {"type": "fall", "what": "snow", "count": 46, "size": [2, 6], "speed": [26, 60], "sway": 18, "alpha": [0.55, 0.95], "depth": 2},
+  {"type": "glow", "what": "lamp", "x": 0.885, "y": 0.335, "r": 0.075, "color": "#FFE9B8", "pulse": [0.35, 0.6], "period": 4.5},
+  {"type": "flicker", "what": "led board", "x": 0.11, "y": 0.5, "w": 0.13, "h": 0.022, "color": "#FF9A3C", "alpha": [0.15, 0.4], "period": 1.6},
+  {"type": "glint", "what": "snow sparkle", "area": [0.05, 0.66, 0.95, 0.98], "count": 7, "size": [5, 10], "life": 1.6, "color": "#FFFFFF"}
+ ],
+ "title_bg_winter_window_desk": [
+  {"type": "fall", "what": "snow behind the glass", "clip": [0.085, 0.05, 0.93, 0.555], "count": 26, "size": [1.5, 4], "speed": [16, 34], "sway": 10, "alpha": [0.5, 0.85], "depth": 1},
+  {"type": "rise", "what": "mug steam", "x": 0.105, "y": 0.615, "spread": 0.03, "count": 5, "size": [16, 34], "speed": [16, 26], "life": 3.2, "color": "#FFFFFF", "alpha": [0.0, 0.28]},
+  {"type": "float", "what": "dust in the sunbeam", "area": [0.1, 0.56, 0.9, 0.86], "count": 22, "size": [1.5, 3.5], "speed": [3, 9], "color": "#FFE2A8", "alpha": [0.25, 0.7]},
+  {"type": "glint", "what": "frost sparkle", "area": [0.085, 0.05, 0.93, 0.13], "count": 4, "size": [4, 8], "life": 1.8, "color": "#FFFFFF"}
+ ],
+ "title_bg_thaw_walkway": [
+  {"type": "drift", "what": "blossom petals", "from": [0.0, 0.0, 0.55, 0.38], "count": 16, "size": [6, 11], "speed": [22, 40], "wind": 28, "spin": true, "color": "#FFD3E0", "edge": "#F4A7BE"},
+  {"type": "glint", "what": "puddle shine", "spots": [[0.22, 0.68, 0.12, 0.012], [0.61, 0.64, 0.1, 0.01], [0.83, 0.815, 0.1, 0.012]], "count": 5, "size": [6, 12], "life": 1.4, "color": "#FFFFFF"},
+  {"type": "glow", "what": "sun haze", "x": 0.75, "y": 0.05, "r": 0.35, "color": "#FFF4D6", "pulse": [0.08, 0.18], "period": 7}
+ ],
+ "title_bg_rainy_rooftop": [
+  {"type": "rays", "what": "light through clouds", "x": 0.78, "y": 0.33, "angle": 115, "spread": 26, "count": 4, "color": "#FFF2D0", "alpha": [0.04, 0.14], "period": 6},
+  {"type": "drip", "what": "drops from the eaves", "edge": [0.0, 0.322, 0.235, 0.322], "count": 3, "every": [0.8, 2.2], "fall": 0.33, "color": "#E8F2FF", "ripple": true},
+  {"type": "ripple", "what": "puddle rings", "spots": [[0.22, 0.815, 0.1, 0.012], [0.62, 0.745, 0.08, 0.01], [0.86, 0.905, 0.08, 0.01]], "every": [0.7, 1.8], "color": "#FFFFFF"},
+  {"type": "glint", "what": "wet floor shine", "area": [0.15, 0.62, 0.95, 0.95], "count": 5, "size": [5, 10], "life": 1.5, "color": "#FFFFFF"}
+ ]
+}
