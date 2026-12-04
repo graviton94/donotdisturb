@@ -1,0 +1,494 @@
+{
+  "alli_name": {
+    "ko": "알리",
+    "en": "Alli",
+    "scene": "sd",
+    "art": "a01"
+  },
+  "alli_hello": {
+    "ko": "띵동, 알리 왔어요!|안녕, 알리예요!|오늘도 같이 치워요!",
+    "en": "Ding-dong, Alli's here!|Hi, I'm Alli!|Let's tidy up together!",
+    "scene": "sd",
+    "art": "a01"
+  },
+  "alli_c4": {
+    "ko": "바로 그거예요!|우와, 줄줄이 터져요!|연쇄가 톡톡 터져요!",
+    "en": "That's it!|Wow, look at them pop!|Pop-pop goes the chain!",
+    "scene": "sd",
+    "art": "b01"
+  },
+  "alli_c6": {
+    "ko": "와르르, 다 이어져요!|우와, 또 터져요!|손끝이 반짝여요!",
+    "en": "Whoa, they all link up!|Wow, they're still popping!|Your fingertips are sparkling!",
+    "scene": "sd",
+    "art": "b06"
+  },
+  "alli_c9": {
+    "ko": "히익, 이게 돼요?|우와, 판이 들썩여요!|알리도 깜짝 놀랐어요!",
+    "en": "Eep, that really worked?|Whoa, the board's shaking!|Ooh, you surprised Alli!",
+    "scene": "sd",
+    "art": "b03"
+  },
+  "alli_best": {
+    "ko": "우와, 신기록이에요!|지난 기록을 넘었어요!",
+    "en": "Wow, that's a new record!|You beat your best!",
+    "scene": "sd",
+    "art": "b09"
+  },
+  "alli_level": {
+    "ko": "짜잔, 레벨이 올랐어요!|헤헤, 또 자랐어요!",
+    "en": "Ta-da, you leveled up!|Hehe, you grew again!",
+    "scene": "sd",
+    "art": "b02"
+  },
+  "alli_fever": {
+    "ko": "와아, 피버가 켜졌어요!|피버 불꽃이 반짝여요!",
+    "en": "Yay, Fever's on!|The Fever sparks are dancing!",
+    "scene": "sd",
+    "art": "b04"
+  },
+  "alli_fever_end": {
+    "ko": "후우, 피버가 끝났어요!|번개를 다시 모아 봐요!",
+    "en": "Phew, Fever's over!|Let's fill up the bolt again!",
+    "scene": "sd",
+    "art": "c10"
+  },
+  "alli_energy": {
+    "ko": "배터리도 쉬어야 해요!|배터리가 텅 비었어요!",
+    "en": "Even batteries need a nap!|The battery's all out!",
+    "scene": "sd",
+    "art": "c03"
+  },
+  "alli_return": {
+    "ko": "헤헤, 돌아왔네요!|모아 둔 게 있어요!",
+    "en": "Hehe, you're back!|I saved something for you!",
+    "scene": "sd",
+    "art": "c02"
+  },
+  "alli_reward": {
+    "ko": "우와, 선물이에요!|짜잔, 선물이 왔어요!",
+    "en": "Wow, it's a gift!|Ta-da, a gift came!",
+    "scene": "sd",
+    "art": "d01"
+  },
+  "alli_buy": {
+    "ko": "새 친구가 왔어요!|우와, 새 앱이 왔어요!",
+    "en": "A new friend's here!|Wow, a new app just moved in!",
+    "scene": "sd",
+    "art": "d04"
+  },
+  "alli_purchase_paid": {
+    "ko": "산 게 도착했어요!|이제 쓸 수 있어요!",
+    "en": "Your purchase is here!|It's ready to use now!",
+    "scene": "sd",
+    "art": "d05"
+  },
+  "alli_spam_ring": {
+    "ko": "띠리링, 전화가 왔어요!|앗, 벨이 울려요!",
+    "en": "Ring-ring, a call came in!|Oh, the phone is ringing!",
+    "scene": "sd",
+    "art": "c07"
+  },
+  "alli_spam_block": {
+    "ko": "스팸을 쓱 막았어요!|휴, 스팸을 막았어요!",
+    "en": "That spam call is blocked!|Phew, we blocked the spam!",
+    "scene": "sd",
+    "art": "c06"
+  },
+  "alli_spam_call": {
+    "ko": "앗, 스팸 전화였어요!|스팸이 전화를 걸었어요!",
+    "en": "Oops, it was a spam call!|The spam card called us!",
+    "scene": "sd",
+    "art": "c07"
+  },
+  "alli_crash": {
+    "ko": "앗, 앱이 멈췄어요!|다시 켜 볼까요?",
+    "en": "Oops, the app froze!|Want to restart it?",
+    "scene": "sd",
+    "art": "c08"
+  },
+  "alli_cta": {
+    "ko": "이거 같이 해 볼까요?|뭐가 있는지 볼까요?",
+    "en": "Want to try it together?|Want to see what's there?",
+    "scene": "sd",
+    "art": "a07"
+  },
+  "alli_cta_claim": {
+    "ko": "선물을 받아 볼까요?|우와, 받을 게 있어요!",
+    "en": "Shall we open the gift?|Wow, there's a gift to claim!",
+    "scene": "sd",
+    "art": "d01"
+  },
+  "alli_cta_up": {
+    "ko": "이 앱을 키워 볼까요?|앱을 더 튼튼하게 해요!",
+    "en": "Want to grow this app?|Let's make this app stronger!",
+    "scene": "sd",
+    "art": "a07"
+  },
+  "alli_cta_buy": {
+    "ko": "새 앱을 구경해요!|상점을 같이 볼까요?",
+    "en": "Let's peek at the new app!|Shall we look in the app shop?",
+    "scene": "sd",
+    "art": "d11"
+  },
+  "alli_cta_fever": {
+    "ko": "피버를 켜 볼까요?|번개가 반짝거려요!",
+    "en": "Want to turn on Fever?|The bolt is all sparkly!",
+    "scene": "sd",
+    "art": "b04"
+  },
+  "alli_cta_reset": {
+    "ko": "초기화를 살펴볼까요?|백업 파일을 볼까요?",
+    "en": "Want to see the reset screen?|Shall we peek at the backups?",
+    "scene": "sd",
+    "art": "a09"
+  },
+  "alli_cta_sheet": {
+    "ko": "이것도 열어 볼까요?|어떤 게 있는지 볼까요?",
+    "en": "Shall we open this too?|Want to see what's inside?",
+    "scene": "sd",
+    "art": "a04"
+  },
+  "alli_inbox_empty": {
+    "ko": "지금은 선물이 없어요.|아직 빈칸이에요!",
+    "en": "There's no gift just now.|It's still empty!",
+    "scene": "sd",
+    "art": "a06"
+  },
+  "alli_idle": {
+    "ko": "알리도 기지개 켜요!|알림들, 잠든 거예요?|알리도 살짝 쉬어요!",
+    "en": "Alli's having a stretch!|Are the alerts asleep?|Alli's taking a little break!",
+    "scene": "sd",
+    "art": "c01"
+  },
+  "pt_cta": {
+    "ko": "여기 톡 눌러 봐요!|이 버튼을 눌러 봐요!",
+    "en": "Try a little tap here!|Try this button!",
+    "scene": "sd",
+    "art": "a02"
+  },
+  "pt_deck": {
+    "ko": "덱을 열어 볼까요?|덱에서 카드를 골라요!",
+    "en": "Want to open the deck?|Pick a card in the deck!",
+    "scene": "sd",
+    "art": "a03"
+  },
+  "pt_fever": {
+    "ko": "번개를 톡 눌러 봐요!|번개로 피버를 켜요!",
+    "en": "Give the bolt a little tap!|Tap the bolt to start Fever!",
+    "scene": "sd",
+    "art": "a02"
+  },
+  "pt_inbox": {
+    "ko": "선물은 여기 모여요!|여기서 선물을 받아요!",
+    "en": "The gifts gather here!|Pick up your gifts here!",
+    "scene": "sd",
+    "art": "a03"
+  },
+  "alli_world_greet": {
+    "ko": "안녕, 알리예요!|띵동, 알리가 왔어요!",
+    "en": "Hi, I'm Alli!|Ding-dong, Alli's here!",
+    "scene": "full",
+    "art": "f11"
+  },
+  "alli_world_home": {
+    "ko": "알리는 폰 속에 살아요.|여긴 알리네 집이에요!",
+    "en": "Alli lives in this phone.|This phone is Alli's home!",
+    "scene": "full",
+    "art": "f12"
+  },
+  "alli_world_pile": {
+    "ko": "히익, 알림이 쌓였어요!|알림이 와르르 왔어요!",
+    "en": "Eep, the alerts piled up!|Here come all the alerts!",
+    "scene": "full",
+    "art": "f31"
+  },
+  "alli_world_team": {
+    "ko": "알리랑 같이 치워요!|알리랑 정리해 볼까요?",
+    "en": "Let's tidy up together!|Want to tidy up with Alli?",
+    "scene": "full",
+    "art": "f44"
+  },
+  "alli_tutorial_swipe": {
+    "ko": "알림을 밀어 볼까요?|이 줄을 쓱 밀어 봐요!",
+    "en": "Want to swipe an alert?|Give this row a swipe!",
+    "scene": "full",
+    "art": "f15"
+  },
+  "alli_tutorial_chain": {
+    "ko": "같은 앱을 붙여 봐요!|같은 앱끼리 모아 봐요!",
+    "en": "Bring matching apps together!|Let's match those alerts!",
+    "scene": "full",
+    "art": "f13"
+  },
+  "alli_tutorial_goal": {
+    "ko": "다음 앱을 찾아봐요!|어떤 앱이 기다릴까요?",
+    "en": "Let's find the next app!|What app is waiting for us?",
+    "scene": "full",
+    "art": "f14"
+  },
+  "alli_tutorial_buy": {
+    "ko": "상점에서 앱을 골라요!|이 앱을 데려올까요?",
+    "en": "Pick an app from the shop!|Want to bring this app home?",
+    "scene": "full",
+    "art": "f12"
+  },
+  "alli_tutorial_upgrade": {
+    "ko": "앱을 키워 볼까요?|앱을 더 튼튼하게 해요!",
+    "en": "Want to grow the app?|Let's make the app stronger!",
+    "scene": "full",
+    "art": "f24"
+  },
+  "alli_tutorial_offline": {
+    "ko": "쉬는 동안에도 모여요!|자리를 비워도 모여요!",
+    "en": "It adds up while we rest!|It adds up while you're away!",
+    "scene": "full",
+    "art": "f45"
+  },
+  "alli_tutorial_done": {
+    "ko": "이제 같이 치워요!|헤헤, 알리랑 가 봐요!",
+    "en": "Now let's tidy up together!|Hehe, let's go with Alli!",
+    "scene": "full",
+    "art": "f26"
+  },
+  "alli_unlock_shop": {
+    "ko": "앱 상점이 열렸어요!|새 앱을 구경해 볼까요?",
+    "en": "The app shop is open!|Want to peek at the new apps?",
+    "scene": "full",
+    "art": "f14"
+  },
+  "alli_unlock_upgrade": {
+    "ko": "이제 앱을 키울 수 있어요!|앱을 튼튼하게 키워요!",
+    "en": "Now we can build up our apps!|Let's make our apps stronger!",
+    "scene": "full",
+    "art": "f24"
+  },
+  "alli_unlock_deck": {
+    "ko": "덱에 넣을 앱을 골라요!|덱에 누굴 넣어 볼까요?",
+    "en": "Pick apps to put in your deck!|Who should go in the deck?",
+    "scene": "full",
+    "art": "f12"
+  },
+  "alli_unlock_synergy": {
+    "ko": "같은 팀이면 더 세져요!|끼리끼리 힘을 모아요!",
+    "en": "Matching apps team up!|They get stronger together!",
+    "scene": "full",
+    "art": "f22"
+  },
+  "alli_unlock_battery": {
+    "ko": "밀면 배터리를 써요!|배터리가 다시 차올라요!",
+    "en": "Swiping uses battery power!|Your battery fills back up!",
+    "scene": "full",
+    "art": "f41"
+  },
+  "alli_unlock_power_bank": {
+    "ko": "보조배터리로 채워요!|배터리를 더 챙겨요!",
+    "en": "Use a power bank to recharge!|Let's pack some spare power!",
+    "scene": "full",
+    "art": "f12"
+  },
+  "alli_unlock_fever": {
+    "ko": "번개로 피버를 켜요!|피버 땐 더 신나요!",
+    "en": "Tap the bolt to start Fever!|Fever makes things extra fun!",
+    "scene": "full",
+    "art": "f21"
+  },
+  "alli_unlock_event_cards": {
+    "ko": "이벤트 카드를 끼워요!|카드로 판을 바꿔 봐요!",
+    "en": "Let's slot in an event card!|Try a card to shake things up!",
+    "scene": "full",
+    "art": "f12"
+  },
+  "alli_unlock_assists": {
+    "ko": "알림창도 더 키워요!|알림창을 손봐요!",
+    "en": "We can upgrade the shade too!|Let's give the shade a boost!",
+    "scene": "full",
+    "art": "f14"
+  },
+  "alli_unlock_pro": {
+    "ko": "앱이 프로가 돼요!|프로 앱을 만나 봐요!",
+    "en": "Apps can go Pro now!|Let's meet the Pro apps!",
+    "scene": "full",
+    "art": "f23"
+  },
+  "alli_unlock_game_apps": {
+    "ko": "게임 앱이 놀러 왔어요!|게임 앱도 함께 놀아요!",
+    "en": "Game apps came out to play!|Game apps can play along too!",
+    "scene": "full",
+    "art": "f25"
+  },
+  "alli_unlock_inbox": {
+    "ko": "선물함을 열어 볼까요?|받을 게 여기 모여요!",
+    "en": "Want to open the gift box?|Your goodies gather here!",
+    "scene": "full",
+    "art": "f14"
+  },
+  "alli_unlock_book": {
+    "ko": "도감에 앱이 모여요!|도감에 새 친구가 와요!",
+    "en": "Your apps fill up the book!|New friends fill up the book!",
+    "scene": "full",
+    "art": "f12"
+  },
+  "alli_unlock_attendance": {
+    "ko": "출석 선물을 받아요!|출석표에 도장을 찍어요!",
+    "en": "Let's get the check-in gift!|Let's stamp the check-in card!",
+    "scene": "full",
+    "art": "f11"
+  },
+  "alli_unlock_missions": {
+    "ko": "오늘 할 일을 볼까요?|미션을 골라 볼까요?",
+    "en": "Want to see today's tasks?|Want to pick a mission?",
+    "scene": "full",
+    "art": "f13"
+  },
+  "alli_unlock_achievements": {
+    "ko": "업적이 쌓여요!|칭호도 얻을 수 있어요!",
+    "en": "Achievements pile up!|You can earn titles too!",
+    "scene": "full",
+    "art": "f23"
+  },
+  "alli_unlock_daily_challenge": {
+    "ko": "도전 전용 판이 열려요!|도전 판에서 놀아 봐요!",
+    "en": "There's a special challenge!|Let's play the challenge board!",
+    "scene": "full",
+    "art": "f16"
+  },
+  "alli_unlock_leaderboard": {
+    "ko": "순위표에서 기록을 봐요!|다른 기록도 볼까요?",
+    "en": "See scores on the leaderboard!|Want to peek at other scores?",
+    "scene": "full",
+    "art": "f22"
+  },
+  "alli_unlock_cosmetics": {
+    "ko": "조각으로 꾸밀 수 있어요!|조각으로 옷을 바꿔요!",
+    "en": "Trade pieces for new looks!|Swap pieces for something cute!",
+    "scene": "full",
+    "art": "f25"
+  },
+  "alli_unlock_spam_filter": {
+    "ko": "스팸 필터를 써 봐요!|스팸을 걸러 볼까요?",
+    "en": "Try out the spam filter!|Want to filter out spam?",
+    "scene": "full",
+    "art": "f16"
+  },
+  "alli_unlock_interrupt_block": {
+    "ko": "방해 차단을 써 봐요!|끼어들 틈을 막아요!",
+    "en": "Try blocking interruptions!|Let's stop those interruptions!",
+    "scene": "full",
+    "art": "f44"
+  },
+  "alli_unlock_dnd": {
+    "ko": "방해 금지로 쉬어 봐요!|방해 금지를 켜 볼까요?",
+    "en": "Try a Do Not Disturb break!|Want to try Do Not Disturb?",
+    "scene": "full",
+    "art": "f43"
+  },
+  "alli_unlock_growth": {
+    "ko": "성장 목표가 생겼어요!|다음 목표를 볼까요?",
+    "en": "More growth goals popped up!|Want to see the next goal?",
+    "scene": "full",
+    "art": "f24"
+  },
+  "alli_unlock_reset": {
+    "ko": "공장 초기화가 열렸어요!|초기화를 살펴볼까요?",
+    "en": "Factory reset is available!|Want to look at factory reset?",
+    "scene": "full",
+    "art": "f41"
+  },
+  "alli_unlock_cloud": {
+    "ko": "동기화가 열렸어요!|클라우드를 볼까요?",
+    "en": "Cloud sync is open!|Shall we look at the cloud?",
+    "scene": "full",
+    "art": "f12"
+  },
+  "alli_unlock_backup_shop": {
+    "ko": "백업 상점이 열렸어요!|백업 파일로 강화해요!",
+    "en": "The backup shop is open!|Upgrade with your backup files!",
+    "scene": "full",
+    "art": "f14"
+  },
+  "alli_unlock_cloud_shop": {
+    "ko": "클라우드 상점이 열렸어요!|구름 상점을 구경해요!",
+    "en": "The cloud shop is open!|Let's peek in the cloud shop!",
+    "scene": "full",
+    "art": "f14"
+  },
+  "alli_unlock_premium": {
+    "ko": "앱의 별을 살펴봐요!|앱에 별을 달 수 있어요!",
+    "en": "Let's look at those app stars!|Apps can wear stars now!",
+    "scene": "full",
+    "art": "f22"
+  },
+  "alli_unlock_ads": {
+    "ko": "광고 보상도 볼 수 있어요.|광고 보상을 살펴볼까요?",
+    "en": "Ad rewards are here too.|Want to see the ad rewards?",
+    "scene": "full",
+    "art": "f14"
+  },
+  "alli_unlock_data_shop": {
+    "ko": "데이터 상점을 둘러봐요!|데이터가 뭔지 볼까요?",
+    "en": "Let's look in the data shop!|Want to see what Data does?",
+    "scene": "full",
+    "art": "f12"
+  },
+  "alli_unlock_pass": {
+    "ko": "패스 혜택을 볼 수 있어요.|어떤 패스가 있는지 봐요!",
+    "en": "You can view pass perks here.|Let's see which passes are here!",
+    "scene": "full",
+    "art": "f12"
+  },
+  "alli_milestone_25": {
+    "ko": "우와, 여기까지 왔어요!|알리가 박수 쳐요!",
+    "en": "Wow, look how far we got!|Alli's clapping for you!",
+    "scene": "full",
+    "art": "f21"
+  },
+  "alli_milestone_50": {
+    "ko": "알림 산을 넘었어요!|헤헤, 많이 자랐어요!",
+    "en": "We climbed the alert pile!|Hehe, look how much we grew!",
+    "scene": "full",
+    "art": "f21"
+  },
+  "alli_milestone_75": {
+    "ko": "우리 발자국이 길어요!|알리랑 손바닥 짝 해요!|저 멀리까지 왔어요!",
+    "en": "Look at the trail we made!|High-five Alli!|We made it all the way here!",
+    "scene": "full",
+    "art": "f21"
+  },
+  "alli_first_reset": {
+    "ko": "백업으로 새로 시작해요!|파일을 챙겨 출발해요!",
+    "en": "Let's restart with our backups!|Let's take our backups along!",
+    "scene": "full",
+    "art": "f44"
+  },
+  "alli_first_sync": {
+    "ko": "동기화가 끝났어요!|구름에 닿았어요!",
+    "en": "Cloud sync is done!|We reached the cloud!",
+    "scene": "full",
+    "art": "f22"
+  },
+  "alli_season_start": {
+    "ko": "새 시즌이 열렸어요!|새 꾸미기를 구경해요!",
+    "en": "A new season is here!|Let's peek at the new looks!",
+    "scene": "full",
+    "art": "f25"
+  },
+  "alli_event_start": {
+    "ko": "이벤트가 열렸어요!|오늘은 새 놀이가 있어요!",
+    "en": "The event is open!|There's a new way to play!",
+    "scene": "full",
+    "art": "f21"
+  },
+  "alli_purchase_thanks": {
+    "ko": "와아, 정말 고마워요!|골라 줘서 고마워요!",
+    "en": "Aww, thank you!|Thanks for picking that!",
+    "scene": "full",
+    "art": "f23"
+  },
+  "alli_first_down": {
+    "ko": "앗, 앱이 잠깐 멈췄어요!|화면의 버튼을 눌러 봐요!",
+    "en": "Oops, the app froze!|Try the button on the screen!",
+    "scene": "full",
+    "art": "f36"
+  }
+}
