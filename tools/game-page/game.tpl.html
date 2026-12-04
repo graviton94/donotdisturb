@@ -1069,6 +1069,44 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #ret .ret-sum{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}#ret .ret-sum span{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:12px;background:rgba(127,127,127,.14);font:700 12px/1.2 var(--font)}#ret .ret-sum img{width:18px;height:18px;object-fit:contain}#ret .ret-sum .new{background:rgba(52,199,89,.18);color:#1E9E4A}#ret .ret-sum .end{background:rgba(255,59,48,.12);color:#D81E2A}
 /* Alli: one fixed size. Lower-right zone above the dock (lower-left only when the right one would cover a guided target):
    SD bust, then the talk box right under it hiding the cut edge. Slides in from its own side with a bounce, slides back out */
+/* level-up v3 (persona.md): one screen for a level that opens something or every fifth level; SD Alli behind the button */
+#l3{position:fixed;inset:0;z-index:97;overflow:hidden;color:#fff;backdrop-filter:blur(14px) saturate(.8);background:linear-gradient(180deg,#0E1230e6 0,#1A1546f0 60%,#120E2Ef5 100%)}
+#l3[hidden]{display:none}
+#l3 .l3-bl{position:absolute;left:50%;top:calc(var(--st,0px) + 200px);width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,#FFD27A55,#FFB0402a 45%,transparent 72%)}
+#l3 .l3-rg{position:absolute;left:50%;top:calc(var(--st,0px) + 200px);width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:1.5px solid #FFE3A833;box-shadow:0 0 0 22px #FFE3A80a,0 0 0 46px #FFE3A806}
+#l3 .l3-top{position:absolute;left:0;right:0;top:calc(var(--st,0px) + 72px);text-align:center}
+#l3 .l3-ey{display:flex;align-items:center;justify-content:center;gap:12px;font:800 13px sans-serif;letter-spacing:.42em;color:#FFE3A8;padding-left:.42em}
+#l3 .l3-ey::before,#l3 .l3-ey::after{content:"";width:38px;height:1px;background:linear-gradient(90deg,transparent,#FFE3A8)}#l3 .l3-ey::after{transform:scaleX(-1)}
+#l3 .l3-gh{margin-top:8px;font:800 34px/1 sans-serif;color:#fff;opacity:.16}
+#l3 .l3-nm{font:900 148px/1 sans-serif;letter-spacing:-.04em;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px #FFB54088)}
+#l3 .l3-lb{margin-top:6px;font:700 13.5px sans-serif;color:#C9C3EE}#l3 .l3-lb b{color:#fff}
+#l3 .l3-mid{position:absolute;left:20px;right:20px;top:calc(var(--st,0px) + 340px);bottom:calc(var(--sb,0px) + 250px);overflow:auto}
+#l3 .l3-sec{display:flex;justify-content:space-between;margin:0 4px 10px;font:800 12px sans-serif;letter-spacing:.14em;color:#9E97D0}
+#l3 .l3-ls{display:flex;flex-direction:column;gap:10px}
+#l3 .l3-it{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:18px;background:linear-gradient(#ffffff16,#ffffff0b);box-shadow:inset 0 0 0 1px #ffffff1c;text-align:left}
+#l3 .l3-it>i{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;background:#FFD98A1c;box-shadow:inset 0 0 0 1px #FFD98A40;color:#FFD98A;overflow:hidden}
+#l3 .l3-it>i svg{width:22px;height:22px}#l3 .l3-it>i .ico,#l3 .l3-it>i img{width:42px;height:42px}
+#l3 .l3-it b{display:block;font:800 15.5px sans-serif}#l3 .l3-it small{display:block;margin-top:2px;font:500 12.5px/1.35 sans-serif;color:#B9B4DE}
+#l3 .l3-it em{margin-left:auto;font:800 10.5px sans-serif;font-style:normal;letter-spacing:.12em;color:#FFD98A}
+#l3 .l3-fan{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 70px);width:330px;height:330px;margin-left:-165px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#FFE3A833 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent 72%)}
+#l3 .l3-cf{position:absolute;border-radius:2px}
+#l3 .l3-al{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 62px);width:200px;height:200px;margin-left:-100px;object-fit:contain;z-index:1;filter:drop-shadow(0 8px 14px #0008)}
+#l3 .l3-ok{position:absolute;left:20px;right:20px;bottom:calc(var(--sb,0px) + 44px);height:58px;border:0;border-radius:18px;z-index:2;font:800 17px sans-serif;color:#2E1C00;background:linear-gradient(#FFE08A,#FFC24A);box-shadow:0 10px 30px #FFB54044,inset 0 1px 0 #fff8}
+/* Alli's normal-proportion scenes (alliScenes): the board stops, she stands over a wide talk box (persona.md) */
+#vn{position:fixed;inset:0;z-index:96;pointer-events:auto}
+#vn[hidden]{display:none}
+#vn::before{content:'';position:absolute;inset:0;background:rgba(10,12,28,.58);backdrop-filter:blur(3px)}
+#vn .vn-ch{position:absolute;bottom:calc(var(--sb,0px) + 96px);height:64%;max-width:none;filter:drop-shadow(0 10px 24px #0007);pointer-events:none}
+#vn .vn-ch.r{right:-24px}#vn .vn-ch.l{left:-24px}#vn .vn-ch.c{left:50%;transform:translateX(-50%)}
+#vn .vn-box{position:absolute;left:12px;right:12px;bottom:calc(var(--sb,0px) + 22px);min-height:128px;padding:24px 20px 26px;background:#FFFDF8;border:3px solid #2A1E14;border-radius:20px;box-shadow:0 10px 28px #0007;text-align:left}
+#vn .vn-nm{position:absolute;top:-17px;left:20px;padding:4px 16px;border-radius:12px;background:#3A7BFF;color:#fff;font:800 15px/1.4 sans-serif}
+#vn .vn-box.r .vn-nm{left:auto;right:20px}
+#vn .vn-tx{color:#2A1E14;font:700 18px/1.5 sans-serif;min-height:54px}
+#vn .vn-nx{position:absolute;right:18px;bottom:12px;width:0;height:0;border:8px solid transparent;border-top:10px solid #3A7BFF;border-bottom:0;opacity:0}
+#vn .vn-box.more .vn-nx{opacity:1;animation:vnblink 1s steps(2) infinite}
+@keyframes vnblink{50%{opacity:.2}}
+#vn .vn-pg{position:absolute;left:20px;bottom:10px;color:#9A8F80;font:700 12px sans-serif}
+#vn .vn-skip{position:absolute;top:calc(var(--st,0px) + 58px);right:14px;padding:6px 14px;border:0;border-radius:14px;background:#0007;color:#fff;font:700 13px sans-serif}
 #alli{position:fixed;z-index:86;right:8px;bottom:calc(var(--sb,0px) + 86px);display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;transform:translateX(calc(100% + 40px))}
 #alli.l{right:auto;left:8px;align-items:flex-start;transform:translateX(calc(-100% - 40px))}
 #alli .ab{width:140px;height:140px;object-fit:contain;object-position:bottom;margin:0 10px;filter:drop-shadow(0 4px 8px #0004);transition:width .2s,height .2s}
@@ -1169,7 +1207,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
 <button id="stage-lv" hidden></button><button id="stage-energy" hidden></button><button id="stage-speed" hidden></button>
-<button id="stage-goal" hidden></button><div id="alli" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="alli-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
+<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="vn" hidden role="dialog" aria-live="polite"><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div></div><div id="alli" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="alli-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
 <button id="ftue-next" hidden></button><div id="progress-notice" role="status"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
 <div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="coach"></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sheet-guide"></div><div class="sheet-b" id="sheet-b"></div></div>
@@ -2756,6 +2794,9 @@ let S = null;  // last engine snapshot
 const actTrace = (...a) => console.debug('fresh-act ' + a.join(' '));
 async function api(method, args = {}) {
   const o = window.Game ? JSON.parse(window.Game.call(method, JSON.stringify(args))) : await (await fetch('/api/' + method + (new URLSearchParams(args).toString() ? '?' + new URLSearchParams(args).toString() : ''))).json();
+  if (o && o.alliScenes && o.alliScenes.length) queueScenes(o.alliScenes);
+  if (o && o.levelUp) queueLevelUp(o.levelUp);
+  try { ctObserve(method, o); } catch (e) {}
   return I18N.localizeCore(o);
 }
 const coachEl = document.getElementById('coach');
@@ -2837,8 +2878,8 @@ function play(o, quiet = false) {
   const chainEnd = o.beats.find(x => x.t === 'chainEnd'), physical = o.beats.filter(x => x.t === 'burst').length;
   if (!chal && !quiet) {
     if (physical >= 3) AN.phys3++;
-    if (Math.random() < .05) track('chain', { physical, waves, k: o.chain || 0, end: chainEnd?.reason || 'none',
-      actor: 'player', mode: 'normal', profile: analyticsProfile(), sample_rate: .05 });
+    const te = o.telemetryEvent;
+    if (te) { ctSwipe(te); CT.prev = 'swipe'; }
   }
   if (o.liveEventExtraP && o.liveEventExtraP !== '0') evPop(o.liveEventExtraPShort);
   if (o.growthReserveReleased && o.growthReserveReleased !== '0') pops.push({ x: 195, y: 107, text: $t('g19_reserve_pop', o.growthReserveReleasedShort), t: 0, life: 1.4, rot: 0, size: 16 });
@@ -2889,14 +2930,10 @@ function play(o, quiet = false) {
     } else if (b.t === 'spawned') arrivals.push(b.row.id);
     else if (b.t === 'levelUp') { const lv = b.level; if (b === lastLv && !chal) {
       const hi = Math.max(lv, +localStorage.getItem('hiLv') || 0); localStorage.setItem('hiLv', String(hi));
-      track('level_up', { level: lv, highest: hi, mode: 'normal', session_id: AN.sid, foreground_elapsed_ms: foregroundElapsed() });
     }
     if (!chal) noteUnlocks(lv);
     if (b === lastLv) after(t + .1, () => {
-      showNotice($t('level_up', lv), 2, 'level'); celebrate(195, 150, 58, GOLDC); tex('laurel', 195, 158, 230, GOLDC, 1.2, { rot: 0, grow: .12, amax: .7 }); tex('stars-3', 195, 112, 130, GOLDC, 1.1, { rot: 0, grow: .2, vy: -25, amax: .85 }); if (lv % 10 === 0) { tex('step-stairs', 300, 190, 150, GOLDC, 1.3, { rot: 0, grow: .2 }); tex('rank-burst', 195, 150, 220, GOLDC, .8, { rot: 0, grow: .4 }); }
-      phone('ui.levelup', .4); setTimeout(() => alliSay('b02', 'level', { force: true }), 900);
-      const unlocks = opensAt(lv);
-      if (unlocks) showNotice(unlocks, 1, 'unlock-' + lv);
+      tex('laurel', 195, 158, 230, GOLDC, 1.2, { rot: 0, grow: .12, amax: .7 }); tex('stars-3', 195, 112, 130, GOLDC, 1.1, { rot: 0, grow: .2, vy: -25, amax: .85 });   // the card itself comes from the reply's levelUp (lvShow)
       refreshGoal(true);
     }); }
     else if (b.t === 'freeUpgrade') { const n = b.name, lv = b.level; after(t, () => say2($t('free_upgrade_to', n, lv), 150, 22)); }
@@ -4715,7 +4752,7 @@ async function renderSettings(b) {
     wipeArm = 0;
     const ok = await confirmPay($t('erase_game_data'), $t('all_progress_and_currency_will'), $t('erase_now'));
     if (!ok) { renderSettings(b); return; }
-    try { localStorage.removeItem('prefs'); } catch (e) {}
+    try { ['prefs', 'vnQ', 'vnSeen'].forEach(k => localStorage.removeItem(k)); } catch (e) {} vnQ.length = 0; vnSeen.clear();
     const st = await api('wipe'); closeAll(); P = null;
     applyState(st); wallet.v = wallet.to = wallet.shown = wallet.from = L(st.wallet); wallet.unit = splitL(wallet.v).unit;
     board.length = 0; reconcile(st); swipes = 0; toast($t('game_data_erased_starting_fresh'), 'ok');
@@ -5106,7 +5143,7 @@ async function submitSheetAction(x) {
   loadStore();
   const playId = STORE.ready ? playIdOf(x) : null;
   if (playId) {  // Play shows its own purchase sheet; the core grants inside the app (GameBridge.grant)
-    toast($t('purchase_store_opening'), 'info');
+    toast($t('purchase_store_opening'), 'info'); ctEvent('ct_purchase_view', { product: playId });
     const r = await ask('purchase', playId);
     if (r.ok) {
       await afterAct({ ok: true, state: await api('snapshot') }, null, act);
@@ -5134,7 +5171,6 @@ async function submitSheetAction(x) {
   economyAdd(o);
   if (o.ok && o.reward) track('income_reward', { metric_id: metricId(), id: act === 'claimGrowthMission' ? args.period : 'achievement', quoted_milliminutes: Math.round(o.reward.rewardMinutes * 1000), actual_milliminutes: Math.round(o.reward.actualRewardMinutes * 1000) });
   if (o.ok && !['buy','upgradeN','buyPass'].includes(act) && !REWARD_ACTS.has(act)) gainPop(x, o.reward ? '+' + P$(o.reward.rewardP, o.reward.rewardPShort) : gainOf(act, x, args));
-  if (o.ok && firstApp) track('app_first_buy', { app: args.app, tier: appTier || 0, mode: 'normal', session_id: AN.sid, foreground_elapsed_ms: foregroundElapsed() });
   if (o.ok && act === 'buyCosmetic') { const c = (P.cosmetics.items || []).find(z => z.id === args.id); if (c) setTimeout(() => cosCelebrate(c), 250); }
   if (o.ok && (act === 'buyCosmetic' || act === 'equipCosmetic')) track(act === 'buyCosmetic' ? 'cosmetic_buy' : 'cosmetic_equip', { id: args.id });
   if (o.ok && act === 'watchAd') noteAdGrant(args.slot);
@@ -5143,7 +5179,6 @@ async function submitSheetAction(x) {
   if (act === 'buyBackup' && o.ok) { bkPop = x.dataset.item; sfx.unit(); buzz([20, 30, 40]); setTimeout(() => { bkPop = null; }, 700); }
   if ((act === 'reset' || act === 'sync') && o.ok) {
     const receipt = o.prestigeReceipt || {}, got = receipt.paid || (act === 'reset' ? P.state.backupFilesNow : P.gbNow);
-    track(act, { level: P.state.level, reward_log10: lg(got), lifetime_log10: receipt.lifetimeLog10 ?? -1, active_ms: Math.round(AN.act) });
     if (L(got) > -Infinity && receipt.intervalActiveMs > 0) track('prestige_paid', { metric_id: metricId(), id: act, interval_active_ms: receipt.intervalActiveMs });
     closeAll(); armSync = false; prestigeShow(act, got, o.state);
   }
@@ -5242,13 +5277,14 @@ const lg = v => { const l = L(v); return l > -Infinity ? +l.toFixed(3) : -1; };
 function anStart(trigger) {
   Object.assign(AN, { sid: Math.random().toString(36).slice(2, 10), fgFrom: performance.now(), fg: 0, act: 0, swipes: 0, manual: 0, phys3: 0, w0: S ? lg(S.wallet) : -1, activeP: 0n, offlineP: 0n, cappedP: 0n, rankPeak: S?.maxAppRank || 0, seq: 0 });
   if (!localStorage.getItem('ft0')) localStorage.setItem('ft0', String(Date.now()));
-  track('game_session_start', { session_id: AN.sid, trigger });
+  ctEvent('game_session_start', { trigger });
   const warm = () => { if (P) return; if (busy || plate.phase !== 'idle') { setTimeout(warm, 800); return; } loadPanel().catch(() => {}); };
   setTimeout(warm, 1500);
 }
 function anCheckpoint() {
   if (!AN.sid) return; const now = performance.now(); AN.fg += now - AN.fgFrom; AN.fgFrom = now;
-  track('session_summary', { session_id: AN.sid, foreground_ms: Math.round(AN.fg), active_ms: Math.round(AN.act), swipes: AN.swipes, profile: analyticsProfile() });
+  ctEvent('session_summary', { foreground_ms: Math.round(AN.fg), active_ms: Math.round(AN.act), swipes: AN.swipes, profile: analyticsProfile(), input_ready_ms: Math.round(CT.ready) });
+  ctGap('background'); ctGate(true);
   track('economy_summary', { session_id: AN.sid, wallet_start_log10: AN.w0, wallet_end_log10: S ? lg(S.wallet) : -1, physical3: AN.phys3, manual_swipes: AN.manual, event_id: EV ? EV.id : '',
     active_p_log10: lg(AN.activeP.toString()), offline_p_log10: lg(AN.offlineP.toString()), capped_p_log10: lg(AN.cappedP.toString()) });
   if (S?.ageDays >= 84 && !chal) {
@@ -5263,6 +5299,107 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { anCheckpoint(); AN.hidAt = Date.now(); AN.lastIn = 0; }
   else if (Date.now() - AN.hidAt > 30 * 60000) anStart('resume'); else AN.fgFrom = performance.now();
 });
+// ---- closed-test telemetry (docs/balance/telemetry-events.json, closed-test-metrics.md). Every event carries the common
+// fields; the core says what really happened (telemetryEvent, levelUp, claimed, prestigeReceipt, telemetry.syncGate) and
+// the screen adds what was actually seen or tapped and the input-ready clock. Nothing here waits or changes the game.
+const CT = { cohort: 'dev', ready: 0, tickAt: performance.now(), prev: '', nextKind: '', offer: 0, offerKey: '', tapped: true, lastOk: null,
+  gapId: 0, gapFrom: 0, gapReward: 0, gapAction: 0, gapRewardOnly: 0, gapSent: 0, shown: new Set(), gate: null,
+  win: +localStorage.getItem('ct_win') || 0, winDone: !!localStorage.getItem('ct_win_done') };
+api('info').then(i => { CT.cohort = i.cohort || (i.version && i.version !== 'dev' ? 'v' + i.version : 'dev'); }).catch(() => {});
+function ctCommon() {
+  const st = CT.cur || S, t = st && st.telemetry || {}, c = { ct_version: 1, ct_cohort: CT.cohort, session_id: AN.sid, foreground_elapsed_ms: foregroundElapsed(),
+    level: st ? st.level : 0, energy: st ? st.energy : 0, mode: chal ? 'challenge' : 'normal', input_ready_elapsed_ms: Math.round(CT.ready) };
+  if (t.walletLog10 > 0) c.wallet_log10 = +(+t.walletLog10).toFixed(3);
+  if (CT.prev) c.prev_action = CT.prev;
+  if (CT.nextKind) c.next_kind = CT.nextKind;
+  return c;
+}
+function ctEvent(name, fields = {}) {
+  const f = { ...ctCommon(), ...fields };
+  for (const k in f) if (f[k] == null || Number.isNaN(f[k])) delete f[k];
+  track(name, f);
+}
+const ctLog = v => v > 0 ? +(+v).toFixed(3) : undefined;   // log10 fields are left out at zero
+// the input-ready clock runs while the board can be played or a sheet browsed; it stands still in the background,
+// while the board animates a swipe, and while a forced dialogue (Alli's scene) holds the screen
+function ctReadyNow() { return started && !document.hidden && !vnPaused && !boardBusy && FT.step >= 0; }
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(2000, now - CT.tickAt); CT.tickAt = now;
+  if (!ctReadyNow() || chal) return;
+  CT.ready += dt;
+  const reward = inboxCount() > 0, action = !$('next-cta').hidden && CT.nextKind && CT.nextKind !== 'claim';
+  if (reward) CT.gapReward += dt; if (action) CT.gapAction += dt; if (reward && !action) CT.gapRewardOnly += dt;
+  if (+localStorage.getItem('ct_first') && !CT.winDone) {   // the first 10 minutes from the install's first swipe
+    CT.win += dt; if (Math.round(CT.win / 5000) !== Math.round((CT.win - dt) / 5000)) localStorage.setItem('ct_win', String(Math.round(CT.win)));
+    if (CT.win >= 600000) { CT.winDone = true; localStorage.setItem('ct_win_done', '1'); ctGap('window_end'); anCheckpoint(); }
+  }
+}, 500);
+// a real step forward (buy, paid upgrade, PRO/card/assist, fever, level from a swipe, reset, sync) closes the idle gap
+function ctProgress() { ctGap('progress'); CT.gapFrom = CT.ready; CT.gapReward = CT.gapAction = CT.gapRewardOnly = 0; CT.gapSent = 0; }
+function ctGap(why) {
+  const gap = CT.ready - CT.gapFrom; if (gap <= 60000 || !AN.sid) return;
+  if (why !== 'progress' && gap - CT.gapSent < 1000) return;
+  if (!CT.gapSent) CT.gapId++;
+  CT.gapSent = gap;
+  ctEvent('ct_idle_gap', { gap_ms: Math.round(gap), gap_id: CT.gapId, has_reward: CT.gapReward > 0 && CT.gapAction === 0 ? 1 : 0, with_action_ms: Math.round(CT.gapAction), ended_by: why, reward_only_ms: Math.round(CT.gapRewardOnly) });
+}
+function ctSwipe(te) {
+  if (te.firstSwipe) { if (!localStorage.getItem('ct_first')) localStorage.setItem('ct_first', String(Date.now())); ctEvent('first_swipe', { is_install_first: 1 }); }
+  if (te.physical > 0) { const rate = +localStorage.getItem('ct_first') && !CT.winDone ? 1 : .05;
+    if (Math.random() < rate) ctEvent('chain', { physical: te.physical, k: te.k, waves: te.waves || 0, end: te.end || 'none', sample_rate: rate }); }
+}
+function ctOffer(a) {   // the visible next-action button: a new target is a new offer; only the income number changing is not
+  CT.nextKind = a.kind; const key = a.kind + ':' + (a.app || a.sheet || '');
+  if (key === CT.offerKey || !AN.sid) return;
+  CT.offerKey = key; CT.offer++; CT.tapped = false;
+  ctEvent('ct_next_action_shown', { offer_id: CT.offer, next_id: a.app || a.sheet || a.kind, has_parallel_reward: a.kind !== 'claim' && inboxCount() > 0 ? 1 : 0 });
+}
+function ctTap(result) { if (CT.tapped || !CT.offer) return; CT.tapped = true; ctEvent('ct_next_action_tapped', { offer_id: CT.offer, result }); }
+function ctGate(final) {   // the sync gate: after a reset, whenever its blocked set changes, and the last one per visit
+  const g = S && S.telemetry && S.telemetry.syncGate, t = S && S.telemetry; if (!g || chal) return;
+  const gate = (g.blocked || []).join(',');
+  if (!final && gate === CT.gate) return;
+  if (final && CT.gate === null) return;
+  CT.gate = gate;
+  ctEvent('ct_sync_gate', { sync_no: t.syncCount, resets: t.resets, age_ms: g.cycleAgeMs, active_ms: t.cycleActiveMs, gate, level_delta: g.levelDelta, yield_delta: g.yieldDeltaPermille });
+}
+function ctReward(id, cls, n) {
+  const [kind, rid] = String(id).includes(':') ? String(id).split(/:(.*)/) : [id, id];
+  return { reward_id: rid, reward_kind: kind, progress_class: cls || 'reward', offer_n: n || undefined };
+}
+function ctObserve(method, o) {
+  if (!o || chal || typeof o !== 'object') return;
+  CT.cur = o.state && o.state.level != null ? o.state : o.level != null ? o : null;
+  try { ctObserve2(method, o); } finally { CT.cur = null; }
+}
+function ctObserve2(method, o) {
+  const st = o.state && o.state.telemetry ? o.state : o.telemetry ? o : null;
+  if (st && S && st !== S) S.telemetry = st.telemetry;
+  const te = o.telemetryEvent, kind = te && te.kind;
+  if (method === 'upgradeN' || method === 'upgrade' || method === 'buy') CT.lastOk = !!o.ok;
+  if (method === 'fever') CT.lastOk = !!o.ok;
+  if (o.levelUp) { ctEvent('level_up', { from_level: o.levelUp.from, highest: o.levelUp.to, source: o.levelUp.source });
+    if (o.levelUp.source === 'swipe') ctProgress(); }
+  if (kind === 'app_buy') { CT.prev = 'app_buy'; ctEvent('ct_app_buy', { app: te.id, tier: te.tier });
+    if (te.firstAppBuy) ctEvent('app_first_buy', { app: te.id, tier: te.tier }); ctProgress(); }
+  else if (kind === 'upgrade_buy' && te.n > 0) { CT.prev = 'upgrade_buy'; ctEvent('ct_upgrade_buy', { app: te.id, n: te.n }); ctProgress(); }
+  else if (kind === 'pro_buy' || kind === 'card_buy' || kind === 'assist_buy') { CT.prev = kind; ctEvent('ct_progress_buy', { purchase_kind: kind, id: te.id }); ctProgress(); }
+  else if (kind === 'fever_start') { CT.prev = 'fever_start'; ctEvent('ct_fever_start', { duration_ms: te.durationMs, mult_permille: te.multPermille }); ctProgress(); }
+  else if (kind === 'reward_claimed') { CT.prev = 'reward_claimed'; ctEvent('ct_reward_claimed', ctReward(te.id, te.progressClass, te.id === 'opening' ? te.pieces : 0)); }
+  else if (kind === 'reset' || kind === 'sync') {
+    const r = o.prestigeReceipt || {}; CT.prev = kind;
+    ctEvent(kind, kind === 'reset' ? { active_ms: r.intervalActiveMs, resets: te.resets, files_log10: ctLog(r.paidLog10), lifetime_log10: ctLog(r.lifetimeLog10) }
+      : { active_ms: r.intervalActiveMs, interval_ms: r.intervalMs, sync_no: te.syncCount, gb_log10: ctLog(r.paidLog10), lifetime_log10: ctLog(r.lifetimeLog10) });
+    ctProgress(); CT.gate = null;
+  }
+  if (Array.isArray(o.claimed)) { for (const c of o.claimed) ctEvent('ct_reward_claimed', ctReward(c.id || c.kind, c.progressClass, c.kind === 'opening' ? c.remaining : 0)); if (o.claimed.length) CT.prev = 'reward_claimed'; }
+  const cl = o.claimables || (o.state && o.state.claimables);
+  if (Array.isArray(cl) && started && !$('dock').hidden) for (const c of cl) {   // a count or card the player can see and take
+    const id = c.id || c.kind; if (CT.shown.has(id)) continue; CT.shown.add(id);
+    ctEvent('ct_reward_shown', ctReward(id, c.progressClass, c.kind === 'opening' ? c.remaining : 0));
+  }
+  if (S && S.telemetry) ctGate(false);
+}
 const track = (name, params = {}) => { try { if (window.Game && window.Game.log) window.Game.log(name, JSON.stringify(params)); else (window.__trk || (window.__trk = [])).push([name, params]); } catch (e) {} };  // browser: kept for QA
 let lastAdId = '';
 function fakeAd(slot = '') {
@@ -6250,6 +6387,115 @@ function alliOffer(force) {   // say the next best action with a one-tap button
   else if (alliState !== 'on') alliRest();
   return ok;
 }
+// ---- level-up v3: the reply's levelUp (any source) is merged until the board is free, then shown once
+let lvPend = null;
+function queueLevelUp(u) {
+  if (chal || !u) return;
+  if (!lvPend) lvPend = { from: u.from, to: u.to, unlocks: [] }; else lvPend.to = Math.max(lvPend.to, u.to);
+  for (const x of u.unlocks || []) if (!lvPend.unlocks.some(y => y.kind === x.kind && y.id === x.id)) lvPend.unlocks.push(x);
+  if (!vnPump) vnPump = setInterval(vnTry, 700);
+}
+function lvIcon(u) {
+  if (u.kind === 'app' || u.kind === 'pro') return ico(u.id);
+  const k = String(u.icon || '').replace(/^\w+:/, '');
+  return svg(ICONP[u.kind === 'card' ? 'deck' : u.kind === 'assist' ? 'board' : k] || ICONP.up);
+}
+function lvShow() {
+  const u = lvPend; lvPend = null; const el = $('l3');
+  const big = u.unlocks.length > 0 || Math.floor(u.to / 5) > Math.floor(u.from / 5);
+  if (!big) { showNotice($t('level_up', u.to), 2, 'level'); celebrate(195, 150, 58, GOLDC); phone('ui.levelup', .4); refreshGoal(true); return; }
+  const star = '<svg viewBox="0 0 24 24" fill="#FFE7B0"><path d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z"/></svg>';
+  const sp = [[70, 150, 16, .9], [312, 132, 12, .7], [92, 270, 10, .5], [300, 262, 18, .85], [44, 212, 8, .4], [338, 205, 9, .45]].map(([x, y, z, o]) => `<i style="position:absolute;left:${x / 3.9}%;top:calc(var(--st,0px) + ${y}px);width:${z}px;height:${z}px;opacity:${o}">${star}</i>`).join('');
+  const conf = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283 - 1.57, r = 110 + (i * 37) % 60, x = Math.cos(a) * r, y = Math.sin(a) * r * .8;
+    return y < 75 ? `<i class="l3-cf" style="left:calc(50% + ${x.toFixed(0)}px);bottom:calc(var(--sb,0px) + ${(175 - y).toFixed(0)}px);width:${i % 3 ? 7 : 5}px;height:${i % 3 ? 12 : 5}px;background:${['#FFD34D', '#FF7AA8', '#7CE0FF', '#FFFFFF', '#9CFF8A', '#FF9A5A'][i % 6]};transform:rotate(${i * 47}deg)"></i>` : ''; }).join('');
+  const items = u.unlocks.slice(0, 6).map(x => `<div class="l3-it"><i>${lvIcon(x)}</i><div><b>${$t(x.nameKey)}</b><small>${$t(x.descKey)}</small></div><em>NEW</em></div>`).join('')
+    + (u.unlocks.length > 6 ? `<div class="l3-lb" style="text-align:center">+${u.unlocks.length - 6}</div>` : '');
+  el.innerHTML = `<div class="l3-bl"></div><div class="l3-rg"></div>${sp}<div class="l3-top"><div class="l3-ey">LEVEL UP</div><div class="l3-gh">${u.from}</div><div class="l3-nm">${u.to}</div>
+    <div class="l3-lb">${$t('lv3_reached', u.to)}</div></div>
+    <div class="l3-mid">${u.unlocks.length ? `<div class="l3-sec"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div><div class="l3-ls">${items}</div>` : ''}</div>
+    <div class="l3-fan"></div>${conf}<img class="l3-al" src="img/ui/mascot/b02.webp" alt=""><button class="l3-ok">${$t('lv3_ok')}</button>`;
+  el.hidden = false; vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
+  try { fanfare(.8); } catch (_) {}
+  if (!reduce) {
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+    el.querySelector('.l3-nm').animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 520, delay: 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    el.querySelector('.l3-al').animate([{ transform: 'translateY(90px)' }, { transform: 'translateY(-14px) scale(.95,1.08)', offset: .6 }, { transform: 'none' }], { duration: 560, delay: 380, easing: 'ease-out', fill: 'backwards' });
+    el.querySelectorAll('.l3-cf').forEach((c, i) => c.animate([{ transform: c.style.transform + ' translateY(60px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: c.style.transform + ' translateY(-30px)', opacity: 0 }], { duration: 1400 + i * 40, delay: 450 + i * 25, iterations: 2 }));
+    el.querySelectorAll('.l3-it').forEach((c, i) => c.animate([{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 500 + i * 90, fill: 'backwards' }));
+  }
+  el.querySelector('.l3-ok').onclick = () => { sfx.snap(); buzz(8); el.hidden = true; el.innerHTML = ''; vnPause(false); vnHoldUntil = performance.now() + 500; refreshGoal(true); };
+}
+// ---- Alli's normal-proportion scenes (docs/balance/alli-scene-triggers.md §1). The host has already saved the reply that
+// carried them, so a scene shown once never comes back after a restart. Queue in the order received, one id once,
+// never in a challenge, and only when nothing else is up (the level-up card and other popups close first).
+const ALLI_F = {"world_greet":"f11","world_home":"f12","world_pile":"f31","world_team":"f44","tutorial_swipe":"f15","tutorial_chain":"f13","tutorial_goal":"f14","tutorial_buy":"f12","tutorial_upgrade":"f24","tutorial_offline":"f45","tutorial_done":"f26","unlock_shop":"f14","unlock_upgrade":"f24","unlock_deck":"f12","unlock_synergy":"f22","unlock_battery":"f41","unlock_power_bank":"f12","unlock_fever":"f21","unlock_event_cards":"f12","unlock_assists":"f14","unlock_pro":"f23","unlock_game_apps":"f25","unlock_inbox":"f14","unlock_book":"f12","unlock_attendance":"f11","unlock_missions":"f13","unlock_achievements":"f23","unlock_daily_challenge":"f16","unlock_leaderboard":"f22","unlock_cosmetics":"f25","unlock_spam_filter":"f16","unlock_interrupt_block":"f44","unlock_dnd":"f43","unlock_growth":"f24","unlock_reset":"f41","unlock_cloud":"f12","unlock_backup_shop":"f14","unlock_cloud_shop":"f14","unlock_premium":"f22","unlock_ads":"f14","unlock_data_shop":"f12","unlock_pass":"f12","milestone_25":"f21","milestone_50":"f21","milestone_75":"f21","first_reset":"f44","first_sync":"f22","season_start":"f43","event_start":"f43","purchase_thanks":"f23","first_down":"f36"};
+const ALLI_F_SIDE = { f11: 'r', f26: 'r', f34: 'r', f35: 'r', f14: 'l', f32: 'l', f46: 'l' };   // the rest stand in the middle
+const vnSeen = new Set(JSON.parse(localStorage.getItem('vnSeen') || '[]'));
+let vnPaused = false;   // while true the input-ready clock (telemetry) stands still: the board is behind a forced dialogue
+function vnPause(on) { vnPaused = on; }
+// scenes received but not yet shown are kept on the device too: the core has already marked them as delivered
+const vnQ = JSON.parse(localStorage.getItem('vnQ') || '[]'); let vnCur = null, vnTyping = 0, vnPump = 0, vnHoldUntil = 0;
+function queueScenes(list) {
+  for (const sc of list || []) {
+    const key = String(sc.key || '').replace(/^alli_/, '');
+    if (!ALLI_F[key] || vnSeen.has(sc.id) || vnQ.some(q => q.id === sc.id) || vnCur?.id === sc.id) continue;
+    // the first-run guide already walks these steps on the board; the core signal is only its receipt
+    if (key.startsWith('tutorial_') && key !== 'tutorial_done') { vnMark(sc.id); continue; }
+    vnQ.push({ id: sc.id, key });
+  }
+  vnKeep();
+  if (vnQ.length && !vnPump) vnPump = setInterval(vnTry, 700);
+}
+function vnKeep() { localStorage.setItem('vnQ', JSON.stringify(vnQ)); }
+function vnMark(id) { vnSeen.add(id); localStorage.setItem('vnSeen', JSON.stringify([...vnSeen].slice(-120))); }
+const VN_OFF = /[?&]novn\b/.test(location.search);   // QA: older screen tests keep the scenes queued
+function vnIdle() {
+  return started && !chal && FT.step >= 9 && !sheetKind && !sheetEl.classList.contains('open') && !shadeEl.classList.contains('open') && !uiModalOpen() && !busy && !boardBusy && performance.now() > vnHoldUntil && document.visibilityState === 'visible';
+}
+function vnTry() {
+  if (vnCur || !$('l3').hidden) return;
+  if (!vnQ.length && !lvPend) { clearInterval(vnPump); vnPump = 0; return; }
+  if (!vnIdle()) return;
+  if (lvPend) return lvShow();
+  if (VN_OFF) return;
+  const sc = vnQ.shift(); vnKeep(); vnShow(sc);
+}
+function vnShow(sc) {
+  const art = ALLI_F[sc.key], side = ALLI_F_SIDE[art] || 'c', el = $('vn'), img = el.querySelector('.vn-ch');
+  vnCur = { ...sc, pages: alliPages(alliLine(sc.key)), i: 0 };
+  vnMark(sc.id);
+  if (alliState !== 'off') alliMove('off');
+  img.className = 'vn-ch ' + side; img.src = `img/ui/mascot-f/${art}.webp`;
+  el.querySelector('.vn-box').className = 'vn-box ' + side;
+  el.querySelector('.vn-nm').textContent = $t('alli_name');
+  el.hidden = false; vnPause(true);
+  if (!reduce) { img.animate([{ transform: img.style.transform + ' translateY(24px)', opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out', composite: 'add' });
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); }
+  sfx.key(); vnType(0);
+}
+function vnType(i) {
+  const c = vnCur; if (!c) return;
+  c.i = i; const box = $('vn').querySelector('.vn-box'), tx = box.querySelector('.vn-tx'), steps = typeSteps(c.pages[i]);
+  box.querySelector('.vn-pg').textContent = c.pages.length > 1 ? `${i + 1} / ${c.pages.length}` : '';
+  box.classList.remove('more'); clearInterval(vnTyping);
+  const done = () => { clearInterval(vnTyping); vnTyping = 0; tx.textContent = c.pages[i]; box.classList.add('more'); };
+  if (reduce) return done();
+  let n = 0; tx.textContent = '';
+  vnTyping = setInterval(() => { tx.textContent = steps[n++]; if (n % 2 === 0) try { sfx.key(); } catch (_) {} if (n >= steps.length) done(); }, 26);
+}
+function vnClose() {
+  clearInterval(vnTyping); vnTyping = 0; vnCur = null; $('vn').hidden = true; vnPause(false);
+  vnHoldUntil = performance.now() + 600;   // a breath between two scenes
+}
+$('vn').addEventListener('click', e => {
+  const c = vnCur; if (!c) return;
+  if (e.target.closest('.vn-skip')) { buzz(6); return vnClose(); }
+  if (vnTyping) { clearInterval(vnTyping); vnTyping = 0; $('vn').querySelector('.vn-tx').textContent = c.pages[c.i]; $('vn').querySelector('.vn-box').classList.add('more'); return; }
+  buzz(6); if (c.i < c.pages.length - 1) vnType(c.i + 1); else vnClose();
+});
+if (vnQ.length) vnPump = setInterval(vnTry, 700);
+window.__api = api;   // QA: calls through the scene hook
+window.__vn = () => ({ open: !$('vn').hidden, cur: vnCur && vnCur.key, queue: vnQ.map(q => q.key), seen: [...vnSeen] });
 window.__alli = () => ({ state: alliState, side: alliSide, next: alliNext && alliNext.kind, pages: alliPg && alliPg.pages, text: $('alli').querySelector('.ax > span').textContent });
 $('alli').querySelector('.ab').addEventListener('click', () => { if (alliState === 'peek') { sfx.snap(); buzz(8); alliOffer(true); } });
 $('alli').querySelector('.ax').addEventListener('click', e => { if (e.target.closest('#alli-act')) return; alliTap(); });
@@ -6343,10 +6589,11 @@ let ctaKey = '', alliOfferedKey = '';
 function updateNextAction() {
   const b = $('next-cta'); if (!b) return;
   const a = started && !chal && !ev && !boardBusy && FT.step >= 9 && !$('coach').classList.contains('on') ? nextAction() : null;   // the first-run guide speaks first
-  b.hidden = !a; alliNext = a; if (!a) { ctaKey = ''; if (alliState === 'peek') alliRest(); return; }
+  b.hidden = !a; alliNext = a; if (!a) { ctaKey = ''; CT.nextKind = ''; CT.offerKey = ''; if (alliState === 'peek') alliRest(); return; }
   const offerKey = a.kind + (a.app || '');
   if (offerKey !== alliOfferedKey) { alliOfferedKey = offerKey; setTimeout(() => { if (!boardBusy && !busy) alliOffer(false); else alliRest(); }, 900); }
   else if (alliState !== 'on') alliRest();
+  ctOffer(a);
   const key = a.kind + (a.app || '') + a.text;
   if (key !== ctaKey) { ctaKey = key; b.innerHTML = `${svg({ gift: ICONP.attend, bolt: 'M13 2L3 14h9l-1 8 10-12h-9z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4' }[a.icon] || ICONP[a.icon] || ICONP.shop)}<span>${a.text}</span>`; b.dataset.kind = a.kind; b.dataset.app = a.app || ''; b.dataset.upn = a.n || 1; b.dataset.sheet = a.sheet || '';
     if (!reduce) b.animate([{ transform: 'translateX(-50%) scale(.7)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.08)', opacity: 1, offset: .6 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
@@ -6354,10 +6601,11 @@ function updateNextAction() {
 $('next-cta').addEventListener('click', async e => {
   const b = e.currentTarget, k = b.dataset.kind; if (!k || uiModalOpen()) return;
   sfx.snap(); buzz(10);
-  if (k === 'fever') return startFever();
+  if (k !== 'up' && k !== 'buy' && k !== 'fever') ctTap('opened');
+  if (k === 'fever') { CT.lastOk = null; await startFever(); return ctTap(CT.lastOk === false ? 'rejected' : 'ok'); }
   if (k === 'up' || k === 'buy') {   // one tap upgrades or buys right here (same handler as the sheet buttons, so pops and cards match)
     b.dataset.act = k === 'up' ? 'upgradeN' : 'buy'; b.dataset.id = b.dataset.app; b.dataset.n = b.dataset.upn || '1';
-    await sheetAct(b); delete b.dataset.act; ctaKey = ''; updateDock(); return; }
+    CT.lastOk = null; await sheetAct(b); ctTap(CT.lastOk ? 'ok' : 'rejected'); delete b.dataset.act; ctaKey = ''; updateDock(); return; }
   armScrim();
   if (k === 'claim') return openSheet('inbox');
   if (k === 'sheet') return openSheet(b.dataset.sheet);

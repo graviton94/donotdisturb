@@ -21,7 +21,7 @@ const api = async path => (await fetch(url + '/api/' + path)).json();
       await page.locator('#sheet.open').waitFor();
       await page.waitForTimeout(700);
     };
-    await page.goto(url + '/index.html?notitle&auto=0&lang=ko&rankv2=1');
+    await page.goto(url + '/index.html?novn&notitle&auto=0&lang=ko&rankv2=1');
     await page.waitForFunction(() => window.__dbg);
     await open('attend');
     const claim = page.locator('[data-act=claimGrowthMission][data-id=daily]');

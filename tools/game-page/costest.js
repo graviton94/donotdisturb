@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
 (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
 const err = []; p.on('pageerror', e => err.push(e.message)); p.on('console', m => m.type() === 'error' && err.push(m.text()));
-await p.goto('http://127.0.0.1:8765/index.html?notitle&auto=0&lang=ko&noftue'); await p.waitForTimeout(3000);
+await p.goto('http://127.0.0.1:8765/index.html?novn&notitle&auto=0&lang=ko&noftue'); await p.waitForTimeout(3000);
 for (let i = 0; i < 6; i++) { await p.waitForTimeout(500); await p.evaluate(() => { if (document.querySelector('#sheet.open,#shade.open')) document.querySelector('#scrim').click(); }); }
 await p.evaluate(() => __dbg.open('cos')); await p.waitForTimeout(1200);
 for (const id of ['mint_shade', 'paper_card', 'lime_chain']) {

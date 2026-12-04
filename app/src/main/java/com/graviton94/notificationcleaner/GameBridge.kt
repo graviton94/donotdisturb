@@ -165,6 +165,9 @@ class GameBridge(private val context: Context) {
         }
         val replied = SystemClock.elapsedRealtime()
         when {
+            // alli-scene-triggers §1: a reply that carries alliScenes is written to disk before the page sees it,
+            // so killing the app right after the scene cannot replay it. Snapshots count too (season, event, thanks).
+            out.contains("\"alliScenes\"") -> save()
             previousPassDay != session.state.account.passDay -> save()
             method == "swipe" || method == "fever" || previousFever != session.state.feverUntil -> queueProgressSave()
             changesState -> save()

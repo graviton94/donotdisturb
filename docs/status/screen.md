@@ -1,5 +1,12 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/4 비공개 테스트 화면 연결 (lead 4fb5f1d·5057d8c 인계분)
+- 대화 신호 저장: `GameBridge.callLocked`가 `alliScenes`가 들어 있는 응답이면 화면에 넘기기 전에 `save()`로 디스크에 쓴다(스냅샷 포함). 오프라인 정산·Play 지급·주간 보상은 원래 바로 저장한다. 화면도 받은 뒤 아직 못 보여 준 장면을 기기(localStorage `vnQ`)에 따로 남겨 다시 켜면 이어서 보여 준다.
+- 대화 장면: `#vn` 전신 알리 + 넓은 대사창. lines-v2 `scene=full` 51키, 컷 자리는 persona.md 표(중 기본, 우 f11·f26·f34·f35, 좌 f14·f32·f46). 같은 id 한 번, 도전 판·시트·패널·팝업 중엔 기다림. `tutorial_*`는 첫 안내가 판 위에서 이미 하므로 수령만 표시(`tutorial_done`만 장면). 대사창을 누르면 다음 장, 건너뛰기 있음. 테스트 `vntest.js`(다시 켜도 반복 없음·대기열 유지). 예전 화면 테스트는 `?novn`.
+- 레벨업 v3: 응답 최상위 `levelUp`을 합쳐 판이 쉴 때 `#l3` 한 장. 열린 항목이 있거나 5단위를 넘을 때만 전용 화면, 나머지는 기존 작은 알림. 이름·설명은 levelup-unlocks.json 334키를 locale에 넣음. `rewards`는 비어 있어 칸을 그리지 않음. 이정표 대화는 카드를 닫은 뒤. 테스트 `lvtest.js`.
+- 계측 20종: 공통 필드(ct_version·ct_cohort·session_id·전경·조작 가능 시계·level·energy·wallet_log10·prev_action·next_kind·mode)를 붙여 보냄. 조작 가능 시계는 백그라운드·밀기 연출·대화 장면·레벨업 화면에서 멈춤. `ct_cohort`는 Android `info().version`(앞에 v), 브라우저는 dev. 기존 `purchase_granted`는 네이티브 그대로. 표본: 첫 10분 chain 전수, 이후 5%. 테스트 `cttest.js`.
+- 대사집 lines-v2 82줄을 ko/en에 반영(바뀐 26줄 포함).
+
 ## 지금 하는 일
 - 승인 시안(https://claude.ai/artifact/KBjRbNH7BaHwRSvwc1VwTa) A~G 구현 완료: a39dec0, e1238f0, 3abfcf1, 이 커밋. 원칙은 docs/design/vfx-principles.md.
 - 주도 세션 코어(91b5367)와 합침: fever·deckPower·deckPreview·incomeScore·state.deckApps 연결됨. buy equip=1은 코어 결과(replaced)를 씀.

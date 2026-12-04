@@ -23,7 +23,7 @@ async function fixture(browser, scheme, perf = false, reducedMotion = 'no-prefer
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error('Browser:', e.message); });
   await page.addInitScript(() => localStorage.setItem('ftue', '9'));
-  await page.goto(base + '/index.html?notitle&auto=0&lang=ko&rankv2=1&noattend' + (perf ? '&cosPerf=4' : ''));
+  await page.goto(base + '/index.html?novn&notitle&auto=0&lang=ko&rankv2=1&noattend' + (perf ? '&cosPerf=4' : ''));
   await page.waitForFunction(() => window.__trk?.some(([event]) => event === 'game_session_start'));
   const open = async name => {
     await page.evaluate(k => window.__dbg.open(k), name);
