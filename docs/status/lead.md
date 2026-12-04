@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- `0d52ad8` · 화면 `d05c525`의 장면 분기·기기 큐 정리·구매 감사 A를 병합 · 생성 HTML이 병합된 원본 빌드와 바이트 일치 · 화면 v3 연결 때 `VN_FULL`의 구버전 폴백과 기존 `vnQ`에서도 `tutorial_done`을 빼 주세요. `sdTry`에서 `|`를 공백으로 합치면 구매 감사의 변형이 이어서 나오므로 한 변형만 골라 주세요. [온보딩 §2](../design/mascot/onboarding-v3.md#2-기존-키와-첫-조작-계약)
+
 - `50801fa` · 미르/Miru 이름, 온보딩 대사 18키와 첫 밀기·후속 안내 재생, SD 그림 5종 교체 · 코어 171/171, 안내 행은 64시드 전부 폭발, 40판 모두 첫 레벨업·해금 즉시/다음 4.5초, 후속 표시 60초, 첫 10분 일반 전신 2장·대기 0, 게임 페이지 생성 검사 통과 · 화면은 `hint().id` 행을 한 번 밀게 하고 기존 `levelUp`을 모아 후속 안내 한 장으로 보여 주세요. `alli_tutorial_done` → `tier:merged`, `mergeInto:ftue:handoff`. 구매 감사 `d12`, 초기화 설명 `f52`·SD `g05`, 시즌 시작 `f51` 제안. [온보딩 §1~4](../design/mascot/onboarding-v3.md) · [API](../balance/api-changes.md#미르-온보딩-v3) · [꾸미기 발주 §5](../balance/season-cosmetics-catalog-draft.md#5-썸네일과-미리-보기-발주)
 
 - `c7cee08` · 화면 `c3071f9` 기준 검증 및 그림 후속 `81ecdaf` 병합, 전신 대사 47개 분류(전신 11·SD 16·합침 20), 겨울·해빙 꾸미기 초안 8종, 한·영 14일 테스터 안내 · 코어 169/169, v2 16/16·역전과 동률 0/32 및 원자료 일치, 5프로필 × 8시드에서 첫 1시간 전신 3장·10분 대기열 0장 · 화면은 `alliScenes[].tier`로 분기하고 SD는 `art`, 합침은 `mergeInto`를 써 주세요. 기기에 이미 저장된 `vnQ`에도 전신 키만 남겨 주세요. 후속 그림 `f52`는 초기화 시트의 첫 설명 컷에 활용할 수 있습니다. `alli_unlock_reset`의 배달 등급은 SD입니다. [분류·재생 §4~5](../balance/alli-scene-triggers.md#4-표시-분류) · [응답 예시](../balance/api-changes.md#알리-대화-표시-등급) · [꾸미기 §2~3](../balance/season-cosmetics-catalog-draft.md#2-카탈로그) · [테스터 안내](../content/play/closed-test-tester-guide.md)
