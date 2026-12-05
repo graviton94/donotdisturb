@@ -1057,20 +1057,20 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 /* Miru: one fixed size. Lower-right zone above the dock (lower-left only when the right one would cover a guided target):
    SD bust, then the talk box right under it hiding the cut edge. Slides in from its own side with a bounce, slides back out */
 /* level-up v3 (persona.md): one screen for a level that opens something or every fifth level; SD Miru behind the button */
-#l3{position:fixed;inset:0;z-index:97;overflow:hidden;color:#fff;backdrop-filter:blur(14px) saturate(.8);background:linear-gradient(180deg,#0E1230e6 0,#1A1546f0 60%,#120E2Ef5 100%)}
+#l3{position:fixed;inset:0;z-index:97;overflow:hidden;color:#fff;backdrop-filter:blur(14px) saturate(.8);background:radial-gradient(120% 45% at 50% 108%,#FF7AA866,transparent 70%),radial-gradient(80% 40% at 50% 26%,#3B2E8Acc,transparent 75%),linear-gradient(180deg,#0E1338f2 0,#211A56f4 52%,#3A1E5Cf6 100%)}#l3 .l3-ray{position:absolute;left:50%;top:calc(var(--st,0px) + 200px);width:780px;height:780px;margin:-390px 0 0 -390px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#FFE3A81a 0 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(closest-side,#000 22%,transparent 70%);mask-image:radial-gradient(closest-side,#000 22%,transparent 70%);animation:l3spin 48s linear infinite}@keyframes l3spin{to{transform:rotate(360deg)}}#l3 .l3-fl{position:absolute;inset:0;pointer-events:none}#l3 .l3-fl i{position:absolute;bottom:-40px;display:flex;align-items:center;gap:5px;padding:5px 9px 5px 6px;border-radius:999px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1f;animation:l3rise linear infinite}#l3 .l3-fl i::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}#l3 .l3-fl i::after{content:"";width:var(--w);height:5px;border-radius:3px;background:#ffffff2e}@keyframes l3rise{0%{transform:translateY(0) scale(var(--s));opacity:0}12%{opacity:var(--o)}80%{opacity:var(--o)}100%{transform:translateY(calc(-100dvh - 60px)) scale(var(--s));opacity:0}}#l3 .l3-sp{animation:l3tw 2.4s ease-in-out infinite}@keyframes l3tw{50%{transform:scale(.55) rotate(20deg);opacity:.25}}#l3.still .l3-ray,#l3.still .l3-fl i,#l3.still .l3-sp{animation:none}#l3.still .l3-fl{display:none}
 #l3[hidden]{display:none}
 #l3 .l3-bl{position:absolute;left:50%;top:calc(var(--st,0px) + 200px);width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,#FFD27A55,#FFB0402a 45%,transparent 72%)}
 #l3 .l3-rg{position:absolute;left:50%;top:calc(var(--st,0px) + 200px);width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:1.5px solid #FFE3A833;box-shadow:0 0 0 22px #FFE3A80a,0 0 0 46px #FFE3A806}
 #l3 .l3-top{position:absolute;left:0;right:0;top:calc(var(--st,0px) + 72px);text-align:center}
-#l3 .l3-ey{display:flex;align-items:center;justify-content:center;gap:12px;font:800 13px sans-serif;letter-spacing:.42em;color:#FFE3A8;padding-left:.42em}
+#l3 .l3-ey{display:flex;align-items:center;justify-content:center;gap:12px;font:800 13px sans-serif;letter-spacing:.42em;color:#FFE3A8}#l3 .l3-ey::after{margin-left:-.42em}
 #l3 .l3-ey::before,#l3 .l3-ey::after{content:"";width:38px;height:1px;background:linear-gradient(90deg,transparent,#FFE3A8)}#l3 .l3-ey::after{transform:scaleX(-1)}
 #l3 .l3-gh{margin-top:8px;font:800 34px/1 sans-serif;color:#fff;opacity:.16}
-#l3 .l3-nm{font:900 148px/1 sans-serif;letter-spacing:-.04em;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px #FFB54088)}
+#l3 .l3-nm{font:900 148px/1 sans-serif;letter-spacing:-.04em;padding-right:.065em;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px #FFB54088)}
 #l3 .l3-lb{margin-top:6px;font:700 13.5px sans-serif;color:#C9C3EE}#l3 .l3-lb b{color:#fff}
 #l3 .l3-mid{position:absolute;left:20px;right:20px;top:calc(var(--st,0px) + 340px);bottom:calc(var(--sb,0px) + 250px);overflow:auto}
 #l3 .l3-sec{display:flex;justify-content:space-between;margin:0 4px 10px;font:800 12px sans-serif;letter-spacing:.14em;color:#9E97D0}
 #l3 .l3-ls{display:flex;flex-direction:column;gap:10px}
-#l3 .l3-it{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:18px;background:linear-gradient(#ffffff16,#ffffff0b);box-shadow:inset 0 0 0 1px #ffffff1c;text-align:left}
+#l3 .l3-it{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:18px;background:linear-gradient(#3A3278f0,#2C2563f0);box-shadow:inset 0 0 0 1px #ffffff1c,0 6px 16px #0b082430;text-align:left}
 #l3 .l3-it>i{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;background:#FFD98A1c;box-shadow:inset 0 0 0 1px #FFD98A40;color:#FFD98A;overflow:hidden}
 #l3 .l3-it>i svg{width:22px;height:22px}#l3 .l3-it>i .ico,#l3 .l3-it>i img{width:42px;height:42px}
 #l3 .l3-it b{display:block;font:800 15.5px sans-serif}#l3 .l3-it small{display:block;margin-top:2px;font:500 12.5px/1.35 sans-serif;color:#B9B4DE}
@@ -6963,16 +6963,18 @@ function lvShow(guideLevel, onDone) {
   if (!guideLevel) lvPend = null;
   if (!guideLevel && !lvBig(u)) { lvMini(u); return; }
   const star = '<svg viewBox="0 0 24 24" fill="#FFE7B0"><path d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z"/></svg>';
-  const sp = [[70, 150, 16, .9], [312, 132, 12, .7], [92, 270, 10, .5], [300, 262, 18, .85], [44, 212, 8, .4], [338, 205, 9, .45]].map(([x, y, z, o]) => `<i style="position:absolute;left:${x / 3.9}%;top:calc(var(--st,0px) + ${y}px);width:${z}px;height:${z}px;opacity:${o}">${star}</i>`).join('');
+  const sp = [[70, 150, 16, .9], [312, 132, 12, .7], [92, 270, 10, .5], [300, 262, 18, .85], [44, 212, 8, .4], [338, 205, 9, .45]].map(([x, y, z, o]) => `<i class="l3-sp" style="animation-delay:${(x % 7) * .3}s;position:absolute;left:${x / 3.9}%;top:calc(var(--st,0px) + ${y}px);width:${z}px;height:${z}px;opacity:${o}">${star}</i>`).join('');
   const conf = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283 - 1.57, r = 110 + (i * 37) % 60, x = Math.cos(a) * r, y = Math.sin(a) * r * .8;
     return y < 75 ? `<i class="l3-cf" style="left:calc(50% + ${x.toFixed(0)}px);bottom:calc(var(--sb,0px) + ${(175 - y).toFixed(0)}px);width:${i % 3 ? 7 : 5}px;height:${i % 3 ? 12 : 5}px;background:${['#FFD34D', '#FF7AA8', '#7CE0FF', '#FFFFFF', '#9CFF8A', '#FF9A5A'][i % 6]};transform:rotate(${i * 47}deg)"></i>` : ''; }).join('');
   const items = (guideLevel ? u.unlocks : u.unlocks.slice(0, 6)).map(x => `<div class="l3-it"><i>${lvIcon(x)}</i><div><b>${$t(x.nameKey)}</b><small>${$t(x.descKey)}</small></div><em>NEW</em></div>`).join('')
     + (!guideLevel && u.unlocks.length > 6 ? `<div class="l3-lb" style="text-align:center">+${u.unlocks.length - 6}</div>` : '');
-  el.innerHTML = `<div class="l3-bl"></div><div class="l3-rg"></div>${sp}<div class="l3-top"><div class="l3-ey">LEVEL UP</div><div class="l3-gh">${u.from}</div><div class="l3-nm">${u.to}</div>
+  const flc = ['#FFD34D', '#FF7AA8', '#7CE0FF', '#9CFF8A', '#B79CFF', '#FF9A5A'];
+  const fl = Array.from({ length: 9 }, (_, i) => `<i style="left:${(i * 37 + 6) % 86}%;--c:${flc[i % 6]};--w:${22 + (i * 13) % 26}px;--s:${(.7 + (i % 3) * .15).toFixed(2)};--o:${(.35 + (i % 4) * .1).toFixed(2)};animation-duration:${9 + (i * 5) % 7}s;animation-delay:-${(i * 2.3).toFixed(1)}s"></i>`).join('');
+  el.innerHTML = `<div class="l3-ray"></div><div class="l3-fl">${fl}</div><div class="l3-bl"></div><div class="l3-rg"></div>${sp}<div class="l3-top"><div class="l3-ey">LEVEL UP</div><div class="l3-gh">${u.from}</div><div class="l3-nm">${u.to}</div>
     <div class="l3-lb">${$t('lv3_reached', u.to)}</div></div>
     <div class="l3-mid">${u.unlocks.length ? `<div class="l3-sec"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div><div class="l3-ls">${items}</div>` : ''}</div>
     <div class="l3-fan"></div>${conf}<img class="l3-al" src="img/ui/mascot/b02.webp" alt=""><button class="l3-ok">${$t('lv3_ok')}</button>`;
-  el.hidden = false; layoutLevelArt(); vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
+  el.classList.toggle('still', !!reduce); el.hidden = false; layoutLevelArt(); vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
   try { fanfare(.8, el.querySelector('.l3-top')); } catch (_) {}
   if (!reduce) {
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
