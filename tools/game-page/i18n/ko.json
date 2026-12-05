@@ -1560,5 +1560,7 @@
  "miru_dock_up": "포인트로 앱을 키워 봐요!",
  "miru_dock_deck": "카드를 끼우면 더 세져요!",
  "miru_dock_inbox": "선물은 여기 다 모여요!",
- "miru_dock_menu": "설정이랑 다른 것도 다 여기요!"
+ "miru_dock_menu": "설정이랑 다른 것도 다 여기요!",
+ "miru_done_up": "짜잔, {0} 강화했어요!|펑! {0} 더 세졌어요!",
+ "miru_done_buy": "띵동, {0} 왔어요!|짜잔, {0} 데려왔어요!"
 }

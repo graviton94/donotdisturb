@@ -134,7 +134,7 @@ h1,h2,h3,.bp-h{text-wrap:balance}
 .pro-b,.vchip,.chip,.cap,.mtag,.tag,.lvb{white-space:nowrap}
 html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#stage{position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;display:block;touch-action:none}#stage-2d{position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;display:block;pointer-events:none}
+#stage{position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;display:block;touch-action:none}#stage-2d{position:fixed;display:block;pointer-events:none}
 #stage-ui{position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;display:block;pointer-events:none}
 
 /* ---- pull-down shade + sheets (screens-v1 Shade · Shop · Upgrade · Deck · Reset, dark) ---- */
@@ -955,7 +955,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-energy[hidden],#stage-speed[hidden],#stage-goal[hidden],#stage-lv[hidden]{display:none}
 :root{--hud1:calc(var(--inset-top,0px) + 8px);--hud2:calc(var(--inset-top,0px) + 42px)}
 #stage-energy{top:var(--hud1);right:12px}
-#stage-lv{top:var(--hud2);left:12px}
+#stage-lv{top:var(--hud1);left:12px}
 #stage-energy,#stage-goal,#stage-lv{isolation:isolate;overflow:hidden;--p:0}
 #stage-energy::before,#stage-goal::before,#stage-lv::before{content:"";position:absolute;top:0;bottom:0;left:0;z-index:-1;width:calc(var(--p) * 100%);border-radius:inherit;background:linear-gradient(180deg,#9BF0B0cc 0%,#34C759cc 50%,#1E9E46cc 100%);transition:width .5s linear}
 #stage-energy::after,#stage-goal::after,#stage-lv::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,#FFFFFF55 0,#FFFFFF00 42%,#0000000F 100%);pointer-events:none}
@@ -966,7 +966,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-goal::before{background:linear-gradient(180deg,#FFE7A0c0 0%,#FFC94Ab0 55%,#F0A000a0 100%)}#stage-lv::before{background:linear-gradient(180deg,#A9C2FFb0 0%,#4F7BFFa0 55%,#2F5BD3a0 100%)}#stage-goal.ready::before{width:100%;background:none}
 #stage-energy.energy-low{color:var(--m-error,#c53a36);border-color:currentColor}
 #stage-speed{top:calc(var(--inset-top,0px) + 5px);left:19%;background:var(--m-primary-c);color:var(--m-on-primary-c)}
-#stage-goal{top:var(--hud2);right:12px;max-width:40%;display:block;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage-goal{top:var(--goal-top,var(--hud2));left:50%;right:auto;transform:translateX(-50%);max-width:72%;display:block;height:var(--goal-h,28px);min-height:0;line-height:var(--goal-h,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage-goal.ready{background:var(--m-primary-c);color:var(--m-on-primary-c);border-color:currentColor}
 #stage-footer{bottom:40px;bottom:calc(40px + var(--sb));left:12px;display:inline-flex;align-items:center;gap:6px;padding:0 16px;min-height:40px;touch-action:none;background:var(--m-primary);color:var(--m-on-primary);font:800 14px/1 var(--font)}
 #stage-buffs{position:fixed;z-index:var(--z-board-ui);bottom:calc(40px + var(--sb));left:112px;right:12px;height:40px;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:none}
@@ -1361,11 +1361,12 @@ const fit = () => { const d = window.devicePixelRatio || 1; dpr = Math.min(2, d)
   const w = Math.round(W * sdpr), h = Math.round(H * sdpr);
   sizeTo(cv, w, h); sizeTo(scene, w, h); sizeTo(ui, Math.round(W * dpr), Math.round(H * dpr)); if (gl) gl.viewport(0, 0, cv.width, cv.height); };
 // short screens (16:9 and wider): the board keeps its proportions, centred with thin side margins, instead of squashing
-// system bars the app reports (window.setInsets): the board sits between them; with none (full screen) it fills the screen
-const insetPx = name => parseFloat(document.documentElement.style.getPropertyValue(name)) || 0;
-const place = () => { const top = insetPx('--inset-top'), bottom = insetPx('--inset-bottom'), avail = innerHeight - top - bottom;
-  const sc = Math.min(innerWidth / W, avail / H), w = Math.round(W * sc), h = Math.round(H * sc), l = Math.round((innerWidth - w) / 2);
-  for (const el of [cv, gl ? uiEl : null, document.getElementById('cos-live-preview')]) if (el) Object.assign(el.style, { width: w + 'px', height: h + 'px', left: l + 'px', right: 'auto', top: top + 'px' }); };
+// the idle (2D) and play (GL) layers share this one box, so the board never changes size between them
+// it fills the screen like the page around it (H already follows the screen's shape); the HUD and the first row sit below the status bar
+// by design, and the dock and panels keep their own distance from the system bars (--inset-*)
+const place = () => { const top = 0;
+  const sc = Math.min(innerWidth / W, innerHeight / H), w = Math.round(W * sc), h = Math.round(H * sc), l = Math.round((innerWidth - w) / 2);
+  for (const el of [cv, gl ? scene : null, gl ? uiEl : null, document.getElementById('cos-live-preview')]) if (el) Object.assign(el.style, { width: w + 'px', height: h + 'px', left: l + 'px', right: 'auto', top: top + 'px' }); };
 // native: window.setInsets(topPx, bottomPx, leftPx, rightPx, statusBarPx) in CSS px, on start and whenever the bars change.
 // top/bottom: bars that stay visible (0 in full screen, so the board does not jump when a bar flashes in);
 // statusBarPx: the status bar height even while hidden, so pulled-down panels never sit under it.
@@ -7625,8 +7626,13 @@ function placeNextButton() {
   button.style.setProperty('--cta-top', Math.round(topOfRows - height - 6) + 'px');
   button.style.setProperty('--cta-height', Math.floor(height) + 'px');
   $('progress-notice').style.setProperty('--notice-bottom', Math.round(innerHeight - topOfRows + height + 14) + 'px');
+  // HUD rows (docs/design/layout-v1.md §1 B): Lv · points · energy, then the tiles, then the goal chip in the strip above the first row
+  const belowLabels = canvasRect(0, TILEY + 52, W, 1).bottom, gh = Math.max(20, Math.min(28, topOfRows - belowLabels - 4));
+  document.documentElement.style.setProperty('--goal-top', Math.round((belowLabels + topOfRows - gh) / 2) + 'px');
+  document.documentElement.style.setProperty('--goal-h', gh + 'px');
 }
 window.addEventListener('resize', () => { placeNextButton(); onbSpot(); });
+placeNextButton();
 function renderNextButton(button, action) {
   placeNextButton();
   const icons = { gift: ICONP.attend, bolt: 'M13 2L3 14h9l-1 8 10-12h-9z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4' };
@@ -7700,7 +7706,11 @@ nextButton.addEventListener('click', async e => {
   if (k === 'fever') { CT.lastOk = null; await startFever(); return ctTap(CT.lastOk === false ? 'rejected' : 'ok'); }
   if (k === 'up' || k === 'buy') {   // one tap upgrades or buys right here (same handler as the sheet buttons, so pops and cards match)
     b.dataset.act = k === 'up' ? 'upgradeN' : 'buy'; b.dataset.id = b.dataset.app; b.dataset.n = b.dataset.upn || '1';
-    CT.lastOk = null; await sheetAct(b); ctTap(CT.lastOk ? 'ok' : 'rejected'); delete b.dataset.act; ctaKey = ''; updateDock(); return; }
+    CT.lastOk = null; await sheetAct(b); ctTap(CT.lastOk ? 'ok' : 'rejected'); delete b.dataset.act; ctaKey = ''; updateDock();
+    // this button is pressed from Miru's talk box (it is hidden itself), so she says how it went
+    const app = (P?.apps || []).find(x => x.id === b.dataset.app);
+    if (CT.lastOk && app) miruSay(k === 'up' ? 'g04' : 'd11', '', { force: true, ms: 2600, line: k === 'up' ? $t('miru_done_up', app.name) : $t('miru_done_buy', app.name) });
+    return; }
   armScrim();
   if (k === 'claim') return openSheet('inbox');
   if (k === 'sheet') return openSheet(b.dataset.sheet);

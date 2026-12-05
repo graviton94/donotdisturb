@@ -1560,5 +1560,7 @@
  "miru_dock_up": "Use points to power up apps!",
  "miru_dock_deck": "Slot cards to get stronger!",
  "miru_dock_inbox": "All your gifts land here!",
- "miru_dock_menu": "Settings and more live here!"
+ "miru_dock_menu": "Settings and more live here!",
+ "miru_done_up": "Ta-da, {0} powered up!|Boom! {0} got stronger!",
+ "miru_done_buy": "Ding-dong, {0} is here!|Ta-da, {0} joined us!"
 }
