@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 미루 전수 대사 검토표와 작가용 수정 요청 · 화면 원문 102키, 개정안 19장, 푸시 초안 3상황 · 화면 세션 요청 완충은 첫 온보딩에서 드는 예이고 선물·복귀도 게임 알림으로 다루며, 대사 적용은 작가 검토 이후. [CSV](../design/mascot/miru-dialogue-review.csv) · [수정 요청](../design/mascot/miru-dialogue-rewrite-prompt.md)
+
 - 이 커밋 · 미루 폰 속 알람과 첫 폭발 중심으로 첫 플레이 개정, 허용 시 환호·거절 시 짧게 아쉬워하는 분기 · 한영 대사·장면 순서·그림 ID 정적 검증 · 화면 세션 요청 첫 밀기 전 도크 순회 제외, 신규 온보딩 명찰 미루/Miru, 권한 선택·첫 완충 알림 연결. [정본 데이터](../design/mascot/onboarding-first-play.json) · [인계 §1–5](../design/mascot/onboarding-first-play.md)
 
 - 화면 세션 요청 · 첫 배터리 소진 안내와 사용자가 선택한 완충 알림 1회, 이어지는 온보딩 18장 및 배터리 대사 3장 · 코어 185건 통과, 실제 충전 간격과 완충 시각을 기존 배터리 규칙에서 계산 · 첫 소진 저장 확정과 Android 알림 권한·로컬 예약을 화면 호스트에서 연결. [흐름·대사·검수 §1–3](../design/mascot/battery-return-onboarding.md)

@@ -1,0 +1,125 @@
+﻿판본,장면,순서,키,상황,대사(한국어),대사(영어),비고(전후 상황·분기·표시)
+개정안 원문,개정 · 첫 밀기 전,1,onb_greet,새 플레이를 시작하면 미루가 처음 말을 건다.,"안녕, 미루예요!","Hi, I'm Miru!",전신 f11. 다음은 폰 속 이야기. 명찰 미루/Miru.
+개정안 원문,개정 · 첫 밀기 전,2,onb_world,"미루의 인사 직후, 여기 어디냐는 플레이어의 궁금증을 푼다.",여긴 미루의 폰 속 세상이에요.,You're inside my phone.,전신 f12. 미루의 폰 속이라고 소개한 뒤 알람이 계속 쏟아지는 문제를 본다.
+개정안 원문,개정 · 첫 밀기 전,3,onb_alert_rain,폰 속을 소개하자마자 알람이 쏟아진다.,근데 알람이 끝없이 쏟아져요!,"Uh-oh, alerts keep raining in!",전신 f31. 미루도 먼저 당황한다. 다음 장에서 같은 앱 알람이 터지는 규칙을 보여 준다.
+개정안 원문,개정 · 첫 밀기 전,4,onb_pop,쏟아지는 알람을 어떻게 치우는지 보여 준다.,같은 알람을 붙이면 펑!,Match the alerts and boom!,SD a04. 판 강조. 아직 플레이어는 밀지 않았다. 이어서 폭발로 얻는 포인트를 짚는다.
+개정안 원문,개정 · 첫 밀기 전,5,onb_points,방금 설명한 폭발이 무슨 좋은 일을 만드는지 보여 준다.,그러면 포인트도 받아요!,Then you get points!,SD d02. HUD의 P만 강조. 다음 버튼 설명 없이 곧장 직접 밀기를 부탁한다.
+개정안 원문,개정 · 첫 밀기 전,6,onb_swipe,반짝이는 줄 한 곳만 강조하고 첫 입력을 기다린다.,"자, 반짝이는 줄을 밀어요!",Now swipe the glowing row!,SD a05. 실제 성공 응답과 폭발 연출 뒤에만 칭찬. 대사창 탭으로 통과하지 않는다.
+개정안 원문,개정 · 첫 폭발 뒤,1,onb_praise,플레이어가 반짝이는 줄을 밀어 실제 첫 폭발과 포인트를 본 직후.,"으앗, 제가 더 놀랐어요!","Eep, that startled me too!",전신 f31. 미루가 먼저 놀란다. 다음 장에서 그 반응을 자기 말로 뒤집는다.
+개정안 원문,개정 · 첫 폭발 뒤,2,onb_pop_reaction,방금 놀라 놓고도 미루는 폭발 소리가 재미있어진다.,"근데 이 소리, 좀 신나요!",That pop does sound fun!,전신 f22. praise 바로 다음. 포인트나 조작법을 반복 설명할 자리가 아니다.
+개정안 원문,개정 · 첫 폭발 뒤,3,onb_notice_battery,"첫 폭발을 직접 본 뒤, 밀기에 배터리가 든다는 걸 짧게 말한다.",밀다 보면 배터리가 닳아요.,Swiping uses up the battery.,SD c04. HUD 배터리 강조. 실제 방전은 아직 가정하지 않는다. 이어서 알림을 제안한다.
+개정안 원문,개정 · 첫 폭발 뒤,4,onb_notice_offer,첫 플레이 중 미루가 게임 알림을 제안한다.,다 차면 제가 알려 줄까요?,Want a nudge when it's full?,전신 f41. 완충을 첫 예로 든다. 두 선택지를 함께 보여 준다. 수락 버튼을 탭해야만 OS 권한을 요청한다.
+개정안 원문,개정 · 알림 허용,1,onb_notice_yes,플레이어가 알림 받기를 골랐고 OS 알림 권한이 실제로 있다.,"야호, 제가 알려 줄게요!","Yay, I'll let you know!",전신 f21. 깡충 뛰는 환호. 지금 배터리가 꽉 찼거나 예약됐다고 말할 상황은 아니다. handoff로.
+개정안 원문,개정 · 알림 거절,1,onb_notice_no,시스템 알림 권한 창에서 플레이어가 거절했다.,"아, 조금 아쉽네요.","Aw, maybe another time.",전신 f33. 머쓱하게 살짝 아쉬운 반응 한 장. 바로 handoff. 건너뛰기는 이 장 없이 handoff로.
+개정안 원문,개정 · 알림 사용 불가,1,onb_notice_unavailable,권한을 확인할 수 없는 환경이거나 요청이 실패했다.,"앗, 알림을 켤 수 없네요.","Oops, I can't turn alerts on.",전신 f36. 플레이어가 거절했다고 지레짐작하지 않는다. 바로 handoff.
+개정안 원문,개정 · 알림 허용 / 개정 · 알림 거절 / 개정 · 알림 건너뛰기 / 개정 · 알림 사용 불가,2 / 2 / 1 / 2,onb_handoff,알림 허용·거절·건너뛰기·실패가 모두 끝나는 지점.,이제 같이 더 치워요!,Let's clear a few more!,전신 f26. 부담 없이 같은 플레이로 돌아간다. 배터리·보상은 네 분기 모두 동일.
+개정안 원문,개정 · 처음 배터리 소진,1,onb_battery_empty,본편에서 처음 방전되어 마지막 밀기 연출이 끝나고 더 밀 수 없다.,"앗, 배터리가 바닥났어요.","Oops, the battery's empty.",SD a08. 피버 등으로 계속 밀 수 있으면 미룬다. 처음뿐. 다음 장에는 충전 카드.
+개정안 원문,개정 · 처음 배터리 소진,2,onb_battery_recharge,첫 방전 안내에서 실제 충전 간격과 남은 시간이 카드에 표시된다.,쉬는 동안 한 칸씩 차요.,It fills up while we rest.,SD c04. 배터리를 기다리는 자연스러운 휴식. OS 권한을 이 장에서 다시 요청하지 않는다.
+개정안 원문,개정 · 첫 레벨업 후속,1,onb_first_level,플레이 전환 후 첫 카드에 실제 레벨 상승만 모인 경우.,아까 번 P가 레벨을 올렸어요!,Those points leveled you up!,전신 f24. 포인트와 레벨이 이어지는 장. first_unlock과 택일. 다음 장은 return.
+개정안 원문,개정 · 첫 해금 후속,1,onb_first_unlock,플레이 전환 후 첫 카드에 실제 해금이 들어 있는 경우.,그 덕에 새 기능도 열렸어요!,Those points unlocked more!,전신 f22. 포인트와 새 기능이 이어지는 장. 이름은 카드가 말한다. 다음은 return.
+개정안 원문,개정 · 첫 레벨업 후속 / 개정 · 첫 해금 후속,2 / 2,onb_return,첫 후속 레벨업·해금 이야기를 보고 다시 플레이로 돌아갈 때.,또 열리면 살짝 알려 줄게요.,I'll tell you what opens next.,전신 f26. 원래 첫 조작과 첫 후속 카드가 이어지는 마침표. 이후 일반 대화가 열린다.
+화면 문구,기존 온보딩,1,onb_greet,새 게임 첫 대화에서 미루가 처음 말을 건다.,"안녕, 저는 미르예요!","Hi, I'm Miru!",전신 f11. 다음 장은 world. 실제 화면 원문 명찰·호칭은 미르. 개정 표기 미루/Miru.
+화면 문구,기존 온보딩,2,onb_world,"첫 인사 직후, 폰에 알람이 쌓인 장면.","앗, 알림이 줄을 섰어요!","Oops, the alerts lined up!",전신 f12. 바로 HUD의 P 설명으로 넘어가는 기존 구성.
+화면 문구,기존 온보딩,3,onb_hud_points,HUD의 P를 처음 강조한다.,알림을 치우면 P를 받아요.,Clearing alerts earns P.,"SD d02. 바로 앞은 알람 소개, 뒤는 레벨."
+화면 문구,기존 온보딩,4,onb_hud_level,HUD의 레벨 숫자를 강조한다.,P가 쌓이면 레벨이 올라요!,Stack P and level up!,SD b09. P와 레벨 관계를 설명한 뒤 배터리 설명으로 넘어간다.
+화면 문구,기존 온보딩,5,onb_hud_battery,HUD의 배터리를 강조한다.,슥 밀면 배터리를 써요.,A swipe uses battery.,SD c04. 이 시점은 아직 첫 밀기 전. 이어서 알림 판을 강조한다.
+화면 문구,기존 온보딩,6,onb_board,두 같은 앱의 알람이 닿는 판 규칙을 처음 설명한다.,같은 알림이 닿으면 터져요!,Matching alerts touch and pop!,"SD a09. 배터리 설명 뒤, 다음 행동 버튼 소개 전."
+화면 문구,기존 온보딩,7,onb_next,다음 행동 제안 버튼 위치를 보여 준다.,막히면 여기 봐요!,"When you're stuck, look here!",SD a02. 아직 추천이 없으면 임시 버튼. 그 뒤 도크를 왼쪽부터 본다.
+화면 문구,기존 온보딩,8,onb_dock_menu,아래 도크 첫 번째 메뉴 버튼을 강조한다.,메뉴가 여기 있었네요!,So that's where the menu is!,SD g10. 이어서 앱 상점. 여기서 실제 시트를 열지 않는다.
+화면 문구,기존 온보딩,9,onb_dock_shop,아래 도크 앱 상점을 강조한다.,새 앱은 상점에서 만나요.,Find new apps in the shop.,SD g09. 여기선 위치만 본다. 이어서 강화 버튼.
+화면 문구,기존 온보딩,10,onb_dock_upgrade,아래 도크 강화 버튼을 강조한다.,강화하면 앱이 더 세져요!,Upgrades make apps stronger!,"SD g04. 상점 위치를 보여 준 다음, 덱 안내 전에 보여 준다."
+화면 문구,기존 온보딩,11,onb_dock_deck,아래 도크 덱 버튼을 강조한다.,덱에서 나올 앱을 골라요.,Pick which apps show up.,SD g07. 앱 구매를 유도하는 순간이 아니다. 이어서 보상 버튼.
+화면 문구,기존 온보딩,12,onb_dock_reward,아래 도크 보상 버튼을 강조한다.,보상은 제가 모아 둘게요!,I'll keep your rewards here!,SD d01. 도크 설명 마지막. 바로 이어서 첫 밀기를 요청한다.
+화면 문구,기존 온보딩,13,onb_swipe,지정된 반짝이는 알림 줄을 플레이어가 직접 민다.,반짝이는 줄을 밀어 봐요!,Swipe the glowing row!,SD a05. 실제 첫 밀기가 성공해야 다음 장으로 간다. 대사 클릭으로 생략 불가.
+화면 문구,기존 온보딩,14,onb_praise,플레이어의 첫 밀기로 실제 폭발이 끝난 직후.,"히익, 제가 더 놀랐어요!","Eep, that startled me too!",SD b03. 첫 입력 직후 감정 반응. 이어서 플레이 전환.
+화면 문구,기존 온보딩,15,onb_handoff,첫 밀기 반응을 마치고 도크와 판을 풀어 주기 직전.,이번엔 제가 구경할게요!,I'll watch you take over!,전신 f26. 이 페이지가 끝나면 온보딩의 조작 가능 시계가 간다.
+화면 문구,기존 온보딩,16,onb_first_level,"플레이 전환 뒤 조작 가능 60초가 지나고, 모아 둔 레벨업에 해금이 없을 때.",벌써 레벨이 올랐어요?,You leveled up already?,전신 f24. 레벨업 카드 한 장 다음. first_unlock과 택일. 다음 장은 return.
+화면 문구,기존 온보딩,17,onb_first_unlock,"플레이 전환 뒤 조작 가능 60초가 지나고, 모아 둔 레벨업에 해금이 있을 때.",이건 저도 궁금해요!,"Ooh, I'm curious too!",전신 f22. 해금 이름은 화면 카드가 보여 준다. first_level과 택일. 다음 장은 return.
+화면 문구,기존 온보딩,18,onb_return,첫 레벨업·해금 카드를 확인하고 미루가 다시 플레이를 넘긴다.,또 열리면 제가 알려 줄게요!,I'll tell you what opens next!,전신 f26. 첫 실행 대화의 끝. 일반 장면 큐가 다시 재생된다.
+화면 문구,일상 인사,,alli_hello,게임을 시작하거나 일반 본편에 들어온 직후.,"띵동, 미르 왔어요!|안녕, 미르예요!|오늘도 같이 치워요!","Ding-dong, Miru's here!|Hi, I'm Miru!|Let's tidy up together!",SD 또는 빈 화면용. 첫 세계관 인사와 별개. 가볍게 다시 마주친 기분.
+화면 문구,연쇄,,alli_c4,"물리 효과와 점수 연출 뒤, 확정 연쇄가 4~5에 해당한다.","바로 그거예요!|우와, 줄줄이 터져요!|앗, 뒤에도 따라와요!","That's it!|Wow, look at them pop!|Oops, here comes another!",SD 또는 빈 화면용. 첫 연쇄가 늘어난 순간. 한 번의 밀기는 해당하는 가장 높은 단계 대사만 쓴다.
+화면 문구,연쇄,,alli_c6,같은 밀기에서 연쇄가 6~8까지 이어졌다는 결과를 본 직후.,"와르르, 다 이어져요!|어라, 아직도 터져요?|박수 칠 틈도 없어요!","Whoa, they all link up!|Huh, still popping?|No time to clap yet!",SD 또는 빈 화면용. 4단계보다 오래 이어진 데 놀란다. 이미 종료된 연출을 미래형으로 예고하지 않는다.
+화면 문구,연쇄,,alli_c9,한 번의 밀기에서 연쇄가 9 이상까지 갔다.,"히익, 이게 돼요?|우와, 판이 들썩여요!|저도 폴짝 뛰었어요!","Eep, that really worked?|Whoa, the board's shaking!|I jumped too!",SD 또는 빈 화면용. 연쇄 중 가장 큰 반응. 숫자는 화면이 표시한다.
+화면 문구,피버,,alli_fever,플레이어가 피버를 실제로 발동했다.,"와아, 피버가 켜졌어요!|앗, 제 발도 들썩여요!","Yay, Fever's on!|Oops, my feet are dancing too!",SD 또는 빈 화면용. 게이지 준비나 다음 행동 제안과 별개. 판의 분위기가 바뀌는 순간.
+화면 문구,피버,,alli_fever_end,피버 연출이 끝나 일반 플레이로 복귀한다.,"후우, 피버가 끝났어요!|저도 숨 좀 고를게요!","Phew, Fever's over!|I'll catch my breath too!",SD 또는 빈 화면용. 시작의 들뜬 감정에서 숨 고르기로 전환.
+화면 문구,기록·성장,,alli_level,레벨이 올랐을 때 쓰는 반응 문구.,"짜잔, 레벨이 올랐어요!|헤헤, 제가 더 신나요!","Ta-da, you leveled up!|Hehe, I'm even more excited!",SD 또는 빈 화면용. 화면 호출부에서 독립 SD 출력 경로를 확인하지 못한 사전 문구. 전용 카드나 온보딩과 합치지 않는다.
+화면 문구,기록·성장,,alli_best,본편에서 신기록을 세웠음을 정산이 확인한다.,"우와, 신기록이에요!|제가 눈을 비볐어요!","Wow, that's a new record!|I had to rub my eyes!",SD 또는 빈 화면용. 정산 카드가 기록값을 말한다. 미루는 예상 못 한 성취에 반응한다.
+화면 문구,배터리,,alli_energy,밀려고 했는데 배터리가 부족해 진행할 수 없을 때.,배터리도 낮잠을 자나 봐요!|배터리가 텅 비었어요!,Maybe the battery's napping!|The battery's all out!,SD 또는 빈 화면용. 반복 소진 안내. 별도 첫 방전 교육·완충 알림 허용보다 뒤의 일반 반응.
+화면 문구,복귀·보상,,alli_return,자리를 비웠다가 돌아와 본편의 오프라인 정산을 본다.,"헤헤, 돌아왔네요!|제가 챙겨 뒀어요!","Hehe, you're back!|I saved it for you!",SD 또는 빈 화면용. 받을 금액은 카드가 보여 준다. 단순 앱 켜기 인사와 구분.
+화면 문구,복귀·보상,,alli_reward,선물을 눌러 실제로 받은 뒤.,"우와, 선물이에요!|짜잔, 선물이 왔어요!","Wow, it's a gift!|Ta-da, a gift came!",SD 또는 빈 화면용. 미수령 선물이 있음을 제안하는 대사와 차이. 이미 보상을 받았다.
+화면 문구,복귀·보상,,alli_buy,게임 재화로 새 앱 구매에 성공한 뒤.,새 친구가 왔어요!|제가 먼저 인사할래요!,A new friend's here!|I'll say hi first!,SD 또는 빈 화면용. 앱을 새 친구로 볼 수 있다. 유료 결제 감사와 구분.
+화면 문구,유료 거래,,alli_purchase_paid,유료 상품 지급 완료에 사용하려고 넣은 SD 문구.,산 게 도착했어요!|이제 쓸 수 있어요!,Your purchase is here!|It's ready to use now!,SD 또는 빈 화면용. 현재 독립 화면 호출 미확인. 실제 확인된 감사는 alli_purchase_thanks. 구매 전 유도에 쓰지 않는다.
+화면 문구,스팸 전화,,alli_spam_ring,게임 속 전화가 울리는 순간.,"띠리링, 전화가 왔어요!|어라, 제 전화예요?","Ring-ring, a call came in!|Huh, is that for me?","SD 또는 빈 화면용. 이 단계에서 미루는 스팸인지 아직 모른다. 받은 뒤·차단 뒤의 반응과 분리. 사전 문구, 독립 호출 미확인."
+화면 문구,스팸 전화,,alli_spam_block,플레이어가 수신을 차단한 결과.,"스팸을 쓱 막았어요!|휴, 벨이 조용해졌어요!","That spam call is blocked!|Phew, the ringing stopped!","SD 또는 빈 화면용. 통화하지 않았다. 수신·스팸 판명 대사와 분리. 사전 문구, 독립 호출 미확인."
+화면 문구,스팸 전화,,alli_spam_call,받은 전화가 스팸임을 알았고 통화 연출이 끝났다.,"앗, 스팸 전화였네요…|에이, 속았어요…","Oh, it was a spam call…|Aw, I fell for it…",SD 또는 빈 화면용. 미루가 먼저 속은 듯 살짝 시무룩하다. 사용자가 준 방향은 ‘앗! 스팸 전화였다니…’. 플레이어 탓 금지.
+화면 문구,앱 다운,,alli_crash,반복 앱 다운 상황. 현 호출은 재시작 연출 쪽에서 실행 예약.,"앗, 앱이 멈췄어요.|다시 켜 볼까요?","Oops, the app stopped.|Want to restart it?",SD 또는 빈 화면용. 첫 다운 전신과 분리. 원문이 재시작 전처럼 들리면 실제 시점과 어긋나는 점을 표시한다.
+화면 문구,빈 화면,,alli_inbox_empty,보상 모음함에 지금 받을 보상이 없다.,"지금은 선물이 없어요.|어라, 상자가 홀쭉해요!","There's no gift just now.|Huh, the box is empty!",SD 또는 빈 화면용. 할 수 있는 별도 행동이 남아 있을 수 있다. 보상이 전혀 사라졌다고 말하지 않는다.
+화면 문구,대기,,alli_idle,판이 대기 중이고 미루에게 말을 걸었는데 새 조작 제안이 없다.,"미르도 기지개 켜요!|알림들, 잠든 거예요?|앗, 제가 먼저 졸려요!","Miru's having a stretch!|Are the alerts asleep?|Oops, I got sleepy first!",SD 또는 빈 화면용. 귀여운 혼잣말을 짧게. 접속을 재촉하는 외부 알림과 다르다.
+화면 문구,다음 행동 제안,,alli_cta_claim,보상 또는 수령 액션을 실제로 실행할 수 있다.,"선물을 받아 볼까요?|우와, 받을 게 있어요!","Shall we open the gift?|Wow, there's a gift to claim!",SD 또는 빈 화면용. 말풍선 옆 버튼이 다음 행동을 표시한다. 아직 받기 전.
+화면 문구,다음 행동 제안,,alli_cta_up,현재 P로 할 수 있는 강화 후보가 추천된다.,이 앱을 키워 볼까요?|앱을 더 튼튼하게 해요!,Want to grow this app?|Let's make this app stronger!,SD 또는 빈 화면용. 강화한 결과를 자랑할 때가 아니다. 대상과 수치는 버튼에서 확인.
+화면 문구,다음 행동 제안,,alli_cta_buy,P로 살 수 있는 게임 내 앱이나 앱 상점이 추천된다.,새 앱을 구경해요!|상점을 같이 볼까요?,Let's peek at the new app!|Shall we look in the app shop?,SD 또는 빈 화면용. 유료 구매 제안과 구분. 아직 앱이 들어온 상태가 아니다.
+화면 문구,다음 행동 제안,,alli_cta_fever,게이지가 차서 지금 피버를 누를 수 있다.,피버를 켜 볼까요?|번개가 반짝거려요!,Want to turn on Fever?|The bolt is all sparkly!,SD 또는 빈 화면용. fever 본 발동과 구분. 시각적 단서는 번개.
+화면 문구,다음 행동 제안,,alli_cta_reset,공장 초기화 미리보기를 열 수 있다.,초기화를 살펴볼까요?|백업 파일을 볼까요?,Want to see the reset screen?|Shall we peek at the backups?,SD 또는 빈 화면용. 이 버튼은 결과 시트로 간다. 초기화를 완료했다고 말하지 않는다.
+화면 문구,다음 행동 제안,,alli_cta_sheet,특정 정보·행동 시트를 여는 추천이다.,이것도 열어 볼까요?|어떤 게 있는지 볼까요?,Shall we open this too?|Want to see what's inside?,SD 또는 빈 화면용. 대상 이름은 버튼에서 보인다. 모든 시트에 같은 획득이 있다고 가정하지 않는다.
+화면 문구,다음 행동 제안,,alli_cta,세부 종류가 없는 추천 행동을 제안한다.,이거 같이 해 볼까요?|뭐가 있는지 볼까요?,Want to try it together?|Want to see what's there?,"SD 또는 빈 화면용. 공용 문구. P, 레벨, 배터리, 결제를 아무 근거 없이 가정하지 않는다."
+화면 문구,빈 화면,,alli_shop_done,앱 상점의 현재 판매 대상이 모두 보유 상태인 빈 화면용 문구.,여기 있는 앱은 다 모았어요!,You've got every app here!,SD 또는 빈 화면용. SD g09. 다음 앱의 레벨·초기화 잠금을 아래에 따로 표시하며 버튼은 강화 시트를 연다.
+화면 문구,빈 화면,,alli_deck_card_empty,덱의 이벤트 카드 칸이 비어 있다.,카드 칸이 비어 있어요!,Your card slot is empty!,SD 또는 빈 화면용. SD g01. 사용 가능한 이벤트 카드가 있으나 아직 아무것도 안 끼운 조건. 앱 덱 전체가 빈 게 아니다.
+화면 문구,포인터 안내,,pt_inbox,받을 보상이 생겨 보상 도크를 강조한다.,선물은 여기 모여요!|여기서 선물을 받아요!,The gifts gather here!|Pick up your gifts here!,아직 수령 전. 같은 시점에 보상·피버·덱 후보가 있으면 보상 우선.
+화면 문구,포인터 안내,,pt_fever,보상 포인터가 없고 피버가 준비되어 번개를 가리킨다.,번개를 톡 눌러 봐요!|번개로 피버를 켜요!,Give the bolt a little tap!|Tap the bolt to start Fever!,발동하면 별도의 피버 반응. 수치 설명을 되풀이할 자리 아님.
+화면 문구,포인터 안내,,pt_deck,보유하고 미장착인 이벤트 카드와 빈 슬롯이 있다.,덱을 열어 볼까요?|덱에서 카드를 골라요!,Want to open the deck?|Pick a card in the deck!,덱 도크로 안내. 카드가 장착됐다는 반응과 분리.
+화면 문구,포인터 안내,,pt_cta,다음 행동 버튼을 강조하려 만든 범용 포인터 문자열이다.,여기 톡 눌러 봐요!|이 버튼을 눌러 봐요!,Try a little tap here!|Try this button!,현 화면 호출 미확인. 구체적인 보상이나 해금 사실을 전제하지 않는다.
+화면 문구,기존 세계관,1,alli_world_greet,구 세계관의 첫 인사.,"안녕, 미르예요!|띵동, 미르가 왔어요!","Hi, I'm Miru!|Ding-dong, Miru's here!",호환 대사. 현재 신규 온보딩 경로 미사용. 다음은 폰 속 집. 새 온보딩과 함께 자동 재생하지 않는다.
+화면 문구,기존 세계관,2,alli_world_home,미루가 사는 폰 속 집을 보여 준다.,저는 폰 속에 살아요.|여긴 미르네 집이에요!,I live in this phone.|This phone is Miru's home!,호환 대사. 현재 신규 온보딩 경로 미사용. 앞의 인사와 다음의 알람 사태 사이. 별개의 자기소개를 반복할 필요가 없다.
+화면 문구,기존 세계관,3,alli_world_pile,폰 속 집에 알람이 산처럼 쌓인 걸 발견한다.,"히익, 알림에 묻히겠어요!|어라, 알림이 산 같아요!","Eep, I'll get buried in alerts!|Whoa, a mountain of alerts!",호환 대사. 현재 신규 온보딩 경로 미사용. 미루가 당황하는 순간. 다음 장에서 함께 치우자고 제안한다.
+화면 문구,기존 세계관,4,alli_world_team,쌓인 알람을 함께 치우자고 한다.,저랑 같이 치워요!|미르랑 정리해 볼까요?,Let's tidy up together!|Want to tidy up with Miru?,호환 대사. 현재 신규 온보딩 경로 미사용. 구 세계관 마무리. 이후 조작 안내로 이어지는 안이었다.
+화면 문구,기존 첫 안내 신호,,alli_tutorial_swipe,처음 성공한 밀기. 처음 성공한 본편 밀기. Stat.Swipes == 1. 안내는 실제 입력을 받기 전에 화면의 첫 조건으로 보여 줄 수 있고 코어 신호는 통과 확인에 쓴다.,알림을 밀어 볼까요?|이 줄을 쓱 밀어 봐요!,Want to swipe an alert?|Give this row a swipe!,"합침 · ftue:swipe. 첫 밀기를 배우는 단계. 화면에서 미는 안내는 입력 전에 할 수 있고, 코어 신호는 성공 확인이다."
+화면 문구,기존 첫 안내 신호,,alli_tutorial_chain,첫 합치기·연쇄. 처음 Beat.Merged와 양수 연쇄가 함께 나온 본편 밀기.,같은 앱을 붙여 봐요!|같은 앱끼리 모아 봐요!,Bring matching apps together!|Let's match those alerts!,합침 · ftue:chain. 첫 밀기에서 이미 터졌으면 같은 조작을 다시 시키지 않는다.
+화면 문구,기존 첫 안내 신호,,alli_tutorial_goal,다음 앱 목표. 같은 첫 합치기 정산이 끝나 다음 앱 목표를 안내할 수 있을 때.,다음 앱을 찾아봐요!|어떤 앱이 기다릴까요?,Let's find the next app!|What app is waiting for us?,"합침 · ftue:goal. 첫 합치기 정산 후, 지금 무엇을 모으는지 제시한다."
+화면 문구,기존 첫 안내 신호,,alli_tutorial_buy,첫 앱 구매. 첫 성공 buy(app). 앱 구매 전 가이드의 강조는 현재 화면의 목표 열림 표시를 사용한다.,상점에서 앱을 골라요!|이 앱을 데려올까요?,Pick an app from the shop!|Want to bring this app home?,합침 · ftue:buy. 코어 첫 성공 신호. 미리 보여 주는 상점 강조와 구분.
+화면 문구,기존 첫 안내 신호,,alli_tutorial_upgrade,첫 앱 강화. 첫 성공 upgrade 또는 upgradeN. 향후 같은 요청에 재전송하더라도 이 대사는 한 번이다.,앱을 키워 볼까요?|앱을 더 튼튼하게 해요!,Want to grow the app?|Let's make the app stronger!,합침 · ftue:upgrade. 코어 첫 성공 신호. 강화 구매 전 포인터와 구분.
+화면 문구,기존 첫 안내 신호,,alli_tutorial_offline,복귀 정산 첫 설명. 처음 유료 P 강화의 성공으로 복귀 도움말을 설명할 수 있는 상태.,쉬는 동안에도 모여요!|자리를 비워도 모여요!,It adds up while we rest!|It adds up while you're away!,합침 · ftue:offline. 첫 강화 이후 안내 가능. 이미 돌아온 정산 반응과는 다른 맥락.
+화면 문구,기존 첫 안내 신호,,alli_tutorial_done,기존 첫 안내 완료. 위 도움말 조건을 거친 뒤 첫 성공 본편 밀기 또는 유효 오프라인 정산.,이제 같이 치워요!|저도 준비됐어요!,Now let's tidy up together!|I'm ready too!,합침 · ftue:handoff. 진행 전환에 합침. 화면 독립 대기열에서 제외.
+화면 문구,주요 장면,,alli_milestone_25,"첫 Lv25 도달. 평생 본편 최고치 max(level, backup.bestLevel)가 각각 Lv25·50·75에 처음 닿음. 여러 이정표를 건너뛰면 낮은 것부터 모두 보낸다.","우와, 여기까지 왔어요!|제 박수도 들려요?","Wow, look how far we got!|Can you hear me clapping?","전신 · 이정표, 레벨업 카드 확인 뒤. 이번 회차가 아니라 평생 첫 이정표. 레벨업 카드를 확인한 다음."
+화면 문구,주요 장면,,alli_milestone_50,"첫 Lv50 도달. 평생 본편 최고치 max(level, backup.bestLevel)가 각각 Lv25·50·75에 처음 닿음. 여러 이정표를 건너뛰면 낮은 것부터 모두 보낸다.","알림 산을 넘었어요!|헤헤, 많이 자랐어요!","We climbed the alert pile!|Hehe, look how much we grew!","전신 · 이정표, 레벨업 카드 확인 뒤. 중간 이정표. 앞 단계의 박수를 그대로 반복하기보다 함께 해온 느낌."
+화면 문구,주요 장면,,alli_milestone_75,"첫 Lv75 도달. 평생 본편 최고치 max(level, backup.bestLevel)가 각각 Lv25·50·75에 처음 닿음. 여러 이정표를 건너뛰면 낮은 것부터 모두 보낸다.",우리 발자국이 쭉 이어져요!|저랑 손바닥 짝 해요!|저 멀리까지 왔어요!,Look at the trail we made!|Give me a high-five!|We made it all the way here!,"전신 · 이정표, 레벨업 카드 확인 뒤. 마지막 앱이나 게임의 끝이라고 단정하지 않는다. 여러 이정표 한 번에 통과하면 낮은 것부터."
+화면 문구,주요 장면,,alli_first_reset,첫 공장 초기화 완료. reset이 실제로 파일을 주고 평생 유효 초기화가 0 → 1.,백업으로 새로 시작해요!|파일을 챙겨 출발해요!,Let's restart with our backups!|Let's take our backups along!,전신 · 큰 진행 단계가 실제로 끝난 뒤. 파일을 받고 새 회차에 들어온 뒤. 미리보기·초기화 버튼 설명은 다른 장면.
+화면 문구,주요 장면,,alli_first_sync,첫 클라우드 동기화 완료. sync에서 실제로 GB를 주어 cloud.syncs가 0 → 1.,동기화가 끝났어요!|구름에 닿았어요!,Cloud sync is done!|We reached the cloud!,전신 · 큰 진행 단계가 실제로 끝난 뒤. 실제로 GB가 지급된 뒤. 첫 초기화보다 규모가 큰 변화. 별도 신규 결제는 없음.
+화면 문구,주요 장면,,alli_season_start,새 꾸미기 시즌. 첫 본편 스냅샷의 Cosmetics.rotation(now)가 마지막 표시 회차보다 큼.,"쉿, 새 시즌이 열렸어요!|새 꾸미기를 구경해요!","Psst, the new season's here!|Let's peek at the new looks!",전신 · 달력에 따라 바뀌는 새 콘텐츠 · 시즌에는 f51 제안. 새로운 회차 처음 접속. f51 선물 컷. 교환소 구경으로 이어짐. 이미 선물이나 조각을 받았다는 말과 분리.
+화면 문구,주요 장면,,alli_event_start,한정 이벤트 시작. 본편 스냅샷 때 LiveTuning.eventAt(now)의 유효 시작 시각이 해당 이벤트의 마지막 기록보다 새로움.,"쉿, 새 놀이가 생겼어요!|같이 놀아 볼까요?","Psst, a new way to play!|Want to play together?",전신 · 달력에 따라 바뀌는 새 콘텐츠 · 시즌에는 f51 제안. 유효한 이벤트가 시작된 이후 첫 확인. 시즌 꾸미기와는 별도. 룰·기간은 카드.
+화면 문구,주요 장면,,alli_purchase_thanks,"실제 유료 지급 감사. 실제 지급에 성공한 코어 상품이 감사 대상을 저장하고, 이후 본편 스냅샷에서 한 번 꺼낸다. 결제 콜백과 연결할 때 복원·갱신·취소는 화면에서 걸러낸다.","와아, 정말 고마워요!|골라 줘서 고마워요!","Aww, thank you!|Thanks for picking that!",SD · d12 · 구매 완료 카드 곁. 지급 완료 카드 옆 SD d12 한마디. 결제 전·취소·복원·자동 갱신에는 쓰지 않는다.
+화면 문구,주요 장면,,alli_first_down,첫 앱 다운. 첫 실제 Alert.Crash 행이 본편에 있음. 한 밀기 안에서 이미 건드렸다면 Beat.Swiped의 충돌 행도 인정한다. detail은 앱 ID.,"어라, 앱이 꼼짝도 안 해요.|다시 시작을 눌러 봐요!","Huh, the app won't budge.|Try the restart button!",전신 · 첫 다운의 반전과 재시작. 처음 긁히는 위기와 재시작 버튼. 확인 후 그 버튼으로 돌아간다. 실제 기기 고장으로 겁주지 않는다.
+화면 문구,기능·첫 사용,,alli_unlock_shop,앱 상점. 본편 성공 밀기와 함께 살 수 있는 미보유 앱이 있거나 시작 덱 밖의 앱을 이미 구매함.,앱 상점이 열렸어요!|새 앱을 구경해 볼까요?,The app shop is open!|Want to peek at the new apps?,합침 · ftue:buy. 앞서 본 판을 더 잘 정리할 새 앱을 골라 보는 첫 동선.
+화면 문구,기능·첫 사용,,alli_unlock_upgrade,앱 강화. 본편 성공 밀기와 함께 장착 앱 강화를 살 수 있거나 실제로 강화함.,이제 앱을 키울 수 있어요!|앱을 튼튼하게 키워요!,Now we can build up our apps!|Let's make our apps stronger!,합침 · ftue:upgrade. 앱을 산 다음 강하게 만드는 기능. 유료 강화 안내로 바꾸지 않는다.
+화면 문구,기능·첫 사용,,alli_unlock_deck,덱. 본편 밀기 이후 시작 덱 밖의 앱을 수집함.,덱에 넣을 앱을 골라요!|덱에 누굴 넣어 볼까요?,Pick apps to put in your deck!|Who should go in the deck?,SD · g07 · 첫 덱 편집 힌트. 보유 앱과 이번 판에 나올 앱의 차이가 처음 생긴다.
+화면 문구,기능·첫 사용,,alli_unlock_synergy,"덱 시너지. 성공 밀기 후, 시작 덱 밖의 앱을 하나 이상 장착했고 Engine.activeSets > 0. 시작 덱의 시너지는 첫 덱 변경을 경험한 뒤 소개한다.",같은 팀이면 더 세져요!|끼리끼리 힘을 모아요!,Matching apps team up!|They get stronger together!,SD · b04 · 새 장착 시너지. 조합을 직접 만들어 본 뒤. 미루가 단위를 읽기보다 함께 놓은 앱들의 변화에 반응한다.
+화면 문구,기능·첫 사용,,alli_unlock_battery,배터리 잔량. 첫 안내 이후 에너지가 최대치보다 낮아짐. 무료 밀기 동안에는 배터리를 쓰지 않음.,밀면 배터리를 써요!|배터리가 다시 차올라요!,Swiping uses battery power!|Your battery fills back up!,SD · c03 · 첫 배터리 감소. 첫 배터리 감소. 처음 바닥난 순간이나 알림 권한과 다름.
+화면 문구,기능·첫 사용,,alli_unlock_power_bank,보조배터리. 보조배터리 사용 뒤 초과 보유량이 생기거나 보조배터리 교환권이 들어옴.,보조배터리로 채워요!|배터리를 더 챙겨요!,Use a power bank to recharge!|Let's pack some spare power!,SD · c04 · 예비 충전. 기본 자동 충전과 별개의 보조 충전 수단.
+화면 문구,기능·첫 사용,,alli_unlock_fever,"피버 준비. 게이지 10,000bp 도달 또는 피버 실제 발동.",번개로 피버를 켜요!|피버 땐 더 신나요!,Tap the bolt to start Fever!|Fever makes things extra fun!,전신 · 게임의 주요 보상 순간인 첫 피버 소개. 처음 준비됐거나 실제로 들어간 순간. 전신 소개와 반복 SD 시작을 구분.
+화면 문구,기능·첫 사용,,alli_unlock_event_cards,이벤트 카드. Engine.eventSlots > 0.,이벤트 카드를 끼워요!|카드로 판을 바꿔 봐요!,Let's slot in an event card!|Try a card to shake things up!,전신 · 판 변주가 처음 열리는 장면. 덱 슬롯으로 판의 변주를 만드는 첫 계기. 이벤트 달력 시작 대사와 다름.
+화면 문구,기능·첫 사용,,alli_unlock_assists,알림창 강화. 최고 레벨이 첫 알림창 강화인 Assist.Overload.unlockLevel에 도달함.,알림창도 더 키워요!|알림창을 손봐요!,We can upgrade the shade too!|Let's give the shade a boost!,합침 · level_up:unlocks. 개별 앱 강화가 아니라 알림 판에 작용하는 기능.
+화면 문구,기능·첫 사용,,alli_unlock_pro,PRO 앱. 그 회차의 보유 앱 중 하나에 engine.proLevel을 충족함.,앱이 프로가 돼요!|프로 앱을 만나 봐요!,Apps can go Pro now!|Let's meet the Pro apps!,합침 · level_up:unlocks. 일반 강화 뒤 열리는 앱별 성장. 구매 전인지 실제 등급을 올렸는지 구분.
+화면 문구,기능·첫 사용,,alli_unlock_game_apps,게임 앱. 활성 카탈로그에서 gameExpansion 앱에 레벨·초기화 조건을 모두 충족함.,게임 앱이 놀러 왔어요!|게임 앱도 함께 놀아요!,Game apps came out to play!|Game apps can play along too!,SD · d11 · 새 앱 종류 소개. 게임 카테고리의 새 앱들을 판에서 만나는 계기.
+화면 문구,기능·첫 사용,,alli_unlock_inbox,보상 모음함. 밀기 시작 후 출석 수령 자격 또는 오프닝 조각 수령 자격이 생김.,선물함을 열어 볼까요?|받을 게 여기 모여요!,Want to open the gift box?|Your goodies gather here!,합침 · sheet:inbox. 모음함을 볼 차례. 수령 완료와 빈 모음함은 별도.
+화면 문구,기능·첫 사용,,alli_unlock_book,앱 도감. 시작 덱 밖의 첫 앱이 수집 기록에 들어옴.,도감에 앱이 모여요!|도감에 새 친구가 와요!,Your apps fill up the book!|New friends fill up the book!,SD · g09 · 앱 수집 첫 안내. 새 앱을 수집했을 때. 그 앱을 장착하는 덱과 분리.
+화면 문구,기능·첫 사용,,alli_unlock_attendance,출석. 밀기 시작 후 이날 출석 수령 자격이 있음.,출석 선물을 받아요!|출석표에 도장을 찍어요!,Let's get the check-in gift!|Let's stamp the check-in card!,합침 · sheet:inbox. 당일 자격이 있는 첫 출석 보상. 이미 받았다는 표현은 피한다.
+화면 문구,기능·첫 사용,,alli_unlock_missions,"일일 미션. 성공 밀기 후, 오늘 미션 중 최소 한 항목의 실제 진행이 목표에 도달함.",오늘 할 일을 볼까요?|미션을 골라 볼까요?,Want to see today's tasks?|Want to pick a mission?,SD · a08 · 첫 목표 달성. 한 항목의 진행이 실제 성립해 미션을 안내하는 시점.
+화면 문구,기능·첫 사용,,alli_unlock_achievements,업적·칭호. 계정에 첫 업적 칭호가 들어옴.,업적이 쌓여요!|칭호도 얻을 수 있어요!,Achievements pile up!|You can earn titles too!,SD · b09 · 첫 칭호. 일일 할 일보다 긴 기록과 첫 칭호를 확인한다.
+화면 문구,기능·첫 사용,,alli_unlock_daily_challenge,일일 도전. 첫 도전 열쇠를 실제로 사용한 뒤 본편에 복귀한 성공 응답.,도전 전용 판이 열려요!|도전 판에서 놀아 봐요!,There's a special challenge!|Let's play the challenge board!,SD · b08 · 첫 도전 뒤. 별도의 고정 판을 사용하고 본편으로 돌아온 뒤. 입장 전 대사로 오해하지 않는다.
+화면 문구,기능·첫 사용,,alli_unlock_leaderboard,순위표. 첫 도전 결과를 당시 리그의 본편 기록에 저장함.,순위표에서 기록을 봐요!|다른 기록도 볼까요?,See scores on the leaderboard!|Want to peek at other scores?,합침 · challenge:result. 도전 기록을 저장한 뒤. 실제 순위 변화나 승리를 임의로 발표하지 않는다.
+화면 문구,기능·첫 사용,,alli_unlock_cosmetics,조각 교환소. 조각 잔고가 처음 양수가 됨.,조각으로 꾸밀 수 있어요!|조각으로 옷을 바꿔요!,Trade pieces for new looks!|Swap pieces for something cute!,SD · d11 · 조각을 얻은 뒤. 첫 조각의 사용처. 성능이 오른다고 약속할 상황이 아니다.
+화면 문구,기능·첫 사용,,alli_unlock_spam_filter,스팸 필터. 백업 상점에서 스팸 필터가 규칙상 열림.,스팸 필터를 써 봐요!|스팸을 걸러 볼까요?,Try out the spam filter!|Want to filter out spam?,SD · c06 · 새 스팸 대응. 스팸을 덜 받는 강화. 방금 전화 한 통을 차단한 반응과 다르다.
+화면 문구,기능·첫 사용,,alli_unlock_interrupt_block,방해 차단. 클라우드 상점에서 QuietHours가 규칙상 열림.,방해 차단을 써 봐요!|끼어들 틈을 막아요!,Try blocking interruptions!|Let's stop those interruptions!,SD · c11 · 새 방해 차단. 클라우드 계열의 방해 완화 강화. 일시 발동 카드와 구분.
+화면 문구,기능·첫 사용,,alli_unlock_dnd,방해 금지 카드. 방해 금지 이벤트 카드를 보유함.,방해 금지로 쉬어 봐요!|방해 금지를 켜 볼까요?,Try a Do Not Disturb break!|Want to try Do Not Disturb?,합침 · sheet:deck. 덱에서 다루는 능동 효과. UI가 조건과 효과를 설명한다.
+화면 문구,기능·첫 사용,,alli_unlock_growth,장기 성장. GrowthProgress.active가 참.,성장 목표가 생겼어요!|다음 목표를 볼까요?,More growth goals popped up!|Want to see the next goal?,SD · a07 · 장기 목표. 회차가 쌓인 뒤 볼 목표가 생긴 최초 시점.
+화면 문구,기능·첫 사용,,alli_unlock_reset,공장 초기화 개방. 성공 응답의 본편이 level >= rules.resetLevel에 처음 도달해 문을 열었을 때. 유효 지급을 동반한 과거 초기화도 이 조건을 충족한다.,공장 초기화가 열렸어요!|초기화를 살펴볼까요?,Factory reset is available!|Want to look at factory reset?,SD · g05 · 초기화가 처음 가능할 때. 이제 초기화 시트를 볼 수 있다. 실제 소지 앱을 잃었다고 단정하지 않는다.
+화면 문구,기능·첫 사용,,alli_unlock_cloud,"동기화 가능. Engine.canSync(state, now)가 처음 참일 때. 시간 조건만 풀리면 본편 스냅샷으로도 보낸다.",동기화가 열렸어요!|클라우드를 볼까요?,Cloud sync is open!|Shall we look at the cloud?,"SD · g06 · 동기화가 처음 가능할 때. 요건을 채워 동기화를 할 수 있게 됐다. 초기화의 다른 이름이 아니며, 지급 완료도 아니다."
+화면 문구,기능·첫 사용,,alli_unlock_backup_shop,백업 상점. 주기의 유효 초기화 횟수가 양수.,백업 상점이 열렸어요!|백업 파일로 강화해요!,The backup shop is open!|Upgrade with your backup files!,합침 · alli_first_reset. 첫 초기화 뒤 모은 파일의 사용처. 별도 장면 대신 결과에 붙임.
+화면 문구,기능·첫 사용,,alli_unlock_cloud_shop,클라우드 상점. 첫 유효 클라우드 동기화 이후.,클라우드 상점이 열렸어요!|구름 상점을 구경해요!,The cloud shop is open!|Let's peek in the cloud shop!,합침 · alli_first_sync. 첫 동기화 뒤 모은 GB의 사용처. 별도 장면 대신 결과에 붙임.
+화면 문구,기능·첫 사용,,alli_unlock_premium,프리미엄 별. 프리미엄 선택권 또는 앱 별이 계정에 있음.,앱의 별을 살펴봐요!|앱에 별을 달 수 있어요!,Let's look at those app stars!|Apps can wear stars now!,합침 · sheet:premium. 선택권 또는 별이 계정에 들어온 상황. 구매를 압박할 계기가 아니다.
+화면 문구,기능·첫 사용,,alli_unlock_ads,광고 보상. 보상형 슬롯의 첫 성공 지급이 사용 횟수에 반영됨.,광고 보상도 볼 수 있어요.|광고 보상을 살펴볼까요?,Ad rewards are here too.|Want to see the ad rewards?,합침 · sheet:inbox. 최초 실제 지급 뒤 반영되는 코어 조건. 광고를 봐야 한다고 몰아가지 않는다.
+화면 문구,기능·첫 사용,,alli_unlock_data_shop,데이터 상점. 본편 성공 밀기 이후 실제 데이터 잔고가 양수일 때.,데이터 상점을 둘러봐요!|데이터가 뭔지 볼까요?,Let's look in the data shop!|Want to see what Data does?,합침 · sheet:data. 실제 데이터가 생긴 시점. 가격 비교·설명은 상점의 UI가 담당.
+화면 문구,기능·첫 사용,,alli_unlock_pass,패스. 패스 혜택 종료 시각이 현재보다 미래.,패스 혜택을 볼 수 있어요.|어떤 패스가 있는지 봐요!,You can view pass perks here.|Let's see which passes are here!,합침 · sheet:pass. 패스 이용 중이어서 보이는 단계. 구매 전 권유나 구매 완료 감사와 다르다.
+화면 문구,주요 장면,,alli_reset_intro,초기화가 실제로 가능한 상태에서 초기화 시트를 처음 연다.,이게 공장 초기화 버튼이에요! 다시 시작하면 더 강해져요!,This is the factory reset button! Start over and come back stronger!,전신 f52. 첫 초기화 완료와 별개. 이 대사 직후 위험·유지 항목을 실제 시트에서 볼 수 있다. 기존 원문 2문장.
+신규 작성 요청,앱 밖 푸시 알림,,push_energy_full,동의한 플레이어가 자리를 비운 동안 실제로 배터리가 완충됐다.,,,권한 설명에 쓰는 사례. OS 알림용 제목·본문을 새로 제안한다. 배터리가 실제로 찬 뒤에만 해당.
+신규 작성 요청,앱 밖 푸시 알림,,push_gift_ready,동의한 플레이어에게 실제로 수령 가능한 선물이 있고 앱이 꺼져 있다.,,,출석이나 이벤트 선물. 지급 완료가 아니며 보상함에 선택지를 알린다.
+신규 작성 요청,앱 밖 푸시 알림,,push_return_reminder,복귀 알림을 켠 플레이어가 자리를 비웠고 다시 해 볼 만한 구체적인 계기가 있다.,,,없는 보상·긴급 마감·손실을 꾸며내지 않는다. 죄책감이나 시간 압박 없이 돌아올 이유를 한 번 제시한다.
