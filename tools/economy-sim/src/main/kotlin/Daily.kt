@@ -144,6 +144,7 @@ data class Profile(val label: String, val payer: Payer, val slots: Set<AdSlot> =
 /** The app with the highest unlock level: "last app" in the reports. */
 internal val lastApp get() = Catalog.apps.maxBy { it.unlockLevel }
 private val LAST_APP get() = lastApp.id
+private const val LATE_PRESTIGE_MIN_LEVEL = 100
 internal fun savingForLastApp(s: GameState): Boolean =
     screenOnly && s.level >= lastApp.unlockLevel && LAST_APP !in s.appLevels
 private const val START = 1_000_000L
@@ -196,6 +197,7 @@ interface DailyAudit {
     fun screenAction(action: String, item: String = "") = Unit
     fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long)
     fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int)
+    fun latePrestigeChoice(action: String, state: GameState, day: Double, activeMin: Double) = Unit
     fun endDay(day: Int, state: GameState)
     fun dayEconomy(day: Int, state: GameState, timeline: Timeline) = Unit
 }
@@ -257,7 +259,7 @@ fun unlockLevels(): Map<Int, List<String>> {
 }
 
 /** [update]: on this day (0-based) the pack is switched on, as a content update reaching a veteran save. */
-fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolean = false, update: Pair<Int, com.graviton94.notificationcleaner.core.ContentPack>? = null, payer: Payer = Payer.Free, slots: Set<AdSlot> = AdSlot.entries.toSet(), stopAtLv124: Boolean = false, stopPaidAfterDay: Int? = null, audit: DailyAudit? = null, input: InputPolicy = InputPolicy.Best, deckPolicy: DeckPolicy = DeckPolicy.Synergy, stopAtFirstReset: Boolean = false): Timeline {
+fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolean = false, update: Pair<Int, com.graviton94.notificationcleaner.core.ContentPack>? = null, payer: Payer = Payer.Free, slots: Set<AdSlot> = AdSlot.entries.toSet(), stopAtLv124: Boolean = false, stopPaidAfterDay: Int? = null, audit: DailyAudit? = null, input: InputPolicy = InputPolicy.Best, deckPolicy: DeckPolicy = DeckPolicy.Synergy, stopAtFirstReset: Boolean = false, holdLateReset: Boolean = false, stopAtLastApp: Boolean = false): Timeline {
     if (Catalog.packs.isNotEmpty()) Catalog.packs = emptySet()  // shared global: only touch it when needed (parallel runs)
     require(!screenOnly || payer.monthlyData == 0L) { "Screen profiles must use a Play product for data purchases" }
     val tl = Timeline()
@@ -276,6 +278,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
     var sinceReset = 0
     var resetClock = 0.0
     var bestResetSlope = 0.0
+    var heldResetThisRun = false
     var everSyncs = 0
     val gap = (16 * 60 / plan.sessions) * 60_000L
     val ads = AdBudget(payer.adsPerDay)
@@ -462,7 +465,10 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 }
                 observe()
                 if (reachedTarget(day)) break@play
-                if (tl.lastAppDay == null && LAST_APP in s.appLevels) tl.lastAppDay = dayOf(t)
+                if (tl.lastAppDay == null && LAST_APP in s.appLevels) {
+                    tl.lastAppDay = dayOf(t)
+                    if (stopAtLastApp) break@play
+                }
                 // Exploit probe: from week 2, reset the moment Lv25 is reached.
                 if (spam && day >= 7 && s.level >= engine.rules.resetLevel && engine.backupFilesNow(s) > 0) {
                     s = chooseDeck(spendBackup(engine.factoryReset(s, t)!!), deckPolicy)
@@ -508,11 +514,14 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             }
             sinceReset++
             if (savingForLastApp(s)) continue
+            val nearLastApp = screenOnly && engine.rules.progressionV3 && tl.lastAppDay == null &&
+                s.level in LATE_PRESTIGE_MIN_LEVEL until lastApp.unlockLevel
             // 2nd prestige: sync at the wall, when resets have stopped paying for a while.
             val gb = engine.cloudGbNow(s, t)
             val syncChoice = if (engine.rules.progressionV3) engine.syncWall(s, t) else
                 (sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s, t)
             if (resets && gb > 0 && syncChoice) {
+                if (nearLastApp) audit?.latePrestigeChoice("sync", s, dayOf(t), tl.activeMin)
                 if (traceResets && seed == traceSeed) println("  동기화 d${"%.1f".format(dayOf(t))} Lv${s.level} +$gb GB 평생 ${s.backup.cloud.lifetime + gb} 이번 주기 파일 ${s.backup.lifetime}")
                 tl.lastSyncLevel = s.level
                 val synced = (if (screenOnly) meta.sync(s, t) else engine.sync(s, t))!!
@@ -526,6 +535,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 sinceReset = 0
                 bestResetSlope = 0.0
                 resetClock = tl.activeMin
+                heldResetThisRun = false
                 continue
             }
             val resetSlope = Math.log(gain) / (tl.activeMin - resetClock).coerceAtLeast(1.0)
@@ -534,6 +544,12 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val resetChoice = if (engine.rules.progressionV3) engine.resetCadenceReady(s) else
                 resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s)
             if (resets && s.level >= engine.rules.resetLevel && offer > 0 && resetChoice) {
+                if (nearLastApp && holdLateReset && !heldResetThisRun && s.level >= s.backup.bestLevel - 1) {
+                    heldResetThisRun = true
+                    audit?.latePrestigeChoice("wait", s, dayOf(t), tl.activeMin)
+                    continue
+                }
+                if (nearLastApp) audit?.latePrestigeChoice("reset", s, dayOf(t), tl.activeMin)
                 if (traceResets && seed == traceSeed) println("  초기화 d${"%.1f".format(dayOf(t))} Lv${s.level} P${s.runEarned.toString().length}자리 +$offer 파일 평생 ${s.backup.lifetime + offer} 가치Lv${s.backup.lv(com.graviton94.notificationcleaner.core.BackupItem.Value)} 유효초기화 ${s.backup.resets} 덱 ${s.active.size} 최고티어 ${s.appLevels.keys.maxOf { com.graviton94.notificationcleaner.core.Catalog.app(it).tier }} 정체 $stallSessions")
                 tl.lastResetLevel = s.level
                 s = shop.useTicket(s, CreditItem.BackupBoost, t) ?: if (payer.monthlyData > 0) shop.buyItem(s, CreditItem.BackupBoost, t) ?: s else s
@@ -554,6 +570,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 sinceReset = 0
                 bestResetSlope = 0.0
                 resetClock = tl.activeMin
+                heldResetThisRun = false
             }
         }
         tl.runDigitsByDay[day + 1] = s.runEarned.toString().length

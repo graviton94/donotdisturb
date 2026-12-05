@@ -277,6 +277,8 @@ fun main(args: Array<String>) {
         args[3].toInt(), profilesFor(args.getOrNull(4)), args.getOrNull(5)?.let(InputPolicy::valueOf) ?: InputPolicy.Best)
     if (args.firstOrNull() == "launch-v1") return launchV1(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
         profilesFor(args.getOrNull(4)), (args.getOrNull(5) ?: "Best").split(',').toSet())
+    if (args.firstOrNull() == "late-reset-audit") return lateResetAudit(
+        java.io.File(args[1]), args[2].toInt(), args[3], args.getOrNull(4))
     if (args.firstOrNull() == "challenge-star-audit") return challengeStarAudit(java.io.File(args.getOrNull(1) ?: error("Choose a CSV output file")))
     if (args.firstOrNull() == "challenge-star-proposal") return challengeStarProposal(java.io.File(args.getOrNull(1) ?: error("Choose a CSV output file")))
     if (args.firstOrNull() == "offline-upgrade-audit") return offlineUpgradeAudit(java.io.File(args.getOrNull(1) ?: error("Choose an output directory")))
