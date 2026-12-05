@@ -1094,7 +1094,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #vn .vn-box{position:absolute;left:12px;right:12px;bottom:calc(var(--sb,0px) + 22px);min-height:128px;padding:24px 20px 26px;background:#FFFDF8;border:3px solid #2A1E14;border-radius:20px;box-shadow:0 10px 28px #0007;text-align:left}
 #vn .vn-nm{position:absolute;top:-17px;left:20px;padding:4px 16px;border-radius:12px;background:#3A7BFF;color:#fff;font:800 15px/1.4 sans-serif}
 #vn .vn-box.r .vn-nm{left:auto;right:20px}
-#vn .vn-tx{white-space:normal;text-wrap:pretty;color:#2A1E14;font:700 18px/1.5 sans-serif;min-height:54px}
+#vn .vn-tx{white-space:normal;text-wrap:pretty;color:#2A1E14;font:700 18px/1.5 sans-serif;min-height:0}#vn .vn-box{display:flex;flex-direction:column;justify-content:center}
 #vn .vn-nx{position:absolute;right:18px;bottom:12px;width:0;height:0;border:8px solid transparent;border-top:10px solid #3A7BFF;border-bottom:0;opacity:0}
 #vn .vn-box.more .vn-nx{opacity:1;animation:vnblink 1s steps(2) infinite}
 @keyframes vnblink{50%{opacity:.2}}
@@ -1201,7 +1201,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #vn.onb-cut::before{display:none}
 body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
 #vn.onb-sd .vn-ch{display:none}
-#vn.onb-sd .vn-box{min-height:86px;padding:21px 18px 16px}
+#vn.onb-sd .vn-box{min-height:86px;padding:18px 18px}
 #vn.onb-sd .vn-tx{min-height:0;font-size:16px}
 /* v5 (purchase thanks A, #alli): 140px SD, its lower 28px hidden behind the box, small nameplate on the box corner under it. */
 /* Layers: nameplate > box (dark outline, white fill) > SD. The box paints on ::before so the SD can sit behind it without clipping. */
@@ -1214,7 +1214,7 @@ body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
 #vn.onb-sd-left .vn-nm{right:auto;left:14px}
 #vn.onb-dock .vn-box{bottom:calc(var(--sb,0px) + 83px)}
 #vn.onb-high .vn-box{top:calc(var(--st,0px) + clamp(84px,24vw,110px));bottom:auto}
-#vn.onb-high.onb-sd .vn-box{top:calc(var(--st,0px) + 118px);min-height:72px}
+#vn.onb-high.onb-sd .vn-box{top:calc(var(--st,0px) + 118px)}
 #vn.onb-swipe,#vn.onb-swipe .vn-box{pointer-events:none}
 #vn.onb-swipe .vn-hole::after{content:"";position:absolute;inset:-2px;border:2px solid #fff;border-radius:inherit;animation:onbPulse 1.25s ease-in-out infinite}
 @keyframes onbPulse{50%{opacity:.26}}
@@ -6559,7 +6559,7 @@ const ONB_STICKERS = {
   // one sticker per step, each acting out what the step explains (existing SD set, no new art needed)
   hud_points: 'd02', hud_level: 'b09', hud_battery: 'c04', board: 'a09', next: 'a02',
   dock_menu: 'g10', dock_shop: 'g09', dock_upgrade: 'g04', dock_deck: 'g07',
-  dock_reward: 'd01', swipe: 'a05', praise: 'a10',
+  dock_reward: 'd01', swipe: 'a05', praise: 'b03',
 };
 let onb = null, onbRowId = null, onbPlaying = false, onbHintBusy = false, onbHintRetry = 0, onbQa = false;
 const onbActive = () => !!onb && onb.step !== 'done';
