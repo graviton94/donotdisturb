@@ -1,6 +1,43 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [],
+ "pending": [
+  {
+   "id": "mascot-h",
+   "title": "마스코트 H. 상황 반응 (상반신 스티커 3종)",
+   "priority": 1,
+   "cols": 3,
+   "rows": 1,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/mascot/sheets/H.png",
+   "spec": "CHARACTER CANON — \"Miru\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, no antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, ribbons and clock charms, outfit, colours, emblem).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
+   "intro": "Three more waist-up reaction stickers for in-game moments: the battery just ran out, the player tapped Miru too many times, and a phone call turned out to be spam. Same size, baseline and finish as the earlier mascot sheets.",
+   "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v2.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
+   "source": "docs/design/mascot/miru-scene-asset-requests.md (lead 9fbb698)",
+   "items": [
+    {
+     "id": "h01",
+     "note": "첫 방전 · 빈 배터리 머쓱 (onb_battery_empty)",
+     "desc": "waist-up: holding a big empty battery icon (grey empty cells, white outline, no lightning bolt) upside down and peeking into it, then giving an awkward sheepish smile with one hand scratching her cheek; no tears, no sparks",
+     "out": 384
+    },
+    {
+     "id": "h02",
+     "note": "연속 터치 · 몇 번 눌렀더라 (miru_poke_3)",
+     "desc": "waist-up: counting on her raised fingers, then looking down at her hand with her head tilted in mild confusion, lips pursed; no numbers or question-mark letters, express it with the hand gesture only",
+     "out": 384
+    },
+    {
+     "id": "h03",
+     "note": "스팸 전화였다 · 민망 (miru_spam_call, 검수 후 확정)",
+     "desc": "waist-up: slowly lowering her white phone from her ear, eyes glancing aside, a small embarrassed sweat drop and slightly deflated smile (fooled by a spam call); not angry, not crying",
+     "out": 384
+    }
+   ]
+  }
+ ],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
