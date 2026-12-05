@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miru_channel_energy">Battery reminders</string>
+    <string name="miru_channel_gift">Gift reminders</string>
+    <string name="miru_channel_return">Comeback reminders</string>
+</resources>

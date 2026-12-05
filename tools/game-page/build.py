@@ -3,7 +3,10 @@ The page is the approved FX demo (docs/design/fx-demo) driven by the core engine
   python3 tools/game-page/build.py
   gradle -p core run --args="serve 8765 ../app/src/main/assets/game"   # play it in a browser
 """
-import json, pathlib, re, shutil
+import json, pathlib, re, shutil, sys
+
+sys.dont_write_bytecode = True
+from miru_copy import sync as check_miru_copy
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "app/src/main/assets/game"
 FX = ROOT / "docs/design/fx-demo"
@@ -21,6 +24,7 @@ eff_en = {k: v for k, v in json.loads((ROOT / "docs/content/app-effects.en.json"
 texts_en = {k: [[eff_en[k]["when"], eff_en[k]["then"], eff_en[k].get("note", "")], en["lines"][k]] for k in texts}
 
 # ---- i18n: every on-screen string is a key; each language is one file. The build refuses to ship a hole.
+check_miru_copy()
 I18N_DIR = ROOT / "tools/game-page/i18n"
 locs = {f.stem: json.loads(f.read_text()) for f in sorted(I18N_DIR.glob("*.json")) if re.fullmatch(r"[a-z]{2}(-[A-Za-z]{2,4})?", f.stem)}
 core = {f.stem[5:]: json.loads(f.read_text()) for f in sorted(I18N_DIR.glob("core-*.json"))}
@@ -49,7 +53,7 @@ title_fx = {
     if key.startswith("title_bg_")
 }
 outfits = sorted(path.stem.removesuffix("_title") for path in OUTFIT_F.glob("*_title.webp"))
-title_skins = {"effects": title_fx, "outfits": ["alli_outfit_" + name for name in outfits]}
+title_skins = {"effects": title_fx, "outfits": ["miru_outfit_" + name for name in outfits]}
 for mark, file_name in (("__LOADING_COPY__", "loading-tips.json"), ("__TITLE_NOTES__", "title-notifications.json")):
     page = page.replace(mark, json.dumps(json.loads((COPY_DIR / file_name).read_text()), ensure_ascii=False))
 page = page.replace("__TITLE_SKINS__", json.dumps(title_skins))

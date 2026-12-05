@@ -102,7 +102,7 @@ internal object ProgressPresentation {
 
 /** Lifetime scene keys plus bounded high-water marks for recurring UTC offerings. */
 @Serializable
-data class AlliSceneHistory(
+data class MiruSceneHistory(
     val seen: Set<String> = emptySet(),
     val season: Long = 0,
     val events: Map<String, Long> = emptyMap(),

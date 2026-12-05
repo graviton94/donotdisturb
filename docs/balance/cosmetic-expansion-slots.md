@@ -7,16 +7,16 @@
 | 종류 | 빈 칸 | 예시 ID | 범위 |
 |---|---|---|---|
 | `title_bg` | `null`이면 기본 낮 배경 | `title_bg_spring_window` · 봄날 창가 | 타이틀과 로딩 배경 |
-| `alli_outfit` | `null`이면 기본 복장 | `alli_outfit_raincoat` · 미르 우비 | 타이틀·대화·SD 미르 중 해당 그림이 있는 장면 |
+| `miru_outfit` | `null`이면 기본 복장 | `miru_outfit_raincoat` · 미르 우비 | 타이틀·대화·SD 미르 중 해당 그림이 있는 장면 |
 
 코어의 일반 계정 꾸미기와 같이 `ownedCosmetics`에 보유권, `equippedCosmetics[kind]`에 슬롯별 한 개를 저장한다. 같은 종류의 다른 복장을 장착하면 교체된다. 공장 초기화와 동기화 뒤에도 유지되며 저장 버전은 그대로다. 후속 기본으로 돌아가기 버튼은 소유권을 지우지 않고 장착값만 비우는 동작으로 연결한다.
 
 ```json
-{"cosmeticLoadout":{"theme":"mint_shade","title_bg":null,"alli_outfit":null}}
+{"cosmeticLoadout":{"theme":"mint_shade","title_bg":null,"miru_outfit":null}}
 ```
 
 ```json
-{"cosmeticLoadout":{"theme":"mint_shade","title_bg":"title_bg_spring_window","alli_outfit":"alli_outfit_raincoat"}}
+{"cosmeticLoadout":{"theme":"mint_shade","title_bg":"title_bg_spring_window","miru_outfit":"miru_outfit_raincoat"}}
 ```
 
 배경·복장은 점수나 P, 파일, GB, 배터리, 피버에 영향을 주지 않는다. 기본 일러스트는 즉시 표시하고, 장착 ID에 해당하는 정식 에셋이 있을 때 적용한다. 예시 ID 두 개는 샘플 보유권을 넣은 저장에서만 장착을 검증하는 값이다. 현행 `Cosmetics.offer`의 상품 목록과 구매 경로에는 올리지 않았다.

@@ -194,7 +194,7 @@ data class Account(
     val equippedCosmetics: Map<String, String> = emptyMap(),
     /** A fingerprint of the authenticated save owner. Never store the external account identifier. */
     val weeklyOwnerKey: String? = null,
-    val alliSceneHistory: AlliSceneHistory? = null,
+    val miruSceneHistory: MiruSceneHistory? = null,
     /** First main-board swipe that left the battery empty. */
     val firstBatteryDepletedAtMs: Long? = null,
 ) {

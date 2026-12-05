@@ -3,7 +3,7 @@ package com.graviton94.notificationcleaner.core
 enum class CosmeticKind(val id: String) {
     Theme("theme"), Card("card"), Title("title"), Chain("chain"),
     Burst("burst"), Trail("trail"), Sound("sound"), Backdrop("backdrop"),
-    TitleBackground("title_bg"), AlliOutfit("alli_outfit")
+    TitleBackground("title_bg"), MiruOutfit("miru_outfit")
 }
 
 enum class CosmeticRarity(val id: String) { Common("common"), Rare("rare"), Legendary("legendary") }
@@ -48,7 +48,7 @@ object Cosmetics {
     // Art and release timing are pending; test saves can exercise the slots before the examples go on sale.
     internal val expansionExamples = listOf(
         Cosmetic("title_bg_spring_window", CosmeticKind.TitleBackground, 18, CosmeticRarity.Rare, season = 1),
-        Cosmetic("alli_outfit_raincoat", CosmeticKind.AlliOutfit, 24, CosmeticRarity.Rare, season = 2),
+        Cosmetic("miru_outfit_raincoat", CosmeticKind.MiruOutfit, 24, CosmeticRarity.Rare, season = 2),
     )
     private val byId = (items + expansionExamples).associateBy(Cosmetic::id)
     private val seasonOne = seasons.filter { it.season == 1 }

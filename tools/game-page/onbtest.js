@@ -31,7 +31,7 @@ async function swipeRow(page, id) {
 
 async function main() {
   if (out) fs.mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
   const errors = [];
   const makePage = async (colorScheme = 'dark') => {
     const page = await browser.newPage({ viewport: { width: 360, height: 800 }, colorScheme, reducedMotion: 'reduce' });
@@ -43,12 +43,10 @@ async function main() {
     const page = await makePage();
     await page.goto(url());
     await waitStep(page, 'greet');
-    for (const step of ['greet', 'world', 'hud_points', 'hud_level', 'hud_battery', 'board', 'next',
-      'dock_menu', 'dock_shop', 'dock_upgrade', 'dock_deck', 'dock_reward']) {
+    for (const step of ['greet', 'world', 'alert_rain', 'pop', 'points']) {
       await waitStep(page, step);
       assert.equal((await state(page)).locked, true, step);
-      if (step !== 'greet' && step !== 'world') await page.locator('#vn .vn-hole').waitFor({ state: 'visible' });
-      if (step === 'next') assert.ok(await page.locator('#next-cta').isDisabled());
+      if (['pop', 'points'].includes(step)) await page.locator('#vn .vn-hole').waitFor({ state: 'visible' });
       await goNext(page, step);
     }
 
@@ -66,6 +64,10 @@ async function main() {
     await waitStep(page, 'praise');
     await page.waitForFunction(() => document.querySelector('#vn').dataset.onbStep === 'praise');
     await goNext(page, 'praise');
+    await goNext(page, 'pop_reaction');
+    await goNext(page, 'notice_battery');
+    await waitStep(page, 'notice_offer');
+    await page.locator('#vn-reminder-later').click();
     await goNext(page, 'handoff');
     await waitStep(page, 'wait');
     assert.equal((await state(page)).locked, false);
@@ -95,10 +97,19 @@ async function main() {
     await fetch(origin + '/api/new?seed=5');
     const qa = await makePage('light');
     await qa.goto(url('&novn&onb=next', 'en'));
-    await waitStep(qa, 'next');
-    assert.ok(await qa.locator('#next-cta').isDisabled());
+    await waitStep(qa, 'swipe');
     await qa.locator('#vn .vn-hole').waitFor({ state: 'visible' });
-    if (out) await qa.screenshot({ path: out + '/en-next.png' });
+    if (out) await qa.screenshot({ path: out + '/en-swipe.png' });
+    for (const [permission, step] of [
+      ['granted', 'notice_yes'], ['denied', 'notice_no'], ['unavailable', 'notice_unavailable'],
+    ]) {
+      await qa.goto(url('&onb=notice_offer&miruPermission=' + permission, 'en'));
+      await waitStep(qa, 'notice_offer');
+      await qa.locator('#vn-reminder-yes').click();
+      await waitStep(qa, step);
+      await goNext(qa, step);
+      await waitStep(qa, 'handoff');
+    }
     await qa.goto(url('&novn&noftue&onb=next', 'en'));
     await qa.locator('#dock').waitFor({ state: 'visible' });
     assert.equal((await state(qa)).step, 'done');

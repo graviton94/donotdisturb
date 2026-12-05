@@ -31,8 +31,8 @@ object SaveCodec {
     private const val MAX_BYTES = 900_000
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; explicitNulls = false }
 
-    fun encode(s: GameState, checked: Boolean = false): String {
-        val payload = json.encodeToString(GameState.serializer(), s)
+    fun encode(s: GameState, checked: Boolean = false, legacyMiruCloud: Boolean = false): String {
+        val payload = if (legacyMiruCloud) MiruSaveNames.cloudProjection(s, json) else json.encodeToString(GameState.serializer(), s)
         val version = if (checked) SAVE_VERSION else LEGACY_WRITE_VERSION
         val integrity = if (checked) ",\"sha256\":\"${digest(payload)}\"" else ""
         return """{"save":$version,"economy":2,"packs":${json.encodeToString(Catalog.packs.map { it.name })},"state":$payload$integrity}"""
@@ -61,8 +61,9 @@ object SaveCodec {
             require(state.active.all { (state.appLevels[it] ?: 0) > 0 })
             require(state.rows.all { it.kind != RowKind.App || it.app != null })
         }
-        if ("알림 해일" !in state.account.titles) return state
-        return state.withAccount { it.copy(titles = it.titles - "알림 해일" + Achievement.Wave9.title) }
+        val named = MiruSaveNames.read(state, saved, json)
+        if ("알림 해일" !in named.account.titles) return named
+        return named.withAccount { it.copy(titles = it.titles - "알림 해일" + Achievement.Wave9.title) }
     }
 
     enum class RecoverySource { PRIMARY, PREVIOUS, MISSING, UNREADABLE }

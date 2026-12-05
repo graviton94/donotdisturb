@@ -12,6 +12,7 @@ import android.webkit.JavascriptInterface
 import com.graviton94.notificationcleaner.core.AwayClock
 import com.graviton94.notificationcleaner.core.ChallengeLeague
 import com.graviton94.notificationcleaner.core.GameState
+import com.graviton94.notificationcleaner.core.MiruReminderKind
 import com.graviton94.notificationcleaner.core.SaveCodec
 import com.graviton94.notificationcleaner.core.WebSession
 import com.graviton94.notificationcleaner.core.WeeklyTier
@@ -26,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import com.graviton94.notificationcleaner.platform.Telemetry
+import com.graviton94.notificationcleaner.platform.MiruReminders
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
@@ -36,6 +38,50 @@ import java.util.concurrent.Executors
  */
 class GameBridge(private val context: Context) {
     private val debugTransactions = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+    private val reminders = MiruReminders(context)
+    @Volatile private var reminderDestination: String? = null
+
+    @JavascriptInterface
+    fun takeMiruReminderDestination(): String = synchronized(lock) {
+        reminderDestination.orEmpty().also { reminderDestination = null }
+    }
+
+    fun reminderOpened(kind: String?) {
+        if (MiruReminderKind.entries.any { it.id == kind }) reminderDestination = kind
+    }
+
+    fun beginReminderForeground() = reminders.foreground()
+
+    fun beginReminderBackground() {
+        val at = now()
+        val fullAt = synchronized(lock) { session.mainBatteryStatus(at).fullAtMs }
+        reminders.background(at, fullAt)
+    }
+
+    @JavascriptInterface
+    fun miruReminderOptions(): String = reminders.options().toString()
+
+    @JavascriptInterface
+    fun miruReminderLanguage(code: String) = reminders.language(code)
+
+    @JavascriptInterface
+    fun setMiruReminderOff(id: String) {
+        MiruReminderKind.entries.firstOrNull { it.id == id }?.let { reminders.setEnabled(it, false) }
+    }
+
+    @JavascriptInterface
+    fun requestMiruReminder(id: String, kindId: String) {
+        val kind = MiruReminderKind.entries.firstOrNull { it.id == kindId }
+        val host = activity as? MainActivity
+        if (kind == null || host == null) return cb("onMiruReminder", id, "unavailable")
+        host.runOnUiThread { host.requestMiruPermission(id, kind) }
+    }
+
+    internal fun completeMiruPermission(id: String, kind: MiruReminderKind, result: String) {
+        if (result == "granted") reminders.setEnabled(kind, true)
+        cb("onMiruReminder", id, result)
+    }
+
     private val saveFile = File(context.filesDir, "save.json")
     private val prefs = context.getSharedPreferences("clock", 0)
     private val lock = Any()
@@ -103,6 +149,7 @@ class GameBridge(private val context: Context) {
         val t = now()
         val previousPassDay = session.state.account.passDay
         val previousFever = session.state.feverUntil
+        val firstDepletedBefore = session.saveState().account.firstBatteryDepletedAtMs
         val replyStarted = SystemClock.elapsedRealtime()
         val out = when (method) {
             "snapshot" -> session.snapshot(t)
@@ -119,7 +166,7 @@ class GameBridge(private val context: Context) {
             "info" -> JSONObject().put("billing", billing?.ready == true).put("version", runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "").put("package", context.packageName).put("adPrivacy", ads?.privacyRequired == true)
                 .apply { BuildConfig.CLOSED_TEST_COHORT.takeIf(String::isNotBlank)?.let { put("cohort", it) } }
                 .toString()
-            "wipe" -> { wipeSave(); prefs.edit().clear().apply(); rankPrefs.edit().clear().apply(); session = WebSession(now = t); tune(session); session.snapshot(t) }
+            "wipe" -> { reminders.clearSave(); wipeSave(); prefs.edit().clear().apply(); rankPrefs.edit().clear().apply(); session = WebSession(now = t); tune(session); session.snapshot(t) }
             "swipe" -> session.swipe(a.optString("id").toLong(), t)
             "answerCall" -> session.answerCall(a.optLong("id", -1), t)
             "fever" -> session.fever(t)
@@ -167,9 +214,11 @@ class GameBridge(private val context: Context) {
         }
         val replied = SystemClock.elapsedRealtime()
         when {
-            // alli-scene-triggers §1: a reply that carries alliScenes is written to disk before the page sees it,
+            // miru-scene-triggers §1: a reply that carries miruScenes is written to disk before the page sees it,
             // so killing the app right after the scene cannot replay it. Snapshots count too (season, event, thanks).
-            out.contains("\"alliScenes\"") -> save()
+            out.contains("\"miruScenes\"") -> save()
+            method == "swipe" && firstDepletedBefore == null &&
+                session.saveState().account.firstBatteryDepletedAtMs != null -> save()
             previousPassDay != session.state.account.passDay -> save()
             method == "swipe" || method == "fever" || previousFever != session.state.feverUntil -> queueProgressSave()
             changesState -> save()
@@ -299,7 +348,7 @@ class GameBridge(private val context: Context) {
 
     private suspend fun afterSignIn(id: String, acc: Account) {
         val cloud = runCatching { acc.download() }.getOrNull()
-        val (local, level, fresh) = synchronized(lock) { Triple(session.save(), session.state.level, session.state.level <= 2 && session.state.swipes < 30) }
+        val (local, level, fresh) = synchronized(lock) { Triple(SaveCodec.encode(session.saveState(), legacyMiruCloud = true), session.state.level, session.state.level <= 2 && session.state.swipes < 30) }
         when {
             cloud == null -> { acc.upload(local, level); cb("onAccount", id, true, "uploaded", JSONObject(acc.status().toString())) }
             fresh -> { useCloud(cloud); cb("onAccount", id, true, "restored", JSONObject(acc.status().toString())) }
@@ -319,18 +368,19 @@ class GameBridge(private val context: Context) {
         val cloud = cloudPending; cloudPending = null
         act.lifecycleScope.launch {
             if (choice == "cloud" && cloud != null) useCloud(cloud)
-            else { val (save, lv) = synchronized(lock) { session.save() to session.state.level }; acc.upload(save, lv) }
+            else { val (save, lv) = synchronized(lock) { SaveCodec.encode(session.saveState(), legacyMiruCloud = true) to session.state.level }; acc.upload(save, lv) }
         }
     }
 
     private fun useCloud(cloud: Account.Cloud) {
         val st = runCatching { SaveCodec.decode(cloud.save) }.getOrNull() ?: return
+        reminders.foreground()
         synchronized(lock) { session = WebSession(state = st, now = now()); tune(session); save() }
         reload?.invoke()
     }
 
     @JavascriptInterface
-    fun signOut(): String { account?.signOut(); synchronized(lock) { session.bindWeeklyAccount(null) }; return account() }  // weekly rewards stop binding to the old account
+    fun signOut(): String { reminders.foreground(); account?.signOut(); synchronized(lock) { session.bindWeeklyAccount(null) }; return account() }  // weekly rewards stop binding to the old account
 
     /** Two taps in the page, then here: server data and the Firebase user go; this phone keeps playing as a guest. */
     @JavascriptInterface
@@ -338,7 +388,7 @@ class GameBridge(private val context: Context) {
         val act = activity ?: return
         val acc = account ?: return cb("onAccount", id, false, "unavailable", null)
         act.lifecycleScope.launch {
-            try { acc.deleteAccount(); cb("onAccount", id, true, "deleted", JSONObject(acc.status().toString())) }
+            try { acc.deleteAccount(); reminders.clearSave(); cb("onAccount", id, true, "deleted", JSONObject(acc.status().toString())) }
             catch (e: CancellationException) { throw e } catch (e: Exception) { cb("onAccount", id, false, "error", JSONObject().put("type", e.javaClass.simpleName)) }
         }
     }
@@ -448,7 +498,7 @@ class GameBridge(private val context: Context) {
         val uid = acc.uid ?: return
         val snapshot = synchronized(lock) { session.saveState() }
         activity?.lifecycleScope?.launch {
-            val save = withContext(Dispatchers.IO) { SaveCodec.encode(snapshot) }
+            val save = withContext(Dispatchers.IO) { SaveCodec.encode(snapshot, legacyMiruCloud = true) }
             if (acc.uid == uid) acc.upload(save, snapshot.level)
         }
     }

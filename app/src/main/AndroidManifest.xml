@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- KakaoTalk login: see whether the talk app is installed -->
@@ -12,6 +14,9 @@
         android:theme="@style/Theme.NotificationCleaner">
         <!-- AdMob app id from build.gradle.kts (Google's test id in debug) -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobAppId}" />
+        <receiver android:name=".platform.MiruReminderReceiver" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
         <!-- Kakao login comes back through kakao<native app key>://oauth (build.gradle.kts kakaoScheme) -->
         <activity
             android:name="com.kakao.sdk.auth.AuthCodeHandlerActivity"

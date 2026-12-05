@@ -2,11 +2,11 @@
 // opens once, taps page through it, a reload does not repeat it, and an old device queue keeps only full keys.
 // Run after /api/new?seed=5 (no cheat). node tools/game-page/vntest.js <outDir>
 const { chromium } = require('playwright');
-const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
+const out = process.argv[2]; if (out) require('fs').mkdirSync(out, { recursive: true });
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
-  const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && !m.location().url.endsWith('/favicon.ico') && errors.push(m.text()));
   const boot = async () => { await p.goto('http://127.0.0.1:8765/index.html?nopace&notitle&auto=0&lang=ko&noftue'); await p.waitForTimeout(3500);
     await p.evaluate(() => document.querySelector('#acquisition.on [data-aq-ok]')?.click()); await p.waitForTimeout(300);
     await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(400); };
@@ -14,7 +14,7 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   // swipe the top rows through the page's own api() so the reply passes the scene hook
   const got = [];
   for (let i = 0; i < 40 && !got.length; i++) {
-    const r = await p.evaluate(async () => { const st = await __api('snapshot'); const row = st.rows.find(x => x.kind !== 'Call') || st.rows[0]; const o = await __api('swipe', { id: row.id }); return (o.alliScenes || []).map(s => s.key); });
+    const r = await p.evaluate(async () => { const st = await __api('snapshot'); const row = st.rows.find(x => x.kind !== 'Call') || st.rows[0]; const o = await __api('swipe', { id: row.id }); return (o.miruScenes || []).map(s => s.key); });
     got.push(...r);
   }
   console.log('signals', got.join(','));
@@ -24,18 +24,18 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   if ((await p.evaluate(() => window.__vn())).open) errors.push('merged key opened a scene');
   // sd: one line from the corner sticker, never the scene
   await p.evaluate(() => window.__scene('unlock_reset'));
-  const sd = await p.waitForFunction(() => { const a = document.querySelector('#alli .ab'); return /g05/.test(a?.src || '') && document.querySelector('#alli .ax span')?.textContent; }, null, { timeout: 8000 }).then(() => true).catch(() => false);
-  await p.screenshot({ path: `${out}/0-sd.png` });
+  const sd = await p.waitForFunction(() => { const a = document.querySelector('#miru .ab'); return /g05/.test(a?.src || '') && document.querySelector('#miru .ax span')?.textContent; }, null, { timeout: 8000 }).then(() => true).catch(() => false);
+  if (out) await p.screenshot({ path: `${out}/0-sd.png` });
   if (!sd) errors.push('sd line with g05 did not show'); if ((await p.evaluate(() => window.__vn())).open) errors.push('sd key opened a scene');
   await p.waitForTimeout(4500);
   // full: the scene
   await p.evaluate(() => window.__scene('milestone_25')); await p.waitForTimeout(2500);
   const v1 = await p.evaluate(() => window.__vn());
   console.log('scene', JSON.stringify(v1));
-  await p.screenshot({ path: `${out}/1-scene.png` });
+  if (out) await p.screenshot({ path: `${out}/1-scene.png` });
   if (!v1.open) errors.push('scene did not open');
   for (let i = 0; i < 12 && (await p.evaluate(() => window.__vn().open)); i++) { await p.click('#vn .vn-box'); await p.waitForTimeout(350); }
-  await p.screenshot({ path: `${out}/2-closed.png` });
+  if (out) await p.screenshot({ path: `${out}/2-closed.png` });
   const pending = (await p.evaluate(() => window.__vn())).queue;
   await boot(); await p.waitForFunction(() => window.__vn().open, null, { timeout: 8000 }).catch(() => {});
   const v15 = await p.evaluate(() => window.__vn());
@@ -53,5 +53,6 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   console.log('migrated queue', mq.join(','));
   if (mq.join(',') !== 'first_down') errors.push('old queue not cleaned: ' + mq.join(','));
   console.log(errors.length ? errors.join('\n') : 'no errors');
+  if (errors.length) process.exitCode = 1;
   await b.close();
 })();

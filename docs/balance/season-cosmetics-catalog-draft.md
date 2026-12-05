@@ -14,12 +14,12 @@
 |---|---|---|---:|---|---|
 | 1 겨울 · 타이틀 배경 | `title_bg_winter_bus_stop` | 눈 내린 정류장 / Snowy Bus Stop | 18 | 겨울 1일차 공개 · 기본 8종 | 옅은 하늘색 눈밭, 마른 정류장 유리와 작은 귤색 전광판. |
 | 1 겨울 · 타이틀 배경 | `title_bg_winter_lights_plaza` | 불빛 광장 / Winter Lights Plaza | 22 | 겨울 8일차 공개 · 기본 8종 | 눈 덮인 광장에 주황빛 전구 줄과 트리, 가로등. 짝 복장은 겨울 우편 당번(winter_post). |
-| 1 겨울 · 마스코트 복장 | `alli_outfit_winter_knit` | 포근한 귀마개 / Cozy Earmuffs | 24 | 겨울 1일차 공개 · 기본 8종 | 크림색 니트 카디건과 딸기색 귀마개, 소매 끝의 작은 눈송이 자수. |
-| 1 겨울 · 마스코트 복장 | `alli_outfit_winter_post` | 겨울 우편 당번 / Winter Post Duty | 28 | 겨울 15일차 공개 · 기본 8종 | 청록 더플코트와 장갑, 봉투 끝이 삐져나온 작은 짙은 빨강 우편 가방. |
+| 1 겨울 · 마스코트 복장 | `miru_outfit_winter_knit` | 포근한 귀마개 / Cozy Earmuffs | 24 | 겨울 1일차 공개 · 기본 8종 | 크림색 니트 카디건과 딸기색 귀마개, 소매 끝의 작은 눈송이 자수. |
+| 1 겨울 · 마스코트 복장 | `miru_outfit_winter_post` | 겨울 우편 당번 / Winter Post Duty | 28 | 겨울 15일차 공개 · 기본 8종 | 청록 더플코트와 장갑, 봉투 끝이 삐져나온 작은 짙은 빨강 우편 가방. |
 | 2 해빙 · 타이틀 배경 | `title_bg_thaw_walkway` | 햇살 드는 산책로 / Sunlit Walkway | 18 | 해빙 1일차 공개 · 기본 8종 | 녹은 눈의 물웅덩이와 맑은 아침빛, 난간 아래 돋아난 연둣빛 싹. |
 | 2 해빙 · 타이틀 배경 | `title_bg_rainy_rooftop` | 비 그친 옥상 / Rooftop After Rain | 24 | 해빙 8일차 공개 · 기본 8종 | 흐린 낮의 옥상, 반쯤 접힌 우산과 가장자리만 반짝이는 젖은 난간. |
-| 2 해빙 · 마스코트 복장 | `alli_outfit_raincoat` | 물방울 우비 / Raindrop Raincoat | 24 | 해빙 1일차 공개 · 기본 8종 | 연노랑 우비와 투명 챙, 보랏빛 장화에 물방울 포인트. |
-| 2 해빙 · 마스코트 복장 | `alli_outfit_thaw_commute` | 가벼운 외출복 / First Sunny Outing | 30 | 해빙 15일차 공개 · 기본 8종 | 민트색 짧은 재킷과 접어 든 투명 우산, 작은 가방에 우편 스티커. |
+| 2 해빙 · 마스코트 복장 | `miru_outfit_raincoat` | 물방울 우비 / Raindrop Raincoat | 24 | 해빙 1일차 공개 · 기본 8종 | 연노랑 우비와 투명 챙, 보랏빛 장화에 물방울 포인트. |
+| 2 해빙 · 마스코트 복장 | `miru_outfit_thaw_commute` | 가벼운 외출복 / First Sunny Outing | 30 | 해빙 15일차 공개 · 기본 8종 | 민트색 짧은 재킷과 접어 든 투명 우산, 작은 가방에 우편 스티커. |
 
 겨울 네 개 합계는 92조각, 다음 회차는 96조각이다. 모두 고르려면 한 회차보다 길게 모아야 한다. 배경 18~24와 복장 24~30조각은 현재 테마·꾸미기 슬롯의 가격 범위 안에서 잡았다. 절반 이하 활동량의 테스터도 원하는 품목을 골라 모을 수 있도록 보관함 구매 기회를 남겨 둔다.
 
@@ -53,6 +53,6 @@ SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1 tools/economy-sim/build/install/economy-sim/b
 | 용도 | 대상 ID | 필요한 결과물 |
 |---|---|---|
 | 타이틀 배경 | `title_bg_winter_bus_stop`, `title_bg_winter_lights_plaza`, `title_bg_thaw_walkway`, `title_bg_rainy_rooftop` | 세로형 배경 원본과 같은 장면의 썸네일 크롭. 미리 보기는 실제 타이틀에 원본을 적용한다. 로고·시작 버튼·전신 캐릭터 자리는 비워 둔다. |
-| 미르 복장 | `alli_outfit_winter_knit`, `alli_outfit_winter_post`, `alli_outfit_raincoat`, `alli_outfit_thaw_commute` | 투명 전신 타이틀 컷, 대화용 기본 자세 컷, SD 말하기·도크 쉬기 자세. 썸네일은 전신을 크롭한다. 미리 보기는 타이틀과 말풍선에서 각각 새 복장이 실제로 보이게 한다. |
+| 미르 복장 | `miru_outfit_winter_knit`, `miru_outfit_winter_post`, `miru_outfit_raincoat`, `miru_outfit_thaw_commute` | 투명 전신 타이틀 컷, 대화용 기본 자세 컷, SD 말하기·도크 쉬기 자세. 썸네일은 전신을 크롭한다. 미리 보기는 타이틀과 말풍선에서 각각 새 복장이 실제로 보이게 한다. |
 
 그림의 구체적인 소재와 색은 §2의 품목별 발주 메모를 따른다. 남은 표정은 복장별 대응 원본이 생길 때까지 기존 그림으로 표시한다.

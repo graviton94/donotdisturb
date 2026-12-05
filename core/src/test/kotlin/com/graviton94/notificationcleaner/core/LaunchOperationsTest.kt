@@ -91,7 +91,7 @@ class LaunchOperationsTest {
             Json.parseToJsonElement(session.snapshot(now)).jsonObject.getValue("cosmeticLoadout").jsonObject
         val session = WebSession(engine, s, now)
         val samples = Cosmetics.expansionExamples
-        assertEquals(setOf("title_bg", "alli_outfit"), samples.map { it.kind.id }.toSet())
+        assertEquals(setOf("title_bg", "miru_outfit"), samples.map { it.kind.id }.toSet())
         for (item in samples) {
             assertEquals(JsonNull, loadout(session)[item.kind.id])
             assertNull(Cosmetics.equip(s, item.id))

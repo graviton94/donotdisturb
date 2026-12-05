@@ -79,7 +79,7 @@ SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1 tools/economy-sim/build/install/economy-sim/b
 
 - `ccr-9efafd3c-bh5fdz`의 `c3071f9`, `docs/status/screen.md` 「12/4 lead 778fe0b·2ee3c63 인계 반영」, `tools/game-page/game.tpl.html`의 `lvBig`·`vnTry`. [기존 표시 규칙](../../status/screen.md)
 - 같은 브랜치의 `81ecdaf`, `docs/design/mascot/sticker-sprites.md` §G와 `docs/design/mascot/persona.md` 「스탠딩 일러스트 F0~F4」 그림표. [SD 그림](sticker-sprites.md) · [전신 그림](persona.md)
-- `ccr-balance-port`의 `c7cee08`, `docs/balance/alli-scene-triggers.md` §4~5. [장면 분류 원본](../../balance/alli-scene-triggers.md#4-표시-분류)
+- `ccr-balance-port`의 `c7cee08`, `docs/balance/miru-scene-triggers.md` §4~5. [장면 분류 원본](../../balance/miru-scene-triggers.md#4-표시-분류)
 
 ## 6. 화면 구현과 검수 위치
 

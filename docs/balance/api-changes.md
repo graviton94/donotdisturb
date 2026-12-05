@@ -736,7 +736,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 
 - `kind`는 `app | pro | card | assist | feature`다. `icon`은 `app:<id>`, `card:<id>`, `assist:<id>` 또는 기존 기능 아이콘 이름이다. app과 PRO는 같은 앱 그림을 쓴다. 순서대로 내려오는 이름·설명 키는 [levelup-unlocks.json](levelup-unlocks.json)의 해당 `ko` / `en` 값을 locale에 넣어 쓴다. 슬롯 종류마다 한 카드에 합친다.
 - `rewards`는 별도의 레벨 통과 보상 배열 `[{kind,amount}]`다. 현행 규칙에서 레벨 통과 자체에는 지급이 없어 빈 배열이다. 밀기·복귀·보상 수령으로 들어온 P는 계속 기존 정산 필드를 사용한다. UI에 빈 보상 상자를 띄우거나 정산 P를 레벨 보상으로 한 번 더 더하지 않는다.
-- [계측 계약](closed-test-metrics.md#4-화면코어-필드)의 `telemetry`, `telemetryEvent`, `progressClass`와 [미르 장면 계약](alli-scene-triggers.md#1-화면-계약과-저장)의 `alliScenes`를 추가한다.
+- [계측 계약](closed-test-metrics.md#4-화면코어-필드)의 `telemetry`, `telemetryEvent`, `progressClass`와 [미르 장면 계약](miru-scene-triggers.md#1-화면-계약과-저장)의 `alliScenes`를 추가한다.
 
 ### 첫 보상 미수령 수와 비공개 빌드 이름
 
@@ -772,7 +772,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ]}
 ```
 
-전신만 기존 `vnQ`에 넣는다. SD는 같은 키의 한 줄과 `art` 스티커로 처리하고, 합침은 `mergeInto`의 기존 화면이나 장면을 사용한다. 기기에 보관된 이전 대기열도 전신 키만 남기도록 정리한다. [47개 분류와 회귀 표](alli-scene-triggers.md#4-표시-분류)
+전신만 기존 `vnQ`에 넣는다. SD는 같은 키의 한 줄과 `art` 스티커로 처리하고, 합침은 `mergeInto`의 기존 화면이나 장면을 사용한다. 기기에 보관된 이전 대기열도 전신 키만 남기도록 정리한다. [47개 분류와 회귀 표](miru-scene-triggers.md#4-표시-분류)
 
 ### 미르 온보딩 v3
 
@@ -865,3 +865,9 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 시각은 UTC 유닉스 밀리초다. 첫 소진 전에는 `firstDepletedAtMs:null`이며 완충 상태에서는 `nextCellAtMs`와 `fullAtMs`가 null이다. 도전 중 응답에는 `batteryRecovery`가 생략된다. 화면은 `chargeEveryMs`를 충전 안내에 쓰고, `canSwipeNow`가 true라면 첫 소진 안내를 미룬다. 기존 필드는 유지한다.
 
 네이티브에서 버튼을 처리할 때 `WebSession.mainBatteryStatus(now)`가 현재 본편을 읽는다. 백그라운드에서는 같은 코어의 `Engine.batteryStatus(savedState, now)`로 저장본의 충전을 재계산할 수 있다. 두 메서드는 지급과 저장을 호출하지 않는다. [화면과 호스트 연결](../design/mascot/battery-return-onboarding.md#3-화면호스트-인계와-검수)
+
+## 미루 이름 이관과 알림 연결
+
+- 장면 배열 `miruScenes`의 요소는 기존 `key`, `id`, `tier`와 선택 `detail`·`art`·`mergeInto`를 유지한다. 저장은 `miruSceneHistory`, 복장 슬롯은 `cosmeticLoadout.miru_outfit`, 복장 ID는 `miru_outfit_*`로 읽는다. 구 응답·세이브는 경계에서 변환한다. 혼용 기간 클라우드 저장은 구 이름으로 투영하고 새 앱의 로컬 저장은 새 이름을 쓴다.
+- 예시 `{"miruScenes":[{"key":"miru_unlock_deck","id":"miru_unlock_deck","tier":"sd","art":"g07"}],"cosmeticLoadout":{"miru_outfit":"miru_outfit_raincoat"}}`
+- `window.Game.requestMiruReminder(id, kind)` 이후 `window.onMiruReminder(id, result)`로 호출을 일치시킨다. 종류는 `energy`, `gift`, `return`이며 결과는 `granted`, `denied`, `unavailable`이다. `miruReminderOptions()` JSON은 `permitted`와 각 종류 불리언을 반환한다. 알림에서 열 때 `takeMiruReminderDestination()`이 그 종류를 한 번 반환한다.

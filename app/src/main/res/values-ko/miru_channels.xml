@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miru_channel_energy">배터리 알림</string>
+    <string name="miru_channel_gift">선물 알림</string>
+    <string name="miru_channel_return">복귀 알림</string>
+</resources>

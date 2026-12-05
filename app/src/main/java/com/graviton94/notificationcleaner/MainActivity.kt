@@ -1,6 +1,10 @@
 package com.graviton94.notificationcleaner
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationManager
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Build
@@ -15,6 +19,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -23,7 +28,9 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewFeature
+import com.graviton94.notificationcleaner.core.MiruReminderKind
 import com.graviton94.notificationcleaner.platform.Account
+import com.graviton94.notificationcleaner.platform.MiruReminders
 import com.graviton94.notificationcleaner.platform.Ads
 import com.graviton94.notificationcleaner.platform.Billing
 import com.graviton94.notificationcleaner.platform.Telemetry
@@ -41,6 +48,30 @@ class MainActivity : ComponentActivity() {
     private var currentInsets: WindowInsetsCompat? = null
     private var lastInsetsScript: String? = null
     private var pendingResume: Runnable? = null
+    private var reminderRequest: Pair<String, MiruReminderKind>? = null
+    private val reminderPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val (id, kind) = reminderRequest ?: return@registerForActivityResult
+        reminderRequest = null
+        bridge.completeMiruPermission(id, kind, if (granted) "granted" else "denied")
+    }
+
+    internal fun requestMiruPermission(id: String, kind: MiruReminderKind) {
+        val notifications = requireNotNull(getSystemService(NotificationManager::class.java))
+        if (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            bridge.completeMiruPermission(id, kind, if (notifications.areNotificationsEnabled()) "granted" else "unavailable")
+            return
+        }
+        if (reminderRequest != null || isFinishing) {
+            bridge.completeMiruPermission(id, kind, "unavailable")
+            return
+        }
+        reminderRequest = id to kind
+        runCatching { reminderPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }.onFailure {
+            reminderRequest = null
+            bridge.completeMiruPermission(id, kind, "unavailable")
+        }
+    }
+
 
     private val splashTimeout = Runnable {
         Log.w("GameLaunch", "WebView did not signal ready before the splash timeout")
@@ -68,6 +99,12 @@ class MainActivity : ComponentActivity() {
         WebView.setWebContentsDebuggingEnabled(debuggable)
         val testQuery = if (debuggable && intent.getBooleanExtra("balance_smoke", false)) "?auto=0" else ""
         bridge = GameBridge(applicationContext)
+        bridge.reminderOpened(intent?.getStringExtra(MiruReminders.DESTINATION))
+        val oldRequest = savedInstanceState?.getString("miruPermissionRequest")
+        val oldKind = savedInstanceState?.getString("miruPermissionKind")
+        MiruReminderKind.entries.firstOrNull { it.id == oldKind }?.let { kind ->
+            if (oldRequest != null) reminderRequest = oldRequest to kind
+        }
         bridge.deferPlayPassDaily(true)
         Tuning.init(applicationContext)
         bridge.applyTuning(Tuning.launchJson())
@@ -220,8 +257,31 @@ class MainActivity : ComponentActivity() {
         override fun run() { bridge.backup(); web.postDelayed(this, 3 * 60_000L) }
     }
 
-    override fun onStart() { super.onStart(); web.postDelayed(backupTick, 3 * 60_000L) }
-    override fun onStop() { web.removeCallbacks(backupTick); super.onStop() }
+    override fun onStart() {
+        super.onStart()
+        bridge.beginReminderForeground()
+        web.postDelayed(backupTick, 3 * 60_000L)
+    }
+
+    override fun onStop() {
+        web.removeCallbacks(backupTick)
+        bridge.beginReminderBackground()
+        super.onStop()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        bridge.reminderOpened(intent.getStringExtra(MiruReminders.DESTINATION))
+        web.post { web.evaluateJavascript("window.onMiruReminderOpened && window.onMiruReminderOpened()", null) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        reminderRequest?.let { (id, kind) ->
+            outState.putString("miruPermissionRequest", id)
+            outState.putString("miruPermissionKind", kind.id)
+        }
+    }
 
     override fun onPause() {
         pendingResume?.run()

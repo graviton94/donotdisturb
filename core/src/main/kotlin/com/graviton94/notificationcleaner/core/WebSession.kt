@@ -35,11 +35,11 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     private var feverEndPending = false
     private var openingPricePending = state == null
     private var deferPassDaily = false
-    private val alli get() = AlliScenes(mainEngine)
+    private val miru get() = MiruScenes(mainEngine)
     var state: GameState = installed(GrowthProgress.begin(engine.restoreBoard(state ?: engine.newGame(now, now)), now).rememberCollection().migrateRewardClaims(now).expireRewardClaims(now), now)
         private set
 
-    init { this.state = alli.initialize(this.state, now) }
+    init { this.state = miru.initialize(this.state, now) }
 
     // The Android host applies cached tuning before the first board is shown.
     private fun lockOpeningPrice() {
@@ -516,7 +516,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val (owned, granted) = shop.reconcilePlayPass(before, kind, receipt, expiry, now, manageLegacy)
         val daily = if (!deferPassDaily) shop.claimPassDaily(owned, now) else owned
         val product = kind?.let(::passProduct)
-        val after = if (granted && product != null) alli.purchase(daily, product) else daily
+        val after = if (granted && product != null) miru.purchase(daily, product) else daily
         if (home == null) state = after else home = after
         return PlayPassUpdate(after !== before, granted)
     }
@@ -1250,9 +1250,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             }.toString()
         }
         val score = state.runEarned
+        val played = state.swipes > 0
         val best = BigInteger(h.account.challengeBest)
         state = mainEngine.tick(meta.finishChallenge(h, state), now); home = null; challengeEnds = 0
-        val scenes = takeScenes(h, now, "challenge_end")
+        val scenes = takeScenes(h, now, if (played) "challenge_end" else "challenge_return")
         return buildJsonObject {
             put("ok", true); put("score", score.toString()); put("scoreShort", short(score)); put("newBest", score > best)
             putScenes(scenes)
@@ -1281,7 +1282,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             "sync" -> state.backup.cloud.syncs > before.backup.cloud.syncs
             else -> false
         }
-        if (changed && source == "purchase_complete" && operationId != null) state = alli.purchase(state, operationId)
+        if (changed && source == "purchase_complete" && operationId != null) state = miru.purchase(state, operationId)
         val scenes = if (changed) takeScenes(before, now, source) else emptyList()
         return buildJsonObject {
             put("ok", changed)
@@ -1326,13 +1327,13 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
 
     private fun takeScenes(before: GameState, now: Long, source: String, swipe: SwipeOutcome? = null): List<JsonObject> {
         if (home != null) return emptyList()
-        val (next, scenes) = alli.take(state, before, now, source, swipe)
+        val (next, scenes) = miru.take(state, before, now, source, swipe)
         state = next
         return scenes
     }
 
     private fun JsonObjectBuilder.putScenes(scenes: List<JsonObject>) {
-        if (scenes.isNotEmpty()) put("alliScenes", JsonArray(scenes))
+        if (scenes.isNotEmpty()) put("miruScenes", JsonArray(scenes))
     }
 
     private fun JsonObjectBuilder.putProgress(before: GameState, now: Long, source: String, scenes: List<JsonObject>) {
@@ -1439,7 +1440,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }
         val cosmetics = main.account.equippedCosmetics
         putJsonObject("cosmeticLoadout") {
-            for (kind in listOf(CosmeticKind.TitleBackground, CosmeticKind.AlliOutfit)) {
+            for (kind in listOf(CosmeticKind.TitleBackground, CosmeticKind.MiruOutfit)) {
                 if (kind.id !in cosmetics) put(kind.id, JsonNull)
             }
             cosmetics.forEach { (kind, id) -> put(kind, id) }

@@ -1,6 +1,6 @@
 # 첫 플레이 개정 · 미루의 폰 속
 
-이 대사는 지난 작업의 초안이다. 이번 검토는 [전체 대사 CSV](miru-dialogue-review.csv)와 [수정 요청 프롬프트](miru-dialogue-rewrite-prompt.md)를 사용한다.
+이 문서의 대사는 이전 초안이다. 활성 문구는 [미루 v5 정본 CSV](miru-dialogue-revised-v5.csv), 적용·검수는 [v5 보고서](../../qa/miru-dialogue-v5-report.md)를 따른다.
 
 ## 1. 초대와 첫 폭발
 
