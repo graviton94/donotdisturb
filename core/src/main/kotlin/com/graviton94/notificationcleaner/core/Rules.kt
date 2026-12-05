@@ -227,6 +227,7 @@ data class RuleSet(
     val v3ShopPowerSyncRampPermille: Int = 0,
     val v3LongUnlockLevel: Int = 0,
     val v3GrowthUnlockLevel: Int = 0,
+    val v3FinalTierCurvePermille: Int = 1_000,
     val v3RepeatGbBase: Long = 32,
     val v3AppCurve: Boolean = false,
     val v3AppSlopePermille: Int = 167,
@@ -279,7 +280,8 @@ data class RuleSet(
             values += threshold.toBigInteger().max(values.last() + ONE)
             if (level >= levelLateFrom) ratio += levelRatioStepPermille
             val lateMultiplier = if (level >= lateGrowthFrom) lateGrowthPermille else 1_000
-            q = q * BigDecimal.valueOf(ratio * lateMultiplier) / BigDecimal.valueOf(1_000_000)
+            val finalTier = if (progressionV3 && level in 100..123) v3FinalTierCurvePermille else 1_000
+            q = q * BigDecimal.valueOf(ratio * lateMultiplier * finalTier) / BigDecimal.valueOf(1_000_000_000)
         }
         values
     }

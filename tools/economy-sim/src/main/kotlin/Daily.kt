@@ -48,6 +48,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "v3ShopPowerSoftcapDigits" -> r.copy(v3ShopPowerSoftcapDigits = v.toInt())
             "v3ShopPowerSyncRampPermille" -> r.copy(v3ShopPowerSyncRampPermille = v.toInt())
             "v3GrowthUnlockLevel" -> r.copy(v3GrowthUnlockLevel = v.toInt())
+            "v3FinalTierCurvePermille" -> r.copy(v3FinalTierCurvePermille = v.toInt().also { require(it in 650..1_000) })
             "v3LongUnlockLevel" -> r.copy(v3LongUnlockLevel = v.toInt())
             "v3ShopPowerTailPermille" -> r.copy(v3ShopPowerTailPermille = v.toInt())
             "v3RepeatGbBase" -> r.copy(v3RepeatGbBase = v.toLong())
@@ -65,6 +66,8 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "v3GbAlphaPermille" -> r.copy(v3GbAlphaPermille = v.toInt())
             "v3SoftcapGammaPermille" -> r.copy(v3SoftcapGammaPermille = v.toInt())
             "levelRatioPermille" -> r.copy(levelRatioPermille = v.toInt())
+            "foodPricePermille" -> r.copy(appPurchaseScalePermille = r.appPurchaseScalePermille +
+                ("food" to v.toInt().also { require(it in 1..1_000) }))
             "passOfflinePermille" -> r.copy(passOfflinePermille = v.toInt())
             "ultraOfflinePermille" -> r.copy(ultraOfflinePermille = v.toInt())
             "offlineEfficiencyPercent" -> r.copy(offlineEfficiencyPercent = v.toInt())
@@ -182,6 +185,8 @@ private class SessionControls(private val start: Long, private val end: Long) {
 interface DailyAudit {
     val throughDay: Int
     fun startSession(day: Int, state: GameState, now: Long) = Unit
+    fun batteryWait(from: Long, to: Long) = Unit
+    fun reward(kind: String, now: Long) = Unit
     fun endSession() = Unit
     fun offlineEvent(credited: java.math.BigInteger) = Unit
     fun adAward(slot: AdSlot, credited: java.math.BigInteger) = Unit
@@ -321,6 +326,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             tl.lastAppDay = null  // from now on the pack's top app is the last app
         }
         for (session in 0 until plan.sessions) {
+            val previousAttendance = s.account.streak
             val begin = START + day * DAY + session * gap
             if (screenOnly) s = GrowthProgress.lockPeriodAtEntry(s, begin, engine.rules)
             if (t < begin) {
@@ -356,6 +362,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             s = quiet
             if (traceDays && seed == traceSeed && day in 4..5) println("  세션 d$day s$session lv=${s.level} levelFor=${engine.rules.levelFor(s.runEarned, s.backup.lv(BackupItem.FastBoot))} room=${engine.jackpotRoom(s, 3)} run=${s.runEarned} rows=" + s.rows.joinToString(" ") { "${it.kind}:${it.app}:${it.count}${it.alert ?: ""}" } + " deck=${s.active} drill=${s.drillUntil - t} dnd=${s.dndUntil - t} crash=${s.crashBoost}")
             audit?.startSession(day + 1, s, t)
+            if (s.account.streak > previousAttendance) audit?.reward("attendance", t)
             val levelAtStart = s.level
             val end = t + plan.sessionMin * 60_000L
             val controls = SessionControls(t, end)
@@ -368,6 +375,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 check(step > 0) { "${input.name} clock must advance at Lv${s.level}" }
                 audit?.activeTime(minOf(step, end - t))
                 audit?.untilInput(engine, s, t, t + step)
+                if (!hasEnergy) audit?.batteryWait(t, minOf(t + step, waitForEnergy, end))
                 t += step
                 tl.activeMin += step / 60_000.0
                 if (move == null) break
@@ -461,10 +469,12 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     tl.resetDays += dayOf(t)
                 }
             }
-            audit?.endSession()
             if (screenOnly && s.account.missionDay < com.graviton94.notificationcleaner.core.dayOf(t)) {
                 val claimed = meta.claimMissions(shop, s, t) ?: s
-                if (claimed !== s) audit?.screenAction("claimMissions")
+                if (claimed !== s) {
+                    audit?.screenAction("claimMissions")
+                    audit?.reward("mission", t)
+                }
                 s = claimed
             }
             if (screenOnly && GrowthProgress.active(s, t, engine.rules)) {
@@ -473,6 +483,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 s = GrowthProgress.claimMission(shop, s, t, true) ?: s
                 for (achievement in com.graviton94.notificationcleaner.core.Achievement.entries)
                     s = GrowthProgress.claimAchievement(shop, s, achievement, t) ?: s
+                if (s !== before) audit?.reward("growth", t)
                 tl.activeP += s.runEarned - before.runEarned
             }
             if (screenOnly && claimBookRewards && s.account.claimedBook.size < CollectionRewards.milestones.keys.count { it <= Catalog.apps.size }) {
@@ -482,6 +493,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     audit?.screenAction("claimBook", at.toString())
                 }
             }
+            audit?.endSession()
             stallSessions = if (s.level > levelAtStart) 0 else stallSessions + 1
             if (traceDays && seed == traceSeed && resets && day in 4..6) println("  d$day s$session lv ${s.level} P ${s.runEarned.toString().length}자리 지갑 ${s.wallet.toString().length} 덱 ${s.active.size} 백업 ${s.backup.files}/${s.backup.lifetime} 초기화 ${s.backup.resets} 배터리 ${s.energy} 속도 ${s.earnRate} 부스트 ${s.account.boostUntil - t} 레벨P ${s.runEarned}")
             // Reset when it raises the lifetime-file bonus by 60% or more, or when the run has stalled for 3 sessions.
