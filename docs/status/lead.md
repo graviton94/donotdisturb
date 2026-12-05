@@ -1,5 +1,13 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- `11a7999` · 쾌감 진단 · Best 15/15·Novice 8/8에서 30초 내 물리 2폭발, 첫날 10분 이후 대기 87.1% · 화면 세션 요청 실제 조작 가능 시간과 배터리 대기 분리 검증.
+
+- `0b7a463` · 본편 조작감 값 · 코어 181건 통과, 첫 폭발 예약 300→140㎳ 제안 · 화면 세션 요청 snapshot().feelParams와 200㎳ P95 목표 연결.
+
+- `0b7a463` · 복귀·일일·출석·초기화·주간 루프 제안 · 진단에서 Novice 첫날 배터리 대기 303초에 처음 발생하는 중앙값을 근거로 복귀 시점 우선 · 화면 세션 요청 현재 시트에 다음 행동·다음 보상·재도달비를 연결할 위치 검토.
+
+- 이 커밋 · 배포 승인 대기 절차와 복원 · Functions 모의 테스트 20건 통과 · 화면 세션 요청 호스트 연결 커밋만 공유, 승인 뒤 별도 배포.
+
 - `b3393a1` · 비공개 테스트 페이싱과 5프로필 8시드 84일 대조 · 코어 180건·84일 120회 완료, 무과금 5티어 7.17일과 첫날 해금 29건 · 화면 세션 요청 기존 레벨업 키 사용, API 해금 레벨 4종 확인.
 
 - `df5ffb7` · 원격 설정 범위 검사·버전 롤백과 계측 20종 스키마 · 코어 180건·운영 도구 3건 통과 · 화면 세션 요청 applyTuning 성공본만 캐시에 저장.
@@ -129,3 +137,24 @@ python3 tools/economy-sim/launch-v1-summary.py /tmp/dnd-device-energy/seeds.csv 
 Android 12의 5분 이상 복귀 검사는 에뮬레이터에 저장한 부재 시작 시각을 305초 앞당긴 뒤 실제로 앱을 다시 켰다. 두 15분 검사는 각각 65초간 실제로 다른 화면에 있었다. 라이트에서는 획득 카드가 최소 400ms 표시되는지 페이지에서 기록했다. 코어 테스트 131건과 화면 회귀 확인을 마쳤다. 이전 브라우저 회귀 원본은 새 일일 도전 복귀가 끝나기 전에 강화 시트를 확인하므로, 로컬 사본에서 도전 시트 복귀를 기다려 검사했다.
 
 사용자 실기기와 Play 라이선스 테스터의 기존 환불 주문으로 최종 확인한다. 이번 APK 검사는 코어에 Play 활성 목록이 비었다는 결과를 전달해 배속·혜택 해제와 영수증 재전송을 확인한 범위다. Play 서버 영수증 대조와 실제 환불 거래는 수행하지 않았다.
+
+## 결제·순위 배포 승인 대기
+
+1. 앱 호스트 연결 완료 커밋과 배포 대상 커밋을 고정한다. 스테이징에서 이미 지급된 주문 재전송, 신규 결제·구독 취소·환불, 순위 제출·재전송·이전 저장 복구를 확인한다. 계정 연결 정보가 없는 기존 Play 주문 복원 절차도 확정한다. 기존 구독이 있는 사용자에게 새 경로만 먼저 강제하지 않는다.
+2. 승인 후 스테이징에서 Android Publisher API와 런타임 서비스 계정의 주문 권한, `play-billing-rtdn` 발행 주체를 확인한다. `tools/rank-verifier/Dockerfile`을 저장소 루트 컨텍스트로 빌드해 비공개 Cloud Run에 배포한다. Functions 실행 계정만 호출 권한을 갖게 하고 `RANK_VERIFIER_URL`에 검증기 주소를 지정한다. 도전 날짜 시드와 코어 커밋을 앱과 맞춘다.
+3. 스테이징 승인 기록을 확인한 뒤 운영 Functions 및 Firestore 규칙을 명시적으로 배포한다. 결제·순위·저장 전환을 한 번에 켜지 않는다. 도전 재생 서비스와 거부 이유를 먼저 확인하고, 결제·복원은 실제 Play 테스트 주문에서 지급 저장과 소비 확인이 분리되는지 본다. 운영에 테스트 구매 허용 설정을 넣지 않는다.
+4. 되돌릴 때 먼저 앱에서 해당 새 경로 진입을 닫는다. Cloud Run은 직전 정상 리비전으로 트래픽을 되돌리고, Functions는 배포 전 기록한 정상 커밋을 다시 배포한다. L1 재생 검증기가 불안정하면 검증이 없는 구버전 제출 함수는 재배포 목록에서 빼고, 검증이 복구될 때까지 발급·제출 호출을 서비스 권한에서 차단한다. 현재 코어가 검증 오류를 받을 때 순위에 적지 않는 동작을 확인한다. 서버에 기록한 구매 원장, 환불 상태, 저장 세대와 revision은 삭제하지 않는다. 관리 저장이 생긴 계정의 직접 쓰기를 열어 주는 Firestore 규칙으로 후퇴하지 않는다.
+
+승인 후 위 순서대로 지정한 환경의 값을 사용한다. `DEPLOY_PROJECT`, `VERIFIER_IMAGE`, `VERIFIER_SERVICE`, `VERIFIER_REGION`은 배포 기록에서 확정하고 어떤 값도 저장소에 넣지 않는다.
+
+```sh
+docker build -f tools/rank-verifier/Dockerfile -t "$VERIFIER_IMAGE" .
+docker push "$VERIFIER_IMAGE"
+gcloud run deploy "$VERIFIER_SERVICE" --project "$DEPLOY_PROJECT" --image "$VERIFIER_IMAGE" \
+  --region "$VERIFIER_REGION" --concurrency 4 --no-allow-unauthenticated
+firebase deploy --project "$DEPLOY_PROJECT" --only functions:beginWeeklyL1,functions:submitWeeklyL1
+firebase deploy --project "$DEPLOY_PROJECT" --only functions:playEntitlement,functions:verifyPlayPurchase,functions:finishPlayDelivery,functions:receivePlayPurchase,functions:reconcileVoidedPlayPurchases
+firebase deploy --project "$DEPLOY_PROJECT" --only firestore:rules
+```
+
+원본은 `ccr-balance-port`의 `docs/balance/play-verification.md` §1·§3과 `docs/balance/ranked-server.md` §2다. 이 절은 실행 순서이며 현재 상태는 사용자 승인 대기다.
