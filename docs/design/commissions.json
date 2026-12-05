@@ -1,161 +1,6 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [
-  {
-   "id": "mascot-h",
-   "title": "마스코트 H. 상황 반응 (상반신 스티커 3종)",
-   "priority": 1,
-   "cols": 3,
-   "rows": 1,
-   "cell": [
-    512,
-    512
-   ],
-   "dest": "docs/design/mascot/sheets/H.png",
-   "spec": "CHARACTER CANON — \"Miru\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, no antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, ribbons and clock charms, outfit, colours, emblem).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
-   "intro": "Three more waist-up reaction stickers for in-game moments: the battery just ran out, the player tapped Miru too many times, and a phone call turned out to be spam. Same size, baseline and finish as the earlier mascot sheets.",
-   "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v2.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
-   "source": "docs/design/mascot/miru-scene-asset-requests.md (lead 9fbb698)",
-   "items": [
-    {
-     "id": "h01",
-     "note": "첫 방전 · 빈 배터리 머쓱 (onb_battery_empty)",
-     "desc": "waist-up: holding a big empty battery icon (grey empty cells, white outline, no lightning bolt) upside down and peeking into it, then giving an awkward sheepish smile with one hand scratching her cheek; no tears, no sparks",
-     "out": 384
-    },
-    {
-     "id": "h02",
-     "note": "연속 터치 · 몇 번 눌렀더라 (miru_poke_3)",
-     "desc": "waist-up: counting on her raised fingers, then looking down at her hand with her head tilted in mild confusion, lips pursed; no numbers or question-mark letters, express it with the hand gesture only",
-     "out": 384
-    },
-    {
-     "id": "h03",
-     "note": "스팸 전화였다 · 민망 (miru_spam_call, 검수 후 확정)",
-     "desc": "waist-up: slowly lowering her white phone from her ear, eyes glancing aside, a small embarrassed sweat drop and slightly deflated smile (fooled by a spam call); not angry, not crying",
-     "out": 384
-    }
-   ]
-  },
-  {
-   "id": "ui-hand",
-   "title": "UI 손가락. 흰 장갑 안내 손 (톡톡 3프레임 + 밀기 3프레임)",
-   "priority": 1,
-   "cols": 3,
-   "rows": 2,
-   "cell": [
-    256,
-    256
-   ],
-   "dest": "docs/design/ui-assets/_sheets/ui-hand.png",
-   "spec": "Cartoon guide hand for a cute phone game tutorial. A plump white cartoon glove (generic, four fingers, short rolled cuff with one thin blue #3A7BFF stripe), index finger extended, other fingers curled. Clean dark-brown line art #2A1E14 about 6% of the hand width, flat white fill with one soft lavender #DCD6F2 shade on the lower side, one small glossy highlight on the knuckles. Thick solid WHITE die-cut border is NOT needed; keep only the ink outline. The fingertip is the hotspot: keep it at the same spot in every tap frame. Not a real brand character glove; no thumbs-up, no gestures other than pointing.",
-   "intro": "Six frames of the same pointing glove for an animated tutorial pointer. Row 1 is a tap loop (three frames), row 2 is a swipe to the right (three frames). Same size, same angle (finger pointing up-left at about 20 degrees) in every frame.",
-   "rules": "ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, outline weight and lighting for all items. Transparent background; if transparency is impossible, fill everything outside the items with flat solid #FF00FF magenta. No grid lines, no cell borders, no labels, no numbers, no text anywhere. Grid: 3 columns × 2 rows, each cell 256×256 px (sheet 768×512). The glove is the same size and angle in all six cells, so the frames line up when played in place.",
-   "items": [
-    {
-     "id": "hand_tap1",
-     "note": "톡톡 1 · 준비 (손끝이 살짝 떠 있음)",
-     "desc": "glove hovering, index finger straight, fingertip at the top-left area of the cell, slight upward lift",
-     "out": 128
-    },
-    {
-     "id": "hand_tap2",
-     "note": "톡톡 2 · 누름 (손가락 살짝 눌림 + 작은 충격선)",
-     "desc": "same glove pressed down a few pixels, index finger slightly squashed/bent at the tip, three tiny white-and-ink impact ticks around the fingertip",
-     "out": 128
-    },
-    {
-     "id": "hand_tap3",
-     "note": "톡톡 3 · 떼기 (튀어 오름)",
-     "desc": "glove bouncing back up past the ready position, finger straight, small curved motion line under the fingertip",
-     "out": 128
-    },
-    {
-     "id": "hand_swipe1",
-     "note": "밀기 1 · 시작",
-     "desc": "glove at the left third of the cell, fingertip touching down, slight lean to the right",
-     "out": 128
-    },
-    {
-     "id": "hand_swipe2",
-     "note": "밀기 2 · 중간 (속도선)",
-     "desc": "glove at the centre, leaning right, two or three horizontal speed lines trailing to the left of the fingertip",
-     "out": 128
-    },
-    {
-     "id": "hand_swipe3",
-     "note": "밀기 3 · 끝 (손 떼기)",
-     "desc": "glove at the right third, lifting off, fingertip slightly raised, small sparkle where the swipe ended",
-     "out": 128
-    }
-   ]
-  },
-  {
-   "id": "mascot-i",
-   "title": "마스코트 I. 미루와 놀기 (상반신 스티커 8종)",
-   "priority": 1,
-   "cols": 4,
-   "rows": 2,
-   "cell": [
-    512,
-    512
-   ],
-   "dest": "docs/design/mascot/sheets/I.png",
-   "spec": "CHARACTER CANON — \"Miru\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, no antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, ribbons and clock charms, outfit, colours, emblem).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
-   "intro": "Waist-up stickers for moments where the player plays with Miru directly: a high-five after the first big pop, patting her head, poking her cheek, her eyes following the swipe, and handing over a gift. Same size, baseline and finish as the earlier mascot sheets.",
-   "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v2.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
-   "items": [
-    {
-     "id": "i01",
-     "note": "하이파이브 준비 (첫 폭발 뒤, 손바닥 탭 유도)",
-     "desc": "waist-up: holding one open palm up toward the viewer at face height, big expectant grin, the palm drawn large and clearly visible as a tap target",
-     "out": 384
-    },
-    {
-     "id": "i02",
-     "note": "하이파이브 짝! (탭 직후)",
-     "desc": "waist-up: same raised palm right after a slap, eyes squeezed shut in delight, a small star-shaped impact burst at the palm, hair bouncing",
-     "out": 384
-    },
-    {
-     "id": "i03",
-     "note": "머리 쓰다듬기 (미루 길게 누름)",
-     "desc": "waist-up: eyes closed happily, shoulders raised and hands clasped at her chest, a light blush and two tiny hearts, head tilted up as if being patted",
-     "out": 384
-    },
-    {
-     "id": "i04",
-     "note": "볼 콕 찌르기 (미루 톡)",
-     "desc": "waist-up: one cheek puffed and pushed in as if poked from the side, one eye squinting, playful pout, hands up in a surprised flinch",
-     "out": 384
-    },
-    {
-     "id": "i05",
-     "note": "왼쪽 보기 (밀기 방향 따라보기)",
-     "desc": "waist-up: body facing front, eyes and head turned to HER right side of the image (viewer left), one hand shading her eyes, curious",
-     "out": 384
-    },
-    {
-     "id": "i06",
-     "note": "오른쪽 보기 (밀기 방향 따라보기)",
-     "desc": "waist-up: mirror pose of i05 looking to the viewer right; draw it, do not just flip (keep the hair parting and charm positions correct)",
-     "out": 384
-    },
-    {
-     "id": "i07",
-     "note": "선물 건네기 (보상 탭해서 받기)",
-     "desc": "waist-up: holding a small wrapped gift box (amber paper, blue ribbon) out toward the viewer with both hands, leaning forward, bright smile",
-     "out": 384
-    },
-    {
-     "id": "i08",
-     "note": "아래에서 빼꼼 손 흔들기 (도크·버튼 불러내기)",
-     "desc": "only head, shoulders and one waving hand visible, peeking up from the bottom edge of the cell, cheerful, as if popping up from behind a button",
-     "out": 384
-    }
-   ]
-  }
- ],
+ "pending": [],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
@@ -418,6 +263,18 @@
   {
    "title": "꾸미기 복장 타이틀 자세 교체 · 노란 우비 (Yellow Raincoat) 전신 1컷 — 취소 (지금 그림 유지)",
    "date": "12-04"
+  },
+  {
+   "title": "UI 손가락. 흰 장갑 안내 손 (톡톡 3프레임 + 밀기 3프레임)",
+   "date": "12-05"
+  },
+  {
+   "title": "마스코트 H. 상황 반응 (상반신 스티커 3종)",
+   "date": "12-05"
+  },
+  {
+   "title": "마스코트 I. 미루와 놀기 (상반신 스티커 8종)",
+   "date": "12-05"
   }
  ],
  "sheetRules": "ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, outline weight and lighting for all items. Transparent background; if transparency is impossible, fill everything outside the items with flat solid #FF00FF magenta. No grid lines, no cell borders, no labels, no numbers, no text anywhere.",
@@ -3761,6 +3618,160 @@
     }
    ],
    "ref": "docs/design/cosmetics/refs/pose2_thaw_commute.png"
+  },
+  {
+   "id": "ui-hand",
+   "title": "UI 손가락. 흰 장갑 안내 손 (톡톡 3프레임 + 밀기 3프레임)",
+   "priority": 1,
+   "cols": 3,
+   "rows": 2,
+   "cell": [
+    256,
+    256
+   ],
+   "dest": "docs/design/ui-assets/_sheets/ui-hand.png",
+   "spec": "Cartoon guide hand for a cute phone game tutorial. A plump white cartoon glove (generic, four fingers, short rolled cuff with one thin blue #3A7BFF stripe), index finger extended, other fingers curled. Clean dark-brown line art #2A1E14 about 6% of the hand width, flat white fill with one soft lavender #DCD6F2 shade on the lower side, one small glossy highlight on the knuckles. Thick solid WHITE die-cut border is NOT needed; keep only the ink outline. The fingertip is the hotspot: keep it at the same spot in every tap frame. Not a real brand character glove; no thumbs-up, no gestures other than pointing.",
+   "intro": "Six frames of the same pointing glove for an animated tutorial pointer. Row 1 is a tap loop (three frames), row 2 is a swipe to the right (three frames). Same size, same angle (finger pointing up-left at about 20 degrees) in every frame.",
+   "rules": "ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, outline weight and lighting for all items. Transparent background; if transparency is impossible, fill everything outside the items with flat solid #FF00FF magenta. No grid lines, no cell borders, no labels, no numbers, no text anywhere. Grid: 3 columns × 2 rows, each cell 256×256 px (sheet 768×512). The glove is the same size and angle in all six cells, so the frames line up when played in place.",
+   "items": [
+    {
+     "id": "hand_tap1",
+     "note": "톡톡 1 · 준비 (손끝이 살짝 떠 있음)",
+     "desc": "glove hovering, index finger straight, fingertip at the top-left area of the cell, slight upward lift",
+     "out": 256
+    },
+    {
+     "id": "hand_tap2",
+     "note": "톡톡 2 · 누름 (손가락 살짝 눌림 + 작은 충격선)",
+     "desc": "same glove pressed down a few pixels, index finger slightly squashed/bent at the tip, three tiny white-and-ink impact ticks around the fingertip",
+     "out": 256
+    },
+    {
+     "id": "hand_tap3",
+     "note": "톡톡 3 · 떼기 (튀어 오름)",
+     "desc": "glove bouncing back up past the ready position, finger straight, small curved motion line under the fingertip",
+     "out": 256
+    },
+    {
+     "id": "hand_swipe1",
+     "note": "밀기 1 · 시작",
+     "desc": "glove at the left third of the cell, fingertip touching down, slight lean to the right",
+     "out": 256
+    },
+    {
+     "id": "hand_swipe2",
+     "note": "밀기 2 · 중간 (속도선)",
+     "desc": "glove at the centre, leaning right, two or three horizontal speed lines trailing to the left of the fingertip",
+     "out": 256
+    },
+    {
+     "id": "hand_swipe3",
+     "note": "밀기 3 · 끝 (손 떼기)",
+     "desc": "glove at the right third, lifting off, fingertip slightly raised, small sparkle where the swipe ended",
+     "out": 256
+    }
+   ]
+  },
+  {
+   "id": "mascot-h",
+   "title": "마스코트 H. 상황 반응 (상반신 스티커 3종)",
+   "priority": 1,
+   "cols": 3,
+   "rows": 1,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/mascot/sheets/H.png",
+   "spec": "CHARACTER CANON — \"Miru\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, no antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, ribbons and clock charms, outfit, colours, emblem).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
+   "intro": "Three more waist-up reaction stickers for in-game moments: the battery just ran out, the player tapped Miru too many times, and a phone call turned out to be spam. Same size, baseline and finish as the earlier mascot sheets.",
+   "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v2.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
+   "source": "docs/design/mascot/miru-scene-asset-requests.md (lead 9fbb698)",
+   "items": [
+    {
+     "id": "h01",
+     "note": "첫 방전 · 빈 배터리 머쓱 (onb_battery_empty)",
+     "desc": "waist-up: holding a big empty battery icon (grey empty cells, white outline, no lightning bolt) upside down and peeking into it, then giving an awkward sheepish smile with one hand scratching her cheek; no tears, no sparks",
+     "out": 480
+    },
+    {
+     "id": "h02",
+     "note": "연속 터치 · 몇 번 눌렀더라 (miru_poke_3)",
+     "desc": "waist-up: counting on her raised fingers, then looking down at her hand with her head tilted in mild confusion, lips pursed; no numbers or question-mark letters, express it with the hand gesture only",
+     "out": 480
+    },
+    {
+     "id": "h03",
+     "note": "스팸 전화였다 · 민망 (miru_spam_call, 검수 후 확정)",
+     "desc": "waist-up: slowly lowering her white phone from her ear, eyes glancing aside, a small embarrassed sweat drop and slightly deflated smile (fooled by a spam call); not angry, not crying",
+     "out": 480
+    }
+   ]
+  },
+  {
+   "id": "mascot-i",
+   "title": "마스코트 I. 미루와 놀기 (상반신 스티커 8종)",
+   "priority": 1,
+   "cols": 4,
+   "rows": 2,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/mascot/sheets/I.png",
+   "spec": "CHARACTER CANON — \"Miru\", the notification-helper mascot of a comedy phone game. Always follow this exactly.\n- Age look: cheerful teen girl, slim, normal anime proportions (about 6 heads tall); chibi version is 2.5 heads tall with the same outfit.\n- Hair: very long, soft wavy, silver-white at the roots fading to warm honey-amber (#F5B544) at the tips; two small buns high on both sides of the head; long side locks.\n- Head ornaments (both sides, symmetric): on EACH bun a big blue ribbon bow (#3A7BFF) with an amber alarm-clock charm (#FFB000 body, white face, two little bells on top) pinned at its centre. NO headband, no antennae.\n- Eyes: large, warm amber-gold (#E8A400) with a small star-shaped highlight; light blush.\n- Outfit: oversized white hooded zip jacket, cuffs and zipper tape printed with a green battery-cell pattern (#34C759 cells on white); white sailor collar with a blue (#3A7BFF) bow; navy plaid pleated skirt (#22306B with #3A7BFF lines); white thigh-high socks; chunky white sneakers with amber laces and a green sole stripe.\n- Accessories: white over-ear headphones around the neck with amber ear cups; small black backpack with an amber alarm-clock keychain.\n- Emblem: a round amber notification BELL with a small red number badge (#FF3B30) — appears on the jacket sleeve, the backpack and the phone case. Never draw any real company logo (no Android robot, no app-store logos).\n- Phone: white smartphone with the bell emblem sticker.\n- Palette (only these): amber #FFB000 / honey #F5B544 / gold eye #E8A400, blue #3A7BFF, navy #22306B, green #34C759, red badge #FF3B30, white #FFFFFF, ink line #2A1E14, skin #FFE6D6.\n- Style: clean anime cel shading, crisp dark-brown line art (#2A1E14), soft single-tone shadows, no painterly texture.\n\nSTYLE — sticker + SD figure. Use the attached model sheet as the exact character reference (face, hair, ribbons and clock charms, outfit, colours, emblem).\n- Rendering: like a glossy vinyl mini-figure: soft rounded volumes, smooth gradient shading, one bright specular highlight on the hair and eyes, gentle rim light, no texture.\n- Sticker finish: clean dark-brown line art (#2A1E14), then a thick solid WHITE die-cut border (about 4% of the sticker width) around the whole silhouette including props and effect marks, plus a very soft drop shadow under the sticker.\n- Small cartoon effect marks (sparkles, sweat drops, motion lines, hearts, \"!\" bursts) are allowed and sit inside the white border; no letters, no words, no numbers except the red badge \"1\" on the bell emblem.\n- Never draw real company logos. Keep every colour inside the canon palette.\n\nFRAMING — WAIST-UP ONLY (bust-up sticker): draw the character from the top of the head to just below the waist; never draw legs, knees or feet. Big SD-style head (head about 55% of the sticker height), short torso, arms and hands clearly visible in front of the chest. Tell each situation with the face, the arms and hands, the props and small effect marks, not with full-body posture.",
+   "intro": "Waist-up stickers for moments where the player plays with Miru directly: a high-five after the first big pop, patting her head, poking her cheek, her eyes following the swipe, and handing over a gift. Same size, baseline and finish as the earlier mascot sheets.",
+   "rules": "ONE image only: a sprite sheet. Attach the model sheet docs/design/mascot/model-sheet-v2.png as the character reference. Each sticker is centred in its cell with at least 8% empty margin; stickers never touch or cross cell borders. Same scale for the character in every cell (head about 45% of the cell height), same lighting from the top-left. Transparent background; if transparency is impossible, fill everything outside the stickers with flat solid #FF00FF magenta. No grid lines, no labels, no text.",
+   "items": [
+    {
+     "id": "i01",
+     "note": "하이파이브 준비 (첫 폭발 뒤, 손바닥 탭 유도)",
+     "desc": "waist-up: holding one open palm up toward the viewer at face height, big expectant grin, the palm drawn large and clearly visible as a tap target",
+     "out": 480
+    },
+    {
+     "id": "i02",
+     "note": "하이파이브 짝! (탭 직후)",
+     "desc": "waist-up: same raised palm right after a slap, eyes squeezed shut in delight, a small star-shaped impact burst at the palm, hair bouncing",
+     "out": 480
+    },
+    {
+     "id": "i03",
+     "note": "머리 쓰다듬기 (미루 길게 누름)",
+     "desc": "waist-up: eyes closed happily, shoulders raised and hands clasped at her chest, a light blush and two tiny hearts, head tilted up as if being patted",
+     "out": 480
+    },
+    {
+     "id": "i04",
+     "note": "볼 콕 찌르기 (미루 톡)",
+     "desc": "waist-up: one cheek puffed and pushed in as if poked from the side, one eye squinting, playful pout, hands up in a surprised flinch",
+     "out": 480
+    },
+    {
+     "id": "i05",
+     "note": "왼쪽 보기 (밀기 방향 따라보기)",
+     "desc": "waist-up: body facing front, eyes and head turned to HER right side of the image (viewer left), one hand shading her eyes, curious",
+     "out": 480
+    },
+    {
+     "id": "i06",
+     "note": "오른쪽 보기 (밀기 방향 따라보기)",
+     "desc": "waist-up: mirror pose of i05 looking to the viewer right; draw it, do not just flip (keep the hair parting and charm positions correct)",
+     "out": 480
+    },
+    {
+     "id": "i07",
+     "note": "선물 건네기 (보상 탭해서 받기)",
+     "desc": "waist-up: holding a small wrapped gift box (amber paper, blue ribbon) out toward the viewer with both hands, leaning forward, bright smile",
+     "out": 480
+    },
+    {
+     "id": "i08",
+     "note": "아래에서 빼꼼 손 흔들기 (도크·버튼 불러내기)",
+     "desc": "only head, shoulders and one waving hand visible, peeking up from the bottom edge of the cell, cheerful, as if popping up from behind a button",
+     "out": 480
+    }
+   ]
   }
  ]
 }

@@ -310,9 +310,9 @@ async function run() {
         return { n: sorted.length, p50: pct(.5), p95: pct(.95), max: pct(1),
           over16: values.filter(value => value > 16).length };
       };
-      const original = { draw, chainBolt, collapse, popBase, adaptQuality, reduce, qScale };
+      const original = { draw, chainBolt, collapse, popBase, adaptQuality, reduce, fxLow };
       let counts, drawTimes, seenCracks;
-      adaptQuality = () => {}; // hold the selected resolution for each comparison
+      adaptQuality = () => {}; // hold the selected effect level for each comparison (the resolution is fixed)
       draw = function (...args) {
         const start = performance.now();
         try { return original.draw(...args); }
@@ -326,7 +326,7 @@ async function run() {
       popBase = (...args) => { counts.popBasePasses++; return original.popBase(...args); };
       const modes = {};
       try {
-        for (const [mode, scale, reduced] of [['normal', 1, false], ['lowScale', .75, false], ['reduceMotion', 1, true]]) {
+        for (const [mode, lite, reduced] of [['normal', false, false], ['fxLow', true, false], ['reduceMotion', false, true]]) {
           counts = { bolts: 0, cracks: 0, collapses: 0, popBasePasses: 0 };
           drawTimes = [];
           seenCracks = new Set();
@@ -334,8 +334,7 @@ async function run() {
           crack = null;
           stop = slow = chainGlitch = comboDim = popDim = shake = flash = 0;
           reduce = reduced;
-          qScale = scale;
-          fit();
+          fxLow = lite;
           if (!board.length) throw new Error('The chain benchmark needs the game board');
           const gaps = [];
           let previous;
@@ -363,12 +362,11 @@ async function run() {
             }
             await delay(450);
           }
-          modes[mode] = { scale: qScale, reduced: reduce, rafMs: stats(gaps),
+          modes[mode] = { fxLow, reduced: reduce, rafMs: stats(gaps),
             canvasDrawMs: stats(drawTimes), effects: { ...counts } };
         }
       } finally {
-        ({ draw, chainBolt, collapse, popBase, adaptQuality, reduce, qScale } = original);
-        fit();
+        ({ draw, chainBolt, collapse, popBase, adaptQuality, reduce, fxLow } = original);
       }
       return modes;
     });
@@ -379,7 +377,7 @@ async function run() {
     // Only that the replay was sampled: the software-GL CI emulator stalls unpredictably (5-13 frames in 3 full-scale trials),
     // so frame counts are reported in the notice, not asserted. The effect counts above check the 9-chain renderer ran.
     assert.ok(report.normal.rafMs.n > 0 && report.normal.canvasDrawMs.n > 0, 'The 9-chain replay was not sampled');
-    assert.equal(report.lowScale.scale, .75);
+    assert.equal(report.fxLow.fxLow, true);
     for (const key of ['bolts', 'cracks', 'collapses']) assert.equal(report.reduceMotion.effects[key], 0, key);
     assert.deepEqual(errors, [], 'JS errors while replaying the 9-chain renderer');
     if (desktop) await browser.close();

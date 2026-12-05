@@ -1510,7 +1510,7 @@
  "onb_notice_yes": "Leave it to me! I'll ding you.",
  "onb_notice_no": "Aww. I'll still be right here!",
  "onb_notice_unavailable": "Oops, alerts won't switch on.",
- "onb_battery_empty": "Whoops, the battery's empty!",
+ "onb_battery_empty": "Aww, the battery's all empty!",
  "onb_battery_recharge": "It refills while we rest.",
  "miru_first_down_restart": "Swipe this row to restart.",
  "miru_reset_intro_2": "Starting fresh makes us faster.",
@@ -1554,5 +1554,11 @@
  "miru_reminders_return_sub": "When a fresh challenge is available after a break",
  "miru_reminders_unavailable": "Check your phone settings to enable notifications",
  "onb_high_five": "Our first pop! High five!",
- "onb_high_five_hit": "Smack! Hehe, my palm tingles."
+ "onb_high_five_hit": "Smack! Hehe, my palm tingles.",
+ "miru_pat": "Hehe, I love head pats!|Ehehe, best feeling ever!|More please, hehe!",
+ "miru_dock_shop": "Bring new apps home here!",
+ "miru_dock_up": "Use points to power up apps!",
+ "miru_dock_deck": "Slot cards to get stronger!",
+ "miru_dock_inbox": "All your gifts land here!",
+ "miru_dock_menu": "Settings and more live here!"
 }
