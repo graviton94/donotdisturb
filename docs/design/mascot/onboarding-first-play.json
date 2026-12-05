@@ -1,0 +1,39 @@
+{
+  "speaker": { "ko": "미루", "en": "Miru" },
+  "sequences": {
+    "beforeSwipe": ["onb_greet", "onb_world", "onb_alert_rain", "onb_pop", "onb_points", "onb_swipe"],
+    "afterSwipe": ["onb_praise", "onb_pop_reaction", "onb_notice_battery", "onb_notice_offer"],
+    "permissionGranted": ["onb_notice_yes", "onb_handoff"],
+    "permissionDenied": ["onb_notice_no", "onb_handoff"],
+    "permissionSkipped": ["onb_handoff"],
+    "permissionUnavailable": ["onb_notice_unavailable", "onb_handoff"],
+    "firstDepletion": ["onb_battery_empty", "onb_battery_recharge"],
+    "firstLevel": ["onb_first_level", "onb_return"],
+    "firstUnlock": ["onb_first_unlock", "onb_return"]
+  },
+  "buttons": {
+    "onb_notice_accept": { "ko": "완충 알림 받기", "en": "Notify me" },
+    "onb_notice_skip": { "ko": "그냥 계속하기", "en": "Keep playing" }
+  },
+  "pages": {
+    "onb_greet": { "ko": "안녕, 미루예요!", "en": "Hi, I'm Miru!", "art": "f11", "side": "c" },
+    "onb_world": { "ko": "여긴 미루의 폰 속 세상이에요.", "en": "You're inside my phone.", "art": "f12", "side": "c" },
+    "onb_alert_rain": { "ko": "근데 알람이 끝없이 쏟아져요!", "en": "Uh-oh, alerts keep raining in!", "art": "f31", "side": "c" },
+    "onb_pop": { "ko": "같은 알람을 붙이면 펑!", "en": "Match the alerts and boom!", "art": "a04", "side": "l", "focus": "board" },
+    "onb_points": { "ko": "그러면 포인트도 받아요!", "en": "Then you get points!", "art": "d02", "side": "l", "focus": "hud" },
+    "onb_swipe": { "ko": "자, 반짝이는 줄을 밀어요!", "en": "Now swipe the glowing row!", "art": "a05", "side": "r", "focus": "board" },
+    "onb_praise": { "ko": "으앗, 제가 더 놀랐어요!", "en": "Eep, that startled me too!", "art": "f31", "side": "c" },
+    "onb_pop_reaction": { "ko": "근데 이 소리, 좀 신나요!", "en": "That pop does sound fun!", "art": "f22", "side": "c" },
+    "onb_notice_battery": { "ko": "밀다 보면 배터리가 닳아요.", "en": "Swiping uses up the battery.", "art": "c04", "side": "l", "focus": "hud" },
+    "onb_notice_offer": { "ko": "다 차면 제가 알려 줄까요?", "en": "Want a nudge when it's full?", "art": "f41", "side": "c" },
+    "onb_notice_yes": { "ko": "야호, 제가 알려 줄게요!", "en": "Yay, I'll let you know!", "art": "f21", "side": "c" },
+    "onb_notice_no": { "ko": "아, 조금 아쉽네요.", "en": "Aw, maybe another time.", "art": "f33", "side": "c" },
+    "onb_notice_unavailable": { "ko": "앗, 알림을 켤 수 없네요.", "en": "Oops, I can't turn alerts on.", "art": "f36", "side": "c" },
+    "onb_handoff": { "ko": "이제 같이 더 치워요!", "en": "Let's clear a few more!", "art": "f26", "side": "c" },
+    "onb_battery_empty": { "ko": "앗, 배터리가 바닥났어요.", "en": "Oops, the battery's empty.", "art": "a08", "side": "l", "focus": "hud" },
+    "onb_battery_recharge": { "ko": "쉬는 동안 한 칸씩 차요.", "en": "It fills up while we rest.", "art": "c04", "side": "l", "focus": "hud" },
+    "onb_first_level": { "ko": "아까 번 P가 레벨을 올렸어요!", "en": "Those points leveled you up!", "art": "f24", "side": "c" },
+    "onb_first_unlock": { "ko": "그 덕에 새 기능도 열렸어요!", "en": "Those points unlocked more!", "art": "f22", "side": "c" },
+    "onb_return": { "ko": "또 열리면 살짝 알려 줄게요.", "en": "I'll tell you what opens next.", "art": "f26", "side": "c" }
+  }
+}
