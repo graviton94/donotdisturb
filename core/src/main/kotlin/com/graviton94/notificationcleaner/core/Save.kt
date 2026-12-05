@@ -11,6 +11,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.math.BigInteger
+import java.security.MessageDigest
 
 /** Big numbers are saved as decimal strings (07 architecture: exact, never floating point). */
 object BigIntegerSerializer : KSerializer<BigInteger> {
@@ -25,20 +26,81 @@ object BigIntegerSerializer : KSerializer<BigInteger> {
  * newer rules; [SAVE_VERSION] marks format breaks that need a migration.
  */
 object SaveCodec {
-    const val SAVE_VERSION = 1
+    const val SAVE_VERSION = 2
+    private const val LEGACY_WRITE_VERSION = 1
+    private const val MAX_BYTES = 900_000
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; explicitNulls = false }
 
-    fun encode(s: GameState): String = """{"save":$SAVE_VERSION,"economy":2,"packs":${json.encodeToString(Catalog.packs.map { it.name })},"state":${json.encodeToString(GameState.serializer(), s)}}"""
+    fun encode(s: GameState, checked: Boolean = false): String {
+        val payload = json.encodeToString(GameState.serializer(), s)
+        val version = if (checked) SAVE_VERSION else LEGACY_WRITE_VERSION
+        val integrity = if (checked) ",\"sha256\":\"${digest(payload)}\"" else ""
+        return """{"save":$version,"economy":2,"packs":${json.encodeToString(Catalog.packs.map { it.name })},"state":$payload$integrity}"""
+    }
 
     fun decode(text: String): GameState {
-        val root = json.parseToJsonElement(text) as kotlinx.serialization.json.JsonObject
-        val version = root["save"]?.toString()?.toInt() ?: 0
-        require(version <= SAVE_VERSION) { "save $version is newer than this build ($SAVE_VERSION)" }
+        require(text.length < MAX_BYTES && text.toByteArray().size < MAX_BYTES) { "save too large" }
+        requireSafeNesting(text)
+        val root = json.parseToJsonElement(text).jsonObject
+        val version = root["save"]?.let {
+            val scalar = it.jsonPrimitive
+            require(!scalar.isString)
+            requireNotNull(scalar.intOrNull)
+        } ?: 0
+        require(version in 0..SAVE_VERSION) { "unsupported save version" }
         val saved = root.getValue("state").jsonObject
+        if (version == 2) {
+            require(root["economy"]?.jsonPrimitive?.intOrNull == 2) { "unsupported economy version" }
+            require(root["sha256"]?.jsonPrimitive?.content == digest(saved.toString())) { "save checksum mismatch" }
+        }
         val state = if (root["economy"]?.jsonPrimitive?.intOrNull == 2)
             json.decodeFromJsonElement(GameState.serializer(), saved) else migrateEconomy(saved)
+        require(state.level > 0 && state.energy >= 0 && state.wallet.signum() >= 0 && state.runEarned.signum() >= 0)
+        require(state.rows.isNotEmpty() && state.rows.size <= 256 && state.active.isNotEmpty())
+        if (version == 2) {
+            require(state.active.all { (state.appLevels[it] ?: 0) > 0 })
+            require(state.rows.all { it.kind != RowKind.App || it.app != null })
+        }
         if ("알림 해일" !in state.account.titles) return state
         return state.withAccount { it.copy(titles = it.titles - "알림 해일" + Achievement.Wave9.title) }
+    }
+
+    enum class RecoverySource { PRIMARY, PREVIOUS, MISSING, UNREADABLE }
+    data class Recovery(val source: RecoverySource, val state: GameState?)
+
+    /** The caller must retain both inputs on unreadable saves. A future schema should wait for an app update. */
+    fun recover(primary: String?, previous: String?): Recovery {
+        if (primary == null && previous == null) return Recovery(RecoverySource.MISSING, null)
+        val state = primary?.let { runCatching { decode(it) }.getOrNull() }
+        if (state != null) return Recovery(RecoverySource.PRIMARY, state)
+        if (primary != null && runCatching {
+                require(primary.length < MAX_BYTES)
+                requireSafeNesting(primary)
+                json.parseToJsonElement(primary).jsonObject["save"]?.jsonPrimitive?.intOrNull
+            }
+                .getOrNull()?.let { it > SAVE_VERSION } == true) return Recovery(RecoverySource.UNREADABLE, null)
+        val backup = previous?.let { runCatching { decode(it) }.getOrNull() }
+        return if (backup == null) Recovery(RecoverySource.UNREADABLE, null) else Recovery(RecoverySource.PREVIOUS, backup)
+    }
+
+    private fun digest(payload: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(payload.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+
+    private fun requireSafeNesting(text: String) {
+        var depth = 0
+        var quoted = false
+        var escaped = false
+        for (char in text) {
+            if (quoted) {
+                if (escaped) escaped = false
+                else if (char == '\\') escaped = true
+                else if (char == '"') quoted = false
+            } else when (char) {
+                '"' -> quoted = true
+                '{', '[' -> require(++depth <= 64) { "save nesting too deep" }
+                '}', ']' -> require(--depth >= 0) { "unbalanced save" }
+            }
+        }
     }
 
     private fun migrateEconomy(saved: JsonObject): GameState {

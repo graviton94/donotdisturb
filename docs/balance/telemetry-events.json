@@ -7,7 +7,7 @@
     "foreground_elapsed_ms": "int, 전경 누적 단조 시계",
     "level": "int, 본편 현재 레벨",
     "energy": "int, 현재 배터리(초과분 포함)",
-    "wallet_log10": "double?, 지갑 P가 양수일 때만",
+    "wallet_log10": "double?, 화면이 양수 log10을 소수점 셋째 자리까지 기록",
     "prev_action": "string?, 직전에 성공한 본편 행동 종류",
     "next_kind": "string?, 실제 보이는 추천 종류",
     "mode": "string, normal 또는 challenge",
@@ -19,6 +19,10 @@
       "source": "snapshot.telemetry",
       "fields": {
         "trigger": "launch 또는 resume"
+      },
+      "commonFields": true,
+      "schema": {
+        "trigger": "string"
       }
     },
     "session_summary": {
@@ -30,6 +34,14 @@
         "swipes": "성공 밀기 누적",
         "profile": "세션 기준 과금 프로필",
         "input_ready_ms": "본편 조작 가능 누적 밀리초"
+      },
+      "commonFields": true,
+      "schema": {
+        "foreground_ms": "int",
+        "active_ms": "int",
+        "swipes": "int",
+        "profile": "string",
+        "input_ready_ms": "int"
       }
     },
     "first_swipe": {
@@ -37,6 +49,10 @@
       "source": "telemetryEvent.firstSwipe",
       "fields": {
         "is_install_first": "int 1"
+      },
+      "commonFields": true,
+      "schema": {
+        "is_install_first": "int"
       }
     },
     "chain": {
@@ -48,6 +64,14 @@
         "waves": "자동 파동 개수, 현행 0",
         "end": "natural / spam / cap / none",
         "sample_rate": "0.05 또는 1"
+      },
+      "commonFields": true,
+      "schema": {
+        "physical": "int",
+        "k": "int",
+        "waves": "int",
+        "end": "string",
+        "sample_rate": "double"
       }
     },
     "app_first_buy": {
@@ -56,6 +80,11 @@
       "fields": {
         "app": "카탈로그 ID",
         "tier": "앱 티어"
+      },
+      "commonFields": true,
+      "schema": {
+        "app": "string",
+        "tier": "int"
       }
     },
     "ct_app_buy": {
@@ -64,6 +93,11 @@
       "fields": {
         "app": "카탈로그 ID",
         "tier": "앱 티어"
+      },
+      "commonFields": true,
+      "schema": {
+        "app": "string",
+        "tier": "int"
       }
     },
     "ct_upgrade_buy": {
@@ -72,6 +106,11 @@
       "fields": {
         "app": "앱 ID 또는 all",
         "n": "실제 상승 단계 수"
+      },
+      "commonFields": true,
+      "schema": {
+        "app": "string",
+        "n": "int"
       }
     },
     "ct_fever_start": {
@@ -80,6 +119,11 @@
       "fields": {
         "duration_ms": "실제 예정 시간",
         "mult_permille": "실제 적용 배율"
+      },
+      "commonFields": true,
+      "schema": {
+        "duration_ms": "int",
+        "mult_permille": "int"
       }
     },
     "ct_reward_shown": {
@@ -90,6 +134,13 @@
         "reward_kind": "opening / book / growth / 기타",
         "progress_class": "timed / reward / action",
         "offer_n": "오프닝 항목의 claimables[].offerN. 누적 미수령 칸 수"
+      },
+      "commonFields": true,
+      "schema": {
+        "reward_id": "string",
+        "reward_kind": "string",
+        "progress_class": "string",
+        "offer_n": "int?"
       }
     },
     "ct_reward_claimed": {
@@ -100,6 +151,13 @@
         "reward_kind": "opening / book / growth / 기타",
         "progress_class": "timed / reward",
         "offer_n": "claimed[].offerN(모두 받기) 또는 telemetryEvent.pieces(개별 받기). 실제 지급 칸 수"
+      },
+      "commonFields": true,
+      "schema": {
+        "reward_id": "string",
+        "reward_kind": "string",
+        "progress_class": "string",
+        "offer_n": "int?"
       }
     },
     "ct_next_action_shown": {
@@ -109,6 +167,12 @@
         "offer_id": "세션 내 추천 노출 순번",
         "next_id": "추천 카탈로그 ID",
         "has_parallel_reward": "받을 보상이 같이 보이면 1"
+      },
+      "commonFields": true,
+      "schema": {
+        "offer_id": "int",
+        "next_id": "string",
+        "has_parallel_reward": "int"
       }
     },
     "ct_next_action_tapped": {
@@ -117,6 +181,11 @@
       "fields": {
         "offer_id": "노출과 동일한 순번",
         "result": "ok / rejected / opened"
+      },
+      "commonFields": true,
+      "schema": {
+        "offer_id": "int",
+        "result": "string"
       }
     },
     "ct_idle_gap": {
@@ -129,6 +198,15 @@
         "with_action_ms": "비보상 다음 행동이 보인 시간",
         "ended_by": "progress / background / window_end",
         "reward_only_ms": "보상만 보이고 비보상 추천이 없는 시간의 교집합 밀리초"
+      },
+      "commonFields": true,
+      "schema": {
+        "gap_ms": "int",
+        "gap_id": "int",
+        "has_reward": "int",
+        "with_action_ms": "int",
+        "ended_by": "string",
+        "reward_only_ms": "int"
       }
     },
     "level_up": {
@@ -138,6 +216,12 @@
         "from_level": "이전 레벨",
         "highest": "최종 레벨",
         "source": "swipe / offline / reward / 기타"
+      },
+      "commonFields": true,
+      "schema": {
+        "from_level": "int",
+        "highest": "int",
+        "source": "string"
       }
     },
     "reset": {
@@ -146,7 +230,15 @@
       "fields": {
         "active_ms": "이번 판 활동 밀리초",
         "resets": "동기화 이후 유효 초기화 누적",
-        "files_log10": "지급 파일의 log10, 0이면 생략"
+        "files_log10": "지급 파일 log10. 양수일 때만 전송",
+        "lifetime_log10": "누적 파일 log10. 양수일 때만 전송"
+      },
+      "commonFields": true,
+      "schema": {
+        "active_ms": "int",
+        "resets": "int",
+        "files_log10": "double?",
+        "lifetime_log10": "double?"
       }
     },
     "sync": {
@@ -156,7 +248,16 @@
         "active_ms": "주기 활동 밀리초",
         "interval_ms": "직전 동기화부터 실제 경과. 최초는 생략",
         "sync_no": "지급 직후 평생 동기화 횟수",
-        "gb_log10": "지급 GB의 log10, 0이면 생략"
+        "gb_log10": "지급 GB log10. 양수일 때만 전송",
+        "lifetime_log10": "누적 GB log10. 양수일 때만 전송"
+      },
+      "commonFields": true,
+      "schema": {
+        "active_ms": "int",
+        "interval_ms": "int?",
+        "sync_no": "int",
+        "gb_log10": "double?",
+        "lifetime_log10": "double?"
       }
     },
     "ct_sync_gate": {
@@ -170,6 +271,16 @@
         "gate": "blocked 코드를 쉼표로 연결",
         "level_delta": "직전 두 완료 판 레벨 차이",
         "yield_delta": "직전 두 완료 판 시간당 파일 몫 개선율 ‰"
+      },
+      "commonFields": true,
+      "schema": {
+        "sync_no": "int",
+        "resets": "int",
+        "age_ms": "int",
+        "active_ms": "int",
+        "gate": "string",
+        "level_delta": "int?",
+        "yield_delta": "int?"
       }
     },
     "ct_purchase_view": {
@@ -177,16 +288,27 @@
       "source": "화면, 상품 ID는 bm",
       "fields": {
         "product": "Play 상품 ID"
+      },
+      "commonFields": true,
+      "schema": {
+        "product": "string"
       }
     },
     "purchase_granted": {
       "when": "Play 구매 검증 및 코어 지급 처리. 신규 성공을 결제 전환으로 센다",
       "source": "기존 네이티브 purchase_granted",
       "fields": {
-        "product": "Play 상품 ID",
-        "outcome": "granted / refused / restored",
-        "first": "최초 지급 플래그",
-        "renewal": "갱신 여부"
+        "product": "기존 호스트의 코어 상품 ID",
+        "outcome": "granted / refused",
+        "first": "int 0 또는 1. 최초 지급 플래그",
+        "renewal": "int 0 또는 1. 갱신 여부"
+      },
+      "commonFields": false,
+      "schema": {
+        "product": "string",
+        "outcome": "string",
+        "first": "int",
+        "renewal": "int"
       }
     },
     "ct_progress_buy": {
@@ -195,7 +317,25 @@
       "fields": {
         "purchase_kind": "pro_buy / card_buy / assist_buy",
         "id": "카탈로그 ID"
+      },
+      "commonFields": true,
+      "schema": {
+        "purchase_kind": "string",
+        "id": "string"
       }
     }
+  },
+  "commonSchema": {
+    "ct_version": "int",
+    "ct_cohort": "string",
+    "session_id": "string",
+    "foreground_elapsed_ms": "int",
+    "level": "int",
+    "energy": "int",
+    "wallet_log10": "double?",
+    "prev_action": "string?",
+    "next_kind": "string?",
+    "mode": "string",
+    "input_ready_elapsed_ms": "int"
   }
 }

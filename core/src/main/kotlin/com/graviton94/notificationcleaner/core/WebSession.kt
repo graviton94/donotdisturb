@@ -7,6 +7,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -59,11 +62,42 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         return state
     }
 
-    /** Used by the trusted native config bridge. Kept in memory and the challenge stays on its fixed rules. */
+    private var tuningGeneration = 0L
+    private var previousTuning: LiveTuning? = null
+
+    /** Versioned documents replace the active configuration only after all checks pass. */
     fun applyTuning(json: String): String {
-        val tuning = LiveTuning.parse(json)
-        mainEngine = if (tuning == baseEngine.tuning) baseEngine else Engine(baseEngine.rules, tuning)
-        return "{\"ok\":true}"
+        fun reply(ok: Boolean, reason: String? = null) = buildJsonObject {
+            put("ok", ok)
+            put("generation", tuningGeneration)
+            if (reason != null) put("reason", reason)
+        }.toString()
+        fun apply(tuning: LiveTuning) {
+            mainEngine = if (tuning == baseEngine.tuning) baseEngine else Engine(baseEngine.rules, tuning)
+        }
+
+        val document = LiveTuning.document(json)
+        if (document == null || "version" !in document) {
+            if (tuningGeneration != 0L) return reply(false, "unversioned")
+            apply(LiveTuning.parse(json))
+            return reply(true)
+        }
+        fun scalar(key: String) = (document[key] as? JsonPrimitive)?.takeUnless { it.isString }
+        val generation = scalar("generation")?.longOrNull
+        if (scalar("version")?.intOrNull != 2 || generation == null || generation !in 1..9_007_199_254_740_991L)
+            return reply(false, "invalid_config")
+        if (generation <= tuningGeneration) return reply(false, "stale_generation")
+        val rollback = scalar("rollback")?.booleanOrNull == true
+        val tuning = when {
+            rollback && document.keys == setOf("version", "generation", "rollback") -> previousTuning ?: baseEngine.tuning
+            document.keys == setOf("version", "generation", "values") ->
+                (document["values"] as? JsonObject)?.let(LiveTuning::validated)
+            else -> null
+        } ?: return reply(false, "invalid_config")
+        previousTuning = mainEngine.tuning
+        apply(tuning)
+        tuningGeneration = generation
+        return reply(true)
     }
 
     fun claimBook(at: Int, now: Long = System.currentTimeMillis()): String =
@@ -148,13 +182,13 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun swipe(rowId: Long, now: Long): String {
         val current = tick(now)
         val ranked = challengeRule
-        if (home != null && (now >= challengeEnds || (ranked != null && challengeMoves >= ranked.swipeLimit)))
+        if (home != null && (now >= challengeEnds || (ranked != null && challengeMoves.size >= ranked.swipeLimit)))
             return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
         val o = engine.swipe(current, rowId, now, visuals = true)
             ?: return buildJsonObject { put("ok", false); put("reason", if (!engine.canSwipe(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
         state = if (home == null) meta.record(o.state, o, now) else o.state
         if (ranked != null) {
-            challengeMoves++
+            challengeMoves.add(RankMove(rowId, now - (challengeEnds - RANK_RUN_MS)))
             challengeRaw += ranked.points(o)
         }
         return outcome(o, now, current, takeScenes(current, now, "swipe", o)).toString()
@@ -956,12 +990,12 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 Catalog.forRules(r).sortedWith(compareBy({ it.tier }, { it.order })).forEach { a ->
                     val owned = a.id in s.appLevels
                     val open = engine.unlocked(s, a.id)
-                    if (!owned && !open && a.unlockLevel > s.level + 40 && a.minResets > s.backup.resets) return@forEach
+                    if (!owned && !open && r.appUnlockLevel(a) > s.level + 40 && a.minResets > s.backup.resets) return@forEach
                     add(buildJsonObject {
                         put("id", a.id); put("name", a.name); put("tier", a.tier)
                         put("region", a.region.label); put("cat", a.category.label)
                         put("owned", owned); put("active", a.id in s.active); put("open", open)
-                        put("unlockLevel", a.unlockLevel); put("minResets", a.minResets)
+                        put("unlockLevel", r.appUnlockLevel(a)); put("minResets", a.minResets)
                         if (a.gameExpansion) put("resetsRemaining", (a.minResets - engine.paidFactoryResets(s)).coerceAtLeast(0))
                         if (owned) {
                             val lv = s.appLevels[a.id] ?: 1
@@ -1068,6 +1102,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun saveState(): GameState = home ?: state
     fun save(): String = SaveCodec.encode(saveState())
 
+    fun saveChecked(): String = SaveCodec.encode(saveState(), checked = true)
+
     // ---- 업적 · 칭호 · 일일 도전 (18 meta-and-ops) -------------------------------------------------------------
 
     /** Main game parked while a 60-second challenge board is played; saves always write the main game. */
@@ -1075,7 +1111,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     private var challengeEnds = 0L
     private var challengeRule: ChallengeRule? = null
     private var challengeRaw = BigInteger.ZERO
-    private var challengeMoves = 0
+    private val challengeMoves = mutableListOf<RankMove>()
     private var challengeStartDay = -1L
 
     private fun challengeState(s: GameState, now: Long) = buildJsonObject {
@@ -1116,7 +1152,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         challengeRule = ChallengeRule.today(now)
         challengeStartDay = dayOf(now)
         challengeRaw = BigInteger.ZERO
-        challengeMoves = 0
+        challengeMoves.clear()
         return buildJsonObject {
             put("ok", true)
             put("endsAt", challengeEnds)
@@ -1169,7 +1205,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val (used, board) = challengeMeta.startChallenge(engine.tick(state, now), now) ?: return buildJsonObject { put("ok", false); put("reason", "keys") }.toString()
         home = used.copy(lastActiveSwipeAt = -1)
         state = board
-        challengeEnds = now + 60_000
+        challengeEnds = now + RANK_RUN_MS
         return buildJsonObject { put("ok", true); put("endsAt", challengeEnds); put("state", snap(state, now)) }.toString()
     }
 
@@ -1178,7 +1214,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val h = home ?: return buildJsonObject { put("ok", false) }.toString()
         val ranked = challengeRule
         if (ranked != null) {
-            val accepted = dayOf(now) == challengeStartDay && challengeMoves > 0
+            val accepted = dayOf(now) == challengeStartDay && challengeMoves.isNotEmpty()
             val points = if (accepted) ranked.normalized(challengeRaw) else 0
             val oldBest = h.account.rankedBestPoints.takeIf { h.account.rankedBestDay == challengeStartDay } ?: 0
             state = mainEngine.tick(if (accepted) h.withAccount {
@@ -1195,6 +1231,12 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 put("utcDay", challengeStartDay)
                 amount("rawScore", challengeRaw)
                 put("weeklyPoints", points)
+                putJsonArray("rankMoves") {
+                    challengeMoves.forEach { move -> add(buildJsonObject {
+                        put("rowId", move.rowId)
+                        put("atMs", move.atMs)
+                    }) }
+                }
                 put("newBest", accepted && points > oldBest)
                 put("bestPoints", maxOf(oldBest, points))
                 put("piecesGot", if (accepted) 1 else 0)
@@ -1467,7 +1509,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         challengeRule?.let {
             putJsonObject("challengeV2") {
                 put("rule", challengeRuleJson(it))
-                put("swipesLeft", it.swipeLimit - challengeMoves)
+                put("swipesLeft", it.swipeLimit - challengeMoves.size)
                 put("weeklyPoints", it.normalized(challengeRaw))
             }
         }

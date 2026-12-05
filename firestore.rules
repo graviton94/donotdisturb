@@ -4,15 +4,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && request.auth.uid == uid && !('revision' in resource.data);
       allow create, update: if request.auth != null && request.auth.uid == uid
+        && (resource == null || !('revision' in resource.data))
         && request.resource.data.keys().hasOnly(['save', 'level', 'savedAt', 'app'])
         && request.resource.data.save is string && request.resource.data.save.size() < 900000
         && request.resource.data.level is int
         && request.resource.data.savedAt == request.time;
     }
     // Weekly daily-challenge ranking, one board per ISO week and level league: public to read (masked names only),
-    // each signed-in player writes only their own entry and only upward.
+    // L0 is transitional. L1 and all ranks after the cutoff are written only by Functions.
     match /weekly/{board}/scores/{uid} {
       allow read: if true;
       allow create, update: if request.auth != null && request.auth.uid == uid
@@ -25,7 +27,20 @@ service cloud.firestore {
         && request.resource.data.name.matches('^(#[0-9A-Za-z]{4}|[^@*]\\*{2,3})$')
         && request.resource.data.at == request.time
         && (resource == null || request.resource.data.scoreLog > resource.data.scoreLog);
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && request.auth.uid == uid
+        && board.matches('^[0-9]{4}-W[0-9]{2}-L0$') && request.time < timestamp.date(2026, 12, 14);
+    }
+    match /weekly/{board}/daily/{id} {
+      allow read, write: if false;
+    }
+    match /weekly/{board}/rejected/{id}/{path=**} {
+      allow read, write: if false;
+    }
+    match /cloudSaveRecovery/{uid} {
+      allow read, write: if false;
+    }
+    match /playReceipts/{id} {
+      allow read, write: if false;
     }
     // Last week's settled result per player (written by the settleWeekly function only)
     match /weekly/{board}/results/{uid} {

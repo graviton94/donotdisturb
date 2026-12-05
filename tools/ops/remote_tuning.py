@@ -21,10 +21,26 @@ RULES = {
 EVENTS = {"chain_week": 7 * DAY, "return_weekend": 2 * DAY}
 
 
+MAX_GENERATION = 9_007_199_254_740_991
+
+
 def valid_tuning(raw):
     if "\n" in raw.strip() or "\r" in raw.strip():
         raise ValueError("use one JSON line")
     value = json.loads(raw)
+    if isinstance(value, dict) and "version" in value:
+        generation = value.get("generation")
+        if type(value["version"]) is not int or value["version"] != 2 or type(generation) is not int or not 1 <= generation <= MAX_GENERATION:
+            raise ValueError("invalid tuning version or generation")
+        if set(value) != {"version", "generation", "values"}:
+            raise ValueError("publish a full snapshot of prior values to roll back")
+        check_values(value["values"])
+    else:
+        check_values(value)
+    return json.dumps(value, separators=(",", ":"))
+
+
+def check_values(value):
     if not isinstance(value, dict) or set(value) - (set(RULES) | {"event", "schedule"}):
         raise ValueError("unknown tuning key")
     for key, allowed in RULES.items():
@@ -50,7 +66,22 @@ def valid_tuning(raw):
     spans.sort()
     if any(a[1] > b[0] for a, b in zip(spans, spans[1:])):
         raise ValueError("event windows must not overlap")
-    return json.dumps(value, separators=(",", ":"))
+
+
+def prepare_tuning(raw, current, restoring=False):
+    candidate = json.loads(valid_tuning(raw))
+    active = json.loads(valid_tuning(current))
+    current_generation = active.get("generation", 0)
+    if not current_generation:
+        return valid_tuning(raw)
+    if restoring:
+        restored_values = candidate.get("values", candidate)
+        return valid_tuning(json.dumps({
+            "version": 2, "generation": current_generation + 1, "values": restored_values,
+        }))
+    if candidate.get("generation", 0) <= current_generation:
+        raise ValueError("increase the tuning generation")
+    return valid_tuning(raw)
 
 
 def parameter(template):
@@ -93,8 +124,8 @@ def publish(project, raw, restore_version=None, dry_run=False):
     if restore_version:
         old, _ = api("GET", {"version_number": restore_version})
         raw = parameter(old)["defaultValue"]["value"]
-    updated = valid_tuning(raw)
     target = parameter(current)
+    updated = prepare_tuning(raw, target["defaultValue"]["value"], bool(restore_version))
     if target.get("conditionalValues"):
         raise ValueError("tuning_json has conditional overrides; review those before changing the shared window")
     target["defaultValue"] = {"value": updated}

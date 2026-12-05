@@ -777,3 +777,59 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ### 미르 온보딩 v3
 
 화면 표시 이름 키 `alli_name`은 ko `미르`, en `Miru`다. 내부 키와 세이브 경로는 그대로 쓴다. 첫 성공은 `hint().id` 행을 안내하고, `swipe` 응답의 `ok`, `telemetryEvent.firstSwipe`, `beats` 및 기존 `levelUp`으로 확인한다. 첫 레벨업·해금 후속 안내에는 새 코어 필드가 필요 없다. 기존 `alli_tutorial_done`은 `{"key":"alli_tutorial_done","id":"alli_tutorial_done","tier":"merged","mergeInto":"ftue:handoff"}`로 전달된다. [대사 키·그림·강조 ID와 화면 조건](../design/mascot/onboarding-v3.md#1-대사와-강조-위치)
+
+## 서버 Play 영수증 검증
+
+`playEntitlement({})`는 로그인 직후와 복귀 때 호출한다. 결제창 전에 `billingAccountKey`를 Play obfuscated account ID에 넣는다. `verifyPlayPurchase({productId,purchaseToken})`는 신규 구매·복원에서 Play 토큰을 받았을 때 호출한다. `grant`는 일회성 상품 지급이고, `subscription`은 활성 패스다. `expiresAtMs`는 UTC 유닉스 밀리초다. 같은 지급 ID를 한 번만 적용한다. 일회성 상품 지급 저장 뒤에만 `finishPlayDelivery({productId,purchaseToken,claimId})`를 호출한다.
+
+```json
+{"ok":true,"state":"PURCHASED","grant":{"productId":"data_100","claimId":"play-order:example"},"subscription":null}
+```
+
+```json
+{"ok":true,"subscription":{"productId":"pass_monthly","state":"CANCELED","expiresAtMs":1798761600000,"autoRenewing":false,"claimId":"play-order:example"},"subscriptionStatus":{"productId":"pass_monthly","state":"CANCELED","expiresAtMs":1798761600000,"autoRenewing":false},"billingAccountKey":"example","revokedOneTimeClaims":[]}
+```
+
+활성 패스가 없으면 `subscription:null`이다. 실패 응답 `{"ok":false,"reason":"account_mismatch"}` 또는 Firebase 일시 오류를 받을 수 있다. 일시 오류를 빈 구독으로 처리하면 안 된다. `revokedOneTimeClaims`는 같은 계정에서 회수된 일회성 지급 ID의 목록이다.
+
+## L1 주간 도전 서버 재생
+
+로그인 상태에서 순위 도전을 시작하기 직전에 `beginWeeklyL1({})`를 호출한다. 예시 응답은 `{"ok":true,"runId":"0123456789abcdef0123456789abcdef","utcDay":20801,"durationMs":60000}`이다. 받은 `utcDay`가 코어 도전일과 일치할 때만 순위에 제출한다. `challengeEnd()`의 신규 `rankMoves`에 성공한 밀기만 담긴다. `atMs`는 도전 시작 기준 밀리초다. 전용 밀기 한도는 요일 규칙의 `swipeLimit`을 쓰며 본편 배터리와 분리한다.
+
+```json
+{"runId":"0123456789abcdef0123456789abcdef","points":120,"titleId":"","moves":[{"rowId":2,"atMs":700}]}
+```
+
+위 모양으로 `submitWeeklyL1`을 호출한다. 서버는 실제 보드를 재생한 결과를 비교해 `{"accepted":true,"points":120}`을 돌려준다. 같은 ID의 기록은 두 번 반영하지 않는다. Firebase 일시 오류는 같은 ID로 재시도할 수 있다. 로컬 도전 또는 네트워크 없는 도전은 기존대로 플레이할 수 있으며 순위 기록에는 서버에서 발급한 ID가 있어야 한다.
+
+## 세이브 이관·복구
+
+로그인 후 자동 업로드 전에 `readCloudSave({})`로 최신 revision과 두 세대를 받는다. `save`와 `previous`는 원래 세이브 JSON 문자열 또는 null이다. 손상 여부를 검사할 때 `SaveCodec.recover`를 사용하고, 두 세대가 읽히지 않거나 새 버전인 경우 로컬 원본을 보존한다.
+
+```json
+{"revision":null,"save":null,"previous":null}
+```
+
+`writeCloudSave({save,expectedRevision})`는 이 기기의 변경을 저장할 때 사용한다. 새 계정은 `expectedRevision:null`이다. 응답 `{"ok":false,"reason":"conflict","revision":"newer-revision"}`이면 먼저 새 세이브를 내려받는다. 로컬 유지가 선택된 뒤에만 새 revision을 써서 재전송한다. 성공하면 `{"ok":true,"revision":"example-revision"}`이다. 호스트가 버전 2 쓰기를 시작할 때 `saveChecked()`를 사용한다.
+
+## 원격 조정 적용 응답
+
+기존 `applyTuning` 호출은 유지한다. 새 입력과 응답의 예시는 다음과 같다.
+
+```json
+{"version":2,"generation":7,"values":{"offlineMinimumMinutes":8}}
+```
+
+```json
+{"ok":true,"generation":7}
+```
+
+`generation`은 전체 설정을 식별하는 단조 증가 정수다. 거부 시 `{"ok":false,"generation":7,"reason":"stale_generation"}`처럼 현재 사용 중인 순번을 돌려준다. 호스트의 다음 세션 캐시에는 성공한 JSON만 남긴다.
+
+## 비공개 테스트 해금 레벨
+
+기존 `levelUp.unlocks`와 `panel.apps`의 숫자만 바뀐다. `gallery`는 Lv13, `contacts`는 Lv20, `settings`와 `food`는 Lv22다. 기존 이름과 설명 키를 읽으면 된다.
+
+```json
+{"from":12,"to":13,"unlocks":[{"id":"gallery","kind":"app","icon":"app:gallery","atLevel":13,"nameKey":"unlock_name_app_gallery","descKey":"unlock_desc_app_gallery"}]}
+```
