@@ -853,3 +853,15 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 일반 할인 전 P 견적의 예시다. 세일이나 현재 앱 효과가 적용되면 응답에 내려온 실제 가격을 쓴다.
+
+## 첫 배터리 소진과 완충 예측
+
+본편 `snapshot()`과 액션 응답 `state`에 `batteryRecovery`를 추가했다. `telemetryEvent.firstBatteryDepleted`는 성공한 본편 밀기가 최초로 배터리를 양수에서 0으로 만든 경우에만 true다. 밀기 상태를 저장하면 `firstDepletedAtMs`도 함께 남는다. 피버·무료 밀기와 도전 판 밀기는 소진 신호를 새로 만들지 않는다.
+
+```json
+{"energy":0,"energyCap":30,"chargeEveryMs":60000,"now":1800000000000,"batteryRecovery":{"firstDepletedAtMs":1800000000000,"nextCellAtMs":1800000030000,"fullAtMs":1800001770000,"canSwipeNow":false}}
+```
+
+시각은 UTC 유닉스 밀리초다. 첫 소진 전에는 `firstDepletedAtMs:null`이며 완충 상태에서는 `nextCellAtMs`와 `fullAtMs`가 null이다. 도전 중 응답에는 `batteryRecovery`가 생략된다. 화면은 `chargeEveryMs`를 충전 안내에 쓰고, `canSwipeNow`가 true라면 첫 소진 안내를 미룬다. 기존 필드는 유지한다.
+
+네이티브에서 버튼을 처리할 때 `WebSession.mainBatteryStatus(now)`가 현재 본편을 읽는다. 백그라운드에서는 같은 코어의 `Engine.batteryStatus(savedState, now)`로 저장본의 충전을 재계산할 수 있다. 두 메서드는 지급과 저장을 호출하지 않는다. [화면과 호스트 연결](../design/mascot/battery-return-onboarding.md#3-화면호스트-인계와-검수)

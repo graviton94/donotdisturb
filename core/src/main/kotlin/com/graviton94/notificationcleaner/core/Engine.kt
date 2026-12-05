@@ -268,6 +268,16 @@ data class OfflineSettlement(
     val capped: BigInteger = ZERO,
 )
 
+data class BatteryStatus(
+    val energy: Int,
+    val cap: Int,
+    val rechargeEveryMs: Long,
+    val nextCellAtMs: Long?,
+    val fullAtMs: Long?,
+    val canSwipeNow: Boolean,
+    val firstDepletedAtMs: Long?,
+)
+
 class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning()) {
 
     private val hundred = BigInteger.valueOf(100)
@@ -888,11 +898,23 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return stabilizeBoard(migrated)
     }
 
+    /** Project the battery alone from a live or saved main board. No rewards or board changes occur. */
+    fun batteryStatus(input: GameState, now: Long): BatteryStatus {
+        val cap = energyCap(input)
+        val charge = chargeMs(input)
+        val s = rechargeBattery(input, now, cap, charge)
+        val nextCell = s.nextChargeAt.takeIf { s.energy < cap }
+        return BatteryStatus(s.energy, cap, charge, nextCell, nextCell?.plus((cap - s.energy - 1L) * charge),
+            canSwipe(s, now), s.account.firstBatteryDepletedAtMs)
+    }
+
     /** Battery recharge up to [now]. */
     fun tick(input: GameState, now: Long): GameState {
         val s = restoreBoard(input)
-        val cap = energyCap(s)
-        val charge = chargeMs(s)
+        return rechargeBattery(s, now, energyCap(s), chargeMs(s))
+    }
+
+    private fun rechargeBattery(s: GameState, now: Long, cap: Int, charge: Long): GameState {
         if (s.energy >= cap) {
             val reserve = s.energy - cap
             return if (s.nextChargeAt == 0L && s.powerBankReserve == reserve) s
@@ -1481,6 +1503,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         } else ZERO to ZERO
         next = fillDeck(next)
         next = refill(next, now, beats)
+        if (!preview && usesBattery && state.energy > 0 && next.energy == 0 && next.account.firstBatteryDepletedAtMs == null) {
+            next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
+        }
         return SwipeOutcome(next, beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second)
     }

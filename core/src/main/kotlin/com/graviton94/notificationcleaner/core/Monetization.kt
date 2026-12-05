@@ -195,6 +195,8 @@ data class Account(
     /** A fingerprint of the authenticated save owner. Never store the external account identifier. */
     val weeklyOwnerKey: String? = null,
     val alliSceneHistory: AlliSceneHistory? = null,
+    /** First main-board swipe that left the battery empty. */
+    val firstBatteryDepletedAtMs: Long? = null,
 ) {
     fun stars(appId: String) = premium[appId] ?: 0
 }

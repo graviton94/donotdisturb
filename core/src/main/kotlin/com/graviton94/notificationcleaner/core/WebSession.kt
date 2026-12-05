@@ -1105,6 +1105,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
 
     fun saveChecked(): String = SaveCodec.encode(saveState(), checked = true)
 
+    fun mainBatteryStatus(now: Long): BatteryStatus = mainEngine.batteryStatus(saveState(), now)
+
     // ---- 업적 · 칭호 · 일일 도전 (18 meta-and-ops) -------------------------------------------------------------
 
     /** Main game parked while a 60-second challenge board is played; saves always write the main game. */
@@ -1493,6 +1495,13 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         put("powerBankReserve", s.powerBankReserve)
         put("nextChargeAt", s.nextChargeAt)
         put("chargeEveryMs", engine.chargeMs(s))
+        if (home == null) putJsonObject("batteryRecovery") {
+            val battery = engine.batteryStatus(s, now)
+            put("firstDepletedAtMs", battery.firstDepletedAtMs?.let(::JsonPrimitive) ?: JsonNull)
+            put("nextCellAtMs", battery.nextCellAtMs?.let(::JsonPrimitive) ?: JsonNull)
+            put("fullAtMs", battery.fullAtMs?.let(::JsonPrimitive) ?: JsonNull)
+            put("canSwipeNow", battery.canSwipeNow)
+        }
         activeSpeedPass(main, now)?.let { put("activeSpeedPass", it) }
         put("now", now)
         put("swipes", s.swipes)
@@ -1540,6 +1549,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         putProgress(before, now, "swipe", scenes)
         if (home == null) put("telemetryEvent", telemetryEvent("swipe") {
             put("firstSwipe", state.account.stats[Stat.Swipes.name] == 1L)
+            put("firstBatteryDepleted", before.account.firstBatteryDepletedAtMs == null &&
+                state.account.firstBatteryDepletedAtMs != null)
             put("physical", o.beats.count { it is Beat.Burst })
             put("k", o.chain)
             put("waves", 0)
