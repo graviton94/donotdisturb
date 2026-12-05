@@ -32,6 +32,16 @@ import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
 
+internal object LocalGameSave {
+    // AtomicFile readers can clean an unfinished replacement, so they share the writer's lock.
+    val lock = Any()
+    fun file(context: Context) = File(context.filesDir, "save.json")
+    fun read(disk: AtomicFile): GameState? = runCatching {
+        val encoded = synchronized(lock) { disk.openRead().bufferedReader().use { it.readText() } }
+        SaveCodec.decode(encoded)
+    }.getOrNull()
+}
+
 /**
  * window.Game for the game page (assets/game): every call runs the core engine through [WebSession] and answers JSON.
  * Calls arrive on the WebView's bridge thread; the lock also covers saves from the UI thread.
@@ -42,8 +52,12 @@ class GameBridge(private val context: Context) {
     @Volatile private var reminderDestination: String? = null
 
     @JavascriptInterface
-    fun takeMiruReminderDestination(): String = synchronized(lock) {
-        reminderDestination.orEmpty().also { reminderDestination = null }
+    fun takeMiruReminderDestination(): String {
+        val destination = synchronized(lock) { reminderDestination.also { reminderDestination = null } }
+        MiruReminderKind.entries.firstOrNull { it.id == destination }?.let {
+            MiruReminders.log(context, "opened", it)
+        }
+        return destination.orEmpty()
     }
 
     fun reminderOpened(kind: String?) {
@@ -73,19 +87,20 @@ class GameBridge(private val context: Context) {
     fun requestMiruReminder(id: String, kindId: String) {
         val kind = MiruReminderKind.entries.firstOrNull { it.id == kindId }
         val host = activity as? MainActivity
-        if (kind == null || host == null) return cb("onMiruReminder", id, "unavailable")
+        if (kind == null) return cb("onMiruReminder", id, "unavailable")
+        if (host == null) return completeMiruPermission(id, kind, "unavailable")
         host.runOnUiThread { host.requestMiruPermission(id, kind) }
     }
 
     internal fun completeMiruPermission(id: String, kind: MiruReminderKind, result: String) {
         if (result == "granted") reminders.setEnabled(kind, true)
+        MiruReminders.log(context, "permission", kind, result)
         cb("onMiruReminder", id, result)
     }
 
-    private val saveFile = File(context.filesDir, "save.json")
+    private val saveFile = LocalGameSave.file(context)
     private val prefs = context.getSharedPreferences("clock", 0)
     private val lock = Any()
-    private val diskLock = Any()
     private val disk = AtomicFile(saveFile)
     private data class SaveRequest(val state: GameState, val revision: Long, val queuedAt: Long)
     private val saveWorker = Executors.newSingleThreadExecutor()
@@ -96,7 +111,7 @@ class GameBridge(private val context: Context) {
     private var lastRequestedState: GameState? = null
     // var: 설정의 "게임 데이터 초기화" replaces the whole session (privacy policy §데이터 삭제)
     private var session: WebSession = synchronized(lock) {
-        val saved = runCatching { disk.openRead().bufferedReader().use { SaveCodec.decode(it.readText()) } }.getOrNull()
+        val saved = LocalGameSave.read(disk)
         WebSession(state = saved, now = now())
     }
     // Remote Config knobs (platform/Tuning): applied to every session this bridge creates, never saved.
@@ -213,16 +228,18 @@ class GameBridge(private val context: Context) {
             else -> true
         }
         val replied = SystemClock.elapsedRealtime()
+        val firstDepleted = method == "swipe" && firstDepletedBefore == null &&
+            session.saveState().account.firstBatteryDepletedAtMs != null
         when {
             // miru-scene-triggers §1: a reply that carries miruScenes is written to disk before the page sees it,
             // so killing the app right after the scene cannot replay it. Snapshots count too (season, event, thanks).
             out.contains("\"miruScenes\"") -> save()
-            method == "swipe" && firstDepletedBefore == null &&
-                session.saveState().account.firstBatteryDepletedAtMs != null -> save()
+            firstDepleted -> save()
             previousPassDay != session.state.account.passDay -> save()
             method == "swipe" || method == "fever" || previousFever != session.state.feverUntil -> queueProgressSave()
             changesState -> save()
         }
+        if (firstDepleted) MiruReminders.log(context, "first_depleted", MiruReminderKind.Energy)
         if (debugTransactions && method in PROFILED_CALLS) {
             val duration = SystemClock.elapsedRealtime() - replied
             android.util.Log.d("BridgeSlow", "phase call=$method wait=$waited reply=${replied - replyStarted} save=$duration main=${onMainThread()}")
@@ -609,7 +626,7 @@ class GameBridge(private val context: Context) {
         val started = SystemClock.elapsedRealtime()
         val encoded = SaveCodec.encode(request.state).toByteArray(Charsets.UTF_8)
         val ready = SystemClock.elapsedRealtime()
-        synchronized(diskLock) {
+        synchronized(LocalGameSave.lock) {
             if (request.revision <= lastWrittenRevision) return
             val stream = disk.startWrite()
             try {
@@ -628,7 +645,7 @@ class GameBridge(private val context: Context) {
     private fun wipeSave() {
         pendingSave = null
         lastRequestedState = null
-        synchronized(diskLock) {
+        synchronized(LocalGameSave.lock) {
             lastWrittenRevision = ++saveRevision
             disk.delete()
             File(saveFile.path + ".tmp").delete()

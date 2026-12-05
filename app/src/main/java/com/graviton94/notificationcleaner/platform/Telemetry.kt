@@ -12,12 +12,12 @@ import org.json.JSONObject
  * so local and CI builds without a Firebase project behave exactly as before.
  */
 object Telemetry {
-    private var analytics: FirebaseAnalytics? = null
+    @Volatile private var analytics: FirebaseAnalytics? = null
 
     val enabled get() = analytics != null
 
     fun init(context: Context) {
-        if (!BuildConfig.FIREBASE || FirebaseApp.getApps(context).isEmpty()) return
+        if (analytics != null || !BuildConfig.FIREBASE || FirebaseApp.getApps(context).isEmpty()) return
         analytics = FirebaseAnalytics.getInstance(context)
     }
 

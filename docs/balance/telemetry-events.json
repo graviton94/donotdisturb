@@ -323,6 +323,48 @@
         "purchase_kind": "string",
         "id": "string"
       }
+    },
+    "ct_miru_reminder": {
+      "when": "Android 호스트만 발행. 본편 첫 방전 저장 확정, OS 권한 결과, 발송 성공, 탭으로 본편 목적지에 진입",
+      "source": "GameBridge / MiruReminders",
+      "fields": {
+        "ct_cohort": "string",
+        "stage": "string",
+        "kind": "string",
+        "result": "string?"
+      },
+      "commonFields": false,
+      "schema": {
+        "ct_cohort": "string",
+        "stage": "string",
+        "kind": "string",
+        "result": "string?"
+      }
+    },
+    "ct_miru_notice_choice": {
+      "when": "완충 제안 수락 또는 건너뛰기 버튼의 실제 입력. 같은 제안은 한 번",
+      "source": "화면 onbChooseReminder",
+      "fields": {
+        "result": "string"
+      },
+      "commonFields": true,
+      "schema": {
+        "result": "string"
+      }
+    },
+    "ct_miru_battery_help": {
+      "when": "첫 소진 전용 배터리 카드가 실제 열린 뒤 한 번",
+      "source": "화면 maybeShowFirstMiruDepletion",
+      "fields": {"install_input_ms": "설치 첫 밀기 뒤 조작 가능 누적 밀리초. 10분 이후는 600000"},
+      "commonFields": true,
+      "schema": {"install_input_ms": "integer"}
+    },
+    "ct_miru_foreground": {
+      "when": "본편에서 백그라운드 이후 전경 복귀. 새 세션 시작과 중복은 SQL에서 한 번만 셈",
+      "source": "화면 visibilitychange",
+      "fields": {},
+      "commonFields": true,
+      "schema": {}
     }
   },
   "commonSchema": {

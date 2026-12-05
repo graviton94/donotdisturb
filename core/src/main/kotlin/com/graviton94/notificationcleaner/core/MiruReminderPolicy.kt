@@ -13,6 +13,13 @@ object MiruReminderPolicy {
     )
 
     data class Candidate(val kind: MiruReminderKind, val at: Long)
+    data class DeliveryPlan(val due: Candidate?, val nextAt: Long?)
+
+    fun plan(state: GameState, departure: Departure, now: Long): DeliveryPlan {
+        val eligible = candidates(state, departure, now)
+        val due = eligible.filter { it.at <= now }.minByOrNull { it.kind.ordinal }
+        return DeliveryPlan(due, eligible.firstOrNull { it != due }?.at)
+    }
 
     fun candidates(state: GameState, departure: Departure, now: Long): List<Candidate> {
         if (departure.at <= 0 || now < departure.at) return emptyList()
@@ -29,8 +36,12 @@ object MiruReminderPolicy {
             }
             if (account.rankedBestDay >= 0 || account.challengeBest != "0") {
                 val readyAt = maxOf(departure.at + 2 * DAY_MS, now)
-                val at = if (account.challengeDay >= dayOf(readyAt) || dayOf(readyAt + 60_000) != dayOf(readyAt))
-                    (maxOf(account.challengeDay, dayOf(readyAt)) + 1) * DAY_MS else readyAt
+                val day = dayOf(readyAt)
+                val ranked = ChallengeLeague.at(readyAt) == "L1"
+                val hasTime = !ranked || dayOf(readyAt + 60_000) == day
+                val keys = if (!ranked && maxOf(state.backup.bestLevel, state.level) >= 52) 3 else 2
+                val exhausted = account.challengeDay > day || (account.challengeDay == day && account.challengeKeys >= keys)
+                val at = if (exhausted || !hasTime) (maxOf(account.challengeDay, day) + 1) * DAY_MS else readyAt
                 add(Candidate(MiruReminderKind.Return, at))
             }
         }

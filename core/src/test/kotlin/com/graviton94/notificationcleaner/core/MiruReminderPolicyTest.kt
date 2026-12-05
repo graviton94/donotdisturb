@@ -40,4 +40,27 @@ class MiruReminderPolicyTest {
         assertNull(MiruReminderPolicy.candidates(claimed, departure.copy(enabled = emptySet()), twoDays).firstOrNull())
         assertTrue(MiruReminderPolicy.candidates(claimed, departure, left - 1).isEmpty())
     }
+
+    @Test
+    fun deliveryIsRankedByKindWhenSeveralAreDueAndLimiterIsReapplied() {
+        val fullAt = left + 60_000
+        val now = left + 3 * DAY_MS
+        val returning = initial.withAccount { it.copy(rankedBestDay = dayOf(left)) }
+        val departure = MiruReminderPolicy.Departure(left, fullAt, setOf(energy, gift, comeback))
+        assertEquals(energy, MiruReminderPolicy.plan(returning, departure, now).due?.kind)
+        val posted = departure.copy(lastNotificationAt = now, alreadyNotifiedThisDeparture = setOf(energy))
+        assertNull(MiruReminderPolicy.plan(returning, posted, now).due)
+        assertEquals(now + DAY_MS, MiruReminderPolicy.plan(returning, posted, now).nextAt)
+        assertEquals(gift, MiruReminderPolicy.plan(returning, posted, now + DAY_MS).due?.kind)
+        val disabled = departure.copy(enabled = emptySet())
+        assertEquals(MiruReminderPolicy.DeliveryPlan(null, null), MiruReminderPolicy.plan(returning, disabled, now))
+    }
+
+    @Test
+    fun spentKeyDoesNotHideRemainingAttempt() {
+        val now = left + 2 * DAY_MS
+        val oneKeyUsed = initial.withAccount { it.copy(rankedBestDay = dayOf(left), challengeDay = dayOf(now), challengeKeys = 1) }
+        val departure = MiruReminderPolicy.Departure(left, null, setOf(comeback))
+        assertEquals(comeback, MiruReminderPolicy.plan(oneKeyUsed, departure, now).due?.kind)
+    }
 }

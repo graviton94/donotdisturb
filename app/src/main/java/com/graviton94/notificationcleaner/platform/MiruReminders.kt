@@ -14,13 +14,14 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
 import android.util.AtomicFile
+import android.util.Log
+import com.graviton94.notificationcleaner.BuildConfig
+import com.graviton94.notificationcleaner.LocalGameSave
 import com.graviton94.notificationcleaner.MainActivity
 import com.graviton94.notificationcleaner.R
 import com.graviton94.notificationcleaner.core.MiruReminderKind
 import com.graviton94.notificationcleaner.core.MiruReminderPolicy
-import com.graviton94.notificationcleaner.core.SaveCodec
 import org.json.JSONObject
-import java.io.File
 import java.util.Locale
 
 internal class MiruReminders(private val context: Context) {
@@ -36,13 +37,17 @@ internal class MiruReminders(private val context: Context) {
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
 
     fun options() = JSONObject().apply {
-        put("permitted", permissionGranted())
-        for (kind in MiruReminderKind.entries) put(kind.id, prefs.getBoolean(kind.id, false) && permissionGranted())
+        val allowed = permissionGranted()
+        put("permitted", allowed)
+        for (kind in MiruReminderKind.entries) put(kind.id, prefs.getBoolean(kind.id, false) && allowed)
     }
 
-    fun setEnabled(kind: MiruReminderKind, enabled: Boolean) {
+    fun setEnabled(kind: MiruReminderKind, enabled: Boolean) = synchronized(deliveryLock) {
         prefs.edit().putBoolean(kind.id, enabled).apply()
-        if (!enabled) notifications.cancel(notificationId(kind))
+        if (!enabled) {
+            notifications.cancel(notificationId(kind))
+            if (enabledKinds().isEmpty()) alarms.cancel(alarm)
+        }
     }
 
     fun language(code: String) {
@@ -50,12 +55,14 @@ internal class MiruReminders(private val context: Context) {
     }
 
     fun foreground() = synchronized(deliveryLock) {
+        val hadDeparture = prefs.contains("departure")
         prefs.edit().remove("departure").remove("fullAt").remove("sent").apply()
         alarms.cancel(alarm)
         MiruReminderKind.entries.forEach { notifications.cancel(notificationId(it)) }
+        if (hadDeparture) diagnostic("cancelled", "foreground")
     }
 
-    fun clearSave() {
+    fun clearSave() = synchronized(deliveryLock) {
         foreground()
         // This opt-in belongs to the previous local game.
         val edit = prefs.edit()
@@ -63,57 +70,68 @@ internal class MiruReminders(private val context: Context) {
         edit.apply()
     }
 
-    fun background(at: Long, fullAt: Long?) {
-        if (!permissionGranted() || enabledKinds().isEmpty()) return
-        prefs.edit().putLong("departure", at).putLong("fullAt", fullAt ?: 0).remove("sent").apply()
-        val now = System.currentTimeMillis()
-        // Give the bridge's pending save time to finish before evaluating immediately eligible work.
+    fun background(at: Long, fullAt: Long?) = synchronized(deliveryLock) {
+        val enabled = enabledKinds()
+        if (!permissionGranted() || enabled.isEmpty()) return
         val first = buildList {
-            val enabled = enabledKinds()
             if (MiruReminderKind.Energy in enabled && fullAt != null) add(fullAt)
             if (MiruReminderKind.Gift in enabled) add((Math.floorDiv(at, DAY) + 1) * DAY)
             if (MiruReminderKind.Return in enabled) add(at + 2 * DAY)
         }.minOrNull() ?: return
-        schedule(maxOf(first, now + 5_000))
+        prefs.edit().putLong("departure", at).putLong("fullAt", fullAt ?: 0).remove("sent").apply()
+        // The bridge queues its immutable save before this lifecycle point.
+        schedule(maxOf(first, System.currentTimeMillis() + 5_000))
     }
 
     private fun enabledKinds() = MiruReminderKind.entries.filter { prefs.getBoolean(it.id, false) }.toSet()
 
     private fun schedule(at: Long) {
-        // The game tolerates delayed delivery in Doze without exact alarm permission.
+        // Doze may delay the reminder. Exact alarm permission is unnecessary for this copy.
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm)
+        diagnostic("scheduled")
     }
 
     fun evaluate() {
-        val now = System.currentTimeMillis()
         val leftAt = prefs.getLong("departure", 0)
-        if (leftAt <= 0 || !permissionGranted()) return
-        val save = AtomicFile(File(context.filesDir, "save.json"))
-        val state = runCatching {
-            save.openRead().bufferedReader().use { SaveCodec.decode(it.readText()) }
-        }.getOrNull() ?: return
-        val sent = prefs.getStringSet("sent", emptySet()).orEmpty()
-        val departure = MiruReminderPolicy.Departure(
-            leftAt, prefs.getLong("fullAt", 0).takeIf { it > 0 }, enabledKinds(),
-            prefs.getLong("lastSent", 0),
-            MiruReminderKind.entries.filter { it.id in sent }.toSet(),
-        )
-        val candidates = MiruReminderPolicy.candidates(state, departure, now)
-        val due = candidates.filter { it.at <= now }.minByOrNull { it.kind.ordinal }
-        if (due == null) {
-            candidates.firstOrNull()?.let { schedule(it.at) }
+        if (leftAt <= 0) return
+        val state = LocalGameSave.read(AtomicFile(LocalGameSave.file(context)))
+        if (state == null) {
+            diagnostic("suppressed", "unreadable_save")
             return
         }
         synchronized(deliveryLock) {
-            if (prefs.getLong("departure", 0) != leftAt || !permissionGranted() ||
-                !prefs.getBoolean(due.kind.id, false) || due.kind.id in prefs.getStringSet("sent", emptySet()).orEmpty()) return
-            val posted = post(due.kind)
-            prefs.edit().putStringSet("sent", sent + due.kind.id).apply {
+            // An alarm may enter on another thread or race an activity returning to the foreground.
+            // Choose the candidate using the latest rate limit, departure and opt-ins while holding the lock.
+            if (prefs.getLong("departure", 0) != leftAt) return
+            if (!permissionGranted()) {
+                diagnostic("suppressed", "permission")
+                return
+            }
+            val now = System.currentTimeMillis()
+            val sent = prefs.getStringSet("sent", emptySet()).orEmpty()
+            val departure = MiruReminderPolicy.Departure(
+                leftAt, prefs.getLong("fullAt", 0).takeIf { it > 0 }, enabledKinds(),
+                prefs.getLong("lastSent", 0),
+                MiruReminderKind.entries.filter { it.id in sent }.toSet(),
+            )
+            val plan = MiruReminderPolicy.plan(state, departure, now)
+            val due = plan.due?.kind
+            if (due == null) {
+                plan.nextAt?.let { schedule(it) }
+                return
+            }
+            val posted = post(due)
+            prefs.edit().putStringSet("sent", sent + due.id).apply {
                 if (posted) putLong("lastSent", now)
             }.apply()
-            val next = candidates.filter { it.kind != due.kind }.minOfOrNull { it.at }
-            next?.let { schedule(maxOf(it, if (posted) now + DAY else now + 5_000)) }
+            if (posted) log(context, "posted", due)
+            else diagnostic("suppressed", "channel_or_post", due)
+            plan.nextAt?.let { schedule(maxOf(it, if (posted) now + DAY else now + 5_000)) }
         }
+    }
+
+    private fun diagnostic(stage: String, result: String? = null, kind: MiruReminderKind? = null) {
+        if (BuildConfig.DEBUG) Log.d("MiruReminder", "stage=$stage kind=${kind?.id ?: "-"} result=${result ?: "-"}")
     }
 
     @SuppressLint("MissingPermission")
@@ -152,6 +170,14 @@ internal class MiruReminders(private val context: Context) {
 
     companion object {
         const val DESTINATION = "miru_reminder_destination"
+
+        fun log(context: Context, stage: String, kind: MiruReminderKind, result: String? = null) {
+            if (BuildConfig.DEBUG) Log.d("MiruReminder", "stage=$stage kind=${kind.id} result=${result ?: "-"}")
+            Telemetry.init(context.applicationContext)
+            Telemetry.event("ct_miru_reminder", JSONObject()
+                .put("ct_cohort", BuildConfig.CLOSED_TEST_COHORT.ifBlank { "v" + BuildConfig.VERSION_NAME })
+                .put("stage", stage).put("kind", kind.id).putOpt("result", result).toString())
+        }
         private val deliveryLock = Any()
         private const val DAY = 86_400_000L
     }

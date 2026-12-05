@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 미루 알림의 발송 경합·세이브 경합 보완, 첫 플레이·권한·복귀 계측 SQL · 코어 192건·SQL 가상 집계 19개·Android 호스트 대역 컴파일 통과, 전체 앱 컴파일은 Kakao 저장소 HTTP 403 · 화면 세션 요청 선택·첫 방전 카드·전경 복귀 계측 3종 연결 및 실기기 확인. [계측 §6](../balance/closed-test-metrics.md#6-미루-첫-플레이와-완충-복귀) · [실기기 재현 §1–2](../qa/miru-reminder-device-check.md)
+
 - 이 커밋 · 미루 v5 대사·온보딩, 이름/저장 이관, 완충·선물·복귀 알림, 상황 반응, 신규 SD 발주 목록 · 코어 190건·브라우저 2종·Android 리소스 통과 · 화면 세션 요청 360px 한·영과 실제 Android 권한·배경 발송 확인. [수정 보고 §1–4](../qa/miru-dialogue-v5-report.md) · [그림 발주 §1–2](../design/mascot/miru-scene-asset-requests.md)
 
 - 이 커밋 · 외부 작가용 미루 브리프를 게임·역할·장면·납품 형식까지 독립 문서로 다시 작성 · 입력은 브리프와 대사 CSV 두 파일 · 화면 세션 요청 없음. [작가 브리프](../design/mascot/miru-dialogue-rewrite-prompt.md)

@@ -79,3 +79,27 @@ P90은 관측값을 정렬한 뒤 90% 위치의 값이다. 시작과 관측 끝�
 - `ccr-balance-port`의 `ca4cdd5`, `docs/balance/ux-overhaul-core-v3.md` §2~4. 시뮬의 50초 공백에는 시간제 꾸미기 조각이 포함된다. [UX 코어 검증](ux-overhaul-core-v3.md)
 - `ccr-balance-port`의 `49b5e0f`, `docs/balance/progression-v3-followup.md` §5·§7. 초기화 리듬과 반복 동기화 관측 기준이다. [성장 후속 검증](progression-v3-followup.md)
 - `ccr-balance-port`, `docs/balance/live-kpi.md` 「화면·플랫폼에 요청할 계측」·「v1.7 BigQuery」. 기존 수집을 유지한다. [라이브 KPI](live-kpi.md)
+
+## 6. 미루 첫 플레이와 완충 복귀
+
+[BigQuery 쿼리](kpi-sql/miru-opening.sql)의 `settings`에 빌드 코호트와 완료된 내보내기 날짜를 넣는다. 기존 첫 조작 가능 600초 지표와 함께 읽는다. 인트로부터 첫 밀기까지는 같은 세션의 전경 시계를 사용한다. 알림 선택부터 잠금이 풀리는 `wait`까지는 OS 대기도 포함한 실제 경과 시간이다. 첫 방전 카드를 본 뒤 5분~24시간 사이에 다시 전경에 들어오면 복귀로 세고, 24시간 전체를 관측하지 못한 설치는 복귀 분모에서 뺀다. 복귀율은 관찰값이다. 알림 자체의 효과는 별도 대조가 있어야 추정할 수 있다.
+
+| 지표 | 첫 비공개 테스트에서 볼 값 |
+|---|---|
+| 첫 인사 → 첫 밀기 | 실제 밀기 도달률과 전경 P90. P90 45초 초과 시 단계별 체류와 이탈을 조사한다. |
+| 알림 선택 → 본편 조작 | 허용·거절·건너뛰기·환경 불가별 잠금 해제 도달률과 P90. 1건이라도 응답 없거나 잠금이 남으면 로그로 재현한다. |
+| 첫 방전 → 전용 도움 카드 | 본편 첫 방전 중 실제 카드를 본 비율과 카드가 조작 가능 600초 안에 뜬 비율. 이후 보인 카드는 별도 분모로 확인한다. |
+| 첫 방전 카드 → 24시간 내 복귀 | 관측 24시간을 채운 설치별 복귀 비율. 완충 알림 게시와 알림 경로 소비는 별도로 표시한다. |
+
+화면 연결 요청은 아래 세 건이다. 공통 코호트·세션 값은 기존 `ctEvent()`를 쓴다.
+
+```js
+// onbChooseReminder: after the guard, before calling the native bridge or going to handoff.
+ctEvent('ct_miru_notice_choice', { result: accept ? 'accept' : 'skip' });
+// maybeShowFirstMiruDepletion: after the dedicated help card opens successfully.
+ctEvent('ct_miru_battery_help', { install_input_ms: CT.winDone ? 600000 : Math.min(599999, Math.round(CT.win)) });
+// visibilitychange: did return from hidden to visible on the actual game, including short resumes.
+ctEvent('ct_miru_foreground');
+```
+
+Android는 `ct_miru_reminder`의 `permission`, `first_depleted`, `posted`, `opened`를 기록한다. `opened`는 알림 경로가 화면에 전달된 시점이다. 실제 카드 열림은 화면 이벤트에만 기록한다. `ct_miru_reminder`의 데이터는 빌드 코호트, 종류, 상태, 권한 결과만 포함한다. [권한·발송 재현 절차](../qa/miru-reminder-device-check.md)
