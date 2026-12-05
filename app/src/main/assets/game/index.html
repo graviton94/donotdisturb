@@ -1029,7 +1029,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .rw-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 4px}.rw-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;background:rgba(255,214,107,.16);border:1px solid rgba(255,214,107,.45);font:800 15px/1 var(--font)}.rw-chip img{width:26px;height:26px;object-fit:contain}
 .fanfare{position:fixed;inset:0;z-index:120;pointer-events:none;overflow:hidden;perspective:600px}
 .fanfare.under{position:absolute;z-index:auto}
-#l3 .l3-mid{z-index:1}.fanfare i{position:absolute;display:block;margin:-8px 0 0 -8px;will-change:transform}.fanfare .ff-paper{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}.fanfare .ff-petal{border-radius:80% 0 80% 0}.fanfare .ff-solid{background-size:contain;background-repeat:no-repeat;background-position:center}
+#l3 .l3-mid{z-index:1}#l3 .l3-mid.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}.fanfare i{position:absolute;display:block;margin:-8px 0 0 -8px;will-change:transform}.fanfare .ff-paper{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}.fanfare .ff-petal{border-radius:80% 0 80% 0}.fanfare .ff-solid{background-size:contain;background-repeat:no-repeat;background-position:center}
 .rw-card{padding-top:64px!important;margin-top:56px;background:radial-gradient(ellipse at 50% 0,#FFD66B44,transparent 70%),var(--m-s-low)!important;border:2px solid #FFC23D!important;box-shadow:0 0 0 4px #FFC23D22,0 16px 45px #0006!important}
 .rw-head{position:absolute;left:50%;top:-74px;width:240px;height:130px;transform:translateX(-50%);pointer-events:none}
 .rw-head img{position:absolute;border-radius:0!important;object-fit:contain;filter:drop-shadow(0 4px 6px #0005)}
@@ -6556,9 +6556,10 @@ const ONB_PAGES = [
 ];
 const ONB_BY_STEP = new Map(ONB_PAGES.map(page => [page[0], page]));
 const ONB_STICKERS = {
-  hud_points: 'a01', hud_level: 'a01', hud_battery: 'a01', board: 'a01', next: 'a02',
-  dock_menu: 'a02', dock_shop: 'a02', dock_upgrade: 'a02', dock_deck: 'a02',
-  dock_reward: 'a02', swipe: 'a05', praise: 'a10',
+  // one sticker per step, each acting out what the step explains (existing SD set, no new art needed)
+  hud_points: 'd02', hud_level: 'b09', hud_battery: 'c04', board: 'a09', next: 'a02',
+  dock_menu: 'g10', dock_shop: 'g09', dock_upgrade: 'g04', dock_deck: 'g07',
+  dock_reward: 'd01', swipe: 'a05', praise: 'a10',
 };
 let onb = null, onbRowId = null, onbPlaying = false, onbHintBusy = false, onbHintRetry = 0, onbQa = false;
 const onbActive = () => !!onb && onb.step !== 'done';
@@ -6950,9 +6951,11 @@ function layoutLevelArt() {
   const contentHeight = lastItem ? lastItem.offsetTop + lastItem.offsetHeight : 0;
   // v5: the 200px sticker stands behind the button top by 40px, like the approved mock.
   const space = button.getBoundingClientRect().top + 40 - 12 - list.getBoundingClientRect().top - contentHeight;
-  const size = space < 96 ? 0 : Math.min(200, Math.floor(space));
-  art.hidden = size === 0;
+  const size = Math.max(150, Math.min(200, Math.floor(space)));
+  art.hidden = false;
   el.style.setProperty('--lv-art', size + 'px');
+  const more = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 4);
+  more(); list.onscroll = more;
 }
 window.addEventListener('resize', layoutLevelArt);
 function lvShow(guideLevel, onDone) {
