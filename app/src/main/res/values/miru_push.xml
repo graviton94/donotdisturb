@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="push_energy_full_title">"Battery's 100% full!"</string>
+    <string name="push_energy_full_title" formatted="false">"Battery's 100% full!"</string>
     <string name="push_energy_full_body">"Miru's here on duty—ready to swipe?"</string>
     <string name="push_gift_ready_title">"A gift is ready to claim"</string>
     <string name="push_gift_ready_body">"Something's waiting in your gift box."</string>

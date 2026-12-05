@@ -49,7 +49,8 @@ def load():
 
 def native_strings(strings):
     def resource(key, value):
-        return f'    <string name="{key}">"{escape(value)}"</string>'
+        plain = ' formatted="false"' if "%" in value else ""
+        return f'    <string name="{key}"{plain}>"{escape(value)}"</string>'
     lines = "\n".join(resource(key, value) for key, value in strings.items())
     return '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' + lines + "\n</resources>\n"
 
