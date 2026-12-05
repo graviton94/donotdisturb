@@ -144,9 +144,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val before = tick(now)
         val scenes = takeScenes(before, now, "snapshot")
         val current = snap(state, now)
-        if (scenes.isEmpty() && (home != null || !feverEndPending)) return current.toString()
+        if (home != null && scenes.isEmpty()) return current.toString()
         return buildJsonObject {
             current.forEach { (key, value) -> put(key, value) }
+            if (home == null) put("feelParams", FeelParams.json)
             putScenes(scenes)
             putFeverBeats()
         }.toString()

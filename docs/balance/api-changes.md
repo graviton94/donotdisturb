@@ -833,3 +833,13 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```json
 {"from":12,"to":13,"unlocks":[{"id":"gallery","kind":"app","icon":"app:gallery","atLevel":13,"nameKey":"unlock_name_app_gallery","descKey":"unlock_desc_app_gallery"}]}
 ```
+
+## 본편 조작감 제안값
+
+본편 최상위 `snapshot()`에 `feelParams`가 추가된다. 요청 없이 주기적으로 호출할 필요는 없다. 기존 도전 판에서는 필드가 생략되므로 랭크 도전의 조작·재생 박자는 기존 동작을 사용한다. 아래는 일부 필드 예시다.
+
+```json
+{"feelParams":{"version":1,"scope":"main","swipe":{"boardWidth":390,"distance":62,"flickDistance":26,"flickSpeed":0.55,"minHorizontalRatio":1.2,"firstBurstP95BudgetMs":200},"chain":{"replayBudgetMs":2800},"fever":{"startBannerMs":180},"payout":{"walletCountMs":460},"levelUp":{"miniHoldMs":1600},"reducedMotion":{"hitStopMs":0,"cameraDelayMs":0}}}
+```
+
+거리와 순간 속도는 390 단위 판 좌표와 판 좌표/㎳다. `*Ms`는 밀리초, `amplitudes`는 플랫폼 진동 세기 0–255다. `hitStops`와 `haptics`의 `from`은 실제 폭발 수다. `entryMs`와 큰 연쇄 진동은 등급을 처음 넘길 때 적용한다. 가로 방향 비율과 두 속도 기준은 기존 화면 보호 경로가 입력을 받지 않은 경우에만 검사한다. [전체 값과 기준](feel-params.md#3-화면-연결)
