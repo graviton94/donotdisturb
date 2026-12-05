@@ -1166,7 +1166,9 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #fever-banner b{display:block;font:900 28px/1 var(--font);letter-spacing:.05em;background:linear-gradient(180deg,#FFF6C8,#FFB000 60%,#FF6B3D);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3px}
 #fever-banner.go{animation:fvBan 1.9s cubic-bezier(.16,1,.3,1) forwards}
 @keyframes fvBan{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
-#fever-fx.on{opacity:1}#fever-fx.ending{animation-duration:.25s}.reduce #fever-fx{animation:none}
+#fever-fx.on{opacity:1}
+/* overlays that fade out but stay in the DOM: their looping animations stop while hidden (they cost compositing every frame) */
+#spot:not(.on) *,#bestpop:not(.on) *,#bestpop:not(.on) *::before,#bestpop:not(.on) *::after,#evbar:not(.on)::after,#fever-fx:not(.on){animation:none}#fever-fx.ending{animation-duration:.25s}.reduce #fever-fx{animation:none}
 #fever-banner.end{background:linear-gradient(100deg,#141A28,#1E2638);border-color:#8FB4FF66;color:#C9D8FF}#fever-banner.end b{background:linear-gradient(180deg,#FFFFFF,#9FB8FF 60%,#5A78D8);-webkit-background-clip:text;background-clip:text}
 @keyframes feverGlow{0%,70%,100%{box-shadow:inset 0 0 0 2px #FF8A3D66,inset 0 0 36px 2px #FF3D2D26}14%{box-shadow:inset 0 0 0 2px #FF9A7Aaa,inset 0 0 52px 6px #FF3D2D4d}40%{box-shadow:inset 0 0 0 2px #FF8A6Aa0,inset 0 0 46px 4px #FF3D2D40}}
 .en-fever{color:#FF6B3D;font-weight:800}.hh-bar.fever i{background:linear-gradient(90deg,#FFB000,#FF6B3D)}
@@ -1347,9 +1349,13 @@ const icon = id => ICON[id] || (ICON[id] = Object.assign(new Image(), { src: 'ic
 const BKIMG = Object.assign(new Image(), { src: 'img/bm/currency-backup.webp' });
 const GLOVE = Object.assign(new Image(), { src: 'img/hand-swipe.png' });
 const colOf = d => d.kind === 'Spam' || d.kind === 'Call' ? '#FF3B30' : d.kind === 'Wild' ? '#9B5CFF' : d.kind === 'Event' ? '#EFA03F' : d.kind === 'Alert' ? '#8E8E93' : (COLORS[d.app] || '#EFA03F');
-let dpr = 1;
-let qScale = 1;  // adaptive: drops when frames run long (see frame())
-const fit = () => { dpr = Math.min(2, window.devicePixelRatio || 1) * qScale; cv.width = scene.width = ui.width = Math.round(W * dpr); cv.height = scene.height = ui.height = Math.round(H * dpr); if (gl) gl.viewport(0, 0, cv.width, cv.height); };
+let dpr = 1, sdpr = 1;   // sdpr: the board/effects layer renders a little below the text layer (fewer pixels to push every frame)
+let fxLow = false;   // set once on a slow phone (see adaptQuality): heavy light layers are skipped; the resolution never changes
+// the resolution is fixed for the session; canvases are only resized when the numbers really change (a resize clears them)
+const sizeTo = (c, w, h) => { if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; };
+const fit = () => { const d = window.devicePixelRatio || 1; dpr = Math.min(2, d); sdpr = gl ? Math.min(1.5, d) : dpr;
+  const w = Math.round(W * sdpr), h = Math.round(H * sdpr);
+  sizeTo(cv, w, h); sizeTo(scene, w, h); sizeTo(ui, Math.round(W * dpr), Math.round(H * dpr)); if (gl) gl.viewport(0, 0, cv.width, cv.height); };
 // short screens (16:9 and wider): the board keeps its proportions, centred with thin side margins, instead of squashing
 // system bars the app reports (window.setInsets): the board sits between them; with none (full screen) it fills the screen
 const insetPx = name => parseFloat(document.documentElement.style.getPropertyValue(name)) || 0;
@@ -1817,7 +1823,7 @@ function solidAt(n, x, y, size, a, rot = 0, sx = 1, sy = 1) {
 }
 // on a slow phone (adaptQuality dropped to 3/4) the full-screen light layers are the fill-rate hogs: skip them, keep the hits
 const FX_HEAVY = new Set(['scanlines', 'static', 'edge-glow', 'flash-frame', 'radial-zoom', 'speed-burst', 'light-leak', 'god-rays', 'motes', 'wave-wall', 'rush-streaks', 'shockwave-big', 'data-stream', 'binary-rain']);
-const fxLite = () => qScale <= .75;
+const fxLite = () => fxLow;
 function texAt(n, col, x, y, size, a, rot = 0, sx = 1, sy = 1) {   // size = full width of the texture square on screen
   if (FX_HEAVY.has(n) && fxLite()) return true;
   if (window.__fxOff && (__fxOff.has(n) || __fxOff.has('tex'))) return true;
@@ -2210,8 +2216,8 @@ function drawCard(c, r, y, skin = LOADOUT.card, texture = bgT) {
 }
 const GLYPH = { star: new Path2D('M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z'), gift: new Path2D('M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z') };
 function snapCard(r, y) {
-  const s = document.createElement('canvas'); s.width = (CW + 8) * dpr; s.height = (CH + 8) * dpr;
-  const c = s.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, (4 - CX0) * dpr, (4 - y) * dpr); drawCard(c, r, y); return s;
+  const s = document.createElement('canvas'); s.width = (CW + 8) * sdpr; s.height = (CH + 8) * sdpr;
+  const c = s.getContext('2d'); c.setTransform(sdpr, 0, 0, sdpr, (4 - CX0) * sdpr, (4 - y) * sdpr); drawCard(c, r, y); return s;
 }
 // crack an image (card, call screen) into a spider web of shards around the impact point
 
@@ -2733,8 +2739,8 @@ const EVENTS = {
         else after(.5, () => say2($t('call_fooled_sub'), 480, 20));
         return; }
       d.phase = 'blocked'; d.endT = e.t;
-      const s = document.createElement('canvas'); s.width = (362 + 8) * dpr; s.height = (492 + 8) * dpr;
-      const c = s.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, -10 * dpr, (4 - ROW0) * dpr); this.draw(c, ROW0, e.t);
+      const s = document.createElement('canvas'); s.width = (362 + 8) * sdpr; s.height = (492 + 8) * sdpr;
+      const c = s.getContext('2d'); c.setTransform(sdpr, 0, 0, sdpr, -10 * sdpr, (4 - ROW0) * sdpr); this.draw(c, ROW0, e.t);
       shatterImg(s, 14, ROW0, 362, 492, 28, x, y, 1.7, 2.4);
       crackAt(x, y, .9); ripple(x, y, .055); chroma = .02; sfx.smash(); buzz([40, 30, 90]); if (!reduce) shake = 7;
       say($t('blocked'), 420, 64, '#FFFFFF', '#FF3B30', 1.2);
@@ -3307,7 +3313,7 @@ function drawCoins(tokens, cached = false) {
 function draw(t) {
   // ---- world layer: everything that bends, cracks and falls ----
   ctx = sctx; paintBg(t);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
   ctx.drawImage(bgS, 0, 0, W, H);
   const mood = THEMES[LOADOUT.backdrop] || THEMES[LOADOUT.theme];
   ctx.fillStyle = mood ? mood.veil() : day ? 'rgba(255,255,255,.25)' : 'rgba(8,5,3,.3)'; ctx.fillRect(0, 0, W, H);
@@ -3491,16 +3497,16 @@ function frame(now) {
   adaptQuality(now, covered);
   requestAnimationFrame(frame);
 }
-// adaptive resolution: if the board can't hold ~45 fps for 4 s, render it at a lower scale (text layer included)
+// adaptive effects: if the board can't hold ~45 fps for 4 s, the heavy light layers are switched off for the session
 let qT0 = 0, qN = 0, qSlow = 0;
 function adaptQuality(now, covered) {
-  if (covered || document.hidden || !started || navigator.webdriver || qScale <= .6) { qT0 = 0; return; }  // tests and store captures keep full resolution
+  if (covered || document.hidden || !started || navigator.webdriver || fxLow) { qT0 = 0; return; }  // tests and store captures keep full resolution
   if (!qT0) { qT0 = now; qN = 0; return; }
   qN++;
   if (now - qT0 < 2000) return;
   const fps = qN * 1000 / (now - qT0); qT0 = now; qN = 0;
   qSlow = fps < 45 ? qSlow + 1 : 0;
-  if (qSlow >= 2) { qScale = qScale > .8 ? .75 : .6; qSlow = 0; fit(); }  // 3/4, then 0.6 on a really slow phone (heavy light layers are skipped below 3/4)
+  if (qSlow >= 2) fxLow = true;
 }
 requestAnimationFrame(frame);
 
@@ -5557,7 +5563,7 @@ setInterval(() => {
   CT.ready += dt;
   onbTick(dt);
   if (Math.round(CT.ready / 5000) !== Math.round((CT.ready - dt) / 5000)) paceKeep();
-  const reward = inboxCount() > 0, action = !$('next-cta').hidden && CT.nextKind && CT.nextKind !== 'claim';
+  const reward = inboxCount() > 0, action = !!miruNext && CT.nextKind && CT.nextKind !== 'claim';
   if (reward) CT.gapReward += dt; if (action) CT.gapAction += dt; if (reward && !action) CT.gapRewardOnly += dt;
   if (+localStorage.getItem('ct_first') && !CT.winDone) {   // the first 10 minutes from the install's first swipe
     CT.win += dt; if (Math.round(CT.win / 5000) !== Math.round((CT.win - dt) / 5000)) localStorage.setItem('ct_win', String(Math.round(CT.win)));
@@ -7105,7 +7111,7 @@ function miruSay(sticker, key, opt = {}) {
   if (!reduce && (miruState === 'off' || side !== miruSide)) {
     const pose = img.src; img.src = 'img/ui/mascot/a11.webp'; img.style.transform = side === 'r' ? 'scaleX(-1)' : '';
     el.querySelector('.ax').style.visibility = 'hidden'; miruMove('peek', side);
-    miruEnterT = setTimeout(() => { img.src = pose; img.style.transform = ''; el.querySelector('.ax').style.visibility = ''; miruMove('on', side); sfx.key();
+    miruEnterT = setTimeout(() => { if (!miruPg) return; img.src = pose; img.style.transform = ''; el.querySelector('.ax').style.visibility = ''; miruMove('on', side); sfx.key();
       img.animate([{ transform: 'none' }, { transform: 'translateY(6px) scale(1.14,.84)', offset: .22 }, { transform: 'translateY(-14px) scale(.92,1.1)', offset: .5 }, { transform: 'translateY(2px) scale(1.03,.97)', offset: .76 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' });
       miruType(0); }, 520);
   } else { el.querySelector('.ax').style.visibility = ''; miruMove('on', side); miruType(0); }
@@ -7115,7 +7121,7 @@ let miruEnterT = 0;
 let miruShownKey = '', miruOfferAt = 0;
 function miruRest() {
   if (miruNext && miruShownKey !== miruOfferedKey && !boardBusy && !busy && !sheetKind) { miruShownKey = miruOfferedKey; if (miruOffer(true)) return; }
-  clearInterval(miruTyping); miruTyping = 0; miruPg = null; $('miru').querySelector('.ax').classList.remove('more', 'tap');
+  clearTimeout(miruEnterT); clearInterval(miruTyping); miruTyping = 0; miruPg = null; $('miru').querySelector('.ax').classList.remove('more', 'tap');
   if (miruState !== 'off') miruMove('off');   // she leaves when done; the wall peek is now only her way in (miruSay)
 }
 function miruOffer(force) {   // say the next best action with a one-tap button
@@ -7638,14 +7644,14 @@ function updateNextAction() {
     return;
   }
   const a = started && !chal && !ev && !boardBusy && !onbLocked() ? nextAction() : null;
-  b.hidden = !a; miruNext = a; if (!a) { ctaKey = ''; CT.nextKind = ''; CT.offerKey = ''; if (miruState === 'peek') miruRest(); return; }
+  b.hidden = true; miruNext = a;   // outside the onboarding preview the next action is offered by Miru only (her button clicks this one)
+  if (!a) { ctaKey = ''; CT.nextKind = ''; CT.offerKey = ''; if (miruState === 'peek') miruRest(); return; }
   const offerKey = a.kind + (a.app || '');
   if (offerKey !== miruOfferedKey) { miruOfferedKey = offerKey; setTimeout(() => { if (!boardBusy && !busy) miruOffer(false); else miruRest(); }, 900); }
   else if (miruState !== 'on') miruRest();
   ctOffer(a);
   const key = a.kind + (a.app || '') + a.text;
-  if (key !== ctaKey) { ctaKey = key; renderNextButton(b, a); b.dataset.kind = a.kind; b.dataset.app = a.app || ''; b.dataset.upn = a.n || 1; b.dataset.sheet = a.sheet || '';
-    if (!reduce) b.animate([{ transform: 'translateX(-50%) scale(.7)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.08)', opacity: 1, offset: .6 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  if (key !== ctaKey) { ctaKey = key; renderNextButton(b, a); b.dataset.kind = a.kind; b.dataset.app = a.app || ''; b.dataset.upn = a.n || 1; b.dataset.sheet = a.sheet || ''; }
 }
 const nextButton = $('next-cta');
 let nextPointer = null;
