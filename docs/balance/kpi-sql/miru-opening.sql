@@ -44,7 +44,7 @@ opening AS (
   WHERE e.ts >= i.ts AND e.ts <= i.ts + 86400000000
 ),
 stage_names AS (
-  SELECT segment FROM UNNEST(['greet', 'world', 'alert_rain', 'pop', 'points', 'swipe', 'praise',
+  SELECT segment FROM UNNEST(['greet', 'world', 'alert_rain', 'pop', 'points', 'swipe', 'praise', 'high_five',
     'pop_reaction', 'notice_battery', 'notice_offer', 'notice_yes', 'notice_no', 'notice_unavailable', 'handoff', 'wait', 'first_level',
     'first_unlock', 'return', 'first_swipe']) AS segment
 ),

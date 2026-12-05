@@ -32,7 +32,8 @@ def verify():
         step("accept", 3, "world", foreground_elapsed_ms=3_000)
         step("accept", 4, "world", foreground_elapsed_ms=4_000)
         event("accept", 12, "first_swipe", foreground_elapsed_ms=9_000)
-        step("accept", 18, "notice_offer")
+        step("accept", 15, "high_five", foreground_elapsed_ms=12_000)
+        step("accept", 18, "notice_offer", foreground_elapsed_ms=15_000)
         event("accept", 19, "ct_miru_notice_choice", result="accept")
         event("accept", 20, "ct_miru_reminder", stage="permission", kind="energy", result="granted")
         step("accept", 21, "handoff")
@@ -92,6 +93,8 @@ def verify():
             ("opening_reach", "greet"): (4, 4, 1.0),
             ("opening_step_foreground_p90", "greet"): (1, 4, 3.0),
             ("opening_reach", "world"): (1, 4, 0.25),
+            ("opening_reach", "high_five"): (1, 4, 0.25),
+            ("opening_step_foreground_p90", "high_five"): (1, 1, 3.0),
             ("first_swipe_foreground_p90", "same_session"): (2, 4, 35.0),
             ("permission", "accept"): (3, 4, 0.75),
             ("permission", "skip"): (1, 4, 0.25),
