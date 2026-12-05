@@ -141,7 +141,8 @@ internal class MiruReminders(private val context: Context) {
         val launch = PendingIntent.getActivity(context, notificationId(kind), intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = Notification.Builder(context, channel)
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setSmallIcon(R.drawable.ic_stat_miru).setColor(0xFFFFB000.toInt())
+            .setLargeIcon(android.graphics.drawable.Icon.createWithResource(context, R.drawable.miru_notify_large))
             .setContentTitle(localized.getString(title)).setContentText(localized.getString(body))
             .setStyle(Notification.BigTextStyle().bigText(localized.getString(body)))
             .setContentIntent(launch).setAutoCancel(true).build()

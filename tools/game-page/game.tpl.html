@@ -1225,7 +1225,7 @@ body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
 #vn #vn-reminder{position:absolute;bottom:calc(var(--sb,0px) + 34px);left:26px;right:26px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
 #vn .rm-pv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:16px;background:#F1EDFF;box-shadow:inset 0 0 0 1.5px #2A1E1422;text-align:left}#vn .rm-pv>i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(#FFC24A,#FF9A1F);box-shadow:inset 0 0 0 1.5px #2A1E14}#vn .rm-pv>i svg{width:18px;height:18px}#vn .rm-pv div{flex:1;min-width:0}#vn .rm-pv b{display:block;font:800 13px/1.3 var(--font);color:#2A1E14}#vn .rm-pv span{display:block;font:600 11.5px/1.35 var(--font);color:#6E6280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vn .rm-pv s{align-self:flex-start;text-decoration:none;font:700 10.5px var(--font);color:#8F84A3}#vn .rm-yes{height:50px;border:3px solid #2A1E14;border-radius:16px;background:linear-gradient(#FFE08A,#FFC24A);box-shadow:0 4px 0 #2A1E14;color:#2E1C00;font:900 16px var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px}#vn .rm-yes::before{content:"";width:18px;height:18px;background:#2E1C00;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0'/%3E%3C/svg%3E") center/contain no-repeat}#vn .rm-yes:active{transform:translateY(3px);box-shadow:0 1px 0 #2A1E14}#vn .rm-no{height:34px;border:0;background:none;color:#6E6280;font:700 13.5px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}#vn #vn-reminder button:disabled{opacity:.55}
 #vn .vn-box:has(~ #vn-reminder:not([hidden])){padding-bottom:170px}
-#miru .ab.pat{animation:mpat .6s ease-out}@keyframes mpat{0%{transform:none}25%{transform:translateY(4px) scaleY(.94)}55%{transform:translateY(-3px) rotate(-3deg)}100%{transform:none}}#miru .ab,#mrest img{-webkit-touch-callout:none;user-select:none}#vn .vn-tap{position:fixed;z-index:3;width:64px;height:64px;margin:-17px 0 0 -23px;pointer-events:none;background:url(img/ui/hand/tap1.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 4px #0006);transform-origin:23px 17px;animation:vntap 1.2s ease-in-out infinite,vntapf 1.2s step-end infinite}#vn .vn-tap[hidden]{display:none}#vn .vn-tap::after{content:url(img/ui/hand/tap2.webp) url(img/ui/hand/tap3.webp);position:absolute;width:0;height:0;overflow:hidden;opacity:0}@keyframes vntap{0%,100%{transform:translate(7px,9px)}34%{transform:translate(0,0) scale(.94)}60%{transform:translate(0,1px) scale(.94)}82%{transform:translate(3px,4px)}}@keyframes vntapf{0%{background-image:url(img/ui/hand/tap1.webp)}34%{background-image:url(img/ui/hand/tap2.webp)}60%{background-image:url(img/ui/hand/tap3.webp)}82%{background-image:url(img/ui/hand/tap1.webp)}}@media (prefers-reduced-motion:reduce){#vn .vn-tap{animation:none;background-image:url(img/ui/hand/tap2.webp)}}
+#dkh{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(var(--sb,0px) + 14px);display:flex;align-items:center;gap:4px;padding:6px 14px 6px 4px;border-radius:20px;border:2.5px solid #2A1E14;background:#FFFDF8;color:#2A1E14;box-shadow:0 4px 0 #2A1E1433,0 10px 24px #0004;animation:dkhIn .32s cubic-bezier(.2,1.4,.4,1)}#dkh[hidden]{display:none}#dkh img{width:76px;height:76px;margin:-22px -4px -6px -2px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 3px #0003)}#dkh p{margin:0;font:800 14.5px/1.35 var(--font)}#dkh b{display:block;font:800 11px/1.2 var(--font);color:#3A7BFF}@keyframes dkhIn{from{transform:translateY(30px);opacity:0}}@media (prefers-reduced-motion:reduce){#dkh{animation:none}}#miru .ab.pat{animation:mpat .6s ease-out}@keyframes mpat{0%{transform:none}25%{transform:translateY(4px) scaleY(.94)}55%{transform:translateY(-3px) rotate(-3deg)}100%{transform:none}}#miru .ab,#mrest img{-webkit-touch-callout:none;user-select:none}#vn .vn-tap{position:fixed;z-index:3;width:64px;height:64px;margin:-17px 0 0 -23px;pointer-events:none;background:url(img/ui/hand/tap1.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 4px #0006);transform-origin:23px 17px;animation:vntap 1.2s ease-in-out infinite,vntapf 1.2s step-end infinite}#vn .vn-tap[hidden]{display:none}#vn .vn-tap::after{content:url(img/ui/hand/tap2.webp) url(img/ui/hand/tap3.webp);position:absolute;width:0;height:0;overflow:hidden;opacity:0}@keyframes vntap{0%,100%{transform:translate(7px,9px)}34%{transform:translate(0,0) scale(.94)}60%{transform:translate(0,1px) scale(.94)}82%{transform:translate(3px,4px)}}@keyframes vntapf{0%{background-image:url(img/ui/hand/tap1.webp)}34%{background-image:url(img/ui/hand/tap2.webp)}60%{background-image:url(img/ui/hand/tap3.webp)}82%{background-image:url(img/ui/hand/tap1.webp)}}#vn .vn-tap.swp{background-image:url(img/ui/hand/swipe1.webp);animation:vnsw 1.5s ease-in-out infinite,vnswf 1.5s step-end infinite}#vn .vn-tap.swp::after{content:url(img/ui/hand/swipe2.webp) url(img/ui/hand/swipe3.webp)}@keyframes vnsw{0%{transform:translateX(0);opacity:0}10%{opacity:1}62%{transform:translateX(150px)}80%{transform:translateX(160px);opacity:1}100%{transform:translateX(160px);opacity:0}}@keyframes vnswf{0%{background-image:url(img/ui/hand/swipe1.webp)}18%{background-image:url(img/ui/hand/swipe2.webp)}62%{background-image:url(img/ui/hand/swipe3.webp)}}@media (prefers-reduced-motion:reduce){#vn .vn-tap,#vn .vn-tap.swp{animation:none;background-image:url(img/ui/hand/tap2.webp)}#vn .vn-tap.swp{background-image:url(img/ui/hand/swipe2.webp)}}
 #vn .vn-box:has(~ .vn-action:not([hidden])) .vn-nx{display:none}
 #l3 .l3-mid{top:calc(var(--st,0px) + min(340px,49dvh));bottom:calc(var(--sb,0px) + 74px + max(40px,var(--lv-art,0px)))}
 #l3 .l3-al{bottom:calc(var(--sb,0px) + 62px);width:var(--lv-art,0px);height:var(--lv-art,0px);margin-left:calc(var(--lv-art,0px) / -2);object-position:center bottom;pointer-events:none}
@@ -1264,7 +1264,7 @@ button.it .t{text-align:center}
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
 <button id="stage-lv" hidden></button><button id="stage-energy" hidden></button><button id="stage-speed" hidden></button>
-<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><img class="vn-sd" hidden alt=""><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
+<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><img class="vn-sd" hidden alt=""><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><div id="dkh" hidden><img alt=""><p><b data-i18n="miru_name"></b><span></span></p></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
 <div id="progress-notice" role="status"></div><div id="title-preview" hidden role="dialog" aria-modal="true"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
 <div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
@@ -1317,6 +1317,12 @@ const LADDER = [
   { from: 6, to: 8, name: $t('mega_rampage'), stop: 92, shake: 5.4, shreds: 48 },
   { from: 9, to: 99, name: $t('notification_tsunami'), stop: 110, shake: 6.5, shreds: 64 },
 ];
+// game feel (docs/balance/feel-params.md): the core sends the numbers in snapshot().feelParams; these are its v1 defaults
+let FP = { swipe: { distance: 62, flickDistance: 26, flickSpeed: .55, minHorizontalRatio: 1.2 },
+  chain: { firstMergeMs: 75, mergeMs: 115, burstLeadMs: 30, burstIntervalStartMs: 150, burstIntervalStepMs: 8, burstIntervalFloorMs: 95, spawnMs: 40, replayBudgetMs: 2800,
+    hitStops: [{ from: 1, ms: 45, entryMs: 0 }, { from: 2, ms: 52, entryMs: 8 }, { from: 4, ms: 64, entryMs: 12 }, { from: 6, ms: 78, entryMs: 16 }, { from: 9, ms: 100, entryMs: 20 }] },
+  payout: { walletCountMs: 460, largeWalletCountMs: 650 } };
+const fpStop = k => FP.chain.hitStops.filter(h => k >= h.from).pop() || FP.chain.hitStops[0];
 const W = 390, H = Math.max(740, Math.round(390 * (innerHeight || 740) / (innerWidth || 390))), EX = H - 740, SIM = 1 / 120, POOL = 600;
 const FD = '"Black Han Sans","Pretendard","Noto Sans KR",system-ui,sans-serif', FB = '"Pretendard","Noto Sans KR",system-ui,sans-serif';
 const cv = document.getElementById('stage');
@@ -2890,7 +2896,7 @@ function reconcile(st, arrivals = []) {
   layout();
 }
 function applyState(st) {
-  S = st; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
+  S = st; if (st.feelParams?.version === 1 && !chal) FP = st.feelParams; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
   GOAL = appGoal(st) || (GOAL?.kind === 'level' && GOAL.lv > st.level ? GOAL : null);
   watchIndicators(st); updateStageHud();
   if (started && st.level != null) refreshGoal(st.level !== goalLv || !GOAL);  // keeps the next-goal chip current (throttled)
@@ -2954,7 +2960,8 @@ function play(o, quiet = false) {
   let t = 0, k = 0; const arrivals = [];
   // falling cascade (balance v1.2): long chains are compressed so one swipe (chain + tally) stays under 6 s
   const cnt = x => o.beats.filter(b => b.t === x).length;
-  const est = cnt('merged') * .17 + cnt('burst') * .15 + cnt('spawn') * .05 + cnt('wave') * .45 + .5, sp = Math.min(1, 3.4 / est);  // + ~2 s payoff tally = under 6 s
+  const fc = FP.chain, est = cnt('merged') * fc.mergeMs / 1000 + cnt('burst') * fc.burstIntervalStartMs / 1000 + cnt('spawn') * fc.spawnMs / 1000 + cnt('wave') * .45 + .5, sp = Math.min(1, fc.replayBudgetMs / 1000 / est);
+  let merges = 0;  // + ~2 s payoff tally = under 6 s
   for (const b of o.beats) {
     if (b.t === 'swiped') {
       const r = byId(b.id);
@@ -2971,13 +2978,13 @@ function play(o, quiet = false) {
         if (from && into) slamMerge(from, into, k, () => { into.d = b.into; layout(); if (!quiet) sfx.chip(2); pops.push({ x: 300, y: into.y.x + 4, text: `×${b.into.count}`, t: 0, life: .5, rot: .08, size: 22 }); });
         else if (into) { into.d = b.into; kick(into.sc, 5); into.charge = .35; }
       });
-      t += .17 * sp;
+      t += (merges++ ? fc.mergeMs : fc.firstMergeMs) / 1000 * sp;
     } else if (b.t === 'burst') {
       k++; const kk = k, tt = t;
       after(tt, () => { const r = byId(b.row.id); if (r) { r.d = b.row; r.charge = 1; r.q.x = Math.max(r.q.x, .12); spawn('CORE', 195, r.y.x + CH / 2, 0, 0, .06, [255, 255, 255], 50); } });
-      after(tt + .06, () => burstRow(b, kk, quiet));
+      after(tt + fc.burstLeadMs / 1000, () => burstRow(b, kk, quiet));
       if (b.effect && !quiet) after(tt + .12, () => b.effect.forEach(id => effectTag(id, b.row.id)));
-      t += Math.max(.1, .19 - (kk - 1) * .011) * sp;
+      t += Math.max(fc.burstIntervalFloorMs, fc.burstIntervalStartMs - fc.burstIntervalStepMs * (kk - 1)) / 1000 * sp;
     } else if (b.t === 'wave') {
       const w = b.index - 1; after(t + .2 * sp, () => waveHit(w)); t += Math.max(.3, .45 * sp);
     } else if (b.t === 'spawn') {
@@ -2988,7 +2995,7 @@ function play(o, quiet = false) {
         localStorage.setItem('seenCascade', '1'); after(t + .3, () => say2($t('cascade_first'), 150, 22));
       }
       after(t, () => { if (byId(d.id)) return; const r = mkRow(d, rowY(0) - 70 - rnd() * 20); r.a = 0; r.y.v = 260; board.splice(Math.min(slot, board.length), 0, r); layout(); if (!quiet) sfx.whoosh(); });
-      t += .05 * sp;
+      t += fc.spawnMs / 1000 * sp;
     } else if (b.t === 'chainEnd') {
       if (b.reason === 'spam') after(t + .05, () => { showNotice($t('chain_end_spam'), 0, 'spam-end'); stamp('spam-mark', 195, 300, 120); });
     } else if (b.t === 'spawned') arrivals.push(b.row.id);
@@ -3082,7 +3089,7 @@ function burstRow(b, k, quiet) {
   plate.base = 1 + k; plate.k = k; kick(plate.ms, 12); if (!quiet) sfx.mult(k);
   const si = LADDER.indexOf(T), stageUp = k > 1 && k === T.from;  // entering rampage / mega / tsunami
   plate.label = k === 1 ? $t('pop_2') : $t('chain_2', k, T.name); plate.labelT = 0; plate.labelSize = 24 + Math.min(k, 12) * 1.4 + (stageUp ? 4 : 0); plate.labelStage = si; plate.labelUp = stageUp;
-  stop = Math.max(stop, T.stop / 1000 + (stageUp ? .03 + si * .012 : 0));
+  const hs = fpStop(k); if (!reduce) stop = Math.max(stop, (hs.ms + (stageUp ? hs.entryMs : 0)) / 1000);
   if (!reduce) kick(camKy, 70 + Math.min(k, 12) * 12);  // the hit pushes the view down a little
   if (stageUp && !reduce) {
     tex('speed-lines-h', 195, 98, 420, STAGE_COL[si][1], .4, { rot: 0, grow: .2 }); if (si >= 2) tex('combo-flame', 195, 104, 300, STAGE_COL[si][1], .9, { grow: .25, amax: .7 });
@@ -3158,7 +3165,7 @@ function slam() { // end of the count-up: the screen glass takes the hit
 }
 function addWallet(x) { animateWalletTo(Ladd(wallet.v, x)); }
 function animateWalletTo(total) {
-  wallet.from = wallet.shown; wallet.to = total; wallet.v = total; wallet.t = 0; wallet.dur = .7; wallet.tick = 0;
+  wallet.from = wallet.shown; wallet.to = total; wallet.v = total; wallet.t = 0; wallet.dur = (total - wallet.from >= 1 || plate.newBest ? FP.payout.largeWalletCountMs : FP.payout.walletCountMs) / 1000; wallet.tick = 0;
   kick(wallet.s, 9); sfx.land(); ripple(195, 52, .02);
   for (let i = 0; i < 14; i++) spawn('SPARK', 195, 52, (rnd() - .5) * 600, (rnd() - .2) * 300, .25, [255, 214, 107], 2.4);
 }
@@ -3557,7 +3564,7 @@ function movePointer(e) {
   r.dx = x - pointer.x;
   drag.moved = pointer.moved;
   cb19Trail(Math.max(40, Math.min(350, x)), r.y.x + CH / 2, r.dx);
-  const armed = Math.abs(r.dx) > 70;
+  const armed = Math.abs(r.dx) > FP.swipe.distance;
   if (armed === drag.armed) return;
   drag.armed = armed;
   buzz(armed ? 10 : 5, armed ? 160 : 70);
@@ -3592,7 +3599,8 @@ async function endPointer(e) {
   if (!r || awaitingSwipe || uiModalOpen()) { if (r) r.dx = 0; return; }
   const [x] = toBoard(e), dx = x - held.x;
   const speed = dx / Math.max(16, performance.now() - held.start);
-  if (Math.abs(dx) > 70 || Math.abs(dx) > 24 && Math.abs(speed) > .5) {
+  const sw = FP.swipe, flat = Math.abs(e.clientX - held.x0) >= sw.minHorizontalRatio * Math.abs(e.clientY - held.y0);
+  if (flat && (Math.abs(dx) > sw.distance || Math.abs(dx) > sw.flickDistance && Math.abs(speed) > sw.flickSpeed)) {
     awaitingSwipe = true;
     r.fly = dx < 0 ? -1 : 1; r.dx = dx; if (feverLeft() > 0) hackRow(r); else swipeFx(r);
     try {
@@ -3761,6 +3769,7 @@ const P$ = (n, short) => shortOf(n, short) + ' P';
 const P$h = (n, short) => `<img class="pi" src="img/bm/currency-p.webp" alt="P">${shortOf(n, short)}`;
 async function loadPanel() { const np = await api('panel'); np.bm = await api('bm'); np.meta = await api('meta'); P = np; applyState(P.state); updateMenuDot(); return P; }  // swap in whole: a sheet may render meanwhile
 function closeAll() {
+  dockHintOff();
   clearMiruSheetHint();
   stopCosClips();
   scrimEl.classList.remove('exchange-scrim');
@@ -3826,7 +3835,7 @@ async function openShade() {
   if (onbLocked()) return;
   if (!canOpenShade()) return;
   try {
-    await loadPanel(); renderShade(); shadeEl.scrollTop = 0; shadeSettle(true);
+    await loadPanel(); renderShade(); shadeEl.scrollTop = 0; shadeSettle(true); dockHint('menu');
   } catch (error) { toast($t('not_right_now'), 'err'); }
 }
 function recBoard(st) {
@@ -3961,6 +3970,17 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
 })();
 
 let sheetFromShade = false;   // X goes back where the sheet came from: the shade, or straight to the board (dock, next-action, tiles)
+// first use of a dock button: Miru says what the sheet is for, once per install (small card over the bottom edge)
+const DOCK_HINT = { shop: 'g09', up: 'g04', deck: 'g07', inbox: 'd01', menu: 'g10' };
+let dkhT = 0;
+function dockHint(kind) {
+  if (!DOCK_HINT[kind] || chal || onbActive() || localStorage.getItem('miruOff') || localStorage.getItem('dockHint:' + kind)) return;
+  localStorage.setItem('dockHint:' + kind, '1');
+  const el = $('dkh'); el.querySelector('img').src = 'img/ui/mascot/' + DOCK_HINT[kind] + '.webp';
+  el.querySelector('span').textContent = miruLine('dock_' + kind); el.hidden = false;
+  clearTimeout(dkhT); dkhT = setTimeout(() => { el.hidden = true; }, 3800);
+}
+function dockHintOff() { clearTimeout(dkhT); $('dkh').hidden = true; }
 async function openSheet(kind) {
   if (onbLocked()) return;
   if (!sheetEl.classList.contains('open')) sheetFromShade = shadeEl.classList.contains('open');
@@ -3977,6 +3997,7 @@ async function openSheet(kind) {
   } finally { body.style.pointerEvents = ''; }
   if (swap && !reduce) body.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' });
   sheetEl.classList.add('open'); sfx.snap(); updateNoticeCover();
+  if (!swap) dockHint(kind); else dockHintOff();
   // the first time a reset is really possible, Miru explains the red button over the sheet (f52, screen-only scene)
   if (kind === 'reset' && !VN_OFF && P?.canReset && !chal && !vnCur && !vnSeen.has('screen:reset_intro') && !localStorage.getItem('miruOff')) setTimeout(() => { if (sheetKind === 'reset' && !vnCur) vnShow({ id: 'screen:reset_intro', key: 'reset_intro' }); }, 380);
 }
@@ -6872,14 +6893,16 @@ function onbSpot() {
   hole.hidden = !visible;
   el.classList.toggle('onb-cut', visible);
   const tap = el.querySelector('.vn-tap');
-  tap.hidden = !visible || !ONB_TAP.has(step);
+  const swipeHand = step === 'swipe' && !onbPlaying;
+  tap.hidden = !visible || !(ONB_TAP.has(step) || swipeHand); tap.classList.toggle('swp', swipeHand);
   if (!visible) return;
   const x = Math.max(4, r.left - 5), y = Math.max(4, r.top - 5);
   const w = Math.min(innerWidth - 4, r.right + 5) - x, h = Math.min(innerHeight - 4, r.bottom + 5) - y;
   Object.assign(hole.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-  if (!tap.hidden) Object.assign(tap.style, { left: Math.min(innerWidth - 40, x + w * .62) + 'px', top: (y + h * .55) + 'px' });
+  if (!tap.hidden) Object.assign(tap.style, swipeHand ? { left: (x + w * .22) + 'px', top: (y + h * .5) + 'px' } : { left: Math.min(innerWidth - 40, x + w * .62) + 'px', top: (y + h * .55) + 'px' });
 }
 window.addEventListener('resize', onbSpot);
+$('dkh').addEventListener('click', dockHintOff);
 // QA only: show the empty-battery card with a pretend empty meter (the state is restored by the next snapshot)
 let qaEmpty = false;
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };

@@ -1555,5 +1555,10 @@
  "miru_reminders_unavailable": "알림을 켜려면 휴대폰 설정을 확인하세요",
  "onb_high_five": "우리 첫 펑! 하이파이브!",
  "onb_high_five_hit": "짝! 헤헤, 손바닥 얼얼해요.",
- "miru_pat": "헤헤, 머리 쓰담 좋아요!|에헤헤, 기분 최고예요!|더 해 주세요, 히히!"
+ "miru_pat": "헤헤, 머리 쓰담 좋아요!|에헤헤, 기분 최고예요!|더 해 주세요, 히히!",
+ "miru_dock_shop": "새 앱은 여기서 데려와요!",
+ "miru_dock_up": "포인트로 앱을 키워 봐요!",
+ "miru_dock_deck": "카드를 끼우면 더 세져요!",
+ "miru_dock_inbox": "선물은 여기 다 모여요!",
+ "miru_dock_menu": "설정이랑 다른 것도 다 여기요!"
 }
