@@ -4587,7 +4587,7 @@ function closeTitlePreview() {
   el.replaceChildren();
 }
 function showTitlePreview(id, pose = 'title') {
-  const outfit = TITLE_OUTFITS.has(id), background = Object.hasOwn(TITLE_SKINS.effects, id);
+  const outfit = TITLE_OUTFITS.has(id), background = Object.prototype.hasOwnProperty.call(TITLE_SKINS.effects, id);
   if (!outfit && !background) return false;
   const el = $('title-preview');
   const talk = outfit && pose === 'talk';
@@ -5948,7 +5948,7 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
   fxCanvas.className = 'lock-fx lock-cosmetic-fx';
   fxCanvas.setAttribute('aria-hidden', 'true');
   scene.insertBefore(fxCanvas, defaultCanvas);
-  lockFx ||= new TitleFX(fxCanvas);
+  lockFx = lockFx || new TitleFX(fxCanvas);
   lockFx.setDebug(BOOTQ.has('fxgeo'));
   let current;
   function refreshMotion() {
@@ -5964,7 +5964,7 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
     refreshMotion();
   }
   function setLook(nextBackground, nextOutfit) {
-    const id = Object.hasOwn(TITLE_SKINS.effects, nextBackground) ? nextBackground : null;
+    const id = Object.prototype.hasOwnProperty.call(TITLE_SKINS.effects, nextBackground) ? nextBackground : null;
     if (id !== current) {
       current = id;
       scene.classList.toggle('has-skin', !!id);
@@ -6024,7 +6024,7 @@ async function bootTitle() {
   const box = $('boot');
   if (BOOTQ.has('notitle')) { box.hidden = true; box.replaceChildren(); return; }
   const artwork = [outfitUrl(LOADOUT.miru_outfit, 'title') || DEFAULT_TITLE_MIRU, lockLogoUrl()];
-  if (Object.hasOwn(TITLE_SKINS.effects, LOADOUT.title_bg)) artwork.push(titleBgUrl(LOADOUT.title_bg));
+  if (Object.prototype.hasOwnProperty.call(TITLE_SKINS.effects, LOADOUT.title_bg)) artwork.push(titleBgUrl(LOADOUT.title_bg));
   artwork.push(...LOCK_STICKERS.map(([id]) => `img/title/bubble-${id}.webp`));
   await Promise.race([Promise.all(artwork.map(preloadImg)), new Promise(resolve => setTimeout(resolve, 2200))]);
   BGM.start('title');
@@ -6693,7 +6693,7 @@ function miruReminderOptions() {
 }
 function askMiruReminder(kind) {
   if (!window.Game?.requestMiruReminder) return Promise.resolve(
-    !window.Game && Object.hasOwn(MIRU_REMINDER_RESULT, BOOTQ.get('miruPermission')) ?
+    !window.Game && Object.prototype.hasOwnProperty.call(MIRU_REMINDER_RESULT, BOOTQ.get('miruPermission')) ?
       BOOTQ.get('miruPermission') : 'unavailable');
   return new Promise(resolve => {
     const id = 'miru:' + Date.now();
@@ -6732,7 +6732,7 @@ function onbSet(step) {
 }
 function onbBoot(st) {
   if (BOOTQ.has('noftue')) return false;
-  const rawJump = (BOOTQ.get('onb') || '').replace(/^onb_/, '').replaceAll('-', '_');
+  const rawJump = (BOOTQ.get('onb') || '').replace(/^onb_/, '').replace(/-/g, '_');
   const jump = ONB_OLD_STEPS[rawJump] || rawJump;
   onbQa = !window.Game && (ONB_BY_STEP.has(jump) || ['wait', 'progress'].includes(jump));
   let saved;
