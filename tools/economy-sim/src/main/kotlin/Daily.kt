@@ -66,8 +66,8 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "v3GbAlphaPermille" -> r.copy(v3GbAlphaPermille = v.toInt())
             "v3SoftcapGammaPermille" -> r.copy(v3SoftcapGammaPermille = v.toInt())
             "levelRatioPermille" -> r.copy(levelRatioPermille = v.toInt())
-            "foodPricePermille" -> r.copy(appPurchaseScalePermille = r.appPurchaseScalePermille +
-                ("food" to v.toInt().also { require(it in 1..1_000) }))
+            "foodPricePermille", "aiPricePermille" -> r.copy(appPurchaseScalePermille = r.appPurchaseScalePermille +
+                (k.trim().removeSuffix("PricePermille") to v.toInt().also { require(it in 1..1_000) }))
             "passOfflinePermille" -> r.copy(passOfflinePermille = v.toInt())
             "ultraOfflinePermille" -> r.copy(ultraOfflinePermille = v.toInt())
             "offlineEfficiencyPercent" -> r.copy(offlineEfficiencyPercent = v.toInt())

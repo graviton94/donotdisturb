@@ -599,11 +599,12 @@ data class RuleSet(
 
         /** Main game's verified growth rules. Bare RuleSet() retains the v2 comparison. */
         fun live() = RuleSet(progressionV3 = true, v3ShopPowerSyncRampPermille = 6_000,
-            v3GrowthUnlockLevel = 100, v3AppCurve = true, v3ManualOverflowPermille = 3,
+            v3GrowthUnlockLevel = 94, v3FinalTierCurvePermille = 750,
+            v3AppCurve = true, v3ManualOverflowPermille = 3,
             v3GameApps = true, v3StartFundsLevelCap = 16, openingRewardStepMs = 50_000,
-            v3WallExtensionMinutes = 96,
+            v3WallExtensionMinutes = 96, lateGrowthPermille = 800,
             appUnlockOverrides = mapOf("gallery" to 13, "contacts" to 20, "settings" to 22, "food" to 22),
-            appPurchaseScalePermille = mapOf("food" to 450))
+            appPurchaseScalePermille = mapOf("food" to 230, "ai" to 125))
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()
