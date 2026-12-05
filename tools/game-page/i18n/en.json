@@ -1510,7 +1510,7 @@
  "onb_notice_yes": "Leave it to me! I'll ding you.",
  "onb_notice_no": "Aww. I'll still be right here!",
  "onb_notice_unavailable": "Oops, alerts won't switch on.",
- "onb_battery_empty": "Whoops, the battery's empty!",
+ "onb_battery_empty": "Aww, the battery's all empty!",
  "onb_battery_recharge": "It refills while we rest.",
  "miru_first_down_restart": "Swipe this row to restart.",
  "miru_reset_intro_2": "Starting fresh makes us faster.",
