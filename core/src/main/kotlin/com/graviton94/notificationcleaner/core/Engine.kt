@@ -1889,7 +1889,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return total
     }
 
-    /** Raise the lowest affordable app level first. Break level ties by price, then deck order. */
+    /** Raise the lowest affordable owned app (equipped or not) first. Break level ties by price, then deck order, then the rest. */
     fun upgradeAll(s: GameState): Pair<GameState, Int> {
         var cur = s
         var n = 0
@@ -1897,7 +1897,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             var choice: String? = null
             var lowest = Int.MAX_VALUE
             var cheapest = cur.wallet
-            for (id in cur.active) {
+            for (id in upgradeOrder(cur)) {
                 val level = cur.appLevels[id] ?: continue
                 if (level > lowest) continue
                 val price = upgradePrice(cur, id)
@@ -1911,6 +1911,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         return cur to n
     }
+
+    /** Every owned app, deck first, for [upgradeAll] and its button. */
+    fun upgradeOrder(s: GameState): List<String> = s.active + s.appLevels.keys.filter { it !in s.active }
 
     /** 알림훈련: one tap on the drill panel while it runs (+1% income, up to +100%). */
     fun tapDrill(s: GameState, now: Long): GameState =

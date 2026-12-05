@@ -275,6 +275,10 @@
   {
    "title": "마스코트 I. 미루와 놀기 (상반신 스티커 8종)",
    "date": "12-05"
+  },
+  {
+   "title": "UI 강화 아이콘. 보드 강화 4종 + 강화 2종",
+   "date": "12-05"
   }
  ],
  "sheetRules": "ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, outline weight and lighting for all items. Transparent background; if transparency is impossible, fill everything outside the items with flat solid #FF00FF magenta. No grid lines, no cell borders, no labels, no numbers, no text anywhere.",
@@ -3770,6 +3774,58 @@
      "note": "아래에서 빼꼼 손 흔들기 (도크·버튼 불러내기)",
      "desc": "only head, shoulders and one waving hand visible, peeking up from the bottom edge of the cell, cheerful, as if popping up from behind a button",
      "out": 480
+    }
+   ]
+  },
+  {
+   "id": "ui-boost",
+   "title": "UI 강화 아이콘. 보드 강화 4종 + 강화 2종",
+   "priority": 1,
+   "cols": 3,
+   "rows": 2,
+   "cell": [
+    256,
+    256
+   ],
+   "dest": "docs/design/ui-assets/_sheets/ui-boost.png",
+   "intro": "Six upgrade icons for the Upgrade sheet of a phone game about clearing notifications. They sit at the left of a list row (48 px) and big in the 'upgrade done' popup (120 px). Same family as the game's other sticker icons: same outline, shadow, angle and volume. Palette: amber #FFB000, blue #3A7BFF, green #34C759, red #FF3B30, cream #FFF6E0.",
+   "rules": "ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, outline weight and lighting for all items. Transparent background; if transparency is impossible, fill everything outside the items with flat solid #FF00FF magenta. No grid lines, no cell borders, no labels, no numbers, no text anywhere. Grid: 3 columns × 2 rows, each cell 256×256 px (sheet 768×512).",
+   "items": [
+    {
+     "id": "boost_overload",
+     "note": "과부하 · 보드가 꽉 차면 점수 보너스",
+     "desc": "a chunky phone battery bursting with energy: amber body, a red overload gauge needle in the red zone, three small electric spark marks",
+     "out": 256
+    },
+    {
+     "id": "boost_sandwich",
+     "note": "샌드위치 · A·B·A 배치 확률 증가",
+     "desc": "a cute layered sandwich seen from the side: two blue notification-card slices as bread with one amber card as the filling, pressed together",
+     "out": 256
+    },
+    {
+     "id": "boost_board",
+     "note": "넓은 알림창 · 알림 줄 +1",
+     "desc": "a phone notification panel stretched taller: a white rounded panel with three stacked bar rows and a fourth green row sliding in at the bottom, two small up/down stretch arrows on the side",
+     "out": 256
+    },
+    {
+     "id": "boost_wild",
+     "note": "와일드 알림 · 아무 앱과 이어짐",
+     "desc": "a rainbow joker notification card: a rounded card whose face is split into four colour wedges (amber, blue, green, red) with a white star in the centre",
+     "out": 256
+    },
+    {
+     "id": "up_one",
+     "note": "강화 · 한 단계 올리기 (강화 완료 팝업 기본)",
+     "desc": "a big chubby green upward arrow on a round amber coin-like badge, small sparkle at the arrow tip",
+     "out": 256
+    },
+    {
+     "id": "up_all",
+     "note": "모두 강화 · 낮은 등급부터 전부",
+     "desc": "three green upward arrows of rising height side by side on a wide amber rounded plate, a small sparkle above the tallest",
+     "out": 256
     }
    ]
   }

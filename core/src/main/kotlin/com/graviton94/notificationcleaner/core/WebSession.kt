@@ -915,7 +915,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         return buildJsonObject {
             put("state", snap(s, now, filesNow))
             if (home != null) put("challenge", challengeState(s, now))
-            val nextActivePrice = s.active.minOfOrNull { engine.upgradePrice(s, it) }
+            val nextActivePrice = engine.upgradeOrder(s).filter { (s.appLevels[it] ?: Int.MAX_VALUE) < Int.MAX_VALUE }.minOfOrNull { engine.upgradePrice(s, it) }
             putJsonObject("upgradeAll") {
                 put("canBuy", nextActivePrice != null && s.wallet >= nextActivePrice)
                 amount("shortfallP", nextActivePrice?.minus(s.wallet)?.max(BigInteger.ZERO) ?: BigInteger.ZERO)

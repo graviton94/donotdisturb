@@ -676,6 +676,15 @@ class CoreRulesTest {
     }
 
     @Test
+    fun upgradeAllAlsoRaisesOwnedAppsOutsideTheDeck() {
+        val benched = "weather"
+        val s = e.newGame(now, 1).copy(active = listOf("memo"), appLevels = mapOf("memo" to 5, benched to 1))
+        val (all, n) = e.upgradeAll(s.copy(wallet = e.upgradePrice(s, benched)))
+        assertEquals(1, n)
+        assertEquals(2, all.appLevels[benched])
+    }
+
+    @Test
     fun upgradeGrowthCanRiseByTier() {
         val steep = RuleSet(upgradeGrowthPerTierPermille = 20)
         assertEquals(1_300, steep.upgradeGrowth(Catalog.app("memo")))
