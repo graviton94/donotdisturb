@@ -64,6 +64,9 @@ async function main() {
     await waitStep(page, 'praise');
     await page.waitForFunction(() => document.querySelector('#vn').dataset.onbStep === 'praise');
     await goNext(page, 'praise');
+    await goNext(page, 'high_five');   // first tap is the high five, the second moves on
+    await page.waitForFunction(() => document.querySelector('#vn .vn-tx').textContent.length > 0);
+    await page.locator('#vn .vn-box').click();
     await goNext(page, 'pop_reaction');
     await goNext(page, 'notice_battery');
     await waitStep(page, 'notice_offer');

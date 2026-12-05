@@ -1170,7 +1170,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 @keyframes feverGlow{0%,70%,100%{box-shadow:inset 0 0 0 2px #FF8A3D66,inset 0 0 36px 2px #FF3D2D26}14%{box-shadow:inset 0 0 0 2px #FF9A7Aaa,inset 0 0 52px 6px #FF3D2D4d}40%{box-shadow:inset 0 0 0 2px #FF8A6Aa0,inset 0 0 46px 4px #FF3D2D40}}
 .en-fever{color:#FF6B3D;font-weight:800}.hh-bar.fever i{background:linear-gradient(90deg,#FFB000,#FF6B3D)}
 .hud-help-card .mbtn.tonal{margin-top:8px}
-.hh-en{display:inline-flex;align-items:center;gap:6px}.hh-sub{font:600 13px/1 var(--font);color:var(--m-on-sv);margin-top:4px}.miru-battery-art{display:block;width:72px;height:auto;margin:0 auto 4px}.hh-count{font:900 40px/1.1 var(--font);font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.hud-help-card.be{width:min(340px,92vw);padding-top:16px}.hud-help-card.be h3{margin:0}.be-top{display:flex;align-items:flex-end;gap:6px;margin:0 26px 10px -4px}.be-top img{width:96px;height:96px;object-fit:contain;flex:none;margin-bottom:-4px;filter:drop-shadow(0 3px 4px #0003)}.be-say{position:relative;flex:1;padding:10px 12px;border-radius:16px;border:2.5px solid #2A1E14;background:#FFFDF8;color:#2A1E14;font:800 14.5px/1.4 var(--font);text-align:left;box-shadow:0 3px 0 #2A1E1426}.be-say::before{content:"";position:absolute;left:-9px;bottom:14px;width:12px;height:12px;background:#FFFDF8;border-left:2.5px solid #2A1E14;border-bottom:2.5px solid #2A1E14;transform:rotate(45deg)}.be-say b{display:block;font:800 11px/1.2 var(--font);color:#3A7BFF;margin-bottom:2px}.be-bat{padding:12px 14px;border-radius:16px;background:var(--m-s-low);box-shadow:inset 0 0 0 1px var(--g-line);text-align:left}.be-cells{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:10px}.be-cells i{height:16px;border-radius:4px;background:#8A84A033;box-shadow:inset 0 0 0 1.5px #8A84A055;position:relative;overflow:hidden}.be-cells i[style]::after{content:"";position:absolute;inset:0;width:calc(var(--p,0) * 100%);background:linear-gradient(#7BE38F,#34C759);animation:beglow 1.4s ease-in-out infinite}@keyframes beglow{50%{filter:brightness(1.25)}}.be-row{display:flex;justify-content:space-between;align-items:baseline;font:600 13px/1.6 var(--font);color:var(--m-on-sv)}.be-row b{font:800 14px var(--font);color:var(--m-on-surface);font-variant-numeric:tabular-nums}.be-remind{display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border-radius:10px;background:#34C7591f;color:#1E8E3E;font:700 12.5px var(--font)}.be-remind svg{width:15px;height:15px}.be-sec{margin:14px 2px 6px;font:800 12px var(--font);color:var(--m-on-sv);text-align:left}.be-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.be-list button{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border:2px solid #2A1E14;border-radius:14px;background:#FFFDF8;color:#2A1E14;font:800 14px var(--font);box-shadow:0 3px 0 #2A1E14;cursor:pointer;text-align:left}.be-list button:active{transform:translateY(2px);box-shadow:0 1px 0 #2A1E14}.be-list svg{width:20px;height:20px;color:#FF9A1F;flex:none}.be-list span{flex:1}.be-list i{font-style:normal;font-size:20px;color:#8F84A3}.hh-en{display:inline-flex;align-items:center;gap:6px}.hh-sub{font:600 13px/1 var(--font);color:var(--m-on-sv);margin-top:4px}.miru-battery-art{display:block;width:72px;height:auto;margin:0 auto 4px}.hh-count{font:900 40px/1.1 var(--font);font-variant-numeric:tabular-nums;margin:4px 0 6px}
 #upsum{position:fixed;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;padding:24px;background:#0005;animation:usIn .22s ease-out}#upsum.out{opacity:0;transition:opacity .25s}
 #upsum .us-card{width:min(100%,330px);padding:18px 18px 14px;border-radius:24px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 16px 45px #0005;font:500 13px/1.4 var(--font)}
 #upsum h4{margin:0 0 10px;font:800 16px/1.2 var(--font);text-align:center}#upsum .us-list{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
@@ -6468,6 +6468,7 @@ function closeQuickHelp() {
   updateNoticeCover();
 }
 let gaugeShown = 0, energyShown = -1;
+const durHM = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m >= 60 ? $t('dur_hm', Math.floor(m / 60), m % 60) : $t('dur_m', m); };
 const countdown = ms => { const v = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
 // time to the next cell; a state older than one cycle keeps counting the following cycles instead of sitting at 0:00
 const nextChargeMs = () => { const rate = S.chargeEveryMs || 60000, d = S.nextChargeAt - Date.now(); return d > 0 ? d : rate - ((-d) % rate); };
@@ -6475,6 +6476,8 @@ setInterval(() => {
   const c = $('hh-count'), full = $('miru-full-count');
   if (c && S) c.textContent = countdown(nextChargeMs());
   if (full && S?.batteryRecovery?.fullAtMs) full.textContent = countdown(S.batteryRecovery.fullAtMs - Date.now());
+  const beFull = $('be-full'); if (beFull && S?.batteryRecovery?.fullAtMs) beFull.textContent = durHM(S.batteryRecovery.fullAtMs - Date.now());
+  const cell = document.querySelector('.be-cells i'); if (cell && S) cell.style.setProperty('--p', clamp(1 - nextChargeMs() / (S.chargeEveryMs || 60000), 0, 1).toFixed(3));
 }, 250);
 // the liquid shows how close the next cell is (full when the meter is full); it creeps between state updates
 function energyFill() {
@@ -6501,8 +6504,8 @@ function updateEnergyChip() {
 }
 function renderQuickHelp() {
   if (!detailKind || !S) return;
-  const st = S, panel = $('hud-detail');
-  let title, body, action = '', ready = false, extra = '', secondary = '';
+  const st = qaEmpty ? { ...S, energy: 0, batteryRecovery: { ...(S.batteryRecovery || {}), firstDepletedAtMs: 1, fullAtMs: Date.now() + 9e6 } } : S, panel = $('hud-detail');
+  let title, body, action = '', ready = false, extra = '', secondary = '', emptyCard = false;
   if (detailKind === 'energy') {
     const over = Math.max(0, st.energy - st.energyCap), stock = P?.bm?.items?.find(i => i.id === 'Battery')?.tickets || 0;
     title = `<span class="hh-en">${curIc('battery', 'en-ic')}${Math.min(st.energy, st.energyCap)}/${st.energyCap}${over ? ` <b class="en-plus">+${over}</b>` : ''}</span>`;
@@ -6519,6 +6522,24 @@ function renderQuickHelp() {
     }
     action = `${curIc('bank', 'en-ic')}${$t('power_bank_use', stock)}`; ready = stock > 0;
     if (st.energy <= 0) secondary = $t('energy_empty_upgrade');
+    if (st.energy <= 0 && !chal) {   // the empty card: Miru's line, when it refills, and what can be done meanwhile
+      emptyCard = true;
+      const cells = Math.min(10, st.energyCap || 10), p = clamp(1 - nextChargeMs() / (st.chargeEveryMs || 60000), 0, 1);
+      const full = battery?.fullAtMs, at = full ? new Date(full).toLocaleTimeString(I18N.lang, { hour: 'numeric', minute: '2-digit' }) : '';
+      title = `<div class="be-top"><img src="img/ui/mascot/c03.webp" alt=""><div class="be-say"><b>${$t('miru_name')}</b>${$t(firstMiruBatteryCard ? 'onb_battery_empty' : 'onb_battery_recharge')}</div></div>`;
+      const rows = [];
+      if (inboxCount() > 0) rows.push(['inbox', ICONP.gift, $t('be_inbox', inboxCount())]);
+      if (P?.meta?.keys > 0) rows.push(['chal', ICONP.chal, $t('be_chal')]);
+      rows.push(['up', ICONP.up, $t('energy_empty_upgrade')]);
+      secondary = '';
+      extra = `<div class="be-bat"><div class="be-cells">${Array.from({ length: cells }, (_, i) => `<i${i === 0 ? ` style="--p:${p.toFixed(3)}"` : ''}></i>`).join('')}</div>`
+        + `<div class="be-row"><span>${$t('be_next_cell')}</span><b id="hh-count">${countdown(nextChargeMs())}</b></div>`
+        + (full ? `<div class="be-row"><span>${$t('be_full')}</span><b>${at} · <span id="be-full">${durHM(full - Date.now())}</span></b></div>` : '')
+        + (miruReminderOptions().energy ? `<div class="be-remind">${svg(ICONP.bell || 'M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6z')}${$t('be_remind_on')}</div>` : '')
+        + `</div>` + (rows.length ? `<div class="be-sec">${$t('be_meanwhile')}</div><div class="be-list">${rows.map(([k, icon, label]) => `<button data-be-go="${k}">${svg(icon)}<span>${label}</span><i>›</i></button>`).join('')}</div>` : '');
+      body = '';
+      if (!ready) action = '';
+    }
   } else if (detailKind === 'overload' && st.fever) {
     const fv = st.fever, live = feverLeft();
     title = $t('fever') + ' ' + (live > 0 ? $t('dur_s', Math.ceil(live / 1000)) : fv.gauge + '%');
@@ -6553,6 +6574,12 @@ function renderQuickHelp() {
     action = $t('ok'); ready = true;
   }
   panel.innerHTML = `<section class="hud-help-card" role="dialog" aria-modal="true"><button class="x" aria-label="${$t('close')}">${ic('close', 'width:18px;height:18px')}</button><h3>${title}</h3>${extra}${body ? `<p>${body}</p>` : ""}${action ? `<button id="hud-help-action" class="mbtn green" ${ready ? '' : 'disabled'}>${action}</button>` : ''}${secondary ? `<button class="mbtn tonal" data-hh-second>${secondary}</button>` : ''}</section>`;
+  panel.querySelector('section').classList.toggle('be', emptyCard);
+  panel.querySelectorAll('[data-be-go]').forEach(b => b.onclick = async () => {
+    const go = b.dataset.beGo; closeQuickHelp(); buzz(6);
+    if (go !== 'inbox') await loadPanel().catch(() => {});
+    openSheet(go);
+  });
   const second = panel.querySelector('[data-hh-second]'); if (second) second.onclick = async () => { closeQuickHelp(); await loadPanel().catch(() => {}); openSheet('up'); };
   panel.querySelector('.x').onclick = closeQuickHelp;
   const btn = $('hud-help-action');
@@ -6617,6 +6644,7 @@ const ONB_PAGES = [
   ['points', $t('onb_points'), 'f13', 'l', 'hud'],
   ['swipe', $t('onb_swipe'), 'f15', 'c', 'board'],
   ['praise', $t('onb_praise'), 'f31', 'c'],
+  ['high_five', $t('onb_high_five'), 'f26', 'c'],
   ['pop_reaction', $t('onb_pop_reaction'), 'f22', 'c'],
   ['notice_battery', $t('onb_notice_battery'), 'f41', 'l', 'hud'],
   ['notice_offer', $t('onb_notice_offer'), 'f41', 'c'],
@@ -6631,7 +6659,7 @@ const ONB_PAGES = [
 const ONB_BY_STEP = new Map(ONB_PAGES.map(page => [page[0], page]));
 // Full-body cuts only open and close the story (greeting, the reminder question and its answers, the hand-off);
 // every step in between is an SD sticker next to the lit-up part of the screen it talks about.
-const ONB_STICKERS = { alert_rain: 'b10', pop: 'a04', points: 'd02', swipe: 'a05', praise: 'b03', pop_reaction: 'b01',
+const ONB_STICKERS = { alert_rain: 'b10', pop: 'a04', points: 'd02', swipe: 'a05', praise: 'b03', high_five: 'b02', pop_reaction: 'b01',
   notice_battery: 'c04', first_level: 'b09', first_unlock: 'g09' };
 const ONB_TAP = new Set(['points', 'notice_battery', 'first_level']);
 const ONB_OLD_STEPS = {
@@ -6748,9 +6776,18 @@ function onbGo(step) {
   }
   updateDock();
 }
+function onbHighFive() {   // the first pop is shared with Miru: tap her raised palm, she yelps, then the story moves on
+  const el = $('vn'), sd = el.querySelector('.vn-sd'), tx = el.querySelector('.vn-tx');
+  onb.highFive = true;
+  sd.src = 'img/ui/mascot/b06.webp'; tx.textContent = $t('onb_high_five_hit');
+  el.querySelector('.vn-box').classList.add('more');
+  floatPop(sd, '<b>' + $t('onb_high_five_clap') + '</b>', 'gold'); buzz([14, 30, 22]); try { sfx.snap(); } catch (_) {}
+  if (!reduce) sd.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16) rotate(-6deg)' }, { transform: 'scale(.96) rotate(2deg)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+}
 function onbNext() {
   const step = onb.step;
   if (step === 'swipe' || step === 'notice_offer') return;
+  if (step === 'high_five' && !onb.highFive) return onbHighFive();
   if (Object.values(MIRU_REMINDER_RESULT).includes(step)) return onbGo('handoff');
   if (step === 'handoff') return onbGo('wait');
   if (step === 'first_unlock' || step === 'first_level') return onbGo('return');
@@ -6843,6 +6880,9 @@ function onbSpot() {
   if (!tap.hidden) Object.assign(tap.style, { left: Math.min(innerWidth - 40, x + w * .62) + 'px', top: (y + h * .55) + 'px' });
 }
 window.addEventListener('resize', onbSpot);
+// QA only: show the empty-battery card with a pretend empty meter (the state is restored by the next snapshot)
+let qaEmpty = false;
+window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };
 window.__onb = () => ({ step: onbPlaying ? 'swipe_animating' : onb?.step || 'done', locked: onbLocked(), rowId: onbRowId,
   leftMs: onbActive() ? Math.ceil(onb.left) : 0 });
 
