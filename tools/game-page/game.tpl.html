@@ -1222,9 +1222,10 @@ body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
 #vn .vn-action{position:absolute;right:24px;bottom:calc(var(--sb,0px) + 32px);min-height:34px}
 #vn .vn-box:has(~ .vn-action:not([hidden])){padding-bottom:55px}
 #vn #vn-reminder[hidden]{display:none}
-#vn #vn-reminder{position:absolute;bottom:calc(var(--sb,0px) + 32px);left:24px;right:24px;display:flex;justify-content:center;gap:8px}
-#vn #vn-reminder button{min-width:0;min-height:38px}
-#vn .vn-box:has(~ #vn-reminder:not([hidden])){padding-bottom:65px}
+#vn #vn-reminder{position:absolute;bottom:calc(var(--sb,0px) + 34px);left:26px;right:26px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#vn .rm-pv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:16px;background:#F1EDFF;box-shadow:inset 0 0 0 1.5px #2A1E1422;text-align:left}#vn .rm-pv>i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(#FFC24A,#FF9A1F);box-shadow:inset 0 0 0 1.5px #2A1E14}#vn .rm-pv>i svg{width:18px;height:18px}#vn .rm-pv div{flex:1;min-width:0}#vn .rm-pv b{display:block;font:800 13px/1.3 var(--font);color:#2A1E14}#vn .rm-pv span{display:block;font:600 11.5px/1.35 var(--font);color:#6E6280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vn .rm-pv s{align-self:flex-start;text-decoration:none;font:700 10.5px var(--font);color:#8F84A3}#vn .rm-yes{height:50px;border:3px solid #2A1E14;border-radius:16px;background:linear-gradient(#FFE08A,#FFC24A);box-shadow:0 4px 0 #2A1E14;color:#2E1C00;font:900 16px var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px}#vn .rm-yes::before{content:"";width:18px;height:18px;background:#2E1C00;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0'/%3E%3C/svg%3E") center/contain no-repeat}#vn .rm-yes:active{transform:translateY(3px);box-shadow:0 1px 0 #2A1E14}#vn .rm-no{height:34px;border:0;background:none;color:#6E6280;font:700 13.5px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}#vn #vn-reminder button:disabled{opacity:.55}
+#vn .vn-box:has(~ #vn-reminder:not([hidden])){padding-bottom:170px}
+#vn .vn-tap{position:fixed;z-index:3;width:44px;height:52px;margin:-6px 0 0 -14px;pointer-events:none;filter:drop-shadow(0 3px 4px #0005);animation:vntap 1.1s ease-in-out infinite;transform-origin:30% 10%}#vn .vn-tap[hidden]{display:none}#vn .vn-tap svg{width:100%;height:100%}#vn .vn-tap::before{content:"";position:absolute;left:4px;top:-4px;width:22px;height:22px;margin:-11px 0 0 -2px;border-radius:50%;border:3px solid #fff;opacity:0;animation:vntapring 1.1s ease-out infinite}@keyframes vntap{0%,100%{transform:translate(6px,10px) rotate(-8deg)}38%{transform:translate(0,0) rotate(-8deg) scale(.94)}46%{transform:translate(0,1px) rotate(-8deg) scale(.9)}58%{transform:translate(2px,4px) rotate(-8deg)}}@keyframes vntapring{0%,40%{opacity:0;transform:scale(.4)}46%{opacity:.9;transform:scale(.6)}80%,100%{opacity:0;transform:scale(1.5)}}
 #vn .vn-box:has(~ .vn-action:not([hidden])) .vn-nx{display:none}
 #l3 .l3-mid{top:calc(var(--st,0px) + min(340px,49dvh));bottom:calc(var(--sb,0px) + 74px + max(40px,var(--lv-art,0px)))}
 #l3 .l3-al{bottom:calc(var(--sb,0px) + 62px);width:var(--lv-art,0px);height:var(--lv-art,0px);margin-left:calc(var(--lv-art,0px) / -2);object-position:center bottom;pointer-events:none}
@@ -1263,7 +1264,7 @@ button.it .t{text-align:center}
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
 <button id="stage-lv" hidden></button><button id="stage-energy" hidden></button><button id="stage-speed" hidden></button>
-<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><img class="vn-sd" hidden alt=""><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><button id="vn-reminder-yes" class="mbtn gold" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="mbtn" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
+<button id="stage-goal" hidden></button><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"><svg viewBox="0 0 48 56"><path d="M17 4c2.8 0 5 2.2 5 5v15.5l1-.3c2.5-.7 5 .7 5.7 3.1l.2.6 1.1-.2c2.5-.4 4.8 1.2 5.3 3.6l.1.5.6-.1c2.6-.3 4.9 1.5 5.2 4.1l.8 7c.6 5.3-2.4 10.3-7.4 12.3l-2.2.9c-1.3.5-2.7.8-4.1.8h-6.4c-3.3 0-6.4-1.6-8.3-4.3L4.5 37.3c-1.5-2.1-1-5 1.1-6.5 1.9-1.4 4.6-1.1 6.2.6L12 32V9c0-2.8 2.2-5 5-5z" fill="#fff" stroke="#2A1E14" stroke-width="2.6" stroke-linejoin="round"/><path d="M22 25v9M29 28v7M36 32v5" stroke="#2A1E14" stroke-width="2.2" stroke-linecap="round" opacity=".5"/></svg></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box"><img class="vn-sd" hidden alt=""><b class="vn-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" aria-live="polite"><img class="ab" alt=""><div class="ax"><b></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
 <div id="progress-notice" role="status"></div><div id="title-preview" hidden role="dialog" aria-modal="true"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
 <div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
@@ -6611,7 +6612,7 @@ const ONB_KEY = 'onboarding-v3', ONB_DELAY = 60000;
 const ONB_PAGES = [
   ['greet', $t('onb_greet'), 'f11', 'c'],
   ['world', $t('onb_world'), 'f12', 'c'],
-  ['alert_rain', $t('onb_alert_rain'), 'f31', 'c'],
+  ['alert_rain', $t('onb_alert_rain'), 'f31', 'l', 'board'],
   ['pop', $t('onb_pop'), 'f12', 'l', 'board'],
   ['points', $t('onb_points'), 'f13', 'l', 'hud'],
   ['swipe', $t('onb_swipe'), 'f15', 'c', 'board'],
@@ -6628,7 +6629,11 @@ const ONB_PAGES = [
   ['return', $t('onb_return'), 'f26', 'c'],
 ];
 const ONB_BY_STEP = new Map(ONB_PAGES.map(page => [page[0], page]));
-const ONB_STICKERS = { pop: 'a04', points: 'd02', swipe: 'a05', notice_battery: 'c04' };
+// Full-body cuts only open and close the story (greeting, the reminder question and its answers, the hand-off);
+// every step in between is an SD sticker next to the lit-up part of the screen it talks about.
+const ONB_STICKERS = { alert_rain: 'b10', pop: 'a04', points: 'd02', swipe: 'a05', praise: 'b03', pop_reaction: 'b01',
+  notice_battery: 'c04', first_level: 'b09', first_unlock: 'g09' };
+const ONB_TAP = new Set(['points', 'notice_battery', 'first_level']);
 const ONB_OLD_STEPS = {
   hud_points: 'points', hud_level: 'points', hud_battery: 'points', board: 'pop', next: 'swipe',
   dock_menu: 'swipe', dock_shop: 'swipe', dock_upgrade: 'swipe', dock_deck: 'swipe', dock_reward: 'swipe',
@@ -6718,11 +6723,13 @@ function onbRender() {
   vnShow({ key: 'onb_' + step, art, side: sticker ? side : 'c', line, onboarding: true, sticker });
   el.dataset.onbStep = step;
   el.classList.toggle('onb-swipe', step === 'swipe');
-  el.classList.toggle('onb-high', step === 'pop');
+  el.classList.toggle('onb-high', step === 'pop' || step === 'alert_rain');
   el.classList.toggle('onb-dock', step.startsWith('dock_'));
   if (step === 'swipe') onbHint();
   updateDock();
   onbSpot();
+  // the HUD pills settle a frame after the dialogue opens; light them again once they have their final place
+  requestAnimationFrame(onbSpot); setTimeout(onbSpot, 260);
 }
 function onbGo(step) {
   if (vnCur?.onboarding) vnHide();
@@ -6827,10 +6834,13 @@ function onbSpot() {
   el.classList.toggle('onb-sd-left', visible && (r.left + r.right) / 2 >= innerWidth / 2);
   hole.hidden = !visible;
   el.classList.toggle('onb-cut', visible);
+  const tap = el.querySelector('.vn-tap');
+  tap.hidden = !visible || !ONB_TAP.has(step);
   if (!visible) return;
   const x = Math.max(4, r.left - 5), y = Math.max(4, r.top - 5);
   const w = Math.min(innerWidth - 4, r.right + 5) - x, h = Math.min(innerHeight - 4, r.bottom + 5) - y;
   Object.assign(hole.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  if (!tap.hidden) Object.assign(tap.style, { left: Math.min(innerWidth - 40, x + w * .62) + 'px', top: (y + h * .55) + 'px' });
 }
 window.addEventListener('resize', onbSpot);
 window.__onb = () => ({ step: onbPlaying ? 'swipe_animating' : onb?.step || 'done', locked: onbLocked(), rowId: onbRowId,
