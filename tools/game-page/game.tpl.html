@@ -1027,7 +1027,9 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #sheet .it .fxl{font:500 11.5px/1.3 var(--font);color:var(--m-on-sv);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet .att-actions{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px}#sheet .att-mis{padding:12px;border-radius:18px;background:var(--m-s-high,rgba(127,127,127,.12))}#sheet .att-mis .h3{margin-top:0}#sheet .mis.done .note{color:#34C759;font-weight:800}#sheet .att-mis .mis{display:grid;grid-template-columns:minmax(0,1fr) 40% 46px;align-items:center;gap:10px}#sheet .att-mis .mis>span{flex:none!important;min-width:0}#sheet .att-mis .mis .bar{width:100%;margin:0}#sheet .att-mis .mis .note{text-align:right}
 .rw-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 4px}.rw-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;background:rgba(255,214,107,.16);border:1px solid rgba(255,214,107,.45);font:800 15px/1 var(--font)}.rw-chip img{width:26px;height:26px;object-fit:contain}
-.fanfare{position:fixed;inset:0;z-index:120;pointer-events:none;overflow:hidden;perspective:600px}.fanfare i{position:absolute;display:block;margin:-8px 0 0 -8px;will-change:transform}.fanfare .ff-paper{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}.fanfare .ff-petal{border-radius:80% 0 80% 0}.fanfare .ff-solid{background-size:contain;background-repeat:no-repeat;background-position:center}
+.fanfare{position:fixed;inset:0;z-index:120;pointer-events:none;overflow:hidden;perspective:600px}
+.fanfare.under{position:absolute;z-index:auto}
+#l3 .l3-mid{z-index:1}.fanfare i{position:absolute;display:block;margin:-8px 0 0 -8px;will-change:transform}.fanfare .ff-paper{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}.fanfare .ff-petal{border-radius:80% 0 80% 0}.fanfare .ff-solid{background-size:contain;background-repeat:no-repeat;background-position:center}
 .rw-card{padding-top:64px!important;margin-top:56px;background:radial-gradient(ellipse at 50% 0,#FFD66B44,transparent 70%),var(--m-s-low)!important;border:2px solid #FFC23D!important;box-shadow:0 0 0 4px #FFC23D22,0 16px 45px #0006!important}
 .rw-head{position:absolute;left:50%;top:-74px;width:240px;height:130px;transform:translateX(-50%);pointer-events:none}
 .rw-head img{position:absolute;border-radius:0!important;object-fit:contain;filter:drop-shadow(0 4px 6px #0005)}
@@ -6968,7 +6970,7 @@ function lvShow(guideLevel, onDone) {
     <div class="l3-mid">${u.unlocks.length ? `<div class="l3-sec"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div><div class="l3-ls">${items}</div>` : ''}</div>
     <div class="l3-fan"></div>${conf}<img class="l3-al" src="img/ui/mascot/b02.webp" alt=""><button class="l3-ok">${$t('lv3_ok')}</button>`;
   el.hidden = false; layoutLevelArt(); vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
-  try { fanfare(.8); } catch (_) {}
+  try { fanfare(.8, el.querySelector('.l3-top')); } catch (_) {}
   if (!reduce) {
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     el.querySelector('.l3-nm').animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 520, delay: 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
@@ -7431,8 +7433,9 @@ let acquisitionTimer = null;
 const FANFARE_COLS = ['#FFD66B', '#FF5F8F', '#4F9BFF', '#34C759', '#C86BFF', '#FF8A3D', '#FFFFFF'];
 const FANFARE_SHAPES = ['conf-rect', 'conf-rect-tilt', 'conf-circle', 'conf-triangle', 'conf-star', 'conf-heart', 'ribbon-curl'];
 const FANFARE_SOLIDS = ['img/ui/fx/coin-front.webp', 'img/ui/fx/coin-tilt.webp', 'img/ui/fx/tier-gem.webp', 'img/ui/piece.webp', 'img/bm/badge-star-on.webp'];
-function fanfare(power = 1) {
-  const host = document.createElement('div'); host.className = 'fanfare'; document.body.appendChild(host);
+function fanfare(power = 1, under = null) {   // under: draw inside a card, behind its text and buttons
+  const host = document.createElement('div'); host.className = 'fanfare' + (under ? ' under' : '');
+  if (under) under.parentNode.insertBefore(host, under); else document.body.appendChild(host);
   const W0 = innerWidth, H0 = innerHeight, n = Math.round(70 * power), rnd2 = (a, b) => a + Math.random() * (b - a);
   const shoot = (x0, y0, ang, spread, speed) => {
     const k = Math.random(), el = document.createElement('i'); let size;

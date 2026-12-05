@@ -160,3 +160,9 @@
 
 - 대화창 쌓는 순서: 이름 캡슐 > 검은 테두리 대화창(얕은 그림자) > SD. SD는 상자 뒤로 들어가 테두리를 자르지 않는다.
 - SD 21장(b04 b08 b09 b10 b11 b12 c01 c02 c04~c12 d09 e05 e12 g12)은 원본 시트에서 칸 경계를 넘어 그려져 있어 잘리거나 옆 칸 조각이 붙어 있었다. `tools/commissions/recut_components.py`로 스티커 덩어리 단위로 다시 잘라 ESRGAN 2배 후 교체했다.
+
+## 12/5 주도 세션 bd86acb 병합 · 첫 흐름 점검
+
+- `bd86acb`(결제 검증·순위 재생·세이브 이관·원격 설정·페이싱) 병합. 남긴 "화면 세션 요청" 4건(결제 계정 키·지급 전 검증·저장 후 소비, `beginWeeklyL1`·`rankMoves`, `readCloudSave`/`writeCloudSave`, 튜닝 캐시)은 모두 Android 호스트(Kotlin) 안의 일이라 역할표대로 주도 세션 몫이다. 화면은 지금처럼 `rankSubmitL1`만 부르고, 호스트가 `challengeStartV2` 중계 때 `beginWeeklyL1`을 붙이면 된다.
+- 첫 실행 21장면(360×800 ko) 점검. 레벨업 축하 파편이 "새로 열림" 목록과 버튼 글자를 덮던 것을 카드 안쪽 뒤로 보냈다(`fanfare(power, under)`).
+- 테스트 7종 통과.
