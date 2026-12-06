@@ -1,5 +1,7 @@
 # 17 · 수익화 (BM v2.1)
 
+소장형 꾸미기 효과와 고가 패스의 동기화 뒤 재구매 혜택은 [수익화 후속 §1–4](17-monetization-followup.md)에 있다.
+
 **이 장르 표준 P2W**: 유료재화가 진행 속도를 사고, 돈의 크기만큼 빨라진다(결정 기록 11-23). 광고는 적은 횟수로 확실한 보상, 꾸미기는 만족감 + 소량 시너지. **확률형(가챠)은 없다.** 무엇을 사든 결과가 보인다.
 
 엔진: `core/.../Monetization.kt` (`Account`, `Shop`, `AdSlot`, `CreditItem`, `SpeedPass`, `AttendReward`), 수치는 `RuleSet` Monetization 묶음. 시뮬: `gradle -p tools/economy-sim run --args="money 84 2 all"` (프로필 5종 병렬, `SIM_RULES="키=값"`으로 수치 덮어쓰기, `ablate`로 광고 지면 하나씩).
