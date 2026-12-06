@@ -155,7 +155,7 @@ data class DayPlan(val sessions: Int = 4, val sessionMin: Int = 15, val manualFl
 enum class InputPolicy { Best, Random, Novice }
 
 /** Allow screens to settle between taps and skip the time spent in a sheet. */
-private class SessionControls(private val start: Long, private val end: Long) {
+internal class SessionControls(private val start: Long, private val end: Long) {
     private var boardReady = start
 
     fun next(t: Long, interval: Long, waitForEnergy: Long): Long? {
