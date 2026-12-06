@@ -246,6 +246,8 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "economy-stall-battery") return economyStallBatteryProbe(java.io.File(args[1]))
+    if (args.firstOrNull() == "economy-stalls") return economyStalls(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 8)
     if (args.firstOrNull() == "upgrade-quote-census") return upgradeQuoteCensus(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 8)
     if (args.firstOrNull() == "upgrade-quote-purchase") return upgradeQuotePurchaseAudit(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 3)
     if (args.firstOrNull() == "warp-purchase") return warpPurchaseAudit(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 8)

@@ -189,6 +189,7 @@ interface DailyAudit {
     fun batteryWait(from: Long, to: Long) = Unit
     fun reward(kind: String, now: Long) = Unit
     fun endSession() = Unit
+    fun settledSession(state: GameState, now: Long) = Unit
     fun offlineEvent(credited: java.math.BigInteger) = Unit
     fun adAward(slot: AdSlot, credited: java.math.BigInteger) = Unit
     fun activeTime(elapsedMs: Long) = Unit
@@ -505,6 +506,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 }
             }
             audit?.endSession()
+            audit?.settledSession(s, t)
             stallSessions = if (s.level > levelAtStart) 0 else stallSessions + 1
             if (traceDays && seed == traceSeed && resets && day in 4..6) println("  d$day s$session lv ${s.level} P ${s.runEarned.toString().length}자리 지갑 ${s.wallet.toString().length} 덱 ${s.active.size} 백업 ${s.backup.files}/${s.backup.lifetime} 초기화 ${s.backup.resets} 배터리 ${s.energy} 속도 ${s.earnRate} 부스트 ${s.account.boostUntil - t} 레벨P ${s.runEarned}")
             // Reset when it raises the lifetime-file bonus by 60% or more, or when the run has stalled for 3 sessions.
