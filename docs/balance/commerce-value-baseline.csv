@@ -1,0 +1,12 @@
+product_id,krw,liquid_data,fixed_data_min,fixed_data_max,total_ref_krw_min,total_ref_krw_max,liquid_eff_pct,nominal_eff_pct_min,nominal_eff_pct_max,first_pack_eff_pct,basis
+data_100,2200,100,0,0,2200,2200,100.0,100.0,100.0,200.0,repeat_cash_data_first_bonus_once_across_packs
+data_540,5900,540,0,0,11880,11880,201.4,201.4,201.4,402.7,repeat_cash_data_first_bonus_once_across_packs
+data_1200,12000,1200,0,0,26400,26400,220.0,220.0,220.0,440.0,repeat_cash_data_first_bonus_once_across_packs
+data_3700,33000,3700,0,0,81400,81400,246.7,246.7,246.7,326.7,repeat_cash_data_first_bonus_once_across_packs
+data_8600,69000,8600,0,0,189200,189200,274.2,274.2,274.2,312.5,repeat_cash_data_first_bonus_once_across_packs
+data_16800,119000,16800,0,0,369600,369600,310.6,310.6,310.6,332.8,repeat_cash_data_first_bonus_once_across_packs
+starter_pack,2500,500,380,520,19360,22440,440.0,774.4,897.6,,tier5_voucher_1star_and_6_tickets
+rookie_pass,3300,650,140,280,17380,20460,433.3,526.7,620.0,,tier5_voucher_1star_full_claim
+pass_monthly,5500,2100,3600,3600,125400,125400,840.0,2280.0,2280.0,,30d_max_overclock_list_excludes_speed_other
+pass_turbo,33000,2100,3600,3600,125400,125400,140.0,380.0,380.0,,30d_max_overclock_list_excludes_speed_other
+pass_ultra,99000,8100,3600,3600,257400,257400,180.0,260.0,260.0,,30d_max_overclock_list_excludes_speed_other
