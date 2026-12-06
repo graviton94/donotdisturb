@@ -203,3 +203,19 @@ diff -u docs/balance/economy-accounts-84d.csv /tmp/dnd-economy-bible/economy-acc
 | §4–5 | [Monetization.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/Monetization.kt) · `CommerceOffers`, `premiumCost`, `Shop.useStarVoucher`, `Shop.upgradePremium`, `watchAd` · [WebSession.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt) · `buyData`·`buyStarter`·`buyRookie`·`challengeEnd` |
 | 조각·성장 보상 | [CollectionRewards.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/CollectionRewards.kt) · `milestones`, `grantWeekly` · [Cosmetics.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/Cosmetics.kt) · `offer`, `buy` · [Meta.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/Meta.kt) · `challengeKeys`, `finishChallenge` · [GrowthProgress.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/GrowthProgress.kt) · `claimMission`, `claimAchievement` · [OpeningRewards.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/OpeningRewards.kt) · `earned`, `claim` |
 | §7 | [EconomyLedger.kt](../../tools/economy-sim/src/main/kotlin/EconomyLedger.kt) · `economyLedger`, `CurrencyTrace` · [Daily.kt](../../tools/economy-sim/src/main/kotlin/Daily.kt) · `playDays`, `economy` |
+
+## 9. 경제 개발의 책임과 출시 판정
+
+경제 담당은 **배터리와 첫 구매에서 시작해 P·공장 초기화·클라우드 동기화·데이터·현금 결제까지 이어지는 전체 흐름**을 설계하고 코어·시뮬·실측을 유지한다. 새 상품을 추가할 때마다 이용자가 무엇을 앞당기는지, 수령한 재화가 실제 어디에 쓰이는지, 매출이 날 때 기존 상품·무구매 흐름이 어떻게 바뀌는지 추적한다. 동일한 게임 진행 규칙에 맞춰 다음을 한 대조표에서 판단한다.
+
+| 책임 | 검증 기준 |
+|---|---|
+| 본편 성장과 환생 | 첫 10분의 진행 공백, 다음 유효 구매까지 활성 시간, 두 환생 뒤 이전 벽 재도달과 갱신, 초기화로 잃은 지갑. 무구매에서도 목표를 찾아 진행할 수 있어야 한다. |
+| 재화와 소비 | 발행·사용·소각·계승을 저장과 재생에서 검산한다. 장기에는 주력 ★5·꾸미기 완성 후 다시 쓸 이유가 있는지 보고, 데이터가 쌓이면 쓸 만한 목표가 사라졌는지부터 확인한다. |
+| 상품·광고·구독 | 최소 팩 기준의 원화 등가, 자유 데이터, 실제 얻은 가속을 각각 낸다. 구독은 먼저 혼자 쓴 효과로 평가한다. 패키지가 자유 충전보다 앞서는 경우는 같은 목표에 구성품을 실제로 쓴 경우로 계산한다. [효율 기준 §1–5](17-value-standard.md) |
+| 시즌과 소장 | 소장품 하나의 장착과 완성 세트의 효과, 기존 시즌 이용자와 복귀 이용자의 구매, 패스의 대체·갱신을 한 장부에서 본다. 무료 이벤트에서 새 플레이가 보이고, 상점에서는 소장품이 그 가치를 보여 줘야 한다. [시즌 구성 §1–6](17-season-pass.md) |
+| 실서비스 | 무료·광고·구독·충전으로 나눠 수익, 재방문과 갱신, 실제 첫 사용과 재사용, 환불, 환생 정체를 같이 읽는다. 결제 효율은 실제 지급과 사용, 매출은 결제 원장으로 각각 확인한다. 문제 원인을 시뮬에서 분리한 다음 후보를 코어로 옮겨 대조한다. [경제 운영 지표](../balance/live-kpi.md) |
+
+상품 후보는 가격표·지급·소비·사용 시점이 같은 기준으로 적힌 경우에만 비교한다. 구독 교체와 복원·환불, 중복 지급 검증도 상품 효용과 함께 완료해야 한다. 정가·등급 구성 변경과 실판매 시점은 사용자 결정에 맞추고, 상품의 성능과 경제적 영향은 담당자가 근거를 제출한다. 시뮬은 성장과 재고를 증명하고, 구매 선택과 갱신은 비공개 플레이 및 라이브 관측으로 판단한다.
+
+강화 견적권의 가격·실사용·재구매 기회는 이 판정 방식을 적용한 첫 사례다. 금융 거래 없이도 같은 저장에서 데이터·P의 차감과 결과를 검증했다. [반복 기회 검증 §1–3](../balance/upgrade-quote-census.md)

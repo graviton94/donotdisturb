@@ -33,13 +33,14 @@ private class WarpCheckpoints : DailyAudit {
     override fun endDay(day: Int, state: GameState) = Unit
 }
 
-private data class WarpFinish(val reason: String, val elapsedMs: Long, val activeMs: Long, val touches: Int)
+internal data class WarpFinish(val reason: String, val elapsedMs: Long, val activeMs: Long, val touches: Int)
 private const val WARP_WINDOW_MS = 15 * 60_000L
 private const val WARP_GAP_MS = 4 * 3_600_000L
 private const val WARP_WINDOWS = 3
 
-private fun replayPurchase(
-    engine: Engine, initial: GameState, stamp: Long, buy: (GameState) -> GameState,
+internal fun replayPurchase(
+    engine: Engine, initial: GameState, stamp: Long,
+    goalMet: (GameState) -> Boolean = { false }, buy: (GameState) -> GameState,
 ): WarpFinish {
     val meta = Meta(engine)
     var s = initial
@@ -47,13 +48,14 @@ private fun replayPurchase(
     var activeMs = 0L
     var touches = 0
     fun finish(reason: String) = WarpFinish(reason, t - stamp, activeMs, touches)
-    fun purchased(): Boolean {
+    fun tryGoal(): WarpFinish? {
+        if (goalMet(s)) return finish("free")
         val bought = buy(s)
-        if (bought === s) return false
+        if (bought === s) return null
         check(bought.wallet < s.wallet)
-        return true
+        return finish("purchase")
     }
-    if (purchased()) return finish("purchase")
+    tryGoal()?.let { return it }
 
     // Reserve P for one named app in both branches with the same input and break schedule.
     repeat(WARP_WINDOWS) {
@@ -73,7 +75,7 @@ private fun replayPurchase(
             if (swipe != null) {
                 touches++
                 s = meta.record(swipe.state, swipe, t)
-                if (purchased()) return finish("purchase")
+                tryGoal()?.let { return it }
             }
         }
         if (engine.syncWall(s, t)) return finish("sync_due")
@@ -82,7 +84,7 @@ private fun replayPurchase(
             val returnAt = stamp + (it + 1) * WARP_GAP_MS
             s = engine.settleOfflineWithBonus(s, returnAt - t, returnAt).state
             t = returnAt
-            if (purchased()) return finish("purchase")
+            tryGoal()?.let { return it }
         }
     }
     return finish("window_end")
@@ -115,8 +117,8 @@ fun warpPurchaseAudit(output: File, seeds: Int) {
                     val paid = shop.useTicket(s, CreditItem.Warp, checkpoint.stamp) ?: shop.buyItem(s, CreditItem.Warp, checkpoint.stamp)
                     val credited = paid?.let { it.wallet - s.wallet }
                     val buy: (GameState) -> GameState = { engine.buy(it, checkpoint.app, equip = true) }
-                    val baseline = replayPurchase(engine, s, checkpoint.stamp, buy)
-                    val result = paid?.let { replayPurchase(engine, it, checkpoint.stamp, buy) }
+                    val baseline = replayPurchase(engine, s, checkpoint.stamp, buy = buy)
+                    val result = paid?.let { replayPurchase(engine, it, checkpoint.stamp, buy = buy) }
                     val mode = if (paid == null) "unavailable" else if (ticket) "ticket" else "data"
                     listOf(payer, seed, stage, mode, checkpoint.app, checkpoint.stamp, s.level, s.backup.cloud.syncs,
                         s.wallet, price, s.account.credits, s.earnRate, baseP, credited, credited?.let { baseP - it },
@@ -130,6 +132,18 @@ fun warpPurchaseAudit(output: File, seeds: Int) {
         "wallet_p", "goal_price_p", "data_before", "earn_rate_p", "quote_p", "paid_p", "capped_p", "data_spent",
         "control_end", "control_elapsed_ms", "control_active_ms", "control_swipes",
         "warp_end", "warp_elapsed_ms", "warp_active_ms", "warp_swipes"), rows.asSequence().flatten())
+}
+
+internal fun prototypeUpgradePurchase(engine: Engine, s: GameState, app: String, steps: Int, dataCost: Long): GameState {
+    val price = engine.upgradeCost(s, app, steps)
+    val saved = if (dataCost > 0) price / 10.toBigInteger() else java.math.BigInteger.ZERO
+    if (s.wallet < price - saved || s.account.credits < dataCost) return s
+    // The rebate exists only inside this simulated shop transaction. It never enters earned P.
+    val (bought, count) = engine.upgradeMany(s.copy(wallet = s.wallet + saved), app, steps)
+    check(count == steps && bought.wallet == s.wallet - price + saved)
+    return if (dataCost > 0) bought.withAccount { a ->
+        a.copy(credits = a.credits - dataCost, creditsSpent = a.creditsSpent + dataCost)
+    } else bought
 }
 
 /** A purchase-price-only prototype using the normal upgrade operation for the ranks. */
@@ -159,16 +173,7 @@ fun upgradeQuotePurchaseAudit(output: File, seeds: Int) {
                     else -> "tested"
                 }
                 val purchase: (GameState, Boolean) -> GameState = { state, discounted ->
-                    val price = engine.upgradeCost(state, app, steps)
-                    val saved = if (discounted) price / 10.toBigInteger() else java.math.BigInteger.ZERO
-                    if (state.wallet < price - saved) state else {
-                        // This rebate is confined to the simulated shop transaction and never enters run P.
-                        val (bought, count) = engine.upgradeMany(state.copy(wallet = state.wallet + saved), app, steps)
-                        check(count == steps && bought.wallet == state.wallet - price + saved)
-                        if (discounted) bought.withAccount { a ->
-                            a.copy(credits = a.credits - cost, creditsSpent = a.creditsSpent + cost)
-                        } else bought
-                    }
+                    prototypeUpgradePurchase(engine, state, app, steps, if (discounted) cost else 0)
                 }
                 val before = if (status == "tested") replayPurchase(engine, s, point.stamp) { purchase(it, false) } else null
                 val after = if (status == "tested") replayPurchase(engine, s, point.stamp) { purchase(it, true) } else null
