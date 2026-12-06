@@ -871,7 +871,11 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("data", a.credits)
             put("vouchers", a.starVouchers)
             putJsonArray("packs") { offers.packs.forEach { p -> add(buildJsonObject { put("id", p.id); put("data", p.data); put("gets", packGets(s, p)); put("won", p.won) }) } }
-            put("firstData", firstData(s)); put("firstBonusCap", offers.firstBonusCap); put("baseWon", offers.baseWonPerData)
+            put("firstData", firstData(s))
+            put("firstTopUpMultiplier", FIRST_TOP_UP_MULTIPLIER)
+            // The legacy banner shows the largest bonus available in the catalog.
+            put("firstBonusCap", offers.packs.maxOf { offers.dataReceived(it, first = true) - it.data })
+            put("baseWon", offers.baseWonPerData)
             put("starterProductId", offers.starterProductId)
             put("rookieProductId", offers.rookieProductId)
             putJsonObject("passProductIds") {

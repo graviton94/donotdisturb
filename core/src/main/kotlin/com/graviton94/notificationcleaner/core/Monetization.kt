@@ -49,6 +49,7 @@ data class AttendReward(val data: Long, val tickets: Map<CreditItem, Int> = empt
 data class DataPack(val id: String, val data: Long, val won: Int)
 
 const val PASS_DAYS = 30
+const val FIRST_TOP_UP_MULTIPLIER = 2
 
 data class PassValue(
     val wonPrice: Int,
@@ -67,7 +68,6 @@ data class CommerceOffers(
         DataPack("data_100", 100, 2_200), DataPack("data_540", 540, 5_900), DataPack("data_1200", 1_200, 12_000),
         DataPack("data_3700", 3_700, 33_000), DataPack("data_8600", 8_600, 69_000), DataPack("data_16800", 16_800, 119_000),
     ),
-    val firstBonusCap: Long = 1_200,
     val starterWon: Int = 2_500,
     val starterData: Long = 500,
     val starterMs: Long = 48 * 3_600_000L,
@@ -101,7 +101,7 @@ data class CommerceOffers(
     )
 
     fun dataReceived(pack: DataPack, first: Boolean): Long =
-        pack.data + if (first) minOf(pack.data, firstBonusCap) else 0
+        if (first) pack.data * FIRST_TOP_UP_MULTIPLIER else pack.data
 
     fun voucherValue(rules: RuleSet): Long = Catalog.apps.first { it.tier == 5 }.let {
         rules.premiumCost(it, 1) + rules.premiumCost(it, 2)
