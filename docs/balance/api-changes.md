@@ -871,3 +871,23 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 - 장면 배열 `miruScenes`의 요소는 기존 `key`, `id`, `tier`와 선택 `detail`·`art`·`mergeInto`를 유지한다. 저장은 `miruSceneHistory`, 복장 슬롯은 `cosmeticLoadout.miru_outfit`, 복장 ID는 `miru_outfit_*`로 읽는다. 구 응답·세이브는 경계에서 변환한다. 혼용 기간 클라우드 저장은 구 이름으로 투영하고 새 앱의 로컬 저장은 새 이름을 쓴다.
 - 예시 `{"miruScenes":[{"key":"miru_unlock_deck","id":"miru_unlock_deck","tier":"sd","art":"g07"}],"cosmeticLoadout":{"miru_outfit":"miru_outfit_raincoat"}}`
 - `window.Game.requestMiruReminder(id, kind)` 이후 `window.onMiruReminder(id, result)`로 호출을 일치시킨다. 종류는 `energy`, `gift`, `return`이며 결과는 `granted`, `denied`, `unavailable`이다. `miruReminderOptions()` JSON은 `permitted`와 각 종류 불리언을 반환한다. 알림에서 열 때 `takeMiruReminderDestination()`이 그 종류를 한 번 반환한다.
+
+## 두 수 연쇄 힌트
+
+`snapshot()`과 행동 응답의 `state`에 선택 필드 `chainSetup`을 추가했다. 예시는 스와이프 8회가 끝난 판에서, 21·24번 알림 사이의 23번 줄을 먼저 밀면 22번 줄이 연쇄를 여는 경우다.
+
+```json
+{
+  "swipes": 8,
+  "chainSetup": {
+    "atSwipe": 8,
+    "firstId": 23,
+    "nextId": 22,
+    "matchIds": [21, 24]
+  }
+}
+```
+
+- `atSwipe`는 제안이 속한 회차의 스와이프 횟수다. 세 ID 필드는 모두 `rows[].id`와 같은 행 식별자이며 `matchIds`는 위·아래 순이다.
+- 제안에는 현재 판에 있는 네 줄만 쓴다. 첫 수 후 랜덤 보충과 무관하게, 다른 행동 없이 `nextId`를 밀면 `matchIds`가 합쳐져 물리 폭발이 한 번 이상 난다. 보충으로 이어지는 추가 폭발이나 점수량은 확정하지 않는다. 즉시 합칠 수 있는 줄이 있거나, 남은 일반 밀기가 두 번 미만이거나, 일일 도전이면 필드가 없다.
+- 화면 연결 제안. 온보딩을 마친 뒤 무폭발 두 번이면 한 구간에 한 번만 `firstId`를 강조한다. 첫 수를 그대로 밀었다면 성공 응답에서 `nextId`와 `matchIds`가 연속된 세 줄인지 검사한다. 두 번째 수는 플레이어가 고르게 둔다. 다른 줄을 밀거나, 화면이 바뀌거나, 회차·덱·판이 바뀌면 저장한 강조를 지운다. 안내는 세이브에 기록하지 않는다. 기존 `hint().id` 계약은 그대로 쓴다.

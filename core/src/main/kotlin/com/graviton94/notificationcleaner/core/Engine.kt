@@ -33,7 +33,10 @@ data class Row(
     val alert: Alert? = null,
 ) {
     val merges: Boolean get() = kind == RowKind.App || kind == RowKind.Wild
+    internal fun expiresOn(swipe: Int): Boolean = kind == RowKind.Event && expireAt in 1..swipe
 }
+
+data class ChainSetup(val firstId: Long, val nextId: Long, val matchIds: List<Long>)
 
 /** What survives a factory reset: backup files and what they bought. */
 @Serializable
@@ -1522,7 +1525,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     private fun refill(state: GameState, now: Long, beats: MutableList<Beat>): GameState {
         val rng = Rng(state.rng)
         val n = state.swipes
-        val surviving = state.rows.filterNot { it.kind == RowKind.Event && it.expireAt in 1..n }
+        val surviving = state.rows.filterNot { it.expiresOn(n) }
         val rows = quietRows(state, surviving).toMutableList()
         var id = state.nextId
         val pattern = state.pattern.toMutableList()
@@ -1701,6 +1704,36 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun tutorialTarget(s: GameState, now: Long): Long? =
         mergeTargets(s).lastOrNull()?.id ?: bestTarget(s, now)
+
+    /** Find a physical burst on the second swipe using only rows already on the board. */
+    fun chainSetup(s: GameState): ChainSetup? {
+        if (!rules.fallingChains || s.challengeBoard || s.rows.size < 4 || mergeTargets(s).isNotEmpty()) return null
+        val guideLeft = if (guideSwipe(s)) rules.firstRunFreeSwipes - s.swipes else 0
+        if (s.energy.toLong() + s.freeSwipes + guideLeft < 2) return null
+
+        // A level-up may auto-equip Maps, making extra contacts legal during board repair.
+        val repairDeck = if ("maps" in s.appLevels && !on(s, "maps")) s.copy(active = s.active + "maps") else s
+        fun hasContact(rows: List<Row>) = (1 until rows.size).any { canMerge(repairDeck, rows[it - 1], rows[it]) }
+        fun canGuide(row: Row) = row.kind == RowKind.App || row.kind == RowKind.Spam
+        if (hasContact(s.rows)) return null
+
+        for (i in s.rows.size - 4 downTo 0) {
+            val upper = s.rows[i]
+            val lower = s.rows[i + 3]
+            if (!canMerge(s, upper, lower) || upper.count + lower.count < rules.threshold) continue
+            val middle = s.rows.subList(i + 1, i + 3)
+            if (!middle.all(::canGuide)) continue
+            for (first in middle.asReversed()) {
+                val survivors = s.rows.filterNot { it.id == first.id }
+                // Repair can run before or after scheduled events expire. With no contact
+                // in either state it cannot move our rows, and refill only prepends rows.
+                if (hasContact(survivors) || hasContact(survivors.filterNot { it.expiresOn(s.swipes + 1) })) continue
+                val next = middle.first { it.id != first.id }
+                return ChainSetup(first.id, next.id, listOf(upper.id, lower.id))
+            }
+        }
+        return null
+    }
 
     /**
      * Reference "good player" for simulators: tries every row and keeps the best immediate result

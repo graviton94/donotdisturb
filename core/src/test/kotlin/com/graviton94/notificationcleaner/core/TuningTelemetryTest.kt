@@ -83,14 +83,15 @@ class TuningTelemetryTest {
         assertNull(played["telemetryEvent"])
     }
 
-    @Test fun documentedEventSchemaKeepsAllTwentyFieldsAndOmitsPaymentProof() {
+    @Test fun documentedEventSchemaCoversReminderAndOmitsPaymentProof() {
         val manifest = parse(File("../docs/balance/telemetry-events.json").readText())
         val events = manifest.getValue("events").jsonObject
-        assertEquals(20, events.size)
+        assertEquals(24, events.size)
+        assertTrue(events.keys.containsAll(setOf("ct_miru_reminder", "ct_miru_notice_choice", "ct_miru_battery_help", "ct_miru_foreground")))
         for ((name, value) in events) {
             val item = value.jsonObject
             assertEquals(item.getValue("fields").jsonObject.keys, item.getValue("schema").jsonObject.keys, name)
-            assertEquals(name != "purchase_granted", item.fact("commonFields").boolean, name)
+            assertEquals(name != "purchase_granted" && name != "ct_miru_reminder", item.fact("commonFields").boolean, name)
             assertFalse(item.getValue("schema").jsonObject.keys.any { it in setOf("token", "receipt", "uid", "email") })
         }
     }

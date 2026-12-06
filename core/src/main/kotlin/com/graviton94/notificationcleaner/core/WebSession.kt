@@ -1525,6 +1525,14 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             }
         }
         putJsonArray("rows") { s.rows.forEach { add(row(it)) } }
+        if (home == null && s.swipes > 0) engine.chainSetup(s)?.let { setup ->
+            putJsonObject("chainSetup") {
+                put("atSwipe", s.swipes)
+                put("firstId", setup.firstId)
+                put("nextId", setup.nextId)
+                putJsonArray("matchIds") { setup.matchIds.forEach { add(JsonPrimitive(it)) } }
+            }
+        }
         putJsonArray("deckApps") {
             s.active.forEach { id ->
                 add(buildJsonObject {
