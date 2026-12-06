@@ -6,6 +6,8 @@
 
 엔진: `core/.../Monetization.kt` (`Account`, `Shop`, `AdSlot`, `CreditItem`, `SpeedPass`, `AttendReward`), 수치는 `RuleSet` Monetization 묶음. 시뮬: `gradle -p tools/economy-sim run --args="money 84 2 all"` (프로필 5종 병렬, `SIM_RULES="키=값"`으로 수치 덮어쓰기, `ablate`로 광고 지면 하나씩).
 
+울트라 데이터와 소모품의 반복 사용 가치는 [반복 소비 설계 §1–4](17-repeat-spend.md)에 있다.
+
 ## 1. 핵심 재화 4종
 
 | 재화 | 성격 | 얻는 곳 | 쓰는 곳 |
