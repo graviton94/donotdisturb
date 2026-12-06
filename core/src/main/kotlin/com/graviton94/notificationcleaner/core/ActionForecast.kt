@@ -28,6 +28,26 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
         return appGain to deckGain
     }
 
+    /** Minimize estimated time to a purchase, including the P spent on the suggested rank. */
+    fun upgradeToward(gap: BigInteger): NextAction? {
+        var best: NextAction? = null
+        var bestRemaining = gap
+        var bestRate = power
+        for (id in state.active) {
+            val upgraded = engine.upgrade(state, id)
+            if (upgraded === state) continue
+            val cost = state.wallet - upgraded.wallet
+            val rate = deckPower(upgraded)
+            val remaining = gap + cost
+            if (rate > power && remaining * bestRate < bestRemaining * rate) {
+                best = NextAction("upgrade", id, cost, rate - power, "shorter_to_goal")
+                bestRemaining = remaining
+                bestRate = rate
+            }
+        }
+        return best
+    }
+
     fun spending(): List<NextAction> {
         if (state.wallet.signum() <= 0) return emptyList()
         val candidates = mutableListOf<NextAction>()

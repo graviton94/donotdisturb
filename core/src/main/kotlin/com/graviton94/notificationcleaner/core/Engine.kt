@@ -172,6 +172,7 @@ data class GameState(
     val lastActiveSwipeAt: Long = -1,
     val prestigeRhythm: PrestigeRhythm = PrestigeRhythm(),
     val lastAnsweredCallId: Long = -1,
+    val batteryGoalApp: String? = null,
     @kotlinx.serialization.Transient val challengeBoard: Boolean = false,
 ) {
     fun assist(a: Assist): Int = assists[a] ?: 0
@@ -1506,8 +1507,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         } else ZERO to ZERO
         next = fillDeck(next)
         next = refill(next, now, beats)
-        if (!preview && usesBattery && state.energy > 0 && next.energy == 0 && next.account.firstBatteryDepletedAtMs == null) {
-            next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
+        if (usesBattery && state.energy > 0 && next.energy == 0) {
+            if (next.batteryGoalApp == null) {
+                val goal = openShopApps(state).minByOrNull { appPrice(state, it.id) }
+                if (goal != null) next = next.copy(batteryGoalApp = goal.id)
+            }
+            if (next.account.firstBatteryDepletedAtMs == null)
+                next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
         }
         return SwipeOutcome(next, beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second)
@@ -1817,6 +1823,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun canBuy(s: GameState, appId: String): Boolean =
         appId !in s.appLevels && unlocked(s, appId) && s.wallet >= appPrice(s, appId)
 
+    internal fun isOpenShopApp(s: GameState, appId: String): Boolean =
+        appId !in s.appLevels && Catalog.hasApp(appId) && unlocked(s, appId)
+
+    internal fun openShopApps(s: GameState): List<AppDef> =
+        Catalog.forRules(rules).filter { isOpenShopApp(s, it.id) }
+
     /** A bought app fills free slots. An opted-in purchase may also replace a weaker app. */
     fun buy(s: GameState, appId: String, equip: Boolean = false): GameState {
         val equipped = purchaseQuote(s, appId, equip)
@@ -1829,7 +1841,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (!Catalog.hasApp(appId) || !canBuy(s, appId)) return s
         val start = if (on(s, "store")) 2 else 1
         val bought = s.copy(wallet = s.wallet - appPrice(s, appId), appLevels = s.appLevels + (appId to start),
-            saleNext = false, boostNext = on(s, "travel") || s.boostNext).rememberCollection()
+            saleNext = false, boostNext = on(s, "travel") || s.boostNext,
+            batteryGoalApp = s.batteryGoalApp?.takeUnless { it == appId }).rememberCollection()
         val active = when {
             s.active.size < maxSlots(s) -> s.active + appId
             equip -> {

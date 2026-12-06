@@ -891,3 +891,39 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 - `atSwipe`는 제안이 속한 회차의 스와이프 횟수다. 세 ID 필드는 모두 `rows[].id`와 같은 행 식별자이며 `matchIds`는 위·아래 순이다.
 - 제안에는 현재 판에 있는 네 줄만 쓴다. 첫 수 후 랜덤 보충과 무관하게, 다른 행동 없이 `nextId`를 밀면 `matchIds`가 합쳐져 물리 폭발이 한 번 이상 난다. 보충으로 이어지는 추가 폭발이나 점수량은 확정하지 않는다. 즉시 합칠 수 있는 줄이 있거나, 남은 일반 밀기가 두 번 미만이거나, 일일 도전이면 필드가 없다.
 - 화면 연결 제안. 온보딩을 마친 뒤 무폭발 두 번이면 한 구간에 한 번만 `firstId`를 강조한다. 첫 수를 그대로 밀었다면 성공 응답에서 `nextId`와 `matchIds`가 연속된 세 줄인지 검사한다. 두 번째 수는 플레이어가 고르게 둔다. 다른 줄을 밀거나, 화면이 바뀌거나, 회차·덱·판이 바뀌면 저장한 강조를 지운다. 안내는 세이브에 기록하지 않는다. 기존 `hint().id` 계약은 그대로 쓴다.
+
+## 방전 뒤 구매 목표 복귀
+
+본편에서 마지막 배터리를 실제로 쓰면 그 밀기 직전에 상점 첫 줄로 보였던 열린 앱을 회차 목표로 저장한다. 목표를 이미 저장했다면 그대로 이어간다. 가이드·보너스·피버의 무료 밀기와 일일 도전은 방전으로 세지 않는다. 저장에는 선택 필드 `state.batteryGoalApp` 하나만 들어간다. 옛 저장에는 기본값이 적용되고, 해당 앱을 구매하거나 본편을 초기화·동기화하면 지워진다.
+
+`snapshot().batteryRecovery.goal`과 행동 응답 `state.batteryRecovery.goal`에 같은 형식이 온다. `offline()`의 `state`에도 들어가며, 정산·충전이 적용된 지갑을 기준으로 계산한다. 짧게 돌아와 오프라인 정산을 호출하지 않았다면 전경 스냅샷으로 읽는다.
+
+```json
+{
+  "goal": {
+    "appId": "flash",
+    "canBuy": true,
+    "priceP": "90",
+    "pricePShort": "90",
+    "remainingP": "0",
+    "remainingPShort": "0",
+    "progressPermille": 1000,
+    "nextAction": {
+      "kind": "buy",
+      "id": "flash",
+      "reason": "goal_ready",
+      "costP": "90",
+      "costPShort": "90",
+      "gainPerMin": "0",
+      "gainPerMinShort": "0",
+      "gainPerMinPermille": 0,
+      "gainPct": 0.0
+    }
+  }
+}
+```
+
+- P는 정확한 십진 문자열이고 표시에는 `Short`를 쓴다. 진행도는 0~1,000이다. 구매 가능 여부는 `canBuy`를 쓴다. 예시의 가격은 형식 설명용이다.
+- `nextAction`은 구매 가능 시 `buy`, 수령할 P가 있으면 `claim`/ `claimAll`, 지급 속도 추정상 목표에 더 빨리 도달하는 장착 앱 한 단계가 있으면 `upgrade`, 밀 수 있으면 `play`/ `board`다. 표시할 행동이 없는 방전 상태에서는 기존 충전 시간만 보여 준다. 코어는 행동을 대신 실행하지 않는다. `gainPerMin`은 강화에서만 추정하며, 구매·수령·밀기의 0은 미산정이다.
+- 화면과 호스트 연결 요청. 방전 카드에서 목표 앱을 직접 고르면 `api('setBatteryGoal', {app: 'flash'})`, 기억을 취소하려면 `{app: null}`로 제안한다. 호스트는 `WebSession.setBatteryGoal(appId, now)`로 전달하고 성공 응답은 기존 저장 호출로 확정한다. 웹 개발 서버도 같은 이름으로 전달하면 된다. 응답은 `{ok, state}`이며 실패에는 `reason`이 추가된다. `challenge_active`, `can_swipe`, `unavailable_app`은 각각 도전 중·밀 수 있음·없는/잠긴/이미 산 앱이다. 취소는 도전을 제외한 본편에서 언제든 가능하다.
+- 돌아오면 저장한 앱을 상점의 대상 줄로 연결한다. 한 복귀에 한 번만 안내하고, 목표가 없으면 현재 상점 목표를 사용한다. 푸시 권한이나 발송은 이 흐름과 별개다.

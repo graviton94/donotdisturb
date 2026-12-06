@@ -39,7 +39,14 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     var state: GameState = installed(GrowthProgress.begin(engine.restoreBoard(state ?: engine.newGame(now, now)), now).rememberCollection().migrateRewardClaims(now).expireRewardClaims(now), now)
         private set
 
-    init { this.state = miru.initialize(this.state, now) }
+    init {
+        val initial = this.state
+        this.state = miru.initialize(
+            if (initial.batteryGoalApp?.let { !engine.isOpenShopApp(initial, it) } == true)
+                initial.copy(batteryGoalApp = null) else initial,
+            now,
+        )
+    }
 
     // The Android host applies cached tuning before the first board is shown.
     private fun lockOpeningPrice() {
@@ -207,6 +214,23 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
 
     /** A suggested row for the manual-play tutorial. */
     fun hint(now: Long): String = buildJsonObject { put("id", engine.tutorialTarget(tick(now), now)) }.toString()
+
+    fun setBatteryGoal(appId: String?, now: Long): String {
+        val before = tick(now)
+        val reason = when {
+            home != null -> "challenge_active"
+            appId == null -> null
+            engine.canSwipe(before, now) -> "can_swipe"
+            !engine.isOpenShopApp(before, appId) -> "unavailable_app"
+            else -> null
+        }
+        if (reason == null && before.batteryGoalApp != appId) state = before.copy(batteryGoalApp = appId)
+        return buildJsonObject {
+            put("ok", reason == null)
+            reason?.let { put("reason", it) }
+            put("state", snap(state, now))
+        }.toString()
+    }
 
     /** Away time → offline pay (the host measures the time with [AwayClock]). */
     val offlineMinimumMs: Long get() = mainEngine.tuning.offlineMinimumMs
@@ -644,9 +668,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }.toString()
     }
 
-    private fun actions(s: GameState, now: Long, filesNow: BigInteger, offers: List<ClaimOffer>, gbNow: BigInteger): List<JsonObject> {
+    private fun actions(s: GameState, now: Long, filesNow: BigInteger, offers: List<ClaimOffer>, gbNow: BigInteger,
+        current: ActionForecast): List<JsonObject> {
         if (home != null) return emptyList()
-        val current = ActionForecast(engine, s)
         val actions = buildList {
             if (s.feverGaugeBp >= 10_000 && !engine.feverActive(s, now)) {
                 val gain = current.power * BigInteger.valueOf(engine.feverMultiplier(s) - 1_000L) / BigInteger.valueOf(1_000)
@@ -659,17 +683,39 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             if (offers.any { it.grant != null }) add(NextAction("claim", "claimAll", reason = "rewards_ready"))
             if (size < 3) addAll(current.spending().take(3 - size))
         }
-        return actions.map { a ->
-            val gain = if (a.gain.signum() <= 0 || current.power.signum() == 0) 0 else
-                (a.gain * BigInteger.valueOf(1_000) / current.power).min(BigInteger.valueOf(Int.MAX_VALUE.toLong())).toInt()
-            buildJsonObject {
-                put("kind", a.kind); put("id", a.id); put("reason", a.reason)
-                if (a.count > 1) put("n", a.count)
-                amount("costP", a.cost)
-                amount("gainPerMin", a.gain)
-                put("gainPerMinPermille", gain)
-                put("gainPct", gain / 10.0)
-            }
+        return actions.map { it.json(current) }
+    }
+
+    private fun NextAction.json(current: ActionForecast) = buildJsonObject {
+        val permille = if (gain.signum() <= 0 || current.power.signum() == 0) 0 else
+            (gain * BigInteger.valueOf(1_000) / current.power).min(BigInteger.valueOf(Int.MAX_VALUE.toLong())).toInt()
+        put("kind", kind); put("id", id); put("reason", reason)
+        if (count > 1) put("n", count)
+        amount("costP", cost)
+        amount("gainPerMin", gain)
+        put("gainPerMinPermille", permille)
+        put("gainPct", permille / 10.0)
+    }
+
+    private fun batteryGoal(s: GameState, now: Long, offers: List<ClaimOffer>, current: ActionForecast): JsonObject? {
+        val id = s.batteryGoalApp?.takeIf { engine.isOpenShopApp(s, it) } ?: return null
+        val price = engine.appPrice(s, id)
+        val remaining = (price - s.wallet).max(BigInteger.ZERO)
+        val canBuy = engine.canBuy(s, id)
+        val action = when {
+            canBuy -> NextAction("buy", id, price, reason = "goal_ready")
+            offers.any { it.grant != null && it.reward.getValue("p").jsonPrimitive.content != "0" } ->
+                NextAction("claim", "claimAll", reason = "goal_reward")
+            else -> current.upgradeToward(remaining)
+                ?: if (engine.canSwipe(s, now)) NextAction("play", "board", reason = "goal_save") else null
+        }
+        return buildJsonObject {
+            put("appId", id)
+            put("canBuy", canBuy)
+            amount("priceP", price)
+            amount("remainingP", remaining)
+            put("progressPermille", if (canBuy) 1_000 else GrowthProgress.progressPermille(s.wallet, price))
+            action?.let { put("nextAction", it.json(current)) }
         }
     }
 
@@ -1384,8 +1430,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val gbNow = if (home == null) engine.cloudGbExact(s, now) else BigInteger.ZERO
         put("telemetry", ProgressPresentation.telemetry(engine, s, now, gbNow))
         val offers = inbox(s, now, includeActions = true)
+        val current = ActionForecast(engine, s)
         put("claimables", JsonArray(offers.map { it.json() }))
-        put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow)))
+        put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current)))
         OpeningRewards.nextAt(s, now, engine.rules)?.let { put("openingRewardNextAt", it) }
         put("openingUpgradeScalePermille", main.openingUpgradeScalePermille ?: 1_000)
         putJsonObject("cosmeticReveal") {
@@ -1502,6 +1549,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("nextCellAtMs", battery.nextCellAtMs?.let(::JsonPrimitive) ?: JsonNull)
             put("fullAtMs", battery.fullAtMs?.let(::JsonPrimitive) ?: JsonNull)
             put("canSwipeNow", battery.canSwipeNow)
+            batteryGoal(s, now, offers, current)?.let { put("goal", it) }
         }
         activeSpeedPass(main, now)?.let { put("activeSpeedPass", it) }
         put("now", now)
@@ -1543,7 +1591,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             }
         }
         putJsonArray("shopApps") {
-            Catalog.forRules(engine.rules).filter { it.id !in s.appLevels && engine.unlocked(s, it.id) }
+            engine.openShopApps(s)
                 .sortedBy { engine.appPrice(s, it.id) }.take(6).forEach { a ->
                     add(buildJsonObject {
                         put("id", a.id); put("name", a.name); put("tier", a.tier)
