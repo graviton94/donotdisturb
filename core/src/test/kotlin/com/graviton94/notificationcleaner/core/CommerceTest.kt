@@ -45,6 +45,28 @@ class CommerceTest {
             bm.getValue("passProductIds").jsonObject.mapValues { it.value.jsonPrimitive.content })
     }
 
+    @Test fun bundlesAndSubscriptionsLeaveTheSharedFirstTopUpAvailable() {
+        for ((pass, firstDayData) in mapOf("month" to 360L, "Turbo" to 360L, "Ultra" to 560L)) {
+            val w = session()
+            w.buyStarter("starter", now)
+            assertEquals(500L, w.state.account.credits)
+            w.buyRookie("rookie", now)
+            w.claimRookie(now)
+            assertEquals(850L, w.state.account.credits)
+            w.buyPass(pass, "pass", now)
+            val granted = 850L + firstDayData
+            assertEquals(granted, w.state.account.credits)
+
+            val restored = WebSession(engine, SaveCodec.decode(w.save()), now)
+            assertTrue(Json.parseToJsonElement(restored.bm(now)).jsonObject.getValue("firstData").jsonPrimitive.boolean)
+            restored.buyData("data_540", "top-up", now)
+            assertEquals(granted + 1080L, restored.state.account.credits)
+            assertFalse(Json.parseToJsonElement(restored.bm(now)).jsonObject.getValue("firstData").jsonPrimitive.boolean)
+            restored.buyData("data_1200", "another-top-up", now)
+            assertEquals(granted + 1080L + 1200L, restored.state.account.credits)
+        }
+    }
+
     @Test fun passValueShowsCashAndTimeSeparatelyAtTheRegisteredPrices() {
         val bm = Json.parseToJsonElement(session().bm(now)).jsonObject
         val passes = bm.getValue("passValues").jsonObject
