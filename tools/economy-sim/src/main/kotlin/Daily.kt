@@ -199,6 +199,10 @@ interface DailyAudit {
     fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int)
     fun latePrestigeChoice(action: String, state: GameState, day: Double, activeMin: Double) = Unit
     fun endDay(day: Int, state: GameState)
+    fun shopSpend(before: GameState, after: GameState) = Unit
+    fun ticketUsed(item: CreditItem) = Unit
+    fun voucherUsed() = Unit
+    fun starBought(cost: Long) = Unit
     fun dayEconomy(day: Int, state: GameState, timeline: Timeline) = Unit
 }
 
@@ -419,7 +423,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                         audit?.adAward(AdSlot.BestDouble, credited)
                     } ?: ads.refund()
                 }
-                if (s.energy == 0) shop.useTicket(s, CreditItem.Battery, t)?.let { s = it }
+                if (s.energy == 0) shop.useTicket(s, CreditItem.Battery, t)?.let { audit?.ticketUsed(CreditItem.Battery); s = it }
                 val takeBatteryAd = !scheduledAds || payer != Payer.Ads || session == plan.sessions - 1
                 if (takeBatteryAd && AdSlot.Battery in slots && s.energy == 0 && !engine.feverActive(s, t) &&
                     shop.adsLeft(s, AdSlot.Battery, t) > 0 && ads.take(t)) {
@@ -442,6 +446,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 }
                 tl.activeP += o.walletPaid
                 val (spent, bought) = spend(s, deckPolicy)
+                if (spent !== s) audit?.shopSpend(s, spent)
                 s = spent
                 if (screenOnly) {
                     val upgrades = bought.count { it == "강화" }
@@ -530,7 +535,9 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 tl.syncDays += dayOf(t)
                 everSyncs++
                 CloudItem.entries.filter { it.minSyncs == everSyncs && engine.cloudVisible(it) }.forEach { note("클라우드 ${it.label}") }
-                s = refreshDeck(spendBackup(spendCloud(s)))
+                val stocked = spendBackup(spendCloud(s))
+                audit?.shopSpend(s, stocked)
+                s = refreshDeck(stocked)
                 stallSessions = 0
                 sinceReset = 0
                 bestResetSlope = 0.0
@@ -552,7 +559,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 if (nearLastApp) audit?.latePrestigeChoice("reset", s, dayOf(t), tl.activeMin)
                 if (traceResets && seed == traceSeed) println("  초기화 d${"%.1f".format(dayOf(t))} Lv${s.level} P${s.runEarned.toString().length}자리 +$offer 파일 평생 ${s.backup.lifetime + offer} 가치Lv${s.backup.lv(com.graviton94.notificationcleaner.core.BackupItem.Value)} 유효초기화 ${s.backup.resets} 덱 ${s.active.size} 최고티어 ${s.appLevels.keys.maxOf { com.graviton94.notificationcleaner.core.Catalog.app(it).tier }} 정체 $stallSessions")
                 tl.lastResetLevel = s.level
-                s = shop.useTicket(s, CreditItem.BackupBoost, t) ?: if (payer.monthlyData > 0) shop.buyItem(s, CreditItem.BackupBoost, t) ?: s else s
+                s = shop.useTicket(s, CreditItem.BackupBoost, t)?.also { audit?.ticketUsed(CreditItem.BackupBoost) } ?: if (payer.monthlyData > 0) shop.buyItem(s, CreditItem.BackupBoost, t) ?: s else s
                 val reset = (if (screenOnly) meta.reset(s, t) else engine.factoryReset(s, t))!!
                 audit?.prestige("reset", s, reset, t, gain, stallSessions, sinceReset)
                 s = reset
@@ -565,7 +572,9 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 if (s.backup.cloud.syncs == 0 && s.backup.resets == engine.rules.secondEventSlotResets) {
                     note("백업 두 번째 이벤트 슬롯 +1")
                 }
-                s = refreshDeck(spendBackup(spendCloud(s)))
+                val stocked = spendBackup(spendCloud(s))
+                audit?.shopSpend(s, stocked)
+                s = refreshDeck(stocked)
                 stallSessions = 0
                 sinceReset = 0
                 bestResetSlope = 0.0
@@ -638,8 +647,8 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
     if (payer.pass && session == 2 && !shop.boostActive(s, t)) ad(AdSlot.Boost)
     if (payer.pass && session == 1) { ad(AdSlot.CreditBox); ad(AdSlot.FreeUpgrade) }
     // Attendance tickets.
-    if (!shop.boostActive(s, t)) shop.useTicket(s, CreditItem.Boost, t)?.let { s = it }
-    while (true) s = shop.useTicket(s, CreditItem.Warp, t) ?: break
+    if (!shop.boostActive(s, t)) shop.useTicket(s, CreditItem.Boost, t)?.also { audit?.ticketUsed(CreditItem.Boost) }?.let { s = it }
+    while (true) s = shop.useTicket(s, CreditItem.Warp, t)?.also { audit?.ticketUsed(CreditItem.Warp) } ?: break
     // Spenders: boost every session, then up to a quarter of the daily warp cap each session, stars with the rest.
     if (payer.monthlyData > 0) {
         if (!shop.boostActive(s, t)) shop.buyItem(s, CreditItem.Boost, t)?.let { s = it }
@@ -650,16 +659,19 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
         repeat((hours + session) / 4) { shop.buyItem(s, CreditItem.Overclock, t)?.let { s = it } }
         if (session == 0) shop.buyItem(s, CreditItem.Warp, t)?.let { s = it }
     }
-    while (true) s = shop.useTicket(s, CreditItem.Overclock, t) ?: break
+    while (true) s = shop.useTicket(s, CreditItem.Overclock, t)?.also { audit?.ticketUsed(CreditItem.Overclock) } ?: break
     // Star vouchers go to the deck's best app first.
     while (s.account.starVouchers > 0) {
         val id = s.active.filter { s.account.stars(it) < engine.rules.voucherMaxStars && shop.premiumOpen(s, it) }.maxByOrNull { Catalog.app(it).tier } ?: break
         s = shop.useStarVoucher(s, id) ?: break
+        audit?.voucherUsed()
     }
     // Premium: the next star of the deck's best app, as soon as it is affordable.
     while (true) {
         val id = s.active.filter { shop.premiumOpen(s, it) }.maxByOrNull { Catalog.app(it).tier * 10 - s.account.stars(it) } ?: break
-        s = shop.upgradePremium(s, id) ?: break
+        val upgraded = shop.upgradePremium(s, id) ?: break
+        audit?.starBought(s.account.credits - upgraded.account.credits)
+        s = upgraded
     }
     return s
 }
