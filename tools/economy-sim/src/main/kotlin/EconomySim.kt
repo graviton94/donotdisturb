@@ -6,7 +6,9 @@ import com.graviton94.notificationcleaner.core.CloudItem
 import com.graviton94.notificationcleaner.core.Engine
 import com.graviton94.notificationcleaner.core.EventCard
 import com.graviton94.notificationcleaner.core.GameState
+import com.graviton94.notificationcleaner.core.RuleSet
 import com.graviton94.notificationcleaner.core.account
+import com.graviton94.notificationcleaner.core.premiumCost
 import java.math.BigInteger
 import java.math.BigInteger.ZERO
 
@@ -252,6 +254,16 @@ fun main(args: Array<String>) {
     if (args.firstOrNull() == "upgrade-quote-census") return upgradeQuoteCensus(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 8)
     if (args.firstOrNull() == "upgrade-quote-purchase") return upgradeQuotePurchaseAudit(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 3)
     if (args.firstOrNull() == "warp-purchase") return warpPurchaseAudit(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 8)
+    if (args.firstOrNull() == "data-content-inventory") {
+        val rules = RuleSet.live()
+        val stars = 1..rules.premiumMaxStars
+        csv(java.io.File(args[1]), listOf("app", "tier") + stars.map { "star_${it}_data" } +
+            listOf("full_data", "after_two_vouchers_data"), Catalog.forRules(rules).asSequence().map { app ->
+            val prices = stars.map { rules.premiumCost(app, it) }
+            listOf(app.id, app.tier) + prices + listOf(prices.sum(), prices.drop(2).sum())
+        })
+        return
+    }
     if (args.firstOrNull() == "economy-ledger") return economyLedger(java.io.File(args[1]))
     if (args.firstOrNull() == "season-pieces")
         return seasonPieces(java.io.File(args[1]), args[2].toInt(), args[3].toInt())
