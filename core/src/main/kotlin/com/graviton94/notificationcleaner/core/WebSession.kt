@@ -367,12 +367,18 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     }
     fun upgrade(appId: String, now: Long): String = act(now, operation = "upgrade_buy", operationId = appId) { s -> engine.upgrade(s, appId).let { n -> if (n !== s) meta.upgraded(n, 1, now) else n } }
 
-    private fun deckUpgradeRun(s: GameState): String =
+    private fun runKey(s: GameState): String =
         "${s.account.stats[Stat.Resets.name] ?: 0}:${s.account.stats[Stat.Syncs.name] ?: 0}"
 
     fun buyDeckUpgrade(id: String, rank: Int, count: Int, run: String, now: Long): String =
         act(now, operation = "deck_upgrade_buy", operationId = id) {
-            if (run == deckUpgradeRun(it)) DeckUpgrades.buy(engine, it, id, rank, count) else it
+            if (run == runKey(it)) DeckUpgrades.buy(engine, it, id, rank, count) else it
+        }
+
+    fun startRecoveryJob(kind: String, run: String, now: Long): String =
+        act(now, operation = "recovery_job_started", operationId = kind) { s ->
+            val type = RecoveryJobKind.entries.firstOrNull { it.id == kind }
+            if (type == null || run != runKey(s)) s else RecoveryJobs.start(engine, s, type, now) ?: s
         }
 
     fun reset(now: Long, exchange: PrestigeExchangeSelection? = null): String =
@@ -1500,6 +1506,41 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }
     }
 
+    private fun recoveryJob(s: GameState, now: Long): JsonObject? {
+        if (!engine.rules.recoveryJobPilot || home != null || s.challengeBoard) return null
+        val job = s.recoveryJob
+        val offer = if (job == null) RecoveryJobs.offer(engine, s, now) else null
+        if (job == null && offer == null) return null
+        return buildJsonObject {
+            put("run", runKey(s))
+            if (offer != null) {
+                put("status", "offered")
+                put("targetApp", offer.target)
+                put("choices", JsonArray(offer.kinds.map { JsonPrimitive(it.id) }))
+            }
+            if (job != null) {
+                put("status", when {
+                    job.paid != null -> "completed"
+                    RecoveryJobs.goalsMet(job) -> "awaiting_payout"
+                    else -> "active"
+                })
+                put("targetApp", job.targetApp)
+                put("kind", job.kind.id)
+                if (job.kind == RecoveryJobKind.Mixed) {
+                    put("bursts", job.bursts)
+                    put("categories", job.categories.size)
+                } else {
+                    put("feverApps", if (RecoveryJobs.goalsMet(job) || (engine.feverActive(s, now) && job.feverUntil == s.feverUntil))
+                        job.feverApps.size else 0)
+                }
+                job.paid?.let { amount("paidP", it) }
+            }
+            put("requiredBursts", RecoveryJobs.requiredBursts)
+            put("requiredCategories", RecoveryJobs.requiredCategories)
+            put("requiredFeverApps", RecoveryJobs.requiredFeverApps)
+        }
+    }
+
     private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
         val main = home ?: s
         val gbNow = if (home == null) engine.cloudGbExact(s, now) else BigInteger.ZERO
@@ -1509,10 +1550,11 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val protectedApp = if (home == null) current.protectedApp() else null
         val goalAction by lazy { protectedApp?.let { adviseApp(it, s, now, offers, current) } }
         put("claimables", JsonArray(offers.map { it.json() }))
+        recoveryJob(s, now)?.let { put("recoveryJob", it) }
         put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current, protectedApp,
             if (current.deckUpgradePilotOpen) goalAction else null)))
         if (home == null && current.deckUpgradeLines.isNotEmpty()) putJsonObject("deckUpgrades") {
-            put("run", deckUpgradeRun(s))
+            put("run", runKey(s))
             protectedApp?.let { put("goalApp", it) }
             putJsonArray("lines") {
                 for (line in current.deckUpgradeLines) add(buildJsonObject {
@@ -1761,7 +1803,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("end", o.beats.filterIsInstance<Beat.ChainEnd>().lastOrNull()?.reason?.name?.lowercase() ?: "none")
         })
         put("earned", big(o.earned))
-        if (o.reserveAdded.signum() > 0 || o.reserveReleased.signum() > 0) {
+        if (before.recoveryJob?.paid == null && state.recoveryJob?.paid != null) {
+            amount("recoveryPaidP", o.recoveryPaid)
+        }
+        if (o.reserveAdded.signum() > 0 || o.reserveReleased.signum() > 0 || o.recoveryPaid.signum() > 0) {
             amount("walletPaid", o.walletPaid)
             amount("growthReserveAdded", o.reserveAdded)
             amount("growthReserveReleased", o.reserveReleased)

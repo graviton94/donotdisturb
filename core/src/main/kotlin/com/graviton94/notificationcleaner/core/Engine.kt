@@ -174,6 +174,7 @@ data class GameState(
     val lastAnsweredCallId: Long = -1,
     val batteryGoalApp: String? = null,
     val deckUpgrades: DeckUpgradeRanks? = null,
+    val recoveryJob: RecoveryJobProgress? = null,
     @kotlinx.serialization.Transient val challengeBoard: Boolean = false,
     @kotlinx.serialization.Transient val runIncomePilot: RunIncomePilot? = null,
     @kotlinx.serialization.Transient val deckMutationPilot: DeckMutationPilot? = null,
@@ -260,8 +261,9 @@ data class SwipeOutcome(
     val liveEventExtra: BigInteger = ZERO,
     val reserveAdded: BigInteger = ZERO,
     val reserveReleased: BigInteger = ZERO,
+    val recoveryPaid: BigInteger = ZERO,
 ) {
-    val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased
+    val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid
 }
 
 /** SplitMix64. The whole state of the generator is one Long kept in GameState. */
@@ -1582,8 +1584,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             if (next.account.firstBatteryDepletedAtMs == null)
                 next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
         }
-        return SwipeOutcome(MutationTrials.settle(rules, state, next), beats, earned, chain, cleared, fever, capped,
-            if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second)
+        val recovery = if (rules.recoveryJobPilot && next.recoveryJob != null)
+            RecoveryJobs.settle(this, next, beats, fever, rateIncome.min(earned), room - earned) else null
+        val paid = recovery?.paid ?: ZERO
+        return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
+            if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */

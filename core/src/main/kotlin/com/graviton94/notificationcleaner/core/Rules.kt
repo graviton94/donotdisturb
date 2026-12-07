@@ -238,6 +238,7 @@ data class RuleSet(
     val mutationTrialPilot: Boolean = false,
     val prestigeExchangePilot: Boolean = false,
     val deckUpgradePilot: Boolean = false,
+    val recoveryJobPilot: Boolean = false,
     val v3AppSlopePermille: Int = 167,
     val v3BackupAlphaPermille: Int = 450,
     val v3GbAlphaPermille: Int = 450,

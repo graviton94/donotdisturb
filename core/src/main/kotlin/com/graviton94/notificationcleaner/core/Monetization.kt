@@ -198,6 +198,7 @@ data class Account(
     /** First main-board swipe that left the battery empty. */
     val firstBatteryDepletedAtMs: Long? = null,
     val mutationTrial: MutationTrialProgress? = null,
+    val recoveryPaidCycle: Int? = null,
     val prestigeExchange: PrestigeExchangeInventory? = null,
 ) {
     fun stars(appId: String) = premium[appId] ?: 0

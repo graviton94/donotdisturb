@@ -63,3 +63,36 @@ SIM_RULES=deckUpgradePilot=true SIM_DECK_UPGRADE_POLICY=goal \
 ```
 
 [28~60일 세션·환생 추적 원자료](deck-scope-release-data/recovery-trace/) · [직전 84일 결과와 기본값](deck-upgrade-purchase-design.md#7-목표-우선-지출-재생)
+
+## 5. 구현 결과와 판정
+
+기준 브랜치는 `ccr-balance-port`이며 설계 원본은 `4064f3b`의 이 파일 §1–4다. 후기 의뢰 두 종류를 본편 코어와 JVM 개발 서버에 넣었다. 초기화 이후 같은 주기에 반복 지급되지 않도록 계정 저장에 직전 지급 주기를 남긴다. 지급 여유가 0이면 의뢰가 정산을 기다리고, 이후 본편 밀기에서 지급되는 순간에 완료를 기록한다. 일반 밀기 기록과 광고 배수는 일반 P로 계산한다. [화면 계약](api-changes.md#후기-복구-의뢰-파일럿)
+
+터보 시드 4가 56.01일째 Lv91에서 초기화하기 직전의 저장을 공통으로 사용했다. 원래 자동 플레이의 입력을 유지한 의뢰와, 화면에 이미 보이는 접촉 중 목표 기능을 하나 더 터뜨릴 수 있는 줄을 우선한 의뢰를 각각 넣었다. 모든 가지는 같은 시간 동안 진행하고 같은 일반 구매 정책을 사용했다. 이 단기 재생은 오프라인 수령과 광고 없이 본편 밀기·구매·덱 교체를 비교한다.
+
+| 선택 | 15분 후 | 30분 후 | 30분 동안 밀기 / 덱 변경 | 결과 |
+|---|---:|---:|---:|---|
+| 즉시 초기화 후 플레이 | Lv77 | Lv77 | 174 / 19 | 첫 앱은 손전등, 3초 |
+| 일반 플레이를 계속 | Lv91 | Lv91 | 68 / 0 | 목표 앱 구매 0 |
+| 의뢰를 켜고 기존 방식으로 밀기 | Lv91 | Lv91 | 68 / 0 | 38초 완료, 목표 앱 구매 0 |
+| 의뢰의 목표 기능을 우선해 밀기 | Lv91 | Lv91 | 68 / 0 | 38초 완료, 밀기 1회 변경, 목표 앱 구매 0 |
+
+목표 앱은 `secret`(텔레그림)이었고, 어느 가지도 이 앱이나 마지막 앱을 사지 못했다. 실제 의뢰 P는 약 **1.85×10¹⁵**, 같은 15분의 일반 지급은 **7.31×10²⁷ P**였다. 의뢰 보상은 일반 지급의 약 **2.53×10⁻¹³배**다. 시작 당시의 최근 수입을 더 관대한 기준으로 잡아 4분치를 주더라도, 일반 플레이 15분 뒤 다음 레벨까지 남은 P의 **0.00383%**다. 이 판에서 P 보상을 키우는 정도로는 회차 선택의 결과가 바뀌기 어렵다.
+
+**판정은 개발 서버 파일럿 유지다.** 미션 규칙만 추가했을 때 달라진 것은 밀기 68회 중 한 번이었고, 덱 편성이나 열리는 목표는 같다. 다음 후보는 보상으로 **일반 알림 두 줄의 자리를 한 번 교환하는 조작**을 주는 안이다. 직접 만든 접촉은 본편의 연쇄 판정으로 정산한다. 이미 막힌 행에는 기존 방해 규칙을 적용한다. 동일 시간에 실제 물리 연쇄와 선택지가 늘어나는지부터 비교하고, 후반 성장 벽의 크기는 별도 판정한다.
+
+코어 **224건 통과**. JVM HTTP에서 실제 저장의 의뢰 선택, 진행 상태 재실행 복원, 지급 1회, 완료 저장 복원, 초기화 뒤 지난 요청 거부를 확인했다. 이후 화면 연결을 위한 값은 계약에 있다. [56.01일 저장·15분과 30분 원자료](deck-scope-release-data/recovery-pilot/)
+
+### 파일럿 재현
+
+```sh
+./gradlew --offline -p tools/economy-sim installDist
+export SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1 SIM_DECK_UPGRADE_POLICY=goal
+sim=tools/economy-sim/build/install/economy-sim/bin/economy-sim
+out=$(mktemp -d)
+SIM_RULES=deckUpgradePilot=true SIM_DECK_SCOPE_CAPTURE_RESET_DAY=57 \
+  "$sim" deck-scope-calibration "$out/capture.csv" 57 1 Spend30:4
+export SIM_RULES=deckUpgradePilot=true,recoveryJobPilot=true
+"$sim" recovery-job "$out/capture-Spend30-4-reset.json" "$out/paired-15.csv" 15
+"$sim" recovery-job "$out/capture-Spend30-4-reset.json" "$out/paired-30.csv" 30
+```

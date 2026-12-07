@@ -17,12 +17,13 @@ import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 fun serve(
     port: Int, root: File, initialSave: File? = null, saveTo: File? = null,
     mutationTrial: Boolean = false, prestigeExchange: Boolean = false, deckUpgrades: Boolean = false,
+    recoveryJobs: Boolean = false,
 ) {
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile
     require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
     val live = Engine(RuleSet.live().copy(mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
-        deckUpgradePilot = deckUpgrades))
+        deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs))
     fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
     val source = saveFile?.takeIf { it.exists() } ?: initialSave
     var session = sessionFor(source?.readText()?.let(SaveCodec::decode))
@@ -65,6 +66,7 @@ fun serve(
             }
             "snapshot" -> session.snapshot(now)
             "startMutationTrial" -> session.startMutationTrial(q["app"].orEmpty(), now)
+            "startRecoveryJob" -> session.startRecoveryJob(q["kind"].orEmpty(), q["run"].orEmpty(), now)
             "buyDeckUpgrade" -> session.buyDeckUpgrade(q["id"].orEmpty(), q["rank"]?.toIntOrNull() ?: -1,
                 q["n"]?.toIntOrNull() ?: 0, q["run"].orEmpty(), now)
             "researchMutation" -> session.researchMutation(app, now)

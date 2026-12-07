@@ -3,6 +3,7 @@ import com.graviton94.notificationcleaner.core.DeckUpgradeRanks
 import com.graviton94.notificationcleaner.core.GameState
 import com.graviton94.notificationcleaner.core.RunIncomePilot
 import com.graviton94.notificationcleaner.core.RuleSet
+import com.graviton94.notificationcleaner.core.SaveCodec
 import com.graviton94.notificationcleaner.core.SwipeOutcome
 import java.io.File
 import java.math.BigInteger
@@ -10,7 +11,7 @@ import java.math.MathContext
 
 private fun scopeLogP(value: BigInteger): Double = if (value.signum() > 0) RuleSet.log10(value) else 0.0
 
-private class ScopeCalibrationAudit(private val engine: Engine, private val traceFrom: Int?) : DailyAudit {
+private class ScopeCalibrationAudit(private val engine: Engine, private val traceFrom: Int?, private val captureResetDay: Int?) : DailyAudit {
     override val throughDay = 0
     private var elapsed = 0L
     private var lastPrestigeAt = 0L
@@ -33,6 +34,8 @@ private class ScopeCalibrationAudit(private val engine: Engine, private val trac
     private var scopeChanged = false
     private val trace = mutableListOf<List<Any?>>()
     private var traceStage: String? = null
+    var captured: GameState? = null
+        private set
 
     private fun tracing() = traceFrom?.let { day >= it } == true
 
@@ -114,6 +117,7 @@ private class ScopeCalibrationAudit(private val engine: Engine, private val trac
     }
 
     override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) {
+        if (kind == "reset" && captured == null && captureResetDay?.let { day >= it } == true) captured = before
         trace(kind, before, now)
         closedP += before.runEarned
         if (kind == "reset") factoryLengths += (elapsed - lastPrestigeAt) / 60_000.0
@@ -143,6 +147,7 @@ fun deckScopeCalibration(out: File, days: Int, seeds: Int, selection: String?) {
     require(rules.appLocalStepPermille == 0 && rules.appDecadeJumpPermille == 0)
     val engine = Engine(rules)
     val traceFrom = System.getenv("SIM_DECK_SCOPE_TRACE_FROM")?.toInt()?.also { require(it in 1..days) }
+    val captureResetDay = System.getenv("SIM_DECK_SCOPE_CAPTURE_RESET_DAY")?.toInt()?.also { require(it in 1..days) }
     val cases = if (selection?.contains(':') == true) selection.split(',').map { entry ->
         val (profile, seed) = entry.split(':', limit = 2)
         Payer.valueOf(profile) to seed.toInt().also { require(it > 0) }
@@ -152,9 +157,14 @@ fun deckScopeCalibration(out: File, days: Int, seeds: Int, selection: String?) {
     }
     require(cases.size == cases.distinct().size)
     val rows = cases.parallelStream().map { (profile, seed) ->
-        val audit = ScopeCalibrationAudit(engine, traceFrom)
+        val audit = ScopeCalibrationAudit(engine, traceFrom, captureResetDay)
         val timeline = playDays(seed.toLong(), days, DayPlan(), true, payer = profile, audit = audit)
         if (traceFrom != null) audit.writeTrace(out.resolveSibling("${out.nameWithoutExtension}-${profile.name}-$seed-trace.csv"))
+        if (captureResetDay != null) {
+            val captured = checkNotNull(audit.captured) { "No reset on or after day $captureResetDay for ${profile.name}:$seed" }
+            out.resolveSibling("${out.nameWithoutExtension}-${profile.name}-$seed-reset.json")
+                .writeText(SaveCodec.encode(captured, checked = true))
+        }
         println("${profile.name},$seed,${timeline.lastAppDay ?: "-"}")
         listOf(profile.name, seed, days, timeline.tierDay[5], timeline.tierDay[6], timeline.resetDays.firstOrNull(),
             timeline.syncDays.firstOrNull(), timeline.lastAppDay, timeline.resetDays.size, timeline.syncDays.size) + audit.values()

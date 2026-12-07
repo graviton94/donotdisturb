@@ -271,6 +271,8 @@ fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 6
 fun main(args: Array<String>) {
     if (args.firstOrNull() == "deck-scope-calibration") return deckScopeCalibration(java.io.File(args[1]), args[2].toInt(),
         args[3].toInt(), args.getOrNull(4))
+    if (args.firstOrNull() == "recovery-job") return recoveryJobReplay(java.io.File(args[1]), java.io.File(args[2]),
+        args.getOrNull(3)?.toInt() ?: 15)
     if (args.firstOrNull() == "prestige-crossover") return prestigeCrossover(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
         args.getOrNull(4) == "rebuy")
     if (args.firstOrNull() == "app-scope-budget") return appScopeBudget(java.io.File(args[1]))

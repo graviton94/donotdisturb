@@ -1043,3 +1043,18 @@ JVM 개발 서버 위 실행 예에서 `--mutation-trial`을 `--prestige-exchang
 - 추천에 범위 강화가 선택되면 `nextActions` 또는 `batteryRecovery.goal.nextAction`에서 `kind:"deckUpgrade"`와 해당 `id`가 온다. `n`이 생략되면 1이다. 목표 앱을 살 수 있다면 `kind:"buy"`를 우선한다. 확정 보상과 환생·피버의 기존 안내는 상위 우선순위에 남는다.
 
 JVM 개발 서버 실행 명령에 `--deck-upgrades`를 추가한다. 구매 요청 예는 `GET /api/buyDeckUpgrade?id=synergy%3AMedia&rank=9&n=1&run=1%3A0`이다. 두 단계 환생 모두 새 회차에서 범위 강화를 비운다. [구매 설계와 판정 §1–4](deck-upgrade-purchase-design.md)
+
+## 후기 복구 의뢰 파일럿
+
+JVM의 `--recovery-jobs`로 켠 본편에서 `snapshot().recoveryJob`과 액션 응답의 `state.recoveryJob`을 사용한다. 최초 제안은 후기 판에서 기존 초기화 신호가 뜨고, 유효 동기화 이후 아직 레벨로 열 수 있는 앱이 남았을 때 나타난다.
+
+```json
+{"recoveryJob":{"run":"30:6","status":"offered","targetApp":"ott","choices":["mixed"],"requiredBursts":3,"requiredCategories":2,"requiredFeverApps":3}}
+```
+
+- 시작 호출 제안은 `startRecoveryJob({kind,run})`이다. JVM에서는 `GET /api/startRecoveryJob?kind=mixed&run=30%3A6`로 호출한다. `run`은 현재 응답 그대로 사용한다. 코어가 같은 회차에 선택한 의뢰를 저장하며, 이전 회차·중복 시작은 `ok:false`다.
+- `active`의 `kind`가 `mixed`면 물리 폭발 `bursts`와 실제 기능 종류 수 `categories`를 표시한다. `fever`면 같은 피버에 터뜨린 서로 다른 앱 수 `feverApps`를 표시한다. 두 번째 피버의 진행은 새로 센다.
+- 완료한 밀기에 지급 여유가 0이면 `awaiting_payout`이 되며 다음 본편 밀기에서 지급 여유를 다시 계산한다. 지급 때 `completed`와 `paidP/paidPShort`가 들어오고, 해당 스와이프 응답에 `recoveryPaidP/recoveryPaidPShort`가 한 번 나타난다. `earned`는 일반 밀기 보상이며 계좌에 들어간 합계는 `walletPaid`를 사용한다. 의뢰 지급은 최고 기록과 광고 배수 기준에서 제외한다.
+- `targetApp`은 의뢰가 나타났을 때 보인 다음 레벨 해금 목표다. 앱 해금·구매는 기존 경로 그대로다. 초기화나 동기화로 회차를 끝내면 회차의 의뢰 상태가 정리된다. 한 유효 동기화 주기에 지급은 1회다.
+
+[의뢰 정책과 재생 §2–5](recovery-jobs.md)
