@@ -1082,3 +1082,7 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 - 호출 제안은 `swapNotifications({first,second,run})`이다. JVM은 `GET /api/swapNotifications?first=102&second=103&run=30%3A6`을 쓴다. 수락 후 첫 비트 `{"t":"swapped","upperId":102,"lowerId":103}`의 ID는 바꾸기 전의 위·아래 순서다. 교환 이후의 `merged`, `burst`, `spawn`, `chainEnd`와 최종 행 동기화는 기존 플레이 경로를 그대로 쓴다.
 - `startSpamShield()`는 교환 해금 뒤에 나오는 3분 차단 체험을 켠다. 새 스팸 발생·복제를 정지하고, 이미 이어진 콤보의 접점을 막는 스팸은 `{"t":"spamBlocked","id":104}`로 지운다. 이 비트는 해당 행 제거만 뜻한다. 과부하 상한과 전화·이벤트 처리 규칙은 기존 정산을 따른다.
 - `fallSpamScalePermille`는 낙하 중 스팸 확률에 곱하는 값이다. 합산된 방해 확률이나 실제 종료율은 아니다. 차단 시간은 밀리초이며 앱을 벗어난 시간도 포함한다.
+
+`--board-tools`는 세 기능을 함께 켠다. 개발 서버에서는 `--notification-swap`, `--spam-filter-steps`, `--spam-shield`를 따로 켤 수도 있다. `boardTools.swapEnabled`와 `spamShieldEnabled`를 각각 확인한다. 필터 계단을 켜면 30단계 전까지 `nextFilterStep:{rank,scalePermille}`로 다음 계단을 내려준다.
+
+차단만 켠 경우 복구 의뢰의 `rewardKind`는 `"spam_shield"`이며 완료한 응답에 `recoveryShieldGranted:true`가 온다. 먼저 완료한 복구 의뢰가 저장된 계정도 차단을 사용할 수 있다. 새 의뢰는 수락 당시의 보상 종류를 저장한다. `spamShieldMoveEstimate`는 현재 배터리와 무료 밀기, 발동 가능하거나 켜진 피버 시간 3초당 한 번을 합한 추정치다. `spamShieldHasMoves`는 그 합이 6회 이상이며 사용 시점 안내에 쓴다. 실제 사용 가능 여부는 `spamShieldAvailable`이 결정한다.

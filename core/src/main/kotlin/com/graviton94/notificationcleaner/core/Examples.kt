@@ -160,9 +160,10 @@ fun main(args: Array<String> = emptyArray()) {
         val positional = options.filterNot { it.startsWith("--") }
         val saveTo = options.singleOrNull { it.startsWith("--save-to=") }
         require(positional.size <= 3 && options.all {
-            !it.startsWith("--") || it in listOf("--mutation-trial", "--prestige-exchange", "--deck-upgrades", "--recovery-jobs", "--board-tools") ||
+            !it.startsWith("--") || it in listOf("--mutation-trial", "--prestige-exchange", "--deck-upgrades", "--recovery-jobs",
+                "--board-tools", "--notification-swap", "--spam-filter-steps", "--spam-shield") ||
                 (it == saveTo && it.substringAfter("=").isNotEmpty())
-        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--prestige-exchange] [--deck-upgrades] [--recovery-jobs] [--board-tools] [--save-to=path]" }
+        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--prestige-exchange] [--deck-upgrades] [--recovery-jobs] [--board-tools|--notification-swap|--spam-filter-steps|--spam-shield] [--save-to=path]" }
         return serve(
             positional.getOrNull(0)?.toInt() ?: 8765,
             java.io.File(positional.getOrNull(1) ?: "../app/src/main/assets/game"),
@@ -172,7 +173,9 @@ fun main(args: Array<String> = emptyArray()) {
             prestigeExchange = "--prestige-exchange" in options,
             deckUpgrades = "--deck-upgrades" in options,
             recoveryJobs = "--recovery-jobs" in options,
-            boardTools = "--board-tools" in options,
+            notificationSwap = "--board-tools" in options || "--notification-swap" in options,
+            spamFilterSteps = "--board-tools" in options || "--spam-filter-steps" in options,
+            spamShield = "--board-tools" in options || "--spam-shield" in options,
         )
     }
     for ((title, pair) in listOf("1 첫 스와이프" to firstSwipe(), "규칙 B의 1+1 즉시 폭발" to touchPair(), "2 두 단계 연쇄" to doubleChain(), "3 수동 피버" to feverExample(),

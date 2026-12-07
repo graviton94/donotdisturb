@@ -9,7 +9,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class BoardToolsTest {
-    private val rules = RuleSet.live().copy(boardToolsPilot = true, fallMatchPermille = 0, lateFallMatchBonusPermille = 0)
+    private val rules = RuleSet.live().copy(notificationSwapPilot = true, spamFilterStepsPilot = true, spamShieldPilot = true,
+        fallMatchPermille = 0, lateFallMatchBonusPermille = 0)
     private val engine = Engine(rules)
     private val now = 60 * DAY_MS
 
@@ -90,5 +91,30 @@ class BoardToolsTest {
         assertEquals(2, complete.state.account.recoveryPaidCycle)
         assertEquals(listOf(1_000, 1_000, 700, 700, 450, 450, 250),
             listOf(0, 9, 10, 19, 20, 29, 30).map { BoardTools.spamChainPermille(rules, it) })
+    }
+
+    @Test
+    fun rulesCanEnableOnlyOneToolAndTheRewardDoesNotChangeAfterRestore() {
+        val s = board("memo", "alarm", "memo", "dance").withAccount {
+            it.copy(notificationSwapUnlocked = false, notificationSwapChargeCycle = null)
+        }
+        val filter = Engine(RuleSet.live().copy(spamFilterStepsPilot = true))
+        assertNull(RecoveryJobs.offer(filter, s, now))
+        assertEquals(450, BoardTools.spamChainPermille(filter.rules, 20))
+        val shield = Engine(RuleSet.live().copy(spamShieldPilot = true))
+        assertFalse(BoardTools.shieldAvailable(shield.rules, s, now))
+        val selected = assertNotNull(RecoveryJobs.start(shield, s, RecoveryJobKind.Mixed, now))
+        assertEquals(RecoveryJobReward.Shield, selected.recoveryJob?.reward)
+        val saved = SaveCodec.decode(SaveCodec.encode(selected, checked = true))
+        val near = saved.copy(recoveryJob = saved.recoveryJob!!.copy(bursts = 2, categories = setOf(Category.Media)))
+        val burst = Beat.Burst(near.rows.first(), 1, BigInteger.TEN, "memo")
+        val completed = RecoveryJobs.settle(engine, near, listOf(burst), false, BigInteger.TEN, BigInteger.ZERO).state
+        assertEquals(RecoveryJobReward.Shield, completed.recoveryJob?.reward)
+        assertEquals(false, completed.recoveryJob?.swapGranted)
+        assertFalse(BoardTools.canSwap(rules, completed))
+        assertTrue(BoardTools.shieldAvailable(shield.rules, completed, now))
+        assertEquals(1_000, BoardTools.spamChainPermille(shield.rules, 20))
+        assertEquals(0L, BoardTools.shieldMoveEstimate(shield, completed.copy(energy = 0, freeSwipes = 0), now))
+        assertEquals(6L, BoardTools.shieldMoveEstimate(shield, completed.copy(energy = 6), now))
     }
 }

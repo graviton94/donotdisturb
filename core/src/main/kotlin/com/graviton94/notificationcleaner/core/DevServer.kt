@@ -18,13 +18,14 @@ fun serve(
     port: Int, root: File, initialSave: File? = null, saveTo: File? = null,
     mutationTrial: Boolean = false, prestigeExchange: Boolean = false, deckUpgrades: Boolean = false,
     recoveryJobs: Boolean = false,
-    boardTools: Boolean = false,
+    notificationSwap: Boolean = false, spamFilterSteps: Boolean = false, spamShield: Boolean = false,
 ) {
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile
     require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
     val live = Engine(RuleSet.live().copy(mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
-        deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs, boardToolsPilot = boardTools))
+        deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs, notificationSwapPilot = notificationSwap,
+        spamFilterStepsPilot = spamFilterSteps, spamShieldPilot = spamShield))
     fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
     val source = saveFile?.takeIf { it.exists() } ?: initialSave
     var session = sessionFor(source?.readText()?.let(SaveCodec::decode))

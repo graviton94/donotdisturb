@@ -39,7 +39,7 @@ fun boardToolsAudit(out: File, seeds: Int) {
     require(seeds > 0)
     out.mkdirs()
     val live = Engine(RuleSet.live())
-    val pilot = Engine(live.rules.copy(boardToolsPilot = true))
+    val pilot = Engine(live.rules.copy(notificationSwapPilot = true, spamFilterStepsPilot = true, spamShieldPilot = true))
     val decks = mapOf(
         "mixed" to listOf("memo", "alarm", "dance", "ott", "game_blocks", "game_monster", "career", "jobs"),
         "media" to listOf("dance", "ott", "beat", "edit", "bigo", "joox", "memo", "alarm"),

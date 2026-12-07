@@ -1,5 +1,7 @@
 import com.graviton94.notificationcleaner.core.Beat
 import com.graviton94.notificationcleaner.core.BackupItem
+import com.graviton94.notificationcleaner.core.BoardTools
+import com.graviton94.notificationcleaner.core.ChainEndReason
 import com.graviton94.notificationcleaner.core.Catalog
 import com.graviton94.notificationcleaner.core.Engine
 import com.graviton94.notificationcleaner.core.GameState
@@ -8,6 +10,7 @@ import com.graviton94.notificationcleaner.core.RecoveryJobKind
 import com.graviton94.notificationcleaner.core.RecoveryJobs
 import com.graviton94.notificationcleaner.core.RowKind
 import com.graviton94.notificationcleaner.core.SaveCodec
+import com.graviton94.notificationcleaner.core.account
 import java.io.File
 import java.math.BigInteger
 
@@ -32,6 +35,17 @@ private fun recoveryTarget(engine: Engine, s: GameState, now: Long): Long? {
     }
 }
 
+private enum class ShieldTiming { Off, Immediate, Playable }
+
+private data class RecoveryReplayArm(
+    val name: String,
+    val engine: Engine,
+    val initial: GameState,
+    val focus: Boolean = false,
+    val swap: Boolean = false,
+    val shield: ShieldTiming = ShieldTiming.Off,
+)
+
 /** Fixed-input policy for comparing the reward with an equally long stay in the same run. */
 fun recoveryJobReplay(input: File, output: File, minutes: Int) {
     require(simLiveRules && screenOnly && minutes > 0)
@@ -43,14 +57,47 @@ fun recoveryJobReplay(input: File, output: File, minutes: Int) {
     val offer = checkNotNull(RecoveryJobs.offer(engine, save, start)) { "The save has no eligible recovery job" }
     val kind = if (RecoveryJobKind.Mixed in offer.kinds) RecoveryJobKind.Mixed else offer.kinds.first()
     val jobState = checkNotNull(RecoveryJobs.start(engine, save, kind, start))
-    val initial = listOf(
-        "reset" to chooseDeck(spendBackup(spendCloud(checkNotNull(meta.reset(save, start)))), DeckPolicy.Synergy),
-        "stay" to save,
-        "job" to jobState,
-        "job_focus" to jobState,
+    val arms = listOf(
+        RecoveryReplayArm("reset", engine, chooseDeck(spendBackup(spendCloud(checkNotNull(meta.reset(save, start)))), DeckPolicy.Synergy)),
+        RecoveryReplayArm("stay", engine, save),
+        RecoveryReplayArm("job", engine, jobState),
+        RecoveryReplayArm("job_focus", engine, jobState, focus = true),
     )
-    val rows = initial.map { (arm, initialState) ->
-        var state = initialState
+    runRecoveryReplay(arms, output, start, minutes, offer.target, kind)
+}
+
+fun boardToolsReplay(input: File, output: File, minutes: Int, filledBattery: Boolean) {
+    require(simLiveRules && screenOnly && minutes > 0)
+    val rules = simRules()
+    val charge = Engine(rules)
+    val original = SaveCodec.decode(input.readText())
+    val save = if (filledBattery) original.copy(energy = charge.energyCap(original), nextChargeAt = 0, powerBankReserve = 0)
+        else original
+    val start = save.lastActiveSwipeAt
+    require(start >= 0)
+    val control = Engine(rules.copy(recoveryJobPilot = false))
+    val swap = Engine(rules.copy(notificationSwapPilot = true))
+    val shield = Engine(rules.copy(spamShieldPilot = true))
+    val both = Engine(rules.copy(notificationSwapPilot = true, spamShieldPilot = true))
+    val offer = checkNotNull(RecoveryJobs.offer(swap, save, start))
+    val kind = if (RecoveryJobKind.Mixed in offer.kinds) RecoveryJobKind.Mixed else offer.kinds.first()
+    fun job(engine: Engine) = checkNotNull(RecoveryJobs.start(engine, save, kind, start))
+    val arms = listOf(
+        RecoveryReplayArm("stay", control, save),
+        RecoveryReplayArm("swap", swap, job(swap), swap = true),
+        RecoveryReplayArm("shield_now", shield, job(shield), shield = ShieldTiming.Immediate),
+        RecoveryReplayArm("shield_ready", shield, job(shield), shield = ShieldTiming.Playable),
+        RecoveryReplayArm("both_ready", both, job(both), swap = true, shield = ShieldTiming.Playable),
+    )
+    runRecoveryReplay(arms, output, start, minutes, offer.target, kind)
+}
+
+private fun runRecoveryReplay(arms: List<RecoveryReplayArm>, output: File, start: Long, minutes: Int,
+    goal: String, kind: RecoveryJobKind) {
+    val rows = arms.map { arm ->
+        val engine = arm.engine
+        val meta = Meta(engine)
+        var state = arm.initial
         var t = start
         val end = start + 60_000L * minutes
         val controls = SessionControls(start, end)
@@ -65,18 +112,43 @@ fun recoveryJobReplay(input: File, output: File, minutes: Int) {
         var lastAppBuyMs: Long? = null
         var targetAppBuyMs: Long? = null
         var goalSwipes = 0
+        var swaps = 0
+        var swapMs: Long? = null
+        var shieldMs: Long? = null
+        var shieldActions = 0
+        var physical3Plus = 0
+        var spamEnds = 0
         while (t < end) {
-            val nextCharge = if (engine.canSwipe(state, t) || state.feverGaugeBp >= 10_000) t
+            val pairBeforeWait = if (arm.swap) engine.notificationSwapOptions(state).firstOrNull { it.burstContacts >= 2 } else null
+            val nextCharge = if (pairBeforeWait != null || engine.canSwipe(state, t) || state.feverGaugeBp >= 10_000) t
                 else maxOf(state.nextChargeAt, t + 1)
             t = controls.next(t, 3_000L, nextCharge) ?: break
             state = engine.startFever(engine.tick(state, t), t)
+            if (arm.shield != ShieldTiming.Off &&
+                (arm.shield == ShieldTiming.Immediate || BoardTools.shieldMoveEstimate(engine, state, t) >= BoardTools.shieldRecommendedMoves)) {
+                BoardTools.startShield(engine.rules, state, t)?.let {
+                    state = it
+                    shieldMs = t - start
+                }
+            }
             val call = state.rows.firstOrNull { it.kind == RowKind.Call }
-            val standard = call?.id ?: engine.bestTarget(state, t) ?: continue
-            val target = if (arm == "job_focus" && call == null) recoveryTarget(engine, state, t) ?: standard else standard
-            val result = engine.swipe(state, target, t) ?: continue
-            if (target != standard) goalSwipes++
+            val pair = if (arm.swap && call == null) engine.notificationSwapOptions(state).firstOrNull { it.burstContacts >= 2 } else null
+            val exchange = pair?.let { engine.swapNotifications(state, it.first, it.second, t) }
+            val result = if (exchange != null) {
+                swaps++
+                swapMs = t - start
+                exchange
+            } else {
+                val standard = call?.id ?: engine.bestTarget(state, t) ?: continue
+                val target = if (arm.focus && call == null) recoveryTarget(engine, state, t) ?: standard else standard
+                if (target != standard) goalSwipes++
+                engine.swipe(state, target, t) ?: continue
+            }
             controls.dispatched(t, result)
             swipes++
+            if (BoardTools.shieldActive(engine.rules, state, t)) shieldActions++
+            if (result.beats.count { it is Beat.Burst } >= 3) physical3Plus++
+            if (result.beats.filterIsInstance<Beat.ChainEnd>().lastOrNull()?.reason == ChainEndReason.Spam) spamEnds++
             paid += result.recoveryPaid
             earned += result.walletPaid
             clipped += result.capped
@@ -89,7 +161,7 @@ fun recoveryJobReplay(input: File, output: File, minutes: Int) {
                 firstBuyMs = t - start
             }
             if (lastAppBuyMs == null && lastApp.id in after.appLevels) lastAppBuyMs = t - start
-            if (targetAppBuyMs == null && offer.target in after.appLevels) targetAppBuyMs = t - start
+            if (targetAppBuyMs == null && goal in after.appLevels) targetAppBuyMs = t - start
             if (purchases.isNotEmpty() || result.beats.any { it is Beat.LevelUp }) {
                 val refreshed = chooseDeck(after, DeckPolicy.Synergy)
                 if (refreshed.active != state.active) deckChanges++
@@ -97,12 +169,14 @@ fun recoveryJobReplay(input: File, output: File, minutes: Int) {
             } else state = after
         }
         val gap = engine.rules.levelCeil(state.level + 1, state.backup.lv(BackupItem.FastBoot)) - state.runEarned
-        listOf(arm, initialState.level, state.level, minutes, swipes, earned, clipped, kind.id, paid, doneMs, goalSwipes,
-            offer.target, targetAppBuyMs, firstBuy, firstBuyMs, lastAppBuyMs, deckChanges, state.active.joinToString("|"),
-            engine.unlocked(state, lastApp.id), lastApp.id in state.appLevels, initialState.earnRate, state.runEarned, gap)
+        listOf(arm.name, arm.initial.level, state.level, minutes, swipes, earned, clipped, kind.id, paid, doneMs, goalSwipes,
+            goal, targetAppBuyMs, firstBuy, firstBuyMs, lastAppBuyMs, deckChanges, state.active.joinToString("|"),
+            engine.unlocked(state, lastApp.id), lastApp.id in state.appLevels, arm.initial.earnRate, state.runEarned, gap,
+            arm.initial.energy, swaps, swapMs, shieldMs, shieldActions, physical3Plus, spamEnds, state.account.notificationSwapUnlocked)
     }
     csv(output, listOf("arm", "start_level", "end_level", "minutes", "swipes", "paid_p", "clipped_p", "offered_job", "job_p",
         "job_completed_ms", "goal_swipes", "target_app", "target_app_bought_ms", "first_app_bought", "first_app_bought_ms",
         "last_app_bought_ms", "deck_changes", "end_deck",
-        "last_app_unlocked", "last_app_owned", "starting_rate_p_per_min", "ending_run_p", "next_level_gap_p"), rows.asSequence())
+        "last_app_unlocked", "last_app_owned", "starting_rate_p_per_min", "ending_run_p", "next_level_gap_p", "starting_energy",
+        "swap_count", "swap_ms", "shield_ms", "shield_actions", "physical_3_plus", "spam_ends", "swap_unlocked"), rows.asSequence())
 }

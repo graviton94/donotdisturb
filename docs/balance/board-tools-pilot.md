@@ -56,3 +56,32 @@ tools/economy-sim/build/install/economy-sim/bin/economy-sim board-tools-audit /t
 **두 접촉을 동시에 만드는 교환을 화면에서 우선 안내한다.** 그냥 보이는 쌍에 쓰면 기존 밀기보다 자주 더 강하다는 근거가 약하다. 이중 접점에서는 실제 폭발이 더 많거나 같은 판이 **41/48**이었다. `burstContacts:2`를 활용해 첫 안내나 선택 후 접점 미리보기에서 이 교환을 강조한다. 값은 직후에 가능한 접촉 수이며, 낙하까지 포함한 정산 결과는 판에 따라 달라진다.
 
 코어 테스트 **228건 통과**. JVM HTTP에서 인접 행 교환 뒤 물리 폭발 2회 이상, 배터리 유지, 교환권 1회 차감, 재실행 뒤 차감 상태와 3분 타이머 복원을 확인했다. 상태는 개발 서버 파일럿이다. 실제 모바일에서 교환 입력과 애니메이션의 체감, 다른 덱·레벨·과금 단계에서의 장기 효과가 출시 판단에 남는다. [스팸 원자료](board-tools-pilot-data/filter.csv) · [교환 원자료](board-tools-pilot-data/swap.csv)
+
+## 6. 후기 저장에서 독립 사용과 차단 시점 비교
+
+교환·필터 계단·차단을 각각 켤 수 있게 했다. 차단 단독판은 의뢰 완료로 차단을 연다. 수락 시 보상 종류를 저장해 재실행이나 시험판 변경 후에도 같은 보상이 지급된다. 다음 필터 계단과 차단을 켤 때 확보한 밀기 수 추정치를 API에 넣었다. 6회는 사용을 권하는 기준이며, 실제 사용권을 막는 조건은 아니다. [호출·필드](api-changes.md#알림-자리-교환과-스팸-차단-파일럿)
+
+`ccr-balance-port` `38d01a6`의 터보 시드 4, 56.01일 Lv91 저장을 사용한다. 한 대조는 실제 저장 그대로 배터리 0칸에서, 다른 대조는 시작 배터리만 30칸으로 맞춰 진행한다. 두 대조 모두 각 갈래에 30분을 주고 본편과 같은 엔진으로 의뢰·교환·차단·구매를 처리했다. 물리 3폭발은 30분 합계다.
+
+| 30분 선택 | 0칸 시작: 3폭발 이상 / 차단 중 행동 | 30칸 시작: 3폭발 이상 / 차단 중 행동 |
+|---|---:|---:|
+| 일반 플레이 | 31 / 0 | 49 / 0 |
+| 이중 접점 교환 | 39 / 0 | 56 / 0 |
+| 의뢰 직후 차단 | 28 / 11 | 72 / 55 |
+| 밀기 6회 확보 후 차단 | 31 / 0 | 72 / 55 |
+| 교환과 밀기 6회 확보 후 차단 | 39 / 0 | 84 / 57 |
+
+빈 배터리에서 첫 의뢰 뒤 바로 차단하면 스팸 종료는 48→9회로 줄었고 3폭발 이상은 31→28회로 줄었다. 완충 상태에서는 같은 차단으로 스팸 종료 68→20회, 3폭발 이상 49→72회였다. 충전될 때마다 즉시 밀던 빈 배터리 시뮬 플레이어는 30분 내 권장 시점에 도달하지 못했다. 화면에서는 조건 미달 때 충전 후 사용을 안내하고, 바로 켜는 선택도 열어 둔다. 완충 상태의 두 기능 병용은 물리 3폭발 84회였지만 지급 P가 현행 대비 +51.91%로 교환 단독 +97.78%보다 작았다. 연쇄 증가와 수입 증가는 별도로 본다.
+
+**모든 갈래가 Lv91에 머물렀고 텔레그림 구매는 0건이었다.** 가장 크게 줄어든 다음 레벨까지의 P 격차도 약 0.0018%였다. 이번 저장에서 도구가 플레이의 박자와 선택을 바꾸는 효과는 있었고, 해금 병목을 푸는 효과는 작았다. 기능은 감각을 비교하는 파일럿으로 두고, 여기서 나오는 P 배율을 후반 성장 보장이나 판매가에 쓰지 않는다.
+
+코어 **229개 통과**. JVM에서 차단 단독으로 의뢰를 수락한 저장을 세 기능 통합판에서 다시 열어 같은 차단 보상을 받았고, 교환 단독판에서는 차단 동작이 막혔다. 기존 P 보상 의뢰의 30분 원자료는 이전에 기록한 모든 열이 일치했다. [실제 저장 원본](deck-scope-release-data/recovery-pilot/capture-Spend30-4-reset.json) · [0칸 원자료](board-tools-pilot-data/late-empty.csv) · [30칸 원자료](board-tools-pilot-data/late-full.csv)
+
+```sh
+./gradlew --offline -p tools/economy-sim installDist
+sim=tools/economy-sim/build/install/economy-sim/bin/economy-sim
+save=docs/balance/deck-scope-release-data/recovery-pilot/capture-Spend30-4-reset.json
+export SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1 SIM_RULES=deckUpgradePilot=true SIM_DECK_UPGRADE_POLICY=goal
+"$sim" board-tools-replay "$save" /tmp/late-empty.csv 30
+"$sim" board-tools-replay "$save" /tmp/late-full.csv 30 full
+```

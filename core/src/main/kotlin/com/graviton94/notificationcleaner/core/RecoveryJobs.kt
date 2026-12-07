@@ -10,6 +10,9 @@ import kotlinx.serialization.Serializable
 enum class RecoveryJobKind(val id: String) { Mixed("mixed"), Fever("fever") }
 
 @Serializable
+enum class RecoveryJobReward(val id: String) { Points("p"), Swap("notification_swap"), Shield("spam_shield") }
+
+@Serializable
 data class RecoveryJobProgress(
     val kind: RecoveryJobKind,
     val cycle: Int,
@@ -22,6 +25,7 @@ data class RecoveryJobProgress(
     val sampledMoves: Int = 0,
     val paid: BigInteger? = null,
     val swapGranted: Boolean = false,
+    val reward: RecoveryJobReward? = null,
 )
 
 internal object RecoveryJobs {
@@ -32,7 +36,13 @@ internal object RecoveryJobs {
 
     data class Offer(val target: String, val kinds: List<RecoveryJobKind>)
 
-    fun enabled(rules: RuleSet): Boolean = rules.recoveryJobPilot || rules.boardToolsPilot
+    fun enabled(rules: RuleSet): Boolean = rules.recoveryJobPilot || rules.notificationSwapPilot || rules.spamShieldPilot
+
+    fun reward(rules: RuleSet): RecoveryJobReward = when {
+        rules.notificationSwapPilot -> RecoveryJobReward.Swap
+        rules.spamShieldPilot -> RecoveryJobReward.Shield
+        else -> RecoveryJobReward.Points
+    }
 
     private fun spent(s: GameState) = (s.account.recoveryPaidCycle ?: -1) >= s.backup.cloud.syncs
 
@@ -54,7 +64,7 @@ internal object RecoveryJobs {
     fun start(engine: Engine, s: GameState, kind: RecoveryJobKind, now: Long): GameState? {
         val offer = offer(engine, s, now) ?: return null
         if (kind !in offer.kinds) return null
-        return s.copy(recoveryJob = RecoveryJobProgress(kind, s.backup.cloud.syncs, offer.target))
+        return s.copy(recoveryJob = RecoveryJobProgress(kind, s.backup.cloud.syncs, offer.target, reward = reward(engine.rules)))
     }
 
     data class Settlement(val state: GameState, val paid: BigInteger = ZERO)
@@ -92,9 +102,12 @@ internal object RecoveryJobs {
     }
 
     private fun pay(engine: Engine, s: GameState, job: RecoveryJobProgress, room: BigInteger): Settlement {
-        if (engine.rules.boardToolsPilot) {
-            return Settlement(s.copy(recoveryJob = job.copy(paid = ZERO, swapGranted = true)).withAccount {
-                it.copy(recoveryPaidCycle = job.cycle, notificationSwapUnlocked = true, notificationSwapChargeCycle = job.cycle)
+        val reward = job.reward ?: reward(engine.rules)
+        if (reward != RecoveryJobReward.Points) {
+            val swap = reward == RecoveryJobReward.Swap
+            return Settlement(s.copy(recoveryJob = job.copy(paid = ZERO, swapGranted = swap, reward = reward)).withAccount {
+                val completed = it.copy(recoveryPaidCycle = job.cycle)
+                if (swap) completed.copy(notificationSwapUnlocked = true, notificationSwapChargeCycle = job.cycle) else completed
             })
         }
         val fourMinutes = if (job.sampledMoves > 0)

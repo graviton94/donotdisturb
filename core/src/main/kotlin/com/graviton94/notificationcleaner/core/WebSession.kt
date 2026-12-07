@@ -1530,7 +1530,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 put("status", "offered")
                 put("targetApp", offer.target)
                 put("choices", JsonArray(offer.kinds.map { JsonPrimitive(it.id) }))
-                put("rewardKind", if (engine.rules.boardToolsPilot) "notification_swap" else "p")
+                put("rewardKind", RecoveryJobs.reward(engine.rules).id)
             }
             if (job != null) {
                 put("status", when {
@@ -1540,6 +1540,12 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 })
                 put("targetApp", job.targetApp)
                 put("kind", job.kind.id)
+                val reward = job.reward ?: when {
+                    job.swapGranted -> RecoveryJobReward.Swap
+                    job.paid != null -> RecoveryJobReward.Points
+                    else -> RecoveryJobs.reward(engine.rules)
+                }
+                put("rewardKind", reward.id)
                 if (job.kind == RecoveryJobKind.Mixed) {
                     put("bursts", job.bursts)
                     put("categories", job.categories.size)
@@ -1547,7 +1553,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     put("feverApps", if (RecoveryJobs.goalsMet(job) || (engine.feverActive(s, now) && job.feverUntil == s.feverUntil))
                         job.feverApps.size else 0)
                 }
-                if (job.swapGranted) put("swapGranted", true) else job.paid?.let { amount("paidP", it) }
+                if (job.swapGranted) put("swapGranted", true)
+                if (job.paid != null && reward == RecoveryJobReward.Points) amount("paidP", job.paid)
             }
             put("requiredBursts", RecoveryJobs.requiredBursts)
             put("requiredCategories", RecoveryJobs.requiredCategories)
@@ -1565,8 +1572,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val goalAction by lazy { protectedApp?.let { adviseApp(it, s, now, offers, current) } }
         put("claimables", JsonArray(offers.map { it.json() }))
         recoveryJob(s, now)?.let { put("recoveryJob", it) }
-        if (engine.rules.boardToolsPilot && home == null && !s.challengeBoard) putJsonObject("boardTools") {
+        if (BoardTools.enabled(engine.rules) && home == null && !s.challengeBoard) putJsonObject("boardTools") {
             put("run", runKey(s))
+            put("swapEnabled", engine.rules.notificationSwapPilot)
             put("swapUnlocked", s.account.notificationSwapUnlocked)
             put("swapCharge", if (BoardTools.canSwap(engine.rules, s)) 1 else 0)
             putJsonArray("swapPairs") {
@@ -1576,10 +1584,22 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     put("burstContacts", burstContacts)
                 }) }
             }
+            put("spamShieldEnabled", engine.rules.spamShieldPilot)
             put("spamShieldAvailable", BoardTools.shieldAvailable(engine.rules, s, now))
-            put("spamShieldLeftMs", (s.account.spamShieldUntil - now).coerceAtLeast(0))
+            val moves = BoardTools.shieldMoveEstimate(engine, s, now)
+            put("spamShieldHasMoves", moves >= BoardTools.shieldRecommendedMoves)
+            put("spamShieldMoveEstimate", moves)
+            put("spamShieldLeftMs", if (BoardTools.shieldActive(engine.rules, s, now)) s.account.spamShieldUntil - now else 0)
             put("spamShieldDurationMs", BoardTools.shieldDurationMs)
-            put("fallSpamScalePermille", BoardTools.spamChainPermille(engine.rules, s.backup.lv(BackupItem.SpamFilter)))
+            val filterRank = s.backup.lv(BackupItem.SpamFilter)
+            put("fallSpamScalePermille", BoardTools.spamChainPermille(engine.rules, filterRank))
+            if (engine.rules.spamFilterStepsPilot && filterRank < BackupItem.SpamFilter.max) {
+                val next = (filterRank.coerceAtLeast(0) / 10 + 1) * 10
+                putJsonObject("nextFilterStep") {
+                    put("rank", next)
+                    put("scalePermille", BoardTools.spamChainPermille(engine.rules, next))
+                }
+            }
         }
         put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current, protectedApp,
             if (current.deckUpgradePilotOpen) goalAction else null)))
@@ -1838,6 +1858,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         put("earned", big(o.earned))
         if (state.recoveryJob?.swapGranted == true && before.recoveryJob?.swapGranted != true) {
             put("recoverySwapGranted", true)
+        } else if (before.recoveryJob?.paid == null && state.recoveryJob?.paid != null &&
+            state.recoveryJob?.reward == RecoveryJobReward.Shield) {
+            put("recoveryShieldGranted", true)
         } else if (before.recoveryJob?.paid == null && state.recoveryJob?.paid != null) {
             amount("recoveryPaidP", o.recoveryPaid)
         }

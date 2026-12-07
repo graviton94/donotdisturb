@@ -270,6 +270,8 @@ fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 6
 
 fun main(args: Array<String>) {
     if (args.firstOrNull() == "board-tools-audit") return boardToolsAudit(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 24)
+    if (args.firstOrNull() == "board-tools-replay") return boardToolsReplay(java.io.File(args[1]), java.io.File(args[2]),
+        args.getOrNull(3)?.toInt() ?: 30, args.getOrNull(4) == "full")
     if (args.firstOrNull() == "deck-scope-calibration") return deckScopeCalibration(java.io.File(args[1]), args[2].toInt(),
         args[3].toInt(), args.getOrNull(4))
     if (args.firstOrNull() == "recovery-job") return recoveryJobReplay(java.io.File(args[1]), java.io.File(args[2]),
