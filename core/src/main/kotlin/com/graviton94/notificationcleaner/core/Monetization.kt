@@ -198,6 +198,7 @@ data class Account(
     /** First main-board swipe that left the battery empty. */
     val firstBatteryDepletedAtMs: Long? = null,
     val mutationTrial: MutationTrialProgress? = null,
+    val prestigeExchange: PrestigeExchangeInventory? = null,
 ) {
     fun stars(appId: String) = premium[appId] ?: 0
 }
@@ -395,6 +396,15 @@ class Shop(private val engine: Engine) {
         if (!premiumOpen(s, appId)) return null
         val paid = spend(s, premiumPrice(s, appId)) ?: return null
         return paid.withAccount { it.copy(premium = it.premium + (appId to it.stars(appId) + 1)) }
+    }
+
+    fun researchMutation(s: GameState, appId: String): GameState? {
+        if (appId !in PrestigeExchange.researchOffers(engine, s)) return null
+        val paid = spend(s, PrestigeExchange.researchCost) ?: return null
+        return paid.withAccount { account ->
+            val inventory = account.prestigeExchange ?: PrestigeExchangeInventory()
+            account.copy(prestigeExchange = inventory.copy(mutation = MutationResearchRight(appId)))
+        }
     }
 
     // Ads and the credit shop share their rewards --------------------------------------------

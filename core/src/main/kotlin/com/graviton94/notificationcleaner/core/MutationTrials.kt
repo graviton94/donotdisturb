@@ -7,10 +7,11 @@ data class MutationTrialProgress(val appId: String, val remaining: Int = 30, val
 
 /** Opt-in, account-bound free trial. A saved progress record is also the one-time claim receipt. */
 internal object MutationTrials {
-    private val choices = mapOf("game_blocks" to Category.Media, "game_monster" to Category.Daily)
+    internal val choices = mapOf("game_blocks" to Category.Media, "game_monster" to Category.Daily)
 
     private fun ready(rules: RuleSet, s: GameState, appId: String): Boolean =
         rules.mutationTrialPilot && !s.challengeBoard && s.deckMutationPilot == null &&
+            !(rules.prestigeExchangePilot && s.account.prestigeExchange?.mutation != null) &&
             s.backup.cloud.syncs >= 2 && appId in s.active && appId in s.appLevels && s.account.stars(appId) >= rules.premiumMaxStars
 
     fun offers(rules: RuleSet, s: GameState): List<DeckMutationPilot> = if (s.account.mutationTrial != null) emptyList()

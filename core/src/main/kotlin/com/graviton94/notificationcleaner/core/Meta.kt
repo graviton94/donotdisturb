@@ -59,12 +59,12 @@ class Meta(private val engine: Engine) {
 
     fun upgraded(s: GameState, levels: Int, now: Long) = bump(s, now, mapOf(Stat.Upgrades to levels.toLong()))
 
-    fun reset(s: GameState, now: Long): GameState? = engine.factoryReset(s, now)?.let {
+    fun reset(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? = engine.factoryReset(s, now, exchange)?.let {
         val next = if (it.backup.resets > s.backup.resets) GrowthProgress.recordCounter(it, Achievement.FirstReset) else it
         bump(next, now, mapOf(Stat.Resets to 1))
     }
 
-    fun sync(s: GameState, now: Long): GameState? = engine.sync(s, now)?.let {
+    fun sync(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? = engine.sync(s, now, exchange)?.let {
         val next = if (it.backup.cloud.syncs > s.backup.cloud.syncs) GrowthProgress.recordCounter(it, Achievement.FirstSync) else it
         bump(next, now, mapOf(Stat.Syncs to 1))
     }

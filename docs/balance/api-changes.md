@@ -983,3 +983,33 @@ curl -fsS 'http://127.0.0.1:8765/api/startMutationTrial?app=game_blocks'
 ```
 
 같은 경로로 다시 실행하면 출력 저장이 초기 예제보다 우선한다. 파일은 정적 파일 폴더 밖에 두며 부모 디렉터리는 실제로 있어야 한다. 파일 교체에는 같은 디렉터리에서 원자적 이름 변경을 지원하는 로컬 파일시스템이 필요하다. `--mutation-trial` 없이 실행하면 기본 규칙이 적용된다.
+
+## 환생 별·변이 교환권 파일럿
+
+`RuleSet.prestigeExchangePilot`을 켠 본편에서 `snapshot().prestigeExchange`와 액션 응답의 같은 `state` 필드를 읽는다. `generation`은 이번 회차에 해당하는 저장된 정수다. `resetReleaseLimit`·`syncReleaseLimit`은 지금 회수 가능한 건수다. 각 `targets`는 이번 회차에서 배정할 수 있는 앱 ID 목록이다. 앱 구매와 덱 장착은 기존 경로를 따른다. `mutation.app: null`은 보관 중이라는 뜻이다.
+
+```json
+{
+  "prestigeExchange": {
+    "generation": 1,
+    "resetReleaseLimit": 0,
+    "syncReleaseLimit": 0,
+    "assignedStars": [],
+    "starVouchers": [{"id":"star-1","tier":8,"stars":5,"targets":["dance"]}],
+    "researchCostData": 2000,
+    "researchOffers": []
+  }
+}
+```
+
+| 시점 | 브리지 호출 제안 | 코어 |
+|---|---|---|
+| 배정 유지 후 환생 | 기존 `reset` / `sync` | `reset(now)` / `sync(now)` |
+| 선택 편집 후 환생 | `reset` / `sync`에 `{exchange:{generation:0,stars:["game_blocks"],mutation:false}}` | `reset(now, exchange)` / `sync(now, exchange)` |
+| 별 교환권 사용 | `assignPrestigeStar`에 `{generation:1,id:"star-1",app:"dance"}` | `assignPrestigeStar(generation, id, appId, now)` |
+| 변이 교환권 사용 | `assignPrestigeMutation`에 `{generation:1,grade:1,app:"game_monster"}` | `assignPrestigeMutation(generation, grade, appId, now)` |
+| 연구 확정 | `researchMutation`에 `{app:"game_blocks"}` | `researchMutation(appId, now)` |
+
+요청은 `{ok,state}`를 반환한다. 새로운 지급·배정은 `ok:true`가 나왔을 때만 표시한다. 실패 후에는 응답의 교환 가능 목록과 세대 번호를 새로 읽는다. 별 창에서 이미 별이 있는 앱은 배정 대상에 없다. 연구 대상 목록은 진입·보유 조건을 뜻하고, 비용 확인은 현재 데이터 잔액으로 표시한다.
+
+JVM 개발 서버 위 실행 예에서 `--mutation-trial`을 `--prestige-exchange`로 바꾸고 출력 저장에 새 경로를 준다. 노블록스 예제에서 `/api/reset?generation=0&stars=game_blocks`로 회수하고 `/api/assignPrestigeStar?generation=1&id=star-1&app=dance`로 적용할 수 있다. `sync`도 같은 쿼리 모양이고, 여러 별 묶음은 쉼표로 구분하며 변이 회수는 `mutation=1`이다. Android는 위 JSON 호출 제안을 쓴다. [설계와 적용 범위 §1·§4](prestige-deck-exchange.md)

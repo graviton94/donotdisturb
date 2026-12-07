@@ -554,7 +554,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val rs = rules.synergyPercent(region, s.backup, rules.regionSynergySteps).let { if (on(s, "papago")) it * 110 / 100 else it }
         val c = groups.categories[app.category.ordinal]
         val extra = if (c >= 2) rules.earlyAppSynergy(app, rank) else 0
-        val mutation = (s.deckMutationPilot ?: MutationTrials.active(rules, s))?.takeIf {
+        val mutation = (s.deckMutationPilot ?: PrestigeExchange.activeMutation(rules, s) ?: MutationTrials.active(rules, s))?.takeIf {
             !s.challengeBoard && it.appId in s.active && s.account.stars(it.appId) >= rules.premiumMaxStars
         }
         val pilotMember = if (mutation?.category == app.category && c >= 1) 1 else 0
@@ -761,12 +761,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     }
 
     /** Factory reset: converts this run into backup files. Null below the reset level. */
-    fun factoryReset(s: GameState, now: Long): GameState? {
+    fun factoryReset(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? {
         if (s.level < rules.resetLevel) return null
         val thousand = BigInteger.valueOf(1_000)
         var paid = backupFilesExact(s)
         if (s.account.backupBoost) paid = paid * BigInteger.valueOf(100L + rules.backupBoostPercent) / hundred
         paid = paid * BigInteger.valueOf(prestigePermille(s, now)) / thousand
+        val account = PrestigeExchange.afterPrestige(rules, s.rememberCollection().account.copy(backupBoost = false),
+            exchange, factory = true, paid = paid.signum() > 0) ?: return null
         val files = s.backup.filesExact + paid
         val lifetime = s.backup.lifetimeExact + paid
         // Only a reset that pays files counts toward reset-gated content.
@@ -778,7 +780,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             bestRunP = s.backup.bestRunP.max(s.runEarned),
             legacyAppUnlockLevel = legacyAppUnlockLevel(s),
             cloud = s.backup.cloud.let { c -> if (paid.signum() > 0 && Catalog.packs.isNotEmpty()) c.copy(packResets = c.packResets + 1) else c }
-                .let { c -> c.copy(account = MutationTrials.onPrestige(s.rememberCollection().account.copy(backupBoost = false))) },
+                .let { c -> c.copy(account = MutationTrials.onPrestige(account)) },
         )).copy(
             nextMajorEventAt = s.nextMajorEventAt,
             previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
@@ -889,10 +891,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
      * 클라우드 동기화 (2nd prestige): the run and the whole backup layer (files, shop, resets, best run) restart;
      * GB, the cloud shop and app unlocks (best level) stay. [canSync] controls entry.
      */
-    fun sync(s: GameState, now: Long): GameState? {
+    fun sync(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? {
         if (!canSync(s, now)) return null
         val gb = cloudGbExact(s, now)
         val c = s.rememberCollection().backup.cloud
+        val account = PrestigeExchange.afterPrestige(rules, c.account, exchange, factory = false, paid = gb.signum() > 0)
+            ?: return null
         val spendable = c.gbExact + gb * BigInteger.valueOf(prestigePermille(s, now)) / BigInteger.valueOf(1_000)
         val lifetime = c.lifetimeExact + gb
         val best = c.bestCycleFilesExact.max(s.backup.lifetimeExact + backupFilesExact(s))
@@ -902,7 +906,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             syncs = c.syncs + if (gb.signum() > 0) 1 else 0,
             lifetime = lifetime.legacyPrestige(), lifetimeWide = lifetime.widePrestige(),
             bestCycleFiles = best.legacyPrestige(), bestCycleFilesWide = best.widePrestige(),
-            account = MutationTrials.onPrestige(c.account),
+            account = MutationTrials.onPrestige(account),
         )
         val rhythm = s.prestigeRhythm
         val last = rhythm.latestRun

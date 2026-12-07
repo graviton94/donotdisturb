@@ -14,11 +14,14 @@ import java.nio.file.StandardCopyOption.REPLACE_EXISTING
  * so the page can be played and screenshotted in a browser. `gradle -p core run --args="serve 8765 ../app/src/main/assets/game"`
  * Query `?seed=` on /api/new restarts with a fixed seed.
  */
-fun serve(port: Int, root: File, initialSave: File? = null, saveTo: File? = null, mutationTrial: Boolean = false) {
+fun serve(
+    port: Int, root: File, initialSave: File? = null, saveTo: File? = null,
+    mutationTrial: Boolean = false, prestigeExchange: Boolean = false,
+) {
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile
     require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
-    val live = Engine(RuleSet.live().copy(mutationTrialPilot = mutationTrial))
+    val live = Engine(RuleSet.live().copy(mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange))
     fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
     val source = saveFile?.takeIf { it.exists() } ?: initialSave
     var session = sessionFor(source?.readText()?.let(SaveCodec::decode))
@@ -32,6 +35,8 @@ fun serve(port: Int, root: File, initialSave: File? = null, saveTo: File? = null
         val route = ex.requestURI.path.removePrefix("/api/")
         if (route == "new" || route == "wipe") clockOffset = 0L
         val now = q["now"]?.toLongOrNull() ?: System.currentTimeMillis() + clockOffset
+        val generation = q["generation"]?.toLongOrNull()
+        val app = q["app"].orEmpty()
         val body = when (route) {
             "v19Fixture" -> {
                 val stamp = java.time.LocalDate.parse(q["day"] ?: "2026-12-10").toEpochDay() * DAY_MS + 36_000_000
@@ -59,7 +64,9 @@ fun serve(port: Int, root: File, initialSave: File? = null, saveTo: File? = null
             }
             "snapshot" -> session.snapshot(now)
             "startMutationTrial" -> session.startMutationTrial(q["app"].orEmpty(), now)
-            "sync" -> session.sync(now)
+            "researchMutation" -> session.researchMutation(app, now)
+            "assignPrestigeStar" -> session.assignPrestigeStar(generation ?: -1, q["id"].orEmpty(), app, now)
+            "assignPrestigeMutation" -> session.assignPrestigeMutation(generation ?: -1, q["grade"]?.toIntOrNull() ?: 0, app, now)
             "meta" -> session.meta(now)
             "challengeStart" -> session.challengeStart(now)
             "challengeStartV2" -> session.challengeStartV2(now)
@@ -119,7 +126,13 @@ fun serve(port: Int, root: File, initialSave: File? = null, saveTo: File? = null
                 session = sessionFor(session.state.copy(level = lv, runEarned = p, wallet = p * java.math.BigInteger.valueOf((q["wallet"] ?: "3").toLong()), appLevels = q["apps"]?.split(",")?.mapIndexed { i, v -> session.state.appLevels.keys.elementAtOrNull(i) to v.toInt() }?.filter { it.first != null }?.associate { it.first!! to it.second }?.let { session.state.appLevels + it } ?: session.state.appLevels), now = now); session.snapshot(now) }
             "buy" -> session.buy(q.getValue("app"), now, equip = q["equip"] == "1")
             "upgrade" -> session.upgrade(q.getValue("app"), now)
-            "reset" -> session.reset(now)
+            "reset", "sync" -> {
+                val selected = if (listOf("generation", "stars", "mutation").any(q::containsKey))
+                    PrestigeExchangeSelection(generation ?: -1, q["stars"].orEmpty().split(",").filter(String::isNotBlank).toSet(),
+                        q["mutation"] == "1")
+                else null
+                if (route == "reset") session.reset(now, selected) else session.sync(now, selected)
+            }
             "offline" -> session.offline(q.getValue("ms").toLong(), now)
             else -> "{}"
         }.toByteArray()

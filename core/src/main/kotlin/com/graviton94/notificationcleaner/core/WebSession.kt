@@ -119,6 +119,19 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun startMutationTrial(appId: String, now: Long = System.currentTimeMillis()): String =
         act(now, operation = "mutation_trial_started", operationId = appId) { MutationTrials.start(engine.rules, it, appId) ?: it }
 
+    fun researchMutation(appId: String, now: Long): String =
+        act(now, operation = "mutation_researched", operationId = appId) { shop.researchMutation(it, appId) ?: it }
+
+    fun assignPrestigeStar(generation: Long, id: String, appId: String, now: Long): String =
+        act(now, operation = "prestige_star_assigned", operationId = appId) {
+            PrestigeExchange.assignStar(engine, it, generation, id, appId) ?: it
+        }
+
+    fun assignPrestigeMutation(generation: Long, grade: Int, appId: String, now: Long): String =
+        act(now, operation = "prestige_mutation_assigned", operationId = appId) {
+            PrestigeExchange.assignMutation(engine, it, generation, grade, appId) ?: it
+        }
+
     private var weeklyOwner: String? = null
 
     /** After the host has selected the authenticated account's save. Null unbinds on sign-out. */
@@ -353,7 +366,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }.toString()
     }
     fun upgrade(appId: String, now: Long): String = act(now, operation = "upgrade_buy", operationId = appId) { s -> engine.upgrade(s, appId).let { n -> if (n !== s) meta.upgraded(n, 1, now) else n } }
-    fun reset(now: Long): String = act(now, prestige = "reset") { s -> meta.reset(s, now)?.also { offlineAdOffer = null } ?: s }
+    fun reset(now: Long, exchange: PrestigeExchangeSelection? = null): String =
+        act(now, prestige = "reset") { s -> meta.reset(s, now, exchange)?.also { offlineAdOffer = null } ?: s }
 
     /** ×1, ×10 or "max" levels of one app; "all" raises the lowest affordable levels across the deck. */
     fun upgradeN(appId: String, n: String, now: Long): String = act(now, operation = "upgrade_buy", operationId = if (n == "all") "all" else appId) { s ->
@@ -369,7 +383,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun tapDrill(now: Long): String { state = engine.tapDrill(tick(now), now); return buildJsonObject { put("taps", state.drillTaps) }.toString() }
 
     /** 클라우드 동기화 (2nd prestige) and its shop: GB survives everything. */
-    fun sync(now: Long): String = act(now, prestige = "sync") { s -> meta.sync(s, now)?.also { offlineAdOffer = null } ?: s }
+    fun sync(now: Long, exchange: PrestigeExchangeSelection? = null): String =
+        act(now, prestige = "sync") { s -> meta.sync(s, now, exchange)?.also { offlineAdOffer = null } ?: s }
 
     fun buyCloud(item: String, now: Long): String = act(now) { s ->
         CloudItem.entries.firstOrNull { it.name == item }?.let { engine.buyCloud(s, it) } ?: s
@@ -1432,6 +1447,42 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         put("multiplierPermille", bonus.multiplierPermille)
     }
 
+    private fun prestigeExchange(s: GameState, files: BigInteger, gb: BigInteger): JsonObject {
+        val inventory = s.account.prestigeExchange ?: PrestigeExchangeInventory()
+        val stars = s.account.premium.entries.filter { Catalog.hasApp(it.key) && it.value in 1..engine.rules.premiumMaxStars }
+            .sortedBy { it.key }
+        val count = stars.size + if (inventory.mutation?.app != null) 1 else 0
+        return buildJsonObject {
+            put("generation", inventory.generation)
+            put("resetReleaseLimit", if (s.level >= engine.rules.resetLevel && files.signum() > 0) minOf(1, count) else 0)
+            put("syncReleaseLimit", if (gb.signum() > 0) count else 0)
+            putJsonArray("assignedStars") {
+                stars.forEach { (app, rank) -> add(buildJsonObject {
+                    put("app", app)
+                    put("tier", Catalog.app(app).tier)
+                    put("stars", rank)
+                }) }
+            }
+            putJsonArray("starVouchers") {
+                inventory.starVouchers.forEach { voucher -> add(buildJsonObject {
+                    put("id", voucher.id)
+                    put("tier", voucher.tier)
+                    put("stars", voucher.stars)
+                    put("targets", JsonArray(PrestigeExchange.starTargets(engine, s, voucher).map(::JsonPrimitive)))
+                }) }
+            }
+            inventory.mutation?.let { right -> putJsonObject("mutation") {
+                put("grade", right.grade)
+                put("app", right.app?.let(::JsonPrimitive) ?: JsonNull)
+                put("active", PrestigeExchange.activeMutation(engine.rules, s) != null)
+                if (right.app == null) put("targets", JsonArray(
+                    PrestigeExchange.mutationTargets(engine, s, right.grade).map(::JsonPrimitive)))
+            } }
+            put("researchCostData", PrestigeExchange.researchCost)
+            put("researchOffers", JsonArray(PrestigeExchange.researchOffers(engine, s).map(::JsonPrimitive)))
+        }
+    }
+
     private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
         val main = home ?: s
         val gbNow = if (home == null) engine.cloudGbExact(s, now) else BigInteger.ZERO
@@ -1440,6 +1491,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val current = ActionForecast(engine, s)
         put("claimables", JsonArray(offers.map { it.json() }))
         put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current)))
+        if (home == null && engine.rules.prestigeExchangePilot && !s.challengeBoard)
+            put("prestigeExchange", prestigeExchange(s, filesNow, gbNow))
         if (home == null && engine.rules.mutationTrialPilot && !s.challengeBoard) {
             val mutationOffers = MutationTrials.offers(engine.rules, s)
             val trial = s.account.mutationTrial
