@@ -255,6 +255,10 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "prestige-crossover") return prestigeCrossover(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
+        args.getOrNull(4) == "rebuy")
+    if (args.firstOrNull() == "app-scope-budget") return appScopeBudget(java.io.File(args[1]))
+    if (args.firstOrNull() == "mutation-trial") return mutationTrial(java.io.File(args[1]))
     if (args.firstOrNull() == "app-upgrade-pilot") return appUpgradePilot(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
         args.getOrNull(4)?.split(',')?.map(Payer::valueOf) ?: Payer.entries)
     if (args.firstOrNull() == "app-exchange-fixture") return appExchangeFixture(java.io.File(args[1]))

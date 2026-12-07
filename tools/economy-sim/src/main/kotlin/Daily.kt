@@ -55,6 +55,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "v3AppCurve" -> r.copy(v3AppCurve = v.toBooleanStrict())
             "appDecadeJumpPermille" -> r.copy(appDecadeJumpPermille = v.toInt().also { require(it in 0..1_000) })
             "appDecadeTailOnly" -> r.copy(appDecadeTailOnly = v.toBooleanStrict())
+            "appLocalStepPermille" -> r.copy(appLocalStepPermille = v.toInt().also { require(it in 0..500) })
             "v3AppSlopePermille" -> r.copy(v3AppSlopePermille = v.toInt())
             "syncMinResets" -> r.copy(syncMinResets = v.toInt())
             "wallWindowMinutes" -> r.copy(wallWindowMinutes = v.toInt())
@@ -185,6 +186,8 @@ internal class SessionControls(private val start: Long, private val end: Long) {
     }
 }
 
+enum class PrestigeChoice { Hold, Reset, Sync }
+
 interface DailyAudit {
     val throughDay: Int
     fun startSession(day: Int, state: GameState, now: Long) = Unit
@@ -201,6 +204,8 @@ interface DailyAudit {
     fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long)
     fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int)
     fun startNextRun(kind: String, before: GameState, after: GameState): GameState = after
+    fun prestigeAt(sessionIndex: Int): PrestigeChoice? = null
+    fun missedPrestige(sessionIndex: Int, action: PrestigeChoice) = Unit
     fun latePrestigeChoice(action: String, state: GameState, day: Double, activeMin: Double) = Unit
     fun endDay(day: Int, state: GameState)
     fun shopSpend(before: GameState, after: GameState) = Unit
@@ -523,13 +528,15 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 (base + add).toBigDecimal().divide(base.toBigDecimal(), java.math.MathContext.DECIMAL64).toDouble()
             }
             sinceReset++
-            if (savingForLastApp(s)) continue
+            val sessionIndex = day * plan.sessions + session
+            val scripted = audit?.prestigeAt(sessionIndex)
+            if (scripted == PrestigeChoice.Hold || (scripted == null && savingForLastApp(s))) continue
             val nearLastApp = screenOnly && engine.rules.progressionV3 && tl.lastAppDay == null &&
                 s.level in LATE_PRESTIGE_MIN_LEVEL until lastApp.unlockLevel
             // 2nd prestige: sync at the wall, when resets have stopped paying for a while.
             val gb = engine.cloudGbNow(s, t)
-            val syncChoice = if (engine.rules.progressionV3) engine.syncWall(s, t) else
-                (sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s, t)
+            val syncChoice = if (scripted != null) scripted == PrestigeChoice.Sync else if (engine.rules.progressionV3)
+                engine.syncWall(s, t) else (sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s, t)
             if (resets && gb > 0 && syncChoice) {
                 if (nearLastApp) audit?.latePrestigeChoice("sync", s, dayOf(t), tl.activeMin)
                 if (traceResets && seed == traceSeed) println("  동기화 d${"%.1f".format(dayOf(t))} Lv${s.level} +$gb GB 평생 ${s.backup.cloud.lifetime + gb} 이번 주기 파일 ${s.backup.lifetime}")
@@ -550,11 +557,15 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 heldResetThisRun = false
                 continue
             }
+            if (scripted == PrestigeChoice.Sync) {
+                audit?.missedPrestige(sessionIndex, scripted)
+                continue
+            }
             val resetSlope = Math.log(gain) / (tl.activeMin - resetClock).coerceAtLeast(1.0)
             val resetByPolicy = if (derivativeReset) bestResetSlope > 0 && resetSlope < 0.95 * bestResetSlope else gain >= 1.6
             bestResetSlope = maxOf(bestResetSlope, resetSlope)
-            val resetChoice = if (engine.rules.progressionV3) engine.resetCadenceReady(s) else
-                resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s)
+            val resetChoice = if (scripted == PrestigeChoice.Reset) true else if (engine.rules.progressionV3)
+                engine.resetCadenceReady(s) else resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s)
             if (resets && s.level >= engine.rules.resetLevel && offer > 0 && resetChoice) {
                 if (nearLastApp && holdLateReset && !heldResetThisRun && s.level >= s.backup.bestLevel - 1) {
                     heldResetThisRun = true
@@ -585,6 +596,8 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 bestResetSlope = 0.0
                 resetClock = tl.activeMin
                 heldResetThisRun = false
+            } else if (scripted == PrestigeChoice.Reset) {
+                audit?.missedPrestige(sessionIndex, scripted)
             }
         }
         tl.runDigitsByDay[day + 1] = s.runEarned.toString().length

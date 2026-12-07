@@ -186,10 +186,14 @@ data class RunIncomePilot(
     val regions: Map<Region, Int> = emptyMap(),
     val categories: Map<Category, Int> = emptyMap(),
     val categoryInIncomeBudget: Boolean = false,
+    val regionPerRankBp: Int = 105,
+    val categoryPerRankBp: Int = 175,
+    val categoryThreeMembersBp: Int = 0,
 ) {
     fun basisPoints(rank: Int, perRank: Int): Long = rank.toLong() * perRank + rank / 10L * perRank * 3
-    fun incomeBp(region: Region): Long = basisPoints(all, 45) + basisPoints(regions[region] ?: 0, 105)
-    fun categoryBp(category: Category): Long = basisPoints(categories[category] ?: 0, 175)
+    fun incomeBp(region: Region): Long = basisPoints(all, 45) + basisPoints(regions[region] ?: 0, regionPerRankBp)
+    fun categoryBp(category: Category, realMembers: Int = 2): Long =
+        basisPoints(categories[category] ?: 0, categoryPerRankBp + if (realMembers >= 3) categoryThreeMembersBp else 0)
     fun categoryPct(category: Category): Int = if (categoryInIncomeBudget) 0 else (categoryBp(category) / 100).toInt()
 }
 
@@ -536,7 +540,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val rs = rules.synergyPercent(region, s.backup, rules.regionSynergySteps).let { if (on(s, "papago")) it * 110 / 100 else it }
         val c = groups.categories[app.category.ordinal]
         val extra = if (c >= 2) rules.earlyAppSynergy(app, rank) else 0
-        val mutation = s.deckMutationPilot?.takeIf { it.appId in s.active && s.account.stars(it.appId) >= rules.premiumMaxStars }
+        val mutation = s.deckMutationPilot?.takeIf {
+            !s.challengeBoard && it.appId in s.active && s.account.stars(it.appId) >= rules.premiumMaxStars
+        }
         val pilotMember = if (mutation?.category == app.category && c >= 1) 1 else 0
         val secondary = if (mutation?.appId == app.id) {
             val members = groups.categories[mutation.category.ordinal]
@@ -556,10 +562,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val native = num * BigInteger.valueOf((100L + rd) * (100L + cd)) * pro
         val nativeDen = den * hundred.pow(2)
         val bp = s.runIncomePilot?.let { pilot ->
-            val categoryBp = pilot.categoryBp(app.category)
-            val qualifies = pilot.categoryInIncomeBudget && categoryBp > 0L &&
-                s.active.count { Catalog.app(it).category == app.category } >= 2
-            pilot.incomeBp(app.region) + if (qualifies) categoryBp else 0L
+            val members = if (pilot.categoryInIncomeBudget && (pilot.categories[app.category] ?: 0) > 0)
+                s.active.count { Catalog.app(it).category == app.category } else 0
+            pilot.incomeBp(app.region) + if (members >= 2) pilot.categoryBp(app.category, members) else 0L
         } ?: 0L
         return if (bp == 0L) native to nativeDen
             else native * BigInteger.valueOf(10_000 + bp) to nativeDen * BigInteger.valueOf(10_000)

@@ -50,6 +50,25 @@ class ProgressionV3Test {
     }
 
     @Test
+    fun localStepPilotKeepsLegacyMilestonesAndEveryRankIncreasesIncome() {
+        val live = RuleSet.live()
+        val pilot = live.copy(appLocalStepPermille = 200)
+        val app = Catalog.app("game_blocks")
+        val backup = Backup(items = mapOf(BackupItem.Milestone to 3))
+        fun value(rule: RuleSet, rank: Int) = rule.baseValue(app, rank, backup).let { (n, d) -> n * BigInteger.TEN.pow(12) / d }
+        for (rank in listOf(1, 5, 10, 16, 24, 25, 26, 34, 36, 44, 50, 100, 500, 600)) {
+            assertEquals(value(live, rank), value(pilot, rank), "rank $rank")
+        }
+        for (rank in 2..50) assertTrue(value(pilot, rank) > value(pilot, rank - 1), "rank $rank")
+        for (rank in listOf(20, 30, 40)) {
+            assertTrue(value(pilot, rank) * value(live, rank - 1) > value(live, rank) * value(pilot, rank - 1))
+        }
+        assertEquals(20, pilot.nextAppMilestone(19, app))
+        assertEquals(25, pilot.nextAppMilestone(20, app))
+        assertEquals(0, live.appLocalStepPermille)
+    }
+
+    @Test
     fun pilotIncomeAndSecondaryTagUseTheirSeparateBudgets() {
         val live = Engine(RuleSet.live())
         val ids = listOf("game_blocks", "game_monster", "ott", "dance")

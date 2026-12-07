@@ -32,6 +32,7 @@ internal class PrestigeExchangePilot(
     private val policy: ExchangePolicy = exchangePolicy,
     private val enableMutation: Boolean = researchInPilot,
     initialMutation: DeckMutationPilot? = null,
+    private val preferRebuy: Boolean = false,
 ) {
     private var mutation: DeckMutationPilot? = initialMutation
     var resetMoves = 0
@@ -63,8 +64,9 @@ internal class PrestigeExchangePilot(
         }
         val owned = before.appLevels.keys.sorted().groupBy { Catalog.app(it).tier }
         val touched = mutableSetOf<String>()
+        val scoringState = if (preferRebuy) after.copy(appLevels = before.appLevels.mapValues { 1 }) else before
         fun value(premium: Map<String, Int>, board: List<String>, mut: DeckMutationPilot?): BigInteger {
-            val score = before.withAccount { it.copy(premium = premium) }.copy(deckMutationPilot = mut)
+            val score = scoringState.withAccount { it.copy(premium = premium) }.copy(deckMutationPilot = mut)
             return engine.deckValuation(score, BigInteger.valueOf(1_000))(board)
         }
         var best = if (limit > 0) value(stars, deck, mutation) else BigInteger.ZERO
@@ -77,6 +79,7 @@ internal class PrestigeExchangePilot(
             var bestValue = best
             for (to in owned[Catalog.app(from).tier].orEmpty()) {
                 if (to == from || to in touched || stars[to] == stars[from] || (to !in deck && from !in deck)) continue
+                if (preferRebuy && (!engine.unlocked(after, to) || engine.appPrice(after, to) > engine.appPrice(after, from))) continue
                 val changed = swapBundles(stars, from, to)
                 val trialDeck = if (to in deck) deck else deck.map { if (it == from) to else it }
                 val trial = value(changed, trialDeck, mutation)

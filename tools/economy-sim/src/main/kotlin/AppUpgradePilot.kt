@@ -15,8 +15,10 @@ private enum class Scope(val level: Int, val priceBp: Int, val growth: Int) {
     All(12, 220, 1_270), Region(16, 145, 1_240), Synergy(20, 105, 1_210),
 }
 
-private val commonScopeAnchor = System.getenv("SIM_PILOT_SCOPE_COMMON_ANCHOR") == "1"
-private val categoryInIncomeBudget = System.getenv("SIM_PILOT_SYNERGY_INCOME") == "1"
+private data class ScopePricing(val commonAnchor: Boolean, val synergyInIncome: Boolean, val synergyPriceBp: Int = 330,
+    val roleRates: Boolean = false)
+private val livePilotPricing = ScopePricing(System.getenv("SIM_PILOT_SCOPE_COMMON_ANCHOR") == "1",
+    System.getenv("SIM_PILOT_SYNERGY_INCOME") == "1", roleRates = System.getenv("SIM_PILOT_SCOPE_ROLE_RATES") == "1")
 
 internal val pilotScopes = System.getenv("SIM_PILOT_SCOPES").orEmpty().split(',')
     .filter { it.isNotBlank() }.toSet().also { names -> require(names.all { it in Scope.entries.map { s -> s.name } }) }
@@ -26,25 +28,29 @@ internal data class PilotScopeQuote(val id: String, val cost: BigInteger, val ne
 private val clearCount = BigInteger.valueOf(1_000)
 private val ten = BigInteger.TEN
 private val scale = BigInteger.valueOf(10_000)
-private val scopePrices = java.util.concurrent.ConcurrentHashMap<Triple<RuleSet, Scope, Int>, BigInteger>()
+private data class ScopePriceKey(val rules: RuleSet, val scope: Scope, val rank: Int, val pricing: ScopePricing)
+private val scopePrices = java.util.concurrent.ConcurrentHashMap<ScopePriceKey, BigInteger>()
 
 private fun ratio(num: BigInteger, den: BigInteger): Double =
     num.toBigDecimal().divide(den.toBigDecimal(), MathContext.DECIMAL64).toDouble()
 
-private fun scopeQuotes(engine: Engine, state: GameState, scopes: Set<String>, limit: BigInteger?): List<PilotScopeQuote> {
+private fun scopeQuotes(engine: Engine, state: GameState, scopes: Set<String>, limit: BigInteger?,
+    pricing: ScopePricing = livePilotPricing): List<PilotScopeQuote> {
     val available = Scope.entries.filter { it.name in scopes && state.level >= it.level }
     if (available.isEmpty()) return emptyList()
-    val ranks = state.runIncomePilot ?: RunIncomePilot(categoryInIncomeBudget = categoryInIncomeBudget)
+    val ranks = state.runIncomePilot ?: if (pricing.roleRates) RunIncomePilot(categoryInIncomeBudget = true,
+        regionPerRankBp = 55, categoryPerRankBp = 140, categoryThreeMembersBp = 80)
+        else RunIncomePilot(categoryInIncomeBudget = pricing.synergyInIncome)
     val apps = state.active.map(Catalog::app)
     val oldValue by lazy { engine.deckValuation(state, clearCount)(state.active) }
     val quotes = mutableListOf<PilotScopeQuote>()
     fun quote(scope: Scope, id: String, rank: Int, after: RunIncomePilot) {
-        val price = scopePrices.computeIfAbsent(Triple(engine.rules, scope, rank)) {
-            val basis = if (commonScopeAnchor) 12 else scope.level
-            val priceBp = if (!commonScopeAnchor) scope.priceBp else when (scope) {
+        val price = scopePrices.computeIfAbsent(ScopePriceKey(engine.rules, scope, rank, pricing)) {
+            val basis = if (pricing.commonAnchor) 12 else scope.level
+            val priceBp = if (!pricing.commonAnchor) scope.priceBp else when (scope) {
                 Scope.All -> 220
                 Scope.Region -> 280
-                Scope.Synergy -> 330
+                Scope.Synergy -> pricing.synergyPriceBp
             }
             val initial = (engine.rules.levelP(basis) * BigInteger.valueOf(priceBp.toLong()) / scale).max(BigInteger.ONE)
             Progression.rankedPrice(initial, scope.growth, rank, 10, 35)
@@ -218,4 +224,44 @@ fun appExchangeFixture(output: File) {
     PrestigeExchangePilot.checkFixture()
     csv(output, listOf("policy", "deck", "valued_app", "previous_holder", "next_holder", "before_p", "after_p", "errors"),
         PrestigeExchangePilot.lateMutationFixture().asSequence())
+}
+
+/** Isolate how much one group can earn when all groups see the same wallet and prepared deck. */
+fun appScopeBudget(output: File) {
+    require(simLiveRules)
+    val engine = Engine(simRules())
+    val fixtures = listOf(
+        Triple("mixed", "split", listOf("dance", "maps", "chat", "shopee")),
+        Triple("mixed", "one-pair", listOf("dance", "beat", "maps", "shopee")),
+        Triple("region", "asia", listOf("dance", "chat", "mall", "portal")),
+        Triple("region", "southeast", listOf("game_arena", "shopee", "michat", "agoda")),
+        Triple("synergy", "media", listOf("dance", "beat", "ott", "maps")),
+        Triple("synergy", "game", listOf("game_blocks", "game_kingdom", "game_arena", "shopee")),
+    )
+    val base = engine.newGame(1_000_000L, 5).copy(level = 40)
+    val rows = fixtures.asSequence().flatMap { (shape, name, deck) ->
+        val state = base.copy(active = deck, appLevels = deck.associateWith { 12 })
+        val initial = engine.deckValuation(state, clearCount)(deck)
+        val cheapestApp = deck.minOf { engine.upgradePrice(state, it) }
+        sequenceOf(ScopePricing(true, true, 330), ScopePricing(true, true, 450), ScopePricing(true, true, 550),
+            ScopePricing(true, true, 330, roleRates = true)).flatMap { pricing ->
+            sequenceOf(650, 1_800).flatMap { budgetBp ->
+                val budget = engine.rules.levelP(12) * BigInteger.valueOf(budgetBp.toLong()) / scale
+                Scope.entries.asSequence().map { scope ->
+                    var paid = state.copy(wallet = budget)
+                    var purchases = 0
+                    while (true) {
+                        val quote = scopeQuotes(engine, paid, setOf(scope.name), paid.wallet, pricing).maxByOrNull { it.ratio } ?: break
+                        paid = quote.next
+                        purchases++
+                    }
+                    val gained = engine.deckValuation(paid, clearCount)(deck) - initial
+                    listOf(shape, name, deck.joinToString("|"), pricing.roleRates, pricing.synergyPriceBp, budgetBp, budget, cheapestApp, scope.name,
+                        purchases, budget - paid.wallet, initial, gained, ratio(gained, initial) * 100)
+                }
+            }
+        }
+    }
+    csv(output, listOf("shape", "fixture", "deck", "role_rates", "synergy_price_bp", "wallet_bp", "wallet_p", "cheapest_app_rank_p",
+        "scope", "purchases", "spent_p", "original_p", "gain_p", "gain_pct"), rows)
 }

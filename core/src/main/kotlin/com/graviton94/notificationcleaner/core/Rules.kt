@@ -233,6 +233,8 @@ data class RuleSet(
     /** Experimental share of each rank band's log growth paid on the tenth rank; zero keeps live rules. */
     val appDecadeJumpPermille: Int = 0,
     val appDecadeTailOnly: Boolean = false,
+    /** Moves part of nearby rank growth into ranks 20, 30 and 40 while retaining the live anchors. */
+    val appLocalStepPermille: Int = 0,
     val v3AppSlopePermille: Int = 167,
     val v3BackupAlphaPermille: Int = 450,
     val v3GbAlphaPermille: Int = 450,
@@ -364,6 +366,14 @@ data class RuleSet(
     private fun decadeActive(rank: Int): Boolean =
         appDecadeJumpPermille > 0 && (!appDecadeTailOnly || rank >= Progression.APP_CONTINUATION)
 
+    private val localAppSteps = listOf(20, 30, 40)
+
+    private fun localRankUnits(rank: Int): Long {
+        val step = localAppSteps.firstOrNull { rank in (it - 3)..(it + 3) } ?: return rank * 1_000L
+        val shift = if (rank < step) step - 4 - rank else step + 4 - rank
+        return rank * 1_000L + shift * appLocalStepPermille.toLong()
+    }
+
     private val decadeAnchors by lazy { listOf(1) + levelMilestones.map { (it + 9) / 10 * 10 }.distinct() }
     private val decadeFactors = java.util.concurrent.ConcurrentHashMap<Triple<Int, Int, Int>, Pair<BigInteger, BigInteger>>()
 
@@ -387,6 +397,8 @@ data class RuleSet(
     }
 
     fun appMilestonePermille(app: AppDef, milestone: Int, backup: Backup): Int = when {
+        appLocalStepPermille > 0 && milestone in localAppSteps ->
+            (localRankUnits(milestone) * 1_000 / localRankUnits(milestone - 1)).toInt()
         decadeActive(milestone - 1) && milestone > 1 -> {
             val (oldNum, oldDen) = decadeFactor(app, milestone - 1, backup)
             val (num, den) = decadeFactor(app, milestone, backup)
@@ -407,8 +419,9 @@ data class RuleSet(
         val rank = big(level.toLong())
         // Match both value and slope at rank 500. Six decimal places keep each next rank valuable.
         val flat = !taper || level <= 500
-        val rankScale = if (flat) ONE else big(1_000_000)
-        val valueRank = if (flat) rank else
+        val local = appLocalStepPermille > 0 && level in 17..43
+        val rankScale = if (local) big(1_000) else if (flat) ONE else big(1_000_000)
+        val valueRank = if (local) big(localRankUnits(level)) else if (flat) rank else
             (rank * big(2_000) * rankScale.pow(2)).sqrt() - big(500) * rankScale
         val useAffinity = progressionV3 && v3AppCurve
         val base = if (useAffinity) appAffinity(app) else big(tierBase).pow(app.tier - 1)
@@ -449,7 +462,9 @@ data class RuleSet(
     fun nextAppMilestone(rank: Int, app: AppDef? = null): Int? {
         if (decadeActive(rank)) return Progression.next(rank, emptyList(), 10)
         if (progressionV3 && v3AppCurve && app != null && rank < earlyAppStep(app)) return earlyAppStep(app)
-        return Progression.next(rank, levelMilestones, if (progressionV3) Progression.APP_REPEAT else 0)
+        val shipped = Progression.next(rank, levelMilestones, if (progressionV3) Progression.APP_REPEAT else 0)
+        val local = if (appLocalStepPermille > 0) localAppSteps.firstOrNull { it > rank } else null
+        return if (local == null) shipped else minOf(local, shipped ?: local)
     }
 
     fun upgradePrice(app: AppDef, level: Int): BigInteger =

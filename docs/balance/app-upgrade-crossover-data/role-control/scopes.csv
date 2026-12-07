@@ -1,0 +1,9 @@
+profile,seed,shape_and_winner,quotes,snapshots
+Free,1,category-majority:All,7,7
+Ads,1,category-majority:All,3,7
+Ads,1,mixed:All,4,7
+Pass,1,category-majority:All,4,8
+Pass,1,mixed:All,4,8
+Spend30,1,category-majority:All,4,8
+Spend30,1,mixed:All,4,8
+Spend100,1,mixed:All,8,8
