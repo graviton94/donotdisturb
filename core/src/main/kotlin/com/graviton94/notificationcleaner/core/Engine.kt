@@ -234,6 +234,8 @@ enum class ChainEndReason { Natural, Spam, Cap }
 
 sealed interface Beat {
     data class Swiped(val row: Row, val earned: BigInteger) : Beat
+    data class Swapped(val upperId: Long, val lowerId: Long) : Beat
+    data class SpamBlocked(val rowId: Long) : Beat
     data class Merged(val into: Row, val fromId: Long) : Beat
     data class Burst(
         val row: Row, val chain: Int, val earned: BigInteger,
@@ -1113,18 +1115,59 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun swipe(input: GameState, rowId: Long, now: Long, visuals: Boolean = false): SwipeOutcome? =
         swipe(input, rowId, now, preview = false, visuals = visuals)
 
-    private fun swipe(input: GameState, rowId: Long, now: Long, preview: Boolean, visuals: Boolean = false): SwipeOutcome? {
+    fun swapNotifications(input: GameState, first: Long, second: Long, now: Long, visuals: Boolean = false): SwipeOutcome? =
+        swipe(input, first, now, preview = false, visuals = visuals, swapWith = second)
+
+    private data class SwapPlan(val seams: List<Int>, val burstContacts: Int)
+    internal data class NotificationSwapOption(val first: Long, val second: Long, val burstContacts: Int)
+
+    private fun planSwap(s: GameState, rows: List<Row>, top: Int): SwapPlan? {
+        if (rows[top].kind != RowKind.App || rows[top + 1].kind != RowKind.App) return null
+        fun moved(i: Int) = rows[when (i) { top -> top + 1; top + 1 -> top; else -> i }]
+        val seams = listOf(top, top + 2).filter {
+            it in 1 until rows.size && canMerge(s, moved(it - 1), moved(it))
+        }
+        val bursts = seams.filter { moved(it - 1).count + moved(it).count >= rules.threshold }
+        if (bursts.isEmpty()) return null
+        return SwapPlan(bursts + (seams - bursts.toSet()), bursts.size)
+    }
+
+    internal fun notificationSwapOptions(s: GameState): List<NotificationSwapOption> =
+        if (!BoardTools.canSwap(rules, s)) emptyList() else
+            (0 until s.rows.lastIndex).mapNotNull { i ->
+                planSwap(s, s.rows, i)?.let { NotificationSwapOption(s.rows[i].id, s.rows[i + 1].id, it.burstContacts) }
+            }.sortedByDescending { it.burstContacts }
+
+    private fun swipe(input: GameState, rowId: Long, now: Long, preview: Boolean, visuals: Boolean = false, swapWith: Long? = null): SwipeOutcome? {
         val state = tick(input, now)
         val fever = feverActive(state, now)
-        if (!canSwipe(state, now)) return null
+        val swapping = swapWith != null
+        if (if (swapping) !BoardTools.canSwap(rules, state) else !canSwipe(state, now)) return null
         val index = state.rows.indexOfFirst { it.id == rowId }
         if (index < 0) return null
 
         val rng = Rng(state.rng)
         val rows = state.rows.toMutableList()
         val beats = mutableListOf<Beat>()
-        val removed = rows.removeAt(index)
+        var pivot = index
+        val landings = ArrayDeque<Pair<Long, Long>>()
+        val removed = if (swapWith == null) rows.removeAt(index) else {
+            val other = rows.indexOfFirst { it.id == swapWith }
+            if (other < 0 || kotlin.math.abs(other - index) != 1) return null
+            val top = minOf(index, other)
+            val upper = rows[top]
+            val lower = rows[top + 1]
+            val plan = planSwap(state, rows, top) ?: return null
+            pivot = plan.seams.first()
+            rows[top] = lower
+            rows[top + 1] = upper
+            plan.seams.drop(1).forEach { landings.addLast(rows[it - 1].id to rows[it].id) }
+            beats += Beat.Swapped(upper.id, lower.id)
+            null
+        }
         var s = state
+        if (swapping) s = s.withAccount { it.copy(notificationSwapChargeCycle = null) }
+        val shield = BoardTools.shieldActive(rules, s, now)
         var earned = ZERO
         var cleared = ZERO
         var chain = 0
@@ -1139,8 +1182,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var drillUntil = state.drillUntil
         var drillTaps = state.drillTaps
         val guided = guideSwipe(state)
-        var freeSwipes = if (fever || guided) state.freeSwipes else (state.freeSwipes - 1).coerceAtLeast(0)
-        val usesBattery = !state.challengeBoard && !fever && !guided && state.freeSwipes <= 0
+        var freeSwipes = if (swapping || fever || guided) state.freeSwipes else (state.freeSwipes - 1).coerceAtLeast(0)
+        val usesBattery = !swapping && !state.challengeBoard && !fever && !guided && state.freeSwipes <= 0
         // 로빈훗훗: one gamble roll per swipe, ×0.5 to ×3 (mean about ×1.4). Hashed from the state so effects never
         // shift the board's random sequence for decks without the app.
         val roll = mix(state.rng xor state.swipes.toLong())
@@ -1158,8 +1201,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             categoryAdd.merge(app.category, n, BigInteger::add)
         }
 
-        if (!preview || removed.event == EventCard.GroupText || removed.event == EventCard.Update ||
-            removed.event == EventCard.Firmware) when (removed.kind) {
+        if (removed != null && (!preview || removed.event == EventCard.GroupText || removed.event == EventCard.Update ||
+            removed.event == EventCard.Firmware)) when (removed.kind) {
             RowKind.App, RowKind.Wild -> {
                 val n = BigInteger.valueOf(removed.count.toLong())
                 val e = manualP(state, earn(state, valueApp(state, removed), n, 0, ctx(direct = true, app = removed.app)))
@@ -1221,8 +1264,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         // Resolve the deletion seam first, then untouched contacts made by falling rows.
         val falling = rules.fallingChains && !preview
         val fallOdds = rules.fallMatchPermille + if (s.level >= rules.lateFallMatchFrom) rules.lateFallMatchBonusPermille else 0
-        val fallBoardSize = state.rows.size - 1 // Reserve the original swipe's slot for scheduled cards and alerts.
-        val landings = ArrayDeque<Pair<Long, Long>>()
+        val fallBoardSize = state.rows.size - if (swapping) 0 else 1 // Reserve the original swipe's slot for scheduled cards and alerts.
         var nextId = maxOf(state.nextId, (state.rows.maxOfOrNull(Row::id) ?: 0L) + 1)
         var physicalBursts = 0
         var steps = 0
@@ -1233,9 +1275,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 val below = rows.firstOrNull()
                 val baseSpamChance = ((physicalBursts - rules.fallSpamFrom + 1).coerceAtLeast(0) *
                     rules.fallSpamStepPermille).coerceAtMost(rules.fallSpamMaxPermille)
-                val spamChance = baseSpamChance * rules.spamEverySwipes / spamInterval(s)
+                val currentSpamChance = baseSpamChance * rules.spamEverySwipes / spamInterval(s)
+                val spamChance = currentSpamChance * BoardTools.spamChainPermille(rules, s.backup.lv(BackupItem.SpamFilter)) / 1_000
                 val row = when {
-                    now >= s.dndUntil && spamChance > 0 && rows.count { it.kind == RowKind.Spam } < spamCap(s) &&
+                    !shield && now >= s.dndUntil && spamChance > 0 && rows.count { it.kind == RowKind.Spam } < spamCap(s) &&
                         rng.next(1_000) < spamChance ->
                         Row(nextId++, RowKind.Spam, copyAt = s.swipes + 1 + rules.spamCopyAfterSwipes)
                     pattern.isNotEmpty() -> Row(nextId++, RowKind.App, pattern.first(),
@@ -1269,15 +1312,20 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var pendingChainEffect = false
         var whyStacks = state.whyStacks
         val bestTier = bestTier(s)
-        var pivot = index
         var chainBonus = 0  // 메롱: later bursts in this swipe count one more chain
         while (true) {
             if (!matches(pivot)) {
-                val blockedBySpam = rows.getOrNull(pivot - 1)?.kind == RowKind.Spam ||
-                    rows.getOrNull(pivot)?.kind == RowKind.Spam
+                val spamAt = if (rows.getOrNull(pivot)?.kind == RowKind.Spam) pivot
+                else if (rows.getOrNull(pivot - 1)?.kind == RowKind.Spam) pivot - 1 else null
+                if (shield && physicalBursts > 0 && spamAt != null && steps < rules.fallWorkLimit) {
+                    beats += Beat.SpamBlocked(rows.removeAt(spamAt).id)
+                    if (spamAt < pivot) pivot--
+                    steps++
+                    continue
+                }
                 val landing = if (falling) remainingLanding() else null
                 if (landing == null) {
-                    if (blockedBySpam) stop = ChainEndReason.Spam
+                    if (spamAt != null) stop = ChainEndReason.Spam
                     break
                 }
                 pivot = landing
@@ -1584,7 +1632,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             if (next.account.firstBatteryDepletedAtMs == null)
                 next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
         }
-        val recovery = if (rules.recoveryJobPilot && next.recoveryJob != null)
+        val recovery = if (RecoveryJobs.enabled(rules) && next.recoveryJob != null)
             RecoveryJobs.settle(this, next, beats, fever, rateIncome.min(earned), room - earned) else null
         val paid = recovery?.paid ?: ZERO
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
@@ -1612,10 +1660,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         // and the board locks into spam forever (found by the BM simulator, 11-23).
         val spamRows = rows.count { it.kind == RowKind.Spam }
         val spamMax = spamCap(state)
-        val overdue = if (beginnerQuiet(state) || on(state, "secret") || spamRows >= spamMax) -1 else rows.indexOfFirst { it.kind == RowKind.Spam && it.copyAt in 1..n }  // 텔레그림
+        val shield = BoardTools.shieldActive(rules, state, now)
+        val overdue = if (shield || beginnerQuiet(state) || on(state, "secret") || spamRows >= spamMax) -1
+        else rows.indexOfFirst { it.kind == RowKind.Spam && it.copyAt in 1..n }  // 텔레그림
         if (overdue >= 0) rows[overdue] = rows[overdue].copy(copyAt = 0)
         val quiet = now < state.dndUntil  // 방해 금지: no interruptions
-        var spam = !quiet && spamRows < spamMax && (overdue >= 0 || n % spamInterval(state) == 0)
+        var spam = !shield && !quiet && spamRows < spamMax && (overdue >= 0 || n % spamInterval(state) == 0)
         val callLevel = if (rules.progressionV3 && firstRun(state)) maxOf(5, rules.callUnlockLevel) else rules.callUnlockLevel
         var call = !quiet && state.level >= callLevel && n % interruptionInterval(state, rules.callEverySwipes) == 0 &&
             rows.none { it.kind == RowKind.Call }

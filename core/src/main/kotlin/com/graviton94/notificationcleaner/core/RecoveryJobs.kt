@@ -21,6 +21,7 @@ data class RecoveryJobProgress(
     val sampledP: BigInteger = ZERO,
     val sampledMoves: Int = 0,
     val paid: BigInteger? = null,
+    val swapGranted: Boolean = false,
 )
 
 internal object RecoveryJobs {
@@ -31,10 +32,12 @@ internal object RecoveryJobs {
 
     data class Offer(val target: String, val kinds: List<RecoveryJobKind>)
 
+    fun enabled(rules: RuleSet): Boolean = rules.recoveryJobPilot || rules.boardToolsPilot
+
     private fun spent(s: GameState) = (s.account.recoveryPaidCycle ?: -1) >= s.backup.cloud.syncs
 
     fun offer(engine: Engine, s: GameState, now: Long): Offer? {
-        if (!engine.rules.recoveryJobPilot || s.challengeBoard || s.recoveryJob != null ||
+        if (!enabled(engine.rules) || s.challengeBoard || s.recoveryJob != null ||
             s.backup.cloud.syncs < 1 || s.level < minLevel || !engine.resetSuggested(s) || spent(s)) return null
         val bestLevel = maxOf(s.level, s.backup.bestLevel)
         val target = Catalog.forRules(engine.rules).asSequence()
@@ -63,7 +66,7 @@ internal object RecoveryJobs {
 
     fun settle(engine: Engine, s: GameState, beats: List<Beat>, fever: Boolean, directP: BigInteger, room: BigInteger): Settlement {
         val job = s.recoveryJob ?: return Settlement(s)
-        if (!engine.rules.recoveryJobPilot || s.challengeBoard || job.paid != null ||
+        if (!enabled(engine.rules) || s.challengeBoard || job.paid != null ||
             job.cycle != s.backup.cloud.syncs || spent(s)) return Settlement(s)
         if (goalsMet(job)) return pay(engine, s, job, room)
         val apps = beats.filterIsInstance<Beat.Burst>().mapNotNull { if (it.row.kind == RowKind.App) it.row.app else null }
@@ -89,6 +92,11 @@ internal object RecoveryJobs {
     }
 
     private fun pay(engine: Engine, s: GameState, job: RecoveryJobProgress, room: BigInteger): Settlement {
+        if (engine.rules.boardToolsPilot) {
+            return Settlement(s.copy(recoveryJob = job.copy(paid = ZERO, swapGranted = true)).withAccount {
+                it.copy(recoveryPaidCycle = job.cycle, notificationSwapUnlocked = true, notificationSwapChargeCycle = job.cycle)
+            })
+        }
         val fourMinutes = if (job.sampledMoves > 0)
             job.sampledP * BigInteger.valueOf(4L * engine.rules.referenceClearsPerMinute) /
                 BigInteger.valueOf(job.sampledMoves.toLong()) else ZERO

@@ -381,6 +381,19 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             if (type == null || run != runKey(s)) s else RecoveryJobs.start(engine, s, type, now) ?: s
         }
 
+    fun swapNotifications(first: Long, second: Long, run: String, now: Long): String {
+        val before = tick(now)
+        val swapped = if (home == null && run == runKey(before))
+            engine.swapNotifications(before, first, second, now, visuals = true) else null
+        if (swapped == null)
+            return buildJsonObject { put("ok", false); put("state", snap(before, now)) }.toString()
+        state = meta.record(swapped.state, swapped, now)
+        return outcome(swapped, now, before, takeScenes(before, now, "swipe", swapped)).toString()
+    }
+
+    fun startSpamShield(now: Long): String =
+        act(now, operation = "spam_shield_started") { BoardTools.startShield(engine.rules, it, now) ?: it }
+
     fun reset(now: Long, exchange: PrestigeExchangeSelection? = null): String =
         act(now, prestige = "reset") { s -> meta.reset(s, now, exchange)?.also { offlineAdOffer = null } ?: s }
 
@@ -1507,7 +1520,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     }
 
     private fun recoveryJob(s: GameState, now: Long): JsonObject? {
-        if (!engine.rules.recoveryJobPilot || home != null || s.challengeBoard) return null
+        if (!RecoveryJobs.enabled(engine.rules) || home != null || s.challengeBoard) return null
         val job = s.recoveryJob
         val offer = if (job == null) RecoveryJobs.offer(engine, s, now) else null
         if (job == null && offer == null) return null
@@ -1517,6 +1530,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 put("status", "offered")
                 put("targetApp", offer.target)
                 put("choices", JsonArray(offer.kinds.map { JsonPrimitive(it.id) }))
+                put("rewardKind", if (engine.rules.boardToolsPilot) "notification_swap" else "p")
             }
             if (job != null) {
                 put("status", when {
@@ -1533,7 +1547,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     put("feverApps", if (RecoveryJobs.goalsMet(job) || (engine.feverActive(s, now) && job.feverUntil == s.feverUntil))
                         job.feverApps.size else 0)
                 }
-                job.paid?.let { amount("paidP", it) }
+                if (job.swapGranted) put("swapGranted", true) else job.paid?.let { amount("paidP", it) }
             }
             put("requiredBursts", RecoveryJobs.requiredBursts)
             put("requiredCategories", RecoveryJobs.requiredCategories)
@@ -1551,6 +1565,22 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val goalAction by lazy { protectedApp?.let { adviseApp(it, s, now, offers, current) } }
         put("claimables", JsonArray(offers.map { it.json() }))
         recoveryJob(s, now)?.let { put("recoveryJob", it) }
+        if (engine.rules.boardToolsPilot && home == null && !s.challengeBoard) putJsonObject("boardTools") {
+            put("run", runKey(s))
+            put("swapUnlocked", s.account.notificationSwapUnlocked)
+            put("swapCharge", if (BoardTools.canSwap(engine.rules, s)) 1 else 0)
+            putJsonArray("swapPairs") {
+                engine.notificationSwapOptions(s).forEach { (first, second, burstContacts) -> add(buildJsonObject {
+                    put("first", first)
+                    put("second", second)
+                    put("burstContacts", burstContacts)
+                }) }
+            }
+            put("spamShieldAvailable", BoardTools.shieldAvailable(engine.rules, s, now))
+            put("spamShieldLeftMs", (s.account.spamShieldUntil - now).coerceAtLeast(0))
+            put("spamShieldDurationMs", BoardTools.shieldDurationMs)
+            put("fallSpamScalePermille", BoardTools.spamChainPermille(engine.rules, s.backup.lv(BackupItem.SpamFilter)))
+        }
         put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current, protectedApp,
             if (current.deckUpgradePilotOpen) goalAction else null)))
         if (home == null && current.deckUpgradeLines.isNotEmpty()) putJsonObject("deckUpgrades") {
@@ -1794,6 +1824,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         put("ok", true)
         putProgress(before, now, "swipe", scenes)
         if (home == null) put("telemetryEvent", telemetryEvent("swipe") {
+            if (o.beats.any { it is Beat.Swapped }) put("input", "swap")
+            val blocked = o.beats.count { it is Beat.SpamBlocked }
+            if (blocked > 0) put("autoBlockedSpam", blocked)
             put("firstSwipe", state.account.stats[Stat.Swipes.name] == 1L)
             put("firstBatteryDepleted", before.account.firstBatteryDepletedAtMs == null &&
                 state.account.firstBatteryDepletedAtMs != null)
@@ -1803,7 +1836,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("end", o.beats.filterIsInstance<Beat.ChainEnd>().lastOrNull()?.reason?.name?.lowercase() ?: "none")
         })
         put("earned", big(o.earned))
-        if (before.recoveryJob?.paid == null && state.recoveryJob?.paid != null) {
+        if (state.recoveryJob?.swapGranted == true && before.recoveryJob?.swapGranted != true) {
+            put("recoverySwapGranted", true)
+        } else if (before.recoveryJob?.paid == null && state.recoveryJob?.paid != null) {
             amount("recoveryPaidP", o.recoveryPaid)
         }
         if (o.reserveAdded.signum() > 0 || o.reserveReleased.signum() > 0 || o.recoveryPaid.signum() > 0) {
@@ -1825,6 +1860,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     }
 
     private fun beat(b: Beat, prevLast: BigInteger, tierMax: Int?): JsonObject = when (b) {
+        is Beat.Swapped -> buildJsonObject { put("t", "swapped"); put("upperId", b.upperId); put("lowerId", b.lowerId) }
+        is Beat.SpamBlocked -> buildJsonObject { put("t", "spamBlocked"); put("id", b.rowId) }
         is Beat.Swiped -> buildJsonObject {
             put("t", "swiped"); put("id", b.row.id); put("earned", big(b.earned)); put("kind", b.row.kind.name)
             b.row.event?.let { put("event", it.name) }; b.row.alert?.let { put("alert", it.name) }

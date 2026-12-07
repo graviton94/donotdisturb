@@ -199,6 +199,10 @@ data class Account(
     val firstBatteryDepletedAtMs: Long? = null,
     val mutationTrial: MutationTrialProgress? = null,
     val recoveryPaidCycle: Int? = null,
+    val notificationSwapUnlocked: Boolean = false,
+    val notificationSwapChargeCycle: Int? = null,
+    val spamShieldUntil: Long = 0L,
+    val spamShieldCycle: Int? = null,
     val prestigeExchange: PrestigeExchangeInventory? = null,
 ) {
     fun stars(appId: String) = premium[appId] ?: 0

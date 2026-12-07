@@ -1058,3 +1058,27 @@ JVM의 `--recovery-jobs`로 켠 본편에서 `snapshot().recoveryJob`과 액션 
 - `targetApp`은 의뢰가 나타났을 때 보인 다음 레벨 해금 목표다. 앱 해금·구매는 기존 경로 그대로다. 초기화나 동기화로 회차를 끝내면 회차의 의뢰 상태가 정리된다. 한 유효 동기화 주기에 지급은 1회다.
 
 [의뢰 정책과 재생 §2–5](recovery-jobs.md)
+
+## 알림 자리 교환과 스팸 차단 파일럿
+
+JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`와 액션 응답의 `state.boardTools`를 사용한다.
+
+```json
+{
+  "boardTools": {
+    "run": "30:6",
+    "swapUnlocked": true,
+    "swapCharge": 1,
+    "swapPairs": [{"first":102,"second":103,"burstContacts":2}],
+    "spamShieldAvailable": true,
+    "spamShieldLeftMs": 0,
+    "spamShieldDurationMs": 180000,
+    "fallSpamScalePermille": 700
+  }
+}
+```
+
+- 복구 의뢰 응답에서 `rewardKind:"notification_swap"`는 자리 교환 해금과 사용권을 뜻한다. 성공 시 해당 밀기에 `recoverySwapGranted:true`가 오고 의뢰 상태의 `swapGranted`가 저장된다. 권리가 있으면 `swapPairs`에 지금 판에서 바로 폭발을 만들 수 있는 인접 알림 쌍을 낸다. `burstContacts`는 교환 직후 기준으로 폭발 가능한 접점 개수이며, 낙하를 포함한 실제 연쇄 길이는 응답 비트로 재생한다.
+- 호출 제안은 `swapNotifications({first,second,run})`이다. JVM은 `GET /api/swapNotifications?first=102&second=103&run=30%3A6`을 쓴다. 수락 후 첫 비트 `{"t":"swapped","upperId":102,"lowerId":103}`의 ID는 바꾸기 전의 위·아래 순서다. 교환 이후의 `merged`, `burst`, `spawn`, `chainEnd`와 최종 행 동기화는 기존 플레이 경로를 그대로 쓴다.
+- `startSpamShield()`는 교환 해금 뒤에 나오는 3분 차단 체험을 켠다. 새 스팸 발생·복제를 정지하고, 이미 이어진 콤보의 접점을 막는 스팸은 `{"t":"spamBlocked","id":104}`로 지운다. 이 비트는 해당 행 제거만 뜻한다. 과부하 상한과 전화·이벤트 처리 규칙은 기존 정산을 따른다.
+- `fallSpamScalePermille`는 낙하 중 스팸 확률에 곱하는 값이다. 합산된 방해 확률이나 실제 종료율은 아니다. 차단 시간은 밀리초이며 앱을 벗어난 시간도 포함한다.

@@ -18,12 +18,13 @@ fun serve(
     port: Int, root: File, initialSave: File? = null, saveTo: File? = null,
     mutationTrial: Boolean = false, prestigeExchange: Boolean = false, deckUpgrades: Boolean = false,
     recoveryJobs: Boolean = false,
+    boardTools: Boolean = false,
 ) {
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile
     require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
     val live = Engine(RuleSet.live().copy(mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
-        deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs))
+        deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs, boardToolsPilot = boardTools))
     fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
     val source = saveFile?.takeIf { it.exists() } ?: initialSave
     var session = sessionFor(source?.readText()?.let(SaveCodec::decode))
@@ -67,6 +68,9 @@ fun serve(
             "snapshot" -> session.snapshot(now)
             "startMutationTrial" -> session.startMutationTrial(q["app"].orEmpty(), now)
             "startRecoveryJob" -> session.startRecoveryJob(q["kind"].orEmpty(), q["run"].orEmpty(), now)
+            "swapNotifications" -> session.swapNotifications(q["first"]?.toLongOrNull() ?: -1, q["second"]?.toLongOrNull() ?: -1,
+                q["run"].orEmpty(), now)
+            "startSpamShield" -> session.startSpamShield(now)
             "buyDeckUpgrade" -> session.buyDeckUpgrade(q["id"].orEmpty(), q["rank"]?.toIntOrNull() ?: -1,
                 q["n"]?.toIntOrNull() ?: 0, q["run"].orEmpty(), now)
             "researchMutation" -> session.researchMutation(app, now)

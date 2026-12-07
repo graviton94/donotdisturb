@@ -18,13 +18,13 @@ enum class LiveEvent(val id: String, val title: String, val bonusPermille: Int, 
     MixedDesk("mixed_desk", "다섯 색 책상", 0, 30),
     BurstWorkshop("burst_workshop", "낙하 연쇄 실험실", 0, 50);
 
-    internal fun qualifies(deck: List<String>, bursts: List<Row>, swiped: Row): Boolean = when (this) {
+    internal fun qualifies(deck: List<String>, bursts: List<Row>, swiped: Row?): Boolean = when (this) {
         ReturnWeekend -> false
         ChainWeek -> bursts.size >= 3
         AsiaWeek -> deck.count { Catalog.app(it).region == Region.Asia } >= 2 &&
             bursts.any { it.app?.let { app -> Catalog.app(app).region == Region.Asia } == true }
         CleanRelay -> bursts.size >= 3
-        QuietInbox -> swiped.kind == RowKind.Spam || swiped.kind == RowKind.Alert
+        QuietInbox -> swiped?.kind == RowKind.Spam || swiped?.kind == RowKind.Alert
         MixedDesk -> bursts.size >= 2 && deck.map { Catalog.app(it).category }.distinct().size >= 5
         BurstWorkshop -> bursts.size >= 5
     }

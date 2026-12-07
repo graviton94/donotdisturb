@@ -25,6 +25,8 @@ fun board(s: GameState): String = s.rows.joinToString(" · ") { name(it) }
 fun beats(o: SwipeOutcome): String = o.beats.filter { it !is Beat.Spawned }.joinToString(" → ") { b ->
     when (b) {
         is Beat.Swiped -> "밀기 ${name(b.row)}(+${b.earned})"
+        is Beat.Swapped -> "swap ${b.upperId}/${b.lowerId}"
+        is Beat.SpamBlocked -> "spam blocked ${b.rowId}"
         is Beat.Merged -> "합치기 ${name(b.into)}/${b.into.threshold}"
         is Beat.Burst -> "${b.chain}연쇄 폭발(+${b.earned})"
         is Beat.FreeUpgrade -> "무료 강화 ${Catalog.app(b.app).name} Lv${b.level}"
@@ -158,9 +160,9 @@ fun main(args: Array<String> = emptyArray()) {
         val positional = options.filterNot { it.startsWith("--") }
         val saveTo = options.singleOrNull { it.startsWith("--save-to=") }
         require(positional.size <= 3 && options.all {
-            !it.startsWith("--") || it in listOf("--mutation-trial", "--prestige-exchange", "--deck-upgrades", "--recovery-jobs") ||
+            !it.startsWith("--") || it in listOf("--mutation-trial", "--prestige-exchange", "--deck-upgrades", "--recovery-jobs", "--board-tools") ||
                 (it == saveTo && it.substringAfter("=").isNotEmpty())
-        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--prestige-exchange] [--deck-upgrades] [--recovery-jobs] [--save-to=path]" }
+        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--prestige-exchange] [--deck-upgrades] [--recovery-jobs] [--board-tools] [--save-to=path]" }
         return serve(
             positional.getOrNull(0)?.toInt() ?: 8765,
             java.io.File(positional.getOrNull(1) ?: "../app/src/main/assets/game"),
@@ -170,6 +172,7 @@ fun main(args: Array<String> = emptyArray()) {
             prestigeExchange = "--prestige-exchange" in options,
             deckUpgrades = "--deck-upgrades" in options,
             recoveryJobs = "--recovery-jobs" in options,
+            boardTools = "--board-tools" in options,
         )
     }
     for ((title, pair) in listOf("1 첫 스와이프" to firstSwipe(), "규칙 B의 1+1 즉시 폭발" to touchPair(), "2 두 단계 연쇄" to doubleChain(), "3 수동 피버" to feverExample(),
