@@ -5,6 +5,7 @@ import com.graviton94.notificationcleaner.core.ChainEndReason
 import com.graviton94.notificationcleaner.core.Catalog
 import com.graviton94.notificationcleaner.core.Engine
 import com.graviton94.notificationcleaner.core.GameState
+import com.graviton94.notificationcleaner.core.LateChainGoals
 import com.graviton94.notificationcleaner.core.Meta
 import com.graviton94.notificationcleaner.core.RecoveryJobKind
 import com.graviton94.notificationcleaner.core.RecoveryJobs
@@ -92,8 +93,22 @@ fun boardToolsReplay(input: File, output: File, minutes: Int, filledBattery: Boo
     runRecoveryReplay(arms, output, start, minutes, offer.target, kind)
 }
 
+fun lateChainReplay(input: File, output: File, minutes: Int) {
+    require(simLiveRules && screenOnly && minutes > 0)
+    val save = SaveCodec.decode(input.readText())
+    val rules = simRules().copy(megaBurstBonusPilot = true)
+    val fast = Engine(rules.copy(lateChainGoalMoves = 12))
+    val goal = checkNotNull(LateChainGoals.current(fast, save))
+    val arms = listOf(
+        RecoveryReplayArm("bounded", Engine(rules.copy(lateChainGoalMoves = 0)), save),
+        RecoveryReplayArm("goal_12", fast, save),
+        RecoveryReplayArm("goal_24", Engine(rules.copy(lateChainGoalMoves = 24)), save),
+    )
+    runRecoveryReplay(arms, output, save.lastActiveSwipeAt, minutes, goal.app, kind = null)
+}
+
 private fun runRecoveryReplay(arms: List<RecoveryReplayArm>, output: File, start: Long, minutes: Int,
-    goal: String, kind: RecoveryJobKind) {
+    goal: String, kind: RecoveryJobKind?) {
     val rows = arms.map { arm ->
         val engine = arm.engine
         val meta = Meta(engine)
@@ -118,6 +133,9 @@ private fun runRecoveryReplay(arms: List<RecoveryReplayArm>, output: File, start
         var shieldActions = 0
         var physical3Plus = 0
         var spamEnds = 0
+        var lateGoalPaid = BigInteger.ZERO
+        var lateGoalPayments = 0
+        var firstLateGoalMs: Long? = null
         while (t < end) {
             val pairBeforeWait = if (arm.swap) engine.notificationSwapOptions(state).firstOrNull { it.burstContacts >= 2 } else null
             val nextCharge = if (pairBeforeWait != null || engine.canSwipe(state, t) || state.feverGaugeBp >= 10_000) t
@@ -150,6 +168,11 @@ private fun runRecoveryReplay(arms: List<RecoveryReplayArm>, output: File, start
             if (result.beats.count { it is Beat.Burst } >= 3) physical3Plus++
             if (result.beats.filterIsInstance<Beat.ChainEnd>().lastOrNull()?.reason == ChainEndReason.Spam) spamEnds++
             paid += result.recoveryPaid
+            if (result.lateChainPaid.signum() > 0) {
+                lateGoalPaid += result.lateChainPaid
+                lateGoalPayments++
+                if (firstLateGoalMs == null) firstLateGoalMs = t - start
+            }
             earned += result.walletPaid
             clipped += result.capped
             if (state.recoveryJob?.paid == null && result.state.recoveryJob?.paid != null) doneMs = t - start
@@ -169,14 +192,17 @@ private fun runRecoveryReplay(arms: List<RecoveryReplayArm>, output: File, start
             } else state = after
         }
         val gap = engine.rules.levelCeil(state.level + 1, state.backup.lv(BackupItem.FastBoot)) - state.runEarned
-        listOf(arm.name, arm.initial.level, state.level, minutes, swipes, earned, clipped, kind.id, paid, doneMs, goalSwipes,
+        val common = listOf(arm.name, arm.initial.level, state.level, minutes, swipes, earned, clipped, kind?.id, paid, doneMs, goalSwipes,
             goal, targetAppBuyMs, firstBuy, firstBuyMs, lastAppBuyMs, deckChanges, state.active.joinToString("|"),
             engine.unlocked(state, lastApp.id), lastApp.id in state.appLevels, arm.initial.earnRate, state.runEarned, gap,
             arm.initial.energy, swaps, swapMs, shieldMs, shieldActions, physical3Plus, spamEnds, state.account.notificationSwapUnlocked)
+        if (kind == null) common + listOf(lateGoalPayments, lateGoalPaid, firstLateGoalMs, engine.unlocked(state, goal)) else common
     }
-    csv(output, listOf("arm", "start_level", "end_level", "minutes", "swipes", "paid_p", "clipped_p", "offered_job", "job_p",
+    val fields = listOf("arm", "start_level", "end_level", "minutes", "swipes", "paid_p", "clipped_p", "offered_job", "job_p",
         "job_completed_ms", "goal_swipes", "target_app", "target_app_bought_ms", "first_app_bought", "first_app_bought_ms",
         "last_app_bought_ms", "deck_changes", "end_deck",
         "last_app_unlocked", "last_app_owned", "starting_rate_p_per_min", "ending_run_p", "next_level_gap_p", "starting_energy",
-        "swap_count", "swap_ms", "shield_ms", "shield_actions", "physical_3_plus", "spam_ends", "swap_unlocked"), rows.asSequence())
+        "swap_count", "swap_ms", "shield_ms", "shield_actions", "physical_3_plus", "spam_ends", "swap_unlocked")
+    csv(output, if (kind == null) fields + listOf("late_goal_payments", "late_goal_p", "first_late_goal_ms", "target_app_unlocked")
+        else fields, rows.asSequence())
 }

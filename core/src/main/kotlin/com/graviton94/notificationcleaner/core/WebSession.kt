@@ -1601,6 +1601,18 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 }
             }
         }
+        if (home == null) LateChainGoals.current(engine, s)?.let { goal ->
+            putJsonObject("lateChainGoal") {
+                put("app", goal.app)
+                put("nextLevel", goal.level + 1)
+                put("appUnlockLevel", engine.rules.appUnlockLevel(Catalog.app(goal.app)))
+                put("qualifyingMoves", goal.qualifyingMoves)
+                put("requiredMoves", engine.rules.lateChainGoalMoves)
+                put("requiredPhysicalBursts", LateChainGoals.requiredPhysicalBursts)
+                amount("quotedP", goal.quotedP)
+                amount("remainingP", engine.rules.levelCeil(goal.level + 1, s.backup.lv(BackupItem.FastBoot)) - s.runEarned)
+            }
+        }
         put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current, protectedApp,
             if (current.deckUpgradePilotOpen) goalAction else null)))
         if (home == null && current.deckUpgradeLines.isNotEmpty()) putJsonObject("deckUpgrades") {
@@ -1864,8 +1876,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         } else if (before.recoveryJob?.paid == null && state.recoveryJob?.paid != null) {
             amount("recoveryPaidP", o.recoveryPaid)
         }
-        if (o.reserveAdded.signum() > 0 || o.reserveReleased.signum() > 0 || o.recoveryPaid.signum() > 0) {
-            amount("walletPaid", o.walletPaid)
+        val reserveChanged = o.reserveAdded.signum() > 0 || o.reserveReleased.signum() > 0 || o.recoveryPaid.signum() > 0
+        if (o.lateChainPaid.signum() > 0) amount("lateChainPaidP", o.lateChainPaid)
+        if (reserveChanged || o.lateChainPaid.signum() > 0) amount("walletPaid", o.walletPaid)
+        if (reserveChanged) {
             amount("growthReserveAdded", o.reserveAdded)
             amount("growthReserveReleased", o.reserveReleased)
         }

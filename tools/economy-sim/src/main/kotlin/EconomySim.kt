@@ -276,6 +276,8 @@ fun main(args: Array<String>) {
         args[3].toInt(), args.getOrNull(4))
     if (args.firstOrNull() == "recovery-job") return recoveryJobReplay(java.io.File(args[1]), java.io.File(args[2]),
         args.getOrNull(3)?.toInt() ?: 15)
+    if (args.firstOrNull() == "late-chain-replay") return lateChainReplay(java.io.File(args[1]), java.io.File(args[2]),
+        args.getOrNull(3)?.toInt() ?: 30)
     if (args.firstOrNull() == "prestige-crossover") return prestigeCrossover(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
         args.getOrNull(4) == "rebuy")
     if (args.firstOrNull() == "app-scope-budget") return appScopeBudget(java.io.File(args[1]))

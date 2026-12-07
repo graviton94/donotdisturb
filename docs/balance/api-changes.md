@@ -1086,3 +1086,36 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 `--board-tools`는 세 기능을 함께 켠다. 개발 서버에서는 `--notification-swap`, `--spam-filter-steps`, `--spam-shield`를 따로 켤 수도 있다. `boardTools.swapEnabled`와 `spamShieldEnabled`를 각각 확인한다. 필터 계단을 켜면 30단계 전까지 `nextFilterStep:{rank,scalePermille}`로 다음 계단을 내려준다.
 
 차단만 켠 경우 복구 의뢰의 `rewardKind`는 `"spam_shield"`이며 완료한 응답에 `recoveryShieldGranted:true`가 온다. 먼저 완료한 복구 의뢰가 저장된 계정도 차단을 사용할 수 있다. 새 의뢰는 수락 당시의 보상 종류를 저장한다. `spamShieldMoveEstimate`는 현재 배터리와 무료 밀기, 발동 가능하거나 켜진 피버 시간 3초당 한 번을 합한 추정치다. `spamShieldHasMoves`는 그 합이 6회 이상이며 사용 시점 안내에 쓴다. 실제 사용 가능 여부는 `spamShieldAvailable`이 결정한다.
+
+## 후기 연쇄 목표 파일럿
+
+`RuleSet.lateChainGoalMoves > 0`일 때 자격을 만족한 본편 `snapshot()`과 `swipe().state`에 `lateChainGoal`이 나타난다. `app`은 목표 앱 ID, `nextLevel`은 현재 목표가 완료될 때 도달할 레벨, `appUnlockLevel`은 그 앱이 실제 열리는 레벨이다. 횟수의 단위는 스와이프이며, 한 번의 스와이프에서 `requiredPhysicalBursts` 이상의 실제 폭발이 필요하다. `quotedP`는 첫 유효 스와이프의 견적을 저장한 최대 지급액이다. 첫 유효 입력 전에는 현재 견적을 표시하며, `remainingP`는 지금 다음 레벨까지 부족한 P다.
+
+```json
+{
+  "lateChainGoal": {
+    "app": "secret",
+    "nextLevel": 92,
+    "appUnlockLevel": 92,
+    "qualifyingMoves": 8,
+    "requiredMoves": 24,
+    "requiredPhysicalBursts": 3,
+    "quotedP": "15000",
+    "quotedPShort": "15K",
+    "remainingP": "12000",
+    "remainingPShort": "12K"
+  }
+}
+```
+
+목표가 정산된 `swipe()`의 최상위 필드에는 `lateChainPaidP`·`lateChainPaidPShort`가 추가되고, `walletPaid`·`walletPaidShort`에는 목표 지급까지 포함된다. `earned`는 일반 지급 그대로다. 기존 `levelUp`과 해금 카드가 이 레벨 상승에도 적용된다. 별도 수령 API는 없으며 저장에는 선택 필드 `lateChainGoal`이 남는다. 출시 규칙 기본값에서는 응답과 저장 필드가 생기지 않는다.
+
+```json
+{
+  "earned": "120",
+  "lateChainPaidP": "12000",
+  "lateChainPaidPShort": "12K",
+  "walletPaid": "12120",
+  "walletPaidShort": "12.1K"
+}
+```

@@ -32,6 +32,9 @@ private class ScopeCalibrationAudit(
     private var earlyScopePurchases = 0
     private var swipes = 0L
     private var clippedSwipes = 0L
+    private var lateGoalPayments = 0
+    private var lateGoalP = BigInteger.ZERO
+    private var firstLateGoalDay: Double? = null
     private var lifetimeP = BigInteger.ZERO
     private var maxLevel = 1
     private var scopeChanged = false
@@ -65,7 +68,8 @@ private class ScopeCalibrationAudit(
 
     fun writePayments(file: File) = csv(file, listOf("at_ms", "source", "from_level", "to_level", "credited_p",
         "catchup_p", "capped_p", "before_run_p", "last_swipe_p", "rate_p_per_min", "row_id", "row_app", "physical_bursts",
-        "burst_apps", "row_p", "swipe_p", "fever", "last_burst_p", "mega_burst_p", "mega_bonus_offered_p", "deck"), payments.asSequence())
+        "burst_apps", "row_p", "swipe_p", "fever", "last_burst_p", "mega_burst_p", "mega_bonus_offered_p", "deck",
+        "late_chain_paid_p"), payments.asSequence())
 
     private fun recordPayment(source: String, before: GameState, after: GameState, now: Long, swipe: SwipeOutcome? = null) {
         if (paymentsFrom == null || now < 1_000_000L + (paymentsFrom - 1L) * 86_400_000L ||
@@ -78,7 +82,7 @@ private class ScopeCalibrationAudit(
         payments += listOf(now, source, before.level, after.level, credited, swipe?.catchUpPaid,
             swipe?.capped, before.runEarned, before.lastEarned, before.earnRate, removed?.row?.id, removed?.row?.app,
             swipe?.let { bursts.size }, bursts.joinToString("|") { it.valueApp }, removed?.earned, swipe?.earned,
-            swipe?.fever, before.lastBurstP, megaBurstP, swipe?.megaBonusOffered, before.active.joinToString("|"))
+            swipe?.fever, before.lastBurstP, megaBurstP, swipe?.megaBonusOffered, before.active.joinToString("|"), swipe?.lateChainPaid)
     }
 
     override fun payment(source: String, before: GameState, after: GameState, now: Long) =
@@ -95,6 +99,11 @@ private class ScopeCalibrationAudit(
     override fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long) {
         swipes++
         if (outcome.capped.signum() > 0) clippedSwipes++
+        if (outcome.lateChainPaid.signum() > 0) {
+            lateGoalPayments++
+            lateGoalP += outcome.lateChainPaid
+            if (firstLateGoalDay == null) firstLateGoalDay = (now - 1_000_000L) / 86_400_000.0
+        }
         if (paymentsFrom != null) {
             val row = outcome.beats.filterIsInstance<Beat.Swiped>().firstOrNull()?.row
             val source = "swipe:${row?.event?.name ?: row?.kind?.name ?: "swap"}"
@@ -168,7 +177,8 @@ private class ScopeCalibrationAudit(
 
     fun values(): List<Any?> = listOf(scopeLogP(lifetimeP), checkpoints[7], checkpoints[14], checkpoints[28], checkpoints[56],
         checkpoints[84], maxLevel, firstScopeDay, allPurchases, regionPurchases, synergyPurchases, earlyScopePurchases,
-        median(scopeGains), scopeGains.maxOrNull(), swipes, clippedSwipes, median(factoryLengths), wallReturns.size, median(wallReturns))
+        median(scopeGains), scopeGains.maxOrNull(), swipes, clippedSwipes, median(factoryLengths), wallReturns.size, median(wallReturns),
+        lateGoalPayments, lateGoalP, firstLateGoalDay)
 }
 
 fun deckScopeCalibration(out: File, days: Int, seeds: Int, selection: String?) {
@@ -204,5 +214,6 @@ fun deckScopeCalibration(out: File, days: Int, seeds: Int, selection: String?) {
     csv(out, listOf("profile", "seed", "days", "tier5", "tier6", "first_reset", "first_sync", "last_app", "resets", "syncs",
         "lifetime_p_log10", "day7_log10", "day14_log10", "day28_log10", "day56_log10", "day84_log10", "max_level",
         "first_scope_day", "all_purchases", "region_purchases", "synergy_purchases", "pre_reset_purchases", "scope_gain_median_pct",
-        "scope_gain_max_pct", "swipes", "clipped_swipes", "factory_length_median_min", "wall_returns", "wall_return_median_min"), rows.asSequence())
+        "scope_gain_max_pct", "swipes", "clipped_swipes", "factory_length_median_min", "wall_returns", "wall_return_median_min",
+        "late_goal_payments", "late_goal_p", "first_late_goal_day"), rows.asSequence())
 }
