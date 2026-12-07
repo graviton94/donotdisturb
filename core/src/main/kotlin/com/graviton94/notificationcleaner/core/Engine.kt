@@ -173,6 +173,7 @@ data class GameState(
     val prestigeRhythm: PrestigeRhythm = PrestigeRhythm(),
     val lastAnsweredCallId: Long = -1,
     val batteryGoalApp: String? = null,
+    val deckUpgrades: DeckUpgradeRanks? = null,
     @kotlinx.serialization.Transient val challengeBoard: Boolean = false,
     @kotlinx.serialization.Transient val runIncomePilot: RunIncomePilot? = null,
     @kotlinx.serialization.Transient val deckMutationPilot: DeckMutationPilot? = null,
@@ -192,7 +193,7 @@ data class RunIncomePilot(
     val incomeScalePermille: Int = 1_000,
     val incomeSoftKneeBp: Int = 0,
 ) {
-    fun basisPoints(rank: Int, perRank: Int): Long = rank.toLong() * perRank + rank / 10L * perRank * 3
+    fun basisPoints(rank: Int, perRank: Int): Long = deckUpgradeRawBp(rank, perRank)
     private fun rawIncomeBp(region: Region): Long = basisPoints(all, 45) + basisPoints(regions[region] ?: 0, regionPerRankBp)
     fun incomeBp(region: Region): Long = rawIncomeBp(region) * incomeScalePermille / 1_000
     private fun rawCategoryBp(category: Category, realMembers: Int): Long =
@@ -206,8 +207,7 @@ data class RunIncomePilot(
         if (incomeSoftKneeBp == 0) return 100 * (incomeBp(region) +
             if (realMembers >= 2) categoryBp(category, realMembers) else 0L)
         val raw = rawIncomeBp(region) + if (realMembers >= 2) rawCategoryBp(category, realMembers) else 0L
-        val knee = incomeSoftKneeBp.toDouble()
-        return Math.round(knee * kotlin.math.ln1p(raw / knee) * incomeScalePermille / 10.0)
+        return softDeckIncomePpm(raw, incomeSoftKneeBp, incomeScalePermille)
     }
 }
 
@@ -575,14 +575,19 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val pro = if (app.id in s.pro) BigInteger.valueOf(rules.proMultiplier) else BigInteger.ONE
         val native = num * BigInteger.valueOf((100L + rd) * (100L + cd)) * pro
         val nativeDen = den * hundred.pow(2)
-        val incomePpm = s.runIncomePilot?.let { pilot ->
+        val incomePpm = if (rules.deckUpgradePilot && !s.challengeBoard && s.deckUpgrades != null) {
+            DeckUpgrades.incomePpm(s, s.deckUpgrades, app)
+        } else s.runIncomePilot?.let { pilot ->
             val members = if (pilot.categoryInIncomeBudget && (pilot.categories[app.category] ?: 0) > 0)
                 s.active.count { Catalog.app(it).category == app.category } else 0
             pilot.incomePartsPerMillion(app.region, app.category, members)
         } ?: 0L
-        return if (incomePpm == 0L) native to nativeDen
-            else native * BigInteger.valueOf(1_000_000 + incomePpm) to nativeDen * BigInteger.valueOf(1_000_000)
+        return applyIncomePpm(native to nativeDen, incomePpm)
     }
+
+    private fun applyIncomePpm(base: Pair<BigInteger, BigInteger>, incomePpm: Long): Pair<BigInteger, BigInteger> =
+        if (incomePpm == 0L) base
+        else base.first * BigInteger.valueOf(1_000_000 + incomePpm) to base.second * BigInteger.valueOf(1_000_000)
 
     private fun valueAfterMultipliers(base: Pair<BigInteger, BigInteger>, count: BigInteger, deck: DeckMultiplier,
         chainNum: Long, fx: Long, premium: Long): BigInteger {
@@ -644,8 +649,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     /** Compare many decks at one unchanged progression state with the same per-app rounding as [earn]. */
     fun deckValuation(state: GameState, count: BigInteger): (List<String>) -> BigInteger {
+        val ranks = state.deckUpgrades.takeIf { rules.deckUpgradePilot && !state.challengeBoard }
+        val baseState = if (ranks == null) state else state.copy(deckUpgrades = null, runIncomePilot = null)
         val bases = mutableMapOf<AppDef, Pair<BigInteger, BigInteger>>()
-        data class Quote(val app: AppDef, val deck: DeckMultiplier, val effect: Long)
+        data class Quote(val app: AppDef, val deck: DeckMultiplier, val effect: Long, val incomePpm: Long)
         val quotes = mutableMapOf<Quote, BigInteger>()
         val context = EarnCtx()
         return { active ->
@@ -653,9 +660,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val groups = DeckGroups(active)
             active.fold(ZERO) { sum, id ->
                 val app = Catalog.app(id)
-                val quote = Quote(app, deckMultiplier(s, app, groups), effectPermille(s, app, count, 0, context))
+                val incomePpm = ranks?.let { DeckUpgrades.incomePpm(s, it, app) } ?: 0L
+                val quote = Quote(app, deckMultiplier(s, app, groups), effectPermille(s, app, count, 0, context), incomePpm)
                 sum + quotes.getOrPut(quote) {
-                    valueAfterMultipliers(bases.getOrPut(app) { valueBase(state, app) }, count, quote.deck,
+                    val base = applyIncomePpm(bases.getOrPut(app) { valueBase(baseState, app) }, quote.incomePpm)
+                    valueAfterMultipliers(base, count, quote.deck,
                         10L, quote.effect, rules.premiumPermille(state.account.stars(id)) * 1_000L)
                 }
             }
@@ -723,6 +732,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** Most P this run can still gain in one go without rising more than [steps] levels. */
     fun jackpotRoom(s: GameState, steps: Int): BigInteger =
         if (s.level < rules.jackpotCapFrom) BigInteger.TEN.pow(400) else (rules.levelCeil(s.level + steps + 1, s.backup.lv(BackupItem.FastBoot)) - BigInteger.ONE - s.runEarned).max(ZERO)
+
+    internal fun swipePayoutRoom(s: GameState): BigInteger =
+        jackpotRoom(s, rules.swipeLevelCap + if (s.level >= rules.lateGrowthFrom) rules.lateSwipeCapSteps else 0)
 
     private fun valueApp(s: GameState, row: Row): String = if (row.kind == RowKind.Wild) bestApp(s) else row.app!!
 
@@ -1469,11 +1481,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
         }
         // Jackpot cap: luck may jump a few levels, never the whole run.
-        val capSteps = rules.swipeLevelCap + if (s.level >= rules.lateGrowthFrom) rules.lateSwipeCapSteps else 0
         if (fever) earned = earned * BigInteger.valueOf(state.feverMultAtStart.toLong()) / BigInteger.valueOf(1_000)
         val elapsed = rhythmElapsed(s, now)
         if (rules.progressionV3) earned = earned.max(replayFloor(s, elapsed).max(openingSupport(s, elapsed)) - s.runEarned)
-        val room = jackpotRoom(s, capSteps)
+        val room = swipePayoutRoom(s)
         val capped = (earned - room).max(ZERO)
         if (capped.signum() > 0) { earned = room; beats += Beat.Capped(capped) }
 

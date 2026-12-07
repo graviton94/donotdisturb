@@ -158,9 +158,9 @@ fun main(args: Array<String> = emptyArray()) {
         val positional = options.filterNot { it.startsWith("--") }
         val saveTo = options.singleOrNull { it.startsWith("--save-to=") }
         require(positional.size <= 3 && options.all {
-            !it.startsWith("--") || it in listOf("--mutation-trial", "--prestige-exchange") ||
+            !it.startsWith("--") || it in listOf("--mutation-trial", "--prestige-exchange", "--deck-upgrades") ||
                 (it == saveTo && it.substringAfter("=").isNotEmpty())
-        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--prestige-exchange] [--save-to=path]" }
+        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--prestige-exchange] [--deck-upgrades] [--save-to=path]" }
         return serve(
             positional.getOrNull(0)?.toInt() ?: 8765,
             java.io.File(positional.getOrNull(1) ?: "../app/src/main/assets/game"),
@@ -168,6 +168,7 @@ fun main(args: Array<String> = emptyArray()) {
             saveTo?.substringAfter("=")?.let { java.io.File(it) },
             mutationTrial = "--mutation-trial" in options,
             prestigeExchange = "--prestige-exchange" in options,
+            deckUpgrades = "--deck-upgrades" in options,
         )
     }
     for ((title, pair) in listOf("1 첫 스와이프" to firstSwipe(), "규칙 B의 1+1 즉시 폭발" to touchPair(), "2 두 단계 연쇄" to doubleChain(), "3 수동 피버" to feverExample(),

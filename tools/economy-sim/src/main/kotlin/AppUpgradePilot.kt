@@ -1,5 +1,7 @@
+import com.graviton94.notificationcleaner.core.ActionForecast
 import com.graviton94.notificationcleaner.core.Backup
 import com.graviton94.notificationcleaner.core.Catalog
+import com.graviton94.notificationcleaner.core.DeckUpgrades
 import com.graviton94.notificationcleaner.core.Engine
 import com.graviton94.notificationcleaner.core.GameState
 import com.graviton94.notificationcleaner.core.Progression
@@ -34,6 +36,11 @@ private val clearCount = BigInteger.valueOf(1_000)
 private val ten = BigInteger.TEN
 private val scale = BigInteger.valueOf(10_000)
 private val walletBudgetBp = System.getenv("SIM_PILOT_SCOPE_BATCH_BUDGET_BP")?.toLong()?.also { require(it in 1..10_000) }
+private val protectDeckGoal = when (val mode = System.getenv("SIM_DECK_UPGRADE_POLICY") ?: "goal") {
+    "goal" -> true
+    "value" -> false
+    else -> error("Unknown SIM_DECK_UPGRADE_POLICY: $mode")
+}
 private data class ScopePriceKey(val rules: RuleSet, val scope: Scope, val rank: Int, val pricing: ScopePricing)
 private val scopePrices = java.util.concurrent.ConcurrentHashMap<ScopePriceKey, BigInteger>()
 
@@ -87,6 +94,20 @@ internal fun pilotScopeBatchBudget(wallet: BigInteger): BigInteger? =
     if (pilotScopes.isEmpty()) null else walletBudgetBp?.let { wallet * BigInteger.valueOf(it) / scale }
 
 internal fun bestPilotScope(engine: Engine, state: GameState, savingFor: BigInteger?, budget: BigInteger?): PilotScopeQuote? {
+    if (engine.rules.deckUpgradePilot) {
+        val forecast = ActionForecast(engine, state)
+        val goal = savingFor ?: forecast.protectedApp()?.let { engine.appPrice(state, it) }
+        val gap = goal?.minus(state.wallet)
+        val action = forecast.scopeActions.asSequence()
+            .filter { budget == null || it.cost <= budget }
+            .filter { !protectDeckGoal || gap == null || forecast.scopeAdvancesGoal(it, gap) }
+            .maxWithOrNull { a, b -> (a.gain * b.cost).compareTo(b.gain * a.cost) } ?: return null
+        val rank = forecast.deckUpgradeLines.first { it.id == action.id }.rank
+        val next = DeckUpgrades.buy(engine, state, action.id, rank, action.count)
+        val marginal = engine.deckValuation(next, clearCount)(next.active) -
+            engine.deckValuation(state, clearCount)(state.active)
+        return PilotScopeQuote(action.id, action.cost, next, ratio(marginal, action.cost))
+    }
     if (pilotScopes.isEmpty()) return null
     val limit = if (savingFor != null && state.wallet < savingFor) state.wallet.min(savingFor / ten) else state.wallet
     val available = if (budget == null) limit else limit.min(budget)

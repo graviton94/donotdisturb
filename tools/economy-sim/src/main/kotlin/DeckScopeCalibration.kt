@@ -1,4 +1,5 @@
 import com.graviton94.notificationcleaner.core.Engine
+import com.graviton94.notificationcleaner.core.DeckUpgradeRanks
 import com.graviton94.notificationcleaner.core.GameState
 import com.graviton94.notificationcleaner.core.RunIncomePilot
 import com.graviton94.notificationcleaner.core.RuleSet
@@ -53,9 +54,12 @@ private class ScopeCalibrationAudit(private val engine: Engine) : DailyAudit {
     }
 
     override fun shopSpend(before: GameState, after: GameState) {
-        if (before.runIncomePilot == after.runIncomePilot) return
-        val next = after.runIncomePilot ?: return
-        val old = before.runIncomePilot ?: RunIncomePilot()
+        if (before.runIncomePilot == after.runIncomePilot && before.deckUpgrades == after.deckUpgrades) return
+        fun ranks(s: GameState): DeckUpgradeRanks = s.deckUpgrades ?: s.runIncomePilot?.let {
+            DeckUpgradeRanks(it.all, it.regions, it.categories)
+        } ?: DeckUpgradeRanks()
+        val next = ranks(after)
+        val old = ranks(before)
         val all = next.all - old.all
         val region = next.regions.values.sum() - old.regions.values.sum()
         val synergy = next.categories.values.sum() - old.categories.values.sum()
@@ -71,7 +75,7 @@ private class ScopeCalibrationAudit(private val engine: Engine) : DailyAudit {
         if (!scopeChanged) return
         // Same deck and ranks, with and without the spending in this run.
         val count = BigInteger.valueOf(1_000)
-        val before = engine.deckValuation(state.copy(runIncomePilot = null), count)(state.active)
+        val before = engine.deckValuation(state.copy(runIncomePilot = null, deckUpgrades = null), count)(state.active)
         val after = engine.deckValuation(state, count)(state.active)
         if (before.signum() > 0) scopeGains += (after - before).toBigDecimal().divide(before.toBigDecimal(), MathContext.DECIMAL64).toDouble() * 100
     }

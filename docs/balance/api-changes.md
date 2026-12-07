@@ -1013,3 +1013,33 @@ curl -fsS 'http://127.0.0.1:8765/api/startMutationTrial?app=game_blocks'
 요청은 `{ok,state}`를 반환한다. 새로운 지급·배정은 `ok:true`가 나왔을 때만 표시한다. 실패 후에는 응답의 교환 가능 목록과 세대 번호를 새로 읽는다. 별 창에서 이미 별이 있는 앱은 배정 대상에 없다. 연구 대상 목록은 진입·보유 조건을 뜻하고, 비용 확인은 현재 데이터 잔액으로 표시한다.
 
 JVM 개발 서버 위 실행 예에서 `--mutation-trial`을 `--prestige-exchange`로 바꾸고 출력 저장에 새 경로를 준다. 노블록스 예제에서 `/api/reset?generation=0&stars=game_blocks`로 회수하고 `/api/assignPrestigeStar?generation=1&id=star-1&app=dance`로 적용할 수 있다. `sync`도 같은 쿼리 모양이고, 여러 별 묶음은 쉼표로 구분하며 변이 회수는 `mutation=1`이다. Android는 위 JSON 호출 제안을 쓴다. [설계와 적용 범위 §1·§4](prestige-deck-exchange.md)
+
+## 회차 덱 강화 파일럿
+
+`RuleSet.deckUpgradePilot`을 켜고 파일을 실제로 받은 초기화를 한 번 넘긴 본편에서 `snapshot().deckUpgrades`가 나타난다. 액션 응답은 같은 값을 `state.deckUpgrades`로 내린다. `lines`는 현재 영향을 받는 줄과 이 회차에 이미 구매한 줄이다. 구성원을 뺀 줄은 `active:false`인 채 단계가 남는다.
+
+```json
+{
+  "deckUpgrades": {
+    "run": "1:0",
+    "goalApp": "beat",
+    "lines": [{
+      "id": "synergy:Media",
+      "rank": 9,
+      "active": true,
+      "unlockLevel": 20,
+      "ranksToStep": 1,
+      "members": ["ott", "dance"],
+      "next": {"count":1,"costP":"4200","costPShort":"4.2K","affordable":true,"gainPerMin":"1000","gainPerMinShort":"1K","gainBasisPoints":52},
+      "step": {"count":1,"costP":"4200","costPShort":"4.2K","affordable":true,"gainPerMin":"1000","gainPerMinShort":"1K","gainBasisPoints":52}
+    }]
+  }
+}
+```
+
+- `id`는 `all`, `region:<권역 id>`, `synergy:<카테고리 이름>`이다. `next`는 1단계, `step`은 다음 10단계까지의 전체 구간이다. 잠겼거나 효과를 받는 덱이 아니면 두 견적이 생략된다.
+- `gainPerMin`은 같은 덱의 직접 정리 기준 P/분 견적이다. `gainBasisPoints:52`는 그 견적 대비 +0.52%다. 실제 플레이에서 얻는 P/분이나 다음 구매까지의 실제 시간은 아니다.
+- 구매 호출 제안은 `buyDeckUpgrade({id,rank,n,run})`이다. `rank`와 `run`은 구매 직전 스냅샷에서 읽는다. `n`은 선택한 견적의 `count`다. 잔액·장착 조건·회차·단계 중 하나라도 달라져 구매가 불가능해지면 `ok:false`이며, 다시 조회한 견적을 사용한다. 일괄 구매 가격은 단계별 금액의 정수 합계다.
+- 추천에 범위 강화가 선택되면 `nextActions` 또는 `batteryRecovery.goal.nextAction`에서 `kind:"deckUpgrade"`와 해당 `id`가 온다. `n`이 생략되면 1이다. 목표 앱을 살 수 있다면 `kind:"buy"`를 우선한다. 확정 보상과 환생·피버의 기존 안내는 상위 우선순위에 남는다.
+
+JVM 개발 서버 실행 명령에 `--deck-upgrades`를 추가한다. 구매 요청 예는 `GET /api/buyDeckUpgrade?id=synergy%3AMedia&rank=9&n=1&run=1%3A0`이다. 두 단계 환생 모두 새 회차에서 범위 강화를 비운다. [구매 설계와 판정 §1–4](deck-upgrade-purchase-design.md)

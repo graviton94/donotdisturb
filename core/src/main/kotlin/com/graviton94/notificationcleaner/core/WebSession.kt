@@ -366,6 +366,15 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }.toString()
     }
     fun upgrade(appId: String, now: Long): String = act(now, operation = "upgrade_buy", operationId = appId) { s -> engine.upgrade(s, appId).let { n -> if (n !== s) meta.upgraded(n, 1, now) else n } }
+
+    private fun deckUpgradeRun(s: GameState): String =
+        "${s.account.stats[Stat.Resets.name] ?: 0}:${s.account.stats[Stat.Syncs.name] ?: 0}"
+
+    fun buyDeckUpgrade(id: String, rank: Int, count: Int, run: String, now: Long): String =
+        act(now, operation = "deck_upgrade_buy", operationId = id) {
+            if (run == deckUpgradeRun(it)) DeckUpgrades.buy(engine, it, id, rank, count) else it
+        }
+
     fun reset(now: Long, exchange: PrestigeExchangeSelection? = null): String =
         act(now, prestige = "reset") { s -> meta.reset(s, now, exchange)?.also { offlineAdOffer = null } ?: s }
 
@@ -687,7 +696,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     }
 
     private fun actions(s: GameState, now: Long, filesNow: BigInteger, offers: List<ClaimOffer>, gbNow: BigInteger,
-        current: ActionForecast): List<JsonObject> {
+        current: ActionForecast, protectedApp: String?, goalAction: NextAction?): List<JsonObject> {
         if (home != null) return emptyList()
         val actions = buildList {
             if (s.feverGaugeBp >= 10_000 && !engine.feverActive(s, now)) {
@@ -699,7 +708,11 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             else if (engine.resetSuggested(s) && engine.resetCadenceReady(s) && filesNow.signum() > 0)
                 add(NextAction("reset", "reset", reason = "factory_wall"))
             if (offers.any { it.grant != null }) add(NextAction("claim", "claimAll", reason = "rewards_ready"))
-            if (size < 3) addAll(current.spending().take(3 - size))
+            if (size < 3) {
+                if (protectedApp != null && current.deckUpgradePilotOpen) {
+                    if (goalAction != null && none { it.kind == goalAction.kind && it.id == goalAction.id }) add(goalAction)
+                } else addAll(current.spending().take(3 - size))
+            }
         }
         return actions.map { it.json(current) }
     }
@@ -715,18 +728,22 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         put("gainPct", permille / 10.0)
     }
 
-    private fun batteryGoal(s: GameState, now: Long, offers: List<ClaimOffer>, current: ActionForecast): JsonObject? {
-        val id = s.batteryGoalApp?.takeIf { engine.isOpenShopApp(s, it) } ?: return null
+    private fun adviseApp(id: String, s: GameState, now: Long, offers: List<ClaimOffer>, current: ActionForecast): NextAction? {
         val price = engine.appPrice(s, id)
         val remaining = (price - s.wallet).max(BigInteger.ZERO)
-        val canBuy = engine.canBuy(s, id)
-        val action = when {
-            canBuy -> NextAction("buy", id, price, reason = "goal_ready")
+        return when {
+            engine.canBuy(s, id) -> NextAction("buy", id, price, reason = "goal_ready")
             offers.any { it.grant != null && it.reward.getValue("p").jsonPrimitive.content != "0" } ->
                 NextAction("claim", "claimAll", reason = "goal_reward")
             else -> current.upgradeToward(remaining)
                 ?: if (engine.canSwipe(s, now)) NextAction("play", "board", reason = "goal_save") else null
         }
+    }
+
+    private fun batteryGoal(id: String, s: GameState, current: ActionForecast, action: NextAction?): JsonObject {
+        val price = engine.appPrice(s, id)
+        val remaining = (price - s.wallet).max(BigInteger.ZERO)
+        val canBuy = engine.canBuy(s, id)
         return buildJsonObject {
             put("appId", id)
             put("canBuy", canBuy)
@@ -1489,8 +1506,40 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         put("telemetry", ProgressPresentation.telemetry(engine, s, now, gbNow))
         val offers = inbox(s, now, includeActions = true)
         val current = ActionForecast(engine, s)
+        val protectedApp = if (home == null) current.protectedApp() else null
+        val goalAction by lazy { protectedApp?.let { adviseApp(it, s, now, offers, current) } }
         put("claimables", JsonArray(offers.map { it.json() }))
-        put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current)))
+        put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current, protectedApp,
+            if (current.deckUpgradePilotOpen) goalAction else null)))
+        if (home == null && current.deckUpgradeLines.isNotEmpty()) putJsonObject("deckUpgrades") {
+            put("run", deckUpgradeRun(s))
+            protectedApp?.let { put("goalApp", it) }
+            putJsonArray("lines") {
+                for (line in current.deckUpgradeLines) add(buildJsonObject {
+                    put("id", line.id)
+                    put("rank", line.rank)
+                    put("active", line.active)
+                    put("unlockLevel", line.unlockLevel)
+                    put("ranksToStep", DeckUpgrades.ranksToStep(line.rank))
+                    put("members", JsonArray(line.members.map(::JsonPrimitive)))
+                    fun putQuote(key: String, count: Int) {
+                        val quote = DeckUpgrades.quote(engine, s, line, count) ?: return
+                        val gain = current.scopeGain(quote)
+                        putJsonObject(key) {
+                            put("count", count)
+                            amount("costP", quote.cost)
+                            put("affordable", quote.cost <= s.wallet)
+                            amount("gainPerMin", gain.max(BigInteger.ZERO))
+                            put("gainBasisPoints", if (current.power.signum() <= 0) 0 else
+                                (gain.max(BigInteger.ZERO) * BigInteger.valueOf(10_000) / current.power)
+                                    .min(BigInteger.valueOf(Int.MAX_VALUE.toLong())).toInt())
+                        }
+                    }
+                    putQuote("next", 1)
+                    putQuote("step", DeckUpgrades.ranksToStep(line.rank))
+                })
+            }
+        }
         if (home == null && engine.rules.prestigeExchangePilot && !s.challengeBoard)
             put("prestigeExchange", prestigeExchange(s, filesNow, gbNow))
         if (home == null && engine.rules.mutationTrialPilot && !s.challengeBoard) {
@@ -1647,7 +1696,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("nextCellAtMs", battery.nextCellAtMs?.let(::JsonPrimitive) ?: JsonNull)
             put("fullAtMs", battery.fullAtMs?.let(::JsonPrimitive) ?: JsonNull)
             put("canSwipeNow", battery.canSwipeNow)
-            batteryGoal(s, now, offers, current)?.let { put("goal", it) }
+            if (protectedApp != null) put("goal", batteryGoal(protectedApp, s, current, goalAction))
         }
         activeSpeedPass(main, now)?.let { put("activeSpeedPass", it) }
         put("now", now)

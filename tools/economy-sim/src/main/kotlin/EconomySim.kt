@@ -100,7 +100,9 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
         val bestTier = s.appLevels.keys.maxOf { Catalog.app(it).tier }
         val nextApp = Catalog.forRules(e.rules).asSequence().filter { it.id !in s.appLevels && e.unlocked(s, it.id) }
             .minByOrNull { appPrices.computeIfAbsent(it, e.rules::appPrice) }
-        val appPrice = nextApp?.let { appPrices.computeIfAbsent(it, e.rules::appPrice) }
+        val appPrice = nextApp?.let {
+            if (e.rules.deckUpgradePilot) e.appPrice(s, it.id) else appPrices.computeIfAbsent(it, e.rules::appPrice)
+        }
         // 1. A new app: always for a new tier, otherwise only while the deck has room or the policy wants options.
         if (nextApp != null && s.wallet >= e.appPrice(s, nextApp.id) &&
             (nextApp.tier > bestTier || s.active.size < e.maxSlots(s) || policy != DeckPolicy.Min)) {

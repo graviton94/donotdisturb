@@ -72,3 +72,52 @@
 | 범위 강화 출시 보류 근거 | `ccr-balance-port` `035b81c` | [docs/balance/deck-scope-release-report.md §1–2](deck-scope-release-report.md) |
 | 별·변이 재배치 구현 | `ccr-balance-port` `175126e` | [docs/balance/prestige-deck-exchange.md §1·§4](prestige-deck-exchange.md) |
 | 기존 목표와 P 견적 구현 | `ccr-balance-port` `175126e` | [core/src/main/kotlin/com/graviton94/notificationcleaner/core/ActionForecast.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/ActionForecast.kt) `upgradeToward`; [core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt) `batteryGoal` |
+
+## 6. 코어와 개발 서버 구현
+
+- 전체·권역·시너지 단계를 회차 저장에 넣었다. 한 단계와 다음 10단계 가격은 같은 구매 로직에서 견적한다. 같은 앱 수준·덱을 사용한 실제 스와이프에서 구입 효과가 나고, 덱에서 미디어 한 종을 빼면 해당 시너지 강화가 잠드는 것을 코어에서 확인했다. 변이 보조 태그로 기존 미디어 시너지가 살아날 때도 새 P 강화의 실제 구성원 조건은 유지된다.
+- 기존 목표 칩, 보상 받기, 환생 권고에 가격과 추천을 연결했다. 가장 가까운 목표를 살 수 있을 때는 지출 추천에서 먼저 안내한다. 아직 모아야 하는 경우에는 같은 덱 기준으로 도달 시간을 줄이는 강화만 올린다. 정산 상한은 동일한 직접 정리 기준에서 적용하고, 실제 연쇄를 포함한 사용자의 경과 시간을 예측하지 않는다.
+- JVM 개발 서버에서 노블록스 합성 저장을 이용해 미디어 10단계를 구입했다. 견적과 실제 지갑 차감은 각각 **145,419 P**, 해당 판 기준 덱 견적은 **+0.42%**였다. 강화를 저장한 서버를 재시작해 10단계를 복원했고 환생을 실행해 0단계로 돌아왔다. 이전 단계·회차의 구매 요청은 거부됐다. 코어 전체 219개가 통과했다.
+- 파일럿은 `--deck-upgrades`로 켠다. Android 연동 호출, 구매 견적 필드와 JSON 예시는 [docs/balance/api-changes.md 「회차 덱 강화 파일럿」](api-changes.md#회차-덱-강화-파일럿)에 있다.
+
+## 7. 목표 우선 지출 재생
+
+시뮬은 개발 서버와 같은 강화 견적·구매·저장 코드를 쓴다. 두 실험에서 가격과 효과는 같다. `value`는 덱 수입 증가/P 위주로 지출하고, `goal`은 기준 수입 견적에서 다음 앱을 늦추는 범위 강화 후보를 먼저 빼고 같은 순위로 지출한다. 기존 앱·보조 강화·카드 등 시뮬 행동은 공통이다. 이 대조는 범위 강화 지출의 영향만 분리한다.
+
+28일 짝 대조에서 각 칸은 **현행 / 수입 효율 우선 / 목표 앱 우선** 순서다. 판정이 아슬아슬했던 시드를 고른 결과이므로 전체 프로필의 평균으로 해석하지 않는다.
+
+| 프로필·시드 | 첫 5티어 일 | 첫 6티어 일 | 첫 동기화 일 | 28일 누적 P log10 |
+|---|---:|---:|---:|---:|
+| 무과금 6 | 5.51 / 5.51 / 5.51 | 19.34 / 19.50 / 19.34 | 25.18 / 23.34 / 23.18 | 24.40 / 23.74 / 23.38 |
+| 광고 6 | 5.50 / 6.34 / 5.33 | 18.00 / 18.17 / 18.01 | 23.34 / 23.18 / 23.18 | 24.51 / 24.50 / 24.52 |
+| 광고 2 | 5.00 / 5.00 / 5.00 | 17.00 / 17.00 / 16.01 | 21.51 / 21.34 / 21.34 | 24.30 / 24.93 / 24.68 |
+| 월간 4 | 2.00 / 2.00 / 2.00 | 10.01 / 11.00 / 10.33 | 21.01 / 21.01 / 21.01 | 26.40 / 27.14 / 27.56 |
+| 터보 4 | 1.00 / 1.00 / 1.01 | 7.51 / 7.50 / 7.17 | 21.01 / 21.01 / 21.01 | 27.35 / 27.63 / 27.64 |
+| 울트라 3 | 0.50 / 0.50 / 0.50 | 5.17 / 5.00 / 4.33 | 21.01 / 21.01 / 21.01 | 29.93 / 31.64 / 30.21 |
+
+광고 6의 첫 5티어 역전을 복구했고 두 방식 모두 첫 초기화 전 덱 강화 구매는 0건이었다. 목표 우선에서 광고 2·터보 4·울트라 3의 6티어는 현행보다 빨라졌다. 월간 4는 현행보다 0.33일 늦었고, 무과금 6의 28일 누적 P는 약 1.02자리 줄었다. 누적 P에는 환생 시점과 회차 차이도 들어가므로 이를 동일 덱의 직접 지급 감소로 해석하지 않는다.
+
+| 84일 위험 재생 | 현행 마지막 앱 | 목표 앱 우선 마지막 앱 | 최고 레벨 |
+|---|---:|---:|---:|
+| 터보 4 | 57.33일 | 미도달 | 276 → 115 |
+| 울트라 3 | 71.00일 | 43.51일 | 132 → 182 |
+
+**출시 활성화는 보류하고 개발 서버 파일럿으로 유지한다.** 터보 4는 동일 덱 견적상의 강화 효과 중앙이 +8.99%였으며, 누적 P는 28일에 현행보다 +0.29자리 앞섰다가 56일에 −0.58자리로 뒤집혔다. 마지막 앱까지의 문제를 저강도 하나로 설명할 수 없다. 다음 원인 추적은 터보 4의 28~56일에서 첫 회차 분기만 잡는다. 목표 앱의 해금 시점, 가격과 당시 지갑, 놓친 구매·초기화·동기화 시각을 같은 원장에 두고, 목표까지 직접 느려진 건지 회차 경로가 바뀐 건지 판별한다.
+
+현행 84일 대조 6계정의 5·6티어, 첫 초기화·동기화, 마지막 앱, 초기화·동기화 횟수, 누적 P는 기존 기록과 모두 일치했다. 전체 출시 표본의 16/16과 과금 역전 0/32는 별도 판정이다. [84일 기존 원장](app-upgrade-pilot-data/live/progress.csv) · [이번 정책별 CSV](deck-scope-release-data/goal-pilot/)
+
+```sh
+./gradlew --offline -p tools/economy-sim installDist
+export SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1
+sim=tools/economy-sim/build/install/economy-sim/bin/economy-sim
+out=$(mktemp -d)
+cases=Free:6,Ads:6,Ads:2,Pass:4,Spend30:4,Spend100:3
+"$sim" deck-scope-calibration "$out/control-28.csv" 28 1 "$cases"
+SIM_RULES=deckUpgradePilot=true SIM_DECK_UPGRADE_POLICY=value \
+  "$sim" deck-scope-calibration "$out/value-28.csv" 28 1 "$cases"
+SIM_RULES=deckUpgradePilot=true SIM_DECK_UPGRADE_POLICY=goal \
+  "$sim" deck-scope-calibration "$out/goal-28.csv" 28 1 "$cases"
+"$sim" deck-scope-calibration "$out/control-84.csv" 84 1 "$cases"
+SIM_RULES=deckUpgradePilot=true SIM_DECK_UPGRADE_POLICY=goal \
+  "$sim" deck-scope-calibration "$out/goal-84.csv" 84 1 Spend30:4,Spend100:3
+```
