@@ -153,7 +153,21 @@ fun main(args: Array<String> = emptyArray()) {
         output.resolveSibling("v2-fixture.json").writeText(SaveCodec.encode(v2))
         return
     }
-    if (args.firstOrNull() == "serve") return serve(args.getOrNull(1)?.toInt() ?: 8765, java.io.File(args.getOrNull(2) ?: "../app/src/main/assets/game"), args.getOrNull(3)?.let { java.io.File(it) })
+    if (args.firstOrNull() == "serve") {
+        val options = args.drop(1)
+        val positional = options.filterNot { it.startsWith("--") }
+        val saveTo = options.singleOrNull { it.startsWith("--save-to=") }
+        require(positional.size <= 3 && options.all {
+            !it.startsWith("--") || it == "--mutation-trial" || (it == saveTo && it.substringAfter("=").isNotEmpty())
+        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--save-to=path]" }
+        return serve(
+            positional.getOrNull(0)?.toInt() ?: 8765,
+            java.io.File(positional.getOrNull(1) ?: "../app/src/main/assets/game"),
+            positional.getOrNull(2)?.let { java.io.File(it) },
+            saveTo?.substringAfter("=")?.let { java.io.File(it) },
+            mutationTrial = "--mutation-trial" in options,
+        )
+    }
     for ((title, pair) in listOf("1 첫 스와이프" to firstSwipe(), "규칙 B의 1+1 즉시 폭발" to touchPair(), "2 두 단계 연쇄" to doubleChain(), "3 수동 피버" to feverExample(),
         "4 강화 후 같은 스와이프" to upgraded(), "5 점화제" to igniter(), "7 와일드" to wildMerge(), "8 @모두 공지" to allHands())) {
         val (s, o) = pair

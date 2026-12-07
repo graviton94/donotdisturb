@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · JVM 개발 서버에서 무료 변이 체험 시작·저장·재개, 선택 전 덱의 앱별 시너지 전후 제공 · 노블록스·포크몬 고 실제 HTTP 밀기 30회씩과 두 차례 재실행, 코어 210건 통과 · 화면 세션 요청은 체험 선택에 `categorySynergyChanges`를 표시하고 시작 버튼에서 `startMutationTrial` 호출. [시험 결과 §3](../balance/deck-scope-release-report.md#3-다음-단계의-비공개-시험-인계-준비) · [API와 재현](../balance/api-changes.md#비공개-시험-변이-체험)
+
 - 이 커밋 · 덱 강화 개방·강도·중첩 및 84일 출시 대조, 저장되는 변이 체험 코어 · 40계정에서 월간 5→6/8, 터보 4→3/8, 울트라 8→7/8로 덱 강화 보류 · 코어 210개 통과 · 화면 세션 통합 요청으로 시험 빌드 `startMutationTrial` 연결과 계정 동기화 검수 기록. [장기 판정 §1–4](../balance/deck-scope-release-report.md) · [변이 체험 API](../balance/api-changes.md#비공개-시험-변이-체험)
 
 - 이 커밋 · 미루 2D 라이브 대표 전신 한 장을 병행 세션 과제로 등록 · 사용자 요청 시 주도 작업 현황과 함께 통합 인계 프롬프트에 포함. [병행 인계 대기 §1](parallel-handoff-queue.md)

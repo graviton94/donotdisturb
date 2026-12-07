@@ -2,16 +2,28 @@ package com.graviton94.notificationcleaner.core
 
 import com.sun.net.httpserver.HttpServer
 import java.io.File
+import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.URLDecoder
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 
 /**
  * Desktop stand-in for the Android bridge: serves the game page and answers the same calls from one [WebSession],
  * so the page can be played and screenshotted in a browser. `gradle -p core run --args="serve 8765 ../app/src/main/assets/game"`
  * Query `?seed=` on /api/new restarts with a fixed seed.
  */
-fun serve(port: Int, root: File, initialSave: File? = null) {
-    var session = WebSession(state = initialSave?.readText()?.let(SaveCodec::decode))
+fun serve(port: Int, root: File, initialSave: File? = null, saveTo: File? = null, mutationTrial: Boolean = false) {
+    val assets = root.canonicalFile.toPath()
+    val saveFile = saveTo?.canonicalFile
+    require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
+    val live = Engine(RuleSet.live().copy(mutationTrialPilot = mutationTrial))
+    fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
+    val source = saveFile?.takeIf { it.exists() } ?: initialSave
+    var session = sessionFor(source?.readText()?.let(SaveCodec::decode))
+    var persisted = session.saveState()
+    if (saveFile != null) writeDevSave(saveFile, persisted)
     var clockOffset = 0L
     val server = HttpServer.create(InetSocketAddress("127.0.0.1", port), 0)
     server.createContext("/api/") { ex ->
@@ -37,16 +49,16 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
                     }
                 var ready = GrowthProgress.lockPeriodAtEntry(GrowthProgress.begin(demo, stamp), stamp)
                 ready = ready.withAccount { it.copy(dailyGoals = it.dailyGoals?.let { goal -> goal.copy(progress = goal.goals) }) }
-                session = WebSession(state = ready, now = stamp)
+                session = sessionFor(ready, stamp)
                 session.snapshot(stamp)
             }
             "new" -> {
                 val seed = q["seed"]?.toLongOrNull() ?: now
-                val live = Engine(RuleSet.live())
-                session = WebSession(live, live.newGame(now, seed), now)
+                session = sessionFor(live.newGame(now, seed), now)
                 session.snapshot(now)
             }
             "snapshot" -> session.snapshot(now)
+            "startMutationTrial" -> session.startMutationTrial(q["app"].orEmpty(), now)
             "sync" -> session.sync(now)
             "meta" -> session.meta(now)
             "challengeStart" -> session.challengeStart(now)
@@ -57,7 +69,7 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "answerCall" -> session.answerCall(q["id"]?.toLongOrNull() ?: -1, now)
             "buyCloud" -> session.buyCloud(q.getValue("item"), now)
             "info" -> """{"version":"dev","package":"devserver"}"""
-            "wipe" -> { session = WebSession(now = now); session.snapshot(now) }
+            "wipe" -> { session = sessionFor(now = now); session.snapshot(now) }
             "swipe" -> session.swipe(q.getValue("id").toLong(), now)
             "fever" -> session.fever(now)
             "hint" -> session.hint(now)
@@ -85,7 +97,7 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "buyCosmetic" -> session.buyCosmetic(q.getValue("id"), now)
             "equipCosmetic" -> session.equipCosmetic(q.getValue("id"), now)
             // dev only: pieces to try the exchange
-            "givePieces" -> { session = WebSession(state = session.state.withAccount { it.copy(pieces = it.pieces + (q["n"]?.toInt() ?: 50)) }, now = now); session.snapshot(now) }
+            "givePieces" -> { session = sessionFor(session.state.withAccount { it.copy(pieces = it.pieces + (q["n"]?.toInt() ?: 50)) }, now = now); session.snapshot(now) }
             // dev only: what the app passes from Remote Config (docs/balance/remote-tuning.md), e.g. an active chain_week
             "tune" -> session.applyTuning(q.getValue("json"))
             "buyEvent" -> session.buyEvent(q.getValue("card"), now)
@@ -98,30 +110,54 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
                     k == "Call" -> Row(id, RowKind.Call); k == "Spam" -> Row(id, RowKind.Spam)
                     Alert.entries.any { it.name == k } -> Row(id, RowKind.Alert, alert = Alert.valueOf(k))
                     else -> Row(id, RowKind.Event, event = EventCard.valueOf(k)) }
-                session = WebSession(state = st.copy(rows = listOf(row) + st.rows.drop(1), nextId = id + 1, lastEarned = st.lastEarned.max(java.math.BigInteger.TEN)), now = now); session.snapshot(now) }
+                session = sessionFor(st.copy(rows = listOf(row) + st.rows.drop(1), nextId = id + 1, lastEarned = st.lastEarned.max(java.math.BigInteger.TEN)), now = now); session.snapshot(now) }
             // dev only: a huge wallet (10^digits) to check the screen never turns amounts into floats
             "bigWallet" -> { val d = q["digits"]?.toInt() ?: 400
-                session = WebSession(state = session.state.copy(wallet = java.math.BigInteger.TEN.pow(d) + java.math.BigInteger.valueOf(123_456_789)), now = now); session.snapshot(now) }
+                session = sessionFor(session.state.copy(wallet = java.math.BigInteger.TEN.pow(d) + java.math.BigInteger.valueOf(123_456_789)), now = now); session.snapshot(now) }
             // dev only: jump to a level with its run P (and wallet), to try the late panels
             "cheat" -> { val lv = q["level"]?.toInt() ?: 30; val r = session.engine.rules; val p = r.levelCeil(lv, 0)
-                session = WebSession(state = session.state.copy(level = lv, runEarned = p, wallet = p * java.math.BigInteger.valueOf((q["wallet"] ?: "3").toLong()), appLevels = q["apps"]?.split(",")?.mapIndexed { i, v -> session.state.appLevels.keys.elementAtOrNull(i) to v.toInt() }?.filter { it.first != null }?.associate { it.first!! to it.second }?.let { session.state.appLevels + it } ?: session.state.appLevels), now = now); session.snapshot(now) }
+                session = sessionFor(session.state.copy(level = lv, runEarned = p, wallet = p * java.math.BigInteger.valueOf((q["wallet"] ?: "3").toLong()), appLevels = q["apps"]?.split(",")?.mapIndexed { i, v -> session.state.appLevels.keys.elementAtOrNull(i) to v.toInt() }?.filter { it.first != null }?.associate { it.first!! to it.second }?.let { session.state.appLevels + it } ?: session.state.appLevels), now = now); session.snapshot(now) }
             "buy" -> session.buy(q.getValue("app"), now, equip = q["equip"] == "1")
             "upgrade" -> session.upgrade(q.getValue("app"), now)
             "reset" -> session.reset(now)
             "offline" -> session.offline(q.getValue("ms").toLong(), now)
             else -> "{}"
         }.toByteArray()
+        val state = session.saveState()
+        val saved = try {
+            if (saveFile != null && state != persisted) {
+                writeDevSave(saveFile, state)
+                persisted = state
+            }
+            true
+        } catch (e: IOException) {
+            System.err.println("Dev save write failed: ${e.message}")
+            session = sessionFor(persisted, now)
+            false
+        }
+        val response = if (saved) body else """{"ok":false,"reason":"save_failed"}""".toByteArray()
         ex.responseHeaders.add("Content-Type", "application/json; charset=utf-8")
-        ex.sendResponseHeaders(200, body.size.toLong()); ex.responseBody.use { it.write(body) }
+        ex.sendResponseHeaders(if (saved) 200 else 500, response.size.toLong())
+        ex.responseBody.use { it.write(response) }
     }
     server.createContext("/") { ex ->
         val path = ex.requestURI.path.trimStart('/').ifEmpty { "index.html" }
         val f = File(root, path).canonicalFile
-        if (!f.path.startsWith(root.canonicalPath) || !f.isFile) { ex.sendResponseHeaders(404, -1); ex.close(); return@createContext }
+        if (!f.toPath().startsWith(assets) || !f.isFile) { ex.sendResponseHeaders(404, -1); ex.close(); return@createContext }
         val type = when (f.extension) { "html" -> "text/html; charset=utf-8"; "js" -> "text/javascript"; "json" -> "application/json"; "svg" -> "image/svg+xml"; "png" -> "image/png"; "ogg" -> "audio/ogg"; "css" -> "text/css"; "woff2" -> "font/woff2"; else -> "application/octet-stream" }
         ex.responseHeaders.add("Content-Type", type)
         val bytes = f.readBytes(); ex.sendResponseHeaders(200, bytes.size.toLong()); ex.responseBody.use { it.write(bytes) }
     }
     server.start()
     println("serving ${root.canonicalPath} on http://127.0.0.1:$port")
+}
+
+private fun writeDevSave(file: File, state: GameState) {
+    val temp = Files.createTempFile(file.parentFile.toPath(), ".dev-save-", ".tmp")
+    try {
+        Files.writeString(temp, SaveCodec.encode(state, checked = true))
+        Files.move(temp, file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+    } finally {
+        Files.deleteIfExists(temp)
+    }
 }

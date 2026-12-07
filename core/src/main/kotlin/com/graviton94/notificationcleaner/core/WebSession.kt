@@ -1445,7 +1445,24 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             val trial = s.account.mutationTrial
             if (trial != null || mutationOffers.isNotEmpty()) putJsonObject("mutationTrial") {
                 putJsonArray("offers") {
-                    mutationOffers.forEach { offer -> add(buildJsonObject { put("app", offer.appId); put("category", offer.category.name) }) }
+                    mutationOffers.forEach { offer ->
+                        val preview = s.copy(deckMutationPilot = offer)
+                        add(buildJsonObject {
+                            put("app", offer.appId)
+                            put("category", offer.category.name)
+                            putJsonArray("categorySynergyChanges") {
+                                s.active.forEach { appId ->
+                                    val before = engine.synergy(s, appId).second
+                                    val after = engine.synergy(preview, appId).second
+                                    if (before != after) add(buildJsonObject {
+                                        put("app", appId)
+                                        put("beforePct", before)
+                                        put("afterPct", after)
+                                    })
+                                }
+                            }
+                        })
+                    }
                 }
                 put("limit", 30)
                 if (trial != null) {

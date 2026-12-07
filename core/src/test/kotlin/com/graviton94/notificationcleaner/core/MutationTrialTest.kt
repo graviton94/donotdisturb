@@ -4,6 +4,7 @@ import java.math.BigInteger
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
@@ -36,11 +37,23 @@ class MutationTrialTest {
         assertNull(MutationTrials.start(rules, oneSync, app))
 
         val session = WebSession(engine, s, start)
-        assertEquals("available", Json.parseToJsonElement(session.snapshot(start)).jsonObject
-            .getValue("mutationTrial").jsonObject.getValue("status").jsonPrimitive.content)
+        val preview = Json.parseToJsonElement(session.snapshot(start)).jsonObject.getValue("mutationTrial").jsonObject
+        assertEquals("available", preview.getValue("status").jsonPrimitive.content)
+        val offer = preview.getValue("offers").jsonArray.single().jsonObject
         assertFalse(Json.parseToJsonElement(session.startMutationTrial("ott", start)).jsonObject.getValue("ok").jsonPrimitive.boolean)
         val accepted = Json.parseToJsonElement(session.startMutationTrial(app, start)).jsonObject
         assertTrue(accepted.getValue("ok").jsonPrimitive.boolean)
+        val changes = offer.getValue("categorySynergyChanges").jsonArray.associate { entry ->
+            val change = entry.jsonObject
+            change.getValue("app").jsonPrimitive.content to
+                (change.getValue("beforePct").jsonPrimitive.int to change.getValue("afterPct").jsonPrimitive.int)
+        }
+        assertTrue("ott" in changes)
+        for (id in deck) {
+            val before = engine.synergy(s, id).second
+            val after = engine.synergy(session.state, id).second
+            assertEquals(if (before != after) before to after else null, changes[id], id)
+        }
         assertEquals(30, accepted.getValue("state").jsonObject.getValue("mutationTrial").jsonObject.getValue("remaining").jsonPrimitive.int)
         assertFalse(Json.parseToJsonElement(session.startMutationTrial(app, start)).jsonObject.getValue("ok").jsonPrimitive.boolean)
         assertEquals(s.account.credits, session.state.account.credits)

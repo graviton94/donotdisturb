@@ -943,10 +943,12 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 `RuleSet.mutationTrialPilot=true`로 만든 본편 코어 세션의 `snapshot()`, `swipe()` 및 `act()` 내 `state`에 `mutationTrial`이 추가된다. 모든 활성 조건을 만족한 후보가 있거나 저장한 체험 이력이 있을 때 보인다. 기본 `RuleSet.live()`와 별도 도전에서는 이 필드가 생략된다.
 
 ```json
-{"mutationTrial":{"status":"available","limit":30,"offers":[{"app":"game_blocks","category":"Media"}]}}
+{"mutationTrial":{"status":"available","limit":30,"offers":[{"app":"game_blocks","category":"Media","categorySynergyChanges":[{"app":"ott","beforePct":30,"afterPct":65}]}]}}
 ```
 
-사용자가 제안을 선택할 때 호스트의 연결 후보는 `api('startMutationTrial', {app: 'game_blocks'})`이고 코어 호출은 `WebSession.startMutationTrial(appId, now)`이다. 기존 `act`와 같이 `{ok,state}`를 받고 성공 때만 기존 저장 경로를 사용한다. 코어는 기존 `telemetryEvent` 형식으로 `mutation_trial_started`를 성공 응답에 넣는다.
+`categorySynergyChanges`는 지금 장착한 덱에서 변화가 있는 앱만 담는다. `beforePct`·`afterPct`는 해당 앱에 적용되는 기능 카테고리 시너지의 전후 보너스 %이며, 덱 전체 수입 상승률로 쓰지 않는다. 예시 수치는 덱에 따라 달라진다.
+
+사용자가 제안을 선택할 때 화면 호출은 `api('startMutationTrial', {app: 'game_blocks'})`이고 코어 호출은 `WebSession.startMutationTrial(appId, now)`이다. JVM 개발 서버에서 `GET /api/startMutationTrial?app=game_blocks`로 연결된다. Android 호스트 연결 시 기존 `act`와 같이 `{ok,state}`를 받고 성공 때 기존 저장 경로를 사용한다. 코어는 기존 `telemetryEvent` 형식으로 `mutation_trial_started`를 성공 응답에 넣는다.
 
 ```json
 {"ok":true,"state":{"mutationTrial":{"status":"active","limit":30,"app":"game_blocks","remaining":30,"offers":[]}}}
@@ -960,4 +962,24 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 | `completed` | 30회 소진, `remaining: 0` |
 | `expired` | 초기화·동기화로 종료. 남은 숫자는 종료 당시 기록 |
 
-시작 조건은 유효 동기화 2회, 지정 앱 ★5·보유·장착 및 별도 기존 연구 체험 미적용이다. 성공한 본편 밀기만 차감한다. 무효 밀기·대상 탐색·도전·복귀로 횟수가 바뀌지 않는다. 계정 저장에 결제 없는 체험 기록 하나를 남겨 재시작·재요청에서 새로 지급하지 않는다. 기기 간 오래된 클라우드 저장 재적용에 따른 일회성 검수와 실제 화면·Android·개발 서버 연결은 이 코어 변경 다음 통합 대상이다. [시뮬과 비공개 시험 판정 §3](deck-scope-release-report.md#3-다음-단계의-비공개-시험-인계-준비)
+시작 조건은 유효 동기화 2회, 지정 앱 ★5·보유·장착 및 별도 기존 연구 체험 미적용이다. 성공한 본편 밀기만 차감한다. 무효 밀기·대상 탐색·도전·복귀로 횟수가 바뀌지 않는다. 계정 저장에 결제 없는 체험 기록 하나를 남겨 재시작·재요청에서 새로 지급하지 않는다. 실제 화면·Android 연결과 기기 간 오래된 클라우드 저장 재적용은 통합 검수에 남아 있다. [시뮬과 비공개 시험 판정 §3](deck-scope-release-report.md#3-다음-단계의-비공개-시험-인계-준비)
+
+### JVM 로컬 재현
+
+저장소 루트에서 실행한다. 예제는 노블록스 체험용이고 포크몬 고는 파일·앱 ID를 `game_monster`로 바꾼다.
+
+```sh
+./gradlew -p core installDist
+trial_dir=$(mktemp -d)
+core/build/install/notification-cleaner-core/bin/notification-cleaner-core serve 8765 \
+  app/src/main/assets/game docs/balance/deck-scope-release-data/mutation-fixtures/game_blocks.json \
+  --mutation-trial --save-to="$trial_dir/state.json"
+```
+
+```sh
+curl -fsS http://127.0.0.1:8765/api/snapshot
+curl -fsS 'http://127.0.0.1:8765/api/startMutationTrial?app=game_blocks'
+# Send an id from state.rows to /api/swipe?id=ID.
+```
+
+같은 경로로 다시 실행하면 출력 저장이 초기 예제보다 우선한다. 파일은 정적 파일 폴더 밖에 두며 부모 디렉터리는 실제로 있어야 한다. 파일 교체에는 같은 디렉터리에서 원자적 이름 변경을 지원하는 로컬 파일시스템이 필요하다. `--mutation-trial` 없이 실행하면 기본 규칙이 적용된다.
