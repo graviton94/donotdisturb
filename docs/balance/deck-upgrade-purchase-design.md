@@ -106,6 +106,8 @@
 
 현행 84일 대조 6계정의 5·6티어, 첫 초기화·동기화, 마지막 앱, 초기화·동기화 횟수, 누적 P는 기존 기록과 모두 일치했다. 전체 출시 표본의 16/16과 과금 역전 0/32는 별도 판정이다. [84일 기존 원장](app-upgrade-pilot-data/live/progress.csv) · [이번 정책별 CSV](deck-scope-release-data/goal-pilot/)
 
+후속 시드 추적에선 28~57일의 회귀 시각이 모두 같았고, 마지막 앱을 연 현행 경로는 같은 밀기 처리 안에서 구매까지 끝냈다. 판에서 선택을 늘리는 복구 의뢰의 제안과 근거를 연결했다. [복구 의뢰 §2·§4](recovery-jobs.md)
+
 ```sh
 ./gradlew --offline -p tools/economy-sim installDist
 export SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1

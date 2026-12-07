@@ -10,7 +10,7 @@ import java.math.MathContext
 
 private fun scopeLogP(value: BigInteger): Double = if (value.signum() > 0) RuleSet.log10(value) else 0.0
 
-private class ScopeCalibrationAudit(private val engine: Engine) : DailyAudit {
+private class ScopeCalibrationAudit(private val engine: Engine, private val traceFrom: Int?) : DailyAudit {
     override val throughDay = 0
     private var elapsed = 0L
     private var lastPrestigeAt = 0L
@@ -31,10 +31,35 @@ private class ScopeCalibrationAudit(private val engine: Engine) : DailyAudit {
     private var lifetimeP = BigInteger.ZERO
     private var maxLevel = 1
     private var scopeChanged = false
+    private val trace = mutableListOf<List<Any?>>()
+    private var traceStage: String? = null
+
+    private fun tracing() = traceFrom?.let { day >= it } == true
+
+    private fun targetStage(state: GameState): String = when {
+        lastApp.id in state.appLevels -> "owned"
+        !engine.unlocked(state, lastApp.id) -> "locked"
+        engine.canBuy(state, lastApp.id) -> "affordable"
+        else -> "saving"
+    }
+
+    private fun trace(event: String, state: GameState, now: Long, stage: String = targetStage(state)) {
+        if (!tracing()) return
+        val next = engine.openShopApps(state).minByOrNull { engine.appPrice(state, it.id) }
+        trace.add(listOf(day, now, event, state.level, state.backup.bestLevel, maxLevel, state.wallet, state.runEarned,
+            lastApp.id, engine.rules.appUnlockLevel(lastApp), engine.appPrice(state, lastApp.id), stage,
+            next?.id, next?.let { engine.appPrice(state, it.id) }, state.backup.resets, state.backup.cloud.syncs,
+            engine.backupFilesExact(state), engine.cloudGbExact(state, now), state.active.joinToString("|")))
+    }
+
+    fun writeTrace(file: File) = csv(file, listOf("day", "at_ms", "event", "level", "saved_best_level", "peak_level",
+        "wallet_p", "run_p", "last_app", "last_app_gate", "last_app_price_p", "last_app_stage", "cheapest_open_app",
+        "cheapest_open_app_price_p", "resets_since_sync", "syncs", "files_offer", "gb_offer", "deck"), trace.asSequence())
 
     override fun startSession(day: Int, state: GameState, now: Long) {
         this.day = day
         scopeChanged = false
+        trace("session_start", state, now)
     }
 
     override fun activeTime(elapsedMs: Long) { elapsed += elapsedMs }
@@ -46,6 +71,13 @@ private class ScopeCalibrationAudit(private val engine: Engine) : DailyAudit {
 
     override fun observe(engine: Engine, state: GameState, now: Long) {
         maxLevel = maxOf(maxLevel, state.level)
+        if (tracing()) {
+            val stage = targetStage(state)
+            if (stage != traceStage) {
+                trace("last_app_stage", state, now, stage)
+                traceStage = stage
+            }
+        }
         val (target, start) = wall ?: return
         if (state.level >= target) {
             wallReturns += (elapsed - start) / 60_000.0
@@ -72,6 +104,7 @@ private class ScopeCalibrationAudit(private val engine: Engine) : DailyAudit {
     }
 
     override fun settledSession(state: GameState, now: Long) {
+        trace("session_end", state, now)
         if (!scopeChanged) return
         // Same deck and ranks, with and without the spending in this run.
         val count = BigInteger.valueOf(1_000)
@@ -81,6 +114,7 @@ private class ScopeCalibrationAudit(private val engine: Engine) : DailyAudit {
     }
 
     override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) {
+        trace(kind, before, now)
         closedP += before.runEarned
         if (kind == "reset") factoryLengths += (elapsed - lastPrestigeAt) / 60_000.0
         lastPrestigeAt = elapsed
@@ -108,6 +142,7 @@ fun deckScopeCalibration(out: File, days: Int, seeds: Int, selection: String?) {
     val rules = simRules()
     require(rules.appLocalStepPermille == 0 && rules.appDecadeJumpPermille == 0)
     val engine = Engine(rules)
+    val traceFrom = System.getenv("SIM_DECK_SCOPE_TRACE_FROM")?.toInt()?.also { require(it in 1..days) }
     val cases = if (selection?.contains(':') == true) selection.split(',').map { entry ->
         val (profile, seed) = entry.split(':', limit = 2)
         Payer.valueOf(profile) to seed.toInt().also { require(it > 0) }
@@ -117,8 +152,9 @@ fun deckScopeCalibration(out: File, days: Int, seeds: Int, selection: String?) {
     }
     require(cases.size == cases.distinct().size)
     val rows = cases.parallelStream().map { (profile, seed) ->
-        val audit = ScopeCalibrationAudit(engine)
+        val audit = ScopeCalibrationAudit(engine, traceFrom)
         val timeline = playDays(seed.toLong(), days, DayPlan(), true, payer = profile, audit = audit)
+        if (traceFrom != null) audit.writeTrace(out.resolveSibling("${out.nameWithoutExtension}-${profile.name}-$seed-trace.csv"))
         println("${profile.name},$seed,${timeline.lastAppDay ?: "-"}")
         listOf(profile.name, seed, days, timeline.tierDay[5], timeline.tierDay[6], timeline.resetDays.firstOrNull(),
             timeline.syncDays.firstOrNull(), timeline.lastAppDay, timeline.resetDays.size, timeline.syncDays.size) + audit.values()
