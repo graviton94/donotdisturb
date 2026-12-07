@@ -1,4 +1,5 @@
 import com.graviton94.notificationcleaner.core.Engine
+import com.graviton94.notificationcleaner.core.Beat
 import com.graviton94.notificationcleaner.core.DeckUpgradeRanks
 import com.graviton94.notificationcleaner.core.GameState
 import com.graviton94.notificationcleaner.core.RunIncomePilot
@@ -11,7 +12,9 @@ import java.math.MathContext
 
 private fun scopeLogP(value: BigInteger): Double = if (value.signum() > 0) RuleSet.log10(value) else 0.0
 
-private class ScopeCalibrationAudit(private val engine: Engine, private val traceFrom: Int?, private val captureResetDay: Int?) : DailyAudit {
+private class ScopeCalibrationAudit(
+    private val engine: Engine, private val traceFrom: Int?, private val captureResetDay: Int?, private val paymentsFrom: Int?,
+) : DailyAudit {
     override val throughDay = 0
     private var elapsed = 0L
     private var lastPrestigeAt = 0L
@@ -34,6 +37,7 @@ private class ScopeCalibrationAudit(private val engine: Engine, private val trac
     private var scopeChanged = false
     private val trace = mutableListOf<List<Any?>>()
     private var traceStage: String? = null
+    private val payments = mutableListOf<List<Any?>>()
     var captured: GameState? = null
         private set
 
@@ -59,6 +63,27 @@ private class ScopeCalibrationAudit(private val engine: Engine, private val trac
         "wallet_p", "run_p", "last_app", "last_app_gate", "last_app_price_p", "last_app_stage", "cheapest_open_app",
         "cheapest_open_app_price_p", "resets_since_sync", "syncs", "files_offer", "gb_offer", "deck"), trace.asSequence())
 
+    fun writePayments(file: File) = csv(file, listOf("at_ms", "source", "from_level", "to_level", "credited_p",
+        "catchup_p", "capped_p", "before_run_p", "last_swipe_p", "rate_p_per_min", "row_id", "row_app", "physical_bursts",
+        "burst_apps", "row_p", "swipe_p", "fever", "last_burst_p", "mega_burst_p", "mega_bonus_offered_p", "deck"), payments.asSequence())
+
+    private fun recordPayment(source: String, before: GameState, after: GameState, now: Long, swipe: SwipeOutcome? = null) {
+        if (paymentsFrom == null || now < 1_000_000L + (paymentsFrom - 1L) * 86_400_000L ||
+            maxOf(before.level, after.level) < 85) return
+        val credited = after.runEarned - before.runEarned
+        if (credited.signum() <= 0 || (after.level <= before.level && credited * BigInteger.valueOf(100) < before.runEarned)) return
+        val removed = swipe?.beats?.filterIsInstance<Beat.Swiped>()?.firstOrNull()
+        val bursts = swipe?.beats?.filterIsInstance<Beat.Burst>().orEmpty()
+        val megaBurstP = swipe?.let { bursts.filter { it.valueApp == "mega" }.fold(BigInteger.ZERO) { total, burst -> total + burst.earned } }
+        payments += listOf(now, source, before.level, after.level, credited, swipe?.catchUpPaid,
+            swipe?.capped, before.runEarned, before.lastEarned, before.earnRate, removed?.row?.id, removed?.row?.app,
+            swipe?.let { bursts.size }, bursts.joinToString("|") { it.valueApp }, removed?.earned, swipe?.earned,
+            swipe?.fever, before.lastBurstP, megaBurstP, swipe?.megaBonusOffered, before.active.joinToString("|"))
+    }
+
+    override fun payment(source: String, before: GameState, after: GameState, now: Long) =
+        recordPayment(source, before, after, now)
+
     override fun startSession(day: Int, state: GameState, now: Long) {
         this.day = day
         scopeChanged = false
@@ -70,6 +95,11 @@ private class ScopeCalibrationAudit(private val engine: Engine, private val trac
     override fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long) {
         swipes++
         if (outcome.capped.signum() > 0) clippedSwipes++
+        if (paymentsFrom != null) {
+            val row = outcome.beats.filterIsInstance<Beat.Swiped>().firstOrNull()?.row
+            val source = "swipe:${row?.event?.name ?: row?.kind?.name ?: "swap"}"
+            recordPayment(source, before, outcome.state, now, outcome)
+        }
     }
 
     override fun observe(engine: Engine, state: GameState, now: Long) {
@@ -148,6 +178,7 @@ fun deckScopeCalibration(out: File, days: Int, seeds: Int, selection: String?) {
     val engine = Engine(rules)
     val traceFrom = System.getenv("SIM_DECK_SCOPE_TRACE_FROM")?.toInt()?.also { require(it in 1..days) }
     val captureResetDay = System.getenv("SIM_DECK_SCOPE_CAPTURE_RESET_DAY")?.toInt()?.also { require(it in 1..days) }
+    val paymentsFrom = System.getenv("SIM_DECK_SCOPE_PAYMENTS_FROM")?.toInt()?.also { require(it in 1..days) }
     val cases = if (selection?.contains(':') == true) selection.split(',').map { entry ->
         val (profile, seed) = entry.split(':', limit = 2)
         Payer.valueOf(profile) to seed.toInt().also { require(it > 0) }
@@ -157,9 +188,10 @@ fun deckScopeCalibration(out: File, days: Int, seeds: Int, selection: String?) {
     }
     require(cases.size == cases.distinct().size)
     val rows = cases.parallelStream().map { (profile, seed) ->
-        val audit = ScopeCalibrationAudit(engine, traceFrom, captureResetDay)
+        val audit = ScopeCalibrationAudit(engine, traceFrom, captureResetDay, paymentsFrom)
         val timeline = playDays(seed.toLong(), days, DayPlan(), true, payer = profile, audit = audit)
         if (traceFrom != null) audit.writeTrace(out.resolveSibling("${out.nameWithoutExtension}-${profile.name}-$seed-trace.csv"))
+        if (paymentsFrom != null) audit.writePayments(out.resolveSibling("${out.nameWithoutExtension}-${profile.name}-$seed-payments.csv"))
         if (captureResetDay != null) {
             val captured = checkNotNull(audit.captured) { "No reset on or after day $captureResetDay for ${profile.name}:$seed" }
             out.resolveSibling("${out.nameWithoutExtension}-${profile.name}-$seed-reset.json")

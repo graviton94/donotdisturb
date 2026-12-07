@@ -264,6 +264,10 @@ data class SwipeOutcome(
     val reserveAdded: BigInteger = ZERO,
     val reserveReleased: BigInteger = ZERO,
     val recoveryPaid: BigInteger = ZERO,
+    /** P credited by the replay/opening floor beyond the capped swipe's own payout. */
+    val catchUpPaid: BigInteger = ZERO,
+    /** Sum of Mega bonuses before whole-swipe modifiers and the level cap. */
+    val megaBonusOffered: BigInteger = ZERO,
 ) {
     val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid
 }
@@ -1267,6 +1271,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val fallBoardSize = state.rows.size - if (swapping) 0 else 1 // Reserve the original swipe's slot for scheduled cards and alerts.
         var nextId = maxOf(state.nextId, (state.rows.maxOfOrNull(Row::id) ?: 0L) + 1)
         var physicalBursts = 0
+        var megaBonusOffered = ZERO
         var steps = 0
         var stop = ChainEndReason.Natural
         fun refillChain(): Boolean {
@@ -1369,13 +1374,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val tier = Catalog.app(burstApp).tier
             igniterBp += 5 * (bestTier - tier).coerceAtLeast(0)
             val effects = if (visuals) linkedSetOf<String>() else null
+            var burstPaid = ZERO
             if (!preview) {
                 val n = BigInteger.valueOf(merged.count.toLong())
                 if (matched) effects?.add("match")
                 if (taxiPulled) effects?.add("ctaxi")
                 if (pendingChainEffect) effects?.add("music")
-                val e = manualP(s, earn(s, burstApp, n, chain + chainBonus, ctx(app = burstApp, effects = effects)))
-                earned += e
+                burstPaid = manualP(s, earn(s, burstApp, n, chain + chainBonus, ctx(app = burstApp, effects = effects)))
+                earned += burstPaid
                 cleared += n
                 track(merged, n)
                 bursts += merged
@@ -1389,7 +1395,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                         else -> null
                     }
                 } else null
-                beats += Beat.Burst(merged, chain, e, burstApp, burstSynergy, effects ?: emptySet())
+                beats += Beat.Burst(merged, chain, burstPaid, burstApp, burstSynergy, effects ?: emptySet())
             }
             // Burst effects of the app that burst. Mark branch effects only when they change the outcome.
             fun fired() { effects?.add(burstApp) }
@@ -1431,8 +1437,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     fired()
                 }
                 "mega" -> if (!preview) {
-                    earned += if (GrowthProgress.active(s, now, rules)) IncomeRewards.amount(s, 2_000)
+                    val growthActive = GrowthProgress.active(s, now, rules)
+                    var bonus = if (growthActive) IncomeRewards.amount(s, 2_000)
                         else rules.appPrice(Catalog.app("mega")) * BigInteger.TWO / BigInteger.valueOf(1_000)
+                    if (rules.megaBurstBonusPilot && growthActive) {
+                        bonus = bonus.min(burstPaid * BigInteger.TWO / BigInteger.valueOf(5))
+                    }
+                    earned += bonus
+                    megaBonusOffered += bonus
                     fired()
                 }
                 // phase 2: 25% copies by hash roll, so the board's random sequence is untouched
@@ -1533,6 +1545,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         // Jackpot cap: luck may jump a few levels, never the whole run.
         if (fever) earned = earned * BigInteger.valueOf(state.feverMultAtStart.toLong()) / BigInteger.valueOf(1_000)
         val elapsed = rhythmElapsed(s, now)
+        val directEarned = earned
         if (rules.progressionV3) earned = earned.max(replayFloor(s, elapsed).max(openingSupport(s, elapsed)) - s.runEarned)
         val room = swipePayoutRoom(s)
         val capped = (earned - room).max(ZERO)
@@ -1636,7 +1649,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             RecoveryJobs.settle(this, next, beats, fever, rateIncome.min(earned), room - earned) else null
         val paid = recovery?.paid ?: ZERO
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
-            if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid)
+            if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
+            (earned - directEarned.min(room)).max(ZERO), megaBonusOffered)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */

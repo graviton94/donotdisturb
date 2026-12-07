@@ -55,6 +55,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "v3AppCurve" -> r.copy(v3AppCurve = v.toBooleanStrict())
             "deckUpgradePilot" -> r.copy(deckUpgradePilot = v.toBooleanStrict())
             "recoveryJobPilot" -> r.copy(recoveryJobPilot = v.toBooleanStrict())
+            "megaBurstBonusPilot" -> r.copy(megaBurstBonusPilot = v.toBooleanStrict())
             "appDecadeJumpPermille" -> r.copy(appDecadeJumpPermille = v.toInt().also { require(it in 0..1_000) })
             "appDecadeTailOnly" -> r.copy(appDecadeTailOnly = v.toBooleanStrict())
             "appLocalStepPermille" -> r.copy(appLocalStepPermille = v.toInt().also { require(it in 0..500) })
@@ -199,6 +200,7 @@ interface DailyAudit {
     fun settledSession(state: GameState, now: Long) = Unit
     fun offlineEvent(credited: java.math.BigInteger) = Unit
     fun adAward(slot: AdSlot, credited: java.math.BigInteger) = Unit
+    fun payment(source: String, before: GameState, after: GameState, now: Long) = Unit
     fun activeTime(elapsedMs: Long) = Unit
     fun untilInput(engine: Engine, state: GameState, from: Long, to: Long) = Unit
     fun observe(engine: Engine, state: GameState, now: Long) = Unit
@@ -351,6 +353,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 val settlement = engine.settleOfflineWithBonus(s, begin - t, begin)
                 val back = settlement.state
                 val got = settlement.paid
+                audit?.payment("offline", s, back, begin)
                 if (settlement.liveEventExtra.signum() > 0) audit?.offlineEvent(settlement.liveEventExtra)
                 s = if (screenOnly) shop.claimPassDaily(shop.claimAttendance(back, begin), begin) else back
                 tl.offlineP += got
@@ -363,6 +366,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 if (!payer.pass && takeReturnAd && AdSlot.OfflineDouble in slots && got.signum() > 0 && ads.take(t)) {
                     shop.watchAd(s, AdSlot.OfflineDouble, t, got)?.let {
                         val credited = it.runEarned - s.runEarned
+                        audit?.payment("ad_offline_double", s, it, t)
                         s = it
                         tl.offlineP += credited
                         tl.ads++
@@ -428,6 +432,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     shop.adsLeft(s, AdSlot.BestDouble, t) > 0 && ads.take(t)) {
                     shop.watchAd(s, AdSlot.BestDouble, t, o.earned)?.let {
                         val credited = it.runEarned - s.runEarned
+                        audit?.payment("ad_best_double", s, it, t)
                         s = it
                         tl.activeP += credited
                         tl.ads++
@@ -501,10 +506,16 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             }
             if (screenOnly && GrowthProgress.active(s, t, engine.rules)) {
                 val before = s
-                s = GrowthProgress.claimMission(shop, s, t, false) ?: s
-                s = GrowthProgress.claimMission(shop, s, t, true) ?: s
-                for (achievement in com.graviton94.notificationcleaner.core.Achievement.entries)
-                    s = GrowthProgress.claimAchievement(shop, s, achievement, t) ?: s
+                fun recordGrowth(source: String, next: GameState?) {
+                    if (next == null) return
+                    audit?.payment(source, s, next, t)
+                    s = next
+                }
+                recordGrowth("growth_daily", GrowthProgress.claimMission(shop, s, t, false))
+                recordGrowth("growth_weekly", GrowthProgress.claimMission(shop, s, t, true))
+                for (achievement in com.graviton94.notificationcleaner.core.Achievement.entries) {
+                    recordGrowth("achievement:${achievement.name}", GrowthProgress.claimAchievement(shop, s, achievement, t))
+                }
                 if (s !== before) audit?.reward("growth", t)
                 tl.activeP += s.runEarned - before.runEarned
             }
@@ -651,6 +662,7 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
     fun ad(slot: AdSlot) {
         if (slot !in slots || shop.adsLeft(s, slot, t) <= 0 || !ads.take(t)) return
         shop.watchAd(s, slot, t)?.let {
+            audit?.payment("ad:${slot.name}", s, it, t)
             audit?.adAward(slot, it.runEarned - s.runEarned)
             s = it
             tl.ads++
@@ -668,7 +680,12 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
     if (payer.pass && session == 1) { ad(AdSlot.CreditBox); ad(AdSlot.FreeUpgrade) }
     // Attendance tickets.
     if (!shop.boostActive(s, t)) shop.useTicket(s, CreditItem.Boost, t)?.also { audit?.ticketUsed(CreditItem.Boost) }?.let { s = it }
-    while (true) s = shop.useTicket(s, CreditItem.Warp, t)?.also { audit?.ticketUsed(CreditItem.Warp) } ?: break
+    while (true) {
+        val warped = shop.useTicket(s, CreditItem.Warp, t) ?: break
+        audit?.ticketUsed(CreditItem.Warp)
+        audit?.payment("ticket_warp", s, warped, t)
+        s = warped
+    }
     // Spenders: boost every session, then up to a quarter of the daily warp cap each session, stars with the rest.
     if (payer.monthlyData > 0) {
         if (!shop.boostActive(s, t)) shop.buyItem(s, CreditItem.Boost, t)?.let { s = it }
@@ -677,7 +694,10 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
         val hours = (perDay * 6 / 10 / shop.price(CreditItem.Overclock)).toInt()
         // Cover the day: buy this session's share of overclock hours, keeping it running into the offline gap.
         repeat((hours + session) / 4) { shop.buyItem(s, CreditItem.Overclock, t)?.let { s = it } }
-        if (session == 0) shop.buyItem(s, CreditItem.Warp, t)?.let { s = it }
+        if (session == 0) shop.buyItem(s, CreditItem.Warp, t)?.let {
+            audit?.payment("credit_warp", s, it, t)
+            s = it
+        }
     }
     while (true) s = shop.useTicket(s, CreditItem.Overclock, t)?.also { audit?.ticketUsed(CreditItem.Overclock) } ?: break
     // Star vouchers go to the deck's best app first.

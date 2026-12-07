@@ -196,4 +196,28 @@ class InfiniteGrowthTest {
         assertEquals(BigInteger.ZERO, opening.reserveAdded)
         assertEquals(opening.earned, opening.walletPaid)
     }
+
+    @Test fun megaPilotBindsOnlyTheAdaptiveBonusToItsOwnPhysicalBurst() {
+        val pilot = Engine(engine.rules.copy(megaBurstBonusPilot = true))
+        val state = veteran().copy(level = 94, runEarned = engine.rules.levelP(94), earnRate = TEN.pow(28),
+            appLevels = mapOf("alarm" to 1, "mega" to 100), active = listOf("alarm", "mega"),
+            rows = listOf(Row(1, RowKind.App, "mega", count = engine.rules.threshold - 1),
+                Row(2, RowKind.App, "alarm", count = 1), Row(3, RowKind.App, "mega", count = 1)), nextId = 4)
+            .withAccount { it.copy(growthEpochDay = dayOf(now)) }
+        val active = state.withAccount { it.copy(growthEpochDay = 0) }
+        val normal = assertNotNull(engine.swipe(active, 2, now))
+        val bounded = assertNotNull(pilot.swipe(active, 2, now))
+        val megaBursts = normal.beats.filterIsInstance<Beat.Burst>().filter { it.valueApp == "mega" }
+        assertTrue(megaBursts.isNotEmpty())
+        assertEquals(IncomeRewards.amount(active, 2_000) * BigInteger.valueOf(megaBursts.size.toLong()), normal.megaBonusOffered)
+        assertEquals(megaBursts.fold(BigInteger.ZERO) { sum, burst ->
+            sum + (burst.earned * BigInteger.TWO / BigInteger.valueOf(5)).min(IncomeRewards.amount(active, 2_000))
+        }, bounded.megaBonusOffered)
+        assertTrue(bounded.megaBonusOffered < normal.megaBonusOffered)
+        assertTrue(bounded.state.earnRate < normal.state.earnRate)
+        assertEquals(megaBursts, bounded.beats.filterIsInstance<Beat.Burst>().filter { it.valueApp == "mega" })
+        val lowRate = active.copy(earnRate = ONE)
+        assertEquals(engine.swipe(lowRate, 2, now), pilot.swipe(lowRate, 2, now))
+        assertEquals(engine.swipe(state, 2, now), pilot.swipe(state, 2, now))
+    }
 }

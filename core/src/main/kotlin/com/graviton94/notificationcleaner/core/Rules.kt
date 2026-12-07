@@ -239,6 +239,7 @@ data class RuleSet(
     val prestigeExchangePilot: Boolean = false,
     val deckUpgradePilot: Boolean = false,
     val recoveryJobPilot: Boolean = false,
+    val megaBurstBonusPilot: Boolean = false,
     val notificationSwapPilot: Boolean = false,
     val spamFilterStepsPilot: Boolean = false,
     val spamShieldPilot: Boolean = false,
