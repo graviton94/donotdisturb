@@ -235,6 +235,7 @@ data class RuleSet(
     val appDecadeTailOnly: Boolean = false,
     /** Moves part of nearby rank growth into ranks 20, 30 and 40 while retaining the live anchors. */
     val appLocalStepPermille: Int = 0,
+    val mutationTrialPilot: Boolean = false,
     val v3AppSlopePermille: Int = 167,
     val v3BackupAlphaPermille: Int = 450,
     val v3GbAlphaPermille: Int = 450,

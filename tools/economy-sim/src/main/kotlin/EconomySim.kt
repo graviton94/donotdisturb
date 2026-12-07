@@ -94,6 +94,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
         return bought to if (bought === input) emptyList() else listOf("앱:${lastApp.name}")
     }
     var s = input
+    var scopeBudget = pilotScopeBatchBudget(input.wallet)
     val bought = mutableListOf<String>()
     while (true) {
         val bestTier = s.appLevels.keys.maxOf { Catalog.app(it).tier }
@@ -114,7 +115,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
         val pro = s.active.firstOrNull { it !in s.pro && s.level >= e.proLevel(s, it) && e.proPrice(s, it) <= half }
         if (pro != null) { s = e.buyPro(s, pro); bought += "프로:${Catalog.app(pro).name}"; continue }
         // 3. The upgrade with the best value gain per P, unless saving for an app it would delay a lot.
-        if (s.account.dailyGoals != null && pilotScopes.isEmpty()) return spendVeteranUpgrades(s, appPrice, bought)
+        if (s.account.dailyGoals != null) return spendVeteranUpgrades(s, appPrice, bought, scopeBudget)
         val ups = s.active.asSequence().map { id -> id to e.upgradePrice(s, id) }
             .filter { (_, price) -> s.wallet >= price }
             .map { (id, price) ->
@@ -126,9 +127,10 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
                 Triple(id, price, upgradePriority(s, id, ratio, price))
             }
         val up = ups.maxByOrNull { it.third }
-        val scope = bestPilotScope(e, s, appPrice)
+        val scope = bestPilotScope(e, s, appPrice, scopeBudget)
         if (scope != null && (up == null || scope.ratio > up.third)) {
             s = scope.next
+            scopeBudget = scopeBudget?.minus(scope.cost)
             bought += "pilot:${scope.id}"
             continue
         }
@@ -140,9 +142,10 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
 }
 
 /** Rank purchases only change the chosen app's quote. The wallet declines, so earlier-priority items stay unaffordable. */
-private fun spendVeteranUpgrades(input: GameState, appPrice: BigInteger?, bought: MutableList<String>): Pair<GameState, List<String>> {
+private fun spendVeteranUpgrades(input: GameState, appPrice: BigInteger?, bought: MutableList<String>, budget: BigInteger?): Pair<GameState, List<String>> {
     data class Quote(val id: String, val price: BigInteger, val ratio: Double)
     var state = input
+    var scopeBudget = budget
     fun quote(id: String): Quote? {
         val price = e.upgradePrice(state, id)
         if (price > state.wallet) return null
@@ -162,6 +165,15 @@ private fun spendVeteranUpgrades(input: GameState, appPrice: BigInteger?, bought
                 chosen = index
                 best = candidate.ratio
             }
+        }
+        val scope = bestPilotScope(e, state, appPrice, scopeBudget)
+        if (scope != null && (chosen < 0 || scope.ratio > best)) {
+            state = scope.next
+            scopeBudget = scopeBudget?.minus(scope.cost)
+            bought += "pilot:${scope.id}"
+            // A scope may affect several native app ranks at once.
+            for (i in quotes.indices) quotes[i] = quote(state.active[i])
+            continue
         }
         if (chosen == -1) break
         val next = checkNotNull(quotes[chosen])
@@ -255,10 +267,12 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "deck-scope-calibration") return deckScopeCalibration(java.io.File(args[1]), args[2].toInt(),
+        args[3].toInt(), args.getOrNull(4))
     if (args.firstOrNull() == "prestige-crossover") return prestigeCrossover(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
         args.getOrNull(4) == "rebuy")
     if (args.firstOrNull() == "app-scope-budget") return appScopeBudget(java.io.File(args[1]))
-    if (args.firstOrNull() == "mutation-trial") return mutationTrial(java.io.File(args[1]))
+    if (args.firstOrNull() == "mutation-trial") return mutationTrial(java.io.File(args[1]), args.getOrNull(2)?.let { java.io.File(it) })
     if (args.firstOrNull() == "app-upgrade-pilot") return appUpgradePilot(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
         args.getOrNull(4)?.split(',')?.map(Payer::valueOf) ?: Payer.entries)
     if (args.firstOrNull() == "app-exchange-fixture") return appExchangeFixture(java.io.File(args[1]))

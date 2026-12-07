@@ -937,3 +937,27 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 ```
 
 화면 세션 요청. 첫 충전 문구는 “데이터 단품 아무거나 첫 1회 두 배”로 두고, 카드 지급량에는 `gets`를 사용한다. 구형 배너의 최대 수치 표시는 판매 중인 팩 중 최대 보너스를 뜻한다. ₩12,000 추천 태그를 남기면 입문용 추천으로 표현한다. 첫 충전의 원당 데이터 최고값은 현행 가격표에서 ₩119,000 팩이다. [상품 효율표](../bible/17-value-standard.md#3-현행-상품의-같은-잣대-비교)
+
+## 비공개 시험 변이 체험
+
+`RuleSet.mutationTrialPilot=true`로 만든 본편 코어 세션의 `snapshot()`, `swipe()` 및 `act()` 내 `state`에 `mutationTrial`이 추가된다. 모든 활성 조건을 만족한 후보가 있거나 저장한 체험 이력이 있을 때 보인다. 기본 `RuleSet.live()`와 별도 도전에서는 이 필드가 생략된다.
+
+```json
+{"mutationTrial":{"status":"available","limit":30,"offers":[{"app":"game_blocks","category":"Media"}]}}
+```
+
+사용자가 제안을 선택할 때 호스트의 연결 후보는 `api('startMutationTrial', {app: 'game_blocks'})`이고 코어 호출은 `WebSession.startMutationTrial(appId, now)`이다. 기존 `act`와 같이 `{ok,state}`를 받고 성공 때만 기존 저장 경로를 사용한다. 코어는 기존 `telemetryEvent` 형식으로 `mutation_trial_started`를 성공 응답에 넣는다.
+
+```json
+{"ok":true,"state":{"mutationTrial":{"status":"active","limit":30,"app":"game_blocks","remaining":30,"offers":[]}}}
+```
+
+| 값 | 의미 |
+|---|---|
+| `available` | 제안 목록에서 한 개를 고를 수 있음 |
+| `active` | 해당 앱이 장착된 본편에서 효과 적용, `remaining` 단위는 앞으로 성공할 밀기 횟수 |
+| `paused` | 해당 앱을 덱에서 빼거나 적용 자격을 잃어, 효과와 횟수 차감을 멈춤 |
+| `completed` | 30회 소진, `remaining: 0` |
+| `expired` | 초기화·동기화로 종료. 남은 숫자는 종료 당시 기록 |
+
+시작 조건은 유효 동기화 2회, 지정 앱 ★5·보유·장착 및 별도 기존 연구 체험 미적용이다. 성공한 본편 밀기만 차감한다. 무효 밀기·대상 탐색·도전·복귀로 횟수가 바뀌지 않는다. 계정 저장에 결제 없는 체험 기록 하나를 남겨 재시작·재요청에서 새로 지급하지 않는다. 기기 간 오래된 클라우드 저장 재적용에 따른 일회성 검수와 실제 화면·Android·개발 서버 연결은 이 코어 변경 다음 통합 대상이다. [시뮬과 비공개 시험 판정 §3](deck-scope-release-report.md#3-다음-단계의-비공개-시험-인계-준비)

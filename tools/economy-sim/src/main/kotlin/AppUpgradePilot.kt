@@ -16,9 +16,14 @@ private enum class Scope(val level: Int, val priceBp: Int, val growth: Int) {
 }
 
 private data class ScopePricing(val commonAnchor: Boolean, val synergyInIncome: Boolean, val synergyPriceBp: Int = 330,
-    val roleRates: Boolean = false)
+    val roleRates: Boolean = false, val afterFactoryReset: Boolean = false, val incomeScalePermille: Int = 1_000,
+    val incomeSoftKneeBp: Int = 0, val afterSync: Boolean = false)
 private val livePilotPricing = ScopePricing(System.getenv("SIM_PILOT_SCOPE_COMMON_ANCHOR") == "1",
-    System.getenv("SIM_PILOT_SYNERGY_INCOME") == "1", roleRates = System.getenv("SIM_PILOT_SCOPE_ROLE_RATES") == "1")
+    System.getenv("SIM_PILOT_SYNERGY_INCOME") == "1", roleRates = System.getenv("SIM_PILOT_SCOPE_ROLE_RATES") == "1",
+    afterFactoryReset = System.getenv("SIM_PILOT_SCOPE_AFTER_RESET") == "1",
+    incomeScalePermille = System.getenv("SIM_PILOT_SCOPE_SCALE")?.toInt()?.also { require(it in 50..1_000) } ?: 1_000,
+    incomeSoftKneeBp = System.getenv("SIM_PILOT_SCOPE_SOFT_KNEE_BP")?.toInt()?.also { require(it in 0..10_000) } ?: 0,
+    afterSync = System.getenv("SIM_PILOT_SCOPE_AFTER_SYNC") == "1")
 
 internal val pilotScopes = System.getenv("SIM_PILOT_SCOPES").orEmpty().split(',')
     .filter { it.isNotBlank() }.toSet().also { names -> require(names.all { it in Scope.entries.map { s -> s.name } }) }
@@ -28,6 +33,7 @@ internal data class PilotScopeQuote(val id: String, val cost: BigInteger, val ne
 private val clearCount = BigInteger.valueOf(1_000)
 private val ten = BigInteger.TEN
 private val scale = BigInteger.valueOf(10_000)
+private val walletBudgetBp = System.getenv("SIM_PILOT_SCOPE_BATCH_BUDGET_BP")?.toLong()?.also { require(it in 1..10_000) }
 private data class ScopePriceKey(val rules: RuleSet, val scope: Scope, val rank: Int, val pricing: ScopePricing)
 private val scopePrices = java.util.concurrent.ConcurrentHashMap<ScopePriceKey, BigInteger>()
 
@@ -36,11 +42,15 @@ private fun ratio(num: BigInteger, den: BigInteger): Double =
 
 private fun scopeQuotes(engine: Engine, state: GameState, scopes: Set<String>, limit: BigInteger?,
     pricing: ScopePricing = livePilotPricing): List<PilotScopeQuote> {
+    if (pricing.afterSync && state.backup.cloud.syncs == 0) return emptyList()
+    if (pricing.afterFactoryReset && engine.paidFactoryResets(state) == 0L) return emptyList()
     val available = Scope.entries.filter { it.name in scopes && state.level >= it.level }
     if (available.isEmpty()) return emptyList()
     val ranks = state.runIncomePilot ?: if (pricing.roleRates) RunIncomePilot(categoryInIncomeBudget = true,
-        regionPerRankBp = 55, categoryPerRankBp = 140, categoryThreeMembersBp = 80)
-        else RunIncomePilot(categoryInIncomeBudget = pricing.synergyInIncome)
+        regionPerRankBp = 55, categoryPerRankBp = 140, categoryThreeMembersBp = 80,
+        incomeScalePermille = pricing.incomeScalePermille, incomeSoftKneeBp = pricing.incomeSoftKneeBp)
+        else RunIncomePilot(categoryInIncomeBudget = pricing.synergyInIncome,
+            incomeScalePermille = pricing.incomeScalePermille, incomeSoftKneeBp = pricing.incomeSoftKneeBp)
     val apps = state.active.map(Catalog::app)
     val oldValue by lazy { engine.deckValuation(state, clearCount)(state.active) }
     val quotes = mutableListOf<PilotScopeQuote>()
@@ -73,10 +83,15 @@ private fun scopeQuotes(engine: Engine, state: GameState, scopes: Set<String>, l
     return quotes
 }
 
-internal fun bestPilotScope(engine: Engine, state: GameState, savingFor: BigInteger?): PilotScopeQuote? {
+internal fun pilotScopeBatchBudget(wallet: BigInteger): BigInteger? =
+    if (pilotScopes.isEmpty()) null else walletBudgetBp?.let { wallet * BigInteger.valueOf(it) / scale }
+
+internal fun bestPilotScope(engine: Engine, state: GameState, savingFor: BigInteger?, budget: BigInteger?): PilotScopeQuote? {
     if (pilotScopes.isEmpty()) return null
     val limit = if (savingFor != null && state.wallet < savingFor) state.wallet.min(savingFor / ten) else state.wallet
-    return scopeQuotes(engine, state, pilotScopes, limit).maxByOrNull { it.ratio }
+    val available = if (budget == null) limit else limit.min(budget)
+    if (available.signum() <= 0) return null
+    return scopeQuotes(engine, state, pilotScopes, available).maxByOrNull { it.ratio }
 }
 
 private fun BigInteger.digits(): Double = if (signum() > 0) RuleSet.log10(this) else 0.0
@@ -244,7 +259,8 @@ fun appScopeBudget(output: File) {
         val initial = engine.deckValuation(state, clearCount)(deck)
         val cheapestApp = deck.minOf { engine.upgradePrice(state, it) }
         sequenceOf(ScopePricing(true, true, 330), ScopePricing(true, true, 450), ScopePricing(true, true, 550),
-            ScopePricing(true, true, 330, roleRates = true)).flatMap { pricing ->
+            ScopePricing(true, true, 330, roleRates = true,
+                incomeScalePermille = livePilotPricing.incomeScalePermille, incomeSoftKneeBp = livePilotPricing.incomeSoftKneeBp)).flatMap { pricing ->
             sequenceOf(650, 1_800).flatMap { budgetBp ->
                 val budget = engine.rules.levelP(12) * BigInteger.valueOf(budgetBp.toLong()) / scale
                 Scope.entries.asSequence().map { scope ->

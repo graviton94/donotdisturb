@@ -197,6 +197,7 @@ data class Account(
     val miruSceneHistory: MiruSceneHistory? = null,
     /** First main-board swipe that left the battery empty. */
     val firstBatteryDepletedAtMs: Long? = null,
+    val mutationTrial: MutationTrialProgress? = null,
 ) {
     fun stars(appId: String) = premium[appId] ?: 0
 }

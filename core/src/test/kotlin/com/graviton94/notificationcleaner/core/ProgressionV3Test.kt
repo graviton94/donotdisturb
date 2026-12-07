@@ -17,6 +17,25 @@ class ProgressionV3Test {
     private val engine = Engine(rules)
 
     @Test
+    fun scopePilotSoftKneeReducesOverlapWithoutIntroducingDeadEarlyRanks() {
+        val terms = RunIncomePilot(categoryInIncomeBudget = true, regionPerRankBp = 55,
+            categoryPerRankBp = 140, categoryThreeMembersBp = 80, incomeScalePermille = 400, incomeSoftKneeBp = 500)
+        val all = terms.copy(all = 20).incomePartsPerMillion(Region.Asia, Category.Media, 3)
+        val regional = terms.copy(regions = mapOf(Region.Asia to 20)).incomePartsPerMillion(Region.Asia, Category.Media, 3)
+        val overlap = terms.copy(all = 20, regions = mapOf(Region.Asia to 20)).incomePartsPerMillion(Region.Asia, Category.Media, 3)
+        assertTrue(overlap > maxOf(all, regional) && overlap < all + regional)
+        for (level in 1..2_000) {
+            val a = terms.copy(all = level - 1).incomePartsPerMillion(Region.Asia, Category.Media, 1)
+            val b = terms.copy(all = level).incomePartsPerMillion(Region.Asia, Category.Media, 1)
+            assertTrue(b > a, "rank $level")
+        }
+        val focus = terms.copy(categories = mapOf(Category.Media to 10))
+        assertEquals(0L, focus.incomePartsPerMillion(Region.Asia, Category.Media, 1))
+        assertTrue(focus.incomePartsPerMillion(Region.Asia, Category.Media, 3) >
+            focus.incomePartsPerMillion(Region.Asia, Category.Media, 2))
+    }
+
+    @Test
     fun defaultMainSessionUsesTheVerifiedV3Rules() {
         val main = WebSession(now = 1)
         assertEquals(RuleSet.live(), main.engine.rules)

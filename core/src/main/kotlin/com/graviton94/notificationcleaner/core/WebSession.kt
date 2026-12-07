@@ -116,6 +116,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun equipCosmetic(id: String, now: Long = System.currentTimeMillis()): String =
         act(now) { if (home != null) it else Cosmetics.equip(it, id) ?: it }
 
+    fun startMutationTrial(appId: String, now: Long = System.currentTimeMillis()): String =
+        act(now, operation = "mutation_trial_started", operationId = appId) { MutationTrials.start(engine.rules, it, appId) ?: it }
+
     private var weeklyOwner: String? = null
 
     /** After the host has selected the authenticated account's save. Null unbinds on sign-out. */
@@ -1437,6 +1440,27 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val current = ActionForecast(engine, s)
         put("claimables", JsonArray(offers.map { it.json() }))
         put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current)))
+        if (home == null && engine.rules.mutationTrialPilot && !s.challengeBoard) {
+            val mutationOffers = MutationTrials.offers(engine.rules, s)
+            val trial = s.account.mutationTrial
+            if (trial != null || mutationOffers.isNotEmpty()) putJsonObject("mutationTrial") {
+                putJsonArray("offers") {
+                    mutationOffers.forEach { offer -> add(buildJsonObject { put("app", offer.appId); put("category", offer.category.name) }) }
+                }
+                put("limit", 30)
+                if (trial != null) {
+                    put("app", trial.appId)
+                    put("remaining", trial.remaining)
+                    val active = MutationTrials.active(engine.rules, s) != null
+                    put("status", when {
+                        trial.endedByPrestige -> "expired"
+                        trial.remaining <= 0 -> "completed"
+                        active -> "active"
+                        else -> "paused"
+                    })
+                } else put("status", "available")
+            }
+        }
         OpeningRewards.nextAt(s, now, engine.rules)?.let { put("openingRewardNextAt", it) }
         put("openingUpgradeScalePermille", main.openingUpgradeScalePermille ?: 1_000)
         putJsonObject("cosmeticReveal") {

@@ -189,12 +189,26 @@ data class RunIncomePilot(
     val regionPerRankBp: Int = 105,
     val categoryPerRankBp: Int = 175,
     val categoryThreeMembersBp: Int = 0,
+    val incomeScalePermille: Int = 1_000,
+    val incomeSoftKneeBp: Int = 0,
 ) {
     fun basisPoints(rank: Int, perRank: Int): Long = rank.toLong() * perRank + rank / 10L * perRank * 3
-    fun incomeBp(region: Region): Long = basisPoints(all, 45) + basisPoints(regions[region] ?: 0, regionPerRankBp)
-    fun categoryBp(category: Category, realMembers: Int = 2): Long =
+    private fun rawIncomeBp(region: Region): Long = basisPoints(all, 45) + basisPoints(regions[region] ?: 0, regionPerRankBp)
+    fun incomeBp(region: Region): Long = rawIncomeBp(region) * incomeScalePermille / 1_000
+    private fun rawCategoryBp(category: Category, realMembers: Int): Long =
         basisPoints(categories[category] ?: 0, categoryPerRankBp + if (realMembers >= 3) categoryThreeMembersBp else 0)
+    fun categoryBp(category: Category, realMembers: Int = 2): Long =
+        rawCategoryBp(category, realMembers) * incomeScalePermille / 1_000
     fun categoryPct(category: Category): Int = if (categoryInIncomeBudget) 0 else (categoryBp(category) / 100).toInt()
+
+    /** Shares a soft knee across overlapping sources, retaining one part per million of precision. */
+    fun incomePartsPerMillion(region: Region, category: Category, realMembers: Int): Long {
+        if (incomeSoftKneeBp == 0) return 100 * (incomeBp(region) +
+            if (realMembers >= 2) categoryBp(category, realMembers) else 0L)
+        val raw = rawIncomeBp(region) + if (realMembers >= 2) rawCategoryBp(category, realMembers) else 0L
+        val knee = incomeSoftKneeBp.toDouble()
+        return Math.round(knee * kotlin.math.ln1p(raw / knee) * incomeScalePermille / 10.0)
+    }
 }
 
 data class DeckMutationPilot(val appId: String, val category: Category)
@@ -540,7 +554,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val rs = rules.synergyPercent(region, s.backup, rules.regionSynergySteps).let { if (on(s, "papago")) it * 110 / 100 else it }
         val c = groups.categories[app.category.ordinal]
         val extra = if (c >= 2) rules.earlyAppSynergy(app, rank) else 0
-        val mutation = s.deckMutationPilot?.takeIf {
+        val mutation = (s.deckMutationPilot ?: MutationTrials.active(rules, s))?.takeIf {
             !s.challengeBoard && it.appId in s.active && s.account.stars(it.appId) >= rules.premiumMaxStars
         }
         val pilotMember = if (mutation?.category == app.category && c >= 1) 1 else 0
@@ -561,13 +575,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val pro = if (app.id in s.pro) BigInteger.valueOf(rules.proMultiplier) else BigInteger.ONE
         val native = num * BigInteger.valueOf((100L + rd) * (100L + cd)) * pro
         val nativeDen = den * hundred.pow(2)
-        val bp = s.runIncomePilot?.let { pilot ->
+        val incomePpm = s.runIncomePilot?.let { pilot ->
             val members = if (pilot.categoryInIncomeBudget && (pilot.categories[app.category] ?: 0) > 0)
                 s.active.count { Catalog.app(it).category == app.category } else 0
-            pilot.incomeBp(app.region) + if (members >= 2) pilot.categoryBp(app.category, members) else 0L
+            pilot.incomePartsPerMillion(app.region, app.category, members)
         } ?: 0L
-        return if (bp == 0L) native to nativeDen
-            else native * BigInteger.valueOf(10_000 + bp) to nativeDen * BigInteger.valueOf(10_000)
+        return if (incomePpm == 0L) native to nativeDen
+            else native * BigInteger.valueOf(1_000_000 + incomePpm) to nativeDen * BigInteger.valueOf(1_000_000)
     }
 
     private fun valueAfterMultipliers(base: Pair<BigInteger, BigInteger>, count: BigInteger, deck: DeckMultiplier,
@@ -764,7 +778,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             bestRunP = s.backup.bestRunP.max(s.runEarned),
             legacyAppUnlockLevel = legacyAppUnlockLevel(s),
             cloud = s.backup.cloud.let { c -> if (paid.signum() > 0 && Catalog.packs.isNotEmpty()) c.copy(packResets = c.packResets + 1) else c }
-                .let { c -> c.copy(account = s.rememberCollection().account.copy(backupBoost = false)) },
+                .let { c -> c.copy(account = MutationTrials.onPrestige(s.rememberCollection().account.copy(backupBoost = false))) },
         )).copy(
             nextMajorEventAt = s.nextMajorEventAt,
             previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
@@ -888,6 +902,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             syncs = c.syncs + if (gb.signum() > 0) 1 else 0,
             lifetime = lifetime.legacyPrestige(), lifetimeWide = lifetime.widePrestige(),
             bestCycleFiles = best.legacyPrestige(), bestCycleFilesWide = best.widePrestige(),
+            account = MutationTrials.onPrestige(c.account),
         )
         val rhythm = s.prestigeRhythm
         val last = rhythm.latestRun
@@ -1552,7 +1567,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             if (next.account.firstBatteryDepletedAtMs == null)
                 next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
         }
-        return SwipeOutcome(next, beats, earned, chain, cleared, fever, capped,
+        return SwipeOutcome(MutationTrials.settle(rules, state, next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second)
     }
 
