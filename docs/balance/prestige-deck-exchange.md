@@ -2,6 +2,8 @@
 
 `ccr-balance-port` `764038c` 기준 사용자 제안 검토. 소비한 데이터와 미사용 권리는 계정에 유지하면서, 환생 때 그 권리를 어느 앱에 쓸지 고르는 안이다. 전체·권역·시너지 강화는 회차 P의 신규 사용처 후보다. [강화 세 층 §1–3](app-upgrade-layers.md)
 
+고정 귀속·제한 교환·전체 교환의 시뮬 및 후기 변이 표본은 [격리 검증 §3](app-upgrade-pilot-report.md#3-결과)에 있다.
+
 ## 1. 환생은 강화권을 다시 배치하는 시점
 
 **보유한 별과 변이를 그대로 다시 꽂아 주는 것을 기본값으로 둔다.** 플레이어가 편집을 선택하면 이전 배정이 같은 등급의 교환권으로 돌아오고, 다음 회차의 앱을 지정한다. 결제나 플레이로 얻은 권리의 가치는 계정에 남고, 사용 앱을 바꾸는 비용은 없다. 권리를 번 경로와 관계없이 같은 효과의 권리는 동일하게 취급한다. 현행 별은 앱 ID에 배정되어 두 환생을 넘는다. 기존 동작을 기본 선택의 결과로 재현하고 싶다. [현행 별 보유와 비용](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/Monetization.kt#L384) · [공장 초기화](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt#L713) · [클라우드 동기화](../../core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt#L841)

@@ -114,7 +114,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
         val pro = s.active.firstOrNull { it !in s.pro && s.level >= e.proLevel(s, it) && e.proPrice(s, it) <= half }
         if (pro != null) { s = e.buyPro(s, pro); bought += "프로:${Catalog.app(pro).name}"; continue }
         // 3. The upgrade with the best value gain per P, unless saving for an app it would delay a lot.
-        if (s.account.dailyGoals != null) return spendVeteranUpgrades(s, appPrice, bought)
+        if (s.account.dailyGoals != null && pilotScopes.isEmpty()) return spendVeteranUpgrades(s, appPrice, bought)
         val ups = s.active.asSequence().map { id -> id to e.upgradePrice(s, id) }
             .filter { (_, price) -> s.wallet >= price }
             .map { (id, price) ->
@@ -125,7 +125,14 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
                     else gain.toBigDecimal().divide(price.toBigDecimal(), java.math.MathContext.DECIMAL64).toDouble()
                 Triple(id, price, upgradePriority(s, id, ratio, price))
             }
-        val up = ups.maxByOrNull { it.third } ?: break
+        val up = ups.maxByOrNull { it.third }
+        val scope = bestPilotScope(e, s, appPrice)
+        if (scope != null && (up == null || scope.ratio > up.third)) {
+            s = scope.next
+            bought += "pilot:${scope.id}"
+            continue
+        }
+        if (up == null) break
         if (appPrice != null && up.second * BigInteger.TEN > appPrice && s.wallet < appPrice) break
         s = e.upgrade(s, up.first); bought += "강화"
     }
@@ -248,6 +255,9 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "app-upgrade-pilot") return appUpgradePilot(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
+        args.getOrNull(4)?.split(',')?.map(Payer::valueOf) ?: Payer.entries)
+    if (args.firstOrNull() == "app-exchange-fixture") return appExchangeFixture(java.io.File(args[1]))
     if (args.firstOrNull() == "swipe-value") return swipeValueAudit(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 8)
     if (args.firstOrNull() == "economy-stall-battery") return economyStallBatteryProbe(java.io.File(args[1]))
     if (args.firstOrNull() == "economy-stalls") return economyStalls(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 8)

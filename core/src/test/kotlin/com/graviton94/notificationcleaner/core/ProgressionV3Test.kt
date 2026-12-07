@@ -27,6 +27,53 @@ class ProgressionV3Test {
     }
 
     @Test
+    fun decadePilotRaisesEveryRankAndKeepsLegacyReferenceValues() {
+        val candidate = rules.copy(appDecadeJumpPermille = 350)
+        val app = Catalog.app("game_blocks")
+        val backup = Backup(items = mapOf(BackupItem.Milestone to 3))
+        fun value(r: RuleSet, level: Int) = r.baseValue(app, level, backup).let { (n, d) -> n * BigInteger.TEN.pow(12) / d }
+        for (anchor in listOf(1, 10, 30, 50, 100, 200, 500, 600)) {
+            assertEquals(value(rules, anchor), value(candidate, anchor), "rank $anchor")
+        }
+        for (rank in 2..650) assertTrue(value(candidate, rank) > value(candidate, rank - 1), "rank $rank")
+        assertEquals(20, candidate.nextAppMilestone(10, app))
+        assertEquals(510, candidate.nextAppMilestone(503, app))
+        assertTrue(value(candidate, 20) * value(candidate, 18) > value(candidate, 19).pow(2))
+        assertEquals(0, RuleSet.live().appDecadeJumpPermille)
+        val live = RuleSet.live()
+        val tail = live.copy(appDecadeJumpPermille = 350, appDecadeTailOnly = true)
+        for (anchor in listOf(1, 5, 10, 25, 50, 499, 500, 600)) {
+            assertEquals(value(live, anchor), value(tail, anchor), "tail-only rank $anchor")
+        }
+        assertEquals(live.earlyAppSynergy(app, 20), tail.earlyAppSynergy(app, 20))
+        assertEquals(510, tail.nextAppMilestone(500, app))
+    }
+
+    @Test
+    fun pilotIncomeAndSecondaryTagUseTheirSeparateBudgets() {
+        val live = Engine(RuleSet.live())
+        val ids = listOf("game_blocks", "game_monster", "ott", "dance")
+        val state = live.newGame(1, 17).copy(active = ids, appLevels = ids.associateWith { 2 })
+            .withAccount { it.copy(premium = mapOf("game_blocks" to 5)) }
+        val trial = state.copy(deckMutationPilot = DeckMutationPilot("game_blocks", Category.Media),
+            runIncomePilot = RunIncomePilot(all = 10, regions = mapOf(Region.Global to 10), categories = mapOf(Category.Media to 10)))
+        assertEquals(25, live.synergy(state, "ott").second)
+        assertEquals(82, live.synergy(trial, "ott").second)
+        assertEquals(60 + 22, live.synergy(trial, "game_blocks").second)
+        assertEquals(live.activeSets(state), live.activeSets(trial))
+        assertEquals(1_950L, trial.runIncomePilot?.incomeBp(Region.Global))
+        assertEquals(live.effectPermille(state, Catalog.app("game_blocks"), BigInteger.ONE, 0, EarnCtx()),
+            live.effectPermille(trial, Catalog.app("game_blocks"), BigInteger.ONE, 0, EarnCtx()))
+        val categoryIncome = RunIncomePilot(categories = mapOf(Category.Media to 10), categoryInIncomeBudget = true)
+        val configured = state.copy(runIncomePilot = categoryIncome)
+        val volume = BigInteger.valueOf(1_000)
+        assertEquals(live.synergy(state, "ott"), live.synergy(configured, "ott"))
+        assertTrue(live.earn(configured, "ott", volume, 0) > live.earn(state, "ott", volume, 0))
+        val alone = configured.copy(active = ids - "dance")
+        assertEquals(live.earn(alone.copy(runIncomePilot = null), "ott", volume, 0), live.earn(alone, "ott", volume, 0))
+    }
+
+    @Test
     fun gameAppsKeepTheirUnlocksAfterSyncAndDoNotChangeTheV2Catalogue() {
         val live = Engine(RuleSet.live())
         val s = live.newGame(1, 17, Backup(bestLevel = 70))

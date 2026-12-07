@@ -1,0 +1,17 @@
+profile,seed,shape_and_winner,quotes,snapshots
+Pass,1,category-majority:All,10,48
+Pass,1,mixed:All,38,48
+Pass,2,category-majority:All,11,48
+Pass,2,mixed:All,33,48
+Pass,2,region-majority:All,4,48
+Pass,3,category-majority:All,16,48
+Pass,3,mixed:All,22,48
+Pass,3,region-majority:All,10,48
+Spend100,1,category-majority:All,3,48
+Spend100,1,mixed:All,45,48
+Spend100,2,category-majority:All,2,48
+Spend100,2,mixed:All,38,48
+Spend100,2,region-majority:All,8,48
+Spend100,3,category-majority:All,16,48
+Spend100,3,mixed:All,30,48
+Spend100,3,region-majority:All,2,48

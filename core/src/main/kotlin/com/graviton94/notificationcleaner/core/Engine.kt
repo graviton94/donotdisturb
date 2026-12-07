@@ -174,9 +174,26 @@ data class GameState(
     val lastAnsweredCallId: Long = -1,
     val batteryGoalApp: String? = null,
     @kotlinx.serialization.Transient val challengeBoard: Boolean = false,
+    @kotlinx.serialization.Transient val runIncomePilot: RunIncomePilot? = null,
+    @kotlinx.serialization.Transient val deckMutationPilot: DeckMutationPilot? = null,
 ) {
     fun assist(a: Assist): Int = assists[a] ?: 0
 }
+
+/** In-memory inputs for the economy simulator. Production saves and sessions never populate this. */
+data class RunIncomePilot(
+    val all: Int = 0,
+    val regions: Map<Region, Int> = emptyMap(),
+    val categories: Map<Category, Int> = emptyMap(),
+    val categoryInIncomeBudget: Boolean = false,
+) {
+    fun basisPoints(rank: Int, perRank: Int): Long = rank.toLong() * perRank + rank / 10L * perRank * 3
+    fun incomeBp(region: Region): Long = basisPoints(all, 45) + basisPoints(regions[region] ?: 0, 105)
+    fun categoryBp(category: Category): Long = basisPoints(categories[category] ?: 0, 175)
+    fun categoryPct(category: Category): Int = if (categoryInIncomeBudget) 0 else (categoryBp(category) / 100).toInt()
+}
+
+data class DeckMutationPilot(val appId: String, val category: Category)
 
 /** How a notification was cleared, for value effects. */
 data class EarnCtx(
@@ -488,12 +505,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** The deck's synergy bonus % for an app's region and category (0 when alone). */
     fun synergy(s: GameState, appId: String): Pair<Int, Int> {
         val app = Catalog.app(appId)
-        // Stock apps have no home market: category synergy only.
-        val r = if (app.region == Region.Stock) 0 else s.active.count { Catalog.app(it).region == app.region }
-        val c = s.active.count { Catalog.app(it).category == app.category }
-        val rs = rules.synergyPercent(r, s.backup, rules.regionSynergySteps).let { if (on(s, "papago")) it * 110 / 100 else it }
-        val extra = if (c >= 2) rules.earlyAppSynergy(app, s.appLevels[appId] ?: 1) else 0
-        return rs to (rules.synergyPercent(c, s.backup, rules.categorySynergySteps) + extra)
+        val deck = deckMultiplier(s, app, DeckGroups(s.active))
+        return deck.region to deck.category
     }
 
     /** Regions and categories with 2+ apps in the deck: each multiplies every value by RuleSet.diversityPermille. */
@@ -514,12 +527,22 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     private data class DeckMultiplier(val region: Int, val category: Int, val sets: Int)
 
+    private fun categoryPercent(s: GameState, category: Category, count: Int): Int =
+        rules.synergyPercent(count, s.backup, rules.categorySynergySteps) +
+            if (count >= 2) s.runIncomePilot?.categoryPct(category) ?: 0 else 0
+
     private fun deckMultiplier(s: GameState, app: AppDef, groups: DeckGroups, rank: Int = s.appLevels[app.id] ?: 1): DeckMultiplier {
         val region = if (app.region == Region.Stock) 0 else groups.regions[app.region.ordinal]
         val rs = rules.synergyPercent(region, s.backup, rules.regionSynergySteps).let { if (on(s, "papago")) it * 110 / 100 else it }
         val c = groups.categories[app.category.ordinal]
         val extra = if (c >= 2) rules.earlyAppSynergy(app, rank) else 0
-        val cs = rules.synergyPercent(c, s.backup, rules.categorySynergySteps) + extra
+        val mutation = s.deckMutationPilot?.takeIf { it.appId in s.active && s.account.stars(it.appId) >= rules.premiumMaxStars }
+        val pilotMember = if (mutation?.category == app.category && c >= 1) 1 else 0
+        val secondary = if (mutation?.appId == app.id) {
+            val members = groups.categories[mutation.category.ordinal]
+            if (members >= 1) categoryPercent(s, mutation.category, members + 1) else 0
+        } else 0
+        val cs = maxOf(categoryPercent(s, app.category, c + pilotMember) + extra, secondary)
         return DeckMultiplier(rs, cs, maxOf(0, groups.sets - 1))
     }
 
@@ -530,7 +553,16 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val rd = rules.regionDigitPercent * (digits(s.regionCleared[app.region]) - 1)
         val cd = rules.categoryDigitPercent * (digits(s.categoryCleared[app.category]) - 1)
         val pro = if (app.id in s.pro) BigInteger.valueOf(rules.proMultiplier) else BigInteger.ONE
-        return num * BigInteger.valueOf((100L + rd) * (100L + cd)) * pro to den * hundred.pow(2)
+        val native = num * BigInteger.valueOf((100L + rd) * (100L + cd)) * pro
+        val nativeDen = den * hundred.pow(2)
+        val bp = s.runIncomePilot?.let { pilot ->
+            val categoryBp = pilot.categoryBp(app.category)
+            val qualifies = pilot.categoryInIncomeBudget && categoryBp > 0L &&
+                s.active.count { Catalog.app(it).category == app.category } >= 2
+            pilot.incomeBp(app.region) + if (qualifies) categoryBp else 0L
+        } ?: 0L
+        return if (bp == 0L) native to nativeDen
+            else native * BigInteger.valueOf(10_000 + bp) to nativeDen * BigInteger.valueOf(10_000)
     }
 
     private fun valueAfterMultipliers(base: Pair<BigInteger, BigInteger>, count: BigInteger, deck: DeckMultiplier,

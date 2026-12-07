@@ -53,6 +53,8 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "v3ShopPowerTailPermille" -> r.copy(v3ShopPowerTailPermille = v.toInt())
             "v3RepeatGbBase" -> r.copy(v3RepeatGbBase = v.toLong())
             "v3AppCurve" -> r.copy(v3AppCurve = v.toBooleanStrict())
+            "appDecadeJumpPermille" -> r.copy(appDecadeJumpPermille = v.toInt().also { require(it in 0..1_000) })
+            "appDecadeTailOnly" -> r.copy(appDecadeTailOnly = v.toBooleanStrict())
             "v3AppSlopePermille" -> r.copy(v3AppSlopePermille = v.toInt())
             "syncMinResets" -> r.copy(syncMinResets = v.toInt())
             "wallWindowMinutes" -> r.copy(wallWindowMinutes = v.toInt())
@@ -198,6 +200,7 @@ interface DailyAudit {
     fun screenAction(action: String, item: String = "") = Unit
     fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long)
     fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int)
+    fun startNextRun(kind: String, before: GameState, after: GameState): GameState = after
     fun latePrestigeChoice(action: String, state: GameState, day: Double, activeMin: Double) = Unit
     fun endDay(day: Int, state: GameState)
     fun shopSpend(before: GameState, after: GameState) = Unit
@@ -533,7 +536,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 tl.lastSyncLevel = s.level
                 val synced = (if (screenOnly) meta.sync(s, t) else engine.sync(s, t))!!
                 audit?.prestige("sync", s, synced, t, gain, stallSessions, sinceReset)
-                s = synced
+                s = audit?.startNextRun("sync", s, synced) ?: synced
                 tl.syncDays += dayOf(t)
                 everSyncs++
                 CloudItem.entries.filter { it.minSyncs == everSyncs && engine.cloudVisible(it) }.forEach { note("클라우드 ${it.label}") }
@@ -564,7 +567,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 s = shop.useTicket(s, CreditItem.BackupBoost, t)?.also { audit?.ticketUsed(CreditItem.BackupBoost) } ?: if (payer.monthlyData > 0) shop.buyItem(s, CreditItem.BackupBoost, t) ?: s else s
                 val reset = (if (screenOnly) meta.reset(s, t) else engine.factoryReset(s, t))!!
                 audit?.prestige("reset", s, reset, t, gain, stallSessions, sinceReset)
-                s = reset
+                s = audit?.startNextRun("reset", s, reset) ?: reset
                 tl.resetDays += dayOf(t)
                 if (stopAtFirstReset) break@play
                 everResets++

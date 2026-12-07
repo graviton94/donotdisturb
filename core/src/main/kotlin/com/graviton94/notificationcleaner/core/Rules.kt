@@ -230,6 +230,9 @@ data class RuleSet(
     val v3FinalTierCurvePermille: Int = 1_000,
     val v3RepeatGbBase: Long = 32,
     val v3AppCurve: Boolean = false,
+    /** Experimental share of each rank band's log growth paid on the tenth rank; zero keeps live rules. */
+    val appDecadeJumpPermille: Int = 0,
+    val appDecadeTailOnly: Boolean = false,
     val v3AppSlopePermille: Int = 167,
     val v3BackupAlphaPermille: Int = 450,
     val v3GbAlphaPermille: Int = 450,
@@ -355,9 +358,40 @@ data class RuleSet(
     fun earlyAppStep(app: AppDef): Int = 5 + app.order % 3
     private fun earlyAppStepPermille(app: AppDef): Int = 1_030 + 6 * ((app.tier + app.order) % 4)
     fun earlyAppSynergy(app: AppDef, rank: Int): Int =
-        if (progressionV3 && v3AppCurve && rank >= earlyAppStep(app)) 2 + ((app.tier + app.order) % 4) else 0
+        if (progressionV3 && v3AppCurve && (appDecadeJumpPermille == 0 || appDecadeTailOnly) && rank >= earlyAppStep(app))
+            2 + ((app.tier + app.order) % 4) else 0
+
+    private fun decadeActive(rank: Int): Boolean =
+        appDecadeJumpPermille > 0 && (!appDecadeTailOnly || rank >= Progression.APP_CONTINUATION)
+
+    private val decadeAnchors by lazy { listOf(1) + levelMilestones.map { (it + 9) / 10 * 10 }.distinct() }
+    private val decadeFactors = java.util.concurrent.ConcurrentHashMap<Triple<Int, Int, Int>, Pair<BigInteger, BigInteger>>()
+
+    private fun decadeFactor(app: AppDef, rank: Int, backup: Backup): Pair<BigInteger, BigInteger> {
+        val boost = backup.lv(BackupItem.Milestone)
+        val tailPercent = Progression.appStepPercent(app)
+        return decadeFactors.computeIfAbsent(Triple(rank, boost, tailPercent)) {
+            val anchor = decadeAnchors.last()
+            val steps = decadeAnchors.count { it <= rank } - 1
+            val tailSteps = (rank - anchor).coerceAtLeast(0) / Progression.APP_REPEAT
+            val start = if (rank < anchor) decadeAnchors[steps] else anchor + tailSteps * Progression.APP_REPEAT
+            val end = if (rank < anchor) decadeAnchors[steps + 1] else start.toLong() + Progression.APP_REPEAT
+            val lastDecade = maxOf(start, rank / 10 * 10)
+            val smoothShare = 1.0 - appDecadeJumpPermille / 1_000.0
+            val fraction = (lastDecade - start + (rank - lastDecade) * smoothShare) / (end.toDouble() - start)
+            val step = if (rank < anchor) (20.0 + boost) / 10.0 else tailPercent / 100.0
+            val partial = big(Math.round(Math.pow(step, fraction) * 1_000_000))
+            big(20 + boost.toLong()).pow(steps) * big(tailPercent.toLong()).pow(tailSteps) * partial to
+                TEN.pow(steps) * big(100).pow(tailSteps) * big(1_000_000)
+        }
+    }
 
     fun appMilestonePermille(app: AppDef, milestone: Int, backup: Backup): Int = when {
+        decadeActive(milestone - 1) && milestone > 1 -> {
+            val (oldNum, oldDen) = decadeFactor(app, milestone - 1, backup)
+            val (num, den) = decadeFactor(app, milestone, backup)
+            (num * oldDen * big(1_000) / (den * oldNum)).toInt()
+        }
         progressionV3 && v3AppCurve && milestone == earlyAppStep(app) -> earlyAppStepPermille(app)
         milestone <= Progression.APP_CONTINUATION -> 2_000 + 100 * backup.lv(BackupItem.Milestone)
         else -> 10 * Progression.appStepPercent(app)
@@ -378,6 +412,13 @@ data class RuleSet(
             (rank * big(2_000) * rankScale.pow(2)).sqrt() - big(500) * rankScale
         val useAffinity = progressionV3 && v3AppCurve
         val base = if (useAffinity) appAffinity(app) else big(tierBase).pow(app.tier - 1)
+        if (decadeActive(level)) {
+            val (num, den) = decadeFactor(app, level, backup)
+            val early = useAffinity && appDecadeTailOnly
+            val earlyNum = if (early) big(earlyAppStepPermille(app).toLong()) else ONE
+            val affinityDen = if (early) big(1_000_000_000) else if (useAffinity) big(1_000_000) else ONE
+            return base * valueRank * value.numerator * num * earlyNum to value.denominator * rankScale * affinityDen * den
+        }
         val activeStep = useAffinity && level >= earlyAppStep(app)
         val num = base * valueRank * big(20 + k).pow(m) * value.numerator *
             big(if (activeStep) earlyAppStepPermille(app).toLong() else 1)
@@ -406,6 +447,7 @@ data class RuleSet(
     private data class RankQuote(val level: Int, val numerator: BigInteger, val denominator: BigInteger, val price: BigInteger)
     private val nextQuotes = ThreadLocal.withInitial { mutableMapOf<AppDef, RankQuote>() }
     fun nextAppMilestone(rank: Int, app: AppDef? = null): Int? {
+        if (decadeActive(rank)) return Progression.next(rank, emptyList(), 10)
         if (progressionV3 && v3AppCurve && app != null && rank < earlyAppStep(app)) return earlyAppStep(app)
         return Progression.next(rank, levelMilestones, if (progressionV3) Progression.APP_REPEAT else 0)
     }

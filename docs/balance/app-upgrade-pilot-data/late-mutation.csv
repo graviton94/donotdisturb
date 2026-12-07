@@ -1,0 +1,7 @@
+policy,deck,valued_app,previous_holder,next_holder,before_p,after_p,errors
+Fixed,daily,maps,game_blocks,game_blocks,1098580679301,1098580679301,0
+Fixed,media,ott,game_blocks,game_blocks,518084369679,518084369679,0
+Limited,daily,maps,game_blocks,game_monster,1098580679301,1406183269505,0
+Limited,media,ott,game_monster,game_blocks,404753413812,518084369679,0
+Full,daily,maps,game_blocks,game_monster,1098580679301,1406183269505,0
+Full,media,ott,game_monster,game_blocks,404753413812,518084369679,0
