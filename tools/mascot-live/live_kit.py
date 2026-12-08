@@ -1,7 +1,9 @@
 """Shared steps for cutting a live Miru from commissioned art (form B: one edit base on white plus same-canvas
 variants that change one thing each). The build scripts (build_title_live.py, build_rig1_live.py) hold the
-coordinates; everything here works on arrays of the output size, in that output's pixel coordinates.
+coordinates; everything here works on arrays of the cut size, in its pixel coordinates, except Upscaled, which
+renders what was planned at the cut size at k times that size.
 """
+import json
 from pathlib import Path
 
 import cv2
@@ -73,35 +75,57 @@ def drawn_inside(lab, i, stats):
     return outside.sum() > 12
 
 
-def cut_out(rgb, hair_zone):
-    """RGBA from art on white: the background is the near-white area joined to the canvas edge, plus the white
-    gaps the long curls close off (white pockets inside hair_zone, ringed by hair colour)."""
-    lo, sat = rgb.min(2), rgb.max(2) - rgb.min(2)
-    white = ((lo > 232) & (sat < 14)).astype(np.uint8)
-    n, lab, stats, _ = cv2.connectedComponentsWithStats(white, connectivity=4)
+def white(rgb):
+    return (rgb.min(2) > 232) & (rgb.max(2) - rgb.min(2) < 14)
+
+
+def background(rgb, hair_zone):
+    """Where art on white is background: the near-white area joined to the canvas edge, plus the white gaps the
+    long curls close off (white pockets inside hair_zone, ringed by hair colour, with nothing drawn inside)."""
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(white(rgb).astype(np.uint8), connectivity=4)
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     hair = cv2.dilate(hair_colour(rgb).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0   # over the strand outline
     gaps = {i for i in range(1, n) if i not in edge and stats[i, cv2.CC_STAT_AREA] > 100
             and hair_zone[lab == i].mean() > 0.5 and ringed_by(hair, lab, i, stats, 7) > 0.6
             and not drawn_inside(lab, i, stats)}
-    bg = np.isin(lab, list(edge | gaps))
-    rim = cv2.dilate(bg.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & ~bg
+    return np.isin(lab, list(edge | gaps))
+
+
+def on_white(rgb, bg, rim=5):
+    """RGBA from art on white with background bg. The pixels within `rim` px of it are anti-aliased, a mix with
+    white, up to the outline: past it, a near-white hair highlight is the art's own colour, not a see-through edge."""
+    lo = rgb.min(2)
+    line = rgb.mean(2) < 120
+    edge = bg.astype(np.uint8)
+    for _ in range(rim // 2):
+        edge = cv2.dilate(edge, np.ones((3, 3), np.uint8)) & ~line
+    edge = (cv2.dilate(edge, np.ones((3, 3), np.uint8)) > 0) & ~bg   # with the outline's own soft side
     alpha = np.where(bg, 0.0, 1.0)
-    alpha[rim] = np.clip((255 - lo[rim]) / 60, 0, 1)   # anti-aliased edge pixels are a mix with white
+    alpha[edge] = np.clip((255 - lo[edge]) / 60, 0, 1)
     a = np.maximum(alpha, 1e-3)[..., None]
     colour = np.clip((rgb - 255 * (1 - a)) / a, 0, 255)  # take the white back out of them
     colour[bg] = 0                                       # nothing under the transparent area: smaller files
     return np.dstack([colour, alpha * 255]).round().astype(np.uint8)
 
 
+def cut_out(rgb, hair_zone):
+    return on_white(rgb, background(rgb, hair_zone))
+
+
 def hair_layer(src, zone, hair_top, underlay, not_hair=None):
-    """Hair inside zone (by colour, so an arm, bag or skirt in front stays in base), plus a hidden underlay of
-    `underlay` px of mirrored hair under the body, wider than the widest sway. `not_hair` marks pixels that are
-    never hair, however thin. Returns the layer and its own pixels."""
-    rgb, alpha = src[..., :3], src[..., 3]
-    hair = hair_colour(rgb)
+    """Hair inside zone, with its hidden underlay (see hair_masks). Returns the layer and its own pixels."""
+    inside, band = hair_masks(src, zone, hair_top, underlay, not_hair)
+    return hair_fill(src, inside, band), inside
+
+
+def hair_masks(src, zone, hair_top, underlay, not_hair=None, hair=None):
+    """The hair's own pixels inside zone (by colour, so an arm, bag or skirt in front stays in base), and a band of
+    `underlay` px under the body around them, wider than the widest sway, for a hidden underlay. `not_hair` marks
+    pixels that are never hair, however thin; `hair` pixels that are, whatever their colour."""
+    alpha = src[..., 3]
+    coloured = hair_colour(src[..., :3])
     # whatever is not hair-coloured, minus thin lines (outline, strands) and the hair's own highlights
-    other = cv2.morphologyEx(((alpha > 0) & ~hair).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    other = cv2.morphologyEx(((alpha > 0) & ~coloured).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
     n, lab, stats, _ = cv2.connectedComponentsWithStats(other, connectivity=4)
     parts = []
     for i in range(1, n):
@@ -111,19 +135,43 @@ def hair_layer(src, zone, hair_top, underlay, not_hair=None):
         if area > 1500:                                  # anything this big is a sleeve, the bag, the skirt...
             parts.append(i)
             continue
-        if ringed_by(hair, lab, i, stats) < 0.5:        # a highlight is ringed by hair colour, a sleeve by its outline
+        if ringed_by(coloured, lab, i, stats) < 0.5:    # a highlight is ringed by hair colour, a sleeve by its outline
             parts.append(i)
-    front = np.isin(lab, parts) if not_hair is None else np.isin(lab, parts) | not_hair
+    front = np.isin(lab, parts) | enclosed(lab, parts, stats)
+    if not_hair is not None:
+        front |= not_hair
     front = cv2.dilate(front.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0   # with their outline
     inside = zone & (alpha > 0) & ~front
+    if hair is not None:
+        inside |= zone & (alpha > 0) & hair
     grown = cv2.dilate(inside.astype(np.uint8), np.ones((2 * underlay + 1,) * 2, np.uint8)) > 0
     band = grown & ~inside & (alpha > 200)
     band[:hair_top] = False
+    return inside, band
+
+
+def enclosed(lab, parts, stats, most=1500):
+    """Pockets of up to `most` px that a single part closes all round: hair-coloured shading on a sleeve is the
+    sleeve's (hair seen past an arm is closed off by the arm and the body together, and is bigger)."""
+    out = np.zeros(lab.shape, bool)
+    for i in parts:
+        x, y, w, h = stats[i, :4]
+        comp = (lab[y:y + h, x:x + w] == i).astype(np.uint8)
+        outside = np.pad(1 - comp, 1, constant_values=1)
+        cv2.floodFill(outside, None, (0, 0), 0)
+        n, holes, hs, _ = cv2.connectedComponentsWithStats(outside[1:-1, 1:-1], connectivity=4)
+        small = [j for j in range(1, n) if hs[j, cv2.CC_STAT_AREA] <= most]
+        out[y:y + h, x:x + w] |= np.isin(holes, small)
+    return out
+
+
+def hair_fill(src, inside, band):
+    """The hair layer: src's pixels inside, mirrored hair over the band."""
     out = np.zeros_like(src)
     out[inside] = src[inside]
-    out[band, :3] = mirrored(rgb, inside, band)
+    out[band, :3] = mirrored(src[..., :3], inside, band)
     out[band, 3] = 255
-    return out, inside
+    return out
 
 
 def mirrored(rgb, inside, band, skip=2):
@@ -146,18 +194,23 @@ def mirrored(rgb, inside, band, skip=2):
     return out
 
 
-def hand_mask(src, seed, wrist_y):
-    """Palm and fingers: flood fill from a palm pixel up to the dark outline, grown over the outline, cut at the
-    wrist (below wrist_y the cuff hides it). Returns the hand and the bare inside (the wrist in the cuff's opening)."""
+def outlined(src, seed, grow=11):
+    """The region the dark outline closes around seed, grown over the outline. Returns it and the bare inside."""
     lum = src[..., :3].astype(int).mean(2)
     dark = cv2.dilate(((lum < 110) & (src[..., 3] > 0)).astype(np.uint8), np.ones((2, 2), np.uint8))
     fill = (1 - dark) * 255
     cv2.floodFill(fill, None, seed, 128)
     inside = (fill == 128).astype(np.uint8)
-    near = cv2.dilate(inside, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))) > 0
-    hand = near & (src[..., 3] > 0)
-    hand[wrist_y:] = False
-    return hand, inside > 0
+    near = cv2.dilate(inside, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (grow, grow))) > 0
+    return near & (src[..., 3] > 0), inside > 0
+
+
+def hand_mask(src, seed, wrist_y):
+    """Palm and fingers of a raised hand, and below wrist_y only the bare wrist in the cuff's opening (the cuff, laid
+    over it, hides its edge however the hand turns). Returns the hand and that bare inside."""
+    hand, inside = outlined(src, seed)
+    hand[wrist_y:] &= inside[wrist_y:]
+    return hand, inside
 
 
 def cuff_mask(src, box, wrist):
@@ -215,7 +268,7 @@ def aligned(variant, base, roi, ignore=None, motion=cv2.MOTION_EUCLIDEAN):
     """The variant moved onto base. AI redraws come back shifted (up to ~20 px at 720 wide) and a little turned,
     so a part cut from them would not sit on the base. The shift is found on roi (x0, y0, x1, y1), a region both
     share, with `ignore` (a mask of what the variant changes) left out; first by phase correlation, then refined
-    by ECC as `motion`. Returns the moved variant and the (dx, dy) it was moved by."""
+    by ECC as `motion`. Returns the moved variant and the warp (2x3, for WARP_INVERSE_MAP) it was moved by."""
     x0, y0, x1, y1 = roi
     mask = np.zeros(base.shape[:2], np.uint8)
     mask[y0:y1, x0:x1] = 255
@@ -253,7 +306,7 @@ def _aligned_on(variant, base, roi, mask, motion):
     h, w = g_base.shape
     moved = cv2.warpAffine(variant, warp, (w, h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
                            borderMode=cv2.BORDER_REPLICATE)
-    return moved, (float(warp[0, 2]), float(warp[1, 2]))
+    return moved, warp
 
 
 def proof(layers, src):
@@ -264,3 +317,78 @@ def proof(layers, src):
     pre = lambda a: a[..., :3].astype(np.int16) * a[..., 3:].astype(np.int16) // 255
     diff = np.abs(pre(np.asarray(stack)) - pre(src))
     return round(float(diff.mean()), 3), float(np.percentile(diff, 99))
+
+
+class Upscaled:
+    """The sources at k times the cut size, to render what a build planned (and inspection checked) at the cut size.
+
+    Each source is a Lanczos resize, with its Real-ESRGAN x2 crop (<src>/x2, see upscale_sources.py) laid over it,
+    feathered at the crop's sides, where there is one. Planned masks are scaled up (a hard mask at half coverage),
+    warps found at the cut size scale with their shift, and the background is decided again at the edge only, so
+    the cut follows the sharper line."""
+
+    def __init__(self, src: Path, size, k, feather=16):
+        self.src, self.size, self.k, self.feather = src, size, k, feather
+        self.big = (round(size[0] * k), round(size[1] * k))
+        boxes = src / "x2" / "boxes.json"
+        self.boxes = json.loads(boxes.read_text()) if boxes.exists() else {}
+
+    def rgb(self, name, warp=None):
+        path = next(self.src.glob(name + ".*"))
+        im = Image.open(path).convert("RGB")
+        out = np.asarray(im.resize(self.big, Image.LANCZOS)).astype(np.float32)
+        x2 = self.src / "x2" / f"{name}.webp"
+        if name in self.boxes and x2.exists():
+            s = self.big[0] / im.width
+            x0, y0, x1, y1 = [round(v * s) for v in self.boxes[name] or (0, 0, im.width, im.height)]
+            piece = np.asarray(Image.open(x2).convert("RGB").resize((x1 - x0, y1 - y0), Image.LANCZOS), np.float32)
+            w = self._weight(x0, y0, x1, y1)[..., None]
+            out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - w) + piece * w
+        if warp is not None:
+            warp = np.float32(warp).copy()
+            warp[:, 2] *= self.k
+            out = cv2.warpAffine(out, warp, self.big, flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP,
+                                 borderMode=cv2.BORDER_REPLICATE)
+        return np.clip(out, 0, 255)
+
+    def _weight(self, x0, y0, x1, y1):
+        """1 inside the crop, ramping to 0 over `feather` px at each side that is not the canvas edge."""
+        def ramp(n, lo_edge, hi_edge):
+            r = np.ones(n, np.float32)
+            f = np.linspace(0, 1, self.feather + 2)[1:-1]
+            if not lo_edge:
+                r[:self.feather] = f
+            if not hi_edge:
+                r[-self.feather:] = np.minimum(r[-self.feather:], f[::-1])
+            return r
+        return ramp(y1 - y0, y0 == 0, y1 == self.big[1])[:, None] * ramp(x1 - x0, x0 == 0, x1 == self.big[0])[None]
+
+    def outside(self, name, mask):
+        """Pixels of mask (cut size) that the x2 crop of name does not reach, feather included: they render from
+        the Lanczos resize. 0 when the crop covers them, or when name has no crop yet."""
+        if name not in self.boxes or self.boxes[name] is None:
+            return 0
+        w = Image.open(next(self.src.glob(name + ".*"))).width
+        s, m = self.size[0] / w, self.feather / self.k
+        x0, y0, x1, y1 = self.boxes[name]
+        keep = mask.copy()
+        keep[max(round(y0 * s + m), 0):round(y1 * s - m), max(round(x0 * s + m), 0):round(x1 * s - m)] = False
+        return int(keep.sum())
+
+    def soft(self, m):
+        return cv2.resize(np.float32(m), self.big, interpolation=cv2.INTER_LINEAR)
+
+    def mask(self, m):
+        return self.soft(m) > .5
+
+    def poly(self, poly):
+        return poly_mask([(x * self.k, y * self.k) for x, y in poly], self.big)
+
+    def cut(self, rgb, bg):
+        """on_white at this size, with the background planned at the cut size: inside it and away from its edge
+        stays background; along its edge, a pixel is background where it is white at this size and joined to that
+        inside through white (a near-white hair highlight just past the outline is not)."""
+        soft = self.soft(bg)
+        core = soft > .99
+        _, lab = cv2.connectedComponents((core | ((soft > .01) & white(rgb))).astype(np.uint8), connectivity=4)
+        return on_white(rgb, np.isin(lab, np.unique(lab[core])), rim=round(5 * self.k) | 1)

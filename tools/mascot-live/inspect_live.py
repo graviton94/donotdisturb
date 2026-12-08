@@ -38,18 +38,21 @@ def rgba(path):
 
 
 def holes(alpha):
+    min_area = 15 * (alpha.shape[1] / 720) ** 2
     clear = (alpha < 128).astype(np.uint8)
     n, lab, stats, _ = cv2.connectedComponentsWithStats(clear, connectivity=4)
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])))
-    return [tuple(stats[i, :5]) for i in range(1, n) if i not in edge and stats[i, 4] > 15]
+    return [tuple(stats[i, :5]) for i in range(1, n) if i not in edge and stats[i, 4] > min_area]
 
 
-def outline_gaps(still, fade_rows=90):
+def outline_gaps(still):
+    k = still.shape[1] / 720   # the checks are set at 720 wide
+    fade_rows, reach = round(90 * k), round(7 * k) | 1
     a, lum = still[..., 3], still[..., :3].mean(2)
     solid = (a > 128).astype(np.uint8)
     edge = (solid > 0) & (cv2.erode(solid, np.ones((3, 3), np.uint8)) == 0)
     edge[-fade_rows:] = False
-    line = cv2.dilate(((lum < 120) & (a > 60)).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+    line = cv2.dilate(((lum < 120) & (a > 60)).astype(np.uint8), np.ones((reach, reach), np.uint8)) > 0
     return edge.sum(), (edge & ~line).sum()
 
 
