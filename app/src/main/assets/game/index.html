@@ -105,7 +105,9 @@
 .lock-live img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
 .lock-live .ll-hl{transform-origin:50% 26.39%;animation:ll-hl 4.6s ease-in-out infinite}
 .lock-live .ll-hr{transform-origin:50% 26.39%;animation:ll-hr 4.1s ease-in-out -1.3s infinite}
-.lock-live .ll-hand{transform-origin:34.31% 25.35%;animation:ll-wave 5.4s ease-in-out .6s infinite}
+.lock-live .ll-hand{transform-origin:36.81% 25.83%;animation:ll-wave 5.4s ease-in-out .6s infinite}
+.lock-live .ll-m{visibility:hidden}
+.lock-live[data-mouth=closed] .ll-m-closed,.lock-live[data-mouth=small] .ll-m-small,.lock-live[data-mouth=o] .ll-m-o{visibility:visible}
 .lock-live.paused,.lock-live.paused *{animation-play-state:paused}
 @keyframes ll-sway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
 @keyframes ll-breath{0%,100%{transform:none}45%{transform:scale(1.006,1.016)}}
@@ -5847,19 +5849,44 @@ const LOCK_TILES = [
 ];
 const LOCK_SLOTS = [[0, 0, -1.2], [26, 4, .8], [52, 3, -.6], [78, 8, .6]];
 const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.webp`;
-const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/f11_title.webp';   // full figure: the dialogue cut f11 fades out at the calves
-// the default title Miru also has a live version cut from that same still (tools/mascot-live/build_f11_live.py):
-// back to front, the stack at rest is the still pixel for pixel
-const LIVE_DIR = 'img/ui/mascot-live/f11/', LIVE_LAYERS = [['ll-shadow', 'shadow'], ['ll-hl', 'hair_l'], ['ll-hr', 'hair_r'], ['ll-base', 'base'], ['ll-hand', 'hand'], ['ll-cuff', 'cuff']];
+const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/title_v2.webp';
+// the default title Miru also has a live version cut from the same art (tools/mascot-live/build_title_live.py):
+// back to front, the stack at rest is the still; the mouth patches lie over base, whose own mouth is the wide smile
+const LIVE_DIR = 'img/ui/mascot-live/title-v2/', LIVE_MOUTHS = ['closed', 'small', 'o'];
+const LIVE_LAYERS = [['ll-shadow', 'shadow'], ['ll-hl', 'hair_l'], ['ll-hr', 'hair_r'], ['ll-base', 'base'],
+  ...LIVE_MOUTHS.map(m => [`ll-m ll-m-${m}`, `mouth_${m}`]), ['ll-hand', 'hand'], ['ll-cuff', 'cuff']];
+const LIVE_TALK = ['wide', ...LIVE_MOUTHS];
+// Chatter: now and then a burst of 5-8 mouth shapes, then she rests on the wide smile or, sometimes, a closed one
+function liveMouth(live) {
+  let timer = 0;
+  const show = m => { live.dataset.mouth = m; };
+  const burst = () => {
+    let left = 5 + Math.floor(Math.random() * 4), last = live.dataset.mouth;
+    const step = () => {
+      if (left-- > 0) {
+        const next = LIVE_TALK.filter(m => m !== last);
+        show(last = next[Math.floor(Math.random() * next.length)]);
+        timer = setTimeout(step, 90 + Math.random() * 60);
+      } else {
+        show(Math.random() < .3 ? 'closed' : 'wide');
+        timer = setTimeout(burst, 3200 + Math.random() * 3800);
+      }
+    };
+    step();
+  };
+  show('wide');
+  return on => { clearTimeout(timer); if (on) timer = setTimeout(burst, 1200); else show('wide'); };
+}
 // still first, live after: the live stack only takes over once all its layers are decoded, and only for the
 // default look with motion allowed; it pauses when the title is not on screen.
-// Blinking waits for hand-drawn eye frames (ordered, see docs/design/mascot/live/f11-live-pilot.md)
+// Blinking waits for the eye frames (ordered: docs/design/mascot/live/f11-live-pilot.md, commission standard)
 function mountLiveMiru(live, still) {
-  const layers = [...live.querySelectorAll('img')];
-  let ready = null, want = false;
+  const layers = [...live.querySelectorAll('img')], talk = liveMouth(live);
+  let ready = null, want = false, running = false;
   const apply = () => {
     const on = want && ready === true && !document.hidden;
     live.classList.toggle('on', on); still.classList.toggle('live-on', on); live.classList.toggle('paused', !on);
+    if (on !== running) talk(running = on);
   };
   return {
     set(on) {
