@@ -251,39 +251,6 @@ def cuff_mask(src, box, wrist):
     return cuff & ~wrist & (src[..., 3] > 0)
 
 
-def line_rim(cut, width, paper=200, ink=60):
-    """A cut-out part whose outer `width` px are its outline's soft rim, as line only: each rim pixel becomes the
-    outline's ink at the share of ink it holds (by how dark it is between `paper` and `ink`), so what the art had
-    beside the line (hair, a white gap) does not ride along as a halo when the part moves."""
-    alpha = cut[..., 3] > 0
-    dist = cv2.distanceTransform(alpha.astype(np.uint8), cv2.DIST_L2, 5)
-    rim = alpha & (dist <= width)
-    lum = cut[..., :3].astype(np.float32).mean(2)
-    line = alpha & (lum < ink + 20)
-    colour = np.median(cut[line, :3], axis=0) if line.any() else np.zeros(3)
-    out = cut.copy()
-    out[rim, :3] = colour.astype(np.uint8)
-    out[rim, 3] = (np.clip((paper - lum[rim]) / (paper - ink), 0, 1) * cut[rim, 3]).round().astype(np.uint8)
-    return out
-
-
-def cuff_front(part, rim, opening, grow=5):
-    """The front of a sleeve's cuff in a part drawn with its opening empty: the band its outline closes around the
-    rim pixel (with the cells on it), minus the opening around the opening pixel and the back rim beyond it, so a
-    wrist set into the opening shows above the front and in front of the back."""
-    band = outlined(part, rim, grow)[0].astype(np.uint8)
-    outside = np.pad(1 - band, 1, constant_values=1)
-    cv2.floodFill(outside, None, (0, 0), 0)
-    band = (band | outside[1:-1, 1:-1]) > 0                      # with the cells it closes round
-    hole = outlined(part, opening, 1)[1]
-    ys, xs = np.nonzero(hole)
-    back = np.zeros_like(band)
-    for x in np.unique(xs):                                       # above the opening's middle, column by column
-        col = ys[xs == x]
-        back[:(col.min() + col.max()) // 2, x] = True
-    return band & ~hole & ~back
-
-
 def behind(src, mask):
     """What the figure would show under mask, colour and alpha inpainted from around it."""
     m = mask.astype(np.uint8) * 255
@@ -412,7 +379,7 @@ def keyed(rgb):
     # the spill: the soft fringe, and the line's own rim, which the key green tints (a dark line on green is dark
     # green, solid by its distance); a green cell well inside the drawing keeps its colour
     fringe = cv2.dilate((a < 1).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
-    out[..., 1] = np.where(fringe, np.minimum(rgb[..., 1], rgb[..., [0, 2]].max(2) + 20), rgb[..., 1])
+    out[..., 1] = np.where(fringe, np.minimum(rgb[..., 1], rgb[..., [0, 2]].max(2)), rgb[..., 1])
     return np.dstack([out, a * 255])
 
 
@@ -437,16 +404,19 @@ def ring(mask, width):
     return (cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * width + 1,) * 2)) > 0) & ~mask
 
 
-def plate_warp(part, art, use):
+def plate_warp(part, art, use, motion=cv2.MOTION_AFFINE, reach=7):
     """The warp (2x3, for WARP_INVERSE_MAP) that lays a plate on art. A part sheet is a redraw of the same canvas
-    and lands within a few px, a little scaled; it is matched as an affine on blurred grey where the plate is solid
-    and `use` (what both show) holds."""
-    gray = lambda a: cv2.GaussianBlur(cv2.cvtColor(a[..., :3].clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY),
+    and lands within a few px, a little scaled. It is matched on blurred grey, the plate on white, over the plate
+    and `reach` px around it (its outline against what lies beside it) where `use` (what both show) holds."""
+    gray = lambda a: cv2.GaussianBlur(cv2.cvtColor(a.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY),
                                       (0, 0), 1).astype(np.float32)
-    mask = cv2.erode(((part[..., 3] > 250) & use).astype(np.uint8), np.ones((9, 9), np.uint8))
+    a = part[..., 3:] / 255
+    on_white = part[..., :3] * a + 255 * (1 - a)
+    near = cv2.dilate((part[..., 3] > 127).astype(np.uint8), np.ones((2 * reach + 1,) * 2, np.uint8)) > 0
+    mask = (near & use).astype(np.uint8)
     warp = np.eye(2, 3, dtype=np.float32)
     criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6)
-    _, warp = cv2.findTransformECC(gray(art), gray(part), warp, cv2.MOTION_AFFINE, criteria, mask, 3)
+    _, warp = cv2.findTransformECC(gray(art), gray(on_white), warp, motion, criteria, mask, 3)
     return warp
 
 
