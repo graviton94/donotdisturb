@@ -12,6 +12,8 @@ Output, all 720x1440 RGBA in the same box, so the stack at rest equals the still
     hand      the waving hand, wrist reaching into the cuff, turned by the page about the wrist
     cuff      the sleeve cuff again, drawn over the hand so the wrist stays inside it
     mouth_*   one patch per mouth variant, only around the mouth, laid over base (base has the wide smile)
+    eye_*     one patch per eye variant, only around each eye, laid over base (base has open eyes)
+Behind the hand, base shows the no_hand variant; without it, the area is inpainted from around.
 
 Run: python3 tools/mascot-live/build_title_live.py   (Pillow, numpy, opencv-python-headless)
 Then python3 tools/game-page/build.py. Coordinates below are in the 720x1440 output.
@@ -36,8 +38,15 @@ HAIR_R = [(500, HAIR_TOP), (720, HAIR_TOP), (720, 690), (600, 690), (560, 560), 
 HAND_SEED = (270, 300)          # a palm pixel: the hand is the region the dark outline closes around it
 WRIST_Y = 372                   # the hand layer stops here, hidden by the cuff
 CUFF = (205, 345, 320, 425)     # box around the cuff: its pixels, minus the wrist in its opening, go on top
-MOUTH = (385, 205, 500, 295)    # ellipse each mouth variant is taken from, feathered at its rim
-MOUTHS = ("mouth_closed", "mouth_small", "mouth_o")
+# each variant is taken from these ellipses only, feathered at the rim, so drift elsewhere in it is dropped
+PATCHES = {
+    "mouth": [(385, 205, 500, 295)],
+    "eye": [(336, 146, 442, 242), (438, 136, 534, 233)],   # each eye on its own: the bangs between them stay
+}
+
+
+def variants(part):
+    return sorted(p.stem for p in SRC.glob(f"{part}_*.*"))
 
 
 def load_rgb(name):
@@ -147,10 +156,11 @@ def shadow(alpha):
     return out
 
 
-def mouth_patch(variant, src):
-    """The variant inside the feathered mouth ellipse, on the figure's own alpha."""
+def patch(variant, src, ellipses):
+    """The variant inside the feathered ellipses, on the figure's own alpha."""
     m = Image.new("L", SIZE, 0)
-    ImageDraw.Draw(m).ellipse(MOUTH, fill=255)
+    for box in ellipses:
+        ImageDraw.Draw(m).ellipse(box, fill=255)
     feather = cv2.GaussianBlur(np.asarray(m, np.float32), (0, 0), 5) / 255
     out = np.zeros_like(src)
     out[..., 3] = (feather * src[..., 3]).round().astype(np.uint8)
@@ -183,10 +193,12 @@ def main():
         layer = np.zeros_like(src)
         layer[mask] = src[mask]
         save(layer, OUT / f"{name}.webp")
-    base[hand] = behind(base, hand)[hand]
+    plate = cut_out(load_rgb("no_hand")) if any(SRC.glob("no_hand.*")) else behind(base, hand)
+    base[hand] = plate[hand]
     save(base, OUT / "base.webp")
-    for name in MOUTHS:
-        save(mouth_patch(load_rgb(name), src), OUT / f"{name}.webp")
+    for part, ellipses in PATCHES.items():
+        for name in variants(part):
+            save(patch(load_rgb(name), src, ellipses), OUT / f"{name}.webp")
     # proof: the stack at rest against the still
     stack = Image.new("RGBA", SIZE)
     for name in ("hair_l", "hair_r", "base", "hand", "cuff"):

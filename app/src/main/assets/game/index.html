@@ -106,8 +106,9 @@
 .lock-live .ll-hl{transform-origin:50% 26.39%;animation:ll-hl 4.6s ease-in-out infinite}
 .lock-live .ll-hr{transform-origin:50% 26.39%;animation:ll-hr 4.1s ease-in-out -1.3s infinite}
 .lock-live .ll-hand{transform-origin:36.81% 25.83%;animation:ll-wave 5.4s ease-in-out .6s infinite}
-.lock-live .ll-m{visibility:hidden}
-.lock-live[data-mouth=closed] .ll-m-closed,.lock-live[data-mouth=small] .ll-m-small,.lock-live[data-mouth=o] .ll-m-o{visibility:visible}
+.lock-live .ll-m,.lock-live .ll-e{visibility:hidden}
+.lock-live[data-mouth=closed] .ll-m-closed,.lock-live[data-mouth=small] .ll-m-small,.lock-live[data-mouth=o] .ll-m-o,
+.lock-live[data-eye=shut] .ll-e-shut,.lock-live[data-eye=smile] .ll-e-smile{visibility:visible}
 .lock-live.paused,.lock-live.paused *{animation-play-state:paused}
 @keyframes ll-sway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
 @keyframes ll-breath{0%,100%{transform:none}45%{transform:scale(1.006,1.016)}}
@@ -5851,42 +5852,53 @@ const LOCK_SLOTS = [[0, 0, -1.2], [26, 4, .8], [52, 3, -.6], [78, 8, .6]];
 const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.webp`;
 const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/title_v2.webp';
 // the default title Miru also has a live version cut from the same art (tools/mascot-live/build_title_live.py):
-// back to front, the stack at rest is the still; the mouth patches lie over base, whose own mouth is the wide smile
-const LIVE_DIR = 'img/ui/mascot-live/title-v2/', LIVE_MOUTHS = ['closed', 'small', 'o'];
+// back to front, the stack at rest is the still; the face patches lie over base, which has the wide mouth and open eyes
+const LIVE_DIR = 'img/ui/mascot-live/title-v2/', LIVE_MOUTHS = ['closed', 'small', 'o'], LIVE_EYES = ['shut', 'smile'];
 const LIVE_LAYERS = [['ll-shadow', 'shadow'], ['ll-hl', 'hair_l'], ['ll-hr', 'hair_r'], ['ll-base', 'base'],
-  ...LIVE_MOUTHS.map(m => [`ll-m ll-m-${m}`, `mouth_${m}`]), ['ll-hand', 'hand'], ['ll-cuff', 'cuff']];
+  ...LIVE_MOUTHS.map(m => [`ll-m ll-m-${m}`, `mouth_${m}`]), ...LIVE_EYES.map(e => [`ll-e ll-e-${e}`, `eye_${e}`]),
+  ['ll-hand', 'hand'], ['ll-cuff', 'cuff']];
 const LIVE_TALK = ['wide', ...LIVE_MOUTHS];
-// Chatter: now and then a burst of 5-8 mouth shapes, then she rests on the wide smile or, sometimes, a closed one
-function liveMouth(live) {
-  let timer = 0;
-  const show = m => { live.dataset.mouth = m; };
-  const burst = () => {
-    let left = 5 + Math.floor(Math.random() * 4), last = live.dataset.mouth;
+// Face: now and then a chatter burst of 5-8 mouth shapes, resting on the wide or closed smile (sometimes beaming
+// with smiling eyes for a moment), and a blink every 2.4-6 s, one in five doubled. Returns run(on).
+function liveFace(live) {
+  const timers = new Set(), rand = (lo, hi) => lo + Math.random() * (hi - lo);
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
+  const set = (part, v) => { live.dataset[part] = v; };
+  const blink = again => {
+    if (live.dataset.eye === 'open') { set('eye', 'shut'); later(() => set('eye', 'open'), 120); }
+    later(() => blink(!again && Math.random() < .2), again ? 280 : rand(2400, 6000));
+  };
+  const chatter = () => {
+    let left = 5 + Math.floor(rand(0, 4)), last = live.dataset.mouth;
     const step = () => {
       if (left-- > 0) {
         const next = LIVE_TALK.filter(m => m !== last);
-        show(last = next[Math.floor(Math.random() * next.length)]);
-        timer = setTimeout(step, 90 + Math.random() * 60);
-      } else {
-        show(Math.random() < .3 ? 'closed' : 'wide');
-        timer = setTimeout(burst, 3200 + Math.random() * 3800);
+        set('mouth', last = next[Math.floor(Math.random() * next.length)]);
+        return later(step, rand(90, 150));
       }
+      const beam = Math.random() < .25;
+      set('mouth', beam || Math.random() < .7 ? 'wide' : 'closed');
+      if (beam && live.dataset.eye === 'open') { set('eye', 'smile'); later(() => set('eye', 'open'), 1400); }
+      later(chatter, rand(3200, 7000));
     };
     step();
   };
-  show('wide');
-  return on => { clearTimeout(timer); if (on) timer = setTimeout(burst, 1200); else show('wide'); };
+  const rest = () => { set('mouth', 'wide'); set('eye', 'open'); };
+  rest();
+  return on => {
+    timers.forEach(clearTimeout); timers.clear(); rest();
+    if (on) { later(chatter, 1200); later(() => blink(false), rand(1500, 3500)); }
+  };
 }
 // still first, live after: the live stack only takes over once all its layers are decoded, and only for the
 // default look with motion allowed; it pauses when the title is not on screen.
-// Blinking waits for the eye frames (ordered: docs/design/mascot/live/f11-live-pilot.md, commission standard)
 function mountLiveMiru(live, still) {
-  const layers = [...live.querySelectorAll('img')], talk = liveMouth(live);
+  const layers = [...live.querySelectorAll('img')], face = liveFace(live);
   let ready = null, want = false, running = false;
   const apply = () => {
     const on = want && ready === true && !document.hidden;
     live.classList.toggle('on', on); still.classList.toggle('live-on', on); live.classList.toggle('paused', !on);
-    if (on !== running) talk(running = on);
+    if (on !== running) face(running = on);
   };
   return {
     set(on) {
