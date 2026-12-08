@@ -11,8 +11,9 @@ Output, all 720x1440 RGBA in the same box, so the stack at rest equals the still
     base      the figure without the hair masses and the waving hand; behind the hand is filled from around
     hand      the waving hand, wrist reaching into the cuff, turned by the page about the wrist
     cuff      the sleeve cuff again, drawn over the hand so the wrist stays inside it
-    mouth_*   one patch per mouth variant, only around the mouth, laid over base (base has the wide smile)
+    mouth_*   one patch per other mouth, only around the mouth, laid over base
     eye_*     one patch per eye variant, only around each eye, laid over base (base has open eyes)
+The rest face (REST) is baked into the still and base; the edit base's own mouth becomes a patch like any other.
 Behind the hand, base shows the no_hand variant; without it, the area is inpainted from around.
 
 Run: python3 tools/mascot-live/build_title_live.py   (Pillow, numpy, opencv-python-headless)
@@ -43,6 +44,8 @@ PATCHES = {
     "mouth": [(385, 205, 500, 295)],
     "eye": [(336, 146, 442, 242), (438, 136, 534, 233)],   # each eye on its own: the bangs between them stay
 }
+EDIT_BASE_SHOWS = {"mouth": "mouth_wide"}   # what the edit base itself has, as a variant name
+REST = {"mouth": "mouth_small"}             # what the still and base show
 
 
 def variants(part):
@@ -156,14 +159,17 @@ def shadow(alpha):
     return out
 
 
-def patch(variant, src, ellipses):
-    """The variant inside the feathered ellipses, on the figure's own alpha."""
+def feather(ellipses):
     m = Image.new("L", SIZE, 0)
     for box in ellipses:
         ImageDraw.Draw(m).ellipse(box, fill=255)
-    feather = cv2.GaussianBlur(np.asarray(m, np.float32), (0, 0), 5) / 255
+    return cv2.GaussianBlur(np.asarray(m, np.float32), (0, 0), 5) / 255
+
+
+def patch(variant, src, ellipses):
+    """The variant inside the feathered ellipses, on the figure's own alpha."""
     out = np.zeros_like(src)
-    out[..., 3] = (feather * src[..., 3]).round().astype(np.uint8)
+    out[..., 3] = (feather(ellipses) * src[..., 3]).round().astype(np.uint8)
     shown = out[..., 3] > 0
     out[shown, :3] = variant[shown].round().astype(np.uint8)
     return out
@@ -173,8 +179,16 @@ def save(arr, path, **kw):
     Image.fromarray(arr).save(path, method=6, exact=True, **({"quality": 90, "alpha_quality": 100} | kw))
 
 
+def load_variant(name):
+    return load_rgb("edit-base" if name in EDIT_BASE_SHOWS.values() else name)
+
+
 def main():
-    src = cut_out(load_rgb("edit-base"))
+    art = load_rgb("edit-base")
+    for part, name in REST.items():
+        m = feather(PATCHES[part])[..., None]
+        art = art * (1 - m) + load_rgb(name) * m
+    src = cut_out(art)
     alpha = src[..., 3]
     save(src, STILL)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -197,8 +211,12 @@ def main():
     base[hand] = plate[hand]
     save(base, OUT / "base.webp")
     for part, ellipses in PATCHES.items():
-        for name in variants(part):
-            save(patch(load_rgb(name), src, ellipses), OUT / f"{name}.webp")
+        names = set(variants(part)) | ({EDIT_BASE_SHOWS[part]} if part in EDIT_BASE_SHOWS else set())
+        for name in sorted(names - {REST.get(part)}):
+            save(patch(load_variant(name), src, ellipses), OUT / f"{name}.webp")
+        for old in OUT.glob(f"{part}_*.webp"):   # the rest face, or a variant no longer at the source
+            if old.stem not in names or old.stem == REST.get(part):
+                old.unlink()
     # proof: the stack at rest against the still
     stack = Image.new("RGBA", SIZE)
     for name in ("hair_l", "hair_r", "base", "hand", "cuff"):
