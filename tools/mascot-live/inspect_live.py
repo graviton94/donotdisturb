@@ -3,6 +3,7 @@
   holes      transparent pockets enclosed by the figure (a clock face or a pocket taken for background)
   outline    share of the cut edge with no drawn line within 3 px (an edge cut through a part, not along it)
   top/sides  figure pixels on the canvas edge (art cut off by the crop)
+  floating   per pose, at rest: pixels in bits detached from the figure (a leftover of a part that moved away)
   poses      every pose at both ends of the sway and the wave, on magenta, written as a sheet to look at:
              a hole or a piece left behind shows as magenta or as a fragment off the hair
 
@@ -78,6 +79,13 @@ def main(out, set_name):
     print(f"  edge without a line: {gaps} of {total} px ({gaps / total:.1%})")
     print(f"  figure px on the top / left / right edge: {(a[0] > 0).sum()} / {(a[:, 0] > 0).sum()} / {(a[:, -1] > 0).sum()}")
     layers = {}
+    for pose, names in poses.items():
+        stack = np.zeros(still.shape[:2], np.uint8)
+        for name in names:
+            layer = layers.setdefault(name, rgba(UI / layer_dir / f"{name}.webp"))
+            stack = np.maximum(stack, layer[..., 3])
+        n, lab, stats, _ = cv2.connectedComponentsWithStats((stack > 0).astype(np.uint8), connectivity=8)
+        print(f"  {pose}: floating px {int(stats[1:, 4].sum() - stats[1:, 4].max()) if n > 1 else 0}")
     tiles = []
     for pose, names in poses.items():
         for sway, wave in zip(HAIR_SWAY, WAVE):

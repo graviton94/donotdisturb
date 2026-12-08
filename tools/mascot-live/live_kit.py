@@ -80,15 +80,24 @@ def white(rgb):
 
 
 def background(rgb, hair_zone):
-    """Where art on white is background: the near-white area joined to the canvas edge, plus the white gaps the
-    long curls close off (white pockets inside hair_zone, ringed by hair colour, with nothing drawn inside)."""
+    """Where art on white is background: the near-white area joined to the canvas edge, the white gaps the long
+    curls close off (white pockets inside hair_zone, ringed by hair colour, with nothing drawn inside), and any
+    pocket of flat paper white (between the legs, under a raised arm). Paper white is flat (std ~1.8 about ~254);
+    whatever is drawn white, a sock, a cuff, a highlight, is shaded (std 3.5 and up about 245-251)."""
     n, lab, stats, _ = cv2.connectedComponentsWithStats(white(rgb).astype(np.uint8), connectivity=4)
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     hair = cv2.dilate(hair_colour(rgb).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0   # over the strand outline
     gaps = {i for i in range(1, n) if i not in edge and stats[i, cv2.CC_STAT_AREA] > 100
             and hair_zone[lab == i].mean() > 0.5 and ringed_by(hair, lab, i, stats, 7) > 0.6
             and not drawn_inside(lab, i, stats)}
-    return np.isin(lab, list(edge | gaps))
+    flat = {i for i in range(1, n) if i not in edge and stats[i, cv2.CC_STAT_AREA] > 30
+            and is_paper(rgb[lab == i])}
+    bg = np.isin(lab, list(edge | gaps | flat))
+    return bg | residue(rgb, bg, 3)
+
+
+def is_paper(px):
+    return px.mean() > 252 and px.std() < 3
 
 
 def on_white(rgb, bg, rim=5):
@@ -106,6 +115,16 @@ def on_white(rgb, bg, rim=5):
     colour = np.clip((rgb - 255 * (1 - a)) / a, 0, 255)  # take the white back out of them
     colour[bg] = 0                                       # nothing under the transparent area: smaller files
     return np.dstack([colour, alpha * 255]).round().astype(np.uint8)
+
+
+def residue(rgb, bg, reach):
+    """Off-white pixels joined to the background within `reach` px without crossing a drawn line: the paper's
+    shading and noise along an edge (around a curl gap), which reads as a pale halo on a dark page."""
+    pale = (rgb.min(2) > 215) & (rgb.max(2) - rgb.min(2) < 20)
+    grown = bg.astype(np.uint8)
+    for _ in range(reach):
+        grown = (cv2.dilate(grown, np.ones((3, 3), np.uint8)) & pale) | grown
+    return (grown > 0) & ~bg
 
 
 def cut_out(rgb, hair_zone):
@@ -166,32 +185,35 @@ def enclosed(lab, parts, stats, most=1500):
 
 
 def hair_fill(src, inside, band):
-    """The hair layer: src's pixels inside, mirrored hair over the band."""
+    """The hair layer: src's pixels inside, mirrored hair over the band, softened a little there (only a sliver of
+    it ever shows, at the end of a sway, where mirrored strand lines would read as scratches)."""
     out = np.zeros_like(src)
     out[inside] = src[inside]
-    out[band, :3] = mirrored(src[..., :3], inside, band)
+    out[band, :3] = mirrored(src[..., :3], inside & (src[..., 3] > 0), band)   # from drawn hair only
+    out[band, :3] = cv2.GaussianBlur(out[..., :3], (0, 0), 2)[band]
     out[band, 3] = 255
     return out
 
 
-def mirrored(rgb, inside, band, skip=2):
-    """Colour for the band pixels: the hair mirrored across its nearest edge in the same row (past `skip` px of
-    outline), so the strands, which run down, carry on where a sway uncovers the underlay instead of smearing."""
-    out = np.zeros((int(band.sum()), 3), rgb.dtype)
-    hair_rows = np.nonzero(inside.any(1))[0]
-    k = 0
-    for y in np.nonzero(band.any(1))[0]:
-        band_x = np.nonzero(band[y])[0]
-        y = hair_rows[np.abs(hair_rows - y).argmin()]   # a band row below the hair's end mirrors the last hair row
-        hair_x = np.nonzero(inside[y])[0]
-        i = np.clip(np.searchsorted(hair_x, band_x), 1, len(hair_x)) - 1
-        j = np.minimum(i + 1, len(hair_x) - 1)
-        edge = np.where(np.abs(hair_x[i] - band_x) <= np.abs(hair_x[j] - band_x), hair_x[i], hair_x[j])
-        src_x = np.clip(2 * edge - band_x + np.sign(edge - band_x) * skip, 0, rgb.shape[1] - 1)
-        src_x = np.where(inside[y, src_x], src_x, edge)   # a run thinner than the reach: the edge colour
-        out[k:k + len(band_x)] = rgb[y, src_x]
-        k += len(band_x)
-    return out
+def mirrored(rgb, inside, band, skip=4):
+    """Colour for the band pixels: the hair mirrored across its nearest point (past `skip` px of outline), so the
+    strands carry on where a sway uncovers the underlay, along any edge (a row-by-row mirror smears where the edge
+    runs level, as under a bag)."""
+    _, labels = cv2.distanceTransformWithLabels((~inside).astype(np.uint8), cv2.DIST_L2, 5,
+                                                labelType=cv2.DIST_LABEL_PIXEL)
+    hy, hx = np.nonzero(inside)
+    at = np.zeros((labels.max() + 1, 2), np.float32)   # each label is one hair pixel: where it is
+    at[labels[hy, hx]] = np.stack([hy, hx], 1)
+    py, px = np.nonzero(band)
+    q = at[labels[py, px]]                               # the nearest hair pixel to each band pixel
+    d = q - np.stack([py, px], 1)
+    unit = d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6)
+    s = np.round(q + d + unit * skip).astype(int)
+    h, w = inside.shape
+    s[:, 0], s[:, 1] = s[:, 0].clip(0, h - 1), s[:, 1].clip(0, w - 1)
+    ok = inside[s[:, 0], s[:, 1]]                        # a run thinner than the reach: the edge colour
+    q = q.astype(int)
+    return np.where(ok[:, None], rgb[s[:, 0], s[:, 1]], rgb[q[:, 0], q[:, 1]])
 
 
 def outlined(src, seed, grow=11):
@@ -257,6 +279,37 @@ def patch(variant, src, mask, tone=False):
     return out
 
 
+def faded_out(mask, width, onto):
+    """1 on mask, falling to 0 over `width` px beyond it where `onto` (what it may fade over), 0 elsewhere."""
+    dist = cv2.distanceTransform((~mask).astype(np.uint8), cv2.DIST_L2, 5)
+    ramp = np.clip(1 - dist / (width + 1), 0, 1) * onto
+    return np.where(mask, 1, ramp).astype(np.float32)
+
+
+def weighted(src, weight):
+    """src with its alpha scaled by weight (0..1)."""
+    out = src.copy()
+    out[..., 3] = (src[..., 3] * weight).round().astype(np.uint8)
+    out[out[..., 3] == 0] = 0
+    return out
+
+
+def detached(alpha, most):
+    """Bits of up to `most` px that touch nothing else of the figure."""
+    n, lab, stats, _ = cv2.connectedComponentsWithStats((alpha > 0).astype(np.uint8), connectivity=8)
+    if n < 2:
+        return np.zeros(alpha.shape, bool)
+    main = stats[1:, cv2.CC_STAT_AREA].argmax() + 1
+    return np.isin(lab, [i for i in range(1, n) if i != main and stats[i, cv2.CC_STAT_AREA] <= most])
+
+
+def stacked(layers):
+    out = Image.new("RGBA", layers[0].shape[1::-1])
+    for arr in layers:
+        out.alpha_composite(Image.fromarray(arr))
+    return np.asarray(out)
+
+
 def layer(src, mask):
     """src's pixels under a hard mask, transparent elsewhere."""
     out = np.zeros_like(src)
@@ -311,11 +364,8 @@ def _aligned_on(variant, base, roi, mask, motion):
 
 def proof(layers, src):
     """Mean and 99th percentile of |stack - src| on premultiplied colour: the stack at rest must be the still."""
-    stack = Image.new("RGBA", src.shape[1::-1])
-    for arr in layers:
-        stack.alpha_composite(Image.fromarray(arr))
     pre = lambda a: a[..., :3].astype(np.int16) * a[..., 3:].astype(np.int16) // 255
-    diff = np.abs(pre(np.asarray(stack)) - pre(src))
+    diff = np.abs(pre(stacked(layers)) - pre(src))
     return round(float(diff.mean()), 3), float(np.percentile(diff, 99))
 
 

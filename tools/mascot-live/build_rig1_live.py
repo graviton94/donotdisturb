@@ -67,7 +67,7 @@ TONE_MATCHED = {"mouth"}
 # hair the pose art shows behind it. The hanging arm is what is not hair-coloured inside its outline, plus the hand
 # (filled from a palm pixel: fingers on hair pass for highlights); outside the outline, all of the area is hair
 # (pale strands near the head are not hair-coloured).
-ARMS = {   # side: area, pose variant, the hanging arm's outline in the edit base and a palm pixel of it, the raised
+ARMS = {   # side: area, pose variant, the hanging arm's outline in the edit base and its hand's pixels, the raised
            # arm's outline in the pose (all of it is arm: its pale sleeve and peach shading pass for hair by colour)
     "arm_r": dict(
         area=[(120, 180), (262, 180), (272, 330), (420, 345), (428, 480), (372, 540), (358, 640), (348, 712),
@@ -75,7 +75,7 @@ ARMS = {   # side: area, pose variant, the hanging arm's outline in the edit bas
         pose="arm_wave",
         down=[(295, 335), (430, 330), (430, 480), (375, 540), (360, 640), (350, 712), (300, 760), (270, 800),
               (262, 860), (130, 860), (130, 700), (160, 640), (185, 540), (230, 470), (262, 420)],
-        palm=(220, 760),
+        hand=[(220, 760), (167, 815), (195, 815)],   # palm, and each finger the creases close off
         up=[(140, 322), (215, 322), (225, 345), (265, 340), (300, 330), (300, 420), (262, 470), (250, 495),
             (210, 508), (150, 470), (128, 380)]),
     "arm_l": dict(
@@ -84,10 +84,12 @@ ARMS = {   # side: area, pose variant, the hanging arm's outline in the edit bas
         pose="arm_phone",
         down=[(498, 430), (518, 430), (530, 500), (545, 560), (568, 610), (600, 640), (625, 680), (690, 720),
               (690, 862), (548, 862), (540, 760), (520, 730), (508, 640), (498, 580)],
-        palm=(570, 770),
+        hand=[(570, 770), (595, 802), (620, 805)],
         up=[(510, 300), (590, 300), (590, 390), (600, 450), (602, 495), (585, 555), (535, 580), (500, 565),
             (494, 460), (498, 410), (508, 340)]),
 }
+FADE_OUT = 6                      # px over which a pose layer fades out where it meets the base mid-drawing
+STRAY = 400                       # px: a bit this small floating free of the figure is a leftover
 STAND_IN = (128, 128, 128, 255)   # never hair-coloured: see the hair source below
 WAVE_NO_HAND = "arm_wave_no_hand"
 HAND_SEED = (168, 274)          # a palm pixel of the waving hand
@@ -136,7 +138,9 @@ def plan():
         pose_name = arm["pose"]
         area = kit.poly_mask(arm["area"], SIZE)
         down = area & ((kit.poly_mask(arm["down"], SIZE) & ~coloured & (src[..., 3] > 0))
-                       | kit.outlined(src, arm["palm"])[0])
+                       | np.logical_or.reduce([kit.outlined(src, seed)[0] for seed in arm["hand"]]))
+        soft = (src[..., 3] > 0) & (src[..., 3] < 250)   # the arm's anti-aliased rim is the arm's, not hair
+        down |= area & soft & (cv2.dilate(down.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
         pose, warp = aligned(pose_name, art, BODY_ROI)
         pose_bg = kit.background(pose, hair_zone)
         cut = kit.on_white(pose, pose_bg)
@@ -151,10 +155,10 @@ def plan():
         stand_in |= solid
         forced |= (area & ~down & (src[..., 3] > 0)) | (down & pose_hair)
         hanging |= down
-        moved = cv2.dilate((np.abs(pose - art).max(2) > 40).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
-        arms[side] = dict(pose=pose_name, warp=warp, bg=pose_bg, area=area, down=down, hair=pose_hair,
-                          shown=area & ~pose_hair & ~pose_bg, moved=moved,
-                          up=area & kit.poly_mask(arm["up"], SIZE) & ~pose_bg)
+        # the pose layer: the raised arm, and what the pose shows where the hanging arm was (the bag behind it);
+        # everything else stays the edit base's, so the two drawings only meet along those two outlines
+        shown = ((area & kit.poly_mask(arm["up"], SIZE)) | (down & ~pose_hair)) & ~pose_bg
+        arms[side] = dict(pose=pose_name, warp=warp, bg=pose_bg, down=down, hair=pose_hair, shown=shown)
         if pose_name == "arm_wave":
             hand, wrist = kit.hand_mask(cut, HAND_SEED, WRIST_Y)
             no_hand, no_hand_warp = aligned(WAVE_NO_HAND, art, BODY_ROI)
@@ -162,8 +166,8 @@ def plan():
                               no_hand_bg=kit.background(no_hand, hair_zone))
     hair = {name: kit.hair_masks(hair_src, zone, HAIR_TOP, UNDERLAY, stand_in, forced) for name, zone in zones.items()}
     in_hair = np.logical_or.reduce([inside for inside, _ in hair.values()])
-    for a in arms.values():   # the pose layer leaves out the hair layers' pixels that the pose did not change
-        a["shown"] = (a["shown"] & ~(in_hair & ~a.pop("moved") & ~a["down"])) | a.pop("up")
+    for a in arms.values():   # where the outlines cross the drawing (a shoulder), the pose fades out over the base
+        a["shown"] = kit.faded_out(a["shown"], FADE_OUT, (src[..., 3] > 0) & ~in_hair & ~a["bg"] & ~a["hair"])
     faces = {}
     for part in PATCHES:
         own = kit.feather(PATCHES[part], SIZE)
@@ -187,8 +191,8 @@ def render(p, up):
             layers["cuff"] = kit.layer(cut, up.mask(a["cuff"]))
             no_hand = up.cut(up.rgb(WAVE_NO_HAND, a["no_hand_warp"]), a["no_hand_bg"])
             cut[hand] = no_hand[hand]
-        arms[side] = (cut, up.mask(a["area"]), up.mask(a["shown"]))
-        uncovered = up.outside(a["pose"], a["shown"])
+        arms[side] = (cut, up.mask(a["down"]), up.soft(a["shown"]))
+        uncovered = up.outside(a["pose"], a["shown"] > 0)
         if uncovered:
             print(f"warning: {uncovered} px of {side} lie outside {a['pose']}'s x2 crop")
     base = src.copy()
@@ -198,14 +202,32 @@ def render(p, up):
         inside, band = up.mask(inside), up.mask(inside | band)
         layers[name] = kit.hair_fill(hair_src, inside, band & ~inside)
         base[inside & ~hanging] = 0
-    for side, (cut, area, shown) in arms.items():
-        layers[f"{side}_down"] = kit.layer(base, area)
-        layers[f"{side}_{ARMS[side]['pose'].split('_')[1]}"] = kit.layer(cut, shown)
-        base[area] = 0
+    for side, (cut, down, shown) in arms.items():
+        layers[f"{side}_down"] = kit.layer(base, down)
+        layers[f"{side}_{ARMS[side]['pose'].split('_')[1]}"] = kit.weighted(cut, shown)
+        base[down] = 0
     layers["base"] = base
+    adopt_strays(layers)
     for name, (part, warp) in p["faces"].items():
         layers[name] = kit.patch(up.rgb(name, warp), src, up.soft(p["masks"][part]), part in TONE_MATCHED)
     return src, layers
+
+
+def adopt_strays(layers):
+    """Anything left floating once an arm is raised (the faint shadow the art draws by a hanging hand) belongs to
+    that hanging arm: it moves into its down layer, so it shows only while the arm hangs."""
+    for side, arm in ARMS.items():
+        other = next(s for s in ARMS if s != side)
+        raised = f"{side}_{arm['pose'].split('_')[1]}"
+        names = ["hair_l", "hair_r", "base", f"{other}_down", raised] + (["hand", "cuff"] if "hand" in layers else [])
+        stray = kit.detached(kit.stacked([layers[n] for n in names])[..., 3], STRAY)
+        down = layers[f"{side}_down"]
+        for name in ("hair_l", "hair_r", "base"):
+            own = stray & (layers[name][..., 3] > 0)
+            down[own & (down[..., 3] == 0)] = layers[name][own & (down[..., 3] == 0)]
+            layers[name][own] = 0
+        if stray.sum():
+            print(f"{side}: {int(stray.sum())} px left floating when raised, moved to {side}_down")
 
 
 def main():
