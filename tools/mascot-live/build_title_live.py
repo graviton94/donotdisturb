@@ -168,10 +168,12 @@ def feather(ellipses):
 
 
 def part_mask(part):
-    """The part's feathered area, minus where another part's area reaches: there the base shows in every frame,
-    so no patch carries a stale piece of another part (the wide mouth's art has open eyes, and so on)."""
-    others = [feather(e) for p, e in PATCHES.items() if p != part]
-    return feather(PATCHES[part]) * (1 - np.maximum.reduce(others)) if others else feather(PATCHES[part])
+    """The part's feathered area, minus where a part listed before it reaches: there that part's patch shows the
+    whole overlap in every frame, so no patch carries a stale piece of another part (the wide mouth's art has open
+    eyes, and so on) and no stale piece of the edit base is left showing between two patches."""
+    parts = list(PATCHES)
+    before = [feather(PATCHES[p]) for p in parts[:parts.index(part)]]
+    return feather(PATCHES[part]) * (1 - np.maximum.reduce(before)) if before else feather(PATCHES[part])
 
 
 def tone_matched(variant, under, mask):
