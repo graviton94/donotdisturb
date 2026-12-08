@@ -1170,3 +1170,16 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 ```
 
 실제 지급이 있었던 `swipe()`에는 `prestigeCarryPaidP`·`prestigeCarryPaidPShort`가 추가된다. `walletPaid`에는 합산하고, 스와이프 원금 `earned`는 기존 의미를 유지한다.
+
+## 초기화 직후 동기화 안내
+
+본편에서 파일을 받는 공장 초기화 직후 **기존 이력이 있는 동기화가 새로 가능해지고 지급량이 양수**이면, `reset()` 응답에 `syncOffer`가 나타난다. `gb`·`gbShort`는 현재 패스를 포함한 사용 가능 GB를 문자열로 제공한다. 초기화 완료 화면에서 기존 동기화 확인 화면으로 가는 선택에만 사용한다.
+
+```json
+{
+  "ok":true,
+  "syncOffer":{"gb":"3200","gbShort":"3.2K"}
+}
+```
+
+실제 동기화와 정산은 플레이어 확인 후 기존 `sync()`에서 수행한다. 초기화가 실패하거나 동기화 조건이 그대로 잠겨 있거나, 이미 동기화가 가능했던 경우에는 객체를 생략한다. 일반 `snapshot()`에는 이 일회성 안내가 없다. `panel().canSync`와 `state.prestigePayout.gb`는 기존 상시 조회에 쓴다.

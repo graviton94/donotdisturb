@@ -1,0 +1,1 @@
+schema=9;days=168;seeds=[1, 4];profiles=[Free, Ads, Pass, Spend30, Spend100];sessions=4;minutes=15;input=Best;deck=Synergy;tuning=;rules=lateProgressionPilot=true,lateChainGoalMoves=24,prestigeCarryPilot=true;player=roi;reset=threshold;syncAfterReset=true;preset=v3

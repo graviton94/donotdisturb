@@ -208,7 +208,7 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
     require(seedIds.size == seeds && seedIds.distinct().size == seeds && seedIds.all { it > 0 })
     out.mkdirs()
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
-    val parameters = "schema=8;days=$days;seeds=$seedIds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"}" +
+    val parameters = "schema=9;days=$days;seeds=$seedIds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"};syncAfterReset=$syncAfterReset" +
         if (simLiveRules) ";preset=v3" else ""
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")

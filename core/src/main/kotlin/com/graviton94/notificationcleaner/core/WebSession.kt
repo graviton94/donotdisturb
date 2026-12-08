@@ -1402,6 +1402,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     }
                 })
             if (changed && home == null) {
+                if (prestige == "reset" && paidPrestige) {
+                    val gb = engine.repeatSyncOfferAfterReset(before, state, now)
+                    if (gb.signum() > 0) putJsonObject("syncOffer") { amount("gb", gb) }
+                }
                 val earned = (state.runEarned - before.runEarned).max(BigInteger.ZERO)
                 if (prestige == null && (earned.signum() > 0 || quote.signum() > 0)) {
                     val lost = (quote - earned).max(BigInteger.ZERO)

@@ -935,6 +935,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun cloudGbNow(s: GameState, now: Long = s.lastActiveSwipeAt): Long = cloudGbExact(s, now).legacyPrestige()
 
+    /** Spendable GB for a repeat sync newly opened by a paid factory reset in the same cycle. */
+    internal fun repeatSyncOfferAfterReset(before: GameState, after: GameState, now: Long): BigInteger {
+        if (!repeatSync(after) || before.backup.cloud.syncs != after.backup.cloud.syncs ||
+            after.backup.resets <= before.backup.resets || canSync(before, now)) return ZERO
+        return applyPrestigePass(after, now, cloudGbExact(after, now))
+    }
+
     /**
      * 클라우드 동기화 (2nd prestige): the run and the whole backup layer (files, shop, resets, best run) restart;
      * GB, the cloud shop and app unlocks (best level) stay. [canSync] controls entry.

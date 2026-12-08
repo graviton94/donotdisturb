@@ -20,6 +20,39 @@ class InfiniteGrowthTest {
     private fun veteran() = GrowthProgress.begin(engine.newGame(1, 12), 1)
         .copy(earnRate = BigInteger.valueOf(1_000))
 
+    @Test fun paidFactoryResetOffersNewlyOpenedSyncWithoutTakingIt() {
+        val rules = RuleSet.live()
+        val live = Engine(rules)
+        val activeMs = 7_200_000L
+        val base = live.newGame(now, 12, Backup(resets = rules.syncMinResets - 1,
+            lifetime = 500, cloud = Cloud(gb = 75, syncs = 4))).copy(level = 126,
+            runEarned = rules.levelCeil(126, 0), prestigeRhythm = PrestigeRhythm(activeMs = activeMs,
+                latestRun = PrestigeRun(125, TEN, activeMs, BigInteger.ZERO), cycleStartedAt = now - 7 * DAY_MS))
+        val s = Shop(live).buySpeedPass(base, now, SpeedPass.Ultra)
+        fun json(value: String) = Json.parseToJsonElement(value).jsonObject
+
+        val session = WebSession(live, s, now)
+        val reset = json(session.reset(now))
+        assertEquals("true", reset.getValue("ok").jsonPrimitive.content)
+        val offer = reset.getValue("syncOffer").jsonObject
+        assertEquals(rules.syncMinResets, session.state.backup.resets)
+        assertEquals(4, session.state.backup.cloud.syncs)
+        assertEquals(s.backup.cloud.gbExact, session.state.backup.cloud.gbExact)
+        assertNull(json(session.snapshot(now))["syncOffer"])
+        val confirmed = json(session.sync(now))
+        assertEquals("true", confirmed.getValue("ok").jsonPrimitive.content)
+        assertEquals(offer.getValue("gb"), confirmed.getValue("prestigeReceipt").jsonObject.getValue("paid"))
+        assertEquals(offer.getValue("gbShort"), confirmed.getValue("prestigeReceipt").jsonObject.getValue("paidShort"))
+        assertEquals(5, session.state.backup.cloud.syncs)
+        assertEquals(0, session.state.backup.resets)
+        assertEquals("false", json(session.sync(now))["ok"]!!.jsonPrimitive.content)
+
+        val blocked = s.copy(prestigeRhythm = s.prestigeRhythm.copy(cycleStartedAt = now))
+        assertNull(json(WebSession(live, blocked, now).reset(now))["syncOffer"])
+        val tooFewResets = s.copy(backup = s.backup.copy(resets = rules.syncMinResets - 2))
+        assertNull(json(WebSession(live, tooFewResets, now).reset(now))["syncOffer"])
+    }
+
     @Test fun prestigePreviewMatchesSpendablePayoutWithBoostPassAndExpiry() {
         val rules = engine.rules
         val base = veteran().copy(level = rules.syncLevel, runEarned = rules.levelP(rules.syncLevel),

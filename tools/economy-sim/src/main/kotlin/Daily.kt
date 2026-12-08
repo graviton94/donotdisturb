@@ -125,6 +125,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
     return r
 }
 internal val simTuningJson = System.getenv("SIM_LIVE_TUNING").orEmpty()
+internal val syncAfterReset = System.getenv("SIM_SYNC_AFTER_RESET") == "1"
 /** The screen team will wire the new claim button. Model that version as an explicit comparison. */
 internal val claimBookRewards = System.getenv("SIM_BOOK_CLAIMS") == "on"
 internal val derivativeReset = System.getenv("SIM_RESET_POLICY") == "derivative"
@@ -306,6 +307,24 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
     val inputRandom = kotlin.random.Random(seed xor 0x52554c4542L)
     fun dayOf(ms: Long) = (ms - START) / DAY.toDouble()
     fun note(label: String) { tl.unlocks += Triple(tl.activeMin, dayOf(t), label) }
+    fun syncCurrent(gain: Double, gb: Long) {
+        if (traceResets && seed == traceSeed) println("  동기화 d${"%.1f".format(dayOf(t))} Lv${s.level} +$gb GB 평생 ${s.backup.cloud.lifetime + gb} 이번 주기 파일 ${s.backup.lifetime}")
+        tl.lastSyncLevel = s.level
+        val synced = checkNotNull(if (screenOnly) meta.sync(s, t) else engine.sync(s, t))
+        audit?.prestige("sync", s, synced, t, gain, stallSessions, sinceReset)
+        s = audit?.startNextRun("sync", s, synced) ?: synced
+        tl.syncDays += dayOf(t)
+        everSyncs++
+        CloudItem.entries.filter { it.minSyncs == everSyncs && engine.cloudVisible(it) }.forEach { note("클라우드 ${it.label}") }
+        val stocked = spendBackup(spendCloud(s))
+        audit?.shopSpend(s, stocked)
+        s = refreshDeck(stocked)
+        stallSessions = 0
+        sinceReset = 0
+        bestResetSlope = 0.0
+        resetClock = tl.activeMin
+        heldResetThisRun = false
+    }
     val gameApps = if (engine.rules.gameExpansion) Catalog.forRules(engine.rules).filter { it.gameExpansion } else emptyList()
     val gameUnlocks = mutableSetOf<String>()
     var evaluatedGameLevel = 0
@@ -557,22 +576,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             if (resets && gb > 0 && syncChoice) {
                 if (scripted == null && audit?.deferPrestige(PrestigeChoice.Sync, engine, s, t) == true) continue
                 if (nearLastApp) audit?.latePrestigeChoice("sync", s, dayOf(t), tl.activeMin)
-                if (traceResets && seed == traceSeed) println("  동기화 d${"%.1f".format(dayOf(t))} Lv${s.level} +$gb GB 평생 ${s.backup.cloud.lifetime + gb} 이번 주기 파일 ${s.backup.lifetime}")
-                tl.lastSyncLevel = s.level
-                val synced = (if (screenOnly) meta.sync(s, t) else engine.sync(s, t))!!
-                audit?.prestige("sync", s, synced, t, gain, stallSessions, sinceReset)
-                s = audit?.startNextRun("sync", s, synced) ?: synced
-                tl.syncDays += dayOf(t)
-                everSyncs++
-                CloudItem.entries.filter { it.minSyncs == everSyncs && engine.cloudVisible(it) }.forEach { note("클라우드 ${it.label}") }
-                val stocked = spendBackup(spendCloud(s))
-                audit?.shopSpend(s, stocked)
-                s = refreshDeck(stocked)
-                stallSessions = 0
-                sinceReset = 0
-                bestResetSlope = 0.0
-                resetClock = tl.activeMin
-                heldResetThisRun = false
+                syncCurrent(gain, gb)
                 continue
             }
             if (scripted == PrestigeChoice.Sync) {
@@ -595,6 +599,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 if (traceResets && seed == traceSeed) println("  초기화 d${"%.1f".format(dayOf(t))} Lv${s.level} P${s.runEarned.toString().length}자리 +$offer 파일 평생 ${s.backup.lifetime + offer} 가치Lv${s.backup.lv(com.graviton94.notificationcleaner.core.BackupItem.Value)} 유효초기화 ${s.backup.resets} 덱 ${s.active.size} 최고티어 ${s.appLevels.keys.maxOf { com.graviton94.notificationcleaner.core.Catalog.app(it).tier }} 정체 $stallSessions")
                 tl.lastResetLevel = s.level
                 s = shop.useTicket(s, CreditItem.BackupBoost, t)?.also { audit?.ticketUsed(CreditItem.BackupBoost) } ?: if (payer.monthlyData > 0) shop.buyItem(s, CreditItem.BackupBoost, t) ?: s else s
+                val beforeReset = s
                 val reset = (if (screenOnly) meta.reset(s, t) else engine.factoryReset(s, t))!!
                 audit?.prestige("reset", s, reset, t, gain, stallSessions, sinceReset)
                 s = audit?.startNextRun("reset", s, reset) ?: reset
@@ -606,6 +611,15 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     .forEach { note("백업 ${it.label}") }
                 if (s.backup.cloud.syncs == 0 && s.backup.resets == engine.rules.secondEventSlotResets) {
                     note("백업 두 번째 이벤트 슬롯 +1")
+                }
+                // Test the player choosing the newly available action before buying upgrades for another run.
+                if (syncAfterReset && screenOnly && scripted == null && tl.lastAppDay != null &&
+                    engine.repeatSyncOfferAfterReset(beforeReset, s, t).signum() > 0 &&
+                    audit?.deferPrestige(PrestigeChoice.Sync, engine, s, t) != true) {
+                    stallSessions = 0
+                    sinceReset = 0
+                    syncCurrent(1.0, engine.cloudGbNow(s, t))
+                    continue
                 }
                 val stocked = spendBackup(spendCloud(s))
                 audit?.shopSpend(s, stocked)
