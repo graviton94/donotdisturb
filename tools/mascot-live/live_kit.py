@@ -216,21 +216,29 @@ def mirrored(rgb, inside, band, skip=4):
     return np.where(ok[:, None], rgb[s[:, 0], s[:, 1]], rgb[q[:, 0], q[:, 1]])
 
 
-def outlined(src, seed, grow=11):
-    """The region the dark outline closes around seed, grown over the outline. Returns it and the bare inside."""
+def outlined(src, seed, grow=11, clip=True):
+    """The region the dark outline closes around seed, grown over the outline (and kept to the figure, if clip).
+    Returns it and the bare inside."""
     lum = src[..., :3].astype(int).mean(2)
     dark = cv2.dilate(((lum < 110) & (src[..., 3] > 0)).astype(np.uint8), np.ones((2, 2), np.uint8))
     fill = (1 - dark) * 255
     cv2.floodFill(fill, None, seed, 128)
     inside = (fill == 128).astype(np.uint8)
     near = cv2.dilate(inside, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (grow, grow))) > 0
-    return near & (src[..., 3] > 0), inside > 0
+    return (near & (src[..., 3] > 0) if clip else near), inside > 0
 
 
-def hand_mask(src, seed, wrist_y):
-    """Palm and fingers of a raised hand, and below wrist_y only the bare wrist in the cuff's opening (the cuff, laid
-    over it, hides its edge however the hand turns). Returns the hand and that bare inside."""
-    hand, inside = outlined(src, seed)
+def hand_mask(src, seed, wrist_y, grow=11):
+    """Palm and fingers of a raised hand with their outline, and below wrist_y only the bare wrist in the cuff's
+    opening (the cuff, laid over it, hides its edge however the hand turns). Returns the hand and that bare inside.
+    The outline is taken up to `grow` px out but only as far as it is line (darker than the hair, or soft), plus a
+    px of rim: short of it a ghost of the line stays behind when the hand turns, past it the hand carries a halo of
+    the hair beside it."""
+    reach, inside = outlined(src, seed, grow, clip=False)
+    line = reach & ((src[..., :3].astype(int).mean(2) < 200) | (src[..., 3] < 255))
+    n, lab = cv2.connectedComponents(line.astype(np.uint8), connectivity=8)
+    hand = np.isin(lab, np.unique(lab[inside])) & (lab > 0) | inside
+    hand = cv2.dilate(hand.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
     hand[wrist_y:] &= inside[wrist_y:]
     return hand, inside
 
@@ -241,6 +249,39 @@ def cuff_mask(src, box, wrist):
     x0, y0, x1, y1 = box
     cuff[y0:y1, x0:x1] = True
     return cuff & ~wrist & (src[..., 3] > 0)
+
+
+def line_rim(cut, width, paper=200, ink=60):
+    """A cut-out part whose outer `width` px are its outline's soft rim, as line only: each rim pixel becomes the
+    outline's ink at the share of ink it holds (by how dark it is between `paper` and `ink`), so what the art had
+    beside the line (hair, a white gap) does not ride along as a halo when the part moves."""
+    alpha = cut[..., 3] > 0
+    dist = cv2.distanceTransform(alpha.astype(np.uint8), cv2.DIST_L2, 5)
+    rim = alpha & (dist <= width)
+    lum = cut[..., :3].astype(np.float32).mean(2)
+    line = alpha & (lum < ink + 20)
+    colour = np.median(cut[line, :3], axis=0) if line.any() else np.zeros(3)
+    out = cut.copy()
+    out[rim, :3] = colour.astype(np.uint8)
+    out[rim, 3] = (np.clip((paper - lum[rim]) / (paper - ink), 0, 1) * cut[rim, 3]).round().astype(np.uint8)
+    return out
+
+
+def cuff_front(part, rim, opening, grow=5):
+    """The front of a sleeve's cuff in a part drawn with its opening empty: the band its outline closes around the
+    rim pixel (with the cells on it), minus the opening around the opening pixel and the back rim beyond it, so a
+    wrist set into the opening shows above the front and in front of the back."""
+    band = outlined(part, rim, grow)[0].astype(np.uint8)
+    outside = np.pad(1 - band, 1, constant_values=1)
+    cv2.floodFill(outside, None, (0, 0), 0)
+    band = (band | outside[1:-1, 1:-1]) > 0                      # with the cells it closes round
+    hole = outlined(part, opening, 1)[1]
+    ys, xs = np.nonzero(hole)
+    back = np.zeros_like(band)
+    for x in np.unique(xs):                                       # above the opening's middle, column by column
+        col = ys[xs == x]
+        back[:(col.min() + col.max()) // 2, x] = True
+    return band & ~hole & ~back
 
 
 def behind(src, mask):
@@ -362,6 +403,53 @@ def _aligned_on(variant, base, roi, mask, motion):
     return moved, warp
 
 
+def keyed(rgb):
+    """A part drawn on key green (#00FF00), as RGBA: alpha by the distance from that green, not by green over red
+    and blue, so a green cuff cell (#34C759, 117 away) stays solid; the green spill taken off the soft fringe."""
+    rgb = rgb.astype(np.float32)
+    a = np.clip((np.linalg.norm(rgb - (0, 255, 0), axis=2) - 40) / 50, 0, 1)
+    out = rgb.copy()
+    # the spill: the soft fringe, and the line's own rim, which the key green tints (a dark line on green is dark
+    # green, solid by its distance); a green cell well inside the drawing keeps its colour
+    fringe = cv2.dilate((a < 1).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    out[..., 1] = np.where(fringe, np.minimum(rgb[..., 1], rgb[..., [0, 2]].max(2) + 20), rgb[..., 1])
+    return np.dstack([out, a * 255])
+
+
+def plate(src: Path, name, size):
+    """parts/<name> keyed, at size (RGBA, float). A plate is only shown where the edit base hides it (the hair
+    behind the body, what is behind a raised hand), never instead of a drawn line of the base."""
+    path = next((src / "parts").glob(name + ".*"))
+    keyed_ = keyed(np.asarray(Image.open(path).convert("RGB")))
+    return cv2.resize(keyed_, size, interpolation=cv2.INTER_AREA)
+
+
+def warped(arr, warp, k=1):
+    """arr moved by a warp (2x3, for WARP_INVERSE_MAP) found at 1/k of its size."""
+    warp = np.float32(warp).copy()
+    warp[:, 2] *= k
+    return cv2.warpAffine(arr, warp, arr.shape[1::-1], flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP).clip(0, 255)
+
+
+def ring(mask, width):
+    """The band of `width` px around mask, outside it."""
+    m = mask.astype(np.uint8)
+    return (cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * width + 1,) * 2)) > 0) & ~mask
+
+
+def plate_warp(part, art, use):
+    """The warp (2x3, for WARP_INVERSE_MAP) that lays a plate on art. A part sheet is a redraw of the same canvas
+    and lands within a few px, a little scaled; it is matched as an affine on blurred grey where the plate is solid
+    and `use` (what both show) holds."""
+    gray = lambda a: cv2.GaussianBlur(cv2.cvtColor(a[..., :3].clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY),
+                                      (0, 0), 1).astype(np.float32)
+    mask = cv2.erode(((part[..., 3] > 250) & use).astype(np.uint8), np.ones((9, 9), np.uint8))
+    warp = np.eye(2, 3, dtype=np.float32)
+    criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6)
+    _, warp = cv2.findTransformECC(gray(art), gray(part), warp, cv2.MOTION_AFFINE, criteria, mask, 3)
+    return warp
+
+
 def proof(layers, src):
     """Mean and 99th percentile of |stack - src| on premultiplied colour: the stack at rest must be the still."""
     pre = lambda a: a[..., :3].astype(np.int16) * a[..., 3:].astype(np.int16) // 255
@@ -412,6 +500,10 @@ class Upscaled:
                 r[-self.feather:] = np.minimum(r[-self.feather:], f[::-1])
             return r
         return ramp(y1 - y0, y0 == 0, y1 == self.big[1])[:, None] * ramp(x1 - x0, x0 == 0, x1 == self.big[0])[None]
+
+    def plate(self, name, warp):
+        """plate() at this size, laid on the base by a warp found at the cut size."""
+        return warped(plate(self.src, name, self.big), warp, self.k)
 
     def outside(self, name, mask):
         """Pixels of mask (cut size) that the x2 crop of name does not reach, feather included: they render from
