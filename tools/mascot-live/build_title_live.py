@@ -41,9 +41,10 @@ WRIST_Y = 372                   # the hand layer stops here, hidden by the cuff
 CUFF = (205, 345, 320, 425)     # box around the cuff: its pixels, minus the wrist in its opening, go on top
 # each variant is taken from these ellipses only, feathered at the rim, so drift elsewhere in it is dropped
 PATCHES = {
-    "mouth": [(385, 205, 500, 295)],
-    "eye": [(336, 146, 442, 242), (438, 136, 534, 233)],   # each eye on its own: the bangs between them stay
+    "mouth": [(393, 212, 497, 293)],
+    "eye": [(336, 146, 438, 236), (440, 136, 534, 230)],   # each eye on its own: the bangs between them stay
 }
+TONE_MATCHED = {"mouth"}   # parts whose area rim is plain skin (an eye's rim crosses hair, so its mean means nothing)
 EDIT_BASE_SHOWS = {"mouth": "mouth_wide"}   # what the edit base itself has, as a variant name
 REST = {"mouth": "mouth_small"}             # what the still and base show
 
@@ -166,10 +167,26 @@ def feather(ellipses):
     return cv2.GaussianBlur(np.asarray(m, np.float32), (0, 0), 5) / 255
 
 
-def patch(variant, src, ellipses):
-    """The variant inside the feathered ellipses, on the figure's own alpha."""
+def part_mask(part):
+    """The part's feathered area, minus where another part's area reaches: there the base shows in every frame,
+    so no patch carries a stale piece of another part (the wide mouth's art has open eyes, and so on)."""
+    others = [feather(e) for p, e in PATCHES.items() if p != part]
+    return feather(PATCHES[part]) * (1 - np.maximum.reduce(others)) if others else feather(PATCHES[part])
+
+
+def tone_matched(variant, under, mask):
+    """The variant shifted by its mean colour difference to `under` along the soft rim of mask, so a redraw that
+    came back a shade lighter or darker does not show as a patch."""
+    rim = (mask > .05) & (mask < .95)
+    return np.clip(variant + (under[rim] - variant[rim]).mean(0), 0, 255)
+
+
+def patch(variant, src, part):
+    """The variant inside the part's area, on the figure's own alpha."""
+    if part in TONE_MATCHED:
+        variant = tone_matched(variant, src[..., :3].astype(np.float32), part_mask(part))
     out = np.zeros_like(src)
-    out[..., 3] = (feather(ellipses) * src[..., 3]).round().astype(np.uint8)
+    out[..., 3] = (part_mask(part) * src[..., 3]).round().astype(np.uint8)
     shown = out[..., 3] > 0
     out[shown, :3] = variant[shown].round().astype(np.uint8)
     return out
@@ -186,8 +203,11 @@ def load_variant(name):
 def main():
     art = load_rgb("edit-base")
     for part, name in REST.items():
-        m = feather(PATCHES[part])[..., None]
-        art = art * (1 - m) + load_rgb(name) * m
+        m = part_mask(part)
+        rest = load_rgb(name)
+        if part in TONE_MATCHED:
+            rest = tone_matched(rest, art, m)
+        art = art * (1 - m[..., None]) + rest * m[..., None]
     src = cut_out(art)
     alpha = src[..., 3]
     save(src, STILL)
@@ -210,10 +230,10 @@ def main():
     plate = cut_out(load_rgb("no_hand")) if any(SRC.glob("no_hand.*")) else behind(base, hand)
     base[hand] = plate[hand]
     save(base, OUT / "base.webp")
-    for part, ellipses in PATCHES.items():
+    for part in PATCHES:
         names = set(variants(part)) | ({EDIT_BASE_SHOWS[part]} if part in EDIT_BASE_SHOWS else set())
         for name in sorted(names - {REST.get(part)}):
-            save(patch(load_variant(name), src, ellipses), OUT / f"{name}.webp")
+            save(patch(load_variant(name), src, part), OUT / f"{name}.webp")
         for old in OUT.glob(f"{part}_*.webp"):   # the rest face, or a variant no longer at the source
             if old.stem not in names or old.stem == REST.get(part):
                 old.unlink()

@@ -108,7 +108,7 @@
 .lock-live .ll-hand{transform-origin:36.81% 25.83%;animation:ll-wave 5.4s ease-in-out .6s infinite}
 .lock-live .ll-m,.lock-live .ll-e{visibility:hidden}
 .lock-live[data-mouth=closed] .ll-m-closed,.lock-live[data-mouth=wide] .ll-m-wide,.lock-live[data-mouth=o] .ll-m-o,
-.lock-live[data-eye=shut] .ll-e-shut,.lock-live[data-eye=smile] .ll-e-smile{visibility:visible}
+.lock-live[data-eye=half] .ll-e-half,.lock-live[data-eye=shut] .ll-e-shut,.lock-live[data-eye=smile] .ll-e-smile{visibility:visible}
 .lock-live.paused,.lock-live.paused *{animation-play-state:paused}
 @keyframes ll-sway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
 @keyframes ll-breath{0%,100%{transform:none}45%{transform:scale(1.006,1.016)}}
@@ -5853,20 +5853,26 @@ const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.we
 const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/title_v2.webp';
 // the default title Miru also has a live version cut from the same art (tools/mascot-live/build_title_live.py):
 // back to front, the stack at rest is the still; the face patches lie over base, which has the small mouth and open eyes
-const LIVE_DIR = 'img/ui/mascot-live/title-v2/', LIVE_MOUTHS = ['closed', 'wide', 'o'], LIVE_EYES = ['shut'];
+const LIVE_DIR = 'img/ui/mascot-live/title-v2/', LIVE_MOUTHS = ['closed', 'wide', 'o'], LIVE_EYES = ['half', 'shut', 'smile'];
 const LIVE_LAYERS = [['ll-shadow', 'shadow'], ['ll-hl', 'hair_l'], ['ll-hr', 'hair_r'], ['ll-base', 'base'],
   ...LIVE_MOUTHS.map(m => [`ll-m ll-m-${m}`, `mouth_${m}`]), ...LIVE_EYES.map(e => [`ll-e ll-e-${e}`, `eye_${e}`]),
   ['ll-hand', 'hand'], ['ll-cuff', 'cuff']];
 const LIVE_TALK = ['small', ...LIVE_MOUTHS];
 // Face: now and then a chatter burst of 5-8 mouth shapes, resting on the small or closed smile (sometimes a wide
-// laugh, with smiling eyes when that frame exists), and a blink every 2.4-6 s, one in five doubled. Returns run(on).
+// laugh, with smiling eyes when that frame exists), and a blink (half, shut, half) every 2.4-6 s, one in five
+// doubled. Returns run(on).
 function liveFace(live) {
   const timers = new Set(), rand = (lo, hi) => lo + Math.random() * (hi - lo);
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
   const set = (part, v) => { live.dataset[part] = v; };
   const blink = again => {
-    if (live.dataset.eye === 'open') { set('eye', 'shut'); later(() => set('eye', 'open'), 120); }
-    later(() => blink(!again && Math.random() < .2), again ? 280 : rand(2400, 6000));
+    if (live.dataset.eye === 'open') {
+      set('eye', 'half');
+      later(() => set('eye', 'shut'), 55);
+      later(() => set('eye', 'half'), 140);
+      later(() => set('eye', 'open'), 195);
+    }
+    later(() => blink(!again && Math.random() < .2), again ? 330 : rand(2400, 6000));
   };
   const chatter = () => {
     let left = 5 + Math.floor(rand(0, 4)), last = live.dataset.mouth;
