@@ -1136,3 +1136,27 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 ```
 
 화면의 “받을 양” 표시에서 `prestigePayout.files`·`gb`와 대응하는 짧은 표기를 읽는다. 예전 클라이언트에서는 기존 기본 견적을 쓸 수 있다. 기존 `backupFilesNowExact`, `gbNowExact`, `panel().prestige.filesNow`·`gbNow`와 활성화 조건은 그대로다. 새 금액은 누적 GB 기록이나 정산 조건에 쓰지 않는다.
+
+## 후기 성장 통합 후보
+
+`RuleSet.lateProgressionPilot`을 켠 본편에 한한다. 기존 `lateChainGoal`에 `targetLevel`을 추가한다. 이 값은 목표 앱의 실제 해금 레벨이다. `appUnlockLevel`은 기존 의미를 유지하며 `nextLevel`은 현재 판의 다음 레벨이다. 이 모드의 `quotedP`·`remainingP`는 `targetLevel`까지의 값을 표시한다. 8·16·24회 때도 기존 `lateChainPaidP`와 레벨업 비트로 지급을 통지한다.
+
+마지막 앱 구매 이후에는 새 목표 카운터 대신 `swipe()`에 실제 추가 지급이 있을 때 `frontierChainPaidP`·`frontierChainPaidPShort`를 내보낸다. `walletPaid`에는 이 금액이 포함되고 `earned`는 기존 스와이프 지급을 나타낸다.
+
+```json
+{
+  "lateChainGoal": {
+    "app": "photo",
+    "targetLevel": 108,
+    "appUnlockLevel": 108,
+    "nextLevel": 103,
+    "qualifyingMoves": 7,
+    "requiredMoves": 24,
+    "requiredPhysicalBursts": 3
+  }
+}
+```
+
+```json
+{"earned":"3000","frontierChainPaidP":"4500","frontierChainPaidPShort":"4.5K","walletPaid":"7500"}
+```

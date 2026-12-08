@@ -324,7 +324,8 @@ fun main(args: Array<String>) {
     if (args.firstOrNull() == "long-growth") return longGrowth(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
         profilesFor(args.getOrNull(4)), args.getOrNull(5)?.toInt() ?: 4, args.getOrNull(6)?.toInt() ?: 15,
         args.getOrNull(7)?.let(InputPolicy::valueOf) ?: InputPolicy.Best,
-        args.getOrNull(8)?.let(DeckPolicy::valueOf) ?: DeckPolicy.Synergy)
+        args.getOrNull(8)?.let(DeckPolicy::valueOf) ?: DeckPolicy.Synergy,
+        args.getOrNull(9)?.split(',')?.map(String::toInt) ?: (1..args[3].toInt()).toList())
     if (args.firstOrNull() == "live-ops") {
         val seeds = args.getOrNull(4)?.split(',')?.map(String::toInt) ?: (1..args[2].toInt()).toList()
         return liveOperationsAudit(java.io.File(args[1]), seeds, args.getOrNull(3)?.toInt() ?: 84)

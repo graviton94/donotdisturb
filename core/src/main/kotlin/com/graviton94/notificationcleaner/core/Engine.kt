@@ -270,8 +270,9 @@ data class SwipeOutcome(
     /** Sum of Mega bonuses before whole-swipe modifiers and the level cap. */
     val megaBonusOffered: BigInteger = ZERO,
     val lateChainPaid: BigInteger = ZERO,
+    val frontierChainPaid: BigInteger = ZERO,
 ) {
-    val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid
+    val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid
 }
 
 /** SplitMix64. The whole state of the generator is one Long kept in GameState. */
@@ -1448,7 +1449,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     val growthActive = GrowthProgress.active(s, now, rules)
                     var bonus = if (growthActive) IncomeRewards.amount(s, 2_000)
                         else rules.appPrice(Catalog.app("mega")) * BigInteger.TWO / BigInteger.valueOf(1_000)
-                    if (rules.megaBurstBonusPilot && growthActive) {
+                    if ((rules.megaBurstBonusPilot || rules.lateProgressionPilot) && growthActive) {
                         bonus = bonus.min(burstPaid * BigInteger.TWO / BigInteger.valueOf(5))
                     }
                     earned += bonus
@@ -1626,15 +1627,24 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             drillTaps = drillTaps,
         )
         var lateChainPaid = ZERO
-        if (rules.lateChainGoalMoves > 0 && !state.challengeBoard && removed != null &&
+        var frontierChainPaid = ZERO
+        if ((rules.lateChainGoalMoves > 0 || rules.lateProgressionPilot) && !state.challengeBoard && removed != null &&
             (removed.merges || removed.kind == RowKind.Spam) && physicalBursts >= LateChainGoals.requiredPhysicalBursts) {
-            val result = LateChainGoals.settle(this, s, next, room - earned)
-            next = result.state
-            lateChainPaid = result.paid
-            if (lateChainPaid.signum() > 0) {
-                if (rhythm.wallLevel == next.level && rhythm.wallReachedMs == 0L)
+            if (rules.lateChainGoalMoves > 0) {
+                val result = LateChainGoals.settle(this, s, next, room - earned)
+                next = result.state
+                lateChainPaid = result.paid
+            }
+            if (rules.lateProgressionPilot) {
+                val rank = bursts.maxOf { s.appLevels[valueApp(s, it)] ?: 1 }
+                val result = LateChainGoals.frontier(this, next, room - earned - lateChainPaid, rank)
+                next = result.state
+                frontierChainPaid = result.paid
+            }
+            if (next.level > level) {
+                if (rhythm.wallLevel in (level + 1)..next.level && rhythm.wallReachedMs == 0L)
                     next = next.copy(prestigeRhythm = rhythm.copy(wallReachedMs = rhythm.activeMs.coerceAtLeast(1)))
-                beats += Beat.LevelUp(next.level)
+                for (unlocked in level + 1..next.level) beats += Beat.LevelUp(unlocked)
             }
         }
         val settledRhythm = next.prestigeRhythm
@@ -1667,11 +1677,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
         }
         val recovery = if (RecoveryJobs.enabled(rules) && next.recoveryJob != null)
-            RecoveryJobs.settle(this, next, beats, fever, rateIncome.min(earned), room - earned - lateChainPaid) else null
+            RecoveryJobs.settle(this, next, beats, fever, rateIncome.min(earned), room - earned - lateChainPaid - frontierChainPaid) else null
         val paid = recovery?.paid ?: ZERO
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
-            (earned - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid)
+            (earned - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */

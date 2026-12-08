@@ -97,13 +97,15 @@ fun lateChainReplay(input: File, output: File, minutes: Int) {
     require(simLiveRules && screenOnly && minutes > 0)
     val save = SaveCodec.decode(input.readText())
     val rules = simRules().copy(megaBurstBonusPilot = true)
-    val fast = Engine(rules.copy(lateChainGoalMoves = 12))
+    val legacy = rules.copy(lateProgressionPilot = false)
+    val fast = Engine(legacy.copy(lateChainGoalMoves = 12))
     val goal = checkNotNull(LateChainGoals.current(fast, save))
     val arms = listOf(
-        RecoveryReplayArm("bounded", Engine(rules.copy(lateChainGoalMoves = 0)), save),
+        RecoveryReplayArm("bounded", Engine(legacy.copy(lateChainGoalMoves = 0)), save),
         RecoveryReplayArm("goal_12", fast, save),
-        RecoveryReplayArm("goal_24", Engine(rules.copy(lateChainGoalMoves = 24)), save),
-    )
+        RecoveryReplayArm("goal_24", Engine(legacy.copy(lateChainGoalMoves = 24)), save),
+    ) + if (rules.lateProgressionPilot)
+        listOf(RecoveryReplayArm("app_gates", Engine(rules.copy(lateChainGoalMoves = 24)), save)) else emptyList()
     runRecoveryReplay(arms, output, save.lastActiveSwipeAt, minutes, goal.app, kind = null)
 }
 

@@ -112,4 +112,44 @@ class LateChainGoalsTest {
         assertEquals(92, settled.state.level)
         assertNull(settled.state.lateChainGoal)
     }
+
+    @Test fun oneGateRetainsProgressAcrossIntermediateLevelUpsAndClearsAtUnlock() {
+        val pilot = Engine(rules.copy(lateProgressionPilot = true, lateChainGoalMoves = 6))
+        var state = record(102)
+        val initial = assertNotNull(LateChainGoals.current(pilot, state))
+        assertEquals("photo", initial.app)
+        assertEquals(108, initial.targetLevel)
+        val levels = mutableListOf<Int>()
+        repeat(6) { n ->
+            val board = chain(state)
+            val result = assertNotNull(pilot.swipe(board, board.rows[3].id, now + (n + 1) * 5_000L))
+            assertTrue(result.earned + result.lateChainPaid <= pilot.swipePayoutRoom(board))
+            levels += result.state.level
+            state = if (n == 2) SaveCodec.decode(SaveCodec.encode(result.state, checked = true)) else result.state
+            if (n < 5) assertEquals(n + 1, state.lateChainGoal?.qualifyingMoves)
+        }
+        assertEquals(listOf(102, 104, 104, 106, 106, 108), levels)
+        assertNull(state.lateChainGoal)
+        assertTrue(pilot.unlocked(state, initial.app))
+    }
+
+    @Test fun frontierPaysForARealRankStepWithoutInflatingOrdinaryRewardHistory() {
+        val pilot = Engine(rules.copy(lateProgressionPilot = true))
+        val finish = record(124).withAccount { it.copy(collectedApps = setOf("ai")) }
+        fun swipe(e: Engine, state: GameState, rank: Int): SwipeOutcome {
+            val board = chain(state.copy(appLevels = state.appLevels + ("memo" to rank)))
+            return assertNotNull(e.swipe(board, board.rows[3].id, now))
+        }
+        val rank9 = swipe(pilot, finish, 9)
+        val rank10 = swipe(pilot, finish, 10)
+        val plain = swipe(control, finish, 10)
+        assertTrue(rank9.frontierChainPaid > ZERO)
+        assertTrue(rank10.frontierChainPaid > rank9.frontierChainPaid)
+        assertEquals(plain.earned, rank10.earned)
+        assertEquals(plain.state.earnRate, rank10.state.earnRate)
+        assertEquals(plain.state.lastEarned, rank10.state.lastEarned)
+        assertEquals(plain.state.wallet + rank10.frontierChainPaid, rank10.state.wallet)
+        assertEquals(ZERO, swipe(pilot, record(124), 10).frontierChainPaid)
+        assertEquals(ZERO, swipe(pilot, finish.copy(challengeBoard = true), 10).frontierChainPaid)
+    }
 }
