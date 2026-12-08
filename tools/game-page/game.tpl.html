@@ -96,6 +96,18 @@
 .lock-scene .lock-entry{position:absolute;z-index:6;inset:auto 12px calc(var(--sb,0px) + 4px);display:grid;justify-items:center;gap:3px}
 .lock-scene:has(.lock-acct .opt) .lock-home,.lock-scene:has(.lock-foot:not(:empty)) .lock-home{display:none}
 .lock-scene:has(.lock-acct .opt) .lock-entry .note{display:none}
+/* live title Miru (tools/mascot-live): same box and float as the still; shows once every layer is decoded */
+.lock-live{aspect-ratio:1/2;filter:none;opacity:0;pointer-events:none;transition:opacity .35s}
+.lock-live.on{opacity:1}.lock-scene .lock-mascot.live-on{opacity:0;transition:opacity .35s}
+.lock-live i{position:absolute;inset:0;transform-origin:50% 100%;animation:ll-breath 3.8s ease-in-out infinite}
+.lock-live img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
+.lock-live .ll-hl,.lock-live .ll-hr,.lock-live .ll-base{filter:drop-shadow(0 .3em .5em #4a3a8a30)}
+.lock-live .ll-hl{transform-origin:50% 26.39%;animation:ll-hl 4.6s ease-in-out infinite}
+.lock-live .ll-hr{transform-origin:50% 26.39%;animation:ll-hr 4.1s ease-in-out -1.3s infinite}
+.lock-live.paused,.lock-live.paused *{animation-play-state:paused}
+@keyframes ll-breath{0%,100%{transform:none}45%{transform:scale(1.004,1.009)}}
+@keyframes ll-hl{0%,100%{transform:skewX(.9deg)}50%{transform:skewX(-1.4deg)}}
+@keyframes ll-hr{0%,100%{transform:skewX(-.8deg)}50%{transform:skewX(1.2deg)}}
 .lock-scene.lock-reduce :is(.lock-bg,.lock-moon,.lock-logo,.lock-badge,.lock-halo,.lock-mascot,.lock-sticker,.lock-tile,.lock-slide,.lock-knob),
 .lock-scene.lock-reduce .lock-bg::before,.lock-scene.lock-reduce .lock-bg::after,.lock-scene.lock-reduce .lock-halo::after,.lock-scene.lock-reduce .lock-slide::before{animation:none!important;transition:none!important}
 .lock-scene.lock-reduce .lock-twinkle{display:none}
@@ -5832,6 +5844,29 @@ const LOCK_TILES = [
 const LOCK_SLOTS = [[0, 0, -1.2], [26, 4, .8], [52, 3, -.6], [78, 8, .6]];
 const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.webp`;
 const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/f11_title.webp';   // full figure: the dialogue cut f11 fades out at the calves
+// the default title Miru also has a live version cut from that same still (tools/mascot-live/build_f11_live.py):
+// back to front, the stack at rest is the still pixel for pixel
+const LIVE_DIR = 'img/ui/mascot-live/f11/', LIVE_LAYERS = [['ll-hl', 'hair_l'], ['ll-hr', 'hair_r'], ['ll-base', 'base']];
+// still first, live after: the live stack only takes over once all its layers are decoded, and only for the
+// default look with motion allowed; it pauses when the title is not on screen.
+// Blinking waits for hand-drawn eye frames (docs/design/mascot/live/f11-blink-order.md)
+function mountLiveMiru(live, still) {
+  const layers = [...live.querySelectorAll('img')];
+  let ready = null, want = false;
+  const apply = () => {
+    const on = want && ready === true && !document.hidden;
+    live.classList.toggle('on', on); still.classList.toggle('live-on', on); live.classList.toggle('paused', !on);
+  };
+  return {
+    set(on) {
+      want = on;
+      if (on && !ready) ready = Promise.all(layers.map(img => { img.src = img.dataset.src; return img.decode(); }))
+        .then(() => { ready = true; apply(); }, () => { ready = false; });   // a layer that fails keeps the still
+      apply();
+    },
+    stop() { want = false; apply(); },
+  };
+}
 function titleDecor() {
   return LOCK_STICKERS.map(([id, pos, period, delay]) =>
     `<img class="lock-sticker" src="img/title/bubble-${id}.webp" alt="" style="${pos};--float-period:${period}s;animation-delay:${delay}s">`).join('')
@@ -5952,13 +5987,13 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
       <div class="lock-date">${date}</div>
       <div class="lock-notes"><div class="lock-badge">${$t('title_notification_badge')}</div></div>
       <div class="lock-halo"></div>
-      <img class="lock-mascot" alt="">
+      <img class="lock-mascot" alt=""><div class="lock-mascot lock-live" aria-hidden="true"><i>${LIVE_LAYERS.map(([c, f]) => `<img class="${c}" alt="" data-src="${LIVE_DIR}${f}.webp">`).join('')}</i></div>
       ${titleDecor()}
       <button id="${preview ? 'look-slide' : 'boot-go'}" class="lock-slide" ${preview ? 'disabled' : ''}>
         <span class="lock-knob" aria-hidden="true">${svg('M5 12h14m-6-6 6 6-6 6')}</span>${$t('title_slide_start')}</button><div class="lock-home"></div>
     </div>${preview ? '' : '<div class="lock-entry"><div id="boot-acct" class="lock-acct"></div><div id="boot-foot" class="lock-foot"></div></div>'}</div>`;
   const scene = host.firstElementChild, bg = scene.querySelector('.lock-bg'), image = bg.firstElementChild;
-  const mascot = scene.querySelector('.lock-mascot'), defaultCanvas = scene.querySelector('.lock-ambient');
+  const mascot = scene.querySelector('img.lock-mascot'), live = mountLiveMiru(scene.querySelector('.lock-live'), mascot), defaultCanvas = scene.querySelector('.lock-ambient');
   const stopNotes = mountLockNotes(scene.querySelector('.lock-notes'));
   const sparkles = mountLockSparkles(defaultCanvas);
   const fxCanvas = lockFx?.cv || document.createElement('canvas');
@@ -5975,6 +6010,7 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
     lockFx.setReduce(reduced);
     fxCanvas.dataset.motion = reduced ? 'still' : titleLow() ? 'lite' : 'full';
     if (!current) sparkles.refresh();
+    live.set(!reduced && mascot.getAttribute('src') === DEFAULT_TITLE_MIRU);
   }
   function resize() {
     lockFx.resize();
@@ -5996,6 +6032,7 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
     }
     const look = outfitUrl(nextOutfit, 'title') || DEFAULT_TITLE_MIRU;
     if (mascot.getAttribute('src') !== look) mascot.src = look;
+    live.set(!lockMotionReduced() && look === DEFAULT_TITLE_MIRU);   // an equipped outfit keeps its own still, in the preview too
   }
   const density = titleLow() ? .5 : 1;
   if (lockFx.density !== density) lockFx.setDensity(density);
@@ -6033,6 +6070,7 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
     document.removeEventListener('visibilitychange', refreshMotion);
     stopNotes();
     sparkles.stop();
+    live.stop();
     lockFx.setScene(null);
     fxCanvas.remove();
   } };
