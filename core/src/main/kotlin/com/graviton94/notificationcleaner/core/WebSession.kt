@@ -1567,6 +1567,12 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             amount("files", engine.applyPrestigePass(s, now, files))
             amount("gb", engine.applyPrestigePass(s, now, gbNow))
         }
+        val rhythm = s.prestigeRhythm
+        if (home == null && engine.rules.prestigeCarryPilot && s.level < rhythm.wallLevel && rhythm.replayCarryP.signum() > 0)
+            putJsonObject("prestigeCarry") {
+                put("wallLevel", rhythm.wallLevel)
+                amount("remainingP", rhythm.replayCarryP)
+            }
         put("telemetry", ProgressPresentation.telemetry(engine, s, now, gbNow))
         val offers = inbox(s, now, includeActions = true)
         val current = ActionForecast(engine, s)
@@ -1882,7 +1888,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val reserveChanged = o.reserveAdded.signum() > 0 || o.reserveReleased.signum() > 0 || o.recoveryPaid.signum() > 0
         if (o.lateChainPaid.signum() > 0) amount("lateChainPaidP", o.lateChainPaid)
         if (o.frontierChainPaid.signum() > 0) amount("frontierChainPaidP", o.frontierChainPaid)
-        if (reserveChanged || o.lateChainPaid.signum() > 0 || o.frontierChainPaid.signum() > 0) amount("walletPaid", o.walletPaid)
+        if (o.prestigeCarryPaid.signum() > 0) amount("prestigeCarryPaidP", o.prestigeCarryPaid)
+        if (reserveChanged || o.lateChainPaid.signum() > 0 || o.frontierChainPaid.signum() > 0 || o.prestigeCarryPaid.signum() > 0)
+            amount("walletPaid", o.walletPaid)
         if (reserveChanged) {
             amount("growthReserveAdded", o.reserveAdded)
             amount("growthReserveReleased", o.reserveReleased)

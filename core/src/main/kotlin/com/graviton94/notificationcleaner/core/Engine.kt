@@ -271,8 +271,9 @@ data class SwipeOutcome(
     val megaBonusOffered: BigInteger = ZERO,
     val lateChainPaid: BigInteger = ZERO,
     val frontierChainPaid: BigInteger = ZERO,
+    val prestigeCarryPaid: BigInteger = ZERO,
 ) {
-    val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid
+    val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid + prestigeCarryPaid
 }
 
 /** SplitMix64. The whole state of the generator is one Long kept in GameState. */
@@ -728,16 +729,33 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     private fun rhythmElapsed(s: GameState, now: Long): Long =
         if (s.lastActiveSwipeAt < 0) 0L else (now - s.lastActiveSwipeAt).takeIf { it in 1..(chargeMs(s) + 5_000L) } ?: 0L
 
-    private fun replayFloor(s: GameState, elapsed: Long): BigInteger {
+    private fun replayFloor(s: GameState, elapsed: Long, carryLeadMs: Long = 0L): BigInteger {
         val r = s.prestigeRhythm
         if (r.wallLevel <= 1 || r.wallActiveMs <= 0 || s.level > r.wallLevel) return ZERO
-        val time = (r.activeMs + elapsed).toDouble() / r.wallActiveMs
+        val time = (r.activeMs + elapsed + carryLeadMs).toDouble() / r.wallActiveMs
         if (time <= 0) return ZERO
         val atWall = rules.replayTimePermille / 1_000.0
         val oldLevel = if (time >= atWall) r.wallLevel else
             (1 + (r.wallLevel - 1) * (time / atWall)).toInt().coerceAtLeast(1)
         val target = if (time >= .90) oldLevel + 1 else oldLevel
         return rules.levelCeil(target, s.backup.lv(BackupItem.FastBoot))
+    }
+
+    private fun applyReplayCarry(before: GameState, after: GameState, elapsed: Long, room: BigInteger): Pair<GameState, BigInteger> {
+        val rhythm = after.prestigeRhythm
+        val budget = rhythm.replayCarryP
+        if (!rules.prestigeCarryPilot || budget.signum() <= 0 || after.level >= rhythm.wallLevel) return after to ZERO
+        val lead = minOf(rhythm.activeMs / 3, rhythm.wallActiveMs / 10)
+        if (lead <= 0) return after to ZERO
+        // The retained income can advance replay only as far as the old wall. Early levels share a local cap.
+        val boot = after.backup.lv(BackupItem.FastBoot)
+        val ceiling = rules.levelCeil(minOf(rhythm.wallLevel, after.level + 3), boot)
+        val paid = (replayFloor(before, elapsed, lead).min(ceiling) - after.runEarned).min(budget).min(room).max(ZERO)
+        if (paid.signum() <= 0) return after to ZERO
+        val total = after.runEarned + paid
+        val level = maxOf(after.level, rules.levelFor(total, boot))
+        return after.copy(wallet = after.wallet + paid, runEarned = total, level = level,
+            prestigeRhythm = rhythm.copy(replayCarryP = if (level < rhythm.wallLevel) budget - paid else ZERO)) to paid
     }
 
     private fun openingSupport(s: GameState, elapsed: Long): BigInteger {
@@ -827,7 +845,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             previousRun = if (record) r.latestRun else r.previousRun,
             latestRun = if (record) PrestigeRun(s.level, paid, r.activeMs, s.backup.lifetimeExact) else r.latestRun,
             bigWallLevel = r.bigWallLevel, cycleStartedAt = r.cycleStartedAt,
-            paidResets = r.paidResets + if (record) 1 else 0)
+            paidResets = r.paidResets + if (record) 1 else 0,
+            replayCarryP = if (record && rules.prestigeCarryPilot) r.carryAfterPrestige(s.level) else ZERO)
     }
 
     /** Backup shop price after 클라우드 할인. */
@@ -947,7 +966,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         val afterSync = PrestigeRhythm(bigWallLevel = bigWall, cycleStartedAt = now, paidResets = rhythm.paidResets)
             .let { if (rules.progressionV3 && gb.signum() > 0 && carryTime > 0)
-                it.copy(wallLevel = bigWall, wallActiveMs = carryTime) else it }
+                it.copy(wallLevel = bigWall, wallActiveMs = carryTime,
+                    replayCarryP = if (rules.prestigeCarryPilot) rhythm.carryAfterPrestige(s.level) else ZERO) else it }
         return newGame(now, s.rng, Backup(bestLevel = maxOf(s.backup.bestLevel, s.level), cloud = cloud,
             legacyAppUnlockLevel = legacyAppUnlockLevel(s)))
             .copy(
@@ -1628,7 +1648,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         )
         var lateChainPaid = ZERO
         var frontierChainPaid = ZERO
-        if ((rules.lateChainGoalMoves > 0 || rules.lateProgressionPilot) && !state.challengeBoard && removed != null &&
+        var prestigeCarryPaid = ZERO
+        if ((rules.lateChainGoalMoves > 0 || rules.lateProgressionPilot || rules.prestigeCarryPilot) && !state.challengeBoard && removed != null &&
             (removed.merges || removed.kind == RowKind.Spam) && physicalBursts >= LateChainGoals.requiredPhysicalBursts) {
             if (rules.lateChainGoalMoves > 0) {
                 val result = LateChainGoals.settle(this, s, next, room - earned)
@@ -1640,13 +1661,23 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 val result = LateChainGoals.frontier(this, next, room - earned - lateChainPaid, rank)
                 next = result.state
                 frontierChainPaid = result.paid
+                if (frontierChainPaid.signum() > 0) next = next.copy(prestigeRhythm = next.prestigeRhythm.let {
+                    it.copy(frontierEarnedP = it.frontierEarnedP + frontierChainPaid)
+                })
+            }
+            if (rules.prestigeCarryPilot) {
+                val (replayed, paid) = applyReplayCarry(s, next, elapsed, room - earned - lateChainPaid - frontierChainPaid)
+                next = replayed
+                prestigeCarryPaid = paid
             }
             if (next.level > level) {
                 if (rhythm.wallLevel in (level + 1)..next.level && rhythm.wallReachedMs == 0L)
-                    next = next.copy(prestigeRhythm = rhythm.copy(wallReachedMs = rhythm.activeMs.coerceAtLeast(1)))
+                    next = next.copy(prestigeRhythm = next.prestigeRhythm.copy(wallReachedMs = rhythm.activeMs.coerceAtLeast(1)))
                 for (unlocked in level + 1..next.level) beats += Beat.LevelUp(unlocked)
             }
         }
+        if (rules.prestigeCarryPilot && next.level >= next.prestigeRhythm.wallLevel && next.prestigeRhythm.replayCarryP.signum() > 0)
+            next = next.copy(prestigeRhythm = next.prestigeRhythm.copy(replayCarryP = ZERO))
         val settledRhythm = next.prestigeRhythm
         if (!state.challengeBoard && (!settledRhythm.resetSuggested || !settledRhythm.resetReady)) {
             val ready = settledRhythm.resetReady || resetWall(next)
@@ -1677,11 +1708,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
         }
         val recovery = if (RecoveryJobs.enabled(rules) && next.recoveryJob != null)
-            RecoveryJobs.settle(this, next, beats, fever, rateIncome.min(earned), room - earned - lateChainPaid - frontierChainPaid) else null
+            RecoveryJobs.settle(this, next, beats, fever, rateIncome.min(earned), room - earned - lateChainPaid - frontierChainPaid - prestigeCarryPaid) else null
         val paid = recovery?.paid ?: ZERO
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
-            (earned - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid)
+            (earned - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */

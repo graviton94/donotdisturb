@@ -1160,3 +1160,13 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 ```json
 {"earned":"3000","frontierChainPaidP":"4500","frontierChainPaidPShort":"4.5K","walletPaid":"7500"}
 ```
+
+## 후기 환생 계승 수입 파일럿
+
+`RuleSet.prestigeCarryPilot`을 켜고 기록 벽에 미도달한 본편에 남은 계승 지급이 있으면 `snapshot().prestigeCarry`를 내보낸다. `wallLevel`은 계승이 끝나는 직전 벽 레벨이며 `remainingP`·`remainingPShort`는 앞으로 받을 수 있는 최대 P다. 아이템이나 직접 수령 버튼으로 소비하는 값은 아니다.
+
+```json
+{"prestigeCarry":{"wallLevel":126,"remainingP":"12000","remainingPShort":"12K"}}
+```
+
+실제 지급이 있었던 `swipe()`에는 `prestigeCarryPaidP`·`prestigeCarryPaidPShort`가 추가된다. `walletPaid`에는 합산하고, 스와이프 원금 `earned`는 기존 의미를 유지한다.

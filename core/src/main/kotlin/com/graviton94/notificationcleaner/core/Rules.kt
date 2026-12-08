@@ -243,6 +243,7 @@ data class RuleSet(
     /** Qualifying swipes per late-chain goal; zero leaves the live economy unchanged. */
     val lateChainGoalMoves: Int = 0,
     val lateProgressionPilot: Boolean = false,
+    val prestigeCarryPilot: Boolean = false,
     val notificationSwapPilot: Boolean = false,
     val spamFilterStepsPilot: Boolean = false,
     val spamShieldPilot: Boolean = false,

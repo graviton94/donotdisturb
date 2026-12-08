@@ -17,6 +17,7 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     private var rankStepsBought = 0L
     private var gateP = BigInteger.ZERO
     private var frontierP = BigInteger.ZERO
+    private var carryP = BigInteger.ZERO
     private val previousPrestige = mutableMapOf<String, Pair<Long, Long>>()
     private val previousClaim = mutableMapOf<String, Long>()
     private var run = 1
@@ -83,6 +84,7 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
         eventP += outcome.liveEventExtra
         gateP += outcome.lateChainPaid
         frontierP += outcome.frontierChainPaid
+        carryP += outcome.prestigeCarryPaid
     }
 
     override fun shopSpend(before: GameState, after: GameState) {
@@ -161,7 +163,7 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
         daily += listOf(profile.payer, seed, day, state.level, maxOf(state.level, state.backup.bestLevel),
             state.appLevels.values.maxOrNull(), rank, RuleSet.log10(cumulative), digits, day - lastDigitDay,
             timeline.resetDays.size, timeline.syncDays.size, state.backup.lifetimeExact, state.backup.cloud.lifetimeExact,
-            eventP, timeline.activeMin, dayRankPeak, allTimeRankPeak, rankStepsBought, gateP, frontierP)
+            eventP, timeline.activeMin, dayRankPeak, allTimeRankPeak, rankStepsBought, gateP, frontierP, carryP)
         dayRankPeak = 1
         if (day in listOf(84, 168, 365, 730, 1_095)) {
             val milestone = File(checkpoints, "${profile.payer}-$seed.$day.csv")
@@ -171,6 +173,7 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
         rankStepsBought = 0L
         gateP = BigInteger.ZERO
         frontierP = BigInteger.ZERO
+        carryP = BigInteger.ZERO
     }
 
     private var lastState: GameState? = null
@@ -181,7 +184,7 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
 
 private val dailyFields = listOf("profile", "seed", "day", "level", "peak", "app_rank", "achievement_rank", "cumulative_log10",
     "digits", "days_since_new_digit", "resets", "syncs", "cycle_files", "lifetime_gb", "event_p", "active_minutes",
-    "day_peak_app_rank", "all_time_peak_app_rank", "rank_steps_bought", "gate_paid_p", "frontier_paid_p")
+    "day_peak_app_rank", "all_time_peak_app_rank", "rank_steps_bought", "gate_paid_p", "frontier_paid_p", "prestige_carry_p")
 
 fun firstWall(out: File, seeds: Int, input: InputPolicy) {
     require(screenOnly && seeds > 0)
@@ -205,7 +208,7 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
     require(seedIds.size == seeds && seedIds.distinct().size == seeds && seedIds.all { it > 0 })
     out.mkdirs()
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
-    val parameters = "schema=7;days=$days;seeds=$seedIds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"}" +
+    val parameters = "schema=8;days=$days;seeds=$seedIds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"}" +
         if (simLiveRules) ";preset=v3" else ""
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")

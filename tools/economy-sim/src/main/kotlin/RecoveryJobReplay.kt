@@ -109,8 +109,25 @@ fun lateChainReplay(input: File, output: File, minutes: Int) {
     runRecoveryReplay(arms, output, save.lastActiveSwipeAt, minutes, goal.app, kind = null)
 }
 
+fun prestigeCarryReplay(input: File, output: File, minutes: Int) {
+    require(simLiveRules && screenOnly && minutes > 0)
+    val save = SaveCodec.decode(input.readText())
+    val start = save.lastActiveSwipeAt
+    require(start >= 0)
+    val rules = simRules()
+    require(rules.lateProgressionPilot)
+    val arms = listOf(false, true).map { carry ->
+        val engine = Engine(rules.copy(prestigeCarryPilot = carry))
+        val reset = checkNotNull(engine.factoryReset(save, start))
+        val next = chooseDeck(spendBackup(spendCloud(reset)), DeckPolicy.Synergy)
+        RecoveryReplayArm(if (carry) "carry" else "control", engine, next)
+    }
+    check(arms.last().initial.prestigeRhythm.replayCarryP.signum() > 0)
+    runRecoveryReplay(arms, output, start, minutes, lastApp.id, kind = null, carryAudit = true)
+}
+
 private fun runRecoveryReplay(arms: List<RecoveryReplayArm>, output: File, start: Long, minutes: Int,
-    goal: String, kind: RecoveryJobKind?) {
+    goal: String, kind: RecoveryJobKind?, carryAudit: Boolean = false) {
     val rows = arms.map { arm ->
         val engine = arm.engine
         val meta = Meta(engine)
@@ -138,6 +155,8 @@ private fun runRecoveryReplay(arms: List<RecoveryReplayArm>, output: File, start
         var lateGoalPaid = BigInteger.ZERO
         var lateGoalPayments = 0
         var firstLateGoalMs: Long? = null
+        var carryPaid = BigInteger.ZERO
+        var wallReachedMs: Long? = null
         while (t < end) {
             val pairBeforeWait = if (arm.swap) engine.notificationSwapOptions(state).firstOrNull { it.burstContacts >= 2 } else null
             val nextCharge = if (pairBeforeWait != null || engine.canSwipe(state, t) || state.feverGaugeBp >= 10_000) t
@@ -176,6 +195,9 @@ private fun runRecoveryReplay(arms: List<RecoveryReplayArm>, output: File, start
                 if (firstLateGoalMs == null) firstLateGoalMs = t - start
             }
             earned += result.walletPaid
+            carryPaid += result.prestigeCarryPaid
+            if (wallReachedMs == null && result.state.prestigeRhythm.wallReachedMs > 0)
+                wallReachedMs = result.state.prestigeRhythm.wallReachedMs
             clipped += result.capped
             if (state.recoveryJob?.paid == null && result.state.recoveryJob?.paid != null) doneMs = t - start
             state = meta.record(result.state, result, t)
@@ -198,13 +220,22 @@ private fun runRecoveryReplay(arms: List<RecoveryReplayArm>, output: File, start
             goal, targetAppBuyMs, firstBuy, firstBuyMs, lastAppBuyMs, deckChanges, state.active.joinToString("|"),
             engine.unlocked(state, lastApp.id), lastApp.id in state.appLevels, arm.initial.earnRate, state.runEarned, gap,
             arm.initial.energy, swaps, swapMs, shieldMs, shieldActions, physical3Plus, spamEnds, state.account.notificationSwapUnlocked)
-        if (kind == null) common + listOf(lateGoalPayments, lateGoalPaid, firstLateGoalMs, engine.unlocked(state, goal)) else common
+        when {
+            carryAudit -> common + listOf(arm.initial.prestigeRhythm.wallLevel, wallReachedMs,
+                arm.initial.prestigeRhythm.replayCarryP, carryPaid, state.prestigeRhythm.replayCarryP)
+            kind == null -> common + listOf(lateGoalPayments, lateGoalPaid, firstLateGoalMs, engine.unlocked(state, goal))
+            else -> common
+        }
     }
     val fields = listOf("arm", "start_level", "end_level", "minutes", "swipes", "paid_p", "clipped_p", "offered_job", "job_p",
         "job_completed_ms", "goal_swipes", "target_app", "target_app_bought_ms", "first_app_bought", "first_app_bought_ms",
         "last_app_bought_ms", "deck_changes", "end_deck",
         "last_app_unlocked", "last_app_owned", "starting_rate_p_per_min", "ending_run_p", "next_level_gap_p", "starting_energy",
         "swap_count", "swap_ms", "shield_ms", "shield_actions", "physical_3_plus", "spam_ends", "swap_unlocked")
-    csv(output, if (kind == null) fields + listOf("late_goal_payments", "late_goal_p", "first_late_goal_ms", "target_app_unlocked")
-        else fields, rows.asSequence())
+    val extras = when {
+        carryAudit -> listOf("wall_level", "wall_reached_active_ms", "initial_carry_p", "carry_p", "carry_remaining_p")
+        kind == null -> listOf("late_goal_payments", "late_goal_p", "first_late_goal_ms", "target_app_unlocked")
+        else -> emptyList()
+    }
+    csv(output, fields + extras, rows.asSequence())
 }

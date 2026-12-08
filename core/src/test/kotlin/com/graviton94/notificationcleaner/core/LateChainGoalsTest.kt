@@ -1,5 +1,6 @@
 package com.graviton94.notificationcleaner.core
 
+import java.math.BigInteger
 import java.math.BigInteger.ONE
 import java.math.BigInteger.ZERO
 import kotlinx.serialization.json.Json
@@ -151,5 +152,44 @@ class LateChainGoalsTest {
         assertEquals(plain.state.wallet + rank10.frontierChainPaid, rank10.state.wallet)
         assertEquals(ZERO, swipe(pilot, record(124), 10).frontierChainPaid)
         assertEquals(ZERO, swipe(pilot, finish.copy(challengeBoard = true), 10).frontierChainPaid)
+    }
+
+    @Test fun carryIsFundedByClosedRunFrontierAndOnlyAdvancesPlayedReplays() {
+        val pilot = Engine(rules.copy(prestigeCarryPilot = true))
+        val budget = BigInteger.TEN.pow(40)
+        val closed = record(126).copy(prestigeRhythm = PrestigeRhythm(activeMs = 1_200_000,
+            frontierEarnedP = budget * BigInteger.valueOf(4)))
+        val reset = assertNotNull(pilot.factoryReset(closed, now))
+        assertEquals(budget, reset.prestigeRhythm.replayCarryP)
+        assertEquals(ZERO, reset.prestigeRhythm.frontierEarnedP)
+        val loaded = SaveCodec.decode(SaveCodec.encode(reset, checked = true))
+        val playing = chain(loaded.copy(level = 58, runEarned = rules.levelCeil(58, 0), lastActiveSwipeAt = now,
+            prestigeRhythm = loaded.prestigeRhythm.copy(activeMs = 240_000)))
+        val sameMove = playing.rows[3].id
+        val base = assertNotNull(control.swipe(playing, sameMove, now + 1_000))
+        val carried = assertNotNull(pilot.swipe(playing, sameMove, now + 1_000))
+        assertTrue(carried.prestigeCarryPaid > ZERO)
+        assertTrue(carried.state.level in (base.state.level + 1)..(base.state.level + 3))
+        assertTrue(carried.state.level < reset.prestigeRhythm.wallLevel)
+        assertEquals(budget - carried.prestigeCarryPaid, carried.state.prestigeRhythm.replayCarryP)
+        assertEquals(base.state.wallet + carried.prestigeCarryPaid, carried.state.wallet)
+        assertEquals(base.state.earnRate, carried.state.earnRate)
+        assertEquals(base.state.lastEarned, carried.state.lastEarned)
+        assertEquals(ZERO, carried.state.prestigeRhythm.frontierEarnedP)
+        assertEquals(ZERO, assertNotNull(pilot.swipe(playing, playing.rows.first().id, now + 1_000)).prestigeCarryPaid)
+        assertEquals(ZERO, assertNotNull(pilot.swipe(playing.copy(challengeBoard = true), sameMove, now + 1_000)).prestigeCarryPaid)
+    }
+
+    @Test fun aSyncBeforeTheOldWallKeepsOnlyUnspentCarry() {
+        val pilot = Engine(rules.copy(prestigeCarryPilot = true))
+        val run = PrestigeRun(91, BigInteger.TEN, 1_200_000)
+        val state = record(75).let { s -> s.copy(backup = s.backup.copy(resets = rules.syncMinResets),
+            prestigeRhythm = PrestigeRhythm(previousRun = run, latestRun = run, activeMs = 120_000,
+                wallLevel = 126, wallActiveMs = 1_200_000, cycleStartedAt = now - 7 * DAY_MS,
+                replayCarryP = BigInteger.TEN)) }
+        val synced = assertNotNull(pilot.sync(state, now))
+        assertEquals(126, synced.prestigeRhythm.wallLevel)
+        assertEquals(BigInteger.TEN, synced.prestigeRhythm.replayCarryP)
+        assertEquals(ZERO, synced.prestigeRhythm.frontierEarnedP)
     }
 }

@@ -27,7 +27,15 @@ data class PrestigeRhythm(
     val paidResets: Int = 0,
     val resetSuggested: Boolean = false,
     val resetReady: Boolean = resetSuggested,
+    val frontierEarnedP: BigInteger = BigInteger.ZERO,
+    val replayCarryP: BigInteger = BigInteger.ZERO,
 )
+
+/** Carry is a quote based on paid frontier chains. Ordinary earnings and prior carry never fund it. */
+internal fun PrestigeRhythm.carryAfterPrestige(oldLevel: Int): BigInteger {
+    val retained = replayCarryP.takeIf { oldLevel < wallLevel } ?: BigInteger.ZERO
+    return retained.max(frontierEarnedP / BigInteger.valueOf(4))
+}
 
 @Serializable
 data class PrestigeRun(
