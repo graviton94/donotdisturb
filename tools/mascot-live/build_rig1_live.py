@@ -8,15 +8,17 @@ bottom faded out. All layers share that box, so the stack at rest equals the sti
   ui/mascot-f/rig1.webp     the still (shown first, and for reduce-motion or a failed load)
   ui/mascot-live/rig1/
     shadow                  baked drop shadow, the look of the dialogue's CSS drop-shadow
-    hair_l, hair_r          long hair masses with an inpainted underlay, swayed by the page
-    base                    the figure without the hair masses and without either arm's area
-    arm_r_down, arm_r_wave  her right arm's area (viewer's left) hanging, or raised to wave; behind the waving
-                            hand it shows the no-hand plate
+    hair_l, hair_r          long hair masses with an inpainted underlay, swayed by the page; under the hanging
+                            hands, the hair the pose art shows there
+    base                    the figure without the hair masses and without either hanging arm (the pose art fills in)
+    arm_r_down, arm_r_wave  her right arm (viewer's left) hanging, or raised to wave; behind the waving hand it
+                            shows the no-hand plate
     hand, cuff              the waving hand, turned about the wrist, and its cuff drawn over the wrist
-    arm_l_down, arm_l_phone her left arm's area (viewer's right) hanging, or holding the phone
+    arm_l_down, arm_l_phone her left arm (viewer's right) hanging, or holding the phone
     mouth_*, eye_*, brow_*  patches over base; the edit base's own closed smile and open eyes are the rest face
-Each arm area is where its pose differs from the edit base (inside the arm's zone), so both poses fill it fully
-and the edge runs through pixels the two share. Variants come back shifted, so each is aligned first:
+Each arm is only the arm, its mask snapped to its drawn outline, so hair and the bag around it stay in the layers
+that move with them (an arm area grown into the hair would hold a piece of it still while the rest sways).
+Variants come back shifted, so each is aligned first:
 arm poses on the skirt and legs, face parts on the ring of skin and hair just around each part.
 
 Run: python3 tools/mascot-live/build_rig1_live.py   (Pillow, numpy, opencv-python-headless)
@@ -34,13 +36,13 @@ SRC = ROOT / "docs/design/mascot/live/rig1"
 STILL = ROOT / "tools/game-page/ui/mascot-f/rig1.webp"
 OUT = ROOT / "tools/game-page/ui/mascot-live/rig1"
 SIZE = (720, 1440)
-CROP = (20, 1172)    # rows kept: from above the buns to mid-calf, the F cuts' 720x1152 box
+CROP = (0, 1152)     # rows kept: from the top (the buns reach row 10) to mid-calf, the F cuts' 720x1152 box
 FADE = 90            # px at the bottom faded to transparent, as the F cuts are
 
 HAIR_TOP = 330
 UNDERLAY = 30
-HAIR_L = [(30, HAIR_TOP), (300, HAIR_TOP), (300, 560), (250, 700), (270, 820), (30, 820)]
-HAIR_R = [(500, HAIR_TOP), (650, HAIR_TOP), (650, 660), (570, 660), (545, 520), (505, 430)]
+HAIR_L = [(0, HAIR_TOP), (300, HAIR_TOP), (300, 560), (250, 700), (270, 900), (0, 900)]   # every tip, so none stays still
+HAIR_R = [(500, HAIR_TOP), (720, HAIR_TOP), (720, 760), (560, 760), (545, 520), (505, 430)]
 
 BODY_ROI = (200, 880, 600, 1400)   # what arm variants are aligned on: skirt, legs and shoes
 PATCHES = {   # mouth first: where areas overlap, the earlier part's patch shows the overlap
@@ -49,10 +51,17 @@ PATCHES = {   # mouth first: where areas overlap, the earlier part's patch shows
     "brow": [(322, 118, 406, 172), (410, 96, 496, 150)],
 }
 TONE_MATCHED = {"mouth"}
-ARMS = {   # side: zone the pose may change, pose variant
-    "arm_r": ([(30, 150), (260, 150), (270, 330), (330, 380), (330, 880), (30, 880)], "arm_wave"),
-    "arm_l": ([(480, 280), (720, 280), (720, 880), (480, 880)], "arm_phone"),
+# Each arm state is drawn from its own art over an area that holds the arm in either state and whatever the redraw
+# changed around it (the bag): one art per state there, so nothing drawn twice meets in a seam. Hair is never part
+# of it: it stays in the hair layers, which also take the hair a pose art shows where the edit base has none
+# (under the hanging hand), so nothing static is left in the hair when it sways.
+ARMS = {   # side: (area, pose variant)
+    "arm_r": ([(120, 180), (262, 180), (272, 330), (420, 345), (428, 480), (372, 540), (358, 640), (348, 712),
+               (300, 760), (268, 800), (262, 860), (120, 860)], "arm_wave"),
+    "arm_l": ([(495, 200), (622, 200), (628, 450), (640, 560), (690, 720), (690, 862), (548, 862), (540, 760),
+               (520, 730), (508, 640), (498, 540), (488, 400)], "arm_phone"),
 }
+STAND_IN = (128, 128, 128, 255)   # never hair-coloured: see the hair source below
 WAVE_NO_HAND = "arm_wave_no_hand"
 HAND_SEED = (168, 274)          # a palm pixel of the waving hand
 WRIST_Y = 322                   # the hand layer stops here, hidden by the cuff
@@ -69,22 +78,6 @@ def aligned(name, base, roi, ignore=None):
     return moved
 
 
-def pose_area(pose, base, zone):
-    """Where the pose differs from the base inside zone, closed into one area and grown past the outline.
-    Returns the area and what differs in it (the arm itself, in either pose: not the hair around it)."""
-    differs = (np.abs(pose - base).max(2) > 40) & zone
-    area = cv2.morphologyEx(differs.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
-    n, lab, stats, _ = cv2.connectedComponentsWithStats(area, connectivity=8)
-    big = np.isin(lab, [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] > 400])
-    near = cv2.dilate(big.astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
-    # small bits are redraw noise, unless they lie by the arm: fingertips that the closing did not join
-    kept = big | np.isin(lab, np.unique(lab[near & (lab > 0)]))
-    area = cv2.dilate(kept.astype(np.uint8), np.ones((15, 15), np.uint8))
-    filled = area.copy()
-    cv2.floodFill(filled, None, (0, 0), 1)   # holes are what the flood from the corner cannot reach
-    return ((area | (1 - filled)) > 0) & zone, kept & zone
-
-
 def framed(arr):
     """Cropped to the dialogue box, the bottom faded out."""
     out = arr[CROP[0]:CROP[1]].copy()
@@ -98,27 +91,43 @@ def main():
     art = load("edit-base")
     hair_zone = kit.poly_mask(HAIR_L, SIZE) | kit.poly_mask(HAIR_R, SIZE)
     src = kit.cut_out(art, hair_zone)
-    layers = {}
-    poses = {side: aligned(pose_name, art, BODY_ROI) for side, (_, pose_name) in ARMS.items()}
-    areas, arms = {}, np.zeros(SIZE[::-1], bool)
-    for side, (zone, _) in ARMS.items():
-        areas[side], arm = pose_area(poses[side], art, kit.poly_mask(zone, SIZE))
-        arms |= arm
-    # the hanging hands lie on the hair, skin as warm as it: what a pose moves is arm, never a hair highlight
+    layers, hair_src, poses = {}, src.copy(), {}
+    hidden_hair = np.zeros(SIZE[::-1], bool)   # hair only a pose shows: where the edit base has the hanging arm
+    stand_in = np.zeros(SIZE[::-1], bool)
+    zones = {name: kit.poly_mask(poly, SIZE) for name, poly in (("hair_l", HAIR_L), ("hair_r", HAIR_R))}
+    for side, (area_poly, pose_name) in ARMS.items():
+        area = kit.poly_mask(area_poly, SIZE)
+        pose = aligned(pose_name, art, BODY_ROI)
+        cut = kit.cut_out(pose, hair_zone)
+        pose_hair = np.zeros(area.shape, bool)
+        for zone in zones.values():
+            pose_hair |= kit.hair_layer(cut, zone, HAIR_TOP, 0)[1]
+        poses[side] = (area, cut, pose_hair)
+        # where the arm hangs in the edit base, the hair source is the hair the pose art shows there (no fingertip
+        # is left in the hair to show once the arm is raised); anything else there is a solid stand-in that the
+        # hair layer leaves out (it is never shown) but grows its hidden underlay beneath, as under any body part
+        moved = (np.abs(pose - art).max(2) > 40).astype(np.uint8)
+        moved = area & (cv2.dilate(moved, np.ones((5, 5), np.uint8)) > 0)   # with the soft rim of what moved
+        moved |= area & (cut[..., 3] == 0)   # background in the pose: nothing there is hair (a white cuff on white)
+        solid = moved & ~pose_hair & (cut[..., 3] > 0)
+        hair_src[moved] = cut[moved] * pose_hair[moved][:, None]
+        hair_src[solid] = STAND_IN
+        stand_in |= solid
+        hidden_hair |= moved
     base = src.copy()
-    for name, poly in (("hair_l", HAIR_L), ("hair_r", HAIR_R)):
-        layers[name], inside = kit.hair_layer(src, kit.poly_mask(poly, SIZE), HAIR_TOP, UNDERLAY, arms)
-        base[inside] = 0
-    for side, (_, pose_name) in ARMS.items():
-        area, cut = areas[side], kit.cut_out(poses[side], hair_zone)
+    for name, zone in zones.items():
+        layers[name], inside = kit.hair_layer(hair_src, zone, HAIR_TOP, UNDERLAY, stand_in)
+        base[inside & ~hidden_hair] = 0
+    for side, (area, cut, pose_hair) in poses.items():
+        pose_name = ARMS[side][1]
         if pose_name == "arm_wave":
             hand, wrist = kit.hand_mask(cut, HAND_SEED, WRIST_Y)
             layers["hand"] = kit.layer(cut, hand)
             layers["cuff"] = kit.layer(cut, kit.cuff_mask(cut, CUFF, wrist))
-            plate = kit.cut_out(aligned(WAVE_NO_HAND, art, BODY_ROI), hair_zone)
-            cut[hand] = plate[hand]
+            no_hand = kit.cut_out(aligned(WAVE_NO_HAND, art, BODY_ROI), hair_zone)
+            cut[hand] = no_hand[hand]
         layers[f"{side}_down"] = kit.layer(base, area)
-        layers[f"{side}_{pose_name.split('_')[1]}"] = kit.layer(cut, area)
+        layers[f"{side}_{pose_name.split('_')[1]}"] = kit.layer(cut, area & ~pose_hair)
         base[area] = 0
     layers["base"] = base
     for part in PATCHES:

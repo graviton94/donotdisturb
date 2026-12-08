@@ -49,7 +49,9 @@ def part_masks(patches, size):
 
 def hair_colour(rgb):
     hsv = cv2.cvtColor(rgb.astype(np.uint8), cv2.COLOR_RGB2HSV).astype(int)
-    return (hsv[..., 0] >= 5) & (hsv[..., 0] <= 25) & (hsv[..., 1] > 60) & (rgb.mean(2) > 120)
+    # hair runs hue 8-17, saturation 72-165 (5th-95th percentile); gold trims (clocks, buckles) sit at hue ~22 and
+    # saturation ~250, so they stay out
+    return (hsv[..., 0] >= 5) & (hsv[..., 0] <= 19) & (hsv[..., 1] > 60) & (hsv[..., 1] < 215) & (rgb.mean(2) > 120)
 
 
 def ringed_by(mask, lab, i, stats, width=5):
@@ -61,6 +63,16 @@ def ringed_by(mask, lab, i, stats, width=5):
     return mask[box][ring].mean()
 
 
+def drawn_inside(lab, i, stats):
+    """Whether white component i has something drawn inside it (a clock face has its hands and marks): a gap
+    between curls is plain background, so it has no holes."""
+    x, y, w, h = stats[i, :4]
+    comp = (lab[y:y + h, x:x + w] == i).astype(np.uint8)
+    outside = np.pad(1 - comp, 1, constant_values=1)
+    cv2.floodFill(outside, None, (0, 0), 0)   # what is left of the non-component pixels is enclosed by it
+    return outside.sum() > 12
+
+
 def cut_out(rgb, hair_zone):
     """RGBA from art on white: the background is the near-white area joined to the canvas edge, plus the white
     gaps the long curls close off (white pockets inside hair_zone, ringed by hair colour)."""
@@ -70,7 +82,8 @@ def cut_out(rgb, hair_zone):
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     hair = cv2.dilate(hair_colour(rgb).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0   # over the strand outline
     gaps = {i for i in range(1, n) if i not in edge and stats[i, cv2.CC_STAT_AREA] > 100
-            and hair_zone[lab == i].mean() > 0.5 and ringed_by(hair, lab, i, stats, 7) > 0.6}
+            and hair_zone[lab == i].mean() > 0.5 and ringed_by(hair, lab, i, stats, 7) > 0.6
+            and not drawn_inside(lab, i, stats)}
     bg = np.isin(lab, list(edge | gaps))
     rim = cv2.dilate(bg.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & ~bg
     alpha = np.where(bg, 0.0, 1.0)
@@ -83,8 +96,8 @@ def cut_out(rgb, hair_zone):
 
 def hair_layer(src, zone, hair_top, underlay, not_hair=None):
     """Hair inside zone (by colour, so an arm, bag or skirt in front stays in base), plus a hidden underlay of
-    `underlay` px inpainted under the body, wider than the widest sway. `not_hair` marks pixels that are never
-    hair whatever their colour (fingers that lie on the hair). Returns the layer and its own pixels."""
+    `underlay` px of mirrored hair under the body, wider than the widest sway. `not_hair` marks pixels that are
+    never hair, however thin. Returns the layer and its own pixels."""
     rgb, alpha = src[..., :3], src[..., 3]
     hair = hair_colour(rgb)
     # whatever is not hair-coloured, minus thin lines (outline, strands) and the hair's own highlights
@@ -100,23 +113,37 @@ def hair_layer(src, zone, hair_top, underlay, not_hair=None):
             continue
         if ringed_by(hair, lab, i, stats) < 0.5:        # a highlight is ringed by hair colour, a sleeve by its outline
             parts.append(i)
-    front = np.isin(lab, parts)
-    if not_hair is not None:
-        front |= not_hair
+    front = np.isin(lab, parts) if not_hair is None else np.isin(lab, parts) | not_hair
     front = cv2.dilate(front.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0   # with their outline
     inside = zone & (alpha > 0) & ~front
     grown = cv2.dilate(inside.astype(np.uint8), np.ones((2 * underlay + 1,) * 2, np.uint8)) > 0
     band = grown & ~inside & (alpha > 200)
-    if not_hair is not None:
-        band &= ~not_hair   # a hand on the hair can move away: nothing of the hair is under it to show then
     band[:hair_top] = False
-    keep = (band | ~(inside | band)).astype(np.uint8) * 255
-    filled = cv2.inpaint(np.ascontiguousarray(rgb[..., ::-1]), keep, 7, cv2.INPAINT_TELEA)[..., ::-1]
     out = np.zeros_like(src)
     out[inside] = src[inside]
-    out[band, :3] = filled[band]
+    out[band, :3] = mirrored(rgb, inside, band)
     out[band, 3] = 255
     return out, inside
+
+
+def mirrored(rgb, inside, band, skip=2):
+    """Colour for the band pixels: the hair mirrored across its nearest edge in the same row (past `skip` px of
+    outline), so the strands, which run down, carry on where a sway uncovers the underlay instead of smearing."""
+    out = np.zeros((int(band.sum()), 3), rgb.dtype)
+    hair_rows = np.nonzero(inside.any(1))[0]
+    k = 0
+    for y in np.nonzero(band.any(1))[0]:
+        band_x = np.nonzero(band[y])[0]
+        y = hair_rows[np.abs(hair_rows - y).argmin()]   # a band row below the hair's end mirrors the last hair row
+        hair_x = np.nonzero(inside[y])[0]
+        i = np.clip(np.searchsorted(hair_x, band_x), 1, len(hair_x)) - 1
+        j = np.minimum(i + 1, len(hair_x) - 1)
+        edge = np.where(np.abs(hair_x[i] - band_x) <= np.abs(hair_x[j] - band_x), hair_x[i], hair_x[j])
+        src_x = np.clip(2 * edge - band_x + np.sign(edge - band_x) * skip, 0, rgb.shape[1] - 1)
+        src_x = np.where(inside[y, src_x], src_x, edge)   # a run thinner than the reach: the edge colour
+        out[k:k + len(band_x)] = rgb[y, src_x]
+        k += len(band_x)
+    return out
 
 
 def hand_mask(src, seed, wrist_y):
@@ -197,12 +224,15 @@ def aligned(variant, base, roi, ignore=None, motion=cv2.MOTION_EUCLIDEAN):
     return _aligned_on(variant, base, roi, mask, motion)
 
 
-def aligned_around(variant, base, part_mask, width=61):
+def aligned_around(variant, base, part_mask, width=61, ignore=None):
     """The variant moved onto base by the ring of `width` px around a face part only. A redrawn head is not the
     base's head moved as a whole (the chin or the cheeks shift on their own), so a part patch lines up best with
-    what lies just around it; a shift, turn, scale and shear (affine) takes up the rest. Returns as aligned()."""
+    what lies just around it; a shift, turn, scale and shear (affine) takes up the rest. `ignore` leaves out what
+    the variant changes there. Returns as aligned()."""
     core = (part_mask > .02).astype(np.uint8)
     ring = (cv2.dilate(core, np.ones((width, width), np.uint8)) > 0) & (core == 0)
+    if ignore is not None:
+        ring &= ~ignore
     ys, xs = np.nonzero(ring)
     roi = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
     return _aligned_on(variant, base, roi, ring.astype(np.uint8) * 255, cv2.MOTION_AFFINE)
