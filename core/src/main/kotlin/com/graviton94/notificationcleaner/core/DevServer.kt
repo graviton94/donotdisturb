@@ -136,12 +136,17 @@ fun serve(
                 session = sessionFor(session.state.copy(level = lv, runEarned = p, wallet = p * java.math.BigInteger.valueOf((q["wallet"] ?: "3").toLong()), appLevels = q["apps"]?.split(",")?.mapIndexed { i, v -> session.state.appLevels.keys.elementAtOrNull(i) to v.toInt() }?.filter { it.first != null }?.associate { it.first!! to it.second }?.let { session.state.appLevels + it } ?: session.state.appLevels), now = now); session.snapshot(now) }
             "buy" -> session.buy(q.getValue("app"), now, equip = q["equip"] == "1")
             "upgrade" -> session.upgrade(q.getValue("app"), now)
-            "reset", "sync" -> {
+            "syncPlan" -> session.syncPlan(now)
+            "reset", "sync", "syncWithUpgrade" -> {
                 val selected = if (listOf("generation", "stars", "mutation").any(q::containsKey))
                     PrestigeExchangeSelection(generation ?: -1, q["stars"].orEmpty().split(",").filter(String::isNotBlank).toSet(),
                         q["mutation"] == "1")
                 else null
-                if (route == "reset") session.reset(now, selected) else session.sync(now, selected)
+                when (route) {
+                    "reset" -> session.reset(now, selected)
+                    "sync" -> session.sync(now, selected)
+                    else -> cloudUpgradeSelection(q)?.let { session.sync(now, selected, it) } ?: """{"ok":false}"""
+                }
             }
             "offline" -> session.offline(q.getValue("ms").toLong(), now)
             else -> "{}"
@@ -173,6 +178,16 @@ fun serve(
     }
     server.start()
     println("serving ${root.canonicalPath} on http://127.0.0.1:$port")
+}
+
+private fun cloudUpgradeSelection(q: Map<String, String>): CloudUpgradeSelection? {
+    val run = q["run"] ?: return null
+    val item = CloudItem.entries.firstOrNull { it.name == q["id"] } ?: return null
+    val rank = q["rankAfter"]?.toIntOrNull() ?: return null
+    val paid = q["paidGb"]?.toBigIntegerOrNull() ?: return null
+    val wallet = q["gbAfterSync"]?.toBigIntegerOrNull() ?: return null
+    val cost = q["costGb"]?.toBigIntegerOrNull() ?: return null
+    return CloudUpgradeSelection(run, item, rank, paid, wallet, cost)
 }
 
 private fun writeDevSave(file: File, state: GameState) {

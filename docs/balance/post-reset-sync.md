@@ -43,3 +43,22 @@ SIM_SYNC_AFTER_RESET=1 "$sim" long-growth /tmp/post-reset-sync-repro 168 2 all 4
 - `tools/economy-sim/src/main/kotlin/Daily.kt`의 `playDays`가 별도로 확인한 뒤 수락하는 경로를 같은 코어로 재현한다.
 - `core/src/test/kotlin/com/graviton94/notificationcleaner/core/InfiniteGrowthTest.kt`의 `paidFactoryResetOffersNewlyOpenedSyncWithoutTakingIt`에서 잠금, 별도 확인, 견적과 실제 지급, 중복 지급 거부를 검증한다.
 - 코어 테스트 240개가 통과했다. 원자료는 [실행 설정](post-reset-sync-data/parameters.txt), [계정별 짝 비교](post-reset-sync-data/paired.csv), [정체일](post-reset-sync-data/stall-days.csv), [관측 시각](post-reset-sync-data/milestones.csv), [일별 성장](post-reset-sync-data/daily.csv.gz), [환생 기록](post-reset-sync-data/prestige.csv.gz)에 있다.
+
+## 5. 후속 구현 — 영구 강화까지 보고 동기화 선택
+
+두 갈래의 168일 환생 원장을 지급 상한 `32 × (이번 동기화 번호)²`로 다시 분류했다. `paid`는 패스 가산 전 GB다. 첫 동기화는 이 곡선을 쓰지 않아 집계에서 제외했다.
+
+| 프로필 | 초기화 직후 선택을 켠 반복 동기화 | 하한 지급 | 하한과 상한 사이 | 상한 지급 |
+|---|---:|---:|---:|---:|
+| 무과금 | 35 | 11 | 2 | 22 |
+| 광고 | 40 | 14 | 2 | 24 |
+| 월간 | 39 | 5 | 5 | 29 |
+| 터보 | 40 | 0 | 1 | 39 |
+| 울트라 | 41 | 0 | 0 | 41 |
+| 합계 | 195 | 30 | 10 | 155 |
+
+기존 선택도 191건 중 151건이 상한이었다. 무과금 시드 1에서 빠진 11,552 GB는 기존 갈래의 19번째 동기화(162.51일) 한 건이다. 즉시 선택 갈래는 168일까지 18회를 완료했고, 두 갈래의 18번째까지 지급 총액은 62,619 GB로 같았다. 상한에 이미 닿은 판에서는 같은 회차를 더 키워도 기본 GB가 늘지 않는다. 확인 화면에서는 **현재 동기화로 새로 살 수 있는 영구 강화와 잃게 될 현재 판의 자원**을 함께 보여 준다. [기존 원장](prestige-carry-pilot-data/prestige.csv.gz) · [즉시 선택 원장](post-reset-sync-data/prestige.csv.gz)
+
+확인 단계에서 기존 동기화 엔진으로 다음 판을 계산해 백업파일·P·백업 강화 손실, 실제 지급량, 동기화 전후 구매 가능 여부를 제공한다. 영구 강화 하나를 고르면 같은 코어 응답 안에서 동기화와 구매를 함께 확정한다. 가격·랭크·지갑 견적이 달라졌거나 이미 사용한 회차의 요청은 동기화부터 취소한다. 동기화만 하는 기존 선택과 보상 수식은 유지한다. [화면 인계와 예시 JSON](api-changes.md#동기화-확인-견적과-영구-강화)
+
+`./gradlew --offline -p core test`에서 243개가 통과했다. 신규 `CloudSyncPlanTest.kt`는 패스 적용 지급량, 동기화로 처음 열리는 슬롯 강화의 즉시 구매, 저장 복원과 재전송, 예산 부족과 변경된 견적의 동기화 철회, 잠금 상태를 검증한다.

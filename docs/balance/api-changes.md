@@ -1183,3 +1183,31 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 ```
 
 실제 동기화와 정산은 플레이어 확인 후 기존 `sync()`에서 수행한다. 초기화가 실패하거나 동기화 조건이 그대로 잠겨 있거나, 이미 동기화가 가능했던 경우에는 객체를 생략한다. 일반 `snapshot()`에는 이 일회성 안내가 없다. `panel().canSync`와 `state.prestigePayout.gb`는 기존 상시 조회에 쓴다.
+
+## 동기화 확인 견적과 영구 강화
+
+확인 카드를 열 때만 `syncPlan()`을 호출한다. 스와이프 응답에는 견적을 실어 보내지 않는다. 초기화 직후 `syncOffer`로 들어왔든 기존 동기화 타일에서 들어왔든 같은 견적을 사용한다. 잠금 중이거나 일일 도전 중이면 `{"ok":false}`를 반환한다.
+
+```json
+{
+  "ok":true,"run":"36:9","paidGb":"3200","paidGbShort":"3.2K",
+  "gbAfterSync":"3250","gbAfterSyncShort":"3.25K","atCycleCeiling":true,
+  "resetLayer":{"points":"12000","pointsShort":"12K","files":"390","filesShort":"390","resets":3,"backupRanks":12},
+  "cloudUpgrades":[{"id":"CloudEventSlot","rankAfter":1,"costGb":"20","costGbShort":"20",
+    "canBuyNow":true,"canBuyAfter":true,"shortfallGb":"0","shortfallGbShort":"0"}]
+}
+```
+
+`paidGb`는 패스 포함 지급량, `gbAfterSync`는 이번 지급까지 더한 지갑이다. `atCycleCeiling`은 v3 반복 동기화에만 내려오며 패스 적용 전 지급이 이번 회차 상한에 닿았다는 뜻이다. `resetLayer`는 현재 지갑 P, 미사용 백업파일, 이번 주기 초기화 횟수, 백업 상점 강화 단계 합이다. `cloudUpgrades`는 동기화 뒤 열려 있는 다음 1단계의 실제 가격과 부족분을 보여 준다. `canBuyNow=false`에서 `canBuyAfter=true`로 바뀌는 항목은 이번 동기화로 비로소 살 수 있는 강화다. 기존 `panel().cloudShop`의 동일 `id`에서 이름을 읽는다.
+
+동기화만 선택하면 기존 `sync()`를 그대로 쓴다. 영구 강화 1개를 명시적으로 고른 경우에는 화면에서 `syncWithUpgrade` 호출을 다음 입력으로 연결한다. JVM 개발 서버는 `/api/syncPlan`과 `/api/syncWithUpgrade`를 제공하며, 후자의 아래 필드는 쿼리 파라미터로 보낸다. Android 호스트에서 받을 때는 `WebSession.sync(now, exchange, upgrade)`에 넘긴다.
+
+```json
+{"run":"36:9","id":"CloudEventSlot","rankAfter":1,"costGb":"20","paidGb":"3200","gbAfterSync":"3250"}
+```
+
+동일 회차인지, 받을 GB와 강화 전 GB 잔액·단계·가격·구매 가능 여부가 맞는지 코어에서 다시 확인한다. 값이 달라졌거나 살 수 없으면 `ok=false`와 현재 `state`가 오며 동기화와 구매는 둘 다 실행되지 않는다. 견적을 다시 불러와 사용자 확인을 받는다. 성공하면 `prestigeReceipt.paid`는 기존과 같은 총 지급량이고, 아래 결제 내역은 영구 강화를 고른 경우에만 함께 온다.
+
+```json
+{"cloudUpgrade":{"id":"CloudEventSlot","rank":1,"costGb":"20","costGbShort":"20","gbLeft":"3230","gbLeftShort":"3.23K"}}
+```

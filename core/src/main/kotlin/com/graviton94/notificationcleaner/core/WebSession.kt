@@ -17,6 +17,15 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.math.BigInteger
 
+data class CloudUpgradeSelection(
+    val run: String,
+    val item: CloudItem,
+    val rankAfter: Int,
+    val paidGb: BigInteger,
+    val gbAfterSync: BigInteger,
+    val costGb: BigInteger,
+)
+
 /**
  * The game screen is a web page (the approved FX demo, 22 §0) driven by this session: every call runs the core engine
  * and answers JSON the page can replay. The Android bridge and the desktop dev server both sit on top of it, so the
@@ -411,8 +420,61 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun tapDrill(now: Long): String { state = engine.tapDrill(tick(now), now); return buildJsonObject { put("taps", state.drillTaps) }.toString() }
 
     /** 클라우드 동기화 (2nd prestige) and its shop: GB survives everything. */
-    fun sync(now: Long, exchange: PrestigeExchangeSelection? = null): String =
-        act(now, prestige = "sync") { s -> meta.sync(s, now, exchange)?.also { offlineAdOffer = null } ?: s }
+    fun sync(now: Long, exchange: PrestigeExchangeSelection? = null, upgrade: CloudUpgradeSelection? = null): String =
+        act(now, prestige = "sync", cloudUpgrade = upgrade) { s ->
+            if (upgrade != null && upgrade.run != runKey(s)) return@act s
+            val synced = meta.sync(s, now, exchange) ?: return@act s
+            val done = if (upgrade == null) synced else buyWithSync(s, synced, upgrade) ?: return@act s
+            offlineAdOffer = null
+            done
+        }
+
+    private fun buyWithSync(before: GameState, synced: GameState, upgrade: CloudUpgradeSelection): GameState? {
+        val cloud = synced.backup.cloud
+        val old = before.backup.cloud
+        if (cloud.syncs <= old.syncs || cloud.gbExact - old.gbExact != upgrade.paidGb ||
+            cloud.gbExact != upgrade.gbAfterSync || cloud.lv(upgrade.item).toLong() + 1 != upgrade.rankAfter.toLong() ||
+            engine.cloudPriceExact(synced, upgrade.item) != upgrade.costGb) return null
+        return engine.buyCloud(synced, upgrade.item).takeIf { it !== synced }
+    }
+
+    /** The confirmation sheet uses the real sync transition to quote shop gates and prices after the wipe. */
+    fun syncPlan(now: Long): String {
+        val before = tick(now)
+        val after = if (home == null) engine.sync(before, now)?.takeIf {
+            it.backup.cloud.syncs > before.backup.cloud.syncs
+        } else null
+        return buildJsonObject {
+            put("ok", after != null)
+            if (after == null) return@buildJsonObject
+            put("run", runKey(before))
+            val old = before.backup.cloud
+            val cloud = after.backup.cloud
+            amount("paidGb", cloud.gbExact - old.gbExact)
+            amount("gbAfterSync", cloud.gbExact)
+            if (engine.rules.progressionV3 && old.syncs > 0)
+                put("atCycleCeiling", cloud.lifetimeExact - old.lifetimeExact == engine.rules.repeatGbCeiling(old.syncs))
+            putJsonObject("resetLayer") {
+                amount("points", before.wallet)
+                amount("files", before.backup.filesExact)
+                put("resets", before.backup.resets)
+                put("backupRanks", before.backup.items.values.sumOf(Int::toLong))
+            }
+            putJsonArray("cloudUpgrades") {
+                CloudItem.entries.filter { engine.cloudOpen(after, it) && cloud.lv(it) < Int.MAX_VALUE }.forEach { item ->
+                    val cost = engine.cloudPriceExact(after, item)
+                    add(buildJsonObject {
+                        put("id", item.name)
+                        put("rankAfter", cloud.lv(item) + 1)
+                        amount("costGb", cost)
+                        put("canBuyNow", engine.cloudOpen(before, item) && old.gbExact >= engine.cloudPriceExact(before, item))
+                        put("canBuyAfter", cloud.gbExact >= cost)
+                        amount("shortfallGb", (cost - cloud.gbExact).max(BigInteger.ZERO))
+                    })
+                }
+            }
+        }.toString()
+    }
 
     fun buyCloud(item: String, now: Long): String = act(now) { s ->
         CloudItem.entries.firstOrNull { it.name == item }?.let { engine.buyCloud(s, it) } ?: s
@@ -1371,6 +1433,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     private fun act(
         now: Long, offline: Boolean = false, prestige: String? = null,
         operation: String? = null, operationId: String? = null,
+        cloudUpgrade: CloudUpgradeSelection? = null,
         quoted: ((GameState) -> BigInteger)? = null, f: (GameState) -> GameState,
     ): String {
         val before = tick(now)
@@ -1416,10 +1479,16 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     val old = if (factory) before.backup.filesExact else before.backup.cloud.gbExact
                     val wallet = if (factory) state.backup.filesExact else state.backup.cloud.gbExact
                     val lifetime = if (factory) state.backup.lifetimeExact else state.backup.cloud.lifetimeExact
-                    amount("paid", (wallet - old).max(BigInteger.ZERO))
+                    val paid = wallet - old + (cloudUpgrade?.costGb ?: BigInteger.ZERO)
+                    amount("paid", paid.max(BigInteger.ZERO))
+                    if (cloudUpgrade != null) putJsonObject("cloudUpgrade") {
+                        put("id", cloudUpgrade.item.name)
+                        put("rank", cloudUpgrade.rankAfter)
+                        amount("costGb", cloudUpgrade.costGb)
+                        amount("gbLeft", wallet)
+                    }
                     put("lifetimeLog10", if (lifetime.signum() > 0) RuleSet.log10(lifetime) else -1.0)
                     put("intervalActiveMs", if (factory) before.runActiveMs else before.cycleActiveMs)
-                    val paid = wallet - old
                     if (paid.signum() > 0) put("paidLog10", RuleSet.log10(paid))
                     if (!factory && before.backup.cloud.syncs > 0) before.prestigeRhythm.cycleStartedAt?.let {
                         put("intervalMs", (now - it).coerceAtLeast(0))
