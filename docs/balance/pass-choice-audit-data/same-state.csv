@@ -1,0 +1,17 @@
+fixture,pass,metric,amount
+level91,Turbo,data_daily,60
+level91,Turbo,swipe_earned_p,45531891062842
+level91,Turbo,offline_4h_p,30298856792885256719954496670
+level91,Turbo,reset_paid_files,3680775025494
+level91,Ultra,data_daily,260
+level91,Ultra,swipe_earned_p,45531891062842
+level91,Ultra,offline_4h_p,103881794718463737325558274297
+level91,Ultra,reset_paid_files,8413200058272
+fifth_sync_Spend30,Turbo,sync_paid_gb,1400
+fifth_sync_Spend30,Turbo,sync_lifetime_gb,800
+fifth_sync_Spend30,Ultra,sync_paid_gb,3200
+fifth_sync_Spend30,Ultra,sync_lifetime_gb,800
+fifth_sync_Spend100,Turbo,sync_paid_gb,1400
+fifth_sync_Spend100,Turbo,sync_lifetime_gb,800
+fifth_sync_Spend100,Ultra,sync_paid_gb,3200
+fifth_sync_Spend100,Ultra,sync_lifetime_gb,800

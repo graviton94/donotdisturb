@@ -1119,3 +1119,20 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
   "walletPaidShort": "12.1K"
 }
 ```
+
+## 실제 환생 지급 견적
+
+본편 `snapshot().prestigePayout`과 이를 포함하는 `panel().state.prestigePayout`에 지금 환생했을 때 지갑에 들어갈 양을 추가한다. `files`는 사용 중인 백업 부스트와 패스를 반영한 공장 초기화 파일이고, `gb`는 패스 배율을 반영한 사용 가능 GB다. 각 값과 짧은 표기는 문자열이다. 잠긴 행동은 0이며, 도전판에서는 객체를 생략한다.
+
+```json
+{
+  "prestigePayout": {
+    "files": "3500",
+    "filesShort": "3.5K",
+    "gb": "1400",
+    "gbShort": "1.4K"
+  }
+}
+```
+
+화면의 “받을 양” 표시에서 `prestigePayout.files`·`gb`와 대응하는 짧은 표기를 읽는다. 예전 클라이언트에서는 기존 기본 견적을 쓸 수 있다. 기존 `backupFilesNowExact`, `gbNowExact`, `panel().prestige.filesNow`·`gbNow`와 활성화 조건은 그대로다. 새 금액은 누적 GB 기록이나 정산 조건에 쓰지 않는다.

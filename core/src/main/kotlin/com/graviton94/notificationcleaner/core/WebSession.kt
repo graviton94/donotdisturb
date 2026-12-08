@@ -895,16 +895,13 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val account = s.account
         val pass = requireNotNull(account.speedPass)
         val dailyGranted = account.passDay == dayOf(now)
-        val files = engine.backupFilesExact(s).let { raw ->
-            if (account.backupBoost) raw * BigInteger.valueOf(100L + engine.rules.backupBoostPercent) / BigInteger.valueOf(100)
-            else raw
-        }
+        val files = engine.resetFilesWithBooster(s, engine.backupFilesExact(s))
         return buildJsonObject {
             summary.forEach { (key, value) -> put(key, value) }
             put("dataDaily", engine.rules.passDailyCredits + pass.dailyData)
             put("dailyGranted", dailyGranted)
             if (dailyGranted) account.passDailyPaidData?.let { put("todayData", it) }
-            amount("extraFiles", files * BigInteger.valueOf(pass.prestigePermille.toLong()) / BigInteger.valueOf(1_000) - files)
+            amount("extraFiles", engine.applyPrestigePass(s, now, files) - files)
             amount("recentRateP", s.earnRate / BigInteger.valueOf(60))
         }
     }
@@ -1565,6 +1562,11 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
         val main = home ?: s
         val gbNow = if (home == null) engine.cloudGbExact(s, now) else BigInteger.ZERO
+        if (home == null) putJsonObject("prestigePayout") {
+            val files = if (s.level >= engine.rules.resetLevel) engine.resetFilesWithBooster(s, filesNow) else BigInteger.ZERO
+            amount("files", engine.applyPrestigePass(s, now, files))
+            amount("gb", engine.applyPrestigePass(s, now, gbNow))
+        }
         put("telemetry", ProgressPresentation.telemetry(engine, s, now, gbNow))
         val offers = inbox(s, now, includeActions = true)
         val current = ActionForecast(engine, s)

@@ -269,6 +269,8 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "pass-choice-audit") return passChoiceAudit(java.io.File(args[1]), java.io.File(args[2]),
+        args.getOrNull(3)?.toInt() ?: 4)
     if (args.firstOrNull() == "board-tools-audit") return boardToolsAudit(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 24)
     if (args.firstOrNull() == "board-tools-replay") return boardToolsReplay(java.io.File(args[1]), java.io.File(args[2]),
         args.getOrNull(3)?.toInt() ?: 30, args.getOrNull(4) == "full")

@@ -210,6 +210,7 @@ interface DailyAudit {
     fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int)
     fun startNextRun(kind: String, before: GameState, after: GameState): GameState = after
     fun prestigeAt(sessionIndex: Int): PrestigeChoice? = null
+    fun deferPrestige(choice: PrestigeChoice, engine: Engine, state: GameState, now: Long): Boolean = false
     fun missedPrestige(sessionIndex: Int, action: PrestigeChoice) = Unit
     fun latePrestigeChoice(action: String, state: GameState, day: Double, activeMin: Double) = Unit
     fun endDay(day: Int, state: GameState)
@@ -552,6 +553,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val syncChoice = if (scripted != null) scripted == PrestigeChoice.Sync else if (engine.rules.progressionV3)
                 engine.syncWall(s, t) else (sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s, t)
             if (resets && gb > 0 && syncChoice) {
+                if (scripted == null && audit?.deferPrestige(PrestigeChoice.Sync, engine, s, t) == true) continue
                 if (nearLastApp) audit?.latePrestigeChoice("sync", s, dayOf(t), tl.activeMin)
                 if (traceResets && seed == traceSeed) println("  동기화 d${"%.1f".format(dayOf(t))} Lv${s.level} +$gb GB 평생 ${s.backup.cloud.lifetime + gb} 이번 주기 파일 ${s.backup.lifetime}")
                 tl.lastSyncLevel = s.level
@@ -581,6 +583,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val resetChoice = if (scripted == PrestigeChoice.Reset) true else if (engine.rules.progressionV3)
                 engine.resetCadenceReady(s) else resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s)
             if (resets && s.level >= engine.rules.resetLevel && offer > 0 && resetChoice) {
+                if (scripted == null && audit?.deferPrestige(PrestigeChoice.Reset, engine, s, t) == true) continue
                 if (nearLastApp && holdLateReset && !heldResetThisRun && s.level >= s.backup.bestLevel - 1) {
                     heldResetThisRun = true
                     audit?.latePrestigeChoice("wait", s, dayOf(t), tl.activeMin)

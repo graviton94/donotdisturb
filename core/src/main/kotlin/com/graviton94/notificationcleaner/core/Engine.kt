@@ -530,6 +530,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun backupFilesNow(s: GameState) = backupFilesExact(s).legacyPrestige()
 
+    internal fun resetFilesWithBooster(s: GameState, base: BigInteger): BigInteger =
+        if (s.account.backupBoost) base * BigInteger.valueOf(100L + rules.backupBoostPercent) / hundred else base
+
+    internal fun applyPrestigePass(s: GameState, now: Long, base: BigInteger): BigInteger {
+        val multiplier = prestigePermille(s, now)
+        return if (multiplier == 1_000L || base.signum() == 0) base
+        else base * BigInteger.valueOf(multiplier) / BigInteger.valueOf(1_000)
+    }
+
     /** The deck's synergy bonus % for an app's region and category (0 when alone). */
     fun synergy(s: GameState, appId: String): Pair<Int, Int> {
         val app = Catalog.app(appId)
@@ -785,10 +794,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** Factory reset: converts this run into backup files. Null below the reset level. */
     fun factoryReset(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? {
         if (s.level < rules.resetLevel) return null
-        val thousand = BigInteger.valueOf(1_000)
-        var paid = backupFilesExact(s)
-        if (s.account.backupBoost) paid = paid * BigInteger.valueOf(100L + rules.backupBoostPercent) / hundred
-        paid = paid * BigInteger.valueOf(prestigePermille(s, now)) / thousand
+        val paid = applyPrestigePass(s, now, resetFilesWithBooster(s, backupFilesExact(s)))
         val account = PrestigeExchange.afterPrestige(rules, s.rememberCollection().account.copy(backupBoost = false),
             exchange, factory = true, paid = paid.signum() > 0) ?: return null
         val files = s.backup.filesExact + paid
@@ -919,7 +925,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val c = s.rememberCollection().backup.cloud
         val account = PrestigeExchange.afterPrestige(rules, c.account, exchange, factory = false, paid = gb.signum() > 0)
             ?: return null
-        val spendable = c.gbExact + gb * BigInteger.valueOf(prestigePermille(s, now)) / BigInteger.valueOf(1_000)
+        val spendable = c.gbExact + applyPrestigePass(s, now, gb)
         val lifetime = c.lifetimeExact + gb
         val best = c.bestCycleFilesExact.max(s.backup.lifetimeExact + backupFilesExact(s))
         val cloud = c.copy(

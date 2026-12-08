@@ -53,6 +53,8 @@
 
 [5프로필·덱 강화·진입 추적 원자료](late-chain-goals-data/)
 
+후속 4시드 대조에서 울트라는 두 환생 정책 모두 3/4 먼저 구매했다. 시드 4의 역전은 경로를 추적하는 신호로 쓰고, 이 사례만으로 패스나 연쇄 목표의 출시 여부를 정하지 않는다. [같은 저장의 지급과 환생 선택 대조 §1–3](pass-choice-audit.md)
+
 ## 5. 재현과 코드 위치
 
 원본 브랜치 `ccr-balance-port`의 코어 경로는 `core/src/main/kotlin/com/graviton94/notificationcleaner/core/`다. 지급 자격·계산은 `LateChainGoals.kt`의 `current`·`settle`, 원금과 분리되는 지점은 `Engine.kt`의 `swipe`, JSON은 `WebSession.kt`의 `snap`·`outcome`에서 확인할 수 있다. [API 예시](api-changes.md#후기-연쇄-목표-파일럿)

@@ -20,6 +20,33 @@ class InfiniteGrowthTest {
     private fun veteran() = GrowthProgress.begin(engine.newGame(1, 12), 1)
         .copy(earnRate = BigInteger.valueOf(1_000))
 
+    @Test fun prestigePreviewMatchesSpendablePayoutWithBoostPassAndExpiry() {
+        val rules = engine.rules
+        val base = veteran().copy(level = rules.syncLevel, runEarned = rules.levelP(rules.syncLevel),
+            backup = Backup(files = 30, resets = rules.syncMinResets, cloud = Cloud(gb = 75)))
+        val plain = base.withAccount { it.copy(backupBoost = true) }
+        fun quote(state: GameState, at: Long) = Json.parseToJsonElement(WebSession(engine, state, at).snapshot(at))
+            .jsonObject.getValue("prestigePayout").jsonObject
+        fun amount(offer: kotlinx.serialization.json.JsonObject, key: String) = offer.getValue(key).jsonPrimitive.content.toBigInteger()
+
+        val locked = quote(veteran(), now)
+        assertEquals(BigInteger.ZERO, amount(locked, "files"))
+        assertEquals(BigInteger.ZERO, amount(locked, "gb"))
+        for (pass in SpeedPass.entries) {
+            val entitled = shop.buySpeedPass(plain, now, pass)
+            val offer = quote(entitled, now)
+            val reset = assertNotNull(engine.factoryReset(entitled, now))
+            val synced = assertNotNull(engine.sync(entitled, now))
+            assertTrue(amount(offer, "files") > engine.backupFilesExact(entitled))
+            assertTrue(amount(offer, "gb") > engine.cloudGbExact(entitled, now))
+            assertEquals(reset.backup.filesExact - entitled.backup.filesExact, amount(offer, "files"))
+            assertEquals(synced.backup.cloud.gbExact - entitled.backup.cloud.gbExact, amount(offer, "gb"))
+            assertEquals(engine.cloudGbExact(entitled, now), synced.backup.cloud.lifetimeExact - entitled.backup.cloud.lifetimeExact)
+            val expiry = entitled.account.speedPassUntil
+            assertEquals(quote(plain, expiry), quote(entitled, expiry))
+        }
+    }
+
     @Test fun levelAndRankAreMonotoneAtTheSeamsAndAtLargeValues() {
         val rules = engine.rules
         for (level in listOf(125, 399, 400, 401, 402, 9_999, 10_000)) {
