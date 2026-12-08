@@ -1,3 +1,15 @@
 {
- "edit-base": null
+ "edit-base": null,
+ "eye_half": [
+  283,
+  25,
+  727,
+  456
+ ],
+ "eye_shut": [
+  283,
+  25,
+  727,
+  456
+ ]
 }
