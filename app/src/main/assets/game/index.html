@@ -99,15 +99,19 @@
 /* live title Miru (tools/mascot-live): same box and float as the still; shows once every layer is decoded */
 .lock-live{aspect-ratio:1/2;filter:none;opacity:0;pointer-events:none;transition:opacity .35s}
 .lock-live.on{opacity:1}.lock-scene .lock-mascot.live-on{opacity:0;transition:opacity .35s}
-.lock-live i{position:absolute;inset:0;transform-origin:50% 100%;animation:ll-breath 3.8s ease-in-out infinite}
+.lock-live i{position:absolute;inset:0;transform-origin:50% 100%}
+.lock-live .ll-sway{animation:ll-sway 6.2s ease-in-out infinite}
+.lock-live .ll-breath{animation:ll-breath 3.6s ease-in-out infinite}
 .lock-live img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
-.lock-live .ll-hl,.lock-live .ll-hr,.lock-live .ll-base{filter:drop-shadow(0 .3em .5em #4a3a8a30)}
 .lock-live .ll-hl{transform-origin:50% 26.39%;animation:ll-hl 4.6s ease-in-out infinite}
 .lock-live .ll-hr{transform-origin:50% 26.39%;animation:ll-hr 4.1s ease-in-out -1.3s infinite}
+.lock-live .ll-hand{transform-origin:34.31% 25.35%;animation:ll-wave 5.4s ease-in-out .6s infinite}
 .lock-live.paused,.lock-live.paused *{animation-play-state:paused}
-@keyframes ll-breath{0%,100%{transform:none}45%{transform:scale(1.004,1.009)}}
-@keyframes ll-hl{0%,100%{transform:skewX(.9deg)}50%{transform:skewX(-1.4deg)}}
-@keyframes ll-hr{0%,100%{transform:skewX(-.8deg)}50%{transform:skewX(1.2deg)}}
+@keyframes ll-sway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+@keyframes ll-breath{0%,100%{transform:none}45%{transform:scale(1.006,1.016)}}
+@keyframes ll-hl{0%,100%{transform:skewX(1.6deg)}50%{transform:skewX(-2.4deg)}}
+@keyframes ll-hr{0%,100%{transform:skewX(-1.4deg)}50%{transform:skewX(2.2deg)}}
+@keyframes ll-wave{0%,40%,100%{transform:none}7%,21%{transform:rotate(-5deg)}14%,28%{transform:rotate(3.5deg)}}
 .lock-scene.lock-reduce :is(.lock-bg,.lock-moon,.lock-logo,.lock-badge,.lock-halo,.lock-mascot,.lock-sticker,.lock-tile,.lock-slide,.lock-knob),
 .lock-scene.lock-reduce .lock-bg::before,.lock-scene.lock-reduce .lock-bg::after,.lock-scene.lock-reduce .lock-halo::after,.lock-scene.lock-reduce .lock-slide::before{animation:none!important;transition:none!important}
 .lock-scene.lock-reduce .lock-twinkle{display:none}
@@ -5846,10 +5850,10 @@ const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.we
 const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/f11_title.webp';   // full figure: the dialogue cut f11 fades out at the calves
 // the default title Miru also has a live version cut from that same still (tools/mascot-live/build_f11_live.py):
 // back to front, the stack at rest is the still pixel for pixel
-const LIVE_DIR = 'img/ui/mascot-live/f11/', LIVE_LAYERS = [['ll-hl', 'hair_l'], ['ll-hr', 'hair_r'], ['ll-base', 'base']];
+const LIVE_DIR = 'img/ui/mascot-live/f11/', LIVE_LAYERS = [['ll-shadow', 'shadow'], ['ll-hl', 'hair_l'], ['ll-hr', 'hair_r'], ['ll-base', 'base'], ['ll-hand', 'hand'], ['ll-cuff', 'cuff']];
 // still first, live after: the live stack only takes over once all its layers are decoded, and only for the
 // default look with motion allowed; it pauses when the title is not on screen.
-// Blinking waits for hand-drawn eye frames (docs/design/mascot/live/f11-blink-order.md)
+// Blinking waits for hand-drawn eye frames (ordered, see docs/design/mascot/live/f11-live-pilot.md)
 function mountLiveMiru(live, still) {
   const layers = [...live.querySelectorAll('img')];
   let ready = null, want = false;
@@ -5987,7 +5991,7 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
       <div class="lock-date">${date}</div>
       <div class="lock-notes"><div class="lock-badge">${$t('title_notification_badge')}</div></div>
       <div class="lock-halo"></div>
-      <img class="lock-mascot" alt=""><div class="lock-mascot lock-live" aria-hidden="true"><i>${LIVE_LAYERS.map(([c, f]) => `<img class="${c}" alt="" data-src="${LIVE_DIR}${f}.webp">`).join('')}</i></div>
+      <img class="lock-mascot" alt=""><div class="lock-mascot lock-live" aria-hidden="true"><i class="ll-sway"><i class="ll-breath">${LIVE_LAYERS.map(([c, f]) => `<img class="${c}" alt="" data-src="${LIVE_DIR}${f}.webp">`).join('')}</i></i></div>
       ${titleDecor()}
       <button id="${preview ? 'look-slide' : 'boot-go'}" class="lock-slide" ${preview ? 'disabled' : ''}>
         <span class="lock-knob" aria-hidden="true">${svg('M5 12h14m-6-6 6 6-6 6')}</span>${$t('title_slide_start')}</button><div class="lock-home"></div>
