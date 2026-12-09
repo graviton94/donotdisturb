@@ -1,6 +1,8 @@
 # 미루 리뉴얼 발주서 (12-09)
 
-기준은 `canon/miru-standing.png`(서 있는 정본)와 `canon/miru-title.webp`(타이틀 정본) 두 장뿐이다. 두 장을 **매번 같이 첨부**한다. 두 장과 다르게 나온 그림은 받지 않는다.
+정답지는 서 있는 정본 한 장이다. 발주할 때는 **`canon/miru-standing-ref.png`(마젠타 배경판)만 첨부**한다. 정본과 다르게 나온 그림은 받지 않는다.
+
+타이틀 정본(`canon/miru-title.webp`)은 그림체와 비율이 서 있는 정본과 조금 다르다. 타이틀 화면용 완성 그림으로만 쓰고, 발주에는 첨부하지 않는다. 둘을 같이 주면 AI가 두 그림체를 섞는다.
 
 ## 1. 모든 그림에 지키는 규칙
 
@@ -17,10 +19,9 @@
 - 하의·신발: 남색 체크 주름치마, 흰 니삭스, 주황 끈·초록 밑창 흰 운동화.
 - 검은 백팩 끈.
 
-### 외곽선 (두 정본에서 잰 값)
-- 선 색은 하나다. 거의 검정에 가까운 짙은 갈색(`#1A0A05`~`#260101`)이다. 색깔 있는 선, 흰 테두리, 빛 번짐 테두리는 쓰지 않는다.
-- **바깥 실루엣 선은 안쪽 선의 2배 굵기다.** 키 약 3,400px 전신 기준으로 바깥 6px, 안쪽 3px. 그림 크기가 달라도 이 비율을 지킨다.
-- 실루엣은 빈틈 없이 닫힌 선으로 두른다(누끼가 깨끗하게 떨어지게).
+### 선
+- 정본과 같은 짙은 갈색 펜선. 펜선 두께는 따로 맞추지 않는다(정본 그대로).
+- **흰 테두리는 그리지 않는다.** 흰 테두리는 받은 뒤 이쪽에서 같은 두께로 두른다.
 
 ### 칠
 - 정본과 같은 셀 채색: 바탕색, 그림자 1단, 하이라이트.
@@ -28,15 +29,23 @@
 - 바닥 그림자, 배경 소품, 글자는 넣지 않는다.
 
 ### 배경 = 누끼용
-- **배경은 마젠타 단색 `#FF00FF`.** 초록은 쓰지 않는다. 미루 옷에 초록 배터리가 있어서, 초록 배경을 빼면 배터리까지 같이 빠지고 머리카락 사이에 초록이 남는다(12-09 정본에서 실제로 1,665픽셀을 지웠다).
+- **배경은 마젠타 단색 `#FF00FF`.** 두 정본을 색상별로 재 보니 보라~자홍(색상환 270~330°) 픽셀이 사실상 0이다. 마젠타 배경만 빼면 미루 그림은 하나도 같이 빠지지 않는다.
+- 초록 배경은 쓰지 않는다. 미루 옷에 초록 배터리가 있어서, 초록 배경을 빼면 배터리까지 같이 빠지고 머리카락 사이에 초록이 남는다. 12-09 서 있는 정본에서 실제로 1,665픽셀을 지웠다.
 - 머리카락 사이, 팔과 몸 사이, 손가락 사이도 마젠타로 채운다.
+- 첨부하는 정답지(`miru-standing-ref.png`)부터 마젠타 배경이라, 생성기도 같은 배경으로 그리기 쉽다.
 
 ### 받은 뒤 처리 (이쪽에서 함)
+`python3 tools/commissions/miru_cutout.py in <받은 그림> <결과>` 한 번으로 1~3을 한다.
 1. 마젠타 키로 배경을 빼고, 가장자리에 남은 마젠타 빛을 지운다.
-2. 몸에서 떨어진 반투명 점은 지운다.
-3. 캔버스 크기, 발바닥 기준선, 눈높이를 컷마다 맞춘다.
-4. webp로 저장한다.
-5. 원본 크기로 확인한 뒤에 앱에 넣는다.
+2. 몸에서 떨어진 반투명 점을 지운다.
+3. **흰 테두리**를 두른다. 기존 그림 반입 규칙과 같은 방식이다.
+   - 바깥 실루엣을 따라 고르게 두른다.
+   - 굵기는 그림 키의 0.3%다. 키 1,000px이면 3px이다.
+   - 실루엣 안쪽에 막힌 틈(머리카락 사이 등)은 흰색으로 메워진다.
+4. 캔버스 크기, 발바닥 기준선, 눈높이를 컷마다 맞춘다.
+5. webp로 저장하고, 원본 크기로 확인한 뒤에 앱에 넣는다.
+
+시험: 정답지(마젠타판)를 이 도구로 다시 빼서 정본과 비교했다. 누끼 영역이 99.99% 일치하고, 색 차이는 평균 0.05다.
 
 ## 2. 발주 목록
 
@@ -73,7 +82,7 @@
 - 자리가 '우'인 컷: 손짓과 시선이 왼쪽(화면 안쪽)을 향한다.
 
 ### B. 계절 의상 4벌 × 3장
-옷만 바꾸고 얼굴·머리·장식은 정본 그대로다. 위의 외곽선 규칙을 지킨다.
+옷만 바꾸고 얼굴·머리·장식은 정본 그대로다.
 
 | 벌 | id |
 |---|---|
@@ -83,7 +92,7 @@
 | 겨울 니트 | winter_knit |
 
 벌마다 아래 3장이다.
-1. **타이틀**: 타이틀 정본과 같은 포즈·구도·크기(1080×2160).
+1. **타이틀**: 타이틀 정본과 같은 포즈·구도·크기(1080×2160). 이 한 장만 예외로 `canon/miru-title-ref.png`(타이틀 마젠타판)를 **포즈 참고용**으로 같이 첨부한다. 얼굴·그림체는 서 있는 정본을 따르라고 적는다.
 2. **대화**: 서 있는 정본과 같은 포즈, 전신 1:1.6. 앱에서 종아리까지 잘라 쓴다.
 3. **SD 3포즈**: 쉼(rest), 말(talk), 졸음(doze). 지금 SD 스티커 87장과 같은 그림체, 384×384.
 
@@ -97,10 +106,10 @@
 ## 3. 프롬프트 틀 (영문, 컷마다 [ ]만 바꿈)
 
 ```
-Use the two attached images as the exact character reference (same face, hair, colours, outfit, proportions, line style).
+Use the attached image as the exact character reference (same face, hair, colours, outfit, proportions, line style).
 Full-body anime cel illustration of this girl, [POSE / EXPRESSION].
 Same height, eye level and foot position as the standing reference. Front view.
-Line art: one near-black dark-brown line colour; the outer silhouette line is twice as thick as the inner lines; closed silhouette.
+Line art: same dark-brown line art as the reference. No white border or sticker outline around the figure.
 Flat cel shading: base colour, one shadow tone, highlights; gradient only in the hair.
 Background: solid flat magenta #FF00FF everywhere, including gaps between hair strands, arms and fingers. No floor shadow, no props, no text.
 Portrait 1080x1728.

@@ -7,8 +7,9 @@
 | 무엇 | 파일 | 쓰임 |
 |---|---|---|
 | 캐릭터 설정 | `model-sheet-v2.png`, `character-sheet.md`, `persona.md`, `lines-v2.json` | 디자인·성격·대사 기준. 이름 미루 / Miru |
-| **서 있는 정본** | `canon/miru-standing.png` (1330×3461, 투명) | 모든 리뉴얼의 기준. 정면, 차렷 |
-| **타이틀 정본** | `canon/miru-title.webp` = 앱 `img/ui/mascot-f/title_v2.webp` | 타이틀 화면. 손 흔들며 걷는 포즈 |
+| **서 있는 정본** | `canon/miru-standing.png` (1330×3461, 투명, 흰 테두리) | 유일한 정답지. 정면, 차렷 |
+| 발주 첨부용 | `canon/miru-standing-ref.png` (마젠타 배경, 흰 테두리 없음) | 모든 발주에 이것만 첨부 |
+| **타이틀 정본** | `canon/miru-title.webp` = 앱 `img/ui/mascot-f/title_v2.webp` (흰 테두리) | 타이틀 화면 전용. 그림체·비율이 서 있는 정본과 조금 달라 정답지로 쓰지 않는다. 마젠타판 `miru-title-ref.png`는 의상 타이틀 포즈 참고용 |
 | SD 스티커 87장 | 앱 `img/ui/mascot/a01~i08.webp` | 플레이 중 반응, 안내, 빈 화면 |
 | 타이틀 배경 4장 | 앱 `img/title-bg/` | 버스 정류장, 해빙 산책로, 조명 광장, 비 오는 옥상 |
 | 로고·말풍선 | 앱 `img/title/logo-ko/en`, `bubble-bell/chat/mail/pop` | 타이틀 |
@@ -26,6 +27,12 @@
 - **계절 의상 4벌**: 우비·해빙 출근·겨울 우편·겨울 니트, 벌마다 5장. 외곽선이 정본과 달라 정본이 아니다. 리뉴얼한 그림이 들어올 때까지만 앱에 둔다.
 - **Live2D 시도와 레이어 재작업 시도**(`live/` 폴더 전부): 지웠다. 깃 기록에는 남아 있다.
 - `concept-v0.png`, `model-sheet-v1.png`, `ref-*.png`: 예전 참고 그림이다.
+
+## 누끼와 흰 테두리
+
+- 모든 미루 그림은 같은 규칙으로 들인다: 마젠타 배경 빼기, 떨어진 점 지우기, 흰 테두리 두르기(그림 키의 0.3%).
+- 도구: `tools/commissions/miru_cutout.py`. 기존 F컷 반입 규칙(`slice_tachie.py`)과 같은 테두리 방식이다.
+- 펜선 두께는 맞추지 않는다. 정본 펜선 그대로 둔다.
 
 ## 애니메이션
 
