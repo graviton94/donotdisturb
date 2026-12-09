@@ -137,7 +137,7 @@ fun serve(
             "buy" -> session.buy(q.getValue("app"), now, equip = q["equip"] == "1")
             "upgrade" -> session.upgrade(q.getValue("app"), now)
             "syncPlan" -> session.syncPlan(now)
-            "reset", "sync", "syncWithUpgrade" -> {
+            "reset", "sync", "syncConfirmed", "syncWithUpgrade" -> {
                 val selected = if (listOf("generation", "stars", "mutation").any(q::containsKey))
                     PrestigeExchangeSelection(generation ?: -1, q["stars"].orEmpty().split(",").filter(String::isNotBlank).toSet(),
                         q["mutation"] == "1")
@@ -145,7 +145,9 @@ fun serve(
                 when (route) {
                     "reset" -> session.reset(now, selected)
                     "sync" -> session.sync(now, selected)
-                    else -> cloudUpgradeSelection(q)?.let { session.sync(now, selected, it) } ?: """{"ok":false}"""
+                    "syncConfirmed" -> session.sync(now, selected, quoteId = q["quoteId"].orEmpty())
+                    else -> cloudUpgradeSelection(q)?.let { session.sync(now, selected, it, q["quoteId"].orEmpty()) }
+                        ?: """{"ok":false,"reason":"sync_selection"}"""
                 }
             }
             "offline" -> session.offline(q.getValue("ms").toLong(), now)

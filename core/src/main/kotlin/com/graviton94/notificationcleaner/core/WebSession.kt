@@ -16,6 +16,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.math.BigInteger
+import java.security.MessageDigest
 
 data class CloudUpgradeSelection(
     val run: String,
@@ -420,14 +421,19 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun tapDrill(now: Long): String { state = engine.tapDrill(tick(now), now); return buildJsonObject { put("taps", state.drillTaps) }.toString() }
 
     /** 클라우드 동기화 (2nd prestige) and its shop: GB survives everything. */
-    fun sync(now: Long, exchange: PrestigeExchangeSelection? = null, upgrade: CloudUpgradeSelection? = null): String =
-        act(now, prestige = "sync", cloudUpgrade = upgrade) { s ->
+    fun sync(now: Long, exchange: PrestigeExchangeSelection? = null, upgrade: CloudUpgradeSelection? = null,
+             quoteId: String? = null): String {
+        val confirmed = quoteId != null || upgrade != null
+        return act(now, prestige = "sync", cloudUpgrade = upgrade, failureReason = "sync_requote".takeIf { confirmed }) { s ->
             if (upgrade != null && upgrade.run != runKey(s)) return@act s
             val synced = meta.sync(s, now, exchange) ?: return@act s
+            if (confirmed && (synced.backup.cloud.syncs <= s.backup.cloud.syncs ||
+                    quoteId != syncQuoteId(s, syncTerms(s, synced)))) return@act s
             val done = if (upgrade == null) synced else buyWithSync(s, synced, upgrade) ?: return@act s
             offlineAdOffer = null
             done
         }
+    }
 
     private fun buyWithSync(before: GameState, synced: GameState, upgrade: CloudUpgradeSelection): GameState? {
         val cloud = synced.backup.cloud
@@ -447,19 +453,11 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         return buildJsonObject {
             put("ok", after != null)
             if (after == null) return@buildJsonObject
-            put("run", runKey(before))
+            val terms = syncTerms(before, after)
+            terms.forEach { (key, value) -> put(key, value) }
+            put("quoteId", syncQuoteId(before, terms))
             val old = before.backup.cloud
             val cloud = after.backup.cloud
-            amount("paidGb", cloud.gbExact - old.gbExact)
-            amount("gbAfterSync", cloud.gbExact)
-            if (engine.rules.progressionV3 && old.syncs > 0)
-                put("atCycleCeiling", cloud.lifetimeExact - old.lifetimeExact == engine.rules.repeatGbCeiling(old.syncs))
-            putJsonObject("resetLayer") {
-                amount("points", before.wallet)
-                amount("files", before.backup.filesExact)
-                put("resets", before.backup.resets)
-                put("backupRanks", before.backup.items.values.sumOf(Int::toLong))
-            }
             putJsonArray("cloudUpgrades") {
                 CloudItem.entries.filter { engine.cloudOpen(after, it) && cloud.lv(it) < Int.MAX_VALUE }.forEach { item ->
                     val cost = engine.cloudPriceExact(after, item)
@@ -474,6 +472,34 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 }
             }
         }.toString()
+    }
+
+    private fun syncTerms(before: GameState, after: GameState) = buildJsonObject {
+        put("run", runKey(before))
+        val old = before.backup.cloud
+        val cloud = after.backup.cloud
+        amount("paidGb", cloud.gbExact - old.gbExact)
+        amount("gbAfterSync", cloud.gbExact)
+        if (engine.rules.progressionV3 && old.syncs > 0)
+            put("atCycleCeiling", cloud.lifetimeExact - old.lifetimeExact == engine.rules.repeatGbCeiling(old.syncs))
+        putJsonObject("resetLayer") {
+            amount("points", before.wallet)
+            amount("files", before.backup.filesExact)
+            put("resets", before.backup.resets)
+            put("backupRanks", before.backup.items.values.sumOf(Int::toLong))
+            put("level", before.level)
+            put("apps", before.appLevels.size)
+            put("appRanks", before.appLevels.values.sumOf(Int::toLong))
+            put("proApps", before.pro.size)
+            put("eventCards", before.events.size)
+            put("assistRanks", before.assists.values.sumOf(Int::toLong))
+        }
+    }
+
+    // Only confirmed terms and cycle identity matter. Routine clock and battery ticks can continue.
+    private fun syncQuoteId(before: GameState, terms: JsonObject): String {
+        val content = "${before.backup.cloud.syncs}:${before.prestigeRhythm.cycleStartedAt}:$terms"
+        return MessageDigest.getInstance("SHA-256").digest(content.toByteArray(Charsets.UTF_8)).toHexString()
     }
 
     fun buyCloud(item: String, now: Long): String = act(now) { s ->
@@ -1433,7 +1459,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     private fun act(
         now: Long, offline: Boolean = false, prestige: String? = null,
         operation: String? = null, operationId: String? = null,
-        cloudUpgrade: CloudUpgradeSelection? = null,
+        cloudUpgrade: CloudUpgradeSelection? = null, failureReason: String? = null,
         quoted: ((GameState) -> BigInteger)? = null, f: (GameState) -> GameState,
     ): String {
         val before = tick(now)
@@ -1450,6 +1476,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val scenes = if (changed) takeScenes(before, now, source) else emptyList()
         return buildJsonObject {
             put("ok", changed)
+            if (!changed && failureReason != null) put("reason", failureReason)
             putProgress(before, now, if (source == "reward_claimed") "reward" else source, scenes)
             if (changed && (paidPrestige || operation != null))
                 put("telemetryEvent", telemetryEvent(source, operationId) {

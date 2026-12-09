@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 확인한 동기화 견적에 지워질 진행을 묶어 새 앱·백업 강화가 오래된 확인으로 사라지는 것을 방지 · 코어 246개와 JVM HTTP 오래된 견적·정상 저장·재전송 검사 통과 · 화면 세션 요청은 `syncPlan.quoteId`를 `syncConfirmed` 또는 `syncWithUpgrade`에 전달하고 `sync_requote`에 새 견적 표시. [재현 §6](../balance/post-reset-sync.md#6-확인-이후-새-진행-보존) · [최신 필드와 예시](../balance/api-changes.md#동기화-확인-견적과-영구-강화)
+
 - 이 커밋 · 동기화 전에 사라질 자원과 살 수 있는 영구 강화를 견적 내고 선택한 1개와 함께 한 번에 정산 · 코어 243개 통과, 168일 원장의 반복 195건 중 155건이 회차 상한 · 화면 세션 요청은 동기화 카드의 `syncPlan`·`syncWithUpgrade` 연결과 기존 `sync` 선택 유지. [근거 §5](../balance/post-reset-sync.md#5-후속-구현--영구-강화까지-보고-동기화-선택) · [필드와 예시](../balance/api-changes.md#동기화-확인-견적과-영구-강화)
 
 - 이 커밋 · 초기화가 반복 동기화 잠금을 푼 순간 `reset()`에 `syncOffer.gb`·`gbShort` 제공 · 코어 240개, 168일 짝 대조 정체일 10/280→0/280, 첫 진행 관측 50개 시각 일치 · 화면 세션 요청은 초기화 완료 카드에서 안내를 읽어 기존 동기화 확인으로 연결. [결과 §3·재현 §4](../balance/post-reset-sync.md) · [예시 JSON](../balance/api-changes.md#초기화-직후-동기화-안내)

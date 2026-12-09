@@ -46,6 +46,8 @@ class CloudSyncPlanTest {
         assertEquals("39", resetLayer.text("files"))
         assertEquals("2", resetLayer.text("backupRanks"))
         assertEquals(engine.rules.syncMinResets.toString(), resetLayer.text("resets"))
+        assertEquals("3", resetLayer.text("apps"))
+        assertEquals("3", resetLayer.text("appRanks"))
         val item = CloudItem.CloudEventSlot
         assertFalse(plan.offer(item).flag("canBuyNow"))
         assertTrue(plan.offer(item).flag("canBuyAfter"))
@@ -53,7 +55,7 @@ class CloudSyncPlanTest {
         assertEquals(4, session.state.backup.cloud.syncs)
         val plain = parse(WebSession(engine, withPass, now).sync(now))
         assertNull(plain.getValue("prestigeReceipt").jsonObject["cloudUpgrade"])
-        val result = parse(session.sync(now, upgrade = selected))
+        val result = parse(session.sync(now, upgrade = selected, quoteId = plan.text("quoteId")))
         assertTrue(result.flag("ok"))
         val receipt = result.getValue("prestigeReceipt").jsonObject
         assertEquals(plain.getValue("prestigeReceipt").jsonObject.text("paid"), receipt.text("paid"))
@@ -68,7 +70,7 @@ class CloudSyncPlanTest {
         assertEquals(0, restored.state.backup.resets)
         assertEquals(1, restored.state.backup.cloud.lv(item))
         assertEquals(upgrade.n("gbLeft"), restored.state.backup.cloud.gbExact)
-        assertFalse(parse(restored.sync(now, upgrade = selected)).flag("ok"))
+        assertFalse(parse(restored.sync(now, upgrade = selected, quoteId = plan.text("quoteId"))).flag("ok"))
     }
 
     @Test fun staleOrUnaffordableUpgradeLeavesBothLayersUntouched() {
@@ -83,7 +85,7 @@ class CloudSyncPlanTest {
         for (invalid in listOf(unaffordable, available.copy(costGb = available.costGb + BigInteger.ONE),
             available.copy(rankAfter = 2), available.copy(gbAfterSync = available.gbAfterSync + BigInteger.ONE),
             available.copy(run = "stale"))) {
-            assertFalse(parse(session.sync(now, upgrade = invalid)).flag("ok"))
+            assertFalse(parse(session.sync(now, upgrade = invalid, quoteId = plan.text("quoteId"))).flag("ok"))
             assertEquals(before, session.state.backup)
         }
         assertTrue(parse(session.sync(now)).flag("ok"))
@@ -92,5 +94,47 @@ class CloudSyncPlanTest {
     @Test fun lockedCloudSyncDoesNotQuoteAnUpgrade() {
         val locked = ready.copy(backup = ready.backup.copy(resets = engine.rules.syncMinResets - 1))
         assertEquals("""{"ok":false}""", WebSession(engine, locked, now).syncPlan(now))
+    }
+
+    @Test fun staleConfirmationCannotClearNewAppOrBackupProgressEvenWithTheSameGbQuote() {
+        val session = WebSession(engine, ready, now)
+        val old = parse(session.syncPlan(now))
+        val item = CloudItem.CloudEventSlot
+        assertTrue(parse(session.upgrade("alarm", now)).flag("ok"))
+        assertTrue(parse(session.buyBackup(BackupItem.Value.name, now)).flag("ok"))
+        val current = parse(session.syncPlan(now))
+        assertEquals(old.text("paidGb"), current.text("paidGb"))
+        assertEquals(old.text("gbAfterSync"), current.text("gbAfterSync"))
+        assertEquals(old.offer(item), current.offer(item))
+        val progress = session.state
+        for (upgrade in listOf(null, old.select(item))) {
+            val stale = parse(session.sync(now, upgrade = upgrade, quoteId = old.text("quoteId")))
+            assertFalse(stale.flag("ok"))
+            assertEquals("sync_requote", stale.text("reason"))
+            assertNull(stale["prestigeReceipt"])
+            assertEquals(progress.wallet, session.state.wallet)
+            assertEquals(progress.appLevels, session.state.appLevels)
+            assertEquals(progress.backup, session.state.backup)
+        }
+        assertTrue(parse(session.sync(now, quoteId = current.text("quoteId"))).flag("ok"))
+        assertEquals(0, session.state.backup.cloud.lv(item))
+    }
+
+    @Test fun aConfirmedUpgradeRequiresTheQuoteEvenWhenItsPriceAndWalletMatch() {
+        val session = WebSession(engine, ready, now)
+        val plan = parse(session.syncPlan(now))
+        val item = plan.select(CloudItem.CloudEventSlot)
+        assertEquals("sync_requote", parse(session.sync(now, upgrade = item)).text("reason"))
+        assertEquals(4, session.state.backup.cloud.syncs)
+    }
+
+    @Test fun aBatteryTickAndRestoringTheSameSaveDoNotInvalidateTheQuote() {
+        val session = WebSession(engine, ready.copy(energy = 5, nextChargeAt = now + 1_000), now)
+        val quote = parse(session.syncPlan(now)).text("quoteId")
+        val later = now + 2_000
+        val restored = WebSession(engine, SaveCodec.decode(session.save()), later)
+        assertEquals(quote, parse(restored.syncPlan(later)).text("quoteId"))
+        assertTrue(restored.state.energy > 5)
+        assertTrue(parse(restored.sync(later, quoteId = quote)).flag("ok"))
     }
 }
