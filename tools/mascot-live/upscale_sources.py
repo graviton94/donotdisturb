@@ -26,6 +26,8 @@ FACE = (230, 20, 590, 370)
 SETS = {   # set: [(name prefix, box or None)], first match wins
     "rig1": [("edit-base", None), ("eye_", FACE), ("mouth_", FACE), ("brow_", FACE),
              ("arm_wave", (0, 120, 460, 960)), ("arm_phone", (440, 150, 720, 960))],
+    "rig1-v2": [("edit-base", None), ("eye_", FACE), ("mouth_", FACE), ("brow_", FACE),
+                ("arm_wave", (0, 120, 460, 960)), ("arm_phone", (440, 150, 720, 960))],
     "rig1-hanbok": [("edit-base", None), ("arm_wave", (0, 120, 460, 960)), ("arm_phone", (440, 150, 720, 960))],
     "title-v3": [("edit-base", None), ("eye_", FACE), ("mouth_", FACE)],
 }
