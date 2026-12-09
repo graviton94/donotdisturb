@@ -30,6 +30,7 @@ SETS = {   # set: [(name prefix, box or None)], first match wins
                 ("arm_wave", (0, 120, 460, 960)), ("arm_phone", (440, 150, 720, 960))],
     "rig1-hanbok": [("edit-base", None), ("arm_wave", (0, 120, 460, 960)), ("arm_phone", (440, 150, 720, 960))],
     "title-v3": [("edit-base", None), ("eye_", FACE), ("mouth_", FACE)],
+    "live2d": [("base", None)],
 }
 
 
