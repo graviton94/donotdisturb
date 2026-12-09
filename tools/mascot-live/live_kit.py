@@ -382,15 +382,22 @@ def _aligned_on(variant, base, roi, mask, motion):
     return moved, warp
 
 
-def keyed(rgb):
-    """A part drawn on key green (#00FF00), as RGBA: alpha by the distance from that green, not by green over red
-    and blue, so a green cuff cell (#34C759, 117 away) stays solid; the green spill taken off the soft fringe."""
+def keyed(rgb, cells=True):
+    """A part drawn on key green (#00FF00), as RGBA. A part with green battery cells (cells=True: clothes, arms)
+    is keyed by the distance from that green, not by green over red and blue, so a cell (#34C759, or a near-key
+    (32, 192, 48) in a redraw: 85 away) stays solid. A part with no green in its design (hair) is keyed by
+    chroma as well: the redraw leaves other greens in the gaps between strands (lime, dark green), and those are
+    background too. The green spill is taken off the soft fringe only, so a cell keeps its colour."""
     rgb = rgb.astype(np.float32)
-    a = np.clip((np.linalg.norm(rgb - (0, 255, 0), axis=2) - 40) / 50, 0, 1)
+    a = np.clip((np.linalg.norm(rgb - (0, 255, 0), axis=2) - 40) / 40, 0, 1)
+    if not cells:
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        green = np.clip((g - np.maximum(r, b) - 40) / 40, 0, 1) * np.clip((40 - b) / 15, 0, 1)
+        a = np.minimum(a, 1 - green)
     out = rgb.copy()
     # the spill: the soft fringe, and the line's own rim, which the key green tints (a dark line on green is dark
-    # green, solid by its distance); a green cell well inside the drawing keeps its colour
-    fringe = cv2.dilate((a < 1).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    # green, solid by its distance)
+    fringe = cv2.dilate((a < .5).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     out[..., 1] = np.where(fringe, np.minimum(rgb[..., 1], rgb[..., [0, 2]].max(2)), rgb[..., 1])
     return np.dstack([out, a * 255])
 
@@ -399,7 +406,7 @@ def plate(src: Path, name, size):
     """parts/<name> keyed, at size (RGBA, float). A plate is only shown where the edit base hides it (the hair
     behind the body, what is behind a raised hand), never instead of a drawn line of the base."""
     path = next((src / "parts").glob(name + ".*"))
-    keyed_ = keyed(np.asarray(Image.open(path).convert("RGB")))
+    keyed_ = keyed(np.asarray(Image.open(path).convert("RGB")), cells=not name.startswith("hair"))
     return cv2.resize(keyed_, size, interpolation=cv2.INTER_AREA)
 
 
