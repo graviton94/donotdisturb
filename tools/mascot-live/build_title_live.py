@@ -18,7 +18,7 @@ and nothing hidden is made up:
     cuff        the cuff_front part, over the wrist: the join of hand and sleeve is always under it
   ui/mascot-f/title_v2.webp  the still: the layers at rest
 The parts are redrawn sheets, so each is laid on the edit base first (an affine, a few px; the cuff by a shift). The face variants are
-laid on the body's face by the ring around each part.
+laid on the edit base (where the body is laid too) by the ring around each part.
 
 Run: python3 tools/mascot-live/build_title_live.py   (Pillow, numpy, opencv-python-headless)
 Then python3 tools/game-page/build.py. Coordinates below are in the 720x1440 cut.
@@ -77,7 +77,7 @@ def plan():
     faces, masks = {}, kit.part_masks(PATCHES, SIZE)
     for part in PATCHES:
         for name in variants(part):
-            faces[name] = (part, kit.aligned_around(kit.load_rgb(SRC, source(name), SIZE), body[..., :3], masks[part])[1])
+            faces[name] = (part, kit.aligned_around(kit.load_rgb(SRC, source(name), SIZE), art, masks[part])[1])
     return dict(warps=warps, faces=faces, masks=masks)
 
 

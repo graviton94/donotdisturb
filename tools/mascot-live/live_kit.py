@@ -24,6 +24,11 @@ def save(arr, path, **kw):
     Image.fromarray(arr).save(path, method=6, exact=True, **({"quality": 90, "alpha_quality": 100} | kw))
 
 
+def _plausible(warp, most_shift=30, most_skew=.05):
+    """A redraw lands within ~20 px of the base, barely turned or scaled."""
+    return (np.abs(warp[:, :2] - np.eye(2)).max() <= most_skew) and (np.abs(warp[:, 2]).max() <= most_shift)
+
+
 def poly_mask(poly, size):
     m = Image.new("L", size, 0)
     ImageDraw.Draw(m).polygon(poly, fill=255)
@@ -358,12 +363,19 @@ def _aligned_on(variant, base, roi, mask, motion):
     g_base, g_var = gray(base), gray(variant)
     win = cv2.createHanningWindow((x1 - x0, y1 - y0), cv2.CV_32F)
     (dx, dy), _ = cv2.phaseCorrelate(g_base[y0:y1, x0:x1], g_var[y0:y1, x0:x1], win)
-    warp = np.array([[1, 0, dx], [0, 1, dy]], np.float32)
+    # phase correlation sees the whole roi, the changed part too (shut eyes), and can lock on to a wrong shift: ECC
+    # starts from it, then from no shift, and the first warp a redraw can have (a few px, near-identity) is kept
     criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-5)
-    try:
-        _, warp = cv2.findTransformECC(g_base, g_var, warp, motion, criteria, mask, 5)
-    except cv2.error:
-        pass   # phase correlation alone is close enough for a part patch
+    warp = np.eye(2, 3, dtype=np.float32)
+    for start in ((dx, dy), (0, 0)):
+        init = np.array([[1, 0, start[0]], [0, 1, start[1]]], np.float32)
+        try:
+            _, found = cv2.findTransformECC(g_base, g_var, init, motion, criteria, mask, 5)
+        except cv2.error:
+            continue
+        if _plausible(found):
+            warp = found
+            break
     h, w = g_base.shape
     moved = cv2.warpAffine(variant, warp, (w, h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
                            borderMode=cv2.BORDER_REPLICATE)
