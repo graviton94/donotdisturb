@@ -15,6 +15,11 @@
 - Host `24yearsold-see-through-demo.hf.space` is already allowed.
 - `pip install gradio_client` then `python tools/mascot-live/see_through.py` (resolution 1280, seed 42,
   left/right split on). Output goes to `see-through/`.
+- Also needs `pip install opencv-python-headless numpy` (cv2 is not preinstalled).
+- 2026-12-09 run: the HF_TOKEN account's free ZeroGPU quota was too low (the demo asks for 180 s per
+  call, 131 s were left; reset in ~24 h). `see-through/input.png` (keyed x2 base) is ready.
+  Options: retry after the reset, use an HF PRO account (40 min/day), or duplicate the Space onto a
+  paid GPU.
 
 ## Next
 1. Check every layer at full size (dark + magenta backgrounds); list bad splits before rigging.
