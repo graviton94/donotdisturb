@@ -8,7 +8,7 @@
 
 ## 타이틀
 
-- `title_v3`: 타이틀 화면 미루. 코드로 살짝 위아래로 움직인다.
+- `title-loop/l1`·`l2`: 타이틀 반복 연출(폰 보는 미루 → 놀란 미루). title_v3는 canon/miru-title.webp에만 보관.
 
 ## 대화 컷
 
