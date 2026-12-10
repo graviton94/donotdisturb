@@ -863,8 +863,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
             cycleActiveMs = s.cycleActiveMs,
             prestigeRhythm = afterResetRhythm(s, paid),
+            dailyBonusDay = carriedDailyAppBonuses(s),
         )
     }
+
+    private fun carriedDailyAppBonuses(s: GameState): Map<String, Long> =
+        if (rules.progressionV3 && rules.appEffectRefresh == AppEffectPilot.DailyCarry && !s.challengeBoard)
+            s.dailyBonusDay.filterKeys { it == "momo" || it == "airbnb" }
+        else emptyMap()
 
     private fun afterResetRhythm(s: GameState, paid: BigInteger): PrestigeRhythm {
         val r = s.prestigeRhythm
@@ -1013,6 +1019,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 nextMajorEventAt = s.nextMajorEventAt,
                 previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
                 prestigeRhythm = afterSync,
+                dailyBonusDay = carriedDailyAppBonuses(s),
             )
     }
 
@@ -1348,6 +1355,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val refreshedJelly = effectPilot.includes(AppEffectPilot.Jelly)
         val refreshedAirbnb = effectPilot.includes(AppEffectPilot.Airbnb)
         val refreshedOther = effectPilot.includes(AppEffectPilot.Other)
+        val refreshedDance = refreshedOther || effectPilot == AppEffectPilot.Dance
         var jellyPopped = false
         var jellyNeighbor: Row? = null
         var jellyBurstEffects: MutableSet<String>? = null
@@ -1560,7 +1568,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 }
                 // phase 2: 25% copies by hash roll, so the board's random sequence is untouched
                 "lazada", "dance" -> {
-                    val copy = if (refreshedOther && burstApp == "dance") physicalBursts >= 3 && !danceCopied
+                    val copy = if (refreshedDance && burstApp == "dance") physicalBursts >= 3 && !danceCopied
                         else Math.floorMod(mix(roll xor (chain * 7919L)), 4L) == 0L
                     if (copy) {
                         pattern = pattern + burstApp
@@ -1622,14 +1630,17 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val today = now / 86_400_000L
         val firstEffects = burstEffects?.firstOrNull()
         if (bursts.isNotEmpty()) {
+            val additiveDaily = effectPilot == AppEffectPilot.AdditiveDaily || effectPilot == AppEffectPilot.DailyCarry
+            var dailyMultiplier = 1L
             for ((app, mult) in listOf("momo" to 3L, "airbnb" to 5L)) {
                 if (refreshedAirbnb && app == "airbnb") continue
                 if (on(s, app) && (dailyBonusDay[app] ?: -1L) < today) {
-                    scaleEarned(mult)
+                    if (additiveDaily) dailyMultiplier += mult - 1L else scaleEarned(mult)
                     dailyBonusDay = dailyBonusDay + (app to today)
                     firstEffects?.add(app)
                 }
             }
+            if (dailyMultiplier > 1L) scaleEarned(dailyMultiplier)
             if (refreshedAirbnb && physicalBursts >= 2 && airbnbBurstPaid.signum() > 0 &&
                 (dailyBonusDay["airbnb"] ?: -1L) < today) {
                 earned += airbnbBurstPaid

@@ -91,9 +91,10 @@ class AppEffectRefreshTest {
     }
 
     @Test fun danceCopiesAfterTheThirdPhysicalBurstAndNotAfterScoringOnly() {
-        val engine = engine(AppEffectPilot.Other)
+        val engine = engine(AppEffectPilot.Dance)
         val triple = board("dance", "memo", "weather", "alarm", "weather", "memo", "dance")
         val outcome = assertNotNull(engine.swipe(triple, 4, now, visuals = true))
+        assertEquals(outcome, engine(AppEffectPilot.Other).swipe(triple, 4, now, visuals = true))
         val bursts = outcome.beats.filterIsInstance<Beat.Burst>()
         assertEquals(3, bursts.size)
         assertEquals(1, bursts.count { "dance" in it.effects })
@@ -101,6 +102,53 @@ class AppEffectRefreshTest {
 
         val first = assertNotNull(engine.swipe(board("dance", "alarm", "dance"), 2, now, visuals = true))
         assertFalse(first.beats.filterIsInstance<Beat.Burst>().any { "dance" in it.effects })
+    }
+
+    @Test fun additiveDailyPreservesSoloAmountsAndOnlyChangesOverlappingClaims() {
+        val live = engine(AppEffectPilot.Off)
+        val additive = engine(AppEffectPilot.AdditiveDaily)
+        val start = board("memo", "airbnb", "alarm", "airbnb", "memo", extra = listOf("momo"))
+        val today = dayOf(now)
+        val used = mapOf("momo" to today, "airbnb" to today)
+        for (claimed in listOf(used, used - "momo", used - "airbnb")) {
+            val state = start.copy(dailyBonusDay = claimed)
+            assertEquals(assertNotNull(live.swipe(state, 3, now)), additive.swipe(state, 3, now))
+        }
+        val normal = assertNotNull(live.swipe(start.copy(dailyBonusDay = used), 3, now))
+        val oldStack = assertNotNull(live.swipe(start, 3, now))
+        val newStack = assertNotNull(additive.swipe(start, 3, now))
+        assertEquals(normal.earned * BigInteger.valueOf(15), oldStack.earned)
+        assertEquals(normal.earned * BigInteger.valueOf(7), newStack.earned)
+        assertEquals(used, newStack.state.dailyBonusDay)
+        val unequipped = start.copy(active = start.active - "momo")
+        assertEquals(live.swipe(unequipped, 3, now), additive.swipe(unequipped, 3, now))
+        val onNextDay = assertNotNull(additive.swipe(start.copy(dailyBonusDay = used), 3, now + DAY_MS))
+        assertEquals(used.mapValues { today + 1 }, onNextDay.state.dailyBonusDay)
+    }
+
+    @Test fun dailyCarryRetainsTheTwoClaimsAcrossBothPrestigesAndSaveRestore() {
+        val live = engine(AppEffectPilot.Off)
+        val carry = engine(AppEffectPilot.DailyCarry)
+        val today = dayOf(now)
+        val used = mapOf("momo" to today, "airbnb" to today)
+        val start = board("memo", "airbnb", "alarm", "airbnb", "memo", extra = listOf("momo"))
+        val first = assertNotNull(carry.swipe(start, 3, now))
+        val ready = first.state.copy(level = 126, runEarned = carry.rules.levelP(126),
+            dailyBonusDay = first.state.dailyBonusDay + ("weather" to today),
+            backup = Backup(resets = carry.rules.syncMinResets, lifetime = 500, cloud = Cloud(syncs = 4)),
+            prestigeRhythm = PrestigeRhythm(previousRun = PrestigeRun(125, BigInteger.TEN),
+                latestRun = PrestigeRun(126, BigInteger.TEN), cycleStartedAt = now - 7 * DAY_MS))
+        val reset = assertNotNull(carry.factoryReset(ready, now))
+        val sync = assertNotNull(carry.sync(ready, now))
+        assertTrue(assertNotNull(live.factoryReset(ready, now)).dailyBonusDay.isEmpty())
+        for (result in listOf(reset, sync)) {
+            val restored = SaveCodec.decode(SaveCodec.encode(result))
+            assertEquals(used, restored.dailyBonusDay)
+            assertEquals(live.swipe(start.copy(dailyBonusDay = used), 3, now),
+                carry.swipe(start.copy(dailyBonusDay = restored.dailyBonusDay), 3, now))
+            assertEquals(used.mapValues { today + 1 }, assertNotNull(
+                carry.swipe(start.copy(dailyBonusDay = restored.dailyBonusDay), 3, now + DAY_MS)).state.dailyBonusDay)
+        }
     }
 
     @Test fun greenOnlyAddsFeverForADeckWithThreeSocialApps() {
@@ -119,9 +167,11 @@ class AppEffectRefreshTest {
         val start = board("memo", "weather", "alarm", "weather", "memo", extra = listOf("search", "ai"))
         val v2 = engine.rules.copy(progressionV3 = false)
         for ((rules, state) in listOf(v2 to start, engine.rules to start.copy(challengeBoard = true))) {
-            val enabled = assertNotNull(Engine(rules).swipe(state, 3, now, visuals = true))
             val disabled = assertNotNull(Engine(rules.copy(appEffectRefresh = AppEffectPilot.Off)).swipe(state, 3, now, visuals = true))
-            assertEquals(disabled, enabled)
+            for (pilot in AppEffectPilot.entries) {
+                val enabled = Engine(rules.copy(appEffectRefresh = pilot)).swipe(state, 3, now, visuals = true)
+                assertEquals(disabled, enabled, "Unexpected effect in $pilot")
+            }
         }
     }
 }

@@ -4,7 +4,8 @@ import java.math.BigInteger
 
 private const val LONG_DAY_MS = 86_400_000L
 
-private class LongGrowth(private val profile: Profile, private val seed: Int, private val checkpoints: File) : DailyAudit {
+private class LongGrowth(private val profile: Profile, private val seed: Int, private val checkpoints: File,
+    private val trackDailyEffects: Boolean = false) : DailyAudit {
     override val throughDay = 0
     private var foregroundMs = 0L
     private var eventP = BigInteger.ZERO
@@ -18,6 +19,7 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     private var gateP = BigInteger.ZERO
     private var frontierP = BigInteger.ZERO
     private var carryP = BigInteger.ZERO
+    val dailyEffectClaims = LongArray(3) // Momo only, Airbnb only, both on one swipe.
     private val previousPrestige = mutableMapOf<String, Pair<Long, Long>>()
     private val previousClaim = mutableMapOf<String, Long>()
     private var run = 1
@@ -85,6 +87,16 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
         gateP += outcome.lateChainPaid
         frontierP += outcome.frontierChainPaid
         carryP += outcome.prestigeCarryPaid
+        if (trackDailyEffects && before.dailyBonusDay !== outcome.state.dailyBonusDay) {
+            val after = outcome.state.dailyBonusDay
+            val momo = before.dailyBonusDay["momo"] != after["momo"]
+            val airbnb = before.dailyBonusDay["airbnb"] != after["airbnb"]
+            when {
+                momo && airbnb -> dailyEffectClaims[2]++
+                momo -> dailyEffectClaims[0]++
+                airbnb -> dailyEffectClaims[1]++
+            }
+        }
     }
 
     override fun shopSpend(before: GameState, after: GameState) {
@@ -208,8 +220,9 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
     require(seedIds.size == seeds && seedIds.distinct().size == seeds && seedIds.all { it > 0 })
     out.mkdirs()
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
+    val trackDailyEffects = System.getenv("SIM_DAILY_APP_EFFECTS") == "1"
     val parameters = "schema=9;days=$days;seeds=$seedIds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"};syncAfterReset=$syncAfterReset" +
-        if (simLiveRules) ";preset=v3" else ""
+        (if (simLiveRules) ";preset=v3" else "") + (if (trackDailyEffects) ";dailyAppEffects=true" else "")
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")
     val cases = profiles.flatMap { profile -> seedIds.map { seed -> profile to seed } }
@@ -217,7 +230,7 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
         val prefix = "${profile.payer}-$seed"
         val last = File(out, "$prefix.daily.csv")
         if (last.isFile) return@forEach
-        val a = LongGrowth(profile, seed, checkpoints)
+        val a = LongGrowth(profile, seed, checkpoints, trackDailyEffects)
         val timeline = playDays(seed.toLong(), days, DayPlan(sessions, minutes), true, payer = profile.payer,
             slots = profile.slots, audit = a, input = input, deckPolicy = deckPolicy)
         a.emitOpenRun(days)
@@ -236,6 +249,9 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
         csv(File(out, "$prefix.purchases.csv"), listOf("currency", "count"), a.purchases.asSequence().map { listOf(it.key,it.value) })
         csv(File(out, "$prefix.game-apps.csv"), listOf("profile", "seed", "app", "first_purchase_day"),
             timeline.appBuys.asSequence().filter { Catalog.app(it.key).gameExpansion }.map { listOf(profile.payer, seed, it.key, it.value) })
+        if (trackDailyEffects) csv(File(out, "$prefix.daily-app-effects.csv"),
+            listOf("profile", "seed", "momo_only", "airbnb_only", "same_swipe"),
+            sequenceOf(listOf(profile.payer, seed) + a.dailyEffectClaims.toList()))
         val pending = File(out, "$prefix.pending")
         csv(pending, dailyFields, a.daily.asSequence())
         check(pending.renameTo(last))

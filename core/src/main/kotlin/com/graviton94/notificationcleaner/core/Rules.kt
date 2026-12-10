@@ -11,7 +11,7 @@ private fun big(x: Long): BigInteger = BigInteger.valueOf(x)
 internal const val APP_UNLOCK_RULES_VERSION = 5
 
 enum class AppEffectPilot {
-    Off, Jelly, Airbnb, Other, All;
+    Off, Jelly, Airbnb, Other, All, Dance, AdditiveDaily, DailyCarry;
 
     fun includes(group: AppEffectPilot): Boolean = this == All || this == group
 

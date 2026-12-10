@@ -12,6 +12,8 @@ Firestore 동기화에서 쓰는 저장 데이터는 `SaveCodec` JSON 버전 1�
 
 v3 본편에서 `appEffectRefresh`를 명시적으로 켜면 밀기 응답의 `beats` 배열에 `appSetup`이 올 수 있다. 일반 빌드의 기본값은 꺼짐이다. JVM 개발 서버에서 여섯 효과를 함께 쓰려면 `serve 8765 ../app/src/main/assets/game --app-effects`, 후속 수만 쓰려면 `--app-effects=Jelly`를 사용한다. `Airbnb`는 일일 보상, `Other`는 남은 네 효과만 켠다.
 
+`--app-effects=Dance`는 틱특 단독, `AdditiveDaily`는 일일 보상 합산, `DailyCarry`는 합산과 두 환생 뒤 날짜 유지 시험이다. 세 모드의 응답은 기존 `burst.effect`와 정산 필드를 사용한다. [검증 기록](app-effect-follow-through.md)
+
 ```json
 {
   "t": "appSetup",
