@@ -1461,6 +1461,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 if (matched) effects?.add("match")
                 if (taxiPulled) effects?.add("ctaxi")
                 if (pendingChainEffect) effects?.add("music")
+                // A mixed ordinary pair can reach this contact only through the Maps rule.
+                if (effects != null && a.kind == RowKind.App && b.kind == RowKind.App && a.app != b.app &&
+                    (a.app == "maps" || b.app == "maps")) effects.add("maps")
                 burstPaid = manualP(s, earn(s, burstApp, n, chain + chainBonus, ctx(app = burstApp, effects = effects)))
                 earned += burstPaid
                 cleared += n

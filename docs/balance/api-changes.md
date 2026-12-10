@@ -210,6 +210,8 @@ Firestore 동기화에서 쓰는 저장 데이터는 `SaveCodec` JSON 버전 1�
 | `chainEnd` | `reason`, `chain`, `bursts`, `steps` | 한 번이라도 폭발한 스와이프에 한 번 나간다. `chain`은 튄더 가산 및 파동을 포함한 최종 표시 번호, `bursts`는 물리 폭발 횟수, `steps`는 폭발·중간 보충 작업 합계다. |
 | `chainEnd.reason` | `natural`, `spam`, `wave`, `cap` | 더 닿는 쌍 없음, 스팸 차단, 과부하 파동 피날레, 안전 상한이다. `wave`는 마지막 `wave` 비트 뒤에 온다. |
 
+큐글맵스가 다른 권역의 일반 앱과 실제로 합쳐져 폭발하면 그 `burst` 비트의 기존 `effect` 배열에 `"maps"`가 담긴다. 폭발의 점수가 상대 앱에 잡혀도 같은 표식을 준다. 같은 앱 두 줄이 붙거나 와일드로 합친 경우에는 이 표식이 없다. 큐글맵스 표시는 `burst.row.app`보다 `effect.includes("maps")`로 판별한다.
+
 다음은 시드 1의 실제 응답에서 연쇄 비트를 추린 예다. 앞서 떨어진 행을 다시 합치고 터뜨리는 ID가 이어진다. [전체 응답](launch-v12-data/falling-swipe.json)
 
 ```json

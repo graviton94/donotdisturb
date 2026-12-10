@@ -8,13 +8,17 @@ import com.graviton94.notificationcleaner.core.SaveCodec
 import java.io.File
 import java.math.BigInteger
 
+private val boardApps = listOf("maps", "game_jelly", "food", "flash", "pay")
+private val replayFields = listOf("swipes_45s", "paid_p_45s", "swipes_15m", "paid_p_15m", "physical_bursts",
+    "physical_3_plus_swipes", "spam_end_swipes", "final_battery")
+
 /** Compare deck choices through actual board play rather than through their score quote. */
 fun appEffectReplay(output: File, inputs: List<File>) {
     require(screenOnly && simLiveRules && inputs.isNotEmpty())
     val engine = Engine(simRules())
     val arms = listOf(
         "income" to emptyList(),
-        "board" to listOf("maps", "game_jelly", "food", "flash", "pay"),
+        "board" to boardApps,
         "return" to listOf("agoda", "ott", "mall", "airbnb", "momo"),
     )
     val rows = sequence {
@@ -26,12 +30,45 @@ fun appEffectReplay(output: File, inputs: List<File>) {
                 val deck = fillDeck(engine, saved, forced)
                 val selected = checkNotNull(engine.setDeck(saved, deck))
                 yield(listOf(file.nameWithoutExtension, saved.level, arm, deck.joinToString("|"), forced.joinToString("|")) +
-                    playReturn(engine, selected))
+                    playReturn(engine, selected).metrics)
             }
         }
     }
-    csv(output, listOf("save", "level", "policy", "deck", "forced", "swipes_45s", "paid_p_45s", "swipes_15m",
-        "paid_p_15m", "physical_bursts", "physical_3_plus_swipes", "spam_end_swipes", "final_battery"), rows)
+    csv(output, listOf("save", "level", "policy", "deck", "forced") + replayFields, rows)
+}
+
+/** Keep every other app and position fixed, using the best available replacement by the normal score quote. */
+fun appEffectSlotReplay(output: File, seeds: Int, inputs: List<File>) {
+    require(screenOnly && simLiveRules && seeds > 0 && inputs.isNotEmpty())
+    val engine = Engine(simRules())
+    val rows = sequence {
+        for (file in inputs) {
+            val saved = SaveCodec.decode(file.readText())
+            require(saved.lastActiveSwipeAt >= 0)
+            val forced = boardApps.filter { it in saved.appLevels }.take(3)
+            val deck = fillDeck(engine, saved, forced)
+            val valuation = engine.deckValuation(saved, BigInteger.valueOf(1_000))
+            val replacements = forced.mapNotNull { id ->
+                val alternatives = saved.appLevels.keys.filter { it !in deck }.map { other ->
+                    other to deck.map { if (it == id) other else it }
+                }
+                alternatives.maxByOrNull { valuation(it.second) }?.let { id to it }
+            }
+            for (seed in 0 until seeds) {
+                val state = saved.copy(rng = saved.rng xor (seed.toLong() * 0x1E35A7BD3F451F5DL))
+                val control = playReturn(engine, checkNotNull(engine.setDeck(state, deck)), trackEffects = true)
+                for ((removed, swap) in replacements) {
+                    val (replacement, newDeck) = swap
+                    val swapped = playReturn(engine, checkNotNull(engine.setDeck(state, newDeck)), trackEffects = true)
+                    val common = listOf(file.nameWithoutExtension, saved.level, seed, removed, replacement)
+                    yield(common + listOf("keep", deck.joinToString("|")) + control.metrics + control.effectMetrics(removed))
+                    yield(common + listOf("replace", newDeck.joinToString("|")) + swapped.metrics + swapped.effectMetrics(removed))
+                }
+            }
+        }
+    }
+    csv(output, listOf("save", "level", "refill_seed", "removed", "replacement", "arm", "deck") + replayFields +
+        listOf("non_fever_free_swipes", "fever_swipes", "app_effect_bursts"), rows)
 }
 
 private fun fillDeck(engine: Engine, state: GameState, forced: List<String>): List<String> {
@@ -44,7 +81,11 @@ private fun fillDeck(engine: Engine, state: GameState, forced: List<String>): Li
     return picked
 }
 
-private fun playReturn(engine: Engine, chosen: GameState): List<Any> {
+private data class ReturnReplay(val metrics: List<Any>, val free: Int, val fever: Int, val effects: Map<String, Int>) {
+    fun effectMetrics(app: String) = listOf(free, fever, effects[app] ?: 0)
+}
+
+private fun playReturn(engine: Engine, chosen: GameState, trackEffects: Boolean = false): ReturnReplay {
     val away = 15 * 60_000L
     val start = chosen.lastActiveSwipeAt + away
     val end = start + away
@@ -59,12 +100,16 @@ private fun playReturn(engine: Engine, chosen: GameState): List<Any> {
     var physical = 0
     var triple = 0
     var spam = 0
+    var free = 0
+    var fever = 0
+    val effects = mutableMapOf<String, Int>()
     while (at < end) {
         val ready = engine.canSwipe(state, at) || state.feverGaugeBp >= 10_000
         at = controls.next(at, 3_000, if (ready) at else state.nextChargeAt) ?: break
         state = engine.startFever(engine.tick(state, at), at)
         val id = state.rows.firstOrNull { it.kind == RowKind.Call }?.id ?: engine.bestTarget(state, at) ?: continue
-        val out = engine.swipe(state, id, at) ?: continue
+        val usedFreeSwipe = state.freeSwipes > 0 && !engine.feverActive(state, at)
+        val out = engine.swipe(state, id, at, visuals = trackEffects) ?: continue
         controls.dispatched(at, out)
         state = meta.record(out.state, out, at)
         swipes++
@@ -73,10 +118,13 @@ private fun playReturn(engine: Engine, chosen: GameState): List<Any> {
             swipes45++
             paid45 += out.walletPaid
         }
-        val bursts = out.beats.count { it is Beat.Burst }
-        physical += bursts
-        if (bursts >= 3) triple++
+        val bursts = out.beats.filterIsInstance<Beat.Burst>()
+        physical += bursts.size
+        if (bursts.size >= 3) triple++
+        if (usedFreeSwipe) free++
+        if (out.fever) fever++
+        if (trackEffects) for (burst in bursts) burst.effects.forEach { effects.merge(it, 1, Int::plus) }
         if (out.beats.any { it is Beat.ChainEnd && it.reason == ChainEndReason.Spam }) spam++
     }
-    return listOf(swipes45, paid45, swipes, paid, physical, triple, spam, state.energy)
+    return ReturnReplay(listOf(swipes45, paid45, swipes, paid, physical, triple, spam, state.energy), free, fever, effects)
 }

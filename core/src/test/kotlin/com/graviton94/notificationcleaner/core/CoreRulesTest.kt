@@ -1005,7 +1005,12 @@ class CoreRulesTest {
         assertEquals(2, e.swipe(w1, 2, day + 1)!!.state.rows.first { it.id == 1L }.count)
         // 큐글맵스: merges with a different app.
         val m = deck("maps", "memo", rows = listOf(app(1, "maps", 2), Row(2, RowKind.Event, event = EventCard.Otp), app(3, "memo", 2)))
-        assertTrue(e.swipe(m, 2, day)!!.beats.any { it is Beat.Merged && it.into.app == "maps" })
+        val mixed = assertNotNull(e.swipe(m, 2, day, visuals = true))
+        assertTrue(mixed.beats.any { it is Beat.Merged && it.into.app == "maps" })
+        assertTrue("maps" in mixed.beats.filterIsInstance<Beat.Burst>().first().effects)
+        assertEquals(assertNotNull(e.swipe(m, 2, day)).state, mixed.state)
+        val same = m.copy(rows = m.rows.take(2) + app(3, "maps", 2))
+        assertTrue("maps" !in assertNotNull(e.swipe(same, 2, day, visuals = true)).beats.filterIsInstance<Beat.Burst>().first().effects)
         // 코코아T: two arrivals meet the taxi that was already at the top, so the merged row pulls a third taxi.
         val taxi = Engine(e.rules.copy(fallMatchPermille = 1_000, fallBurstLimit = 2))
         val c = deck("ctaxi", "memo", "alarm", rows = listOf(app(1, "ctaxi", 2), app(2, "memo", 1), app(3, "alarm", 1), app(4, "memo", 1)))
