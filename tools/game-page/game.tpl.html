@@ -5836,7 +5836,7 @@ const LOCK_TILES = [
 ];
 const LOCK_SLOTS = [[0, 0, -1.2], [26, 4, .8], [52, 3, -.6], [78, 8, .6]];
 const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.webp`;
-const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/f11_title.webp';   // full figure: the dialogue cut f11 fades out at the calves
+const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/title_v3.webp';
 function titleDecor() {
   return LOCK_STICKERS.map(([id, pos, period, delay]) =>
     `<img class="lock-sticker" src="img/title/bubble-${id}.webp" alt="" style="${pos};--float-period:${period}s;animation-delay:${delay}s">`).join('')
@@ -5963,7 +5963,7 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
         <span class="lock-knob" aria-hidden="true">${svg('M5 12h14m-6-6 6 6-6 6')}</span>${$t('title_slide_start')}</button><div class="lock-home"></div>
     </div>${preview ? '' : '<div class="lock-entry"><div id="boot-acct" class="lock-acct"></div><div id="boot-foot" class="lock-foot"></div></div>'}</div>`;
   const scene = host.firstElementChild, bg = scene.querySelector('.lock-bg'), image = bg.firstElementChild;
-  const mascot = scene.querySelector('.lock-mascot'), defaultCanvas = scene.querySelector('.lock-ambient');
+  const mascot = scene.querySelector('img.lock-mascot'), defaultCanvas = scene.querySelector('.lock-ambient');
   const stopNotes = mountLockNotes(scene.querySelector('.lock-notes'));
   const sparkles = mountLockSparkles(defaultCanvas);
   const fxCanvas = lockFx?.cv || document.createElement('canvas');
@@ -7491,7 +7491,7 @@ function vnShow(sc) {
   el.querySelector('.vn-nm').textContent = $t('miru_logo_name');
   el.hidden = false; vnPause(true);
   if (sc.onboarding && !swipe) box.focus({ preventScroll: true });
-  if (!reduce) { img.animate([{ transform: img.style.transform + ' translateY(24px)', opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out', composite: 'add' });
+  if (!reduce) { img.animate([{ transform: 'translateY(24px)', opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out', composite: 'add' });
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); }
   sfx.key(); vnType(0);
 }
