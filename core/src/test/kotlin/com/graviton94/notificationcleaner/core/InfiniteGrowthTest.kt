@@ -280,4 +280,33 @@ class InfiniteGrowthTest {
         assertEquals(engine.swipe(lowRate, 2, now), pilot.swipe(lowRate, 2, now))
         assertEquals(engine.swipe(state, 2, now), pilot.swipe(state, 2, now))
     }
+
+    @Test fun adaptiveMegaCashCanBeIsolatedFromRateEchoAndTheNextOtp() {
+        val pilot = Engine(engine.rules.copy(megaIncomeIsolationPilot = true))
+        val ids = listOf("alarm", "mega", "momo")
+        val state = veteran().copy(level = 94, runEarned = engine.rules.levelP(94), earnRate = TEN.pow(25),
+            appLevels = ids.associateWith { 1 }, active = ids, drillUntil = now + 30_000, drillTaps = 27,
+            rows = listOf(Row(1, RowKind.App, "mega", count = engine.rules.threshold - 1),
+                Row(2, RowKind.App, "alarm", count = 1), Row(3, RowKind.App, "mega", count = 1)), nextId = 4)
+        val live = assertNotNull(engine.swipe(state, 2, now))
+        val isolated = assertNotNull(pilot.swipe(state, 2, now))
+        assertTrue(live.megaBonusOffered.signum() > 0)
+        assertEquals(live.megaBonusOffered, isolated.megaBonusOffered)
+        assertEquals(live.beats, isolated.beats)
+        assertEquals(live.state.wallet, isolated.state.wallet)
+        assertEquals(live.state.runEarned, isolated.state.runEarned)
+        assertTrue(isolated.state.lastBurstP < live.state.lastBurstP)
+        assertTrue(isolated.state.earnRate < live.state.earnRate)
+        assertTrue(isolated.state.lastEarned < live.state.lastEarned)
+        assertEquals(isolated.state.lastEarned, isolated.state.bestSwipe)
+
+        fun otp(model: Engine, after: GameState): BigInteger {
+            val restored = SaveCodec.decode(SaveCodec.encode(after))
+            val fixture = restored.copy(rows = listOf(Row(99, RowKind.Event, event = EventCard.Otp)), nextId = 100)
+            val swipe = assertNotNull(model.swipe(fixture, 99, now + 3_000))
+            return swipe.beats.filterIsInstance<Beat.Swiped>().first().earned
+        }
+        assertEquals(isolated.state.lastEarned * TEN, otp(pilot, isolated.state))
+        assertTrue(otp(pilot, isolated.state) < otp(engine, live.state))
+    }
 }

@@ -556,6 +556,22 @@ class CoreRulesTest {
     private fun deckOf(vararg ids: String) = e.newGame(now, 1).copy(appLevels = ids.associateWith { 1 }, active = ids.toList(), level = 60)
 
     @Test
+    fun candyDashChecksTheFourthCompletedSwipeWithLowBattery() {
+        val live = Engine(RuleSet.live())
+        val apps = listOf("game_dash", "memo")
+        val state = live.newGame(now, 5).copy(level = 80, runEarned = live.rules.levelP(80),
+            active = apps, appLevels = apps.associateWith { 1 }, swipes = 63, energy = 8, nextChargeAt = now + 60_000,
+            rows = listOf(Row(1, RowKind.App, "game_dash", count = 1), Row(2, RowKind.App, "memo", count = 1),
+                Row(3, RowKind.App, "game_dash", count = 1)), nextId = 4)
+        val fourth = assertNotNull(live.swipe(state, 2, now))
+        val fifth = assertNotNull(live.swipe(state.copy(swipes = 64), 2, now))
+        val tooFull = assertNotNull(live.swipe(state.copy(energy = 9), 2, now))
+        assertEquals(8, fourth.state.energy)
+        assertEquals(7, fifth.state.energy)
+        assertEquals(8, tooFull.state.energy)
+    }
+
+    @Test
     fun valueEffectsFollowTheirConditions() {
         val s = deckOf("memo", "calc", "contacts", "phone", "sms")
         val n = valueOf(4)

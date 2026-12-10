@@ -241,6 +241,7 @@ data class RuleSet(
     val deckUpgradePilot: Boolean = false,
     val recoveryJobPilot: Boolean = false,
     val megaBurstBonusPilot: Boolean = false,
+    val megaIncomeIsolationPilot: Boolean = false,
     /** Qualifying swipes per late-chain goal; zero leaves the live economy unchanged. */
     val lateChainGoalMoves: Int = 0,
     val lateProgressionPilot: Boolean = false,

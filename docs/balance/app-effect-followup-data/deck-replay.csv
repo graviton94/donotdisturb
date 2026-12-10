@@ -1,0 +1,7 @@
+save,level,policy,deck,forced,swipes_45s,paid_p_45s,swipes_15m,paid_p_15m,physical_bursts,physical_3_plus_swipes,spam_end_swipes,final_battery
+capture-Spend30-4-reset,91,income,game_kingdom|game_blocks|game_monster|game_jelly|jobs|glints|career|edit|food|travel|meet,,15,229397619799982,68,7306487247321115717902243772,182,31,48,0
+capture-Spend30-4-reset,91,board,game_jelly|food|flash|game_kingdom|game_blocks|game_monster|jobs|glints|career|edit|meet,game_jelly|food|flash,14,153935280798576,63,14451059129098489804225512630,200,35,13,0
+capture-Spend30-4-reset,91,return,agoda|ott|mall|game_kingdom|game_blocks|game_jelly|jobs|glints|career|game_monster|edit,agoda|ott|mall,14,271869911539674,46,843727460819337,148,22,13,0
+lv126-before-reset,126,income,game_blocks|game_monster|mega|store|superapp|game_kingdom|career|jobs|glints|travel|reddit|joox|edit,,14,20177552566169901051128636783391,49,188303547006958343561414562052593,212,31,32,0
+lv126-before-reset,126,board,maps|game_jelly|food|game_blocks|game_monster|mega|superapp|store|jobs|career|game_kingdom|glints|travel,maps|game_jelly|food,14,98897654200630978313750578838044,93,91456922926395038909911078874317303,500,64,47,0
+lv126-before-reset,126,return,agoda|ott|mall|mega|superapp|game_blocks|store|jobs|game_monster|career|game_kingdom|glints|travel,agoda|ott|mall,14,31527675976635117037787091996189,49,202321971926278334709461337453115,212,31,32,0

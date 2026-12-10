@@ -1344,6 +1344,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var nextId = maxOf(state.nextId, (state.rows.maxOfOrNull(Row::id) ?: 0L) + 1)
         var physicalBursts = 0
         var megaBonusOffered = ZERO
+        var isolatedMega = ZERO
+        fun scaleEarned(numerator: Long, denominator: Long = 1) {
+            val multiplier = BigInteger.valueOf(numerator)
+            val divisor = BigInteger.valueOf(denominator)
+            val scaled = earned * multiplier / divisor
+            // Difference of the two whole-swipes preserves the rounding of the ordinary payout.
+            if (isolatedMega.signum() > 0) isolatedMega = scaled - (earned - isolatedMega) * multiplier / divisor
+            earned = scaled
+        }
         var steps = 0
         var stop = ChainEndReason.Natural
         fun refillChain(): Boolean {
@@ -1494,7 +1503,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     }
                     if (neighbor != null) { rows[neighbor] = rows[neighbor].copy(count = 2); fired() }
                 }
-                "game_dash" -> if (rules.gameExpansion && physicalBursts == 1 && state.energy <= 8 && state.swipes % 4 == 0) {
+                "game_dash" -> if (rules.gameExpansion && physicalBursts == 1 && state.energy <= 8 && state.swipes % 4 == 3) {
                     energyGain++; fired()
                 }
                 "game_arena" -> if (rules.gameExpansion && physicalBursts == 1 && state.feverGaugeBp in 5_000..9_999 && !fever) {
@@ -1517,6 +1526,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     }
                     earned += bonus
                     megaBonusOffered += bonus
+                    if (rules.megaIncomeIsolationPilot && growthActive) isolatedMega += bonus
                     fired()
                 }
                 // phase 2: 25% copies by hash roll, so the board's random sequence is untouched
@@ -1566,16 +1576,20 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val firstEffects = burstEffects?.firstOrNull()
         if (bursts.isNotEmpty()) {
             for ((app, mult) in listOf("momo" to 3L, "airbnb" to 5L)) {
-                if (on(s, app) && (dailyBonusDay[app] ?: -1L) < today) { earned *= BigInteger.valueOf(mult); dailyBonusDay = dailyBonusDay + (app to today); firstEffects?.add(app) }
+                if (on(s, app) && (dailyBonusDay[app] ?: -1L) < today) {
+                    scaleEarned(mult)
+                    dailyBonusDay = dailyBonusDay + (app to today)
+                    firstEffects?.add(app)
+                }
             }
-            if (boostNext && on(s, "travel")) { earned *= BigInteger.valueOf(3); firstEffects?.add("travel") }
+            if (boostNext && on(s, "travel")) { scaleEarned(3); firstEffects?.add("travel") }
             boostNext = false
-            if (returnBurst && on(s, "agoda")) { earned *= BigInteger.valueOf(3); firstEffects?.add("agoda") }
+            if (returnBurst && on(s, "agoda")) { scaleEarned(3); firstEffects?.add("agoda") }
             returnBurst = false
         }
-        if (returnSwipes > 0) { if (on(s, "ott")) { earned *= BigInteger.TWO; firstEffects?.add("ott") }; returnSwipes-- }
+        if (returnSwipes > 0) { if (on(s, "ott")) { scaleEarned(2); firstEffects?.add("ott") }; returnSwipes-- }
         var nightSwipes = s.nightSwipes
-        if (nightSwipes > 0) { if (on(s, "mall")) { earned *= BigInteger.TWO; firstEffects?.add("mall") }; nightSwipes-- }  // 쿠빵 새벽 배송
+        if (nightSwipes > 0) { if (on(s, "mall")) { scaleEarned(2); firstEffects?.add("mall") }; nightSwipes-- }  // 쿠빵 새벽 배송
         // 날씨: the first swipe of the day adds one to its rows.
         if (on(s, "weather") && (dailyBonusDay["weather"] ?: -1L) < today) {
             for (i in rows.indices) if (rows[i].app == "weather") rows[i] = rows[i].copy(count = rows[i].count + 1)
@@ -1586,28 +1600,28 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var lastBurstP = s.lastBurstP
         if (bursts.isEmpty() && echoSwipes > 0) { if (on(s, "recorder")) earned += lastBurstP / BigInteger.TEN; echoSwipes-- }
         if (on(s, "gallery") && s.swipes % 5 == 4) earned += lastBurstP / BigInteger.TEN
-        if (bursts.isNotEmpty()) { lastBurstP = earned; echoSwipes = 3 }
+        if (bursts.isNotEmpty()) { lastBurstP = earned - isolatedMega; echoSwipes = 3 }
         // 앱 충돌 restarted: that app's next burst ×2. 알림훈련: taps raise income while the drill runs.
-        if (crashBoost != null && bursts.any { valueApp(s, it) == crashBoost }) { earned *= BigInteger.TWO; crashBoost = null }
-        if (now < state.drillUntil) earned = earned * BigInteger.valueOf(100L + minOf(100, state.drillTaps)) / hundred
+        if (crashBoost != null && bursts.any { valueApp(s, it) == crashBoost }) { scaleEarned(2); crashBoost = null }
+        if (now < state.drillUntil) scaleEarned(100L + minOf(100, state.drillTaps), 100)
         // 메이버: a new trending category every 10 swipes.
         val trend = if (on(s, "portal") && s.swipes % 10 == 0) {
             val categories = Catalog.categories(rules.gameExpansion)
             categories[Math.floorMod(mix(roll), categories.size.toLong()).toInt()]
         } else s.trend
 
-        val baselineIncome = earned
+        val baselineIncome = earned - isolatedMega
         val speedBonus = minOf(2_000L, speedPermille(s, now) - 1_000L) * rules.activeSpeedIncomePermille / 1_000
-        if (speedBonus > 0) earned = earned * BigInteger.valueOf(1_000 + speedBonus) / BigInteger.valueOf(1_000)
+        if (speedBonus > 0) scaleEarned(1_000 + speedBonus, 1_000)
         if (s.level >= rules.lateDirectIncomeFrom)
-            earned = earned * BigInteger.valueOf(rules.lateDirectIncomePermille.toLong()) / BigInteger.valueOf(1_000)
+            scaleEarned(rules.lateDirectIncomePermille.toLong(), 1_000)
         val beforeEvent = earned
         val event = tuning.eventAt(now)?.event
         var eventReserve = ZERO
         if (event != null && event.qualifies(s.active, bursts, removed)) {
             if (event.rewardMilliMinutes == 0) {
                 val bp = tuning.bonusBasisPoints(event)
-                earned += earned * BigInteger.valueOf(bp.toLong()) / BigInteger.valueOf(10_000)
+                scaleEarned(10_000L + bp, 10_000)
             } else if (!preview && rules.growthReservePermille > 0 && GrowthProgress.active(s, now, rules) && veteran(s)) {
                 // The four veteran campaigns fund tomorrow's reserve. They do not change the current run's
                 // score, cutoff, best record or wallet decision on the qualifying move.
@@ -1615,13 +1629,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
         }
         // Jackpot cap: luck may jump a few levels, never the whole run.
-        if (fever) earned = earned * BigInteger.valueOf(state.feverMultAtStart.toLong()) / BigInteger.valueOf(1_000)
+        if (fever) scaleEarned(state.feverMultAtStart.toLong(), 1_000)
         val elapsed = rhythmElapsed(s, now)
         val directEarned = earned
-        if (rules.progressionV3) earned = earned.max(replayFloor(s, elapsed).max(openingSupport(s, elapsed)) - s.runEarned)
+        val support = if (rules.progressionV3) replayFloor(s, elapsed).max(openingSupport(s, elapsed)) - s.runEarned else ZERO
+        earned = earned.max(support)
         val room = swipePayoutRoom(s)
         val capped = (earned - room).max(ZERO)
         if (capped.signum() > 0) { earned = room; beats += Beat.Capped(capped) }
+        val copyEligible = if (isolatedMega.signum() == 0) earned else (directEarned - isolatedMega).max(support).min(room)
 
         // Progress: level follows this run's cumulative P.
         val runEarned = s.runEarned + earned
@@ -1658,8 +1674,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             },
             wallet = s.wallet + earned,
             runEarned = runEarned,
-            lastEarned = earned,
-            bestSwipe = s.bestSwipe.max(earned),
+            lastEarned = copyEligible,
+            bestSwipe = s.bestSwipe.max(copyEligible),
             bestChain = maxOf(s.bestChain, chain),
             level = level,
             swipes = s.swipes + 1,

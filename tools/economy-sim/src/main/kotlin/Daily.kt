@@ -56,6 +56,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "deckUpgradePilot" -> r.copy(deckUpgradePilot = v.toBooleanStrict())
             "recoveryJobPilot" -> r.copy(recoveryJobPilot = v.toBooleanStrict())
             "megaBurstBonusPilot" -> r.copy(megaBurstBonusPilot = v.toBooleanStrict())
+            "megaIncomeIsolationPilot" -> r.copy(megaIncomeIsolationPilot = v.toBooleanStrict())
             "lateChainGoalMoves" -> r.copy(lateChainGoalMoves = v.toInt().also { require(it in 0..50) })
             "lateProgressionPilot" -> r.copy(lateProgressionPilot = v.toBooleanStrict())
             "prestigeCarryPilot" -> r.copy(prestigeCarryPilot = v.toBooleanStrict())
@@ -453,9 +454,10 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 // 최고 기록 ×2: offered when a swipe beats the run's best (only worth it once the run is going).
                 val takeRecordAd = if (planBatteryAds) shop.adsLeft(s, AdSlot.Battery, t) == 0 else
                     !scheduledAds || payer != Payer.Ads || session == plan.sessions - 1
-                if (takeRecordAd && AdSlot.BestDouble in slots && s.level >= engine.rules.bestDoubleFrom && o.earned > best &&
+                val record = o.state.bestSwipe
+                if (takeRecordAd && AdSlot.BestDouble in slots && s.level >= engine.rules.bestDoubleFrom && record > best &&
                     shop.adsLeft(s, AdSlot.BestDouble, t) > 0 && ads.take(t)) {
-                    shop.watchAd(s, AdSlot.BestDouble, t, o.earned)?.let {
+                    shop.watchAd(s, AdSlot.BestDouble, t, record)?.let {
                         val credited = it.runEarned - s.runEarned
                         audit?.payment("ad_best_double", s, it, t)
                         s = it
