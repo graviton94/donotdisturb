@@ -244,6 +244,7 @@ sealed interface Beat {
     ) : Beat
     data class Spawned(val row: Row) : Beat
     data class Spawn(val row: Row, val slot: Int, val chain: Int) : Beat
+    data class AppSetup(val app: String, val row: Row?, val nextId: Long, val matchIds: List<Long>) : Beat
     data class ChainEnd(val reason: ChainEndReason, val chain: Int, val bursts: Int, val steps: Int) : Beat
     data class FreeUpgrade(val app: String, val level: Int) : Beat
     data class LevelUp(val level: Int) : Beat
@@ -1343,6 +1344,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val fallBoardSize = state.rows.size - if (swapping) 0 else 1 // Reserve the original swipe's slot for scheduled cards and alerts.
         var nextId = maxOf(state.nextId, (state.rows.maxOfOrNull(Row::id) ?: 0L) + 1)
         var physicalBursts = 0
+        val refreshedEffects = rules.progressionV3 && rules.appEffectRefresh && !state.challengeBoard
+        var jellyPopped = false
+        var jellyNeighbor: Row? = null
+        var jellyBurstEffects: MutableSet<String>? = null
+        var danceCopied = false
+        var airbnbBurstPaid = ZERO
+        var greenFever = false
+        var greenBurstEffects: MutableSet<String>? = null
         var megaBonusOffered = ZERO
         var isolatedMega = ZERO
         fun scaleEarned(numerator: Long, denominator: Long = 1) {
@@ -1465,6 +1474,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 if (effects != null && a.kind == RowKind.App && b.kind == RowKind.App && a.app != b.app &&
                     (a.app == "maps" || b.app == "maps")) effects.add("maps")
                 burstPaid = manualP(s, earn(s, burstApp, n, chain + chainBonus, ctx(app = burstApp, effects = effects)))
+                if (refreshedEffects && burstApp == "airbnb" && on(s, "airbnb") && airbnbBurstPaid == ZERO)
+                    airbnbBurstPaid = burstPaid
                 earned += burstPaid
                 cleared += n
                 track(merged, n)
@@ -1484,7 +1495,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             // Burst effects of the app that burst. Mark branch effects only when they change the outcome.
             fun fired() { effects?.add(burstApp) }
             when (burstApp.takeIf { on(s, it) }) {
-                "green" -> { igniterBp += 15; fired() }
+                "green" -> if (refreshedEffects) {
+                    if (!greenFever && s.active.count { Catalog.app(it).category == Category.Social } >= 3) {
+                        greenFever = true
+                        greenBurstEffects = effects
+                    }
+                } else { igniterBp += 15; fired() }
                 "music" -> { chainBonus++; pendingChainEffect = true }
                 "alarm" -> { pattern = pattern + "alarm"; fired() }
                 "flash" -> rows.indexOfFirst { it.kind == RowKind.Spam }.takeIf { it >= 0 }
@@ -1498,13 +1514,20 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 "reddit" -> for (i in rows.indices) rows[i].app?.takeIf { it != "reddit" && Catalog.app(it).category == Category.Social }
                     ?.let { rows[i] = rows[i].copy(count = rows[i].count + 1); fired() }
                 "pay" -> { energyGain++; if (state.energy - (if (usesBattery) 1 else 0) + energyGain <= energyCap(state)) fired() }
-                "game_jelly" -> if (rules.gameExpansion && physicalBursts == 1) {
+                "game_jelly" -> if (rules.gameExpansion && (if (refreshedEffects) !jellyPopped else physicalBursts == 1)) {
                     val neighbor = listOf(pivot - 1, pivot).firstOrNull { i ->
                         val row = rows.getOrNull(i)
-                        row?.kind == RowKind.App && row.count == 1 && row.app != burstApp &&
+                        row?.kind == RowKind.App && (refreshedEffects || row.count == 1) && row.app != burstApp &&
                             row.app?.let { Catalog.app(it).category == Category.Game } == true
                     }
-                    if (neighbor != null) { rows[neighbor] = rows[neighbor].copy(count = 2); fired() }
+                    if (refreshedEffects) {
+                        jellyPopped = true
+                        jellyNeighbor = neighbor?.let { rows[it] }
+                        jellyBurstEffects = effects
+                    } else if (neighbor != null) {
+                        rows[neighbor] = rows[neighbor].copy(count = 2)
+                        fired()
+                    }
                 }
                 "game_dash" -> if (rules.gameExpansion && physicalBursts == 1 && state.energy <= 8 && state.swipes % 4 == 3) {
                     energyGain++; fired()
@@ -1533,7 +1556,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     fired()
                 }
                 // phase 2: 25% copies by hash roll, so the board's random sequence is untouched
-                "lazada", "dance" -> if (Math.floorMod(mix(roll xor (chain * 7919L)), 4L) == 0L) { pattern = pattern + burstApp; fired() }
+                "lazada", "dance" -> {
+                    val copy = if (refreshedEffects && burstApp == "dance") physicalBursts >= 3 && !danceCopied
+                        else Math.floorMod(mix(roll xor (chain * 7919L)), 4L) == 0L
+                    if (copy) {
+                        pattern = pattern + burstApp
+                        if (burstApp == "dance") danceCopied = true
+                        fired()
+                    }
+                }
                 "ride" -> if (merged.count >= 4) { igniterBp += 10; fired() }
                 "edit" -> if (fever) {
                     for (i in rows.indices) if (rows[i].app == "edit") rows[i] = rows[i].copy(count = rows[i].count + 1)
@@ -1560,9 +1591,19 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (falling && physicalBursts > 0) beats += Beat.ChainEnd(stop, chain, physicalBursts, steps)
         val gaugeGain = if (!fever && (usesBattery || guided)) {
             val chainBoost = if (physicalBursts > 0) 3 * s.assist(Assist.Overload) + 5 * s.backup.lv(BackupItem.DeepOverload) else 0
-            val deckBoost = if (merges > 0) listOf("search", "settings", "ai").count { on(s, it) } * 5 else 0
-            (165 + 10 * merges.coerceAtMost(2) + 20 * physicalBursts.coerceAtMost(2) +
-                                (igniterBp + chainBoost + deckBoost).coerceAtMost(30)).coerceAtMost(216) + gameGaugeBp
+            val deckBoost = when {
+                merges == 0 -> 0
+                refreshedEffects -> if (on(s, "settings")) 5 else 0
+                else -> listOf("search", "settings", "ai").count { on(s, it) } * 5
+            }
+            val baseGain = (165 + 10 * merges.coerceAtMost(2) + 20 * physicalBursts.coerceAtMost(2) +
+                (igniterBp + chainBoost + deckBoost).coerceAtMost(30)).coerceAtMost(216) + gameGaugeBp
+            val room = (10_000 - state.feverGaugeBp - baseGain).coerceAtLeast(0)
+            val greenBonus = if (greenFever) minOf(15, room) else 0
+            if (greenBonus > 0) greenBurstEffects?.add("green")
+            val searchBonus = if (refreshedEffects && physicalBursts >= 2 && on(s, "search")) minOf(15, room - greenBonus) else 0
+            if (searchBonus > 0) burstEffects?.lastOrNull()?.add("search")
+            baseGain + searchBonus + greenBonus
         } else 0
         if (chain >= 2 && on(s, "camera")) rows.filter { it.kind == RowKind.App }.takeIf { it.isNotEmpty() }
             ?.let { apps ->
@@ -1579,11 +1620,18 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val firstEffects = burstEffects?.firstOrNull()
         if (bursts.isNotEmpty()) {
             for ((app, mult) in listOf("momo" to 3L, "airbnb" to 5L)) {
+                if (refreshedEffects && app == "airbnb") continue
                 if (on(s, app) && (dailyBonusDay[app] ?: -1L) < today) {
                     scaleEarned(mult)
                     dailyBonusDay = dailyBonusDay + (app to today)
                     firstEffects?.add(app)
                 }
+            }
+            if (refreshedEffects && physicalBursts >= 2 && airbnbBurstPaid.signum() > 0 &&
+                (dailyBonusDay["airbnb"] ?: -1L) < today) {
+                earned += airbnbBurstPaid
+                dailyBonusDay = dailyBonusDay + ("airbnb" to today)
+                firstEffects?.add("airbnb")
             }
             if (boostNext && on(s, "travel")) { scaleEarned(3); firstEffects?.add("travel") }
             boostNext = false
@@ -1761,6 +1809,27 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         } else ZERO to ZERO
         next = fillDeck(next)
         next = refill(next, now, beats)
+        if (jellyPopped) {
+            val preferredId = jellyNeighbor?.id
+            val anchors = next.rows.filter { it.kind == RowKind.App && it.app?.let { app ->
+                app != "game_jelly" && Catalog.app(app).category == Category.Game
+            } == true }.sortedBy { it.id != preferredId }
+            val setup = anchors.firstNotNullOfOrNull { gameJellySetup(next, it.id) }
+            if (setup != null) {
+                next = setup.first
+                jellyBurstEffects?.add("game_jelly")
+                beats += setup.second
+            }
+        }
+        if (refreshedEffects && physicalBursts == 0 && !fever && (usesBattery || guided) &&
+            next.feverGaugeBp < 10_000 && on(state, "ai")) {
+            immediateBurst(next)?.let { (id, pair) ->
+                if (immediateBurst(state) == null) {
+                    next = next.copy(feverGaugeBp = (next.feverGaugeBp + 20).coerceAtMost(10_000))
+                    beats += Beat.AppSetup("ai", null, id, pair)
+                }
+            }
+        }
         if (usesBattery && state.energy > 0 && next.energy == 0) {
             if (next.batteryGoalApp == null) {
                 val goal = openShopApps(state).minByOrNull { appPrice(state, it.id) }
@@ -1982,6 +2051,30 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             if (middle.kind !in setOf(RowKind.App, RowKind.Spam, RowKind.Wild)) continue
             if (canMerge(s, upper, lower) && upper.count + lower.count >= rules.threshold)
                 return middle.id to listOf(upper.id, lower.id)
+        }
+        return null
+    }
+
+    /** Prepare a fresh contact across one removable row without erasing any move already on the settled board. */
+    internal fun gameJellySetup(s: GameState, neighborId: Long): Pair<GameState, Beat.AppSetup>? {
+        val at = s.rows.indexOfFirst { it.id == neighborId }
+        val anchor = s.rows.getOrNull(at) ?: return null
+        val app = anchor.app?.takeIf { it in s.active && Catalog.app(it).category == Category.Game } ?: return null
+        if (anchor.kind != RowKind.App || app == "game_jelly") return null
+        val oldMoves = mergeTargets(s).map { it.id }.toSet()
+        for (offset in listOf(2, -2)) {
+            val outer = at + offset
+            val original = s.rows.getOrNull(outer) ?: continue
+            val middle = s.rows[(at + outer) / 2]
+            if (original.kind != RowKind.App || original.app == app || middle.kind !in setOf(RowKind.App, RowKind.Spam) ||
+                middle.id in oldMoves || anchor.count + original.count < rules.threshold) continue
+            val row = original.copy(app = app)
+            if (listOfNotNull(s.rows.getOrNull(outer - 1), s.rows.getOrNull(outer + 1)).any { canMerge(s, row, it) })
+                continue
+            val next = s.copy(rows = s.rows.mapIndexed { index, old -> if (index == outer) row else old })
+            if (!mergeTargets(next).map { it.id }.containsAll(oldMoves)) continue
+            val pair = if (offset > 0) listOf(anchor.id, row.id) else listOf(row.id, anchor.id)
+            return next to Beat.AppSetup("game_jelly", row, middle.id, pair)
         }
         return null
     }

@@ -1,0 +1,69 @@
+app_id,name_ko,tier,prior_audit,live_decision,ko_condition,ko_effect,ko_note,en_condition,en_effect,en_note,copy_changed_ko,copy_changed_en,reason
+alarm,시계,1,정체성 유지 후보,keep_current,이 앱이 폭발하면,다음 새 줄 하나가 같은 앱,(스누즈),When this app bursts,next new row is this app,(snooze),0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+weather,날씨,1,플레이 패턴별 실측,description_corrected,하루 첫 스와이프 때,판의 이 앱 줄 수량 +1,,First swipe of the day,this app's rows +1 count,,0,1,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+memo,메모,1,정체성 유지 후보,description_corrected,손으로 직접 밀면,이 앱 줄 가치 ×2,,Swipe this row directly,this app's row value ×2,,0,1,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+flash,손전등,1,정체성 유지 후보,measured_keep,이 앱이 폭발하면,스팸 문자 줄 하나를 지움,,When this app bursts,wipes one spam text row,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+calc,계산기,1,발동·문구 우선 확인,description_corrected,정산 연쇄 번호가 짝수,그 폭발 +50%,,Even scoring chain number,this app's burst +50%,,1,1,물리 폭발 수가 아닌 짝수 정산 연쇄 번호 사용
+recorder,음성 녹음,1,플레이 패턴별 실측,keep_current,"폭발 뒤 3번, 폭발 없이 밀면",직전 폭발 스와이프 P +10%,(다시 듣기),3 swipes after a burst,+10% of that burst's P,(replay),0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+phone,전화,2,플레이 패턴별 실측,keep_current,스팸 전화를 밀면,차단하면 배터리 +2,,Swipe a spam call,battery +2 on block,,0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+sms,메시지,2,정체성 유지 후보,keep_current,이 앱이 폭발하면,바로 위 줄 수량 +1,(답장),When this app bursts,row just above +1 count,(reply),0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+camera,카메라,2,발동·문구 우선 확인,description_corrected,연쇄 2 이상이면,다음 판에 한 줄 복제,(그 순간 판을 찰칵),Scoring chain of 2 or more,copy a row onto next board,(snap the moment),0,1,물리 폭발 수가 아닌 정산 연쇄 번호를 사용
+gallery,갤러리,2,플레이 패턴별 실측,keep_current,5스와이프마다,직전 폭발 스와이프 P +10%,(추억 다시 보기),Every 5 swipes,+10% of last burst's P,(memories),0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+contacts,연락처,2,정체성 유지 후보,keep_current,덱에 소통 앱이 있으면,1개당 이 앱 가치 +15%,,Social apps in your deck,+15% value each,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+settings,설정,2,우선 재설계,description_corrected,덱에 넣고 합치면,피버 게이지 +0.05%p,,"Equipped, when rows merge",Fever gauge +0.05pp,,0,1,큐글·챗GTP와 동일한 +5bp. 기본 게이지 상한이 찬 밀기에는 0
+game_match,애니빵,3,정체성 유지 후보,keep_current,기본 개수로 첫 연쇄,폭발 수입 +30%,,"First chain, exact count",Burst income +30%,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+music,메롱,3,발동·문구 우선 확인,description_corrected,이 앱이 터지면,이후 정산용 연쇄 번호 +1,,When this app pops,later scoring chains +1,,0,1,이후 폭발의 정산 번호를 올림. 물리 개수와 구분
+papago,마마고,3,정체성 유지 후보,keep_current,덱에 있으면,모든 권역 시너지 +10%,,While in your deck,all region synergy +10%,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+zalo,잘로로,3,플레이 패턴별 실측,description_corrected,이 앱이 폭발하면,동남아 앱당 +0.02%p,,When this app bursts,Fever +0.02pp per SEA app,,0,1,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+momo,모모모,3,우선 재설계,description_corrected,하루 첫 폭발이면,그 스와이프 정산 ×3,(UTC 날짜마다 1회),First swipe with a burst,whole swipe's payout ×3,(once per UTC day),1,1,에어방앤방과 같은 UTC 첫 폭발. 함께 장착하면 첫 폭발 ×15
+airbnb,에어방앤방,3,우선 재설계,bundle_pilot_only,하루 첫 폭발이면,그 스와이프 정산 ×5,(UTC 날짜마다 1회),First swipe with a burst,whole swipe's payout ×5,(once per UTC day),1,1,모모모와 같은 UTC 첫 폭발. 함께 장착하면 첫 폭발 ×15
+duo,듀오링구,3,플레이 패턴별 실측,keep_current,연속 플레이 1일마다,이 앱 가치 +2%,(최대 +60%),Each day of your streak,this app's value +2%,(max +60%),0,0,출석 일수가 다른 계정에서 효과와 덱 점유율을 분리
+ctaxi,코코아T,4,정체성 유지 후보,keep_current,이 앱 줄이 합쳐질 때,옆 같은 앱 줄도 함께 펑,,When these rows merge,same app next door pops too,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+pay,토스트,4,플레이 패턴별 실측,keep_current,이 앱이 폭발하면,배터리 +1,(송금 완료는 곧 충전),When this app bursts,battery +1,(sent = charged),0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+glints,글린츠츠,4,정체성 유지 후보,keep_current,덱에 있으면,업무 앱 강화 가격 −10%,,While in your deck,work app upgrades −10%,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+bigo,비고고,4,우선 재설계,description_corrected,이 앱이 폭발하면,피버 게이지 +0.15%p,,When this app pops,Fever gauge +0.15pp,,0,1,왔썹과 동일한 자기 폭발 +15bp
+pin,핀트레스트,4,플레이 패턴별 실측,keep_current,판에 핀트레스트 줄 3개 이상,이 앱 가치 +20%,,3+ rows of the same app,that app's value +20%,,0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+meet,주움,4,정체성 유지 후보,keep_current,스팸 전화를 밀면,최근 1분 수입만큼 P,(스팸 차단 보상),Swipe a spam call,earn last minute's P,(block reward),0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+game_jelly,쿠키크러쉬,5,정체성 유지 후보,bundle_pilot_only,첫 폭발 옆 게임 한 장,그 줄의 알림 +1,,First burst by one game row,That row gains one count,,0,0,첫 폭발 뒤 바뀌는 이웃을 보고 어느 줄을 밀지 선택
+game_dash,캔디런,5,발동·문구 우선 확인,measured_keep,4번마다·배터리 8칸 이하,첫 폭발이면 배터리 +1,,"Every 4th swipe, ≤8 cells",First burst refunds 1 cell,,1,0,네 번째 밀기와 반환 조건을 고친 뒤 고정 시드 테스트를 통과
+food,배다른민족,5,플레이 패턴별 실측,measured_keep,폭발에 포함되면,다음 3스와이프 배터리 0,,Caught in a burst,next 3 swipes cost 0 battery,,0,0,무료 밀기가 붙은 횟수와 실제 늘어난 유효 입력을 따로 측정
+edit,컵컷,5,플레이 패턴별 실측,description_corrected,피버 중 이 앱이 터지면,남은 이 앱 줄 수량 +1,,This app bursts during Fever,remaining own rows +1 count,,0,1,피버 중 자기 폭발과 남은 자기 줄 조건의 교집합 측정
+travel,트래블로까,5,플레이 패턴별 실측,description_corrected,앱을 산 직후 첫 폭발이면,그 스와이프 정산 ×3,(여행 출발),First burst after buying,whole swipe's payout ×3,(bon voyage),0,1,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+joox,쥬욱스,5,플레이 패턴별 실측,description_corrected,피버 중이면,이 앱 가치 +50%,,During Fever,this app's value +50%,,0,1,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+reddit,래딧,5,발동·문구 우선 확인,description_corrected,이 앱이 폭발하면,다른 모든 소통 앱 줄 +1,(추천 폭주),When this app bursts,all other social rows +1,(front page),1,1,엔진은 조건에 맞는 소통 앱 줄을 여럿 변경할 수 있음
+career,링크드아웃,5,정체성 유지 후보,keep_current,덱의 다른 카테고리마다,이 앱 가치 +10%,,Each other category in deck,this app's value +10%,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+game_arena,모바일 레전더리,6,플레이 패턴별 실측,keep_current,피버 반 이상·첫 폭발,피버 게이지 +0.25%p,,First burst at half gauge,Fever gauge +0.25pp,,0,0,조건을 만족한 판에서 피버가 실제로 빨라졌는지를 측정
+game_royale,프리즈 파이어,6,플레이 패턴별 실측,keep_current,덱 장착 중 스팸 전화 차단,피버 게이지 +0.50%p,,"Equipped, block a spam call",Fever gauge +0.50pp,,0,0,전화 차단 빈도와 방해 감소 강화 간의 상충 효과
+mall,쿠빵,6,플레이 패턴별 실측,description_corrected,밤(22~7시)에 돌아오면,첫 3스와이프 ×2,(한국 시각),Return at 10 pm–7 am KST,first 3 swipes ×2,(dawn delivery),1,1,현재 밤 기준은 KST. 넷플러그와 동시 발동 구간 측정
+portal,메이버,6,정체성 유지 후보,keep_current,10스와이프마다,화제 카테고리 앱 가치 ×2,(카테고리는 무작위),Every 10 swipes,trending category ×2,(category is random),0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+michat,미챗챗,6,정체성 유지 후보,keep_current,이 앱이 폭발하면,바로 아래 줄 수량 +1,,When this app bursts,row just below +1 count,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+agoda,아고다다,6,플레이 패턴별 실측,keep_current,복귀 정산 후 첫 폭발이면,그 스와이프 정산 ×3,(숙소 도착),First burst after return,that burst ×3,(checked in),0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+paypal,페이팔팔,6,정체성 유지 후보,keep_current,덱에 있으면,금융 앱 강화 가격 −10%,,While in your deck,finance app upgrades −10%,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+match,튄더,6,발동·문구 우선 확인,keep_current,이 앱 두 줄이 맞닿으면,연쇄 번호 +2,(짝 맞추기 보너스),When two of its rows touch,chain step +2,(it's a match),0,0,한 번의 자기 폭발이 정산 연쇄 번호를 세 단계 진행
+game_kingdom,클래시 오브 크루,7,플레이 패턴별 실측,keep_current,복귀 뒤 두세 번째 밀기,자기 폭발 수입 +25%,,Second or third return swipe,Own burst income +25%,,0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+game_monster,포크몬 고,7,정체성 유지 후보,keep_current,도감 앱 16종 이상,자기 알림 가치 +25%,,Collect at least 16 apps,Own notification value +25%,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+superapp,위잿,7,정체성 유지 후보,keep_current,이 앱이 폭발하면,모든 카테고리 처리량 함께 증가,,When this app bursts,every category clears more,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+line,라잉,7,플레이 패턴별 실측,description_corrected,이 앱이 폭발하면,아시아 앱당 +0.02%p,,When this app bursts,Fever +0.02pp per Asia app,,0,1,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+jobs,잡스트리트,7,정체성 유지 후보,keep_current,업무 앱이 3개 이상이면,모든 업무 앱 가치 +20%,,3+ work apps in deck,all work apps value +20%,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+lazada,라자다다,7,우선 재설계,keep_current,이 앱이 폭발하면,25% 확률로 이 앱 줄 +1,(할인 폭탄),When this app bursts,25%: one more of its rows,(flash sale),0,0,틱특과 동일 확률과 동일 복제 분기
+ride,우바,7,플레이 패턴별 실측,description_corrected,수량 4 이상으로 터지면,피버 게이지 +0.10%p,,Pops with count 4+,Fever gauge +0.10pp,,0,1,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+robin,로빈훗훗,7,정체성 유지 후보,keep_current,이 앱이 폭발하면,P ×0.5~×3 무작위,(기댓값 약 ×1.4),When this app bursts,P ×0.5 to ×3 at random,(about ×1.4 on average),0,0,"2,501구간 산술 평균 ×1.39968. 상한 및 덱 점유율 별도"
+game_blocks,노블록스,8,정체성 유지 후보,keep_current,덱의 게임 앱 3종 이상,게임 앱 수입 +12%,,Deck has at least 3 games,All games earn +12%,,0,0,게임 3종 조건으로 낮은 티어 게임 앱의 덱 잔류 가치 확인
+dance,틱특,8,우선 재설계,bundle_pilot_only,이 앱이 폭발할 때마다,25% 확률로 이 앱 줄 복제,(유행),Every time this app bursts,25%: copies its row,(going viral),0,0,라자다다와 동일 확률과 동일 복제 분기
+chat,코코아톡,8,플레이 패턴별 실측,keep_current,이 앱이 폭발하면,위쪽 코코아톡 줄 수량 +1,(단톡은 또 온다),When this app bursts,CocoaTalk row above +1,(the group chat again),0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+grab,그래브,8,발동·문구 우선 확인,description_corrected,덱에 있으면,절전 알림 충전 +1칸,,While in your deck,Battery Saver grants +1 cell,,0,1,운영 설명은 절전 보조 충전 +1칸. 옛 바이블은 최대치 +2로 기록
+shopee,쇼피피,8,플레이 패턴별 실측,keep_current,쇼피피보다 싼 앱을 살 때,10% 할인,,Buying a cheaper app,10% off,,0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+beat,스팟티파이,8,플레이 패턴별 실측,description_corrected,피버 중 이 앱이 터지면,이 앱 폭발 가치 +30%,,This app bursts during Fever,this app's bursts +30%,,0,1,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+why,와이,8,정체성 유지 후보,keep_current,이 앱이 터질 때마다,소통 앱 가치 +2% 누적,"(최대 +30%, 회차마다 초기화)",Every time this app pops,"social value +2%, stacking","(max +30%, per run)",0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+mega,아마좀,9,우선 재설계,separate_pilot_only,이 앱이 폭발할 때마다,이 앱 가격의 0.2% 적립,(후기에는 최근 수입 2분치),Every time this app bursts,bank 0.2% of its price,(later: 2 min of income),1,1,장기 성장 구간 최근 2분 수입이 다음 수입 표본에 재유입
+ott,넷플러그,9,플레이 패턴별 실측,keep_current,복귀한 뒤,첫 3스와이프 ×2,(정주행),When you come back,first 3 swipes ×2,(binge mode),0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+secret,텔레그림,9,발동·문구 우선 확인,description_corrected,덱에 있으면,스팸 문자 복제 차단,,While in your deck,spam texts can't copy,,0,1,보충 스팸 억제 범위와 다른 스팸 방어의 중첩을 확인
+mail,쥐메일,9,발동·문구 우선 확인,description_corrected,정산 연쇄 번호 2 이상,이 앱 폭발 가치 +50%,,Scoring chain of 2 or more,this app's burst +50%,,1,1,정산 연쇄 번호 조건. 문구에 남은 옛 파동 표현 확인
+maps,큐글맵스,9,정체성 유지 후보,measured_keep,큐글맵스와 다른 권역이 닿으면,함께 폭발,(시너지 와일드),Maps touches another region,they can burst together,(synergy wild),0,1,다른 권역과 연결을 직접 만드는 조작 효과
+store,큐글플레이,9,플레이 패턴별 실측,keep_current,새 앱을 살 때마다,그 앱 강화 +1,,Every new app you buy,that app upgrade +1,,0,0,조건의 실발동과 슬롯을 바꿨을 때 얻는 혜택을 측정
+tube,너튜브,10,발동·문구 우선 확인,description_corrected,덱에 있으면,정산용 연쇄 번호 +1,,While in your deck,all scoring chains +1,,0,1,정산 배율용 연쇄 번호 가산. 판의 물리 폭발 수는 그대로
+photo,인싸그램,10,정체성 유지 후보,keep_current,덱의 미디어 앱마다,이 앱 가치 +15%,,Each media app in deck,this app's value +15%,,0,0,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+feed,테이크북,10,정체성 유지 후보,description_corrected,덱에 있으면,샌드위치 확률 +10%p,,While in your deck,sandwich chance +10pp,,0,1,현재 역할 구분이 가능함. 실제 강도 적합성은 별도 검증
+green,왔썹,10,우선 재설계,bundle_pilot_only,이 앱이 폭발하면,피버 게이지 +0.15%p,,Every time this app pops,Fever gauge +0.15pp,,0,1,비고고와 동일한 자기 폭발 +15bp
+search,큐글,10,우선 재설계,bundle_pilot_only,덱에 넣고 합치면,피버 게이지 +0.05%p,,"Equipped, when rows merge",Fever gauge +0.05pp,,0,1,설정·챗GTP와 동일한 +5bp. 상위 티어의 별도 조작 변화 없음
+ai,챗GTP,10,우선 재설계,bundle_pilot_only,덱에 넣고 합치면,피버 게이지 +0.05%p,,"Equipped, when rows merge",Fever gauge +0.05pp,,0,1,설정·큐글과 동일한 +5bp. 상위 티어의 별도 조작 변화 없음

@@ -2200,6 +2200,11 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         is Beat.Spawn -> buildJsonObject {
             put("t", "spawn"); put("row", row(b.row)); put("slot", b.slot); put("chain", b.chain)
         }
+        is Beat.AppSetup -> buildJsonObject {
+            put("t", "appSetup"); put("app", b.app); put("nextId", b.nextId)
+            put("matchIds", JsonArray(b.matchIds.map(::JsonPrimitive)))
+            b.row?.let { put("row", row(it)) }
+        }
         is Beat.ChainEnd -> buildJsonObject {
             put("t", "chainEnd"); put("reason", b.reason.name.lowercase()); put("chain", b.chain)
             put("bursts", b.bursts); put("steps", b.steps)
