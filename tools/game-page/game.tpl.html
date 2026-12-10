@@ -790,6 +790,30 @@ body.chal-free #stage-energy,body.chal-free #stage-buffs{display:none!important}
 #sheet .layer.l1{background:rgba(56,103,240,.12);color:#2F5BD8}#sheet .layer.l1 span{background:#3867F0}
 #sheet .layer.l2{background:rgba(124,77,255,.14);color:#6A3FE0}#sheet .layer.l2 span{background:linear-gradient(135deg,#8E5CFF,#5B2EE0)}
 #sheet .sync-wrap{position:relative;margin-top:14px;padding:10px 10px 12px;border-radius:22px;border:1.5px solid rgba(124,77,255,.35);background:linear-gradient(180deg,rgba(124,77,255,.07),rgba(124,77,255,.02))}
+#sheet .sp{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+#sheet .sp-card{padding:12px;border-radius:18px;background:var(--m-s-low);box-shadow:inset 0 0 0 1px var(--g-line);text-align:left}
+#sheet .sp-card.now{box-shadow:inset 0 0 0 1.5px rgba(124,77,255,.45)}
+#sheet .sp-h{font:800 15px var(--font);margin-bottom:6px}
+#sheet .sp-row{display:flex;justify-content:space-between;align-items:center;font:600 13px/1.8 var(--font);color:var(--m-on-sv)}
+#sheet .sp-row b{font:800 15px var(--font);color:var(--m-on-surface);display:inline-flex;align-items:center;gap:3px}
+#sheet .sp-row small{font:600 11px var(--font);color:var(--m-on-sv)}
+#sheet .sp .pi{width:16px;height:16px;vertical-align:-3px}
+#sheet .sp-note{margin:6px 0;padding:6px 10px;border-radius:10px;background:#FFB02E22;color:#8A5A00;font:700 12px/1.4 var(--font)}
+#sheet .sp-lose{margin:4px 0 8px;font:600 12px/1.4 var(--font);color:var(--m-on-sv)}
+#sheet .sp-sub{margin:8px 0 6px;font:800 12px var(--font);color:var(--m-on-sv)}
+#sheet .sp-up{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:6px;padding:8px 10px;border:1.5px solid var(--g-line);border-radius:14px;background:var(--m-s);color:var(--m-on-surface);text-align:left;cursor:pointer}
+#sheet .sp-up.on{border-color:#7C4DFF;background:rgba(124,77,255,.10)}
+#sheet .sp-ck{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #8F84A3}
+#sheet .sp-up.on .sp-ck{border-color:#7C4DFF;background:radial-gradient(#7C4DFF 45%,transparent 50%)}
+#sheet .sp-t{flex:1;min-width:0}#sheet .sp-t b{font:800 13px/1.3 var(--font)}
+#sheet .sp-t em{margin-left:6px;padding:1px 6px;border-radius:8px;background:#34C759;color:#fff;font:800 10px var(--font);font-style:normal}
+#sheet .sp-fx{display:block;font:600 11.5px/1.4 var(--font);color:var(--m-on-sv)}
+#sheet .sp-c{flex:none;display:inline-flex;align-items:center;gap:3px;font:800 13px var(--font)}
+#sheet .sp-li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 2px;font:600 12.5px/1.3 var(--font);border-bottom:1px dashed var(--g-line)}
+#sheet .sp-li.dim{color:var(--m-on-sv);border:0}
+#sheet .sp-more,#sheet .sp-cancel{display:block;margin:2px auto 6px;padding:6px;border:0;background:none;color:var(--m-on-sv);font:700 12.5px var(--font);text-decoration:underline}
+#sheet .sp-btns{display:flex;gap:8px;margin-top:10px}#sheet .sp-btns .btn{flex:1}
+#sheet .sp-card .btn.big{width:100%;margin-top:8px}
 #sheet .sync-wrap.locked>*:not(.sync-cover){filter:grayscale(.8) blur(1.5px);opacity:.55;pointer-events:none}
 #sheet .sync-cover{position:absolute;inset:0;border-radius:22px;background:rgba(18,16,40,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:16px}
 #sheet .sync-cover b{font:800 15px/1.3 var(--font)}#sheet .sync-cover span{font-size:12px;opacity:.75}
@@ -3780,6 +3804,7 @@ const $ = id => document.getElementById(id);
 const shadeEl = $('shade'), sheetEl = $('sheet'), scrimEl = $('scrim');
 let upOrder = null;
 let P = null, sheetKind = null, upMode = '1', shopTier = 0, armReset = false, armSync = false;
+let syncQ = null;   // the sync quote on screen: { loading } | { plan, pick, more, sending } (api-changes.md 동기화 확인 견적)
 const ICONP = { gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z', cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
   reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4', backup: 'M6 4h9l3 3v13H6zM9 4v5h6V4', cloud: 'M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z', rec: 'M5 19V9M12 19V5M19 19v-7' };
 const svg = d => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -3802,7 +3827,7 @@ function closeAll() {
   clearMiruSheetHint();
   stopCosClips();
   scrimEl.classList.remove('exchange-scrim');
-  armSync = false; shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; updateNoticeCover();
+  armSync = false; syncQ = null; shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; updateNoticeCover();
 }
 // A tap that opens a panel on release is followed by the phone's own
 // "click" for the same touch, which lands on the scrim that just appeared and closed the panel again.
@@ -4754,6 +4779,98 @@ const SYN_COL = Object.fromEntries($t('syn_colors').split('|').map(x => x.split(
 const synCol = label => SYN_COL[label] || ['#FF5A4A', '#12A1A1', '#3A7BFF', '#5B5BF0', '#22A86B', '#5C6B80', '#FF9F1C', '#E0408C', '#E8A400'][[...String(label)].reduce((h, ch) => h * 31 + ch.charCodeAt(0) >>> 0, 7) % 9];
 const synCaps = a => (a.region && a.region !== $t('built_in') ? `<span class="scap" style="background:${synCol(a.region)}">${a.region}</span>` : '') + `<span class="scap" style="background:${synCol(a.cat)}">${a.cat}</span>`;
 // what a reset / sync wipes and what survives, as icon tiles: wiped ones grey with a red cross, kept ones bright with a green check
+// ---- sync confirm (api-changes.md 동기화 확인 견적 · 파일을 쓰고 한 판 더 · 영구 강화 효과 미리보기): one quote, read once
+// when the card opens; the player sees GB now next to spending files and playing on, and picks. Money moves only on the
+// plan's confirm, with the quoteId shown; a changed game answers sync_requote and the card shows a fresh quote. ----
+const SX_NAME = () => ({ batteryChargeMs: $t('sx_batteryChargeMs'), callIntervalSwipes: $t('sx_callIntervalSwipes'), storageIntervalSwipes: $t('sx_storageIntervalSwipes'), crashIntervalSwipes: $t('sx_crashIntervalSwipes'), appSlots: $t('sx_appSlots'), eventSlots: $t('sx_eventSlots'), baseOfflineCapMs: $t('sx_baseOfflineCapMs'), chainBonusTenthsPerLink: $t('sx_chainBonusTenthsPerLink'), backupShopStage: $t('sx_backupShopStage'), backupPricePercent: $t('sx_backupPricePercent'), backupValuePriceFiles: $t('sx_backupValuePriceFiles'), backupFileMultiplierPermille: $t('sx_backupFileMultiplierPermille'), notificationValuePermille: $t('sx_notificationValuePermille'), backupValueMaxRank: $t('sx_backupValueMaxRank') });
+const SX_MS = new Set(['batteryChargeMs', 'baseOfflineCapMs']);
+function sxVal(k, v, short) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return short || v;
+  if (SX_MS.has(k)) return n < 6e4 ? $t('sx_sec', +(n / 1e3).toFixed(1)) : n < 36e5 ? $t('sx_min', +(n / 6e4).toFixed(1)) : $t('sx_hour', +(n / 36e5).toFixed(1));
+  if (k.endsWith('Permille')) return '×' + (n / 1e3).toLocaleString(I18N.lang, { maximumFractionDigits: 2 });
+  if (k === 'chainBonusTenthsPerLink') return '×' + (n / 10).toLocaleString(I18N.lang, { maximumFractionDigits: 1 });
+  if (k === 'backupPricePercent') return n + '%';
+  return short || v;
+}
+function sxLines(u) {
+  if (u.effectUnavailable || !u.effects) return '';
+  return Object.entries(u.effects).map(([k, e]) => `<span class="sp-fx">${SX_NAME()[k] || k} ${sxVal(k, e.before, e.beforeShort)} → <b>${sxVal(k, e.after, e.afterShort)}</b>${e.atLevel ? ' ' + $t('sx_at_lv', e.atLevel) : ''}</span>`).join('');
+}
+const cloudLabel = id => (P.cloudShop || []).find(x => x.id === id)?.label || id;
+const backupLabel = id => (P.backupShop || []).find(x => x.id === id)?.label || id;
+function syncPlanHTML() {
+  if (syncQ.loading) return `<button class="btn big" disabled>${$t('sp_loading')}</button>`;
+  const q = syncQ.plan, R = q.resetLayer || {}, busy = syncQ.sending ? 'disabled' : '';
+  const gb = (v, sh) => curIc('gb', 'pi') + shortOf(v, sh);
+  const ceiling = q.atCycleCeiling === true || q.maxAdditionalGbThisCycle === '0';
+  // upgrades this GB can pay for: the ones this sync newly opens first, two shown, the rest behind a tap
+  const ups = (q.cloudUpgrades || []).filter(u => u.canBuyAfter).sort((x, y) => (!y.canBuyNow - !x.canBuyNow));
+  const shown = syncQ.more ? ups : ups.slice(0, 2), pick = ups.find(u => u.id === syncQ.pick);
+  const upRow = u => `<button class="sp-up ${syncQ.pick === u.id ? 'on' : ''}" data-sp-pick="${u.id}" ${busy}><span class="sp-ck"></span><span class="sp-t"><b>${cloudLabel(u.id)}</b>${!u.canBuyNow ? `<em>${$t('sp_new')}</em>` : ''}${sxLines(u)}</span><span class="sp-c">${gb(u.costGb, u.costGbShort)}</span></button>`;
+  const inv = q.backupInvestmentsNow || [], alt = q.canResetForFilesNow === true ? q.backupAlternative : null;
+  const fileRow = x => `<div class="sp-li"><span>${backupLabel(x.id)}</span><span class="sp-c"><img class="pi" src="img/bm/currency-backup.webp" alt="">${shortOf(x.costFiles, x.costFilesShort)}</span></div>`;
+  return `<div class="sp" data-sp>
+    <div class="sp-card now"><div class="sp-h">${$t('sp_now')}</div>
+      <div class="sp-row"><span>${$t('sp_paid')}</span><b>+${gb(q.paidGb, q.paidGbShort)}</b></div>
+      <div class="sp-row"><span>${$t('sp_after')}</span><b>${gb(q.gbAfterSync, q.gbAfterSyncShort)}</b></div>
+      ${ceiling ? `<div class="sp-note">${$t('sp_ceiling')}</div>` : ''}
+      <div class="sp-lose">${$t('sp_lose', shortOf(R.points, R.pointsShort), shortOf(R.files, R.filesShort), R.backupRanks ?? 0, R.level ?? 0)}</div>
+      ${ups.length ? `<div class="sp-sub">${$t('sp_pick')}</div>${shown.map(upRow).join('')}${ups.length > shown.length ? `<button class="sp-more" data-sp-more>${$t('sp_more', ups.length - shown.length)}</button>` : ''}` : ''}
+      <button class="btn big" data-act="syncGo" ${busy}>${pick ? $t('sp_go_up', shortOf(pick.costGb, pick.costGbShort)) : $t('sp_go')}</button></div>
+    <div class="sp-card files"><div class="sp-h">${$t('sp_files')}</div>
+      <div class="sp-sub">${inv.length ? $t('sp_files_have', shortOf(R.files, R.filesShort)) : $t('sp_files_none')}</div>
+      ${inv.slice(0, 3).map(fileRow).join('')}${inv.length > 3 ? `<div class="sp-li dim">${$t('sp_more_n', inv.length - 3)}</div>` : ''}
+      <div class="sp-btns"><button class="btn skin gold" data-sp-shop ${busy}>${$t('sp_files_shop')}</button><button class="btn" data-sp-back ${busy}>${$t('sp_back')}</button></div></div>
+    ${alt ? `<div class="sp-card reset"><div class="sp-h">${$t('sp_reset')}</div>
+      <div class="sp-row"><span>${$t('sp_reset_paid')}</span><b><img class="pi" src="img/bm/currency-backup.webp" alt="">+${shortOf(alt.paidFiles, alt.paidFilesShort)} <small>(${$t('sp_total', shortOf(alt.filesAfterReset, alt.filesAfterResetShort))})</small></b></div>
+      ${(alt.newlyAffordable || []).length ? `<div class="sp-sub">${$t('sp_reset_new')}</div>${alt.newlyAffordable.slice(0, 3).map(fileRow).join('')}` : ''}
+      <div class="sp-note">${alt.canSyncAfterReset ? $t('sp_reset_sync', shortOf(alt.paidGbAfterReset, alt.paidGbAfterResetShort)) : $t('sp_reset_nosync')}</div>
+      <button class="btn" data-sp-reset ${busy}>${$t('sp_reset_go')}</button></div>` : ''}
+    <button class="sp-cancel" data-sp-cancel ${busy}>${$t('sp_cancel')}</button></div>`;
+}
+// QA: the quote on screen and the sheet it sits in
+window.__sync = { q: () => syncQ, sheet: () => sheetKind, open: async () => { await loadPanel(); await openSheet('reset'); }, plan: () => openSyncPlan() };
+async function openSyncPlan() {
+  syncQ = { loading: true }; renderSheet(); sfx.snap();
+  const q = await api('syncPlan').catch(() => null);
+  if (!syncQ) return;   // the sheet closed meanwhile
+  if (!q || !q.ok || !q.quoteId) { syncQ = null; if (q?.state) applyState(q.state); toast($t('not_right_now'), 'err'); renderSheet(); return; }
+  syncQ = { plan: q, pick: null, more: false, sending: false }; renderSheet();
+  track('sync_plan_open', { paid_gb: q.paidGb, can_reset_files: !!q.canResetForFilesNow, ups: (q.cloudUpgrades || []).filter(u => u.canBuyAfter).length });
+}
+function wireSyncPlan(b) {
+  const on = (sel, f) => b.querySelectorAll(sel).forEach(x => x.onclick = f(x));
+  on('[data-sp-pick]', x => () => { if (syncQ?.sending) return; syncQ.pick = syncQ.pick === x.dataset.spPick ? null : x.dataset.spPick; renderSheet(); });
+  on('[data-sp-more]', () => () => { syncQ.more = true; renderSheet(); });
+  on('[data-sp-cancel]', () => () => { syncQ = null; renderSheet(); });
+  on('[data-sp-back]', () => () => { track('sync_plan_choice', { choice: 'play_on' }); closeAll(); });
+  on('[data-sp-shop]', () => async () => { track('sync_plan_choice', { choice: 'files_shop' }); syncQ = null; await openSheet('backup'); });
+  on('[data-sp-reset]', () => () => {   // the factory reset's own two-tap confirm, never run from here
+    track('sync_plan_choice', { choice: 'reset_files' }); syncQ = null; armReset = false; renderSheet();
+    const r = $('sheet-b').querySelector('[data-act="reset"]'); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.add('goal-highlight'); setTimeout(() => r.classList.remove('goal-highlight'), 2400); }
+  });
+}
+async function syncGo() {
+  if (!syncQ?.plan || syncQ.sending) return;
+  const q = syncQ.plan, u = (q.cloudUpgrades || []).find(x => x.id === syncQ.pick && x.canBuyAfter);
+  syncQ.sending = true; renderSheet();
+  const o = u ? await api('syncWithUpgrade', { quoteId: q.quoteId, run: q.run, id: u.id, rankAfter: u.rankAfter, paidGb: q.paidGb, gbAfterSync: q.gbAfterSync, costGb: u.costGb })
+    : await api('syncConfirmed', { quoteId: q.quoteId });
+  actTrace('sync', 'api', o.ok ? 'ok' : 'refused:' + (o.reason || '-'));
+  track('sync_plan_choice', { choice: u ? 'sync_upgrade' : 'sync', ok: !!o.ok, reason: o.reason || '' });
+  if (!o.ok) {
+    if (o.state) applyState(o.state);
+    await loadPanel().catch(() => {});
+    if (o.reason === 'sync_requote') { toast($t('sp_requote'), 'info'); syncQ = null; return openSyncPlan(); }   // a fresh quote, a fresh confirm
+    syncQ = null; toast($t('not_right_now'), 'err'); renderSheet(); return;
+  }
+  const receipt = o.prestigeReceipt || {}, got = receipt.paid || q.paidGb, cu = receipt.cloudUpgrade;
+  if (L(got) > -Infinity && receipt.intervalActiveMs > 0) track('prestige_paid', { metric_id: metricId(), id: 'sync', interval_active_ms: receipt.intervalActiveMs });
+  syncQ = null; closeAll(); armSync = false; prestigeShow('sync', got, o.state);
+  if (cu) setTimeout(() => toast($t('sp_bought', cloudLabel(cu.id), shortOf(cu.gbLeft, cu.gbLeftShort)), 'ok'), 3800);
+  await afterAct(o, null, 'sync');
+}
 function keepLose(kind) {
   const ic = d => svg(d), I = { lv: ic('M4 20V10M10 20V4M16 20v-7M22 20H2'), apps: ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'), up: ic('M12 19V5M5 12l7-7 7 7'), deck: ic('M3 7h18v12H3zM7 3h10v4'), shop: ic('M4 8h16l-1 12H5zM8 8V6a4 4 0 018 0v2'), title: ic('M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'), cloud: ic('M7 18h10a4 4 0 000-8 6 6 0 00-11.6 2A3 3 0 007 18z') };
   const cur = k => `<img class="kl-img" src="${CUR_IMG[k]}" alt="">`;
@@ -4832,8 +4949,8 @@ function renderSheet() {
       <button class="btn big skin claim" data-act="reset" ${P.canReset && L(files) > -Infinity ? '' : 'disabled'}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button>` : '')
       + (sheetKind === 'reset' ? `<div class="sync-wrap ${syncLocked ? 'locked' : ''}"><div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="h3">${$t('cloud_sync_second_prestige')}</div>
       <div class="hero">${$t('you_get_gb')}<b>+${shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b><span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div>
-      ${keepLose('sync')}
-      <button class="btn big" data-act="sync" ${!syncLocked && P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity ? '' : 'disabled'}>${armSync ? $t('really_sync_tap_again') : $t('cloud_sync_2')}</button>
+      ${syncQ ? syncPlanHTML() : `${keepLose('sync')}
+      <button class="btn big" data-act="sync" ${!syncLocked && P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity ? '' : 'disabled'}>${$t('cloud_sync_2')}</button>`}
       ${syncLocked ? `<div class="sync-cover">${ic('lock', 'width:34px;height:34px')}<b>${$t('sync_locked', syncNeed)}</b><div class="sync-pips">${Array.from({ length: syncNeed }, (_, i) => `<i class="${i < syncHave ? 'on' : ''}"></i>`).join('')}</div><span>${$t('sync_locked_now', Math.min(syncHave, syncNeed), syncNeed)}</span></div>` : ''}</div>
       <div class="h3" data-cloud>${$t('cloud_shop_gb_owned', shortOf(P.prestige?.gb || P.gb, P.prestige?.gbShort))}</div>`
       + P.cloudShop.map(x => `<div class="it ${x.open ? '' : 'lock'}"><div class="t"><b>${x.label}</b><div class="m">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}${x.open ? '' : $t('at_sync_n', x.minSyncs)}</div></div><button class="btn" data-act="buyCloud" data-item="${x.id}" ${(x.canBuy ?? (x.open && geq(P.gb, x.price))) ? '' : 'disabled'}>${!x.repeatable && x.lv >= x.max ? $t('done') : curIc('gb', 'pi') + shortOf(x.priceExact || x.price, x.priceExactShort)}</button></div>`).join('') : '')
@@ -4855,6 +4972,7 @@ function renderSheet() {
   else if (sheetKind === 'cos') renderCos(b);
   else if (sheetKind === 'chal') renderChal(b);
   b.querySelectorAll('[data-act]').forEach(x => x.addEventListener('click', () => sheetAct(x)));
+  if (syncQ) wireSyncPlan(b);
   b.querySelectorAll('[data-info]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); appDetail(x.dataset.info); }));
   const hint = miruMerged.get(sheetKind)?.key;
   const giftAvailable = (S?.claimables || []).some(item => item.bulkEligible && (hint !== 'unlock_attendance' || item.kind === 'attendance'));
@@ -5411,7 +5529,8 @@ async function submitSheetAction(x) {
   const askPay = payPrompt(x);
   if (askPay && !(await confirmPay(...askPay))) return;
   if (act === 'reset' && !armReset) { armReset = true; renderSheet(); sfx.snap(); return; }
-  if (act === 'sync' && !armSync) { armSync = true; renderSheet(); sfx.snap(); return; }
+  if (act === 'sync') { if (!syncQ) openSyncPlan(); return; }   // the first tap reads the quote; the plan's own button confirms
+  if (act === 'syncGo') return syncGo();
   if (act === 'watchAd' && !P.bm.passActive) { if (!(await fakeAd(x.dataset.slot))) return; }
   const args = act === 'claimGrowthMission' ? { period: x.dataset.id } : act === 'claimAchievementRank' ? { id: x.dataset.id } : act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id, equip: '1' } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : act === 'buyCosmetic' || act === 'equipCosmetic' ? { id: x.dataset.id } : {};
   const firstApp = act === 'buy' && P.book && !P.book.collectedIds.includes(args.app), appTier = act === 'buy' ? (P.apps.find(a => a.id === args.app) || {}).tier : 0;
