@@ -468,10 +468,53 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                         put("canBuyNow", engine.cloudOpen(before, item) && old.gbExact >= engine.cloudPriceExact(before, item))
                         put("canBuyAfter", cloud.gbExact >= cost)
                         amount("shortfallGb", (cost - cloud.gbExact).max(BigInteger.ZERO))
+                        putCloudUpgradeEffects(after, item)
                     })
                 }
             }
         }.toString()
+    }
+
+    private fun JsonObjectBuilder.putCloudUpgradeEffects(s: GameState, item: CloudItem) {
+        if (item == CloudItem.ValueCap && engine.backupRepeats(s, BackupItem.Value)) {
+            put("effectUnavailable", "backup_value_repeatable")
+            return
+        }
+        val next = engine.raiseCloudRank(s, item)
+        val rules = engine.rules
+        putJsonObject("effects") {
+            fun wide(key: String, atLevel: Int? = null, read: (GameState) -> BigInteger) = putJsonObject(key) {
+                amount("before", read(s))
+                amount("after", read(next))
+                atLevel?.let { put("atLevel", it) }
+            }
+            fun count(key: String, atLevel: Int? = null, read: (GameState) -> Number) =
+                wide(key, atLevel) { BigInteger.valueOf(read(it).toLong()) }
+
+            when (item) {
+                CloudItem.Compression -> wide("backupFileMultiplierPermille") { rules.fileMultiplierPermille(it.backup.cloud) }
+                CloudItem.SyncValue, CloudItem.AiBoost -> wide("notificationValuePermille", read = engine::notificationValuePermille)
+                CloudItem.ValueCap -> count("backupValueMaxRank") { engine.backupMax(it, BackupItem.Value) }
+                CloudItem.Discount -> {
+                    count("backupPricePercent") { engine.backupPriceTenths(it) * 10 }
+                    wide("backupValuePriceFiles") { engine.backupPriceExact(it, BackupItem.Value) }
+                }
+                CloudItem.KeepShop -> count("backupShopStage", read = engine::shopStage)
+                CloudItem.CloudSlot -> count("appSlots", read = engine::maxSlots)
+                CloudItem.CloudOffline -> count("baseOfflineCapMs", read = engine::offlineCapMs)
+                CloudItem.CloudEventSlot -> {
+                    val level = maxOf(s.level, RuleSet.EXTRA_EVENT_SLOT_LEVEL)
+                    count("eventSlots", RuleSet.EXTRA_EVENT_SLOT_LEVEL) { rules.eventSlots(level, it.backup) }
+                }
+                CloudItem.CloudChain -> count("chainBonusTenthsPerLink", read = engine::chainBonusTenths)
+                CloudItem.QuietHours -> {
+                    count("callIntervalSwipes", rules.callUnlockLevel) { engine.interruptionInterval(it, rules.callEverySwipes) }
+                    count("storageIntervalSwipes", rules.storageLevel) { engine.interruptionInterval(it, rules.storageEverySwipes) }
+                    count("crashIntervalSwipes", rules.crashLevel) { engine.interruptionInterval(it, rules.crashEverySwipes) }
+                }
+                CloudItem.Recharge -> count("batteryChargeMs", read = engine::chargeMs)
+            }
+        }
     }
 
     private fun syncTerms(before: GameState, after: GameState) = buildJsonObject {
@@ -1262,10 +1305,12 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     add(buildJsonObject {
                         put("id", c.name); put("label", c.label); put("lv", s.backup.cloud.lv(c)); put("max", c.max)
                         val exact = engine.cloudPriceExact(s, c)
-                        put("price", exact.legacyPrestige()); put("open", engine.cloudOpen(s, c)); put("minSyncs", c.minSyncs)
+                        val open = engine.cloudOpen(s, c)
+                        put("price", exact.legacyPrestige()); put("open", open); put("minSyncs", c.minSyncs)
                         amount("priceExact", exact)
                         put("repeatable", engine.cloudRepeats(s, c))
-                        put("canBuy", engine.cloudOpen(s, c) && s.backup.cloud.gbExact >= exact)
+                        put("canBuy", open && s.backup.cloud.gbExact >= exact)
+                        if (home == null && open && s.backup.cloud.lv(c) < Int.MAX_VALUE) putCloudUpgradeEffects(s, c)
                     })
                 }
             }

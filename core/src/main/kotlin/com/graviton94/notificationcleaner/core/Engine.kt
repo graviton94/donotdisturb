@@ -589,6 +589,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     private fun digits(n: BigInteger?) = if (n == null || n.signum() <= 0) 1 else n.toString().length
 
+    internal fun notificationValuePermille(s: GameState) = rules.notificationValuePermille(s.backup, longEconomy(s))
+
     private fun valueBase(s: GameState, app: AppDef, level: Int = s.appLevels[app.id] ?: 1): Pair<BigInteger, BigInteger> {
         val (num, den) = rules.baseValue(app, level, s.backup, taper = longEconomy(s))
         val rd = rules.regionDigitPercent * (digits(s.regionCleared[app.region]) - 1)
@@ -622,6 +624,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             (base.second * comboDen * BigInteger.valueOf(10_000_000_000L))
     }
 
+    internal fun chainBonusTenths(s: GameState) = 10L + s.backup.lv(BackupItem.ChainBoost) + 2 * s.backup.cloud.lv(CloudItem.CloudChain)
+
     /** P for [count] notifications of [appId] at chain number [chain]. */
     fun earn(s: GameState, appId: String, count: BigInteger, chain: Int, ctx: EarnCtx = EarnCtx()): BigInteger {
         val app = Catalog.app(appId)
@@ -629,7 +633,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             ctx.effects?.add("tube")
             chain + 1
         } else chain
-        val chainNum = 10L + link * (10L + s.backup.lv(BackupItem.ChainBoost) + 2 * s.backup.cloud.lv(CloudItem.CloudChain))
+        val chainNum = 10L + link * chainBonusTenths(s)
         val premium = rules.premiumPermille(s.account.stars(appId)) * (if (ctx.boosted) rules.boostPermille.toLong() else 1_000L)
         return valueAfterMultipliers(valueBase(s, app), count, deckMultiplier(s, app, DeckGroups(s.active)),
             chainNum, effectPermille(s, app, count, chain, ctx), premium)
@@ -850,6 +854,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     }
 
     /** Backup shop price after 클라우드 할인. */
+    internal fun backupPriceTenths(s: GameState) = 10L - s.backup.cloud.lv(CloudItem.Discount)
+
     fun backupPriceExact(s: GameState, item: BackupItem): BigInteger {
         val owned = s.backup.lv(item)
         if (item == BackupItem.Fever) {
@@ -861,7 +867,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             return Progression.repeatPrice(item.base, owned, item.growthPermille, 0)
         if (!longEconomy(s)) {
             val legacy = if (item == BackupItem.EventSlot && owned == 1) rules.secondEventSlotPrice else rules.backupPrice(item, owned)
-            return BigInteger.valueOf(maxOf(1L, legacy * (10 - s.backup.cloud.lv(CloudItem.Discount)) / 10))
+            return BigInteger.valueOf(maxOf(1L, legacy * backupPriceTenths(s) / 10))
         }
         val price = when {
             item == BackupItem.EventSlot && owned == 1 -> BigInteger.valueOf(rules.secondEventSlotPrice)
@@ -869,7 +875,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 rules.continuedPrestigePrice(item.base, item.growthPermille, owned, item.max)
             else -> rules.prestigePriceExact(item.base, item.growthPermille, owned)
         }
-        return (price * BigInteger.valueOf(10L - s.backup.cloud.lv(CloudItem.Discount)) / BigInteger.TEN).max(BigInteger.ONE)
+        return (price * BigInteger.valueOf(backupPriceTenths(s)) / BigInteger.TEN).max(BigInteger.ONE)
     }
 
     fun backupPrice(s: GameState, item: BackupItem): Long = backupPriceExact(s, item).legacyPrestige()
@@ -1000,8 +1006,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val price = cloudPriceExact(s, item)
         if (!cloudOpen(s, item) || c.gbExact < price || owned == Int.MAX_VALUE) return s
         val left = c.gbExact - price
-        return s.copy(backup = s.backup.copy(cloud = c.copy(gb = left.legacyPrestige(), gbWide = left.widePrestige(),
-            items = c.items + (item to owned + 1))))
+        return raiseCloudRank(s, item, left)
+    }
+
+    internal fun raiseCloudRank(s: GameState, item: CloudItem, gb: BigInteger = s.backup.cloud.gbExact): GameState {
+        val cloud = s.backup.cloud
+        return s.copy(backup = s.backup.copy(cloud = cloud.copy(gb = gb.legacyPrestige(), gbWide = gb.widePrestige(),
+            items = cloud.items + (item to cloud.lv(item) + 1))))
     }
 
     /** The save's board can be returned to the player before the clock ticks. */

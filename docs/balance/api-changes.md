@@ -1212,3 +1212,27 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 ```json
 {"cloudUpgrade":{"id":"CloudEventSlot","rank":1,"costGb":"20","costGbShort":"20","gbLeft":"3230","gbLeftShort":"3.23K"}}
 ```
+
+### 영구 강화 효과 미리보기
+
+`syncPlan().cloudUpgrades[]`와 `panel().cloudShop[]`에 다음 한 단계의 `effects`가 추가된다. 동기화 견적에서는 같은 새 회차에 영구 강화를 사기 전과 산 뒤를 비교한다. 상점에서는 현재 회차의 구매 전후를 비교한다. GB가 부족해도 열린 강화의 효과는 조회할 수 있다. 잠겼거나 다음 단계가 없는 상점 항목과 도전 중인 상점에는 필드가 없다.
+
+```json
+{"effects":{"batteryChargeMs":{"before":"55500","beforeShort":"55.5K","after":"53000","afterShort":"53K"}}}
+```
+
+| 강화 | `effects` 키 | 단위 및 적용 범위 |
+|---|---|---|
+| `Recharge` | `batteryChargeMs` | 배터리 한 칸 기본 충전 밀리초. 10단계 보너스 포함 |
+| `QuietHours` | `callIntervalSwipes`, `storageIntervalSwipes`, `crashIntervalSwipes` | 각 방해 알림이 등장할 수 있는 밀기 주기. 각 `atLevel`은 등장 시작 레벨이며 쿨다운과 중복 제한은 별도로 적용 |
+| `CloudSlot` | `appSlots` | 덱 최대 슬롯 수 |
+| `CloudEventSlot` | `eventSlots` | 이벤트 카드 슬롯 수. `atLevel`부터 적용하며, 현재 레벨이 그보다 낮으면 해당 레벨 기준으로 비교 |
+| `CloudOffline` | `baseOfflineCapMs` | 기본 오프라인 적립 상한 밀리초 |
+| `CloudChain` | `chainBonusTenthsPerLink` | 연쇄 한 단계당 추가 배수의 10배. `10→12`는 연쇄당 추가 ×1.0→×1.2 |
+| `KeepShop` | `backupShopStage` | 초기화 횟수와 단계 유지 강화를 반영한 백업 상점 해금 단계 |
+| `Discount` | `backupPricePercent`, `backupValuePriceFiles` | 할인 대상에 적용하는 원가 비율 %, 알림 가치 다음 강화의 실제 파일 가격. 피버·스팸 필터·배터리 용량은 할인 제외 |
+| `Compression` | `backupFileMultiplierPermille` | 파일 정산 곡선의 기본 배율 ‰. 반올림한 표시용 값이며 판 기록 차감과 최소 지급은 최종 정산에서 적용 |
+| `SyncValue`, `AiBoost` | `notificationValuePermille` | 소프트캡을 반영한 백업·클라우드 알림 가치 배율 ‰. 앱과 덱, 개별 연쇄 효과를 적용하기 전의 값 |
+| `ValueCap` | `backupValueMaxRank` | 알림 가치의 다음 구매 한도. 알림 가치가 이미 반복 강화로 열렸다면 `effects` 대신 `effectUnavailable: "backup_value_repeatable"` |
+
+`before`·`after`는 원래 단위의 십진 문자열이며 `…Short`는 동일한 단위를 축약한다. 밀리초와 ‰를 시간 또는 배수로 그릴 때는 해당 단위를 반영한다. 단위가 같아도 `QuietHours`의 밀기 주기는 정수 반올림으로 일부 항목만 늘 수 있다. `effectUnavailable`인 항목은 성능 향상으로 소개하지 않는다.

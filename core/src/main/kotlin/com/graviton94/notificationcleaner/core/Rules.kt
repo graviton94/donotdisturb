@@ -4,6 +4,7 @@ import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.BigInteger.ONE
 import java.math.BigInteger.TEN
+import java.math.RoundingMode
 
 private fun big(x: Long): BigInteger = BigInteger.valueOf(x)
 
@@ -285,7 +286,8 @@ data class RuleSet(
 
     fun maxSlots(level: Int, backup: Backup) = step(maxSlotSteps, level) + backup.lv(BackupItem.ExtraSlot) + backup.cloud.lv(CloudItem.CloudSlot)
     fun minSlots(level: Int) = step(minSlotSteps, level)
-    fun eventSlots(level: Int, backup: Backup) = step(eventSlotSteps, level) + if (level >= 6) backup.lv(BackupItem.EventSlot) + backup.cloud.lv(CloudItem.CloudEventSlot) else 0
+    fun eventSlots(level: Int, backup: Backup) = step(eventSlotSteps, level) +
+        if (level >= EXTRA_EVENT_SLOT_LEVEL) backup.lv(BackupItem.EventSlot) + backup.cloud.lv(CloudItem.CloudEventSlot) else 0
 
     /** Ease the sync entry threshold alone. The tail holds the last marginal ratio constant. */
     private val levelTable by lazy {
@@ -341,6 +343,12 @@ data class RuleSet(
 
     private data class BackupValue(val source: Backup, val wide: Boolean, val numerator: BigInteger, val denominator: BigInteger)
     private val backupValues = ThreadLocal<BackupValue>()
+
+    internal fun notificationValuePermille(backup: Backup, wide: Boolean): BigInteger {
+        val value = backupValue(backup, wide)
+        return value.numerator * big(1_000) / value.denominator
+    }
+
     private fun backupValue(backup: Backup, wide: Boolean): BackupValue {
         backupValues.get()?.takeIf { it.source === backup && it.wide == wide }?.let { return it }
         val v = backup.lv(BackupItem.Value)
@@ -568,6 +576,12 @@ data class RuleSet(
         if (progressionV3) Math.pow(10.0, shopPowerLog(cloudFilePowerLog(cloud), cloud.syncs)) else
             Math.pow(1.5, cloud.lv(CloudItem.Compression).toDouble()) * Math.sqrt(1.0 + cloudFilePercent / 100.0 * cloud.lifetime)
 
+    internal fun fileMultiplierPermille(cloud: Cloud): BigInteger {
+        val scale = fileMultiplier(cloud)
+        return if (scale.isFinite()) BigDecimal.valueOf(scale).movePointRight(3).setScale(0, RoundingMode.HALF_UP).toBigInteger()
+        else wideFromLog(3.0 + if (progressionV3) shopPowerLog(cloudFilePowerLog(cloud), cloud.syncs) else cloudFilePowerLog(cloud))
+    }
+
     private fun cloudFilePowerLog(cloud: Cloud): Double {
         val gbFactor = big(100) + big(cloudFilePercent.toLong()) * cloud.lifetimeExact
         return cloud.lv(CloudItem.Compression) * Math.log10(1.5) + (log10(gbFactor) - 2.0) / 2.0
@@ -665,6 +679,7 @@ data class RuleSet(
     companion object {
         /** Legacy API projection and transition to wide arithmetic. */
         const val FILE_LIMIT: Long = 100_000_000_000_000_000L
+        internal const val EXTRA_EVENT_SLOT_LEVEL = 6
 
         /** Main game's verified growth rules. Bare RuleSet() retains the v2 comparison. */
         fun live() = RuleSet(progressionV3 = true, v3ShopPowerSyncRampPermille = 6_000,

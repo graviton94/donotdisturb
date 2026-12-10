@@ -29,6 +29,7 @@ class CloudSyncPlanTest {
     private fun JsonObject.n(key: String) = text(key).toBigInteger()
     private fun JsonObject.offer(item: CloudItem) = getValue("cloudUpgrades").jsonArray.map { it.jsonObject }
         .single { it.text("id") == item.name }
+    private fun JsonObject.effect(key: String) = getValue("effects").jsonObject.getValue(key).jsonObject
 
     private fun JsonObject.select(item: CloudItem): CloudUpgradeSelection {
         val offer = offer(item)
@@ -49,6 +50,10 @@ class CloudSyncPlanTest {
         assertEquals("3", resetLayer.text("apps"))
         assertEquals("3", resetLayer.text("appRanks"))
         val item = CloudItem.CloudEventSlot
+        val slots = plan.offer(item).effect("eventSlots")
+        assertEquals("6", slots.text("atLevel"))
+        assertEquals("1", slots.text("before"))
+        assertEquals("2", slots.text("after"))
         assertFalse(plan.offer(item).flag("canBuyNow"))
         assertTrue(plan.offer(item).flag("canBuyAfter"))
         val selected = plan.select(item)
@@ -69,6 +74,7 @@ class CloudSyncPlanTest {
         assertEquals(5, restored.state.backup.cloud.syncs)
         assertEquals(0, restored.state.backup.resets)
         assertEquals(1, restored.state.backup.cloud.lv(item))
+        assertEquals(slots.text("after").toInt(), engine.eventSlots(restored.state.copy(level = 6)))
         assertEquals(upgrade.n("gbLeft"), restored.state.backup.cloud.gbExact)
         assertFalse(parse(restored.sync(now, upgrade = selected, quoteId = plan.text("quoteId"))).flag("ok"))
     }
@@ -136,5 +142,52 @@ class CloudSyncPlanTest {
         assertEquals(quote, parse(restored.syncPlan(later)).text("quoteId"))
         assertTrue(restored.state.energy > 5)
         assertTrue(parse(restored.sync(later, quoteId = quote)).flag("ok"))
+    }
+
+    @Test fun cloudRechargePreviewIncludesTheTenthRankStepAndMatchesThePurchasedEffect() {
+        val item = CloudItem.Recharge
+        val start = ready.copy(backup = ready.backup.copy(cloud = ready.backup.cloud.copy(gb = 1_000,
+            items = ready.backup.cloud.items + (item to 9))))
+        val session = WebSession(engine, start, now)
+        val plan = parse(session.syncPlan(now))
+        val offer = plan.offer(item).effect("batteryChargeMs")
+        val currentShop = parse(session.panel(now)).getValue("cloudShop").jsonArray.map { it.jsonObject }
+        assertEquals(offer, currentShop.single { it.text("id") == item.name }.effect("batteryChargeMs"))
+        assertEquals("55500", offer.text("before"))
+        assertEquals("53000", offer.text("after"))
+        assertEquals(9, session.state.backup.cloud.lv(item))
+        assertTrue(parse(session.sync(now, upgrade = plan.select(item), quoteId = plan.text("quoteId"))).flag("ok"))
+        assertEquals(offer.text("after").toLong(), engine.chargeMs(session.state))
+
+        val exhausted = start.copy(backup = start.backup.copy(cloud = start.backup.cloud.copy(items = mapOf(item to item.max))))
+        val shop = parse(WebSession(engine, exhausted, now).panel(now)).getValue("cloudShop").jsonArray.map { it.jsonObject }
+        assertFalse(shop.single { it.text("id") == item.name }.containsKey("effects"))
+    }
+
+    @Test fun repeatableBackupValueMarksTheLegacyCapAsHavingNoEffect() {
+        val legacyPlan = parse(WebSession(engine, ready, now).syncPlan(now))
+        assertEquals("60", legacyPlan.offer(CloudItem.ValueCap).effect("backupValueMaxRank").text("after"))
+
+        val repeatable = ready.copy(backup = ready.backup.copy(bestLevel = 401))
+        val plan = parse(WebSession(engine, repeatable, now).syncPlan(now))
+        val cap = plan.offer(CloudItem.ValueCap)
+        assertEquals("backup_value_repeatable", cap.text("effectUnavailable"))
+        assertNull(cap["effects"])
+    }
+
+    @Test fun powerPreviewsUseTheSoftenedMultiplierEvenWithoutEnoughGbToBuy() {
+        val tuned = Engine(engine.rules.copy(v3ShopPowerSoftcapDigits = 0, v3ShopPowerSyncRampPermille = 0))
+        val session = WebSession(tuned, ready, now)
+        val plan = parse(session.syncPlan(now))
+        val value = plan.offer(CloudItem.SyncValue)
+        assertFalse(value.flag("canBuyAfter"))
+        val power = value.effect("notificationValuePermille")
+        assertTrue(power.n("after") > power.n("before"))
+        assertTrue(power.n("after") < power.n("before") * BigInteger.TWO)
+
+        val files = plan.offer(CloudItem.Compression).effect("backupFileMultiplierPermille")
+        assertTrue(files.n("after") > files.n("before"))
+        assertTrue(files.n("after") * BigInteger.TWO < files.n("before") * BigInteger.valueOf(3))
+        assertEquals(10, session.state.backup.cloud.lv(CloudItem.SyncValue))
     }
 }

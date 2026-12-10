@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 동기화 견적과 일반 클라우드 상점에 영구 강화의 실제 전후 값 제공 · 코어 249개, 충전 55.5초→53초·이벤트 Lv6 슬롯 1→2·실효 없는 한도 표시 검증 · 화면 세션 요청은 `effects` 비교값과 `effectUnavailable`을 카드에 반영. [검증 §7](../balance/post-reset-sync.md#7-gb로-사는-영구-강화의-실제-효과) · [키·단위·예시](../balance/api-changes.md#영구-강화-효과-미리보기)
+
 - 이 커밋 · 확인한 동기화 견적에 지워질 진행을 묶어 새 앱·백업 강화가 오래된 확인으로 사라지는 것을 방지 · 코어 246개와 JVM HTTP 오래된 견적·정상 저장·재전송 검사 통과 · 화면 세션 요청은 `syncPlan.quoteId`를 `syncConfirmed` 또는 `syncWithUpgrade`에 전달하고 `sync_requote`에 새 견적 표시. [재현 §6](../balance/post-reset-sync.md#6-확인-이후-새-진행-보존) · [최신 필드와 예시](../balance/api-changes.md#동기화-확인-견적과-영구-강화)
 
 - 이 커밋 · 동기화 전에 사라질 자원과 살 수 있는 영구 강화를 견적 내고 선택한 1개와 함께 한 번에 정산 · 코어 243개 통과, 168일 원장의 반복 195건 중 155건이 회차 상한 · 화면 세션 요청은 동기화 카드의 `syncPlan`·`syncWithUpgrade` 연결과 기존 `sync` 선택 유지. [근거 §5](../balance/post-reset-sync.md#5-후속-구현--영구-강화까지-보고-동기화-선택) · [필드와 예시](../balance/api-changes.md#동기화-확인-견적과-영구-강화)
