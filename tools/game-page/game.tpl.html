@@ -7117,14 +7117,18 @@ function chainCueRows() {
     return null;
   }
   if (spotOn) return null;   // a pointer guide is up: wait for it
-  if (!CR.shown.has(key)) { CR.shown.add(key); CR.lastShown = { phase: c.phase, key }; track('chain_cue_shown', { phase: c.phase, run: c.run, at_swipe: c.atSwipe }); }
+  if (!CR.shown.has(key)) { CR.shown.add(key); CR.lastShown = { phase: c.phase, key, run: c.run, atSwipe: c.atSwipe, matchIds: [...(c.matchIds || [])] }; track('chain_cue_shown', { phase: c.phase, run: c.run, at_swipe: c.atSwipe }); }
   return ids;
 }
 // a swipe answer: what came of the cue (prepared / completed), and whether the player had actually seen it
 function noteChainResult(o) {
   const r = o.chainReadingResult;
   if (!r) return;
-  const seen = !!CR.lastShown && CR.lastShown.phase === (r.kind === 'prepared' ? 'first' : 'prepared');
+  // guided only when the cue last shown is this very cue: same run, shown at the swipe just made (S is still the state
+  // before it), same pair — a cue from another run or an earlier board never counts
+  const c = S?.chainReading, l = CR.lastShown, ids = r.matchIds || [];
+  const seen = !!l && !!c && l.phase === (r.kind === 'prepared' ? 'first' : 'prepared') && l.run === c.run && l.atSwipe === c.atSwipe
+    && l.atSwipe === S.swipes && l.matchIds.length === ids.length && l.matchIds.every((id, i) => id === ids[i]);
   track('chain_cue_result', { kind: r.kind, guided: seen });
 }
 function drawCueRows(ids, t) {

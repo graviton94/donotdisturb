@@ -6,6 +6,7 @@ const err = []; p.on('pageerror', e => err.push(e.message)); p.on('console', m =
 await p.goto('http://127.0.0.1:8765/index.html?novn&notitle&auto=0&lang=ko&noftue'); await p.waitForTimeout(3000);
 for (let i = 0; i < 6; i++) { await p.waitForTimeout(500); await p.evaluate(() => { if (document.querySelector('#sheet.open,#shade.open')) document.querySelector('#scrim').click(); }); }
 await p.evaluate(() => __dbg.open('cos')); await p.waitForTimeout(1200);
+await p.evaluate(() => document.querySelector('[data-cbtab="classic"]').click()); await p.waitForTimeout(800);   // basic looks live on the classic tab
 for (const id of ['mint_shade', 'paper_card', 'lime_chain']) {
   await p.evaluate(id => document.querySelector(`[data-act="buyCosmetic"][data-id="${id}"]`).click(), id); await p.waitForTimeout(1200);
   await p.evaluate(id => document.querySelector(`[data-act="equipCosmetic"][data-id="${id}"]`).click(), id); await p.waitForTimeout(1200);
