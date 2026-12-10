@@ -4838,7 +4838,7 @@ const LOCK_TILES = [
 ];
 const LOCK_SLOTS = [[0, 0, -1.2], [26, 4, .8], [52, 3, -.6], [78, 8, .6]];
 const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.webp`;
-const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/title_v2.webp';
+const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/title_v3.webp';
 function titleDecor() {
   return LOCK_STICKERS.map(([id, pos, period, delay]) =>
     `<img class="lock-sticker" src="img/title/bubble-${id}.webp" alt="" style="${pos};--float-period:${period}s;animation-delay:${delay}s">`).join('')

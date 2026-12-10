@@ -21,9 +21,9 @@ def key_out(img):
     """Alpha from how far a pixel is from the key; magenta spill pulled out of the soft rim."""
     a = np.asarray(img.convert("RGB")).astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    keyness = np.minimum(r, b) - g                      # 255 on the key, <= ~10 on anything of Miru's
-    alpha = np.clip((200 - keyness) / 120, 0, 1)        # >= 200 gone, <= 80 solid
-    spill = np.clip(np.minimum(r, b) - g, 0, None) * (alpha < 1)
+    keyness = np.minimum(r, b) - g                      # 255 on the key; 99.99 % of the canon's pixels <= 21
+    alpha = np.clip((140 - keyness) / 110, 0, 1)        # >= 140 gone, <= 30 solid: half-key mixes go half clear
+    spill = np.clip(keyness, 0, None)                   # no Miru colour has min(r, b) > g, so any excess is key
     a[..., 0] -= spill; a[..., 2] -= spill
     out = np.dstack([np.clip(a, 0, 255), alpha * 255]).astype(np.uint8)
     return Image.fromarray(out, "RGBA")
