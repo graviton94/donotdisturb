@@ -8,7 +8,8 @@
 |---|---|---|
 | 캐릭터 설정 | `model-sheet-v2.png`, `character-sheet.md`, `persona.md`, `lines-v2.json` | 디자인·성격·대사 기준. 이름 미루 / Miru |
 | **서 있는 정본** | `canon/miru-standing.png` (1330×3461, 투명, 흰 테두리) | 유일한 정답지. 정면, 차렷 |
-| 발주 첨부용 | `canon/miru-standing-ref.png` (마젠타 배경, 흰 테두리 없음) | 캐릭터 시트 발주에 이것만 첨부. 시트가 나오면 그 뒤 발주는 시트 한 장만 첨부 |
+| 시트 발주 첨부용 | `canon/miru-standing-ref.png` (마젠타 배경, 흰 테두리 없음) | 1단계(캐릭터 시트) 발주에만 첨부했다. 끝남 |
+| **캐릭터 시트** | `canon/miru-character-sheet.png` (3940×3050, 마젠타 배경, 글자 없음) | 2단계 이후 모든 발주에 이것 한 장만 첨부. 정면·3/4·옆·뒤, 표정 6, 소품 6, SD 1, 색 칩 10 |
 | 지금 타이틀 | `canon/miru-title.webp` = 앱 `img/ui/mascot-f/title_v2.webp` (흰 테두리) | 새 타이틀이 나올 때까지만 쓴다. 정답지가 아니고 발주에 첨부하지 않는다 |
 | SD 스티커 87장 | 앱 `img/ui/mascot/a01~i08.webp` | 플레이 중 반응, 안내, 빈 화면 |
 | 타이틀 배경 4장 | 앱 `img/title-bg/` | 버스 정류장, 해빙 산책로, 조명 광장, 비 오는 옥상 |
