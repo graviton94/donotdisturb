@@ -1,5 +1,18 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/10 방전 복귀 검수 판 4개 · 판 읽기 결과 대조 (코어 976b23f9 인계)
+- 코어: 인계받은 dnd-battery-return-qa JVM 코어로 현재 화면 에셋을 서빙해 검수했다. 화면 커밋은 이 항목과 같은 커밋(ccr-9efafd3c-bh5fdz).
+- 검수 스크립트 `tools/game-page/batqa.js <outDir> [port]`: `/api/batteryReturnFixture?kind=`로 판을 깔고, 짧은 복귀(visibilitychange)로 목표를 받은 뒤 실제 포인터로 민다.
+  - locked: 코어 목표 music(메롱), canBuy false, 잠금 Lv12. 미루 말 "메롱까지 가 봐요." → "Lv12에 열려요.", 방전 카드 "Lv12에 열려요 · 159K P 더 벌기"(살 수 있음 표시 없음). 카드 목표 버튼 → 상점이 열리고 메롱 줄이 가운데 강조, 버튼은 "잠김". 통과.
+  - purchase_in_one: 22번 줄만 강조 → 밀면 손전등 canBuy true, 미루가 "손전등, 이제 살 수 있어요!"와 상점 버튼을 다시 띄움. 통과.
+  - burst: 21번 줄만 강조 → 밀면 즉시 폭발 1회. 통과.
+  - setup: 22번 줄만 강조 → 밀면 강조 꺼짐(다음 수는 직접 고름), 코어 힌트 21번을 밀면 즉시 폭발. 통과.
+- paneltest(시드 5·Lv25): 이 코어로 통과. 화면 쪽 수정 없음(초기 상태·열린 시트·구매 버튼 선택자 그대로).
+- costest: 교환소 기본 탭이 시즌이라 `[data-cbtab="classic"]`을 먼저 누르게 고쳤다. mint_shade·paper_card·lime_chain 구매·장착, 코어 장착 상태 일치. 통과.
+- `chain_cue_result.guided`: 마지막으로 보인 단서의 run·atSwipe·matchIds를 저장하고, 결과가 온 스와이프 직전 상태(같은 run, atSwipe가 그 스와이프 번호, matchIds 순서까지 같음)와 맞을 때만 true. 다른 판·이전 판에서 보인 단서는 안 섞인다. dndtest(시드 4) 통과: guided completed 기록됨, 다른 줄·시트 뒤 단서 꺼짐.
+- 같은 날 화면: 전신 그림 확대 상한(기기 화소 기준 1.1배)과 빌드 크기 검사(`build.py`, 대화 컷 960x1536·타이틀 1774px 이상), `sharptest.js`(DPR 3.5 / 2.625 / 3에서 1.10배 이하) 추가.
+- 미검증: 실제 기기, 영어·다크 모드에서 batqa. Android 컴파일·CI·패키징은 하지 않았다.
+
 ## 12/10 계절 의상 숨김 · 안 쓰는 SD 정리
 - 계절 의상 4벌은 스킨 출시 때 새로 낸다. 그때까지 화면에서 숨긴다: `build.py`의 `OUTFITS_LIVE = False`면 `img/title-outfit/` 20장을 앱에 넣지 않고 `TITLE_SKINS.outfits`도 빈다. 꾸미기 모음에서 "미루 복장" 묶음이 빠지고, 교환소는 `miru_outfit_*` 상품을 목록에서 거른다(그림이 실린 의상만 보임). 코어 상품·가격은 그대로다. 입고 있던 의상은 기본 타이틀·기본 SD로 보인다(`outfitUrl`이 빈 값).
 - 어디서도 안 쓰는 SD 34장(a06 a12 b05 b07 b12 c01 c02 c05 c09 d03 d05~d10 e01~e16 g03 g08)을 지웠다. 코어·문구 JSON·템플릿 어디에도 id가 없다. 깃 기록에는 남는다. `art_map.py`가 줄을 넘겨 쓰는 경우(b06)도 잡게 고쳤고 ART-MAP을 다시 만들었다(안 쓰는 SD 없음).

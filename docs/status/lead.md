@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 화면 `4c7a6ed` 병합. 화면 회신의 복귀 판 4개·`paneltest`·`costest`·`dndtest` 통과와 계측 일치 조건 확인 · 병합 후 복귀 13개·연쇄 5개·동기화 견적 10개 통과 · 화면 세션 요청은 다음 동기화 견적 연결 때 `canResetForFilesNow=false`인 판과 이미 본 `quoteId`의 재확인 흐름을 함께 확인. [화면 12/10 원본](screen.md#1210-방전-복귀-검수-판-4개--판-읽기-결과-대조-코어-976b23f9-인계) · [견적 계약](../balance/api-changes.md#파일을-쓰고-한-판-더-진행하는-견적)
+
 - 이 커밋 · 지금 GB 동기화와 기존 파일로 한 판 더 가는 선택을 실제 견적으로 연결 · 코어 258개와 15개 저장 짝 재생, 벽 51→171분, 7일 GB는 즉시 동기화 13승·2동, 신규 P는 파일 경로 9승 · 화면 세션 요청은 현재 검수 뒤 `syncPlan.backupInvestmentsNow`·`backupAlternative`·`maxAdditionalGbThisCycle` 비교 표시. [재생 §8](../balance/post-reset-sync.md#8-같은-저장에서-지금-동기화와-파일-투자) · [예시 JSON](../balance/api-changes.md#파일을-쓰고-한-판-더-진행하는-견적)
 
 - 이 커밋 · Android 복귀 목표 조회·삭제 연결, 정산 뒤 목표 전달, 브라우저 QA 전용 판 4개 · 화면 `875dc09` 병합 `469aed6`, 코어 257개와 JVM HTTP 통과, Android 컴파일은 기존 Kakao SDK 403 · 화면 세션 요청은 4개 판으로 복귀 안내 검수, `paneltest` 시드·상점 버튼 확인, `costest` 기본 탭 선택. [통합 판정 §5](../balance/battery-return-play.md#5-화면-통합-검수) · [재현 주소](../balance/api-changes.md#통합-검수용-복귀-판)

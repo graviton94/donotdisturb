@@ -41,7 +41,18 @@ for k in set(re.findall(r'data-i18n(?:-aria)?="([^"]+)"', page)) - base.keys(): 
 for n, line in enumerate(page.splitlines(), 1):  # display text must come from the language files, not the code (comments are fine)
     code_part = re.split(r"(?<![:'\"])//\s|/\*", line)[0] if "<script" not in line else line
     if HAN.search(code_part) and not re.match(r"\s*(\*|<!--)", line): problems.append(f"game.tpl.html:{n}: Korean text in code — move it to i18n/ko.json")
-if problems: raise SystemExit("i18n check failed:\n  " + "\n  ".join(problems[:60]) + (f"\n  … {len(problems) - 60} more" if len(problems) > 60 else ""))
+def webp_size(path):  # width, height from the file header (no image library needed)
+    b = path.read_bytes()[:30]
+    if b[12:16] == b"VP8X": return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+    if b[12:16] == b"VP8L": v = int.from_bytes(b[21:25], "little"); return 1 + (v & 0x3FFF), 1 + ((v >> 14) & 0x3FFF)
+    return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+# Full illustrations must stay sharp on phones: cuts at their master size, title art tall enough (the page caps upscale at 1.1x).
+UI = ROOT / "tools/game-page/ui"
+for path in sorted((UI / "mascot-f").glob("f*.webp")):
+    if webp_size(path) != (960, 1536): problems.append(f"{path.name} is {webp_size(path)}, must be (960, 1536) — rebuild with tools/commissions/miru_cuts.py")
+for name in ("l1", "l2"):
+    if webp_size(UI / f"title-loop/{name}.webp")[1] < 1774: problems.append(f"title-loop/{name}.webp is shorter than 1774px")
+if problems: raise SystemExit("build check failed:\n  " + "\n  ".join(problems[:60]) + (f"\n  … {len(problems) - 60} more" if len(problems) > 60 else ""))
 TITLE_DIR = ROOT / "docs/design/title"
 COSMETICS = ROOT / "docs/design/cosmetics"
 TITLE_BG = COSMETICS / "title-bg"
