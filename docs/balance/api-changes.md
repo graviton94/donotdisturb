@@ -1273,6 +1273,29 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 {"cloudUpgrade":{"id":"CloudEventSlot","rank":1,"costGb":"20","costGbShort":"20","gbLeft":"3230","gbLeftShort":"3.23K"}}
 ```
 
+### 파일을 쓰고 한 판 더 진행하는 견적
+
+`syncPlan()`에 `canResetForFilesNow`와 `backupInvestmentsNow`를 추가했다. 지금 가진 파일로 살 수 있는 다음 단계는 `backupInvestmentsNow`에 온다. 파일을 지급하는 공장 초기화가 지금 가능할 때만 `backupAlternative`도 온다. `paidFiles`는 이 판의 파일 지급액, `filesAfterReset`은 합산 잔액이다. `newlyAffordable`은 초기화로 처음 살 수 있게 된 **다음 한 단계**의 목록이다. 목록의 가격은 현재 파일로 각 항목부터 샀을 때의 개별 견적이다.
+
+`canSyncAfterReset`은 지금 공장 초기화한 직후, 추가 밀기 없이 GB를 받는 동기화를 할 수 있는지 나타낸다. 가능하면 `paidGbAfterReset`이 같이 온다. 초기화 직후 기록 조건이 바뀌면 `false`가 올 수 있다. 반복 동기화에만 제공하는 `maxAdditionalGbThisCycle`은 현재 패스 기준 이번 회차 상한과 현재 지급액의 차이다. 0이면 현재 회차의 GB를 더 올릴 여지가 없다. 양수는 이론상 상한까지의 차이로, 확보하는 데 걸리는 시간이나 지급을 보장하지 않는다.
+
+```json
+{
+  "maxAdditionalGbThisCycle":"0",
+  "maxAdditionalGbThisCycleShort":"0",
+  "canResetForFilesNow":true,
+  "backupInvestmentsNow":[{"id":"Fever","rankAfter":2,"costFiles":"8","costFilesShort":"8"}],
+  "backupAlternative": {
+    "paidFiles":"40","paidFilesShort":"40",
+    "filesAfterReset":"52","filesAfterResetShort":"52",
+    "canSyncAfterReset":false,
+    "newlyAffordable":[{"id":"Value","rankAfter":3,"costFiles":"18","costFilesShort":"18"}]
+  }
+}
+```
+
+견적은 조회로 끝난다. Android와 JVM 개발 서버 모두 `syncPlan`·`syncConfirmed`·`syncWithUpgrade`를 코어에 전달한다. 기존 `sync` 호출과 공장 초기화 경로도 쓸 수 있다. [같은 저장의 두 선택 재생](post-reset-sync.md#8-같은-저장에서-지금-동기화와-파일-투자)
+
 ### 영구 강화 효과 미리보기
 
 `syncPlan().cloudUpgrades[]`와 `panel().cloudShop[]`에 다음 한 단계의 `effects`가 추가된다. 동기화 견적에서는 같은 새 회차에 영구 강화를 사기 전과 산 뒤를 비교한다. 상점에서는 현재 회차의 구매 전후를 비교한다. GB가 부족해도 열린 강화의 효과는 조회할 수 있다. 잠겼거나 다음 단계가 없는 상점 항목과 도전 중인 상점에는 필드가 없다.

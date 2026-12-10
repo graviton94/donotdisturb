@@ -11,6 +11,8 @@ import android.provider.Settings
 import android.webkit.JavascriptInterface
 import com.graviton94.notificationcleaner.core.AwayClock
 import com.graviton94.notificationcleaner.core.ChallengeLeague
+import com.graviton94.notificationcleaner.core.CloudItem
+import com.graviton94.notificationcleaner.core.CloudUpgradeSelection
 import com.graviton94.notificationcleaner.core.GameState
 import com.graviton94.notificationcleaner.core.MiruReminderKind
 import com.graviton94.notificationcleaner.core.SaveCodec
@@ -176,6 +178,11 @@ class GameBridge(private val context: Context) {
                 if (a.isNull("app")) null else a.optString("app").takeIf(String::isNotBlank), t,
             )
             "sync" -> session.sync(t)
+            "syncPlan" -> session.syncPlan(t)
+            "syncConfirmed" -> session.sync(t, quoteId = a.optString("quoteId"))
+            "syncWithUpgrade" -> cloudUpgradeSelection(a)?.let {
+                session.sync(t, upgrade = it, quoteId = a.optString("quoteId"))
+            } ?: """{"ok":false,"reason":"sync_selection"}"""
             "meta" -> session.meta(t)
             "challengeStart" -> session.challengeStart(t)
             "challengeStartV2" -> session.challengeStartV2(t).also {
@@ -231,7 +238,7 @@ class GameBridge(private val context: Context) {
             else -> "{}"
         }
         val changesState = when (method) {
-            "snapshot", "hint", "panel", "drill", "bm", "meta", "info", "deckPreview", "resumeBatteryGoal" -> false
+            "snapshot", "hint", "panel", "drill", "bm", "meta", "info", "deckPreview", "resumeBatteryGoal", "syncPlan" -> false
             else -> true
         }
         val replied = SystemClock.elapsedRealtime()
@@ -252,6 +259,15 @@ class GameBridge(private val context: Context) {
             android.util.Log.d("BridgeSlow", "phase call=$method wait=$waited reply=${replied - replyStarted} save=$duration main=${onMainThread()}")
         }
         out
+    }
+
+    private fun cloudUpgradeSelection(args: JSONObject): CloudUpgradeSelection? {
+        val item = CloudItem.entries.firstOrNull { it.name == args.optString("id") } ?: return null
+        val rank = args.optString("rankAfter").toIntOrNull() ?: return null
+        val paid = args.optString("paidGb").toBigIntegerOrNull() ?: return null
+        val wallet = args.optString("gbAfterSync").toBigIntegerOrNull() ?: return null
+        val cost = args.optString("costGb").toBigIntegerOrNull() ?: return null
+        return CloudUpgradeSelection(args.optString("run"), item, rank, paid, wallet, cost)
     }
 
     /** Set by MainActivity: the rewarded-ad host, billing, sign-in and a way to call back into the page. */

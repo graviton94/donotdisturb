@@ -214,6 +214,8 @@ interface DailyAudit {
     fun startNextRun(kind: String, before: GameState, after: GameState): GameState = after
     fun prestigeAt(sessionIndex: Int): PrestigeChoice? = null
     fun deferPrestige(choice: PrestigeChoice, engine: Engine, state: GameState, now: Long): Boolean = false
+    fun alternativeToSync(engine: Engine, state: GameState, now: Long): PrestigeChoice? = null
+    fun finished(): Boolean = false
     fun missedPrestige(sessionIndex: Int, action: PrestigeChoice) = Unit
     fun latePrestigeChoice(action: String, state: GameState, day: Double, activeMin: Double) = Unit
     fun endDay(day: Int, state: GameState)
@@ -573,11 +575,17 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val gb = engine.cloudGbNow(s, t)
             val syncChoice = if (scripted != null) scripted == PrestigeChoice.Sync else if (engine.rules.progressionV3)
                 engine.syncWall(s, t) else (sinceReset >= 4 && stallSessions >= 2) || engine.syncCadenceReady(s, t)
+            var resetInstead = false
             if (resets && gb > 0 && syncChoice) {
                 if (scripted == null && audit?.deferPrestige(PrestigeChoice.Sync, engine, s, t) == true) continue
-                if (nearLastApp) audit?.latePrestigeChoice("sync", s, dayOf(t), tl.activeMin)
-                syncCurrent(gain, gb)
-                continue
+                val alternative = if (scripted == null) audit?.alternativeToSync(engine, s, t) else null
+                if (alternative == PrestigeChoice.Hold) continue
+                resetInstead = alternative == PrestigeChoice.Reset && s.level >= engine.rules.resetLevel && offer > 0
+                if (!resetInstead) {
+                    if (nearLastApp) audit?.latePrestigeChoice("sync", s, dayOf(t), tl.activeMin)
+                    syncCurrent(gain, gb)
+                    continue
+                }
             }
             if (scripted == PrestigeChoice.Sync) {
                 audit?.missedPrestige(sessionIndex, scripted)
@@ -586,7 +594,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val resetSlope = Math.log(gain) / (tl.activeMin - resetClock).coerceAtLeast(1.0)
             val resetByPolicy = if (derivativeReset) bestResetSlope > 0 && resetSlope < 0.95 * bestResetSlope else gain >= 1.6
             bestResetSlope = maxOf(bestResetSlope, resetSlope)
-            val resetChoice = if (scripted == PrestigeChoice.Reset) true else if (engine.rules.progressionV3)
+            val resetChoice = if (resetInstead || scripted == PrestigeChoice.Reset) true else if (engine.rules.progressionV3)
                 engine.resetCadenceReady(s) else resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s)
             if (resets && s.level >= engine.rules.resetLevel && offer > 0 && resetChoice) {
                 if (scripted == null && audit?.deferPrestige(PrestigeChoice.Reset, engine, s, t) == true) continue
@@ -613,9 +621,10 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     note("백업 두 번째 이벤트 슬롯 +1")
                 }
                 // Test the player choosing the newly available action before buying upgrades for another run.
-                if (syncAfterReset && screenOnly && scripted == null && tl.lastAppDay != null &&
+                if (syncAfterReset && !resetInstead && screenOnly && scripted == null && tl.lastAppDay != null &&
                     engine.repeatSyncOfferAfterReset(beforeReset, s, t).signum() > 0 &&
-                    audit?.deferPrestige(PrestigeChoice.Sync, engine, s, t) != true) {
+                    audit?.deferPrestige(PrestigeChoice.Sync, engine, s, t) != true &&
+                    audit?.alternativeToSync(engine, s, t) == null) {
                     stallSessions = 0
                     sinceReset = 0
                     syncCurrent(1.0, engine.cloudGbNow(s, t))
@@ -642,6 +651,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
         tl.lifetimeByWeek[week] = s.backup.lifetime
         audit?.endDay(day + 1, s)
         audit?.dayEconomy(day + 1, s, tl)
+        if (audit?.finished() == true) break
         if (audit != null && reachedTarget(day + 1)) break
         if (stopPaidAfterDay != null && payer != Payer.Free && day + 1 >= stopPaidAfterDay && tl.lastAppDay != null) break
     }

@@ -102,6 +102,38 @@ class CloudSyncPlanTest {
         assertEquals("""{"ok":false}""", WebSession(engine, locked, now).syncPlan(now))
     }
 
+    @Test fun aCloudQuoteShowsTheOtherActualResetAndChecksWhetherSyncStaysOpen() {
+        val start = ready.copy(level = 80, runEarned = engine.rules.levelP(80), backup = ready.backup.copy(files = 0))
+        val session = WebSession(engine, start, now)
+        val saved = session.save()
+        val plan = parse(session.syncPlan(now))
+        assertTrue(plan.flag("ok"))
+        assertTrue(plan.flag("canResetForFilesNow"))
+        assertEquals(engine.rules.repeatGbCeiling(4) - plan.n("paidGb"), plan.n("maxAdditionalGbThisCycle"))
+        val alternative = plan.getValue("backupAlternative").jsonObject
+        assertEquals(saved, session.save())
+        assertTrue(parse(session.reset(now)).flag("ok"))
+        val reset = session.state
+        assertEquals(reset.backup.filesExact, alternative.n("filesAfterReset"))
+        assertEquals(reset.backup.filesExact - start.backup.filesExact, alternative.n("paidFiles"))
+        assertFalse(alternative.flag("canSyncAfterReset"))
+        assertNull(alternative["paidGbAfterReset"])
+        assertFalse(engine.canSync(reset, now))
+        val offers = alternative.getValue("newlyAffordable").jsonArray.map { it.jsonObject }
+        assertTrue(offers.isNotEmpty())
+        for (offer in offers) {
+            val item = BackupItem.valueOf(offer.text("id"))
+            assertEquals(engine.backupPriceExact(reset, item), offer.n("costFiles"))
+            assertEquals(reset.backup.lv(item) + 1, offer.text("rankAfter").toInt())
+            assertTrue(engine.buyBackup(reset, item).backup.lv(item) > reset.backup.lv(item))
+        }
+        val justReset = parse(WebSession(engine, ready, now).syncPlan(now))
+        assertFalse(justReset.flag("canResetForFilesNow"))
+        assertNull(justReset["backupAlternative"])
+        val available = justReset.getValue("backupInvestmentsNow").jsonArray.map { it.jsonObject }
+        assertTrue(available.any { it.text("id") == BackupItem.Value.name && it.n("costFiles") <= ready.backup.filesExact })
+    }
+
     @Test fun staleConfirmationCannotClearNewAppOrBackupProgressEvenWithTheSameGbQuote() {
         val session = WebSession(engine, ready, now)
         val old = parse(session.syncPlan(now))

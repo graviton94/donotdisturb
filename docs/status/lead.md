@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · 지금 GB 동기화와 기존 파일로 한 판 더 가는 선택을 실제 견적으로 연결 · 코어 258개와 15개 저장 짝 재생, 벽 51→171분, 7일 GB는 즉시 동기화 13승·2동, 신규 P는 파일 경로 9승 · 화면 세션 요청은 현재 검수 뒤 `syncPlan.backupInvestmentsNow`·`backupAlternative`·`maxAdditionalGbThisCycle` 비교 표시. [재생 §8](../balance/post-reset-sync.md#8-같은-저장에서-지금-동기화와-파일-투자) · [예시 JSON](../balance/api-changes.md#파일을-쓰고-한-판-더-진행하는-견적)
+
 - 이 커밋 · Android 복귀 목표 조회·삭제 연결, 정산 뒤 목표 전달, 브라우저 QA 전용 판 4개 · 화면 `875dc09` 병합 `469aed6`, 코어 257개와 JVM HTTP 통과, Android 컴파일은 기존 Kakao SDK 403 · 화면 세션 요청은 4개 판으로 복귀 안내 검수, `paneltest` 시드·상점 버튼 확인, `costest` 기본 탭 선택. [통합 판정 §5](../balance/battery-return-play.md#5-화면-통합-검수) · [재현 주소](../balance/api-changes.md#통합-검수용-복귀-판)
 
 - 이 커밋 · 낙하 연쇄·중첩 환생·복귀·시즌 수집의 공개 원본 대조와 첫 수만 알려 주는 판 읽기 코어 신호 · 코어 255개 통과, 같은 판 두 수 재생에서 물리 폭발 27/41→34/41(정확한 두 번째 수를 고른 경우) · 화면 세션 요청은 `state.chainReading`의 첫 줄과 준비된 두 앱을 강조하고 실제 노출·후속 성공을 분리 집계. [비교작·재생 §1–3](../design/comparable-game-benchmarks.md) · [필드·예시](../balance/api-changes.md#판-읽기-단계)

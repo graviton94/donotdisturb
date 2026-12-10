@@ -471,6 +471,14 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("quoteId", syncQuoteId(before, terms))
             val old = before.backup.cloud
             val cloud = after.backup.cloud
+            if (engine.rules.progressionV3 && old.syncs > 0) {
+                val limit = engine.applyPrestigePass(before, now, engine.rules.repeatGbCeiling(old.syncs))
+                amount("maxAdditionalGbThisCycle", (limit - (cloud.gbExact - old.gbExact)).max(BigInteger.ZERO))
+            }
+            val reset = engine.factoryReset(before, now)?.takeIf { it.backup.resets > before.backup.resets }
+            put("canResetForFilesNow", reset != null)
+            putAffordableBackup("backupInvestmentsNow", before)
+            if (reset != null) put("backupAlternative", backupAlternative(before, reset, now))
             putJsonArray("cloudUpgrades") {
                 CloudItem.entries.filter { engine.cloudOpen(after, it) && cloud.lv(it) < Int.MAX_VALUE }.forEach { item ->
                     val cost = engine.cloudPriceExact(after, item)
@@ -486,6 +494,36 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 }
             }
         }.toString()
+    }
+
+    private fun backupAlternative(before: GameState, reset: GameState, now: Long) = buildJsonObject {
+        val current = before.backup
+        val following = reset.backup
+        amount("paidFiles", following.filesExact - current.filesExact)
+        amount("filesAfterReset", following.filesExact)
+        val syncAfterReset = engine.cloudGbExact(reset, now)
+        put("canSyncAfterReset", syncAfterReset.signum() > 0)
+        if (syncAfterReset.signum() > 0) amount("paidGbAfterReset", engine.applyPrestigePass(reset, now, syncAfterReset))
+        putAffordableBackup("newlyAffordable", reset, before)
+    }
+
+    private fun JsonObjectBuilder.putAffordableBackup(key: String, state: GameState, before: GameState? = null) {
+        putJsonArray(key) {
+            for (item in BackupItem.entries) {
+                if (!engine.backupVisible(item) || !engine.backupOpen(state, item)) continue
+                val rank = state.backup.lv(item)
+                if (rank == Int.MAX_VALUE) continue
+                val cost = engine.backupPriceExact(state, item)
+                if (state.backup.filesExact < cost) continue
+                if (before != null && engine.backupOpen(before, item) &&
+                    before.backup.filesExact >= engine.backupPriceExact(before, item)) continue
+                add(buildJsonObject {
+                    put("id", item.name)
+                    put("rankAfter", rank + 1)
+                    amount("costFiles", cost)
+                })
+            }
+        }
     }
 
     private fun JsonObjectBuilder.putCloudUpgradeEffects(s: GameState, item: CloudItem) {
