@@ -1576,5 +1576,6 @@
  "rg_move_burst": "Try this row first. It pops right away!",
  "rg_move_setup": "Start with this row. You pick the next one!",
  "rg_go_shop": "See in shop",
- "rg_go_inbox": "Claim"
+ "rg_go_inbox": "Claim",
+ "title_badge_n": "{0} alerts"
 }

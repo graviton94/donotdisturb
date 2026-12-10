@@ -1576,5 +1576,6 @@
  "rg_move_burst": "이 줄부터 밀어 봐요. 바로 터져요!",
  "rg_move_setup": "이 줄부터 밀어 봐요. 다음 수는 직접 골라요!",
  "rg_go_shop": "상점에서 보기",
- "rg_go_inbox": "보상 받기"
+ "rg_go_inbox": "보상 받기",
+ "title_badge_n": "알림 {0}"
 }
