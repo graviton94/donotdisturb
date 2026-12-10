@@ -4647,8 +4647,8 @@ function lookGallery() {
       <button class="mbtn big" data-title-try="${id}">${$t('cos_try')}</button></div>`;
   }).join('');
   return `<p class="note">${$t('look_preview_only')}</p><div class="h3">${$t('look_group_backgrounds')}</div>
-    <div class="look-grid">${cards(Object.keys(TITLE_SKINS.effects), false)}</div><div class="h3">${$t('look_group_outfits')}</div>
-    <div class="look-grid">${cards(TITLE_SKINS.outfits, true)}</div>`;
+    <div class="look-grid">${cards(Object.keys(TITLE_SKINS.effects), false)}</div>${TITLE_SKINS.outfits.length ? `<div class="h3">${$t('look_group_outfits')}</div>
+    <div class="look-grid">${cards(TITLE_SKINS.outfits, true)}</div>` : ''}`;
 }
 if (!window.Game) window.__titleV3 = {
   preview: showTitlePreview, close: closeTitlePreview,
@@ -4660,7 +4660,9 @@ if (!window.Game) window.__titleV3 = {
 
 let cosmeticTab = 'season', cosSel = null;
 function renderCos(b) {
-  $('sheet-t').textContent = $t('cos_exchange'); const cm = P.cosmetics || { pieces: 0, items: [] };
+  $('sheet-t').textContent = $t('cos_exchange'); const cm0 = P.cosmetics || { pieces: 0, items: [] };
+  // Outfits wait for the skin launch: keep them out of the exchange until their art ships.
+  const cm = { ...cm0, items: cm0.items.filter(c => TITLE_OUTFITS.has(c.id) || !c.id.startsWith('miru_outfit_')) };
   $('sheet-w').innerHTML = walletCaps('cos', P.state);
   const season = cm.items.filter(c => c.season > 0), last = Math.max(0, ...season.map(c => c.rotation || c.season));
   if (!last && cosmeticTab !== 'looks') cosmeticTab = 'classic';

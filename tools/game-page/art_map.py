@@ -47,16 +47,14 @@ for name, where in (("SD_ART", "기능 열림 한마디"), ("SD_PREFER", "기능
 for tip in TIPS:
     uses[tip["sd"]].append(("로딩 화면", tip["id"], tip["ko"][:40]))
 
-# direct calls: miruSay('b09', 'best'), ternaries of several stickers, and literal <img src="img/ui/mascot/g01.webp">
+# every other quoted sticker id: miruSay('b09', 'best'), ids picked first and said a line later, <img src="img/ui/mascot/g01.webp">
 func = ""
 for n, text in enumerate(TPL.splitlines(), 1):
     func = (re.search(r"^\s*(?:async )?function (\w+)", text) or [None, func])[1]
     if re.search(r"const (MIRU_F|SD_ART|SD_PREFER|ONB_STICKERS|DOCK_HINT|ONB_PAGES)\b", text):
         continue
-    if not re.search(r"miruSay\(|mascot/|wornSd\(", text):
-        continue
     arts = set(re.findall(rf"'({ART})'", text)) | set(re.findall(rf"mascot/({ART})\.webp", text))
-    keys = [k for k in re.findall(r"'([a-z][a-z0-9_]{2,})'", text) if "miru_" + k in KO]
+    keys = [k for k in re.findall(r"'([a-z][a-z0-9_]{1,})'", text) if "miru_" + k in KO]
     for art in arts:
         uses[art].append(("플레이 중", ", ".join(dict.fromkeys(keys)) or f"{func}()", line(keys[0]) if keys else ""))
 
