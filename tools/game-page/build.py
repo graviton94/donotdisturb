@@ -52,7 +52,9 @@ title_fx = {
     key: value for key, value in json.loads((TITLE_BG / "fx.json").read_text()).items()
     if key.startswith("title_bg_")
 }
-outfits = sorted(path.stem.removesuffix("_title") for path in OUTFIT_F.glob("*_title.webp"))
+# Miru outfits ship later as skins; until then the app carries none of their art.
+OUTFITS_LIVE = False
+outfits = sorted(path.stem.removesuffix("_title") for path in OUTFIT_F.glob("*_title.webp")) if OUTFITS_LIVE else []
 title_skins = {"effects": title_fx, "outfits": ["miru_outfit_" + name for name in outfits]}
 for mark, file_name in (("__LOADING_COPY__", "loading-tips.json"), ("__TITLE_NOTES__", "title-notifications.json")):
     page = page.replace(mark, json.dumps(json.loads((COPY_DIR / file_name).read_text()), ensure_ascii=False))

@@ -1,5 +1,26 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/10 계절 의상 숨김 · 안 쓰는 SD 정리
+- 계절 의상 4벌은 스킨 출시 때 새로 낸다. 그때까지 화면에서 숨긴다: `build.py`의 `OUTFITS_LIVE = False`면 `img/title-outfit/` 20장을 앱에 넣지 않고 `TITLE_SKINS.outfits`도 빈다. 꾸미기 모음에서 "미루 복장" 묶음이 빠지고, 교환소는 `miru_outfit_*` 상품을 목록에서 거른다(그림이 실린 의상만 보임). 코어 상품·가격은 그대로다. 입고 있던 의상은 기본 타이틀·기본 SD로 보인다(`outfitUrl`이 빈 값).
+- 어디서도 안 쓰는 SD 34장(a06 a12 b05 b07 b12 c01 c02 c05 c09 d03 d05~d10 e01~e16 g03 g08)을 지웠다. 코어·문구 JSON·템플릿 어디에도 id가 없다. 깃 기록에는 남는다. `art_map.py`가 줄을 넘겨 쓰는 경우(b06)도 잡게 고쳤고 ART-MAP을 다시 만들었다(안 쓰는 SD 없음).
+- 테스트: dndtest, onbtest, vntest 통과. 교환소 네 탭에 의상·깨진 그림 없음(360px 확인). costest는 이 변경 전 템플릿으로도 같은 곳(`mint_shade` 구매 버튼 없음, 시즌 탭이 먼저 열림)에서 실패한다. 원래 있던 실패다.
+
+## 12/10 새 미루 그림 합침 (ccr-miru-live-pilot)
+- 이 브랜치에 새 타이틀(`title_v3`)과 새 대화 컷 21장이 없어 옛 그림이 떴다. 그림 브랜치를 합쳤다.
+- 그림 브랜치의 04357e2가 Live2D 코드를 지우면서 CSS 994줄(잠금 화면·시트·레벨업 등)까지 지웠던 것을 이 병합에서 되살렸다. 합친 뒤 템플릿 차이는 타이틀 그림 줄 3줄뿐이다.
+- 테스트: dndtest, onbtest, vntest 통과. 360px 타이틀·대화 장면에 새 그림 확인.
+- 남은 옛 그림: 계절 의상 4벌(`img/title-outfit/`, 20장). 스킨 출시 때 새로 뽑기로 했다.
+
+## 12/10 방전 복귀 목표 · 판 읽기 단서 (코어 6a347cc · 612a8f5 인계)
+- 방전 카드: `batteryRecovery.goal`을 "다음 목표 앱" 줄로 보여 준다(아이콘·이름·`지금 살 수 있어요` / `Lv{n}에 열려요 · {remainingRunPShort} P 더 벌기` / `{remainingPShort} P 남았어요`). 누르면 상점의 그 앱 줄로 가서 강조(`focusShopApp`, 목표 칩과 같은 함수). "목표 지우기"는 `api('setBatteryGoal')`를 `app` 없이 부른다.
+- 복귀: `offline` 응답의 `resumeGoal`, 정산이 없는 전경 진입은 `resumeBatteryGoal()`을 한 번 읽어 미루가 한 번만 말한다. 복귀 카드·대화 장면·시트가 떠 있으면 닫힐 때까지 최대 60초 기다린다. 같은 판(밀기 횟수 그대로)에서 다시 들어와도 반복하지 않는다. 바로 살 수 있으면 미루 버튼 "상점에서 보기", 보상부터면 "보상 받기", 잠긴 앱·모자란 P는 상점의 그 줄로 안내한다. `move`가 `purchase_in_one`·`burst`·`setup`이고 `atSwipe`·`rowId`가 지금 판과 맞으면 그 한 줄만 판에서 강조한다(두 번째 수는 안 보여 줌). 그 밀기 응답에서 `goal.canBuy`가 되면 상점 안내로 다시 잇는다.
+- 판 읽기: `chainReading` `first`는 `firstId` 한 줄, `prepared`는 `matchIds` 두 줄만 금색 테두리로 강조한다(동작 줄이기면 깜빡임 없음). 온보딩·시트·대화·밀기 연출·초기화 연출 중에는 안 그리고, 손가락 안내가 떠 있으면 끝날 때까지 기다린다. 한 번 보인 단서는 시트·대화가 덮으면 다시 안 보인다. 다른 줄을 밀면 코어가 단서를 지우고 화면도 지운다. 복귀 목표의 한 줄이 있으면 그것만 그린다. 단서가 떠 있는 동안 기존 대기 손가락 힌트는 숨긴다.
+- 새 분석 이벤트(이름·페이로드만, 브라우저는 `window.__trk`): `chain_cue_shown {phase, run, at_swipe}`(실제로 그린 때만), `chain_cue_result {kind: prepared|completed, guided}`(`guided`=바로 앞 단계 단서를 화면에 그렸는지. 안내 없이 만든 연쇄는 false), `battery_goal_cue {app, can_buy, locked, move, next}`, `battery_goal_move {app, move, followed, can_buy}`, `battery_goal_open {app}`, `battery_goal_clear {ok}`.
+- 테스트: 새 `dndtest.js`(실제 포인터 밀기, seed 4) 통과 — 무폭발 2회 → 첫 줄만 강조 → 그 줄 밀기 → 두 앱만 강조 → 가운데 줄 밀기 → `completed`·`guided:true` / 방전 → 카드에 손전등 → 상점 줄 강조 / 짧은 복귀 두 번에 안내 1회 / 미루 버튼으로 구매 → 목표 지워짐 / 단서 중 시트 열고 닫으면 다시 안 뜸, 다른 줄 밀면 강조 사라짐. onbtest, ftuetest, vntest 통과. 한·영 360px, 동작 줄이기 방전 카드 확인(테마는 현재 라이트만).
+- 실패(기존): paneltest가 `#sheet-b [data-act="buy"]:not([disabled])` 대기에서 멈춘다. 98862f7 그대로 빌드해도 같은 곳에서 멈춰 이번 변경과 무관하다(새 코어의 첫 판 경제 차이로 보임).
+- 확인 못 함: 잠긴 앱 목표(`unlock`)와 `purchase_in_one`·`burst`·`setup` 복귀 한 수는 이번 시드에서 코어가 만들지 않아 화면 코드만 있고 브라우저 증거는 없다.
+- 통합 때 필요: 코어 `6a347cc`·`612a8f5`(이 브랜치 코어에는 아직 없음, 패치 충돌로 별도 JVM에서 검수). Android 브리지에 `resumeBatteryGoal`·`setBatteryGoal(appId, now)` 전달, 호스트 `takeOffline` 결과에 `resumeGoal` 유지.
+
 ## 12/4 타이틀 방향 확정 (사용자)
 - 기본 타이틀은 시안 5차 타이틀 v3(잠금 화면 · 알림 묶음 · 가운데 전신 미르 · 밀어서 시작)에 꾸밈을 더한 안. 시안 `docs/design/title-v3plus.html`(움직이는 페이지). 잠시 검토한 "예전 키아트 유지"안(`cosmetics/title-mock-keyart.png`)은 쓰지 않음.
 - 꾸미기 타이틀 배경은 같은 v3 틀에서 배경만 바꾸고 가운데 미르를 장착 복장으로.
@@ -233,3 +254,14 @@
 - 다음 행동 버튼(#next-cta)은 온보딩 미리보기 단계에서만 보임. 그 밖에는 미루 대화의 버튼만 (그 버튼이 숨은 #next-cta를 눌러 같은 동작).
 - 해상도: 느린 폰에서 캔버스 배율을 1 → .75 → .6으로 내리던 자동 품질을 없앰. 해상도는 시작할 때 한 번 정하고 안 바꿈 (보드/효과층 최대 1.5배, 글자층 최대 2배). 느린 폰은 무거운 빛 효과만 끔(fxLow, 한 번 켜지면 유지). 크기가 실제로 바뀔 때만 캔버스를 다시 잡음.
 - 안 보이는 오버레이(#spot, #bestpop, #evbar, #fever-fx)의 반복 애니메이션은 꺼져 있을 때 멈춤 (공통 규칙 한 줄).
+
+### 12-05 · 모두 강화 · 강화 아이콘 · 레이아웃 정의
+- 모두 강화: 덱에 안 낀 보유 앱도 포함 (Engine.upgradeOrder = 덱 먼저, 나머지 뒤). 버튼 활성 여부도 같은 목록으로 계산. 테스트 추가.
+- 보드 강화 4줄(과부하·샌드위치·넓은 알림창·와일드)과 강화 완료 팝업에 공통 스티커 아이콘(boostIcon, img/ui/boost). ui-boost 6종 반입 완료 (모두 강화 팝업은 up_all, 그 밖은 up_one).
+- 레이아웃 정의 docs/design/layout-v1.md: 영역 5개(상태줄·HUD·보드·미루 자리·도크) + 레이어 표(--z-*). 13개 요소를 표로 옮김(값 동일).
+- 스모크: 초기화 확인 버튼 문구를 지금 문구로 맞춤.
+
+### 12-05 · 보드 상자 하나 · HUD 세 줄 · 미루 버튼 결과
+- 평소 화면(2D 캔버스 #stage-2d)은 전체 화면, 플레이 중(GL 캔버스)은 상태바를 뺀 상자에 그려져 보드 크기가 바뀌던 것: 두 층 모두 place()의 같은 상자(화면 전체)를 씀. 쓰지 않게 된 insetPx 삭제.
+- HUD 겹침: Lv 칩을 1줄(포인트·에너지와 같은 줄)로, 목표 칩은 타일 글자 아래와 첫 줄 사이 가운데(--goal-top/--goal-h, placeNextButton에서 계산)로.
+- 미루 버튼으로 강화·구매하면 미루가 결과를 말함 (miru_done_up / miru_done_buy, 대사집 신규 2행).
