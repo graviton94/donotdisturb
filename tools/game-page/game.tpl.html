@@ -4839,14 +4839,6 @@ const LOCK_TILES = [
 const LOCK_SLOTS = [[0, 0, -1.2], [26, 4, .8], [52, 3, -.6], [78, 8, .6]];
 const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.webp`;
 const DEFAULT_TITLE_MIRU = 'img/ui/mascot-f/title_v3.webp';
-// title Miru motion: frames that differ from the still only in eyes, mouth or hand (tools/commissions/miru_frames.py)
-const TITLE_MIRU_MOTION = (() => {
-  const url = name => name === 'base' ? DEFAULT_TITLE_MIRU : `img/ui/mascot-f/title_v3_${name}.webp`;
-  const wave = ['hand_in', 'base', 'hand_out', 'base', 'hand_in', 'base', 'hand_out'].map(name => [name, 170]);
-  const blink = [['eyes_half', 60], ['eyes_closed', 90], ['eyes_half', 60]];
-  const loop = [['base', 900], ...wave, ['base', 1400], ...blink, ['base', 1800], ['smile', 1300], ['base', 1200], ...blink, ['base', 1600]];
-  return { loop: loop.map(([name, ms]) => [url(name), ms]), urls: [...new Set(loop.map(([name]) => url(name)))] };
-})();
 function titleDecor() {
   return LOCK_STICKERS.map(([id, pos, period, delay]) =>
     `<img class="lock-sticker" src="img/title/bubble-${id}.webp" alt="" style="${pos};--float-period:${period}s;animation-delay:${delay}s">`).join('')
@@ -4982,29 +4974,9 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
   scene.insertBefore(fxCanvas, defaultCanvas);
   lockFx = lockFx || new TitleFX(fxCanvas);
   lockFx.setDebug(BOOTQ.has('fxgeo'));
-  let current, look, miruTimer = 0, miruRun = 0;
-  function stopMiru() {
-    clearTimeout(miruTimer); miruRun++;
-    if (look) mascot.src = look;
-  }
-  function playMiru() {
-    stopMiru();
-    if (look !== DEFAULT_TITLE_MIRU || lockMotionReduced() || document.hidden) return;
-    const run = miruRun;
-    Promise.all(TITLE_MIRU_MOTION.urls.map(preloadImg)).then(() => {
-      if (run !== miruRun) return;   // stopped or restarted while the frames loaded
-      let i = 0;
-      const step = () => {
-        const [src, ms] = TITLE_MIRU_MOTION.loop[i];
-        mascot.src = src; i = (i + 1) % TITLE_MIRU_MOTION.loop.length;
-        miruTimer = setTimeout(step, ms);
-      };
-      step();
-    });
-  }
+  let current;
   function refreshMotion() {
     const reduced = lockMotionReduced();
-    playMiru();
     if (reduced) scene.querySelectorAll('.lock-note').forEach(note => note.getAnimations().forEach(animation => animation.cancel()));
     scene.classList.toggle('lock-reduce', reduced);
     lockFx.setReduce(reduced);
@@ -5029,8 +5001,8 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
       lockFx.setScene(TITLE_SKINS.effects[id] || null);
       refreshMotion();
     }
-    const next = outfitUrl(nextOutfit, 'title') || DEFAULT_TITLE_MIRU;
-    if (next !== look) { look = next; mascot.src = look; playMiru(); }
+    const look = outfitUrl(nextOutfit, 'title') || DEFAULT_TITLE_MIRU;
+    if (mascot.getAttribute('src') !== look) mascot.src = look;
   }
   const density = titleLow() ? .5 : 1;
   if (lockFx.density !== density) lockFx.setDensity(density);
@@ -5063,7 +5035,6 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
     slider.onclick = e => { if (e.detail === 0) onStart(); };
   }
   return { setLook, stop() {
-    stopMiru();
     observer.disconnect();
     lockMotionQuery.removeEventListener('change', refreshMotion);
     document.removeEventListener('visibilitychange', refreshMotion);
