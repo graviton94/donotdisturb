@@ -1,5 +1,23 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/10 동기화 확인: 지금 GB와 파일 투자 비교 (코어 affa0c4 인계)
+- 코어: 인계받은 jvm-core-affa0c4로 서빙. 시작 저장은 인계 fixtures 4개(files-now, reset-now, at-ceiling, locked).
+- 화면(`game.tpl.html`): 동기화 타일의 첫 탭이 `syncPlan`을 읽고(읽는 동안 버튼 잠금), 두 번째 확인을 견적 카드 안에서 받는다.
+  - **지금 동기화**: 받는 GB(`paidGbShort`), 동기화 뒤 GB(`gbAfterSyncShort`), 사라지는 것(`resetLayer` P·백업파일·백업 강화 단계·레벨). `atCycleCeiling:true` 또는 `maxAdditionalGbThisCycle:"0"`일 때만 "이번 회차 GB는 더 오르지 않아요". 양수 상한은 표시하지 않는다.
+  - 영구 강화는 `canBuyAfter`인 것만, 이번에 열린 것(`!canBuyNow`) 먼저 2개 + "N개 더 보기". 효과는 `effects` 전→후(ms는 초·분·시간, ‰·10배수는 ×), `effectUnavailable`이면 효과 줄 없음. 하나 고르면 버튼이 "동기화 + 강화 (N GB)"가 되고 `syncWithUpgrade`(quoteId·run·id·rankAfter·paidGb·gbAfterSync·costGb, 십진 문자열 그대로), 안 고르면 `syncConfirmed({quoteId})`.
+  - **파일 쓰고 한 판 더**: 가진 파일과 `backupInvestmentsNow` 3개 + 외 N개. "백업 상점 열기"는 상점만 열고, "판으로 돌아가기"는 시트를 닫는다. 돈·초기화 없음.
+  - **지금 초기화하고 파일 받기**: `canResetForFilesNow:true`이고 `backupAlternative`가 있을 때만. 받는 파일·합계·`newlyAffordable`, `canSyncAfterReset`이 false면 "초기화 직후에는 바로 동기화할 수 없어요". 버튼은 공장 초기화 버튼으로 스크롤해 강조만 한다(기존 두 번 탭 그대로).
+  - `ok:false` 견적이면 확인 카드 없이 토스트. `sync_requote`면 안내 후 새 견적을 다시 읽어 새 확인을 받는다(자동 재시도·구형 `sync` 없음). 성공 때만 기존 동기화 연출, 묶음 구매면 `prestigeReceipt.cloudUpgrade`로 "구매 · 남은 GB" 토스트.
+  - 문구는 ko/en `sp_*`, `sx_*` 키. QA 훅 `window.__sync`.
+- 검수 `tools/game-page/synctest.js <outDir> <mode> [lang]`(저장마다 서버 재시작), 360px:
+  - files-now(ko): 동기화 가능, 파일 투자 10개 중 3개 표시, 초기화 카드 없음. 상점 버튼 뒤 GB·파일·초기화·동기화 횟수 그대로. 견적을 연 뒤 `upgrade?app=alarm` → 첫 확인 `sync_requote`, 진행 그대로, 새 quoteId로 다시 확인 → GB 0→200(견적과 같음). 같은 견적 재전송 ok:false, GB 그대로. 통과.
+  - files-now 묶음: Compression(1 GB) 선택 → paid 200, cloudUpgrade costGb 1·gbLeft 199, 지갑 199 = gbAfterSync−costGb. 통과.
+  - reset-now(ko·en): 초기화 카드(+2.53B 파일, 새로 살 수 있는 3개, 바로 동기화 불가 안내). 초기화로 가기 뒤 초기화 횟수·파일 그대로, reset 요청 없음. 통과.
+  - at-ceiling(ko·en): 상한 안내 표시, paid 800. 통과.
+  - locked: 동기화 버튼 잠김, 강제로 견적을 열어도 ok:false → 확인 버튼·확정 요청 없음. 통과.
+  - 회귀: batqa·dndtest 통과(같은 코어).
+- 미검증: 다크 모드, 초기화 직후 `syncOffer`로 들어오는 경로(이번 범위는 동기화 타일), 실기기·Android 컴파일·CI·패키징.
+
 ## 12/10 방전 복귀 검수 판 4개 · 판 읽기 결과 대조 (코어 976b23f9 인계)
 - 코어: 인계받은 dnd-battery-return-qa JVM 코어로 현재 화면 에셋을 서빙해 검수했다. 화면 커밋은 이 항목과 같은 커밋(ccr-9efafd3c-bh5fdz).
 - 검수 스크립트 `tools/game-page/batqa.js <outDir> [port]`: `/api/batteryReturnFixture?kind=`로 판을 깔고, 짧은 복귀(visibilitychange)로 목표를 받은 뒤 실제 포인터로 민다.
