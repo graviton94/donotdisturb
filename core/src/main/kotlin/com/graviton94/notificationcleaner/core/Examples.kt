@@ -143,6 +143,12 @@ fun firstReset(): Pair<GameState, GameState> {
 fun main(args: Array<String> = emptyArray()) {
     if (args.firstOrNull() == "content") return print(contentDoc())
     if (args.firstOrNull() == "bench") return bench()
+    if (args.firstOrNull() == "sync-offer-fixture") {
+        require(args.size in 2..3) { "sync-offer-fixture <path> [nowMs]" }
+        val at = args.getOrNull(2)?.toLong() ?: System.currentTimeMillis()
+        java.io.File(args[1]).writeText(SaveCodec.encode(syncOfferFixture(Engine(RuleSet.live()), at)))
+        return
+    }
     if (args.firstOrNull() == "android-balance-fixture") {
         val level = engine.rules.resetLevel
         val state = engine.newGame(0, 11)

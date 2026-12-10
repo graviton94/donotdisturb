@@ -176,6 +176,30 @@ class CloudSyncPlanTest {
         assertTrue(parse(restored.sync(later, quoteId = quote)).flag("ok"))
     }
 
+    @Test fun snapshotRecoversAnUnansweredSyncWithOrWithoutTheBundledUpgrade() {
+        fun cloud(session: WebSession) = parse(session.snapshot(now)).getValue("cloudSync").jsonObject
+        for (withUpgrade in listOf(false, true)) {
+            val session = WebSession(engine, syncOfferFixture(engine, now), now)
+            assertTrue(parse(session.reset(now)).flag("ok"))
+            val before = cloud(session)
+            assertEquals("4", before.text("count"))
+            assertEquals("75", before.text("gb"))
+            val plan = parse(session.syncPlan(now))
+            assertEquals(before, cloud(session))
+            val upgrade = if (withUpgrade) plan.select(CloudItem.Compression) else null
+
+            val quoteId = plan.text("quoteId")
+            session.sync(now, upgrade = upgrade, quoteId = quoteId) // A client that never receives this response.
+            val restored = WebSession(engine, SaveCodec.decode(session.save()), now)
+            val after = cloud(restored)
+            assertEquals("5", after.text("count"))
+            assertEquals(if (withUpgrade) "3274" else "3275", after.text("gb"))
+            assertEquals(if (withUpgrade) 1 else 0, restored.state.backup.cloud.lv(CloudItem.Compression))
+            assertFalse(parse(restored.sync(now, upgrade = upgrade, quoteId = quoteId)).flag("ok"))
+            assertEquals(after, cloud(restored))
+        }
+    }
+
     @Test fun cloudRechargePreviewIncludesTheTenthRankStepAndMatchesThePurchasedEffect() {
         val item = CloudItem.Recharge
         val start = ready.copy(backup = ready.backup.copy(cloud = ready.backup.cloud.copy(gb = 1_000,

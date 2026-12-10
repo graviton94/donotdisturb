@@ -2020,6 +2020,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }
         put("offlineBonus", bonusJson(engine.offlineBonus(s, now)))
         amount("wallet", s.wallet)
+        putJsonObject("cloudSync") {
+            put("count", main.backup.cloud.syncs)
+            amount("gb", main.backup.cloud.gbExact)
+        }
         if (main.account.growthReserve.signum() > 0) amount("growthReserve", main.account.growthReserve)
         put("level", s.level)
         putJsonObject("prestigeRhythm") {

@@ -4,6 +4,8 @@ import com.sun.net.httpserver.HttpServer
 import java.io.File
 import java.io.IOException
 import java.math.BigInteger.ONE
+import java.math.BigInteger.TEN
+import java.math.BigInteger.ZERO
 import java.net.InetSocketAddress
 import java.net.URLDecoder
 import java.nio.file.Files
@@ -192,6 +194,16 @@ fun serve(
     }
     server.start()
     println("serving ${root.canonicalPath} on http://127.0.0.1:$port")
+}
+
+internal fun syncOfferFixture(engine: Engine, now: Long): GameState {
+    val activeMs = 7_200_000L
+    val ready = engine.newGame(now, 12, Backup(resets = engine.rules.syncMinResets - 1,
+        lifetime = 500, cloud = Cloud(gb = 75, syncs = 4))).copy(level = 126,
+        runEarned = engine.rules.levelCeil(126, 0), prestigeRhythm = PrestigeRhythm(activeMs = activeMs,
+            latestRun = PrestigeRun(125, TEN, activeMs, ZERO),
+            cycleStartedAt = now - 7 * DAY_MS))
+    return Shop(engine).buySpeedPass(ready, now, SpeedPass.Ultra)
 }
 
 internal fun batteryReturnFixture(engine: Engine, kind: String, now: Long): GameState? {
