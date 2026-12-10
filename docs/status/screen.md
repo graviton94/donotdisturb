@@ -1,5 +1,15 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/10 방전 복귀 목표 · 판 읽기 단서 (코어 6a347cc · 612a8f5 인계)
+- 방전 카드: `batteryRecovery.goal`을 "다음 목표 앱" 줄로 보여 준다(아이콘·이름·`지금 살 수 있어요` / `Lv{n}에 열려요 · {remainingRunPShort} P 더 벌기` / `{remainingPShort} P 남았어요`). 누르면 상점의 그 앱 줄로 가서 강조(`focusShopApp`, 목표 칩과 같은 함수). "목표 지우기"는 `api('setBatteryGoal')`를 `app` 없이 부른다.
+- 복귀: `offline` 응답의 `resumeGoal`, 정산이 없는 전경 진입은 `resumeBatteryGoal()`을 한 번 읽어 미루가 한 번만 말한다. 복귀 카드·대화 장면·시트가 떠 있으면 닫힐 때까지 최대 60초 기다린다. 같은 판(밀기 횟수 그대로)에서 다시 들어와도 반복하지 않는다. 바로 살 수 있으면 미루 버튼 "상점에서 보기", 보상부터면 "보상 받기", 잠긴 앱·모자란 P는 상점의 그 줄로 안내한다. `move`가 `purchase_in_one`·`burst`·`setup`이고 `atSwipe`·`rowId`가 지금 판과 맞으면 그 한 줄만 판에서 강조한다(두 번째 수는 안 보여 줌). 그 밀기 응답에서 `goal.canBuy`가 되면 상점 안내로 다시 잇는다.
+- 판 읽기: `chainReading` `first`는 `firstId` 한 줄, `prepared`는 `matchIds` 두 줄만 금색 테두리로 강조한다(동작 줄이기면 깜빡임 없음). 온보딩·시트·대화·밀기 연출·초기화 연출 중에는 안 그리고, 손가락 안내가 떠 있으면 끝날 때까지 기다린다. 한 번 보인 단서는 시트·대화가 덮으면 다시 안 보인다. 다른 줄을 밀면 코어가 단서를 지우고 화면도 지운다. 복귀 목표의 한 줄이 있으면 그것만 그린다. 단서가 떠 있는 동안 기존 대기 손가락 힌트는 숨긴다.
+- 새 분석 이벤트(이름·페이로드만, 브라우저는 `window.__trk`): `chain_cue_shown {phase, run, at_swipe}`(실제로 그린 때만), `chain_cue_result {kind: prepared|completed, guided}`(`guided`=바로 앞 단계 단서를 화면에 그렸는지. 안내 없이 만든 연쇄는 false), `battery_goal_cue {app, can_buy, locked, move, next}`, `battery_goal_move {app, move, followed, can_buy}`, `battery_goal_open {app}`, `battery_goal_clear {ok}`.
+- 테스트: 새 `dndtest.js`(실제 포인터 밀기, seed 4) 통과 — 무폭발 2회 → 첫 줄만 강조 → 그 줄 밀기 → 두 앱만 강조 → 가운데 줄 밀기 → `completed`·`guided:true` / 방전 → 카드에 손전등 → 상점 줄 강조 / 짧은 복귀 두 번에 안내 1회 / 미루 버튼으로 구매 → 목표 지워짐 / 단서 중 시트 열고 닫으면 다시 안 뜸, 다른 줄 밀면 강조 사라짐. onbtest, ftuetest, vntest 통과. 한·영 360px, 동작 줄이기 방전 카드 확인(테마는 현재 라이트만).
+- 실패(기존): paneltest가 `#sheet-b [data-act="buy"]:not([disabled])` 대기에서 멈춘다. 98862f7 그대로 빌드해도 같은 곳에서 멈춰 이번 변경과 무관하다(새 코어의 첫 판 경제 차이로 보임).
+- 확인 못 함: 잠긴 앱 목표(`unlock`)와 `purchase_in_one`·`burst`·`setup` 복귀 한 수는 이번 시드에서 코어가 만들지 않아 화면 코드만 있고 브라우저 증거는 없다.
+- 통합 때 필요: 코어 `6a347cc`·`612a8f5`(이 브랜치 코어에는 아직 없음, 패치 충돌로 별도 JVM에서 검수). Android 브리지에 `resumeBatteryGoal`·`setBatteryGoal(appId, now)` 전달, 호스트 `takeOffline` 결과에 `resumeGoal` 유지.
+
 ## 12/4 타이틀 방향 확정 (사용자)
 - 기본 타이틀은 시안 5차 타이틀 v3(잠금 화면 · 알림 묶음 · 가운데 전신 미르 · 밀어서 시작)에 꾸밈을 더한 안. 시안 `docs/design/title-v3plus.html`(움직이는 페이지). 잠시 검토한 "예전 키아트 유지"안(`cosmetics/title-mock-keyart.png`)은 쓰지 않음.
 - 꾸미기 타이틀 배경은 같은 v3 틀에서 배경만 바꾸고 가운데 미르를 장착 복장으로.

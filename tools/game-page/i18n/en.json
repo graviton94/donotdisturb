@@ -1562,5 +1562,19 @@
  "miru_dock_inbox": "All your gifts land here!",
  "miru_dock_menu": "Settings and more live here!",
  "miru_done_up": "Ta-da, {0} powered up!|Boom! {0} got stronger!",
- "miru_done_buy": "Ding-dong, {0} is here!|Ta-da, {0} joined us!"
+ "miru_done_buy": "Ding-dong, {0} is here!|Ta-da, {0} joined us!",
+ "bg_title": "Next app goal",
+ "bg_ready": "Ready to buy",
+ "bg_unlock": "Opens at Lv{0} · earn {1} P more",
+ "bg_left": "{0} P to go",
+ "bg_clear": "Clear goal",
+ "rg_buy": "{0} is ready to buy!",
+ "rg_unlock": "Head for {0}. It opens at Lv{1}.",
+ "rg_save": "{1} P more for {0}.",
+ "rg_claim": "Claim your rewards to reach {0}!",
+ "rg_move_purchase_in_one": "Swipe this row and {0} is yours!",
+ "rg_move_burst": "Try this row first. It pops right away!",
+ "rg_move_setup": "Start with this row. You pick the next one!",
+ "rg_go_shop": "See in shop",
+ "rg_go_inbox": "Claim"
 }
