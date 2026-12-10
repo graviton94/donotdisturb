@@ -925,8 +925,32 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 
 - P는 정확한 십진 문자열이고 표시에는 `Short`를 쓴다. 진행도는 0~1,000이다. 구매 가능 여부는 `canBuy`를 쓴다. 예시의 가격은 형식 설명용이다.
 - `nextAction`은 구매 가능 시 `buy`, 수령할 P가 있으면 `claim`/ `claimAll`, 지급 속도 추정상 목표에 더 빨리 도달하는 장착 앱 한 단계가 있으면 `upgrade`, 밀 수 있으면 `play`/ `board`다. 표시할 행동이 없는 방전 상태에서는 기존 충전 시간만 보여 준다. 코어는 행동을 대신 실행하지 않는다. `gainPerMin`은 강화에서만 추정하며, 구매·수령·밀기의 0은 미산정이다.
-- 화면과 호스트 연결 요청. 방전 카드에서 목표 앱을 직접 고르면 `api('setBatteryGoal', {app: 'flash'})`, 기억을 취소하려면 `{app: null}`로 제안한다. 호스트는 `WebSession.setBatteryGoal(appId, now)`로 전달하고 성공 응답은 기존 저장 호출로 확정한다. 웹 개발 서버도 같은 이름으로 전달하면 된다. 응답은 `{ok, state}`이며 실패에는 `reason`이 추가된다. `challenge_active`, `can_swipe`, `unavailable_app`은 각각 도전 중·밀 수 있음·없는/잠긴/이미 산 앱이다. 취소는 도전을 제외한 본편에서 언제든 가능하다.
+- 화면과 호스트 연결 요청. 방전 카드에서 목표 앱을 직접 고르면 `api('setBatteryGoal', {app: 'flash'})`, 기억을 취소하려면 `{app: null}`로 제안한다. 호스트는 `WebSession.setBatteryGoal(appId, now)`로 전달하고 성공 응답은 기존 저장 호출로 확정한다. 응답은 `{ok, state}`이며 실패에는 `reason`이 추가된다. `challenge_active`, `can_swipe`, `unavailable_app`은 각각 도전 중·밀 수 있음·후보가 될 수 없는 앱이다. 취소는 도전을 제외한 본편에서 언제든 가능하다.
 - 돌아오면 저장한 앱을 상점의 대상 줄로 연결한다. 한 복귀에 한 번만 안내하고, 목표가 없으면 현재 상점 목표를 사용한다. 푸시 권한이나 발송은 이 흐름과 별개다.
+
+### 복귀 목표와 실제 판의 한 수
+
+마지막 배터리로 처음 해금한 앱도 목표가 될 수 있다. 현재 상점에 남은 앱이 없으면, 지금 회차에서 레벨을 올려 열 수 있는 가장 가까운 앱을 기억한다. 환생 요구가 남은 앱은 이 후보에서 빠진다. 기존 `batteryRecovery.goal`에는 잠긴 목표에서만 `unlock`이 붙는다. `unlock.level`은 해금 레벨, `unlock.remainingRunP`와 `remainingRunPShort`는 레벨까지 부족한 회차 누적 P다. 기존 `remainingP`와 `progressPermille`는 지갑 기준이다. 저장 형식은 이전과 같은 `batteryGoalApp`을 쓴다.
+
+배터리 0칸에서 충전된 뒤 `offline()`으로 돌아오면 루트에 `resumeGoal`을 더한다. 짧은 복귀나 복귀 카드 다시 열기는 `resumeBatteryGoal()`에서 `{ok, goal}`을 읽는다. `goal`과 `resumeGoal`은 같은 모양이다. 보유한 앱·초기화로 없어진 목표·일일 도전에서는 견적을 주지 않는다. `state.nextActions`에서도 저장한 앱의 구매나 목표를 당기는 강화는 일반 쇼핑·수령 후보 앞에 온다. 피버·환생의 기존 우선순위는 유지한다.
+
+```json
+{
+  "ok": true,
+  "goal": {
+    "appId": "flash", "canBuy": false, "remainingP": "9", "remainingPShort": "9",
+    "unlock": {"level": 2, "remainingRunP": "5", "remainingRunPShort": "5"},
+    "nextAction": {"kind": "play", "id": "board", "reason": "goal_one_swipe"},
+    "move": {"kind": "purchase_in_one", "rowId": 24, "run": "0:0", "atSwipe": 72,
+      "walletAfterP": "218", "walletAfterPShort": "218"}
+  }
+}
+```
+
+- `purchase_in_one`은 현재 판·시간의 실제 스와이프 정산을 재생해 같은 앱을 구매할 수 있었을 때만 준다. `walletAfterP`는 견적이다. 보드·회차가 바뀌거나 다른 행동을 했을 때 강조를 지운다. 실제 밀기 뒤 새 `state`의 `goal.canBuy`를 다시 확인한 다음 앱 구매로 연결한다.
+- `burst`는 해당 줄을 밀어 기존 두 행이 즉시 폭발하는 경우다. 기존 추천 줄보다 지갑 또는 회차 P가 줄어드는 수는 제외한다. `setup`은 두 수로 폭발을 준비할 수 있는 선택 단서다. 두 경우 `matchIds`는 원래 판의 두 행이며 제시할 조작은 `rowId` 하나다. `setup`의 두 번째 수는 플레이어가 판에서 고른다. 둘 다 P 예상 금액이나 추가 낙하 폭발을 약속하지 않는다. `move`를 생략한 `play`는 일반 판으로 돌아가는 경로다.
+- 플레이어는 기존 `swipe`, `buy`, `upgradeN`, `claimAll`을 실제로 수행한다. 추천 조회 자체로 밀기나 구매는 발생하지 않는다. 먼저 받아야 상점 목표가 열리는 P 보상이 있으면 기존 `claim` 경로를 쓴다.
+- JVM 개발 서버는 `/api/resumeBatteryGoal`과 `/api/setBatteryGoal?app=flash`를 제공한다. `app` 없이 호출하면 저장한 목표를 취소한다. 호스트는 이 두 호출을 기존 `WebSession`에 전달한다. 선택 저장·화면 연결 사양은 [개발 보고 §3](battery-return-play.md#3-화면-세션-인계)를 참고한다.
 
 ## 데이터 단품 첫 충전 두 배
 

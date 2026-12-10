@@ -1745,6 +1745,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (usesBattery && state.energy > 0 && next.energy == 0) {
             if (next.batteryGoalApp == null) {
                 val goal = openShopApps(state).minByOrNull { appPrice(state, it.id) }
+                    ?: openShopApps(next).minByOrNull { appPrice(next, it.id) }
+                    ?: nextLockedShopApp(next)
                 if (goal != null) next = next.copy(batteryGoalApp = goal.id)
             }
             if (next.account.firstBatteryDepletedAtMs == null)
@@ -1952,6 +1954,19 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun tutorialTarget(s: GameState, now: Long): Long? =
         mergeTargets(s).lastOrNull()?.id ?: bestTarget(s, now)
 
+    /** Find a direct burst made by the existing neighbors, before any random refill. */
+    internal fun immediateBurst(s: GameState): Pair<Long, List<Long>>? {
+        for (i in s.rows.lastIndex - 1 downTo 1) {
+            val upper = s.rows[i - 1]
+            val middle = s.rows[i]
+            val lower = s.rows[i + 1]
+            if (middle.kind !in setOf(RowKind.App, RowKind.Spam, RowKind.Wild)) continue
+            if (canMerge(s, upper, lower) && upper.count + lower.count >= rules.threshold)
+                return middle.id to listOf(upper.id, lower.id)
+        }
+        return null
+    }
+
     /** Find a physical burst on the second swipe using only rows already on the board. */
     fun chainSetup(s: GameState): ChainSetup? {
         if (!rules.fallingChains || s.challengeBoard || s.rows.size < 4 || mergeTargets(s).isNotEmpty()) return null
@@ -2053,13 +2068,21 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** Unlocks are permanent: the deepest level any run reached (and the reset count) opens apps for good. */
     fun unlocked(s: GameState, appId: String): Boolean {
         val app = Catalog.app(appId)
-        if (app.gameExpansion) {
-            if (!rules.gameExpansion || paidFactoryResets(s) < app.minResets) return false
-        } else if (s.backup.resets < app.minResets) return false
+        if (!meetsAppPrestige(s, app)) return false
         if (maxOf(s.level, s.backup.bestLevel) >= rules.appUnlockLevel(app)) return true
         val previousGate = Catalog.legacyAppUnlockLevels[appId] ?: return false
         return legacyAppUnlockLevel(s) >= previousGate
     }
+
+    private fun meetsAppPrestige(s: GameState, app: AppDef): Boolean = if (app.gameExpansion)
+        rules.gameExpansion && paidFactoryResets(s) >= app.minResets else s.backup.resets >= app.minResets
+
+    internal fun isBatteryGoal(s: GameState, appId: String): Boolean =
+        appId !in s.appLevels && Catalog.hasApp(appId) && meetsAppPrestige(s, Catalog.app(appId))
+
+    internal fun nextLockedShopApp(s: GameState): AppDef? = Catalog.forRules(rules)
+        .filter { isBatteryGoal(s, it.id) && !unlocked(s, it.id) }
+        .minWithOrNull(compareBy({ rules.appUnlockLevel(it) }, { appPrice(s, it.id) }))
 
     fun canBuy(s: GameState, appId: String): Boolean =
         appId !in s.appLevels && unlocked(s, appId) && s.wallet >= appPrice(s, appId)

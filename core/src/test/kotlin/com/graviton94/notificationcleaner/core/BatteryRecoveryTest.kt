@@ -7,6 +7,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
+import java.math.BigInteger
 import java.math.BigInteger.ONE
 import java.math.BigInteger.ZERO
 import kotlin.test.Test
@@ -108,6 +109,7 @@ class BatteryRecoveryTest {
         assertFalse(assertNotNull(goal(session.snapshot(now))).getValue("canBuy").jsonPrimitive.boolean)
         val returned = read(session.offline(15 * 60_000, now + 15 * 60_000))
         val ready = assertNotNull(goal(returned.getValue("state").toString()))
+        assertEquals(ready, returned.getValue("resumeGoal"))
         assertEquals("flash", ready.getValue("appId").jsonPrimitive.content)
         assertTrue(ready.getValue("canBuy").jsonPrimitive.boolean)
         assertEquals("0", ready.getValue("remainingP").jsonPrimitive.content)
@@ -115,6 +117,70 @@ class BatteryRecoveryTest {
         assertTrue(read(session.buy("flash", now + 15 * 60_000)).getValue("ok").jsonPrimitive.boolean)
         assertNull(session.saveState().batteryGoalApp)
         assertNull(goal(session.snapshot(now + 15 * 60_000)))
+    }
+
+    @Test fun theLastCellCanSaveTheFirstAppThatOpensOnThatSwipe() {
+        val base = engine.newGame(now, 5).copy(energy = 1, nextChargeAt = now + 60_000,
+            runEarned = engine.rules.levelP(2) - ONE)
+        assertTrue(engine.openShopApps(base).isEmpty())
+        val session = WebSession(engine, base, now)
+        assertTrue(read(session.swipe(base.rows.first().id, now)).getValue("ok").jsonPrimitive.boolean)
+        assertEquals(0, session.state.energy)
+        assertEquals("flash", session.state.batteryGoalApp)
+    }
+
+    @Test fun anEmptyShopKeepsTheClosestAppThatCanUnlockInThisRun() {
+        val fresh = engine.newGame(now, 5).copy(level = 7, energy = 1, nextChargeAt = now + 60_000,
+            runEarned = engine.rules.levelP(7))
+        val state = fresh.copy(appLevels = fresh.appLevels + engine.openShopApps(fresh).associate { it.id to 1 })
+        assertTrue(engine.openShopApps(state).isEmpty())
+        val next = assertNotNull(engine.nextLockedShopApp(state))
+        val session = WebSession(engine, state, now)
+        assertTrue(read(session.swipe(state.rows.first().id, now)).getValue("ok").jsonPrimitive.boolean)
+        assertEquals(next.id, session.state.batteryGoalApp)
+        val restored = WebSession(engine, SaveCodec.decode(session.save()), now)
+        val returned = read(restored.resumeBatteryGoal(now)).getValue("goal").jsonObject
+        assertFalse(returned.getValue("canBuy").jsonPrimitive.boolean)
+        assertEquals(engine.rules.appUnlockLevel(next).toLong(), returned.getValue("unlock").jsonObject.getValue("level").jsonPrimitive.long)
+    }
+
+    @Test fun theReturnQuoteChecksTheRealWalletAndLeavesTheSwipeAndPurchaseToThePlayer() {
+        val base = engine.newGame(now, 5).copy(level = 7, energy = 0, batteryGoalApp = "flash",
+            runEarned = engine.rules.levelP(7), nextChargeAt = now + 60_000,
+            rows = listOf(Row(1, RowKind.App, "alarm", count = 60), Row(2, RowKind.App, "memo", count = 1),
+                Row(3, RowKind.App, "weather", count = 1), Row(4, RowKind.App, "memo", count = 1)))
+        val returnedAt = now + 60_000
+        val normalRow = assertNotNull(engine.tutorialTarget(engine.tick(base, returnedAt), returnedAt))
+        val normalPay = assertNotNull(engine.swipe(base, normalRow, returnedAt)).state.wallet
+        val session = WebSession(engine, base.copy(wallet = engine.appPrice(base, "flash") - normalPay - ONE), now)
+        val plan = read(session.resumeBatteryGoal(returnedAt)).getValue("goal").jsonObject
+        val cue = plan.getValue("move").jsonObject
+        assertEquals("purchase_in_one", cue.getValue("kind").jsonPrimitive.content)
+        assertEquals(1, cue.getValue("rowId").jsonPrimitive.long.toInt())
+        assertFalse(engine.canBuy(assertNotNull(engine.swipe(session.state, normalRow, returnedAt)).state, "flash"))
+        assertEquals(base.swipes.toLong(), cue.getValue("atSwipe").jsonPrimitive.long)
+        assertEquals(base.rng, session.state.rng)
+        assertEquals(1, session.state.energy)
+        assertFalse("flash" in session.state.appLevels)
+        assertTrue(read(session.swipe(cue.getValue("rowId").jsonPrimitive.long, returnedAt)).getValue("ok").jsonPrimitive.boolean)
+        assertEquals(BigInteger(cue.getValue("walletAfterP").jsonPrimitive.content), session.state.wallet)
+        val actions = read(session.snapshot(returnedAt)).getValue("nextActions").jsonArray
+        assertEquals("flash", actions.first().jsonObject.getValue("id").jsonPrimitive.content)
+        assertTrue(read(session.buy("flash", returnedAt, equip = true)).getValue("ok").jsonPrimitive.boolean)
+        assertFalse(read(session.resumeBatteryGoal(returnedAt)).getValue("ok").jsonPrimitive.boolean)
+    }
+
+    @Test fun aReturnBurstCueUsesTheTwoExistingRowsAndStopsWhenTheGoalIsCleared() {
+        val apps = listOf("memo", "weather", "memo")
+        val base = engine.newGame(now, 5).copy(level = 32, energy = 1, batteryGoalApp = "meet",
+            rows = apps.mapIndexed { i, id -> Row((i + 20).toLong(), RowKind.App, id, count = 1) }, nextId = 23)
+        val session = WebSession(engine, base, now)
+        val cue = read(session.resumeBatteryGoal(now)).getValue("goal").jsonObject.getValue("move").jsonObject
+        assertEquals("burst", cue.getValue("kind").jsonPrimitive.content)
+        assertEquals(listOf(20L, 22L), cue.getValue("matchIds").jsonArray.map { it.jsonPrimitive.long })
+        assertTrue(engine.swipe(session.state, cue.getValue("rowId").jsonPrimitive.long, now)!!.beats.any { it is Beat.Burst })
+        assertTrue(read(session.setBatteryGoal(null, now)).getValue("ok").jsonPrimitive.boolean)
+        assertFalse(read(session.resumeBatteryGoal(now)).getValue("ok").jsonPrimitive.boolean)
     }
 
     @Test fun anUpgradeIsSuggestedOnlyWhenItShortensTheEstimatedTimeToTheGoal() {

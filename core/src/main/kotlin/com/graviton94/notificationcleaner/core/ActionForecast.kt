@@ -20,7 +20,7 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
     private val goalCap by lazy { engine.swipePayoutRoom(state) * clears }
 
     fun protectedApp(): String? {
-        val pinned = state.batteryGoalApp?.takeIf { engine.isOpenShopApp(state, it) }
+        val pinned = state.batteryGoalApp?.takeIf { engine.isBatteryGoal(state, it) }
         if (pinned != null || !deckUpgradePilotOpen) return pinned
         return engine.openShopApps(state).minByOrNull { engine.appPrice(state, it.id) }?.id
     }

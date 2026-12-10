@@ -52,7 +52,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     init {
         val initial = this.state
         this.state = miru.initialize(
-            if (initial.batteryGoalApp?.let { !engine.isOpenShopApp(initial, it) } == true)
+            if (initial.batteryGoalApp?.let { !engine.isBatteryGoal(initial, it) } == true)
                 initial.copy(batteryGoalApp = null) else initial,
             now,
         )
@@ -247,7 +247,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             home != null -> "challenge_active"
             appId == null -> null
             engine.canSwipe(before, now) -> "can_swipe"
-            !engine.isOpenShopApp(before, appId) -> "unavailable_app"
+            !engine.isOpenShopApp(before, appId) && engine.nextLockedShopApp(before)?.id != appId -> "unavailable_app"
             else -> null
         }
         if (reason == null && before.batteryGoalApp != appId) state = before.copy(batteryGoalApp = appId)
@@ -255,6 +255,15 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("ok", reason == null)
             reason?.let { put("reason", it) }
             put("state", snap(state, now))
+        }.toString()
+    }
+
+    fun resumeBatteryGoal(now: Long): String {
+        val current = tick(now)
+        return buildJsonObject {
+            val goal = returnGoal(current, now)
+            put("ok", goal != null)
+            goal?.let { put("goal", it) }
         }.toString()
     }
 
@@ -308,6 +317,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("bonusPaidShort", short(bonusPaid))
             put("offlineBonus", bonusJson(settlement.bonus))
             put("returnSummary", returnSummary(before, if (home == null) settlement.state else before, away, now, settlement.paid))
+            if (away > 0 && before.energy == 0 && state.energy > 0) returnGoal(state, now)?.let { put("resumeGoal", it) }
             put("state", snap(state, now))
         }.toString()
     }
@@ -857,11 +867,13 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 add(NextAction("sync", "sync", reason = "cloud_wall"))
             else if (engine.resetSuggested(s) && engine.resetCadenceReady(s) && filesNow.signum() > 0)
                 add(NextAction("reset", "reset", reason = "factory_wall"))
+            if (goalAction != null && protectedApp == s.batteryGoalApp && (goalAction.kind == "buy" || goalAction.kind == "upgrade"))
+                add(goalAction)
             if (offers.any { it.grant != null }) add(NextAction("claim", "claimAll", reason = "rewards_ready"))
             if (size < 3) {
                 if (protectedApp != null && current.deckUpgradePilotOpen) {
                     if (goalAction != null && none { it.kind == goalAction.kind && it.id == goalAction.id }) add(goalAction)
-                } else addAll(current.spending().take(3 - size))
+                } else addAll(current.spending().filter { candidate -> none { it.kind == candidate.kind && it.id == candidate.id } }.take(3 - size))
             }
         }
         return actions.map { it.json(current) }
@@ -879,16 +891,20 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     }
 
     private fun adviseApp(id: String, s: GameState, now: Long, offers: List<ClaimOffer>, current: ActionForecast): NextAction? {
-        val price = engine.appPrice(s, id)
-        val remaining = (price - s.wallet).max(BigInteger.ZERO)
         return when {
-            engine.canBuy(s, id) -> NextAction("buy", id, price, reason = "goal_ready")
+            engine.canBuy(s, id) -> NextAction("buy", id, engine.appPrice(s, id), reason = "goal_ready")
             offers.any { it.grant != null && it.reward.getValue("p").jsonPrimitive.content != "0" } ->
                 NextAction("claim", "claimAll", reason = "goal_reward")
-            else -> current.upgradeToward(remaining)
+            else -> current.upgradeToward(goalGap(id, s))
                 ?: if (engine.canSwipe(s, now)) NextAction("play", "board", reason = "goal_save") else null
         }
     }
+
+    private fun unlockGap(id: String, s: GameState): BigInteger = if (engine.unlocked(s, id)) BigInteger.ZERO else
+        (engine.rules.levelCeil(engine.rules.appUnlockLevel(Catalog.app(id)), s.backup.lv(BackupItem.FastBoot)) - s.runEarned)
+            .max(BigInteger.ZERO)
+
+    private fun goalGap(id: String, s: GameState) = (engine.appPrice(s, id) - s.wallet).max(unlockGap(id, s))
 
     private fun batteryGoal(id: String, s: GameState, current: ActionForecast, action: NextAction?): JsonObject {
         val price = engine.appPrice(s, id)
@@ -900,7 +916,54 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             amount("priceP", price)
             amount("remainingP", remaining)
             put("progressPermille", if (canBuy) 1_000 else GrowthProgress.progressPermille(s.wallet, price))
+            if (!engine.unlocked(s, id)) putJsonObject("unlock") {
+                put("level", engine.rules.appUnlockLevel(Catalog.app(id)))
+                amount("remainingRunP", unlockGap(id, s))
+            }
             action?.let { put("nextAction", it.json(current)) }
+        }
+    }
+
+    /** The return quote checks real swipe settlements outside the per-swipe snapshot. */
+    private fun returnGoal(s: GameState, now: Long): JsonObject? {
+        if (home != null) return null
+        val app = s.batteryGoalApp?.takeIf { engine.isBatteryGoal(s, it) } ?: return null
+        val current = ActionForecast(engine, s)
+        val offers = inbox(s, now, includeActions = false)
+        val advice = adviseApp(app, s, now, offers, current)
+        val gap = goalGap(app, s)
+        val claimEnough = advice?.kind == "claim" && offers.any {
+            it.grant != null && it.reward.getValue("p").jsonPrimitive.content.toBigInteger() >= gap
+        }
+        val playable = gap.signum() > 0 && !claimEnough && engine.canSwipe(s, now)
+        val immediate = if (playable) engine.immediateBurst(s) else null
+        val quotes = if (!playable) emptyList() else s.rows.asReversed().sortedBy { it.id != immediate?.first }
+            .filter { it.kind == RowKind.App || it.kind == RowKind.Spam || it.kind == RowKind.Wild }
+            .mapNotNull { row -> engine.swipe(s, row.id, now)?.let { row.id to it.state } }
+        val quickBuy = quotes.firstOrNull { (_, after) -> engine.canBuy(after, app) }
+        val action = if (quickBuy != null) NextAction("play", "board", reason = "goal_one_swipe") else advice
+        return buildJsonObject {
+            batteryGoal(app, s, current, action).forEach { (key, value) -> put(key, value) }
+            fun cue(kind: String, rowId: Long, matchIds: List<Long> = emptyList()) = putJsonObject("move") {
+                put("kind", kind)
+                put("rowId", rowId)
+                put("run", runKey(s))
+                put("atSwipe", s.swipes)
+                if (matchIds.isNotEmpty()) put("matchIds", JsonArray(matchIds.map(::JsonPrimitive)))
+                if (kind == "purchase_in_one" && quickBuy != null) amount("walletAfterP", quickBuy.second.wallet)
+            }
+            if (quickBuy != null) cue("purchase_in_one", quickBuy.first)
+            else if (action?.kind == "play") {
+                if (immediate != null) {
+                    val direct = quotes.firstOrNull { it.first == immediate.first }?.second
+                    val normalRow = engine.tutorialTarget(s, now)
+                    val normal = quotes.firstOrNull { it.first == normalRow }?.second
+                        ?: normalRow?.let { engine.swipe(s, it, now)?.state }
+                    if (direct != null && (normal == null || (direct.wallet >= normal.wallet && direct.runEarned >= normal.runEarned)))
+                        cue("burst", immediate.first, immediate.second)
+                }
+                else engine.chainSetup(s)?.let { cue("setup", it.firstId, it.matchIds) }
+            }
         }
     }
 
@@ -1767,8 +1830,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 amount("remainingP", LateChainGoals.missingP(engine, s, goal.targetLevel ?: goal.level + 1))
             }
         }
-        put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current, protectedApp,
-            if (current.deckUpgradePilotOpen) goalAction else null)))
+        put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current, protectedApp, goalAction)))
         if (home == null && current.deckUpgradeLines.isNotEmpty()) putJsonObject("deckUpgrades") {
             put("run", runKey(s))
             protectedApp?.let { put("goalApp", it) }

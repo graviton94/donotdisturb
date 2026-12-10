@@ -90,6 +90,8 @@ fun serve(
             "swipe" -> session.swipe(q.getValue("id").toLong(), now)
             "fever" -> session.fever(now)
             "hint" -> session.hint(now)
+            "resumeBatteryGoal" -> session.resumeBatteryGoal(now)
+            "setBatteryGoal" -> session.setBatteryGoal(q["app"]?.takeIf(String::isNotBlank), now)
             "panel" -> session.panel(now)
             "bm" -> session.bm(now)
             "buyData" -> session.buyData(q.getValue("pack"), "fake-" + System.nanoTime(), now)
