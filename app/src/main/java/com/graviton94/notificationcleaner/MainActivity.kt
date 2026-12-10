@@ -221,21 +221,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        web.onResume()
         val wall = System.currentTimeMillis()
         val elapsed = SystemClock.elapsedRealtime()
         val settle = !bridge.isSigningIn
-        bridge.deferPlayPassDaily(true)
+        bridge.beginResume(settle, wall, elapsed)
+        web.onResume()
         val complete = object : Runnable {
             override fun run() {
                 if (pendingResume !== this) return
                 pendingResume = null
                 web.removeCallbacks(this)
-                bridge.deferPlayPassDaily(false)
-                bridge.resume(settle, wall, elapsed)?.let { result ->
-                    bridge.enqueueOffline(result)
-                    notifyOfflineReady()
-                }
+                if (bridge.resume(settle, wall, elapsed)) notifyOfflineReady()
             }
         }
         pendingResume = complete

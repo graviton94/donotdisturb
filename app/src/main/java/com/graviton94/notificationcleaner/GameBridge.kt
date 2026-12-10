@@ -168,6 +168,13 @@ class GameBridge(private val context: Context) {
         val replyStarted = SystemClock.elapsedRealtime()
         val out = when (method) {
             "snapshot" -> session.snapshot(t)
+            "resumeBatteryGoal" -> {
+                if (offlineSettlementPending || offlineForPage.isNotEmpty()) """{"ok":false}"""
+                else session.resumeBatteryGoal(t)
+            }
+            "setBatteryGoal" -> session.setBatteryGoal(
+                if (a.isNull("app")) null else a.optString("app").takeIf(String::isNotBlank), t,
+            )
             "sync" -> session.sync(t)
             "meta" -> session.meta(t)
             "challengeStart" -> session.challengeStart(t)
@@ -224,7 +231,7 @@ class GameBridge(private val context: Context) {
             else -> "{}"
         }
         val changesState = when (method) {
-            "snapshot", "hint", "panel", "drill", "bm", "meta", "info", "deckPreview" -> false
+            "snapshot", "hint", "panel", "drill", "bm", "meta", "info", "deckPreview", "resumeBatteryGoal" -> false
             else -> true
         }
         val replied = SystemClock.elapsedRealtime()
@@ -266,9 +273,6 @@ class GameBridge(private val context: Context) {
     /** Rewards AdMob confirmed and the page has not cashed in yet (one watchAd each). */
     private val adRewards = ArrayDeque<String>()
     private val offlineForPage = ArrayDeque<String>()
-
-    /** Preserve the payout card on a cold launch until the WebView has registered its handler. */
-    fun enqueueOffline(result: String) = synchronized(lock) { offlineForPage.addLast(result) }
 
     @JavascriptInterface
     fun takeOffline(): String = synchronized(lock) {
@@ -567,19 +571,36 @@ class GameBridge(private val context: Context) {
     }
 
     private var inForeground = false
+    private var offlineSettlementPending = false
 
-    /** On return: pay from the last departure, even if a background callback saved the game. */
-    fun resume(settle: Boolean, wall: Long, elapsed: Long): String? = synchronized(lock) {
+    fun beginResume(settle: Boolean, wall: Long, elapsed: Long) = synchronized(lock) {
+        deferPlayPassDaily(true)
+        offlineSettlementPending = session.canSettleOffline(awaySinceDeparture(settle, wall, elapsed, bootCount()))
+    }
+
+    private fun awaySinceDeparture(settle: Boolean, wall: Long, elapsed: Long, boot: Int): Long {
         val lastWall = prefs.getLong("wall", 0L)
-        val boot = bootCount()
-        val away = if (lastWall <= 0 || inForeground || !settle) 0L else
+        return if (lastWall <= 0 || inForeground || !settle) 0L else
             AwayClock.awayMs(lastWall, wall, prefs.getLong("elapsed", 0L), elapsed, sameBoot = prefs.getInt("boot", -2) == boot)
+    }
+
+    /** Settle the return and queue the complete payout before the page can ask for a short-return quote. */
+    fun resume(settle: Boolean, wall: Long, elapsed: Long): Boolean = synchronized(lock) {
+        deferPlayPassDaily(false)
+        offlineSettlementPending = false
+        val boot = bootCount()
+        val away = awaySinceDeparture(settle, wall, elapsed, boot)
         inForeground = true
-        if (session.canSettleOffline(away)) session.offline(away, wall).also { result ->
+        if (session.canSettleOffline(away)) {
+            val result = session.offline(away, wall)
             if (debugTransactions) android.util.Log.d("OfflineReturn", "Settled ${away}ms, paid ${JSONObject(result).optString("paidShort")}")
             save()
+            offlineForPage.addLast(result)
+            true
+        } else {
+            recordDepartureClock(wall, elapsed, boot)
+            false
         }
-        else { recordDepartureClock(wall, elapsed, boot); null }
     }
 
     fun pause() = synchronized(lock) {

@@ -1,5 +1,7 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 이 커밋 · Android 복귀 목표 조회·삭제 연결, 정산 뒤 목표 전달, 브라우저 QA 전용 판 4개 · 화면 `875dc09` 병합 `469aed6`, 코어 257개와 JVM HTTP 통과, Android 컴파일은 기존 Kakao SDK 403 · 화면 세션 요청은 4개 판으로 복귀 안내 검수, `paneltest` 시드·상점 버튼 확인, `costest` 기본 탭 선택. [통합 판정 §5](../balance/battery-return-play.md#5-화면-통합-검수) · [재현 주소](../balance/api-changes.md#통합-검수용-복귀-판)
+
 - 이 커밋 · 낙하 연쇄·중첩 환생·복귀·시즌 수집의 공개 원본 대조와 첫 수만 알려 주는 판 읽기 코어 신호 · 코어 255개 통과, 같은 판 두 수 재생에서 물리 폭발 27/41→34/41(정확한 두 번째 수를 고른 경우) · 화면 세션 요청은 `state.chainReading`의 첫 줄과 준비된 두 앱을 강조하고 실제 노출·후속 성공을 분리 집계. [비교작·재생 §1–3](../design/comparable-game-benchmarks.md) · [필드·예시](../balance/api-changes.md#판-읽기-단계)
 
 - 이 커밋 · 첫 방전 시 다음 해금 앱 보존, 충전 복귀에서 즉시 구매·한 수 구매·선택 연쇄 단서 코어 연결 · 코어 254개와 JVM HTTP 실구매 통과, 첫 방전 목표 9/16→16/16, 45초·90초·15분 구매 짝 재생 시각 유지 · 화면 세션 요청은 `resumeGoal`·`resumeBatteryGoal`과 목표 선택 저장 연결. [재생과 인계 §2–4](../balance/battery-return-play.md) · [필드·예시](../balance/api-changes.md#복귀-목표와-실제-판의-한-수)

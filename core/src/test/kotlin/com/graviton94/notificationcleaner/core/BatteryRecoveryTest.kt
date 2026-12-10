@@ -78,6 +78,33 @@ class BatteryRecoveryTest {
 
     private fun goal(snapshot: String) = read(snapshot)["batteryRecovery"]?.jsonObject?.get("goal")?.jsonObject
 
+    @Test fun devReturnFixturesProvideAllFourCasesUnderLiveRules() {
+        val live = Engine(RuleSet.live())
+        val locked = assertNotNull(batteryReturnFixture(live, "locked", now))
+        val lockedQuote = read(WebSession(live, locked, now).resumeBatteryGoal(now)).getValue("goal").jsonObject
+        assertFalse(lockedQuote.getValue("canBuy").jsonPrimitive.boolean)
+        assertEquals("0", lockedQuote.getValue("remainingP").jsonPrimitive.content)
+        assertTrue(lockedQuote.getValue("unlock").jsonObject.getValue("remainingRunP").jsonPrimitive.content.toBigInteger() > ZERO)
+        for (kind in listOf("purchase_in_one", "burst", "setup")) {
+            val fixture = assertNotNull(batteryReturnFixture(live, kind, now))
+            val session = WebSession(live, fixture, now)
+            val state = session.state
+            val cue = read(session.resumeBatteryGoal(now)).getValue("goal").jsonObject.getValue("move").jsonObject
+            assertEquals(kind, cue.getValue("kind").jsonPrimitive.content)
+            val row = cue.getValue("rowId").jsonPrimitive.long
+            assertTrue(state.rows.any { it.id == row })
+            assertEquals(state, session.state)
+            val result = read(session.swipe(row, now))
+            assertTrue(result.getValue("ok").jsonPrimitive.boolean)
+            when (kind) {
+                "purchase_in_one" -> assertTrue(live.canBuy(session.state, "flash"))
+                "burst" -> assertTrue(result.getValue("beats").jsonArray.any { it.jsonObject["t"]?.jsonPrimitive?.content == "burst" })
+                "setup" -> assertNotNull(live.immediateBurst(session.state))
+            }
+        }
+        assertNull(batteryReturnFixture(live, "invalid", now))
+    }
+
     @Test fun depletionRemembersTheShopGoalAndCanSaveAnExplicitChoice() {
         val original = engine.newGame(now, 5).copy(level = 7, energy = 1)
         val session = WebSession(engine, original, now)

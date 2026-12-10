@@ -3,6 +3,7 @@ package com.graviton94.notificationcleaner.core
 import com.sun.net.httpserver.HttpServer
 import java.io.File
 import java.io.IOException
+import java.math.BigInteger.ONE
 import java.net.InetSocketAddress
 import java.net.URLDecoder
 import java.nio.file.Files
@@ -92,6 +93,14 @@ fun serve(
             "hint" -> session.hint(now)
             "resumeBatteryGoal" -> session.resumeBatteryGoal(now)
             "setBatteryGoal" -> session.setBatteryGoal(q["app"]?.takeIf(String::isNotBlank), now)
+            "batteryReturnFixture" -> {
+                val fixture = batteryReturnFixture(live, q["kind"].orEmpty(), now)
+                if (fixture == null) """{"ok":false,"reason":"invalid_fixture"}"""
+                else {
+                    session = sessionFor(fixture, now)
+                    session.snapshot(now)
+                }
+            }
             "panel" -> session.panel(now)
             "bm" -> session.bm(now)
             "buyData" -> session.buyData(q.getValue("pack"), "fake-" + System.nanoTime(), now)
@@ -182,6 +191,39 @@ fun serve(
     }
     server.start()
     println("serving ${root.canonicalPath} on http://127.0.0.1:$port")
+}
+
+internal fun batteryReturnFixture(engine: Engine, kind: String, now: Long): GameState? {
+    val level = when (kind) {
+        "locked", "purchase_in_one" -> 7
+        "burst", "setup" -> 32
+        else -> return null
+    }
+    val base = engine.newGame(now, 5).copy(
+        level = level,
+        runEarned = engine.rules.levelCeil(level, 0),
+        energy = 2,
+        nextChargeAt = now + 60_000,
+        swipes = engine.rules.firstRunFreeSwipes + 1,
+    ).withAccount { it.copy(firstBatteryDepletedAtMs = now - 5 * 60_000, missionDay = dayOf(now)) }
+    fun app(id: Long, app: String, count: Int = 1) = Row(id, RowKind.App, app, count = count)
+    return when (kind) {
+        "locked" -> {
+            val state = base.copy(appLevels = base.appLevels + engine.openShopApps(base).associate { it.id to 1 })
+            val goal = engine.nextLockedShopApp(state)?.id ?: return null
+            state.copy(batteryGoalApp = goal, energy = 0, wallet = engine.appPrice(state, goal))
+        }
+        "purchase_in_one" -> base.copy(
+            batteryGoalApp = "flash",
+            wallet = engine.appPrice(base, "flash") - ONE,
+            rows = listOf(app(20, "alarm", 60), app(21, "memo"), app(22, "weather"), app(23, "memo")),
+            nextId = 24,
+        )
+        "burst" -> base.copy(batteryGoalApp = "meet", nextId = 23,
+            rows = listOf(app(20, "memo"), app(21, "weather"), app(22, "memo")))
+        else -> base.copy(batteryGoalApp = "meet", nextId = 24,
+            rows = listOf(app(20, "alarm"), app(21, "memo"), Row(22, RowKind.Spam), app(23, "alarm")))
+    }
 }
 
 private fun cloudUpgradeSelection(q: Map<String, String>): CloudUpgradeSelection? {

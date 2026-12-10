@@ -43,3 +43,16 @@ SIM_SCREEN_ONLY=1 SIM_LIVE_RULES=1 tools/economy-sim/build/install/economy-sim/b
 ```
 
 `core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt`의 `nextLockedShopApp`과 `immediateBurst`, 같은 경로 `WebSession.kt`의 `returnGoal`·`offline`·`resumeBatteryGoal`, `core/src/test/kotlin/com/graviton94/notificationcleaner/core/BatteryRecoveryTest.kt`, `tools/economy-sim/src/main/kotlin/BatteryReturnAudit.kt`를 읽는다.
+
+## 5. 화면 통합 검수
+
+화면 `ccr-9efafd3c-bh5fdz` `875dc09c562c0b9d07d3741eac551a0471582146`을 `ccr-balance-port`의 `469aed6b25b4cc50be68b394bc5e58eba06c7d4b`로 병합했다. 화면 쪽 기존 성공 항목과 두 실패의 재현 조건은 `docs/status/screen.md` 맨 위 세 항목에 있다. 통합 로컬 JVM은 네 복귀 경로의 실제 응답, 15분 정산 후 `resumeGoal`, 목표 삭제를 확인했다. [네 판의 개발 서버 주소](api-changes.md#통합-검수용-복귀-판)
+
+| 항목 | 코어에서 확인한 결과 | 화면 세션에 요청 |
+|---|---|---|
+| `paneltest.js` | 새 게임 시드 5에서 Lv25 기본 치트를 적용하니 `panel().apps`에서 손전등·계산기 등 미보유 앱을 실제로 살 수 있다. | 테스트가 시작되기 직전 시드와 Lv25 치트가 적용됐는지, 상점 시트 상태와 `data-act="buy"` 선택자를 확인한다. 실제 브라우저 실패 원인은 추가 확인이 필요하다. |
+| `costest.js` | 시즌 운영 중 기본 탭은 시즌이다. `mint_shade`는 현재 조각으로 살 수 있는 기본 교환 상품이다. | 교환소를 연 다음 `[data-cbtab="classic"]`을 눌러 기본 탭에서 구매를 확인한다. |
+| 계절 의상 | `miru_outfit_raincoat`는 저장·장착 호환용 예시다. 시즌 시작, 공개 후, 보관 기간 모두 교환 제안과 구매가 거절됨을 확인했다. | 스킨 출시 때 실제 의상 에셋과 교환 등록을 같이 검수한다. |
+| 연쇄 계측 | `chainReadingResult`는 코어가 추적한 두 수에 대해서만 온다. 화면 세션의 `guided:false`는 그 단서를 표시하지 않은 경우이고 독립적인 연쇄 전체를 세는 지표로는 부족하다. | `guided` 계산에서 직전 노출과 `run·atSwipe·matchIds`를 대조한다. 단서 없이 다음 연결을 읽는 지표는 기존 연쇄·플레이 측정과 따로 본다. |
+
+Android 호스트는 Play 확인과 정산이 끝나기 전에 추정 구매 상태가 먼저 뜨지 않도록, 정산이 예정된 복귀의 짧은 목표 조회를 보류한다. Kotlin 컴파일 시도는 기존 Kakao SDK 의존성을 받는 요청에 403이 반환돼 브리지 소스 컴파일 단계까지 가지 못했다. [호스트 브리지](../../app/src/main/java/com/graviton94/notificationcleaner/GameBridge.kt)

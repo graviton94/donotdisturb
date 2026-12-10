@@ -973,6 +973,21 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 - 플레이어는 기존 `swipe`, `buy`, `upgradeN`, `claimAll`을 실제로 수행한다. 추천 조회 자체로 밀기나 구매는 발생하지 않는다. 먼저 받아야 상점 목표가 열리는 P 보상이 있으면 기존 `claim` 경로를 쓴다.
 - JVM 개발 서버는 `/api/resumeBatteryGoal`과 `/api/setBatteryGoal?app=flash`를 제공한다. `app` 없이 호출하면 저장한 목표를 취소한다. 호스트는 이 두 호출을 기존 `WebSession`에 전달한다. 선택 저장·화면 연결 사양은 [개발 보고 §3](battery-return-play.md#3-화면-세션-인계)를 참고한다.
 
+### 통합 검수용 복귀 판
+
+Android에서 `Game.call("resumeBatteryGoal", "{}")`은 조회만 한다. 지급이 예정돼 있거나 아직 화면이 받지 않은 경우 `{ok:false}`를 보내고 `takeOffline()`이 정산 후의 `resumeGoal`을 포함한 전체 응답을 한 번 전달한다. `Game.call("setBatteryGoal", "{}")` 또는 `{"app":null}`은 목표를 지우며, 목표 변경을 기존 저장 경로로 반영한다.
+
+아래 주소는 **로컬 JVM 개발 서버**에서 시드 5의 전용 테스트 판을 연다. 판마다 먼저 주소를 호출하고 게임 화면을 열거나 새로고침한다. 현재 판의 `GET /api/resumeBatteryGoal`로 응답을 확인하고 짧은 복귀로 화면 동작을 확인한다. 브라우저에서 이미 목표가 표시됐으면 다음 시나리오 전 페이지를 새로고침한다.
+
+| `GET /api/batteryReturnFixture?kind=…` | 기대 응답 | 검사할 입력 |
+|---|---|---|
+| `locked` | 음악, `unlock.level:12`, 지갑 기준 부족 P 0, `canBuy:false` | 방전 카드에서 음악을 누르면 잠긴 앱 줄을 보여 준다. |
+| `purchase_in_one` | 손전등, `move.rowId:22` | 22번 줄을 밀면 구매 가능 상태가 된다. |
+| `burst` | 회의 앱, `move.rowId:21`, `matchIds:[20,22]` | 21번 줄을 밀면 두 앱이 폭발한다. |
+| `setup` | 회의 앱, `move.rowId:22`, `matchIds:[20,23]` | 22번 줄을 먼저 밀면 다음에 붙일 수 있는 두 앱이 남는다. |
+
+정산 자체를 검사할 때는 `locked`의 응답 시각 `now`에 900000을 더해 `/api/offline?ms=900000&now=<시각>`을 부른다. 정산 뒤 `resumeGoal.appId`는 저장한 목표와 같아야 한다. 테스트 판 설정은 실제 게임의 브리지에 연결되지 않는다.
+
 ## 데이터 단품 첫 충전 두 배
 
 `bm()`의 `packs[].data`는 일반 지급량, `packs[].gets`는 현재 자격이 적용된 실제 지급량이다. `firstData`가 참이면 모든 단품의 `gets`가 정확히 `data × 2`다. 항목 `firstTopUpMultiplier: 2`를 추가했다. 구형 배너에서 쓰는 `firstBonusCap`은 기존 숫자 필드로 제공하며, 현재 상품 중 가장 큰 보너스 16,800개를 나타낸다. 개별 상품의 지급 계산은 이 값으로 자르지 않는다.
