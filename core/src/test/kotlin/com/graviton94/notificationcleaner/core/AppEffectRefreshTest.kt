@@ -10,7 +10,10 @@ import kotlin.test.assertTrue
 
 class AppEffectRefreshTest {
     private val now = 1_800_000_000_000L
-    private val engine = Engine(RuleSet.live().copy(appEffectRefresh = true, firstRunFreeSwipes = 0, fallingChains = false))
+    private val engine = engine(AppEffectPilot.All)
+
+    private fun engine(pilot: AppEffectPilot) = Engine(RuleSet.live().copy(
+        appEffectRefresh = pilot, firstRunFreeSwipes = 0, fallingChains = false))
 
     private fun board(vararg ids: String, extra: List<String> = emptyList()): GameState {
         val deck = (ids.toList() + extra).distinct()
@@ -42,7 +45,7 @@ class AppEffectRefreshTest {
     @Test fun firstJellyBurstChangesTheSettledBoardOnlyWhenASetupIsPossible() {
         val ending = (1L..32L).firstNotNullOfOrNull { seed ->
             val start = board("game_jelly", "alarm", "game_jelly", "game_match", "memo", "weather").copy(rng = seed)
-            val outcome = assertNotNull(engine.swipe(start, 2, now, visuals = true))
+            val outcome = assertNotNull(engine(AppEffectPilot.Jelly).swipe(start, 2, now, visuals = true))
             val cue = outcome.beats.filterIsInstance<Beat.AppSetup>().singleOrNull()
             if (cue?.app == "game_jelly") outcome to cue else null
         }
@@ -55,7 +58,8 @@ class AppEffectRefreshTest {
     }
 
     @Test fun searchPaysForTwoPhysicalBurstsWhereAiPaysForFindingASetup() {
-        val plain = Engine(engine.rules.copy(appEffectRefresh = false))
+        val plain = engine(AppEffectPilot.Off)
+        val engine = engine(AppEffectPilot.Other)
         val chain = board("memo", "weather", "alarm", "weather", "memo", extra = listOf("search", "ai"))
         val physical = assertNotNull(engine.swipe(chain, 3, now, visuals = true))
         assertEquals(2, physical.beats.filterIsInstance<Beat.Burst>().size)
@@ -73,17 +77,21 @@ class AppEffectRefreshTest {
     }
 
     @Test fun dailyFirstBurstAndAirbnbTwoBurstBonusDoNotMultiplyEachOther() {
+        val airbnbOnly = engine(AppEffectPilot.Airbnb)
         val start = board("memo", "airbnb", "alarm", "airbnb", "memo", extra = listOf("momo"))
         val control = start.copy(dailyBonusDay = mapOf("momo" to dayOf(now), "airbnb" to dayOf(now)))
-        val normal = assertNotNull(engine.swipe(control, 3, now, visuals = true))
-        val withDaily = assertNotNull(engine.swipe(start, 3, now, visuals = true))
+        val normal = assertNotNull(airbnbOnly.swipe(control, 3, now, visuals = true))
+        val withDaily = assertNotNull(airbnbOnly.swipe(start, 3, now, visuals = true))
         val airbnb = normal.beats.filterIsInstance<Beat.Burst>().first { it.valueApp == "airbnb" }
         assertEquals(normal.earned * BigInteger.valueOf(3) + airbnb.earned, withDaily.earned)
-        val single = assertNotNull(engine.swipe(board("airbnb", "memo", "airbnb"), 2, now, visuals = true))
+        val jellyOnly = assertNotNull(engine(AppEffectPilot.Jelly).swipe(start, 3, now, visuals = true))
+        assertEquals(normal.earned * BigInteger.valueOf(15), jellyOnly.earned)
+        val single = assertNotNull(airbnbOnly.swipe(board("airbnb", "memo", "airbnb"), 2, now, visuals = true))
         assertNull(single.state.dailyBonusDay["airbnb"])
     }
 
     @Test fun danceCopiesAfterTheThirdPhysicalBurstAndNotAfterScoringOnly() {
+        val engine = engine(AppEffectPilot.Other)
         val triple = board("dance", "memo", "weather", "alarm", "weather", "memo", "dance")
         val outcome = assertNotNull(engine.swipe(triple, 4, now, visuals = true))
         val bursts = outcome.beats.filterIsInstance<Beat.Burst>()
@@ -96,6 +104,7 @@ class AppEffectRefreshTest {
     }
 
     @Test fun greenOnlyAddsFeverForADeckWithThreeSocialApps() {
+        val engine = engine(AppEffectPilot.Other)
         val start = board("green", "alarm", "green", extra = listOf("phone", "sms"))
         val without = start.copy(active = listOf("green", "alarm"))
         val ready = assertNotNull(engine.swipe(start, 2, now, visuals = true))
@@ -106,12 +115,12 @@ class AppEffectRefreshTest {
     }
 
     @Test fun bundledEffectsAreOptInAndLeaveV2AndChallengeResultsIdentical() {
-        assertFalse(RuleSet.live().appEffectRefresh)
+        assertEquals(AppEffectPilot.Off, RuleSet.live().appEffectRefresh)
         val start = board("memo", "weather", "alarm", "weather", "memo", extra = listOf("search", "ai"))
         val v2 = engine.rules.copy(progressionV3 = false)
         for ((rules, state) in listOf(v2 to start, engine.rules to start.copy(challengeBoard = true))) {
             val enabled = assertNotNull(Engine(rules).swipe(state, 3, now, visuals = true))
-            val disabled = assertNotNull(Engine(rules.copy(appEffectRefresh = false)).swipe(state, 3, now, visuals = true))
+            val disabled = assertNotNull(Engine(rules.copy(appEffectRefresh = AppEffectPilot.Off)).swipe(state, 3, now, visuals = true))
             assertEquals(disabled, enabled)
         }
     }

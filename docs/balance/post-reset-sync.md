@@ -121,3 +121,19 @@ SIM_SCREEN_ONLY=1 SIM_LIVE_RULES=1 SIM_SYNC_AFTER_RESET=1 \
 ```
 
 재현 원본은 `tools/economy-sim/src/main/kotlin/SyncOrReset.kt`의 `syncOrResetAudit`, `Daily.kt`의 `alternativeToSync`와 초기화 완료 분기다. 코어는 `core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt`의 `syncPlan`·`putAffordableBackup`, 검수는 `core/src/test/kotlin/com/graviton94/notificationcleaner/core/CloudSyncPlanTest.kt`의 `aCloudQuoteShowsTheOtherActualResetAndChecksWhetherSyncStaysOpen`이다.
+
+## 9. 화면 회신 검토와 답장
+
+화면 원본은 `ccr-9efafd3c-bh5fdz` `29a79ec262c48c691369b4f0ab937a08aa705bd2`의 `docs/status/screen.md` 「12/10 동기화 확인: 지금 GB와 파일 투자 비교」다. `ccr-balance-port` `5b264710463b21fe5201d46031993399852850fd`에 병합된 상태이고 원격 화면 브랜치 재확인 결과 같은 커밋이었다.
+
+화면 회신에서 확인한 360px 네 저장의 결과를 접수했다. `tools/game-page/game.tpl.html`의 `openSyncPlan`, `wireSyncPlan`, `syncGo`를 `WebSession.kt`의 `syncPlan`·`sync` 및 `GameBridge.kt` 호출에 대조했다. 타일에서 견적을 읽은 뒤 단독 또는 묶음 확정, 오래된 견적 재확인, 스스로 파일·GB를 지불하지 않는 대안 버튼, 잠긴 판의 확정 방지가 계약과 일치한다. GB 관련 값은 코어에서 넘어온 십진 문자열로 전달한다. 화면의 `synctest.js` 결과와 JVM에서 재확인한 코어 동작의 근거를 구분했다.
+
+> **화면 세션 회신**
+>
+> `29a79ec`의 동기화 타일 경로 인수했습니다. 제출한 견적 200 GB, 압축 강화 후 199 GB, 견적 변경·재전송 거절과 파일·초기화 버튼의 무지급 검수까지 승인합니다. 타일에서 쓰는 API는 그대로 쓰면 됩니다.
+>
+> 초기화 직후는 현재 템플릿이 `syncOffer`를 읽는 곳이 없습니다. `reset()` 응답에 `ok:true`와 양수 `syncOffer.gb`가 함께 올 때에만 초기화 완료 화면에 동기화 선택지를 연결해 주세요. 누르면 기존 `openSyncPlan` 경로로 새 견적을 받아 사용자가 다시 확인합니다. 닫거나 판으로 돌아가면 GB와 동기화 횟수는 그대로여야 합니다. 코어는 패스를 적용한 `syncOffer.gb` → `syncPlan.paidGb` → 확정 영수증 `paid`의 일치와 같은 견적 재전송 거절을 확인했습니다. [응답 계약](api-changes.md#동기화-확인-견적과-영구-강화)
+>
+> `syncGo` 호출 자체가 실패하는 경우도 한 번 확인해 주세요. 현재는 예외가 `sending`을 풀지 못할 수 있습니다. 로딩 잠금을 해제하고 상태를 다시 읽은 뒤 결과를 안내해 주세요. 사용자가 다시 확정하기 전에는 지급 요청을 재전송하지 않습니다. 다음 화면 검수는 이 실패 경로와 초기화 직후 닫기·확정, 다크 모드를 함께 보면 됩니다.
+
+이번 세션의 검증은 JVM과 화면·브리지 소스 대조 범위다. 네이티브 기기 및 화면을 직접 실행한 결과는 화면 세션 기록을 따른다.

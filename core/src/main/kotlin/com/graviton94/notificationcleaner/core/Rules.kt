@@ -10,6 +10,21 @@ private fun big(x: Long): BigInteger = BigInteger.valueOf(x)
 
 internal const val APP_UNLOCK_RULES_VERSION = 5
 
+enum class AppEffectPilot {
+    Off, Jelly, Airbnb, Other, All;
+
+    fun includes(group: AppEffectPilot): Boolean = this == All || this == group
+
+    companion object {
+        fun parse(value: String): AppEffectPilot = when (value) {
+            "false" -> Off
+            "true" -> All
+            else -> entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
+                ?: error("Unknown app effect pilot: $value")
+        }
+    }
+}
+
 /**
  * Every tunable number of the core rules. The engine reads only this; a rules change is a new [version].
  * Economy values are drafts until the economy simulator (economy v0.2) fixes them.
@@ -242,7 +257,7 @@ data class RuleSet(
     val recoveryJobPilot: Boolean = false,
     val megaBurstBonusPilot: Boolean = false,
     val megaIncomeIsolationPilot: Boolean = false,
-    val appEffectRefresh: Boolean = false,
+    val appEffectRefresh: AppEffectPilot = AppEffectPilot.Off,
     /** Qualifying swipes per late-chain goal; zero leaves the live economy unchanged. */
     val lateChainGoalMoves: Int = 0,
     val lateProgressionPilot: Boolean = false,

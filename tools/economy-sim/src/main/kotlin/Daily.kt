@@ -57,7 +57,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "recoveryJobPilot" -> r.copy(recoveryJobPilot = v.toBooleanStrict())
             "megaBurstBonusPilot" -> r.copy(megaBurstBonusPilot = v.toBooleanStrict())
             "megaIncomeIsolationPilot" -> r.copy(megaIncomeIsolationPilot = v.toBooleanStrict())
-            "appEffectRefresh" -> r.copy(appEffectRefresh = v.toBooleanStrict())
+            "appEffectRefresh" -> r.copy(appEffectRefresh = com.graviton94.notificationcleaner.core.AppEffectPilot.parse(v))
             "lateChainGoalMoves" -> r.copy(lateChainGoalMoves = v.toInt().also { require(it in 0..50) })
             "lateProgressionPilot" -> r.copy(lateProgressionPilot = v.toBooleanStrict())
             "prestigeCarryPilot" -> r.copy(prestigeCarryPilot = v.toBooleanStrict())

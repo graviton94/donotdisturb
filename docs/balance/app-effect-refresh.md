@@ -76,3 +76,5 @@ cmp "$out/deck-refresh.csv" docs/balance/app-effect-refresh-data/deck-slot-30.cs
 코어 테스트 267개를 통과했다. 신규 7개는 후속 밀기의 실제 폭발, 기존 합체와 특수 줄 보존, 물리 폭발 조건, 일일 보너스 중복 곱셈 방지, v2·일일 도전의 파일럿 전후 결과를 검사한다. 현행 덱 재생 CSV는 이전 기록과 바이트 단위로 같았다. 한·영 설명 68종의 ID, 필수 필드, 길이를 확인했다.
 
 다음 화면 빌드는 `docs/content/app-effects.ko.json`과 `docs/content/app-effects.en.json`의 현행 설명을 읽는다. 효과 후보를 볼 때는 JVM 개발 서버의 `--app-effects`를 사용한다. [화면 계약](api-changes.md#앱-효과-후속-수-파일럿)
+
+후속 시험은 쿠키크러쉬, 에어방앤방, 나머지 네 효과를 별도 모드로 나눴다. 같은 판 재생과 84일 확장 결과는 [단독 대조 §1–5](app-effect-isolation.md)에 있다.

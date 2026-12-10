@@ -20,7 +20,7 @@ fun serve(
     mutationTrial: Boolean = false, prestigeExchange: Boolean = false, deckUpgrades: Boolean = false,
     recoveryJobs: Boolean = false,
     notificationSwap: Boolean = false, spamFilterSteps: Boolean = false, spamShield: Boolean = false,
-    appEffectRefresh: Boolean = false,
+    appEffectRefresh: AppEffectPilot = AppEffectPilot.Off,
 ) {
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile

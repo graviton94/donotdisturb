@@ -10,7 +10,7 @@ Firestore 동기화에서 쓰는 저장 데이터는 `SaveCodec` JSON 버전 1�
 
 ## 앱 효과 후속 수 파일럿
 
-v3 본편에서 `appEffectRefresh`를 명시적으로 켜면 밀기 응답의 `beats` 배열에 `appSetup`이 올 수 있다. 일반 빌드의 기본값은 꺼짐이다. JVM 개발 서버에서는 `serve 8765 ../app/src/main/assets/game --app-effects`로 확인한다.
+v3 본편에서 `appEffectRefresh`를 명시적으로 켜면 밀기 응답의 `beats` 배열에 `appSetup`이 올 수 있다. 일반 빌드의 기본값은 꺼짐이다. JVM 개발 서버에서 여섯 효과를 함께 쓰려면 `serve 8765 ../app/src/main/assets/game --app-effects`, 후속 수만 쓰려면 `--app-effects=Jelly`를 사용한다. `Airbnb`는 일일 보상, `Other`는 남은 네 효과만 켠다.
 
 ```json
 {
