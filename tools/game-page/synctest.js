@@ -1,12 +1,14 @@
 // Sync confirm with the quote (api-changes.md 동기화 확인 견적 · 파일을 쓰고 한 판 더). The dev server must start from one of
 // the handoff saves (serve 8765 <assets> <fixture.json>); restart it before each run — this script changes the game.
-//   node tools/game-page/synctest.js <outDir> <files-now|files-now-bundle|reset-now|at-ceiling|locked> [lang]
+//   node tools/game-page/synctest.js <outDir> <files-now|files-now-bundle|files-now-error|reset-now|at-ceiling|locked|reset-offer> [lang] [dark]
+// reset-offer needs a save where the factory reset itself opens sync (core InfiniteGrowthTest paidFactoryResetOffers… state).
 const { chromium } = require('playwright');
-const [out, mode, lang = 'ko'] = process.argv.slice(2), base = 'http://127.0.0.1:8765';
+const [out, mode, lang = 'ko', scheme = 'light'] = process.argv.slice(2), base = 'http://127.0.0.1:8765';
 require('fs').mkdirSync(out, { recursive: true });
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 360, height: 780 } });
+  const p = await b.newPage({ viewport: { width: 360, height: 780 }, colorScheme: scheme === 'dark' ? 'dark' : 'light' });
+  const tag = `${mode}-${lang}${scheme === 'dark' ? '-dark' : ''}`;
   const errors = [], log = [], calls = [];
   p.on('pageerror', e => errors.push(e.message));
   p.on('request', r => { const m = r.url().match(/\/api\/(sync\w*|reset)\b/); if (m) calls.push(m[1]); });
@@ -26,7 +28,53 @@ require('fs').mkdirSync(out, { recursive: true });
   const plan = await get('syncPlan');
   log.push(`syncPlan ok=${plan.ok} paid=${plan.paidGb} filesNow=${plan.canResetForFilesNow} ceiling=${plan.atCycleCeiling}/${plan.maxAdditionalGbThisCycle}`);
 
-  if (mode === 'locked') {
+  if (mode === 'reset-offer') {
+    // the factory reset through its own two taps; the ceremony ends on the backup shop with the offer on top
+    const before = await wallet();
+    await p.evaluate(() => __sync.open()); await p.waitForTimeout(600);
+    const resp = p.waitForResponse(r => /\/api\/reset\b/.test(r.url()));
+    await p.click('#sheet-b [data-act="reset"]'); await p.waitForTimeout(300); await p.click('#sheet-b [data-act="reset"]');
+    const ro = await (await resp).json();
+    await p.waitForSelector('#sheet-b [data-sp-offer]', { timeout: 9000 }).catch(() => {});
+    await p.waitForTimeout(600);
+    const card = await text('#sheet-b [data-sp-offer]'), mid = await wallet();
+    await p.screenshot({ path: `${out}/${tag}.png` });
+    log.push(`reset: syncOffer ${JSON.stringify(ro.syncOffer)} | card "${card}" | gb ${before.gb}→${mid.gb} syncs ${before.syncs}→${mid.syncs}`);
+    if (!ro.syncOffer || !card.includes(ro.syncOffer.gbShort)) errors.push('no offer card with the offered GB');
+    if (mid.gb !== before.gb || mid.syncs !== before.syncs || calls.some(c => /^sync(Confirmed|WithUpgrade)?$/.test(c))) errors.push('the reset paid GB by itself');
+    await p.click('#sheet-b [data-sp-offer-go]');
+    await p.waitForSelector('#sheet-b [data-sp] [data-act="syncGo"]', { timeout: 6000 }).catch(() => {}); await p.waitForTimeout(400);
+    const q = await p.evaluate(() => __sync.q()?.plan), still = await wallet();
+    await p.screenshot({ path: `${out}/${tag}-quote.png` });
+    log.push(`quote: ok ${!!q} paid ${q?.paidGb} | gb still ${still.gb}`);
+    if (!q || q.paidGb !== ro.syncOffer?.gb) errors.push('the fresh quote does not match the offer');
+    if (still.gb !== before.gb) errors.push('opening the quote paid');
+    const cr = p.waitForResponse(r => r.url().includes('/api/syncConfirmed'));
+    await p.click('#sheet-b [data-act="syncGo"]'); const co = await (await cr).json(); await p.waitForTimeout(2500);
+    const again = await get(`syncConfirmed?quoteId=${q?.quoteId}`), after = await wallet();
+    log.push(`confirm: ok ${co.ok} paid ${co.prestigeReceipt?.paid} | resend ok ${again.ok} | gb ${after.gb}`);
+    if (!co.ok || co.prestigeReceipt?.paid !== ro.syncOffer?.gb) errors.push('receipt paid differs from the offer');
+    if (again.ok) errors.push('the same quote paid twice');
+  } else if (mode === 'files-now-error') {
+    // the confirm call dies without an answer: the button must unlock, the state is read again, nothing is resent
+    const before = await wallet();
+    await openPlan();
+    await p.evaluate(() => { const f = window.fetch; window.__syncFail = 1; window.__syncTries = 0; window.fetch = (u, ...a) => (String(u).includes('/api/syncConfirmed') && ++window.__syncTries && window.__syncFail-- > 0) ? Promise.reject(new TypeError('network down')) : f(u, ...a); });
+    await p.click('#sheet-b [data-act="syncGo"]'); await p.waitForTimeout(1500);
+    const toastText = await p.evaluate(() => [...document.querySelectorAll('.toast, #toast')].map(x => x.textContent).join(' | '));
+    const st = await p.evaluate(() => ({ q: __sync.q(), btn: !!document.querySelector('#sheet-b [data-act="sync"]:not([disabled])'), sheet: __sync.sheet() }));
+    const mid = await wallet();
+    await p.screenshot({ path: `${out}/${tag}.png` });
+    log.push(`error: toast "${toastText}" | plan ${!!st.q} | sync button live ${st.btn} | sheet ${st.sheet} | gb ${before.gb}→${mid.gb} | calls ${calls.join(',')}`);
+    if (st.q) errors.push('the plan stayed (locked) after the error');
+    if (!st.btn) errors.push('the sync button did not come back');
+    if (mid.gb !== before.gb) errors.push('paid without an answer');
+    const tries = await p.evaluate(() => window.__syncTries); if (tries !== 1 || calls.includes('syncConfirmed')) errors.push(`the confirm was sent ${tries}x + ${calls.filter(c => c === 'syncConfirmed').length} on the wire`);
+    await openPlan(); await p.click('#sheet-b [data-act="syncGo"]'); await p.waitForTimeout(2500);
+    const after = await wallet();
+    log.push(`after re-confirm: gb ${after.gb}`);
+    if (after.gb === before.gb) errors.push('a fresh confirm did not sync');
+  } else if (mode === 'locked') {
     const opened = await openPlan();
     if (opened) errors.push('the sync button opened a plan while sync is locked');
     await p.evaluate(() => __sync.plan()); await p.waitForTimeout(1200);   // even forced, an ok:false quote never confirms
@@ -36,9 +84,9 @@ require('fs').mkdirSync(out, { recursive: true });
     const before = await wallet();
     if (!await openPlan()) errors.push('sync plan did not open');
     const now = await text('#sheet-b .sp-card.now'), files = await text('#sheet-b .sp-card.files'), reset = await text('#sheet-b .sp-card.reset');
-    await p.screenshot({ path: `${out}/${mode}-${lang}.png`, fullPage: false });
+    await p.screenshot({ path: `${out}/${tag}.png`, fullPage: false });
     await p.evaluate(() => document.querySelector('#sheet-b .sp-card.files')?.scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
-    await p.screenshot({ path: `${out}/${mode}-${lang}-2.png` });
+    await p.screenshot({ path: `${out}/${tag}-2.png` });
     log.push(`now: ${now}`, `files: ${files}`, `reset: ${reset || '(none)'}`);
     if (!now.includes(plan.paidGbShort) || !now.includes(plan.gbAfterSyncShort)) errors.push('GB numbers missing from the sync card');
     if (!files) errors.push('no files card');
