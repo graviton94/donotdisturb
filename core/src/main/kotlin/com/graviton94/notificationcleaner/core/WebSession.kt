@@ -41,6 +41,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     val engine: Engine get() = if (home == null) mainEngine else challengeEngine
     private val meta = Meta(baseEngine)
     private val challengeMeta = Meta(challengeEngine)
+    private val chainReading = ChainReading()
     val shop = Shop(baseEngine)
     private var feverEndPending = false
     private var openingPricePending = state == null
@@ -220,12 +221,13 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
         val o = engine.swipe(current, rowId, now, visuals = true)
             ?: return buildJsonObject { put("ok", false); put("reason", if (!engine.canSwipe(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
+        val reading = if (home == null) chainReading.record(current, o, runKey(current)) { engine.chainSetup(current) } else null
         state = if (home == null) meta.record(o.state, o, now) else o.state
         if (ranked != null) {
             challengeMoves.add(RankMove(rowId, now - (challengeEnds - RANK_RUN_MS)))
             challengeRaw += ranked.points(o)
         }
-        return outcome(o, now, current, takeScenes(current, now, "swipe", o)).toString()
+        return outcome(o, now, current, takeScenes(current, now, "swipe", o), reading).toString()
     }
 
     fun answerCall(rowId: Long, now: Long): String {
@@ -407,6 +409,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             engine.swapNotifications(before, first, second, now, visuals = true) else null
         if (swapped == null)
             return buildJsonObject { put("ok", false); put("state", snap(before, now)) }.toString()
+        chainReading.clear()
         state = meta.record(swapped.state, swapped, now)
         return outcome(swapped, now, before, takeScenes(before, now, "swipe", swapped)).toString()
     }
@@ -2040,12 +2043,23 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             }
         }
         putJsonArray("rows") { s.rows.forEach { add(row(it)) } }
-        if (home == null && s.swipes > 0) engine.chainSetup(s)?.let { setup ->
-            putJsonObject("chainSetup") {
+        if (home == null && s.swipes > 0) {
+            val setup = engine.chainSetup(s)
+            if (setup != null) putJsonObject("chainSetup") {
                 put("atSwipe", s.swipes)
                 put("firstId", setup.firstId)
                 put("nextId", setup.nextId)
-                putJsonArray("matchIds") { setup.matchIds.forEach { add(JsonPrimitive(it)) } }
+                put("matchIds", JsonArray(setup.matchIds.map(::JsonPrimitive)))
+            }
+            val run = runKey(s)
+            chainReading.cue(s, run, setup)?.let { cue ->
+                putJsonObject("chainReading") {
+                    put("phase", cue.phase)
+                    put("run", run)
+                    put("atSwipe", s.swipes)
+                    cue.firstId?.let { put("firstId", it) }
+                    put("matchIds", JsonArray(cue.matchIds.map(::JsonPrimitive)))
+                }
             }
         }
         putJsonArray("deckApps") {
@@ -2068,9 +2082,17 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }
     }
 
-    private fun outcome(o: SwipeOutcome, now: Long, before: GameState, scenes: List<JsonObject>): JsonObject = buildJsonObject {
+    private fun outcome(
+        o: SwipeOutcome, now: Long, before: GameState, scenes: List<JsonObject>, reading: ChainReading.Result? = null,
+    ): JsonObject = buildJsonObject {
         put("ok", true)
         putProgress(before, now, "swipe", scenes)
+        reading?.let {
+            putJsonObject("chainReadingResult") {
+                put("kind", it.kind)
+                put("matchIds", JsonArray(it.matchIds.map(::JsonPrimitive)))
+            }
+        }
         if (home == null) put("telemetryEvent", telemetryEvent("swipe") {
             if (o.beats.any { it is Beat.Swapped }) put("input", "swap")
             val blocked = o.beats.count { it is Beat.SpamBlocked }

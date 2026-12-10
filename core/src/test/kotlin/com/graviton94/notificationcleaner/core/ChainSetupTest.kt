@@ -59,6 +59,70 @@ class ChainSetupTest {
     }
 
     @Test
+    fun webSessionLetsThePlayerFindTheSecondMoveAndChecksTheOriginalPair() {
+        val (session, at) = findReadingSession()
+        val before = session.state
+        val setup = assertNotNull(engine.chainSetup(before))
+        val first = Json.parseToJsonElement(session.swipe(setup.firstId, at)).jsonObject
+        val prepared = first.getValue("state").jsonObject.getValue("chainReading").jsonObject
+        assertEquals("prepared", prepared.getValue("phase").jsonPrimitive.content)
+        assertEquals(before.swipes.toLong() + 1, prepared.getValue("atSwipe").jsonPrimitive.long)
+        assertNull(prepared["firstId"])
+        assertNull(prepared["nextId"])
+        assertEquals(setup.matchIds, prepared.getValue("matchIds").jsonArray.map { it.jsonPrimitive.long })
+        assertEquals("prepared", first.getValue("chainReadingResult").jsonObject.getValue("kind").jsonPrimitive.content)
+
+        val refused = Json.parseToJsonElement(session.swipe(-1, at)).jsonObject
+        assertEquals(prepared, refused.getValue("state").jsonObject["chainReading"])
+        val reopened = WebSession(engine, session.state, at)
+        assertNull(Json.parseToJsonElement(reopened.snapshot(at)).jsonObject["chainReading"])
+
+        val second = Json.parseToJsonElement(session.swipe(setup.nextId, at + 1_500)).jsonObject
+        val result = second.getValue("chainReadingResult").jsonObject
+        assertEquals("completed", result.getValue("kind").jsonPrimitive.content)
+        assertEquals(setup.matchIds, result.getValue("matchIds").jsonArray.map { it.jsonPrimitive.long })
+        assertNull(second.getValue("state").jsonObject["chainReading"])
+    }
+
+    private fun findReadingSession(): Pair<WebSession, Long> {
+        // Search with the same inputs as the paired replay and replay only the matching seed through WebSession.
+        for (seed in 1L..80L) {
+            val random = Random(seed)
+            val initial = engine.newGame(now, seed)
+            var state = initial
+            var at = now
+            val moves = mutableListOf<Pair<Long, Long>>()
+            val reading = ChainReading()
+            repeat(100) {
+                at += 3_000
+                state = engine.tick(state, at)
+                if (!engine.canSwipe(state, at)) {
+                    at = state.nextChargeAt
+                    state = engine.tick(state, at)
+                }
+                val run = "0:0"
+                val scheduled = reading.cue(state, run, engine.chainSetup(state))
+                if (scheduled?.phase == "first") {
+                    val session = WebSession(engine, initial, now)
+                    moves.forEach { (id, time) -> session.swipe(id, time) }
+                    val cue = Json.parseToJsonElement(session.snapshot(at)).jsonObject.getValue("chainReading").jsonObject
+                    assertEquals("first", cue.getValue("phase").jsonPrimitive.content)
+                    assertEquals(scheduled.firstId, cue.getValue("firstId").jsonPrimitive.long)
+                    assertNull(cue["nextId"])
+                    return session to at
+                }
+                val id = if (random.nextInt(4) != 0) state.rows.random(random).id else
+                    assertNotNull(engine.tutorialTarget(state, at))
+                val move = assertNotNull(engine.swipe(state, id, at))
+                reading.record(state, move, run) { engine.chainSetup(state) }
+                moves.add(id to at)
+                state = move.state
+            }
+        }
+        error("Fixed seeds should produce a two-move cue after dry swipes")
+    }
+
+    @Test
     fun comparesTwoMoveHintsAfterTwoDrySwipesOnTheSameBoards() {
         val engine = Engine(RuleSet.live())
         for (novice in listOf(true, false)) {
