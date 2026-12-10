@@ -233,3 +233,5 @@ diff -u docs/balance/economy-accounts-84d.csv /tmp/dnd-economy-bible/economy-acc
 강화 견적권의 가격·실사용·재구매 기회는 이 판정 방식을 적용한 첫 사례다. 금융 거래 없이도 같은 저장에서 데이터·P의 차감과 결과를 검증했다. [반복 기회 검증 §1–3](../balance/upgrade-quote-census.md)
 
 시간과 광고로 오르는 무료 경로, 돈으로 단축하는 구매·환생 경로는 같은 목표까지의 활성 시간과 달력 시간으로 비교한다. 구매 공백과 배터리 사용은 각각 측정한다. [P 구매 공백·배터리 대조 §1–3](../balance/economy-stalls.md)
+
+공개 증분 게임의 일괄 구매, 환생, 자원 상한, 상품 단위의 원본 구현과 우리 정산의 적용 범위는 벤치마크에 기록한다. 성능 후보는 기존 정수 지급·해금·소비 원장이 그대로인지 같은 시드로 검산한다. [공개 원본·코어 검수 §1–3](../balance/open-economy-benchmark.md)

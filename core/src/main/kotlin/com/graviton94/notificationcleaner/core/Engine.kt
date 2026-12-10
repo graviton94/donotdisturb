@@ -565,6 +565,31 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     }
 
     private data class DeckMultiplier(val region: Int, val category: Int, val sets: Int)
+    private data class DeckScale(val deck: DeckMultiplier, val numerator: BigInteger, val denominator: BigInteger)
+
+    // This fraction depends only on the three synergy values and immutable rules.
+    private val deckScales = ThreadLocal.withInitial { arrayOfNulls<DeckScale>(64) }
+    private val thousand = BigInteger.valueOf(1_000)
+    private val tenThousand = BigInteger.valueOf(10_000)
+    private val scoreDenominator = BigInteger.valueOf(10_000_000_000L)
+    private val synergyCap = BigInteger.valueOf(rules.synergyCapPermille.toLong())
+    private val diversity = BigInteger.valueOf(rules.diversityPermille.toLong())
+
+    private fun deckScale(deck: DeckMultiplier): DeckScale {
+        val cache = deckScales.get()
+        val slot = deck.hashCode() and (cache.size - 1)
+        cache[slot]?.let { if (it.deck == deck) return it }
+        var numerator = BigInteger.valueOf((100L + deck.region) * (100L + deck.category)) * diversity.pow(deck.sets)
+        var denominator = tenThousand * thousand.pow(deck.sets)
+        if (numerator * thousand > synergyCap * denominator) {
+            numerator = synergyCap
+            denominator = thousand
+        }
+        // Reduce before scoring so the payout still has one final integer division.
+        denominator *= scoreDenominator
+        val common = numerator.gcd(denominator)
+        return DeckScale(deck, numerator / common, denominator / common).also { cache[slot] = it }
+    }
 
     private fun categoryPercent(s: GameState, category: Category, count: Int): Int =
         rules.synergyPercent(count, s.backup, rules.categorySynergySteps) +
@@ -597,7 +622,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val cd = rules.categoryDigitPercent * (digits(s.categoryCleared[app.category]) - 1)
         val pro = if (app.id in s.pro) BigInteger.valueOf(rules.proMultiplier) else BigInteger.ONE
         val native = num * BigInteger.valueOf((100L + rd) * (100L + cd)) * pro
-        val nativeDen = den * hundred.pow(2)
+        val nativeDen = den * tenThousand
         val incomePpm = if (rules.deckUpgradePilot && !s.challengeBoard && s.deckUpgrades != null) {
             DeckUpgrades.incomePpm(s, s.deckUpgrades, app)
         } else s.runIncomePilot?.let { pilot ->
@@ -614,14 +639,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     private fun valueAfterMultipliers(base: Pair<BigInteger, BigInteger>, count: BigInteger, deck: DeckMultiplier,
         chainNum: Long, fx: Long, premium: Long): BigInteger {
-        val thousand = BigInteger.valueOf(1_000)
-        var comboNum = BigInteger.valueOf((100L + deck.region) * (100L + deck.category)) *
-            BigInteger.valueOf(rules.diversityPermille.toLong()).pow(deck.sets)
-        var comboDen = hundred.pow(2) * thousand.pow(deck.sets)
-        val cap = BigInteger.valueOf(rules.synergyCapPermille.toLong())
-        if (comboNum * thousand > cap * comboDen) { comboNum = cap; comboDen = thousand }
-        return count * base.first * comboNum * BigInteger.valueOf(chainNum) * BigInteger.valueOf(fx) * BigInteger.valueOf(premium) /
-            (base.second * comboDen * BigInteger.valueOf(10_000_000_000L))
+        val scale = deckScale(deck)
+        val scoreFactor = try {
+            BigInteger.valueOf(Math.multiplyExact(Math.multiplyExact(chainNum, fx), premium))
+        } catch (_: ArithmeticException) {
+            BigInteger.valueOf(chainNum) * BigInteger.valueOf(fx) * BigInteger.valueOf(premium)
+        }
+        return count * base.first * scale.numerator * scoreFactor /
+            (base.second * scale.denominator)
     }
 
     internal fun chainBonusTenths(s: GameState) = 10L + s.backup.lv(BackupItem.ChainBoost) + 2 * s.backup.cloud.lv(CloudItem.CloudChain)
