@@ -2988,7 +2988,7 @@ function evPop(short) {
   p.textContent = EV.reserveDeposit ? $t('g19_ev_deposit', short) : $t('event_p_bonus', short); p.classList.remove('go'); void p.offsetWidth; p.classList.add('go');
 }
 function play(o, quiet = false) {
-  if (!chal) { noteChainResult(o); afterGoalSwipe(o); }
+  if (!chal) { noteChainResult(o); afterGoalSwipe(o); noteAppCue(o); }
   if (chal && o.state.challengeV2) {
     chal.points = o.state.challengeV2.weeklyPoints;
     if (o.state.challengeV2.swipesLeft === 0) chal.ends = Date.now();
@@ -3785,7 +3785,7 @@ function drawPrestige(t) {
 }
 function drawHint(t) {
   drawPrestige(t);
-  const move = retMoveRow(), cue = move != null ? [move] : chainCueRows();
+  const move = retMoveRow(), cue = move != null ? [move] : chainCueRows() || appCueRows();
   cueDrawn = cue;
   if (cue) { drawCueRows(cue, t); return; }
   // the guide draws its own finger and track: two hints at different heights (and opposite directions) read as misaligned
@@ -7288,6 +7288,38 @@ function noteChainResult(o) {
     && l.atSwipe === S.swipes && l.matchIds.length === ids.length && l.matchIds.every((id, i) => id === ids[i]);
   track('chain_cue_result', { kind: r.kind, guided: seen });
 }
+// ---- an app effect reading the board (api-changes.md 앱 효과 후속 수 파일럿, JellyGuide): a row-less appSetup beat names a
+// move already on the board. Only the two rows that will meet are lit, with the same style; the next swipe (any row),
+// a new board or a covering screen ends it, and the board-reading cue and the battery goal go first. ----
+const AC = { cue: null, gone: new Set() };
+function noteAppCue(o) {
+  const c = AC.cue;
+  if (c && c.shown && c.atSwipe === S?.swipes) {   // the swipe right after a cue that was seen: did the player follow it?
+    const followed = o.beats.some(b => b.t === 'swiped' && b.id === c.nextId);
+    const pair = [c.nextId, ...c.matchIds];   // the named rows merged and that stack burst
+    const burst = followed && o.beats.some(b => b.t === 'merged' && pair.includes(b.from) && pair.includes(b.into?.id))
+      && o.beats.some(b => b.t === 'burst' && pair.includes(b.row?.id));
+    track('app_cue_result', { source: c.app, followed, burst });
+  }
+  AC.cue = null;
+  const b = o.beats.find(x => x.t === 'appSetup' && !x.row && x.nextId != null && x.matchIds?.length);
+  if (b) AC.cue = { app: b.app, nextId: b.nextId, matchIds: [...b.matchIds], atSwipe: o.state.swipes, shown: false };
+}
+function appCueRows() {
+  const c = AC.cue;
+  if (!c || !S || chal || ev) return null;
+  if (c.atSwipe !== S.swipes || ![c.nextId, ...c.matchIds].every(byId)) { AC.cue = null; return null; }   // another input or a new board
+  const key = [c.app, c.atSwipe, c.nextId, ...c.matchIds].join(':');
+  if (AC.gone.has(key)) return null;
+  if (!started || boardBusy || busy || onbActive() || guideCovered() || pres) {
+    if (c.shown && guideCovered()) AC.gone.add(key);   // a sheet, dialog or another screen came over it: not shown again
+    return null;
+  }
+  if (spotOn) return null;
+  if (!c.shown) { c.shown = true; track('app_cue_shown', { source: c.app, at_swipe: c.atSwipe }); }
+  return c.matchIds;
+}
+window.__appCue = () => AC.cue && { ...AC.cue };
 function drawCueRows(ids, t) {
   const pulse = reduce ? .9 : .75 + .25 * Math.sin(t * 4);
   ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = `rgba(255,214,107,${pulse})`; ctx.shadowColor = 'rgba(255,190,60,.7)'; ctx.shadowBlur = reduce ? 0 : 12;

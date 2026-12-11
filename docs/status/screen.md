@@ -1,5 +1,22 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/11 쿠키크러쉬 기존 연쇄 수 안내 (JellyGuide 검수 후보, 코어 0446ec30 인계)
+- 코어: 인계 jvm-core와 `fixtures/jelly-guide.json`, `--app-effects=JellyGuide`. 운영 기본값과 별개인 검수 후보다.
+- 화면: 밀기 응답 beats의 row 없는 `appSetup`(`nextId`, `matchIds`)을 받으면 `matchIds` 두 줄만 기존 판 읽기 강조 스타일(같은 노란 테두리)로 켠다. `nextId` 줄은 켜지 않는다. 새 연출 없음. 자동 밀기, 줄 변경 없음.
+  - 다음 입력(어떤 줄이든), 판 교체(밀기 수가 바뀌거나 줄이 사라짐)에서 꺼진다.
+  - 우선순위: 방전 복귀 목표 줄 > 판 읽기 단서(`chainReading`) > 이 안내. 온보딩·시트·대화·연출·손가락 안내 중에는 그리지 않는다. 켜진 뒤 시트 등이 덮으면 그 안내는 다시 켜지지 않는다.
+  - 동작 줄이기: 판 읽기 단서와 같이 깜빡임 없이 고정 밝기.
+- 기록(판 읽기와 구분, source=`game_jelly`):
+  - `app_cue_shown {source, at_swipe}`: 실제로 그려진 첫 프레임에 한 번.
+  - `app_cue_result {source, followed, burst}`: 보인 안내 바로 다음 밀기에서. followed는 `nextId` 줄을 밀었는지, burst는 그 밀기에 안내한 줄끼리 `merged`가 있고 그 줄이 `burst`했는지.
+- 검수(`jellytest.js <out> <mode>`, 모드마다 서버를 fixture로 다시 띄움, 실제 포인터 밀기):
+  - follow: 6번 밀기 → beat `{"t":"appSetup","app":"game_jelly","nextId":2,"matchIds":[1,3]}`(evidence와 같음) → 1·3만 켜짐 → shown 1회 → 2번 밀기 → swiped, merged, burst, spawn, spawn, chainEnd, spawned(evidence `followBeats`와 같음) → result followed·burst true, 안내 꺼짐. 통과.
+  - other: 켜진 뒤 5번 밀기 → 꺼짐, result followed·burst false. 통과.
+  - sheet: 켜진 뒤 상점 시트 → 안 그림, 닫은 뒤에도 다시 안 켜짐. 통과.
+  - reduce: 동작 줄이기에서 1.5초 동안 강조 선 색이 한 값(0.9). 대조로 동작 줄이기를 끄면 30개 값으로 깜빡임. 통과.
+  - 회귀: dndtest(판 읽기·방전 목표) 같은 코어로 통과.
+- 미검증: 실기기, Android 컴파일·CI·패키징.
+
 ## 12/11 동기화 응답 유실 확인 · 모모모·에어방앤방 문구 (코어 d1503bf3 인계)
 - 코어: 인계 jvm-core(d1503bf3) 실행 파일과 `fixtures/reset-offer.json`(GB 75, 동기화 4회)으로 검수. 이전 직접 만든 저장 대신 이 fixture를 쓴다.
 - `syncGo`: 확정 직전 동기화 횟수를 `snapshot().cloudSync.count`로 기억한다(없으면 패널 값). 응답을 잃으면 견적 카드를 닫아 잠금을 풀고, 새 스냅샷의 `cloudSync.count`로 완료 여부를 판단한다. 스냅샷을 못 읽으면 패널로 판단하고, 둘 다 실패하면 "결과를 확인하지 못했어요. 잠시 뒤 동기화 화면에서 GB와 동기화 횟수를 확인해 주세요."만 띄운다(성공·실패로 단정하지 않음). 자동 재전송 없음.

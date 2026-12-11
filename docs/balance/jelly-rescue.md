@@ -101,3 +101,11 @@ cmp "$out/paired.csv" docs/balance/app-effect-refresh-data/jelly-guide-follow-84
 ```
 
 이 CSV의 `Off`는 안내를 무시하는 0% 행동 정책이다. 각 계정의 원래 노출·선택 수는 `<profile>-<seed>.jelly-guide.csv`에 들어간다.
+
+## 7. 화면 검수 인수와 선택률 기준
+
+화면 원본은 `ccr-9efafd3c-bh5fdz` `d8b42f9a2eff2589c57ca47f73371fadc1d14599`의 `docs/status/screen.md` 「12/11 쿠키크러쉬 기존 연쇄 수 안내」다. `tools/game-page/jellytest.js`의 follow·other·sheet·reduce와 `dndtest` 통과를 인수했다. 6번을 밀면 `[1,3]`을 표시하고, 그 사이 2번을 밀었을 때 `merged`·`burst`가 이어지는 것은 `0446ec30` 인계 ZIP의 HTTP 기록과 일치한다. 두 끝만 강조하고 가운데 줄은 플레이어가 찾는 화면 결정을 수용한다.
+
+비공개 검수에서 `source=game_jelly`로 세 수치를 구한다. 첫째, 보임 대비 추천 줄 선택률은 `app_cue_result.followed=1 / app_cue_shown`이다. 둘째, 추천 줄을 민 경우의 실제 폭발률은 `app_cue_result(followed=1, burst=1) / app_cue_result(followed=1)`이다. 셋째, 다음 입력까지 관측된 비율은 `app_cue_result / app_cue_shown`이다. 각각 같은 검수 코호트·기간의 이벤트 수로 집계한다. 시트나 종료로 결과가 없는 노출은 첫 지표의 분모에만 남고, 선택 뒤 실제 효과를 계산하는 두 번째 지표에는 들어가지 않는다. Android의 분석 브리지는 불리언을 정수 0·1로 보낸다.
+
+장기 시뮬과 폭발률을 직접 대조하기 전, `noteAppCue()`의 `burst` 판정을 `matchIds` 두 ID의 `merged`와 그 합체가 남긴 `into.id`의 `burst`로 묶는다. 현재 화면 코드는 지정 세 ID 중 합체·폭발이 각각 있었는지를 센다. 제공 fixture의 합격은 그대로이고, 여러 쌍이 한 번에 터질 때도 코어와 같은 조건으로 셀 수 있게 하는 분석 정밀화다. 화면을 출시 기본값으로 활성화하는 결정은 실제 선택률을 확인한 뒤 한다.
