@@ -176,6 +176,7 @@ data class GameState(
     val deckUpgrades: DeckUpgradeRanks? = null,
     val recoveryJob: RecoveryJobProgress? = null,
     val lateChainGoal: LateChainGoal? = null,
+    val latePurchaseGoal: LatePurchaseGoal? = null,
     @kotlinx.serialization.Transient val challengeBoard: Boolean = false,
     @kotlinx.serialization.Transient val runIncomePilot: RunIncomePilot? = null,
     @kotlinx.serialization.Transient val deckMutationPilot: DeckMutationPilot? = null,
@@ -1785,14 +1786,19 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var lateChainPaid = ZERO
         var frontierChainPaid = ZERO
         var prestigeCarryPaid = ZERO
-        if ((rules.lateChainGoalMoves > 0 || rules.lateProgressionPilot || rules.prestigeCarryPilot) && !state.challengeBoard && removed != null &&
+        if ((rules.latePurchaseGoalMoves > 0 || rules.lateChainGoalMoves > 0 || rules.lateProgressionPilot || rules.prestigeCarryPilot) &&
+            !state.challengeBoard && removed != null &&
             (removed.merges || removed.kind == RowKind.Spam) && physicalBursts >= LateChainGoals.requiredPhysicalBursts) {
-            if (rules.lateChainGoalMoves > 0) {
+            if (rules.latePurchaseGoalMoves > 0) {
+                val result = LatePurchaseGoals.settle(this, s, next, room - earned)
+                next = result.state
+                if (result.rankGoal) frontierChainPaid = result.paid else lateChainPaid = result.paid
+            } else if (rules.lateChainGoalMoves > 0) {
                 val result = LateChainGoals.settle(this, s, next, room - earned)
                 next = result.state
                 lateChainPaid = result.paid
             }
-            if (rules.lateProgressionPilot) {
+            if (rules.lateProgressionPilot && rules.latePurchaseGoalMoves == 0) {
                 val rank = bursts.maxOf { s.appLevels[valueApp(s, it)] ?: 1 }
                 val result = LateChainGoals.frontier(this, next, room - earned - lateChainPaid, rank)
                 next = result.state

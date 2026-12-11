@@ -1858,7 +1858,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 }
             }
         }
-        if (home == null) LateChainGoals.current(engine, s)?.let { goal ->
+        if (home == null && engine.rules.latePurchaseGoalMoves == 0) LateChainGoals.current(engine, s)?.let { goal ->
             putJsonObject("lateChainGoal") {
                 put("app", goal.app)
                 put("nextLevel", s.level + 1)
@@ -1869,6 +1869,18 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 amount("quotedP", goal.quotedP)
                 goal.targetLevel?.let { put("targetLevel", it) }
                 amount("remainingP", LateChainGoals.missingP(engine, s, goal.targetLevel ?: goal.level + 1))
+            }
+        }
+        if (home == null) LatePurchaseGoals.current(engine, s)?.let { goal ->
+            putJsonObject("latePurchaseGoal") {
+                put("app", goal.app)
+                goal.targetRank?.let { put("targetRank", it) }
+                put("qualifyingMoves", goal.qualifyingMoves)
+                put("requiredMoves", engine.rules.latePurchaseGoalMoves)
+                put("requiredPhysicalBursts", LateChainGoals.requiredPhysicalBursts)
+                amount("quotedP", goal.quotedP)
+                amount("paidP", goal.paidP)
+                amount("remainingP", LatePurchaseGoals.remaining(engine, s, goal))
             }
         }
         put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current, protectedApp, goalAction)))

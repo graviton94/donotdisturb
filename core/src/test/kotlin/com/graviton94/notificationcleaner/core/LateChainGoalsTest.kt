@@ -192,4 +192,81 @@ class LateChainGoalsTest {
         assertEquals(BigInteger.TEN, synced.prestigeRhythm.replayCarryP)
         assertEquals(ZERO, synced.prestigeRhythm.frontierEarnedP)
     }
+
+    @Test fun purchaseGoalFundsTheActualPriceAndKeepsMilestonesAcrossRestore() {
+        val pilot = Engine(rules.copy(lateChainGoalMoves = 0, latePurchaseGoalMoves = 6))
+        val finalApp = Catalog.app("ai")
+        val owned = Catalog.apps.filter { it.id != finalApp.id }.associate { it.id to 1 }
+        val s = record(124).copy(appLevels = owned, wallet = ZERO)
+        val goal = assertNotNull(LatePurchaseGoals.current(pilot, s))
+        assertEquals(finalApp.id, goal.app)
+        assertEquals(pilot.appPrice(s, finalApp.id), goal.quotedP)
+        assertTrue(pilot.unlocked(s, finalApp.id))
+        assertTrue(!pilot.canBuy(s, finalApp.id))
+
+        val room = goal.quotedP
+        val first = LatePurchaseGoals.settle(pilot, s, s, room)
+        assertEquals(ZERO, first.paid)
+        val restored = SaveCodec.decode(SaveCodec.encode(first.state, checked = true))
+        assertEquals(first.state, restored)
+        val partial = LatePurchaseGoals.settle(pilot, restored, restored, room)
+        assertEquals(room / BigInteger.valueOf(3), partial.paid)
+        var state = partial.state
+        repeat(4) { state = LatePurchaseGoals.settle(pilot, state, state, room).state }
+        assertEquals(room, state.wallet)
+        assertEquals(room, state.latePurchaseGoal?.paidP)
+        assertTrue(pilot.canBuy(state, finalApp.id))
+
+        val spentElsewhere = state.copy(wallet = ZERO)
+        assertEquals(ZERO, LatePurchaseGoals.settle(pilot, spentElsewhere, spentElsewhere, room).paid)
+        val bought = pilot.buy(state, finalApp.id, equip = true)
+        assertTrue(finalApp.id in bought.appLevels)
+        assertNotNull(LatePurchaseGoals.current(pilot, bought)?.targetRank)
+        assertNull(assertNotNull(pilot.factoryReset(state, now)).latePurchaseGoal)
+    }
+
+    @Test fun rankGoalPaysOnlyTheRemainingRealPurchaseAndNeverCompounds() {
+        val pilot = Engine(rules.copy(lateChainGoalMoves = 0, latePurchaseGoalMoves = 3))
+        val plain = Engine(rules.copy(lateChainGoalMoves = 0))
+        val s = chain(record(124).copy(active = apps + "ai", appLevels = record().appLevels + ("ai" to 9), wallet = ZERO))
+        val goal = assertNotNull(LatePurchaseGoals.current(pilot, s))
+        assertEquals(10, goal.targetRank)
+        assertEquals(pilot.upgradeCost(s, "ai", 1), goal.quotedP)
+        val ready = s.copy(latePurchaseGoal = goal.copy(qualifyingMoves = 2))
+        val normal = assertNotNull(plain.swipe(ready, ready.rows[3].id, now))
+        val result = assertNotNull(pilot.swipe(ready, ready.rows[3].id, now))
+        assertTrue(result.frontierChainPaid > ZERO)
+        assertEquals(goal.quotedP, result.state.wallet)
+        assertEquals(normal.state.earnRate, result.state.earnRate)
+        assertEquals(normal.state.lastEarned, result.state.lastEarned)
+        assertEquals(normal.state.lastBurstP, result.state.lastBurstP)
+        assertEquals(normal.state.bestSwipe, result.state.bestSwipe)
+        assertEquals(normal.state.prestigeRhythm.frontierEarnedP, result.state.prestigeRhythm.frontierEarnedP)
+        assertEquals(normal.walletPaid + result.frontierChainPaid, result.walletPaid)
+        assertEquals(10, pilot.upgrade(result.state, "ai").appLevels["ai"])
+        assertNull(LatePurchaseGoals.current(pilot, ready.copy(challengeBoard = true)))
+        assertNull(LatePurchaseGoals.current(plain, ready))
+    }
+
+    @Test fun latePurchaseGoalWaitsForRoomAndARealPhysicalChain() {
+        val pilot = Engine(rules.copy(lateChainGoalMoves = 0, latePurchaseGoalMoves = 3))
+        val s = chain(record()).copy(wallet = ZERO)
+        val goal = assertNotNull(LatePurchaseGoals.current(pilot, s))
+        val ready = s.copy(latePurchaseGoal = goal.copy(qualifyingMoves = 2))
+        val snapshot = Json.parseToJsonElement(WebSession(pilot, ready, now).snapshot(now)).jsonObject
+        val wire = snapshot.getValue("latePurchaseGoal").jsonObject
+        assertEquals(goal.app, wire.getValue("app").jsonPrimitive.content)
+        assertEquals(goal.quotedP.toString(), wire.getValue("quotedP").jsonPrimitive.content)
+        assertEquals("2", wire.getValue("qualifyingMoves").jsonPrimitive.content)
+        assertNotNull(wire["remainingPShort"])
+        assertNull(wire["targetRank"])
+        assertNull(Json.parseToJsonElement(WebSession(control, ready, now).snapshot(now)).jsonObject["latePurchaseGoal"])
+        val wait = LatePurchaseGoals.settle(pilot, ready, ready, ZERO)
+        assertEquals(ZERO, wait.paid)
+        assertEquals(3, wait.state.latePurchaseGoal?.qualifyingMoves)
+        assertEquals(goal.quotedP, LatePurchaseGoals.settle(pilot, wait.state, wait.state, goal.quotedP).paid)
+        val weak = assertNotNull(pilot.swipe(ready, ready.rows.first().id, now))
+        assertEquals(2, weak.state.latePurchaseGoal?.qualifyingMoves)
+        assertEquals(ZERO, weak.lateChainPaid)
+    }
 }

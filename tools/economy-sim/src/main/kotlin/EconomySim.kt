@@ -25,6 +25,7 @@ enum class DeckPolicy(val label: String) { Min("최소 덱"), Max("최대 덱 (�
 
 /** Require the shipped screen actions and reward eligibility in launch simulations. */
 internal val screenOnly = System.getenv("SIM_SCREEN_ONLY") == "1"
+internal val noMega = System.getenv("SIM_NO_MEGA") == "1"
 
 private val e = Engine(simRules())  // same rules as Daily.kt, so SIM_RULES reaches prices too
 private const val T0 = 1_000_000L
@@ -63,7 +64,7 @@ private val cardPriority = listOf(
 
 /** Rebuild the app deck and the event deck by policy. */
 fun chooseDeck(s: GameState, policy: DeckPolicy): GameState {
-    val owned = s.appLevels.keys.toList()
+    val owned = s.appLevels.keys.filter { !noMega || it != "mega" }
     val size = when (policy) {
         DeckPolicy.Min -> maxOf(2, e.minSlots(s))
         else -> e.maxSlots(s)
@@ -98,7 +99,8 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
     val bought = mutableListOf<String>()
     while (true) {
         val bestTier = s.appLevels.keys.maxOf { Catalog.app(it).tier }
-        val nextApp = Catalog.forRules(e.rules).asSequence().filter { it.id !in s.appLevels && e.unlocked(s, it.id) }
+        val nextApp = Catalog.forRules(e.rules).asSequence()
+            .filter { (!noMega || it.id != "mega") && it.id !in s.appLevels && e.unlocked(s, it.id) }
             .minByOrNull { appPrices.computeIfAbsent(it, e.rules::appPrice) }
         val appPrice = nextApp?.let {
             if (e.rules.deckUpgradePilot) e.appPrice(s, it.id) else appPrices.computeIfAbsent(it, e.rules::appPrice)

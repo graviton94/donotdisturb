@@ -264,6 +264,8 @@ data class RuleSet(
     val appEffectRefresh: AppEffectPilot = AppEffectPilot.Off,
     /** Qualifying swipes per late-chain goal; zero leaves the live economy unchanged. */
     val lateChainGoalMoves: Int = 0,
+    /** Qualifying swipes for a late app purchase or app-rank goal. Zero disables the pilot. */
+    val latePurchaseGoalMoves: Int = 0,
     val lateProgressionPilot: Boolean = false,
     val prestigeCarryPilot: Boolean = false,
     val notificationSwapPilot: Boolean = false,

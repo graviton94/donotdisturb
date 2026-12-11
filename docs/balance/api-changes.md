@@ -1247,6 +1247,32 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 {"earned":"3000","frontierChainPaidP":"4500","frontierChainPaidPShort":"4.5K","walletPaid":"7500"}
 ```
 
+## 후기 구매 비용 연쇄 목표 파일럿
+
+`RuleSet.latePurchaseGoalMoves`가 양수인 v3 본편에서만 `snapshot().latePurchaseGoal`과 `swipe().state.latePurchaseGoal`이 생긴다. `app`은 구매 또는 강화 목표 앱 ID다. `targetRank`는 강화 목표에만 나오는 실제 도달 단계다. `qualifyingMoves`와 `requiredMoves`의 단위는 조건을 채운 스와이프 횟수다. 한 밀기에서 물리 폭발이 `requiredPhysicalBursts` 이상이어야 한 번 센다.
+
+`quotedP`는 첫 유효 밀기 시 확정된 최대 보상이다. 그 전 조회에는 현재 견적을 표시한다. `paidP`는 이 목표에서 이미 받은 P, `remainingP`는 지금 목표가 구매 가능해지기까지 부족한 P다. 이미 받은 보상이 한도를 채우면 남은 구매 차액은 일반 플레이로 벌어야 한다. 모든 P 값은 십진 문자열과 `Short`를 함께 준다.
+
+```json
+{
+  "latePurchaseGoal": {
+    "app": "ai",
+    "targetRank": 20,
+    "qualifyingMoves": 8,
+    "requiredMoves": 24,
+    "requiredPhysicalBursts": 3,
+    "quotedP": "12000",
+    "quotedPShort": "12K",
+    "paidP": "4000",
+    "paidPShort": "4K",
+    "remainingP": "8000",
+    "remainingPShort": "8K"
+  }
+}
+```
+
+지급한 스와이프는 앱 구매 목표에서 `lateChainPaidP`, 강화 목표에서 `frontierChainPaidP`와 각 `Short`를 쓴다. `walletPaid`에는 합산하고 `earned`에는 합산하지 않는다. 지급은 자동이며 앱 구매·강화는 플레이어가 기존 상점 동작으로 선택한다. 기존 파일럿에서는 해당 필드와 정산이 기존대로 동작한다. 테스트 APK 기본 규칙에는 이 파일럿이 꺼져 있으므로 화면 연결 요청은 없다.
+
 ## 후기 환생 계승 수입 파일럿
 
 `RuleSet.prestigeCarryPilot`을 켜고 기록 벽에 미도달한 본편에 남은 계승 지급이 있으면 `snapshot().prestigeCarry`를 내보낸다. `wallLevel`은 계승이 끝나는 직전 벽 레벨이며 `remainingP`·`remainingPShort`는 앞으로 받을 수 있는 최대 P다. 아이템이나 직접 수령 버튼으로 소비하는 값은 아니다.
