@@ -5112,7 +5112,7 @@ function renderSheet() {
   stagger(b); requestAnimationFrame(() => fitLines(b));
 }
 // one sentence, one line: shrink (never wrap) any .fit1 line that would overflow its box
-const foot = ls => `<div class="foot">${ls.map(l => `<span class="fit1">${l}</span>`).join('')}</div>`;
+const foot = ls => `<div class="foot">${ls.map(l => `<span class="${l.length > 70 ? 'wrap' : 'fit1'}">${l}</span>`).join('')}</div>`;   // a long note wraps instead of being cut
 function fitLines(root) {
   root.querySelectorAll('.fit1').forEach(e => { e.style.fontSize = ''; let f = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > e.clientWidth + 1 && f > 10) { f -= .5; e.style.fontSize = f + 'px'; } });
 }
