@@ -19,12 +19,12 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewFeature
@@ -93,7 +93,9 @@ class MainActivity : ComponentActivity() {
                 if (firstFrameReady) view.remove() else removeSplashView = view::remove
             }
         }
-        enableEdgeToEdge()
+        val transparentLightBar = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = transparentLightBar, navigationBarStyle = transparentLightBar)
+        WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
         Telemetry.init(applicationContext)
         val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         WebView.setWebContentsDebuggingEnabled(debuggable)
@@ -184,24 +186,11 @@ class MainActivity : ComponentActivity() {
         bridge.reload = { web.post { web.reload() } }
         ads.start()
         billing.start()
-        // The board draws its own phone chrome (clock, battery = game battery), so the real bars stay out of the way.
-        updateSystemBars()
-    }
-
-    private fun updateSystemBars() {
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            if (isInMultiWindowMode) show(WindowInsetsCompat.Type.systemBars())
-            else hide(WindowInsetsCompat.Type.systemBars())
-        }
     }
 
     private fun sendInsets() {
         val insets = currentInsets ?: return
-        val type = WindowInsetsCompat.Type.displayCutout() or
-            (if (isInMultiWindowMode) WindowInsetsCompat.Type.systemBars() else 0)
-        // Transient bars overlay immersive content. Only persistent bars change the board layout.
-        val visible = insets.getInsets(type)
+        val visible = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
         val status = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top
         val pixels = listOf(visible.top, visible.bottom, visible.left, visible.right, status).joinToString(",")
         val code = "(function(){if(window.setInsets){var d=window.devicePixelRatio||1;" +
@@ -209,14 +198,6 @@ class MainActivity : ComponentActivity() {
         if (lastInsetsScript == code) return
         lastInsetsScript = code
         web.evaluateJavascript(code, null)
-    }
-
-    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: android.content.res.Configuration) {
-        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
-        if (::web.isInitialized) {
-            updateSystemBars()
-            ViewCompat.requestApplyInsets(web)
-        }
     }
 
     override fun onResume() {
