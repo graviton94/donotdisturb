@@ -8448,7 +8448,7 @@ function showReward(title, items, paidProduct = null) {
       });
     }, OPEN);
   } else { sfx.badge(); buzz([18, 25, 48]); }
-  acquisitionTimer = setTimeout(leave, reduce ? 3000 : 7200);
+  // no auto close (2026-12-11): the reward is already granted, so the card waits for OK or a backdrop tap
   if (!paidProduct) setTimeout(() => miruSay('d01', 'reward', { force: true }), reduce ? 400 : 1700);
 }
 function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
