@@ -53,9 +53,9 @@
   .has-skin .lock-date { color: #fff; text-shadow: 0 1px 4px #0006; }
 
   .lock-notes { z-index: 1; position: absolute; top: 32.5%; left: 6%; right: 6%; height: 29%; }
-  .lock-badge { position: absolute; right: 0; top: -1.4em; z-index: 9; background: #ff4d5e; color: #fff; font-weight: 800; padding: .35em .8em; border-radius: 999px; box-shadow: 0 3px 10px #ff4d5e66; animation: lock-pulse 1.8s ease-in-out infinite; }
+  .lock-badge { position: absolute; right: 0; top: -1.4em; z-index: 30; background: #ff4d5e; color: #fff; font-weight: 800; padding: .35em .8em; border-radius: 999px; box-shadow: 0 3px 10px #ff4d5e66; animation: lock-pulse 1.8s ease-in-out infinite; }
   @keyframes lock-pulse { 50% { transform: scale(1.08); box-shadow: 0 3px 18px #ff4d5eaa; } }
-  .lock-note { position: absolute; left: 0; right: 0; height: 22%; display: flex; align-items: center; gap: .8em; padding: 0 1em; border-radius: 1.2em; background: #ffffffd9; backdrop-filter: blur(10px); box-shadow: 0 .3em 1em #5b55a033; color: #2a2d55; transition: transform .55s cubic-bezier(.2, .9, .3, 1.25), opacity .45s; }
+  .lock-note { position: absolute; left: 0; right: 0; height: 22%; transform-origin: 50% 0; display: flex; align-items: center; gap: .8em; padding: 0 1em; border-radius: 1.2em; background: #ffffffd9; backdrop-filter: blur(10px); box-shadow: 0 .3em 1em #5b55a033; color: #2a2d55; transition: top .3s cubic-bezier(.2, .9, .3, 1.1), transform .3s, opacity .3s; }
   .lock-note i { width: 2.6em; height: 2.6em; border-radius: .7em; flex: none; display: grid; place-items: center; }
   .lock-note i svg { width: 60%; height: 60%; }
   .lock-note b { display: block; font-size: 1.05em; } .lock-note span { display: block; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -71,12 +71,9 @@
   @keyframes lock-bob { 50% { transform: translateX(-50%) translateY(-1.2%); } }
 
   .lock-mascot.l2 { opacity: 0; animation: none; }
-  .lock-noise { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-  .lock-noise img { position: absolute; opacity: 0; filter: drop-shadow(0 .2em .3em #3a2a6a40); }
-  .lock-sticker { z-index: 4; position: absolute; width: 17%; filter: drop-shadow(0 .35em .4em #3a2a6a38); animation: lock-float var(--float-period,4s) ease-in-out infinite; }
-  .lock-tile { z-index: 4; position: absolute; width: 12%; aspect-ratio: 1; border-radius: 28%; display: grid; place-items: center; box-shadow: inset 0 -.25em 0 #0002, 0 .4em .6em #3a2a6a33; animation: lock-float var(--float-period,5s) ease-in-out infinite; }
-  .lock-tile svg { width: 56%; height: 56%; }
-  @keyframes lock-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-9%) rotate(calc(var(--r, 0deg) * -1)); } }
+  .lock-pop, .lock-pop-ring { z-index: 2; position: absolute; left: 50%; top: 38%; width: 80%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: 0; transform: translate(-50%, -50%); }
+  .lock-pop { background: radial-gradient(circle, #fff 0 18%, #fff6d0cc 32%, #ffe8a000 66%); }
+  .lock-pop-ring { border: .5em solid #fff; box-shadow: 0 0 1.2em #ffd45199, inset 0 0 1em #ffd45199; }
 
   .lock-slide { z-index: 5; position: absolute; left: 7%; right: 7%; bottom: 5.6%; height: 6.8%; border-radius: 999px; background: #fffffff2; box-shadow: 0 -.2em 1em #5b55a033, 0 .3em 1.2em #5b55a040; display: grid; place-items: center; color: #3b3f8f; font-weight: 800; font-size: 1.35em; overflow: hidden; }
   .lock-slide::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffffcc 50%, transparent 70%); transform: translateX(-100%); animation: lock-sheen 2.8s ease-in-out infinite; }
@@ -99,7 +96,7 @@
 .lock-scene .lock-entry{position:absolute;z-index:6;inset:auto 12px calc(var(--sb,0px) + 4px);display:grid;justify-items:center;gap:3px}
 .lock-scene:has(.lock-acct .opt) .lock-home,.lock-scene:has(.lock-foot:not(:empty)) .lock-home{display:none}
 .lock-scene:has(.lock-acct .opt) .lock-entry .note{display:none}
-.lock-scene.lock-reduce :is(.lock-bg,.lock-moon,.lock-logo,.lock-badge,.lock-halo,.lock-mascot,.lock-sticker,.lock-tile,.lock-slide,.lock-knob),
+.lock-scene.lock-reduce :is(.lock-bg,.lock-moon,.lock-logo,.lock-badge,.lock-halo,.lock-mascot,.lock-slide,.lock-knob),
 .lock-scene.lock-reduce .lock-bg::before,.lock-scene.lock-reduce .lock-bg::after,.lock-scene.lock-reduce .lock-halo::after,.lock-scene.lock-reduce .lock-slide::before{animation:none!important;transition:none!important}
 .lock-scene.lock-reduce .lock-twinkle{display:none}
 .lock-scene.lock-reduce .lock-slide::before{display:none}
@@ -619,7 +616,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #ret .btn.tonal{background:color-mix(in srgb,var(--m-on-surface) 8%,transparent);color:var(--m-on-surface);border:0;border-radius:26px}
 #ret .up{margin-top:12px;text-align:center;font:600 12px/1 var(--font);color:#B8862B}
 #chud{left:50%;transform:translateX(-50%);top:calc(var(--inset-top,0px) + 96px);height:44px;padding:0 6px 0 16px;border-radius:22px}body.chal-on #chud #chud-t{font-size:28px}#chud .lb{white-space:nowrap}body.chal-on #stage-footer,body.chal-on #stage-goal,body.chal-on #stage-lv{display:none!important}
-#chal-count{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;pointer-events:none}#chal-count b{font:900 240px/1 var(--font-d,var(--font));color:#fff;-webkit-text-stroke:8px #1A0E06;paint-order:stroke;text-shadow:0 10px 0 #1A0E06,0 0 40px #FF3B30;opacity:0}
+#chal-count{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;pointer-events:none}#chal-count b{font:900 240px/1 var(--font-d,var(--font));color:#fff;-webkit-text-stroke:8px #1A0E06;paint-order:stroke;text-shadow:0 10px 0 #1A0E06,0 0 40px #FF3B30;opacity:0}#chal-count.fv b{-webkit-text-stroke:3px #FF8A3D;text-shadow:0 0 28px #FF3B30aa}
 body.chal-free #stage-energy,body.chal-free #stage-buffs{display:none!important}
 #chal-deck{position:fixed;z-index:39;left:50%;transform:translateX(-50%);bottom:calc(var(--sb,0px) + 30px);display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:16px;background:#1A1028D9;color:#fff;font:700 11px/1 var(--font);white-space:nowrap;box-shadow:0 4px 12px #0005}#chal-deck span,#chal-deck em{flex:none;white-space:nowrap}#chal-deck i{flex:none;width:24px;height:24px;border-radius:6px;overflow:hidden;display:block}#chal-deck i>*{width:24px;height:24px}#chal-deck em{font-style:normal;color:#7CF29C;margin-left:4px}
 #chud{position:fixed;left:10px;top:calc(var(--inset-top,0px) + 3px);white-space:nowrap;z-index:40;display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:18px;font-family:var(--font);color:#fff;
@@ -1002,7 +999,8 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .buff::before{content:"";position:absolute;inset:0;z-index:-1;background:#FFFFFF38;transform-origin:left;transform:scaleX(var(--p,1));transition:transform .25s linear}
 .buff.fv{background:linear-gradient(90deg,#FF5A3D,#FFB000)}.buff.sp{background:#3A7BFF}.buff.dnd{background:#5B5BF0}
 .dk-head{display:flex;align-items:baseline;justify-content:space-between;margin:2px 4px 8px}.dk-head b{font:800 16px/1.2 var(--font)}.dk-head span{font:600 12px/1.2 var(--font);color:var(--m-on-sv)}
-.dk-slots,.dk-own{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dk-slots,.dk-own{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dk-slots{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:6px}
+.dk-x{position:absolute;inset:0;display:grid;place-content:center;text-align:center;border-radius:inherit;background:#1d2340d9;color:#fff;font:800 12px/1.2 var(--font);pointer-events:none;animation:dkx .18s ease-out}.dk-x i{display:block;width:26px;height:26px;margin:0 auto 3px;border-radius:50%;background:#FF3B30;font:900 20px/26px var(--font);font-style:normal}.dk-x.off{background:#0006}.dk-x.off i{background:#8a8fa8}@keyframes dkx{from{opacity:0;transform:scale(.8)}}.dk-t:has(>.dk-x)>:not(.dk-x){opacity:.12}.dk-t .dk-x{color:#fff;font:800 12px/1.2 var(--font)}
 .dk-own{padding:6px;margin:0 -6px;border-radius:20px;transition:background .2s}
 .dk-t{position:relative;height:92px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;background:var(--m-s-high,var(--card));border:1.5px solid transparent;color:inherit;font-family:var(--font);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .15s,border-color .15s,box-shadow .15s}
 .dk-t img{width:40px;height:40px;border-radius:11px;pointer-events:none}.dk-t .fr{width:52px;height:52px;margin:-6px 0 -6px;pointer-events:none}
@@ -1015,7 +1013,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .dk-t.lifted{opacity:.35}
 .dk-ghost{position:fixed;z-index:80;pointer-events:none;margin:0;box-shadow:0 14px 30px #0006;border-color:var(--m-primary)}
 .dk-hint{display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;margin:6px 0 2px;font:600 12.5px/1.3 var(--font);color:var(--m-on-sv);text-align:center}.dk-hint.on{color:var(--m-primary)}
-.ec-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ec-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ec.swap{border-color:var(--m-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-primary) 25%,transparent)}
 .ec{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:18px;background:var(--m-s-high,var(--card));border:1.5px solid transparent;content-visibility:auto;contain-intrinsic-size:auto 150px}
 .ec.eq{border-color:var(--m-primary);background:color-mix(in srgb,var(--m-primary) 10%,var(--m-s-high,var(--card)))}.ec.lock{opacity:.55}
 .ec-h{display:flex;align-items:center;gap:8px}.ec-h b{font:700 14px/1.2 var(--font)}.ec .m{flex:1;font:500 12px/1.4 var(--font);color:var(--m-on-sv)}.ec .btn{width:100%;margin:0}
@@ -1145,6 +1143,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #miru.peek .ab{pointer-events:auto;cursor:pointer;width:140px;height:140px;margin:0}
 #miru .ax{margin-top:-28px;width:min(250px,66vw);min-height:66px;box-sizing:border-box;padding:14px 16px 12px;color:#2A1E14;transition:opacity .15s}
 #miru.peek .ax{opacity:0}
+#miru.poke .ab{pointer-events:auto;cursor:pointer}
 #miru .ax.tap{pointer-events:auto;cursor:pointer}
 #miru .ax b{top:-12px;right:14px}
 #miru.l .ax b{right:auto;left:14px}
@@ -1197,6 +1196,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
   background:linear-gradient(100deg,#1A1028,#2A1638);border:1px solid #FFD66B66;box-shadow:0 12px 32px #0007;color:#FFE9A8;font:800 13px/1.3 var(--font)}
 #fever-banner b{display:block;font:900 28px/1 var(--font);letter-spacing:.05em;background:linear-gradient(180deg,#FFF6C8,#FFB000 60%,#FF6B3D);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3px}
 #fever-banner.go{animation:fvBan 1.9s cubic-bezier(.16,1,.3,1) forwards}
+#fever-banner.end{top:50%;width:290px;margin:-60px 0 0 -145px;padding:18px 12px;font-size:15px}#fever-banner.end b{font-size:44px;margin-bottom:6px}
 @keyframes fvBan{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
 #fever-fx.on{opacity:1}
 /* overlays that fade out but stay in the DOM: their looping animations stop while hidden (they cost compositing every frame) */
@@ -1210,7 +1210,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #upsum .us-card{width:min(100%,330px);padding:18px 18px 14px;border-radius:24px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 16px 45px #0005;font:500 13px/1.4 var(--font)}
 #upsum h4{margin:0 0 10px;font:800 16px/1.2 var(--font);text-align:center}#upsum .us-list{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
 #upsum .us-row{display:flex;align-items:center;gap:10px}#upsum .us-row>:first-child{width:30px;height:30px;flex:none;border-radius:8px;overflow:hidden}#upsum .us-row b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}#upsum .us-row span{white-space:nowrap;color:var(--m-on-sv)}#upsum .us-row em{font-style:normal;font-weight:800;color:var(--m-primary)}
-#upsum .us-more{text-align:center;color:var(--m-on-sv)}#upsum .us-pw{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:16px;background:var(--m-primary-c);color:var(--m-on-primary-c)}#upsum .us-pw img{width:26px;height:26px}#upsum .us-pw span{flex:1;font-weight:600}#upsum .us-pw b{font:800 18px/1 var(--font)}#upsum .us-pw i{font-style:normal;font-weight:800;color:#1E9E4A}
+#upsum .us-more{text-align:center;color:var(--m-on-sv)}#upsum .us-pw{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:16px;background:var(--m-primary-c);color:var(--m-on-primary-c)}#upsum .us-pw img{width:26px;height:26px}#upsum .us-pw span{flex:1;font-weight:600}#upsum .us-pw b{font:800 18px/1 var(--font)}#upsum .us-pw i{display:inline-block;font-style:normal;font-weight:800;color:#1E9E4A}#upsum .us-row em{display:inline-block}
 @keyframes usIn{from{opacity:0}to{opacity:1}}
 #sheet .dk-t{position:relative}#sheet .dk-t .dk-dots{position:absolute;left:6px;top:6px;display:flex;gap:3px;pointer-events:none}#sheet .dk-t .dk-dots i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px var(--m-s-low,#fff)}
 #hud-help-action{display:flex;align-items:center;justify-content:center;gap:6px}
@@ -2744,7 +2744,8 @@ const EVENTS = {
       const d = e.d; sstep(d.y, dt, 160, 17);
       if (d.phase === 'ring') {
         d.ringT -= dt; if (d.ringT <= 0) { d.ringT = .62; sfx.ring(); phone('phone.buzz', .6); buzz(160); if (!reduce) shake = 3.2; }
-        if (e.t > 6) this.tap(e, 120, 590);
+        if (e.t > 12) { d.phase = 'missed'; d.endT = e.t; d.y.t = 760; sfx.snap();
+          say($t('call_missed'), 420, 52, '#FFFFFF', '#8A8A8A', 1.2); after(.45, () => say2($t('call_missed_sub'), 480, 20)); }
       } else if (e.t > d.endT + 1.3) endEvent();
     },
     draw(c, y0, t) {
@@ -2782,7 +2783,7 @@ const EVENTS = {
       after(.45, () => say2($t('blocked_sub'), 480, 20));
       if (d.rowId) api('swipe', { id: d.rowId }).then(o => { if (o.ok) { swipes++; play(o, true); after(1.4, () => miruSay('c06', 'spam_block', { gap: 1500 })); } else { applyState(o.state); reconcile(o.state); } });
     },
-    world(e, t) { if (e.d.phase === 'ring') this.draw(ctx, ROW0 + e.d.y.x, t);
+    world(e, t) { if (e.d.phase === 'ring' || e.d.phase === 'missed') this.draw(ctx, ROW0 + e.d.y.x, t);
       else if (e.d.phase === 'talk') { const y0 = ROW0 + e.d.y.x; panel(14, y0, 362, 260, 28, 'rgba(22,14,12,.92)', 'rgba(120,120,120,.6)');
         ctx.fillStyle = '#34C759'; ctx.font = `700 13px ${FB}`; ctx.textAlign = 'center'; ctx.fillText($t('call_talking', Math.max(0, Math.ceil(e.d.endT - e.t))), 195, y0 + 50);
         ctx.fillStyle = '#F6F1EA'; ctx.font = `600 16px ${FB}`; const lines = $t('call_pitch').split('|'); lines.forEach((l, i) => ctx.fillText(l, 195, y0 + 110 + i * 26)); } },
@@ -3825,7 +3826,7 @@ const P$ = (n, short) => shortOf(n, short) + ' P';
 const P$h = (n, short) => `<img class="pi" src="img/bm/currency-p.webp" alt="P">${shortOf(n, short)}`;
 async function loadPanel() { const np = await api('panel'); np.bm = await api('bm'); np.meta = await api('meta'); P = np; applyState(P.state); updateMenuDot(); return P; }  // swap in whole: a sheet may render meanwhile
 function closeAll() {
-  clearMiruSheetHint();
+  clearMiruSheetHint(); endDockHint(null);
   stopCosClips();
   scrimEl.classList.remove('exchange-scrim');
   armSync = false; syncQ = null; shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; updateNoticeCover();
@@ -4022,14 +4023,22 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
     setTimeout(() => { sheetEl.style.transition = sheetEl.style.transform = ''; if (close) closeAll(); }, 420);
   };
   sheetEl.addEventListener('pointerup', up); sheetEl.addEventListener('pointercancel', up);
+  // on a phone the list's own scroll claims an upward push at its end and cancels the pointer: hold the scroll back
+  // for a gesture that started where pushing up closes the sheet (header, handle, list already at its end)
+  sheetEl.addEventListener('touchmove', e => { if (g && (g.on || g.y0 - e.touches[0].clientY > 0)) e.preventDefault(); }, { passive: false });
 })();
 
 let sheetFromShade = false;   // X goes back where the sheet came from: the shade, or straight to the board (dock, next-action, tiles)
 // first use of a dock button: Miru says what the sheet is for, once per install (small card over the bottom edge)
 const DOCK_HINT = { shop: 'g09', up: 'g04', deck: 'g07', inbox: 'd01', menu: 'g10' };
+let dockHintOn = null;   // { kind, pg }: the first-opening line of a dock sheet belongs to that sheet only
+function endDockHint(kind) {   // the sheet closed or another one came up: the line goes with it, not onto the next screen
+  if (dockHintOn && dockHintOn.kind !== kind && miruPg && miruPg === dockHintOn.pg) miruRest();
+  dockHintOn = null;
+}
 function dockHint(kind) {   // every new thing is told by Miru: the first opening of each dock sheet gets one line
   if (!DOCK_HINT[kind] || chal || onbActive() || localStorage.getItem('dockHint:' + kind)) return;
-  if (miruSay(DOCK_HINT[kind], 'dock_' + kind, { force: true, ms: 3800 })) localStorage.setItem('dockHint:' + kind, '1');
+  if (miruSay(DOCK_HINT[kind], 'dock_' + kind, { force: true, ms: 3800 })) { localStorage.setItem('dockHint:' + kind, '1'); dockHintOn = { kind, pg: miruPg }; }
 }
 async function openSheet(kind) {
   if (onbLocked()) return;
@@ -4037,7 +4046,7 @@ async function openSheet(kind) {
   // switching an open sheet to another kind replaces its contents where the finger is: hold taps until the new one is drawn
   const body = $('sheet-b'), swap = sheetEl.classList.contains('open') && sheetKind && sheetKind !== kind;
   if (swap) { body.style.pointerEvents = 'none'; actTrace('sheet', 'swap', sheetKind, kind); }
-  if (sheetKind !== kind) clearMiruSheetHint();
+  if (sheetKind !== kind) { clearMiruSheetHint(); endDockHint(kind); }
   if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;  // fresh order on each opening
   sheetKind = kind;
   try {
@@ -4052,7 +4061,7 @@ async function openSheet(kind) {
   if (kind === 'reset' && !VN_OFF && P?.canReset && !chal && !vnCur && !vnSeen.has('screen:reset_intro') && !localStorage.getItem('miruOff')) setTimeout(() => { if (sheetKind === 'reset' && !vnCur) vnShow({ id: 'screen:reset_intro', key: 'reset_intro' }); }, 380);
 }
 // ---- deck: slots on top, owned apps in a grid. Drag an app onto a slot, or tap one then the other, to swap ----
-let deckSel = null;  // { from: 'slot' | 'own', id }
+let deckSel = null, deckOutOk = true;  // { from: 'slot' | 'own', id }; can the selected deck app come out
 // a lifted tile follows the finger: stop the list from scrolling under it
 document.addEventListener('touchmove', e => { if (document.querySelector('.dk-ghost')) e.preventDefault(); }, { passive: false });
 const appPower = a => a.incomeScore != null ? +a.incomeScore : a.tier * 1e4 + (a.level || 0);
@@ -4064,7 +4073,7 @@ function synGroups(list) {
 function deckTile(a, where, sel, groups = []) {
   const mine = groups.filter(g => g.ids.includes(a.id)), c1 = mine[0] && synCol(mine[0].name), c2 = mine[1] && synCol(mine[1].name);
   const order = mine[0] ? mine[0].ids.indexOf(a.id) : 0;
-  return `<div class="dk-t ${sel ? 'sel' : ''} ${c1 ? 'syn' : ''}" data-dk="${where}" data-id="${a.id}" role="button" tabindex="0" style="${c1 ? `--c:${c1};--d:${(order * .35).toFixed(2)}s` : ''}">${c2 ? `<i class="dk-c2" style="background:${c2}"></i>` : ''}${ico(a.id)}<i class="dk-dots">${a.region && SYN_COL[a.region] ? `<i style="background:${SYN_COL[a.region]}"></i>` : ''}${a.cat && SYN_COL[a.cat] ? `<i style="background:${SYN_COL[a.cat]}"></i>` : ''}</i><b>${a.name}</b>${where === 'own' ? tierCap(a.tier) : `<span>Lv ${a.level}</span>`}</div>`;
+  return `<div class="dk-t ${sel ? 'sel' : ''} ${c1 ? 'syn' : ''}" data-dk="${where}" data-id="${a.id}" role="button" tabindex="0" style="${c1 ? `--c:${c1};--d:${(order * .35).toFixed(2)}s` : ''}">${c2 ? `<i class="dk-c2" style="background:${c2}"></i>` : ''}${ico(a.id)}<i class="dk-dots">${a.region && SYN_COL[a.region] ? `<i style="background:${SYN_COL[a.region]}"></i>` : ''}${a.cat && SYN_COL[a.cat] ? `<i style="background:${SYN_COL[a.cat]}"></i>` : ''}</i><b>${a.name}</b>${where === 'own' ? tierCap(a.tier) : `<span>Lv ${a.level}</span>`}${sel && where === 'slot' ? `<span class="dk-x ${deckOutOk ? '' : 'off'}"><i>−</i>${deckOutOk ? $t('deck_remove') : $t('deck_min_left', P.minSlots)}</span>` : ''}</div>`;
 }
 const synChip = (g, cls = '') => `<span class="dk-chip ${cls}" style="background:${synCol(g.name)}">${g.name} ${g.ids.length} · +${g.pct}%</span>`;
 let deckPowerShown = null, deckPrevGroups = null;
@@ -4075,11 +4084,11 @@ function renderDeck(b, st, apps) {
   const rest = apps.filter(a => a.owned && !a.active).sort((x, y) => appPower(y) - appPower(x));
   const minN = Math.max(2, P.minSlots), groups = synGroups(act);
   if (deckSel && !apps.some(a => a.id === deckSel.id && a.owned && (deckSel.from === 'slot') === !!a.active)) deckSel = null;
-  const selSlot = deckSel?.from === 'slot';
+  const selSlot = deckSel?.from === 'slot'; deckOutOk = act.length > minN;
   b.innerHTML = `<div class="dk-power" id="dk-power"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="dk-pw">${P.deckPowerShort || ''}</b><em id="dk-pwd"></em><i class="dk-flash"></i></div>
     <div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b><span>${$t('deck_min', minN)}</span></div>
-    <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups) : `<div class="dk-t empty" data-dk="empty">${$t('empty')}</div>`).join('')}</div></div>
-    ${selSlot ? `<div class="dk-hint on"><button class="btn tonal sm" data-dk-out ${act.length > minN ? '' : 'disabled'}>${$t('deck_remove')}</button></div>` : ''}
+    <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups) : `<div class="dk-t empty" data-dk="empty">${$t('empty')}</div>`).join('')}</div></div>
+    ${selSlot ? `<div class="dk-hint on">${deckOutOk ? $t('deck_tap_again') : $t('deck_min_reached', minN)}</div>` : ''}
     <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}<span class="cap">${$t('set_of', P.sets)} ×${P.sets > 1 ? '1.22^' + (P.sets - 1) : '1'}</span></div>
     <div class="h3">${$t('owned_apps')} ${rest.length}</div>
     ${rest.length ? `<div class="dk-own ${selSlot ? 'pick' : ''}">${rest.map(a => deckTile(a, 'own', deckSel?.from === 'own' && deckSel.id === a.id)).join('')}</div>` : `<div class="note">${$t('apps_you_buy_in_the')}</div>`}
@@ -4125,7 +4134,7 @@ function renderDeck(b, st, apps) {
   };
   const tap = (kind, id) => {
     if (kind === 'empty') { if (deckSel?.from === 'own') place(deckSel.id, null); return; }
-    if (deckSel && deckSel.id === id) { deckSel = null; renderDeck(b, st, apps); return; }
+    if (deckSel && deckSel.id === id) { if (kind === 'slot' && deckOutOk) return remove(id); deckSel = null; renderDeck(b, st, apps); return; }
     if (kind === 'own' && deckSel?.from === 'slot') return place(id, deckSel.id);
     if (kind === 'slot' && deckSel?.from === 'own') return place(deckSel.id, id);
     deckSel = { from: kind, id }; buzz(6); renderDeck(b, st, apps);
@@ -4171,6 +4180,11 @@ function renderDeck(b, st, apps) {
   const setCards = async ids => { const o = await api('setCards', { cards: ids.join(',') }); afterAct(o, $t('card_slots_full'), 'setCards'); };
   b.querySelectorAll('[data-equip]').forEach(x => x.addEventListener('click', () => setCards([...eq, x.dataset.equip])));
   b.querySelectorAll('[data-unequip]').forEach(x => x.addEventListener('click', () => setCards(eq.filter(id => id !== x.dataset.unequip))));
+  b.querySelectorAll('[data-swapin]').forEach(x => x.addEventListener('click', () => {
+    if (eq.length === 1) { cardSwap = null; return setCards([x.dataset.swapin]); }   // one slot: straight swap
+    cardSwap = x.dataset.swapin; buzz(6); renderSheet(); }));
+  b.querySelectorAll('[data-swapout]').forEach(x => x.addEventListener('click', () => { const inId = cardSwap; cardSwap = null; setCards(eq.map(id => id === x.dataset.swapout ? inId : id)); }));
+  b.querySelectorAll('[data-swapcancel]').forEach(x => x.addEventListener('click', () => { cardSwap = null; renderSheet(); }));
 }
 // deck power after a change: shake while the number rolls (progressing), then a pop, flash and the delta (result)
 function rollPower(from, to) {
@@ -4227,17 +4241,21 @@ function assistHTML(st) {
       <button class="btn skin gold" data-act="buyAssist" data-item="${x.id}" ${x.open && !done && geq(st.wallet, x.price) ? '' : 'disabled'}>${!x.open ? $t('locked', ic('lock')) : done ? $t('done') : P$h(x.price)}</button></div>`;
   }).join('');
 }
+let cardSwap = null;   // an owned card waiting to go in when every card slot is taken: the player picks which one comes out
 function cardsHTML(st) {
   const list = (P.cards || []).filter(c => CARD_T[c.id]); if (!list.length) return '';
   const used = list.filter(c => c.equipped).length, slots = P.eventSlots || 0;
   // S7: an open card slot with nothing in it -> Miru points at the cards below
   const empty = slots > 0 && !used && list.some(c => c.open) ? `<div class="miru-empty"><img src="img/ui/mascot/g01.webp" alt=""><p>${miruLine('deck_card_empty')}</p><small>${$t('deck_card_empty')}</small><button class="btn big skin gold" data-empty-cards>${$t('deck_card_go')}</button></div>` : '';
-  return empty + `<div class="h3">${$t('event_cards_slots', used, slots)}</div><div class="ec-g">` + list.map(c => {
+  if (cardSwap && !list.some(c => c.id === cardSwap && c.owned && !c.equipped)) cardSwap = null;
+  return empty + `<div class="h3">${$t('event_cards_slots', used, slots)}</div>${cardSwap ? `<div class="dk-hint on">${$t('card_swap_pick')}</div>` : ''}<div class="ec-g">` + list.map(c => {
     const btn = !c.open ? `<button class="btn skin off" disabled>Lv ${c.unlockLevel}</button>`
       : !c.owned ? `<button class="btn skin gold" data-act="buyEvent" data-item="${c.id}" ${geq(st.wallet, c.price) ? '' : 'disabled'}>${P$h(c.price)}</button>`
-      : c.equipped ? `<button class="btn tonal" data-unequip="${c.id}">${$t('unequip')}</button>`
-      : `<button class="btn skin gold" data-equip="${c.id}" ${used < slots ? '' : 'disabled'}>${$t('equip')}</button>`;
-    return `<div class="ec ${c.open ? '' : 'lock'} ${c.equipped ? 'eq' : ''}"><div class="ec-h"><span class="cardi">${svg(CARD_ICON[c.id])}</span><b>${cardName(c.id)}</b></div><div class="m">${cardLine(c.id)}</div>${btn}</div>`;
+      : c.equipped ? (cardSwap ? `<button class="btn skin gold" data-swapout="${c.id}">${$t('card_swap_out')}</button>` : `<button class="btn tonal" data-unequip="${c.id}">${$t('unequip')}</button>`)
+      : cardSwap === c.id ? `<button class="btn tonal" data-swapcancel>${$t('card_swap_cancel')}</button>`
+      : used < slots ? `<button class="btn skin gold" data-equip="${c.id}">${$t('equip')}</button>`
+      : `<button class="btn skin gold" data-swapin="${c.id}" ${slots ? '' : 'disabled'}>${$t('card_swap')}</button>`;
+    return `<div class="ec ${c.open ? '' : 'lock'} ${c.equipped ? 'eq' : ''} ${cardSwap === c.id ? 'swap' : ''}"><div class="ec-h"><span class="cardi">${svg(CARD_ICON[c.id])}</span><b>${cardName(c.id)}</b></div><div class="m">${cardLine(c.id)}</div>${btn}</div>`;
   }).sort((x, y) => (y.includes('ec eq') ? 1 : 0) - (x.includes('ec eq') ? 1 : 0)).join('') + '</div>';
 }
 // app collection book: every parody app, owned / seen / silhouette, by tier
@@ -5614,14 +5632,28 @@ function upgradeSummary(before) {
   el.innerHTML = `<div class="us-card"><h4>${$t('upgrade_summary', ups.length)}</h4><div class="us-list">${shown.map(a => `<div class="us-row">${ico(a.id)}<b>${a.name}</b><span>Lv ${before.lv[a.id]} → <em>${a.level}</em></span></div>`).join('')}${more > 0 ? `<div class="us-more">+${more}</div>` : ''}</div>`
     + (gain ? `<div class="us-pw"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="us-pw">${before.pws}</b><i>▲ ${gain}</i></div>` : '') + `</div>`;
   document.body.appendChild(el);
+  // one row at a time (tick, the new level pops), then the deck power drops in with a thud, rolls up and shows its gain
+  const rows = [...el.querySelectorAll('.us-row')], gap = reduce ? 0 : 170, slam = rows.length * gap + (reduce ? 0 : 260);
   const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 260); };
-  el.onclick = close; setTimeout(close, 2600);
-  if (!reduce) el.querySelectorAll('.us-row').forEach((r, i) => r.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 60 * i, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }));
-  const num = el.querySelector('#us-pw');
-  if (num && d > 0) { const a0 = L(before.pw), t0 = performance.now() + (reduce ? 0 : 200), T = reduce ? 1 : 900;
-    const step = t => { const f = clamp((t - t0) / T, 0, 1), e = 1 - Math.pow(1 - f, 3); num.textContent = f < 1 ? fmtL(a0 + d * e) : P.deckPowerShort; if (f < 1) requestAnimationFrame(step); else if (!reduce) num.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 }); };
+  el.onclick = close; setTimeout(close, slam + 2600);
+  if (!reduce) rows.forEach((r, i) => {
+    r.animate([{ opacity: 0, transform: 'translateX(-22px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: gap * i, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+    r.querySelector('em')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7)', offset: .4 }, { transform: 'scale(1)' }], { duration: 300, delay: gap * i + 120 });
+    setTimeout(() => { if (el.isConnected) { sfx.coin(Math.min(i, 8) / 8); buzz(6); } }, gap * i + 120);
+  });
+  const box = el.querySelector('.us-pw'), num = el.querySelector('#us-pw'), up = box?.querySelector('i');
+  if (box && !reduce) {
+    box.animate([{ opacity: 0, transform: 'translateY(-70px) scale(1.7)' }, { opacity: 1, transform: 'translateY(8px) scale(.92)', offset: .6 }, { transform: 'translateY(-3px) scale(1.03)', offset: .8 }, { opacity: 1, transform: 'none' }],
+      { duration: 420, delay: slam, fill: 'backwards', easing: 'cubic-bezier(.5,0,.75,0)' });
+    up?.animate([{ opacity: 0, transform: 'scale(0)' }, { opacity: 0, transform: 'scale(0)', offset: .55 }, { opacity: 1, transform: 'scale(1.6)', offset: .8 }, { opacity: 1, transform: 'scale(1)' }], { duration: 1500, delay: slam, fill: 'backwards' });
+    setTimeout(() => { if (!el.isConnected) return; sfx.land(); sfx.unit(); buzz([30, 20, 70]);
+      el.querySelector('.us-card').animate([{ transform: 'none' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-2px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 280 });
+      box.animate([{ boxShadow: '0 0 0 0 #ffd451cc', filter: 'brightness(1.8)' }, { boxShadow: '0 0 0 18px #ffd45100', filter: 'none' }], { duration: 520, easing: 'ease-out' }); }, slam + 250);
+  }
+  if (num && d > 0) { const a0 = L(before.pw), t0 = performance.now() + (reduce ? 0 : slam + 300), T = reduce ? 1 : 900;
+    const step = t => { const f = clamp((t - t0) / T, 0, 1), e = 1 - Math.pow(1 - f, 3); num.textContent = f < 1 ? fmtL(a0 + d * e) : P.deckPowerShort; if (f < 1) requestAnimationFrame(step); else if (!reduce) num.animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 300 }); };
     requestAnimationFrame(step); }
-  sfx.unit(); buzz([10, 30, 16]);
+  if (reduce) { sfx.unit(); buzz([10, 30, 16]); }
 }
 async function offerDouble(total) {
   if (chal) return;  // the challenge board is a side run: no ad offers on it
@@ -5984,97 +6016,79 @@ function bootProgress() {
 function preloadImg(src) { return new Promise(resolve => { const image = new Image(); image.onload = image.onerror = resolve; image.src = src; }); }
 const LOCK_WIFI = 'M3 9a15 15 0 0118 0M6 13a10 10 0 0112 0m-9 4a5 5 0 016 0m-3 3h.01';
 const LOCK_BATTERY = 'M3 7h16v10H3zM21 10v4M6 10h8v4H6z';
-const LOCK_STICKERS = [
-  ['chat', 'left:4%;top:63%;--r:-8deg', 4, 0],
-  ['mail', 'left:2%;top:74%;--r:6deg', 4.8, -1.3],
-  ['bell', 'right:13%;top:70%;--r:8deg', 4.3, -.6],
-  ['pop', 'right:14%;top:79%;--r:-6deg;width:15%', 5.1, -2.2],
-];
-const LOCK_TILES = [
-  ['left:20%;top:69%;--r:-6deg', '#3a7bff', LOCK_WIFI, 4.8, -1],
-  ['left:21%;top:79%;--r:7deg', '#8a6cff', 'M6 16V11a6 6 0 019-5.2M18 11v5l1.5 2H6M10 21h4M3 3l18 18', 5.7, -2.4],
-  ['left:7%;top:83%;width:10%;--r:-4deg', '#34c759', LOCK_BATTERY, 6.1, -3],
-  ['right:8%;top:62.5%;--r:5deg', '#8a8fa8', 'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1M15.2 12a3.2 3.2 0 11-6.4 0 3.2 3.2 0 016.4 0', 5.2, -.4],
-  ['right:2%;top:69%;width:9.5%;--r:-8deg', '#3a7bff', 'M7 7l10 10-5 4V3l5 4L7 17', 5.9, -1.8],
-  ['right:3%;top:76%;--r:6deg', '#ff8a2a', 'M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z', 5.5, -2.8],
-];
-const LOCK_SLOTS = [[0, 0, -1.2], [26, 4, .8], [52, 3, -.6], [78, 8, .6]];
 const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.webp`;
 const DEFAULT_TITLE_MIRU = 'img/ui/title-loop/l1.webp';
-function titleDecor() {
-  return LOCK_STICKERS.map(([id, pos, period, delay]) =>
-    `<img class="lock-sticker" src="img/title/bubble-${id}.webp" alt="" style="${pos};--float-period:${period}s;animation-delay:${delay}s">`).join('')
-    + LOCK_TILES.map(([pos, color, icon, period, delay]) =>
-      `<div class="lock-tile" style="${pos};background:${color};--float-period:${period}s;animation-delay:${delay}s">${svg(icon)}</div>`).join('');
-}
-// Title loop: Miru on her phone -> alarms pile up (title's own badge, stickers and tiles join) -> at the peak she
-// jumps into the startled pose -> everything fades out in turn. Twice, then she stays on her phone. Code-only motion.
-const TL_SINGLE = [ // [ms, sticker, left%, top%, width%, tilt, flip, badge]
-  [1100, 'buzz', 55, 51, 9, 8, false, 2], [1550, 'bell', 58, 42, 16, -6, false, 5],
-  [2250, 'alarm', 20, 43, 17, -10, false, 14], [2900, 'bolts', 72, 57, 13, 12, false, 31],
-  [3150, 'bell', 26, 55, 15, 6, true, 52], [3330, 'megaphone', 6, 47, 22, -4, false, 74],
-  [3420, 'megaphone', 72, 44, 22, 4, true, 88], [3500, 'alarm', 70, 34, 15, 10, false, 96],
-  [3560, 'shock', 37, 33, 26, 0, false, 0], [3600, 'bolts', 14, 63, 12, -14, false, 0], [3620, 'buzz', 80, 59, 10, -8, false, 0],
-];
-const TL_JOLT = [1300, 2000, 2550, 2750, 3050, 3250, 3400, 3480, 3560]; // title's own stickers and tiles shaking, faster and faster
-const TL_PEAK = 3700, TL_FADE = 5200, TL_LOOP = 7400;
-function mountTitleLoop(scene) {
+// Title loop: Miru on her phone while alerts pile up behind her, faster and faster (the stack squeezes, the badge
+// climbs to 99+, the pile starts to shake) -> POP: the pile bursts apart and she jumps into the startled pose ->
+// quiet, back to her phone. Twice, then a calm trickle. Code-only motion; reduce motion shows a still pile.
+const TL_GAPS = [250, 750, 620, 520, 430, 350, 280, 220, 170, 130, 100, 80, 70, 60, 60, 60]; // ms before each new alert
+const TL_COUNT = [1, 2, 3, 5, 8, 12, 18, 26, 35, 46, 58, 70, 82, 91, 97, 0];                  // badge per alert, 0 = 99+
+const TL_POP_AFTER = 200, TL_BACK = 1500, TL_LOOP = 2100; // after the last alert: pop; pop -> back on phone; pop -> next run
+const PILE_MAX = 8;
+function mountTitleLoop(scene, notes) {
   const l1 = scene.querySelector('img.lock-mascot:not(.l2)'), l2 = scene.querySelector('img.lock-mascot.l2');
-  const layer = scene.querySelector('.lock-noise'), badge = scene.querySelector('.lock-badge'), ui = scene.querySelector('.lock-ui');
-  const props = [...scene.querySelectorAll('.lock-sticker,.lock-tile')];
-  let timers = [], anims = [], runs = 0, dead = false;
+  const badge = scene.querySelector('.lock-badge'), ui = scene.querySelector('.lock-ui'), pile = scene.querySelector('.lock-notes');
+  const flash = scene.querySelector('.lock-pop'), ring = scene.querySelector('.lock-pop-ring');
+  let timers = [], anims = [], runs = 0, dead = false, trickle = 0;
   const at = (ms, f) => timers.push(setTimeout(() => !dead && f(), ms));
   const A = (el, kf, o) => { const a = el.animate(kf, { fill: 'forwards', ...o }); anims.push(a); return a; };
   const bob = 'translateX(-50%)';
+  const setBadge = n => { badge.textContent = n ? $t('title_badge_n', n) : $t('title_notification_badge'); };
   function reset() {
-    timers.forEach(clearTimeout); timers = []; anims.forEach(a => a.cancel()); anims = [];
-    layer.replaceChildren(); badge.textContent = $t('title_notification_badge');
-  }
-  function noise([, id, x, y, w, r, flip, n]) {
-    const el = document.createElement('img');
-    el.src = `img/ui/title-loop/fx-${id}.webp`; el.alt = '';
-    Object.assign(el.style, { left: x + '%', top: y + '%', width: w + '%' });
-    layer.appendChild(el);
-    const f = flip ? ' scaleX(-1)' : '';
-    A(el, [{ opacity: 0, transform: `scale(.2) rotate(0deg)${f}` }, { opacity: 1, transform: `scale(1.2) rotate(${r}deg)${f}`, offset: .6 },
-      { opacity: 1, transform: `scale(1) rotate(${r}deg)${f}` }], { duration: 260, easing: 'cubic-bezier(.2,1.3,.4,1)' });
-    A(el, [{ translate: '0 0' }, { translate: '2% -3%' }, { translate: '-2% 1%' }, { translate: '0 0' }], { delay: 260, duration: 420, iterations: Infinity, fill: 'none' });
-    if (n) { badge.textContent = $t('title_badge_n', n); A(badge, [{ scale: 1 }, { scale: 1.25 }, { scale: 1 }], { duration: 220, fill: 'none' }); }
-  }
-  function jolt(i) {
-    const el = props[i % props.length];
-    A(el, [{ scale: 1, rotate: '0deg' }, { scale: 1.22, rotate: '-10deg' }, { scale: 1.1, rotate: '9deg' }, { scale: 1, rotate: '0deg' }], { duration: 300, fill: 'none' });
+    timers.forEach(clearTimeout); timers = []; anims.forEach(a => a.cancel()); anims = []; clearInterval(trickle);
+    notes.clear(); setBadge(0); badge.style.opacity = '';
   }
   function loop() {
-    runs++;
-    A(l1, [{ opacity: 0, transform: `${bob} translateY(3%)` }, { opacity: 1, transform: bob }], { duration: 600, easing: 'ease-out' });
-    TL_SINGLE.forEach(row => at(row[0], () => noise(row)));
-    TL_JOLT.forEach((ms, i) => at(ms, () => jolt(i)));
-    at(TL_PEAK, () => {
-      badge.textContent = $t('title_notification_badge');
-      A(badge, [{ scale: 1 }, { scale: 1.45 }, { scale: 1 }], { duration: 360, fill: 'none' });
-      props.forEach((el, i) => A(el, [{ scale: 1 }, { scale: 1.3 }, { scale: 1 }], { delay: i * 15, duration: 320, fill: 'none' }));
+    runs++; notes.mode('pile');
+    l2.style.opacity = 0;
+    if (runs === 1) A(l1, [{ opacity: 0, transform: `${bob} translateY(3%)` }, { opacity: 1, transform: bob }], { duration: 600, easing: 'ease-out' });
+    badge.style.opacity = 0;
+    let t = 0;
+    TL_GAPS.forEach((gap, k) => {
+      t += gap;
+      at(t, () => {
+        notes.add();
+        badge.style.opacity = 1; setBadge(TL_COUNT[k]);
+        A(badge, [{ scale: 1 }, { scale: 1.12 + k * .015 }, { scale: 1 }], { duration: 200, fill: 'none' });
+        if (k >= 8) { const s = (k - 7) * .3; A(pile, [{ translate: '0 0' }, { translate: `${-s}% 0` }, { translate: `${s}% 0` }, { translate: '0 0' }], { duration: 110, fill: 'none' }); }
+      });
+    });
+    const pop = t + TL_POP_AFTER;
+    at(t + 40, () => A(pile, [{ scale: '1' }, { scale: '1.08' }], { duration: TL_POP_AFTER - 40, easing: 'ease-in', fill: 'none' }));   // the pile swells, then bursts
+    at(pop, () => {
+      notes.burst();
+      A(badge, [{ scale: 1, opacity: 1 }, { scale: 1.6, opacity: 1, offset: .3 }, { scale: .6, opacity: 0 }], { duration: 420 });
+      A(flash, [{ opacity: .95, transform: 'translate(-50%,-50%) scale(.2)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5)' }], { duration: 480, easing: 'ease-out' });
+      A(ring, [{ opacity: 1, transform: 'translate(-50%,-50%) scale(.3)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.7)' }], { duration: 560, easing: 'cubic-bezier(.2,.7,.3,1)' });
       A(l1, [{ opacity: 1 }, { opacity: 0 }], { duration: 50 });
       A(l2, [{ opacity: 1, transform: `${bob} translateY(0) scale(1.07,.88)` }, { transform: `${bob} translateY(-5%) scale(.96,1.05)`, offset: .45 },
         { transform: `${bob} translateY(.6%) scale(1.01,.99)`, offset: .75 }, { opacity: 1, transform: bob }], { duration: 440, easing: 'ease-out' });
       A(ui, [{ translate: '0 0' }, { translate: '-1.4% .6%' }, { translate: '1.2% -.5%' }, { translate: '-.6% .3%' }, { translate: '0 0' }], { duration: 260, fill: 'none' });
     });
-    at(TL_FADE, () => {
-      const els = [...layer.children];
-      els.forEach((el, i) => A(el, [{ opacity: 1 }, { opacity: 0 }], { delay: i * 70, duration: 360 }));
-      A(l2, [{ opacity: 1 }, { opacity: 0 }], { delay: els.length * 70 + 120, duration: 500 });
+    at(pop + TL_BACK, () => { // straight swap back (a cross-fade ghosts two poses), with a small settle
+      A(l2, [{ opacity: 0 }], { duration: 1 });
+      A(l1, [{ opacity: 1, transform: `${bob} translateY(1.5%) scale(1.02,.97)` }, { opacity: 1, transform: bob }], { duration: 300, easing: 'ease-out' });
     });
-    at(TL_LOOP, () => { reset(); if (runs < 2) loop(); else rest(); });
+    at(pop + TL_LOOP, () => { anims.forEach(a => a.cancel()); anims = []; l1.style.opacity = 1; if (runs < 2) loop(); else rest(); });
   }
-  function rest() { l1.style.opacity = 1; A(l1, [{ opacity: 0 }, { opacity: 1 }], { duration: 600 }); }
-  function start() { reset(); runs = 0; if (lockMotionReduced()) { l1.style.opacity = 1; return; } l1.style.opacity = 0; loop(); }
+  function rest() { // calm: one alert every 3 s, at most four in the list
+    notes.mode('list'); l1.style.opacity = 1; l2.style.opacity = 0; badge.style.opacity = 1;
+    let n = 0;
+    const add = () => { if (document.hidden || lockMotionReduced()) return; notes.add(4); setBadge(Math.min(++n, 99)); };
+    add(); trickle = setInterval(add, 3000);
+  }
+  function start() {
+    reset(); runs = 0;
+    if (lockMotionReduced()) { l1.style.opacity = 1; l2.style.opacity = 0; notes.mode('list'); notes.fill(4); return; }
+    l1.style.opacity = 0; loop();
+  }
   start();
   return () => { dead = true; reset(); };
 }
+// The alert pile behind Miru. Newest on top; the pile squeezes as it grows (4 cards spread out, 8 overlap).
 function mountLockNotes(stack) {
   const ago = [$t('title_note_now'), $t('title_note_minute'), $t('title_note_two'), $t('title_note_five')];
-  const notes = [];
-  let index = 0, removing = 0;
+  let notes = [], index = 0;
   function makeRow() {
     const row = TITLE_NOTES[index++ % TITLE_NOTES.length], copy = row[I18N.lang] || row.en;
     const el = document.createElement('div');
@@ -6084,38 +6098,43 @@ function mountLockNotes(stack) {
     el.querySelector('.lock-note-copy span').textContent = copy.text;
     return el;
   }
-  function place(el, i) {
-    const [top, inset, tilt] = LOCK_SLOTS[i];
-    Object.assign(el.style, { top: top + '%', left: inset + '%', right: (inset * .6) + '%',
-      zIndex: 8 - i, transform: `rotate(${tilt}deg)`, opacity: 1 - i * .04 });
-    el.querySelector('small').textContent = ago[i];
-  }
-  for (const i of LOCK_SLOTS.keys()) {
-    const el = makeRow();
-    notes.push(el); stack.appendChild(el); place(el, i);
-  }
-  const timer = setInterval(() => {
-    if (lockMotionReduced() || document.hidden) return;
-    const next = makeRow(), old = notes.pop();
-    notes.unshift(next); stack.insertBefore(next, notes[1]);
-    const width = stack.clientWidth, height = stack.clientHeight, duration = 550;
+  // 'pile' (the title loop): one card in front, the older ones stacked behind it, each a little smaller and lower,
+  // so the pile visibly thickens; 'list' (calm rest, reduce motion): the usual spaced-out lock-screen list
+  let mode = 'list';
+  function layout() {
     notes.forEach((el, i) => {
-      place(el, i);
-      const [y, x, tilt] = LOCK_SLOTS[i], end = { transform: `rotate(${tilt}deg)`, opacity: 1 - i * .04 };
-      if (!i) el.animate([{ transform: `translateY(-60%) scale(.92) rotate(${tilt}deg)`, opacity: 0 }, end],
-        { duration, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
-      else {
-        const [oldY, oldX, oldTilt] = LOCK_SLOTS[i - 1];
-        el.animate([{ transform: `translate(${(oldX - x) * width / 100}px,${(oldY - y) * height / 100}px) rotate(${oldTilt}deg)`,
-          opacity: 1 - (i - 1) * .04 }, end], { duration, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
-      }
+      const pile = mode === 'pile';
+      Object.assign(el.style, pile
+        ? { top: (Math.min(i, 7) * 17) + '%', left: '0%', right: '0%', zIndex: 20 - i, transform: `scale(${1 - Math.min(i, 7) * .03})`, opacity: i > 7 ? 0 : 1 - i * .07 }
+        : { top: (i * 26) + '%', left: [0, 4, 3, 8][i] + '%', right: ([0, 4, 3, 8][i] * .6) + '%', zIndex: 20 - i, transform: `rotate(${[-1.2, .8, -.6, .6][i]}deg)`, opacity: 1 - i * .04 });
+      el.querySelector('small').textContent = ago[Math.min(i, 3)];
     });
-    old.classList.add('leaving');
-    const leaving = old.animate([{ opacity: .88 }, { opacity: 0, transform: 'translateY(16%) rotate(.6deg)' }], { duration: 450, fill: 'forwards' });
-    leaving.onfinish = () => old.remove();
-    removing = setTimeout(() => old.remove(), 600);
-  }, 3000);
-  return () => { clearInterval(timer); clearTimeout(removing); };
+  }
+  function drop(el) { notes = notes.filter(x => x !== el); el.classList.add('leaving');
+    el.animate(mode === 'pile' ? [{ opacity: 0 }] : [{ opacity: .88 }, { opacity: 0, transform: 'translateY(16%)' }], { duration: mode === 'pile' ? 1 : 300, fill: 'forwards' }).onfinish = () => el.remove(); }
+  function add(max = PILE_MAX) {
+    const el = makeRow();
+    notes.unshift(el); stack.insertBefore(el, stack.firstChild);
+    while (notes.length > max) drop(notes[notes.length - 1]);
+    layout();
+    if (lockMotionReduced()) return;
+    el.animate([{ translate: '0 -80%', scale: 1.06, opacity: 0 }, { translate: '0 4%', scale: 1, opacity: 1, offset: .7 }, { translate: '0 0', scale: 1, opacity: 1 }],
+      { duration: 260, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    if (mode === 'pile') stack.animate([{ scale: '1 1' }, { scale: '1.01 .97', offset: .75 }, { scale: '1 1' }], { duration: 260 });
+  }
+  function burst() {   // the front card pops toward the viewer, the rest fan out up and to the sides
+    const w = stack.clientWidth, h = stack.clientHeight, gone = notes; notes = [];
+    gone.forEach((el, i) => {
+      el.classList.add('leaving');
+      const side = i % 2 ? 1 : -1, k = Math.min(i, 5);
+      const kf = i === 0 ? [{ scale: 1, opacity: 1 }, { scale: 1.25, opacity: 0 }]
+        : [{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: `${side * w * (.45 + k * .08)}px ${-h * (.1 + k * .07)}px`, rotate: side * (14 + k * 6) + 'deg', opacity: 0 }];
+      el.animate(kf, { duration: i === 0 ? 260 : 420, delay: i * 12, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'forwards' }).onfinish = () => el.remove();
+    });
+  }
+  function clear() { notes.forEach(el => el.remove()); notes = []; stack.querySelectorAll('.lock-note').forEach(el => el.remove()); }
+  function fill(n) { clear(); for (let i = 0; i < n; i++) { const el = makeRow(); notes.push(el); stack.appendChild(el); } layout(); }
+  return { add, burst, clear, fill, stop: clear, mode: m => { mode = m; layout(); } };
 }
 const lockMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 function lockMotionReduced() {
@@ -6184,15 +6203,14 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
         <span class="lock-twinkle" style="left:46%;bottom:-8%;animation-delay:1.8s;width:1.1em;height:1.1em"></span></div>
       <div class="lock-date">${date}</div>
       <div class="lock-notes"><div class="lock-badge">${$t('title_notification_badge')}</div></div>
-      <div class="lock-halo"></div>
-      <img class="lock-mascot" alt=""><img class="lock-mascot l2" src="img/ui/title-loop/l2.webp" alt="" aria-hidden="true"><div class="lock-noise"></div>
-      ${titleDecor()}
+      <div class="lock-halo"></div><div class="lock-pop"></div><div class="lock-pop-ring"></div>
+      <img class="lock-mascot" alt=""><img class="lock-mascot l2" src="img/ui/title-loop/l2.webp" alt="" aria-hidden="true">
       <button id="${preview ? 'look-slide' : 'boot-go'}" class="lock-slide" ${preview ? 'disabled' : ''}>
         <span class="lock-knob" aria-hidden="true">${svg('M5 12h14m-6-6 6 6-6 6')}</span>${$t('title_slide_start')}</button><div class="lock-home"></div>
     </div>${preview ? '' : '<div class="lock-entry"><div id="boot-acct" class="lock-acct"></div><div id="boot-foot" class="lock-foot"></div></div>'}</div>`;
   const scene = host.firstElementChild, bg = scene.querySelector('.lock-bg'), image = bg.firstElementChild;
   const mascot = scene.querySelector('img.lock-mascot'), defaultCanvas = scene.querySelector('.lock-ambient');
-  const stopNotes = mountLockNotes(scene.querySelector('.lock-notes'));
+  const notes = mountLockNotes(scene.querySelector('.lock-notes'));
   const sparkles = mountLockSparkles(defaultCanvas);
   const fxCanvas = lockFx?.cv || document.createElement('canvas');
   fxCanvas.className = 'lock-fx lock-cosmetic-fx';
@@ -6233,7 +6251,7 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
   const density = titleLow() ? .5 : 1;
   if (lockFx.density !== density) lockFx.setDensity(density);
   setLook(background, outfit);
-  const stopLoop = mountTitleLoop(scene);
+  const stopLoop = mountTitleLoop(scene, notes);
   const observer = new ResizeObserver(resize);
   observer.observe(scene);
   lockMotionQuery.addEventListener('change', refreshMotion);
@@ -6265,8 +6283,8 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
     observer.disconnect();
     lockMotionQuery.removeEventListener('change', refreshMotion);
     document.removeEventListener('visibilitychange', refreshMotion);
-    stopNotes();
     stopLoop();
+    notes.stop();
     sparkles.stop();
     lockFx.setScene(null);
     fxCanvas.remove();
@@ -6277,7 +6295,7 @@ async function bootTitle() {
   if (BOOTQ.has('notitle')) { box.hidden = true; box.replaceChildren(); return; }
   const artwork = [outfitUrl(LOADOUT.miru_outfit, 'title') || DEFAULT_TITLE_MIRU, lockLogoUrl()];
   if (Object.prototype.hasOwnProperty.call(TITLE_SKINS.effects, LOADOUT.title_bg)) artwork.push(titleBgUrl(LOADOUT.title_bg));
-  artwork.push(...LOCK_STICKERS.map(([id]) => `img/title/bubble-${id}.webp`));
+  artwork.push('img/ui/title-loop/l2.webp');
   await Promise.race([Promise.all(artwork.map(preloadImg)), new Promise(resolve => setTimeout(resolve, 2200))]);
   BGM.start('title');
   box.classList.add('title');
@@ -6580,11 +6598,14 @@ function chalResultShow(el, o, best) {
     requestAnimationFrame(step); }
   if (stamp && best) { stamp.style.opacity = 0; setTimeout(() => { stamp.style.opacity = 1; stamp.animate([{ transform: 'scale(3) rotate(-18deg)', opacity: 0 }, { transform: 'scale(.9) rotate(-6deg)', opacity: 1, offset: .6 }, { transform: 'scale(1) rotate(-6deg)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' }); sfx.stamp(); buzz([50, 30, 90]); fanfare(1); }, 1650); }
 }
-function chalCount(n) {
+function chalCount(n, fever = false) {
   let el = $('chal-count'); if (!el) { el = document.createElement('div'); el.id = 'chal-count'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
-  el.innerHTML = `<b>${n}</b>`; setTimeout(() => { sfx.stamp(); buzz(n === 1 ? [40, 30, 80] : 24); if (!reduce) shake = Math.max(shake, 1 + (6 - n) * .5); }, 280);
+  el.innerHTML = `<b>${n}</b>`; el.classList.toggle('fv', fever); setTimeout(() => { sfx.stamp(); buzz(n === 1 ? [40, 30, 80] : 24); if (!reduce) shake = Math.max(shake, 1 + (6 - n) * .5); }, 280);
   // see-through and bigger than the screen, it shrinks onto the centre and slams; the board stays playable under it
-  el.firstChild.animate(reduce ? [{ opacity: .45 }, { opacity: .45, offset: .7 }, { opacity: 0 }] : [{ transform: 'scale(4.5)', opacity: 0 }, { transform: 'scale(.9)', opacity: .5, offset: .3 }, { transform: 'scale(1)', opacity: .42, offset: .5 }, { transform: 'scale(.97)', opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+  // fever's last seconds: no dark outline and a small start, so the big number never shades the board
+  el.firstChild.animate(reduce ? [{ opacity: .5 }, { opacity: .5, offset: .7 }, { opacity: 0 }]
+    : fever ? [{ transform: 'scale(1.6)', opacity: 0 }, { transform: 'scale(.92)', opacity: .62, offset: .25 }, { transform: 'scale(1)', opacity: .55, offset: .75 }, { transform: 'scale(.96)', opacity: 0 }]
+    : [{ transform: 'scale(4.5)', opacity: 0 }, { transform: 'scale(.9)', opacity: .5, offset: .3 }, { transform: 'scale(1)', opacity: .42, offset: .5 }, { transform: 'scale(.97)', opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
   if (n === 1) setTimeout(() => el.remove(), 1000);
 }
 function challengeConversion(o) {
@@ -6689,7 +6710,7 @@ function feverTick() {
   if (!started || !S?.fever) return;
   const left = feverLeft(), live = left > 0, fx = $('fever-fx');
   fx.classList.toggle('on', live); fx.classList.toggle('ending', live && left < 3000);
-  if (live && left < 3000) { const sec = Math.ceil(left / 1000); if (sec !== fvLastSec) { fvLastSec = sec; say2(String(sec), 150, 34); sfx.snap(); buzz(8); } }
+  if (live && left < 3000) { const sec = Math.ceil(left / 1000); if (sec !== fvLastSec) { fvLastSec = sec; chalCount(sec, true); } }
   if (fvLocalOn && !live) feverOver();
   if (live) { if (!fvLocalOn) fvLastSec = -1; } fvLocalOn = live;
 }
@@ -7489,6 +7510,7 @@ function miruSay(sticker, key, opt = {}) {
   if (opt.act) $('miru-act').innerHTML = opt.act.html;
   miruActRun = opt.act?.run || null;
   miruPg = { pages: miruPages(text), i: 0, act: !!opt.act, poke: !!opt.poke, ms: opt.ms || 2600 };
+  el.classList.toggle('poke', !!opt.poke);
   el.querySelector('.ax').classList.toggle('tap', miruPg.pages.length > 1 || !!opt.act);
   // entrance in two beats: she peeks round the wall (a11; the wall is on her left, so mirrored on the right edge),
   // then pops out with a squash-and-stretch as the real sticker and starts talking. Already on screen: just talk.
@@ -7506,7 +7528,7 @@ let miruEnterT = 0, miruActRun = null;
 let miruShownKey = '', miruOfferAt = 0;
 function miruRest() {
   if (miruNext && miruShownKey !== miruOfferedKey && !boardBusy && !busy && !sheetKind) { miruShownKey = miruOfferedKey; if (miruOffer(true)) return; }
-  clearTimeout(miruEnterT); clearInterval(miruTyping); miruTyping = 0; miruPg = null; $('miru').querySelector('.ax').classList.remove('more', 'tap');
+  clearTimeout(miruEnterT); clearInterval(miruTyping); miruTyping = 0; miruPg = null; $('miru').querySelector('.ax').classList.remove('more', 'tap'); $('miru').classList.remove('poke');
   if (miruState !== 'off') miruMove('off');   // she leaves when done; the wall peek is now only her way in (miruSay)
 }
 function miruOffer(force) {   // say the next best action with a one-tap button
@@ -7972,7 +7994,7 @@ function nextAction() {
   if (!S) return null;
   const rewards = inboxCount();
   if (rewards > 0) return { kind: 'claim', text: rewards === 1 ? $t('cta_claim_one') : $t('cta_claim_n', rewards), icon: 'gift' };
-  const na = (S.nextActions || [])[0], name = id => (P?.apps || []).find(a => a.id === id)?.name || I18N.apps?.[id] || id;
+  const na = (S.nextActions || [])[0], name = id => { const n = appName(id); if (n === id && !panelNameFetch) { panelNameFetch = true; loadPanel().then(updateDock).catch(() => {}).finally(() => { panelNameFetch = false; }); } return n === id ? $t('this_app') : n; };
   const gain = na && na.gainPct > 0 ? ` +${na.gainPct >= 10 ? Math.round(na.gainPct) : na.gainPct.toFixed(1)}%` : '';
   if (na) {   // the core ranks what P can buy by income gained per P spent; free actions (fever, reset, claim) come first
     if (na.kind === 'fever') return { kind: 'fever', text: $t('cta_fever'), icon: 'bolt' };
@@ -7994,7 +8016,7 @@ function nextAction() {
   if (P.canReset && S.prestigeRhythm?.resetSuggested) return { kind: 'reset', text: $t('cta_reset'), icon: 'reset' };
   return null;
 }
-let ctaKey = '', miruOfferedKey = '';
+let ctaKey = '', miruOfferedKey = '', panelNameFetch = false;
 function placeNextButton() {
   const topOfRows = canvasRect(CX0, ROW0, CW, CH).top;
   const belowTiles = canvasRect(0, TILEY + 29, W, 1).bottom;
@@ -8082,10 +8104,11 @@ nextButton.addEventListener('click', async e => {
   if (k !== 'up' && k !== 'buy' && k !== 'fever') ctTap('opened');
   if (k === 'fever') { CT.lastOk = null; await startFever(); return ctTap(CT.lastOk === false ? 'rejected' : 'ok'); }
   if (k === 'up' || k === 'buy') {   // one tap upgrades or buys right here (same handler as the sheet buttons, so pops and cards match)
-    b.dataset.act = k === 'up' ? 'upgradeN' : 'buy'; b.dataset.id = b.dataset.app; b.dataset.n = b.dataset.upn || '1';
+    const doneId = b.dataset.app;
+    b.dataset.act = k === 'up' ? 'upgradeN' : 'buy'; b.dataset.id = doneId; b.dataset.n = b.dataset.upn || '1';
     CT.lastOk = null; await sheetAct(b); ctTap(CT.lastOk ? 'ok' : 'rejected'); delete b.dataset.act; ctaKey = ''; updateDock();
     // this button is pressed from Miru's talk box (it is hidden itself), so she says how it went
-    const app = (P?.apps || []).find(x => x.id === b.dataset.app);
+    const app = (P?.apps || []).find(x => x.id === doneId);
     if (CT.lastOk && app) miruSay(k === 'up' ? 'g04' : 'd11', '', { force: true, ms: 2600, line: k === 'up' ? $t('miru_done_up', app.name) : $t('miru_done_buy', app.name) });
     return; }
   armScrim();

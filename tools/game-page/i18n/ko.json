@@ -1630,5 +1630,14 @@
  "sp_offer_later": "나중에",
  "sp_err_done": "동기화가 이미 끝났어요. 지금 상태를 다시 불러왔어요.",
  "sp_err_none": "응답을 받지 못했어요. 동기화되지 않았으니 다시 확인해 주세요.",
- "sp_err_unknown": "결과를 확인하지 못했어요. 잠시 뒤 동기화 화면에서 GB와 동기화 횟수를 확인해 주세요."
+ "sp_err_unknown": "결과를 확인하지 못했어요. 잠시 뒤 동기화 화면에서 GB와 동기화 횟수를 확인해 주세요.",
+ "this_app": "이 앱",
+ "call_missed": "부재중",
+ "call_missed_sub": "스팸 전화는 판에 남아 있어요",
+ "card_swap": "교체",
+ "card_swap_pick": "뺄 카드를 고르세요",
+ "card_swap_out": "이 카드와 교체",
+ "card_swap_cancel": "취소",
+ "deck_tap_again": "한 번 더 누르면 빼요",
+ "deck_min_left": "최소 {0}개"
 }
