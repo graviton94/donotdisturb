@@ -1162,8 +1162,9 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .miru-empty .btn.gold{background:linear-gradient(180deg,#FFDB5C,#FFB000);color:#3A2200;box-shadow:0 2px 0 #C98400,0 6px 18px rgba(255,170,0,.38)}
 /* spotlight: the real component's box plus a margin stays bright, the rest dims a little; a finger taps it */
 #spot{position:fixed;inset:0;z-index:var(--z-guide);pointer-events:none;opacity:0;transition:opacity .25s}#spot.on{opacity:1}
-#spot .sh{position:absolute;border-radius:18px;box-shadow:0 0 0 9999px rgba(6,8,16,.42),0 0 0 2.5px #FFD66B,0 0 22px 6px #FFD66B88;animation:spotP 1.2s ease-in-out infinite}
-@keyframes spotP{50%{box-shadow:0 0 0 9999px rgba(6,8,16,.42),0 0 0 3.5px #FFE9A8,0 0 34px 10px #FFD66BAA}}
+#spot .sh{position:absolute;border-radius:18px;box-shadow:0 0 0 9999px rgba(6,8,16,.42),0 0 0 2.5px #FFD66B,0 0 22px 6px #FFD66B88}
+#spot .sh::after{content:'';position:absolute;inset:-2px;border-radius:20px;box-shadow:0 0 0 1.5px #FFE9A8,0 0 34px 10px #FFD66BAA;opacity:0;animation:spotP 1.2s ease-in-out infinite;will-change:opacity}
+@keyframes spotP{50%{opacity:1}}
 #spot .sf{position:absolute;width:50px;height:50px;margin:-4px 0 0 -18px;filter:drop-shadow(0 6px 10px #0007);animation:spotTap 1s ease-in-out infinite}
 #spot .sr{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2.5px solid #FFE9A8;animation:spotRip 1s ease-out infinite}
 @keyframes spotTap{0%,100%{translate:6px 10px}45%{translate:0 0}55%{translate:0 0}}
@@ -1195,7 +1196,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .aq-pro{position:absolute;right:4px;bottom:8px}.aq-cardi{transform:scale(2);margin:20px}.aq-big{font-size:46px;line-height:1}
 @keyframes aqRays{to{transform:rotate(360deg)}}@keyframes aqDrop{from{opacity:0;transform:translateY(-40px) scale(.5)}to{opacity:1;transform:none}}
 .reduce .aq-icon::before,.reduce .aq-icon img{animation:none}
-#fever-fx{position:fixed;inset:0;z-index:var(--z-board-fx);pointer-events:none;opacity:0;transition:opacity .5s;box-shadow:inset 0 0 0 2px #FF8A3D88,inset 0 0 40px 4px #FF3D2D33;animation:feverGlow .5s linear infinite}
+#fever-fx{position:fixed;inset:0;z-index:var(--z-board-fx);pointer-events:none;opacity:0;transition:opacity .5s;}#fever-fx::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px #FF9A7Aaa,inset 0 0 52px 6px #FF3D2D4d;opacity:.55;animation:feverGlow .5s linear infinite;will-change:opacity}
 #fever-banner{position:fixed;left:50%;top:calc(var(--inset-top,0px) + 150px);z-index:70;width:230px;margin-left:-115px;padding:12px 10px;border-radius:18px;text-align:center;pointer-events:none;opacity:0;
   background:linear-gradient(100deg,#1A1028,#2A1638);border:1px solid #FFD66B66;box-shadow:0 12px 32px #0007;color:#FFE9A8;font:800 13px/1.3 var(--font)}
 #fever-banner b{display:block;font:900 28px/1 var(--font);letter-spacing:.05em;background:linear-gradient(180deg,#FFF6C8,#FFB000 60%,#FF6B3D);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3px}
@@ -1204,9 +1205,9 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 @keyframes fvBan{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
 #fever-fx.on{opacity:1}
 /* overlays that fade out but stay in the DOM: their looping animations stop while hidden (they cost compositing every frame) */
-#spot:not(.on) *,#bestpop:not(.on) *,#bestpop:not(.on) *::before,#bestpop:not(.on) *::after,#evbar:not(.on)::after,#fever-fx:not(.on){animation:none}#fever-fx.ending{animation-duration:.25s}.reduce #fever-fx{animation:none}
+#spot:not(.on) *,#spot:not(.on) .sh::after,#bestpop:not(.on) *,#bestpop:not(.on) *::before,#bestpop:not(.on) *::after,#evbar:not(.on)::after,#fever-fx:not(.on)::before{animation:none}#fever-fx.ending::before{animation-duration:.25s}.reduce #fever-fx::before{animation:none}
 #fever-banner.end{background:linear-gradient(100deg,#141A28,#1E2638);border-color:#8FB4FF66;color:#C9D8FF}#fever-banner.end b{background:linear-gradient(180deg,#FFFFFF,#9FB8FF 60%,#5A78D8);-webkit-background-clip:text;background-clip:text}
-@keyframes feverGlow{0%,70%,100%{box-shadow:inset 0 0 0 2px #FF8A3D66,inset 0 0 36px 2px #FF3D2D26}14%{box-shadow:inset 0 0 0 2px #FF9A7Aaa,inset 0 0 52px 6px #FF3D2D4d}40%{box-shadow:inset 0 0 0 2px #FF8A6Aa0,inset 0 0 46px 4px #FF3D2D40}}
+@keyframes feverGlow{0%,70%,100%{opacity:.55}14%{opacity:1}40%{opacity:.85}}
 .en-fever{color:#FF6B3D;font-weight:800}.hh-bar.fever i{background:linear-gradient(90deg,#FFB000,#FF6B3D)}
 .hud-help-card .mbtn.tonal{margin-top:8px}
 .hud-help-card.be{width:min(340px,92vw);padding-top:16px}.be-list button img{width:26px;height:26px;border-radius:7px;flex:none}.be-list button small{display:block;font:600 12px/1.3 var(--font);color:#6B5A48}.be-goal-x{display:block;margin:4px 0 0 auto;padding:6px 4px;border:0;background:none;color:var(--m-on-sv);font:600 12px var(--font);text-decoration:underline}.hud-help-card.be h3{margin:0}.be-top{display:flex;align-items:center;gap:6px;margin:0 26px 10px -4px}.be-top img{width:128px;height:128px;object-fit:contain;flex:none;margin:-14px -10px -14px -12px;filter:drop-shadow(0 3px 4px #0003)}.be-say{position:relative;flex:1;min-height:100px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:10px 12px;border-radius:16px;border:2.5px solid #2A1E14;background:#FFFDF8;color:#2A1E14;font:800 14.5px/1.4 var(--font);text-align:left;box-shadow:0 3px 0 #2A1E1426}.be-say b{display:block;font:800 11px/1.2 var(--font);color:#3A7BFF;margin-bottom:2px}.be-bat{padding:12px 14px;border-radius:16px;background:var(--m-s-low);box-shadow:inset 0 0 0 1px var(--g-line);text-align:left}.be-cells{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:10px}.be-cells i{height:16px;border-radius:4px;background:#8A84A033;box-shadow:inset 0 0 0 1.5px #8A84A055;position:relative;overflow:hidden}.be-cells i[style]::after{content:"";position:absolute;inset:0;width:calc(var(--p,0) * 100%);background:linear-gradient(#7BE38F,#34C759);animation:beglow 1.4s ease-in-out infinite}@keyframes beglow{50%{filter:brightness(1.25)}}.be-row{display:flex;justify-content:space-between;align-items:baseline;font:600 13px/1.6 var(--font);color:var(--m-on-sv)}.be-row b{font:800 14px var(--font);color:var(--m-on-surface);font-variant-numeric:tabular-nums}.be-remind{display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border-radius:10px;background:#34C7591f;color:#1E8E3E;font:700 12.5px var(--font)}.be-remind svg{width:15px;height:15px}.be-sec{margin:14px 2px 6px;font:800 12px var(--font);color:var(--m-on-sv);text-align:left}.be-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.be-list button{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border:2px solid #2A1E14;border-radius:14px;background:#FFFDF8;color:#2A1E14;font:800 14px var(--font);box-shadow:0 3px 0 #2A1E14;cursor:pointer;text-align:left}.be-list button:active{transform:translateY(2px);box-shadow:0 1px 0 #2A1E14}.be-list svg{width:20px;height:20px;color:#FF9A1F;flex:none}.be-list span{flex:1}.be-list i{font-style:normal;font-size:20px;color:#8F84A3}.hh-en{display:inline-flex;align-items:center;gap:6px}.hh-sub{font:600 13px/1 var(--font);color:var(--m-on-sv);margin-top:4px}.miru-battery-art{display:block;width:72px;height:auto;margin:0 auto 4px}.hh-count{font:900 40px/1.1 var(--font);font-variant-numeric:tabular-nums;margin:4px 0 6px}
@@ -1388,10 +1389,10 @@ const BKIMG = Object.assign(new Image(), { src: 'img/bm/currency-backup.webp' })
 const GLOVE = Object.assign(new Image(), { src: 'img/hand-swipe.png' });
 const colOf = d => d.kind === 'Spam' || d.kind === 'Call' ? '#FF3B30' : d.kind === 'Wild' ? '#9B5CFF' : d.kind === 'Event' ? '#EFA03F' : d.kind === 'Alert' ? '#8E8E93' : (COLORS[d.app] || '#EFA03F');
 let dpr = 1, sdpr = 1;   // sdpr: the board/effects layer renders a little below the text layer (fewer pixels to push every frame)
-let fxLow = false;   // set once on a slow phone (see adaptQuality): heavy light layers are skipped; the resolution never changes
+let fxLow = false;   // set once on a slow phone (see adaptQuality): heavy light layers and the GL pass are skipped, the board layer renders at 1x
 // the resolution is fixed for the session; canvases are only resized when the numbers really change (a resize clears them)
 const sizeTo = (c, w, h) => { if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; };
-const fit = () => { const d = window.devicePixelRatio || 1; dpr = Math.min(2, d); sdpr = gl ? Math.min(1.5, d) : dpr;
+const fit = () => { const d = window.devicePixelRatio || 1; dpr = Math.min(2, d); sdpr = fxLow ? 1 : gl ? Math.min(1.5, d) : dpr;
   const w = Math.round(W * sdpr), h = Math.round(H * sdpr);
   sizeTo(cv, w, h); sizeTo(scene, w, h); sizeTo(ui, Math.round(W * dpr), Math.round(H * dpr)); if (gl) gl.viewport(0, 0, cv.width, cv.height); };
 // short screens (16:9 and wider): the board keeps its proportions, centred with thin side margins, instead of squashing
@@ -1657,7 +1658,7 @@ function present(t) {
   if (!gl) { out2d.setTransform(1, 0, 0, 1, 0, 0); out2d.drawImage(scene, 0, 0); out2d.drawImage(ui, 0, 0); return; }
   // the full-screen GL pass (scene upload + distortion shader) is the costliest thing on a phone: only the big moments switch
   // it on. The small ripple of every burst/settle and the faint chroma tail are not worth a whole frame of GPU work.
-  const idle = !rips.some(r => r.amp >= .03) && !crack && heat < .3 && chroma < .004 && !bandAmp && !fx.glitch && !fx.crt && fx.alarm < .005
+  const idle = fxLow || !rips.some(r => r.amp >= .03) && !crack && heat < .3 && chroma < .004 && !bandAmp && !fx.glitch && !fx.crt && fx.alarm < .005
     && Math.abs(fx.sat - 1) < .01 && Math.abs(fx.bright - 1) < .01 && fx.tint[3] < .005 && noiT < .01;
   if (idle !== !glShown) { glShown = !idle; scene.style.visibility = idle ? 'visible' : 'hidden'; cv.style.opacity = idle ? '0' : ''; }
   if (idle) { if (uiEl.style.opacity !== '1') uiEl.style.opacity = '1'; return; }
@@ -3536,7 +3537,11 @@ function frame(now) {
   tickGame(dt);
   // a menu over the board (shade or sheet, settled): keep the game running but stop painting the hidden board,
   // so the blurred glass above it stops being re-blurred every frame
-  const covered = cosTry || shadeEl && (shadeEl.classList.contains('open') || sheetEl.classList.contains('open')) && !shadeEl.style.transition;
+  // the same for anything that hides the board or blurs it: the title, a talk scene (not the onboarding one with a hole
+  // onto the board), the level-up screen, the upgrade result and the popups. Repainting under a blur re-blurs the whole
+  // screen every frame, which is what made the menus and popups themselves stutter
+  const covered = cosTry || !started || (vnCur && !vnCur.onboarding) || !$('l3').hidden || !!$('upsum') || uiModalOpen()
+    || shadeEl && (shadeEl.classList.contains('open') || sheetEl.classList.contains('open')) && !shadeEl.style.transition;
   // nothing moving for a while (an idle game left open): paint at ~20 fps to save battery; the game itself keeps full rate
   if (parts.length || pops.length || tokens.length || timeline.length || lights.length || shards.length || pfxLive.length || ev || busy || plate.phase !== 'idle' || wallet.t < 1 || drag.r || pointer || shake > 0 || flash > 0
     || board.some(r => r.fly || r.a < 1 || Math.abs(r.y.x - r.y.t) > .5 || Math.abs(r.q.x) > .01 || Math.abs(r.sc.x - 1) > .01)) lastActive = now;
@@ -3555,7 +3560,7 @@ function adaptQuality(now, covered) {
   if (now - qT0 < 2000) return;
   const fps = qN * 1000 / (now - qT0); qT0 = now; qN = 0;
   qSlow = fps < 45 ? qSlow + 1 : 0;
-  if (qSlow >= 2) fxLow = true;
+  if (qSlow >= 2) { fxLow = true; fit(); }   // and the board layer drops to 1x (text layer stays sharp), see fit()
 }
 requestAnimationFrame(frame);
 
@@ -8175,7 +8180,7 @@ nextButton.addEventListener('click', async e => {
   if (k === 'sheet') return openSheet(b.dataset.sheet);
   if (k === 'reset') return openSheet('reset');
 });
-setInterval(() => { if (started && !chal && !boardBusy && !sheetKind && !shadeEl.classList.contains('open') && document.visibilityState === 'visible') loadPanel().then(updateDock).catch(() => {}); }, 4000);
+setInterval(() => { if (started && !chal && !boardBusy && !sheetKind && !shadeEl.classList.contains('open') && document.visibilityState === 'visible' && performance.now() - lastActive > 1500 && !uiModalOpen()) loadPanel().then(updateDock).catch(() => {}); }, 4000);
 function updateStageHud() {
   if (!started || !S) return;
   updateEnergyChip();
