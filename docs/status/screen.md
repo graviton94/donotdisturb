@@ -1,5 +1,12 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 2026-12-11 — 영어 점검 · 안 쓰는 그림 정리 · 테스트 서버 새 엔진 · 테스트 APK
+- 영어: 백업 상점 Fever·SpamFilter·EnergyCap, 클라우드 QuietHours·Recharge 이름이 한글로 나와 core-en.json에 추가. Battery·DeepOverload 영어 설명이 옛날 내용이라 고침. 패스 시트 긴 각주는 잘리지 않고 줄바꿈(foot: 70자 넘으면 wrap). 메뉴 타일 "Achievements · Titles" → "Achievements".
+- 남은 영어 잘림: 도전 앱 이름·도감 "Voice Recor…"(작은 칸의 말줄임, 한글도 같음) — 그대로.
+- 타이틀 fx-* 6장 삭제(타이틀 v3에서 안 씀). 발주 보드 L3 "안 씀".
+- 테스트 서버: 저장소 core를 core/ 단독 gradle installDist로 빌드해 씀(루트 빌드는 dl.google.com 막힘). 테스트마다 준비 단계(api/new?seed=…, cheat)를 해야 함 — 앞서 "원래 실패"라고 적은 panel·lv·vn·cos·event는 준비 단계를 빼먹은 탓이었고, 새 엔진 + 준비 단계로 모두 통과.
+- dndtest만 실패: 판 읽기(chainReading)·방전 복귀(batteryRecovery) 엔진 코드(Codex 6a347cc·612a8f5)가 아직 저장소에 없음. 화면은 값이 없으면 안 띄움.
+
 ## 2026-12-11 — 보상 연출 (결정: ①A ②A ③B ④A)
 - ① 레벨업 큰 화면: 옛 숫자가 떨리다 튕겨 나가고 새 숫자가 쾅(흔들림·폭죽) → 해금 줄이 하나씩 떨어지며 NEW 도장 → 미루 → 버튼. 재생 중 탭하면 끝 장면으로. 작은 띠: 숫자가 넘어가고 금색 테두리·빛줄기 한 번.
 - ② 구매 카드: 아이콘이 떨어져 찌그러졌다 튐 → 카드 덜컹 + 빛살(카드 안에 잘림, 밖으로 안 나감) + 빛줄기 + "획득!" 도장(aq_stamp). 기존 major 아이콘 ::before 빛살은 이것으로 교체.
