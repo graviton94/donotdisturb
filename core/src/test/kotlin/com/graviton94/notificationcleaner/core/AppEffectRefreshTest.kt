@@ -57,6 +57,65 @@ class AppEffectRefreshTest {
         assertEquals(cue.matchIds, next.beats.filterIsInstance<Beat.Merged>().first().let { listOf(it.into.id, it.fromId) })
     }
 
+    @Test fun jellyRescuesAnEmptyMoveWithoutPayingOrDrawingExtraRows() {
+        val rescue = engine(AppEffectPilot.JellyRescue)
+        val live = engine(AppEffectPilot.Off)
+        val board = board("game_jelly", "alarm", "memo", "weather", "ott", "sms")
+        assertNull(live.immediateBurst(board))
+        val start = assertNotNull((1L..32L).asSequence().map { board.copy(rng = it) }.firstOrNull {
+            assertNotNull(rescue.swipe(it, 6, now)).beats.any { beat -> beat is Beat.AppSetup }
+        })
+        val normal = assertNotNull(live.swipe(start, 6, now))
+        assertNull(live.immediateBurst(normal.state))
+        val fixed = assertNotNull(rescue.swipe(start, 6, now))
+        val cue = fixed.beats.filterIsInstance<Beat.AppSetup>().single()
+        assertEquals(fixed.state.copy(rows = normal.state.rows), normal.state)
+        assertEquals(normal.beats, fixed.beats.dropLast(1))
+        assertEquals(normal.walletPaid, fixed.walletPaid)
+        val row = assertNotNull(cue.row)
+        assertEquals(normal.state.rows.single { it.id == row.id }.copy(app = row.app), row)
+        val guided = assertNotNull(rescue.swipe(fixed.state, cue.nextId, now + 3_000))
+        val merge = guided.beats.filterIsInstance<Beat.Merged>().first()
+        assertEquals(cue.matchIds, listOf(merge.into.id, merge.fromId))
+        assertTrue(guided.beats.any { it is Beat.Burst && it.row.id == merge.into.id })
+
+        for (ineligible in listOf(start.copy(energy = 1), start.copy(active = start.active - "game_jelly"),
+            start.copy(feverUntil = now + 10_000))) {
+            assertFalse(assertNotNull(rescue.swipe(ineligible, 6, now)).beats.any { it is Beat.AppSetup })
+        }
+    }
+
+    @Test fun jellyRescueLeavesExistingMovesAndProtectedRowsAlone() {
+        val rescue = engine(AppEffectPilot.JellyRescue)
+        val playable = board("game_jelly", "memo", "weather", "memo", "alarm", "sms")
+        assertNotNull(rescue.immediateBurst(playable))
+        assertFalse(assertNotNull(rescue.swipe(playable, 6, now)).beats.any { it is Beat.AppSetup })
+        for (protected in listOf(Row(3, RowKind.App, "maps"), Row(3, RowKind.App, "game_match"),
+            Row(3, RowKind.Event, event = EventCard.Otp), Row(3, RowKind.Spam))) {
+            val original = board("game_jelly", "memo", "weather", extra = listOf("maps", "game_match"))
+            val state = original.copy(rows = original.rows.take(2) + protected)
+            assertNull(rescue.gameJellySetup(state, 1, rescue = true))
+        }
+    }
+
+    @Test fun jellyGuideFindsAnExistingGameMoveWithoutChangingTheBoardOrReward() {
+        val guide = engine(AppEffectPilot.JellyGuide)
+        val live = engine(AppEffectPilot.Off)
+        val state = board("game_jelly", "memo", "game_jelly", "alarm", "weather", "sms").copy(echoSwipes = 2)
+        val normal = assertNotNull(live.swipe(state, 6, now))
+        val guided = assertNotNull(guide.swipe(state, 6, now))
+        assertEquals(normal, guided.copy(beats = guided.beats.dropLast(1)))
+        val hint = guided.beats.filterIsInstance<Beat.AppSetup>().single()
+        assertNull(hint.row)
+        assertEquals(2L, hint.nextId)
+        assertEquals(listOf(1L, 3L), hint.matchIds)
+        assertTrue(assertNotNull(guide.swipe(guided.state, hint.nextId, now + 3_000)).beats.any { it is Beat.Burst })
+        for (echo in listOf(0, 1, 3)) {
+            val other = assertNotNull(guide.swipe(state.copy(echoSwipes = echo), 6, now))
+            assertFalse(other.beats.any { it is Beat.AppSetup })
+        }
+    }
+
     @Test fun searchPaysForTwoPhysicalBurstsWhereAiPaysForFindingASetup() {
         val plain = engine(AppEffectPilot.Off)
         val engine = engine(AppEffectPilot.Other)

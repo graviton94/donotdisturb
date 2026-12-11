@@ -273,6 +273,8 @@ fun main(args: Array<String>) {
         args.drop(2).map { java.io.File(it) })
     if (args.firstOrNull() == "app-effect-slot-replay") return appEffectSlotReplay(java.io.File(args[1]),
         args[2].toInt(), args.drop(3).map { java.io.File(it) })
+    if (args.firstOrNull() == "jelly-rescue-replay") return jellyRescueReplay(java.io.File(args[1]),
+        args[2].toInt(), args.drop(3).map { java.io.File(it) })
     if (args.firstOrNull() == "sync-or-reset") return syncOrResetAudit(java.io.File(args[1]),
         args.getOrNull(2)?.toInt() ?: 84, args.getOrNull(3)?.toInt() ?: 3)
     if (args.firstOrNull() == "pass-choice-audit") return passChoiceAudit(java.io.File(args[1]), java.io.File(args[2]),

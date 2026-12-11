@@ -1835,6 +1835,25 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 beats += setup.second
             }
         }
+        if ((effectPilot == AppEffectPilot.JellyRescue || effectPilot == AppEffectPilot.JellyGuide) &&
+            rules.gameExpansion && !fever && physicalBursts == 0 && on(state, "game_jelly") &&
+            (removed?.kind == RowKind.App || removed?.kind == RowKind.Spam) && canSwipe(next, now) &&
+            next.rows.none { it.kind == RowKind.Call }) {
+            if (effectPilot == AppEffectPilot.JellyRescue && immediateBurst(state) == null && immediateBurst(next) == null) {
+                val setup = next.rows.asSequence().filter { it.kind == RowKind.App }
+                    .firstNotNullOfOrNull { gameJellySetup(next, it.id, rescue = true) }
+                if (setup != null) {
+                    next = setup.first
+                    beats += setup.second
+                }
+            }
+            if (effectPilot == AppEffectPilot.JellyGuide && state.echoSwipes == 2) {
+                // The echo countdown already identifies the second swipe without a burst.
+                immediateBurst(next, gameOnly = true)?.let { (id, pair) ->
+                    beats += Beat.AppSetup("game_jelly", null, id, pair)
+                }
+            }
+        }
         if (refreshedOther && physicalBursts == 0 && !fever && (usesBattery || guided) &&
             next.feverGaugeBp < 10_000 && on(state, "ai")) {
             immediateBurst(next)?.let { (id, pair) ->
@@ -2057,24 +2076,28 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         mergeTargets(s).lastOrNull()?.id ?: bestTarget(s, now)
 
     /** Find a direct burst made by the existing neighbors, before any random refill. */
-    internal fun immediateBurst(s: GameState): Pair<Long, List<Long>>? {
+    internal fun immediateBurst(s: GameState, gameOnly: Boolean = false): Pair<Long, List<Long>>? {
         for (i in s.rows.lastIndex - 1 downTo 1) {
             val upper = s.rows[i - 1]
             val middle = s.rows[i]
             val lower = s.rows[i + 1]
             if (middle.kind !in setOf(RowKind.App, RowKind.Spam, RowKind.Wild)) continue
+            if (gameOnly && !isGameRow(upper) && !isGameRow(lower)) continue
             if (canMerge(s, upper, lower) && upper.count + lower.count >= rules.threshold)
                 return middle.id to listOf(upper.id, lower.id)
         }
         return null
     }
 
+    private fun isGameRow(row: Row): Boolean = row.kind == RowKind.App &&
+        row.app?.let { Catalog.app(it).category == Category.Game } == true
+
     /** Prepare a fresh contact across one removable row without erasing any move already on the settled board. */
-    internal fun gameJellySetup(s: GameState, neighborId: Long): Pair<GameState, Beat.AppSetup>? {
+    internal fun gameJellySetup(s: GameState, neighborId: Long, rescue: Boolean = false): Pair<GameState, Beat.AppSetup>? {
         val at = s.rows.indexOfFirst { it.id == neighborId }
         val anchor = s.rows.getOrNull(at) ?: return null
         val app = anchor.app?.takeIf { it in s.active && Catalog.app(it).category == Category.Game } ?: return null
-        if (anchor.kind != RowKind.App || app == "game_jelly") return null
+        if (anchor.kind != RowKind.App || (!rescue && app == "game_jelly")) return null
         val oldMoves = mergeTargets(s).map { it.id }.toSet()
         for (offset in listOf(2, -2)) {
             val outer = at + offset
@@ -2082,6 +2105,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val middle = s.rows[(at + outer) / 2]
             if (original.kind != RowKind.App || original.app == app || middle.kind !in setOf(RowKind.App, RowKind.Spam) ||
                 middle.id in oldMoves || anchor.count + original.count < rules.threshold) continue
+            if (rescue && (original.app == "maps" || original.app?.let { Catalog.app(it).category == Category.Game } == true)) continue
             val row = original.copy(app = app)
             if (listOfNotNull(s.rows.getOrNull(outer - 1), s.rows.getOrNull(outer + 1)).any { canMerge(s, row, it) })
                 continue

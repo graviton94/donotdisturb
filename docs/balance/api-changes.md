@@ -26,6 +26,12 @@ v3 본편에서 `appEffectRefresh`를 명시적으로 켜면 밀기 응답의 `b
 
 `app`은 발동한 앱 ID다. `nextId`는 지금 밀면 합체가 가능한 **줄 ID**다. `matchIds`는 위에서부터 나열한 합체 대상 줄 ID다. `row`는 교체한 줄의 기존 `row()` 형식 전체다. 예시에는 일부 필드를 표시했다. 챗GTP 힌트는 `row`가 생략된다. 최종 판은 밀기 응답의 `state.rows`를 기준으로 한다. 다음 밀기, 판 교체 또는 ID 불일치에서 안내를 끝낼 수 있다. [검증과 적용 판정](app-effect-refresh.md)
 
+`--app-effects=JellyGuide`의 쿠키크러쉬 `appSetup`은 기존 판을 읽어 주므로 `row`가 생략된다. `JellyRescue`는 판의 한 줄을 바꾸는 보완안을 대조할 때 사용한다. [쿠키크러쉬 안내 검수](jelly-rescue.md#4-기존-연쇄-수를-읽어-주는-검수-후보)
+
+```json
+{"t":"appSetup","app":"game_jelly","nextId":2,"matchIds":[1,3]}
+```
+
 ## 오프라인 보너스
 
 `bm()`과 `snapshot`에 같은 `offlineBonus` 객체를 추가했다. `bm().state`와 다른 응답의 상태 스냅샷에서도 읽을 수 있다.

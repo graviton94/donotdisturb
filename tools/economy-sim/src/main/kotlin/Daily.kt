@@ -166,6 +166,17 @@ data class DayPlan(val sessions: Int = 4, val sessionMin: Int = 15, val manualFl
 
 enum class InputPolicy { Best, Random, Novice }
 
+internal fun manualTarget(engine: Engine, s: GameState, now: Long, input: InputPolicy,
+    random: kotlin.random.Random, prioritizeCall: Boolean): Long? = when {
+    input == InputPolicy.Random -> s.rows.randomOrNull(random)?.id
+    input == InputPolicy.Novice && random.nextInt(4) != 0 ->
+        s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?:
+            s.rows.filter { it.kind == RowKind.App || it.kind == RowKind.Wild }.randomOrNull(random)?.id ?:
+            engine.bestTarget(s, now)
+    prioritizeCall -> s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?: engine.bestTarget(s, now)
+    else -> engine.bestTarget(s, now)
+}
+
 /** Allow screens to settle between taps and skip the time spent in a sheet. */
 internal class SessionControls(private val start: Long, private val end: Long) {
     private var boardReady = start
@@ -433,15 +444,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 val started = engine.startFever(s, t)
                 if (started !== s) audit?.screenAction("fever")
                 s = started
-                val target = when {
-                    input == InputPolicy.Random -> s.rows.randomOrNull(inputRandom)?.id
-                    input == InputPolicy.Novice && inputRandom.nextInt(4) != 0 ->
-                        s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?:
-                            s.rows.filter { it.kind == RowKind.App || it.kind == RowKind.Wild }.randomOrNull(inputRandom)?.id ?:
-                            engine.bestTarget(s, t)
-                    else -> if (screenOnly) s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?: engine.bestTarget(s, t)
-                        else engine.bestTarget(s, t)
-                }
+                val target = manualTarget(engine, s, t, input, inputRandom, prioritizeCall = screenOnly)
                 val o0 = target?.let { engine.swipe(s, it, t) }
                 if (engine.rules.fallingChains) controls.dispatched(move, o0)
                 if (o0 == null && traceDays && seed == traceSeed && day == 5 && session == 0 && t < begin + 20_000) println("  막힘 target=$target energy=${s.energy} rows=" + s.rows.joinToString(" ") { "${it.kind}:${it.app}:${it.count}${it.alert ?: ""}" })
