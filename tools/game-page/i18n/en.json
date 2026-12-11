@@ -1629,5 +1629,6 @@
  "sp_offer_go": "See sync quote",
  "sp_offer_later": "Later",
  "sp_err_done": "The sync already went through. Your current state is loaded.",
- "sp_err_none": "No answer came back. Nothing synced — please check and confirm again."
+ "sp_err_none": "No answer came back. Nothing synced — please check and confirm again.",
+ "sp_err_unknown": "We couldn't confirm the result. Check your GB and sync count on the sync screen in a moment."
 }

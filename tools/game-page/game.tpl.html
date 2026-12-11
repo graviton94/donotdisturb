@@ -4872,7 +4872,8 @@ async function syncGo() {
   if (!syncQ?.plan || syncQ.sending) return;
   const q = syncQ.plan, u = (q.cloudUpgrades || []).find(x => x.id === syncQ.pick && x.canBuyAfter);
   syncQ.sending = true; renderSheet();
-  const syncsBefore = P?.prestige?.syncs ?? P?.syncs;
+  // the count before the confirm: the core's snapshot().cloudSync.count, else the panel's (api-changes.md 확정 응답이 유실됐을 때)
+  const syncsBefore = S?.cloudSync?.count ?? P?.prestige?.syncs ?? P?.syncs;
   let o;
   try {
     o = u ? await api('syncWithUpgrade', { quoteId: q.quoteId, run: q.run, id: u.id, rankAfter: u.rankAfter, paidGb: q.paidGb, gbAfterSync: q.gbAfterSync, costGb: u.costGb })
@@ -4881,10 +4882,15 @@ async function syncGo() {
     // no answer: unlock, read where the game really is, and say so. Never resend — paying again needs a fresh confirm.
     actTrace('sync', 'api', 'error:' + String(error && error.message || error).slice(0, 60));
     track('sync_plan_choice', { choice: u ? 'sync_upgrade' : 'sync', ok: false, reason: 'error' });
-    syncQ = null;
-    try { const st = await api('snapshot'); applyState(st); reconcile(st); await loadPanel(); } catch (_) {}
-    const synced = syncsBefore != null && (P?.prestige?.syncs ?? P?.syncs) > syncsBefore;
-    if (synced) { toast($t('sp_err_done'), 'info'); closeAll(); return; }
+    syncQ = null; renderSheet();
+    let st = null, panelOk = false;
+    try { st = await api('snapshot'); if (st && st.cloudSync) { applyState(st); reconcile(st); } else st = null; } catch (_) { st = null; }
+    try { await loadPanel(); panelOk = true; } catch (_) {}
+    // a fresh snapshot settles it; the panel is only the fallback. With neither, say the result needs checking — no guess.
+    const now = st ? st.cloudSync.count : panelOk ? (P?.prestige?.syncs ?? P?.syncs) : null;
+    track('sync_lost_answer', { known: now != null && syncsBefore != null, by: st ? 'snapshot' : panelOk ? 'panel' : 'none' });
+    if (now == null || syncsBefore == null) { toast($t('sp_err_unknown'), 'info'); if (sheetKind) renderSheet(); return; }
+    if (now > syncsBefore) { toast($t('sp_err_done'), 'info'); syncOffer = null; closeAll(); return; }
     toast($t('sp_err_none'), 'err'); if (sheetKind) renderSheet(); return;
   }
   actTrace('sync', 'api', o.ok ? 'ok' : 'refused:' + (o.reason || '-'));

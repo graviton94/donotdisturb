@@ -1,6 +1,6 @@
 // Sync confirm with the quote (api-changes.md 동기화 확인 견적 · 파일을 쓰고 한 판 더). The dev server must start from one of
 // the handoff saves (serve 8765 <assets> <fixture.json>); restart it before each run — this script changes the game.
-//   node tools/game-page/synctest.js <outDir> <files-now|files-now-bundle|files-now-error|reset-now|at-ceiling|locked|reset-offer> [lang] [dark]
+//   node tools/game-page/synctest.js <outDir> <files-now|files-now-bundle|files-now-error|reset-now|at-ceiling|locked|reset-offer|lost-single|lost-bundle|lost-nopanel|lost-blind> [lang] [dark]
 // reset-offer needs a save where the factory reset itself opens sync (core InfiniteGrowthTest paidFactoryResetOffers… state).
 const { chromium } = require('playwright');
 const [out, mode, lang = 'ko', scheme = 'light'] = process.argv.slice(2), base = 'http://127.0.0.1:8765';
@@ -55,6 +55,41 @@ require('fs').mkdirSync(out, { recursive: true });
     log.push(`confirm: ok ${co.ok} paid ${co.prestigeReceipt?.paid} | resend ok ${again.ok} | gb ${after.gb}`);
     if (!co.ok || co.prestigeReceipt?.paid !== ro.syncOffer?.gb) errors.push('receipt paid differs from the offer');
     if (again.ok) errors.push('the same quote paid twice');
+  } else if (mode.startsWith('lost-')) {
+    // the server pays, the screen never sees the answer (lost-single / lost-bundle; lost-nopanel: the panel also fails;
+    // lost-blind: snapshot and panel both fail). Start from the handoff reset-offer save each time.
+    const kind = mode.slice(5), bundle = kind === 'bundle';
+    await p.evaluate(() => __sync.open()); await p.waitForTimeout(600);
+    await p.click('#sheet-b [data-act="reset"]'); await p.waitForTimeout(300); await p.click('#sheet-b [data-act="reset"]');
+    await p.waitForSelector('#sheet-b [data-sp-offer-go]', { timeout: 9000 }); await p.waitForTimeout(500);
+    await p.click('#sheet-b [data-sp-offer-go]');
+    await p.waitForSelector('#sheet-b [data-sp] [data-act="syncGo"]', { timeout: 6000 }); await p.waitForTimeout(400);
+    const before = (await get('snapshot')).cloudSync;
+    if (bundle) { await p.click('#sheet-b [data-sp-pick="Compression"]'); await p.waitForTimeout(300); }
+    await p.evaluate(k => {
+      const f = window.fetch; window.__sent = 0;
+      window.fetch = async (u, ...a) => {
+        const url = String(u);
+        if (/\/api\/sync(Confirmed|WithUpgrade)\b/.test(url)) { window.__sent++; await (await f(u, ...a)).text(); throw new TypeError('answer lost'); }   // the core ran it
+        if ((k === 'nopanel' || k === 'blind') && /\/api\/panel\b/.test(url)) throw new TypeError('panel down');
+        if (k === 'blind' && /\/api\/snapshot\b/.test(url)) throw new TypeError('snapshot down');
+        return f(u, ...a);
+      };
+    }, kind);
+    await p.click('#sheet-b [data-act="syncGo"]'); await p.waitForTimeout(2500);
+    const toastText = await p.evaluate(() => [...document.querySelectorAll('#toasts .toast')].map(x => x.textContent).join(' | '));
+    const sent = await p.evaluate(() => window.__sent), plan = await p.evaluate(() => !!__sync.q());
+    await p.screenshot({ path: `${out}/${tag}.png` });
+    await p.waitForTimeout(3000);
+    const sentLater = await p.evaluate(() => window.__sent), after = (await get('snapshot')).cloudSync, panel = await get('panel');
+    const comp = (panel.cloudShop || []).find(x => x.id === 'Compression')?.lv;
+    log.push(`${kind}: toast "${toastText}" | sent ${sent}→${sentLater} | plan open ${plan} | sync ${before.count}→${after.count} gb ${before.gb}→${after.gb} | Compression lv ${comp}`);
+    const want = { done: lang === 'ko' ? '이미 끝났어요' : 'already went through', unknown: lang === 'ko' ? '확인하지 못했어요' : "couldn't confirm" };
+    if (sentLater !== 1) errors.push(`confirm sent ${sentLater} times`);
+    if (plan) errors.push('the plan stayed locked');
+    if (after.count !== before.count + 1 || after.gb !== (bundle ? '3274' : '3275')) errors.push(`server state ${JSON.stringify(after)}`);
+    if (bundle && comp !== 1) errors.push('Compression not rank 1');
+    if (kind === 'blind' ? !toastText.includes(want.unknown) || toastText.includes(want.done) : !toastText.includes(want.done)) errors.push('wrong message: ' + toastText);
   } else if (mode === 'files-now-error') {
     // the confirm call dies without an answer: the button must unlock, the state is read again, nothing is resent
     const before = await wallet();
