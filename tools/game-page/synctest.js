@@ -63,6 +63,7 @@ require('fs').mkdirSync(out, { recursive: true });
     const kind = mode.slice(5), bundle = kind === 'bundle';
     await p.evaluate(() => __sync.open()); await p.waitForTimeout(600);
     await p.click('#sheet-b [data-act="reset"]'); await p.waitForTimeout(300); await p.click('#sheet-b [data-act="reset"]');
+    await p.click('#cer .ce-btns button', { timeout: 15000 }).catch(() => {});   // the reset ceremony waits for its button
     await p.waitForSelector('#sheet-b [data-sp-offer-go]', { timeout: 9000 }); await p.waitForTimeout(500);
     await p.click('#sheet-b [data-sp-offer-go]');
     await p.waitForSelector('#sheet-b [data-sp] [data-act="syncGo"]', { timeout: 6000 }); await p.waitForTimeout(400);

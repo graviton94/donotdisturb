@@ -16,6 +16,16 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.math.BigInteger
+import java.security.MessageDigest
+
+data class CloudUpgradeSelection(
+    val run: String,
+    val item: CloudItem,
+    val rankAfter: Int,
+    val paidGb: BigInteger,
+    val gbAfterSync: BigInteger,
+    val costGb: BigInteger,
+)
 
 /**
  * The game screen is a web page (the approved FX demo, 22 §0) driven by this session: every call runs the core engine
@@ -31,6 +41,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     val engine: Engine get() = if (home == null) mainEngine else challengeEngine
     private val meta = Meta(baseEngine)
     private val challengeMeta = Meta(challengeEngine)
+    private val chainReading = ChainReading()
     val shop = Shop(baseEngine)
     private var feverEndPending = false
     private var openingPricePending = state == null
@@ -39,7 +50,14 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     var state: GameState = installed(GrowthProgress.begin(engine.restoreBoard(state ?: engine.newGame(now, now)), now).rememberCollection().migrateRewardClaims(now).expireRewardClaims(now), now)
         private set
 
-    init { this.state = miru.initialize(this.state, now) }
+    init {
+        val initial = this.state
+        this.state = miru.initialize(
+            if (initial.batteryGoalApp?.let { !engine.isBatteryGoal(initial, it) } == true)
+                initial.copy(batteryGoalApp = null) else initial,
+            now,
+        )
+    }
 
     // The Android host applies cached tuning before the first board is shown.
     private fun lockOpeningPrice() {
@@ -108,6 +126,22 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
 
     fun equipCosmetic(id: String, now: Long = System.currentTimeMillis()): String =
         act(now) { if (home != null) it else Cosmetics.equip(it, id) ?: it }
+
+    fun startMutationTrial(appId: String, now: Long = System.currentTimeMillis()): String =
+        act(now, operation = "mutation_trial_started", operationId = appId) { MutationTrials.start(engine.rules, it, appId) ?: it }
+
+    fun researchMutation(appId: String, now: Long): String =
+        act(now, operation = "mutation_researched", operationId = appId) { shop.researchMutation(it, appId) ?: it }
+
+    fun assignPrestigeStar(generation: Long, id: String, appId: String, now: Long): String =
+        act(now, operation = "prestige_star_assigned", operationId = appId) {
+            PrestigeExchange.assignStar(engine, it, generation, id, appId) ?: it
+        }
+
+    fun assignPrestigeMutation(generation: Long, grade: Int, appId: String, now: Long): String =
+        act(now, operation = "prestige_mutation_assigned", operationId = appId) {
+            PrestigeExchange.assignMutation(engine, it, generation, grade, appId) ?: it
+        }
 
     private var weeklyOwner: String? = null
 
@@ -187,12 +221,13 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
         val o = engine.swipe(current, rowId, now, visuals = true)
             ?: return buildJsonObject { put("ok", false); put("reason", if (!engine.canSwipe(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
+        val reading = if (home == null) chainReading.record(current, o, runKey(current)) { engine.chainSetup(current) } else null
         state = if (home == null) meta.record(o.state, o, now) else o.state
         if (ranked != null) {
             challengeMoves.add(RankMove(rowId, now - (challengeEnds - RANK_RUN_MS)))
             challengeRaw += ranked.points(o)
         }
-        return outcome(o, now, current, takeScenes(current, now, "swipe", o)).toString()
+        return outcome(o, now, current, takeScenes(current, now, "swipe", o), reading).toString()
     }
 
     fun answerCall(rowId: Long, now: Long): String {
@@ -207,6 +242,32 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
 
     /** A suggested row for the manual-play tutorial. */
     fun hint(now: Long): String = buildJsonObject { put("id", engine.tutorialTarget(tick(now), now)) }.toString()
+
+    fun setBatteryGoal(appId: String?, now: Long): String {
+        val before = tick(now)
+        val reason = when {
+            home != null -> "challenge_active"
+            appId == null -> null
+            engine.canSwipe(before, now) -> "can_swipe"
+            !engine.isOpenShopApp(before, appId) && engine.nextLockedShopApp(before)?.id != appId -> "unavailable_app"
+            else -> null
+        }
+        if (reason == null && before.batteryGoalApp != appId) state = before.copy(batteryGoalApp = appId)
+        return buildJsonObject {
+            put("ok", reason == null)
+            reason?.let { put("reason", it) }
+            put("state", snap(state, now))
+        }.toString()
+    }
+
+    fun resumeBatteryGoal(now: Long): String {
+        val current = tick(now)
+        return buildJsonObject {
+            val goal = returnGoal(current, now)
+            put("ok", goal != null)
+            goal?.let { put("goal", it) }
+        }.toString()
+    }
 
     /** Away time → offline pay (the host measures the time with [AwayClock]). */
     val offlineMinimumMs: Long get() = mainEngine.tuning.offlineMinimumMs
@@ -258,6 +319,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("bonusPaidShort", short(bonusPaid))
             put("offlineBonus", bonusJson(settlement.bonus))
             put("returnSummary", returnSummary(before, if (home == null) settlement.state else before, away, now, settlement.paid))
+            if (away > 0 && before.energy == 0 && state.energy > 0) returnGoal(state, now)?.let { put("resumeGoal", it) }
             put("state", snap(state, now))
         }.toString()
     }
@@ -326,7 +388,37 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }.toString()
     }
     fun upgrade(appId: String, now: Long): String = act(now, operation = "upgrade_buy", operationId = appId) { s -> engine.upgrade(s, appId).let { n -> if (n !== s) meta.upgraded(n, 1, now) else n } }
-    fun reset(now: Long): String = act(now, prestige = "reset") { s -> meta.reset(s, now)?.also { offlineAdOffer = null } ?: s }
+
+    private fun runKey(s: GameState): String =
+        "${s.account.stats[Stat.Resets.name] ?: 0}:${s.account.stats[Stat.Syncs.name] ?: 0}"
+
+    fun buyDeckUpgrade(id: String, rank: Int, count: Int, run: String, now: Long): String =
+        act(now, operation = "deck_upgrade_buy", operationId = id) {
+            if (run == runKey(it)) DeckUpgrades.buy(engine, it, id, rank, count) else it
+        }
+
+    fun startRecoveryJob(kind: String, run: String, now: Long): String =
+        act(now, operation = "recovery_job_started", operationId = kind) { s ->
+            val type = RecoveryJobKind.entries.firstOrNull { it.id == kind }
+            if (type == null || run != runKey(s)) s else RecoveryJobs.start(engine, s, type, now) ?: s
+        }
+
+    fun swapNotifications(first: Long, second: Long, run: String, now: Long): String {
+        val before = tick(now)
+        val swapped = if (home == null && run == runKey(before))
+            engine.swapNotifications(before, first, second, now, visuals = true) else null
+        if (swapped == null)
+            return buildJsonObject { put("ok", false); put("state", snap(before, now)) }.toString()
+        chainReading.clear()
+        state = meta.record(swapped.state, swapped, now)
+        return outcome(swapped, now, before, takeScenes(before, now, "swipe", swapped)).toString()
+    }
+
+    fun startSpamShield(now: Long): String =
+        act(now, operation = "spam_shield_started") { BoardTools.startShield(engine.rules, it, now) ?: it }
+
+    fun reset(now: Long, exchange: PrestigeExchangeSelection? = null): String =
+        act(now, prestige = "reset") { s -> meta.reset(s, now, exchange)?.also { offlineAdOffer = null } ?: s }
 
     /** ×1, ×10 or "max" levels of one app; "all" raises the lowest affordable levels across the deck. */
     fun upgradeN(appId: String, n: String, now: Long): String = act(now, operation = "upgrade_buy", operationId = if (n == "all") "all" else appId) { s ->
@@ -342,7 +434,167 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     fun tapDrill(now: Long): String { state = engine.tapDrill(tick(now), now); return buildJsonObject { put("taps", state.drillTaps) }.toString() }
 
     /** 클라우드 동기화 (2nd prestige) and its shop: GB survives everything. */
-    fun sync(now: Long): String = act(now, prestige = "sync") { s -> meta.sync(s, now)?.also { offlineAdOffer = null } ?: s }
+    fun sync(now: Long, exchange: PrestigeExchangeSelection? = null, upgrade: CloudUpgradeSelection? = null,
+             quoteId: String? = null): String {
+        val confirmed = quoteId != null || upgrade != null
+        return act(now, prestige = "sync", cloudUpgrade = upgrade, failureReason = "sync_requote".takeIf { confirmed }) { s ->
+            if (upgrade != null && upgrade.run != runKey(s)) return@act s
+            val synced = meta.sync(s, now, exchange) ?: return@act s
+            if (confirmed && (synced.backup.cloud.syncs <= s.backup.cloud.syncs ||
+                    quoteId != syncQuoteId(s, syncTerms(s, synced)))) return@act s
+            val done = if (upgrade == null) synced else buyWithSync(s, synced, upgrade) ?: return@act s
+            offlineAdOffer = null
+            done
+        }
+    }
+
+    private fun buyWithSync(before: GameState, synced: GameState, upgrade: CloudUpgradeSelection): GameState? {
+        val cloud = synced.backup.cloud
+        val old = before.backup.cloud
+        if (cloud.syncs <= old.syncs || cloud.gbExact - old.gbExact != upgrade.paidGb ||
+            cloud.gbExact != upgrade.gbAfterSync || cloud.lv(upgrade.item).toLong() + 1 != upgrade.rankAfter.toLong() ||
+            engine.cloudPriceExact(synced, upgrade.item) != upgrade.costGb) return null
+        return engine.buyCloud(synced, upgrade.item).takeIf { it !== synced }
+    }
+
+    /** The confirmation sheet uses the real sync transition to quote shop gates and prices after the wipe. */
+    fun syncPlan(now: Long): String {
+        val before = tick(now)
+        val after = if (home == null) engine.sync(before, now)?.takeIf {
+            it.backup.cloud.syncs > before.backup.cloud.syncs
+        } else null
+        return buildJsonObject {
+            put("ok", after != null)
+            if (after == null) return@buildJsonObject
+            val terms = syncTerms(before, after)
+            terms.forEach { (key, value) -> put(key, value) }
+            put("quoteId", syncQuoteId(before, terms))
+            val old = before.backup.cloud
+            val cloud = after.backup.cloud
+            if (engine.rules.progressionV3 && old.syncs > 0) {
+                val limit = engine.applyPrestigePass(before, now, engine.rules.repeatGbCeiling(old.syncs))
+                amount("maxAdditionalGbThisCycle", (limit - (cloud.gbExact - old.gbExact)).max(BigInteger.ZERO))
+            }
+            val reset = engine.factoryReset(before, now)?.takeIf { it.backup.resets > before.backup.resets }
+            put("canResetForFilesNow", reset != null)
+            putAffordableBackup("backupInvestmentsNow", before)
+            if (reset != null) put("backupAlternative", backupAlternative(before, reset, now))
+            putJsonArray("cloudUpgrades") {
+                CloudItem.entries.filter { engine.cloudOpen(after, it) && cloud.lv(it) < Int.MAX_VALUE }.forEach { item ->
+                    val cost = engine.cloudPriceExact(after, item)
+                    add(buildJsonObject {
+                        put("id", item.name)
+                        put("rankAfter", cloud.lv(item) + 1)
+                        amount("costGb", cost)
+                        put("canBuyNow", engine.cloudOpen(before, item) && old.gbExact >= engine.cloudPriceExact(before, item))
+                        put("canBuyAfter", cloud.gbExact >= cost)
+                        amount("shortfallGb", (cost - cloud.gbExact).max(BigInteger.ZERO))
+                        putCloudUpgradeEffects(after, item)
+                    })
+                }
+            }
+        }.toString()
+    }
+
+    private fun backupAlternative(before: GameState, reset: GameState, now: Long) = buildJsonObject {
+        val current = before.backup
+        val following = reset.backup
+        amount("paidFiles", following.filesExact - current.filesExact)
+        amount("filesAfterReset", following.filesExact)
+        val syncAfterReset = engine.cloudGbExact(reset, now)
+        put("canSyncAfterReset", syncAfterReset.signum() > 0)
+        if (syncAfterReset.signum() > 0) amount("paidGbAfterReset", engine.applyPrestigePass(reset, now, syncAfterReset))
+        putAffordableBackup("newlyAffordable", reset, before)
+    }
+
+    private fun JsonObjectBuilder.putAffordableBackup(key: String, state: GameState, before: GameState? = null) {
+        putJsonArray(key) {
+            for (item in BackupItem.entries) {
+                if (!engine.backupVisible(item) || !engine.backupOpen(state, item)) continue
+                val rank = state.backup.lv(item)
+                if (rank == Int.MAX_VALUE) continue
+                val cost = engine.backupPriceExact(state, item)
+                if (state.backup.filesExact < cost) continue
+                if (before != null && engine.backupOpen(before, item) &&
+                    before.backup.filesExact >= engine.backupPriceExact(before, item)) continue
+                add(buildJsonObject {
+                    put("id", item.name)
+                    put("rankAfter", rank + 1)
+                    amount("costFiles", cost)
+                })
+            }
+        }
+    }
+
+    private fun JsonObjectBuilder.putCloudUpgradeEffects(s: GameState, item: CloudItem) {
+        if (item == CloudItem.ValueCap && engine.backupRepeats(s, BackupItem.Value)) {
+            put("effectUnavailable", "backup_value_repeatable")
+            return
+        }
+        val next = engine.raiseCloudRank(s, item)
+        val rules = engine.rules
+        putJsonObject("effects") {
+            fun wide(key: String, atLevel: Int? = null, read: (GameState) -> BigInteger) = putJsonObject(key) {
+                amount("before", read(s))
+                amount("after", read(next))
+                atLevel?.let { put("atLevel", it) }
+            }
+            fun count(key: String, atLevel: Int? = null, read: (GameState) -> Number) =
+                wide(key, atLevel) { BigInteger.valueOf(read(it).toLong()) }
+
+            when (item) {
+                CloudItem.Compression -> wide("backupFileMultiplierPermille") { rules.fileMultiplierPermille(it.backup.cloud) }
+                CloudItem.SyncValue, CloudItem.AiBoost -> wide("notificationValuePermille", read = engine::notificationValuePermille)
+                CloudItem.ValueCap -> count("backupValueMaxRank") { engine.backupMax(it, BackupItem.Value) }
+                CloudItem.Discount -> {
+                    count("backupPricePercent") { engine.backupPriceTenths(it) * 10 }
+                    wide("backupValuePriceFiles") { engine.backupPriceExact(it, BackupItem.Value) }
+                }
+                CloudItem.KeepShop -> count("backupShopStage", read = engine::shopStage)
+                CloudItem.CloudSlot -> count("appSlots", read = engine::maxSlots)
+                CloudItem.CloudOffline -> count("baseOfflineCapMs", read = engine::offlineCapMs)
+                CloudItem.CloudEventSlot -> {
+                    val level = maxOf(s.level, RuleSet.EXTRA_EVENT_SLOT_LEVEL)
+                    count("eventSlots", RuleSet.EXTRA_EVENT_SLOT_LEVEL) { rules.eventSlots(level, it.backup) }
+                }
+                CloudItem.CloudChain -> count("chainBonusTenthsPerLink", read = engine::chainBonusTenths)
+                CloudItem.QuietHours -> {
+                    count("callIntervalSwipes", rules.callUnlockLevel) { engine.interruptionInterval(it, rules.callEverySwipes) }
+                    count("storageIntervalSwipes", rules.storageLevel) { engine.interruptionInterval(it, rules.storageEverySwipes) }
+                    count("crashIntervalSwipes", rules.crashLevel) { engine.interruptionInterval(it, rules.crashEverySwipes) }
+                }
+                CloudItem.Recharge -> count("batteryChargeMs", read = engine::chargeMs)
+            }
+        }
+    }
+
+    private fun syncTerms(before: GameState, after: GameState) = buildJsonObject {
+        put("run", runKey(before))
+        val old = before.backup.cloud
+        val cloud = after.backup.cloud
+        amount("paidGb", cloud.gbExact - old.gbExact)
+        amount("gbAfterSync", cloud.gbExact)
+        if (engine.rules.progressionV3 && old.syncs > 0)
+            put("atCycleCeiling", cloud.lifetimeExact - old.lifetimeExact == engine.rules.repeatGbCeiling(old.syncs))
+        putJsonObject("resetLayer") {
+            amount("points", before.wallet)
+            amount("files", before.backup.filesExact)
+            put("resets", before.backup.resets)
+            put("backupRanks", before.backup.items.values.sumOf(Int::toLong))
+            put("level", before.level)
+            put("apps", before.appLevels.size)
+            put("appRanks", before.appLevels.values.sumOf(Int::toLong))
+            put("proApps", before.pro.size)
+            put("eventCards", before.events.size)
+            put("assistRanks", before.assists.values.sumOf(Int::toLong))
+        }
+    }
+
+    // Only confirmed terms and cycle identity matter. Routine clock and battery ticks can continue.
+    private fun syncQuoteId(before: GameState, terms: JsonObject): String {
+        val content = "${before.backup.cloud.syncs}:${before.prestigeRhythm.cycleStartedAt}:$terms"
+        return MessageDigest.getInstance("SHA-256").digest(content.toByteArray(Charsets.UTF_8)).toHexString()
+    }
 
     fun buyCloud(item: String, now: Long): String = act(now) { s ->
         CloudItem.entries.firstOrNull { it.name == item }?.let { engine.buyCloud(s, it) } ?: s
@@ -644,9 +896,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }.toString()
     }
 
-    private fun actions(s: GameState, now: Long, filesNow: BigInteger, offers: List<ClaimOffer>, gbNow: BigInteger): List<JsonObject> {
+    private fun actions(s: GameState, now: Long, filesNow: BigInteger, offers: List<ClaimOffer>, gbNow: BigInteger,
+        current: ActionForecast, protectedApp: String?, goalAction: NextAction?): List<JsonObject> {
         if (home != null) return emptyList()
-        val current = ActionForecast(engine, s)
         val actions = buildList {
             if (s.feverGaugeBp >= 10_000 && !engine.feverActive(s, now)) {
                 val gain = current.power * BigInteger.valueOf(engine.feverMultiplier(s) - 1_000L) / BigInteger.valueOf(1_000)
@@ -656,19 +908,102 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 add(NextAction("sync", "sync", reason = "cloud_wall"))
             else if (engine.resetSuggested(s) && engine.resetCadenceReady(s) && filesNow.signum() > 0)
                 add(NextAction("reset", "reset", reason = "factory_wall"))
+            if (goalAction != null && protectedApp == s.batteryGoalApp && (goalAction.kind == "buy" || goalAction.kind == "upgrade"))
+                add(goalAction)
             if (offers.any { it.grant != null }) add(NextAction("claim", "claimAll", reason = "rewards_ready"))
-            if (size < 3) addAll(current.spending().take(3 - size))
+            if (size < 3) {
+                if (protectedApp != null && current.deckUpgradePilotOpen) {
+                    if (goalAction != null && none { it.kind == goalAction.kind && it.id == goalAction.id }) add(goalAction)
+                } else addAll(current.spending().filter { candidate -> none { it.kind == candidate.kind && it.id == candidate.id } }.take(3 - size))
+            }
         }
-        return actions.map { a ->
-            val gain = if (a.gain.signum() <= 0 || current.power.signum() == 0) 0 else
-                (a.gain * BigInteger.valueOf(1_000) / current.power).min(BigInteger.valueOf(Int.MAX_VALUE.toLong())).toInt()
-            buildJsonObject {
-                put("kind", a.kind); put("id", a.id); put("reason", a.reason)
-                if (a.count > 1) put("n", a.count)
-                amount("costP", a.cost)
-                amount("gainPerMin", a.gain)
-                put("gainPerMinPermille", gain)
-                put("gainPct", gain / 10.0)
+        return actions.map { it.json(current) }
+    }
+
+    private fun NextAction.json(current: ActionForecast) = buildJsonObject {
+        val permille = if (gain.signum() <= 0 || current.power.signum() == 0) 0 else
+            (gain * BigInteger.valueOf(1_000) / current.power).min(BigInteger.valueOf(Int.MAX_VALUE.toLong())).toInt()
+        put("kind", kind); put("id", id); put("reason", reason)
+        if (count > 1) put("n", count)
+        amount("costP", cost)
+        amount("gainPerMin", gain)
+        put("gainPerMinPermille", permille)
+        put("gainPct", permille / 10.0)
+    }
+
+    private fun adviseApp(id: String, s: GameState, now: Long, offers: List<ClaimOffer>, current: ActionForecast): NextAction? {
+        return when {
+            engine.canBuy(s, id) -> NextAction("buy", id, engine.appPrice(s, id), reason = "goal_ready")
+            offers.any { it.grant != null && it.reward.getValue("p").jsonPrimitive.content != "0" } ->
+                NextAction("claim", "claimAll", reason = "goal_reward")
+            else -> current.upgradeToward(goalGap(id, s))
+                ?: if (engine.canSwipe(s, now)) NextAction("play", "board", reason = "goal_save") else null
+        }
+    }
+
+    private fun unlockGap(id: String, s: GameState): BigInteger = if (engine.unlocked(s, id)) BigInteger.ZERO else
+        (engine.rules.levelCeil(engine.rules.appUnlockLevel(Catalog.app(id)), s.backup.lv(BackupItem.FastBoot)) - s.runEarned)
+            .max(BigInteger.ZERO)
+
+    private fun goalGap(id: String, s: GameState) = (engine.appPrice(s, id) - s.wallet).max(unlockGap(id, s))
+
+    private fun batteryGoal(id: String, s: GameState, current: ActionForecast, action: NextAction?): JsonObject {
+        val price = engine.appPrice(s, id)
+        val remaining = (price - s.wallet).max(BigInteger.ZERO)
+        val canBuy = engine.canBuy(s, id)
+        return buildJsonObject {
+            put("appId", id)
+            put("canBuy", canBuy)
+            amount("priceP", price)
+            amount("remainingP", remaining)
+            put("progressPermille", if (canBuy) 1_000 else GrowthProgress.progressPermille(s.wallet, price))
+            if (!engine.unlocked(s, id)) putJsonObject("unlock") {
+                put("level", engine.rules.appUnlockLevel(Catalog.app(id)))
+                amount("remainingRunP", unlockGap(id, s))
+            }
+            action?.let { put("nextAction", it.json(current)) }
+        }
+    }
+
+    /** The return quote checks real swipe settlements outside the per-swipe snapshot. */
+    private fun returnGoal(s: GameState, now: Long): JsonObject? {
+        if (home != null) return null
+        val app = s.batteryGoalApp?.takeIf { engine.isBatteryGoal(s, it) } ?: return null
+        val current = ActionForecast(engine, s)
+        val offers = inbox(s, now, includeActions = false)
+        val advice = adviseApp(app, s, now, offers, current)
+        val gap = goalGap(app, s)
+        val claimEnough = advice?.kind == "claim" && offers.any {
+            it.grant != null && it.reward.getValue("p").jsonPrimitive.content.toBigInteger() >= gap
+        }
+        val playable = gap.signum() > 0 && !claimEnough && engine.canSwipe(s, now)
+        val immediate = if (playable) engine.immediateBurst(s) else null
+        val quotes = if (!playable) emptyList() else s.rows.asReversed().sortedBy { it.id != immediate?.first }
+            .filter { it.kind == RowKind.App || it.kind == RowKind.Spam || it.kind == RowKind.Wild }
+            .mapNotNull { row -> engine.swipe(s, row.id, now)?.let { row.id to it.state } }
+        val quickBuy = quotes.firstOrNull { (_, after) -> engine.canBuy(after, app) }
+        val action = if (quickBuy != null) NextAction("play", "board", reason = "goal_one_swipe") else advice
+        return buildJsonObject {
+            batteryGoal(app, s, current, action).forEach { (key, value) -> put(key, value) }
+            fun cue(kind: String, rowId: Long, matchIds: List<Long> = emptyList()) = putJsonObject("move") {
+                put("kind", kind)
+                put("rowId", rowId)
+                put("run", runKey(s))
+                put("atSwipe", s.swipes)
+                if (matchIds.isNotEmpty()) put("matchIds", JsonArray(matchIds.map(::JsonPrimitive)))
+                if (kind == "purchase_in_one" && quickBuy != null) amount("walletAfterP", quickBuy.second.wallet)
+            }
+            if (quickBuy != null) cue("purchase_in_one", quickBuy.first)
+            else if (action?.kind == "play") {
+                if (immediate != null) {
+                    val direct = quotes.firstOrNull { it.first == immediate.first }?.second
+                    val normalRow = engine.tutorialTarget(s, now)
+                    val normal = quotes.firstOrNull { it.first == normalRow }?.second
+                        ?: normalRow?.let { engine.swipe(s, it, now)?.state }
+                    if (direct != null && (normal == null || (direct.wallet >= normal.wallet && direct.runEarned >= normal.runEarned)))
+                        cue("burst", immediate.first, immediate.second)
+                }
+                else engine.chainSetup(s)?.let { cue("setup", it.firstId, it.matchIds) }
             }
         }
     }
@@ -795,16 +1130,13 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val account = s.account
         val pass = requireNotNull(account.speedPass)
         val dailyGranted = account.passDay == dayOf(now)
-        val files = engine.backupFilesExact(s).let { raw ->
-            if (account.backupBoost) raw * BigInteger.valueOf(100L + engine.rules.backupBoostPercent) / BigInteger.valueOf(100)
-            else raw
-        }
+        val files = engine.resetFilesWithBooster(s, engine.backupFilesExact(s))
         return buildJsonObject {
             summary.forEach { (key, value) -> put(key, value) }
             put("dataDaily", engine.rules.passDailyCredits + pass.dailyData)
             put("dailyGranted", dailyGranted)
             if (dailyGranted) account.passDailyPaidData?.let { put("todayData", it) }
-            amount("extraFiles", files * BigInteger.valueOf(pass.prestigePermille.toLong()) / BigInteger.valueOf(1_000) - files)
+            amount("extraFiles", engine.applyPrestigePass(s, now, files) - files)
             amount("recentRateP", s.earnRate / BigInteger.valueOf(60))
         }
     }
@@ -825,7 +1157,11 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("data", a.credits)
             put("vouchers", a.starVouchers)
             putJsonArray("packs") { offers.packs.forEach { p -> add(buildJsonObject { put("id", p.id); put("data", p.data); put("gets", packGets(s, p)); put("won", p.won) }) } }
-            put("firstData", firstData(s)); put("firstBonusCap", offers.firstBonusCap); put("baseWon", offers.baseWonPerData)
+            put("firstData", firstData(s))
+            put("firstTopUpMultiplier", FIRST_TOP_UP_MULTIPLIER)
+            // The legacy banner shows the largest bonus available in the catalog.
+            put("firstBonusCap", offers.packs.maxOf { offers.dataReceived(it, first = true) - it.data })
+            put("baseWon", offers.baseWonPerData)
             put("starterProductId", offers.starterProductId)
             put("rookieProductId", offers.rookieProductId)
             putJsonObject("passProductIds") {
@@ -1073,10 +1409,12 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     add(buildJsonObject {
                         put("id", c.name); put("label", c.label); put("lv", s.backup.cloud.lv(c)); put("max", c.max)
                         val exact = engine.cloudPriceExact(s, c)
-                        put("price", exact.legacyPrestige()); put("open", engine.cloudOpen(s, c)); put("minSyncs", c.minSyncs)
+                        val open = engine.cloudOpen(s, c)
+                        put("price", exact.legacyPrestige()); put("open", open); put("minSyncs", c.minSyncs)
                         amount("priceExact", exact)
                         put("repeatable", engine.cloudRepeats(s, c))
-                        put("canBuy", engine.cloudOpen(s, c) && s.backup.cloud.gbExact >= exact)
+                        put("canBuy", open && s.backup.cloud.gbExact >= exact)
+                        if (home == null && open && s.backup.cloud.lv(c) < Int.MAX_VALUE) putCloudUpgradeEffects(s, c)
                     })
                 }
             }
@@ -1270,6 +1608,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     private fun act(
         now: Long, offline: Boolean = false, prestige: String? = null,
         operation: String? = null, operationId: String? = null,
+        cloudUpgrade: CloudUpgradeSelection? = null, failureReason: String? = null,
         quoted: ((GameState) -> BigInteger)? = null, f: (GameState) -> GameState,
     ): String {
         val before = tick(now)
@@ -1286,6 +1625,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val scenes = if (changed) takeScenes(before, now, source) else emptyList()
         return buildJsonObject {
             put("ok", changed)
+            if (!changed && failureReason != null) put("reason", failureReason)
             putProgress(before, now, if (source == "reward_claimed") "reward" else source, scenes)
             if (changed && (paidPrestige || operation != null))
                 put("telemetryEvent", telemetryEvent(source, operationId) {
@@ -1301,6 +1641,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     }
                 })
             if (changed && home == null) {
+                if (prestige == "reset" && paidPrestige) {
+                    val gb = engine.repeatSyncOfferAfterReset(before, state, now)
+                    if (gb.signum() > 0) putJsonObject("syncOffer") { amount("gb", gb) }
+                }
                 val earned = (state.runEarned - before.runEarned).max(BigInteger.ZERO)
                 if (prestige == null && (earned.signum() > 0 || quote.signum() > 0)) {
                     val lost = (quote - earned).max(BigInteger.ZERO)
@@ -1311,10 +1655,16 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     val old = if (factory) before.backup.filesExact else before.backup.cloud.gbExact
                     val wallet = if (factory) state.backup.filesExact else state.backup.cloud.gbExact
                     val lifetime = if (factory) state.backup.lifetimeExact else state.backup.cloud.lifetimeExact
-                    amount("paid", (wallet - old).max(BigInteger.ZERO))
+                    val paid = wallet - old + (cloudUpgrade?.costGb ?: BigInteger.ZERO)
+                    amount("paid", paid.max(BigInteger.ZERO))
+                    if (cloudUpgrade != null) putJsonObject("cloudUpgrade") {
+                        put("id", cloudUpgrade.item.name)
+                        put("rank", cloudUpgrade.rankAfter)
+                        amount("costGb", cloudUpgrade.costGb)
+                        amount("gbLeft", wallet)
+                    }
                     put("lifetimeLog10", if (lifetime.signum() > 0) RuleSet.log10(lifetime) else -1.0)
                     put("intervalActiveMs", if (factory) before.runActiveMs else before.cycleActiveMs)
-                    val paid = wallet - old
                     if (paid.signum() > 0) put("paidLog10", RuleSet.log10(paid))
                     if (!factory && before.backup.cloud.syncs > 0) before.prestigeRhythm.cycleStartedAt?.let {
                         put("intervalMs", (now - it).coerceAtLeast(0))
@@ -1379,13 +1729,221 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         put("multiplierPermille", bonus.multiplierPermille)
     }
 
+    private fun prestigeExchange(s: GameState, files: BigInteger, gb: BigInteger): JsonObject {
+        val inventory = s.account.prestigeExchange ?: PrestigeExchangeInventory()
+        val stars = s.account.premium.entries.filter { Catalog.hasApp(it.key) && it.value in 1..engine.rules.premiumMaxStars }
+            .sortedBy { it.key }
+        val count = stars.size + if (inventory.mutation?.app != null) 1 else 0
+        return buildJsonObject {
+            put("generation", inventory.generation)
+            put("resetReleaseLimit", if (s.level >= engine.rules.resetLevel && files.signum() > 0) minOf(1, count) else 0)
+            put("syncReleaseLimit", if (gb.signum() > 0) count else 0)
+            putJsonArray("assignedStars") {
+                stars.forEach { (app, rank) -> add(buildJsonObject {
+                    put("app", app)
+                    put("tier", Catalog.app(app).tier)
+                    put("stars", rank)
+                }) }
+            }
+            putJsonArray("starVouchers") {
+                inventory.starVouchers.forEach { voucher -> add(buildJsonObject {
+                    put("id", voucher.id)
+                    put("tier", voucher.tier)
+                    put("stars", voucher.stars)
+                    put("targets", JsonArray(PrestigeExchange.starTargets(engine, s, voucher).map(::JsonPrimitive)))
+                }) }
+            }
+            inventory.mutation?.let { right -> putJsonObject("mutation") {
+                put("grade", right.grade)
+                put("app", right.app?.let(::JsonPrimitive) ?: JsonNull)
+                put("active", PrestigeExchange.activeMutation(engine.rules, s) != null)
+                if (right.app == null) put("targets", JsonArray(
+                    PrestigeExchange.mutationTargets(engine, s, right.grade).map(::JsonPrimitive)))
+            } }
+            put("researchCostData", PrestigeExchange.researchCost)
+            put("researchOffers", JsonArray(PrestigeExchange.researchOffers(engine, s).map(::JsonPrimitive)))
+        }
+    }
+
+    private fun recoveryJob(s: GameState, now: Long): JsonObject? {
+        if (!RecoveryJobs.enabled(engine.rules) || home != null || s.challengeBoard) return null
+        val job = s.recoveryJob
+        val offer = if (job == null) RecoveryJobs.offer(engine, s, now) else null
+        if (job == null && offer == null) return null
+        return buildJsonObject {
+            put("run", runKey(s))
+            if (offer != null) {
+                put("status", "offered")
+                put("targetApp", offer.target)
+                put("choices", JsonArray(offer.kinds.map { JsonPrimitive(it.id) }))
+                put("rewardKind", RecoveryJobs.reward(engine.rules).id)
+            }
+            if (job != null) {
+                put("status", when {
+                    job.paid != null -> "completed"
+                    RecoveryJobs.goalsMet(job) -> "awaiting_payout"
+                    else -> "active"
+                })
+                put("targetApp", job.targetApp)
+                put("kind", job.kind.id)
+                val reward = job.reward ?: when {
+                    job.swapGranted -> RecoveryJobReward.Swap
+                    job.paid != null -> RecoveryJobReward.Points
+                    else -> RecoveryJobs.reward(engine.rules)
+                }
+                put("rewardKind", reward.id)
+                if (job.kind == RecoveryJobKind.Mixed) {
+                    put("bursts", job.bursts)
+                    put("categories", job.categories.size)
+                } else {
+                    put("feverApps", if (RecoveryJobs.goalsMet(job) || (engine.feverActive(s, now) && job.feverUntil == s.feverUntil))
+                        job.feverApps.size else 0)
+                }
+                if (job.swapGranted) put("swapGranted", true)
+                if (job.paid != null && reward == RecoveryJobReward.Points) amount("paidP", job.paid)
+            }
+            put("requiredBursts", RecoveryJobs.requiredBursts)
+            put("requiredCategories", RecoveryJobs.requiredCategories)
+            put("requiredFeverApps", RecoveryJobs.requiredFeverApps)
+        }
+    }
+
     private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
         val main = home ?: s
         val gbNow = if (home == null) engine.cloudGbExact(s, now) else BigInteger.ZERO
+        // Main-run cloud count and exact GB, so a client whose sync reply was lost can tell from a fresh snapshot
+        // whether the sync landed (api-changes.md 확정 응답이 유실됐을 때의 상태 확인).
+        putJsonObject("cloudSync") { put("count", main.backup.cloud.syncs); amount("gb", main.backup.cloud.gbExact) }
+        if (home == null) putJsonObject("prestigePayout") {
+            val files = if (s.level >= engine.rules.resetLevel) engine.resetFilesWithBooster(s, filesNow) else BigInteger.ZERO
+            amount("files", engine.applyPrestigePass(s, now, files))
+            amount("gb", engine.applyPrestigePass(s, now, gbNow))
+        }
+        val rhythm = s.prestigeRhythm
+        if (home == null && engine.rules.prestigeCarryPilot && s.level < rhythm.wallLevel && rhythm.replayCarryP.signum() > 0)
+            putJsonObject("prestigeCarry") {
+                put("wallLevel", rhythm.wallLevel)
+                amount("remainingP", rhythm.replayCarryP)
+            }
         put("telemetry", ProgressPresentation.telemetry(engine, s, now, gbNow))
         val offers = inbox(s, now, includeActions = true)
+        val current = ActionForecast(engine, s)
+        val protectedApp = if (home == null) current.protectedApp() else null
+        val goalAction by lazy { protectedApp?.let { adviseApp(it, s, now, offers, current) } }
         put("claimables", JsonArray(offers.map { it.json() }))
-        put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow)))
+        recoveryJob(s, now)?.let { put("recoveryJob", it) }
+        if (BoardTools.enabled(engine.rules) && home == null && !s.challengeBoard) putJsonObject("boardTools") {
+            put("run", runKey(s))
+            put("swapEnabled", engine.rules.notificationSwapPilot)
+            put("swapUnlocked", s.account.notificationSwapUnlocked)
+            put("swapCharge", if (BoardTools.canSwap(engine.rules, s)) 1 else 0)
+            putJsonArray("swapPairs") {
+                engine.notificationSwapOptions(s).forEach { (first, second, burstContacts) -> add(buildJsonObject {
+                    put("first", first)
+                    put("second", second)
+                    put("burstContacts", burstContacts)
+                }) }
+            }
+            put("spamShieldEnabled", engine.rules.spamShieldPilot)
+            put("spamShieldAvailable", BoardTools.shieldAvailable(engine.rules, s, now))
+            val moves = BoardTools.shieldMoveEstimate(engine, s, now)
+            put("spamShieldHasMoves", moves >= BoardTools.shieldRecommendedMoves)
+            put("spamShieldMoveEstimate", moves)
+            put("spamShieldLeftMs", if (BoardTools.shieldActive(engine.rules, s, now)) s.account.spamShieldUntil - now else 0)
+            put("spamShieldDurationMs", BoardTools.shieldDurationMs)
+            val filterRank = s.backup.lv(BackupItem.SpamFilter)
+            put("fallSpamScalePermille", BoardTools.spamChainPermille(engine.rules, filterRank))
+            if (engine.rules.spamFilterStepsPilot && filterRank < BackupItem.SpamFilter.max) {
+                val next = (filterRank.coerceAtLeast(0) / 10 + 1) * 10
+                putJsonObject("nextFilterStep") {
+                    put("rank", next)
+                    put("scalePermille", BoardTools.spamChainPermille(engine.rules, next))
+                }
+            }
+        }
+        if (home == null) LateChainGoals.current(engine, s)?.let { goal ->
+            putJsonObject("lateChainGoal") {
+                put("app", goal.app)
+                put("nextLevel", s.level + 1)
+                put("appUnlockLevel", engine.rules.appUnlockLevel(Catalog.app(goal.app)))
+                put("qualifyingMoves", goal.qualifyingMoves)
+                put("requiredMoves", engine.rules.lateChainGoalMoves)
+                put("requiredPhysicalBursts", LateChainGoals.requiredPhysicalBursts)
+                amount("quotedP", goal.quotedP)
+                goal.targetLevel?.let { put("targetLevel", it) }
+                amount("remainingP", LateChainGoals.missingP(engine, s, goal.targetLevel ?: goal.level + 1))
+            }
+        }
+        put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current, protectedApp, goalAction)))
+        if (home == null && current.deckUpgradeLines.isNotEmpty()) putJsonObject("deckUpgrades") {
+            put("run", runKey(s))
+            protectedApp?.let { put("goalApp", it) }
+            putJsonArray("lines") {
+                for (line in current.deckUpgradeLines) add(buildJsonObject {
+                    put("id", line.id)
+                    put("rank", line.rank)
+                    put("active", line.active)
+                    put("unlockLevel", line.unlockLevel)
+                    put("ranksToStep", DeckUpgrades.ranksToStep(line.rank))
+                    put("members", JsonArray(line.members.map(::JsonPrimitive)))
+                    fun putQuote(key: String, count: Int) {
+                        val quote = DeckUpgrades.quote(engine, s, line, count) ?: return
+                        val gain = current.scopeGain(quote)
+                        putJsonObject(key) {
+                            put("count", count)
+                            amount("costP", quote.cost)
+                            put("affordable", quote.cost <= s.wallet)
+                            amount("gainPerMin", gain.max(BigInteger.ZERO))
+                            put("gainBasisPoints", if (current.power.signum() <= 0) 0 else
+                                (gain.max(BigInteger.ZERO) * BigInteger.valueOf(10_000) / current.power)
+                                    .min(BigInteger.valueOf(Int.MAX_VALUE.toLong())).toInt())
+                        }
+                    }
+                    putQuote("next", 1)
+                    putQuote("step", DeckUpgrades.ranksToStep(line.rank))
+                })
+            }
+        }
+        if (home == null && engine.rules.prestigeExchangePilot && !s.challengeBoard)
+            put("prestigeExchange", prestigeExchange(s, filesNow, gbNow))
+        if (home == null && engine.rules.mutationTrialPilot && !s.challengeBoard) {
+            val mutationOffers = MutationTrials.offers(engine.rules, s)
+            val trial = s.account.mutationTrial
+            if (trial != null || mutationOffers.isNotEmpty()) putJsonObject("mutationTrial") {
+                putJsonArray("offers") {
+                    mutationOffers.forEach { offer ->
+                        val preview = s.copy(deckMutationPilot = offer)
+                        add(buildJsonObject {
+                            put("app", offer.appId)
+                            put("category", offer.category.name)
+                            putJsonArray("categorySynergyChanges") {
+                                s.active.forEach { appId ->
+                                    val before = engine.synergy(s, appId).second
+                                    val after = engine.synergy(preview, appId).second
+                                    if (before != after) add(buildJsonObject {
+                                        put("app", appId)
+                                        put("beforePct", before)
+                                        put("afterPct", after)
+                                    })
+                                }
+                            }
+                        })
+                    }
+                }
+                put("limit", 30)
+                if (trial != null) {
+                    put("app", trial.appId)
+                    put("remaining", trial.remaining)
+                    val active = MutationTrials.active(engine.rules, s) != null
+                    put("status", when {
+                        trial.endedByPrestige -> "expired"
+                        trial.remaining <= 0 -> "completed"
+                        active -> "active"
+                        else -> "paused"
+                    })
+                } else put("status", "available")
+            }
+        }
         OpeningRewards.nextAt(s, now, engine.rules)?.let { put("openingRewardNextAt", it) }
         put("openingUpgradeScalePermille", main.openingUpgradeScalePermille ?: 1_000)
         putJsonObject("cosmeticReveal") {
@@ -1502,6 +2060,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("nextCellAtMs", battery.nextCellAtMs?.let(::JsonPrimitive) ?: JsonNull)
             put("fullAtMs", battery.fullAtMs?.let(::JsonPrimitive) ?: JsonNull)
             put("canSwipeNow", battery.canSwipeNow)
+            if (protectedApp != null) put("goal", batteryGoal(protectedApp, s, current, goalAction))
         }
         activeSpeedPass(main, now)?.let { put("activeSpeedPass", it) }
         put("now", now)
@@ -1525,6 +2084,25 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             }
         }
         putJsonArray("rows") { s.rows.forEach { add(row(it)) } }
+        if (home == null && s.swipes > 0) {
+            val setup = engine.chainSetup(s)
+            if (setup != null) putJsonObject("chainSetup") {
+                put("atSwipe", s.swipes)
+                put("firstId", setup.firstId)
+                put("nextId", setup.nextId)
+                put("matchIds", JsonArray(setup.matchIds.map(::JsonPrimitive)))
+            }
+            val run = runKey(s)
+            chainReading.cue(s, run, setup)?.let { cue ->
+                putJsonObject("chainReading") {
+                    put("phase", cue.phase)
+                    put("run", run)
+                    put("atSwipe", s.swipes)
+                    cue.firstId?.let { put("firstId", it) }
+                    put("matchIds", JsonArray(cue.matchIds.map(::JsonPrimitive)))
+                }
+            }
+        }
         putJsonArray("deckApps") {
             s.active.forEach { id ->
                 add(buildJsonObject {
@@ -1535,7 +2113,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             }
         }
         putJsonArray("shopApps") {
-            Catalog.forRules(engine.rules).filter { it.id !in s.appLevels && engine.unlocked(s, it.id) }
+            engine.openShopApps(s)
                 .sortedBy { engine.appPrice(s, it.id) }.take(6).forEach { a ->
                     add(buildJsonObject {
                         put("id", a.id); put("name", a.name); put("tier", a.tier)
@@ -1545,10 +2123,21 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }
     }
 
-    private fun outcome(o: SwipeOutcome, now: Long, before: GameState, scenes: List<JsonObject>): JsonObject = buildJsonObject {
+    private fun outcome(
+        o: SwipeOutcome, now: Long, before: GameState, scenes: List<JsonObject>, reading: ChainReading.Result? = null,
+    ): JsonObject = buildJsonObject {
         put("ok", true)
         putProgress(before, now, "swipe", scenes)
+        reading?.let {
+            putJsonObject("chainReadingResult") {
+                put("kind", it.kind)
+                put("matchIds", JsonArray(it.matchIds.map(::JsonPrimitive)))
+            }
+        }
         if (home == null) put("telemetryEvent", telemetryEvent("swipe") {
+            if (o.beats.any { it is Beat.Swapped }) put("input", "swap")
+            val blocked = o.beats.count { it is Beat.SpamBlocked }
+            if (blocked > 0) put("autoBlockedSpam", blocked)
             put("firstSwipe", state.account.stats[Stat.Swipes.name] == 1L)
             put("firstBatteryDepleted", before.account.firstBatteryDepletedAtMs == null &&
                 state.account.firstBatteryDepletedAtMs != null)
@@ -1558,8 +2147,21 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("end", o.beats.filterIsInstance<Beat.ChainEnd>().lastOrNull()?.reason?.name?.lowercase() ?: "none")
         })
         put("earned", big(o.earned))
-        if (o.reserveAdded.signum() > 0 || o.reserveReleased.signum() > 0) {
+        if (state.recoveryJob?.swapGranted == true && before.recoveryJob?.swapGranted != true) {
+            put("recoverySwapGranted", true)
+        } else if (before.recoveryJob?.paid == null && state.recoveryJob?.paid != null &&
+            state.recoveryJob?.reward == RecoveryJobReward.Shield) {
+            put("recoveryShieldGranted", true)
+        } else if (before.recoveryJob?.paid == null && state.recoveryJob?.paid != null) {
+            amount("recoveryPaidP", o.recoveryPaid)
+        }
+        val reserveChanged = o.reserveAdded.signum() > 0 || o.reserveReleased.signum() > 0 || o.recoveryPaid.signum() > 0
+        if (o.lateChainPaid.signum() > 0) amount("lateChainPaidP", o.lateChainPaid)
+        if (o.frontierChainPaid.signum() > 0) amount("frontierChainPaidP", o.frontierChainPaid)
+        if (o.prestigeCarryPaid.signum() > 0) amount("prestigeCarryPaidP", o.prestigeCarryPaid)
+        if (reserveChanged || o.lateChainPaid.signum() > 0 || o.frontierChainPaid.signum() > 0 || o.prestigeCarryPaid.signum() > 0)
             amount("walletPaid", o.walletPaid)
+        if (reserveChanged) {
             amount("growthReserveAdded", o.reserveAdded)
             amount("growthReserveReleased", o.reserveReleased)
         }
@@ -1577,6 +2179,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     }
 
     private fun beat(b: Beat, prevLast: BigInteger, tierMax: Int?): JsonObject = when (b) {
+        is Beat.Swapped -> buildJsonObject { put("t", "swapped"); put("upperId", b.upperId); put("lowerId", b.lowerId) }
+        is Beat.SpamBlocked -> buildJsonObject { put("t", "spamBlocked"); put("id", b.rowId) }
         is Beat.Swiped -> buildJsonObject {
             put("t", "swiped"); put("id", b.row.id); put("earned", big(b.earned)); put("kind", b.row.kind.name)
             b.row.event?.let { put("event", it.name) }; b.row.alert?.let { put("alert", it.name) }

@@ -1,5 +1,19 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/11 코어를 인계본과 맞춤 · 막혔던 테스트 통과 · 앱 브리지 빠진 호출 연결
+- 코어: 저장소 core/src를 Codex 인계본 affa0c4 소스로 올림. 6a347cc 방전 복귀, 612a8f5 판 읽기, 9e56e81 모두 강화까지 포함된 판임을 확인함.
+- d1503bf3은 jar만 있어서 화면이 쓰는 한 가지만 직접 넣음. snapshot에 `cloudSync {count, gb, gbShort}`가 생겨, 동기화 응답이 유실돼도 새 스냅샷으로 완료 여부를 판단함.
+- 0446ec30 젤리 안내는 운영 기본값이 아닌 검수 후보라 넣지 않음. 앱 효과 JSON(a810fa34, 회차 note)은 저장소에 이미 반영돼 있었음.
+- TuningTelemetryTest는 저장소판을 유지함. 인계본 테스트는 저장소에 없는 앱 쪽 미루 알림 이벤트 4종을 기대해서임. 코어 테스트 258개 전부 통과.
+- 앱 브리지(GameBridge): 화면은 부르는데 앱에 없던 호출을 연결함. 대상은 syncPlan, syncConfirmed, syncWithUpgrade, resumeBatteryGoal, setBatteryGoal이며, 이전 APK에서는 동기화 견적·확정과 방전 목표가 기기에서 동작하지 않았음.
+- synctest: lost-* 모드에서 초기화 연출 버튼을 누르게 고침.
+  - reset-offer 통과: 3.2K 제안 → 견적 → 확정, 재전송 거부, 3,275 GB.
+  - lost-single·lost-bundle·lost-nopanel·lost-blind 통과: 3,275 / 3,274 GB, 동기화 5회, 재전송 0.
+  - files-now·files-now-bundle·files-now-error·reset-now·at-ceiling·locked 통과.
+- dndtest 통과(판 읽기·방전 목표·짧은 복귀 1회 제안).
+- 회귀 통과: vntest, paneltest, lvtest, costest, settingstest, onbtest, rendertest, playtest, bmtest, prestigetest.
+- core-catalog.json 재생성(엔진 변경 반영).
+
 ## 12/11 한국어에 영어 새던 것 · 상점 이름 줄바꿈 · 깨진 테스트 수리
 - 버그: 한국어 모드에서 번역표(core-ko)에 없는 엔진 문구를 영어로 대체해, 백업·클라우드 상점 이름이 "Notification value ×1.25"처럼 영어로 나왔다(12/11 언어 팩 작업 때 생긴 것). 엔진 원문이 한국어이므로 한국어·영어는 영어 대체를 안 하고, 다른 언어만 영어로 대체한다.
 - 상점 이름 줄바꿈: 백업·클라우드 상점 이름은 " · "에서만 끊고(이름 / 효과), 끝의 숫자는 앞 단어에 붙임. "빠른 부팅 · 레벨 기준 / P −10%" 같은 어색한 끊김 없음.

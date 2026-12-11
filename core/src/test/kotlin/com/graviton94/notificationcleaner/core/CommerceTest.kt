@@ -25,24 +25,48 @@ class CommerceTest {
         val amounts = listOf(100L, 540L, 1200L, 3700L, 8600L, 16_800L)
         for ((i, amount) in amounts.withIndex()) {
             val w = session()
-            val bonus = minOf(1200L, amount)
+            val firstTopUp = amount * 2
             val id = "data_$amount"
-            val packs = Json.parseToJsonElement(w.bm(now)).jsonObject.getValue("packs").jsonArray
-            val quote = packs[i].jsonObject
+            val bm = Json.parseToJsonElement(w.bm(now)).jsonObject
+            assertEquals(2L, bm.getValue("firstTopUpMultiplier").jsonPrimitive.long)
+            assertEquals(16_800L, bm.getValue("firstBonusCap").jsonPrimitive.long)
+            val quote = bm.getValue("packs").jsonArray[i].jsonObject
             assertEquals(id, quote.getValue("id").jsonPrimitive.content)
             assertEquals(prices[i].toLong(), quote.getValue("won").jsonPrimitive.long)
-            assertEquals(amount + bonus, quote.getValue("gets").jsonPrimitive.long)
+            assertEquals(firstTopUp, quote.getValue("gets").jsonPrimitive.long)
             w.buyData(id, "first", now)
             w.buyData(id, "first", now)
-            assertEquals(amount + bonus, w.state.account.credits)
+            assertEquals(firstTopUp, w.state.account.credits)
             w.buyData("data_100", "second", now)
-            assertEquals(amount + bonus + 100, w.state.account.credits)
+            assertEquals(firstTopUp + 100, w.state.account.credits)
         }
         val bm = Json.parseToJsonElement(session().bm(now)).jsonObject
         assertEquals("starter_pack", bm.getValue("starterProductId").jsonPrimitive.content)
         assertEquals("rookie_pass", bm.getValue("rookieProductId").jsonPrimitive.content)
         assertEquals(mapOf("month" to "pass_monthly", "Turbo" to "pass_turbo", "Ultra" to "pass_ultra"),
             bm.getValue("passProductIds").jsonObject.mapValues { it.value.jsonPrimitive.content })
+    }
+
+    @Test fun bundlesAndSubscriptionsLeaveTheSharedFirstTopUpAvailable() {
+        for ((pass, firstDayData) in mapOf("month" to 360L, "Turbo" to 360L, "Ultra" to 560L)) {
+            val w = session()
+            w.buyStarter("starter", now)
+            assertEquals(500L, w.state.account.credits)
+            w.buyRookie("rookie", now)
+            w.claimRookie(now)
+            assertEquals(850L, w.state.account.credits)
+            w.buyPass(pass, "pass", now)
+            val granted = 850L + firstDayData
+            assertEquals(granted, w.state.account.credits)
+
+            val restored = WebSession(engine, SaveCodec.decode(w.save()), now)
+            assertTrue(Json.parseToJsonElement(restored.bm(now)).jsonObject.getValue("firstData").jsonPrimitive.boolean)
+            restored.buyData("data_540", "top-up", now)
+            assertEquals(granted + 1080L, restored.state.account.credits)
+            assertFalse(Json.parseToJsonElement(restored.bm(now)).jsonObject.getValue("firstData").jsonPrimitive.boolean)
+            restored.buyData("data_1200", "another-top-up", now)
+            assertEquals(granted + 1080L + 1200L, restored.state.account.credits)
+        }
     }
 
     @Test fun passValueShowsCashAndTimeSeparatelyAtTheRegisteredPrices() {

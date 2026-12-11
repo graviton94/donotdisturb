@@ -19,7 +19,7 @@ data class AchievementRank(
     val id: String, val rank: Int, val progress: BigInteger, val nextGoal: BigInteger, val pieces: Int,
 )
 
-/** Income rewards use the current run's recent rate. They never feed back into the sampled rate. */
+/** Values a reward from the current run's recent rate. The caller decides whether to sample its payout. */
 object IncomeRewards {
     fun amount(s: GameState, milliMinutes: Int): BigInteger =
         s.earnRate * BigInteger.valueOf(milliMinutes.toLong()) / BigInteger.valueOf(1_000)

@@ -55,6 +55,38 @@ class CoreRulesTest {
     }
 
     @Test
+    fun reusedDeckScaleMatchesTheUnreducedFormulaAtAndBelowTheCap() {
+        val apps = listOf("alarm", "memo", "weather", "contacts", "game_arena", "game_royale", "game_jelly", "game_dash")
+        val random = kotlin.random.Random(77)
+        for (cap in listOf(1_200, 10_000)) {
+            val rules = RuleSet.live().copy(synergyCapPermille = cap)
+            val engine = Engine(rules)
+            val base = engine.newGame(now, 12).copy(appLevels = apps.associateWith { 13 })
+            repeat(80) { trial ->
+                val state = base.copy(active = apps.shuffled(random).take(2 + trial % 7))
+                val id = state.active.first()
+                val app = Catalog.app(id)
+                val (region, category) = engine.synergy(state, id)
+                val sets = (engine.activeSets(state) - 1).coerceAtLeast(0)
+                var num = valueOf((100L + region) * (100L + category)) * valueOf(rules.diversityPermille.toLong()).pow(sets)
+                var den = valueOf(10_000) * valueOf(1_000).pow(sets)
+                if (num * valueOf(1_000) > valueOf(cap.toLong()) * den) {
+                    num = valueOf(cap.toLong())
+                    den = valueOf(1_000)
+                }
+                val chain = if (trial == 79) Int.MAX_VALUE else trial % 11
+                val count = if (trial % 2 == 0) valueOf(3) else BigInteger.TEN.pow(340) + valueOf(17)
+                val ctx = EarnCtx()
+                val effect = engine.effectPermille(state, app, count, chain, ctx)
+                val (baseNum, baseDen) = rules.baseValue(app, 13, state.backup, taper = false)
+                val expected = count * baseNum * num * valueOf(10L + 10L * chain) * valueOf(effect) * valueOf(1_000_000) /
+                    (baseDen * den * valueOf(10_000_000_000L))
+                assertEquals(expected, engine.earn(state, id, count, chain, ctx))
+            }
+        }
+    }
+
+    @Test
     fun targetPreviewMatchesFullSwipesWithNoHiddenArrivals() {
         val e = Engine(RuleSet(fallingChains = false))
         val apps = listOf("alarm", "memo", "weather", "ctaxi", "maps", "chat", "reddit", "match", "music")

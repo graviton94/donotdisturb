@@ -86,7 +86,8 @@ class LaunchOperationsTest {
 
     @Test
     fun displayOnlyCosmeticSlotsStayEmptyUntilOwnedAndDoNotChangeTheSeasonShop() {
-        val s = engine.newGame(now, 5).withAccount { it.copy(pieces = 100) }
+        val classic = Cosmetics.items.filter { it.season == 0 }.map { it.id }.toSet()
+        val s = engine.newGame(now, 5).withAccount { it.copy(pieces = 100, ownedCosmetics = classic) }
         fun loadout(session: WebSession) =
             Json.parseToJsonElement(session.snapshot(now)).jsonObject.getValue("cosmeticLoadout").jsonObject
         val session = WebSession(engine, s, now)
@@ -96,8 +97,11 @@ class LaunchOperationsTest {
             assertEquals(JsonNull, loadout(session)[item.kind.id])
             assertNull(Cosmetics.equip(s, item.id))
             val seasonStart = LocalDate.of(2026, 12, 7).toEpochDay() * DAY_MS
-            assertNull(Cosmetics.buy(s, item.id, seasonStart + 90 * DAY_MS))
-            assertTrue(Cosmetics.offer(s, seasonStart + 90 * DAY_MS).none { it.item.id == item.id })
+            val premiere = seasonStart + 28 * (item.season - 1) * DAY_MS
+            for (date in listOf(premiere, premiere + 8 * DAY_MS, premiere + 90 * DAY_MS)) {
+                assertNull(Cosmetics.buy(s, item.id, date))
+                assertTrue(Cosmetics.offer(s, date).none { it.item.id == item.id })
+            }
         }
         val owned = s.withAccount { it.copy(ownedCosmetics = samples.map { item -> item.id }.toSet() + "mint_shade") }
         val equipped = (samples.map { it.id } + "mint_shade").fold(owned) { prev, id ->

@@ -2,16 +2,36 @@ package com.graviton94.notificationcleaner.core
 
 import com.sun.net.httpserver.HttpServer
 import java.io.File
+import java.io.IOException
+import java.math.BigInteger.ONE
 import java.net.InetSocketAddress
 import java.net.URLDecoder
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 
 /**
  * Desktop stand-in for the Android bridge: serves the game page and answers the same calls from one [WebSession],
  * so the page can be played and screenshotted in a browser. `gradle -p core run --args="serve 8765 ../app/src/main/assets/game"`
  * Query `?seed=` on /api/new restarts with a fixed seed.
  */
-fun serve(port: Int, root: File, initialSave: File? = null) {
-    var session = WebSession(state = initialSave?.readText()?.let(SaveCodec::decode))
+fun serve(
+    port: Int, root: File, initialSave: File? = null, saveTo: File? = null,
+    mutationTrial: Boolean = false, prestigeExchange: Boolean = false, deckUpgrades: Boolean = false,
+    recoveryJobs: Boolean = false,
+    notificationSwap: Boolean = false, spamFilterSteps: Boolean = false, spamShield: Boolean = false,
+) {
+    val assets = root.canonicalFile.toPath()
+    val saveFile = saveTo?.canonicalFile
+    require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
+    val live = Engine(RuleSet.live().copy(mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
+        deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs, notificationSwapPilot = notificationSwap,
+        spamFilterStepsPilot = spamFilterSteps, spamShieldPilot = spamShield))
+    fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
+    val source = saveFile?.takeIf { it.exists() } ?: initialSave
+    var session = sessionFor(source?.readText()?.let(SaveCodec::decode))
+    var persisted = session.saveState()
+    if (saveFile != null) writeDevSave(saveFile, persisted)
     var clockOffset = 0L
     val server = HttpServer.create(InetSocketAddress("127.0.0.1", port), 0)
     server.createContext("/api/") { ex ->
@@ -20,6 +40,8 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
         val route = ex.requestURI.path.removePrefix("/api/")
         if (route == "new" || route == "wipe") clockOffset = 0L
         val now = q["now"]?.toLongOrNull() ?: System.currentTimeMillis() + clockOffset
+        val generation = q["generation"]?.toLongOrNull()
+        val app = q["app"].orEmpty()
         val body = when (route) {
             "v19Fixture" -> {
                 val stamp = java.time.LocalDate.parse(q["day"] ?: "2026-12-10").toEpochDay() * DAY_MS + 36_000_000
@@ -37,17 +59,25 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
                     }
                 var ready = GrowthProgress.lockPeriodAtEntry(GrowthProgress.begin(demo, stamp), stamp)
                 ready = ready.withAccount { it.copy(dailyGoals = it.dailyGoals?.let { goal -> goal.copy(progress = goal.goals) }) }
-                session = WebSession(state = ready, now = stamp)
+                session = sessionFor(ready, stamp)
                 session.snapshot(stamp)
             }
             "new" -> {
                 val seed = q["seed"]?.toLongOrNull() ?: now
-                val live = Engine(RuleSet.live())
-                session = WebSession(live, live.newGame(now, seed), now)
+                session = sessionFor(live.newGame(now, seed), now)
                 session.snapshot(now)
             }
             "snapshot" -> session.snapshot(now)
-            "sync" -> session.sync(now)
+            "startMutationTrial" -> session.startMutationTrial(q["app"].orEmpty(), now)
+            "startRecoveryJob" -> session.startRecoveryJob(q["kind"].orEmpty(), q["run"].orEmpty(), now)
+            "swapNotifications" -> session.swapNotifications(q["first"]?.toLongOrNull() ?: -1, q["second"]?.toLongOrNull() ?: -1,
+                q["run"].orEmpty(), now)
+            "startSpamShield" -> session.startSpamShield(now)
+            "buyDeckUpgrade" -> session.buyDeckUpgrade(q["id"].orEmpty(), q["rank"]?.toIntOrNull() ?: -1,
+                q["n"]?.toIntOrNull() ?: 0, q["run"].orEmpty(), now)
+            "researchMutation" -> session.researchMutation(app, now)
+            "assignPrestigeStar" -> session.assignPrestigeStar(generation ?: -1, q["id"].orEmpty(), app, now)
+            "assignPrestigeMutation" -> session.assignPrestigeMutation(generation ?: -1, q["grade"]?.toIntOrNull() ?: 0, app, now)
             "meta" -> session.meta(now)
             "challengeStart" -> session.challengeStart(now)
             "challengeStartV2" -> session.challengeStartV2(now)
@@ -57,10 +87,20 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "answerCall" -> session.answerCall(q["id"]?.toLongOrNull() ?: -1, now)
             "buyCloud" -> session.buyCloud(q.getValue("item"), now)
             "info" -> """{"version":"dev","package":"devserver"}"""
-            "wipe" -> { session = WebSession(now = now); session.snapshot(now) }
+            "wipe" -> { session = sessionFor(now = now); session.snapshot(now) }
             "swipe" -> session.swipe(q.getValue("id").toLong(), now)
             "fever" -> session.fever(now)
             "hint" -> session.hint(now)
+            "resumeBatteryGoal" -> session.resumeBatteryGoal(now)
+            "setBatteryGoal" -> session.setBatteryGoal(q["app"]?.takeIf(String::isNotBlank), now)
+            "batteryReturnFixture" -> {
+                val fixture = batteryReturnFixture(live, q["kind"].orEmpty(), now)
+                if (fixture == null) """{"ok":false,"reason":"invalid_fixture"}"""
+                else {
+                    session = sessionFor(fixture, now)
+                    session.snapshot(now)
+                }
+            }
             "panel" -> session.panel(now)
             "bm" -> session.bm(now)
             "buyData" -> session.buyData(q.getValue("pack"), "fake-" + System.nanoTime(), now)
@@ -85,7 +125,7 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
             "buyCosmetic" -> session.buyCosmetic(q.getValue("id"), now)
             "equipCosmetic" -> session.equipCosmetic(q.getValue("id"), now)
             // dev only: pieces to try the exchange
-            "givePieces" -> { session = WebSession(state = session.state.withAccount { it.copy(pieces = it.pieces + (q["n"]?.toInt() ?: 50)) }, now = now); session.snapshot(now) }
+            "givePieces" -> { session = sessionFor(session.state.withAccount { it.copy(pieces = it.pieces + (q["n"]?.toInt() ?: 50)) }, now = now); session.snapshot(now) }
             // dev only: what the app passes from Remote Config (docs/balance/remote-tuning.md), e.g. an active chain_week
             "tune" -> session.applyTuning(q.getValue("json"))
             "buyEvent" -> session.buyEvent(q.getValue("card"), now)
@@ -98,30 +138,110 @@ fun serve(port: Int, root: File, initialSave: File? = null) {
                     k == "Call" -> Row(id, RowKind.Call); k == "Spam" -> Row(id, RowKind.Spam)
                     Alert.entries.any { it.name == k } -> Row(id, RowKind.Alert, alert = Alert.valueOf(k))
                     else -> Row(id, RowKind.Event, event = EventCard.valueOf(k)) }
-                session = WebSession(state = st.copy(rows = listOf(row) + st.rows.drop(1), nextId = id + 1, lastEarned = st.lastEarned.max(java.math.BigInteger.TEN)), now = now); session.snapshot(now) }
+                session = sessionFor(st.copy(rows = listOf(row) + st.rows.drop(1), nextId = id + 1, lastEarned = st.lastEarned.max(java.math.BigInteger.TEN)), now = now); session.snapshot(now) }
             // dev only: a huge wallet (10^digits) to check the screen never turns amounts into floats
             "bigWallet" -> { val d = q["digits"]?.toInt() ?: 400
-                session = WebSession(state = session.state.copy(wallet = java.math.BigInteger.TEN.pow(d) + java.math.BigInteger.valueOf(123_456_789)), now = now); session.snapshot(now) }
+                session = sessionFor(session.state.copy(wallet = java.math.BigInteger.TEN.pow(d) + java.math.BigInteger.valueOf(123_456_789)), now = now); session.snapshot(now) }
             // dev only: jump to a level with its run P (and wallet), to try the late panels
             "cheat" -> { val lv = q["level"]?.toInt() ?: 30; val r = session.engine.rules; val p = r.levelCeil(lv, 0)
-                session = WebSession(state = session.state.copy(level = lv, runEarned = p, wallet = p * java.math.BigInteger.valueOf((q["wallet"] ?: "3").toLong()), appLevels = q["apps"]?.split(",")?.mapIndexed { i, v -> session.state.appLevels.keys.elementAtOrNull(i) to v.toInt() }?.filter { it.first != null }?.associate { it.first!! to it.second }?.let { session.state.appLevels + it } ?: session.state.appLevels), now = now); session.snapshot(now) }
+                session = sessionFor(session.state.copy(level = lv, runEarned = p, wallet = p * java.math.BigInteger.valueOf((q["wallet"] ?: "3").toLong()), appLevels = q["apps"]?.split(",")?.mapIndexed { i, v -> session.state.appLevels.keys.elementAtOrNull(i) to v.toInt() }?.filter { it.first != null }?.associate { it.first!! to it.second }?.let { session.state.appLevels + it } ?: session.state.appLevels), now = now); session.snapshot(now) }
             "buy" -> session.buy(q.getValue("app"), now, equip = q["equip"] == "1")
             "upgrade" -> session.upgrade(q.getValue("app"), now)
-            "reset" -> session.reset(now)
+            "syncPlan" -> session.syncPlan(now)
+            "reset", "sync", "syncConfirmed", "syncWithUpgrade" -> {
+                val selected = if (listOf("generation", "stars", "mutation").any(q::containsKey))
+                    PrestigeExchangeSelection(generation ?: -1, q["stars"].orEmpty().split(",").filter(String::isNotBlank).toSet(),
+                        q["mutation"] == "1")
+                else null
+                when (route) {
+                    "reset" -> session.reset(now, selected)
+                    "sync" -> session.sync(now, selected)
+                    "syncConfirmed" -> session.sync(now, selected, quoteId = q["quoteId"].orEmpty())
+                    else -> cloudUpgradeSelection(q)?.let { session.sync(now, selected, it, q["quoteId"].orEmpty()) }
+                        ?: """{"ok":false,"reason":"sync_selection"}"""
+                }
+            }
             "offline" -> session.offline(q.getValue("ms").toLong(), now)
             else -> "{}"
         }.toByteArray()
+        val state = session.saveState()
+        val saved = try {
+            if (saveFile != null && state != persisted) {
+                writeDevSave(saveFile, state)
+                persisted = state
+            }
+            true
+        } catch (e: IOException) {
+            System.err.println("Dev save write failed: ${e.message}")
+            session = sessionFor(persisted, now)
+            false
+        }
+        val response = if (saved) body else """{"ok":false,"reason":"save_failed"}""".toByteArray()
         ex.responseHeaders.add("Content-Type", "application/json; charset=utf-8")
-        ex.sendResponseHeaders(200, body.size.toLong()); ex.responseBody.use { it.write(body) }
+        ex.sendResponseHeaders(if (saved) 200 else 500, response.size.toLong())
+        ex.responseBody.use { it.write(response) }
     }
     server.createContext("/") { ex ->
         val path = ex.requestURI.path.trimStart('/').ifEmpty { "index.html" }
         val f = File(root, path).canonicalFile
-        if (!f.path.startsWith(root.canonicalPath) || !f.isFile) { ex.sendResponseHeaders(404, -1); ex.close(); return@createContext }
+        if (!f.toPath().startsWith(assets) || !f.isFile) { ex.sendResponseHeaders(404, -1); ex.close(); return@createContext }
         val type = when (f.extension) { "html" -> "text/html; charset=utf-8"; "js" -> "text/javascript"; "json" -> "application/json"; "svg" -> "image/svg+xml"; "png" -> "image/png"; "ogg" -> "audio/ogg"; "css" -> "text/css"; "woff2" -> "font/woff2"; else -> "application/octet-stream" }
         ex.responseHeaders.add("Content-Type", type)
         val bytes = f.readBytes(); ex.sendResponseHeaders(200, bytes.size.toLong()); ex.responseBody.use { it.write(bytes) }
     }
     server.start()
     println("serving ${root.canonicalPath} on http://127.0.0.1:$port")
+}
+
+internal fun batteryReturnFixture(engine: Engine, kind: String, now: Long): GameState? {
+    val level = when (kind) {
+        "locked", "purchase_in_one" -> 7
+        "burst", "setup" -> 32
+        else -> return null
+    }
+    val base = engine.newGame(now, 5).copy(
+        level = level,
+        runEarned = engine.rules.levelCeil(level, 0),
+        energy = 2,
+        nextChargeAt = now + 60_000,
+        swipes = engine.rules.firstRunFreeSwipes + 1,
+    ).withAccount { it.copy(firstBatteryDepletedAtMs = now - 5 * 60_000, missionDay = dayOf(now)) }
+    fun app(id: Long, app: String, count: Int = 1) = Row(id, RowKind.App, app, count = count)
+    return when (kind) {
+        "locked" -> {
+            val state = base.copy(appLevels = base.appLevels + engine.openShopApps(base).associate { it.id to 1 })
+            val goal = engine.nextLockedShopApp(state)?.id ?: return null
+            state.copy(batteryGoalApp = goal, energy = 0, wallet = engine.appPrice(state, goal))
+        }
+        "purchase_in_one" -> base.copy(
+            batteryGoalApp = "flash",
+            wallet = engine.appPrice(base, "flash") - ONE,
+            rows = listOf(app(20, "alarm", 60), app(21, "memo"), app(22, "weather"), app(23, "memo")),
+            nextId = 24,
+        )
+        "burst" -> base.copy(batteryGoalApp = "meet", nextId = 23,
+            rows = listOf(app(20, "memo"), app(21, "weather"), app(22, "memo")))
+        else -> base.copy(batteryGoalApp = "meet", nextId = 24,
+            rows = listOf(app(20, "alarm"), app(21, "memo"), Row(22, RowKind.Spam), app(23, "alarm")))
+    }
+}
+
+private fun cloudUpgradeSelection(q: Map<String, String>): CloudUpgradeSelection? {
+    val run = q["run"] ?: return null
+    val item = CloudItem.entries.firstOrNull { it.name == q["id"] } ?: return null
+    val rank = q["rankAfter"]?.toIntOrNull() ?: return null
+    val paid = q["paidGb"]?.toBigIntegerOrNull() ?: return null
+    val wallet = q["gbAfterSync"]?.toBigIntegerOrNull() ?: return null
+    val cost = q["costGb"]?.toBigIntegerOrNull() ?: return null
+    return CloudUpgradeSelection(run, item, rank, paid, wallet, cost)
+}
+
+private fun writeDevSave(file: File, state: GameState) {
+    val temp = Files.createTempFile(file.parentFile.toPath(), ".dev-save-", ".tmp")
+    try {
+        Files.writeString(temp, SaveCodec.encode(state, checked = true))
+        Files.move(temp, file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+    } finally {
+        Files.deleteIfExists(temp)
+    }
 }

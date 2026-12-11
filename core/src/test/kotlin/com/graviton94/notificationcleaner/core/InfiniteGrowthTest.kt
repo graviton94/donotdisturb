@@ -20,6 +20,66 @@ class InfiniteGrowthTest {
     private fun veteran() = GrowthProgress.begin(engine.newGame(1, 12), 1)
         .copy(earnRate = BigInteger.valueOf(1_000))
 
+    @Test fun paidFactoryResetOffersNewlyOpenedSyncWithoutTakingIt() {
+        val rules = RuleSet.live()
+        val live = Engine(rules)
+        val activeMs = 7_200_000L
+        val base = live.newGame(now, 12, Backup(resets = rules.syncMinResets - 1,
+            lifetime = 500, cloud = Cloud(gb = 75, syncs = 4))).copy(level = 126,
+            runEarned = rules.levelCeil(126, 0), prestigeRhythm = PrestigeRhythm(activeMs = activeMs,
+                latestRun = PrestigeRun(125, TEN, activeMs, BigInteger.ZERO), cycleStartedAt = now - 7 * DAY_MS))
+        val s = Shop(live).buySpeedPass(base, now, SpeedPass.Ultra)
+        fun json(value: String) = Json.parseToJsonElement(value).jsonObject
+
+        val session = WebSession(live, s, now)
+        val reset = json(session.reset(now))
+        assertEquals("true", reset.getValue("ok").jsonPrimitive.content)
+        val offer = reset.getValue("syncOffer").jsonObject
+        assertEquals(rules.syncMinResets, session.state.backup.resets)
+        assertEquals(4, session.state.backup.cloud.syncs)
+        assertEquals(s.backup.cloud.gbExact, session.state.backup.cloud.gbExact)
+        assertNull(json(session.snapshot(now))["syncOffer"])
+        val confirmed = json(session.sync(now))
+        assertEquals("true", confirmed.getValue("ok").jsonPrimitive.content)
+        assertEquals(offer.getValue("gb"), confirmed.getValue("prestigeReceipt").jsonObject.getValue("paid"))
+        assertEquals(offer.getValue("gbShort"), confirmed.getValue("prestigeReceipt").jsonObject.getValue("paidShort"))
+        assertEquals(5, session.state.backup.cloud.syncs)
+        assertEquals(0, session.state.backup.resets)
+        assertEquals("false", json(session.sync(now))["ok"]!!.jsonPrimitive.content)
+
+        val blocked = s.copy(prestigeRhythm = s.prestigeRhythm.copy(cycleStartedAt = now))
+        assertNull(json(WebSession(live, blocked, now).reset(now))["syncOffer"])
+        val tooFewResets = s.copy(backup = s.backup.copy(resets = rules.syncMinResets - 2))
+        assertNull(json(WebSession(live, tooFewResets, now).reset(now))["syncOffer"])
+    }
+
+    @Test fun prestigePreviewMatchesSpendablePayoutWithBoostPassAndExpiry() {
+        val rules = engine.rules
+        val base = veteran().copy(level = rules.syncLevel, runEarned = rules.levelP(rules.syncLevel),
+            backup = Backup(files = 30, resets = rules.syncMinResets, cloud = Cloud(gb = 75)))
+        val plain = base.withAccount { it.copy(backupBoost = true) }
+        fun quote(state: GameState, at: Long) = Json.parseToJsonElement(WebSession(engine, state, at).snapshot(at))
+            .jsonObject.getValue("prestigePayout").jsonObject
+        fun amount(offer: kotlinx.serialization.json.JsonObject, key: String) = offer.getValue(key).jsonPrimitive.content.toBigInteger()
+
+        val locked = quote(veteran(), now)
+        assertEquals(BigInteger.ZERO, amount(locked, "files"))
+        assertEquals(BigInteger.ZERO, amount(locked, "gb"))
+        for (pass in SpeedPass.entries) {
+            val entitled = shop.buySpeedPass(plain, now, pass)
+            val offer = quote(entitled, now)
+            val reset = assertNotNull(engine.factoryReset(entitled, now))
+            val synced = assertNotNull(engine.sync(entitled, now))
+            assertTrue(amount(offer, "files") > engine.backupFilesExact(entitled))
+            assertTrue(amount(offer, "gb") > engine.cloudGbExact(entitled, now))
+            assertEquals(reset.backup.filesExact - entitled.backup.filesExact, amount(offer, "files"))
+            assertEquals(synced.backup.cloud.gbExact - entitled.backup.cloud.gbExact, amount(offer, "gb"))
+            assertEquals(engine.cloudGbExact(entitled, now), synced.backup.cloud.lifetimeExact - entitled.backup.cloud.lifetimeExact)
+            val expiry = entitled.account.speedPassUntil
+            assertEquals(quote(plain, expiry), quote(entitled, expiry))
+        }
+    }
+
     @Test fun levelAndRankAreMonotoneAtTheSeamsAndAtLargeValues() {
         val rules = engine.rules
         for (level in listOf(125, 399, 400, 401, 402, 9_999, 10_000)) {
@@ -195,5 +255,29 @@ class InfiniteGrowthTest {
         val opening = assertNotNull(engine.swipe(novice, novice.rows.first().id, now))
         assertEquals(BigInteger.ZERO, opening.reserveAdded)
         assertEquals(opening.earned, opening.walletPaid)
+    }
+
+    @Test fun megaPilotBindsOnlyTheAdaptiveBonusToItsOwnPhysicalBurst() {
+        val pilot = Engine(engine.rules.copy(megaBurstBonusPilot = true))
+        val state = veteran().copy(level = 94, runEarned = engine.rules.levelP(94), earnRate = TEN.pow(28),
+            appLevels = mapOf("alarm" to 1, "mega" to 100), active = listOf("alarm", "mega"),
+            rows = listOf(Row(1, RowKind.App, "mega", count = engine.rules.threshold - 1),
+                Row(2, RowKind.App, "alarm", count = 1), Row(3, RowKind.App, "mega", count = 1)), nextId = 4)
+            .withAccount { it.copy(growthEpochDay = dayOf(now)) }
+        val active = state.withAccount { it.copy(growthEpochDay = 0) }
+        val normal = assertNotNull(engine.swipe(active, 2, now))
+        val bounded = assertNotNull(pilot.swipe(active, 2, now))
+        val megaBursts = normal.beats.filterIsInstance<Beat.Burst>().filter { it.valueApp == "mega" }
+        assertTrue(megaBursts.isNotEmpty())
+        assertEquals(IncomeRewards.amount(active, 2_000) * BigInteger.valueOf(megaBursts.size.toLong()), normal.megaBonusOffered)
+        assertEquals(megaBursts.fold(BigInteger.ZERO) { sum, burst ->
+            sum + (burst.earned * BigInteger.TWO / BigInteger.valueOf(5)).min(IncomeRewards.amount(active, 2_000))
+        }, bounded.megaBonusOffered)
+        assertTrue(bounded.megaBonusOffered < normal.megaBonusOffered)
+        assertTrue(bounded.state.earnRate < normal.state.earnRate)
+        assertEquals(megaBursts, bounded.beats.filterIsInstance<Beat.Burst>().filter { it.valueApp == "mega" })
+        val lowRate = active.copy(earnRate = ONE)
+        assertEquals(engine.swipe(lowRate, 2, now), pilot.swipe(lowRate, 2, now))
+        assertEquals(engine.swipe(state, 2, now), pilot.swipe(state, 2, now))
     }
 }

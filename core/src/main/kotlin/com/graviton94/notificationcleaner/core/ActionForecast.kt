@@ -15,6 +15,15 @@ internal data class NextAction(
 internal class ActionForecast(private val engine: Engine, private val state: GameState) {
     private val clears = BigInteger.valueOf(engine.rules.referenceClearsPerMinute.toLong())
     val power: BigInteger by lazy { deckPower(state) }
+    val deckUpgradeLines by lazy { DeckUpgrades.lines(engine, state) }
+    val deckUpgradePilotOpen: Boolean get() = state.level >= 12 && deckUpgradeLines.isNotEmpty()
+    private val goalCap by lazy { engine.swipePayoutRoom(state) * clears }
+
+    fun protectedApp(): String? {
+        val pinned = state.batteryGoalApp?.takeIf { engine.isBatteryGoal(state, it) }
+        if (pinned != null || !deckUpgradePilotOpen) return pinned
+        return engine.openShopApps(state).minByOrNull { engine.appPrice(state, it.id) }?.id
+    }
 
     fun deckPower(s: GameState): BigInteger = if (s.active.isEmpty()) ZERO else
         engine.manualP(s, engine.deckValuation(s, clears)(s.active)) / BigInteger.valueOf(s.active.size.toLong())
@@ -28,9 +37,57 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
         return appGain to deckGain
     }
 
+    fun scopeGain(quote: DeckUpgrades.Quote): BigInteger = deckPower(state.copy(deckUpgrades = quote.ranks)) - power
+
+    val scopeActions: List<NextAction> by lazy {
+        buildList {
+            for (line in deckUpgradeLines) for (count in setOf(1, DeckUpgrades.ranksToStep(line.rank))) {
+                val quote = DeckUpgrades.quote(engine, state, line, count) ?: continue
+                if (quote.cost > state.wallet) continue
+                val gain = scopeGain(quote)
+                if (gain.signum() > 0) add(NextAction("deckUpgrade", line.id, quote.cost, gain, "income_per_p", count))
+            }
+        }
+    }
+
+    /** Minimize estimated time to a purchase, including the P spent on the suggested ranks. */
+    fun upgradeToward(gap: BigInteger): NextAction? {
+        if (gap.signum() <= 0 || power.signum() <= 0) return null
+        var best: NextAction? = null
+        var bestRemaining = gap
+        val cap = if (deckUpgradePilotOpen) goalCap else null
+        val baseline = if (cap == null) power else power.min(cap)
+        if (baseline.signum() <= 0) return null
+        var bestRate = baseline
+        fun assess(candidate: NextAction) {
+            val rawRate = power + candidate.gain
+            val rate = if (cap == null) rawRate else rawRate.min(cap)
+            val remaining = gap + candidate.cost
+            if (rate > baseline && remaining * bestRate < bestRemaining * rate) {
+                best = candidate.copy(gain = rate - baseline, reason = "shorter_to_goal")
+                bestRemaining = remaining
+                bestRate = rate
+            }
+        }
+        for (id in state.active) {
+            val upgraded = engine.upgrade(state, id)
+            if (upgraded === state) continue
+            assess(NextAction("upgrade", id, state.wallet - upgraded.wallet, deckPower(upgraded) - power, "shorter_to_goal"))
+        }
+        scopeActions.forEach(::assess)
+        return best
+    }
+
+    fun scopeAdvancesGoal(action: NextAction, gap: BigInteger): Boolean {
+        if (gap.signum() <= 0 || power.signum() <= 0) return false
+        val baseline = power.min(goalCap)
+        val gain = (power + action.gain).min(goalCap) - baseline
+        return baseline.signum() > 0 && gain.signum() > 0 && action.cost * baseline < gap * gain
+    }
+
     fun spending(): List<NextAction> {
         if (state.wallet.signum() <= 0) return emptyList()
-        val candidates = mutableListOf<NextAction>()
+        val candidates = scopeActions.toMutableList()
         fun add(kind: String, id: String, after: GameState, reason: String, count: Int = 1) {
             if (after === state) return
             val gain = deckPower(after) - power

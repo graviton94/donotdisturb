@@ -17,6 +17,25 @@ class ProgressionV3Test {
     private val engine = Engine(rules)
 
     @Test
+    fun scopePilotSoftKneeReducesOverlapWithoutIntroducingDeadEarlyRanks() {
+        val terms = RunIncomePilot(categoryInIncomeBudget = true, regionPerRankBp = 55,
+            categoryPerRankBp = 140, categoryThreeMembersBp = 80, incomeScalePermille = 400, incomeSoftKneeBp = 500)
+        val all = terms.copy(all = 20).incomePartsPerMillion(Region.Asia, Category.Media, 3)
+        val regional = terms.copy(regions = mapOf(Region.Asia to 20)).incomePartsPerMillion(Region.Asia, Category.Media, 3)
+        val overlap = terms.copy(all = 20, regions = mapOf(Region.Asia to 20)).incomePartsPerMillion(Region.Asia, Category.Media, 3)
+        assertTrue(overlap > maxOf(all, regional) && overlap < all + regional)
+        for (level in 1..2_000) {
+            val a = terms.copy(all = level - 1).incomePartsPerMillion(Region.Asia, Category.Media, 1)
+            val b = terms.copy(all = level).incomePartsPerMillion(Region.Asia, Category.Media, 1)
+            assertTrue(b > a, "rank $level")
+        }
+        val focus = terms.copy(categories = mapOf(Category.Media to 10))
+        assertEquals(0L, focus.incomePartsPerMillion(Region.Asia, Category.Media, 1))
+        assertTrue(focus.incomePartsPerMillion(Region.Asia, Category.Media, 3) >
+            focus.incomePartsPerMillion(Region.Asia, Category.Media, 2))
+    }
+
+    @Test
     fun defaultMainSessionUsesTheVerifiedV3Rules() {
         val main = WebSession(now = 1)
         assertEquals(RuleSet.live(), main.engine.rules)
@@ -24,6 +43,72 @@ class ProgressionV3Test {
         assertFalse(RuleSet().progressionV3)
         assertEquals(58, main.engine.syncEntryLevel(main.state))
         assertEquals(7_048, main.engine.rules.copy(manualIncomePermille = 70_000).manualSourceAfterValve)
+    }
+
+    @Test
+    fun decadePilotRaisesEveryRankAndKeepsLegacyReferenceValues() {
+        val candidate = rules.copy(appDecadeJumpPermille = 350)
+        val app = Catalog.app("game_blocks")
+        val backup = Backup(items = mapOf(BackupItem.Milestone to 3))
+        fun value(r: RuleSet, level: Int) = r.baseValue(app, level, backup).let { (n, d) -> n * BigInteger.TEN.pow(12) / d }
+        for (anchor in listOf(1, 10, 30, 50, 100, 200, 500, 600)) {
+            assertEquals(value(rules, anchor), value(candidate, anchor), "rank $anchor")
+        }
+        for (rank in 2..650) assertTrue(value(candidate, rank) > value(candidate, rank - 1), "rank $rank")
+        assertEquals(20, candidate.nextAppMilestone(10, app))
+        assertEquals(510, candidate.nextAppMilestone(503, app))
+        assertTrue(value(candidate, 20) * value(candidate, 18) > value(candidate, 19).pow(2))
+        assertEquals(0, RuleSet.live().appDecadeJumpPermille)
+        val live = RuleSet.live()
+        val tail = live.copy(appDecadeJumpPermille = 350, appDecadeTailOnly = true)
+        for (anchor in listOf(1, 5, 10, 25, 50, 499, 500, 600)) {
+            assertEquals(value(live, anchor), value(tail, anchor), "tail-only rank $anchor")
+        }
+        assertEquals(live.earlyAppSynergy(app, 20), tail.earlyAppSynergy(app, 20))
+        assertEquals(510, tail.nextAppMilestone(500, app))
+    }
+
+    @Test
+    fun localStepPilotKeepsLegacyMilestonesAndEveryRankIncreasesIncome() {
+        val live = RuleSet.live()
+        val pilot = live.copy(appLocalStepPermille = 200)
+        val app = Catalog.app("game_blocks")
+        val backup = Backup(items = mapOf(BackupItem.Milestone to 3))
+        fun value(rule: RuleSet, rank: Int) = rule.baseValue(app, rank, backup).let { (n, d) -> n * BigInteger.TEN.pow(12) / d }
+        for (rank in listOf(1, 5, 10, 16, 24, 25, 26, 34, 36, 44, 50, 100, 500, 600)) {
+            assertEquals(value(live, rank), value(pilot, rank), "rank $rank")
+        }
+        for (rank in 2..50) assertTrue(value(pilot, rank) > value(pilot, rank - 1), "rank $rank")
+        for (rank in listOf(20, 30, 40)) {
+            assertTrue(value(pilot, rank) * value(live, rank - 1) > value(live, rank) * value(pilot, rank - 1))
+        }
+        assertEquals(20, pilot.nextAppMilestone(19, app))
+        assertEquals(25, pilot.nextAppMilestone(20, app))
+        assertEquals(0, live.appLocalStepPermille)
+    }
+
+    @Test
+    fun pilotIncomeAndSecondaryTagUseTheirSeparateBudgets() {
+        val live = Engine(RuleSet.live())
+        val ids = listOf("game_blocks", "game_monster", "ott", "dance")
+        val state = live.newGame(1, 17).copy(active = ids, appLevels = ids.associateWith { 2 })
+            .withAccount { it.copy(premium = mapOf("game_blocks" to 5)) }
+        val trial = state.copy(deckMutationPilot = DeckMutationPilot("game_blocks", Category.Media),
+            runIncomePilot = RunIncomePilot(all = 10, regions = mapOf(Region.Global to 10), categories = mapOf(Category.Media to 10)))
+        assertEquals(25, live.synergy(state, "ott").second)
+        assertEquals(82, live.synergy(trial, "ott").second)
+        assertEquals(60 + 22, live.synergy(trial, "game_blocks").second)
+        assertEquals(live.activeSets(state), live.activeSets(trial))
+        assertEquals(1_950L, trial.runIncomePilot?.incomeBp(Region.Global))
+        assertEquals(live.effectPermille(state, Catalog.app("game_blocks"), BigInteger.ONE, 0, EarnCtx()),
+            live.effectPermille(trial, Catalog.app("game_blocks"), BigInteger.ONE, 0, EarnCtx()))
+        val categoryIncome = RunIncomePilot(categories = mapOf(Category.Media to 10), categoryInIncomeBudget = true)
+        val configured = state.copy(runIncomePilot = categoryIncome)
+        val volume = BigInteger.valueOf(1_000)
+        assertEquals(live.synergy(state, "ott"), live.synergy(configured, "ott"))
+        assertTrue(live.earn(configured, "ott", volume, 0) > live.earn(state, "ott", volume, 0))
+        val alone = configured.copy(active = ids - "dance")
+        assertEquals(live.earn(alone.copy(runIncomePilot = null), "ott", volume, 0), live.earn(alone, "ott", volume, 0))
     }
 
     @Test

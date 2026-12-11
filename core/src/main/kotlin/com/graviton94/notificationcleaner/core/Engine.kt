@@ -33,7 +33,10 @@ data class Row(
     val alert: Alert? = null,
 ) {
     val merges: Boolean get() = kind == RowKind.App || kind == RowKind.Wild
+    internal fun expiresOn(swipe: Int): Boolean = kind == RowKind.Event && expireAt in 1..swipe
 }
+
+data class ChainSetup(val firstId: Long, val nextId: Long, val matchIds: List<Long>)
 
 /** What survives a factory reset: backup files and what they bought. */
 @Serializable
@@ -169,10 +172,48 @@ data class GameState(
     val lastActiveSwipeAt: Long = -1,
     val prestigeRhythm: PrestigeRhythm = PrestigeRhythm(),
     val lastAnsweredCallId: Long = -1,
+    val batteryGoalApp: String? = null,
+    val deckUpgrades: DeckUpgradeRanks? = null,
+    val recoveryJob: RecoveryJobProgress? = null,
+    val lateChainGoal: LateChainGoal? = null,
     @kotlinx.serialization.Transient val challengeBoard: Boolean = false,
+    @kotlinx.serialization.Transient val runIncomePilot: RunIncomePilot? = null,
+    @kotlinx.serialization.Transient val deckMutationPilot: DeckMutationPilot? = null,
 ) {
     fun assist(a: Assist): Int = assists[a] ?: 0
 }
+
+/** In-memory inputs for the economy simulator. Production saves and sessions never populate this. */
+data class RunIncomePilot(
+    val all: Int = 0,
+    val regions: Map<Region, Int> = emptyMap(),
+    val categories: Map<Category, Int> = emptyMap(),
+    val categoryInIncomeBudget: Boolean = false,
+    val regionPerRankBp: Int = 105,
+    val categoryPerRankBp: Int = 175,
+    val categoryThreeMembersBp: Int = 0,
+    val incomeScalePermille: Int = 1_000,
+    val incomeSoftKneeBp: Int = 0,
+) {
+    fun basisPoints(rank: Int, perRank: Int): Long = deckUpgradeRawBp(rank, perRank)
+    private fun rawIncomeBp(region: Region): Long = basisPoints(all, 45) + basisPoints(regions[region] ?: 0, regionPerRankBp)
+    fun incomeBp(region: Region): Long = rawIncomeBp(region) * incomeScalePermille / 1_000
+    private fun rawCategoryBp(category: Category, realMembers: Int): Long =
+        basisPoints(categories[category] ?: 0, categoryPerRankBp + if (realMembers >= 3) categoryThreeMembersBp else 0)
+    fun categoryBp(category: Category, realMembers: Int = 2): Long =
+        rawCategoryBp(category, realMembers) * incomeScalePermille / 1_000
+    fun categoryPct(category: Category): Int = if (categoryInIncomeBudget) 0 else (categoryBp(category) / 100).toInt()
+
+    /** Shares a soft knee across overlapping sources, retaining one part per million of precision. */
+    fun incomePartsPerMillion(region: Region, category: Category, realMembers: Int): Long {
+        if (incomeSoftKneeBp == 0) return 100 * (incomeBp(region) +
+            if (realMembers >= 2) categoryBp(category, realMembers) else 0L)
+        val raw = rawIncomeBp(region) + if (realMembers >= 2) rawCategoryBp(category, realMembers) else 0L
+        return softDeckIncomePpm(raw, incomeSoftKneeBp, incomeScalePermille)
+    }
+}
+
+data class DeckMutationPilot(val appId: String, val category: Category)
 
 /** How a notification was cleared, for value effects. */
 data class EarnCtx(
@@ -194,6 +235,8 @@ enum class ChainEndReason { Natural, Spam, Cap }
 
 sealed interface Beat {
     data class Swiped(val row: Row, val earned: BigInteger) : Beat
+    data class Swapped(val upperId: Long, val lowerId: Long) : Beat
+    data class SpamBlocked(val rowId: Long) : Beat
     data class Merged(val into: Row, val fromId: Long) : Beat
     data class Burst(
         val row: Row, val chain: Int, val earned: BigInteger,
@@ -221,8 +264,16 @@ data class SwipeOutcome(
     val liveEventExtra: BigInteger = ZERO,
     val reserveAdded: BigInteger = ZERO,
     val reserveReleased: BigInteger = ZERO,
+    val recoveryPaid: BigInteger = ZERO,
+    /** P credited by the replay/opening floor beyond the capped swipe's own payout. */
+    val catchUpPaid: BigInteger = ZERO,
+    /** Sum of Mega bonuses before whole-swipe modifiers and the level cap. */
+    val megaBonusOffered: BigInteger = ZERO,
+    val lateChainPaid: BigInteger = ZERO,
+    val frontierChainPaid: BigInteger = ZERO,
+    val prestigeCarryPaid: BigInteger = ZERO,
 ) {
-    val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased
+    val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid + prestigeCarryPaid
 }
 
 /** SplitMix64. The whole state of the generator is one Long kept in GameState. */
@@ -481,15 +532,20 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun backupFilesNow(s: GameState) = backupFilesExact(s).legacyPrestige()
 
+    internal fun resetFilesWithBooster(s: GameState, base: BigInteger): BigInteger =
+        if (s.account.backupBoost) base * BigInteger.valueOf(100L + rules.backupBoostPercent) / hundred else base
+
+    internal fun applyPrestigePass(s: GameState, now: Long, base: BigInteger): BigInteger {
+        val multiplier = prestigePermille(s, now)
+        return if (multiplier == 1_000L || base.signum() == 0) base
+        else base * BigInteger.valueOf(multiplier) / BigInteger.valueOf(1_000)
+    }
+
     /** The deck's synergy bonus % for an app's region and category (0 when alone). */
     fun synergy(s: GameState, appId: String): Pair<Int, Int> {
         val app = Catalog.app(appId)
-        // Stock apps have no home market: category synergy only.
-        val r = if (app.region == Region.Stock) 0 else s.active.count { Catalog.app(it).region == app.region }
-        val c = s.active.count { Catalog.app(it).category == app.category }
-        val rs = rules.synergyPercent(r, s.backup, rules.regionSynergySteps).let { if (on(s, "papago")) it * 110 / 100 else it }
-        val extra = if (c >= 2) rules.earlyAppSynergy(app, s.appLevels[appId] ?: 1) else 0
-        return rs to (rules.synergyPercent(c, s.backup, rules.categorySynergySteps) + extra)
+        val deck = deckMultiplier(s, app, DeckGroups(s.active))
+        return deck.region to deck.category
     }
 
     /** Regions and categories with 2+ apps in the deck: each multiplies every value by RuleSet.diversityPermille. */
@@ -509,37 +565,91 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     }
 
     private data class DeckMultiplier(val region: Int, val category: Int, val sets: Int)
+    private data class DeckScale(val deck: DeckMultiplier, val numerator: BigInteger, val denominator: BigInteger)
+
+    // This fraction depends only on the three synergy values and immutable rules.
+    private val deckScales = ThreadLocal.withInitial { arrayOfNulls<DeckScale>(64) }
+    private val thousand = BigInteger.valueOf(1_000)
+    private val tenThousand = BigInteger.valueOf(10_000)
+    private val scoreDenominator = BigInteger.valueOf(10_000_000_000L)
+    private val synergyCap = BigInteger.valueOf(rules.synergyCapPermille.toLong())
+    private val diversity = BigInteger.valueOf(rules.diversityPermille.toLong())
+
+    private fun deckScale(deck: DeckMultiplier): DeckScale {
+        val cache = deckScales.get()
+        val slot = deck.hashCode() and (cache.size - 1)
+        cache[slot]?.let { if (it.deck == deck) return it }
+        var numerator = BigInteger.valueOf((100L + deck.region) * (100L + deck.category)) * diversity.pow(deck.sets)
+        var denominator = tenThousand * thousand.pow(deck.sets)
+        if (numerator * thousand > synergyCap * denominator) {
+            numerator = synergyCap
+            denominator = thousand
+        }
+        // Reduce before scoring so the payout still has one final integer division.
+        denominator *= scoreDenominator
+        val common = numerator.gcd(denominator)
+        return DeckScale(deck, numerator / common, denominator / common).also { cache[slot] = it }
+    }
+
+    private fun categoryPercent(s: GameState, category: Category, count: Int): Int =
+        rules.synergyPercent(count, s.backup, rules.categorySynergySteps) +
+            if (count >= 2) s.runIncomePilot?.categoryPct(category) ?: 0 else 0
 
     private fun deckMultiplier(s: GameState, app: AppDef, groups: DeckGroups, rank: Int = s.appLevels[app.id] ?: 1): DeckMultiplier {
         val region = if (app.region == Region.Stock) 0 else groups.regions[app.region.ordinal]
         val rs = rules.synergyPercent(region, s.backup, rules.regionSynergySteps).let { if (on(s, "papago")) it * 110 / 100 else it }
         val c = groups.categories[app.category.ordinal]
         val extra = if (c >= 2) rules.earlyAppSynergy(app, rank) else 0
-        val cs = rules.synergyPercent(c, s.backup, rules.categorySynergySteps) + extra
+        val mutation = (s.deckMutationPilot ?: PrestigeExchange.activeMutation(rules, s) ?: MutationTrials.active(rules, s))?.takeIf {
+            !s.challengeBoard && it.appId in s.active && s.account.stars(it.appId) >= rules.premiumMaxStars
+        }
+        val pilotMember = if (mutation?.category == app.category && c >= 1) 1 else 0
+        val secondary = if (mutation?.appId == app.id) {
+            val members = groups.categories[mutation.category.ordinal]
+            if (members >= 1) categoryPercent(s, mutation.category, members + 1) else 0
+        } else 0
+        val cs = maxOf(categoryPercent(s, app.category, c + pilotMember) + extra, secondary)
         return DeckMultiplier(rs, cs, maxOf(0, groups.sets - 1))
     }
 
     private fun digits(n: BigInteger?) = if (n == null || n.signum() <= 0) 1 else n.toString().length
+
+    internal fun notificationValuePermille(s: GameState) = rules.notificationValuePermille(s.backup, longEconomy(s))
 
     private fun valueBase(s: GameState, app: AppDef, level: Int = s.appLevels[app.id] ?: 1): Pair<BigInteger, BigInteger> {
         val (num, den) = rules.baseValue(app, level, s.backup, taper = longEconomy(s))
         val rd = rules.regionDigitPercent * (digits(s.regionCleared[app.region]) - 1)
         val cd = rules.categoryDigitPercent * (digits(s.categoryCleared[app.category]) - 1)
         val pro = if (app.id in s.pro) BigInteger.valueOf(rules.proMultiplier) else BigInteger.ONE
-        return num * BigInteger.valueOf((100L + rd) * (100L + cd)) * pro to den * hundred.pow(2)
+        val native = num * BigInteger.valueOf((100L + rd) * (100L + cd)) * pro
+        val nativeDen = den * tenThousand
+        val incomePpm = if (rules.deckUpgradePilot && !s.challengeBoard && s.deckUpgrades != null) {
+            DeckUpgrades.incomePpm(s, s.deckUpgrades, app)
+        } else s.runIncomePilot?.let { pilot ->
+            val members = if (pilot.categoryInIncomeBudget && (pilot.categories[app.category] ?: 0) > 0)
+                s.active.count { Catalog.app(it).category == app.category } else 0
+            pilot.incomePartsPerMillion(app.region, app.category, members)
+        } ?: 0L
+        return applyIncomePpm(native to nativeDen, incomePpm)
     }
+
+    private fun applyIncomePpm(base: Pair<BigInteger, BigInteger>, incomePpm: Long): Pair<BigInteger, BigInteger> =
+        if (incomePpm == 0L) base
+        else base.first * BigInteger.valueOf(1_000_000 + incomePpm) to base.second * BigInteger.valueOf(1_000_000)
 
     private fun valueAfterMultipliers(base: Pair<BigInteger, BigInteger>, count: BigInteger, deck: DeckMultiplier,
         chainNum: Long, fx: Long, premium: Long): BigInteger {
-        val thousand = BigInteger.valueOf(1_000)
-        var comboNum = BigInteger.valueOf((100L + deck.region) * (100L + deck.category)) *
-            BigInteger.valueOf(rules.diversityPermille.toLong()).pow(deck.sets)
-        var comboDen = hundred.pow(2) * thousand.pow(deck.sets)
-        val cap = BigInteger.valueOf(rules.synergyCapPermille.toLong())
-        if (comboNum * thousand > cap * comboDen) { comboNum = cap; comboDen = thousand }
-        return count * base.first * comboNum * BigInteger.valueOf(chainNum) * BigInteger.valueOf(fx) * BigInteger.valueOf(premium) /
-            (base.second * comboDen * BigInteger.valueOf(10_000_000_000L))
+        val scale = deckScale(deck)
+        val scoreFactor = try {
+            BigInteger.valueOf(Math.multiplyExact(Math.multiplyExact(chainNum, fx), premium))
+        } catch (_: ArithmeticException) {
+            BigInteger.valueOf(chainNum) * BigInteger.valueOf(fx) * BigInteger.valueOf(premium)
+        }
+        return count * base.first * scale.numerator * scoreFactor /
+            (base.second * scale.denominator)
     }
+
+    internal fun chainBonusTenths(s: GameState) = 10L + s.backup.lv(BackupItem.ChainBoost) + 2 * s.backup.cloud.lv(CloudItem.CloudChain)
 
     /** P for [count] notifications of [appId] at chain number [chain]. */
     fun earn(s: GameState, appId: String, count: BigInteger, chain: Int, ctx: EarnCtx = EarnCtx()): BigInteger {
@@ -548,7 +658,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             ctx.effects?.add("tube")
             chain + 1
         } else chain
-        val chainNum = 10L + link * (10L + s.backup.lv(BackupItem.ChainBoost) + 2 * s.backup.cloud.lv(CloudItem.CloudChain))
+        val chainNum = 10L + link * chainBonusTenths(s)
         val premium = rules.premiumPermille(s.account.stars(appId)) * (if (ctx.boosted) rules.boostPermille.toLong() else 1_000L)
         return valueAfterMultipliers(valueBase(s, app), count, deckMultiplier(s, app, DeckGroups(s.active)),
             chainNum, effectPermille(s, app, count, chain, ctx), premium)
@@ -589,8 +699,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     /** Compare many decks at one unchanged progression state with the same per-app rounding as [earn]. */
     fun deckValuation(state: GameState, count: BigInteger): (List<String>) -> BigInteger {
+        val ranks = state.deckUpgrades.takeIf { rules.deckUpgradePilot && !state.challengeBoard }
+        val baseState = if (ranks == null) state else state.copy(deckUpgrades = null, runIncomePilot = null)
         val bases = mutableMapOf<AppDef, Pair<BigInteger, BigInteger>>()
-        data class Quote(val app: AppDef, val deck: DeckMultiplier, val effect: Long)
+        data class Quote(val app: AppDef, val deck: DeckMultiplier, val effect: Long, val incomePpm: Long)
         val quotes = mutableMapOf<Quote, BigInteger>()
         val context = EarnCtx()
         return { active ->
@@ -598,9 +710,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val groups = DeckGroups(active)
             active.fold(ZERO) { sum, id ->
                 val app = Catalog.app(id)
-                val quote = Quote(app, deckMultiplier(s, app, groups), effectPermille(s, app, count, 0, context))
+                val incomePpm = ranks?.let { DeckUpgrades.incomePpm(s, it, app) } ?: 0L
+                val quote = Quote(app, deckMultiplier(s, app, groups), effectPermille(s, app, count, 0, context), incomePpm)
                 sum + quotes.getOrPut(quote) {
-                    valueAfterMultipliers(bases.getOrPut(app) { valueBase(state, app) }, count, quote.deck,
+                    val base = applyIncomePpm(bases.getOrPut(app) { valueBase(baseState, app) }, quote.incomePpm)
+                    valueAfterMultipliers(base, count, quote.deck,
                         10L, quote.effect, rules.premiumPermille(state.account.stars(id)) * 1_000L)
                 }
             }
@@ -644,16 +758,33 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     private fun rhythmElapsed(s: GameState, now: Long): Long =
         if (s.lastActiveSwipeAt < 0) 0L else (now - s.lastActiveSwipeAt).takeIf { it in 1..(chargeMs(s) + 5_000L) } ?: 0L
 
-    private fun replayFloor(s: GameState, elapsed: Long): BigInteger {
+    private fun replayFloor(s: GameState, elapsed: Long, carryLeadMs: Long = 0L): BigInteger {
         val r = s.prestigeRhythm
         if (r.wallLevel <= 1 || r.wallActiveMs <= 0 || s.level > r.wallLevel) return ZERO
-        val time = (r.activeMs + elapsed).toDouble() / r.wallActiveMs
+        val time = (r.activeMs + elapsed + carryLeadMs).toDouble() / r.wallActiveMs
         if (time <= 0) return ZERO
         val atWall = rules.replayTimePermille / 1_000.0
         val oldLevel = if (time >= atWall) r.wallLevel else
             (1 + (r.wallLevel - 1) * (time / atWall)).toInt().coerceAtLeast(1)
         val target = if (time >= .90) oldLevel + 1 else oldLevel
         return rules.levelCeil(target, s.backup.lv(BackupItem.FastBoot))
+    }
+
+    private fun applyReplayCarry(before: GameState, after: GameState, elapsed: Long, room: BigInteger): Pair<GameState, BigInteger> {
+        val rhythm = after.prestigeRhythm
+        val budget = rhythm.replayCarryP
+        if (!rules.prestigeCarryPilot || budget.signum() <= 0 || after.level >= rhythm.wallLevel) return after to ZERO
+        val lead = minOf(rhythm.activeMs / 3, rhythm.wallActiveMs / 10)
+        if (lead <= 0) return after to ZERO
+        // The retained income can advance replay only as far as the old wall. Early levels share a local cap.
+        val boot = after.backup.lv(BackupItem.FastBoot)
+        val ceiling = rules.levelCeil(minOf(rhythm.wallLevel, after.level + 3), boot)
+        val paid = (replayFloor(before, elapsed, lead).min(ceiling) - after.runEarned).min(budget).min(room).max(ZERO)
+        if (paid.signum() <= 0) return after to ZERO
+        val total = after.runEarned + paid
+        val level = maxOf(after.level, rules.levelFor(total, boot))
+        return after.copy(wallet = after.wallet + paid, runEarned = total, level = level,
+            prestigeRhythm = rhythm.copy(replayCarryP = if (level < rhythm.wallLevel) budget - paid else ZERO)) to paid
     }
 
     private fun openingSupport(s: GameState, elapsed: Long): BigInteger {
@@ -668,6 +799,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** Most P this run can still gain in one go without rising more than [steps] levels. */
     fun jackpotRoom(s: GameState, steps: Int): BigInteger =
         if (s.level < rules.jackpotCapFrom) BigInteger.TEN.pow(400) else (rules.levelCeil(s.level + steps + 1, s.backup.lv(BackupItem.FastBoot)) - BigInteger.ONE - s.runEarned).max(ZERO)
+
+    internal fun swipePayoutRoom(s: GameState): BigInteger =
+        jackpotRoom(s, rules.swipeLevelCap + if (s.level >= rules.lateGrowthFrom) rules.lateSwipeCapSteps else 0)
 
     private fun valueApp(s: GameState, row: Row): String = if (row.kind == RowKind.Wild) bestApp(s) else row.app!!
 
@@ -706,12 +840,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     }
 
     /** Factory reset: converts this run into backup files. Null below the reset level. */
-    fun factoryReset(s: GameState, now: Long): GameState? {
+    fun factoryReset(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? {
         if (s.level < rules.resetLevel) return null
-        val thousand = BigInteger.valueOf(1_000)
-        var paid = backupFilesExact(s)
-        if (s.account.backupBoost) paid = paid * BigInteger.valueOf(100L + rules.backupBoostPercent) / hundred
-        paid = paid * BigInteger.valueOf(prestigePermille(s, now)) / thousand
+        val paid = applyPrestigePass(s, now, resetFilesWithBooster(s, backupFilesExact(s)))
+        val account = PrestigeExchange.afterPrestige(rules, s.rememberCollection().account.copy(backupBoost = false),
+            exchange, factory = true, paid = paid.signum() > 0) ?: return null
         val files = s.backup.filesExact + paid
         val lifetime = s.backup.lifetimeExact + paid
         // Only a reset that pays files counts toward reset-gated content.
@@ -723,7 +856,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             bestRunP = s.backup.bestRunP.max(s.runEarned),
             legacyAppUnlockLevel = legacyAppUnlockLevel(s),
             cloud = s.backup.cloud.let { c -> if (paid.signum() > 0 && Catalog.packs.isNotEmpty()) c.copy(packResets = c.packResets + 1) else c }
-                .let { c -> c.copy(account = s.rememberCollection().account.copy(backupBoost = false)) },
+                .let { c -> c.copy(account = MutationTrials.onPrestige(account)) },
         )).copy(
             nextMajorEventAt = s.nextMajorEventAt,
             previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
@@ -741,10 +874,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             previousRun = if (record) r.latestRun else r.previousRun,
             latestRun = if (record) PrestigeRun(s.level, paid, r.activeMs, s.backup.lifetimeExact) else r.latestRun,
             bigWallLevel = r.bigWallLevel, cycleStartedAt = r.cycleStartedAt,
-            paidResets = r.paidResets + if (record) 1 else 0)
+            paidResets = r.paidResets + if (record) 1 else 0,
+            replayCarryP = if (record && rules.prestigeCarryPilot) r.carryAfterPrestige(s.level) else ZERO)
     }
 
     /** Backup shop price after 클라우드 할인. */
+    internal fun backupPriceTenths(s: GameState) = 10L - s.backup.cloud.lv(CloudItem.Discount)
+
     fun backupPriceExact(s: GameState, item: BackupItem): BigInteger {
         val owned = s.backup.lv(item)
         if (item == BackupItem.Fever) {
@@ -756,7 +892,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             return Progression.repeatPrice(item.base, owned, item.growthPermille, 0)
         if (!longEconomy(s)) {
             val legacy = if (item == BackupItem.EventSlot && owned == 1) rules.secondEventSlotPrice else rules.backupPrice(item, owned)
-            return BigInteger.valueOf(maxOf(1L, legacy * (10 - s.backup.cloud.lv(CloudItem.Discount)) / 10))
+            return BigInteger.valueOf(maxOf(1L, legacy * backupPriceTenths(s) / 10))
         }
         val price = when {
             item == BackupItem.EventSlot && owned == 1 -> BigInteger.valueOf(rules.secondEventSlotPrice)
@@ -764,7 +900,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 rules.continuedPrestigePrice(item.base, item.growthPermille, owned, item.max)
             else -> rules.prestigePriceExact(item.base, item.growthPermille, owned)
         }
-        return (price * BigInteger.valueOf(10L - s.backup.cloud.lv(CloudItem.Discount)) / BigInteger.TEN).max(BigInteger.ONE)
+        return (price * BigInteger.valueOf(backupPriceTenths(s)) / BigInteger.TEN).max(BigInteger.ONE)
     }
 
     fun backupPrice(s: GameState, item: BackupItem): Long = backupPriceExact(s, item).legacyPrestige()
@@ -830,15 +966,24 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun cloudGbNow(s: GameState, now: Long = s.lastActiveSwipeAt): Long = cloudGbExact(s, now).legacyPrestige()
 
+    /** Spendable GB for a repeat sync newly opened by a paid factory reset in the same cycle. */
+    internal fun repeatSyncOfferAfterReset(before: GameState, after: GameState, now: Long): BigInteger {
+        if (!repeatSync(after) || before.backup.cloud.syncs != after.backup.cloud.syncs ||
+            after.backup.resets <= before.backup.resets || canSync(before, now)) return ZERO
+        return applyPrestigePass(after, now, cloudGbExact(after, now))
+    }
+
     /**
      * 클라우드 동기화 (2nd prestige): the run and the whole backup layer (files, shop, resets, best run) restart;
      * GB, the cloud shop and app unlocks (best level) stay. [canSync] controls entry.
      */
-    fun sync(s: GameState, now: Long): GameState? {
+    fun sync(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? {
         if (!canSync(s, now)) return null
         val gb = cloudGbExact(s, now)
         val c = s.rememberCollection().backup.cloud
-        val spendable = c.gbExact + gb * BigInteger.valueOf(prestigePermille(s, now)) / BigInteger.valueOf(1_000)
+        val account = PrestigeExchange.afterPrestige(rules, c.account, exchange, factory = false, paid = gb.signum() > 0)
+            ?: return null
+        val spendable = c.gbExact + applyPrestigePass(s, now, gb)
         val lifetime = c.lifetimeExact + gb
         val best = c.bestCycleFilesExact.max(s.backup.lifetimeExact + backupFilesExact(s))
         val cloud = c.copy(
@@ -847,6 +992,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             syncs = c.syncs + if (gb.signum() > 0) 1 else 0,
             lifetime = lifetime.legacyPrestige(), lifetimeWide = lifetime.widePrestige(),
             bestCycleFiles = best.legacyPrestige(), bestCycleFilesWide = best.widePrestige(),
+            account = MutationTrials.onPrestige(account),
         )
         val rhythm = s.prestigeRhythm
         val last = rhythm.latestRun
@@ -858,7 +1004,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         val afterSync = PrestigeRhythm(bigWallLevel = bigWall, cycleStartedAt = now, paidResets = rhythm.paidResets)
             .let { if (rules.progressionV3 && gb.signum() > 0 && carryTime > 0)
-                it.copy(wallLevel = bigWall, wallActiveMs = carryTime) else it }
+                it.copy(wallLevel = bigWall, wallActiveMs = carryTime,
+                    replayCarryP = if (rules.prestigeCarryPilot) rhythm.carryAfterPrestige(s.level) else ZERO) else it }
         return newGame(now, s.rng, Backup(bestLevel = maxOf(s.backup.bestLevel, s.level), cloud = cloud,
             legacyAppUnlockLevel = legacyAppUnlockLevel(s)))
             .copy(
@@ -884,8 +1031,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val price = cloudPriceExact(s, item)
         if (!cloudOpen(s, item) || c.gbExact < price || owned == Int.MAX_VALUE) return s
         val left = c.gbExact - price
-        return s.copy(backup = s.backup.copy(cloud = c.copy(gb = left.legacyPrestige(), gbWide = left.widePrestige(),
-            items = c.items + (item to owned + 1))))
+        return raiseCloudRank(s, item, left)
+    }
+
+    internal fun raiseCloudRank(s: GameState, item: CloudItem, gb: BigInteger = s.backup.cloud.gbExact): GameState {
+        val cloud = s.backup.cloud
+        return s.copy(backup = s.backup.copy(cloud = cloud.copy(gb = gb.legacyPrestige(), gbWide = gb.widePrestige(),
+            items = cloud.items + (item to cloud.lv(item) + 1))))
     }
 
     /** The save's board can be returned to the player before the clock ticks. */
@@ -1039,18 +1191,59 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun swipe(input: GameState, rowId: Long, now: Long, visuals: Boolean = false): SwipeOutcome? =
         swipe(input, rowId, now, preview = false, visuals = visuals)
 
-    private fun swipe(input: GameState, rowId: Long, now: Long, preview: Boolean, visuals: Boolean = false): SwipeOutcome? {
+    fun swapNotifications(input: GameState, first: Long, second: Long, now: Long, visuals: Boolean = false): SwipeOutcome? =
+        swipe(input, first, now, preview = false, visuals = visuals, swapWith = second)
+
+    private data class SwapPlan(val seams: List<Int>, val burstContacts: Int)
+    internal data class NotificationSwapOption(val first: Long, val second: Long, val burstContacts: Int)
+
+    private fun planSwap(s: GameState, rows: List<Row>, top: Int): SwapPlan? {
+        if (rows[top].kind != RowKind.App || rows[top + 1].kind != RowKind.App) return null
+        fun moved(i: Int) = rows[when (i) { top -> top + 1; top + 1 -> top; else -> i }]
+        val seams = listOf(top, top + 2).filter {
+            it in 1 until rows.size && canMerge(s, moved(it - 1), moved(it))
+        }
+        val bursts = seams.filter { moved(it - 1).count + moved(it).count >= rules.threshold }
+        if (bursts.isEmpty()) return null
+        return SwapPlan(bursts + (seams - bursts.toSet()), bursts.size)
+    }
+
+    internal fun notificationSwapOptions(s: GameState): List<NotificationSwapOption> =
+        if (!BoardTools.canSwap(rules, s)) emptyList() else
+            (0 until s.rows.lastIndex).mapNotNull { i ->
+                planSwap(s, s.rows, i)?.let { NotificationSwapOption(s.rows[i].id, s.rows[i + 1].id, it.burstContacts) }
+            }.sortedByDescending { it.burstContacts }
+
+    private fun swipe(input: GameState, rowId: Long, now: Long, preview: Boolean, visuals: Boolean = false, swapWith: Long? = null): SwipeOutcome? {
         val state = tick(input, now)
         val fever = feverActive(state, now)
-        if (!canSwipe(state, now)) return null
+        val swapping = swapWith != null
+        if (if (swapping) !BoardTools.canSwap(rules, state) else !canSwipe(state, now)) return null
         val index = state.rows.indexOfFirst { it.id == rowId }
         if (index < 0) return null
 
         val rng = Rng(state.rng)
         val rows = state.rows.toMutableList()
         val beats = mutableListOf<Beat>()
-        val removed = rows.removeAt(index)
+        var pivot = index
+        val landings = ArrayDeque<Pair<Long, Long>>()
+        val removed = if (swapWith == null) rows.removeAt(index) else {
+            val other = rows.indexOfFirst { it.id == swapWith }
+            if (other < 0 || kotlin.math.abs(other - index) != 1) return null
+            val top = minOf(index, other)
+            val upper = rows[top]
+            val lower = rows[top + 1]
+            val plan = planSwap(state, rows, top) ?: return null
+            pivot = plan.seams.first()
+            rows[top] = lower
+            rows[top + 1] = upper
+            plan.seams.drop(1).forEach { landings.addLast(rows[it - 1].id to rows[it].id) }
+            beats += Beat.Swapped(upper.id, lower.id)
+            null
+        }
         var s = state
+        if (swapping) s = s.withAccount { it.copy(notificationSwapChargeCycle = null) }
+        val shield = BoardTools.shieldActive(rules, s, now)
         var earned = ZERO
         var cleared = ZERO
         var chain = 0
@@ -1065,8 +1258,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var drillUntil = state.drillUntil
         var drillTaps = state.drillTaps
         val guided = guideSwipe(state)
-        var freeSwipes = if (fever || guided) state.freeSwipes else (state.freeSwipes - 1).coerceAtLeast(0)
-        val usesBattery = !state.challengeBoard && !fever && !guided && state.freeSwipes <= 0
+        var freeSwipes = if (swapping || fever || guided) state.freeSwipes else (state.freeSwipes - 1).coerceAtLeast(0)
+        val usesBattery = !swapping && !state.challengeBoard && !fever && !guided && state.freeSwipes <= 0
         // 로빈훗훗: one gamble roll per swipe, ×0.5 to ×3 (mean about ×1.4). Hashed from the state so effects never
         // shift the board's random sequence for decks without the app.
         val roll = mix(state.rng xor state.swipes.toLong())
@@ -1084,8 +1277,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             categoryAdd.merge(app.category, n, BigInteger::add)
         }
 
-        if (!preview || removed.event == EventCard.GroupText || removed.event == EventCard.Update ||
-            removed.event == EventCard.Firmware) when (removed.kind) {
+        if (removed != null && (!preview || removed.event == EventCard.GroupText || removed.event == EventCard.Update ||
+            removed.event == EventCard.Firmware)) when (removed.kind) {
             RowKind.App, RowKind.Wild -> {
                 val n = BigInteger.valueOf(removed.count.toLong())
                 val e = manualP(state, earn(state, valueApp(state, removed), n, 0, ctx(direct = true, app = removed.app)))
@@ -1147,10 +1340,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         // Resolve the deletion seam first, then untouched contacts made by falling rows.
         val falling = rules.fallingChains && !preview
         val fallOdds = rules.fallMatchPermille + if (s.level >= rules.lateFallMatchFrom) rules.lateFallMatchBonusPermille else 0
-        val fallBoardSize = state.rows.size - 1 // Reserve the original swipe's slot for scheduled cards and alerts.
-        val landings = ArrayDeque<Pair<Long, Long>>()
+        val fallBoardSize = state.rows.size - if (swapping) 0 else 1 // Reserve the original swipe's slot for scheduled cards and alerts.
         var nextId = maxOf(state.nextId, (state.rows.maxOfOrNull(Row::id) ?: 0L) + 1)
         var physicalBursts = 0
+        var megaBonusOffered = ZERO
         var steps = 0
         var stop = ChainEndReason.Natural
         fun refillChain(): Boolean {
@@ -1159,9 +1352,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 val below = rows.firstOrNull()
                 val baseSpamChance = ((physicalBursts - rules.fallSpamFrom + 1).coerceAtLeast(0) *
                     rules.fallSpamStepPermille).coerceAtMost(rules.fallSpamMaxPermille)
-                val spamChance = baseSpamChance * rules.spamEverySwipes / spamInterval(s)
+                val currentSpamChance = baseSpamChance * rules.spamEverySwipes / spamInterval(s)
+                val spamChance = currentSpamChance * BoardTools.spamChainPermille(rules, s.backup.lv(BackupItem.SpamFilter)) / 1_000
                 val row = when {
-                    now >= s.dndUntil && spamChance > 0 && rows.count { it.kind == RowKind.Spam } < spamCap(s) &&
+                    !shield && now >= s.dndUntil && spamChance > 0 && rows.count { it.kind == RowKind.Spam } < spamCap(s) &&
                         rng.next(1_000) < spamChance ->
                         Row(nextId++, RowKind.Spam, copyAt = s.swipes + 1 + rules.spamCopyAfterSwipes)
                     pattern.isNotEmpty() -> Row(nextId++, RowKind.App, pattern.first(),
@@ -1195,15 +1389,20 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var pendingChainEffect = false
         var whyStacks = state.whyStacks
         val bestTier = bestTier(s)
-        var pivot = index
         var chainBonus = 0  // 메롱: later bursts in this swipe count one more chain
         while (true) {
             if (!matches(pivot)) {
-                val blockedBySpam = rows.getOrNull(pivot - 1)?.kind == RowKind.Spam ||
-                    rows.getOrNull(pivot)?.kind == RowKind.Spam
+                val spamAt = if (rows.getOrNull(pivot)?.kind == RowKind.Spam) pivot
+                else if (rows.getOrNull(pivot - 1)?.kind == RowKind.Spam) pivot - 1 else null
+                if (shield && physicalBursts > 0 && spamAt != null && steps < rules.fallWorkLimit) {
+                    beats += Beat.SpamBlocked(rows.removeAt(spamAt).id)
+                    if (spamAt < pivot) pivot--
+                    steps++
+                    continue
+                }
                 val landing = if (falling) remainingLanding() else null
                 if (landing == null) {
-                    if (blockedBySpam) stop = ChainEndReason.Spam
+                    if (spamAt != null) stop = ChainEndReason.Spam
                     break
                 }
                 pivot = landing
@@ -1247,13 +1446,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val tier = Catalog.app(burstApp).tier
             igniterBp += 5 * (bestTier - tier).coerceAtLeast(0)
             val effects = if (visuals) linkedSetOf<String>() else null
+            var burstPaid = ZERO
             if (!preview) {
                 val n = BigInteger.valueOf(merged.count.toLong())
                 if (matched) effects?.add("match")
                 if (taxiPulled) effects?.add("ctaxi")
                 if (pendingChainEffect) effects?.add("music")
-                val e = manualP(s, earn(s, burstApp, n, chain + chainBonus, ctx(app = burstApp, effects = effects)))
-                earned += e
+                burstPaid = manualP(s, earn(s, burstApp, n, chain + chainBonus, ctx(app = burstApp, effects = effects)))
+                earned += burstPaid
                 cleared += n
                 track(merged, n)
                 bursts += merged
@@ -1267,7 +1467,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                         else -> null
                     }
                 } else null
-                beats += Beat.Burst(merged, chain, e, burstApp, burstSynergy, effects ?: emptySet())
+                beats += Beat.Burst(merged, chain, burstPaid, burstApp, burstSynergy, effects ?: emptySet())
             }
             // Burst effects of the app that burst. Mark branch effects only when they change the outcome.
             fun fired() { effects?.add(burstApp) }
@@ -1309,8 +1509,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     fired()
                 }
                 "mega" -> if (!preview) {
-                    earned += if (GrowthProgress.active(s, now, rules)) IncomeRewards.amount(s, 2_000)
+                    val growthActive = GrowthProgress.active(s, now, rules)
+                    var bonus = if (growthActive) IncomeRewards.amount(s, 2_000)
                         else rules.appPrice(Catalog.app("mega")) * BigInteger.TWO / BigInteger.valueOf(1_000)
+                    if ((rules.megaBurstBonusPilot || rules.lateProgressionPilot) && growthActive) {
+                        bonus = bonus.min(burstPaid * BigInteger.TWO / BigInteger.valueOf(5))
+                    }
+                    earned += bonus
+                    megaBonusOffered += bonus
                     fired()
                 }
                 // phase 2: 25% copies by hash roll, so the board's random sequence is untouched
@@ -1409,11 +1615,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
         }
         // Jackpot cap: luck may jump a few levels, never the whole run.
-        val capSteps = rules.swipeLevelCap + if (s.level >= rules.lateGrowthFrom) rules.lateSwipeCapSteps else 0
         if (fever) earned = earned * BigInteger.valueOf(state.feverMultAtStart.toLong()) / BigInteger.valueOf(1_000)
         val elapsed = rhythmElapsed(s, now)
+        val directEarned = earned
         if (rules.progressionV3) earned = earned.max(replayFloor(s, elapsed).max(openingSupport(s, elapsed)) - s.runEarned)
-        val room = jackpotRoom(s, capSteps)
+        val room = swipePayoutRoom(s)
         val capped = (earned - room).max(ZERO)
         if (capped.signum() > 0) { earned = room; beats += Beat.Capped(capped) }
 
@@ -1483,11 +1689,44 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             drillUntil = drillUntil,
             drillTaps = drillTaps,
         )
-        if (!preview && !state.challengeBoard && (!rhythm.resetSuggested || !rhythm.resetReady)) {
-            val ready = rhythm.resetReady || resetWall(next)
-            val suggested = rhythm.resetSuggested || ready || (rules.progressionV3 && resetWall(next, notice = true))
-            if (ready != rhythm.resetReady || suggested != rhythm.resetSuggested)
-                next = next.copy(prestigeRhythm = rhythm.copy(resetSuggested = suggested, resetReady = ready))
+        var lateChainPaid = ZERO
+        var frontierChainPaid = ZERO
+        var prestigeCarryPaid = ZERO
+        if ((rules.lateChainGoalMoves > 0 || rules.lateProgressionPilot || rules.prestigeCarryPilot) && !state.challengeBoard && removed != null &&
+            (removed.merges || removed.kind == RowKind.Spam) && physicalBursts >= LateChainGoals.requiredPhysicalBursts) {
+            if (rules.lateChainGoalMoves > 0) {
+                val result = LateChainGoals.settle(this, s, next, room - earned)
+                next = result.state
+                lateChainPaid = result.paid
+            }
+            if (rules.lateProgressionPilot) {
+                val rank = bursts.maxOf { s.appLevels[valueApp(s, it)] ?: 1 }
+                val result = LateChainGoals.frontier(this, next, room - earned - lateChainPaid, rank)
+                next = result.state
+                frontierChainPaid = result.paid
+                if (frontierChainPaid.signum() > 0) next = next.copy(prestigeRhythm = next.prestigeRhythm.let {
+                    it.copy(frontierEarnedP = it.frontierEarnedP + frontierChainPaid)
+                })
+            }
+            if (rules.prestigeCarryPilot) {
+                val (replayed, paid) = applyReplayCarry(s, next, elapsed, room - earned - lateChainPaid - frontierChainPaid)
+                next = replayed
+                prestigeCarryPaid = paid
+            }
+            if (next.level > level) {
+                if (rhythm.wallLevel in (level + 1)..next.level && rhythm.wallReachedMs == 0L)
+                    next = next.copy(prestigeRhythm = next.prestigeRhythm.copy(wallReachedMs = rhythm.activeMs.coerceAtLeast(1)))
+                for (unlocked in level + 1..next.level) beats += Beat.LevelUp(unlocked)
+            }
+        }
+        if (rules.prestigeCarryPilot && next.level >= next.prestigeRhythm.wallLevel && next.prestigeRhythm.replayCarryP.signum() > 0)
+            next = next.copy(prestigeRhythm = next.prestigeRhythm.copy(replayCarryP = ZERO))
+        val settledRhythm = next.prestigeRhythm
+        if (!state.challengeBoard && (!settledRhythm.resetSuggested || !settledRhythm.resetReady)) {
+            val ready = settledRhythm.resetReady || resetWall(next)
+            val suggested = settledRhythm.resetSuggested || ready || (rules.progressionV3 && resetWall(next, notice = true))
+            if (ready != settledRhythm.resetReady || suggested != settledRhythm.resetSuggested)
+                next = next.copy(prestigeRhythm = settledRhythm.copy(resetSuggested = suggested, resetReady = ready))
         }
         val staged = if (!preview && rules.growthReservePermille > 0 && veteran(s) && GrowthProgress.active(s, now, rules)) {
             val previous = s.account.growthReserve
@@ -1503,11 +1742,22 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         } else ZERO to ZERO
         next = fillDeck(next)
         next = refill(next, now, beats)
-        if (!preview && usesBattery && state.energy > 0 && next.energy == 0 && next.account.firstBatteryDepletedAtMs == null) {
-            next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
+        if (usesBattery && state.energy > 0 && next.energy == 0) {
+            if (next.batteryGoalApp == null) {
+                val goal = openShopApps(state).minByOrNull { appPrice(state, it.id) }
+                    ?: openShopApps(next).minByOrNull { appPrice(next, it.id) }
+                    ?: nextLockedShopApp(next)
+                if (goal != null) next = next.copy(batteryGoalApp = goal.id)
+            }
+            if (next.account.firstBatteryDepletedAtMs == null)
+                next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
         }
-        return SwipeOutcome(next, beats, earned, chain, cleared, fever, capped,
-            if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second)
+        val recovery = if (RecoveryJobs.enabled(rules) && next.recoveryJob != null)
+            RecoveryJobs.settle(this, next, beats, fever, rateIncome.min(earned), room - earned - lateChainPaid - frontierChainPaid - prestigeCarryPaid) else null
+        val paid = recovery?.paid ?: ZERO
+        return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
+            if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
+            (earned - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */
@@ -1522,7 +1772,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     private fun refill(state: GameState, now: Long, beats: MutableList<Beat>): GameState {
         val rng = Rng(state.rng)
         val n = state.swipes
-        val surviving = state.rows.filterNot { it.kind == RowKind.Event && it.expireAt in 1..n }
+        val surviving = state.rows.filterNot { it.expiresOn(n) }
         val rows = quietRows(state, surviving).toMutableList()
         var id = state.nextId
         val pattern = state.pattern.toMutableList()
@@ -1531,10 +1781,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         // and the board locks into spam forever (found by the BM simulator, 11-23).
         val spamRows = rows.count { it.kind == RowKind.Spam }
         val spamMax = spamCap(state)
-        val overdue = if (beginnerQuiet(state) || on(state, "secret") || spamRows >= spamMax) -1 else rows.indexOfFirst { it.kind == RowKind.Spam && it.copyAt in 1..n }  // 텔레그림
+        val shield = BoardTools.shieldActive(rules, state, now)
+        val overdue = if (shield || beginnerQuiet(state) || on(state, "secret") || spamRows >= spamMax) -1
+        else rows.indexOfFirst { it.kind == RowKind.Spam && it.copyAt in 1..n }  // 텔레그림
         if (overdue >= 0) rows[overdue] = rows[overdue].copy(copyAt = 0)
         val quiet = now < state.dndUntil  // 방해 금지: no interruptions
-        var spam = !quiet && spamRows < spamMax && (overdue >= 0 || n % spamInterval(state) == 0)
+        var spam = !shield && !quiet && spamRows < spamMax && (overdue >= 0 || n % spamInterval(state) == 0)
         val callLevel = if (rules.progressionV3 && firstRun(state)) maxOf(5, rules.callUnlockLevel) else rules.callUnlockLevel
         var call = !quiet && state.level >= callLevel && n % interruptionInterval(state, rules.callEverySwipes) == 0 &&
             rows.none { it.kind == RowKind.Call }
@@ -1702,6 +1954,49 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun tutorialTarget(s: GameState, now: Long): Long? =
         mergeTargets(s).lastOrNull()?.id ?: bestTarget(s, now)
 
+    /** Find a direct burst made by the existing neighbors, before any random refill. */
+    internal fun immediateBurst(s: GameState): Pair<Long, List<Long>>? {
+        for (i in s.rows.lastIndex - 1 downTo 1) {
+            val upper = s.rows[i - 1]
+            val middle = s.rows[i]
+            val lower = s.rows[i + 1]
+            if (middle.kind !in setOf(RowKind.App, RowKind.Spam, RowKind.Wild)) continue
+            if (canMerge(s, upper, lower) && upper.count + lower.count >= rules.threshold)
+                return middle.id to listOf(upper.id, lower.id)
+        }
+        return null
+    }
+
+    /** Find a physical burst on the second swipe using only rows already on the board. */
+    fun chainSetup(s: GameState): ChainSetup? {
+        if (!rules.fallingChains || s.challengeBoard || s.rows.size < 4 || mergeTargets(s).isNotEmpty()) return null
+        val guideLeft = if (guideSwipe(s)) rules.firstRunFreeSwipes - s.swipes else 0
+        if (s.energy.toLong() + s.freeSwipes + guideLeft < 2) return null
+
+        // A level-up may auto-equip Maps, making extra contacts legal during board repair.
+        val repairDeck = if ("maps" in s.appLevels && !on(s, "maps")) s.copy(active = s.active + "maps") else s
+        fun hasContact(rows: List<Row>) = (1 until rows.size).any { canMerge(repairDeck, rows[it - 1], rows[it]) }
+        fun canGuide(row: Row) = row.kind == RowKind.App || row.kind == RowKind.Spam
+        if (hasContact(s.rows)) return null
+
+        for (i in s.rows.size - 4 downTo 0) {
+            val upper = s.rows[i]
+            val lower = s.rows[i + 3]
+            if (!canMerge(s, upper, lower) || upper.count + lower.count < rules.threshold) continue
+            val middle = s.rows.subList(i + 1, i + 3)
+            if (!middle.all(::canGuide)) continue
+            for (first in middle.asReversed()) {
+                val survivors = s.rows.filterNot { it.id == first.id }
+                // Repair can run before or after scheduled events expire. With no contact
+                // in either state it cannot move our rows, and refill only prepends rows.
+                if (hasContact(survivors) || hasContact(survivors.filterNot { it.expiresOn(s.swipes + 1) })) continue
+                val next = middle.first { it.id != first.id }
+                return ChainSetup(first.id, next.id, listOf(upper.id, lower.id))
+            }
+        }
+        return null
+    }
+
     /**
      * Reference "good player" for simulators: tries every row and keeps the best immediate result
      * (chain, merges, then event cards and spam). Ties go to the lower row.
@@ -1773,16 +2068,30 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** Unlocks are permanent: the deepest level any run reached (and the reset count) opens apps for good. */
     fun unlocked(s: GameState, appId: String): Boolean {
         val app = Catalog.app(appId)
-        if (app.gameExpansion) {
-            if (!rules.gameExpansion || paidFactoryResets(s) < app.minResets) return false
-        } else if (s.backup.resets < app.minResets) return false
+        if (!meetsAppPrestige(s, app)) return false
         if (maxOf(s.level, s.backup.bestLevel) >= rules.appUnlockLevel(app)) return true
         val previousGate = Catalog.legacyAppUnlockLevels[appId] ?: return false
         return legacyAppUnlockLevel(s) >= previousGate
     }
 
+    private fun meetsAppPrestige(s: GameState, app: AppDef): Boolean = if (app.gameExpansion)
+        rules.gameExpansion && paidFactoryResets(s) >= app.minResets else s.backup.resets >= app.minResets
+
+    internal fun isBatteryGoal(s: GameState, appId: String): Boolean =
+        appId !in s.appLevels && Catalog.hasApp(appId) && meetsAppPrestige(s, Catalog.app(appId))
+
+    internal fun nextLockedShopApp(s: GameState): AppDef? = Catalog.forRules(rules)
+        .filter { isBatteryGoal(s, it.id) && !unlocked(s, it.id) }
+        .minWithOrNull(compareBy({ rules.appUnlockLevel(it) }, { appPrice(s, it.id) }))
+
     fun canBuy(s: GameState, appId: String): Boolean =
         appId !in s.appLevels && unlocked(s, appId) && s.wallet >= appPrice(s, appId)
+
+    internal fun isOpenShopApp(s: GameState, appId: String): Boolean =
+        appId !in s.appLevels && Catalog.hasApp(appId) && unlocked(s, appId)
+
+    internal fun openShopApps(s: GameState): List<AppDef> =
+        Catalog.forRules(rules).filter { isOpenShopApp(s, it.id) }
 
     /** A bought app fills free slots. An opted-in purchase may also replace a weaker app. */
     fun buy(s: GameState, appId: String, equip: Boolean = false): GameState {
@@ -1796,7 +2105,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (!Catalog.hasApp(appId) || !canBuy(s, appId)) return s
         val start = if (on(s, "store")) 2 else 1
         val bought = s.copy(wallet = s.wallet - appPrice(s, appId), appLevels = s.appLevels + (appId to start),
-            saleNext = false, boostNext = on(s, "travel") || s.boostNext).rememberCollection()
+            saleNext = false, boostNext = on(s, "travel") || s.boostNext,
+            batteryGoalApp = s.batteryGoalApp?.takeUnless { it == appId }).rememberCollection()
         val active = when {
             s.active.size < maxSlots(s) -> s.active + appId
             equip -> {
