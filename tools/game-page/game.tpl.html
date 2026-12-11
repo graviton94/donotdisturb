@@ -2074,7 +2074,7 @@ function effectTag(id, rowId) {
   if (fxSwipe !== swipes) { fxSwipe = swipes; fxShown.clear(); }
   if (fxShown.has(id)) return; fxShown.add(id);
   const r = byId(rowId), y = r ? r.y.x + CH / 2 : 300;
-  const name = (P?.apps || []).find(a => a.id === id)?.name || (I18N.apps?.[id] || id), col = COLORS[id] || '#FFD66B';
+  const name = (P?.apps || []).find(a => a.id === id)?.name || I18N.apps?.[id] || $t('this_app'), col = COLORS[id] || '#FFD66B';
   const rk = 'fxr_' + id, res = $t(rk);
   if (!localStorage.getItem('seen-fx-' + id)) {   // first sight: explain it once
     const dk = 'fx_' + id, line = $t(dk); localStorage.setItem('seen-fx-' + id, '1');
@@ -3828,6 +3828,18 @@ const ico = (id, stars = starsOf(id)) => {
 const P$ = (n, short) => shortOf(n, short) + ' P';
 // prices on buttons: the coin icon instead of the letter P
 const P$h = (n, short) => `<img class="pi" src="img/bm/currency-p.webp" alt="P">${shortOf(n, short)}`;
+// a greyed button still says why when tapped (pointerup reaches disabled buttons): why(ok, reason) -> '' or 'disabled data-why=...'
+const why = (ok, reason) => ok ? '' : `disabled data-why="${String(reason || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
+const lack = (price, have) => { const d = BI(price) - BI(have); return d > 0n ? shortOf(String(d)) : '0'; };
+const whyP = (price, have) => $t('why_need_p', lack(price, have));
+const whyLock = x => x.resetsRemaining > 0 ? $t('why_need_resets', x.resetsRemaining) : $t('why_need_lv', x.unlockLevel);
+let whyAt = null;
+document.addEventListener('pointerdown', e => { whyAt = { x: e.clientX, y: e.clientY }; }, true);
+document.addEventListener('pointerup', e => {
+  const b = e.target.closest?.('button:disabled'); if (!b || !whyAt || Math.hypot(e.clientX - whyAt.x, e.clientY - whyAt.y) > 10) return;
+  if (!reduce) b.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], { duration: 240 });
+  buzz(8); if (b.dataset.why) toast(b.dataset.why, 'err');
+}, true);
 async function loadPanel() { const np = await api('panel'); np.bm = await api('bm'); np.meta = await api('meta'); P = np; applyState(P.state); updateMenuDot(); return P; }  // swap in whole: a sheet may render meanwhile
 function closeAll() {
   clearMiruSheetHint(); endDockHint(null);
@@ -3872,6 +3884,8 @@ window.onBack = () => {
   if (titlePreview) { closeTitlePreview(); return true; }
   if (cosTry) { endCosTry(); return true; }
   if (on('signing')) return true;
+  if (vnCur) { if (!vnCur.onboarding && vnCur.key !== 'onb_swipe') vnClose(); return true; }   // a talk scene eats back: close it, never the screen under it
+  if ($('upsum')) { $('upsum').click(); return true; }
   if (on('cosget')) { $('cg-no')?.click(); return true; }
   if (on('tryon')) { $('tryon-close')?.click(); return true; }
   if (on('acquisition')) { closeAcquisition(); return true; }
@@ -4232,7 +4246,7 @@ function proLine(a, st) {
   if (!a.proLevel) return '';
   if (a.pro) return `<div class="note"><span class="pro on">PRO</span> ${$t('pro_owned', P.proMultiplier || 2)}</div>`;
   if (st.level < a.proLevel) return st.level >= a.proLevel - 10 ? `<div class="note"><span class="pro">PRO</span> ${$t('pro_opens_at', a.proLevel)}</div>` : '';  // only once it is in sight
-  return `<div class="note"><button class="btn skin gold pro-b" data-act="buyPro" data-id="${a.id}" ${geq(st.wallet, a.proPrice) ? '' : 'disabled'}><span class="pro on">PRO</span> ×${P.proMultiplier || 2} · ${P$h(a.proPrice)}</button></div>`;
+  return `<div class="note"><button class="btn skin gold pro-b" data-act="buyPro" data-id="${a.id}" ${why(geq(st.wallet, a.proPrice), whyP(a.proPrice, st.wallet))}><span class="pro on">PRO</span> ×${P.proMultiplier || 2} · ${P$h(a.proPrice)}</button></div>`;
 }
 // board boosts and plain upgrades share one sticker icon (ui-boost sheet); anything else upgraded shows the plain up arrow
 const BOOST_IMG = { Overload: 'boost_overload', Sandwich: 'boost_sandwich', Board: 'boost_board', Wild: 'boost_wild', all: 'up_all' };
@@ -4242,7 +4256,7 @@ function assistHTML(st) {
   return `<div class="h3">${$t('board_boosts')}</div>` + list.map(x => {
     const done = x.max > 0 && x.lv >= x.max, bar = `<div class="prog"><i style="width:${x.max ? Math.round(x.lv / x.max * 100) : 0}%"></i></div>`;
     return `<div class="it ${x.open ? '' : 'lock'}">${boostIcon(x.id)}<div class="t"><b>${ASSIST_T[x.id] ? ASSIST_T[x.id][0] : x.id}</b> <span class="note">${x.open ? `${x.lv}/${x.max}` : `Lv ${x.unlockLevel}`}</span><div class="m wrap">${ASSIST_T[x.id] ? ASSIST_T[x.id][1] : ''}</div>${x.open ? bar : ''}</div>
-      <button class="btn skin gold" data-act="buyAssist" data-item="${x.id}" ${x.open && !done && geq(st.wallet, x.price) ? '' : 'disabled'}>${!x.open ? $t('locked', ic('lock')) : done ? $t('done') : P$h(x.price)}</button></div>`;
+      <button class="btn skin gold" data-act="buyAssist" data-item="${x.id}" ${done ? 'disabled' : why(x.open && geq(st.wallet, x.price), !x.open ? whyLock(x) : whyP(x.price, st.wallet))}>${!x.open ? $t('locked', ic('lock')) : done ? $t('done') : P$h(x.price)}</button></div>`;
   }).join('');
 }
 let cardSwap = null;   // an owned card waiting to go in when every card slot is taken: the player picks which one comes out
@@ -4253,8 +4267,8 @@ function cardsHTML(st) {
   const empty = slots > 0 && !used && list.some(c => c.open) ? `<div class="miru-empty"><img src="img/ui/mascot/g01.webp" alt=""><p>${miruLine('deck_card_empty')}</p><small>${$t('deck_card_empty')}</small><button class="btn big skin gold" data-empty-cards>${$t('deck_card_go')}</button></div>` : '';
   if (cardSwap && !list.some(c => c.id === cardSwap && c.owned && !c.equipped)) cardSwap = null;
   return empty + `<div class="h3">${$t('event_cards_slots', used, slots)}</div>${cardSwap ? `<div class="dk-hint on">${$t('card_swap_pick')}</div>` : ''}<div class="ec-g">` + list.map(c => {
-    const btn = !c.open ? `<button class="btn skin off" disabled>Lv ${c.unlockLevel}</button>`
-      : !c.owned ? `<button class="btn skin gold" data-act="buyEvent" data-item="${c.id}" ${geq(st.wallet, c.price) ? '' : 'disabled'}>${P$h(c.price)}</button>`
+    const btn = !c.open ? `<button class="btn skin off" ${why(false, whyLock(c))}>Lv ${c.unlockLevel}</button>`
+      : !c.owned ? `<button class="btn skin gold" data-act="buyEvent" data-item="${c.id}" ${why(geq(st.wallet, c.price), whyP(c.price, st.wallet))}>${P$h(c.price)}</button>`
       : c.equipped ? (cardSwap ? `<button class="btn skin gold" data-swapout="${c.id}">${$t('card_swap_out')}</button>` : `<button class="btn tonal" data-unequip="${c.id}">${$t('unequip')}</button>`)
       : cardSwap === c.id ? `<button class="btn tonal" data-swapcancel>${$t('card_swap_cancel')}</button>`
       : used < slots ? `<button class="btn skin gold" data-equip="${c.id}">${$t('equip')}</button>`
@@ -4735,7 +4749,7 @@ function renderCos(b) {
     const can = c.available && !c.owned && c.cost <= cm.pieces;
     const btn = c.equipped ? `<span class="cos-on">${IC.check}${$t('cos_equipped')}</span>`
       : c.owned ? `<button class="mbtn green" data-act="equipCosmetic" data-id="${c.id}">${$t('cos_equip')}</button>`
-      : `<button class="mbtn ${can ? 'gold shine' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${can ? '' : 'disabled'}>${PIECE}${c.cost}</button>`;
+      : `<button class="mbtn ${can ? 'gold shine' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${why(can, c.cost > cm.pieces ? $t('why_need_pieces', c.cost - cm.pieces) : '')}>${PIECE}${c.cost}</button>`;
     return `<div class="cos-i ${c.equipped ? 'eq' : c.owned ? 'own' : ''}">${cosPreview(c)}<b>${COS_N[c.id] || c.id}</b>
         ${c.season ? `<span class="mtag cb19-${c.rarity}">${CB19_RARITY[c.rarity]}</span>` : ''}${btn}<button class="cos-try" data-try="${c.id}">${$t('cos_try')}</button></div>`;
   };
@@ -4748,7 +4762,7 @@ function renderCos(b) {
       const lockIc = svg('M6 11h12v9H6zM8 11V8a4 4 0 018 0v3');
       const btnFor = c => { const can = c.available && !c.owned && c.cost <= cm.pieces;
         return c.equipped ? `<span class="cos-on">${IC.check}${$t('cos_equipped')}</span>` : c.owned ? `<button class="mbtn green" data-act="equipCosmetic" data-id="${c.id}">${$t('cos_equip')}</button>`
-          : `<button class="mbtn ${can ? 'gold shine' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${can ? '' : 'disabled'}>${PIECE}${c.cost}</button>`; };
+          : `<button class="mbtn ${can ? 'gold shine' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${why(can, c.cost > cm.pieces ? $t('why_need_pieces', c.cost - cm.pieces) : '')}>${PIECE}${c.cost}</button>`; };
       const pick = sel ? `<div class="cs-pick">${cosPreview(sel)}<div class="cs-info"><span class="mtag cb19-${sel.rarity}">${CB19_RARITY[sel.rarity]}</span><b>${COS_N[sel.id] || sel.id}</b><span class="cs-kind">${COS_K[sel.kind] || ''}</span><div class="cs-btns">${btnFor(sel)}<button class="cos-try" data-try="${sel.id}">${$t('cos_try')}</button></div></div></div>` : '';
       const thumbs = `<div class="cs-thumbs">${items.map(c => c.revealed === false
           ? `<button class="cs-t lock" disabled>${lockIc}<span>${c.revealAt ? $t('cb19_reveal_days', Math.max(1, Math.ceil((c.revealAt - now) / 864e5))) : $t('cb19_locked')}</span></button>`
@@ -4961,7 +4975,7 @@ function renderSheet() {
     b.innerHTML = done + `<div class="seg tseg">${[0, ...tiers].map(t => `<button class="${t === shopTier ? 'on' : ''} ${t ? 'trb ' + tierCls(t) + (t >= 9 && t <= 10 ? ' shine' : '') : ''}" data-tier="${t}">${t ? 'T' + t : $t('all')}</button>`).join('')}</div>`
       + list.map(a => {
         const lock = !a.owned && !a.open;
-        const btn = a.owned ? `<span class="btn own">${$t('owned', ic('check'))}</span>` : lock ? `<button class="btn skin off" disabled>${$t('locked', ic('lock'))}</button>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${a.canBuy ? '' : 'disabled'}>${P$h(a.price, a.priceShort)}</button>`;
+        const btn = a.owned ? `<span class="btn own">${$t('owned', ic('check'))}</span>` : lock ? `<button class="btn skin off" ${why(false, whyLock(a))}>${$t('locked', ic('lock'))}</button>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${why(a.canBuy, whyP(a.price, st.wallet))}>${P$h(a.price, a.priceShort)}</button>`;
         const caps = synCaps(a) + (lock ? `<span class="cap lockc">${a.resetsRemaining > 0 ? $t('resets_left', a.resetsRemaining) : a.resetsRemaining == null && a.minResets > P.resets ? $t('at_reset', a.minResets) : `Lv ${a.unlockLevel}`}</span>` : '');
         return `<div class="it ${lock ? 'lock' : ''} ${a.tier >= 11 ? 'tc11' : a.tier >= 9 ? 'tc9' : ''}"><button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button><div class="t"><div class="l1"><b>${a.name}</b>${tierCap(a.tier)}</div><div class="caps">${caps}</div>${fxLine(a.id) ? `<div class="fxl">${fxLine(a.id)}</div>` : ''}</div>${btn}</div>`;
       }).join('');
@@ -4974,7 +4988,7 @@ function renderSheet() {
     const rank = id => { const i = upOrder.indexOf(id); return i < 0 ? 1e9 : i; };
     const mine = sorted.slice().sort((x, y) => rank(x.id) - rank(y.id));
     b.innerHTML = `<div class="seg segm">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button class="${upMode === k ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('')}</div>
-      <button class="btn big skin claim ${P.upgradeAll.canBuy ? 'fx-shine fx-glow' : ''}" data-act="upgradeN" data-id="" data-n="all" ${P.upgradeAll.canBuy ? '' : 'disabled'}>${$t('upgrade_all_lowest_first')}</button>
+      <button class="btn big skin claim ${P.upgradeAll.canBuy ? 'fx-shine fx-glow' : ''}" data-act="upgradeN" data-id="" data-n="all" ${why(P.upgradeAll.canBuy, $t('why_need_p_any'))}>${$t('upgrade_all_lowest_first')}</button>
       ${P.upgradeAll.canBuy ? '' : `<div class="upgrade-shortfall" data-upgrade-shortfall>${$t('upgrade_all_shortfall', P$(P.upgradeAll.shortfallP, P.upgradeAll.shortfallPShort))}</div>`}`
       + mine.map(a => {
         const prev = [0, 10, 25, 50, 100, 200, 300, 400, 500].filter(m => m <= a.level).pop() || 0, next = a.nextMilestone || a.level + 1;
@@ -4989,7 +5003,7 @@ function renderSheet() {
         return `<div class="it g19-upcard ${tc} ${tv === 4 ? 'fx-ring' : ''}">
           <button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button>
           <div class="t"><b>${a.name}</b> <span class="lvb ${tc}">Lv ${a.level}</span><span class="note">${advance}${a.active ? '' : $t('out_of_deck')}</span>${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${proLine(a, st)}</div>
-          <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${can ? '' : 'disabled'}>${label}</button>
+          <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${why(can, upMode === 'max' ? whyP(a.price1, st.wallet) : whyP(price, st.wallet))}>${label}</button>
           <div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
           <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div></div>`;
       }).join('');
@@ -5004,14 +5018,14 @@ function renderSheet() {
     const syncNeed = P.syncMinResets ?? 3, syncHave = P.resets || 0, syncLocked = syncHave < syncNeed;   // layer 2 opens only after N factory resets since the last sync (core enforces: syncMinResets)
     b.innerHTML = (sheetKind === 'reset' ? `<div class="layer l1"><span>1</span>${$t('layer_1')}</div><div class="hero">${$t('backup_files_you_ll_get')}<b>+${shortOf(files, st.backupFilesNowExactShort)}</b><span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span></div>
       ${keepLose('reset')}
-      <button class="btn big skin claim" data-act="reset" ${P.canReset && L(files) > -Infinity ? '' : 'disabled'}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button>` : '')
+      <button class="btn big skin claim" data-act="reset" ${why(P.canReset && L(files) > -Infinity, $t('why_no_files'))}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button>` : '')
       + (sheetKind === 'reset' ? `<div class="sync-wrap ${syncLocked ? 'locked' : ''}"><div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="h3">${$t('cloud_sync_second_prestige')}</div>
       <div class="hero">${$t('you_get_gb')}<b>+${shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b><span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div>
       ${syncQ ? syncPlanHTML() : `${keepLose('sync')}
-      <button class="btn big" data-act="sync" ${!syncLocked && P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity ? '' : 'disabled'}>${$t('cloud_sync_2')}</button>`}
+      <button class="btn big" data-act="sync" ${why(!syncLocked && P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity, syncLocked ? $t('why_need_resets', syncNeed - syncHave) : !P.canSync ? $t('why_need_lv', P.syncLevel) : $t('why_no_gb'))}>${$t('cloud_sync_2')}</button>`}
       ${syncLocked ? `<div class="sync-cover">${ic('lock', 'width:34px;height:34px')}<b>${$t('sync_locked', syncNeed)}</b><div class="sync-pips">${Array.from({ length: syncNeed }, (_, i) => `<i class="${i < syncHave ? 'on' : ''}"></i>`).join('')}</div><span>${$t('sync_locked_now', Math.min(syncHave, syncNeed), syncNeed)}</span></div>` : ''}</div>
       <div class="h3" data-cloud>${$t('cloud_shop_gb_owned', shortOf(P.prestige?.gb || P.gb, P.prestige?.gbShort))}</div>`
-      + P.cloudShop.map(x => `<div class="it ${x.open ? '' : 'lock'}"><div class="t"><b>${x.label}</b><div class="m">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}${x.open ? '' : $t('at_sync_n', x.minSyncs)}</div></div><button class="btn" data-act="buyCloud" data-item="${x.id}" ${(x.canBuy ?? (x.open && geq(P.gb, x.price))) ? '' : 'disabled'}>${!x.repeatable && x.lv >= x.max ? $t('done') : curIc('gb', 'pi') + shortOf(x.priceExact || x.price, x.priceExactShort)}</button></div>`).join('') : '')
+      + P.cloudShop.map(x => `<div class="it ${x.open ? '' : 'lock'}"><div class="t"><b>${x.label}</b><div class="m">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}${x.open ? '' : $t('at_sync_n', x.minSyncs)}</div></div><button class="btn" data-act="buyCloud" data-item="${x.id}" ${!x.repeatable && x.lv >= x.max ? 'disabled' : why(x.canBuy ?? (x.open && geq(P.gb, x.price)), !x.open ? $t('why_need_syncs', x.minSyncs) : $t('why_need_gb', lack(x.priceExact || x.price, P.gb)))}>${!x.repeatable && x.lv >= x.max ? $t('done') : curIc('gb', 'pi') + shortOf(x.priceExact || x.price, x.priceExactShort)}</button></div>`).join('') : '')
       + (sheetKind === 'backup' && syncOffer ? syncOfferHTML() : '') + backupShopHTML(sheetKind === 'backup');
   } else if (sheetKind === 'rec') {
     $('sheet-t').textContent = $t('records');
@@ -5317,9 +5331,9 @@ function renderData(b) {
         <span class="mbtn green won">${priceOf(p.id, p.won)}</span></button>`;
     }).join('')}</div>`;
   h += `<div class="sx-h"><img src="img/bm/boost-income-boost.webp" alt="">${$t('data_shop')}</div>` + m.items.map(it => `<div class="it"><img src="img/bm/${ITEM_IMG[it.id]}.webp"><div class="t"><b class="fit1" style="display:block">${it.label.split(' (')[0]}</b>${it.label.includes(' (') ? `<div class="m fit1">(${it.label.split(' (')[1]}</div>` : ''}<div class="m">${$t('left_today_icon', ic('clock'), it.left, it.tickets ? $t('free_tickets', it.tickets) : '')}</div></div>
-      <button class="dbtn skin green" data-act="buyItem" data-item="${it.id}" ${it.left > 0 && (it.tickets || m.data >= it.price) ? '' : 'disabled'}>${it.tickets ? $t('free') : DIMG + it.price}</button></div>`).join('')
+      <button class="dbtn skin green" data-act="buyItem" data-item="${it.id}" ${why(it.left > 0 && (it.tickets || m.data >= it.price), it.left > 0 ? $t('why_need_data', it.price - m.data) : $t('why_used_up'))}>${it.tickets ? $t('free') : DIMG + it.price}</button></div>`).join('')
     + `<div class="sx-h"><img src="img/ui/ad.webp" alt="">${m.passActive ? $t('pass_claim_no_ad') : $t('watch_ad_to_claim')}</div>` + m.ads.filter(a => a.id !== 'BestDouble' && a.id !== 'OfflineDouble').map(a => `<div class="it"><img src="img/bm/${AD_IMG[a.id]}.webp"><div class="t"><b>${a.label}</b><div class="m">${$t('today', a.left, a.daily)}</div></div>
-      <button class="dbtn skin blue" data-act="watchAd" data-slot="${a.id}" ${a.left > 0 ? '' : 'disabled'}>${m.passActive ? $t('accept') : `<img src="img/ui/ad.webp">${$t('ad')}`}</button></div>`).join('')
+      <button class="dbtn skin blue" data-act="watchAd" data-slot="${a.id}" ${why(a.left > 0, $t('why_used_up'))}>${m.passActive ? $t('accept') : `<img src="img/ui/ad.webp">${$t('ad')}`}</button></div>`).join('')
     + foot([$t('n_value_is_based_on'), $t('vouchers_and_boosts_valued_at'), $t('no_random_chance_items'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
   b.innerHTML = h;
 }
@@ -5387,7 +5401,7 @@ function growthMissions(g) {
   if (!(g && g.active)) return '';
   return g.missions.map(m => `<article class="g19-card"><div class="g19-head"><b>${m.id === 'daily' ? $t('g19_daily') : $t('g19_weekly')}</b><span class="mtag">${m.claimed ? $t('g19_claimed') : g19Reward(m.reward)}</span></div>
     ${m.goals.map(x => g19Goal(GROWTH_GOAL[x.id], x)).join('')}
-    ${m.claimed ? '' : `<button class="mbtn green" data-act="claimGrowthMission" data-id="${m.id}" ${m.canClaim ? '' : 'disabled'}>${$t('claim_mission_reward')}</button>`}</article>`).join('');
+    ${m.claimed ? '' : `<button class="mbtn green" data-act="claimGrowthMission" data-id="${m.id}" ${why(m.canClaim, $t('why_goal'))}>${$t('claim_mission_reward')}</button>`}</article>`).join('');
 }
 function growthAchievements(m) {
   const g = m.growth; if (!(g && g.active)) return '';
@@ -5396,7 +5410,7 @@ function growthAchievements(m) {
     const legacy = m.achievements.find(x => x.id === a.id);
     return `<article class="g19-card"><div class="g19-head"><b>${$t('title_q', legacy.title)}</b><span class="mtag">${$t('g19_rank', a.rank)} → ${a.nextRank}</span></div>
       ${g19Goal(g19Reward(a.reward), a)}
-      <button class="mbtn green" data-act="claimAchievementRank" data-id="${a.id}" ${a.canClaim ? '' : 'disabled'}>${$t('g19_claim_rank', a.nextRank)}${a.pieces ? PIECE + '+' + a.pieces : ''}</button></article>`;
+      <button class="mbtn green" data-act="claimAchievementRank" data-id="${a.id}" ${why(a.canClaim, $t('why_goal'))}>${$t('g19_claim_rank', a.nextRank)}${a.pieces ? PIECE + '+' + a.pieces : ''}</button></article>`;
   }).join('');
 }
 // ---- reward inbox: everything claimable in one list (core snapshot().claimables), one button takes them all ----
@@ -5420,7 +5434,7 @@ function renderInbox(b) {
     const btn = c.kind === 'action' ? `<button class="btn skin gold" data-inbox-go="chal">${$t('inbox_go')}</button>`
       : c.kind === 'ad' ? `<button class="btn skin gold" data-act="watchAd" data-slot="${c.id}">${c.requiresAd ? $t('inbox_ad') : $t('inbox_take')}</button>` : '';
     return `<div class="ib-row"><div class="ib-t"><b>${c.label}</b><div class="ib-r">${tiles.map(t => `<span><img src="${t.img}" alt="">${t.amt}</span>`).join('') || (c.remaining ? `<span>${$t('inbox_left', c.remaining)}</span>` : '')}</div></div>${btn}</div>`; };
-  b.innerHTML = (bulk.length ? `<button class="btn big skin claim fx-shine" data-inbox-all>${$t('inbox_all', bulk.length)}</button>` : `<div class="miru-empty"><img src="img/ui/mascot/g02.webp" alt=""><p>${miruLine('inbox_empty')}</p><small>${$t('inbox_empty')}</small>${miruNext ? `<button class="btn big skin gold" data-empty-next>${$t('empty_next')}</button>` : ''}</div>`)
+  b.innerHTML = (bulk.length ? `<button class="btn big skin claim fx-shine" data-inbox-all>${$t('inbox_all', bulk.length)}</button>` : list.length ? '' : `<div class="miru-empty"><img src="img/ui/mascot/g02.webp" alt=""><p>${miruLine('inbox_empty')}</p><small>${$t('inbox_empty')}</small>${miruNext ? `<button class="btn big skin gold" data-empty-next>${$t('empty_next')}</button>` : ''}</div>`)
     + `<div class="ib-list">${list.map(row).join('')}</div>`;
   b.querySelector('[data-inbox-all]')?.addEventListener('click', async e => {
     const btn = e.currentTarget; btn.disabled = true;
@@ -5446,7 +5460,7 @@ function renderAttend(b) {
       ${m.claimedToday ? `<button class="btn big skin off" disabled>${$t('checked_in')}</button>` : `<button class="btn big skin claim fx-shine" data-act="attend">${$t('check_in_day', m.today)}</button>`}
       <div class="att-mis"><div class="h3">${$t('today_s_missions_finish_all', m.missionReward)}</div>
       ${m.missions.map(x => `<div class="mis ${x.now >= x.goal ? 'done' : ''}"><span style="flex:1">${x.label}</span><span class="bar" style="flex:1"><i style="width:${x.now / x.goal * 100}%"></i></span><span class="note">${x.now}/${x.goal}</span></div>`).join('')}
-      ${m.missionsClaimed ? `<button class="btn big skin off" disabled>${$t('mission_reward_claimed')}</button>` : `<button class="btn big skin claim ${m.missionsDone ? 'fx-shine' : ''}" data-act="claimMissions" ${m.missionsDone ? '' : 'disabled'}>${$t('claim_mission_reward')}</button>`}</div>
+      ${m.missionsClaimed ? `<button class="btn big skin off" disabled>${$t('mission_reward_claimed')}</button>` : `<button class="btn big skin claim ${m.missionsDone ? 'fx-shine' : ''}" data-act="claimMissions" ${why(m.missionsDone, $t('why_missions'))}>${$t('claim_mission_reward')}</button>`}</div>
     </div>
     <div class="board">${m.board.map(cell).join('')}</div><p class="first-sheet-help">${$t('battery_attendance_help')}</p>
     ${growthMissions(P.growth)}`;
@@ -5478,7 +5492,7 @@ function backupShopHTML(full) {
     const isNew = x.open && x.minResets === P.resets && x.lv === 0;
     return `<div class="bk-it ${x.open ? '' : 'lock'} ${done ? 'max' : ''} ${bkPop === x.id ? 'pop' : ''}" style="animation-delay:${bkFresh ? .5 + i * .07 : i * .03}s"><div class="tier">${x.open ? (done ? 'MAX' : `Lv<small>${x.lv}</small>`) : ic('lock', 'width:18px;height:18px')}</div>
       <div class="t"><b>${x.label}</b>${x.open ? bar + `<div class="lvl">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}</div>` : `<div class="lvl">${$t('opens_at_reset', x.minResets)}</div>`}</div>
-      <button class="btn skin gold" data-act="buyBackup" data-item="${x.id}" ${(x.canBuy ?? (x.open && !done && geq(P.files, x.price))) ? '' : 'disabled'}>${done ? $t('done') : `<img src="img/bm/currency-backup.webp" alt="">${shortOf(x.priceExact || x.price, x.priceExactShort)}`}</button>${isNew ? '<span class="new">NEW</span>' : ''}</div>`;
+      <button class="btn skin gold" data-act="buyBackup" data-item="${x.id}" ${done ? 'disabled' : why(x.canBuy ?? (x.open && geq(P.files, x.price)), !x.open ? whyLock(x) : $t('why_need_files', lack(x.priceExact || x.price, P.files)))}>${done ? $t('done') : `<img src="img/bm/currency-backup.webp" alt="">${shortOf(x.priceExact || x.price, x.priceExactShort)}`}</button>${isNew ? '<span class="new">NEW</span>' : ''}</div>`;
   }).join('');
 }
 const ACT_EVENT = { buy: 'buy_app', upgradeN: 'upgrade', buyPro: 'buy_pro', buyEvent: 'buy_card', buyAssist: 'buy_boost', buyBackup: 'buy_backup', buyCloud: 'buy_cloud', buyItem: 'use_item', premium: 'premium', attend: 'attend', claimMissions: 'missions_claim', watchAd: 'ad_reward_claim' };
@@ -6539,7 +6553,8 @@ function rankBoard(d = new Date(), league = d.getTime() >= RANK_L1_FROM ? 'L1' :
   const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7); return `${y}-W${String(w).padStart(2, '0')}-${league}`;
 }
 const rankAsk = (fn, ...a) => new Promise(res => { const id = 'k' + (++waitN); waits[id] = res; window.Game[fn](id, ...a); });
-const rankName = n => /^#[a-z0-9]{4,6}$/i.test(n) || /^[^@*<>&"'\s]\*{2,3}$/u.test(n) ? n : '•••';
+// a player with no public name comes as a short hash: show it as "Guest #a9f2" instead of a bare code
+const rankName = n => /^#[a-z0-9]{4,6}$/i.test(n) ? $t('rank_guest', n.slice(-4)) : /^[^@*<>&"'\s]\*{2,3}$/u.test(n) ? n : '•••';
 const rankTitle = id => id === 'quiet_keeper' || id === 'night_curator' ? `<i class="ttl cos ${id}">${COS_N[id]}</i>` : '';
 async function loadRank(ranked) {
   const el = $('rank-list'); if (!el) return;
@@ -7260,7 +7275,7 @@ async function focusShopApp(id) {
 }
 // ---- battery goal (docs/balance/battery-return-play.md §3): the app the core kept when the battery first ran out,
 // shown on the empty card and offered once per return; a one-swipe move lights up that one row on the board ----
-const appName = id => (P?.apps || []).find(a => a.id === id)?.name || I18N.apps?.[id] || id;
+const appName = id => (P?.apps || []).find(a => a.id === id)?.name || I18N.apps?.[id] || $t('this_app');
 const goalStatus = g => g.canBuy ? $t('bg_ready') : g.unlock ? $t('bg_unlock', g.unlock.level, g.unlock.remainingRunPShort) : $t('bg_left', g.remainingPShort);
 const RET_MOVES = ['purchase_in_one', 'burst', 'setup'];
 let retMove = null, retGoalAt = -1, retGoalHeld = null, retGoalT = 0, retGoalUntil = 0;
@@ -8199,7 +8214,7 @@ function renderMySpeed(b) {
     <img src="img/bm/boost-time-warp.webp" alt="">
     <b>${$t('speed_active_title', speedName(pass.id), speedMultiplier(pass))}</b>
     <p>${$t('speed_time_left', evLeft(pass.leftMs))}</p>
-    <p>${$t('speed_now_values', (P.state.autoIntervalMs / 1000).toLocaleString(), P$(pass.recentRateP, pass.recentRatePShort))}</p>
+    <p>${$t('speed_now_rate', P$(pass.recentRateP, pass.recentRatePShort))}</p>
     <p>${$t('speed_prestige', (pass.prestigePermille - 1000) / 10)} · ${resetGain}</p>
     <p>${daily}<br>${$t('speed_apply_hint', pass.dataDaily)}</p>
   </div>${pass.id === 'Turbo' ? `<button class="mbtn gold big" id="speed-ultra">${$t('speed_upgrade_ultra')}</button>` : ''}`;
