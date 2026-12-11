@@ -1406,6 +1406,10 @@ window.I18N = (() => {
 })();
 </script>
 <script>
+// boot trace for device tests that attach after launch: the stage the start-up reached and the first errors
+window.__boot = Object.assign(window.__boot || {}, { stage: 'script', errors: [] });
+addEventListener('error', e => { if (__boot.errors.length < 6) __boot.errors.push(String(e.message || e)); });
+addEventListener('unhandledrejection', e => { if (__boot.errors.length < 6) __boot.errors.push('rejection: ' + String(e.reason?.message || e.reason)); });
 {
 const COLORS = __COLORS__;  // app id → brand colour (ui/AppStyle)
 const LADDER = [
@@ -6326,7 +6330,7 @@ function bootProgress() {
     async finish() {
       done = total; show();
       if (fixed) await new Promise(resolve => {
-        if (!window.Game) window.__boot = { continue: resolve };
+        if (!window.Game) window.__boot = Object.assign(window.__boot || {}, { continue: resolve });
         boot.addEventListener('click', resolve, { once: true });
       });
       stopped = true;
@@ -6686,6 +6690,7 @@ function bootAcct(account) {
   });
 }
 (async () => {
+  __boot.stage = 'progress';
   const prog = bootProgress(), t0 = performance.now();
   if (window.Game && window.Game.ready) window.Game.ready();
   window.Game?.miruReminderLanguage?.(I18N.lang);
@@ -6693,14 +6698,18 @@ function bootAcct(account) {
   const assets = [info, document.fonts ? document.fonts.ready : Promise.resolve(),
     ...['img/bm/currency-p.webp','img/bm/currency-data.webp','img/bm/currency-backup.webp'].map(preloadImg)].map(p => prog.add(p));
   assets.push(prog.prepare());
+  __boot.stage = 'snapshot';
   const st = await prog.add(api('snapshot'));
   (st.deckApps || []).forEach(a => assets.push(prog.add(preloadImg(icon(a.id || a.app).src))));
   applyState(st); wallet.v = wallet.to = wallet.shown = wallet.from = L(st.wallet); wallet.unit = splitL(wallet.v).unit;
   reconcile(st); board.forEach((r, i) => { r.y.x = rowY(i) - 60 - i * 30; r.a = 0; });
+  __boot.stage = 'start';
   await prog.start();
   const floor = new Promise(resolve => setTimeout(resolve, Math.max(0, 900 - (performance.now() - t0))));
   await Promise.all([floor, Promise.race([Promise.all(assets), new Promise(resolve => setTimeout(resolve, 2200))])]);
+  __boot.stage = 'finish';
   await prog.finish();
+  __boot.stage = 'title';
   await bootTitle();
   ac(); sfx.snap();
   started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch');

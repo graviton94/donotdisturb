@@ -1406,6 +1406,10 @@ window.I18N = (() => {
 })();
 </script>
 <script>
+// boot trace for device tests that attach after launch: the stage the start-up reached and the first errors
+window.__boot = Object.assign(window.__boot || {}, { stage: 'script', errors: [] });
+addEventListener('error', e => { if (__boot.errors.length < 6) __boot.errors.push(String(e.message || e)); });
+addEventListener('unhandledrejection', e => { if (__boot.errors.length < 6) __boot.errors.push('rejection: ' + String(e.reason?.message || e.reason)); });
 {
 const COLORS = {"alarm": "#F97316", "weather": "#38BDF8", "memo": "#EAB308", "flash": "#FACC15", "calc": "#F59E0B", "recorder": "#EF4444", "phone": "#22C55E", "sms": "#3B82F6", "camera": "#64748B", "gallery": "#EC4899", "contacts": "#0EA5E9", "settings": "#6B7280", "music": "#00CD3C", "papago": "#03C75A", "zalo": "#0068FF", "momo": "#A50064", "airbnb": "#FF5A5F", "duo": "#58CC02", "ctaxi": "#FEE500", "pay": "#0064FF", "glints": "#F9B707", "bigo": "#00D8FF", "pin": "#E60023", "meet": "#2D8CFF", "food": "#2AC1BC", "edit": "#111111", "travel": "#0194F3", "joox": "#00C86F", "reddit": "#FF4500", "career": "#0A66C2", "mall": "#E31837", "portal": "#03C75A", "michat": "#FF6F61", "agoda": "#5392F9", "paypal": "#003087", "match": "#7B2CFF", "superapp": "#07C160", "line": "#06C755", "jobs": "#0D3880", "lazada": "#0F146D", "ride": "#000000", "robin": "#00C805", "dance": "#010101", "chat": "#FEE500", "grab": "#00B14F", "shopee": "#EE4D2D", "beat": "#1DB954", "why": "#000000", "mega": "#FF9900", "ott": "#E50914", "secret": "#27A7E7", "mail": "#EA4335", "maps": "#34A853", "store": "#01875F", "tube": "#FF0000", "photo": "#E1306C", "feed": "#1877F2", "green": "#25D366", "search": "#4285F4", "ai": "#10A37F", "gemini": "#4285F4", "claude": "#D97757", "copilot": "#0078D4", "perplexity": "#20808D", "deepseek": "#4D6BFE", "midjourney": "#111111"};  // app id → brand colour (ui/AppStyle)
 const LADDER = [
@@ -6326,7 +6330,7 @@ function bootProgress() {
     async finish() {
       done = total; show();
       if (fixed) await new Promise(resolve => {
-        if (!window.Game) window.__boot = { continue: resolve };
+        if (!window.Game) window.__boot = Object.assign(window.__boot || {}, { continue: resolve });
         boot.addEventListener('click', resolve, { once: true });
       });
       stopped = true;
@@ -6686,6 +6690,7 @@ function bootAcct(account) {
   });
 }
 (async () => {
+  __boot.stage = 'progress';
   const prog = bootProgress(), t0 = performance.now();
   if (window.Game && window.Game.ready) window.Game.ready();
   window.Game?.miruReminderLanguage?.(I18N.lang);
@@ -6693,14 +6698,18 @@ function bootAcct(account) {
   const assets = [info, document.fonts ? document.fonts.ready : Promise.resolve(),
     ...['img/bm/currency-p.webp','img/bm/currency-data.webp','img/bm/currency-backup.webp'].map(preloadImg)].map(p => prog.add(p));
   assets.push(prog.prepare());
+  __boot.stage = 'snapshot';
   const st = await prog.add(api('snapshot'));
   (st.deckApps || []).forEach(a => assets.push(prog.add(preloadImg(icon(a.id || a.app).src))));
   applyState(st); wallet.v = wallet.to = wallet.shown = wallet.from = L(st.wallet); wallet.unit = splitL(wallet.v).unit;
   reconcile(st); board.forEach((r, i) => { r.y.x = rowY(i) - 60 - i * 30; r.a = 0; });
+  __boot.stage = 'start';
   await prog.start();
   const floor = new Promise(resolve => setTimeout(resolve, Math.max(0, 900 - (performance.now() - t0))));
   await Promise.all([floor, Promise.race([Promise.all(assets), new Promise(resolve => setTimeout(resolve, 2200))])]);
+  __boot.stage = 'finish';
   await prog.finish();
+  __boot.stage = 'title';
   await bootTitle();
   ac(); sfx.snap();
   started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch');

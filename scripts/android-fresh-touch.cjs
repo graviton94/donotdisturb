@@ -176,6 +176,7 @@ async function run() {
           hit: hit?.id || hit?.tagName || '',
           safeArea: getComputedStyle(node('boot')).height,
           insetSupported: CSS.supports('inset', '0'),
+          bootStage: window.__boot?.stage || '', bootErrors: (window.__boot?.errors || []).slice(0, 4),
         };
       }, selector);
       const js = errors.map(m => m.match(/^(?:Cannot access '\w+' before initialization|Cannot read properties of (?:null|undefined)|\w+ is not defined)/)?.[0] || 'pageerror').slice(0, 4);

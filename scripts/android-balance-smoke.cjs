@@ -90,6 +90,13 @@ async function run() {
   });
   if (desktop) await page.goto(localUrl);
   await page.locator('#stage').waitFor();
+  // the same title tap as the device, so the desktop run starts from the board too (also after each relaunch)
+  const tapTitle = async () => {
+    await page.locator('#boot-go').waitFor({ state: 'visible', timeout: 15_000 });
+    await page.evaluate(() => document.getElementById('boot-go').click());
+  };
+  const reloadDesktop = async () => { await page.reload(); await page.locator('#stage').waitFor(); await tapTitle(); };
+  if (desktop) await tapTitle();
   // The app opens on the title screen and runs the first-run guide before attendance: mark the guide done,
   // reload, and tap through the title so the balance checks start from the board.
   if (!desktop) {
@@ -177,12 +184,21 @@ async function run() {
   };
   const pay = async (button, text, approve = true) => {
     checkpointStage(`confirm ${text} (${approve ? 'accept' : 'cancel'})`);
+    await dismissReward(600);   // the last purchase's reward card waits for its OK
     await press(button);
     await page.locator('#cf.on').waitFor();
     const confirmation = (await page.locator('#cf-p').innerText()).match(/[0-9][0-9,]*/)?.[0].replaceAll(',', '');
     assert.equal(confirmation, String(text));
     await press(page.locator(approve ? '#cf-ok' : '#cf-no'));
     await page.locator('#cf.on').waitFor({ state: 'hidden' });
+  };
+  // A reward card (check-in, purchases, ads) now waits for its OK; close it so the next step can reach the sheet.
+  const dismissReward = async (ms = 3000) => {
+    const ok = page.locator('#acquisition.on [data-aq-ok]');
+    try { await ok.waitFor({ timeout: ms }); } catch (error) { if (error.name !== 'TimeoutError') throw error; return; }
+    await page.waitForTimeout(400);
+    await ok.evaluate(el => el.click()).catch(() => {});
+    await page.locator('#acquisition.on').waitFor({ state: 'detached', timeout: 3000 }).catch(() => {});
   };
   const waitData = expected => until(async () => (await bm()).data === expected, 'Unexpected data balance');
   const shot = async name => {
@@ -386,15 +402,16 @@ async function run() {
 
   if (phase === 'purchase' || (desktop && phase !== 'vfx')) {
     checkpointStage('claim attendance');
-    await until(async () => (await bm()).claimedToday, 'The game did not claim attendance');
-    const attendance = page.locator('#sheet.open #sheet-t').getByText(/^(매일 들르기|Daily visit)$/);
-    try {
-      // The core can record the claim before the page finishes opening the attendance sheet.
-      await attendance.waitFor({ timeout: 2500 });
-    } catch (error) {
+    // The game opens the check-in sheet on launch but never claims behind the player's back: press its button.
+    const attendance = page.locator('#sheet.open[data-kind="attend"]');
+    try { await attendance.waitFor({ timeout: 6000 }); }
+    catch (error) {
       if (error.name !== 'TimeoutError') throw error;
       await open('attend');
     }
+    if (!(await bm()).claimedToday) await press(page.locator('#sheet.open [data-act="attend"]'));
+    await until(async () => (await bm()).claimedToday, 'The game did not claim attendance');
+    await dismissReward();
     assert.equal((await bm()).streak, 1);
     await shot('00-attendance');
     await open('data');
@@ -455,6 +472,7 @@ async function run() {
     await shot('06-deck');
 
     await close();
+    await dismissReward(1500);
     checkpointStage('swipe the seeded sandwich');
     const s = await api('snapshot');
     const row = s.rows.findIndex((r, i) => r.app === 'weather' &&
@@ -465,7 +483,11 @@ async function run() {
     const h = Math.max(740, Math.round(390 * dimensions.h / dimensions.w));
     const y = b.y + (206 + Math.round((h - 740) * .35) + 72 * row) / h * b.height;
     const x = b.x + b.width * .75;
-    await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y)?.id === 'stage', { x, y }, { polling: 100 });
+    await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y)?.id === 'stage', { x, y }, { polling: 100, timeout: 10_000 })
+      .catch(async error => {   // name what covers the row, so a failure says which layer is in the way
+        const hit = await page.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); return e && `${e.tagName}#${e.id}.${e.className}`; }, { x, y });
+        throw new Error(`The sandwich row at ${Math.round(x)},${Math.round(y)} is covered by ${hit}: ${error.message}`);
+      });
     await drag(x, y, b.x + b.width * .2, y);
     await until(async () => (await api('snapshot')).swipes === s.swipes + 1, 'Swipe was not applied');
     assert.ok((await panel()).bestChain >= 1);
@@ -475,7 +497,7 @@ async function run() {
 
   if (phase === 'reset' || desktop) {
     checkpointStage('restore purchase and progress');
-    if (desktop) await page.reload();
+    if (desktop) await reloadDesktop();
     assert.deepEqual(await progress(), read('before-restart'));
     await shot('08-relaunch');
     await open('reset');
@@ -496,7 +518,7 @@ async function run() {
 
   if (phase === 'verify' || desktop) {
     checkpointStage('restore after reset');
-    if (desktop) await page.reload();
+    if (desktop) await reloadDesktop();
     assert.deepEqual(await progress(), read('after-reset'));
     await shot('10-reset-relaunch');
 
