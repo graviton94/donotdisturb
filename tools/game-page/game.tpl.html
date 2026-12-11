@@ -53,9 +53,9 @@
   .has-skin .lock-date { color: #fff; text-shadow: 0 1px 4px #0006; }
 
   .lock-notes { z-index: 1; position: absolute; top: 32.5%; left: 6%; right: 6%; height: 29%; }
-  .lock-badge { position: absolute; right: 0; top: -1.4em; z-index: 9; background: #ff4d5e; color: #fff; font-weight: 800; padding: .35em .8em; border-radius: 999px; box-shadow: 0 3px 10px #ff4d5e66; animation: lock-pulse 1.8s ease-in-out infinite; }
+  .lock-badge { position: absolute; right: 0; top: -1.4em; z-index: 30; background: #ff4d5e; color: #fff; font-weight: 800; padding: .35em .8em; border-radius: 999px; box-shadow: 0 3px 10px #ff4d5e66; animation: lock-pulse 1.8s ease-in-out infinite; }
   @keyframes lock-pulse { 50% { transform: scale(1.08); box-shadow: 0 3px 18px #ff4d5eaa; } }
-  .lock-note { position: absolute; left: 0; right: 0; height: 22%; display: flex; align-items: center; gap: .8em; padding: 0 1em; border-radius: 1.2em; background: #ffffffd9; backdrop-filter: blur(10px); box-shadow: 0 .3em 1em #5b55a033; color: #2a2d55; transition: top .3s cubic-bezier(.2, .9, .3, 1.1), transform .3s, opacity .3s; }
+  .lock-note { position: absolute; left: 0; right: 0; height: 22%; transform-origin: 50% 0; display: flex; align-items: center; gap: .8em; padding: 0 1em; border-radius: 1.2em; background: #ffffffd9; backdrop-filter: blur(10px); box-shadow: 0 .3em 1em #5b55a033; color: #2a2d55; transition: top .3s cubic-bezier(.2, .9, .3, 1.1), transform .3s, opacity .3s; }
   .lock-note i { width: 2.6em; height: 2.6em; border-radius: .7em; flex: none; display: grid; place-items: center; }
   .lock-note i svg { width: 60%; height: 60%; }
   .lock-note b { display: block; font-size: 1.05em; } .lock-note span { display: block; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -71,7 +71,7 @@
   @keyframes lock-bob { 50% { transform: translateX(-50%) translateY(-1.2%); } }
 
   .lock-mascot.l2 { opacity: 0; animation: none; }
-  .lock-pop, .lock-pop-ring { z-index: 2; position: absolute; left: 50%; top: 47%; width: 95%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: 0; transform: translate(-50%, -50%); }
+  .lock-pop, .lock-pop-ring { z-index: 2; position: absolute; left: 50%; top: 38%; width: 80%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: 0; transform: translate(-50%, -50%); }
   .lock-pop { background: radial-gradient(circle, #fff 0 18%, #fff6d0cc 32%, #ffe8a000 66%); }
   .lock-pop-ring { border: .5em solid #fff; box-shadow: 0 0 1.2em #ffd45199, inset 0 0 1em #ffd45199; }
 
@@ -1196,6 +1196,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
   background:linear-gradient(100deg,#1A1028,#2A1638);border:1px solid #FFD66B66;box-shadow:0 12px 32px #0007;color:#FFE9A8;font:800 13px/1.3 var(--font)}
 #fever-banner b{display:block;font:900 28px/1 var(--font);letter-spacing:.05em;background:linear-gradient(180deg,#FFF6C8,#FFB000 60%,#FF6B3D);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3px}
 #fever-banner.go{animation:fvBan 1.9s cubic-bezier(.16,1,.3,1) forwards}
+#fever-banner.end{top:50%;width:290px;margin:-60px 0 0 -145px;padding:18px 12px;font-size:15px}#fever-banner.end b{font-size:44px;margin-bottom:6px}
 @keyframes fvBan{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
 #fever-fx.on{opacity:1}
 /* overlays that fade out but stay in the DOM: their looping animations stop while hidden (they cost compositing every frame) */
@@ -6038,7 +6039,7 @@ function mountTitleLoop(scene, notes) {
     notes.clear(); setBadge(0); badge.style.opacity = '';
   }
   function loop() {
-    runs++;
+    runs++; notes.mode('pile');
     l2.style.opacity = 0;
     if (runs === 1) A(l1, [{ opacity: 0, transform: `${bob} translateY(3%)` }, { opacity: 1, transform: bob }], { duration: 600, easing: 'ease-out' });
     badge.style.opacity = 0;
@@ -6049,10 +6050,11 @@ function mountTitleLoop(scene, notes) {
         notes.add();
         badge.style.opacity = 1; setBadge(TL_COUNT[k]);
         A(badge, [{ scale: 1 }, { scale: 1.12 + k * .015 }, { scale: 1 }], { duration: 200, fill: 'none' });
-        if (k >= 7) { const s = (k - 6) * .25; A(pile, [{ translate: '0 0' }, { translate: `${-s}% ${s * .4}%` }, { translate: `${s}% ${-s * .3}%` }, { translate: '0 0' }], { duration: 120, fill: 'none' }); }
+        if (k >= 8) { const s = (k - 7) * .3; A(pile, [{ translate: '0 0' }, { translate: `${-s}% 0` }, { translate: `${s}% 0` }, { translate: '0 0' }], { duration: 110, fill: 'none' }); }
       });
     });
     const pop = t + TL_POP_AFTER;
+    at(t + 40, () => A(pile, [{ scale: '1' }, { scale: '1.08' }], { duration: TL_POP_AFTER - 40, easing: 'ease-in', fill: 'none' }));   // the pile swells, then bursts
     at(pop, () => {
       notes.burst();
       A(badge, [{ scale: 1, opacity: 1 }, { scale: 1.6, opacity: 1, offset: .3 }, { scale: .6, opacity: 0 }], { duration: 420 });
@@ -6069,15 +6071,15 @@ function mountTitleLoop(scene, notes) {
     });
     at(pop + TL_LOOP, () => { anims.forEach(a => a.cancel()); anims = []; l1.style.opacity = 1; if (runs < 2) loop(); else rest(); });
   }
-  function rest() { // calm: one alert every 3 s, at most four on the pile
-    l1.style.opacity = 1; l2.style.opacity = 0; badge.style.opacity = 1;
+  function rest() { // calm: one alert every 3 s, at most four in the list
+    notes.mode('list'); l1.style.opacity = 1; l2.style.opacity = 0; badge.style.opacity = 1;
     let n = 0;
     const add = () => { if (document.hidden || lockMotionReduced()) return; notes.add(4); setBadge(Math.min(++n, 99)); };
     add(); trickle = setInterval(add, 3000);
   }
   function start() {
     reset(); runs = 0;
-    if (lockMotionReduced()) { l1.style.opacity = 1; l2.style.opacity = 0; notes.fill(4); return; }
+    if (lockMotionReduced()) { l1.style.opacity = 1; l2.style.opacity = 0; notes.mode('list'); notes.fill(4); return; }
     l1.style.opacity = 0; loop();
   }
   start();
@@ -6096,39 +6098,43 @@ function mountLockNotes(stack) {
     el.querySelector('.lock-note-copy span').textContent = copy.text;
     return el;
   }
+  // 'pile' (the title loop): one card in front, the older ones stacked behind it, each a little smaller and lower,
+  // so the pile visibly thickens; 'list' (calm rest, reduce motion): the usual spaced-out lock-screen list
+  let mode = 'list';
   function layout() {
-    const n = notes.length, step = n <= 4 ? 26 : 78 / (n - 1);
     notes.forEach((el, i) => {
-      const tilt = n <= 4 ? [-1.2, .8, -.6, .6][i] : ((i * 37) % 7 - 3) * .9, inset = n <= 4 ? [0, 4, 3, 8][i] : (i * 53) % 9;
-      Object.assign(el.style, { top: (i * step) + '%', left: inset + '%', right: (inset * .6) + '%', zIndex: 20 - i,
-        transform: `rotate(${tilt}deg)`, opacity: 1 - Math.min(i, 6) * .04 });
+      const pile = mode === 'pile', k = Math.min(i, 5);
+      Object.assign(el.style, pile
+        ? { top: (k * 6.5) + '%', left: '0%', right: '0%', zIndex: 20 - i, transform: `scale(${1 - k * .05})`, opacity: i > 5 ? 0 : 1 - k * .12 }
+        : { top: (i * 26) + '%', left: [0, 4, 3, 8][i] + '%', right: ([0, 4, 3, 8][i] * .6) + '%', zIndex: 20 - i, transform: `rotate(${[-1.2, .8, -.6, .6][i]}deg)`, opacity: 1 - i * .04 });
       el.querySelector('small').textContent = ago[Math.min(i, 3)];
     });
   }
   function drop(el) { notes = notes.filter(x => x !== el); el.classList.add('leaving');
-    el.animate([{ opacity: .88 }, { opacity: 0, transform: 'translateY(16%)' }], { duration: 300, fill: 'forwards' }).onfinish = () => el.remove(); }
+    el.animate(mode === 'pile' ? [{ opacity: 0 }] : [{ opacity: .88 }, { opacity: 0, transform: 'translateY(16%)' }], { duration: mode === 'pile' ? 1 : 300, fill: 'forwards' }).onfinish = () => el.remove(); }
   function add(max = PILE_MAX) {
     const el = makeRow();
     notes.unshift(el); stack.insertBefore(el, stack.firstChild);
     while (notes.length > max) drop(notes[notes.length - 1]);
     layout();
-    if (!lockMotionReduced()) el.animate([{ translate: '0 -60%', scale: .92, opacity: 0 }, { translate: '0 0', scale: 1, opacity: 1 }],
-      { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
+    if (lockMotionReduced()) return;
+    el.animate([{ translate: '0 -80%', scale: 1.06, opacity: 0 }, { translate: '0 4%', scale: 1, opacity: 1, offset: .7 }, { translate: '0 0', scale: 1, opacity: 1 }],
+      { duration: 260, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    if (mode === 'pile') stack.animate([{ scale: '1 1' }, { scale: '1.01 .97', offset: .75 }, { scale: '1 1' }], { duration: 260 });
   }
-  function burst() {
+  function burst() {   // the front card pops toward the viewer, the rest fan out up and to the sides
     const w = stack.clientWidth, h = stack.clientHeight, gone = notes; notes = [];
     gone.forEach((el, i) => {
-      const top = parseFloat(el.style.top) / 100 * h, ang = (i / gone.length) * Math.PI * 2 + 0.6, side = i % 2 ? 1 : -1;
-      const dx = side * (w * .55 + (i * 41) % 60), dy = (top - h * .45) * 1.6 + Math.sin(ang) * h * .5, rot = side * (18 + (i * 29) % 30);
       el.classList.add('leaving');
-      el.animate([{ translate: '0 0', scale: 1, rotate: '0deg', opacity: 1 }, { translate: `${dx * .25}px ${dy * .25}px`, scale: 1.12, opacity: 1, offset: .2 },
-        { translate: `${dx}px ${dy}px`, scale: .7, rotate: rot + 'deg', opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'forwards' })
-        .onfinish = () => el.remove();
+      const side = i % 2 ? 1 : -1, k = Math.min(i, 5);
+      const kf = i === 0 ? [{ scale: 1, opacity: 1 }, { scale: 1.25, opacity: 0 }]
+        : [{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: `${side * w * (.45 + k * .08)}px ${-h * (.1 + k * .07)}px`, rotate: side * (14 + k * 6) + 'deg', opacity: 0 }];
+      el.animate(kf, { duration: i === 0 ? 260 : 420, delay: i * 12, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'forwards' }).onfinish = () => el.remove();
     });
   }
   function clear() { notes.forEach(el => el.remove()); notes = []; stack.querySelectorAll('.lock-note').forEach(el => el.remove()); }
   function fill(n) { clear(); for (let i = 0; i < n; i++) { const el = makeRow(); notes.push(el); stack.appendChild(el); } layout(); }
-  return { add, burst, clear, fill, stop: clear };
+  return { add, burst, clear, fill, stop: clear, mode: m => { mode = m; layout(); } };
 }
 const lockMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 function lockMotionReduced() {
@@ -6592,11 +6598,14 @@ function chalResultShow(el, o, best) {
     requestAnimationFrame(step); }
   if (stamp && best) { stamp.style.opacity = 0; setTimeout(() => { stamp.style.opacity = 1; stamp.animate([{ transform: 'scale(3) rotate(-18deg)', opacity: 0 }, { transform: 'scale(.9) rotate(-6deg)', opacity: 1, offset: .6 }, { transform: 'scale(1) rotate(-6deg)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' }); sfx.stamp(); buzz([50, 30, 90]); fanfare(1); }, 1650); }
 }
-function chalCount(n) {
+function chalCount(n, fever = false) {
   let el = $('chal-count'); if (!el) { el = document.createElement('div'); el.id = 'chal-count'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
   el.innerHTML = `<b>${n}</b>`; setTimeout(() => { sfx.stamp(); buzz(n === 1 ? [40, 30, 80] : 24); if (!reduce) shake = Math.max(shake, 1 + (6 - n) * .5); }, 280);
   // see-through and bigger than the screen, it shrinks onto the centre and slams; the board stays playable under it
-  el.firstChild.animate(reduce ? [{ opacity: .45 }, { opacity: .45, offset: .7 }, { opacity: 0 }] : [{ transform: 'scale(4.5)', opacity: 0 }, { transform: 'scale(.9)', opacity: .5, offset: .3 }, { transform: 'scale(1)', opacity: .42, offset: .5 }, { transform: 'scale(.97)', opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+  // fever's last seconds stay up longer and a little stronger (the board keeps going under them)
+  el.firstChild.animate(reduce ? [{ opacity: .5 }, { opacity: .5, offset: .7 }, { opacity: 0 }]
+    : fever ? [{ transform: 'scale(3.5)', opacity: 0 }, { transform: 'scale(.92)', opacity: .62, offset: .25 }, { transform: 'scale(1)', opacity: .55, offset: .75 }, { transform: 'scale(.96)', opacity: 0 }]
+    : [{ transform: 'scale(4.5)', opacity: 0 }, { transform: 'scale(.9)', opacity: .5, offset: .3 }, { transform: 'scale(1)', opacity: .42, offset: .5 }, { transform: 'scale(.97)', opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
   if (n === 1) setTimeout(() => el.remove(), 1000);
 }
 function challengeConversion(o) {
@@ -6701,7 +6710,7 @@ function feverTick() {
   if (!started || !S?.fever) return;
   const left = feverLeft(), live = left > 0, fx = $('fever-fx');
   fx.classList.toggle('on', live); fx.classList.toggle('ending', live && left < 3000);
-  if (live && left < 3000) { const sec = Math.ceil(left / 1000); if (sec !== fvLastSec) { fvLastSec = sec; say2(String(sec), 150, 34); sfx.snap(); buzz(8); } }
+  if (live && left < 3000) { const sec = Math.ceil(left / 1000); if (sec !== fvLastSec) { fvLastSec = sec; chalCount(sec, true); } }
   if (fvLocalOn && !live) feverOver();
   if (live) { if (!fvLocalOn) fvLastSec = -1; } fvLocalOn = live;
 }
