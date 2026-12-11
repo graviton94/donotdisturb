@@ -5653,7 +5653,7 @@ function upgradeSummary(before) {
   // one row at a time (tick, the new level pops), then the deck power drops in with a thud, rolls up and shows its gain
   const rows = [...el.querySelectorAll('.us-row')], gap = reduce ? 0 : 170, slam = rows.length * gap + (reduce ? 0 : 260);
   const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 260); };
-  el.onclick = close; setTimeout(close, slam + 2600);
+  el.onclick = close;   // stays until tapped: the player reads it at their own pace
   if (!reduce) rows.forEach((r, i) => {
     r.animate([{ opacity: 0, transform: 'translateX(-22px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: gap * i, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
     r.querySelector('em')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7)', offset: .4 }, { transform: 'scale(1)' }], { duration: 300, delay: gap * i + 120 });
@@ -6411,7 +6411,7 @@ function bootAcct(account) {
   }
 })();
 
-// daily check-in (and a held away-payout card) once the player is in the game and no guide is running
+// daily check-in sheet (and a held away-payout card) once the player is in the game and no guide is running
 function afterGuide() {
   if (heldOffline) { const o = heldOffline; heldOffline = null; window.onOffline(o); }
   if (BOOTQ.has('noattend')) return;
@@ -6419,14 +6419,9 @@ function afterGuide() {
     try {
       const before = await api('bm');
       if (before.claimedToday) return;
-      const o = await api('attend');
-      if (!o.ok) return;
-      const from = $('stage-footer').getBoundingClientRect();
-      await afterAct(o, null, 'attend');
+      // the player checks in by hand: open the check-in sheet on its button, never claim behind their back
       if (!uiModalOpen() && !sheetKind && !shadeEl.classList.contains('open')) await openSheet('attend');
-      // the same reward card as every other claim: what today's check-in gave
-      afterVisual({ type: 'attend', from, prior: { bm: before, state: { wallet: P.state.wallet, energy: P.state.energy }, cosmetics: P.cosmetics }, args: {} });
-    } catch (error) { toast($t('not_right_now'), 'err'); }
+    } catch (error) { /* the dock badge still points at the check-in */ }
   }, 700);
 }
 
@@ -7778,9 +7773,9 @@ function queueScenes(list) {
   vnKeep();
   if ((vnQ.length || sdPend) && !vnPump) vnPump = setInterval(vnTry, 700);
 }
-function sdTry() {   // the corner sticker says it when the board is free; a line that waited 40 s is dropped
+function sdTry() {   // the corner sticker says it when the board is free; a line that waited 10 s is dropped
   if (!sdPend) return;
-  if (performance.now() - sdPend.at > 40000) { sdPend = null; return; }
+  if (performance.now() - sdPend.at > 10000) { sdPend = null; return; }
   const thanks = sdPend.key === 'purchase_thanks';   // A plan: says it beside the purchase card, even while it is up
   if (thanks ? (!started || chal || miruPg || miruPurchaseProduct !== sdPend.detail || !$('acquisition').classList.contains('on')) : (!vnIdle() || miruPg)) return;
   const t = miruLine(sdPend.key);   // '|' separates variants: one of them, never all in a row
