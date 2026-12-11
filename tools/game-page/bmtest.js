@@ -8,7 +8,10 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   await p.goto('http://127.0.0.1:8765/index.html?novn&notitle&auto=0&lang=ko&noftue');
   await p.waitForTimeout(2800); await p.screenshot({ path: `${out}/1-attend.png` });
   // every payment asks first: press 결제 when the confirm pops up
-  const pay = async sel => { await p.click(sel); await p.waitForTimeout(250); if (await p.$('#cf.on')) await p.click('#cf-ok'); };
+  const pay = async sel => { await p.click(sel); await p.waitForTimeout(250); if (await p.$('#cf.on')) await p.click('#cf-ok'); await dismiss(); };
+  // reward and purchase cards wait for OK since 12/11 (no auto close): press it once the card's buttons are up
+  const dismiss = async (ms = 2500) => { const ok = await p.waitForSelector('#acquisition.on [data-aq-ok]', { timeout: ms }).catch(() => null); if (ok) { await p.waitForTimeout(2800); await shotN('aq'); await ok.click().catch(() => {}); await p.waitForTimeout(400); } };
+  let aqN = 0; const shotN = async n => p.screenshot({ path: `${out}/${n}-${++aqN}.png` });
   const shot = async n => { await p.waitForTimeout(500); await p.screenshot({ path: `${out}/${n}.png` }); };
   const open = async label => {
     await p.click('#sheet-x'); await p.waitForTimeout(350);
@@ -21,11 +24,11 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   await pay('[data-pack="data_540"]'); await shot('3-data-bought');
   await pay('[data-act="buyItem"][data-item="Boost"]'); await p.waitForTimeout(300);
   await p.click('[data-act="watchAd"][data-slot="CreditBox"]'); await p.waitForTimeout(700); await p.screenshot({ path: `${out}/4-ad.png` });
-  await p.waitForTimeout(3200); await shot('5-after-ad');
+  await p.waitForTimeout(3200); await shot('5-after-ad'); await dismiss(6000);
   await open('더 빠르게'); await shot('6-pass');
   await pay('[data-act="buyPass"][data-kind="month"]'); await shot('7-pass-bought');
   await open('프리미엄'); await shot('8-premium');
-  const star = await p.$('#sheet-b [data-act="premium"]:not([disabled])'); if (star) { await star.click(); await p.waitForTimeout(250); if (await p.$('#cf.on')) await p.click('#cf-ok'); await shot('9-premium-star'); }
+  const star = await p.$('#sheet-b [data-act="premium"]:not([disabled])'); if (star) { await star.click(); await p.waitForTimeout(250); if (await p.$('#cf.on')) await p.click('#cf-ok'); await shot('9-premium-star'); await dismiss(); }
   await open('매일 들르기'); await shot('10-attend-again');
   const m = await (await p.request.get('http://127.0.0.1:8765/api/bm')).json();
   console.log('data', m.data, 'pass', m.passActive, 'streak', m.streak, 'boostMin', m.boostLeftMin, 'stars', m.premium.map(a => a.id + a.stars).join(' '));

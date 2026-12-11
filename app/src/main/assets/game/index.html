@@ -1386,8 +1386,8 @@ window.I18N = (() => {
     let s = M[key]; if (s == null) { missing.add(key); s = FB.map(t => t[key]).find(x => x != null) ?? key; }
     return args.length ? s.replace(/\{(\d)\}/g, (m, i) => args[i] ?? '') : s;
   };
-  const C = CORE[lang] || null, TOK = /[+\-−×÷₩$~]?[0-9A-Za-z][0-9A-Za-z.,:%/'’]*(?: [0-9A-Za-z][0-9A-Za-z.,:%/'’]*)*%?/g;
-  const coreText = s => { if (!C || typeof s !== 'string' || !/[\uAC00-\uD7A3]/.test(s)) return s; const args = []; const k = s.trim().replace(TOK, m => { args.push(m); return '#'; }); const v = C.text[k] ?? (lang !== 'en' && CORE.en ? CORE.en.text[k] : null); if (v == null) { missing.add('core:' + k); return s; } let i = 0; return v.replace(/#/g, () => args[i++] ?? ''); };
+  const C = CORE[lang] || null, EN_FB = lang !== 'en' && lang !== 'ko' && CORE.en, TOK = /[+\-−×÷₩$~]?[0-9A-Za-z][0-9A-Za-z.,:%/'’]*(?: [0-9A-Za-z][0-9A-Za-z.,:%/'’]*)*%?/g;
+  const coreText = s => { if (!C || typeof s !== 'string' || !/[\uAC00-\uD7A3]/.test(s)) return s; const args = []; const k = s.trim().replace(TOK, m => { args.push(m); return '#'; }); const v = C.text[k] ?? (EN_FB ? EN_FB.text[k] : null); if (v == null) { missing.add('core:' + k); return s; } let i = 0; return v.replace(/#/g, () => args[i++] ?? ''); };
   const CTX = { backupShop: 'backup', cloudShop: 'cloud', ads: 'ad', items: 'item', achievements: 'ach', premium: 'app', apps: 'app', deckApps: 'app', rows: 'app', deck: 'app' };
   function localizeCore(o, ctx) {
     if (!C) return o;
@@ -1395,7 +1395,7 @@ window.I18N = (() => {
     if (!o || typeof o !== 'object') return o;
     const id = o.app || o.id;
     if (typeof o.name === 'string' && id && C.apps[id]) o.name = C.apps[id];
-    for (const f of ['label', 'title']) if (typeof o[f] === 'string') o[f] = (ctx && id && (C.byId[ctx + '.' + id] || lang !== 'en' && CORE.en?.byId[ctx + '.' + id])) || coreText(o[f]);
+    for (const f of ['label', 'title']) if (typeof o[f] === 'string') o[f] = (ctx && id && (C.byId[ctx + '.' + id] || EN_FB && EN_FB.byId[ctx + '.' + id])) || coreText(o[f]);
     for (const f of ['region', 'cat']) if (typeof o[f] === 'string') o[f] = coreText(o[f]);
     for (const k in o) if (o[k] && typeof o[k] === 'object') localizeCore(o[k], CTX[k] || ctx);
     return o;
@@ -5306,7 +5306,7 @@ function renderSheet() {
       <button class="btn big" data-act="sync" ${why(!syncLocked && P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity, syncLocked ? $t('why_need_resets', syncNeed - syncHave) : !P.canSync ? $t('why_need_lv', P.syncLevel) : $t('why_no_gb'))}>${$t('cloud_sync_2')}</button>`}
       ${syncLocked ? `<div class="sync-cover">${ic('lock', 'width:34px;height:34px')}<b>${$t('sync_locked', syncNeed)}</b><div class="sync-pips">${Array.from({ length: syncNeed }, (_, i) => `<i class="${i < syncHave ? 'on' : ''}"></i>`).join('')}</div><span>${$t('sync_locked_now', Math.min(syncHave, syncNeed), syncNeed)}</span></div>` : ''}</div>
       <div class="h3" data-cloud>${$t('cloud_shop_gb_owned', shortOf(P.prestige?.gb || P.gb, P.prestige?.gbShort))}</div>`
-      + P.cloudShop.map(x => `<div class="it ${x.open ? '' : 'lock'}"><div class="t"><b>${x.label}</b><div class="m">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}${x.open ? '' : $t('at_sync_n', x.minSyncs)}</div></div><button class="btn" data-act="buyCloud" data-item="${x.id}" ${!x.repeatable && x.lv >= x.max ? 'disabled' : why(x.canBuy ?? (x.open && geq(P.gb, x.price)), !x.open ? $t('why_need_syncs', x.minSyncs) : $t('why_need_gb', lack(x.priceExact || x.price, P.gb)))}>${!x.repeatable && x.lv >= x.max ? $t('done') : curIc('gb', 'pi') + shortOf(x.priceExact || x.price, x.priceExactShort)}</button></div>`).join('') : '')
+      + P.cloudShop.map(x => `<div class="it ${x.open ? '' : 'lock'}"><div class="t"><b>${shopName(x.label)}</b><div class="m">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}${x.open ? '' : $t('at_sync_n', x.minSyncs)}</div></div><button class="btn" data-act="buyCloud" data-item="${x.id}" ${!x.repeatable && x.lv >= x.max ? 'disabled' : why(x.canBuy ?? (x.open && geq(P.gb, x.price)), !x.open ? $t('why_need_syncs', x.minSyncs) : $t('why_need_gb', lack(x.priceExact || x.price, P.gb)))}>${!x.repeatable && x.lv >= x.max ? $t('done') : curIc('gb', 'pi') + shortOf(x.priceExact || x.price, x.priceExactShort)}</button></div>`).join('') : '')
       + (sheetKind === 'backup' && syncOffer ? syncOfferHTML() : '') + backupShopHTML(sheetKind === 'backup');
   } else if (sheetKind === 'rec') {
     $('sheet-t').textContent = $t('records');
@@ -5764,6 +5764,9 @@ function payPrompt(x) {
   return null;
 }
 let bkPop = null, bkFresh = false;
+// shop item names (backup/cloud): break only at " · " (name, then effect) and keep a trailing number with its word,
+// so "Fast boot · level cost P -10%" never splits as "...level cost / P -10%"
+const shopName = s => String(s).split(' · ').map(x => x.replace(/ (?=\S*\d\S*$)/, '\u00a0')).join('<br>');
 function backupShopHTML(full) {
   const items = P.backupShop.slice().sort((a, b) => (b.open - a.open) || a.minResets - b.minResets);
   const hero = full ? `<div class="bk-hero"><img src="img/bm/currency-backup.webp" alt=""><div class="k">${$t('backup_files_owned')}</div><b>${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</b><div class="s">${$t('permanent_upgrades_that_survive_resets')}</div><div class="chips"><span>${$t('resets', P.resets)}</span><span>${$t('unlocked', items.filter(x => x.open).length, items.length)}</span></div></div>`
@@ -5772,7 +5775,7 @@ function backupShopHTML(full) {
     const done = !x.repeatable && x.lv >= x.max, bar = x.repeatable ? '' : x.max <= 12 ? `<div class="bar">${Array.from({ length: x.max }, (_, k) => `<i class="${k < x.lv ? 'on' : ''}"></i>`).join('')}</div>` : `<div class="pr"><i style="width:${x.lv / x.max * 100}%"></i></div>`;
     const isNew = x.open && x.minResets === P.resets && x.lv === 0;
     return `<div class="bk-it ${x.open ? '' : 'lock'} ${done ? 'max' : ''} ${bkPop === x.id ? 'pop' : ''}" style="animation-delay:${bkFresh ? .5 + i * .07 : i * .03}s"><div class="tier">${x.open ? (done ? 'MAX' : `Lv<small>${x.lv}</small>`) : ic('lock', 'width:18px;height:18px')}</div>
-      <div class="t"><b>${x.label}</b>${x.open ? bar + `<div class="lvl">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}</div>` : `<div class="lvl">${$t('opens_at_reset', x.minResets)}</div>`}</div>
+      <div class="t"><b>${shopName(x.label)}</b>${x.open ? bar + `<div class="lvl">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}</div>` : `<div class="lvl">${$t('opens_at_reset', x.minResets)}</div>`}</div>
       <button class="btn skin gold" data-act="buyBackup" data-item="${x.id}" ${done ? 'disabled' : why(x.canBuy ?? (x.open && geq(P.files, x.price)), !x.open ? whyLock(x) : $t('why_need_files', lack(x.priceExact || x.price, P.files)))}>${done ? $t('done') : `<img src="img/bm/currency-backup.webp" alt="">${shortOf(x.priceExact || x.price, x.priceExactShort)}`}</button>${isNew ? '<span class="new">NEW</span>' : ''}</div>`;
   }).join('');
 }
@@ -8688,7 +8691,7 @@ function showReward(title, items, paidProduct = null) {
   overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-aq-ok]')) leave(); };
   overlay.classList.add('on');
   // amounts are glossy gold stickers (the ceremony kit); the roll below writes into the sticker text
-  const one = items.length === 1, stks = [...card.querySelectorAll('.rw-stk')].map((b, i) => { const w = Math.max(60, b.clientWidth || 90), hh = one ? 44 : 34;
+  const one = items.length === 1, stks = [...card.querySelectorAll('.rw-stk')].map((b, i) => { if (one) b.style.width = Math.min(150, 28 + [...String(items[i].amt)].length * 21) + 'px'; const w = Math.max(60, b.clientWidth || 90), hh = one ? 44 : 34;
     const S = ceSticker(b, String(items[i].amt), { x: w / 2, y: hh / 2, w, h: hh, size: one ? 34 : 24, pal: CE.SK.gold.pal, ink: CE.SK.gold.ink, shine: true, glint: one }); S.t0 = performance.now() - 9e3; return S; });
   if (!reduce) card.querySelector('[data-aq-ok]').classList.add('ce-shn');
   if (!reduce) {
