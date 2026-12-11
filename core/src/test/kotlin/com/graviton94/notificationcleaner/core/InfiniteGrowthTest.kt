@@ -311,4 +311,55 @@ class InfiniteGrowthTest {
         assertEquals(isolated.state.lastEarned * TEN, otp(pilot, isolated.state))
         assertTrue(otp(pilot, isolated.state) < otp(engine, live.state))
     }
+
+    @Test fun partialMegaFeedbackChangesOnlyTheRecentIncomeSampleOnTheSameSwipe() {
+        val rules = RuleSet.live()
+        val live = Engine(rules)
+        val partial = Engine(rules.copy(megaRateFeedbackPermille = 500))
+        val rateOnlyZero = Engine(rules.copy(megaRateFeedbackPermille = 0))
+        val oldIsolation = Engine(rules.copy(megaIncomeIsolationPilot = true))
+        val ids = listOf("alarm", "mega", "momo")
+        val state = GrowthProgress.begin(live.newGame(1, 5), 1).copy(level = 94, runEarned = rules.levelP(94),
+            earnRate = TEN.pow(25), drillUntil = now + 30_000, drillTaps = 27,
+            active = ids, appLevels = ids.associateWith { 1 }, rows = listOf(
+                Row(1, RowKind.App, "mega", count = 1), Row(2, RowKind.App, "alarm", count = 1),
+                Row(3, RowKind.App, "mega", count = 1)), nextId = 4)
+        val normal = assertNotNull(live.swipe(state, 2, now, visuals = true))
+        val half = assertNotNull(partial.swipe(state, 2, now, visuals = true))
+        val zero = assertNotNull(rateOnlyZero.swipe(state, 2, now, visuals = true))
+        val isolated = assertNotNull(oldIsolation.swipe(state, 2, now, visuals = true))
+        assertTrue(normal.megaBonusOffered.signum() > 0)
+        for (damped in listOf(half, zero)) {
+            assertEquals(normal, damped.copy(state = damped.state.copy(earnRate = normal.state.earnRate)))
+        }
+        assertEquals(isolated.state.earnRate, zero.state.earnRate)
+        assertTrue(zero.state.earnRate < half.state.earnRate && half.state.earnRate < normal.state.earnRate)
+        assertTrue((half.state.earnRate * BigInteger.TWO - normal.state.earnRate - zero.state.earnRate).abs() <= BigInteger.TWO)
+        assertEquals(isolated, Engine(rules.copy(megaRateFeedbackPermille = 500, megaIncomeIsolationPilot = true))
+            .swipe(state, 2, now, visuals = true))
+        val restored = SaveCodec.decode(SaveCodec.encode(half.state))
+        val otp = restored.copy(rows = listOf(Row(99, RowKind.Event, event = EventCard.Otp)), nextId = 100)
+        val next = assertNotNull(partial.swipe(otp, 99, now + 3_000))
+        assertEquals(normal.state.lastEarned * TEN, next.beats.filterIsInstance<Beat.Swiped>().first().earned)
+    }
+
+    @Test fun repeatedMegaFeedbackLeavesTheOrdinarySingleBurstSampleIntact() {
+        val rules = RuleSet.live().copy(fallingChains = false)
+        val live = Engine(rules)
+        val peak = Engine(rules.copy(megaRateFeedbackPermille = 500, megaRateFeedbackFromBursts = 2))
+        val base = GrowthProgress.begin(live.newGame(1, 19), 1).copy(level = 94, runEarned = rules.levelP(94),
+            earnRate = TEN.pow(24), active = listOf("mega", "alarm", "memo"), appLevels = mapOf("mega" to 1, "alarm" to 1, "memo" to 1))
+        fun withRows(vararg apps: String) = base.copy(rows = apps.mapIndexed { i, app ->
+            Row(i + 1L, RowKind.App, app, count = 1)
+        }, nextId = apps.size + 1L)
+        val one = withRows("mega", "alarm", "mega")
+        assertEquals(assertNotNull(live.swipe(one, 2, now)), peak.swipe(one, 2, now))
+
+        val multiple = withRows("mega", "memo", "mega", "alarm", "mega", "memo", "mega")
+        val normal = assertNotNull(live.swipe(multiple, 4, now))
+        val damped = assertNotNull(peak.swipe(multiple, 4, now))
+        assertEquals(2, normal.beats.filterIsInstance<Beat.Burst>().count { it.valueApp == "mega" })
+        assertTrue(damped.state.earnRate < normal.state.earnRate)
+        assertEquals(normal, damped.copy(state = damped.state.copy(earnRate = normal.state.earnRate)))
+    }
 }

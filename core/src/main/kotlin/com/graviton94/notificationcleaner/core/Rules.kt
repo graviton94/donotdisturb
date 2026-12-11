@@ -257,6 +257,10 @@ data class RuleSet(
     val recoveryJobPilot: Boolean = false,
     val megaBurstBonusPilot: Boolean = false,
     val megaIncomeIsolationPilot: Boolean = false,
+    /** Fraction of the adaptive bonus admitted to the recent income sample. The paid bonus is unchanged. */
+    val megaRateFeedbackPermille: Int = 1_000,
+    /** Apply the rate-only change after this many adaptive Mega bursts on the same swipe. */
+    val megaRateFeedbackFromBursts: Int = 1,
     val appEffectRefresh: AppEffectPilot = AppEffectPilot.Off,
     /** Qualifying swipes per late-chain goal; zero leaves the live economy unchanged. */
     val lateChainGoalMoves: Int = 0,

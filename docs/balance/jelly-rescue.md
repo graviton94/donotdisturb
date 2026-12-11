@@ -108,4 +108,6 @@ cmp "$out/paired.csv" docs/balance/app-effect-refresh-data/jelly-guide-follow-84
 
 비공개 검수에서 `source=game_jelly`로 세 수치를 구한다. 첫째, 보임 대비 추천 줄 선택률은 `app_cue_result.followed=1 / app_cue_shown`이다. 둘째, 추천 줄을 민 경우의 실제 폭발률은 `app_cue_result(followed=1, burst=1) / app_cue_result(followed=1)`이다. 셋째, 다음 입력까지 관측된 비율은 `app_cue_result / app_cue_shown`이다. 각각 같은 검수 코호트·기간의 이벤트 수로 집계한다. 시트나 종료로 결과가 없는 노출은 첫 지표의 분모에만 남고, 선택 뒤 실제 효과를 계산하는 두 번째 지표에는 들어가지 않는다. Android의 분석 브리지는 불리언을 정수 0·1로 보낸다.
 
-장기 시뮬과 폭발률을 직접 대조하기 전, `noteAppCue()`의 `burst` 판정을 `matchIds` 두 ID의 `merged`와 그 합체가 남긴 `into.id`의 `burst`로 묶는다. 현재 화면 코드는 지정 세 ID 중 합체·폭발이 각각 있었는지를 센다. 제공 fixture의 합격은 그대로이고, 여러 쌍이 한 번에 터질 때도 코어와 같은 조건으로 셀 수 있게 하는 분석 정밀화다. 화면을 출시 기본값으로 활성화하는 결정은 실제 선택률을 확인한 뒤 한다.
+장기 시뮬과 폭발률을 직접 대조하기 전, `noteAppCue()`의 `burst` 판정을 `matchIds` 두 ID의 `merged`와 그 합체가 남긴 `into.id`의 `burst`로 묶도록 요청했다. `d8b42f9`는 지정 세 ID 중 합체·폭발이 각각 있었는지를 셌다. 제공 fixture의 합격은 그대로이고, 여러 쌍이 한 번에 터질 때도 코어와 같은 조건으로 세기 위한 변경이다. 화면을 출시 기본값으로 활성화하는 결정은 실제 선택률을 확인한 뒤 한다.
+
+후속 정밀화는 `ccr-9efafd3c-bh5fdz` `137a405840c9a7ca864eed9d124949016eb35a1b`에 들어갔다. `docs/status/screen.md` 「12/11 쿠키크러쉬 안내 burst 기록을 코어 기준으로」의 실제 밀기·다중 연쇄 사례 8종 통과를 인수했다. `followed=1, burst=1`인 응답만 추천 줄을 따라 폭발한 경우로 집계한다.

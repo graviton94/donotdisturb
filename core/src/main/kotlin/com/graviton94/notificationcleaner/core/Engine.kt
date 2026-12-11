@@ -1364,13 +1364,17 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var greenFever = false
         var greenBurstEffects: MutableSet<String>? = null
         var megaBonusOffered = ZERO
-        var isolatedMega = ZERO
+        val isolateMega = rules.megaIncomeIsolationPilot
+        val megaRateFeedback = if (rules.progressionV3 && !state.challengeBoard)
+            rules.megaRateFeedbackPermille.coerceIn(0, 1_000) else 1_000
+        var trackedMega = ZERO
+        var trackedMegaBursts = 0
         fun scaleEarned(numerator: Long, denominator: Long = 1) {
             val multiplier = BigInteger.valueOf(numerator)
             val divisor = BigInteger.valueOf(denominator)
             val scaled = earned * multiplier / divisor
             // Difference of the two whole-swipes preserves the rounding of the ordinary payout.
-            if (isolatedMega.signum() > 0) isolatedMega = scaled - (earned - isolatedMega) * multiplier / divisor
+            if (trackedMega.signum() > 0) trackedMega = scaled - (earned - trackedMega) * multiplier / divisor
             earned = scaled
         }
         var steps = 0
@@ -1563,7 +1567,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     }
                     earned += bonus
                     megaBonusOffered += bonus
-                    if (rules.megaIncomeIsolationPilot && growthActive) isolatedMega += bonus
+                    if (growthActive && bonus.signum() > 0 && (isolateMega || megaRateFeedback < 1_000)) {
+                        trackedMega += bonus
+                        trackedMegaBursts++
+                    }
                     fired()
                 }
                 // phase 2: 25% copies by hash roll, so the board's random sequence is untouched
@@ -1665,7 +1672,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var lastBurstP = s.lastBurstP
         if (bursts.isEmpty() && echoSwipes > 0) { if (on(s, "recorder")) earned += lastBurstP / BigInteger.TEN; echoSwipes-- }
         if (on(s, "gallery") && s.swipes % 5 == 4) earned += lastBurstP / BigInteger.TEN
-        if (bursts.isNotEmpty()) { lastBurstP = earned - isolatedMega; echoSwipes = 3 }
+        if (bursts.isNotEmpty()) { lastBurstP = if (isolateMega) earned - trackedMega else earned; echoSwipes = 3 }
         // 앱 충돌 restarted: that app's next burst ×2. 알림훈련: taps raise income while the drill runs.
         if (crashBoost != null && bursts.any { valueApp(s, it) == crashBoost }) { scaleEarned(2); crashBoost = null }
         if (now < state.drillUntil) scaleEarned(100L + minOf(100, state.drillTaps), 100)
@@ -1675,7 +1682,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             categories[Math.floorMod(mix(roll), categories.size.toLong()).toInt()]
         } else s.trend
 
-        val baselineIncome = earned - isolatedMega
+        val baselineIncome = if (isolateMega) earned - trackedMega else earned
+        val ordinaryRateIncome = earned - trackedMega
         val speedBonus = minOf(2_000L, speedPermille(s, now) - 1_000L) * rules.activeSpeedIncomePermille / 1_000
         if (speedBonus > 0) scaleEarned(1_000 + speedBonus, 1_000)
         if (s.level >= rules.lateDirectIncomeFrom)
@@ -1702,7 +1710,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val room = swipePayoutRoom(s)
         val capped = (earned - room).max(ZERO)
         if (capped.signum() > 0) { earned = room; beats += Beat.Capped(capped) }
-        val copyEligible = if (isolatedMega.signum() == 0) earned else (directEarned - isolatedMega).max(support).min(room)
+        val copyEligible = if (!isolateMega || trackedMega.signum() == 0) earned else (directEarned - trackedMega).max(support).min(room)
 
         // Progress: level follows this run's cumulative P.
         val runEarned = s.runEarned + earned
@@ -1713,7 +1721,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val left = state.energy - if (usesBattery) 1 else 0
         val energy = if (state.challengeBoard) state.energy else if (left < cap) minOf(cap, left + energyGain) else left
         val rateWindow = rules.recentIncomeWindow.toLong()
-        val rateIncome = baselineIncome.min(room)
+        val fullRateIncome = baselineIncome.min(room)
+        val dampMegaRate = !isolateMega && trackedMegaBursts >= rules.megaRateFeedbackFromBursts.coerceAtLeast(1) &&
+            fullRateIncome > ordinaryRateIncome
+        val rateIncome = if (!dampMegaRate) fullRateIncome else
+            ordinaryRateIncome + (fullRateIncome - ordinaryRateIncome) * BigInteger.valueOf(megaRateFeedback.toLong()) / BigInteger.valueOf(1_000)
         val liveRun = longEconomy(s)
         val fastElapsed = if (liveRun && s.lastActiveSwipeAt >= 0 && now - s.lastActiveSwipeAt in 1..12_000L)
             now - s.lastActiveSwipeAt else 0L
@@ -1874,7 +1886,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
         }
         val recovery = if (RecoveryJobs.enabled(rules) && next.recoveryJob != null)
-            RecoveryJobs.settle(this, next, beats, fever, rateIncome.min(earned), room - earned - lateChainPaid - frontierChainPaid - prestigeCarryPaid) else null
+            RecoveryJobs.settle(this, next, beats, fever, fullRateIncome.min(earned), room - earned - lateChainPaid - frontierChainPaid - prestigeCarryPaid) else null
         val paid = recovery?.paid ?: ZERO
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
