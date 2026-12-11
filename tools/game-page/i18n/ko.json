@@ -1667,5 +1667,18 @@
  "pr_nth": "{0}번째",
  "pr_go_backup": "백업 상점 가기",
  "pr_go_cloud": "클라우드 상점 가기",
- "lang_line_chars": "17"
+ "lang_line_chars": "17",
+ "cer_sync_done": "동기화 완료!",
+ "cer_reset_done": "초기화 완료!",
+ "cer_ret_done": "정산 완료!",
+ "cer_upload": "업로드 {0}%",
+ "cer_away": "{0} 동안",
+ "pr_unit_files": "백업파일",
+ "pr_lost_p": "P",
+ "pr_lost_lv": "레벨",
+ "pr_lost_files": "백업파일",
+ "pr_keep_gb": "남는 GB",
+ "miru_reset_done": "백업 끝! 이번엔 더 빨리 달려 봐요!|파일 딱 챙겼어요, 다시 출발!",
+ "miru_sync_done": "다 올려 뒀어요! 가볍게 다시 가요!|구름 위에 안전하게 보관했어요!",
+ "miru_up_all": "덱이 훨씬 세졌어요!|한꺼번에 쭉쭉 올렸어요!"
 }

@@ -596,6 +596,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 .day .caps{justify-content:flex-start}.day .fit1{display:block;max-width:100%}
 /* return-from-away card */
 #ret{position:fixed;top:0;right:0;bottom:0;left:0;z-index:66;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .15s var(--ease-in)}
+#ret{align-items:start;padding-top:max(24px,14vh)}
 #ret.on{opacity:1;pointer-events:auto;transition:opacity .3s var(--ease-std)}
 #ret .card{width:100%;max-width:360px;border-radius:28px;padding:22px 20px 18px;font-family:var(--font);color:var(--m-on-surface);word-break:keep-all;
  background:var(--g-bg);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--g-line);box-shadow:var(--shadow),inset 0 1px 0 var(--g-hi);transform:scale(.9) translateY(12px);transition:transform .15s var(--ease-in)}
@@ -1064,7 +1065,8 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .fanfare{position:fixed;inset:0;z-index:120;pointer-events:none;overflow:hidden;perspective:600px}
 .fanfare.under{position:absolute;z-index:auto}
 #l3 .l3-mid{z-index:1}#l3 .l3-mid.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}.fanfare i{position:absolute;display:block;margin:-8px 0 0 -8px;will-change:transform}.fanfare .ff-paper{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}.fanfare .ff-petal{border-radius:80% 0 80% 0}.fanfare .ff-solid{background-size:contain;background-repeat:no-repeat;background-position:center}
-.rw-card{padding-top:64px!important;margin-top:56px;background:radial-gradient(ellipse at 50% 0,#FFD66B44,transparent 70%),var(--m-s-low)!important;border:2px solid #FFC23D!important;box-shadow:0 0 0 4px #FFC23D22,0 16px 45px #0006!important}
+.rw-card{padding-top:64px!important;margin-top:56px;translate:0 -60px;background:radial-gradient(ellipse at 50% 0,#FFD66B44,transparent 70%),var(--m-s-low)!important;border:2px solid #FFC23D!important;box-shadow:0 0 0 4px #FFC23D22,0 16px 45px #0006!important}
+.rw-card:has(.rw-it:nth-child(3)){translate:0 -100px}
 .rw-head{position:absolute;left:50%;top:-74px;width:240px;height:130px;transform:translateX(-50%);pointer-events:none}
 .rw-head img{position:absolute;border-radius:0!important;object-fit:contain;filter:drop-shadow(0 4px 6px #0005)}
 .rw-head .rw-box{left:50%;top:0;width:118px!important;height:118px!important;margin-left:-59px;z-index:2}
@@ -1079,7 +1081,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .rw-fly{position:fixed;z-index:90;pointer-events:none;object-fit:contain}
 .pr-card{gap:10px}.pr-rows{width:100%;display:grid}.pr-r{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid var(--g-line);font:700 14px/1.2 var(--font)}.pr-r b{font:800 15px/1 var(--font);transform-origin:right center}.pr-r.hi b{font-size:21px;color:#1E7BE0}.pr-card.sync .pr-r.hi b{color:#8A5CF0}
 .pr-go{color:#fff;background:linear-gradient(#7CC8FF,#2F8CFF)}.pr-card.sync .pr-go{background:linear-gradient(#B79CFF,#7C4DFF)}
-.rw-it b{font:900 22px/1 var(--font)}.rw-grid.one .rw-it b{font-size:30px}.rw-it span{font:700 11px/1.2 var(--font);opacity:.75}
+.rw-it b{position:relative;display:block;width:100%;height:34px}.rw-grid.one .rw-it b{width:150px;height:44px}.rw-it span{font:700 11px/1.2 var(--font);opacity:.75}
 #dock{position:fixed;z-index:var(--z-chrome);left:10px;right:10px;bottom:calc(var(--sb,0px) + 10px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px;border-radius:24px;background:var(--m-s-low);border:1px solid var(--g-line);box-shadow:0 6px 20px #0003}
 #dock[hidden]{display:none}#dock #stage-footer{position:relative;inset:auto;margin:0;padding:0;min-height:52px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 11px/1 var(--font)}#dock #stage-footer svg{width:22px;height:22px}
 #dock .cnt{position:absolute;top:3px;right:calc(50% - 22px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF3B30;color:#fff;font:800 10px/17px var(--font);box-shadow:0 0 0 2px var(--m-s-low,#fff)}#dock .cnt:empty{display:none}#dock [data-dock=inbox].has svg{animation:giftW 1.6s ease-in-out infinite}@keyframes giftW{0%,70%,100%{rotate:0deg}78%{rotate:-12deg}86%{rotate:12deg}94%{rotate:-6deg}}
@@ -1177,6 +1179,47 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 @keyframes spotRip{0%,40%{opacity:0;scale:.3}50%{opacity:1;scale:.5}100%{opacity:0;scale:1.6}}
 #fx-strip{position:fixed;z-index:66;left:50%;top:18%;transform:translateX(-50%);max-width:80%;padding:7px 16px;border-radius:16px;color:#fff;text-align:center;font:900 13px/1.3 var(--font);text-shadow:0 1px 0 #0006;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 4px 14px #0004}#fx-strip.on{opacity:1}
 #progress-notice.covered{visibility:hidden}
+/* reward ceremony kit (2026-12-11 final): reset / sync / return / upgrade-all / reward */
+#cer{position:fixed;inset:0;z-index:85;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.ce-dim{position:absolute;inset:0;background:#0b0820;opacity:0}
+.ce-lay{position:absolute;inset:0}
+.ce-stk,.ce-im,.ce-ring,.ce-ray,.ce-tw,.ce-row,.ce-tgt,.ce-up,.ce-upt,.ce-away,.ce-pill{position:absolute;pointer-events:none}
+.ce-stk{z-index:2}
+.ce-ring{border-radius:50%;border:4px solid;box-sizing:border-box}
+.ce-ray{border-radius:50%;-webkit-mask:radial-gradient(circle,#000 28%,#0000 70%);mask:radial-gradient(circle,#000 28%,#0000 70%)}
+.ce-tw{width:14px;height:14px;background:radial-gradient(circle,#fff 0 2px,#0000 3px),linear-gradient(#0000 6px,#fff 6px 8px,#0000 8px),linear-gradient(90deg,#0000 6px,#fff 6px 8px,#0000 8px);filter:drop-shadow(0 0 4px #e2d0ff);z-index:3}
+.ce-flash{position:absolute;inset:0;background:#fff;z-index:5;pointer-events:none}
+.ce-row{border-radius:14px}
+.ce-tgt>img{width:100%;height:100%;object-fit:contain}
+.ce-cloud,.ce-cfill{position:absolute;inset:0;background:url(img/ui/fx/cloud-glow.webp) center/contain no-repeat}
+.ce-cfill{background:linear-gradient(#e7d6ff,#9b6bff 55%,#6a3fd8);-webkit-mask:url(img/ui/fx/cloud-glow.webp) center/contain no-repeat;mask:url(img/ui/fx/cloud-glow.webp) center/contain no-repeat;opacity:0}
+.ce-up{left:0;right:0;margin:0 auto;width:150px;height:8px;border-radius:999px;background:#ffffff30;overflow:hidden}
+.ce-up>i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#b48cff,#e6d6ff);border-radius:999px}
+.ce-upt,.ce-away{left:0;right:0;text-align:center;color:#fff;font:800 14px/1.2 var(--font);text-shadow:0 2px 6px #0008}
+.ce-away{font-size:16px}
+.ce-upt{left:0;right:0;margin:0 auto;width:max-content;padding:3px 10px;border-radius:999px;background:#1a1236d9;z-index:2}.ce-up{z-index:2}
+.ce-pill{left:0;right:0;margin:0 auto;width:max-content;display:flex;align-items:center;gap:6px;padding:6px 14px 6px 8px;border-radius:999px;background:#fff;color:#3A2600;box-shadow:0 4px 16px #0005;font:900 18px/1 var(--font)}
+.ce-pill img{width:24px;height:24px}
+.ce-card{position:absolute;left:0;right:0;top:18vh;margin:0 auto;width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:20px 18px 18px;border-radius:24px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 18px 50px #0007;text-align:center;pointer-events:auto;z-index:4}
+.ce-card>strong{display:block;font:900 20px/1.2 var(--font);margin-bottom:10px}
+.ce-r{display:flex;justify-content:space-between;align-items:center;padding:5px 4px;font:700 14px/1.3 var(--font)}
+.ce-r>span{position:relative;opacity:.8}.ce-r>b{font-weight:900}
+.ce-r.gone>span,.ce-r.gone>b{opacity:.45}
+.ce-strike{position:absolute;left:-2px;right:-2px;top:50%;height:1.5px;background:currentColor;opacity:.7;transform-origin:left}
+.ce-gain{margin-top:10px;padding-top:10px;border-top:1px dashed #8884}
+.ce-gain>span{display:block;font:800 13px/1.2 var(--font);opacity:.75}
+.ce-gv{position:relative;height:92px;margin:0 auto}
+.ce-extra{min-height:8px}
+.ce-btns{display:grid;gap:8px;margin-top:12px}
+.ce-btns .ce-b2{background:var(--m-s-high,#e9e6f3);color:var(--m-on-surface)}
+.ce-shn{position:relative;overflow:hidden;animation:ceBreathe 2.4s ease-in-out 1s infinite}
+.ce-shn::after{content:"";position:absolute;top:-20%;bottom:-20%;width:38%;left:-50%;background:linear-gradient(100deg,#fff0,#fffb 50%,#fff0);transform:skewX(-20deg);animation:ceSweep 2.6s cubic-bezier(.4,0,.2,1) .5s infinite;pointer-events:none}
+@keyframes ceSweep{0%{left:-50%}32%,100%{left:130%}}
+@keyframes ceBreathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.08)}}
+#upsum .us-pw{position:relative}#upsum .us-stk{position:relative;flex:none;width:140px;height:52px}
+#upsum .us-gain{position:absolute;right:-8px;top:-40px;width:100px;height:44px;pointer-events:none}
+#ret .ret-stk{position:relative;width:100%;height:66px}
+@media (prefers-reduced-motion:reduce){.ce-shn,.ce-shn::after{animation:none}}
 #hud-detail,#acquisition{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:20px;visibility:hidden;z-index:84;opacity:0;pointer-events:none;background:#0c10205e;transition:opacity .18s}
 #hud-detail.on,#acquisition.on{visibility:visible;opacity:1;pointer-events:auto}
 .hud-help-card,.aq-card{position:relative;width:min(100%,350px);padding:24px;border-radius:26px;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 16px 45px #0004;text-align:center;font:500 14px/1.5 var(--font)}
@@ -3768,54 +3811,236 @@ async function tickGame(dt) {
   if (idleT > (swipes < 3 ? 1.2 : 6) && !hintId) { const h = await api('hint'); hintId = h.id; hintT = 0; }
 }
 let pres = null;
-function prestigeShow(kind, amount, st) {
-  retMove = null; const lvBefore = S && S.level;
-  pres = { kind, amount: L(amount), t: 0, t0: performance.now(), landed: false };
-  busy = boardBusy = true;
-  if (!reduce) { flash = .45; shake = 8; kick(zoom, 1.4); }
-  { const pc = kind === 'reset' ? [110, 200, 255] : [190, 140, 255]; tex('portal', 195, REVEAL_Y - 30, 320, pc, 1.3, { grow: .6, amax: .8 }); tex('flash-frame', 195, H / 2, H * 1.3, WHITE, .18, { rot: 0, grow: 0, amax: .7 }); tex('iris', 195, REVEAL_Y - 30, 200, pc, .5, { grow: 3, amax: .6 }); }
-  chroma = .02; ripple(195, REVEAL_Y - 30, .07); light('flare', 195, REVEAL_Y - 30, { col: kind === 'reset' ? [110, 200, 255] : [190, 140, 255], size: 1.5, life: .7 });
-  board.slice().forEach((r, i) => after(.05 * i, () => { pixelBurst(r, r.y.x, 195, r.y.x + CH / 2, 1.3); const bi = board.indexOf(r); if (bi >= 0) board.splice(bi, 1); sfx.thud && sfx.thud(.5); if (!reduce) shake = Math.max(shake, 4); }));
-  pres.files = []; const nf = reduce ? 8 : 26; for (let i = 0; i < nf; i++) pres.files.push({ x: 30 + rnd() * 330, y: 140 + rnd() * 560, d: .35 + i * .028 + rnd() * .05, done: 0, s: .8 + rnd() * .5 });
-  after(.3, () => light('rays', 195, REVEAL_Y - 20, { col: kind === 'reset' ? [90, 190, 255] : [170, 120, 255], size: 1.25, life: 3 }));
-  sfx.unit(); phone('ui.levelup', .5); buzz([60, 40, 60, 40, 160]);
-  after(1.9, () => {
-    // the new run: fresh board drops in, wallet back to its start
-    applyState(st); wallet.v = wallet.to = wallet.shown = wallet.from = L(st.wallet); wallet.unit = splitL(wallet.v).unit;
-    board.length = 0; reconcile(st); board.forEach((r, i) => { r.y.x = rowY(i) - 260 - i * 40; r.a = 0; });
-    busy = boardBusy = false;
-  });
-  after(3.4, () => { pres = null; prestigeCard(kind, amount, lvBefore); });
+// ── reward ceremony kit (2026-12-11, approved "보상 연출 최종안"): sticker numbers, rays behind, rings, star bursts, hit-stop,
+// decaying shake, tap to skip. Timing follows docs/design/vfx-principles.md §3: wind-up → fast arrival → short hold → long tail.
+const CE = {
+  OUT: 'cubic-bezier(.16,1,.3,1)', BACK: 'cubic-bezier(.34,1.7,.5,1)', IN: 'cubic-bezier(.55,0,1,.45)', SEG: 'cubic-bezier(.22,.9,.32,1)', ANT: 'cubic-bezier(.4,0,.6,1)',
+  // per scene: glyph fill (top → bottom), ink, ray tint, chip glow, ring
+  SK: {
+    sync: { pal: ['#FFFFFF', '#EEE4FF', '#A57BFF', '#6436E0'], ink: '#2A0B5C', ray: '#c9a8ff88', glow: '#b48cff', ring: '#C9A8FF', btn: 'linear-gradient(#B79CFF,#7C4DFF)' },
+    reset: { pal: ['#FFFFFF', '#DFF3FF', '#56ACFF', '#1A66D8'], ink: '#06285a', ray: '#9fd3ff88', glow: '#6cc0ff', ring: '#9FD3FF', btn: 'linear-gradient(#7CC8FF,#2F8CFF)' },
+    gold: { pal: ['#FFFFFF', '#FFF4BF', '#FFC531', '#EE7E00'], ink: '#4a2400', ray: '#ffe08a88', glow: '#ffd36b', ring: '#FFD96B', btn: 'linear-gradient(#FFE07A,#FFBE2E)' },
+    up: { pal: ['#FFFFFF', '#FFE6C9', '#FF9B4A', '#DF5316'], ink: '#4a1800', ray: '#ffc08a88', glow: '#ff9d5c', ring: '#FFB070', btn: 'linear-gradient(#FFB070,#FF7A3D)' },
+  },
+  skip: false, until: 0, root: null, SP: .66,
+};
+const ceWait = ms => CE.skip ? Promise.resolve() : new Promise(r => ceT(r, ms));
+// pacing: the approved mock runs every beat at 0.66× its written length (hit-stops stay real-time); loops and long tails are left alone
+function ceSp(o) { o = typeof o === 'number' ? { duration: o } : { ...o }; if (o.iterations !== Infinity && (o.duration || 0) <= 5000) { o.duration = (o.duration || 0) * CE.SP; if (o.delay) o.delay *= CE.SP; } return o; }
+function ceAn(node, k, o) { return node.animate(k, ceSp(o)); }
+function ceT(f, ms) { return setTimeout(f, (ms || 0) * CE.SP); }
+// every move eases: two keyframes take OUT, more take SEG per segment; while skipping, finite moves jump to their end
+function ceA(node, k, o = {}) {
+  if (typeof o === 'number') o = { duration: o };
+  if (Array.isArray(k) && !k.some(f => f.easing) && !o.easing) { if (k.length > 2) { k = k.map((f, i) => i < k.length - 1 ? { ...f, easing: CE.SEG } : f); o = { ...o, easing: 'linear' }; } else o = { ...o, easing: CE.OUT }; }
+  const a = node.animate(k, ceSp(o));
+  if (CE.skip && o.iterations !== Infinity) try { a.finish(); } catch (_) {}
+  return a;
 }
-// ④A (2026-12-11): the ceremony no longer jumps straight to the shop; a result card drops in, its rows come one by one
-// like the upgrade result, and only the button moves on to the backup (or cloud) shop
-async function prestigeCard(kind, amount, lv) {
+function ceShake(node, amt = 8) {
+  if (reduce || CE.skip || !node) return; const n = 9, k = []; let s = 1;
+  for (let i = 0; i <= n; i++) { const a = amt * (1 - i / n) ** 2; s = -s; k.push({ translate: i === n ? '0 0' : `${(s * (.6 + Math.random() * .4) * a).toFixed(1)}px ${((Math.random() - .5) * a).toFixed(1)}px` }); }
+  ceAn(node, k, { duration: 160 + amt * 12, easing: 'linear' });
+}
+// the whole ceremony layer freezes for a few frames on an impact (stickers read CE.until and hold their frame)
+function ceStop(ms = 70) {
+  if (CE.skip || reduce || fxLow || !CE.root) return Promise.resolve();
+  const an = CE.root.getAnimations({ subtree: true }).filter(a => a.playState === 'running'); an.forEach(a => a.pause());
+  CE.until = performance.now() + ms;
+  return new Promise(r => setTimeout(() => { an.forEach(a => { try { a.play(); } catch (_) {} }); r(); }, ms));
+}
+function ceEl(parent, cls, css = {}, html = '') { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, css); d.innerHTML = html; parent.appendChild(d); return d; }
+function ceImg(parent, src, css) { const d = document.createElement('img'); d.src = src; d.alt = ''; d.className = 'ce-im'; Object.assign(d.style, css); parent.appendChild(d); return d; }
+function ceRing(lay, x, y, s, col) { if (CE.skip) return; const r = ceEl(lay, 'ce-ring', { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px', borderColor: col, boxShadow: `0 0 24px ${col}` });
+  ceA(r, [{ transform: 'scale(.15)', opacity: 1, borderWidth: '10px' }, { transform: 'scale(1.3)', opacity: 0, borderWidth: '1px' }], { duration: 560, fill: 'forwards' }).onfinish = () => r.remove(); }
+// rays always go to the back of the layer: they never cover a number, a box or a card
+function ceRays(lay, x, y, s, col, ms = 9000) { const r = ceEl(lay, 'ce-ray', { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px', background: `repeating-conic-gradient(${col} 0 8deg,#0000 8deg 30deg)` }); lay.insertBefore(r, lay.firstChild);
+  ceA(r, [{ transform: 'scale(.3) rotate(0)', opacity: 0 }, { transform: 'scale(1) rotate(40deg)', opacity: 1, offset: .2 }, { transform: 'scale(1.05) rotate(160deg)', opacity: .8 }], { duration: reduce ? 1 : ms, fill: 'forwards' }); return r; }
+function ceStars(lay, x, y, n, d, under) { if (CE.skip || reduce) return; if (fxLow) n = Math.ceil(n / 2);
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + Math.random() * .3, r = d * (.6 + Math.random() * .5), s = ceEl(lay, 'ce-tw', { left: x - 7 + 'px', top: y - 7 + 'px' }); if (under) lay.insertBefore(s, under);
+    ceAn(s, [{ transform: 'translate(0,0) scale(.4)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(1.3) rotate(90deg)`, opacity: 1, offset: .6 }, { transform: `translate(${Math.cos(a) * r * 1.1}px,${Math.sin(a) * r * 1.1 + 20}px) scale(0)`, opacity: 0 }], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' }).onfinish = () => s.remove(); } }
+function ceFlash() { if (CE.skip || reduce || !CE.root) return; const f = ceEl(CE.root, 'ce-flash'); ceAn(f, [{ opacity: .85 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).onfinish = () => f.remove(); }
+function ceTwinkle(lay, x, y, rx, ry, n = 10) { if (reduce) return; for (let i = 0; i < (fxLow ? 5 : n); i++) { const a = Math.random() * Math.PI * 2, px = x + Math.cos(a) * rx * (.85 + Math.random() * .3), py = Math.min(y + ry * .6, y + Math.sin(a) * ry * (.85 + Math.random() * .3)), s = ceEl(lay, 'ce-tw', { left: px - 7 + 'px', top: py - 7 + 'px' });
+  ceAn(s, [{ transform: 'scale(0) rotate(0)', opacity: 0, easing: CE.OUT }, { transform: 'scale(1.2) rotate(45deg)', opacity: 1, offset: .25, easing: 'cubic-bezier(.5,0,.75,0)' }, { transform: 'scale(0) rotate(90deg)', opacity: 0 }], { duration: 900 + Math.random() * 700, delay: Math.random() * 900, iterations: Infinity }); } }
+// sticker digits (the board's gtext look): ink layers, then a glossy four-stop fill with a highlight band and a soft lower shade,
+// letters popping in one by one; shine: a light sweep every 2.4 s; glint: small crosses twinkling on the glyphs
+function ceSticker(parent, txt, o) {
+  const cv = document.createElement('canvas'), R = Math.min(3, Math.max(2, devicePixelRatio || 1)); cv.width = o.w * R; cv.height = o.h * R; cv.className = 'ce-stk';
+  Object.assign(cv.style, { left: (o.x - o.w / 2) + 'px', top: (o.y - o.h / 2) + 'px', width: o.w + 'px', height: o.h + 'px' }); parent.appendChild(cv);
+  const g = cv.getContext('2d'), fl = document.createElement('canvas'); fl.width = cv.width; fl.height = cv.height; const f = fl.getContext('2d'), pal = o.pal;
+  const S = { el: cv, txt, t0: performance.now() + (CE.skip || reduce ? -9e3 : (o.delay || 0) * 1000 * CE.SP), glints: [] };
+  (function draw(now) {
+    if (!cv.isConnected) return; requestAnimationFrame(draw);
+    if (now < CE.until) return;
+    const t = (now - S.t0) / 1000, size = o.size; g.setTransform(R, 0, 0, R, 0, 0); g.clearRect(0, 0, o.w, o.h); f.setTransform(R, 0, 0, R, 0, 0); f.clearRect(0, 0, o.w, o.h);
+    for (const c of [g, f]) { c.font = `${size}px ${FD}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; }
+    const ch = [...S.txt], ws = ch.map(c => g.measureText(c).width), tw = ws.reduce((a, b) => a + b, 0), sc = tw > o.w * .94 ? o.w * .94 / tw : 1;
+    let cx = o.w / 2 - tw * sc / 2; const by = o.h / 2 + size * sc * .36, top = by - size * sc * .78, wob = reduce ? 0 : 1.2;
+    ch.forEach((c, i) => { const pp = clamp((t * 1.5 - i * .045) / .2, 0, 1); if (pp > 0 && c !== ' ') { const s = backOut(pp) * sc, y = by + Math.sin(t * 9 + i * .9) * wob, r = Math.sin(t * 6 + i * 1.7) * .02 * wob;
+      g.save(); g.translate(cx + ws[i] * sc / 2, y); g.rotate(r); g.scale(s, s); g.lineWidth = size * .24; g.strokeStyle = o.ink; g.fillStyle = o.ink; g.strokeText(c, 0, size * .1); g.fillText(c, 0, size * .1); g.strokeText(c, 0, 0); g.restore();
+      f.save(); f.translate(cx + ws[i] * sc / 2, y); f.rotate(r); f.scale(s, s); f.fillStyle = '#000'; f.fillText(c, 0, 0); f.restore(); } cx += ws[i] * sc; });
+    f.globalCompositeOperation = 'source-in'; const gr = f.createLinearGradient(0, top, 0, by + size * .06); gr.addColorStop(0, pal[0]); gr.addColorStop(.3, pal[1]); gr.addColorStop(.62, pal[2]); gr.addColorStop(1, pal[3]); f.fillStyle = gr; f.fillRect(0, 0, o.w, o.h);
+    f.globalCompositeOperation = 'source-atop';
+    const hl = f.createLinearGradient(0, top, 0, top + size * .4); hl.addColorStop(0, 'rgba(255,255,255,.75)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); f.fillStyle = hl; f.fillRect(0, top, o.w, size * .34);
+    f.fillStyle = 'rgba(0,0,0,.12)'; f.fillRect(0, by - size * .12, o.w, size * .2);
+    if (o.shine && !reduce) { const u = ((t - .6) % 2.4) / .55; if (t > .6 && u < 1) { const x = -o.w * .3 + u * o.w * 1.6, sg = f.createLinearGradient(x - 30, 0, x + 30, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.95)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); f.save(); f.transform(1, 0, -.35, 1, 0, 0); f.fillStyle = sg; f.fillRect(0, 0, o.w * 2, o.h); f.restore(); } }
+    f.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fl, 0, 0);
+    if (o.glint && !reduce && t > .8) { g.setTransform(R, 0, 0, R, 0, 0); if (Math.random() < .06 && S.glints.length < 3) S.glints.push({ x: o.w / 2 - tw * sc / 2 + Math.random() * tw * sc, y: top + Math.random() * size * sc * .7, t });
+      S.glints = S.glints.filter(q => t - q.t < .5); for (const q of S.glints) { const k = Math.sin((t - q.t) / .5 * Math.PI), L2 = 9 * k; g.strokeStyle = `rgba(255,255,255,${k})`; g.lineWidth = 2; g.beginPath(); g.moveTo(q.x - L2, q.y); g.lineTo(q.x + L2, q.y); g.moveTo(q.x, q.y - L2); g.lineTo(q.x, q.y + L2); g.stroke(); } }
+  })(performance.now());
+  return S;
+}
+// a log10 amount rolls up from nothing; the last frame shows the engine's own short text
+function ceCount(S, toL, ms, pre, finalText, suf = '') { const t0 = performance.now(); ms *= CE.SP; (function f(t) { const u = CE.skip || reduce ? 1 : Math.min(1, (t - t0) / ms), e = u >= 1 ? 1 : 1 - Math.pow(2, -10 * u); S.txt = pre + (u >= 1 ? finalText : fmtL(lerpL(-1, toL, e))) + suf; if (u < 1) requestAnimationFrame(f); })(t0); }
+// the layer: a dim, a stage; any tap before the buttons are up skips to the end state
+function ceOpen(dim = .78) {
+  ceClose(); CE.skip = !!reduce; CE.until = 0;
+  const root = document.createElement('div'); root.id = 'cer'; root.innerHTML = '<div class="ce-dim"></div><div class="ce-lay"></div>'; document.body.appendChild(root); CE.root = root;
+  ceA(root.firstChild, [{ opacity: 0 }, { opacity: dim }], { duration: 300, fill: 'forwards' });
+  root.addEventListener('pointerdown', e => { if (root.dataset.ready || e.target.closest('button')) return; if (!CE.skip) { CE.skip = true; root.getAnimations({ subtree: true }).forEach(a => { if (a.effect?.getTiming().iterations !== Infinity) try { a.finish(); } catch (_) {} }); } });
+  return { root, lay: root.lastChild };
+}
+function ceClose() { const r = document.getElementById('cer'); if (r) r.remove(); CE.root = null; CE.skip = false; }
+const ceVW = () => innerWidth, ceVH = () => innerHeight;
+// the shared middle: the amount slams into the middle, pumps out three bursts of pieces into the target, is sucked in, the target bursts
+async function ceSlamPump(lay, sk, o) {
+  const T = o.target, cx = ceVW() / 2, cy = Math.round(ceVH() * .44), K = CE.SK[sk];
+  if (!CE.skip) { ceA(CE.root.firstChild, [{ filter: 'none' }, { filter: 'brightness(.4)' }, { filter: 'none' }], { duration: 260 });
+    const ci = ceEl(lay, 'ce-ring', { left: cx - 100 + 'px', top: cy - 100 + 'px', width: '200px', height: '200px', borderColor: K.ring }); ceAn(ci, [{ transform: 'scale(1.8)', opacity: 0 }, { transform: 'scale(.2)', opacity: 1 }], { duration: 160, easing: CE.IN, fill: 'forwards' }).onfinish = () => ci.remove(); sfx.whoosh?.(); }
+  await ceWait(160);
+  const st = ceSticker(lay, o.pre + '0', { x: cx, y: cy, size: 62, pal: K.pal, ink: K.ink, w: Math.min(360, ceVW() - 20), h: 110 });
+  const un = ceSticker(lay, o.unit, { x: cx, y: cy + 50, size: 24, pal: K.pal, ink: K.ink, w: 220, h: 50, delay: .3 });
+  ceA(st.el, [{ transform: 'scale(3)', opacity: 0 }, { transform: 'scale(.86)', opacity: 1, offset: .55 }, { transform: 'scale(1.06)', offset: .8 }, { transform: 'none' }], { duration: 340 });
+  await ceWait(185); ceFlash(); sfx.land(); buzz([30, 20, 70]); await ceStop(70);
+  ceShake(CE.root, 14); ceRing(lay, cx, cy, 220, K.ring); ceT(() => ceRing(lay, cx, cy, 320, K.ring), 50); ceStars(lay, cx, cy, 14, 150, st.el);
+  const r1 = ceRays(lay, cx, cy, 330, K.ray);
+  ceCount(st, o.toL, 900, o.pre, o.text);
+  await ceWait(1000);
+  for (let w = 0; w < 3; w++) {
+    ceA(st.el, [{ transform: 'none' }, { transform: 'scale(1.12,.78)', offset: .35 }, { transform: 'scale(.9,1.16)', offset: .6 }, { transform: 'scale(1.03,.98)', offset: .82 }, { transform: 'none' }], { duration: 420 });
+    await ceWait(140);
+    if (!CE.skip) { sfx.whoosh?.(); for (let i = 0, n = fxLow ? 6 : 11; i < n; i++) {
+      const sx = cx - 40 + Math.random() * 80, pc = ceImg(lay, o.piece, { left: sx - 11 + 'px', top: cy - 15 + 'px', width: '22px', height: '22px', filter: `drop-shadow(0 0 6px ${K.glow})` });
+      const mx = (Math.random() - .5) * 230, my = -(80 + Math.random() * 70), d = 420 + Math.random() * 220;
+      ceAn(pc, [{ transform: 'translate(0,0) scale(.4)', opacity: 0, easing: CE.OUT }, { transform: `translate(${mx}px,${my}px) scale(1.25)`, opacity: 1, offset: .42, easing: CE.IN }, { transform: `translate(${T.x - sx + (Math.random() - .5) * 30}px,${T.y - cy + 4}px) scale(.3,.55)`, opacity: 1 }],
+        { duration: d, delay: i * 18 + Math.random() * 40, fill: 'both' }).onfinish = () => pc.remove(); } }
+    await ceWait(600);
+    ceA(T.el, [{ transform: 'scale(1)' }, { transform: 'scale(1.26,.78)', offset: .2 }, { transform: 'scale(.9,1.14)', offset: .5 }, { transform: 'scale(1.04,.97)', offset: .75 }, { transform: 'scale(1)' }], { duration: 460 });
+    ceA(T.el, [{ filter: 'brightness(2.2)' }, { filter: 'brightness(1)' }], { duration: 420 });
+    T.gulp && T.gulp(w); sfx.coin((w + 1) / 3); buzz(10 + w * 6);
+    ceRing(lay, T.x, T.y, 120 + w * 40, K.ring); ceStars(lay, T.x, T.y, 5 + w * 2, 70); ceShake(CE.root, 4 + w * 3);
+    if (w === 2) await ceStop(45);
+    await ceWait(160);
+  }
+  [st.el, un.el].forEach(x => ceA(x, [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.15)', opacity: 1, offset: .25, easing: CE.IN }, { transform: `translate(${T.x - cx}px,${T.y - cy}px) scale(.1)`, opacity: 0 }], { duration: 520, fill: 'forwards' }));
+  ceA(r1, [{ opacity: .8 }, { opacity: 0 }], { duration: 500, fill: 'forwards' });
+  await ceWait(520);
+  ceA(T.el, [{ transform: 'scale(1)' }, { transform: 'scale(.82)' }], { duration: 90, easing: CE.ANT, fill: 'forwards' });
+  await ceWait(90); ceFlash(); sfx.payoff(9); buzz([40, 30, 120]); await ceStop(90);
+  ceRays(lay, T.x, T.y, 280, K.ray, 60000);
+  ceA(T.el, [{ transform: 'scale(.82)' }, { transform: 'scale(1.5)', offset: .22 }, { transform: 'scale(.93)', offset: .55 }, { transform: 'scale(1.03)', offset: .78 }, { transform: 'scale(1)' }], { duration: 700, fill: 'forwards' });
+  ceA(T.el, [{ filter: 'brightness(3)' }, { filter: 'brightness(1)' }], { duration: 700 });
+  T.burst && T.burst();
+  ceShake(CE.root, 16); ceRing(lay, T.x, T.y, 260, K.ring); ceT(() => ceRing(lay, T.x, T.y, 400, K.ring), 50); ceStars(lay, T.x, T.y, 22, 190);
+  await ceWait(220);
+  const done = ceSticker(lay, o.done, { x: cx, y: T.y + 78, size: 30, pal: K.pal, ink: K.ink, w: Math.min(340, ceVW() - 20), h: 60 }); sfx.stamp?.();
+  ceA(done.el, [{ transform: 'translateY(-14px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: CE.BACK, fill: 'backwards' });
+  ceTwinkle(lay, T.x, T.y, 70, 48);
+  if (!reduce) ceAn(T.el, [{ translate: '0 0' }, { translate: '0 -4px' }, { translate: '0 0' }], { duration: 1800, iterations: Infinity, easing: 'ease-in-out' });
+  await ceWait(950); ceA(done.el, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px)' }], { duration: 300, fill: 'forwards' }); await ceWait(120);
+}
+// the shared ending: lost lines go by small and quick, the gain slams in last, Miru says a line, then the buttons
+async function ceResult(lay, sk, o) {
+  const K = CE.SK[sk];
+  const card = ceEl(lay, 'ce-card', {}, `<strong>${o.title}</strong><div class="ce-rows"></div><div class="ce-gain"><span>${o.gainLabel}</span><div class="ce-gv"></div></div><div class="ce-extra"></div><div class="ce-btns"></div>`);
+  ceA(card, [{ transform: 'translateY(-90px) scale(.9)', opacity: 0 }, { transform: 'translateY(6px) scale(1.01)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 560, fill: 'backwards' });
+  await ceWait(460);
+  const rows = card.querySelector('.ce-rows');
+  for (const [a, b, gone] of o.lost) {
+    const r = ceEl(rows, 'ce-r' + (gone ? ' gone' : ''), {}, `<span>${a}</span><b>${b}</b>`);
+    ceA(r, [{ transform: 'translateX(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, fill: 'backwards' }); if (!CE.skip) { sfx.key?.(); buzz(5); } await ceWait(110);
+    if (gone) ceA(ceEl(r.firstChild, 'ce-strike'), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 200, fill: 'forwards' });
+    await ceWait(120);
+  }
+  await ceWait(300);
+  const gv = card.querySelector('.ce-gv'), gw = Math.min(300, card.clientWidth - 30);
+  const big = ceSticker(gv, o.gain, { shine: 1, glint: 1, x: gw / 2, y: 46, size: 58, pal: K.pal, ink: K.ink, w: gw, h: 92 }); gv.style.width = gw + 'px';
+  ceA(big.el, [{ transform: 'scale(3.2)', opacity: 0 }, { transform: 'scale(.88)', opacity: 1, offset: .55 }, { transform: 'scale(1.06)', offset: .8 }, { transform: 'none' }], { duration: 380 });
+  await ceWait(210); sfx.land(); sfx.badge(); buzz([30, 20, 60]); await ceStop(80);
+  const cr = card.getBoundingClientRect(), gr = gv.getBoundingClientRect();
+  ceRays(lay, gr.left + gr.width / 2, gr.top + gr.height / 2, 360, K.ray, 6000);
+  ceShake(CE.root, 12); ceRing(lay, gr.left + gr.width / 2, gr.top + gr.height / 2, 260, K.ring); if (!CE.skip) fanfare(.6);
+  ceA(card, [{ transform: 'translateY(5px)' }, { transform: 'none' }], { duration: 300 });
+  if (o.extra) { const ex = card.querySelector('.ce-extra'); ex.innerHTML = o.extra.map(([a, b]) => `<div class="ce-r"><span>${a}</span><b>${b}</b></div>`).join(''); ceA(ex, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 260, fill: 'backwards' }); }
+  await ceWait(520);
+  if (o.miru) miruSay(o.miru[0], o.miru[1], { force: true, ms: 3400 });
+  await ceWait(400);
+  const bw = card.querySelector('.ce-btns');
+  o.buttons.forEach((b, i) => { const e = document.createElement('button'); e.className = 'mbtn big ' + (i ? 'ce-b2' : 'ce-shn'); if (!i) e.style.background = K.btn; e.innerHTML = b.html; e.onclick = b.run; bw.appendChild(e);
+    ceA(e, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: i * 120, easing: CE.BACK, fill: 'backwards' }); });
+  CE.root.dataset.ready = '1';
+  return card;
+}
+
+// factory reset / cloud sync (2026-12-11 final): the board's rows break apart (reset) or are uploaded into the cloud (sync),
+// the amount slams in and is pumped into the backup drive or the cloud, then the result card ends on the gain and Miru
+function prestigeShow(kind, amount, st) {
+  retMove = null; pres = null; const R = kind === 'reset', sk = R ? 'reset' : 'sync';
+  const before = { lv: S && S.level, wallet: S ? L(S.wallet) : -Infinity, files: P && P.prestige && P.prestige.filesShort };
+  busy = boardBusy = true;
+  prestigeRun(kind, sk, R, amount, st, before).catch(e => { actTrace(kind, 'ceremony-error', String(e && e.message || e).slice(0, 80)); ceClose(); prestigeLand(st); prestigeGo(R); });
+}
+let presHold = null;   // the new run's board waits until the ceremony closes, so it drops in where the player can see it
+function prestigeLand(st, hold) {
+  if (!st) return;
+  applyState(st); wallet.v = wallet.to = wallet.shown = wallet.from = L(st.wallet); wallet.unit = splitL(wallet.v).unit;
+  board.length = 0;
+  if (hold) { presHold = st; return; }
+  presHold = null; reconcile(st); board.forEach((r, i) => { r.y.x = rowY(i) - 260 - i * 40; r.a = 0; });
+  busy = boardBusy = false;
+}
+function prestigeGo(R) {
+  ceClose(); if (presHold) prestigeLand(presHold); sfx.snap(); buzz(8); bkFresh = R; ceT(() => { bkFresh = false; }, 2500);
+  openSheet(R ? 'backup' : 'reset').then(() => { if (!R) { const h = document.querySelector('#sheet-b .h3[data-cloud]'); if (h) h.scrollIntoView({ block: 'start' }); } });
+}
+async function prestigeRun(kind, sk, R, amount, st, before) {
+  const { lay } = ceOpen(.86), k = innerWidth / W, vw = ceVW(), cx = vw / 2, ty = Math.round(Math.max(120, ceVH() * .19));
+  // the rows on screen become pictures above the dim; the board itself empties underneath
+  const shots = board.slice().map(r => { const y = r.y.x, c = snapCard(r, y); c.className = 'ce-row'; Object.assign(c.style, { left: (CX0 - 4) * k + 'px', top: (y - 4) * k + 'px', width: (CW + 8) * k + 'px', height: (CH + 8) * k + 'px' }); lay.appendChild(c); return c; });
+  board.length = 0;
+  const tgt = ceEl(lay, 'ce-tgt', { left: cx - 75 + 'px', top: ty - 50 + 'px', width: '150px', height: '100px' }, R ? '<img src="img/bm/currency-backup.webp" alt="">' : '<i class="ce-cloud"></i><i class="ce-cfill"></i>');
+  const fill = tgt.querySelector('.ce-cfill');
+  ceA(tgt, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 400, easing: CE.BACK, fill: 'backwards' });
+  if (!R) {
+    const up = ceEl(lay, 'ce-up', { top: ty + 56 + 'px' }, '<i></i>'), pct = ceEl(lay, 'ce-upt', { top: ty + 76 + 'px' }, $t('cer_upload', 0));
+    await ceWait(300);
+    const n = shots.length, T = Math.max(600, n * 140 + 420), t0 = performance.now();
+    shots.slice().reverse().forEach((s, i) => { const dy = ty - s.offsetTop - s.offsetHeight / 2;
+      ceA(s, [{ transform: 'none', opacity: 1 }, { transform: `translate(0,${dy}px) scale(.15)`, opacity: 0 }], { duration: 420, delay: i * 140, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
+      ceT(() => { if (!CE.skip) { ceA(tgt, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 160 }); sfx.key?.(); buzz(4); } }, i * 140 + 400); });
+    ceA(up.firstChild, [{ width: '0%' }, { width: '100%' }], { duration: T, easing: 'cubic-bezier(.5,0,.15,1)', fill: 'forwards' });
+    (function f(t) { if (!pct.isConnected) return; const x = CE.skip ? 1 : Math.min(1, (t - t0) / (T * CE.SP)), u = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; pct.textContent = $t('cer_upload', Math.round(u * 100)); if (x < 1) requestAnimationFrame(f); })(t0);
+    await ceWait(T + 100); [up, pct].forEach(x => ceA(x, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }));
+  } else {
+    await ceWait(300);
+    shots.forEach((s, i) => ceT(() => { if (CE.skip) { s.remove(); return; }
+      ceA(s, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(6px) skewX(-8deg)', opacity: 1, offset: .15 }, { transform: 'translateX(-4px)', opacity: 1, offset: .3 }, { transform: `translate(${(Math.random() - .5) * 120}px,${ceVH() * .45}px) rotate(${(Math.random() - .5) * 60}deg)`, opacity: 0 }], { duration: 600, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
+      ceStars(lay, cx, s.offsetTop + s.offsetHeight / 2, 4, 60); ceShake(CE.root, 5); sfx.thud ? sfx.thud(.5) : sfx.land(); buzz(8); }, i * 120));
+    ceT(() => { if (CE.skip) return; ceFlash(); CE.root && ceAn(CE.root, [{ filter: 'none' }, { filter: 'hue-rotate(90deg) contrast(1.4)' }, { filter: 'none' }], { duration: 220 }); }, 700);
+    await ceWait(shots.length * 120 + 500);
+  }
+  shots.forEach(s => s.remove());
+  prestigeLand(st, true);   // the state lands now; the new board drops in when the ceremony closes
+  const L0 = L(amount);
+  await ceSlamPump(lay, sk, { pre: '+', toL: L0, text: fmtL(L0), unit: R ? $t('pr_unit_files') : 'GB', piece: R ? 'img/bm/currency-backup.webp' : 'img/ui/fx/gb-chip.webp', done: $t(R ? 'cer_reset_done' : 'cer_sync_done'),
+    target: { el: tgt, x: cx, y: ty, gulp: w => { if (fill) ceA(fill, [{ opacity: w / 3 }, { opacity: (w + 1) / 3 }], { duration: 380, fill: 'forwards' }); else tgt.style.filter = `drop-shadow(0 0 ${6 + w * 7}px #6cc0ff) drop-shadow(0 0 ${w * 6}px #6cc0ff)`; } } });
   try { await loadPanel(); } catch (_) {}
-  const R = kind === 'reset', pp = P && P.prestige || {}, got = '+' + fmtL(L(amount));
-  const rows = [[$t('pr_run_level'), lv != null ? 'Lv ' + lv : null], [$t(R ? 'pr_got_files' : 'pr_got_gb'), got, 1],
-    [$t(R ? 'pr_total_files' : 'pr_total_gb'), R ? pp.filesShort : pp.gbShort], [$t(R ? 'pr_reset_n' : 'pr_sync_n'), P && $t('pr_nth', R ? P.resets : P.syncs)]].filter(r => r[1] != null);
-  closeAcquisition();
-  const overlay = $('acquisition');
-  overlay.innerHTML = `<div class="aq-card pr-card ${R ? '' : 'sync'}" role="dialog"><strong>${$t(R ? 'pr_title_reset' : 'pr_title_sync')}</strong>
-    <div class="pr-rows">${rows.map(r => `<div class="pr-r ${r[2] ? 'hi' : ''}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
-    <div class="aq-btns"><button class="mbtn big pr-go">${$t(R ? 'pr_go_backup' : 'pr_go_cloud')}</button></div></div>`;
-  overlay.onclick = null;
-  overlay.querySelector('.pr-go').onclick = () => {
-    sfx.snap(); buzz(8); closeAcquisition(); bkFresh = R; setTimeout(() => { bkFresh = false; }, 2500);
-    openSheet(R ? 'backup' : 'reset').then(() => { if (!R) { const h = document.querySelector('#sheet-b .h3[data-cloud]'); if (h) h.scrollIntoView({ block: 'start' }); } });
-  };
-  overlay.classList.add('on'); sfx.badge(); buzz([30, 20, 60]);
-  if (reduce) return;
-  const card = overlay.querySelector('.pr-card');
-  card.style.animation = 'none';
-  card.animate([{ transform: 'translateY(-320px)', opacity: 0 }, { transform: 'translateY(10px)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'ease-in', fill: 'backwards' });
-  setTimeout(() => { if (card.isConnected) { overlay.animate([{ translate: '0 0' }, { translate: '0 9px' }, { translate: '0 -4px' }, { translate: '0 0' }], { duration: 260 }); fanfare(.6); } }, 420);
-  card.querySelectorAll('.pr-r').forEach((r, i) => {
-    r.animate([{ transform: 'translateX(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: 520 + i * 260, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-    setTimeout(() => { if (r.isConnected) { sfx.snap(); buzz(6); } }, 520 + i * 260);
-    if (r.classList.contains('hi')) r.querySelector('b').animate([{ transform: 'scale(1.8)' }, { transform: 'none' }], { duration: 320, delay: 620 + i * 260, fill: 'backwards' });
-  });
-  card.querySelector('.aq-btns').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 520 + rows.length * 260, fill: 'backwards' });
+  const pp = P && P.prestige || {}, lost = [[$t('pr_lost_p'), (before.wallet > -Infinity ? fmtL(before.wallet) : '0') + ' → 0', 1]];
+  if (!R && before.files) lost.push([$t('pr_lost_files'), before.files + ' → 0', 1]);
+  if (before.lv != null) lost.push([$t('pr_lost_lv'), `Lv ${before.lv} → 1`, 1]);
+  const extra = [[$t(R ? 'pr_total_files' : 'pr_total_gb'), (R ? pp.filesShort : pp.gbShort) || '-'], [$t(R ? 'pr_reset_n' : 'pr_sync_n'), P ? $t('pr_nth', R ? P.resets : P.syncs) : '-']];
+  await ceResult(lay, sk, { title: $t(R ? 'pr_title_reset' : 'pr_title_sync'), lost, gainLabel: $t(R ? 'pr_got_files' : 'pr_keep_gb'), gain: '+' + fmtL(L0), extra,
+    miru: [R ? 'b02' : 'b09', R ? 'reset_done' : 'sync_done'], buttons: [{ html: $t(R ? 'pr_go_backup' : 'pr_go_cloud'), run: () => prestigeGo(R) }] });
 }
 function drawPrestige(t) {
   if (!pres) return;
@@ -5694,7 +5919,9 @@ async function submitSheetAction(x) {
   // a visual that fails on an old WebView must not turn a granted action into an error
   if (o.ok) try { afterVisual({ type:act, from, prior, args, reward:o.reward }); } catch (error) { actTrace(act, 'visual-error', String(error && error.message || error).slice(0, 80)); }
 }
-// after an upgrade: which apps went up (icon + Lv a → b) and the deck power rolling up, on a card over the sheet
+// after an upgrade: which apps went up (icon + Lv a → b) and the deck power rolling up, on a card over the sheet.
+// 2026-12-11 final: the deck power box slams in, every row fires a level arrow into it (the box gulps, the power steps up),
+// the power is a shining sticker number and the gain lands as a stamp; Miru says a line. Tap skips, then closes.
 function upgradeSummary(before) {
   const ups = P.apps.filter(a => a.owned && before.lv[a.id] != null && a.level > before.lv[a.id]);
   if (!ups.length) return;
@@ -5704,30 +5931,46 @@ function upgradeSummary(before) {
   document.getElementById('upsum')?.remove();
   const el = document.createElement('div'); el.id = 'upsum'; el.setAttribute('role', 'status');
   el.innerHTML = `<div class="us-card"><h4>${$t('upgrade_summary', ups.length)}</h4><div class="us-list">${shown.map(a => `<div class="us-row">${ico(a.id)}<b>${a.name}</b><span>Lv ${before.lv[a.id]} → <em>${a.level}</em></span></div>`).join('')}${more > 0 ? `<div class="us-more">+${more}</div>` : ''}</div>`
-    + (gain ? `<div class="us-pw"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="us-pw">${before.pws}</b><i>▲ ${gain}</i></div>` : '') + `</div>`;
+    + (gain ? `<div class="us-pw"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><div class="us-stk" id="us-pw"></div></div>` : '') + `</div>`;
   document.body.appendChild(el);
-  // one row at a time (tick, the new level pops), then the deck power drops in with a thud, rolls up and shows its gain
-  const rows = [...el.querySelectorAll('.us-row')], gap = reduce ? 0 : 170, slam = rows.length * gap + (reduce ? 0 : 260);
-  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 260); };
-  el.onclick = close;   // stays until tapped: the player reads it at their own pace
-  if (!reduce) rows.forEach((r, i) => {
-    r.animate([{ opacity: 0, transform: 'translateX(-22px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: gap * i, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
-    r.querySelector('em')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7)', offset: .4 }, { transform: 'scale(1)' }], { duration: 300, delay: gap * i + 120 });
-    setTimeout(() => { if (el.isConnected) { sfx.coin(Math.min(i, 8) / 8); buzz(6); } }, gap * i + 120);
-  });
-  const box = el.querySelector('.us-pw'), num = el.querySelector('#us-pw'), up = box?.querySelector('i');
-  if (box && !reduce) {
-    box.animate([{ opacity: 0, transform: 'translateY(-70px) scale(1.7)' }, { opacity: 1, transform: 'translateY(8px) scale(.92)', offset: .6 }, { transform: 'translateY(-3px) scale(1.03)', offset: .8 }, { opacity: 1, transform: 'none' }],
-      { duration: 420, delay: slam, fill: 'backwards', easing: 'cubic-bezier(.5,0,.75,0)' });
-    up?.animate([{ opacity: 0, transform: 'scale(0)' }, { opacity: 0, transform: 'scale(0)', offset: .55 }, { opacity: 1, transform: 'scale(1.6)', offset: .8 }, { opacity: 1, transform: 'scale(1)' }], { duration: 1500, delay: slam, fill: 'backwards' });
-    setTimeout(() => { if (!el.isConnected) return; sfx.land(); sfx.unit(); buzz([30, 20, 70]);
-      el.querySelector('.us-card').animate([{ transform: 'none' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-2px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 280 });
-      box.animate([{ boxShadow: '0 0 0 0 #ffd451cc', filter: 'brightness(1.8)' }, { boxShadow: '0 0 0 18px #ffd45100', filter: 'none' }], { duration: 520, easing: 'ease-out' }); }, slam + 250);
+  CE.root = el; CE.skip = !!reduce; CE.until = 0;
+  const close = () => { el.classList.add('out'); ceT(() => el.remove(), 260); if (CE.root === el) CE.root = null; };
+  el.onclick = () => { if (el.dataset.ready) return close(); CE.skip = true; el.getAnimations({ subtree: true }).forEach(a => { if (a.effect?.getTiming().iterations !== Infinity) try { a.finish(); } catch (_) {} }); };
+  upgradeSummaryRun(el, before, d, gain).catch(() => {}).finally(() => { el.dataset.ready = '1'; });
+}
+async function upgradeSummaryRun(el, before, d, gain) {
+  const K = CE.SK.up, rows = [...el.querySelectorAll('.us-row')], card = el.querySelector('.us-card');
+  for (const [i, r] of rows.entries()) {
+    ceA(r, [{ opacity: 0, transform: 'translateX(60px)' }, { opacity: 1, transform: 'none' }], { duration: 380, fill: 'backwards' });
+    const em = r.querySelector('em'); if (em) ceA(em, [{ transform: 'scale(2.2)' }, { transform: 'scale(.92)', offset: .5 }, { transform: 'none' }], { duration: 360, delay: 110 });
+    if (!CE.skip) { sfx.coin(Math.min(i, 8) / 8); buzz(6); }
+    await ceWait(170);
   }
-  if (num && d > 0) { const a0 = L(before.pw), t0 = performance.now() + (reduce ? 0 : slam + 300), T = reduce ? 1 : 900;
-    const step = t => { const f = clamp((t - t0) / T, 0, 1), e = 1 - Math.pow(1 - f, 3); num.textContent = f < 1 ? fmtL(a0 + d * e) : P.deckPowerShort; if (f < 1) requestAnimationFrame(step); else if (!reduce) num.animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 300 }); };
-    requestAnimationFrame(step); }
-  if (reduce) { sfx.unit(); buzz([10, 30, 16]); }
+  const box = el.querySelector('.us-pw'), slot = el.querySelector('#us-pw');
+  if (!box || !slot) { sfx.unit(); buzz([10, 30, 16]); return; }
+  await ceWait(150);
+  const img = box.querySelector('img');
+  ceA(box, [{ opacity: 0, transform: 'translateY(-90px) scale(.9,1.2)', easing: CE.IN }, { opacity: 1, transform: 'translateY(6px) scale(1.2,.8)', offset: .62, easing: CE.BACK }, { opacity: 1, transform: 'none' }], { duration: 520, fill: 'backwards' });
+  await ceWait(322); sfx.land(); sfx.unit(); buzz([30, 20, 70]); await ceStop(70); ceShake(card, 10);
+  const sw = slot.clientWidth || 160, pw = ceSticker(slot, before.pws || '', { shine: 1, glint: 1, x: sw / 2, y: 24, size: 34, pal: K.pal, ink: K.ink, w: sw, h: 52 });
+  // each row fires a level arrow into the box; the box gulps and the power steps up
+  const a0 = L(before.pw), br = () => img.getBoundingClientRect();
+  for (const [i, r] of rows.entries()) {
+    if (!CE.skip) { const s = r.querySelector('em').getBoundingClientRect(), b = br(), f = document.createElement('img'); f.src = 'img/bm/badge-upgrade-arrow.webp'; f.className = 'rw-fly';
+      Object.assign(f.style, { left: s.left + 'px', top: s.top - 6 + 'px', width: '22px', height: '22px', filter: `drop-shadow(0 0 6px ${K.glow})` }); document.body.appendChild(f);
+      ceAn(f, [{ transform: 'none', easing: CE.OUT }, { transform: `translate(${(b.left - s.left) * .3 + 30}px,-40px) scale(1.3)`, offset: .4, easing: CE.IN }, { transform: `translate(${b.left + b.width / 2 - s.left - 11}px,${b.top + b.height / 2 - s.top}px) scale(.4,.7)` }], { duration: 380 }).onfinish = () => f.remove(); }
+    await ceWait(360);
+    ceA(img, [{ transform: 'scale(1)' }, { transform: 'scale(1.25,.8)', offset: .3 }, { transform: 'scale(1)' }], { duration: 300 }); img.style.filter = `drop-shadow(0 0 ${4 + i * 3}px ${K.glow})`;
+    pw.txt = fmtL(a0 + d * (i + 1) / rows.length); if (!CE.skip) { sfx.coin((i + 1) / rows.length); buzz(6); }
+    await ceWait(60);
+  }
+  pw.txt = P.deckPowerShort || pw.txt;
+  ceA(slot, [{ transform: 'scale(1.5)' }, { transform: 'scale(.92)', offset: .5 }, { transform: 'none' }], { duration: 380 });
+  if (!CE.skip) { sfx.payoff(6); buzz([30, 20, 80]); fanfare(.5); } await ceStop(60); ceShake(card, 12);
+  if (gain) { const st = ceEl(box, 'us-gain'), stk = ceSticker(st, gain, { x: 50, y: 22, size: 26, pal: CE.SK.gold.pal, ink: '#6a1a00', w: 100, h: 44 });
+    ceA(st, [{ transform: 'rotate(-12deg) scale(3.4)', opacity: 0 }, { transform: 'rotate(-12deg) scale(.88)', opacity: 1, offset: .6 }, { transform: 'rotate(-12deg) scale(1.05)', offset: .82 }, { transform: 'rotate(-12deg)' }], { duration: 340, fill: 'forwards' });
+    await ceWait(220); if (!CE.skip) { sfx.stamp?.(); buzz([20, 20, 40]); } ceShake(card, 8); }
+  if (!before.single) miruSay('b04', 'up_all', { force: true, ms: 2800 });
 }
 async function offerDouble(total) {
   if (chal) return;  // the challenge board is a side run: no ad offers on it
@@ -5996,6 +6239,8 @@ if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S)
     if (k === 'wave') return waveHit(a || 0);
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
     if (k === 'reset' || k === 'sync') return prestigeShow(k, a || '12345', S);
+    if (k === 'ret') return showReturn({ paid: a || '1234567', paidShort: fmtL(L(a || '1234567')), awayMs: 3 * 3600e3, eligibleMs: 3 * 3600e3, state: S }, 3 * 3600e3);
+    if (k === 'reward') return showReward('QA', (a || 'p').split(',').map(x => ({ img: 'img/bm/currency-' + (x === 'gb' ? 'gb' : x === 'data' ? 'data' : 'p') + '.webp', amt: x === 'gb' ? '+120' : x === 'data' ? '+50' : '+1.5K' })));
     if (k === 'feverfx') return feverFx();
     if (k === 'acq') return showAcquisition(ico(a || 'kakao', 0), a || 'kakao', '', true, { head: $t('aq_head_new_tier'), tierCol: hex(colOf({ app: a || 'kakao', kind: 'App' })) });
     if (k === 'chips') { Object.assign(plate, { phase: 'chain', k: a || 1, merge: 0 }); return; }
@@ -6495,7 +6740,31 @@ function retSummary(r) {
   return chips.length ? `<div class="ret-sum">${chips.join('')}</div>` : '';
 }
 const EXP_T = { boost: $t('boost_name'), overclock: $t('overclock_name'), pass: $t('pass'), speed: $t('speed'), fever: $t('fever'), dnd: $t('do_not_disturb') };
+// coming back (2026-12-11 final): after a real break (30 min or more) the clock spins through the time away, the P slams in and
+// is pumped into the wallet, then the usual return card opens with the total as a shining sticker. Short breaks go straight to the card.
 function showReturn(o, awayMs) {
+  const away = awayMs || o.awayMs || o.offlineCapMs || 43200000;
+  if (L(o.paid) > -Infinity && away >= 30 * 60000 && started) return retCeremony(o, away).catch(() => {}).then(() => { ceClose(); showReturnCard(o, awayMs, true); });
+  showReturnCard(o, awayMs);
+}
+async function retCeremony(o, away) {
+  const { lay } = ceOpen(.84), vw = ceVW(), cx = vw / 2, k = innerWidth / W, wy = Math.round(56 * k);
+  const toL = L(o.paid), after = S ? L(S.wallet) : toL, from = after > toL ? Lsub(after, toL) : -Infinity;
+  const pill = ceEl(lay, 'ce-pill', { top: Math.max(4, wy - 18) + 'px' }, `<img src="img/bm/currency-p.webp" alt=""><b>${from > -Infinity ? fmtL(from) : '0'}</b>`), pv = pill.lastChild;
+  ceA(pill, [{ transform: 'translateY(-30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 400, fill: 'backwards' });
+  const cy = Math.round(ceVH() * .44), ck = ceImg(lay, 'img/ui/clock.webp', { left: cx - 40 + 'px', top: cy - 100 + 'px', width: '80px', height: '80px' });
+  ceA(ck, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 350, easing: CE.BACK, fill: 'backwards' });
+  if (!CE.skip) ceAn(ck, [{ transform: 'rotate(0)' }, { transform: 'rotate(1080deg)' }], { duration: 1300, easing: 'cubic-bezier(.4,0,.2,1)', composite: 'add' });
+  const tm = ceEl(lay, 'ce-away', { top: cy - 8 + 'px' }, $t('cer_away', hm(0))), t0 = performance.now();
+  (function f(t) { if (!tm.isConnected) return; const u = CE.skip ? 1 : Math.min(1, (t - t0) / (1200 * CE.SP)); tm.textContent = $t('cer_away', hm(away * (1 - (1 - u) ** 3))); if (u < 1) requestAnimationFrame(f); else { sfx.stamp?.(); } })(t0);
+  if (!CE.skip) { sfx.reel?.(); buzz(6); }
+  await ceWait(1500); [ck, tm].forEach(x => ceA(x, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-30px)' }], { duration: 250, fill: 'forwards' })); await ceWait(200);
+  await ceSlamPump(lay, 'gold', { pre: '+', toL, text: shortOf(o.paid, o.paidShort), unit: 'P', piece: 'img/bm/currency-p.webp', done: $t('cer_ret_done'),
+    target: { el: pill, x: cx, y: wy, gulp: w => { pv.textContent = fmtL(from > -Infinity ? lerpL(from, after, (w + 1) / 3) : toL + Math.log10((w + 1) / 3)); ceA(pv, [{ transform: 'scale(1.6)' }, { transform: 'none' }], { duration: 400 }); } } });
+  if (S) pv.textContent = fmtL(after);
+  await ceWait(150);
+}
+function showReturnCard(o, awayMs, counted) {
   const receivedP = L(o.paid) > -Infinity;
   const retN = +(localStorage.getItem('retN') || 0) + (receivedP ? 1 : 0);
   if (receivedP) localStorage.setItem('retN', retN);
@@ -6509,7 +6778,7 @@ function showReturn(o, awayMs) {
   const adOffer = receivedP && (o.adOfferAvailable ?? !b.passActive);  // the core decides: one ad, this return only
   el.dataset.paid = String(o.paid || '0');
   el.innerHTML = `<div class="card"><div class="top">${IC.clock.replace('<svg ', '<svg class="hd-ic" ')}<div><span class="l">${$t('while_you_were_away')}</span><b>${hm(away)}</b></div></div>
-    <div class="amt"><span class="v t-gold" id="ret-v">+0</span><span class="u">P</span></div>
+    <div class="amt"><div class="ret-stk" id="ret-v"></div></div>
     <div class="tl"><i class="b" style="width:${pct(Math.min(away, base))}"></i>${exMs ? `<i class="e" style="width:${pct(exMs)}"></i>` : ''}${over ? `<i class="o" style="width:${pct(over)}"></i>` : ''}</div>
     <div class="tlk"><span>0</span><span>${$t('cap', hm(cap))}</span></div>
     <dl>${rows.map(([k, sub, v, tag]) => `<dt>${k}${tag}<small>${sub}</small></dt><dd>+${v}</dd>`).join('')}</dl>
@@ -6522,8 +6791,11 @@ function showReturn(o, awayMs) {
   el.classList.add('on'); fitLines(el);
   if (miruHint) $('ret').querySelector('.card')?.insertAdjacentHTML('beforeend', miruHint);
   setTimeout(() => miruSay('i08', away >= 72 * 3600000 ? 'mem_long_away' : 'return', { force: true, ms: 3200 }), 500);
-  const to = L(o.paid), t0 = performance.now(), v = $('ret-v');
-  if (receivedP) (function tick() { const k = Math.min(1, (performance.now() - t0) / 1100), e = 1 - Math.pow(1 - k, 3); v.textContent = '+' + (k < 1 ? fmtL(lerpL(-1, to, e)) : shortOf(o.paid, o.paidShort)); if (k < 1 && el.classList.contains('on')) requestAnimationFrame(tick); })();
+  // the total is a shining sticker number (2026-12-11 final) that rolls up; the main button carries the light sweep
+  const to = L(o.paid), v = $('ret-v'), vw = v.clientWidth || 280, stk = ceSticker(v, '+0 P', { shine: 1, glint: 1, x: vw / 2, y: 33, size: 46, pal: CE.SK.gold.pal, ink: CE.SK.gold.ink, w: vw, h: 66 });
+  CE.skip = !!reduce; if (receivedP) { if (counted) { stk.txt = '+' + shortOf(o.paid, o.paidShort) + ' P'; stk.t0 = performance.now() - 600; } else ceCount(stk, to, 1100, '+', shortOf(o.paid, o.paidShort), ' P'); }
+  if (!reduce) { el.querySelector('.card').animate([{ transform: 'translateY(-90px) scale(.9)', opacity: 0 }, { transform: 'translateY(6px) scale(1.01)', opacity: 1, offset: .6, easing: CE.SEG }, { transform: 'none', opacity: 1 }], { duration: 560, easing: CE.SEG }); }
+  ($('ret-ad') || $('ret-ok'))?.classList.add(reduce ? 'x' : 'ce-shn');
   const close = () => {
     if (!receivedP) localStorage.setItem('offline-zero-explained', '1');
     el.classList.remove('on');
@@ -6861,7 +7133,7 @@ function showBatteryEmpty() {
 
 }
 function uiModalOpen() {
-  return !!document.querySelector('#title-preview:not([hidden]),#cf.on,#signing.on,#appd.on,#ret.on,#bestpop.on,#chres.on,#hud-detail.on,#acquisition.on,#adov.on,#cosget.on,#tryon.on');
+  return !!document.querySelector('#title-preview:not([hidden]),#cf.on,#signing.on,#appd.on,#ret.on,#bestpop.on,#chres.on,#hud-detail.on,#acquisition.on,#adov.on,#cosget.on,#tryon.on,#cer');
 }
 function closeQuickHelp() {
   $('hud-detail').classList.remove('on');
@@ -7349,7 +7621,7 @@ function offerResumeGoal(goal) {
   if (!goal || !S || chal || S.swipes === retGoalAt) return;
   clearTimeout(retGoalT);
   if (retGoalHeld !== goal) retGoalUntil = Date.now() + 60000;
-  if (!started || onbLocked() || $('ret').classList.contains('on') || !vnIdle() || guideCovered()) {   // wait for the screen to be free
+  if (!started || onbLocked() || $('ret').classList.contains('on') || document.getElementById('cer') || !vnIdle() || guideCovered()) {   // wait for the screen to be free
     retGoalHeld = goal;
     if (Date.now() < retGoalUntil) retGoalT = setTimeout(() => offerResumeGoal(goal), 1500); else retGoalHeld = null;
     return;
@@ -8394,7 +8666,7 @@ function showReward(title, items, paidProduct = null) {
   const overlay = $('acquisition'), deco = ['currency-p', 'currency-data', 'currency-battery', 'currency-gb', 'currency-backup'];
   overlay.innerHTML = `<div class="aq-card rw-card" role="dialog"><div class="rw-head"><i class="rw-glow"></i>${deco.map((d, i) => `<img class="rw-d rw-d${i}" src="img/bm/${d}.webp" alt="">`).join('')}<img class="rw-gem" src="img/ui/piece.webp" alt=""><img class="rw-box" src="img/ui/gift.webp" alt=""></div>
     <em class="aq-h">${$t('gain_got')}</em><strong>${title}</strong>
-    <div class="rw-grid ${items.length === 1 ? 'one' : ''}">${items.map(it => `<div class="rw-it"><img src="${it.img}" alt=""><b>${it.amt}</b>${it.label ? `<span>${it.label}</span>` : ''}</div>`).join('')}</div>
+    <div class="rw-grid ${items.length === 1 ? 'one' : ''}">${items.map(it => `<div class="rw-it"><img src="${it.img}" alt=""><b class="rw-stk"></b>${it.label ? `<span>${it.label}</span>` : ''}</div>`).join('')}</div>
     <div class="aq-btns"><button class="mbtn gold big" data-aq-ok>${$t('ok')}</button></div></div>`;
   // ③B (2026-12-11): a gift box shakes twice in the middle and pops; the gains jump out of it into their tiles and count up
   // from zero; the box settles on the card. On OK the gains fly to the wallet at the top before the card closes.
@@ -8415,6 +8687,10 @@ function showReward(title, items, paidProduct = null) {
   };
   overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-aq-ok]')) leave(); };
   overlay.classList.add('on');
+  // amounts are glossy gold stickers (the ceremony kit); the roll below writes into the sticker text
+  const one = items.length === 1, stks = [...card.querySelectorAll('.rw-stk')].map((b, i) => { const w = Math.max(60, b.clientWidth || 90), hh = one ? 44 : 34;
+    const S = ceSticker(b, String(items[i].amt), { x: w / 2, y: hh / 2, w, h: hh, size: one ? 34 : 24, pal: CE.SK.gold.pal, ink: CE.SK.gold.ink, shine: true, glint: one }); S.t0 = performance.now() - 9e3; return S; });
+  if (!reduce) card.querySelector('[data-aq-ok]').classList.add('ce-shn');
   if (!reduce) {
     const box = document.createElement('img'); box.src = 'img/ui/gift.webp'; box.alt = ''; box.className = 'rw-open'; overlay.appendChild(box);
     const OPEN = 1180;
@@ -8432,17 +8708,17 @@ function showReward(title, items, paidProduct = null) {
       overlay.animate([{ translate: '0 0' }, { translate: '8px -4px' }, { translate: '-8px 4px' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 260 });
       fanfare(.8); sfx.badge(); buzz([18, 25, 48]);
       card.querySelectorAll('.rw-it').forEach((x, i) => {
-        const im = x.querySelector('img'), num = x.querySelector('b'), r = im.getBoundingClientRect();
+        const im = x.querySelector('img'), num = x.querySelector('b'), S = stks[i], r = im.getBoundingClientRect();
         const dx = b.left + b.width / 2 - r.left - r.width / 2, dy = b.top + b.height / 2 - r.top - r.height / 2;
         x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 120 + i * 160, fill: 'backwards' });
         im.animate([{ transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }, { transform: `translate(${dx / 2}px,${dy / 2 - 60}px) scale(1.2)`, opacity: 1, offset: .45 }, { transform: 'none', opacity: 1 }],
           { duration: 520, delay: 120 + i * 160, easing: 'ease-out', fill: 'backwards' });
         // count up from zero when the amount is a plain number with an optional sign and unit ("+50", "×3", "+1.2K")
-        const m = /^([^\d]*)([\d.,]+)(.*)$/.exec(num.textContent), v = m && parseFloat(m[2].replace(/,/g, ''));
+        const m = /^([^\d]*)([\d.,]+)(.*)$/.exec(S.txt), v = m && parseFloat(m[2].replace(/,/g, ''));
         if (m && isFinite(v) && v > 0) {
-          const dec = (m[2].split('.')[1] || '').length, t0 = performance.now() + 520 + i * 160, full = num.textContent;
-          num.textContent = m[1] + (0).toFixed(dec) + m[3];
-          (function roll(t) { if (!num.isConnected) return; const u = clamp((t - t0) / 700, 0, 1); num.textContent = u >= 1 ? full : m[1] + (v * (1 - (1 - u) ** 3)).toFixed(dec) + m[3]; if (u < 1) requestAnimationFrame(roll); })(performance.now());
+          const dec = (m[2].split('.')[1] || '').length, t0 = performance.now() + 520 + i * 160, full = S.txt;
+          S.txt = m[1] + (0).toFixed(dec) + m[3];
+          (function roll(t) { if (!S.el.isConnected) return; const u = clamp((t - t0) / 700, 0, 1), e = u >= 1 ? 1 : 1 - Math.pow(2, -10 * u); S.txt = u >= 1 ? full : m[1] + (v * e).toFixed(dec) + m[3]; if (u < 1) requestAnimationFrame(roll); else { S.t0 = performance.now() - 600; sfx.coin(.7); } })(performance.now());
         }
         num.animate([{ transform: 'none' }, { transform: 'scale(1.35)', offset: .85 }, { transform: 'none' }], { duration: 800, delay: 520 + i * 160 });
       });

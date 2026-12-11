@@ -1667,5 +1667,18 @@
  "pr_nth": "#{0}",
  "pr_go_backup": "Go to backup shop",
  "pr_go_cloud": "Go to cloud shop",
- "lang_line_chars": "32"
+ "lang_line_chars": "32",
+ "cer_sync_done": "SYNCED!",
+ "cer_reset_done": "RESET DONE!",
+ "cer_ret_done": "COLLECTED!",
+ "cer_upload": "Uploading {0}%",
+ "cer_away": "for {0}",
+ "pr_unit_files": "backup files",
+ "pr_lost_p": "P",
+ "pr_lost_lv": "Level",
+ "pr_lost_files": "Backup files",
+ "pr_keep_gb": "GB kept",
+ "miru_reset_done": "Backup done! Let's run faster this time!|Files saved—off we go again!",
+ "miru_sync_done": "All uploaded! Let's start light!|Safe up in the cloud!",
+ "miru_up_all": "Your deck got way stronger!|All leveled up in one go!"
 }

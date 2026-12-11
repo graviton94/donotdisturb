@@ -1588,6 +1588,26 @@
 "7559bd9b8d",
 "96fb828314"
 ],
+"ui:cer_away": [
+"9d0559c85f",
+"21110943f6"
+],
+"ui:cer_reset_done": [
+"e935d33b9f",
+"fc41ec1bd6"
+],
+"ui:cer_ret_done": [
+"a4d55a8d33",
+"1a7fb0f522"
+],
+"ui:cer_sync_done": [
+"7c3945877a",
+"84168c84ae"
+],
+"ui:cer_upload": [
+"3e2dd9cc44",
+"b3cba0ce58"
+],
 "ui:chain": [
 "acca9bb822",
 "c817e9de49"
@@ -3932,6 +3952,10 @@
 "3fb219387b",
 "8b62ff9678"
 ],
+"ui:miru_reset_done": [
+"da2e89a206",
+"96faa6bc4e"
+],
 "ui:miru_reset_intro": [
 "9923841d76",
 "28b2765ace"
@@ -3967,6 +3991,10 @@
 "ui:miru_spam_ring": [
 "c4fe7932fc",
 "6f132b9ea5"
+],
+"ui:miru_sync_done": [
+"d7e79d5f4b",
+"be6f85b05f"
 ],
 "ui:miru_time_evening": [
 "866b9a4f60",
@@ -4139,6 +4167,10 @@
 "ui:miru_unlock_upgrade": [
 "1ac1432850",
 "047f59f01f"
+],
+"ui:miru_up_all": [
+"3ed785443d",
+"7c43baeb32"
 ],
 "ui:miss": [
 "835365442b",
@@ -4652,6 +4684,22 @@
 "8d55c42cdb",
 "ddc135c985"
 ],
+"ui:pr_keep_gb": [
+"54a237eee1",
+"b4a441aa73"
+],
+"ui:pr_lost_files": [
+"46d6a57c8a",
+"50d1a332ab"
+],
+"ui:pr_lost_lv": [
+"f63d9b7865",
+"dcc324a8c3"
+],
+"ui:pr_lost_p": [
+"8298e19f24",
+"8298e19f24"
+],
 "ui:pr_nth": [
 "3a53ff73c4",
 "c19684ec6f"
@@ -4683,6 +4731,10 @@
 "ui:pr_total_gb": [
 "ace9a5f593",
 "9ef6f43d99"
+],
+"ui:pr_unit_files": [
+"46d6a57c8a",
+"1c5f93f638"
 ],
 "ui:premium": [
 "297613bcac",

@@ -35,6 +35,8 @@ require('fs').mkdirSync(out, { recursive: true });
     const resp = p.waitForResponse(r => /\/api\/reset\b/.test(r.url()));
     await p.click('#sheet-b [data-act="reset"]'); await p.waitForTimeout(300); await p.click('#sheet-b [data-act="reset"]');
     const ro = await (await resp).json();
+    // the reset ceremony (2026-12-11) ends on a result card; its button opens the backup shop
+    await p.click('#cer .ce-btns button', { timeout: 15000 }).catch(() => {});
     await p.waitForSelector('#sheet-b [data-sp-offer]', { timeout: 9000 }).catch(() => {});
     await p.waitForTimeout(600);
     const card = await text('#sheet-b [data-sp-offer]'), mid = await wallet();
