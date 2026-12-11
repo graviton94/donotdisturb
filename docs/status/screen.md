@@ -1,5 +1,14 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 2026-12-11 — 언어 팩 막기 (새 언어 추가를 쉽게)
+- i18n/check.py: 빌드와 명령줄이 같은 검사를 씀. 한국어가 원본, 나머지 언어는 똑같이 검사(키·{n}·한글 섞임·콘텐츠 파일·코어 문구).
+- i18n/core_catalog.py → core-catalog.json: 코어가 화면에 보내는 한글 라벨 전부(51개 id + 24개 문구 + 앱 이름)를 dev 서버로 뽑아 둠. 코어 소스가 바뀌면 빌드가 다시 뽑으라고 멈춤. 오늘 영어에서 한글로 샌 5개가 이것으로 잡힘.
+- lock.json(옛 번역 막기): 한국어만 바뀌고 번역이 그대로면 빌드가 멈춤. 둘 다 바꾸면 자동 갱신. 그대로 둬도 되면 check.py ok.
+- check.py new <lang> <이름>: 영어를 복사해 새 언어 시작. 일본어로 시험: 설정 목록에 뜨고 화면 오류 없음(시험 후 지움).
+- 화면: 빈 키는 영어 → 한국어 순으로 대체. 앱 대사·효과 문구·타이틀 로고를 언어별로(없으면 영어). 대화 한 줄 글자 수는 lang_line_chars 키로.
+- 시너지 색: 언어 파일의 syn_colors를 없애고 i18n/syn-colors.json(한국어 라벨 기준)에서 빌드가 언어별로 만듦. 영어 지역 이름(Asian, SE Asia, Western, Lifestyle, Finance, Games)이 옛 표와 달라 색이 무작위로 나오던 것도 바로잡힘.
+- 이 페이지 밖(안드로이드 strings.xml, 스토어 등록정보)은 아직 따로임.
+
 ## 2026-12-11 — 영어 점검 · 안 쓰는 그림 정리 · 테스트 서버 새 엔진 · 테스트 APK
 - 영어: 백업 상점 Fever·SpamFilter·EnergyCap, 클라우드 QuietHours·Recharge 이름이 한글로 나와 core-en.json에 추가. Battery·DeepOverload 영어 설명이 옛날 내용이라 고침. 패스 시트 긴 각주는 잘리지 않고 줄바꿈(foot: 70자 넘으면 wrap). 메뉴 타일 "Achievements · Titles" → "Achievements".
 - 남은 영어 잘림: 도전 앱 이름·도감 "Voice Recor…"(작은 칸의 말줄임, 한글도 같음) — 그대로.

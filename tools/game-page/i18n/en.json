@@ -810,7 +810,6 @@
  "next_charge_in": "Next charge in",
  "power_bank_use": "Power bank +15 · {0} left",
  "fever_banner": "Infinite energy for {0}s",
- "syn_colors": "아시아권=#FF5A4A|동남아권=#12A1A1|서양권=#3A7BFF|글로벌=#5B5BF0|소통=#22A86B|업무=#5C6B80|생활=#FF9F1C|미디어=#E0408C|금융=#E8A400|Asia=#FF5A4A|Southeast Asia=#12A1A1|West=#3A7BFF|Global=#5B5BF0|Social=#22A86B|Work=#5C6B80|Daily=#FF9F1C|Media=#E0408C|Money=#E8A400|게임=#FF8A1F|Game=#FF8A1F",
  "deck_power": "Deck power",
  "deck_drag_once": "Drag to change your deck",
  "cb19_reveal_days": "Reveals in {0}d",
@@ -1667,5 +1666,6 @@
  "pr_sync_n": "Syncs",
  "pr_nth": "#{0}",
  "pr_go_backup": "Go to backup shop",
- "pr_go_cloud": "Go to cloud shop"
+ "pr_go_cloud": "Go to cloud shop",
+ "lang_line_chars": "32"
 }

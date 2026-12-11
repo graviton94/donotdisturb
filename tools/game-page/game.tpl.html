@@ -1337,13 +1337,14 @@ window.I18N = (() => {
   const pick = c => { c = (c || '').toLowerCase(); return LANGS.find(l => c === l || c.startsWith(l + '-')) || null; };
   const lang = pick(q) || pick(pref) || pick(dev) || 'en';
   document.documentElement.lang = lang;
-  const M = LOC[lang], K = LOC.ko, missing = new Set();
+  // a hole falls back to English, then Korean (the build refuses holes; this is only a safety net)
+  const M = LOC[lang], FB = [LOC.en, LOC.ko].filter(Boolean), missing = new Set();
   window.$t = (key, ...args) => {
-    let s = M[key]; if (s == null) { missing.add(key); s = K[key] ?? key; }
+    let s = M[key]; if (s == null) { missing.add(key); s = FB.map(t => t[key]).find(x => x != null) ?? key; }
     return args.length ? s.replace(/\{(\d)\}/g, (m, i) => args[i] ?? '') : s;
   };
   const C = CORE[lang] || null, TOK = /[+\-−×÷₩$~]?[0-9A-Za-z][0-9A-Za-z.,:%/'’]*(?: [0-9A-Za-z][0-9A-Za-z.,:%/'’]*)*%?/g;
-  const coreText = s => { if (!C || typeof s !== 'string' || !/[\uAC00-\uD7A3]/.test(s)) return s; const args = []; const k = s.trim().replace(TOK, m => { args.push(m); return '#'; }); const v = C.text[k]; if (v == null) { missing.add('core:' + k); return s; } let i = 0; return v.replace(/#/g, () => args[i++] ?? ''); };
+  const coreText = s => { if (!C || typeof s !== 'string' || !/[\uAC00-\uD7A3]/.test(s)) return s; const args = []; const k = s.trim().replace(TOK, m => { args.push(m); return '#'; }); const v = C.text[k] ?? (lang !== 'en' && CORE.en ? CORE.en.text[k] : null); if (v == null) { missing.add('core:' + k); return s; } let i = 0; return v.replace(/#/g, () => args[i++] ?? ''); };
   const CTX = { backupShop: 'backup', cloudShop: 'cloud', ads: 'ad', items: 'item', achievements: 'ach', premium: 'app', apps: 'app', deckApps: 'app', rows: 'app', deck: 'app' };
   function localizeCore(o, ctx) {
     if (!C) return o;
@@ -1351,7 +1352,7 @@ window.I18N = (() => {
     if (!o || typeof o !== 'object') return o;
     const id = o.app || o.id;
     if (typeof o.name === 'string' && id && C.apps[id]) o.name = C.apps[id];
-    for (const f of ['label', 'title']) if (typeof o[f] === 'string') o[f] = (ctx && id && C.byId[ctx + '.' + id]) || coreText(o[f]);
+    for (const f of ['label', 'title']) if (typeof o[f] === 'string') o[f] = (ctx && id && (C.byId[ctx + '.' + id] || lang !== 'en' && CORE.en?.byId[ctx + '.' + id])) || coreText(o[f]);
     for (const f of ['region', 'cat']) if (typeof o[f] === 'string') o[f] = coreText(o[f]);
     for (const k in o) if (o[k] && typeof o[k] === 'object') localizeCore(o[k], CTX[k] || ctx);
     return o;
@@ -1433,7 +1434,7 @@ if (document.fonts) { document.fonts.load('40px "Black Han Sans"'); document.fon
 const PREF = (() => { try { return JSON.parse(localStorage.getItem('prefs') || '{}'); } catch (e) { return {}; } })();
 let music = PREF.music !== false, mvol = PREF.mvol != null ? PREF.mvol : .7, sound = PREF.sound !== false, reduce = !!PREF.reduce || matchMedia('(prefers-reduced-motion: reduce)').matches && PREF.reduce !== false, day = true, vol = PREF.vol != null ? PREF.vol : 1, vibOn = PREF.vib !== false;
 const savePrefs = () => { try { localStorage.setItem('prefs', JSON.stringify({ sound, vol, vib: vibOn, reduce, music, mvol, lang: PREF.lang || null })); } catch (e) {} };
-const TEXTS = I18N.lang === 'ko' ? __TEXTS__ : __TEXTS_EN__;  // app id → [effect line, [messages]] (docs/content/app-texts.json, l10n/en.json)
+const TEXTS_L10N = __TEXTS_L10N__, TEXTS = I18N.lang === 'ko' ? __TEXTS__ : TEXTS_L10N[I18N.lang] || TEXTS_L10N.en;  // app id → [effect line, [messages]] (docs/content/app-texts.json, l10n/<lang>.json)
 let seed = 11;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -4867,7 +4868,7 @@ function renderBook(b) {
 const tierCls = t => 't' + Math.max(1, Math.min(11, t));
 const tierCap = t => `<span class="trc ${tierCls(t)} ${t >= 9 && t <= 10 ? 'shine' : ''}">T${t}</span>`;
 // synergy colours: one per region/category, no icons; the same colour on shop caps, deck slots and chips
-const SYN_COL = Object.fromEntries($t('syn_colors').split('|').map(x => x.split('=')));  // label=colour pairs live in i18n (labels are words)
+const SYN_COL = __SYN_COLORS__;  // label → colour for every language (built from i18n/syn-colors.json + core-<lang>.json)
 const synCol = label => SYN_COL[label] || ['#FF5A4A', '#12A1A1', '#3A7BFF', '#5B5BF0', '#22A86B', '#5C6B80', '#FF9F1C', '#E0408C', '#E8A400'][[...String(label)].reduce((h, ch) => h * 31 + ch.charCodeAt(0) >>> 0, 7) % 9];
 const synCaps = a => (a.region && a.region !== $t('built_in') ? `<span class="scap" style="background:${synCol(a.region)}">${a.region}</span>` : '') + `<span class="scap" style="background:${synCol(a.cat)}">${a.cat}</span>`;
 // what a reset / sync wipes and what survives, as icon tiles: wiped ones grey with a red cross, kept ones bright with a green check
@@ -6089,7 +6090,7 @@ function bootProgress() {
 function preloadImg(src) { return new Promise(resolve => { const image = new Image(); image.onload = image.onerror = resolve; image.src = src; }); }
 const LOCK_WIFI = 'M3 9a15 15 0 0118 0M6 13a10 10 0 0112 0m-9 4a5 5 0 016 0m-3 3h.01';
 const LOCK_BATTERY = 'M3 7h16v10H3zM21 10v4M6 10h8v4H6z';
-const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.webp`;
+const LOGO_LANGS = __LOGO_LANGS__, lockLogoUrl = () => `img/title/logo-${LOGO_LANGS.includes(I18N.lang) ? I18N.lang : 'en'}.webp`;
 const DEFAULT_TITLE_MIRU = 'img/ui/title-loop/l1.webp';
 // Title loop: Miru on her phone while alerts pile up behind her, faster and faster (the stack squeezes, the badge
 // climbs to 99+, the pile starts to shake) -> POP: the pile and the corner props blow apart, she startles, the sign
@@ -7551,7 +7552,7 @@ function miruMove(state, side = miruSide) {
 }
 // a long line becomes pages of about one line each, cut at sentence ends
 function miruPages(text) {
-  const max = I18N.lang === 'ko' ? 17 : 32, pages = []; let cur = '';
+  const max = +$t('lang_line_chars') || 32, pages = []; let cur = '';   // characters per dialogue line: set per language
   const parts = [];   // sentences; one longer than a line breaks at a word boundary
   for (const s0 of text.match(/[^.!?…~]+[.!?…~]*\s*/g) || [text]) { const s = s0.trim(); if (!s) continue;
     if (s.length <= max) { parts.push(s); continue; }

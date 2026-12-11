@@ -19,25 +19,30 @@ for k, v in effects.items():  # 3-line grammar: when / then / note, each one lin
     assert v.get("when") and v.get("then") and set(v) <= {"when", "then", "note"}, k
     assert all(len(x) <= 20 and "\n" not in x for x in v.values()), f"effect line too long: {k}"
 texts = {k: [[effects[k]["when"], effects[k]["then"], effects[k].get("note", "")], v[4]] for k, v in json.loads((ROOT / "docs/content/app-texts.json").read_text()).items()}
-en = json.loads((ROOT / "docs/content/l10n/en.json").read_text())
-eff_en = {k: v for k, v in json.loads((ROOT / "docs/content/app-effects.en.json").read_text()).items() if not k.startswith("_")}
-texts_en = {k: [[eff_en[k]["when"], eff_en[k]["then"], eff_en[k].get("note", "")], en["lines"][k]] for k in texts}
 
 # ---- i18n: every on-screen string is a key; each language is one file. The build refuses to ship a hole.
 check_miru_copy()
-I18N_DIR = ROOT / "tools/game-page/i18n"
-locs = {f.stem: json.loads(f.read_text()) for f in sorted(I18N_DIR.glob("*.json")) if re.fullmatch(r"[a-z]{2}(-[A-Za-z]{2,4})?", f.stem)}
-core = {f.stem[5:]: json.loads(f.read_text()) for f in sorted(I18N_DIR.glob("core-*.json"))}
-HAN = re.compile(r"[\uAC00-\uD7A3\u3131-\u318E]")
-problems = []
-base = locs["ko"]
-for lang, tbl in locs.items():
-    for k in base.keys() - tbl.keys(): problems.append(f"{lang}: missing key {k!r} (ko: {base[k]!r})")
-    for k in tbl.keys() - base.keys(): problems.append(f"{lang}: extra key {k!r}")
-    for k in base.keys() & tbl.keys():
-        if set(re.findall(r"\{\d\}", base[k])) != set(re.findall(r"\{\d\}", tbl[k])): problems.append(f"{lang}: placeholders differ in {k!r}")
-for k in set(re.findall(r"\$t\('([^']+)'", page)) - base.keys(): problems.append(f"code uses unknown key {k!r}")
-for k in set(re.findall(r'data-i18n(?:-aria)?="([^"]+)"', page)) - base.keys(): problems.append(f"html uses unknown key {k!r}")
+sys.path.insert(0, str(ROOT / "tools/game-page/i18n"))
+import check as i18n_check   # i18n/check.py: every language covers ko.json, the core's labels, content lines; stale guard
+locs, core = i18n_check.load()
+HAN = i18n_check.HAN
+problems, i18n_notes = i18n_check.check(locs, core, page)
+# content per language (app lines, unique-effect lines); Korean is TEXTS, the rest come from docs/content/l10n/<lang>.json
+# synergy colours: one table keyed by the Korean label (+ English ids), and each language's translated label added here
+syn_src = json.loads((ROOT / "tools/game-page/i18n/syn-colors.json").read_text())
+syn_colors = {**syn_src["_ids"], **{k: v for k, v in syn_src.items() if not k.startswith("_")}}
+for lang, c in core.items():
+    for k, v in syn_src.items():
+        if not k.startswith("_") and c.get("text", {}).get(k): syn_colors.setdefault(c["text"][k], v)
+texts_l10n = {}
+for lang in locs:
+    if lang == "ko": continue
+    lf, ef = i18n_check.content_files(lang)
+    if not (lf.exists() and ef.exists()): continue   # check() already reported it
+    lines, eff = json.loads(lf.read_text())["lines"], {k: v for k, v in json.loads(ef.read_text()).items() if not k.startswith("_")}
+    for k in texts:
+        if k not in eff or k not in lines: problems.append(f"{lang}: app {k!r} missing in {ef.name if k not in eff else lf.name}")
+    texts_l10n[lang] = {k: [[eff[k]["when"], eff[k]["then"], eff[k].get("note", "")], lines[k]] for k in texts if k in eff and k in lines}
 for n, line in enumerate(page.splitlines(), 1):  # display text must come from the language files, not the code (comments are fine)
     code_part = re.split(r"(?<![:'\"])//\s|/\*", line)[0] if "<script" not in line else line
     if HAN.search(code_part) and not re.match(r"\s*(\*|<!--)", line): problems.append(f"game.tpl.html:{n}: Korean text in code — move it to i18n/ko.json")
@@ -71,7 +76,7 @@ for mark, file_name in (("__LOADING_COPY__", "loading-tips.json"), ("__TITLE_NOT
     page = page.replace(mark, json.dumps(json.loads((COPY_DIR / file_name).read_text()), ensure_ascii=False))
 page = page.replace("__TITLE_SKINS__", json.dumps(title_skins))
 page = page.replace("__MUSIC__", json.dumps(json.load(open(pathlib.Path(__file__).parent / "music.json", encoding="utf-8")), ensure_ascii=False))  # background music score
-page = page.replace("__I18N__", json.dumps(locs, ensure_ascii=False)).replace("__I18N_CORE__", json.dumps(core, ensure_ascii=False)).replace("__TEXTS_EN__", json.dumps(texts_en, ensure_ascii=False))
+page = page.replace("__I18N__", json.dumps(locs, ensure_ascii=False)).replace("__I18N_CORE__", json.dumps(core, ensure_ascii=False)).replace("__TEXTS_L10N__", json.dumps(texts_l10n, ensure_ascii=False)).replace("__SYN_COLORS__", json.dumps(syn_colors, ensure_ascii=False)).replace("__LOGO_LANGS__", json.dumps(sorted(l for l in locs if (ROOT / "docs/design/title" / f"logo-{l}.webp").exists())))
 page = page.replace("__COLORS__", json.dumps(colors)).replace("__TEXTS__", json.dumps(texts, ensure_ascii=False)).replace("__HANDSET__", repr((FX / "handset.b64").read_text().strip())).replace("__PHONE__", (FX / "phone-sfx.json").read_text())
 assert "__" not in re.sub(r"__(proto|dirname)__", "", page.split("<script>")[1])[:0] + "", "placeholder left"
 if OUT.exists(): shutil.rmtree(OUT)
@@ -86,7 +91,7 @@ shutil.copytree(ROOT / "docs/design/bm-screens/img", OUT / "img/bm")
 shutil.copytree(ROOT / "tools/game-page/ui", OUT / "img/ui")
 for name in ("title", "title-bg", "title-outfit"):
     (OUT / "img" / name).mkdir()
-for art in sorted(TITLE_DIR.glob("bubble-*.webp")) + [TITLE_DIR / f"logo-{lang}.webp" for lang in ("ko", "en")]:
+for art in sorted(TITLE_DIR.glob("bubble-*.webp")) + [TITLE_DIR / f"logo-{lang}.webp" for lang in locs if (TITLE_DIR / f"logo-{lang}.webp").exists()]:
     shutil.copy(art, OUT / "img/title")
 for background in title_fx:
     for name in (background, background + "_thumb"):

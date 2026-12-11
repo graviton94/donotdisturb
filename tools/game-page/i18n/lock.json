@@ -1,0 +1,7380 @@
+{
+"en": {
+"app:agoda": [
+"84d175fbbb",
+"4980e961b0"
+],
+"app:ai": [
+"87a3231fcf",
+"de37b16a89"
+],
+"app:airbnb": [
+"7c03809d32",
+"7b4db86660"
+],
+"app:alarm": [
+"75a97f95a8",
+"f0be21820a"
+],
+"app:beat": [
+"0468a75a33",
+"82c570fa0f"
+],
+"app:bigo": [
+"c4d319044b",
+"3f881f0466"
+],
+"app:calc": [
+"74dc516b88",
+"57f0d762e8"
+],
+"app:camera": [
+"19e531e5eb",
+"c2d911fc73"
+],
+"app:career": [
+"e398c27ae7",
+"6c1aa2912c"
+],
+"app:chat": [
+"a2b323cc67",
+"ba8e36ae6b"
+],
+"app:contacts": [
+"3c1a6c1572",
+"eb75561cf4"
+],
+"app:ctaxi": [
+"52ba2d9958",
+"42748c0146"
+],
+"app:dance": [
+"e458fda928",
+"1c8b88c3c9"
+],
+"app:duo": [
+"8c30d0868a",
+"c09b7d2f8b"
+],
+"app:edit": [
+"49d62677e4",
+"abee25d9e8"
+],
+"app:feed": [
+"64a5ac3e14",
+"962b27623c"
+],
+"app:flash": [
+"e816c77ccb",
+"96848d9460"
+],
+"app:food": [
+"d71476db0f",
+"75ad48d2cc"
+],
+"app:gallery": [
+"71b5335282",
+"4f1e30f97b"
+],
+"app:game_arena": [
+"a87b50b6a5",
+"723afe3bbc"
+],
+"app:game_blocks": [
+"12a6905c3d",
+"6f1688130e"
+],
+"app:game_dash": [
+"bad3f5f2aa",
+"098e457ee4"
+],
+"app:game_jelly": [
+"5d6556e27d",
+"44cb09e177"
+],
+"app:game_kingdom": [
+"e4a29d2364",
+"e415aadf25"
+],
+"app:game_match": [
+"927fc65b68",
+"e769bb771c"
+],
+"app:game_monster": [
+"a442fcd14c",
+"9ef61b7757"
+],
+"app:game_royale": [
+"c750bcf806",
+"70237c1d49"
+],
+"app:glints": [
+"bca043fce3",
+"26ecf9d2ea"
+],
+"app:grab": [
+"dc6c1269c6",
+"63e99c83bf"
+],
+"app:green": [
+"f6283b5877",
+"050acd6598"
+],
+"app:jobs": [
+"1413bce371",
+"8995672cbc"
+],
+"app:joox": [
+"013ffc89af",
+"81fb86329d"
+],
+"app:lazada": [
+"d871977891",
+"1914c461fa"
+],
+"app:line": [
+"ea52a0d660",
+"ad92a5e27d"
+],
+"app:mail": [
+"08db5495bc",
+"ff1d6cc3c6"
+],
+"app:mall": [
+"608f45d33b",
+"0f448142d4"
+],
+"app:maps": [
+"9e5f0a929e",
+"f54a8a1a31"
+],
+"app:match": [
+"7072790398",
+"1504d89b21"
+],
+"app:meet": [
+"3dbab50210",
+"d7b40263a5"
+],
+"app:mega": [
+"c26a3cebb4",
+"94cf57cccb"
+],
+"app:memo": [
+"a6c5f95a24",
+"66208b5476"
+],
+"app:michat": [
+"8c541bdd1f",
+"14d36cbf3f"
+],
+"app:momo": [
+"ef9b8965b2",
+"466e9028e3"
+],
+"app:music": [
+"05d31a4294",
+"0e515834ec"
+],
+"app:ott": [
+"3102850044",
+"5c17bf8443"
+],
+"app:papago": [
+"88d0774b15",
+"f087a46f6b"
+],
+"app:pay": [
+"df6a7e17d4",
+"015d6c36af"
+],
+"app:paypal": [
+"8f847e1afa",
+"dc19782657"
+],
+"app:phone": [
+"fab4f0e4b8",
+"36e2045833"
+],
+"app:photo": [
+"4d4b5defa2",
+"19c14c024c"
+],
+"app:pin": [
+"126f8c455c",
+"33407e05b4"
+],
+"app:portal": [
+"bb0d9db9f5",
+"63dac593a1"
+],
+"app:recorder": [
+"343da54122",
+"80608aae52"
+],
+"app:reddit": [
+"d23f509f4a",
+"f5f5939936"
+],
+"app:ride": [
+"91edfa9079",
+"14434e7d3e"
+],
+"app:robin": [
+"e69bdcda39",
+"abf9ce71af"
+],
+"app:search": [
+"18465450e9",
+"6a6e073104"
+],
+"app:secret": [
+"7017aa7ae2",
+"71e5715b4e"
+],
+"app:settings": [
+"bf2487912a",
+"1dfb67011c"
+],
+"app:shopee": [
+"d6b9befcde",
+"1184462a93"
+],
+"app:sms": [
+"b565813613",
+"f9ccf87e87"
+],
+"app:store": [
+"26b92cb465",
+"c3e43402d3"
+],
+"app:superapp": [
+"cd08340f5e",
+"e27abe377d"
+],
+"app:travel": [
+"5475f64ccb",
+"e28147e2d0"
+],
+"app:tube": [
+"3752847091",
+"1a739aa44e"
+],
+"app:weather": [
+"8582ce776a",
+"b0ba4d9d87"
+],
+"app:why": [
+"c8de14261d",
+"a152659f41"
+],
+"app:zalo": [
+"c07438ae1d",
+"bf44a229b8"
+],
+"core:ach.Chain10": [
+"64cb4e6e54",
+"70f5a736cf"
+],
+"core:ach.Crash100": [
+"6a1c1b616b",
+"94ed99108b"
+],
+"core:ach.FirstReset": [
+"09d953b626",
+"2d5f45798d"
+],
+"core:ach.FirstSync": [
+"1e4015369d",
+"25685f424b"
+],
+"core:ach.LastApp": [
+"11b407ddaf",
+"0828d4b839"
+],
+"core:ach.Pro10": [
+"e4754cd948",
+"aea1ba0ec3"
+],
+"core:ach.Spam1000": [
+"b016771478",
+"dbba73e9b5"
+],
+"core:ach.Streak30": [
+"fd1bce34c2",
+"645db9dc32"
+],
+"core:ach.Wave9": [
+"7eaeb330b3",
+"94b65f252b"
+],
+"core:ad.Battery": [
+"3834f29913",
+"3d5f05be20"
+],
+"core:ad.BestDouble": [
+"aeca88e50a",
+"7a85d5642f"
+],
+"core:ad.Boost": [
+"9467618c3a",
+"7b78fdc686"
+],
+"core:ad.CreditBox": [
+"da278b6678",
+"322d04632e"
+],
+"core:ad.FreeUpgrade": [
+"b67bc18219",
+"52aec9a3d6"
+],
+"core:ad.OfflineDouble": [
+"9445f2402d",
+"0f3ca2d1ce"
+],
+"core:ad.Overclock": [
+"32d4792220",
+"304754bbf6"
+],
+"core:ad.Warp": [
+"506d352fa6",
+"64887c83c1"
+],
+"core:backup.Battery": [
+"2dad9c2256",
+"903658969c"
+],
+"core:backup.Board": [
+"441c119bef",
+"94d68fb9b0"
+],
+"core:backup.ChainBoost": [
+"8b4c37a132",
+"87e7023307"
+],
+"core:backup.DeepOverload": [
+"f363718eaf",
+"34fe58f085"
+],
+"core:backup.EnergyCap": [
+"44a0deb331",
+"72df592ef0"
+],
+"core:backup.EventSlot": [
+"2cfbdbeb58",
+"cda786f2ef"
+],
+"core:backup.ExtraSlot": [
+"a21a1b2f4e",
+"cde21931ec"
+],
+"core:backup.FastBoot": [
+"325ca3eecd",
+"9c813a8ef7"
+],
+"core:backup.Fever": [
+"a49b3c1492",
+"419e4b103c"
+],
+"core:backup.Milestone": [
+"aefed1efbe",
+"b3fe614e5d"
+],
+"core:backup.Offline": [
+"8b1df23921",
+"a744902541"
+],
+"core:backup.RememberedApps": [
+"3c52fa224e",
+"18a38ef4d2"
+],
+"core:backup.Sandwich": [
+"67277eb078",
+"35b1242387"
+],
+"core:backup.SpamFilter": [
+"cc9b473a79",
+"2785fe9600"
+],
+"core:backup.StartFunds": [
+"dacc6f3ce2",
+"74efd620d0"
+],
+"core:backup.Synergy": [
+"9f4cd9286c",
+"8d3ade6463"
+],
+"core:backup.Value": [
+"e8d3446844",
+"8893849170"
+],
+"core:backup.Wild": [
+"caf2a83669",
+"c27985eb46"
+],
+"core:cloud.CloudChain": [
+"984e924099",
+"1dccbe997d"
+],
+"core:cloud.CloudEventSlot": [
+"2cfbdbeb58",
+"cda786f2ef"
+],
+"core:cloud.CloudOffline": [
+"14893ab77b",
+"8d8df05412"
+],
+"core:cloud.CloudSlot": [
+"a21a1b2f4e",
+"cde21931ec"
+],
+"core:cloud.Compression": [
+"d09cc6cbef",
+"653224bd79"
+],
+"core:cloud.Discount": [
+"cd74b105ab",
+"7a8d2e5d8a"
+],
+"core:cloud.KeepShop": [
+"46f755f629",
+"134f4dacf6"
+],
+"core:cloud.QuietHours": [
+"cd5d6f7cfa",
+"19319f581c"
+],
+"core:cloud.Recharge": [
+"254f7d9e63",
+"17c937f5ed"
+],
+"core:cloud.SyncValue": [
+"c1f0fd3f2b",
+"c256079be8"
+],
+"core:cloud.ValueCap": [
+"6975673cf4",
+"4106c2fc0c"
+],
+"core:item.BackupBoost": [
+"8d0515e4fa",
+"b2d54265d8"
+],
+"core:item.Battery": [
+"3834f29913",
+"3d5f05be20"
+],
+"core:item.Boost": [
+"9467618c3a",
+"7b78fdc686"
+],
+"core:item.Overclock": [
+"32d4792220",
+"304754bbf6"
+],
+"core:item.Warp": [
+"506d352fa6",
+"64887c83c1"
+],
+"text:#연쇄 한 번": [
+"10493a5c93",
+"cd1972168d"
+],
+"text:@모두 공지": [
+"07d92d953c",
+"2ead05a88d"
+],
+"text:게임": [
+"9c0c63fa2e",
+"2a74c1092f"
+],
+"text:과부하 파동 #번": [
+"e2533845bf",
+"e9a2b6d3d1"
+],
+"text:글로벌": [
+"70690bfb3a",
+"19b65fb7e4"
+],
+"text:금융": [
+"7d759e6ba8",
+"b8ead20295"
+],
+"text:기본 앱": [
+"d0c597b4b6",
+"cfab6eec6d"
+],
+"text:단체 문자": [
+"d20942a9aa",
+"1a828f8e87"
+],
+"text:데이터 상자": [
+"da278b6678",
+"322d04632e"
+],
+"text:도감 #종 보상": [
+"d530b42de6",
+"f808ba8fe3"
+],
+"text:동남아권": [
+"8de82b5cac",
+"83f0420b14"
+],
+"text:무료 강화": [
+"b67bc18219",
+"52aec9a3d6"
+],
+"text:미디어": [
+"f7ef5b338e",
+"3d7c801acd"
+],
+"text:방해 금지": [
+"a415048315",
+"19319f581c"
+],
+"text:배터리 부족": [
+"a176430439",
+"9bc4d4d95a"
+],
+"text:백업 부스트 (다음 초기화 파일 #)": [
+"1672438347",
+"60b1927ad4"
+],
+"text:보조배터리": [
+"3834f29913",
+"3d5f05be20"
+],
+"text:생일 축하": [
+"e936b3d9f4",
+"5c3fa6f39b"
+],
+"text:생활": [
+"70bf5e83a0",
+"af475f0aeb"
+],
+"text:서양권": [
+"3116b431c2",
+"b4edba245e"
+],
+"text:소통": [
+"198a93f893",
+"1c23d03227"
+],
+"text:수입 부스트 #": [
+"bdf2aeac86",
+"7b47a90775"
+],
+"text:스팸 #개 치우기": [
+"22381ff387",
+"3e7db067c1"
+],
+"text:스팸 사냥꾼": [
+"b016771478",
+"dbba73e9b5"
+],
+"text:시간 도약": [
+"506d352fa6",
+"64887c83c1"
+],
+"text:아시아권": [
+"683fa3c109",
+"81fd069946"
+],
+"text:알림 #번 밀기": [
+"d943c8e278",
+"46538578fb"
+],
+"text:알림 #번 터뜨리기": [
+"cd02d3855e",
+"93a566e8f2"
+],
+"text:알림 개근왕": [
+"fd1bce34c2",
+"645db9dc32"
+],
+"text:알림 없는 사람": [
+"11b407ddaf",
+"0828d4b839"
+],
+"text:알림 해일": [
+"92a1f26bfe",
+"94b65f252b"
+],
+"text:알림훈련": [
+"feffddd3ad",
+"9c5964cc31"
+],
+"text:앱 강화 #번": [
+"1b33fe88ef",
+"2b0205fd53"
+],
+"text:앱 충돌": [
+"3e598886bf",
+"2d47edbf31"
+],
+"text:앱스토어 세일": [
+"fc2d5b9647",
+"d4cf424174"
+],
+"text:업데이트": [
+"aae069af6b",
+"2d970d6965"
+],
+"text:업무": [
+"322b6d7bca",
+"0571c47aa5"
+],
+"text:연쇄 반응": [
+"64cb4e6e54",
+"70f5a736cf"
+],
+"text:오버클럭 #시간": [
+"85a1119fba",
+"6f94363b55"
+],
+"text:오프라인 #": [
+"d3edac4127",
+"80219b2476"
+],
+"text:인증번호": [
+"abf96e929f",
+"e0c5d8bd58"
+],
+"text:일일 도전 열쇠": [
+"76758f168e",
+"10655e582a"
+],
+"text:일일 미션 보상": [
+"de63ae21cc",
+"68a4c7af28"
+],
+"text:일일 성장 미션": [
+"491733dc45",
+"4a10115961"
+],
+"text:재부팅 장인": [
+"6a1c1b616b",
+"94ed99108b"
+],
+"text:저장공간 부족": [
+"3401fddecb",
+"a2300cccda"
+],
+"text:주간 성장 미션": [
+"4a17a1855e",
+"00b239be75"
+],
+"text:첫 #분 보상": [
+"dd0a0b9a70",
+"800c21be1e"
+],
+"text:초기화 입문": [
+"09d953b626",
+"2d5f45798d"
+],
+"text:초심자 패스 보상": [
+"77d55a859c",
+"556807c570"
+],
+"text:최고 기록 #": [
+"305fec997c",
+"bf9e35e80f"
+],
+"text:출석 보상": [
+"8a230311cb",
+"838964f677"
+],
+"text:클라우드 이민자": [
+"1e4015369d",
+"25685f424b"
+],
+"text:펌웨어 업데이트": [
+"22324a9b38",
+"d9fc2f6ebd"
+],
+"text:프로 정리왕": [
+"e4754cd948",
+"aea1ba0ec3"
+],
+"text:행운 알림": [
+"640c32066d",
+"ae2cfa71ba"
+],
+"ui:1_mult": [
+"6bcf53785c",
+"675b4469ab"
+],
+"ui:1m": [
+"35abdda649",
+"5c54bc36d6"
+],
+"ui:300_now_7_daily_for": [
+"ed140b551e",
+"bd25ce524e"
+],
+"ui:30_day_streak": [
+"a865606568",
+"91abc95cd2"
+],
+"ui:30_days": [
+"99bf386225",
+"c80da41458"
+],
+"ui:30_days_auto_renews_cancel": [
+"d6687ac9df",
+"953839c5f2"
+],
+"ui:30_days_auto_renews_cancel_2": [
+"e037778525",
+"aa9c31f187"
+],
+"ui:33_000_30_days": [
+"c9f4353a29",
+"25104c3e31"
+],
+"ui:3_new_emails": [
+"fceee424be",
+"67f83fff2f"
+],
+"ui:4_of_the_same_app": [
+"2aec8e814a",
+"05a1d95ead"
+],
+"ui:50_50_last_swipe_1": [
+"0f73dbd2a6",
+"b9972b8b27"
+],
+"ui:5_500_30_days": [
+"9c86ecc3ef",
+"8280cbaed3"
+],
+"ui:60s_time_attack": [
+"5a8978625f",
+"4a6f2a2835"
+],
+"ui:99_000_30_days": [
+"4422304571",
+"31ac6cec84"
+],
+"ui:99_new_posts_in_the": [
+"01329cbbee",
+"444abbe30e"
+],
+"ui:a_friend_mentioned_you": [
+"604c216fec",
+"1e50f1a6f9"
+],
+"ui:a_live_stream_started": [
+"40a4836e13",
+"ce79f63238"
+],
+"ui:accept": [
+"a5ad457851",
+"997df079a4"
+],
+"ui:account": [
+"3cc8246f33",
+"d4ec69de6c"
+],
+"ui:account_deleted": [
+"1f0b4b3167",
+"1049c327ac"
+],
+"ui:achieved": [
+"1dd8cb2e34",
+"a1b28a95e0"
+],
+"ui:achievements": [
+"53066f8600",
+"aab0ab14a4"
+],
+"ui:achievements_titles": [
+"713ec3a97f",
+"aab0ab14a4"
+],
+"ui:action_preparing": [
+"8bf32f2f02",
+"3ae5741656"
+],
+"ui:active": [
+"6ba3e1eddd",
+"b69d58f034"
+],
+"ui:active_for_30s": [
+"01e7cabe48",
+"44fe5c1e2d"
+],
+"ui:active_now": [
+"b58a00caba",
+"835668ce2a"
+],
+"ui:ad": [
+"201fd4d333",
+"15925574be"
+],
+"ui:ad_benefit_confirmed": [
+"7a6d579a9b",
+"8bfb67f070"
+],
+"ui:ad_bonus": [
+"0bf7e3db3f",
+"91fb3ce72c"
+],
+"ui:ad_congratulations_you_ve_won": [
+"1627cdc8a6",
+"e5f228247d"
+],
+"ui:ad_placeholder": [
+"abf5a66407",
+"b9ca963181"
+],
+"ui:ad_privacy": [
+"1011fb286d",
+"9a906b8b1d"
+],
+"ui:ad_privacy_sub": [
+"af242835e0",
+"b79fdad14a"
+],
+"ui:ad_rewards_instantly_no_ads": [
+"ca76dc3628",
+"4c022abcc6"
+],
+"ui:ads_no_reward": [
+"e60a6a4910",
+"ee26757057"
+],
+"ui:again_tomorrow": [
+"03a711d814",
+"76429fc258"
+],
+"ui:alarm_ringing": [
+"0be2023698",
+"5b55d01849"
+],
+"ui:alert_Crash": [
+"3e598886bf",
+"2d47edbf31"
+],
+"ui:alert_LowBattery": [
+"a176430439",
+"9bc4d4d95a"
+],
+"ui:alert_Storage": [
+"3401fddecb",
+"a2300cccda"
+],
+"ui:alert_drill": [
+"17907563f7",
+"a3dc587bf3"
+],
+"ui:alert_drill_2": [
+"2401e96a1a",
+"a3dc587bf3"
+],
+"ui:alert_drill_tap_tap_tap": [
+"a4ba9a7f8d",
+"df350aa407"
+],
+"ui:alert_no_merge": [
+"84e2752737",
+"a212040dba"
+],
+"ui:all": [
+"a15fe1c8c8",
+"9a9877c80a"
+],
+"ui:all_progress_and_currency_will": [
+"4f6dbb8df6",
+"aeb35bedc5"
+],
+"ui:already_active_pass": [
+"7d3278358b",
+"3d1c0e9cd7"
+],
+"ui:an_approval_request_arrived": [
+"35cc255f88",
+"6d0c861515"
+],
+"ui:any_app_to_2_for": [
+"5e6aa555ab",
+"fd6ef210c4"
+],
+"ui:app_added_to_board": [
+"f37d6241c2",
+"3ed9d5d7ef"
+],
+"ui:app_book": [
+"5469ea53e0",
+"bfe5af2d38"
+],
+"ui:app_bought_add_it_to": [
+"c5ad4bb216",
+"8b75ec4903"
+],
+"ui:app_effect": [
+"35c3912b0a",
+"68cbc246d9"
+],
+"ui:app_notifications": [
+"16835f4950",
+"68d8d0f34e"
+],
+"ui:app_now_in_deck": [
+"63e8f44c36",
+"2d95c8904e"
+],
+"ui:app_restarted_next_burst_2": [
+"6de68f5d5e",
+"d5cb48d9a7"
+],
+"ui:app_store": [
+"2732e5b718",
+"481473a4b5"
+],
+"ui:app_store_sale_next_app": [
+"eb9b237487",
+"6c8c8a1753"
+],
+"ui:applies_from_your_next_return": [
+"7789b7387f",
+"aefbfedada"
+],
+"ui:apps": [
+"7b2a32ce9e",
+"bc2cc2da69"
+],
+"ui:apps_you_buy_in_the": [
+"4be8f55908",
+"e87dcd210d"
+],
+"ui:aq_card_off": [
+"4be6a37708",
+"22421e87d0"
+],
+"ui:aq_card_on": [
+"78330edd03",
+"236d9f1ad6"
+],
+"ui:aq_deck_full": [
+"0b506628b8",
+"b1875e72a9"
+],
+"ui:aq_head_card": [
+"b374e05bda",
+"4ef0afdf9e"
+],
+"ui:aq_head_new_app": [
+"ca8fcd8f61",
+"75bd1742f6"
+],
+"ui:aq_head_new_tier": [
+"86eeff8cd8",
+"d23d972cf6"
+],
+"ui:aq_head_upgrade": [
+"a4b299f464",
+"9bbb69a42c"
+],
+"ui:aq_pro_title": [
+"0ce82d80c8",
+"0ce82d80c8"
+],
+"ui:aq_put_in_deck": [
+"78318cc10d",
+"d37adf6d87"
+],
+"ui:aq_stamp": [
+"0966691e03",
+"1ac6d469bc"
+],
+"ui:aq_swapped_in": [
+"549e2f1c8c",
+"c50a11c175"
+],
+"ui:assist_Board": [
+"a0c2778a90",
+"e3567046ce"
+],
+"ui:assist_Board_d": [
+"d0752015b6",
+"f43e0c90ae"
+],
+"ui:assist_Overload": [
+"9339a1d698",
+"f749c80093"
+],
+"ui:assist_Overload_d": [
+"36a424df85",
+"7fd150ac43"
+],
+"ui:assist_Sandwich": [
+"fc77b54cac",
+"fd9a499d87"
+],
+"ui:assist_Sandwich_d": [
+"d5e03f24de",
+"e69bd247d3"
+],
+"ui:assist_Wild": [
+"86648ce3f0",
+"a5cdf2001a"
+],
+"ui:assist_Wild_d": [
+"98b674421f",
+"172986648b"
+],
+"ui:assist_bought": [
+"e73da55336",
+"4e18b452aa"
+],
+"ui:at_reset": [
+"145443b0b6",
+"db7492c6e5"
+],
+"ui:at_sync_n": [
+"c5c1e67178",
+"7cfe9e8bf3"
+],
+"ui:auto": [
+"ab16bfac04",
+"3cbc06cfd7"
+],
+"ui:auto_clean_off": [
+"69601bfd4b",
+"3a008b1d1c"
+],
+"ui:auto_clean_on": [
+"7fc9536561",
+"954e1ccf63"
+],
+"ui:auto_clean_paused": [
+"3bdd6c1531",
+"338d45f16e"
+],
+"ui:available": [
+"5aa258022e",
+"da19dea004"
+],
+"ui:away_income_guide": [
+"e61778a3e2",
+"561106315c"
+],
+"ui:away_income_title": [
+"c77f94203c",
+"942315f6c2"
+],
+"ui:backup_files": [
+"46d6a57c8a",
+"bbd039b27b"
+],
+"ui:backup_files_collected": [
+"b55b13744e",
+"56d237ddda"
+],
+"ui:backup_files_gb_1_75": [
+"87304a73f2",
+"3009513dbf"
+],
+"ui:backup_files_gb_4": [
+"9d57fd7f3f",
+"be57bbdda2"
+],
+"ui:backup_files_owned": [
+"be4943d584",
+"de8efcb981"
+],
+"ui:backup_files_you_ll_get": [
+"bf5302f0ab",
+"96a8f13250"
+],
+"ui:backup_shop": [
+"7c2967b003",
+"f15a4527a9"
+],
+"ui:backup_shop_files": [
+"e81329d262",
+"7120aca649"
+],
+"ui:backup_shop_open": [
+"9f7d853695",
+"6d7b96a39a"
+],
+"ui:backup_shop_upgraded": [
+"010dfcd093",
+"799e703c04"
+],
+"ui:base_payout": [
+"4d587edf62",
+"8a1c721bad"
+],
+"ui:base_price": [
+"c3ea95d986",
+"69ab5e645a"
+],
+"ui:battery_attendance_help": [
+"cfc2eb07c1",
+"d68589b008"
+],
+"ui:battery_charged": [
+"ab4c5d887e",
+"0e897e1d59"
+],
+"ui:battery_low_charging_for_a": [
+"85c4bc58c8",
+"1b1d79a77f"
+],
+"ui:be_chal": [
+"4ebb9a94a0",
+"8da1d76e01"
+],
+"ui:be_full": [
+"c7e12a3aa5",
+"a3a0b467d0"
+],
+"ui:be_inbox": [
+"367f4ba8de",
+"d755fc988c"
+],
+"ui:be_meanwhile": [
+"436ff5e8f5",
+"f1adc45576"
+],
+"ui:be_next_cell": [
+"d6b7f25fdd",
+"b27918bbce"
+],
+"ui:be_remind_on": [
+"4fca9c6626",
+"198eab2a1b"
+],
+"ui:beat_your_previous_best_this": [
+"e5916de9a5",
+"9a61a70d71"
+],
+"ui:beginner_pass": [
+"05faee28fb",
+"1d0d5f5646"
+],
+"ui:beginner_pass_started": [
+"c8685b9c6f",
+"b2fcef7c03"
+],
+"ui:best_2": [
+"61cc195fed",
+"046861ac6e"
+],
+"ui:best_2_2": [
+"d6a48ab879",
+"11da76e782"
+],
+"ui:best_chain": [
+"5bafb3a260",
+"939701faaf"
+],
+"ui:best_hit": [
+"f77511e1a3",
+"36a81c6f17"
+],
+"ui:best_offer_sum": [
+"5feef9db37",
+"4d0a44f52e"
+],
+"ui:best_offer_what": [
+"8d5f7c1428",
+"0eaa1d5ace"
+],
+"ui:best_value": [
+"286fef2876",
+"dc1c1823ba"
+],
+"ui:best_value_monthly": [
+"584708aa18",
+"015cfcc0d8"
+],
+"ui:bg_clear": [
+"1b6e45e385",
+"27d7e764ce"
+],
+"ui:bg_left": [
+"198aec0f61",
+"ec87f7c01e"
+],
+"ui:bg_ready": [
+"d0ce812b50",
+"22fc3c4544"
+],
+"ui:bg_title": [
+"b02c66f797",
+"2ad2b0880d"
+],
+"ui:bg_unlock": [
+"39676447ad",
+"32946edfa9"
+],
+"ui:birthday_bonus": [
+"a22945b438",
+"0b24f262fe"
+],
+"ui:blocked": [
+"e0890e92f6",
+"26a289ac7a"
+],
+"ui:blocked_sub": [
+"19c379ccd1",
+"2ca46467a1"
+],
+"ui:board_boosts": [
+"cc8e6f882d",
+"220f5865e0"
+],
+"ui:bonus_n": [
+"93b0271845",
+"c47f90f641"
+],
+"ui:book_can_buy": [
+"dee6402390",
+"d512995de0"
+],
+"ui:book_claim_reward": [
+"a5ad457851",
+"812ef3fc91"
+],
+"ui:book_claimed": [
+"609179e2dd",
+"55f2993b68"
+],
+"ui:book_collected": [
+"b83da9b4e4",
+"c5bac15f20"
+],
+"ui:book_n_apps": [
+"ba40dff07c",
+"abb48782f1"
+],
+"ui:book_opens_lv": [
+"2d70cf5804",
+"257d746ace"
+],
+"ui:book_opens_reset": [
+"37f3993b8b",
+"0fad97bb96"
+],
+"ui:book_progress": [
+"c81e59c8a9",
+"bb2d5e9d4b"
+],
+"ui:book_reward_claimed": [
+"4f8ae699f7",
+"cfb9ffe579"
+],
+"ui:book_reward_ready": [
+"a59301bf58",
+"6cdc6a8640"
+],
+"ui:book_rewards": [
+"74b0723bd0",
+"a90415ff29"
+],
+"ui:boost_name": [
+"8a7ae6ef5b",
+"0c9ddf576c"
+],
+"ui:boost_ready": [
+"bc6f5ee4b0",
+"14968759d3"
+],
+"ui:boot_dnd_on": [
+"913aeec150",
+"1968982cee"
+],
+"ui:boot_loading": [
+"20805f2461",
+"944a659dbc"
+],
+"ui:boot_sub": [
+"ad8cb573c0",
+"10d4aadcbc"
+],
+"ui:boot_tip": [
+"bfdf53b1c5",
+"cf0c0efa88"
+],
+"ui:built_in": [
+"d0c597b4b6",
+"cfab6eec6d"
+],
+"ui:buy": [
+"08b3d05c68",
+"263b149620"
+],
+"ui:buy_new_apps_to_grow": [
+"04a1d871ae",
+"cb95e3547c"
+],
+"ui:buy_your_first_app": [
+"dad31ddde6",
+"1413f08793"
+],
+"ui:call_fooled": [
+"179ceb070f",
+"3180815796"
+],
+"ui:call_fooled_fever": [
+"e79174e353",
+"75292721be"
+],
+"ui:call_fooled_sub": [
+"981c9fb76c",
+"1db7e57524"
+],
+"ui:call_missed": [
+"24bf1f424f",
+"4a05ce0c6c"
+],
+"ui:call_missed_sub": [
+"ee0c15a2d2",
+"940b8ff0f0"
+],
+"ui:call_pitch": [
+"a131129d29",
+"90dc09a53e"
+],
+"ui:call_talking": [
+"2826b056f7",
+"9ff11a0086"
+],
+"ui:can_t_open_the_panel": [
+"4c3eafd3d2",
+"b80bc685d1"
+],
+"ui:cancel": [
+"1972a1a518",
+"ef133eb749"
+],
+"ui:cancel_anytime_remaining_days_stay": [
+"9efa2cdee8",
+"b12581e79f"
+],
+"ui:cap": [
+"7539ba9588",
+"8153a50961"
+],
+"ui:card_AllHands": [
+"07d92d953c",
+"2ead05a88d"
+],
+"ui:card_AllHands_d": [
+"bb5a1a161b",
+"55fe3ada82"
+],
+"ui:card_Birthday": [
+"e936b3d9f4",
+"5c3fa6f39b"
+],
+"ui:card_Birthday_d": [
+"dcedadf837",
+"23d040c3c4"
+],
+"ui:card_Dnd": [
+"a415048315",
+"19319f581c"
+],
+"ui:card_Dnd_d": [
+"a28747aa3e",
+"935a306a19"
+],
+"ui:card_Drill": [
+"feffddd3ad",
+"9c5964cc31"
+],
+"ui:card_Drill_d": [
+"3a1a96faf4",
+"b089f6957e"
+],
+"ui:card_Firmware": [
+"22324a9b38",
+"d9fc2f6ebd"
+],
+"ui:card_Firmware_d": [
+"1daf4e23ca",
+"535ea6e2b9"
+],
+"ui:card_GroupText": [
+"d20942a9aa",
+"1a828f8e87"
+],
+"ui:card_GroupText_d": [
+"a451171b9f",
+"522723bae4"
+],
+"ui:card_Lotto": [
+"640c32066d",
+"ae2cfa71ba"
+],
+"ui:card_Lotto_d": [
+"6e0ebd5db8",
+"6d045f2f80"
+],
+"ui:card_Otp": [
+"abf96e929f",
+"e0c5d8bd58"
+],
+"ui:card_Otp_d": [
+"c0ef5d69dc",
+"70e9c2af0d"
+],
+"ui:card_Sale": [
+"fc2d5b9647",
+"d4cf424174"
+],
+"ui:card_Sale_d": [
+"03236f3e16",
+"07f5d3d347"
+],
+"ui:card_Update": [
+"aae069af6b",
+"2d970d6965"
+],
+"ui:card_Update_d": [
+"8a10ee7ed3",
+"77821f05d1"
+],
+"ui:card_bought": [
+"15a00885c5",
+"0ebf072ba8"
+],
+"ui:card_slot_free": [
+"33dcd15894",
+"074e61f5e9"
+],
+"ui:card_slots_full": [
+"6728ef5cb1",
+"bad81f1af0"
+],
+"ui:card_swap": [
+"ea16f1681d",
+"6c3306a588"
+],
+"ui:card_swap_cancel": [
+"1972a1a518",
+"ef133eb749"
+],
+"ui:card_swap_out": [
+"82c5da5754",
+"237f3141f6"
+],
+"ui:card_swap_pick": [
+"66bbcb0011",
+"9a4c7f7015"
+],
+"ui:cards_updated": [
+"274a044721",
+"e5c36f386c"
+],
+"ui:cascade_first": [
+"fb817bc0e8",
+"afd0dba587"
+],
+"ui:cb19_archive": [
+"47a6a95c49",
+"33e9659526"
+],
+"ui:cb19_backdrop": [
+"4535b00cf3",
+"be5f7b9aa6"
+],
+"ui:cb19_bubble_wrap": [
+"fadea58f22",
+"8cb3cf0b05"
+],
+"ui:cb19_burst": [
+"3788588273",
+"466882ac0d"
+],
+"ui:cb19_classic": [
+"c66ef79b32",
+"a8f0e352f9"
+],
+"ui:cb19_common": [
+"2015f31849",
+"382dc6626a"
+],
+"ui:cb19_current": [
+"0ded6d1fbf",
+"320c07d5bd"
+],
+"ui:cb19_deep_sea": [
+"06f07dde12",
+"a79e8d5ed5"
+],
+"ui:cb19_empty": [
+"a7341404bb",
+"04086b6909"
+],
+"ui:cb19_firework_burst": [
+"0a922c5894",
+"d543e44f5b"
+],
+"ui:cb19_heart_burst": [
+"b733d9a1d6",
+"fc76acce46"
+],
+"ui:cb19_legendary": [
+"aa61487bfe",
+"0f8d960d50"
+],
+"ui:cb19_lightning_burst": [
+"151521ed62",
+"5cd14f9278"
+],
+"ui:cb19_locked": [
+"fad7bc5199",
+"19c61d3d9e"
+],
+"ui:cb19_office_desk": [
+"7956ce2db9",
+"5dc93ee7c8"
+],
+"ui:cb19_pixel_burst": [
+"3f12fd52ae",
+"85d5a5876a"
+],
+"ui:cb19_pixel_tones": [
+"71cbd61703",
+"4b357dd6fc"
+],
+"ui:cb19_prism_trail": [
+"83e7209eb8",
+"1e40bb7478"
+],
+"ui:cb19_rare": [
+"c5cd3c7858",
+"59d40f32c6"
+],
+"ui:cb19_reveal_days": [
+"8c368bba67",
+"1ded1a832c"
+],
+"ui:cb19_season": [
+"470f9bf6c0",
+"9ce32a7ab7"
+],
+"ui:cb19_sound": [
+"2fea69eadc",
+"b774adaf02"
+],
+"ui:cb19_space_station": [
+"4543a05e56",
+"3729455483"
+],
+"ui:cb19_starlight_trail": [
+"25a6774793",
+"9b2c620001"
+],
+"ui:cb19_tap_preview": [
+"e1e3a2cb00",
+"49ed724119"
+],
+"ui:cb19_trail": [
+"e5731f27a3",
+"12a65f51d7"
+],
+"ui:cb19_type_keys": [
+"77a027c08d",
+"41b48eb999"
+],
+"ui:cb19_unlock": [
+"7559bd9b8d",
+"96fb828314"
+],
+"ui:chain": [
+"acca9bb822",
+"c817e9de49"
+],
+"ui:chain_2": [
+"c574530c7d",
+"a2b1272758"
+],
+"ui:chain_end_spam": [
+"d1a2a004ae",
+"d70e0b573c"
+],
+"ui:chain_payout_and_alert_sounds": [
+"d449ffda42",
+"f801a6efe0"
+],
+"ui:chal_done": [
+"463e69acb4",
+"7ef962af24"
+],
+"ui:chal_free_swipes": [
+"1d458ff330",
+"d3d6fcd27c"
+],
+"ui:chal_new_best": [
+"77cc5f412b",
+"f0532b377b"
+],
+"ui:chal_not_counted": [
+"1478d4728b",
+"191d0e0a72"
+],
+"ui:chal_same_board": [
+"d1a19bc319",
+"e66c6251a2"
+],
+"ui:chal_today_deck": [
+"dfe6af200f",
+"b79d84612c"
+],
+"ui:challenge": [
+"c247d6446e",
+"23fa9ea911"
+],
+"ui:challenge_already_running": [
+"897b182217",
+"f1553473aa"
+],
+"ui:charged_battery_2": [
+"a414bdec9d",
+"e8077e579d"
+],
+"ui:charging_pct": [
+"2429e57155",
+"d0468ec9f1"
+],
+"ui:check_in": [
+"4a2d9d126d",
+"9d731babfe"
+],
+"ui:check_in_2": [
+"05a4584604",
+"70b2151f7c"
+],
+"ui:check_in_day": [
+"10c21f5da4",
+"e3b6b14587"
+],
+"ui:check_today_s_schedule": [
+"a93d5f4361",
+"6b649a722a"
+],
+"ui:checked_in": [
+"8e657aee3d",
+"729a190410"
+],
+"ui:chip_boost_3": [
+"8d18ca581d",
+"0dc44000c2"
+],
+"ui:chip_data": [
+"7041ce03db",
+"2a7b78629c"
+],
+"ui:chip_overclock_3": [
+"1b3aeb51a7",
+"840c4a00be"
+],
+"ui:chip_voucher": [
+"b62dfd128d",
+"c34192c4aa"
+],
+"ui:claim_mission_reward": [
+"92765e7d8c",
+"cbfc70f212"
+],
+"ui:claim_today_s_50": [
+"dadb5226e1",
+"848096b55a"
+],
+"ui:claim_x2": [
+"8e11aec71b",
+"331e0afaf5"
+],
+"ui:claimed_today_back_tomorrow": [
+"33eb93b97c",
+"edf8b0b4cb"
+],
+"ui:clear_1_000_spam": [
+"da38c1048c",
+"b83d1bd795"
+],
+"ui:clears_backup_files_and_the": [
+"eeaef26427",
+"e23231c70a"
+],
+"ui:close": [
+"2b11d4a271",
+"771bd90492"
+],
+"ui:close_app": [
+"2f479c567c",
+"ca8aab2b07"
+],
+"ui:cloud_restored": [
+"cca56706bb",
+"9dcebaa685"
+],
+"ui:cloud_save_on": [
+"f6eb32ab8a",
+"64c071aac8"
+],
+"ui:cloud_shop_gb_owned": [
+"56775cdea3",
+"3364d308ce"
+],
+"ui:cloud_shop_upgraded": [
+"468a4d6c8f",
+"29ab0599c0"
+],
+"ui:cloud_sync": [
+"e38fcf39c6",
+"f769c8bed2"
+],
+"ui:cloud_sync_2": [
+"06f2c16e45",
+"2a169faf82"
+],
+"ui:cloud_sync_second_prestige": [
+"06f2c16e45",
+"2a169faf82"
+],
+"ui:collect_10_pro_apps": [
+"29ca9e0849",
+"ed34475e09"
+],
+"ui:collect_every_last_app": [
+"bc43cd62bd",
+"1badda80fb"
+],
+"ui:cos_can_buy": [
+"0557ac552c",
+"78e93fa1c5"
+],
+"ui:cos_cost": [
+"a470766888",
+"8b35d5f653"
+],
+"ui:cos_equip": [
+"d401a721de",
+"106a2d5b88"
+],
+"ui:cos_equip_now": [
+"707a45d9b7",
+"9da7f426f0"
+],
+"ui:cos_equipped": [
+"fe14fc3903",
+"236d9f1ad6"
+],
+"ui:cos_exchange": [
+"0198c0ce6d",
+"79fe18137a"
+],
+"ui:cos_glass_card": [
+"d72d3761a1",
+"28ae11f4c1"
+],
+"ui:cos_got": [
+"06eaa8ed60",
+"a7805c60cf"
+],
+"ui:cos_hint": [
+"c2eca7b235",
+"36d495cb59"
+],
+"ui:cos_kind_card": [
+"61572375fc",
+"adc3feebb4"
+],
+"ui:cos_kind_chain": [
+"76a24dd3fc",
+"d902fabee3"
+],
+"ui:cos_kind_theme": [
+"0a7118ea8e",
+"083cd1c5ea"
+],
+"ui:cos_kind_title": [
+"d21cc18626",
+"c0e1e00efe"
+],
+"ui:cos_lime_chain": [
+"5dfbdba1bd",
+"c0a01f36d8"
+],
+"ui:cos_midnight_shade": [
+"237da79433",
+"c521739a68"
+],
+"ui:cos_mint_shade": [
+"bf00f3ee2b",
+"d6699cd922"
+],
+"ui:cos_new": [
+"0848a240a0",
+"8aaf526fe0"
+],
+"ui:cos_night_curator": [
+"e741b149c7",
+"04a5ae678e"
+],
+"ui:cos_owned": [
+"f56aa0eb90",
+"0f74a4382f"
+],
+"ui:cos_paper_card": [
+"5e21f26e0b",
+"627fd465bb"
+],
+"ui:cos_pieces": [
+"a470766888",
+"8b35d5f653"
+],
+"ui:cos_preview_on": [
+"4affc5de20",
+"8beba09ab1"
+],
+"ui:cos_quiet_keeper": [
+"c71de87602",
+"a2bd8038f7"
+],
+"ui:cos_silent_preview": [
+"3219ccd3ff",
+"44dc8021ee"
+],
+"ui:cos_try": [
+"f12fcabf29",
+"b7bbb3808c"
+],
+"ui:cos_violet_chain": [
+"cae24d9ead",
+"4a442940b2"
+],
+"ui:cosmetic_pieces": [
+"37c57f597f",
+"6c0a1fe389"
+],
+"ui:crash_sub": [
+"cf062bb1ed",
+"948eae689d"
+],
+"ui:cta_buy": [
+"3f4d60e494",
+"263b149620"
+],
+"ui:cta_card": [
+"d14e49bcab",
+"6a3a061b82"
+],
+"ui:cta_claim": [
+"7766258cc0",
+"a02b4bd678"
+],
+"ui:cta_claim_n": [
+"430f3afc12",
+"aa65f38475"
+],
+"ui:cta_claim_one": [
+"1135a8826e",
+"054e8c36ff"
+],
+"ui:cta_fever": [
+"6c859c35cb",
+"3d8e8dc1dc"
+],
+"ui:cta_more_up": [
+"914e9a6b36",
+"3ddb8fefe5"
+],
+"ui:cta_reset": [
+"2292099cc7",
+"ebf38e89f8"
+],
+"ui:cta_sync": [
+"28eaabe550",
+"e770bcb6c3"
+],
+"ui:cta_up": [
+"3ab8908e0a",
+"3c16ed0c6d"
+],
+"ui:daily_challenge": [
+"ce496d807b",
+"d2c22d96b9"
+],
+"ui:daily_challenge_over": [
+"cf0351d204",
+"9182534e60"
+],
+"ui:daily_visit": [
+"fa2b45cafd",
+"fe1e61e445"
+],
+"ui:data": [
+"ecc113559a",
+"a3ae69a3c7"
+],
+"ui:data_200_daily": [
+"1a4584d328",
+"2d93cb5970"
+],
+"ui:data_300_right_now": [
+"ddc1d143ba",
+"8bac136004"
+],
+"ui:data_60_daily_300_now": [
+"313e25f3eb",
+"788c4d194e"
+],
+"ui:data_7_daily_for_50": [
+"ec0b6efcec",
+"ca8b01d5c5"
+],
+"ui:data_added": [
+"ee09c19aa7",
+"d37370c375"
+],
+"ui:data_amount": [
+"b90d051b59",
+"3a68160a70"
+],
+"ui:data_packs": [
+"036a4e3ad1",
+"ccc5a41884"
+],
+"ui:data_shop": [
+"7c7be4f447",
+"536f51b91d"
+],
+"ui:data_voucher_1_boost_overclock": [
+"ef9737d95f",
+"82b1767bb6"
+],
+"ui:data_voucher_1_worth_data": [
+"a9a8f88855",
+"4a1dd23e93"
+],
+"ui:day": [
+"5d774dca81",
+"bc5b901474"
+],
+"ui:day_7": [
+"449c71c56c",
+"eccf3739ea"
+],
+"ui:days": [
+"0bd7fc872c",
+"bc185f99d4"
+],
+"ui:days_left_about": [
+"95544bb145",
+"29772c0b0b"
+],
+"ui:days_left_n": [
+"71a46acec4",
+"80a6176108"
+],
+"ui:deck": [
+"31cfe44ea9",
+"31ca04b740"
+],
+"ui:deck_2": [
+"ccb42ab1de",
+"8d5b815bf9"
+],
+"ui:deck_add": [
+"1e19723acf",
+"81e1084687"
+],
+"ui:deck_card_empty": [
+"e513df0ac8",
+"fa12c0c1bf"
+],
+"ui:deck_card_go": [
+"4e965fa155",
+"b84a3feffa"
+],
+"ui:deck_count": [
+"ccb42ab1de",
+"8d5b815bf9"
+],
+"ui:deck_drag_once": [
+"048c0ff35b",
+"3038ebc2cb"
+],
+"ui:deck_hint": [
+"fcda96d329",
+"69f182cb91"
+],
+"ui:deck_min": [
+"170ffb8fdd",
+"721e9132f3"
+],
+"ui:deck_min_left": [
+"170ffb8fdd",
+"721e9132f3"
+],
+"ui:deck_min_reached": [
+"ca11eaeddb",
+"91633e2393"
+],
+"ui:deck_needs_at_least": [
+"8f0dbc724a",
+"29f28a93b3"
+],
+"ui:deck_pick_app": [
+"4e22e41530",
+"9857905f16"
+],
+"ui:deck_pick_slot": [
+"cb95d11765",
+"bbe9a9442d"
+],
+"ui:deck_power": [
+"7110c822e6",
+"63dab35d43"
+],
+"ui:deck_remove": [
+"6ff6f95411",
+"05cf1c0ea5"
+],
+"ui:deck_tap_again": [
+"9aac9fad9d",
+"a1ee33b8ef"
+],
+"ui:deck_updated": [
+"5e1895f61a",
+"21cb70db03"
+],
+"ui:delete_account": [
+"b97eba12eb",
+"74a7ac5933"
+],
+"ui:delete_account_confirm": [
+"38f635ee80",
+"4cf742d7eb"
+],
+"ui:delete_account_sub": [
+"4a371ed210",
+"8eb7a2dbca"
+],
+"ui:deposit_received": [
+"3672150604",
+"b4bd8b683c"
+],
+"ui:display": [
+"648506db7a",
+"4082bafa85"
+],
+"ui:dnd_on": [
+"541aec6a77",
+"1b1ea7dc85"
+],
+"ui:dnd_running": [
+"0a745a6d6b",
+"f65f4180c2"
+],
+"ui:dnd_used_up": [
+"c4d3e65313",
+"6a1a5668fa"
+],
+"ui:do_not_disturb": [
+"a415048315",
+"19319f581c"
+],
+"ui:do_not_disturb_2": [
+"81346ffe38",
+"19f5a38e03"
+],
+"ui:do_not_disturb_auto_clean": [
+"3b80055938",
+"02deb2e63e"
+],
+"ui:do_not_disturb_quiet_night": [
+"59bdc25c83",
+"66c02c15fb"
+],
+"ui:do_not_disturb_sound_off": [
+"89b7caa100",
+"b516ac16fd"
+],
+"ui:do_your_first_cloud_sync": [
+"1858a8f5d5",
+"3371a95db7"
+],
+"ui:do_your_first_factory_reset": [
+"877a0aebe2",
+"9448433f87"
+],
+"ui:dock_reward": [
+"59285121b5",
+"6adc37c22d"
+],
+"ui:doesn_t_merge": [
+"16f21018f1",
+"4c9b2232af"
+],
+"ui:done": [
+"8b32a15c5b",
+"d2cc2f560f"
+],
+"ui:drill_done": [
+"a159a05447",
+"d4ca72e567"
+],
+"ui:dur_hm": [
+"ab8954d74e",
+"48d7104e3a"
+],
+"ui:dur_m": [
+"329e3b1b6f",
+"5d839dd623"
+],
+"ui:dur_m_s": [
+"8bc397891c",
+"c932e90aa0"
+],
+"ui:dur_s": [
+"2461350c9a",
+"2c779b247e"
+],
+"ui:each_that_app_s_value": [
+"4942e9baf3",
+"2a5feb61bf"
+],
+"ui:earn_achievements_to_unlock_titles": [
+"3a96e444d2",
+"0326c64d47"
+],
+"ui:earned": [
+"0966691e03",
+"1e6b33a4cf"
+],
+"ui:effect_volume": [
+"d186f2f730",
+"085629d2c4"
+],
+"ui:empty": [
+"242f8deb06",
+"732ee38c49"
+],
+"ui:empty_next": [
+"cb7e701090",
+"ff017ca8af"
+],
+"ui:energy": [
+"c88305096a",
+"c1902ec786"
+],
+"ui:energy_detail": [
+"32ee934d14",
+"7dd7ad5339"
+],
+"ui:energy_empty_title": [
+"8ab0074624",
+"4a7adfcc63"
+],
+"ui:energy_empty_upgrade": [
+"484206381a",
+"c67e9d8021"
+],
+"ui:energy_reserve": [
+"d970b646c3",
+"eb58c5c6a5"
+],
+"ui:energy_use": [
+"6bd0f1422d",
+"7ac14066af"
+],
+"ui:equip": [
+"d401a721de",
+"106a2d5b88"
+],
+"ui:equipped": [
+"fe14fc3903",
+"236d9f1ad6"
+],
+"ui:equipped_title": [
+"8cff65ac7c",
+"716e84ab74"
+],
+"ui:erase": [
+"7e265e0a58",
+"75c30eafae"
+],
+"ui:erase_confirm": [
+"44e8d23603",
+"e01a57ea7d"
+],
+"ui:erase_game_data": [
+"2e3298e243",
+"839a16c561"
+],
+"ui:erase_now": [
+"2bb3b9b208",
+"3ffc54a87e"
+],
+"ui:erases_progress_currency_attendance_and": [
+"fea65848f2",
+"51f5d23fb1"
+],
+"ui:ev_dh": [
+"75f0faa913",
+"09a925a580"
+],
+"ui:ev_hm": [
+"ab8954d74e",
+"48d7104e3a"
+],
+"ui:ev_m": [
+"329e3b1b6f",
+"5d839dd623"
+],
+"ui:event_asia_rule": [
+"44dede51d0",
+"737edcf29a"
+],
+"ui:event_asia_week": [
+"12e10ff2f6",
+"da90e8836f"
+],
+"ui:event_card_swipe_to_claim": [
+"18a606b67c",
+"8b48dfecfa"
+],
+"ui:event_cards_slots": [
+"b85b91e7d3",
+"4c65b5c4d5"
+],
+"ui:event_chain_rule": [
+"047715c4e8",
+"515a1f3616"
+],
+"ui:event_chain_week": [
+"e8690035f1",
+"2330c688d0"
+],
+"ui:event_p_bonus": [
+"21facebbbd",
+"8e4bbac5b4"
+],
+"ui:event_rule_bonus": [
+"ffd47f7ca9",
+"6d5c89022d"
+],
+"ui:event_swipe_fires": [
+"7193a4be49",
+"ac77bf62b4"
+],
+"ui:event_time_left": [
+"932a5d1287",
+"dc516d3c27"
+],
+"ui:every_pop_stacks_p": [
+"3f2fd39567",
+"7291d4ade9"
+],
+"ui:everyone_next_5_notifications_become": [
+"3140d4517d",
+"da7332a29e"
+],
+"ui:everything_in_the_monthly_pass": [
+"7bb323abb8",
+"ec7c5ce15e"
+],
+"ui:ex_extra_counted": [
+"611897cd74",
+"9ca687357e"
+],
+"ui:factory_reset": [
+"f42990a6c7",
+"28e61679bd"
+],
+"ui:factory_reset_2": [
+"b4ff8e3064",
+"a6b0812ae7"
+],
+"ui:fever": [
+"cd08c9476c",
+"715c4524aa"
+],
+"ui:fever_banner": [
+"b9d8c80227",
+"4a01722885"
+],
+"ui:fever_detail": [
+"bc932cd744",
+"b3fb6ea1d6"
+],
+"ui:fever_end_sub": [
+"803bcf6816",
+"8ff74abc0e"
+],
+"ui:fever_free": [
+"fd5db95dd3",
+"e2ff68aa2b"
+],
+"ui:fever_go": [
+"aa9a13a9da",
+"f0a419e2bb"
+],
+"ui:fever_level": [
+"d4cd75b572",
+"b7ed61480c"
+],
+"ui:fever_over": [
+"6a652d9c17",
+"8aaa14b3c6"
+],
+"ui:fever_ready_now": [
+"9395aa52e1",
+"f0484a3936"
+],
+"ui:fever_start": [
+"9ce2582b93",
+"1fe03b61b8"
+],
+"ui:files": [
+"4b40df9ab4",
+"22addafd2c"
+],
+"ui:firmware_whole_deck_1_levels": [
+"2a856217f6",
+"83db674d5b"
+],
+"ui:first_7_days_only_days": [
+"7ebdaffb50",
+"c9aef6b34c"
+],
+"ui:first_buy": [
+"b9b948fc7e",
+"3dd469b0d2"
+],
+"ui:first_buy_2": [
+"76c8ffc8cd",
+"5c67897550"
+],
+"ui:first_data_purchase_1_time": [
+"baad631a9b",
+"a72fa8653e"
+],
+"ui:first_help_ach": [
+"14734c3877",
+"0326c64d47"
+],
+"ui:first_help_attend": [
+"478147b9d0",
+"7d09037896"
+],
+"ui:first_help_backup": [
+"9bf482b47f",
+"b50425dcce"
+],
+"ui:first_help_book": [
+"285349ce4e",
+"40e4701c97"
+],
+"ui:first_help_challenge": [
+"2d3e812092",
+"d5ca264919"
+],
+"ui:first_help_cos": [
+"1f3751db81",
+"c81aa2b03f"
+],
+"ui:first_help_data": [
+"d91ccc7157",
+"b32e7553ef"
+],
+"ui:first_help_deck": [
+"9d7002d8b5",
+"9516c657a1"
+],
+"ui:first_help_event": [
+"f563f92a16",
+"30cc444060"
+],
+"ui:first_help_pass": [
+"3a40e00783",
+"1821f8046d"
+],
+"ui:first_help_premium": [
+"f1af8746a2",
+"eab6cd83ea"
+],
+"ui:first_help_pro": [
+"f66c73b126",
+"9fcba44719"
+],
+"ui:first_help_reset": [
+"666148e335",
+"270da8f179"
+],
+"ui:first_help_shop": [
+"7749b527f6",
+"90fc6bdaca"
+],
+"ui:first_help_up": [
+"34af7b5547",
+"8feffbae2a"
+],
+"ui:follow_the_finger_swipe_sideways": [
+"fdcdf13bdd",
+"d727c73253"
+],
+"ui:follows_your_phone_light_dark": [
+"727d44f17f",
+"c824757478"
+],
+"ui:found_app": [
+"74040206dc",
+"1996f45315"
+],
+"ui:free": [
+"d231700b7b",
+"01e7818492"
+],
+"ui:free_tickets": [
+"ef84b711e2",
+"80632ae2ab"
+],
+"ui:free_upgrade_to": [
+"ad3a2c5a4b",
+"e0c009570a"
+],
+"ui:from_lv": [
+"ee7d394e67",
+"e9dc8f3b65"
+],
+"ui:from_lv52_3_a_day": [
+"f43775c94d",
+"9c4acb9f89"
+],
+"ui:ft_auto_sub": [
+"036e53ccbe",
+"f16b6ba50a"
+],
+"ui:ft_auto_title": [
+"c8c16c863b",
+"2e68fbb048"
+],
+"ui:ft_done": [
+"2c4abf270e",
+"252273d9a5"
+],
+"ui:ft_intro_body": [
+"980fef2ac2",
+"9decd94f65"
+],
+"ui:ft_intro_ok": [
+"98e5de409f",
+"32d4daa736"
+],
+"ui:ft_intro_title": [
+"d9e98122de",
+"aecfb830c6"
+],
+"ui:ft_nudge_shop": [
+"4daeef1dee",
+"aa55358bf3"
+],
+"ui:ft_nudge_swipe": [
+"5de901aff5",
+"fca634d436"
+],
+"ui:fx_agoda": [
+"64e57cdc3f",
+"5f2b1cd5e2"
+],
+"ui:fx_ai": [
+"97454718f4",
+"095aeadbff"
+],
+"ui:fx_airbnb": [
+"349d18ad2c",
+"b7c5a65149"
+],
+"ui:fx_alarm": [
+"ee99069a6a",
+"a2a733ecf0"
+],
+"ui:fx_beat": [
+"60e6f42bf6",
+"de71e7eb9c"
+],
+"ui:fx_bigo": [
+"7d6a130627",
+"321efb8087"
+],
+"ui:fx_calc": [
+"b10eb02202",
+"d475f3e6c7"
+],
+"ui:fx_camera": [
+"59c5e9ccd5",
+"301d197583"
+],
+"ui:fx_career": [
+"d90cbe064d",
+"60e6bd362a"
+],
+"ui:fx_chat": [
+"811813a8f8",
+"6f93d4292d"
+],
+"ui:fx_contacts": [
+"d3d3463fbb",
+"f6a42208da"
+],
+"ui:fx_ctaxi": [
+"ec08213839",
+"185561de72"
+],
+"ui:fx_dance": [
+"770319487e",
+"c62fa01f3e"
+],
+"ui:fx_duo": [
+"c3823d611a",
+"4e9c5066da"
+],
+"ui:fx_edit": [
+"a844f7d5c4",
+"ca766c8395"
+],
+"ui:fx_feed": [
+"67606480cc",
+"1b4151eee6"
+],
+"ui:fx_flash": [
+"d6f55e9af1",
+"996e2e38f4"
+],
+"ui:fx_food": [
+"6462d3050b",
+"aaa21596cf"
+],
+"ui:fx_gallery": [
+"fb1884efae",
+"7d2c5cbc7d"
+],
+"ui:fx_game_arena": [
+"d7ea78a442",
+"239ff1caf5"
+],
+"ui:fx_game_blocks": [
+"3499b8d353",
+"9e3eaa65f7"
+],
+"ui:fx_game_dash": [
+"e72f8e2abc",
+"ebee44c242"
+],
+"ui:fx_game_jelly": [
+"45012e5ea6",
+"9598f2865a"
+],
+"ui:fx_game_kingdom": [
+"ff626afa6a",
+"6ef0749e44"
+],
+"ui:fx_game_match": [
+"ad3ad02072",
+"e9bc40ea77"
+],
+"ui:fx_game_monster": [
+"302bded6ac",
+"900dbb725c"
+],
+"ui:fx_game_royale": [
+"29291f2bde",
+"e19b5eca9f"
+],
+"ui:fx_glints": [
+"055b2905c2",
+"7c10d05c9d"
+],
+"ui:fx_grab": [
+"f612d59d3c",
+"4b628a116a"
+],
+"ui:fx_green": [
+"7d6a130627",
+"321efb8087"
+],
+"ui:fx_jobs": [
+"374abb6a3c",
+"dffe3be303"
+],
+"ui:fx_joox": [
+"17d9c4d977",
+"5d0d324dee"
+],
+"ui:fx_lazada": [
+"85af01b3e2",
+"4290ae2887"
+],
+"ui:fx_line": [
+"24dd66439b",
+"9ecf83071e"
+],
+"ui:fx_mail": [
+"f32b08e013",
+"1f2c0dad83"
+],
+"ui:fx_mall": [
+"d9ff9c1bc9",
+"0578c897e7"
+],
+"ui:fx_maps": [
+"21ce393e25",
+"b7be89a4a0"
+],
+"ui:fx_match": [
+"3a7ab6cde8",
+"b60a6be395"
+],
+"ui:fx_meet": [
+"f706ad0369",
+"f1b76a002b"
+],
+"ui:fx_mega": [
+"b41a140b17",
+"a7b66527ff"
+],
+"ui:fx_memo": [
+"5892c09ed9",
+"2d100b900f"
+],
+"ui:fx_michat": [
+"729bb5c8f7",
+"1b0d0f6312"
+],
+"ui:fx_momo": [
+"70334a9830",
+"b57ef36c41"
+],
+"ui:fx_music": [
+"534ec9e305",
+"2114dcf00c"
+],
+"ui:fx_ott": [
+"efac62b7cc",
+"fe3eacad1c"
+],
+"ui:fx_papago": [
+"df056f3550",
+"ca2409aa80"
+],
+"ui:fx_pay": [
+"15f2d446d5",
+"d5cf25192f"
+],
+"ui:fx_paypal": [
+"d24de8d782",
+"d120f0aabd"
+],
+"ui:fx_phone": [
+"5f3d6ddfc9",
+"b8767f8a51"
+],
+"ui:fx_photo": [
+"dc14b2e295",
+"91f8181bb8"
+],
+"ui:fx_pin": [
+"d1dd8daf12",
+"7fc0d5ed49"
+],
+"ui:fx_portal": [
+"63edf54d56",
+"f454ccefc2"
+],
+"ui:fx_recorder": [
+"fb1884efae",
+"7d2c5cbc7d"
+],
+"ui:fx_reddit": [
+"199f7d9ace",
+"d653f4915d"
+],
+"ui:fx_ride": [
+"3d1a796ad6",
+"cd1a17c5ae"
+],
+"ui:fx_robin": [
+"4406c79bbf",
+"91fb87eaab"
+],
+"ui:fx_search": [
+"97454718f4",
+"095aeadbff"
+],
+"ui:fx_secret": [
+"059ad2bf62",
+"ec28ee35ee"
+],
+"ui:fx_settings": [
+"97454718f4",
+"095aeadbff"
+],
+"ui:fx_shopee": [
+"7650db3309",
+"6d7abaf2af"
+],
+"ui:fx_sms": [
+"500ec46d72",
+"d70e0ed1ec"
+],
+"ui:fx_store": [
+"59c4d89b6a",
+"f60915c694"
+],
+"ui:fx_superapp": [
+"cb50117741",
+"0fa5304fa8"
+],
+"ui:fx_travel": [
+"07d822abe5",
+"0ed0f74853"
+],
+"ui:fx_tube": [
+"c7df1dd902",
+"f944e95d35"
+],
+"ui:fx_weather": [
+"d27c241015",
+"2990b99149"
+],
+"ui:fx_why": [
+"d7b53f21f1",
+"9147f37f56"
+],
+"ui:fx_zalo": [
+"2756543471",
+"4900bc95e1"
+],
+"ui:fxr_agoda": [
+"8950d890a8",
+"8950d890a8"
+],
+"ui:fxr_ai": [
+"4b8fb9bd32",
+"c704ea1f4d"
+],
+"ui:fxr_airbnb": [
+"93a9c4553d",
+"93a9c4553d"
+],
+"ui:fxr_alarm": [
+"d3093ebdce",
+"8ddd7b6da4"
+],
+"ui:fxr_beat": [
+"ab3b2f3c21",
+"ab3b2f3c21"
+],
+"ui:fxr_bigo": [
+"5dff183d44",
+"122cde8b21"
+],
+"ui:fxr_calc": [
+"5fe90249e0",
+"5fe90249e0"
+],
+"ui:fxr_camera": [
+"09eb7a2750",
+"d19ae01b48"
+],
+"ui:fxr_career": [
+"a8148d5396",
+"9b1abb6f28"
+],
+"ui:fxr_chat": [
+"5fc1590b0a",
+"53f11b8142"
+],
+"ui:fxr_contacts": [
+"75e82ebf44",
+"8e63689d85"
+],
+"ui:fxr_ctaxi": [
+"8e5b153ff6",
+"df83285138"
+],
+"ui:fxr_dance": [
+"09eb7a2750",
+"d19ae01b48"
+],
+"ui:fxr_duo": [
+"bf29de64d3",
+"0ee41d7cef"
+],
+"ui:fxr_edit": [
+"6360881990",
+"5fa0fa96df"
+],
+"ui:fxr_feed": [
+"0d179ba087",
+"d87634d4af"
+],
+"ui:fxr_flash": [
+"a93dba8b4f",
+"98b057d9da"
+],
+"ui:fxr_food": [
+"d3af04f324",
+"4a0187fb89"
+],
+"ui:fxr_gallery": [
+"6671a62350",
+"e094a3ae4a"
+],
+"ui:fxr_game_arena": [
+"e1717268b4",
+"c41b4db87f"
+],
+"ui:fxr_game_blocks": [
+"19a0d803ee",
+"3e2ef3d6a4"
+],
+"ui:fxr_game_dash": [
+"1636f010de",
+"bf6206d54a"
+],
+"ui:fxr_game_jelly": [
+"6360881990",
+"84557edb38"
+],
+"ui:fxr_game_kingdom": [
+"2b0ff03a98",
+"2b0ff03a98"
+],
+"ui:fxr_game_match": [
+"ab3b2f3c21",
+"ab3b2f3c21"
+],
+"ui:fxr_game_monster": [
+"2b0ff03a98",
+"2b0ff03a98"
+],
+"ui:fxr_game_royale": [
+"1d17efa15f",
+"cbb899f35d"
+],
+"ui:fxr_glints": [
+"699c7edf0b",
+"bf6b168ab2"
+],
+"ui:fxr_grab": [
+"3f83272627",
+"3c08a5ab24"
+],
+"ui:fxr_green": [
+"9b3f05f88a",
+"5299717b8c"
+],
+"ui:fxr_jobs": [
+"e163a614f2",
+"bbf42890db"
+],
+"ui:fxr_joox": [
+"5fe90249e0",
+"5fe90249e0"
+],
+"ui:fxr_lazada": [
+"6360881990",
+"84557edb38"
+],
+"ui:fxr_line": [
+"5b4bcf1f26",
+"806ca4d1d6"
+],
+"ui:fxr_mail": [
+"5fe90249e0",
+"5fe90249e0"
+],
+"ui:fxr_mall": [
+"173d96b0c6",
+"173d96b0c6"
+],
+"ui:fxr_maps": [
+"02282e95d1",
+"1ca3261a68"
+],
+"ui:fxr_match": [
+"1f6dbbcf89",
+"537356aa3d"
+],
+"ui:fxr_match_pair": [
+"ddb164e706",
+"69f075e587"
+],
+"ui:fxr_meet": [
+"49e53f0e42",
+"da377ddab0"
+],
+"ui:fxr_mega": [
+"e0019b852a",
+"90f1342e15"
+],
+"ui:fxr_memo": [
+"173d96b0c6",
+"173d96b0c6"
+],
+"ui:fxr_michat": [
+"e755d914dc",
+"a9cc6c8498"
+],
+"ui:fxr_momo": [
+"8950d890a8",
+"8950d890a8"
+],
+"ui:fxr_music": [
+"2262ae49c2",
+"a082d5c8d4"
+],
+"ui:fxr_ott": [
+"173d96b0c6",
+"173d96b0c6"
+],
+"ui:fxr_papago": [
+"fbad5b5140",
+"a01becb521"
+],
+"ui:fxr_pay": [
+"1636f010de",
+"bf6206d54a"
+],
+"ui:fxr_paypal": [
+"699c7edf0b",
+"bf6b168ab2"
+],
+"ui:fxr_phone": [
+"905b905dd7",
+"4f93d5dcd6"
+],
+"ui:fxr_photo": [
+"e68da3c4f4",
+"bef417f931"
+],
+"ui:fxr_pin": [
+"52fe2ad43c",
+"52fe2ad43c"
+],
+"ui:fxr_portal": [
+"a836402b10",
+"8da62f8310"
+],
+"ui:fxr_recorder": [
+"6671a62350",
+"e094a3ae4a"
+],
+"ui:fxr_reddit": [
+"bd7cf77650",
+"507f85a394"
+],
+"ui:fxr_ride": [
+"738c5115e3",
+"1c498af8dd"
+],
+"ui:fxr_robin": [
+"262997c844",
+"d3500aa380"
+],
+"ui:fxr_search": [
+"7f81d76cd1",
+"4d4dd3d9c1"
+],
+"ui:fxr_secret": [
+"22bd55c0a5",
+"1e0b04b122"
+],
+"ui:fxr_settings": [
+"738c5115e3",
+"750c16b4c2"
+],
+"ui:fxr_shopee": [
+"93face9c3b",
+"d782c934a2"
+],
+"ui:fxr_sms": [
+"bc685d57b0",
+"24aa5516c6"
+],
+"ui:fxr_store": [
+"3465845c68",
+"e2ca6fda5b"
+],
+"ui:fxr_superapp": [
+"516076cebb",
+"700cf82763"
+],
+"ui:fxr_travel": [
+"8950d890a8",
+"8950d890a8"
+],
+"ui:fxr_tube": [
+"2262ae49c2",
+"a082d5c8d4"
+],
+"ui:fxr_weather": [
+"6360881990",
+"5fa0fa96df"
+],
+"ui:fxr_why": [
+"ad90410cfd",
+"c395f1abe5"
+],
+"ui:fxr_zalo": [
+"5b4bcf1f26",
+"806ca4d1d6"
+],
+"ui:g19_achievement_ranks": [
+"ecf82b8f81",
+"21b79b66eb"
+],
+"ui:g19_bursts": [
+"622c6aa62c",
+"2e725006c0"
+],
+"ui:g19_ch_budget": [
+"ed154adf43",
+"003d518cfb"
+],
+"ui:g19_ch_burst": [
+"4c46c55bf6",
+"8c9d1ba541"
+],
+"ui:g19_ch_classic": [
+"466d3fa061",
+"bdf92b5b05"
+],
+"ui:g19_ch_direct": [
+"b56a84052d",
+"584b05e671"
+],
+"ui:g19_ch_long": [
+"7d67e9685c",
+"f262679998"
+],
+"ui:g19_ch_physical": [
+"c421a624c5",
+"4c6981bdcc"
+],
+"ui:g19_ch_relay": [
+"54f18de359",
+"eb07c1034b"
+],
+"ui:g19_claim_rank": [
+"6075201359",
+"0a025f7f21"
+],
+"ui:g19_claimed": [
+"609179e2dd",
+"55f2993b68"
+],
+"ui:g19_daily": [
+"491733dc45",
+"4a10115961"
+],
+"ui:g19_day_best": [
+"e5f5df0880",
+"fa89cd78e7"
+],
+"ui:g19_ev_deposit": [
+"29a906a9f3",
+"9eaa2af9ea"
+],
+"ui:g19_ev_desk": [
+"4c2b62d4c7",
+"220a3dcff0"
+],
+"ui:g19_ev_desk_rule": [
+"ec30d9f552",
+"0cbaf7d4f3"
+],
+"ui:g19_ev_quiet": [
+"2493a8cf08",
+"ab84c87e0d"
+],
+"ui:g19_ev_quiet_rule": [
+"f9ff282b71",
+"976809d34d"
+],
+"ui:g19_ev_relay": [
+"8a0d6e55e4",
+"577c40f18f"
+],
+"ui:g19_ev_relay_rule": [
+"760cb44b1d",
+"6ceb1e10ce"
+],
+"ui:g19_ev_workshop": [
+"763e870cad",
+"3f613bf31b"
+],
+"ui:g19_ev_workshop_rule": [
+"7a1d80e2f8",
+"1e74fd7768"
+],
+"ui:g19_income_quote": [
+"6a43291357",
+"c6390bd557"
+],
+"ui:g19_points": [
+"81e38e9081",
+"f895437573"
+],
+"ui:g19_rank": [
+"047aadde49",
+"6c200f0b5a"
+],
+"ui:g19_reserve_hint": [
+"67dfc2c073",
+"8a88cc339f"
+],
+"ui:g19_reserve_pop": [
+"a84fa75830",
+"eff6d32e34"
+],
+"ui:g19_reserve_title": [
+"8f249e4398",
+"602294e8fc"
+],
+"ui:g19_score_conversion": [
+"548a56e9f0",
+"adcd9a48c3"
+],
+"ui:g19_stage": [
+"ad9114c552",
+"312992296c"
+],
+"ui:g19_swipe_limit": [
+"9f9668379b",
+"4538531dc2"
+],
+"ui:g19_swipes": [
+"7088f98b91",
+"5e5e2779a9"
+],
+"ui:g19_upgrade_quote": [
+"8cb9b84b34",
+"3b4dfc6e68"
+],
+"ui:g19_upgrades": [
+"b545901f8f",
+"07ea2be9fe"
+],
+"ui:g19_utc_close": [
+"319969ae25",
+"1503175b1c"
+],
+"ui:g19_weekly": [
+"4a17a1855e",
+"00b239be75"
+],
+"ui:g19_weekly_top": [
+"9af94adb38",
+"ee666d009f"
+],
+"ui:gain_got": [
+"609179e2dd",
+"249b0afe1e"
+],
+"ui:gain_new": [
+"bd1428845a",
+"bd1428845a"
+],
+"ui:gain_per_min": [
+"3e1a92f0ee",
+"14665702c6"
+],
+"ui:game_data_erased_starting_fresh": [
+"070229c8ba",
+"b942bbea7b"
+],
+"ui:game_speed_3_5_all": [
+"414895c07a",
+"3041cadb91"
+],
+"ui:game_speed_8_all_day": [
+"b43c791f3a",
+"a2816c9d7e"
+],
+"ui:gb_stays_forever_to_the": [
+"04f0d3145a",
+"6886986db1"
+],
+"ui:go_faster": [
+"1e260ad958",
+"fe03aadfd3"
+],
+"ui:goal_buy": [
+"149a068006",
+"7e0333422b"
+],
+"ui:goal_buy_go": [
+"d7997e2d6a",
+"93c689970d"
+],
+"ui:goal_detail": [
+"84295adc52",
+"3629225dcb"
+],
+"ui:goal_level": [
+"d42662d74c",
+"11fc07746e"
+],
+"ui:goal_named_buy": [
+"a23612b900",
+"c3590403e0"
+],
+"ui:goal_named_pct": [
+"ae500a0efe",
+"c5a32cdf61"
+],
+"ui:goal_next_app": [
+"3183edd58c",
+"6994521fe6"
+],
+"ui:goal_ready_body": [
+"6ea808e0cc",
+"22fc3c4544"
+],
+"ui:goal_save_body": [
+"115e56922a",
+"72785547a1"
+],
+"ui:group_text_every_row_1": [
+"b1c4279002",
+"120c0733bd"
+],
+"ui:guest": [
+"20480f5f95",
+"6421fd0beb"
+],
+"ui:guest_note": [
+"cae513aa83",
+"548a07c88e"
+],
+"ui:guide_main_menu": [
+"47d0bc39de",
+"c784aaa347"
+],
+"ui:h": [
+"9940d04710",
+"b539ee9280"
+],
+"ui:handled": [
+"ba55a5e981",
+"492ce55b30"
+],
+"ui:haptic_kick_on_pops": [
+"d699324f83",
+"1c9e75d5f3"
+],
+"ui:has_stopped": [
+"0658aa34c6",
+"efd9268d2d"
+],
+"ui:hold_to_charge": [
+"2cceb5cc16",
+"0682c8ec2c"
+],
+"ui:in_deck": [
+"5026b59861",
+"b88b559820"
+],
+"ui:inbox": [
+"a5ad457851",
+"6adc37c22d"
+],
+"ui:inbox_ad": [
+"5918f9f0b2",
+"1b209e4023"
+],
+"ui:inbox_all": [
+"bbb0e978b7",
+"e0042a9123"
+],
+"ui:inbox_empty": [
+"6bb18f5fc2",
+"2e9595a7dc"
+],
+"ui:inbox_go": [
+"c247d6446e",
+"5e725108be"
+],
+"ui:inbox_got": [
+"673d5bec09",
+"0b878baee8"
+],
+"ui:inbox_left": [
+"2ac588b383",
+"afca16a035"
+],
+"ui:inbox_n": [
+"d3f34e7b84",
+"8fd657a510"
+],
+"ui:inbox_take": [
+"a5ad457851",
+"812ef3fc91"
+],
+"ui:incl_first_bonus": [
+"fd3a8993be",
+"e663e38487"
+],
+"ui:includes_payment_refund_info": [
+"25523574ff",
+"5dd5e0210a"
+],
+"ui:income": [
+"864fbf4e0d",
+"f8c8f1bb8b"
+],
+"ui:income_boost_3_overclock_3": [
+"754cecef94",
+"7be942a674"
+],
+"ui:income_per_min": [
+"c9b467f4b5",
+"8c2f329997"
+],
+"ui:info": [
+"61a2ca5770",
+"517e0d0a1d"
+],
+"ui:info_2": [
+"30df9e2254",
+"7ab1afb3f6"
+],
+"ui:isn_t_responding": [
+"6f40c445ef",
+"048841eaa9"
+],
+"ui:jackpot": [
+"4d4bd66ef8",
+"bd6a095884"
+],
+"ui:keep_this_phone": [
+"ead5ffb12c",
+"266f410abe"
+],
+"ui:kept_through_resets": [
+"b8416ef09d",
+"de2a18f085"
+],
+"ui:kept_through_resets_and_syncs": [
+"c84ea08f81",
+"d04cc18afd"
+],
+"ui:keys": [
+"0ef3c81a78",
+"4a46fc56da"
+],
+"ui:keys_left_today": [
+"66aceeeea5",
+"32a3fbb8a2"
+],
+"ui:keys_lv52": [
+"300dd10d16",
+"eb9dfcd548"
+],
+"ui:keys_tomorrow": [
+"89990241fb",
+"7187713da6"
+],
+"ui:kl_backup": [
+"62bc1fff42",
+"37a09852a0"
+],
+"ui:kl_cloud_shop": [
+"b2f08b59b4",
+"454151dabc"
+],
+"ui:kl_data": [
+"ecc113559a",
+"a3ae69a3c7"
+],
+"ui:kl_gone": [
+"fab0701829",
+"84e8611b2e"
+],
+"ui:kl_kept": [
+"c4954f66be",
+"90367f9941"
+],
+"ui:kl_paid": [
+"100e97863d",
+"738564febf"
+],
+"ui:kl_pieces": [
+"0851ecbc15",
+"bcfd3f9749"
+],
+"ui:kl_sync_title": [
+"14fdbba45c",
+"ab00054610"
+],
+"ui:kl_title": [
+"d21cc18626",
+"3d0d38dee3"
+],
+"ui:lang_line_chars": [
+"d7545a0a3a",
+"038a919030"
+],
+"ui:lang_name": [
+"9bbefcfa70",
+"1b21336f9a"
+],
+"ui:language": [
+"6981739bb5",
+"7936076a3f"
+],
+"ui:language_sub": [
+"7f3fe0370f",
+"8791cb9532"
+],
+"ui:language_system": [
+"5bf599f6a3",
+"86640abe43"
+],
+"ui:later": [
+"34540897fa",
+"60655c18f0"
+],
+"ui:layer_1": [
+"4bd86b52df",
+"09fc5e69c3"
+],
+"ui:layer_2": [
+"782affec15",
+"603defbf30"
+],
+"ui:learn_alert": [
+"b997d60128",
+"9944e9c023"
+],
+"ui:learn_event": [
+"938ac1afbd",
+"dbfeb42673"
+],
+"ui:learn_wild": [
+"e94318d9e9",
+"d7d9b9a251"
+],
+"ui:left_today": [
+"1f1bcc0a8b",
+"6fc2379f66"
+],
+"ui:left_today_icon": [
+"ea19f413b1",
+"a2aa8e72d6"
+],
+"ui:less_shake_flashes_and_debris": [
+"accf70fe30",
+"bd2e22ee4c"
+],
+"ui:level": [
+"f63d9b7865",
+"dcc324a8c3"
+],
+"ui:level_up": [
+"36569be2ec",
+"df12152b57"
+],
+"ui:loading": [
+"20b98a367f",
+"0f7a1eab3a"
+],
+"ui:loading_the_ad_tap_again": [
+"07e9e44d16",
+"0fda7bd186"
+],
+"ui:locked": [
+"0cf8e0bc40",
+"96349774db"
+],
+"ui:locked_2": [
+"51c2e82e44",
+"a632456199"
+],
+"ui:look_around": [
+"5617dae413",
+"9af25f74f5"
+],
+"ui:look_buy_now": [
+"7580aa4b40",
+"58a07a3377"
+],
+"ui:look_buy_save": [
+"8818585349",
+"58ebb01280"
+],
+"ui:look_chain": [
+"44a732fc93",
+"dc37aa355f"
+],
+"ui:look_collection": [
+"81254e93e9",
+"8d2e5d2fc3"
+],
+"ui:look_energy": [
+"12ed77e9aa",
+"4e44f14769"
+],
+"ui:look_first_upgrade": [
+"5274bcd29d",
+"0cc4db5403"
+],
+"ui:look_first_upgrade_save": [
+"612c20a2d3",
+"263ce98080"
+],
+"ui:look_goal": [
+"3cad46bef4",
+"6e6085422b"
+],
+"ui:look_group_backgrounds": [
+"7ffc0aa9ee",
+"45cbc69e02"
+],
+"ui:look_group_outfits": [
+"933f5c416d",
+"30a6515c52"
+],
+"ui:look_level": [
+"6609ea74c3",
+"f0ff77f648"
+],
+"ui:look_next_upgrade": [
+"8a968a8180",
+"4ca3c0b79b"
+],
+"ui:look_open_shop": [
+"852ff512e2",
+"73c74b187d"
+],
+"ui:look_outfit_commute": [
+"c86d39a5d7",
+"881bfb43eb"
+],
+"ui:look_outfit_knit": [
+"99d0835204",
+"5703810498"
+],
+"ui:look_outfit_post": [
+"7b094875c4",
+"9d81ee6281"
+],
+"ui:look_outfit_raincoat": [
+"c251eca915",
+"5fb53f6dfc"
+],
+"ui:look_overload": [
+"c5e82ceb5a",
+"8c746c4fe2"
+],
+"ui:look_preview_only": [
+"9db024af6c",
+"ea2542ada7"
+],
+"ui:look_reach_level": [
+"b4d76b9616",
+"da68ed72ba"
+],
+"ui:look_spam": [
+"d78b6a2264",
+"2ce3c82d91"
+],
+"ui:look_stack": [
+"263975ec01",
+"b9b776ef58"
+],
+"ui:look_swipe": [
+"773508a6da",
+"66c370aeb9"
+],
+"ui:look_tab_talk": [
+"9c3388c989",
+"74a45c0386"
+],
+"ui:look_tab_title": [
+"e4187eeaba",
+"c0e1e00efe"
+],
+"ui:look_title_bus_stop": [
+"f84819d6e4",
+"e7fa65539d"
+],
+"ui:look_title_lights_plaza": [
+"25f4d2ab03",
+"109e3a7bdc"
+],
+"ui:look_title_rooftop": [
+"c737f2298f",
+"3ae5e4bf28"
+],
+"ui:look_title_walkway": [
+"8cbde768b8",
+"fdd312235a"
+],
+"ui:look_wallet": [
+"41664399cf",
+"fe3e77bff4"
+],
+"ui:low_battery_let_go_and": [
+"c976d40762",
+"d311bec156"
+],
+"ui:lucky_alert": [
+"640c32066d",
+"bcfe4b2312"
+],
+"ui:lv3_new": [
+"72656e4d87",
+"bd1428845a"
+],
+"ui:lv3_next": [
+"dae7e3612c",
+"604ebd8438"
+],
+"ui:lv3_ok": [
+"727ab5921a",
+"69c66da06c"
+],
+"ui:lv3_opened": [
+"7a4de1df93",
+"99a130aa7e"
+],
+"ui:lv3_reached": [
+"93f70dc917",
+"b56bb57d0e"
+],
+"ui:m": [
+"329e3b1b6f",
+"5d839dd623"
+],
+"ui:max_2": [
+"718490b625",
+"a2b1efc14b"
+],
+"ui:meeting_starts_in_10_min": [
+"709f0d5d1c",
+"9703ec1a93"
+],
+"ui:mega_rampage": [
+"54bf99f144",
+"582dcd9dcf"
+],
+"ui:merges_with_any_app": [
+"8bbbfd5bd8",
+"941baafea0"
+],
+"ui:milestone_value": [
+"33ad160823",
+"17b474c934"
+],
+"ui:min_suffix": [
+"c15079c344",
+"7eb1920948"
+],
+"ui:miru_best": [
+"f6a936381a",
+"0ea5ef7047"
+],
+"ui:miru_buy": [
+"7a673bac4f",
+"3ec9938f75"
+],
+"ui:miru_c4": [
+"e899592c44",
+"39c39778f2"
+],
+"ui:miru_c6": [
+"f93d75bde3",
+"686327884f"
+],
+"ui:miru_c9": [
+"8e59897d4e",
+"a14312e1b9"
+],
+"ui:miru_charge_interval": [
+"ffc6a28049",
+"3313d6808a"
+],
+"ui:miru_crash": [
+"cf5291e7ec",
+"e11dced018"
+],
+"ui:miru_cta": [
+"abb22231c8",
+"9458a48c23"
+],
+"ui:miru_cta_buy": [
+"db7d7d7c21",
+"abfdd180c3"
+],
+"ui:miru_cta_claim": [
+"35a5e384cf",
+"47b16e07b8"
+],
+"ui:miru_cta_fever": [
+"b57ca7ed2e",
+"a7b99ea9d5"
+],
+"ui:miru_cta_reset": [
+"6dc2c47eee",
+"88615d7b79"
+],
+"ui:miru_cta_sheet": [
+"3a818bb909",
+"5f8696af3d"
+],
+"ui:miru_cta_up": [
+"23eb20361d",
+"7198d00aa8"
+],
+"ui:miru_deck_card_empty": [
+"e04ea6e332",
+"c3b47f4c22"
+],
+"ui:miru_dock_deck": [
+"532d2fc2d7",
+"ed85658b06"
+],
+"ui:miru_dock_inbox": [
+"078fc447f7",
+"e024376ba3"
+],
+"ui:miru_dock_menu": [
+"6390aebf99",
+"377545e11f"
+],
+"ui:miru_dock_shop": [
+"66713b63ac",
+"d820849f45"
+],
+"ui:miru_dock_up": [
+"64625f9be4",
+"bd4b52e6d5"
+],
+"ui:miru_done_buy": [
+"8b09aea42e",
+"dbbda3d2f9"
+],
+"ui:miru_done_up": [
+"864f6452e5",
+"f1828545c3"
+],
+"ui:miru_energy": [
+"044cf5ed14",
+"9b21264f83"
+],
+"ui:miru_event_start": [
+"f061b49cdf",
+"a78c049d4e"
+],
+"ui:miru_fever": [
+"a00f8c565a",
+"1cf96e9640"
+],
+"ui:miru_fever_end": [
+"57696f8c6b",
+"89e5f5a8ef"
+],
+"ui:miru_first_down": [
+"97abe00985",
+"a9121aac6f"
+],
+"ui:miru_first_down_restart": [
+"a14cc5a52e",
+"afab6646fb"
+],
+"ui:miru_first_reset": [
+"e2a31f7e1c",
+"41cb5fd4ff"
+],
+"ui:miru_first_sync": [
+"a5ebc8a9e6",
+"e2e135b5e3"
+],
+"ui:miru_full_in": [
+"e2cc64dbe0",
+"f80d4cdb3f"
+],
+"ui:miru_hello": [
+"36f74feb6f",
+"b061f3f6f4"
+],
+"ui:miru_idle": [
+"e8db5ac693",
+"a731da4a9c"
+],
+"ui:miru_inbox_empty": [
+"6dacf96219",
+"03a6f4960a"
+],
+"ui:miru_level": [
+"8aa9ccada0",
+"32b8f29285"
+],
+"ui:miru_logo_name": [
+"a2d76e1fdb",
+"0f794dd324"
+],
+"ui:miru_mem_empty_tap": [
+"c8f7135f2f",
+"ff18f282a1"
+],
+"ui:miru_mem_hot_streak": [
+"ebb98d9d3c",
+"51bb0ed64c"
+],
+"ui:miru_mem_idle_long": [
+"6c0fd45424",
+"44c98ce237"
+],
+"ui:miru_mem_long_away": [
+"abae85b6d8",
+"afe1368ed3"
+],
+"ui:miru_mem_no_push_return": [
+"154cff3a76",
+"4551f139be"
+],
+"ui:miru_mem_post_reset": [
+"5425711411",
+"5162062b66"
+],
+"ui:miru_mem_spam_again": [
+"0f06a762e4",
+"0af7a1b779"
+],
+"ui:miru_milestone_25": [
+"ffe14c92fd",
+"68f58fb6d6"
+],
+"ui:miru_milestone_50": [
+"dd0dd27e8e",
+"b1fc1f7d4f"
+],
+"ui:miru_milestone_75": [
+"d420881229",
+"89eeed462c"
+],
+"ui:miru_name": [
+"a2d76e1fdb",
+"2a9e6e6edd"
+],
+"ui:miru_pat": [
+"7ca0d76d85",
+"c36bab5980"
+],
+"ui:miru_poke_1": [
+"791fb1d0f6",
+"d61fb5ee2c"
+],
+"ui:miru_poke_2": [
+"e6bc1b61cd",
+"c52c3b5d80"
+],
+"ui:miru_poke_3": [
+"eabbc9af2b",
+"0b39c17f54"
+],
+"ui:miru_poke_4": [
+"bbcc4b5075",
+"23971ded9f"
+],
+"ui:miru_purchase_paid": [
+"4b36168457",
+"e650ef2b87"
+],
+"ui:miru_purchase_thanks": [
+"835fcba8ca",
+"e5f67e720d"
+],
+"ui:miru_reminders_energy": [
+"5bd04101f1",
+"2955c0c2bb"
+],
+"ui:miru_reminders_energy_sub": [
+"d620d0bc22",
+"69905895d2"
+],
+"ui:miru_reminders_gift": [
+"97a3476954",
+"ec94b10a89"
+],
+"ui:miru_reminders_gift_sub": [
+"5ad9dd05fc",
+"67acce3331"
+],
+"ui:miru_reminders_label": [
+"5c04b6f32a",
+"1c9922eda4"
+],
+"ui:miru_reminders_return": [
+"1f55f80fa0",
+"9bd77a4a90"
+],
+"ui:miru_reminders_return_sub": [
+"101e2e4cfe",
+"09bd5644d0"
+],
+"ui:miru_reminders_unavailable": [
+"3fb219387b",
+"8b62ff9678"
+],
+"ui:miru_reset_intro": [
+"9923841d76",
+"28b2765ace"
+],
+"ui:miru_reset_intro_2": [
+"07a2464692",
+"c30e2b7362"
+],
+"ui:miru_return": [
+"64d40efc0b",
+"34d0ee1fca"
+],
+"ui:miru_reward": [
+"95bd0e7ffd",
+"9ae300fd02"
+],
+"ui:miru_season_start": [
+"c434c15518",
+"ce9e224b78"
+],
+"ui:miru_shop_done": [
+"4693468655",
+"686c1845f6"
+],
+"ui:miru_spam_block": [
+"5d80e2eada",
+"db8ee3bfb6"
+],
+"ui:miru_spam_call": [
+"90d32a9f3a",
+"592b32555e"
+],
+"ui:miru_spam_ring": [
+"c4fe7932fc",
+"6f132b9ea5"
+],
+"ui:miru_time_evening": [
+"866b9a4f60",
+"d7bc12bd08"
+],
+"ui:miru_time_lunch": [
+"a03e2fc4e2",
+"ce99c45a12"
+],
+"ui:miru_time_morning": [
+"8f508b00e7",
+"eb8bb7de5f"
+],
+"ui:miru_time_night": [
+"df33d42d9c",
+"9475afdb17"
+],
+"ui:miru_time_weekend": [
+"e97dfe6da2",
+"68a4bb41bf"
+],
+"ui:miru_tutorial_buy": [
+"503221d95e",
+"b0501802e2"
+],
+"ui:miru_tutorial_chain": [
+"a2c8894d16",
+"40cc6689e3"
+],
+"ui:miru_tutorial_done": [
+"b8f7872541",
+"416f1fe855"
+],
+"ui:miru_tutorial_goal": [
+"ac5120d432",
+"84fa996533"
+],
+"ui:miru_tutorial_offline": [
+"ef40382762",
+"1f06dda38e"
+],
+"ui:miru_tutorial_swipe": [
+"2cae047f49",
+"acf649f192"
+],
+"ui:miru_tutorial_upgrade": [
+"646c313132",
+"8570d076c4"
+],
+"ui:miru_unlock_achievements": [
+"3b0e7c84a9",
+"ab75de9b8e"
+],
+"ui:miru_unlock_ads": [
+"e028167ab1",
+"0dfdd913b4"
+],
+"ui:miru_unlock_assists": [
+"08304fa707",
+"f00831289b"
+],
+"ui:miru_unlock_attendance": [
+"8da02c1c9b",
+"4307859758"
+],
+"ui:miru_unlock_backup_shop": [
+"a3d9ade461",
+"13ee2a04d4"
+],
+"ui:miru_unlock_battery": [
+"947f231c2c",
+"4b2c898d13"
+],
+"ui:miru_unlock_book": [
+"6cb6e33675",
+"bc0c0c43bb"
+],
+"ui:miru_unlock_cloud": [
+"a6cb066c0d",
+"d0a03883b6"
+],
+"ui:miru_unlock_cloud_shop": [
+"5c0369bed4",
+"769563bb3e"
+],
+"ui:miru_unlock_cosmetics": [
+"59978bfd12",
+"b748af72fb"
+],
+"ui:miru_unlock_daily_challenge": [
+"8fc5761dc8",
+"c72ceb1628"
+],
+"ui:miru_unlock_data_shop": [
+"77bda98894",
+"a5b7db3653"
+],
+"ui:miru_unlock_deck": [
+"4615646ced",
+"91fac93034"
+],
+"ui:miru_unlock_dnd": [
+"6f49ea7056",
+"baf12f6f3c"
+],
+"ui:miru_unlock_event_cards": [
+"73b0f5224e",
+"37c79fc56a"
+],
+"ui:miru_unlock_fever": [
+"8fc5115f20",
+"6a6055c481"
+],
+"ui:miru_unlock_game_apps": [
+"9c02d38d2c",
+"ea92503a38"
+],
+"ui:miru_unlock_growth": [
+"7943c573cf",
+"833f0f6fcf"
+],
+"ui:miru_unlock_inbox": [
+"bd51567ee1",
+"ff93237e10"
+],
+"ui:miru_unlock_interrupt_block": [
+"bbb962adce",
+"dcd74e9ce1"
+],
+"ui:miru_unlock_leaderboard": [
+"c987acf08a",
+"f4ead7c08a"
+],
+"ui:miru_unlock_missions": [
+"37b04bbef3",
+"440615d4b7"
+],
+"ui:miru_unlock_pass": [
+"f8b9da8d3c",
+"c41ade8481"
+],
+"ui:miru_unlock_power_bank": [
+"9360e4a925",
+"9bba1cac0f"
+],
+"ui:miru_unlock_premium": [
+"a1d58b206c",
+"fade297a4e"
+],
+"ui:miru_unlock_pro": [
+"9851211266",
+"05321026e9"
+],
+"ui:miru_unlock_reset": [
+"603fa27fd8",
+"5c5e95d807"
+],
+"ui:miru_unlock_shop": [
+"ce3ebfae82",
+"cf8f917937"
+],
+"ui:miru_unlock_spam_filter": [
+"6c78b740f4",
+"694b8c131f"
+],
+"ui:miru_unlock_synergy": [
+"f8cf55930c",
+"f0a550f387"
+],
+"ui:miru_unlock_upgrade": [
+"1ac1432850",
+"047f59f01f"
+],
+"ui:miss": [
+"835365442b",
+"0e34533822"
+],
+"ui:miss_2": [
+"dd916d68a8",
+"2c0aeba16b"
+],
+"ui:miss_a_day_and_you": [
+"e75789f173",
+"0209748ea4"
+],
+"ui:mission_done": [
+"bb0ef00335",
+"2866af3994"
+],
+"ui:mission_reward_claimed": [
+"bcdf788f0e",
+"c34f6efce0"
+],
+"ui:missions_all_done": [
+"c9c4fd3a69",
+"51f70d7d5e"
+],
+"ui:mobile_1_284_reports": [
+"7e74e6457b",
+"ce2c2010ca"
+],
+"ui:monthly_pass": [
+"4ccb027d08",
+"621c851a3b"
+],
+"ui:more_to_lv_value_2": [
+"44c6dab273",
+"efe72babbe"
+],
+"ui:music": [
+"3f7ec73671",
+"287de17158"
+],
+"ui:music_sub": [
+"63c152c565",
+"f21f01e82c"
+],
+"ui:music_volume": [
+"c7593bda29",
+"df461a5a3f"
+],
+"ui:my_best": [
+"b08c418fa0",
+"a04306ee88"
+],
+"ui:my_best_2": [
+"0b61a9c58f",
+"9112def090"
+],
+"ui:my_best_p": [
+"fc1f681e6e",
+"d7bc56e23e"
+],
+"ui:n_value_is_based_on": [
+"6136604dab",
+"7e8b98c05b"
+],
+"ui:new_app": [
+"ab41d65642",
+"90531c1e14"
+],
+"ui:new_best": [
+"f0c943def3",
+"0c9209a446"
+],
+"ui:new_best_2": [
+"28663e56f4",
+"0c9209a446"
+],
+"ui:new_card_ready": [
+"08c1b415b6",
+"4ef0afdf9e"
+],
+"ui:new_message": [
+"3fe696c249",
+"3e9c5a2bde"
+],
+"ui:new_video_uploaded": [
+"afd27f5e70",
+"1c8c5fe34b"
+],
+"ui:next": [
+"e6cc6721ae",
+"5f014c9b84"
+],
+"ui:next_action": [
+"cb7e701090",
+"c0eabe9b67"
+],
+"ui:next_action_label": [
+"58acb8f603",
+"5bf33fbe94"
+],
+"ui:next_action_stage": [
+"cb66ce14b0",
+"cb66ce14b0"
+],
+"ui:next_charge_in": [
+"127bd72e31",
+"9e09456223"
+],
+"ui:next_milestone": [
+"cc9fb987d0",
+"2c76a6bbe1"
+],
+"ui:next_milestone_lv": [
+"95e259e418",
+"e4e5b5fb3b"
+],
+"ui:next_upgrade": [
+"4f0a77a727",
+"7ba151cd4c"
+],
+"ui:nice_now_upgrade_to_raise": [
+"0940374fb9",
+"5e5de444f4"
+],
+"ui:no_keys_left_today": [
+"d426dd06cb",
+"9416c626d5"
+],
+"ui:no_random_chance_items": [
+"acd84c798a",
+"2f1ee91b46"
+],
+"ui:no_thanks": [
+"2b11d4a271",
+"771bd90492"
+],
+"ui:none": [
+"9fe42106c1",
+"44cde2d98f"
+],
+"ui:not_right_now": [
+"53a86f012e",
+"b9b8ce59f8"
+],
+"ui:notice_card_detail": [
+"b86ca1f562",
+"2d396da9ed"
+],
+"ui:notification_board": [
+"6b427e2a80",
+"b6cba4cfd1"
+],
+"ui:notification_tsunami": [
+"92a1f26bfe",
+"94b65f252b"
+],
+"ui:notifications": [
+"c881c77abb",
+"8e06250b4d"
+],
+"ui:now": [
+"c657589124",
+"0aa8e985c9"
+],
+"ui:now_open": [
+"7a4de1df93",
+"cbe8c7d852"
+],
+"ui:offline_cap_note": [
+"a6c5e5359d",
+"571973aaeb"
+],
+"ui:offline_nothing_yet": [
+"d1b4bb71e7",
+"18178c562b"
+],
+"ui:ok": [
+"3cfc549766",
+"3fd967d09a"
+],
+"ui:on_a_new_best": [
+"67ade852bb",
+"37dfc58d53"
+],
+"ui:on_completion": [
+"a21405b652",
+"dd8e70811e"
+],
+"ui:onb_alert_rain": [
+"0207a3aa64",
+"e5266b30f2"
+],
+"ui:onb_battery_empty": [
+"7db3f1a431",
+"05e752c6e5"
+],
+"ui:onb_battery_recharge": [
+"a2612fbf91",
+"6eeb1b5dac"
+],
+"ui:onb_board": [
+"c048609594",
+"fcbdc79520"
+],
+"ui:onb_browse_cosmetics": [
+"bf1fb43183",
+"b9e05ce2b6"
+],
+"ui:onb_dock_deck": [
+"bca8fbcc30",
+"9eaa1a3457"
+],
+"ui:onb_dock_menu": [
+"e9a43ca20d",
+"e4add9967a"
+],
+"ui:onb_dock_reward": [
+"cc83fc59aa",
+"3d06002f00"
+],
+"ui:onb_dock_shop": [
+"229eeb7454",
+"d544ca8531"
+],
+"ui:onb_dock_upgrade": [
+"f75587abcc",
+"565e088008"
+],
+"ui:onb_first_level": [
+"2eec98e08b",
+"2d615f13b6"
+],
+"ui:onb_first_unlock": [
+"d7febbd0e8",
+"5776a78ce5"
+],
+"ui:onb_greet": [
+"f764bdf702",
+"412eac32c0"
+],
+"ui:onb_handoff": [
+"1630fc635f",
+"519d2e0916"
+],
+"ui:onb_high_five": [
+"454f03853a",
+"ff025fd3f0"
+],
+"ui:onb_high_five_clap": [
+"5be8f8ee50",
+"7e31c82a68"
+],
+"ui:onb_high_five_hit": [
+"789e3834ce",
+"1db712d227"
+],
+"ui:onb_hud_battery": [
+"e94eb437b8",
+"bb723fde25"
+],
+"ui:onb_hud_level": [
+"08f0ec7545",
+"96108d2122"
+],
+"ui:onb_hud_points": [
+"de1177d444",
+"9e56de5cd3"
+],
+"ui:onb_next": [
+"8d4c3efde8",
+"39d3d0efd2"
+],
+"ui:onb_next_placeholder": [
+"cb7e701090",
+"3d08ec4be5"
+],
+"ui:onb_notice_accept": [
+"2df08399fc",
+"d6c15c4351"
+],
+"ui:onb_notice_battery": [
+"c43c1421b0",
+"3102610e81"
+],
+"ui:onb_notice_no": [
+"720f3eddbe",
+"61e637e90c"
+],
+"ui:onb_notice_offer": [
+"f0c6c544a4",
+"a1caeb5a8f"
+],
+"ui:onb_notice_pv_body": [
+"b4d203ba63",
+"ef6e540205"
+],
+"ui:onb_notice_pv_now": [
+"ea6ef15019",
+"0aa8e985c9"
+],
+"ui:onb_notice_pv_title": [
+"a825e3df92",
+"3f48d362f2"
+],
+"ui:onb_notice_skip": [
+"b829c3b7f7",
+"918fed30e6"
+],
+"ui:onb_notice_unavailable": [
+"feef502d6c",
+"f5e38d4c0b"
+],
+"ui:onb_notice_yes": [
+"bbf48aaeb9",
+"3495eea37a"
+],
+"ui:onb_points": [
+"cf3d4ab803",
+"dec4893f30"
+],
+"ui:onb_pop": [
+"2aec8e814a",
+"4a67b68df9"
+],
+"ui:onb_pop_reaction": [
+"6d2cbe1e9a",
+"9f94584da1"
+],
+"ui:onb_praise": [
+"9bbbe0b7f3",
+"96da81221d"
+],
+"ui:onb_return": [
+"9a94f9fdd9",
+"ca90515f0d"
+],
+"ui:onb_swipe": [
+"9ccfc6180a",
+"91cd18155d"
+],
+"ui:onb_world": [
+"82de1ec33a",
+"ba69f8da2d"
+],
+"ui:one_more": [
+"be5adac0c9",
+"a4d4a14815"
+],
+"ui:opens_at_reset": [
+"37f3993b8b",
+"b4f27c6163"
+],
+"ui:or_sign_in": [
+"94c083b691",
+"2f80ba004a"
+],
+"ui:out_of_deck": [
+"f24aa0464d",
+"766e274f2e"
+],
+"ui:out_of_deck_2": [
+"5d24ba846f",
+"9720ea90db"
+],
+"ui:overclock_3h_daily": [
+"02087e3e6f",
+"f78a337379"
+],
+"ui:overclock_name": [
+"d3db0a725f",
+"1c4f0eaa42"
+],
+"ui:overflow_discarded": [
+"ec53b1d7e2",
+"5eb0875f28"
+],
+"ui:overheat_guard": [
+"d45bb1d587",
+"55af717172"
+],
+"ui:overload": [
+"864b0236a8",
+"7025640101"
+],
+"ui:overload_full_detail": [
+"12767471be",
+"8fa531ce45"
+],
+"ui:overload_full_now": [
+"b642f43aa6",
+"a581582db0"
+],
+"ui:overload_wave": [
+"ba36783dd0",
+"542a5d5828"
+],
+"ui:overload_wave_up_to_9": [
+"f237882407",
+"a78e3a24b7"
+],
+"ui:owned": [
+"1fdb28975a",
+"eec5471a03"
+],
+"ui:owned_apps": [
+"a20339d1fb",
+"6b4aa7eab7"
+],
+"ui:pass": [
+"b05a7df6c7",
+"89477faab3"
+],
+"ui:pass_bonus": [
+"3ea81ea41c",
+"2eb6faba53"
+],
+"ui:pass_claim_no_ad": [
+"ef8ccb490b",
+"8e1da7cd81"
+],
+"ui:pass_days": [
+"8357d53387",
+"3bc14ed255"
+],
+"ui:pass_perk": [
+"dc1f06db28",
+"8aaba7ee64"
+],
+"ui:pass_started": [
+"4c81ca4fa8",
+"eeee2dfbfa"
+],
+"ui:pay": [
+"91e61c0057",
+"0e55736d6a"
+],
+"ui:pay_2": [
+"7cfd51a217",
+"797ab43ce2"
+],
+"ui:payment_complete": [
+"9b73e31ac4",
+"8474b6f535"
+],
+"ui:per_30_days": [
+"4bbcf378a1",
+"c80da41458"
+],
+"ui:perk_active": [
+"cd2e645dc3",
+"fe1bb256b3"
+],
+"ui:permanent_upgrades_that_survive_resets": [
+"28e32b6adc",
+"b2d71606da"
+],
+"ui:pick": [
+"946c6894db",
+"d8501fdb95"
+],
+"ui:pick_2": [
+"d3c6682cc1",
+"03895f5f17"
+],
+"ui:piece_name": [
+"62a2fd2c5d",
+"ac4f19a288"
+],
+"ui:pieces_owned": [
+"525b850018",
+"7d44aa9f55"
+],
+"ui:please_answer_the_ad_consent": [
+"bf225dea99",
+"ae459749af"
+],
+"ui:pop": [
+"0d8ae224d0",
+"b00a427bf0"
+],
+"ui:pop_2": [
+"28656fd631",
+"d0a45695ad"
+],
+"ui:pop_a_10_chain_in": [
+"17d6b5cf31",
+"4e8544f4e7"
+],
+"ui:power_bank_use": [
+"9286579c9e",
+"d21f69903d"
+],
+"ui:power_saving_battery_4": [
+"eff62fd2c4",
+"a39534cbba"
+],
+"ui:pr_go_backup": [
+"5c14289783",
+"f6da0f5f2a"
+],
+"ui:pr_go_cloud": [
+"e3ed6d2339",
+"7250c412d8"
+],
+"ui:pr_got_files": [
+"229f9c01c5",
+"f40d371359"
+],
+"ui:pr_got_gb": [
+"8d55c42cdb",
+"ddc135c985"
+],
+"ui:pr_nth": [
+"3a53ff73c4",
+"c19684ec6f"
+],
+"ui:pr_reset_n": [
+"72515deb60",
+"d7e1198083"
+],
+"ui:pr_run_level": [
+"4d39602eb9",
+"8be6aa39ef"
+],
+"ui:pr_sync_n": [
+"cc5c93d2a9",
+"11c14dd078"
+],
+"ui:pr_title_reset": [
+"5c007cd7d3",
+"8b0e212990"
+],
+"ui:pr_title_sync": [
+"b406fd2d79",
+"3e24da853f"
+],
+"ui:pr_total_files": [
+"4e7fb7118f",
+"5dd673ce71"
+],
+"ui:pr_total_gb": [
+"ace9a5f593",
+"9ef6f43d99"
+],
+"ui:premium": [
+"297613bcac",
+"43f0e154e7"
+],
+"ui:premium_2": [
+"f1d8752111",
+"439f0e2547"
+],
+"ui:premium_raised": [
+"bef2ea4297",
+"c93bf91d2b"
+],
+"ui:premium_version": [
+"54db46852d",
+"41a660e99c"
+],
+"ui:premium_voucher_1": [
+"5376f5ad35",
+"064b5d1a5a"
+],
+"ui:premium_voucher_1_worth_data": [
+"5357e7819e",
+"428810b47b"
+],
+"ui:press_back_again_to_exit": [
+"d222ba13d4",
+"0645435ef8"
+],
+"ui:price": [
+"bfed153b1c",
+"c63e525ed2"
+],
+"ui:privacy_policy": [
+"f87f8c9666",
+"4ac5734c7f"
+],
+"ui:pro_bought": [
+"4703dd44f5",
+"99d5f138ac"
+],
+"ui:pro_opens_at": [
+"d22b5bf5af",
+"78a569ae88"
+],
+"ui:pro_owned": [
+"d586c2f3b0",
+"84cbd84cc4"
+],
+"ui:pro_ready": [
+"019c09964d",
+"c58474f77d"
+],
+"ui:promo_sub": [
+"3bdd1f27f4",
+"3129aa9e84"
+],
+"ui:promo_tag": [
+"597c8c0a37",
+"0df6c02166"
+],
+"ui:promo_title": [
+"19f8af93a0",
+"bc73849a2e"
+],
+"ui:provider_google": [
+"a364f80e55",
+"a364f80e55"
+],
+"ui:provider_kakao": [
+"06d5095e6a",
+"e4629e2621"
+],
+"ui:pt_cta": [
+"f397ab666d",
+"fc2c075f32"
+],
+"ui:pt_deck": [
+"4b34c46d15",
+"004e53a4ee"
+],
+"ui:pt_fever": [
+"f2bf14a4a5",
+"290b660fa1"
+],
+"ui:pt_inbox": [
+"b4c6eece6a",
+"a9a654de68"
+],
+"ui:pull_down_shop_upgrades_deck": [
+"09ee0f4f5b",
+"0be380e72e"
+],
+"ui:pull_down_to_open_the": [
+"5e5770c587",
+"aa55358bf3"
+],
+"ui:purchase_failed": [
+"00b7d95f82",
+"47b6de2920"
+],
+"ui:purchase_pending": [
+"30ae94bb6e",
+"d6b832d598"
+],
+"ui:purchase_restored": [
+"d755a35e09",
+"414abd9017"
+],
+"ui:purchase_store_opening": [
+"a514843078",
+"43dcc76a94"
+],
+"ui:purchase_store_retry": [
+"5e0d3dd425",
+"45b5544a4c"
+],
+"ui:purchases_are_test_only_for": [
+"be39c78876",
+"5c24fc8268"
+],
+"ui:put_2_or_more_apps": [
+"1115ee2a9e",
+"0d44a987fa"
+],
+"ui:pv_adfree": [
+"735567c2a1",
+"1bd2794b79"
+],
+"ui:pv_daily": [
+"16f8167382",
+"7129778f9d"
+],
+"ui:pv_hours": [
+"50ebe42b79",
+"7345142519"
+],
+"ui:pv_note": [
+"ebcf9097fc",
+"ba7e21c03b"
+],
+"ui:pv_now": [
+"88332b9360",
+"55b5a3bee7"
+],
+"ui:pv_oc": [
+"6e7486acf1",
+"2eb994ca2e"
+],
+"ui:pv_prestige": [
+"f14e90b203",
+"5a2748a0dd"
+],
+"ui:pv_speed": [
+"e08b96e8d6",
+"4769756359"
+],
+"ui:pv_title": [
+"51207cfc53",
+"78fc6b253f"
+],
+"ui:pv_total": [
+"d4c64b191a",
+"f5c5d3b316"
+],
+"ui:pv_up_to": [
+"7a4d942817",
+"0c6ad90de7"
+],
+"ui:pv_worth": [
+"e6789ffce8",
+"c3706f4dae"
+],
+"ui:pz_hook_month": [
+"666a8403cf",
+"f8231b56df"
+],
+"ui:pz_hook_turbo": [
+"165d2914f8",
+"c1c8d05c8b"
+],
+"ui:pz_hook_ultra": [
+"5a2368c379",
+"9be0ce60f2"
+],
+"ui:pz_per_day": [
+"b99652b24f",
+"6b062bac56"
+],
+"ui:pz_perk_daily": [
+"0d3d7cfd98",
+"d54ba03e97"
+],
+"ui:pz_perk_now": [
+"60824120e4",
+"0296c11bc2"
+],
+"ui:pz_tag_turbo": [
+"2074745786",
+"698873fd6c"
+],
+"ui:pz_tag_ultra": [
+"6e8f4287a6",
+"16ffd7052c"
+],
+"ui:quit": [
+"02e3577cbe",
+"0acf1e0d9e"
+],
+"ui:rampage": [
+"6184cbc7ff",
+"7db907c206"
+],
+"ui:rank_empty": [
+"f6bad12164",
+"e8d4ecdea6"
+],
+"ui:rank_guest": [
+"a846ae671c",
+"885205c538"
+],
+"ui:rank_last_week": [
+"edb7f7afaf",
+"c364a21771"
+],
+"ui:rank_me": [
+"fe00d0e64a",
+"8a79a5f8c0"
+],
+"ui:rank_offline": [
+"a483ff0d94",
+"29144e0506"
+],
+"ui:rank_posted": [
+"bf0f902826",
+"f998457344"
+],
+"ui:rank_resets": [
+"01c22746b3",
+"6f48490c2b"
+],
+"ui:rank_sign_in": [
+"c3089c1f5c",
+"18f6658ef0"
+],
+"ui:rank_tier_first": [
+"01b7c64435",
+"fa2e49d5b6"
+],
+"ui:rank_tier_joined": [
+"02a10fc0a8",
+"3bf46507fc"
+],
+"ui:rank_tier_top10": [
+"fa41587c12",
+"7a1768ee41"
+],
+"ui:rank_tier_top100": [
+"8595846135",
+"c4ff0312ab"
+],
+"ui:rank_week": [
+"6fb38ca36c",
+"4d958aa847"
+],
+"ui:really_reset_tap_again": [
+"ad2d75d10d",
+"1d39aec0bc"
+],
+"ui:really_sync_tap_again": [
+"7d3eeb56c0",
+"21f1ddc880"
+],
+"ui:reboot_frozen_apps_100_times": [
+"ec0fd84b6b",
+"8cd8a3bad6"
+],
+"ui:recommended_for_you": [
+"61c8346acf",
+"7b805ef609"
+],
+"ui:records": [
+"7dc005f838",
+"40c5d85230"
+],
+"ui:reduce_motion": [
+"8e6d41cb54",
+"e2328e6c4a"
+],
+"ui:reset": [
+"1fa31be327",
+"84e8611b2e"
+],
+"ui:reset_sync": [
+"50bb7bb790",
+"3eaeb5ce55"
+],
+"ui:reset_unlocks_at": [
+"f1268fe07c",
+"6a2b5069d8"
+],
+"ui:resets": [
+"ffe7bd5ab5",
+"7477422bc5"
+],
+"ui:resets_left": [
+"01fca82530",
+"b5d2554e2d"
+],
+"ui:restart": [
+"6cfe7cdbcb",
+"f1e8dcbf0c"
+],
+"ui:restarted_income_30": [
+"a084674804",
+"4f8062717b"
+],
+"ui:ret_battery": [
+"8a1ab5a95f",
+"36de516708"
+],
+"ui:ret_expired": [
+"d8c3867620",
+"4bb68d57e2"
+],
+"ui:ret_unlocked": [
+"7a4de1df93",
+"99a130aa7e"
+],
+"ui:revealed_on_unlock": [
+"7a48f46f7c",
+"49ed7d114f"
+],
+"ui:reward": [
+"59285121b5",
+"f3b63289a5"
+],
+"ui:reward_claimed": [
+"7c8f2fdaee",
+"85187976c9"
+],
+"ui:reward_got": [
+"dd2dac0599",
+"f3b63289a5"
+],
+"ui:reward_head_ach": [
+"ed443e4be2",
+"a1ff764b91"
+],
+"ui:reward_head_ad": [
+"2086846ae1",
+"4e4cfe316f"
+],
+"ui:reward_head_attend": [
+"8a230311cb",
+"f8b934d631"
+],
+"ui:reward_head_book": [
+"cd8157dfe6",
+"3b0b8fa15d"
+],
+"ui:reward_head_growth": [
+"0d3bf70add",
+"139eef8da6"
+],
+"ui:reward_head_missions": [
+"a3ceac8992",
+"c63beaa6bc"
+],
+"ui:reward_head_rookie": [
+"79e3cbe187",
+"a8975aa274"
+],
+"ui:rg_buy": [
+"918634b68b",
+"7e57c60390"
+],
+"ui:rg_claim": [
+"72aa9005a0",
+"e1e1329a09"
+],
+"ui:rg_go_inbox": [
+"7766258cc0",
+"812ef3fc91"
+],
+"ui:rg_go_shop": [
+"c2b8ac4b0b",
+"2a9ab1006b"
+],
+"ui:rg_move_burst": [
+"b5d8733195",
+"21130857a1"
+],
+"ui:rg_move_purchase_in_one": [
+"377392657c",
+"9a7be14b1a"
+],
+"ui:rg_move_setup": [
+"0fcb088624",
+"0795232a81"
+],
+"ui:rg_save": [
+"a959925b3b",
+"445b0a32d2"
+],
+"ui:rg_unlock": [
+"9939e4c80f",
+"d6eb617460"
+],
+"ui:row_app_info": [
+"25a595945d",
+"9dd7384248"
+],
+"ui:rows": [
+"7e23d70d8b",
+"155be28960"
+],
+"ui:s_to_reward": [
+"87119441e3",
+"4cc5441260"
+],
+"ui:same_apps_snap_together_4": [
+"db634814d5",
+"2daf23a5d2"
+],
+"ui:same_apps_stick_together": [
+"3f6ea71726",
+"975eb041ad"
+],
+"ui:save_conflict_body": [
+"ad09b82d8e",
+"23029c7eca"
+],
+"ui:save_conflict_title": [
+"e0053ed8d0",
+"66d0e9559d"
+],
+"ui:set_of": [
+"ef41188afc",
+"ebbbedb841"
+],
+"ui:settings": [
+"bf2487912a",
+"1dfb67011c"
+],
+"ui:shade_help": [
+"c6a57c3016",
+"dc2bbfab63"
+],
+"ui:shop_done_go": [
+"9210ecfd40",
+"28fbca9442"
+],
+"ui:shop_done_next": [
+"70c7132e7f",
+"f43d6b83d4"
+],
+"ui:shop_done_reset": [
+"88e6f44aa3",
+"0267d9803e"
+],
+"ui:short": [
+"2734c03364",
+"f6492a825d"
+],
+"ui:sign_in_failed": [
+"6324d2b2d5",
+"6faf05eb05"
+],
+"ui:sign_in_google": [
+"59f7ed9a9d",
+"690985c662"
+],
+"ui:sign_in_kakao": [
+"b06a2e41f7",
+"b6b4f16320"
+],
+"ui:sign_in_to_back_up": [
+"6e1d0a55c4",
+"5e82ae14aa"
+],
+"ui:sign_out": [
+"0ded8dcdbc",
+"e40f7bcd35"
+],
+"ui:signed_in": [
+"cb62791f13",
+"37a557d6c2"
+],
+"ui:signed_in_as": [
+"23f8b8a976",
+"83ec004323"
+],
+"ui:signed_out": [
+"aef8bd825b",
+"7b26df512f"
+],
+"ui:signing_in": [
+"997e5d5f97",
+"46805a8472"
+],
+"ui:skip_guide": [
+"74b40857f2",
+"26819b5e47"
+],
+"ui:slots": [
+"c835011403",
+"eba6b6290a"
+],
+"ui:slots_2": [
+"ae6cd73434",
+"a5c934b74d"
+],
+"ui:slots_min_only_apps_in": [
+"171be6cc47",
+"02ad416030"
+],
+"ui:sound_effects": [
+"2fea69eadc",
+"7e1cd5d88b"
+],
+"ui:sound_on": [
+"66569bd657",
+"e77b12dac5"
+],
+"ui:sound_vibration": [
+"c66e6736b0",
+"b9fdd3f053"
+],
+"ui:sp_after": [
+"a36945637d",
+"64acf6be52"
+],
+"ui:sp_back": [
+"861474dfb0",
+"0266c960cb"
+],
+"ui:sp_bought": [
+"cdaf7563e2",
+"fd7474bff0"
+],
+"ui:sp_cancel": [
+"1972a1a518",
+"ef133eb749"
+],
+"ui:sp_ceiling": [
+"fc4b45d910",
+"9b074aeb38"
+],
+"ui:sp_err_done": [
+"cce4efff8c",
+"cad862be11"
+],
+"ui:sp_err_none": [
+"2efb604833",
+"60db9fa6aa"
+],
+"ui:sp_err_unknown": [
+"47f7bd0d61",
+"b8101748ca"
+],
+"ui:sp_files": [
+"8b2ba66591",
+"fea0a4ae4c"
+],
+"ui:sp_files_have": [
+"8bb4376d86",
+"ef783f451a"
+],
+"ui:sp_files_none": [
+"7ee143b96c",
+"8168fac315"
+],
+"ui:sp_files_shop": [
+"ae6fde5512",
+"513ae33636"
+],
+"ui:sp_go": [
+"7ec939dce7",
+"7529deb5bd"
+],
+"ui:sp_go_up": [
+"1368b46c7e",
+"9e4779a1b9"
+],
+"ui:sp_loading": [
+"c34e7a2c6e",
+"64a535a556"
+],
+"ui:sp_lose": [
+"83f68eb981",
+"22c82af54e"
+],
+"ui:sp_more": [
+"f7c596f9c4",
+"b7f16e1146"
+],
+"ui:sp_more_n": [
+"ccaa05186f",
+"e77e891d3e"
+],
+"ui:sp_new": [
+"9d03ac8149",
+"744f394805"
+],
+"ui:sp_now": [
+"1d45fc1232",
+"063c496829"
+],
+"ui:sp_offer_gb": [
+"eaae73c9fe",
+"433edc909e"
+],
+"ui:sp_offer_go": [
+"86d97921f9",
+"a1e8e39476"
+],
+"ui:sp_offer_later": [
+"34540897fa",
+"60655c18f0"
+],
+"ui:sp_offer_s": [
+"5f0211c492",
+"d39128ad45"
+],
+"ui:sp_offer_t": [
+"b830d244af",
+"0b82f6f46e"
+],
+"ui:sp_paid": [
+"a213223aba",
+"4ef80ff784"
+],
+"ui:sp_pick": [
+"430af46c87",
+"83b3c91b23"
+],
+"ui:sp_requote": [
+"c8487df831",
+"dde43ee825"
+],
+"ui:sp_reset": [
+"bb7d82ad72",
+"cb5661dd77"
+],
+"ui:sp_reset_go": [
+"0f07413362",
+"37f84842d0"
+],
+"ui:sp_reset_new": [
+"178ff883b5",
+"79e0ca76ca"
+],
+"ui:sp_reset_nosync": [
+"8543883a19",
+"7c7899c049"
+],
+"ui:sp_reset_paid": [
+"4590e17c03",
+"34db13cb90"
+],
+"ui:sp_reset_sync": [
+"25fed1614b",
+"1fc67ba607"
+],
+"ui:sp_total": [
+"b98bf333e1",
+"e0802ef7fd"
+],
+"ui:spam_breaks_chain": [
+"d3501308f9",
+"4b4a4fb6a2"
+],
+"ui:spam_call": [
+"7a623d03bf",
+"5f6ddb90a6"
+],
+"ui:spam_text": [
+"121c3553a8",
+"ebe7586506"
+],
+"ui:speed": [
+"3ce63a3036",
+"cb2b293436"
+],
+"ui:speed_active_days": [
+"7fd97d3309",
+"7fd97d3309"
+],
+"ui:speed_active_title": [
+"119de60468",
+"de11c1e9f2"
+],
+"ui:speed_applied": [
+"65c1d32e13",
+"db9b6a1497"
+],
+"ui:speed_apply_hint": [
+"d63722aa57",
+"31a0ec096f"
+],
+"ui:speed_daily_paid": [
+"4b91c833f5",
+"27a4c53777"
+],
+"ui:speed_daily_previous": [
+"2eac381c1f",
+"487d262e90"
+],
+"ui:speed_daily_wait": [
+"9b21343bb7",
+"c08ed592c6"
+],
+"ui:speed_files_bonus": [
+"9328b1a4c7",
+"1c39181d2f"
+],
+"ui:speed_files_locked": [
+"b96d17b19d",
+"34c0d9cff3"
+],
+"ui:speed_now_rate": [
+"e97a089406",
+"48ab6dceda"
+],
+"ui:speed_prestige": [
+"2bfddd9f68",
+"b400776454"
+],
+"ui:speed_time_left": [
+"66abb6f765",
+"9d53b20c28"
+],
+"ui:speed_upgrade_ultra": [
+"c0e33b9e32",
+"4d85db0ecd"
+],
+"ui:stack_detail": [
+"5050a325eb",
+"5f5b136e30"
+],
+"ui:start_1_keys": [
+"fe5c69427f",
+"ea4d56e919"
+],
+"ui:starter_pack": [
+"2d8dfc228b",
+"9eaa0ddf7a"
+],
+"ui:starter_pack_2": [
+"120dc5db58",
+"def2beb99b"
+],
+"ui:starter_pack_claimed": [
+"3d70ef4974",
+"346f313bb5"
+],
+"ui:steps": [
+"2b632a8e29",
+"a66563b8a3"
+],
+"ui:steps_left": [
+"6963c90ace",
+"134919b80e"
+],
+"ui:stop": [
+"39284f0a8d",
+"95228548dd"
+],
+"ui:storage_cleaned_up": [
+"0531056791",
+"c37f2a33d7"
+],
+"ui:streak": [
+"8bc066c229",
+"9be44e5ec3"
+],
+"ui:suspected_spam": [
+"cfa935ec1d",
+"82fd278f3b"
+],
+"ui:suspected_spam_call_swipe_to": [
+"47caab1b8b",
+"098b8d9b2d"
+],
+"ui:swipe_away_the_one_in": [
+"77e3fa5b34",
+"53a8adddeb"
+],
+"ui:swipe_energy_count": [
+"338b027023",
+"91051a81e5"
+],
+"ui:swipe_sideways_to_clear": [
+"9b67b6b874",
+"4dd0e41700"
+],
+"ui:swipe_this_one_to_merge": [
+"825ab4bdfe",
+"45ad84662d"
+],
+"ui:swipe_to_clear": [
+"fac86fc3fc",
+"f02714bd30"
+],
+"ui:swipes": [
+"2b72752895",
+"72611d558d"
+],
+"ui:sx_appSlots": [
+"6880e07dfc",
+"fb9ba0fdb7"
+],
+"ui:sx_at_lv": [
+"a562f429ea",
+"c7e6621461"
+],
+"ui:sx_backupFileMultiplierPermille": [
+"edee04b36c",
+"993ca92af8"
+],
+"ui:sx_backupPricePercent": [
+"2406622541",
+"5fae942f38"
+],
+"ui:sx_backupShopStage": [
+"04b6a00edb",
+"71f01632b4"
+],
+"ui:sx_backupValueMaxRank": [
+"b01748820c",
+"870b1a205b"
+],
+"ui:sx_backupValuePriceFiles": [
+"750fb72773",
+"0511960386"
+],
+"ui:sx_baseOfflineCapMs": [
+"a48902ffab",
+"13e72a272b"
+],
+"ui:sx_batteryChargeMs": [
+"b2e5e062e7",
+"5a12b4ede2"
+],
+"ui:sx_callIntervalSwipes": [
+"85fb237c38",
+"c9348f5f9c"
+],
+"ui:sx_chainBonusTenthsPerLink": [
+"63e6d431bc",
+"37d4b8e626"
+],
+"ui:sx_crashIntervalSwipes": [
+"5f36a1066b",
+"c18e0c713e"
+],
+"ui:sx_eventSlots": [
+"e616754d59",
+"173cd388d0"
+],
+"ui:sx_hour": [
+"5da684fa13",
+"5807eca3ab"
+],
+"ui:sx_min": [
+"329e3b1b6f",
+"9d79caf94e"
+],
+"ui:sx_notificationValuePermille": [
+"31425c407d",
+"2ecf2924f5"
+],
+"ui:sx_sec": [
+"2461350c9a",
+"2c779b247e"
+],
+"ui:sx_storageIntervalSwipes": [
+"6b0eef28b7",
+"aa5e3fdcb4"
+],
+"ui:sync_locked": [
+"f6e5cd87d6",
+"f9686d7e3c"
+],
+"ui:sync_locked_now": [
+"afc79b84ff",
+"afc79b84ff"
+],
+"ui:sync_unlocks_at_lv_now": [
+"f1268fe07c",
+"6a2b5069d8"
+],
+"ui:synergy": [
+"c9c8343fa1",
+"677e6902e4"
+],
+"ui:synergy_preview": [
+"0fbda9282c",
+"16413d6743"
+],
+"ui:system_alert_swipe_to_handle": [
+"7642bc4c65",
+"0949349afb"
+],
+"ui:tap_like_crazy_each_tap": [
+"a4a524033d",
+"d58e7a6269"
+],
+"ui:tap_the_app_store": [
+"56747da611",
+"5df293df3c"
+],
+"ui:tap_to_block": [
+"0397a69232",
+"86c6c0e9bb"
+],
+"ui:taps": [
+"9457ba53b1",
+"f5ecd50538"
+],
+"ui:taps_2": [
+"02c48c5f30",
+"3c8383553f"
+],
+"ui:terms_of_service": [
+"78d4d15d3f",
+"6c20d13dbb"
+],
+"ui:that_notification_is_gone": [
+"394ab3a776",
+"2f173d3554"
+],
+"ui:theme": [
+"d575e0e14f",
+"5dcfb46155"
+],
+"ui:theme_dark": [
+"c7c099c07d",
+"016608abde"
+],
+"ui:theme_light": [
+"4c70b794c5",
+"8bec54efa0"
+],
+"ui:this_app": [
+"fe6960fd6e",
+"ecd15f0d0b"
+],
+"ui:this_can_t_be_undone": [
+"9e545931df",
+"75aa2c2eb7"
+],
+"ui:this_chain_earned": [
+"36ae223a25",
+"e03d281534"
+],
+"ui:tier": [
+"543a687d47",
+"89546b2587"
+],
+"ui:tier_2": [
+"e8b09bf870",
+"dbeced1941"
+],
+"ui:tier_value": [
+"faa632fdeb",
+"ba99b0ba1d"
+],
+"ui:time_up": [
+"c148b7c24c",
+"c630c925af"
+],
+"ui:times": [
+"8dc5625c33",
+"a62f864982"
+],
+"ui:times_2": [
+"b8e9356c63",
+"89a677a479"
+],
+"ui:times_suffix": [
+"6a3445d66c",
+"dd29ecf524"
+],
+"ui:title": [
+"2f14b4dcec",
+"71b408342c"
+],
+"ui:title_2": [
+"d21cc18626",
+"c0e1e00efe"
+],
+"ui:title_badge_n": [
+"c21fc093b3",
+"b4772e0166"
+],
+"ui:title_dnd_on": [
+"52763e14b1",
+"26ee76d61f"
+],
+"ui:title_equipped": [
+"34f940b1f5",
+"e8f1d0d1c3"
+],
+"ui:title_note_five": [
+"92a0d95a8d",
+"bc99123271"
+],
+"ui:title_note_minute": [
+"dfc6ddf2b4",
+"78c01d035a"
+],
+"ui:title_note_now": [
+"ea6ef15019",
+"fb113ce480"
+],
+"ui:title_note_two": [
+"f1a54c765e",
+"78f9a4954b"
+],
+"ui:title_notification_badge": [
+"761f470c4d",
+"85b2aeee80"
+],
+"ui:title_q": [
+"a28f94bacc",
+"2f0ec9b28e"
+],
+"ui:title_slide_start": [
+"8f8ef45665",
+"3ae5178682"
+],
+"ui:titles": [
+"192d528898",
+"85b7500040"
+],
+"ui:titles_earned": [
+"f8f22b9536",
+"253844aa7c"
+],
+"ui:today": [
+"016b7d14ed",
+"4bafade645"
+],
+"ui:today_s_data_50_claimed": [
+"2fbb165604",
+"eccacd51dc"
+],
+"ui:today_s_missions_finish_all": [
+"0799922342",
+"fcf0f3d313"
+],
+"ui:top_up_data": [
+"e09dac5b56",
+"4b3ad23445"
+],
+"ui:total": [
+"d70777a2f5",
+"7dc262b4cb"
+],
+"ui:turbo_pass": [
+"27e6112007",
+"16c6be291d"
+],
+"ui:ultra": [
+"405d59d571",
+"c27a24509f"
+],
+"ui:ultra_bonus": [
+"dd449e26a4",
+"577e071637"
+],
+"ui:ultra_pass": [
+"cb3adc717c",
+"b18c87eea8"
+],
+"ui:ultra_return_bonus": [
+"b1c68bea62",
+"dd077a7048"
+],
+"ui:unequip": [
+"627123ef3e",
+"05cf1c0ea5"
+],
+"ui:unique_effect": [
+"f2a08ec758",
+"da1a6c1904"
+],
+"ui:unit_reached": [
+"4ac1e56243",
+"238b9d25cb"
+],
+"ui:unlock": [
+"152b7fd126",
+"b0b163583c"
+],
+"ui:unlock_desc_app_agoda": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_ai": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_airbnb": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_alarm": [
+"8701517ca0",
+"68cd3d1e2d"
+],
+"ui:unlock_desc_app_beat": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_bigo": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_calc": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_camera": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_career": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_chat": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_claude": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_contacts": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_copilot": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_ctaxi": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_dance": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_deepseek": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_duo": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_edit": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_feed": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_flash": [
+"0c1970dd19",
+"591772ccfb"
+],
+"ui:unlock_desc_app_food": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_gallery": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_game_arena": [
+"57e541bdf6",
+"ada3b12e08"
+],
+"ui:unlock_desc_app_game_blocks": [
+"3a80f66246",
+"809be3a9cd"
+],
+"ui:unlock_desc_app_game_dash": [
+"f61757900b",
+"75581fce2e"
+],
+"ui:unlock_desc_app_game_jelly": [
+"2e5f0bbb04",
+"c96184b675"
+],
+"ui:unlock_desc_app_game_kingdom": [
+"f2ea098ae4",
+"dda3c3fe80"
+],
+"ui:unlock_desc_app_game_match": [
+"285690adfa",
+"8865b4ec7c"
+],
+"ui:unlock_desc_app_game_monster": [
+"b9a0de966e",
+"a0c79893fd"
+],
+"ui:unlock_desc_app_game_royale": [
+"e7d4028e55",
+"b2b70129a9"
+],
+"ui:unlock_desc_app_gemini": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_glints": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_grab": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_green": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_jobs": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_joox": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_lazada": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_line": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_mail": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_mall": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_maps": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_match": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_meet": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_mega": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_memo": [
+"be8e950fb7",
+"aeb4183192"
+],
+"ui:unlock_desc_app_michat": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_midjourney": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_momo": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_music": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_ott": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_papago": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_pay": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_paypal": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_perplexity": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_phone": [
+"88289ee3a9",
+"81a3f337e7"
+],
+"ui:unlock_desc_app_photo": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_pin": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_portal": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_recorder": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_reddit": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_ride": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_robin": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_search": [
+"fcd14f8688",
+"9e9c5fb841"
+],
+"ui:unlock_desc_app_secret": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_settings": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_shopee": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_sms": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_store": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_superapp": [
+"e94d57b8b4",
+"e8bb3e1fab"
+],
+"ui:unlock_desc_app_travel": [
+"db9193fb30",
+"6263762fe3"
+],
+"ui:unlock_desc_app_tube": [
+"13eacf05ae",
+"d1d4cf1d6e"
+],
+"ui:unlock_desc_app_weather": [
+"d31f22f63d",
+"8ba448132e"
+],
+"ui:unlock_desc_app_why": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_app_zalo": [
+"5270d099e1",
+"a2740d88b2"
+],
+"ui:unlock_desc_assist_board": [
+"932b5da9e7",
+"55ad1f78b7"
+],
+"ui:unlock_desc_assist_overload": [
+"336c9ccf28",
+"d5d3ee3a0c"
+],
+"ui:unlock_desc_assist_sandwich": [
+"fcdb0cb17a",
+"006870a727"
+],
+"ui:unlock_desc_assist_wild": [
+"e750d4aeda",
+"29bb45a9ac"
+],
+"ui:unlock_desc_card_allhands": [
+"e3be4c44e8",
+"4282f24ab2"
+],
+"ui:unlock_desc_card_birthday": [
+"3bca39d23b",
+"e4012c6f35"
+],
+"ui:unlock_desc_card_dnd": [
+"e4f04a1b1f",
+"6849ffc1de"
+],
+"ui:unlock_desc_card_drill": [
+"deb214f342",
+"d28a4699df"
+],
+"ui:unlock_desc_card_firmware": [
+"7fcecca2c7",
+"e31470227f"
+],
+"ui:unlock_desc_card_grouptext": [
+"3f5f2596a8",
+"555fccb7d6"
+],
+"ui:unlock_desc_card_lotto": [
+"063c06e7c5",
+"3d5fb2d756"
+],
+"ui:unlock_desc_card_otp": [
+"4ac56d3049",
+"e4ee25b567"
+],
+"ui:unlock_desc_card_sale": [
+"03236f3e16",
+"f50cc49823"
+],
+"ui:unlock_desc_card_update": [
+"770fb3f9e0",
+"1a2d78ddee"
+],
+"ui:unlock_desc_feature_deck_slot": [
+"eb16c9d8f9",
+"7e2ebfccec"
+],
+"ui:unlock_desc_feature_event_slot": [
+"dbc3c7513a",
+"9d724994d0"
+],
+"ui:unlock_desc_feature_growth": [
+"41c3e34940",
+"64d8ec01ff"
+],
+"ui:unlock_desc_feature_reset": [
+"58fcf26e22",
+"bc68f75971"
+],
+"ui:unlock_desc_feature_sync": [
+"a748c82471",
+"129b0e369f"
+],
+"ui:unlock_desc_pro_agoda": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_ai": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_airbnb": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_alarm": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_beat": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_bigo": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_calc": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_camera": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_career": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_chat": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_claude": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_contacts": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_copilot": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_ctaxi": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_dance": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_deepseek": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_duo": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_edit": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_feed": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_flash": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_food": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_gallery": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_game_arena": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_game_blocks": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_game_dash": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_game_jelly": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_game_kingdom": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_game_match": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_game_monster": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_game_royale": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_gemini": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_glints": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_grab": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_green": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_jobs": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_joox": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_lazada": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_line": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_mail": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_mall": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_maps": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_match": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_meet": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_mega": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_memo": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_michat": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_midjourney": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_momo": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_music": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_ott": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_papago": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_pay": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_paypal": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_perplexity": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_phone": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_photo": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_pin": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_portal": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_recorder": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_reddit": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_ride": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_robin": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_search": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_secret": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_settings": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_shopee": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_sms": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_store": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_superapp": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_travel": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_tube": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_weather": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_why": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_desc_pro_zalo": [
+"9e97523c6a",
+"a98465aa58"
+],
+"ui:unlock_name_app_agoda": [
+"84d175fbbb",
+"4980e961b0"
+],
+"ui:unlock_name_app_ai": [
+"87a3231fcf",
+"de37b16a89"
+],
+"ui:unlock_name_app_airbnb": [
+"7c03809d32",
+"7b4db86660"
+],
+"ui:unlock_name_app_alarm": [
+"75a97f95a8",
+"f0be21820a"
+],
+"ui:unlock_name_app_beat": [
+"0468a75a33",
+"82c570fa0f"
+],
+"ui:unlock_name_app_bigo": [
+"c4d319044b",
+"3f881f0466"
+],
+"ui:unlock_name_app_calc": [
+"74dc516b88",
+"57f0d762e8"
+],
+"ui:unlock_name_app_camera": [
+"19e531e5eb",
+"c2d911fc73"
+],
+"ui:unlock_name_app_career": [
+"e398c27ae7",
+"6c1aa2912c"
+],
+"ui:unlock_name_app_chat": [
+"a2b323cc67",
+"ba8e36ae6b"
+],
+"ui:unlock_name_app_claude": [
+"7ab16b50b1",
+"302a4e0139"
+],
+"ui:unlock_name_app_contacts": [
+"3c1a6c1572",
+"eb75561cf4"
+],
+"ui:unlock_name_app_copilot": [
+"86362df2f0",
+"4d433807e3"
+],
+"ui:unlock_name_app_ctaxi": [
+"52ba2d9958",
+"42748c0146"
+],
+"ui:unlock_name_app_dance": [
+"e458fda928",
+"1c8b88c3c9"
+],
+"ui:unlock_name_app_deepseek": [
+"e1b90fae0c",
+"9be1f62151"
+],
+"ui:unlock_name_app_duo": [
+"8c30d0868a",
+"c09b7d2f8b"
+],
+"ui:unlock_name_app_edit": [
+"49d62677e4",
+"abee25d9e8"
+],
+"ui:unlock_name_app_feed": [
+"64a5ac3e14",
+"962b27623c"
+],
+"ui:unlock_name_app_flash": [
+"e816c77ccb",
+"96848d9460"
+],
+"ui:unlock_name_app_food": [
+"d71476db0f",
+"75ad48d2cc"
+],
+"ui:unlock_name_app_gallery": [
+"71b5335282",
+"4f1e30f97b"
+],
+"ui:unlock_name_app_game_arena": [
+"a87b50b6a5",
+"723afe3bbc"
+],
+"ui:unlock_name_app_game_blocks": [
+"12a6905c3d",
+"6f1688130e"
+],
+"ui:unlock_name_app_game_dash": [
+"bad3f5f2aa",
+"098e457ee4"
+],
+"ui:unlock_name_app_game_jelly": [
+"5d6556e27d",
+"44cb09e177"
+],
+"ui:unlock_name_app_game_kingdom": [
+"e4a29d2364",
+"e415aadf25"
+],
+"ui:unlock_name_app_game_match": [
+"927fc65b68",
+"e769bb771c"
+],
+"ui:unlock_name_app_game_monster": [
+"a442fcd14c",
+"9ef61b7757"
+],
+"ui:unlock_name_app_game_royale": [
+"c750bcf806",
+"70237c1d49"
+],
+"ui:unlock_name_app_gemini": [
+"606b2df944",
+"04b2ef14ef"
+],
+"ui:unlock_name_app_glints": [
+"bca043fce3",
+"26ecf9d2ea"
+],
+"ui:unlock_name_app_grab": [
+"dc6c1269c6",
+"63e99c83bf"
+],
+"ui:unlock_name_app_green": [
+"f6283b5877",
+"050acd6598"
+],
+"ui:unlock_name_app_jobs": [
+"1413bce371",
+"8995672cbc"
+],
+"ui:unlock_name_app_joox": [
+"013ffc89af",
+"81fb86329d"
+],
+"ui:unlock_name_app_lazada": [
+"d871977891",
+"1914c461fa"
+],
+"ui:unlock_name_app_line": [
+"ea52a0d660",
+"ad92a5e27d"
+],
+"ui:unlock_name_app_mail": [
+"08db5495bc",
+"ff1d6cc3c6"
+],
+"ui:unlock_name_app_mall": [
+"608f45d33b",
+"0f448142d4"
+],
+"ui:unlock_name_app_maps": [
+"9e5f0a929e",
+"f54a8a1a31"
+],
+"ui:unlock_name_app_match": [
+"7072790398",
+"1504d89b21"
+],
+"ui:unlock_name_app_meet": [
+"3dbab50210",
+"d7b40263a5"
+],
+"ui:unlock_name_app_mega": [
+"c26a3cebb4",
+"94cf57cccb"
+],
+"ui:unlock_name_app_memo": [
+"a6c5f95a24",
+"66208b5476"
+],
+"ui:unlock_name_app_michat": [
+"8c541bdd1f",
+"14d36cbf3f"
+],
+"ui:unlock_name_app_midjourney": [
+"77e7b6755f",
+"c65a3049a6"
+],
+"ui:unlock_name_app_momo": [
+"ef9b8965b2",
+"466e9028e3"
+],
+"ui:unlock_name_app_music": [
+"05d31a4294",
+"0e515834ec"
+],
+"ui:unlock_name_app_ott": [
+"3102850044",
+"5c17bf8443"
+],
+"ui:unlock_name_app_papago": [
+"88d0774b15",
+"f087a46f6b"
+],
+"ui:unlock_name_app_pay": [
+"df6a7e17d4",
+"015d6c36af"
+],
+"ui:unlock_name_app_paypal": [
+"8f847e1afa",
+"dc19782657"
+],
+"ui:unlock_name_app_perplexity": [
+"620315b7bb",
+"f761a3f49c"
+],
+"ui:unlock_name_app_phone": [
+"fab4f0e4b8",
+"36e2045833"
+],
+"ui:unlock_name_app_photo": [
+"4d4b5defa2",
+"19c14c024c"
+],
+"ui:unlock_name_app_pin": [
+"126f8c455c",
+"33407e05b4"
+],
+"ui:unlock_name_app_portal": [
+"bb0d9db9f5",
+"63dac593a1"
+],
+"ui:unlock_name_app_recorder": [
+"343da54122",
+"80608aae52"
+],
+"ui:unlock_name_app_reddit": [
+"d23f509f4a",
+"f5f5939936"
+],
+"ui:unlock_name_app_ride": [
+"91edfa9079",
+"14434e7d3e"
+],
+"ui:unlock_name_app_robin": [
+"e69bdcda39",
+"abf9ce71af"
+],
+"ui:unlock_name_app_search": [
+"18465450e9",
+"6a6e073104"
+],
+"ui:unlock_name_app_secret": [
+"7017aa7ae2",
+"71e5715b4e"
+],
+"ui:unlock_name_app_settings": [
+"bf2487912a",
+"1dfb67011c"
+],
+"ui:unlock_name_app_shopee": [
+"d6b9befcde",
+"1184462a93"
+],
+"ui:unlock_name_app_sms": [
+"b565813613",
+"f9ccf87e87"
+],
+"ui:unlock_name_app_store": [
+"26b92cb465",
+"c3e43402d3"
+],
+"ui:unlock_name_app_superapp": [
+"cd08340f5e",
+"e27abe377d"
+],
+"ui:unlock_name_app_travel": [
+"5475f64ccb",
+"e28147e2d0"
+],
+"ui:unlock_name_app_tube": [
+"3752847091",
+"1a739aa44e"
+],
+"ui:unlock_name_app_weather": [
+"8582ce776a",
+"b0ba4d9d87"
+],
+"ui:unlock_name_app_why": [
+"c8de14261d",
+"a152659f41"
+],
+"ui:unlock_name_app_zalo": [
+"c07438ae1d",
+"bf44a229b8"
+],
+"ui:unlock_name_assist_board": [
+"a0c2778a90",
+"c108a6aa04"
+],
+"ui:unlock_name_assist_overload": [
+"4997880ad3",
+"0dee1dd155"
+],
+"ui:unlock_name_assist_sandwich": [
+"fc77b54cac",
+"fd9a499d87"
+],
+"ui:unlock_name_assist_wild": [
+"86648ce3f0",
+"a5cdf2001a"
+],
+"ui:unlock_name_card_allhands": [
+"07d92d953c",
+"732a055f14"
+],
+"ui:unlock_name_card_birthday": [
+"e936b3d9f4",
+"a48e984964"
+],
+"ui:unlock_name_card_dnd": [
+"a415048315",
+"19319f581c"
+],
+"ui:unlock_name_card_drill": [
+"feffddd3ad",
+"e256639eed"
+],
+"ui:unlock_name_card_firmware": [
+"22324a9b38",
+"d9fc2f6ebd"
+],
+"ui:unlock_name_card_grouptext": [
+"d20942a9aa",
+"1a828f8e87"
+],
+"ui:unlock_name_card_lotto": [
+"640c32066d",
+"ae2cfa71ba"
+],
+"ui:unlock_name_card_otp": [
+"abf96e929f",
+"e51a852cce"
+],
+"ui:unlock_name_card_sale": [
+"fc2d5b9647",
+"c2704ba25b"
+],
+"ui:unlock_name_card_update": [
+"aae069af6b",
+"2d970d6965"
+],
+"ui:unlock_name_feature_deck_slot": [
+"dd5cfe3b99",
+"d1b38be8c1"
+],
+"ui:unlock_name_feature_event_slot": [
+"c08d522361",
+"5fa1bc7455"
+],
+"ui:unlock_name_feature_growth": [
+"7b1438bb12",
+"1ec068691c"
+],
+"ui:unlock_name_feature_reset": [
+"b4ff8e3064",
+"a6b0812ae7"
+],
+"ui:unlock_name_feature_sync": [
+"06f2c16e45",
+"2a169faf82"
+],
+"ui:unlock_name_pro_agoda": [
+"41b704b187",
+"4ad5227ab1"
+],
+"ui:unlock_name_pro_ai": [
+"9808737896",
+"2e27e6a9f1"
+],
+"ui:unlock_name_pro_airbnb": [
+"3d4a1046a8",
+"738d2d416c"
+],
+"ui:unlock_name_pro_alarm": [
+"6b5f34ae12",
+"8f6dcd8945"
+],
+"ui:unlock_name_pro_beat": [
+"a75d09605d",
+"eff575334b"
+],
+"ui:unlock_name_pro_bigo": [
+"58c14e53ba",
+"854d5adb71"
+],
+"ui:unlock_name_pro_calc": [
+"5d2128e8a8",
+"9099842e1c"
+],
+"ui:unlock_name_pro_camera": [
+"cb89931298",
+"f619cd7c0d"
+],
+"ui:unlock_name_pro_career": [
+"508a417054",
+"58db947a48"
+],
+"ui:unlock_name_pro_chat": [
+"052681f6ef",
+"6fbb5504cc"
+],
+"ui:unlock_name_pro_claude": [
+"cd7b23139d",
+"b30dcae77b"
+],
+"ui:unlock_name_pro_contacts": [
+"173de094ff",
+"b8a828ffa3"
+],
+"ui:unlock_name_pro_copilot": [
+"cbba3b7f06",
+"713787d4e2"
+],
+"ui:unlock_name_pro_ctaxi": [
+"9618321c7a",
+"8fb27be15e"
+],
+"ui:unlock_name_pro_dance": [
+"8912d7d8eb",
+"cdf55cb636"
+],
+"ui:unlock_name_pro_deepseek": [
+"f7c9e91ecd",
+"189851f2ef"
+],
+"ui:unlock_name_pro_duo": [
+"b57222911b",
+"9596faf00f"
+],
+"ui:unlock_name_pro_edit": [
+"cdebacc7ab",
+"2857de47aa"
+],
+"ui:unlock_name_pro_feed": [
+"27f52efe49",
+"56e5f3229d"
+],
+"ui:unlock_name_pro_flash": [
+"62c84b2fd7",
+"5a58b82d1d"
+],
+"ui:unlock_name_pro_food": [
+"9f54b1438c",
+"af168376df"
+],
+"ui:unlock_name_pro_gallery": [
+"b7bfe8f59c",
+"4f630ecda0"
+],
+"ui:unlock_name_pro_game_arena": [
+"0a72e4e588",
+"4d49ea24ee"
+],
+"ui:unlock_name_pro_game_blocks": [
+"e17315ce4e",
+"993ec6a463"
+],
+"ui:unlock_name_pro_game_dash": [
+"a79941cb5e",
+"879506553f"
+],
+"ui:unlock_name_pro_game_jelly": [
+"e3d55abf97",
+"38293e9249"
+],
+"ui:unlock_name_pro_game_kingdom": [
+"5e6cf8d5b4",
+"41518ada40"
+],
+"ui:unlock_name_pro_game_match": [
+"5f3660cf05",
+"a82ade3a8b"
+],
+"ui:unlock_name_pro_game_monster": [
+"85839492a8",
+"a43900c24e"
+],
+"ui:unlock_name_pro_game_royale": [
+"1b24f43f87",
+"784cf9d55a"
+],
+"ui:unlock_name_pro_gemini": [
+"848620bdc1",
+"ad92845ea6"
+],
+"ui:unlock_name_pro_glints": [
+"5fb6499337",
+"bd3e98bef3"
+],
+"ui:unlock_name_pro_grab": [
+"b7811f3cd1",
+"efa30d6286"
+],
+"ui:unlock_name_pro_green": [
+"8bf10e1de7",
+"9f1c242213"
+],
+"ui:unlock_name_pro_jobs": [
+"91949c10fb",
+"3de2b15b21"
+],
+"ui:unlock_name_pro_joox": [
+"2ee0ad0b87",
+"35ee2d24e6"
+],
+"ui:unlock_name_pro_lazada": [
+"720eb9c72a",
+"e00f513dbc"
+],
+"ui:unlock_name_pro_line": [
+"db4741f4f3",
+"93573e5d3e"
+],
+"ui:unlock_name_pro_mail": [
+"cc364efb89",
+"35b144fe77"
+],
+"ui:unlock_name_pro_mall": [
+"9ff09cefbc",
+"6a72fa77ce"
+],
+"ui:unlock_name_pro_maps": [
+"c9720fd729",
+"28b332ed1c"
+],
+"ui:unlock_name_pro_match": [
+"d8c0c2354c",
+"4a078ac3c4"
+],
+"ui:unlock_name_pro_meet": [
+"066c613a3f",
+"e685f0aeff"
+],
+"ui:unlock_name_pro_mega": [
+"95889eeaea",
+"2f2f9c5b6b"
+],
+"ui:unlock_name_pro_memo": [
+"b27148a59b",
+"da760c4638"
+],
+"ui:unlock_name_pro_michat": [
+"b4c77768b8",
+"4f159a8132"
+],
+"ui:unlock_name_pro_midjourney": [
+"b1860dcdbb",
+"4fb2cbd391"
+],
+"ui:unlock_name_pro_momo": [
+"a1c071191d",
+"788b175f57"
+],
+"ui:unlock_name_pro_music": [
+"5fc0c21840",
+"79d0a125b0"
+],
+"ui:unlock_name_pro_ott": [
+"7260542915",
+"e5b2a70a15"
+],
+"ui:unlock_name_pro_papago": [
+"76c88d6494",
+"86ad86272c"
+],
+"ui:unlock_name_pro_pay": [
+"129ef7f02c",
+"216c643694"
+],
+"ui:unlock_name_pro_paypal": [
+"42b56fe2b1",
+"d87ce9cb5d"
+],
+"ui:unlock_name_pro_perplexity": [
+"18557547e0",
+"33ef883e79"
+],
+"ui:unlock_name_pro_phone": [
+"a238e685c4",
+"bebb497b8f"
+],
+"ui:unlock_name_pro_photo": [
+"c33a9ed9cb",
+"98e22b5823"
+],
+"ui:unlock_name_pro_pin": [
+"65904b0d03",
+"f8eba75213"
+],
+"ui:unlock_name_pro_portal": [
+"f55a9156c8",
+"b2af7b7685"
+],
+"ui:unlock_name_pro_recorder": [
+"d6b2aabc91",
+"c5e2938d4b"
+],
+"ui:unlock_name_pro_reddit": [
+"7edd029ec6",
+"a374e2d452"
+],
+"ui:unlock_name_pro_ride": [
+"d66c0a3996",
+"1bf8a24e31"
+],
+"ui:unlock_name_pro_robin": [
+"8eb18c5ed4",
+"9b13a1159e"
+],
+"ui:unlock_name_pro_search": [
+"c9bb160e41",
+"b3e343fca2"
+],
+"ui:unlock_name_pro_secret": [
+"8c1ddf9c25",
+"c55e18e347"
+],
+"ui:unlock_name_pro_settings": [
+"ff959ae260",
+"73f254265a"
+],
+"ui:unlock_name_pro_shopee": [
+"c4bf3e199b",
+"4e1d70ce23"
+],
+"ui:unlock_name_pro_sms": [
+"954537eab3",
+"67bb1cf529"
+],
+"ui:unlock_name_pro_store": [
+"18aa8170c6",
+"82fdb8e25f"
+],
+"ui:unlock_name_pro_superapp": [
+"74f0858d63",
+"3442687c74"
+],
+"ui:unlock_name_pro_travel": [
+"867717322f",
+"74252b01d9"
+],
+"ui:unlock_name_pro_tube": [
+"6eb23881f2",
+"26af08f222"
+],
+"ui:unlock_name_pro_weather": [
+"3ec532e231",
+"d9e64b227f"
+],
+"ui:unlock_name_pro_why": [
+"b672e8685b",
+"0928c99e32"
+],
+"ui:unlock_name_pro_zalo": [
+"303eb045f8",
+"d23876aceb"
+],
+"ui:unlocked": [
+"56d67c79f5",
+"3849019900"
+],
+"ui:update_installed": [
+"0d038d762a",
+"a3fc5d7926"
+],
+"ui:upgrade": [
+"d82d93ef65",
+"64cfaeafa2"
+],
+"ui:upgrade_2": [
+"e8cd827bfa",
+"e7d18ade5a"
+],
+"ui:upgrade_3": [
+"c91523bcc0",
+"3c16ed0c6d"
+],
+"ui:upgrade_all": [
+"7884f093e0",
+"85f61c3e72"
+],
+"ui:upgrade_all_lowest_first": [
+"b2737e78ef",
+"0e62356c02"
+],
+"ui:upgrade_all_shortfall": [
+"79da847d09",
+"1e03c2358b"
+],
+"ui:upgrade_applied": [
+"4ad45a6005",
+"4ad45a6005"
+],
+"ui:upgrade_level": [
+"5701f59971",
+"5c67bcc0b4"
+],
+"ui:upgrade_summary": [
+"b20d0b9bc5",
+"b761758b48"
+],
+"ui:upgrade_your_pass_and_pay": [
+"6137ecbe6e",
+"c81d487a6a"
+],
+"ui:upgraded": [
+"dfb2582cc8",
+"9bbb69a42c"
+],
+"ui:upgrades_applied": [
+"fa6513b843",
+"51e87d7666"
+],
+"ui:use": [
+"8876b967b6",
+"c20dcd255e"
+],
+"ui:use_2": [
+"973a8f09cc",
+"27414c1ad7"
+],
+"ui:use_cloud_save": [
+"c7ab0935c9",
+"953fc2e2ef"
+],
+"ui:used": [
+"ea8cec6f4a",
+"9c7545efca"
+],
+"ui:value": [
+"4b61b79864",
+"efede6000a"
+],
+"ui:value_2": [
+"a3ab08e808",
+"2ef58510c3"
+],
+"ui:value_to": [
+"98db6d0183",
+"114e6eea9d"
+],
+"ui:verification_code_last_hit_10": [
+"ae376d3ccf",
+"d1ba73fd47"
+],
+"ui:version": [
+"3f77b87f2f",
+"5cacc2996d"
+],
+"ui:vibration": [
+"3c777914f3",
+"bcdbcb708d"
+],
+"ui:vn_skip": [
+"457916a233",
+"8f37e43a48"
+],
+"ui:voucher": [
+"bfbbb5be53",
+"cbf116dc91"
+],
+"ui:voucher_2": [
+"2fc10494dd",
+"60f1a9e4fb"
+],
+"ui:voucher_3": [
+"64bd047f77",
+"7a47292792"
+],
+"ui:voucher_name": [
+"bfbbb5be53",
+"756f61ea2a"
+],
+"ui:vouchers_and_boosts_valued_at": [
+"3edf212ed1",
+"01069ad318"
+],
+"ui:warning_warning": [
+"37d99d81d2",
+"04d396cc64"
+],
+"ui:watch_ad": [
+"35b63e05f1",
+"011d5151cb"
+],
+"ui:watch_ad_get_70": [
+"ca632c9861",
+"6296b6f2ab"
+],
+"ui:watch_ad_to_claim": [
+"5918f9f0b2",
+"1dfb943223"
+],
+"ui:watch_ad_x2": [
+"e6ed8f5db8",
+"0775746587"
+],
+"ui:weekly_claim_short": [
+"a5ad457851",
+"812ef3fc91"
+],
+"ui:weekly_rank_reward": [
+"0b8f883252",
+"98be9a9f84"
+],
+"ui:weekly_reward_already": [
+"99f1acb275",
+"961c56a772"
+],
+"ui:weekly_reward_got": [
+"1693a41738",
+"c8edd6f7c1"
+],
+"ui:weekly_reward_other_account": [
+"c10a3a0938",
+"7951067224"
+],
+"ui:welcome_back": [
+"ddda3a1fc8",
+"83ec004323"
+],
+"ui:what_resets": [
+"0485c8687b",
+"2fbf3e545e"
+],
+"ui:what_stays": [
+"8d00db19b8",
+"92acf266b9"
+],
+"ui:what_we_collect_and_how": [
+"e7e4affc38",
+"a8aee0b59a"
+],
+"ui:while_you_were_away": [
+"bcc3758e5d",
+"b06d0846dd"
+],
+"ui:why_goal": [
+"bbbc30f2ad",
+"b91c91c87e"
+],
+"ui:why_missions": [
+"ce44d924ac",
+"51e90da126"
+],
+"ui:why_need_data": [
+"2d85652f69",
+"426af3338f"
+],
+"ui:why_need_files": [
+"cc4ff6144f",
+"9500d20f01"
+],
+"ui:why_need_gb": [
+"982ecdf3ca",
+"b315db4b6a"
+],
+"ui:why_need_lv": [
+"08c92ad733",
+"4b5f2c1e33"
+],
+"ui:why_need_p": [
+"69fcb20849",
+"c014731a1c"
+],
+"ui:why_need_p_any": [
+"1a87d0d809",
+"291e7b3e6e"
+],
+"ui:why_need_pieces": [
+"4451b0e7d8",
+"be517a024c"
+],
+"ui:why_need_resets": [
+"19ea0ca6e7",
+"d3e850605f"
+],
+"ui:why_need_syncs": [
+"97ec03ea27",
+"58fc6bfc45"
+],
+"ui:why_no_files": [
+"b3cbb6b4d2",
+"b3f532c80d"
+],
+"ui:why_no_gb": [
+"bf7a09c02d",
+"77c9ced82c"
+],
+"ui:why_used_up": [
+"8510ba617e",
+"bd423dd37d"
+],
+"ui:wild_notification": [
+"86648ce3f0",
+"c6f4937faa"
+],
+"ui:you_get_gb": [
+"3d9729a7e7",
+"3bf8783172"
+],
+"ui:you_only_get_what_beats": [
+"7c719f1afd",
+"6ffdddf9a0"
+],
+"ui:your_coupon_expires_soon": [
+"a699e066bc",
+"631b5919b6"
+],
+"ui:your_delivery_is_on_its": [
+"7431bc3a04",
+"a093de3a0c"
+],
+"ui:your_next_run_is_faster": [
+"fa5c02a10e",
+"6fa8a1454c"
+]
+}
+}
