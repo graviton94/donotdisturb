@@ -1,5 +1,12 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/11 흥행작 흡수 1차: 시너지 배수 표시 · 연속 펑 · 연쇄 안내 겹침
+- docs/design/frontline-benchmarks-screen.md 새로 씀(Balatro·Block Blast·Royal Match·방치형에서 화면으로 가져올 것).
+- Balatro: 시너지가 붙은 폭발이면 빨간 배수판에 "시너지 ×1.25" 표가 붙고 배수가 실제로 오름(×2 → ×2.4). 지금까지는 시너지가 배수판에 안 보였음.
+- Block Blast: 폭발이 난 밀기가 연속되면 3·5·8·12번째(이후 4번마다)에 "연속 펑 N번!" 표시. 지급은 없음.
+- "위에서 떨어진 알림도…" 첫 안내가 칩·배수판과 목표 칩에 겹치던 것을 아래로 내림.
+- 회귀 통과: playtest, vntest, rendertest, lvtest.
+
 ## 12/11 기기 자동검사(smoke) 정리 · 첫 설치 멈춤 추적 장치
 - smoke(scripts/android-balance-smoke.cjs)를 지금 게임에 맞춤:
   - 출석은 게임이 열어 주는 시트에서 버튼을 직접 눌러 체크(게임은 몰래 체크하지 않음).

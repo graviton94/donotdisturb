@@ -1680,5 +1680,6 @@
  "pr_keep_gb": "GB kept",
  "miru_reset_done": "Backup done! Let's run faster this time!|Files saved—off we go again!",
  "miru_sync_done": "All uploaded! Let's start light!|Safe up in the cloud!",
- "miru_up_all": "Your deck got way stronger!|All leveled up in one go!"
+ "miru_up_all": "Your deck got way stronger!|All leveled up in one go!",
+ "streak_n": "{0} bursts in a row!"
 }

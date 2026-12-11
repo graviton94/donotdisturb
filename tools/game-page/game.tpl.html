@@ -1839,6 +1839,9 @@ const wallet = { v: -Infinity, shown: -Infinity, from: -Infinity, to: -Infinity,
 const CHIPX = 118, MULTX = 272, BOXY = 129, REVEAL_Y = 360 + Math.round(EX * .35);
 const plate = { chips: -Infinity, chipsShown: -Infinity, chipSum: -Infinity, total: -Infinity, totalShown: -Infinity, earned: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, cs: spring(1), ms: spring(1), xs: spring(1), label: '', labelT: 9, labelSize: 24, k: 0, phase: 'idle', merge: 0, total: 0, ts: spring(1), showT: 0, capMode: false, capT: 9, best: 0, totalShown: 0, count: 0, landed: false, record: false, eq: '', tick: 0 };
 const mult = () => plate.base * plate.syn * plate.wmul;
+// swipes in a row that set off a burst (Block Blast-style streak): shown at milestones only, never paid by the screen
+let burstStreak = 0;
+const STREAK_AT = n => n === 3 || n === 5 || n === 8 || (n >= 12 && n % 4 === 0);
 const parts = [], shards = [], tokens = [], pops = [], timeline = [];
 let camKy = spring(0), camK = spring(0), lastThud = 0, stop = 0, slow = 0, shake = 0, zoom = spring(1), flash = 0, heat = 0, busy = false, pending = [], flashTimes = [], bandT = 9;
 const after = (sec, fn) => timeline.push({ at: sec, fn });
@@ -3080,6 +3083,8 @@ function play(o, quiet = false) {
   boardBusy = true; busy = true;
   Object.assign(plate, { chips: -Infinity, chipsShown: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, phase: o.chain > 0 ? 'chain' : 'idle', merge: 0, k: 0, capMode: o.beats.some(b => b.t === 'capped'), capT: 9 });
   plate.earned = L(o.earned); plate.earnedExact = o.earned; plate.chipSum = -Infinity; plate.newBest = o.newBestSwipe;
+  burstStreak = o.beats.some(x => x.t === 'burst') ? burstStreak + 1 : 0;
+  if (STREAK_AT(burstStreak)) { const n = burstStreak; after(Math.min(2.4, .6 + o.beats.length * .05), () => { say2($t('streak_n', n), 250, 24); sfx.coin(.6 + Math.min(n, 20) * .03); buzz([10, 30, 14]); }); }
   let t = 0, k = 0; const arrivals = [];
   // falling cascade (balance v1.2): long chains are compressed so one swipe (chain + tally) stays under 6 s
   const cnt = x => o.beats.filter(b => b.t === x).length;
@@ -3115,7 +3120,7 @@ function play(o, quiet = false) {
       const d = b.row, slot = b.slot || 0;
       // the first time a dropped notification keeps a chain going, say what just happened (once per install)
       if (!quiet && !onbLocked() && !localStorage.getItem('seenCascade') && o.beats.some(x => x.t === 'merged' && (x.from === d.id || (x.into && x.into.id === d.id)))) {
-        localStorage.setItem('seenCascade', '1'); after(t + .3, () => say2($t('cascade_first'), 150, 22));
+        localStorage.setItem('seenCascade', '1'); after(t + .3, () => say2($t('cascade_first'), 250, 22));   // below the chip/mult boxes and the goal chip
       }
       after(t, () => { if (byId(d.id)) return; const r = mkRow(d, rowY(0) - 70 - rnd() * 20); r.a = 0; r.y.v = 260; board.splice(Math.min(slot, board.length), 0, r); layout(); if (!quiet) sfx.whoosh(); });
       t += fc.spawnMs / 1000 * sp;
@@ -3203,6 +3208,15 @@ function burstRow(b, k, quiet) {
   if (k === 6) { light('sweep', 0, H + 40, { col: cc, dist: H + 160, life: .55 }); }
   if (k >= 9) { light('flare', 195, cy, { col: cc, size: 1.2, life: .5 }); if (!reduce) flash = Math.max(flash, .12); }
   if (b.synergy && REGION_COL[b.synergy.key]) light('flare', 195, cy - 10, { col: REGION_COL[b.synergy.key], size: 1.2, life: .5 });
+  // the synergy that made this burst bigger lands on the multiplier with its own tag, so the player sees why (Balatro: each card that scores says so)
+  if (b.synergy && b.synergy.mult > 1) {
+    const sc = REGION_COL[b.synergy.key] || [255, 205, 90], m = b.synergy.mult;
+    after(.16, () => {
+      plate.syn = m; kick(plate.ms, 16); if (!quiet) sfx.coin(.35 + Math.min(k, 8) * .05);
+      pops.push({ x: MULTX, y: BOXY + 46, text: `${$t('synergy')} ×${Math.round(m * 100) / 100}`, t: 0, life: .9, rot: 0, size: 18, col0: ['#FFFFFF', toHex(sc)] });
+      while (pops.length > 8) pops.shift();
+    });
+  }
   pixT = Math.max(pixT, .08 + Math.min(k, 10) * .012); noiT = Math.max(noiT, .35);
   const val = L(b.chips), valS = shortOf(b.chips, b.chipsShort);
   pops.push({ x: 220 + rnd() * 110, y: y + 2, text: '+' + valS, t: 0, life: .8, rot: (rnd() - .5) * .35, size: 24 + Math.min(k, 10) * 1.2 + tl * 1.5, col0: ['#FFFFFF', toHex(mixc(cc, [255, 255, 255], .15))] });
