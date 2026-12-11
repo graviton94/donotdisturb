@@ -49,7 +49,22 @@ require('fs').mkdirSync(out, { recursive: true });
   if (mode === 'follow') {
     await p.waitForTimeout(1500);
     await swipe(2);
-    console.log('swipe 2 beats:', beats.map(x => x.t).join(','));
+    console.log('swipe 2 beats:', beats.map(x => x.t).join(','), '| merged', JSON.stringify(beats.filter(x => x.t === 'merged').map(x => [x.from, x.into?.id])));
+    // the burst rule on beats made up for chains in one swipe: only the named pair's merge and its stack count
+    const J = (m, bs) => p.evaluate(([m, bs]) => window.__appCueBurst(m, bs), [m, bs]);
+    const mg = (f, i) => ({ t: 'merged', from: f, into: { id: i } }), bu = i => ({ t: 'burst', row: { id: i } });
+    const cases = [
+      [[mg(3, 1), bu(1)], true, 'pair merged into 1, 1 burst'],
+      [[mg(1, 3), bu(3)], true, 'pair merged into 3, 3 burst'],
+      [[mg(3, 1)], false, 'pair merged, no burst'],
+      [[mg(3, 1), bu(3)], false, 'burst on the row merged away'],
+      [[mg(3, 1), mg(2, 1), bu(1)], true, 'pair then a third row, stack burst'],
+      [[mg(5, 1), bu(1)], false, 'another row merged into 1'],
+      [[mg(7, 8), bu(8), mg(3, 1)], false, 'another chain burst, pair merged without a burst'],
+      [[mg(7, 8), bu(8)], false, 'only another chain'],
+    ];
+    for (const [bs, want, name] of cases) { const got = await J([1, 3], bs); if (got !== want) errors.push(`burst rule: ${name} -> ${got}`); }
+    console.log('burst rule cases:', cases.length);
     if (!beats.some(x => x.t === 'merged') || !beats.some(x => x.t === 'burst')) errors.push('swipe 2 did not merge and burst');
     const e = await ev(); console.log('events:', JSON.stringify(e));
     if (e.filter(([k]) => k === 'app_cue_shown').length !== 1) errors.push('shown not logged exactly once');
