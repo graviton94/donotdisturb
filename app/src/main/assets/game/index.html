@@ -6051,12 +6051,24 @@ function titleDecor() {
 // after the last alert: pop; then the sign tilts, Miru and the sign fade, and everything boings back in before the next run
 const TL_POP_AFTER = 200, TL_TILT = 450, TL_FADE = 1500, TL_IN = 1900, TL_LOOP = 2900;
 const PILE_MAX = 8;
+// gift-box / firework burst: the element jumps to one point and flies out of it on a parabola (fan of launch angles,
+// gravity pulls it down), spinning and fading. o = the burst point in client px, W/H = the scene size
+function titleFling(el, o, i, n, W, H) {
+  const r = el.getBoundingClientRect(), sx = o.x - (r.left + r.width / 2), sy = o.y - (r.top + r.height / 2);
+  const j = Math.sin(i * 12.9898) * .5, u = n > 1 ? i / (n - 1) - .5 : 0;   // fixed per-index jitter, -0.5..0.5 spread
+  const a = -Math.PI / 2 + (u * 2 * 1.25) + j * .35, v = W * (1.15 + Math.abs(j) * .9), g = H * 2.6, T = .95 + Math.abs(j) * .25;
+  const spin = (u < 0 ? -1 : 1) * (200 + Math.abs(j) * 340), kf = [];
+  for (let k = 0; k <= 14; k++) { const t = T * k / 14, f = k / 14;
+    kf.push({ offset: f, translate: `${sx + Math.cos(a) * v * t}px ${sy + Math.sin(a) * v * t + g * t * t / 2}px`, rotate: `${spin * f}deg`,
+      scale: String(f < .12 ? .35 + f / .12 * .65 : 1), opacity: f < .55 ? 1 : 1 - (f - .55) / .45 }); }
+  return el.animate(kf, { duration: T * 1000, easing: 'linear', fill: 'forwards' });
+}
 function mountTitleLoop(scene, notes) {
   const l1 = scene.querySelector('img.lock-mascot:not(.l2)'), l2 = scene.querySelector('img.lock-mascot.l2');
   const badge = scene.querySelector('.lock-badge'), ui = scene.querySelector('.lock-ui'), pile = scene.querySelector('.lock-notes');
   const flash = scene.querySelector('.lock-pop'), ring = scene.querySelector('.lock-pop-ring');
   const sign = scene.querySelector('.lock-logo-wrap'), props = [...scene.querySelectorAll('.lock-sticker,.lock-tile')];
-  sign.style.transformOrigin = '7% 15%'; l1.style.transformOrigin = l2.style.transformOrigin = '50% 100%';
+  sign.style.transformOrigin = '50% 50%'; l1.style.transformOrigin = l2.style.transformOrigin = '50% 100%';
   const boing = (el, delay) => A(el, [{ scale: 0, opacity: 0 }, { scale: 1.16, opacity: 1, offset: .45 }, { scale: .93, offset: .7 }, { scale: 1.03, offset: .85 }, { scale: 1, opacity: 1 }],
     { duration: 520, delay, easing: 'ease-out', fill: 'backwards' });
   let timers = [], anims = [], runs = 0, dead = false;
@@ -6086,7 +6098,12 @@ function mountTitleLoop(scene, notes) {
     const pop = t + TL_POP_AFTER;
     at(t + 40, () => A(pile, [{ scale: '1' }, { scale: '1.08' }], { duration: TL_POP_AFTER - 40, easing: 'ease-in', fill: 'none' }));   // the pile swells, then bursts
     at(pop, () => {
-      notes.burst();
+      // the alerts and the corner props all spray out of one point, firework style
+      const sr = scene.getBoundingClientRect(), o = { x: sr.left + sr.width * .5, y: sr.top + sr.height * .45 };
+      const nN = scene.querySelectorAll('.lock-note:not(.leaving)').length, all = nN + props.length;
+      let q = 0; const order = Array.from({ length: all }, (_, k) => k).sort((x, y) => (x * .618) % 1 - (y * .618) % 1);   // mix cards and props across the fan
+      notes.burst((el, i) => titleFling(el, o, order[q++], all, sr.width, sr.height));
+      props.forEach(el => anims.push(titleFling(el, o, order[q++], all, sr.width, sr.height)));
       A(badge, [{ scale: 1, opacity: 1 }, { scale: 1.6, opacity: 1, offset: .3 }, { scale: .6, opacity: 0 }], { duration: 420 });
       A(flash, [{ opacity: .95, transform: 'translate(-50%,-50%) scale(.2)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5)' }], { duration: 480, easing: 'ease-out' });
       A(ring, [{ opacity: 1, transform: 'translate(-50%,-50%) scale(.3)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.7)' }], { duration: 560, easing: 'cubic-bezier(.2,.7,.3,1)' });
@@ -6094,14 +6111,9 @@ function mountTitleLoop(scene, notes) {
       A(l2, [{ opacity: 1, transform: `${bob} translateY(0) scale(1.07,.88)` }, { transform: `${bob} translateY(-5%) scale(.96,1.05)`, offset: .45 },
         { transform: `${bob} translateY(.6%) scale(1.01,.99)`, offset: .75 }, { opacity: 1, transform: bob }], { duration: 440, easing: 'ease-out' });
       A(ui, [{ translate: '0 0' }, { translate: '-1.4% .6%' }, { translate: '1.2% -.5%' }, { translate: '-.6% .3%' }, { translate: '0 0' }], { duration: 260, fill: 'none' });
-      // the corner stickers and tiles blow away from the pop, every which way
-      const sr = scene.getBoundingClientRect(), cx = sr.left + sr.width * .5, cy = sr.top + sr.height * .38;
-      props.forEach((el, i) => { const r = el.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy, d = Math.hypot(dx, dy) || 1, f = sr.width * (.55 + (i % 3) * .12);
-        A(el, [{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: `${dx / d * f}px ${dy / d * f - sr.height * .06}px`, rotate: `${(i % 2 ? 1 : -1) * (160 + i * 25)}deg`, opacity: 0 }],
-          { duration: 620 + (i % 4) * 60, easing: 'cubic-bezier(.15,.8,.3,1)' }); });
     });
-    // the sign comes loose on one nail and swings down, like it is about to fall
-    at(pop + TL_TILT, () => A(sign, [{ rotate: '0deg' }, { rotate: '17deg', offset: .35 }, { rotate: '9deg', offset: .55 }, { rotate: '14deg', offset: .75 }, { rotate: '11.5deg', offset: .9 }, { rotate: '12deg' }],
+    // the sign tips over on its centre and wobbles, like it is about to fall
+    at(pop + TL_TILT, () => A(sign, [{ rotate: '0deg' }, { rotate: '13deg', offset: .3 }, { rotate: '4deg', offset: .5 }, { rotate: '10deg', offset: .7 }, { rotate: '7deg', offset: .88 }, { rotate: '8deg' }],
       { duration: 900, easing: 'ease-out' }));
     at(pop + TL_FADE, () => [l2, sign].forEach(el => A(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in' })));
     at(pop + TL_IN, () => { // all back in, boing: the sign, then Miru, then the rest
@@ -6138,7 +6150,7 @@ function mountLockNotes(stack) {
     notes.forEach((el, i) => {
       const pile = mode === 'pile';
       Object.assign(el.style, pile
-        ? { top: (Math.min(i, 7) * 17) + '%', left: '0%', right: '0%', zIndex: 20 - i, transform: `scale(${.86 + Math.min(i, 7) * .04})`, opacity: i > 7 ? 0 : 1 - i * .07 }
+        ? { top: (Math.min(i, 7) * 17) + '%', left: '0%', right: '0%', zIndex: 20 - i, transform: `scale(${.95 + Math.min(i, 7) * .014})`, opacity: i > 7 ? 0 : 1 - i * .07 }
         : { top: (i * 26) + '%', left: [0, 4, 3, 8][i] + '%', right: ([0, 4, 3, 8][i] * .6) + '%', zIndex: 20 - i, transform: `rotate(${[-1.2, .8, -.6, .6][i]}deg)`, opacity: 1 - i * .04 });
       el.querySelector('small').textContent = ago[Math.min(i, 3)];
     });
@@ -6155,15 +6167,9 @@ function mountLockNotes(stack) {
       { duration: 260, easing: 'cubic-bezier(.3,.7,.4,1)' });
     if (mode === 'pile') stack.animate([{ scale: '1 1' }, { scale: '1.01 .97', offset: .75 }, { scale: '1 1' }], { duration: 260 });
   }
-  function burst() {   // the front card pops toward the viewer, the rest fan out up and to the sides
-    const w = stack.clientWidth, h = stack.clientHeight, gone = notes; notes = [];
-    gone.forEach((el, i) => {
-      el.classList.add('leaving');
-      const side = i % 2 ? 1 : -1, k = Math.min(i, 5);
-      const kf = i === 0 ? [{ scale: 1, opacity: 1 }, { scale: 1.25, opacity: 0 }]
-        : [{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: `${side * w * (.45 + k * .08)}px ${-h * (.1 + k * .07)}px`, rotate: side * (14 + k * 6) + 'deg', opacity: 0 }];
-      el.animate(kf, { duration: i === 0 ? 260 : 420, delay: i * 12, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'forwards' }).onfinish = () => el.remove();
-    });
+  function burst(fling) {   // every card flies out of the pop point (fling(el, i, n) gives the animation)
+    const gone = notes; notes = [];
+    gone.forEach((el, i) => { el.classList.add('leaving'); el.style.transition = 'none'; fling(el, i, gone.length).onfinish = () => el.remove(); });
   }
   function clear() { notes.forEach(el => el.remove()); notes = []; stack.querySelectorAll('.lock-note').forEach(el => el.remove()); }
   function fill(n) { clear(); for (let i = 0; i < n; i++) { const el = makeRow(); notes.push(el); stack.appendChild(el); } layout(); }
