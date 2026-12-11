@@ -6065,16 +6065,18 @@ function titleDecor() {
 // after the last alert: pop; then the sign tilts, Miru and the sign fade, and everything boings back in before the next run
 const TL_POP_AFTER = 200, TL_TILT = 450, TL_FADE = 1500, TL_IN = 1900, TL_LOOP = 2900;
 const PILE_MAX = 8;
-// gift-box / firework burst: the element jumps to one point and flies out of it on a parabola (fan of launch angles,
-// gravity pulls it down), spinning and fading. o = the burst point in client px, W/H = the scene size
+// burst: each element leaves from where it is, thrown outward (away from the pop) and up, on a parabola that gravity
+// bends down; spinning and fading. o = the pop point in client px (only sets the side it flies to), W/H = the scene size
 function titleFling(el, o, i, n, W, H) {
-  const r = el.getBoundingClientRect(), sx = o.x - (r.left + r.width / 2), sy = o.y - (r.top + r.height / 2);
-  const j = Math.sin(i * 12.9898) * .5, u = n > 1 ? i / (n - 1) - .5 : 0;   // fixed per-index jitter, -0.5..0.5 spread
-  const a = -Math.PI / 2 + (u * 2 * 1.25) + j * .35, v = W * (1.15 + Math.abs(j) * .9), g = H * 2.6, T = .95 + Math.abs(j) * .25;
-  const spin = (u < 0 ? -1 : 1) * (200 + Math.abs(j) * 340), kf = [];
-  for (let k = 0; k <= 14; k++) { const t = T * k / 14, f = k / 14;
-    kf.push({ offset: f, translate: `${sx + Math.cos(a) * v * t}px ${sy + Math.sin(a) * v * t + g * t * t / 2}px`, rotate: `${spin * f}deg`,
-      scale: String(f < .12 ? .35 + f / .12 * .65 : 1), opacity: f < .55 ? 1 : 1 - (f - .55) / .45 }); }
+  const r = el.getBoundingClientRect(), dx = r.left + r.width / 2 - o.x, dy = r.top + r.height / 2 - o.y;
+  const j = Math.sin(i * 12.9898 + 1.7) * .5, k = Math.sin(i * 78.233 + .3) * .5;   // fixed per-element jitter, -0.5..0.5
+  const out = Math.atan2(dy, dx || (i % 2 ? 1 : -1));                                    // away from the pop
+  const a = Math.atan2(Math.sin(out) * .45 - .9, Math.cos(out)) + j * .7;               // tipped upward, then scattered
+  const v = W * (.75 + (k + .5) * .7), g = H * 2.4, T = .9 + (j + .5) * .35;
+  const spin = (Math.cos(a) < 0 ? -1 : 1) * (160 + (k + .5) * 380), kf = [];
+  for (let q = 0; q <= 14; q++) { const t = T * q / 14, f = q / 14;
+    kf.push({ offset: f, translate: `${Math.cos(a) * v * t}px ${Math.sin(a) * v * t + g * t * t / 2}px`, rotate: `${spin * f}deg`,
+      opacity: f < .6 ? 1 : 1 - (f - .6) / .4 }); }
   return el.animate(kf, { duration: T * 1000, easing: 'linear', fill: 'forwards' });
 }
 function mountTitleLoop(scene, notes) {
@@ -6112,7 +6114,7 @@ function mountTitleLoop(scene, notes) {
     const pop = t + TL_POP_AFTER;
     at(t + 40, () => A(pile, [{ scale: '1' }, { scale: '1.08' }], { duration: TL_POP_AFTER - 40, easing: 'ease-in', fill: 'none' }));   // the pile swells, then bursts
     at(pop, () => {
-      // the alerts and the corner props all spray out of one point, firework style
+      // the alerts and the corner props are thrown out from where they stand, each on its own arc
       const sr = scene.getBoundingClientRect(), o = { x: sr.left + sr.width * .5, y: sr.top + sr.height * .45 };
       const nN = scene.querySelectorAll('.lock-note:not(.leaving)').length, all = nN + props.length;
       let q = 0; const order = Array.from({ length: all }, (_, k) => k).sort((x, y) => (x * .618) % 1 - (y * .618) % 1);   // mix cards and props across the fan
