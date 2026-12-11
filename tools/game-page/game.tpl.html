@@ -999,7 +999,8 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .buff::before{content:"";position:absolute;inset:0;z-index:-1;background:#FFFFFF38;transform-origin:left;transform:scaleX(var(--p,1));transition:transform .25s linear}
 .buff.fv{background:linear-gradient(90deg,#FF5A3D,#FFB000)}.buff.sp{background:#3A7BFF}.buff.dnd{background:#5B5BF0}
 .dk-head{display:flex;align-items:baseline;justify-content:space-between;margin:2px 4px 8px}.dk-head b{font:800 16px/1.2 var(--font)}.dk-head span{font:600 12px/1.2 var(--font);color:var(--m-on-sv)}
-.dk-slots,.dk-own{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dk-slots,.dk-own{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dk-slots{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:6px}
+.dk-x{position:absolute;inset:0;display:grid;place-content:center;text-align:center;border-radius:inherit;background:#1d2340d9;color:#fff;font:800 12px/1.2 var(--font);pointer-events:none;animation:dkx .18s ease-out}.dk-x i{display:block;width:26px;height:26px;margin:0 auto 3px;border-radius:50%;background:#FF3B30;font:900 20px/26px var(--font);font-style:normal}.dk-x.off{background:#0006}.dk-x.off i{background:#8a8fa8}@keyframes dkx{from{opacity:0;transform:scale(.8)}}.dk-t:has(>.dk-x)>:not(.dk-x){opacity:.12}.dk-t .dk-x{color:#fff;font:800 12px/1.2 var(--font)}
 .dk-own{padding:6px;margin:0 -6px;border-radius:20px;transition:background .2s}
 .dk-t{position:relative;height:92px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;background:var(--m-s-high,var(--card));border:1.5px solid transparent;color:inherit;font-family:var(--font);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .15s,border-color .15s,box-shadow .15s}
 .dk-t img{width:40px;height:40px;border-radius:11px;pointer-events:none}.dk-t .fr{width:52px;height:52px;margin:-6px 0 -6px;pointer-events:none}
@@ -1012,7 +1013,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .dk-t.lifted{opacity:.35}
 .dk-ghost{position:fixed;z-index:80;pointer-events:none;margin:0;box-shadow:0 14px 30px #0006;border-color:var(--m-primary)}
 .dk-hint{display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;margin:6px 0 2px;font:600 12.5px/1.3 var(--font);color:var(--m-on-sv);text-align:center}.dk-hint.on{color:var(--m-primary)}
-.ec-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ec-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ec.swap{border-color:var(--m-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-primary) 25%,transparent)}
 .ec{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:18px;background:var(--m-s-high,var(--card));border:1.5px solid transparent;content-visibility:auto;contain-intrinsic-size:auto 150px}
 .ec.eq{border-color:var(--m-primary);background:color-mix(in srgb,var(--m-primary) 10%,var(--m-s-high,var(--card)))}.ec.lock{opacity:.55}
 .ec-h{display:flex;align-items:center;gap:8px}.ec-h b{font:700 14px/1.2 var(--font)}.ec .m{flex:1;font:500 12px/1.4 var(--font);color:var(--m-on-sv)}.ec .btn{width:100%;margin:0}
@@ -1142,6 +1143,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #miru.peek .ab{pointer-events:auto;cursor:pointer;width:140px;height:140px;margin:0}
 #miru .ax{margin-top:-28px;width:min(250px,66vw);min-height:66px;box-sizing:border-box;padding:14px 16px 12px;color:#2A1E14;transition:opacity .15s}
 #miru.peek .ax{opacity:0}
+#miru.poke .ab{pointer-events:auto;cursor:pointer}
 #miru .ax.tap{pointer-events:auto;cursor:pointer}
 #miru .ax b{top:-12px;right:14px}
 #miru.l .ax b{right:auto;left:14px}
@@ -1207,7 +1209,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #upsum .us-card{width:min(100%,330px);padding:18px 18px 14px;border-radius:24px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 16px 45px #0005;font:500 13px/1.4 var(--font)}
 #upsum h4{margin:0 0 10px;font:800 16px/1.2 var(--font);text-align:center}#upsum .us-list{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
 #upsum .us-row{display:flex;align-items:center;gap:10px}#upsum .us-row>:first-child{width:30px;height:30px;flex:none;border-radius:8px;overflow:hidden}#upsum .us-row b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}#upsum .us-row span{white-space:nowrap;color:var(--m-on-sv)}#upsum .us-row em{font-style:normal;font-weight:800;color:var(--m-primary)}
-#upsum .us-more{text-align:center;color:var(--m-on-sv)}#upsum .us-pw{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:16px;background:var(--m-primary-c);color:var(--m-on-primary-c)}#upsum .us-pw img{width:26px;height:26px}#upsum .us-pw span{flex:1;font-weight:600}#upsum .us-pw b{font:800 18px/1 var(--font)}#upsum .us-pw i{font-style:normal;font-weight:800;color:#1E9E4A}
+#upsum .us-more{text-align:center;color:var(--m-on-sv)}#upsum .us-pw{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:16px;background:var(--m-primary-c);color:var(--m-on-primary-c)}#upsum .us-pw img{width:26px;height:26px}#upsum .us-pw span{flex:1;font-weight:600}#upsum .us-pw b{font:800 18px/1 var(--font)}#upsum .us-pw i{display:inline-block;font-style:normal;font-weight:800;color:#1E9E4A}#upsum .us-row em{display:inline-block}
 @keyframes usIn{from{opacity:0}to{opacity:1}}
 #sheet .dk-t{position:relative}#sheet .dk-t .dk-dots{position:absolute;left:6px;top:6px;display:flex;gap:3px;pointer-events:none}#sheet .dk-t .dk-dots i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px var(--m-s-low,#fff)}
 #hud-help-action{display:flex;align-items:center;justify-content:center;gap:6px}
@@ -2741,7 +2743,8 @@ const EVENTS = {
       const d = e.d; sstep(d.y, dt, 160, 17);
       if (d.phase === 'ring') {
         d.ringT -= dt; if (d.ringT <= 0) { d.ringT = .62; sfx.ring(); phone('phone.buzz', .6); buzz(160); if (!reduce) shake = 3.2; }
-        if (e.t > 6) this.tap(e, 120, 590);
+        if (e.t > 12) { d.phase = 'missed'; d.endT = e.t; d.y.t = 760; sfx.snap();
+          say($t('call_missed'), 420, 52, '#FFFFFF', '#8A8A8A', 1.2); after(.45, () => say2($t('call_missed_sub'), 480, 20)); }
       } else if (e.t > d.endT + 1.3) endEvent();
     },
     draw(c, y0, t) {
@@ -2779,7 +2782,7 @@ const EVENTS = {
       after(.45, () => say2($t('blocked_sub'), 480, 20));
       if (d.rowId) api('swipe', { id: d.rowId }).then(o => { if (o.ok) { swipes++; play(o, true); after(1.4, () => miruSay('c06', 'spam_block', { gap: 1500 })); } else { applyState(o.state); reconcile(o.state); } });
     },
-    world(e, t) { if (e.d.phase === 'ring') this.draw(ctx, ROW0 + e.d.y.x, t);
+    world(e, t) { if (e.d.phase === 'ring' || e.d.phase === 'missed') this.draw(ctx, ROW0 + e.d.y.x, t);
       else if (e.d.phase === 'talk') { const y0 = ROW0 + e.d.y.x; panel(14, y0, 362, 260, 28, 'rgba(22,14,12,.92)', 'rgba(120,120,120,.6)');
         ctx.fillStyle = '#34C759'; ctx.font = `700 13px ${FB}`; ctx.textAlign = 'center'; ctx.fillText($t('call_talking', Math.max(0, Math.ceil(e.d.endT - e.t))), 195, y0 + 50);
         ctx.fillStyle = '#F6F1EA'; ctx.font = `600 16px ${FB}`; const lines = $t('call_pitch').split('|'); lines.forEach((l, i) => ctx.fillText(l, 195, y0 + 110 + i * 26)); } },
@@ -4019,6 +4022,9 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
     setTimeout(() => { sheetEl.style.transition = sheetEl.style.transform = ''; if (close) closeAll(); }, 420);
   };
   sheetEl.addEventListener('pointerup', up); sheetEl.addEventListener('pointercancel', up);
+  // on a phone the list's own scroll claims an upward push at its end and cancels the pointer: hold the scroll back
+  // for a gesture that started where pushing up closes the sheet (header, handle, list already at its end)
+  sheetEl.addEventListener('touchmove', e => { if (g && (g.on || g.y0 - e.touches[0].clientY > 0)) e.preventDefault(); }, { passive: false });
 })();
 
 let sheetFromShade = false;   // X goes back where the sheet came from: the shade, or straight to the board (dock, next-action, tiles)
@@ -4054,7 +4060,7 @@ async function openSheet(kind) {
   if (kind === 'reset' && !VN_OFF && P?.canReset && !chal && !vnCur && !vnSeen.has('screen:reset_intro') && !localStorage.getItem('miruOff')) setTimeout(() => { if (sheetKind === 'reset' && !vnCur) vnShow({ id: 'screen:reset_intro', key: 'reset_intro' }); }, 380);
 }
 // ---- deck: slots on top, owned apps in a grid. Drag an app onto a slot, or tap one then the other, to swap ----
-let deckSel = null;  // { from: 'slot' | 'own', id }
+let deckSel = null, deckOutOk = true;  // { from: 'slot' | 'own', id }; can the selected deck app come out
 // a lifted tile follows the finger: stop the list from scrolling under it
 document.addEventListener('touchmove', e => { if (document.querySelector('.dk-ghost')) e.preventDefault(); }, { passive: false });
 const appPower = a => a.incomeScore != null ? +a.incomeScore : a.tier * 1e4 + (a.level || 0);
@@ -4066,7 +4072,7 @@ function synGroups(list) {
 function deckTile(a, where, sel, groups = []) {
   const mine = groups.filter(g => g.ids.includes(a.id)), c1 = mine[0] && synCol(mine[0].name), c2 = mine[1] && synCol(mine[1].name);
   const order = mine[0] ? mine[0].ids.indexOf(a.id) : 0;
-  return `<div class="dk-t ${sel ? 'sel' : ''} ${c1 ? 'syn' : ''}" data-dk="${where}" data-id="${a.id}" role="button" tabindex="0" style="${c1 ? `--c:${c1};--d:${(order * .35).toFixed(2)}s` : ''}">${c2 ? `<i class="dk-c2" style="background:${c2}"></i>` : ''}${ico(a.id)}<i class="dk-dots">${a.region && SYN_COL[a.region] ? `<i style="background:${SYN_COL[a.region]}"></i>` : ''}${a.cat && SYN_COL[a.cat] ? `<i style="background:${SYN_COL[a.cat]}"></i>` : ''}</i><b>${a.name}</b>${where === 'own' ? tierCap(a.tier) : `<span>Lv ${a.level}</span>`}</div>`;
+  return `<div class="dk-t ${sel ? 'sel' : ''} ${c1 ? 'syn' : ''}" data-dk="${where}" data-id="${a.id}" role="button" tabindex="0" style="${c1 ? `--c:${c1};--d:${(order * .35).toFixed(2)}s` : ''}">${c2 ? `<i class="dk-c2" style="background:${c2}"></i>` : ''}${ico(a.id)}<i class="dk-dots">${a.region && SYN_COL[a.region] ? `<i style="background:${SYN_COL[a.region]}"></i>` : ''}${a.cat && SYN_COL[a.cat] ? `<i style="background:${SYN_COL[a.cat]}"></i>` : ''}</i><b>${a.name}</b>${where === 'own' ? tierCap(a.tier) : `<span>Lv ${a.level}</span>`}${sel && where === 'slot' ? `<span class="dk-x ${deckOutOk ? '' : 'off'}"><i>−</i>${deckOutOk ? $t('deck_remove') : $t('deck_min_left', P.minSlots)}</span>` : ''}</div>`;
 }
 const synChip = (g, cls = '') => `<span class="dk-chip ${cls}" style="background:${synCol(g.name)}">${g.name} ${g.ids.length} · +${g.pct}%</span>`;
 let deckPowerShown = null, deckPrevGroups = null;
@@ -4077,11 +4083,11 @@ function renderDeck(b, st, apps) {
   const rest = apps.filter(a => a.owned && !a.active).sort((x, y) => appPower(y) - appPower(x));
   const minN = Math.max(2, P.minSlots), groups = synGroups(act);
   if (deckSel && !apps.some(a => a.id === deckSel.id && a.owned && (deckSel.from === 'slot') === !!a.active)) deckSel = null;
-  const selSlot = deckSel?.from === 'slot';
+  const selSlot = deckSel?.from === 'slot'; deckOutOk = act.length > minN;
   b.innerHTML = `<div class="dk-power" id="dk-power"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="dk-pw">${P.deckPowerShort || ''}</b><em id="dk-pwd"></em><i class="dk-flash"></i></div>
     <div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b><span>${$t('deck_min', minN)}</span></div>
-    <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups) : `<div class="dk-t empty" data-dk="empty">${$t('empty')}</div>`).join('')}</div></div>
-    ${selSlot ? `<div class="dk-hint on"><button class="btn tonal sm" data-dk-out ${act.length > minN ? '' : 'disabled'}>${$t('deck_remove')}</button></div>` : ''}
+    <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups) : `<div class="dk-t empty" data-dk="empty">${$t('empty')}</div>`).join('')}</div></div>
+    ${selSlot ? `<div class="dk-hint on">${deckOutOk ? $t('deck_tap_again') : $t('deck_min_reached', minN)}</div>` : ''}
     <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}<span class="cap">${$t('set_of', P.sets)} ×${P.sets > 1 ? '1.22^' + (P.sets - 1) : '1'}</span></div>
     <div class="h3">${$t('owned_apps')} ${rest.length}</div>
     ${rest.length ? `<div class="dk-own ${selSlot ? 'pick' : ''}">${rest.map(a => deckTile(a, 'own', deckSel?.from === 'own' && deckSel.id === a.id)).join('')}</div>` : `<div class="note">${$t('apps_you_buy_in_the')}</div>`}
@@ -4127,7 +4133,7 @@ function renderDeck(b, st, apps) {
   };
   const tap = (kind, id) => {
     if (kind === 'empty') { if (deckSel?.from === 'own') place(deckSel.id, null); return; }
-    if (deckSel && deckSel.id === id) { deckSel = null; renderDeck(b, st, apps); return; }
+    if (deckSel && deckSel.id === id) { if (kind === 'slot' && deckOutOk) return remove(id); deckSel = null; renderDeck(b, st, apps); return; }
     if (kind === 'own' && deckSel?.from === 'slot') return place(id, deckSel.id);
     if (kind === 'slot' && deckSel?.from === 'own') return place(deckSel.id, id);
     deckSel = { from: kind, id }; buzz(6); renderDeck(b, st, apps);
@@ -4173,6 +4179,11 @@ function renderDeck(b, st, apps) {
   const setCards = async ids => { const o = await api('setCards', { cards: ids.join(',') }); afterAct(o, $t('card_slots_full'), 'setCards'); };
   b.querySelectorAll('[data-equip]').forEach(x => x.addEventListener('click', () => setCards([...eq, x.dataset.equip])));
   b.querySelectorAll('[data-unequip]').forEach(x => x.addEventListener('click', () => setCards(eq.filter(id => id !== x.dataset.unequip))));
+  b.querySelectorAll('[data-swapin]').forEach(x => x.addEventListener('click', () => {
+    if (eq.length === 1) { cardSwap = null; return setCards([x.dataset.swapin]); }   // one slot: straight swap
+    cardSwap = x.dataset.swapin; buzz(6); renderSheet(); }));
+  b.querySelectorAll('[data-swapout]').forEach(x => x.addEventListener('click', () => { const inId = cardSwap; cardSwap = null; setCards(eq.map(id => id === x.dataset.swapout ? inId : id)); }));
+  b.querySelectorAll('[data-swapcancel]').forEach(x => x.addEventListener('click', () => { cardSwap = null; renderSheet(); }));
 }
 // deck power after a change: shake while the number rolls (progressing), then a pop, flash and the delta (result)
 function rollPower(from, to) {
@@ -4229,17 +4240,21 @@ function assistHTML(st) {
       <button class="btn skin gold" data-act="buyAssist" data-item="${x.id}" ${x.open && !done && geq(st.wallet, x.price) ? '' : 'disabled'}>${!x.open ? $t('locked', ic('lock')) : done ? $t('done') : P$h(x.price)}</button></div>`;
   }).join('');
 }
+let cardSwap = null;   // an owned card waiting to go in when every card slot is taken: the player picks which one comes out
 function cardsHTML(st) {
   const list = (P.cards || []).filter(c => CARD_T[c.id]); if (!list.length) return '';
   const used = list.filter(c => c.equipped).length, slots = P.eventSlots || 0;
   // S7: an open card slot with nothing in it -> Miru points at the cards below
   const empty = slots > 0 && !used && list.some(c => c.open) ? `<div class="miru-empty"><img src="img/ui/mascot/g01.webp" alt=""><p>${miruLine('deck_card_empty')}</p><small>${$t('deck_card_empty')}</small><button class="btn big skin gold" data-empty-cards>${$t('deck_card_go')}</button></div>` : '';
-  return empty + `<div class="h3">${$t('event_cards_slots', used, slots)}</div><div class="ec-g">` + list.map(c => {
+  if (cardSwap && !list.some(c => c.id === cardSwap && c.owned && !c.equipped)) cardSwap = null;
+  return empty + `<div class="h3">${$t('event_cards_slots', used, slots)}</div>${cardSwap ? `<div class="dk-hint on">${$t('card_swap_pick')}</div>` : ''}<div class="ec-g">` + list.map(c => {
     const btn = !c.open ? `<button class="btn skin off" disabled>Lv ${c.unlockLevel}</button>`
       : !c.owned ? `<button class="btn skin gold" data-act="buyEvent" data-item="${c.id}" ${geq(st.wallet, c.price) ? '' : 'disabled'}>${P$h(c.price)}</button>`
-      : c.equipped ? `<button class="btn tonal" data-unequip="${c.id}">${$t('unequip')}</button>`
-      : `<button class="btn skin gold" data-equip="${c.id}" ${used < slots ? '' : 'disabled'}>${$t('equip')}</button>`;
-    return `<div class="ec ${c.open ? '' : 'lock'} ${c.equipped ? 'eq' : ''}"><div class="ec-h"><span class="cardi">${svg(CARD_ICON[c.id])}</span><b>${cardName(c.id)}</b></div><div class="m">${cardLine(c.id)}</div>${btn}</div>`;
+      : c.equipped ? (cardSwap ? `<button class="btn skin gold" data-swapout="${c.id}">${$t('card_swap_out')}</button>` : `<button class="btn tonal" data-unequip="${c.id}">${$t('unequip')}</button>`)
+      : cardSwap === c.id ? `<button class="btn tonal" data-swapcancel>${$t('card_swap_cancel')}</button>`
+      : used < slots ? `<button class="btn skin gold" data-equip="${c.id}">${$t('equip')}</button>`
+      : `<button class="btn skin gold" data-swapin="${c.id}" ${slots ? '' : 'disabled'}>${$t('card_swap')}</button>`;
+    return `<div class="ec ${c.open ? '' : 'lock'} ${c.equipped ? 'eq' : ''} ${cardSwap === c.id ? 'swap' : ''}"><div class="ec-h"><span class="cardi">${svg(CARD_ICON[c.id])}</span><b>${cardName(c.id)}</b></div><div class="m">${cardLine(c.id)}</div>${btn}</div>`;
   }).sort((x, y) => (y.includes('ec eq') ? 1 : 0) - (x.includes('ec eq') ? 1 : 0)).join('') + '</div>';
 }
 // app collection book: every parody app, owned / seen / silhouette, by tier
@@ -5616,14 +5631,28 @@ function upgradeSummary(before) {
   el.innerHTML = `<div class="us-card"><h4>${$t('upgrade_summary', ups.length)}</h4><div class="us-list">${shown.map(a => `<div class="us-row">${ico(a.id)}<b>${a.name}</b><span>Lv ${before.lv[a.id]} → <em>${a.level}</em></span></div>`).join('')}${more > 0 ? `<div class="us-more">+${more}</div>` : ''}</div>`
     + (gain ? `<div class="us-pw"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="us-pw">${before.pws}</b><i>▲ ${gain}</i></div>` : '') + `</div>`;
   document.body.appendChild(el);
+  // one row at a time (tick, the new level pops), then the deck power drops in with a thud, rolls up and shows its gain
+  const rows = [...el.querySelectorAll('.us-row')], gap = reduce ? 0 : 170, slam = rows.length * gap + (reduce ? 0 : 260);
   const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 260); };
-  el.onclick = close; setTimeout(close, 2600);
-  if (!reduce) el.querySelectorAll('.us-row').forEach((r, i) => r.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 60 * i, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }));
-  const num = el.querySelector('#us-pw');
-  if (num && d > 0) { const a0 = L(before.pw), t0 = performance.now() + (reduce ? 0 : 200), T = reduce ? 1 : 900;
-    const step = t => { const f = clamp((t - t0) / T, 0, 1), e = 1 - Math.pow(1 - f, 3); num.textContent = f < 1 ? fmtL(a0 + d * e) : P.deckPowerShort; if (f < 1) requestAnimationFrame(step); else if (!reduce) num.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 }); };
+  el.onclick = close; setTimeout(close, slam + 2600);
+  if (!reduce) rows.forEach((r, i) => {
+    r.animate([{ opacity: 0, transform: 'translateX(-22px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: gap * i, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+    r.querySelector('em')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7)', offset: .4 }, { transform: 'scale(1)' }], { duration: 300, delay: gap * i + 120 });
+    setTimeout(() => { if (el.isConnected) { sfx.coin(Math.min(i, 8) / 8); buzz(6); } }, gap * i + 120);
+  });
+  const box = el.querySelector('.us-pw'), num = el.querySelector('#us-pw'), up = box?.querySelector('i');
+  if (box && !reduce) {
+    box.animate([{ opacity: 0, transform: 'translateY(-70px) scale(1.7)' }, { opacity: 1, transform: 'translateY(8px) scale(.92)', offset: .6 }, { transform: 'translateY(-3px) scale(1.03)', offset: .8 }, { opacity: 1, transform: 'none' }],
+      { duration: 420, delay: slam, fill: 'backwards', easing: 'cubic-bezier(.5,0,.75,0)' });
+    up?.animate([{ opacity: 0, transform: 'scale(0)' }, { opacity: 0, transform: 'scale(0)', offset: .55 }, { opacity: 1, transform: 'scale(1.6)', offset: .8 }, { opacity: 1, transform: 'scale(1)' }], { duration: 1500, delay: slam, fill: 'backwards' });
+    setTimeout(() => { if (!el.isConnected) return; sfx.land(); sfx.unit(); buzz([30, 20, 70]);
+      el.querySelector('.us-card').animate([{ transform: 'none' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-2px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 280 });
+      box.animate([{ boxShadow: '0 0 0 0 #ffd451cc', filter: 'brightness(1.8)' }, { boxShadow: '0 0 0 18px #ffd45100', filter: 'none' }], { duration: 520, easing: 'ease-out' }); }, slam + 250);
+  }
+  if (num && d > 0) { const a0 = L(before.pw), t0 = performance.now() + (reduce ? 0 : slam + 300), T = reduce ? 1 : 900;
+    const step = t => { const f = clamp((t - t0) / T, 0, 1), e = 1 - Math.pow(1 - f, 3); num.textContent = f < 1 ? fmtL(a0 + d * e) : P.deckPowerShort; if (f < 1) requestAnimationFrame(step); else if (!reduce) num.animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 300 }); };
     requestAnimationFrame(step); }
-  sfx.unit(); buzz([10, 30, 16]);
+  if (reduce) { sfx.unit(); buzz([10, 30, 16]); }
 }
 async function offerDouble(total) {
   if (chal) return;  // the challenge board is a side run: no ad offers on it
@@ -7472,6 +7501,7 @@ function miruSay(sticker, key, opt = {}) {
   if (opt.act) $('miru-act').innerHTML = opt.act.html;
   miruActRun = opt.act?.run || null;
   miruPg = { pages: miruPages(text), i: 0, act: !!opt.act, poke: !!opt.poke, ms: opt.ms || 2600 };
+  el.classList.toggle('poke', !!opt.poke);
   el.querySelector('.ax').classList.toggle('tap', miruPg.pages.length > 1 || !!opt.act);
   // entrance in two beats: she peeks round the wall (a11; the wall is on her left, so mirrored on the right edge),
   // then pops out with a squash-and-stretch as the real sticker and starts talking. Already on screen: just talk.
@@ -7489,7 +7519,7 @@ let miruEnterT = 0, miruActRun = null;
 let miruShownKey = '', miruOfferAt = 0;
 function miruRest() {
   if (miruNext && miruShownKey !== miruOfferedKey && !boardBusy && !busy && !sheetKind) { miruShownKey = miruOfferedKey; if (miruOffer(true)) return; }
-  clearTimeout(miruEnterT); clearInterval(miruTyping); miruTyping = 0; miruPg = null; $('miru').querySelector('.ax').classList.remove('more', 'tap');
+  clearTimeout(miruEnterT); clearInterval(miruTyping); miruTyping = 0; miruPg = null; $('miru').querySelector('.ax').classList.remove('more', 'tap'); $('miru').classList.remove('poke');
   if (miruState !== 'off') miruMove('off');   // she leaves when done; the wall peek is now only her way in (miruSay)
 }
 function miruOffer(force) {   // say the next best action with a one-tap button
@@ -7955,7 +7985,7 @@ function nextAction() {
   if (!S) return null;
   const rewards = inboxCount();
   if (rewards > 0) return { kind: 'claim', text: rewards === 1 ? $t('cta_claim_one') : $t('cta_claim_n', rewards), icon: 'gift' };
-  const na = (S.nextActions || [])[0], name = id => (P?.apps || []).find(a => a.id === id)?.name || I18N.apps?.[id] || id;
+  const na = (S.nextActions || [])[0], name = id => { const n = appName(id); if (n === id && !panelNameFetch) { panelNameFetch = true; loadPanel().then(updateDock).catch(() => {}).finally(() => { panelNameFetch = false; }); } return n === id ? $t('this_app') : n; };
   const gain = na && na.gainPct > 0 ? ` +${na.gainPct >= 10 ? Math.round(na.gainPct) : na.gainPct.toFixed(1)}%` : '';
   if (na) {   // the core ranks what P can buy by income gained per P spent; free actions (fever, reset, claim) come first
     if (na.kind === 'fever') return { kind: 'fever', text: $t('cta_fever'), icon: 'bolt' };
@@ -7977,7 +8007,7 @@ function nextAction() {
   if (P.canReset && S.prestigeRhythm?.resetSuggested) return { kind: 'reset', text: $t('cta_reset'), icon: 'reset' };
   return null;
 }
-let ctaKey = '', miruOfferedKey = '';
+let ctaKey = '', miruOfferedKey = '', panelNameFetch = false;
 function placeNextButton() {
   const topOfRows = canvasRect(CX0, ROW0, CW, CH).top;
   const belowTiles = canvasRect(0, TILEY + 29, W, 1).bottom;
@@ -8065,10 +8095,11 @@ nextButton.addEventListener('click', async e => {
   if (k !== 'up' && k !== 'buy' && k !== 'fever') ctTap('opened');
   if (k === 'fever') { CT.lastOk = null; await startFever(); return ctTap(CT.lastOk === false ? 'rejected' : 'ok'); }
   if (k === 'up' || k === 'buy') {   // one tap upgrades or buys right here (same handler as the sheet buttons, so pops and cards match)
-    b.dataset.act = k === 'up' ? 'upgradeN' : 'buy'; b.dataset.id = b.dataset.app; b.dataset.n = b.dataset.upn || '1';
+    const doneId = b.dataset.app;
+    b.dataset.act = k === 'up' ? 'upgradeN' : 'buy'; b.dataset.id = doneId; b.dataset.n = b.dataset.upn || '1';
     CT.lastOk = null; await sheetAct(b); ctTap(CT.lastOk ? 'ok' : 'rejected'); delete b.dataset.act; ctaKey = ''; updateDock();
     // this button is pressed from Miru's talk box (it is hidden itself), so she says how it went
-    const app = (P?.apps || []).find(x => x.id === b.dataset.app);
+    const app = (P?.apps || []).find(x => x.id === doneId);
     if (CT.lastOk && app) miruSay(k === 'up' ? 'g04' : 'd11', '', { force: true, ms: 2600, line: k === 'up' ? $t('miru_done_up', app.name) : $t('miru_done_buy', app.name) });
     return; }
   armScrim();
