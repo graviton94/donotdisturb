@@ -1652,12 +1652,17 @@ void main(){
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);  // the scene is opaque: lets the browser copy it GPU to GPU
 }
 const ripArr = new Float32Array(32);
+const PERF = { n: 0, gl: 0, drawMs: 0, glMs: 0, why: {} };   // QA: __dbg.perf() reads and resets it
 function present(t) {
   if (!gl) { out2d.setTransform(1, 0, 0, 1, 0, 0); out2d.drawImage(scene, 0, 0); out2d.drawImage(ui, 0, 0); return; }
-  const idle = !rips.length && !crack && heat < .005 && chroma < .0008 && !bandAmp && !fx.glitch && !fx.crt && fx.alarm < .005
+  // the full-screen GL pass (scene upload + distortion shader) is the costliest thing on a phone: only the big moments switch
+  // it on. The small ripple of every burst/settle and the faint chroma tail are not worth a whole frame of GPU work.
+  const idle = !rips.some(r => r.amp >= .03) && !crack && heat < .3 && chroma < .004 && !bandAmp && !fx.glitch && !fx.crt && fx.alarm < .005
     && Math.abs(fx.sat - 1) < .01 && Math.abs(fx.bright - 1) < .01 && fx.tint[3] < .005 && noiT < .01;
   if (idle !== !glShown) { glShown = !idle; scene.style.visibility = idle ? 'visible' : 'hidden'; cv.style.opacity = idle ? '0' : ''; }
   if (idle) { if (uiEl.style.opacity !== '1') uiEl.style.opacity = '1'; return; }
+  PERF.gl++; { const w = [rips.length && 'rips', crack && 'crack', heat >= .005 && 'heat', chroma >= .0008 && 'chroma', bandAmp && 'band', fx.glitch && 'glitch', fx.crt && 'crt', fx.alarm >= .005 && 'alarm', Math.abs(fx.sat - 1) >= .01 && 'sat', Math.abs(fx.bright - 1) >= .01 && 'bright', fx.tint[3] >= .005 && 'tint', noiT >= .01 && 'noi'].filter(Boolean).join(); PERF.why[w] = (PERF.why[w] || 0) + 1; }
+  const g0 = performance.now();
   gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scene);
   const uo = fx.crt > 0 ? Math.max(0, 1 - fx.crt * 3).toFixed(2) : '1'; if (uiEl.style.opacity !== uo) uiEl.style.opacity = uo;  // the TV switch-off takes the HUD with it
   ripArr.fill(0); rips.slice(-8).forEach((r, i) => ripArr.set([r.x, r.y, r.age, r.amp], i * 4));
@@ -1667,6 +1672,7 @@ function present(t) {
   gl.uniform1f(U.amt, reduce ? 0 : 1); gl.uniform1f(U.band, band); gl.uniform1f(U.bandAmp, bandAmp); gl.uniform1f(U.t, t % 1000); gl.uniform1f(U.pix, 0); gl.uniform1f(U.noi, reduce ? .02 : .05 + noiT * .8); gl.uniform1f(U.psy, 0);
   gl.uniform1f(U.glitch, reduce ? 0 : fx.glitch); gl.uniform1f(U.crt, fx.crt); gl.uniform1f(U.sat, fx.sat); gl.uniform1f(U.bright, fx.bright); gl.uniform1f(U.alarm, reduce ? fx.alarm * .4 : fx.alarm); gl.uniform4f(U.tint, ...fx.tint);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  PERF.glMs += performance.now() - g0;
 }
 const ripple = (x, y, amp) => { rips.push({ x: x / W, y: y / H, age: 0, amp }); if (rips.length > 8) rips.shift(); };
 const crackAt = (x, y, amp) => { crack = { x: x / W, y: y / H, age: 0, amp, seed: Math.floor(rnd() * 97) }; };
@@ -3352,6 +3358,7 @@ function drawCoins(tokens, cached = false) {
   }
 }
 function draw(t) {
+  const d0 = performance.now(); PERF.n++;
   // ---- world layer: everything that bends, cracks and falls ----
   ctx = sctx; paintBg(t);
   ctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
@@ -3475,6 +3482,7 @@ function draw(t) {
   }
   drawHint(t);
   ctx = sctx;
+  PERF.drawMs += performance.now() - d0;
   present(t);
 }
 let last = performance.now(), acc = 0, autoT = 0, lastActive = 0;
@@ -5935,7 +5943,7 @@ if (window.Game) setTimeout(() => {
 document.addEventListener('contextmenu', e => e.preventDefault());
 // test hook for tools/game-page/*.js (browser only; the app has window.Game)
 document.getElementById('chud-x').onclick = () => { if (chal) chal.ends = Date.now(); };
-if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S) S.gauge = gauge; openQuickHelp(k); }, lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
+if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S) S.gauge = gauge; openQuickHelp(k); }, lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, perf: () => { const r = JSON.parse(JSON.stringify(PERF)); Object.assign(PERF, { n: 0, gl: 0, drawMs: 0, glMs: 0, why: {} }); return r; }, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
     if (EVENTS[k]) { ev = null; busy = false; startEvent(k, a || {}); return; }
     if (k === 'wave') return waveHit(a || 0);
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
