@@ -616,7 +616,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #ret .btn.tonal{background:color-mix(in srgb,var(--m-on-surface) 8%,transparent);color:var(--m-on-surface);border:0;border-radius:26px}
 #ret .up{margin-top:12px;text-align:center;font:600 12px/1 var(--font);color:#B8862B}
 #chud{left:50%;transform:translateX(-50%);top:calc(var(--inset-top,0px) + 96px);height:44px;padding:0 6px 0 16px;border-radius:22px}body.chal-on #chud #chud-t{font-size:28px}#chud .lb{white-space:nowrap}body.chal-on #stage-footer,body.chal-on #stage-goal,body.chal-on #stage-lv{display:none!important}
-#chal-count{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;pointer-events:none}#chal-count b{font:900 240px/1 var(--font-d,var(--font));color:#fff;-webkit-text-stroke:8px #1A0E06;paint-order:stroke;text-shadow:0 10px 0 #1A0E06,0 0 40px #FF3B30;opacity:0}
+#chal-count{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;pointer-events:none}#chal-count b{font:900 240px/1 var(--font-d,var(--font));color:#fff;-webkit-text-stroke:8px #1A0E06;paint-order:stroke;text-shadow:0 10px 0 #1A0E06,0 0 40px #FF3B30;opacity:0}#chal-count.fv b{-webkit-text-stroke:3px #FF8A3D;text-shadow:0 0 28px #FF3B30aa}
 body.chal-free #stage-energy,body.chal-free #stage-buffs{display:none!important}
 #chal-deck{position:fixed;z-index:39;left:50%;transform:translateX(-50%);bottom:calc(var(--sb,0px) + 30px);display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:16px;background:#1A1028D9;color:#fff;font:700 11px/1 var(--font);white-space:nowrap;box-shadow:0 4px 12px #0005}#chal-deck span,#chal-deck em{flex:none;white-space:nowrap}#chal-deck i{flex:none;width:24px;height:24px;border-radius:6px;overflow:hidden;display:block}#chal-deck i>*{width:24px;height:24px}#chal-deck em{font-style:normal;color:#7CF29C;margin-left:4px}
 #chud{position:fixed;left:10px;top:calc(var(--inset-top,0px) + 3px);white-space:nowrap;z-index:40;display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:18px;font-family:var(--font);color:#fff;
@@ -6103,9 +6103,9 @@ function mountLockNotes(stack) {
   let mode = 'list';
   function layout() {
     notes.forEach((el, i) => {
-      const pile = mode === 'pile', k = Math.min(i, 5);
+      const pile = mode === 'pile';
       Object.assign(el.style, pile
-        ? { top: (k * 6.5) + '%', left: '0%', right: '0%', zIndex: 20 - i, transform: `scale(${1 - k * .05})`, opacity: i > 5 ? 0 : 1 - k * .12 }
+        ? { top: (Math.min(i, 7) * 17) + '%', left: '0%', right: '0%', zIndex: 20 - i, transform: `scale(${1 - Math.min(i, 7) * .03})`, opacity: i > 7 ? 0 : 1 - i * .07 }
         : { top: (i * 26) + '%', left: [0, 4, 3, 8][i] + '%', right: ([0, 4, 3, 8][i] * .6) + '%', zIndex: 20 - i, transform: `rotate(${[-1.2, .8, -.6, .6][i]}deg)`, opacity: 1 - i * .04 });
       el.querySelector('small').textContent = ago[Math.min(i, 3)];
     });
@@ -6600,11 +6600,11 @@ function chalResultShow(el, o, best) {
 }
 function chalCount(n, fever = false) {
   let el = $('chal-count'); if (!el) { el = document.createElement('div'); el.id = 'chal-count'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
-  el.innerHTML = `<b>${n}</b>`; setTimeout(() => { sfx.stamp(); buzz(n === 1 ? [40, 30, 80] : 24); if (!reduce) shake = Math.max(shake, 1 + (6 - n) * .5); }, 280);
+  el.innerHTML = `<b>${n}</b>`; el.classList.toggle('fv', fever); setTimeout(() => { sfx.stamp(); buzz(n === 1 ? [40, 30, 80] : 24); if (!reduce) shake = Math.max(shake, 1 + (6 - n) * .5); }, 280);
   // see-through and bigger than the screen, it shrinks onto the centre and slams; the board stays playable under it
-  // fever's last seconds stay up longer and a little stronger (the board keeps going under them)
+  // fever's last seconds: no dark outline and a small start, so the big number never shades the board
   el.firstChild.animate(reduce ? [{ opacity: .5 }, { opacity: .5, offset: .7 }, { opacity: 0 }]
-    : fever ? [{ transform: 'scale(3.5)', opacity: 0 }, { transform: 'scale(.92)', opacity: .62, offset: .25 }, { transform: 'scale(1)', opacity: .55, offset: .75 }, { transform: 'scale(.96)', opacity: 0 }]
+    : fever ? [{ transform: 'scale(1.6)', opacity: 0 }, { transform: 'scale(.92)', opacity: .62, offset: .25 }, { transform: 'scale(1)', opacity: .55, offset: .75 }, { transform: 'scale(.96)', opacity: 0 }]
     : [{ transform: 'scale(4.5)', opacity: 0 }, { transform: 'scale(.9)', opacity: .5, offset: .3 }, { transform: 'scale(1)', opacity: .42, offset: .5 }, { transform: 'scale(.97)', opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
   if (n === 1) setTimeout(() => el.remove(), 1000);
 }
