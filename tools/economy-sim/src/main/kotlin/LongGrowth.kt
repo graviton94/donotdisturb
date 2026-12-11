@@ -20,6 +20,7 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     private var frontierP = BigInteger.ZERO
     private var carryP = BigInteger.ZERO
     val dailyEffectClaims = LongArray(3) // Momo only, Airbnb only, both on one swipe.
+    val jellyGuideCounts = LongArray(3) // Offered, followed, and followed with the proposed pair bursting.
     private val previousPrestige = mutableMapOf<String, Pair<Long, Long>>()
     private val previousClaim = mutableMapOf<String, Long>()
     private var run = 1
@@ -47,6 +48,12 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
 
     override fun activeTime(elapsedMs: Long) {
         foregroundMs += elapsedMs
+    }
+
+    override fun jellyGuide(offered: Boolean, followed: Boolean, burst: Boolean) {
+        if (offered) jellyGuideCounts[0]++
+        if (followed) jellyGuideCounts[1]++
+        if (burst) jellyGuideCounts[2]++
     }
 
     override fun observe(engine: Engine, state: GameState, now: Long) {
@@ -222,7 +229,8 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
     val trackDailyEffects = System.getenv("SIM_DAILY_APP_EFFECTS") == "1"
     val parameters = "schema=9;days=$days;seeds=$seedIds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"};syncAfterReset=$syncAfterReset" +
-        (if (simLiveRules) ";preset=v3" else "") + (if (trackDailyEffects) ";dailyAppEffects=true" else "")
+        (if (simLiveRules) ";preset=v3" else "") + (if (trackDailyEffects) ";dailyAppEffects=true" else "") +
+        (jellyGuideFollowPercent?.let { ";jellyGuideFollowPercent=$it" } ?: "")
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")
     val cases = profiles.flatMap { profile -> seedIds.map { seed -> profile to seed } }
@@ -252,6 +260,9 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
         if (trackDailyEffects) csv(File(out, "$prefix.daily-app-effects.csv"),
             listOf("profile", "seed", "momo_only", "airbnb_only", "same_swipe"),
             sequenceOf(listOf(profile.payer, seed) + a.dailyEffectClaims.toList()))
+        if (jellyGuideFollowPercent != null) csv(File(out, "$prefix.jelly-guide.csv"),
+            listOf("profile", "seed", "offered", "followed", "pair_burst"),
+            sequenceOf(listOf(profile.payer, seed) + a.jellyGuideCounts.toList()))
         val pending = File(out, "$prefix.pending")
         csv(pending, dailyFields, a.daily.asSequence())
         check(pending.renameTo(last))

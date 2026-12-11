@@ -1,4 +1,5 @@
 import com.graviton94.notificationcleaner.core.Assist
+import com.graviton94.notificationcleaner.core.AppEffectPilot
 import com.graviton94.notificationcleaner.core.BackupItem
 import com.graviton94.notificationcleaner.core.Beat
 import com.graviton94.notificationcleaner.core.Catalog
@@ -27,6 +28,9 @@ import com.graviton94.notificationcleaner.core.account
 
 /** SIM_RULES="overclockPermille=3000,premiumStepPermille=2000": try rule values without touching the engine. */
 internal val simLiveRules = System.getenv("SIM_LIVE_RULES") == "1"
+internal val jellyGuideFollowPercent = System.getenv("SIM_JELLY_GUIDE_FOLLOW_PERCENT")?.toInt()?.also {
+    require(it in 0..100) { "SIM_JELLY_GUIDE_FOLLOW_PERCENT must be 0..100" }
+}
 
 internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
     var r = if (simLiveRules) com.graviton94.notificationcleaner.core.RuleSet.live()
@@ -222,6 +226,7 @@ interface DailyAudit {
     fun untilInput(engine: Engine, state: GameState, from: Long, to: Long) = Unit
     fun observe(engine: Engine, state: GameState, now: Long) = Unit
     fun screenAction(action: String, item: String = "") = Unit
+    fun jellyGuide(offered: Boolean, followed: Boolean, burst: Boolean) = Unit
     fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long)
     fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int)
     fun startNextRun(kind: String, before: GameState, after: GameState): GameState = after
@@ -299,6 +304,10 @@ fun unlockLevels(): Map<Int, List<String>> {
 fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolean = false, update: Pair<Int, com.graviton94.notificationcleaner.core.ContentPack>? = null, payer: Payer = Payer.Free, slots: Set<AdSlot> = AdSlot.entries.toSet(), stopAtLv124: Boolean = false, stopPaidAfterDay: Int? = null, audit: DailyAudit? = null, input: InputPolicy = InputPolicy.Best, deckPolicy: DeckPolicy = DeckPolicy.Synergy, stopAtFirstReset: Boolean = false, holdLateReset: Boolean = false, stopAtLastApp: Boolean = false): Timeline {
     if (Catalog.packs.isNotEmpty()) Catalog.packs = emptySet()  // shared global: only touch it when needed (parallel runs)
     require(!screenOnly || payer.monthlyData == 0L) { "Screen profiles must use a Play product for data purchases" }
+    val followPercent = jellyGuideFollowPercent
+    require(followPercent == null || (screenOnly && engine.rules.appEffectRefresh == AppEffectPilot.JellyGuide)) {
+        "SIM_JELLY_GUIDE_FOLLOW_PERCENT requires screen play with JellyGuide"
+    }
     val tl = Timeline()
     val planBatteryAds = screenOnly && payer == Payer.Ads && !scheduledAds
     var levels = unlockLevels()
@@ -320,6 +329,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
     val gap = (16 * 60 / plan.sessions) * 60_000L
     val ads = AdBudget(payer.adsPerDay)
     val inputRandom = kotlin.random.Random(seed xor 0x52554c4542L)
+    val guideRandom = followPercent?.let { kotlin.random.Random(seed xor 0x4A454C4C59L) }
     fun dayOf(ms: Long) = (ms - START) / DAY.toDouble()
     fun note(label: String) { tl.unlocks += Triple(tl.activeMin, dayOf(t), label) }
     fun syncCurrent(gain: Double, gb: Long) {
@@ -426,6 +436,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             val levelAtStart = s.level
             val end = t + plan.sessionMin * 60_000L
             val controls = SessionControls(t, end)
+            var pendingJellyGuide: Beat.AppSetup? = null
             while (t < end) {
                 val canStartFever = s.feverGaugeBp >= 10_000
                 val hasEnergy = engine.canSwipe(s, t) || canStartFever
@@ -444,12 +455,20 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 val started = engine.startFever(s, t)
                 if (started !== s) audit?.screenAction("fever")
                 s = started
-                val target = manualTarget(engine, s, t, input, inputRandom, prioritizeCall = screenOnly)
+                val ordinaryTarget = manualTarget(engine, s, t, input, inputRandom, prioritizeCall = screenOnly)
+                val cue = pendingJellyGuide?.takeIf { it.availableOn(s) }
+                val follows = cue != null && guideRandom != null && guideRandom.nextInt(100) < followPercent
+                val target = if (follows) cue?.nextId else ordinaryTarget
+                pendingJellyGuide = null
                 val o0 = target?.let { engine.swipe(s, it, t) }
                 if (engine.rules.fallingChains) controls.dispatched(move, o0)
                 if (o0 == null && traceDays && seed == traceSeed && day == 5 && session == 0 && t < begin + 20_000) println("  막힘 target=$target energy=${s.energy} rows=" + s.rows.joinToString(" ") { "${it.kind}:${it.app}:${it.count}${it.alert ?: ""}" })
                 val best = s.bestSwipe
                 val o = o0 ?: continue
+                if (followPercent != null) {
+                    pendingJellyGuide = o.beats.filterIsInstance<Beat.AppSetup>().singleOrNull { it.app == "game_jelly" && it.row == null }
+                    audit?.jellyGuide(pendingJellyGuide != null, follows, follows && cue?.pairBurst(o.beats) == true)
+                }
                 audit?.swipe(engine, s, o, t)
                 s = if (screenOnly) meta.record(o.state, o, t) else o.state
                 if (stopAtLv124) tl.bestSwipeP = tl.bestSwipeP.max(o.earned)

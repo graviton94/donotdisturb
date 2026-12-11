@@ -73,3 +73,31 @@ for seed in 1 4; do cmp "$out/guide/Spend30-$seed.daily.csv" "$out/Off/Spend30-$
 ```
 
 코어 테스트 273개 통과. `AppEffectRefreshTest.kt`에서 기존 수와 보호된 줄 보존, cue의 실제 후속 폭발, 판·점수·난수 보존, v2·일일 도전 제외를 확인했다. 인계용 JVM fixture는 6번 줄을 밀었을 때 2번 줄과 `[1,3]` 짝을 알려 주며, 실제 2번 밀기에 `merged`·`burst`가 나온다. 로컬 HTTP에서 검증했다. [필드와 예시](api-changes.md#앱-효과-후속-수-파일럿)
+
+## 6. 일부 안내를 따르는 84일 비교
+
+안내를 따르는 확률을 0%, 25%, 50%로 두고 서툰 입력 5프로필을 시드 1·4로 비교한다. 하루 4×15분, 같은 덱 선택·지출·환생 판단을 쓴다. 0%에도 안내는 생성돼 노출 기회를 셀 수 있다. 원래 입력은 매번 같은 방식으로 계산하고, 다음 입력 직전에 안내와 짝이 여전히 유효할 때만 별도 난수로 다음 수를 대체한다. 다음 입력이나 세션 종료에서 안내는 사라진다.
+
+`offered`는 코어가 보낸 안내다. `followed`는 시뮬레이터의 확률 선택으로 해당 줄을 민 건이고, `pair_burst`는 그 입력으로 안내된 두 줄이 합쳐져 실제로 터진 건이다. 화면에서 다른 시트나 연출에 가려지면 진짜 노출 수는 줄어들 수 있다. 사용자의 선택률을 이 시뮬만으로 추정할 수 없다.
+
+| 안내 선택 확률 | 안내 / 따라 밀기 / 실제 폭발 | 터보 마지막 앱 | 울트라 마지막 앱 | 마지막 앱 인접 역전 |
+|---|---:|---:|---:|---:|
+| 0% | 782 / 0 / 0 | 0/2 | 1/2 | 0/8 |
+| 25% | 718 / 175 / 175 | 1/2 | 0/2 | 1/8 |
+| 50% | 700 / 337 / 337 | 0/2 | 2/2 | 0/8 |
+
+세 갈래 모두 무과금·광고·월간은 마지막 앱 미도달이었다. 5·6티어는 각 8쌍에서 역전·동률이 없었다. 터보 시드 4와 울트라 시드 1의 구매 경로가 선택률에 따라 반대로 움직였다. 자주 따라가면 언제나 빨라진다는 근거는 없다. 단서가 가리킨 줄은 실제로 모두 터졌으므로 화면 검수는 이 선택 구조에 집중한다. 출시 경제를 판정할 때는 실측 선택률과 숙련도가 다른 더 큰 표본이 필요하다. [84일 원자료](app-effect-refresh-data/jelly-guide-follow-84.csv) · [노출·선택·폭발 원자료](app-effect-refresh-data/jelly-guide-follow-exposure.csv)
+
+```sh
+export SIM_SCREEN_ONLY=1 SIM_LIVE_RULES=1 SIM_RULES=appEffectRefresh=JellyGuide
+out=/tmp/dnd-jelly-guide-follow
+sim=tools/economy-sim/build/install/economy-sim/bin/economy-sim
+for rate in 0 25 50; do
+  SIM_JELLY_GUIDE_FOLLOW_PERCENT="$rate" "$sim" long-growth "$out/$rate" 84 2 all 4 15 Novice Synergy 1,4
+done
+python3 tools/economy-sim/app_effect_split_report.py "$out/paired.csv" \
+  Off="$out/0" Follow25="$out/25" Follow50="$out/50"
+cmp "$out/paired.csv" docs/balance/app-effect-refresh-data/jelly-guide-follow-84.csv
+```
+
+이 CSV의 `Off`는 안내를 무시하는 0% 행동 정책이다. 각 계정의 원래 노출·선택 수는 `<profile>-<seed>.jelly-guide.csv`에 들어간다.

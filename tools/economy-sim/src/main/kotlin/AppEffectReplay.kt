@@ -115,6 +115,17 @@ fun jellyRescueReplay(output: File, seeds: Int, inputs: List<File>) {
             "no_burst_swipes", "longest_no_burst_streak", "jelly_cues", "hinted_rows_swiped", "hinted_pairs_burst"), rows)
 }
 
+internal fun Beat.AppSetup.availableOn(s: GameState): Boolean {
+    if (s.rows.any { it.kind == RowKind.Call }) return false
+    val index = s.rows.indexOfFirst { it.id == nextId }
+    return listOf(s.rows.getOrNull(index - 1)?.id, s.rows.getOrNull(index + 1)?.id) == matchIds
+}
+
+internal fun Beat.AppSetup.pairBurst(beats: List<Beat>): Boolean {
+    val joined = beats.filterIsInstance<Beat.Merged>().firstOrNull { listOf(it.into.id, it.fromId) == matchIds }
+    return joined != null && beats.any { it is Beat.Burst && it.row.id == joined.into.id }
+}
+
 private class JellyReplayAudit {
     private var stalled = 0
     private var dry = 0
@@ -125,12 +136,7 @@ private class JellyReplayAudit {
     private var completed = 0
     private var pending: Beat.AppSetup? = null
 
-    fun validHint(s: GameState): Long? {
-        val cue = pending ?: return null
-        if (s.rows.any { it.kind == RowKind.Call }) return null
-        val index = s.rows.indexOfFirst { it.id == cue.nextId }
-        return cue.nextId.takeIf { listOf(s.rows.getOrNull(index - 1)?.id, s.rows.getOrNull(index + 1)?.id) == cue.matchIds }
-    }
+    fun validHint(s: GameState): Long? = pending?.takeIf { it.availableOn(s) }?.nextId
 
     fun record(engine: Engine, before: GameState, rowId: Long, beats: List<Beat>, bursts: List<Beat.Burst>) {
         if (before.rows.none { it.kind == RowKind.Call } && engine.immediateBurst(before) == null) stalled++
@@ -140,8 +146,7 @@ private class JellyReplayAudit {
         } else dryStreak = 0
         pending?.takeIf { it.nextId == rowId }?.let { cue ->
             followed++
-            val joined = beats.filterIsInstance<Beat.Merged>().firstOrNull { listOf(it.into.id, it.fromId) == cue.matchIds }
-            if (joined != null && bursts.any { it.row.id == joined.into.id }) completed++
+            if (cue.pairBurst(beats)) completed++
         }
         pending = beats.filterIsInstance<Beat.AppSetup>().singleOrNull { it.app == "game_jelly" }
         if (pending != null) cues++
