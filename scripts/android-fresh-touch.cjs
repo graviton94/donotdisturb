@@ -199,7 +199,14 @@ async function run() {
       const retry = await awaitTouchable('#boot.title #boot-go', 10_000, true);
       logTitleTouch(retry);
       startBySwipe(retry);
-      await greetReady();
+      try { await greetReady(); }
+      catch (again) {
+        if (again.name !== 'TimeoutError') throw again;
+        const why = await page.evaluate(() => ({ step: window.__onb?.().step ?? null, boot: document.getElementById('boot')?.className,
+          bootHidden: document.getElementById('boot')?.hidden, vn: !document.getElementById('vn')?.hidden,
+          sheet: document.querySelector('#sheet.open')?.dataset.kind || '', bootStage: window.__boot?.stage || '', bootErrors: (window.__boot?.errors || []).slice(0, 4) }));
+        throw new Error('Title start did not reach the greet step · ' + JSON.stringify(why));
+      }
     }
     const initial = await read('snapshot');
     assert.equal(initial.level, 1, 'The probe must begin in a clean save');
