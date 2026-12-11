@@ -8134,7 +8134,7 @@ function deliverMiruScenes(response) {
   const scenes = response?.miruScenes || response?.alliScenes; // Older host replies during the name migration.
   if (!scenes?.length) return;
   // a reply can arrive while the script is still starting (before the scene tables below exist): hold it until they do
-  if (!vnReady) { (vnEarly ||= []).push(...scenes); return; }
+  if (!vnReady) { vnEarly = (vnEarly || []).concat(scenes); return; }
   queueScenes(scenes);
 }
 var vnReady = false, vnEarly = null;   // var: read by deliverMiruScenes before this line runs

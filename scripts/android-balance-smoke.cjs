@@ -313,7 +313,9 @@ async function run() {
       await page.goto(localUrl + '&notitle&noftue');
       await page.waitForFunction(() => document.getElementById('boot').hidden && window.__onb?.().step === 'done');
     }
-    await page.locator('#stage-footer:not([hidden])').waitFor({ state: 'attached' });
+    checkpointStage('WebView 9-chain: board footer');
+    await page.locator('#stage-footer:not([hidden])').waitFor({ state: 'attached', timeout: 30_000 });
+    checkpointStage('WebView 9-chain: replay (3 modes x 3 trials)');
     const report = await measureInRenderer(page, async () => {
       const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       document.querySelector('#ret.on #ret-ok')?.click();

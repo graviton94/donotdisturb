@@ -46,6 +46,8 @@ for lang in locs:
 for n, line in enumerate(page.splitlines(), 1):  # display text must come from the language files, not the code (comments are fine)
     code_part = re.split(r"(?<![:'\"])//\s|/\*", line)[0] if "<script" not in line else line
     if HAN.search(code_part) and not re.match(r"\s*(\*|<!--)", line): problems.append(f"game.tpl.html:{n}: Korean text in code — move it to i18n/ko.json")
+    # Android 11 emulators ship WebView 83: logical assignment (Chrome 85) is a parse error there and the whole game never starts
+    if re.search(r"(\|\||&&|\?\?)=", code_part) and not re.match(r"\s*(\*|<!--)", line): problems.append(f"game.tpl.html:{n}: ||= / &&= / ??= breaks old WebViews — write a = a || b")
 def webp_size(path):  # width, height from the file header (no image library needed)
     b = path.read_bytes()[:30]
     if b[12:16] == b"VP8X": return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
