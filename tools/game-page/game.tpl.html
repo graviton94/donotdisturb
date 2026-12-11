@@ -997,6 +997,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-energy.energy-low{color:var(--m-error,#c53a36);border-color:currentColor}
 #stage-speed{top:calc(var(--inset-top,0px) + 5px);left:19%;background:var(--m-primary-c);color:var(--m-on-primary-c)}
 #stage-goal{top:var(--goal-top,var(--hud2));left:50%;right:auto;transform:translateX(-50%);max-width:72%;display:block;height:var(--goal-h,28px);min-height:0;line-height:var(--goal-h,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage-goal.tick{animation:goaltick .5s cubic-bezier(.3,1.6,.5,1)}#stage-goal.tick::before{filter:brightness(1.25) saturate(1.3)}@keyframes goaltick{0%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1)}}@media (prefers-reduced-motion:reduce){#stage-goal.tick{animation:none}}
 #stage-goal.ready{background:var(--m-primary-c);color:var(--m-on-primary-c);border-color:currentColor}
 #stage-footer{bottom:40px;bottom:calc(40px + var(--sb));left:12px;display:inline-flex;align-items:center;gap:6px;padding:0 16px;min-height:40px;touch-action:none;background:var(--m-primary);color:var(--m-on-primary);font:800 14px/1 var(--font)}
 #stage-buffs{position:fixed;z-index:var(--z-board-ui);bottom:calc(40px + var(--sb));left:112px;right:12px;height:40px;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:none}
@@ -2373,7 +2374,7 @@ let started = false;  // nothing runs (auto-clean, events, input) until the play
 let dndEnd = 0, dndTotal = 20;  // the core's length (panel dnd.activeMs) replaces the 20 s default
 const dndLeft = () => Math.max(0, (dndEnd - performance.now()) / 1000);
 // ---- next goal chip (top right): the next app to buy with a progress ring, or the level that opens the next one ----
-let GOAL = null, lastReadyId = '', goalAt = 0, goalLv = 0, GP = null, missDone = null;
+let GOAL = null, lastReadyId = '', goalTick = { id: null, p: -1, key: '' }, goalAt = 0, goalLv = 0, GP = null, missDone = null;
 // what a new level opens, named in one line under the level-up banner (apps, event cards, board boosts, PRO versions)
 function opensAt(lv) {
   const p = GP || P; if (!p) return '';
@@ -8574,6 +8575,10 @@ function updateStageHud() {
   const readyId = goalReady() ? GOAL.id : '';
   if (readyId && readyId !== lastReadyId && plate.phase === 'idle') { sfx.badge(); buzz(8); }
   lastReadyId = readyId;
+  // the goal visibly moves when a play pushes it (Royal Match: the goal counter ticks the moment it progresses)
+  const gPct = GOAL && GOAL.kind !== 'level' && !readyId ? Math.min(99, goalPercent()) : -1, gKey = GOAL ? GOAL.id + ':' + gPct : '';
+  if (gPct >= 0 && goalTick.id === (GOAL && GOAL.id) && gPct > goalTick.p && !goal.hidden) { goal.classList.remove('tick'); void goal.offsetWidth; goal.classList.add('tick'); }
+  if (gKey !== goalTick.key) goalTick = { id: GOAL && GOAL.id, p: gPct, key: gKey };
   $('stage-footer').hidden = !!chal || !!ev; updateDock();
   updateNoticeCover();
 }
