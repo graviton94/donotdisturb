@@ -1654,5 +1654,18 @@
  "why_missions": "Finish today's missions first",
  "why_no_files": "A reset now would give no backup files",
  "why_no_gb": "A sync now would give no GB",
- "why_need_syncs": "Opens after {0} cloud syncs"
+ "why_need_syncs": "Opens after {0} cloud syncs",
+ "aq_stamp": "GOT IT!",
+ "pr_title_reset": "Reset results",
+ "pr_title_sync": "Sync results",
+ "pr_run_level": "Level this run",
+ "pr_got_files": "Backup files gained",
+ "pr_total_files": "Total owned",
+ "pr_reset_n": "Resets",
+ "pr_got_gb": "GB gained",
+ "pr_total_gb": "Total GB",
+ "pr_sync_n": "Syncs",
+ "pr_nth": "#{0}",
+ "pr_go_backup": "Go to backup shop",
+ "pr_go_cloud": "Go to cloud shop"
 }

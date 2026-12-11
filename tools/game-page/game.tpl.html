@@ -1075,6 +1075,10 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .rw-it{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;border-radius:18px;background:linear-gradient(#FFF3CF,#FFE3A0);border:2px solid #FFC23D;color:#3A2600}
 .rw-grid.one .rw-it{flex-direction:row;justify-content:center;gap:14px;padding:14px}
 .rw-it img{width:54px!important;height:54px!important;border-radius:0!important}.rw-grid.one .rw-it img{width:64px!important;height:64px!important}
+#acquisition .rw-open{position:absolute;left:50%;top:42%;width:150px;height:150px;margin:-75px 0 0 -75px;object-fit:contain;z-index:3;filter:drop-shadow(0 8px 14px #0006);pointer-events:none}
+.rw-fly{position:fixed;z-index:90;pointer-events:none;object-fit:contain}
+.pr-card{gap:10px}.pr-rows{width:100%;display:grid}.pr-r{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid var(--g-line);font:700 14px/1.2 var(--font)}.pr-r b{font:800 15px/1 var(--font);transform-origin:right center}.pr-r.hi b{font-size:21px;color:#1E7BE0}.pr-card.sync .pr-r.hi b{color:#8A5CF0}
+.pr-go{color:#fff;background:linear-gradient(#7CC8FF,#2F8CFF)}.pr-card.sync .pr-go{background:linear-gradient(#B79CFF,#7C4DFF)}
 .rw-it b{font:900 22px/1 var(--font)}.rw-grid.one .rw-it b{font-size:30px}.rw-it span{font:700 11px/1.2 var(--font);opacity:.75}
 #dock{position:fixed;z-index:var(--z-chrome);left:10px;right:10px;bottom:calc(var(--sb,0px) + 10px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px;border-radius:24px;background:var(--m-s-low);border:1px solid var(--g-line);box-shadow:0 6px 20px #0003}
 #dock[hidden]{display:none}#dock #stage-footer{position:relative;inset:auto;margin:0;padding:0;min-height:52px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 11px/1 var(--font)}#dock #stage-footer svg{width:22px;height:22px}
@@ -1115,6 +1119,8 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #l3 .l3-ok{position:absolute;left:20px;right:20px;bottom:calc(var(--sb,0px) + 44px);height:58px;border:0;border-radius:18px;z-index:2;font:800 17px sans-serif;color:#2E1C00;background:linear-gradient(#FFE08A,#FFC24A);box-shadow:0 10px 30px #FFB54044,inset 0 1px 0 #fff8}
 #l3m{position:fixed;left:50%;top:calc(var(--st,0px) + 92px);transform:translateX(-50%);z-index:88;pointer-events:none;min-width:210px;padding:10px 22px 11px;border-radius:20px;text-align:center;color:#fff;background:linear-gradient(180deg,#2A2470ee,#1A1546ee);box-shadow:0 10px 26px #0006,inset 0 0 0 1.5px #FFD98A66}
 #l3m[hidden]{display:none}
+#l3m{overflow:hidden}#l3m .l3m-n{display:inline-block;height:1.05em;overflow:hidden;vertical-align:top}#l3m .l3m-n span{display:block;height:1.05em;background:inherit;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#l3m .l3m-sh{position:absolute;top:0;bottom:0;left:-60px;width:40px;background:linear-gradient(90deg,#fff0,#fff9,#fff0);transform:skewX(-20deg);pointer-events:none}
 #l3m i{display:block;font:800 11px sans-serif;font-style:normal;letter-spacing:.38em;color:#FFE3A8;padding-left:.38em}
 #l3m b{display:block;font:900 40px/1.05 sans-serif;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 #l3m b s{margin-right:10px;font-size:20px;text-decoration:none;opacity:.35;-webkit-text-fill-color:#fff;vertical-align:middle}
@@ -1186,15 +1192,21 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .aq-card strong{font-size:19px}.aq-card span{font-size:13px}
 .aq-card{overflow:visible}.aq-card .aq-h{font:900 13px/1 var(--font);font-style:normal;letter-spacing:.08em;color:#C27A00;text-transform:uppercase}
 .aq-icon{position:relative;display:grid;place-items:center;width:120px;height:110px}
-.aq-major .aq-icon::before{content:"";position:absolute;inset:-30px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#FFD66B55 0 10deg,transparent 10deg 24deg);animation:aqRays 6s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
-.aq-icon img,.aq-icon .fr{position:relative;width:84px!important;height:84px!important;border-radius:20px;animation:aqDrop .6s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 10px 24px #0003}
+/* ②A light rays behind the icon stay inside the card: the clip box is the card itself (inset 0, same radius, overflow hidden) */
+.aq-rays{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}
+.aq-rays>i{position:absolute;left:50%;top:var(--ry,90px);width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#FFD66B66 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);opacity:0;animation:aqRays 9s linear infinite}
+.aq-major .aq-rays>i{background:repeating-conic-gradient(from 0deg,#FFC94A88 0 9deg,transparent 9deg 24deg)}
+.aq-shine{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:20px;overflow:hidden;pointer-events:none}
+.aq-shine>i{position:absolute;top:0;bottom:0;left:-40px;width:30px;background:linear-gradient(90deg,#fff0,#fffc,#fff0);transform:skewX(-20deg)}
+.aq-stamp{position:absolute;right:-14px;top:-2px;z-index:2;font:900 15px/1 var(--font);color:#fff;padding:5px 9px;border-radius:10px;background:#FF4D6D;box-shadow:0 3px 0 #B8213F;rotate:12deg;white-space:nowrap}
+.aq-icon img,.aq-icon .fr{position:relative;width:84px!important;height:84px!important;border-radius:20px;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both;box-shadow:0 10px 24px #0003}
 .aq-card strong{font:900 22px/1.2 var(--font)}
 .aq-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.aq-inc{font:800 15px/1.2 var(--font);color:#34A853}
 .aq-deck{margin-top:4px;padding:8px 12px;border-radius:14px;background:var(--m-s-high,#0001);font:600 13px/1.4 var(--font);color:var(--m-on-sv)}.aq-deck.on{color:#1E8E3E;background:#34C75922}
 .aq-btns{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:10px}.aq-btns .mbtn{width:100%}
 .aq-conf{position:absolute;left:50%;top:34%;width:8px;height:12px;border-radius:2px;pointer-events:none}
 .aq-pro{position:absolute;right:4px;bottom:8px}.aq-cardi{transform:scale(2);margin:20px}.aq-big{font-size:46px;line-height:1}
-@keyframes aqRays{to{transform:rotate(360deg)}}@keyframes aqDrop{from{opacity:0;transform:translateY(-40px) scale(.5)}to{opacity:1;transform:none}}
+@keyframes aqRays{to{transform:rotate(360deg)}}@keyframes aqDrop{0%{opacity:0;transform:translateY(-150px) scale(.9)}55%{opacity:1;transform:translateY(0) scale(1.18,.8)}72%{transform:translateY(-14px) scale(.93,1.08)}86%{transform:translateY(0) scale(1.04,.97)}100%{opacity:1;transform:none}}
 .reduce .aq-icon::before,.reduce .aq-icon img{animation:none}
 #fever-fx{position:fixed;inset:0;z-index:var(--z-board-fx);pointer-events:none;opacity:0;transition:opacity .5s;}#fever-fx::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px #FF9A7Aaa,inset 0 0 52px 6px #FF3D2D4d;opacity:.55;animation:feverGlow .5s linear infinite;will-change:opacity}
 #fever-banner{position:fixed;left:50%;top:calc(var(--inset-top,0px) + 150px);z-index:70;width:230px;margin-left:-115px;padding:12px 10px;border-radius:18px;text-align:center;pointer-events:none;opacity:0;
@@ -3756,7 +3768,7 @@ async function tickGame(dt) {
 }
 let pres = null;
 function prestigeShow(kind, amount, st) {
-  retMove = null;
+  retMove = null; const lvBefore = S && S.level;
   pres = { kind, amount: L(amount), t: 0, t0: performance.now(), landed: false };
   busy = boardBusy = true;
   if (!reduce) { flash = .45; shake = 8; kick(zoom, 1.4); }
@@ -3772,7 +3784,37 @@ function prestigeShow(kind, amount, st) {
     board.length = 0; reconcile(st); board.forEach((r, i) => { r.y.x = rowY(i) - 260 - i * 40; r.a = 0; });
     busy = boardBusy = false;
   });
-  after(3.4, () => { pres = null; bkFresh = kind === 'reset'; setTimeout(() => { bkFresh = false; }, 2500); openSheet(kind === 'reset' ? 'backup' : 'reset').then(() => { if (kind === 'sync') { const h = document.querySelector('#sheet-b .h3[data-cloud]'); if (h) h.scrollIntoView({ block: 'start' }); } }); });
+  after(3.4, () => { pres = null; prestigeCard(kind, amount, lvBefore); });
+}
+// ④A (2026-12-11): the ceremony no longer jumps straight to the shop; a result card drops in, its rows come one by one
+// like the upgrade result, and only the button moves on to the backup (or cloud) shop
+async function prestigeCard(kind, amount, lv) {
+  try { await loadPanel(); } catch (_) {}
+  const R = kind === 'reset', pp = P && P.prestige || {}, got = '+' + fmtL(L(amount));
+  const rows = [[$t('pr_run_level'), lv != null ? 'Lv ' + lv : null], [$t(R ? 'pr_got_files' : 'pr_got_gb'), got, 1],
+    [$t(R ? 'pr_total_files' : 'pr_total_gb'), R ? pp.filesShort : pp.gbShort], [$t(R ? 'pr_reset_n' : 'pr_sync_n'), P && $t('pr_nth', R ? P.resets : P.syncs)]].filter(r => r[1] != null);
+  closeAcquisition();
+  const overlay = $('acquisition');
+  overlay.innerHTML = `<div class="aq-card pr-card ${R ? '' : 'sync'}" role="dialog"><strong>${$t(R ? 'pr_title_reset' : 'pr_title_sync')}</strong>
+    <div class="pr-rows">${rows.map(r => `<div class="pr-r ${r[2] ? 'hi' : ''}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+    <div class="aq-btns"><button class="mbtn big pr-go">${$t(R ? 'pr_go_backup' : 'pr_go_cloud')}</button></div></div>`;
+  overlay.onclick = null;
+  overlay.querySelector('.pr-go').onclick = () => {
+    sfx.snap(); buzz(8); closeAcquisition(); bkFresh = R; setTimeout(() => { bkFresh = false; }, 2500);
+    openSheet(R ? 'backup' : 'reset').then(() => { if (!R) { const h = document.querySelector('#sheet-b .h3[data-cloud]'); if (h) h.scrollIntoView({ block: 'start' }); } });
+  };
+  overlay.classList.add('on'); sfx.badge(); buzz([30, 20, 60]);
+  if (reduce) return;
+  const card = overlay.querySelector('.pr-card');
+  card.style.animation = 'none';
+  card.animate([{ transform: 'translateY(-320px)', opacity: 0 }, { transform: 'translateY(10px)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'ease-in', fill: 'backwards' });
+  setTimeout(() => { if (card.isConnected) { overlay.animate([{ translate: '0 0' }, { translate: '0 9px' }, { translate: '0 -4px' }, { translate: '0 0' }], { duration: 260 }); fanfare(.6); } }, 420);
+  card.querySelectorAll('.pr-r').forEach((r, i) => {
+    r.animate([{ transform: 'translateX(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: 520 + i * 260, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    setTimeout(() => { if (r.isConnected) { sfx.snap(); buzz(6); } }, 520 + i * 260);
+    if (r.classList.contains('hi')) r.querySelector('b').animate([{ transform: 'scale(1.8)' }, { transform: 'none' }], { duration: 320, delay: 620 + i * 260, fill: 'backwards' });
+  });
+  card.querySelector('.aq-btns').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 520 + rows.length * 260, fill: 'backwards' });
 }
 function drawPrestige(t) {
   if (!pres) return;
@@ -7653,11 +7695,15 @@ function lvNext(lv) {
 function lvMini(u, early) {
   const el = $('l3m'), nx = lvNext(u.to), names = u.unlocks.map(x => $t(x.nameKey));
   const line = names.length ? $t('lv3_opened', names.slice(0, 2).join(' · ') + (names.length > 2 ? ' +' + (names.length - 2) : '')) : nx ? $t('lv3_next', nx[0], nx[1]) : '';
-  el.innerHTML = `<i>LEVEL UP</i><b><s>${u.from}</s>${u.to}</b>${line ? `<small>${line}</small>` : ''}`;
+  el.innerHTML = `<i>LEVEL UP</i><b><s>${u.from}</s>${reduce ? u.to : `<span class="l3m-n"><span>${u.from}</span><span>${u.to}</span></span>`}</b>${line ? `<small>${line}</small>` : ''}<em class="l3m-sh"></em>`;
   el.hidden = false; celebrate(195, 150, 58, GOLDC); phone('ui.levelup', .4); buzz([12, 30, 12]); refreshGoal(true);
   clearTimeout(lvMiniT); el.getAnimations().forEach(a => a.cancel());
   if (!reduce) { el.animate([{ transform: 'translate(-50%,-30px) scale(.8)', opacity: 0 }, { transform: 'translate(-50%,4px) scale(1.04)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    el.querySelector('b').animate([{ transform: 'scale(1.5)', color: '#fff' }, { transform: 'none' }], { duration: 500, delay: 150, easing: 'ease-out', fill: 'backwards' }); }
+    // the number rolls over like a counter, then a gold rim and a shine pass once (①A small banner)
+    if (el.querySelector('.l3m-n')) el.querySelector('s').animate([{ opacity: 0 }, { opacity: 0, offset: .99 }, { opacity: .35 }], { duration: 700, fill: 'backwards' });
+    el.querySelector('.l3m-n>span')?.parentNode.firstElementChild.animate([{ marginTop: '0' }, { marginTop: '-1.15em' }, { marginTop: '-1.05em' }], { duration: 320, delay: 380, easing: 'ease-in', fill: 'forwards' });
+    el.animate([{ boxShadow: '0 0 0 0 #FFD36B00' }, { boxShadow: '0 0 0 3px #FFD36B, 0 0 26px #FFD36B' }, { boxShadow: '0 0 0 0 #FFD36B00' }], { duration: 700, delay: 640 });
+    el.querySelector('.l3m-sh').animate([{ left: '-60px' }, { left: '110%' }], { duration: 600, delay: 640, easing: 'ease-in-out', fill: 'both' }); }
   lvMiniT = setTimeout(() => { if (reduce) { el.hidden = true; return; } el.animate([{ opacity: 1 }, { transform: 'translate(-50%,-16px)', opacity: 0 }], { duration: 260 }).onfinish = () => { el.hidden = true; }; }, 2600);
 }
 let lvMiniT = 0;
@@ -7694,13 +7740,36 @@ function lvShow(guideLevel, onDone) {
     <div class="l3-mid">${u.unlocks.length ? `<div class="l3-sec"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div><div class="l3-ls">${items}</div>` : ''}${miruHint}</div>
     <div class="l3-fan"></div>${conf}<img class="l3-al" src="img/ui/mascot/b02.webp" alt=""><button class="l3-ok">${$t('lv3_ok')}</button>`;
   el.classList.toggle('still', !!reduce); el.hidden = false; layoutLevelArt(); vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
-  try { fanfare(.8, el.querySelector('.l3-top')); } catch (_) {}
-  if (!reduce) {
-    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
-    el.querySelector('.l3-nm').animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 520, delay: 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-    el.querySelector('.l3-al').animate([{ transform: 'translateY(-22px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: 380, easing: 'ease-out', fill: 'backwards' });
-    el.querySelectorAll('.l3-cf').forEach((c, i) => c.animate([{ transform: c.style.transform + ' translateY(60px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: c.style.transform + ' translateY(-30px)', opacity: 0 }], { duration: 1400 + i * 40, delay: 450 + i * 25, iterations: 2 }));
-    el.querySelectorAll('.l3-it').forEach((c, i) => c.animate([{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 500 + i * 90, fill: 'backwards' }));
+  // ①A (2026-12-11): one beat at a time like the upgrade result — the old number shakes and is knocked out, the new one slams
+  // down (shake, burst), then each unlock drops in with its NEW stamp, Miru jumps in, the button comes last. A tap skips to the end.
+  if (reduce) { try { fanfare(.8, el.querySelector('.l3-top')); } catch (_) {} }
+  else {
+    const nm = el.querySelector('.l3-nm'), T = [], at = (ms, f) => T.push(setTimeout(f, ms)), A = (n, k, o) => n && n.animate(k, o);
+    const hit = (px, ms = 260) => el.animate([{ translate: '0 0' }, { translate: `${px}px ${-px / 2}px` }, { translate: `${-px}px ${px / 2}px` }, { translate: `${px / 2}px 0` }, { translate: '0 0' }], { duration: ms });
+    nm.textContent = u.from;
+    A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+    A(el.querySelector('.l3-ey'), [{ transform: 'translateX(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    A(el.querySelector('.l3-gh'), [{ opacity: 0 }, { opacity: 0, offset: .99 }, { opacity: 1 }], { duration: 960, fill: 'backwards' });
+    A(nm, [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 120, delay: 150, iterations: 3 });
+    at(510, () => A(nm, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-80px) scale(.6) rotate(-12deg)', opacity: 0 }], { duration: 240, easing: 'ease-in' }));
+    at(600, () => { nm.textContent = u.to; A(nm, [{ transform: 'translateY(-170px) scale(1.7)', opacity: 0 }, { transform: 'translateY(8px) scale(.94)', opacity: 1, offset: .72 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'ease-in' }); });
+    at(960, () => { hit(10); buzz([30, 20, 50]); sfx.thud?.(.8); try { fanfare(.8, el.querySelector('.l3-top')); } catch (_) {} });
+    const conf = [...el.querySelectorAll('.l3-cf')], items = [...el.querySelectorAll('.l3-it')], sec = el.querySelector('.l3-sec');
+    conf.forEach((c, i) => c.animate([{ transform: c.style.transform + ' translateY(60px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: c.style.transform + ' translateY(-30px)', opacity: 0 }], { duration: 1400 + i * 40, delay: 960 + i * 25, iterations: 2, fill: 'backwards' }));
+    A(el.querySelector('.l3-lb'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 1000, fill: 'backwards' });
+    A(sec, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 1200, fill: 'backwards' });
+    let t = 1250;
+    items.forEach(it => {
+      A(it, [{ transform: 'translateY(-44px)', opacity: 0 }, { transform: 'translateY(4px)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: t, easing: 'ease-in', fill: 'backwards' });
+      A(it.querySelector('em'), [{ transform: 'scale(2.6) rotate(-16deg)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: .8 }, { transform: 'none', opacity: 1 }], { duration: 220, delay: t + 230, easing: 'ease-in', fill: 'backwards' });
+      at(t + 300, () => { hit(3, 180); sfx.snap(); buzz(8); }); t += 320;
+    });
+    A(el.querySelector('.l3-al'), [{ transform: 'translateY(90px)', opacity: 0 }, { transform: 'translateY(-20px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: t + 80, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    A(el.querySelector('.l3-ok'), [{ transform: 'translateY(30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: t + 480, fill: 'backwards' });
+    at(t + 740, () => { el.onclick = null; });
+    // first tap while it plays: jump to the end state (every animation finished, no more beats)
+    el.onclick = e => { e.stopPropagation(); e.preventDefault(); T.forEach(clearTimeout); nm.textContent = u.to; el.getAnimations({ subtree: true }).forEach(x => { if (x.effect?.getTiming().iterations !== Infinity) try { x.finish(); } catch (_) { x.cancel(); } }); el.onclick = null; };
+    el.querySelector('.l3-ok').addEventListener('click', e => { if (el.onclick) { el.onclick(e); e.stopImmediatePropagation(); } }, { capture: true });
   }
   el.querySelector('.l3-ok').onclick = () => { sfx.snap(); buzz(8); el.hidden = true; el.innerHTML = ''; vnPause(false); if (onDone) return onDone(); vnHoldUntil = performance.now() + 500; presAt = CT.ready; paceKeep(); refreshGoal(true); };
 }
@@ -8326,14 +8395,60 @@ function showReward(title, items, paidProduct = null) {
     <em class="aq-h">${$t('gain_got')}</em><strong>${title}</strong>
     <div class="rw-grid ${items.length === 1 ? 'one' : ''}">${items.map(it => `<div class="rw-it"><img src="${it.img}" alt=""><b>${it.amt}</b>${it.label ? `<span>${it.label}</span>` : ''}</div>`).join('')}</div>
     <div class="aq-btns"><button class="mbtn gold big" data-aq-ok>${$t('ok')}</button></div></div>`;
-  overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-aq-ok]')) closeAcquisition(); };
+  // ③B (2026-12-11): a gift box shakes twice in the middle and pops; the gains jump out of it into their tiles and count up
+  // from zero; the box settles on the card. On OK the gains fly to the wallet at the top before the card closes.
+  const card = overlay.querySelector('.rw-card'), headBox = card.querySelector('.rw-box');
+  let leaving = false;
+  const leave = () => {
+    if (leaving || !overlay.classList.contains('on')) return; leaving = true; clearTimeout(acquisitionTimer);
+    if (reduce) return closeAcquisition();
+    const dst = $('board-destination').getBoundingClientRect();
+    card.querySelectorAll('.rw-it img').forEach((im, i) => {
+      const r = im.getBoundingClientRect(), f = im.cloneNode(); f.className = 'rw-fly';
+      Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(f);
+      const dx = dst.left - r.left - r.width / 2, dy = dst.top - r.top - r.height / 2;
+      f.animate([{ transform: 'none' }, { transform: `translate(${dx * .45}px,${dy * .45 - 40}px) scale(1.1)`, offset: .4 }, { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: .5 }],
+        { duration: 560, delay: i * 90, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { f.remove(); sfx.reel?.(); buzz(6); };
+    });
+    closeAcquisition();
+  };
+  overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-aq-ok]')) leave(); };
   overlay.classList.add('on');
-  if (!reduce) { overlay.querySelectorAll('.rw-it').forEach((x, i) => x.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .65 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 260 + i * 110, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }));
-    overlay.querySelector('.rw-box').animate([{ transform: 'translateY(30px) scale(.5) rotate(-10deg)' }, { transform: 'translateY(-8px) scale(1.1) rotate(4deg)', offset: .6 }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    fanfare(.8); }
-  acquisitionTimer = setTimeout(closeAcquisition, reduce ? 3000 : 6000);
-  sfx.badge(); buzz([18, 25, 48]);
-  if (!paidProduct) setTimeout(() => miruSay('d01', 'reward', { force: true }), 400);
+  if (!reduce) {
+    const box = document.createElement('img'); box.src = 'img/ui/gift.webp'; box.alt = ''; box.className = 'rw-open'; overlay.appendChild(box);
+    const OPEN = 1180;
+    card.style.animationDelay = OPEN + 'ms'; headBox.style.opacity = 0;
+    box.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    [420, 800].forEach(t => box.animate([{ transform: 'none' }, { transform: 'rotate(-10deg) scale(1.05)' }, { transform: 'rotate(10deg) scale(1.08)' }, { transform: 'none' }], { duration: 280, delay: t }));
+    [420, 800].forEach(t => setTimeout(() => { if (box.isConnected) { sfx.snap(); buzz(10); } }, t + 100));
+    setTimeout(() => {
+      if (!box.isConnected || leaving) return box.remove();
+      // pop: the box bursts, then settles on the card top where the head box sits
+      const b = box.getBoundingClientRect(), h = headBox.getBoundingClientRect();
+      box.animate([{ transform: 'scale(1.25,.8)' }, { transform: 'scale(.9,1.2) translateY(-20px)', offset: .3 },
+        { transform: `translate(${h.left + h.width / 2 - b.left - b.width / 2}px,${h.top + h.height / 2 - b.top - b.height / 2}px) scale(${h.width / b.width})` }], { duration: 520, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' })
+        .onfinish = () => { box.remove(); headBox.style.opacity = ''; };
+      overlay.animate([{ translate: '0 0' }, { translate: '8px -4px' }, { translate: '-8px 4px' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 260 });
+      fanfare(.8); sfx.badge(); buzz([18, 25, 48]);
+      card.querySelectorAll('.rw-it').forEach((x, i) => {
+        const im = x.querySelector('img'), num = x.querySelector('b'), r = im.getBoundingClientRect();
+        const dx = b.left + b.width / 2 - r.left - r.width / 2, dy = b.top + b.height / 2 - r.top - r.height / 2;
+        x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 120 + i * 160, fill: 'backwards' });
+        im.animate([{ transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }, { transform: `translate(${dx / 2}px,${dy / 2 - 60}px) scale(1.2)`, opacity: 1, offset: .45 }, { transform: 'none', opacity: 1 }],
+          { duration: 520, delay: 120 + i * 160, easing: 'ease-out', fill: 'backwards' });
+        // count up from zero when the amount is a plain number with an optional sign and unit ("+50", "×3", "+1.2K")
+        const m = /^([^\d]*)([\d.,]+)(.*)$/.exec(num.textContent), v = m && parseFloat(m[2].replace(/,/g, ''));
+        if (m && isFinite(v) && v > 0) {
+          const dec = (m[2].split('.')[1] || '').length, t0 = performance.now() + 520 + i * 160, full = num.textContent;
+          num.textContent = m[1] + (0).toFixed(dec) + m[3];
+          (function roll(t) { if (!num.isConnected) return; const u = clamp((t - t0) / 700, 0, 1); num.textContent = u >= 1 ? full : m[1] + (v * (1 - (1 - u) ** 3)).toFixed(dec) + m[3]; if (u < 1) requestAnimationFrame(roll); })(performance.now());
+        }
+        num.animate([{ transform: 'none' }, { transform: 'scale(1.35)', offset: .85 }, { transform: 'none' }], { duration: 800, delay: 520 + i * 160 });
+      });
+    }, OPEN);
+  } else { sfx.badge(); buzz([18, 25, 48]); }
+  acquisitionTimer = setTimeout(leave, reduce ? 3000 : 7200);
+  if (!paidProduct) setTimeout(() => miruSay('d01', 'reward', { force: true }), reduce ? 400 : 1700);
 }
 function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
   closeAcquisition();
@@ -8343,6 +8458,23 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
   overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-aq-ok]')) closeAcquisition(); };
   const go = overlay.querySelector('[data-aq-go]'); if (go) go.onclick = async () => { go.disabled = true; try { await opts.onAction(); } finally { closeAcquisition(); } };
   overlay.classList.add('on');
+  // ②A: the icon drops in and squashes (CSS aqDrop); on landing the card jolts, rays open behind it (clipped to the card),
+  // a shine crosses the icon and the "got it" stamp slams on
+  const card = overlay.querySelector('.aq-card'), aqIcon = card.querySelector('.aq-icon'), pic = aqIcon && aqIcon.querySelector('img,.fr');
+  if (aqIcon) {
+    card.insertAdjacentHTML('afterbegin', '<i class="aq-rays"><i></i></i>');
+    card.style.setProperty('--ry', (aqIcon.offsetTop + aqIcon.offsetHeight / 2) + 'px');
+    if (pic) aqIcon.insertAdjacentHTML('beforeend', `<i class="aq-shine"><i></i></i><b class="aq-stamp">${$t('aq_stamp')}</b>`);
+    const rays = card.querySelector('.aq-rays>i'), stamp = aqIcon.querySelector('.aq-stamp');
+    if (reduce) rays.style.opacity = .7;
+    else {
+      rays.animate([{ opacity: 0, scale: '.3' }, { opacity: 1, scale: '1.05', offset: .6 }, { opacity: .85, scale: '1' }], { duration: 700, delay: 460, fill: 'forwards' });
+      card.animate([{ translate: '0 0' }, { translate: '0 7px' }, { translate: '0 -3px' }, { translate: '0 0' }], { duration: 240, delay: 460 });
+      aqIcon.querySelector('.aq-shine>i')?.animate([{ left: '-40px' }, { left: '110px' }], { duration: 520, delay: 600, easing: 'ease-in-out', fill: 'both' });
+      stamp?.animate([{ transform: 'scale(2.6)', opacity: 0 }, { transform: 'scale(.9)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: 760, easing: 'ease-in', fill: 'backwards' });
+      setTimeout(() => { if (card.isConnected) { buzz(major ? [20, 30, 50] : [14, 30]); sfx.thud?.(.6); } }, 460);
+    }
+  }
   if (!reduce) fanfare(major ? 1 : .55);   // gains celebrate with a party: poppers, paper, petals, gems and coins (no light show)
   acquisitionTimer = setTimeout(closeAcquisition, opts.action ? 9000 : reduce ? 2500 : 5000);
   sfx.badge();

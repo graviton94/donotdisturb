@@ -1654,5 +1654,18 @@
  "why_missions": "오늘의 미션을 먼저 다 해요",
  "why_no_files": "지금 초기화하면 받을 백업파일이 없어요",
  "why_no_gb": "지금 동기화하면 받을 GB가 없어요",
- "why_need_syncs": "동기화를 {0}번 하면 열려요"
+ "why_need_syncs": "동기화를 {0}번 하면 열려요",
+ "aq_stamp": "획득!",
+ "pr_title_reset": "초기화 결과",
+ "pr_title_sync": "동기화 결과",
+ "pr_run_level": "이번 판 레벨",
+ "pr_got_files": "얻은 백업파일",
+ "pr_total_files": "총 보유",
+ "pr_reset_n": "초기화 횟수",
+ "pr_got_gb": "얻은 GB",
+ "pr_total_gb": "총 GB",
+ "pr_sync_n": "동기화 횟수",
+ "pr_nth": "{0}번째",
+ "pr_go_backup": "백업 상점 가기",
+ "pr_go_cloud": "클라우드 상점 가기"
 }
