@@ -67,6 +67,10 @@
   .lock-halo::after { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: repeating-conic-gradient(from 0deg, #ffffff38 0 6deg, #ffffff00 6deg 20deg); mask: radial-gradient(circle, #000 25%, transparent 70%); animation: lock-spin 40s linear infinite; }
   @keyframes lock-halo { 50% { transform: translate(-50%, -50%) scale(1.06); opacity: .85; } }
   @keyframes lock-spin { to { transform: rotate(1turn); } }
+  .lock-sticker { z-index: 4; position: absolute; width: 17%; filter: drop-shadow(0 .35em .4em #3a2a6a38); animation: lock-float var(--float-period,4s) ease-in-out infinite; }
+  .lock-tile { z-index: 4; position: absolute; width: 12%; aspect-ratio: 1; border-radius: 28%; display: grid; place-items: center; color: #fff; box-shadow: inset 0 -.25em 0 #0002, 0 .4em .6em #3a2a6a33; animation: lock-float var(--float-period,5s) ease-in-out infinite; }
+  .lock-tile svg { width: 56%; height: 56%; }
+  @keyframes lock-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-9%) rotate(calc(var(--r, 0deg) * -1)); } }
   .lock-mascot { z-index: 3; position: absolute; left: 50%; top: 42%; height: 53%; max-width: 75%; object-fit: contain; object-position: bottom; transform: translateX(-50%); max-height: calc(1951px / var(--dpr, 1)); animation: lock-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 .3em .5em #4a3a8a30); }
   @keyframes lock-bob { 50% { transform: translateX(-50%) translateY(-1.2%); } }
 
@@ -96,7 +100,7 @@
 .lock-scene .lock-entry{position:absolute;z-index:6;inset:auto 12px calc(var(--sb,0px) + 4px);display:grid;justify-items:center;gap:3px}
 .lock-scene:has(.lock-acct .opt) .lock-home,.lock-scene:has(.lock-foot:not(:empty)) .lock-home{display:none}
 .lock-scene:has(.lock-acct .opt) .lock-entry .note{display:none}
-.lock-scene.lock-reduce :is(.lock-bg,.lock-moon,.lock-logo,.lock-badge,.lock-halo,.lock-mascot,.lock-slide,.lock-knob),
+.lock-scene.lock-reduce :is(.lock-bg,.lock-moon,.lock-logo,.lock-badge,.lock-halo,.lock-mascot,.lock-sticker,.lock-tile,.lock-slide,.lock-knob),
 .lock-scene.lock-reduce .lock-bg::before,.lock-scene.lock-reduce .lock-bg::after,.lock-scene.lock-reduce .lock-halo::after,.lock-scene.lock-reduce .lock-slide::before{animation:none!important;transition:none!important}
 .lock-scene.lock-reduce .lock-twinkle{display:none}
 .lock-scene.lock-reduce .lock-slide::before{display:none}
@@ -6019,23 +6023,49 @@ const LOCK_BATTERY = 'M3 7h16v10H3zM21 10v4M6 10h8v4H6z';
 const lockLogoUrl = () => `img/title/logo-${I18N.lang === 'ko' ? 'ko' : 'en'}.webp`;
 const DEFAULT_TITLE_MIRU = 'img/ui/title-loop/l1.webp';
 // Title loop: Miru on her phone while alerts pile up behind her, faster and faster (the stack squeezes, the badge
-// climbs to 99+, the pile starts to shake) -> POP: the pile bursts apart and she jumps into the startled pose ->
-// quiet, back to her phone. Twice, then a calm trickle. Code-only motion; reduce motion shows a still pile.
+// climbs to 99+, the pile starts to shake) -> POP: the pile and the corner props blow apart, she startles, the sign
+// swings loose on one nail, she and the sign fade, then sign, Miru and props boing back in. Loops. Code-only motion;
+// reduce motion shows a still list.
 const TL_GAPS = [250, 750, 620, 520, 430, 350, 280, 220, 170, 130, 100, 80, 70, 60, 60, 60]; // ms before each new alert
 const TL_COUNT = [1, 2, 3, 5, 8, 12, 18, 26, 35, 46, 58, 70, 82, 91, 97, 0];                  // badge per alert, 0 = 99+
-const TL_POP_AFTER = 200, TL_BACK = 1500, TL_LOOP = 2100; // after the last alert: pop; pop -> back on phone; pop -> next run
+const LOCK_STICKERS = [
+  ['chat', 'left:4%;top:63%;--r:-8deg', 4, 0],
+  ['mail', 'left:2%;top:74%;--r:6deg', 4.8, -1.3],
+  ['bell', 'right:13%;top:70%;--r:8deg', 4.3, -.6],
+  ['pop', 'right:14%;top:79%;--r:-6deg;width:15%', 5.1, -2.2],
+];
+const LOCK_TILES = [
+  ['left:20%;top:69%;--r:-6deg', '#3a7bff', LOCK_WIFI, 4.8, -1],
+  ['left:21%;top:79%;--r:7deg', '#8a6cff', 'M6 16V11a6 6 0 019-5.2M18 11v5l1.5 2H6M10 21h4M3 3l18 18', 5.7, -2.4],
+  ['left:7%;top:83%;width:10%;--r:-4deg', '#34c759', LOCK_BATTERY, 6.1, -3],
+  ['right:8%;top:62.5%;--r:5deg', '#8a8fa8', 'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1M15.2 12a3.2 3.2 0 11-6.4 0 3.2 3.2 0 016.4 0', 5.2, -.4],
+  ['right:2%;top:69%;width:9.5%;--r:-8deg', '#3a7bff', 'M7 7l10 10-5 4V3l5 4L7 17', 5.9, -1.8],
+  ['right:3%;top:76%;--r:6deg', '#ff8a2a', 'M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z', 5.5, -2.8],
+];
+function titleDecor() {
+  return LOCK_STICKERS.map(([id, pos, period, delay]) =>
+    `<img class="lock-sticker" src="img/title/bubble-${id}.webp" alt="" style="${pos};--float-period:${period}s;animation-delay:${delay}s">`).join('')
+    + LOCK_TILES.map(([pos, color, icon, period, delay]) =>
+      `<div class="lock-tile" style="${pos};background:${color};--float-period:${period}s;animation-delay:${delay}s">${svg(icon)}</div>`).join('');
+}
+// after the last alert: pop; then the sign tilts, Miru and the sign fade, and everything boings back in before the next run
+const TL_POP_AFTER = 200, TL_TILT = 450, TL_FADE = 1500, TL_IN = 1900, TL_LOOP = 2900;
 const PILE_MAX = 8;
 function mountTitleLoop(scene, notes) {
   const l1 = scene.querySelector('img.lock-mascot:not(.l2)'), l2 = scene.querySelector('img.lock-mascot.l2');
   const badge = scene.querySelector('.lock-badge'), ui = scene.querySelector('.lock-ui'), pile = scene.querySelector('.lock-notes');
   const flash = scene.querySelector('.lock-pop'), ring = scene.querySelector('.lock-pop-ring');
-  let timers = [], anims = [], runs = 0, dead = false, trickle = 0;
+  const sign = scene.querySelector('.lock-logo-wrap'), props = [...scene.querySelectorAll('.lock-sticker,.lock-tile')];
+  sign.style.transformOrigin = '7% 15%'; l1.style.transformOrigin = l2.style.transformOrigin = '50% 100%';
+  const boing = (el, delay) => A(el, [{ scale: 0, opacity: 0 }, { scale: 1.16, opacity: 1, offset: .45 }, { scale: .93, offset: .7 }, { scale: 1.03, offset: .85 }, { scale: 1, opacity: 1 }],
+    { duration: 520, delay, easing: 'ease-out', fill: 'backwards' });
+  let timers = [], anims = [], runs = 0, dead = false;
   const at = (ms, f) => timers.push(setTimeout(() => !dead && f(), ms));
   const A = (el, kf, o) => { const a = el.animate(kf, { fill: 'forwards', ...o }); anims.push(a); return a; };
   const bob = 'translateX(-50%)';
   const setBadge = n => { badge.textContent = n ? $t('title_badge_n', n) : $t('title_notification_badge'); };
   function reset() {
-    timers.forEach(clearTimeout); timers = []; anims.forEach(a => a.cancel()); anims = []; clearInterval(trickle);
+    timers.forEach(clearTimeout); timers = []; anims.forEach(a => a.cancel()); anims = [];
     notes.clear(); setBadge(0); badge.style.opacity = '';
   }
   function loop() {
@@ -6064,18 +6094,21 @@ function mountTitleLoop(scene, notes) {
       A(l2, [{ opacity: 1, transform: `${bob} translateY(0) scale(1.07,.88)` }, { transform: `${bob} translateY(-5%) scale(.96,1.05)`, offset: .45 },
         { transform: `${bob} translateY(.6%) scale(1.01,.99)`, offset: .75 }, { opacity: 1, transform: bob }], { duration: 440, easing: 'ease-out' });
       A(ui, [{ translate: '0 0' }, { translate: '-1.4% .6%' }, { translate: '1.2% -.5%' }, { translate: '-.6% .3%' }, { translate: '0 0' }], { duration: 260, fill: 'none' });
+      // the corner stickers and tiles blow away from the pop, every which way
+      const sr = scene.getBoundingClientRect(), cx = sr.left + sr.width * .5, cy = sr.top + sr.height * .38;
+      props.forEach((el, i) => { const r = el.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy, d = Math.hypot(dx, dy) || 1, f = sr.width * (.55 + (i % 3) * .12);
+        A(el, [{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: `${dx / d * f}px ${dy / d * f - sr.height * .06}px`, rotate: `${(i % 2 ? 1 : -1) * (160 + i * 25)}deg`, opacity: 0 }],
+          { duration: 620 + (i % 4) * 60, easing: 'cubic-bezier(.15,.8,.3,1)' }); });
     });
-    at(pop + TL_BACK, () => { // straight swap back (a cross-fade ghosts two poses), with a small settle
-      A(l2, [{ opacity: 0 }], { duration: 1 });
-      A(l1, [{ opacity: 1, transform: `${bob} translateY(1.5%) scale(1.02,.97)` }, { opacity: 1, transform: bob }], { duration: 300, easing: 'ease-out' });
+    // the sign comes loose on one nail and swings down, like it is about to fall
+    at(pop + TL_TILT, () => A(sign, [{ rotate: '0deg' }, { rotate: '17deg', offset: .35 }, { rotate: '9deg', offset: .55 }, { rotate: '14deg', offset: .75 }, { rotate: '11.5deg', offset: .9 }, { rotate: '12deg' }],
+      { duration: 900, easing: 'ease-out' }));
+    at(pop + TL_FADE, () => [l2, sign].forEach(el => A(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in' })));
+    at(pop + TL_IN, () => { // all back in, boing: the sign, then Miru, then the rest
+      anims.forEach(a => a.cancel()); anims = []; l2.style.opacity = 0; l1.style.opacity = 1; badge.style.opacity = 0; notes.clear();
+      boing(sign, 0); boing(l1, 170); props.forEach((el, i) => boing(el, 340 + i * 45));
     });
-    at(pop + TL_LOOP, () => { anims.forEach(a => a.cancel()); anims = []; l1.style.opacity = 1; if (runs < 2) loop(); else rest(); });
-  }
-  function rest() { // calm: one alert every 3 s, at most four in the list
-    notes.mode('list'); l1.style.opacity = 1; l2.style.opacity = 0; badge.style.opacity = 1;
-    let n = 0;
-    const add = () => { if (document.hidden || lockMotionReduced()) return; notes.add(4); setBadge(Math.min(++n, 99)); };
-    add(); trickle = setInterval(add, 3000);
+    at(pop + TL_LOOP, loop);   // the last boings finish while the first alerts arrive
   }
   function start() {
     reset(); runs = 0;
@@ -6105,7 +6138,7 @@ function mountLockNotes(stack) {
     notes.forEach((el, i) => {
       const pile = mode === 'pile';
       Object.assign(el.style, pile
-        ? { top: (Math.min(i, 7) * 17) + '%', left: '0%', right: '0%', zIndex: 20 - i, transform: `scale(${1 - Math.min(i, 7) * .03})`, opacity: i > 7 ? 0 : 1 - i * .07 }
+        ? { top: (Math.min(i, 7) * 17) + '%', left: '0%', right: '0%', zIndex: 20 - i, transform: `scale(${.86 + Math.min(i, 7) * .04})`, opacity: i > 7 ? 0 : 1 - i * .07 }
         : { top: (i * 26) + '%', left: [0, 4, 3, 8][i] + '%', right: ([0, 4, 3, 8][i] * .6) + '%', zIndex: 20 - i, transform: `rotate(${[-1.2, .8, -.6, .6][i]}deg)`, opacity: 1 - i * .04 });
       el.querySelector('small').textContent = ago[Math.min(i, 3)];
     });
@@ -6204,7 +6237,7 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
       <div class="lock-date">${date}</div>
       <div class="lock-notes"><div class="lock-badge">${$t('title_notification_badge')}</div></div>
       <div class="lock-halo"></div><div class="lock-pop"></div><div class="lock-pop-ring"></div>
-      <img class="lock-mascot" alt=""><img class="lock-mascot l2" src="img/ui/title-loop/l2.webp" alt="" aria-hidden="true">
+      <img class="lock-mascot" alt=""><img class="lock-mascot l2" src="img/ui/title-loop/l2.webp" alt="" aria-hidden="true">${titleDecor()}
       <button id="${preview ? 'look-slide' : 'boot-go'}" class="lock-slide" ${preview ? 'disabled' : ''}>
         <span class="lock-knob" aria-hidden="true">${svg('M5 12h14m-6-6 6 6-6 6')}</span>${$t('title_slide_start')}</button><div class="lock-home"></div>
     </div>${preview ? '' : '<div class="lock-entry"><div id="boot-acct" class="lock-acct"></div><div id="boot-foot" class="lock-foot"></div></div>'}</div>`;
@@ -6295,7 +6328,7 @@ async function bootTitle() {
   if (BOOTQ.has('notitle')) { box.hidden = true; box.replaceChildren(); return; }
   const artwork = [outfitUrl(LOADOUT.miru_outfit, 'title') || DEFAULT_TITLE_MIRU, lockLogoUrl()];
   if (Object.prototype.hasOwnProperty.call(TITLE_SKINS.effects, LOADOUT.title_bg)) artwork.push(titleBgUrl(LOADOUT.title_bg));
-  artwork.push('img/ui/title-loop/l2.webp');
+  artwork.push('img/ui/title-loop/l2.webp', ...LOCK_STICKERS.map(([id]) => `img/title/bubble-${id}.webp`));
   await Promise.race([Promise.all(artwork.map(preloadImg)), new Promise(resolve => setTimeout(resolve, 2200))]);
   BGM.start('title');
   box.classList.add('title');
