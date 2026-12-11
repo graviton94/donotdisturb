@@ -8108,8 +8108,12 @@ vnKeep();
 localStorage.setItem('vnSeen', JSON.stringify([...vnSeen].slice(-120)));
 function deliverMiruScenes(response) {
   const scenes = response?.miruScenes || response?.alliScenes; // Older host replies during the name migration.
-  if (scenes?.length) queueScenes(scenes);
+  if (!scenes?.length) return;
+  // a reply can arrive while the script is still starting (before the scene tables below exist): hold it until they do
+  if (!vnReady) { (vnEarly ||= []).push(...scenes); return; }
+  queueScenes(scenes);
 }
+var vnReady = false, vnEarly = null;   // var: read by deliverMiruScenes before this line runs
 function queueScenes(list) {
   let sd = null;
   for (const sc of list || []) {
@@ -8142,6 +8146,7 @@ function sdTry() {   // the corner sticker says it when the board is free; a lin
 function vnKeep() { localStorage.setItem('vnQ', JSON.stringify(vnQ)); }
 function vnMark(id) { vnSeen.add(id); localStorage.setItem('vnSeen', JSON.stringify([...vnSeen].slice(-120))); }
 const VN_OFF = /[?&]novn\b/.test(location.search);   // QA: older screen tests keep the scenes queued
+vnReady = true; if (vnEarly) { const early = vnEarly; vnEarly = null; queueScenes(early); }   // replies that came in before the tables above
 function vnIdle() {
   return started && !chal && !onbLocked() && !sheetKind && !sheetEl.classList.contains('open') && !shadeEl.classList.contains('open') && !uiModalOpen() && !busy && !boardBusy && performance.now() > vnHoldUntil && document.visibilityState === 'visible';
 }

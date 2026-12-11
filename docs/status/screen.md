@@ -13,6 +13,7 @@
 - dndtest 통과(판 읽기·방전 목표·짧은 복귀 1회 제안).
 - 회귀 통과: vntest, paneltest, lvtest, costest, settingstest, onbtest, rendertest, playtest, bmtest, prestigetest.
 - core-catalog.json 재생성(엔진 변경 반영).
+- CI smoke에서 찾은 버그를 고침. 기기에서 스크립트가 아직 다 뜨기 전에 미루 장면이 담긴 응답이 오면 "vnTier 초기화 전 접근" 오류가 났음. 이제 장면 표가 준비될 때까지 장면을 보류했다가 넘김. vntest·onbtest·rendertest·playtest 통과.
 
 ## 12/11 한국어에 영어 새던 것 · 상점 이름 줄바꿈 · 깨진 테스트 수리
 - 버그: 한국어 모드에서 번역표(core-ko)에 없는 엔진 문구를 영어로 대체해, 백업·클라우드 상점 이름이 "Notification value ×1.25"처럼 영어로 나왔다(12/11 언어 팩 작업 때 생긴 것). 엔진 원문이 한국어이므로 한국어·영어는 영어 대체를 안 하고, 다른 언어만 영어로 대체한다.
