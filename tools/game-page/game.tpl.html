@@ -3825,7 +3825,7 @@ const P$ = (n, short) => shortOf(n, short) + ' P';
 const P$h = (n, short) => `<img class="pi" src="img/bm/currency-p.webp" alt="P">${shortOf(n, short)}`;
 async function loadPanel() { const np = await api('panel'); np.bm = await api('bm'); np.meta = await api('meta'); P = np; applyState(P.state); updateMenuDot(); return P; }  // swap in whole: a sheet may render meanwhile
 function closeAll() {
-  clearMiruSheetHint();
+  clearMiruSheetHint(); endDockHint(null);
   stopCosClips();
   scrimEl.classList.remove('exchange-scrim');
   armSync = false; syncQ = null; shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; updateNoticeCover();
@@ -4027,9 +4027,14 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
 let sheetFromShade = false;   // X goes back where the sheet came from: the shade, or straight to the board (dock, next-action, tiles)
 // first use of a dock button: Miru says what the sheet is for, once per install (small card over the bottom edge)
 const DOCK_HINT = { shop: 'g09', up: 'g04', deck: 'g07', inbox: 'd01', menu: 'g10' };
+let dockHintOn = null;   // { kind, pg }: the first-opening line of a dock sheet belongs to that sheet only
+function endDockHint(kind) {   // the sheet closed or another one came up: the line goes with it, not onto the next screen
+  if (dockHintOn && dockHintOn.kind !== kind && miruPg && miruPg === dockHintOn.pg) miruRest();
+  dockHintOn = null;
+}
 function dockHint(kind) {   // every new thing is told by Miru: the first opening of each dock sheet gets one line
   if (!DOCK_HINT[kind] || chal || onbActive() || localStorage.getItem('dockHint:' + kind)) return;
-  if (miruSay(DOCK_HINT[kind], 'dock_' + kind, { force: true, ms: 3800 })) localStorage.setItem('dockHint:' + kind, '1');
+  if (miruSay(DOCK_HINT[kind], 'dock_' + kind, { force: true, ms: 3800 })) { localStorage.setItem('dockHint:' + kind, '1'); dockHintOn = { kind, pg: miruPg }; }
 }
 async function openSheet(kind) {
   if (onbLocked()) return;
@@ -4037,7 +4042,7 @@ async function openSheet(kind) {
   // switching an open sheet to another kind replaces its contents where the finger is: hold taps until the new one is drawn
   const body = $('sheet-b'), swap = sheetEl.classList.contains('open') && sheetKind && sheetKind !== kind;
   if (swap) { body.style.pointerEvents = 'none'; actTrace('sheet', 'swap', sheetKind, kind); }
-  if (sheetKind !== kind) clearMiruSheetHint();
+  if (sheetKind !== kind) { clearMiruSheetHint(); endDockHint(kind); }
   if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;  // fresh order on each opening
   sheetKind = kind;
   try {
