@@ -7296,15 +7296,20 @@ function noteAppCue(o) {
   const c = AC.cue;
   if (c && c.shown && c.atSwipe === S?.swipes) {   // the swipe right after a cue that was seen: did the player follow it?
     const followed = o.beats.some(b => b.t === 'swiped' && b.id === c.nextId);
-    const pair = [c.nextId, ...c.matchIds];   // the named rows merged and that stack burst
-    const burst = followed && o.beats.some(b => b.t === 'merged' && pair.includes(b.from) && pair.includes(b.into?.id))
-      && o.beats.some(b => b.t === 'burst' && pair.includes(b.row?.id));
+    const burst = appCueBurst(c.matchIds, o.beats);
     track('app_cue_result', { source: c.app, followed, burst });
   }
   AC.cue = null;
   const b = o.beats.find(x => x.t === 'appSetup' && !x.row && x.nextId != null && x.matchIds?.length);
   if (b) AC.cue = { app: b.app, nextId: b.nextId, matchIds: [...b.matchIds], atSwipe: o.state.swipes, shown: false };
 }
+// as the core counts it: a merge of exactly the two named rows, and that merge's stack (into.id) burst — other chains
+// in the same swipe do not count
+function appCueBurst([m1, m2], beats) {
+  const joined = beats.filter(b => b.t === 'merged' && b.into && (b.from === m1 && b.into.id === m2 || b.from === m2 && b.into.id === m1)).map(b => b.into.id);
+  return joined.some(id => beats.some(b => b.t === 'burst' && b.row?.id === id));
+}
+window.__appCueBurst = appCueBurst;
 function appCueRows() {
   const c = AC.cue;
   if (!c || !S || chal || ev) return null;

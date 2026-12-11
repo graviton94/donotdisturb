@@ -1,5 +1,9 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/11 쿠키크러쉬 안내 burst 기록을 코어 기준으로
+- `app_cue_result.burst`: `matchIds` 두 줄이 정확히 서로 합쳐진 `merged`(from·into.id가 그 두 줄)가 있고, 그 합체의 `into.id` 줄이 같은 밀기에서 `burst`했을 때만 true. 같은 밀기의 다른 연쇄 폭발, 다른 줄이 끼어든 합체, 합쳐져 사라진 줄 쪽 id는 세지 않는다. followed는 그대로(`nextId` 줄을 밀었는지).
+- 검수: jellytest follow(실제 2번 밀기: merged [3→1], burst 1 → true), 만든 beats 8가지(한 밀기 여러 연쇄 포함) 판정, other(false) 통과.
+
 ## 12/11 쿠키크러쉬 기존 연쇄 수 안내 (JellyGuide 검수 후보, 코어 0446ec30 인계)
 - 코어: 인계 jvm-core와 `fixtures/jelly-guide.json`, `--app-effects=JellyGuide`. 운영 기본값과 별개인 검수 후보다.
 - 화면: 밀기 응답 beats의 row 없는 `appSetup`(`nextId`, `matchIds`)을 받으면 `matchIds` 두 줄만 기존 판 읽기 강조 스타일(같은 노란 테두리)로 켠다. `nextId` 줄은 켜지 않는다. 새 연출 없음. 자동 밀기, 줄 변경 없음.
