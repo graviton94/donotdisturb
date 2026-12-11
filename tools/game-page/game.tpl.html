@@ -775,7 +775,7 @@ body.chal-free #stage-energy,body.chal-free #stage-buffs{display:none!important}
   font:900 14px/1 var(--font);color:#3A2200;background:linear-gradient(180deg,#FFE680,#FFC531);box-shadow:0 6px 16px rgba(240,150,0,.4);transform:translate(-50%,-50%)}
 .pi{width:18px;height:18px;margin:-2px 3px -4px -3px;vertical-align:-3px;flex:none}.btn .pi,.mbtn .pi{filter:drop-shadow(0 1px 0 #0003)}
 .gainpop img,.gainpop .pc{width:18px;height:18px}.gainpop svg{width:16px;height:16px}
-.fxtag{position:fixed;z-index:94;pointer-events:none;max-width:300px;padding:6px 12px;border-radius:14px;background:#1A0E06E6;border:2px solid #FFD66B;color:#fff;text-align:center;font:500 11px/1.3 var(--font);box-shadow:0 6px 16px #0006}.fxtag b{display:block;font:700 11px/1.2 var(--font);color:#FFD66B}.fxtag span{display:block;font:900 16px/1.25 var(--font);white-space:nowrap}
+.fxtag{position:fixed;z-index:94;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:310px;padding:9px 16px 9px 9px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 88%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000) 100%);border:3px solid #fff;color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 60%,#000),0 10px 26px #0007,0 0 34px color-mix(in srgb,var(--c) 70%,transparent)}.fxtag::before{content:'';position:absolute;inset:-60px -40px;z-index:-1;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c) 45%,#fff0) 0 10deg,#fff0 10deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 30%,#0000);mask:radial-gradient(closest-side,#000 30%,#0000);animation:fxspin 3s linear infinite}@keyframes fxspin{to{rotate:1turn}}.fxtag .fx-ic{flex:none;width:46px;height:46px;border-radius:13px;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #0003}.fxtag .fx-ic img{width:38px;height:38px}.fxtag .fx-tx{text-align:left;min-width:0}.fxtag b{display:flex;align-items:center;gap:6px;font:800 12px/1.2 var(--font);color:#fff;text-shadow:0 1px 0 #0005}.fxtag b em{font-style:normal;font:900 10px/1 var(--font);padding:3px 7px;border-radius:99px;background:#FFD66B;color:#5A3200;box-shadow:0 2px 0 #0003}.fxtag span{display:block;margin-top:3px;font:900 18px/1.2 var(--font);white-space:nowrap;color:#fff;-webkit-text-stroke:4px color-mix(in srgb,var(--c) 55%,#000);paint-order:stroke fill;text-shadow:0 2px 0 #0004}@media (prefers-reduced-motion:reduce){.fxtag::before{animation:none}}
 .fpop{position:fixed;z-index:95;display:inline-flex;align-items:center;gap:4px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);
   font:900 18px/1 var(--font);letter-spacing:-.01em;color:#FFE27A;-webkit-text-stroke:4px #1A0E06;paint-order:stroke fill;filter:drop-shadow(0 2px 0 #1A0E06)}
 .fpop img{width:22px;height:22px;filter:drop-shadow(0 1px 0 #1A0E06)}.fpop.gain{color:#7CF29C}.fpop.spend{color:#FF8A7A}.fpop.gold{color:#FFE27A}.fpop.energy{color:#9BF0B0}
@@ -2148,7 +2148,7 @@ function effectTag(id, rowId) {
   const rk = 'fxr_' + id, res = $t(rk);
   if (!localStorage.getItem('seen-fx-' + id)) {   // first sight: explain it once
     const dk = 'fx_' + id, line = $t(dk); localStorage.setItem('seen-fx-' + id, '1');
-    if (line !== dk) return fxDescribe(name, line, y);
+    if (line !== dk) return fxDescribe(name, line, y, id, col);
   }
   if (res === rk) return;
   const nth = fxShown.size - 1;   // several effects in one swipe stack upward instead of on top of each other
@@ -2156,13 +2156,17 @@ function effectTag(id, rowId) {
   if (!reduce) { tex('flare4', 195, y, 220, hex(col), .35, { grow: .5 }); tex('num-burst', 195, y, 160, hex(col), .3, { grow: .4 }); }
   fxStrip(`${name} : ${res}`, col);
 }
-function fxDescribe(name, line, y) {
+function fxDescribe(name, line, y, id, col) {
   const cb = cv.getBoundingClientRect(), el = document.createElement('div'); el.className = 'fxtag';
-  el.innerHTML = `<b>${name}</b><span>${line}</span>`;
+  el.style.setProperty('--c', col || '#FFB020');   // the app's own colour: the card reads as that app's moment, not a system note
+  el.innerHTML = `<i class="fx-ic"><img src="icons/${id}.svg" alt=""></i><div class="fx-tx"><b>${name}<em>${$t('unique_effect')}</em></b><span>${line}</span></div>`;
+  if (!reduce) { tex('flare4', 195, y, 300, hex(col || '#FFB020'), .55, { grow: .6 }); tex('num-burst', 195, y, 220, hex(col || '#FFB020'), .45, { grow: .5 }); }
+  sfx.coin(.8);
   el.style.left = (cb.left + cb.width / 2) + 'px'; el.style.top = (cb.top + (y - 24) / H * cb.height) + 'px';
   document.body.appendChild(el);
   el.animate(reduce ? [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }] : [
-    { transform: 'translate(-50%,-50%) scale(.6) rotate(-4deg)', opacity: 0 }, { transform: 'translate(-50%,-60%) scale(1.06) rotate(-2deg)', opacity: 1, offset: .12 },
+    { transform: 'translate(-50%,-50%) scale(.3) rotate(-10deg)', opacity: 0 }, { transform: 'translate(-50%,-60%) scale(1.18) rotate(3deg)', opacity: 1, offset: .08 },
+    { transform: 'translate(-50%,-62%) scale(.96) rotate(-3deg)', opacity: 1, offset: .14 }, { transform: 'translate(-50%,-64%) scale(1.02) rotate(-1deg)', opacity: 1, offset: .2 },
     { transform: 'translate(-50%,-70%) scale(1) rotate(-2deg)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-95%) scale(.96) rotate(-2deg)', opacity: 0 }], { duration: 2200, easing: 'ease-out' }).onfinish = () => el.remove();
 }
 // the capsule under the quick tiles flicks from effect to effect in each app's colour, then fades
@@ -3118,10 +3122,6 @@ function play(o, quiet = false) {
     } else if (b.t === 'spawn') {
       // a new notification drops in from the top mid-chain; later merged/burst beats find it by id
       const d = b.row, slot = b.slot || 0;
-      // the first time a dropped notification keeps a chain going, say what just happened (once per install)
-      if (!quiet && !onbLocked() && !localStorage.getItem('seenCascade') && o.beats.some(x => x.t === 'merged' && (x.from === d.id || (x.into && x.into.id === d.id)))) {
-        localStorage.setItem('seenCascade', '1'); after(t + .3, () => say2($t('cascade_first'), 250, 22));   // below the chip/mult boxes and the goal chip
-      }
       after(t, () => { if (byId(d.id)) return; const r = mkRow(d, rowY(0) - 70 - rnd() * 20); r.a = 0; r.y.v = 260; board.splice(Math.min(slot, board.length), 0, r); layout(); if (!quiet) sfx.whoosh(); });
       t += fc.spawnMs / 1000 * sp;
     } else if (b.t === 'chainEnd') {
@@ -3213,7 +3213,8 @@ function burstRow(b, k, quiet) {
     const sc = REGION_COL[b.synergy.key] || [255, 205, 90], m = b.synergy.mult;
     after(.16, () => {
       plate.syn = m; kick(plate.ms, 16); if (!quiet) sfx.coin(.35 + Math.min(k, 8) * .05);
-      pops.push({ x: MULTX, y: BOXY + 46, text: `${$t('synergy')} ×${Math.round(m * 100) / 100}`, t: 0, life: .9, rot: 0, size: 18, col0: ['#FFFFFF', toHex(sc)] });
+      for (let i = pops.length - 1; i >= 0; i--) if (pops[i].syn) pops.splice(i, 1);   // one tag at a time: the newest replaces the last
+      pops.push({ x: MULTX, y: BOXY + 46, text: `${$t('synergy')} ×${Math.round(m * 100) / 100}`, t: 0, life: .9, rot: 0, size: 18, col0: ['#FFFFFF', toHex(sc)], syn: 1 });
       while (pops.length > 8) pops.shift();
     });
   }
