@@ -6660,6 +6660,10 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
   if (!preview) {
     const slider = $('boot-go');
     let drag = null;
+    // device tests read which pointer events the title got (a swipe that never starts shows here)
+    const trace = e => { const l = (window.__boot.ptr = window.__boot.ptr || []); if (l.length < 16) l.push(e.type.slice(7) + ':' + Math.round(e.clientX) + (e.target === slider || slider.contains(e.target) ? 's' : '')); };
+    for (const k of ['pointerdown', 'pointerup', 'pointercancel']) scene.addEventListener(k, trace, true);
+    for (const k of ['touchstart', 'touchend', 'touchcancel']) scene.addEventListener(k, e => { const l = (window.__boot.ptr = window.__boot.ptr || []); if (l.length < 16) l.push(e.type); }, { capture: true, passive: true });
     scene.addEventListener('pointerdown', e => {
       if (e.button !== 0 || drag || e.target.closest('a,[data-signin]')) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY };

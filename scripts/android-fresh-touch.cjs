@@ -204,7 +204,7 @@ async function run() {
         if (again.name !== 'TimeoutError') throw again;
         const why = await page.evaluate(() => ({ step: window.__onb?.().step ?? null, boot: document.getElementById('boot')?.className,
           bootHidden: document.getElementById('boot')?.hidden, vn: !document.getElementById('vn')?.hidden,
-          sheet: document.querySelector('#sheet.open')?.dataset.kind || '', bootStage: window.__boot?.stage || '', bootErrors: (window.__boot?.errors || []).slice(0, 4) }));
+          sheet: document.querySelector('#sheet.open')?.dataset.kind || '', bootStage: window.__boot?.stage || '', bootErrors: (window.__boot?.errors || []).slice(0, 4), pointer: window.__boot?.ptr || [] }));
         throw new Error('Title start did not reach the greet step · ' + JSON.stringify(why));
       }
     }
