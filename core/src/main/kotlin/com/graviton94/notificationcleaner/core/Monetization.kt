@@ -251,7 +251,12 @@ internal fun GameState.expireRewardClaims(now: Long): GameState {
 fun dayOf(now: Long) = Math.floorDiv(now, DAY_MS)
 
 /** Premium star value multiplier in ‰. */
-fun RuleSet.premiumPermille(stars: Int): Long { var m = 1_000L; repeat(stars) { m = m * premiumStepPermille / 1_000 }; return m }
+fun RuleSet.premiumPermille(stars: Int): Long {
+    if (starMode != StarMode.Off) return 1_000L
+    var m = 1_000L
+    repeat(stars) { m = m * premiumStepPermille / 1_000 }
+    return m
+}
 
 /**
  * Credits for one premium star. A full ★0→★5 costs [RuleSet.premiumBudget] for a top-tier app, half for a
@@ -390,6 +395,7 @@ class Shop(private val engine: Engine) {
 
     /** Premium works on any app the player has ever unlocked; the stars stay through resets and syncs. */
     fun premiumOpen(s: GameState, appId: String): Boolean {
+        if (rules.starMode != StarMode.Off && appId !in StarEvolution.curves) return false
         val app = Catalog.app(appId)
         val ever = maxOf(s.backup.bestLevel, s.level)
         return app.unlockLevel <= ever && s.account.stars(appId) < rules.premiumMaxStars

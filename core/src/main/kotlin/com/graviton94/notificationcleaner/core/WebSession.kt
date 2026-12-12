@@ -1,5 +1,6 @@
 package com.graviton94.notificationcleaner.core
 
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonElement
@@ -1207,6 +1208,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     add(buildJsonObject {
                         put("id", app.id); put("name", app.name); put("tier", app.tier); put("stars", stars); put("max", r.premiumMaxStars)
                         put("open", shop.premiumOpen(s, app.id)); put("price", if (stars < r.premiumMaxStars) shop.premiumPrice(s, app.id) else 0)
+                        if (r.starMode != StarMode.Off && !s.challengeBoard) with(StarEvolution) { describe(s, app.id) }
                         put("permille", r.premiumPermille(stars)); put("voucherOk", stars < r.voucherMaxStars)
                     })
                 }
@@ -1331,6 +1333,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     add(buildJsonObject {
                         put("id", a.id); put("name", a.name); put("tier", a.tier)
                         put("region", a.region.label); put("cat", a.category.label)
+                        if (r.starMode != StarMode.Off && !s.challengeBoard) with(StarEvolution) { describe(s, a.id) }
                         put("owned", owned); put("active", a.id in s.active); put("open", open)
                         put("unlockLevel", r.appUnlockLevel(a)); put("minResets", a.minResets)
                         if (a.gameExpansion) put("resetsRemaining", (a.minResets - engine.paidFactoryResets(s)).coerceAtLeast(0))
@@ -1809,6 +1812,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     }
 
     private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
+        if (engine.rules.starMode.hasSets && !s.challengeBoard) with(StarEvolution) { describeSets(s) }
         val main = home ?: s
         val gbNow = if (home == null) engine.cloudGbExact(s, now) else BigInteger.ZERO
         if (home == null) putJsonObject("prestigePayout") {
@@ -2159,6 +2163,20 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("waves", 0)
             put("end", o.beats.filterIsInstance<Beat.ChainEnd>().lastOrNull()?.reason?.name?.lowercase() ?: "none")
         })
+        if (engine.rules.starMode != StarMode.Off && !before.challengeBoard) putJsonArray("effectSources") {
+            for (id in o.effectSources) addJsonObject {
+                val set = StarEvolution.sets.find { it.id == id }
+                o.setGaugeAdded[id]?.let { put("addedGaugeBp", it) }
+                if (id == "cascade") amount("addedBeforeScaleP",o.cascadeAddedBeforeScale)
+                put("id", id)
+                if (set != null) {
+                    put("kind", "set"); put("tier", set.tier(before)); put("unit", set.unit); put("value", set.amount(before))
+                } else {
+                    put("kind", "app"); put("stars", before.account.stars(id))
+                    StarEvolution.curves[id]?.let { put("unit", it.kind); put("value", StarEvolution.value(before, id)) }
+                }
+            }
+        }
         put("earned", big(o.earned))
         if (state.recoveryJob?.swapGranted == true && before.recoveryJob?.swapGranted != true) {
             put("recoverySwapGranted", true)

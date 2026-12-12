@@ -39,6 +39,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
         val (k, v) = kv.split("=")
         r = when (k.trim()) {
             "overclockPermille" -> r.copy(overclockPermille = v.toInt())
+            "starMode" -> r.copy(starMode = com.graviton94.notificationcleaner.core.StarMode.valueOf(v))
             "premiumStepPermille" -> r.copy(premiumStepPermille = v.toInt())
             "passOverclockMinutes" -> r.copy(passOverclockMinutes = v.toInt())
             "boostPermille" -> r.copy(boostPermille = v.toInt())
@@ -319,7 +320,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
         if (screenOnly && state.equipped != next.equipped) audit?.screenAction("setCards", next.equipped.joinToString("|") { it.name })
         return next
     }
-    var s = refreshDeck(GrowthProgress.begin(engine.newGame(START, seed), START))
+    var s = refreshDeck(GrowthProgress.begin(inheritedStars(engine.newGame(START, seed), engine.rules), START))
     var t = START
     var everLevel = 1
     var everResets = 0
@@ -758,6 +759,7 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
         }
     }
     while (true) s = shop.useTicket(s, CreditItem.Overclock, t)?.also { audit?.ticketUsed(CreditItem.Overclock) } ?: break
+    if (starOwner != null) return s
     // Star vouchers go to the deck's best app first.
     while (s.account.starVouchers > 0) {
         val id = s.active.filter { s.account.stars(it) < engine.rules.voucherMaxStars && shop.premiumOpen(s, it) }.maxByOrNull { Catalog.app(it).tier } ?: break

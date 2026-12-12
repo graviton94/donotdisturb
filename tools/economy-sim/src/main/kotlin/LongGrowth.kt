@@ -19,6 +19,7 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     private var gateP = BigInteger.ZERO
     private var frontierP = BigInteger.ZERO
     private var carryP = BigInteger.ZERO
+    val starSets = sortedMapOf<String, Int>()
     val dailyEffectClaims = LongArray(3) // Momo only, Airbnb only, both on one swipe.
     val jellyGuideCounts = LongArray(3) // Offered, followed, and followed with the proposed pair bursting.
     private val previousPrestige = mutableMapOf<String, Pair<Long, Long>>()
@@ -90,6 +91,10 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     }
 
     override fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long) {
+        if (engine.rules.starMode.hasSets) for (set in StarEvolution.sets) {
+            val tier = set.tier(before)
+            if (tier > 0) starSets.merge(set.id + tier, 1, Int::plus)
+        }
         eventP += outcome.liveEventExtra
         gateP += outcome.lateChainPaid
         frontierP += outcome.frontierChainPaid
@@ -229,7 +234,7 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
     val trackDailyEffects = System.getenv("SIM_DAILY_APP_EFFECTS") == "1"
     val parameters = "schema=9;days=$days;seeds=$seedIds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"};syncAfterReset=$syncAfterReset" +
-        (if (simLiveRules) ";preset=v3" else "") + (if (trackDailyEffects) ";dailyAppEffects=true" else "") +
+        (starOwner?.let { ";owner=$it" } ?: "") + (if (simLiveRules) ";preset=v3" else "") + (if (trackDailyEffects) ";dailyAppEffects=true" else "") +
         (jellyGuideFollowPercent?.let { ";jellyGuideFollowPercent=$it" } ?: "") + (if (noMega) ";noMega=true" else "")
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")
@@ -242,6 +247,8 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
         val timeline = playDays(seed.toLong(), days, DayPlan(sessions, minutes), true, payer = profile.payer,
             slots = profile.slots, audit = a, input = input, deckPolicy = deckPolicy)
         a.emitOpenRun(days)
+        csv(File(out, "$prefix.stars.csv"), listOf("app", "stars"), timeline.premiumByApp.asSequence().map { listOf(it.key, it.value) })
+        csv(File(out, "$prefix.sets.csv"), listOf("set", "equipped_swipes"), a.starSets.asSequence().map { listOf(it.key, it.value) })
         csv(File(out, "$prefix.rhythm.csv"), listOf("profile", "seed", "run", "ending", "start_day", "end_day",
             "wall_active_minutes", "foreground_minutes", "end_level", "dot_rises", "first_dot_day", "first_dot_wall_minutes",
             "first_dot_level", "first_dot_rate_permille", "dot_at_end", "dot_after_prestige"), a.rhythm.asSequence())

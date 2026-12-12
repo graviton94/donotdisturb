@@ -166,12 +166,13 @@ fun main(args: Array<String> = emptyArray()) {
         val options = args.drop(1)
         val positional = options.filterNot { it.startsWith("--") }
         val saveTo = options.singleOrNull { it.startsWith("--save-to=") }
+        val starMode = options.singleOrNull { it.startsWith("--star-mode=") }
         val appEffects = options.singleOrNull { it == "--app-effects" || it.startsWith("--app-effects=") }
         require(positional.size <= 3 && options.all {
             !it.startsWith("--") || it in listOf("--mutation-trial", "--prestige-exchange", "--deck-upgrades", "--recovery-jobs",
-                "--board-tools", "--notification-swap", "--spam-filter-steps", "--spam-shield") || it == appEffects ||
+                "--board-tools", "--notification-swap", "--spam-filter-steps", "--spam-shield") || it == appEffects || it == starMode ||
                 (it == saveTo && it.substringAfter("=").isNotEmpty())
-        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--prestige-exchange] [--deck-upgrades] [--recovery-jobs] [--board-tools|--notification-swap|--spam-filter-steps|--spam-shield] [--app-effects=mode] [--save-to=path]" }
+        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--prestige-exchange] [--deck-upgrades] [--recovery-jobs] [--board-tools|--notification-swap|--spam-filter-steps|--spam-shield] [--star-mode=Off|Evolved|Sets|RankSets] [--app-effects=mode] [--save-to=path]" }
         return serve(
             positional.getOrNull(0)?.toInt() ?: 8765,
             java.io.File(positional.getOrNull(1) ?: "../app/src/main/assets/game"),
@@ -184,6 +185,7 @@ fun main(args: Array<String> = emptyArray()) {
             notificationSwap = "--board-tools" in options || "--notification-swap" in options,
             spamFilterSteps = "--board-tools" in options || "--spam-filter-steps" in options,
             spamShield = "--board-tools" in options || "--spam-shield" in options,
+            starMode = starMode?.substringAfter("=")?.let(StarMode::valueOf) ?: StarMode.Off,
             appEffectRefresh = appEffects?.substringAfter('=', "true")?.let(AppEffectPilot::parse) ?: AppEffectPilot.Off,
         )
     }

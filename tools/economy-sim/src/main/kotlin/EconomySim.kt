@@ -73,7 +73,8 @@ fun chooseDeck(s: GameState, policy: DeckPolicy): GameState {
         DeckPolicy.Synergy -> {
             val picked = mutableListOf<String>()
             val value = e.deckValuation(s, valuationCount)
-            repeat(size) {
+            if (starOwner != null) picked.addAll(starDeck.take(3).filter { it in owned }.take(size))
+            repeat(size - picked.size) {
                 val best = owned.asSequence().filter { it !in picked }.maxBy { cand -> value(picked + cand) }
                 picked += best
             }
@@ -271,6 +272,7 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "star-study") return starStudy(java.io.File(args[1]))
     if (args.firstOrNull() == "app-effect-replay") return appEffectReplay(java.io.File(args[1]),
         args.drop(2).map { java.io.File(it) })
     if (args.firstOrNull() == "app-effect-slot-replay") return appEffectSlotReplay(java.io.File(args[1]),
