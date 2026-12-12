@@ -997,6 +997,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-energy.energy-low{color:var(--m-error,#c53a36);border-color:currentColor}
 #stage-speed{top:calc(var(--inset-top,0px) + 5px);left:19%;background:var(--m-primary-c);color:var(--m-on-primary-c)}
 #stage-goal{top:var(--goal-top,var(--hud2));left:50%;right:auto;transform:translateX(-50%);max-width:72%;display:block;height:var(--goal-h,28px);min-height:0;line-height:var(--goal-h,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-road{position:relative;margin:14px 0 2px;padding-left:8px;text-align:left}.lv-road::before{content:'';position:absolute;left:18px;top:14px;bottom:14px;width:3px;border-radius:2px;background:linear-gradient(var(--m-primary),var(--g-line))}.lr-n{position:relative;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:8px;padding:7px 0 7px 26px}.lr-n::before{content:'';position:absolute;left:5px;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:50%;background:var(--m-s-low);border:3px solid var(--g-line)}.lr-n.next::before{background:var(--m-primary);border-color:var(--m-primary-c);box-shadow:0 0 0 4px #4F7BFF33}.lr-n b{font:800 13px/1 var(--font)}.lr-it{display:flex;align-items:center;gap:4px;min-width:0}.lr-it i{flex:none;width:26px;height:26px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:var(--m-s-high,#0000000d)}.lr-it i svg,.lr-it i img{width:100%;height:100%}.lr-it em{font:600 12px/1.25 var(--font);font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.lr-n small{font:700 11px/1 var(--font);opacity:.6;white-space:nowrap}.lr-n.next b,.lr-n.next small{color:var(--m-primary);opacity:1}
 .up-next{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,var(--m-primary-c),var(--m-s-low));border:1px solid var(--g-line)}.up-next>i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--m-primary);color:var(--m-on-primary)}.up-next>div{flex:1;min-width:0}.up-next b{display:block;font:800 14px/1.25 var(--font)}.up-next small{display:block;font:600 12px/1.3 var(--font);opacity:.75;margin-top:2px}.up-next .prog{display:block;height:6px;border-radius:3px;background:#0001;margin-top:6px;overflow:hidden}.up-next .prog i{display:block;height:100%;border-radius:3px;background:var(--m-primary)}
 #stage-goal.tick{animation:goaltick .5s cubic-bezier(.3,1.6,.5,1)}#stage-goal.tick::before{filter:brightness(1.25) saturate(1.3)}@keyframes goaltick{0%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1)}}@media (prefers-reduced-motion:reduce){#stage-goal.tick{animation:none}}
 #stage-goal.ready{background:var(--m-primary-c);color:var(--m-on-primary-c);border-color:currentColor}
@@ -7304,7 +7305,11 @@ function renderQuickHelp() {
   } else if (detailKind === 'wallet') {
     title = P$(st.wallet, st.walletShort); body = $t('look_wallet');
   } else if (detailKind === 'level') {
+    // Trophy Road (Brawl Stars / Clash Royale): the next unlocks laid out by level, so the long goal is always in sight
     title = 'Lv ' + st.level; body = $t('look_level');
+    const road = lvRoad(st.level, 5), pct = Math.min(100, Math.round(((P && P.levelProgress) || 0) / 10));
+    extra = `<div class="hh-bar"><i style="width:${pct}%"></i></div><div class="hh-nums"><span>${$t('road_to_next', st.level + 1, pct)}</span></div>`
+      + (road.length ? `<div class="lv-road">${road.map(([lv, items], i) => `<div class="lr-n ${i === 0 ? 'next' : ''}"><b>Lv ${lv}</b><span class="lr-it">${items.slice(0, 3).map(x => `<i title="${x.name}">${x.icon}</i>`).join('')}<em>${items.map(x => x.name).join(', ')}</em></span><small>${$t('road_gap', lv - st.level)}</small></div>`).join('')}</div>` : '');
   } else {
     title = $t('away_income_title'); body = $t('away_income_guide');
     action = $t('ok'); ready = true;
@@ -7364,7 +7369,7 @@ async function openQuickHelp(kind, row) {
   detailKind = kind; detailRow = row;
   $('hud-detail').classList.add('on');
   renderQuickHelp();
-  if (kind === 'energy') {
+  if (kind === 'energy' || (kind === 'level' && !(GP || P))) {
     await loadPanel().catch(() => {});
     if (detailKind === kind) renderQuickHelp();
   }
@@ -8024,6 +8029,15 @@ function upNextHTML(st) {
   const nx = lvNext(st.level); if (!nx) return '';
   const pct = Math.min(100, Math.round(((P && P.levelProgress) || 0) / 10)), gap = nx[0] - st.level;
   return `<div class="up-next" data-up-next><i>${ic('lock', 'width:18px;height:18px')}</i><div><b>${$t('up_next_unlock', nx[0], nx[1])}</b><small>${gap > 1 ? $t('up_next_gap', gap) : $t('up_next_soon', pct)}</small>${gap > 1 ? "" : `<span class="prog"><i style="width:${pct}%"></i></span>`}</div></div>`;
+}
+function lvRoad(lv, n) {   // upcoming unlocks grouped by level: [[level, [{name, icon}]], ...]
+  const p = GP || P; if (!p) return [];
+  const all = [...p.apps.filter(a => !a.owned && a.unlockLevel > lv && a.minResets <= (p.resets || 0)).map(a => [a.unlockLevel, a.name, ico(a.id)]),
+    ...(p.cards || []).filter(x => x.unlockLevel > lv && CARD_T[x.id]).map(x => [x.unlockLevel, CARD_T[x.id][0], svg(ICONP.deck)]),
+    ...(p.assists || []).filter(x => x.unlockLevel > lv && ASSIST_T[x.id]).map(x => [x.unlockLevel, ASSIST_T[x.id][0], svg(ICONP.board)]),
+    ...p.apps.filter(a => a.owned && a.proLevel > lv).map(a => [a.proLevel, a.name + ' PRO', ico(a.id)])].sort((a, b) => a[0] - b[0]);
+  const m = new Map(); for (const [l, name, icon] of all) { if (!m.has(l)) { if (m.size >= n) break; m.set(l, []); } m.get(l).push({ name, icon }); }
+  return [...m];
 }
 function lvNext(lv) {
   const p = GP || P; if (!p) return null;

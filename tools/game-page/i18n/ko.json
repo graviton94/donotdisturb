@@ -1684,5 +1684,7 @@
  "streak_n": "연속 펑 {0}번!",
  "up_next_unlock": "다음 해금 · Lv {0} {1}",
  "up_next_gap": "레벨 {0}개 더 올리면 열려요",
- "up_next_soon": "다음 레벨에 열려요 · {0}%"
+ "up_next_soon": "다음 레벨에 열려요 · {0}%",
+ "road_to_next": "Lv {0}까지 {1}%",
+ "road_gap": "{0}레벨 뒤"
 }

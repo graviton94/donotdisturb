@@ -1684,5 +1684,7 @@
  "streak_n": "{0} bursts in a row!",
  "up_next_unlock": "Next unlock · Lv {0} {1}",
  "up_next_gap": "Opens in {0} more levels",
- "up_next_soon": "Opens next level · {0}%"
+ "up_next_soon": "Opens next level · {0}%",
+ "road_to_next": "{1}% to Lv {0}",
+ "road_gap": "in {0} lv"
 }

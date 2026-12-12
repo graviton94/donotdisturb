@@ -1,5 +1,9 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/12 흥행작 흡수 4차: 레벨 길 (Brawl Stars·Clash Royale 트로피 로드)
+- Lv 칩을 누르면 "레벨이 오르면 앱·카드·기능이 열립니다" 한 줄뿐이던 카드에, 다음 레벨까지 진행 막대와 앞으로 열릴 5단계 길을 넣음(레벨·아이콘·이름·몇 레벨 뒤, 가장 가까운 단계 강조).
+- i18n: road_to_next, road_gap. 회귀 통과: playtest, onbtest, paneltest.
+
 ## 12/12 CI 전부 초록 (run 48923587239)
 - debug APK · 스모크 · 첫 실행 터치(라이트·다크) 모두 성공. 12/5부터 이어진 기기 테스트 실패 해소.
 - 게임 쪽 원인은 전부 안드로이드 11 기본 WebView(Chrome 83) 호환: `||=`, 부분 키프레임, `inset:` 단축 속성, replaceChildren, getAnimations. build.py 검사·자동 변환과 페이지 맨 앞 보충 코드로 처리.
