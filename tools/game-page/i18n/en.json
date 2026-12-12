@@ -1694,5 +1694,6 @@
  "run_apps": "Apps owned",
  "run_apps_n": "{0}",
  "run_foot": "{0} swipes · these start over after a reset",
+ "streak_badge": "×{0}",
  "road_gap": "in {0} lv"
 }
