@@ -2,6 +2,7 @@
 
 ## 12/12 테스트 APK 빌드
 - 소스 b7c9285 기준(역할별 스타일, 레벨 길 한 줄씩, 카드 스티커, 회차 기록, 연속 배지, 목표 칩, 마스코트 J 연결). 이 커밋에서 Android CI 실행.
+- 결과(f8e9c66, 두 브랜치 같은 소스): debug APK 둘 다 성공(notification-cleaner-debug). Fresh touch light 둘 다 통과. smoke는 9efafd3c 통과·pilot은 WebView 페이지가 닫힘(인프라). Fresh touch dark는 pilot 통과·9efafd3c는 타이틀 밀기가 touchcancel로 끊김(에뮬레이터). 같은 코드에서 네 검사 모두 한 번 이상 통과.
 
 ## 12/12 마스코트 J 화면 연결
 - 화면 안에 박기: j03 일일 도전 머리(시계 그림 대신), j04 이번 주 순위 머리(왕관 대신), j05 도감 머리, j06 잠긴 목표 팝업(레벨 잠김일 때).
