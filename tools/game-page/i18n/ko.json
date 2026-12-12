@@ -220,7 +220,7 @@
  "isn_t_responding": "앱이 응답하지 않습니다",
  "jackpot": "잭팟 ×{0}!",
  "keep_this_phone": "이 폰 진행 유지",
- "kept_through_resets": "초기화 후에도 유지",
+ "rec_run_note": "한 방·연쇄는 이번 회차 기록",
  "kept_through_resets_and_syncs": "초기화·동기화 후에도 유지",
  "keys": "열쇠 {0}/{1}",
  "keys_left_today": "오늘 남은 열쇠",

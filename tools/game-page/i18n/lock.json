@@ -3384,10 +3384,6 @@
 "ead5ffb12c",
 "266f410abe"
 ],
-"ui:kept_through_resets": [
-"b8416ef09d",
-"de2a18f085"
-],
 "ui:kept_through_resets_and_syncs": [
 "c84ea08f81",
 "d04cc18afd"
@@ -5011,6 +5007,10 @@
 "ui:reboot_frozen_apps_100_times": [
 "ec0fd84b6b",
 "8cd8a3bad6"
+],
+"ui:rec_run_note": [
+"117dac6f25",
+"90261c3441"
 ],
 "ui:recommended_for_you": [
 "61c8346acf",

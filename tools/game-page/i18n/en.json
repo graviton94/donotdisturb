@@ -220,7 +220,7 @@
  "isn_t_responding": "isn't responding",
  "jackpot": "JACKPOT ×{0}!",
  "keep_this_phone": "Keep this phone",
- "kept_through_resets": "Kept after resets",
+ "rec_run_note": "Hit & chain: this run",
  "kept_through_resets_and_syncs": "Kept after resets and syncs",
  "keys": "Keys {0}/{1}",
  "keys_left_today": "Keys left today",

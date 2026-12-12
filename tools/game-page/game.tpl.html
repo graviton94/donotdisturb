@@ -4258,7 +4258,7 @@ function runSummaryHTML(st) {
 }
 function recBoard(st) {
   const best = shortOf(st.bestSwipe, st.bestSwipeShort), nb = !!(plate && plate.newBest);
-  return `<div class="rec-board"><div class="hd">${$t('my_best', '<img class="rb-ic" src="img/ui/asset/asset-best-hit.webp" alt="">')}<span class="sp">${$t('kept_through_resets')}</span></div>
+  return `<div class="rec-board"><div class="hd">${$t('my_best', '<img class="rb-ic" src="img/ui/asset/asset-best-hit.webp" alt="">')}<span class="sp">${$t('rec_run_note')}</span></div>
     <div class="g"><div class="c main">${nb ? '<i class="new">NEW</i>' : ''}<span class="l"><img src="img/ui/asset/asset-best-hit.webp" alt="">${$t('best_hit')}</span><span class="v ${P.resets >= 10 ? 't-holo' : 't-gold'}">${best.replace(/([A-Za-z]+)$/, '<small>$1</small>')}<small>P</small></span></div>
     <div class="c"><span class="l"><img src="img/ui/asset/asset-best-chain.webp" alt="">${$t('best_chain')}</span><span class="v">${P.bestChain}<small style="font-size:12px;font-weight:500"> ${$t('rows')}</small></span></div>
     <div class="c"><span class="l"><img src="img/ui/asset/asset-resets.webp" alt="">${$t('reset')}</span><span class="v">${P.resets}<small style="font-size:12px;font-weight:500"> ${$t('times')}</small></span></div></div>
