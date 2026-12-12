@@ -1,5 +1,31 @@
 # 화면 계약
 
+## 별 고유 효과 실험 · 7f226975 · 운영 비활성
+
+`ccr-balance-port`의 `core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt`에서 추가한 JVM 실험용 읽기 값이다. 구동 방법은 `docs/balance/star-evolution.md` §5 참고. 새 요청과 저장 필드는 없다. 운영 Off와 일일 도전에서는 추가 필드를 기대하지 않는다.
+
+- `panel().apps[]`와 `bm().premium[]`의 앱별 예시다. 기존 `permille`은 실험에서 1000이다. `starEffect.next`는 다음 수치이며 ★5에서는 null이다. `starEvolution`은 ★3과 ★5의 효과를 미리 보여 준다. `condition`이 없으면 강도만 변한다.
+
+```json
+{"id":"game_match","starEffect":{"kind":"conditionalPermille","stars":3,"value":1600,"next":1750},"starEvolution":[{"stars":3,"value":1600,"reached":true,"condition":"any_count"},{"stars":5,"value":2100,"reached":false,"condition":"second_chain"}]}
+```
+
+- `snapshot()`의 조합 일부를 발췌한 예시다. Sets와 RankSets만 내린다. 장착과 등급이 모두 맞아야 하며 완성된 조합은 progress에서 빠진다. `missing`은 부족한 멤버만 나타낸다.
+
+```json
+{"deckSynergies":[{"id":"cascade","tier":1,"unit":"burstPermille","value":250}],"deckSynergyProgress":[{"id":"cascade","nextTier":2,"missing":[{"id":"game_match","required":5,"stars":3,"equipped":true}]}]}
+```
+
+- `swipe().effectSources`는 밀기별 중복 없는 출처 단서다. 앱의 기존 발동 표시도 들어가며 상한으로 실익이 없을 수 있다. 실제 지급 원장이나 모든 할인·획득 내역으로 쓰지 않는다. `addedGaugeBp`는 상한을 적용한 추가 게이지다. 100bp가 1%p다. `addedBeforeScaleP`는 이후 배율·상한 적용 전 추가분이며 `earned`에 다시 더하지 않는다. 금액은 십진 문자열을 유지한다.
+
+```json
+{"effectSources":[{"id":"ignition","kind":"set","tier":2,"value":55,"unit":"gaugeBp","addedGaugeBp":40}]}
+```
+
+```json
+{"effectSources":[{"id":"cascade","kind":"set","tier":1,"unit":"burstPermille","value":250,"addedBeforeScaleP":"75","addedBeforeScalePShort":"75"}]}
+```
+
 ## 스팸 문자 직접 지급 · 기존 밀기 응답
 
 일반 판의 직접 밀기에서 기존 비트가 예를 들어 `{"t":"swiped","id":2,"kind":"Spam","earned":"25"}`로 온다. `earned`는 그 줄의 실제 지급 P를 담은 십진 문자열이며 밀기 총액에 이미 포함된다. 뒤의 `burst`는 앱 연쇄 몫이다. 화면에서 다시 더하지 않는다. 피버의 기존 지급 규칙은 유지한다. 새 요청·필드·저장 이관은 없다. 계산 기준은 `docs/balance/spam-text-actions.md` §4에 있다.
