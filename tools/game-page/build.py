@@ -83,6 +83,14 @@ page = page.replace("__COLORS__", json.dumps(colors)).replace("__TEXTS__", json.
 assert "__" not in re.sub(r"__(proto|dirname)__", "", page.split("<script>")[1])[:0] + "", "placeholder left"
 if OUT.exists(): shutil.rmtree(OUT)
 (OUT / "icons").mkdir(parents=True)
+# Android 11 WebViews (Chrome 83) do not know the inset shorthand (Chrome 87): spell out top/right/bottom/left in front of it
+def _inset(m):
+    v = m.group(2).strip(); imp = " !important" if v.endswith("!important") else ""; v = v.replace("!important", "").strip()
+    p = re.findall(r"(?:[\w.%-]+\([^()]*(?:\([^()]*\)[^()]*)*\)|[^\s]+)", v)
+    if not 1 <= len(p) <= 4 or "${" in v: return m.group(0)
+    t, r, btm, l = (p * 4)[:1] * 4 if len(p) == 1 else (p[0], p[1], p[0], p[1]) if len(p) == 2 else (p[0], p[1], p[2], p[1]) if len(p) == 3 else tuple(p)
+    return f"{m.group(1)}top:{t}{imp};right:{r}{imp};bottom:{btm}{imp};left:{l}{imp};inset:{m.group(2)}"
+page = re.sub(r"([{;\s\"'`])inset:([^;}\"'`]+)", _inset, page)
 (OUT / "index.html").write_text(page)
 for f in (ROOT / "docs/design/app-icons").glob("*.svg"): shutil.copy(f, OUT / "icons" / f.name)
 shutil.copytree(ROOT / "tools/brand/fonts/black-han-sans", OUT / "fonts/black-han-sans")
