@@ -323,7 +323,9 @@ async function run() {
             check(milestone.followupCard, 'first level-up card opens the follow-up dialogue');
           }
         } else if (ui.phase !== 'swipe_animating') {
-          await tapButton('#vn:not([hidden])[data-onb-step] .vn-box.more');
+          // the reminder offer first ("later" keeps the probe free of a permission dialog), then "next"
+          if (!await tapButton('#vn-reminder:not([hidden]) #vn-reminder-later'))
+            await tapButton('#vn:not([hidden])[data-onb-step] .vn-box.more');
         }
       } else if (ui.modal) {
         const selector = {ret:'#ret-ok',bestpop:'#bp-no',cf:'#cf-ok',chres:'#chres-ok',appd:'#appd-x',
