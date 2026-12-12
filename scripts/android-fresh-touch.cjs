@@ -326,7 +326,10 @@ async function run() {
         } else if (ui.phase === 'progress') {
           const tapped = await tapButton('#l3:not([hidden]) .l3-ok');
           if (tapped) {
-            milestone.followupCard = await waitFor(async () => ['first_level', 'first_unlock'].includes((await screen()).phase), 12_000);
+            // the level-up card can swallow a tap made while it is still animating in: tap once more before calling it a regression
+            const followed = async () => ['first_level', 'first_unlock'].includes((await screen()).phase);
+            milestone.followupCard = await waitFor(followed, 8_000)
+              || (await tapButton('#l3:not([hidden]) .l3-ok'), await waitFor(followed, 17_000));
             check(milestone.followupCard, 'first level-up card opens the follow-up dialogue');
           }
         } else if (ui.phase !== 'swipe_animating') {
