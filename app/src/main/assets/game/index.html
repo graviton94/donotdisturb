@@ -7346,7 +7346,7 @@ function renderQuickHelp() {
   } else if (detailKind === 'level') {
     // Trophy Road (Brawl Stars / Clash Royale): the next unlocks laid out by level, so the long goal is always in sight
     const road = lvRoad(st.level, 5), pct = Math.min(100, Math.round(((P && P.levelProgress) || 0) / 10)), gap = road.length ? road[0][0] - st.level : 0;
-    title = `<div class="be-top"><img src="img/ui/mascot/b09.webp" alt=""><div class="be-say"><b>${$t('miru_name')}</b>${gap ? $t('road_say', gap) : $t('look_level')}</div></div>`;
+    title = `<div class="be-top"><img src="img/ui/mascot/a02.webp" alt=""><div class="be-say"><b>${$t('miru_name')}</b>${gap ? $t('road_say', gap) : $t('look_level')}</div></div>`;
     body = ''; emptyCard = true;
     extra = `<div class="be-bat lv-bat"><div class="be-row"><span>Lv ${st.level}</span><b>${$t('road_to_next', st.level + 1, pct)}</b></div><div class="lv-bar"><i style="width:${pct}%"></i></div></div>`
       + (road.length ? `<div class="be-sec">${$t('road_title')}</div><div class="be-list lv-road">${road.flatMap(([lv, items], i) => items.map(x => [lv, x, i])).slice(0, 6).map(([lv, x, i]) => `<div class="lr-n${i === 0 ? ' next' : ''}"><b>Lv ${lv}</b><span class="lr-it"><i>${x.icon}</i><em>${x.name}</em></span><small>${$t('road_gap', lv - st.level)}</small></div>`).join('')}</div>` : '');
