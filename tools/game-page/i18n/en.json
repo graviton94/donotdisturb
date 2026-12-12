@@ -1681,5 +1681,8 @@
  "miru_reset_done": "Backup done! Let's run faster this time!|Files saved—off we go again!",
  "miru_sync_done": "All uploaded! Let's start light!|Safe up in the cloud!",
  "miru_up_all": "Your deck got way stronger!|All leveled up in one go!",
- "streak_n": "{0} bursts in a row!"
+ "streak_n": "{0} bursts in a row!",
+ "up_next_unlock": "Next unlock · Lv {0} {1}",
+ "up_next_gap": "Opens in {0} more levels",
+ "up_next_soon": "Opens next level · {0}%"
 }

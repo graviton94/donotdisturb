@@ -997,6 +997,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-energy.energy-low{color:var(--m-error,#c53a36);border-color:currentColor}
 #stage-speed{top:calc(var(--inset-top,0px) + 5px);left:19%;background:var(--m-primary-c);color:var(--m-on-primary-c)}
 #stage-goal{top:var(--goal-top,var(--hud2));left:50%;right:auto;transform:translateX(-50%);max-width:72%;display:block;height:var(--goal-h,28px);min-height:0;line-height:var(--goal-h,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-next{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,var(--m-primary-c),var(--m-s-low));border:1px solid var(--g-line)}.up-next>i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--m-primary);color:var(--m-on-primary)}.up-next>div{flex:1;min-width:0}.up-next b{display:block;font:800 14px/1.25 var(--font)}.up-next small{display:block;font:600 12px/1.3 var(--font);opacity:.75;margin-top:2px}.up-next .prog{display:block;height:6px;border-radius:3px;background:#0001;margin-top:6px;overflow:hidden}.up-next .prog i{display:block;height:100%;border-radius:3px;background:var(--m-primary)}
 #stage-goal.tick{animation:goaltick .5s cubic-bezier(.3,1.6,.5,1)}#stage-goal.tick::before{filter:brightness(1.25) saturate(1.3)}@keyframes goaltick{0%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1)}}@media (prefers-reduced-motion:reduce){#stage-goal.tick{animation:none}}
 #stage-goal.ready{background:var(--m-primary-c);color:var(--m-on-primary-c);border-color:currentColor}
 #stage-footer{bottom:40px;bottom:calc(40px + var(--sb));left:12px;display:inline-flex;align-items:center;gap:6px;padding:0 16px;min-height:40px;touch-action:none;background:var(--m-primary);color:var(--m-on-primary);font:800 14px/1 var(--font)}
@@ -5291,6 +5292,7 @@ function renderSheet() {
     b.innerHTML = `<div class="seg segm">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button class="${upMode === k ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('')}</div>
       <button class="btn big skin claim ${P.upgradeAll.canBuy ? 'fx-shine fx-glow' : ''}" data-act="upgradeN" data-id="" data-n="all" ${why(P.upgradeAll.canBuy, $t('why_need_p_any'))}>${$t('upgrade_all_lowest_first')}</button>
       ${P.upgradeAll.canBuy ? '' : `<div class="upgrade-shortfall" data-upgrade-shortfall>${$t('upgrade_all_shortfall', P$(P.upgradeAll.shortfallP, P.upgradeAll.shortfallPShort))}</div>`}`
+      + upNextHTML(st)
       + mine.map(a => {
         const prev = [0, 10, 25, 50, 100, 200, 300, 400, 500].filter(m => m <= a.level).pop() || 0, next = a.nextMilestone || a.level + 1;
         const stage = P.growth?.active ? a.nextUpgrade : null;
@@ -7985,6 +7987,12 @@ function lvIcon(u) {
   return svg(ICONP[u.kind === 'card' ? 'deck' : u.kind === 'assist' ? 'board' : k] || ICONP.up);
 }
 // a level that opens nothing still gets its moment: a gold banner under the HUD with what the next level brings; never blocks the board
+// the next thing a level opens, at the top of the upgrade sheet (Egg, Inc. / Melvor: the next unlock is always in sight)
+function upNextHTML(st) {
+  const nx = lvNext(st.level); if (!nx) return '';
+  const pct = Math.min(100, Math.round(((P && P.levelProgress) || 0) / 10)), gap = nx[0] - st.level;
+  return `<div class="up-next" data-up-next><i>${ic('lock', 'width:18px;height:18px')}</i><div><b>${$t('up_next_unlock', nx[0], nx[1])}</b><small>${gap > 1 ? $t('up_next_gap', gap) : $t('up_next_soon', pct)}</small>${gap > 1 ? "" : `<span class="prog"><i style="width:${pct}%"></i></span>`}</div></div>`;
+}
 function lvNext(lv) {
   const p = GP || P; if (!p) return null;
   const c = [...p.apps.filter(a => !a.owned && a.unlockLevel > lv && a.minResets <= (p.resets || 0)).map(a => [a.unlockLevel, a.name]),
