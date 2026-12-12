@@ -93,7 +93,9 @@ async function run() {
         phase: onb?.step || 'loading', locked: !!onb?.locked,
         dialogue: get('#vn:not([hidden]) .vn-tx')?.innerText || '',
         guidedRow: onb?.rowId ? get('#vn.onb-swipe .vn-hole:not([hidden])')?.getBoundingClientRect().toJSON() : null,
-        next: get('#next-cta:not([hidden]):not(:disabled)')?.innerText || '',
+        // the next action is offered by Miru: her bubble button or her line (the old #next-cta only shows in the guide's preview)
+        next: get('#next-cta:not([hidden]):not(:disabled)')?.innerText || get('#miru-act:not([hidden])')?.innerText
+          || (onb?.step === 'done' ? get('#miru .ax span')?.innerText : '') || '',
         sheet: !!get('#sheet.open'), sheetTitle: get('#sheet.open #sheet-t')?.innerText || '',
         sheetKind: get('#sheet.open')?.dataset.kind || '',
         shade: !!get('#shade.open'),
