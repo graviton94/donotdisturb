@@ -48,7 +48,7 @@ async function run() {
       }
       if (touchEvents.length > 30) touchEvents.shift();
     });
-    await page.locator('#acquisition').waitFor({ state: 'attached' });
+    await page.locator('#acquisition').waitFor({ state: 'attached', timeout: 60_000 });
     await page.evaluate(() => {
       // An ADB call can finish after the card's 780ms animation. Measure the DOM lifetime in the page.
       const acquisition = document.getElementById('acquisition');
@@ -305,6 +305,7 @@ async function run() {
       if (t < 600 && Math.floor(t / 15) > frames) { frames = Math.floor(t / 15); snap(String(frames * 15).padStart(3, '0')); }
       if (ui.phase !== lastPhase || t - lastStep >= 30) {
         log({ action: 'progress', phase: ui.phase, dialogue: ui.dialogue, next: ui.next, level: now.level, swipes: now.swipes, wallet: String(now.wallet), energy: now.energy });
+        console.log('::notice::Fresh touch progress ' + JSON.stringify({ t: Math.round(t), phase: ui.phase, locked: ui.locked, modal: ui.modal, sheet: ui.sheet, dialogue: String(ui.dialogue || '').slice(0, 40), level: now.level, swipes: now.swipes, more: !!(await button('#vn:not([hidden])[data-onb-step] .vn-box.more')) }));
         lastPhase = ui.phase; lastStep = t;
       }
       if (ui.phase === 'done') milestone.guide = true;
