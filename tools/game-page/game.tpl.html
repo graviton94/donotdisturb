@@ -997,6 +997,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-energy.energy-low{color:var(--m-error,#c53a36);border-color:currentColor}
 #stage-speed{top:calc(var(--inset-top,0px) + 5px);left:19%;background:var(--m-primary-c);color:var(--m-on-primary-c)}
 #stage-goal{top:var(--goal-top,var(--hud2));left:50%;right:auto;transform:translateX(-50%);max-width:72%;display:block;height:var(--goal-h,28px);min-height:0;line-height:var(--goal-h,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run-sum{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--m-s-low);box-shadow:inset 0 0 0 1px var(--g-line);text-align:left}.run-sum.armed{box-shadow:inset 0 0 0 2px #FFB000,0 0 0 4px #FFB00033}.rs-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.rs-hd b{font:800 14px var(--font);color:var(--m-on-surface)}.rs-hd span{font:600 12.5px var(--font);color:var(--m-on-sv)}.rs-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rs-c{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:8px 10px;border:2px solid #2A1E14;border-radius:14px;background:#FFFDF8;color:#2A1E14;box-shadow:0 3px 0 #2A1E14}.rs-c img{grid-row:1/3;width:34px;height:34px;object-fit:contain}.rs-c span{font:700 11.5px/1.2 var(--font);color:#8F84A3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-c b{font:800 17px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-c b small{margin-left:2px;font:700 11px var(--font);color:#8F84A3}.rs-ft{margin-top:10px;font:600 12px/1.4 var(--font);color:var(--m-on-sv)}
 .lv-bar{height:12px;margin-top:8px;border-radius:6px;background:#8A84A033;box-shadow:inset 0 0 0 1.5px #8A84A055;overflow:hidden}.lv-bar i{display:block;height:100%;min-width:6px;border-radius:6px;background:linear-gradient(#7FA2FF,#3A6BFF)}.lv-road .lr-n{display:flex;align-items:center;gap:8px;height:46px;padding:0 12px 0 8px;border:2px solid #2A1E14;border-radius:14px;background:#FFFDF8;color:#2A1E14;box-shadow:0 3px 0 #2A1E14;text-align:left}.lv-road .lr-n>b{flex:none;min-width:46px;padding:4px 0;border-radius:9px;background:#EDE8F5;color:#5A5070;font:800 12px/1 var(--font);text-align:center}.lv-road .lr-n.next{background:#FFF3C4}.lv-road .lr-n.next>b{background:#3A6BFF;color:#fff}.lr-it{flex:1;display:flex;align-items:center;gap:4px;min-width:0}.lr-it i{flex:none;width:26px;height:26px;border-radius:7px;overflow:hidden;display:grid;place-items:center}.lr-it i svg,.lr-it i img{width:100%;height:100%}.lr-it em{margin-left:2px;font:800 13.5px/1.2 var(--font);font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.lv-road .lr-n small{flex:none;font:700 11.5px/1 var(--font);color:#8F84A3}.lv-road .lr-n.next small{color:#C47A00}
 .up-next{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,var(--m-primary-c),var(--m-s-low));border:1px solid var(--g-line)}.up-next>i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--m-primary);color:var(--m-on-primary)}.up-next>div{flex:1;min-width:0}.up-next b{display:block;font:800 14px/1.25 var(--font)}.up-next small{display:block;font:600 12px/1.3 var(--font);opacity:.75;margin-top:2px}.up-next .prog{display:block;height:6px;border-radius:3px;background:#0001;margin-top:6px;overflow:hidden}.up-next .prog i{display:block;height:100%;border-radius:3px;background:var(--m-primary)}
 #stage-goal.tick{animation:goaltick .5s cubic-bezier(.3,1.6,.5,1)}#stage-goal.tick::before{filter:brightness(1.25) saturate(1.3)}@keyframes goaltick{0%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1)}}@media (prefers-reduced-motion:reduce){#stage-goal.tick{animation:none}}
@@ -4244,6 +4245,17 @@ async function openShade() {
     await loadPanel(); renderShade(); shadeEl.scrollTop = 0; shadeSettle(true); dockHint('menu');
   } catch (error) { toast($t('not_right_now'), 'err'); }
 }
+// run summary before a factory reset (Balatro's end-of-run card): what this run achieved, all of it starts over after the reset
+function runSummaryHTML(st) {
+  const ms = (P.prestige && P.prestige.resetActiveMs) || (st.telemetry && st.telemetry.runActiveMs) || 0;
+  const cell = (img, label, v) => `<div class="rs-c"><img src="img/ui/asset/${img}.webp" alt=""><span>${label}</span><b>${v}</b></div>`;
+  return `<div class="run-sum ${armReset ? 'armed' : ''}"><div class="rs-hd"><b>${$t('run_title')}</b>${ms > 0 ? `<span>${$t('run_time', durHM(ms))}</span>` : ''}</div><div class="rs-g">`
+    + cell('asset-best-hit', $t('best_hit'), shortOf(st.bestSwipe, st.bestSwipeShort) + '<small>P</small>')
+    + cell('asset-best-chain', $t('best_chain'), `${P.bestChain || 0}<small>${$t('rows')}</small>`)
+    + cell('asset-level', $t('run_level'), 'Lv ' + st.level)
+    + cell('asset-apps', $t('run_apps'), $t('run_apps_n', (P.apps || []).filter(a => a.owned).length))
+    + `</div><div class="rs-ft">${$t('run_foot', st.swipes || 0)}</div></div>`;
+}
 function recBoard(st) {
   const best = shortOf(st.bestSwipe, st.bestSwipeShort), nb = !!(plate && plate.newBest);
   return `<div class="rec-board"><div class="hd">${$t('my_best', '<img class="rb-ic" src="img/ui/asset/asset-best-hit.webp" alt="">')}<span class="sp">${$t('kept_through_resets')}</span></div>
@@ -5352,7 +5364,7 @@ function renderSheet() {
     const files = st.backupFilesNowExact || st.backupFilesNow;
     const syncNeed = P.syncMinResets ?? 3, syncHave = P.resets || 0, syncLocked = syncHave < syncNeed;   // layer 2 opens only after N factory resets since the last sync (core enforces: syncMinResets)
     b.innerHTML = (sheetKind === 'reset' ? `<div class="layer l1"><span>1</span>${$t('layer_1')}</div><div class="hero">${$t('backup_files_you_ll_get')}<b>+${shortOf(files, st.backupFilesNowExactShort)}</b><span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span></div>
-      ${keepLose('reset')}
+      ${runSummaryHTML(st)}${keepLose('reset')}
       <button class="btn big skin claim" data-act="reset" ${why(P.canReset && L(files) > -Infinity, $t('why_no_files'))}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button>` : '')
       + (sheetKind === 'reset' ? `<div class="sync-wrap ${syncLocked ? 'locked' : ''}"><div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="h3">${$t('cloud_sync_second_prestige')}</div>
       <div class="hero">${$t('you_get_gb')}<b>+${shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b><span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div>

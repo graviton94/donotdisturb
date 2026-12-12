@@ -1688,5 +1688,11 @@
  "road_to_next": "{1}% to Lv {0}",
  "road_say": "Just {0} more levels to something new!",
  "road_title": "Coming up",
+ "run_title": "This run",
+ "run_time": "Played {0}",
+ "run_level": "Level reached",
+ "run_apps": "Apps owned",
+ "run_apps_n": "{0}",
+ "run_foot": "{0} swipes · these start over after a reset",
  "road_gap": "in {0} lv"
 }
