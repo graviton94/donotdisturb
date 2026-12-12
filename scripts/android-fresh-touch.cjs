@@ -190,7 +190,8 @@ async function run() {
     snap('title');
     logTitleTouch(startButton);
     const startBySwipe = ({ px, py }) => swipe(Math.max(1, px - 78), py, Math.min(viewport.width - 1, px + 82), py);
-    const greetReady = () => page.waitForFunction(() => window.__onb?.().step === 'greet', null, { timeout: 4500 });
+    // the guide may already have moved past its first line (greet -> world) by the time this looks; before the start it reads 'done'
+    const greetReady = () => page.waitForFunction(() => document.getElementById('boot')?.hidden && !['done', undefined].includes(window.__onb?.().step), null, { timeout: 4500 });
     startBySwipe(startButton);
     try { await greetReady(); }
     catch (error) {

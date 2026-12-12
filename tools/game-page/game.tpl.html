@@ -1373,8 +1373,14 @@ button.it .t{text-align:center}
 for (const P of [Element.prototype, Document.prototype, DocumentFragment.prototype]) if (!P.replaceChildren) P.replaceChildren = function (...nodes) { while (this.lastChild) this.removeChild(this.lastChild); if (nodes.length) this.append(...nodes); };
 (function () {
   const raw = Element.prototype.animate; if (!raw) return;
+  // getAnimations arrived in Chrome 84: without it, answer from the animations this page started itself
+  const live = Element.prototype.getAnimations ? null : new Set();
+  if (live) Element.prototype.getAnimations = function (o) {
+    const out = []; for (const a of live) { const el = a.__el; if (el === this || (o && o.subtree && this.contains(el))) out.push(a); } return out;
+  };
+  const track = (el, a) => { if (live && a) { a.__el = el; live.add(a); const drop = () => live.delete(a); a.addEventListener('finish', drop); a.addEventListener('cancel', drop); } return a; };
   Element.prototype.animate = function (frames, opts) {
-    try { return raw.call(this, frames, opts); }
+    try { return track(this, raw.call(this, frames, opts)); }
     catch (e) {
       if (!e || e.name !== 'NotSupportedError' || !Array.isArray(frames) || !frames.length) throw e;
       const cs = getComputedStyle(this), skip = { offset: 1, easing: 1, composite: 1 }, props = new Set();
@@ -1385,7 +1391,7 @@ for (const P of [Element.prototype, Document.prototype, DocumentFragment.prototy
       if (out[0].offset == null || out[0].offset === 0) out[0] = Object.assign({}, now, out[0]); else out.unshift(Object.assign({ offset: 0 }, now));
       const last = out[out.length - 1];
       if (last.offset == null || last.offset === 1) out[out.length - 1] = Object.assign({}, now, last); else out.push(Object.assign({ offset: 1 }, now));
-      return raw.call(this, out, opts);
+      return track(this, raw.call(this, out, opts));
     }
   };
 })();
