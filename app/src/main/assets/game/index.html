@@ -999,6 +999,8 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-goal{top:var(--goal-top,var(--hud2));left:50%;right:auto;transform:translateX(-50%);max-width:72%;display:block;height:var(--goal-h,28px);min-height:0;line-height:var(--goal-h,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .run-sum{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--m-s-low);box-shadow:inset 0 0 0 1px var(--g-line);text-align:left}.run-sum.armed{box-shadow:inset 0 0 0 2px #FFB000,0 0 0 4px #FFB00033}.rs-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.rs-hd b{font:800 14px var(--font);color:var(--m-on-surface)}.rs-hd span{font:600 12.5px var(--font);color:var(--m-on-sv)}.rs-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rs-c{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--g-line);border-radius:14px;background:var(--g-card,var(--m-s-high));color:var(--m-on-surface)}.rs-c img{grid-row:1/3;width:34px;height:34px;object-fit:contain}.rs-c span{font:700 11.5px/1.2 var(--font);color:var(--m-on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-c b{font:800 17px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-c b small{margin-left:2px;font:700 11px var(--font);color:var(--m-on-sv)}.rs-ft{margin-top:10px;font:600 12px/1.4 var(--font);color:var(--m-on-sv)}
 #stage-streak{position:fixed;z-index:var(--z-board-ui);top:var(--goal-top,var(--hud2));right:10px;height:var(--goal-h,28px);display:flex;align-items:center;gap:3px;padding:0 9px 0 6px;border:2px solid #2A1E14;border-radius:999px;background:linear-gradient(#FFE3A3,#FFB547);color:#2A1E14;box-shadow:0 2px 0 #2A1E14;font:900 13px/1 var(--font);font-variant-numeric:tabular-nums;pointer-events:none;box-sizing:border-box}#stage-streak[hidden]{display:none}#stage-streak svg{width:18px;height:18px;fill:#FF6A1F;stroke:#2A1E14;stroke-width:1.6;stroke-linejoin:round}#stage-streak svg .in{fill:#FFE15A;stroke:none}#stage-streak.t2{background:linear-gradient(#FFB4A0,#FF5E3A);color:#fff}#stage-streak.t2 svg{fill:#FFD23F}#stage-streak.t3{background:linear-gradient(#D7B8FF,#8B5CF6);color:#fff}#stage-streak.t3 svg{fill:#FF8A3D}#stage-streak.t2 b,#stage-streak.t3 b{text-shadow:0 1px 0 #2A1E14}#stage-streak.pop{animation:streakpop .45s cubic-bezier(.3,1.7,.5,1)}#stage-streak.out{animation:streakout .5s ease-in forwards}@keyframes streakpop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}@keyframes streakout{0%{transform:translateX(0);opacity:1}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px);opacity:.8}100%{transform:translateY(-8px);opacity:0}}body.streak-on #stage-goal{max-width:58%}#stage-goal{display:inline-flex;align-items:center;gap:6px;padding:0 3px 0 3px;min-width:0}#stage-goal .gi{flex:none;width:calc(var(--goal-h,28px) - 6px);height:calc(var(--goal-h,28px) - 6px);border-radius:7px;overflow:hidden;display:grid;place-items:center}#stage-goal .gi img,#stage-goal .gi svg{width:100%;height:100%}#stage-goal .gi.lock{filter:grayscale(1);opacity:.6}#stage-goal .gn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 12.5px/1 var(--font)}#stage-goal .gp{flex:none;height:calc(var(--goal-h,28px) - 8px);display:inline-flex;align-items:center;padding:0 8px;border-radius:999px;background:#00000012;font:800 11.5px/1 var(--font);font-variant-numeric:tabular-nums}#stage-goal.ready .gp{background:#34C759;color:#fff;box-shadow:inset 0 1px 0 #FFFFFF66}body.chal-on #stage-streak{display:none!important}
+/* mascot J placements (12-12) */
+.ch2 .top img.ch2-miru{height:88px;animation:none;filter:none}.ch2h img.ch2h-miru{width:44px;height:44px;margin:-12px 0 -10px;object-fit:contain}#sheet .book-hero img.bk-miru{width:64px;height:64px;flex:none;margin:-6px 0}.hh-miru{display:block;width:120px;height:120px;margin:4px auto 0}
 /* role rule (docs/design/ui-style-roles.md): pop-ups get the cartoon outline, sheets and board chips stay soft */
 .hud-help-card .hh-bar{height:12px;margin:8px 2px 10px;border:2px solid #2A1E14;border-radius:8px;background:#ECE7F3;box-sizing:content-box}.hud-help-card .hh-bar i{border-radius:6px}.hud-help-card .mbtn{border:2px solid #2A1E14;box-shadow:0 3px 0 #2A1E14}.hud-help-card .mbtn:active:not([disabled]){transform:translateY(2px);box-shadow:0 1px 0 #2A1E14}.hud-help-card .mbtn.green{background:linear-gradient(180deg,#3BD174,#16944A)}.hud-help-card .mbtn.tonal{background:#FFFDF8;color:#2A1E14}.aq-card .mbtn{border:2px solid #2A1E14;box-shadow:0 3px 0 #2A1E14}.aq-card .mbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #2A1E14}.aq-card .mbtn.green{background:linear-gradient(180deg,#3BD174,#16944A)}.aq-card .mbtn.gold{box-shadow:0 3px 0 #2A1E14,0 6px 18px rgba(255,170,0,.38)}.hud-help-card .mbtn[disabled]{background:#ECE7F3;color:#8F84A3;border-color:#B8B0C8;box-shadow:0 3px 0 #B8B0C8}
 .lv-bar{height:12px;margin-top:8px;border:2px solid #2A1E14;border-radius:8px;background:#ECE7F3;overflow:hidden}.lv-bar i{display:block;height:100%;min-width:6px;border-radius:6px;background:linear-gradient(#7FA2FF,#3A6BFF)}.lv-road .lr-n{display:flex;align-items:center;gap:8px;height:46px;padding:0 12px 0 8px;border:2px solid #2A1E14;border-radius:14px;background:#FFFDF8;color:#2A1E14;box-shadow:0 3px 0 #2A1E14;text-align:left}.lv-road .lr-n>b{flex:none;min-width:46px;padding:4px 0;border-radius:9px;background:#EDE8F5;color:#5A5070;font:800 12px/1 var(--font);text-align:center}.lv-road .lr-n.next{background:#FFF3C4}.lv-road .lr-n.next>b{background:#3A6BFF;color:#fff}.lr-it{flex:1;display:flex;align-items:center;gap:4px;min-width:0}.lr-it i{flex:none;width:26px;height:26px;border-radius:7px;overflow:hidden;display:grid;place-items:center}.lr-it i svg,.lr-it i img{width:100%;height:100%}.lr-it em{margin-left:2px;font:800 13.5px/1.2 var(--font);font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.lv-road .lr-n small{flex:none;font:700 11.5px/1 var(--font);color:#8F84A3}.lv-road .lr-n.next small{color:#C47A00}
@@ -3336,7 +3338,7 @@ function payoff(onPaid) {
       plate.phase = 'idle'; busy = false;
       if (S) animateWalletTo(L(S.wallet));
       if (!onPaid?.() && plate.record && !chal && !onbActive() && vnIdle() && !miruPg) {
-        miruSay('b09', 'best', { gap: 4000 });
+        miruSay('j02', 'best', { gap: 4000 });
       }
     } });
     // a stream of small coins follows the total into the wallet, more for longer chains: each lands with a tick, a click and a nudge
@@ -4416,7 +4418,7 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
 
 let sheetFromShade = false;   // X goes back where the sheet came from: the shade, or straight to the board (dock, next-action, tiles)
 // first use of a dock button: Miru says what the sheet is for, once per install (small card over the bottom edge)
-const DOCK_HINT = { shop: 'g09', up: 'g04', deck: 'g07', inbox: 'd01', menu: 'g10' };
+const DOCK_HINT = { shop: 'g09', up: 'g04', deck: 'g07', inbox: 'd01', menu: 'j08' };
 let dockHintOn = null;   // { kind, pg }: the first-opening line of a dock sheet belongs to that sheet only
 function endDockHint(kind) {   // the sheet closed or another one came up: the line goes with it, not onto the next screen
   if (dockHintOn && dockHintOn.kind !== kind && miruPg && miruPg === dockHintOn.pg) miruRest();
@@ -5166,7 +5168,7 @@ function renderBook(b) {
   const miles = bk.milestones.map(z => { const can = !z.claimed && have >= z.at;
     return `<div class="bm-i ${z.claimed ? 'done' : can ? 'can' : ''}"><b>${$t('book_n_apps', z.at)}</b><div class="rw">${rw(z.reward)}</div>${z.claimed ? `<span class="ok">${IC.check}${$t('book_claimed')}</span>`
       : can ? `<button class="mbtn green shine pulse" data-act="claimBook" data-at="${z.at}">${$t('book_claim_reward')}</button>` : `<span class="left">${have}/${z.at}</span>`}</div>`; }).join('');
-  b.innerHTML = `<div class="book-hero"><b>${have}<small style="font-size:15px;opacity:.6"> / ${total}</small></b><div class="bk"><div class="note">${$t('book_collected', bpct)}</div><div class="prog"><i style="width:${bpct}%"></i></div></div></div>`
+  b.innerHTML = `<div class="book-hero"><img class="bk-miru" src="img/ui/mascot/j05.webp" alt=""><b>${have}<small style="font-size:15px;opacity:.6"> / ${total}</small></b><div class="bk"><div class="note">${$t('book_collected', bpct)}</div><div class="prog"><i style="width:${bpct}%"></i></div></div></div>`
     + (miles ? `<div class="h3">${$t('book_rewards')}</div><div class="bm-row">${miles}</div>` : '')
     + tiers.map(t => { const list = apps.filter(a => a.tier === t); const n = list.filter(a => a.owned).length;
       return `<div class="h3">${$t('tier_2', t)} <span class="note">${n}/${list.length}</span></div><div class="book-g">${list.map(a => {
@@ -6892,7 +6894,7 @@ function showReturnCard(o, awayMs, counted) {
     ${receivedP && !b.ultraActive && retN >= 3 ? `<div class="up fit1">${$t('ultra_return_bonus')}</div>` : ''}</div>`;
   el.classList.add('on'); fitLines(el);
   if (miruHint) $('ret').querySelector('.card')?.insertAdjacentHTML('beforeend', miruHint);
-  setTimeout(() => miruSay('i08', away >= 72 * 3600000 ? 'mem_long_away' : 'return', { force: true, ms: 3200 }), 500);
+  setTimeout(() => miruSay(away >= 72 * 3600000 ? 'i08' : 'j07', away >= 72 * 3600000 ? 'mem_long_away' : 'return', { force: true, ms: 3200 }), 500);
   // the total is a shining sticker number (2026-12-11 final) that rolls up; the main button carries the light sweep
   const to = L(o.paid), v = $('ret-v'), vw = v.clientWidth || 280, stk = ceSticker(v, '+0 P', { shine: 1, glint: 1, x: vw / 2, y: 33, size: 46, pal: CE.SK.gold.pal, ink: CE.SK.gold.ink, w: vw, h: 66 });
   CE.skip = !!reduce; if (receivedP) { if (counted) { stk.txt = '+' + shortOf(o.paid, o.paidShort) + ' P'; stk.t0 = performance.now() - 600; } else ceCount(stk, to, 1100, '+', shortOf(o.paid, o.paidShort), ' P'); }
@@ -6964,13 +6966,13 @@ function renderChal(b) {
   const m = P.meta, ranked = rankedMode(m), rule = m.todayChallengeRule;
   const cap = ranked ? 2 : m.keyCap, left = ranked ? m.l1Keys : m.keys;
   const keys = Array.from({ length: cap }, (_, i) => `<span class="key ${i < left ? 'on' : ''}">${KEY}</span>`).join('');
-  b.innerHTML = `<div class="ch2"><div class="top"><img src="img/ui/clock.webp" alt=""><div><h3 class="fit1">${$t('60s_time_attack')}</h3><div class="sub">${$t('chal_same_board')}</div>
+  b.innerHTML = `<div class="ch2"><div class="top"><img class="ch2-miru" src="img/ui/mascot/j03.webp" alt=""><div><h3 class="fit1">${$t('60s_time_attack')}</h3><div class="sub">${$t('chal_same_board')}</div>
       ${ranked ? `<div class="g19-rules"><span class="mtag">${RANK_RULE[rule.id]}</span><span class="mtag">${$t('g19_swipe_limit', rule.swipes)}</span></div>` : ''}</div></div>
       <div class="dk">${m.deck.map(a => `<span>${ico(a.id, 0)}<em>${a.name}</em></span>`).join('')}</div>
       <div class="st"><div><h4>${ranked ? $t('g19_day_best') : $t('my_best_2')}</h4><b class="best">${ranked ? $t('g19_points', m.l1Best) : m.bestShort + ' P'}</b></div><div><h4>${$t('keys_left_today')}</h4><div class="keys">${keys}</div>${ranked ? '' : `<span class="note fit1">${m.keyCap === 3 ? $t('keys_lv52') : $t('from_lv52_3_a_day')}</span>`}</div></div></div>
     <button class="mbtn gold big shine cta" id="chal-go" ${left ? '' : 'disabled'}>${left ? $t('start_1_keys') : $t('keys_tomorrow')}</button>
     <div class="ch2r"><div><img src="img/ui/gift.webp" alt=""><span>${$t('chal_done')}<b>${PIECE} ×1</b></span></div>${ranked ? `<div><img src="img/ui/crown.webp" alt=""><span>${$t('g19_weekly_top')}</span></div>` : `<div><img src="img/ui/rosette.webp" alt=""><span>${$t('chal_new_best')}<b>${PIECE} ×2</b></span></div>`}</div>
-    <div id="rank-last" class="rank"></div><div class="ch2h"><img src="img/ui/crown.webp" alt="">${$t('rank_week')}<span class="note">${$t('rank_resets')}</span></div><div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
+    <div id="rank-last" class="rank"></div><div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt="">${$t('rank_week')}<span class="note">${$t('rank_resets')}</span></div><div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
   $('chal-go').onclick = startChallenge;
   loadRank(ranked);
 }
@@ -7339,7 +7341,7 @@ function renderQuickHelp() {
       const pct = goalPercent();
       extra = `<div class="hh-bar"><i style="width:${Math.min(100, pct)}%"></i></div><div class="hh-nums"><b>${P$(st.wallet, st.walletShort)}</b><span>/ ${P$(GOAL.price, GOAL.priceShort)} · ${pct}%</span></div>`;
       body = goalReady() ? $t('goal_ready_body', GOAL.name) : $t('goal_save_body');
-    } else body = GOAL ? $t('goal_level', GOAL.name, GOAL.lv) : $t('look_wallet');
+    } else { body = GOAL ? $t('goal_level', GOAL.name, GOAL.lv) : $t('look_wallet'); if (GOAL) extra = `<img class="hh-miru" src="img/ui/mascot/j06.webp" alt="">`; }
     action = goalReady() ? $t('goal_buy_go', GOAL.name) : $t('app_store'); ready = true;
   } else if (detailKind === 'wallet') {
     title = P$(st.wallet, st.walletShort); body = $t('look_wallet');
@@ -8371,7 +8373,7 @@ $('vn').querySelector('.vn-box').addEventListener('keydown', e => {
   e.currentTarget.click();
 });
 if (vnQ.length) vnPump = setInterval(vnTry, 700);
-window.__api = api; window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
+window.__api = api; window.__sheet = k => openSheet(k); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
 // S5 resting spot: between lines Miru sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
 // A red dot means she holds a tip (the next best action); a tap hears it, else one idle line. Hidden while she talks.
 function mrestTick() {
