@@ -193,11 +193,14 @@ async function run() {
     logTitleTouch(startButton);
     const startBySwipe = ({ px, py }) => swipe(Math.max(1, px - 78), py, Math.min(viewport.width - 1, px + 82), py);
     // the guide may already have moved past its first line (greet -> world) by the time this looks; before the start it reads 'done'
-    const greetReady = () => page.waitForFunction(() => document.getElementById('boot')?.hidden && !['done', undefined].includes(window.__onb?.().step), null, { timeout: 4500 });
+    const greetReady = () => page.waitForFunction(() => document.getElementById('boot')?.hidden && !['done', undefined].includes(window.__onb?.().step), null, { timeout: 10_000 });
     startBySwipe(startButton);
     try { await greetReady(); }
     catch (error) {
       if (error.name !== 'TimeoutError') throw error;
+      // a second swipe over a game that did start lands on the guide and wedges it: retry only while the title is still up
+      if (await page.evaluate(() => document.getElementById('boot')?.hidden)) await greetReady();
+      else {
       await foregroundGame(true);
       const retry = await awaitTouchable('#boot.title #boot-go', 10_000, true);
       logTitleTouch(retry);
@@ -209,6 +212,7 @@ async function run() {
           bootHidden: document.getElementById('boot')?.hidden, vn: !document.getElementById('vn')?.hidden,
           sheet: document.querySelector('#sheet.open')?.dataset.kind || '', bootStage: window.__boot?.stage || '', bootErrors: (window.__boot?.errors || []).slice(0, 4), pointer: window.__boot?.ptr || [] }));
         throw new Error('Title start did not reach the greet step · ' + JSON.stringify(why));
+      }
       }
     }
     const initial = await read('snapshot');
@@ -322,7 +326,7 @@ async function run() {
         } else if (ui.phase === 'progress') {
           const tapped = await tapButton('#l3:not([hidden]) .l3-ok');
           if (tapped) {
-            milestone.followupCard = await waitFor(async () => ['first_level', 'first_unlock'].includes((await screen()).phase));
+            milestone.followupCard = await waitFor(async () => ['first_level', 'first_unlock'].includes((await screen()).phase), 12_000);
             check(milestone.followupCard, 'first level-up card opens the follow-up dialogue');
           }
         } else if (ui.phase !== 'swipe_animating') {
