@@ -1,5 +1,9 @@
 # 화면 계약
 
+## 스팸 문자 직접 지급 · 기존 밀기 응답
+
+일반 판의 직접 밀기에서 기존 비트가 예를 들어 `{"t":"swiped","id":2,"kind":"Spam","earned":"25"}`로 온다. `earned`는 그 줄의 실제 지급 P를 담은 십진 문자열이며 밀기 총액에 이미 포함된다. 뒤의 `burst`는 앱 연쇄 몫이다. 화면에서 다시 더하지 않는다. 피버의 기존 지급 규칙은 유지한다. 새 요청·필드·저장 이관은 없다. 계산 기준은 `docs/balance/spam-text-actions.md` §4에 있다.
+
 ## 이름과 배포 호환 기준
 
 앱 이름은 기본 영어 **Do Not Disturb!**, 한국어 **방해 금지!**다. Android 설치 ID는 디버그 빌드까지 `io.github.graviton94.donotdisturb`를 사용한다. Kotlin 네임스페이스는 `com.graviton94.notificationcleaner`다. adb의 컴포넌트 이름은 `io.github.graviton94.donotdisturb/com.graviton94.notificationcleaner.MainActivity`이며, `scripts/android-smoke.py`가 같은 설치 ID를 `balance_smoke`, 프로세스 조회, `run-as` 저장 검증에 전달한다. [프로젝트 인수인계 `8aca804`](https://github.com/graviton94/donotdisturb/blob/8aca804/docs/HANDOFF.md) · [공개 사이트](https://graviton94.github.io/donotdisturb/)

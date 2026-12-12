@@ -187,6 +187,7 @@ fun serve(
     server.createContext("/") { ex ->
         val path = ex.requestURI.path.trimStart('/').ifEmpty { "index.html" }
         val f = File(root, path).canonicalFile
+        if (path == "favicon.ico" && !f.isFile) { ex.sendResponseHeaders(204, -1); ex.close(); return@createContext }
         if (!f.toPath().startsWith(assets) || !f.isFile) { ex.sendResponseHeaders(404, -1); ex.close(); return@createContext }
         val type = when (f.extension) { "html" -> "text/html; charset=utf-8"; "js" -> "text/javascript"; "json" -> "application/json"; "svg" -> "image/svg+xml"; "png" -> "image/png"; "ogg" -> "audio/ogg"; "css" -> "text/css"; "woff2" -> "font/woff2"; else -> "application/octet-stream" }
         ex.responseHeaders.add("Content-Type", type)

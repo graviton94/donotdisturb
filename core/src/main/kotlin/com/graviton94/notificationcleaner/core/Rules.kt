@@ -132,6 +132,7 @@ data class RuleSet(
     val activeSpeedIncomePermille: Int = 400,
     // Interruptions (base rules, not cards)
     val spamEverySwipes: Int = 11,
+    val spamDirectPermille: Int = 0,
     val spamCopyAfterSwipes: Int = 3,
     /** Spam stops copying itself at this many spam rows on the board. */
     val spamMax: Int = 3,
@@ -705,7 +706,7 @@ data class RuleSet(
         internal const val EXTRA_EVENT_SLOT_LEVEL = 6
 
         /** Main game's verified growth rules. Bare RuleSet() retains the v2 comparison. */
-        fun live() = RuleSet(progressionV3 = true, v3ShopPowerSyncRampPermille = 6_000,
+        fun live() = RuleSet(progressionV3 = true, spamDirectPermille = 250, v3ShopPowerSyncRampPermille = 6_000,
             v3GrowthUnlockLevel = 94, v3FinalTierCurvePermille = 750,
             v3AppCurve = true, v3ManualOverflowPermille = 3,
             v3GameApps = true, v3StartFundsLevelCap = 16, openingRewardStepMs = 50_000,

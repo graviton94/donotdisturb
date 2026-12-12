@@ -1261,6 +1261,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var pattern = state.pattern
         val regionAdd = mutableMapOf<Region, BigInteger>()
         val categoryAdd = mutableMapOf<Category, BigInteger>()
+        var spamCredit = ZERO
         var energyGain = 0
         var gameGaugeBp = 0
         var crashBoost = state.crashBoost
@@ -1304,6 +1305,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 beats += Beat.Swiped(removed, e)
             }
             RowKind.Spam -> {
+                if (!fever && !state.challengeBoard && rules.spamDirectPermille > 0) {
+                    // Price one notification as if its row had just been removed, before any falls.
+                    val visible = rows.filter { it.kind == RowKind.App }.mapNotNull { it.app }.distinct()
+                    val unit = visible.ifEmpty { state.active }.minOfOrNull { app ->
+                        val direct = ctx(direct = true, app = app).copy(pile = (pileOf(app) - 1).coerceAtLeast(0))
+                        manualP(state, earn(state, app, BigInteger.ONE, 0, direct))
+                    } ?: ZERO
+                    spamCredit = unit * BigInteger.valueOf(rules.spamDirectPermille.coerceAtMost(999).toLong()) / BigInteger.valueOf(1_000)
+                }
                 val p = if (fever && rules.progressionV3)
                     manualP(state, earn(state, bestApp(state), BigInteger.TWO, 0, ctx(direct = true))) else ZERO
                 earned += p
@@ -1713,6 +1723,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (capped.signum() > 0) { earned = room; beats += Beat.Capped(capped) }
         val copyEligible = if (!isolateMega || trackedMega.signum() == 0) earned else (directEarned - trackedMega).max(support).min(room)
 
+        // Settle last: never multiply, replay, or feed cleanup credit into passive income.
+        val ordinaryPaid = earned
+        if (spamCredit.signum() > 0 && removed != null) {
+            val paid = spamCredit.min(room - earned)
+            beats[0] = Beat.Swiped(removed, paid)
+            earned += paid
+        }
+
         // Progress: level follows this run's cumulative P.
         val runEarned = s.runEarned + earned
         val level = maxOf(s.level, rules.levelFor(runEarned, s.backup.lv(BackupItem.FastBoot)))
@@ -1892,11 +1910,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 next = next.withAccount { it.copy(firstBatteryDepletedAtMs = now) }
         }
         val recovery = if (RecoveryJobs.enabled(rules) && next.recoveryJob != null)
-            RecoveryJobs.settle(this, next, beats, fever, fullRateIncome.min(earned), room - earned - lateChainPaid - frontierChainPaid - prestigeCarryPaid) else null
+            RecoveryJobs.settle(this, next, beats, fever, fullRateIncome.min(ordinaryPaid), room - earned - lateChainPaid - frontierChainPaid - prestigeCarryPaid) else null
         val paid = recovery?.paid ?: ZERO
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
-            if (event?.rewardMilliMinutes == 0) earned - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
-            (earned - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid)
+            if (event?.rewardMilliMinutes == 0) ordinaryPaid - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
+            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */
