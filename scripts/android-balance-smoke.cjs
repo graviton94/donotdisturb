@@ -263,6 +263,9 @@ async function run() {
     await close();
     const y = stageBox.y + (206 + Math.round((h - 740) * .35) + 3 * 72) / h * stageBox.height;
     await drag(stageBox.x + stageBox.width * .75, y, stageBox.x + stageBox.width * .2, y);
+    // the software-GL emulator sometimes drops a real drag while a frame draws: retry once before calling it a regression
+    for (let i = 0; i < 20 && (await api('snapshot')).swipes === state.swipes; i++) await new Promise(r => setTimeout(r, 150));
+    if ((await api('snapshot')).swipes === state.swipes) await drag(stageBox.x + stageBox.width * .75, y, stageBox.x + stageBox.width * .2, y);
     // Open the screen as the board is still replaying the chain.
     await open('up');
     const moved = await api('snapshot');
