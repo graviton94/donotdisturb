@@ -1251,7 +1251,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .aq-deck{margin-top:4px;padding:8px 12px;border-radius:14px;background:var(--m-s-high,#0001);font:600 13px/1.4 var(--font);color:var(--m-on-sv)}.aq-deck.on{color:#1E8E3E;background:#34C75922}
 .aq-btns{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:10px}.aq-btns .mbtn{width:100%}
 .aq-conf{position:absolute;left:50%;top:34%;width:8px;height:12px;border-radius:2px;pointer-events:none}
-.aq-pro{position:absolute;right:4px;bottom:8px}.aq-cardi{transform:scale(2);margin:20px}.aq-big{font-size:46px;line-height:1}
+.aq-pro{position:absolute;right:4px;bottom:8px}img.cardi{width:44px;height:44px;border-radius:0;background:none;object-fit:contain}.aq-cardart{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 4px 6px #0003)}.lr-it i img.card-art{object-fit:contain}.aq-cardi{transform:scale(2);margin:20px}.aq-big{font-size:46px;line-height:1}
 @keyframes aqRays{to{transform:rotate(360deg)}}@keyframes aqDrop{0%{opacity:0;transform:translateY(-150px) scale(.9)}55%{opacity:1;transform:translateY(0) scale(1.18,.8)}72%{transform:translateY(-14px) scale(.93,1.08)}86%{transform:translateY(0) scale(1.04,.97)}100%{opacity:1;transform:none}}
 .reduce .aq-icon::before,.reduce .aq-icon img{animation:none}
 #fever-fx{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:var(--z-board-fx);pointer-events:none;opacity:0;transition:opacity .5s;}#fever-fx::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;inset:0;box-shadow:inset 0 0 0 2px #FF9A7Aaa,inset 0 0 52px 6px #FF3D2D4d;opacity:.55;animation:feverGlow .5s linear infinite;will-change:opacity}
@@ -2327,6 +2327,7 @@ function drawCard(c, r, y, skin = LOADOUT.card, texture = bgT) {
   c.lineWidth = danger || ev ? 1.5 : 1; c.strokeStyle = danger ? 'rgba(255,90,80,.7)' : ev ? 'rgba(255,200,110,.75)' : skin === 'glass_card' ? 'rgba(170,225,255,.9)' : skin === 'paper_card' ? (day ? 'rgba(200,160,90,.6)' : 'rgba(255,220,160,.35)') : day ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.2)'; rrc(c, CX0 + .5, y + .5, CW - 1, CH - 1, 18); c.stroke();
   // icon: the app's own icon, else a badge for the system rows
   if (d.kind === 'App' && icon(d.app).complete && icon(d.app).naturalWidth) c.drawImage(icon(d.app), 26, y + 11, 38, 38);
+  else if (d.kind === 'Event' && cardImg(d.event)) c.drawImage(cardImg(d.event), 24, y + 9, 42, 42);
   else {
     c.fillStyle = col; rrc(c, 26, y + 11, 38, 38, 10); c.fill();
     if (d.kind === 'Call' && HANDSET.complete) c.drawImage(HANDSET, 31, y + 16, 28, 28);
@@ -4565,6 +4566,8 @@ function synergyOn(b, fresh) {
   sfx.badge(); buzz([8, 40, 14]);
 }
 // ---- in-run progression (balance v1.4): pro versions, board assists, event cards ----
+const CARD_IMGS = {}, cardImg = id => { if (!CARD_ICON[id]) return null; let im = CARD_IMGS[id]; if (!im) { im = CARD_IMGS[id] = new Image(); im.src = 'img/ui/card/card_' + id.toLowerCase() + '.webp'; } return im.complete && im.naturalWidth ? im : null; };
+const cardArt = (id, cls) => CARD_ICON[id] ? `<img class="card-art${cls ? ' ' + cls : ''}" src="img/ui/card/card_${id.toLowerCase()}.webp" alt="">` : svg(ICONP.deck);
 const CARD_ICON = { Update: 'M12 19V5M5 12l7-7 7 7', AllHands: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
   Otp: 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z', Sale: 'M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01',
   GroupText: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5', Firmware: 'M5 5h14v14H5zM9 9h6v6H9zM9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4',
@@ -4604,7 +4607,7 @@ function cardsHTML(st) {
       : cardSwap === c.id ? `<button class="btn tonal" data-swapcancel>${$t('card_swap_cancel')}</button>`
       : used < slots ? `<button class="btn skin gold" data-equip="${c.id}">${$t('equip')}</button>`
       : `<button class="btn skin gold" data-swapin="${c.id}" ${slots ? '' : 'disabled'}>${$t('card_swap')}</button>`;
-    return `<div class="ec ${c.open ? '' : 'lock'} ${c.equipped ? 'eq' : ''} ${cardSwap === c.id ? 'swap' : ''}"><div class="ec-h"><span class="cardi">${svg(CARD_ICON[c.id])}</span><b>${cardName(c.id)}</b></div><div class="m">${cardLine(c.id)}</div>${btn}</div>`;
+    return `<div class="ec ${c.open ? '' : 'lock'} ${c.equipped ? 'eq' : ''} ${cardSwap === c.id ? 'swap' : ''}"><div class="ec-h">${cardArt(c.id, 'cardi')}<b>${cardName(c.id)}</b></div><div class="m">${cardLine(c.id)}</div>${btn}</div>`;
   }).sort((x, y) => (y.includes('ec eq') ? 1 : 0) - (x.includes('ec eq') ? 1 : 0)).join('') + '</div>';
 }
 // app collection book: every parody app, owned / seen / silhouette, by tier
@@ -8034,7 +8037,7 @@ function upNextHTML(st) {
 function lvRoad(lv, n) {   // upcoming unlocks grouped by level: [[level, [{name, icon}]], ...]
   const p = GP || P; if (!p) return [];
   const all = [...p.apps.filter(a => !a.owned && a.unlockLevel > lv && a.minResets <= (p.resets || 0)).map(a => [a.unlockLevel, a.name, ico(a.id)]),
-    ...(p.cards || []).filter(x => x.unlockLevel > lv && CARD_T[x.id]).map(x => [x.unlockLevel, CARD_T[x.id][0], svg(CARD_ICON[x.id] || ICONP.deck)]),
+    ...(p.cards || []).filter(x => x.unlockLevel > lv && CARD_T[x.id]).map(x => [x.unlockLevel, CARD_T[x.id][0], cardArt(x.id)]),
     ...(p.assists || []).filter(x => x.unlockLevel > lv && ASSIST_T[x.id]).map(x => [x.unlockLevel, ASSIST_T[x.id][0], boostIcon(x.id)]),
     ...p.apps.filter(a => a.owned && a.proLevel > lv).map(a => [a.proLevel, a.name + ' PRO', ico(a.id)])].sort((a, b) => a[0] - b[0]);
   const m = new Map(); for (const [l, name, icon] of all) { if (!m.has(l)) { if (m.size >= n) break; m.set(l, []); } m.get(l).push({ name, icon }); }
@@ -8938,7 +8941,7 @@ function afterVisual({ type, from, prior, args = {}, reward, paidProduct = null 
     if (type === 'buyEvent') {
       const c = (P.cards || []).find(z => z.id === args.card); if (!c) return;
       const free = !c.equipped && (P.cards || []).filter(z => z.equipped).length < (P.eventSlots || 0);
-      showAcquisition(`<span class="cardi aq-cardi">${svg(CARD_ICON[c.id])}</span>`, cardName(c.id), cardLine(c.id), true, { head: $t('aq_head_card'), extra: `<div class="aq-deck ${c.equipped ? 'on' : ''}">${c.equipped ? $t('aq_card_on') : $t('aq_card_off')}</div>`,
+      showAcquisition(`${cardArt(c.id, 'aq-cardart')}`, cardName(c.id), cardLine(c.id), true, { head: $t('aq_head_card'), extra: `<div class="aq-deck ${c.equipped ? 'on' : ''}">${c.equipped ? $t('aq_card_on') : $t('aq_card_off')}</div>`,
         action: free ? $t('equip') : null, onAction: async () => { const eq = P.cards.filter(z => z.equipped).map(z => z.id); await afterAct(await api('setCards', { cards: [...eq, c.id].join(',') }), $t('card_slots_full'), 'setCards'); } });
       return;
     }
