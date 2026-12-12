@@ -7349,7 +7349,7 @@ function renderQuickHelp() {
     title = `<div class="be-top"><img src="img/ui/mascot/b09.webp" alt=""><div class="be-say"><b>${$t('miru_name')}</b>${gap ? $t('road_say', gap) : $t('look_level')}</div></div>`;
     body = ''; emptyCard = true;
     extra = `<div class="be-bat lv-bat"><div class="be-row"><span>Lv ${st.level}</span><b>${$t('road_to_next', st.level + 1, pct)}</b></div><div class="lv-bar"><i style="width:${pct}%"></i></div></div>`
-      + (road.length ? `<div class="be-sec">${$t('road_title')}</div><div class="be-list lv-road">${road.map(([lv, items], i) => `<div class="lr-n${i === 0 ? ' next' : ''}"><b>Lv ${lv}</b><span class="lr-it">${items.slice(0, 2).map(x => `<i>${x.icon}</i>`).join('')}<em>${items.map(x => x.name).join(', ')}</em></span><small>${$t('road_gap', lv - st.level)}</small></div>`).join('')}</div>` : '');
+      + (road.length ? `<div class="be-sec">${$t('road_title')}</div><div class="be-list lv-road">${road.flatMap(([lv, items], i) => items.map(x => [lv, x, i])).slice(0, 6).map(([lv, x, i]) => `<div class="lr-n${i === 0 ? ' next' : ''}"><b>Lv ${lv}</b><span class="lr-it"><i>${x.icon}</i><em>${x.name}</em></span><small>${$t('road_gap', lv - st.level)}</small></div>`).join('')}</div>` : '');
   } else {
     title = $t('away_income_title'); body = $t('away_income_guide');
     action = $t('ok'); ready = true;
