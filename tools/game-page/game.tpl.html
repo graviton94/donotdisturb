@@ -1369,6 +1369,8 @@ button.it .t{text-align:center}
 <script>
 // Android 11 WebViews (Chrome 83) reject keyframe lists whose first or last frame leaves out a property used elsewhere
 // ("Partial keyframes are not supported"): fill those ends from the element's current style, as newer engines do
+// replaceChildren arrived in Chrome 86
+for (const P of [Element.prototype, Document.prototype, DocumentFragment.prototype]) if (!P.replaceChildren) P.replaceChildren = function (...nodes) { while (this.lastChild) this.removeChild(this.lastChild); if (nodes.length) this.append(...nodes); };
 (function () {
   const raw = Element.prototype.animate; if (!raw) return;
   Element.prototype.animate = function (frames, opts) {

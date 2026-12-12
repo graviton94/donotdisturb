@@ -1,6 +1,6 @@
 # 화면 세션 상태 기록 (최신이 위)
 
-## 12/12 첫 실행 터치 3차 원인: inset 단축 속성
+## 12/12 첫 실행 터치 4차: replaceChildren 보충 (3차: inset) 원인: inset 단축 속성
 - 진단 결과 타이틀이 받은 터치 이벤트가 0개. 이전 진단의 insetSupported:false가 원인 — 안드로이드 11 기본 WebView(Chrome 83)는 `inset:` 단축 속성을 모름(87부터). 타이틀 장면과 여러 덮개가 위치·크기를 잃음.
 - 수정: build.py가 모든 `inset:` 앞에 top/right/bottom/left를 풀어 씀(45곳). 최신 기기는 화면 변화 없음.
 - 같은 날 진단용으로 타이틀이 받은 포인터 이벤트를 __boot.ptr에 기록.
