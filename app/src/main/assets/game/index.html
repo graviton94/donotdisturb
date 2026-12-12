@@ -1367,6 +1367,26 @@ button.it .t{text-align:center}
 <div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
 <script src="img/title-bg/fx.js"></script>
 <script>
+// Android 11 WebViews (Chrome 83) reject keyframe lists whose first or last frame leaves out a property used elsewhere
+// ("Partial keyframes are not supported"): fill those ends from the element's current style, as newer engines do
+(function () {
+  const raw = Element.prototype.animate; if (!raw) return;
+  Element.prototype.animate = function (frames, opts) {
+    try { return raw.call(this, frames, opts); }
+    catch (e) {
+      if (!e || e.name !== 'NotSupportedError' || !Array.isArray(frames) || !frames.length) throw e;
+      const cs = getComputedStyle(this), skip = { offset: 1, easing: 1, composite: 1 }, props = new Set();
+      for (const f of frames) for (const k in f) if (!skip[k]) props.add(k);
+      const now = {}; for (const k of props) now[k] = cs[k] != null && cs[k] !== '' ? cs[k] : (this.style[k] || '');
+      const out = frames.map(f => Object.assign({}, f));
+      if (out.length === 1) out.unshift({});
+      if (out[0].offset == null || out[0].offset === 0) out[0] = Object.assign({}, now, out[0]); else out.unshift(Object.assign({ offset: 0 }, now));
+      const last = out[out.length - 1];
+      if (last.offset == null || last.offset === 1) out[out.length - 1] = Object.assign({}, now, last); else out.push(Object.assign({ offset: 1 }, now));
+      return raw.call(this, out, opts);
+    }
+  };
+})();
 // full illustrations never draw more than 1.1x their pixel size (caps in CSS use --dpr)
 { const setDpr = () => document.documentElement.style.setProperty('--dpr', window.devicePixelRatio || 1); setDpr(); addEventListener('resize', setDpr); }
 // ---------- i18n: every on-screen string is a key in tools/game-page/i18n/<lang>.json ----------
