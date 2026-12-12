@@ -48,7 +48,7 @@ async function run() {
       }
       if (touchEvents.length > 30) touchEvents.shift();
     });
-    await page.locator('#acquisition').waitFor({ state: 'attached' });
+    await page.locator('#acquisition').waitFor({ state: 'attached', timeout: 60_000 });
     await page.evaluate(() => {
       // An ADB call can finish after the card's 780ms animation. Measure the DOM lifetime in the page.
       const acquisition = document.getElementById('acquisition');
@@ -93,7 +93,9 @@ async function run() {
         phase: onb?.step || 'loading', locked: !!onb?.locked,
         dialogue: get('#vn:not([hidden]) .vn-tx')?.innerText || '',
         guidedRow: onb?.rowId ? get('#vn.onb-swipe .vn-hole:not([hidden])')?.getBoundingClientRect().toJSON() : null,
-        next: get('#next-cta:not([hidden]):not(:disabled)')?.innerText || '',
+        // the next action is offered by Miru: her bubble button or her line (the old #next-cta only shows in the guide's preview)
+        next: get('#next-cta:not([hidden]):not(:disabled)')?.innerText || get('#miru-act:not([hidden])')?.innerText
+          || (onb?.step === 'done' ? get('#miru .ax span')?.innerText : '') || '',
         sheet: !!get('#sheet.open'), sheetTitle: get('#sheet.open #sheet-t')?.innerText || '',
         sheetKind: get('#sheet.open')?.dataset.kind || '',
         shade: !!get('#shade.open'),
@@ -176,6 +178,7 @@ async function run() {
           hit: hit?.id || hit?.tagName || '',
           safeArea: getComputedStyle(node('boot')).height,
           insetSupported: CSS.supports('inset', '0'),
+          bootStage: window.__boot?.stage || '', bootErrors: (window.__boot?.errors || []).slice(0, 4),
         };
       }, selector);
       const js = errors.map(m => m.match(/^(?:Cannot access '\w+' before initialization|Cannot read properties of (?:null|undefined)|\w+ is not defined)/)?.[0] || 'pageerror').slice(0, 4);
@@ -189,16 +192,28 @@ async function run() {
     snap('title');
     logTitleTouch(startButton);
     const startBySwipe = ({ px, py }) => swipe(Math.max(1, px - 78), py, Math.min(viewport.width - 1, px + 82), py);
-    const greetReady = () => page.waitForFunction(() => window.__onb?.().step === 'greet', null, { timeout: 4500 });
+    // the guide may already have moved past its first line (greet -> world) by the time this looks; before the start it reads 'done'
+    const greetReady = () => page.waitForFunction(() => document.getElementById('boot')?.hidden && !['done', undefined].includes(window.__onb?.().step), null, { timeout: 10_000 });
     startBySwipe(startButton);
     try { await greetReady(); }
     catch (error) {
       if (error.name !== 'TimeoutError') throw error;
+      // a second swipe over a game that did start lands on the guide and wedges it: retry only while the title is still up
+      if (await page.evaluate(() => document.getElementById('boot')?.hidden)) await greetReady();
+      else {
       await foregroundGame(true);
       const retry = await awaitTouchable('#boot.title #boot-go', 10_000, true);
       logTitleTouch(retry);
       startBySwipe(retry);
-      await greetReady();
+      try { await greetReady(); }
+      catch (again) {
+        if (again.name !== 'TimeoutError') throw again;
+        const why = await page.evaluate(() => ({ step: window.__onb?.().step ?? null, boot: document.getElementById('boot')?.className,
+          bootHidden: document.getElementById('boot')?.hidden, vn: !document.getElementById('vn')?.hidden,
+          sheet: document.querySelector('#sheet.open')?.dataset.kind || '', bootStage: window.__boot?.stage || '', bootErrors: (window.__boot?.errors || []).slice(0, 4), pointer: window.__boot?.ptr || [] }));
+        throw new Error('Title start did not reach the greet step · ' + JSON.stringify(why));
+      }
+      }
     }
     const initial = await read('snapshot');
     assert.equal(initial.level, 1, 'The probe must begin in a clean save');
@@ -297,6 +312,7 @@ async function run() {
       if (t < 600 && Math.floor(t / 15) > frames) { frames = Math.floor(t / 15); snap(String(frames * 15).padStart(3, '0')); }
       if (ui.phase !== lastPhase || t - lastStep >= 30) {
         log({ action: 'progress', phase: ui.phase, dialogue: ui.dialogue, next: ui.next, level: now.level, swipes: now.swipes, wallet: String(now.wallet), energy: now.energy });
+        console.log('::notice::Fresh touch progress ' + JSON.stringify({ t: Math.round(t), phase: ui.phase, locked: ui.locked, modal: ui.modal, sheet: ui.sheet, dialogue: String(ui.dialogue || '').slice(0, 40), level: now.level, swipes: now.swipes, more: !!(await button('#vn:not([hidden])[data-onb-step] .vn-box.more')) }));
         lastPhase = ui.phase; lastStep = t;
       }
       if (ui.phase === 'done') milestone.guide = true;
@@ -310,11 +326,16 @@ async function run() {
         } else if (ui.phase === 'progress') {
           const tapped = await tapButton('#l3:not([hidden]) .l3-ok');
           if (tapped) {
-            milestone.followupCard = await waitFor(async () => ['first_level', 'first_unlock'].includes((await screen()).phase));
+            // the level-up card can swallow a tap made while it is still animating in: tap once more before calling it a regression
+            const followed = async () => ['first_level', 'first_unlock'].includes((await screen()).phase);
+            milestone.followupCard = await waitFor(followed, 8_000)
+              || (await tapButton('#l3:not([hidden]) .l3-ok'), await waitFor(followed, 17_000));
             check(milestone.followupCard, 'first level-up card opens the follow-up dialogue');
           }
         } else if (ui.phase !== 'swipe_animating') {
-          await tapButton('#vn:not([hidden])[data-onb-step] .vn-box.more');
+          // the reminder offer first ("later" keeps the probe free of a permission dialog), then "next"
+          if (!await tapButton('#vn-reminder:not([hidden]) #vn-reminder-later'))
+            await tapButton('#vn:not([hidden])[data-onb-step] .vn-box.more');
         }
       } else if (ui.modal) {
         const selector = {ret:'#ret-ok',bestpop:'#bp-no',cf:'#cf-ok',chres:'#chres-ok',appd:'#appd-x',

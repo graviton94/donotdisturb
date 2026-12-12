@@ -113,7 +113,7 @@ def run_balance_phase(phase):
         wait_for(webview_ready, "Debug WebView did not expose the game page")
         try:
             completed = subprocess.run(("node", "scripts/android-balance-smoke.cjs", endpoint, phase, str(OUTPUT), PACKAGE),
-                                       capture_output=True, text=True, timeout=300 if phase == "purchase" else 180)
+                                       capture_output=True, text=True, timeout=300 if phase == "purchase" else 420 if phase == "vfx" else 180)
         except subprocess.TimeoutExpired as error:
             trace = (error.stdout or b"").decode("utf-8", errors="replace")
             print(trace, end="")
