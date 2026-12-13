@@ -47,6 +47,9 @@ object StarEvolution {
     val fever = StarSet("ignition", listOf("settings","game_arena","green"), "gaugeBp", 20, 55)
     val guard = StarSet("firewall", listOf("flash","secret","phone"), "gaugeBp", 35, 85)
     val sets = listOf(chain, fever, guard)
+    val phoneGuard = guard.copy(members=listOf("flash","phone","secret"))
+    private val accessible = listOf(chain,fever,phoneGuard)
+    fun setsFor(r: RuleSet) = if (r.phoneGuard) accessible else sets
 
     // Values are in the unit named by kind, not a second blanket income multiplier.
     val curves = buildMap {
@@ -123,15 +126,17 @@ object StarEvolution {
         }
     }
 
-    fun JsonObjectBuilder.describeSets(s: GameState, deep: Boolean = false) {
+    fun JsonObjectBuilder.describeSets(s: GameState, rules: RuleSet) {
+        val deep = rules.deepSteps
+        if (rules.counterBp>0 && phoneGuard.tier(s)>0 && fever.tier(s)>0) put("activeCounterBp",rules.counterBp)
         putJsonArray("deckSynergies") {
-            for (set in sets) if (set.tier(s) > 0) addJsonObject {
+            for (set in setsFor(rules)) if (set.tier(s) > 0) addJsonObject {
                 put("id", set.id); put("tier", set.tier(s)); put("unit", set.unit); put("value", set.amount(s,deep))
                 if (deep && set.tier(s)==2) put("depth",set.depth(s))
             }
         }
         putJsonArray("deckSynergyProgress") {
-            for (set in sets) if (set.tier(s) < 2) addJsonObject {
+            for (set in setsFor(rules)) if (set.tier(s) < 2) addJsonObject {
                 val next = set.tier(s) + 1
                 put("id", set.id); put("nextTier", next)
                 putJsonArray("missing") {

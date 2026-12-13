@@ -1748,8 +1748,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
             if (physicalBursts >= 2) addGauge("ignition", setValue(s, StarEvolution.fever))
             if (removed?.kind == RowKind.Spam && on(s, "secret")) addGauge("secret", star(s, "secret", 0))
-            if (removed?.kind == RowKind.Spam || removed?.kind == RowKind.Call)
-                addGauge("firewall", setValue(s, StarEvolution.guard))
+            if (usesBattery && (removed?.kind == RowKind.Spam || removed?.kind == RowKind.Call)) {
+                val defense = setValue(s,if (rules.phoneGuard) StarEvolution.phoneGuard else StarEvolution.guard)
+                addGauge("firewall", defense)
+                if (rules.counterBp>0 && defense>0 && physicalBursts>=2 && setValue(s,StarEvolution.fever)>0)
+                    addGauge("counter",rules.counterBp)
+            }
             gained
         } else 0
         if (chain >= 2 && on(s, "camera")) rows.filter { it.kind == RowKind.App }.takeIf { it.isNotEmpty() }

@@ -10,10 +10,33 @@ internal class StarRoute(private val engine: Engine) {
 
     fun quote(s: GameState, set: StarSet, tier: Int): Quote? {
         if (engine.rules.starMode!=StarMode.PathTen ||
-            s.challengeBoard || tier !in 1..2 || set !in StarEvolution.sets) return null
-        val targets = set.targets(tier)
+            s.challengeBoard || tier !in 1..2 || set !in StarEvolution.setsFor(engine.rules)) return null
+        return price(s,set.members.zip(set.targets(tier)))
+    }
+
+    fun pairs(s: GameState, sets: List<StarSet>): Quote? {
+        if (engine.rules.starMode!=StarMode.PathTen || s.challengeBoard || sets.isEmpty() ||
+            sets.any { it !in StarEvolution.setsFor(engine.rules) }) return null
+        return price(s,sets.flatMap { it.members.zip(it.targets(1)) }.distinct())
+    }
+
+    data class Preparation(val ranks: Map<String,Int>, val blocked: Gate?, val cost: java.math.BigInteger?)
+    fun preparation(s: GameState, quote: Quote): Preparation {
+        val ranks = mutableMapOf<String,Int>()
+        if (quote.members.any { it.id !in s.appLevels }) return Preparation(ranks,Gate.Acquire,null)
+        for (m in quote.members) {
+            val goal = GrowthPath.required(m.target)
+            if (s.account.stars(m.id)>=m.target || GrowthPath.peak(s,m.id)>=goal) continue
+            if (engine.rankCap(s)<goal) return Preparation(emptyMap(),Gate.PlayerLevel,null)
+            ranks[m.id] = goal-s.appLevels.getValue(m.id)
+        }
+        val cost = ranks.entries.sumOf { (id,n) -> engine.upgradeCost(s,id,n) }
+        return Preparation(ranks,if (cost>s.wallet) Gate.AppRank else null,cost)
+    }
+
+    private fun price(s: GameState, targets: List<Pair<String,Int>>): Quote {
         val steps = mutableListOf<Step>()
-        val members = set.members.zip(targets).map { (id,target) ->
+        val members = targets.map { (id,target) ->
             val current = s.account.stars(id)
             val required = if (current<target) GrowthPath.required(current+1) else null
             val gate = when {
@@ -29,7 +52,7 @@ internal class StarRoute(private val engine: Engine) {
             }
             Member(id,target,required,gate)
         }
-        // At most 13 steps. Keep one minimum-data route for each exact ticket expenditure.
+        // One set or a collection of starter pairs. Keep one minimum-data route for each exact ticket expenditure.
         var routes = mapOf(0 to Route(0,0,emptyList()))
         val budget = s.account.starVouchers.coerceIn(0,steps.sumOf { it.units })
         for (step in steps) {

@@ -11,10 +11,23 @@ internal class StarDeck(private val engine: Engine, private val state: GameState
 
     val sustain = state.active.filter { it in listOf("food","pay","phone","game_dash") }
     fun candidate(set: StarSet, tier: Int, keepSustain: Boolean = false): List<String>? {
-        if (!engine.rules.starMode.hasSets || state.challengeBoard || tier !in 1..2 || set !in StarEvolution.sets) return null
+        if (!engine.rules.starMode.hasSets || state.challengeBoard || tier !in 1..2 || set !in StarEvolution.setsFor(engine.rules)) return null
         val targets = set.targets(tier)
         val required = set.members.take(targets.size)
         if (required.indices.any { state.account.stars(required[it]) < targets[it] || required[it] !in state.appLevels }) return null
+        return fit(required,keepSustain)
+    }
+
+    fun pairs(sets: List<StarSet>, keepSustain: Boolean): List<String>? {
+        if (state.challengeBoard || !engine.rules.starMode.hasSets || sets.isEmpty() ||
+            sets.any { it !in StarEvolution.setsFor(engine.rules) }) return null
+        val targets = sets.flatMap { it.members.zip(it.targets(1)) }
+        if (targets.any { (id,n) -> id !in state.appLevels || state.account.stars(id)<n }) return null
+        return fit(targets.map { it.first }.distinct(),keepSustain)
+    }
+
+    private fun fit(required: List<String>, keepSustain: Boolean): List<String>? {
+        if (required.size > engine.maxSlots(state)) return null
         val active = state.active
         val missing = required - active.toSet()
         val remove = (active.size + missing.size - engine.maxSlots(state)).coerceAtLeast(0)
@@ -58,7 +71,7 @@ internal class SetHistory {
         when (set) {
             StarEvolution.chain -> it.bursts >= 3
             StarEvolution.fever -> it.gaugeEligible && it.bursts >= 2
-            StarEvolution.guard -> it.gaugeEligible && it.spam
+            StarEvolution.guard, StarEvolution.phoneGuard -> it.gaugeEligible && it.spam
             else -> false
         }
     }

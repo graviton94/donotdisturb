@@ -41,7 +41,8 @@ internal val jellyGuideFollowPercent = System.getenv("SIM_JELLY_GUIDE_FOLLOW_PER
 internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
     if (System.getenv("SIM_GROWTH_V1") == "1") {
         require(simLiveRules && System.getenv("SIM_RULES").isNullOrBlank())
-        return com.graviton94.notificationcleaner.core.RuleSet.growthV1().copy(deepSteps=System.getenv("SIM_DEEP_STEPS") != "0")
+        return com.graviton94.notificationcleaner.core.RuleSet.growthV1().copy(deepSteps=System.getenv("SIM_DEEP_STEPS") != "0",phoneGuard=System.getenv("SIM_PHONE_GUARD") != "0",
+            counterBp=if (System.getenv("SIM_PHONE_GUARD")=="0") 0 else com.graviton94.notificationcleaner.core.RuleSet.growthV1().counterBp)
     }
     var r = if (simLiveRules) com.graviton94.notificationcleaner.core.RuleSet.live()
         else com.graviton94.notificationcleaner.core.RuleSet()

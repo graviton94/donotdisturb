@@ -158,5 +158,21 @@
   "set_mastery_peak": {
     "ko": "환생해도 앱별 최고 기록은 남아요.",
     "en": "Each app keeps its best rank through resets and syncs."
+  },
+  "star_mix": {
+    "ko": "세트 함께 맞추기",
+    "en": "Combine sets"
+  },
+  "star_firewall_pair": {
+    "ko": "손전등과 전화가 각각 ★3이면, 배터리를 써서 스팸이나 전화를 밀 때 피버가 더 차요.",
+    "en": "Equip Flashlight and Phone at ★3 each. Spend energy to swipe away spam or calls for extra Fever."
+  },
+  "star_counter": {
+    "ko": "방어와 점화를 함께 장착하고 배터리로 스팸이나 전화를 밀어 두 번 이상 터뜨리면 피버 +1%p",
+    "en": "With both sets active, spend energy to swipe away spam or a call. Trigger at least two bursts on that swipe for an extra 1% of the Fever meter."
+  },
+  "star_mix_budget": {
+    "ko": "세트끼리 강화권을 나눠 쓸 때 필요한 양이에요. 아직 쓰지 않았어요.",
+    "en": "The estimate shares your tickets across sets. Nothing has been spent."
   }
 }

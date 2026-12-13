@@ -13,7 +13,7 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
             for (step in r.dataSteps) addJsonObject { put("app",step.id); put("star",step.star) }
         }
     }
-    for (set in StarEvolution.sets) for (tier in 1..2) {
+    for (set in StarEvolution.setsFor(e.rules)) for (tier in 1..2) {
         val q = routes.quote(s,set,tier) ?: continue
         addJsonObject {
             put("id",set.id); put("tier",tier); put("activeTier",set.tier(s))
@@ -38,6 +38,16 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
                     }
                 }
             }
+            if (e.rules.growthEdition==1) {
+                val prep = routes.preparation(s,q)
+                putJsonObject("preparation") {
+                    put("blocked",prep.blocked?.name)
+                    put("costP",prep.cost?.toString())
+                    put("costPShort",prep.cost?.let { short(it) })
+                    put("slotsOk",e.maxSlots(s)>=q.members.size)
+                    put("funded",prep.blocked==null && q.shortfall==0L && e.maxSlots(s)>=q.members.size)
+                }
+            }
             put("recentMoves",history.size(run)); put("opportunities",history.hits(run,set))
             putJsonArray("members") {
                 for (member in q.members) addJsonObject {
@@ -56,9 +66,9 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
                 put("removed",JsonArray((s.active - deck.toSet()).map(::JsonPrimitive)))
                 val power = planner.power(deck)
                 put("power",power.toString()); put("powerShort",short(power))
-                with(StarEvolution) { describeSets(proposed,e.rules.deepSteps) }
+                with(StarEvolution) { describeSets(proposed,e.rules) }
                 putJsonArray("lost") {
-                    for (other in StarEvolution.sets) if (other.tier(proposed)<other.tier(s)) add(other.id)
+                    for (other in StarEvolution.setsFor(e.rules)) if (other.tier(proposed)<other.tier(s)) add(other.id)
                 }
             }
             val base = planner.candidate(set,tier)
@@ -74,7 +84,7 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
 /** Cheap eligibility signal. The replacement deck and trade-offs stay on explicit preview. */
 internal fun readyStarSets(e: Engine, s: GameState): JsonArray = buildJsonArray {
     if (s.challengeBoard || e.rules.growthEdition != 1 || !e.canSetDeck(s,s.active)) return@buildJsonArray
-    for (set in StarEvolution.sets) {
+    for (set in StarEvolution.setsFor(e.rules)) {
         val active = set.tier(s)
         for (tier in 2 downTo (active+1)) {
             val ranks = set.targets(tier)
@@ -91,6 +101,41 @@ internal fun readyStarSets(e: Engine, s: GameState): JsonArray = buildJsonArray 
                 }
             }
             break
+        }
+    }
+}
+
+// Fixed catalog: three pairs and the full combination. Only quote mixes with all apps owned.
+internal fun starCombinations(e: Engine, s: GameState): JsonArray = buildJsonArray {
+    val routes = StarRoute(e)
+    val planner = StarDeck(e,s)
+    val (chain,ignition,guard) = StarEvolution.setsFor(e.rules)
+    for (sets in listOf(listOf(guard,ignition),listOf(guard,chain),listOf(ignition,chain),listOf(guard,ignition,chain))) {
+        val q = routes.pairs(s,sets) ?: continue
+        if (q.members.size>e.maxSlots(s) || q.members.any { it.id !in s.appLevels }) continue
+        val prep = routes.preparation(s,q)
+        addJsonObject {
+            put("ids",JsonArray(sets.map { JsonPrimitive(it.id) }))
+            put("blocked",prep.blocked?.name)
+            put("costP",prep.cost?.toString())
+            put("costPShort",prep.cost?.let { short(it) })
+            if (guard in sets && ignition in sets && e.rules.counterBp>0) put("counterBp",e.rules.counterBp)
+            putJsonArray("payData") {
+                for (step in q.keepData.dataSteps) addJsonObject { put("app",step.id); put("star",step.star) }
+            }
+            put("tickets",q.keepData.units)
+            put("data",q.keepData.data)
+            put("shortfall",q.shortfall)
+            put("funded",prep.blocked==null && q.shortfall==0L)
+            put("ready",q.steps.isEmpty())
+            if (q.steps.isEmpty()) {
+                val deck = planner.pairs(sets,true) ?: planner.pairs(sets,false) ?: return@addJsonObject
+                put("apps",JsonArray(deck.map(::JsonPrimitive)))
+                put("lostSustain",JsonArray((planner.sustain - deck.toSet()).map(::JsonPrimitive)))
+                val proposed = s.copy(active=deck)
+                put("lost",JsonArray(StarEvolution.setsFor(e.rules).filter { it.tier(proposed)<it.tier(s) }.map { JsonPrimitive(it.id) }))
+                with(StarEvolution) { describeSets(proposed,e.rules) }
+            }
         }
     }
 }

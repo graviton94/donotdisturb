@@ -13,7 +13,7 @@ internal fun deckStudy(input: File, out: File) {
         val (_,band,_,time) = file.nameWithoutExtension.split("-")
         val now = time.toLong()
         val result = mutableListOf<List<Any?>>()
-        for (set in StarEvolution.sets) for (tier in 1..2) {
+        for (set in StarEvolution.setsFor(rules)) for (tier in 1..2) {
             val targets = set.members.zip(set.targets(tier)).toMap()
             if (!s.appLevels.keys.containsAll(targets.keys)) continue
             val ranks = targets.all { (id,n) -> GrowthPath.peak(s,id)>=GrowthPath.required(n) }

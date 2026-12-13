@@ -10,6 +10,7 @@ internal data class RunResult(
 )
 
 internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: MutableList<ShieldTouch>?, duration: Long = 900_000L,
+    settled: ((SwipeOutcome) -> Unit)? = null,
     observe: ((RunPoint,Int) -> Unit)? = null): RunResult {
     val shop = Shop(e)
     val offers = RunSpend(e)
@@ -46,7 +47,7 @@ internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: Mutabl
         val beforeFever = s.feverUntil
         s = e.startFever(e.tick(s,t),t)
         val row = s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?: e.bestTarget(s,t) ?: break
-        val ordinary = e.swipe(s,row,t) ?: break
+        val ordinary = e.swipe(s,row,t,visuals=settled!=null) ?: break
         val bought = if (charge == null && action != null) offers.trySwipe(s,row,t,action) else null
         if (bought != null) {
             charge = t-start
@@ -54,6 +55,7 @@ internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: Mutabl
             rescued = bought.beats.count { it is Beat.Burst } - ordinary.beats.count { it is Beat.Burst }
         }
         val outcome = bought ?: ordinary
+        settled?.invoke(outcome)
         controls.dispatched(t,outcome)
         val n = outcome.beats.count { it is Beat.Burst }
         trace?.let {

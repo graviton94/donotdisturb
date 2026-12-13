@@ -218,7 +218,7 @@ internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? 
         }
         "set" -> {
             val base = engine.newGame(now,5)
-            val pair = StarEvolution.guard.members.take(2)
+            val pair = StarEvolution.setsFor(engine.rules).single { it.id=="firewall" }.members.take(2)
             val deck = base.active + listOf("calc","recorder")
             base.copy(level=20, runEarned=engine.rules.levelP(20),active=deck,
                 appLevels=deck.associateWith { 1 }+pair.associateWith { 35 })

@@ -225,16 +225,108 @@ class GrowthEditionTest {
         fun ready() = obj(w.snapshot(t)).getValue("readyStarSets").jsonArray
         val clue = ready().single().jsonObject
         assertEquals("firewall",clue.getValue("id").jsonPrimitive.content)
-        assertEquals(listOf("flash","secret"),clue.getValue("toEquip").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(listOf("flash","phone"),clue.getValue("toEquip").jsonArray.map { it.jsonPrimitive.content })
         val plans = obj(w.deckPreview(initial.active)).getValue("starPlans").jsonArray
         val plan = plans.single { it.jsonObject["id"]==clue["id"] && it.jsonObject["tier"]==clue["tier"] }.jsonObject
         val deck = plan.getValue("preview").jsonObject.getValue("apps").jsonArray.map { it.jsonPrimitive.content }
         assertEquals(initial.active,w.state.active)
         assertTrue(ok(w.setDeck(deck,t)))
         assertTrue(ready().isEmpty())
-        assertEquals(1,StarEvolution.guard.tier(w.state))
+        assertEquals(1,StarEvolution.phoneGuard.tier(w.state))
         assertEquals(initial.wallet,w.state.wallet)
         assertEquals(initial.account.credits,w.state.account.credits)
-        assertTrue(readyStarSets(e,initial.copy(appLevels=initial.appLevels-"secret")).isEmpty())
+        assertTrue(readyStarSets(e,initial.copy(appLevels=initial.appLevels-"phone")).isEmpty())
+    }
+
+    @Test fun starterBudgetNeverQuotesPartialRankCost() {
+        val start = growthFixture(e,"set",t)!!.withAccount { it.copy(premium=emptyMap(),starVouchers=100) }
+        val ids = listOf("phone","flash")
+        val s = start.copy(wallet=java.math.BigInteger.ZERO,appLevels=start.appLevels+ids.associateWith { 10 })
+        val routes = StarRoute(e)
+        fun plan(x: GameState) = routes.preparation(x,routes.quote(x,StarEvolution.phoneGuard,1)!!)
+        assertEquals(StarRoute.Gate.Acquire,plan(s.copy(appLevels=s.appLevels-"phone")).blocked)
+        val locked = plan(s.copy(level=1))
+        assertEquals(StarRoute.Gate.PlayerLevel,locked.blocked)
+        assertNull(locked.cost)
+        val cost = ids.sumOf { e.upgradeCost(s,it,25) }
+        assertEquals(cost,plan(s).cost)
+        assertEquals(StarRoute.Gate.AppRank,plan(s).blocked)
+        val funded = s.copy(wallet=cost)
+        assertNull(plan(funded).blocked)
+        val previews = obj(WebSession.growthV1(funded,t).deckPreview(funded.active)).getValue("starPlans").jsonArray
+        val prep = previews.map { it.jsonObject }.single { it["id"]==JsonPrimitive("firewall") && it["tier"]==JsonPrimitive(1) }.getValue("preparation").jsonObject
+        assertEquals(JsonPrimitive(cost.toString()),prep["costP"])
+        assertEquals(JsonPrimitive(true),prep["funded"])
+        assertEquals(java.math.BigInteger.ZERO,plan(s.withAccount { it.copy(rankRecords=ids.associateWith { 35 }) }).cost)
+    }
+
+    @Test fun phonePairPaysOnlyOnRealObstructionAndPreservesFinalSet() {
+        val start = growthFixture(e,"set",t)!!
+        val pair = StarEvolution.phoneGuard
+        val deck = StarDeck(e,start).pairs(listOf(pair),true)!!
+        val s = e.setDeck(start,deck)!!.copy(swipes=120,nextId=10,
+            rows=listOf(Row(1,RowKind.App,"flash"),Row(2,RowKind.Spam),Row(3,RowKind.App,"alarm")))
+        assertEquals(35,e.swipe(s,2,t,true)!!.setGaugeAdded["firewall"])
+        assertNull(e.swipe(s.copy(freeSwipes=1),2,t,true)!!.setGaugeAdded["firewall"])
+        assertNull(Engine(e.rules.copy(phoneGuard=false)).swipe(s,2,t,true)!!.setGaugeAdded["firewall"])
+        assertEquals(0,pair.tier(s.copy(challengeBoard=true)))
+        val old = StarEvolution.guard
+        assertEquals(old.members.zip(old.targets(2)).toMap(),pair.members.zip(pair.targets(2)).toMap())
+        assertNull(StarDeck(e,s).pairs(listOf(pair,StarEvolution.chain),false))
+        val prices = StarRoute(e)
+        assertEquals(prices.quote(s,pair,1),prices.pairs(s,listOf(pair)))
+        assertNull(prices.pairs(s,listOf(old)))
+    }
+
+    @Test fun collectionSharesOneWalletAndRequiresManualDeckConfirmation() {
+        val initial = growthFixture(e,"set",t)!!
+        val ids = listOf("flash","phone","settings","game_arena")
+        val s = initial.copy(appLevels=initial.appLevels+ids.associateWith { 35 })
+            .withAccount { it.copy(premium=emptyMap(),starVouchers=5,credits=0) }
+        val sets = listOf(StarEvolution.phoneGuard,StarEvolution.fever)
+        val joint = StarRoute(e).pairs(s,sets)!!
+        val total = joint.steps.sumOf { it.data }
+        val budget = starCombinations(e,s).single().jsonObject
+        assertEquals(JsonPrimitive(joint.shortfall),budget["shortfall"])
+        assertTrue(joint.shortfall in 1 until total)
+        assertEquals(JsonPrimitive(false),budget["funded"])
+        assertNull(budget["apps"])
+        val ready = s.withAccount { it.copy(premium=ids.associateWith { 3 }) }
+        val w = WebSession.growthV1(ready,t)
+        val combo = obj(w.deckPreview(ready.active)).getValue("starCombinations").jsonArray.single().jsonObject
+        val deck = combo.getValue("apps").jsonArray.map { it.jsonPrimitive.content }
+        assertTrue(deck.containsAll(ids))
+        assertEquals(ready.active,w.state.active)
+        assertTrue(ok(w.setDeck(deck,t)))
+        assertTrue(sets.all { it.tier(w.state)==1 })
+        assertTrue(starCombinations(e,s.copy(challengeBoard=true)).isEmpty())
+    }
+
+    @Test fun counterRequiresBothSetsAndAPaidObstructionWithTwoPhysicalBursts() {
+        val ids = listOf("flash","phone","settings","game_arena","memo","alarm","weather","music")
+        fun app(id: Long, key: String) = Row(id,RowKind.App,key,count=1,threshold=e.rules.threshold)
+        val s = e.newGame(t,3).copy(level=124,runEarned=e.rules.levelP(124),swipes=120,nextId=40,
+            active=ids,appLevels=ids.associateWith { 80 },
+            rows=listOf(app(1,"memo"),app(2,"alarm"),Row(3,RowKind.Spam),app(4,"alarm"),app(5,"memo")))
+            .withAccount { it.copy(premium=ids.take(4).associateWith { 3 }) }
+        val hit = e.swipe(s,3,t,true)!!
+        val w = WebSession.growthV1(s,t)
+        assertEquals(JsonPrimitive(100),obj(w.snapshot(t))["activeCounterBp"])
+        val receipt = obj(w.swipe(3,t)).getValue("effectSources").jsonArray.map { it.jsonObject }
+            .single { it["id"]==JsonPrimitive("counter") }
+        assertEquals(JsonPrimitive("combination"),receipt["kind"])
+        assertEquals(JsonPrimitive(100),receipt["addedGaugeBp"])
+        assertTrue(e.rules.counterBp>0)
+        assertEquals(e.rules.counterBp,hit.setGaugeAdded["counter"])
+        val control = Engine(e.rules.copy(counterBp=0)).swipe(s,3,t,true)!!
+        assertEquals(control.earned,hit.earned)
+        assertEquals(control.state.feverGaugeBp+e.rules.counterBp,hit.state.feverGaugeBp)
+        assertEquals(hit.state,e.swipe(s,3,t)!!.state)
+        for (x in listOf(s.copy(freeSwipes=1),s.copy(feverUntil=t+1000),s.copy(challengeBoard=true),
+            s.copy(rows=s.rows.map { if (it.id==3L) app(3,"weather") else it }),
+            s.copy(active=ids-"phone"),s.copy(active=ids-"settings"),s.copy(feverGaugeBp=9999))) {
+            assertNull(e.swipe(x,3,t,true)!!.setGaugeAdded["counter"])
+        }
+        assertNull(Engine(e.rules.copy(fallBurstLimit=1)).swipe(s,3,t,true)!!.setGaugeAdded["counter"])
     }
 }
