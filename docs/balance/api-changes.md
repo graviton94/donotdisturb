@@ -1,5 +1,22 @@
 # 화면 계약
 
+## ★ 세트 선택과 행동력 보존 · 3fe898ed · 33360bf8
+
+`ccr-balance-port` · WebSession.snapshot / deckPreview. JVM 개발 서버의 `--star-mode=PathTen`에서만 새 계획을 사용한다. 일일 도전, 운영 기본값, 구버전에서는 신호가 없으면 숨긴다. 새 브리지나 저장 필드는 없다.
+
+1. snapshot().starPlansAvailable이 true일 때 덱 비교를 열면서 기존 deckPreview에 현재 deckApps[].id를 순서대로 보낸다. 매 밀기나 매 프레임에 호출하지 않는다.
+2. 현재 덱이면 starPlans에 세 세트 × 두 단계가 온다. 아래는 부분 응답 예다. 미완성인 단계는 preview가 없다. members[].gate는 Acquire(이번 판 구매), PlayerLevel(앱 레벨 한도), AppRank(앱 강화), Ready(★ 자격), Equip(미장착), Complete(장착 완료)다. nextRank는 다음 ★에 필요한 일반 레벨이다.
+3. keepData는 데이터 최소, keepTickets는 보유 데이터 안에서 강화권 최소이며 불가능하면 null이다. payData에 지정된 앱과 ★만 데이터로 지불하고 나머지 미보유 단계는 강화권을 쓰는 견적이다. shortfall은 최소 데이터 경로의 부족액이다. 견적은 자격 획득을 전제하고 지불은 기존 premium에서 한 단계씩 확인한다.
+4. preview는 기본 수입 우선안이다. lostSustain에 행동력 앱이 있고 지킬 수 있으면 sustainPreview도 같은 형식으로 온다. removed는 빠지는 앱, lost는 약해지거나 꺼지는 세트 ID다. power는 기준 P/분 십진 문자열, powerShort는 축약값이다. 실제 연쇄 수입은 포함하지 않는다. 임의 덱 미리보기에도 deckSynergies와 deckSynergyProgress가 온다. 사용자가 고른 경우에만 기존 setDeck에 apps를 그대로 전달한다. 원래 덱 유지를 허용한다.
+5. recentMoves는 이번 실행·회차에서 최근 성공 입력 최대 30개다. opportunities는 연쇄의 세 번째 이상 실폭발, 피버의 게이지 획득 가능한 두 번째 이상 실폭발, 방어의 게이지 획득 가능한 스팸·전화 직접 제거를 각각 입력당 한 번 센다. 포화와 장착 여부를 차감하기 전 기회 수다. 표본 0은 기록 없음이다.
+
+```json
+{"starPlansAvailable":true,"deckApps":[{"id":"alarm"},{"id":"weather"},{"id":"memo"}]}
+```
+```json
+{"starPlans":[{"id":"cascade","tier":2,"activeTier":0,"unit":"burstPermille","value":750,"recentMoves":24,"opportunities":6,"keepData":{"tickets":263,"data":100,"payData":[{"app":"game_match","star":1}]},"shortfall":0,"keepTickets":{"tickets":0,"data":8720,"payData":[{"app":"game_match","star":1},{"app":"game_match","star":2},{"app":"game_match","star":3},{"app":"game_match","star":4},{"app":"game_match","star":5},{"app":"mail","star":1},{"app":"mail","star":2},{"app":"mail","star":3},{"app":"mail","star":4},{"app":"tube","star":1},{"app":"tube","star":2},{"app":"tube","star":3},{"app":"tube","star":4}]}}]}
+```
+
 ## 공용 ★ 강화권과 앱 성장 자격 실험 · 11eddb78
 
 `ccr-balance-port` · `core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt`의 putRankPath·premium. JVM Path 및 PathTen 전용이다. 운영 기본값과 일일 도전에는 이 필드를 요구하지 않는다. Android 브리지는 변경하지 않았다.
