@@ -1,5 +1,41 @@
 # 화면 계약
 
+## 성장 통합 1차 · a31b967e
+
+`ccr-balance-port` · [성장 규칙과 검증 §1~4](growth-v1.md). 운영 기본값에는 적용하지 않았다. 앱을 켤 때와 복원·새로 시작할 때 모두 같은 규칙을 써야 한다. 기존 호스트에서 전환하기 전에 아래 계약을 연결한다. 새 필드가 없으면 기존 경로를 유지한다.
+
+### 1. 확인 전
+
+서로 다른 상태의 응답에서 필요한 부분만 뽑은 예시다. 비용과 견적은 형식 예시이며 클라이언트에 고정하지 않는다.
+
+```json
+{"growthEdition":1,"appRankCap":50,"starPlansAvailable":true,"readyStarSets":[{"id":"firewall","tier":1,"activeTier":0,"toEquip":["flash","secret"]}]}
+```
+
+- `snapshot().readyStarSets`는 현재 덱이 유효하고, 보유 앱만 바꿔 끼워도 지금보다 높은 단계가 되는 조합을 종류별 최고 단계 하나씩 담는다. 달성하면 사라진다. 일일 도전 중에는 필드 자체가 없다. 시그널만으로 장착하지 않는다. 사용자가 선택하면 현재 덱 그대로 `deckPreview`에 보내 `starPlans`에서 id와 tier가 같은 항목의 preview, sustainPreview(있을 때), lost, lostSustain을 비교한다. 최종 확인 후에만 기존 setDeck을 호출한다.
+- `panel().apps[].rankPath`, `bm().premium[].rankPath`를 공유한다. 아래는 앱 레벨이 부족할 때다. gate는 acquire(재구매 포함), player_level(이번 판 상한), app_rank(P 강화), ready(자격 충족)다. ★5이면 다음 별 관련 필드가 없다. rankGoal은 현재 회차에 P 강화로 달성할 수 있는 다음 자격이 있을 때만 온다. deckPreview.starPlans[].members[].rankGoal도 같은 견적을 쓴다. app_rank와 계획표의 AppRank는 대소문자가 다르다.
+
+```json
+{"rankPath":{"owned":true,"cap":12,"peak":1,"gate":"app_rank","targetStar":1,"rankRequired":10,"voucherCost":2,"canUseData":false,"canUseVouchers":false,"rankGoal":{"app":"alarm","kind":"star","fromRank":1,"toRank":10,"costP":"1250","costPShort":"1.25K","canBuy":true,"quoteId":"<opaque>"}}}
+```
+
+### 2. 확인과 지급
+
+- 호스트에서 `rankForStar({app,quoteId})`를 WebSession.rankForStar(app, quoteId, now)로 전달한다. kind가 star 또는 mutation이어도 **P만** 차감한다. 수량과 가격은 코어가 재계산한다. ok=false 및 reason=rank_requote면 다시 읽고 직접 재확인한다. 금액은 십진 문자열로 유지한다.
+- 다음 단계에서 `premium({app,voucher:1,targetStar:1})`을 WebSession.premium(app,voucher,now,targetStar)에 연결한다. voucher=1은 공용 강화권, 0은 데이터다. 각각 canUseVouchers와 canUseData를 사용한다. 잔액이 부족할 때 결제 수단을 자동으로 전환하지 않는다. targetStar가 없거나 이미 달성했다면 실패한다. 응답 유실 시 재조회한다. 성공 시 새로 발급된 영수증의 차감 수량과 실제 효과만 표시한다.
+
+```json
+{"ok":true,"starReceipt":{"app":"alarm","from":0,"to":1,"dataPaid":0,"vouchersPaid":2,"dataLeft":0,"vouchersLeft":0},"telemetryEvent":{"kind":"star_upgrade"}}
+```
+
+- starReceipt에는 starEffect, starEvolution, deckSynergies, deckSynergyProgress도 들어간다. 일괄 수입 ×2 표시는 제거한다. 피버 앱은 rankPath의 `chainMinBursts=2`, `requiresOwnBurst`, `chainChargeBp`, `nextChainChargeBp`를 함께 읽는다. 12bp는 게이지 0.12%p다. 실제로 오른 양은 기존 밀기 정산을 쓴다.
+- `bm()`의 예시는 `{"starterVouchers":5,"rookieVouchers":5,"voucherData":28}`이다. 수량과 1장 환산 데이터를 구분한다. 기존 starterValue·rookieValue에는 이미 수량이 반영돼 있다.
+- 변이 후보는 rankPath.mutationCategory(Media 또는 Daily), mutationPartner(현재 같은 덱에 해당 계열 동료가 있는지)를 추가로 준다. 이것만으로 결제 가능 여부를 판단하지 않는다. 기존 mutationTrial과 prestigeExchange의 실제 후보를 사용한다. buyDeckUpgrade, startMutationTrial, researchMutation, assignPrestigeStar, assignPrestigeMutation과 초기화·동기화 선택 전달도 운영 전환 전 호스트 연결 대상이다.
+
+### 3. 재현
+
+`./gradlew --offline -p core run --args="serve 8765 ../app/src/main/assets/game --growth-v1"` 실행 후 개발 서버에서만 `/api/growthFixture?kind=first` (시계 ★1 직전), `kind=set` (방어 조합 장착 직전), `kind=mutation` (변이 앱 레벨 80)을 쓴다. 현재 개발 상태가 교체되므로 실제 저장과 분리한다. 세 가지 모두 선택과 확정을 대신하지 않는다. 운영 호스트에 이 경로를 넣지 않는다.
+
 ## ★ 세트 선택과 행동력 보존 · 3fe898ed · 33360bf8
 
 `ccr-balance-port` · WebSession.snapshot / deckPreview. JVM 개발 서버의 `--star-mode=PathTen`에서만 새 계획을 사용한다. 일일 도전, 운영 기본값, 구버전에서는 신호가 없으면 숨긴다. 새 브리지나 저장 필드는 없다.
