@@ -78,6 +78,7 @@ data class RuleSet(
     // Monetization (docs/bible/17-monetization.md)
     val commerce: CommerceOffers = CommerceOffers(),
     val starMode: StarMode = StarMode.Off,
+    val starGaugeOverflow: Boolean = false,
     val premiumMaxStars: Int = 5,
     /** Each premium star multiplies the app's value by this. */
     val premiumStepPermille: Int = 2_000,
@@ -405,11 +406,13 @@ data class RuleSet(
     fun earlyAppStep(app: AppDef): Int = 5 + app.order % 3
     private fun earlyAppStepPermille(app: AppDef): Int = 1_030 + 6 * ((app.tier + app.order) % 4)
     fun earlyAppSynergy(app: AppDef, rank: Int): Int =
-        if (progressionV3 && v3AppCurve && (appDecadeJumpPermille == 0 || appDecadeTailOnly) && rank >= earlyAppStep(app))
+        if (progressionV3 && v3AppCurve && (decadeJump == 0 || appDecadeTailOnly) && rank >= earlyAppStep(app))
             2 + ((app.tier + app.order) % 4) else 0
 
+    private val decadeJump get() = if (starMode == StarMode.PathTen) 650 else appDecadeJumpPermille
+
     private fun decadeActive(rank: Int): Boolean =
-        appDecadeJumpPermille > 0 && (!appDecadeTailOnly || rank >= Progression.APP_CONTINUATION)
+        decadeJump > 0 && (!appDecadeTailOnly || rank >= Progression.APP_CONTINUATION)
 
     private val localAppSteps = listOf(20, 30, 40)
 
@@ -432,7 +435,7 @@ data class RuleSet(
             val start = if (rank < anchor) decadeAnchors[steps] else anchor + tailSteps * Progression.APP_REPEAT
             val end = if (rank < anchor) decadeAnchors[steps + 1] else start.toLong() + Progression.APP_REPEAT
             val lastDecade = maxOf(start, rank / 10 * 10)
-            val smoothShare = 1.0 - appDecadeJumpPermille / 1_000.0
+            val smoothShare = 1.0 - decadeJump / 1_000.0
             val fraction = (lastDecade - start + (rank - lastDecade) * smoothShare) / (end.toDouble() - start)
             val step = if (rank < anchor) (20.0 + boost) / 10.0 else tailPercent / 100.0
             val partial = big(Math.round(Math.pow(step, fraction) * 1_000_000))
@@ -441,7 +444,18 @@ data class RuleSet(
         }
     }
 
-    fun appMilestonePermille(app: AppDef, milestone: Int, backup: Backup): Int = when {
+    internal fun extraSteps(rank: Int) = when {
+        starMode.path -> (rank / 10 - 2).coerceIn(0, 8)
+        starMode == StarMode.RankSets -> (rank / 10).coerceIn(0, 8)
+        else -> 0
+    }
+
+    fun appMilestonePermille(app: AppDef, milestone: Int, backup: Backup): Int {
+        val base = nativeMilestonePermille(app,milestone,backup)
+        return (base.toLong() * (2 + extraSteps(milestone)) / (2 + extraSteps(milestone - 1))).toInt()
+    }
+
+    private fun nativeMilestonePermille(app: AppDef, milestone: Int, backup: Backup): Int = when {
         appLocalStepPermille > 0 && milestone in localAppSteps ->
             (localRankUnits(milestone) * 1_000 / localRankUnits(milestone - 1)).toInt()
         decadeActive(milestone - 1) && milestone > 1 -> {
@@ -450,6 +464,7 @@ data class RuleSet(
             (num * oldDen * big(1_000) / (den * oldNum)).toInt()
         }
         progressionV3 && v3AppCurve && milestone == earlyAppStep(app) -> earlyAppStepPermille(app)
+        milestone <= Progression.APP_CONTINUATION && milestone !in levelMilestones -> 1000
         milestone <= Progression.APP_CONTINUATION -> 2_000 + 100 * backup.lv(BackupItem.Milestone)
         else -> 10 * Progression.appStepPercent(app)
     }
@@ -509,7 +524,12 @@ data class RuleSet(
         if (progressionV3 && v3AppCurve && app != null && rank < earlyAppStep(app)) return earlyAppStep(app)
         val shipped = Progression.next(rank, levelMilestones, if (progressionV3) Progression.APP_REPEAT else 0)
         val local = if (appLocalStepPermille > 0) localAppSteps.firstOrNull { it > rank } else null
-        return if (local == null) shipped else minOf(local, shipped ?: local)
+        val extra = when {
+            starMode.path && rank < 100 -> maxOf(30, (rank / 10 + 1) * 10)
+            starMode == StarMode.RankSets && rank < 80 -> (rank / 10 + 1) * 10
+            else -> null
+        }
+        return listOfNotNull(local, shipped, extra).minOrNull()
     }
 
     fun upgradePrice(app: AppDef, level: Int): BigInteger =

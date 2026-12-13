@@ -10,7 +10,7 @@ internal object MutationTrials {
     internal val choices = mapOf("game_blocks" to Category.Media, "game_monster" to Category.Daily)
 
     private fun ready(rules: RuleSet, s: GameState, appId: String): Boolean =
-        rules.mutationTrialPilot && !s.challengeBoard && s.deckMutationPilot == null &&
+        rules.mutationTrialPilot && (!rules.starMode.path || GrowthPath.peak(s, appId) >= GrowthPath.mutationRank) && !s.challengeBoard && s.deckMutationPilot == null &&
             !(rules.prestigeExchangePilot && s.account.prestigeExchange?.mutation != null) &&
             s.backup.cloud.syncs >= 2 && appId in s.active && appId in s.appLevels && s.account.stars(appId) >= rules.premiumMaxStars
 

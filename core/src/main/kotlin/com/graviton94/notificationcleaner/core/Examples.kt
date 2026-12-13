@@ -172,7 +172,7 @@ fun main(args: Array<String> = emptyArray()) {
             !it.startsWith("--") || it in listOf("--mutation-trial", "--prestige-exchange", "--deck-upgrades", "--recovery-jobs",
                 "--board-tools", "--notification-swap", "--spam-filter-steps", "--spam-shield") || it == appEffects || it == starMode ||
                 (it == saveTo && it.substringAfter("=").isNotEmpty())
-        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--prestige-exchange] [--deck-upgrades] [--recovery-jobs] [--board-tools|--notification-swap|--spam-filter-steps|--spam-shield] [--star-mode=Off|Evolved|Sets|RankSets] [--app-effects=mode] [--save-to=path]" }
+        }) { "serve [port] [assets] [initialSave] [--mutation-trial] [--prestige-exchange] [--deck-upgrades] [--recovery-jobs] [--board-tools|--notification-swap|--spam-filter-steps|--spam-shield] [--star-mode=Off|Evolved|Sets|RankSets|Path|PathTen] [--app-effects=mode] [--save-to=path]" }
         return serve(
             positional.getOrNull(0)?.toInt() ?: 8765,
             java.io.File(positional.getOrNull(1) ?: "../app/src/main/assets/game"),

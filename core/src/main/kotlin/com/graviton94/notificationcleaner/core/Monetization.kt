@@ -104,7 +104,8 @@ data class CommerceOffers(
         if (first) pack.data * FIRST_TOP_UP_MULTIPLIER else pack.data
 
     fun voucherValue(rules: RuleSet): Long = Catalog.apps.first { it.tier == 5 }.let {
-        rules.premiumCost(it, 1) + rules.premiumCost(it, 2)
+        if (rules.starMode.path) rules.premiumCost(it, 1) / GrowthPath.units(it.tier, 1)
+        else rules.premiumCost(it, 1) + rules.premiumCost(it, 2)
     }
 
     fun starterValue(rules: RuleSet): Long =
@@ -123,7 +124,7 @@ data class Account(
     val streak: Int = 0,
     /** Free uses of credit items (from attendance), spent like a purchase without data. */
     val tickets: Map<CreditItem, Int> = emptyMap(),
-    /** 프리미엄 ★ 선택권: +1 star on any unlocked app, up to [RuleSet.voucherMaxStars]. */
+    /** Unspent account-wide voucher units. */
     val starVouchers: Int = 0,
     val titles: Set<String> = emptySet(),
     /** Lifetime counters for achievements (Meta.kt), keyed by [Stat] name. */
@@ -198,6 +199,8 @@ data class Account(
     /** First main-board swipe that left the battery empty. */
     val firstBatteryDepletedAtMs: Long? = null,
     val mutationTrial: MutationTrialProgress? = null,
+    val rankRecords: Map<String, Int> = emptyMap(),
+    val deferOpeningUnits: Boolean = false,
     val recoveryPaidCycle: Int? = null,
     val notificationSwapUnlocked: Boolean = false,
     val notificationSwapChargeCycle: Int? = null,
@@ -313,21 +316,40 @@ class Shop(private val engine: Engine) {
     }
 
     /** 30-day consecutive attendance board: once per calendar day; a missed day starts again at day 1. */
+    private fun deferUnits(s: GameState, now: Long): Boolean {
+        if (rules.starMode != StarMode.PathTen) return false
+        val a = s.account
+        return if (a.attendDay < dayOf(now) && attendanceDay(s, now) == 1)
+            a.attendDay >= 0 && a.streak < rules.attendanceBoard.size
+        else a.deferOpeningUnits
+    }
+
+    fun attendanceReward(s: GameState, now: Long, day: Int): AttendReward =
+        GrowthPath.attendance(rules, day, deferUnits(s,now))
+
     fun claimAttendance(s: GameState, now: Long): GameState {
         if (s.account.attendDay >= dayOf(now)) return s
         val day = attendanceDay(s, now)
-        val r = rules.attendanceBoard[day - 1]
+        val r = attendanceReward(s,now,day)
         val reward = credit(s, r.data).withAccount { a ->
             val t = a.tickets.toMutableMap().also { m -> r.tickets.forEach { (k, n) -> m.merge(k, n, Int::plus) } }
-            a.copy(attendDay = dayOf(now), streak = day, tickets = t, starVouchers = a.starVouchers + r.starVouchers, titles = a.titles + listOfNotNull(r.title))
+            a.copy(attendDay = dayOf(now), streak = day, deferOpeningUnits = deferUnits(s,now), tickets = t, starVouchers = a.starVouchers + r.starVouchers, titles = a.titles + listOfNotNull(r.title))
         }
         return GrowthProgress.recordCounter(reward, Achievement.Streak30)
     }
 
-    /** Spend a 프리미엄 ★ 선택권 on [appId]. */
+    /** Cost in voucher units, or null if the next rank is locked. */
+    fun voucherCost(s: GameState, appId: String): Int? {
+        if (!premiumOpen(s, appId)) return null
+        val n = s.account.stars(appId) + 1
+        return if (rules.starMode.path) GrowthPath.units(Catalog.app(appId).tier, n)
+            else if (n <= rules.voucherMaxStars) 1 else null
+    }
+
     fun useStarVoucher(s: GameState, appId: String): GameState? {
-        if (s.account.starVouchers <= 0 || !premiumOpen(s, appId) || s.account.stars(appId) >= rules.voucherMaxStars) return null
-        return s.withAccount { it.copy(starVouchers = it.starVouchers - 1, premium = it.premium + (appId to it.stars(appId) + 1)) }
+        val cost = voucherCost(s, appId) ?: return null
+        if (s.account.starVouchers < cost) return null
+        return s.withAccount { it.copy(starVouchers = it.starVouchers - cost, premium = it.premium + (appId to it.stars(appId) + 1)) }
     }
 
     /** Spend a ticket: the item's effect, no data, no daily limit. */
@@ -397,6 +419,7 @@ class Shop(private val engine: Engine) {
     fun premiumOpen(s: GameState, appId: String): Boolean {
         if (rules.starMode != StarMode.Off && appId !in StarEvolution.curves) return false
         val app = Catalog.app(appId)
+        if (rules.starMode.path) return GrowthPath.qualified(s, appId, s.account.stars(appId) + 1)
         val ever = maxOf(s.backup.bestLevel, s.level)
         return app.unlockLevel <= ever && s.account.stars(appId) < rules.premiumMaxStars
     }
@@ -421,6 +444,7 @@ class Shop(private val engine: Engine) {
     // Ads and the credit shop share their rewards --------------------------------------------
 
     fun adsLeft(s: GameState, slot: AdSlot, now: Long): Int {
+        if (rules.starMode.path && slot == AdSlot.FreeUpgrade && s.active.none { engine.canRank(s,it) }) return 0
         val a = s.account
         return if (a.adDay < dayOf(now)) slot.daily else slot.daily - (a.adUses[slot] ?: 0)
     }
@@ -450,7 +474,14 @@ class Shop(private val engine: Engine) {
             AdSlot.Battery -> engine.addEnergy(counted, rules.batteryAdCells, now)
             AdSlot.CreditBox -> credit(counted, rules.adCredits)
             AdSlot.Overclock -> overclock(counted, now, 60)
-            AdSlot.FreeUpgrade -> engine.bestApp(counted).let { id -> counted.copy(appLevels = counted.appLevels + (id to (counted.appLevels[id] ?: 1) + rules.freeUpgradeLevels)) }
+            AdSlot.FreeUpgrade -> {
+                val eligible = counted.active.filter { engine.canRank(counted,it) }
+                if (eligible.isEmpty()) return null
+                val id = engine.bestApp(counted.copy(active = eligible))
+                val old = counted.appLevels.getValue(id)
+                val gain = minOf(rules.freeUpgradeLevels, engine.rankCap(counted) - old)
+                counted.copy(appLevels = counted.appLevels + (id to old + gain))
+            }
         }
     }
 

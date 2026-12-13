@@ -114,7 +114,7 @@ fun serve(
             "buyItem" -> session.buyItem(q.getValue("item"), now)
             "watchAd" -> session.watchAd(q.getValue("slot"), "fakead-" + System.nanoTime(), now)
             "buyPass" -> session.buyPass(q.getValue("kind"), "fake-" + System.nanoTime(), now)
-            "premium" -> session.premium(q.getValue("app"), q["voucher"] == "1", now)
+            "premium" -> session.premium(q.getValue("app"), q["voucher"] == "1", now, q["targetStar"]?.toIntOrNull())
             "claimMissions" -> session.claimMissions(now)
             "claimAll" -> session.claimAll(now)
             "claimOpening" -> session.claimOpening(now)

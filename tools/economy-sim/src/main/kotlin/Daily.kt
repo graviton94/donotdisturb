@@ -7,6 +7,7 @@ import com.graviton94.notificationcleaner.core.CloudItem
 import com.graviton94.notificationcleaner.core.CollectionRewards
 import com.graviton94.notificationcleaner.core.LiveTuning
 import com.graviton94.notificationcleaner.core.Engine
+import com.graviton94.notificationcleaner.core.GrowthPath
 import com.graviton94.notificationcleaner.core.EventCard
 import com.graviton94.notificationcleaner.core.GameState
 import com.graviton94.notificationcleaner.core.GrowthProgress
@@ -27,6 +28,9 @@ import com.graviton94.notificationcleaner.core.account
  */
 
 /** SIM_RULES="overclockPermille=3000,premiumStepPermille=2000": try rule values without touching the engine. */
+internal val pathTarget = System.getenv("SIM_PATH_TARGET")?.also {
+    require(it == "game_monster" || it == "game_blocks")
+}
 internal val simLiveRules = System.getenv("SIM_LIVE_RULES") == "1"
 internal val jellyGuideFollowPercent = System.getenv("SIM_JELLY_GUIDE_FOLLOW_PERCENT")?.toInt()?.also {
     require(it in 0..100) { "SIM_JELLY_GUIDE_FOLLOW_PERCENT must be 0..100" }
@@ -249,6 +253,19 @@ interface DailyAudit {
 }
 
 class Timeline {
+    var firstUnits: Double? = null
+    var firstVoucher: Double? = null
+    var unitsUsed = 0
+    var voucherSteps = 0
+    var cappedDeck = 0
+    var cappedAll = 0
+    var cappedAny = 0
+    var pathChecks = 0
+    var firstFive: Double? = null
+    var mutationReady: Double? = null
+    var starData = 0L
+    var targetRank = 0
+    var targetSpend = java.math.BigInteger.ZERO
     /** (active minutes, day, label) of every first-time unlock. */
     val unlocks = mutableListOf<Triple<Double, Double, String>>()
     val tierDay = sortedMapOf<Int, Double>()
@@ -408,6 +425,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 audit?.payment("offline", s, back, begin)
                 if (settlement.liveEventExtra.signum() > 0) audit?.offlineEvent(settlement.liveEventExtra)
                 s = if (screenOnly) shop.claimPassDaily(shop.claimAttendance(back, begin), begin) else back
+                tl.vouchersEarned += s.account.starVouchers - back.account.starVouchers
                 tl.offlineP += got
                 t = begin
                 observe()
@@ -515,6 +533,17 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     }
                 }
                 tl.activeP += o.walletPaid
+                if (engine.rules.starMode.path) {
+                    tl.pathChecks++
+                    val cap = engine.rankCap(s)
+                    if (s.active.any { s.appLevels.getValue(it) >= cap }) {
+                        tl.cappedAny++
+                        if (s.active.all { s.appLevels.getValue(it) >= cap }) {
+                            tl.cappedDeck++
+                            if (s.appLevels.values.all { it >= cap }) tl.cappedAll++
+                        }
+                    }
+                }
                 val (spent, bought) = spend(s, deckPolicy)
                 if (spent !== s) audit?.shopSpend(s, spent)
                 s = spent
@@ -576,6 +605,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             if (screenOnly && claimBookRewards && s.account.claimedBook.size < CollectionRewards.milestones.keys.count { it <= Catalog.apps.size }) {
                 for (at in CollectionRewards.milestones.keys) {
                     val claimed = CollectionRewards.claimBook(s, at, shop) ?: continue
+                    tl.vouchersEarned += claimed.account.starVouchers - s.account.starVouchers
                     s = claimed
                     audit?.screenAction("claimBook", at.toString())
                 }
@@ -760,18 +790,58 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
     }
     while (true) s = shop.useTicket(s, CreditItem.Overclock, t)?.also { audit?.ticketUsed(CreditItem.Overclock) } ?: break
     if (starOwner != null) return s
+    if (tl.firstUnits == null && s.account.starVouchers > 0) tl.firstUnits = dayOf(t)
+    // A controlled owner tries to finish one mutation instead of spreading
+    // every payment over the current deck. Keep the rest of the loop intact.
+    val target = pathTarget
+    if (target != null) {
+        require(engine.rules.starMode.path && screenOnly)
+        if (target in s.appLevels) {
+            if (s.appLevels.getValue(target) < GrowthPath.mutationRank) {
+                val start = s
+                val budget = s.wallet / java.math.BigInteger.TEN
+                for (step in 1..10) {
+                    if (s.appLevels.getValue(target) >= GrowthPath.mutationRank) break
+                    val after = engine.upgrade(s,target)
+                    if (after === s || start.wallet - after.wallet > budget) break
+                    audit?.screenAction("upgrade",target)
+                    s = after
+                }
+                if (s !== start) {
+                    tl.targetSpend += start.wallet - s.wallet
+                    audit?.shopSpend(start, s)
+                }
+            }
+            tl.targetRank = maxOf(tl.targetRank, s.appLevels.getValue(target))
+        }
+    }
+    val saving = target != null && target in tl.appBuys && s.account.stars(target) < 5
+    val candidates = if (saving) listOfNotNull(target) else s.active
     // Star vouchers go to the deck's best app first.
     while (s.account.starVouchers > 0) {
-        val id = s.active.filter { s.account.stars(it) < engine.rules.voucherMaxStars && shop.premiumOpen(s, it) }.maxByOrNull { Catalog.app(it).tier } ?: break
+        val id = candidates.filter { (shop.voucherCost(s,it) ?: Int.MAX_VALUE) <= s.account.starVouchers }.maxByOrNull { Catalog.app(it).tier } ?: break
+        val previous = s.account.starVouchers
         s = shop.useStarVoucher(s, id) ?: break
-        audit?.voucherUsed()
+        val spent = previous - s.account.starVouchers
+        if (tl.firstVoucher == null) tl.firstVoucher = dayOf(t)
+        tl.unitsUsed += spent
+        tl.voucherSteps++
+        repeat(spent) { audit?.voucherUsed() }
     }
     // Premium: the next star of the deck's best app, as soon as it is affordable.
     while (true) {
-        val id = s.active.filter { shop.premiumOpen(s, it) }.maxByOrNull { Catalog.app(it).tier * 10 - s.account.stars(it) } ?: break
+        val id = candidates.filter { shop.premiumOpen(s, it) }.maxByOrNull { Catalog.app(it).tier * 10 - s.account.stars(it) } ?: break
         val upgraded = shop.upgradePremium(s, id) ?: break
+        tl.starData += s.account.credits - upgraded.account.credits
         audit?.starBought(s.account.credits - upgraded.account.credits)
         s = upgraded
+    }
+    if (engine.rules.starMode.path) {
+        if (tl.firstFive == null && s.account.premium.values.any { it == 5 }) tl.firstFive = dayOf(t)
+        if (tl.mutationReady == null && s.backup.cloud.syncs >= 2 && listOf("game_blocks","game_monster").any {
+            it in s.appLevels && s.account.stars(it) >= 5 &&
+                GrowthPath.peak(s,it) >= GrowthPath.mutationRank
+        }) tl.mutationReady = dayOf(t)
     }
     return s
 }

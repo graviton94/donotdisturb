@@ -459,6 +459,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun minSlots(s: GameState) = minOf(rules.minSlots(s.level), s.appLevels.size)
     fun eventSlots(s: GameState) = rules.eventSlots(s.level, s.backup)
     fun bestTier(s: GameState) = s.active.maxOf { Catalog.app(it).tier }
+    fun rankCap(s: GameState) = GrowthPath.cap(rules, s)
+    fun canRank(s: GameState, id: String) = (s.appLevels[id] ?: Int.MAX_VALUE) < rankCap(s)
     fun bestApp(s: GameState) = s.active.maxBy { Catalog.app(it).tier * 1_000 + (s.appLevels[it] ?: 1) }
     private fun longEconomy(s: GameState): Boolean =
         s.account.dailyGoals != null || maxOf(s.level, s.backup.bestLevel) > 400 || s.backup.lifetimeWide != null ||
@@ -641,7 +643,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val rd = rules.regionDigitPercent * (digits(s.regionCleared[app.region]) - 1)
         val cd = rules.categoryDigitPercent * (digits(s.categoryCleared[app.category]) - 1)
         val pro = if (app.id in s.pro) BigInteger.valueOf(rules.proMultiplier) else BigInteger.ONE
-        val rankSteps = if (rules.starMode == StarMode.RankSets && !s.challengeBoard) (level / 10).coerceIn(0, 8) else 0
+        val rankSteps = if (s.challengeBoard) 0 else rules.extraSteps(level)
         val unscaled = num * BigInteger.valueOf((100L + rd) * (100L + cd)) * pro
         val native = if (rankSteps == 0) unscaled else unscaled * BigInteger.valueOf(2L + rankSteps)
         val nativeDen = if (rankSteps == 0) den * tenThousand else den * tenThousand * BigInteger.TWO
@@ -711,6 +713,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val effect = effectPermille(s, app, count, 0, EarnCtx())
         val premium = rules.premiumPermille(s.account.stars(appId)) * 1_000L
         val current = s.appLevels.getValue(appId)
+        if (current >= rankCap(s)) return ZERO
         val deck = deckMultiplier(s, app, groups, current)
         val nextDeck = if (rules.progressionV3 && rules.v3AppCurve && current + 1 == rules.earlyAppStep(app))
             deckMultiplier(s, app, groups, current + 1) else deck
@@ -868,7 +871,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun factoryReset(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? {
         if (s.level < rules.resetLevel) return null
         val paid = applyPrestigePass(s, now, resetFilesWithBooster(s, backupFilesExact(s)))
-        val account = PrestigeExchange.afterPrestige(rules, s.rememberCollection().account.copy(backupBoost = false),
+        val account = PrestigeExchange.afterPrestige(rules, GrowthPath.seal(rules, s.rememberCollection()).copy(backupBoost = false),
             exchange, factory = true, paid = paid.signum() > 0) ?: return null
         val files = s.backup.filesExact + paid
         val lifetime = s.backup.lifetimeExact + paid
@@ -1011,8 +1014,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun sync(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? {
         if (!canSync(s, now)) return null
         val gb = cloudGbExact(s, now)
-        val c = s.rememberCollection().backup.cloud
-        val account = PrestigeExchange.afterPrestige(rules, c.account, exchange, factory = false, paid = gb.signum() > 0)
+        val collected = s.rememberCollection()
+        val c = collected.backup.cloud
+        val account = PrestigeExchange.afterPrestige(rules, GrowthPath.seal(rules, collected), exchange, factory = false, paid = gb.signum() > 0)
             ?: return null
         val spendable = c.gbExact + applyPrestigePass(s, now, gb)
         val lifetime = c.lifetimeExact + gb
@@ -1281,6 +1285,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var chain = 0
         var merges = 0
         var igniterBp = 0
+        val protectGauge = rules.starGaugeOverflow && rules.starMode.path && !state.challengeBoard
+        var greenExtra = 0
         var pattern = state.pattern
         val regionAdd = mutableMapOf<Region, BigInteger>()
         val categoryAdd = mutableMapOf<Category, BigInteger>()
@@ -1362,10 +1368,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 var e = ZERO
                 when (removed.event!!) {
                     EventCard.Update -> {
-                        val app = state.active[rng.next(state.active.size)]
-                        val lv = (s.appLevels[app] ?: 1) + 1
-                        s = s.copy(appLevels = s.appLevels + (app to lv))
-                        beats += Beat.FreeUpgrade(app, lv)
+                        val targets = state.active.filter { canRank(s, it) }
+                        if (targets.isNotEmpty()) {
+                            val app = targets[rng.next(targets.size)]
+                            val lv = s.appLevels.getValue(app) + 1
+                            s = s.copy(appLevels = s.appLevels + (app to lv))
+                            beats += Beat.FreeUpgrade(app, lv)
+                        }
                     }
                     EventCard.AllHands -> {
                         val a = state.active[rng.next(state.active.size)]
@@ -1376,7 +1385,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     EventCard.Otp -> e = state.lastEarned * BigInteger.TEN
                     EventCard.Sale -> s = s.copy(saleNext = true)
                     EventCard.GroupText -> for (i in rows.indices) if (rows[i].kind == RowKind.App) rows[i] = rows[i].copy(count = rows[i].count + 1)
-                    EventCard.Firmware -> s = s.copy(appLevels = s.appLevels.mapValues { (id, lv) -> if (id in s.active) lv + 1 else lv })
+                    EventCard.Firmware -> s = s.copy(appLevels = s.appLevels.mapValues { (id, lv) -> if (id in s.active && lv < rankCap(s)) lv + 1 else lv })
                     EventCard.Lotto -> if (rng.next(2) == 1) e = state.lastEarned * BigInteger.valueOf(1L + rng.next(60))
                     EventCard.Birthday -> e = IncomeRewards.amount(state, 10_000)
                     EventCard.Drill -> { drillUntil = now + rules.drillMs; drillTaps = 0 }
@@ -1573,7 +1582,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                         greenFever = true
                         greenBurstEffects = effects
                     }
-                } else { igniterBp += star(s, "green", 15); fired() }
+                } else {
+                    val bp = star(s, "green", 15)
+                    if (protectGauge) greenExtra += bp - 15
+                    igniterBp += if (protectGauge) 15 else bp
+                    fired()
+                }
                 "music" -> { chainBonus += 1 + extra(); pendingChainEffect = true }
                 "alarm" -> { pattern = pattern + List(1 + extra()) { "alarm" }; fired() }
                 "flash" -> rows.indexOfFirst { it.kind == RowKind.Spam }.takeIf { it >= 0 }
@@ -1677,6 +1691,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val deckBoost = when {
                 merges == 0 -> 0
                 refreshedOther -> if (on(s, "settings")) 5 else 0
+                protectGauge -> listOf("search", "settings", "ai").count { on(s, it) } * 5
                 else -> listOf("search", "settings", "ai").sumOf { if (on(s, it)) star(s, it, 5) else 0 }
             }
             val baseGain = (165 + 10 * merges.coerceAtMost(2) + 20 * physicalBursts.coerceAtMost(2) +
@@ -1694,6 +1709,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     setGaugeAdded?.put(id, delta)
                     sources?.add(id)
                 }
+            }
+            // Only earned star deltas bypass the base gain cap, never the full meter.
+            if (protectGauge) {
+                addGauge("green", greenExtra)
+                if (merges > 0) for (id in listOf("search", "settings", "ai"))
+                    if (on(s, id)) addGauge(id, star(s, id, 5) - 5)
             }
             if (physicalBursts >= 2) addGauge("ignition", setValue(s, StarEvolution.fever))
             if (removed?.kind == RowKind.Spam && on(s, "secret")) addGauge("secret", star(s, "secret", 0))
@@ -2418,7 +2439,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun upgrade(s: GameState, appId: String): GameState {
         val level = s.appLevels[appId] ?: return s
-        if (level == Int.MAX_VALUE) return s
+        if (level >= rankCap(s)) return s
         val price = upgradePrice(s, appId)
         if (s.wallet < price) return s
         return s.copy(wallet = s.wallet - price, appLevels = s.appLevels + (appId to level + 1))
@@ -2442,7 +2463,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     }
 
     private fun buyTailRanks(s: GameState, app: AppDef, rank: Int, remaining: Int): Pair<GameState, Int> {
-        val limit = minOf(remaining, Int.MAX_VALUE - rank)
+        val limit = minOf(remaining, (rankCap(s) - rank).coerceAtLeast(0))
         if (limit == 0) return s to 0
         val discount = rankDiscount(s, app)
         fun cost(count: Int) = rules.tailUpgradeCost(app, rank, count, discount)
@@ -2468,7 +2489,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun upgradeCost(s: GameState, appId: String, times: Int): BigInteger {
         val app = Catalog.app(appId)
         val rank = s.appLevels[appId] ?: 1
-        val count = times.coerceIn(0, Int.MAX_VALUE - rank)
+        val count = times.coerceIn(0, (rankCap(s) - rank).coerceAtLeast(0))
         val individual = if (rules.progressionV3) minOf(count, (Progression.APP_CONTINUATION - rank).coerceAtLeast(0)) else count
         var total = ZERO
         for (offset in 0 until individual) total += priceAtRank(s, app, rank + offset)
@@ -2486,7 +2507,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             var cheapest = cur.wallet
             for (id in upgradeOrder(cur)) {
                 val level = cur.appLevels[id] ?: continue
-                if (level > lowest) continue
+                if (level > lowest || level >= rankCap(cur)) continue
                 val price = upgradePrice(cur, id)
                 if (price > cur.wallet || (choice != null && level == lowest && price >= cheapest)) continue
                 choice = id

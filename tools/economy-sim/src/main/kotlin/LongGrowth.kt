@@ -234,7 +234,7 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
     val trackDailyEffects = System.getenv("SIM_DAILY_APP_EFFECTS") == "1"
     val parameters = "schema=9;days=$days;seeds=$seedIds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"};syncAfterReset=$syncAfterReset" +
-        (starOwner?.let { ";owner=$it" } ?: "") + (if (simLiveRules) ";preset=v3" else "") + (if (trackDailyEffects) ";dailyAppEffects=true" else "") +
+        (pathTarget?.let { ";target=$it" } ?: "") + (starOwner?.let { ";owner=$it" } ?: "") + (if (simLiveRules) ";preset=v3" else "") + (if (trackDailyEffects) ";dailyAppEffects=true" else "") +
         (jellyGuideFollowPercent?.let { ";jellyGuideFollowPercent=$it" } ?: "") + (if (noMega) ";noMega=true" else "")
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")
@@ -247,6 +247,11 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
         val timeline = playDays(seed.toLong(), days, DayPlan(sessions, minutes), true, payer = profile.payer,
             slots = profile.slots, audit = a, input = input, deckPolicy = deckPolicy)
         a.emitOpenRun(days)
+        if (simRules().starMode.path) with(timeline) {
+            check(vouchersEarned == unitsUsed + vouchers)
+            csv(File(out, "$prefix.path.csv"), listOf("profile","seed","first_supply","first_use","issued","spent","left","steps","data_spent","first_five","mutation_ready","checks","any_active_cap","all_active_cap","all_owned_cap","target_rank","target_spend"),
+                sequenceOf(listOf(profile.payer,seed,firstUnits,firstVoucher,vouchersEarned,unitsUsed,vouchers,voucherSteps,starData,firstFive,mutationReady,pathChecks,cappedAny,cappedDeck,cappedAll,targetRank,targetSpend)))
+        }
         csv(File(out, "$prefix.stars.csv"), listOf("app", "stars"), timeline.premiumByApp.asSequence().map { listOf(it.key, it.value) })
         csv(File(out, "$prefix.sets.csv"), listOf("set", "equipped_swipes"), a.starSets.asSequence().map { listOf(it.key, it.value) })
         csv(File(out, "$prefix.rhythm.csv"), listOf("profile", "seed", "run", "ending", "start_day", "end_day",

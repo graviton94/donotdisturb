@@ -774,7 +774,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         return PlayPassUpdate(after !== before, granted)
     }
 
-    fun premium(appId: String, voucher: Boolean, now: Long): String = act(now) { s ->
+    fun premium(appId: String, voucher: Boolean, now: Long, targetStar: Int? = null): String = act(now) { s ->
+        if (engine.rules.starMode.path && targetStar != s.account.stars(appId) + 1) return@act s
         (if (voucher) shop.useStarVoucher(s, appId) else shop.upgradePremium(s, appId)) ?: s
     }
 
@@ -1148,6 +1149,31 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         put("canBuy", id !in s.appLevels && engine.unlocked(s, id) && s.wallet >= price)
     }
 
+    private fun JsonObjectBuilder.putRankPath(s: GameState, app: AppDef) {
+        val target = s.account.stars(app.id) + 1
+        putJsonObject("rankPath") {
+            put("cap", engine.rankCap(s))
+            put("atCap", !engine.canRank(s, app.id))
+            put("peak", GrowthPath.peak(s, app.id))
+            if (target <= engine.rules.premiumMaxStars && app.id in StarEvolution.curves) {
+                put("targetStar", target)
+                put("rankRequired", GrowthPath.required(target))
+                val cost = GrowthPath.units(app.tier, target)
+                put("voucherCost", cost)
+                put("voucherShort", (cost - s.account.starVouchers).coerceAtLeast(0))
+                put("eligible", shop.premiumOpen(s, app.id))
+            }
+            if (app.id in MutationTrials.choices) {
+                put("mutationRankRequired", GrowthPath.mutationRank)
+                put("mutationRankMet", GrowthPath.peak(s, app.id) >= GrowthPath.mutationRank)
+                put("mutationSyncsLeft", (2 - s.backup.cloud.syncs).coerceAtLeast(0))
+                val remaining = target..engine.rules.premiumMaxStars
+                put("unitsToFive", remaining.sumOf { GrowthPath.units(app.tier, it) })
+                put("dataToFive", remaining.sumOf { engine.rules.premiumCost(app, it) })
+            }
+        }
+    }
+
     fun bm(now: Long): String {
         val s = tick(now)
         val a = s.account
@@ -1209,7 +1235,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                         put("id", app.id); put("name", app.name); put("tier", app.tier); put("stars", stars); put("max", r.premiumMaxStars)
                         put("open", shop.premiumOpen(s, app.id)); put("price", if (stars < r.premiumMaxStars) shop.premiumPrice(s, app.id) else 0)
                         if (r.starMode != StarMode.Off && !s.challengeBoard) with(StarEvolution) { describe(s, app.id) }
-                        put("permille", r.premiumPermille(stars)); put("voucherOk", stars < r.voucherMaxStars)
+                        put("permille", r.premiumPermille(stars)); put("voucherOk", if (r.starMode.path)
+                            shop.voucherCost(s, app.id)?.let { it <= a.starVouchers } == true else stars < r.voucherMaxStars)
+                        if (r.starMode.path && !s.challengeBoard) putRankPath(s, app)
                     })
                 }
             }
@@ -1218,7 +1246,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("today", shop.attendanceDay(s, now))
             put("claimedToday", a.attendDay == dayOf(now))
             putJsonArray("board") {
-                r.attendanceBoard.forEach { d -> add(buildJsonObject {
+                r.attendanceBoard.indices.forEach { index -> add(buildJsonObject {
+                    val d = shop.attendanceReward(s, now, index + 1)
                     put("data", d.data); put("vouchers", d.starVouchers); d.title?.let { put("title", it) }
                     putJsonArray("tickets") { d.tickets.forEach { (k, v) -> add(buildJsonObject { put("id", k.name); put("label", k.label); put("n", v) }) } }
                 }) }
@@ -1253,7 +1282,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         return buildJsonObject {
             put("state", snap(s, now, filesNow))
             if (home != null) put("challenge", challengeState(s, now))
-            val nextActivePrice = engine.upgradeOrder(s).filter { (s.appLevels[it] ?: Int.MAX_VALUE) < Int.MAX_VALUE }.minOfOrNull { engine.upgradePrice(s, it) }
+            val nextActivePrice = engine.upgradeOrder(s).filter { engine.canRank(s, it) }.minOfOrNull { engine.upgradePrice(s, it) }
             putJsonObject("upgradeAll") {
                 put("canBuy", nextActivePrice != null && s.wallet >= nextActivePrice)
                 amount("shortfallP", nextActivePrice?.minus(s.wallet)?.max(BigInteger.ZERO) ?: BigInteger.ZERO)
@@ -1341,20 +1370,21 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                             val lv = s.appLevels[a.id] ?: 1
                             put("level", lv)
                             val rate = income.getValue(a.id)
+                            if (r.starMode.path && !s.challengeBoard) putRankPath(s, a)
                             put("incomeScore", ranks.getValue(rate))
                             put("incomePerMinShort", short(rate))
                             val price = engine.upgradePrice(s, a.id)
                             amount("price1", price)
                             putJsonObject("nextUpgrade") {
                                 put("stage", lv)
-                                put("nextStage", lv + 1)
+                                put("nextStage", if (engine.canRank(s, a.id)) lv + 1 else lv)
                                 amount("goalP", price)
                                 put("progressPermille", GrowthProgress.progressPermille(s.wallet, price))
                                 amount("clearGainP", engine.upgradeEarnGain(s, a.id, BigInteger.ONE))
                                 val (appGain, deckGain) = forecast.upgradeGain(a.id)
                                 amount("gainPerMin", appGain)
                                 amount("deckPowerDelta", deckGain)
-                                put("canBuy", lv < Int.MAX_VALUE && s.wallet >= price)
+                                put("canBuy", engine.canRank(s, a.id) && s.wallet >= price)
                             }
                             put("price10", big(engine.upgradeCost(s, a.id, 10)))
                             put("maxN", engine.upgradeMax(s, a.id).second)
@@ -1812,6 +1842,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     }
 
     private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
+        if (engine.rules.starMode.path && !s.challengeBoard) put("appRankCap", engine.rankCap(s))
         if (engine.rules.starMode.hasSets && !s.challengeBoard) with(StarEvolution) { describeSets(s) }
         val main = home ?: s
         val gbNow = if (home == null) engine.cloudGbExact(s, now) else BigInteger.ZERO

@@ -30,7 +30,7 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
 
     fun upgradeGain(id: String): Pair<BigInteger, BigInteger> {
         val rank = state.appLevels.getValue(id)
-        if (rank == Int.MAX_VALUE) return ZERO to ZERO
+        if (!engine.canRank(state, id)) return ZERO to ZERO
         val after = state.copy(appLevels = state.appLevels + (id to rank + 1))
         val appGain = engine.appIncomePerMinute(after, id) - engine.appIncomePerMinute(state, id)
         val deckGain = if (id in state.active) deckPower(after) - power else ZERO

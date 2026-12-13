@@ -61,7 +61,7 @@ internal object PrestigeExchange {
 
     fun starTargets(engine: Engine, s: GameState, voucher: StarExchangeVoucher): List<String> =
         Catalog.forRules(engine.rules).filter { it.tier == voucher.tier && s.account.stars(it.id) == 0 &&
-            targetOpen(engine, s, it.id) }.map { it.id }
+            targetOpen(engine, s, it.id) && (!engine.rules.starMode.path || GrowthPath.qualified(s,it.id,voucher.stars)) }.map { it.id }
 
     fun assignStar(engine: Engine, s: GameState, generation: Long, id: String, app: String): GameState? {
         if (!engine.rules.prestigeExchangePilot || s.challengeBoard) return null
@@ -78,7 +78,8 @@ internal object PrestigeExchange {
 
     fun mutationTargets(engine: Engine, s: GameState, grade: Int): List<String> {
         if (grade != 1 || s.backup.cloud.syncs < 2) return emptyList()
-        return MutationTrials.choices.keys.filter { s.account.stars(it) >= engine.rules.premiumMaxStars && targetOpen(engine, s, it) }
+        return MutationTrials.choices.keys.filter { s.account.stars(it) >= engine.rules.premiumMaxStars && targetOpen(engine, s, it) &&
+            (!engine.rules.starMode.path || GrowthPath.peak(s,it) >= GrowthPath.mutationRank && it in s.appLevels) }
     }
 
     fun researchOffers(engine: Engine, s: GameState): List<String> {

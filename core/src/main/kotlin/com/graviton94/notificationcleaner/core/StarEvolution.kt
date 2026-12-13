@@ -3,8 +3,9 @@ package com.graviton94.notificationcleaner.core
 import kotlinx.serialization.json.*
 
 enum class StarMode {
-    Off, Evolved, Sets, RankSets;
-    val hasSets get() = this == Sets || this == RankSets
+    Off, Evolved, Sets, RankSets, Path, PathTen;
+    val path get() = this == Path || this == PathTen
+    val hasSets get() = this == Sets || this == RankSets || path
 }
 
 data class StarCurve(val kind: String, val values: List<Int>) {

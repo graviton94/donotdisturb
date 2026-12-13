@@ -82,39 +82,11 @@ internal fun starStudy(out: File) {
         for (policy in policies) for (seed in 1L..8L) {
             val e = if (policy == "NoSet") Engine(rules.copy(starMode = StarMode.Evolved)) else engine
             val stars = ranks(deck, policy)
-            var s = purchase(e, fixture(e, active, seed), stars)
+            val s = purchase(e, fixture(e, active, seed), stars)
             if (policy == "Focus" && seed == 1L) File(fixtures,"$deck.json").writeText(SaveCodec.encode(s))
-            var hits = 0
-            var fevers = 0
-            var spike = 0
-            var gauge = 0
-            var energy = 0
-            var gross = BigInteger.ZERO
-            var elapsed = 0L
-            for (minutes in listOf(15,60)) {
-                while (elapsed < 60_000L * minutes) {
-                    val now = epoch + elapsed
-                    s = e.tick(s, now)
-                    if (s.feverGaugeBp >= 10_000 && !e.feverActive(s, now)) {
-                        s = e.startFever(s, now)
-                        fevers++
-                    }
-                    val id = e.bestTarget(s, now)
-                    if (id == null) {
-                        elapsed += (s.nextChargeAt - now).coerceIn(1, 60_000L)
-                        continue
-                    }
-                    val o = checkNotNull(e.swipe(s, id, now, visuals = true))
-                    if (deck in o.effectSources) hits++
-                    if (o.beats.count { it is Beat.Burst } >= 3) spike++
-                    gauge += o.state.feverGaugeBp - s.feverGaugeBp
-                    energy += (o.state.energy - s.energy + if (!o.fever && s.freeSwipes == 0) 1 else 0).coerceAtLeast(0)
-                    gross += o.walletPaid
-                    s = o.state
-                    elapsed += 3000
-                }
-                rows += listOf(deck,policy,seed,minutes,price(rules,stars),s.swipes-15,spike,hits,fevers,gauge,energy,gross)
-            }
+            for (stats in playFixed(e, s, deck))
+                rows += listOf(deck,policy,seed,stats.minutes,price(rules,stars)) + stats.values
+
         }
     }
     csv(File(out,"fixed.csv"), listOf("deck","policy","seed","minutes","credits","swipes","triples","set_hits",
@@ -169,4 +141,76 @@ private fun starCensus(out: File, e: Engine, catalog: List<AppDef>) {
         results += listOf(id,total,hits,changes,baseP,positive,bp,cells,boards) + steps.toList()
     }
     csv(File(out,"census.csv"),listOf("app","inputs","source_hits","changed_inputs","zero_p","delta_p","delta_bp","delta_cells","board_changes") + (1..5).map { "changed_at_$it" }, results.asSequence())
+}
+
+private data class FixedStats(val minutes: Int, val values: List<Number>)
+
+private fun playFixed(e: Engine, initial: GameState, setId: String): List<FixedStats> {
+    var s = initial
+    val result = mutableListOf<FixedStats>()
+    var hits = 0
+    var fevers = 0
+    var firstFever = -1
+    var spike = 0
+    var gauge = 0
+    var energy = 0
+    var gross = BigInteger.ZERO
+    var elapsed = 0L
+    for (minutes in listOf(15,60)) {
+        while (elapsed < 60_000L * minutes) {
+            val now = epoch + elapsed
+            s = e.tick(s, now)
+            if (s.feverGaugeBp >= 10_000 && !e.feverActive(s, now)) {
+                s = e.startFever(s, now)
+                if (fevers == 0) firstFever = s.swipes - 15
+                fevers++
+            }
+            val id = e.bestTarget(s, now)
+            if (id == null) {
+                elapsed += (s.nextChargeAt - now).coerceIn(1, 60_000L)
+                continue
+            }
+            val o = checkNotNull(e.swipe(s, id, now, visuals = true))
+            if (setId in o.effectSources) hits++
+            if (o.beats.count { it is Beat.Burst } >= 3) spike++
+            gauge += o.state.feverGaugeBp - s.feverGaugeBp
+            energy += (o.state.energy - s.energy + if (!o.fever && s.freeSwipes == 0) 1 else 0).coerceAtLeast(0)
+            gross += o.walletPaid
+            s = o.state
+            elapsed += 3000
+        }
+        result += FixedStats(minutes,listOf(s.swipes-15,spike,hits,fevers,gauge,energy,gross) + if (setId.isEmpty()) listOf(firstFever) else emptyList())
+    }
+    return result
+}
+
+// Hold the board, ranks and owned deck constant. Rotate the anchor to avoid
+// treating one tier-ten app's specific trigger as the value of the entire tier.
+internal fun voucherStudy(out: File, protect: Boolean = false) {
+    out.mkdirs()
+    val e = Engine(RuleSet.live().copy(starMode = StarMode.PathTen, starGaugeOverflow = protect))
+    val shop = Shop(e)
+    val all = Catalog.forRules(e.rules)
+    fun group(tier: Int) = all.filter { it.tier == tier }.map { it.id }
+    val rows = mutableListOf<List<Any?>>()
+    for ((i,top) in group(10).withIndex()) {
+        val low = group(1).filterIndexed { j, _ -> i != j }
+        val mid = List(2) { group(5)[(2*i+it) % group(5).size] }
+        val deck = low + mid + top
+        check(deck.size == 8)
+        val policies = mapOf("save" to emptyList(), "wide" to low, "pair" to mid, "single" to listOf(top))
+        for (seed in 1L..8L) {
+            val start = fixture(e,deck,seed).withAccount { it.copy(starVouchers=10) }
+            for ((name,ids) in policies) {
+                val s = ids.fold(start) { state, id -> checkNotNull(shop.useStarVoucher(state,id)) }
+                check(s.account.starVouchers == if (ids.isEmpty()) 10 else 0)
+                for (stats in playFixed(e,s,"")) {
+                    rows += listOf(top,seed,name,deck.joinToString("|"),stats.minutes,s.account.starVouchers,
+                        price(e.rules,s.account.premium)) + stats.values
+                }
+            }
+        }
+    }
+    csv(File(out,"vouchers.csv"),listOf("anchor","seed","policy","deck","minutes","left","data_saved",
+        "swipes","triples","set_hits","fevers","gauge_bp","recovered","gross_p","first_fever_swipe"),rows.asSequence())
 }

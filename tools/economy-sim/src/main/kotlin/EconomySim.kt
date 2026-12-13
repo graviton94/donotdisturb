@@ -121,7 +121,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
         if (pro != null) { s = e.buyPro(s, pro); bought += "프로:${Catalog.app(pro).name}"; continue }
         // 3. The upgrade with the best value gain per P, unless saving for an app it would delay a lot.
         if (s.account.dailyGoals != null) return spendVeteranUpgrades(s, appPrice, bought, scopeBudget)
-        val ups = s.active.asSequence().map { id -> id to e.upgradePrice(s, id) }
+        val ups = s.active.asSequence().filter { e.canRank(s,it) }.map { id -> id to e.upgradePrice(s, id) }
             .filter { (_, price) -> s.wallet >= price }
             .map { (id, price) ->
                 val gain = e.upgradeEarnGain(s, id, valuationCount)
@@ -152,6 +152,7 @@ private fun spendVeteranUpgrades(input: GameState, appPrice: BigInteger?, bought
     var state = input
     var scopeBudget = budget
     fun quote(id: String): Quote? {
+        if (!e.canRank(state,id)) return null
         val price = e.upgradePrice(state, id)
         if (price > state.wallet) return null
         val gain = e.upgradeEarnGain(state, id, valuationCount)
@@ -272,6 +273,7 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "voucher-study") return voucherStudy(java.io.File(args[1]), args.getOrNull(2) == "protect")
     if (args.firstOrNull() == "star-study") return starStudy(java.io.File(args[1]))
     if (args.firstOrNull() == "app-effect-replay") return appEffectReplay(java.io.File(args[1]),
         args.drop(2).map { java.io.File(it) })

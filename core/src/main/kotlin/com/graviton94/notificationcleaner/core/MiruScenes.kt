@@ -112,7 +112,7 @@ internal class MiruScenes(private val engine: Engine) {
         val resets = engine.paidFactoryResets(s)
         val synced = s.backup.cloud.syncs > 0
         addWhen("shop") { started && (firstBuy || Catalog.forRules(engine.rules).any { engine.canBuy(s, it.id) }) }
-        addWhen("upgrade") { started && (upgrades(s) > 0 || s.active.any { s.wallet >= engine.upgradePrice(s, it) }) }
+        addWhen("upgrade") { started && (upgrades(s) > 0 || s.active.any { engine.canRank(s, it) && s.wallet >= engine.upgradePrice(s, it) }) }
         addWhen("deck") { started && firstBuy }
         addWhen("synergy") { started && s.active.any { it !in Catalog.starter } && engine.activeSets(s) > 0 }
         addWhen("battery") { started && !s.challengeBoard && s.energy < engine.energyCap(s) }
