@@ -363,7 +363,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             Math.floorMod(mix(s.rng xor (s.swipes.toLong() shl 32) xor id.hashCode().toLong() xor salt.toLong()), 100L) <
                 StarEvolution.value(s, id)
     private fun setValue(s: GameState, set: StarSet) =
-        if (rules.starMode.hasSets) set.amount(s) else 0
+        if (rules.starMode.hasSets && rules.excludedSetForAudit != set.id) set.amount(s) else 0
 
     /** Unique effects work only while the app is in the deck. */
     fun on(s: GameState, appId: String) = appId in s.active

@@ -80,6 +80,7 @@ data class RuleSet(
     // Monetization (docs/bible/17-monetization.md)
     val commerce: CommerceOffers = CommerceOffers(),
     val starMode: StarMode = StarMode.Off,
+    internal val excludedSetForAudit: String? = null,
     val commerceTrial: Boolean = false,
     val retainOverclock: Boolean = true,
     val starGaugeOverflow: Boolean = false,

@@ -42,6 +42,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     val engine: Engine get() = if (home == null) mainEngine else challengeEngine
     private val meta = Meta(baseEngine)
     private val challengeMeta = Meta(challengeEngine)
+    private val setHistory = SetHistory()
     private val chainReading = ChainReading()
     val shop = Shop(baseEngine)
     private var feverEndPending = false
@@ -609,6 +610,11 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val proposed = s.copy(active = apps)
         return buildJsonObject {
             amount("power", deckPower(proposed))
+            if (home == null && engine.rules.starMode.hasSets && !s.challengeBoard) {
+                with(StarEvolution) { describeSets(proposed) }
+                if (apps == s.active && engine.rules.starMode == StarMode.PathTen)
+                    put("starPlans", starPlans(engine, s, setHistory, runKey(s)))
+            }
             putJsonArray("synergies") {
                 fun group(kind: String, name: String, count: Int, pct: Int) = buildJsonObject {
                     put("kind", kind); put("name", name); put("count", count); put("pct", pct)
@@ -2175,6 +2181,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         o: SwipeOutcome, now: Long, before: GameState, scenes: List<JsonObject>, reading: ChainReading.Result? = null,
     ): JsonObject = buildJsonObject {
         put("ok", true)
+        if (home == null && engine.rules.starMode == StarMode.PathTen && !before.challengeBoard)
+            setHistory.record(runKey(before), o, before.freeSwipes > 0 && !engine.guideSwipe(before))
         putProgress(before, now, "swipe", scenes)
         reading?.let {
             putJsonObject("chainReadingResult") {

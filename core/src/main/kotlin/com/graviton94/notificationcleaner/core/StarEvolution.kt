@@ -15,11 +15,20 @@ data class StarCurve(val kind: String, val values: List<Int>) {
 }
 
 data class StarSet(val id: String, val members: List<String>, val unit: String, val low: Int, val high: Int) {
+    private val lowRanks = listOf(3,3)
+    private val highRanks = listOf(5,4,4)
+    fun targets(tier: Int) = when (tier) {
+        1 -> lowRanks
+        2 -> highRanks
+        else -> error("Unknown set tier")
+    }
     fun tier(s: GameState): Int {
         if (s.challengeBoard) return 0
-        fun has(i: Int, n: Int) = members[i] in s.active && s.account.stars(members[i]) >= n
-        if (!has(0, 3) || !has(1, 3)) return 0
-        return if (has(0, 5) && has(1, 4) && has(2, 4)) 2 else 1
+        for (tier in 2 downTo 1) {
+            val ranks = targets(tier)
+            if (ranks.indices.all { members[it] in s.active && s.account.stars(members[it]) >= ranks[it] }) return tier
+        }
+        return 0
     }
     fun amount(s: GameState) = when (tier(s)) { 2 -> high; 1 -> low; else -> 0 }
 }
@@ -116,7 +125,7 @@ object StarEvolution {
                 val next = set.tier(s) + 1
                 put("id", set.id); put("nextTier", next)
                 putJsonArray("missing") {
-                    val ranks = if (next == 1) listOf(3,3) else listOf(5,4,4)
+                    val ranks = set.targets(next)
                     for ((id, rank) in set.members.zip(ranks)) {
                         if (id !in s.active || s.account.stars(id) < rank) addJsonObject {
                             put("id", id); put("required", rank); put("stars", s.account.stars(id))

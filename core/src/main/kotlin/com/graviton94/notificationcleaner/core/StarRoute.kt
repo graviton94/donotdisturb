@@ -9,9 +9,9 @@ internal class StarRoute(private val engine: Engine) {
     data class Quote(val members: List<Member>, val steps: List<Step>, val keepTickets: Route?, val keepData: Route, val shortfall: Long)
 
     fun quote(s: GameState, set: StarSet, tier: Int): Quote? {
-        if (!engine.rules.commerceTrial || engine.rules.starMode!=StarMode.PathTen ||
+        if (engine.rules.starMode!=StarMode.PathTen ||
             s.challengeBoard || tier !in 1..2 || set !in StarEvolution.sets) return null
-        val targets = if (tier==1) listOf(3,3) else listOf(5,4,4)
+        val targets = set.targets(tier)
         val steps = mutableListOf<Step>()
         val members = set.members.zip(targets).map { (id,target) ->
             val current = s.account.stars(id)
