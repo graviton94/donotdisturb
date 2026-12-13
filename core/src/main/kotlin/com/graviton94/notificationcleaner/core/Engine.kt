@@ -279,6 +279,7 @@ data class SwipeOutcome(
     val effectSources: Set<String> = emptySet(),
     val cascadeAddedBeforeScale: BigInteger = ZERO,
     val setGaugeAdded: Map<String,Int> = emptyMap(),
+    val relayAddedBeforeScale: BigInteger = ZERO,
 ) {
     val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid + prestigeCarryPaid
 }
@@ -1293,6 +1294,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var pattern = state.pattern
         val regionAdd = mutableMapOf<Region, BigInteger>()
         val categoryAdd = mutableMapOf<Category, BigInteger>()
+        var relayAdded = ZERO
         var cascadeAdded = ZERO
         val setGaugeAdded = if (rules.starMode.hasSets && visuals) linkedMapOf<String,Int>() else null
         val sources = if (evolving(state) && visuals) linkedSetOf<String>() else null
@@ -1575,11 +1577,16 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                         else -> null
                     }
                     if (special != null) burstPaid = burstPaid * BigInteger.valueOf(star(s, special, 1000).toLong()) / BigInteger.valueOf(1000)
-                    val cascade = if (physicalBursts >= 3) setValue(s, StarEvolution.chain) else 0
-                    if (cascade > 0 && burstPaid.signum() > 0) {
-                        val added = burstPaid * BigInteger.valueOf(cascade.toLong()) / thousand
-                        if (added.signum() > 0) sources?.add("cascade")
-                        cascadeAdded += added
+                    val link = when {
+                        physicalBursts >= 3 -> StarEvolution.chain
+                        physicalBursts == 2 && rules.phoneGuard -> rules.relay
+                        else -> null
+                    }
+                    val rate = if (link == null) 0 else setValue(s,link)
+                    if (link != null && rate > 0 && burstPaid.signum() > 0) {
+                        val added = burstPaid * BigInteger.valueOf(rate.toLong()) / thousand
+                        if (added.signum() > 0) sources?.add(link.id)
+                        if (physicalBursts == 2) relayAdded += added else cascadeAdded += added
                         burstPaid += added
                     }
                 }
@@ -2065,7 +2072,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) ordinaryPaid - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
-            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty())
+            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */

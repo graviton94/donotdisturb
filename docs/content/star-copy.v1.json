@@ -174,5 +174,25 @@
   "star_mix_budget": {
     "ko": "세트끼리 강화권을 나눠 쓸 때 필요한 양이에요. 아직 쓰지 않았어요.",
     "en": "The estimate shares your tickets across sets. Nothing has been spent."
+  },
+  "star_relay": {
+    "ko": "연쇄 편집",
+    "en": "Combo Cut"
+  },
+  "star_relay_pair": {
+    "ko": "애니빵과 컵컷을 각각 ★3으로 장착하면 한 번 밀 때 두 번째 폭발의 가치가 25% 올라요.",
+    "en": "Equip Anibbang and CupCut at ★3 each to boost the second burst of a swipe by 25%."
+  },
+  "star_relay_trio": {
+    "ko": "애니빵 ★5, 컵컷과 캔디런 ★4부터 두 번째 폭발의 기본 보너스가 75%로 올라요.",
+    "en": "At Anibbang ★5, CupCut ★4 and Candy Run ★4, the base bonus on the second burst rises to 75%."
+  },
+  "star_relay_shared": {
+    "ko": "애니빵 하나로 두 세트에 참여해요. 두 번째 폭발은 연쇄 편집, 세 번째부터는 기존 연쇄 효과가 붙어요.",
+    "en": "One Anibbang counts for both sets. Combo Cut boosts burst two and Cascade boosts burst three onward."
+  },
+  "star_mix_tradeoff": {
+    "ko": "이 덱은 기본 수입이 줄어요. 연쇄와 피버에 따라 결과가 달라져요.",
+    "en": "This deck has lower base income. Chains and Fever can change the result."
   }
 }

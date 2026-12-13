@@ -2296,6 +2296,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             for (id in o.effectSources) addJsonObject {
                 val set = StarEvolution.setsFor(engine.rules).find { it.id == id }
                 o.setGaugeAdded[id]?.let { put("addedGaugeBp", it) }
+                if (id == "relay") amount("addedBeforeScaleP",o.relayAddedBeforeScale)
                 if (id == "cascade") amount("addedBeforeScaleP",o.cascadeAddedBeforeScale)
                 put("id", id)
                 if (id=="counter") {

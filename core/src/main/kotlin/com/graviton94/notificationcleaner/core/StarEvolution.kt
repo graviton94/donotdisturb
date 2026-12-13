@@ -49,7 +49,14 @@ object StarEvolution {
     val sets = listOf(chain, fever, guard)
     val phoneGuard = guard.copy(members=listOf("flash","phone","secret"))
     private val accessible = listOf(chain,fever,phoneGuard)
-    fun setsFor(r: RuleSet) = if (r.phoneGuard) accessible else sets
+    val relay = StarSet("relay",listOf("game_match","edit","game_dash"),"burstPermille",250,750)
+    private val withRelay = accessible + relay
+    fun setsFor(r: RuleSet): List<StarSet> = when {
+        !r.phoneGuard -> sets
+        r.relay == null -> accessible
+        r.relay === relay -> withRelay
+        else -> accessible + r.relay
+    }
 
     // Values are in the unit named by kind, not a second blanket income multiplier.
     val curves = buildMap {

@@ -105,12 +105,15 @@ internal fun readyStarSets(e: Engine, s: GameState): JsonArray = buildJsonArray 
     }
 }
 
-// Fixed catalog: three pairs and the full combination. Only quote mixes with all apps owned.
+// Each shared member has a single target and is charged once across all selected pairs.
 internal fun starCombinations(e: Engine, s: GameState): JsonArray = buildJsonArray {
     val routes = StarRoute(e)
     val planner = StarDeck(e,s)
-    val (chain,ignition,guard) = StarEvolution.setsFor(e.rules)
-    for (sets in listOf(listOf(guard,ignition),listOf(guard,chain),listOf(ignition,chain),listOf(guard,ignition,chain))) {
+    val currentPower by lazy { planner.power(s.active) }
+    val catalog = StarEvolution.setsFor(e.rules).asReversed()
+    for (mask in 1 until (1 shl catalog.size)) {
+        if (mask.countOneBits()<2) continue
+        val sets = catalog.filterIndexed { i,_ -> mask and (1 shl i) != 0 }
         val q = routes.pairs(s,sets) ?: continue
         if (q.members.size>e.maxSlots(s) || q.members.any { it.id !in s.appLevels }) continue
         val prep = routes.preparation(s,q)
@@ -119,7 +122,7 @@ internal fun starCombinations(e: Engine, s: GameState): JsonArray = buildJsonArr
             put("blocked",prep.blocked?.name)
             put("costP",prep.cost?.toString())
             put("costPShort",prep.cost?.let { short(it) })
-            if (guard in sets && ignition in sets && e.rules.counterBp>0) put("counterBp",e.rules.counterBp)
+            if (sets.any { it.id=="firewall" } && StarEvolution.fever in sets && e.rules.counterBp>0) put("counterBp",e.rules.counterBp)
             putJsonArray("payData") {
                 for (step in q.keepData.dataSteps) addJsonObject { put("app",step.id); put("star",step.star) }
             }
@@ -133,6 +136,10 @@ internal fun starCombinations(e: Engine, s: GameState): JsonArray = buildJsonArr
                 put("apps",JsonArray(deck.map(::JsonPrimitive)))
                 put("lostSustain",JsonArray((planner.sustain - deck.toSet()).map(::JsonPrimitive)))
                 val proposed = s.copy(active=deck)
+                val proposedPower = planner.power(deck)
+                put("beforePowerShort",short(currentPower))
+                put("powerShort",short(proposedPower))
+                put("lowerBasePower",proposedPower<currentPower)
                 put("lost",JsonArray(StarEvolution.setsFor(e.rules).filter { it.tier(proposed)<it.tier(s) }.map { JsonPrimitive(it.id) }))
                 with(StarEvolution) { describeSets(proposed,e.rules) }
             }

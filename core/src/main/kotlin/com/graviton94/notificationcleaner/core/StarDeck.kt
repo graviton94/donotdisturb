@@ -68,10 +68,11 @@ internal class SetHistory {
     }
     fun size(run: String) = if (run == key) recent.size else 0
     fun hits(run: String, set: StarSet) = if (key != run) 0 else recent.count {
-        when (set) {
-            StarEvolution.chain -> it.bursts >= 3
-            StarEvolution.fever -> it.gaugeEligible && it.bursts >= 2
-            StarEvolution.guard, StarEvolution.phoneGuard -> it.gaugeEligible && it.spam
+        when (set.id) {
+            "relay" -> it.bursts >= 2
+            "cascade" -> it.bursts >= 3
+            "ignition" -> it.gaugeEligible && it.bursts >= 2
+            "firewall" -> it.gaugeEligible && it.spam
             else -> false
         }
     }

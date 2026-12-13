@@ -2,7 +2,7 @@ import com.graviton94.notificationcleaner.core.*
 import java.io.File
 
 /** Matched reallocations, never free stars. Missing targets leave the original budget intact. */
-internal fun setRoutes(input: File, budgets: File, out: File) {
+internal fun setRoutes(input: File, budgets: File, out: File, relayStudy: Boolean = false) {
     require(screenOnly)
     val ledger = budgets.readLines().drop(1).map { it.split(",") }.associateBy { it.take(3).joinToString("-") }
     val files = input.walk().filter { it.name.startsWith("session-") && it.extension=="json" }.sortedBy { it.path }.toList()
@@ -23,14 +23,28 @@ internal fun setRoutes(input: File, budgets: File, out: File) {
             "low" to listOf(guard),"arena" to listOf(ignition),"mail" to listOf(cascade),
             "both" to listOf(guard,ignition),"three" to listOf(guard,ignition,cascade))
         for (bp in listOf(100,200,400)) strategies["counter$bp"] = listOf(guard,ignition)
+        if (relayStudy) {
+            strategies.clear()
+            strategies["hold"]=emptyList()
+            strategies["mail"]=listOf(cascade)
+            for (id in listOf("game_jelly","music","edit")) {
+                val relay = StarEvolution.relay.copy(members=listOf("game_match",id,"game_dash"))
+                strategies[id]=listOf(relay)
+                strategies["mix_$id"]=listOf(relay,guard,ignition)
+                strategies["max_$id"]=listOf(relay)
+            }
+        }
         strategies.map { (mode,sets) ->
-            val e = Engine(RuleSet.growthV1().copy(phoneGuard=mode!="old",counterBp=mode.removePrefix("counter").toIntOrNull() ?: 0))
+            val relay = sets.firstOrNull { it.id=="relay" }
+            val tier = if (mode.startsWith("max_")) 2 else 1
+            val e = Engine(RuleSet.growthV1().copy(phoneGuard=mode!="old",relay=relay,
+                counterBp=if (relayStudy) 100 else mode.removePrefix("counter").toIntOrNull() ?: 0))
             val shop = Shop(e)
             val routes = StarRoute(e)
             var s = start
             fun invest(): String {
                 if (sets.isEmpty()) return "hold"
-                val q = checkNotNull(routes.pairs(start,sets))
+                val q = checkNotNull(if (tier==2) routes.quote(start,sets.single(),tier) else routes.pairs(start,sets))
                 val prep = routes.preparation(start,q)
                 prep.blocked?.let { return it.name }
                 if (e.maxSlots(start)<q.members.size) return "slots"
@@ -48,9 +62,10 @@ internal fun setRoutes(input: File, budgets: File, out: File) {
                 }
                 check(units-temp.account.starVouchers==q.keepData.units && data-temp.account.credits==q.keepData.data)
                 val planner = StarDeck(e,temp)
-                val deck = planner.pairs(sets,true) ?: planner.pairs(sets,false) ?: return "deck"
+                fun fit(keep: Boolean) = if (tier==2) planner.candidate(sets.single(),tier,keep) else planner.pairs(sets,keep)
+                val deck = fit(true) ?: fit(false) ?: return "deck"
                 s = checkNotNull(e.setDeck(temp,deck))
-                check(sets.all { it.tier(s)>0 })
+                check(sets.all { it.tier(s)>=tier })
                 return "equipped"
             }
             val result = invest()
@@ -63,9 +78,9 @@ internal fun setRoutes(input: File, budgets: File, out: File) {
                 it.setGaugeAdded["counter"]?.let { bp -> counters++; counterBp += bp }
                 guardBp += it.setGaugeAdded["firewall"] ?: 0
                 ignitionBp += it.setGaugeAdded["ignition"] ?: 0
-                if (it.cascadeAddedBeforeScale.signum()>0) cascades++
+                if ((if (relayStudy && relay!=null) it.relayAddedBeforeScale else it.cascadeAddedBeforeScale).signum()>0) cascades++
             })
-            // In mixed decks, isolate only the defense component. Keep the other effects intact.
+            // Mute the first component only, retaining all independent effects.
             val muted = if (result!="equipped") w else {
                 val control = Engine(e.rules.copy(excludedSetForAudit=sets.first().id))
                 playWindow(control,RunPoint(s,time.toLong()),"Save",null,settled={})
@@ -75,5 +90,5 @@ internal fun setRoutes(input: File, budgets: File, out: File) {
         }
     }.toList().flatten()
     csv(out,listOf("player","day","mode","result","data","units","paid_data","paid_units","paid_p","deck",
-        "earned","swipes","triples","fever_swipes","guard_bp","ignition_bp","cascades","muted_p","muted_fever","muted_swipes","counters","counter_bp"),rows.asSequence())
+        "earned","swipes","triples","fever_swipes","guard_bp","ignition_bp",if (relayStudy) "link_hits" else "cascades","muted_p","muted_fever","muted_swipes","counters","counter_bp"),rows.asSequence())
 }
