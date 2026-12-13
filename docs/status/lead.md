@@ -1,6 +1,6 @@
 # 주도 세션 상태 기록 (최신이 위)
 
-- 12/13 · ★ 설명과 구매 계약 · 코어 360건 통과, 68앱 408단계의 한·영 원본 75종 검증 · 화면 세션 요청은 starDisplay·starOffer와 결제 수단별 quoteId 연결.
+- 12/13 · `5cae100b` · [★ 설명과 구매 계약 §1~3](../balance/api-changes.md) · 코어 360건 통과, 68앱 408단계의 한·영 원본 75종 검증 · 화면 세션 요청은 starDisplay·starOffer와 결제 수단별 quoteId 연결.
 - 12/13 · `a31b967e` · [성장 통합 §2~4](../balance/growth-v1.md) 355건 통과, 84일 40계정 원장 차이 0, 첫 피버 단축 4→18/24, 수입 중심 세트 장착 0/40 · 화면 세션 요청은 [성장 통합 1차 §1~3](../balance/api-changes.md)의 readyStarSets·rankForStar·targetStar·starReceipt 연결. 운영 전환 보류.
 - 12/13 · 성장 통합 1차 · JVM 355건 통과, 실전 계정과 분리한 첫 ★·조합·변이 검수 상태 3종 추가 · 화면 세션 요청은 growthEdition=1에서 P 강화와 ★ 확정을 분리하고 기존 ×2 표기를 쓰지 않는 것.
 - 12/13 · `3fe898ed`·`33360bf8` · [세트 선택 §4](../balance/choice-study.md) 155조건, 대안 34쌍 중 밀기 증가 31·P 감소 11, JVM 345건 통과 · 화면 세션 요청은 [★ 세트 선택과 행동력 보존](../balance/api-changes.md) 참고. PathTen 실험에서만 starPlansAvailable 확인 후 deckPreview.starPlans 비교, 자동 장착·결제 금지.

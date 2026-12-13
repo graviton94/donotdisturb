@@ -1,5 +1,48 @@
 # 화면 계약
 
+## ★ 설명과 구매 계약 · 5cae100b
+
+`ccr-balance-port` · 12/13. 성장판의 ★ 확인 요청은 이 절을 우선한다. 게임 규칙·설명 원본·거래 판정은 주도 세션이 관리하고 화면 세션이 렌더링과 호스트를 연결한다. 기존 화면의 문구를 기준으로 보상 규칙을 제한하지 않는다.
+
+### 1. 설명 원본
+
+- [앱별 원본](../content/star-effects.v1.json)은 앱 68종, 기본 조건 68개와 조건 변화 7개를 담는다. [공통 문구](../content/star-copy.v1.json)는 33종이다. 빌드 시 별도 사전으로 가져오고 기존 규칙과 성장판 문구를 섞지 않는다. 표시 언어는 ko 또는 en이다.
+- `growthEdition=1`일 때 `panel.apps[]`, `bm.premium[]`, `starReceipt`에서 `starDisplay`를 읽는다. 단계별로 `effects[starDisplay.app][step.condition][lang]`에서 {amount}만 step.amount 문자열로 교체한다. 단위·부호는 원본에 있다. 화면에서 곱하거나 나누지 않는다. 다음 단계의 조건은 현재와 다를 수 있다. next가 없으면 최고 단계다. 해당 앱의 기본 역할은 기존 앱 설명에서 참조하되 강화로 변한 수치나 조건은 starDisplay를 우선한다. 옛 수치가 있는 한 줄 요약을 병기하지 않는다.
+- `chainPoints`가 있고 "0"이 아니면 같은 단계의 수치로 star_charge를 덧붙인다. green만 star_charge_own을 쓴다. 피버 중·이미 가득 찬 상태에는 추가 충전이 없다. 발동 확률이 바뀌는 앱은 star_chance_note를 함께 쓴다. 구매한 ★는 확정으로 오른다.
+- `starReceipt.previous`는 결제 직전, `starReceipt.starDisplay.current`는 적용 직후다. 영수증의 next는 그다음 구매 후보이므로 방금 얻은 효과로 표시하지 않는다.
+
+```json
+{"starDisplay":{"app":"game_match","current":{"stars":2,"amount":"1.46","condition":"base"},"next":{"stars":3,"amount":"1.6","condition":"any_count"}}}
+```
+
+애니빵의 예에서 ★2는 기본 수량으로 첫 연쇄 시 ×1.46, ★3은 수량과 무관하게 첫 연쇄 시 ×1.6이다. ★4에서도 any_count가 유지된다. ★5는 second_chain이다.
+
+### 2. 지불 확인과 오류
+
+`bm.premium[]`에서 자격을 충족한 경우에만 다음 견적을 받는다. 잠김·최고 단계·일일 도전에서는 견적이 없으므로 결제 버튼을 활성화하지 않는다. 구매 직전 bm을 읽는다. 아래는 시계 첫 ★에 2장과 데이터 1,000을 보유한 예시다. 견적 문자열은 예시로 줄였다.
+
+```json
+{"id":"alarm","starDisplay":{"app":"alarm","current":{"stars":0,"amount":"0","condition":"base"},"next":{"stars":1,"amount":"8","condition":"base"}},"starOffer":{"targetStar":1,"data":{"cost":75,"canPay":true,"quoteId":"<data>"},"vouchers":{"cost":2,"canPay":true,"quoteId":"<tickets>"}}}
+```
+
+1. P 자격 구매는 아래 §성장 통합 1차의 rankForStar로 끝낸다. 이후 bm을 갱신한다. 별 결제와 연달아 자동 실행하지 않는다.
+2. 별 견적은 데이터 또는 공용 강화권을 전액 쓰는 기존 두 경로다. 해당 수단의 canPay가 참이어야 한다. 수단을 바꾸면 비용과 결제 확인을 새로 보여 준다. 한 단계 비용을 두 수단으로 나누거나 부족분을 자동 전환하지 않는다.
+3. 강화권은 `premium({app:"alarm",voucher:1,targetStar:1,quoteId:"<tickets>"})`, 데이터는 `premium({app:"alarm",voucher:0,targetStar:1,quoteId:"<data>"})`로 전달한다. Android 연결은 WebSession.premium(app, voucher, now, targetStar, quoteId)이며 voucher는 명시적 1 또는 0을 검증 후 Boolean으로 전달한다. quoteId는 앱·다음 ★·재화·비용·환생 세대를 묶는 견적 식별자다. 외부 결제 영수증이나 인증 수단으로 사용하지 않는다.
+4. 코어가 자격과 잔액을 다시 검사한다. 견적 누락·불일치·잔액 부족이면 `{"ok":false,"reason":"star_requote"}`다. 자동 재시도 없이 bm을 다시 읽는다. 응답 유실 때도 현재 ★와 지갑을 재조회한다. 성공한 경우에만 실제 차감량을 보여 준다.
+
+### 3. 교체할 화면 설명과 발주 경계
+
+|기존 사용처|성장판에서 사용할 원본과 인수|
+|---|---|
+|renderPremium, tier_value, value_to|기존 배율 계산 제거. starDisplay.current와 next, starOffer 사용|
+|any_app_to_2_for, each_that_app_s_value, first_help_premium|공통 문구의 같은 키. ★2까지 무료·고정 두 배 표기 제거|
+|chip_voucher, premium_voucher_1|각각 bm.starterVouchers, bm.rookieVouchers|
+|data_voucher_1_boost_overclock|starterData, starterVouchers, starterItemCounts.Boost, starterItemCounts.Overclock|
+|300_now_7_daily_for|rookieNow, rookieDays, rookieDaily, rookieVouchers. rookieDaysLeft는 구매 기한이다|
+|출석·미션·보상·강화권 잔액|공통 문구 voucher_name, voucher_2, voucher_3. 실제 지급 수량 사용|
+
+화면 세션은 개발 서버 `--growth-v1`에서 먼저 연결한다. 새 계정·복원·초기화 호스트를 같은 규칙으로 전환하고, 성장판에서 옛 배율 설명이나 구형 구매 호출로 돌아가지 않는다. 이번 커밋은 호스트·템플릿·화면 사전·이미지를 바꾸지 않는다.
+
 ## 성장 통합 1차 · a31b967e
 
 `ccr-balance-port` · [성장 규칙과 검증 §1~4](growth-v1.md). 운영 기본값에는 적용하지 않았다. 앱을 켤 때와 복원·새로 시작할 때 모두 같은 규칙을 써야 한다. 기존 호스트에서 전환하기 전에 아래 계약을 연결한다. 새 필드가 없으면 기존 경로를 유지한다.
@@ -22,7 +65,7 @@
 ### 2. 확인과 지급
 
 - 호스트에서 `rankForStar({app,quoteId})`를 WebSession.rankForStar(app, quoteId, now)로 전달한다. kind가 star 또는 mutation이어도 **P만** 차감한다. 수량과 가격은 코어가 재계산한다. ok=false 및 reason=rank_requote면 다시 읽고 직접 재확인한다. 금액은 십진 문자열로 유지한다.
-- 다음 단계에서 `premium({app,voucher:1,targetStar:1})`을 WebSession.premium(app,voucher,now,targetStar)에 연결한다. voucher=1은 공용 강화권, 0은 데이터다. 각각 canUseVouchers와 canUseData를 사용한다. 잔액이 부족할 때 결제 수단을 자동으로 전환하지 않는다. targetStar가 없거나 이미 달성했다면 실패한다. 응답 유실 시 재조회한다. 성공 시 새로 발급된 영수증의 차감 수량과 실제 효과만 표시한다.
+- 다음 단계에서 `premium({app,voucher:1,targetStar:1,quoteId})`을 WebSession.premium(app,voucher,now,targetStar,quoteId)에 연결한다. voucher=1은 공용 강화권, 0은 데이터다. 각각 canUseVouchers와 canUseData를 사용한다. 잔액이 부족할 때 결제 수단을 자동으로 전환하지 않는다. targetStar가 없거나 이미 달성했다면 실패한다. 응답 유실 시 재조회한다. 성공 시 새로 발급된 영수증의 차감 수량과 실제 효과만 표시한다.
 
 ```json
 {"ok":true,"starReceipt":{"app":"alarm","from":0,"to":1,"dataPaid":0,"vouchersPaid":2,"dataLeft":0,"vouchersLeft":0},"telemetryEvent":{"kind":"star_upgrade"}}
