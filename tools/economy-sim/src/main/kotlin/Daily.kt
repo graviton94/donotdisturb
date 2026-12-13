@@ -46,6 +46,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
         r = when (k.trim()) {
             "overclockPermille" -> r.copy(overclockPermille = v.toInt())
             "retainOverclock" -> r.copy(retainOverclock = v.toBooleanStrict())
+            "runSpamTreatment" -> r.copy(runSpamTreatment = com.graviton94.notificationcleaner.core.SpamTreatment.valueOf(v))
             "commerceTrial" -> r.copy(commerceTrial = v.toBooleanStrict())
             "starMode" -> r.copy(starMode = com.graviton94.notificationcleaner.core.StarMode.valueOf(v))
             "premiumStepPermille" -> r.copy(premiumStepPermille = v.toInt())
@@ -334,11 +335,12 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
     require(followPercent == null || (screenOnly && engine.rules.appEffectRefresh == AppEffectPilot.JellyGuide)) {
         "SIM_JELLY_GUIDE_FOLLOW_PERCENT requires screen play with JellyGuide"
     }
+    val trial = audit as? ChoiceStudy
     val tl = Timeline()
     val planBatteryAds = screenOnly && payer == Payer.Ads && !scheduledAds
     var levels = unlockLevels()
     fun refreshDeck(state: GameState): GameState {
-        val next = chooseDeck(state, deckPolicy)
+        val next = chooseDeck(state, deckPolicy).let { trial?.equip(it) ?: it }
         if (screenOnly && state.equipped != next.equipped) audit?.screenAction("setCards", next.equipped.joinToString("|") { it.name })
         return next
     }
@@ -488,7 +490,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 val follows = cue != null && guideRandom != null && guideRandom.nextInt(100) < followPercent
                 val target = if (follows) cue?.nextId else ordinaryTarget
                 pendingJellyGuide = null
-                val o0 = target?.let { engine.swipe(s, it, t) }
+                val o0 = target?.let { trial?.rescue(s,it,t) ?: engine.swipe(s, it, t) }
                 if (engine.rules.fallingChains) controls.dispatched(move, o0)
                 if (o0 == null && traceDays && seed == traceSeed && day == 5 && session == 0 && t < begin + 20_000) println("  막힘 target=$target energy=${s.energy} rows=" + s.rows.joinToString(" ") { "${it.kind}:${it.app}:${it.count}${it.alert ?: ""}" })
                 val best = s.bestSwipe
@@ -528,7 +530,9 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     } ?: ads.refund()
                 }
                 // A pass holder can spend the data received with the pass on a fixed-size power bank.
-                if (payer.pass && s.energy == 0 && !engine.feverActive(s, t)) {
+                if (trial != null) {
+                    if (s.energy == 0) s = trial.bank(s,t)
+                } else if (payer.pass && s.energy == 0 && !engine.feverActive(s, t)) {
                     shop.buyItem(s, CreditItem.Battery, t)?.let { s = it }
                 }
                 // Five taps per second while the drill overlay has the board locked.
@@ -550,12 +554,15 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                         }
                     }
                 }
-                val (spent, bought) = spend(s, deckPolicy)
+                val priorSteps = trial?.focusedSteps ?: 0
+                val prepared = trial?.prepare(s) ?: s
+                val (spent, bought) = spend(prepared, deckPolicy)
+                val targeted = (trial?.focusedSteps ?: 0) - priorSteps
                 if (spent !== s) audit?.shopSpend(s, spent)
                 s = spent
                 if (screenOnly) {
                     val upgrades = bought.count { it == "강화" }
-                    if (upgrades > 0) s = meta.upgraded(s, upgrades, t)
+                    if (upgrades + targeted > 0) s = meta.upgraded(s, upgrades + targeted, t)
                     for (purchase in bought) {
                         val action = when (purchase.substringBefore(':')) {
                             "앱" -> "buy"
@@ -568,7 +575,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                         audit?.screenAction(action, purchase.substringAfter(':'))
                     }
                 }
-                if (bought.isNotEmpty() || o.beats.any { it is Beat.LevelUp }) s = refreshDeck(s)
+                if (targeted > 0 || bought.isNotEmpty() || o.beats.any { it is Beat.LevelUp }) s = refreshDeck(s)
                 while (s.level > everLevel) {
                     everLevel++
                     levels[everLevel]?.forEach { note(it) }
@@ -616,6 +623,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     audit?.screenAction("claimBook", at.toString())
                 }
             }
+            if (trial != null) s = trial.invest(s)
             audit?.endSession()
             audit?.settledSession(s, t)
             stallSessions = if (s.level > levelAtStart) 0 else stallSessions + 1
@@ -811,6 +819,7 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
         }
     }
     while (true) s = shop.useTicket(s, CreditItem.Overclock, t)?.also { audit?.ticketUsed(CreditItem.Overclock) } ?: break
+    if (audit is ChoiceStudy) return audit.open(s,t)
     if (starOwner != null) return s
     if (tl.firstUnits == null && s.account.starVouchers > 0) tl.firstUnits = dayOf(t)
     // A controlled owner tries to finish one mutation instead of spreading
