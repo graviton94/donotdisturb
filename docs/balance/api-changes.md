@@ -1,5 +1,24 @@
 # 화면 계약
 
+## 후반 계단 · a36638bc
+
+`ccr-balance-port` · [설계와 시뮬 §1~3](deep-steps.md). growthV1에서만 추가한다. 문구 원본은 [star-copy.v1.json](../content/star-copy.v1.json) 중 rank_major 이하 7개다. 기존 요청·영수증·저장 형식은 유지한다.
+
+- panel.apps[].nextStep의 majorRank는 100부터 다음 50단위 앱 레벨이다. majorWithinCap은 현재 앱 레벨 상한 이내인지, majorMultPermille은 해당 계단 자체의 배율(‰)이다. 현재부터 목표까지의 총수입 증가율과 다르다. 일반 nextStep.remaining과 혼동하지 않는다.
+- starDisplay.breakpoint는 현재 ★ 미만족 시 다음 ★3 또는 ★5의 effect와 requiredPeak를 준다. dataTotal과 ticketTotal은 남은 단계를 전부 각 수단으로 살 때의 총액이다. 합산하거나 바로 결제하지 않는다. 한 단계 결제는 starOffer를 쓴다. 아래는 시계 ★0의 일부다.
+
+```json
+{"breakpoint":{"effect":{"stars":3,"condition":"base","amount":"30"},"requiredPeak":35,"ticketTotal":12}}
+```
+
+- deckPreview(현재 덱).starPlans[]의 tier=2에 mastery가 붙는다. depth는 보유 기록에 따른 단계이고 active는 실제 장착 적용 여부다. nextValue 단위는 같은 계획의 unit이다. 세 앱의 별과 최고 기록을 각각 보여 준다. 다음 예시는 방어 세트다.
+
+```json
+{"id":"firewall","tier":2,"unit":"gaugeBp","value":102,"mastery":{"depth":2,"active":true,"nextPeak":400,"nextValue":110,"members":[{"app":"flash","peak":200,"starsLeft":0,"equipped":true},{"app":"secret","peak":200,"starsLeft":0,"equipped":true},{"app":"phone","peak":200,"starsLeft":0,"equipped":true}]}}
+```
+
+- 실제 적용값은 deckSynergies[].value와 effectSources[].value에 이미 포함된다. 다시 더하지 않는다. 충전 실적은 addedGaugeBp다. 준비된 조합을 자동으로 장착하거나 결제하지 않는다.
+
 ## ★ 설명과 구매 계약 · 5cae100b
 
 `ccr-balance-port` · 12/13. 성장판의 ★ 확인 요청은 이 절을 우선한다. 게임 규칙·설명 원본·거래 판정은 주도 세션이 관리하고 화면 세션이 렌더링과 호스트를 연결한다. 기존 화면의 문구를 기준으로 보상 규칙을 제한하지 않는다.
