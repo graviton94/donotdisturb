@@ -23,6 +23,8 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
                 for (member in q.members) addJsonObject {
                     put("app",member.id); put("stars",s.account.stars(member.id)); put("target",member.target)
                     put("gate",member.gate.name); put("nextRank",member.nextRank)
+                    if (member.gate == StarRoute.Gate.AppRank)
+                        RankGoal.quote(e,s,member.id)?.let { put("rankGoal",it.json(s)) }
                 }
             }
             put("keepData",route(q.keepData)); put("shortfall",q.shortfall)
@@ -45,6 +47,30 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
                 if (!base.containsAll(planner.sustain))
                     planner.candidate(set,tier,true)?.let { show("sustainPreview",it) }
             }
+        }
+    }
+}
+
+/** Cheap eligibility signal. The replacement deck and trade-offs stay on explicit preview. */
+internal fun readyStarSets(e: Engine, s: GameState): JsonArray = buildJsonArray {
+    if (s.challengeBoard || e.rules.growthEdition != 1 || !e.canSetDeck(s,s.active)) return@buildJsonArray
+    for (set in StarEvolution.sets) {
+        val active = set.tier(s)
+        for (tier in 2 downTo (active+1)) {
+            val ranks = set.targets(tier)
+            if (ranks.size > e.maxSlots(s) || ranks.indices.any {
+                val id = set.members[it]
+                id !in s.appLevels || s.account.stars(id) < ranks[it]
+            }) continue
+            addJsonObject {
+                put("id",set.id)
+                put("tier",tier)
+                put("activeTier",active)
+                putJsonArray("toEquip") {
+                    for (i in ranks.indices) if (set.members[i] !in s.active) add(set.members[i])
+                }
+            }
+            break
         }
     }
 }

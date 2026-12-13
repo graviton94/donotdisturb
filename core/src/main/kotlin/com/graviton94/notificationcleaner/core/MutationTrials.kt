@@ -9,8 +9,11 @@ data class MutationTrialProgress(val appId: String, val remaining: Int = 30, val
 internal object MutationTrials {
     internal val choices = mapOf("game_blocks" to Category.Media, "game_monster" to Category.Daily)
 
+    fun hasPartner(s: GameState, appId: String): Boolean =
+        s.active.any { it != appId && Catalog.app(it).category == choices[appId] }
+
     private fun ready(rules: RuleSet, s: GameState, appId: String): Boolean =
-        rules.mutationTrialPilot && (!rules.starMode.path || GrowthPath.peak(s, appId) >= GrowthPath.mutationRank) && !s.challengeBoard && s.deckMutationPilot == null &&
+        rules.mutationTrialPilot && (rules.growthEdition == 0 || hasPartner(s,appId)) && (!rules.starMode.path || GrowthPath.peak(s, appId) >= GrowthPath.mutationRank) && !s.challengeBoard && s.deckMutationPilot == null &&
             !(rules.prestigeExchangePilot && s.account.prestigeExchange?.mutation != null) &&
             s.backup.cloud.syncs >= 2 && appId in s.active && appId in s.appLevels && s.account.stars(appId) >= rules.premiumMaxStars
 

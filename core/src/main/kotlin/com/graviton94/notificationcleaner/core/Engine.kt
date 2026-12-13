@@ -1740,9 +1740,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
             // Only earned star deltas bypass the base gain cap, never the full meter.
             if (protectGauge) {
-                addGauge("green", greenExtra)
+                fun chainCharge(id: String) = if (physicalBursts >= 2) GrowthPath.charge(rules,id,s.account.stars(id)) else 0
+                addGauge("green", greenExtra + if (greenExtra > 0) chainCharge("green") else 0)
                 if (merges > 0) for (id in listOf("search", "settings", "ai"))
-                    if (on(s, id)) addGauge(id, star(s, id, 5) - 5)
+                    if (on(s, id) && s.account.stars(id) > 0)
+                        addGauge(id, star(s, id, 5) - 5 + chainCharge(id))
             }
             if (physicalBursts >= 2) addGauge("ignition", setValue(s, StarEvolution.fever))
             if (removed?.kind == RowKind.Spam && on(s, "secret")) addGauge("secret", star(s, "secret", 0))

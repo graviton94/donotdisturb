@@ -1,12 +1,16 @@
 package com.graviton94.notificationcleaner.core
 
-/** Opt-in progression experiment. Current ranks are monotone within a run.
+/** Shared growth rules. Current ranks are monotone within a run.
  * Only seal their high-water marks when a prestige replaces the app map. */
 object GrowthPath {
     private val gates = listOf(10, 20, 35, 55, 80)
     private val tierUnits = listOf(2,3,3,4,5,5,6,7,9,10)
     private val weights = listOf(1,2,3,5,8)
     const val mutationRank = 100
+
+    val chargeApps = setOf("search","settings","ai","green")
+    fun charge(rules: RuleSet, id: String, stars: Int): Int =
+        if (rules.starGaugeOverflow && rules.starMode.path && stars > 0 && id in chargeApps) rules.starChainChargeBp else 0
 
     fun required(star: Int) = gates[star - 1]
     fun units(tier: Int, star: Int) = tierUnits[tier - 1] * weights[star - 1]

@@ -39,6 +39,10 @@ internal val jellyGuideFollowPercent = System.getenv("SIM_JELLY_GUIDE_FOLLOW_PER
 }
 
 internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
+    if (System.getenv("SIM_GROWTH_V1") == "1") {
+        require(simLiveRules && System.getenv("SIM_RULES").isNullOrBlank())
+        return com.graviton94.notificationcleaner.core.RuleSet.growthV1()
+    }
     var r = if (simLiveRules) com.graviton94.notificationcleaner.core.RuleSet.live()
         else com.graviton94.notificationcleaner.core.RuleSet()
     System.getenv("SIM_RULES")?.split(",")?.filter { "=" in it }?.forEach { kv ->

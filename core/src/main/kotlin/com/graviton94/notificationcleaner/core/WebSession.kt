@@ -34,6 +34,11 @@ data class CloudUpgradeSelection(
  * page behaves the same in a browser as on the phone. Persistence and clocks are the host's job.
  */
 class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = null, now: Long = System.currentTimeMillis()) {
+    companion object {
+        fun growthV1(state: GameState? = null, now: Long = System.currentTimeMillis()) =
+            WebSession(Engine(RuleSet.growthV1()), state, now)
+    }
+
     private data class OfflineAdOffer(val day: Long, val paid: BigInteger)
     private var offlineAdOffer: OfflineAdOffer? = null
     private val baseEngine = engine
@@ -690,7 +695,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         if (starterLeftMs(s, now) <= 0) return@act s0
         shop.claimOnce(s, orderId) { st ->
             bought(shop.credit(st, offers.starterData, bought = true), "starter_pack").withAccount { a ->
-                a.copy(starVouchers = a.starVouchers + 1, tickets = offers.starterTickets.entries.fold(a.tickets) { m, (k, v) -> m + (k to (m[k] ?: 0) + v) })
+                a.copy(starVouchers = a.starVouchers + offers.introUnits(engine.rules), tickets = offers.starterTickets.entries.fold(a.tickets) { m, (k, v) -> m + (k to (m[k] ?: 0) + v) })
             }
         } ?: s0
     }
@@ -699,7 +704,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val s = installed(s0, now)
         if (!rookieOpen(s, now)) return@act s0
         shop.claimOnce(s, orderId) { st ->
-            shop.credit(st, offers.rookieNow, bought = true).withAccount { it.copy(rookieDay = dayOf(now), rookieClaimDay = -1, starVouchers = it.starVouchers + 1) }
+            shop.credit(st, offers.rookieNow, bought = true).withAccount { it.copy(rookieDay = dayOf(now), rookieClaimDay = -1, starVouchers = it.starVouchers + offers.introUnits(engine.rules)) }
         } ?: s0
     }
 
@@ -780,7 +785,18 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         return PlayPassUpdate(after !== before, granted)
     }
 
-    fun premium(appId: String, voucher: Boolean, now: Long, targetStar: Int? = null): String = act(now) { s ->
+    fun rankForStar(appId: String, quoteId: String, now: Long): String =
+        act(now, operation = "upgrade_buy", operationId = appId, failureReason = "rank_requote") { s ->
+            val goal = RankGoal.quote(engine,s,appId) ?: return@act s
+            if (quoteId != goal.quoteId || goal.cost > s.wallet) return@act s
+            val count = goal.toRank - goal.fromRank
+            val (next, done) = engine.upgradeMany(s, appId, count)
+            if (done != count || s.wallet-next.wallet != goal.cost) s else meta.upgraded(next,done,now)
+        }
+
+    fun premium(appId: String, voucher: Boolean, now: Long, targetStar: Int? = null): String = act(now,
+        operation = if (engine.rules.growthEdition == 1) "star_upgrade" else null, operationId = appId) { s ->
+        if (!Catalog.hasApp(appId)) return@act s
         if (engine.rules.starMode.path && targetStar != s.account.stars(appId) + 1) return@act s
         (if (voucher) shop.useStarVoucher(s, appId) else shop.upgradePremium(s, appId)) ?: s
     }
@@ -1161,15 +1177,43 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("cap", engine.rankCap(s))
             put("atCap", !engine.canRank(s, app.id))
             put("peak", GrowthPath.peak(s, app.id))
+            if (engine.rules.growthEdition == 1) {
+                put("owned",app.id in s.appLevels)
+                RankGoal.quote(engine,s,app.id)?.let { put("rankGoal",it.json(s)) }
+                if (app.id in GrowthPath.chargeApps) {
+                    put("chainMinBursts",2)
+                    put("requiresOwnBurst",app.id == "green")
+                    put("chainChargeBp",GrowthPath.charge(engine.rules,app.id,target-1))
+                    if (target <= engine.rules.premiumMaxStars)
+                        put("nextChainChargeBp",GrowthPath.charge(engine.rules,app.id,target))
+                }
+            }
             if (target <= engine.rules.premiumMaxStars && app.id in StarEvolution.curves) {
                 put("targetStar", target)
                 put("rankRequired", GrowthPath.required(target))
                 val cost = GrowthPath.units(app.tier, target)
                 put("voucherCost", cost)
                 put("voucherShort", (cost - s.account.starVouchers).coerceAtLeast(0))
-                put("eligible", shop.premiumOpen(s, app.id))
+                val eligible = shop.premiumOpen(s,app.id)
+                put("eligible",eligible)
+                if (engine.rules.growthEdition == 1) {
+                    val required = GrowthPath.required(target)
+                    val rank = s.appLevels[app.id]
+                    put("canUseData", eligible && s.account.credits >= shop.premiumPrice(s,app.id))
+                    put("canUseVouchers", eligible && s.account.starVouchers >= cost)
+                    put("gate", when {
+                        rank == null -> "acquire"
+                        eligible -> "ready"
+                        required > engine.rankCap(s) -> "player_level"
+                        else -> "app_rank"
+                    })
+                }
             }
             if (app.id in MutationTrials.choices) {
+                if (engine.rules.growthEdition == 1) {
+                    put("mutationCategory",MutationTrials.choices.getValue(app.id).name)
+                    put("mutationPartner",MutationTrials.hasPartner(s,app.id))
+                }
                 put("mutationRankRequired", GrowthPath.mutationRank)
                 put("mutationRankMet", GrowthPath.peak(s, app.id) >= GrowthPath.mutationRank)
                 put("mutationSyncsLeft", (2 - s.backup.cloud.syncs).coerceAtLeast(0))
@@ -1207,6 +1251,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             }
             put("starterLeftMs", starterLeftMs(s, now)); put("starterWon", offers.starterWon); put("starterData", offers.starterData)
             put("voucherData", offers.voucherValue(r))
+            if (r.growthEdition == 1) {
+                put("starterVouchers", offers.introUnits(r))
+                put("rookieVouchers", offers.introUnits(r))
+            }
             put("starterValue", offers.starterValue(r))
             put("starterValueX", offers.valueX(offers.starterValue(r), offers.starterWon))
             putJsonArray("starterTickets") { offers.starterTickets.forEach { (k, v) -> add(buildJsonObject { put("label", k.label); put("n", v) }) } }
@@ -1680,6 +1728,17 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     }
                 })
             if (changed && home == null) {
+                if (source == "star_upgrade") putJsonObject("starReceipt") {
+                    val id = checkNotNull(operationId)
+                    put("app",id)
+                    put("from",before.account.stars(id))
+                    put("to",state.account.stars(id))
+                    put("dataPaid",before.account.credits-state.account.credits)
+                    put("vouchersPaid",before.account.starVouchers-state.account.starVouchers)
+                    put("dataLeft",state.account.credits)
+                    put("vouchersLeft",state.account.starVouchers)
+                    with(StarEvolution) { describe(state,id); describeSets(state) }
+                }
                 if (prestige == "reset" && paidPrestige) {
                     val gb = engine.repeatSyncOfferAfterReset(before, state, now)
                     if (gb.signum() > 0) putJsonObject("syncOffer") { amount("gb", gb) }
@@ -1848,6 +1907,10 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     }
 
     private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
+        if (home == null && engine.rules.growthEdition == 1 && !s.challengeBoard) {
+            put("growthEdition",1)
+            put("readyStarSets", readyStarSets(engine,s))
+        }
         if (engine.rules.starMode.path && !s.challengeBoard) put("appRankCap", engine.rankCap(s))
         if (home == null && engine.rules.starMode == StarMode.PathTen && !s.challengeBoard) put("starPlansAvailable",true)
         if (engine.rules.starMode.hasSets && !s.challengeBoard) with(StarEvolution) { describeSets(s) }

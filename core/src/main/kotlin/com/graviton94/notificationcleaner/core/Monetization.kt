@@ -108,10 +108,13 @@ data class CommerceOffers(
         else rules.premiumCost(it, 1) + rules.premiumCost(it, 2)
     }
 
-    fun starterValue(rules: RuleSet): Long =
-        starterData + voucherValue(rules) + starterTickets.entries.sumOf { (item, quantity) -> item.price * quantity }
+    /** One tier-five first upgrade, or the same units split between cheaper apps. */
+    fun introUnits(rules: RuleSet): Int = if (rules.growthEdition == 1) GrowthPath.units(5,1) else 1
 
-    fun rookieValue(rules: RuleSet): Long = rookieNow + rookieDaily * rookieDays + voucherValue(rules)
+    fun starterValue(rules: RuleSet): Long =
+        starterData + introUnits(rules) * voucherValue(rules) + starterTickets.entries.sumOf { (item, quantity) -> item.price * quantity }
+
+    fun rookieValue(rules: RuleSet): Long = rookieNow + rookieDaily * rookieDays + introUnits(rules) * voucherValue(rules)
 }
 
 @Serializable

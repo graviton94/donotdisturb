@@ -22,13 +22,13 @@ fun serve(
     mutationTrial: Boolean = false, prestigeExchange: Boolean = false, deckUpgrades: Boolean = false,
     recoveryJobs: Boolean = false,
     notificationSwap: Boolean = false, spamFilterSteps: Boolean = false, spamShield: Boolean = false,
-    starMode: StarMode = StarMode.Off,
+    starMode: StarMode = StarMode.Off, growthV1: Boolean = false,
     appEffectRefresh: AppEffectPilot = AppEffectPilot.Off,
 ) {
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile
     require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
-    val live = Engine(RuleSet.live().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
+    val live = Engine(if (growthV1) RuleSet.growthV1() else RuleSet.live().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
         deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs, notificationSwapPilot = notificationSwap,
         spamFilterStepsPilot = spamFilterSteps, spamShieldPilot = spamShield, appEffectRefresh = appEffectRefresh))
     fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
@@ -97,6 +97,14 @@ fun serve(
             "hint" -> session.hint(now)
             "resumeBatteryGoal" -> session.resumeBatteryGoal(now)
             "setBatteryGoal" -> session.setBatteryGoal(q["app"]?.takeIf(String::isNotBlank), now)
+            "growthFixture" -> {
+                val fixture = growthFixture(live, q["kind"].orEmpty(), now)
+                if (fixture == null) """{"ok":false,"reason":"invalid_fixture"}"""
+                else {
+                    session = sessionFor(fixture, now)
+                    session.snapshot(now)
+                }
+            }
             "batteryReturnFixture" -> {
                 val fixture = batteryReturnFixture(live, q["kind"].orEmpty(), now)
                 if (fixture == null) """{"ok":false,"reason":"invalid_fixture"}"""
@@ -114,6 +122,7 @@ fun serve(
             "buyItem" -> session.buyItem(q.getValue("item"), now)
             "watchAd" -> session.watchAd(q.getValue("slot"), "fakead-" + System.nanoTime(), now)
             "buyPass" -> session.buyPass(q.getValue("kind"), "fake-" + System.nanoTime(), now)
+            "rankForStar" -> session.rankForStar(app,q["quoteId"].orEmpty(),now)
             "premium" -> session.premium(q.getValue("app"), q["voucher"] == "1", now, q["targetStar"]?.toIntOrNull())
             "claimMissions" -> session.claimMissions(now)
             "claimAll" -> session.claimAll(now)
@@ -196,6 +205,35 @@ fun serve(
     }
     server.start()
     println("serving ${root.canonicalPath} on http://127.0.0.1:$port")
+}
+
+/** Desktop-only accounts for rehearsing the two separate confirmation steps. */
+internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? {
+    if (engine.rules.growthEdition != 1) return null
+    return when (kind) {
+        "first" -> {
+            val start = engine.newGame(now, 5)
+            val goal = checkNotNull(RankGoal.quote(engine,start,"alarm"))
+            start.copy(wallet=goal.cost).withAccount { it.copy(starVouchers=GrowthPath.units(1,1)) }
+        }
+        "set" -> {
+            val base = engine.newGame(now,5)
+            val pair = StarEvolution.guard.members.take(2)
+            val deck = base.active + listOf("calc","recorder")
+            base.copy(level=20, runEarned=engine.rules.levelP(20),active=deck,
+                appLevels=deck.associateWith { 1 }+pair.associateWith { 35 })
+                .withAccount { it.copy(premium=pair.associateWith { 3 }) }
+        }
+        "mutation" -> {
+            val base = syncOfferFixture(engine,now)
+            val deck = base.active + listOf("calc","recorder","flash","game_blocks","ott")
+            val s = base.copy(wallet=engine.rules.levelP(120),active=deck,
+                appLevels=deck.associateWith { if (it == "game_blocks") 80 else 1 })
+                .withAccount { it.copy(premium=mapOf("game_blocks" to 5)) }
+            Shop(engine).credit(s,PrestigeExchange.researchCost)
+        }
+        else -> null
+    }
 }
 
 internal fun syncOfferFixture(engine: Engine, now: Long): GameState {

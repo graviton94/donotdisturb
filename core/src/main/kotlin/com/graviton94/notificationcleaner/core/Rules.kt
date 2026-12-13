@@ -84,6 +84,8 @@ data class RuleSet(
     val commerceTrial: Boolean = false,
     val retainOverclock: Boolean = true,
     val starGaugeOverflow: Boolean = false,
+    val starChainChargeBp: Int = 0,
+    val growthEdition: Int = 0,
     val premiumMaxStars: Int = 5,
     /** Each premium star multiplies the app's value by this. */
     val premiumStepPermille: Int = 2_000,
@@ -740,6 +742,10 @@ data class RuleSet(
             v3WallExtensionMinutes = 96, lateGrowthPermille = 800,
             appUnlockOverrides = mapOf("gallery" to 13, "contacts" to 20, "settings" to 22, "food" to 22),
             appPurchaseScalePermille = mapOf("food" to 230, "ai" to 125))
+
+        /** Single integration point for host, JVM server and economy runs. */
+        fun growthV1() = live().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
+            growthEdition = 1, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true)
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()

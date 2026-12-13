@@ -85,7 +85,9 @@ internal object PrestigeExchange {
     fun researchOffers(engine: Engine, s: GameState): List<String> {
         if (!engine.rules.prestigeExchangePilot || s.challengeBoard || s.account.prestigeExchange?.mutation != null) return emptyList()
         if (s.account.mutationTrial?.let { it.remaining > 0 && !it.endedByPrestige } == true) return emptyList()
-        return mutationTargets(engine, s, 1).filter { it in s.appLevels }
+        return mutationTargets(engine, s, 1).filter {
+            it in s.appLevels && (engine.rules.growthEdition == 0 || (it in s.active && MutationTrials.hasPartner(s,it)))
+        }
     }
 
     fun assignMutation(engine: Engine, s: GameState, generation: Long, grade: Int, app: String): GameState? {
@@ -100,6 +102,7 @@ internal object PrestigeExchange {
         if (!rules.prestigeExchangePilot || s.challengeBoard) return null
         val app = s.account.prestigeExchange?.mutation?.takeIf { it.grade == 1 }?.app ?: return null
         if (s.backup.cloud.syncs < 2 || app !in s.active || app !in s.appLevels || s.account.stars(app) < rules.premiumMaxStars) return null
+        if (rules.growthEdition > 0 && (GrowthPath.peak(s,app) < GrowthPath.mutationRank || !MutationTrials.hasPartner(s,app))) return null
         return MutationTrials.choices[app]?.let { DeckMutationPilot(app, it) }
     }
 }

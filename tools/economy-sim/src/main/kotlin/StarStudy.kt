@@ -186,9 +186,10 @@ private fun playFixed(e: Engine, initial: GameState, setId: String): List<FixedS
 
 // Hold the board, ranks and owned deck constant. Rotate the anchor to avoid
 // treating one tier-ten app's specific trigger as the value of the entire tier.
-internal fun voucherStudy(out: File, protect: Boolean = false) {
+internal fun voucherStudy(out: File, protect: Boolean = false, charge: Int? = null) {
     out.mkdirs()
-    val e = Engine(RuleSet.live().copy(starMode = StarMode.PathTen, starGaugeOverflow = protect))
+    val e = Engine(if (charge == null) RuleSet.live().copy(starMode = StarMode.PathTen, starGaugeOverflow = protect)
+        else RuleSet.growthV1().copy(starChainChargeBp = charge))
     val shop = Shop(e)
     val all = Catalog.forRules(e.rules)
     fun group(tier: Int) = all.filter { it.tier == tier }.map { it.id }

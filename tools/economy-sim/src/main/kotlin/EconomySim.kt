@@ -280,7 +280,7 @@ fun main(args: Array<String>) {
     if (args.firstOrNull() == "run-compare") return runComparison(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull() == "run-samples") return runSamples(java.io.File(args[1]))
     if (args.firstOrNull() == "commerce-catalog") return commerceCatalog(java.io.File(args[1]))
-    if (args.firstOrNull() == "voucher-study") return voucherStudy(java.io.File(args[1]), args.getOrNull(2) == "protect")
+    if (args.firstOrNull() == "voucher-study") return voucherStudy(java.io.File(args[1]), args.getOrNull(2) == "protect", args.getOrNull(2)?.toIntOrNull())
     if (args.firstOrNull() == "star-study") return starStudy(java.io.File(args[1]))
     if (args.firstOrNull() == "app-effect-replay") return appEffectReplay(java.io.File(args[1]),
         args.drop(2).map { java.io.File(it) })
