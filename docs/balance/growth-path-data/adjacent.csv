@@ -1,0 +1,9 @@
+arm,metric,better,tie,worse,upper_only,lower_only,neither
+run,tier5,30,0,2,0,0,0
+run,tier6,32,0,0,0,0,0
+run,last_app,2,0,1,10,3,16
+run,log10,24,0,8,0,0,0
+plus,tier5,31,0,1,0,0,0
+plus,tier6,32,0,0,0,0,0
+plus,last_app,3,0,0,8,1,20
+plus,log10,24,0,8,0,0,0

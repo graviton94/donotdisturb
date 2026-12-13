@@ -1,5 +1,19 @@
 # 화면 계약
 
+## 공용 ★ 강화권과 앱 성장 자격 실험 · 11eddb78
+
+`ccr-balance-port` · `core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt`의 putRankPath·premium. JVM Path 및 PathTen 전용이다. 운영 기본값과 일일 도전에는 이 필드를 요구하지 않는다. Android 브리지는 변경하지 않았다.
+
+- snapshot().appRankCap은 이번 판의 앱 레벨 상한이다. panel().apps[]의 보유 앱과 bm().premium[]에 rankPath를 추가한다. 아래는 PathTen에서 상한 150, 7티어 앱 ★1, 강화권 3장인 경우의 부분 응답이다.
+- cap·peak·rankRequired는 각각 이번 판 상한, 해당 앱 역대 최고 레벨, 다음 ★에 필요한 앱 레벨이다. atCap은 이번 판 P 강화 제한, eligible은 현재 보유와 ★ 자격 충족 여부다. voucherCost·voucherShort는 필요 장수와 부족 장수다. bm의 voucherOk는 자격과 잔액을 모두 확인한다. ★5에서는 targetStar부터 eligible까지의 다섯 필드를 생략한다.
+- 변이 후보에만 mutationRankRequired·mutationRankMet·mutationSyncsLeft를 준다. unitsToFive와 dataToFive는 각각 남은 모든 단계를 한 결제 수단으로만 살 때 필요한 총 장수와 데이터다. 변이 자체 비용은 제외하며 합산하지 않는다.
+
+```json
+{"id":"game_monster","rankPath":{"cap":150,"atCap":false,"peak":20,"targetStar":2,"rankRequired":20,"voucherCost":12,"voucherShort":9,"eligible":true,"mutationRankRequired":100,"mutationRankMet":false,"mutationSyncsLeft":2,"unitsToFive":108,"dataToFive":3595}}
+```
+
+실험용 premium 예시는 `{"app":"game_monster","voucher":1,"targetStar":2}`다. 위 잔액에서는 실패한다. voucher=0도 목표 단계가 필수다. 누락·재전송으로 현재 ★+1과 달라지면 차감하지 않는다. 운영 전환 전에만 화면에서 목표 단계를 명시해 연결한다. starGaugeOverflow를 따로 켠 경우 swipe의 effectSources[].addedGaugeBp에 보존된 추가분을 bp 단위로 준다. 100bp는 1%p다.
+
 ## 별 고유 효과 실험 · 7f226975 · 운영 비활성
 
 `ccr-balance-port`의 `core/src/main/kotlin/com/graviton94/notificationcleaner/core/WebSession.kt`에서 추가한 JVM 실험용 읽기 값이다. 구동 방법은 `docs/balance/star-evolution.md` §5 참고. 새 요청과 저장 필드는 없다. 운영 Off와 일일 도전에서는 추가 필드를 기대하지 않는다.
