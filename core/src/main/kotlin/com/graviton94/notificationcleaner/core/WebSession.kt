@@ -794,10 +794,15 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             if (done != count || s.wallet-next.wallet != goal.cost) s else meta.upgraded(next,done,now)
         }
 
-    fun premium(appId: String, voucher: Boolean, now: Long, targetStar: Int? = null): String = act(now,
-        operation = if (engine.rules.growthEdition == 1) "star_upgrade" else null, operationId = appId) { s ->
+    fun premium(appId: String, voucher: Boolean, now: Long, targetStar: Int? = null, quoteId: String? = null): String = act(now,
+        operation = if (engine.rules.growthEdition == 1) "star_upgrade" else null, operationId = appId,
+        failureReason = if (engine.rules.growthEdition == 1) "star_requote" else null) { s ->
         if (!Catalog.hasApp(appId)) return@act s
         if (engine.rules.starMode.path && targetStar != s.account.stars(appId) + 1) return@act s
+        if (engine.rules.growthEdition == 1) {
+            val offer = StarContract.offer(engine.rules,shop,s,appId) ?: return@act s
+            if (targetStar != offer.target || quoteId != offer.quote(voucher)) return@act s
+        }
         (if (voucher) shop.useStarVoucher(s, appId) else shop.upgradePremium(s, appId)) ?: s
     }
 
@@ -1254,6 +1259,12 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             if (r.growthEdition == 1) {
                 put("starterVouchers", offers.introUnits(r))
                 put("rookieVouchers", offers.introUnits(r))
+                put("rookieNow",offers.rookieNow)
+                put("rookieDaily",offers.rookieDaily)
+                put("rookieDays",offers.rookieDays)
+                putJsonObject("starterItemCounts") {
+                    for ((item, n) in offers.starterTickets) put(item.name,n)
+                }
             }
             put("starterValue", offers.starterValue(r))
             put("starterValueX", offers.valueX(offers.starterValue(r), offers.starterWon))
@@ -1291,7 +1302,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                         if (r.starMode != StarMode.Off && !s.challengeBoard) with(StarEvolution) { describe(s, app.id) }
                         put("permille", r.premiumPermille(stars)); put("voucherOk", if (r.starMode.path)
                             shop.voucherCost(s, app.id)?.let { it <= a.starVouchers } == true else stars < r.voucherMaxStars)
+                        with(StarContract) { display(r,s,app.id) }
                         if (r.starMode.path && !s.challengeBoard) putRankPath(s, app)
+                        if (home == null) StarContract.offer(r,shop,s,app.id)?.let { put("starOffer",it.json(s)) }
                     })
                 }
             }
@@ -1417,6 +1430,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                         put("id", a.id); put("name", a.name); put("tier", a.tier)
                         put("region", a.region.label); put("cat", a.category.label)
                         if (r.starMode != StarMode.Off && !s.challengeBoard) with(StarEvolution) { describe(s, a.id) }
+                        with(StarContract) { display(r,s,a.id) }
                         put("owned", owned); put("active", a.id in s.active); put("open", open)
                         put("unlockLevel", r.appUnlockLevel(a)); put("minResets", a.minResets)
                         if (a.gameExpansion) put("resetsRemaining", (a.minResets - engine.paidFactoryResets(s)).coerceAtLeast(0))
@@ -1733,11 +1747,13 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     put("app",id)
                     put("from",before.account.stars(id))
                     put("to",state.account.stars(id))
+                    put("previous",StarContract.step(engine.rules,id,before.account.stars(id)))
                     put("dataPaid",before.account.credits-state.account.credits)
                     put("vouchersPaid",before.account.starVouchers-state.account.starVouchers)
                     put("dataLeft",state.account.credits)
                     put("vouchersLeft",state.account.starVouchers)
                     with(StarEvolution) { describe(state,id); describeSets(state) }
+                    with(StarContract) { display(engine.rules,state,id) }
                 }
                 if (prestige == "reset" && paidPrestige) {
                     val gb = engine.repeatSyncOfferAfterReset(before, state, now)

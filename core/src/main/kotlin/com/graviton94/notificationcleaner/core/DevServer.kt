@@ -123,7 +123,7 @@ fun serve(
             "watchAd" -> session.watchAd(q.getValue("slot"), "fakead-" + System.nanoTime(), now)
             "buyPass" -> session.buyPass(q.getValue("kind"), "fake-" + System.nanoTime(), now)
             "rankForStar" -> session.rankForStar(app,q["quoteId"].orEmpty(),now)
-            "premium" -> session.premium(q.getValue("app"), q["voucher"] == "1", now, q["targetStar"]?.toIntOrNull())
+            "premium" -> session.premium(q.getValue("app"), q["voucher"] == "1", now, q["targetStar"]?.toIntOrNull(),q["quoteId"])
             "claimMissions" -> session.claimMissions(now)
             "claimAll" -> session.claimAll(now)
             "claimOpening" -> session.claimOpening(now)

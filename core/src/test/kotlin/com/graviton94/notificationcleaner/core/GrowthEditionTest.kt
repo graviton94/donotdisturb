@@ -12,6 +12,11 @@ class GrowthEditionTest {
     private fun path(w: WebSession, id: String) = obj(w.bm(t)).getValue("premium").jsonArray
         .single { it.jsonObject.getValue("id").jsonPrimitive.content == id }.jsonObject.getValue("rankPath").jsonObject
 
+    private fun quote(w: WebSession, id: String, vouchers: Boolean) = obj(w.bm(t)).getValue("premium").jsonArray
+        .single { it.jsonObject.getValue("id").jsonPrimitive.content == id }.jsonObject
+        .getValue("starOffer").jsonObject.getValue(if (vouchers) "vouchers" else "data").jsonObject
+        .getValue("quoteId").jsonPrimitive.content
+
     @Test fun oldSaveFirstTicketRankPriceAndReplay() {
         val start = Engine(RuleSet.live()).newGame(t,4).copy(wallet=e.rules.levelP(25))
         val w = WebSession.growthV1(SaveCodec.decode(SaveCodec.encode(start)), t)
@@ -32,11 +37,12 @@ class GrowthEditionTest {
         assertEquals(0,w.state.account.stars("alarm"))
         assertEquals(cost,wallet-w.state.wallet)
         assertEquals(true,path(w,"alarm").getValue("canUseVouchers").jsonPrimitive.boolean)
-        val receipt = obj(w.premium("alarm",true,t,1)).getValue("starReceipt").jsonObject
+        val agreed = quote(w,"alarm",true)
+        val receipt = obj(w.premium("alarm",true,t,1,agreed)).getValue("starReceipt").jsonObject
         assertEquals(2,receipt.getValue("vouchersPaid").jsonPrimitive.int)
         assertEquals(0,receipt.getValue("dataPaid").jsonPrimitive.int)
         val restored = reload(w)
-        assertFalse(ok(restored.premium("alarm",true,t,1)))
+        assertFalse(ok(restored.premium("alarm",true,t,1,agreed)))
         assertFalse(ok(restored.premium("alarm",false,t,null)))
         assertFalse(ok(restored.premium("bad",false,t,1)))
         assertEquals(1,restored.state.account.stars("alarm"))
@@ -55,7 +61,7 @@ class GrowthEditionTest {
         assertFalse(ok(w.buyDeckUpgrade("all",0,10,run,t)))
         assertEquals(10,w.state.deckUpgrades?.all)
         val price = e.rules.premiumCost(Catalog.app("alarm"),1)
-        val receipt = obj(w.premium("alarm",false,t,1)).getValue("starReceipt").jsonObject
+        val receipt = obj(w.premium("alarm",false,t,1,quote(w,"alarm",false))).getValue("starReceipt").jsonObject
         assertEquals(price,receipt.getValue("dataPaid").jsonPrimitive.long)
         val balance = w.state.account.credits
         assertTrue(ok(w.reset(t)))
@@ -70,7 +76,7 @@ class GrowthEditionTest {
         assertEquals(80,GrowthPath.peak(fresh.state,"alarm"))
         assertEquals(1,fresh.state.account.stars("alarm"))
         assertEquals(balance,fresh.state.account.credits)
-        assertTrue(ok(fresh.premium("alarm",false,t,2)))
+        assertTrue(ok(fresh.premium("alarm",false,t,2,quote(fresh,"alarm",false))))
         assertEquals(balance-e.rules.premiumCost(Catalog.app("alarm"),2),fresh.state.account.credits)
     }
 
@@ -185,7 +191,7 @@ class GrowthEditionTest {
             val reloaded = reload(w)
             if (kind == "first") {
                 assertEquals(0L,reloaded.state.wallet.toLong())
-                assertTrue(ok(reloaded.premium(id,true,t,1)))
+                assertTrue(ok(reloaded.premium(id,true,t,1,quote(reloaded,id,true))))
             } else {
                 assertTrue(ok(reloaded.startMutationTrial(id,t)))
                 assertTrue(ok(reload(w).researchMutation(id,t)))

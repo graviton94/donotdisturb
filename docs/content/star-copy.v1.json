@@ -1,0 +1,134 @@
+{
+  "premium_version": {
+    "ko": "앱 고유 능력 강화",
+    "en": "App ability upgrades"
+  },
+  "first_help_premium": {
+    "ko": "앱 레벨로 ★를 열고 고유 능력을 키워요. ★는 초기화와 동기화 뒤에도 남아요.",
+    "en": "Raise app ranks to unlock stars and improve abilities. Stars survive resets and syncs."
+  },
+  "each_that_app_s_value": {
+    "ko": "★마다 이 앱의 고유 능력이 강해져요.",
+    "en": "Stars enhance this app’s own ability."
+  },
+  "any_app_to_2_for": {
+    "ko": "앱 티어와 목표 ★에 따라 필요한 장수가 달라요.",
+    "en": "Ticket costs depend on the app tier and target star."
+  },
+  "voucher_name": {
+    "ko": "★ 강화권",
+    "en": "Star tickets"
+  },
+  "voucher": {
+    "ko": "★ 강화권",
+    "en": "Star tickets"
+  },
+  "voucher_2": {
+    "ko": "★ 강화권 {0}장",
+    "en": "Star tickets ×{0}"
+  },
+  "voucher_3": {
+    "ko": "★ 강화권 {0}장",
+    "en": "Star tickets ×{0}"
+  },
+  "chip_voucher": {
+    "ko": "★ 강화권 {0}장",
+    "en": "Star tickets ×{0}"
+  },
+  "premium_voucher_1": {
+    "ko": "★ 강화권 {0}장",
+    "en": "Star tickets ×{0}"
+  },
+  "vouchers_and_boosts_valued_at": {
+    "ko": "강화권은 5티어 첫 ★ 기준, 부스트는 상점가 기준이에요.",
+    "en": "Tickets use the first Tier 5 star as a reference. Boosts use shop prices."
+  },
+  "data_voucher_1_boost_overclock": {
+    "ko": "데이터 {0} · ★ 강화권 {1}장 · 수입 부스트 {2}개 · 오버클럭 {3}개",
+    "en": "{0} data · {1} star tickets · {2} income boosts · {3} overclocks"
+  },
+  "300_now_7_daily_for": {
+    "ko": "즉시 데이터 {0} · {1}일간 매일 {2} · ★ 강화권 {3}장",
+    "en": "{0} data now · {2} daily for {1} days · {3} star tickets"
+  },
+  "star_rank_goal": {
+    "ko": "앱 Lv.{0} → {1} · {2} P",
+    "en": "App Lv.{0} → {1} · {2} P"
+  },
+  "star_rank_only": {
+    "ko": "포인트만 사용해요. ★ 강화는 따로 선택해요.",
+    "en": "Only points are spent. Choose a star upgrade separately."
+  },
+  "star_acquire": {
+    "ko": "이번 회차에 앱을 먼저 구매하세요.",
+    "en": "Buy this app in the current run first."
+  },
+  "star_player_level": {
+    "ko": "앱 Lv.{0} 필요 · 현재 상한 Lv.{1}",
+    "en": "Needs app Lv.{0} · current cap Lv.{1}"
+  },
+  "star_app_rank": {
+    "ko": "앱 Lv.{0}에 ★ 강화 가능",
+    "en": "Reach app Lv.{0} to upgrade this star"
+  },
+  "star_choose": {
+    "ko": "사용할 재화를 하나 고르세요.",
+    "en": "Choose one payment method."
+  },
+  "star_pay_data": {
+    "ko": "데이터 {0} 사용",
+    "en": "Use {0} data"
+  },
+  "star_pay_tickets": {
+    "ko": "★ 강화권 {0}장 사용",
+    "en": "Use {0} star tickets"
+  },
+  "star_requote": {
+    "ko": "강화 조건과 잔액을 다시 확인하세요.",
+    "en": "Check the upgrade and your balance again."
+  },
+  "star_charge": {
+    "ko": "한 번에 2회 이상 폭발하면 피버 +{chainPoints}%p",
+    "en": "At least two bursts in one swipe add {chainPoints} pp of fever."
+  },
+  "star_charge_own": {
+    "ko": "이 앱을 포함해 한 번에 2회 이상 폭발하면 피버 +{chainPoints}%p",
+    "en": "At least two bursts including this app in one swipe add {chainPoints} pp of fever."
+  },
+  "star_chance_note": {
+    "ko": "★는 확정으로 올라요. 확률은 플레이 중 추가 효과가 나올 확률이에요.",
+    "en": "Each star upgrade is guaranteed. Chance applies to the gameplay effect."
+  },
+  "data_voucher_1_worth_data": {
+    "ko": "데이터 {0} · ★ 강화권 {1}장",
+    "en": "{0} data · {1} star tickets"
+  },
+  "premium_voucher_1_worth_data": {
+    "ko": "★ 강화권 {0}장",
+    "en": "{0} star tickets"
+  },
+  "premium_2": {
+    "ko": "{0} ★{1} 강화",
+    "en": "Upgrade {0} to ★{1}"
+  },
+  "star_before": {
+    "ko": "현재 ★{0}",
+    "en": "Current ★{0}"
+  },
+  "star_after": {
+    "ko": "강화 후 ★{0}",
+    "en": "After upgrade ★{0}"
+  },
+  "star_limit": {
+    "ko": "최고 단계",
+    "en": "Max stars"
+  },
+  "star_missing_data": {
+    "ko": "데이터 {0} 부족",
+    "en": "Need {0} more data"
+  },
+  "star_missing_tickets": {
+    "ko": "강화권 {0}장 부족",
+    "en": "Need {0} more star tickets"
+  }
+}
