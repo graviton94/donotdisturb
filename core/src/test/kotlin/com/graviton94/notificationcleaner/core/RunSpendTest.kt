@@ -98,4 +98,64 @@ class RunSpendTest {
         assertFalse(reset.account.backupBoost)
         assertNull(offers.resetWithBoost(reset,now))
     }
+
+    @Test fun generatedSpamIsRemovedOnceAndOnlyRealBurstsEarnCombo() {
+        val forced = r.copy(fallSpamFrom=1,fallSpamStepPermille=1000,fallSpamMaxPermille=1000,
+            fallMatchPermille=1000,fallBurstLimit=6,fallWorkLimit=40)
+        val s = start.copy(backup=start.backup.copy(items=emptyMap()),rows=start.rows.filter { it.kind!=RowKind.Spam },
+            runShieldUntil=now+180000)
+        fun play(mode: SpamTreatment) = Engine(forced.copy(runSpamTreatment=mode)).swipe(s,3,now)!!
+        val clear = play(SpamTreatment.Clear)
+        val combo = play(SpamTreatment.Combo)
+        for (o in listOf(clear,combo)) {
+            val ids = o.beats.filterIsInstance<Beat.Spawn>().map { it.row }.filter { it.kind==RowKind.Spam }.map { it.id }
+            val removed = o.beats.filterIsInstance<Beat.SpamBlocked>().map { it.rowId }
+            assertTrue(ids.size>=2)
+            assertTrue(removed.containsAll(ids))
+            assertEquals(removed.distinct(),removed)
+            assertTrue(o.state.rows.none { it.kind==RowKind.Spam })
+            assertEquals(1,o.beats.count { it is Beat.Swiped })
+            assertEquals(s.swipes+1,o.state.swipes)
+            assertEquals(s.energy-1,o.state.energy)
+            assertTrue(o.beats.filterIsInstance<Beat.ChainEnd>().single().steps<=forced.fallWorkLimit)
+        }
+        assertEquals(clear.state.feverGaugeBp,combo.state.feverGaugeBp)
+        assertEquals(clear.beats.count { it is Beat.Burst },combo.beats.count { it is Beat.Burst })
+        assertEquals(clear.chain+1,combo.chain)
+        assertEquals(1,combo.beats.filterIsInstance<Beat.Burst>().first().chain)
+        assertTrue(combo.walletPaid>clear.walletPaid)
+    }
+
+    @Test fun finalSpamSpawnIsClearedWithoutMintingRewardsOrAnotherMove() {
+        val config = r.copy(spamEverySwipes=1,runSpamTreatment=SpamTreatment.Combo)
+        val engine = Engine(config)
+        val s = start.copy(rows=start.rows.filter { it.kind!=RowKind.Spam },swipes=24)
+        val plain = engine.swipe(s,1,now)!!
+        val active = s.copy(runShieldUntil=now+1)
+        val o = engine.swipe(active,1,now)!!
+        assertTrue(o.beats.any { it is Beat.Spawned && it.row.kind==RowKind.Spam })
+        assertEquals(1,o.beats.count { it is Beat.SpamBlocked })
+        assertEquals(0,o.chain)
+        assertEquals(plain.state.feverGaugeBp,o.state.feverGaugeBp)
+        assertEquals(plain.walletPaid,o.walletPaid)
+        assertEquals(plain.state.energy,o.state.energy)
+        assertEquals(plain.beats,engine.swipe(active,1,now+1)!!.beats)
+        assertFalse(BoardTools.autoClear(config,active.copy(challengeBoard=true),now))
+        assertFalse(BoardTools.autoClear(config.copy(commerceTrial=false),active,now))
+    }
+
+    @Test fun automaticSeamCostsOneActionAndResumesAfterSave() {
+        for (mode in listOf(SpamTreatment.Clear,SpamTreatment.Combo)) {
+            val engine = Engine(r.copy(runSpamTreatment=mode,fallBurstLimit=2))
+            val o = assertNotNull(RunSpend(engine).trySwipe(start,3,now,Action.Rescue))
+            assertTrue(Beat.SpamBlocked(5) in o.beats)
+            assertEquals(190L,o.state.account.credits)
+            assertEquals(start.energy-1,o.state.energy)
+            assertEquals(2,o.beats.count { it is Beat.Burst })
+            assertEquals(if (mode==SpamTreatment.Combo) 3 else 2,o.chain)
+            val restored = SaveCodec.decode(SaveCodec.encode(o.state))
+            assertTrue(BoardTools.autoClear(engine.rules,restored,now+179999))
+            assertFalse(BoardTools.autoClear(engine.rules,restored,now+180000))
+        }
+    }
 }

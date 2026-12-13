@@ -1282,6 +1282,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var s = state
         if (swapping) s = s.withAccount { it.copy(notificationSwapChargeCycle = null) }
         val shield = BoardTools.shieldActive(rules, s, now)
+        val autoClear = BoardTools.autoClear(rules, s, now)
         var earned = ZERO
         var cleared = ZERO
         var chain = 0
@@ -1432,7 +1433,16 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         var steps = 0
         var stop = ChainEndReason.Natural
+        var pendingCombo = false
+        var comboUsed = false
+        fun blockSpam(at: Int) {
+            beats += Beat.SpamBlocked(rows.removeAt(at).id)
+            steps++
+            if (autoClear && physicalBursts > 0 && !comboUsed && rules.runSpamTreatment == SpamTreatment.Combo)
+                pendingCombo = true
+        }
         fun refillChain(): Boolean {
+            var replacingSpam = false
             var spawnedSpam = false
             while (rows.size < fallBoardSize && steps < rules.fallWorkLimit) {
                 val below = rows.firstOrNull()
@@ -1441,7 +1451,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 val currentSpamChance = baseSpamChance * rules.spamEverySwipes / spamInterval(s)
                 val spamChance = currentSpamChance * BoardTools.spamChainPermille(rules, s.backup.lv(BackupItem.SpamFilter)) / 1_000
                 val row = when {
-                    !shield && now >= s.dndUntil && spamChance > 0 && rows.count { it.kind == RowKind.Spam } < spamCap(s) &&
+                    (!shield || autoClear && steps + 1 < rules.fallWorkLimit) && !replacingSpam && now >= s.dndUntil && spamChance > 0 && rows.count { it.kind == RowKind.Spam } < spamCap(s) &&
                         rng.next(1_000) < spamChance ->
                         Row(nextId++, RowKind.Spam, copyAt = s.swipes + 1 + rules.spamCopyAfterSwipes)
                     pattern.isNotEmpty() -> Row(nextId++, RowKind.App, pattern.first(),
@@ -1455,8 +1465,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 rows.add(0, row)
                 if (below != null && canMerge(s, row, below)) landings.addLast(row.id to below.id)
                 beats += Beat.Spawn(row, 0, chain)
-                spawnedSpam = spawnedSpam || row.kind == RowKind.Spam
                 steps++
+                // A cleared slot gets one non-spam replacement, even at 100% spam odds.
+                replacingSpam = autoClear && row.kind == RowKind.Spam
+                if (replacingSpam) blockSpam(0)
+                else spawnedSpam = spawnedSpam || row.kind == RowKind.Spam
             }
             return spawnedSpam
         }
@@ -1481,13 +1494,20 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 val spamAt = if (rows.getOrNull(pivot)?.kind == RowKind.Spam) pivot
                 else if (rows.getOrNull(pivot - 1)?.kind == RowKind.Spam) pivot - 1 else null
                 if (shield && physicalBursts > 0 && spamAt != null && steps < rules.fallWorkLimit) {
-                    beats += Beat.SpamBlocked(rows.removeAt(spamAt).id)
+                    blockSpam(spamAt)
                     if (spamAt < pivot) pivot--
-                    steps++
                     continue
                 }
                 val landing = if (falling) remainingLanding() else null
                 if (landing == null) {
+                    if (autoClear && !preview && steps < rules.fallWorkLimit) {
+                        val at = rows.indexOfFirst { it.kind == RowKind.Spam }
+                        if (at >= 0) {
+                            blockSpam(at)
+                            pivot = at
+                            continue
+                        }
+                    }
                     if (spamAt != null) stop = ChainEndReason.Spam
                     break
                 }
@@ -1525,6 +1545,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             if (merged.count < rules.threshold) break
             rows.removeAt(--pivot)
             val matched = a.app == "match" && b.app == "match" && on(s, "match")
+            // A block can advance the next real burst only. Never mint an empty combo.
+            if (pendingCombo) {
+                chain++
+                comboUsed = true
+                pendingCombo = false
+            }
             chain += if (matched) 3 + proc("match", physicalBursts) else 1
             physicalBursts++
             steps++
@@ -2048,7 +2074,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     private fun refill(state: GameState, now: Long, beats: MutableList<Beat>): GameState {
         val rng = Rng(state.rng)
         val n = state.swipes
-        val surviving = state.rows.filterNot { it.expiresOn(n) }
+        val autoClear = BoardTools.autoClear(rules, state, now)
+        val surviving = state.rows.filterNot {
+            // Work/chain cap is terminal. Clear leftovers without starting a new chain.
+            if (autoClear && it.kind == RowKind.Spam) {
+                beats += Beat.SpamBlocked(it.id)
+                true
+            } else it.expiresOn(n)
+        }
         val rows = quietRows(state, surviving).toMutableList()
         var id = state.nextId
         val pattern = state.pattern.toMutableList()
@@ -2057,7 +2090,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         // and the board locks into spam forever (found by the BM simulator, 11-23).
         val spamRows = rows.count { it.kind == RowKind.Spam }
         val spamMax = spamCap(state)
-        val shield = BoardTools.shieldActive(rules, state, now)
+        val shield = !autoClear && BoardTools.shieldActive(rules, state, now)
         val overdue = if (shield || beginnerQuiet(state) || on(state, "secret") || spamRows >= spamMax) -1
         else rows.indexOfFirst { it.kind == RowKind.Spam && it.copyAt in 1..n }  // 텔레그림
         if (overdue >= 0) rows[overdue] = rows[overdue].copy(copyAt = 0)
@@ -2111,6 +2144,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 }
                 pattern.isNotEmpty() -> pattern.removeAt(0).let { a -> Row(id++, RowKind.App, a, count = rng.weighted(rules.countWeights) + 1, threshold = rules.threshold) }
                 else -> spawnApp(state, rows, rng, id++)
+            }
+            if (autoClear && row.kind == RowKind.Spam) {
+                beats += Beat.Spawned(row)
+                beats += Beat.SpamBlocked(row.id)
+                continue
             }
             val replacement = if (rules.fallingChains && state.level >= rules.stableSandwichFrom && row.merges && rows.size >= 2 && canMerge(state, row, rows[0])) {
                 val second = rows[1]

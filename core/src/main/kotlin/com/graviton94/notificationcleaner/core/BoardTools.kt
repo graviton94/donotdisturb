@@ -22,6 +22,10 @@ internal object BoardTools {
         !s.challengeBoard && ((rules.spamShieldPilot && now < s.account.spamShieldUntil) ||
             (rules.commerceTrial && now < s.runShieldUntil))
 
+    fun autoClear(rules: RuleSet, s: GameState, now: Long): Boolean =
+        rules.commerceTrial && rules.runSpamTreatment != SpamTreatment.Suppress &&
+            !s.challengeBoard && now < s.runShieldUntil
+
     fun shieldAvailable(rules: RuleSet, s: GameState, now: Long): Boolean =
         rules.spamShieldPilot && !s.challengeBoard && s.backup.cloud.syncs >= 1 &&
             (s.account.recoveryPaidCycle != null || s.account.notificationSwapUnlocked) &&

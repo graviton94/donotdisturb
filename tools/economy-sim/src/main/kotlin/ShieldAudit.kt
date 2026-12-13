@@ -5,6 +5,7 @@ internal data class ShieldTouch(
     val ms: Long, val kind: RowKind, val cell: Boolean, val count: Int, val blocked: Int,
     val gain: BigInteger, val capped: BigInteger, val floor: BigInteger, val energy: Int,
     val fever: Boolean, val ended: Boolean,
+    val chain: Int, val feverStart: Boolean,
 )
 
 internal object ShieldAudit {

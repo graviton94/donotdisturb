@@ -10,6 +10,8 @@ private fun big(x: Long): BigInteger = BigInteger.valueOf(x)
 
 internal const val APP_UNLOCK_RULES_VERSION = 5
 
+enum class SpamTreatment { Suppress, Clear, Combo }
+
 enum class AppEffectPilot {
     Off, Jelly, Airbnb, Other, All, Dance, AdditiveDaily, DailyCarry, JellyRescue, JellyGuide;
 
@@ -276,6 +278,7 @@ data class RuleSet(
     val notificationSwapPilot: Boolean = false,
     val spamFilterStepsPilot: Boolean = false,
     val spamShieldPilot: Boolean = false,
+    val runSpamTreatment: SpamTreatment = SpamTreatment.Suppress,
     val v3AppSlopePermille: Int = 167,
     val v3BackupAlphaPermille: Int = 450,
     val v3GbAlphaPermille: Int = 450,

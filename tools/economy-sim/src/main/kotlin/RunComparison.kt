@@ -2,20 +2,20 @@ import com.graviton94.notificationcleaner.core.*
 import java.io.File
 import java.math.BigInteger
 
-private data class RunPoint(val state: GameState,val stamp: Long)
-private data class RunResult(
+internal data class RunPoint(val state: GameState,val stamp: Long)
+internal data class RunResult(
     val cost: Long, val startMs: Long?, val swipes: Int, val triples: Int, val bursts: Int,
     val spam: Int, val fever: Int, val paid: BigInteger, val capped: BigInteger,
     val immediate: BigInteger, val rescued: Int, val goalMs: Long?, val remainingMs: Long,
 )
 
-private fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: MutableList<ShieldTouch>?): RunResult {
+internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: MutableList<ShieldTouch>?, duration: Long = 900_000L): RunResult {
     val shop = Shop(e)
     val offers = RunSpend(e)
     val meta = Meta(e)
     var s = sample.state
     val start = sample.stamp
-    val end = start + 900_000L
+    val end = start + duration
     val controls = SessionControls(start,end)
     val action = RunSpend.Action.entries.find { it.name == mode }
     var t = start
@@ -41,6 +41,7 @@ private fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: Mutable
         }
         val wait = if (e.canSwipe(s,t) || s.feverGaugeBp >= 10000) t else maxOf(s.nextChargeAt,t+1)
         t = controls.next(t,3000,wait) ?: break
+        val beforeFever = s.feverUntil
         s = e.startFever(e.tick(s,t),t)
         val row = s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?: e.bestTarget(s,t) ?: break
         val ordinary = e.swipe(s,row,t) ?: break
@@ -58,7 +59,7 @@ private fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: Mutable
             val cell = !s.challengeBoard && !outcome.fever && !e.guideSwipe(s) && s.freeSwipes<=0
             it += ShieldTouch(t-start,kind,cell,n,outcome.beats.count { b -> b is Beat.SpamBlocked },
                 outcome.state.wallet-s.wallet,outcome.capped,outcome.catchUpPaid,outcome.state.energy,
-                outcome.fever,outcome.beats.any { b -> b is Beat.ChainEnd && b.reason==ChainEndReason.Spam })
+                outcome.fever,outcome.beats.any { b -> b is Beat.ChainEnd && b.reason==ChainEndReason.Spam }, outcome.chain,s.feverUntil>beforeFever)
         }
         swipes++
         bursts += n
