@@ -1,5 +1,21 @@
 # 화면 계약
 
+## 연쇄 편집 · 53e35293
+
+ccr-balance-port · [규칙 및 재현 §1~3](relay.md) · growthV1에서만 사용. 기존 cascade와 별도 ID인 relay를 deckSynergies, deckSynergyProgress, readyStarSets, starPlans, starCombinations, effectSources에 같은 형식으로 노출한다. 순서나 세트 개수로 분기하지 않는다. 두 번째 물리 폭발에서만 relay, 세 번째 이후에만 cascade다. 한 밀기에서 둘 다 올 수 있다. value는 천분율, addedBeforeScaleP는 전체 배율·상한 전 가산액이며 지갑에 다시 더하지 않는다.
+
+```json
+{"effectSources":[{"kind":"set","id":"relay","tier":1,"unit":"burstPermille","value":250,"addedBeforeScaleP":"250","addedBeforeScalePShort":"250"}]}
+```
+
+deckPreview(현재 덱)의 starCombinations는 최대 11종이다. 애니빵이 겹치는 조합은 한 앱으로 계산한다. 개별 견적을 더하지 않는다. 장착 미리보기가 있을 때만 아래 세 필드를 추가한다. 두 값은 동일한 평가식의 기본 수입 추정치다. 조건부 폭발과 피버를 포함한 실제 결과는 달라질 수 있다. lowerBasePower가 참이면 교체 전 주의를 표시하고 기존 확인 절차를 유지한다.
+
+```json
+{"ids":["relay","cascade"],"ready":true,"beforePowerShort":"900","powerShort":"800","lowerBasePower":true}
+```
+
+한·영 원본은 [star-copy.v1.json](../content/star-copy.v1.json)의 star_relay, star_relay_pair, star_relay_trio, star_relay_shared, star_mix_tradeoff다. 결제·브리지·세이브 변경 없음.
+
 ## 첫 방어와 복합 덱 · 1c4d6dd2
 
 ccr-balance-port · [비교 §1~4](set-routes.md) · growthV1 전용. 방어 1단계는 flash·phone, 2단계는 flash·phone·secret 순이다. 이름을 하드코딩하지 말고 members를 읽는다. [문구 원본](../content/star-copy.v1.json)의 star_mix, star_firewall_pair, star_counter, star_mix_budget을 사용한다.
