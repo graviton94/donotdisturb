@@ -1,6 +1,35 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [],
+ "pending": [
+  {
+   "id": "ui-popup",
+   "title": "팝업 아이콘 2종 (경고, 클라우드 저장)",
+   "priority": 2,
+   "cols": 2,
+   "rows": 1,
+   "cell": [
+    256,
+    256
+   ],
+   "dest": "docs/design/ui-assets/_sheets/ui-popup.png",
+   "intro": "Two icons for the decision pop-ups (pay, erase, save conflict) of a phone game about clearing notifications. They sit at the top of a cream pop-up card with a thick dark outline, shown at 64 px. Same family as the game's other sticker icons (alarm clock, gift box, card with receipt, crown): same outline, shadow, angle and volume. Palette: red #FF3B30, amber #FFB000, blue #3A7BFF, cream #FFF6E0, white.",
+   "rules": "ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, outline weight and lighting for both items. Fill everything outside the items with flat solid #FF00FF magenta (no transparency, no gradient, no shadow on the background). Never use magenta, pink or purple inside the items. No grid lines, no cell borders, no labels, no numbers, no text anywhere. Grid: 2 columns × 1 row, each cell 256×256 px (sheet 512×256).",
+   "items": [
+    {
+     "id": "pop_warn",
+     "note": "데이터 지우기 확인 · 경고",
+     "desc": "a chubby red-and-white warning triangle with rounded corners and a thick white exclamation mark, a small crack-free glossy highlight, tilted very slightly",
+     "out": 256
+    },
+    {
+     "id": "pop_cloud",
+     "note": "저장 충돌·동기화 · 클라우드",
+     "desc": "a puffy white-and-light-blue cloud with a small blue phone peeking out from behind it and two curved blue sync arrows circling the pair",
+     "out": 256
+    }
+   ]
+  }
+ ],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
