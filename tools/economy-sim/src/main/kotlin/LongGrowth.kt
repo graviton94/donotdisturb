@@ -244,7 +244,7 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
     val checkpoints = File(out, "checkpoints").apply { mkdirs() }
     val trackDailyEffects = System.getenv("SIM_DAILY_APP_EFFECTS") == "1"
     val parameters = "schema=9;days=$days;seeds=$seedIds;profiles=${profiles.map { it.payer }};sessions=$sessions;minutes=$minutes;input=$input;deck=$deckPolicy;tuning=$simTuningJson;rules=${System.getenv("SIM_RULES").orEmpty()};player=$upgradePolicy;reset=${if (derivativeReset) "derivative" else "threshold"};syncAfterReset=$syncAfterReset" +
-        (pathTarget?.let { ";target=$it" } ?: "") + (starOwner?.let { ";owner=$it" } ?: "") + (if (System.getenv("SIM_GROWTH_V1") == "1") ";preset=growthV1;chainBp=${simRules().starChainChargeBp}" else if (simLiveRules) ";preset=v3" else "") + (if (trackDailyEffects) ";dailyAppEffects=true" else "") +
+        (pathTarget?.let { ";target=$it" } ?: "") + (starOwner?.let { ";owner=$it" } ?: "") + (if (System.getenv("SIM_GROWTH_V1") == "1") ";preset=growthV1;chainBp=${simRules().starChainChargeBp}${if (simRules().deepSteps) ";deep=1" else ""}" else if (simLiveRules) ";preset=v3" else "") + (if (trackDailyEffects) ";dailyAppEffects=true" else "") +
         (jellyGuideFollowPercent?.let { ";jellyGuideFollowPercent=$it" } ?: "") + (if (noMega) ";noMega=true" else "")
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == parameters) else manifest.writeText(parameters + "\n")

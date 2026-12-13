@@ -215,3 +215,37 @@ internal fun voucherStudy(out: File, protect: Boolean = false, charge: Int? = nu
     csv(File(out,"vouchers.csv"),listOf("anchor","seed","policy","deck","minutes","left","data_saved",
         "swipes","triples","set_hits","fevers","gauge_bp","recovered","gross_p","first_fever_swipe"),rows.asSequence())
 }
+
+// Paired returning accounts: same board, current ranks and stars. Only past rank records change.
+internal fun deepSteps(out: File) {
+    out.mkdirs()
+    val r = RuleSet.growthV1()
+    val e = Engine(r)
+    val old = Engine(r.copy(deepSteps=false))
+    val samples = mutableListOf<List<Any?>>()
+    val income = mutableListOf<List<Any?>>()
+    for (set in StarEvolution.sets) {
+        val deck = packs.getValue(set.id)
+        for (seed in 1L..8L) {
+            val state = purchase(e,fixture(e,deck,seed),set.members.associateWith { 5 })
+            for (peak in listOf(80,100,200,400,800)) {
+                val s = state.withAccount { it.copy(rankRecords=set.members.associateWith { peak }) }
+                for (stats in playFixed(e,s,set.id)) samples += listOf(set.id,seed,peak,set.amount(s,true),stats.minutes)+stats.values
+            }
+        }
+    }
+    val base = fixture(e,packs.getValue("cascade"),1)
+    for (app in Catalog.forRules(r)) {
+        for (rank in listOf(99,100,110,149,150,160,199,200,210,249,250,299,300,400,500,600,800,1000)) {
+            fun value(engine: Engine, at: Int) = engine.earn(base.copy(appLevels=base.appLevels+(app.id to at)),
+                app.id,BigInteger.valueOf(1000000),0)
+            val before = value(old,rank)
+            val now = value(e,rank)
+            val prior = value(e,rank-1)
+            check(now >= before && now > prior)
+            income += listOf(app.id,rank,before,now,prior,r.appMilestonePermille(app,rank,base.backup))
+        }
+    }
+    csv(File(out,"steps.csv"),listOf("app","rank","old","new","prior_rank","factor_permille"),income.asSequence())
+    csv(File(out,"trios.csv"),listOf("set","seed","peak","effect","minutes","swipes","triples","hits","fevers","gauge","cells","gross_p"),samples.asSequence())
+}

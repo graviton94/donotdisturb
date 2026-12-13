@@ -616,7 +616,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         return buildJsonObject {
             amount("power", deckPower(proposed))
             if (home == null && engine.rules.starMode.hasSets && !s.challengeBoard) {
-                with(StarEvolution) { describeSets(proposed) }
+                with(StarEvolution) { describeSets(proposed,engine.rules.deepSteps) }
                 if (apps == s.active && engine.rules.starMode == StarMode.PathTen)
                     put("starPlans", starPlans(engine, s, setHistory, runKey(s)))
             }
@@ -1460,6 +1460,14 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                             if (r.progressionV3) r.nextAppMilestone(lv, a)?.let { next ->
                                 putJsonObject("nextStep") {
                                     put("rank", next); put("remaining", next - lv)
+                                    if (r.deepSteps) {
+                                        val bigStep = Progression.next(maxOf(lv,99),emptyList(),50)
+                                        if (bigStep != null) {
+                                            put("majorRank",bigStep)
+                                            put("majorMultPermille",r.appMilestonePermille(a,bigStep,s.backup))
+                                            put("majorWithinCap",bigStep<=engine.rankCap(s))
+                                        }
+                                    }
                                     put("multPermille", r.appMilestonePermille(a, next, s.backup))
                                     if (next == r.earlyAppStep(a)) put("categorySynergyPct", r.earlyAppSynergy(a, next))
                                 }
@@ -1752,7 +1760,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     put("vouchersPaid",before.account.starVouchers-state.account.starVouchers)
                     put("dataLeft",state.account.credits)
                     put("vouchersLeft",state.account.starVouchers)
-                    with(StarEvolution) { describe(state,id); describeSets(state) }
+                    with(StarEvolution) { describe(state,id); describeSets(state,engine.rules.deepSteps) }
                     with(StarContract) { display(engine.rules,state,id) }
                 }
                 if (prestige == "reset" && paidPrestige) {
@@ -1929,7 +1937,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }
         if (engine.rules.starMode.path && !s.challengeBoard) put("appRankCap", engine.rankCap(s))
         if (home == null && engine.rules.starMode == StarMode.PathTen && !s.challengeBoard) put("starPlansAvailable",true)
-        if (engine.rules.starMode.hasSets && !s.challengeBoard) with(StarEvolution) { describeSets(s) }
+        if (engine.rules.starMode.hasSets && !s.challengeBoard) with(StarEvolution) { describeSets(s,engine.rules.deepSteps) }
         val main = home ?: s
         val gbNow = if (home == null) engine.cloudGbExact(s, now) else BigInteger.ZERO
         if (home == null) putJsonObject("prestigePayout") {
@@ -2289,7 +2297,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 if (id == "cascade") amount("addedBeforeScaleP",o.cascadeAddedBeforeScale)
                 put("id", id)
                 if (set != null) {
-                    put("kind", "set"); put("tier", set.tier(before)); put("unit", set.unit); put("value", set.amount(before))
+                    put("kind", "set"); put("tier", set.tier(before)); put("unit", set.unit); put("value", set.amount(before,engine.rules.deepSteps))
                 } else {
                     put("kind", "app"); put("stars", before.account.stars(id))
                     StarEvolution.curves[id]?.let { put("unit", it.kind); put("value", StarEvolution.value(before, id)) }

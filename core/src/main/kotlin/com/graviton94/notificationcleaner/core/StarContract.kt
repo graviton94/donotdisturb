@@ -34,7 +34,18 @@ internal object StarContract {
         putJsonObject("starDisplay") {
             put("app",id)
             put("current",step(r,id,n))
-            if (n < r.premiumMaxStars) put("next",step(r,id,n+1))
+            if (n < r.premiumMaxStars) {
+                put("next",step(r,id,n+1))
+                if (r.deepSteps) {
+                    val target = if (n < 3) 3 else 5
+                    putJsonObject("breakpoint") {
+                        put("effect",step(r,id,target))
+                        put("requiredPeak",GrowthPath.required(target))
+                        put("dataTotal",(n+1..target).sumOf { r.premiumCost(Catalog.app(id),it) })
+                        put("ticketTotal",(n+1..target).sumOf { GrowthPath.units(Catalog.app(id).tier,it) })
+                    }
+                }
+            }
         }
     }
 

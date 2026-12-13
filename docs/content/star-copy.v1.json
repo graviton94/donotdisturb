@@ -130,5 +130,33 @@
   "star_missing_tickets": {
     "ko": "강화권 {0}장 부족",
     "en": "Need {0} more star tickets"
+  },
+  "rank_major": {
+    "ko": "다음 큰 도약 · 앱 Lv.{0}",
+    "en": "Next major step · App Lv.{0}"
+  },
+  "rank_cap_short": {
+    "ko": "이번 회차 상한 Lv.{0}",
+    "en": "Current rank cap Lv.{0}"
+  },
+  "star_breakpoint": {
+    "ko": "다음 도약 ★{0} · 앱 최고 Lv.{1} 필요",
+    "en": "Next step ★{0} · Best app rank {1} required"
+  },
+  "star_path_total": {
+    "ko": "남은 단계 합계 · 강화권 {0}장 또는 데이터 {1}",
+    "en": "Remaining steps · {0} tickets or {1} data"
+  },
+  "set_mastery": {
+    "ko": "세 앱 모두 ★5 · 각각 최고 Lv.{0} 달성",
+    "en": "All three at ★5 · Reach best rank {0} on each"
+  },
+  "set_mastery_equip": {
+    "ko": "세 앱을 함께 장착하면 발동해요.",
+    "en": "Equip all three apps together to activate."
+  },
+  "set_mastery_peak": {
+    "ko": "환생해도 앱별 최고 기록은 남아요.",
+    "en": "Each app keeps its best rank through resets and syncs."
   }
 }

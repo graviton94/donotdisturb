@@ -86,6 +86,7 @@ data class RuleSet(
     val starGaugeOverflow: Boolean = false,
     val starChainChargeBp: Int = 0,
     val growthEdition: Int = 0,
+    val deepSteps: Boolean = false,
     val premiumMaxStars: Int = 5,
     /** Each premium star multiplies the app's value by this. */
     val premiumStepPermille: Int = 2_000,
@@ -453,6 +454,7 @@ data class RuleSet(
     }
 
     internal fun extraSteps(rank: Int) = when {
+        deepSteps && starMode.path && rank > 100 -> 8 + (rank - 100) / 50 + (rank - 100) / 100
         starMode.path -> (rank / 10 - 2).coerceIn(0, 8)
         starMode == StarMode.RankSets -> (rank / 10).coerceIn(0, 8)
         else -> 0
@@ -745,7 +747,7 @@ data class RuleSet(
 
         /** Single integration point for host, JVM server and economy runs. */
         fun growthV1() = live().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
-            growthEdition = 1, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true)
+            growthEdition = 1, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true)
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()

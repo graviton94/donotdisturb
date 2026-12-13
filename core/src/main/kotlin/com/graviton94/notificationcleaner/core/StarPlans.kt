@@ -17,7 +17,27 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
         val q = routes.quote(s,set,tier) ?: continue
         addJsonObject {
             put("id",set.id); put("tier",tier); put("activeTier",set.tier(s))
-            put("unit",set.unit); put("value",if (tier==1) set.low else set.high)
+            put("unit",set.unit); put("value",if (tier==1) set.low else if (e.rules.deepSteps) set.boosted(set.depth(s)) else set.high)
+            if (e.rules.deepSteps && tier == 2) {
+                val depth = set.depth(s)
+                val next = 100L shl depth
+                putJsonObject("mastery") {
+                    put("depth",depth)
+                    put("active",depth > 0 && set.tier(s)==2)
+                    if (next <= Int.MAX_VALUE) {
+                        put("nextPeak",next)
+                        put("nextValue",set.boosted(depth+1))
+                        putJsonArray("members") {
+                            for (id in set.members) addJsonObject {
+                                put("app",id)
+                                put("peak",GrowthPath.peak(s,id))
+                                put("starsLeft",5-s.account.stars(id))
+                                put("equipped",id in s.active)
+                            }
+                        }
+                    }
+                }
+            }
             put("recentMoves",history.size(run)); put("opportunities",history.hits(run,set))
             putJsonArray("members") {
                 for (member in q.members) addJsonObject {
@@ -36,7 +56,7 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
                 put("removed",JsonArray((s.active - deck.toSet()).map(::JsonPrimitive)))
                 val power = planner.power(deck)
                 put("power",power.toString()); put("powerShort",short(power))
-                with(StarEvolution) { describeSets(proposed) }
+                with(StarEvolution) { describeSets(proposed,e.rules.deepSteps) }
                 putJsonArray("lost") {
                     for (other in StarEvolution.sets) if (other.tier(proposed)<other.tier(s)) add(other.id)
                 }

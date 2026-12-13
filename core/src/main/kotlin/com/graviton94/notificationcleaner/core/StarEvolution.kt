@@ -30,7 +30,16 @@ data class StarSet(val id: String, val members: List<String>, val unit: String, 
         }
         return 0
     }
-    fun amount(s: GameState) = when (tier(s)) { 2 -> high; 1 -> low; else -> 0 }
+    // A personal record belongs to its app. Moving a star right never moves its P record.
+    fun depth(s: GameState): Int {
+        if (s.challengeBoard || members.any { s.account.stars(it) < 5 }) return 0
+        val hundred = members.minOf { GrowthPath.peak(s,it) } / 100
+        return Int.SIZE_BITS - hundred.countLeadingZeroBits()
+    }
+
+    fun boosted(depth: Int) = high + high * depth / 10
+
+    fun amount(s: GameState, deep: Boolean = false) = when (tier(s)) { 2 -> if (deep) boosted(depth(s)) else high; 1 -> low; else -> 0 }
 }
 
 object StarEvolution {
@@ -114,10 +123,11 @@ object StarEvolution {
         }
     }
 
-    fun JsonObjectBuilder.describeSets(s: GameState) {
+    fun JsonObjectBuilder.describeSets(s: GameState, deep: Boolean = false) {
         putJsonArray("deckSynergies") {
             for (set in sets) if (set.tier(s) > 0) addJsonObject {
-                put("id", set.id); put("tier", set.tier(s)); put("unit", set.unit); put("value", set.amount(s))
+                put("id", set.id); put("tier", set.tier(s)); put("unit", set.unit); put("value", set.amount(s,deep))
+                if (deep && set.tier(s)==2) put("depth",set.depth(s))
             }
         }
         putJsonArray("deckSynergyProgress") {
