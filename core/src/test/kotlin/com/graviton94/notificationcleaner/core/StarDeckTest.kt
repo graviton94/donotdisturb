@@ -60,6 +60,7 @@ class StarDeckTest {
 
     @Test fun realSessionOnlyCountsSuccessfulSwipes() {
         val web = WebSession(e,start,DAY_MS)
+        assertEquals(true,Json.parseToJsonElement(web.snapshot(DAY_MS)).jsonObject["starPlansAvailable"]?.jsonPrimitive?.boolean)
         fun sample() = Json.parseToJsonElement(web.deckPreview(start.active)).jsonObject.getValue("starPlans")
             .jsonArray.first().jsonObject.getValue("recentMoves").jsonPrimitive.int
         web.swipe(-1,DAY_MS)

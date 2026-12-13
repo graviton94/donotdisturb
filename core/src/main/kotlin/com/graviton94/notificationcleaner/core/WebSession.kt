@@ -1849,6 +1849,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
 
     private fun snap(s: GameState, now: Long, filesNow: BigInteger = engine.backupFilesExact(s)): JsonObject = buildJsonObject {
         if (engine.rules.starMode.path && !s.challengeBoard) put("appRankCap", engine.rankCap(s))
+        if (home == null && engine.rules.starMode == StarMode.PathTen && !s.challengeBoard) put("starPlansAvailable",true)
         if (engine.rules.starMode.hasSets && !s.challengeBoard) with(StarEvolution) { describeSets(s) }
         val main = home ?: s
         val gbNow = if (home == null) engine.cloudGbExact(s, now) else BigInteger.ZERO
