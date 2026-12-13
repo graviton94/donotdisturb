@@ -1,5 +1,13 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/13 화면 점검(한국어·영어·360px)
+- 다크 모드: 게임은 밝은 테마만 씀(bab9c63 이후). 점검할 게 없음.
+- 고침: 영어 레벨 길 "Just 1 more levels" → 1일 때 road_say_1 키로 단수 문장. 설정의 "테마: 폰 밝기 따라감" 줄 삭제(밝은 테마만이라 틀린 말).
+- 이상 없음: 레벨 길, 목표 팝업(잠김 j06 포함), 목표 칩·연속 배지, 회차 요약, 일일 도전(영어 360px에서 순위 머리 2줄, 괜찮음), 도감, 복귀 카드 j07, 판 이벤트 줄.
+- 남은 작은 점(안 고침): 잠긴 목표 팝업이 제목과 본문에 이름을 두 번 말함, 앱이 잠겨도 "앱 상점" 버튼이 보임.
+- tools/game-page의 쓰지 않는 테스트 PNG 20개 삭제(card-*.png, dnd.png, gear.png).
+- 테스트: playtest·onbtest·vntest·rendertest 통과.
+
 ## 12/12 테스트 APK 빌드
 - 소스 b7c9285 기준(역할별 스타일, 레벨 길 한 줄씩, 카드 스티커, 회차 기록, 연속 배지, 목표 칩, 마스코트 J 연결). 이 커밋에서 Android CI 실행.
 - 결과(f8e9c66, 두 브랜치 같은 소스): debug APK 둘 다 성공(notification-cleaner-debug). Fresh touch light 둘 다 통과. smoke는 9efafd3c 통과·pilot은 WebView 페이지가 닫힘(인프라). Fresh touch dark는 pilot 통과·9efafd3c는 타이틀 밀기가 touchcancel로 끊김(에뮬레이터). 같은 코드에서 네 검사 모두 한 번 이상 통과.
