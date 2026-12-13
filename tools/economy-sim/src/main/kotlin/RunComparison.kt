@@ -9,7 +9,8 @@ internal data class RunResult(
     val immediate: BigInteger, val rescued: Int, val goalMs: Long?, val remainingMs: Long,
 )
 
-internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: MutableList<ShieldTouch>?, duration: Long = 900_000L): RunResult {
+internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: MutableList<ShieldTouch>?, duration: Long = 900_000L,
+    observe: ((RunPoint,Int) -> Unit)? = null): RunResult {
     val shop = Shop(e)
     val offers = RunSpend(e)
     val meta = Meta(e)
@@ -31,6 +32,7 @@ internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: Mutabl
     val goal = e.openShopApps(s).filter { !e.canBuy(s,it.id) }.minByOrNull { e.appPrice(s,it.id) }?.id
     var ready: Long? = null
     while (t < end) {
+        observe?.invoke(RunPoint(s,t),swipes)
         if (!e.canSwipe(s,t) && s.feverGaugeBp < 10000) {
             val free = shop.useTicket(s,CreditItem.Battery,t)
             if (free != null) s = free

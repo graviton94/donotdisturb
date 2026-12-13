@@ -273,6 +273,7 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "spend-advice") return adviceComparison(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull() == "spam-compare") return spamComparison(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull() == "run-compare") return runComparison(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull() == "run-samples") return runSamples(java.io.File(args[1]))
