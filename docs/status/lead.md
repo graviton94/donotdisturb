@@ -1,5 +1,6 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 12/13 · `1c4d6dd2` · [첫 세트·복합 덱 §1~4](../balance/set-routes.md) · 코어 368건 통과, 가상 예산 160개에서 방어 장착 2→98개, 두 세트 추가 충전 발동 64/70 · 화면 세션 요청은 [계약 §1~2](../balance/api-changes.md) preparation·starCombinations 공동 견적과 activeCounterBp·combination 실제 충전 표시. 성장 시험판 전용.
 - 12/13 · `a36638bc` · [성장판 후반 계단 §1~3](../balance/deep-steps.md) · JVM 364건, 앱 1,224지점, 세트 120경로 검사 · 화면 세션 요청은 nextStep.majorRank, starDisplay.breakpoint, starPlans[].mastery 표시.
 - 12/13 · `5cae100b` · [★ 설명과 구매 계약 §1~3](../balance/api-changes.md) · 코어 360건 통과, 68앱 408단계의 한·영 원본 75종 검증 · 화면 세션 요청은 starDisplay·starOffer와 결제 수단별 quoteId 연결.
 - 12/13 · `a31b967e` · [성장 통합 §2~4](../balance/growth-v1.md) 355건 통과, 84일 40계정 원장 차이 0, 첫 피버 단축 4→18/24, 수입 중심 세트 장착 0/40 · 화면 세션 요청은 [성장 통합 1차 §1~3](../balance/api-changes.md)의 readyStarSets·rankForStar·targetStar·starReceipt 연결. 운영 전환 보류.

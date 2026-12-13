@@ -1,5 +1,27 @@
 # 화면 계약
 
+## 첫 방어와 복합 덱 · 1c4d6dd2
+
+ccr-balance-port · [비교 §1~4](set-routes.md) · growthV1 전용. 방어 1단계는 flash·phone, 2단계는 flash·phone·secret 순이다. 이름을 하드코딩하지 말고 members를 읽는다. [문구 원본](../content/star-copy.v1.json)의 star_mix, star_firewall_pair, star_counter, star_mix_budget을 사용한다.
+
+### 1. 예산과 장착
+
+현재 덱으로 deckPreview 호출 시 starPlans 각 단계에 preparation이 붙는다. 최종 요구 ★에 필요한 P 강화 전체를 센다. blocked는 Acquire(앱 미보유), PlayerLevel(상한 부족), AppRank(P 부족), null(앱 레벨 준비 가능)이다. 앞 두 경우 costP·costPShort는 null이다. 앱 구입가는 제외한다. funded는 슬롯, P, ★ 비용을 모두 만족한다는 뜻이다. 이미 장착했다는 뜻으로 쓰지 않는다.
+
+starCombinations는 앱을 전부 소유하고 슬롯 수가 맞는 1단계 조합만 반환한다. 각 항목은 독립적인 대안이다. tickets와 data는 공동 지갑에서 데이터 사용을 최소화하는 한 경로다. payData에 없는 남은 단계는 강화권 경로다. 기존 단계별 확인과 quoteId를 그대로 쓰고 구매 뒤 다시 조회한다. ready는 ★ 조건을 갖췄다는 뜻이다. apps가 있으면 lost와 lostSustain을 확인하고 사용자가 선택할 때만 setDeck으로 보낸다. 다음은 발췌 예시다.
+
+```json
+{"starPlans":[{"id":"firewall","tier":1,"preparation":{"blocked":null,"costP":"0","costPShort":"0","slotsOk":true,"funded":true}}],"starCombinations":[{"ids":["firewall","ignition"],"blocked":null,"costP":"0","costPShort":"0","tickets":0,"data":0,"payData":[],"shortfall":0,"funded":true,"ready":true,"counterBp":100}]}
+```
+
+### 2. 실제 발동
+
+snapshot·덱 미리보기에서 두 세트 동시 적용 시 activeCounterBp가 붙는다. 미적용 시 생략한다. 100bp는 피버 게이지 1%p다. swipe의 effectSources 중 kind=combination은 앱 ID로 조회하지 않는다. value는 명목상 최대치, addedGaugeBp는 포화 적용 후 실제 증가량이다. 양수일 때만 오며 화면에서 다시 더하지 않는다.
+
+```json
+{"effectSources":[{"id":"counter","kind":"combination","unit":"gaugeBp","value":100,"addedGaugeBp":42}]}
+```
+
 ## 후반 계단 · a36638bc
 
 `ccr-balance-port` · [설계와 시뮬 §1~3](deep-steps.md). growthV1에서만 추가한다. 문구 원본은 [star-copy.v1.json](../content/star-copy.v1.json) 중 rank_major 이하 7개다. 기존 요청·영수증·저장 형식은 유지한다.
@@ -71,7 +93,7 @@
 서로 다른 상태의 응답에서 필요한 부분만 뽑은 예시다. 비용과 견적은 형식 예시이며 클라이언트에 고정하지 않는다.
 
 ```json
-{"growthEdition":1,"appRankCap":50,"starPlansAvailable":true,"readyStarSets":[{"id":"firewall","tier":1,"activeTier":0,"toEquip":["flash","secret"]}]}
+{"growthEdition":1,"appRankCap":50,"starPlansAvailable":true,"readyStarSets":[{"id":"firewall","tier":1,"activeTier":0,"toEquip":["flash","phone"]}]}
 ```
 
 - `snapshot().readyStarSets`는 현재 덱이 유효하고, 보유 앱만 바꿔 끼워도 지금보다 높은 단계가 되는 조합을 종류별 최고 단계 하나씩 담는다. 달성하면 사라진다. 일일 도전 중에는 필드 자체가 없다. 시그널만으로 장착하지 않는다. 사용자가 선택하면 현재 덱 그대로 `deckPreview`에 보내 `starPlans`에서 id와 tier가 같은 항목의 preview, sustainPreview(있을 때), lost, lostSustain을 비교한다. 최종 확인 후에만 기존 setDeck을 호출한다.
