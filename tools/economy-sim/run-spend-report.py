@@ -82,3 +82,46 @@ with (root/'targets.csv').open('w',newline='') as f:
     w=csv.DictWriter(f,fieldnames=targets[0],lineterminator='\n')
     w.writeheader()
     w.writerows(targets)
+
+# Use paired rows, never pool raw P across different progression levels.
+trace = read('shield')
+pairs = {(key(r),r['phase'],r['mode']):r for r in trace}
+eligible = {key(r) for r in rows if r['mode']=='Rescue' and int(r['spent'])}
+assert len(pairs)==len(trace)==8*len(eligible)
+for r in rows:
+    i = key(r)
+    if i not in eligible or r['mode'] not in ('Rescue','Save'):
+        continue
+    total = pairs[i,'total',r['mode']]
+    for a,b in [('wallet_gain','p'),('swipes','swipes'),('bursts','bursts'),('capped','capped')]:
+        assert int(total[b])==int(r[a])
+    for phase in ['first','shield','after','total']:
+        t = pairs[i,phase,r['mode']]
+        assert int(t['cells'])==int(t['spam_cells'])+int(t['other_cells'])
+    if r['mode']=='Rescue':
+        for col,diff in [('p','first_extra_p'),('bursts','first_extra_bursts')]:
+            assert int(pairs[i,'first','Rescue'][col])-int(pairs[i,'first','Save'][col])==int(r[diff])
+        assert int(pairs[i,'shield','Rescue']['spam_ends'])==0
+
+def value(i,phase,mode,k):
+    return int(pairs[i,phase,mode][k])
+
+def delta(i,phase,k):
+    return value(i,phase,'Rescue',k)-value(i,phase,'Save',k)
+
+stats=[]
+for cohort,ids in [('all',eligible),('loss15', {i for i in eligible if delta(i,'total','p')<0})]:
+    for phase in ['first','shield','after','total']:
+        for k in ['swipes','cells','spam','spam_cells','spam_cells_no_burst','other_cells','burst_moves',
+                  'bursts','triples','spam_ends','auto_removed','fever','p','fever_p','peak_p','capped']:
+            ds=[delta(i,phase,k) for i in ids]
+            def volume(mode):
+                return sum(value(i,phase,mode,k) for i in ids) if k not in ('p','fever_p','peak_p','capped') else ''
+            change=[100*delta(i,phase,k)/value(i,phase,'Save',k) for i in ids if value(i,phase,'Save',k)]
+            stats.append(dict(cohort=cohort,phase=phase,metric=k,n=len(ds),base_sum=volume('Save'),
+                rescue_sum=volume('Rescue'),up=sum(v>0 for v in ds),equal=ds.count(0),down=sum(v<0 for v in ds),
+                median_delta=med(ds) if volume('Save')!='' else '',nonzero_base=len(change),median_pct=med(change)))
+with (root/'shield-summary.csv').open('w',newline='') as f:
+    w=csv.DictWriter(f,fieldnames=stats[0],lineterminator='\n')
+    w.writeheader()
+    w.writerows(stats)

@@ -9,7 +9,7 @@ private data class RunResult(
     val immediate: BigInteger, val rescued: Int, val goalMs: Long?, val remainingMs: Long,
 )
 
-private fun playWindow(e: Engine, sample: RunPoint, mode: String): RunResult {
+private fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: MutableList<ShieldTouch>?): RunResult {
     val shop = Shop(e)
     val offers = RunSpend(e)
     val meta = Meta(e)
@@ -53,6 +53,13 @@ private fun playWindow(e: Engine, sample: RunPoint, mode: String): RunResult {
         val outcome = bought ?: ordinary
         controls.dispatched(t,outcome)
         val n = outcome.beats.count { it is Beat.Burst }
+        trace?.let {
+            val kind = s.rows.first { it.id==row }.kind
+            val cell = !s.challengeBoard && !outcome.fever && !e.guideSwipe(s) && s.freeSwipes<=0
+            it += ShieldTouch(t-start,kind,cell,n,outcome.beats.count { b -> b is Beat.SpamBlocked },
+                outcome.state.wallet-s.wallet,outcome.capped,outcome.catchUpPaid,outcome.state.energy,
+                outcome.fever,outcome.beats.any { b -> b is Beat.ChainEnd && b.reason==ChainEndReason.Spam })
+        }
         swipes++
         bursts += n
         if (n >= 3) triples++
@@ -79,6 +86,7 @@ internal fun runComparison(input: File,out: File) {
     require(screenOnly && e.rules.commerceTrial && e.rules.starMode==StarMode.PathTen)
     val shop = Shop(e)
     val offers = RunSpend(e)
+    val shields = mutableListOf<List<Any?>>()
     val sessions = mutableListOf<List<Any?>>()
     val warps = mutableListOf<List<Any?>>()
     val resets = mutableListOf<List<Any?>>()
@@ -92,9 +100,13 @@ internal fun runComparison(input: File,out: File) {
         when (kind) {
             "session" -> {
                 val sample = RunPoint(s,now)
-                val base = playWindow(e,sample,"Save")
+                val control = mutableListOf<ShieldTouch>()
+                val rescue = mutableListOf<ShieldTouch>()
+                val base = playWindow(e,sample,"Save",control)
                 for (mode in listOf("Save","Rescue","Surge","Boost","Battery")) {
-                    val r = if (mode=="Save") base else playWindow(e,sample,mode)
+                    val r = if (mode=="Save") base else playWindow(e,sample,mode,if (mode=="Rescue") rescue else null)
+                    if (mode=="Rescue" && r.startMs!=null)
+                        shields.addAll(ShieldAudit.paired(label,r.startMs,control,rescue))
                     if (r.cost==0L) check(r==base)
                     sessions += label + listOf(mode,r.cost,r.startMs,r.swipes,r.triples,r.bursts,r.spam,r.fever,
                         r.paid,r.capped,r.immediate,r.rescued,r.goalMs,r.remainingMs)
@@ -120,6 +132,7 @@ internal fun runComparison(input: File,out: File) {
         }
     }
     out.mkdirs()
+    csv(File(out,"shield.csv"),fields+listOf("start_ms","phase","mode")+ShieldAudit.fields,shields.asSequence())
     csv(File(out,"sessions.csv"),fields+listOf("mode","spent","start_ms","swipes","triples","bursts",
         "spam_ends","fever_swipes","wallet_gain","capped","first_extra_p","first_extra_bursts","goal_ms","remaining_ms"),sessions.asSequence())
     csv(File(out,"warps.csv"),fields+listOf("app","gap","quote","bought","natural","elapsed_ms"),warps.asSequence())
