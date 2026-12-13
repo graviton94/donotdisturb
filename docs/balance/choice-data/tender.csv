@@ -1,0 +1,11 @@
+tier,profile,issued,used,unspent,all_units,all_data,first_fit_data,min_data,saved,data_steps
+low,Free,40,39,1,72,2295,1220,975,245,mail_1|game_match_2|mail_2
+low,Ads,40,39,1,72,2295,1220,975,245,mail_1|game_match_2|mail_2
+low,Pass,58,57,1,72,2295,875,460,415,mail_1|game_match_2
+low,Spend30,130,72,58,72,2295,0,0,0,
+low,Spend100,265,72,193,72,2295,0,0,0,
+top,Free,40,40,0,266,8720,7645,7300,345,game_match_1|mail_1|mail_2|mail_3|tube_2|tube_3|mail_4|tube_4|game_match_5
+top,Ads,40,40,0,266,8720,7645,7300,345,game_match_1|mail_1|mail_2|mail_3|tube_2|tube_3|mail_4|tube_4|game_match_5
+top,Pass,58,57,1,266,8720,7000,6685,315,mail_1|game_match_2|mail_2|mail_3|tube_1|tube_2|mail_4|tube_4|game_match_5
+top,Spend30,130,128,2,266,8720,4955,4290,665,game_match_1|mail_1|game_match_2|mail_2|mail_3|tube_1|tube_2|mail_4
+top,Spend100,265,263,2,266,8720,815,100,715,game_match_1
