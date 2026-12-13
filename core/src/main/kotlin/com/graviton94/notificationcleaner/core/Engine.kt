@@ -177,6 +177,8 @@ data class GameState(
     val recoveryJob: RecoveryJobProgress? = null,
     val lateChainGoal: LateChainGoal? = null,
     val latePurchaseGoal: LatePurchaseGoal? = null,
+    val runShieldUntil: Long = 0,
+    val feverSurge: Boolean = false,
     @kotlinx.serialization.Transient val challengeBoard: Boolean = false,
     @kotlinx.serialization.Transient val runIncomePilot: RunIncomePilot? = null,
     @kotlinx.serialization.Transient val deckMutationPilot: DeckMutationPilot? = null,
@@ -439,7 +441,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun startFever(s: GameState, now: Long): GameState {
         if (s.challengeBoard || s.feverGaugeBp < 10_000 || feverActive(s, now)) return s
         val duration = feverDurationMs(s)
-        return s.copy(feverGaugeBp = 0, feverUntil = now + duration,
+        return s.copy(feverGaugeBp = 0, feverUntil = now + duration, feverSurge = false,
             feverDurationAtStart = duration, feverMultAtStart = feverMultiplier(s))
     }
 
@@ -1815,7 +1817,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
         }
         // Jackpot cap: luck may jump a few levels, never the whole run.
-        if (fever) scaleEarned(state.feverMultAtStart.toLong(), 1_000)
+        if (fever) {
+            val extra = if (rules.commerceTrial && state.feverSurge && !state.challengeBoard && now >= state.account.boostUntil)
+                RunSpend.feverBonusPermille else 0L
+            scaleEarned(state.feverMultAtStart.toLong() + extra, 1_000)
+        }
         val elapsed = rhythmElapsed(s, now)
         val directEarned = earned
         val support = if (rules.progressionV3) replayFloor(s, elapsed).max(openingSupport(s, elapsed)) - s.runEarned else ZERO

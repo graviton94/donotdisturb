@@ -303,8 +303,8 @@ class Shop(private val engine: Engine) {
         }
     }
 
-    private fun spend(s: GameState, n: Long): GameState? =
-        if (s.account.credits < n) null else s.withAccount { it.copy(credits = it.credits - n, creditsSpent = it.creditsSpent + n) }
+    internal fun spend(s: GameState, n: Long): GameState? =
+        if (n <= 0 || s.account.credits < n) null else s.withAccount { it.copy(credits = it.credits - n, creditsSpent = it.creditsSpent + n) }
 
     // Daily free credits -------------------------------------------------------------------
 

@@ -19,7 +19,8 @@ internal object BoardTools {
         }
 
     fun shieldActive(rules: RuleSet, s: GameState, now: Long): Boolean =
-        rules.spamShieldPilot && !s.challengeBoard && now < s.account.spamShieldUntil
+        !s.challengeBoard && ((rules.spamShieldPilot && now < s.account.spamShieldUntil) ||
+            (rules.commerceTrial && now < s.runShieldUntil))
 
     fun shieldAvailable(rules: RuleSet, s: GameState, now: Long): Boolean =
         rules.spamShieldPilot && !s.challengeBoard && s.backup.cloud.syncs >= 1 &&

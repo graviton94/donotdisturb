@@ -1,0 +1,127 @@
+import com.graviton94.notificationcleaner.core.*
+import java.io.File
+import java.math.BigInteger
+
+private data class RunPoint(val state: GameState,val stamp: Long)
+private data class RunResult(
+    val cost: Long, val startMs: Long?, val swipes: Int, val triples: Int, val bursts: Int,
+    val spam: Int, val fever: Int, val paid: BigInteger, val capped: BigInteger,
+    val immediate: BigInteger, val rescued: Int, val goalMs: Long?, val remainingMs: Long,
+)
+
+private fun playWindow(e: Engine, sample: RunPoint, mode: String): RunResult {
+    val shop = Shop(e)
+    val offers = RunSpend(e)
+    val meta = Meta(e)
+    var s = sample.state
+    val start = sample.stamp
+    val end = start + 900_000L
+    val controls = SessionControls(start,end)
+    val action = RunSpend.Action.entries.find { it.name == mode }
+    var t = start
+    var charge: Long? = null
+    var swipes = 0
+    var triples = 0
+    var bursts = 0
+    var spam = 0
+    var fever = 0
+    var capped = BigInteger.ZERO
+    var immediate = BigInteger.ZERO
+    var rescued = 0
+    val goal = e.openShopApps(s).filter { !e.canBuy(s,it.id) }.minByOrNull { e.appPrice(s,it.id) }?.id
+    var ready: Long? = null
+    while (t < end) {
+        if (!e.canSwipe(s,t) && s.feverGaugeBp < 10000) {
+            val free = shop.useTicket(s,CreditItem.Battery,t)
+            if (free != null) s = free
+            else if (charge == null && mode == "Battery") shop.buyItem(s,CreditItem.Battery,t)?.let {
+                s = it
+                charge = t-start
+            }
+        }
+        val wait = if (e.canSwipe(s,t) || s.feverGaugeBp >= 10000) t else maxOf(s.nextChargeAt,t+1)
+        t = controls.next(t,3000,wait) ?: break
+        s = e.startFever(e.tick(s,t),t)
+        val row = s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?: e.bestTarget(s,t) ?: break
+        val ordinary = e.swipe(s,row,t) ?: break
+        val bought = if (charge == null && action != null) offers.trySwipe(s,row,t,action) else null
+        if (bought != null) {
+            charge = t-start
+            immediate = bought.state.wallet - ordinary.state.wallet
+            rescued = bought.beats.count { it is Beat.Burst } - ordinary.beats.count { it is Beat.Burst }
+        }
+        val outcome = bought ?: ordinary
+        controls.dispatched(t,outcome)
+        val n = outcome.beats.count { it is Beat.Burst }
+        swipes++
+        bursts += n
+        if (n >= 3) triples++
+        if (outcome.fever) fever++
+        if (outcome.beats.any { it is Beat.ChainEnd && it.reason==ChainEndReason.Spam }) spam++
+        capped += outcome.capped
+        s = meta.record(outcome.state,outcome,t)
+        if (ready==null && goal!=null && e.canBuy(s,goal)) ready=t-start
+    }
+    val cost = s.account.creditsSpent - sample.state.account.creditsSpent
+    check(cost == if (charge==null) 0L else action?.cost ?: CreditItem.Battery.price)
+    val remaining = if (charge==null) 0L else when(mode) {
+        "Rescue" -> s.runShieldUntil
+        "Boost" -> s.account.boostUntil
+        "Surge" -> s.feverUntil
+        else -> 0L
+    }
+    return RunResult(cost,charge,swipes,triples,bursts,spam,fever,s.wallet-sample.state.wallet,capped,
+        immediate,rescued,ready,(remaining-end).coerceAtLeast(0))
+}
+
+internal fun runComparison(input: File,out: File) {
+    val e = Engine(simRules())
+    require(screenOnly && e.rules.commerceTrial && e.rules.starMode==StarMode.PathTen)
+    val shop = Shop(e)
+    val offers = RunSpend(e)
+    val sessions = mutableListOf<List<Any?>>()
+    val warps = mutableListOf<List<Any?>>()
+    val resets = mutableListOf<List<Any?>>()
+    val fields = listOf("profile","seed","band","day","level","balance")
+    for (file in input.walk().filter { it.extension=="json" }.sortedBy { it.path }) {
+        val (profile,seed) = file.parentFile.name.split("-")
+        val (kind,band,day,time) = file.nameWithoutExtension.split("-")
+        val s = SaveCodec.decode(file.readText())
+        val now = time.toLong()
+        val label = listOf(profile,seed,band,day,s.level,s.account.credits)
+        when (kind) {
+            "session" -> {
+                val sample = RunPoint(s,now)
+                val base = playWindow(e,sample,"Save")
+                for (mode in listOf("Save","Rescue","Surge","Boost","Battery")) {
+                    val r = if (mode=="Save") base else playWindow(e,sample,mode)
+                    if (r.cost==0L) check(r==base)
+                    sessions += label + listOf(mode,r.cost,r.startMs,r.swipes,r.triples,r.bursts,r.spam,r.fever,
+                        r.paid,r.capped,r.immediate,r.rescued,r.goalMs,r.remainingMs)
+                }
+            }
+            "reset" -> {
+                val before = checkNotNull(Meta(e).reset(s,now))
+                val after = offers.resetWithBoost(s,now)
+                fun levels(x: GameState) = spendBackup(x).backup.items.values.sum() - x.backup.items.values.sum()
+                if (after!=null) check(after.account.creditsSpent-s.account.creditsSpent==CreditItem.BackupBoost.price)
+                resets += label + listOf(before.backup.filesExact-s.backup.filesExact,
+                    after?.let { it.backup.filesExact-s.backup.filesExact },levels(before),after?.let(::levels))
+            }
+            "warp" -> {
+                val goal = e.openShopApps(s).filterNot { e.canBuy(s,it.id) }.minByOrNull { e.appPrice(s,it.id) } ?: continue
+                val gap = e.appPrice(s,goal.id)-s.wallet
+                val quote = shop.warpQuote(s).paid
+                val funded = offers.warpToApp(s,goal.id,now)
+                if (funded!=null) check(funded.account.creditsSpent-s.account.creditsSpent==CreditItem.Warp.price)
+                val natural = if (quote>=gap) replayPurchase(e,s,now) { e.buy(it,goal.id) } else null
+                warps += label + listOf(goal.id,gap,quote,funded!=null,natural?.reason,natural?.elapsedMs)
+            }
+        }
+    }
+    out.mkdirs()
+    csv(File(out,"sessions.csv"),fields+listOf("mode","spent","start_ms","swipes","triples","bursts",
+        "spam_ends","fever_swipes","wallet_gain","capped","first_extra_p","first_extra_bursts","goal_ms","remaining_ms"),sessions.asSequence())
+    csv(File(out,"warps.csv"),fields+listOf("app","gap","quote","bought","natural","elapsed_ms"),warps.asSequence())
+    csv(File(out,"resets.csv"),fields+listOf("files","boosted","levels","boost_levels"),resets.asSequence())
+}
