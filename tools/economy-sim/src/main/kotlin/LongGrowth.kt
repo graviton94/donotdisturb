@@ -33,6 +33,8 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
     private var firstSuggestionActiveMs: Long? = null
     private var firstSuggestionLevel: Int? = null
     private var firstSuggestionRatio: Int? = null
+    private val trackBalances = simRules().starMode.path
+    val balances = mutableListOf<List<Any?>>()
     val daily = mutableListOf<List<Any?>>()
     val prestige = mutableListOf<List<Any?>>()
     val rhythm = mutableListOf<List<Any?>>()
@@ -161,6 +163,14 @@ private class LongGrowth(private val profile: Profile, private val seed: Int, pr
 
     override fun dayEconomy(day: Int, state: GameState, timeline: Timeline) {
         lastState = state
+        if (trackBalances) {
+            val acc = state.account
+            check(acc.creditsFree + acc.creditsBought == acc.creditsSpent + acc.credits)
+            balances += listOf(profile.payer,seed,day,acc.creditsFree,acc.creditsBought,timeline.starData,
+                acc.creditsSpent-timeline.starData,acc.credits,timeline.vouchersEarned,timeline.unitsUsed,
+                acc.starVouchers,timeline.unitSavings,acc.tickets[CreditItem.Battery] ?: 0,
+                acc.premium.values.sum(),acc.premium.values.count { it >= 3 },acc.premium.values.count { it == 5 })
+        }
         val cumulative = timeline.activeP + timeline.offlineP
         val nextDigits = cumulative.toString().length
         if (nextDigits > digits) {
@@ -248,6 +258,7 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
             slots = profile.slots, audit = a, input = input, deckPolicy = deckPolicy)
         a.emitOpenRun(days)
         if (simRules().starMode.path) with(timeline) {
+            csv(File(out,"$prefix.balances.csv"),listOf("profile","seed","day","free","paid","star_data","other_data","wallet","issued","used","left","saved","bank_left","stars","three_plus","five"),a.balances.asSequence())
             check(vouchersEarned == unitsUsed + vouchers)
             csv(File(out, "$prefix.path.csv"), listOf("profile","seed","first_supply","first_use","issued","spent","left","steps","data_spent","first_five","mutation_ready","checks","any_active_cap","all_active_cap","all_owned_cap","target_rank","target_spend"),
                 sequenceOf(listOf(profile.payer,seed,firstUnits,firstVoucher,vouchersEarned,unitsUsed,vouchers,voucherSteps,starData,firstFive,mutationReady,pathChecks,cappedAny,cappedDeck,cappedAll,targetRank,targetSpend)))

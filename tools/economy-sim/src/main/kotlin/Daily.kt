@@ -1,3 +1,5 @@
+import com.graviton94.notificationcleaner.core.CommerceTrial
+import com.graviton94.notificationcleaner.core.withAccount
 import com.graviton94.notificationcleaner.core.Assist
 import com.graviton94.notificationcleaner.core.AppEffectPilot
 import com.graviton94.notificationcleaner.core.BackupItem
@@ -43,6 +45,8 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
         val (k, v) = kv.split("=")
         r = when (k.trim()) {
             "overclockPermille" -> r.copy(overclockPermille = v.toInt())
+            "retainOverclock" -> r.copy(retainOverclock = v.toBooleanStrict())
+            "commerceTrial" -> r.copy(commerceTrial = v.toBooleanStrict())
             "starMode" -> r.copy(starMode = com.graviton94.notificationcleaner.core.StarMode.valueOf(v))
             "premiumStepPermille" -> r.copy(premiumStepPermille = v.toInt())
             "passOverclockMinutes" -> r.copy(passOverclockMinutes = v.toInt())
@@ -256,6 +260,7 @@ class Timeline {
     var firstUnits: Double? = null
     var firstVoucher: Double? = null
     var unitsUsed = 0
+    var unitSavings = 0L
     var voucherSteps = 0
     var cappedDeck = 0
     var cappedAll = 0
@@ -424,7 +429,8 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 val got = settlement.paid
                 audit?.payment("offline", s, back, begin)
                 if (settlement.liveEventExtra.signum() > 0) audit?.offlineEvent(settlement.liveEventExtra)
-                s = if (screenOnly) shop.claimPassDaily(shop.claimAttendance(back, begin), begin) else back
+                s = if (screenOnly && engine.rules.commerceTrial) shop.claimAttendance(back, begin)
+                    else if (screenOnly) shop.claimPassDaily(shop.claimAttendance(back, begin), begin) else back
                 tl.vouchersEarned += s.account.starVouchers - back.account.starVouchers
                 tl.offlineP += got
                 t = begin
@@ -743,7 +749,23 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
     var s = shop.claimAttendance(state, t)
     if (!screenOnly) s = shop.claimMissions(s, t)
     tl.vouchersEarned += s.account.starVouchers - state.account.starVouchers
-    if (payer.pass) {
+    if (payer.pass && engine.rules.commerceTrial) {
+        val plan = CommerceTrial.plan(payer.speed)
+        val renewal = !shop.passActive(s,t)
+        val daily = s.account.passDay < com.graviton94.notificationcleaner.core.dayOf(t)
+        if (renewal || daily) {
+            val units = if (renewal) plan.units else 0
+            val data = (if (renewal) plan.data else 0) + (if (daily) plan.dailyData else 0)
+            val banks = if (daily) plan.dailyBanks else 0
+            val until = if (renewal) t + plan.claims * 86400000L else s.account.passUntil
+            s = shop.credit(s,data.toLong(),bought=true).withAccount { a ->
+                a.copy(passUntil=until, speedPass=plan.speed, speedPassUntil=if (plan.speed==null) 0L else until,
+                    passDay=com.graviton94.notificationcleaner.core.dayOf(t),starVouchers=a.starVouchers+units,
+                    tickets=a.tickets + (CreditItem.Battery to ((a.tickets[CreditItem.Battery] ?: 0)+banks)))
+            }
+            tl.vouchersEarned += units
+        }
+    } else if (payer.pass) {
         if (!shop.passActive(s, t)) s = if (payer.speed != null) shop.buySpeedPass(s, t, payer.speed) else shop.buyPass(s, t)
         s = shop.claimPassDaily(s, t)
     }
@@ -820,6 +842,7 @@ private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: T
     // Star vouchers go to the deck's best app first.
     while (s.account.starVouchers > 0) {
         val id = candidates.filter { (shop.voucherCost(s,it) ?: Int.MAX_VALUE) <= s.account.starVouchers }.maxByOrNull { Catalog.app(it).tier } ?: break
+        tl.unitSavings += shop.premiumPrice(s,id)
         val previous = s.account.starVouchers
         s = shop.useStarVoucher(s, id) ?: break
         val spent = previous - s.account.starVouchers

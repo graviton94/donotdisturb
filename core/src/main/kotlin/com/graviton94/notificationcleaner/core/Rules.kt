@@ -78,6 +78,8 @@ data class RuleSet(
     // Monetization (docs/bible/17-monetization.md)
     val commerce: CommerceOffers = CommerceOffers(),
     val starMode: StarMode = StarMode.Off,
+    val commerceTrial: Boolean = false,
+    val retainOverclock: Boolean = true,
     val starGaugeOverflow: Boolean = false,
     val premiumMaxStars: Int = 5,
     /** Each premium star multiplies the app's value by this. */

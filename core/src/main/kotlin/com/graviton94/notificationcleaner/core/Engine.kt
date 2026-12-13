@@ -1792,7 +1792,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
         val baselineIncome = if (isolateMega) earned - trackedMega else earned
         val ordinaryRateIncome = earned - trackedMega
-        val speedBonus = minOf(2_000L, speedPermille(s, now) - 1_000L) * rules.activeSpeedIncomePermille / 1_000
+        val passBonus = if (rules.commerceTrial) CommerceTrial.directBonus(s, now) else 0L
+        val speedBonus = if (passBonus > 0) {
+            val ocExtra = if (rules.retainOverclock && now < s.account.overclockUntil)
+                (rules.overclockPermille - 1000L).coerceIn(0,2000) * rules.activeSpeedIncomePermille / 1000 else 0L
+            passBonus + ocExtra
+        } else minOf(2_000L, speedPermille(s, now) - 1_000L) * rules.activeSpeedIncomePermille / 1_000
         if (speedBonus > 0) scaleEarned(1_000 + speedBonus, 1_000)
         if (s.level >= rules.lateDirectIncomeFrom)
             scaleEarned(rules.lateDirectIncomePermille.toLong(), 1_000)
