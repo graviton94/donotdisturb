@@ -1012,6 +1012,18 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 /* return card is a game pop-up: soft shell, sticker clock, outlined button */
 #ret img.hd-ic{padding:0;background:none;width:48px;height:48px;object-fit:contain}
 #ret .acts .btn{border:2px solid #2A1E14;box-shadow:0 3px 0 #2A1E14}#ret .acts .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #2A1E14}
+/* system-UI motion and glass, frame-safe (12-13, docs/design/motion-perf.md):
+   - nothing that stays on screen during play blurs what is behind it (the board repaints every frame, a live blur re-blurs the
+     whole screen each frame): toasts and the dock are "glass" by translucency + a highlight edge only
+   - every transition moves transform/opacity only (compositor), never size or position
+   - long sheet lists skip layout and paint for rows off screen */
+:root{--ease-spring:cubic-bezier(.34,1.36,.64,1);--ease-emph-out:cubic-bezier(.05,.7,.1,1);--ease-emph-in:cubic-bezier(.3,0,.8,.15);--dur-s:.15s;--dur-m:.3s;--dur-l:.45s}
+.toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(255,253,248,.93)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 1px rgba(42,30,20,.08),0 8px 22px rgba(20,16,40,.18)!important}
+#dock{background:rgba(255,253,250,.84);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6px 20px rgba(20,16,40,.16);border-color:rgba(255,255,255,.7)}
+#cf.on .box{transition:transform .38s var(--ease-spring)}
+#ret.on .card{transition:transform .42s var(--ease-spring)}
+#sheet[data-kind=shop] #sheet-b .it{content-visibility:auto;contain-intrinsic-size:auto 100px}
+#sheet[data-kind=book] #sheet-b .book-i{content-visibility:auto;contain-intrinsic-size:auto 79px}
 /* mascot J placements (12-12) */
 .ch2 .top img.ch2-miru{height:88px;animation:none;filter:none}.ch2h img.ch2h-miru{width:44px;height:44px;margin:-12px 0 -10px;object-fit:contain}#sheet .book-hero img.bk-miru{width:64px;height:64px;flex:none;margin:-6px 0}.hh-miru{display:block;width:120px;height:120px;margin:4px auto 0}
 /* role rule (docs/design/ui-style-roles.md): pop-ups get the cartoon outline, sheets and board chips stay soft */
@@ -4441,6 +4453,10 @@ function dockHint(kind) {   // every new thing is told by Miru: the first openin
   if (!DOCK_HINT[kind] || chal || onbActive() || localStorage.getItem('dockHint:' + kind)) return;
   if (miruSay(DOCK_HINT[kind], 'dock_' + kind, { force: true, ms: 3800 })) { localStorage.setItem('dockHint:' + kind, '1'); dockHintOn = { kind, pg: miruPg }; }
 }
+// shared-axis direction for menu-to-menu moves: further right in the dock slides in from the right (Material shared axis X)
+const DOCK_AXIS = ['menu', 'shop', 'up', 'deck', 'inbox'];
+let sheetPrevKind = null;
+const sheetAxis = (swap, kind) => { const a = DOCK_AXIS.indexOf(sheetPrevKind), b = DOCK_AXIS.indexOf(kind); return a < 0 || b < 0 ? 1 : b >= a ? 1 : -1; };
 async function openSheet(kind) {
   if (onbLocked()) return;
   if (!sheetEl.classList.contains('open')) sheetFromShade = shadeEl.classList.contains('open');
@@ -4449,13 +4465,13 @@ async function openSheet(kind) {
   if (swap) { body.style.pointerEvents = 'none'; actTrace('sheet', 'swap', sheetKind, kind); }
   if (sheetKind !== kind) { clearMiruSheetHint(); endDockHint(kind); }
   if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;  // fresh order on each opening
-  sheetKind = kind;
+  sheetPrevKind = sheetKind; sheetKind = kind;
   try {
     if (!P || !P.bm) await loadPanel();
     shadeEl.classList.remove('open'); scrimEl.classList.add('open');
     renderSheet(); body.scrollTop = 0;
   } finally { body.style.pointerEvents = ''; }
-  if (swap && !reduce) body.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' });
+  if (swap && !reduce) { const dx = sheetAxis(swap, kind) * 30; body.animate([{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.05,.7,.1,1)' }); }
   sheetEl.classList.add('open'); sfx.snap(); updateNoticeCover();
   if (!swap) dockHint(kind);
   // the first time a reset is really possible, Miru explains the red button over the sheet (f52, screen-only scene)
