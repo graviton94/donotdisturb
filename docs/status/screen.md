@@ -7,7 +7,7 @@
 - 메뉴 사이 이동: 도크 순서 방향으로 30px 밀려 들어옴(공유 축). 결정 팝업·복귀 카드 등장은 살짝 튕김.
 - 상점·도감 목록 content-visibility(상점 그리기 약 18%↓).
 - 시트는 원래대로 불투명(판이 멈춘 상태라 블러가 이득 없음), 판 축소 연출은 판을 계속 그려야 해서 안 넣음.
-- 테스트 5종 통과. 테스트 APK CI로 빌드.
+- 테스트 5종 통과. CI(af2afc5): 9efafd3c는 debug APK·smoke·fresh touch light·dark 모두 통과(run 49129806049). pilot은 APK 성공, smoke·dark는 에뮬레이터가 앱 창 포커스를 못 받음(인프라, 같은 소스가 다른 브랜치에선 통과).
 
 ## 12/13 결정 팝업 스티커 2종 반입
 - pop_warn(지우기), pop_cloud(저장 충돌) 잘라서 tools/game-page/ui/asset/에. 원본 시트 docs/design/ui-assets/_sheets/ui-popup.png. 결정 팝업 4종 모두 스티커. 에셋 보드 대기 0.
