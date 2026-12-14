@@ -146,3 +146,36 @@ internal fun starCombinations(e: Engine, s: GameState): JsonArray = buildJsonArr
         }
     }
 }
+
+/** Distance only. Resolve cost, eligibility and replacement losses on explicit deck preview. */
+internal fun nearStarSet(e: Engine, s: GameState): JsonObject? {
+    if (s.challengeBoard || e.rules.growthEdition != 1 || e.maxSlots(s)<2 || !e.canSetDeck(s,s.active)) return null
+    var best: StarSet? = null
+    var distance = 3
+    for (set in StarEvolution.setsFor(e.rules)) {
+        val targets = set.targets(1)
+        val missing = targets.indices.sumOf { (targets[it]-s.account.stars(set.members[it])).coerceAtLeast(0) }
+        if (missing == 0) return null
+        if (missing < distance && targets.indices.all { set.members[it] in s.appLevels }) {
+            best = set
+            distance = missing
+        }
+    }
+    val chosen = best ?: return null
+    return buildJsonObject {
+        put("id",chosen.id)
+        put("tier",1)
+        put("stepsLeft",distance)
+        putJsonArray("missing") {
+            chosen.targets(1).forEachIndexed { i,target ->
+                val id = chosen.members[i]
+                val current = s.account.stars(id)
+                if (current < target) addJsonObject {
+                    put("app",id)
+                    put("current",current)
+                    put("target",target)
+                }
+            }
+        }
+    }
+}

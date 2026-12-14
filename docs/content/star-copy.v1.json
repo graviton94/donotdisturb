@@ -194,5 +194,41 @@
   "star_mix_tradeoff": {
     "ko": "이 덱은 기본 수입이 줄어요. 연쇄와 피버에 따라 결과가 달라져요.",
     "en": "This deck has lower base income. Chains and Fever can change the result."
+  },
+  "item_use_ticket": {
+    "ko": "이용권 1장 사용",
+    "en": "Use 1 ticket"
+  },
+  "item_requote": {
+    "ko": "조건이 바뀌었어요. 가격과 결제 수단을 다시 확인해 주세요.",
+    "en": "Details changed. Check the price and payment method again."
+  },
+  "item_no_gain": {
+    "ko": "지금은 얻는 게 없어서 쓰지 않았어요.",
+    "en": "No gain right now. Nothing spent."
+  },
+  "item_already_active": {
+    "ko": "다음 초기화에 이미 적용돼요.",
+    "en": "Already active for your next reset."
+  },
+  "item_daily_limit": {
+    "ko": "오늘의 데이터 구매 한도에 도달했어요.",
+    "en": "Daily purchase limit reached."
+  },
+  "item_insufficient_data": {
+    "ko": "데이터가 부족해요.",
+    "en": "Not enough data."
+  },
+  "item_speed_covered": {
+    "ko": "패스가 더 빨라서 지금은 오버클럭을 아껴 둘게요.",
+    "en": "Your faster pass covers this hour. Keep your overclock for later."
+  },
+  "pass_clock_excluded": {
+    "ko": "패스와 겹치는 오버클럭은 환산액에서 뺐어요.",
+    "en": "Overlapping overclock time is excluded from the estimate."
+  },
+  "set_first_steps": {
+    "ko": "첫 세트까지 ★ {0}단계",
+    "en": "Stars left for your first set: {0}"
   }
 }

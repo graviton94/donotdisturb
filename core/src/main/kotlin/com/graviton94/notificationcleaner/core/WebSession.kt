@@ -724,9 +724,16 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
     private fun warpOffer(s: GameState) =
         IncomeRewards.amount(s, engine.rules.warpMinutes * engine.rules.passiveYieldPermille)
 
-    fun buyItem(item: String, now: Long): String = act(now, quoted = { if (item == "Warp") warpOffer(it) else BigInteger.ZERO }) { s ->
-        val it = CreditItem.entries.firstOrNull { c -> c.name == item } ?: return@act s
-        shop.useTicket(s, it, now) ?: shop.buyItem(s, it, now) ?: s
+    fun buyItem(item: String, now: Long, quoteId: String? = null): String {
+        val strict=mainEngine.rules.growthEdition==1
+        val kind=CreditItem.entries.firstOrNull { it.name==item }
+        return act(now, failureReason=if (strict) "item_requote" else null,
+            confirmedItem=kind.takeIf { strict },
+            quoted={ if (kind==CreditItem.Warp) warpOffer(it) else BigInteger.ZERO }) { s ->
+            if (kind==null) return@act s
+            if (strict) ItemContract.confirm(engine,shop,s,kind,now,quoteId) ?: s
+            else shop.useTicket(s,kind,now) ?: shop.buyItem(s,kind,now) ?: s
+        }
     }
 
     private fun availableOfflineAd(s: GameState, now: Long): OfflineAdOffer? =
@@ -1139,8 +1146,12 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         put("speedPermille", value.speedPermille)
         put("prestigePermille", value.prestigePermille)
         put("dataTotal", value.dataTotal)
-        put("dataEquivalent", value.dataEquivalent)
-        put("valueX", offers.valueX(value.dataEquivalent, value.wonPrice))
+        val growth = engine.rules.growthEdition==1
+        val covered = growth && value.speedPermille>=engine.rules.overclockPermille
+        val equivalent = if (covered) value.dataTotal else value.dataEquivalent
+        if (growth) put("overclockCounted",!covered)
+        put("dataEquivalent", equivalent)
+        put("valueX", offers.valueX(equivalent, value.wonPrice))
         put("valueXDataOnly", offers.valueX(value.dataTotal, value.wonPrice))
     }
 
@@ -1280,6 +1291,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("rookieValueX", offers.valueX(offers.rookieValue(r), offers.rookieWon))
             putJsonArray("items") {
                 CreditItem.entries.forEach { c -> add(buildJsonObject {
+                    ItemContract.offer(engine,shop,s,c,now)?.let { put("itemOffer",it.json()) }
                     put("id", c.name); put("label", c.label); put("price", c.price); put("left", shop.shopLeft(s, c, now)); put("tickets", a.tickets[c] ?: 0)
                 }) }
             }
@@ -1720,6 +1732,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         now: Long, offline: Boolean = false, prestige: String? = null,
         operation: String? = null, operationId: String? = null,
         cloudUpgrade: CloudUpgradeSelection? = null, failureReason: String? = null,
+        confirmedItem: CreditItem? = null,
         quoted: ((GameState) -> BigInteger)? = null, f: (GameState) -> GameState,
     ): String {
         val before = tick(now)
@@ -1752,6 +1765,20 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     }
                 })
             if (changed && home == null) {
+                if (confirmedItem!=null) putJsonObject("itemReceipt") {
+                    val old=before.account
+                    val account=state.account
+                    put("item",confirmedItem.name)
+                    put("dataPaid",old.credits-account.credits)
+                    put("dataLeft",account.credits)
+                    put("ticketsLeft",account.tickets[confirmedItem] ?: 0)
+                    put("ticketsPaid",(old.tickets[confirmedItem] ?: 0)-(account.tickets[confirmedItem] ?: 0))
+                    amount("paidP",state.wallet-before.wallet)
+                    put("cells",state.energy-before.energy)
+                    put("boostUntil",account.boostUntil)
+                    put("overclockUntil",account.overclockUntil)
+                    put("backupBoost",account.backupBoost)
+                }
                 if (source == "star_upgrade") putJsonObject("starReceipt") {
                     val id = checkNotNull(operationId)
                     put("app",id)
@@ -1936,6 +1963,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         if (home == null && engine.rules.growthEdition == 1 && !s.challengeBoard) {
             put("growthEdition",1)
             put("readyStarSets", readyStarSets(engine,s))
+            nearStarSet(engine,s)?.let { put("nearStarSet",it) }
         }
         if (engine.rules.starMode.path && !s.challengeBoard) put("appRankCap", engine.rankCap(s))
         if (home == null && engine.rules.starMode == StarMode.PathTen && !s.challengeBoard) put("starPlansAvailable",true)

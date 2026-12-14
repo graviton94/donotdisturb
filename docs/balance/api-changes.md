@@ -1,5 +1,49 @@
 # 화면 계약
 
+## 성장판 소모품 확인 · 운영 연결 전 필수
+
+### 1. 견적
+
+ccr-balance-port · growthEdition=1 전용. bm().items[]의 itemOffer는 지금 확인할 수단 하나만 제시한다. 보유 이용권을 우선하며 이때 데이터 구매 일일 한도 left가 0이어도 쓸 수 있다. 기존 price는 데이터 정가다. 최종 버튼은 itemOffer.canUse를 읽고 costData로 표시한다. 이용권 사용은 데이터 구매로 자동 전환되지 않는다.
+
+```json
+{"id":"Battery","price":10,"tickets":1,"itemOffer":{"quoteId":"<opaque>","payment":"ticket","costData":0,"canUse":true,"amount":"15","amountShort":"15","unit":"cells"}}
+```
+
+payment는 ticket 또는 data. amount는 십진 문자열이다. Battery는 충전 칸(cells), Warp는 상한 적용 뒤 포인트(P), Boost와 Overclock은 연장 분(minutes), BackupBoost는 다음 초기화 한 번(reset)을 뜻한다. reason은 canUse=false일 때 no_gain, already_active, daily_limit, insufficient_data, speed_covered 중 하나다. speed_covered는 지금 연장할 오버클럭 한 시간 전체가 동급 이상 속도 패스에 포함되는 경우다. 이용권도 차감하지 않는다. 전용 문구는 [원본](../content/star-copy.v1.json)의 item_* 일곱 개다.
+
+### 2. 사용과 복원
+
+상점과 배터리 도움말 모두 같은 견적을 쓴다. 버튼을 누른 시점에 사용자에게 보인 quoteId를 그대로 전달한다. 데이터로 결제하면 금액 확인을 받는다. 새로운 견적을 조용히 가져와 대신 결제하지 않는다.
+
+```json
+{"item":"Battery","quoteId":"<opaque>"}
+```
+
+브리지 제안은 buyItem → WebSession.buyItem(item,now,quoteId)다. 성장판은 실패 시 ok=false, reason=item_requote를 반환한다. 화면을 새로 읽고 다시 확인한다. 응답 유실 때 자동 재전송하지 않는다. 적용 여부는 재조회한 잔액과 보유량에서 확인한다. 구판은 기존 두 인자 호출을 유지한다.
+
+```json
+{"ok":true,"itemReceipt":{"item":"Battery","dataPaid":0,"dataLeft":100,"ticketsPaid":1,"ticketsLeft":0,"paidP":"0","paidPShort":"0","cells":15,"boostUntil":0,"overclockUntil":0,"backupBoost":false}}
+```
+
+두 until은 UTC epoch ms이다. 효과 표시에는 실제 영수증과 응답 state를 사용한다. 한 건 성공 시 계정의 itemSerial이 1 증가하며 다른 소모품 견적도 다시 읽는다. 기존 저장은 기본 0이다. 날짜, 환생 세대, 이용권 수, 한도, 수단, 단가, 지급량이 달라진 견적도 무효다. 같은 저장 계보에서의 재전송 방지이며 다른 기기의 오래된 세이브를 복원하는 충돌이나 Play 영수증 인증까지 해결하지는 않는다.
+
+### 3. 구독 환산과 첫 세트
+
+성장판 bm().passValues 각 행에 overclockCounted를 추가했다. false면 오버클럭 시간 지급은 유지하고 dataEquivalent와 valueX 환산에서 제외한다. 30일 내내 구독한 기준이다. 속도, 광고 제거, 환생 가치는 이 배수에 포함되지 않는다. pass_clock_excluded를 사용하고 이 값을 구독 전체 가치로 표시하지 않는다.
+
+```json
+{"Turbo":{"overclockCounted":false,"dataTotal":2100,"dataEquivalent":2100,"valueX":1.4}}
+```
+
+성장판 본편 snapshot().nearStarSet은 첫 조합까지 ★ 합계 한두 단계 남은 경우에만 선택적으로 온다. 보유 앱끼리 만들 수 있는 첫 조합 중 남은 ★가 가장 적은 하나를 고른다. 동점이면 코어 목록 순서다. 앱 재구매 전, 덱 변경 불가, 이미 어느 한 쌍이라도 ★ 조건을 갖춘 경우에는 나오지 않는다. 조합 달성 뒤에는 readyStarSets가 장착 가능 여부를 맡는다.
+
+```json
+{"nearStarSet":{"id":"firewall","tier":1,"stepsLeft":2,"missing":[{"app":"flash","current":2,"target":3},{"app":"phone","current":2,"target":3}]}}
+```
+
+덱 상세에서 set_first_steps의 {0}에 stepsLeft를 넣는다. ★ 단계 수와 실제 필요 강화권 수는 다르다. 눌렀을 때 현재 덱으로 deckPreview를 읽고 starPlans에서 동일 id·tier의 자격, 공동 비용, 교체 손실을 확인한다. 구매 가능 표시나 강제 팝업에 쓰지 않는다.
+
 ## 연쇄 편집 · 53e35293
 
 ccr-balance-port · [규칙 및 재현 §1~3](relay.md) · growthV1에서만 사용. 기존 cascade와 별도 ID인 relay를 deckSynergies, deckSynergyProgress, readyStarSets, starPlans, starCombinations, effectSources에 같은 형식으로 노출한다. 순서나 세트 개수로 분기하지 않는다. 두 번째 물리 폭발에서만 relay, 세 번째 이후에만 cascade다. 한 밀기에서 둘 다 올 수 있다. value는 천분율, addedBeforeScaleP는 전체 배율·상한 전 가산액이며 지갑에 다시 더하지 않는다.
@@ -63,7 +107,7 @@ snapshot·덱 미리보기에서 두 세트 동시 적용 시 activeCounterBp가
 
 ### 1. 설명 원본
 
-- [앱별 원본](../content/star-effects.v1.json)은 앱 68종, 기본 조건 68개와 조건 변화 7개를 담는다. [공통 문구](../content/star-copy.v1.json)는 33종이다. 빌드 시 별도 사전으로 가져오고 기존 규칙과 성장판 문구를 섞지 않는다. 표시 언어는 ko 또는 en이다.
+- [앱별 원본](../content/star-effects.v1.json)은 앱 68종, 기본 조건 68개와 조건 변화 7개를 담는다. [공통 문구](../content/star-copy.v1.json)는 현재 58종이다. 빌드 시 별도 사전으로 가져오고 기존 규칙과 성장판 문구를 섞지 않는다. 표시 언어는 ko 또는 en이다.
 - `growthEdition=1`일 때 `panel.apps[]`, `bm.premium[]`, `starReceipt`에서 `starDisplay`를 읽는다. 단계별로 `effects[starDisplay.app][step.condition][lang]`에서 {amount}만 step.amount 문자열로 교체한다. 단위·부호는 원본에 있다. 화면에서 곱하거나 나누지 않는다. 다음 단계의 조건은 현재와 다를 수 있다. next가 없으면 최고 단계다. 해당 앱의 기본 역할은 기존 앱 설명에서 참조하되 강화로 변한 수치나 조건은 starDisplay를 우선한다. 옛 수치가 있는 한 줄 요약을 병기하지 않는다.
 - `chainPoints`가 있고 "0"이 아니면 같은 단계의 수치로 star_charge를 덧붙인다. green만 star_charge_own을 쓴다. 피버 중·이미 가득 찬 상태에는 추가 충전이 없다. 발동 확률이 바뀌는 앱은 star_chance_note를 함께 쓴다. 구매한 ★는 확정으로 오른다.
 - `starReceipt.previous`는 결제 직전, `starReceipt.starDisplay.current`는 적용 직후다. 영수증의 next는 그다음 구매 후보이므로 방금 얻은 효과로 표시하지 않는다.

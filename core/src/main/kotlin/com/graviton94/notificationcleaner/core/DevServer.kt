@@ -119,7 +119,7 @@ fun serve(
             "buyStarter" -> session.buyStarter("fake-" + System.nanoTime(), now)
             "buyRookie" -> session.buyRookie("fake-" + System.nanoTime(), now)
             "claimRookie" -> session.claimRookie(now)
-            "buyItem" -> session.buyItem(q.getValue("item"), now)
+            "buyItem" -> session.buyItem(q.getValue("item"), now, q["quoteId"])
             "watchAd" -> session.watchAd(q.getValue("slot"), "fakead-" + System.nanoTime(), now)
             "buyPass" -> session.buyPass(q.getValue("kind"), "fake-" + System.nanoTime(), now)
             "rankForStar" -> session.rankForStar(app,q["quoteId"].orEmpty(),now)

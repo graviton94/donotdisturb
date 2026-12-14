@@ -162,6 +162,7 @@ data class Account(
     val openingRewardsClaimed: Int = 0,
     val adDay: Long = -1,
     val adUses: Map<AdSlot, Int> = emptyMap(),
+    val itemSerial: Long = 0,
     val shopDay: Long = -1,
     val shopUses: Map<CreditItem, Int> = emptyMap(),
     /** 수입 부스트: all income ×2 until this time. */

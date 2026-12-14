@@ -1,5 +1,6 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 12/14 · 성장판 소모품·세트 · 코어 380건 통과, 동일 판 8시드 × 2시점에서 직접·복귀·환생 지급 역전 없음 · 화면 세션 요청은 [계약 §1~3](../balance/api-changes.md) itemOffer와 itemReceipt, overclockCounted, nearStarSet 연결. 호스트 전환 전까지 기본 규칙 유지.
 - 12/13 · `53e35293` · [연쇄 편집 §1~3](../balance/relay.md) · 코어 371건 통과, 1,760경로 비교, 종전 1,600행 일치. 첫 조합 90/160, 상위 49/160 · 화면 세션 요청은 [계약 상단 연쇄 편집](../balance/api-changes.md) relay와 lowerBasePower 연결.
 - 12/13 · `1c4d6dd2` · [첫 세트·복합 덱 §1~4](../balance/set-routes.md) · 코어 368건 통과, 가상 예산 160개에서 방어 장착 2→98개, 두 세트 추가 충전 발동 64/70 · 화면 세션 요청은 [계약 §1~2](../balance/api-changes.md) preparation·starCombinations 공동 견적과 activeCounterBp·combination 실제 충전 표시. 성장 시험판 전용.
 - 12/13 · `a36638bc` · [성장판 후반 계단 §1~3](../balance/deep-steps.md) · JVM 364건, 앱 1,224지점, 세트 120경로 검사 · 화면 세션 요청은 nextStep.majorRank, starDisplay.breakpoint, starPlans[].mastery 표시.

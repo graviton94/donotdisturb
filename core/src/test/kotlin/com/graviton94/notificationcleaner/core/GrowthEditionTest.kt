@@ -219,6 +219,25 @@ class GrowthEditionTest {
         assertEquals(high.state,e.swipe(base,3,t,false)!!.state)
     }
 
+    @Test fun firstPairHintCountsRanksNotTicketsAndStopsAtOwnership() {
+        val initial = assertNotNull(growthFixture(e,"set",t))
+        fun ranked(a: Int,b: Int) = initial.withAccount { it.copy(premium=mapOf("flash" to a,"phone" to b)) }
+        val pair=ranked(2,2)
+        val session=WebSession.growthV1(pair,t)
+        val hint=obj(session.snapshot(t)).getValue("nearStarSet").jsonObject
+        assertEquals(JsonPrimitive("firewall"),hint["id"])
+        assertEquals(JsonPrimitive(2),hint["stepsLeft"])
+        assertEquals(2,hint.getValue("missing").jsonArray.size)
+        assertEquals(pair.account.credits,session.state.account.credits)
+        assertEquals(pair.active,session.state.active)
+        assertEquals(JsonPrimitive(1),nearStarSet(e,ranked(5,2))?.get("stepsLeft"))
+        assertNull(nearStarSet(e,ranked(1,2)))
+        assertNull(nearStarSet(e,ranked(3,3)))
+        assertNull(nearStarSet(e,pair.copy(appLevels=pair.appLevels-"phone")))
+        assertNull(nearStarSet(e,pair.copy(challengeBoard=true)))
+        assertNull(nearStarSet(Engine(RuleSet.live()),pair))
+    }
+
     @Test fun completedPairOffersPreviewWithoutAutoEquippingOrSpending() {
         val initial = assertNotNull(growthFixture(e,"set",t))
         val w = WebSession.growthV1(initial,t)
