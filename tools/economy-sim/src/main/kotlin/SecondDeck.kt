@@ -122,3 +122,21 @@ internal fun secondSources(folder: File,out: File) {
     csv(out,listOf("profile","seed","day","total","earned","floor_in_earned","carry","goals","recovery",
         "reserve_added","reserve_released","max_swipe"),rows.asSequence())
 }
+
+internal fun collectionCost(folder: File,out: File) {
+    val e=Engine(simRules())
+    require(screenOnly && e.rules==RuleSet.growthV1())
+    val planner=StarRoute(e)
+    val rows=folder.listFiles()!!.filter { it.name.contains("-168-") && it.extension=="json" }.sortedBy { it.name }.flatMap { file ->
+        val (profile,seed,day)=file.nameWithoutExtension.split("-")
+        val s=SaveCodec.decode(file.readText())
+        listOf(false,true).map { full ->
+            val q=checkNotNull(planner.collection(s,full))
+            check(q.members.map { it.id }.distinct().size==q.members.size)
+            listOf(profile,seed,day,if (full) "all5" else "top",q.members.size,q.steps.size,
+                q.members.count { it.gate==StarRoute.Gate.Acquire },s.account.credits,s.account.starVouchers,
+                q.keepData.units,q.keepData.data,s.account.credits-q.keepData.data,q.steps.sumOf { it.data })
+        }
+    }
+    csv(out,listOf("profile","seed","day","goal","apps","steps","absent","data","units","use_units","use_data","surplus","data_only"),rows.asSequence())
+}

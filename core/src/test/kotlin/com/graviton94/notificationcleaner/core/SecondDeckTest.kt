@@ -54,6 +54,24 @@ class SecondDeckTest {
         assertTrue(quote.steps.all { it.id=="mail" })
     }
 
+    @Test fun oneCollectionBudgetChargesEachSharedAppOnce() {
+        val s=account().withAccount { it.copy(premium=emptyMap(),starVouchers=73,credits=5000) }
+        val plans=StarRoute(e)
+        val goals=listOf(false,true).map { full ->
+            val q=assertNotNull(plans.collection(s,full))
+            assertEquals(11,q.members.size)
+            assertEquals(5,q.steps.count { it.id=="game_match" })
+            assertEquals(q.steps.size,q.steps.distinct().size)
+            assertTrue(q.keepData.units<=73)
+            assertEquals(q.keepData.data,q.keepData.dataSteps.sumOf { it.data })
+            assertEquals(q.keepData.units,(q.steps-q.keepData.dataSteps.toSet()).sumOf { it.units })
+            q
+        }
+        assertEquals(listOf(47,55),goals.map { it.steps.size })
+        assertTrue(goals[1].keepData.data > goals[0].keepData.data)
+        assertNull(plans.collection(s.copy(challengeBoard=true),true))
+    }
+
     @Test fun solePartnerCannotBeDisplacedEvenWhenMutationOwnerStays() {
         val base=account()
         val deck=listOf("game_blocks","ott","alarm","weather","memo","calc","flash","phone")

@@ -47,6 +47,14 @@ for window in groups.values():
         for k in ("cost_p","cost_data","cost_units","shortfall"): assert a[k]==b[k]
         if a["deck"]==b["deck"]: assert a["paid"]==b["paid"]
 assert set(k[0] for k in groups)==set(profiles)
+costs=read(out/"collection.csv")
+assert len(costs)==10 and {(r["profile"],r["goal"]) for r in costs}==set(product(profiles,["top","all5"]))
+for r in costs:
+    assert r["day"]=="168" and r["apps"]=="11" and r["seed"]=="1"
+    assert 0<=int(r["use_units"])<=int(r["units"])
+    assert 0<=int(r["use_data"])<=int(r["data_only"])
+    assert int(r["surplus"])==int(r["data"])-int(r["use_data"])
+    assert r["data"]==next(iter(groups[r["profile"],168].values()))["wallet"]
 components=read(out/"sources.csv")
 assert len(components)==len(groups)
 assert {(r["profile"],int(r["day"])) for r in components}==set(groups)

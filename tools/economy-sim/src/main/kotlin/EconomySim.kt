@@ -281,6 +281,7 @@ fun main(args: Array<String>) {
     if (args.firstOrNull() == "run-samples") return runSamples(java.io.File(args[1]))
     if (args.firstOrNull() == "commerce-catalog") return commerceCatalog(java.io.File(args[1]))
     if (args.firstOrNull() == "voucher-study") return voucherStudy(java.io.File(args[1]), args.getOrNull(2) == "protect", args.getOrNull(2)?.toIntOrNull())
+    if (args.firstOrNull()=="collection-cost") return collectionCost(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull()=="second-sources") return secondSources(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull()=="second-deck") return secondDeck(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull() in listOf("integrated","mastery")) return integrated(java.io.File(args[1]),args[2].toInt(),args[3].toInt(),args[0]=="mastery",args.getOrNull(4)?.let { java.io.File(it) })
