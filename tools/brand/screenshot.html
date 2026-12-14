@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8">
 <!-- Store screenshot 1080x1920: the real game capture full-bleed (tools/brand/shots/<lang>/*.png from capture-shots.js),
-     headline overlaid on a scrim at the top. Light and dark alternate. node tools/brand/render-shots.js -->
+     headline overlaid on a scrim at the top. The game is light-only, so every shot is light. node tools/brand/render-shots.js -->
 <link rel="stylesheet" href="fonts/pretendard/index.css">
 <style>
 *{margin:0;box-sizing:border-box}
@@ -25,12 +25,12 @@ window.__ready = false;
 const q = new URLSearchParams(location.search), L = q.get('lang') || 'en', k = q.get('k');
 // *word* = the highlighted word
 const S = {
-  chain:  { th: 'dark', acc: '#FFD23F', en: ['Swipe, merge,<br>*POP!*', 'Same apps touch — chain the combo'], ko: ['밀면 붙고<br>*팡!* 터진다', '같은 앱이 닿는 순간 연쇄 콤보'] },
-  upgrade:{ th: 'light', acc: '#5CE1E6', en: ['Upgrade to<br>*infinity*', 'Milestones unlock gold and holo tiers'], ko: ['강화는<br>*끝이 없다*', '마일스톤마다 금빛 · 홀로 등급'] },
-  show:   { th: 'dark', acc: '#FF8A1F', en: ['Watch numbers<br>*explode*', 'Overload waves multiply every payout'], ko: ['숫자가<br>*폭발한다*', '과부하 파동이 합계를 몇 배로'] },
-  detail: { th: 'light', acc: '#FF6FB1', en: ['Collect *60*<br>parody apps', 'Every app has its own perk'], ko: ['패러디 앱<br>*60종* 수집', '앱마다 다른 고유 효과'] },
-  shade:  { th: 'dark', acc: '#B6F25A', en: ['Pull down for<br>*everything*', 'Shop · upgrades · prestige · time attack'], ko: ['당기면<br>*다 있다*', '상점 · 강화 · 환생 · 60초 타임어택'] },
-  attend: { th: 'light', acc: '#FFD23F', en: ['Come back,<br>*grow bigger*', '30-day streak rewards'], ko: ['매일 들르면<br>*더 커진다*', '30일 연속 출석 보상'] },
+  chain:   { th: 'light', acc: '#FFD23F', en: ['Swipe, merge,<br>*POP!*', 'Same apps touch — chain the combo'], ko: ['밀면 붙고<br>*팡!* 터진다', '같은 앱이 닿는 순간 연쇄 콤보'] },
+  upgrade: { th: 'light', acc: '#5CE1E6', en: ['Upgrade to<br>*infinity*', 'Level every app · go PRO for ×2'], ko: ['강화는<br>*끝이 없다*', '앱마다 레벨업 · PRO면 가치 ×2'] },
+  levelup: { th: 'light', acc: '#FF8A1F', en: ['Every level<br>opens *more*', 'Cards, boosters and apps, with Miru'], ko: ['레벨마다<br>*새로* 열린다', '미루와 함께 카드 · 도우미 · 앱 해금'] },
+  deck:    { th: 'light', acc: '#B6F25A', en: ['Build your<br>*deck*', 'Group app types for synergy'], ko: ['나만의<br>*덱* 짜기', '같은 부류 앱을 모으면 시너지'] },
+  book:    { th: 'light', acc: '#FF6FB1', en: ['Collect *68*<br>parody apps', 'The fuller the book, the bigger the reward'], ko: ['패러디 앱<br>*68종* 수집', '모을수록 보상이 커진다'] },
+  chal:    { th: 'light', acc: '#FFD23F', en: ['A daily<br>*60s* run', "Climb this week's ranking"], ko: ['매일<br>*60초* 도전', '이번 주 순위에 도전'] },
 }[k];
 document.body.classList.add(L, S.th); document.body.style.setProperty('--acc', S.acc);
 document.getElementById('b').textContent = L === 'ko' ? '방해 금지!' : 'Do Not Disturb!';

@@ -1687,6 +1687,7 @@
  "up_next_soon": "Opens next level · {0}%",
  "road_to_next": "{1}% to Lv {0}",
  "road_say": "Just {0} more levels to something new!",
+ "road_say_1": "Just 1 more level to something new!",
  "road_title": "Coming up",
  "run_title": "This run",
  "run_time": "Played {0}",

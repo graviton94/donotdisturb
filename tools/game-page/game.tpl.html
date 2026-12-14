@@ -999,6 +999,31 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-goal{top:var(--goal-top,var(--hud2));left:50%;right:auto;transform:translateX(-50%);max-width:72%;display:block;height:var(--goal-h,28px);min-height:0;line-height:var(--goal-h,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .run-sum{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--m-s-low);box-shadow:inset 0 0 0 1px var(--g-line);text-align:left}.run-sum.armed{box-shadow:inset 0 0 0 2px #FFB000,0 0 0 4px #FFB00033}.rs-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.rs-hd b{font:800 14px var(--font);color:var(--m-on-surface)}.rs-hd span{font:600 12.5px var(--font);color:var(--m-on-sv)}.rs-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rs-c{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--g-line);border-radius:14px;background:var(--g-card,var(--m-s-high));color:var(--m-on-surface)}.rs-c img{grid-row:1/3;width:34px;height:34px;object-fit:contain}.rs-c span{font:700 11.5px/1.2 var(--font);color:var(--m-on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-c b{font:800 17px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-c b small{margin-left:2px;font:700 11px var(--font);color:var(--m-on-sv)}.rs-ft{margin-top:10px;font:600 12px/1.4 var(--font);color:var(--m-on-sv)}
 #stage-streak{position:fixed;z-index:var(--z-board-ui);top:var(--goal-top,var(--hud2));right:10px;height:var(--goal-h,28px);display:flex;align-items:center;gap:3px;padding:0 9px 0 6px;border:2px solid #2A1E14;border-radius:999px;background:linear-gradient(#FFE3A3,#FFB547);color:#2A1E14;box-shadow:0 2px 0 #2A1E14;font:900 13px/1 var(--font);font-variant-numeric:tabular-nums;pointer-events:none;box-sizing:border-box}#stage-streak[hidden]{display:none}#stage-streak svg{width:18px;height:18px;fill:#FF6A1F;stroke:#2A1E14;stroke-width:1.6;stroke-linejoin:round}#stage-streak svg .in{fill:#FFE15A;stroke:none}#stage-streak.t2{background:linear-gradient(#FFB4A0,#FF5E3A);color:#fff}#stage-streak.t2 svg{fill:#FFD23F}#stage-streak.t3{background:linear-gradient(#D7B8FF,#8B5CF6);color:#fff}#stage-streak.t3 svg{fill:#FF8A3D}#stage-streak.t2 b,#stage-streak.t3 b{text-shadow:0 1px 0 #2A1E14}#stage-streak.pop{animation:streakpop .45s cubic-bezier(.3,1.7,.5,1)}#stage-streak.out{animation:streakout .5s ease-in forwards}@keyframes streakpop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}@keyframes streakout{0%{transform:translateX(0);opacity:1}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px);opacity:.8}100%{transform:translateY(-8px);opacity:0}}body.streak-on #stage-goal{max-width:58%}#stage-goal{display:inline-flex;align-items:center;gap:6px;padding:0 3px 0 3px;min-width:0}#stage-goal .gi{flex:none;width:calc(var(--goal-h,28px) - 6px);height:calc(var(--goal-h,28px) - 6px);border-radius:7px;overflow:hidden;display:grid;place-items:center}#stage-goal .gi img,#stage-goal .gi svg{width:100%;height:100%}#stage-goal .gi.lock{filter:grayscale(1);opacity:.6}#stage-goal .gn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 12.5px/1 var(--font)}#stage-goal .gp{flex:none;height:calc(var(--goal-h,28px) - 8px);display:inline-flex;align-items:center;padding:0 8px;border-radius:999px;background:#00000012;font:800 11.5px/1 var(--font);font-variant-numeric:tabular-nums}#stage-goal.ready .gp{background:#34C759;color:#fff;box-shadow:inset 0 1px 0 #FFFFFF66}body.chal-on #stage-streak{display:none!important}
+/* layer rule (docs/design/ui-style-roles.md): paying and irreversible choices are the big decisions, so the confirm dialog is a game pop-up:
+   soft shell, big sticker, outlined pressable buttons; green to pay, red to erase (12-13) */
+#cf .box{text-align:center;padding:22px 20px 18px}#cf .ico{width:76px;height:76px;margin:-4px auto 10px;color:#E0453A}#cf .ico img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+#cf .cf-ln svg{width:48px;height:48px;margin:14px}#cf[data-kind=choose] .ico{color:#3A7BFF}
+#cf h3{font-weight:800;margin-bottom:8px}#cf .price{font:900 28px/1.2 var(--font);margin:4px 0 18px}#cf .row{justify-content:stretch;gap:10px}
+#cf .row button{flex:1;height:50px;border-radius:16px;font-weight:800;font-size:16px;border:2px solid #2A1E14;box-shadow:0 3px 0 #2A1E14}
+#cf .row button.no{flex:.8;background:#FFFDF8;color:#2A1E14}#cf .row button#cf-ok{background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;padding:0 12px;box-shadow:0 3px 0 #2A1E14,0 6px 16px rgba(22,148,74,.35)}
+#cf[data-kind=erase] .row button#cf-ok{background:linear-gradient(180deg,#FF7466,#D93A2B);box-shadow:0 3px 0 #2A1E14,0 6px 16px rgba(217,58,43,.35)}
+#cf[data-kind=choose] .row button#cf-ok{background:linear-gradient(180deg,#5A8CFF,#2F5FE0)}
+#cf .row button:active{transform:translateY(2px);box-shadow:0 1px 0 #2A1E14}
+/* return card is a game pop-up: soft shell, sticker clock, outlined button */
+#ret img.hd-ic{padding:0;background:none;width:48px;height:48px;object-fit:contain}
+#ret .acts .btn{border:2px solid #2A1E14;box-shadow:0 3px 0 #2A1E14}#ret .acts .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #2A1E14}
+/* system-UI motion and glass, frame-safe (12-13, docs/design/motion-perf.md):
+   - nothing that stays on screen during play blurs what is behind it (the board repaints every frame, a live blur re-blurs the
+     whole screen each frame): toasts and the dock are "glass" by translucency + a highlight edge only
+   - every transition moves transform/opacity only (compositor), never size or position
+   - long sheet lists skip layout and paint for rows off screen */
+:root{--ease-spring:cubic-bezier(.34,1.36,.64,1);--ease-emph-out:cubic-bezier(.05,.7,.1,1);--ease-emph-in:cubic-bezier(.3,0,.8,.15);--dur-s:.15s;--dur-m:.3s;--dur-l:.45s}
+.toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(255,253,248,.93)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 1px rgba(42,30,20,.08),0 8px 22px rgba(20,16,40,.18)!important}
+#dock{background:rgba(255,253,250,.84);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6px 20px rgba(20,16,40,.16);border-color:rgba(255,255,255,.7)}
+#cf.on .box{transition:transform .38s var(--ease-spring)}
+#ret.on .card{transition:transform .42s var(--ease-spring)}
+#sheet[data-kind=shop] #sheet-b .it{content-visibility:auto;contain-intrinsic-size:auto 100px}
+#sheet[data-kind=book] #sheet-b .book-i{content-visibility:auto;contain-intrinsic-size:auto 79px}
 /* mascot J placements (12-12) */
 .ch2 .top img.ch2-miru{height:88px;animation:none;filter:none}.ch2h img.ch2h-miru{width:44px;height:44px;margin:-12px 0 -10px;object-fit:contain}#sheet .book-hero img.bk-miru{width:64px;height:64px;flex:none;margin:-6px 0}.hh-miru{display:block;width:120px;height:120px;margin:4px auto 0}
 /* role rule (docs/design/ui-style-roles.md): pop-ups get the cartoon outline, sheets and board chips stay soft */
@@ -1371,7 +1396,7 @@ button.it .t{text-align:center}
 <button id="stage-goal" hidden></button><div id="stage-streak" hidden aria-live="polite"></div><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box mt mt-pseudo"><img class="vn-sd mt-sd" hidden alt=""><b class="vn-nm mt-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" class="mt" aria-live="polite"><img class="ab mt-sd" alt=""><div class="ax mt-surf"><b class="mt-nm"></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
 <div id="progress-notice" role="status"></div><div id="title-preview" hidden role="dialog" aria-modal="true"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
-<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cf-ico"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
+<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><div class="ico" id="cf-ico"></div><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
 <script src="img/title-bg/fx.js"></script>
 <script>
 // Android 11 WebViews (Chrome 83) reject keyframe lists whose first or last frame leaves out a property used elsewhere
@@ -4428,6 +4453,10 @@ function dockHint(kind) {   // every new thing is told by Miru: the first openin
   if (!DOCK_HINT[kind] || chal || onbActive() || localStorage.getItem('dockHint:' + kind)) return;
   if (miruSay(DOCK_HINT[kind], 'dock_' + kind, { force: true, ms: 3800 })) { localStorage.setItem('dockHint:' + kind, '1'); dockHintOn = { kind, pg: miruPg }; }
 }
+// shared-axis direction for menu-to-menu moves: further right in the dock slides in from the right (Material shared axis X)
+const DOCK_AXIS = ['menu', 'shop', 'up', 'deck', 'inbox'];
+let sheetPrevKind = null;
+const sheetAxis = (swap, kind) => { const a = DOCK_AXIS.indexOf(sheetPrevKind), b = DOCK_AXIS.indexOf(kind); return a < 0 || b < 0 ? 1 : b >= a ? 1 : -1; };
 async function openSheet(kind) {
   if (onbLocked()) return;
   if (!sheetEl.classList.contains('open')) sheetFromShade = shadeEl.classList.contains('open');
@@ -4436,13 +4465,13 @@ async function openSheet(kind) {
   if (swap) { body.style.pointerEvents = 'none'; actTrace('sheet', 'swap', sheetKind, kind); }
   if (sheetKind !== kind) { clearMiruSheetHint(); endDockHint(kind); }
   if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;  // fresh order on each opening
-  sheetKind = kind;
+  sheetPrevKind = sheetKind; sheetKind = kind;
   try {
     if (!P || !P.bm) await loadPanel();
     shadeEl.classList.remove('open'); scrimEl.classList.add('open');
     renderSheet(); body.scrollTop = 0;
   } finally { body.style.pointerEvents = ''; }
-  if (swap && !reduce) body.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' });
+  if (swap && !reduce) { const dx = sheetAxis(swap, kind) * 30; body.animate([{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.05,.7,.1,1)' }); }
   sheetEl.classList.add('open'); sfx.snap(); updateNoticeCover();
   if (!swap) dockHint(kind);
   // the first time a reset is really possible, Miru explains the red button over the sheet (f52, screen-only scene)
@@ -5503,7 +5532,7 @@ async function signIn(provider, b) {
 }
 function choose(title, what, okText, noText) {
   return new Promise(res => {
-    $('cf-t').textContent = title; $('cf-w').innerHTML = what; $('cf-p').innerHTML = ''; $('cf-ok').textContent = okText; $('cf-no').textContent = noText; $('cf-ico').innerHTML = IC.cart; $('cf').classList.add('on'); sfx.snap();
+    $('cf-t').textContent = title; $('cf-w').innerHTML = what; $('cf-p').innerHTML = ''; $('cf-ok').textContent = okText; $('cf-no').textContent = noText; $('cf-ico').innerHTML = CF_ICO.cloud; $('cf').dataset.kind = 'choose'; $('cf').classList.add('on'); sfx.snap();
     const done = v => { $('cf').classList.remove('on'); $('cf-ok').onclick = $('cf-no').onclick = null; $('cf-no').textContent = $t('cancel'); res(v); };
     $('cf-ok').onclick = () => done(true); $('cf-no').onclick = () => done(false);
   });
@@ -5521,7 +5550,6 @@ async function renderSettings(b) {
     ${row('vib', $t('vibration'), $t('haptic_kick_on_pops'), vibOn)}
     <div class="h3">${$t('display')}</div>
     ${row('reduce', $t('reduce_motion'), $t('less_shake_flashes_and_debris'), reduce)}
-    <div class="it"><div class="t"><b>${$t('theme')}</b><div class="m">${$t('follows_your_phone_light_dark', day ? $t('theme_light') : $t('theme_dark'))}</div></div></div>
     ${window.Game?.requestMiruReminder ? `<div class="h3">${$t('miru_reminders_label')}</div>
       ${row('reminder-energy', $t('miru_reminders_energy'), $t('miru_reminders_energy_sub'), !!reminders.energy)}
       ${row('reminder-gift', $t('miru_reminders_gift'), $t('miru_reminders_gift_sub'), !!reminders.gift)}
@@ -5594,6 +5622,8 @@ const IC = {
   star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z"/></svg>',
   crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>',
 };
+// stickers on the decision pop-up (docs/design/ui-style-roles.md, layer 3)
+const CF_ICO = Object.fromEntries(Object.entries({ pay: 'ui/asset/asset-paid', use: 'bm/currency-data', erase: 'ui/asset/pop_warn', cloud: 'ui/asset/pop_cloud' }).map(([k, f]) => [k, `<img src="img/${f}.webp" alt="">`]));
 const ic = (k, st = '') => IC[k].replace('<svg ', `<svg class="ic" style="${st}" `);
 // promo tags (were image stickers): same signature, drawn in CSS so they follow the theme and never misalign
 // value chip: how much more you get than the base price (trend-up icon, bold multiplier); same chip on packs and offers
@@ -5840,7 +5870,7 @@ function renderAttend(b) {
 }
 function confirmPay(title, what, price) {
   return new Promise(res => {
-    $('cf-t').textContent = title; $('cf-w').innerHTML = what; $('cf-p').innerHTML = price; const kind = price === $t('erase_now') ? 'erase' : price === $t('use') ? 'use' : 'pay'; $('cf-ok').textContent = kind === 'erase' ? $t('erase') : kind === 'use' ? $t('use') : $t('pay'); $('cf-ico').innerHTML = kind === 'erase' ? IC.warn : IC.cart; $('cf').classList.add('on'); sfx.snap();
+    $('cf-t').textContent = title; $('cf-w').innerHTML = what; $('cf-p').innerHTML = price; const kind = price === $t('erase_now') ? 'erase' : price === $t('use') || String(price).endsWith($t('use_2')) ? 'use' : 'pay'; $('cf-ok').textContent = kind === 'erase' ? $t('erase') : kind === 'use' ? $t('use') : $t('pay'); $('cf-ico').innerHTML = CF_ICO[kind]; $('cf').dataset.kind = kind; $('cf').classList.add('on'); sfx.snap();
     const done = v => { $('cf').classList.remove('on'); $('cf-ok').onclick = $('cf-no').onclick = null; res(v); };
     $('cf-ok').onclick = () => done(true); $('cf-no').onclick = () => done(false);
   });
@@ -6881,7 +6911,7 @@ function showReturnCard(o, awayMs, counted) {
   if (o.bonusPaid && o.bonusPaid !== '0') rows.push([b.ultraActive ? $t('ultra_bonus') : b.passActive ? $t('pass_bonus') : $t('ad_bonus'), `+${((b.multiplierPermille || 1700) - 1000) / 10}%`, o.bonusPaidShort, `<i class="cap bon">${b.ultraActive ? $t('ultra') : b.passActive ? $t('pass') : $t('ad')}</i>`]);
   const adOffer = receivedP && (o.adOfferAvailable ?? !b.passActive);  // the core decides: one ad, this return only
   el.dataset.paid = String(o.paid || '0');
-  el.innerHTML = `<div class="card"><div class="top">${IC.clock.replace('<svg ', '<svg class="hd-ic" ')}<div><span class="l">${$t('while_you_were_away')}</span><b>${hm(away)}</b></div></div>
+  el.innerHTML = `<div class="card"><div class="top"><img class="hd-ic" src="img/ui/clock.webp" alt=""><div><span class="l">${$t('while_you_were_away')}</span><b>${hm(away)}</b></div></div>
     <div class="amt"><div class="ret-stk" id="ret-v"></div></div>
     <div class="tl"><i class="b" style="width:${pct(Math.min(away, base))}"></i>${exMs ? `<i class="e" style="width:${pct(exMs)}"></i>` : ''}${over ? `<i class="o" style="width:${pct(over)}"></i>` : ''}</div>
     <div class="tlk"><span>0</span><span>${$t('cap', hm(cap))}</span></div>
@@ -7348,7 +7378,7 @@ function renderQuickHelp() {
   } else if (detailKind === 'level') {
     // Trophy Road (Brawl Stars / Clash Royale): the next unlocks laid out by level, so the long goal is always in sight
     const road = lvRoad(st.level, 5), pct = Math.min(100, Math.round(((P && P.levelProgress) || 0) / 10)), gap = road.length ? road[0][0] - st.level : 0;
-    title = `<div class="be-top"><img src="img/ui/mascot/a02.webp" alt=""><div class="be-say"><b>${$t('miru_name')}</b>${gap ? $t('road_say', gap) : $t('look_level')}</div></div>`;
+    title = `<div class="be-top"><img src="img/ui/mascot/a02.webp" alt=""><div class="be-say"><b>${$t('miru_name')}</b>${gap === 1 ? $t('road_say_1') : gap ? $t('road_say', gap) : $t('look_level')}</div></div>`;
     body = ''; emptyCard = true;
     extra = `<div class="be-bat lv-bat"><div class="be-row"><span>Lv ${st.level}</span><b>${$t('road_to_next', st.level + 1, pct)}</b></div><div class="lv-bar"><i style="width:${pct}%"></i></div></div>`
       + (road.length ? `<div class="be-sec">${$t('road_title')}</div><div class="be-list lv-road">${road.flatMap(([lv, items], i) => items.map(x => [lv, x, i])).slice(0, 6).map(([lv, x, i]) => `<div class="lr-n${i === 0 ? ' next' : ''}"><b>Lv ${lv}</b><span class="lr-it"><i>${x.icon}</i><em>${x.name}</em></span><small>${$t('road_gap', lv - st.level)}</small></div>`).join('')}</div>` : '');
@@ -8062,7 +8092,11 @@ function queueLevelUp(u) {
 }
 function lvIcon(u) {
   if (u.kind === 'app' || u.kind === 'pro') return ico(u.id);
+  if (u.kind === 'card') return cardArt(u.id);
+  if (u.kind === 'assist') return boostIcon(u.id);
   const k = String(u.icon || '').replace(/^\w+:/, '');
+  const art = { deck: 'asset/asset-deck', reset: 'asset/asset-resets', up: 'asset/asset-upgrade' }[k];
+  if (art) return `<img src="img/ui/${art}.webp" alt="">`;
   return svg(ICONP[u.kind === 'card' ? 'deck' : u.kind === 'assist' ? 'board' : k] || ICONP.up);
 }
 // a level that opens nothing still gets its moment: a gold banner under the HUD with what the next level brings; never blocks the board
