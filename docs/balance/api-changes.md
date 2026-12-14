@@ -1,5 +1,20 @@
 # 화면 계약
 
+## 두 번째 세트 편성 미리보기 · 성장판 전용 선택 필드
+
+12/14 · ccr-balance-port · [기존 화면 인계](../status/growth-screen-handoff.md) 기준 cc7d9688 이후 추가분이다. 진행 중인 1·2차 납품은 그대로 계속한다. 다음 통합 때 선택적으로 읽을 수 있다. 별도 저장 슬롯, 일괄 결제, 자동 교체는 없다.
+
+현재 장착 목록을 그대로 전달한 deckPreview의 starPlans[]에서 이미 ★와 앱을 갖춘 다른 조합으로 바꿀 때 다음 값을 읽는다. 아래는 응답 일부다.
+
+```json
+{"id":"cascade","tier":2,"preservesBuild":"combinedPreview","preview":{"lost":["relay"],"lowerBasePower":false,"lostMutation":"game_blocks"},"combinedPreview":{"lost":[],"lowerBasePower":true,"lostSustain":[]}}
+```
+
+- preservesBuild는 기존 활성 세트의 단계와 현재 발동 가능한 변이(체험 포함)를 유지하는 후보의 필드 이름이다. preview, sustainPreview, combinedPreview 중 하나다. 같은 편성은 한 번만 그린다. 지킬 효과가 없거나 이미 목표를 달성했거나 후보가 없으면 생략한다.
+- 각 후보에서 lostMutation은 착용 앱이나 동료가 빠져 작동이 멈추는 변이 앱 id다. 미포함 시 해당 손실이 없다. 연구권은 소멸하지 않는다. lost는 단계가 내려가는 세트 id 목록, lostSustain은 빠지는 행동력 관련 앱 id 목록이다. 보존 후보도 lostSustain을 확인한다.
+- lowerBasePower는 현재 덱과 비교한 기본 수입 지표의 감소 여부다. 세트 발동·손실·이전 적립금이 포함된 실제 수입 예측값으로 쓸 수 없다. preservesBuild는 수입 우위나 자동 추천을 뜻하지 않는다.
+- 플레이어가 후보를 선택하면 기존 apps 목록으로 교체 전후를 확인하고 수동 setDeck을 호출한다. 일일 도전과 기존 live 규칙에는 신규 필드가 없다. 계정 저장 변경 없음.
+
 ## 성장판 소모품 확인 · 운영 연결 전 필수
 
 ### 1. 견적
