@@ -1024,6 +1024,10 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #ret.on .card{transition:transform .42s var(--ease-spring)}
 #sheet[data-kind=shop] #sheet-b .it{content-visibility:auto;contain-intrinsic-size:auto 100px}
 #sheet[data-kind=book] #sheet-b .book-i{content-visibility:auto;contain-intrinsic-size:auto 79px}
+/* line breaks (12-15): words never split; titles/buttons/short copy balanced, longer copy avoids orphans */
+body{word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,h4,b,strong,button,.btn,.mbtn,.dbtn,.toast,.cap,.tag,.mtag,.sx-chip,.aq-card strong,.aq-card span,#cf-t,#cf-w,.hook,.of-top h3,.pz-hook,.note,.m,.gs-line,.gp-n{text-wrap:balance}
+p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 /* growth edition 2nd: set plans, combinations, deck range upgrades, mutation, exchange rights */
 .gd-h{margin-top:14px}.gd-live{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .gp-on{font:800 11px/1 Pretendard;padding:4px 8px;border-radius:99px;background:rgba(60,170,90,.16);color:#2f7d32}
@@ -1048,17 +1052,24 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .gx-app .ic,.gx-app img{width:30px;height:30px}.gx-app.on{border-color:#3cae5a;background:rgba(60,170,90,.12)}.gx-app[disabled]{opacity:.4}
 .px-rel{margin:10px 0;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(42,30,20,.08);font-size:12.5px}
 /* growth edition: star sheet rows (before → after effect, gate, pay choice) */
-#sheet-b .it.gst{flex-wrap:wrap;align-items:flex-start}
-#sheet-b .it.gst>.t{flex:1;min-width:0}
-.gs-eff{display:flex;gap:6px;align-items:baseline;font-size:12.5px;line-height:1.35;margin-top:4px}
-.gs-eff .k{flex:none;font-weight:800;font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(42,30,20,.07);color:var(--ink2,#6b5d50)}
-.gs-eff.nx .k{background:rgba(255,190,40,.22);color:#8a5a00}
-.gs-eff .v{flex:1;min-width:0;overflow-wrap:anywhere}
-.gs-bp{margin-top:4px;font-size:11.5px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
-.gs-gate{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;font-weight:700;color:var(--ink2,#6b5d50)}
-.gs-gate.mut{color:#7a3fb0;flex-wrap:wrap}.gs-gate.ok{color:#2f7d32}.gs-gate.max{color:var(--gold)}
-.gs-pay{display:flex;gap:8px;margin-top:6px}.gs-pay>button{flex:1;min-width:0}
+#sheet-b .it.gst{display:block;padding:12px 14px}
+#sheet-b .it.gst.ready{box-shadow:0 0 0 2px #3cae5a,0 6px 16px rgba(60,170,90,.18)}
+.gs-top{display:flex;align-items:center;gap:8px}.gs-top>img,.gs-top>.fr{width:40px;height:40px;border-radius:10px;flex:none}.gs-top>.fr{margin:-6px -4px}
+.gs-n{font-size:15.5px;flex:1;min-width:0}.gs-top .stars img{width:15px;height:15px}
+.gs-max{display:flex;align-items:center;gap:2px;font:800 11px/1 var(--font);color:#B07800}
+.gs-box{margin-top:8px;padding:9px 11px;border-radius:12px;background:#FFF8E6;font-size:13.5px;line-height:1.45;font-weight:600;color:#3a2c1e}
+.it.gst.max .gs-box{background:#F4F1EC}.it.gst.lock .gs-box{opacity:.75}
+.gs-line.was{font-size:12px;font-weight:500;color:#8b7b6b;margin-bottom:3px}.gs-arrow{color:#e08a00;margin-right:4px}
+.gs-amt{white-space:nowrap}.gs-amt s{color:#a39480;font-weight:600}.gs-amt i{font-style:normal;color:#e08a00;margin:0 3px}.gs-amt b{font-size:16px;color:#d06a00}
+.gs-bp{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:11.5px;color:#8b7b6b}
+.gs-gate{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:12px;font-weight:700;color:#6b5d50}
+.gs-gate.mut{color:#7a3fb0;flex-wrap:wrap}
+.gs-pay{display:flex;gap:8px;margin-top:10px}.gs-pay>button{flex:1;min-width:0;height:46px;font-size:16px}
 .gs-rank{margin-top:6px;width:100%;white-space:normal;line-height:1.2}
+.gs-vcap img{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
+.gs-cf{text-align:left;margin:8px 0;padding:9px 11px;border-radius:12px;background:#FFF8E6;font-size:13.5px;line-height:1.45;font-weight:600}.gs-tot{display:block;margin-top:6px;font-size:11.5px;color:#8b7b6b;font-weight:500}
+.gs-paid{display:block;font-style:normal;margin-top:4px}
+#acquisition .aq-card .stars{display:flex;justify-content:center;gap:2px;margin-top:2px}#acquisition .aq-card .stars img{width:24px!important;height:24px!important;animation:none!important;box-shadow:none!important}
 .gs-cf{text-align:left;margin:6px 0}
 .aq-h .stars img{width:16px;height:16px;vertical-align:-2px}
 .lvb small{opacity:.6;font-size:.8em;margin-left:1px}
@@ -1315,7 +1326,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .aq-shine{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:20px;overflow:hidden;pointer-events:none}
 .aq-shine>i{position:absolute;top:0;bottom:0;left:-40px;width:30px;background:linear-gradient(90deg,#fff0,#fffc,#fff0);transform:skewX(-20deg)}
 .aq-stamp{position:absolute;right:-14px;top:-2px;z-index:2;font:900 15px/1 var(--font);color:#fff;padding:5px 9px;border-radius:10px;background:#FF4D6D;box-shadow:0 3px 0 #B8213F;rotate:12deg;white-space:nowrap}
-.aq-icon img,.aq-icon .fr{position:relative;width:84px!important;height:84px!important;border-radius:20px;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both;box-shadow:0 10px 24px #0003}
+.aq-icon .fr{margin:0;border-radius:0;box-shadow:none!important;filter:drop-shadow(0 10px 14px #0003)}.aq-icon>img,.aq-icon>.fr{position:relative;width:84px!important;height:84px!important;border-radius:20px;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both;box-shadow:0 10px 24px #0003}
 .aq-card strong{font:900 22px/1.2 var(--font)}
 .aq-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.aq-inc{font:800 15px/1.2 var(--font);color:#34A853}
 .aq-deck{margin-top:4px;padding:8px 12px;border-radius:14px;background:var(--m-s-high,#0001);font:600 13px/1.4 var(--font);color:var(--m-on-sv)}.aq-deck.on{color:#1E8E3E;background:#34C75922}
@@ -1323,7 +1334,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .aq-conf{position:absolute;left:50%;top:34%;width:8px;height:12px;border-radius:2px;pointer-events:none}
 .aq-pro{position:absolute;right:4px;bottom:8px}img.cardi{width:44px;height:44px;border-radius:0;background:none;object-fit:contain}.aq-cardart{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 4px 6px #0003)}.lr-it i img.card-art{object-fit:contain}.aq-cardi{transform:scale(2);margin:20px}.aq-big{font-size:46px;line-height:1}
 @keyframes aqRays{to{transform:rotate(360deg)}}@keyframes aqDrop{0%{opacity:0;transform:translateY(-150px) scale(.9)}55%{opacity:1;transform:translateY(0) scale(1.18,.8)}72%{transform:translateY(-14px) scale(.93,1.08)}86%{transform:translateY(0) scale(1.04,.97)}100%{opacity:1;transform:none}}
-.reduce .aq-icon::before,.reduce .aq-icon img{animation:none}
+.reduce .aq-icon::before,.reduce .aq-icon>img,.reduce .aq-icon>.fr{animation:none}
 #fever-fx{position:fixed;inset:0;z-index:var(--z-board-fx);pointer-events:none;opacity:0;transition:opacity .5s;}#fever-fx::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px #FF9A7Aaa,inset 0 0 52px 6px #FF3D2D4d;opacity:.55;animation:feverGlow .5s linear infinite;will-change:opacity}
 #fever-banner{position:fixed;left:50%;top:calc(var(--inset-top,0px) + 150px);z-index:70;width:230px;margin-left:-115px;padding:12px 10px;border-radius:18px;text-align:center;pointer-events:none;opacity:0;
   background:linear-gradient(100deg,#1A1028,#2A1638);border:1px solid #FFD66B66;box-shadow:0 12px 32px #0007;color:#FFE9A8;font:800 13px/1.3 var(--font)}
@@ -4512,7 +4523,8 @@ async function openSheet(kind) {
   const body = $('sheet-b'), swap = sheetEl.classList.contains('open') && sheetKind && sheetKind !== kind;
   if (swap) { body.style.pointerEvents = 'none'; actTrace('sheet', 'swap', sheetKind, kind); }
   if (sheetKind !== kind) { clearMiruSheetHint(); endDockHint(kind); }
-  if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;  // fresh order on each opening
+  if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;
+  if (kind === 'premium' && (sheetKind !== 'premium' || !sheetEl.classList.contains('open'))) premOrder = null;  // fresh order on each opening
   sheetPrevKind = sheetKind; sheetKind = kind;
   try {
     if (!P || !P.bm) await loadPanel();
@@ -5746,7 +5758,7 @@ const hms = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return [Math.f
 setInterval(() => {
   if (!P || !P.bm) return;
   const left = P.bm.starterLeftMs - (Date.now() - starterAt);
-  document.querySelectorAll('.cd').forEach(e => { e.textContent = hms(left); });
+  document.querySelectorAll('.cd').forEach(e => { e.textContent = hms(e.dataset.end ? +e.dataset.end - Date.now() : left); });
   if (left <= 0 && P.bm.starterLeftMs > 0 && sheetKind === 'data') { P.bm.starterLeftMs = 0; renderSheet(); }
 }, 1000);
 function renderData(b) {
@@ -5767,8 +5779,8 @@ function renderData(b) {
       [chip('currency-data', $t('chip_data', m.starterData)), chip('badge-star-on', GROW() ? $g('chip_voucher', m.starterVouchers) : $t('chip_voucher')), chip('boost-income-boost', $t('chip_boost_3')), chip('perk-overclock', $t('chip_overclock_3'))],
       gainX(m.starterValue, m.starterWon), `<button class="mbtn gold big shine" data-act="buyStarter">${priceOf('starter_pack', m.starterWon)}</button>`);
   if (m.rookieOpen || (m.rookieBought && m.rookieDay <= 7))
-    h += offer('of-rookie', 'shop-growth', $t('beginner_pass'), m.rookieBought ? $t('day_7', m.rookieDay) : $t('first_7_days_only_days', m.rookieDaysLeft),
-      [chip('perk-instant-data', $t('data_300_right_now')), chip('perk-daily-data', $t('data_7_daily_for_50')), chip('badge-star-on', GROW() ? $g('premium_voucher_1', m.rookieVouchers) : $t('premium_voucher_1'))],
+    h += offer('of-rookie', 'shop-growth', $t('beginner_pass'), m.rookieBought ? $t('day_7', m.rookieDay) : `<span class="cd" data-end="${(Math.floor(Date.now() / 864e5) + m.rookieDaysLeft) * 864e5}">${hms((Math.floor(Date.now() / 864e5) + m.rookieDaysLeft) * 864e5 - Date.now())}</span>`,
+      [chip('perk-instant-data', GROW() ? $t('rookie_now_n', fmt(m.rookieNow)) : $t('data_300_right_now')), chip('perk-daily-data', GROW() ? $t('rookie_daily_n', m.rookieDays, fmt(m.rookieDaily)) : $t('data_7_daily_for_50')), chip('badge-star-on', GROW() ? $g('premium_voucher_1', m.rookieVouchers) : $t('premium_voucher_1'))],
       m.rookieBought ? 0 : gainX(m.rookieValue, m.rookieWon),
       m.rookieBought ? `<button class="mbtn green big" data-act="claimRookie" ${m.rookieCanClaim ? '' : 'disabled'}>${m.rookieCanClaim ? $t('claim_today_s_50') : $t('claimed_today_back_tomorrow')}</button>`
         : `<button class="mbtn gold big shine" data-act="buyRookie">${priceOf(P.bm.rookieProductId || 'rookie_pass', m.rookieWon)}</button>`);
@@ -5957,20 +5969,29 @@ $('sheet-b').addEventListener('click', async e => {
 }, true);
 const VIMG = '<img class="pi" src="img/bm/badge-star-on.webp" alt="">';
 const starsRow = n => `<span class="stars">${Array.from({ length: 5 }, (_, i) => `<img src="img/bm/badge-star-${i < n ? 'on' : 'off'}.webp" alt="">`).join('')}</span>`;
+// before -> after in one sentence when the condition stays the same (only {amount} changes); two lines when the condition changes
+const starDelta = (app, cur, nxt) => {
+  if (!nxt) return cur ? `<div class="gs-line max">${starLine(app, cur)}</div>` : '';
+  if (cur && cur.condition === nxt.condition && !cur.chainPoints && !nxt.chainPoints) {
+    const amt = `<span class="gs-amt"><s>${cur.amount}</s><i>→</i><b>${nxt.amount}</b></span>`;
+    return `<div class="gs-line">${starLine(app, { ...nxt, amount: '\u0000' }).replace('\u0000', amt)}</div>`;
+  }
+  return (cur ? `<div class="gs-line was">${starLine(app, cur)}</div>` : '') + `<div class="gs-line"><b class="gs-arrow">→</b>${starLine(app, nxt)}</div>`;
+};
 const starStep = (app, step, key) => step ? `<div class="gs-eff ${key === 'star_after' ? 'nx' : ''}"><span class="k">${$g(key, step.stars)}</span><span class="v">${starLine(app, step)}</span></div>` : '';
 function starGateHTML(a) {
   const r = a.rankPath, d = a.starDisplay;
-  if (!d || !d.next || !r) return `<div class="gs-gate max">${ic('crown', 'width:16px;height:16px')}${$g('star_limit')}</div>` + (r?.mutationCategory ? mutCandHTML(a) : '');
+  if (!d || !d.next || !r) return r?.mutationCategory ? mutCandHTML(a) : '';
   if (r.gate === 'acquire') return `<div class="gs-gate">${ic('lock', 'width:14px;height:14px')}${$g('star_acquire')}</div>`;
   if (r.gate === 'player_level') return `<div class="gs-gate">${ic('lock', 'width:14px;height:14px')}${$g('star_player_level', r.rankRequired, r.cap)}</div>`;
   if (r.gate === 'app_rank') {
     const g = r.rankGoal;
-    return `<div class="gs-gate">${$g('star_app_rank', r.rankRequired)}</div>` + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>${$g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort))}</button>` : '');
+    return `<div class="gs-gate">${ic('lock', 'width:13px;height:13px')}${$g('star_app_rank', r.rankRequired)}</div>` + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>${$g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort))}</button>` : '');
   }
   const o = a.starOffer;
   if (!o) return '';
   const m = P.bm, dq = o.data, vq = o.vouchers;
-  return `<div class="gs-gate ok">${$g('star_choose')}</div><div class="gs-pay">`
+  return `<div class="gs-pay">`
     + (dq ? `<button class="dbtn skin green" data-act="premium" data-id="${a.id}" data-voucher="0" data-target="${o.targetStar}" data-quote="${dq.quoteId}" ${why(dq.canPay, $g('star_missing_data', Math.max(0, dq.cost - m.data)))}>${DIMG}${fmt(dq.cost)}</button>` : '')
     + (vq ? `<button class="btn skin gold" data-act="premium" data-id="${a.id}" data-voucher="1" data-target="${o.targetStar}" data-quote="${vq.quoteId}" ${why(vq.canPay, $g('star_missing_tickets', Math.max(0, vq.cost - (m.vouchers || 0))))}>${VIMG}${vq.cost}</button>` : '') + '</div>';
 }
@@ -5983,17 +6004,21 @@ function mutCandHTML(a) {
     r.mutationRankRequired ? (r.mutationRankMet ? $t('gate_complete') + ' Lv.' + r.mutationRankRequired : $t('gate_app_rank', r.mutationRankRequired)) : '', r.mutationSyncsLeft ? $t('mut_syncs_left', r.mutationSyncsLeft) : ''];
   return `<div class="gs-gate mut">${bits.filter(Boolean).join(' · ')}</div>` + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>${$g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort))}</button>` : '');
 }
+let premOrder = null;   // rows keep the order they had when the sheet opened (a bought row must not jump under the finger)
+const GATE_RANK = { ready: 0, app_rank: 1, player_level: 2, acquire: 3 };
 function renderPremiumG(b) {
-  const m = P.bm; $('sheet-t').textContent = $g('premium_version'); $('sheet-w').innerHTML = walletCaps('data', P.state);
-  b.innerHTML = `<div class="it gs-v"><img src="img/bm/badge-star-on.webp" alt=""><div class="t"><b>${$g('voucher_2', m.vouchers || 0)}</b><div class="m">${$g('any_app_to_2_for')}</div></div></div>`
-    + mutationHTML() + m.premium.map(a => {
-      const d = a.starDisplay || {}, bp = d.breakpoint;
-      return `<div class="it gst ${a.rankPath?.gate === 'acquire' ? 'lock' : ''}" data-star-app="${a.id}">${ico(a.id)}<div class="t"><b>${a.name}</b> ${starsRow(a.stars)}
-        ${starStep(a.id, d.current, 'star_before')}${starStep(a.id, d.next, 'star_after')}
-        ${bp ? `<div class="note gs-bp">${$g('star_breakpoint', bp.effect?.stars, bp.requiredPeak)} · ${starLine(a.id, bp.effect)}${bp.ticketTotal != null || bp.dataTotal != null ? `<br>${$g('star_path_total', bp.ticketTotal ?? '-', bp.dataTotal != null ? fmt(bp.dataTotal) : '-')}` : ''}</div>` : ''}
-        ${starGateHTML(a)}</div></div>`;
+  const m = P.bm; $('sheet-t').textContent = $g('premium_version'); $('sheet-w').innerHTML = walletCaps('data', P.state) + `<span class="cap gs-vcap"><img src="img/bm/badge-star-on.webp" alt="">${m.vouchers || 0}</span>`;
+  const rank = a => !a.starDisplay?.next ? 9 : (GATE_RANK[a.rankPath?.gate] ?? 5) - (a.rankPath?.rankGoal?.canBuy ? .5 : 0);
+  if (!premOrder) premOrder = m.premium.slice().sort((x, y) => rank(x) - rank(y)).map(a => a.id);
+  const list = m.premium.slice().sort((x, y) => premOrder.indexOf(x.id) - premOrder.indexOf(y.id));
+  b.innerHTML = mutationHTML() + list.map(a => {
+      const d = a.starDisplay || {}, bp = d.breakpoint, max = !d.next;
+      return `<div class="it gst ${a.rankPath?.gate === 'acquire' ? 'lock' : ''} ${max ? 'max' : ''} ${a.starOffer ? 'ready' : ''}" data-star-app="${a.id}"><div class="gs-top">${ico(a.id)}<b class="gs-n">${a.name}</b>${starsRow(a.stars)}${max ? `<span class="gs-max">${ic('crown', 'width:14px;height:14px')}${$g('star_limit')}</span>` : ''}</div>
+        <div class="gs-box">${starDelta(a.id, d.current, d.next)}</div>
+        ${bp ? `<div class="gs-bp">${ic('star', 'width:12px;height:12px')}${$g('star_breakpoint', bp.effect?.stars, bp.requiredPeak)}</div>` : ''}
+        ${starGateHTML(a)}</div>`;
     }).join('')
-    + foot([$g('each_that_app_s_value'), $g('star_chance_note'), $g('star_rank_only')]);
+    + foot([$g('each_that_app_s_value') + ' ' + $g('star_chance_note')]);
 }
 function renderPremium(b) {
   if (GROW()) return renderPremiumG(b);
@@ -6093,7 +6118,8 @@ function payPrompt(x) {
   if (act === 'buyItem') { const it = m.items.find(q => q.id === x.dataset.item); return it.tickets ? null : [it.label, $t('left_today', it.left), D(it.price) + $t('use_2')]; }
   if (act === 'rankForStar') { const a = m.premium.find(q => q.id === x.dataset.id), g = a.rankPath.rankGoal; return [a.name, $g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort)) + '<br><small>' + (g.kind === 'mutation' ? $t('mut_rank_only') : $g('star_rank_only')) + '</small>', P$h(g.costP, g.costPShort) + $t('use_2')]; }
   if (act === 'premium' && GROW()) { const a = m.premium.find(q => q.id === x.dataset.id), v = x.dataset.voucher === '1', q = a.starOffer[v ? 'vouchers' : 'data'], d = a.starDisplay;
-    return [$g('premium_2', a.name, a.starOffer.targetStar), `<div class="gs-cf">${starStep(a.id, d.current, 'star_before')}${starStep(a.id, d.next, 'star_after')}</div>`, (v ? VIMG.replace('class="pi"', 'style="width:22px;vertical-align:-4px"') + ' ' + q.cost : D(q.cost)) + $t('use_2')]; }
+    const bp = d.breakpoint;
+    return [$g('premium_2', a.name, a.starOffer.targetStar), `<div class="gs-cf">${starDelta(a.id, d.current, d.next)}${bp && (bp.ticketTotal != null || bp.dataTotal != null) ? `<small class="gs-tot">${$g('star_path_total', bp.ticketTotal ?? '-', bp.dataTotal != null ? fmt(bp.dataTotal) : '-')}</small>` : ''}</div>`, (v ? VIMG.replace('class="pi"', 'style="width:22px;vertical-align:-4px"') + ' ' + q.cost : D(q.cost)) + $t('use_2')]; }
   if (act === 'premium' && x.dataset.voucher !== '1') { const a = m.premium.find(q => q.id === x.dataset.id); return [$t('premium_2', a.name, a.stars + 1), $t('value_to', a.permille * 2 / 1000), D(a.price) + $t('use_2')]; }
   return null;
 }
@@ -6128,7 +6154,8 @@ function starReceiptShow(r) {
   const prev = r.previous?.current || r.previous, cur = r.starDisplay?.current;
   const paid = r.vouchersPaid ? $g('star_pay_tickets', r.vouchersPaid) : r.dataPaid ? $g('star_pay_data', fmt(r.dataPaid)) : '';
   sfx.unit(); buzz([14, 30, 20]);
-  showAcquisition(ico(app, 0), $g('premium_2', a.name || '', r.to), paid, true, { head: starsRow(r.to), extra: `<div class="gs-cf">${starStep(app, prev, 'star_before')}${starStep(app, cur, 'star_after')}</div>` });
+  showAcquisition(ico(app, r.to), a.name || '', `${starsRow(r.to)}<em class="gs-paid">${paid}</em>`, true, { head: $t('star_up_head'), extra: `<div class="gs-cf">${starDelta(app, prev, cur)}</div>` });
+  const stamp = document.querySelector('#acquisition .aq-stamp'); if (stamp) stamp.textContent = $t('star_up_stamp');
 }
 const ACT_EVENT = { buy: 'buy_app', upgradeN: 'upgrade', buyPro: 'buy_pro', buyEvent: 'buy_card', buyAssist: 'buy_boost', buyBackup: 'buy_backup', buyCloud: 'buy_cloud', buyItem: 'use_item', premium: 'premium', attend: 'attend', claimMissions: 'missions_claim', watchAd: 'ad_reward_claim' };
 // the pop already says it at the button: no second message at the bottom of the screen for these

@@ -5129,8 +5129,8 @@
 "3de8e8aca9"
 ],
 "ui:pz_hook_month": [
-"666a8403cf",
-"f8231b56df"
+"a48cd07e16",
+"23add139c3"
 ],
 "ui:pz_hook_turbo": [
 "165d2914f8",
@@ -5387,6 +5387,14 @@
 "ui:road_to_next": [
 "e11b28b127",
 "962e37e6c3"
+],
+"ui:rookie_daily_n": [
+"f7bc21743c",
+"77cf8ed7f7"
+],
+"ui:rookie_now_n": [
+"eebc97fa33",
+"1ac5c24ba3"
 ],
 "ui:row_app_info": [
 "25a595945d",
@@ -5811,6 +5819,14 @@
 "ui:stack_detail": [
 "5050a325eb",
 "5f5b136e30"
+],
+"ui:star_up_head": [
+"78a9cf8388",
+"f6ab8e3f38"
+],
+"ui:star_up_stamp": [
+"2362da52a8",
+"dc0a86cb02"
 ],
 "ui:start_1_keys": [
 "fe5c69427f",

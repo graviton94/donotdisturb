@@ -413,7 +413,7 @@
  "pv_total": "30일 데이터 합계 {0}",
  "pv_up_to": "최대 ×{0}",
  "pv_worth": "≈ {0} 가치",
- "pz_hook_month": "광고 없이 보상 받고 매일 데이터까지",
+ "pz_hook_month": "광고 없이 보상 받고 매일 데이터까지!",
  "pz_hook_turbo": "기다림 없이 하루 종일 ×3.5 속도",
  "pz_hook_ultra": "×8 속도에 매일 데이터 260, 환생 ×4",
  "pz_per_day": "하루 {0}",
@@ -1768,5 +1768,9 @@
  "mut_partner_yes": "덱에 같은 계열 동료 있음",
  "mut_partner_no": "덱에 같은 계열 동료 없음",
  "mut_syncs_left": "동기화 {0}번 더",
- "mut_rank_only": "포인트만 사용해요. 변이 연구는 따로 선택해요."
+ "mut_rank_only": "포인트만 사용해요. 변이 연구는 따로 선택해요.",
+ "star_up_head": "고유 능력 강화",
+ "star_up_stamp": "강화!",
+ "rookie_now_n": "지금 바로 데이터 {0}",
+ "rookie_daily_n": "{0}일 동안 매일 데이터 {1}"
 }

@@ -27,7 +27,7 @@ const fails = []; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAI
   await p.evaluate(() => __load().then(() => __sheet('premium'))); await p.waitForTimeout(800);
   await shot('1-star-sheet');
   const sheet = await p.$eval('#sheet-b', e => e.innerText);
-  check(sheet.includes(await g('star_rank_only')), 'star sheet uses growth copy');
+  check(sheet.includes(await g('star_chance_note')), 'star sheet uses growth copy');
   check(!sheet.includes(await p.evaluate(() => $t('any_app_to_2_for'))) && !sheet.includes(await p.evaluate(() => $t('value_to', 'Q').replace('Q', ''))), 'no old fixed-x2 star copy in the growth sheet');
   check(await p.$('#sheet-b [data-star-app="alarm"] [data-act="rankForStar"]') !== null, 'alarm offers rankForStar (gate app_rank)');
   check(await p.$('#sheet-b [data-star-app="alarm"] [data-act="premium"]') === null, 'no star pay button before the qualification');

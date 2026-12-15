@@ -413,7 +413,7 @@
  "pv_total": "30-day Data total {0}",
  "pv_up_to": "Up to ×{0}",
  "pv_worth": "≈ {0} worth",
- "pz_hook_month": "Ad rewards without ads, plus Data every day",
+ "pz_hook_month": "Rewards without ads, and data every day!",
  "pz_hook_turbo": "No waiting: ×3.5 speed all day",
  "pz_hook_ultra": "×8 speed, 260 Data daily, ×4 prestige",
  "pz_per_day": "{0} a day",
@@ -1768,5 +1768,9 @@
  "mut_partner_yes": "Partner in the deck",
  "mut_partner_no": "No partner in the deck",
  "mut_syncs_left": "{0} more syncs",
- "mut_rank_only": "Only points are spent. Choose the mutation research separately."
+ "mut_rank_only": "Only points are spent. Choose the mutation research separately.",
+ "star_up_head": "Ability up",
+ "star_up_stamp": "UP!",
+ "rookie_now_n": "{0} data right now",
+ "rookie_daily_n": "{1} data daily for {0} days"
 }
