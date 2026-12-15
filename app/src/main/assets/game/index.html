@@ -1261,7 +1261,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .ce-lvrc{font:800 17px/1.2 var(--font);color:#fff;text-shadow:0 2px 6px #0009}.ce-lvrc b{color:#FFD54A}
 .ce-lvc{display:flex;flex-direction:column;padding:14px 14px 14px;text-align:left}
 .ce-lvs{display:flex;justify-content:space-between;margin:0 4px 8px;font:800 12px/1 var(--font);letter-spacing:.14em;opacity:.65}
-.ce-lvl{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.ce-lvl{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;overscroll-behavior:contain}.ce-lvl>*{flex:none}
 .ce-lvi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--m-s-high,#efeaf7)}
 .ce-lvi>i{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:#FFF1CC;color:#D98A00;overflow:hidden}
 .ce-lvi>i svg{width:22px;height:22px}.ce-lvi>i .ico,.ce-lvi>i img{width:40px;height:40px}
@@ -8608,10 +8608,17 @@ async function lvRun(u, guideLevel, miruHint) {
   if (!reduce) ceAn(md, [{ translate: '0 0' }, { translate: '0 -4px' }, { translate: '0 0' }], { duration: 1800, iterations: Infinity, easing: 'ease-in-out' });
   const reached = ceEl(lay, 'ce-lvrc', { top: ty + ms * 319 / 360 * .58 + 6 + 'px' }, $t('lv3_reached', u.to));
   ceA(reached, [{ transform: 'translateY(-10px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: CE.BACK, fill: 'backwards' });
-  await ceWait(420);
-  // the card: what opened, then the button
-  const list = guideLevel ? u.unlocks : u.unlocks.slice(0, 6), top = ty + ms * 319 / 360 * .58 + (short ? 40 : 48);
-  const card = ceEl(lay, 'ce-card ce-lvc', { top: top + 'px', maxHeight: `calc(100% - ${top}px - var(--sb,0px) - ${u.unlocks.length ? (short ? 124 : 150) : 16}px)` },
+  await ceWait(300);
+  // Miru stands between the medal and the card, her lower half tucked behind the card like the other popups
+  const msz = short ? 150 : 176, mtop = Math.round(ty + ms * 319 / 360 * .58 + (short ? 30 : 34));
+  const mi = ceImg(lay, 'img/ui/mascot/b02.webp', { left: cx - msz / 2 + 'px', top: mtop + 'px', width: msz + 'px', height: msz + 'px', zIndex: 2 }); mi.classList.add('ce-lvmiru');
+  ceA(mi, [{ transform: 'translateY(60px) scale(.6)', opacity: 0 }, { transform: 'translateY(-10px) scale(1.04)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: CE.OUT, fill: 'backwards' });
+  if (!CE.skip) ceT(() => { ceStars(lay, cx, mtop + msz * .35, 10, 110); sfx.badge(); }, 260);
+  if (!reduce) ceAn(mi, [{ translate: '0 0', rotate: '0deg' }, { translate: '0 -5px', rotate: '-2deg' }, { translate: '0 0', rotate: '0deg' }, { translate: '0 -5px', rotate: '2deg' }, { translate: '0 0', rotate: '0deg' }], { duration: 2000, delay: 600, iterations: Infinity, easing: 'ease-in-out' });
+  await ceWait(320);
+  // the card: what opened (scrolls inside when long), then the button
+  const list = guideLevel ? u.unlocks : u.unlocks.slice(0, 6), top = Math.round(mtop + msz * .74);
+  const card = ceEl(lay, 'ce-card ce-lvc', { top: top + 'px', zIndex: 4, maxHeight: `calc(100% - ${top}px - var(--sb,0px) - 16px)` },
     `${u.unlocks.length ? `<div class="ce-lvs"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div>` : ''}<div class="ce-lvl"></div>${miruHint || ''}<div class="ce-btns"></div>`);
   ceA(card, [{ transform: 'translateY(60px) scale(.94)', opacity: 0 }, { transform: 'translateY(-4px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 460, fill: 'backwards' });
   await ceWait(360);
@@ -8638,12 +8645,6 @@ async function lvRun(u, guideLevel, miruHint) {
   const b = document.createElement('button'); b.className = 'mbtn big ce-shn l3-ok'; b.style.background = K.btn; b.textContent = $t('lv3_ok');
   b.onclick = () => lvDone && lvDone(); card.querySelector('.ce-btns').appendChild(b);
   ceA(b, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: CE.BACK, fill: 'backwards' });
-  if (u.unlocks.length) { const cb = card.getBoundingClientRect(), room = vh - cb.bottom, sz = Math.round(Math.min(210, Math.max(96, room + 6)));
-    const mi = ceImg(lay, 'img/ui/mascot/b02.webp', { left: cx - sz / 2 + 'px', top: cb.bottom - 6 + 'px', width: sz + 'px', height: sz + 'px', zIndex: 5 }); mi.classList.add('ce-lvmiru');
-    ceA(mi, [{ transform: 'translateY(120px)', opacity: 0 }, { transform: 'translateY(-18px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: CE.OUT, fill: 'backwards' });
-    if (!CE.skip) { ceT(() => { ceStars(lay, cx, cb.bottom + sz * .3, 10, 110); sfx.badge(); }, 300); }
-    if (!reduce) ceAn(mi, [{ translate: '0 0', rotate: '0deg' }, { translate: '0 -6px', rotate: '-2deg' }, { translate: '0 0', rotate: '0deg' }, { translate: '0 -6px', rotate: '2deg' }, { translate: '0 0', rotate: '0deg' }], { duration: 2000, delay: 600, iterations: Infinity, easing: 'ease-in-out' });
-  }
   CE.root.dataset.ready = '1';
   ceA(r1, [{ opacity: .8 }, { opacity: .45 }], { duration: 800, fill: 'forwards' });
 }
