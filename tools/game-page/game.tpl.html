@@ -1268,6 +1268,17 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .ce-lvi em{margin-left:auto;flex:none;font:900 10.5px/1 var(--font);font-style:normal;letter-spacing:.1em;color:#fff;padding:4px 8px;border-radius:999px;background:linear-gradient(#FF8FB6,#FF6A9C);transform:rotate(6deg)}
 .ce-lvmore{text-align:center;font:700 13px var(--font);opacity:.7}
 .ce-lvc .ce-btns{margin-top:12px}
+.ce-cf{position:absolute;pointer-events:none;z-index:3}
+.ce-msh{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(img/ui/cel/medal.webp) center/100% 100% no-repeat;mask:url(img/ui/cel/medal.webp) center/100% 100% no-repeat}
+.ce-msh>i{position:absolute;top:-10%;bottom:-10%;left:0;width:34%;background:linear-gradient(100deg,#fff0,#fffc 50%,#fff0);transform:translateX(-120%) skewX(-18deg);animation:ceMsh 2.8s cubic-bezier(.4,0,.2,1) 2.2s infinite}
+@keyframes ceMsh{0%{transform:translateX(-120%) skewX(-18deg)}35%,100%{transform:translateX(330%) skewX(-18deg)}}
+.ce-lvi{position:relative;overflow:hidden}.ce-lvi>i{position:relative}
+.ce-lk{position:absolute;inset:0;display:grid;place-items:center;background:#5b5470;color:#fff;border-radius:inherit;opacity:0}.ce-lk svg{width:22px;height:22px}
+.ce-lvi.lk .ce-lk{opacity:1}.ce-lvi.lk>div{opacity:.35}.ce-lvi.lk>em{opacity:0}
+.ce-lvi:not(.lk) .ce-lk{opacity:1}
+.ce-lvf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;text-decoration:none}
+.ce-lvmiru{pointer-events:none;object-fit:contain;filter:drop-shadow(0 8px 12px #0007)}
+@media (prefers-reduced-motion:reduce){.ce-msh>i{animation:none}}
 .ce-btns .ce-b2{background:var(--m-s-high,#e9e6f3);color:var(--m-on-surface)}
 .ce-shn{position:relative;overflow:hidden;animation:ceBreathe 2.4s ease-in-out 1s infinite}
 .ce-shn::after{content:"";position:absolute;top:-20%;bottom:-20%;width:38%;left:-50%;background:linear-gradient(100deg,#fff0,#fffb 50%,#fff0);transform:skewX(-20deg);animation:ceSweep 2.6s cubic-bezier(.4,0,.2,1) .5s infinite;pointer-events:none}
@@ -8548,6 +8559,15 @@ function lvShow(guideLevel, onDone) {
   lvDone = () => { lvDone = null; sfx.snap(); buzz(8); ceClose(); const l3 = $('l3'); l3.hidden = true; delete l3.dataset.miruHint; vnPause(false); if (onDone) return onDone(); vnHoldUntil = performance.now() + 500; presAt = CT.ready; paceKeep(); refreshGoal(true); };
 }
 let lvDone = null;
+const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 8h-1V6a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V6zm2 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>';
+// paper confetti from the medal: shoots out, then flutters down (transforms only; half on low-end phones)
+function lvConfetti(lay, x, y, wave) {
+  if (CE.skip || reduce) return; const C = ['#FFD34D', '#FF7AA8', '#7CE0FF', '#FFFFFF', '#9CFF8A', '#FF9A5A'], n = fxLow ? 12 : 26, H = ceVH();
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * (wave ? 2.6 : 1.8), v = 140 + Math.random() * 160, dx = Math.cos(a) * v, dy = Math.sin(a) * v,
+    p = ceEl(lay, 'ce-cf', { left: x - 4 + 'px', top: y - 6 + 'px', width: (i % 3 ? 8 : 6) + 'px', height: (i % 3 ? 13 : 6) + 'px', background: C[i % 6], borderRadius: i % 3 ? '2px' : '50%' });
+    ceAn(p, [{ transform: 'translate(0,0) rotate(0) scale(.4)', opacity: 1, easing: 'cubic-bezier(.1,.7,.3,1)' }, { transform: `translate(${dx}px,${dy}px) rotate(${i * 80}deg) scale(1)`, opacity: 1, offset: .3, easing: 'cubic-bezier(.5,0,.9,.6)' },
+      { transform: `translate(${dx * 1.4 + (Math.random() - .5) * 60}px,${H * .55}px) rotate(${i * 80 + 540}deg) scale(.8)`, opacity: 0 }], { duration: 2000 + Math.random() * 900, delay: i * 8, fill: 'both' }).onfinish = () => p.remove(); }
+}
 // level-up (2026-12-15): the factory-reset / cloud ceremony's way of telling it, over the dimmed board. The medal drops in,
 // gold stars are drawn into it three times, the old number is knocked out and the new one slams in, then the card lists
 // what opened, one row at a time, and the button comes last. Any tap before the button skips to the end state.
@@ -8556,7 +8576,7 @@ async function lvRun(u, guideLevel, miruHint) {
   root.classList.add('ce-lv');
   const ty = Math.round(Math.max(short ? 130 : 150, vh * (short ? .2 : .22)));
   const md = ceEl(lay, 'ce-tgt ce-medal', { left: cx - ms / 2 + 'px', top: ty - ms * .42 + 'px', width: ms + 'px', height: ms * 319 / 360 + 'px' },
-    `<img src="img/ui/cel/medal.webp" alt=""><b class="ce-lvn" style="--nf:${String(u.to).length > 2 ? .29 : .38}">${u.from}</b>`);
+    `<img src="img/ui/cel/medal.webp" alt=""><i class="ce-msh"><i></i></i><b class="ce-lvn" style="--nf:${String(u.to).length > 2 ? .29 : .38}">${u.from}</b>`);
   md.style.setProperty('--md', ms + 'px');
   const num = md.querySelector('.ce-lvn'), my = ty - ms * .42 + ms * 319 / 360 * .375;
   const ey = ceEl(lay, 'ce-lvey', { top: ty - ms * .42 - (short ? 52 : 60) + 'px' }, 'LEVEL UP!');
@@ -8583,29 +8603,46 @@ async function lvRun(u, guideLevel, miruHint) {
   await ceWait(190); ceFlash(); sfx.payoff?.(7); sfx.thud?.(.8); buzz([30, 20, 60]); await ceStop(80);
   ceShake(CE.root, 14); ceRing(lay, cx, my, 220, K.ring); ceT(() => ceRing(lay, cx, my, 320, K.ring), 50); ceStars(lay, cx, my, 16, 150);
   if (!CE.skip) try { fanfare(.7); } catch (_) {}
+  lvConfetti(lay, cx, my); ceT(() => lvConfetti(lay, cx, my, 1), 260); ceTwinkle(lay, cx, my, ms * .5, ms * .4, 8);
   if (!reduce) ceAn(md, [{ translate: '0 0' }, { translate: '0 -4px' }, { translate: '0 0' }], { duration: 1800, iterations: Infinity, easing: 'ease-in-out' });
   const reached = ceEl(lay, 'ce-lvrc', { top: ty + ms * 319 / 360 * .58 + 6 + 'px' }, $t('lv3_reached', u.to));
   ceA(reached, [{ transform: 'translateY(-10px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: CE.BACK, fill: 'backwards' });
   await ceWait(420);
   // the card: what opened, then the button
   const list = guideLevel ? u.unlocks : u.unlocks.slice(0, 6), top = ty + ms * 319 / 360 * .58 + (short ? 40 : 48);
-  const card = ceEl(lay, 'ce-card ce-lvc', { top: top + 'px', maxHeight: `calc(100% - ${top}px - var(--sb,0px) - 16px)` },
+  const card = ceEl(lay, 'ce-card ce-lvc', { top: top + 'px', maxHeight: `calc(100% - ${top}px - var(--sb,0px) - ${u.unlocks.length ? (short ? 124 : 150) : 16}px)` },
     `${u.unlocks.length ? `<div class="ce-lvs"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div>` : ''}<div class="ce-lvl"></div>${miruHint || ''}<div class="ce-btns"></div>`);
   ceA(card, [{ transform: 'translateY(60px) scale(.94)', opacity: 0 }, { transform: 'translateY(-4px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 460, fill: 'backwards' });
   await ceWait(360);
   const rows = card.querySelector('.ce-lvl');
+  let n = 0;
   for (const x of list) {
-    const r = ceEl(rows, 'ce-lvi', {}, `<i>${lvIcon(x)}</i><div><b>${$t(x.nameKey)}</b><small>${$t(x.descKey)}</small></div><em>NEW</em>`);
-    ceA(r, [{ transform: 'translateX(30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, fill: 'backwards' });
-    ceA(r.querySelector('em'), [{ transform: 'scale(2.4) rotate(-16deg)', opacity: 0 }, { transform: 'rotate(6deg)', opacity: 1 }], { duration: 240, delay: 220, easing: CE.BACK, fill: 'backwards' });
-    if (!CE.skip) { ceT(() => { sfx.snap(); buzz(6); }, 260); }
+    const r = ceEl(rows, 'ce-lvi lk', {}, `<i>${lvIcon(x)}<span class="ce-lk">${LOCK_SVG}</span></i><div><b>${$t(x.nameKey)}</b><small>${$t(x.descKey)}</small></div><em>NEW</em><u class="ce-lvf"></u>`);
+    ceA(r, [{ transform: 'translateX(30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, fill: 'backwards' });
+    await ceWait(200);
+    const lk = r.querySelector('.ce-lk');
+    if (!CE.skip) { ceAn(lk, [{ transform: 'none' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(12deg)' }, { transform: 'rotate(-8deg)' }, { transform: 'none' }], { duration: 260 }); sfx.key?.(); }
     await ceWait(260);
+    r.classList.remove('lk');
+    ceA(lk, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-26px) scale(1.7) rotate(24deg)', opacity: 0 }], { duration: 300, easing: CE.OUT, fill: 'forwards' });
+    ceA(r.querySelector('.ce-lvf'), [{ opacity: .9 }, { opacity: 0 }], { duration: 360, fill: 'forwards' });
+    ceA(r.firstElementChild, [{ transform: 'scale(.5)' }, { transform: 'scale(1.25)', offset: .55 }, { transform: 'none' }], { duration: 340, easing: CE.BACK });
+    ceA(r.querySelector('em'), [{ transform: 'scale(2.6) rotate(-18deg)', opacity: 0 }, { transform: 'rotate(6deg)', opacity: 1 }], { duration: 240, delay: 160, easing: CE.BACK, fill: 'backwards' });
+    if (!CE.skip) { const rr = r.getBoundingClientRect(); ceStars(lay, rr.left + 34, rr.top + rr.height / 2, 7, 60); ceRing(lay, rr.left + 34, rr.top + rr.height / 2, 70, K.ring);
+      sfx.coin(.35 + n * .15); buzz([12, 20, 18]); ceShake(r, 4); }
+    n++; await ceWait(300);
   }
   if (!guideLevel && u.unlocks.length > 6) ceEl(rows, 'ce-lvmore', {}, '+' + (u.unlocks.length - 6));
   await ceWait(200);
   const b = document.createElement('button'); b.className = 'mbtn big ce-shn l3-ok'; b.style.background = K.btn; b.textContent = $t('lv3_ok');
   b.onclick = () => lvDone && lvDone(); card.querySelector('.ce-btns').appendChild(b);
   ceA(b, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: CE.BACK, fill: 'backwards' });
+  if (u.unlocks.length) { const cb = card.getBoundingClientRect(), room = vh - cb.bottom, sz = Math.round(Math.min(210, Math.max(96, room + 6)));
+    const mi = ceImg(lay, 'img/ui/mascot/b02.webp', { left: cx - sz / 2 + 'px', top: cb.bottom - 6 + 'px', width: sz + 'px', height: sz + 'px', zIndex: 5 }); mi.classList.add('ce-lvmiru');
+    ceA(mi, [{ transform: 'translateY(120px)', opacity: 0 }, { transform: 'translateY(-18px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: CE.OUT, fill: 'backwards' });
+    if (!CE.skip) { ceT(() => { ceStars(lay, cx, cb.bottom + sz * .3, 10, 110); sfx.badge(); }, 300); }
+    if (!reduce) ceAn(mi, [{ translate: '0 0', rotate: '0deg' }, { translate: '0 -6px', rotate: '-2deg' }, { translate: '0 0', rotate: '0deg' }, { translate: '0 -6px', rotate: '2deg' }, { translate: '0 0', rotate: '0deg' }], { duration: 2000, delay: 600, iterations: Infinity, easing: 'ease-in-out' });
+  }
   CE.root.dataset.ready = '1';
   ceA(r1, [{ opacity: .8 }, { opacity: .45 }], { duration: 800, fill: 'forwards' });
 }
