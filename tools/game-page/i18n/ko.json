@@ -1805,5 +1805,21 @@
  "aq_voucher_star": "교환권으로 ★을 붙였어요",
  "aq_voucher_mut": "교환권으로 변이를 붙였어요",
  "best_x2_tag": "×2 찬스",
- "best_total": "총 {0} 받아요"
+ "best_total": "총 {0} 받아요",
+ "hv_en_fill": "{0}초마다 한 칸씩 다시 차요",
+ "hv_en_full": "가득 찼어요! 마음껏 밀어요",
+ "hv_en_over": "넘치게 찼어요! +{0} 더 있어요",
+ "hv_en_state": "지금",
+ "hv_en_full_tag": "가득 참",
+ "hv_bank": "보조배터리",
+ "hv_bank_plus": "에너지 +15",
+ "hv_bank_have": "가진 개수 {0}개",
+ "hv_bank_full": "가득 찼을 땐 아껴 둬요",
+ "hv_bank_none": "아직 없어요",
+ "hv_fv_charge": "연쇄를 이으면 번개가 차요!",
+ "hv_fv_ready": "가득 찼어요! 번개를 눌러요!",
+ "hv_fv_live": "지금이에요! 마음껏 밀어요!",
+ "hv_fv_s1": "연쇄를 터뜨려 게이지 채우기",
+ "hv_fv_s2": "가득 차면 번개 버튼 누르기",
+ "hv_fv_s3": "{0}초 동안 에너지 안 줄고 수입 ×{1}"
 }

@@ -1805,5 +1805,21 @@
  "aq_voucher_star": "A ★ is placed with your voucher",
  "aq_voucher_mut": "A mutation is placed with your voucher",
  "best_x2_tag": "×2 CHANCE",
- "best_total": "{0} in all"
+ "best_total": "{0} in all",
+ "hv_en_fill": "One cell refills every {0}s",
+ "hv_en_full": "All full! Swipe away",
+ "hv_en_over": "Overcharged! +{0} extra",
+ "hv_en_state": "Now",
+ "hv_en_full_tag": "Full",
+ "hv_bank": "Power bank",
+ "hv_bank_plus": "Energy +15",
+ "hv_bank_have": "You have {0}",
+ "hv_bank_full": "Save it while you're full",
+ "hv_bank_none": "None yet",
+ "hv_fv_charge": "Chain pops fill the bolt!",
+ "hv_fv_ready": "It's full! Tap the bolt!",
+ "hv_fv_live": "Go go go! Swipe freely!",
+ "hv_fv_s1": "Pop chains to fill the gauge",
+ "hv_fv_s2": "When full, tap the bolt",
+ "hv_fv_s3": "{0}s of free swipes and ×{1} income"
 }
