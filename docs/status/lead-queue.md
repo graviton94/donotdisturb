@@ -15,3 +15,4 @@
 8. rankForStar 성공 응답 요약: fromRank, toRank, paidP(십진 문자열). 지금은 다시 읽은 레벨만 표시.
 9. deckUpgrades.lines[].label (문자열) 또는 권역·카테고리 id→이름 문구표. 지금은 구성 앱의 권역/카테고리 이름을 빌려 씀.
 10. ko core 문구표 누락: 성장판 백업 상점 라벨 일부(화면엔 원문이 나와 급하지 않음).
+11. kind=setFire fixture — 방어(또는 연쇄 편집) 세트가 이미 장착되어 다음 밀기에서 effectSources kind=set/combination이 나오는 상태. 판 위 발동 표시를 실제 응답으로 확인하려고.

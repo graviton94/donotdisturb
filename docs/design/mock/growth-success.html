@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>성장판 성공 화면 시안 v1</title>
+<style>
+:root{--g:../../../app/src/main/assets/game}
+*{box-sizing:border-box}body{margin:0;padding:28px;background:#E9E6F2;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:#1E1A2E;word-break:keep-all}
+h1{font-size:22px;margin:0 0 4px}.lead{margin:0 0 22px;color:#5B5570;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,330px);gap:26px 22px}
+.cap{font:800 14px/1.3 sans-serif;margin:0 0 8px}.cap small{display:block;font-weight:500;color:#6A6382;margin-top:3px}
+.ph{position:relative;width:330px;height:640px;border-radius:30px;overflow:hidden;background:#F6F4FB;box-shadow:0 14px 40px #2a1f5a2e;border:6px solid #1E1A2E}
+.board{position:absolute;inset:0;background:linear-gradient(#F2EEFB,#E6E0F6)}.board i{display:block;height:58px;margin:10px 14px;border-radius:16px;background:#fff8;}
+.dim{position:absolute;inset:0;background:#120E2Ecc}
+.card{position:absolute;left:22px;right:22px;top:110px;border-radius:26px;background:#fff;padding:22px 20px 20px;text-align:center;box-shadow:0 20px 40px #0006}
+.stamp{position:absolute;top:-16px;left:50%;transform:translateX(-50%) rotate(-4deg);padding:6px 16px;border-radius:99px;font:900 15px sans-serif;color:#fff;background:linear-gradient(#FF8FB6,#FF5E93);box-shadow:0 3px 0 #C23E6E}
+.stamp.v{background:linear-gradient(#B48CFF,#7B4DFF);box-shadow:0 3px 0 #4E2BB8}.stamp.g{background:linear-gradient(#5FD38B,#1FA463);box-shadow:0 3px 0 #13784A}
+.ico{width:84px;height:84px;margin:8px auto 10px;border-radius:22px;display:grid;place-items:center;background:#FFF4D6}
+.ico img{width:62px;height:62px}.ico.mut{background:#F1E9FF;box-shadow:0 0 0 4px #A57BFF,0 0 22px #A57BFF88}
+.nm{font:900 20px sans-serif}.sub{color:#6A6382;font-size:13.5px;margin-top:4px}
+.delta{margin:14px 0 6px;padding:12px;border-radius:16px;background:#FFF7E0;font-size:14px;line-height:1.45}.delta b{font-size:18px;color:#C77700}
+.delta.v{background:#F4EEFF}.delta.v b{color:#6C3FE0}
+.paid{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;background:#F0EDF7;font:700 12.5px sans-serif}.chip img{width:16px;height:16px}
+.btn{margin-top:16px;height:50px;border-radius:16px;display:grid;place-items:center;font:800 16px sans-serif;background:linear-gradient(#FFE08A,#FFC24A);color:#2E1C00}
+.btn.ghost{background:#EEEAF6;color:#3B3550;height:44px;margin-top:8px;font-size:14px}
+.note{margin-top:10px;font-size:12px;color:#7A7390}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:70px;border-radius:26px 26px 0 0;background:#fff;padding:18px 14px}
+.sh-t{font:900 19px sans-serif;margin:2px 6px 12px}
+.gs{border-radius:20px;background:#FBFAFE;border:1.5px solid #E6E1F2;padding:12px;margin-bottom:10px}
+.gs.on{border-color:#A57BFF;background:#FAF6FF;box-shadow:0 0 0 3px #A57BFF22}
+.gs-top{display:flex;align-items:center;gap:10px}.gs-top img{width:40px;height:40px;border-radius:11px;background:#fff}.gs-top b{font-size:15.5px}.gs-top small{display:block;color:#C9A000;font-size:12px}
+.tag{margin-left:auto;padding:4px 9px;border-radius:99px;font:800 11.5px sans-serif;background:#7B4DFF;color:#fff}
+.tag.gray{background:#E4E0EE;color:#6A6382}
+.bar{height:8px;border-radius:9px;background:#ECE6FA;margin:10px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#B48CFF,#7B4DFF)}
+.row{display:flex;justify-content:space-between;font-size:12.5px;color:#5B5570}
+.pick{display:flex;gap:8px;margin-top:10px}.pick span{flex:1;padding:9px 6px;border-radius:12px;background:#F3F0FA;font:700 12.5px sans-serif;text-align:center}.pick span.sel{background:#7B4DFF;color:#fff}
+.ban{border-radius:16px;padding:12px 14px;background:#FFF1E6;color:#8A4B00;font-size:13.5px;line-height:1.45;margin-bottom:12px;display:flex;gap:10px;align-items:center}.ban img{width:46px;height:46px}
+.gs.off{opacity:.45;filter:grayscale(.7)}
+.cel{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#3B6BFF55,transparent 60%),linear-gradient(#0E1A46,#081030);color:#fff;text-align:center;padding:70px 22px 0}
+.cel h2{margin:0;font:900 30px sans-serif}.cel .big{font:900 54px sans-serif;color:#9FD0FF;margin:10px 0}
+.ln{background:#ffffff14;border:1px solid #ffffff22;border-radius:16px;padding:12px 14px;margin-top:10px;text-align:left;font-size:14px;display:flex;justify-content:space-between;gap:8px}.ln b{color:#FFE08A}
+.cel .btn{position:absolute;left:22px;right:22px;bottom:26px}
+.miru{position:absolute;right:10px;bottom:120px;width:120px}
+.why{margin-top:22px;font-size:13px;line-height:1.6;color:#3B3550;max-width:1030px}.why li{margin:3px 0}
+</style></head><body>
+<h1>성장판 성공 화면 시안 v1 (구현 전, 승인용)</h1>
+<p class="lead">리드 fixture가 오면 그대로 연결할 화면. 숫자·이름은 자리표시이고, 실제로는 코어 응답 값만 씀. 새 결제·자동 실행 없음.</p>
+<div class="grid">
+
+<div><p class="cap">① 이용권으로 배터리 충전<small>영수증 카드. 마지막 장을 쓰면 다음 값이 데이터라는 걸 미리 알림.</small></p>
+<div class="ph"><div class="board"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="dim"></div>
+<div class="card"><span class="stamp g">충전 완료!</span>
+<div class="ico"><img src="../../../app/src/main/assets/game/img/bm/currency-battery.webp"></div>
+<div class="nm">배터리 가득</div><div class="sub">지금 바로 다시 밀 수 있어요</div>
+<div class="delta"><b>3 → 30</b><br>배터리</div>
+<div class="paid"><span class="chip"><img src="../../../app/src/main/assets/game/img/bm/boost-power-bank.webp">이용권 1장 사용</span><span class="chip">남은 이용권 0장</span></div>
+<div class="note">다음 충전은 데이터 30으로 해요</div>
+<div class="btn">좋아요!</div></div></div></div>
+
+<div><p class="cap">② 변이 체험 중 (★ 시트)<small>체험 중인 앱 카드만 보라 테두리. 남은 횟수 막대. 연구는 직접 누를 때만.</small></p>
+<div class="ph"><div class="board"></div><div class="sheet"><div class="sh-t">앱 고유능력 강화</div>
+<div class="gs on"><div class="gs-top"><img src="../../../app/src/main/assets/game/icons/game_blocks.svg"><div><b>노블록스</b><small>★★★★★</small></div><span class="tag">변이 체험 중</span></div>
+<div class="delta v" style="margin:10px 0 4px"><b>게임 → 미디어</b><br>체험 동안 미디어 앱과도 세트가 돼요</div>
+<div class="bar"><i style="width:66%"></i></div><div class="row"><span>남은 동기화 2회</span><span>3회 중</span></div>
+<div class="btn ghost">이대로 연구하기</div></div>
+<div class="gs"><div class="gs-top"><img src="../../../app/src/main/assets/game/icons/alarm.svg"><div><b>시계</b><small>★★★</small></div><span class="tag gray">★4까지 2단계</span></div></div>
+<div class="gs"><div class="gs-top"><img src="../../../app/src/main/assets/game/icons/airbnb.svg"><div><b>에어방앤방</b><small>★★</small></div><span class="tag gray">Lv 60 필요</span></div></div>
+</div></div></div>
+
+<div><p class="cap">③ 변이 연구 완료<small>★ 강화 영수증과 같은 틀, 보라 테두리. 무엇이 영구로 바뀌었는지 한 문장.</small></p>
+<div class="ph"><div class="board"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="dim"></div>
+<div class="card"><span class="stamp v">변이 완료!</span>
+<div class="ico mut"><img src="../../../app/src/main/assets/game/icons/game_blocks.svg"></div>
+<div class="nm">노블록스</div><div class="sub">이제 계속 미디어 앱으로도 쳐요</div>
+<div class="delta v"><b>게임 → 게임 + 미디어</b><br>컵컷·애니빵과 세트를 만들 수 있어요</div>
+<div class="paid"><span class="chip"><img src="../../../app/src/main/assets/game/img/bm/currency-data.webp">데이터 2,000 사용</span></div>
+<div class="btn">좋아요!</div></div></div></div>
+
+<div><p class="cap">④ 교환권 배정<small>환생 뒤 받은 교환권. 대상 고르기 → 확인 → ★ 강화 영수증 재사용.</small></p>
+<div class="ph"><div class="board"></div><div class="sheet"><div class="sh-t">교환권 1장 · 어디에 쓸까요?</div>
+<div class="gs on"><div class="gs-top"><img src="../../../app/src/main/assets/game/icons/alarm.svg"><div><b>시계</b><small>★★★ → ★★★★</small></div><span class="tag">선택</span></div>
+<div class="delta" style="margin:10px 0 0"><b>+8% → +12%</b><br>새 앱 줄 확률</div></div>
+<div class="gs"><div class="gs-top"><img src="../../../app/src/main/assets/game/icons/airbnb.svg"><div><b>에어방앤방</b><small>★ → ★★</small></div></div></div>
+<div class="gs"><div class="gs-top"><img src="../../../app/src/main/assets/game/icons/game_blocks.svg"><div><b>노블록스</b><small>변이 1회</small></div></div></div>
+<div class="btn">시계에 교환권 쓰기</div><div class="note" style="text-align:center">쓰면 되돌릴 수 없어요 · 결정 팝업 한 번 더</div>
+</div></div></div>
+
+<div><p class="cap">⑤ 동기화 회수 결과<small>동기화 축하 화면에 한 줄 추가: 회수한 ★와 받은 교환권. 고르지 않았으면 줄 없음.</small></p>
+<div class="ph"><div class="cel"><h2>클라우드 동기화!</h2><div class="big">+120 GB</div>
+<div class="ln"><span>회수한 ★</span><b>시계 ★2 · 메모 ★1</b></div>
+<div class="ln"><span>받은 교환권</span><b>2장</b></div>
+<div class="ln"><span>그대로 남은 ★</span><b>5개 앱</b></div>
+<img class="miru" src="../../../app/src/main/assets/game/img/ui/mascot/b02.webp">
+<div class="btn">새 판 시작</div></div></div></div>
+
+<div><p class="cap">⑥ 일일 도전 중<small>도전 판은 모두 같은 조건이라 ★·세트가 꺼짐. 시트는 열리되 회색 + 한 줄 안내.</small></p>
+<div class="ph"><div class="board"></div><div class="sheet"><div class="sh-t">앱 고유능력 강화</div>
+<div class="ban"><img src="../../../app/src/main/assets/game/img/bm/meta-daily-challenge.webp"><span>일일 도전 중에는 ★와 세트 효과가 꺼져요.<br>도전이 끝나면 그대로 돌아와요.</span></div>
+<div class="gs off"><div class="gs-top"><img src="../../../app/src/main/assets/game/icons/alarm.svg"><div><b>시계</b><small>★★★</small></div></div></div>
+<div class="gs off"><div class="gs-top"><img src="../../../app/src/main/assets/game/icons/game_blocks.svg"><div><b>노블록스</b><small>★★★★★</small></div></div></div>
+<div class="gs off"><div class="gs-top"><img src="../../../app/src/main/assets/game/icons/airbnb.svg"><div><b>에어방앤방</b><small>★★</small></div></div></div>
+</div></div></div>
+</div>
+<ul class="why">
+<li>공통: 결과는 이미 있는 3층 영수증 카드(★ 강화 영수증)를 재사용 — 새 연출 없이 색만 바꿈(충전 초록, 변이 보라). 렌더 비용 추가 없음.</li>
+<li>모든 숫자는 코어 응답(영수증·다시 읽은 상태)에서만. 화면에서 계산·추정 안 함. 자동 연구·자동 배정·자동 재요청 없음.</li>
+<li>②의 "이대로 연구하기"는 누르면 기존 데이터 결정 팝업으로. ④는 확인 뒤 기존 assignPrestigeStar 그대로.</li>
+<li>⑥은 코어가 도전 판에서 effectSources를 안 보내는 것과 맞춤. 문구 확정은 사용자 승인 후.</li>
+</ul>
+</body></html>
