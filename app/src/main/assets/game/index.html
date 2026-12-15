@@ -1191,7 +1191,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 #l3 .l3-gh{margin-top:8px;font:800 34px/1 sans-serif;color:#fff;opacity:.16}
 #l3 .l3-nm{font:900 148px/1 sans-serif;letter-spacing:-.04em;padding-right:.065em;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px #FFB54088)}
 #l3 .l3-lb{margin-top:6px;font:700 13.5px sans-serif;color:#C9C3EE}#l3 .l3-lb b{color:#fff}
-#l3 .l3-mid{position:absolute;left:20px;right:20px;top:calc(var(--st,0px) + 340px);bottom:calc(var(--sb,0px) + 250px);overflow:auto}
+#l3 .l3-mid{position:absolute;left:20px;right:20px;top:calc(var(--st,0px) + 340px);bottom:calc(var(--sb,0px) + 116px);overflow:auto}
 #l3 .l3-sec{display:flex;justify-content:space-between;margin:0 4px 10px;font:800 12px sans-serif;letter-spacing:.14em;color:#9E97D0}
 #l3 .l3-ls{display:flex;flex-direction:column;gap:10px}
 #l3 .l3-it{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:18px;background:#FFFDF8;color:#2A1E14;box-shadow:0 2px 0 #0b08242e,0 8px 18px #0b082440;text-align:left}
@@ -1407,6 +1407,7 @@ body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
 #miru .ab.pat{animation:mpat .6s ease-out}@keyframes mpat{0%{transform:none}25%{transform:translateY(4px) scaleY(.94)}55%{transform:translateY(-3px) rotate(-3deg)}100%{transform:none}}#miru .ab,#mrest img{-webkit-touch-callout:none;user-select:none}#vn .vn-tap{position:fixed;z-index:3;width:64px;height:64px;margin:-17px 0 0 -23px;pointer-events:none;background:url(img/ui/hand/tap1.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 4px #0006);transform-origin:23px 17px;animation:vntap 1.2s ease-in-out infinite,vntapf 1.2s step-end infinite}#vn .vn-tap[hidden]{display:none}#vn .vn-tap::after{content:url(img/ui/hand/tap2.webp) url(img/ui/hand/tap3.webp);position:absolute;width:0;height:0;overflow:hidden;opacity:0}@keyframes vntap{0%,100%{transform:translate(7px,9px)}34%{transform:translate(0,0) scale(.94)}60%{transform:translate(0,1px) scale(.94)}82%{transform:translate(3px,4px)}}@keyframes vntapf{0%{background-image:url(img/ui/hand/tap1.webp)}34%{background-image:url(img/ui/hand/tap2.webp)}60%{background-image:url(img/ui/hand/tap3.webp)}82%{background-image:url(img/ui/hand/tap1.webp)}}#vn .vn-tap.swp{background-image:url(img/ui/hand/swipe1.webp);animation:vnsw 1.5s ease-in-out infinite,vnswf 1.5s step-end infinite}#vn .vn-tap.swp::after{content:url(img/ui/hand/swipe2.webp) url(img/ui/hand/swipe3.webp)}@keyframes vnsw{0%{transform:translateX(0);opacity:0}10%{opacity:1}62%{transform:translateX(150px)}80%{transform:translateX(160px);opacity:1}100%{transform:translateX(160px);opacity:0}}@keyframes vnswf{0%{background-image:url(img/ui/hand/swipe1.webp)}18%{background-image:url(img/ui/hand/swipe2.webp)}62%{background-image:url(img/ui/hand/swipe3.webp)}}@media (prefers-reduced-motion:reduce){#vn .vn-tap,#vn .vn-tap.swp{animation:none;background-image:url(img/ui/hand/tap2.webp)}#vn .vn-tap.swp{background-image:url(img/ui/hand/swipe2.webp)}}
 #vn .vn-box:has(~ .vn-action:not([hidden])) .vn-nx{display:none}
 #l3 .l3-mid{top:calc(var(--st,0px) + min(340px,49dvh));bottom:calc(var(--sb,0px) + 74px + max(40px,var(--lv-art,0px)))}
+@media (max-height:760px){#l3 .l3-top{top:calc(var(--st,0px) + 34px)}#l3 .l3-nm{font-size:112px}#l3 .l3-gh{font-size:28px}#l3 .l3-bl,#l3 .l3-rg{top:calc(var(--st,0px) + 150px)}#l3 .l3-rg{width:240px;height:240px;margin:-120px 0 0 -120px}#l3 .l3-mid{top:calc(var(--st,0px) + 250px)}#l3 .l3-ls{gap:8px}#l3 .l3-it{padding:9px 12px}#l3 .l3-it>i,#l3 .l3-it>i .ico,#l3 .l3-it>i img{width:36px;height:36px}}
 #l3 .l3-al{bottom:calc(var(--sb,0px) + 62px);width:var(--lv-art,0px);height:var(--lv-art,0px);margin-left:calc(var(--lv-art,0px) / -2);object-position:center bottom;pointer-events:none}
 #l3 .l3-al[hidden]{display:none}
 #next-cta{touch-action:none}
@@ -8428,8 +8429,9 @@ function layoutLevelArt() {
   const contentHeight = lastItem ? lastItem.offsetTop + lastItem.offsetHeight : 0;
   // v5: the 200px sticker stands behind the button top by 40px, like the approved mock.
   const space = button.getBoundingClientRect().top + 40 - 12 - list.getBoundingClientRect().top - contentHeight;
-  const size = Math.max(150, Math.min(200, Math.floor(space)));
-  art.hidden = false;
+  const size = Math.min(200, Math.floor(space));   // the list comes first: on short phones Miru shrinks, then steps aside
+  art.hidden = size < 110;
+  if (art.hidden) { el.style.setProperty('--lv-art', '0px'); const more = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 4); more(); list.onscroll = more; return; }
   el.style.setProperty('--lv-art', size + 'px');
   const more = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 4);
   more(); list.onscroll = more;
