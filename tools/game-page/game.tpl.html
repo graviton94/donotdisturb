@@ -880,7 +880,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #sheet .cos-try{height:30px;margin-top:-2px;padding:0 12px;border:0;border-radius:15px;background:var(--m-s-highest);color:var(--m-on-surface);font:700 12.5px/1 var(--font)}
 #sheet .rank .ttl.cos{height:18px;padding:0 7px;font-size:10.5px;margin-left:4px;vertical-align:1px}
 /* best-chain x2 offer: a celebration card over a paused board */
-#bestpop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:62;display:grid;place-items:center;padding:24px;background:rgba(6,8,24,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .18s var(--ease-std)}
+#bestpop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:62;display:grid;place-items:center;padding:24px;background:rgba(6,8,24,.66);opacity:0;pointer-events:none;transition:opacity .18s var(--ease-std)}
 #bestpop.on{opacity:1;pointer-events:auto}
 #bestpop .bp{position:relative;isolation:isolate;width:100%;max-width:320px;padding:50px 20px 16px;border-radius:30px;text-align:center;color:#FFF6E0;font-family:var(--font);
   background:radial-gradient(130% 80% at 50% 0%,#5B3BD6 0%,#2A1A6E 48%,#150D3A 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 24px 60px rgba(20,8,60,.55),0 0 0 1.5px rgba(255,214,107,.35);
@@ -1182,7 +1182,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 /* Miru: one fixed size. Lower-right zone above the dock (lower-left only when the right one would cover a guided target):
    SD bust, then the talk box right under it hiding the cut edge. Slides in from its own side with a bounce, slides back out */
 /* level-up v3 (persona.md): one screen for a level that opens something or every fifth level; SD Miru behind the button */
-#l3{position:fixed;inset:0;z-index:var(--z-levelup);overflow:hidden;color:#fff;backdrop-filter:blur(14px) saturate(.8);background:linear-gradient(180deg,#0E1230e6 0,#1A1546f0 60%,#120E2Ef5 100%)}#l3 .l3-sp{animation:l3tw 2.4s ease-in-out infinite}@keyframes l3tw{50%{transform:scale(.55) rotate(20deg);opacity:.25}}#l3.still .l3-sp{animation:none}
+#l3{position:fixed;inset:0;z-index:var(--z-levelup);overflow:hidden;color:#fff;background:linear-gradient(180deg,#12163A 0,#1C1748 60%,#141030 100%)}#l3 .l3-sp{animation:l3tw 2.4s ease-in-out infinite}@keyframes l3tw{50%{transform:scale(.55) rotate(20deg);opacity:.25}}#l3.still .l3-sp{animation:none}
 #l3[hidden]{display:none}
 #l3 .l3-bl{position:absolute;left:50%;top:calc(var(--st,0px) + 200px);width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,#FFD27A55,#FFB0402a 45%,transparent 72%)}
 #l3 .l3-rg{position:absolute;left:50%;top:calc(var(--st,0px) + 200px);width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:1.5px solid #FFE3A833;box-shadow:0 0 0 22px #FFE3A80a,0 0 0 46px #FFE3A806}
@@ -1190,7 +1190,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 #l3 .l3-ey{display:flex;align-items:center;justify-content:center;gap:12px;font:800 13px sans-serif;letter-spacing:.42em;color:#FFE3A8}#l3 .l3-ey::after{margin-left:-.42em}
 #l3 .l3-ey::before,#l3 .l3-ey::after{content:"";width:38px;height:1px;background:linear-gradient(90deg,transparent,#FFE3A8)}#l3 .l3-ey::after{transform:scaleX(-1)}
 #l3 .l3-gh{margin-top:8px;font:800 34px/1 sans-serif;color:#fff;opacity:.16}
-#l3 .l3-nm{font:900 148px/1 sans-serif;letter-spacing:-.04em;padding-right:.065em;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px #FFB54088)}
+#l3 .l3-nm{font:900 148px/1 sans-serif;letter-spacing:-.04em;padding-right:.065em;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative}#l3 .l3-nm::before{content:attr(data-n);position:absolute;inset:0;padding-right:inherit;z-index:-1;color:transparent;text-shadow:0 6px 26px #FFB540aa,0 0 10px #FFB54055;-webkit-text-fill-color:transparent;background:none}
 #l3 .l3-lb{margin-top:6px;font:700 13.5px sans-serif;color:#C9C3EE}#l3 .l3-lb b{color:#fff}
 #l3 .l3-mid{position:absolute;left:20px;right:20px;top:calc(var(--st,0px) + 340px);bottom:calc(var(--sb,0px) + 116px);overflow:auto}
 #l3 .l3-sec{display:flex;justify-content:space-between;margin:0 4px 10px;font:800 12px sans-serif;letter-spacing:.14em;color:#9E97D0}
@@ -1203,7 +1203,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 #l3 .l3-fan.fxk{background:none!important;-webkit-mask:none!important;mask:none!important;animation:none!important;border-radius:0}#l3 .l3-fan.fxk>i{position:absolute;left:50%;top:50%;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0}
 #l3 .l3-fan{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 62px + var(--lv-art,200px) * .55 - 165px);width:330px;height:330px;margin-left:-165px;border-radius:50%;background:#FFE3A866;-webkit-mask:url(img/ui/fx/light-leak.webp) center/contain no-repeat;mask:url(img/ui/fx/light-leak.webp) center/contain no-repeat}
 #l3 .l3-cf{position:absolute;border-radius:2px}
-#l3 .l3-al{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 62px);width:200px;height:200px;margin-left:-100px;object-fit:contain;z-index:1;filter:drop-shadow(0 8px 14px #0008)}
+#l3 .l3-al{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 62px);width:200px;height:200px;margin-left:-100px;object-fit:contain;z-index:1}
 #l3 .l3-ok{position:absolute;left:20px;right:20px;bottom:calc(var(--sb,0px) + 44px);height:58px;border:0;border-radius:18px;z-index:2;font:800 17px sans-serif;color:#2E1C00;background:linear-gradient(#FFE08A,#FFC24A);box-shadow:0 10px 30px #FFB54044,inset 0 1px 0 #fff8}
 #l3m{position:fixed;left:50%;top:calc(var(--st,0px) + 92px);transform:translateX(-50%);z-index:88;pointer-events:none;min-width:210px;padding:10px 22px 11px;border-radius:20px;text-align:center;color:#fff;background:linear-gradient(180deg,#2A2470ee,#1A1546ee);box-shadow:0 10px 26px #0006,inset 0 0 0 1.5px #FFD98A66}
 #l3m[hidden]{display:none}
@@ -8496,7 +8496,7 @@ function lvShow(guideLevel, onDone) {
     return y < 75 ? `<i class="l3-cf" style="left:calc(50% + ${x.toFixed(0)}px);bottom:calc(var(--sb,0px) + ${(175 - y).toFixed(0)}px);width:${i % 3 ? 7 : 5}px;height:${i % 3 ? 12 : 5}px;background:${['#FFD34D', '#FF7AA8', '#7CE0FF', '#FFFFFF', '#9CFF8A', '#FF9A5A'][i % 6]};transform:rotate(${i * 47}deg)"></i>` : ''; }).join('');
   const items = (guideLevel ? u.unlocks : u.unlocks.slice(0, 6)).map(x => `<div class="l3-it"><i>${lvIcon(x)}</i><div><b>${$t(x.nameKey)}</b><small>${$t(x.descKey)}</small></div><em>NEW</em></div>`).join('')
     + (!guideLevel && u.unlocks.length > 6 ? `<div class="l3-lb" style="text-align:center">+${u.unlocks.length - 6}</div>` : '');
-  el.innerHTML = `<div class="l3-bl"></div><div class="l3-rg"></div>${sp}<div class="l3-top"><div class="l3-ey">LEVEL UP</div><div class="l3-gh">${u.from}</div><div class="l3-nm">${u.to}</div>
+  el.innerHTML = `<div class="l3-bl"></div><div class="l3-rg"></div>${sp}<div class="l3-top"><div class="l3-ey">LEVEL UP</div><div class="l3-gh">${u.from}</div><div class="l3-nm" data-n="${u.to}">${u.to}</div>
     <div class="l3-lb">${$t('lv3_reached', u.to)}</div></div>
     <div class="l3-mid">${u.unlocks.length ? `<div class="l3-sec"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div><div class="l3-ls">${items}</div>` : ''}${miruHint}</div>
     <div class="l3-fan fxk" data-k="${u.unlocks.length ? 'unlock' : 'tier'}">${fxLayers(u.unlocks.length ? 'unlock' : 'tier')}</div>${conf}<img class="l3-al" src="img/ui/mascot/b02.webp" alt=""><button class="l3-ok">${$t('lv3_ok')}</button>`;
@@ -8507,13 +8507,13 @@ function lvShow(guideLevel, onDone) {
   else {
     const nm = el.querySelector('.l3-nm'), T = [], at = (ms, f) => T.push(setTimeout(f, ms)), A = (n, k, o) => n && n.animate(k, o);
     const hit = (px, ms = 260) => el.animate([{ translate: '0 0' }, { translate: `${px}px ${-px / 2}px` }, { translate: `${-px}px ${px / 2}px` }, { translate: `${px / 2}px 0` }, { translate: '0 0' }], { duration: ms });
-    nm.textContent = u.from;
+    nm.textContent = nm.dataset.n = u.from;
     A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     A(el.querySelector('.l3-ey'), [{ transform: 'translateX(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
     A(el.querySelector('.l3-gh'), [{ opacity: 0 }, { opacity: 0, offset: .99 }, { opacity: 1 }], { duration: 960, fill: 'backwards' });
     A(nm, [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 120, delay: 150, iterations: 3 });
     at(510, () => A(nm, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-80px) scale(.6) rotate(-12deg)', opacity: 0 }], { duration: 240, easing: 'ease-in' }));
-    at(600, () => { nm.textContent = u.to; A(nm, [{ transform: 'translateY(-170px) scale(1.7)', opacity: 0 }, { transform: 'translateY(8px) scale(.94)', opacity: 1, offset: .72 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'ease-in' }); });
+    at(600, () => { nm.textContent = nm.dataset.n = u.to; A(nm, [{ transform: 'translateY(-170px) scale(1.7)', opacity: 0 }, { transform: 'translateY(8px) scale(.94)', opacity: 1, offset: .72 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'ease-in' }); });
     at(960, () => { hit(10); buzz([30, 20, 50]); sfx.thud?.(.8); try { fanfare(.8, el.querySelector('.l3-top')); } catch (_) {} });
     const conf = [...el.querySelectorAll('.l3-cf')], items = [...el.querySelectorAll('.l3-it')], sec = el.querySelector('.l3-sec');
     conf.forEach((c, i) => c.animate([{ transform: c.style.transform + ' translateY(60px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: c.style.transform + ' translateY(-30px)', opacity: 0 }], { duration: 1400 + i * 40, delay: 960 + i * 25, iterations: 2, fill: 'backwards' }));
@@ -8529,7 +8529,7 @@ function lvShow(guideLevel, onDone) {
     A(el.querySelector('.l3-ok'), [{ transform: 'translateY(30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: t + 480, fill: 'backwards' });
     at(t + 740, () => { el.onclick = null; });
     // first tap while it plays: jump to the end state (every animation finished, no more beats)
-    el.onclick = e => { e.stopPropagation(); e.preventDefault(); T.forEach(clearTimeout); nm.textContent = u.to; el.getAnimations({ subtree: true }).forEach(x => { if (x.effect?.getTiming().iterations !== Infinity) try { x.finish(); } catch (_) { x.cancel(); } }); el.onclick = null; };
+    el.onclick = e => { e.stopPropagation(); e.preventDefault(); T.forEach(clearTimeout); nm.textContent = nm.dataset.n = u.to; el.getAnimations({ subtree: true }).forEach(x => { if (x.effect?.getTiming().iterations !== Infinity) try { x.finish(); } catch (_) { x.cancel(); } }); el.onclick = null; };
     el.querySelector('.l3-ok').addEventListener('click', e => { if (el.onclick) { el.onclick(e); e.stopImmediatePropagation(); } }, { capture: true });
   }
   el.querySelector('.l3-ok').onclick = () => { sfx.snap(); buzz(8); el.hidden = true; el.innerHTML = ''; vnPause(false); if (onDone) return onDone(); vnHoldUntil = performance.now() + 500; presAt = CT.ready; paceKeep(); refreshGoal(true); };
