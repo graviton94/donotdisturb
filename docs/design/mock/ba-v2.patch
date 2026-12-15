@@ -1,0 +1,135 @@
+diff --git a/tools/game-page/game.tpl.html b/tools/game-page/game.tpl.html
+index b5abe87..6bf797c 100644
+--- a/tools/game-page/game.tpl.html
++++ b/tools/game-page/game.tpl.html
+@@ -1175,7 +1175,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
+ #next-cta{position:fixed;z-index:var(--z-chrome);left:50%;transform:translateX(-50%);top:var(--cta-top,140px);height:var(--cta-height,42px);display:flex;align-items:center;gap:8px;max-width:86%;padding:0 18px 0 14px;border:2px solid #1A0E06;border-radius:21px;background:linear-gradient(#FFD66B,#FFB000);color:#1A0E06;font:900 14px/1 var(--font);white-space:nowrap;box-shadow:0 4px 0 #1A0E06,0 8px 18px #0004;cursor:pointer}
+ #next-cta[hidden]{display:none!important}#next-cta svg{width:20px;height:20px;flex:none}#next-cta span{overflow:hidden;text-overflow:ellipsis}#next-cta:active{transform:translateX(-50%) translateY(3px);box-shadow:0 1px 0 #1A0E06}
+ #stage-buffs{display:none!important}
+-#sheet .ib-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}#sheet .ib-row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:var(--m-s-high,rgba(127,127,127,.12))}#sheet .ib-t{flex:1;min-width:0}#sheet .ib-t b{font:700 14px/1.3 var(--font)}#sheet .ib-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#sheet .ib-r span{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;background:rgba(255,194,61,.18);font:800 12px/1.2 var(--font)}#sheet .ib-r img{width:18px;height:18px;object-fit:contain}
++#sheet .ib-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}.ib-sec{margin:16px 4px 0;font:800 12.5px/1 var(--font);color:var(--sub)}.ib-hero{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:14px;border-radius:20px;background:linear-gradient(135deg,#FFF3CF,#FFE3A0);border:2px solid #FFC23D;color:#3A2600}.ib-hero img{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 6px #0003)}.ib-hero b{display:block;font:900 18px/1.25 var(--font)}.ib-hero span{font:600 12.5px/1.3 var(--font);opacity:.75}.ib2{padding:10px 12px;background:var(--card,#fff);border:1px solid var(--g-line,rgba(127,127,127,.16))}.ib-art{position:relative;width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:14px;background:linear-gradient(#FFF3CF,#FFE3A0);border:1.5px solid #FFC23D}.ib-art img{width:36px;height:36px;object-fit:contain}.ib-art em{position:absolute;right:-6px;bottom:-6px;padding:2px 6px;border-radius:99px;background:#3A2600;color:#FFE27A;font:900 11px/1.2 var(--font);font-style:normal}.ib-inall{display:inline-flex;align-items:center;gap:4px;font:700 11.5px/1.2 var(--font);color:#1FA463;white-space:nowrap}.ib-adi{width:16px;height:16px;vertical-align:-3px;margin-right:4px}.ib2>.btn{flex:none;width:auto;min-width:76px;margin:0}#sheet .ib-row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:var(--m-s-high,rgba(127,127,127,.12))}#sheet .ib-t{flex:1;min-width:0}#sheet .ib-t b{font:700 14px/1.3 var(--font)}#sheet .ib-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#sheet .ib-r span{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;background:rgba(255,194,61,.18);font:800 12px/1.2 var(--font)}#sheet .ib-r img{width:18px;height:18px;object-fit:contain}
+ #sheet .gpm{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:rgba(52,199,89,.16);color:#1E9E4A;font:800 11px/1.5 var(--font)}
+ #ret .ret-sum{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}#ret .ret-sum span{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:12px;background:rgba(127,127,127,.14);font:700 12px/1.2 var(--font)}#ret .ret-sum img{width:18px;height:18px;object-fit:contain}#ret .ret-sum .new{background:rgba(52,199,89,.18);color:#1E9E4A}#ret .ret-sum .end{background:rgba(255,59,48,.12);color:#D81E2A}
+ /* Miru: one fixed size. Lower-right zone above the dock (lower-left only when the right one would cover a guided target):
+@@ -1364,7 +1364,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
+ .aq-token img{width:24px;height:24px;object-fit:contain}
+ .goal-highlight{outline:2px solid var(--m-primary);outline-offset:-1px}
+ .first-sheet-help,.upgrade-shortfall{margin:4px 0 10px;padding:8px 10px;border-radius:12px;background:var(--g-card);color:var(--m-on-surface);font:500 12px/1.4 var(--font);border:1px solid var(--g-line)}
+-.speed-benefits>img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto}.speed-benefits>b{font-size:21px}.sb-rows{margin:12px 0 4px;text-align:left;border-top:1px solid var(--line,rgba(127,127,127,.2))}.sb-rows>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line,rgba(127,127,127,.2));font-size:14px}.sb-rows span{opacity:.75}.speed-benefits .sb-rows b{font:800 15px/1.3 "Pretendard"!important;color:var(--ink,inherit)!important;text-align:right;letter-spacing:0}.speed-benefits .sb-rows b svg{vertical-align:middle;color:#1FA463}
++.speed-benefits>img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto}.speed-benefits>b{font-size:21px}.pz-mine{margin-top:14px}.pz-mine-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pz-mine-g>div{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}.pz-mine-g img{grid-row:1/3;width:30px;height:30px;object-fit:contain}.pz-mine-g span{font:700 11.5px/1.25 "Pretendard";opacity:.85}.pz-mine-g b{font:900 15px/1.2 "Pretendard";color:#FFE27A}.pz-mine-g b svg{color:#7CF0A6}.sb-rows{margin:12px 0 4px;text-align:left;border-top:1px solid var(--line,rgba(127,127,127,.2))}.sb-rows>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line,rgba(127,127,127,.2));font-size:14px}.sb-rows span{opacity:.75}.speed-benefits .sb-rows b{font:800 15px/1.3 "Pretendard"!important;color:var(--ink,inherit)!important;text-align:right;letter-spacing:0}.speed-benefits .sb-rows b svg{vertical-align:middle;color:#1FA463}
+ .reduce #hud-detail,.reduce #acquisition,.reduce #progress-notice{transition:none}
+ .reduce .aq-card{animation:none}
+ .cb19-flecks{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;border-radius:13px;pointer-events:none}
+@@ -5507,8 +5507,7 @@ function renderSheet() {
+       + (sheetKind === 'backup' && syncOffer ? syncOfferHTML() : '') + backupShopHTML(sheetKind === 'backup');
+   } else if (sheetKind === 'rec') {
+     $('sheet-t').textContent = $t('records');
+-    b.innerHTML = `<div class="cols"><div><h4>${$t('best_chain')}</h4><b style="font-size:24px">${P.bestChain}</b></div><div><h4>${$t('best_hit')}</h4><b style="font-size:24px">${P$(st.bestSwipe)}</b></div>
+-      <div><h4>${$t('swipes')}</h4><b style="font-size:24px">${st.swipes}</b></div><div><h4>${$t('reset')}</h4><b style="font-size:24px">${$t('times_2', P.resets)}</b></div></div>`;
++    $('sheet-w').innerHTML = ''; b.innerHTML = recBoard(st) + runSummaryHTML(st);   // the same record cards as the shade and the reset sheet
+   }
+   else if (sheetKind === 'settings') renderSettings(b);
+   else if (sheetKind === 'data') renderData(b);
+@@ -6093,12 +6092,16 @@ function rewardTiles(r) {   // the reward structure → [{img, amt, label}]
+ function renderInbox(b) {
+   $('sheet-t').textContent = $t('inbox'); $('sheet-w').innerHTML = '';
+   const list = S?.claimables || [], bulk = list.filter(c => c.bulkEligible);
+-  const row = c => { const tiles = rewardTiles(c.reward);
++  const row = c => { const tiles = rewardTiles(c.reward), t0 = tiles[0];
+     const btn = c.kind === 'action' ? `<button class="btn skin gold" data-inbox-go="chal">${$t('inbox_go')}</button>`
+-      : c.kind === 'ad' ? `<button class="btn skin gold" data-act="watchAd" data-slot="${c.id}">${c.requiresAd ? $t('inbox_ad') : $t('inbox_take')}</button>` : '';
+-    return `<div class="ib-row"><div class="ib-t"><b>${c.label}</b><div class="ib-r">${tiles.map(t => `<span><img src="${t.img}" alt="">${t.amt}</span>`).join('') || (c.remaining ? `<span>${$t('inbox_left', c.remaining)}</span>` : '')}</div></div>${btn}</div>`; };
+-  b.innerHTML = (bulk.length ? `<button class="btn big skin claim fx-shine" data-inbox-all>${$t('inbox_all', bulk.length)}</button>` : list.length ? '' : `<div class="miru-empty"><img src="img/ui/mascot/g02.webp" alt=""><p>${miruLine('inbox_empty')}</p><small>${$t('inbox_empty')}</small>${miruNext ? `<button class="btn big skin gold" data-empty-next>${$t('empty_next')}</button>` : ''}</div>`)
+-    + `<div class="ib-list">${list.map(row).join('')}</div>`;
++      : c.kind === 'ad' ? `<button class="btn skin ${c.requiresAd ? 'gold' : 'claim'}" data-act="watchAd" data-slot="${c.id}">${c.requiresAd ? `<img class="ib-adi" src="img/ui/ad.webp" alt="">` + $t('inbox_take') : $t('inbox_take')}</button>` : `<span class="ib-inall">${ic('check', 'width:14px;height:14px')}${$t('inbox_in_all')}</span>`;
++    const art = c.kind === 'action' ? 'img/bm/meta-daily-challenge.webp' : t0?.img || 'img/ui/gift.webp';
++    const sub = c.remaining ? $t('inbox_left', c.remaining) : tiles.slice(1).map(t => `<span><img src="${t.img}" alt="">${t.amt}</span>`).join('');
++    return `<div class="ib-row ib2"><i class="ib-art"><img src="${art}" alt="">${t0 ? `<em>${t0.amt}</em>` : ''}</i><div class="ib-t"><b>${c.label}</b>${sub ? `<div class="ib-r">${sub}</div>` : ''}</div>${btn}</div>`; };
++  const sec = (key, items) => items.length ? `<div class="ib-sec">${$t(key)}</div><div class="ib-list">${items.map(row).join('')}</div>` : '';
++  const ads = list.filter(c => c.kind === 'ad'), acts = list.filter(c => c.kind === 'action'), rest = list.filter(c => c.kind !== 'ad' && c.kind !== 'action');
++  b.innerHTML = (bulk.length ? `<div class="ib-hero"><img src="img/ui/gift.webp" alt=""><div><b>${$t('inbox_hero', bulk.length)}</b><span>${$t('inbox_hero_sub')}</span></div></div><button class="btn big skin claim fx-shine" data-inbox-all>${$t('inbox_all', bulk.length)}</button>` : list.length ? '' : `<div class="miru-empty"><img src="img/ui/mascot/g02.webp" alt=""><p>${miruLine('inbox_empty')}</p><small>${$t('inbox_empty')}</small></div>`)
++    + sec('inbox_sec_all', rest) + sec(ads.some(c => c.requiresAd) ? 'inbox_sec_ad' : 'inbox_sec_free', ads) + sec('inbox_sec_do', acts);
+   b.querySelector('[data-inbox-all]')?.addEventListener('click', async e => {
+     const btn = e.currentTarget; btn.disabled = true;
+     try { const o = await api('claimAll'); if (!o.ok) { toast($t('not_right_now'), 'err'); btn.disabled = false; return; }
+@@ -8717,7 +8720,7 @@ $('vn').querySelector('.vn-box').addEventListener('keydown', e => {
+   e.currentTarget.click();
+ });
+ if (vnQ.length) vnPump = setInterval(vnTry, 700);
+-window.__api = api; window.__load = () => loadPanel(); window.__goal = g => { GOAL = g; openQuickHelp('goal'); }; window.__srcfx = setSourceFx;   // QA: show the goal card for a given goal
++window.__api = api; window.__load = () => loadPanel(); window.__goal = g => { GOAL = g; openQuickHelp('goal'); }; window.__srcfx = setSourceFx; window.__aq = (i, t, s, o, stamp) => { showAcquisition(i, t, s, true, o); const e = document.querySelector('#acquisition .aq-stamp'); if (e && stamp) e.textContent = stamp; }; window.__ico = ico; window.__stars = starsRow;   // QA: receipt card mock-ups   // QA: show the goal card for a given goal
+  window.__sheet = k => openSheet(k); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
+ // S5 resting spot: between lines Miru sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
+ // A red dot means she holds a tip (the next best action); a tap hears it, else one idle line. Hidden while she talks.
+@@ -9041,15 +9044,14 @@ function renderMySpeed(b) {
+   $('sheet-w').textContent = '';
+   const daily = pass.todayData != null ? $t('speed_v_daily_paid', pass.todayData)
+     : pass.dailyGranted ? $t('speed_v_daily_done') : $t('speed_v_daily_wait');
+-  const files = P.canReset ? '+' + pass.extraFilesShort : $t('speed_files_locked', P.state.resetLevel);
+-  const rows = [[$t('speed_r_rate'), $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort))],
+-    [$t('speed_r_prestige'), '+' + (pass.prestigePermille - 1000) / 10 + '%'], [$t('speed_r_files'), files],
+-    [$t('speed_r_daily', pass.dataDaily), daily], [$t('speed_r_adfree'), ic('check', 'width:16px;height:16px')]];
+-  b.innerHTML = `<div class="hero speed-benefits">
+-    <img src="img/bm/boost-time-warp.webp" alt="">
+-    <b>${$t('speed_active_title', speedName(pass.id), speedMultiplier(pass))}</b>
+-    <p>${$t('speed_time_left', evLeft(pass.leftMs))}</p>
+-    <div class="sb-rows">${rows.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
++  const files = P.canReset ? '+' + pass.extraFilesShort : $t('speed_files_locked', P.state.resetLevel), k = pass.id;
++  const tiles = [['speed', $t('my_pass_speed', speedMultiplier(pass)), $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort))],
++    ['prestige', $t('my_pass_prestige', (pass.prestigePermille - 1000) / 10), $t('my_pass_files', files)],
++    ['daily-data', $t('speed_r_daily', pass.dataDaily), daily], ['ad-free', $t('speed_r_adfree'), ic('check', 'width:16px;height:16px')]];
++  b.innerHTML = `<div class="pz pz-${k} pz-mine"><div class="pz-band">${k === 'Ultra' ? perkImg('crown') : ''}${$t('my_pass_band')}</div><span class="pz-on">${$t('speed_time_left', evLeft(pass.leftMs))}</span>
++    <div class="pz-head"><div class="pz-txt"><div class="pz-name">${k === 'Ultra' ? $t('ultra_pass') : $t('turbo_pass')}</div><div class="pz-hook">${$t('my_pass_hook')}</div></div>
++      <div class="pz-art"><b class="pz-big">×${speedMultiplier(pass)}</b><img src="img/bm/pass-${k === 'Ultra' ? 'ultra' : 'turbo'}.webp" alt=""></div></div>
++    <div class="pz-mine-g">${tiles.map(([i, l, v]) => `<div>${perkImg(i)}<span>${l}</span><b>${v}</b></div>`).join('')}</div>
+   </div>${pass.id === 'Turbo' ? `<button class="mbtn gold big" id="speed-ultra">${$t('speed_upgrade_ultra')}</button>` : ''}`;
+   const up = $('speed-ultra');
+   if (up) up.onclick = async () => {
+diff --git a/tools/game-page/i18n/en.json b/tools/game-page/i18n/en.json
+index c06613d..94437ad 100644
+--- a/tools/game-page/i18n/en.json
++++ b/tools/game-page/i18n/en.json
+@@ -1783,5 +1783,17 @@
+  "speed_v_daily_done": "Claimed",
+  "speed_v_daily_wait": "After 9 AM",
+  "goal_level_body": "Opens at Lv {0}",
+- "road_see": "See what opens next"
++ "road_see": "See what opens next",
++ "my_pass_band": "Your active pass",
++ "my_pass_hook": "All of these are on right now",
++ "my_pass_speed": "Game speed ×{0}",
++ "my_pass_prestige": "Reset & sync +{0}%",
++ "my_pass_files": "This run {0}",
++ "inbox_hero": "{0} gifts arrived",
++ "inbox_hero_sub": "Take them all at once",
++ "inbox_sec_all": "In \"Take all\"",
++ "inbox_sec_ad": "Watch an ad for more",
++ "inbox_sec_free": "Pass perk · no ads",
++ "inbox_sec_do": "Things to do",
++ "inbox_in_all": "Included"
+ }
+\ No newline at end of file
+diff --git a/tools/game-page/i18n/ko.json b/tools/game-page/i18n/ko.json
+index 5dd364d..6125458 100644
+--- a/tools/game-page/i18n/ko.json
++++ b/tools/game-page/i18n/ko.json
+@@ -1783,5 +1783,17 @@
+  "speed_v_daily_done": "받음",
+  "speed_v_daily_wait": "오전 9시 이후",
+  "goal_level_body": "Lv{0}부터 열려요",
+- "road_see": "열리는 순서 보기"
++ "road_see": "열리는 순서 보기",
++ "my_pass_band": "사용 중인 패스",
++ "my_pass_hook": "지금 이 혜택이 모두 켜져 있어요",
++ "my_pass_speed": "게임 속도 ×{0}",
++ "my_pass_prestige": "초기화·동기화 +{0}%",
++ "my_pass_files": "이번 덤 {0}",
++ "inbox_hero": "선물 {0}개가 왔어요",
++ "inbox_hero_sub": "한 번에 모두 받을 수 있어요",
++ "inbox_sec_all": "모두 받기로 받는 것",
++ "inbox_sec_ad": "광고 보고 더 받기",
++ "inbox_sec_free": "패스 혜택 · 광고 없이 받기",
++ "inbox_sec_do": "할 수 있는 것",
++ "inbox_in_all": "포함"
+ }
+\ No newline at end of file
