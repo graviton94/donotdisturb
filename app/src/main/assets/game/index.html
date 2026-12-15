@@ -9231,26 +9231,26 @@ function showReward(title, items, paidProduct = null) {
 // [texture, w, h, dx, dy (from the icon centre), colour, motion, rest opacity]; textures are white masks, so the colour is the paint.
 // motions use transform/opacity only. See docs/design/popup-fx-recipes.md.
 const AQFX = {
-  spot:   [['spotlight-cone', 230, 300, 0, -64, '#FFC94A', 'beam', .85], ['floor-pool', 230, 230, 0, 58, '#FFB020', 'pulse', .7], ['motes', 260, 260, 0, -10, '#FFB020', 'rise', .7]],
-  tier:   [['god-rays', 360, 360, 0, 0, '#FFC94A', 'pulse', .45], ['wings', 300, 200, 0, 0, '#F2A100', 'spread', .9], ['flare4', 120, 120, 0, -44, '#FFB020', 'pop', .9]],
-  stars:  [['halo', 210, 210, 0, 0, '#FFC94A', 'pulse', .55], ['star-shower', 300, 300, 0, -24, '#F2A100', 'shower', .85], ['stars-3', 110, 110, -96, -30, '#F2A100', 'twinkle', .95], ['twinkle', 60, 60, 98, 18, '#FFB020', 'twinkle', .95], ['twinkle', 46, 46, 76, -54, '#F2A100', 'twinkle', .9], ['sparkle-burst-gold', 240, 240, 0, 0, '#F2A100', 'pop', .6]],
+  spot:   [['light-leak', 320, 320, 0, -10, '#8E5BFF', 'pulse', .45], ['spotlight-cone', 250, 320, 0, -60, '#FFEFB8', 'beam', .95], ['floor-pool', 250, 250, 0, 58, '#FFD36B', 'pulse', .85], ['motes', 280, 280, 0, -10, '#FFF1C4', 'rise', .85], ['flare4', 50, 50, 92, -62, '#FFFFFF', 'twinkle', 1]],
+  tier:   [['god-rays', 360, 360, 0, 0, '#FFD36B', 'pulse', .5], ['wings', 310, 210, 0, 0, '#FFF1C4', 'spread', 1], ['sparkle-burst-gold', 250, 250, 0, -6, '#FFC94A', 'pop', .8], ['flare4', 120, 120, 0, -46, '#FFFFFF', 'pop', 1]],
+  stars:  [['halo', 220, 220, 0, 0, '#FFE08A', 'pulse', .6], ['star-shower', 320, 320, 0, -24, '#FFD36B', 'shower', 1], ['stars-3', 116, 116, -100, -30, '#FFE9A8', 'twinkle', 1], ['twinkle', 62, 62, 100, 18, '#FFFFFF', 'twinkle', 1], ['twinkle', 46, 46, 78, -56, '#FFE08A', 'twinkle', 1], ['sparkle-burst-gold', 250, 250, 0, 0, '#FFC94A', 'pop', .85]],
   bolt:   [['strike-flash', 300, 300, 0, -8, '#9CC4FF', 'flashbg', .75], ['bolt-cluster', 330, 330, 0, -12, '#8FBCFF', 'strike', .85], ['strike-v', 250, 250, -112, -10, '#EAF2FF', 'strike', 1], ['strike-fork', 250, 250, 114, -16, '#EAF2FF', 'strike', 1], ['strike-flash', 96, 96, 98, -64, '#FFE37A', 'twinkle', 1]],
   charge: [['beam-up', 180, 320, 0, -40, '#3FD68A', 'beam', .55], ['arrow-big', 236, 236, -116, 4, '#C9F7DC', 'push', 1], ['arrow-big', 236, 236, 116, 4, '#C9F7DC', 'push', 1], ['arrow-stream', 210, 210, 0, -34, '#7FE8AE', 'arrows', .9]],
-  card:   [['card-fan', 260, 260, 0, -16, '#9B6BFF', 'pop', .85], ['bokeh-hex', 280, 280, 0, 0, '#B48CFF', 'drift', .6]],
-  voucher:[['card-fan', 260, 260, 0, -16, '#F2A100', 'pop', .85], ['star-shower', 260, 260, 0, -20, '#FFB020', 'shower', .7]],
-  warp:   [['warp-tunnel', 300, 300, 0, 0, '#38B8E8', 'zoom', .85], ['rush-streaks', 300, 160, 0, 0, '#5CE1E6', 'drift', .6]],
+  card:   [['bokeh-hex', 320, 320, 0, 0, '#C9A8FF', 'drift', .8], ['card-fan', 280, 280, 0, -16, '#EADCFF', 'pop', 1], ['flare4', 56, 56, -98, -60, '#FFFFFF', 'twinkle', 1], ['twinkle', 44, 44, 100, 30, '#E2CCFF', 'twinkle', 1]],
+  voucher:[['light-leak', 320, 320, 0, 0, '#FF7AB8', 'pulse', .5], ['card-fan', 280, 280, 0, -16, '#FFE7A8', 'pop', 1], ['star-shower', 300, 300, 0, -20, '#FFD36B', 'shower', .9], ['flare4', 50, 50, 96, -58, '#FFFFFF', 'twinkle', 1]],
+  warp:   [['warp-tunnel', 330, 330, 0, 0, '#BDF3FF', 'zoom', .95], ['rush-streaks', 330, 180, 0, 0, '#7FE6FF', 'drift', .85], ['flare4', 60, 60, 0, -52, '#FFFFFF', 'pop', 1]],
   crown:  [['god-rays', 360, 360, 0, -10, 'linear-gradient(90deg,#B18CFF,#FF8AC8,#FFD36B)', 'pulse', .55], ['light-leak', 340, 340, 0, 0, 'linear-gradient(135deg,#FFE58A,#FFB020 45%,#FF6FB5)', 'pulse', .75], ['bokeh-hex', 330, 330, 0, -6, 'linear-gradient(90deg,#B18CFF,#FF8AC8,#FFD36B)', 'drift', .8], ['crown-glow', 180, 180, 0, -48, 'linear-gradient(180deg,#FFF4C2,#FFC94A)', 'pop', 1], ['sparkle-burst-gold', 240, 240, 0, -10, 'linear-gradient(180deg,#FFF4C2,#FFC94A)', 'pop', .9], ['flare4', 60, 60, -110, -24, '#FFE58A', 'fall', 1], ['flare4', 46, 46, 110, 12, '#FF9AD0', 'fall', 1], ['flare4', 40, 40, 84, -70, '#FFFFFF', 'twinkle', 1], ['sparkle-trail', 180, 180, -74, 40, 'linear-gradient(135deg,#FFE58A,#FFB020 45%,#FF6FB5)', 'twinkle', .9]],
   mut:    [['glow', 300, 300, 0, -10, '#9B6BFF', 'pulse', .7], ['dna-swirl', 320, 380, 0, -8, '#F3ECFF', 'helix', 1], ['dna-swirl', 320, 380, 0, -8, '#C9A8FF', 'helix', .8, 180], ['mut-sparkle', 320, 300, 0, -14, '#E2D4FF', 'rise', 1], ['flare4', 70, 70, 64, -70, '#FFFFFF', 'twinkle', .9]],
-  unlock: [['lock-open', 250, 250, 0, -6, '#F2A100', 'pop', .45], ['shock-ring', 260, 260, 0, 0, '#FFC94A', 'ring', .8], ['twinkle', 50, 50, 96, -50, '#FFB020', 'twinkle', .9]],
-  record: [['podium-beam', 300, 300, 0, -40, '#FFC94A', 'beam', .85], ['floor-pool', 240, 240, 0, 60, '#FFB020', 'pulse', .7], ['stars-3', 110, 110, -96, -40, '#F2A100', 'twinkle', .9]],
-  rays:   [['ray-fan', 360, 360, 0, 0, '#FFC94A', 'pulse', .6]],
+  unlock: [['lock-open', 260, 260, 0, -6, '#FFE08A', 'pop', .6], ['shock-ring', 280, 280, 0, 0, '#FFF1C4', 'ring', .9], ['sparkle-burst-gold', 230, 230, 0, 0, '#FFC94A', 'pop', .7], ['twinkle', 52, 52, 98, -52, '#FFFFFF', 'twinkle', 1]],
+  record: [['podium-beam', 310, 310, 0, -40, '#FFE9A8', 'beam', .95], ['floor-pool', 250, 250, 0, 60, '#FFD36B', 'pulse', .85], ['stars-3', 116, 116, -98, -40, '#FFE9A8', 'twinkle', 1], ['twinkle', 48, 48, 96, -30, '#FFFFFF', 'twinkle', 1]],
+  rays:   [['ray-fan', 360, 360, 0, 0, '#FFE08A', 'pulse', .6], ['flare4', 110, 110, 0, -40, '#FFFFFF', 'pop', 1]],
 };
 // the square behind the icon: solid, tinted to the event, so the light stays behind it ([top, bottom, rim])
 const AQTILE = { spot: ['#FFF6DA', '#FFD978', '#E8A93A'], tier: ['#FFF3CF', '#FFC94A', '#D08A10'], stars: ['#FFF4CC', '#FFC94A', '#D08A10'], bolt: ['#E6F0FF', '#9CC2FF', '#3F7BE8'],
   charge: ['#E3FAEC', '#8BE3B0', '#1FA463'], card: ['#F1EAFF', '#C7AEFF', '#7B4DFF'], voucher: ['#FFF4CC', '#FFD36B', '#D08A10'], warp: ['#E3F8FF', '#9DE2F7', '#2BA3D6'],
   crown: ['#FFF4CC', '#FFC94A', '#C27A00'], mut: ['#F1EAFF', '#C7AEFF', '#7B4DFF'], unlock: ['#FFF6DA', '#FFD978', '#D08A10'], record: ['#FFF6DA', '#FFD978', '#D08A10'], rays: ['#FFF6DA', '#FFD978', '#E8A93A'] };
 // a dark stage behind the icon for light-heavy events, so the light reads like the texture sheet instead of a smudge on white
-const AQSTAGE = { crown: ['#2A0C5C', '#B4307E'], bolt: ['#0B1640', '#23449A'], charge: ['#052A1A', '#0F6A40'], mut: ['#180B40', '#4B22A6'] };
+const AQSTAGE = { spot: ['#140C30', '#3E2A78'], tier: ['#2E1400', '#94500A'], stars: ['#0E1040', '#2F2A8A'], card: ['#1E0838', '#6A2494'], voucher: ['#33081F', '#962C5C'], warp: ['#03172C', '#0B5C8C'], unlock: ['#0C2230', '#1F5E70'], record: ['#160E34', '#3E2A7A'], rays: ['#2E1400', '#94500A'], crown: ['#2A0C5C', '#B4307E'], bolt: ['#0B1640', '#23449A'], charge: ['#052A1A', '#0F6A40'], mut: ['#180B40', '#4B22A6'] };
 const fxLayers = k => AQFX[k].map(([t, w, h, x, y, c, , , r = 0]) => `<i style="--m:url(img/ui/fx/${t}.webp);--c:${c};width:${w}px;height:${h}px;margin:${y - h / 2}px 0 0 ${x - w / 2}px;rotate:${r}deg"></i>`).join('');
 const fxPlay = (box, k) => box.querySelectorAll(':scope>i').forEach((l, i) => reduce ? l.style.opacity = AQFX[k][i][7] ?? .8 : aqFxPlay(l, AQFX[k][i]));
 function aqFxPlay(l, [, , , , , , m, rest = .8]) {

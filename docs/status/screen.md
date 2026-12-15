@@ -756,3 +756,4 @@
 - 발주: VFX 22(fx-popup2) 8종, 세로 번개·화살표·이중나선.
 - VFX 22 도착·적용: tools/game-page/ui/fx/{strike-v, strike-fork, bolt-cluster, strike-flash, arrow-big, arrow-stream, dna-helix-v, mut-sparkle}.webp (흰색+밝기 알파, 320). 충전 큰 화살표는 사라지지 않고 계속 밀어올리는 push 동작.
 - 피드백 반영: 번개·충전·변이·유료 패스는 아이콘 뒤에 어두운 무대(AQSTAGE)를 깔아 빛 텍스처가 시트처럼 보이게. 변이는 dna-swirl 가운데, 유료 패스는 분홍·보라·금 그라데이션 빛. 충전에서 charge-frame 뺌. 상단 작은 제목(.aq-h)은 이벤트 색 알약 배경 + 흰 글자.
+- 나머지 9종(새 앱·새 등급·★ 강화·이벤트 카드·교환권·속도 패스·해금·신기록·보상)도 같은 수준으로: 사건별 어두운 무대 색 + 밝은 빛 색으로 다시 맞춤.
