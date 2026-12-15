@@ -1781,5 +1781,7 @@
  "speed_r_adfree": "Ad-free rewards",
  "speed_v_daily_paid": "+{0} claimed",
  "speed_v_daily_done": "Claimed",
- "speed_v_daily_wait": "After 9 AM"
+ "speed_v_daily_wait": "After 9 AM",
+ "goal_level_body": "Opens at Lv {0}",
+ "road_see": "See what opens next"
 }

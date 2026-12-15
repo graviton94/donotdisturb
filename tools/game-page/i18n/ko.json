@@ -1781,5 +1781,7 @@
  "speed_r_adfree": "광고 없이 보상",
  "speed_v_daily_paid": "+{0} 받음",
  "speed_v_daily_done": "받음",
- "speed_v_daily_wait": "오전 9시 이후"
+ "speed_v_daily_wait": "오전 9시 이후",
+ "goal_level_body": "Lv{0}부터 열려요",
+ "road_see": "열리는 순서 보기"
 }
