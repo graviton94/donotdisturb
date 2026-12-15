@@ -1319,12 +1319,14 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .aq-card.aq-major{box-shadow:0 0 45px #f3bc6088,0 12px 34px #0005;background:radial-gradient(ellipse at 50% 0,#f9ba6750,transparent 84%),var(--m-s-low)}
 .aq-card img{width:56px;height:56px;border-radius:14px;object-fit:contain}
 .aq-card strong{font-size:19px}.aq-card span{font-size:13px}
-.aq-card{overflow:visible}.aq-card .aq-h{font:900 13px/1 var(--font);font-style:normal;letter-spacing:.08em;color:#C27A00;text-transform:uppercase}
+.aq-card{overflow:visible}.aq-card .aq-h{font:900 12px/1 var(--font);font-style:normal;letter-spacing:.08em;color:#C27A00;text-transform:uppercase}
+#acquisition .aq-card>.aq-h{display:table;margin-left:auto;margin-right:auto;padding:5px 12px 4px;border-radius:999px;background:var(--t3,#D08A10);color:#fff;text-shadow:0 1px 0 #0003;box-shadow:0 2px 6px #0002,inset 0 1px 0 #fff6;z-index:1}
 .aq-icon{position:relative;display:grid;place-items:center;width:120px;height:110px}
 /* ②A light rays behind the icon stay inside the card: the clip box is the card itself (inset 0, same radius, overflow hidden) */
 .aq-tile{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:26px;background:linear-gradient(var(--t1),var(--t2));border:3px solid var(--t3);box-shadow:inset 0 3px 0 #fff9,0 8px 18px #0003;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both}.reduce .aq-tile{animation:none}
 #acquisition .aq-miru{position:absolute;width:160px;height:160px;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px #0005)}
-.aq-fx2{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1;-webkit-mask:linear-gradient(#000 calc(var(--ry,90px) + 44px),#0000 calc(var(--ry,90px) + 84px));mask:linear-gradient(#000 calc(var(--ry,90px) + 44px),#0000 calc(var(--ry,90px) + 84px))}#acquisition .aq-card>strong,#acquisition .aq-card>span,#acquisition .aq-card>.aq-h{position:relative;text-shadow:0 0 3px var(--m-s-low,#fff),0 0 8px var(--m-s-low,#fff),0 0 14px var(--m-s-low,#fff)}.aq-fx2>i{position:absolute;left:50%;top:var(--ry,90px);background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0;will-change:transform,opacity}
+.aq-stage{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;background:radial-gradient(120% 90% at 50% 34%,var(--s2),var(--s1))}
+.aq-fx2{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1;-webkit-mask:linear-gradient(#000 calc(var(--ry,90px) + 34px),#0000 calc(var(--ry,90px) + 68px));mask:linear-gradient(#000 calc(var(--ry,90px) + 34px),#0000 calc(var(--ry,90px) + 68px))}#acquisition .aq-card>strong,#acquisition .aq-card>span{position:relative;text-shadow:0 0 3px var(--m-s-low,#fff),0 0 8px var(--m-s-low,#fff),0 0 14px var(--m-s-low,#fff)}.aq-fx2>i{position:absolute;left:50%;top:var(--ry,90px);background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0;will-change:transform,opacity}
 .aq-shine{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:20px;overflow:hidden;pointer-events:none}
 .aq-shine>i{position:absolute;top:0;bottom:0;left:-40px;width:30px;background:linear-gradient(90deg,#fff0,#fffc,#fff0);transform:skewX(-20deg)}
 .aq-stamp{position:absolute;right:-14px;top:-2px;z-index:2;font:900 15px/1 var(--font);color:#fff;padding:5px 9px;border-radius:10px;background:#FF4D6D;box-shadow:0 3px 0 #B8213F;rotate:12deg;white-space:nowrap}
@@ -9232,13 +9234,13 @@ const AQFX = {
   spot:   [['spotlight-cone', 230, 300, 0, -64, '#FFC94A', 'beam', .85], ['floor-pool', 230, 230, 0, 58, '#FFB020', 'pulse', .7], ['motes', 260, 260, 0, -10, '#FFB020', 'rise', .7]],
   tier:   [['god-rays', 360, 360, 0, 0, '#FFC94A', 'pulse', .45], ['wings', 300, 200, 0, 0, '#F2A100', 'spread', .9], ['flare4', 120, 120, 0, -44, '#FFB020', 'pop', .9]],
   stars:  [['halo', 210, 210, 0, 0, '#FFC94A', 'pulse', .55], ['star-shower', 300, 300, 0, -24, '#F2A100', 'shower', .85], ['stars-3', 110, 110, -96, -30, '#F2A100', 'twinkle', .95], ['twinkle', 60, 60, 98, 18, '#FFB020', 'twinkle', .95], ['twinkle', 46, 46, 76, -54, '#F2A100', 'twinkle', .9], ['sparkle-burst-gold', 240, 240, 0, 0, '#F2A100', 'pop', .6]],
-  bolt:   [['impact-flash', 320, 320, 0, -6, '#7FB2FF', 'flashbg', .55], ['bolt-a', 300, 170, -112, -16, '#1F56E0', 'strike', 1, 78], ['bolt-c', 300, 170, 114, -10, '#1F56E0', 'strike', 1, 100], ['bolt-b', 220, 120, -60, -80, '#3D7BFF', 'strike', .9, 30], ['zap', 170, 170, 92, 56, '#F5B400', 'strike', 1, -30]],
-  charge: [['up-arrows', 150, 150, 0, 10, '#1FA463', 'arrows', 1], ['up-arrows', 96, 96, -88, 30, '#34C77B', 'arrows', .9], ['up-arrows', 96, 96, 88, 30, '#34C77B', 'arrows', .9], ['beam-up', 160, 300, 0, -40, '#5BE39A', 'beam', .6], ['charge-frame', 190, 190, 0, 0, '#1FA463', 'flick', .55]],
+  bolt:   [['strike-flash', 300, 300, 0, -8, '#9CC4FF', 'flashbg', .75], ['bolt-cluster', 330, 330, 0, -12, '#8FBCFF', 'strike', .85], ['strike-v', 250, 250, -112, -10, '#EAF2FF', 'strike', 1], ['strike-fork', 250, 250, 114, -16, '#EAF2FF', 'strike', 1], ['strike-flash', 96, 96, 98, -64, '#FFE37A', 'twinkle', 1]],
+  charge: [['beam-up', 180, 320, 0, -40, '#3FD68A', 'beam', .55], ['arrow-big', 236, 236, -116, 4, '#C9F7DC', 'push', 1], ['arrow-big', 236, 236, 116, 4, '#C9F7DC', 'push', 1], ['arrow-stream', 210, 210, 0, -34, '#7FE8AE', 'arrows', .9]],
   card:   [['card-fan', 260, 260, 0, -16, '#9B6BFF', 'pop', .85], ['bokeh-hex', 280, 280, 0, 0, '#B48CFF', 'drift', .6]],
   voucher:[['card-fan', 260, 260, 0, -16, '#F2A100', 'pop', .85], ['star-shower', 260, 260, 0, -20, '#FFB020', 'shower', .7]],
   warp:   [['warp-tunnel', 300, 300, 0, 0, '#38B8E8', 'zoom', .85], ['rush-streaks', 300, 160, 0, 0, '#5CE1E6', 'drift', .6]],
-  crown:  [['crown-glow', 150, 150, 0, -48, '#F2A100', 'pop', .9], ['light-leak', 320, 320, 0, 0, '#FFC94A', 'pulse', .55], ['flare4', 56, 56, -104, -18, '#E89A00', 'fall', 1], ['flare4', 44, 44, 108, 14, '#E89A00', 'fall', 1], ['sparkle-trail', 160, 160, 70, -60, '#FFB020', 'twinkle', .8]],
-  mut:    [['dna-swirl', 190, 250, -112, -10, '#6B3FE6', 'helix', 1], ['dna-swirl', 190, 250, 112, -10, '#6B3FE6', 'helix', 1, 0], ['motes', 300, 280, 0, -10, '#9B6BFF', 'rise', .8], ['flare4', 70, 70, 60, -72, '#8B5BFF', 'twinkle', .9]],
+  crown:  [['god-rays', 360, 360, 0, -10, 'linear-gradient(90deg,#B18CFF,#FF8AC8,#FFD36B)', 'pulse', .55], ['light-leak', 340, 340, 0, 0, 'linear-gradient(135deg,#FFE58A,#FFB020 45%,#FF6FB5)', 'pulse', .75], ['bokeh-hex', 330, 330, 0, -6, 'linear-gradient(90deg,#B18CFF,#FF8AC8,#FFD36B)', 'drift', .8], ['crown-glow', 180, 180, 0, -48, 'linear-gradient(180deg,#FFF4C2,#FFC94A)', 'pop', 1], ['sparkle-burst-gold', 240, 240, 0, -10, 'linear-gradient(180deg,#FFF4C2,#FFC94A)', 'pop', .9], ['flare4', 60, 60, -110, -24, '#FFE58A', 'fall', 1], ['flare4', 46, 46, 110, 12, '#FF9AD0', 'fall', 1], ['flare4', 40, 40, 84, -70, '#FFFFFF', 'twinkle', 1], ['sparkle-trail', 180, 180, -74, 40, 'linear-gradient(135deg,#FFE58A,#FFB020 45%,#FF6FB5)', 'twinkle', .9]],
+  mut:    [['glow', 300, 300, 0, -10, '#9B6BFF', 'pulse', .7], ['dna-swirl', 320, 380, 0, -8, '#F3ECFF', 'helix', 1], ['dna-swirl', 320, 380, 0, -8, '#C9A8FF', 'helix', .8, 180], ['mut-sparkle', 320, 300, 0, -14, '#E2D4FF', 'rise', 1], ['flare4', 70, 70, 64, -70, '#FFFFFF', 'twinkle', .9]],
   unlock: [['lock-open', 250, 250, 0, -6, '#F2A100', 'pop', .45], ['shock-ring', 260, 260, 0, 0, '#FFC94A', 'ring', .8], ['twinkle', 50, 50, 96, -50, '#FFB020', 'twinkle', .9]],
   record: [['podium-beam', 300, 300, 0, -40, '#FFC94A', 'beam', .85], ['floor-pool', 240, 240, 0, 60, '#FFB020', 'pulse', .7], ['stars-3', 110, 110, -96, -40, '#F2A100', 'twinkle', .9]],
   rays:   [['ray-fan', 360, 360, 0, 0, '#FFC94A', 'pulse', .6]],
@@ -9247,6 +9249,8 @@ const AQFX = {
 const AQTILE = { spot: ['#FFF6DA', '#FFD978', '#E8A93A'], tier: ['#FFF3CF', '#FFC94A', '#D08A10'], stars: ['#FFF4CC', '#FFC94A', '#D08A10'], bolt: ['#E6F0FF', '#9CC2FF', '#3F7BE8'],
   charge: ['#E3FAEC', '#8BE3B0', '#1FA463'], card: ['#F1EAFF', '#C7AEFF', '#7B4DFF'], voucher: ['#FFF4CC', '#FFD36B', '#D08A10'], warp: ['#E3F8FF', '#9DE2F7', '#2BA3D6'],
   crown: ['#FFF4CC', '#FFC94A', '#C27A00'], mut: ['#F1EAFF', '#C7AEFF', '#7B4DFF'], unlock: ['#FFF6DA', '#FFD978', '#D08A10'], record: ['#FFF6DA', '#FFD978', '#D08A10'], rays: ['#FFF6DA', '#FFD978', '#E8A93A'] };
+// a dark stage behind the icon for light-heavy events, so the light reads like the texture sheet instead of a smudge on white
+const AQSTAGE = { crown: ['#2A0C5C', '#B4307E'], bolt: ['#0B1640', '#23449A'], charge: ['#052A1A', '#0F6A40'], mut: ['#180B40', '#4B22A6'] };
 const fxLayers = k => AQFX[k].map(([t, w, h, x, y, c, , , r = 0]) => `<i style="--m:url(img/ui/fx/${t}.webp);--c:${c};width:${w}px;height:${h}px;margin:${y - h / 2}px 0 0 ${x - w / 2}px;rotate:${r}deg"></i>`).join('');
 const fxPlay = (box, k) => box.querySelectorAll(':scope>i').forEach((l, i) => reduce ? l.style.opacity = AQFX[k][i][7] ?? .8 : aqFxPlay(l, AQFX[k][i]));
 function aqFxPlay(l, [, , , , , , m, rest = .8]) {
@@ -9268,6 +9272,7 @@ function aqFxPlay(l, [, , , , , , m, rest = .8]) {
     l.animate([{ opacity: 0 }, { opacity: lo }], o); l.animate(k, { duration: 1600, delay: 420 + Math.random() * 600, iterations: Infinity }); }
   else if (m === 'flashbg') { l.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: rest, transform: 'scale(1.1)', offset: .05 }, { opacity: 0, transform: 'scale(1.2)', offset: .3 }, { opacity: 0 }], { duration: 1500, delay: 440, iterations: Infinity }); }
   else if (m === 'arrows') { l.animate([{ opacity: 0, transform: 'translateY(50px)' }, { opacity: rest, transform: 'translateY(0)', offset: .35 }, { opacity: 0, transform: 'translateY(-70px)' }], { duration: 1100, delay: 420 + Math.random() * 400, iterations: Infinity, easing: 'cubic-bezier(.3,.6,.4,1)' }); }
+  else if (m === 'push') { l.animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: rest, transform: 'none' }], o); l.animate([{ opacity: rest * .4, transform: 'translateY(22px)' }, { opacity: rest, transform: 'translateY(-4px)', offset: .45 }, { opacity: rest * .4, transform: 'translateY(-26px)' }], { duration: 1200, delay: 900 + Math.random() * 200, iterations: Infinity }); }
   else if (m === 'helix') { l.animate([{ opacity: 0, transform: 'translateY(40px) scaleY(.6)' }, { opacity: rest, transform: 'none' }], o); loop([{ transform: 'scaleX(1) translateY(0)' }, { transform: 'scaleX(.7) translateY(-8px)' }], 1400); }
   else if (m === 'orbit') { pop('scale(.5) rotate(-30deg)'); loop([{ transform: 'rotate(-6deg) scale(1)' }, { transform: 'rotate(6deg) scale(1.05)' }], 1600); }
   else if (m === 'shower') { l.animate([{ opacity: 0, transform: 'translate(-30px,-40px)' }, { opacity: rest, transform: 'none' }], o); l.animate([{ transform: 'none', opacity: rest }, { transform: 'translate(18px,24px)', opacity: rest * .4 }], { duration: 1500, delay: 1100, iterations: Infinity }); }
@@ -9287,12 +9292,12 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
   const card = overlay.querySelector('.aq-card'), aqIcon = card.querySelector('.aq-icon'), pic = aqIcon && aqIcon.querySelector('img,.fr');
   if (aqIcon) {
     const fxk = AQFX[opts.fx] ? opts.fx : 'spot', [t1, t2, t3] = AQTILE[fxk];
-    aqIcon.insertAdjacentHTML('afterbegin', `<i class="aq-tile" style="--t1:${t1};--t2:${t2};--t3:${t3}"></i>`);
+    aqIcon.insertAdjacentHTML('afterbegin', `<i class="aq-tile" style="--t1:${t1};--t2:${t2};--t3:${t3}"></i>`); card.style.setProperty('--t3', t3);
     // Miru rises from behind the card's top edge, her lower half hidden by the card (the level-up screen's art behind its button)
     if (opts.miru) { const m = document.createElement('img'); m.className = 'aq-miru'; m.src = `img/ui/mascot/${opts.miru}.webp`; m.alt = '';
       Object.assign(m.style, { left: card.offsetLeft + card.offsetWidth / 2 - 80 + 'px', top: card.offsetTop - 160 + 36 + 'px' }); overlay.insertBefore(m, card);
       if (!reduce) m.animate([{ transform: 'translateY(90px)', opacity: 0 }, { transform: 'translateY(-14px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: 620, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }
-    card.insertAdjacentHTML('afterbegin', `<i class="aq-fx2 fx-${fxk}">${fxLayers(fxk)}</i>`);
+    card.insertAdjacentHTML('afterbegin', `<i class="aq-fx2 fx-${fxk}">${AQSTAGE[fxk] ? `<b class="aq-stage" style="--s1:${AQSTAGE[fxk][0]};--s2:${AQSTAGE[fxk][1]}"></b>` : ''}${fxLayers(fxk)}</i>`);
     card.style.setProperty('--ry', (aqIcon.offsetTop + aqIcon.offsetHeight / 2) + 'px');
     if (pic) aqIcon.insertAdjacentHTML('beforeend', `<i class="aq-shine"><i></i></i><b class="aq-stamp">${$t('aq_stamp')}</b>`);
     const layers = [...card.querySelectorAll('.aq-fx2>i')], stamp = aqIcon.querySelector('.aq-stamp');

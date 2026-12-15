@@ -1,72 +1,6 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [
-  {
-   "priority": 2,
-   "cols": 4,
-   "cell": [
-    384,
-    384
-   ],
-   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
-   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere.",
-   "id": "fx-popup2",
-   "title": "VFX 22. 획득 팝업 · 번개 / 충전 화살표 / DNA (세로 구도)",
-   "rows": 2,
-   "dest": "docs/design/ui-assets/fx-popup2/",
-   "intro": "Second set of backdrop light for the 'you got it' popup card. These sit to the left and right of a 100 px icon tile, or come down from the top edge, so most pieces are TALL (portrait) and narrow. Leave clean black around each piece. Light on black, no colour.",
-   "items": [
-    {
-     "id": "strike-v",
-     "note": "PRO 강화 · 위에서 내리꽂는 번개",
-     "desc": "one bright jagged lightning bolt striking straight down from the top of the cell to the bottom, thick bright core, a few short side branches, a small flash where it lands",
-     "out": 320
-    },
-    {
-     "id": "strike-fork",
-     "note": "PRO 강화 · 갈라지는 번개",
-     "desc": "a vertical lightning bolt that splits into two forks halfway down, thin crackling branches, brightest at the split",
-     "out": 320
-    },
-    {
-     "id": "bolt-cluster",
-     "note": "PRO 강화 · 잔번개 다발",
-     "desc": "a loose cluster of five or six short crackling electric zigzags pointing in different directions around an empty centre, like static discharge",
-     "out": 320
-    },
-    {
-     "id": "strike-flash",
-     "note": "PRO 강화 · 번쩍 섬광",
-     "desc": "a sharp white flash burst with a few long thin light spikes, very bright tiny core, fades fast to black, no rays fan",
-     "out": 320
-    },
-    {
-     "id": "arrow-big",
-     "note": "충전 · 큰 위 화살표",
-     "desc": "one big chunky upward arrow made of soft glowing light, rounded corners, a faint motion trail under it",
-     "out": 320
-    },
-    {
-     "id": "arrow-stream",
-     "note": "충전 · 솟는 화살표 줄기",
-     "desc": "a tall narrow column of five small chevron arrows pointing up, stacked vertically, smaller and fainter toward the bottom",
-     "out": 320
-    },
-    {
-     "id": "dna-helix-v",
-     "note": "변이 · 세로 이중나선",
-     "desc": "a tall straight vertical DNA double helix of two glowing strands with short rungs between them, top to bottom of the cell, beads of light at the crossings",
-     "out": 320
-    },
-    {
-     "id": "mut-sparkle",
-     "note": "변이 · 변이 반짝이",
-     "desc": "a scatter of small glowing bubbles and four-pointed glints of mixed sizes drifting upward, loosely around an empty centre",
-     "out": 320
-    }
-   ]
-  }
- ],
+ "pending": [],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
@@ -364,6 +298,10 @@
   },
   {
    "title": "마스코트 K. 성장·받기 화면 SD 6장 (k01~k06)",
+   "date": "12-15"
+  },
+  {
+   "title": "VFX 22. 획득 팝업 · 번개 / 충전 화살표 / DNA (8종)",
    "date": "12-15"
   }
  ],
@@ -4168,6 +4106,71 @@
      "note": "모음함 · 해야 받기",
      "desc": "a clipboard with two ticked boxes and one empty box, a small pencil leaning on it, green #9BEA6B to #34A853",
      "out": 512
+    }
+   ]
+  },
+  {
+   "priority": 2,
+   "cols": 4,
+   "cell": [
+    384,
+    384
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere.",
+   "id": "fx-popup2",
+   "title": "VFX 22. 획득 팝업 · 번개 / 충전 화살표 / DNA (세로 구도)",
+   "rows": 2,
+   "dest": "docs/design/ui-assets/fx-popup2/",
+   "intro": "Second set of backdrop light for the 'you got it' popup card. These sit to the left and right of a 100 px icon tile, or come down from the top edge, so most pieces are TALL (portrait) and narrow. Leave clean black around each piece. Light on black, no colour.",
+   "items": [
+    {
+     "id": "strike-v",
+     "note": "PRO 강화 · 위에서 내리꽂는 번개",
+     "desc": "one bright jagged lightning bolt striking straight down from the top of the cell to the bottom, thick bright core, a few short side branches, a small flash where it lands",
+     "out": 320
+    },
+    {
+     "id": "strike-fork",
+     "note": "PRO 강화 · 갈라지는 번개",
+     "desc": "a vertical lightning bolt that splits into two forks halfway down, thin crackling branches, brightest at the split",
+     "out": 320
+    },
+    {
+     "id": "bolt-cluster",
+     "note": "PRO 강화 · 잔번개 다발",
+     "desc": "a loose cluster of five or six short crackling electric zigzags pointing in different directions around an empty centre, like static discharge",
+     "out": 320
+    },
+    {
+     "id": "strike-flash",
+     "note": "PRO 강화 · 번쩍 섬광",
+     "desc": "a sharp white flash burst with a few long thin light spikes, very bright tiny core, fades fast to black, no rays fan",
+     "out": 320
+    },
+    {
+     "id": "arrow-big",
+     "note": "충전 · 큰 위 화살표",
+     "desc": "one big chunky upward arrow made of soft glowing light, rounded corners, a faint motion trail under it",
+     "out": 320
+    },
+    {
+     "id": "arrow-stream",
+     "note": "충전 · 솟는 화살표 줄기",
+     "desc": "a tall narrow column of five small chevron arrows pointing up, stacked vertically, smaller and fainter toward the bottom",
+     "out": 320
+    },
+    {
+     "id": "dna-helix-v",
+     "note": "변이 · 세로 이중나선",
+     "desc": "a tall straight vertical DNA double helix of two glowing strands with short rungs between them, top to bottom of the cell, beads of light at the crossings",
+     "out": 320
+    },
+    {
+     "id": "mut-sparkle",
+     "note": "변이 · 변이 반짝이",
+     "desc": "a scatter of small glowing bubbles and four-pointed glints of mixed sizes drifting upward, loosely around an empty centre",
+     "out": 320
     }
    ]
   }

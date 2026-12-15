@@ -754,3 +754,5 @@
 - 회전(spin·orbit) 전부 제거. PRO는 번개 번쩍임(strike), 충전은 위 화살표(arrows), 변이는 DNA 나선 좌우(helix).
 - 새 i18n: aq_head_charge, aq_charge_sub, aq_head_mut, aq_mut_sub, aq_head_mut_trial, aq_head_voucher, aq_voucher_star, aq_voucher_mut. QA 훅 __best(신기록 팝업).
 - 발주: VFX 22(fx-popup2) 8종, 세로 번개·화살표·이중나선.
+- VFX 22 도착·적용: tools/game-page/ui/fx/{strike-v, strike-fork, bolt-cluster, strike-flash, arrow-big, arrow-stream, dna-helix-v, mut-sparkle}.webp (흰색+밝기 알파, 320). 충전 큰 화살표는 사라지지 않고 계속 밀어올리는 push 동작.
+- 피드백 반영: 번개·충전·변이·유료 패스는 아이콘 뒤에 어두운 무대(AQSTAGE)를 깔아 빛 텍스처가 시트처럼 보이게. 변이는 dna-swirl 가운데, 유료 패스는 분홍·보라·금 그라데이션 빛. 충전에서 charge-frame 뺌. 상단 작은 제목(.aq-h)은 이벤트 색 알약 배경 + 흰 글자.
