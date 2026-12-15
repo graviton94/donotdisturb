@@ -1,5 +1,31 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/15 성장판 1차 납품 · 구매와 보존 (기준 cc7d968)
+1. 브랜치·커밋: ccr-9efafd3c-bh5fdz (pilot 브랜치에도 같은 커밋). 기준 cc7d968, 화면 SHA는 이 항목을 담은 커밋.
+2. 연결한 화면·계약 (growthEdition=1일 때만, 필드 없으면 옛 경로 그대로)
+   - ★ 시트: starDisplay 현재/다음 줄을 star-effects 원본으로({amount}만 교체), 계단(breakpoint)·남은 합계, rankPath 게이트 4종(acquire·player_level·app_rank·ready).
+   - rankForStar(app,quoteId): P만 쓰는 별도 확인창 → 성공 뒤 bm 다시 읽음. ★ 결제와 이어서 자동 실행 안 함.
+   - premium(app,voucher 0|1,targetStar,quoteId): 데이터·강화권 버튼 따로, 각자 확인창. 실패 star_requote/rank_requote/item_requote는 문구 띄우고 전부 다시 읽기만(재시도 없음).
+   - starReceipt 카드: 결제 직전 → 적용 직후 효과, 실제 쓴 강화권/데이터.
+   - 소모품: 상점과 방전 도움말 모두 itemOffer(ticket 우선, data는 금액 확인) → buyItem(item,quoteId). 못 쓰는 이유 item_* 5종. 영수증으로 실제 차감 토스트.
+   - 패스: overclockCounted=false면 pass_clock_excluded 줄. 스타터·초심자 문구는 starterVouchers·starterItemCounts·rookie* 값.
+   - 강화 시트: Lv 현재/상한, 다음 ★ 자격, 다음 큰 도약(rank_major) 또는 상한. 성장판에서 "가치 ×2" 줄 뺌.
+   - 성장판 문구는 build.py가 docs/content/star-copy.v1.json·star-effects.v1.json을 따로 넣고 $g()/starLine()으로만 읽음(i18n/ko.json과 안 섞음). 화면 새 키는 item_next_reset 하나.
+   - GameBridge.callLocked: premium(voucher 0/1 검사·targetStar·quoteId), rankForStar, buyItem(quoteId), buyDeckUpgrade, startMutationTrial, researchMutation, assignPrestigeStar/Mutation, reset·sync·syncConfirmed·syncWithUpgrade의 generation/stars/mutation을 DevServer와 같게 전달. 저장 판정은 기존대로(조회 외 전부 저장). 성장판 켜는 진입은 안 만듦.
+3. 검증 (브라우저, JVM 개발 서버)
+   - 새 테스트 `node tools/game-page/growthtest.js <out> ko|en` (서버 `serve 8765 app/src/main/assets/game --growth-v1`, fixture first를 테스트가 직접 새로 읽음): ko·en 360px 23항목 통과. 자격 전 결제 버튼 없음, rankForStar가 데이터·강화권 안 씀, 오래된 ★ 견적 → 차감 0, 확인 취소 → 차감 0, 강화권 2장으로 시계 ★1, 영수증 표시, 오래된 소모품 견적 → 데이터 차감 0, 상한 표시, 패스 문구, 가로 넘침 없음, 문구 구멍 0, 페이지 오류 0.
+   - 옛 판(구 서버): playtest·onbtest·vntest·rendertest·paneltest 통과. ★ 시트·상점에 견적 버튼 0(옛 경로 유지).
+4. 주요 스크린샷: growthtest가 <out>/{ko,en}-1~6.png로 남김(★ 시트, 자격 뒤 두 결제, 영수증, 상점, 강화, 패스).
+5. 미검증·발견
+   - Android에서 확인 못 함(이 환경에 Android SDK 없음, GameBridge.kt 컴파일 미확인). CI·APK는 요청 전까지 보류.
+   - 이용권이 있는 상태 fixture가 없어 "마지막 이용권 뒤 재탭"은 코드로만 막음(성공 후 새 견적이 data면 확인창을 다시 거침).
+   - 일일 도전 중 ★ 시트·환생 전후·재실행 복원은 2차와 함께 확인 예정.
+6. 주도 세션 요청
+   - 이용권 보유 fixture(예: /api/growthFixture?kind=ticket, Battery 이용권 1장 + 데이터 충분) — 마지막 이용권·이중 탭 검사용.
+   - 확률형 앱 표시: starDisplay에 확률 앱 표시 필드(예: chance:true, bool)가 있으면 star_chance_note를 그 앱에만 붙임. 지금은 시트 하단 공통 안내로 둠.
+   - rankForStar 성공 응답에 지급 요약(fromRank, toRank, paidP 십진 문자열)이 있으면 결과를 추정 없이 보여 줄 수 있음. 지금은 다시 읽은 레벨만 표시.
+7. 다음: 2차(세트 발견·완성, 덱 P 강화, 변이, 환생 재배치)를 이어서 진행.
+
 ## 12/13 시스템 UI 움직임·유리 1차 (성능 우선)
 - 규칙 문서 docs/design/motion-perf.md 새로 씀. 핵심: 플레이 중 남는 것엔 블러 금지(판이 매 프레임 다시 그려져서), transform·opacity만, 긴 목록은 화면 밖 줄 건너뜀.
 - 토스트: 블러 빼고 반투명+밝은 테두리. 같은 조건 3회 반복에서 매번 더 부드러움(긴 프레임 13→5~6).

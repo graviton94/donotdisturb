@@ -15,6 +15,7 @@ import com.graviton94.notificationcleaner.core.CloudItem
 import com.graviton94.notificationcleaner.core.CloudUpgradeSelection
 import com.graviton94.notificationcleaner.core.GameState
 import com.graviton94.notificationcleaner.core.MiruReminderKind
+import com.graviton94.notificationcleaner.core.PrestigeExchangeSelection
 import com.graviton94.notificationcleaner.core.SaveCodec
 import com.graviton94.notificationcleaner.core.WebSession
 import com.graviton94.notificationcleaner.core.WeeklyTier
@@ -164,6 +165,12 @@ class GameBridge(private val context: Context) {
             List(array.length()) { array.optString(it) }
         } ?: a.optString("apps").split(",").filter { it.isNotBlank() }
         val t = now()
+        // growth edition: optional fields go through only when the page sent them, parsed like DevServer
+        fun quote(): String? = a.optString("quoteId").takeIf(String::isNotBlank)
+        fun generation(): Long = if (a.has("generation")) a.optString("generation").toLongOrNull() ?: -1 else -1
+        fun exchange(): PrestigeExchangeSelection? = if (listOf("generation", "stars", "mutation").any(a::has))
+            PrestigeExchangeSelection(generation(), a.optString("stars").split(",").filter(String::isNotBlank).toSet(), a.optString("mutation") == "1")
+        else null
         val previousPassDay = session.state.account.passDay
         val previousFever = session.state.feverUntil
         val firstDepletedBefore = session.saveState().account.firstBatteryDepletedAtMs
@@ -177,11 +184,11 @@ class GameBridge(private val context: Context) {
             "setBatteryGoal" -> session.setBatteryGoal(
                 if (a.isNull("app")) null else a.optString("app").takeIf(String::isNotBlank), t,
             )
-            "sync" -> session.sync(t)
+            "sync" -> session.sync(t, exchange())
             "syncPlan" -> session.syncPlan(t)
-            "syncConfirmed" -> session.sync(t, quoteId = a.optString("quoteId"))
+            "syncConfirmed" -> session.sync(t, exchange(), quoteId = a.optString("quoteId"))
             "syncWithUpgrade" -> cloudUpgradeSelection(a)?.let {
-                session.sync(t, upgrade = it, quoteId = a.optString("quoteId"))
+                session.sync(t, exchange(), upgrade = it, quoteId = a.optString("quoteId"))
             } ?: """{"ok":false,"reason":"sync_selection"}"""
             "meta" -> session.meta(t)
             "challengeStart" -> session.challengeStart(t)
@@ -202,7 +209,7 @@ class GameBridge(private val context: Context) {
             "hint" -> session.hint(t)
             "buy" -> session.buy(a.optString("app"), t, equip = a.optInt("equip") == 1)
             "upgrade" -> session.upgrade(a.optString("app"), t)
-            "reset" -> session.reset(t)
+            "reset" -> session.reset(t, exchange())
             "panel" -> session.panel(t)
             "bm" -> session.bm(t)
             // Play purchases go through Game.purchase. The fallback is restricted to debug builds.
@@ -210,14 +217,24 @@ class GameBridge(private val context: Context) {
             "buyStarter" -> if (billing?.ready == true) requiresPlayPurchase(t) else session.buyStarter(debugReceipt("fake"), t)
             "buyRookie" -> if (billing?.ready == true) requiresPlayPurchase(t) else session.buyRookie(debugReceipt("fake"), t)
             "claimRookie" -> session.claimRookie(t)
-            "buyItem" -> session.buyItem(a.optString("item"), t)
+            "buyItem" -> session.buyItem(a.optString("item"), t, quote())
             "watchAd" -> {
                 val receipt = if (session.shop.passActive(session.state, t)) "pass-" + java.util.UUID.randomUUID()
                     else adRewards.removeFirstOrNull() ?: debugReceipt("fakead")
                 session.watchAd(a.optString("slot"), receipt, t)
             }
             "buyPass" -> if (billing?.ready == true) requiresPlayPurchase(t) else session.buyPass(a.optString("kind"), debugReceipt("fake"), t)
-            "premium" -> session.premium(a.optString("app"), a.optString("voucher") == "1", t)
+            // voucher must be an explicit 1 or 0 when a quote is sent (growth edition); the old call keeps its two fields
+            "premium" -> if (quote() != null && a.optString("voucher") !in setOf("0", "1")) """{"ok":false,"reason":"star_requote"}"""
+                else session.premium(a.optString("app"), a.optString("voucher") == "1", t,
+                    a.optString("targetStar").toIntOrNull(), quote())
+            "rankForStar" -> session.rankForStar(a.optString("app"), a.optString("quoteId"), t)
+            "buyDeckUpgrade" -> session.buyDeckUpgrade(a.optString("id"), a.optString("rank").toIntOrNull() ?: -1,
+                a.optString("n").toIntOrNull() ?: 0, a.optString("run"), t)
+            "startMutationTrial" -> session.startMutationTrial(a.optString("app"), t)
+            "researchMutation" -> session.researchMutation(a.optString("app"), t)
+            "assignPrestigeStar" -> session.assignPrestigeStar(generation(), a.optString("id"), a.optString("app"), t)
+            "assignPrestigeMutation" -> session.assignPrestigeMutation(generation(), a.optString("grade").toIntOrNull() ?: 0, a.optString("app"), t)
             "claimMissions" -> session.claimMissions(t)
             "claimAll" -> session.claimAll(t)
             "claimOpening" -> session.claimOpening(t)

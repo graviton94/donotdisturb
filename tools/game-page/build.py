@@ -77,6 +77,10 @@ title_skins = {"effects": title_fx, "outfits": ["miru_outfit_" + name for name i
 for mark, file_name in (("__LOADING_COPY__", "loading-tips.json"), ("__TITLE_NOTES__", "title-notifications.json")):
     page = page.replace(mark, json.dumps(json.loads((COPY_DIR / file_name).read_text()), ensure_ascii=False))
 page = page.replace("__TITLE_SKINS__", json.dumps(title_skins))
+# growth edition copy (lead-owned originals, read as they are): kept apart from i18n/ko.json, used only when growthEdition=1
+growth_copy = json.loads((ROOT / "docs/content/star-copy.v1.json").read_text())
+star_effects = json.loads((ROOT / "docs/content/star-effects.v1.json").read_text())
+page = page.replace("__GROWTH_COPY__", json.dumps(growth_copy, ensure_ascii=False)).replace("__STAR_EFFECTS__", json.dumps(star_effects, ensure_ascii=False))
 page = page.replace("__MUSIC__", json.dumps(json.load(open(pathlib.Path(__file__).parent / "music.json", encoding="utf-8")), ensure_ascii=False))  # background music score
 page = page.replace("__I18N__", json.dumps(locs, ensure_ascii=False)).replace("__I18N_CORE__", json.dumps(core, ensure_ascii=False)).replace("__TEXTS_L10N__", json.dumps(texts_l10n, ensure_ascii=False)).replace("__SYN_COLORS__", json.dumps(syn_colors, ensure_ascii=False)).replace("__LOGO_LANGS__", json.dumps(sorted(l for l in locs if (ROOT / "docs/design/title" / f"logo-{l}.webp").exists())))
 page = page.replace("__COLORS__", json.dumps(colors)).replace("__TEXTS__", json.dumps(texts, ensure_ascii=False)).replace("__HANDSET__", repr((FX / "handset.b64").read_text().strip())).replace("__PHONE__", (FX / "phone-sfx.json").read_text())

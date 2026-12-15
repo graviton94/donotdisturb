@@ -1697,5 +1697,6 @@
  "run_foot": "스와이프 {0}회 · 초기화하면 이 기록은 처음부터 다시 쌓여요",
  "streak_badge": "{0}연속",
  "goal_buy_short": "구매",
- "road_gap": "{0}레벨 뒤"
+ "road_gap": "{0}레벨 뒤",
+ "item_next_reset": "다음 초기화 1회"
 }

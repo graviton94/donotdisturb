@@ -1024,6 +1024,22 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #ret.on .card{transition:transform .42s var(--ease-spring)}
 #sheet[data-kind=shop] #sheet-b .it{content-visibility:auto;contain-intrinsic-size:auto 100px}
 #sheet[data-kind=book] #sheet-b .book-i{content-visibility:auto;contain-intrinsic-size:auto 79px}
+/* growth edition: star sheet rows (before → after effect, gate, pay choice) */
+#sheet-b .it.gst{flex-wrap:wrap;align-items:flex-start}
+#sheet-b .it.gst>.t{flex:1;min-width:0}
+.gs-eff{display:flex;gap:6px;align-items:baseline;font-size:12.5px;line-height:1.35;margin-top:4px}
+.gs-eff .k{flex:none;font-weight:800;font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(42,30,20,.07);color:var(--ink2,#6b5d50)}
+.gs-eff.nx .k{background:rgba(255,190,40,.22);color:#8a5a00}
+.gs-eff .v{flex:1;min-width:0;overflow-wrap:anywhere}
+.gs-bp{margin-top:4px;font-size:11.5px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
+.gs-gate{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;font-weight:700;color:var(--ink2,#6b5d50)}
+.gs-gate.ok{color:#2f7d32}.gs-gate.max{color:var(--gold)}
+.gs-pay{display:flex;gap:8px;margin-top:6px}.gs-pay>button{flex:1;min-width:0}
+.gs-rank{margin-top:6px;width:100%;white-space:normal;line-height:1.2}
+.gs-cf{text-align:left;margin:6px 0}
+.aq-h .stars img{width:16px;height:16px;vertical-align:-2px}
+.lvb small{opacity:.6;font-size:.8em;margin-left:1px}
+.pv-ocx{opacity:.75;white-space:normal}.hh-why{opacity:.8}
 /* mascot J placements (12-12) */
 .ch2 .top img.ch2-miru{height:88px;animation:none;filter:none}.ch2h img.ch2h-miru{width:44px;height:44px;margin:-12px 0 -10px;object-fit:contain}#sheet .book-hero img.bk-miru{width:64px;height:64px;flex:none;margin:-6px 0}.hh-miru{display:block;width:120px;height:120px;margin:4px auto 0}
 /* role rule (docs/design/ui-style-roles.md): pop-ups get the cartoon outline, sheets and board chips stay soft */
@@ -1448,6 +1464,15 @@ window.I18N = (() => {
     let s = M[key]; if (s == null) { missing.add(key); s = FB.map(t => t[key]).find(x => x != null) ?? key; }
     return args.length ? s.replace(/\{(\d)\}/g, (m, i) => args[i] ?? '') : s;
   };
+  // growth edition dictionary (docs/content/star-copy.v1.json + star-effects.v1.json): its own lookup, never mixed into $t
+  const GC = __GROWTH_COPY__, GE = __STAR_EFFECTS__, GL = g => g && (g[lang] ?? g.en ?? g.ko);
+  window.$g = (key, ...args) => { const s = GL(GC[key]); if (s == null) { missing.add('growth:' + key); return key; }
+    return s.replace(/\{(\d)\}/g, (m, i) => args[i] ?? '').replace(/\{(\w+)\}/g, (m, k) => (args[0] && typeof args[0] === 'object' && args[0][k] != null) ? args[0][k] : m); };
+  // one starDisplay step -> its line: {amount} replaced with the step's own string, nothing computed here
+  window.starLine = (app, step) => { if (!step) return ''; const e = GE[app]; const s = GL(e && e[step.condition]); if (s == null) { missing.add('star:' + app + '.' + step.condition); return ''; }
+    let t = s.replace(/\{amount\}/g, step.amount ?? '');
+    if (step.chainPoints != null && String(step.chainPoints) !== '0') t += ' · ' + $g(app === 'green' ? 'star_charge_own' : 'star_charge', { chainPoints: step.chainPoints });
+    return t; };
   const C = CORE[lang] || null, EN_FB = lang !== 'en' && lang !== 'ko' && CORE.en, TOK = /[+\-−×÷₩$~]?[0-9A-Za-z][0-9A-Za-z.,:%/'’]*(?: [0-9A-Za-z][0-9A-Za-z.,:%/'’]*)*%?/g;
   const coreText = s => { if (!C || typeof s !== 'string' || !/[\uAC00-\uD7A3]/.test(s)) return s; const args = []; const k = s.trim().replace(TOK, m => { args.push(m); return '#'; }); const v = C.text[k] ?? (EN_FB ? EN_FB.text[k] : null); if (v == null) { missing.add('core:' + k); return s; } let i = 0; return v.replace(/#/g, () => args[i++] ?? ''); };
   const CTX = { backupShop: 'backup', cloudShop: 'cloud', ads: 'ad', items: 'item', achievements: 'ach', premium: 'app', apps: 'app', deckApps: 'app', rows: 'app', deck: 'app' };
@@ -5399,12 +5424,13 @@ function renderSheet() {
         const n = upMode === 'max' ? a.maxN : +upMode, price = upMode === '10' ? a.price10 : a.price1, can = upMode === 'max' ? a.maxN > 0 : upMode === '10' ? (a.canUpgrade10 != null ? a.canUpgrade10 : geq(st.wallet, price)) : (a.canUpgrade != null ? a.canUpgrade : geq(st.wallet, price));
         const label = upMode === 'max' ? (a.maxN ? $t('steps', a.maxN) : $t('short')) : P$h(price, upMode === '10' ? a.price10Short : a.price1Short);
         const tv = a.level >= 500 ? 4 : a.level >= 300 ? 3 : a.level >= 100 ? 2 : 1, tc = tv > 1 ? 'lv' + tv : '';
-        const quote = stage ? $t('g19_upgrade_quote', stage.nextStage, P$(stage.goalP, stage.goalPShort), stage.clearGainPShort)
+        const rp = GROW() ? a.rankPath : null, ns = a.nextStep;
+        const quote = rp ? growthUpQuote(a) : stage ? $t('g19_upgrade_quote', stage.nextStage, P$(stage.goalP, stage.goalPShort), stage.clearGainPShort)
           : hot ? $t('more_to_lv_value_2', next, left) : $t('next_milestone_lv', next);
         const advance = !stage || n > 1 ? ` → ${a.level + Math.max(1, n)}` : '';
         return `<div class="it g19-upcard ${tc} ${tv === 4 ? 'fx-ring' : ''}">
           <button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button>
-          <div class="t"><b>${a.name}</b> <span class="lvb ${tc}">Lv ${a.level}</span><span class="note">${advance}${a.active ? '' : $t('out_of_deck')}</span>${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${proLine(a, st)}</div>
+          <div class="t"><b>${a.name}</b> <span class="lvb ${tc}">Lv ${a.level}${rp?.cap ? `<small>/${rp.cap}</small>` : ''}</span><span class="note">${advance}${a.active ? '' : $t('out_of_deck')}</span>${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${proLine(a, st)}</div>
           <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${why(can, upMode === 'max' ? whyP(a.price1, st.wallet) : whyP(price, st.wallet))}>${label}</button>
           <div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
           <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div></div>`;
@@ -5715,11 +5741,11 @@ function renderData(b) {
       <div class="sx-chips">${chips.join('')}</div>${btn}</div>`;
   if (m.starterLeftMs > 0)
     h += offer('of-starter', 'shop-starter', $t('starter_pack'), `<span class="cd">${hms(m.starterLeftMs)}</span>`,
-      [chip('currency-data', $t('chip_data', m.starterData)), chip('badge-star-on', $t('chip_voucher')), chip('boost-income-boost', $t('chip_boost_3')), chip('perk-overclock', $t('chip_overclock_3'))],
+      [chip('currency-data', $t('chip_data', m.starterData)), chip('badge-star-on', GROW() ? $g('chip_voucher', m.starterVouchers) : $t('chip_voucher')), chip('boost-income-boost', $t('chip_boost_3')), chip('perk-overclock', $t('chip_overclock_3'))],
       gainX(m.starterValue, m.starterWon), `<button class="mbtn gold big shine" data-act="buyStarter">${priceOf('starter_pack', m.starterWon)}</button>`);
   if (m.rookieOpen || (m.rookieBought && m.rookieDay <= 7))
     h += offer('of-rookie', 'shop-growth', $t('beginner_pass'), m.rookieBought ? $t('day_7', m.rookieDay) : $t('first_7_days_only_days', m.rookieDaysLeft),
-      [chip('perk-instant-data', $t('data_300_right_now')), chip('perk-daily-data', $t('data_7_daily_for_50')), chip('badge-star-on', $t('premium_voucher_1'))],
+      [chip('perk-instant-data', $t('data_300_right_now')), chip('perk-daily-data', $t('data_7_daily_for_50')), chip('badge-star-on', GROW() ? $g('premium_voucher_1', m.rookieVouchers) : $t('premium_voucher_1'))],
       m.rookieBought ? 0 : gainX(m.rookieValue, m.rookieWon),
       m.rookieBought ? `<button class="mbtn green big" data-act="claimRookie" ${m.rookieCanClaim ? '' : 'disabled'}>${m.rookieCanClaim ? $t('claim_today_s_50') : $t('claimed_today_back_tomorrow')}</button>`
         : `<button class="mbtn gold big shine" data-act="buyRookie">${priceOf(P.bm.rookieProductId || 'rookie_pass', m.rookieWon)}</button>`);
@@ -5734,10 +5760,10 @@ function renderData(b) {
         <span class="mbtn green won">${priceOf(p.id, p.won)}</span></button>`;
     }).join('')}</div>`;
   h += `<div class="sx-h"><img src="img/bm/boost-income-boost.webp" alt="">${$t('data_shop')}</div>` + m.items.map(it => `<div class="it"><img src="img/bm/${ITEM_IMG[it.id]}.webp"><div class="t"><b class="fit1" style="display:block">${it.label.split(' (')[0]}</b>${it.label.includes(' (') ? `<div class="m fit1">(${it.label.split(' (')[1]}</div>` : ''}<div class="m">${$t('left_today_icon', ic('clock'), it.left, it.tickets ? $t('free_tickets', it.tickets) : '')}</div></div>
-      <button class="dbtn skin green" data-act="buyItem" data-item="${it.id}" ${why(it.left > 0 && (it.tickets || m.data >= it.price), it.left > 0 ? $t('why_need_data', it.price - m.data) : $t('why_used_up'))}>${it.tickets ? $t('free') : DIMG + it.price}</button></div>`).join('')
+      ${GROW() && it.itemOffer ? itemOfferBtn(it) : `<button class="dbtn skin green" data-act="buyItem" data-item="${it.id}" ${why(it.left > 0 && (it.tickets || m.data >= it.price), it.left > 0 ? $t('why_need_data', it.price - m.data) : $t('why_used_up'))}>${it.tickets ? $t('free') : DIMG + it.price}</button>`}</div>`).join('')
     + `<div class="sx-h"><img src="img/ui/ad.webp" alt="">${m.passActive ? $t('pass_claim_no_ad') : $t('watch_ad_to_claim')}</div>` + m.ads.filter(a => a.id !== 'BestDouble' && a.id !== 'OfflineDouble').map(a => `<div class="it"><img src="img/bm/${AD_IMG[a.id]}.webp"><div class="t"><b>${a.label}</b><div class="m">${$t('today', a.left, a.daily)}</div></div>
       <button class="dbtn skin blue" data-act="watchAd" data-slot="${a.id}" ${why(a.left > 0, $t('why_used_up'))}>${m.passActive ? $t('accept') : `<img src="img/ui/ad.webp">${$t('ad')}`}</button></div>`).join('')
-    + foot([$t('n_value_is_based_on'), $t('vouchers_and_boosts_valued_at'), $t('no_random_chance_items'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
+    + foot([$t('n_value_is_based_on'), GROW() ? $g('vouchers_and_boosts_valued_at') : $t('vouchers_and_boosts_valued_at'), $t('no_random_chance_items'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
   b.innerHTML = h;
 }
 // pass value: the core's bm().passValues when present (balance brief v1.1 §3), else the 17-monetization table
@@ -5757,6 +5783,7 @@ function passTable(k) {
   if (v.prestigePermille) rows.push([$t('pv_prestige', v.prestigePermille / 1000), '']);
   rows.push([$t('pv_now'), DIMG + n(v.dataNow)], [$t('pv_daily', n(v.dataDaily), v.days), DIMG + n(v.dataDaily * v.days)]);
   if (v.overclockHoursDaily) rows.push([$t('pv_oc', v.overclockHoursDaily), $t('pv_hours', v.overclockHoursDaily * v.days)]);
+  if (v.overclockCounted === false && GROW()) rows.push([`<small class="pv-ocx">${$g('pass_clock_excluded')}</small>`, '']);
   if (v.adFree) rows.push([$t('pv_adfree', (P.bm.ads || []).length || 8), ic('check', 'width:14px;height:14px')]);
   return `<div class="pv"><div class="pv-h">${$t('pv_title')}</div>${rows.map(([a, b]) => `<div class="pv-r"><span>${a}</span><b>${b}</b></div>`).join('')}
     <div class="pv-t"><span>${$t('pv_total', n(v.dataTotal))}</span><b>${$t('pv_worth', won(Math.round(v.dataTotal * P.bm.baseWon)))}</b></div></div>`;
@@ -5788,7 +5815,41 @@ function renderPass(b) {
   b.innerHTML = card('month') + card('Turbo') + card('Ultra')
     + foot([$t('30_days_auto_renews_cancel'), $t('cancel_anytime_remaining_days_stay'), $t('upgrade_your_pass_and_pay'), $t('pv_note'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
 }
+// growth edition (growthEdition=1): the core's starDisplay / rankPath / starOffer, copy from the growth dictionary ($g, starLine)
+const GROW = () => P?.state?.growthEdition === 1;
+const VIMG = '<img class="pi" src="img/bm/badge-star-on.webp" alt="">';
+const starsRow = n => `<span class="stars">${Array.from({ length: 5 }, (_, i) => `<img src="img/bm/badge-star-${i < n ? 'on' : 'off'}.webp" alt="">`).join('')}</span>`;
+const starStep = (app, step, key) => step ? `<div class="gs-eff ${key === 'star_after' ? 'nx' : ''}"><span class="k">${$g(key, step.stars)}</span><span class="v">${starLine(app, step)}</span></div>` : '';
+function starGateHTML(a) {
+  const r = a.rankPath, d = a.starDisplay;
+  if (!d || !d.next || !r) return `<div class="gs-gate max">${ic('crown', 'width:16px;height:16px')}${$g('star_limit')}</div>`;
+  if (r.gate === 'acquire') return `<div class="gs-gate">${ic('lock', 'width:14px;height:14px')}${$g('star_acquire')}</div>`;
+  if (r.gate === 'player_level') return `<div class="gs-gate">${ic('lock', 'width:14px;height:14px')}${$g('star_player_level', r.rankRequired, r.cap)}</div>`;
+  if (r.gate === 'app_rank') {
+    const g = r.rankGoal;
+    return `<div class="gs-gate">${$g('star_app_rank', r.rankRequired)}</div>` + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>${$g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort))}</button>` : '');
+  }
+  const o = a.starOffer;
+  if (!o) return '';
+  const m = P.bm, dq = o.data, vq = o.vouchers;
+  return `<div class="gs-gate ok">${$g('star_choose')}</div><div class="gs-pay">`
+    + (dq ? `<button class="dbtn skin green" data-act="premium" data-id="${a.id}" data-voucher="0" data-target="${o.targetStar}" data-quote="${dq.quoteId}" ${why(dq.canPay, $g('star_missing_data', Math.max(0, dq.cost - m.data)))}>${DIMG}${fmt(dq.cost)}</button>` : '')
+    + (vq ? `<button class="btn skin gold" data-act="premium" data-id="${a.id}" data-voucher="1" data-target="${o.targetStar}" data-quote="${vq.quoteId}" ${why(vq.canPay, $g('star_missing_tickets', Math.max(0, vq.cost - (m.vouchers || 0))))}>${VIMG}${vq.cost}</button>` : '') + '</div>';
+}
+function renderPremiumG(b) {
+  const m = P.bm; $('sheet-t').textContent = $g('premium_version'); $('sheet-w').innerHTML = walletCaps('data', P.state);
+  b.innerHTML = `<div class="it gs-v"><img src="img/bm/badge-star-on.webp" alt=""><div class="t"><b>${$g('voucher_2', m.vouchers || 0)}</b><div class="m">${$g('any_app_to_2_for')}</div></div></div>`
+    + m.premium.map(a => {
+      const d = a.starDisplay || {}, bp = d.breakpoint;
+      return `<div class="it gst ${a.rankPath?.gate === 'acquire' ? 'lock' : ''}" data-star-app="${a.id}">${ico(a.id)}<div class="t"><b>${a.name}</b> ${starsRow(a.stars)}
+        ${starStep(a.id, d.current, 'star_before')}${starStep(a.id, d.next, 'star_after')}
+        ${bp ? `<div class="note gs-bp">${$g('star_breakpoint', bp.effect?.stars, bp.requiredPeak)} · ${starLine(a.id, bp.effect)}${bp.ticketTotal != null || bp.dataTotal != null ? `<br>${$g('star_path_total', bp.ticketTotal ?? '-', bp.dataTotal != null ? fmt(bp.dataTotal) : '-')}` : ''}</div>` : ''}
+        ${starGateHTML(a)}</div></div>`;
+    }).join('')
+    + foot([$g('each_that_app_s_value'), $g('star_chance_note'), $g('star_rank_only')]);
+}
 function renderPremium(b) {
+  if (GROW()) return renderPremiumG(b);
   const m = P.bm; $('sheet-t').textContent = $t('premium_version'); $('sheet-w').innerHTML = walletCaps('data', P.state);
   const stars = n => `<span class="stars">${Array.from({ length: 5 }, (_, i) => `<img src="img/bm/badge-star-${i < n ? 'on' : 'off'}.webp">`).join('')}</span>`;
   b.innerHTML = (m.vouchers ? `<div class="it" style="border-color:var(--gold)"><img src="img/bm/badge-star-on.webp"><div class="t"><b>${$t('voucher_2', m.vouchers)}</b><div class="m">${$t('any_app_to_2_for')}</div></div></div>` : '')
@@ -5878,10 +5939,14 @@ function confirmPay(title, what, price) {
 function payPrompt(x) {
   const m = P.bm, act = x.dataset.act, D = n => `${DIMG.replace('<img', '<img style="width:22px;vertical-align:-4px"')} ${Number(n).toLocaleString()}`;
   if (act === 'buyData') { const p = m.packs.find(q => q.id === x.dataset.pack); return [$t('top_up_data'), $t('data_amount', p.gets.toLocaleString(), p.gets > p.data ? $t('incl_first_bonus', (p.gets - p.data).toLocaleString()) : ''), priceOf(p.id, p.won) + $t('pay_2')]; }
-  if (act === 'buyStarter') return [$t('starter_pack'), $t('data_voucher_1_boost_overclock', m.starterData), priceOf('starter_pack', m.starterWon) + $t('pay_2')];
-  if (act === 'buyRookie') return [$t('beginner_pass'), $t('300_now_7_daily_for'), priceOf(P.bm.rookieProductId || 'rookie_pass', m.rookieWon) + $t('pay_2')];
+  if (act === 'buyStarter') return [$t('starter_pack'), GROW() ? $g('data_voucher_1_boost_overclock', m.starterData, m.starterVouchers, m.starterItemCounts?.Boost ?? 0, m.starterItemCounts?.Overclock ?? 0) : $t('data_voucher_1_boost_overclock', m.starterData), priceOf('starter_pack', m.starterWon) + $t('pay_2')];
+  if (act === 'buyRookie') return [$t('beginner_pass'), GROW() ? $g('300_now_7_daily_for', m.rookieNow, m.rookieDays, m.rookieDaily, m.rookieVouchers) : $t('300_now_7_daily_for'), priceOf(P.bm.rookieProductId || 'rookie_pass', m.rookieWon) + $t('pay_2')];
   if (act === 'buyPass') return [{ month: $t('monthly_pass'), Turbo: $t('turbo_pass'), Ultra: $t('ultra_pass') }[x.dataset.kind], $t('30_days_auto_renews_cancel_2'), priceOf(passId(x.dataset.kind), { month: 5500, Turbo: 33000, Ultra: 99000 }[x.dataset.kind]) + $t('30_days')];
+  if (act === 'buyItem' && GROW()) { const it = m.items.find(q => q.id === x.dataset.item), o = it?.itemOffer; return !o || o.payment === 'ticket' ? null : [it.label.split(' (')[0], itemGainText(it), D(o.costData) + $t('use_2')]; }
   if (act === 'buyItem') { const it = m.items.find(q => q.id === x.dataset.item); return it.tickets ? null : [it.label, $t('left_today', it.left), D(it.price) + $t('use_2')]; }
+  if (act === 'rankForStar') { const a = m.premium.find(q => q.id === x.dataset.id), g = a.rankPath.rankGoal; return [a.name, $g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort)) + '<br><small>' + $g('star_rank_only') + '</small>', P$h(g.costP, g.costPShort) + $t('use_2')]; }
+  if (act === 'premium' && GROW()) { const a = m.premium.find(q => q.id === x.dataset.id), v = x.dataset.voucher === '1', q = a.starOffer[v ? 'vouchers' : 'data'], d = a.starDisplay;
+    return [$g('premium_2', a.name, a.starOffer.targetStar), `<div class="gs-cf">${starStep(a.id, d.current, 'star_before')}${starStep(a.id, d.next, 'star_after')}</div>`, (v ? VIMG.replace('class="pi"', 'style="width:22px;vertical-align:-4px"') + ' ' + q.cost : D(q.cost)) + $t('use_2')]; }
   if (act === 'premium' && x.dataset.voucher !== '1') { const a = m.premium.find(q => q.id === x.dataset.id); return [$t('premium_2', a.name, a.stars + 1), $t('value_to', a.permille * 2 / 1000), D(a.price) + $t('use_2')]; }
   return null;
 }
@@ -5900,6 +5965,23 @@ function backupShopHTML(full) {
       <div class="t"><b>${shopName(x.label)}</b>${x.open ? bar + `<div class="lvl">${x.repeatable ? $t('g19_stage', x.lv) : x.lv + '/' + x.max}</div>` : `<div class="lvl">${$t('opens_at_reset', x.minResets)}</div>`}</div>
       <button class="btn skin gold" data-act="buyBackup" data-item="${x.id}" ${done ? 'disabled' : why(x.canBuy ?? (x.open && geq(P.files, x.price)), !x.open ? whyLock(x) : $t('why_need_files', lack(x.priceExact || x.price, P.files)))}>${done ? $t('done') : `<img src="img/bm/currency-backup.webp" alt="">${shortOf(x.priceExact || x.price, x.priceExactShort)}`}</button>${isNew ? '<span class="new">NEW</span>' : ''}</div>`;
   }).join('');
+}
+// growth edition: the one way the core offers now (ticket first, else data); the quote shown is the quote sent
+const itemOfferBtn = it => { const o = it.itemOffer, t = o.payment === 'ticket';
+  return `<button class="dbtn skin ${t ? 'gold' : 'green'}" data-act="buyItem" data-item="${it.id}" data-quote="${o.quoteId}" data-pay="${o.payment}" ${why(o.canUse, $g(ITEM_WHY[o.reason] || 'item_requote'))}>${t ? $t('free') : DIMG + fmt(o.costData)}</button>`; };
+const REQUOTE = { star_requote: 'star_requote', rank_requote: 'star_requote', item_requote: 'item_requote' };
+const ITEM_WHY = { no_gain: 'item_no_gain', already_active: 'item_already_active', daily_limit: 'item_daily_limit', insufficient_data: 'item_insufficient_data', speed_covered: 'item_speed_covered' };
+// what the offer gives, in the core's unit (amount is a decimal string: shown as it is)
+const itemGainText = it => { const o = it.itemOffer; if (!o) return ''; const n = o.amountShort || o.amount;
+  return o.unit === 'cells' ? curIc('battery') + ' +' + n : o.unit === 'P' ? '+' + P$(o.amount, o.amountShort) : o.unit === 'minutes' ? '+' + $t('dur_m', n) : $t('item_next_reset'); };
+const itemPaidText = r => [r.ticketsPaid ? $g('item_use_ticket') : '', r.dataPaid ? $g('star_pay_data', fmt(r.dataPaid)) : ''].filter(Boolean).join(' · ') || $t('used');
+// a star bought: before (paid at) → after (applied), what was spent; next is the following offer, not shown as gained
+function starReceiptShow(r) {
+  const app = r.app, a = P.bm.premium.find(q => q.id === app) || P.apps.find(q => q.id === app) || {};
+  const prev = r.previous?.current || r.previous, cur = r.starDisplay?.current;
+  const paid = r.vouchersPaid ? $g('star_pay_tickets', r.vouchersPaid) : r.dataPaid ? $g('star_pay_data', fmt(r.dataPaid)) : '';
+  sfx.unit(); buzz([14, 30, 20]);
+  showAcquisition(ico(app, 0), $g('premium_2', a.name || '', r.to), paid, true, { head: starsRow(r.to), extra: `<div class="gs-cf">${starStep(app, prev, 'star_before')}${starStep(app, cur, 'star_after')}</div>` });
 }
 const ACT_EVENT = { buy: 'buy_app', upgradeN: 'upgrade', buyPro: 'buy_pro', buyEvent: 'buy_card', buyAssist: 'buy_boost', buyBackup: 'buy_backup', buyCloud: 'buy_cloud', buyItem: 'use_item', premium: 'premium', attend: 'attend', claimMissions: 'missions_claim', watchAd: 'ad_reward_claim' };
 // the pop already says it at the button: no second message at the bottom of the screen for these
@@ -6011,10 +6093,13 @@ async function submitSheetAction(x) {
   if (act === 'sync') { if (!syncQ) openSyncPlan(); return; }   // the first tap reads the quote; the plan's own button confirms
   if (act === 'syncGo') return syncGo();
   if (act === 'watchAd' && !P.bm.passActive) { if (!(await fakeAd(x.dataset.slot))) return; }
-  const args = act === 'claimGrowthMission' ? { period: x.dataset.id } : act === 'claimAchievementRank' ? { id: x.dataset.id } : act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? { item: x.dataset.item } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id, equip: '1' } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : act === 'buyCosmetic' || act === 'equipCosmetic' ? { id: x.dataset.id } : {};
+  const args = act === 'claimGrowthMission' ? { period: x.dataset.id } : act === 'claimAchievementRank' ? { id: x.dataset.id } : act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? (GROW() && x.dataset.quote ? { item: x.dataset.item, quoteId: x.dataset.quote } : { item: x.dataset.item }) : act === 'rankForStar' ? { app: x.dataset.id, quoteId: x.dataset.quote } : act === 'premium' && GROW() ? { app: x.dataset.id, voucher: x.dataset.voucher === '1' ? '1' : '0', targetStar: x.dataset.target, quoteId: x.dataset.quote } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id, equip: '1' } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : act === 'buyCosmetic' || act === 'equipCosmetic' ? { id: x.dataset.id } : {};
   const firstApp = act === 'buy' && P.book && !P.book.collectedIds.includes(args.app), appTier = act === 'buy' ? (P.apps.find(a => a.id === args.app) || {}).tier : 0;
   const upBefore = act === 'upgradeN' && P ? { lv: Object.fromEntries(P.apps.filter(a => a.owned).map(a => [a.id, a.level])), pw: P.deckPower, pws: P.deckPowerShort } : null;
   const o = await api(act, args); actTrace(act, 'api', o.ok ? 'ok' : 'refused:' + (o.reason || '-'));
+  // growth edition: a stale quote is never retried for the player; read everything again and let them confirm afresh
+  if (!o.ok && REQUOTE[o.reason]) { toast($g(REQUOTE[o.reason]), 'err'); await loadPanel().catch(() => {}); if (sheetKind) renderSheet(); return; }
+  if (o.ok && o.itemReceipt) toast(itemPaidText(o.itemReceipt), 'info');
   if (o.reason === 'billing_required') {
     loadStore();
     toast($t('purchase_store_retry'), 'info');
@@ -6042,6 +6127,8 @@ async function submitSheetAction(x) {
   if (o.ok && upBefore && args.n === 'all') try { upgradeSummary(upBefore); } catch (_) {}
   if (o.ok) try { currencyPops(document.body.contains(x) ? x : { left: from.left, top: from.top, width: from.width, height: from.height, getBoundingClientRect() { return from; } }, prior, act); } catch (_) {}
   // a visual that fails on an old WebView must not turn a granted action into an error
+  if (o.ok && act === 'rankForStar') { const a = P.bm.premium.find(q => q.id === args.app); gainPop(x, a ? 'Lv ' + (a.rankPath?.peak ?? '') : ''); }
+  if (o.ok && o.starReceipt) { try { starReceiptShow(o.starReceipt); } catch (error) { actTrace(act, 'visual-error', String(error && error.message || error).slice(0, 80)); } return; }
   if (o.ok) try { afterVisual({ type:act, from, prior, args, reward:o.reward }); } catch (error) { actTrace(act, 'visual-error', String(error && error.message || error).slice(0, 80)); }
 }
 // after an upgrade: which apps went up (icon + Lv a → b) and the deck power rolling up, on a card over the sheet.
@@ -6303,7 +6390,7 @@ const DONE = { buy: $t('app_bought_add_it_to'), upgradeN: $t('upgraded'), buyDat
   claimRookie: $t('today_s_data_50_claimed'), buyItem: $t('used'), watchAd: $t('reward_claimed'), buyPass: $t('pass_started'), premium: $t('premium_raised'),
   buyBackup: $t('backup_shop_upgraded'), buyCloud: $t('cloud_shop_upgraded'), attend: $t('checked_in'), claimMissions: $t('mission_reward_claimed'), setDeck: $t('deck_updated'), buyPro: $t('pro_bought'), buyEvent: $t('card_bought'), buyAssist: $t('assist_bought'), setCards: $t('cards_updated'), claimBook: $t('book_reward_claimed') };
 async function afterAct(o, failMsg, act) {
-  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !['buy','upgradeN','buyPass',...POPUP_ACTS].includes(act) && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
+  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !['buy','upgradeN','buyPass',...POPUP_ACTS].includes(act) && !(GROW() && ['premium', 'buyItem'].includes(act)) && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
   const st = o.state || await api('snapshot');
   applyState(st); wallet.v = wallet.to = wallet.shown = L(st.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(st);
   armReset = false;
@@ -7328,7 +7415,12 @@ function renderQuickHelp() {
       body = '<img class="miru-battery-art" src="img/ui/mascot/a08.webp" alt="">' +
         $t('onb_battery_empty') + '<br>' + body;
     }
+    const bankOffer = GROW() ? P?.bm?.items?.find(i => i.id === 'Battery')?.itemOffer : null;
     action = `${curIc('bank', 'en-ic')}${$t('power_bank_use', stock)}`; ready = stock > 0;
+    if (bankOffer) {   // growth edition: the core's offer decides (ticket, or data with its own confirm); never a silent switch to data
+      action = bankOffer.payment === 'ticket' ? `${curIc('bank', 'en-ic')}${$t('power_bank_use', stock)}` : `${curIc('bank', 'en-ic')}${DIMG}${fmt(bankOffer.costData)}`;
+      ready = !!bankOffer.canUse; if (!ready && bankOffer.reason) body = (body ? body + '<br>' : '') + `<small class="hh-why">${$g(ITEM_WHY[bankOffer.reason] || 'item_requote')}</small>`;
+    }
     if (st.energy <= 0) secondary = $t('energy_empty_upgrade');
     if (st.energy <= 0 && !chal) {   // the empty card: Miru's line, when it refills, and what can be done meanwhile
       emptyCard = true;
@@ -7407,8 +7499,12 @@ function renderQuickHelp() {
     if (helpBusy) return;
     helpBusy = true; btn.disabled = true;
     try {
-      const before = S.energy, o = await api('buyItem', { item:'Battery' });
+      const offer = GROW() ? P?.bm?.items?.find(i => i.id === 'Battery') : null, q = offer?.itemOffer;
+      if (q && q.payment !== 'ticket' && !(await confirmPay(offer.label.split(' (')[0], itemGainText(offer), `${DIMG.replace('<img', '<img style="width:22px;vertical-align:-4px"')} ${fmt(q.costData)}` + $t('use_2')))) return;
+      const before = S.energy, o = await api('buyItem', q ? { item:'Battery', quoteId: q.quoteId } : { item:'Battery' });
       if (o.state) applyState(o.state);
+      if (!o.ok && o.reason === 'item_requote') { toast($g('item_requote'), 'err'); await loadPanel().catch(() => {}); if (detailKind === kind) renderQuickHelp(); return; }
+      if (o.ok && o.itemReceipt) toast(itemPaidText(o.itemReceipt), 'info');
       if (o.ok) {   // close the card at once, then the power bank flies into the energy meter and charges it
         const from = btn.getBoundingClientRect(), gain = Math.max(0, S.energy - before);
         closeQuickHelp(); bankCharge(from, gain);
@@ -8101,6 +8197,15 @@ function lvIcon(u) {
 }
 // a level that opens nothing still gets its moment: a gold banner under the HUD with what the next level brings; never blocks the board
 // the next thing a level opens, at the top of the upgrade sheet (Egg, Inc. / Melvor: the next unlock is always in sight)
+// growth edition up-row line: this run's level cap, the next star qualification, the next big step (no bulk ×2 copy)
+function growthUpQuote(a) {
+  const rp = a.rankPath, ns = a.nextStep || {}, out = [];
+  if (rp.atCap) out.push($g('rank_cap_short', rp.cap));
+  else if (rp.gate === 'app_rank' && rp.rankRequired) out.push(`${ic('star', 'width:12px;height:12px')}${$g('star_app_rank', rp.rankRequired)}`);
+  else if (rp.gate === 'player_level' && rp.rankRequired) out.push($g('star_player_level', rp.rankRequired, rp.cap));
+  if (ns.majorRank && !rp.atCap) out.push(ns.majorWithinCap ? $g('rank_major', ns.majorRank) : $g('rank_cap_short', rp.cap));
+  return out.join(' · ');
+}
 function upNextHTML(st) {
   const nx = lvNext(st.level); if (!nx) return '';
   const pct = Math.min(100, Math.round(((P && P.levelProgress) || 0) / 10)), gap = nx[0] - st.level;
@@ -8407,7 +8512,7 @@ $('vn').querySelector('.vn-box').addEventListener('keydown', e => {
   e.currentTarget.click();
 });
 if (vnQ.length) vnPump = setInterval(vnTry, 700);
-window.__api = api; window.__sheet = k => openSheet(k); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
+window.__api = api; window.__load = () => loadPanel(); window.__sheet = k => openSheet(k); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
 // S5 resting spot: between lines Miru sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
 // A red dot means she holds a tip (the next best action); a tap hears it, else one idle line. Hidden while she talks.
 function mrestTick() {
@@ -8760,7 +8865,7 @@ function teachSheet(b, kind) {
     const pro = P.apps.some(a => a.owned && a.proLevel > 0 && a.proLevel <= P.state.level);
     message = localStorage.getItem(key) && pro ? $t('first_help_pro') : $t('first_help_up');
     if (localStorage.getItem(key) && pro) key += '-pro';
-  } else if (FIRST_HELP[kind]) message = $t(FIRST_HELP[kind]);
+  } else if (FIRST_HELP[kind]) message = kind === 'premium' && GROW() ? $g('first_help_premium') : $t(FIRST_HELP[kind]);
   if (!message || localStorage.getItem(key)) return;
   localStorage.setItem(key, '1');
   b.insertAdjacentHTML('afterbegin', `<p class="first-sheet-help">${message}</p>`);
