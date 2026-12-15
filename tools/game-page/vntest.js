@@ -1,9 +1,10 @@
 // Miru's normal-proportion scenes: core signals split by tier (full scene / SD corner line / merged receipt), a full scene
 // opens once, taps page through it, a reload does not repeat it, and an old device queue keeps only full keys.
-// Run after /api/new?seed=5 (no cheat). node tools/game-page/vntest.js <outDir>
+// Starts its own fresh save (/api/new?seed=5, no cheat), so it runs the same alone or after other tests. node tools/game-page/vntest.js <outDir>
 const { chromium } = require('playwright');
 const out = process.argv[2]; if (out) require('fs').mkdirSync(out, { recursive: true });
 (async () => {
+  await fetch('http://127.0.0.1:8765/api/new?seed=5');   // a used save (open scene, queued signals) changes which tier each key lands in
   const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && !m.location().url.endsWith('/favicon.ico') && errors.push(m.text()));
