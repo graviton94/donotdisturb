@@ -1576,19 +1576,23 @@ const BKIMG = Object.assign(new Image(), { src: 'img/bm/currency-backup.webp' })
 const GLOVE = Object.assign(new Image(), { src: 'img/hand-swipe.png' });
 const colOf = d => d.kind === 'Spam' || d.kind === 'Call' ? '#FF3B30' : d.kind === 'Wild' ? '#9B5CFF' : d.kind === 'Event' ? '#EFA03F' : d.kind === 'Alert' ? '#8E8E93' : (COLORS[d.app] || '#EFA03F');
 let dpr = 1, sdpr = 1;   // sdpr: the board/effects layer renders a little below the text layer (fewer pixels to push every frame)
-let fxLow = false;   // set once on a slow phone (see adaptQuality): heavy light layers and the GL pass are skipped, the board layer renders at 1x
+let fxLow = /[?&]qlow\b/.test(location.search);   // QA: ?qlow starts in the low tier
+const QGL1 = /[?&]qgl1\b/.test(location.search);   // QA: board layer at 1x with the GL pass kept
+const QFULL = /[?&]qfull\b/.test(location.search);   // QA: old behaviour, full distortion pass for chain moments too
+const QNOGL = /[?&]qnogl\b/.test(location.search);   // QA: ?qnogl never runs the GL pass (perf comparison)   // set once on a slow phone (see adaptQuality): heavy light layers and the GL pass are skipped, the board layer renders at 1x
 // the resolution is fixed for the session; canvases are only resized when the numbers really change (a resize clears them)
 const sizeTo = (c, w, h) => { if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; };
-const fit = () => { const d = window.devicePixelRatio || 1; dpr = Math.min(2, d); sdpr = fxLow ? 1 : gl ? Math.min(1.5, d) : dpr;
+const fit = () => { const d = window.devicePixelRatio || 1; dpr = Math.min(2, d); sdpr = fxLow || QGL1 ? 1 : gl ? Math.min(1.5, d) : dpr;
   const w = Math.round(W * sdpr), h = Math.round(H * sdpr);
-  sizeTo(cv, w, h); sizeTo(scene, w, h); sizeTo(ui, Math.round(W * dpr), Math.round(H * dpr)); if (gl) gl.viewport(0, 0, cv.width, cv.height); };
+  sizeTo(cv, w, h); sizeTo(scene, w, h); sizeTo(ui, Math.round(W * dpr), Math.round(H * dpr)); if (gl) gl.viewport(0, 0, cv.width, cv.height);
+  if (self.fxcFit) self.fxcFit(); };
 // short screens (16:9 and wider): the board keeps its proportions, centred with thin side margins, instead of squashing
 // the idle (2D) and play (GL) layers share this one box, so the board never changes size between them
 // it fills the screen like the page around it (H already follows the screen's shape); the HUD and the first row sit below the status bar
 // by design, and the dock and panels keep their own distance from the system bars (--inset-*)
 const place = () => { const top = 0;
   const sc = Math.min(innerWidth / W, innerHeight / H), w = Math.round(W * sc), h = Math.round(H * sc), l = Math.round((innerWidth - w) / 2);
-  for (const el of [cv, gl ? scene : null, gl ? uiEl : null, document.getElementById('cos-live-preview')]) if (el) Object.assign(el.style, { width: w + 'px', height: h + 'px', left: l + 'px', right: 'auto', top: top + 'px' }); };
+  for (const el of [cv, gl ? scene : null, self.fxcEl || null, gl ? uiEl : null, document.getElementById('cos-live-preview')]) if (el) Object.assign(el.style, { width: w + 'px', height: h + 'px', left: l + 'px', right: 'auto', top: top + 'px' }); };
 // native: window.setInsets(topPx, bottomPx, leftPx, rightPx, statusBarPx) in CSS px, on start and whenever the bars change.
 // top/bottom: bars that stay visible (0 in full screen, so the board does not jump when a bar flashes in);
 // statusBarPx: the status bar height even while hidden, so pulled-down panels never sit under it.
@@ -1877,15 +1881,51 @@ void main(){
   U.prog = prog;  // rendertest reads the uniforms back
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);  // the scene is opaque: lets the browser copy it GPU to GPU
 }
+// light-only overlay (chain moments): its own transparent GL canvas over the 2D scene, no scene upload. Shockwave rings,
+// glitch bars, the overload band, alarm and grain are drawn as light (additive, premultiplied rgb over alpha 0) or a faint
+// darkening; only crack / TV switch-off / colour grading still need the full distortion pass above.
+const fxc = gl ? document.createElement('canvas') : null, lgl = fxc && fxc.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false, depth: false });
+const LU = {};
+if (lgl) {
+  fxc.id = 'stage-fx'; Object.assign(fxc.style, { position: 'fixed', display: 'block', pointerEvents: 'none', visibility: 'hidden' }); scene.after(fxc);
+  const fs2 = `precision mediump float;varying vec2 vq;uniform float A,t,glitch,chroma,heat,noi,band,bandAmp,alarm,amt;uniform vec4 rip[8];
+void main(){vec2 v=vq;float lit=0.;vec3 add=vec3(0.);
+ if(glitch>0.){float row=floor(v.y*34.)+floor(t*24.)*7.;float hh=fract(sin(row*12.9898)*43758.5453);
+  if(hh>1.-glitch*.55){float s=step(.5,fract(hh*91.7));add+=mix(vec3(1.,.25,.6),vec3(.25,.9,1.),s)*.16*glitch;}
+  float blk=fract(sin(dot(floor(v*vec2(10.,36.))+floor(t*16.),vec2(7.13,3.71)))*9137.);if(blk>1.-glitch*.12)lit+=.5*glitch;}
+ for(int i=0;i<8;i++){vec4 r=rip[i];if(r.w>0.){vec2 d=(v-r.xy)*vec2(A,1.);float dist=length(d)+1e-4;
+  float rad=r.z*1.15,w=.03+r.z*.07,x=(dist-rad)/w,b=exp(-x*x),fade=clamp(1.-r.z/.75,0.,1.);fade*=fade;
+  lit+=b*fade*r.w*6.;float xo=x-.9,xi=x+.9;add+=(vec3(1.,.25,.35)*exp(-xo*xo)+vec3(.3,.55,1.)*exp(-xi*xi))*fade*r.w*(2.+chroma*200.);}}
+ lit+=exp(-pow((v.y-band)/.07,2.))*bandAmp*.6;
+ add+=vec3(1.,.96,.88)*lit*.32+vec3(1.,.12,.06)*alarm*smoothstep(.28,.78,length((v-.5)*vec2(1.25,1.)))+vec3(1.,.6,.25)*heat*.04*(.5+.5*sin(v.y*46.+t*7.));
+ float n=fract(sin(dot(floor(v*vec2(195.,195./A))+floor(t*24.),vec2(12.9898,78.233)))*43758.5453);
+ gl_FragColor=vec4(add*amt,noi*.16*n*amt);}`;
+  const vs2 = 'attribute vec2 p;varying vec2 vq;void main(){vq=vec2((p.x+1.)*.5,(1.-p.y)*.5);gl_Position=vec4(p,0.,1.);}';
+  const sh2 = (type, src) => { const x = lgl.createShader(type); lgl.shaderSource(x, src); lgl.compileShader(x); if (!lgl.getShaderParameter(x, lgl.COMPILE_STATUS)) console.error(lgl.getShaderInfoLog(x)); return x; };
+  const pr = lgl.createProgram(); lgl.attachShader(pr, sh2(lgl.VERTEX_SHADER, vs2)); lgl.attachShader(pr, sh2(lgl.FRAGMENT_SHADER, fs2)); lgl.linkProgram(pr); lgl.useProgram(pr);
+  lgl.bindBuffer(lgl.ARRAY_BUFFER, lgl.createBuffer()); lgl.bufferData(lgl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), lgl.STATIC_DRAW);
+  const lo = lgl.getAttribLocation(pr, 'p'); lgl.enableVertexAttribArray(lo); lgl.vertexAttribPointer(lo, 2, lgl.FLOAT, false, 0, 0);
+  ['A', 't', 'glitch', 'chroma', 'heat', 'noi', 'band', 'bandAmp', 'alarm', 'amt', 'rip'].forEach(n => LU[n] = lgl.getUniformLocation(pr, n));
+  lgl.clearColor(0, 0, 0, 0);
+  self.fxcEl = fxc; self.fxcFit = () => { sizeTo(fxc, W, H); lgl.viewport(0, 0, fxc.width, fxc.height); lgl.uniform1f(LU.A, W / H); }; self.fxcFit(); place();
+}
+let fxcShown = false;
 const ripArr = new Float32Array(32);
 const PERF = { n: 0, gl: 0, drawMs: 0, glMs: 0, why: {} };   // QA: __dbg.perf() reads and resets it
 function present(t) {
   if (!gl) { out2d.setTransform(1, 0, 0, 1, 0, 0); out2d.drawImage(scene, 0, 0); out2d.drawImage(ui, 0, 0); return; }
   // the full-screen GL pass (scene upload + distortion shader) is the costliest thing on a phone: only the big moments switch
   // it on. The small ripple of every burst/settle and the faint chroma tail are not worth a whole frame of GPU work.
-  const idle = fxLow || !rips.some(r => r.amp >= .03) && !crack && heat < .3 && chroma < .004 && !bandAmp && !fx.glitch && !fx.crt && fx.alarm < .005
-    && Math.abs(fx.sat - 1) < .01 && Math.abs(fx.bright - 1) < .01 && fx.tint[3] < .005 && noiT < .01;
+  const heavy = !fxLow && !QNOGL && (crack || fx.crt || Math.abs(fx.sat - 1) >= .01 || Math.abs(fx.bright - 1) >= .01 || fx.tint[3] >= .005 || QFULL && (rips.some(r => r.amp >= .03) || heat >= .3 || chroma >= .004 || bandAmp || fx.glitch || noiT >= .01));
+  const lite = !heavy && !!lgl && !fxLow && !QNOGL && (rips.some(r => r.amp >= .03) || heat >= .3 || chroma >= .004 || bandAmp || fx.glitch || fx.alarm >= .005 || noiT >= .01);
+  const idle = !heavy;
   if (idle !== !glShown) { glShown = !idle; scene.style.visibility = idle ? 'visible' : 'hidden'; cv.style.opacity = idle ? '0' : ''; }
+  if (lite !== fxcShown) { fxcShown = lite; fxc.style.visibility = lite ? 'visible' : 'hidden'; if (!lite) { lgl.clear(lgl.COLOR_BUFFER_BIT); } }
+  if (lite) { PERF.lite = (PERF.lite || 0) + 1; const g0 = performance.now();
+    ripArr.fill(0); rips.slice(-8).forEach((r, i) => ripArr.set([r.x, r.y, r.age, r.amp], i * 4)); lgl.uniform4fv(LU.rip, ripArr);
+    lgl.uniform1f(LU.t, t % 1000); lgl.uniform1f(LU.glitch, reduce ? 0 : fx.glitch); lgl.uniform1f(LU.chroma, chroma); lgl.uniform1f(LU.heat, heat);
+    lgl.uniform1f(LU.noi, reduce ? .02 : .05 + noiT * .8); lgl.uniform1f(LU.band, band); lgl.uniform1f(LU.bandAmp, bandAmp); lgl.uniform1f(LU.alarm, reduce ? fx.alarm * .4 : fx.alarm); lgl.uniform1f(LU.amt, reduce ? .5 : 1);
+    lgl.clear(lgl.COLOR_BUFFER_BIT); lgl.drawArrays(lgl.TRIANGLE_STRIP, 0, 4); PERF.liteMs = (PERF.liteMs || 0) + performance.now() - g0; }
   if (idle) { if (uiEl.style.opacity !== '1') uiEl.style.opacity = '1'; return; }
   PERF.gl++; { const w = [rips.length && 'rips', crack && 'crack', heat >= .005 && 'heat', chroma >= .0008 && 'chroma', bandAmp && 'band', fx.glitch && 'glitch', fx.crt && 'crt', fx.alarm >= .005 && 'alarm', Math.abs(fx.sat - 1) >= .01 && 'sat', Math.abs(fx.bright - 1) >= .01 && 'bright', fx.tint[3] >= .005 && 'tint', noiT >= .01 && 'noi'].filter(Boolean).join(); PERF.why[w] = (PERF.why[w] || 0) + 1; }
   const g0 = performance.now();
