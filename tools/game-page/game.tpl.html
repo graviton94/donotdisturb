@@ -738,8 +738,6 @@ body.chal-free #stage-energy,body.chal-free #stage-buffs{display:none!important}
 .pk-strip::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%) 0 0/260% 100% no-repeat;animation:msweep 3s ease-in-out infinite}
 .sx-pack{overflow:hidden!important}
 .sx-packs.first .sx-pack{padding-top:60px!important}.sx-packs.first .sx-pack .tag.corner{top:32px!important}
-#bestpop .bp-h{margin:10px 0 0;font:900 28px/1.1 var(--font);letter-spacing:-.03em;color:#fff;text-shadow:0 2px 0 rgba(40,10,90,.6)}
-#bestpop .sum{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}#bestpop .sum .vchip b{color:inherit;font-size:14px}
 @media (prefers-reduced-motion:reduce){.vchip,.vchip::after,.pk-strip::after{animation:none}}
 
 /* book milestone rewards: a horizontal row of cards */
@@ -880,27 +878,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #sheet .cos-try{height:30px;margin-top:-2px;padding:0 12px;border:0;border-radius:15px;background:var(--m-s-highest);color:var(--m-on-surface);font:700 12.5px/1 var(--font)}
 #sheet .rank .ttl.cos{height:18px;padding:0 7px;font-size:10.5px;margin-left:4px;vertical-align:1px}
 /* best-chain x2 offer: a celebration card over a paused board */
-#bestpop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:62;display:grid;place-items:center;padding:24px;background:rgba(6,8,24,.66);opacity:0;pointer-events:none;transition:opacity .18s var(--ease-std)}
-#bestpop.on{opacity:1;pointer-events:auto}
-#bestpop .bp{position:relative;isolation:isolate;width:100%;max-width:320px;padding:50px 20px 16px;border-radius:30px;text-align:center;color:#FFF6E0;font-family:var(--font);
-  background:radial-gradient(130% 80% at 50% 0%,#5B3BD6 0%,#2A1A6E 48%,#150D3A 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 24px 60px rgba(20,8,60,.55),0 0 0 1.5px rgba(255,214,107,.35);
-  transform:translateY(24px) scale(.86);transition:transform .38s cubic-bezier(.2,1.5,.4,1)}
-#bestpop.on .bp{transform:none}
-#bestpop .bp-fx{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}#bestpop .bp-fx>i{position:absolute;left:50%;top:96px;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0}#bestpop .bp:has(.bp-fx)::before{display:none}
-#bestpop .bp::before{content:"";position:absolute;left:50%;top:70px;width:560px;height:560px;margin:-280px 0 0 -280px;z-index:-1;border-radius:30px;
-  background:rgba(255,214,107,.45);-webkit-mask:url(img/ui/fx/podium-beam.webp) center/contain no-repeat;mask:url(img/ui/fx/podium-beam.webp) center/contain no-repeat;animation:glowbreath 2.4s ease-in-out infinite alternate}
-#bestpop .bp::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.10) 50%,transparent 62%);background-size:250% 100%;animation:sheen 3s ease-in-out infinite}
-#bestpop .crown{position:absolute;left:50%;top:-46px;width:96px;margin-left:-48px;filter:drop-shadow(0 6px 16px rgba(255,190,40,.6));animation:bkbob 2.2s ease-in-out infinite}
-#bestpop .lbl{margin-top:6px;font:700 13px/1 var(--font);color:#C9B8FF;letter-spacing:.02em}
-#bestpop .amt{position:relative;display:inline-flex;align-items:baseline;gap:6px;margin:10px 0 2px}
-#bestpop .amt b{font:900 44px/1 var(--font);font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#FFF3B0,#FFC23A 55%,#F08A00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6A3A00)}
-#bestpop .amt span{font:900 22px/1 var(--font);color:#FFD66B}
 @keyframes bpx2{0%,100%{transform:rotate(12deg) scale(1)}50%{transform:rotate(4deg) scale(1.12)}}
-#bestpop .sum{margin:8px auto 16px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font:600 13.5px/1.35 var(--font);color:#E8E0FF}
-#bestpop .sum b{color:#FFD66B;font-weight:900}
-#bestpop .go{margin-top:2px}#bestpop .go img{width:28px;height:28px;margin:-4px 0 0 -6px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-#bestpop .no{margin-top:8px;height:40px;padding:0 18px;border:0;background:none;color:#B9AEE6;font:600 14px var(--font)}
-@media (prefers-reduced-motion:reduce){#bestpop .bp::before,#bestpop .bp::after,#bestpop .crown{animation:none}}
 
 /* daily challenge sheet */
 .ch2{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;padding:16px 16px 14px;margin-bottom:12px;color:#F4EEFF;
@@ -1182,29 +1160,6 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 /* Miru: one fixed size. Lower-right zone above the dock (lower-left only when the right one would cover a guided target):
    SD bust, then the talk box right under it hiding the cut edge. Slides in from its own side with a bounce, slides back out */
 /* level-up v3 (persona.md): one screen for a level that opens something or every fifth level; SD Miru behind the button */
-#l3{position:fixed;inset:0;z-index:var(--z-levelup);overflow:hidden;color:#fff;background:linear-gradient(180deg,#12163A 0,#1C1748 60%,#141030 100%)}#l3 .l3-sp{animation:l3tw 2.4s ease-in-out infinite}@keyframes l3tw{50%{transform:scale(.55) rotate(20deg);opacity:.25}}#l3.still .l3-sp{animation:none}
-#l3[hidden]{display:none}
-#l3 .l3-bl{position:absolute;left:50%;top:calc(var(--st,0px) + 200px);width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,#FFD27A55,#FFB0402a 45%,transparent 72%)}
-#l3 .l3-rg{position:absolute;left:50%;top:calc(var(--st,0px) + 200px);width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:1.5px solid #FFE3A833;box-shadow:0 0 0 22px #FFE3A80a,0 0 0 46px #FFE3A806}
-#l3 .l3-top{position:absolute;left:0;right:0;top:calc(var(--st,0px) + 72px);text-align:center}
-#l3 .l3-ey{display:flex;align-items:center;justify-content:center;gap:12px;font:800 13px sans-serif;letter-spacing:.42em;color:#FFE3A8}#l3 .l3-ey::after{margin-left:-.42em}
-#l3 .l3-ey::before,#l3 .l3-ey::after{content:"";width:38px;height:1px;background:linear-gradient(90deg,transparent,#FFE3A8)}#l3 .l3-ey::after{transform:scaleX(-1)}
-#l3 .l3-gh{margin-top:8px;font:800 34px/1 sans-serif;color:#fff;opacity:.16}
-#l3 .l3-nm{font:900 148px/1 sans-serif;letter-spacing:-.04em;padding-right:.065em;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative}#l3 .l3-nm::before{content:attr(data-n);position:absolute;inset:0;padding-right:inherit;z-index:-1;color:transparent;text-shadow:0 6px 26px #FFB540aa,0 0 10px #FFB54055;-webkit-text-fill-color:transparent;background:none}
-#l3 .l3-lb{margin-top:6px;font:700 13.5px sans-serif;color:#C9C3EE}#l3 .l3-lb b{color:#fff}
-#l3 .l3-mid{position:absolute;left:20px;right:20px;top:calc(var(--st,0px) + 340px);bottom:calc(var(--sb,0px) + 116px);overflow:auto}
-#l3 .l3-sec{display:flex;justify-content:space-between;margin:0 4px 10px;font:800 12px sans-serif;letter-spacing:.14em;color:#9E97D0}
-#l3 .l3-ls{display:flex;flex-direction:column;gap:10px}
-#l3 .l3-it{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:18px;background:#FFFDF8;color:#2A1E14;box-shadow:0 2px 0 #0b08242e,0 8px 18px #0b082440;text-align:left}
-#l3 .l3-it>i{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;background:#FFF1CC;box-shadow:inset 0 0 0 1px #F2C45A66;color:#D98A00;overflow:hidden}
-#l3 .l3-it>i svg{width:22px;height:22px}#l3 .l3-it>i .ico,#l3 .l3-it>i img{width:42px;height:42px}
-#l3 .l3-it b{display:block;font:800 15.5px sans-serif}#l3 .l3-it small{display:block;margin-top:2px;font:500 12.5px/1.35 sans-serif;color:#7A6E8F}
-#l3 .l3-it em{margin-left:auto;font:800 10.5px sans-serif;font-style:normal;letter-spacing:.12em;color:#fff;padding:3px 7px 3px 8px;border-radius:999px;background:linear-gradient(#FF8FB6,#FF6A9C);box-shadow:0 2px 0 #D94C7F55}
-#l3 .l3-fan.fxk{background:none!important;-webkit-mask:none!important;mask:none!important;animation:none!important;border-radius:0}#l3 .l3-fan.fxk>i{position:absolute;left:50%;top:50%;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0}
-#l3 .l3-fan{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 62px + var(--lv-art,200px) * .55 - 165px);width:330px;height:330px;margin-left:-165px;border-radius:50%;background:#FFE3A866;-webkit-mask:url(img/ui/fx/light-leak.webp) center/contain no-repeat;mask:url(img/ui/fx/light-leak.webp) center/contain no-repeat}
-#l3 .l3-cf{position:absolute;border-radius:2px}
-#l3 .l3-al{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 62px);width:200px;height:200px;margin-left:-100px;object-fit:contain;z-index:1}
-#l3 .l3-ok{position:absolute;left:20px;right:20px;bottom:calc(var(--sb,0px) + 44px);height:58px;border:0;border-radius:18px;z-index:2;font:800 17px sans-serif;color:#2E1C00;background:linear-gradient(#FFE08A,#FFC24A);box-shadow:0 10px 30px #FFB54044,inset 0 1px 0 #fff8}
 #l3m{position:fixed;left:50%;top:calc(var(--st,0px) + 92px);transform:translateX(-50%);z-index:88;pointer-events:none;min-width:210px;padding:10px 22px 11px;border-radius:20px;text-align:center;color:#fff;background:linear-gradient(180deg,#2A2470ee,#1A1546ee);box-shadow:0 10px 26px #0006,inset 0 0 0 1.5px #FFD98A66}
 #l3m[hidden]{display:none}
 #l3m{overflow:hidden}#l3m .l3m-n{display:inline-block;height:1.05em;overflow:hidden;vertical-align:top}#l3m .l3m-n span{display:block;height:1.05em;background:inherit;background:linear-gradient(180deg,#FFFFFF 0,#FFF1CC 45%,#FFC65A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -1297,6 +1252,22 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .ce-gv{position:relative;height:92px;margin:0 auto}
 .ce-extra{min-height:8px}
 .ce-btns{display:grid;gap:8px;margin-top:12px}
+#l3{display:none!important}
+.ce-medal{z-index:2}.ce-medal>img{position:absolute;inset:0}
+.ce-lvn{position:absolute;left:49.4%;top:37.5%;width:0;height:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:400 calc(var(--md) * var(--nf,.38))/1 "Black Han Sans",sans-serif;letter-spacing:-.02em;color:#FFB020;-webkit-text-stroke:calc(var(--md) * .03) #4a2400;paint-order:stroke fill;text-shadow:0 3px 0 #4a2400}
+.ce-lvey,.ce-lvrc{position:absolute;left:0;right:0;text-align:center;pointer-events:none;z-index:3}
+.ce-lvey{font:400 38px/1.1 "Black Han Sans",sans-serif;color:#FFD54A;-webkit-text-stroke:6px #4a2400;paint-order:stroke fill;text-shadow:0 4px 0 #4a2400}
+.ce-lvrc{font:800 17px/1.2 var(--font);color:#fff;text-shadow:0 2px 6px #0009}.ce-lvrc b{color:#FFD54A}
+.ce-lvc{display:flex;flex-direction:column;padding:14px 14px 14px;text-align:left}
+.ce-lvs{display:flex;justify-content:space-between;margin:0 4px 8px;font:800 12px/1 var(--font);letter-spacing:.14em;opacity:.65}
+.ce-lvl{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.ce-lvi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--m-s-high,#efeaf7)}
+.ce-lvi>i{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:#FFF1CC;color:#D98A00;overflow:hidden}
+.ce-lvi>i svg{width:22px;height:22px}.ce-lvi>i .ico,.ce-lvi>i img{width:40px;height:40px}
+.ce-lvi b{display:block;font:800 15px/1.25 var(--font)}.ce-lvi small{display:block;margin-top:2px;font:500 12.5px/1.35 var(--font);opacity:.7}
+.ce-lvi em{margin-left:auto;flex:none;font:900 10.5px/1 var(--font);font-style:normal;letter-spacing:.1em;color:#fff;padding:4px 8px;border-radius:999px;background:linear-gradient(#FF8FB6,#FF6A9C);transform:rotate(6deg)}
+.ce-lvmore{text-align:center;font:700 13px var(--font);opacity:.7}
+.ce-lvc .ce-btns{margin-top:12px}
 .ce-btns .ce-b2{background:var(--m-s-high,#e9e6f3);color:var(--m-on-surface)}
 .ce-shn{position:relative;overflow:hidden;animation:ceBreathe 2.4s ease-in-out 1s infinite}
 .ce-shn::after{content:"";position:absolute;top:-20%;bottom:-20%;width:38%;left:-50%;background:linear-gradient(100deg,#fff0,#fffb 50%,#fff0);transform:skewX(-20deg);animation:ceSweep 2.6s cubic-bezier(.4,0,.2,1) .5s infinite;pointer-events:none}
@@ -1326,7 +1297,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 /* ②A light rays behind the icon stay inside the card: the clip box is the card itself (inset 0, same radius, overflow hidden) */
 .aq-tile{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:26px;background:linear-gradient(var(--t1),var(--t2));border:3px solid var(--t3);box-shadow:inset 0 3px 0 #fff9,0 8px 18px #0003;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both}.reduce .aq-tile{animation:none}
 #acquisition .aq-anc{position:relative;display:grid;justify-items:center;width:min(100%,350px)}#acquisition .aq-anc>.aq-card{width:100%}
-#acquisition .aq-miru{position:absolute;left:4px;top:-126px;width:160px;height:160px;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px #0005)}
+#acquisition .aq-miru{position:absolute;left:50%;margin-left:-80px;top:-126px;width:160px;height:160px;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px #0005)}
 .aq-stage{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 34%,var(--s2),var(--s1))}
 .aq-fx2{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1;-webkit-mask:linear-gradient(#000 calc(var(--ry,90px) + 34px),#0000 calc(var(--ry,90px) + 68px));mask:linear-gradient(#000 calc(var(--ry,90px) + 34px),#0000 calc(var(--ry,90px) + 68px))}#acquisition .aq-card>strong,#acquisition .aq-card>span{position:relative;text-shadow:0 0 3px var(--m-s-low,#fff),0 0 8px var(--m-s-low,#fff),0 0 14px var(--m-s-low,#fff)}.aq-fx2>i{position:absolute;left:50%;top:var(--ry,90px);background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0;will-change:transform,opacity}
 .aq-shine{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:20px;overflow:hidden;pointer-events:none}
@@ -1336,7 +1307,8 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .aq-card strong{font:900 22px/1.2 var(--font)}
 .aq-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.aq-inc{font:800 15px/1.2 var(--font);color:#34A853}
 .aq-deck{margin-top:4px;padding:8px 12px;border-radius:14px;background:var(--m-s-high,#0001);font:600 13px/1.4 var(--font);color:var(--m-on-sv)}.aq-deck.on{color:#1E8E3E;background:#34C75922}
-.aq-btns{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:10px}.aq-btns .mbtn{width:100%}
+.aq-btns{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:10px}.aq-btns .mbtn{width:100%}.aq-btns .bp-go{flex-direction:column;gap:2px;height:auto;min-height:62px;padding-block:8px}.aq-btns .bp-go>span{display:inline-flex;align-items:center;gap:6px}.aq-btns .bp-go img{width:26px;height:26px}.aq-btns .bp-go small{font:700 12.5px/1.2 var(--font);opacity:.75}#acquisition .aq-card.bp-card>strong{display:inline-block;font:400 40px/1.1 "Black Han Sans",var(--font);letter-spacing:-.01em;color:#FFC531;-webkit-text-stroke:6px #4a2400;paint-order:stroke fill;text-shadow:0 4px 0 #4a2400;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-coin{position:absolute;left:50%;top:40%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:4}.aq-no{height:38px;border:0;background:none;color:#6E6787;font:600 14px var(--font)}
 .aq-conf{position:absolute;left:50%;top:34%;width:8px;height:12px;border-radius:2px;pointer-events:none}
 .aq-pro{position:absolute;right:4px;bottom:8px}img.cardi{width:44px;height:44px;border-radius:0;background:none;object-fit:contain}.aq-cardart{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 4px 6px #0003)}.lr-it i img.card-art{object-fit:contain}.aq-cardi{transform:scale(2);margin:20px}.aq-big{font-size:46px;line-height:1}
 @keyframes aqRays{to{transform:rotate(360deg)}}@keyframes aqDrop{0%{opacity:0;transform:translateY(-150px) scale(.9)}55%{opacity:1;transform:translateY(0) scale(1.18,.8)}72%{transform:translateY(-14px) scale(.93,1.08)}86%{transform:translateY(0) scale(1.04,.97)}100%{opacity:1;transform:none}}
@@ -1412,10 +1384,6 @@ body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
 #vn .vn-box:has(~ #vn-reminder:not([hidden])){padding-bottom:170px}
 #miru .ab.pat{animation:mpat .6s ease-out}@keyframes mpat{0%{transform:none}25%{transform:translateY(4px) scaleY(.94)}55%{transform:translateY(-3px) rotate(-3deg)}100%{transform:none}}#miru .ab,#mrest img{-webkit-touch-callout:none;user-select:none}#vn .vn-tap{position:fixed;z-index:3;width:64px;height:64px;margin:-17px 0 0 -23px;pointer-events:none;background:url(img/ui/hand/tap1.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 4px #0006);transform-origin:23px 17px;animation:vntap 1.2s ease-in-out infinite,vntapf 1.2s step-end infinite}#vn .vn-tap[hidden]{display:none}#vn .vn-tap::after{content:url(img/ui/hand/tap2.webp) url(img/ui/hand/tap3.webp);position:absolute;width:0;height:0;overflow:hidden;opacity:0}@keyframes vntap{0%,100%{transform:translate(7px,9px)}34%{transform:translate(0,0) scale(.94)}60%{transform:translate(0,1px) scale(.94)}82%{transform:translate(3px,4px)}}@keyframes vntapf{0%{background-image:url(img/ui/hand/tap1.webp)}34%{background-image:url(img/ui/hand/tap2.webp)}60%{background-image:url(img/ui/hand/tap3.webp)}82%{background-image:url(img/ui/hand/tap1.webp)}}#vn .vn-tap.swp{background-image:url(img/ui/hand/swipe1.webp);animation:vnsw 1.5s ease-in-out infinite,vnswf 1.5s step-end infinite}#vn .vn-tap.swp::after{content:url(img/ui/hand/swipe2.webp) url(img/ui/hand/swipe3.webp)}@keyframes vnsw{0%{transform:translateX(0);opacity:0}10%{opacity:1}62%{transform:translateX(150px)}80%{transform:translateX(160px);opacity:1}100%{transform:translateX(160px);opacity:0}}@keyframes vnswf{0%{background-image:url(img/ui/hand/swipe1.webp)}18%{background-image:url(img/ui/hand/swipe2.webp)}62%{background-image:url(img/ui/hand/swipe3.webp)}}@media (prefers-reduced-motion:reduce){#vn .vn-tap,#vn .vn-tap.swp{animation:none;background-image:url(img/ui/hand/tap2.webp)}#vn .vn-tap.swp{background-image:url(img/ui/hand/swipe2.webp)}}
 #vn .vn-box:has(~ .vn-action:not([hidden])) .vn-nx{display:none}
-#l3 .l3-mid{top:calc(var(--st,0px) + min(340px,49dvh));bottom:calc(var(--sb,0px) + 74px + max(40px,var(--lv-art,0px)))}
-@media (max-height:760px){#l3 .l3-top{top:calc(var(--st,0px) + 34px)}#l3 .l3-nm{font-size:112px}#l3 .l3-gh{font-size:28px}#l3 .l3-bl,#l3 .l3-rg{top:calc(var(--st,0px) + 150px)}#l3 .l3-rg{width:240px;height:240px;margin:-120px 0 0 -120px}#l3 .l3-mid{top:calc(var(--st,0px) + 250px)}#l3 .l3-ls{gap:8px}#l3 .l3-it{padding:9px 12px}#l3 .l3-it>i,#l3 .l3-it>i .ico,#l3 .l3-it>i img{width:36px;height:36px}}
-#l3 .l3-al{bottom:calc(var(--sb,0px) + 62px);width:var(--lv-art,0px);height:var(--lv-art,0px);margin-left:calc(var(--lv-art,0px) / -2);object-position:center bottom;pointer-events:none}
-#l3 .l3-al[hidden]{display:none}
 #next-cta{touch-action:none}
 #progress-notice{top:auto;bottom:var(--notice-bottom,84dvh)}
 .pz-buy b,.pz-buy small{display:block;white-space:nowrap}
@@ -1453,7 +1421,7 @@ button.it .t{text-align:center}
 <button id="stage-goal" hidden></button><div id="stage-streak" hidden aria-live="polite"></div><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box mt mt-pseudo"><img class="vn-sd mt-sd" hidden alt=""><b class="vn-nm mt-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" class="mt" aria-live="polite"><img class="ab mt-sd" alt=""><div class="ax mt-surf"><b class="mt-nm"></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
 <div id="progress-notice" role="status"></div><div id="title-preview" hidden role="dialog" aria-modal="true"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
-<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><div class="ico" id="cf-ico"></div><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><div id="bestpop" role="dialog" aria-modal="true"><div class="bp"><img class="crown" src="img/ui/crown.webp" alt=""><h2 class="bp-h" id="bp-t"></h2><div class="lbl" id="bp-l"></div><div class="amt"><b id="bp-v"></b><span>P</span></div><div class="sum" id="bp-s"></div><button class="mbtn gold big shine pulse go" id="bp-ok"></button><button class="no" id="bp-no"></button></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
+<div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><div class="ico" id="cf-ico"></div><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
 <script src="img/title-bg/fx.js"></script>
 <script>
 // Android 11 WebViews (Chrome 83) reject keyframe lists whose first or last frame leaves out a property used elsewhere
@@ -4433,11 +4401,10 @@ window.onBack = () => {
   if (chal && !on('chres') && !sheetKind && !shadeEl.classList.contains('open')) { $('chud-x').click(); return true; }
   if (on('hud-detail')) { closeQuickHelp(); return true; }
   if (on('cf')) { const no = $('cf-no'); (no.style.display === 'none' ? $('cf-ok') : no).click(); return true; }
-  if (on('bestpop')) { $('bp-no').click(); return true; }
   if (on('appd')) { $('appd-x').click(); return true; }
   if (on('chres')) { $('chres-ok').click(); return true; }
   if (on('ret')) { $('ret-ok').click(); return true; }
-  if (!$('l3').hidden) { $('l3').querySelector('.l3-ok')?.click(); return true; }
+  if (!$('l3').hidden) { if (CE.root?.dataset.ready && lvDone) lvDone(); return true; }
   if (sheetEl.classList.contains('open')) { $('sheet-x').click(); return true; }
   if (shadeEl.classList.contains('open')) { shadeSettle(false); return true; }
   if (!started) return false;  // loading / title: just leave
@@ -6485,20 +6452,42 @@ async function upgradeSummaryRun(el, before, d, gain) {
     await ceWait(220); if (!CE.skip) { sfx.stamp?.(); buzz([20, 20, 40]); } ceShake(card, 8); }
   if (!before.single) miruSay('b04', 'up_all', { force: true, ms: 2800 });
 }
+// Balatro / Vampire Survivors style: the chain's total rolls up in punchy steps with a rising tick, coins spill out of
+// the trophy, then the x2 tag slams on last (transforms and text only, no filters)
+function bpTally(ov, total) {
+  const big = ov.querySelector('.aq-card>strong'), card = ov.querySelector('.aq-card'), tile = ov.querySelector('.aq-icon'), st = ov.querySelector('.aq-stamp');
+  card?.classList.add('bp-card');
+  if (!big || reduce) return;
+  st?.getAnimations().forEach(a => a.cancel()); if (st) st.style.opacity = '0';
+  const N = 12, t0 = 620, step = 70;
+  big.textContent = '+0 P';
+  for (let i = 1; i <= N; i++) setTimeout(() => { if (!big.isConnected) return; const f = i / N, e = 1 - Math.pow(1 - f, 2.2);
+    big.textContent = '+' + (i === N ? fmtL(total) : fmtL(total + Math.log10(Math.max(.001, e)))) + ' P';
+    big.animate([{ transform: `scale(${1.1 + f * .25}) rotate(${(i % 2 ? -1 : 1) * (1 + f * 3)}deg)` }, { transform: 'none' }], { duration: 120, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+    sfx.coin(f * .9); if (i === N) { buzz([20, 20, 40]); card.animate([{ translate: '0 0' }, { translate: '4px -2px' }, { translate: '-4px 2px' }, { translate: '0 0' }], { duration: 200 }); } }, t0 + i * step);
+  const tEnd = t0 + N * step;
+  setTimeout(() => { if (!tile?.isConnected) return;
+    for (let i = 0, n = fxLow ? 6 : 12; i < n; i++) { const c = document.createElement('img'); c.src = 'img/bm/currency-p.webp'; c.alt = ''; c.className = 'bp-coin'; tile.appendChild(c);
+      const dx = (Math.random() - .5) * 220, up = 60 + Math.random() * 70, dn = 120 + Math.random() * 80;
+      c.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 0 }, { transform: `translate(${dx * .6}px,-${up}px) scale(1.1) rotate(${dx}deg)`, opacity: 1, offset: .35, easing: 'cubic-bezier(.3,0,.8,.6)' },
+        { transform: `translate(${dx}px,${dn}px) scale(.9) rotate(${dx * 2}deg)`, opacity: 0 }], { duration: 760 + Math.random() * 240, delay: i * 25, fill: 'both' }).onfinish = () => c.remove(); } }, tEnd - 140);
+  if (st) setTimeout(() => { st.style.opacity = ''; st.animate([{ transform: 'scale(2.8) rotate(-18deg)', opacity: 0 }, { transform: 'scale(.9)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-in', fill: 'backwards' });
+    sfx.thud?.(.7); buzz([30, 20, 60]); card.animate([{ translate: '0 0' }, { translate: '0 6px' }, { translate: '0 -2px' }, { translate: '0 0' }], { duration: 220 }); }, tEnd + 260);
+}
 async function offerDouble(total) {
   if (chal) return;  // the challenge board is a side run: no ad offers on it
   const m = await api('bm'); const ad = m.ads.find(a => a.id === 'BestDouble');
-  if (!ad || ad.left <= 0 || m.state.level < 20 || scrimEl.classList.contains('open') || $('cf').classList.contains('on') || $('bestpop').classList.contains('on')) return;
-  // a celebration popup over a paused board: it blocks swipes and auto-clean waits while it is open
+  if (!ad || ad.left <= 0 || m.state.level < 20 || scrimEl.classList.contains('open') || $('cf').classList.contains('on') || $('acquisition').classList.contains('on')) return;
+  // the same card as every other reward popup (stage, Miru behind the top-left, gold button); it pauses the board while open
   const wasAuto = autoOn; autoOn = false;
-  $('bp-t').textContent = $t('new_best'); $('bp-l').textContent = $t('this_chain_earned'); $('bp-v').textContent = '+' + fmtL(total);
-  $('bp-s').innerHTML = `<span class="vchip">${TREND}<b>×2</b></span><span>${$t('best_offer_sum', `<b>${fmtL(total + Math.log10(2))} P</b>`)}</span>`;
-  $('bp-ok').innerHTML = m.passActive ? $t('pass_perk') + $t('claim_x2') : `<img src="img/ui/ad.webp" alt="">${$t('watch_ad_x2')}`;
-  $('bp-no').textContent = $t('no_thanks');
-  const bp = $('bestpop').querySelector('.bp'); bp.querySelector('.bp-fx')?.remove(); bp.insertAdjacentHTML('afterbegin', `<i class="bp-fx">${fxLayers('record')}</i>`);
-  const pop = $('bestpop'); pop.classList.add('on'); aqSfx('record'); buzz([10, 40, 18]); fxPlay(bp.querySelector('.bp-fx'), 'record');
-  const yes = await new Promise(res => { $('bp-ok').onclick = () => res(true); $('bp-no').onclick = () => res(false); });
-  pop.classList.remove('on'); autoOn = wasAuto;
+  const main = m.passActive ? $t('pass_perk') + $t('claim_x2') : `<img class="bp-ad" src="img/ui/ad.webp" alt="">${$t('watch_ad_x2')}`;
+  showAcquisition('<img src="img/ui/cel/trophy.webp" alt="">', `+${fmtL(total)} P`, $t('this_chain_earned'), true, { fx: 'record', miru: 'k03', head: $t('new_best'),
+    btns: `<button class="mbtn gold big bp-go" data-bp-ok><span>${main}</span><small>${$t('best_total', fmtL(total + Math.log10(2)) + ' P')}</small></button><button class="aq-no" data-bp-no>${$t('no_thanks')}</button>` });
+  const ov = $('acquisition'), st = ov.querySelector('.aq-stamp'); if (st) st.textContent = $t('best_x2_tag');
+  bpTally(ov, total);
+  const yes = await new Promise(res => { bpWait = res;
+    ov.onclick = e => { if (e.target.closest('[data-bp-ok]')) { bpWait = null; closeAcquisition(); res(true); } else if (e.target === ov || e.target.closest('[data-bp-no]')) closeAcquisition(); }; });
+  autoOn = wasAuto;
   if (!yes) { sfx.snap(); return; }
   if (!m.passActive && !(await fakeAd('BestDouble'))) return;
   const before = L(S.wallet); const o = await api('watchAd', { slot: 'BestDouble' }); economyAdd(o); if (o.ok) { noteAdGrant('BestDouble'); addWallet(Lsub(L(o.state.wallet), before)); say2($t('best_2_2'), 300, 30); sfx.unit(); } applyState(o.state);
@@ -8548,72 +8537,77 @@ function lvMini(u, early) {
   lvMiniT = setTimeout(() => { if (reduce) { el.hidden = true; return; } el.animate([{ opacity: 1 }, { transform: 'translate(-50%,-16px)', opacity: 0 }], { duration: 260 }).onfinish = () => { el.hidden = true; }; }, 2600);
 }
 let lvMiniT = 0;
-function layoutLevelArt() {
-  const el = $('l3');
-  if (el.hidden) return;
-  const list = el.querySelector('.l3-mid'), button = el.querySelector('.l3-ok'), art = el.querySelector('.l3-al');
-  el.style.setProperty('--lv-art', '0px');
-  const lastItem = list.lastElementChild;
-  const contentHeight = lastItem ? lastItem.offsetTop + lastItem.offsetHeight : 0;
-  // v5: the 200px sticker stands behind the button top by 40px, like the approved mock.
-  const space = button.getBoundingClientRect().top + 40 - 12 - list.getBoundingClientRect().top - contentHeight;
-  const size = Math.min(200, Math.floor(space));   // the list comes first: on short phones Miru shrinks, then steps aside
-  art.hidden = size < 110;
-  if (art.hidden) { el.style.setProperty('--lv-art', '0px'); const more = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 4); more(); list.onscroll = more; return; }
-  el.style.setProperty('--lv-art', size + 'px');
-  const more = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 4);
-  more(); list.onscroll = more;
-}
-window.addEventListener('resize', layoutLevelArt);
 function lvShow(guideLevel, onDone) {
-  const u = guideLevel || lvPend, el = $('l3');
+  const u = guideLevel || lvPend;
   if (!guideLevel) lvPend = null;
   if (!guideLevel && !lvBig(u)) { lvMini(u); return; }
   const miruHint = u.unlocks.length ? takeMiruMerge('level_up') : '';
   if (miruHint) miruMerged.delete('level_up');
-  const star = '<svg viewBox="0 0 24 24" fill="#FFE7B0"><path d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z"/></svg>';
-  const sp = [[70, 150, 16, .9], [312, 132, 12, .7], [92, 270, 10, .5], [300, 262, 18, .85], [44, 212, 8, .4], [338, 205, 9, .45]].map(([x, y, z, o]) => `<i class="l3-sp" style="animation-delay:${(x % 7) * .3}s;position:absolute;left:${x / 3.9}%;top:calc(var(--st,0px) + ${y}px);width:${z}px;height:${z}px;opacity:${o}">${star}</i>`).join('');
-  const conf = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283 - 1.57, r = 110 + (i * 37) % 60, x = Math.cos(a) * r, y = Math.sin(a) * r * .8;
-    return y < 75 ? `<i class="l3-cf" style="left:calc(50% + ${x.toFixed(0)}px);bottom:calc(var(--sb,0px) + ${(175 - y).toFixed(0)}px);width:${i % 3 ? 7 : 5}px;height:${i % 3 ? 12 : 5}px;background:${['#FFD34D', '#FF7AA8', '#7CE0FF', '#FFFFFF', '#9CFF8A', '#FF9A5A'][i % 6]};transform:rotate(${i * 47}deg)"></i>` : ''; }).join('');
-  const items = (guideLevel ? u.unlocks : u.unlocks.slice(0, 6)).map(x => `<div class="l3-it"><i>${lvIcon(x)}</i><div><b>${$t(x.nameKey)}</b><small>${$t(x.descKey)}</small></div><em>NEW</em></div>`).join('')
-    + (!guideLevel && u.unlocks.length > 6 ? `<div class="l3-lb" style="text-align:center">+${u.unlocks.length - 6}</div>` : '');
-  el.innerHTML = `<div class="l3-bl"></div><div class="l3-rg"></div>${sp}<div class="l3-top"><div class="l3-ey">LEVEL UP</div><div class="l3-gh">${u.from}</div><div class="l3-nm" data-n="${u.to}">${u.to}</div>
-    <div class="l3-lb">${$t('lv3_reached', u.to)}</div></div>
-    <div class="l3-mid">${u.unlocks.length ? `<div class="l3-sec"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div><div class="l3-ls">${items}</div>` : ''}${miruHint}</div>
-    <div class="l3-fan fxk" data-k="${u.unlocks.length ? 'unlock' : 'tier'}">${fxLayers(u.unlocks.length ? 'unlock' : 'tier')}</div>${conf}<img class="l3-al" src="img/ui/mascot/b02.webp" alt=""><button class="l3-ok">${$t('lv3_ok')}</button>`;
-  el.classList.toggle('still', !!reduce); el.hidden = false; layoutLevelArt(); const lf = el.querySelector('.l3-fan.fxk'); if (lf) fxPlay(lf, lf.dataset.k); vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
-  // ①A (2026-12-11): one beat at a time like the upgrade result — the old number shakes and is knocked out, the new one slams
-  // down (shake, burst), then each unlock drops in with its NEW stamp, Miru jumps in, the button comes last. A tap skips to the end.
-  if (reduce) { try { fanfare(.8, el.querySelector('.l3-top')); } catch (_) {} }
-  else {
-    const nm = el.querySelector('.l3-nm'), T = [], at = (ms, f) => T.push(setTimeout(f, ms)), A = (n, k, o) => n && n.animate(k, o);
-    const hit = (px, ms = 260) => el.animate([{ translate: '0 0' }, { translate: `${px}px ${-px / 2}px` }, { translate: `${-px}px ${px / 2}px` }, { translate: `${px / 2}px 0` }, { translate: '0 0' }], { duration: ms });
-    nm.textContent = nm.dataset.n = u.from;
-    A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
-    A(el.querySelector('.l3-ey'), [{ transform: 'translateX(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-    A(el.querySelector('.l3-gh'), [{ opacity: 0 }, { opacity: 0, offset: .99 }, { opacity: 1 }], { duration: 960, fill: 'backwards' });
-    A(nm, [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 120, delay: 150, iterations: 3 });
-    at(510, () => A(nm, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-80px) scale(.6) rotate(-12deg)', opacity: 0 }], { duration: 240, easing: 'ease-in' }));
-    at(600, () => { nm.textContent = nm.dataset.n = u.to; A(nm, [{ transform: 'translateY(-170px) scale(1.7)', opacity: 0 }, { transform: 'translateY(8px) scale(.94)', opacity: 1, offset: .72 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'ease-in' }); });
-    at(960, () => { hit(10); buzz([30, 20, 50]); sfx.thud?.(.8); try { fanfare(.8, el.querySelector('.l3-top')); } catch (_) {} });
-    const conf = [...el.querySelectorAll('.l3-cf')], items = [...el.querySelectorAll('.l3-it')], sec = el.querySelector('.l3-sec');
-    conf.forEach((c, i) => c.animate([{ transform: c.style.transform + ' translateY(60px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: c.style.transform + ' translateY(-30px)', opacity: 0 }], { duration: 1400 + i * 40, delay: 960 + i * 25, iterations: 2, fill: 'backwards' }));
-    A(el.querySelector('.l3-lb'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 1000, fill: 'backwards' });
-    A(sec, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 1200, fill: 'backwards' });
-    let t = 1250;
-    items.forEach(it => {
-      A(it, [{ transform: 'translateY(-44px)', opacity: 0 }, { transform: 'translateY(4px)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: t, easing: 'ease-in', fill: 'backwards' });
-      A(it.querySelector('em'), [{ transform: 'scale(2.6) rotate(-16deg)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: .8 }, { transform: 'none', opacity: 1 }], { duration: 220, delay: t + 230, easing: 'ease-in', fill: 'backwards' });
-      at(t + 300, () => { hit(3, 180); sfx.snap(); buzz(8); }); t += 320;
-    });
-    A(el.querySelector('.l3-al'), [{ transform: 'translateY(90px)', opacity: 0 }, { transform: 'translateY(-20px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: t + 80, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-    A(el.querySelector('.l3-ok'), [{ transform: 'translateY(30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: t + 480, fill: 'backwards' });
-    at(t + 740, () => { el.onclick = null; });
-    // first tap while it plays: jump to the end state (every animation finished, no more beats)
-    el.onclick = e => { e.stopPropagation(); e.preventDefault(); T.forEach(clearTimeout); nm.textContent = nm.dataset.n = u.to; el.getAnimations({ subtree: true }).forEach(x => { if (x.effect?.getTiming().iterations !== Infinity) try { x.finish(); } catch (_) { x.cancel(); } }); el.onclick = null; };
-    el.querySelector('.l3-ok').addEventListener('click', e => { if (el.onclick) { el.onclick(e); e.stopImmediatePropagation(); } }, { capture: true });
+  $('l3').hidden = false; vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
+  lvRun(u, guideLevel, miruHint).catch(e => { actTrace('level', 'ceremony-error', String(e && e.message || e).slice(0, 80)); lvDone && lvDone(); });
+  lvDone = () => { lvDone = null; sfx.snap(); buzz(8); ceClose(); const l3 = $('l3'); l3.hidden = true; delete l3.dataset.miruHint; vnPause(false); if (onDone) return onDone(); vnHoldUntil = performance.now() + 500; presAt = CT.ready; paceKeep(); refreshGoal(true); };
+}
+let lvDone = null;
+// level-up (2026-12-15): the factory-reset / cloud ceremony's way of telling it, over the dimmed board. The medal drops in,
+// gold stars are drawn into it three times, the old number is knocked out and the new one slams in, then the card lists
+// what opened, one row at a time, and the button comes last. Any tap before the button skips to the end state.
+async function lvRun(u, guideLevel, miruHint) {
+  const { root, lay } = ceOpen(.84), K = CE.SK.gold, vw = ceVW(), vh = ceVH(), cx = vw / 2, short = vh < 760, ms = short ? 150 : 190;
+  root.classList.add('ce-lv');
+  const ty = Math.round(Math.max(short ? 130 : 150, vh * (short ? .2 : .22)));
+  const md = ceEl(lay, 'ce-tgt ce-medal', { left: cx - ms / 2 + 'px', top: ty - ms * .42 + 'px', width: ms + 'px', height: ms * 319 / 360 + 'px' },
+    `<img src="img/ui/cel/medal.webp" alt=""><b class="ce-lvn" style="--nf:${String(u.to).length > 2 ? .29 : .38}">${u.from}</b>`);
+  md.style.setProperty('--md', ms + 'px');
+  const num = md.querySelector('.ce-lvn'), my = ty - ms * .42 + ms * 319 / 360 * .375;
+  const ey = ceEl(lay, 'ce-lvey', { top: ty - ms * .42 - (short ? 52 : 60) + 'px' }, 'LEVEL UP!');
+  ceA(md, [{ transform: 'translateY(-60vh) scale(.6)' }, { transform: 'translateY(10px) scale(1.04)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: CE.IN, fill: 'backwards' });
+  ceA(ey, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 300, easing: CE.BACK, fill: 'backwards' });
+  await ceWait(420); if (!CE.skip) { sfx.land(); buzz(14); ceShake(CE.root, 6); }
+  await ceWait(200);
+  const r1 = ceRays(lay, cx, my, ms * 1.9, K.ray);
+  for (let w = 0; w < 3; w++) {
+    if (!CE.skip) { sfx.whoosh?.(); for (let i = 0, n = fxLow ? 5 : 9; i < n; i++) {
+      const sx = cx + (Math.random() - .5) * vw * .8, sy = vh * (.72 + Math.random() * .2), pc = ceImg(lay, 'img/ui/fx/conf-star.webp', { left: sx - 10 + 'px', top: sy - 10 + 'px', width: '20px', height: '20px' });
+      ceAn(pc, [{ transform: 'translate(0,0) scale(.4)', opacity: 0, easing: CE.OUT }, { transform: `translate(${(Math.random() - .5) * 60}px,-${40 + Math.random() * 50}px) scale(1.2)`, opacity: 1, offset: .35, easing: CE.IN },
+        { transform: `translate(${cx - sx}px,${my - sy}px) scale(.3)`, opacity: .9 }], { duration: 520 + Math.random() * 160, delay: i * 22, fill: 'both' }).onfinish = () => pc.remove(); } }
+    await ceWait(560);
+    ceA(md, [{ transform: 'scale(1)' }, { transform: 'scale(1.16,.86)', offset: .25 }, { transform: 'scale(.94,1.08)', offset: .55 }, { transform: 'scale(1)' }], { duration: 380 });
+    if (!CE.skip) { sfx.coin((w + 1) / 3); buzz(8 + w * 5); ceRing(lay, cx, my, 90 + w * 30, K.ring); ceShake(num, 3 + w * 2); }
+    await ceWait(200);
   }
-  el.querySelector('.l3-ok').onclick = () => { sfx.snap(); buzz(8); el.hidden = true; el.innerHTML = ''; vnPause(false); if (onDone) return onDone(); vnHoldUntil = performance.now() + 500; presAt = CT.ready; paceKeep(); refreshGoal(true); };
+  // the old number is knocked out, the new one slams down
+  ceA(num, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-50px) rotate(-14deg) scale(.6)', opacity: 0 }], { duration: 200, easing: CE.IN, fill: 'forwards' });
+  await ceWait(200);
+  num.textContent = u.to;
+  ceA(num, [{ transform: 'scale(2.6)', opacity: 0 }, { transform: 'scale(.88)', opacity: 1, offset: .6 }, { transform: 'scale(1.06)', offset: .82 }, { transform: 'none', opacity: 1 }], { duration: 340, fill: 'forwards' });
+  await ceWait(190); ceFlash(); sfx.payoff?.(7); sfx.thud?.(.8); buzz([30, 20, 60]); await ceStop(80);
+  ceShake(CE.root, 14); ceRing(lay, cx, my, 220, K.ring); ceT(() => ceRing(lay, cx, my, 320, K.ring), 50); ceStars(lay, cx, my, 16, 150);
+  if (!CE.skip) try { fanfare(.7); } catch (_) {}
+  if (!reduce) ceAn(md, [{ translate: '0 0' }, { translate: '0 -4px' }, { translate: '0 0' }], { duration: 1800, iterations: Infinity, easing: 'ease-in-out' });
+  const reached = ceEl(lay, 'ce-lvrc', { top: ty + ms * 319 / 360 * .58 + 6 + 'px' }, $t('lv3_reached', u.to));
+  ceA(reached, [{ transform: 'translateY(-10px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: CE.BACK, fill: 'backwards' });
+  await ceWait(420);
+  // the card: what opened, then the button
+  const list = guideLevel ? u.unlocks : u.unlocks.slice(0, 6), top = ty + ms * 319 / 360 * .58 + (short ? 40 : 48);
+  const card = ceEl(lay, 'ce-card ce-lvc', { top: top + 'px', maxHeight: `calc(100% - ${top}px - var(--sb,0px) - 16px)` },
+    `${u.unlocks.length ? `<div class="ce-lvs"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div>` : ''}<div class="ce-lvl"></div>${miruHint || ''}<div class="ce-btns"></div>`);
+  ceA(card, [{ transform: 'translateY(60px) scale(.94)', opacity: 0 }, { transform: 'translateY(-4px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 460, fill: 'backwards' });
+  await ceWait(360);
+  const rows = card.querySelector('.ce-lvl');
+  for (const x of list) {
+    const r = ceEl(rows, 'ce-lvi', {}, `<i>${lvIcon(x)}</i><div><b>${$t(x.nameKey)}</b><small>${$t(x.descKey)}</small></div><em>NEW</em>`);
+    ceA(r, [{ transform: 'translateX(30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, fill: 'backwards' });
+    ceA(r.querySelector('em'), [{ transform: 'scale(2.4) rotate(-16deg)', opacity: 0 }, { transform: 'rotate(6deg)', opacity: 1 }], { duration: 240, delay: 220, easing: CE.BACK, fill: 'backwards' });
+    if (!CE.skip) { ceT(() => { sfx.snap(); buzz(6); }, 260); }
+    await ceWait(260);
+  }
+  if (!guideLevel && u.unlocks.length > 6) ceEl(rows, 'ce-lvmore', {}, '+' + (u.unlocks.length - 6));
+  await ceWait(200);
+  const b = document.createElement('button'); b.className = 'mbtn big ce-shn l3-ok'; b.style.background = K.btn; b.textContent = $t('lv3_ok');
+  b.onclick = () => lvDone && lvDone(); card.querySelector('.ce-btns').appendChild(b);
+  ceA(b, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: CE.BACK, fill: 'backwards' });
+  CE.root.dataset.ready = '1';
+  ceA(r1, [{ opacity: .8 }, { opacity: .45 }], { duration: 800, fill: 'forwards' });
 }
 // ---- Miru's normal-proportion scenes (docs/balance/miru-scene-triggers.md §1). The host has already saved the reply that
 // carried them, so a scene shown once never comes back after a restart. Queue in the order received, one id once,
@@ -8946,7 +8940,7 @@ const guideSurfaces = new MutationObserver(() => {
   if (covered) dismissGuide(false);
   else firstPointers();
 });
-for (const id of ['sheet','shade','cf','appd','ret','bestpop','chres','hud-detail','acquisition','adov','cosget','tryon','signing','l3','vn','title-preview'])
+for (const id of ['sheet','shade','cf','appd','ret','chres','hud-detail','acquisition','adov','cosget','tryon','signing','l3','vn','title-preview'])
   guideSurfaces.observe($(id), { attributes: true, attributeFilter: ['class','hidden'] });
 guideSurfaces.observe(document.body, { childList: true });
 const tileRect = i => { const cb = cv.getBoundingClientRect(), k = cb.width / W; return { left: cb.left + (tileX(i) - 30) * k, top: cb.top + (TILEY - 30) * k, width: 60 * k, height: 60 * k }; };
@@ -9222,8 +9216,10 @@ function confettiBurst(card) {
       { transform: `translate(${x * 1.15}px,${y + 160}px) rotate(${Math.random() * 900}deg)`, opacity: 0 }], { duration: 1300 + Math.random() * 500, easing: 'cubic-bezier(.15,.7,.4,1)' }).onfinish = () => c.remove();
   }
 }
+let bpWait = null;   // the new-record x2 offer waiting for its answer (closing the card any other way means no)
 function closeAcquisition() {
   miruPurchaseProduct = null;
+  if (bpWait) { const r = bpWait; bpWait = null; r(false); }
   clearTimeout(acquisitionTimer);
   $('acquisition').classList.remove('on');
 }
@@ -9366,7 +9362,7 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
   closeAcquisition();
   const overlay = $('acquisition');
   overlay.innerHTML = `<div class="aq-anc"><div class="aq-card ${major ? 'aq-major' : ''}" role="dialog">${opts.head ? `<em class="aq-h">${opts.head}</em>` : ''}<div class="aq-icon">${iconHtml}</div><strong>${title}</strong>${subtitle ? `<span>${subtitle}</span>` : ''}${opts.extra || ''}
-    <div class="aq-btns">${opts.action ? `<button class="mbtn green" data-aq-go>${opts.action}</button>` : ''}<button class="mbtn gold big" data-aq-ok>${$t('ok')}</button></div></div></div>`;
+    <div class="aq-btns">${opts.btns || `${opts.action ? `<button class="mbtn green" data-aq-go>${opts.action}</button>` : ''}<button class="mbtn gold big" data-aq-ok>${$t('ok')}</button>`}</div></div></div>`;
   overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-aq-ok]')) closeAcquisition(); };
   const go = overlay.querySelector('[data-aq-go]'); if (go) go.onclick = async () => { go.disabled = true; try { await opts.onAction(); } finally { closeAcquisition(); } };
   overlay.classList.add('on');

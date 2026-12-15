@@ -1220,6 +1220,10 @@
 "8d5f7c1428",
 "0eaa1d5ace"
 ],
+"ui:best_total": [
+"69a74dd30a",
+"210792e844"
+],
 "ui:best_value": [
 "286fef2876",
 "dc1c1823ba"
@@ -1227,6 +1231,10 @@
 "ui:best_value_monthly": [
 "584708aa18",
 "015cfcc0d8"
+],
+"ui:best_x2_tag": [
+"ecc35df82d",
+"a665a251bf"
 ],
 "ui:bg_clear": [
 "1b6e45e385",

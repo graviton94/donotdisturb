@@ -16,7 +16,7 @@ const out = process.argv[2], lang = process.argv[3] || 'ko'; require('fs').mkdir
     if (u < 0) continue;
     await p.waitForSelector('#l3:not([hidden]),#l3m:not([hidden])', { timeout: 4000 }).catch(() => {});
     if (!mini && await p.$('#l3m:not([hidden])')) { await p.waitForTimeout(500); await p.screenshot({ path: `${out}/mini-${lang}.png` }); mini = 1; }
-    if (await p.$('#l3:not([hidden])')) { await p.waitForTimeout(1300); await p.screenshot({ path: `${out}/lv${++shots}-${lang}.png` }); await p.click('#l3 .l3-ok'); await p.waitForTimeout(500); }
+    if (await p.$('#l3:not([hidden])')) { await p.waitForTimeout(4500); await p.screenshot({ path: `${out}/lv${++shots}-${lang}.png` }); await p.waitForSelector('#cer[data-ready] .l3-ok', { timeout: 8000 }).catch(() => {}); await p.click('#cer .l3-ok'); await p.waitForTimeout(500); }
   }
   if (!shots) errors.push('no level-up card');
   console.log(errors.length ? errors.join('\n') : 'no errors', shots, mini);

@@ -1803,5 +1803,7 @@
  "aq_head_mut_trial": "Mutation trial started",
  "aq_head_voucher": "Voucher assigned",
  "aq_voucher_star": "A ★ is placed with your voucher",
- "aq_voucher_mut": "A mutation is placed with your voucher"
+ "aq_voucher_mut": "A mutation is placed with your voucher",
+ "best_x2_tag": "×2 CHANCE",
+ "best_total": "{0} in all"
 }

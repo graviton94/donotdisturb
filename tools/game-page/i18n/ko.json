@@ -1803,5 +1803,7 @@
  "aq_head_mut_trial": "변이 체험 시작",
  "aq_head_voucher": "교환권 배정",
  "aq_voucher_star": "교환권으로 ★을 붙였어요",
- "aq_voucher_mut": "교환권으로 변이를 붙였어요"
+ "aq_voucher_mut": "교환권으로 변이를 붙였어요",
+ "best_x2_tag": "×2 찬스",
+ "best_total": "총 {0} 받아요"
 }

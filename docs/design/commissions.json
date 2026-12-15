@@ -1,47 +1,6 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [
-  {
-   "id": "ui-celebrate",
-   "title": "신기록·레벨업 화면 새 설계 (4종)",
-   "priority": 1,
-   "cols": 2,
-   "rows": 2,
-   "cell": [
-    512,
-    512
-   ],
-   "dest": "docs/design/ui-assets/_sheets/ui-celebrate.png",
-   "intro": "Four hero objects for the two big celebration screens (new high score, level up) of a cute phone game about clearing notifications. Same family as the game's sticker icons: thick dark ink outline #1A0E06, hard drop shadow straight down, chunky rounded volumes, glossy highlights, slightly toy-like. Shown large (200-320 px) in the middle of a dark purple screen, so they must read as rich, premium, golden. Palette: gold #FFC94A to #D08A10, cream #FFF6E0, ruby red #E8344E, royal blue #3A5BFF, white highlights.",
-   "rules": "ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, then next row). Each item is centred in its cell with at least 8% empty margin on every side; items never touch, overlap or cross cell borders. Same outline weight and lighting for all items. Fill everything outside the items with flat solid #FF00FF magenta (no transparency, no gradient, no shadow on the background). Never use magenta, pink or purple inside the items. No grid lines, no cell borders, no labels, no numbers, no letters, no text anywhere (the game writes the numbers and words itself). Grid: 2 columns × 2 rows, each cell 512×512 px (sheet 1024×1024).",
-   "items": [
-    {
-     "id": "lv_medal",
-     "note": "레벨업 · 레벨 메달 (가운데 비움, 숫자는 게임이 씀)",
-     "desc": "a big round gold level medal seen from the front: thick gold rim with small studs, a laurel wreath hugging both sides, two small feathered gold wings sticking out left and right, two short ruby ribbon tails hanging below; the centre is a large EMPTY flat cream disc (about 55% of the medal width) with nothing on it",
-     "out": 512
-    },
-    {
-     "id": "best_board",
-     "note": "신기록 · 점수 전광판 (가운데 비움)",
-     "desc": "a wide chunky scoreboard plate, landscape about 2.2:1, dark navy glossy panel with a thick gold frame studded with round warm light bulbs all around the edge, a small gold star on top centre; the inner panel is EMPTY dark navy with nothing on it",
-     "out": 512
-    },
-    {
-     "id": "best_trophy",
-     "note": "신기록 · 트로피",
-     "desc": "a shiny gold trophy cup with two big curly handles and a big five-point star on the front, standing on a two-step ruby and gold base, a few small sparkle glints on the rim",
-     "out": 512
-    },
-    {
-     "id": "cel_ribbon",
-     "note": "공통 · 리본 배너 (가운데 비움)",
-     "desc": "a wide ruby red ribbon banner seen from the front, the middle band straight and long (about 4:1) with folded tails on both ends, gold edge trim; the middle band is EMPTY with nothing on it",
-     "out": 512
-    }
-   ]
-  }
- ],
+ "pending": [],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
@@ -343,6 +302,10 @@
   },
   {
    "title": "VFX 22. 획득 팝업 · 번개 / 충전 화살표 / DNA (8종)",
+   "date": "12-15"
+  },
+  {
+   "title": "신기록·레벨업 4종 (ui-celebrate → ui/cel/: 메달·트로피 사용, 전광판·리본은 보관)",
    "date": "12-15"
   }
  ],
@@ -4212,6 +4175,46 @@
      "note": "변이 · 변이 반짝이",
      "desc": "a scatter of small glowing bubbles and four-pointed glints of mixed sizes drifting upward, loosely around an empty centre",
      "out": 320
+    }
+   ]
+  },
+  {
+   "id": "ui-celebrate",
+   "title": "신기록·레벨업 화면 새 설계 (4종)",
+   "priority": 1,
+   "cols": 2,
+   "rows": 2,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/_sheets/ui-celebrate.png",
+   "intro": "Four hero objects for the two big celebration screens (new high score, level up) of a cute phone game about clearing notifications. Same family as the game's sticker icons: thick dark ink outline #1A0E06, hard drop shadow straight down, chunky rounded volumes, glossy highlights, slightly toy-like. Shown large (200-320 px) in the middle of a dark purple screen, so they must read as rich, premium, golden. Palette: gold #FFC94A to #D08A10, cream #FFF6E0, ruby red #E8344E, royal blue #3A5BFF, white highlights.",
+   "rules": "ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, then next row). Each item is centred in its cell with at least 8% empty margin on every side; items never touch, overlap or cross cell borders. Same outline weight and lighting for all items. Fill everything outside the items with flat solid #FF00FF magenta (no transparency, no gradient, no shadow on the background). Never use magenta, pink or purple inside the items. No grid lines, no cell borders, no labels, no numbers, no letters, no text anywhere (the game writes the numbers and words itself). Grid: 2 columns × 2 rows, each cell 512×512 px (sheet 1024×1024).",
+   "items": [
+    {
+     "id": "lv_medal",
+     "note": "레벨업 · 레벨 메달 (가운데 비움, 숫자는 게임이 씀)",
+     "desc": "a big round gold level medal seen from the front: thick gold rim with small studs, a laurel wreath hugging both sides, two small feathered gold wings sticking out left and right, two short ruby ribbon tails hanging below; the centre is a large EMPTY flat cream disc (about 55% of the medal width) with nothing on it",
+     "out": 512
+    },
+    {
+     "id": "best_board",
+     "note": "신기록 · 점수 전광판 (가운데 비움)",
+     "desc": "a wide chunky scoreboard plate, landscape about 2.2:1, dark navy glossy panel with a thick gold frame studded with round warm light bulbs all around the edge, a small gold star on top centre; the inner panel is EMPTY dark navy with nothing on it",
+     "out": 512
+    },
+    {
+     "id": "best_trophy",
+     "note": "신기록 · 트로피",
+     "desc": "a shiny gold trophy cup with two big curly handles and a big five-point star on the front, standing on a two-step ruby and gold base, a few small sparkle glints on the rim",
+     "out": 512
+    },
+    {
+     "id": "cel_ribbon",
+     "note": "공통 · 리본 배너 (가운데 비움)",
+     "desc": "a wide ruby red ribbon banner seen from the front, the middle band straight and long (about 4:1) with folded tails on both ends, gold edge trim; the middle band is EMPTY with nothing on it",
+     "out": 512
     }
    ]
   }
