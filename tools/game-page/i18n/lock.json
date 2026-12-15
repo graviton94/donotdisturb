@@ -889,7 +889,7 @@
 "9a9877c80a"
 ],
 "ui:all_progress_and_currency_will": [
-"4f6dbb8df6",
+"b7df05080c",
 "aeb35bedc5"
 ],
 "ui:already_active_pass": [
@@ -905,7 +905,7 @@
 "fd6ef210c4"
 ],
 "ui:app_added_to_board": [
-"f37d6241c2",
+"efc72c0f62",
 "3ed9d5d7ef"
 ],
 "ui:app_book": [
@@ -949,7 +949,7 @@
 "bc2cc2da69"
 ],
 "ui:apps_you_buy_in_the": [
-"4be8f55908",
+"fa5ff563e1",
 "e87dcd210d"
 ],
 "ui:aq_card_off": [
@@ -1641,7 +1641,7 @@
 "f0532b377b"
 ],
 "ui:chal_not_counted": [
-"1478d4728b",
+"8386d3b152",
 "191d0e0a72"
 ],
 "ui:chal_same_board": [
@@ -1725,7 +1725,7 @@
 "b83d1bd795"
 ],
 "ui:clears_backup_files_and_the": [
-"eeaef26427",
+"1d18424aaf",
 "e23231c70a"
 ],
 "ui:close": [
@@ -2041,7 +2041,7 @@
 "721e9132f3"
 ],
 "ui:deck_min_reached": [
-"ca11eaeddb",
+"ed3066b7f8",
 "91633e2393"
 ],
 "ui:deck_needs_at_least": [
@@ -2429,7 +2429,7 @@
 "b50425dcce"
 ],
 "ui:first_help_book": [
-"285349ce4e",
+"2caf47cc3f",
 "40e4701c97"
 ],
 "ui:first_help_challenge": [
@@ -2445,11 +2445,11 @@
 "b32e7553ef"
 ],
 "ui:first_help_deck": [
-"9d7002d8b5",
+"4f1590d525",
 "9516c657a1"
 ],
 "ui:first_help_event": [
-"f563f92a16",
+"c505d1a5c3",
 "30cc444060"
 ],
 "ui:first_help_pass": [
@@ -2465,7 +2465,7 @@
 "9fcba44719"
 ],
 "ui:first_help_reset": [
-"666148e335",
+"d6ac265dc2",
 "270da8f179"
 ],
 "ui:first_help_shop": [
@@ -3441,7 +3441,7 @@
 "7ab1afb3f6"
 ],
 "ui:isn_t_responding": [
-"6f40c445ef",
+"283b9324ff",
 "048841eaa9"
 ],
 "ui:item_next_reset": [
@@ -3637,7 +3637,7 @@
 "30a6515c52"
 ],
 "ui:look_level": [
-"6609ea74c3",
+"2fe9400d4a",
 "f0ff77f648"
 ],
 "ui:look_next_upgrade": [
@@ -3665,7 +3665,7 @@
 "5fb53f6dfc"
 ],
 "ui:look_overload": [
-"c5e82ceb5a",
+"9b949c3fa3",
 "8c746c4fe2"
 ],
 "ui:look_preview_only": [
@@ -3717,7 +3717,7 @@
 "fe3e77bff4"
 ],
 "ui:low_battery_let_go_and": [
-"c976d40762",
+"a1964f44fc",
 "d311bec156"
 ],
 "ui:lucky_alert": [
@@ -4489,7 +4489,7 @@
 "cbe8c7d852"
 ],
 "ui:offline_cap_note": [
-"a6c5e5359d",
+"3e8c29fed9",
 "571973aaeb"
 ],
 "ui:offline_nothing_yet": [
@@ -4705,7 +4705,7 @@
 "7025640101"
 ],
 "ui:overload_full_detail": [
-"12767471be",
+"e834b578c4",
 "8fa531ce45"
 ],
 "ui:overload_full_now": [
@@ -4929,7 +4929,7 @@
 "6c3675be24"
 ],
 "ui:press_back_again_to_exit": [
-"d222ba13d4",
+"5eca9b54f7",
 "0645435ef8"
 ],
 "ui:price": [
@@ -5005,7 +5005,7 @@
 "47b6de2920"
 ],
 "ui:purchase_pending": [
-"30ae94bb6e",
+"9a2eb8d5bd",
 "d6b832d598"
 ],
 "ui:purchase_restored": [
@@ -5197,7 +5197,7 @@
 "6f48490c2b"
 ],
 "ui:rank_sign_in": [
-"c3089c1f5c",
+"dc26986a1f",
 "18f6658ef0"
 ],
 "ui:rank_tier_first": [
@@ -5557,7 +5557,7 @@
 "b6b4f16320"
 ],
 "ui:sign_in_to_back_up": [
-"6e1d0a55c4",
+"597b875bed",
 "5e82ae14aa"
 ],
 "ui:sign_out": [
@@ -5808,6 +5808,26 @@
 "2bfddd9f68",
 "b400776454"
 ],
+"ui:speed_r_adfree": [
+"a0311f9de4",
+"f48b1355a5"
+],
+"ui:speed_r_daily": [
+"439b1d6207",
+"a9d420f07e"
+],
+"ui:speed_r_files": [
+"2d04ef3aac",
+"1c19c0be33"
+],
+"ui:speed_r_prestige": [
+"42a4166162",
+"1cadcd76d5"
+],
+"ui:speed_r_rate": [
+"6c4d11aa39",
+"0d7fcdbf84"
+],
 "ui:speed_time_left": [
 "66abb6f765",
 "9d53b20c28"
@@ -5815,6 +5835,22 @@
 "ui:speed_upgrade_ultra": [
 "c0e33b9e32",
 "4d85db0ecd"
+],
+"ui:speed_v_daily_done": [
+"609179e2dd",
+"55f2993b68"
+],
+"ui:speed_v_daily_paid": [
+"80bdf14a06",
+"99956e3ec5"
+],
+"ui:speed_v_daily_wait": [
+"3bb39019d6",
+"22456d7e26"
+],
+"ui:speed_v_rate": [
+"0f27d6361d",
+"bcb9cc509d"
 ],
 "ui:stack_detail": [
 "5050a325eb",
@@ -6045,7 +6081,7 @@
 "ecd15f0d0b"
 ],
 "ui:this_can_t_be_undone": [
-"9e545931df",
+"b408ff6a30",
 "75aa2c2eb7"
 ],
 "ui:this_chain_earned": [

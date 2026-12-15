@@ -642,7 +642,7 @@ body.chal-free #stage-energy,body.chal-free #stage-buffs{display:none!important}
 #chres .nb{display:inline-flex;height:30px;align-items:center;padding:0 14px;border-radius:15px;font:800 14px var(--font);color:#fff;background:linear-gradient(135deg,#FF5F6D,#E0261C)}
 #chres .got{display:flex;justify-content:center;gap:6px;margin:14px 0 16px}#chres .btn{width:100%;height:52px}
 .pc{width:20px;height:20px;vertical-align:middle;margin-right:2px;flex:none}
-.achsum b .pc{width:22px;height:22px;margin-right:4px}
+.achsum .l{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}.achsum b{font-size:22px}.achsum b small{font-size:13px;color:var(--sub)}.achsum b .pc{width:22px;height:22px;margin-right:4px}
 .rwd{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 0 4px;font:500 13px/1 var(--font);color:var(--m-on-sv)}
 .rwd span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.rwd b{color:var(--m-on-surface);font-weight:800}
 .key{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;position:static!important;color:color-mix(in srgb,var(--m-on-surface) 30%,transparent);background:color-mix(in srgb,var(--m-on-surface) 8%,transparent)!important;box-shadow:none}
@@ -1364,7 +1364,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .aq-token img{width:24px;height:24px;object-fit:contain}
 .goal-highlight{outline:2px solid var(--m-primary);outline-offset:-1px}
 .first-sheet-help,.upgrade-shortfall{margin:4px 0 10px;padding:8px 10px;border-radius:12px;background:var(--g-card);color:var(--m-on-surface);font:500 12px/1.4 var(--font);border:1px solid var(--g-line)}
-.speed-benefits>img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto}.speed-benefits b{font-size:21px}
+.speed-benefits>img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto}.speed-benefits>b{font-size:21px}.sb-rows{margin:12px 0 4px;text-align:left;border-top:1px solid var(--line,rgba(127,127,127,.2))}.sb-rows>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line,rgba(127,127,127,.2));font-size:14px}.sb-rows span{opacity:.75}.speed-benefits .sb-rows b{font:800 15px/1.3 "Pretendard"!important;color:var(--ink,inherit)!important;text-align:right;letter-spacing:0}.speed-benefits .sb-rows b svg{vertical-align:middle;color:#1FA463}
 .reduce #hud-detail,.reduce #acquisition,.reduce #progress-notice{transition:none}
 .reduce .aq-card{animation:none}
 .cb19-flecks{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;border-radius:13px;pointer-events:none}
@@ -7228,7 +7228,7 @@ const ACH_DESC = { FirstReset: $t('do_your_first_factory_reset'), FirstSync: $t(
 function renderAch(b) {
   $('sheet-t').textContent = $t('achievements_titles'); $('sheet-w').textContent = '';
   const m = P.meta, on = TITLE(), got = m.achievements.filter(a => a.got).length;
-  b.innerHTML = `<div class="achsum"><div><span class="l">${$t('titles_earned')}</span><b>${got}<small> / ${m.achievements.length}</small></b></div>
+  b.innerHTML = `<div class="achsum cols"><div><span class="l">${$t('titles_earned')}</span><b>${got}<small> / ${m.achievements.length}</small></b></div>
       <div><span class="l">${$t('cosmetic_pieces')}</span><b>${PIECE}${m.pieces}</b></div></div>
     <div class="h3">${$t('equipped_title')}</div>
     <div class="ttlnow">${on ? `<span class="ttl big">${$t('title_q', on)}</span><button class="btn tonal sm" data-unequip>${$t('unequip')}</button>` : `<span class="note">${$t('earn_achievements_to_unlock_titles')}</span>`}</div>
@@ -9009,16 +9009,17 @@ function renderMySpeed(b) {
   if (!pass) { renderPass(b); return; }
   $('sheet-t').textContent = $t('already_active_pass');
   $('sheet-w').textContent = '';
-  const daily = pass.todayData != null ? $t('speed_daily_paid', pass.todayData)
-    : pass.dailyGranted ? $t('speed_daily_previous') : $t('speed_daily_wait');
-  const resetGain = P.canReset ? $t('speed_files_bonus', pass.extraFilesShort) : $t('speed_files_locked', P.state.resetLevel);
+  const daily = pass.todayData != null ? $t('speed_v_daily_paid', pass.todayData)
+    : pass.dailyGranted ? $t('speed_v_daily_done') : $t('speed_v_daily_wait');
+  const files = P.canReset ? '+' + pass.extraFilesShort : $t('speed_files_locked', P.state.resetLevel);
+  const rows = [[$t('speed_r_rate'), $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort))],
+    [$t('speed_r_prestige'), '+' + (pass.prestigePermille - 1000) / 10 + '%'], [$t('speed_r_files'), files],
+    [$t('speed_r_daily', pass.dataDaily), daily], [$t('speed_r_adfree'), ic('check', 'width:16px;height:16px')]];
   b.innerHTML = `<div class="hero speed-benefits">
     <img src="img/bm/boost-time-warp.webp" alt="">
     <b>${$t('speed_active_title', speedName(pass.id), speedMultiplier(pass))}</b>
     <p>${$t('speed_time_left', evLeft(pass.leftMs))}</p>
-    <p>${$t('speed_now_rate', P$(pass.recentRateP, pass.recentRatePShort))}</p>
-    <p>${$t('speed_prestige', (pass.prestigePermille - 1000) / 10)} · ${resetGain}</p>
-    <p>${daily}<br>${$t('speed_apply_hint', pass.dataDaily)}</p>
+    <div class="sb-rows">${rows.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
   </div>${pass.id === 'Turbo' ? `<button class="mbtn gold big" id="speed-ultra">${$t('speed_upgrade_ultra')}</button>` : ''}`;
   const up = $('speed-ultra');
   if (up) up.onclick = async () => {
@@ -9035,7 +9036,7 @@ function teachSheet(b, kind) {
   let message = '', key = 'seen-sheet-' + kind;
   if (kind === 'deck') {
     const cards = P.cards?.some(c => c.open);
-    message = $t('first_help_deck') + (cards ? ' ' + $t('first_help_event') : '');
+    message = $t('first_help_deck') + (cards ? '<br>' + $t('first_help_event') : '');
     if (cards) key += '-cards';
   } else if (kind === 'up') {
     const pro = P.apps.some(a => a.owned && a.proLevel > 0 && a.proLevel <= P.state.level);

@@ -1772,5 +1772,14 @@
  "star_up_head": "Ability up",
  "star_up_stamp": "UP!",
  "rookie_now_n": "{0} data right now",
- "rookie_daily_n": "{1} data daily for {0} days"
+ "rookie_daily_n": "{1} data daily for {0} days",
+ "speed_r_rate": "Current speed",
+ "speed_v_rate": "{0} / sec",
+ "speed_r_prestige": "Reset & sync rewards",
+ "speed_r_files": "Bonus on next reset",
+ "speed_r_daily": "Daily data {0}",
+ "speed_r_adfree": "Ad-free rewards",
+ "speed_v_daily_paid": "+{0} claimed",
+ "speed_v_daily_done": "Claimed",
+ "speed_v_daily_wait": "After 9 AM"
 }
