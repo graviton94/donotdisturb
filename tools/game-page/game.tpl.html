@@ -1325,12 +1325,13 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 #acquisition .aq-card:has(.aq-fx2) .aq-icon{width:140px;height:150px;margin-block:2px 4px}
 /* ②A light rays behind the icon stay inside the card: the clip box is the card itself (inset 0, same radius, overflow hidden) */
 .aq-tile{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:26px;background:linear-gradient(var(--t1),var(--t2));border:3px solid var(--t3);box-shadow:inset 0 3px 0 #fff9,0 8px 18px #0003;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both}.reduce .aq-tile{animation:none}
-#acquisition .aq-miru{position:absolute;width:160px;height:160px;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px #0005)}
+#acquisition .aq-anc{position:relative;display:grid;justify-items:center;width:min(100%,350px)}#acquisition .aq-anc>.aq-card{width:100%}
+#acquisition .aq-miru{position:absolute;left:4px;top:-126px;width:160px;height:160px;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px #0005)}
 .aq-stage{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 34%,var(--s2),var(--s1))}
 .aq-fx2{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1;-webkit-mask:linear-gradient(#000 calc(var(--ry,90px) + 34px),#0000 calc(var(--ry,90px) + 68px));mask:linear-gradient(#000 calc(var(--ry,90px) + 34px),#0000 calc(var(--ry,90px) + 68px))}#acquisition .aq-card>strong,#acquisition .aq-card>span{position:relative;text-shadow:0 0 3px var(--m-s-low,#fff),0 0 8px var(--m-s-low,#fff),0 0 14px var(--m-s-low,#fff)}.aq-fx2>i{position:absolute;left:50%;top:var(--ry,90px);background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0;will-change:transform,opacity}
 .aq-shine{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:20px;overflow:hidden;pointer-events:none}
 .aq-shine>i{position:absolute;top:0;bottom:0;left:-40px;width:30px;background:linear-gradient(90deg,#fff0,#fffc,#fff0);transform:skewX(-20deg)}
-.aq-stamp{position:absolute;right:-14px;top:-2px;z-index:2;font:900 15px/1 var(--font);color:#fff;padding:5px 9px;border-radius:10px;background:#FF4D6D;box-shadow:0 3px 0 #B8213F;rotate:12deg;white-space:nowrap}
+.aq-stamp{position:absolute;left:calc(50% + var(--ts,100px) / 2 - 30px);top:calc(50% - var(--ts,100px) / 2 - 12px);right:auto;z-index:2;font:900 15px/1 var(--font);color:#fff;padding:5px 9px;border-radius:10px;background:#FF4D6D;box-shadow:0 3px 0 #B8213F;rotate:12deg;white-space:nowrap}
 .aq-icon .fr{margin:0;border-radius:0;box-shadow:none!important;filter:drop-shadow(0 10px 14px #0003)}.aq-icon>img,.aq-icon>.fr{position:relative;width:84px!important;height:84px!important;border-radius:20px;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both;box-shadow:0 10px 24px #0003}
 .aq-card strong{font:900 22px/1.2 var(--font)}
 .aq-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.aq-inc{font:800 15px/1.2 var(--font);color:#34A853}
@@ -9364,8 +9365,8 @@ function aqFxPlay(l, [, , , , , , m, rest = .8]) {
 function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
   closeAcquisition();
   const overlay = $('acquisition');
-  overlay.innerHTML = `<div class="aq-card ${major ? 'aq-major' : ''}" role="dialog">${opts.head ? `<em class="aq-h">${opts.head}</em>` : ''}<div class="aq-icon">${iconHtml}</div><strong>${title}</strong>${subtitle ? `<span>${subtitle}</span>` : ''}${opts.extra || ''}
-    <div class="aq-btns">${opts.action ? `<button class="mbtn green" data-aq-go>${opts.action}</button>` : ''}<button class="mbtn gold big" data-aq-ok>${$t('ok')}</button></div></div>`;
+  overlay.innerHTML = `<div class="aq-anc"><div class="aq-card ${major ? 'aq-major' : ''}" role="dialog">${opts.head ? `<em class="aq-h">${opts.head}</em>` : ''}<div class="aq-icon">${iconHtml}</div><strong>${title}</strong>${subtitle ? `<span>${subtitle}</span>` : ''}${opts.extra || ''}
+    <div class="aq-btns">${opts.action ? `<button class="mbtn green" data-aq-go>${opts.action}</button>` : ''}<button class="mbtn gold big" data-aq-ok>${$t('ok')}</button></div></div></div>`;
   overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-aq-ok]')) closeAcquisition(); };
   const go = overlay.querySelector('[data-aq-go]'); if (go) go.onclick = async () => { go.disabled = true; try { await opts.onAction(); } finally { closeAcquisition(); } };
   overlay.classList.add('on');
@@ -9377,7 +9378,7 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
     aqIcon.insertAdjacentHTML('afterbegin', `<i class="aq-tile" style="--t1:${t1};--t2:${t2};--t3:${t3}"></i>`); card.style.setProperty('--t3', t3);
     // Miru rises from behind the card's top edge, her lower half hidden by the card (the level-up screen's art behind its button)
     if (opts.miru) { const m = document.createElement('img'); m.className = 'aq-miru'; m.src = `img/ui/mascot/${opts.miru}.webp`; m.alt = '';
-      Object.assign(m.style, { left: card.offsetLeft + card.offsetWidth / 2 - 80 + 'px', top: card.offsetTop - 160 + 36 + 'px' }); overlay.insertBefore(m, card);
+      card.parentNode.insertBefore(m, card);   // anchored to the card box in CSS (.aq-anc), so later layout changes keep her in place
       if (!reduce) m.animate([{ transform: 'translateY(90px)', opacity: 0 }, { transform: 'translateY(-14px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: 620, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }
     card.insertAdjacentHTML('afterbegin', `<i class="aq-fx2 fx-${fxk}">${AQSTAGE[fxk] ? `<b class="aq-stage" style="--s1:${AQSTAGE[fxk][0]};--s2:${AQSTAGE[fxk][1]}"></b>` : ''}${fxLayers(fxk)}</i>`);
     card.style.setProperty('--ry', (aqIcon.offsetTop + aqIcon.offsetHeight / 2) + 'px');
