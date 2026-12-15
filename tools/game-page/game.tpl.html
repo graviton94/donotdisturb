@@ -1022,7 +1022,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #dock{background:rgba(255,253,250,.84);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6px 20px rgba(20,16,40,.16);border-color:rgba(255,255,255,.7)}
 #cf.on .box{transition:transform .38s var(--ease-spring)}
 #ret.on .card{transition:transform .42s var(--ease-spring)}
-#sheet[data-kind=shop] #sheet-b .it{content-visibility:auto;contain-intrinsic-size:auto 100px}
+#sheet[data-kind=shop] #sheet-b .it{content-visibility:auto;contain-intrinsic-size:auto 100px}#sheet-b .it.lz{display:none}
 #sheet[data-kind=book] #sheet-b .book-i{content-visibility:auto;contain-intrinsic-size:auto 79px}
 /* line breaks (12-15): words never split; titles/buttons/short copy balanced, longer copy avoids orphans */
 body{word-break:keep-all;overflow-wrap:break-word}
@@ -5455,6 +5455,7 @@ function renderSheet() {
         return `<div class="it ${lock ? 'lock' : ''} ${a.tier >= 11 ? 'tc11' : a.tier >= 9 ? 'tc9' : ''}"><button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button><div class="t"><div class="l1"><b>${a.name}</b>${tierCap(a.tier)}</div><div class="caps">${caps}</div>${fxLine(a.id) ? `<div class="fxl">${fxLine(a.id)}</div>` : ''}</div>${btn}</div>`;
       }).join('');
     b.querySelectorAll('[data-tier]').forEach(x => x.addEventListener('click', () => { shopTier = +x.dataset.tier; renderSheet(); }));
+    lazyRows(b);
   } else if (sheetKind === 'up') {
     $('sheet-t').textContent = $t('upgrade');
     // rows keep the order they had when the sheet opened: re-sorting after each upgrade moved another app under a tapping finger
@@ -5722,6 +5723,18 @@ function toast(text, kind = 'info') {
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
   setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 260); }, 2600);
 }
+// long lists: the first rows paint with the sheet, the rest join a few frames later (style work for 60+ rows was the open's
+// biggest cost on slow phones). revealRows() shows everything at once for code that needs a row's real position.
+let lazyT = 0;
+function lazyRows(root, first = 12) {
+  cancelAnimationFrame(lazyT); clearTimeout(lazyT);
+  const rows = [...root.querySelectorAll(':scope > .it')].slice(first);
+  if (!rows.length) return;
+  rows.forEach(r => r.classList.add('lz'));
+  const step = () => { const next = root.querySelectorAll(':scope > .it.lz'); [...next].slice(0, 14).forEach(r => r.classList.remove('lz')); if (next.length > 14) lazyT = requestAnimationFrame(step); };
+  lazyT = setTimeout(() => { lazyT = requestAnimationFrame(step); }, 320);
+}
+function revealRows(root) { cancelAnimationFrame(lazyT); clearTimeout(lazyT); root.querySelectorAll('.it.lz').forEach(r => r.classList.remove('lz')); }
 const stagger = root => { if (!root) return; [...root.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 14))); };
 function fitStickers(root = document) {
   root.querySelectorAll('.stk .lbl').forEach(l => {
@@ -8011,6 +8024,7 @@ async function focusShopApp(id) {
     shopTier = 0;
     await openSheet('shop');
     if (!id) return;
+    revealRows($('sheet-b'));
     const button = $('sheet-b').querySelector(`[data-act="buy"][data-id="${id}"]`);
     const row = button?.closest('.it') || $('sheet-b').querySelector(`[data-info="${id}"]`)?.closest('.it');
     if (!row) return;
