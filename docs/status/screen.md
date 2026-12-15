@@ -1,5 +1,30 @@
 # 화면 세션 상태 기록 (최신이 위)
 
+## 12/15 성장판 2차 납품 · 덱과 환생 (기준 cc7d968, 1차 b2162e2 위)
+1. 브랜치·커밋: ccr-9efafd3c-bh5fdz (pilot에도 같은 커밋). 화면 SHA는 이 항목을 담은 커밋.
+2. 연결한 화면·계약 (growthEdition=1 + 필드가 있을 때만)
+   - 덱 시트 "★ 세트": 지금 발동 중(deckSynergies·activeCounterBp, 실제 적용값 그대로), nearStarSet(set_first_steps, 모자란 앱 ★현재→목표), readyStarSets 카드 → 누르면 그때 한 번 deckPreview(현재 덱) → 같은 id·tier 계획으로 이동.
+   - 계획 카드: 단계·효과(gaugeBp는 %p, burstPermille은 %로 단위만 바꿈), relay·firewall 설명 원본, 앱별 ★/목표·gate 6종, preparation(Acquire·PlayerLevel·AppRank·칸·준비), keepData 필요량·부족분, 심화(mastery depth·active·nextPeak·nextValue·앱별 최고 Lv·남은 ★), preview·sustainPreview의 기본 수입 전후·빠지는 앱·약해지는 세트 → "이 덱으로 바꾸기" 확인창 → setDeck(미리보기 apps 그대로).
+   - starCombinations: 조합 이름, counterBp와 star_counter, 비용·부족, lowerBasePower면 star_mix_tradeoff 경고, ready+apps면 같은 확인 후 setDeck. 하단 star_mix_budget.
+   - 강화 시트 "덱 범위 강화": deckUpgrades.lines(전체·권역·카테고리, 이름은 구성 앱의 권역/카테고리), +1단계·+N단계 견적 → buyDeckUpgrade(id, rank, n=count, run). 빠진 줄은 단계 유지 표시. 회차 한정 안내.
+   - ★ 시트: 변이 체험(mutationTrial 후보 → 확인 후 startMutationTrial, 상태 5종 표시), 변이 연구(researchOffers → 데이터 확인창 → researchMutation), ★5 앱의 변이 후보 줄(rankPath.mutationCategory·Partner·RankRequired·SyncsLeft)과 kind=mutation rankGoal은 따로 P만 쓰는 확인. 교환권(starVouchers targets → assignPrestigeStar, mutation targets → assignPrestigeMutation).
+   - 초기화·동기화: "★ 회수해서 다시 배정" — 기본은 아무것도 안 고름(전부 유지, 기존 호출 그대로). 고를 때만 generation·stars·mutation을 reset / syncConfirmed / syncWithUpgrade에 덧붙임. 한도(reset/syncReleaseLimit) 넘게는 못 고름. 동기화 견적·유실 복구 흐름은 그대로.
+   - 공통: 한 번에 한 요청(이중 탭 막음), 실패하면 "조건이 바뀌어 다시 불러왔어요" 후 전부 다시 읽기만. 자동 장착·구매·연구 없음.
+3. 검증 (브라우저, JVM 개발 서버 --growth-v1)
+   - 새 테스트 `node tools/game-page/growthtest2.js <out> ko|en`: set fixture — 준비 카드 표시, 계획 보기만으로 변화 없음, 확인 취소 시 변화 없음, 확인하면 미리보기 덱 그대로 장착되고 방어 발동, 초기화 회수 고르기 → 다음 세대·교환권 1장. mutation fixture — 덱 범위 강화 표시, 오래된 rank는 구매 0, 정상 1단계 구매, 노블록스 ★5 변이 후보 줄과 P 강화 버튼. ko·en 360px 통과, 가로 넘침·페이지 오류 0, 화면 문구 구멍 0.
+   - growthtest.js(1차)도 ko·en 다시 통과. 옛 판: playtest·onbtest·rendertest·paneltest·vntest 통과, ★ 시트·상점 옛 경로 유지. vntest는 평소 순서(playtest→onbtest→vntest)에서 통과, 새 서버에서 단독으로 돌리면 장면 등급 3건(merged·sd)이 실패함 — 서버 상태에 따라 달라지는 테스트로, 이번 변경 전부터 그랬는지는 확인 못 함.
+4. 스크린샷: growthtest2가 <out>/{ko,en}-1~7.png(준비 카드, 계획, 바꾼 뒤, 회수 고르기, 교환권, 덱 범위 강화, 변이 후보).
+5. 미검증·발견
+   - 변이 체험 시작·연구 확정·교환권 배정 성공 경로는 fixture에 후보/대상이 없어 화면만 확인(버튼·확인창 코드 경로는 같음). 동기화 회수도 fixture에서 syncReleaseLimit=0이라 미확인.
+   - swipe 응답 effectSources(set·combination, addedGaugeBp)의 판 위 표시는 아직 안 만듦(기존 연쇄 표시만). 다음 작업.
+   - 일일 도전 중에는 필드가 없어 모든 새 영역이 숨는 것은 코드 경로로만 확인(도전 fixture 없음). Android 미확인(SDK 없음).
+   - ko에서 성장판 백업 상점 라벨 일부가 core-ko 문구표에 없음(화면엔 한국어 원문이 그대로 나와 문제는 없음, en은 구멍 0).
+6. 주도 세션 요청
+   - 성공 경로 fixture: kind=trial(mutationTrial.status=available, 후보 1개), kind=research(researchOffers 1개 + 데이터 2000 이상), kind=voucher(starVouchers 1장 + targets 1개 이상), kind=syncRelease(syncReleaseLimit≥1). 각각 현재 상태를 교체하는 개발 전용으로.
+   - 일일 도전 진입 상태 fixture(성장판에서 도전 격리 확인용).
+   - deckUpgrades.lines에 표시용 이름 키가 없어 구성 앱의 권역/카테고리 이름을 빌려 씀. 권역·카테고리 id→이름이 core 문구표에 있으면 그걸로 바꾸겠음(필드 예: lines[].label, 문자열).
+7. 다음: 판 위 effectSources(세트·조합 충전) 표시, 환생 전후·재실행 복원 점검, 사용자 실기기 확인 대기(빌드는 요청 시).
+
 ## 12/15 성장판 1차 납품 · 구매와 보존 (기준 cc7d968)
 1. 브랜치·커밋: ccr-9efafd3c-bh5fdz (pilot 브랜치에도 같은 커밋). 기준 cc7d968, 화면 SHA는 이 항목을 담은 커밋.
 2. 연결한 화면·계약 (growthEdition=1일 때만, 필드 없으면 옛 경로 그대로)

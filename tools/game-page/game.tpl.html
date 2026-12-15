@@ -1024,6 +1024,29 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #ret.on .card{transition:transform .42s var(--ease-spring)}
 #sheet[data-kind=shop] #sheet-b .it{content-visibility:auto;contain-intrinsic-size:auto 100px}
 #sheet[data-kind=book] #sheet-b .book-i{content-visibility:auto;contain-intrinsic-size:auto 79px}
+/* growth edition 2nd: set plans, combinations, deck range upgrades, mutation, exchange rights */
+.gd-h{margin-top:14px}.gd-live{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.gp-on{font:800 11px/1 Pretendard;padding:4px 8px;border-radius:99px;background:rgba(60,170,90,.16);color:#2f7d32}
+.gd-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;padding:10px 12px;margin:6px 0;border-radius:16px;border:1.5px dashed rgba(255,170,30,.7);background:rgba(255,236,190,.35);font:inherit;color:inherit}
+.gd-card.ready{border-style:solid;border-color:#3cae5a;background:rgba(60,170,90,.08)}.gd-card b{font-size:13.5px}.gd-go{align-self:flex-end;font-size:12px;font-weight:800;color:#2f7d32}
+.gd-open{width:100%;margin:6px 0}
+.gp{padding:10px 12px;margin:6px 0;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(42,30,20,.08);content-visibility:auto;contain-intrinsic-size:auto 150px}
+.gp.on{box-shadow:0 0 0 2px #3cae5a}.gp-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.gp-h b{font-size:14px}
+.gp-v{font:800 11.5px/1 Pretendard;padding:3px 7px;border-radius:8px;background:rgba(255,190,40,.22);color:#8a5a00}
+.gp-n,.gp-p{margin-top:4px;white-space:normal!important;font-size:11.5px;line-height:1.35}
+.gp-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.gp-mem{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:52px;font-size:10.5px;line-height:1.15;text-align:center}
+.gp-mem .ic,.gp-mem img,.gp-m>.ic{width:30px;height:30px}.gp-mem.ok b{color:#2f7d32}.gp-mem.out{opacity:.55}
+.gp-ms{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(42,30,20,.14);font-size:12px}
+.gp-cmp{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px;font-weight:700}.gp-out{color:#b3402a;display:flex;align-items:center;gap:2px}.gp-out .ic,.gp-out img{width:20px;height:20px}
+.gp-warn{display:flex;gap:4px;align-items:flex-start;margin-top:6px;font-size:11.5px;color:#b3402a;font-weight:700}
+.gp-eq{width:100%;margin-top:8px}
+#sheet-b .it.dku{align-items:flex-start}.dku .gp-m .ic,.dku .gp-m img{width:22px;height:22px}
+.dku-b{display:flex;flex-direction:column;gap:6px}.dku-b .btn{display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:84px}.dku-b small{font-size:11px;opacity:.9}
+.gx-t{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gx-app{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;border:1.5px solid rgba(42,30,20,.12);background:#fff;font:700 10.5px/1.1 Pretendard;color:inherit;min-width:56px}
+.gx-app .ic,.gx-app img{width:30px;height:30px}.gx-app.on{border-color:#3cae5a;background:rgba(60,170,90,.12)}.gx-app[disabled]{opacity:.4}
+.px-rel{margin:10px 0;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(42,30,20,.08);font-size:12.5px}
 /* growth edition: star sheet rows (before → after effect, gate, pay choice) */
 #sheet-b .it.gst{flex-wrap:wrap;align-items:flex-start}
 #sheet-b .it.gst>.t{flex:1;min-width:0}
@@ -1033,7 +1056,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .gs-eff .v{flex:1;min-width:0;overflow-wrap:anywhere}
 .gs-bp{margin-top:4px;font-size:11.5px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
 .gs-gate{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;font-weight:700;color:var(--ink2,#6b5d50)}
-.gs-gate.ok{color:#2f7d32}.gs-gate.max{color:var(--gold)}
+.gs-gate.mut{color:#7a3fb0;flex-wrap:wrap}.gs-gate.ok{color:#2f7d32}.gs-gate.max{color:var(--gold)}
 .gs-pay{display:flex;gap:8px;margin-top:6px}.gs-pay>button{flex:1;min-width:0}
 .gs-rank{margin-top:6px;width:100%;white-space:normal;line-height:1.2}
 .gs-cf{text-align:left;margin:6px 0}
@@ -4534,7 +4557,7 @@ function renderDeck(b, st, apps) {
     <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}<span class="cap">${$t('set_of', P.sets)} ×${P.sets > 1 ? '1.22^' + (P.sets - 1) : '1'}</span></div>
     <div class="h3">${$t('owned_apps')} ${rest.length}</div>
     ${rest.length ? `<div class="dk-own ${selSlot ? 'pick' : ''}">${rest.map(a => deckTile(a, 'own', deckSel?.from === 'own' && deckSel.id === a.id)).join('')}</div>` : `<div class="note">${$t('apps_you_buy_in_the')}</div>`}
-    ${cardsHTML(st)}`;
+    ${growthDeckHTML()}${cardsHTML(st)}`;
   if (!localStorage.getItem('seen-deck-drag') && rest.length) { localStorage.setItem('seen-deck-drag', '1'); setTimeout(() => showNotice($t('deck_drag_once'), 1, 'deck-drag'), 400); }
   const ids = act.map(a => a.id);
   // deck power: progressing (shake + rolling) -> result (pop, flash, delta)
@@ -5338,8 +5361,8 @@ async function syncGo() {
   const syncsBefore = S?.cloudSync?.count ?? P?.prestige?.syncs ?? P?.syncs;
   let o;
   try {
-    o = u ? await api('syncWithUpgrade', { quoteId: q.quoteId, run: q.run, id: u.id, rankAfter: u.rankAfter, paidGb: q.paidGb, gbAfterSync: q.gbAfterSync, costGb: u.costGb })
-      : await api('syncConfirmed', { quoteId: q.quoteId });
+    o = u ? await api('syncWithUpgrade', { quoteId: q.quoteId, run: q.run, id: u.id, rankAfter: u.rankAfter, paidGb: q.paidGb, gbAfterSync: q.gbAfterSync, costGb: u.costGb, ...pxArgs('sync') })
+      : await api('syncConfirmed', { quoteId: q.quoteId, ...pxArgs('sync') });
   } catch (error) {
     // no answer: unlock, read where the game really is, and say so. Never resend — paying again needs a fresh confirm.
     actTrace('sync', 'api', 'error:' + String(error && error.message || error).slice(0, 60));
@@ -5435,7 +5458,7 @@ function renderSheet() {
           <div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
           <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div></div>`;
       }).join('');
-    b.insertAdjacentHTML('beforeend', assistHTML(st));
+    b.insertAdjacentHTML('beforeend', deckUpHTML() + assistHTML(st));
     b.querySelectorAll('[data-mode]').forEach(x => x.addEventListener('click', () => { upMode = x.dataset.mode; renderSheet(); }));
   } else if (sheetKind === 'deck') {
     $('sheet-t').textContent = $t('deck');
@@ -5445,11 +5468,11 @@ function renderSheet() {
     const files = st.backupFilesNowExact || st.backupFilesNow;
     const syncNeed = P.syncMinResets ?? 3, syncHave = P.resets || 0, syncLocked = syncHave < syncNeed;   // layer 2 opens only after N factory resets since the last sync (core enforces: syncMinResets)
     b.innerHTML = (sheetKind === 'reset' ? `<div class="layer l1"><span>1</span>${$t('layer_1')}</div><div class="hero">${$t('backup_files_you_ll_get')}<b>+${shortOf(files, st.backupFilesNowExactShort)}</b><span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span></div>
-      ${runSummaryHTML(st)}${keepLose('reset')}
+      ${runSummaryHTML(st)}${keepLose('reset')}${pxReleaseHTML('reset')}
       <button class="btn big skin claim" data-act="reset" ${why(P.canReset && L(files) > -Infinity, $t('why_no_files'))}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button>` : '')
       + (sheetKind === 'reset' ? `<div class="sync-wrap ${syncLocked ? 'locked' : ''}"><div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="h3">${$t('cloud_sync_second_prestige')}</div>
       <div class="hero">${$t('you_get_gb')}<b>+${shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b><span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div>
-      ${syncQ ? syncPlanHTML() : `${keepLose('sync')}
+      ${pxReleaseHTML('sync')}${syncQ ? syncPlanHTML() : `${keepLose('sync')}
       <button class="btn big" data-act="sync" ${why(!syncLocked && P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity, syncLocked ? $t('why_need_resets', syncNeed - syncHave) : !P.canSync ? $t('why_need_lv', P.syncLevel) : $t('why_no_gb'))}>${$t('cloud_sync_2')}</button>`}
       ${syncLocked ? `<div class="sync-cover">${ic('lock', 'width:34px;height:34px')}<b>${$t('sync_locked', syncNeed)}</b><div class="sync-pips">${Array.from({ length: syncNeed }, (_, i) => `<i class="${i < syncHave ? 'on' : ''}"></i>`).join('')}</div><span>${$t('sync_locked_now', Math.min(syncHave, syncNeed), syncNeed)}</span></div>` : ''}</div>
       <div class="h3" data-cloud>${$t('cloud_shop_gb_owned', shortOf(P.prestige?.gb || P.gb, P.prestige?.gbShort))}</div>`
@@ -5817,12 +5840,127 @@ function renderPass(b) {
 }
 // growth edition (growthEdition=1): the core's starDisplay / rankPath / starOffer, copy from the growth dictionary ($g, starLine)
 const GROW = () => P?.state?.growthEdition === 1;
+
+// ---- growth edition 2nd delivery: sets (near/ready/plans/combinations/mastery), deck range upgrades, mutation, prestige reassignment ----
+// Everything shown comes from the core's fields as they are; nothing is equipped, bought or researched without the player's tap and confirm.
+const SET_NAME = { cascade: () => $t('set_name_cascade'), ignition: () => $t('set_name_ignition'), firewall: () => $t('set_name_firewall'), relay: () => $g('star_relay') };
+const setName = id => (SET_NAME[id] || (() => id))();
+const setVal = (unit, v) => unit === 'gaugeBp' ? $t('set_unit_gauge', (v / 100).toLocaleString(I18N.lang)) : unit === 'burstPermille' ? $t('set_unit_burst', (v / 10).toLocaleString(I18N.lang)) : String(v);
+const GATE_T = { Acquire: m => $t('gate_acquire'), PlayerLevel: m => $t('gate_player_level', m.nextRank ?? ''), AppRank: m => $t('gate_app_rank', m.nextRank ?? ''), Ready: m => $t('gate_ready'), Equip: m => $t('gate_equip'), Complete: m => $t('gate_complete') };
+const SET_NOTE = { 'relay:1': 'star_relay_pair', 'relay:2': 'star_relay_trio', 'firewall:1': 'star_firewall_pair' };
+let gPlans = null, gPlansKey = '', gBusy = false;
+const pxSel = { reset: new Set(), sync: new Set() }, pxMut = { reset: false, sync: false };
+const deckKey = () => (S?.deckApps || []).map(d => d.id).join(',');
+async function loadPlans() {   // once per tap: the current deck, as it is (never per swipe or frame)
+  const key = deckKey(); gPlansKey = key;
+  try { const r = await api('deckPreview', { apps: key }); if (gPlansKey === key && r && r.ok !== false) gPlans = r; } catch (_) { gPlans = null; }
+}
+async function gCall(method, args) {   // one request at a time; a refusal reads everything again, nothing is resent
+  if (gBusy) return null; gBusy = true;
+  try {
+    const o = await api(method, args); actTrace(method, 'api', o.ok ? 'ok' : 'refused:' + (o.reason || '-'));
+    gPlans = null;
+    if (!o.ok) { toast($t('g_refreshed'), 'err'); await loadPanel().catch(() => {}); if (o.state) applyState(o.state); if (sheetKind) renderSheet(); return o; }
+    await afterAct(o, null, method); return o;
+  } catch (_) { toast($t('not_right_now'), 'err'); await loadPanel().catch(() => {}); if (sheetKind) renderSheet(); return null; }
+  finally { gBusy = false; }
+}
+function planHTML(pl) {
+  const on = pl.activeTier >= pl.tier, prep = pl.preparation || {}, m = pl.mastery, note = SET_NOTE[pl.id + ':' + pl.tier];
+  const prepT = prep.blocked === 'Acquire' ? $t('prep_acquire') : prep.blocked === 'PlayerLevel' ? $t('prep_level') : prep.blocked === 'AppRank' ? $t('prep_rank', shortOf(prep.costP, prep.costPShort))
+    : !prep.slotsOk ? $t('prep_slots') : prep.funded ? $t('prep_funded') : '';
+  const budget = pl.keepData && (pl.keepData.tickets || pl.keepData.data) ? $g('data_voucher_1_worth_data', fmt(pl.keepData.data), pl.keepData.tickets) : '';
+  const pv = pl.preview, sp = pl.sustainPreview;
+  const cmp = x => x ? `<div class="gp-cmp"><span>${$t('set_power', P.deckPowerShort || '', x.powerShort)}</span>${x.removed?.length ? `<span class="gp-out">${$t('set_removed')} ${x.removed.map(a => ico(a)).join('')}</span>` : ''}${x.lost?.length ? `<span class="gp-out">${$t('set_lost')} ${x.lost.map(setName).join(', ')}</span>` : ''}</div>` : '';
+  return `<div class="gp ${on ? 'on' : ''}" data-plan="${pl.id}:${pl.tier}"><div class="gp-h"><b>${$t('set_tier', setName(pl.id), pl.tier)}</b><span class="gp-v">${setVal(pl.unit, pl.value)}</span>${on ? `<span class="gp-on">${$t('set_active')}</span>` : ''}</div>
+    ${note ? `<div class="note gp-n">${$g(note)}</div>` : ''}
+    <div class="gp-m">${(pl.members || []).map(x => `<span class="gp-mem ${x.gate === 'Complete' ? 'ok' : ''}">${ico(x.app)}<b>★${x.stars}/${x.target}</b><small>${(GATE_T[x.gate] || (() => ''))(x)}</small></span>`).join('')}</div>
+    ${prepT || budget ? `<div class="note gp-p">${[prepT, budget, pl.shortfall ? $g('star_missing_data', fmt(pl.shortfall)) : ''].filter(Boolean).join(' · ')}</div>` : ''}
+    ${m ? `<div class="gp-ms"><b>${$g('set_mastery', m.nextPeak)}</b> · ${$t('mastery_depth', m.depth)}${m.active ? ` · ${$t('set_active')}` : ''}${m.nextValue != null ? ` · ${setVal(pl.unit, m.nextValue)}` : ''}
+      <div class="gp-m">${m.members.map(x => `<span class="gp-mem">${ico(x.app)}<small>${$t('mastery_member', x.peak, x.starsLeft)}</small></span>`).join('')}</div><div class="note">${$g('set_mastery_equip')} ${$g('set_mastery_peak')}</div></div>` : ''}
+    ${pv && !on ? cmp(pv) + `<button class="btn skin green gp-eq" data-gequip="${pv.apps.join(',')}" data-gset="${pl.id}:${pl.tier}">${$t('set_equip')}</button>` : ''}
+    ${sp && !on ? cmp(sp) + `<button class="btn skin gp-eq" data-gequip="${sp.apps.join(',')}" data-gset="${pl.id}:${pl.tier}">${$t('set_equip_sustain')}</button>` : ''}</div>`;
+}
+function comboHTML(c) {
+  return `<div class="gp combo ${c.ready ? 'on' : ''}"><div class="gp-h"><b>${c.ids.map(setName).join(' + ')}</b>${c.ready ? `<span class="gp-on">${$t('gate_ready')}</span>` : ''}${c.counterBp ? `<span class="gp-v">${setVal('gaugeBp', c.counterBp)}</span>` : ''}</div>
+    ${c.counterBp ? `<div class="note gp-n">${$g('star_counter')}</div>` : ''}
+    <div class="note gp-p">${[c.blocked ? (c.blocked === 'Acquire' ? $t('prep_acquire') : c.blocked === 'PlayerLevel' ? $t('prep_level') : $t('prep_rank', shortOf(c.costP, c.costPShort))) : '', (c.tickets || c.data) ? $g('data_voucher_1_worth_data', fmt(c.data), c.tickets) : '', c.shortfall ? $g('star_missing_data', fmt(c.shortfall)) : '', c.funded ? $t('prep_funded') : ''].filter(Boolean).join(' · ')}</div>
+    ${c.powerShort ? `<div class="gp-cmp"><span>${$t('set_power', c.beforePowerShort || P.deckPowerShort || '', c.powerShort)}</span></div>` : ''}
+    ${c.lowerBasePower ? `<div class="gp-warn">${ic('alert', 'width:14px;height:14px')}${$g('star_mix_tradeoff')}</div>` : ''}
+    ${c.apps && c.ready ? `<button class="btn skin green gp-eq" data-gequip="${c.apps.join(',')}" data-gset="${c.ids.join('+')}">${$t('set_equip')}</button>` : ''}</div>`;
+}
+function growthDeckHTML() {
+  if (!GROW() || !S?.starPlansAvailable) return '';
+  const near = S.nearStarSet, ready = S.readyStarSets || [], live = S.deckSynergies || P.deckSynergies || [];
+  let h = `<div class="h3 gd-h">${$t('set_title')}</div>`;
+  if (live.length) h += `<div class="gd-live">${live.map(x => `<span class="gp-on">${$t('set_tier', setName(x.id), x.tier)} · ${setVal(x.unit, x.value)}</span>`).join('')}${S.activeCounterBp ? `<span class="gp-on">${$g('star_mix')} · ${setVal('gaugeBp', S.activeCounterBp)}</span>` : ''}</div>`;
+  if (near) h += `<button class="gd-card" data-gplans><b>${$g('set_first_steps', near.stepsLeft)}</b><span>${$t('set_tier', setName(near.id), near.tier)}</span><span class="gp-m">${near.missing.map(x => `<span class="gp-mem">${ico(x.app)}<b>★${x.current}→${x.target}</b></span>`).join('')}</span></button>`;
+  ready.forEach(r => { h += `<button class="gd-card ready" data-gplans data-gfocus="${r.id}:${r.tier}"><b>${$t('set_ready', $t('set_tier', setName(r.id), r.tier))}</b><span class="gp-m">${r.toEquip.map(a => `<span class="gp-mem">${ico(a)}</span>`).join('')}</span><span class="gd-go">${$t('set_compare')} ›</span></button>`; });
+  if (!gPlans || gPlansKey !== deckKey()) return h + `<button class="btn gd-open" data-gplans>${$t('set_plans_open')}</button>`;
+  const plans = (gPlans.starPlans || []).slice().sort((a, b) => (b.activeTier >= b.tier) - (a.activeTier >= a.tier) || !!b.preview - !!a.preview);
+  return h + plans.map(planHTML).join('') + ((gPlans.starCombinations || []).length ? `<div class="h3">${$g('star_mix')}</div>` + gPlans.starCombinations.map(comboHTML).join('') + `<div class="note">${$g('star_mix_budget')}</div>` : '');
+}
+// deck range upgrades (snapshot.deckUpgrades): one step or up to the next 10, P only, resets with the run
+function deckUpHTML() {
+  const du = GROW() ? S?.deckUpgrades : null; if (!du || !du.lines?.length) return '';
+  const lineName = l => l.id === 'all' ? $t('dku_all') : (P.apps.find(a => a.id === l.members?.[0]) || {})[l.id.startsWith('region:') ? 'region' : 'cat'] || l.id;
+  const btn = (l, q, label) => q ? `<button class="btn skin gold" data-gdku="${l.id}" data-rank="${l.rank}" data-n="${q.count}" ${why(q.affordable, $t('why_need_p_any'))}>${label}<small>${P$h(q.costP, q.costPShort)}</small></button>` : '';
+  return `<div class="h3">${$t('dku_title')}</div>` + du.lines.map(l => `<div class="it dku ${l.active ? '' : 'lock'}"><div class="t"><b>${lineName(l)}</b> <span class="lvb">${$t('dku_rank', l.rank)}</span>
+    <div class="gp-m">${(l.members || []).slice(0, 8).map(a => ico(a)).join('')}</div>
+    <div class="note">${!l.active ? $t('dku_off') : l.next ? $t('dku_gain', l.next.gainPerMinShort, (l.next.gainBasisPoints / 100).toLocaleString(I18N.lang)) : $t('locked', '')}</div></div>
+    <div class="dku-b">${l.active ? btn(l, l.next, $t('dku_next')) + (l.step && l.step.count > 1 ? btn(l, l.step, $t('dku_step', l.step.count)) : '') : ''}</div></div>`).join('') + `<div class="note">${$t('dku_note')}</div>`;
+}
+// mutation (snapshot.mutationTrial + prestigeExchange research) and the star / mutation exchange rights, shown on the star sheet
+function mutationHTML() {
+  if (!GROW()) return '';
+  const mt = S?.mutationTrial, px = S?.prestigeExchange; let h = '';
+  if (mt) {
+    h += `<div class="h3">${$t('mut_title')}</div>`;
+    if (mt.status === 'available' && mt.offers?.length) h += `<div class="note">${$t('mut_pick', mt.limit)}</div>` + mt.offers.map(o => `<div class="it gm">${ico(o.app)}<div class="t"><b>${appName(o.app)}</b><div class="note">${(o.categorySynergyChanges || []).map(c => $t('mut_change', appName(c.app), c.beforePct, c.afterPct)).join('<br>')}</div></div><button class="btn skin green" data-gmut="${o.app}">${$t('mut_start')}</button></div>`).join('');
+    else h += `<div class="it gm"><div class="t"><b>${mt.app ? appName(mt.app) : ''}</b><div class="note">${{ active: $t('mut_active', mt.remaining), paused: $t('mut_paused', mt.remaining), completed: $t('mut_done'), expired: $t('mut_expired', mt.remaining) }[mt.status] || ''}</div></div></div>`;
+  }
+  if (px) {
+    if (px.researchOffers?.length) h += `<div class="h3">${$t('mut_research_title')}</div>` + px.researchOffers.map(a => `<div class="it gm">${ico(a)}<div class="t"><b>${appName(a)}</b><div class="note">${$t('mut_research_note')}</div></div><button class="dbtn skin green" data-gres="${a}" ${why((P.bm?.data || 0) >= px.researchCostData, $g('star_missing_data', fmt(Math.max(0, px.researchCostData - (P.bm?.data || 0)))))}>${DIMG}${fmt(px.researchCostData)}</button></div>`).join('');
+    if (px.starVouchers?.length || px.mutation) h += `<div class="h3">${$t('px_title')}</div>`;
+    (px.starVouchers || []).forEach(v => { h += `<div class="it gx"><img src="img/bm/badge-star-on.webp" alt=""><div class="t"><b>${$t('px_star_voucher', v.stars, v.tier)}</b><div class="gx-t">${v.targets.length ? v.targets.map(a => `<button class="gx-app" data-gpxs="${v.id}" data-app="${a}">${ico(a)}<small>${appName(a)}</small></button>`).join('') : `<span class="note">${$t('px_no_target')}</span>`}</div></div></div>`; });
+    if (px.mutation) h += `<div class="it gx"><div class="t"><b>${px.mutation.app ? $t('px_mut_on', appName(px.mutation.app)) : $t('px_mut_kept')}</b>${px.mutation.app ? `<div class="note">${px.mutation.active ? $t('set_active') : $t('px_mut_idle')}</div>` : `<div class="gx-t">${(px.mutation.targets || []).map(a => `<button class="gx-app" data-gpxm="${px.mutation.grade}" data-app="${a}">${ico(a)}<small>${appName(a)}</small></button>`).join('') || `<span class="note">${$t('px_no_target')}</span>`}</div>`}</div></div>`;
+  }
+  return h;
+}
+// reset / sync: keep everything (default) or release chosen stars (and the mutation) into rights for the next run
+function pxReleaseHTML(kind) {
+  const px = GROW() ? S?.prestigeExchange : null, lim = px ? (kind === 'reset' ? px.resetReleaseLimit : px.syncReleaseLimit) : 0;
+  if (!px || !lim || !(px.assignedStars?.length || px.mutation?.app)) return '';
+  const sel = pxSel[kind], n = sel.size + (pxMut[kind] ? 1 : 0);
+  return `<div class="px-rel"><b>${$t('px_release_title')}</b><div class="note">${$t('px_release_hint', lim)}</div><div class="gx-t">`
+    + px.assignedStars.map(x => `<button class="gx-app ${sel.has(x.app) ? 'on' : ''}" data-gpxr="${kind}" data-app="${x.app}" ${!sel.has(x.app) && n >= lim ? 'disabled' : ''}>${ico(x.app)}<small>★${x.stars}</small></button>`).join('')
+    + (px.mutation?.app ? `<button class="gx-app ${pxMut[kind] ? 'on' : ''}" data-gpxr="${kind}" data-mut="1" ${!pxMut[kind] && n >= lim ? 'disabled' : ''}>${ico(px.mutation.app)}<small>${$t('px_mut_short')}</small></button>` : '')
+    + `</div><div class="note">${n ? $t('px_release_n', n) : $t('px_keep')}</div></div>`;
+}
+const pxArgs = kind => { const px = S?.prestigeExchange; if (!GROW() || !px || (!pxSel[kind].size && !pxMut[kind])) return {};
+  return { generation: String(px.generation), stars: [...pxSel[kind]].join(','), ...(pxMut[kind] ? { mutation: '1' } : {}) }; };
+$('sheet-b').addEventListener('click', async e => {
+  const t = e.target.closest('[data-gplans],[data-gequip],[data-gdku],[data-gmut],[data-gres],[data-gpxs],[data-gpxm],[data-gpxr]'); if (!t || t.disabled || !GROW()) return;
+  e.stopPropagation(); buzz(6);
+  if (t.dataset.gpxr != null) { const k = t.dataset.gpxr; if (t.dataset.mut) pxMut[k] = !pxMut[k]; else pxSel[k].has(t.dataset.app) ? pxSel[k].delete(t.dataset.app) : pxSel[k].add(t.dataset.app); renderSheet(); return; }
+  if (t.dataset.gplans != null) { if (gBusy) return; gBusy = true; try { await loadPlans(); } finally { gBusy = false; } renderSheet(); const f = t.dataset.gfocus && $('sheet-b').querySelector(`[data-plan="${t.dataset.gfocus}"]`); if (f) f.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
+  if (t.dataset.gequip) {
+    const next = t.dataset.gequip.split(','), cur = deckKey().split(','), out = cur.filter(a => !next.includes(a)), inn = next.filter(a => !cur.includes(a));
+    if (!(await choose($t('set_equip_q'), `<div class="gp-m">${out.map(a => `<span class="gp-mem out">${ico(a)}<small>${appName(a)}</small></span>`).join('')}<b>→</b>${inn.map(a => `<span class="gp-mem">${ico(a)}<small>${appName(a)}</small></span>`).join('')}</div>`, $t('set_equip'), $t('cancel')))) return;
+    const o = await gCall('setDeck', { apps: next.join(',') }); if (o?.ok) track('set_equip', { id: t.dataset.gset }); return;
+  }
+  if (t.dataset.gdku) { await gCall('buyDeckUpgrade', { id: t.dataset.gdku, rank: t.dataset.rank, n: t.dataset.n, run: S?.deckUpgrades?.run || '' }); return; }
+  if (t.dataset.gmut) { if (await choose($t('mut_start_q', appName(t.dataset.gmut)), $t('mut_pick', S?.mutationTrial?.limit ?? ''), $t('mut_start'), $t('cancel'))) await gCall('startMutationTrial', { app: t.dataset.gmut }); return; }
+  if (t.dataset.gres) { const px = S.prestigeExchange; if (await confirmPay($t('mut_research_title'), appName(t.dataset.gres), `${DIMG.replace('<img', '<img style="width:22px;vertical-align:-4px"')} ${fmt(px.researchCostData)}` + $t('use_2'))) await gCall('researchMutation', { app: t.dataset.gres }); return; }
+  if (t.dataset.gpxs) { if (await choose($t('px_assign_q', appName(t.dataset.app)), '', $t('px_assign'), $t('cancel'))) await gCall('assignPrestigeStar', { generation: String(S.prestigeExchange.generation), id: t.dataset.gpxs, app: t.dataset.app }); return; }
+  if (t.dataset.gpxm) { if (await choose($t('px_assign_q', appName(t.dataset.app)), '', $t('px_assign'), $t('cancel'))) await gCall('assignPrestigeMutation', { generation: String(S.prestigeExchange.generation), grade: t.dataset.gpxm, app: t.dataset.app }); return; }
+}, true);
 const VIMG = '<img class="pi" src="img/bm/badge-star-on.webp" alt="">';
 const starsRow = n => `<span class="stars">${Array.from({ length: 5 }, (_, i) => `<img src="img/bm/badge-star-${i < n ? 'on' : 'off'}.webp" alt="">`).join('')}</span>`;
 const starStep = (app, step, key) => step ? `<div class="gs-eff ${key === 'star_after' ? 'nx' : ''}"><span class="k">${$g(key, step.stars)}</span><span class="v">${starLine(app, step)}</span></div>` : '';
 function starGateHTML(a) {
   const r = a.rankPath, d = a.starDisplay;
-  if (!d || !d.next || !r) return `<div class="gs-gate max">${ic('crown', 'width:16px;height:16px')}${$g('star_limit')}</div>`;
+  if (!d || !d.next || !r) return `<div class="gs-gate max">${ic('crown', 'width:16px;height:16px')}${$g('star_limit')}</div>` + (r?.mutationCategory ? mutCandHTML(a) : '');
   if (r.gate === 'acquire') return `<div class="gs-gate">${ic('lock', 'width:14px;height:14px')}${$g('star_acquire')}</div>`;
   if (r.gate === 'player_level') return `<div class="gs-gate">${ic('lock', 'width:14px;height:14px')}${$g('star_player_level', r.rankRequired, r.cap)}</div>`;
   if (r.gate === 'app_rank') {
@@ -5836,10 +5974,19 @@ function starGateHTML(a) {
     + (dq ? `<button class="dbtn skin green" data-act="premium" data-id="${a.id}" data-voucher="0" data-target="${o.targetStar}" data-quote="${dq.quoteId}" ${why(dq.canPay, $g('star_missing_data', Math.max(0, dq.cost - m.data)))}>${DIMG}${fmt(dq.cost)}</button>` : '')
     + (vq ? `<button class="btn skin gold" data-act="premium" data-id="${a.id}" data-voucher="1" data-target="${o.targetStar}" data-quote="${vq.quoteId}" ${why(vq.canPay, $g('star_missing_tickets', Math.max(0, vq.cost - (m.vouchers || 0))))}>${VIMG}${vq.cost}</button>` : '') + '</div>';
 }
+// a star-5 app that can become a mutation candidate: category, partner in the deck, level and syncs still needed (rankPath only;
+// whether it can be researched is decided by prestigeExchange.researchOffers, not here)
+const MUT_CAT = { Media: () => $t('mut_cat_media'), Daily: () => $t('mut_cat_daily') };
+function mutCandHTML(a) {
+  const r = a.rankPath, g = r.rankGoal?.kind === 'mutation' ? r.rankGoal : null;
+  const bits = [$t('mut_cand', (MUT_CAT[r.mutationCategory] || (() => r.mutationCategory))()), r.mutationPartner ? $t('mut_partner_yes') : $t('mut_partner_no'),
+    r.mutationRankRequired ? (r.mutationRankMet ? $t('gate_complete') + ' Lv.' + r.mutationRankRequired : $t('gate_app_rank', r.mutationRankRequired)) : '', r.mutationSyncsLeft ? $t('mut_syncs_left', r.mutationSyncsLeft) : ''];
+  return `<div class="gs-gate mut">${bits.filter(Boolean).join(' · ')}</div>` + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>${$g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort))}</button>` : '');
+}
 function renderPremiumG(b) {
   const m = P.bm; $('sheet-t').textContent = $g('premium_version'); $('sheet-w').innerHTML = walletCaps('data', P.state);
   b.innerHTML = `<div class="it gs-v"><img src="img/bm/badge-star-on.webp" alt=""><div class="t"><b>${$g('voucher_2', m.vouchers || 0)}</b><div class="m">${$g('any_app_to_2_for')}</div></div></div>`
-    + m.premium.map(a => {
+    + mutationHTML() + m.premium.map(a => {
       const d = a.starDisplay || {}, bp = d.breakpoint;
       return `<div class="it gst ${a.rankPath?.gate === 'acquire' ? 'lock' : ''}" data-star-app="${a.id}">${ico(a.id)}<div class="t"><b>${a.name}</b> ${starsRow(a.stars)}
         ${starStep(a.id, d.current, 'star_before')}${starStep(a.id, d.next, 'star_after')}
@@ -5944,7 +6091,7 @@ function payPrompt(x) {
   if (act === 'buyPass') return [{ month: $t('monthly_pass'), Turbo: $t('turbo_pass'), Ultra: $t('ultra_pass') }[x.dataset.kind], $t('30_days_auto_renews_cancel_2'), priceOf(passId(x.dataset.kind), { month: 5500, Turbo: 33000, Ultra: 99000 }[x.dataset.kind]) + $t('30_days')];
   if (act === 'buyItem' && GROW()) { const it = m.items.find(q => q.id === x.dataset.item), o = it?.itemOffer; return !o || o.payment === 'ticket' ? null : [it.label.split(' (')[0], itemGainText(it), D(o.costData) + $t('use_2')]; }
   if (act === 'buyItem') { const it = m.items.find(q => q.id === x.dataset.item); return it.tickets ? null : [it.label, $t('left_today', it.left), D(it.price) + $t('use_2')]; }
-  if (act === 'rankForStar') { const a = m.premium.find(q => q.id === x.dataset.id), g = a.rankPath.rankGoal; return [a.name, $g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort)) + '<br><small>' + $g('star_rank_only') + '</small>', P$h(g.costP, g.costPShort) + $t('use_2')]; }
+  if (act === 'rankForStar') { const a = m.premium.find(q => q.id === x.dataset.id), g = a.rankPath.rankGoal; return [a.name, $g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort)) + '<br><small>' + (g.kind === 'mutation' ? $t('mut_rank_only') : $g('star_rank_only')) + '</small>', P$h(g.costP, g.costPShort) + $t('use_2')]; }
   if (act === 'premium' && GROW()) { const a = m.premium.find(q => q.id === x.dataset.id), v = x.dataset.voucher === '1', q = a.starOffer[v ? 'vouchers' : 'data'], d = a.starDisplay;
     return [$g('premium_2', a.name, a.starOffer.targetStar), `<div class="gs-cf">${starStep(a.id, d.current, 'star_before')}${starStep(a.id, d.next, 'star_after')}</div>`, (v ? VIMG.replace('class="pi"', 'style="width:22px;vertical-align:-4px"') + ' ' + q.cost : D(q.cost)) + $t('use_2')]; }
   if (act === 'premium' && x.dataset.voucher !== '1') { const a = m.premium.find(q => q.id === x.dataset.id); return [$t('premium_2', a.name, a.stars + 1), $t('value_to', a.permille * 2 / 1000), D(a.price) + $t('use_2')]; }
@@ -6094,6 +6241,7 @@ async function submitSheetAction(x) {
   if (act === 'syncGo') return syncGo();
   if (act === 'watchAd' && !P.bm.passActive) { if (!(await fakeAd(x.dataset.slot))) return; }
   const args = act === 'claimGrowthMission' ? { period: x.dataset.id } : act === 'claimAchievementRank' ? { id: x.dataset.id } : act === 'buyCloud' ? { item: x.dataset.item } : act === 'buyData' ? { pack: x.dataset.pack } : act === 'buyItem' ? (GROW() && x.dataset.quote ? { item: x.dataset.item, quoteId: x.dataset.quote } : { item: x.dataset.item }) : act === 'rankForStar' ? { app: x.dataset.id, quoteId: x.dataset.quote } : act === 'premium' && GROW() ? { app: x.dataset.id, voucher: x.dataset.voucher === '1' ? '1' : '0', targetStar: x.dataset.target, quoteId: x.dataset.quote } : act === 'watchAd' ? { slot: x.dataset.slot } : act === 'buyPass' ? { kind: x.dataset.kind } : act === 'premium' ? { app: x.dataset.id, voucher: x.dataset.voucher || '0' } : act === 'buy' ? { app: x.dataset.id, equip: '1' } : act === 'upgradeN' ? { app: x.dataset.id, n: x.dataset.n } : act === 'buyBackup' ? { item: x.dataset.item } : act === 'buyPro' ? { app: x.dataset.id } : act === 'buyEvent' ? { card: x.dataset.item } : act === 'buyAssist' ? { item: x.dataset.item } : act === 'claimBook' ? { at: x.dataset.at } : act === 'buyCosmetic' || act === 'equipCosmetic' ? { id: x.dataset.id } : {};
+  if (act === 'reset') Object.assign(args, pxArgs('reset'));
   const firstApp = act === 'buy' && P.book && !P.book.collectedIds.includes(args.app), appTier = act === 'buy' ? (P.apps.find(a => a.id === args.app) || {}).tier : 0;
   const upBefore = act === 'upgradeN' && P ? { lv: Object.fromEntries(P.apps.filter(a => a.owned).map(a => [a.id, a.level])), pw: P.deckPower, pws: P.deckPowerShort } : null;
   const o = await api(act, args); actTrace(act, 'api', o.ok ? 'ok' : 'refused:' + (o.reason || '-'));
@@ -6118,6 +6266,7 @@ async function submitSheetAction(x) {
     const receipt = o.prestigeReceipt || {}, got = receipt.paid || (act === 'reset' ? P.state.backupFilesNow : P.gbNow);
     if (L(got) > -Infinity && receipt.intervalActiveMs > 0) track('prestige_paid', { metric_id: metricId(), id: act, interval_active_ms: receipt.intervalActiveMs });
     syncOffer = act === 'reset' && o.syncOffer && /^[1-9]\d*$/.test(String(o.syncOffer.gb)) ? o.syncOffer : null;   // GB is on offer only when positive
+    pxSel.reset.clear(); pxSel.sync.clear(); pxMut.reset = pxMut.sync = false;
     closeAll(); armSync = false; prestigeShow(act, got, o.state);
   }
   if (o.ok && act === 'buy') setTimeout(() => miruSay(firstApp ? 'b03' : 'd04', 'buy', { gap: 20000 }), 900);
