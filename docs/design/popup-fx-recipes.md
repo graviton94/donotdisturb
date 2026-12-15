@@ -6,19 +6,25 @@
 - 움직임은 transform과 opacity만 쓴다(레이어 3~5장). 움직임 줄이기 설정에서는 멈춘 채로 보인다.
 - 아이콘 가운데는 비워 둔다. 빛은 아이콘 둘레에 둔다.
 
-| fx | 쓰는 사건 | 지금 쓰는 텍스처 | 새 발주(VFX 21)가 오면 |
-|---|---|---|---|
-| spot | 새 앱 | pillar, soft-ring, motes | spotlight-cone, floor-pool |
-| tier | 새 등급, 첫 앱 | god-rays(약하게), wings, flare4 | (지금 유지) |
-| stars | ★ 강화 | halo, sparkle-burst-gold, stars-3, twinkle | star-orbit, star-shower |
-| bolt | PRO, 보조 강화, (충전) | arc-ring, bolt-a, bolt-c, up-arrows | charge-frame, charge-orbit |
-| card | 이벤트 카드, (교환권) | card-ghost 부채, bokeh-hex | card-fan |
-| warp | 속도 패스 시작 | radial-zoom, rush-streaks, portal | warp-tunnel |
-| crown | 유료 패스 시작 | crown-glow, light-leak, flare4, sparkle-trail | (지금 유지) |
-| rays | 예전 방사형 (기본값 아님) | ray-fan | - |
+| fx | 쓰는 사건 | 텍스처 | 아이콘 칸 색 | 미루 |
+|---|---|---|---|---|
+| spot | 새 앱 | spotlight-cone, floor-pool, motes | 연노랑 | - |
+| tier | 새 등급, 첫 앱 | god-rays(약하게), wings, flare4 | 금색 | - |
+| stars | ★ 강화 | star-orbit, star-shower, halo | 금색 | k03 |
+| bolt | PRO, 보조 강화 | charge-orbit, bolt-a, bolt-c | 파랑 | - |
+| charge | 배터리 충전 | charge-frame, charge-orbit, up-arrows | 초록 | k05 |
+| card | 이벤트 카드 | card-fan, bokeh-hex | 보라 | - |
+| voucher | 교환권 회수 | card-fan(금색), star-shower | 금색 | k06 |
+| warp | 속도 패스 시작 | warp-tunnel, rush-streaks | 하늘 | k02 |
+| crown | 유료 패스 시작 | crown-glow, light-leak, flare4, sparkle-trail | 금색 | - |
+| mut | 변이 연구 | dna-swirl, rift-tear, motes | 보라 | k04 |
+| unlock | 해금 | lock-open, shock-ring, twinkle | 연노랑 | - |
+| record | 신기록 | podium-beam, floor-pool, stars-3 | 연노랑 | - |
 
-다음에 넣을 사건: 변이(dna-swirl, rift-tear, 보라), 해금(lock-open), 신기록(podium-beam). 성장 성공 팝업이 `showAcquisition`으로 오면 그때 연결한다.
+레이어 순서(12-15 사용자 지시): 빛(카드 안 맨 뒤) → 색칠한 정사각 칸(.aq-tile, 불투명) → 아이콘 → 획득 도장. 아이콘 그림의 반투명 바탕 위로 빛이 비치지 않게 칸을 칠한다.
 
-방사형을 쓰는 다른 곳(도감 머리, 일일 도전, 신기록 팝업, 레벨업 부채, 초기화 의식)도 같은 방식으로 바꿀 후보다. 신기록 팝업에는 podium-beam, 레벨업에는 wings를 쓴다.
+지금 게임에서 연결된 것: spot·tier(앱 구매), stars(★ 강화), bolt(PRO·보조 강화), card(이벤트 카드), warp(속도 패스), crown(유료 패스). charge·voucher·mut·unlock·record는 표에 준비만 되어 있고, 그 흐름이 획득 팝업으로 오면 opts.fx와 opts.miru만 넘기면 된다.
 
-발주: 에셋 보드의 "VFX 21. 획득 팝업 배경"(12종)과 "UI 아이콘. 내 패스 혜택 4종 + 받을 것 모음함 4종", 미루 보드의 K(SD 6장).
+방사형을 쓰는 다른 곳(도감 머리, 일일 도전, 신기록 팝업, 레벨업 부채, 초기화 의식)도 같은 방식으로 바꿀 후보다.
+
+결과물: 아티팩트 "획득 팝업 FX 12종 · 움직이는 결과물". 발주는 12-15에 모두 받음(VFX 21, 패스·모음함 아이콘 8종, 미루 K 6장).
