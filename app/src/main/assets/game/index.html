@@ -8328,7 +8328,9 @@ function miruTap() {
     const last = i === pg.pages.length - 1; $('miru').querySelector('.ax').classList.toggle('more', !last || !pg.act); if (last && pg.act) showMiruAction(); if (last) { clearTimeout(miruT); miruT = setTimeout(miruRest, pg.ms); } return; }
   if (pg.i < pg.pages.length - 1) { buzz(6); miruType(pg.i + 1); } else { clearTimeout(miruT); miruRest(); }
 }
+let miruOfferUp = false;   // her one-tap tip card is up; a popup opening over it sends her away
 function miruSay(sticker, key, opt = {}) {
+  miruOfferUp = false;
   if (!started || onbLocked() || localStorage.getItem('miruOff')) return false;
   if (!opt.force && (sheetKind || uiModalOpen())) return false;
   const now = performance.now();
@@ -8373,7 +8375,7 @@ function miruOffer(force) {   // say the next best action with a one-tap button
   if (!miruNext || guideCovered()) return false;
   const k = miruNext.kind, line = ['claim', 'up', 'buy', 'fever', 'reset', 'sheet'].includes(k) ? 'cta_' + k : 'cta';
   const ok = miruSay(k === 'claim' ? 'i07' : k === 'fever' ? 'b04' : k === 'reset' ? 'a09' : k === 'buy' ? 'd11' : 'a07', line, { force, gap: 3500, ms: 7000, act: { html: $('next-cta').innerHTML } });
-  if (ok) miruShownKey = miruOfferedKey;
+  if (ok) { miruShownKey = miruOfferedKey; miruOfferUp = true; }
   else if (miruState !== 'on') miruRest();
   return ok;
 }
@@ -8742,6 +8744,7 @@ window.__api = api; window.__load = () => loadPanel(); window.__goal = g => { GO
 // S5 resting spot: between lines Miru sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
 // A red dot means she holds a tip (the next best action); a tap hears it, else one idle line. Hidden while she talks.
 function mrestTick() {
+  if (miruOfferUp && miruState !== 'off' && (uiModalOpen() || !$('l3').hidden)) { miruOfferUp = false; miruRest(); }
   const el = $('mrest'); if (!el) return;
   const show = started && !chal && !onbLocked() && !localStorage.getItem('miruOff') && miruState === 'off' && !vnCur && $('l3').hidden && !sheetKind && !shadeEl.classList.contains('open') && !uiModalOpen() && !$('dock').hidden;
   el.hidden = !show; if (!show) return;
