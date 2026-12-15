@@ -1783,5 +1783,17 @@
  "speed_v_daily_done": "Claimed",
  "speed_v_daily_wait": "After 9 AM",
  "goal_level_body": "Opens at Lv {0}",
- "road_see": "See what opens next"
+ "road_see": "See what opens next",
+ "my_pass_band": "Your active pass",
+ "my_pass_hook": "All of these are on right now",
+ "my_pass_speed": "Game speed ×{0}",
+ "my_pass_prestige": "Reset & sync +{0}%",
+ "my_pass_files": "This run {0}",
+ "inbox_hero": "{0} gifts arrived",
+ "inbox_hero_sub": "Take them all at once",
+ "inbox_sec_all": "In \"Take all\"",
+ "inbox_sec_ad": "Watch an ad for more",
+ "inbox_sec_free": "Pass perk · no ads",
+ "inbox_sec_do": "Things to do",
+ "inbox_in_all": "Included"
 }

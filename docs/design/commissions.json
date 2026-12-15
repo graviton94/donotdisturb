@@ -1,6 +1,159 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [],
+ "pending": [
+  {
+   "id": "fx-popup",
+   "title": "VFX 21. 획득 팝업 배경 · 사건별 빛 (방사형 대신)",
+   "priority": 2,
+   "cols": 4,
+   "rows": 3,
+   "cell": [
+    384,
+    384
+   ],
+   "dest": "docs/design/ui-assets/fx-popup/",
+   "intro": "Backdrop light for the 'you got it' popup card, one look per kind of event so the game stops relying on one rotating ray fan. Each piece sits behind a 72 px icon in the middle of a 350 px wide card, so keep the very centre calm (a soft empty core about 30% of the cell) and put the detail around it. Light on black unless marked COLOR.",
+   "items": [
+    {
+     "id": "spotlight-cone",
+     "note": "새 앱 · 무대 조명",
+     "desc": "a stage spotlight cone shining down from the top edge, ending in a soft oval pool of light near the bottom, faint dust in the beam",
+     "out": 320
+    },
+    {
+     "id": "floor-pool",
+     "note": "받침 빛 웅덩이",
+     "desc": "a wide flat oval pool of light seen from slightly above, bright rim, soft fading centre",
+     "out": 320
+    },
+    {
+     "id": "charge-frame",
+     "note": "충전 · 전기 테두리",
+     "desc": "electric current running around the edge of a rounded square, a few small bright sparks jumping off the corners, the inside left empty",
+     "out": 320
+    },
+    {
+     "id": "charge-orbit",
+     "note": "충전 · 전류 고리",
+     "desc": "three thin crackling electric arcs orbiting an empty centre like atom paths, bright spark beads on each arc",
+     "out": 320
+    },
+    {
+     "id": "star-orbit",
+     "note": "★ 강화 · 별 고리",
+     "desc": "a ring of small five-pointed glowing stars of mixed sizes orbiting an empty centre, slightly tilted like a halo",
+     "out": 320
+    },
+    {
+     "id": "star-shower",
+     "note": "★ 강화 · 별 비",
+     "desc": "many small four-pointed glints falling diagonally from the top left, larger and brighter near the top, fading lower",
+     "out": 320
+    },
+    {
+     "id": "dna-swirl",
+     "note": "변이 · 나선",
+     "desc": "two intertwined spiral ribbons of light rising upward like a twisted helix, beads of light where they cross",
+     "out": 320
+    },
+    {
+     "id": "rift-tear",
+     "note": "변이 · 갈라진 틈",
+     "desc": "a vertical jagged tear of bright light opening in the middle, thin cracks and glowing flakes drifting out from its edges",
+     "out": 320
+    },
+    {
+     "id": "card-fan",
+     "note": "카드·교환권 · 부채",
+     "desc": "a fan of three blank rounded card outlines spread like a hand of cards, each glowing at the edge, a soft glow behind them",
+     "out": 320
+    },
+    {
+     "id": "lock-open",
+     "note": "해금 · 자물쇠 열림",
+     "desc": "a padlock with its shackle popped open, bright light bursting out of the gap, small fragments flying",
+     "out": 320
+    },
+    {
+     "id": "warp-tunnel",
+     "note": "속도 · 터널",
+     "desc": "concentric rounded squares receding into a bright tunnel, motion streaks rushing outward",
+     "out": 320
+    },
+    {
+     "id": "podium-beam",
+     "note": "신기록 · 아래서 솟는 빛",
+     "desc": "three soft light beams rising from the bottom edge and spreading upward, the middle one brightest, tiny sparkles at their tops",
+     "out": 320
+    }
+   ],
+   "spec": "Game VFX texture atlas for a juicy mobile puzzle game in the spirit of Balatro and CloverPit: explosions, lightning, light beams, flashes, glass shattering. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece with the app colour) unless a colour is named. Background: pure flat black #000000 everywhere outside the elements (the game uses additive blending), except items marked ALPHA, which must sit on a transparent background. No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders. Items marked SOLID are solid objects drawn in WHITE with soft grey shading and a light gloss (the game multiplies a colour onto them), on a transparent background. Items marked COLOR are solid objects in their own named colours on a transparent background.",
+   "rules": "ONE image only: a texture atlas. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom), centred with at least 10% empty margin on every side; glow falloff must fade to pure black before the cell border; items never touch, overlap or cross cell borders. No grid lines, no labels, no numbers, no text anywhere."
+  },
+  {
+   "id": "ui-pass-inbox",
+   "title": "UI 아이콘. 내 패스 혜택 4종 + 받을 것 모음함 4종",
+   "priority": 2,
+   "cols": 4,
+   "rows": 2,
+   "cell": [
+    512,
+    512
+   ],
+   "dest": "docs/design/ui-assets/ui-pass-inbox/",
+   "intro": "Small icons for two redesigned screens: the four benefit tiles of the player's own speed pass, and the four sections of the reward inbox. Same sticker style as the currency and boost sets; they are shown at 40 to 56 px.",
+   "items": [
+    {
+     "id": "pass-speed",
+     "note": "패스 · 빨라짐",
+     "desc": "a chunky amber stopwatch tilted forward with three bold speed lines trailing behind it, amber #FFD36B to #F0A000",
+     "out": 512
+    },
+    {
+     "id": "pass-backup",
+     "note": "패스 · 초기화 백업 추가",
+     "desc": "a plump blue document file with a folded corner and a big green plus badge on its lower right, blue #8CC4FF to #2F6FE0",
+     "out": 512
+    },
+    {
+     "id": "pass-daily",
+     "note": "패스 · 매일 데이터",
+     "desc": "a small desk calendar page with a green faceted gem (four signal bars fused into a crystal) sitting in front of it, green #6BE38A to #12A150",
+     "out": 512
+    },
+    {
+     "id": "pass-adfree",
+     "note": "패스 · 광고 없음",
+     "desc": "a rounded play-button screen with a thick diagonal red slash across it and a small gold shield in front, red #FF8A80 to #E53935",
+     "out": 512
+    },
+    {
+     "id": "inbox-all",
+     "note": "모음함 · 한 번에 받기",
+     "desc": "three stacked gift boxes of different sizes tied with ribbons, the top one slightly open with a glint, amber and coral",
+     "out": 512
+    },
+    {
+     "id": "inbox-ad",
+     "note": "모음함 · 광고 보고 받기",
+     "desc": "a small TV-shaped screen with a play triangle and a tiny gift box peeking from behind it, sky blue #BDF1FF to #38B8E8",
+     "out": 512
+    },
+    {
+     "id": "inbox-free",
+     "note": "모음함 · 바로 받기",
+     "desc": "an open gift box with light and two coins popping out of it, coral #FF9E80 to #F4511E",
+     "out": 512
+    },
+    {
+     "id": "inbox-do",
+     "note": "모음함 · 해야 받기",
+     "desc": "a clipboard with two ticked boxes and one empty box, a small pencil leaning on it, green #9BEA6B to #34A853",
+     "out": 512
+    }
+   ]
+  }
+ ],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",

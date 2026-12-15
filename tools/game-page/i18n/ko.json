@@ -1783,5 +1783,17 @@
  "speed_v_daily_done": "받음",
  "speed_v_daily_wait": "오전 9시 이후",
  "goal_level_body": "Lv{0}부터 열려요",
- "road_see": "열리는 순서 보기"
+ "road_see": "열리는 순서 보기",
+ "my_pass_band": "사용 중인 패스",
+ "my_pass_hook": "지금 이 혜택이 모두 켜져 있어요",
+ "my_pass_speed": "게임 속도 ×{0}",
+ "my_pass_prestige": "초기화·동기화 +{0}%",
+ "my_pass_files": "이번 회차 {0}",
+ "inbox_hero": "선물 {0}개가 왔어요",
+ "inbox_hero_sub": "한 번에 모두 받을 수 있어요",
+ "inbox_sec_all": "모두 받기로 받는 것",
+ "inbox_sec_ad": "광고 보고 더 받기",
+ "inbox_sec_free": "패스 혜택 · 광고 없이 받기",
+ "inbox_sec_do": "할 수 있는 것",
+ "inbox_in_all": "포함"
 }
