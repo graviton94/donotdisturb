@@ -1795,5 +1795,13 @@
  "inbox_sec_ad": "Watch an ad for more",
  "inbox_sec_free": "Pass perk · no ads",
  "inbox_sec_do": "Things to do",
- "inbox_in_all": "Included"
+ "inbox_in_all": "Included",
+ "aq_head_charge": "Battery charged",
+ "aq_charge_sub": "Battery {0} → {1}",
+ "aq_head_mut": "Mutation research done",
+ "aq_mut_sub": "It now counts for one more category",
+ "aq_head_mut_trial": "Mutation trial started",
+ "aq_head_voucher": "Voucher assigned",
+ "aq_voucher_star": "A ★ is placed with your voucher",
+ "aq_voucher_mut": "A mutation is placed with your voucher"
 }

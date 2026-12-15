@@ -886,6 +886,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
   background:radial-gradient(130% 80% at 50% 0%,#5B3BD6 0%,#2A1A6E 48%,#150D3A 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 24px 60px rgba(20,8,60,.55),0 0 0 1.5px rgba(255,214,107,.35);
   transform:translateY(24px) scale(.86);transition:transform .38s cubic-bezier(.2,1.5,.4,1)}
 #bestpop.on .bp{transform:none}
+#bestpop .bp-fx{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}#bestpop .bp-fx>i{position:absolute;left:50%;top:96px;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0}#bestpop .bp:has(.bp-fx)::before{display:none}
 #bestpop .bp::before{content:"";position:absolute;left:50%;top:70px;width:560px;height:560px;margin:-280px 0 0 -280px;z-index:-1;border-radius:30px;
   background:repeating-conic-gradient(from 0deg,rgba(255,214,107,.20) 0 8deg,rgba(255,214,107,0) 8deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 70%);mask:radial-gradient(closest-side,#000 15%,transparent 70%);animation:bkspin 16s linear infinite}
 #bestpop .bp::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.10) 50%,transparent 62%);background-size:250% 100%;animation:sheen 3s ease-in-out infinite}
@@ -1199,6 +1200,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 #l3 .l3-it>i svg{width:22px;height:22px}#l3 .l3-it>i .ico,#l3 .l3-it>i img{width:42px;height:42px}
 #l3 .l3-it b{display:block;font:800 15.5px sans-serif}#l3 .l3-it small{display:block;margin-top:2px;font:500 12.5px/1.35 sans-serif;color:#7A6E8F}
 #l3 .l3-it em{margin-left:auto;font:800 10.5px sans-serif;font-style:normal;letter-spacing:.12em;color:#fff;padding:3px 7px 3px 8px;border-radius:999px;background:linear-gradient(#FF8FB6,#FF6A9C);box-shadow:0 2px 0 #D94C7F55}
+#l3 .l3-fan.fxk{background:none!important;-webkit-mask:none!important;mask:none!important;animation:none!important;border-radius:0}#l3 .l3-fan.fxk>i{position:absolute;left:50%;top:50%;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0}
 #l3 .l3-fan{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 62px + var(--lv-art,200px) * .55 - 165px);width:330px;height:330px;margin-left:-165px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#FFE3A833 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent 72%)}
 #l3 .l3-cf{position:absolute;border-radius:2px}
 #l3 .l3-al{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 62px);width:200px;height:200px;margin-left:-100px;object-fit:contain;z-index:1;filter:drop-shadow(0 8px 14px #0008)}
@@ -1322,7 +1324,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 /* ②A light rays behind the icon stay inside the card: the clip box is the card itself (inset 0, same radius, overflow hidden) */
 .aq-tile{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:26px;background:linear-gradient(var(--t1),var(--t2));border:3px solid var(--t3);box-shadow:inset 0 3px 0 #fff9,0 8px 18px #0003;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both}.reduce .aq-tile{animation:none}
 #acquisition .aq-miru{position:absolute;width:160px;height:160px;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px #0005)}
-.aq-fx2{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}.aq-fx2>i{position:absolute;left:50%;top:var(--ry,90px);background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0;will-change:transform,opacity}
+.aq-fx2{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1;-webkit-mask:linear-gradient(#000 calc(var(--ry,90px) + 44px),#0000 calc(var(--ry,90px) + 84px));mask:linear-gradient(#000 calc(var(--ry,90px) + 44px),#0000 calc(var(--ry,90px) + 84px))}#acquisition .aq-card>strong,#acquisition .aq-card>span,#acquisition .aq-card>.aq-h{position:relative;text-shadow:0 0 3px var(--m-s-low,#fff),0 0 8px var(--m-s-low,#fff),0 0 14px var(--m-s-low,#fff)}.aq-fx2>i{position:absolute;left:50%;top:var(--ry,90px);background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0;will-change:transform,opacity}
 .aq-shine{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:20px;overflow:hidden;pointer-events:none}
 .aq-shine>i{position:absolute;top:0;bottom:0;left:-40px;width:30px;background:linear-gradient(90deg,#fff0,#fffc,#fff0);transform:skewX(-20deg)}
 .aq-stamp{position:absolute;right:-14px;top:-2px;z-index:2;font:900 15px/1 var(--font);color:#fff;padding:5px 9px;border-radius:10px;background:#FF4D6D;box-shadow:0 3px 0 #B8213F;rotate:12deg;white-space:nowrap}
@@ -5895,13 +5897,22 @@ async function loadPlans() {   // once per tap: the current deck, as it is (neve
   const key = deckKey(); gPlansKey = key;
   try { const r = await api('deckPreview', { apps: key }); if (gPlansKey === key && r && r.ok !== false) gPlans = r; } catch (_) { gPlans = null; }
 }
+// growth results that are gains get the reward card: mutation research / trial, and a voucher (★ or mutation) assigned
+function growthGain(method, args) {
+  const app = args?.app; if (!app) return;
+  const G = { researchMutation: ['mut', 'k04', 'aq_head_mut', 'aq_mut_sub'], startMutationTrial: ['mut', 'k04', 'aq_head_mut_trial', ''],
+    assignPrestigeStar: ['voucher', 'k06', 'aq_head_voucher', 'aq_voucher_star'], assignPrestigeMutation: ['voucher', 'k06', 'aq_head_voucher', 'aq_voucher_mut'] }[method];
+  if (!G) return;
+  sfx.unit(); buzz([14, 30, 20]);
+  showAcquisition(ico(app), appName(app), G[3] ? $t(G[3]) : '', true, { fx: G[0], miru: G[1], head: $t(G[2]) });
+}
 async function gCall(method, args) {   // one request at a time; a refusal reads everything again, nothing is resent
   if (gBusy) return null; gBusy = true;
   try {
     const o = await api(method, args); actTrace(method, 'api', o.ok ? 'ok' : 'refused:' + (o.reason || '-'));
     gPlans = null;
     if (!o.ok) { toast($t('g_refreshed'), 'err'); await loadPanel().catch(() => {}); if (o.state) applyState(o.state); if (sheetKind) renderSheet(); return o; }
-    await afterAct(o, null, method); return o;
+    await afterAct(o, null, method); try { growthGain(method, args); } catch (_) {} return o;
   } catch (_) { toast($t('not_right_now'), 'err'); await loadPanel().catch(() => {}); if (sheetKind) renderSheet(); return null; }
   finally { gBusy = false; }
 }
@@ -6402,7 +6413,8 @@ async function offerDouble(total) {
   $('bp-s').innerHTML = `<span class="vchip">${TREND}<b>×2</b></span><span>${$t('best_offer_sum', `<b>${fmtL(total + Math.log10(2))} P</b>`)}</span>`;
   $('bp-ok').innerHTML = m.passActive ? $t('pass_perk') + $t('claim_x2') : `<img src="img/ui/ad.webp" alt="">${$t('watch_ad_x2')}`;
   $('bp-no').textContent = $t('no_thanks');
-  const pop = $('bestpop'); pop.classList.add('on'); sfx.unit(); buzz([10, 40, 18]);
+  const bp = $('bestpop').querySelector('.bp'); bp.querySelector('.bp-fx')?.remove(); bp.insertAdjacentHTML('afterbegin', `<i class="bp-fx">${fxLayers('record')}</i>`);
+  const pop = $('bestpop'); pop.classList.add('on'); sfx.unit(); buzz([10, 40, 18]); fxPlay(bp.querySelector('.bp-fx'), 'record');
   const yes = await new Promise(res => { $('bp-ok').onclick = () => res(true); $('bp-no').onclick = () => res(false); });
   pop.classList.remove('on'); autoOn = wasAuto;
   if (!yes) { sfx.snap(); return; }
@@ -8484,8 +8496,8 @@ function lvShow(guideLevel, onDone) {
   el.innerHTML = `<div class="l3-bl"></div><div class="l3-rg"></div>${sp}<div class="l3-top"><div class="l3-ey">LEVEL UP</div><div class="l3-gh">${u.from}</div><div class="l3-nm">${u.to}</div>
     <div class="l3-lb">${$t('lv3_reached', u.to)}</div></div>
     <div class="l3-mid">${u.unlocks.length ? `<div class="l3-sec"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div><div class="l3-ls">${items}</div>` : ''}${miruHint}</div>
-    <div class="l3-fan"></div>${conf}<img class="l3-al" src="img/ui/mascot/b02.webp" alt=""><button class="l3-ok">${$t('lv3_ok')}</button>`;
-  el.classList.toggle('still', !!reduce); el.hidden = false; layoutLevelArt(); vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
+    <div class="l3-fan${u.unlocks.length ? ' fxk' : ''}">${u.unlocks.length ? fxLayers('unlock') : ''}</div>${conf}<img class="l3-al" src="img/ui/mascot/b02.webp" alt=""><button class="l3-ok">${$t('lv3_ok')}</button>`;
+  el.classList.toggle('still', !!reduce); el.hidden = false; layoutLevelArt(); const lf = el.querySelector('.l3-fan.fxk'); if (lf) fxPlay(lf, 'unlock'); vnPause(true); phone('ui.levelup', .5); buzz([20, 40, 30]);
   // ①A (2026-12-11): one beat at a time like the upgrade result — the old number shakes and is knocked out, the new one slams
   // down (shake, burst), then each unlock drops in with its NEW stamp, Miru jumps in, the button comes last. A tap skips to the end.
   if (reduce) { try { fanfare(.8, el.querySelector('.l3-top')); } catch (_) {} }
@@ -8722,7 +8734,7 @@ $('vn').querySelector('.vn-box').addEventListener('keydown', e => {
   e.currentTarget.click();
 });
 if (vnQ.length) vnPump = setInterval(vnTry, 700);
-window.__api = api; window.__load = () => loadPanel(); window.__goal = g => { GOAL = g; openQuickHelp('goal'); }; window.__srcfx = setSourceFx; window.__aq = (i, t, s, o, stamp) => { showAcquisition(i, t, s, true, o); const e = document.querySelector('#acquisition .aq-stamp'); if (e && stamp) e.textContent = stamp; }; window.__ico = ico; window.__stars = starsRow;   // QA: receipt card mock-ups   // QA: show the goal card for a given goal
+window.__api = api; window.__load = () => loadPanel(); window.__goal = g => { GOAL = g; openQuickHelp('goal'); }; window.__srcfx = setSourceFx; window.__aq = (i, t, s, o, stamp) => { showAcquisition(i, t, s, true, o); const e = document.querySelector('#acquisition .aq-stamp'); if (e && stamp) e.textContent = stamp; }; window.__ico = ico; window.__stars = starsRow; window.__best = offerDouble;   // QA: receipt card mock-ups   // QA: show the goal card for a given goal
  window.__sheet = k => openSheet(k); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
 // S5 resting spot: between lines Miru sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
 // A red dot means she holds a tip (the next best action); a tap hears it, else one idle line. Hidden while she talks.
@@ -9218,23 +9230,25 @@ function showReward(title, items, paidProduct = null) {
 // motions use transform/opacity only. See docs/design/popup-fx-recipes.md.
 const AQFX = {
   spot:   [['spotlight-cone', 230, 300, 0, -64, '#FFC94A', 'beam', .85], ['floor-pool', 230, 230, 0, 58, '#FFB020', 'pulse', .7], ['motes', 260, 260, 0, -10, '#FFB020', 'rise', .7]],
-  tier:   [['god-rays', 360, 360, 0, 0, '#FFC94A', 'spin', .5], ['wings', 300, 200, 0, 0, '#F2A100', 'spread', .9], ['flare4', 120, 120, 0, -44, '#FFB020', 'pop', .9]],
-  stars:  [['star-orbit', 280, 280, 0, 0, '#F2A100', 'orbit', .95], ['star-shower', 280, 280, 0, -20, '#FFB020', 'shower', .8], ['halo', 200, 200, 0, 0, '#FFC94A', 'pulse', .55]],
-  bolt:   [['charge-orbit', 250, 250, 0, 0, '#4C8DFF', 'spin', .9], ['bolt-a', 90, 150, -108, -6, '#2F6FE0', 'flick', .85], ['bolt-c', 90, 150, 108, 4, '#2F6FE0', 'flick', .85]],
-  charge: [['charge-frame', 200, 200, 0, 0, '#1FA463', 'flick', .95], ['charge-orbit', 270, 270, 0, 0, '#34C77B', 'spin', .7], ['up-arrows', 120, 120, 0, -80, '#7BE0A6', 'rise', .6]],
+  tier:   [['god-rays', 360, 360, 0, 0, '#FFC94A', 'pulse', .45], ['wings', 300, 200, 0, 0, '#F2A100', 'spread', .9], ['flare4', 120, 120, 0, -44, '#FFB020', 'pop', .9]],
+  stars:  [['halo', 210, 210, 0, 0, '#FFC94A', 'pulse', .55], ['star-shower', 300, 300, 0, -24, '#F2A100', 'shower', .85], ['stars-3', 110, 110, -96, -30, '#F2A100', 'twinkle', .95], ['twinkle', 60, 60, 98, 18, '#FFB020', 'twinkle', .95], ['twinkle', 46, 46, 76, -54, '#F2A100', 'twinkle', .9], ['sparkle-burst-gold', 240, 240, 0, 0, '#F2A100', 'pop', .6]],
+  bolt:   [['impact-flash', 320, 320, 0, -6, '#7FB2FF', 'flashbg', .55], ['bolt-a', 300, 170, -112, -16, '#1F56E0', 'strike', 1, 78], ['bolt-c', 300, 170, 114, -10, '#1F56E0', 'strike', 1, 100], ['bolt-b', 220, 120, -60, -80, '#3D7BFF', 'strike', .9, 30], ['zap', 170, 170, 92, 56, '#F5B400', 'strike', 1, -30]],
+  charge: [['up-arrows', 150, 150, 0, 10, '#1FA463', 'arrows', 1], ['up-arrows', 96, 96, -88, 30, '#34C77B', 'arrows', .9], ['up-arrows', 96, 96, 88, 30, '#34C77B', 'arrows', .9], ['beam-up', 160, 300, 0, -40, '#5BE39A', 'beam', .6], ['charge-frame', 190, 190, 0, 0, '#1FA463', 'flick', .55]],
   card:   [['card-fan', 260, 260, 0, -16, '#9B6BFF', 'pop', .85], ['bokeh-hex', 280, 280, 0, 0, '#B48CFF', 'drift', .6]],
   voucher:[['card-fan', 260, 260, 0, -16, '#F2A100', 'pop', .85], ['star-shower', 260, 260, 0, -20, '#FFB020', 'shower', .7]],
   warp:   [['warp-tunnel', 300, 300, 0, 0, '#38B8E8', 'zoom', .85], ['rush-streaks', 300, 160, 0, 0, '#5CE1E6', 'drift', .6]],
   crown:  [['crown-glow', 150, 150, 0, -48, '#F2A100', 'pop', .9], ['light-leak', 320, 320, 0, 0, '#FFC94A', 'pulse', .55], ['flare4', 56, 56, -104, -18, '#E89A00', 'fall', 1], ['flare4', 44, 44, 108, 14, '#E89A00', 'fall', 1], ['sparkle-trail', 160, 160, 70, -60, '#FFB020', 'twinkle', .8]],
-  mut:    [['dna-swirl', 220, 260, -70, -10, '#8E5CFF', 'rise', .85], ['rift-tear', 160, 260, 74, 0, '#A57BFF', 'flick', .85], ['motes', 260, 260, 0, 0, '#B48CFF', 'rise', .6]],
+  mut:    [['dna-swirl', 190, 250, -112, -10, '#6B3FE6', 'helix', 1], ['dna-swirl', 190, 250, 112, -10, '#6B3FE6', 'helix', 1, 0], ['motes', 300, 280, 0, -10, '#9B6BFF', 'rise', .8], ['flare4', 70, 70, 60, -72, '#8B5BFF', 'twinkle', .9]],
   unlock: [['lock-open', 250, 250, 0, -6, '#F2A100', 'pop', .45], ['shock-ring', 260, 260, 0, 0, '#FFC94A', 'ring', .8], ['twinkle', 50, 50, 96, -50, '#FFB020', 'twinkle', .9]],
   record: [['podium-beam', 300, 300, 0, -40, '#FFC94A', 'beam', .85], ['floor-pool', 240, 240, 0, 60, '#FFB020', 'pulse', .7], ['stars-3', 110, 110, -96, -40, '#F2A100', 'twinkle', .9]],
-  rays:   [['ray-fan', 360, 360, 0, 0, '#FFC94A', 'spin', .7]],
+  rays:   [['ray-fan', 360, 360, 0, 0, '#FFC94A', 'pulse', .6]],
 };
 // the square behind the icon: solid, tinted to the event, so the light stays behind it ([top, bottom, rim])
 const AQTILE = { spot: ['#FFF6DA', '#FFD978', '#E8A93A'], tier: ['#FFF3CF', '#FFC94A', '#D08A10'], stars: ['#FFF4CC', '#FFC94A', '#D08A10'], bolt: ['#E6F0FF', '#9CC2FF', '#3F7BE8'],
   charge: ['#E3FAEC', '#8BE3B0', '#1FA463'], card: ['#F1EAFF', '#C7AEFF', '#7B4DFF'], voucher: ['#FFF4CC', '#FFD36B', '#D08A10'], warp: ['#E3F8FF', '#9DE2F7', '#2BA3D6'],
   crown: ['#FFF4CC', '#FFC94A', '#C27A00'], mut: ['#F1EAFF', '#C7AEFF', '#7B4DFF'], unlock: ['#FFF6DA', '#FFD978', '#D08A10'], record: ['#FFF6DA', '#FFD978', '#D08A10'], rays: ['#FFF6DA', '#FFD978', '#E8A93A'] };
+const fxLayers = k => AQFX[k].map(([t, w, h, x, y, c, , , r = 0]) => `<i style="--m:url(img/ui/fx/${t}.webp);--c:${c};width:${w}px;height:${h}px;margin:${y - h / 2}px 0 0 ${x - w / 2}px;rotate:${r}deg"></i>`).join('');
+const fxPlay = (box, k) => box.querySelectorAll(':scope>i').forEach((l, i) => reduce ? l.style.opacity = AQFX[k][i][7] ?? .8 : aqFxPlay(l, AQFX[k][i]));
 function aqFxPlay(l, [, , , , , , m, rest = .8]) {
   const o = { duration: 700, delay: 420, fill: 'forwards', easing: 'cubic-bezier(.2,.8,.2,1)' };
   const loop = (k, d) => l.animate(k, { duration: d, delay: 1100, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
@@ -9250,6 +9264,11 @@ function aqFxPlay(l, [, , , , , , m, rest = .8]) {
   else if (m === 'fanL' || m === 'fanR') { const r = m === 'fanL' ? -18 : 18; l.animate([{ opacity: 0, transform: 'none' }, { opacity: rest, transform: `rotate(${r}deg)` }], o); }
   else if (m === 'drift') { pop('scale(.8)'); loop([{ transform: 'none' }, { transform: 'translate(10px,-8px) rotate(6deg)' }], 2400); }
   else if (m === 'zoom') { l.animate([{ opacity: 0, transform: 'scale(1.6)' }, { opacity: rest, transform: 'none' }], o); loop([{ transform: 'none' }, { transform: 'scale(.9)' }], 600); }
+  else if (m === 'strike') { const lo = rest * .5, k = [{ opacity: lo }, { opacity: 1, offset: .04 }, { opacity: .2, offset: .09 }, { opacity: 1, offset: .14 }, { opacity: .5, offset: .22 }, { opacity: 1, offset: .27 }, { opacity: lo, offset: .5 }, { opacity: lo }];
+    l.animate([{ opacity: 0 }, { opacity: lo }], o); l.animate(k, { duration: 1600, delay: 420 + Math.random() * 600, iterations: Infinity }); }
+  else if (m === 'flashbg') { l.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: rest, transform: 'scale(1.1)', offset: .05 }, { opacity: 0, transform: 'scale(1.2)', offset: .3 }, { opacity: 0 }], { duration: 1500, delay: 440, iterations: Infinity }); }
+  else if (m === 'arrows') { l.animate([{ opacity: 0, transform: 'translateY(50px)' }, { opacity: rest, transform: 'translateY(0)', offset: .35 }, { opacity: 0, transform: 'translateY(-70px)' }], { duration: 1100, delay: 420 + Math.random() * 400, iterations: Infinity, easing: 'cubic-bezier(.3,.6,.4,1)' }); }
+  else if (m === 'helix') { l.animate([{ opacity: 0, transform: 'translateY(40px) scaleY(.6)' }, { opacity: rest, transform: 'none' }], o); loop([{ transform: 'scaleX(1) translateY(0)' }, { transform: 'scaleX(.7) translateY(-8px)' }], 1400); }
   else if (m === 'orbit') { pop('scale(.5) rotate(-30deg)'); loop([{ transform: 'rotate(-6deg) scale(1)' }, { transform: 'rotate(6deg) scale(1.05)' }], 1600); }
   else if (m === 'shower') { l.animate([{ opacity: 0, transform: 'translate(-30px,-40px)' }, { opacity: rest, transform: 'none' }], o); l.animate([{ transform: 'none', opacity: rest }, { transform: 'translate(18px,24px)', opacity: rest * .4 }], { duration: 1500, delay: 1100, iterations: Infinity }); }
   else if (m === 'ring') { l.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: rest, transform: 'scale(1.1)', offset: .5 }, { opacity: 0, transform: 'scale(1.4)' }], { duration: 900, delay: 420, iterations: 3 }); }
@@ -9273,7 +9292,7 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
     if (opts.miru) { const m = document.createElement('img'); m.className = 'aq-miru'; m.src = `img/ui/mascot/${opts.miru}.webp`; m.alt = '';
       Object.assign(m.style, { left: card.offsetLeft + card.offsetWidth / 2 - 80 + 'px', top: card.offsetTop - 160 + 36 + 'px' }); overlay.insertBefore(m, card);
       if (!reduce) m.animate([{ transform: 'translateY(90px)', opacity: 0 }, { transform: 'translateY(-14px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: 620, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }
-    card.insertAdjacentHTML('afterbegin', `<i class="aq-fx2 fx-${fxk}">${AQFX[fxk].map(([t, w, h, x, y, c]) => `<i style="--m:url(img/ui/fx/${t}.webp);--c:${c};width:${w}px;height:${h}px;margin:${y - h / 2}px 0 0 ${x - w / 2}px"></i>`).join('')}</i>`);
+    card.insertAdjacentHTML('afterbegin', `<i class="aq-fx2 fx-${fxk}">${fxLayers(fxk)}</i>`);
     card.style.setProperty('--ry', (aqIcon.offsetTop + aqIcon.offsetHeight / 2) + 'px');
     if (pic) aqIcon.insertAdjacentHTML('beforeend', `<i class="aq-shine"><i></i></i><b class="aq-stamp">${$t('aq_stamp')}</b>`);
     const layers = [...card.querySelectorAll('.aq-fx2>i')], stamp = aqIcon.querySelector('.aq-stamp');
@@ -9412,6 +9431,10 @@ function afterVisual({ type, from, prior, args = {}, reward, paidProduct = null 
     if (actualP > 0n || reward) items.push({ img: 'img/bm/currency-p.webp', amt: '+' + (reward ? P$(reward.rewardP, reward.rewardPShort) : P$(actualP.toString())), label: 'P' });
     (P.bm.items || []).forEach(it => { const was = (prior.bm.items || []).find(z => z.id === it.id)?.tickets || 0; if (it.tickets > was) items.push({ img: `img/bm/${ITEM_IMG[it.id] || 'boost-power-bank'}.webp`, amt: '×' + (it.tickets - was), label: (it.label || '').split(' ')[0] }); });
     if (!items.length && energy > 0) items.push({ img: 'img/bm/currency-battery.webp', amt: '+' + energy, label: $t('energy') });
+    if (type === 'buyItem' && energy > 0 && items.length <= 1 && !paidProduct) {
+      sfx.unit(); buzz([14, 30, 20]);
+      return showAcquisition('<img src="img/bm/currency-battery.webp" alt="">', $t('battery_charged'), $t('aq_charge_sub', prior.state.energy, P.state.energy), true, { fx: 'charge', miru: 'k05', head: $t('aq_head_charge') });
+    }
     sfx.unit(); buzz([14, 30, 20]);
     showReward($t(REWARD_HEAD[type] || 'reward_got'), items.length ? items : [{ img: 'img/ui/gift.webp', amt: label, label: '' }], paidProduct);
   }

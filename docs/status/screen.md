@@ -747,3 +747,10 @@
 - 평소 화면(2D 캔버스 #stage-2d)은 전체 화면, 플레이 중(GL 캔버스)은 상태바를 뺀 상자에 그려져 보드 크기가 바뀌던 것: 두 층 모두 place()의 같은 상자(화면 전체)를 씀. 쓰지 않게 된 insetPx 삭제.
 - HUD 겹침: Lv 칩을 1줄(포인트·에너지와 같은 줄)로, 목표 칩은 타일 글자 아래와 첫 줄 사이 가운데(--goal-top/--goal-h, placeNextButton에서 계산)로.
 - 미루 버튼으로 강화·구매하면 미루가 결과를 말함 (miru_done_up / miru_done_buy, 대사집 신규 2행).
+
+### 12-15 · 획득 팝업 흐름 연결 · 제목 대비 · 회전 효과 제거
+- 연결: 배터리 충전(buyItem으로 배터리만 오를 때, k05), 변이 연구·체험(k04), 교환권 배정 ★/변이(k06) → 획득 팝업. 레벨업 화면은 새로 열린 게 있으면 unlock 빛(원뿔 부채 대신), 신기록 팝업은 record 빛(회전 광선 대신).
+- 제목 대비: 빛 레이어가 제목 위에서 사라지게 마스크, 제목·설명에 카드색 테두리 빛.
+- 회전(spin·orbit) 전부 제거. PRO는 번개 번쩍임(strike), 충전은 위 화살표(arrows), 변이는 DNA 나선 좌우(helix).
+- 새 i18n: aq_head_charge, aq_charge_sub, aq_head_mut, aq_mut_sub, aq_head_mut_trial, aq_head_voucher, aq_voucher_star, aq_voucher_mut. QA 훅 __best(신기록 팝업).
+- 발주: VFX 22(fx-popup2) 8종, 세로 번개·화살표·이중나선.
