@@ -53,29 +53,31 @@ class Sfx:
         mid.save(OUT / f"{name}.mid")
 
 
-PENTA = ["C6", "D6", "E6", "G6", "A6", "C7", "D7"]
+# Close to Kenney's pluck_001: about 0.1 s, fundamental near A4 (440 Hz), quick decay, no bright top.
+PENTA = ["A4", "C5", "D5", "E5", "G5", "A5", "C6"]
+KALIMBA, NYLON = 108, 24
+POP_VOICES = {"a": (KALIMBA, PIZZ), "b": (NYLON, PIZZ)}  # (lead, body) per variant
 
 
-def pop(combo):
-    """Chain pop: marimba + celesta pluck, one pentatonic step higher per combo, with a short wood 'tok' in front."""
-    n = PENTA[min(combo, len(PENTA)) - 1]
-    s = Sfx().prog(0, MARIMBA).prog(1, CELESTA)
-    s.drum(WOOD_HI, 0, 70, 0.02)
-    s.note(0, n, 0.004, 0.09, 112).note(1, n, 0.004, 0.07, 58)
-    if combo >= 5:  # big chains get a fifth on top
-        s.note(1, m(n) + 7, 0.03, 0.08, 46)
-    s.save(f"pop-{combo}", tail=0.35)
+def _pop_note(s, n, t, vel):
+    s.note(0, n, t, 0.07, vel).note(1, m(n) - 12, t, 0.05, int(vel * 0.45))
 
 
-def pop_run():
+def pop(combo, v="a"):
+    """Chain pop: a short soft pluck, one pentatonic step higher per combo."""
+    lead, body = POP_VOICES[v]
+    s = Sfx().prog(0, lead).prog(1, body)
+    _pop_note(s, PENTA[min(combo, len(PENTA)) - 1], 0, 82 + combo * 3)
+    s.save(f"pop-{v}-{combo}", tail=0.25)
+
+
+def pop_run(v="a"):
     """The seven pop steps in a row, as heard in one long chain."""
-    s = Sfx().prog(0, MARIMBA).prog(1, CELESTA)
+    lead, body = POP_VOICES[v]
+    s = Sfx().prog(0, lead).prog(1, body)
     for i, n in enumerate(PENTA):
-        t = i * 0.13
-        s.drum(WOOD_HI, t, 66, 0.02)
-        s.note(0, n, t + 0.004, 0.09, 108).note(1, n, t + 0.004, 0.07, 54)
-    s.note(1, "G7", 6 * 0.13 + 0.03, 0.1, 44)
-    s.save("pop-run", tail=0.5)
+        _pop_note(s, n, i * 0.13, 82 + i * 3)
+    s.save(f"pop-{v}-run", tail=0.3)
 
 
 def coin(steps=12):
@@ -142,9 +144,12 @@ def record():
 
 
 if __name__ == "__main__":
-    for c in range(1, 8):
-        pop(c)
-    pop_run()
+    for old in OUT.glob("pop-*.mid"):
+        old.unlink()
+    for v in POP_VOICES:
+        for c in range(1, 8):
+            pop(c, v)
+        pop_run(v)
     coin_one()
     coin()
     levelup()

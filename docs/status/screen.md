@@ -789,3 +789,8 @@
 - 효과음 미디 1차: tools/game-page/sfx_mid.py → docs/design/sfx/*.mid (연쇄 팝 1~7, 코인 틱·롤업, 레벨업, 신기록). 미리듣기 아티팩트 "효과음 미디 시안"(GM 사운드폰트 렌더). 게임 연결은 승인 뒤. a7702b0
 - 테스트 APK: android.yml 수동 실행 49725283524, 소스 a7702b0 (ccr-miru-live-pilot). APK 빌드 성공(notification-cleaner-debug 16964629305). 에뮬레이터 점검 실패 2건: ① 처음 설치 터치(라이트·다크) — 타이틀 시작 탭이 touchcancel로 끊김(에뮬레이터 입력, 예전에도 같은 SHA에서 통과/실패 갈림) ② 잔액 점검 Ultra 패스 구매 뒤 "close panel" 18초 초과 — 같은 순서를 로컬 브라우저로 돌리면 정상 닫힘. 원인 미확정, 스크린샷 아티팩트는 이 세션에서 못 받음. 저장소 이름이 graviton94/donotdisturb로 바뀜 — API는 새 이름으로 불러야 한다.
 - 에셋 보드 재게시: 대기 0건(ui-celebrate 반영).
+
+### 12-16 · 사운드 패키지 · 미디 수정
+- 아티팩트 "방해 금지! 사운드 패키지": 게임 소리 64개를 게임에서 그대로 녹음(합성 효과음 32 · 획득 팝업 13 · 꾸미기 팝 3 · 폰 녹음 12 · BGM 2) + 새 미디 후보. 번호(M01, A03…)로 의견 받기. 번호표 docs/design/sfx/pack-index.json, 녹음 목록 pack-jobs.json, 녹음기 tools/game-page/soundpack_rec.js(QA 훅 `__snd`).
+- 미디 미리듣기 고침: mp3 변환 때 silenceremove가 중간 무음까지 지워 레벨업·신기록이 끊겨 들렸다. 이제 끝 무음만 자르고 -3dB로 맞춘다(tools/game-page/sfx_render.sh).
+- 연쇄 팝 미디: 귀 아프다는 의견 → Kenney pluck처럼 A4(440Hz) 기준 낮고 짧게. A 칼림바 / B 나일론 기타 두 안.
