@@ -1667,7 +1667,7 @@
  "pr_nth": "#{0}",
  "pr_go_backup": "Go to backup shop",
  "pr_go_cloud": "Go to cloud shop",
- "lang_line_chars": "32",
+ "lang_line_chars": "46",
  "cer_sync_done": "SYNCED!",
  "cer_reset_done": "RESET DONE!",
  "cer_ret_done": "COLLECTED!",

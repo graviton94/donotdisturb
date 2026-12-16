@@ -1667,7 +1667,7 @@
  "pr_nth": "{0}번째",
  "pr_go_backup": "백업 상점 가기",
  "pr_go_cloud": "클라우드 상점 가기",
- "lang_line_chars": "17",
+ "lang_line_chars": "28",
  "cer_sync_done": "동기화 완료!",
  "cer_reset_done": "초기화 완료!",
  "cer_ret_done": "정산 완료!",

@@ -8400,9 +8400,9 @@ function miruMove(state, side = miruSide) {
   else { kf = [{ transform: `translateX(${from})` }, { transform: `translateX(${to})` }]; o = { duration: 320, easing: 'cubic-bezier(.3,1.5,.5,1)' }; }
   miruAnim = el.animate(kf, o);
 }
-// a long line becomes pages of about one line each, cut at sentence ends
+// a long line becomes pages of about two bubble lines each, cut at sentence ends
 function miruPages(text) {
-  const max = +$t('lang_line_chars') || 32, pages = []; let cur = '';   // characters per dialogue line: set per language
+  const max = +$t('lang_line_chars') || 46, pages = []; let cur = '';   // characters per bubble page (two lines): set per language
   const parts = [];   // sentences; one longer than a line breaks at a word boundary
   for (const s0 of text.match(/[^.!?…~]+[.!?…~]*\s*/g) || [text]) { const s = s0.trim(); if (!s) continue;
     if (s.length <= max) { parts.push(s); continue; }
@@ -8436,7 +8436,7 @@ function miruType(i) {
   const done = () => { clearInterval(miruTyping); miruTyping = 0; sp.textContent = pg.pages[i];
     box.classList.toggle('more', !last || pg.pages.length > 1 && !pg.act);
     if (last && pg.act) showMiruAction();
-    if (last) miruT = setTimeout(miruRest, pg.ms); };
+    if (last) miruT = setTimeout(miruRest, pg.ms + pg.pages[i].length * 40); };
   if (reduce) return done();
   let n = 0; sp.textContent = '';
   miruTyping = setInterval(() => { sp.textContent = steps[n++]; if (n % 2 === 0) try { sfx.key(); } catch (_) {} if (n >= steps.length) done(); }, 26);
@@ -8444,7 +8444,7 @@ function miruType(i) {
 function miruTap() {
   const pg = miruPg; if (!pg) return;
   if (miruTyping) { const i = pg.i; clearInterval(miruTyping); miruTyping = 0; const sp = $('miru').querySelector('.ax > span'); sp.textContent = pg.pages[i];
-    const last = i === pg.pages.length - 1; $('miru').querySelector('.ax').classList.toggle('more', !last || !pg.act); if (last && pg.act) showMiruAction(); if (last) { clearTimeout(miruT); miruT = setTimeout(miruRest, pg.ms); } return; }
+    const last = i === pg.pages.length - 1; $('miru').querySelector('.ax').classList.toggle('more', !last || !pg.act); if (last && pg.act) showMiruAction(); if (last) { clearTimeout(miruT); miruT = setTimeout(miruRest, pg.ms + pg.pages[i].length * 40); } return; }
   if (pg.i < pg.pages.length - 1) { buzz(6); miruType(pg.i + 1); } else { clearTimeout(miruT); miruRest(); }
 }
 let miruOfferUp = false;   // her one-tap tip card is up; a popup opening over it sends her away
