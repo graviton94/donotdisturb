@@ -1942,11 +1942,12 @@ const ripple = (x, y, amp) => { rips.push({ x: x / W, y: y / H, age: 0, amp }); 
 const crackAt = (x, y, amp) => { crack = { x: x / W, y: y / H, age: 0, amp, seed: Math.floor(rnd() * 97) }; };
 
 // ---------- background music: composed loops (tools/game-page/bgm_compose.py -> bgm/*.ogg) ----------
-// title, main and fever play as looping buffers. The fever loop crossfades in while hack mode runs, the main loop goes
+// title, main and fever play as looping buffers. Hack mode cuts to the fever loop behind a rising stinger and tape-stops back, the main loop goes
 // soft and muffled when nobody has touched the board for a while, and pops duck it briefly so the hits stay on top.
 const BGM = {
   track: null, out: null, heat: 0, buf: {}, wait: {}, src: {}, g: {}, timer: null, feverOn: false, hot: false, calm: false, level: .5,
-  files: { title: 'bgm/title.ogg', main: 'bgm/main.ogg', fever: 'bgm/fever.ogg' },
+  files: { title: 'bgm/title.ogg', main: 'bgm/main.ogg', fever: 'bgm/fever.ogg', 'fever-in': 'bgm/fever-in.ogg', 'fever-out': 'bgm/fever-out.ogg' },
+  FEVER_IN: 60 / 172 * 2,   // the in-stinger is two beats at the fever tempo; the loop's first downbeat lands right after it
   load(name) {
     const c = ac(); if (!c) return Promise.resolve(null); if (this.buf[name]) return Promise.resolve(this.buf[name]);
     return this.wait[name] || (this.wait[name] = fetch(this.files[name]).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(b => (this.buf[name] = b)).catch(() => { delete this.wait[name]; return null; }));
@@ -1975,7 +1976,7 @@ const BGM = {
       if (this.track !== name) return;
       for (const k of Object.keys(this.src)) if (k !== name) this.layer(k, false, 1.2, true);
       this.layer(name, true, 1.2);
-      if (name === 'main') { this.load('fever'); delete this.buf.title; delete this.wait.title; }   // the title loop is not needed again this session
+      if (name === 'main') { this.load('fever'); this.load('fever-in'); this.load('fever-out'); delete this.buf.title; delete this.wait.title; }   // the title loop is not needed again this session
     });
   },
   stop(fade = .5) {
@@ -1986,10 +1987,26 @@ const BGM = {
   volume() { if (this.out && A.c) this.out.gain.setTargetAtTime(music ? this.level * mvol : .0001, A.c.currentTime, .1); },
   duck(k) { if (!this.out || !A.c || !this.track) return; const g = this.out.gain, t = A.c.currentTime, v = this.level * mvol; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(.0001, g.value), t); g.linearRampToValueAtTime(v * (k >= 6 ? .5 : .7), t + .02); g.linearRampToValueAtTime(v, t + .45); },
   fever(on) { this.feverOn = !!on; },
+  shot(name, at) { const c = A.c, b = this.buf[name]; if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.connect(this.out); s.start(at); },
+  feverIn() {   // rising stinger, the lobby drops out, and the fast loop hits on the next downbeat
+    const c = A.c, t = c.currentTime + .02, g = this.g.main.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(Math.max(.0001, g.value), t); g.linearRampToValueAtTime(.0001, t + this.FEVER_IN * .8);
+    this.shot('fever-in', t);
+    if (this.src.fever) this.layer('fever', false, .05, true);
+    const s = c.createBufferSource(), fg = c.createGain(); s.buffer = this.buf.fever; s.loop = true; fg.gain.value = .75; s.connect(fg); fg.connect(this.out); s.start(t + this.FEVER_IN);   // the fast loop is mastered hotter than the lobby
+    this.src.fever = s; this.g.fever = fg;
+  },
+  feverOut() {  // the fast loop tape-stops under a falling stinger, then the lobby comes back
+    const c = A.c, t = c.currentTime + .02, s = this.src.fever, fg = this.g.fever;
+    if (s) { s.playbackRate.setValueAtTime(1, t); s.playbackRate.linearRampToValueAtTime(.25, t + .6); fg.gain.cancelScheduledValues(t); fg.gain.setValueAtTime(fg.gain.value, t); fg.gain.linearRampToValueAtTime(.0001, t + .65);
+      s.stop(t + .7); delete this.src.fever; delete this.g.fever; setTimeout(() => { s.disconnect(); fg.disconnect(); }, 1000); }
+    this.shot('fever-out', t);
+    const g = this.g.main.gain; g.cancelScheduledValues(t); g.setValueAtTime(.0001, t + .35); g.linearRampToValueAtTime(1, t + 1.3);
+  },
   tick() {
     const c = A.c; if (!c || this.track !== 'main') return;
     const hot = this.feverOn && !!this.buf.fever;
-    if (hot !== this.hot && this.src.main) { this.hot = hot; this.layer('fever', hot, hot ? .3 : 1.2, !hot); this.layer('main', !hot, hot ? .5 : 1.5); }
+    if (hot !== this.hot && this.src.main) { this.hot = hot; if (hot) this.feverIn(); else this.feverOut(); }
     const calm = idleT > 25 && !hot;
     if (calm !== this.calm) { this.calm = calm; this.lp.frequency.setTargetAtTime(calm ? 1200 : 18000, c.currentTime, 1.2); this.cg.gain.setTargetAtTime(calm ? .55 : 1, c.currentTime, 1.2); }
   },

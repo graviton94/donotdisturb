@@ -805,3 +805,9 @@
 - The `BGM` object is now a buffer-loop player with the same API (start/stop/volume/duck). Fever crossfades in while hack mode is live (`BGM.fever(live)` in feverTick). The main loop goes muffled and quieter after 25 s idle. The title buffer is dropped once main starts.
 - The old note sequencer and the `__MUSIC__` injection were removed. music.json and music_mid.py remain only as the old score.
 - Checks: build ok, i18n ok, playtest no errors, and in-browser title→main→fever→main switching was verified.
+
+## BGM round 2 (2026-12-16)
+- Title is now T1 city-pop night (92 bpm, 16 bars, sax over Bbmaj7-A7-Dm7-Cm7 F7, plus a second theme over Gm9-C9-Fmaj7-Dm9). Main keeps its melody and form but uses the T1 band: DX EP / alto sax / vibes leads, Rhodes push-comping, clean guitar 16th cuts, syncopated bass, and 7th/9th chords.
+- Fever is liquid drum & bass at 172 bpm, full from beat 1, a seamless 22 s loop, so any fever length works.
+- Fever stingers are separate one-shots, not baked into the music: `bgm/fever-in.ogg` is a rising run plus snare roll (2 beats), and the loop's first downbeat is scheduled right after it. `bgm/fever-out.ogg` is a falling run plus low hit; the fever loop tape-stops (playbackRate 1→.25 over .6 s) and the main loop fades back.
+- Sketch concepts and the final listening page are in the "배경음 시안 (타이틀·피버)" artifact.
