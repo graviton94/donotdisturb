@@ -1717,6 +1717,7 @@ const sfx = {
   chip(k) { const f = pitch(1568, Math.floor(k / 2)); tone('square', f, f, .03, .05, { filt: 6000 }); tone('sine', f * 1.5, f * 1.5, .06, .06, { at: .01 }); },
   mult(k) { const f = pitch(130.8, k - 1); tone('sawtooth', f, f * 1.5, .15, .13, { filt: 1500, q: 7 }); tone('sine', f * 2, f * 2, .14, .12); },
   badge() { tone('triangle', 1318.5, 1318.5, .12, .12); tone('triangle', 1975.5, 1975.5, .18, .1, { at: .07 }); },
+  heart() { tone('sine', 880, 880, .12, .09); tone('sine', 1108.7, 1108.7, .12, .09, { at: .08 }); tone('sine', 1318.5, 1318.5, .32, .11, { at: .16 }); tone('triangle', 2637, 2637, .2, .03, { at: .16 }); },   // Miru's heart: a soft A-major lift
   whoosh() { hiss(.2, .28, { f0: 400, f1: 5000, q: 1.4, a: .07 }); },
   payoff(k) {
     tone('sine', 130, 34, .75, 1); hiss(.5, .26, { type: 'lowpass', f0: 7000, f1: 300, q: .7 });
@@ -8459,8 +8460,12 @@ function bondHello() {
   if (!bondToday()) return;
   bondGive('hello', 1);
   if (BOND.days < 2) return;
-  const grow = BOND.first && BOND.best >= BOND.first + 3;
-  const line = grow && BOND.days % 2 ? $t('miru_mem_grow', BOND.first, BOND.best) : $t('miru_mem_days', BOND.days);
+  const lines = [$t('miru_mem_days', BOND.days)];   // what we have together, one a day in turn
+  if (BOND.first && BOND.best >= BOND.first + 3) lines.push($t('miru_mem_grow', BOND.first, BOND.best));
+  if (BOND.mem.fever) lines.push($t('miru_mem_fever'));
+  if (BOND.mem.reset) lines.push($t('miru_mem_reset'));
+  if (BOND.mem.dare) lines.push($t('miru_mem_dare'));
+  const line = lines[BOND.days % lines.length];
   setTimeout(() => miruLater('n06', line), 5000);
 }
 
@@ -8554,7 +8559,7 @@ function dareStep(f) {   // a swipe answer moves the dare; returns true when it 
   BOND.lastDare = d.k; BOND.dare = null; BOND.fails = 0; BOND.dareEnd = Date.now(); bondMem('dare');
   const el = $('stage-dare'), sp = el.querySelector('span'); if (sp) sp.textContent = $t('dare_done');
   if (!reduce) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)', offset: .35 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' });
-  sfx.badge(); buzz([10, 30, 14]);
+  sfx.heart(); buzz([10, 30, 14]);
   bondGive('dare', 3); floatPop(el, HEART + '+3', 'heart');
   // a little battery too, capped per day by the core (lead-queue 15: snapshot miruDareReward {cells, leftToday}, call claimMiruDare)
   if (S?.miruDareReward?.leftToday > 0) api('claimMiruDare').then(o => { if (!o?.ok) return; applyState(o.state); reconcile(o.state); setTimeout(() => floatPop($('stage-energy'), `${curIc('battery')}+${o.cells}`, 'energy'), 500); }).catch(() => {});
@@ -8586,7 +8591,7 @@ const ALBUM = [
   { k: 'bond5', art: 'mascot/n06', t: () => $t('album_c_bond5'), h: () => $t('album_bond', 5) },
   { k: 'bond10', art: 'mascot/n08', t: () => $t('album_c_bond10'), h: () => $t('album_bond', 10) },
 ];
-window.__bond = { get: () => BOND, chip: dareChip, give: bondGive, praise: sayPraise, offer: dareTryOffer, make: dareMake };   // QA
+window.__bond = { say: line => miruSay('n01', '', { line, force: true }), get: () => BOND, chip: dareChip, give: bondGive, praise: sayPraise, offer: dareTryOffer, make: dareMake };   // QA
 function albumCount() { return ALBUM.filter(a => BOND.mem[a.k]).length; }
 function renderAlbum(b) {
   $('sheet-t').textContent = $t('album'); $('sheet-w').textContent = '';

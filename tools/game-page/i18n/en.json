@@ -1857,7 +1857,7 @@
  "miru_dare_skip": "Okay, let's skip this one!",
  "miru_dare_tip": "Clear it for 3 hearts! Long-press to skip.",
  "miru_bond_up": "Bond level {0}! Let's keep going together!|Bond level {0}. Hehe, I'm happy!",
- "miru_bond_card": "Bond level {0}! I put a memory card in the album.",
+ "miru_bond_card": "Bond {0}! New memory card in the album.",
  "miru_bond_status": "Bond level {0}. {1} more hearts to the next!",
  "miru_bond_max": "Max bond! We're the best team.",
  "miru_mem_days": "It's our day {0} together.",
@@ -1883,5 +1883,8 @@
  "album_h_dare": "Clear a Miru dare",
  "album_h_reset": "Do a reset",
  "album_h_sync": "Do a sync",
- "album_h_days": "Play 7 days"
+ "album_h_days": "Play 7 days",
+ "miru_mem_fever": "Remember our first fever? So flashy!",
+ "miru_mem_reset": "Our first reset was scary, but worth it!",
+ "miru_mem_dare": "So happy when you first cleared my dare!"
 }

@@ -4046,7 +4046,7 @@
 ],
 "ui:miru_bond_card": [
 "2e8016e996",
-"f9712d8db1"
+"e924016584"
 ],
 "ui:miru_bond_max": [
 "d63cc43419",
@@ -4260,6 +4260,10 @@
 "a2d76e1fdb",
 "0f794dd324"
 ],
+"ui:miru_mem_dare": [
+"b6b7efd77d",
+"c8e8a1e108"
+],
 "ui:miru_mem_days": [
 "bb997d4e02",
 "76678e1f02"
@@ -4267,6 +4271,10 @@
 "ui:miru_mem_empty_tap": [
 "c8f7135f2f",
 "ff18f282a1"
+],
+"ui:miru_mem_fever": [
+"66b7d96ea4",
+"5561a7debb"
 ],
 "ui:miru_mem_grow": [
 "665c56bd3b",
@@ -4291,6 +4299,10 @@
 "ui:miru_mem_post_reset": [
 "5425711411",
 "5162062b66"
+],
+"ui:miru_mem_reset": [
+"ba0431a221",
+"016a132902"
 ],
 "ui:miru_mem_spam_again": [
 "0f06a762e4",
