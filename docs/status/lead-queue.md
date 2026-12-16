@@ -26,4 +26,4 @@
    - b. 회차 비교: 회차별 기록(Lv10/25/50 도달 경과 시간, 최고 연쇄)을 저장하고 지난 회차 값을 내준다. "지난번보다 Lv10에 4분 빨리 왔어요!"
    - c. 다음 한 수: `bestUpgrade` {kind: level|star|mutation, appId, gainPermille, cost}. 목표 칩이 '살 앱' 말고 '할 강화'도 알려 준다.
    - d. 세트 근접: `setProgress` [{setId, owned, need, missingAppIds}]. "하나만 더 모으면 세트!"
-15. **미루 도전·친밀도 저장.** 화면 계획(docs/design/fun-miru-plan.md)의 도전 성공·하트·기억 기록을 세이브에 넣을 자리(`miruBond` {hearts, level, memories{}, dareStreak}). 기기 바꿔도 남아야 한다. 도전 성공에 재화 보상을 붙일지는 사용자 합의 뒤 정한다(1단계는 하트만).
+15. **미루 도전·친밀도 저장.** 화면 계획(docs/design/fun-miru-plan.md)의 도전 성공·하트·기억 기록을 세이브에 넣을 자리(`miruBond` {hearts, level, memories{}, dareStreak}). 기기 바꿔도 남아야 한다. 도전 성공 보상(12-16 사용자 결정): 하트 + 배터리 조금, 하루 한도 있음. 제안 계약: 스냅샷 `miruDareReward` {cells, leftToday}, 호출 `claimMiruDare` → {ok, cells, state}(한도·칸 수는 코어가 정함, 예: 1칸·하루 3번). 화면은 이미 이 이름으로 연결해 뒀고, 필드가 없으면 하트만 준다.
