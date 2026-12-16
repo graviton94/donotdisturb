@@ -84,7 +84,7 @@ def seq(a, steps):
     out = np.zeros(n, np.float32)
     for o, x in parts:
         out[o:o + len(x)] += x
-    return out / max(1, np.abs(out).max() / 0.7)
+    return out * (0.7 / max(1e-9, np.abs(out).max()))
 
 
 # ---------- MIDI parts ----------
@@ -141,11 +141,11 @@ for i in range(1, len(P) + 1):
 
 R.update({
     # board feel
-    "chip": ([k("i/tick_002", semi=2, gain=.8)], -12, [(i * .07, i, 1) for i in range(8)]),
+    "chip": ([k("i/tick_002", semi=2, gain=.8)], -18, [(i * .07, i, 1) for i in range(8)]),
     "mult": ([mid(kal(["E5", "B5"], step=.05, vel=80)), k("i/select_002", gain=.4)], -9, [(i * .22, i * 2, 1) for i in range(4)]),
     "whoosh": ([k("i/maximize_006", gain=.9)], -12, None),
     "payoff": ([k("x/impactPunch_medium_000", gain=.9), mid(kal(["C5", "E5", "G5", "C6", "E6"], step=.04, vel=96)), mid(chord(["C4", "G4", "E5"], dur=.6, vel=60), at=.04)], -3, None),
-    "coin": ([k("i/glass_001", semi=5, gain=.7)], -14, [(i * .06, i * 1.3, .5 + i * .04) for i in range(12)]),
+    "coin": ([k("i/glass_001", semi=5, gain=.7)], -19, [(i * .06, i * 1.3, .5 + i * .04) for i in range(12)]),
     "land": ([k("x/impactSoft_medium_000", gain=1), k("i/drop_002", gain=.35)], -5, None),
     "unit": ([k("x/impactPlate_heavy_000", gain=.7), mid(kal(["C5", "G5", "C6", "E6", "G6", "C7"], step=.055, vel=100, prog=M.GLOCK)), mid(chord(["C4", "E4", "G4", "C5"], dur=.9, vel=64, prog=M.BRASS), at=.05)], -3, None),
     "wave": ([k("x/impactPunch_heavy_001", gain=1), k("i/maximize_008", gain=.6)], -3, None),
@@ -153,7 +153,7 @@ R.update({
     "snap": ([k("i/click_002", gain=1)], -12, None),
     "snapback": ([k("i/switch_002", gain=1)], -16, None),
     "thud": ([k("x/impactSoft_heavy_000", gain=1)], -6, None),
-    "key": ([k("i/click_004", semi=4, gain=1)], -26, [(i * .052, (i * 5) % 3, 1) for i in range(10)]),
+    "key": ([k("i/tick_001", semi=2, gain=1), k("i/click_003", gain=.5)], -19, [(i * .052, (i * 5) % 3, 1) for i in range(10)]),
     # events
     "beep": ([k("i/bong_001", semi=12, gain=1, af="atrim=0:0.09")], -16, [(sum(.19 - j * .018 for j in range(i)), i, 1) for i in range(8)]),
     "boil": ([k("i/scratch_003", semi=-12, gain=1, af="lowpass=f=1400"), k("x/impactSoft_heavy_001", gain=.6)], -4, None),
@@ -168,7 +168,7 @@ R.update({
     "smash": ([k("x/impactGlass_heavy_000", gain=1), k("x/impactGlass_medium_002", gain=.6, at=.06)], -3, None),
     "heart": ([k("x/impactSoft_heavy_002", gain=1, af="lowpass=f=600"), k("x/impactSoft_heavy_003", gain=.7, at=.17, af="lowpass=f=600")], -4, None),
     "zap": ([k("d/zap1", gain=.7), k("i/maximize_009", gain=.5, at=.1)], -6, None),
-    "reel": ([k("i/tick_001", semi=7, gain=1)], -20, [(i * .06, 0, 1) for i in range(14)]),
+    "reel": ([k("i/tick_001", semi=7, gain=1)], -26, [(i * .06, 0, 1) for i in range(14)]),
     "jackpot": ([k("x/impactPunch_medium_001", gain=.8), mid(kal(["C5", "E5", "G5", "C6", "E6", "G6", "C7"], step=.06, vel=100, prog=M.GLOCK)), mid(chord(["C4", "G4", "C5", "E5"], dur=1.1, vel=70, prog=M.BRASS), at=.42)] + [k("i/glass_001", semi=8 + j, gain=.35, at=.45 + j * .07) for j in range(5)], -3, None),
     "fail": ([mid(fail_part)], -12, None),
     "pad": ([mid(pad_part)], -9, None),

@@ -1941,86 +1941,60 @@ function present(t) {
 const ripple = (x, y, amp) => { rips.push({ x: x / W, y: y / H, age: 0, amp }); if (rips.length > 8) rips.shift(); };
 const crackAt = (x, y, amp) => { crack = { x: x / W, y: y / H, age: 0, amp, seed: Math.floor(rnd() * 97) }; };
 
-// ---------- background music: composed note data (music.json) played by a small WebAudio band ----------
-// Two tracks (title, main). The main loop thins out to a pad when nobody has touched the board for a while and adds
-// an arpeggio + 16th hats while chains run. Pops duck it briefly so the hits stay on top. No audio files.
-const MUSIC = __MUSIC__;
-const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
-const midiOf = n => { const m = /^([A-G]#?)(\d)$/.exec(n); return m ? 12 * (+m[2] + 1) + NOTE[m[1]] : null; };
-const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-const CHORD = { C: [0, 4, 7], Dm: [2, 5, 9], Em: [4, 7, 11], F: [5, 9, 12], G: [7, 11, 14], Am: [9, 12, 16], E: [4, 8, 11], D: [2, 6, 9], A: [9, 13, 16], Bm: [11, 14, 18] };
-const parseBar = str => str.trim().split(/\s+/).map(t => t === '.' ? null : t === '-' ? '-' : midiOf(t));
+// ---------- background music: composed loops (tools/game-page/bgm_compose.py -> bgm/*.ogg) ----------
+// title, main and fever play as looping buffers. The fever loop crossfades in while hack mode runs, the main loop goes
+// soft and muffled when nobody has touched the board for a while, and pops duck it briefly so the hits stay on top.
 const BGM = {
-  track: null, step: 0, next: 0, timer: null, out: null, heat: 0, idle: 0,
+  track: null, out: null, heat: 0, buf: {}, wait: {}, src: {}, g: {}, timer: null, feverOn: false, hot: false, calm: false, level: .5,
+  files: { title: 'bgm/title.ogg', main: 'bgm/main.ogg', fever: 'bgm/fever.ogg' },
+  load(name) {
+    const c = ac(); if (!c) return Promise.resolve(null); if (this.buf[name]) return Promise.resolve(this.buf[name]);
+    return this.wait[name] || (this.wait[name] = fetch(this.files[name]).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(b => (this.buf[name] = b)).catch(() => { delete this.wait[name]; return null; }));
+  },
+  graph() {
+    const c = ac(); if (!c) return null;
+    if (!this.out) { this.out = c.createGain(); this.out.gain.value = .0001; this.cg = c.createGain(); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000; this.lp = lp;
+      this.bus = c.createGain(); this.out.connect(this.cg); this.cg.connect(lp); lp.connect(this.bus); this.bus.connect(c.destination); }
+    return c;
+  },
+  layer(name, on, fade = .8, kill = false) {   // fade one looping layer in or out (kill: stop it, so it restarts from bar 1 next time)
+    const c = A.c; if (!c) return;
+    if (on && !this.src[name]) { const b = this.buf[name]; if (!b) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = .0001; s.connect(g); g.connect(this.out); s.start(); this.src[name] = s; this.g[name] = g; }
+    const g = this.g[name]; if (!g) return;
+    g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(on ? 1 : .0001, c.currentTime, fade / 3);
+    if (!on && kill) { const s = this.src[name]; delete this.src[name]; delete this.g[name]; setTimeout(() => { try { s.stop(); } catch (_) {} s.disconnect(); g.disconnect(); }, fade * 1000 + 300); }
+  },
   start(name) {
-    if (!music || !MUSIC.tracks[name]) return;
-    const c = ac(); if (!c) return;
-    if (!this.out) { this.out = c.createGain(); this.out.gain.value = .0001; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; this.lp = lp; this.bus = c.createGain(); this.out.connect(lp); lp.connect(this.bus); this.bus.connect(A.c.destination); A.crush(6, 4, .5, this.out, this.bus); }
+    if (!music || !this.files[name]) return;
+    const c = this.graph(); if (!c) return;
     if (this.track === name && this.timer) return;
-    this.track = name; this.song = this.build(MUSIC.tracks[name]); this.step = 0; this.next = c.currentTime + .1;
-    this.out.gain.cancelScheduledValues(c.currentTime); this.out.gain.setTargetAtTime(.42 * mvol, c.currentTime, .6);
-    clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 30);
+    this.track = name; this.hot = false;
+    this.out.gain.cancelScheduledValues(c.currentTime); this.out.gain.setTargetAtTime(this.level * mvol, c.currentTime, .6);
+    clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 250);
+    this.load(name).then(() => {
+      if (this.track !== name) return;
+      for (const k of Object.keys(this.src)) if (k !== name) this.layer(k, false, 1.2, true);
+      this.layer(name, true, 1.2);
+      if (name === 'main') { this.load('fever'); delete this.buf.title; delete this.wait.title; }   // the title loop is not needed again this session
+    });
   },
-  stop(fade = .5) { if (!this.out || !A.c) return; this.out.gain.setTargetAtTime(.0001, A.c.currentTime, fade / 3); const t = this.timer; this.timer = null; setTimeout(() => { if (!this.timer) clearInterval(t); }, fade * 1000 + 100); if (!this.timer) clearInterval(t); this.track = null; },
-  volume() { if (this.out && A.c) this.out.gain.setTargetAtTime(music ? .42 * mvol : .0001, A.c.currentTime, .1); },
-  duck(k) { if (!this.out || !A.c || !this.timer) return; const g = this.out.gain, t = A.c.currentTime, v = .42 * mvol; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(.0001, g.value), t); g.linearRampToValueAtTime(v * (k >= 6 ? .4 : .62), t + .02); g.linearRampToValueAtTime(v, t + .45); },
-  build(tr) {  // flatten sections into bars: { chord, lead[], bell[], lift }
-    const bars = [];
-    for (const name of tr.order) { const sec = tr.sections[name], base = sec.same ? tr.sections[sec.same] : sec;
-      base.chords.forEach((ch, i) => bars.push({ chord: ch, lead: base.lead ? parseBar(base.lead[i]) : null, bell: base.bell ? parseBar(base.bell[i]) : null, lift: !!sec.lift, intro: !!sec.intro })); }
-    return { bpm: tr.bpm, bars };
+  stop(fade = .5) {
+    if (!this.out || !A.c) return; this.out.gain.setTargetAtTime(.0001, A.c.currentTime, fade / 3);
+    clearInterval(this.timer); this.timer = null; this.track = null; this.hot = false;
+    for (const k of Object.keys(this.src)) this.layer(k, false, fade, true);
   },
+  volume() { if (this.out && A.c) this.out.gain.setTargetAtTime(music ? this.level * mvol : .0001, A.c.currentTime, .1); },
+  duck(k) { if (!this.out || !A.c || !this.track) return; const g = this.out.gain, t = A.c.currentTime, v = this.level * mvol; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(.0001, g.value), t); g.linearRampToValueAtTime(v * (k >= 6 ? .5 : .7), t + .02); g.linearRampToValueAtTime(v, t + .45); },
+  fever(on) { this.feverOn = !!on; },
   tick() {
-    const c = A.c; if (!c || !this.song) return;
-    if (document.hidden) { this.next = c.currentTime + .1; return; }
-    const spb = 60 / this.song.bpm / 4;
-    while (this.next < c.currentTime + .12) { this.play(this.step, this.next, spb); this.step++; this.next += spb; }
-  },
-  play(step, t, spb) {
-    const bars = this.song.bars, bi = Math.floor(step / 16) % bars.length, s = step % 16, bar = bars[bi], root = CHORD[bar.chord] || CHORD.C;
-    const calm = this.track === 'main' && idleT > 25, hot = this.heat > 0 || bar.lift;
-    // lead / bell melody: note length = following holds
-    const line = bar.lead || bar.bell;
-    if (line && line[s] != null && line[s] !== '-') { let n = 1; while (s + n < 16 && line[s + n] === '-') n++;
-      if (bar.bell || calm) this.v.bell(t, hz(line[s]), n * spb); else this.v.lead(t, hz(line[s]), n * spb, hot); }
-    if (calm) { if (s === 0) root.forEach(i => this.v.pad(t, hz(60 + i), 16 * spb)); if (s === 0) this.v.bass(t, hz(36 + root[0]), 12 * spb, .08); return; }
-    // bass: root / fifth bounce
-    if ([0, 3, 6, 8, 11, 14].includes(s)) this.v.bass(t, hz(36 + root[0] + (s === 6 || s === 14 ? 7 : 0)), spb * (s % 8 === 0 ? 2.5 : 1.6), .14);
-    // chord stabs on the off-beats
-    if (s % 4 === 2) root.forEach(i => this.v.stab(t, hz(60 + i), spb * 1.4));
-    // drums
-    if (s === 0 || s === 8 || (bar.lift && s === 10)) this.v.kick(t);
-    if ((s === 4 || s === 12) && !bar.intro) this.v.snare(t);  // the title's first pass: kick and ticks only, the snare joins on the lift
-    if (bar.intro && s === 0) root.forEach(i => this.v.pad(t, hz(60 + i), 16 * spb));
-    if (s % 2 === 0 || hot) this.v.hat(t, s % 4 === 2 ? .05 : .03);
-    // chain layer: rising arpeggio while the heat lasts
-    { const tones = [...root, root[0] + 12, root[1] + 12]; if (hot || s % 2 === 1) this.v.arp(t, hz(72 + tones[s % tones.length]), spb * .9); }  // the digital shimmer: 8ths always, 16ths while chains run
-    if (s === 15) this.heat = Math.max(0, this.heat - 1);
-  },
-  v: {
-    o(t, type, f, dur, vol, o = {}) { const c = A.c, osc = c.createOscillator(), g = c.createGain(); if (type === 'pulse' && A.pulse) osc.setPeriodicWave(A.pulse); else osc.type = type === 'pulse' ? 'square' : type; osc.frequency.setValueAtTime(f, t); if (o.det) osc.detune.value = o.det;
-      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + (o.a || .005)); g.gain.setTargetAtTime(vol * (o.sus ?? .5), t + (o.a || .005), o.dec || .08); g.gain.setTargetAtTime(.0001, t + dur, o.rel || .05);
-      let n = osc; if (o.lp) { const f2 = c.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = o.lp; f2.Q.value = o.q || .7; osc.connect(f2); n = f2; }
-      n.connect(g); g.connect(BGM.out); osc.start(t); osc.stop(t + dur + (o.rel || .05) * 6); },
-    lead(t, f, dur, hot) { this.o(t, 'pulse', f, dur * .9, .055, { lp: hot ? 6000 : 4200, sus: .5, dec: .1 }); this.fm(t, f * 2, .18, .018); if (hot) this.o(t, 'square', f * 2, dur * .6, .02, { lp: 5000, sus: .3 }); },
-    fm(t, f, dur, vol, ratio = 3.5, index = 5) { const c = A.c, car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain();  // FM bell: a metallic digital chime
-      car.frequency.value = f; mod.frequency.value = f * ratio; mg.gain.setValueAtTime(f * index, t); mg.gain.exponentialRampToValueAtTime(f * .2, t + dur);
-      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      mod.connect(mg); mg.connect(car.frequency); car.connect(g); g.connect(BGM.out); car.start(t); mod.start(t); car.stop(t + dur + .02); mod.stop(t + dur + .02); },
-    bell(t, f, dur) { this.fm(t, f, Math.max(dur, .5), .07, 3.5, 4); this.fm(t, f * 2, .25, .015, 1.41, 3); },
-    bass(t, f, dur, vol) { this.o(t, 'triangle', f, dur, vol, { lp: 900, sus: .8, dec: .2 }); },
-    stab(t, f, dur) { this.o(t, 'pulse', f, dur * .7, .02, { lp: 3000, sus: .2, dec: .04 }); },
-    pad(t, f, dur) { this.o(t, 'pulse', f, dur, .013, { a: .4, lp: 1400, sus: .9, dec: .5, rel: .6, det: -9 }); this.o(t, 'square', f * 2, dur, .006, { a: .6, lp: 1800, sus: .9, dec: .5, rel: .6, det: 9 }); },
-    arp(t, f, dur) { this.o(t, 'pulse', f, dur * .5, .024, { lp: 6000, sus: .2, dec: .03 }); },
-    kick(t) { const c = A.c, osc = c.createOscillator(), g = c.createGain(); osc.frequency.setValueAtTime(130, t); osc.frequency.exponentialRampToValueAtTime(44, t + .16);
-      g.gain.setValueAtTime(.32, t); g.gain.exponentialRampToValueAtTime(.0001, t + .2); osc.connect(g); g.connect(BGM.out); osc.start(t); osc.stop(t + .22); },
-    noise(t, dur, vol, type, f) { const c = A.c, src = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); src.buffer = A.nb; fl.type = type; fl.frequency.value = f;
-      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); src.connect(fl); fl.connect(g); g.connect(BGM.out); src.start(t, Math.random() * .5); src.stop(t + dur + .02); },
-    snare(t) { this.noise(t, .1, .12, 'bandpass', 2600); this.o(t, 'pulse', 220, .05, .05, { sus: .2, dec: .02 }); },
-    hat(t, v) { this.noise(t, .018, v * 1.2, 'highpass', 9500); },  // short digital tick
+    const c = A.c; if (!c || this.track !== 'main') return;
+    const hot = this.feverOn && !!this.buf.fever;
+    if (hot !== this.hot && this.src.main) { this.hot = hot; this.layer('fever', hot, hot ? .3 : 1.2, !hot); this.layer('main', !hot, hot ? .5 : 1.5); }
+    const calm = idleT > 25 && !hot;
+    if (calm !== this.calm) { this.calm = calm; this.lp.frequency.setTargetAtTime(calm ? 1200 : 18000, c.currentTime, 1.2); this.cg.gain.setTargetAtTime(calm ? .55 : 1, c.currentTime, 1.2); }
   },
 };
-document.addEventListener('visibilitychange', () => { if (!A.c || !BGM.out) return; BGM.out.gain.setTargetAtTime(document.hidden ? .0001 : (music ? .42 * mvol : .0001), A.c.currentTime, .1); });
+document.addEventListener('visibilitychange', () => { if (!A.c || !BGM.out) return; BGM.out.gain.setTargetAtTime(document.hidden ? .0001 : (music ? BGM.level * mvol : .0001), A.c.currentTime, .1); });
 
 // ---------- state ----------
 const MSG = { Social: [$t('new_message'), $t('a_friend_mentioned_you'), $t('99_new_posts_in_the')], Work: [$t('meeting_starts_in_10_min'), $t('an_approval_request_arrived'), $t('3_new_emails')],
@@ -2759,6 +2733,18 @@ Object.assign(sfx, {
   snapback() { tone('sine', 900, 1400, .08, .06); },
   thud(s = .5) { tone('sine', 150 - 50 * s, 42, .16 + .12 * s, .3 + .35 * s); hiss(.07, .05 + .12 * s, { type: 'lowpass', f0: 1100, f1: 180 }); tone('square', 260 + s * 90, 170, .035, .03 + .03 * s, { filt: 1600, at: .025 }); },
 });
+// kit v2 (tools/game-page/sfx_kit.py): every cue plays its CC0 sample first; the synth above is the fallback until samples load
+{ const st = n => Math.pow(2, n / 12), jit = a => 1 + (Math.random() - .5) * a;
+  const KR = {   // args -> [rate, vol]
+    chip: k => [pitch(1, Math.floor(k / 2)), 1], mult: k => [pitch(1, k - 1), 1], payoff: k => [st(clamp((k || 1) - 1, 0, 7)), 1],
+    coin: p => [Math.pow(2, clamp(p || 0, 0, 1.2) * 1.3), 1], drill: n => [pitch(1, n % 12), 1], beep: h => [1 + (h || 0) * .5, 1],
+    wave: w => [st((w || 0) * 2), 1], key: () => [jit(.2), 1], reel: () => [jit(.06), 1], thud: (s = .5) => [1.1 - .2 * s, .55 + .45 * s],
+  };
+  for (const k of Object.keys(sfx)) { if (k === 'pop' || !KIT[k]) continue; const f = sfx[k];
+    sfx[k] = function (...a) { const [r, v] = KR[k] ? KR[k](...a) : [1, 1]; if (kit(k, v, r)) return; return f.apply(this, a); }; }
+  for (const k of Object.keys(AQSFX.A)) { if (!KIT['aq-' + k]) continue; const f = AQSFX.A[k];
+    AQSFX.A[k] = function () { if (kit('aq-' + k)) return; return f.apply(this, arguments); }; }
+}
 function startEvent(type) {
   if (busy || ev) return;
   busy = true; ev = { type, t: 0, d: Object.assign({}, arguments[1] || {}) }; EVENTS[type].start(ev);
@@ -4901,6 +4887,7 @@ Object.assign(THEMES, {
 });
 function cb19Sound(k, id = LOADOUT.sound) {
   if (!id) return false;
+  if (KIT['cb-' + id] && kit('cb-' + id, 1, pitch(1, clamp(k - 1, 0, 11)))) return true;
   if (id === 'pixel_tones') {
     const f = pitch(420, k); tone('square', f, f, .07, .1, {filt:4000}); tone('square', f*1.5, f*1.5, .07, .06, {at:.055});
   } else if (id === 'type_keys') {
@@ -7640,6 +7627,7 @@ function feverTick() {
   if (fvReadyPend && (!rdy || performance.now() - fvReadyPend > 10000)) fvReadyPend = 0;
   if (fvReadyPend && miruSay('b04', '', { line: $t('hv_fv_ready'), gap: 1500 })) fvReadyPend = 0;
   if (live) { if (!fvLocalOn) fvLastSec = -1; } fvLocalOn = live;
+  BGM.fever(live);
 }
 setInterval(feverTick, 100);
 function feverOver() {
