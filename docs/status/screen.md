@@ -787,5 +787,5 @@
 - 구분 규칙과 전수 점검표: docs/design/popup-vs-miru.md. 첫 등장 안내·미션 완료·패스 데이터·알림 줄 탭·포인트 탭·사라진 알림도 미루 채팅으로(miruLater 차례 대기, 말 못 하면 원래 방식). QA 훅 __hv, __fvsay, __goalcard, __mq, __rowsay.
 - 미루 채팅 한 페이지 = 말풍선 두 줄(ko 28자, en 46자, `lang_line_chars`). 360폭 실측 두 줄. 긴 페이지는 글자당 40ms 더 머문다. cc02787
 - 효과음 미디 1차: tools/game-page/sfx_mid.py → docs/design/sfx/*.mid (연쇄 팝 1~7, 코인 틱·롤업, 레벨업, 신기록). 미리듣기 아티팩트 "효과음 미디 시안"(GM 사운드폰트 렌더). 게임 연결은 승인 뒤. a7702b0
-- 테스트 APK: android.yml 수동 실행 49725283524, 소스 a7702b0 (ccr-miru-live-pilot). 저장소 이름이 graviton94/donotdisturb로 바뀜 — API는 새 이름으로 불러야 한다.
+- 테스트 APK: android.yml 수동 실행 49725283524, 소스 a7702b0 (ccr-miru-live-pilot). APK 빌드 성공(notification-cleaner-debug 16964629305). 에뮬레이터 점검 실패 2건: ① 처음 설치 터치(라이트·다크) — 타이틀 시작 탭이 touchcancel로 끊김(에뮬레이터 입력, 예전에도 같은 SHA에서 통과/실패 갈림) ② 잔액 점검 Ultra 패스 구매 뒤 "close panel" 18초 초과 — 같은 순서를 로컬 브라우저로 돌리면 정상 닫힘. 원인 미확정, 스크린샷 아티팩트는 이 세션에서 못 받음. 저장소 이름이 graviton94/donotdisturb로 바뀜 — API는 새 이름으로 불러야 한다.
 - 에셋 보드 재게시: 대기 0건(ui-celebrate 반영).
