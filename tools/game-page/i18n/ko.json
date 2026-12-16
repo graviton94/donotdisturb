@@ -1823,5 +1823,12 @@
  "gl_say_save": "{0}까지 {1}% 모았어요. 조금만 더!",
  "gl_next": "다음 앱",
  "gl_have": "가진 P",
- "gl_price": "가격"
+ "gl_price": "가격",
+ "miru_learn_stack": "같은 앱 알림끼리는 하나로 합쳐져요!",
+ "miru_learn_spam": "스팸에 연쇄가 닿으면 멈춰요. 밀어서 치워 주세요!",
+ "miru_learn_wild": "와일드 알림은 어떤 앱이랑도 합쳐져요!",
+ "miru_learn_alert": "시스템 알림은 안 합쳐져요. 밀어서 정리해요!",
+ "miru_learn_event": "이벤트 카드 알림이에요! 밀면 카드 효과가 터져요",
+ "miru_wallet": "P로 앱을 사고 강화할 수 있어요!",
+ "miru_row": "{0} 알림이에요."
 }

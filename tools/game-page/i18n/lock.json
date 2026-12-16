@@ -4060,6 +4060,26 @@
 "6dacf96219",
 "03a6f4960a"
 ],
+"ui:miru_learn_alert": [
+"cc70802be2",
+"0025d2342e"
+],
+"ui:miru_learn_event": [
+"7f6d25f867",
+"4e85888048"
+],
+"ui:miru_learn_spam": [
+"a9ab86eac6",
+"afbcaa5996"
+],
+"ui:miru_learn_stack": [
+"a68e81d01d",
+"4349d28d3c"
+],
+"ui:miru_learn_wild": [
+"3a27eb2236",
+"7fe7291bed"
+],
 "ui:miru_level": [
 "8aa9ccada0",
 "32b8f29285"
@@ -4191,6 +4211,10 @@
 "ui:miru_reward": [
 "95bd0e7ffd",
 "9ae300fd02"
+],
+"ui:miru_row": [
+"57d4b40e9d",
+"020e19215f"
 ],
 "ui:miru_season_start": [
 "c434c15518",
@@ -4391,6 +4415,10 @@
 "ui:miru_up_all": [
 "3ed785443d",
 "7c43baeb32"
+],
+"ui:miru_wallet": [
+"3cbd862f30",
+"d523d46337"
 ],
 "ui:miss": [
 "835365442b",

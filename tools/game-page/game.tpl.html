@@ -2610,7 +2610,7 @@ function refreshGoal(force) {
   api('panel').then(p => { GOAL = appGoal(S) || computeGoal(p); goalLv = p.state.level; GP = p; updateStageHud(); }).catch(() => {});
   // daily missions: say so the moment one is done (the reward waits in Daily visit)
   api('bm').then(m => { if (started) showDailyData(m); const done = (m.missions || []).filter(x => x.now >= x.goal).map(x => x.label);
-    if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => showNotice(m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l), 0, 'mission-' + i));
+    if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => { const t = m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l); miruLater('j02', t, () => showNotice(t, 0, 'mission-' + i)); });
     missDone = done; }).catch(() => {});
 }
 function goalPercent() {
@@ -3962,7 +3962,7 @@ async function endPointer(e) {
     else if (held.tile >= 0) tapTile(TILES[held.tile].key);
     else if (held.y < 38 && held.x > 265) openQuickHelp('energy');
     else if (held.y < 75 && held.x > 270) focusGoal();
-    else if (held.y < 76 && held.x < 270) openQuickHelp(held.x < 90 ? 'level' : 'wallet');
+    else if (held.y < 76 && held.x < 270) held.x < 90 ? openQuickHelp('level') : (miruSay('j07', '', { line: $t('miru_wallet'), gap: 0 }) || openQuickHelp('wallet'));
     return;
   }
   if (!r || awaitingSwipe || uiModalOpen()) { if (r) r.dx = 0; return; }
@@ -3978,7 +3978,7 @@ async function endPointer(e) {
         r.fly = r.dx = 0;
         if (o.state) applyState(o.state);
         if (o.reason === 'battery') noteMiruEmptySwipe();
-        else toast($t('that_notification_is_gone'), 'err');
+        else miruOr('c10', $t('that_notification_is_gone'), 'err');
         return;
       }
       onbAcceptSwipe(o);
@@ -3989,7 +3989,7 @@ async function endPointer(e) {
       toast($t('not_right_now'), 'err');
     } finally { awaitingSwipe = false; }
   } else if (tapped && !onbLocked()) {
-    openQuickHelp(r.d.kind === 'Spam' || r.d.kind === 'Call' ? 'spam' : 'stack', r.d);
+    rowSay(r.d);
   }
 }
 cv.addEventListener('pointerdown', beginPointer);
@@ -7577,11 +7577,13 @@ function coverNotice(covered) {
   el.classList.remove('on');
   if (!notice.pending.some(item => item.key === key)) showNotice(message, priority, key);
 }
+const LEARN_SD = { stack: 'a04', spam: 'c06', wild: 'b06', alert: 'a09', event: 'g07' };
+const LEARN_LINE = { stack: () => $t('miru_learn_stack'), spam: () => $t('miru_learn_spam'), wild: () => $t('miru_learn_wild'), alert: () => $t('miru_learn_alert'), event: () => $t('miru_learn_event') };
 function learn(key, message) {
   if (localStorage.getItem('learn-' + key)) return;
   if (onbLocked()) return;  // the guide speaks first; tips come after
   localStorage.setItem('learn-' + key, '1');
-  showNotice(message, 0, key);
+  miruLater(LEARN_SD[key] || 'a04', LEARN_LINE[key]?.() || message, () => showNotice(message, 0, key));
 }
 let lastGauge = 0, overloadNoticeAt = -1e9;
 function watchIndicators(st) {
@@ -7645,10 +7647,15 @@ function feverFx() {   // pa-jijik at the charge icon, a pulse BANG, then hack m
   after(.09, () => { tex('pulse-ring', tx, ty, 120, [255, 210, 90], .5, { rot: 0, grow: 2.4 }); tex('shock-ring', tx, ty, 140, [255, 210, 90], .45, { grow: 2.8 }); tex('impact-flash', tx, ty, 160, WHITE, .2, { grow: .3, amax: .8 }); if (!reduce) { kick(zoom, .6); shake = Math.max(shake, 5); } });
   after(.2, () => { hackFlash = reduce ? 0 : .45; chainGlitch = Math.max(chainGlitch, .55); tex('scanlines', 195, H / 2, H, HACK, .5, { rot: 0, grow: 0, amax: .12 }); tex('broken-frame', 195, H / 2, W * 1.1, HACK, .4, { rot: 0, grow: .05, amax: .7 }); });
 }
+function rowSay(d) {   // a tap on a row: Miru says what it is from the corner; the card only if she can't speak
+  const spam = d.kind === 'Spam' || d.kind === 'Call', ap = d.app && (P?.apps || []).find(a => a.id === d.app);
+  const line = spam ? $t('miru_learn_spam') : !d.merges ? $t('notice_card_detail') : [$t('miru_row', d.name), fxLine(d.app), ap ? $t('row_app_info', ap.level || 1, ap.incomePerMinShort || '0').replace(/ /g, '\u00a0') : ''].filter(Boolean).join(' ');
+  if (!miruSay(spam ? 'c06' : 'a04', '', { line, gap: 0 })) openQuickHelp(spam ? 'spam' : 'stack', d);
+}
 function feverSay() {   // the fever has no card: a tap on the bolt or the gauge gets one line from Miru in the corner
   const fv = S?.fever; if (!fv) return openQuickHelp('overload');
   const left = feverLeft();
-  miruSay('b04', '', { line: left > 0 ? $t('fv_say_live', Math.ceil(left / 1000)) : fv.ready ? $t('hv_fv_ready') : $t('fv_say_charge', fv.gauge, Math.round(fv.durationMs / 1000), (fv.multPermille / 1000).toLocaleString(I18N.lang)), gap: 0 });
+  miruOr('b04', left > 0 ? $t('fv_say_live', Math.ceil(left / 1000)) : fv.ready ? $t('hv_fv_ready') : $t('fv_say_charge', fv.gauge, Math.round(fv.durationMs / 1000), (fv.multPermille / 1000).toLocaleString(I18N.lang)));
 }
 async function startFever() {
   const fv = S?.fever;
@@ -8129,7 +8136,7 @@ window.addEventListener('resize', onbSpot);
 
 // QA only: show the empty-battery card with a pretend empty meter (the state is restored by the next snapshot)
 let qaEmpty = false;
-window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
+window.__mq = () => miruQ.map(q => q.text); window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
 window.__hv = async (patch, kind, liveMs) => { closeQuickHelp(); if (liveMs) feverEnd = performance.now() + liveMs; await openQuickHelp(kind); Object.assign(S, patch || {}); renderQuickHelp(); };   // QA: help cards in a given state
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };
 window.__onb = () => ({ step: onbPlaying ? 'swipe_animating' : onb?.step || 'done', locked: onbLocked(), rowId: onbRowId,
@@ -8441,6 +8448,15 @@ function miruTap() {
   if (pg.i < pg.pages.length - 1) { buzz(6); miruType(pg.i + 1); } else { clearTimeout(miruT); miruRest(); }
 }
 let miruOfferUp = false;   // her one-tap tip card is up; a popup opening over it sends her away
+// corner lines that wait their turn (tips, missions): one at a time, ~3 s each; one that waited 15 s takes its fallback
+const miruQ = [];
+function miruLater(sticker, text, fallback) { if (localStorage.getItem('miruOff')) return fallback?.(); miruQ.push({ sticker, text, fallback, t: performance.now() }); }
+setInterval(() => {
+  const q = miruQ[0]; if (!q) return;
+  if (performance.now() - q.t > 15000) { miruQ.shift(); q.fallback?.(); return; }
+  if (miruTyping || performance.now() - miruAt < 3200) return;
+  if (miruSay(q.sticker, '', { line: q.text, gap: 3200 })) miruQ.shift();
+}, 400);
 // status during play goes to Miru in the corner (the board keeps going); a toast only when she can't speak right now
 function miruOr(sticker, text, kind) { if (!miruSay(sticker, '', { line: text, gap: 0 })) toast(text, kind); }
 function miruSay(sticker, key, opt = {}) {
@@ -9201,7 +9217,7 @@ function showDailyData(m) {
   if (paid == null || localStorage.getItem('daily-data-shown') === String(utcDay)) return;
   localStorage.setItem('daily-data-shown', String(utcDay));
   flyReward($('stage-energy').getBoundingClientRect(), DIMG, '+' + paid.toLocaleString());
-  showNotice($t('speed_daily_paid', paid), 0, 'pass-data');
+  miruLater('k06', $t('speed_daily_paid', paid), () => showNotice($t('speed_daily_paid', paid), 0, 'pass-data'));
 }
 const MYPASS_IC = { speed: 'pass-speed', prestige: 'pass-backup', 'daily-data': 'pass-daily', 'ad-free': 'pass-adfree' };
 function renderMySpeed(b) {

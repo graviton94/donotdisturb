@@ -88,15 +88,13 @@ async function exercise(browser, scheme) {
   const { page, open, errors } = await fixture(browser, scheme);
 
   if (!before) {
-    await page.evaluate(() => window.__dbg.refresh());
-    const notice = page.locator('#progress-notice.on');
-    await notice.waitFor();
-    const message = await notice.textContent();
+    // board explanations are Miru's corner lines now: held while a sheet is up, said once the board is back
     await open('up');
-    assert.equal(await notice.count(), 0, 'a board explanation must pause when the upgrade sheet opens');
+    await page.evaluate(() => window.__dbg.refresh()); await page.waitForTimeout(1200);
+    assert.notEqual(await page.evaluate(() => window.__miru().state), 'on', 'Miru must not talk over the upgrade sheet');
     await take(page, scheme, '09-notice-upgrade');
     await page.locator('#scrim').dispatchEvent('click');
-    await page.waitForFunction(text => document.querySelector('#progress-notice.on')?.textContent === text, message);
+    await page.waitForFunction(() => window.__miru().state === 'on' && window.__miru().text.length > 0, null, { timeout: 8000 });
     await take(page, scheme, '09-notice-resumed');
   }
 

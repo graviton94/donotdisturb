@@ -1823,5 +1823,12 @@
  "gl_say_save": "{1}% of the way to {0}. Almost there!",
  "gl_next": "Next app",
  "gl_have": "You have",
- "gl_price": "Price"
+ "gl_price": "Price",
+ "miru_learn_stack": "Notifications from the same app merge into one!",
+ "miru_learn_spam": "Chains stop at spam. Swipe it away!",
+ "miru_learn_wild": "Wild notifications merge with any app!",
+ "miru_learn_alert": "System alerts don't merge. Swipe them away!",
+ "miru_learn_event": "An event card notification! Swipe it to fire the card",
+ "miru_wallet": "Spend P to buy and upgrade apps!",
+ "miru_row": "That's {0}."
 }
