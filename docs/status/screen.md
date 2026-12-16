@@ -822,3 +822,4 @@
 - "1 alerts" fixed with title_badge_1. Boot screen uses the same sky.
 - Painted sky + two skyline strips delivered (tools/game-page/ui/title-bg, magenta keyed); the CSS gradient stays underneath as fallback. Clouds drift layer lowered to .28.
 - Round 2: sky zoomed (auto 125%, bottom padded with the image's own glow), sun disk + backlight drawn by .lock-halo behind Miru's waist (top 63%), skyline layers enlarged (far 82%, near 52% of a 40% band). Wide screens (>=10/16) fall back to cover.
+- Loading screen (#boot) uses the same painted sky, skyline (::before) and a sun glow behind the SD, so loading -> title reads as one scene.

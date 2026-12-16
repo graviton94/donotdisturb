@@ -12,7 +12,9 @@
 
 /* Daylight lock screen shared by the startup title and the cosmetic preview. */
 #boot,#title-preview{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:100;overflow:hidden;color:#2a1f4f;background:linear-gradient(180deg,#6b4bb8 0%,#a05aae 30%,#f2709c 58%,#ff9a7a 74%,#ffb36b 86%,#ffc98a 100%);font-family:var(--font,system-ui,sans-serif)}
-#boot{background:radial-gradient(70% 30% at 50% 84%,#ffe0a0cc 0,transparent 70%),linear-gradient(180deg,#6b4bb8 0%,#a05aae 30%,#f2709c 58%,#ff9a7a 74%,#ffb36b 86%,#ffc98a 100%)}
+#boot{background:radial-gradient(circle at 50% 60%,#fff6cf 0,#ffe7a6 18vmin,#ffd88ccc 19vmin,#ffc27a55 26vmin,#ffb36b00 40vmin),url(img/ui/title-bg/sky.webp) center 100%/auto 125% no-repeat,linear-gradient(180deg,#6b4bb8 0%,#a05aae 30%,#f2709c 58%,#ff9a7a 74%,#ffb36b 86%,#ffc98a 100%)}
+#boot::before{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;pointer-events:none;background:url(img/ui/title-bg/skyline-near.webp) 62% 100%/auto 52% no-repeat,url(img/ui/title-bg/skyline-far.webp) 30% 100%/auto 82% no-repeat}
+@media (min-aspect-ratio:10/16){#boot{background-size:auto,cover,auto}}
 #boot[hidden],#title-preview[hidden],.lock-scene [hidden]{display:none}
 #boot .boot-load{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;text-align:center}
 #boot .boot-dnd{position:absolute;top:calc(var(--st,0px) + 56px);left:50%;transform:translateX(-50%);width:max-content;display:flex;align-items:center;gap:7px;padding:6px 13px 6px 9px;border-radius:99px;background:#ffffff38;border:1px solid #ffffff70;color:#fff;font:700 12.5px/1.2 var(--font);white-space:nowrap;backdrop-filter:blur(10px)}
