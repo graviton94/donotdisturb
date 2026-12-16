@@ -814,3 +814,10 @@
 - Fever rewritten as a mood flip (user: no need to follow the lobby chords or instruments). It is now dark cyber electro at 160 bpm in E phrygian (Em-Em-F-F-Em-Em-D-B): saw lead hook, square arps, 16th saw bass, poly-synth off-beat stabs, four-on-the-floor. The stingers were retuned to E/160. The loop plays at gain .55 because it is mastered about 7 dB hotter than the lobby.
 - Fever rewritten again as a hard-rock battle cue (a heat-mode feel, original composition) at 168 bpm in E minor. It uses distorted power-chord 8th chugs, a synth brass plus overdriven guitar hook, picked bass, and a rock kit with double-kick runs and strings in the second eight. The stingers are a brass rise in and a brass fall plus power-chord hit out. Loop gain is .8.
 - Fever now runs at 190 bpm. Rhythm guitar is real CC0 samples from Karoryfer Black and Green Guitars ("black" staccato and twang, E2-B3). They are power-chord chugs, distorted (two-stage tanh plus cab EQ) and double-tracked in `bgm_compose.py`. Render with `python3 tools/game-page/bgm_compose.py OUT KARORYFER_DIR`; the samples are not committed. There are also chopped 16th poly-synth stabs (gate `x.xxx.x.xx.xx.x.`) with 32nd stutters at each eighth bar's end. The stingers are at 190. Loop gain is .7.
+
+## Title: sunset city-pop look (2026-12-16)
+- Sky #6b4bb8 -> #f2709c -> #ffb36b with a horizon glow, one slow cloud layer (transform only), two-layer CSS/SVG skyline at the bottom (almost no window lights).
+- Logo white glow; date, footer, home bar white; DnD chip and slide button are translucent white glass; alert cards near-white glass.
+- Warm, faint halo instead of the white blob. Pile cards no longer fade (no text bleed); new alert drops a shorter distance.
+- "1 alerts" fixed with title_badge_1. Boot screen uses the same sky.
+- Painted background (sky + skyline) ordered on the asset board; CSS version stays as fallback.

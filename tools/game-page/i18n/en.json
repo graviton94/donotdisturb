@@ -1830,5 +1830,6 @@
  "miru_learn_alert": "System alerts don't merge. Swipe them away!",
  "miru_learn_event": "An event card notification! Swipe it to fire the card",
  "miru_wallet": "Spend P to buy and upgrade apps!",
- "miru_row": "That's {0}."
+ "miru_row": "That's {0}.",
+ "title_badge_1": "1 alert"
 }

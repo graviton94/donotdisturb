@@ -1830,5 +1830,6 @@
  "miru_learn_alert": "시스템 알림은 안 합쳐져요. 밀어서 정리해요!",
  "miru_learn_event": "이벤트 카드 알림이에요! 밀면 카드 효과가 터져요",
  "miru_wallet": "P로 앱을 사고 강화할 수 있어요!",
- "miru_row": "{0} 알림이에요."
+ "miru_row": "{0} 알림이에요.",
+ "title_badge_1": "알림 1"
 }
