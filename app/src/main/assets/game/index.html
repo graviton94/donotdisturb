@@ -1004,6 +1004,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #cf.on .box{transition:transform .38s var(--ease-spring)}
 #ret.on .card{transition:transform .42s var(--ease-spring)}
 #sheet[data-kind=shop] #sheet-b .it{content-visibility:auto;contain-intrinsic-size:auto 100px}#sheet-b .it.lz{display:none}
+body.miru-up #sheet-b::after{content:"";display:block;height:200px}
 #sheet[data-kind=book] #sheet-b .book-i{content-visibility:auto;contain-intrinsic-size:auto 79px}
 /* line breaks (12-15): words never split; titles/buttons/short copy balanced, longer copy avoids orphans */
 body{word-break:keep-all;overflow-wrap:break-word}
@@ -8611,6 +8612,7 @@ let miruState = 'off', miruSide = 'r', miruAnim = null, miruPg = null, miruTypin
 // motion: in from her own side fast with an overshoot and a wobble; out with a small wind-up then a whoosh
 function miruMove(state, side = miruSide) {
   const el = $('miru'), s0 = miruSide;
+  document.body.classList.toggle('miru-up', state === 'on');   // a sheet under her gets room to scroll its last rows clear of her
   const X = (st, sd) => { const k = sd === 'r' ? 1 : -1; return st === 'on' ? '0px' : st === 'peek' ? (k * 18) + 'px' : `calc(${k * 100}% + ${k * 40}px)`; };
   let from = miruState === 'off' || side !== s0 ? X('off', side) : X(miruState, s0);
   if (side !== s0) { el.classList.toggle('l', side === 'l'); miruSide = side; }
