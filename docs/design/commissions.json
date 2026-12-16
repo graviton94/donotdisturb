@@ -1,57 +1,6 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [
-  {
-   "id": "mascot-n",
-   "title": "마스코트 N. 판 칭찬·도전·친밀도 SD 8장",
-   "priority": 1,
-   "board": "미루 발주 보드",
-   "dest": "tools/game-page/ui/mascot/n01..n08.webp",
-   "note": "SDR template of the mascot board (character sheet + 2x2 SD ref attached), one prompt per sticker, magenta #FF00FF",
-   "items": [
-    {
-     "id": "n01",
-     "note": "미루 도전 제안 (판 시작) · 도전 카드 내밀기",
-     "desc": "Offering a little challenge: she holds out one big white card toward the viewer with both hands, the card shows only a simple amber star and three small empty circles (no letters or numbers), playful confident grin with one eyebrow raised, one small amber sparkle at the card corner. Front-facing, looking at the viewer, face fully visible and not covered; the prop is held in front of her chest, drawn LARGE (about 35% of the sticker width) with the same bold outline, like the clipboard, stopwatch and basket stickers of this set."
-    },
-    {
-     "id": "n02",
-     "note": "도전 성공 · 카드 들고 점프",
-     "desc": "Challenge cleared: she jumps up with the same white star card held high in one hand, the three circles on it now filled amber, other fist pumped, eyes squeezed shut in joy, big open-mouth smile, two small red hearts and amber sparkles popping around her."
-    },
-    {
-     "id": "n03",
-     "note": "도전 실패 · 다음 판 응원 · 아쉬워도 화이팅",
-     "desc": "Not this time, next time for sure: a small sweat drop on her temple, sheepish smile, both fists raised in front of her chest in a cheerful \"fighting!\" pose, one tiny amber sparkle."
-    },
-    {
-     "id": "n04",
-     "note": "아깝게 끊긴 연쇄 · 두 손으로 입 가리기",
-     "desc": "So close!: both hands covering her mouth, eyes wide open in surprise, eyebrows raised, a few short blue shock lines beside her head, hair slightly bouncing."
-    },
-    {
-     "id": "n05",
-     "note": "친밀도 단계 오름 · 수줍은 하트",
-     "desc": "Shy and happy: strong blush on her cheeks, eyes half-closed in a bashful smile, holding a small glossy red heart with both hands at her chest, two tiny red hearts floating above her head. Front-facing, looking at the viewer, face fully visible and not covered; the prop is held in front of her chest, drawn LARGE (about 35% of the sticker width) with the same bold outline, like the clipboard, stopwatch and basket stickers of this set."
-    },
-    {
-     "id": "n06",
-     "note": "기억 카드 · 첫 기록 회상 · 사진 보여 주기",
-     "desc": "Sharing a memory: she holds up one instant photo toward the viewer with both hands; the photo shows only a simple light-blue sky with one small amber star (no people, no text), warm nostalgic smile with soft eyes, one small amber sparkle. Front-facing, looking at the viewer, face fully visible and not covered; the prop is held in front of her chest, drawn LARGE (about 35% of the sticker width) with the same bold outline, like the clipboard, stopwatch and basket stickers of this set."
-    },
-    {
-     "id": "n07",
-     "note": "칭찬 · 잘했어요 · 팔짱 끼고 뿌듯",
-     "desc": "Proud of the player: arms crossed in front of her chest, chin slightly up, confident satisfied closed-eye smile with a small nod, two small amber sparkles beside her face."
-    },
-    {
-     "id": "n08",
-     "note": "친밀도 최고 단계 · 하트 쿠션 꼭 안기",
-     "desc": "Best friends: she hugs a big plush red heart-shaped cushion to her chest with both arms, cheek pressed against it, eyes closed in a blissful smile, light blush, three tiny red hearts floating around. Front-facing, looking at the viewer, face fully visible and not covered; the prop is held in front of her chest, drawn LARGE (about 35% of the sticker width) with the same bold outline, like the clipboard, stopwatch and basket stickers of this set."
-    }
-   ]
-  }
- ],
+ "pending": [],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
@@ -4315,6 +4264,58 @@
      "desc": "Row 2, near layer: closer, lower buildings (tallest about 60% of the row height) in deep purple #3A2160, with simple rooftop details (water tanks, antennas, a small billboard frame left blank, stair boxes). Only 5 or 6 tiny warm lit windows #FFD27A in the whole strip, spread out. A thin warm rim #6E3A7A on the top edges."
     }
    ]
+  },
+  {
+   "id": "mascot-n",
+   "title": "마스코트 N. 판 칭찬·도전·친밀도 SD 8장",
+   "priority": 1,
+   "board": "미루 발주 보드",
+   "dest": "tools/game-page/ui/mascot/n01..n08.webp",
+   "note": "SDR template of the mascot board (character sheet + 2x2 SD ref attached), one prompt per sticker, magenta #FF00FF",
+   "items": [
+    {
+     "id": "n01",
+     "note": "미루 도전 제안 (판 시작) · 도전 카드 내밀기",
+     "desc": "Offering a little challenge: she holds out one big white card toward the viewer with both hands, the card shows only a simple amber star and three small empty circles (no letters or numbers), playful confident grin with one eyebrow raised, one small amber sparkle at the card corner. Front-facing, looking at the viewer, face fully visible and not covered; the prop is held in front of her chest, drawn LARGE (about 35% of the sticker width) with the same bold outline, like the clipboard, stopwatch and basket stickers of this set."
+    },
+    {
+     "id": "n02",
+     "note": "도전 성공 · 카드 들고 점프",
+     "desc": "Challenge cleared: she jumps up with the same white star card held high in one hand, the three circles on it now filled amber, other fist pumped, eyes squeezed shut in joy, big open-mouth smile, two small red hearts and amber sparkles popping around her."
+    },
+    {
+     "id": "n03",
+     "note": "도전 실패 · 다음 판 응원 · 아쉬워도 화이팅",
+     "desc": "Not this time, next time for sure: a small sweat drop on her temple, sheepish smile, both fists raised in front of her chest in a cheerful \"fighting!\" pose, one tiny amber sparkle."
+    },
+    {
+     "id": "n04",
+     "note": "아깝게 끊긴 연쇄 · 두 손으로 입 가리기",
+     "desc": "So close!: both hands covering her mouth, eyes wide open in surprise, eyebrows raised, a few short blue shock lines beside her head, hair slightly bouncing."
+    },
+    {
+     "id": "n05",
+     "note": "친밀도 단계 오름 · 수줍은 하트",
+     "desc": "Shy and happy: strong blush on her cheeks, eyes half-closed in a bashful smile, holding a small glossy red heart with both hands at her chest, two tiny red hearts floating above her head. Front-facing, looking at the viewer, face fully visible and not covered; the prop is held in front of her chest, drawn LARGE (about 35% of the sticker width) with the same bold outline, like the clipboard, stopwatch and basket stickers of this set."
+    },
+    {
+     "id": "n06",
+     "note": "기억 카드 · 첫 기록 회상 · 사진 보여 주기",
+     "desc": "Sharing a memory: she holds up one instant photo toward the viewer with both hands; the photo shows only a simple light-blue sky with one small amber star (no people, no text), warm nostalgic smile with soft eyes, one small amber sparkle. Front-facing, looking at the viewer, face fully visible and not covered; the prop is held in front of her chest, drawn LARGE (about 35% of the sticker width) with the same bold outline, like the clipboard, stopwatch and basket stickers of this set."
+    },
+    {
+     "id": "n07",
+     "note": "칭찬 · 잘했어요 · 팔짱 끼고 뿌듯",
+     "desc": "Proud of the player: arms crossed in front of her chest, chin slightly up, confident satisfied closed-eye smile with a small nod, two small amber sparkles beside her face."
+    },
+    {
+     "id": "n08",
+     "note": "친밀도 최고 단계 · 하트 쿠션 꼭 안기",
+     "desc": "Best friends: she hugs a big plush red heart-shaped cushion to her chest with both arms, cheek pressed against it, eyes closed in a blissful smile, light blush, three tiny red hearts floating around. Front-facing, looking at the viewer, face fully visible and not covered; the prop is held in front of her chest, drawn LARGE (about 35% of the sticker width) with the same bold outline, like the clipboard, stopwatch and basket stickers of this set."
+    }
+   ],
+   "delivered": "2026-12-16",
+   "source": "docs/design/ui-assets/_sheets/mascot-n/"
   }
  ]
 }
