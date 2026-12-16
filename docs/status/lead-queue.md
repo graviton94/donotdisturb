@@ -19,3 +19,11 @@
 
 12. **패스 "게임 속도 ×N" 문구 (12-15)**: 코어에서 패스 속도는 판 전체가 빨라지는 게 아니다. 켜 둔 동안 수입은 터보·울트라 모두 최대 +80%(`min(2000, speed-1000) × 400‰`), 오프라인 정산 시간만 ×3.5 / ×8(상한 안). 상점 패스 카드와 "내 패스" 타일이 "게임 속도 ×8"이라고 써서 과장이다. 문구를 정해 주고, 화면이 보여 줄 수 있게 `activeIncomeBonusPermille`, `offlineTimePermille` 같은 값을 계약에 내 달라. 상품 구성·가격은 그대로.
 13. **★ 시트 영어 제목 (12-15)**: `star-copy.v1.json`의 "App ability upgrades"가 360px 폭에서 15px까지 줄여야 한 줄에 들어간다. 더 짧은 영어 제목(예: "App upgrades")을 검토해 달라.
+
+## 코어 세션 추후 발주 (12-16, 화면 세션 제안)
+14. **성장 루트 가이드용 값 4종.** 화면이 미루 채팅으로 안내하려면 필요하다.
+   - a. 환생 타이밍: `resetAdvice` {files, stalled(bool: 최근 N분 레벨·수입 증가가 기준 이하), expectedSpeedupPermille}. 미루가 "지금 새로 시작하면 파일 N개"를 먼저 말한다.
+   - b. 회차 비교: 회차별 기록(Lv10/25/50 도달 경과 시간, 최고 연쇄)을 저장하고 지난 회차 값을 내준다. "지난번보다 Lv10에 4분 빨리 왔어요!"
+   - c. 다음 한 수: `bestUpgrade` {kind: level|star|mutation, appId, gainPermille, cost}. 목표 칩이 '살 앱' 말고 '할 강화'도 알려 준다.
+   - d. 세트 근접: `setProgress` [{setId, owned, need, missingAppIds}]. "하나만 더 모으면 세트!"
+15. **미루 도전·친밀도 저장.** 화면 계획(docs/design/fun-miru-plan.md)의 도전 성공·하트·기억 기록을 세이브에 넣을 자리(`miruBond` {hearts, level, memories{}, dareStreak}). 기기 바꿔도 남아야 한다. 도전 성공에 재화 보상을 붙일지는 사용자 합의 뒤 정한다(1단계는 하트만).

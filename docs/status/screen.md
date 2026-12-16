@@ -823,3 +823,8 @@
 - Painted sky + two skyline strips delivered (tools/game-page/ui/title-bg, magenta keyed); the CSS gradient stays underneath as fallback. Clouds drift layer lowered to .28.
 - Round 2: sky zoomed (auto 125%, bottom padded with the image's own glow), sun disk + backlight drawn by .lock-halo behind Miru's waist (top 63%), skyline layers enlarged (far 82%, near 52% of a 40% band). Wide screens (>=10/16) fall back to cover.
 - Loading screen (#boot) uses the same painted sky, skyline (::before) and a sun glow behind the SD, so loading -> title reads as one scene.
+
+### 12-16 · 한 판의 재미 + 미루 키우기 계획
+- 계획: docs/design/fun-miru-plan.md (판 칭찬 · 미루 도전 · 친밀도/기억/앨범). 시안 아티팩트 "한 판의 재미 + 미루 키우기 · 계획 시안".
+- 발주: 미루 발주 보드 N (n01~n08), commissions.json pending mascot-n.
+- 코어 요청: lead-queue 14(성장 가이드 값 4종), 15(도전·친밀도 저장).
