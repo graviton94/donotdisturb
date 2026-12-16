@@ -1,6 +1,54 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [],
+ "pending": [
+  {
+   "id": "title-sky",
+   "title": "타이틀 배경 · 노을 하늘 (1장)",
+   "priority": 1,
+   "cols": 1,
+   "rows": 1,
+   "cell": [
+    1024,
+    1536
+   ],
+   "dest": "docs/design/ui-assets/_sheets/title-sky.png",
+   "intro": "Full-screen portrait background for the title screen of a cute phone game. Painted anime background art in the mood of a 1980s Japanese city-pop album cover at sunset: smooth, clean gradients, soft painterly clouds, dreamy and warm, not realistic photo.",
+   "rules": "ONE image only, portrait 1024x1536 (2:3), the whole canvas painted edge to edge (no magenta, no transparency). Sky only: no buildings, no ground, no sea, no people, no characters, no birds, no text, no letters, no logos, no frame. Smooth gradients without grain or noise. Keep the middle band (from 20% to 75% of the height) calm and low in contrast, because a logo, notification cards and a character sit on top of it.",
+   "items": [
+    {
+     "id": "title_sky",
+     "note": "노을 하늘 전체 화면",
+     "desc": "Vertical sunset gradient: deep violet #6B4BB8 at the top, through rose pink #F2709C in the middle, to warm peach orange #FFB36B near the bottom and a light golden #FFD59A glow at the horizon. A big soft sun half sunk at the horizon, centred, about 80% down the image, with a gentle halo (no lens flare). A few long soft clouds lit pink and orange from below, mostly in the upper third and just above the horizon. A handful of tiny faint stars only in the top 12%. The bottom 15% stays a plain warm glow (city silhouettes will be laid over it)."
+    }
+   ]
+  },
+  {
+   "id": "title-skyline",
+   "title": "타이틀 배경 · 도시 실루엣 2겹",
+   "priority": 1,
+   "cols": 1,
+   "rows": 2,
+   "cell": [
+    1536,
+    512
+   ],
+   "dest": "docs/design/ui-assets/_sheets/title-skyline.png",
+   "intro": "Two city skyline silhouette strips laid over a sunset sky at the bottom of a cute phone game's title screen (city-pop sunset mood). Flat, clean vector-like shapes, no outline, no texture.",
+   "rules": "ONE image only, 1536x1024, split into 2 stacked rows of 1536x512 (row 1 on top, row 2 below). In each row the buildings stand on the bottom edge of that row and fill its full width; the left and right ends must tile seamlessly when repeated side by side. Everything that is not a building (the sky above the roofs) is flat solid #FF00FF magenta: no gradient, no shadow, no sky, no clouds, no sun. Never use magenta or hot pink inside the buildings. No people, no cars, no signs with letters, no text, no logos, no grid lines.",
+   "items": [
+    {
+     "id": "skyline_far",
+     "note": "1행 · 먼 건물 (연보라, 창문 없음)",
+     "desc": "Row 1, far layer: a long row of distant office towers and apartment blocks of mixed heights (tallest reaching about 70% of the row height), one flat colour dusty violet #8A4F9E with a very thin lighter pink rim #C77BB0 along the top edges facing the sunset. No windows."
+    },
+    {
+     "id": "skyline_near",
+     "note": "2행 · 가까운 건물 (진보라, 창문 불빛 거의 없음)",
+     "desc": "Row 2, near layer: closer, lower buildings (tallest about 60% of the row height) in deep purple #3A2160, with simple rooftop details (water tanks, antennas, a small billboard frame left blank, stair boxes). Only 5 or 6 tiny warm lit windows #FFD27A in the whole strip, spread out. A thin warm rim #6E3A7A on the top edges."
+    }
+   ]
+  }
+ ],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
