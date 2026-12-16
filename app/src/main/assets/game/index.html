@@ -29,9 +29,9 @@
 /* Title percentages and movement mirror docs/design/title-v3plus.html. */
 .lock-scene{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;container-type:inline-size;isolation:isolate;touch-action:none}
 .lock-bg { position: absolute; top:0;right:0;bottom:0;left:0;inset: 0; }
-  .lock-bg.default { background: url(img/ui/title-bg/sky.webp) center 100%/cover no-repeat, linear-gradient(180deg,#6b4bb8 0%,#a05aae 30%,#f2709c 58%,#ff9a7a 74%,#ffb36b 86%,#ffc98a 100%); overflow: hidden; }
+  .lock-bg.default { background: url(img/ui/title-bg/sky.webp) center 100%/auto 125% no-repeat, linear-gradient(180deg,#6b4bb8 0%,#a05aae 30%,#f2709c 58%,#ff9a7a 74%,#ffb36b 86%,#ffc98a 100%); overflow: hidden; }
   .lock-bg.default::before { content: ""; position: absolute; left: -30%; top: 6%; width: 160%; height: 52%; opacity: .28; background: radial-gradient(22% 9% at 18% 22%, #ffd0e6 0%, transparent 70%), radial-gradient(28% 8% at 62% 12%, #f8b6d6 0%, transparent 70%), radial-gradient(20% 7% at 40% 48%, #ffc6a8 0%, transparent 70%), radial-gradient(26% 8% at 82% 62%, #ffb48e 0%, transparent 70%); animation: lock-drift 36s ease-in-out infinite alternate; will-change: transform; }
-  .lock-bg.default::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: url(img/ui/title-bg/skyline-near.webp) 62% 100%/auto 40% no-repeat, url(img/ui/title-bg/skyline-far.webp) 30% 100%/auto 62% no-repeat; }
+  .lock-bg.default::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: url(img/ui/title-bg/skyline-near.webp) 62% 100%/auto 52% no-repeat, url(img/ui/title-bg/skyline-far.webp) 30% 100%/auto 82% no-repeat; }
   @keyframes lock-drift { to { transform: translateX(14%); } }
   .lock-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .lock-bg.photo::after { content: ""; position: absolute; top:0;right:0;bottom:0;left:0;inset: 0; background: linear-gradient(180deg, #ffffff40 0%, #ffffff00 30%, #ffffff00 70%, #ffffff30 100%); }
@@ -62,7 +62,7 @@
   .lock-note.enter { transform: translateY(-60%) scale(.92); opacity: 0; }
   .lock-note.shake { animation: lock-shake .5s; } @keyframes lock-shake { 25% { translate: -.3em 0; } 50% { translate: .3em 0; } 75% { translate: -.15em 0; } }
 
-  .lock-halo { z-index: 2; position: absolute; left: 50%; top: 52%; width: 75%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #ffd9a855 0%, #ffb88a26 38%, #ffb36b00 68%); animation: lock-halo 4s ease-in-out infinite; }
+  .lock-halo { z-index: 2; position: absolute; left: 50%; top: 63%; width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff6cf 0, #ffe7a6 33%, #ffd88ccc 35%, #ffc27a55 46%, #ffb36b00 68%); animation: lock-halo 4s ease-in-out infinite; }
   .lock-halo::after { content: ""; position: absolute; top:8%;right:8%;bottom:8%;left:8%;inset: 8%; border-radius: 50%; background: #ffe6c040; -webkit-mask:url(img/ui/fx/halo.webp) center/contain no-repeat;mask:url(img/ui/fx/halo.webp) center/contain no-repeat; animation: glowbreath 2.6s ease-in-out infinite alternate; }
   @keyframes lock-halo { 50% { transform: translate(-50%, -50%) scale(1.06); opacity: .85; } }
   @keyframes lock-spin { to { transform: rotate(1turn); } }
@@ -86,6 +86,7 @@
   @keyframes lock-nudge { 0%, 60%, 100% { transform: translateY(-50%); } 30% { transform: translateY(-50%) translateX(.6em); } }
   .lock-home { position: absolute; bottom: 1.4%; left: 50%; width: 34%; height: .5%; transform: translateX(-50%); border-radius: 9px; background: #fff; opacity: .8; }
 .lock-bg.default::before{animation-play-state:running}
+@media (min-aspect-ratio:10/16){.lock-bg.default{background-size:cover,auto}}
 .lock-ui .lock-slide{width:86%;border:0;padding-inline:18%;font-family:inherit}
 .lock-ui .lock-slide:disabled{opacity:1}
 .lock-knob{translate:var(--slide-px,0px) 0}
