@@ -257,60 +257,68 @@ def title_song():
     return s
 
 
-# ---------------------------------------------------------------- fever: hack mode flips the mood - dark cyber electro, 160 bpm, E phrygian
-# Nothing from the lobby band: saw lead, square arps, 16th saw bass, poly-synth stabs, four-on-the-floor. Full from beat 1.
-FEVER_CH = ["Em", "Em", "F", "F", "Em", "Em", "D", "B"]
-FEVER_HOOK = ["E5 - E5 G5 - E5 B5 -", "A5 - G5 - F5 - E5 -", "F5 - F5 A5 - F5 C6 -", "C6 - A5 - G5 - F5 -",
-              "E6 - - D6 B5 - G5 -", "A5 - B5 - G5 - E5 -", "F#5 - A5 - D6 - C6 -", "B5 - - - D#6 - F#6 -"]
-SAW_LEAD, POLY = 81, 90
+# ---------------------------------------------------------------- fever: the mood flips to a hard-rock battle cue, 168 bpm, E minor
+# Distorted power-chord riffs, synth brass + overdriven lead on the hook, picked bass, rock kit with double-kick runs.
+# Nothing from the lobby band. Full from beat 1.
+FEVER_CH = ["Em", "C D", "Em", "C D", "Em", "C D", "Em", "B",
+            "Am", "B", "C", "D", "Em", "C", "D", "B"]
+FEVER_HOOK = ["E5 - G5 - A5 - B5 -", "C6 - B5 - A5 - F#5 -", "G5 - F#5 - E5 - B4 -", "E5 - - - F#5 - - -",
+              "E5 - G5 - A5 - B5 -", "E6 - D6 - C6 - D6 -", "B5 - - G5 - - E5 -", "D#6 - - - F#6 - - -",
+              "A5 - - C6 - - E6 -", "D#6 - - B5 - - F#5 -", "G5 - - E6 - - C6 -", "D6 - - - F#6 - E6 -",
+              "E6 - - D6 B5 - G5 -", "E6 - - - C6 - G5 -", "F#6 - - E6 D6 - A5 -", "B5 - - - D#6 - F#6 -"]
+OD_GTR, DIST_GTR, PICK_BASS = 29, 30, 34
 
 
 def fever_song():
-    s = Song(160)
-    s.ch(0, SAW_LEAD, 84, 45)
-    s.ch(1, SQUARE_LEAD, 50, 40)
-    s.ch(2, SYNBASS, 108, 10)
-    s.ch(3, SQUARE_LEAD, 54, 50)
-    s.ch(4, POLY, 66, 50)
-    s.ch(9, 0, 110, 25)
-    melody(s, 0, FEVER_HOOK, 0, vel=90)
-    melody(s, 0, FEVER_HOOK, 32, vel=96)
-    melody(s, 3, FEVER_HOOK, 32, vel=70, octave=12)
-    for half in (0, 32):
-        for bi, cs in enumerate(FEVER_CH):
-            b0 = half + bi * 4
-            c = chord(cs)
-            v = voicing(c, m("B3"))
-            arp = v + [p + 12 for p in v]
-            for e in range(16):   # square arp, up-down
-                s.note(1, arp[[0, 1, 2, 3, 4, 5, 4, 2][e % 8]] + 12, b0 + e * .25, .14, 52 + (16 if e % 4 == 0 else 0))
-            bs = 28 + c[2] if c[2] >= 4 else 40 + c[2]   # E1..D#2 range
-            for e in range(16):   # driving 16th bass, octave pop on the and-of-2
-                s.note(2, bs + (12 if e in (6, 14) else 0), b0 + e * .25, .18, 108 if e % 4 == 0 else 82)
-            for bt in (.5, 1.5, 2.5, 3.5) if half else (1.5, 3.5):   # off-beat poly stabs, busier the second time
-                for p in v:
-                    s.note(4, p, b0 + bt, .2, 70)
-            for bt in range(4):
-                s.drum(KICK, b0 + bt, 118)
-            for bt in (1, 3):
-                s.drum(SNARE, b0 + bt, 104); s.drum(CLAP, b0 + bt, 76)
-            for e in range(16):
-                s.drum(HAT, b0 + e * .25, 70 if e % 2 == 0 else 46)
-            s.drum(OHAT, b0 + 1.5, 54); s.drum(OHAT, b0 + 3.5, 54)
-            if bi == 0:
-                s.drum(CRASH, b0, 100)
-            if bi == 7:
-                for k in range(8):
-                    s.drum(SNARE, b0 + 2 + k * .25, 60 + k * 7)
+    s = Song(168)
+    s.ch(0, SYNBRASS, 92, 40)
+    s.ch(1, OD_GTR, 76, 35)
+    s.ch(2, DIST_GTR, 96, 20)
+    s.ch(3, PICK_BASS, 108, 10)
+    s.ch(4, STRINGS, 62, 70)
+    s.ch(5, BRASS, 70, 40)
+    s.ch(9, 0, 112, 25)
+    melody(s, 0, FEVER_HOOK, 0, vel=96)
+    melody(s, 1, FEVER_HOOK, 0, vel=84, octave=-12)
+
+    def f(b, d, c, bi):
+        r = 40 + c[2] if c[2] < 8 else 28 + c[2]          # E2..G2 region for the power chords
+        power = (r, r + 7, r + 12)
+        climax = bi >= 8
+        for e in range(int(d * 2)):                        # 8th-note chug, accents on 1 and the and-of-2
+            accent = e % 4 in (0, 3)
+            for p in (power if accent else power[:2]):
+                s.note(2, p, b + e * .5, .42 if accent else .22, 104 if accent else 78)
+            s.note(3, r + (12 if e % 4 == 3 else 0) - 12 + 12, b + e * .5, .4, 104 if e % 2 == 0 else 86)
+        for p in voicing(c, m("E4")):                      # brass stab on the downbeat
+            s.note(5, p, b, .3, 86)
+        if climax:
+            for p in voicing(c, m("B3")):
+                s.note(4, p + 12, b, d * .98, 66)
+    each(FEVER_CH, f)
+    for bar in range(16):
+        b0 = bar * 4
+        double = bar >= 8 and bar % 2 == 1
+        for bt in ([e * .25 for e in range(16)] if double else (0, .75, 1.5, 2, 2.75)):
+            s.drum(KICK, b0 + bt, 110 if bt % 1 == 0 else 92)
+        for bt in (1, 3):
+            s.drum(SNARE, b0 + bt, 116)
+        for e in range(8):
+            s.drum(RIDE if bar >= 8 else HAT, b0 + e * .5, 78 if e % 2 == 0 else 60)
+        if bar % 4 == 0:
+            s.drum(CRASH, b0, 104)
+        if bar % 8 == 7:   # tom-ish snare fill into the next eight
+            for k in range(8):
+                s.drum(SNARE, b0 + 2 + k * .25, 70 + k * 6)
     s.length = 64
     return s
 
 
 # ---------------------------------------------------------------- fever stingers (one-shots on the music bus)
 def stinger_in():
-    """0.75 s at 160 bpm: a rising 32nd run and a snare roll into the fever's first downbeat"""
-    s = Song(160)
-    s.ch(0, SQUARE_LEAD, 70, 40)
+    """0.71 s at 168 bpm: a rising 32nd run and a snare roll into the fever's first downbeat"""
+    s = Song(168)
+    s.ch(0, SYNBRASS, 84, 40)
     s.ch(1, 4, 80, 40)
     s.ch(9, 0, 110, 30)
     run = [m("E4") + x for x in (0, 3, 7, 10, 12, 15, 19, 22, 24, 27, 31, 34, 36, 39, 43, 46)]
@@ -324,14 +332,14 @@ def stinger_in():
 
 def stinger_out():
     """0.9 s: a falling run and a soft low hit while the fever loop tape-stops"""
-    s = Song(160)
-    s.ch(0, SQUARE_LEAD, 64, 50)
-    s.ch(1, SYNBASS, 100, 20)
+    s = Song(168)
+    s.ch(0, SYNBRASS, 76, 50)
+    s.ch(1, 30, 96, 20)
     s.ch(9, 0, 100, 40)
     run = [m("E6") - x for x in (0, 2, 5, 9, 12, 14, 17, 21, 24, 26, 29)]
     for k, n in enumerate(run):
         s.note(0, n, k * .125, .12, 84 - k * 4)
-    s.note(1, m("E2"), 0, 2, 96)
+    [s.note(1, n, 0, 1.6, 100) for n in (m("E2"), m("B2"), m("E3"))]
     s.drum(KICK, 0, 100)
     s.drum(CRASH, 0, 54)
     s.length = 2
