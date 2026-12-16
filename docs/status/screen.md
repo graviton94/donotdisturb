@@ -820,4 +820,4 @@
 - Logo white glow; date, footer, home bar white; DnD chip and slide button are translucent white glass; alert cards near-white glass.
 - Warm, faint halo instead of the white blob. Pile cards no longer fade (no text bleed); new alert drops a shorter distance.
 - "1 alerts" fixed with title_badge_1. Boot screen uses the same sky.
-- Painted background (sky + skyline) ordered on the asset board; CSS version stays as fallback.
+- Painted sky + two skyline strips delivered (tools/game-page/ui/title-bg, magenta keyed); the CSS gradient stays underneath as fallback. Clouds drift layer lowered to .28.
