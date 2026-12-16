@@ -1816,10 +1816,12 @@
  "hv_bank_have": "You have {0}",
  "hv_bank_full": "Save it while you're full",
  "hv_bank_none": "None yet",
- "hv_fv_charge": "Chain pops fill the bolt!",
  "hv_fv_ready": "It's full! Tap the bolt!",
- "hv_fv_live": "Go go go! Swipe freely!",
- "hv_fv_s1": "Pop chains to fill the gauge",
- "hv_fv_s2": "When full, tap the bolt",
- "hv_fv_s3": "{0}s of free swipes and ×{1} income"
+ "fv_say_charge": "Bolt at {0}%! Fill it with chains for {1}s of free swipes at ×{2}",
+ "fv_say_live": "{0}s of fever left! Swipe away!",
+ "gl_say_ready": "You can buy {0}! Let's go get it",
+ "gl_say_save": "{1}% of the way to {0}. Almost there!",
+ "gl_next": "Next app",
+ "gl_have": "You have",
+ "gl_price": "Price"
 }

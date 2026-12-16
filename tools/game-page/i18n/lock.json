@@ -2580,6 +2580,14 @@
 "5de901aff5",
 "fca634d436"
 ],
+"ui:fv_say_charge": [
+"04ae5d546b",
+"b22a8f5567"
+],
+"ui:fv_say_live": [
+"43f227a50c",
+"668b738174"
+],
 "ui:fx_agoda": [
 "64e57cdc3f",
 "5f2b1cd5e2"
@@ -3332,6 +3340,26 @@
 "04f0d3145a",
 "6886986db1"
 ],
+"ui:gl_have": [
+"8d6a541f21",
+"0102f2bb93"
+],
+"ui:gl_next": [
+"5c4a04f137",
+"998947c4e5"
+],
+"ui:gl_price": [
+"bfed153b1c",
+"c63e525ed2"
+],
+"ui:gl_say_ready": [
+"87c63073de",
+"16f4f6e7c3"
+],
+"ui:gl_say_save": [
+"42b3a4a352",
+"a0c57810e0"
+],
 "ui:go_faster": [
 "1e260ad958",
 "fe03aadfd3"
@@ -3456,29 +3484,9 @@
 "ea6ef15019",
 "fb113ce480"
 ],
-"ui:hv_fv_charge": [
-"ab65752fdc",
-"da5bf015b6"
-],
-"ui:hv_fv_live": [
-"0c60dd73c2",
-"90c4f3b1b1"
-],
 "ui:hv_fv_ready": [
 "bac6515a2b",
 "1b49673b8d"
-],
-"ui:hv_fv_s1": [
-"5659c44b98",
-"ef69901dd7"
-],
-"ui:hv_fv_s2": [
-"b2717a1d95",
-"d0e8990a62"
-],
-"ui:hv_fv_s3": [
-"be24788530",
-"5ae18e5ba4"
 ],
 "ui:in_deck": [
 "5026b59861",
