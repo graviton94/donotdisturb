@@ -794,3 +794,5 @@
 - 아티팩트 "방해 금지! 사운드 패키지": 게임 소리 64개를 게임에서 그대로 녹음(합성 효과음 32 · 획득 팝업 13 · 꾸미기 팝 3 · 폰 녹음 12 · BGM 2) + 새 미디 후보. 번호(M01, A03…)로 의견 받기. 번호표 docs/design/sfx/pack-index.json, 녹음 목록 pack-jobs.json, 녹음기 tools/game-page/soundpack_rec.js(QA 훅 `__snd`).
 - 미디 미리듣기 고침: mp3 변환 때 silenceremove가 중간 무음까지 지워 레벨업·신기록이 끊겨 들렸다. 이제 끝 무음만 자르고 -3dB로 맞춘다(tools/game-page/sfx_render.sh).
 - 연쇄 팝 미디: 귀 아프다는 의견 → Kenney pluck처럼 A4(440Hz) 기준 낮고 짧게. A 칼림바 / B 나일론 기타 두 안.
+- 연쇄 팝 = 칼림바(사용자 확정). 게임 적용: tools/game-page/sfx/pop-1..12.ogg(100KB) → build.py가 `__KIT__` 데이터 URI로 넣음 → `kit(id)`가 압축기로 바로 보냄(비트크러셔 우회). 샘플이 아직 안 풀렸으면 예전 합성 팝으로 대신.
+- 나머지 효과음 CC0 리뉴얼 새 안 47개: tools/game-page/sfx_kit.py(Kenney CC0 녹음 + GM 미디). 사운드 패키지 페이지에서 번호별 "지금 / 새 안" 비교. 게임 연결은 승인 뒤. 폰 소리(E)는 원래 CC0, BGM(F)은 범위 밖.

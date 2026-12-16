@@ -1701,7 +1701,8 @@ function hiss(dur, vol, o = {}) {
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36];
 const pitch = (base, k) => base * Math.pow(2, PENTA[clamp(k, 0, PENTA.length - 1)] / 12);
 const sfx = {
-  pop(k) { // paper rip + body thump + pitched pluck climbing the pentatonic scale
+  pop(k) { // kalimba pluck climbing the pentatonic scale (kit v2); the old synth pop stays as the fallback while samples load
+    if (KIT['pop-1'] && kit('pop-' + clamp(k, 1, 12), 1.25)) return;
     const f = pitch(523.25, k - 1);
     hiss(.09, .4, { f0: 3600, f1: 1200, q: .8 });
     tone('sine', 190, 45, .14, .8);
@@ -1781,6 +1782,18 @@ function phone(id, vol = .5, at = 0) {
   if (!sound) return; const c = ac(); if (!c) return; const b = phoneBuf[id]; if (!b) { phoneLoad(); return; }
   const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(A.m); s.start(c.currentTime + at);
 }
+// ---------- sound kit v2: CC0 rebuild (sfx_kit.py). Samples go straight to the compressor, past the bit crusher ----------
+const KIT = __KIT__;
+const kitBuf = {}; let kitLoading = false;
+async function kitLoad() {
+  const c = ac(); if (!c || kitLoading) return; kitLoading = true;
+  for (const [k, v] of Object.entries(KIT)) { try { const b = await (await fetch(v)).arrayBuffer(); kitBuf[k] = await c.decodeAudioData(b); } catch (e) {} }
+}
+function kit(id, vol = 1, rate = 1, at = 0) {
+  if (!sound) return true; const c = ac(); if (!c) return true; const b = kitBuf[id]; if (!b) { kitLoad(); return !KIT[id]; }
+  const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol * vol0(); s.connect(g); g.connect(A.comp); s.start(c.currentTime + at); return true;
+}
+const vol0 = () => .6 * vol;   // the synth bus level, so kit samples sit at the same loudness
 function ping(d) { const now = performance.now(); if (now - lastPing < 120) return; lastPing = now;
   const id = d.kind === 'Spam' ? 'notify.spam' : d.kind === 'Call' || d.kind === 'Alert' ? 'phone.buzz' : d.kind === 'Event' ? 'ui.bonus' : d.cat === 'Money' || d.cat === 'Work' ? 'notify.money' : d.cat === 'Media' ? 'notify.media' : 'notify.social';
   phone(id, .3, .02); }
@@ -3895,7 +3908,7 @@ function beginPointer(e) {
   if (!started || pointer || uiModalOpen() || (onbLocked() && (onb.step !== 'swipe' || onbRowId == null))) return;
   const bottomSafe = $('touch-safe').getBoundingClientRect().height;
   if (e.clientY >= innerHeight - bottomSafe) return;
-  phoneLoad();
+  phoneLoad(); kitLoad();
   idleT = 0;
   const [x, y] = toBoard(e);
   if (ev) {
@@ -8136,7 +8149,7 @@ window.addEventListener('resize', onbSpot);
 
 // QA only: show the empty-battery card with a pretend empty meter (the state is restored by the next snapshot)
 let qaEmpty = false;
-window.__snd = () => ({ A, BGM, sfx, AQSFX, cb19Sound, phone, phoneLoad, PHONE: Object.keys(PHONE) });   // QA: sound package recorder
+window.__snd = () => ({ A, BGM, sfx, AQSFX, cb19Sound, phone, phoneLoad, kitLoad, kitBuf, PHONE: Object.keys(PHONE) });   // QA: sound package recorder
 window.__mq = () => miruQ.map(q => q.text); window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
 window.__hv = async (patch, kind, liveMs) => { closeQuickHelp(); if (liveMs) feverEnd = performance.now() + liveMs; await openQuickHelp(kind); Object.assign(S, patch || {}); renderQuickHelp(); };   // QA: help cards in a given state
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };

@@ -34,7 +34,7 @@ class Sfx:
     def drum(self, key, t, vel, dur=0.05):
         return self.note(9, key, t, dur, vel)
 
-    def save(self, name, tail=0.6):
+    def save(self, name, tail=0.6, out=None):
         mid = mido.MidiFile(ticks_per_beat=TPQ)
         tr = mido.MidiTrack()
         mid.tracks.append(tr)
@@ -49,12 +49,13 @@ class Sfx:
             tr.append(mido.Message("note_on" if on else "note_off", channel=ch, note=n, velocity=vel, time=tick - last))
             last = tick
         tr.append(mido.MetaMessage("end_of_track", time=end - last))
-        OUT.mkdir(parents=True, exist_ok=True)
-        mid.save(OUT / f"{name}.mid")
+        out = pathlib.Path(out) if out else OUT
+        out.mkdir(parents=True, exist_ok=True)
+        mid.save(out / f"{name}.mid")
 
 
 # Close to Kenney's pluck_001: about 0.1 s, fundamental near A4 (440 Hz), quick decay, no bright top.
-PENTA = ["A4", "C5", "D5", "E5", "G5", "A5", "C6"]
+PENTA = ["A4", "C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6", "G6", "A6", "C7"]
 KALIMBA, NYLON = 108, 24
 POP_VOICES = {"a": (KALIMBA, PIZZ), "b": (NYLON, PIZZ)}  # (lead, body) per variant
 

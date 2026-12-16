@@ -6,7 +6,7 @@ const out = process.argv[2];
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://127.0.0.1:8765/index.html?auto=0&novn&nopace&notitle&noftue'); await p.waitForTimeout(3000);
   const list = await p.evaluate(async () => {
-    const s = __snd(); s.A.c || s.phone('x'); await new Promise(z=>setTimeout(z,300)); const A = s.A; s.BGM.stop(0); await s.phoneLoad();
+    const s = __snd(); s.A.c || s.phone('x'); await new Promise(z=>setTimeout(z,300)); const A = s.A; s.BGM.stop(0); await s.phoneLoad(); await s.kitLoad();
     const dst = A.c.createMediaStreamDestination(); A.comp.connect(dst); window.__dst = dst;
     return { sfx: Object.keys(s.sfx) };
   });

@@ -81,6 +81,10 @@ page = page.replace("__TITLE_SKINS__", json.dumps(title_skins))
 growth_copy = json.loads((ROOT / "docs/content/star-copy.v1.json").read_text())
 star_effects = json.loads((ROOT / "docs/content/star-effects.v1.json").read_text())
 page = page.replace("__GROWTH_COPY__", json.dumps(growth_copy, ensure_ascii=False)).replace("__STAR_EFFECTS__", json.dumps(star_effects, ensure_ascii=False))
+# sound kit v2 (CC0 rebuild, tools/game-page/sfx_kit.py): the files in sfx/ ride along as data URIs
+import base64
+kit = {f.stem: "data:audio/ogg;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted((pathlib.Path(__file__).parent / "sfx").glob("*.ogg"))}
+page = page.replace("__KIT__", json.dumps(kit))
 page = page.replace("__MUSIC__", json.dumps(json.load(open(pathlib.Path(__file__).parent / "music.json", encoding="utf-8")), ensure_ascii=False))  # background music score
 page = page.replace("__I18N__", json.dumps(locs, ensure_ascii=False)).replace("__I18N_CORE__", json.dumps(core, ensure_ascii=False)).replace("__TEXTS_L10N__", json.dumps(texts_l10n, ensure_ascii=False)).replace("__SYN_COLORS__", json.dumps(syn_colors, ensure_ascii=False)).replace("__LOGO_LANGS__", json.dumps(sorted(l for l in locs if (ROOT / "docs/design/title" / f"logo-{l}.webp").exists())))
 page = page.replace("__COLORS__", json.dumps(colors)).replace("__TEXTS__", json.dumps(texts, ensure_ascii=False)).replace("__HANDSET__", repr((FX / "handset.b64").read_text().strip())).replace("__PHONE__", (FX / "phone-sfx.json").read_text())
