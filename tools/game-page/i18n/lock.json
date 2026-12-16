@@ -856,6 +856,94 @@
 "0be2023698",
 "5b55d01849"
 ],
+"ui:album": [
+"48a177fdf8",
+"1fe82c67fc"
+],
+"ui:album_bond": [
+"59f4ad14a1",
+"0a2a452f87"
+],
+"ui:album_c_best": [
+"5bafb3a260",
+"939701faaf"
+],
+"ui:album_c_bond10": [
+"9d7d436aeb",
+"45017c5927"
+],
+"ui:album_c_bond5": [
+"b0f447e9f6",
+"698f9565b9"
+],
+"ui:album_c_burst": [
+"273c23b193",
+"da74e8f41b"
+],
+"ui:album_c_dare": [
+"946efded29",
+"9d75806817"
+],
+"ui:album_c_days": [
+"4441d30969",
+"369ad81cab"
+],
+"ui:album_c_fever": [
+"992d77a17a",
+"6147808e45"
+],
+"ui:album_c_reset": [
+"a2005256a9",
+"de3b2678f1"
+],
+"ui:album_c_sync": [
+"3cdf48fa9e",
+"df11b93aab"
+],
+"ui:album_h_best": [
+"faa6bac834",
+"ac315c831c"
+],
+"ui:album_h_burst": [
+"d4931284dd",
+"5bb0fa160e"
+],
+"ui:album_h_dare": [
+"9bd5edcd57",
+"6fe33bf2d6"
+],
+"ui:album_h_days": [
+"7533417425",
+"2ce1946aa4"
+],
+"ui:album_h_fever": [
+"0287330132",
+"3021cc1bca"
+],
+"ui:album_h_reset": [
+"8e38c7291c",
+"55c918d9ef"
+],
+"ui:album_h_sync": [
+"14fdbba45c",
+"3877f58289"
+],
+"ui:album_hero": [
+"89db876306",
+"3674dd3921"
+],
+"ui:album_max": [
+"b449e53d6e",
+"37b2b9c4c7"
+],
+"ui:album_next": [
+"7f814ce2a2",
+"cf32b307b0"
+],
+"ui:album_sub": [
+"75c835a220",
+"9f8113a718"
+],
 "ui:alert_Crash": [
 "3e598886bf",
 "2d47edbf31"
@@ -1975,6 +2063,34 @@
 "ui:daily_visit": [
 "fa2b45cafd",
 "fe1e61e445"
+],
+"ui:dare_chain": [
+"18b8494996",
+"02ce9106a4"
+],
+"ui:dare_clean": [
+"94ba5b42ea",
+"8857af5303"
+],
+"ui:dare_done": [
+"30fd566486",
+"3721a84155"
+],
+"ui:dare_same": [
+"69d4d42ac6",
+"2f5713671b"
+],
+"ui:dare_spam": [
+"eb0bdb60ad",
+"4afb18c604"
+],
+"ui:dare_wave": [
+"8f2f215275",
+"7025640101"
+],
+"ui:dare_wild": [
+"780d60baef",
+"ff8fe5c9bb"
 ],
 "ui:data": [
 "ecc113559a",
@@ -3928,6 +4044,22 @@
 "f6a936381a",
 "0ea5ef7047"
 ],
+"ui:miru_bond_card": [
+"2e8016e996",
+"f9712d8db1"
+],
+"ui:miru_bond_max": [
+"d63cc43419",
+"e073824ae4"
+],
+"ui:miru_bond_status": [
+"5ae45ec25d",
+"60e089f716"
+],
+"ui:miru_bond_up": [
+"bfb83b7773",
+"4aec249e5f"
+],
 "ui:miru_buy": [
 "7a673bac4f",
 "3ec9938f75"
@@ -3979,6 +4111,46 @@
 "ui:miru_cta_up": [
 "23eb20361d",
 "7198d00aa8"
+],
+"ui:miru_dare_fail": [
+"72d1d96a08",
+"5b68c9d4cd"
+],
+"ui:miru_dare_offer_chain": [
+"6d30b74490",
+"6fa3086817"
+],
+"ui:miru_dare_offer_clean": [
+"2c42b0adc2",
+"8f55315956"
+],
+"ui:miru_dare_offer_same": [
+"61d230367b",
+"cc378c4943"
+],
+"ui:miru_dare_offer_spam": [
+"ca68dbfd96",
+"e744399659"
+],
+"ui:miru_dare_offer_wave": [
+"f3d02ce94f",
+"a70c6a0ca7"
+],
+"ui:miru_dare_offer_wild": [
+"b368f3a781",
+"040f999fe4"
+],
+"ui:miru_dare_skip": [
+"afa9bbe447",
+"b91b5051c0"
+],
+"ui:miru_dare_tip": [
+"4048c22702",
+"54831510ad"
+],
+"ui:miru_dare_win": [
+"aaa0d6666f",
+"a5ba8f8d9d"
 ],
 "ui:miru_deck_card_empty": [
 "e04ea6e332",
@@ -4088,9 +4260,17 @@
 "a2d76e1fdb",
 "0f794dd324"
 ],
+"ui:miru_mem_days": [
+"bb997d4e02",
+"76678e1f02"
+],
 "ui:miru_mem_empty_tap": [
 "c8f7135f2f",
 "ff18f282a1"
+],
+"ui:miru_mem_grow": [
+"665c56bd3b",
+"46a69ba9f7"
 ],
 "ui:miru_mem_hot_streak": [
 "ebb98d9d3c",
@@ -4151,6 +4331,34 @@
 "ui:miru_poke_4": [
 "bbcc4b5075",
 "23971ded9f"
+],
+"ui:miru_pr_first": [
+"1e7d01e612",
+"887fc51fa4"
+],
+"ui:miru_pr_near": [
+"e7e9ade959",
+"9df8a95a5e"
+],
+"ui:miru_pr_same": [
+"86d82d1eab",
+"d885cb15f7"
+],
+"ui:miru_pr_through": [
+"0570336d2d",
+"4a6b3a01ed"
+],
+"ui:miru_pr_today": [
+"a655ab7533",
+"905663c3f6"
+],
+"ui:miru_pr_wave": [
+"eb13c37ccc",
+"d853d27208"
+],
+"ui:miru_pr_wild": [
+"68bae8952c",
+"90f1420333"
 ],
 "ui:miru_purchase_paid": [
 "4b36168457",

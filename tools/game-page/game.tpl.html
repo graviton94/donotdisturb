@@ -1187,6 +1187,9 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 @keyframes vnblink{50%{opacity:.2}}
 #vn .vn-pg{position:absolute;left:20px;bottom:10px;color:#9A8F80;font:700 12px sans-serif}
 #vn .vn-skip{position:absolute;top:calc(var(--st,0px) + 58px);right:14px;padding:6px 14px;border:0;border-radius:14px;background:#0007;color:#fff;font:700 13px sans-serif}
+#stage-dare{position:fixed;z-index:var(--z-board-ui);top:var(--goal-top,var(--hud2));left:10px;height:var(--goal-h,28px);max-width:30%;display:flex;align-items:center;gap:4px;margin:0;padding:0 9px 0 0;border:2px solid #2A1E14;border-radius:999px;background:linear-gradient(#FFE3EE,#FF9DBF);color:#2A1E14;box-shadow:0 2px 0 #2A1E14;font:900 12px/1 var(--font);font-variant-numeric:tabular-nums;box-sizing:border-box;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}#stage-dare[hidden]{display:none}#stage-dare img{flex:none;width:calc(var(--goal-h,28px) - 2px);height:calc(var(--goal-h,28px) - 2px);border-radius:50%;object-fit:cover;object-position:50% 22%;transform:scale(1.9);transform-origin:50% 34%;clip-path:circle(26% at 50% 34%)}#stage-dare span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#stage-dare b{flex:none;opacity:.7;font-weight:800}body.dare-on #stage-goal{max-width:46%}body.dare-on.streak-on #stage-goal{max-width:40%}body.chal-on #stage-dare{display:none!important}
+#miru .ax b .bh{width:11px;height:11px;fill:#FF4D6D;vertical-align:-1px;margin:0 1px 0 5px}.fpop.heart{color:#FF8FAB}.fpop .bh{width:18px;height:18px;fill:#FF4D6D;filter:drop-shadow(0 1px 0 #1A0E06)}
+#sheet .al-hero b .bh{width:24px;height:24px;fill:#FF4D6D;vertical-align:-3px;margin-right:3px}#sheet .al-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}#sheet .al-i{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 9px;border-radius:14px;background:var(--g-card);border:1px solid var(--g-line);text-align:center;min-width:0}#sheet .al-i img,#sheet .al-i i{width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;object-position:50% 12%}#sheet .al-i b{font:800 12px/1.2 var(--font);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sheet .al-i span{font:600 10.5px/1.25 var(--font);opacity:.65}#sheet .al-i.own{background:linear-gradient(180deg,rgba(255,111,150,.26),rgba(255,111,150,.07));border:1.5px solid rgba(255,111,150,.8)}#sheet .al-i.own img{background:#FFF3F7}#sheet .al-i.lock{background:transparent;border-style:dashed}#sheet .al-i.lock i{display:grid;place-items:center;background:#8881;font:900 30px/1 var(--font);font-style:normal;opacity:.4}
 #mrest{position:fixed;z-index:var(--z-chrome-top);right:14px;bottom:calc(var(--sb,0px) + 64px);width:58px;height:58px;padding:0;border:3px solid #fff;border-radius:50%;background:#fff;box-shadow:0 4px 12px #0004;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #mrest img{border-radius:50%}
 #mrest img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
@@ -1436,7 +1439,7 @@ button.it .t{text-align:center}
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
 <button id="stage-lv" hidden></button><button id="stage-energy" hidden></button><button id="stage-speed" hidden></button>
-<button id="stage-goal" hidden></button><div id="stage-streak" hidden aria-live="polite"></div><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box mt mt-pseudo"><img class="vn-sd mt-sd" hidden alt=""><b class="vn-nm mt-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" class="mt" aria-live="polite"><img class="ab mt-sd" alt=""><div class="ax mt-surf"><b class="mt-nm"></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
+<button id="stage-goal" hidden></button><button id="stage-dare" hidden></button><div id="stage-streak" hidden aria-live="polite"></div><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box mt mt-pseudo"><img class="vn-sd mt-sd" hidden alt=""><b class="vn-nm mt-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" class="mt" aria-live="polite"><img class="ab mt-sd" alt=""><div class="ax mt-surf"><b class="mt-nm"></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
 <div id="progress-notice" role="status"></div><div id="title-preview" hidden role="dialog" aria-modal="true"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
 <div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><div class="ico" id="cf-ico"></div><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
@@ -3310,6 +3313,7 @@ function setSourceFx(o) {
 }
 function play(o, quiet = false) {
   if (!chal) { noteChainResult(o); afterGoalSwipe(o); noteAppCue(o); setSourceFx(o); }
+  const pf = !quiet && !chal && !onbActive() ? praiseFacts(o) : null, dareWon = dareStep(pf);   // Miru's praise and dare read the answer before the board moves
   if (chal && o.state.challengeV2) {
     chal.points = o.state.challengeV2.weeklyPoints;
     if (o.state.challengeV2.swipesLeft === 0) chal.ends = Date.now();
@@ -3389,13 +3393,16 @@ function play(o, quiet = false) {
   const recovered = restart && restart.id !== miruGuidedCrash;
   if (restart) miruGuidedCrash = null;
   const react = () => {
-    if (onbActive() || !vnIdle() || miruPg) return false;
+    if (onbActive() || !vnIdle() || miruPg) { if (dareWon) miruLater('n02', $t('miru_dare_win')); return false; }
     if (recovered) return miruSay('c12', 'crash', { gap: 12000 });
+    if (dareWon) { dareWinLine(); return true; }
+    if (sayPraise(pf)) return true;
     if (!chainReaction) return false;
     const [art, key, gap] = o.chain >= 9 ? ['b03', 'c9', 2500] : o.chain >= 6 ? ['b06', 'c6', 4000] : ['b01', 'c4', 12000];
     return miruSay(art, hot ? 'mem_hot_streak' : key, { gap });
   };
   if (o.chain > 0) after(t + .38, () => payoff(manual ? react : null));
+  else if (dareWon) setTimeout(dareWinLine, 500);
   if (!chainReaction) after(t + (o.lotto ? 2.2 : .2), () => {
     if (!ev) busy = false;
     applyState(o.state);
@@ -3403,6 +3410,7 @@ function play(o, quiet = false) {
     if (o.chain === 0 && recovered) react();
   });
   S = o.state; watchIndicators(S); updateStageHud();
+  if (!quiet && !chal) dareAfter();
 }
 // the chain recipe (vfx-tone.md §4). Every pop: a light explosion in the app colour + sparks; the previous pop arcs lightning into this one.
 // 4+: shockwave ring and a glitch tear through the UI. 6+: extra blasts at random left/right spots, the HUD jolts loose.
@@ -4048,6 +4056,13 @@ footerButton.addEventListener('pointerup', e => {
 footerButton.addEventListener('click', e => { if (e.detail === 0) openShade(); });
 document.getElementById('stage-speed').onclick = () => openSheet('speed');
 document.getElementById('stage-goal').onclick = () => focusGoal();
+{ // the dare chip: a tap hears it again, a long press skips it
+  const el = document.getElementById('stage-dare'); let t = 0, held = false;
+  el.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; buzz(14); dareSkip(); }, 550); });
+  for (const n of ['pointerup', 'pointerleave', 'pointercancel']) el.addEventListener(n, () => clearTimeout(t));
+  el.addEventListener('click', () => { if (held || !BOND.dare) return; sfx.snap(); buzz(8); miruSay('n01', '', { line: $t('miru_dare_tip'), force: true }); });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
 document.getElementById('stage-lv').onclick = () => openQuickHelp('level');
 
 // ---------- auto-clean, charge and the idle hint ----------
@@ -4247,6 +4262,7 @@ async function ceResult(lay, sk, o) {
 // factory reset / cloud sync (2026-12-11 final): the board's rows break apart (reset) or are uploaded into the cloud (sync),
 // the amount slams in and is pumped into the backup drive or the cloud, then the result card ends on the gain and Miru
 function prestigeShow(kind, amount, st) {
+  bondMem(kind === 'reset' ? 'reset' : 'sync');
   retMove = null; pres = null; const R = kind === 'reset', sk = R ? 'reset' : 'sync';
   const before = { lv: S && S.level, wallet: S ? L(S.wallet) : -Infinity, files: P && P.prestige && P.prestige.filesShort };
   busy = boardBusy = true;
@@ -4354,7 +4370,7 @@ const shadeEl = $('shade'), sheetEl = $('sheet'), scrimEl = $('scrim');
 let upOrder = null;
 let P = null, sheetKind = null, upMode = '1', shopTier = 0, armReset = false, armSync = false;
 let syncQ = null, syncOffer = null;   // syncOffer: the core's GB offer right after a factory reset, until the player answers it   // the sync quote on screen: { loading } | { plan, pick, more, sending } (api-changes.md 동기화 확인 견적)
-const ICONP = { gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z', cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
+const ICONP = { album: 'M12 20s-7-4.3-8.8-8.7C1.9 8 3.9 4.5 7.3 4.5c1.9 0 3.4 1 4.7 2.8 1.3-1.8 2.8-2.8 4.7-2.8 3.4 0 5.4 3.5 4.1 6.8C19 15.7 12 20 12 20z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z', cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
   reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4', backup: 'M6 4h9l3 3v13H6zM9 4v5h6V4', cloud: 'M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z', rec: 'M5 19V9M12 19V5M19 19v-7' };
 const svg = d => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 // premium ★n wraps the icon in frame n: the icon is scaled to the frame's measured hole (centre, size, corner) so the
@@ -4494,6 +4510,7 @@ function shadeTiles() {
     ['premium', $t('premium'), P.bm && P.bm.vouchers ? $t('voucher', P.bm.vouchers) : $t('upgrade_2'), false],
     ['chal', $t('daily_challenge'), P.meta ? (P.meta.keys ? $t('keys', P.meta.keys, P.meta.keyCap) : $t('again_tomorrow')) : $t('challenge'), P.meta && P.meta.keys > 0],
     ['book', $t('app_book'), P.book && P.book.milestones.some(z => !z.claimed && P.book.owned >= z.at) ? $t('book_reward_ready') : $t('book_progress', P.book ? P.book.owned : apps.filter(a => a.owned).length, P.book ? P.book.total : apps.length), !!(P.book && P.book.milestones.some(z => !z.claimed && P.book.owned >= z.at))],
+    ['album', $t('album'), $t('album_sub', albumCount(), ALBUM.length), false],
     ['cos', $t('cos_exchange'), P.cosmetics && P.cosmetics.items.some(c => !c.owned && c.cost <= P.cosmetics.pieces) ? $t('cos_can_buy') : $t('cos_pieces', P.cosmetics ? P.cosmetics.pieces : 0), !!(P.cosmetics && P.cosmetics.items.some(c => !c.owned && c.cost <= P.cosmetics.pieces))],
     ['ach', $t('achievements_titles'), P.meta ? $t('titles', P.meta.titles.length, P.meta.achievements.length) : $t('achievements'), false],
     ['attend', $t('daily_visit'), P.bm ? (P.bm.claimedToday ? $t('day', P.bm.streak) : $t('check_in')) : $t('check_in_2'), P.bm && (!P.bm.claimedToday || P.bm.missionsDone)],
@@ -5604,6 +5621,7 @@ function renderSheet() {
   else if (sheetKind === 'inbox') renderInbox(b);
   else if (sheetKind === 'ach') renderAch(b);
   else if (sheetKind === 'book') renderBook(b);
+  else if (sheetKind === 'album') renderAlbum(b);
   else if (sheetKind === 'cos') renderCos(b);
   else if (sheetKind === 'chal') renderChal(b);
   b.querySelectorAll('[data-act]').forEach(x => x.addEventListener('click', () => sheetAct(x)));
@@ -6727,7 +6745,7 @@ async function afterAct(o, failMsg, act) {
 
 
 // M3 ripple: a circle grows from the touch point inside the pressed control (every pressable surface, not only buttons)
-const PRESSABLE = '#tryon-close,#next-cta,#miru-act,#vn .vn-action,#vn-reminder button,.l3-ok,#stage-energy,#stage-lv,#shade-energy,#stage-goal,#stage-speed,#stage-footer,#hud-help-action,#speed-ultra,#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
+const PRESSABLE = '#stage-dare,#tryon-close,#next-cta,#miru-act,#vn .vn-action,#vn-reminder button,.l3-ok,#stage-energy,#stage-lv,#shade-energy,#stage-goal,#stage-speed,#stage-footer,#hud-help-action,#speed-ultra,#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
 const PRESS_MOVE_LIMIT = 12;
 let touchPress = null;
 function touchControl(target) {
@@ -7248,6 +7266,7 @@ function bootAcct(account) {
   await bootTitle();
   ac(); sfx.snap();
   started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch');
+  setTimeout(bondHello, 2500);
   const guiding = onbBoot(st);
   updateStageHud(); refreshGoal(true);
   if (!guiding) {
@@ -7688,7 +7707,7 @@ async function startFever() {
   fvHitAt = performance.now() / 1000; if (!reduce) { stop = .06; shake = Math.max(shake, 4); chroma = .015; }
   feverFx();
   setTimeout(() => feverBanner(o.state.fever || fv), reduce ? 0 : 300);
-  track('fever_start', { level: o.state.level, fever_level: o.state.fever?.level || 0 });
+  track('fever_start', { level: o.state.level, fever_level: o.state.fever?.level || 0 }); bondMem('fever');
 }
 setInterval(() => { if (feverWasOn && feverLeft() <= 0 && S?.fever) api('snapshot').then(st => { applyState(st); reconcile(st); }).catch(() => {}); }, 1000);
 function showBatteryEmpty() {
@@ -8012,7 +8031,7 @@ function onbBoot(st) {
 function onbRender() {
   const el = $('vn'), page = ONB_BY_STEP.get(onb.step);
   $('dock').inert = onbLocked();
-  for (const id of ['stage-lv', 'stage-energy', 'stage-goal', 'stage-speed']) $(id).inert = onbLocked();
+  for (const id of ['stage-lv', 'stage-energy', 'stage-goal', 'stage-speed', 'stage-dare']) $(id).inert = onbLocked();
   if (!page) {
     if (onb.step === 'progress') lvShow(onb.progress, () => onbGo(onb.progress.unlocks.length ? 'first_unlock' : 'first_level'));
     else vnPause(false);
@@ -8364,13 +8383,14 @@ function miruPoke() {
   if (now - miruPokeAt >= 5000) miruPokeCount = 0;
   if (miruPokeCount >= 4) return;
   const step = miruPokeCount + 1;
-  if (miruSay(['a01', 'i04', 'h02', 'i08'][step - 1], 'poke_' + step, { force: true, poke: true })) {
+  if (miruSay(['a01', 'i04', 'h02', 'i08'][step - 1], 'poke_' + step, { force: true, poke: true, line: step === 1 ? bondStatusLine() : '' })) {   // the first tap says the bond level
     miruPokeAt = now; miruPokeCount = step;
   }
 }
 function miruPat() {   // long press on Miru: a head pat (art i03), short taps stay pokes
   if (miruNext || onbActive() || !vnIdle() || miruTyping) return;
   if (miruSay('i03', 'pat', { force: true, poke: true })) {
+    bondGive('pat', 1, 3);
     const ab = $('miru').querySelector('.ab'); ab.classList.remove('pat'); void ab.offsetWidth; ab.classList.add('pat');
   }
 }
@@ -8399,6 +8419,183 @@ function noteMiruSwipe(chain) {
   if (!hot || now - miruHotAt < 60000) return false;
   miruHotAt = now;
   return true;
+}
+
+// ---- Miru bond (docs/design/fun-miru-plan.md): praise that names what the swipe did, one dare at a time, hearts, memories
+// and an album. One chat slot only: a praise line is skipped while she is saying something else, a dare offer waits its turn
+// (miruLater). Stored on the device (miruBond) until the core save takes it (lead-queue 15). O(1) work per swipe answer.
+const BOND_LV = [0, 5, 15, 30, 50, 80, 120, 170, 230, 300];   // hearts at which levels 1..10 start
+const HEART = '<svg class="bh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.4-9.3C1.2 8.2 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.8 3.7 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+const bondDay = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const BOND = Object.assign({ h: 0, day: 0, days: 0, cap: {}, todayBest: 0, best: 0, first: 0, mile: [], mem: {}, seen: {}, dare: null, fails: 0, lastDare: '', dareEnd: 0, offerDay: 0, cool: {}, praiseAt: 0 },
+  (() => { try { return JSON.parse(localStorage.getItem('miruBond')) || {}; } catch (_) { return {}; } })());
+const bondSave = () => { try { localStorage.setItem('miruBond', JSON.stringify(BOND)); } catch (_) {} };
+const bondLevel = (h = BOND.h) => BOND_LV.filter(x => h >= x).length;
+const bondNeed = () => { const l = bondLevel(); return l >= BOND_LV.length ? 0 : BOND_LV[l] - BOND.h; };
+function bondToday() {   // a new calendar day: count it, reset the daily caps and today's best, drop yesterday's dare
+  const d = bondDay(); if (BOND.day === d) return false;
+  BOND.day = d; BOND.days++; BOND.cap = {}; BOND.todayBest = 0; if (BOND.dare) { BOND.dare = null; }
+  if (BOND.days >= 7) bondMem('days'); bondSave(); return true;
+}
+function bondMem(k, v) { if (BOND.mem[k]) return false; BOND.mem[k] = { d: Date.now(), v: v ?? 0 }; bondSave(); return true; }
+function heartPop(n) {
+  const at = miruState !== 'off' ? $('miru').querySelector('.ab') : !$('mrest').hidden ? $('mrest') : null;
+  if (at) floatPop(at, HEART + '+' + n, 'heart');
+}
+function bondGive(kind, n, max) {   // hearts with a daily cap per kind; a new level gets one line from Miru (queued, never stacked)
+  bondToday();
+  if (max) { const c = BOND.cap[kind] || 0; if (c >= max) return 0; BOND.cap[kind] = c + 1; }
+  const before = bondLevel(); BOND.h += n; bondSave(); heartPop(n);
+  const lv = bondLevel(); if (lv > before) {
+    if (lv === 5 || lv === 10) bondMem('bond' + lv);
+    const art = lv >= 9 ? 'n08' : lv >= 6 ? 'n07' : 'n05';
+    miruLater(art, lv === 5 || lv === 10 ? $t('miru_bond_card', lv) : $t('miru_bond_up', lv));
+  }
+  return n;
+}
+function bondStatusLine() { return bondNeed() ? $t('miru_bond_status', bondLevel(), bondNeed()) : $t('miru_bond_max'); }
+// one hello a day: +1 heart, and from the second day one memory line (days together, or how far the chains came)
+function bondHello() {
+  if (!bondToday()) return;
+  bondGive('hello', 1);
+  if (BOND.days < 2) return;
+  const grow = BOND.first && BOND.best >= BOND.first + 3;
+  const line = grow && BOND.days % 2 ? $t('miru_mem_grow', BOND.first, BOND.best) : $t('miru_mem_days', BOND.days);
+  setTimeout(() => miruLater('n06', line), 5000);
+}
+
+// ---- praise: read the swipe answer once (before the board moves) and keep the records
+const PRAISE = {
+  first: n => ['n06', $t('miru_pr_first', n)], today: n => ['b06', $t('miru_pr_today', n)], wave: n => ['b04', $t('miru_pr_wave', n)],
+  near: () => ['n04', $t('miru_pr_near')], through: () => ['b08', $t('miru_pr_through')], wild: () => ['b02', $t('miru_pr_wild')], same: name => ['b01', $t('miru_pr_same', name)],
+};
+function praiseFacts(o) {
+  const chain = o.chain || 0, beats = o.beats, end = beats.find(b => b.t === 'chainEnd');
+  const waves = beats.filter(b => b.t === 'wave').length;
+  const spamOut = beats.filter(b => b.t === 'spamBlocked' || b.t === 'swiped' && b.kind === 'Spam').length;
+  const near = !!end && end.reason === 'spam' && chain >= 3;
+  const through = chain >= 4 && beats.some(b => b.t === 'spamBlocked');
+  const wild = chain >= 2 && beats.some(b => b.t === 'merged' && (byId(b.from)?.d.kind === 'Wild' || byId(b.into?.id)?.d.kind === 'Wild'));
+  let run = 0, best = 0, app = null, name = '', prev = null;
+  for (const b of beats) if (b.t === 'burst') { const a = b.row.app; run = a && a === prev ? run + 1 : 1; prev = a; if (run > best) { best = run; app = a; name = b.row.name; } }
+  const same = best >= 3 ? name : '';
+  bondToday();
+  const f = { chain, waves, near, through, wild, same, spamOut, pick: null };
+  if (chain > 0) bondMem('burst', chain);
+  if (!BOND.first && chain > 0) BOND.first = Math.max(chain, 1);
+  const prevToday = BOND.todayBest;
+  if (chain > BOND.best) { BOND.best = chain; if (chain >= 5) { const m = BOND.mem.best; BOND.mem.best = { d: Date.now(), v: chain }; if (!m) bondMem('best', chain); } }
+  if (chain > BOND.todayBest) BOND.todayBest = chain;
+  const mile = [20, 12, 8, 5].find(m => chain >= m && !BOND.mile.includes(m));
+  if (mile) BOND.mile.push(mile);
+  if (waves) BOND.seen.wave = 1; if (wild) BOND.seen.wild = 1; if (same) BOND.seen.same = 1;
+  bondSave();
+  // the one thing worth saying, strongest first
+  f.pick = mile ? ['first', mile] : chain >= 5 && chain > prevToday && prevToday >= 3 ? ['today', chain] : waves >= 2 ? ['wave', waves]
+    : near ? ['near'] : through ? ['through'] : wild && chain >= 3 ? ['wild'] : same ? ['same', same] : null;
+  return f;
+}
+function sayPraise(f) {   // 20 s between praises, 3 min per kind; skipped while another line (an offer) is up
+  if (!f?.pick || onbActive() || miruPg) return false;
+  const now = Date.now(), [k, v] = f.pick;
+  if (now - BOND.praiseAt < 20000 || now - (BOND.cool[k] || 0) < 180000) return false;
+  const [art, line] = PRAISE[k](v);
+  if (!miruSay(art, '', { line, gap: 4000 })) return false;
+  BOND.praiseAt = now; BOND.cool[k] = now; bondGive('praise', 1, 5);
+  return true;
+}
+
+// ---- dares: one small goal for this battery, shown as a chip left of the goal chip
+const DARE = {
+  chain: { label: n => $t('dare_chain', n), offer: n => $t('miru_dare_offer_chain', n), need: () => 1 },
+  wave: { label: () => $t('dare_wave'), offer: () => $t('miru_dare_offer_wave'), need: () => 1 },
+  spam: { label: (n, g) => $t('dare_spam', Math.min(g, n), n), offer: n => $t('miru_dare_offer_spam', n), need: n => n },
+  wild: { label: () => $t('dare_wild'), offer: () => $t('miru_dare_offer_wild'), need: () => 1 },
+  same: { label: () => $t('dare_same'), offer: () => $t('miru_dare_offer_same'), need: () => 1 },
+  clean: { label: (n, g) => $t('dare_clean', Math.min(g, n), n), offer: n => $t('miru_dare_offer_clean', n), need: n => n },
+};
+function dareMake() {
+  const ease = Math.min(2, Math.floor(BOND.fails / 3));   // three misses in a row: one step easier, up to two
+  const pool = ['chain', 'spam', 'clean', ...['wave', 'wild', 'same'].filter(k => BOND.seen[k])].filter(k => k !== BOND.lastDare);
+  const k = pool[Math.floor(Math.random() * pool.length)];
+  const ref = BOND.todayBest >= 4 ? BOND.todayBest : Math.max(4, Math.min(BOND.best, 8));
+  const n = k === 'chain' ? Math.max(3, Math.min(12, Math.round(ref * (.7 + Math.random() * .2))) - ease) : k === 'spam' ? 3 - Math.min(1, ease) : k === 'clean' ? 10 - 2 * ease : 0;
+  return { k, n, got: 0, day: bondDay() };
+}
+function dareText(d) { return DARE[d.k].label(d.n, d.got); }
+function dareChip() {
+  const el = $('stage-dare'); if (!el) return;
+  const d = BOND.dare, show = !!d && started && !chal && !onbActive() && !ev;
+  el.hidden = !show; document.body.classList.toggle('dare-on', show); if (!show) return;
+  const h = `<img src="img/ui/mascot/n01.webp" alt=""><span>${dareText(d)}</span>`;   // a count dare carries its count in the label
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; el.setAttribute('aria-label', dareText(d)); }
+}
+let dareFullWas = true;
+function dareTryOffer() {   // when the battery is full again, or once a day on opening the app
+  if (!started || chal || !S || onbActive() || BOND.dare || S.level < 3) return;
+  const full = S.energy >= S.energyCap, edge = full && !dareFullWas; dareFullWas = full;
+  if (Date.now() - BOND.dareEnd < 8 * 60000) return;
+  if (!edge && BOND.offerDay === bondDay()) return;
+  if (!vnIdle() || sheetKind || uiModalOpen()) return;
+  BOND.offerDay = bondDay(); BOND.dare = dareMake(); bondSave(); dareChip();
+  miruLater('n01', DARE[BOND.dare.k].offer(BOND.dare.n));
+  track('miru_dare_offer', { kind: BOND.dare.k, n: BOND.dare.n });
+}
+setInterval(dareTryOffer, 3000);
+function dareStep(f) {   // a swipe answer moves the dare; returns true when it was just cleared
+  const d = BOND.dare; if (!d || !f) return false;
+  if (d.k === 'chain' && f.chain >= d.n) d.got = 1;
+  else if (d.k === 'wave' && f.waves) d.got = 1;
+  else if (d.k === 'wild' && f.wild && f.chain >= 2) d.got = 1;
+  else if (d.k === 'same' && f.same) d.got = 1;
+  else if (d.k === 'spam') d.got += f.spamOut;
+  else if (d.k === 'clean') d.got = f.near ? 0 : d.got + 1;
+  if (d.got < DARE[d.k].need(d.n)) { bondSave(); dareChip(); return false; }
+  BOND.lastDare = d.k; BOND.dare = null; BOND.fails = 0; BOND.dareEnd = Date.now(); bondMem('dare');
+  const el = $('stage-dare'), sp = el.querySelector('span'); if (sp) sp.textContent = $t('dare_done');
+  if (!reduce) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)', offset: .35 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  sfx.badge(); buzz([10, 30, 14]);
+  bondGive('dare', 3); floatPop(el, HEART + '+3', 'heart');
+  setTimeout(dareChip, 1400);
+  track('miru_dare_done', { kind: d.k, n: d.n });
+  return true;
+}
+function dareWinLine() { if (!miruSay('n02', '', { line: $t('miru_dare_win'), gap: 0 })) miruLater('n02', $t('miru_dare_win')); }
+function dareAfter() {   // the battery ran out with the dare still open: a cheer for next time, no hearts
+  const d = BOND.dare; if (!d || !S || S.energy > 0 || feverLeft() > 0) return;
+  BOND.dare = null; BOND.fails++; BOND.lastDare = d.k; BOND.dareEnd = Date.now(); bondSave(); dareChip();
+  miruLater('n03', $t('miru_dare_fail'));
+  track('miru_dare_fail', { kind: d.k, n: d.n });
+}
+function dareSkip() {
+  if (!BOND.dare) return; BOND.lastDare = BOND.dare.k; BOND.dare = null; BOND.dareEnd = Date.now(); bondSave(); dareChip();
+  miruSay('a01', '', { line: $t('miru_dare_skip'), force: true });
+}
+
+// ---- the album: moments we shared, with the day and the number; locked ones say how to get them
+const ALBUM = [
+  { k: 'burst', art: 'mascot-f/f22', t: () => $t('album_c_burst'), v: v => $t('dare_chain', v), h: () => $t('album_h_burst') },
+  { k: 'best', art: 'mascot-f/f31', t: () => $t('album_c_best'), v: v => $t('dare_chain', v), h: () => $t('album_h_best') },
+  { k: 'fever', art: 'mascot-f/f26', t: () => $t('album_c_fever'), h: () => $t('album_h_fever') },
+  { k: 'dare', art: 'mascot/n02', t: () => $t('album_c_dare'), h: () => $t('album_h_dare') },
+  { k: 'reset', art: 'mascot-f/f52', t: () => $t('album_c_reset'), h: () => $t('album_h_reset') },
+  { k: 'sync', art: 'mascot-f/f24', t: () => $t('album_c_sync'), h: () => $t('album_h_sync') },
+  { k: 'days', art: 'mascot-f/f11', t: () => $t('album_c_days'), h: () => $t('album_h_days') },
+  { k: 'bond5', art: 'mascot/n06', t: () => $t('album_c_bond5'), h: () => $t('album_bond', 5) },
+  { k: 'bond10', art: 'mascot/n08', t: () => $t('album_c_bond10'), h: () => $t('album_bond', 10) },
+];
+window.__bond = { get: () => BOND, chip: dareChip, give: bondGive, praise: sayPraise, offer: dareTryOffer, make: dareMake };   // QA
+function albumCount() { return ALBUM.filter(a => BOND.mem[a.k]).length; }
+function renderAlbum(b) {
+  $('sheet-t').textContent = $t('album'); $('sheet-w').textContent = '';
+  const lv = bondLevel(), need = bondNeed(), lo = BOND_LV[lv - 1], hi = BOND_LV[lv] ?? lo, pct = need ? Math.round((BOND.h - lo) / Math.max(1, hi - lo) * 100) : 100;
+  const art = lv >= 9 ? 'n08' : lv >= 6 ? 'n07' : lv >= 3 ? 'n05' : 'i03';
+  const day = ts => new Date(ts).toLocaleDateString(I18N.lang, { month: 'short', day: 'numeric' });
+  b.innerHTML = `<div class="book-hero al-hero"><img class="bk-miru" src="img/ui/mascot/${art}.webp" alt=""><b>${HEART}${lv}</b><div class="bk"><div class="note">${$t('album_bond', lv)} · ${need ? $t('album_next', need) : $t('album_max')}</div><div class="prog"><i style="width:${pct}%"></i></div></div></div>
+    <div class="h3">${$t('album_hero')} <span class="note">${albumCount()}/${ALBUM.length}</span></div>
+    <div class="al-g">${ALBUM.map(a => { const m = BOND.mem[a.k];
+      return m ? `<div class="al-i own"><img src="img/ui/${a.art}.webp" alt=""><b>${a.t()}</b><span>${m.d ? day(m.d) : ''}${a.v && m.v ? ' · ' + a.v(m.v) : ''}</span></div>`
+        : `<div class="al-i lock"><i>?</i><b>${a.t()}</b><span>${a.h()}</span></div>`; }).join('')}</div>`;
 }
 
 function miruLine(key) { const k = 'miru_' + key, v = String($t(k)).split('|'); return v[Math.floor(Math.random() * v.length)]; }
@@ -8496,7 +8693,7 @@ function miruSay(sticker, key, opt = {}) {
   const dock = $('dock'), dr = dock && !dock.hidden ? dock.getBoundingClientRect() : null;
   el.style.bottom = (dr ? Math.max(16, innerHeight - dr.top + 8) : 24) + 'px';
   const img = el.querySelector('.ab'); img.src = wornSd('talk', sticker); img.style.transform = '';
-  el.querySelector('.ax b').textContent = $t('miru_logo_name');
+  el.querySelector('.ax b').innerHTML = $t('miru_logo_name') + HEART + bondLevel();
   let text = opt.line || miruLine(key); if (text.includes('|')) { const v = text.split('|'); text = v[Math.floor(Math.random() * v.length)]; }
   if (opt.act) $('miru-act').innerHTML = opt.act.html;
   miruActRun = opt.act?.run || null;
@@ -9229,7 +9426,7 @@ function updateStageHud() {
   if (gPct >= 0 && goalTick.id === (GOAL && GOAL.id) && gPct > goalTick.p && !goal.hidden) { goal.classList.remove('tick'); void goal.offsetWidth; goal.classList.add('tick'); }
   if (gKey !== goalTick.key) goalTick = { id: GOAL && GOAL.id, p: gPct, key: gKey };
   $('stage-footer').hidden = !!chal || !!ev; updateDock();
-  updateNoticeCover();
+  updateNoticeCover(); dareChip();
 }
 const speedName = id => id === 'Ultra' ? $t('ultra') : $t('turbo_pass');
 const speedMultiplier = pass => (pass.speedPermille / 1000).toLocaleString(I18N.lang);
