@@ -1,5 +1,7 @@
 """Background music, composed as MIDI and rendered with a General MIDI soundfont into seamless ogg loops.
-  python3 tools/game-page/bgm_compose.py OUT_DIR   (needs fluidsynth + FluidR3_GM.sf2, ffmpeg, mido, numpy)
+  python3 tools/game-page/bgm_compose.py OUT_DIR [GUITAR_DIR]   (needs fluidsynth + FluidR3_GM.sf2, ffmpeg, mido, numpy)
+GUITAR_DIR is a checkout of github.com/sfzinstruments/karoryfer.black-and-green-guitars (CC0); the fever's rhythm guitar is
+built from its "black" staccato and twang samples (E2-B3), distorted and double-tracked here. Without it the fever renders without guitar.
 Writes OUT_DIR/<name>.mid and <name>.ogg for title, main and fever; the game copies the ogg files to tools/game-page/bgm/.
 Each loop is rendered twice in a row and the second pass is kept, so the reverb tail of the end runs into the start."""
 import pathlib, subprocess, sys
@@ -86,8 +88,11 @@ def render(song, out, name, tail_db=-60):
     song.save(mid)
     subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.6", "-R", "1", "-C", "1", "-F", str(wav), "-r", str(SR), SF2, str(mid)], check=True, capture_output=True)
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(wav), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
-    a = np.frombuffer(raw, np.float32).reshape(-1, 2)
+    a = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
     L = round(song.length * 60 / song.bpm * SR)
+    if getattr(song, "guitar", None) and GUITAR:
+        g = guitar_stem(song, len(a))
+        a += g * (np.sqrt((a ** 2).mean()) * song.guitar_level / max(1e-9, np.sqrt((g ** 2).mean())))
     loop = a[L:2 * L].copy()
     if len(loop) < L:
         loop = np.vstack([loop, np.zeros((L - len(loop), 2), np.float32)])
@@ -98,6 +103,59 @@ def render(song, out, name, tail_db=-60):
     wav.unlink()
     (d / "_x.f32").unlink()
     return L / SR
+
+
+# ---------------------------------------------------------------- CC0 guitar sampler (Karoryfer Black and Green Guitars)
+GUITAR = None
+PC_NAMES = ["c", "db", "d", "eb", "e", "f", "gb", "g", "ab", "a", "bb", "b"]
+_gcache = {}
+
+
+def _ff(x, filters):
+    """run a mono float32 array through an ffmpeg audio filter chain"""
+    out = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", filters, "-f", "f32le", "-"],
+                         input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(out, np.float32).copy()
+
+
+def _gsample(kind, midi, rr):
+    n = min(max(midi, 40), 59)
+    name = f"{PC_NAMES[n % 12]}{n // 12}"
+    f = pathlib.Path(GUITAR) / "Samples/black" / ("stac" if kind == "stac" else "ord") / (f"staccato_{name}_rr{rr}.wav" if kind == "stac" else f"twang_{name}_f_rr{rr}.wav")
+    if (f, midi) not in _gcache:
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32)
+        if midi != n:   # outside the fetched range: resample
+            r = 2 ** ((midi - n) / 12)
+            x = np.interp(np.arange(0, len(x) - 1, r), np.arange(len(x)), x).astype(np.float32)
+        _gcache[(f, midi)] = x
+    return _gcache[(f, midi)]
+
+
+def guitar_stem(song, total):
+    """song.guitar: [(beat, notes, beats, kind, vel)] per loop -> distorted, double-tracked stereo stem for `total` samples (2 loops)"""
+    spb = 60 / song.bpm
+    L = song.length * spb
+    tracks = []
+    for rr, delay in ((1, 0.0), (2, 0.009)):
+        x = np.zeros(total, np.float32)
+        for loop in (0, 1):
+            for beat, notes, beats, kind, vel in song.guitar:
+                t0 = int((loop * L + beat * spb + delay) * SR)
+                n = int((beats * spb + .02) * SR)
+                for k, midi in enumerate(notes):
+                    smp = _gsample(kind, midi, rr)[:n].copy()
+                    fade = min(len(smp), int(.025 * SR))
+                    smp[-fade:] *= np.linspace(1, 0, fade)
+                    t = t0 + int(k * .004 * SR)   # a tiny strum
+                    end = min(total, t + len(smp))
+                    if t < total:
+                        x[t:end] += smp[:end - t] * (vel / 127)
+        x = _ff(x, "highpass=f=110,lowpass=f=7000")
+        x = np.tanh(x * 14) * .5 + np.tanh(x * 40) * .5          # two-stage drive
+        x = _ff(x, "highpass=f=90,equalizer=f=420:t=q:w=1.2:g=-4,equalizer=f=1700:t=q:w=1:g=5,lowpass=f=5200,lowpass=f=6500")   # cab-ish
+        tracks.append(x)
+    return np.stack(tracks, 1)
 
 
 # ---------------------------------------------------------------- comping helpers
@@ -257,57 +315,72 @@ def title_song():
     return s
 
 
-# ---------------------------------------------------------------- fever: the mood flips to a hard-rock battle cue, 168 bpm, E minor
-# Distorted power-chord riffs, synth brass + overdriven lead on the hook, picked bass, rock kit with double-kick runs.
-# Nothing from the lobby band. Full from beat 1.
+# ---------------------------------------------------------------- fever: hard-rock battle cue, 190 bpm, E minor
+# Real (CC0 sampled) distorted rhythm guitar, chopped 16th synth stabs with 32nd stutters, synth brass + saw lead hook,
+# picked bass, rock kit with double-kick runs. Nothing from the lobby band. Full from beat 1.
 FEVER_CH = ["Em", "C D", "Em", "C D", "Em", "C D", "Em", "B",
             "Am", "B", "C", "D", "Em", "C", "D", "B"]
 FEVER_HOOK = ["E5 - G5 - A5 - B5 -", "C6 - B5 - A5 - F#5 -", "G5 - F#5 - E5 - B4 -", "E5 - - - F#5 - - -",
               "E5 - G5 - A5 - B5 -", "E6 - D6 - C6 - D6 -", "B5 - - G5 - - E5 -", "D#6 - - - F#6 - - -",
               "A5 - - C6 - - E6 -", "D#6 - - B5 - - F#5 -", "G5 - - E6 - - C6 -", "D6 - - - F#6 - E6 -",
               "E6 - - D6 B5 - G5 -", "E6 - - - C6 - G5 -", "F#6 - - E6 D6 - A5 -", "B5 - - - D#6 - F#6 -"]
-OD_GTR, DIST_GTR, PICK_BASS = 29, 30, 34
+PICK_BASS, SAW_LEAD, POLY = 34, 81, 90
+GATE = "x.xxx.x.xx.xx.x."   # 16th chop pattern for the synth stabs
 
 
 def fever_song():
-    s = Song(168)
-    s.ch(0, SYNBRASS, 92, 40)
-    s.ch(1, OD_GTR, 76, 35)
-    s.ch(2, DIST_GTR, 96, 20)
-    s.ch(3, PICK_BASS, 108, 10)
-    s.ch(4, STRINGS, 62, 70)
-    s.ch(5, BRASS, 70, 40)
-    s.ch(9, 0, 112, 25)
+    s = Song(190)
+    s.ch(0, SYNBRASS, 90, 35)
+    s.ch(1, SAW_LEAD, 60, 40)
+    s.ch(2, POLY, 74, 30)
+    s.ch(3, PICK_BASS, 110, 10)
+    s.ch(4, STRINGS, 58, 70)
+    s.ch(5, SQUARE_LEAD, 46, 40)
+    s.ch(9, 0, 112, 20)
     melody(s, 0, FEVER_HOOK, 0, vel=96)
-    melody(s, 1, FEVER_HOOK, 0, vel=84, octave=-12)
+    melody(s, 1, FEVER_HOOK, 0, vel=72, octave=12)
+    s.guitar, s.guitar_level = [], .85
 
     def f(b, d, c, bi):
-        r = 40 + c[2] if c[2] < 8 else 28 + c[2]          # E2..G2 region for the power chords
-        power = (r, r + 7, r + 12)
         climax = bi >= 8
-        for e in range(int(d * 2)):                        # 8th-note chug, accents on 1 and the and-of-2
-            accent = e % 4 in (0, 3)
-            for p in (power if accent else power[:2]):
-                s.note(2, p, b + e * .5, .42 if accent else .22, 104 if accent else 78)
-            s.note(3, r + (12 if e % 4 == 3 else 0) - 12 + 12, b + e * .5, .4, 104 if e % 2 == 0 else 86)
-        for p in voicing(c, m("E4")):                      # brass stab on the downbeat
-            s.note(5, p, b, .3, 86)
+        r = 40 + (c[2] - 4) % 12
+        power = (r, r + 7, r + 12)
+        n8 = int(d * 2)
+        for e in range(n8):   # chug: open accents on 1, the and-of-2 and 4, palm-muted 8ths between
+            pos = e % 8
+            if pos in (0, 3, 6) or (n8 == 4 and pos == 0):
+                s.guitar.append((b + e * .5, power, .48 if pos == 6 else .45, "ord", 120))
+            else:
+                s.guitar.append((b + e * .5, power[:2], .26, "stac", 100))
+            s.note(3, 28 + c[2] + (12 if pos in (3, 7) else 0) if c[2] >= 4 else 40 + c[2], b + e * .5, .4, 108 if pos % 2 == 0 else 88)
+        v = voicing(c, m("E4"))
+        for e in range(int(d * 4)):   # chopped synth stabs
+            if GATE[e % 16] == "x":
+                for p in v:
+                    s.note(2, p, b + e * .25, .12, 84 if e % 4 == 0 else 66)
         if climax:
             for p in voicing(c, m("B3")):
-                s.note(4, p + 12, b, d * .98, 66)
+                s.note(4, p + 12, b, d * .98, 62)
+            arp = v + [p + 12 for p in v]
+            for e in range(int(d * 4)):
+                s.note(5, arp[[0, 1, 2, 3, 4, 5, 4, 2][e % 8]] + 12, b + e * .25, .1, 56)
+        if bi in (7, 15) and b % 4 >= 0:   # 32nd stutter on the last beat of each eight
+            for k in range(8):
+                for p in v:
+                    s.note(2, p + 12, b + 3 + k * .125, .07, 60 + k * 6)
     each(FEVER_CH, f)
     for bar in range(16):
         b0 = bar * 4
         double = bar >= 8 and bar % 2 == 1
-        for bt in ([e * .25 for e in range(16)] if double else (0, .75, 1.5, 2, 2.75)):
-            s.drum(KICK, b0 + bt, 110 if bt % 1 == 0 else 92)
+        for bt in ([e * .25 for e in range(16)] if double else (0, 1.5, 2, 3.5)):
+            s.drum(KICK, b0 + bt, 112 if bt % 1 == 0 else 94)
         for bt in (1, 3):
-            s.drum(SNARE, b0 + bt, 116)
+            s.drum(SNARE, b0 + bt, 118)
         for e in range(8):
-            s.drum(RIDE if bar >= 8 else HAT, b0 + e * .5, 78 if e % 2 == 0 else 60)
+            s.drum(RIDE if bar >= 8 else HAT, b0 + e * .5, 80 if e % 2 == 0 else 62)
         if bar % 4 == 0:
-            s.drum(CRASH, b0, 104)
-        if bar % 8 == 7:   # tom-ish snare fill into the next eight
+            s.drum(CRASH, b0, 106)
+        if bar % 8 == 7:
             for k in range(8):
                 s.drum(SNARE, b0 + 2 + k * .25, 70 + k * 6)
     s.length = 64
@@ -316,8 +389,8 @@ def fever_song():
 
 # ---------------------------------------------------------------- fever stingers (one-shots on the music bus)
 def stinger_in():
-    """0.71 s at 168 bpm: a rising 32nd run and a snare roll into the fever's first downbeat"""
-    s = Song(168)
+    """0.63 s at 190 bpm: a rising 32nd run and a snare roll into the fever's first downbeat"""
+    s = Song(190)
     s.ch(0, SYNBRASS, 84, 40)
     s.ch(1, 4, 80, 40)
     s.ch(9, 0, 110, 30)
@@ -332,7 +405,7 @@ def stinger_in():
 
 def stinger_out():
     """0.9 s: a falling run and a soft low hit while the fever loop tape-stops"""
-    s = Song(168)
+    s = Song(190)
     s.ch(0, SYNBRASS, 76, 50)
     s.ch(1, 30, 96, 20)
     s.ch(9, 0, 100, 40)
@@ -367,6 +440,7 @@ def render_once(song, out, name, tail=0.6):
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     out.mkdir(parents=True, exist_ok=True)
+    GUITAR = sys.argv[2] if len(sys.argv) > 2 else None
     for name, f in (("title", title_song), ("main", main_song), ("fever", fever_song)):
         sec = render(f(), out, name)
         print(name, round(sec, 1), "s", (out / f"{name}.ogg").stat().st_size // 1024, "KB")

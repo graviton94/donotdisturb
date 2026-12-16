@@ -1947,7 +1947,7 @@ const crackAt = (x, y, amp) => { crack = { x: x / W, y: y / H, age: 0, amp, seed
 const BGM = {
   track: null, out: null, heat: 0, buf: {}, wait: {}, src: {}, g: {}, timer: null, feverOn: false, hot: false, calm: false, level: .5,
   files: { title: 'bgm/title.ogg', main: 'bgm/main.ogg', fever: 'bgm/fever.ogg', 'fever-in': 'bgm/fever-in.ogg', 'fever-out': 'bgm/fever-out.ogg' },
-  FEVER_IN: 60 / 168 * 2,   // the in-stinger is two beats at the fever tempo; the loop's first downbeat lands right after it
+  FEVER_IN: 60 / 190 * 2,   // the in-stinger is two beats at the fever tempo; the loop's first downbeat lands right after it
   load(name) {
     const c = ac(); if (!c) return Promise.resolve(null); if (this.buf[name]) return Promise.resolve(this.buf[name]);
     return this.wait[name] || (this.wait[name] = fetch(this.files[name]).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(b => (this.buf[name] = b)).catch(() => { delete this.wait[name]; return null; }));
@@ -1993,7 +1993,7 @@ const BGM = {
     g.cancelScheduledValues(t); g.setValueAtTime(Math.max(.0001, g.value), t); g.linearRampToValueAtTime(.0001, t + this.FEVER_IN * .8);
     this.shot('fever-in', t);
     if (this.src.fever) this.layer('fever', false, .05, true);
-    const s = c.createBufferSource(), fg = c.createGain(); s.buffer = this.buf.fever; s.loop = true; fg.gain.value = .8; s.connect(fg); fg.connect(this.out); s.start(t + this.FEVER_IN);   // the fast loop is mastered hotter than the lobby
+    const s = c.createBufferSource(), fg = c.createGain(); s.buffer = this.buf.fever; s.loop = true; fg.gain.value = .7; s.connect(fg); fg.connect(this.out); s.start(t + this.FEVER_IN);   // the fast loop is mastered hotter than the lobby
     this.src.fever = s; this.g.fever = fg;
   },
   feverOut() {  // the fast loop tape-stops under a falling stinger, then the lobby comes back
