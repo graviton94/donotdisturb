@@ -811,3 +811,4 @@
 - Fever is liquid drum & bass at 172 bpm, full from beat 1, a seamless 22 s loop, so any fever length works.
 - Fever stingers are separate one-shots, not baked into the music: `bgm/fever-in.ogg` is a rising run plus snare roll (2 beats), and the loop's first downbeat is scheduled right after it. `bgm/fever-out.ogg` is a falling run plus low hit; the fever loop tape-stops (playbackRate 1→.25 over .6 s) and the main loop fades back.
 - Sketch concepts and the final listening page are in the "배경음 시안 (타이틀·피버)" artifact.
+- Fever rewritten as a mood flip (user: no need to follow the lobby chords or instruments). It is now dark cyber electro at 160 bpm in E phrygian (Em-Em-F-F-Em-Em-D-B): saw lead hook, square arps, 16th saw bass, poly-synth off-beat stabs, four-on-the-floor. The stingers were retuned to E/160. The loop plays at gain .55 because it is mastered about 7 dB hotter than the lobby.
