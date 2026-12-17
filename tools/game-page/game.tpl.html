@@ -7185,17 +7185,29 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
     });
     scene.addEventListener('pointermove', e => {
       if (drag?.id !== e.pointerId) return;
+      drag.lx = e.clientX; drag.ly = e.clientY;
       slider.style.setProperty('--slide-px', Math.min(slider.clientWidth - 50, Math.max(0, e.clientX - drag.x)) + 'px');
     });
+    // a cancelled touch (system gesture, emulator input) still starts when the finger had already slid far enough
+    let started = false;
+    const go = () => { if (!started) { started = true; onStart(); } };
+    const far = (x0, y0, x1, y1) => Math.abs(x1 - x0) >= 58 || y0 - y1 >= 58;
     const endDrag = e => {
       if (drag?.id !== e.pointerId) return;
-      const dx = e.clientX - drag.x, up = drag.y - e.clientY;
+      const d = drag, up = e.type === 'pointerup';
       drag = null; slider.classList.remove('dragging'); slider.style.removeProperty('--slide-px');
-      if (e.type === 'pointerup' && (Math.abs(dx) >= 58 || up >= 58)) onStart();
+      if (up ? far(d.x, d.y, e.clientX, e.clientY) : d.lx != null && far(d.x, d.y, d.lx, d.ly)) go();
     };
     scene.addEventListener('pointerup', endDrag);
     scene.addEventListener('pointercancel', endDrag);
-    slider.onclick = e => { if (e.detail === 0) onStart(); };
+    // touch fallback: when the pointer stream is cut before any move, the touch stream still carries the slide
+    let tch = null;
+    scene.addEventListener('touchstart', e => { const t = e.touches[0]; tch = t && e.touches.length === 1 && !e.target.closest('a,[data-signin]') ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+    scene.addEventListener('touchmove', e => { const t = e.touches[0]; if (tch && t) { tch.lx = t.clientX; tch.ly = t.clientY; } }, { passive: true });
+    const endTouch = () => { const t = tch; tch = null; if (t && t.lx != null && !drag && far(t.x, t.y, t.lx, t.ly)) setTimeout(go, 0); };
+    scene.addEventListener('touchend', endTouch, { passive: true });
+    scene.addEventListener('touchcancel', endTouch, { passive: true });
+    slider.onclick = e => { if (e.detail === 0) go(); };
   }
   return { setLook, stop() {
     observer.disconnect();
@@ -9461,7 +9473,7 @@ function renderMySpeed(b) {
   const tiles = [['speed', $t('my_pass_speed', speedMultiplier(pass)), $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort))],
     ['prestige', $t('my_pass_prestige', (pass.prestigePermille - 1000) / 10), $t('my_pass_files', files)],
     ['daily-data', $t('speed_r_daily', pass.dataDaily), daily], ['ad-free', $t('speed_r_adfree'), ic('check', 'width:16px;height:16px')]];
-  b.innerHTML = `<div class="pz pz-${k} pz-mine"><div class="pz-band">${k === 'Ultra' ? perkImg('crown') : ''}${$t('my_pass_band')}</div><span class="pz-on">${$t('speed_time_left', evLeft(pass.leftMs))}</span>
+  b.innerHTML = `<div class="pz pz-${k} pz-mine speed-benefits"><div class="pz-band">${k === 'Ultra' ? perkImg('crown') : ''}${$t('my_pass_band')}</div><span class="pz-on">${$t('speed_time_left', evLeft(pass.leftMs))}</span>
     <div class="pz-head"><div class="pz-txt"><div class="pz-name">${k === 'Ultra' ? $t('ultra_pass') : $t('turbo_pass')}</div><div class="pz-hook">${$t('my_pass_hook')}</div></div>
       <div class="pz-art"><b class="pz-big">×${speedMultiplier(pass)}</b><img src="img/bm/pass-${k === 'Ultra' ? 'ultra' : 'turbo'}.webp" alt=""></div></div>
     <div class="pz-mine-g">${tiles.map(([i, l, v]) => `<div><img src="img/ui/icon2/${MYPASS_IC[i]}.webp" alt=""><span>${l}</span><b>${v}</b></div>`).join('')}</div>
