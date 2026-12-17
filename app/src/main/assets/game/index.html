@@ -8818,7 +8818,7 @@ setInterval(() => {
 }, 400);
 // status during play goes to Miru in the corner (the board keeps going); a toast only when she can't speak right now
 function miruOr(sticker, text, kind) { if (!miruSay(sticker, '', { line: text, gap: 0 })) toast(text, kind); }
-function miruSay(sticker, key, opt = {}) { if (window.__msTrace) console.log('MS', key, (opt.line||'').slice(0,12), new Error().stack.split('\n').slice(2,5).join(' / '));
+function miruSay(sticker, key, opt = {}) {
   miruOfferUp = false;
   if (!started || onbLocked() || localStorage.getItem('miruOff')) return false;
   if (!opt.force && (sheetKind || uiModalOpen())) return false;
