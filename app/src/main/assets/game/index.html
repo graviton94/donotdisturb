@@ -7192,8 +7192,8 @@ function mountLockScene(host, { background, outfit, preview = false, onStart }) 
       slider.style.setProperty('--slide-px', Math.min(slider.clientWidth - 50, Math.max(0, e.clientX - drag.x)) + 'px');
     });
     // a cancelled touch (system gesture, emulator input) still starts when the finger had already slid far enough
-    let started = false;
-    const go = () => { if (!started) { started = true; onStart(); } };
+    let begun = false;
+    const go = () => { if (!begun) { begun = true; onStart(); } };
     const far = (x0, y0, x1, y1) => Math.abs(x1 - x0) >= 58 || y0 - y1 >= 58;
     const endDrag = e => {
       if (drag?.id !== e.pointerId) return;
@@ -7283,6 +7283,7 @@ function bootAcct(account) {
   await bootTitle();
   ac(); sfx.snap();
   started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch');
+  vnHoldUntil = Math.max(vnHoldUntil, performance.now() + 2500);   // what arrived while away (reward cards) shows before any story notice
   setTimeout(bondHello, 2500);
   const guiding = onbBoot(st);
   updateStageHud(); refreshGoal(true);
@@ -9462,7 +9463,7 @@ function showDailyData(m) {
   if (paid == null || localStorage.getItem('daily-data-shown') === String(utcDay)) return;
   localStorage.setItem('daily-data-shown', String(utcDay));
   const tryShow = () => {
-    if (!started || !$('boot').hidden || uiModalOpen() || onbLocked() || sheetKind) return setTimeout(tryShow, 700);
+    if (!started || !$('boot').hidden || uiModalOpen() || onbLocked() || sheetKind || vnCur) return setTimeout(tryShow, 700);
     // the header shows the balance before the grant until the data token lands in it
     if (walletData != null) { walletHoldOn(); walletPaint(walletData - paid); }
     showReward($t('pass_daily_head'), [{ img: 'img/bm/currency-data.webp', amt: '+' + paid.toLocaleString(), label: $t('data') }], null, $t('miru_say_pass_data', paid));
