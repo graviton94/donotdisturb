@@ -1897,5 +1897,7 @@
  "miru_say_plain_row": "This one doesn't merge. Just swipe it away!",
  "miru_row_fx": "Effect: \"{0}\".",
  "miru_row_info": "Lv{0}, {1} P a minute.",
- "pass_daily_head": "Today's pass Data"
+ "pass_daily_head": "Today's pass Data",
+ "cr_cleared": "P cleared",
+ "cr_pieces": "Pieces"
 }
