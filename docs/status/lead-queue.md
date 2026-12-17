@@ -27,3 +27,8 @@
    - c. 다음 한 수: `bestUpgrade` {kind: level|star|mutation, appId, gainPermille, cost}. 목표 칩이 '살 앱' 말고 '할 강화'도 알려 준다.
    - d. 세트 근접: `setProgress` [{setId, owned, need, missingAppIds}]. "하나만 더 모으면 세트!"
 15. **미루 도전·친밀도 저장.** 화면 계획(docs/design/fun-miru-plan.md)의 도전 성공·하트·기억 기록을 세이브에 넣을 자리(`miruBond` {hearts, level, memories{}, dareStreak}). 기기 바꿔도 남아야 한다. 도전 성공 보상(12-16 사용자 결정): 하트 + 배터리 조금, 하루 한도 있음. 제안 계약: 스냅샷 `miruDareReward` {cells, leftToday}, 호출 `claimMiruDare` → {ok, cells, state}(한도·칸 수는 코어가 정함, 예: 1칸·하루 3번). 화면은 이미 이 이름으로 연결해 뒀고, 필드가 없으면 하트만 준다.
+
+## 12-18 기기 피드백에서 넘기는 것 (화면 세션)
+16. **"이 앱을 키워 볼까요?" CTA가 앱 하나 강화만 민다.** 화면은 코어가 주는 다음 행동(nextKind=upgrade, 대상 앱 1개)을 그대로 띄운다. 사용자는 이 버튼이 늘 단순 강화 하나로만 이어진다고 본다. 요청: 다음 행동 후보에 모두 강화·★·변이·덱 교체·환생을 넣고, 점수(분당 증가 permille / 비용)가 가장 높은 걸 고르게. 14-c `bestUpgrade`와 같이 하면 된다.
+17. **겹샌드위치(이벤트 카드 AllHands)가 약하다.** 사용자 평가: "좋은 스킬 같지 않다". 지금은 "다음 알림 5개가 A·B·A·B·A로 와요"뿐이라 손에 잡히는 이득이 안 보인다. 수치(개수, 확률, 샌드위치 보너스 배율)를 올리거나 효과를 바꿔 달라. 화면은 바뀐 문구만 받으면 된다.
+18. **일일 도전 점수 1000점 상한 제거.** `ChallengeRule.MAX_WEEKLY_POINTS`(WebSession.kt:1600 `maxWeeklyPointsPerDay`) 때문에 고레벨·고과금·저레벨이 모두 1000점에서 멈춘다. 요청: 상한을 없애거나 로그 스케일(예: 1000 × log10(P/기준+1))로 바꿔 위로 계속 벌어지게. 화면은 `g19_score_conversion` 문구와 결과 카드의 계산 줄만 맞추면 된다. 랭킹 서버 검증 범위도 같이 바꿔야 한다.
