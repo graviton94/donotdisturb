@@ -40,6 +40,7 @@
   canvas.lock-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
   .lock-ui { position: absolute; inset: 0; font-size: 3.6cqw; }
+  .sysbar .lock-top { display: none; }
   .lock-top { position: absolute; top: max(2.2%,calc(var(--st,0px) + 3px)); left: 7%; right: 7%; display: flex; justify-content: space-between; color: #fff; font-weight: 700; font-size: 1.05em; text-shadow: 0 1px 3px #0004; }
   .lock-dnd { position: absolute; top: 6.3%; left: 50%; transform: translateX(-50%); display: flex; gap: .45em; align-items: center; padding: .55em 1.2em; border-radius: 999px; background: #ffffff33; border: 1px solid #ffffff70; backdrop-filter: blur(10px); color: #fff; font-weight: 700; text-shadow: 0 1px 3px #4a1f6a55; box-shadow: 0 2px 12px #4a1f6a26; }
   .lock-dnd .lock-moon { width: 1em; height: 1em; border-radius: 50%; box-shadow: inset -.28em -.05em 0 0 #fff; transform: rotate(-20deg); animation: lock-moon 4s ease-in-out infinite; }
@@ -1631,6 +1632,7 @@ const place = () => { const top = 0;
 let sysTop = 0;
 window.setInsets = (top = 0, bottom = 0, left = 0, right = 0, statusBar = top) => {
   sysTop = top;   // a visible system status bar already shows the real clock
+  document.documentElement.classList.toggle('sysbar', top > 0);
   const r = document.documentElement.style;
   r.setProperty('--panel-top-fallback', Math.max(top, statusBar) + 'px');
   r.setProperty('--inset-top', top + 'px'); r.setProperty('--inset-bottom', bottom + 'px');
