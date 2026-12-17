@@ -8548,25 +8548,25 @@ function dareMake() {
 function dareText(d) { return DARE[d.k].label(d.n, d.got); }
 function dareChip() {
   const el = $('stage-dare'); if (!el) return;
-  const d = BOND.dare, show = !!d && started && !chal && !onbActive() && !ev;
+  const d = BOND.dare, show = !!d && !darePending && started && !chal && !onbActive() && !ev;
   el.hidden = !show; document.body.classList.toggle('dare-on', show); if (!show) return;
   const h = `${HEART}<span>${dareText(d)}</span>`;   // no portrait in the capsule: a heart says what it pays   // a count dare carries its count in the label
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; el.setAttribute('aria-label', dareText(d)); }
 }
-let dareFullWas = true;
+let dareFullWas = true, darePending = false;   // the chip waits until Miru has said the dare
 function dareTryOffer() {   // when the battery is full again, or once a day on opening the app
   if (!started || chal || !S || onbActive() || BOND.dare || S.level < 3) return;
   const full = S.energy >= S.energyCap, edge = full && !dareFullWas; dareFullWas = full;
   if (Date.now() - BOND.dareEnd < 8 * 60000) return;
   if (!edge && BOND.offerDay === bondDay()) return;
   if (!vnIdle() || sheetKind || uiModalOpen()) return;
-  BOND.offerDay = bondDay(); BOND.dare = dareMake(); bondSave(); dareChip();
-  miruLater('n01', DARE[BOND.dare.k].offer(BOND.dare.n));
+  BOND.offerDay = bondDay(); BOND.dare = dareMake(); bondSave(); darePending = true; dareChip();
+  miruLater('n01', DARE[BOND.dare.k].offer(BOND.dare.n), null, () => { darePending = false; dareChip(); });
   track('miru_dare_offer', { kind: BOND.dare.k, n: BOND.dare.n });
 }
 setInterval(dareTryOffer, 3000);
 function dareStep(f) {   // a swipe answer moves the dare; returns true when it was just cleared
-  const d = BOND.dare; if (!d || !f) return false;
+  const d = BOND.dare; if (!d || !f || darePending) return false;
   if (d.k === 'chain' && f.chain >= d.n) d.got = 1;
   else if (d.k === 'wave' && f.waves) d.got = 1;
   else if (d.k === 'wild' && f.wild && f.chain >= 2) d.got = 1;
@@ -8694,12 +8694,12 @@ function miruTap() {
 let miruOfferUp = false;   // her one-tap tip card is up; a popup opening over it sends her away
 // corner lines that wait their turn (tips, missions): one at a time, ~3 s each; one that waited 15 s takes its fallback
 const miruQ = [];
-function miruLater(sticker, text, fallback) { if (localStorage.getItem('miruOff')) return fallback?.(); miruQ.push({ sticker, text, fallback, t: performance.now() }); }
+function miruLater(sticker, text, fallback, onSay) { if (localStorage.getItem('miruOff')) { fallback?.(); return onSay?.(); } miruQ.push({ sticker, text, fallback, onSay, t: performance.now() }); }
 setInterval(() => {
   const q = miruQ[0]; if (!q) return;
-  if (performance.now() - q.t > 15000) { miruQ.shift(); q.fallback?.(); return; }
+  if (performance.now() - q.t > 15000) { miruQ.shift(); q.fallback?.(); q.onSay?.(); return; }
   if (miruTyping || performance.now() - miruAt < 3200) return;
-  if (miruSay(q.sticker, '', { line: q.text, gap: 3200 })) miruQ.shift();
+  if (miruSay(q.sticker, '', { line: q.text, gap: 3200 })) { miruQ.shift(); q.onSay?.(); }
 }, 400);
 // status during play goes to Miru in the corner (the board keeps going); a toast only when she can't speak right now
 function miruOr(sticker, text, kind) { if (!miruSay(sticker, '', { line: text, gap: 0 })) toast(text, kind); }
