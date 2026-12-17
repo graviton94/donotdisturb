@@ -8160,7 +8160,7 @@ function onbRender() {
   vnShow({ key: 'onb_' + step, art, side: sticker ? side : 'c', line, onboarding: true, sticker });
   el.dataset.onbStep = step;
   el.classList.toggle('onb-swipe', step === 'swipe');
-  el.classList.toggle('onb-high', step === 'pop' || step === 'alert_rain');
+  el.classList.remove('onb-high');   // Miru's talk box stays at the bottom in every step (the alert-rain and pop beats used to lift it to the top)
   el.classList.toggle('onb-dock', step.startsWith('dock_'));
   if (step === 'swipe') onbHint();
   updateDock();

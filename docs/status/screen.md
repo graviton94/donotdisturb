@@ -931,3 +931,4 @@
 - Total-count veil now covers the whole shade, header tiles included, and the DOM chips (Lv, battery, data, goal, streak, dare) dim to 40% (body.plate-show). Before: only the area below the goal chip was veiled.
 - Effect results read once, on the board: the capsule under the tiles that repeated "app : result!" is no longer fed. "Spam broke the chain" became a board pop next to the stamp (copy: 스팸이 연쇄를 끊었어요!), not a top notice.
 - Lead queue item 16 (first-session battery) withdrawn: the user says running out at ~5 min is by design.
+- SD Miru talk box pinned to the bottom in every onboarding step: alert_rain and pop no longer lift it to the top (onb-high off). Miru inside or above popups (help cards, level-up, reward popups) stays as it was.
