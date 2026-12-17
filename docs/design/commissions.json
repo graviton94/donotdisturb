@@ -2,6 +2,29 @@
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
  "pending": [
   {
+   "id": "title-l6",
+   "title": "타이틀 L6. 눈 깜빡임 2장 받음 (b1=l1, b2=f2)",
+   "priority": 2,
+   "board": "미루 발주 보드",
+   "dest": "tools/game-page/ui/title-loop/{b1,b2}.webp",
+   "refs": [
+    "docs/design/mascot/title-loop/raw/L1.png",
+    "docs/design/mascot/title-loop/raw/F2.png"
+   ],
+   "note": "Received 12-17 (raw/B1-src.png, raw/B2-src.png). Only the eye area is pasted onto L1/F2 (raw/B1.png, raw/B2.png), then cut by title_frames.py with the base frame's shift. Shown ~120 ms on l1/f2 holds, now and then twice.",
+   "status": "received",
+   "items": [
+    {
+     "id": "b1",
+     "received": "2026-12-17"
+    },
+    {
+     "id": "b2",
+     "received": "2026-12-17"
+    }
+   ]
+  },
+  {
    "id": "title-l5",
    "title": "타이틀 L5. 미루 동작 전부 받음 (m1·f2·f2b·m2·f3·f3b·l2)",
    "priority": 1,

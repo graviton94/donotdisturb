@@ -6950,12 +6950,12 @@ function mountTitleLoop(scene, notes) {
     { duration: 520, delay, easing: 'ease-out', fill: 'backwards' });
   let timers = [], anims = [], runs = 0, dead = false;
   // in-between drawings (12-17): m1 lets go of the phone, f2 leans on one leg, f2b giggles, m2 notices, f3 "huh?",
-  // f3b startled at arm's length. Hard cuts between drawings (visibility, so only one is painted); l2 is the burst.
+  // f3b startled at arm's length, b1/b2 are l1/f2 with the eyes shut. Hard cuts between drawings (visibility, so only one is painted); l2 is the burst.
   const fr = {};
-  ['m1', 'f2', 'f2b', 'm2', 'f3', 'f3b'].forEach(k => { const im = document.createElement('img'); im.className = 'lock-mascot l2 tl-frame'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.src = 'img/ui/title-loop/' + k + '.webp';
+  ['m1', 'f2', 'f2b', 'm2', 'f3', 'f3b', 'b1', 'b2'].forEach(k => { const im = document.createElement('img'); im.className = 'lock-mascot l2 tl-frame'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.src = 'img/ui/title-loop/' + k + '.webp';
     Object.assign(im.style, { transformOrigin: '50% 100%', visibility: 'hidden', opacity: 1, animation: getComputedStyle(l1).animation }); l2.before(im); im.decode?.().catch(() => {}); fr[k] = im; });
   const lx = Object.values(fr), chat = scene.querySelector('.lock-sticker[src*="bubble-chat"]');
-  let cur = l1, last = '';
+  let cur = l1, last = '', cutT = 0;
   const at = (ms, f) => timers.push(setTimeout(() => !dead && f(), ms));
   const A = (el, kf, o) => { const a = el.animate(kf, { fill: 'forwards', ...o }); anims.push(a); return a; };
   const bob = 'translateX(-50%)';
@@ -6992,9 +6992,17 @@ function mountTitleLoop(scene, notes) {
   }
   const R = (a, b) => a + Math.random() * (b - a), RI = (a, b) => Math.floor(R(a, b + 1));
   function pose(el, kick = 1) {   // a hard cut between drawings with a tiny squash, like a hand-drawn key change
-    if (el === cur) return; const was = cur; cur = el;
-    el.style.visibility = ''; was.style.visibility = 'hidden';
+    if (el === cur) return; const was = cur; cur = el; cutT = performance.now();
+    el.style.visibility = ''; was.style.visibility = 'hidden'; fr.b1.style.visibility = fr.b2.style.visibility = 'hidden';
     A(el, [{ transform: `${bob} scale(${1 + .025 * kick},${1 - .03 * kick})` }, { transform: `${bob} scale(${1 - .01 * kick},${1 + .012 * kick})`, offset: .55 }, { transform: bob }], { duration: 180 + 60 * kick, easing: 'ease-out', fill: 'none' });
+  }
+  function blink() {   // a blink on the rest poses only: the shut-eye drawing stands in for ~120 ms, cur stays the rest pose
+    const base = cur, b = base === l1 ? fr.b1 : base === fr.f2 ? fr.b2 : null; if (!b || performance.now() - cutT < 500) return;   // not right after a cut
+    b.style.visibility = ''; base.style.visibility = 'hidden';
+    at(R(100, 140), () => { b.style.visibility = 'hidden'; if (cur === base) base.style.visibility = ''; });
+  }
+  function blinks(to) {   // every 2.6-4.4 s, now and then a double blink
+    for (let t = R(1200, 2200); t < to; t += R(2600, 4400)) { at(t, blink); if (Math.random() < .25) at(t + 260, blink); }
   }
   function alerts(n, slow) {   // uneven clusters: 2-4 alerts close together, then a breath
     const g = []; while (g.length < n) { const k = RI(2, 4); for (let i = 0; i < k && g.length < n; i++) g.push(i ? R(70, slow ? 380 : 210) : g.length ? R(slow ? 600 : 420, slow ? 1200 : 1000) : 250); }
@@ -7035,11 +7043,11 @@ function mountTitleLoop(scene, notes) {
   function sceneHuh() {   // "huh?": odd alerts trickle in, the props tilt their heads one by one; a glance, a second look, then "huh?" and it piles up
     const t0 = intro(), odd = 3, rest = RI(7, 9), gaps = [t0 + R(300, 600)];
     for (let i = 1; i < odd; i++) gaps.push(R(1100, 1400));
-    gaps.push(R(900, 1100)); for (let i = 1; i < rest; i++) gaps.push(R(140, 300) * (1 - i / rest * .5));
+    gaps.push(R(1800, 2000)); for (let i = 1; i < rest; i++) gaps.push(R(140, 300) * (1 - i / rest * .5));
     const times = schedule(gaps, k => { if (k < odd) propTilt(k); }, k => k < odd ? 'huh' : ''), end = times[times.length - 1];
     const glance = times[1] + 250, look = times[2] + 300;
     at(glance, () => pose(fr.m2, .7)); at(glance + 480, () => pose(fr.f2, .5));    // a glance at the second one, back to scrolling
-    at(look, () => pose(fr.m2, .8)); at(look + 520, () => pose(fr.f3, 1.3));       // a proper look at the third: "huh?"
+    at(look, () => pose(fr.m2, .8)); at(look + R(1050, 1250), () => pose(fr.f3, 1.3));   // a proper look at the third: "huh?" ... a beat ... "huh?!"
     jitter(fr.f3, times[odd] + 200, end, .15, .7);
     burstAt(end + R(220, 340), end); return end + TL_POP_AFTER + TL_LOOP;
   }
@@ -7071,6 +7079,7 @@ function mountTitleLoop(scene, notes) {
     const left = ['huh', 'startle', 'giggle'].filter(k => k !== last);
     last = TLS || (runs === 1 ? 'huh' : left[Math.random() < .5 ? 0 : 1]);
     const next = { huh: sceneHuh, startle: sceneStartle, giggle: sceneGiggle }[last]();
+    blinks((next || 12000) - 1500);
     if (next) at(next, loop);
   }
   function start() {
