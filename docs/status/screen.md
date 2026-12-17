@@ -947,3 +947,4 @@
   2) 12-11(c258ee4)부터 시스템 바를 계속 보이게 했는데 테스트는 전체화면(top=0)을 기대함.
   두 검사를 지금 동작에 맞춤. 로컬에서 새 선택자로 버튼 찾기·누르기 → first_level 이동 확인. 기기 재실행은 CI 허락 후.
 - O 2장 반입(12-17): o01 → alert_rain, o02 → pop. 원본 docs/design/mascot/cuts-raw/o01·o02.png, 480 맞춤 + sd_unify_rim.
+- 12-17 CI run 50078520852 (58beb15): debug·smoke·fresh-touch 라이트/다크 모두 성공. 온보딩 끝까지, 첫 레벨업 다음 대사, 5회 강화, 오프라인 복귀까지 기기에서 통과. 테스트 APK는 artifact notification-cleaner-debug(17128109440).
