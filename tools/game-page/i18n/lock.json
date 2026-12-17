@@ -828,6 +828,14 @@
 "1627cdc8a6",
 "e5f228247d"
 ],
+"ui:ad_income": [
+"901bd72662",
+"dd103d547c"
+],
+"ui:ad_income_off": [
+"a199c91279",
+"ad8385ae67"
+],
 "ui:ad_placeholder": [
 "abf5a66407",
 "b9ca963181"
@@ -2176,6 +2184,18 @@
 "1e19723acf",
 "81e1084687"
 ],
+"ui:deck_auto": [
+"48bc46f64c",
+"bab5b975fb"
+],
+"ui:deck_auto_done": [
+"fb9a37544f",
+"c6a0d7c155"
+],
+"ui:deck_auto_same": [
+"f55cbed86f",
+"6f590f3d53"
+],
 "ui:deck_card_empty": [
 "e513df0ac8",
 "fa12c0c1bf"
@@ -2195,6 +2215,10 @@
 "ui:deck_hint": [
 "fcda96d329",
 "69f182cb91"
+],
+"ui:deck_info": [
+"31732d317e",
+"2514ca8fab"
 ],
 "ui:deck_min": [
 "170ffb8fdd",

@@ -1918,5 +1918,11 @@
  "ib_until_week": "이번 주까지",
  "ib_no_expiry": "기한 없음",
  "rw_minutes": "{0}분",
- "rw_cells": "+{0}칸"
+ "rw_cells": "+{0}칸",
+ "deck_auto": "추천 덱",
+ "deck_auto_same": "지금 덱이 가장 세요",
+ "deck_auto_done": "덱 파워가 가장 높은 덱으로 바꿨어요",
+ "deck_info": "{0} 자세히 보기",
+ "ad_income": "지금 수입",
+ "ad_income_off": "덱에 넣으면 벌어요"
 }

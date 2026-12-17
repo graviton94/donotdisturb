@@ -1918,5 +1918,11 @@
  "ib_until_week": "This week",
  "ib_no_expiry": "No expiry",
  "rw_minutes": "{0} min",
- "rw_cells": "+{0} cells"
+ "rw_cells": "+{0} cells",
+ "deck_auto": "Best deck",
+ "deck_auto_same": "This deck is already the strongest",
+ "deck_auto_done": "Switched to the strongest deck",
+ "deck_info": "{0} details",
+ "ad_income": "Income now",
+ "ad_income_off": "Earns once in the deck"
 }

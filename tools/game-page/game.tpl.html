@@ -984,6 +984,8 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-energy{top:var(--hud1);right:12px}
 #stage-lv{top:var(--hud1);left:12px}
 #stage-data{position:fixed;z-index:var(--z-board-ui);top:var(--hud1);right:98px;height:28px;padding:0 11px 0 7px;display:inline-flex;align-items:center;gap:4px;margin:0;border:1px solid var(--g-line);border-radius:999px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:800 12.5px/1 var(--font);font-variant-numeric:tabular-nums;cursor:pointer}
+#stage-p{position:fixed;z-index:var(--z-board-ui);top:var(--hud1);left:50%;transform:translateX(-50%);height:28px;padding:0 11px 0 7px;display:inline-flex;align-items:center;gap:4px;margin:0;border:1px solid var(--g-line);border-radius:999px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:800 12.5px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap;max-width:40vw;cursor:pointer}
+#stage-p[hidden]{display:none}#stage-p img{width:18px;height:18px;object-fit:contain;flex:none}#stage-p span{overflow:hidden;text-overflow:ellipsis}#stage-p small{font:800 11px/1 var(--font);opacity:.6}body.chal-on #stage-p{display:none!important}
 #stage-data[hidden]{display:none}#stage-data img{width:18px;height:18px;object-fit:contain}body.chal-on #stage-data{display:none!important}
 #stage-energy,#stage-goal,#stage-lv{isolation:isolate;overflow:hidden;--p:0}
 #stage-energy::before,#stage-goal::before,#stage-lv::before{content:"";position:absolute;top:0;bottom:0;left:0;z-index:-1;width:calc(var(--p) * 100%);border-radius:inherit;background:linear-gradient(180deg,#9BF0B0cc 0%,#34C759cc 50%,#1E9E46cc 100%);transition:width .5s linear}
@@ -1095,6 +1097,8 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .dk-t{position:relative;height:92px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;background:var(--m-s-high,var(--card));border:1.5px solid transparent;color:inherit;font-family:var(--font);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .15s,border-color .15s,box-shadow .15s}
 .dk-t img{width:40px;height:40px;border-radius:11px;pointer-events:none}.dk-t .fr{width:52px;height:52px;margin:-6px 0 -6px;pointer-events:none}
 .dk-t b{max-width:100%;font:700 11.5px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t span{font:600 10.5px/1.1 var(--font);color:var(--m-on-sv);white-space:nowrap}
+.dk-head{align-items:center}.dk-head>span{margin-left:auto}.dk-head .dk-auto{height:30px;padding:0 12px;margin-left:8px;font-size:12.5px;gap:4px}.dk-head .dk-auto .ic{color:#fff}
+.dk-info{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:38px;margin:8px 0 2px;border:0;border-radius:12px;background:color-mix(in srgb,var(--m-primary) 12%,transparent);color:var(--m-primary);font:800 13px/1 var(--font);cursor:pointer}
 .dk-t.empty{background:transparent;border:1.5px dashed var(--m-outline,var(--dash));color:var(--m-on-sv);font:600 12px/1 var(--font)}
 .dk-t.sel{border-color:var(--m-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-primary) 25%,transparent);transform:translateY(-2px)}
 .pick>.dk-t{border-color:color-mix(in srgb,var(--m-primary) 45%,transparent);border-style:dashed}
@@ -1409,7 +1413,7 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or r
 #vn .vn-hole[hidden],#vn .vn-skip[hidden],#vn .vn-action[hidden]{display:none}
 #vn.onb-cut::before{display:none}
 body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
-#stage-lv,#stage-energy,#stage-data,#stage-goal,#stage-streak,#stage-dare{transition:opacity .25s}body.plate-show :is(#stage-lv,#stage-energy,#stage-data,#stage-goal,#stage-streak,#stage-dare){opacity:.4}
+#stage-lv,#stage-p,#stage-energy,#stage-data,#stage-goal,#stage-streak,#stage-dare{transition:opacity .25s}body.plate-show :is(#stage-lv,#stage-p,#stage-energy,#stage-data,#stage-goal,#stage-streak,#stage-dare){opacity:.4}
 #vn.onb-sd .vn-ch{display:none}
 #vn.onb-sd .vn-box{min-height:86px;padding:18px 18px}
 #vn.onb-sd .vn-tx{min-height:0;font-size:16px}
@@ -1470,7 +1474,7 @@ button.it .t{text-align:center}
 </div></div>
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
-<button id="stage-lv" hidden></button><button id="stage-energy" hidden></button><button id="stage-data" hidden></button><button id="stage-speed" hidden></button>
+<button id="stage-lv" hidden></button><button id="stage-p" hidden aria-live="off"><img src="img/bm/currency-p.webp" alt=""><span>0</span><small>P</small></button><button id="stage-energy" hidden></button><button id="stage-data" hidden></button><button id="stage-speed" hidden></button>
 <button id="stage-goal" hidden></button><button id="stage-dare" hidden></button><div id="stage-streak" hidden aria-live="polite"></div><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box mt mt-pseudo"><img class="vn-sd mt-sd" hidden alt=""><b class="vn-nm mt-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" class="mt" aria-live="polite"><img class="ab mt-sd" alt=""><div class="ax mt-surf"><b class="mt-nm"></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
 <div id="progress-notice" role="status"></div><div id="title-preview" hidden role="dialog" aria-modal="true"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
@@ -2083,7 +2087,12 @@ function hudPLayout() {
   const lr = lv && !lv.hidden ? lv.getBoundingClientRect() : null, dr = d ? d.getBoundingClientRect() : null;
   const L = lr ? lr.right : r.left + 12, R = dr ? dr.left : r.right - 12, cy = lr ? (lr.top + lr.bottom) / 2 : dr ? (dr.top + dr.bottom) / 2 : r.top + 49;
   HUDP.x = ((L + R) / 2 - r.left) * W / r.width; HUDP.y = (cy - r.top) * H / r.height;
+  const pe = $('stage-p'), hide = !lr; if (pe.hidden !== hide) pe.hidden = hide;
+  if (!hide) pe.style.left = Math.round((L + R) / 2) + 'px';
 }
+// the P total: a plain system capsule like Lv, data and battery; the text only changes when the shown amount does
+let hudPText = '';
+function hudPPaint() { const t = fmtL(wallet.shown); if (t !== hudPText) { hudPText = t; $('stage-p').firstElementChild.nextElementSibling.textContent = t; } }
 const wallet = { v: -Infinity, shown: -Infinity, from: -Infinity, to: -Infinity, t: 1, dur: .6, s: spring(1), us: spring(1), unit: '', tick: 0, note: null };
 const CHIPX = 118, MULTX = 272, BOXY = 129, REVEAL_Y = 360 + Math.round(EX * .35);
 const plate = { chips: -Infinity, chipsShown: -Infinity, chipSum: -Infinity, total: -Infinity, totalShown: -Infinity, earned: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, cs: spring(1), ms: spring(1), xs: spring(1), label: '', labelT: 9, labelSize: 24, k: 0, phase: 'idle', merge: 0, total: 0, ts: spring(1), showT: 0, capMode: false, capT: 9, best: 0, totalShown: 0, count: 0, landed: false, record: false, eq: '', tick: 0 };
@@ -3607,8 +3616,10 @@ function slam() { // end of the count-up: the screen glass takes the hit
 }
 function addWallet(x) { animateWalletTo(Ladd(wallet.v, x)); }
 function animateWalletTo(total) {
+  { const g = Lsub(total, wallet.shown); if (g > -Infinity && wallet.shown > -Infinity && !(wallet.note && wallet.note.unit)) wallet.note = { text: '+' + fmtL(g) + ' P', t: 0 }; }
   wallet.from = wallet.shown; wallet.to = total; wallet.v = total; wallet.t = 0; wallet.dur = (total - wallet.from >= 1 || plate.newBest ? FP.payout.largeWalletCountMs : FP.payout.walletCountMs) / 1000; wallet.tick = 0;
   kick(wallet.s, 9); sfx.land(); ripple(HUDP.x, HUDP.y, .02);
+  if (!reduce) $('stage-p').animate([{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 360, easing: 'cubic-bezier(.2,1.6,.4,1)' });
   for (let i = 0; i < 14; i++) spawn('SPARK', HUDP.x, HUDP.y, (rnd() - .5) * 600, (rnd() - .2) * 300, .25, [255, 214, 107], 2.4);
 }
 
@@ -3798,16 +3809,9 @@ function draw(t) {
 
   // ---- score layer: always on top, never distorted ----
   ctx = uctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ui.width, ui.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (!chal) {   // the challenge has its own score pill on top; the P capsule would show through it
-  const ws = splitL(wallet.shown);
-  ctx.font = `21px ${FD}`; const nw = ctx.measureText(ws.num).width; ctx.font = `16px ${FD}`; const uw = ctx.measureText(ws.unit + ' P').width;
-  { const cw = nw + uw + 26, ch = 30, sc = wallet.s.x; ctx.save(); ctx.translate(HUDP.x, HUDP.y); ctx.scale(sc, sc);
-    ctx.fillStyle = day ? 'rgba(255,255,255,.78)' : 'rgba(28,22,40,.78)'; ctx.strokeStyle = day ? 'rgba(120,90,40,.22)' : 'rgba(255,220,150,.25)'; ctx.lineWidth = 1;
-    rrc(ctx, -cw / 2, -ch / 2, cw, ch, ch / 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
-  const wx = HUDP.x - (nw + uw + 1) / 2;
-  gtext(ws.num, wx, HUDP.y + 7.5, 21, { align: 'left', scale: wallet.s.x, top: '#FFFFFF', bot: '#FFE2A0' });
-  ctx.save(); ctx.translate(wx + nw + 1 + uw / 2, HUDP.y + 1.5); ctx.scale(wallet.us.x, wallet.us.x); gtext(ws.unit + ' P', 0, 4.5, 16, { top: '#FFF3C4', bot: '#FFB020' }); ctx.restore();
-  if (wallet.note) { const f = clamp(1 - wallet.note.t / 1.1, 0, 1); gtext(wallet.note.text, HUDP.x + 40, HUDP.y + 34, 20, { rot: -.12, appear: wallet.note.t * 5, alpha: Math.min(1, f * 3), top: '#FFFFFF', bot: '#7CE0FF', wob: 1.5, t }); }
+  hudPPaint();   // the total lives in the DOM capsule; the canvas only draws the gain sticker below it
+  if (!chal) {
+  if (wallet.note) { const f = clamp(1 - wallet.note.t / 1.1, 0, 1); const nu = wallet.note.unit; gtext(wallet.note.text, HUDP.x + (nu ? 40 : 0), HUDP.y + (nu ? 34 : 40 - wallet.note.t * 10), nu ? 20 : 22, { rot: nu ? -.12 : 0, appear: wallet.note.t * 5, alpha: Math.min(1, f * 3), top: '#FFFFFF', bot: nu ? '#7CE0FF' : '#FFB020', wob: 1.5, t }); }
   }
   ctx.save(); shaken();
   const live = plate.phase !== 'idle';
@@ -3916,7 +3920,7 @@ function frame(now) {
     wallet.tick -= dt; if (wallet.tick <= 0) { sfx.coin(e); wallet.tick = .045; kick(wallet.s, 1.5); }
     if (wallet.t >= 1) {
       wallet.shown = wallet.to; const u = splitL(wallet.to).unit;
-      if (u !== wallet.unit) { wallet.unit = u; kick(wallet.us, 26); sfx.unit(); phone('ui.levelup', .4); buzz([40, 30, 80]); wallet.note = { text: $t('unit_reached', u), t: 0 }; ripple(HUDP.x, HUDP.y, .04); chroma = .015; for (let i = 0; i < 20; i++) { const a = rnd() * 6.28, sp = 100 + rnd() * 260; spawn('GLASS', HUDP.x, HUDP.y, Math.cos(a) * sp, Math.sin(a) * sp, .8, [255, 230, 150], 3 + rnd() * 4); } }
+      if (u !== wallet.unit) { wallet.unit = u; kick(wallet.us, 26); sfx.unit(); phone('ui.levelup', .4); buzz([40, 30, 80]); wallet.note = { text: $t('unit_reached', u), t: 0, unit: 1 }; ripple(HUDP.x, HUDP.y, .04); chroma = .015; for (let i = 0; i < 20; i++) { const a = rnd() * 6.28, sp = 100 + rnd() * 260; spawn('GLASS', HUDP.x, HUDP.y, Math.cos(a) * sp, Math.sin(a) * sp, .8, [255, 230, 150], 3 + rnd() * 4); } }
       else kick(wallet.s, 5);
     }
   }
@@ -4740,9 +4744,10 @@ function renderDeck(b, st, apps) {
   if (deckSel && !apps.some(a => a.id === deckSel.id && a.owned && (deckSel.from === 'slot') === !!a.active)) deckSel = null;
   const selSlot = deckSel?.from === 'slot'; deckOutOk = act.length > minN;
   b.innerHTML = `<div class="dk-power" id="dk-power"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="dk-pw">${P.deckPowerShort || ''}</b><em id="dk-pwd"></em><i class="dk-flash"></i></div>
-    <div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b><span>${$t('deck_min', minN)}</span></div>
+    <div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b><span>${$t('deck_min', minN)}</span><button class="mbtn green dk-auto" data-dkauto>${ic('star', 'width:15px;height:15px')}${$t('deck_auto')}</button></div>
     <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups) : `<div class="dk-t empty" data-dk="empty">${$t('empty')}</div>`).join('')}</div></div>
     ${selSlot ? `<div class="dk-hint on">${deckOutOk ? $t('deck_tap_again') : $t('deck_min_reached', minN)}</div>` : ''}
+    ${deckSel ? `<button class="dk-info" data-dkinfo="${deckSel.id}">${ic('info', 'width:15px;height:15px')}${$t('deck_info', byId[deckSel.id]?.name || '')}</button>` : ''}
     <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}<span class="cap">${$t('set_of', P.sets)} ×${P.sets > 1 ? '1.22^' + (P.sets - 1) : '1'}</span></div>
     <div class="h3">${$t('owned_apps')} ${rest.length}</div>
     ${rest.length ? `<div class="dk-own ${selSlot ? 'pick' : ''}">${rest.map(a => deckTile(a, 'own', deckSel?.from === 'own' && deckSel.id === a.id)).join('')}</div>` : `<div class="note">${$t('apps_you_buy_in_the')}</div>`}
@@ -4763,6 +4768,25 @@ function renderDeck(b, st, apps) {
     await afterAct(o, $t('deck_min_reached', minN), 'setDeck');
     if (o.ok && flashId) { const t = $('sheet-b').querySelector(`.dk-slots [data-id="${flashId}"]`); if (t && !reduce) t.animate([{ transform: 'scale(.8)', opacity: .4 }, { transform: 'scale(1.08)', opacity: 1, offset: .3 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' }); }
   };
+  b.querySelector('[data-dkinfo]')?.addEventListener('click', e => { e.stopPropagation(); appDetail(e.currentTarget.dataset.dkinfo); });
+  // one tap: the strongest deck the core can find from owned apps (top by power, then swaps that the core's own deck power says are better)
+  b.querySelector('[data-dkauto]')?.addEventListener('click', async e => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      const own = apps.filter(a => a.owned).sort((x, y) => appPower(y) - appPower(x)), n = Math.min(P.maxSlots, own.length);
+      const pool = own.slice(0, n + 8).map(a => a.id);
+      const score = async list => { const r = await api('deckPreview', { apps: list.join(',') }); return r && r.ok !== false ? L(r.power) : -Infinity; };
+      let best = pool.slice(0, n), bestV = await score(best);
+      for (let pass = 0; pass < 2; pass++) { let moved = false;
+        for (let i = 0; i < best.length; i++) for (const id of pool) { if (best.includes(id)) continue;
+          const t = best.slice(); t[i] = id; const v = await score(t); if (v > bestV + 1e-9) { best = t; bestV = v; moved = true; } }
+        if (!moved) break; }
+      const cur = await score(ids);
+      if (bestV <= cur + 1e-9) { toast($t('deck_auto_same'), 'ok'); btn.disabled = false; return; }
+      await setDeck(best, best.find(id => !ids.includes(id)));
+      toast($t('deck_auto_done'), 'ok');
+    } catch (_) { toast($t('not_right_now'), 'err'); btn.disabled = false; }
+  });
   const place = (ownId, slotId) => setDeck(slotId ? ids.map(id => id === slotId ? ownId : id) : [...ids, ownId], ownId);
   const remove = slotId => { if (ids.length <= minN) { toast($t('deck_min_reached', minN), 'err'); return; } setDeck(ids.filter(id => id !== slotId)); };
   // preview while a tile hovers a slot: synergy gains and losses, and the deck power it would have
@@ -5716,6 +5740,7 @@ function appDetail(id) {
   if (a.owned) {
     const prev = [0, 10, 25, 50, 100, 200, 300, 400, 500].filter(m => m <= a.level).pop() || 0, next = a.nextMilestone || a.level + 1;
     rows.push([$t('upgrade_level'), `Lv ${a.level}`], [$t('next_milestone'), `${$t('milestone_value', next)} <span class="sub">${$t('steps_left', next - a.level)}</span>`]);
+    if (a.incomePerMinShort) rows.push([$t('ad_income'), $t('income_per_min', a.incomePerMinShort) + (a.active ? '' : ` <span class="sub">${$t('ad_income_off')}</span>`)]);
     rows.push([$t('next_upgrade'), P$(a.price1, a.price1Short)]);
     if (a.synRegion || a.synCat) rows.push([$t('synergy'), `${a.region} +${a.synRegion || 0}% · ${a.cat} +${a.synCat || 0}%`]);
   } else {
@@ -6816,7 +6841,7 @@ async function afterAct(o, failMsg, act) {
 
 
 // M3 ripple: a circle grows from the touch point inside the pressed control (every pressable surface, not only buttons)
-const PRESSABLE = '#stage-dare,#tryon-close,#next-cta,#miru-act,#vn .vn-action,#vn-reminder button,.l3-ok,#stage-energy,#stage-lv,#shade-energy,#stage-goal,#stage-speed,#stage-footer,#hud-help-action,#speed-ultra,#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
+const PRESSABLE = '#stage-p,#stage-dare,#tryon-close,#next-cta,#miru-act,#vn .vn-action,#vn-reminder button,.l3-ok,#stage-energy,#stage-lv,#shade-energy,#stage-goal,#stage-speed,#stage-footer,#hud-help-action,#speed-ultra,#chud-x,#chres-ok,.cos-try,.btn,.dbtn,.won,.x,.seg button,.chip,#cf .row button,.mbtn,#shade .tile,.pack,.book-i,.it[data-act],#bp-no,#bestpop .no,.offer button';
 const PRESS_MOVE_LIMIT = 12;
 let touchPress = null;
 function touchControl(target) {
@@ -9655,6 +9680,7 @@ function walletLand() {
 const walletTarget = () => { const el = $('stage-data'); return el.hidden ? null : el.getBoundingClientRect(); };
 new MutationObserver(() => walletPaint()).observe($('stage-energy'), { attributes: true, attributeFilter: ['hidden'] });
 $('stage-data').onclick = () => { sfx.snap?.(); openSheet('data'); };
+$('stage-p').onclick = () => { sfx.snap?.(); openSheet('up'); };   // P is spent on upgrades
 const MYPASS_IC = { speed: 'pass-speed', prestige: 'pass-backup', 'daily-data': 'pass-daily', 'ad-free': 'pass-adfree' };
 function renderMySpeed(b) {
   const m = P.bm, pass = m.activeSpeedPass;
