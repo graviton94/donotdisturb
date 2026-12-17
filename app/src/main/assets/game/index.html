@@ -89,6 +89,7 @@
   .lock-home { position: absolute; bottom: 1.4%; left: 50%; width: 34%; height: .5%; transform: translateX(-50%); border-radius: 9px; background: #fff; opacity: .8; }
 .lock-bg.default::before{animation-play-state:running}
 @media (min-aspect-ratio:10/16){.lock-bg.default{background-size:cover,auto}}
+.lock-scene>.lock-ui:has(#boot-go){bottom:var(--sb,0px)}
 .lock-ui .lock-slide{width:86%;border:0;padding-inline:18%;font-family:inherit}
 .lock-ui .lock-slide:disabled{opacity:1}
 .lock-knob{translate:var(--slide-px,0px) 0}
@@ -111,7 +112,7 @@
 .lock-acct .opt{display:flex;align-items:center;justify-content:center;gap:5px;height:29px;border:0;border-radius:999px;background:#fff;color:#253657;font:800 11px/1 var(--font)}
 .lock-acct .opt svg{width:13px;height:13px;margin:0!important}
 .lock-acct .opt.k{background:#fee500}
-.lock-acct .note{grid-column:1/-1;text-align:center;font:700 10px/1.25 var(--font)}
+.lock-acct .note{grid-column:1/-1;text-align:center;font:700 10px/1.25 var(--font);color:#ffffffd9;text-shadow:0 1px 3px #2a1440aa;margin:0}
 .lock-foot{font:700 10px/1.25 var(--font);text-align:center;color:#ffffffd9;text-shadow:0 1px 3px #2a1440aa}
 .lock-foot a{color:inherit}
 #title-preview{z-index:99}
@@ -2046,6 +2047,15 @@ const mkRow = (d, y) => ({ id: d.id, d, y: spring(y), sc: spring(1), q: spring(0
 const byId = id => board.find(r => r.id === id);
 let boardCap = 0;
 const layout = () => { boardCap = Math.max(board.length, S && S.rows ? S.rows.length : 0); const off = Math.max(0, boardCap - board.length); board.forEach((r, i) => { r.y.t = rowY(i + off); }); };
+// P sits in its own capsule in the top row, centred in the gap between the level chip and the data (or battery) chip (12-18)
+const HUDP = { x: 195, y: 49, t: 0 };
+function hudPLayout() {
+  const r = cv.getBoundingClientRect(); if (!r.width) return;
+  const lv = $('stage-lv'), d = [$('stage-data'), $('stage-energy')].find(e => e && !e.hidden);
+  const lr = lv && !lv.hidden ? lv.getBoundingClientRect() : null, dr = d ? d.getBoundingClientRect() : null;
+  const L = lr ? lr.right : r.left + 12, R = dr ? dr.left : r.right - 12, cy = lr ? (lr.top + lr.bottom) / 2 : dr ? (dr.top + dr.bottom) / 2 : r.top + 49;
+  HUDP.x = ((L + R) / 2 - r.left) * W / r.width; HUDP.y = (cy - r.top) * H / r.height;
+}
 const wallet = { v: -Infinity, shown: -Infinity, from: -Infinity, to: -Infinity, t: 1, dur: .6, s: spring(1), us: spring(1), unit: '', tick: 0, note: null };
 const CHIPX = 118, MULTX = 272, BOXY = 129, REVEAL_Y = 360 + Math.round(EX * .35);
 const plate = { chips: -Infinity, chipsShown: -Infinity, chipSum: -Infinity, total: -Infinity, totalShown: -Infinity, earned: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, cs: spring(1), ms: spring(1), xs: spring(1), label: '', labelT: 9, labelSize: 24, k: 0, phase: 'idle', merge: 0, total: 0, ts: spring(1), showT: 0, capMode: false, capT: 9, best: 0, totalShown: 0, count: 0, landed: false, record: false, eq: '', tick: 0 };
@@ -3551,7 +3561,7 @@ function payoff(onPaid) {
     // a stream of small coins follows the total into the wallet, more for longer chains: each lands with a tick, a click and a nudge
     const coins = reduce ? 0 : Math.min(12, 3 + plate.k);
     for (let i = 0; i < coins; i++) after(.05 + i * .045, () => tokens.push({ x0: 195 + (rnd() - .5) * 60, y0: REVEAL_Y + (rnd() - .5) * 20, cx: 300 + rnd() * 90, cy: 120 + rnd() * 110,
-      x1: 195 + (rnd() - .5) * 26, y1: 54, t: 0, dur: .36 + rnd() * .1, col: COS_CHAIN[LOADOUT.chain] || [255, 214, 107], r: 4 + rnd() * 2.5,
+      x1: HUDP.x + (rnd() - .5) * 26, y1: HUDP.y, t: 0, dur: .36 + rnd() * .1, col: COS_CHAIN[LOADOUT.chain] || [255, 214, 107], r: 4 + rnd() * 2.5,
       done: () => { kick(wallet.s, 1.6); sfx.coin(.55 + i / coins * .45); if (i % 2 === 0) buzz(4, 70); } }));
   });
 }
@@ -3570,8 +3580,8 @@ function slam() { // end of the count-up: the screen glass takes the hit
 function addWallet(x) { animateWalletTo(Ladd(wallet.v, x)); }
 function animateWalletTo(total) {
   wallet.from = wallet.shown; wallet.to = total; wallet.v = total; wallet.t = 0; wallet.dur = (total - wallet.from >= 1 || plate.newBest ? FP.payout.largeWalletCountMs : FP.payout.walletCountMs) / 1000; wallet.tick = 0;
-  kick(wallet.s, 9); sfx.land(); ripple(195, 52, .02);
-  for (let i = 0; i < 14; i++) spawn('SPARK', 195, 52, (rnd() - .5) * 600, (rnd() - .2) * 300, .25, [255, 214, 107], 2.4);
+  kick(wallet.s, 9); sfx.land(); ripple(HUDP.x, HUDP.y, .02);
+  for (let i = 0; i < 14; i++) spawn('SPARK', HUDP.x, HUDP.y, (rnd() - .5) * 600, (rnd() - .2) * 300, .25, [255, 214, 107], 2.4);
 }
 
 // ---------- simulation ----------
@@ -3761,11 +3771,14 @@ function draw(t) {
   // ---- score layer: always on top, never distorted ----
   ctx = uctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ui.width, ui.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const ws = splitL(wallet.shown);
-  ctx.font = `30px ${FD}`; const nw = ctx.measureText(ws.num).width; ctx.font = `24px ${FD}`; const uw = ctx.measureText(ws.unit + ' P').width;
-  const wx = 195 - (nw + uw + 1) / 2;
-  gtext(ws.num, wx, 62, 30, { align: 'left', scale: wallet.s.x, top: '#FFFFFF', bot: '#FFE2A0' });
-  ctx.save(); ctx.translate(wx + nw + 1 + uw / 2, 56); ctx.scale(wallet.us.x, wallet.us.x); gtext(ws.unit + ' P', 0, 6, 24, { top: '#FFF3C4', bot: '#FFB020' }); ctx.restore();
-  if (wallet.note) { const f = clamp(1 - wallet.note.t / 1.1, 0, 1); gtext(wallet.note.text, 300, 86, 20, { rot: -.12, appear: wallet.note.t * 5, alpha: Math.min(1, f * 3), top: '#FFFFFF', bot: '#7CE0FF', wob: 1.5, t }); }
+  ctx.font = `21px ${FD}`; const nw = ctx.measureText(ws.num).width; ctx.font = `16px ${FD}`; const uw = ctx.measureText(ws.unit + ' P').width;
+  { const cw = nw + uw + 26, ch = 30, sc = wallet.s.x; ctx.save(); ctx.translate(HUDP.x, HUDP.y); ctx.scale(sc, sc);
+    ctx.fillStyle = day ? 'rgba(255,255,255,.78)' : 'rgba(28,22,40,.78)'; ctx.strokeStyle = day ? 'rgba(120,90,40,.22)' : 'rgba(255,220,150,.25)'; ctx.lineWidth = 1;
+    rrc(ctx, -cw / 2, -ch / 2, cw, ch, ch / 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  const wx = HUDP.x - (nw + uw + 1) / 2;
+  gtext(ws.num, wx, HUDP.y + 7.5, 21, { align: 'left', scale: wallet.s.x, top: '#FFFFFF', bot: '#FFE2A0' });
+  ctx.save(); ctx.translate(wx + nw + 1 + uw / 2, HUDP.y + 1.5); ctx.scale(wallet.us.x, wallet.us.x); gtext(ws.unit + ' P', 0, 4.5, 16, { top: '#FFF3C4', bot: '#FFB020' }); ctx.restore();
+  if (wallet.note) { const f = clamp(1 - wallet.note.t / 1.1, 0, 1); gtext(wallet.note.text, HUDP.x + 40, HUDP.y + 34, 20, { rot: -.12, appear: wallet.note.t * 5, alpha: Math.min(1, f * 3), top: '#FFFFFF', bot: '#7CE0FF', wob: 1.5, t }); }
   ctx.save(); shaken();
   const live = plate.phase !== 'idle';
   if (plate.phase === 'chain' || plate.phase === 'merge') {
@@ -3865,6 +3878,7 @@ function frame(now) {
   }
   plate.chipsShown = lerpL(plate.chipsShown, plate.chips, Math.min(1, dt * 16));
   plate.multShown += (mult() - plate.multShown) * Math.min(1, dt * 16);
+  if ((HUDP.t -= dt) <= 0) { HUDP.t = .5; hudPLayout(); }
   for (let i = pops.length - 1; i >= 0; i--) { pops[i].t += dt; if (pops[i].t >= pops[i].life) pops.splice(i, 1); }
   if (wallet.t < 1) {
     wallet.t = Math.min(1, wallet.t + dt / wallet.dur);
@@ -3872,7 +3886,7 @@ function frame(now) {
     wallet.tick -= dt; if (wallet.tick <= 0) { sfx.coin(e); wallet.tick = .045; kick(wallet.s, 1.5); }
     if (wallet.t >= 1) {
       wallet.shown = wallet.to; const u = splitL(wallet.to).unit;
-      if (u !== wallet.unit) { wallet.unit = u; kick(wallet.us, 26); sfx.unit(); phone('ui.levelup', .4); buzz([40, 30, 80]); wallet.note = { text: $t('unit_reached', u), t: 0 }; ripple(250, 40, .04); chroma = .015; for (let i = 0; i < 20; i++) { const a = rnd() * 6.28, sp = 100 + rnd() * 260; spawn('GLASS', 250, 40, Math.cos(a) * sp, Math.sin(a) * sp, .8, [255, 230, 150], 3 + rnd() * 4); } }
+      if (u !== wallet.unit) { wallet.unit = u; kick(wallet.us, 26); sfx.unit(); phone('ui.levelup', .4); buzz([40, 30, 80]); wallet.note = { text: $t('unit_reached', u), t: 0 }; ripple(HUDP.x, HUDP.y, .04); chroma = .015; for (let i = 0; i < 20; i++) { const a = rnd() * 6.28, sp = 100 + rnd() * 260; spawn('GLASS', HUDP.x, HUDP.y, Math.cos(a) * sp, Math.sin(a) * sp, .8, [255, 230, 150], 3 + rnd() * 4); } }
       else kick(wallet.s, 5);
     }
   }
@@ -8255,13 +8269,13 @@ const ONB_DOCK = { 'dock-menu': '#stage-footer', 'dock-shop': '#dock [data-dock=
 function onbPointsRect() {
   const ws = splitL(wallet.shown);
   uctx.save();
-  uctx.font = `30px ${FD}`;
+  uctx.font = `21px ${FD}`;
   const digits = uctx.measureText(ws.num).width;
-  uctx.font = `24px ${FD}`;
+  uctx.font = `16px ${FD}`;
   const label = uctx.measureText(ws.unit + ' P').width;
   uctx.restore();
-  const width = digits + label + 10;
-  return canvasRect((W - width) / 2, 32, width, 38);
+  const width = digits + label + 30;
+  return canvasRect(HUDP.x - width / 2, HUDP.y - 17, width, 34);
 }
 function onbSpot() {
   if (!vnCur?.onboarding) return;
@@ -8297,6 +8311,7 @@ window.__snd = () => ({ A, BGM, sfx, AQSFX, cb19Sound, phone, phoneLoad, kitLoad
 window.__mq = () => miruQ.map(q => q.text); window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
 window.__hv = async (patch, kind, liveMs) => { closeQuickHelp(); if (liveMs) feverEnd = performance.now() + liveMs; await openQuickHelp(kind); Object.assign(S, patch || {}); renderQuickHelp(); };   // QA: help cards in a given state
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };
+window.__walletTo = v => animateWalletTo(L(String(v)));   // QA: count the P capsule up to a value
 window.__onb = () => ({ step: onbPlaying ? 'swipe_animating' : onb?.step || 'done', locked: onbLocked(), rowId: onbRowId,
   leftMs: onbActive() ? Math.ceil(onb.left) : 0 });
 
