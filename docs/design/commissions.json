@@ -67,6 +67,30 @@
    ],
    "ordered": "2026-12-17",
    "status": "received"
+  },
+  {
+   "id": "onb-sd-o",
+   "title": "온보딩 SD 재발주 2장 (o01 알림 와르르, o02 같은 앱 펑)",
+   "priority": 1,
+   "board": "미루 발주 보드",
+   "dest": "tools/game-page/ui/mascot/{o01,o02}.webp",
+   "refs": [
+    "docs/design/mascot/canon/miru-character-sheet.png",
+    "docs/design/mascot/canon/miru-sd-ref.png"
+   ],
+   "note": "12-17 영상 피드백 8번. b10은 웃는 듯 찡그린 얼굴이라 '쏟아져요' 장면과 안 맞음, a04는 폰만 들고 있어 '같은 앱끼리 닿으면' 설명이 안 됨. 한 장씩 따로 뽑기. praise는 기존 b02(만세)로 교체해서 발주 안 함.",
+   "items": [
+    {
+     "id": "o01",
+     "use": "온보딩 alert_rain '앗, 알림이 와르르 쏟아져요!' (b10 대체)",
+     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: startled and flustered but cute. She holds her phone up in both hands at chest height while a little cascade of rounded white notification cards with coloured app squares (no text on them) spills out of the screen and tumbles past her shoulder. Eyes wide and round, small open 'o' mouth, one sweat drop, eyebrows up. Shoulders slightly raised, leaning back a little. A few motion lines on the falling cards. Not crying, not laughing, eyes open."
+    },
+    {
+     "id": "o02",
+     "use": "온보딩 pop '같은 앱끼리 닿으면 펑 터져요.' (a04 대체)",
+     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: explaining with both hands. In each hand she holds up one identical small rounded-square app tile (same amber colour, same simple bell symbol, no text), bringing the two tiles together in front of her face; where they touch there is a small bright cartoon pop burst with sparkles. Cheerful bright eyes looking at the viewer, open smile, as if saying 'like this!'. No phone in this picture."
+    }
+   ]
   }
  ],
  "delivered": [

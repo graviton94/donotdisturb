@@ -261,7 +261,8 @@ async function run() {
         status: parseFloat(style.getPropertyValue('--panel-top-fallback')),
       };
     });
-    if (strict) check(insets.top === 0 && insets.status > 0, 'native status bar height reaches the shade without moving the immersive board');
+    // system bars stay visible since 12-11 (c258ee4): the real status bar height must reach both the board and the shade
+    if (strict) check(insets.status > 0 && insets.top >= insets.status, 'native status bar height reaches the board and the shade');
     const levels = p => Object.fromEntries(p.apps.filter(a => a.owned).map(a => [a.id, a.level]));
     const readyForFive = p => p.apps.filter(a => a.owned && a.active).length >= 2 &&
       p.apps.some(a => a.owned && a.active && a.maxN >= 5);
@@ -324,12 +325,12 @@ async function run() {
           swipe(row.x + row.width * .22, y, row.x + row.width * .79, y);
           log({ action: 'guided swipe' });
         } else if (ui.phase === 'progress') {
-          const tapped = await tapButton('#l3:not([hidden]) .l3-ok');
+          const tapped = await tapButton('#cer[data-ready] .l3-ok, #l3:not([hidden]) .l3-ok');
           if (tapped) {
             // the level-up card can swallow a tap made while it is still animating in: tap once more before calling it a regression
             const followed = async () => ['first_level', 'first_unlock'].includes((await screen()).phase);
             milestone.followupCard = await waitFor(followed, 8_000)
-              || (await tapButton('#l3:not([hidden]) .l3-ok'), await waitFor(followed, 17_000));
+              || (await tapButton('#cer[data-ready] .l3-ok, #l3:not([hidden]) .l3-ok'), await waitFor(followed, 17_000));
             check(milestone.followupCard, 'first level-up card opens the follow-up dialogue');
           }
         } else if (ui.phase !== 'swipe_animating') {
