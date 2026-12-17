@@ -6040,7 +6040,7 @@ function planHTML(pl) {
   return `<div class="gp ${on ? 'on' : ''}" data-plan="${pl.id}:${pl.tier}"><div class="gp-h"><b>${$t('set_tier', setName(pl.id), pl.tier)}</b><span class="gp-v">${setVal(pl.unit, pl.value)}</span>${on ? `<span class="gp-on">${$t('set_active')}</span>` : ''}</div>
     ${note ? `<div class="note gp-n">${$g(note)}</div>` : ''}
     <div class="gp-m">${(pl.members || []).map(x => `<span class="gp-mem ${x.gate === 'Complete' ? 'ok' : ''}">${ico(x.app)}<b>★${x.stars}/${x.target}</b><small>${(GATE_T[x.gate] || (() => ''))(x)}</small></span>`).join('')}</div>
-    ${prepT || budget ? `<div class="note gp-p">${[prepT, budget, pl.shortfall ? $g('star_missing_data', fmt(pl.shortfall)) : ''].filter(Boolean).join(' · ')}</div>` : ''}
+    ${prepT || budget ? `<div class="note gp-p">${[prepT, budget, pl.shortfall ? $g('star_missing_data', fmt(pl.shortfall)) : ''].filter(Boolean).join('<br>')}</div>` : ''}
     ${m ? `<div class="gp-ms"><b>${$g('set_mastery', m.nextPeak)}</b> · ${$t('mastery_depth', m.depth)}${m.active ? ` · ${$t('set_active')}` : ''}${m.nextValue != null ? ` · ${setVal(pl.unit, m.nextValue)}` : ''}
       <div class="gp-m">${m.members.map(x => `<span class="gp-mem">${ico(x.app)}<small>${$t('mastery_member', x.peak, x.starsLeft)}</small></span>`).join('')}</div><div class="note">${$g('set_mastery_equip')} ${$g('set_mastery_peak')}</div></div>` : ''}
     ${pv && !on ? cmp(pv) + `<button class="btn skin green gp-eq" data-gequip="${pv.apps.join(',')}" data-gset="${pl.id}:${pl.tier}">${$t('set_equip')}</button>` : ''}
@@ -6049,7 +6049,7 @@ function planHTML(pl) {
 function comboHTML(c) {
   return `<div class="gp combo ${c.ready ? 'on' : ''}"><div class="gp-h"><b>${c.ids.map(setName).join(' + ')}</b>${c.ready ? `<span class="gp-on">${$t('gate_ready')}</span>` : ''}${c.counterBp ? `<span class="gp-v">${setVal('gaugeBp', c.counterBp)}</span>` : ''}</div>
     ${c.counterBp ? `<div class="note gp-n">${$g('star_counter')}</div>` : ''}
-    <div class="note gp-p">${[c.blocked ? (c.blocked === 'Acquire' ? $t('prep_acquire') : c.blocked === 'PlayerLevel' ? $t('prep_level') : $t('prep_rank', shortOf(c.costP, c.costPShort))) : '', (c.tickets || c.data) ? $g('data_voucher_1_worth_data', fmt(c.data), c.tickets) : '', c.shortfall ? $g('star_missing_data', fmt(c.shortfall)) : '', c.funded ? $t('prep_funded') : ''].filter(Boolean).join(' · ')}</div>
+    <div class="note gp-p">${[c.blocked ? (c.blocked === 'Acquire' ? $t('prep_acquire') : c.blocked === 'PlayerLevel' ? $t('prep_level') : $t('prep_rank', shortOf(c.costP, c.costPShort))) : '', (c.tickets || c.data) ? $g('data_voucher_1_worth_data', fmt(c.data), c.tickets) : '', c.shortfall ? $g('star_missing_data', fmt(c.shortfall)) : '', c.funded ? $t('prep_funded') : ''].filter(Boolean).join('<br>')}</div>
     ${c.powerShort ? `<div class="gp-cmp"><span>${$t('set_power', c.beforePowerShort || P.deckPowerShort || '', c.powerShort)}</span></div>` : ''}
     ${c.lowerBasePower ? `<div class="gp-warn">${ic('alert', 'width:14px;height:14px')}${$g('star_mix_tradeoff')}</div>` : ''}
     ${c.apps && c.ready ? `<button class="btn skin green gp-eq" data-gequip="${c.apps.join(',')}" data-gset="${c.ids.join('+')}">${$t('set_equip')}</button>` : ''}</div>`;

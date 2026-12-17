@@ -725,11 +725,11 @@
 "c80da41458"
 ],
 "ui:30_days_auto_renews_cancel": [
-"d6687ac9df",
+"a2810fb22a",
 "953839c5f2"
 ],
 "ui:30_days_auto_renews_cancel_2": [
-"e037778525",
+"768219781e",
 "aa9c31f187"
 ],
 "ui:33_000_30_days": [
@@ -781,7 +781,7 @@
 "d4ec69de6c"
 ],
 "ui:account_deleted": [
-"1f0b4b3167",
+"19043ca9cf",
 "1049c327ac"
 ],
 "ui:achieved": [
@@ -817,7 +817,7 @@
 "15925574be"
 ],
 "ui:ad_benefit_confirmed": [
-"7a6d579a9b",
+"f29231103d",
 "8bfb67f070"
 ],
 "ui:ad_bonus": [
@@ -845,7 +845,7 @@
 "4c022abcc6"
 ],
 "ui:ads_no_reward": [
-"e60a6a4910",
+"f39e883fec",
 "ee26757057"
 ],
 "ui:again_tomorrow": [
@@ -969,7 +969,7 @@
 "df350aa407"
 ],
 "ui:alert_no_merge": [
-"84e2752737",
+"09a085df65",
 "a212040dba"
 ],
 "ui:all": [
@@ -989,7 +989,7 @@
 "6d0c861515"
 ],
 "ui:any_app_to_2_for": [
-"5e6aa555ab",
+"199a929698",
 "fd6ef210c4"
 ],
 "ui:app_added_to_board": [
@@ -1001,7 +1001,7 @@
 "bfe5af2d38"
 ],
 "ui:app_bought_add_it_to": [
-"c5ad4bb216",
+"c305a0d8c6",
 "8b75ec4903"
 ],
 "ui:app_effect": [
@@ -1017,7 +1017,7 @@
 "2d95c8904e"
 ],
 "ui:app_restarted_next_burst_2": [
-"6de68f5d5e",
+"2b3076b9b0",
 "d5cb48d9a7"
 ],
 "ui:app_store": [
@@ -1025,7 +1025,7 @@
 "481473a4b5"
 ],
 "ui:app_store_sale_next_app": [
-"eb9b237487",
+"2ee864f9fa",
 "6c8c8a1753"
 ],
 "ui:applies_from_your_next_return": [
@@ -1041,11 +1041,11 @@
 "e87dcd210d"
 ],
 "ui:aq_card_off": [
-"4be6a37708",
+"e4ed9a39b4",
 "22421e87d0"
 ],
 "ui:aq_card_on": [
-"78330edd03",
+"6001d3f759",
 "236d9f1ad6"
 ],
 "ui:aq_charge_sub": [
@@ -1053,7 +1053,7 @@
 "33cd8feb11"
 ],
 "ui:aq_deck_full": [
-"0b506628b8",
+"83cfc26308",
 "b1875e72a9"
 ],
 "ui:aq_head_card": [
@@ -1105,7 +1105,7 @@
 "1ac6d469bc"
 ],
 "ui:aq_swapped_in": [
-"549e2f1c8c",
+"a6d4fe22b9",
 "c50a11c175"
 ],
 "ui:aq_voucher_mut": [
@@ -1149,7 +1149,7 @@
 "172986648b"
 ],
 "ui:assist_bought": [
-"e73da55336",
+"e134098fe4",
 "4e18b452aa"
 ],
 "ui:at_reset": [
@@ -1181,7 +1181,7 @@
 "da19dea004"
 ],
 "ui:away_income_guide": [
-"e61778a3e2",
+"5b100adc4e",
 "561106315c"
 ],
 "ui:away_income_title": [
@@ -1217,7 +1217,7 @@
 "f15a4527a9"
 ],
 "ui:backup_shop_files": [
-"e81329d262",
+"cc395dffa2",
 "7120aca649"
 ],
 "ui:backup_shop_open": [
@@ -1225,7 +1225,7 @@
 "6d7b96a39a"
 ],
 "ui:backup_shop_upgraded": [
-"010dfcd093",
+"bec3714584",
 "799e703c04"
 ],
 "ui:base_payout": [
@@ -1245,11 +1245,11 @@
 "0e897e1d59"
 ],
 "ui:battery_low_charging_for_a": [
-"85c4bc58c8",
+"24d4c6d54a",
 "1b1d79a77f"
 ],
 "ui:be_chal": [
-"4ebb9a94a0",
+"c22d039c11",
 "8da1d76e01"
 ],
 "ui:be_full": [
@@ -1273,7 +1273,7 @@
 "198eab2a1b"
 ],
 "ui:beat_your_previous_best_this": [
-"e5916de9a5",
+"ed28056f49",
 "9a61a70d71"
 ],
 "ui:beginner_pass": [
@@ -1281,7 +1281,7 @@
 "1d0d5f5646"
 ],
 "ui:beginner_pass_started": [
-"c8685b9c6f",
+"903033fd5c",
 "b2fcef7c03"
 ],
 "ui:best_2": [
@@ -1341,7 +1341,7 @@
 "2ad2b0880d"
 ],
 "ui:bg_unlock": [
-"39676447ad",
+"59f5b92807",
 "32946edfa9"
 ],
 "ui:birthday_bonus": [
@@ -1353,7 +1353,7 @@
 "26a289ac7a"
 ],
 "ui:blocked_sub": [
-"19c379ccd1",
+"8ccdd6698b",
 "2ca46467a1"
 ],
 "ui:board_boosts": [
@@ -1365,7 +1365,7 @@
 "c47f90f641"
 ],
 "ui:book_can_buy": [
-"dee6402390",
+"989c7c393b",
 "d512995de0"
 ],
 "ui:book_claim_reward": [
@@ -1385,11 +1385,11 @@
 "abb48782f1"
 ],
 "ui:book_opens_lv": [
-"2d70cf5804",
+"52a1d9e362",
 "257d746ace"
 ],
 "ui:book_opens_reset": [
-"37f3993b8b",
+"81dcfeb43e",
 "0fad97bb96"
 ],
 "ui:book_progress": [
@@ -1397,7 +1397,7 @@
 "bb2d5e9d4b"
 ],
 "ui:book_reward_claimed": [
-"4f8ae699f7",
+"26e3fb8751",
 "cfb9ffe579"
 ],
 "ui:book_reward_ready": [
@@ -1453,11 +1453,11 @@
 "3180815796"
 ],
 "ui:call_fooled_fever": [
-"e79174e353",
+"73c2686bbe",
 "75292721be"
 ],
 "ui:call_fooled_sub": [
-"981c9fb76c",
+"d4e360dc2b",
 "1db7e57524"
 ],
 "ui:call_missed": [
@@ -1477,7 +1477,7 @@
 "9ff11a0086"
 ],
 "ui:can_t_open_the_panel": [
-"4c3eafd3d2",
+"7c3f8e561f",
 "b80bc685d1"
 ],
 "ui:cancel": [
@@ -1497,7 +1497,7 @@
 "2ead05a88d"
 ],
 "ui:card_AllHands_d": [
-"bb5a1a161b",
+"8dfd8c1eff",
 "55fe3ada82"
 ],
 "ui:card_Birthday": [
@@ -1505,7 +1505,7 @@
 "5c3fa6f39b"
 ],
 "ui:card_Birthday_d": [
-"dcedadf837",
+"5bf52ee53d",
 "23d040c3c4"
 ],
 "ui:card_Dnd": [
@@ -1521,7 +1521,7 @@
 "9c5964cc31"
 ],
 "ui:card_Drill_d": [
-"3a1a96faf4",
+"68d33d5ad4",
 "b089f6957e"
 ],
 "ui:card_Firmware": [
@@ -1545,7 +1545,7 @@
 "ae2cfa71ba"
 ],
 "ui:card_Lotto_d": [
-"6e0ebd5db8",
+"6b144818d8",
 "6d045f2f80"
 ],
 "ui:card_Otp": [
@@ -1573,11 +1573,11 @@
 "77821f05d1"
 ],
 "ui:card_bought": [
-"15a00885c5",
+"89c37db144",
 "0ebf072ba8"
 ],
 "ui:card_slot_free": [
-"33dcd15894",
+"792578b86e",
 "074e61f5e9"
 ],
 "ui:card_slots_full": [
@@ -1601,7 +1601,7 @@
 "9a4c7f7015"
 ],
 "ui:cards_updated": [
-"274a044721",
+"27840164ad",
 "e5c36f386c"
 ],
 "ui:cascade_first": [
@@ -1641,7 +1641,7 @@
 "a79e8d5ed5"
 ],
 "ui:cb19_empty": [
-"a7341404bb",
+"78f2442579",
 "04086b6909"
 ],
 "ui:cb19_firework_burst": [
@@ -1717,7 +1717,7 @@
 "41b48eb999"
 ],
 "ui:cb19_unlock": [
-"7559bd9b8d",
+"035b0853f6",
 "96fb828314"
 ],
 "ui:cer_away": [
@@ -1769,11 +1769,11 @@
 "f0532b377b"
 ],
 "ui:chal_not_counted": [
-"8386d3b152",
+"76ce360c90",
 "191d0e0a72"
 ],
 "ui:chal_same_board": [
-"d1a19bc319",
+"1df113f559",
 "e66c6251a2"
 ],
 "ui:chal_today_deck": [
@@ -1869,15 +1869,15 @@
 "9dcebaa685"
 ],
 "ui:cloud_save_on": [
-"f6eb32ab8a",
+"4d7934b166",
 "64c071aac8"
 ],
 "ui:cloud_shop_gb_owned": [
-"56775cdea3",
+"d18fb4e773",
 "3364d308ce"
 ],
 "ui:cloud_shop_upgraded": [
-"468a4d6c8f",
+"c766152bc9",
 "29ab0599c0"
 ],
 "ui:cloud_sync": [
@@ -2009,7 +2009,7 @@
 "6c0a1fe389"
 ],
 "ui:crash_sub": [
-"cf062bb1ed",
+"15368d9ed8",
 "948eae689d"
 ],
 "ui:cta_buy": [
@@ -2113,7 +2113,7 @@
 "ca8b01d5c5"
 ],
 "ui:data_added": [
-"ee09c19aa7",
+"c4ac33bac4",
 "d37370c375"
 ],
 "ui:data_amount": [
@@ -2129,11 +2129,11 @@
 "536f51b91d"
 ],
 "ui:data_voucher_1_boost_overclock": [
-"ef9737d95f",
+"c9260a7363",
 "82b1767bb6"
 ],
 "ui:data_voucher_1_worth_data": [
-"a9a8f88855",
+"260b051ffd",
 "4a1dd23e93"
 ],
 "ui:day": [
@@ -2225,7 +2225,7 @@
 "a1ee33b8ef"
 ],
 "ui:deck_updated": [
-"5e1895f61a",
+"42fbfd115b",
 "21cb70db03"
 ],
 "ui:delete_account": [
@@ -2237,7 +2237,7 @@
 "4cf742d7eb"
 ],
 "ui:delete_account_sub": [
-"4a371ed210",
+"a22b5a5921",
 "8eb7a2dbca"
 ],
 "ui:deposit_received": [
@@ -2265,7 +2265,7 @@
 "3473311f77"
 ],
 "ui:dku_off": [
-"7e53b2eff4",
+"3b03ab9354",
 "8e7fb04063"
 ],
 "ui:dku_rank": [
@@ -2281,7 +2281,7 @@
 "fe3520c39d"
 ],
 "ui:dnd_on": [
-"541aec6a77",
+"aa177b8d90",
 "1b1ea7dc85"
 ],
 "ui:dnd_running": [
@@ -2289,7 +2289,7 @@
 "f65f4180c2"
 ],
 "ui:dnd_used_up": [
-"c4d3e65313",
+"a46580212b",
 "6a1a5668fa"
 ],
 "ui:do_not_disturb": [
@@ -2301,7 +2301,7 @@
 "19f5a38e03"
 ],
 "ui:do_not_disturb_auto_clean": [
-"3b80055938",
+"cc51ac1304",
 "02deb2e63e"
 ],
 "ui:do_not_disturb_quiet_night": [
@@ -2333,7 +2333,7 @@
 "d2cc2f560f"
 ],
 "ui:drill_done": [
-"a159a05447",
+"5b1b163486",
 "d4ca72e567"
 ],
 "ui:dur_hm": [
@@ -2357,7 +2357,7 @@
 "2a5feb61bf"
 ],
 "ui:earn_achievements_to_unlock_titles": [
-"3a96e444d2",
+"d2d035f151",
 "0326c64d47"
 ],
 "ui:earned": [
@@ -2393,7 +2393,7 @@
 "c67e9d8021"
 ],
 "ui:energy_reserve": [
-"d970b646c3",
+"937881794f",
 "eb58c5c6a5"
 ],
 "ui:energy_use": [
@@ -2445,7 +2445,7 @@
 "5d839dd623"
 ],
 "ui:event_asia_rule": [
-"44dede51d0",
+"6121aca1d6",
 "737edcf29a"
 ],
 "ui:event_asia_week": [
@@ -2453,11 +2453,11 @@
 "da90e8836f"
 ],
 "ui:event_card_swipe_to_claim": [
-"18a606b67c",
+"4df8987342",
 "8b48dfecfa"
 ],
 "ui:event_cards_slots": [
-"b85b91e7d3",
+"65ca468995",
 "4c65b5c4d5"
 ],
 "ui:event_chain_rule": [
@@ -2489,7 +2489,7 @@
 "7291d4ade9"
 ],
 "ui:everyone_next_5_notifications_become": [
-"3140d4517d",
+"61a395e8ad",
 "da7332a29e"
 ],
 "ui:everything_in_the_monthly_pass": [
@@ -2525,7 +2525,7 @@
 "8ff74abc0e"
 ],
 "ui:fever_free": [
-"fd5db95dd3",
+"b47c972561",
 "e2ff68aa2b"
 ],
 "ui:fever_go": [
@@ -2553,11 +2553,11 @@
 "22addafd2c"
 ],
 "ui:firmware_whole_deck_1_levels": [
-"2a856217f6",
+"9c1069601a",
 "83db674d5b"
 ],
 "ui:first_7_days_only_days": [
-"7ebdaffb50",
+"855131a0b3",
 "c9aef6b34c"
 ],
 "ui:first_buy": [
@@ -2573,15 +2573,15 @@
 "a72fa8653e"
 ],
 "ui:first_help_ach": [
-"14734c3877",
+"9d7613a24f",
 "0326c64d47"
 ],
 "ui:first_help_attend": [
-"478147b9d0",
+"e59111c26a",
 "7d09037896"
 ],
 "ui:first_help_backup": [
-"9bf482b47f",
+"a6482d83a8",
 "b50425dcce"
 ],
 "ui:first_help_book": [
@@ -2589,7 +2589,7 @@
 "40e4701c97"
 ],
 "ui:first_help_challenge": [
-"2d3e812092",
+"2d3ce76005",
 "d5ca264919"
 ],
 "ui:first_help_cos": [
@@ -2597,7 +2597,7 @@
 "c81aa2b03f"
 ],
 "ui:first_help_data": [
-"d91ccc7157",
+"b892b3a54b",
 "b32e7553ef"
 ],
 "ui:first_help_deck": [
@@ -2613,7 +2613,7 @@
 "1821f8046d"
 ],
 "ui:first_help_premium": [
-"f1af8746a2",
+"d54cebfe9f",
 "eab6cd83ea"
 ],
 "ui:first_help_pro": [
@@ -2625,11 +2625,11 @@
 "270da8f179"
 ],
 "ui:first_help_shop": [
-"7749b527f6",
+"96bf8e8194",
 "90fc6bdaca"
 ],
 "ui:first_help_up": [
-"34af7b5547",
+"7d512667a3",
 "8feffbae2a"
 ],
 "ui:follow_the_finger_swipe_sideways": [
@@ -2637,7 +2637,7 @@
 "d727c73253"
 ],
 "ui:follows_your_phone_light_dark": [
-"727d44f17f",
+"f43d1d7a5b",
 "c824757478"
 ],
 "ui:found_app": [
@@ -2781,11 +2781,11 @@
 "7d2c5cbc7d"
 ],
 "ui:fx_game_arena": [
-"d7ea78a442",
+"7c04818412",
 "239ff1caf5"
 ],
 "ui:fx_game_blocks": [
-"3499b8d353",
+"779bcdc65b",
 "9e3eaa65f7"
 ],
 "ui:fx_game_dash": [
@@ -2965,7 +2965,7 @@
 "f944e95d35"
 ],
 "ui:fx_weather": [
-"d27c241015",
+"3ffc0ea50f",
 "2990b99149"
 ],
 "ui:fx_why": [
@@ -3353,7 +3353,7 @@
 "6c200f0b5a"
 ],
 "ui:g19_reserve_hint": [
-"67dfc2c073",
+"0c9730fbca",
 "8a88cc339f"
 ],
 "ui:g19_reserve_pop": [
@@ -3365,7 +3365,7 @@
 "602294e8fc"
 ],
 "ui:g19_score_conversion": [
-"548a56e9f0",
+"9f2a5e73ed",
 "adcd9a48c3"
 ],
 "ui:g19_stage": [
@@ -3381,7 +3381,7 @@
 "5e5e2779a9"
 ],
 "ui:g19_upgrade_quote": [
-"8cb9b84b34",
+"896fd27e24",
 "3b4dfc6e68"
 ],
 "ui:g19_upgrades": [
@@ -3389,7 +3389,7 @@
 "07ea2be9fe"
 ],
 "ui:g19_utc_close": [
-"319969ae25",
+"e4b87d98f0",
 "1503175b1c"
 ],
 "ui:g19_weekly": [
@@ -3417,7 +3417,7 @@
 "14665702c6"
 ],
 "ui:game_data_erased_starting_fresh": [
-"070229c8ba",
+"b37fcf95a7",
 "b942bbea7b"
 ],
 "ui:game_speed_3_5_all": [
@@ -3453,7 +3453,7 @@
 "1a0e01dad5"
 ],
 "ui:gb_stays_forever_to_the": [
-"04f0d3145a",
+"8d06e0cd4c",
 "6886986db1"
 ],
 "ui:gl_have": [
@@ -3493,11 +3493,11 @@
 "157bc6ac61"
 ],
 "ui:goal_detail": [
-"84295adc52",
+"b17b5f4030",
 "3629225dcb"
 ],
 "ui:goal_level": [
-"d42662d74c",
+"68013a75de",
 "11fc07746e"
 ],
 "ui:goal_level_body": [
@@ -3517,15 +3517,15 @@
 "6994521fe6"
 ],
 "ui:goal_ready_body": [
-"6ea808e0cc",
+"d0ce812b50",
 "22fc3c4544"
 ],
 "ui:goal_save_body": [
-"115e56922a",
+"e70e0543ab",
 "72785547a1"
 ],
 "ui:group_text_every_row_1": [
-"b1c4279002",
+"6abda55731",
 "120c0733bd"
 ],
 "ui:guest": [
@@ -3533,7 +3533,7 @@
 "6421fd0beb"
 ],
 "ui:guest_note": [
-"cae513aa83",
+"c51440a02a",
 "548a07c88e"
 ],
 "ui:guide_main_menu": [
@@ -3553,7 +3553,7 @@
 "1c9e75d5f3"
 ],
 "ui:has_stopped": [
-"0658aa34c6",
+"352a7f731d",
 "efd9268d2d"
 ],
 "ui:hold_to_charge": [
@@ -3621,7 +3621,7 @@
 "e0042a9123"
 ],
 "ui:inbox_empty": [
-"6bb18f5fc2",
+"d1bb19f905",
 "2e9595a7dc"
 ],
 "ui:inbox_go": [
@@ -3665,7 +3665,7 @@
 "7d6a4aeb55"
 ],
 "ui:inbox_sec_free": [
-"ef8ccb490b",
+"3d637f903d",
 "8186a677ed"
 ],
 "ui:inbox_take": [
@@ -3685,7 +3685,7 @@
 "f8c8f1bb8b"
 ],
 "ui:income_boost_3_overclock_3": [
-"754cecef94",
+"2888db6241",
 "7be942a674"
 ],
 "ui:income_per_min": [
@@ -3729,7 +3729,7 @@
 "32a3fbb8a2"
 ],
 "ui:keys_lv52": [
-"300dd10d16",
+"21298e2a16",
 "eb9dfcd548"
 ],
 "ui:keys_tomorrow": [
@@ -3749,11 +3749,11 @@
 "a3ae69a3c7"
 ],
 "ui:kl_gone": [
-"fab0701829",
+"33d0a041fd",
 "84e8611b2e"
 ],
 "ui:kl_kept": [
-"c4954f66be",
+"3953168348",
 "90367f9941"
 ],
 "ui:kl_paid": [
@@ -3805,15 +3805,15 @@
 "603defbf30"
 ],
 "ui:learn_alert": [
-"b997d60128",
+"23b9aed0ab",
 "9944e9c023"
 ],
 "ui:learn_event": [
-"938ac1afbd",
+"c0bcdb25d5",
 "dbfeb42673"
 ],
 "ui:learn_wild": [
-"e94318d9e9",
+"25f9f317cc",
 "d7d9b9a251"
 ],
 "ui:left_today": [
@@ -3841,7 +3841,7 @@
 "0f7a1eab3a"
 ],
 "ui:loading_the_ad_tap_again": [
-"07e9e44d16",
+"af922b26be",
 "0fda7bd186"
 ],
 "ui:locked": [
@@ -3861,7 +3861,7 @@
 "58a07a3377"
 ],
 "ui:look_buy_save": [
-"8818585349",
+"3a6ff5c086",
 "58ebb01280"
 ],
 "ui:look_chain": [
@@ -3873,7 +3873,7 @@
 "8d2e5d2fc3"
 ],
 "ui:look_energy": [
-"12ed77e9aa",
+"7259d14bb2",
 "4e44f14769"
 ],
 "ui:look_first_upgrade": [
@@ -3933,11 +3933,11 @@
 "ea2542ada7"
 ],
 "ui:look_reach_level": [
-"b4d76b9616",
+"c8bbd6664d",
 "da68ed72ba"
 ],
 "ui:look_spam": [
-"d78b6a2264",
+"77a2dea884",
 "2ce3c82d91"
 ],
 "ui:look_stack": [
@@ -3977,7 +3977,7 @@
 "fe3e77bff4"
 ],
 "ui:low_battery_let_go_and": [
-"a1964f44fc",
+"33169b22cf",
 "d311bec156"
 ],
 "ui:lucky_alert": [
@@ -4013,7 +4013,7 @@
 "4b58193b04"
 ],
 "ui:mastery_member": [
-"da9388ea2d",
+"42f68279bd",
 "c9559f9ea4"
 ],
 "ui:max_2": [
@@ -4409,7 +4409,7 @@
 "09bd5644d0"
 ],
 "ui:miru_reminders_unavailable": [
-"3fb219387b",
+"2107284390",
 "8b62ff9678"
 ],
 "ui:miru_reset_done": [
@@ -4689,7 +4689,7 @@
 "2c0aeba16b"
 ],
 "ui:miss_a_day_and_you": [
-"e75789f173",
+"8e6709d0a1",
 "0209748ea4"
 ],
 "ui:mission_done": [
@@ -4697,7 +4697,7 @@
 "2866af3994"
 ],
 "ui:mission_reward_claimed": [
-"bcdf788f0e",
+"8507d49290",
 "c34f6efce0"
 ],
 "ui:missions_all_done": [
@@ -4713,7 +4713,7 @@
 "621c851a3b"
 ],
 "ui:more_to_lv_value_2": [
-"44c6dab273",
+"8e611400a2",
 "efe72babbe"
 ],
 "ui:music": [
@@ -4729,7 +4729,7 @@
 "df461a5a3f"
 ],
 "ui:mut_active": [
-"39d5cb8492",
+"403f32fcd1",
 "adaaa882bd"
 ],
 "ui:mut_cand": [
@@ -4757,15 +4757,15 @@
 "54ef27e61d"
 ],
 "ui:mut_partner_no": [
-"968edb4378",
+"1caf555e7b",
 "0de9c9cc8a"
 ],
 "ui:mut_partner_yes": [
-"c6992aed98",
+"cedd378d35",
 "2be9a0e645"
 ],
 "ui:mut_paused": [
-"c3bea0f82c",
+"4a79f2a6a2",
 "3f819b8476"
 ],
 "ui:mut_pick": [
@@ -4897,11 +4897,11 @@
 "5e5de444f4"
 ],
 "ui:no_keys_left_today": [
-"d426dd06cb",
+"e3a29bc32f",
 "9416c626d5"
 ],
 "ui:no_random_chance_items": [
-"acd84c798a",
+"1cfcec6bc2",
 "2f1ee91b46"
 ],
 "ui:no_thanks": [
@@ -4913,11 +4913,11 @@
 "44cde2d98f"
 ],
 "ui:not_right_now": [
-"53a86f012e",
+"c1c9b00c8c",
 "b9b8ce59f8"
 ],
 "ui:notice_card_detail": [
-"b86ca1f562",
+"41f2b79bf2",
 "2d396da9ed"
 ],
 "ui:notification_board": [
@@ -4945,7 +4945,7 @@
 "571973aaeb"
 ],
 "ui:offline_nothing_yet": [
-"d1b4bb71e7",
+"d83889de7e",
 "18178c562b"
 ],
 "ui:ok": [
@@ -5121,7 +5121,7 @@
 "a4d4a14815"
 ],
 "ui:opens_at_reset": [
-"37f3993b8b",
+"81dcfeb43e",
 "b4f27c6163"
 ],
 "ui:or_sign_in": [
@@ -5189,7 +5189,7 @@
 "2eb6faba53"
 ],
 "ui:pass_claim_no_ad": [
-"ef8ccb490b",
+"3d637f903d",
 "8e1da7cd81"
 ],
 "ui:pass_daily_head": [
@@ -5205,7 +5205,7 @@
 "8aaba7ee64"
 ],
 "ui:pass_started": [
-"4c81ca4fa8",
+"1ff2d92534",
 "eeee2dfbfa"
 ],
 "ui:pay": [
@@ -5225,7 +5225,7 @@
 "c80da41458"
 ],
 "ui:perk_active": [
-"cd2e645dc3",
+"7ff188ad65",
 "fe1bb256b3"
 ],
 "ui:permanent_upgrades_that_survive_resets": [
@@ -5249,7 +5249,7 @@
 "7d44aa9f55"
 ],
 "ui:please_answer_the_ad_consent": [
-"bf225dea99",
+"697e5ba3c8",
 "ae459749af"
 ],
 "ui:pop": [
@@ -5265,7 +5265,7 @@
 "4e8544f4e7"
 ],
 "ui:power_bank_use": [
-"9286579c9e",
+"121f3e20e6",
 "d21f69903d"
 ],
 "ui:power_saving_battery_4": [
@@ -5369,7 +5369,7 @@
 "efa3c57644"
 ],
 "ui:prep_funded": [
-"ec234aad64",
+"e85f92c07b",
 "d1cd581c06"
 ],
 "ui:prep_level": [
@@ -5397,15 +5397,15 @@
 "4ac5734c7f"
 ],
 "ui:pro_bought": [
-"4703dd44f5",
+"f8957c2ead",
 "99d5f138ac"
 ],
 "ui:pro_opens_at": [
-"d22b5bf5af",
+"1ec4a4a323",
 "78a569ae88"
 ],
 "ui:pro_owned": [
-"d586c2f3b0",
+"5c1c63a0a5",
 "84cbd84cc4"
 ],
 "ui:pro_ready": [
@@ -5413,7 +5413,7 @@
 "c58474f77d"
 ],
 "ui:promo_sub": [
-"3bdd1f27f4",
+"55592d9c92",
 "3129aa9e84"
 ],
 "ui:promo_tag": [
@@ -5449,7 +5449,7 @@
 "a9a654de68"
 ],
 "ui:pull_down_shop_upgrades_deck": [
-"09ee0f4f5b",
+"d3820f07ee",
 "0be380e72e"
 ],
 "ui:pull_down_to_open_the": [
@@ -5461,11 +5461,11 @@
 "47b6de2920"
 ],
 "ui:purchase_pending": [
-"9a2eb8d5bd",
+"7bf4e8277d",
 "d6b832d598"
 ],
 "ui:purchase_restored": [
-"d755a35e09",
+"ce34045d7a",
 "414abd9017"
 ],
 "ui:purchase_store_opening": [
@@ -5473,7 +5473,7 @@
 "43dcc76a94"
 ],
 "ui:purchase_store_retry": [
-"5e0d3dd425",
+"009a46e30d",
 "45b5544a4c"
 ],
 "ui:purchases_are_test_only_for": [
@@ -5485,7 +5485,7 @@
 "0d44a987fa"
 ],
 "ui:pv_adfree": [
-"735567c2a1",
+"549311f81f",
 "1bd2794b79"
 ],
 "ui:pv_daily": [
@@ -5577,7 +5577,7 @@
 "d148af08ba"
 ],
 "ui:px_star_voucher": [
-"1dac1656d9",
+"919173e7ac",
 "e619ed81ef"
 ],
 "ui:px_title": [
@@ -5625,7 +5625,7 @@
 "7db907c206"
 ],
 "ui:rank_empty": [
-"f6bad12164",
+"6d68f5d595",
 "e8d4ecdea6"
 ],
 "ui:rank_guest": [
@@ -5633,7 +5633,7 @@
 "885205c538"
 ],
 "ui:rank_last_week": [
-"edb7f7afaf",
+"8092187c62",
 "c364a21771"
 ],
 "ui:rank_me": [
@@ -5641,11 +5641,11 @@
 "8a79a5f8c0"
 ],
 "ui:rank_offline": [
-"a483ff0d94",
+"85c1221069",
 "29144e0506"
 ],
 "ui:rank_posted": [
-"bf0f902826",
+"a8f11cfbc3",
 "f998457344"
 ],
 "ui:rank_resets": [
@@ -5713,7 +5713,7 @@
 "3eaeb5ce55"
 ],
 "ui:reset_unlocks_at": [
-"f1268fe07c",
+"1ed96e1cd8",
 "6a2b5069d8"
 ],
 "ui:resets": [
@@ -5801,7 +5801,7 @@
 "812ef3fc91"
 ],
 "ui:rg_go_shop": [
-"c2b8ac4b0b",
+"6603e2b5c5",
 "2a9ab1006b"
 ],
 "ui:rg_move_burst": [
@@ -5857,7 +5857,7 @@
 "1ac5c24ba3"
 ],
 "ui:row_app_info": [
-"25a595945d",
+"5afa21b12f",
 "9dd7384248"
 ],
 "ui:rows": [
@@ -5873,7 +5873,7 @@
 "e4d18bf37d"
 ],
 "ui:run_foot": [
-"b593c84635",
+"f7d37f4b1f",
 "56b8e267a2"
 ],
 "ui:run_level": [
@@ -6005,7 +6005,7 @@
 "f6492a825d"
 ],
 "ui:sign_in_failed": [
-"6324d2b2d5",
+"7a44bfff68",
 "6faf05eb05"
 ],
 "ui:sign_in_google": [
@@ -6025,15 +6025,15 @@
 "e40f7bcd35"
 ],
 "ui:signed_in": [
-"cb62791f13",
+"6c5db05bbf",
 "37a557d6c2"
 ],
 "ui:signed_in_as": [
-"23f8b8a976",
+"9628b04bf0",
 "83ec004323"
 ],
 "ui:signed_out": [
-"aef8bd825b",
+"63c37125fc",
 "7b26df512f"
 ],
 "ui:signing_in": [
@@ -6053,7 +6053,7 @@
 "a5c934b74d"
 ],
 "ui:slots_min_only_apps_in": [
-"171be6cc47",
+"6a50a46f3d",
 "02ad416030"
 ],
 "ui:sound_effects": [
@@ -6077,7 +6077,7 @@
 "0266c960cb"
 ],
 "ui:sp_bought": [
-"cdaf7563e2",
+"8880552d4e",
 "fd7474bff0"
 ],
 "ui:sp_cancel": [
@@ -6129,7 +6129,7 @@
 "64a535a556"
 ],
 "ui:sp_lose": [
-"83f68eb981",
+"7b83f613f0",
 "22c82af54e"
 ],
 "ui:sp_more": [
@@ -6237,19 +6237,19 @@
 "db9b6a1497"
 ],
 "ui:speed_apply_hint": [
-"d63722aa57",
+"a8a644bf85",
 "31a0ec096f"
 ],
 "ui:speed_daily_paid": [
-"4b91c833f5",
+"bb42c6ddee",
 "27a4c53777"
 ],
 "ui:speed_daily_previous": [
-"2eac381c1f",
+"dfbb216c26",
 "487d262e90"
 ],
 "ui:speed_daily_wait": [
-"9b21343bb7",
+"904fcce81a",
 "c08ed592c6"
 ],
 "ui:speed_files_bonus": [
@@ -6313,7 +6313,7 @@
 "bcb9cc509d"
 ],
 "ui:stack_detail": [
-"5050a325eb",
+"fb1aad299b",
 "5f5b136e30"
 ],
 "ui:star_up_head": [
@@ -6337,7 +6337,7 @@
 "def2beb99b"
 ],
 "ui:starter_pack_claimed": [
-"3d70ef4974",
+"d049c1f2ca",
 "346f313bb5"
 ],
 "ui:steps": [
@@ -6353,7 +6353,7 @@
 "95228548dd"
 ],
 "ui:storage_cleaned_up": [
-"0531056791",
+"41b5641bc4",
 "c37f2a33d7"
 ],
 "ui:streak": [
@@ -6373,7 +6373,7 @@
 "82fd278f3b"
 ],
 "ui:suspected_spam_call_swipe_to": [
-"47caab1b8b",
+"a3c2be799b",
 "098b8d9b2d"
 ],
 "ui:swipe_away_the_one_in": [
@@ -6473,7 +6473,7 @@
 "aa5e3fdcb4"
 ],
 "ui:sync_locked": [
-"f6e5cd87d6",
+"ec78405628",
 "f9686d7e3c"
 ],
 "ui:sync_locked_now": [
@@ -6481,7 +6481,7 @@
 "afc79b84ff"
 ],
 "ui:sync_unlocks_at_lv_now": [
-"f1268fe07c",
+"1ed96e1cd8",
 "6a2b5069d8"
 ],
 "ui:synergy": [
@@ -6493,11 +6493,11 @@
 "16413d6743"
 ],
 "ui:system_alert_swipe_to_handle": [
-"7642bc4c65",
+"5b659ef7ec",
 "0949349afb"
 ],
 "ui:tap_like_crazy_each_tap": [
-"a4a524033d",
+"1a928ff5b9",
 "d58e7a6269"
 ],
 "ui:tap_the_app_store": [
@@ -6557,7 +6557,7 @@
 "dbeced1941"
 ],
 "ui:tier_value": [
-"faa632fdeb",
+"f87d9516bc",
 "ba99b0ba1d"
 ],
 "ui:time_up": [
@@ -6597,7 +6597,7 @@
 "26ee76d61f"
 ],
 "ui:title_equipped": [
-"34f940b1f5",
+"8944a3f94e",
 "e8f1d0d1c3"
 ],
 "ui:title_note_five": [
@@ -6641,11 +6641,11 @@
 "4bafade645"
 ],
 "ui:today_s_data_50_claimed": [
-"2fbb165604",
+"1adfcf040c",
 "eccacd51dc"
 ],
 "ui:today_s_missions_finish_all": [
-"0799922342",
+"29cb20da34",
 "fcf0f3d313"
 ],
 "ui:top_up_data": [
@@ -8037,11 +8037,11 @@
 "875bf8cb6c"
 ],
 "ui:up_next_soon": [
-"7e2159487c",
+"97458a2f93",
 "39c5dbc5a0"
 ],
 "ui:up_next_unlock": [
-"921c590488",
+"eabc336c9f",
 "567b1b3149"
 ],
 "ui:update_installed": [
@@ -8069,7 +8069,7 @@
 "0e62356c02"
 ],
 "ui:upgrade_all_shortfall": [
-"79da847d09",
+"9784bc9610",
 "1e03c2358b"
 ],
 "ui:upgrade_applied": [
@@ -8081,7 +8081,7 @@
 "5c67bcc0b4"
 ],
 "ui:upgrade_summary": [
-"b20d0b9bc5",
+"e0b2267304",
 "b761758b48"
 ],
 "ui:upgrade_your_pass_and_pay": [
@@ -8089,11 +8089,11 @@
 "c81d487a6a"
 ],
 "ui:upgraded": [
-"dfb2582cc8",
+"8f2b4a77c0",
 "9bbb69a42c"
 ],
 "ui:upgrades_applied": [
-"fa6513b843",
+"7f283f986f",
 "51e87d7666"
 ],
 "ui:use": [
@@ -8109,7 +8109,7 @@
 "953fc2e2ef"
 ],
 "ui:used": [
-"ea8cec6f4a",
+"3a200f3dd0",
 "9c7545efca"
 ],
 "ui:value": [
@@ -8125,7 +8125,7 @@
 "114e6eea9d"
 ],
 "ui:verification_code_last_hit_10": [
-"ae376d3ccf",
+"447c8674df",
 "d1ba73fd47"
 ],
 "ui:version": [
@@ -8185,7 +8185,7 @@
 "812ef3fc91"
 ],
 "ui:weekly_rank_reward": [
-"0b8f883252",
+"878a375cb6",
 "98be9a9f84"
 ],
 "ui:weekly_reward_already": [
@@ -8197,11 +8197,11 @@
 "c8edd6f7c1"
 ],
 "ui:weekly_reward_other_account": [
-"c10a3a0938",
+"c1ca9f5073",
 "7951067224"
 ],
 "ui:welcome_back": [
-"ddda3a1fc8",
+"6f3681b9a6",
 "83ec004323"
 ],
 "ui:what_resets": [
@@ -8285,7 +8285,7 @@
 "3bf8783172"
 ],
 "ui:you_only_get_what_beats": [
-"7c719f1afd",
+"d7a5773278",
 "6ffdddf9a0"
 ],
 "ui:your_coupon_expires_soon": [
@@ -8297,7 +8297,7 @@
 "a093de3a0c"
 ],
 "ui:your_next_run_is_faster": [
-"fa5c02a10e",
+"81661347b8",
 "6fa8a1454c"
 ]
 }

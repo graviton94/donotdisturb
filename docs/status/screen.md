@@ -918,3 +918,10 @@
 - 12-17 타이틀 효과음 다시 뺌(사용자 결정). 타이틀은 배경음만.
 - 12-17 한국어 줄바꿈 규칙을 $t·$g 전체에(koGlue, ko만): 한 글자 단어는 다음 단어와 붙이고(한 칸씩·새 앱·더 튼튼), 의존명사(수·때·중·후·뒤·줄·것·적·데·뿐)는 앞 단어에, 가운뎃점은 앞 단어에. 360폭 미루 채팅 폭 전수 측정: 한 글자 단어가 줄 끝에 남는 곳 36 → 2(둘 다 실제로는 페이지가 갈리는 문장). 시트 9종은 원래 0. QA ?noglue로 전 상태.
 - 코어 발주 우선순위 정리본: docs/status/lead-handoff-12-17.md.
+
+## 12-17 Copy tone unified (해요체)
+- Rewrote 180 non-CSV ko lines (notices, toasts, sheet notes, help) as 해요체 and dropped " · " joins between clauses. Labels, chips and tags keep the noun form and the "·" between listed nouns (진행·재화).
+- Prep notes in the shop (shop prep notes, ★ prep notes) now break onto new lines instead of joining sentences with " · ".
+- Fake in-game notifications (ads, spam calls, reports) are untouched.
+- EN accepted as is via check.py ok (EN still uses "·"; a separate tidy-up later).
+- 360px sheet and help card screenshots: no overflow. playtest no errors, onbtest passed.
