@@ -1,6 +1,36 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [],
+ "pending": [
+  {
+   "id": "title-l5",
+   "title": "타이틀 L5. 미루 중간 동작 2장 (l5 평범 2, l6 으잉?)",
+   "priority": 1,
+   "board": "미루 발주 보드",
+   "dest": "tools/game-page/ui/title-loop/{l5,l6}.webp",
+   "refs": [
+    "docs/design/mascot/title-loop/raw/L1.png",
+    "docs/design/mascot/title-loop/raw/L2.png"
+   ],
+   "note": "Full-body in-betweens for the title loop: l1 calm -> l5 second idle beat -> l6 huh? -> l2 burst. Must register with l1 (887x1774, same feet position and scale). Alternates l5b/l6b on the board. Cut with the same white rim as l1/l2; the QA loop samples (?tlv=A|B|C) already load l5/l6.",
+   "items": [
+    {
+     "id": "l5"
+    },
+    {
+     "id": "l6"
+    },
+    {
+     "id": "l5b",
+     "optional": true
+    },
+    {
+     "id": "l6b",
+     "optional": true
+    }
+   ],
+   "ordered": "2026-12-17"
+  }
+ ],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
