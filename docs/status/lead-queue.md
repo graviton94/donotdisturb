@@ -27,5 +27,3 @@
    - c. 다음 한 수: `bestUpgrade` {kind: level|star|mutation, appId, gainPermille, cost}. 목표 칩이 '살 앱' 말고 '할 강화'도 알려 준다.
    - d. 세트 근접: `setProgress` [{setId, owned, need, missingAppIds}]. "하나만 더 모으면 세트!"
 15. **미루 도전·친밀도 저장.** 화면 계획(docs/design/fun-miru-plan.md)의 도전 성공·하트·기억 기록을 세이브에 넣을 자리(`miruBond` {hearts, level, memories{}, dareStreak}). 기기 바꿔도 남아야 한다. 도전 성공 보상(12-16 사용자 결정): 하트 + 배터리 조금, 하루 한도 있음. 제안 계약: 스냅샷 `miruDareReward` {cells, leftToday}, 호출 `claimMiruDare` → {ok, cells, state}(한도·칸 수는 코어가 정함, 예: 1칸·하루 3번). 화면은 이미 이 이름으로 연결해 뒀고, 필드가 없으면 하트만 준다.
-
-16. **첫 접속 배터리 소진 (12-17, 첫 10분 봇 플레이)**: 새 게임을 손으로 계속 밀면 4분 20초쯤 배터리 30칸이 다 닳고(그동안 Lv 10 도달, 2분 40초), 그 뒤로는 30초마다 한 칸씩 차는 걸 기다리는 것밖에 할 게 없다. 첫 세션 5~10분은 끊기지 않게 첫날 배터리 여유(첫 접속 보너스 칸, 초반 레벨업 충전 등)를 검토해 달라. 숫자는 코어가 정한다.

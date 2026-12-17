@@ -1382,6 +1382,7 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or r
 #vn .vn-hole[hidden],#vn .vn-skip[hidden],#vn .vn-action[hidden]{display:none}
 #vn.onb-cut::before{display:none}
 body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
+#stage-lv,#stage-energy,#stage-data,#stage-goal,#stage-streak,#stage-dare{transition:opacity .25s}body.plate-show :is(#stage-lv,#stage-energy,#stage-data,#stage-goal,#stage-streak,#stage-dare){opacity:.4}
 #vn.onb-sd .vn-ch{display:none}
 #vn.onb-sd .vn-box{min-height:86px;padding:18px 18px}
 #vn.onb-sd .vn-tx{min-height:0;font-size:16px}
@@ -2358,10 +2359,10 @@ function drawCodeRain(a, dt) {
 }
 function drawFeverFx() {
   const fv = S && S.fever; if (!fv || reduce) return; const live = feverLeft() > 0, ready = fv.ready && !live, now = performance.now() / 1000;
-  if (ready) { const ph = (now % .83) / .83; texAt('pulse-ring', [255, 200, 80], tileX(0), TILEY, 70 + ph * 40, (1 - ph) * .9 * heart(ph)); }
+  if (ready) { const ph = (now % .83) / .83; texAt('pulse-ring', [255, 200, 80], tileX(0), TILEY, 70 + ph * 40, (1 - ph) * .9 * heart(ph) * tileA); }
   if (live) { const ph = (now % .5) / .5, b = heart(ph);
-    texAt('aura-ring', [255, 70, 50], tileX(0), TILEY, 92 + b * 14, .55 + .4 * b, now * .7);
-    if (Math.floor(now * 2) % 5 === 0) texAt('crackle', [255, 220, 120], tileX(0), TILEY, 70, .6 * b, now * 9);   // the charge icon fizzes now and then
+    texAt('aura-ring', [255, 70, 50], tileX(0), TILEY, 92 + b * 14, (.55 + .4 * b) * tileA, now * .7);
+    if (Math.floor(now * 2) % 5 === 0) texAt('crackle', [255, 220, 120], tileX(0), TILEY, 70, .6 * b * tileA, now * 9);   // the charge icon fizzes now and then
     texAt('scanlines', HACK, W / 2, H / 2, H, .05 + .04 * b, 0);
     texAt('edge-glow', [255, 60, 40], W / 2, H / 2, W * 1.02, .3 + .35 * b, 0, 1, H / W);
   }
@@ -2384,7 +2385,7 @@ function effectTag(id, rowId) {
   const nth = fxShown.size - 1;   // several effects in one swipe stack upward instead of on top of each other
   pops.push({ x: 195 + (rnd() - .5) * 40, y: y - 6 - nth * 34, text: `${name} : ${res}`, t: 0, life: 1.15, rot: (rnd() - .5) * .12, size: fitSize(`${name} : ${res}`, 24), col0: ['#FFFFFF', col] });
   if (!reduce) { tex('flare4', 195, y, 220, hex(col), .35, { grow: .5 }); tex('num-burst', 195, y, 160, hex(col), .3, { grow: .4 }); }
-  fxStrip(`${name} : ${res}`, col);
+  // the result reads once, on the board; the old capsule under the tiles repeated it word for word
 }
 function fxDescribe(name, line, y, id, col) {
   const cb = cv.getBoundingClientRect(), el = document.createElement('div'); el.className = 'fxtag';
@@ -2646,6 +2647,8 @@ const TILES = [
   { key: 'inbox', label: $t('inbox'), on: () => inboxCount() > 0, icon: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z' },   // the deck lives in the bottom dock now
   { key: 'speed', label: $t('speed'), on: () => !!S?.activeSpeedPass, icon: 'M5 6l7 6-7 6zM13 6l7 6-7 6z' },
 ];
+// quick tiles fade out only while the chain boxes sit on their row (chain, merge) and come back as the total flies off
+let tileA = 1, plateVeil = false;
 const TILEY = 100, tileX = i => 18 + (354 / 4) * (i + .5);
 // ---- fever tile (VFX principles §8): liquid rises in the bolt, the rim beats like a heart (72 bpm ready, 120 bpm live) ----
 const FVI = { frame: new Image(), full: new Image() }; FVI.frame.src = 'img/ui/fever-frame.webp'; FVI.full.src = 'img/ui/fever-full.webp';
@@ -2698,7 +2701,7 @@ const decor = [
   // The clock is decorative. Swipe energy has its own labeled control.
   { x: 40, y: 22, draw: c => { c.fillStyle = ink0(); c.font = `700 14px ${FB}`; c.textAlign = 'center'; c.fillText(clock(), 0, 5); } },
   ...TILES.map((tl, i) => ({ x: tileX(i), y: TILEY, tile: true, draw: c => {
-    const on = tl.on(), a = plate.phase === 'idle' && !(chal && chal.free) ? 1 : 0;   // the challenge board has no battery, fever or deck controls
+    const on = tl.on(), a = chal && chal.free ? 0 : tileA;   // the challenge board has no battery, fever or deck controls; the score boxes take the row only while they count
     if (a <= 0) return;
     c.globalAlpha = a;
     if (tl.key === 'fever' && S?.fever) drawFeverTile(c);
@@ -3384,7 +3387,7 @@ function play(o, quiet = false) {
       after(t, () => { if (byId(d.id)) return; const r = mkRow(d, rowY(0) - 70 - rnd() * 20); r.a = 0; r.y.v = 260; board.splice(Math.min(slot, board.length), 0, r); layout(); if (!quiet) sfx.whoosh(); });
       t += fc.spawnMs / 1000 * sp;
     } else if (b.t === 'chainEnd') {
-      if (b.reason === 'spam') after(t + .05, () => { showNotice($t('chain_end_spam'), 0, 'spam-end'); stamp('spam-mark', 195, 300, 120); });
+      if (b.reason === 'spam') after(t + .05, () => { stamp('spam-mark', 195, 300, 120); pops.push({ x: 195, y: 372, text: $t('chain_end_spam'), t: 0, life: 1.3, rot: -.04, size: fitSize($t('chain_end_spam'), 22), col0: ['#FFFFFF', '#FF5A5F'] }); });
     } else if (b.t === 'spawned') arrivals.push(b.row.id);
     else if (b.t === 'levelUp') { const lv = b.level; if (b === lastLv && !chal) {
       const hi = Math.max(lv, +localStorage.getItem('hiLv') || 0); localStorage.setItem('hiLv', String(hi));
@@ -3750,7 +3753,7 @@ function draw(t) {
   if (heat > .02) { const e = ctx.createRadialGradient(195, 400, 230, 195, 400, 470); e.addColorStop(0, 'rgba(255,90,20,0)'); e.addColorStop(1, `rgba(255,90,20,${.38 * heat})`); ctx.fillStyle = e; ctx.fillRect(0, 0, W, H); }
   ctx.globalCompositeOperation = 'source-over';
   if (plate.phase === 'show') { ctx.fillStyle = day ? `rgba(238,241,247,${.62 * Math.min(1, plate.showT * 6)})` : `rgba(8,5,3,${.55 * Math.min(1, plate.showT * 6)})`;  // light theme: a pale veil, not grey mud
-  ctx.fillRect(-20, ROW0 - 8, W + 40, H); drawOverheatWorld(t); }
+  ctx.fillRect(-20, -20, W + 40, H + 40); drawOverheatWorld(t); }   // the whole shade, header tiles and chips too: only the count stays bright
   if (ev && EVENTS[ev.type].world) EVENTS[ev.type].world(ev, t);
   ctx.restore();
   if (flash > 0) { ctx.fillStyle = `rgba(255,246,220,${flash})`; ctx.fillRect(0, 0, W, H); }
@@ -3852,6 +3855,8 @@ function frame(now) {
   flash = Math.max(0, flash - dt * 3.5); heat = Math.max(0, heat - dt * .6); chroma *= Math.pow(.02, dt);
   plate.labelT += dt / 1.1; plate.showT += dt; if (plate.capT < 9) plate.capT += dt;
   if (plate.phase === 'merge') plate.merge = Math.min(1, plate.merge + dt / .16);
+  { const tA = plate.phase === 'chain' || plate.phase === 'merge' ? 0 : 1; tileA = Math.abs(tA - tileA) < .01 ? tA : tileA + (tA - tileA) * Math.min(1, dt * (tA ? 6 : 14)); }
+  { const sh = plate.phase === 'show'; if (sh !== plateVeil) { plateVeil = sh; document.body.classList.toggle('plate-show', sh); } }
   if (plate.phase === 'show' && !plate.landed) {
     plate.count = Math.min(1, plate.showT / .62); const e = 1 - Math.pow(1 - plate.count, 2.2);
     plate.totalShown = e > 0 ? plate.total + Math.log10(e) : -Infinity; kick(plate.ts, .25);
@@ -3881,7 +3886,7 @@ function frame(now) {
   const covered = cosTry || !started || (vnCur && !vnCur.onboarding) || !$('l3').hidden || !!$('upsum') || uiModalOpen()
     || shadeEl && (shadeEl.classList.contains('open') || sheetEl.classList.contains('open')) && !shadeEl.style.transition;
   // nothing moving for a while (an idle game left open): paint at ~20 fps to save battery; the game itself keeps full rate
-  if (parts.length || pops.length || tokens.length || timeline.length || lights.length || shards.length || pfxLive.length || ev || busy || plate.phase !== 'idle' || wallet.t < 1 || drag.r || pointer || shake > 0 || flash > 0
+  if (parts.length || pops.length || tokens.length || timeline.length || lights.length || shards.length || pfxLive.length || ev || busy || plate.phase !== 'idle' || tileA < 1 || wallet.t < 1 || drag.r || pointer || shake > 0 || flash > 0
     || board.some(r => r.fly || r.a < 1 || Math.abs(r.y.x - r.y.t) > .5 || Math.abs(r.q.x) > .01 || Math.abs(r.sc.x - 1) > .01)) lastActive = now;
   const calm = now - lastActive > 1500;
   if ((!covered || !cosClips && !cosTry && frameNo % 20 === 0) && (!calm || frameNo % 3 === 0)) draw(t);
@@ -3950,7 +3955,7 @@ function beginPointer(e) {
     Object.assign(drag, { r: row, x0: x, y0: y, t0: performance.now(), moved: false, armed: false });
   }
   if (onbLocked() && !row) return;
-  const tile = top && plate.phase === 'idle' && Math.abs(y - TILEY) < 34 ? TILES.findIndex((_, i) => Math.abs(x - tileX(i)) < 33) : -1;
+  const tile = top && tileA > .6 && Math.abs(y - TILEY) < 34 ? TILES.findIndex((_, i) => Math.abs(x - tileX(i)) < 33) : -1;
   pointer = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x, y, start: performance.now(), top, footer, gauge, tile, row, moved: false };
   cv.setPointerCapture(e.pointerId);
 }

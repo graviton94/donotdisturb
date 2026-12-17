@@ -925,3 +925,9 @@
 - Fake in-game notifications (ads, spam calls, reports) are untouched.
 - EN accepted as is via check.py ok (EN still uses "·"; a separate tidy-up later).
 - 360px sheet and help card screenshots: no overflow. playtest no errors, onbtest passed.
+
+## 12-17 Video feedback, round 1
+- Header quick tiles (fever, DnD, inbox, speed) no longer vanish for the whole score plate. They fade out only while the chain boxes sit on their row (chain, merge, about 1 s) and fade back during the total. The fever rings fade with them. Before: hidden 2.7 s per swipe, so with steady play they never showed.
+- Total-count veil now covers the whole shade, header tiles included, and the DOM chips (Lv, battery, data, goal, streak, dare) dim to 40% (body.plate-show). Before: only the area below the goal chip was veiled.
+- Effect results read once, on the board: the capsule under the tiles that repeated "app : result!" is no longer fed. "Spam broke the chain" became a board pop next to the stamp (copy: 스팸이 연쇄를 끊었어요!), not a top notice.
+- Lead queue item 16 (first-session battery) withdrawn: the user says running out at ~5 min is by design.
