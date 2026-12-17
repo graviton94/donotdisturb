@@ -923,6 +923,9 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .g19-rules{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.g19-rules .mtag{text-align:center;background:#302462;color:#f2eaff;box-shadow:none}
 .it.g19-upcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:7px}
 .g19-upcard .t>b{color:var(--m-on-surface)}
+.g19-upcard .l1{display:flex;align-items:center;gap:6px;min-width:0}.g19-upcard .l1>b{color:var(--m-on-surface);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.g19-upcard .l1 .lvb{margin:0;flex:none}
+.g19-upcard .upcaps{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;min-height:20px}#sheet .g19-upcard .gpm{margin:0}
+#sheet .upc{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:8px;background:var(--soft2);color:var(--m-on-sv);font:700 11px/1 var(--font);white-space:nowrap}#sheet .upc .pro{padding:2px 4px;font-size:9px}#sheet .g19-upcard .pro-b{margin:0;height:24px;padding:0 8px;font-size:11px}
 .g19-upcard .g19-upgrade,.g19-upcard .prog{grid-column:2/-1;margin:0}
 .g19-upgrade{white-space:nowrap;line-height:1.35}
 .g19-conversion{margin:4px 0 8px}
@@ -4851,11 +4854,12 @@ const CARD_ICON = { Update: 'M12 19V5M5 12l7-7 7 7', AllHands: 'M17 21v-2a4 4 0 
 const CARD_T = { Update: [$t('card_Update'), $t('card_Update_d')], AllHands: [$t('card_AllHands'), $t('card_AllHands_d')], Otp: [$t('card_Otp'), $t('card_Otp_d')], Sale: [$t('card_Sale'), $t('card_Sale_d')], GroupText: [$t('card_GroupText'), $t('card_GroupText_d')], Firmware: [$t('card_Firmware'), $t('card_Firmware_d')], Lotto: [$t('card_Lotto'), $t('card_Lotto_d')], Birthday: [$t('card_Birthday'), $t('card_Birthday_d')], Drill: [$t('card_Drill'), $t('card_Drill_d')], Dnd: [$t('card_Dnd'), $t('card_Dnd_d')] };
 const ASSIST_T = { Overload: [$t('assist_Overload'), $t('assist_Overload_d')], Sandwich: [$t('assist_Sandwich'), $t('assist_Sandwich_d')], Board: [$t('assist_Board'), $t('assist_Board_d')], Wild: [$t('assist_Wild'), $t('assist_Wild_d')] };
 const cardName = id => CARD_T[id][0], cardLine = id => CARD_T[id][1];
-function proLine(a, st) {
+// upgrade rows: PRO as one chip in the chip line (owned, coming at Lv N, or the buy button), so every row keeps the same height
+function proChip(a, st) {
   if (!a.proLevel) return '';
-  if (a.pro) return `<div class="note"><span class="pro on">PRO</span> ${$t('pro_owned', P.proMultiplier || 2)}</div>`;
-  if (st.level < a.proLevel) return st.level >= a.proLevel - 10 ? `<div class="note"><span class="pro">PRO</span> ${$t('pro_opens_at', a.proLevel)}</div>` : '';  // only once it is in sight
-  return `<div class="note"><button class="btn skin gold pro-b" data-act="buyPro" data-id="${a.id}" ${why(geq(st.wallet, a.proPrice), whyP(a.proPrice, st.wallet))}><span class="pro on">PRO</span> ×${P.proMultiplier || 2} · ${P$h(a.proPrice)}</button></div>`;
+  if (a.pro) return `<span class="upc pro-c"><span class="pro on">PRO</span>×${P.proMultiplier || 2}</span>`;
+  if (st.level < a.proLevel) return st.level >= a.proLevel - 10 ? `<span class="upc"><span class="pro">PRO</span>Lv ${a.proLevel}</span>` : '';
+  return `<button class="btn skin gold pro-b" data-act="buyPro" data-id="${a.id}" ${why(geq(st.wallet, a.proPrice), whyP(a.proPrice, st.wallet))}><span class="pro on">PRO</span> ×${P.proMultiplier || 2} · ${P$h(a.proPrice)}</button>`;
 }
 // board boosts and plain upgrades share one sticker icon (ui-boost sheet); anything else upgraded shows the plain up arrow
 const BOOST_IMG = { Overload: 'boost_overload', Sandwich: 'boost_sandwich', Board: 'boost_board', Wild: 'boost_wild', all: 'up_all' };
@@ -5615,7 +5619,7 @@ function renderSheet() {
         const advance = !stage || n > 1 ? ` → ${a.level + Math.max(1, n)}` : '';
         return `<div class="it g19-upcard ${tc} ${tv === 4 ? 'fx-ring' : ''}">
           <button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button>
-          <div class="t"><b>${a.name}</b> <span class="lvb ${tc}">Lv ${a.level}${rp?.cap ? `<small>/${rp.cap}</small>` : ''}</span><span class="note">${advance}${a.active ? '' : $t('out_of_deck')}</span>${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${proLine(a, st)}</div>
+          <div class="t"><div class="l1"><b>${a.name}</b><span class="lvb ${tc}">Lv ${a.level}${rp?.cap ? `<small>/${rp.cap}</small>` : ''}${advance}</span></div><div class="upcaps">${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${a.active ? '' : `<span class="upc">${$t('out_of_deck_2')}</span>`}${proChip(a, st)}</div></div>
           <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${why(can, upMode === 'max' ? whyP(a.price1, st.wallet) : whyP(price, st.wallet))}>${label}</button>
           <div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
           <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div></div>`;
@@ -8313,6 +8317,7 @@ window.__mq = () => miruQ.map(q => q.text); window.__rowsay = id => { rowSay(byI
 window.__hv = async (patch, kind, liveMs) => { closeQuickHelp(); if (liveMs) feverEnd = performance.now() + liveMs; await openQuickHelp(kind); Object.assign(S, patch || {}); renderQuickHelp(); };   // QA: help cards in a given state
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };
 window.__walletTo = v => animateWalletTo(L(String(v)));   // QA: count the P capsule up to a value
+window.__panel = f => { f(P); if (sheetKind) renderSheet(); };   // QA: shape panel data (levels, PRO) and redraw the open sheet
 window.__onb = () => ({ step: onbPlaying ? 'swipe_animating' : onb?.step || 'done', locked: onbLocked(), rowId: onbRowId,
   leftMs: onbActive() ? Math.ceil(onb.left) : 0 });
 
