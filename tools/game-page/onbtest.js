@@ -80,9 +80,9 @@ async function main() {
     await waitStep(page, 'wait');
     assert.ok((await state(page)).leftMs <= left);
     await waitStep(page, 'progress', 70000);
-    await page.locator('#l3 .l3-it').first().waitFor({ state: 'visible' });
+    await page.locator('.l3-ok').waitFor({ state: 'visible', timeout: 20000 });   // the level ceremony ends on its OK button
     if (out) await page.screenshot({ path: out + '/ko-progress.png' });
-    await page.locator('#l3 .l3-ok').click();
+    await page.locator('.l3-ok').click();
     await goNext(page, 'first_unlock');
     await goNext(page, 'return');
     await waitStep(page, 'done');

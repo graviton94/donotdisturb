@@ -967,6 +967,8 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 :root{--hud1:calc(var(--inset-top,0px) + 8px);--hud2:calc(var(--inset-top,0px) + 42px)}
 #stage-energy{top:var(--hud1);right:12px}
 #stage-lv{top:var(--hud1);left:12px}
+#stage-data{position:fixed;z-index:var(--z-board-ui);top:var(--hud1);right:98px;height:28px;padding:0 11px 0 7px;display:inline-flex;align-items:center;gap:4px;margin:0;border:1px solid var(--g-line);border-radius:999px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:800 12.5px/1 var(--font);font-variant-numeric:tabular-nums;cursor:pointer}
+#stage-data[hidden]{display:none}#stage-data img{width:18px;height:18px;object-fit:contain}body.chal-on #stage-data{display:none!important}
 #stage-energy,#stage-goal,#stage-lv{isolation:isolate;overflow:hidden;--p:0}
 #stage-energy::before,#stage-goal::before,#stage-lv::before{content:"";position:absolute;top:0;bottom:0;left:0;z-index:-1;width:calc(var(--p) * 100%);border-radius:inherit;background:linear-gradient(180deg,#9BF0B0cc 0%,#34C759cc 50%,#1E9E46cc 100%);transition:width .5s linear}
 #stage-energy::after,#stage-goal::after,#stage-lv::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,#FFFFFF55 0,#FFFFFF00 42%,#0000000F 100%);pointer-events:none}
@@ -1439,7 +1441,7 @@ button.it .t{text-align:center}
 </div></div>
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
-<button id="stage-lv" hidden></button><button id="stage-energy" hidden></button><button id="stage-speed" hidden></button>
+<button id="stage-lv" hidden></button><button id="stage-energy" hidden></button><button id="stage-data" hidden></button><button id="stage-speed" hidden></button>
 <button id="stage-goal" hidden></button><button id="stage-dare" hidden></button><div id="stage-streak" hidden aria-live="polite"></div><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box mt mt-pseudo"><img class="vn-sd mt-sd" hidden alt=""><b class="vn-nm mt-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" class="mt" aria-live="polite"><img class="ab mt-sd" alt=""><div class="ax mt-surf"><b class="mt-nm"></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
 <div id="progress-notice" role="status"></div><div id="title-preview" hidden role="dialog" aria-modal="true"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
@@ -3229,6 +3231,7 @@ const actTrace = (...a) => console.debug('fresh-act ' + a.join(' '));
 async function api(method, args = {}) {
   const o = window.Game ? JSON.parse(window.Game.call(method, JSON.stringify(args))) : await (await fetch('/api/' + method + (new URLSearchParams(args).toString() ? '?' + new URLSearchParams(args).toString() : ''))).json();
   deliverMiruScenes(o);
+  if (method === 'bm' && o && typeof o.data === 'number') walletSet(o.data);
   if (o && o.levelUp) queueLevelUp(o.levelUp);
   try { ctObserve(method, o); } catch (e) {}
   return I18N.localizeCore(o);
@@ -7767,7 +7770,7 @@ function updateEnergyChip() {
   const node = $('stage-energy'), main = Math.min(S.energy, S.energyCap), extra = Math.max(0, S.energy - S.energyCap);
   if (!node.querySelector('.en-t')) node.innerHTML = '<i class="en-front"></i><span class="en-t"></span>';
   const html = feverLeft() > 0 ? `<b class="en-fever">${$t('fever_free')}</b>` : `${curIc('battery', 'en-ic')}${main}/${S.energyCap}` + (extra ? ` <b class="en-plus">+${extra}</b>` : '');
-  const t = node.querySelector('.en-t'); if (t.innerHTML !== html) t.innerHTML = html;
+  const t = node.querySelector('.en-t'); if (t.innerHTML !== html) { t.innerHTML = html; walletPaint(); }
   energyFill();
   if (energyShown >= 0 && S.energy > energyShown && !reduce) {
     node.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.2,1.6,.4,1)' });
@@ -9458,9 +9461,35 @@ function showDailyData(m) {
   const utcDay = Math.floor(m.state.now / 86400000), paid = m.passTodayData;
   if (paid == null || localStorage.getItem('daily-data-shown') === String(utcDay)) return;
   localStorage.setItem('daily-data-shown', String(utcDay));
-  flyReward($('stage-energy').getBoundingClientRect(), DIMG, '+' + paid.toLocaleString());
-  miruLater('k06', $t('miru_say_pass_data', paid), () => showNotice($t('speed_daily_paid', paid), 0, 'pass-data'));
+  const tryShow = () => {
+    if (!started || !$('boot').hidden || uiModalOpen() || onbLocked() || sheetKind) return setTimeout(tryShow, 700);
+    // the header shows the balance before the grant until the data token lands in it
+    if (walletData != null) { walletHoldOn(); walletPaint(walletData - paid); }
+    showReward($t('pass_daily_head'), [{ img: 'img/bm/currency-data.webp', amt: '+' + paid.toLocaleString(), label: $t('data') }], null, $t('miru_say_pass_data', paid));
+  };
+  tryShow();
 }
+// header wallet: data shows like the battery; a data gain flies into it and the number moves when it lands
+let walletData = null, walletHold = 0, walletHoldT = 0;
+function walletSet(v) { walletData = v; if (!walletHold) walletPaint(); }
+function walletPaint(shown = walletHold ? null : walletData) {
+  const el = $('stage-data'), en = $('stage-energy');
+  const show = walletData != null && !en.hidden;
+  if (el.hidden === show) el.hidden = !show;
+  if (!show) return;
+  if (shown != null && el.dataset.v !== String(shown)) { el.dataset.v = String(shown); el.innerHTML = DIMG + '<span>' + fmt(Math.max(0, shown)) + '</span>'; }
+  const r = en.getBoundingClientRect(); if (r.width) el.style.right = Math.round(innerWidth - r.left + 6) + 'px';
+}
+function walletHoldOn() { walletHold++; walletHoldArm(); }
+function walletHoldArm() { clearTimeout(walletHoldT); walletHoldT = setTimeout(() => { if ($('acquisition').classList.contains('on')) return walletHoldArm(); walletHold = 0; walletPaint(); }, 4000); }
+function walletLand() {
+  walletHold = Math.max(0, walletHold - 1); if (walletHold) return;
+  clearTimeout(walletHoldT); walletPaint();
+  if (!reduce) $('stage-data').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+}
+const walletTarget = () => { const el = $('stage-data'); return el.hidden ? null : el.getBoundingClientRect(); };
+new MutationObserver(() => walletPaint()).observe($('stage-energy'), { attributes: true, attributeFilter: ['hidden'] });
+$('stage-data').onclick = () => { sfx.snap?.(); openSheet('data'); };
 const MYPASS_IC = { speed: 'pass-speed', prestige: 'pass-backup', 'daily-data': 'pass-daily', 'ad-free': 'pass-adfree' };
 function renderMySpeed(b) {
   const m = P.bm, pass = m.activeSpeedPass;
@@ -9570,7 +9599,7 @@ function acqLight(overlay, col) {
   })(t0);
 }
 // reward card: the gift box straddles the top edge with our currencies tumbling around it; the body lists every gain as a big tile
-function showReward(title, items, paidProduct = null) {
+function showReward(title, items, paidProduct = null, miruLine = '') {
   closeAcquisition();
   miruPurchaseProduct = paidProduct;
   const overlay = $('acquisition'), deco = ['currency-p', 'currency-data', 'currency-battery', 'currency-gb', 'currency-backup'];
@@ -9585,13 +9614,16 @@ function showReward(title, items, paidProduct = null) {
   const leave = () => {
     if (leaving || !overlay.classList.contains('on')) return; leaving = true; clearTimeout(acquisitionTimer);
     if (reduce) return closeAcquisition();
-    const dst = $('board-destination').getBoundingClientRect();
+    const dst0 = $('board-destination').getBoundingClientRect(), wal = walletTarget();
+    if (wal && [...card.querySelectorAll('.rw-it img')].some(im => /currency-data/.test(im.src))) walletHold = 0;   // the flights below take over any hold
     card.querySelectorAll('.rw-it img').forEach((im, i) => {
+      const toWallet = !!wal && /currency-data/.test(im.src), dst = toWallet ? { left: wal.left + 14, top: wal.top + wal.height / 2 } : dst0;
+      if (toWallet) walletHoldOn();
       const r = im.getBoundingClientRect(), f = im.cloneNode(); f.className = 'rw-fly';
       Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(f);
       const dx = dst.left - r.left - r.width / 2, dy = dst.top - r.top - r.height / 2;
       f.animate([{ transform: 'none' }, { transform: `translate(${dx * .45}px,${dy * .45 - 40}px) scale(1.1)`, offset: .4 }, { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: .5 }],
-        { duration: 560, delay: i * 90, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { f.remove(); sfx.reel?.(); buzz(6); };
+        { duration: 560, delay: i * 90, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { f.remove(); sfx.reel?.(); buzz(6); if (toWallet) walletLand(); };
     });
     closeAcquisition();
   };
@@ -9635,7 +9667,7 @@ function showReward(title, items, paidProduct = null) {
     }, OPEN);
   } else { sfx.badge(); buzz([18, 25, 48]); }
   // no auto close (2026-12-11): the reward is already granted, so the card waits for OK or a backdrop tap
-  if (!paidProduct) setTimeout(() => miruSay('d01', 'reward', { force: true }), reduce ? 400 : 1700);
+  if (!paidProduct) setTimeout(() => miruLine ? miruSay('k06', '', { line: miruLine, force: true }) : miruSay('d01', 'reward', { force: true }), reduce ? 400 : 1700);
 }
 // popup backdrops by event (2026-12-15): each gain gets light that fits it instead of one rotating ray fan.
 // [texture, w, h, dx, dy (from the icon centre), colour, motion, rest opacity]; textures are white masks, so the colour is the paint.

@@ -1896,5 +1896,6 @@
  "miru_say_missions_all": "미션 다 했어요! 데이터 {0} 받으러 가요.",
  "miru_say_plain_row": "이건 안 합쳐지는 알림이에요. 밀어서 치워요!",
  "miru_row_fx": "「{0}」 효과예요.",
- "miru_row_info": "Lv{0}, 1분에 {1} P 벌어요."
+ "miru_row_info": "Lv{0}, 1분에 {1} P 벌어요.",
+ "pass_daily_head": "오늘의 패스 데이터"
 }

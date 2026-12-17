@@ -1896,5 +1896,6 @@
  "miru_say_missions_all": "All missions done! Get {0} in Daily visit.",
  "miru_say_plain_row": "This one doesn't merge. Just swipe it away!",
  "miru_row_fx": "Effect: \"{0}\".",
- "miru_row_info": "Lv{0}, {1} P a minute."
+ "miru_row_info": "Lv{0}, {1} P a minute.",
+ "pass_daily_head": "Today's pass Data"
 }
