@@ -1269,7 +1269,7 @@
 "b27918bbce"
 ],
 "ui:be_remind_on": [
-"4fca9c6626",
+"4f8c0deff2",
 "198eab2a1b"
 ],
 "ui:beat_your_previous_best_this": [
@@ -1597,7 +1597,7 @@
 "237f3141f6"
 ],
 "ui:card_swap_pick": [
-"66bbcb0011",
+"114450a5f6",
 "9a4c7f7015"
 ],
 "ui:cards_updated": [
@@ -2205,11 +2205,11 @@
 "29f28a93b3"
 ],
 "ui:deck_pick_app": [
-"4e22e41530",
+"200f28b215",
 "9857905f16"
 ],
 "ui:deck_pick_slot": [
-"cb95d11765",
+"1f7406359d",
 "bbe9a9442d"
 ],
 "ui:deck_power": [
@@ -2541,7 +2541,7 @@
 "8aaa14b3c6"
 ],
 "ui:fever_ready_now": [
-"9395aa52e1",
+"fa7818ccc4",
 "f0484a3936"
 ],
 "ui:fever_start": [
@@ -2669,7 +2669,7 @@
 "f16b6ba50a"
 ],
 "ui:ft_auto_title": [
-"c8c16c863b",
+"7007de8bac",
 "2e68fbb048"
 ],
 "ui:ft_done": [
@@ -2689,15 +2689,15 @@
 "aecfb830c6"
 ],
 "ui:ft_nudge_shop": [
-"4daeef1dee",
+"48502bf2f9",
 "aa55358bf3"
 ],
 "ui:ft_nudge_swipe": [
-"5de901aff5",
+"e185d18160",
 "fca634d436"
 ],
 "ui:fv_say_charge": [
-"04ae5d546b",
+"0dc54b65cd",
 "b22a8f5567"
 ],
 "ui:fv_say_live": [
@@ -4041,7 +4041,7 @@
 "7eb1920948"
 ],
 "ui:miru_best": [
-"f6a936381a",
+"f864c3eab3",
 "0ea5ef7047"
 ],
 "ui:miru_bond_card": [
@@ -4061,19 +4061,19 @@
 "4aec249e5f"
 ],
 "ui:miru_buy": [
-"7a673bac4f",
+"e36f8276b8",
 "3ec9938f75"
 ],
 "ui:miru_c4": [
-"e899592c44",
+"cb7420e657",
 "39c39778f2"
 ],
 "ui:miru_c6": [
-"f93d75bde3",
+"7d71cb89c6",
 "686327884f"
 ],
 "ui:miru_c9": [
-"8e59897d4e",
+"6eb38e1ecc",
 "a14312e1b9"
 ],
 "ui:miru_charge_interval": [
@@ -4081,23 +4081,23 @@
 "3313d6808a"
 ],
 "ui:miru_crash": [
-"cf5291e7ec",
+"2dbe4a06e9",
 "e11dced018"
 ],
 "ui:miru_cta": [
-"abb22231c8",
+"22d5d7af25",
 "9458a48c23"
 ],
 "ui:miru_cta_buy": [
-"db7d7d7c21",
+"b3d84b3f4a",
 "abfdd180c3"
 ],
 "ui:miru_cta_claim": [
-"35a5e384cf",
+"9bb145be95",
 "47b16e07b8"
 ],
 "ui:miru_cta_fever": [
-"b57ca7ed2e",
+"093203b553",
 "a7b99ea9d5"
 ],
 "ui:miru_cta_reset": [
@@ -4105,23 +4105,23 @@
 "88615d7b79"
 ],
 "ui:miru_cta_sheet": [
-"3a818bb909",
+"d2ab22e531",
 "5f8696af3d"
 ],
 "ui:miru_cta_up": [
-"23eb20361d",
+"0c6d9ad0b6",
 "7198d00aa8"
 ],
 "ui:miru_dare_fail": [
-"72d1d96a08",
+"27d010fe12",
 "5b68c9d4cd"
 ],
 "ui:miru_dare_offer_chain": [
-"6d30b74490",
+"a6c9819ce3",
 "6fa3086817"
 ],
 "ui:miru_dare_offer_clean": [
-"2c42b0adc2",
+"c2a626f9d2",
 "8f55315956"
 ],
 "ui:miru_dare_offer_same": [
@@ -4129,15 +4129,15 @@
 "cc378c4943"
 ],
 "ui:miru_dare_offer_spam": [
-"ca68dbfd96",
+"5a5e625631",
 "e744399659"
 ],
 "ui:miru_dare_offer_wave": [
-"f3d02ce94f",
+"c3c6d5f97a",
 "a70c6a0ca7"
 ],
 "ui:miru_dare_offer_wild": [
-"b368f3a781",
+"82b6d9cccc",
 "040f999fe4"
 ],
 "ui:miru_dare_skip": [
@@ -4149,7 +4149,7 @@
 "54831510ad"
 ],
 "ui:miru_dare_win": [
-"aaa0d6666f",
+"f9be4ea908",
 "a5ba8f8d9d"
 ],
 "ui:miru_deck_card_empty": [
@@ -4165,7 +4165,7 @@
 "e024376ba3"
 ],
 "ui:miru_dock_menu": [
-"6390aebf99",
+"6ef6c6caaa",
 "377545e11f"
 ],
 "ui:miru_dock_shop": [
@@ -4177,7 +4177,7 @@
 "bd4b52e6d5"
 ],
 "ui:miru_done_buy": [
-"8b09aea42e",
+"4eb385d36c",
 "dbbda3d2f9"
 ],
 "ui:miru_done_up": [
@@ -4185,35 +4185,35 @@
 "f1828545c3"
 ],
 "ui:miru_energy": [
-"044cf5ed14",
+"05714895a6",
 "9b21264f83"
 ],
 "ui:miru_event_start": [
-"f061b49cdf",
+"7f4629813d",
 "a78c049d4e"
 ],
 "ui:miru_fever": [
-"a00f8c565a",
+"d2dec92d51",
 "1cf96e9640"
 ],
 "ui:miru_fever_end": [
-"57696f8c6b",
+"29b10bd464",
 "89e5f5a8ef"
 ],
 "ui:miru_first_down": [
-"97abe00985",
+"895d64ce6b",
 "a9121aac6f"
 ],
 "ui:miru_first_down_restart": [
-"a14cc5a52e",
+"47d8570e6e",
 "afab6646fb"
 ],
 "ui:miru_first_reset": [
-"e2a31f7e1c",
+"2675f5ee1d",
 "41cb5fd4ff"
 ],
 "ui:miru_first_sync": [
-"a5ebc8a9e6",
+"e167af6d34",
 "e2e135b5e3"
 ],
 "ui:miru_full_in": [
@@ -4221,15 +4221,15 @@
 "f80d4cdb3f"
 ],
 "ui:miru_hello": [
-"36f74feb6f",
+"4bd7f430df",
 "b061f3f6f4"
 ],
 "ui:miru_idle": [
-"e8db5ac693",
+"4b4f4d0802",
 "a731da4a9c"
 ],
 "ui:miru_inbox_empty": [
-"6dacf96219",
+"932574ed7b",
 "03a6f4960a"
 ],
 "ui:miru_learn_alert": [
@@ -4241,7 +4241,7 @@
 "4e85888048"
 ],
 "ui:miru_learn_spam": [
-"a9ab86eac6",
+"e40fc9acb7",
 "afbcaa5996"
 ],
 "ui:miru_learn_stack": [
@@ -4253,7 +4253,7 @@
 "7fe7291bed"
 ],
 "ui:miru_level": [
-"8aa9ccada0",
+"c6b7e3c8ac",
 "32b8f29285"
 ],
 "ui:miru_logo_name": [
@@ -4285,19 +4285,19 @@
 "51bb0ed64c"
 ],
 "ui:miru_mem_idle_long": [
-"6c0fd45424",
+"9a525f1183",
 "44c98ce237"
 ],
 "ui:miru_mem_long_away": [
-"abae85b6d8",
+"48c36d1990",
 "afe1368ed3"
 ],
 "ui:miru_mem_no_push_return": [
-"154cff3a76",
+"12a1a7bd8a",
 "4551f139be"
 ],
 "ui:miru_mem_post_reset": [
-"5425711411",
+"f594e2e15e",
 "5162062b66"
 ],
 "ui:miru_mem_reset": [
@@ -4305,19 +4305,19 @@
 "016a132902"
 ],
 "ui:miru_mem_spam_again": [
-"0f06a762e4",
+"9f248d0898",
 "0af7a1b779"
 ],
 "ui:miru_milestone_25": [
-"ffe14c92fd",
+"d4ceab0135",
 "68f58fb6d6"
 ],
 "ui:miru_milestone_50": [
-"dd0dd27e8e",
+"595f6ac856",
 "b1fc1f7d4f"
 ],
 "ui:miru_milestone_75": [
-"d420881229",
+"23e84f2252",
 "89eeed462c"
 ],
 "ui:miru_name": [
@@ -4329,19 +4329,19 @@
 "c36bab5980"
 ],
 "ui:miru_poke_1": [
-"791fb1d0f6",
+"6c283a3cf0",
 "d61fb5ee2c"
 ],
 "ui:miru_poke_2": [
-"e6bc1b61cd",
+"242bf382d9",
 "c52c3b5d80"
 ],
 "ui:miru_poke_3": [
-"eabbc9af2b",
+"9bcf496305",
 "0b39c17f54"
 ],
 "ui:miru_poke_4": [
-"bbcc4b5075",
+"77dcef65bc",
 "23971ded9f"
 ],
 "ui:miru_pr_first": [
@@ -4349,15 +4349,15 @@
 "887fc51fa4"
 ],
 "ui:miru_pr_near": [
-"e7e9ade959",
+"c227de404a",
 "9df8a95a5e"
 ],
 "ui:miru_pr_same": [
-"86d82d1eab",
+"e24fe708a3",
 "d885cb15f7"
 ],
 "ui:miru_pr_through": [
-"0570336d2d",
+"7dc803954f",
 "4a6b3a01ed"
 ],
 "ui:miru_pr_today": [
@@ -4373,11 +4373,11 @@
 "90f1420333"
 ],
 "ui:miru_purchase_paid": [
-"4b36168457",
+"9666761e56",
 "e650ef2b87"
 ],
 "ui:miru_purchase_thanks": [
-"835fcba8ca",
+"69e6ed498d",
 "e5f67e720d"
 ],
 "ui:miru_reminders_energy": [
@@ -4425,11 +4425,11 @@
 "c30e2b7362"
 ],
 "ui:miru_return": [
-"64d40efc0b",
+"f5f9aad7dd",
 "34d0ee1fca"
 ],
 "ui:miru_reward": [
-"95bd0e7ffd",
+"51856554bb",
 "9ae300fd02"
 ],
 "ui:miru_row": [
@@ -4445,11 +4445,11 @@
 "1f7255350d"
 ],
 "ui:miru_say_dnd_on": [
-"be0ac36d4a",
+"61cb550680",
 "74b9257fe8"
 ],
 "ui:miru_say_dnd_running": [
-"049406b603",
+"85f3ddff40",
 "2799aa2243"
 ],
 "ui:miru_say_dnd_used_up": [
@@ -4477,23 +4477,23 @@
 "7e842dae76"
 ],
 "ui:miru_season_start": [
-"c434c15518",
+"8129bf133f",
 "ce9e224b78"
 ],
 "ui:miru_shop_done": [
-"4693468655",
+"0e3b338ed9",
 "686c1845f6"
 ],
 "ui:miru_spam_block": [
-"5d80e2eada",
+"e216e81c69",
 "db8ee3bfb6"
 ],
 "ui:miru_spam_call": [
-"90d32a9f3a",
+"96cf96bc62",
 "592b32555e"
 ],
 "ui:miru_spam_ring": [
-"c4fe7932fc",
+"c288879d8f",
 "6f132b9ea5"
 ],
 "ui:miru_sync_done": [
@@ -4501,23 +4501,23 @@
 "be6f85b05f"
 ],
 "ui:miru_time_evening": [
-"866b9a4f60",
+"7eb4ab0701",
 "d7bc12bd08"
 ],
 "ui:miru_time_lunch": [
-"a03e2fc4e2",
+"3528ba0d44",
 "ce99c45a12"
 ],
 "ui:miru_time_morning": [
-"8f508b00e7",
+"c9d92bedb0",
 "eb8bb7de5f"
 ],
 "ui:miru_time_night": [
-"df33d42d9c",
+"95415df42f",
 "9475afdb17"
 ],
 "ui:miru_time_weekend": [
-"e97dfe6da2",
+"1ff5c18070",
 "68a4bb41bf"
 ],
 "ui:miru_tutorial_buy": [
@@ -4529,11 +4529,11 @@
 "40cc6689e3"
 ],
 "ui:miru_tutorial_done": [
-"b8f7872541",
+"c7bd61f861",
 "416f1fe855"
 ],
 "ui:miru_tutorial_goal": [
-"ac5120d432",
+"a298c9047c",
 "84fa996533"
 ],
 "ui:miru_tutorial_offline": [
@@ -4541,15 +4541,15 @@
 "1f06dda38e"
 ],
 "ui:miru_tutorial_swipe": [
-"2cae047f49",
+"1659350fff",
 "acf649f192"
 ],
 "ui:miru_tutorial_upgrade": [
-"646c313132",
+"09a3842767",
 "8570d076c4"
 ],
 "ui:miru_unlock_achievements": [
-"3b0e7c84a9",
+"72f57c44a3",
 "ab75de9b8e"
 ],
 "ui:miru_unlock_ads": [
@@ -4557,7 +4557,7 @@
 "0dfdd913b4"
 ],
 "ui:miru_unlock_assists": [
-"08304fa707",
+"21adb418bb",
 "f00831289b"
 ],
 "ui:miru_unlock_attendance": [
@@ -4565,7 +4565,7 @@
 "4307859758"
 ],
 "ui:miru_unlock_backup_shop": [
-"a3d9ade461",
+"959b5cb3ae",
 "13ee2a04d4"
 ],
 "ui:miru_unlock_battery": [
@@ -4573,15 +4573,15 @@
 "16280f8813"
 ],
 "ui:miru_unlock_book": [
-"6cb6e33675",
+"735069983f",
 "bc0c0c43bb"
 ],
 "ui:miru_unlock_cloud": [
-"a6cb066c0d",
+"97b6368369",
 "d0a03883b6"
 ],
 "ui:miru_unlock_cloud_shop": [
-"5c0369bed4",
+"478c1a034c",
 "769563bb3e"
 ],
 "ui:miru_unlock_cosmetics": [
@@ -4589,7 +4589,7 @@
 "b748af72fb"
 ],
 "ui:miru_unlock_daily_challenge": [
-"8fc5761dc8",
+"8b22b6e684",
 "c72ceb1628"
 ],
 "ui:miru_unlock_data_shop": [
@@ -4609,15 +4609,15 @@
 "37c79fc56a"
 ],
 "ui:miru_unlock_fever": [
-"8fc5115f20",
+"f3bfa6dad8",
 "6a6055c481"
 ],
 "ui:miru_unlock_game_apps": [
-"9c02d38d2c",
+"6c9a852c60",
 "ea92503a38"
 ],
 "ui:miru_unlock_growth": [
-"7943c573cf",
+"df2fd9d755",
 "833f0f6fcf"
 ],
 "ui:miru_unlock_inbox": [
@@ -4625,7 +4625,7 @@
 "ff93237e10"
 ],
 "ui:miru_unlock_interrupt_block": [
-"bbb962adce",
+"267ddc3e76",
 "dcd74e9ce1"
 ],
 "ui:miru_unlock_leaderboard": [
@@ -4633,7 +4633,7 @@
 "f4ead7c08a"
 ],
 "ui:miru_unlock_missions": [
-"37b04bbef3",
+"391e693623",
 "440615d4b7"
 ],
 "ui:miru_unlock_pass": [
@@ -4641,7 +4641,7 @@
 "c41ade8481"
 ],
 "ui:miru_unlock_power_bank": [
-"9360e4a925",
+"99d7555f07",
 "9bba1cac0f"
 ],
 "ui:miru_unlock_premium": [
@@ -4653,23 +4653,23 @@
 "05321026e9"
 ],
 "ui:miru_unlock_reset": [
-"603fa27fd8",
+"b3e39e4627",
 "5c5e95d807"
 ],
 "ui:miru_unlock_shop": [
-"ce3ebfae82",
+"2b37242a2c",
 "cf8f917937"
 ],
 "ui:miru_unlock_spam_filter": [
-"6c78b740f4",
+"79c162e6c5",
 "694b8c131f"
 ],
 "ui:miru_unlock_synergy": [
-"f8cf55930c",
+"d24bb40afc",
 "f0a550f387"
 ],
 "ui:miru_unlock_upgrade": [
-"1ac1432850",
+"d4d1efeab0",
 "047f59f01f"
 ],
 "ui:miru_up_all": [
@@ -4893,7 +4893,7 @@
 "7ba151cd4c"
 ],
 "ui:nice_now_upgrade_to_raise": [
-"0940374fb9",
+"e2772da391",
 "5e5de444f4"
 ],
 "ui:no_keys_left_today": [
@@ -4961,15 +4961,15 @@
 "dd8e70811e"
 ],
 "ui:onb_alert_rain": [
-"0207a3aa64",
+"a28a543d4e",
 "e5266b30f2"
 ],
 "ui:onb_battery_empty": [
-"7db3f1a431",
+"a441aeae88",
 "05e752c6e5"
 ],
 "ui:onb_battery_recharge": [
-"a2612fbf91",
+"5d26d01a1b",
 "6eeb1b5dac"
 ],
 "ui:onb_board": [
@@ -4981,7 +4981,7 @@
 "b9e05ce2b6"
 ],
 "ui:onb_dock_deck": [
-"bca8fbcc30",
+"f8aa871b2e",
 "9eaa1a3457"
 ],
 "ui:onb_dock_menu": [
@@ -4989,7 +4989,7 @@
 "e4add9967a"
 ],
 "ui:onb_dock_reward": [
-"cc83fc59aa",
+"575b18848e",
 "3d06002f00"
 ],
 "ui:onb_dock_shop": [
@@ -4997,11 +4997,11 @@
 "d544ca8531"
 ],
 "ui:onb_dock_upgrade": [
-"f75587abcc",
+"51685362fd",
 "565e088008"
 ],
 "ui:onb_first_level": [
-"2eec98e08b",
+"8542261d5e",
 "2d615f13b6"
 ],
 "ui:onb_first_unlock": [
@@ -5009,15 +5009,15 @@
 "5776a78ce5"
 ],
 "ui:onb_greet": [
-"f764bdf702",
+"68c5370971",
 "412eac32c0"
 ],
 "ui:onb_handoff": [
-"1630fc635f",
+"c89596876a",
 "519d2e0916"
 ],
 "ui:onb_high_five": [
-"454f03853a",
+"51e27d5653",
 "ff025fd3f0"
 ],
 "ui:onb_high_five_clap": [
@@ -5025,7 +5025,7 @@
 "7e31c82a68"
 ],
 "ui:onb_high_five_hit": [
-"789e3834ce",
+"5ee692f2cc",
 "1db712d227"
 ],
 "ui:onb_hud_battery": [
@@ -5033,7 +5033,7 @@
 "bb723fde25"
 ],
 "ui:onb_hud_level": [
-"08f0ec7545",
+"62e4a591c4",
 "96108d2122"
 ],
 "ui:onb_hud_points": [
@@ -5041,7 +5041,7 @@
 "9e56de5cd3"
 ],
 "ui:onb_next": [
-"8d4c3efde8",
+"7a8d2227fa",
 "39d3d0efd2"
 ],
 "ui:onb_next_placeholder": [
@@ -5057,11 +5057,11 @@
 "3102610e81"
 ],
 "ui:onb_notice_no": [
-"720f3eddbe",
+"206876324d",
 "61e637e90c"
 ],
 "ui:onb_notice_offer": [
-"f0c6c544a4",
+"38c34516f1",
 "a1caeb5a8f"
 ],
 "ui:onb_notice_pv_body": [
@@ -5081,39 +5081,39 @@
 "918fed30e6"
 ],
 "ui:onb_notice_unavailable": [
-"feef502d6c",
+"d6086c2c24",
 "f5e38d4c0b"
 ],
 "ui:onb_notice_yes": [
-"bbf48aaeb9",
+"a8e3eeb53b",
 "3495eea37a"
 ],
 "ui:onb_points": [
-"cf3d4ab803",
+"1445d8aebc",
 "dec4893f30"
 ],
 "ui:onb_pop": [
-"2aec8e814a",
+"1614c8fcb4",
 "4a67b68df9"
 ],
 "ui:onb_pop_reaction": [
-"6d2cbe1e9a",
+"7924baff0c",
 "9f94584da1"
 ],
 "ui:onb_praise": [
-"9bbbe0b7f3",
+"7ddc0a1e4c",
 "96da81221d"
 ],
 "ui:onb_return": [
-"9a94f9fdd9",
+"659ec7b9b2",
 "ca90515f0d"
 ],
 "ui:onb_swipe": [
-"9ccfc6180a",
+"7629fce3dc",
 "91cd18155d"
 ],
 "ui:onb_world": [
-"82de1ec33a",
+"a9bd14043e",
 "ba69f8da2d"
 ],
 "ui:one_more": [
@@ -5433,7 +5433,7 @@
 "e4629e2621"
 ],
 "ui:pt_cta": [
-"f397ab666d",
+"ed043bd7d7",
 "fc2c075f32"
 ],
 "ui:pt_deck": [
@@ -5441,11 +5441,11 @@
 "004e53a4ee"
 ],
 "ui:pt_fever": [
-"f2bf14a4a5",
+"f2c5a81a79",
 "290b660fa1"
 ],
 "ui:pt_inbox": [
-"b4c6eece6a",
+"6dcb4cc70d",
 "a9a654de68"
 ],
 "ui:pull_down_shop_upgrades_deck": [
@@ -5985,7 +5985,7 @@
 "1dfb67011c"
 ],
 "ui:shade_help": [
-"c6a57c3016",
+"5f88ed038c",
 "dc2bbfab63"
 ],
 "ui:shop_done_go": [

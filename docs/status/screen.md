@@ -932,3 +932,4 @@
 - Effect results read once, on the board: the capsule under the tiles that repeated "app : result!" is no longer fed. "Spam broke the chain" became a board pop next to the stamp (copy: 스팸이 연쇄를 끊었어요!), not a top notice.
 - Lead queue item 16 (first-session battery) withdrawn: the user says running out at ~5 min is by design.
 - SD Miru talk box pinned to the bottom in every onboarding step: alert_rain and pop no longer lift it to the top (onb-high off). Miru inside or above popups (help cards, level-up, reward popups) stays as it was.
+- Miru copy pass (12-17): ~105 CSV lines rewritten to one persona (no -시- toward the player, 히익 only on 9+ chains, full sentences, no forced jokes); ~15 non-CSV Miru lines (dares, PR reactions, DnD) and 9 UI "-세요" imperatives moved to 해요체. Rules added to persona.md. EN accepted as is; EN rewrite is the next step.
