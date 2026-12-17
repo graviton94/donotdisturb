@@ -3612,6 +3612,70 @@
 "bac6515a2b",
 "1b49673b8d"
 ],
+"ui:ib_ad_left": [
+"1f1bcc0a8b",
+"6fc2379f66"
+],
+"ui:ib_ad_reset": [
+"cc5ee8812c",
+"bd4a4a9f0b"
+],
+"ui:ib_no_expiry": [
+"49f6b7fa5c",
+"a56337b632"
+],
+"ui:ib_none": [
+"847c417235",
+"fb71e27a22"
+],
+"ui:ib_none_sub": [
+"84592cdbf0",
+"7e157241ba"
+],
+"ui:ib_sec_gifts": [
+"4e49805599",
+"8fe553b9bf"
+],
+"ui:ib_until_today": [
+"0c38eb9491",
+"90fc9f6434"
+],
+"ui:ib_until_week": [
+"780377c6cb",
+"11171c07b8"
+],
+"ui:ib_why_achievement": [
+"b8dd576d55",
+"587354c290"
+],
+"ui:ib_why_attendance": [
+"28a6c75976",
+"7bc587eccc"
+],
+"ui:ib_why_book": [
+"c41a14048e",
+"b1063aee53"
+],
+"ui:ib_why_growth_day": [
+"1ec6835a8f",
+"28fd79ec92"
+],
+"ui:ib_why_growth_week": [
+"4725fcad19",
+"780739e721"
+],
+"ui:ib_why_mission": [
+"08b8e97c74",
+"53271fe3d8"
+],
+"ui:ib_why_opening": [
+"b02a2a645a",
+"e9c91717e1"
+],
+"ui:ib_why_rookie": [
+"d1520a801d",
+"3c8395da6e"
+],
 "ui:in_deck": [
 "5026b59861",
 "b88b559820"
@@ -5899,6 +5963,14 @@
 "ui:run_title": [
 "3c5c0e28a8",
 "a38b13251b"
+],
+"ui:rw_cells": [
+"f50552bea9",
+"7e627f7c29"
+],
+"ui:rw_minutes": [
+"329e3b1b6f",
+"9d79caf94e"
 ],
 "ui:s_to_reward": [
 "87119441e3",
