@@ -1,50 +1,6 @@
 {
  "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
- "pending": [
-  {
-   "id": "mascot-r3",
-   "title": "마스코트 R3. 톤 안 맞는 SD 다시 그리기 11장",
-   "priority": 1,
-   "board": "미루 발주 보드",
-   "dest": "tools/game-page/ui/mascot/{g11,g12,i01..i07,k01,k03}.webp",
-   "note": "Same poses, redrawn to the bold-outline style of N (thin pale lines and glow edge on the old ones). SDR template + redraw note.",
-   "items": [
-    {
-     "id": "g11"
-    },
-    {
-     "id": "g12"
-    },
-    {
-     "id": "i01"
-    },
-    {
-     "id": "i02"
-    },
-    {
-     "id": "i03"
-    },
-    {
-     "id": "i04"
-    },
-    {
-     "id": "i05"
-    },
-    {
-     "id": "i06"
-    },
-    {
-     "id": "i07"
-    },
-    {
-     "id": "k01"
-    },
-    {
-     "id": "k03"
-    }
-   ]
-  }
- ],
+ "pending": [],
  "delivered": [
   {
    "title": "상점 상품 아트 (시트 1장 → 9개, ui-assets/shop/)",
@@ -4360,6 +4316,48 @@
    ],
    "delivered": "2026-12-16",
    "source": "docs/design/ui-assets/_sheets/mascot-n/"
+  },
+  {
+   "id": "mascot-r3",
+   "title": "마스코트 R3. 톤 안 맞는 SD 다시 그리기 10장",
+   "priority": 1,
+   "board": "미루 발주 보드",
+   "dest": "tools/game-page/ui/mascot/{g11,g12,i01..i07,k01}.webp",
+   "note": "Same poses, redrawn to the bold-outline style of N (thin pale lines and glow edge on the old ones). SDR template + redraw note. k03 kept as is (owner call 12-17). All 74 SD edges then unified with tools/commissions/sd_unify_rim.py.",
+   "items": [
+    {
+     "id": "g11"
+    },
+    {
+     "id": "g12"
+    },
+    {
+     "id": "i01"
+    },
+    {
+     "id": "i02"
+    },
+    {
+     "id": "i03"
+    },
+    {
+     "id": "i04"
+    },
+    {
+     "id": "i05"
+    },
+    {
+     "id": "i06"
+    },
+    {
+     "id": "i07"
+    },
+    {
+     "id": "k01"
+    }
+   ],
+   "delivered": "2026-12-17",
+   "source": "docs/design/ui-assets/_sheets/mascot-r3/"
   }
  ]
 }
