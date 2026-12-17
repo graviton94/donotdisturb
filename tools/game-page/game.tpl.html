@@ -1494,14 +1494,20 @@ window.I18N = (() => {
   document.documentElement.lang = lang;
   // a hole falls back to English, then Korean (the build refuses holes; this is only a safety net)
   const M = LOC[lang], FB = [LOC.en, LOC.ko].filter(Boolean), missing = new Set();
+  // a one-syllable Korean word ("han kan", "du beon", "deo") never ends a line alone: bind it to the next word
+  // (a middle dot stays with the word before it; dependent nouns like "su", "ttae", "hu" bind to the word before them instead)
+  const KO_DEP = '\uC218\uB54C\uC911\uD6C4\uB4A4\uC904\uAC83\uC801\uB370\uBFD0', koDepRe = new RegExp('([\\uAC00-\\uD7A3]) ([' + KO_DEP + '])(?=[\\s.,!?\u2026~]|$)', 'g'), koOneRe = new RegExp('(^|[\\s>(])([^\\s' + KO_DEP + '\\x00-\\u00ff]) (?=[\\uAC00-\\uD7A3\\d])', 'g');
+  const NOGLUE = /[?&]noglue/.test(location.search);   // QA: before/after
+  const koGlue = s => typeof s === 'string' && s.indexOf(' ') >= 0 ? s.replace(/ \u00b7 /g, '\u00a0\u00b7 ').replace(koDepRe, '$1\u00a0$2').replace(koOneRe, (m, a, c) => /[\uAC00-\uD7A3]/.test(c) ? a + c + '\u00a0' : m) : s;
   window.$t = (key, ...args) => {
     let s = M[key]; if (s == null) { missing.add(key); s = FB.map(t => t[key]).find(x => x != null) ?? key; }
-    return args.length ? s.replace(/\{(\d)\}/g, (m, i) => args[i] ?? '') : s;
+    s = args.length ? s.replace(/\{(\d)\}/g, (m, i) => args[i] ?? '') : s;
+    return lang === 'ko' && !NOGLUE ? koGlue(s) : s;
   };
   // growth edition dictionary (docs/content/star-copy.v1.json + star-effects.v1.json): its own lookup, never mixed into $t
   const GC = __GROWTH_COPY__, GE = __STAR_EFFECTS__, GL = g => g && (g[lang] ?? g.en ?? g.ko);
   window.$g = (key, ...args) => { const s = GL(GC[key]); if (s == null) { missing.add('growth:' + key); return key; }
-    return s.replace(/\{(\d)\}/g, (m, i) => args[i] ?? '').replace(/\{(\w+)\}/g, (m, k) => (args[0] && typeof args[0] === 'object' && args[0][k] != null) ? args[0][k] : m); };
+    return (lang === 'ko' && !NOGLUE ? koGlue : x => x)(s.replace(/\{(\d)\}/g, (m, i) => args[i] ?? '').replace(/\{(\w+)\}/g, (m, k) => (args[0] && typeof args[0] === 'object' && args[0][k] != null) ? args[0][k] : m)); };
   // one starDisplay step -> its line: {amount} replaced with the step's own string, nothing computed here
   window.starLine = (app, step) => { if (!step) return ''; const e = GE[app]; const s = GL(e && e[step.condition]); if (s == null) { missing.add('star:' + app + '.' + step.condition); return ''; }
     let t = s.replace(/\{amount\}/g, step.amount ?? '');
