@@ -933,3 +933,8 @@
 - Lead queue item 16 (first-session battery) withdrawn: the user says running out at ~5 min is by design.
 - SD Miru talk box pinned to the bottom in every onboarding step: alert_rain and pop no longer lift it to the top (onb-high off). Miru inside or above popups (help cards, level-up, reward popups) stays as it was.
 - Miru copy pass (12-17): ~105 CSV lines rewritten to one persona (no -시- toward the player, 히익 only on 9+ chains, full sentences, no forced jokes); ~15 non-CSV Miru lines (dares, PR reactions, DnD) and 9 UI "-세요" imperatives moved to 해요체. Rules added to persona.md. EN accepted as is; EN rewrite is the next step.
+
+## 12/17 영어 대본·줄바꿈
+- 미루 대사 영어(CSV 개정 영어)를 새 한국어 대사에 맞춰 다시 씀. 미루 목소리 en.json 16줄 갱신.
+- 영어 UI의 " · " 문장 이음 약 100개를 마침표·쉼표·콜론 문장으로 바꿈. 순수 라벨(Reset · Sync 등)은 유지.
+- 360px 영어 시트 전수 스크린샷 확인: "1 gifts" → "Gifts waiting: 1", "Backup Files · GB" 줄끝 점 → "&", 패스 해지 문구 중복 정리.
