@@ -3,7 +3,7 @@
  "pending": [
   {
    "id": "title-l5",
-   "title": "타이틀 L5. 미루 동작 5장 받음 + l2(펑) 기물 방향 맞춰 다시",
+   "title": "타이틀 L5. 미루 동작 5장 받음 + l2(펑) 다시 + f3b(깜짝, 가방만 고침)",
    "priority": 1,
    "board": "미루 발주 보드",
    "dest": "tools/game-page/ui/title-loop/{m1,f2,f2b,m2,f3}.webp",
@@ -11,7 +11,7 @@
     "docs/design/mascot/title-loop/raw/L1.png",
     "docs/design/mascot/canon/miru-character-sheet.png"
    ],
-   "note": "Round 1 received 12-17: F2, F2B ok (raw/F2.png, raw/F2B.png); F3 rejected (backpack on wrong shoulder, too big a jump; raw/F3-v1-reject.png). Round 2: f3 chained from f2 (attach previous frame, moderate change), in-betweens m1 (l1..f2) and m2 (f2..f3) drawn halfway from two attached key frames. Prop rule in every prompt: phone right hand (picture left), backpack left shoulder (picture right), headphones on neck. Play: l1 m1 f2 (f2b f2) m2 f3 l2. Round 2 received 12-17: F3, M2 ok; M1 rejected (legs already crossed, near-copy of F2; raw/M1-v1-reject.png) -> m1 reordered with explicit halfway pose. Round 3 12-17: M1 ok. All received; next: cut with white rim, align feet to l1, wire into title loop. Round 4 12-17: l2 redo ordered (old L2 has phone in left hand and backpack on right shoulder; flips against f3). Attach F3 + current L2 + character sheet; same burst, props carried over.",
+   "note": "Round 1 received 12-17: F2, F2B ok (raw/F2.png, raw/F2B.png); F3 rejected (backpack on wrong shoulder, too big a jump; raw/F3-v1-reject.png). Round 2: f3 chained from f2 (attach previous frame, moderate change), in-betweens m1 (l1..f2) and m2 (f2..f3) drawn halfway from two attached key frames. Prop rule in every prompt: phone right hand (picture left), backpack left shoulder (picture right), headphones on neck. Play: l1 m1 f2 (f2b f2) m2 f3 l2. Round 2 received 12-17: F3, M2 ok; M1 rejected (legs already crossed, near-copy of F2; raw/M1-v1-reject.png) -> m1 reordered with explicit halfway pose. Round 3 12-17: M1 ok. All received; next: cut with white rim, align feet to l1, wire into title loop. Round 4 12-17: l2 redo ordered (old L2 has phone in left hand and backpack on right shoulder; flips against f3). Attach F3 + current L2 + character sheet; same burst, props carried over. Round 5 12-17: round-4 l2 rejected by user; new l2 chained from F3 only (no old L2 attached). Old F3 kept as second surprise f3b (raw/F3B-src.png), reordered with backpack moved to left shoulder. Title loop to pick scenes at random (huh / startle / giggle) with matching alert pile and prop motion.",
    "items": [
     {
      "id": "f2",
@@ -35,6 +35,9 @@
     },
     {
      "id": "l2"
+    },
+    {
+     "id": "f3b"
     }
    ],
    "ordered": "2026-12-17",
