@@ -1899,5 +1899,6 @@
  "miru_row_info": "Lv{0}, 1분에 {1} P 벌어요.",
  "pass_daily_head": "오늘의 패스 데이터",
  "cr_cleared": "치운 P",
- "cr_pieces": "받은 조각"
+ "cr_pieces": "받은 조각",
+ "ret_counted": "{0} 쌓임"
 }

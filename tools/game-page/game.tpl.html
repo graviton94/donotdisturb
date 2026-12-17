@@ -598,7 +598,7 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 .foot{display:flex;flex-direction:column;align-items:center;gap:2px;margin:12px 0 4px;font:400 12px/1.5 var(--font);color:var(--m-on-sv)}.foot span{display:block;max-width:100%}
 .day .caps{justify-content:flex-start}.day .fit1{display:block;max-width:100%}
 /* return-from-away card */
-#ret{position:fixed;top:0;right:0;bottom:0;left:0;z-index:66;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .15s var(--ease-in)}
+#ret{position:fixed;top:0;right:0;bottom:0;left:0;z-index:66;display:grid;place-items:center;padding:24px;background:rgba(10,8,24,.5);opacity:0;pointer-events:none;transition:opacity .15s var(--ease-in)}
 #ret{align-items:start;padding-top:max(24px,14vh)}
 #ret.on{opacity:1;pointer-events:auto;transition:opacity .3s var(--ease-std)}
 #ret .card{width:100%;max-width:360px;border-radius:28px;padding:22px 20px 18px;font-family:var(--font);color:var(--m-on-surface);word-break:keep-all;
@@ -610,6 +610,8 @@ svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
 #ret .amt .v{font:800 46px/1 var(--font);letter-spacing:-.03em;font-variant-numeric:tabular-nums}#ret .amt .u{font:800 22px/1 var(--font);color:var(--m-primary)}
 #ret .tl{display:flex;height:10px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--m-on-surface) 8%,transparent)}
 #ret .tl i{display:block;height:100%}#ret .tl .b{background:var(--m-primary)}#ret .tl .e{background:linear-gradient(90deg,#FFB300,#FF7A1F)}
+#ret .card{background:var(--m-s-low,#fff);backdrop-filter:none;-webkit-backdrop-filter:none}#ret .tl.full .b{background:linear-gradient(90deg,#FFB300,#FFDB5C)}#ret .tlk span:first-child{font-weight:700;color:var(--m-on-surface)}
+#ret .acts .mbtn{width:100%}#ret .mbtn.tonal{background:color-mix(in srgb,var(--m-on-surface) 8%,transparent);color:var(--m-on-surface);box-shadow:none}
 #ret .tl .o{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--m-on-surface) 18%,transparent) 0 4px,transparent 4px 8px)}
 #ret .tlk{display:flex;justify-content:space-between;font:500 11px/1 var(--font);color:var(--m-on-sv);margin:6px 2px 10px}
 #ret dl{display:grid;grid-template-columns:1fr auto;gap:10px 12px;margin:6px 0 0;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--m-on-surface) 5%,transparent)}
@@ -7484,7 +7486,7 @@ function showReturnCard(o, awayMs, counted) {
   if (receivedP) localStorage.setItem('retN', retN);
   const el = $('ret'), b = o.offlineBonus || {}, cap = o.offlineCapMs || 43200000, base = o.baseOfflineCapMs || cap, exMs = o.exExtraEligibleMs || 0;
   const miruHint = takeMiruMerge('offline'); miruMerged.delete('offline');
-  const away = awayMs || o.awayMs || cap, over = Math.max(0, away - cap), total = Math.max(cap, away);
+  const away = awayMs || o.awayMs || cap, over = Math.max(0, away - cap), total = cap;   // the meter is the stash: how full it got, not how long the player was gone
   const pct = v => (v / total * 100).toFixed(2) + '%';
   const rows = [[$t('base_payout'), `${hm(Math.min(away, base))}`, shortOf(o.basePaid || o.paid, o.basePaidShort || o.paidShort), '']];
   if (exMs) rows.push([$t('ex_extra_counted'), hm(exMs), o.exExtraPShort || '0', '<i class="cap ex">EX</i>']);
@@ -7493,14 +7495,14 @@ function showReturnCard(o, awayMs, counted) {
   el.dataset.paid = String(o.paid || '0');
   el.innerHTML = `<div class="card"><div class="top"><img class="hd-ic" src="img/ui/clock.webp" alt=""><div><span class="l">${$t('while_you_were_away')}</span><b>${hm(away)}</b></div></div>
     <div class="amt"><div class="ret-stk" id="ret-v"></div></div>
-    <div class="tl"><i class="b" style="width:${pct(Math.min(away, base))}"></i>${exMs ? `<i class="e" style="width:${pct(exMs)}"></i>` : ''}${over ? `<i class="o" style="width:${pct(over)}"></i>` : ''}</div>
-    <div class="tlk"><span>0</span><span>${$t('cap', hm(cap))}</span></div>
+    <div class="tl ${away >= cap ? 'full' : ''}"><i class="b" style="width:${pct(Math.min(away, base))}"></i>${exMs ? `<i class="e" style="width:${pct(exMs)}"></i>` : ''}</div>
+    <div class="tlk"><span>${$t('ret_counted', hm(Math.min(away, cap)))}</span><span>${$t('cap', hm(cap))}</span></div>
     <dl>${rows.map(([k, sub, v, tag]) => `<dt>${k}${tag}<small>${sub}</small></dt><dd>+${v}</dd>`).join('')}</dl>
     ${retSummary(o.returnSummary)}
     ${receivedP ? '' : `<div class="warn fit1" data-offline-no-p>${$t('offline_nothing_yet')}</div>`}
     ${over ? `<div class="warn fit1">${ic('alert', 'width:14px;height:14px;vertical-align:-2px')} ${$t('offline_cap_note', hm(over))}</div>` : ''}
     ${b.passActive ? `<div class="on fit1">${$t('perk_active', IC.check.replace('<svg ', '<svg class="ic" '), $t('pass'), hm(b.passLeftMs))}</div>` : ''}
-    <div class="acts">${adOffer ? `<button class="btn adb" id="ret-ad"><img src="img/ui/ad.webp" alt="">${$t('watch_ad_get_70')}</button>` : ''}<button class="btn ${adOffer ? 'tonal' : 'skin gold'}" id="ret-ok">${receivedP ? $t('accept') : $t('ok')}</button></div>
+    <div class="acts">${adOffer ? `<button class="mbtn big gold" id="ret-ad"><img src="img/ui/ad.webp" alt="">${$t('watch_ad_get_70')}</button>` : ''}<button class="mbtn big ${adOffer ? 'tonal' : 'gold'}" id="ret-ok">${receivedP ? $t('accept') : $t('ok')}</button></div>
     ${receivedP && !b.ultraActive && retN >= 3 ? `<div class="up fit1">${$t('ultra_return_bonus')}</div>` : ''}</div>`;
   el.classList.add('on'); fitLines(el);
   if (miruHint) $('ret').querySelector('.card')?.insertAdjacentHTML('beforeend', miruHint);

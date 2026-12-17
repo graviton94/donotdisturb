@@ -1899,5 +1899,6 @@
  "miru_row_info": "Lv{0}, {1} P a minute.",
  "pass_daily_head": "Today's pass Data",
  "cr_cleared": "P cleared",
- "cr_pieces": "Pieces"
+ "cr_pieces": "Pieces",
+ "ret_counted": "{0} stored"
 }
