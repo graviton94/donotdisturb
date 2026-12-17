@@ -7017,40 +7017,53 @@ function mountTitleLoop(scene, notes) {
   function propJolt(from, to) { for (let t = from; t < to; t += 230) at(t, () => props.forEach((el, i) =>
     A(el, [{ translate: '0 0' }, { translate: `${i % 2 ? 5 : -5}% -14%` }, { translate: `${i % 2 ? -3 : 3}% 0` }, { translate: '0 0' }], { duration: 200, delay: i * 14, fill: 'none' }))); }
   const hop = (el, h, n) => A(el, [{ translate: '0 0' }, { translate: `0 -${h}%`, offset: .35 }, { translate: '0 0', offset: .6 }, { translate: `0 -${h * .4}%`, offset: .8 }, { translate: '0 0' }], { duration: 620, iterations: n, fill: 'none' });
-  function intro() {   // on her phone; one hand lets go (m1) and she leans on one leg (f2)
-    const t = R(900, 1500); at(t, () => pose(fr.m1, .5)); at(t + 130, () => pose(fr.f2, .7)); return t + 130;
+  // timing (12-17): every drawing holds long enough to read (about .5 s for a reaction, 1.5-2.5 s for a rest pose);
+  // no rest pose stands still much past 2.5 s (she shifts her weight back and forth); in-betweens flash for ~140 ms
+  const IB = 140;
+  function step(t, a, b, kick = .6) { at(t, () => pose(fr.m1, .4)); at(t + IB, () => pose(b, kick)); }   // l1 <-> f2 through m1
+  function sway(from, to) {   // while waiting: back to l1 for a moment and over onto one leg again
+    let t = from + R(1700, 2400);
+    while (t + 1300 + IB * 2 < to) { step(t, fr.f2, l1, .5); const back = t + IB + R(1100, 1600); step(back, l1, fr.f2, .6); t = back + IB + R(1800, 2500); }
   }
-  function sceneHuh() {   // "huh?": a few odd alerts trickle in and the props tilt their heads one by one; she notices, then it piles up
-    const t0 = intro(), odd = RI(3, 4), n = RI(12, 15), gaps = [R(500, 800)];
-    for (let i = 1; i < odd; i++) gaps.push(R(800, 1150));
-    gaps.push(...alerts(n - odd).map(g => g * .8)); gaps[odd] = R(700, 900);
-    const times = schedule(gaps, k => { if (k < odd) propTilt(k); }, k => k < odd ? 'huh' : '');
-    const notice = Math.max(times[odd - 1] + R(250, 400), t0 + 400), end = times[n - 1];
-    at(notice, () => pose(fr.m2, .8)); at(notice + 160, () => pose(fr.f3, 1.3));
-    burstAt(end + R(200, 380), end); return end + TL_POP_AFTER + TL_LOOP;
+  function jitter(el, from, to, a0, a1) {   // nervous shake that grows toward the burst
+    for (let t = from; t < to; t += 150) { const a = a0 + (a1 - a0) * (t - from) / Math.max(1, to - from);
+      at(t, () => A(el, [{ translate: '0 0' }, { translate: `${-a}% 0` }, { translate: `${a}% 0` }, { translate: '0 0' }], { duration: 120, fill: 'none' })); }
   }
-  function sceneStartle() {   // a quiet moment, then a flood all at once: she jerks the phone away, the props jump with every wave
-    const t0 = intro(), calm = RI(2, 3), flood = RI(16, 20), gaps = [];
-    for (let i = 0; i < calm; i++) gaps.push(i ? R(900, 1300) : R(400, 700));
-    gaps.push(R(1000, 1400)); for (let i = 1; i < flood; i++) gaps.push(R(45, 75));
-    const times = schedule(gaps), hit = Math.max(times[calm], t0 + 300), end = times[times.length - 1];
-    at(hit, () => pose(fr.m2, 1)); at(hit + 90, () => pose(fr.f3b, 1.7)); propJolt(hit, end);
-    burstAt(end + R(260, 420), end, 2); return end + TL_POP_AFTER + TL_LOOP + 300;
+  function intro() {   // l1 holds, then one hand lets go of the phone (m1) and she leans on one leg (f2)
+    const t = R(1600, 2300); step(t, l1, fr.f2, .7); return t + IB;
   }
-  function sceneGiggle() {   // a breather: one funny chat, the chat bubble bounces, she giggles; no burst, the alerts are swiped away
-    const t0 = intro(), n = RI(1, 2), gaps = [];
-    for (let i = 0; i < n; i++) gaps.push(i ? R(900, 1300) : R(500, 800));
-    gaps.push(R(1100, 1500));
-    const times = schedule(gaps, k => { if (k === n && chat) hop(chat, 22, 2); }, k => k === n ? 'giggle' : '', k => k + 1);
-    const g = Math.max(times[n] + R(250, 400), t0 + 500);
-    at(g, () => { pose(fr.f2b, 1); hop(fr.f2b, .7, 3); }); at(g + R(1600, 2000), () => pose(fr.f2, .6));
-    calmEnd(g + 2700); return 0;
+  function sceneHuh() {   // "huh?": odd alerts trickle in, the props tilt their heads one by one; a glance, a second look, then "huh?" and it piles up
+    const t0 = intro(), odd = 3, rest = RI(7, 9), gaps = [t0 + R(300, 600)];
+    for (let i = 1; i < odd; i++) gaps.push(R(1100, 1400));
+    gaps.push(R(900, 1100)); for (let i = 1; i < rest; i++) gaps.push(R(140, 300) * (1 - i / rest * .5));
+    const times = schedule(gaps, k => { if (k < odd) propTilt(k); }, k => k < odd ? 'huh' : ''), end = times[times.length - 1];
+    const glance = times[1] + 250, look = times[2] + 300;
+    at(glance, () => pose(fr.m2, .7)); at(glance + 480, () => pose(fr.f2, .5));    // a glance at the second one, back to scrolling
+    at(look, () => pose(fr.m2, .8)); at(look + 520, () => pose(fr.f3, 1.3));       // a proper look at the third: "huh?"
+    jitter(fr.f3, times[odd] + 200, end, .15, .7);
+    burstAt(end + R(220, 340), end); return end + TL_POP_AFTER + TL_LOOP;
+  }
+  function sceneStartle() {   // quiet: a couple of alerts, she rests; a beat of silence, then a flood all at once
+    const t0 = intro(), gaps = [t0 + R(500, 900), R(1500, 2000)], quiet = gaps[0] + gaps[1] + R(1600, 2200), flood = RI(18, 22);
+    gaps.push(quiet - gaps[0] - gaps[1]); for (let i = 1; i < flood; i++) gaps.push(R(55, 85));
+    const times = schedule(gaps), hit = times[2], end = times[times.length - 1];
+    sway(t0, hit - 500);
+    at(hit, () => pose(fr.m2, 1.2)); at(hit + 110, () => pose(fr.f3b, 1.8)); propJolt(hit, end);
+    jitter(fr.f3b, hit + 400, end, .3, 1);
+    burstAt(end + R(300, 420), end, 2); return end + TL_POP_AFTER + TL_LOOP + 300;
+  }
+  function sceneGiggle() {   // a breather: a funny chat, she giggles; a second one, she giggles again; no burst
+    const t0 = intro(), gaps = [t0 + R(400, 700), R(1400, 1800), R(2600, 3000)];
+    const times = schedule(gaps, k => { if (k && chat) hop(chat, 22, 2); }, k => k ? 'giggle' : '', k => k + 1);
+    [times[1], times[2]].forEach((c, i) => { const g = c + R(280, 380), hold = i ? R(1300, 1600) : R(1500, 1800);
+      at(g, () => { pose(fr.f2b, 1); hop(fr.f2b, .7, Math.round(hold / 620)); }); at(g + hold, () => pose(fr.f2, .6)); });
+    calmEnd(times[2] + 380 + 1600 + R(700, 1000)); return 0;
   }
   function calmEnd(t) {   // she swipes the few alerts away, lets go of the phone again and settles back into l1
     at(t, () => { scene.querySelectorAll('.lock-note:not(.leaving)').forEach((el, i) => A(el, [{ translate: '0 0', opacity: 1 }, { translate: '-120% 0', opacity: 0 }], { duration: 300, delay: i * 70, easing: 'ease-in' }));
       badge.style.opacity = 0; A(badge, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'none' }); });
-    at(t + 500, () => pose(fr.m1, .5)); at(t + 640, () => { pose(l1, .5); notes.clear(); });
-    at(t + 1500, () => { l1.style.opacity = 1; anims.forEach(a => a.cancel()); anims = []; loop(); });   // no burst ran, so drop this round's animations here
+    at(t + 600, () => pose(fr.m1, .5)); at(t + 600 + IB, () => { pose(l1, .5); notes.clear(); });
+    at(t + 2200, () => { l1.style.opacity = 1; anims.forEach(a => a.cancel()); anims = []; loop(); });   // no burst ran, so drop this round's animations here
   }
   function loop() {   // a scene per round at random, never the same twice in a row; the first one is always "huh?"
     runs++; notes.mode('pile'); l2.style.opacity = 0; badge.style.opacity = 0;
