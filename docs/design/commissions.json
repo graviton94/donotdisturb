@@ -91,6 +91,25 @@
      "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: excited shop guide. She holds up one big rounded-square app tile (bright teal, simple white star symbol, no text) toward the viewer with both hands like presenting a prize, a small gold coin with a simple bell mark floating next to it, and a tiny blank price-tag shape (no text) hanging from the tile by a string. Sparkles around the tile. Eyes shining, open happy smile, eyebrows up, shoulders raised with excitement, slight lean in. No box, no phone in this picture."
     }
    ]
+  },
+  {
+   "id": "app-icon",
+   "title": "앱 아이콘 1장 (미루 큰 얼굴 + 윙크 + 종)",
+   "priority": 1,
+   "board": "미루 발주 보드",
+   "dest": "app/src/main/res/mipmap-*/ic_launcher (+ store 512px)",
+   "refs": [
+    "docs/design/mascot/canon/miru-character-sheet.png",
+    "docs/design/mascot/canon/miru-sd-ref.png"
+   ],
+   "note": "12-18 피드백 1번. 기존 SD 재사용 대신 전용 아이콘. 48px에서 얼굴·윙크·종이 읽혀야 함. 마젠타 배경은 받은 뒤 앱 배경색으로 교체.",
+   "items": [
+    {
+     "id": "icon01",
+     "use": "런처·스토어 아이콘",
+     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the line weight and vinyl-figure rendering. Mobile app icon of chibi Miru, same character as the sheet: long pink-to-amber gradient hair with two buns, blue ribbons with amber alarm-clock ornaments on both buns, amber headphones around the neck. Big head-and-shoulders close-up: her face fills most of the square and the buns touch the top edge area, so it stays readable at 48 px. Expression: cheerful wink (one eye closed), small open smile, light blush. In the lower-right corner a small glossy gold bell with a tiny red notification dot, slightly tilted, overlapping her shoulder. Simple bold shapes, thick clean dark-brown line art (#2A1E14), glossy vinyl shading, light from the top left, strong contrast; no thin details that vanish when small. Fill the whole 1024×1024 square, no white sticker border, no rounded-corner frame (the store adds its own mask; keep the face and bell inside the central 80% circle). Flat solid #FF00FF magenta background behind her. No text, no letters, no numbers, no real logos."
+    }
+   ]
   }
  ],
  "delivered": [
