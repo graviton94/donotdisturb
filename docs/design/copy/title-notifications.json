@@ -8,5 +8,11 @@
   {"appId":"game_monster", "ko":{"app":"포크몬 고","text":"풀숲에서 뭔가 바스락거려요."},"en":{"app":"Forkmon Go","text":"Something rustled in the tall grass."}},
   {"appId":"game_blocks", "ko":{"app":"노블록스","text":"친구가 블록 섬으로 초대했어요."},"en":{"app":"Noblox","text":"A friend invited you to Block Island."}},
   {"appId":"feed", "ko":{"app":"테이크북","text":"친구가 점심 사진을 또 올렸어요."},"en":{"app":"Takebook","text":"A friend posted yet another lunch photo."}},
-  {"appId":"search", "ko":{"app":"큐글","text":"잊고 있던 검색어가 다시 떴어요."},"en":{"app":"Qoogle","text":"An old search popped up again."}}
+  {"appId":"search", "ko":{"app":"큐글","text":"잊고 있던 검색어가 다시 떴어요."},"en":{"app":"Qoogle","text":"An old search popped up again."}},
+  {"appId":"sms", "scene":"huh", "ko":{"app":"메시지","text":"모르는 번호: 나야. 그거 알지?"},"en":{"app":"Messages","text":"Unknown number: It's me. You know the thing?"}},
+  {"appId":"calc", "scene":"huh", "ko":{"app":"계산기","text":"계산기가 할 말이 있대요."},"en":{"app":"Calculator","text":"Your calculator says it needs to talk."}},
+  {"appId":"weather", "scene":"huh", "ko":{"app":"날씨","text":"오후 한때 곳곳에 알림이 내리겠습니다."},"en":{"app":"Weather","text":"Scattered notifications this afternoon."}},
+  {"appId":"alarm", "scene":"huh", "ko":{"app":"시계","text":"알람이 혼자 3시 33분으로 맞춰졌어요."},"en":{"app":"Clock","text":"An alarm set itself for 3:33."}},
+  {"appId":"chat", "scene":"giggle", "ko":{"app":"코코아톡","text":"강아지가 내 양말 물고 도망감 ㅋㅋㅋ"},"en":{"app":"CocoaTalk","text":"The dog ran off with my sock lol"}},
+  {"appId":"chat", "scene":"giggle", "ko":{"app":"코코아톡","text":"엄마가 이모티콘을 처음 보내셨어 ㅋㅋ"},"en":{"app":"CocoaTalk","text":"Mom just sent her first sticker lol"}}
 ]

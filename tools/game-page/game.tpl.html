@@ -6898,13 +6898,11 @@ const LOCK_WIFI = 'M3 9a15 15 0 0118 0M6 13a10 10 0 0112 0m-9 4a5 5 0 016 0m-3 3
 const LOCK_BATTERY = 'M3 7h16v10H3zM21 10v4M6 10h8v4H6z';
 const LOGO_LANGS = __LOGO_LANGS__, lockLogoUrl = () => `img/title/logo-${LOGO_LANGS.includes(I18N.lang) ? I18N.lang : 'en'}.webp`;
 const DEFAULT_TITLE_MIRU = 'img/ui/title-loop/l1.webp';
-const TLV = ['A', 'B', 'C'].includes(BOOTQ.get('tlv')) ? BOOTQ.get('tlv') : '';   // QA: title loop direction samples
+const TLS = ['huh', 'startle', 'giggle'].includes(BOOTQ.get('tls')) ? BOOTQ.get('tls') : '';   // QA: always play this title scene
 // Title loop: Miru on her phone while alerts pile up behind her, faster and faster (the stack squeezes, the badge
 // climbs to 99+, the pile starts to shake) -> POP: the pile and the corner props blow apart, she startles, the sign
 // swings loose on one nail, she and the sign fade, then sign, Miru and props boing back in. Loops. Code-only motion;
 // reduce motion shows a still list.
-const TL_GAPS = [250, 750, 620, 520, 430, 350, 280, 220, 170, 130, 100, 80, 70, 60, 60, 60]; // ms before each new alert
-const TL_COUNT = [1, 2, 3, 5, 8, 12, 18, 26, 35, 46, 58, 70, 82, 91, 97, 0];                  // badge per alert, 0 = 99+
 const LOCK_STICKERS = [
   ['chat', 'left:4%;top:63%;--r:-8deg', 4, 0],
   ['mail', 'left:2%;top:74%;--r:6deg', 4.8, -1.3],
@@ -6951,9 +6949,13 @@ function mountTitleLoop(scene, notes) {
   const boing = (el, delay) => A(el, [{ scale: 0, opacity: 0 }, { scale: 1.16, opacity: 1, offset: .45 }, { scale: .93, offset: .7 }, { scale: 1.03, offset: .85 }, { scale: 1, opacity: 1 }],
     { duration: 520, delay, easing: 'ease-out', fill: 'backwards' });
   let timers = [], anims = [], runs = 0, dead = false;
-  // QA sample (?tlv=A|B|C): two in-between frames (l5 a second idle pose, l6 "huh?") and loops that never play the same way twice
-  const lx = TLV ? ['l5', 'l6'].map(k => { const im = document.createElement('img'); im.className = 'lock-mascot l2 ' + k; im.alt = ''; im.src = 'img/ui/title-loop/' + k + '.webp'; im.style.transformOrigin = '50% 100%'; im.style.animation = getComputedStyle(l1).animation; l2.after(im); return im; }) : [];
-  let cur = l1, mood = '';
+  // in-between drawings (12-17): m1 lets go of the phone, f2 leans on one leg, f2b giggles, m2 notices, f3 "huh?",
+  // f3b startled at arm's length. Hard cuts between drawings (visibility, so only one is painted); l2 is the burst.
+  const fr = {};
+  ['m1', 'f2', 'f2b', 'm2', 'f3', 'f3b'].forEach(k => { const im = document.createElement('img'); im.className = 'lock-mascot l2 tl-frame'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.src = 'img/ui/title-loop/' + k + '.webp';
+    Object.assign(im.style, { transformOrigin: '50% 100%', visibility: 'hidden', opacity: 1, animation: getComputedStyle(l1).animation }); l2.before(im); im.decode?.().catch(() => {}); fr[k] = im; });
+  const lx = Object.values(fr), chat = scene.querySelector('.lock-sticker[src*="bubble-chat"]');
+  let cur = l1, last = '';
   const at = (ms, f) => timers.push(setTimeout(() => !dead && f(), ms));
   const A = (el, kf, o) => { const a = el.animate(kf, { fill: 'forwards', ...o }); anims.push(a); return a; };
   const bob = 'translateX(-50%)';
@@ -6974,7 +6976,7 @@ function mountTitleLoop(scene, notes) {
       A(badge, [{ scale: 1, opacity: 1 }, { scale: 1.6, opacity: 1, offset: .3 }, { scale: .6, opacity: 0 }], { duration: 420 });
       A(flash, [{ opacity: .95, transform: 'translate(-50%,-50%) scale(.2)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5)' }], { duration: 480, easing: 'ease-out' });
       A(ring, [{ opacity: 1, transform: 'translate(-50%,-50%) scale(.3)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.7)' }], { duration: 560, easing: 'cubic-bezier(.2,.7,.3,1)' });
-      A(l1, [{ opacity: 1 }, { opacity: 0 }], { duration: 50 }); lx.forEach(el => { el.style.opacity = 0; });
+      l1.style.visibility = 'hidden'; lx.forEach(el => { el.style.visibility = 'hidden'; });
       A(l2, [{ opacity: 1, transform: `${bob} translateY(0) scale(1.07,.88)` }, { transform: `${bob} translateY(-5%) scale(.96,1.05)`, offset: .45 },
         { transform: `${bob} translateY(.6%) scale(1.01,.99)`, offset: .75 }, { opacity: 1, transform: bob }], { duration: 440, easing: 'ease-out' });
       A(ui, [{ translate: '0 0' }, { translate: `${-1.4 * big}% ${.6 * big}%` }, { translate: `${1.2 * big}% ${-.5 * big}%` }, { translate: '-.6% .3%' }, { translate: '0 0' }], { duration: 260 * big, fill: 'none' });
@@ -6984,15 +6986,14 @@ function mountTitleLoop(scene, notes) {
       { duration: 900, easing: 'ease-out' }));
     at(pop + TL_FADE, () => [l2, sign].forEach(el => A(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in' })));
     at(pop + TL_IN, () => { // all back in, boing: the sign, then Miru, then the rest
-      anims.forEach(a => a.cancel()); anims = []; l2.style.opacity = 0; lx.forEach(el => { el.style.opacity = 0; }); l1.style.opacity = 1; l1.style.visibility = ''; cur = l1; badge.style.opacity = 0; notes.clear();
+      anims.forEach(a => a.cancel()); anims = []; l2.style.opacity = 0; lx.forEach(el => { el.style.visibility = 'hidden'; }); l1.style.opacity = 1; l1.style.visibility = ''; cur = l1; badge.style.opacity = 0; notes.clear();
       boing(sign, 0); boing(l1, 170); props.forEach((el, i) => boing(el, 340 + i * 45));
     });
   }
   const R = (a, b) => a + Math.random() * (b - a), RI = (a, b) => Math.floor(R(a, b + 1));
   function pose(el, kick = 1) {   // a hard cut between drawings with a tiny squash, like a hand-drawn key change
     if (el === cur) return; const was = cur; cur = el;
-    if (was !== l1) was.style.opacity = 0;
-    if (el === l1) l1.style.visibility = ''; else { el.style.opacity = 1; l1.style.visibility = 'hidden'; }
+    el.style.visibility = ''; was.style.visibility = 'hidden';
     A(el, [{ transform: `${bob} scale(${1 + .025 * kick},${1 - .03 * kick})` }, { transform: `${bob} scale(${1 - .01 * kick},${1 + .012 * kick})`, offset: .55 }, { transform: bob }], { duration: 180 + 60 * kick, easing: 'ease-out', fill: 'none' });
   }
   function alerts(n, slow) {   // uneven clusters: 2-4 alerts close together, then a breath
@@ -7000,69 +7001,64 @@ function mountTitleLoop(scene, notes) {
     return g;
   }
   const countAt = (k, n) => k === n - 1 && n > 9 ? 0 : Math.max(1, Math.round(99 * Math.pow((k + 1) / n, 1.6)));
-  function schedule(gaps, onAlert) {
+  function schedule(gaps, onAlert, kindAt, count = countAt) {   // kindAt(k): which alerts the card shows ('' the usual pile)
     let t = 0; const n = gaps.length, times = [];
     gaps.forEach((gap, k) => { t += gap; times.push(t); at(t, () => {
-      notes.add(); badge.style.opacity = 1; setBadge(countAt(k, n));
+      notes.add(undefined, kindAt?.(k) || ''); badge.style.opacity = 1; setBadge(count(k, n));
       A(badge, [{ scale: 1 }, { scale: 1.12 + k * .012 }, { scale: 1 }], { duration: 200, fill: 'none' });
       if (k >= n * .55) { const sh = (k - n * .55) * .35 + .2; A(pile, [{ translate: '0 0' }, { translate: `${-sh}% 0` }, { translate: `${sh}% 0` }, { translate: '0 0' }], { duration: 110, fill: 'none' }); }
       onAlert?.(k);
     }); });
     return times;
   }
-  function fidget(from, to, every) {   // idle: back and forth between the two calm drawings at an uneven beat
-    let t = from + R(every * .5, every); let on = false;
-    while (t < to) { const x = on; at(t, () => pose(x ? l1 : lx[0], .6)); on = !on; t += R(every * .7, every * 1.5); }
+  // the corner props act out each scene: tilt one by one (odd alerts), jolt together (flood), the chat bubble bounces (a funny chat)
+  function propTilt(k) { const el = props[(k * 3 + 1) % props.length], d = k % 2 ? 1 : -1;
+    A(el, [{ rotate: '0deg' }, { rotate: `${16 * d}deg`, offset: .35 }, { rotate: `${7 * d}deg`, offset: .7 }, { rotate: `${10 * d}deg` }], { duration: 700, easing: 'ease-out' }); }
+  function propJolt(from, to) { for (let t = from; t < to; t += 230) at(t, () => props.forEach((el, i) =>
+    A(el, [{ translate: '0 0' }, { translate: `${i % 2 ? 5 : -5}% -14%` }, { translate: `${i % 2 ? -3 : 3}% 0` }, { translate: '0 0' }], { duration: 200, delay: i * 14, fill: 'none' }))); }
+  const hop = (el, h, n) => A(el, [{ translate: '0 0' }, { translate: `0 -${h}%`, offset: .35 }, { translate: '0 0', offset: .6 }, { translate: `0 -${h * .4}%`, offset: .8 }, { translate: '0 0' }], { duration: 620, iterations: n, fill: 'none' });
+  function intro() {   // on her phone; one hand lets go (m1) and she leans on one leg (f2)
+    const t = R(900, 1500); at(t, () => pose(fr.m1, .5)); at(t + 130, () => pose(fr.f2, .7)); return t + 130;
   }
-  function calmEnd(t) {   // a quiet round: she swipes the few alerts away, no burst
-    at(t, () => { pose(lx[0], .8); scene.querySelectorAll('.lock-note:not(.leaving)').forEach((el, i) => A(el, [{ translate: '0 0', opacity: 1 }, { translate: '-120% 0', opacity: 0 }], { duration: 300, delay: i * 70, easing: 'ease-in' }));
-      A(badge, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }); });
-    at(t + 700, () => { pose(l1, .5); notes.clear(); });
-    at(t + 1300, loop);
+  function sceneHuh() {   // "huh?": a few odd alerts trickle in and the props tilt their heads one by one; she notices, then it piles up
+    const t0 = intro(), odd = RI(3, 4), n = RI(12, 15), gaps = [R(500, 800)];
+    for (let i = 1; i < odd; i++) gaps.push(R(800, 1150));
+    gaps.push(...alerts(n - odd).map(g => g * .8)); gaps[odd] = R(700, 900);
+    const times = schedule(gaps, k => { if (k < odd) propTilt(k); }, k => k < odd ? 'huh' : '');
+    const notice = Math.max(times[odd - 1] + R(250, 400), t0 + 400), end = times[n - 1];
+    at(notice, () => pose(fr.m2, .8)); at(notice + 160, () => pose(fr.f3, 1.3));
+    burstAt(end + R(200, 380), end); return end + TL_POP_AFTER + TL_LOOP;
   }
-  function loopV() {
+  function sceneStartle() {   // a quiet moment, then a flood all at once: she jerks the phone away, the props jump with every wave
+    const t0 = intro(), calm = RI(2, 3), flood = RI(16, 20), gaps = [];
+    for (let i = 0; i < calm; i++) gaps.push(i ? R(900, 1300) : R(400, 700));
+    gaps.push(R(1000, 1400)); for (let i = 1; i < flood; i++) gaps.push(R(45, 75));
+    const times = schedule(gaps), hit = Math.max(times[calm], t0 + 300), end = times[times.length - 1];
+    at(hit, () => pose(fr.m2, 1)); at(hit + 90, () => pose(fr.f3b, 1.7)); propJolt(hit, end);
+    burstAt(end + R(260, 420), end, 2); return end + TL_POP_AFTER + TL_LOOP + 300;
+  }
+  function sceneGiggle() {   // a breather: one funny chat, the chat bubble bounces, she giggles; no burst, the alerts are swiped away
+    const t0 = intro(), n = RI(1, 2), gaps = [];
+    for (let i = 0; i < n; i++) gaps.push(i ? R(900, 1300) : R(500, 800));
+    gaps.push(R(1100, 1500));
+    const times = schedule(gaps, k => { if (k === n && chat) hop(chat, 22, 2); }, k => k === n ? 'giggle' : '', k => k + 1);
+    const g = Math.max(times[n] + R(250, 400), t0 + 500);
+    at(g, () => { pose(fr.f2b, 1); hop(fr.f2b, .7, 3); }); at(g + R(1600, 2000), () => pose(fr.f2, .6));
+    calmEnd(g + 2700); return 0;
+  }
+  function calmEnd(t) {   // she swipes the few alerts away, lets go of the phone again and settles back into l1
+    at(t, () => { scene.querySelectorAll('.lock-note:not(.leaving)').forEach((el, i) => A(el, [{ translate: '0 0', opacity: 1 }, { translate: '-120% 0', opacity: 0 }], { duration: 300, delay: i * 70, easing: 'ease-in' }));
+      badge.style.opacity = 0; A(badge, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'none' }); });
+    at(t + 500, () => pose(fr.m1, .5)); at(t + 640, () => { pose(l1, .5); notes.clear(); });
+    at(t + 1500, () => { l1.style.opacity = 1; anims.forEach(a => a.cancel()); anims = []; loop(); });   // no burst ran, so drop this round's animations here
+  }
+  function loop() {   // a scene per round at random, never the same twice in a row; the first one is always "huh?"
     runs++; notes.mode('pile'); l2.style.opacity = 0; badge.style.opacity = 0;
-    if (runs === 1) { lx.forEach(el => { el.style.opacity = 0; }); cur = l1; A(l1, [{ opacity: 0, transform: `${bob} translateY(3%)` }, { opacity: 1, transform: bob }], { duration: 600, easing: 'ease-out' }); }
-    if (TLV === 'A') {   // A: she slowly notices. idle beats while alerts trickle in, "huh?" once it gets busy, then the burst
-      const n = RI(10, 16), times = schedule(alerts(n)), end = times[n - 1], huh = times[Math.ceil(n * R(.55, .7))];
-      fidget(300, huh - 200, 1500); at(huh, () => pose(lx[1], 1.3));
-      burstAt(end + R(180, 420), end); at(end + TL_LOOP + R(0, 900), loop); return;
-    }
-    if (TLV === 'B') {   // B: she ignores it, then a double take; every third round is quiet and she swipes them away
-      if (runs % 3 === 2) { const n = RI(3, 5), times = schedule(alerts(n, true)); fidget(300, times[n - 1], 1300); calmEnd(times[n - 1] + 700); return; }
-      const n = RI(12, 16), times = schedule(alerts(n)), end = times[n - 1];
-      fidget(300, end - 1000, 1300);
-      at(end - 900, () => pose(lx[1], 1.2)); at(end - 560, () => pose(l1, .7)); at(end - 260, () => pose(lx[1], 1.6));
-      burstAt(end + 160, end); at(end + TL_LOOP + R(0, 700), loop); return;
-    }
-    // C: a mood per round, never the same twice: calm (no burst), annoyed, or huge
-    const next = { '': 'annoyed', calm: Math.random() < .6 ? 'annoyed' : 'mega', annoyed: Math.random() < .5 ? 'calm' : 'mega', mega: 'calm' }[mood]; mood = next;
-    if (mood === 'calm') { const n = RI(4, 6), times = schedule(alerts(n, true)); fidget(200, times[n - 1], 1200); calmEnd(times[n - 1] + 900); return; }
-    if (mood === 'annoyed') { const n = RI(11, 14), times = schedule(alerts(n)), end = times[n - 1], huh = times[Math.ceil(n * .6)];
-      fidget(300, huh - 200, 1400); at(huh, () => pose(lx[1], 1.2)); burstAt(end + 260, end); at(end + TL_LOOP + R(0, 600), loop); return; }
-    const n = 18, times = schedule(alerts(n).map(g => g * .7)), end = times[n - 1], huh = times[Math.ceil(n * .4)];
-    fidget(250, huh - 150, 1100); at(huh, () => pose(lx[1], 1.4));
-    for (let t = huh + 300; t < end; t += 260) at(t, () => A(lx[1], [{ translate: '0 0' }, { translate: '-.8% 0' }, { translate: '.8% 0' }, { translate: '0 0' }], { duration: 120, fill: 'none' }));
-    burstAt(end + 380, end, 2); at(end + TL_LOOP + 400, loop);
-  }
-  function loop() {
-    if (TLV) return loopV();
-    runs++; notes.mode('pile');
-    l2.style.opacity = 0;
-    if (runs === 1) A(l1, [{ opacity: 0, transform: `${bob} translateY(3%)` }, { opacity: 1, transform: bob }], { duration: 600, easing: 'ease-out' });
-    badge.style.opacity = 0;
-    let t = 0;
-    TL_GAPS.forEach((gap, k) => {
-      t += gap;
-      at(t, () => {
-        notes.add();
-        badge.style.opacity = 1; setBadge(TL_COUNT[k]);
-        A(badge, [{ scale: 1 }, { scale: 1.12 + k * .015 }, { scale: 1 }], { duration: 200, fill: 'none' });
-        if (k >= 8) { const s = (k - 7) * .3; A(pile, [{ translate: '0 0' }, { translate: `${-s}% 0` }, { translate: `${s}% 0` }, { translate: '0 0' }], { duration: 110, fill: 'none' }); }
-      });
-    });
-    burstAt(t + TL_POP_AFTER, t);
-    at(t + TL_POP_AFTER + TL_LOOP, loop);   // the last boings finish while the first alerts arrive
+    if (runs === 1) { cur = l1; A(l1, [{ opacity: 0, transform: `${bob} translateY(3%)` }, { opacity: 1, transform: bob }], { duration: 600, easing: 'ease-out' }); }
+    const left = ['huh', 'startle', 'giggle'].filter(k => k !== last);
+    last = TLS || (runs === 1 ? 'huh' : left[Math.random() < .5 ? 0 : 1]);
+    const next = { huh: sceneHuh, startle: sceneStartle, giggle: sceneGiggle }[last]();
+    if (next) at(next, loop);
   }
   function start() {
     reset(); runs = 0;
@@ -7075,9 +7071,12 @@ function mountTitleLoop(scene, notes) {
 // The alert pile behind Miru. Newest on top; the pile squeezes as it grows (4 cards spread out, 8 overlap).
 function mountLockNotes(stack) {
   const ago = [$t('title_note_now'), $t('title_note_minute'), $t('title_note_two'), $t('title_note_five')];
-  let notes = [], index = 0;
-  function makeRow() {
-    const row = TITLE_NOTES[index++ % TITLE_NOTES.length], copy = row[I18N.lang] || row.en;
+  // the usual pile, plus the odd alerts of the "huh?" scene and the funny chat of the giggle scene ("scene" in the copy file)
+  const pools = {}, index = {};
+  TITLE_NOTES.forEach(row => (pools[row.scene || ''] = pools[row.scene || ''] || []).push(row));
+  let notes = [];
+  function makeRow(kind = '') {
+    const pool = pools[kind] || pools[''], row = pool[(index[kind] = (index[kind] || 0) + 1) % pool.length], copy = row[I18N.lang] || row.en;
     const el = document.createElement('div');
     el.className = 'lock-note';
     el.innerHTML = `${ico(row.appId)}<div class="lock-note-copy"><b></b><span></span></div><small></small>`;
@@ -7099,8 +7098,8 @@ function mountLockNotes(stack) {
   }
   function drop(el) { notes = notes.filter(x => x !== el); el.classList.add('leaving');
     el.animate(mode === 'pile' ? [{ opacity: 0 }] : [{ opacity: .88 }, { opacity: 0, transform: 'translateY(16%)' }], { duration: mode === 'pile' ? 1 : 300, fill: 'forwards' }).onfinish = () => el.remove(); }
-  function add(max = PILE_MAX) {
-    const el = makeRow();
+  function add(max = PILE_MAX, kind = '') {
+    const el = makeRow(kind);
     notes.unshift(el); stack.insertBefore(el, stack.firstChild);
     while (notes.length > max) drop(notes[notes.length - 1]);
     layout();
