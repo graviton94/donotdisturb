@@ -3,21 +3,25 @@
  "pending": [
   {
    "id": "title-l5",
-   "title": "타이틀 L5. 미루 애니메이션 스프라이트 시트 2장 (3칸씩: 평범 반복 1-3, 반응 4-6)",
+   "title": "타이틀 L5. 미루 다음 동작 (f2 평범 2, f3 으잉?, f2b 골라 받기)",
    "priority": 1,
    "board": "미루 발주 보드",
-   "dest": "tools/game-page/ui/title-loop/f1..f6.webp",
+   "dest": "tools/game-page/ui/title-loop/{f2,f3,f2b}.webp",
    "refs": [
     "docs/design/mascot/title-loop/raw/L1.png",
-    "docs/design/mascot/title-loop/raw/L2.png"
+    "docs/design/mascot/canon/miru-character-sheet.png"
    ],
-   "note": "Two 1536x1024 sheets, 3 frames each in 512x1024 columns, same scale and ground line, full-body motion (weight shift, hips/shoulders, head, arms, hair/skirt follow-through). Sheet 1 idle loop f1-f3 plays 1-2-3-2-1; sheet 2 reaction f4 notice, f5 huh?, f6 wind-up, then cut to l2. Rewritten 12-17: the first single-frame prompts forced the pose to match l1 so the body barely moved. On arrival: upscale, slice, align feet to l1, white rim, map into the title loop.",
+   "note": "Third rewrite 12-17: attach frame 1 (L1) + character master sheet, one frame per chat, prompt only describes the next pose as a natural anime key frame (no keep-identical constraints). If the pose comes back near-identical, add \"Move her much more.\" Feet/scale alignment to l1 is done on our side after upscaling.",
    "items": [
     {
-     "id": "sheet-idle"
+     "id": "f2"
     },
     {
-     "id": "sheet-react"
+     "id": "f3"
+    },
+    {
+     "id": "f2b",
+     "optional": true
     }
    ],
    "ordered": "2026-12-17"
