@@ -1116,7 +1116,7 @@
  "miru_unlock_upgrade": "포인트로 앱도 키울 수 있어요!",
  "miru_unlock_deck": "판에 나올 앱을 덱에서 골라요.",
  "miru_unlock_synergy": "끼리끼리 두면 더 세져요!",
- "miru_unlock_battery": "앗, 배터리가 조금 줄었어요!",
+ "miru_unlock_battery": "앗, 배터리가 거의 바닥이에요!",
  "miru_unlock_power_bank": "보조배터리 챙기니 든든하네요.",
  "miru_unlock_fever": "드디어 기다리던 피버 차례예요!",
  "miru_unlock_event_cards": "이벤트 카드로 판을 바꿔 봐요.",
@@ -1886,5 +1886,15 @@
  "album_h_days": "7일 함께하면",
  "miru_mem_fever": "첫 피버 기억나요? 화면이 번쩍번쩍했죠!",
  "miru_mem_reset": "첫 초기화, 떨렸지만 훨씬 빨라졌죠?",
- "miru_mem_dare": "제 도전, 처음 성공한 날 진짜 기뻤어요!"
+ "miru_mem_dare": "제 도전, 처음 성공한 날 진짜 기뻤어요!",
+ "miru_say_dnd_running": "지금 방해 금지 켜져 있어요. 조용히 하는 중!",
+ "miru_say_dnd_used_up": "오늘 방해 금지는 다 썼어요. 내일 또 켜 줄게요!",
+ "miru_say_dnd_on": "방해 금지 켰어요! 20초간 자동 2배!",
+ "miru_say_gone": "어라, 그 알림은 벌써 사라졌어요.",
+ "miru_say_pass_data": "오늘 패스 데이터 {0}, 챙겨 뒀어요!",
+ "miru_say_mission": "「{0}」 미션 끝냈어요!",
+ "miru_say_missions_all": "미션 다 했어요! 데이터 {0} 받으러 가요.",
+ "miru_say_plain_row": "이건 안 합쳐지는 알림이에요. 밀어서 치워요!",
+ "miru_row_fx": "「{0}」 효과예요.",
+ "miru_row_info": "Lv{0}, 1분에 {1} P 벌어요."
 }

@@ -4436,6 +4436,46 @@
 "57d4b40e9d",
 "020e19215f"
 ],
+"ui:miru_row_fx": [
+"f645f22012",
+"aa055b7f37"
+],
+"ui:miru_row_info": [
+"c158a3feea",
+"1f7255350d"
+],
+"ui:miru_say_dnd_on": [
+"be0ac36d4a",
+"74b9257fe8"
+],
+"ui:miru_say_dnd_running": [
+"049406b603",
+"2799aa2243"
+],
+"ui:miru_say_dnd_used_up": [
+"1d4a1aa40e",
+"135c03e585"
+],
+"ui:miru_say_gone": [
+"6ab8c47fe5",
+"f6898cdf7d"
+],
+"ui:miru_say_mission": [
+"5b730d0cf5",
+"73fba726be"
+],
+"ui:miru_say_missions_all": [
+"bcb5c915e4",
+"e91de0dc26"
+],
+"ui:miru_say_pass_data": [
+"e4dce7860f",
+"b8e2f09d42"
+],
+"ui:miru_say_plain_row": [
+"0e0ff16fd3",
+"7e842dae76"
+],
 "ui:miru_season_start": [
 "c434c15518",
 "ce9e224b78"
@@ -4529,8 +4569,8 @@
 "13ee2a04d4"
 ],
 "ui:miru_unlock_battery": [
-"947f231c2c",
-"4b2c898d13"
+"6d271aa594",
+"16280f8813"
 ],
 "ui:miru_unlock_book": [
 "6cb6e33675",

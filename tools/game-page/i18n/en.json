@@ -1116,7 +1116,7 @@
  "miru_unlock_upgrade": "Points can upgrade apps too.",
  "miru_unlock_deck": "Pick board apps in your deck.",
  "miru_unlock_synergy": "Matching sets get stronger.",
- "miru_unlock_battery": "Oh, that used some battery.",
+ "miru_unlock_battery": "Oh, the battery's almost out!",
  "miru_unlock_power_bank": "Backup power feels so handy.",
  "miru_unlock_fever": "At last, it's time for Fever!",
  "miru_unlock_event_cards": "Shake the board with a card.",
@@ -1886,5 +1886,15 @@
  "album_h_days": "Play 7 days",
  "miru_mem_fever": "Remember our first fever? So flashy!",
  "miru_mem_reset": "Our first reset was scary, but worth it!",
- "miru_mem_dare": "So happy when you first cleared my dare!"
+ "miru_mem_dare": "So happy when you first cleared my dare!",
+ "miru_say_dnd_running": "Do Not Disturb is already on. Shh!",
+ "miru_say_dnd_used_up": "No more Do Not Disturb today. Tomorrow!",
+ "miru_say_dnd_on": "Do Not Disturb on! Auto 2x for 20 s!",
+ "miru_say_gone": "Huh, that alert is already gone.",
+ "miru_say_pass_data": "I picked up your pass data today: {0}!",
+ "miru_say_mission": "Mission \"{0}\" done!",
+ "miru_say_missions_all": "All missions done! Get {0} in Daily visit.",
+ "miru_say_plain_row": "This one doesn't merge. Just swipe it away!",
+ "miru_row_fx": "Effect: \"{0}\".",
+ "miru_row_info": "Lv{0}, {1} P a minute."
 }

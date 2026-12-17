@@ -64,7 +64,7 @@
   .lock-note.enter { transform: translateY(-60%) scale(.92); opacity: 0; }
   .lock-note.shake { animation: lock-shake .5s; } @keyframes lock-shake { 25% { translate: -.3em 0; } 50% { translate: .3em 0; } 75% { translate: -.15em 0; } }
 
-  .lock-halo { z-index: 2; position: absolute; left: 50%; top: 63%; width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff6cf 0, #ffe7a6 33%, #ffd88ccc 35%, #ffc27a55 46%, #ffb36b00 68%); animation: lock-halo 4s ease-in-out infinite; }
+  .lock-halo { z-index: 0; position: absolute; left: 50%; top: 63%; width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff6cf 0, #ffe7a6 33%, #ffd88ccc 35%, #ffc27a55 46%, #ffb36b00 68%); animation: lock-halo 4s ease-in-out infinite; }
   .lock-halo::after { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: #ffe6c040; -webkit-mask:url(img/ui/fx/halo.webp) center/contain no-repeat;mask:url(img/ui/fx/halo.webp) center/contain no-repeat; animation: glowbreath 2.6s ease-in-out infinite alternate; }
   @keyframes lock-halo { 50% { transform: translate(-50%, -50%) scale(1.06); opacity: .85; } }
   @keyframes lock-spin { to { transform: rotate(1turn); } }
@@ -2621,7 +2621,7 @@ function refreshGoal(force) {
   api('panel').then(p => { GOAL = appGoal(S) || computeGoal(p); goalLv = p.state.level; GP = p; updateStageHud(); }).catch(() => {});
   // daily missions: say so the moment one is done (the reward waits in Daily visit)
   api('bm').then(m => { if (started) showDailyData(m); const done = (m.missions || []).filter(x => x.now >= x.goal).map(x => x.label);
-    if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => { const t = m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l); miruLater('j02', t, () => showNotice(t, 0, 'mission-' + i)); });
+    if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => { const t = m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l), say = m.missionsDone ? $t('miru_say_missions_all', m.missionReward) : $t('miru_say_mission', l); miruLater('j02', say, () => showNotice(t, 0, 'mission-' + i)); });
     missDone = done; }).catch(() => {});
 }
 function goalPercent() {
@@ -3900,10 +3900,10 @@ function tapTile(k) {
   else if (k === 'dnd') (async () => {
     if (!P || !P.dnd) await loadPanel().catch(() => {});
     if (P && P.dnd && P.dnd.equipped) {  // the 방해 금지 card: a quiet, faster stretch a few times a day
-      if (dndLeft() > 0 || P.dnd.activeMs > 0) return miruOr('c11', $t('dnd_running'));
-      if (P.dnd.left <= 0) return miruOr('c11', $t('dnd_used_up'), 'err');
+      if (dndLeft() > 0 || P.dnd.activeMs > 0) return miruOr('c11', $t('miru_say_dnd_running'));
+      if (P.dnd.left <= 0) return miruOr('c11', $t('miru_say_dnd_used_up'), 'err');
       const o = await api('dnd');
-      if (o.ok) { dndEnd = performance.now() + dndTotal * 1000; miruOr('c11', $t('dnd_on'), 'ok'); fx.tint = [0.2, 0.25, 0.6, .25]; buzz([10, 40, 10]); }  // light up at once, then take the core's exact time
+      if (o.ok) { dndEnd = performance.now() + dndTotal * 1000; miruOr('c11', $t('miru_say_dnd_on'), 'ok'); fx.tint = [0.2, 0.25, 0.6, .25]; buzz([10, 40, 10]); }  // light up at once, then take the core's exact time
       const q = await api('panel'); if (q.dnd && q.dnd.activeMs > 0) { dndTotal = q.dnd.activeMs / 1000; dndEnd = performance.now() + q.dnd.activeMs; }
       loadPanel();
       return;
@@ -4006,7 +4006,7 @@ async function endPointer(e) {
         r.fly = r.dx = 0;
         if (o.state) applyState(o.state);
         if (o.reason === 'battery') noteMiruEmptySwipe();
-        else miruOr('c10', $t('that_notification_is_gone'), 'err');
+        else miruOr('c10', $t('miru_say_gone'), 'err');
         return;
       }
       onbAcceptSwipe(o);
@@ -7626,6 +7626,7 @@ function learn(key, message) {
   miruLater(LEARN_SD[key] || 'a04', LEARN_LINE[key]?.() || message, () => showNotice(message, 0, key));
 }
 let lastGauge = 0, overloadNoticeAt = -1e9;
+const battLow = st => !!st && st.energyCap > 0 && st.energy <= Math.max(1, Math.floor(st.energyCap * .2));
 function watchIndicators(st) {
   noteFever(st);
   if (!started || chal || !st) return;
@@ -7634,6 +7635,7 @@ function watchIndicators(st) {
     if (!reduce) $('stage-energy').animate([{ transform:'scale(1)' },{ transform:`scale(${st.energy < lastEnergy ? .91 : 1.07})` },{ transform:'scale(1)' }], { duration: 230 });
   }
   lastEnergy = st.energy;
+  if (localStorage.getItem('miruBattHold') && battLow(st)) { localStorage.removeItem('miruBattHold'); sdPend = { key: 'unlock_battery', art: SD_ART.unlock_battery, at: performance.now() }; if (!vnPump) vnPump = setInterval(vnTry, 700); }
   lastGauge = st.gauge;
   if (st.rows.some(r => r.count > 1)) learn('stack', $t('look_stack'));
   if (st.rows.some(r => r.kind === 'Spam')) learn('spam', $t('look_spam'));
@@ -7690,7 +7692,7 @@ function feverFx() {   // pa-jijik at the charge icon, a pulse BANG, then hack m
 }
 function rowSay(d) {   // a tap on a row: Miru says what it is from the corner; the card only if she can't speak
   const spam = d.kind === 'Spam' || d.kind === 'Call', ap = d.app && (P?.apps || []).find(a => a.id === d.app);
-  const line = spam ? $t('miru_learn_spam') : !d.merges ? $t('notice_card_detail') : [$t('miru_row', d.name), fxLine(d.app), ap ? $t('row_app_info', ap.level || 1, ap.incomePerMinShort || '0').replace(/ /g, '\u00a0') : ''].filter(Boolean).join(' ');
+  const line = spam ? $t('miru_learn_spam') : !d.merges ? $t('miru_say_plain_row') : [$t('miru_row', d.name), fxLine(d.app) ? $t('miru_row_fx', fxLine(d.app)) : '', ap ? $t('miru_row_info', ap.level || 1, ap.incomePerMinShort || '0') : ''].filter(Boolean).join(' ');
   if (!miruSay(spam ? 'c06' : 'a04', '', { line, gap: 0 })) openQuickHelp(spam ? 'spam' : 'stack', d);
 }
 function feverSay() {   // the fever has no card: a tap on the bolt or the gauge gets one line from Miru in the corner
@@ -8631,7 +8633,7 @@ function miruMove(state, side = miruSide) {
 function miruPages(text) {
   const max = +$t('lang_line_chars') || 46, pages = []; let cur = '';   // characters per bubble page (two lines): set per language
   const parts = [];   // sentences; one longer than a line breaks at a word boundary
-  for (const s0 of text.match(/[^.!?…~]+[.!?…~]*\s*/g) || [text]) { const s = s0.trim(); if (!s) continue;
+  for (const s0 of text.match(/(?:[^.!?…~]|[.!?…~](?=\S))+(?:[.!?…~]+(?=\s|$))?\s*/g) || [text]) { const s = s0.trim(); if (!s) continue;
     if (s.length <= max) { parts.push(s); continue; }
     const goal = s.length / Math.ceil(s.length / max);   // balanced pieces, never longer than a line
     let c = ''; for (const w of s.split(' ')) { const n = c ? c + ' ' + w : w; if (c && (n.length > max || c.length >= goal)) { parts.push({ t: c, piece: 1 }); c = w; } else c = n; } if (c) parts.push({ t: c, piece: 1 }); continue; }
@@ -9005,6 +9007,7 @@ function queueScenes(list) {
       }
     }
     vnMark(sc.id);
+    if (tier === 'sd' && key === 'unlock_battery' && !battLow(S)) { localStorage.setItem('miruBattHold', '1'); continue; }   // "almost empty" line waits for an almost empty battery
     if (tier === 'sd' && (!sd || key === 'purchase_thanks')) sd = { key, detail: sc.detail, art: SD_PREFER[key] || sc.art || SD_ART[key] || 'a01', at: performance.now() };   // the first, most relevant line of this reply
   }
   if (sd) sdPend = sd;
@@ -9444,7 +9447,7 @@ function showDailyData(m) {
   if (paid == null || localStorage.getItem('daily-data-shown') === String(utcDay)) return;
   localStorage.setItem('daily-data-shown', String(utcDay));
   flyReward($('stage-energy').getBoundingClientRect(), DIMG, '+' + paid.toLocaleString());
-  miruLater('k06', $t('speed_daily_paid', paid), () => showNotice($t('speed_daily_paid', paid), 0, 'pass-data'));
+  miruLater('k06', $t('miru_say_pass_data', paid), () => showNotice($t('speed_daily_paid', paid), 0, 'pass-data'));
 }
 const MYPASS_IC = { speed: 'pass-speed', prestige: 'pass-backup', 'daily-data': 'pass-daily', 'ad-free': 'pass-adfree' };
 function renderMySpeed(b) {
