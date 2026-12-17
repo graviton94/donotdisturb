@@ -946,3 +946,4 @@
   1) 12-15 레벨업 연출 개편으로 확인 버튼이 #cer 안으로 옮겨졌는데 테스트는 #l3 안에서만 찾음 → 봇이 첫 레벨업 카드에서 11분간 멈춤 → guide·followupCard·offlineReturn 등 연쇄 실패.
   2) 12-11(c258ee4)부터 시스템 바를 계속 보이게 했는데 테스트는 전체화면(top=0)을 기대함.
   두 검사를 지금 동작에 맞춤. 로컬에서 새 선택자로 버튼 찾기·누르기 → first_level 이동 확인. 기기 재실행은 CI 허락 후.
+- O 2장 반입(12-17): o01 → alert_rain, o02 → pop. 원본 docs/design/mascot/cuts-raw/o01·o02.png, 480 맞춤 + sd_unify_rim.
