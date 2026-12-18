@@ -67,141 +67,6 @@
    ],
    "ordered": "2026-12-17",
    "status": "received"
-  },
-  {
-   "id": "guide-sd-p",
-   "title": "안내 SD 재발주 2장 (p01 피버 안내, p02 살 수 있는 앱 안내)",
-   "priority": 1,
-   "board": "미루 발주 보드",
-   "dest": "tools/game-page/ui/mascot/{p01,p02}.webp",
-   "refs": [
-    "docs/design/mascot/canon/miru-character-sheet.png",
-    "docs/design/mascot/canon/miru-sd-ref.png"
-   ],
-   "note": "12-18 기기 피드백 6번. 피버 안내에 쓰던 b04(주먹 쥐고 번개)와 살 수 있는 앱 안내에 쓰던 g09(앱 상자)가 마음에 안 든다는 평. 한눈에 '피버 버튼 눌러요', '이 앱 살 수 있어요'로 읽혀야 함. 한 장씩 따로 뽑기.",
-   "items": [
-    {
-     "id": "p01",
-     "use": "피버 준비 안내 '피버 준비됐어요! 번개 버튼 눌러 봐요' (b04 대체)",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones (worn on her ears in this picture only), blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: hyped and playful, fever time is about to start. She wears the amber headphones on her ears like a DJ, one hand pressing the side of the headphones, the other index finger pressing a big round glossy dark-navy button with a glowing yellow lightning bolt on it that floats beside her shoulder. The button gives off a bright orange-red energy ring and a few small flame-like sparks. Big confident grin with a wink, hair lifted slightly by the energy burst, leaning forward toward the viewer. Warm orange-red rim light from the button side."
-    },
-    {
-     "id": "p02",
-     "use": "살 수 있는 앱 안내 '이 앱 지금 살 수 있어요!' (g09 대체)",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: excited shop guide. She holds up one big rounded-square app tile (bright teal, simple white star symbol, no text) toward the viewer with both hands like presenting a prize, a small gold coin with a simple bell mark floating next to it, and a tiny blank price-tag shape (no text) hanging from the tile by a string. Sparkles around the tile. Eyes shining, open happy smile, eyebrows up, shoulders raised with excitement, slight lean in. No box, no phone in this picture."
-    }
-   ]
-  },
-  {
-   "id": "app-icon",
-   "title": "앱 아이콘 1장 (미루 큰 얼굴 + 윙크 + 종)",
-   "priority": 1,
-   "board": "미루 발주 보드",
-   "dest": "app/src/main/res/mipmap-*/ic_launcher (+ store 512px)",
-   "refs": [
-    "docs/design/mascot/canon/miru-character-sheet.png",
-    "docs/design/mascot/canon/miru-sd-ref.png"
-   ],
-   "note": "12-18 피드백 1번. 기존 SD 재사용 대신 전용 아이콘. 48px에서 얼굴·윙크·종이 읽혀야 함. 마젠타 배경은 받은 뒤 앱 배경색으로 교체.",
-   "items": [
-    {
-     "id": "icon01",
-     "use": "런처·스토어 아이콘",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the line weight and vinyl-figure rendering. Mobile app icon of chibi Miru, same character as the sheet: long pink-to-amber gradient hair with two buns, blue ribbons with amber alarm-clock ornaments on both buns, amber headphones around the neck. Big head-and-shoulders close-up: her face fills most of the square and the buns touch the top edge area, so it stays readable at 48 px. Expression: cheerful wink (one eye closed), small open smile, light blush. In the lower-right corner a small glossy gold bell with a tiny red notification dot, slightly tilted, overlapping her shoulder. Simple bold shapes, thick clean dark-brown line art (#2A1E14), glossy vinyl shading, light from the top left, strong contrast; no thin details that vanish when small. Fill the whole 1024×1024 square, no white sticker border, no rounded-corner frame (the store adds its own mask; keep the face and bell inside the central 80% circle). Flat solid #FF00FF magenta background behind her. No text, no letters, no numbers, no real logos."
-    }
-   ]
-  },
-  {
-   "id": "redo-sd-r",
-   "title": "예전 SD 다시 그리기 13장 (12-18)",
-   "priority": 1,
-   "board": "미루 발주 보드",
-   "dest": "tools/game-page/ui/mascot/{id}.webp (같은 id로 교체)",
-   "refs": [
-    "docs/design/mascot/canon/miru-character-sheet.png",
-    "docs/design/mascot/canon/miru-sd-ref.png"
-   ],
-   "note": "12-18 사용자 지정 8장(b04 b10 b11 c03 c04 c06 c08 g05) + 어색한 것 5장(a11 d11 k03 i06 g01). 같은 id 자리에 교체, 쓰는 곳 뜻은 유지.",
-   "items": [
-    {
-     "id": "a11",
-     "use": "등장할 때 벽 뒤에서 빼꼼 (벽은 그림 왼쪽)",
-     "why": "회색 막대 벽이 잘린 그림처럼 보임",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: curious peek. She peeks out from behind the right edge of a big rounded cream phone-screen panel that stands on the left side of the picture (a thick rounded rectangle with a soft shadow and a clear outline, clearly a solid object, about 40% of the width, cut by nothing). Only her head, one shoulder and both small hands holding the panel edge show; her body is hidden behind it. Big round curious eyes, tiny 'o' mouth, head tilted, one hair bun and ribbon poking out above the panel."
-    },
-    {
-     "id": "b04",
-     "use": "모두 강화·연속 터짐·끼리끼리",
-     "why": "손·번개가 뒤엉켜 산만함",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: powered up. Confident fist pump: one fist raised next to her face, the other hand on her hip. Big bright grin, eyes sparkling. Two clean yellow lightning bolts behind her shoulders (simple shapes, not overlapping her face), a few small sparkles. Slight lean forward, energetic."
-    },
-    {
-     "id": "b10",
-     "use": "알림이 막 쏟아질 때",
-     "why": "찡그린 웃음이 아파 보이고 폰이 가려짐",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: thrilled by a flood of notifications. She holds her phone up with one hand, screen facing the viewer (screen shows only a few simple stacked rounded bars and a small bell, no text), and three or four small round notification bubbles with red dots pop out of it. Other hand raised in a small excited 'wow' gesture. Wide open happy smile, eyes shining, small sweat drop of excitement."
-    },
-    {
-     "id": "b11",
-     "use": "로딩: 피버 중엔 배터리가 안 줄어요",
-     "why": "양팔 벌린 손이 어색하고 불꽃이 뜬금없음",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: fever mode, battery is safe. She hugs a big chunky battery icon to her chest with both arms (full, glowing green bars, rounded shape), with a small orange flame-like energy aura around the battery. Proud, happy closed-eye smile, cheeks pink. A few warm sparkles around."
-    },
-    {
-     "id": "c03",
-     "use": "배터리가 처음 줄었을 때",
-     "why": "폰을 너무 정면으로 들어 얼굴이 묻힘",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: oops, battery dropped. She holds her phone at chest height with both hands, screen tilted toward the viewer showing a simple battery icon with one short red bar. Worried face: eyebrows up, small wavy mouth, one tear drop at the corner of an eye (not crying hard), head tilted. Small shaky lines near the phone."
-    },
-    {
-     "id": "c04",
-     "use": "보조배터리가 열렸을 때",
-     "why": "보조배터리가 그냥 흰 판처럼 보임",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: relieved and cosy. She hugs a chunky rounded power bank (cream body with a green stripe and a glowing yellow lightning mark, a short cable curling out) against her cheek with both hands. Eyes closed in a happy smile, cheeks pink, small heart-like sparkle. Relaxed shoulders."
-    },
-    {
-     "id": "c06",
-     "use": "스팸 필터 / 스팸 막기",
-     "why": "손바닥 막기가 화난 표정과 겹쳐 딱딱함",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: blocking spam. She holds out one open palm toward the viewer in a firm 'stop' gesture, the other hand on her hip. In front of the palm a translucent rounded shield (light blue), and a small grey envelope with a crossed-out mark bounces off the shield. Determined pout with a small confident smirk, one eyebrow raised. A little puff of dust where the envelope bounces."
-    },
-    {
-     "id": "c08",
-     "use": "멈춘 앱이 다시 켜질 때",
-     "why": "우는 얼굴이라 '다시 켜졌다'가 안 읽힘",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: phew, the frozen app is back. She holds her phone up with both hands, screen facing the viewer: a simple cracked-glass mark fading on the left half and a bright green circular arrow (restart symbol) glowing on the right half. Relieved big smile with closed eyes, a small sweat drop of relief, one bubble of 'phew' air (just a puff shape, no text)."
-    },
-    {
-     "id": "g05",
-     "use": "공장 초기화 문이 열렸을 때",
-     "why": "버튼 누르는 손이 가려지고 받침이 잘림",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: big decision, factory reset unlocked. She stands behind a small round pedestal with a big glossy red button on top (pedestal fully visible, clean outline). One hand hovers just above the button, the other hand at her chin, thinking. Excited-nervous face: wide eyes, small grin, one sweat drop. A small circular arrow sparkle above the button."
-    },
-    {
-     "id": "d11",
-     "use": "새 이웃 앱이 놀러 왔을 때",
-     "why": "내민 두 손바닥이 얼굴보다 큼",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: welcoming new neighbours. One hand waves high at the viewer, the other hand gestures to her side where two small cute rounded app tiles (one coral, one lilac, simple white symbols, no text) float with tiny sparkles like guests arriving. Bright open smile, eyes shining. Hands at normal chibi size, smaller than her face."
-    },
-    {
-     "id": "k03",
-     "use": "별 강화·신기록 축하",
-     "why": "별이 너무 커서 얼굴이 눌림",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: celebrating a new star. She jumps a little with both arms raised in a 'yay', a medium-sized glossy gold star floating ABOVE her hands (not touching her head, about the size of her head or smaller), a few small sparkles. Face fully visible: happy squeezed-shut eyes and a big open smile."
-    },
-    {
-     "id": "i06",
-     "use": "오래 가만있을 때 '다음엔 뭐 밀까요?'",
-     "why": "머리 긁는 팔이 길고 꺾임",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: pondering what to do next. One index finger on her chin, the other arm folded under it, head tilted, eyes looking up to the side. Small 'hmm' face with a slight pout. Above her head a small thought cloud containing two tiny rounded app tiles and a curved arrow (no text). Relaxed, natural arm pose."
-    },
-    {
-     "id": "g01",
-     "use": "이벤트 카드 칸이 비었을 때",
-     "why": "빈 종이라 뜻이 안 읽히고 발밑에 선이 남음",
-     "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Pose: empty card slot. She holds up a rounded card-shaped slot outline with a dashed border and a small plus sign in the middle (clearly an empty slot, not paper) toward the viewer, the other hand pointing at it. Slightly puzzled but encouraging face: eyebrows up, small smile, a small sparkle beside the slot. Nothing below her."
-    }
-   ]
   }
  ],
  "delivered": [
@@ -514,6 +379,18 @@
   {
    "title": "마스코트 O. 온보딩 SD 2장 (o01 알림 와르르 → alert_rain, o02 같은 앱 펑 → pop)",
    "date": "12-17"
+  },
+  {
+   "title": "마스코트 R. 어색한 SD 재발주 13장 (b04 b10 b11 c03 c04 c06 c08 g05 a11 d11 k03 i06 g01 교체, b10은 웃는판 b10 + 당황판 b10p 2종)",
+   "date": "12-18"
+  },
+  {
+   "title": "마스코트 P. 안내 SD 2장 (p01 피버 준비, p02 살 수 있는 앱)",
+   "date": "12-18"
+  },
+  {
+   "title": "앱 아이콘 icon01 (빨간 햇살 배경 + 적응형 아이콘)",
+   "date": "12-18"
   }
  ],
  "sheetRules": "ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, outline weight and lighting for all items. Transparent background; if transparency is impossible, fill everything outside the items with flat solid #FF00FF magenta. No grid lines, no cell borders, no labels, no numbers, no text anywhere.",

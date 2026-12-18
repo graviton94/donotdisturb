@@ -11,10 +11,11 @@ import java.math.BigInteger
  *             lowest first; else event, spam, bottom row (the documented auto-clean order)
  *   random  = mean over all rows
  *   worst   = the worst row
- * Usage: economy-sim play-choice OUT.csv SEEDS SWIPES [save.json]
+ * Usage: [PLAY_CHOICE_ROWS=n] economy-sim play-choice OUT.csv SEEDS SWIPES [save.json]   (n = baseRows test, default rules 7)
  */
 fun playChoiceStudy(out: File, seeds: Int, swipes: Int, savePath: String?) {
-    val engine = Engine()
+    val rows = System.getenv("PLAY_CHOICE_ROWS")?.toInt()
+    val engine = if (rows == null) Engine() else Engine(RuleSet(baseRows = rows, maxRows = maxOf(12, rows + 5)))
     fun d(b: BigInteger) = b.toDouble()
     fun visible(s: GameState): Long? {
         val r = s.rows

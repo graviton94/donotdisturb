@@ -4685,7 +4685,7 @@ shadeEl.addEventListener('pointerup', shadeUp); shadeEl.addEventListener('pointe
 
 let sheetFromShade = false;   // X goes back where the sheet came from: the shade, or straight to the board (dock, next-action, tiles)
 // first use of a dock button: Miru says what the sheet is for, once per install (small card over the bottom edge)
-const DOCK_HINT = { shop: 'g09', up: 'g04', deck: 'g07', inbox: 'd01', menu: 'j08' };
+const DOCK_HINT = { shop: 'p02', up: 'g04', deck: 'g07', inbox: 'd01', menu: 'j08' };
 let dockHintOn = null;   // { kind, pg }: the first-opening line of a dock sheet belongs to that sheet only
 function endDockHint(kind) {   // the sheet closed or another one came up: the line goes with it, not onto the next screen
   if (dockHintOn && dockHintOn.kind !== kind && miruPg && miruPg === dockHintOn.pg) miruRest();
@@ -7870,7 +7870,7 @@ function feverTick() {
   if (rdy && !fvReadyWas) fvReadyPend = performance.now();
   fvReadyWas = rdy;
   if (fvReadyPend && (!rdy || performance.now() - fvReadyPend > 10000)) fvReadyPend = 0;
-  if (fvReadyPend && miruSay('b04', '', { line: $t('hv_fv_ready'), gap: 1500 })) fvReadyPend = 0;
+  if (fvReadyPend && miruSay('p01', '', { line: $t('hv_fv_ready'), gap: 1500 })) fvReadyPend = 0;
   if (live) { if (!fvLocalOn) fvLastSec = -1; } fvLocalOn = live;
   BGM.fever(live);
 }
@@ -7885,7 +7885,7 @@ function feverOver() {
 function feverBanner(fv) {
   const b = $('fever-banner'); b.innerHTML = `<b>FEVER!</b><small>${$t('fever_banner', Math.round((fv.durationMs || 10000) / 1000))}</small>`;
   b.classList.remove('go', 'end'); void b.offsetWidth; b.classList.add('go');
-  setTimeout(() => miruSay('b04', 'fever', { force: true }), 500);
+  setTimeout(() => miruSay('p01', 'fever', { force: true }), 500);
 }
 function feverFx() {   // pa-jijik at the charge icon, a pulse BANG, then hack mode switches on
   const tx = tileX(0), ty = TILEY; popDim = Math.max(popDim, .45);
@@ -7901,7 +7901,7 @@ function rowSay(d) {   // a tap on a row: Miru says what it is from the corner; 
 function feverSay() {   // the fever has no card: a tap on the bolt or the gauge gets one line from Miru in the corner
   const fv = S?.fever; if (!fv) return openQuickHelp('overload');
   const left = feverLeft();
-  miruOr('b04', left > 0 ? $t('fv_say_live', Math.ceil(left / 1000)) : fv.ready ? $t('hv_fv_ready') : $t('fv_say_charge', fv.gauge, Math.round(fv.durationMs / 1000), (fv.multPermille / 1000).toLocaleString(I18N.lang)));
+  miruOr('p01', left > 0 ? $t('fv_say_live', Math.ceil(left / 1000)) : fv.ready ? $t('hv_fv_ready') : $t('fv_say_charge', fv.gauge, Math.round(fv.durationMs / 1000), (fv.multPermille / 1000).toLocaleString(I18N.lang)));
 }
 async function startFever() {
   const fv = S?.fever;
@@ -8793,7 +8793,7 @@ function dareSkip() {
 const ALBUM = [
   { k: 'burst', art: 'mascot/b06', t: () => $t('album_c_burst'), v: v => $t('dare_chain', v), h: () => $t('album_h_burst') },
   { k: 'best', art: 'mascot/b09', t: () => $t('album_c_best'), v: v => $t('dare_chain', v), h: () => $t('album_h_best') },
-  { k: 'fever', art: 'mascot/b04', t: () => $t('album_c_fever'), h: () => $t('album_h_fever') },
+  { k: 'fever', art: 'mascot/p01', t: () => $t('album_c_fever'), h: () => $t('album_h_fever') },
   { k: 'dare', art: 'mascot/n02', t: () => $t('album_c_dare'), h: () => $t('album_h_dare') },
   { k: 'reset', art: 'mascot/g05', t: () => $t('album_c_reset'), h: () => $t('album_h_reset') },
   { k: 'sync', art: 'mascot/g06', t: () => $t('album_c_sync'), h: () => $t('album_h_sync') },
@@ -8940,7 +8940,7 @@ function miruRest() {
 function miruOffer(force) {   // say the next best action with a one-tap button
   if (!miruNext || guideCovered()) return false;
   const k = miruNext.kind, line = ['claim', 'up', 'buy', 'fever', 'reset', 'sheet'].includes(k) ? 'cta_' + k : 'cta';
-  const ok = miruSay(k === 'claim' ? 'i07' : k === 'fever' ? 'b04' : k === 'reset' ? 'a09' : k === 'buy' ? 'd11' : 'a07', line, { force, gap: 3500, ms: 7000, act: { html: $('next-cta').innerHTML } });
+  const ok = miruSay(k === 'claim' ? 'i07' : k === 'fever' ? 'p01' : k === 'reset' ? 'a09' : k === 'buy' ? 'p02' : 'a07', line, { force, gap: 3500, ms: 7000, act: { html: $('next-cta').innerHTML } });
   if (ok) { miruShownKey = miruOfferedKey; miruOfferUp = true; }
   else if (miruState !== 'on') miruRest();
   return ok;

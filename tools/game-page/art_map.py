@@ -14,7 +14,7 @@ KO = json.loads((ROOT / "tools/game-page/i18n/ko.json").read_text(encoding="utf-
 TIPS = json.loads((ROOT / "docs/design/copy/loading-tips.json").read_text(encoding="utf-8"))
 UI = ROOT / "tools/game-page/ui"
 OUT = ROOT / "docs/design/mascot/ART-MAP.md"
-ART = r"[a-i]\d\d"
+ART = r"[a-p]\d\d"
 SIDES = {"l": "좌", "r": "우", "c": "중"}
 
 
