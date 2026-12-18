@@ -101,6 +101,7 @@ async function run() {
         shade: !!get('#shade.open'),
         modal: ['ret', 'bestpop', 'cf', 'chres', 'appd', 'hud-detail', 'acquisition'].find(k => get('#'+k+'.on')) || '',
         stage: document.getElementById('stage').getBoundingClientRect().toJSON(),
+        rowGeo: window.__rowGeo ? window.__rowGeo() : null,
       };
     });
     async function button(selector, verifyHit = true) {
@@ -482,8 +483,9 @@ async function run() {
         await pause(600);
         if (!(await screen()).shade) log({ action: 'pull', opened: false, dialogue: ui.dialogue });
       } else if (now.energy > 0) {
-        const y0 = (176 + Math.round((Math.max(740, 390 * ui.stage.height / ui.stage.width) - 740) * .35) + [3,2,4,1,5,0,6][turn++ % 7] * 72 + 30)
-          / Math.max(740, 390 * ui.stage.height / ui.stage.width);
+        const g = ui.rowGeo || { row0: 176 + Math.round((Math.max(740, 390 * ui.stage.height / ui.stage.width) - 740) * .35), pitch: 72, ch: 60,
+          h: Math.max(740, 390 * ui.stage.height / ui.stage.width) };
+        const y0 = (g.row0 + [3,2,4,1,5,0,6][turn++ % 7] * g.pitch + g.ch / 2) / g.h;
         dragBoard(ui.stage, .75, y0, .15, y0);
       }
       await pause(1650);

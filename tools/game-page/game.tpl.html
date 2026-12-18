@@ -8505,6 +8505,7 @@ const CR = { shown: new Set(), gone: new Set(), lastShown: null };
 let cueDrawn = null;
 // QA: the rows lit this frame, and where a row sits on screen (to swipe it with a real pointer)
 window.__cue = () => ({ rows: cueDrawn, move: retMove && retMove.kind });
+window.__rowGeo = () => ({ row0: ROW0, pitch: ROWH, ch: CH, h: H });   // device tests: rows shrink past 7 (fitRows), so never assume 72
 window.__rowAt = id => { const r = byId(id); if (!r) return null; const cb = cv.getBoundingClientRect(), k = cb.width / W; return { x: cb.left + 195 * k, y: cb.top + (r.y.x + CH / 2) * k, w: CW * k }; };
 function chainCueRows() {
   const c = S?.chainReading;
