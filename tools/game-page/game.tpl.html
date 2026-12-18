@@ -2074,13 +2074,22 @@ const CARD_PATH = {};
 // one line that never runs under the badge on the right: trim with an ellipsis
 const fitText = (c, t, w) => { if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
 const nameOf = d => d.kind === 'App' ? d.name : d.kind === 'Event' && CARD_T[d.event] ? CARD_T[d.event][0] : d.kind === 'Alert' && ALERT_T[d.alert] ? ALERT_T[d.alert] : d.kind === 'Wild' ? $t('wild_notification') : d.kind === 'Spam' ? $t('spam_text') : d.kind === 'Call' ? $t('spam_call') : d.label || $t('notifications');
-const ROW0 = 176 + Math.round(EX * .35), ROWH = 72, CH = 60, CX0 = 14, CW = 362;
+const ROW0 = 176 + Math.round(EX * .35), CX0 = 14, CW = 362;
+// row pitch follows the row count (12-18): 7 rows keep the 72/60 cards; more rows (deck, Board assist, backup; up to 12)
+// shrink the cards so the whole board stays above the dock instead of running under it. RK scales what drawCard draws.
+let ROWH = 72, CH = 60, RK = 1;
+function fitRows(n) {
+  const dk = $('dock'), cr = cv.getBoundingClientRect();
+  const bot = dk && !dk.hidden && cr.height ? (dk.getBoundingClientRect().top - cr.top) * H / cr.height - 10 : H - 96 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb')) || 0);   // dock not shown yet: keep its room anyway
+  const pitch = Math.min(72, Math.max(44, (bot - ROW0 + 12) / Math.max(1, n)));
+  ROWH = pitch; CH = Math.round(pitch - 12 * Math.min(1, pitch / 72) ); RK = CH / 60;
+}
 const rowY = i => ROW0 + i * ROWH;
 const board = [];  // what is on screen: engine rows + springs
 const mkRow = (d, y) => ({ id: d.id, d, y: spring(y), sc: spring(1), q: spring(0), vy: 0, a: 1, charge: 0, dx: 0, fly: 0, wob: 0 });
 const byId = id => board.find(r => r.id === id);
 let boardCap = 0;
-const layout = () => { boardCap = Math.max(board.length, S && S.rows ? S.rows.length : 0); const off = Math.max(0, boardCap - board.length); board.forEach((r, i) => { r.y.t = rowY(i + off); }); };
+const layout = () => { boardCap = Math.max(board.length, S && S.rows ? S.rows.length : 0); fitRows(boardCap); const off = Math.max(0, boardCap - board.length); board.forEach((r, i) => { r.y.t = rowY(i + off); }); };
 // P sits in its own capsule in the top row, centred in the gap between the level chip and the data (or battery) chip (12-18)
 const HUDP = { x: 195, y: 49, t: 0 };
 function hudPLayout() {
@@ -2565,8 +2574,8 @@ function paintBg(t, loadout = LOADOUT, back = bctx, glass = tctx, heatLevel = he
 }
 function drawCard(c, r, y, skin = LOADOUT.card, texture = bgT) {
   const d = r.d, ink = day ? '#16181D' : '#F6F1EA', sub = day ? '#4B5160' : '#C9BFB3', col = colOf(d);
-  const danger = d.kind === 'Spam' || d.kind === 'Call', ev = d.kind === 'Event';
-  c.save(); rrc(c, CX0, y, CW, CH, 18); c.clip();
+  const danger = d.kind === 'Spam' || d.kind === 'Call', ev = d.kind === 'Event', k = RK, is = Math.round(38 * k), iy = y + (CH - is) / 2, tx = 26 + is + 12;
+  c.save(); rrc(c, CX0, y, CW, CH, 18 * RK); c.clip();
   c.drawImage(texture, 0, 0, W, H);
   c.fillStyle = danger ? 'rgba(255,59,48,.16)' : ev ? 'rgba(239,160,63,.18)' : skin === 'paper_card' ? (day ? 'rgba(255,246,226,.86)' : 'rgba(255,236,200,.16)') : skin === 'glass_card' ? (day ? 'rgba(255,255,255,.28)' : 'rgba(180,220,255,.06)') : day ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.08)'; c.fillRect(CX0, y, CW, CH);
   if (skin === 'glass_card' && !danger && !ev && !reduce) { const sx = ((performance.now() / 1000 * 140 + y * .9) % 900) - 250, sg = c.createLinearGradient(sx, y, sx + 90, y + CH); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, day ? 'rgba(255,255,255,.75)' : 'rgba(200,235,255,.22)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = sg; c.fillRect(CX0, y, CW, CH); }
@@ -2575,37 +2584,37 @@ function drawCard(c, r, y, skin = LOADOUT.card, texture = bgT) {
   c.restore();
   c.lineWidth = danger || ev ? 1.5 : 1; c.strokeStyle = danger ? 'rgba(255,90,80,.7)' : ev ? 'rgba(255,200,110,.75)' : skin === 'glass_card' ? 'rgba(170,225,255,.9)' : skin === 'paper_card' ? (day ? 'rgba(200,160,90,.6)' : 'rgba(255,220,160,.35)') : day ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.2)'; rrc(c, CX0 + .5, y + .5, CW - 1, CH - 1, 18); c.stroke();
   // icon: the app's own icon, else a badge for the system rows
-  if (d.kind === 'App' && icon(d.app).complete && icon(d.app).naturalWidth) c.drawImage(icon(d.app), 26, y + 11, 38, 38);
-  else if (d.kind === 'Event' && cardImg(d.event)) c.drawImage(cardImg(d.event), 24, y + 9, 42, 42);
+  if (d.kind === 'App' && icon(d.app).complete && icon(d.app).naturalWidth) c.drawImage(icon(d.app), 26, iy, is, is);
+  else if (d.kind === 'Event' && cardImg(d.event)) c.drawImage(cardImg(d.event), 24, iy - 2 * k, is + 4 * k, is + 4 * k);
   else {
-    c.fillStyle = col; rrc(c, 26, y + 11, 38, 38, 10); c.fill();
-    if (d.kind === 'Call' && HANDSET.complete) c.drawImage(HANDSET, 31, y + 16, 28, 28);
+    c.fillStyle = col; rrc(c, 26, iy, is, is, 10 * k); c.fill();
+    if (d.kind === 'Call' && HANDSET.complete) c.drawImage(HANDSET, 26 + 5 * k, iy + 5 * k, 28 * k, 28 * k);
     else if (d.kind === 'Event' && CARD_ICON[d.event]) {  // each card its own line icon (the deck sheet's)
-      c.save(); c.translate(31, y + 16); c.scale(28 / 24, 28 / 24); c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineCap = c.lineJoin = 'round';
+      c.save(); c.translate(26 + 5 * k, iy + 5 * k); c.scale(28 * k / 24, 28 * k / 24); c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineCap = c.lineJoin = 'round';
       c.stroke(CARD_PATH[d.event] || (CARD_PATH[d.event] = new Path2D(CARD_ICON[d.event]))); c.restore();
     }
-    else if (d.kind === 'Wild' || d.kind === 'Event') { c.save(); c.translate(31, y + 16); c.scale(28 / 24, 28 / 24); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = 2;
+    else if (d.kind === 'Wild' || d.kind === 'Event') { c.save(); c.translate(26 + 5 * k, iy + 5 * k); c.scale(28 * k / 24, 28 * k / 24); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = 2;
       if (d.kind === 'Wild') c.fill(GLYPH.star); else c.stroke(GLYPH.gift); c.restore(); }
-    else { c.fillStyle = '#fff'; c.font = `22px ${FD}`; c.textAlign = 'center'; c.fillText(d.kind === 'App' ? (d.name || '?')[0] : '!', 45, y + 38); }
+    else { c.fillStyle = '#fff'; c.font = `${Math.round(22 * k)}px ${FD}`; c.textAlign = 'center'; c.fillText(d.kind === 'App' ? (d.name || '?')[0] : '!', 26 + is / 2, iy + is * .71); }
   }
-  c.fillStyle = ink; c.textAlign = 'left'; c.font = `700 14px ${FB}`; c.fillText(nameOf(d), 76, y + 26);
+  c.fillStyle = ink; c.textAlign = 'left'; c.font = `700 ${Math.max(12, 14 * k)}px ${FB}`; c.fillText(nameOf(d), tx, y + 26 * k);
 
-  c.fillStyle = sub; c.font = `400 12px ${FB}`; c.fillText(fitText(c, msgOf(d), 268), 76, y + 45);
+  c.fillStyle = sub; c.font = `400 ${Math.max(10.5, 12 * k)}px ${FB}`; c.fillText(fitText(c, msgOf(d), 344 - tx), tx, y + 45 * k);
   if ((d.kind === 'Spam' || d.kind === 'Alert' || d.kind === 'Event') && !d.merges) {   // what it does, on the card itself: spam stops a chain, an alert never merges, a card fires when swiped
     const t = $t(d.kind === 'Spam' ? 'spam_breaks_chain' : d.kind === 'Alert' ? 'alert_no_merge' : 'event_swipe_fires'); c.font = `800 11px ${FB}`; const tw = c.measureText(t).width + 16, px = CX0 + CW - 12 - tw;
-    c.fillStyle = d.kind === 'Spam' ? '#FF3B30' : d.kind === 'Event' ? '#E8890C' : '#8E8E93'; rrc(c, px, y + 12, tw, 20, 10); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(t, px + tw / 2, y + 26); c.textAlign = 'left';
+    c.fillStyle = d.kind === 'Spam' ? '#FF3B30' : d.kind === 'Event' ? '#E8890C' : '#8E8E93'; rrc(c, px, y + 12 * k, tw, Math.max(16, 20 * k), Math.max(8, 10 * k)); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(t, px + tw / 2, y + 12 * k + Math.max(16, 20 * k) * .7); c.textAlign = 'left';
   }
   if (d.merges) {
     // count toward the burst: filled pips + "2/4"
     const n = d.threshold || 4;
     if (n <= 2) {  // burst on any pair (threshold 2): "one more" would sit on every row, so show the stack size instead
-      for (let k = 0; k < Math.min(d.count, 4); k++) { c.fillStyle = col; c.beginPath(); c.arc(CX0 + CW - 18 - k * 9, y + 24, 3.5, 0, 6.28); c.fill(); }
-      c.fillStyle = sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillStyle = d.count >= 3 ? (day ? '#B25F00' : '#FFD66B') : sub; c.fillText('×' + d.count, CX0 + CW - 14, y + 46);
+      for (let j = 0; j < Math.min(d.count, 4); j++) { c.fillStyle = col; c.beginPath(); c.arc(CX0 + CW - 18 - j * 9, y + 24 * k, 3.5, 0, 6.28); c.fill(); }
+      c.fillStyle = sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillStyle = d.count >= 3 ? (day ? '#B25F00' : '#FFD66B') : sub; c.fillText('×' + d.count, CX0 + CW - 14, y + 46 * k);
     } else
-    for (let k = 0; k < n; k++) { c.fillStyle = k < d.count ? col : (day ? 'rgba(30,42,80,.15)' : 'rgba(255,255,255,.15)'); c.beginPath(); c.arc(CX0 + CW - 18 - (n - 1 - k) * 13, y + 24, 4.5, 0, 6.28); c.fill(); }
-    if (n > 2) { c.fillStyle = d.count >= n - 1 ? (day ? '#B25F00' : '#FFD66B') : sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillText(d.count >= n - 1 ? $t('one_more') : `${d.count}/${n}`, CX0 + CW - 14, y + 46); }
+    for (let j = 0; j < n; j++) { c.fillStyle = j < d.count ? col : (day ? 'rgba(30,42,80,.15)' : 'rgba(255,255,255,.15)'); c.beginPath(); c.arc(CX0 + CW - 18 - (n - 1 - j) * 13, y + 24 * k, 4.5, 0, 6.28); c.fill(); }
+    if (n > 2) { c.fillStyle = d.count >= n - 1 ? (day ? '#B25F00' : '#FFD66B') : sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillText(d.count >= n - 1 ? $t('one_more') : `${d.count}/${n}`, CX0 + CW - 14, y + 46 * k); }
   } else if (d.kind !== 'Spam' && d.kind !== 'Alert' && d.kind !== 'Event') {   // spam and alerts carry their tag instead
-    c.fillStyle = danger ? (day ? '#D81E2A' : '#FF8A80') : ev ? (day ? '#B25F00' : '#FFD66B') : sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillText(danger ? $t('doesn_t_merge') : ev ? $t('reward') : $t('handled'), CX0 + CW - 14, y + 34);
+    c.fillStyle = danger ? (day ? '#D81E2A' : '#FF8A80') : ev ? (day ? '#B25F00' : '#FFD66B') : sub; c.font = `700 11px ${FB}`; c.textAlign = 'right'; c.fillText(danger ? $t('doesn_t_merge') : ev ? $t('reward') : $t('handled'), CX0 + CW - 14, y + 34 * k);
   }
 }
 const GLYPH = { star: new Path2D('M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z'), gift: new Path2D('M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z') };
@@ -3674,7 +3683,7 @@ function drawRows(rows, skin = LOADOUT.card, texture = bgT, card = drawCard) {
     const qx = r.q.x, st = r.fly ? 1.1 : 1 + qx * .45, sv = r.fly ? .92 : 1 - qx;
     ctx.save(); ctx.globalAlpha = r.a * (r.fade ? .5 : 1); ctx.translate(195 + r.dx, y + CH); ctx.scale(r.sc.x * st, r.sc.x * sv); ctx.rotate(r.dx * .0006); ctx.translate(-195, -(y + CH));
     card(ctx, r, y, skin, texture);
-    if (r.charge > 0) { ctx.fillStyle = `rgba(255,255,255,${r.charge * .85})`; rr(CX0, y, CW, CH, 18); ctx.fill(); }
+    if (r.charge > 0) { ctx.fillStyle = `rgba(255,255,255,${r.charge * .85})`; rr(CX0, y, CW, CH, 18 * RK); ctx.fill(); }
     ctx.restore();
   });
 }
