@@ -1104,6 +1104,7 @@
  "miru_purchase_paid": "Your purchase just arrived.|You can use it right now.",
  "miru_spam_ring": "Oh, a call!|Who could it be?|Ring ring, someone's calling.",
  "miru_spam_block": "Blocked that shady call!|The ringing stopped.|Spam, just as I thought!",
+ "miru_spam_pile": "Eek, the spam is piling up!|More and more spam, swipe it away!|Wait, all of this is spam?",
  "miru_idle": "Where should we swipe next?|The alerts are waiting.|I'll watch from here.",
  "miru_tutorial_swipe": "Swipe this row sideways?",
  "miru_tutorial_chain": "Line up matching apps to pop.",

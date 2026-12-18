@@ -7840,11 +7840,15 @@ function watchIndicators(st) {
   lastGauge = st.gauge;
   if (st.rows.some(r => r.count > 1)) learn('stack', $t('look_stack'));
   if (st.rows.some(r => r.kind === 'Spam')) learn('spam', $t('look_spam'));
+  const spamN = st.rows.filter(r => r.kind === 'Spam' || r.kind === 'Call').length;   // spam piling up: flustered Miru (b10p), once per pile, at most every 90 s
+  if (spamN >= 3 && !spamPileWas && performance.now() - spamPileAt > 90000 && miruSay('b10p', 'spam_pile', { gap: 3000 })) spamPileAt = performance.now();
+  spamPileWas = spamN >= 3;
   if (st.rows.some(r => r.kind === 'Wild')) learn('wild', $t('learn_wild'));
   if (st.rows.some(r => r.kind === 'Alert')) learn('alert', $t('learn_alert'));
   if (st.rows.some(r => r.kind === 'Event')) learn('event', $t('learn_event'));
 }
 // fever (v2): the gauge fills from chains; at 100 the player starts it. While on, swipes cost no energy and pay more.
+let spamPileWas = false, spamPileAt = -1e9;
 let feverEnd = 0, feverWasOn = false, fvReadyWas = false, fvReadyPend = 0;
 const feverLeft = () => Math.max(0, feverEnd - performance.now());
 function noteFever(st) {
