@@ -20,13 +20,13 @@
 |  | 플레이 중 | `updateNoticeCover()` |  |
 | f12 | 대화 장면(예비) | `world_home` |  |
 |  | 대화 장면(예비) | `tutorial_buy` | 상점에서 첫 앱을 데려와 봐요. |
-|  | 대화 장면(예비) | `unlock_deck` | 판에 나올 앱을 덱에서 골라요. |
+|  | 대화 장면(예비) | `unlock_deck` | 덱에서 판에 나올 앱을 골라요! |
 |  | 대화 장면(예비) | `unlock_power_bank` | 보조배터리가 있으니 든든해요. |
 |  | 대화 장면 | `unlock_event_cards` | 이벤트 카드로 판을 바꿔 봐요. |
 |  | 대화 장면(예비) | `unlock_book` | 도감에 새 앱이 기록됐어요. |
 |  | 대화 장면(예비) | `unlock_cloud` | 이제 클라우드 동기화돼요! |
 |  | 대화 장면(예비) | `unlock_data_shop` | 모은 데이터는 여기서 써 봐요. |
-|  | 대화 장면(예비) | `unlock_pass` | 켜진 패스 혜택을 확인해 봐요. |
+|  | 대화 장면(예비) | `unlock_pass` | 패스 혜택이 켜졌어요! |
 |  | 온보딩 (중) | `world` | 이 폰 속 알림은 제가 맡고 있어요. |
 |  | 온보딩 (좌) | `pop` | 같은 앱끼리 닿으면 펑 터져요. |
 |  | 플레이 중 | `updateNoticeCover()` |  |
@@ -41,12 +41,12 @@
 |  | 대화 장면(예비) | `unlock_inbox` | 받을 선물이 모음함에 모였어요. |
 |  | 대화 장면(예비) | `unlock_backup_shop` | 백업 파일은 백업 상점에서! |
 |  | 대화 장면(예비) | `unlock_cloud_shop` | GB는 클라우드 상점에서 써요. |
-|  | 대화 장면(예비) | `unlock_ads` | 광고 보상도 여기서 확인해요. |
+|  | 대화 장면(예비) | `unlock_ads` | 광고 보면 선물도 받아요! |
 | f15 | 대화 장면(예비) | `tutorial_swipe` | 이 줄을 옆으로 밀어 볼까요? |
 |  | 온보딩 (중) | `swipe` | 반짝이는 줄을 밀어 봐요! |
 |  | 플레이 중 | `updateNoticeCover()` |  |
 | f16 | 대화 장면(예비) | `unlock_daily_challenge` | 도전 판은 또 다른 재미예요! |
-|  | 대화 장면(예비) | `unlock_spam_filter` | 스팸 필터로 스팸을 줄여요. |
+|  | 대화 장면(예비) | `unlock_spam_filter` | 스팸아, 이제 저리 가요! |
 | f21 | 대화 장면 | `unlock_fever` | 기다리던 피버가 준비됐어요! |
 |  | 대화 장면 | `milestone_25` | 여기까지 오다니, 대단해요! |
 |  | 대화 장면 | `milestone_50` | 우리, 정말 잘하고 있어요! |
@@ -54,7 +54,7 @@
 |  | 온보딩 (중) | `notice_yes` | 좋아요, 다 차면 알려 줄게요! |
 |  | 플레이 중 | `updateNoticeCover()` |  |
 | f22 | 대화 장면(예비) | `unlock_synergy` | 비슷한 앱끼리 두면 더 세져요! |
-|  | 대화 장면(예비) | `unlock_leaderboard` | 기록은 순위표에서 봐요. |
+|  | 대화 장면(예비) | `unlock_leaderboard` | 순위표에 우리 기록도 올라가요! |
 |  | 대화 장면(예비) | `unlock_premium` | 앱에 반짝이는 별을 달아 봐요. |
 |  | 대화 장면 | `first_sync` | 우와, 구름까지 올라갔어요! |
 |  | 온보딩 (중) | `pop_reaction` | 줄줄이 터지면 더 많이 받아요. |
@@ -66,7 +66,7 @@
 |  | 대화 장면(예비) | `purchase_thanks` | 정말 고마워요! |
 | f24 | 대화 장면(예비) | `tutorial_upgrade` | 가진 앱을 강화해 봐요. |
 |  | 대화 장면(예비) | `unlock_upgrade` | 포인트로 앱을 키울 수 있어요! |
-|  | 대화 장면(예비) | `unlock_growth` | 새 성장 목표가 생겼어요. |
+|  | 대화 장면(예비) | `unlock_growth` | 새 목표예요, 같이 해 봐요! |
 |  | 온보딩 (중) | `first_level` | 레벨 올랐어요! 잘하고 있어요! |
 |  | 플레이 중 | `updateNoticeCover()` |  |
 | f25 | 대화 장면(예비) | `unlock_game_apps` | 게임 앱들도 놀러 왔어요! |
@@ -96,11 +96,11 @@
 | f43 | 대화 장면(예비) | `unlock_dnd` | 방해 금지 카드로 잠깐 쉬어요. |
 |  | 대화 장면 | `event_start` | 한정 이벤트가 열렸어요! |
 | f44 | 대화 장면(예비) | `world_team` |  |
-|  | 대화 장면(예비) | `unlock_interrupt_block` | 방해 차단을 강화할 수 있어요. |
+|  | 대화 장면(예비) | `unlock_interrupt_block` | 방해 알림도 막을 수 있어요! |
 |  | 대화 장면 | `first_reset` | 백업 파일을 잘 챙겼어요! |
 | f45 | 대화 장면(예비) | `tutorial_offline` | 쉬는 동안에도 포인트가 모여요. |
 | f51 | 대화 장면 | `season_start` | 새 꾸미기 시즌이 열렸어요. |
-| f52 | 대화 장면(예비) | `unlock_reset` | 공장 초기화를 할 수 있어요. |
+| f52 | 대화 장면(예비) | `unlock_reset` | 공장 초기화 문이 열렸어요! |
 |  | 대화 장면 | `reset_intro` | 이게 바로 공장 초기화예요. |
 
 ## SD 스티커
@@ -120,7 +120,7 @@
 |  | 플레이 중 | `rowSay()` |  |
 | a05 | 온보딩 스티커 | `swipe` | 반짝이는 줄을 밀어 봐요! |
 |  | 로딩 화면 | `swipe` | 알림 줄을 옆으로 밀어 정리해요. |
-| a07 | 기능 열림 한마디 | `unlock_growth` | 새 성장 목표가 생겼어요. |
+| a07 | 기능 열림 한마디 | `unlock_growth` | 새 목표예요, 같이 해 봐요! |
 |  | 플레이 중 | `fever, buy` | 피버 타임 시작이에요! |
 | a08 | 기능 열림 한마디 | `unlock_missions` | 벌써 오늘 미션 하나 해냈어요! |
 |  | 플레이 중 | `renderQuickHelp()` |  |
@@ -161,7 +161,7 @@
 |  | 로딩 화면 | `charge` | 밀기를 쉬는 동안 배터리가 다시 차요. |
 |  | 플레이 중 | `updateNoticeCover()` |  |
 |  | 플레이 중 | `mem_empty_tap` | 지금은 배터리 충전 중이에요. |
-| c06 | 기능 열림 한마디 | `unlock_spam_filter` | 스팸 필터로 스팸을 줄여요. |
+| c06 | 기능 열림 한마디 | `unlock_spam_filter` | 스팸아, 이제 저리 가요! |
 |  | 로딩 화면 | `spam` | 스팸 알림이 끼면 이어지던 연쇄가 끊겨요. |
 |  | 플레이 중 | `spam_block` | 수상한 전화, 잘 막았어요! |
 |  | 플레이 중 | `coverNotice()` |  |
@@ -170,7 +170,7 @@
 | c08 | 플레이 중 | `crash` | 멈췄던 앱이 다시 켜졌어요! |
 | c10 | 플레이 중 | `endPointer()` |  |
 |  | 플레이 중 | `fever_end` | 후, 피버가 끝났어요! |
-| c11 | 기능 열림 한마디 | `unlock_interrupt_block` | 방해 차단을 강화할 수 있어요. |
+| c11 | 기능 열림 한마디 | `unlock_interrupt_block` | 방해 알림도 막을 수 있어요! |
 |  | 플레이 중 | `tapTile()` |  |
 |  | 플레이 중 | `tapTile()` |  |
 |  | 플레이 중 | `tapTile()` |  |
@@ -186,14 +186,14 @@
 |  | 플레이 중 | `offerResumeGoal()` |  |
 |  | 플레이 중 | `cancelNextPointer()` |  |
 | d12 | 기능 열림 한마디 | `purchase_thanks` | 정말 고마워요! |
-| g01 | 플레이 중 | `deck_card_empty` | 이벤트 카드 칸이 비어 있어요. |
+| g01 | 플레이 중 | `deck_card_empty` | 빈 카드 칸, 채워 볼까요? |
 | g02 | — | `안 씀` |  |
 | g04 | 도크 버튼 안내 | `up` |  |
 |  | 플레이 중 | `cancelNextPointer()` |  |
-| g05 | 기능 열림 한마디 | `unlock_reset` | 공장 초기화를 할 수 있어요. |
+| g05 | 기능 열림 한마디 | `unlock_reset` | 공장 초기화 문이 열렸어요! |
 |  | 로딩 화면 | `factory_reset` | 공장 초기화로 받은 백업 파일은 다음 판에 써요. |
 | g06 | 기능 열림 한마디 | `unlock_cloud` | 이제 클라우드 동기화돼요! |
-| g07 | 기능 열림 한마디 | `unlock_deck` | 판에 나올 앱을 덱에서 골라요. |
+| g07 | 기능 열림 한마디 | `unlock_deck` | 덱에서 판에 나올 앱을 골라요! |
 |  | 도크 버튼 안내 | `deck` | 덱 |
 |  | 로딩 화면 | `event_cards` | 덱에 끼운 이벤트 카드가 판에 나타나요. |
 |  | 플레이 중 | `coverNotice()` |  |

@@ -1237,6 +1237,7 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or r
 #miru .ab{position:relative;width:140px;height:140px;object-fit:contain;object-position:bottom;margin:0 10px;filter:drop-shadow(0 4px 8px #0004);transition:width .2s,height .2s}
 #miru.peek .ab{pointer-events:auto;cursor:pointer;width:140px;height:140px;margin:0}
 #miru .ax{margin-top:-28px;width:min(250px,66vw);min-height:66px;box-sizing:border-box;padding:14px 16px 12px;color:#2A1E14;transition:opacity .15s}
+#miru .ax span{white-space:pre-line}   /* bubbleLines puts the line break between sentences (12-18) */
 #miru.peek .ax{opacity:0}
 #miru.poke .ab{pointer-events:auto;cursor:pointer}
 #miru .ax.tap{pointer-events:auto;cursor:pointer}
@@ -8878,11 +8879,24 @@ function showMiruAction() {
   button.hidden = false;
   fitLines(button);
 }
+// two sentences on a page: break the line between them when each fits on its own line ("도전!" / "이번 배터리로 ..."),
+// so a line never ends in the middle of a phrase ("쉴 / 수 있어요") and does not jump while the text types in (12-18)
+function bubbleLines(t) {
+  const ss = (t.match(/(?:[^.!?…~]|[.!?…~](?=\S))+(?:[.!?…~]+(?=\s|$))?\s*/g) || []).map(x => x.trim()).filter(Boolean);
+  if (ss.length < 2) return t;
+  const box = $('miru').querySelector('.ax'), sp = box.querySelector('span'), cs = getComputedStyle(box);
+  const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (!(w > 0)) return t;
+  const c = bubbleLines.c || (bubbleLines.c = document.createElement('canvas').getContext('2d')); c.font = getComputedStyle(sp).font;
+  const lines = []; let cur = '';
+  for (const x of ss) { const n = cur ? cur + ' ' + x : x; if (c.measureText(n).width <= w) cur = n; else { if (cur) lines.push(cur); cur = x; } }
+  lines.push(cur);
+  return lines.length > 2 || lines.some(l => c.measureText(l).width > w) ? t : lines.join('\n');
+}
 function miruType(i) {
   const pg = miruPg; if (!pg) return;
-  pg.i = i; const box = $('miru').querySelector('.ax'), sp = box.querySelector('span'), steps = typeSteps(pg.pages[i]), last = i === pg.pages.length - 1;
+  pg.i = i; const box = $('miru').querySelector('.ax'), sp = box.querySelector('span'), text = bubbleLines(pg.pages[i]), steps = typeSteps(text), last = i === pg.pages.length - 1;
   box.classList.remove('more'); $('miru-act').hidden = true; clearTimeout(miruT); clearInterval(miruTyping);
-  const done = () => { clearInterval(miruTyping); miruTyping = 0; sp.textContent = pg.pages[i];
+  const done = () => { clearInterval(miruTyping); miruTyping = 0; sp.textContent = text;
     box.classList.toggle('more', !last || pg.pages.length > 1 && !pg.act);
     if (last && pg.act) showMiruAction();
     if (last) miruT = setTimeout(miruRest, pg.ms + pg.pages[i].length * 40); };

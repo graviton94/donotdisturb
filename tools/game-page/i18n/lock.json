@@ -4201,12 +4201,12 @@
 "88615d7b79"
 ],
 "ui:miru_cta_sheet": [
-"d2ab22e531",
-"c0eac8d9a2"
+"9c881f5df4",
+"59e43b2725"
 ],
 "ui:miru_cta_up": [
-"0c6d9ad0b6",
-"bf3c37980a"
+"5f3d7dc30f",
+"7915526df0"
 ],
 "ui:miru_dare_fail": [
 "27d010fe12",
@@ -4217,11 +4217,11 @@
 "7a31933302"
 ],
 "ui:miru_dare_offer_clean": [
-"c2a626f9d2",
+"f46991fca2",
 "b02c94e09a"
 ],
 "ui:miru_dare_offer_same": [
-"61d230367b",
+"aed56b001b",
 "cc378c4943"
 ],
 "ui:miru_dare_offer_spam": [
@@ -4249,8 +4249,8 @@
 "8cbac8ea62"
 ],
 "ui:miru_deck_card_empty": [
-"e04ea6e332",
-"c3b47f4c22"
+"dab7032442",
+"f6a5ca3ecb"
 ],
 "ui:miru_dock_deck": [
 "532d2fc2d7",
@@ -4261,8 +4261,8 @@
 "e024376ba3"
 ],
 "ui:miru_dock_menu": [
-"6ef6c6caaa",
-"76dfb96ef0"
+"d9e9909b28",
+"7aa8374e63"
 ],
 "ui:miru_dock_shop": [
 "66713b63ac",
@@ -4281,8 +4281,8 @@
 "f1828545c3"
 ],
 "ui:miru_energy": [
-"05714895a6",
-"cd01e3ec35"
+"fc4c530e41",
+"d379925329"
 ],
 "ui:miru_event_start": [
 "7f4629813d",
@@ -4333,11 +4333,11 @@
 "0025d2342e"
 ],
 "ui:miru_learn_event": [
-"7f6d25f867",
-"4e85888048"
+"63ea0d05eb",
+"195c46c031"
 ],
 "ui:miru_learn_spam": [
-"e40fc9acb7",
+"899ca51493",
 "1e4cbc3740"
 ],
 "ui:miru_learn_stack": [
@@ -4345,7 +4345,7 @@
 "4349d28d3c"
 ],
 "ui:miru_learn_wild": [
-"3a27eb2236",
+"6f449c0d03",
 "7fe7291bed"
 ],
 "ui:miru_level": [
@@ -4445,7 +4445,7 @@
 "887fc51fa4"
 ],
 "ui:miru_pr_near": [
-"c227de404a",
+"8f1451fbca",
 "c6bb0b0e32"
 ],
 "ui:miru_pr_same": [
@@ -4469,8 +4469,8 @@
 "90f1420333"
 ],
 "ui:miru_purchase_paid": [
-"9666761e56",
-"18908db6a4"
+"4f4b907ae8",
+"16f376f7f1"
 ],
 "ui:miru_purchase_thanks": [
 "69e6ed498d",
@@ -4589,8 +4589,8 @@
 "d8077c0d99"
 ],
 "ui:miru_spam_pile": [
-"627e32c22a",
-"cbc8d67df5"
+"4df9e82450",
+"bf4f629a8d"
 ],
 "ui:miru_spam_ring": [
 "c288879d8f",
@@ -4653,8 +4653,8 @@
 "be7b4ce3e1"
 ],
 "ui:miru_unlock_ads": [
-"e028167ab1",
-"0dfdd913b4"
+"304e3ae38f",
+"bf900cab8d"
 ],
 "ui:miru_unlock_assists": [
 "21adb418bb",
@@ -4697,8 +4697,8 @@
 "a5b7db3653"
 ],
 "ui:miru_unlock_deck": [
-"4615646ced",
-"91fac93034"
+"bccc89dee1",
+"4377065ee5"
 ],
 "ui:miru_unlock_dnd": [
 "6f49ea7056",
@@ -4717,28 +4717,28 @@
 "d170d98768"
 ],
 "ui:miru_unlock_growth": [
-"df2fd9d755",
-"89171f0fcd"
+"753753b993",
+"86477f5bfa"
 ],
 "ui:miru_unlock_inbox": [
 "bd51567ee1",
 "ff93237e10"
 ],
 "ui:miru_unlock_interrupt_block": [
-"267ddc3e76",
-"a7f435d05a"
+"b4e6f31f54",
+"652114b1d7"
 ],
 "ui:miru_unlock_leaderboard": [
-"c987acf08a",
-"654771cb9e"
+"f654bfa376",
+"11e8993a6c"
 ],
 "ui:miru_unlock_missions": [
 "391e693623",
 "ae6fdf91d1"
 ],
 "ui:miru_unlock_pass": [
-"f8b9da8d3c",
-"c41ade8481"
+"0a402745bc",
+"2802904f1a"
 ],
 "ui:miru_unlock_power_bank": [
 "99d7555f07",
@@ -4753,16 +4753,16 @@
 "2e64e9db53"
 ],
 "ui:miru_unlock_reset": [
-"b3e39e4627",
-"defcab7dbb"
+"b23ee0d535",
+"11a7fcf283"
 ],
 "ui:miru_unlock_shop": [
 "2b37242a2c",
 "106327e4fa"
 ],
 "ui:miru_unlock_spam_filter": [
-"79c162e6c5",
-"66be8388b0"
+"300f6583d6",
+"f10286ee5c"
 ],
 "ui:miru_unlock_synergy": [
 "d24bb40afc",
@@ -5085,8 +5085,8 @@
 "9eaa1a3457"
 ],
 "ui:onb_dock_menu": [
-"e9a43ca20d",
-"e4add9967a"
+"35de2587d7",
+"ac1d47811e"
 ],
 "ui:onb_dock_reward": [
 "575b18848e",
@@ -5141,8 +5141,8 @@
 "9e56de5cd3"
 ],
 "ui:onb_next": [
-"7a8d2227fa",
-"469ff3dec3"
+"9f610a9fda",
+"02ba92b471"
 ],
 "ui:onb_next_placeholder": [
 "cb7e701090",
