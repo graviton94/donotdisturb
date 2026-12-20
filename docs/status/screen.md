@@ -1109,4 +1109,4 @@
 - 피버 원: 회전 링 삭제. 옛 디자인(번개 안 액체)을 DOM으로 다시 만듦. 어두운 원 → 번개 속 액체가 물결치며 차오름(fever-full/fever-frame 이미지), 80% 이상이면 번개 지지직, 준비되면 금빛 후광·박동, 피버 중엔 붉은 액체가 빠짐. 숫자는 원 아래 배지.
 - 버그 타임 동안: 상단 헤더 뒤 보라 글리치 띠(스캔라인·흐르는 빛·끊기는 막대), 화면 아래에서 올라오는 보라·분홍 글리치 빛, 알약은 어두운 바탕 + 색 번짐 글자 + 벌레 아이콘 + 흔들림. CSS transform/opacity만 움직여 프레임 부담 적음. 동작 줄이기에선 정지.
 - 확인: i18n·빌드·growthtest·growthtest2·playtest·onbtest·cttest(첫 2회 ct_sync_gate session_id 비어 실패 → 재실행 2회 통과, 타이밍성) · rush 실제 판.
-- 시안: mockups/renewal-d-bugtime.png, renewal-d-fever.png
+- 시안: docs/design/mockups/renewal-d-bugtime.png, renewal-d-fever.png
