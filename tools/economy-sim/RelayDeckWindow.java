@@ -5,6 +5,41 @@ import java.util.*;
 
 /** A fixed-time session with the earned deck or a legal smaller deck preserving relay. */
 class RelayDeckWindow {
+    // Probe one purchase at a time. Never spend the simulated player's wallet.
+    static class Goal {
+        String id="-";
+        int count, hit=-1;
+        BigInteger cost;
+        void offer(String app, int n, BigInteger price) {
+            if (cost!=null && cost.compareTo(price)<=0) return;
+            id=app;
+            count=n;
+            cost=price;
+        }
+        void check(Engine e, GameState s, int move) {
+            if (cost==null || hit>=0) return;
+            if (count==0) {
+                if (e.canBuy(s,id)) hit=move;
+            } else if (s.getWallet().compareTo(e.upgradeCost(s,id,count))>=0
+                    && e.upgradeMany(s,id,count).getSecond()==count) hit=move;
+        }
+        String csv() { return id+","+count+","+hit; }
+    }
+    static Goal[] goals(Engine e, GameState s) {
+        var buy=new Goal();
+        var rank=new Goal();
+        for (var app:e.openShopApps$economy_sim(s)) {
+            if (!e.canBuy(s,app.getId())) buy.offer(app.getId(),0,e.appPrice(s,app.getId()));
+        }
+        for (String id:s.getActive()) {
+            int n=e.upgradeMax(s,id).getSecond()+1;
+            if (n>e.rankCap(s)-s.getAppLevels().get(id)) continue;
+            var cost=e.upgradeCost(s,id,n);
+            if (cost.compareTo(s.getWallet())<=0) throw new IllegalStateException("Already affordable");
+            rank.offer(id,n,cost);
+        }
+        return new Goal[]{buy,rank};
+    }
     static void run(Path file) {
         try {
             var e = new Engine(RuleSet.Companion.growthV1(),new LiveTuning());
@@ -12,7 +47,8 @@ class RelayDeckWindow {
             var args=file.getFileName().toString().replace(".json","").split("-");
             long start=Long.parseLong(args[3]);
             if (Integer.parseInt(args[2])%7!=0) return;
-            boolean ledger=Boolean.getBoolean("ledger");
+            boolean goals=Boolean.getBoolean("goals");
+            boolean ledger=goals || Boolean.getBoolean("ledger");
             boolean trace=Boolean.getBoolean("trace");
             if (trace && !Set.of("Free-154","Spend30-119","Spend100-126","Spend100-161").contains(args[0]+"-"+args[2])) return;
             var relay=StarEvolution.INSTANCE.getRelay();
@@ -36,6 +72,7 @@ class RelayDeckWindow {
                             s=returned.getState();
                             offline=returned.getPaid();
                         }
+                        var targets=goals?goals(e,s):null;
                         long now=from;
                         int moves=0, tried=0,won=0,steps=0,fever=0;
                         var paid=BigInteger.ZERO;
@@ -86,11 +123,17 @@ class RelayDeckWindow {
                             paid=paid.add(result.getEarned().subtract(result.getCatchUpPaid()));
                             s=result.getState();
                             moves++;
+                            if (goals) for (var g:targets) g.check(e,s,moves);
                         }
                         if(ledger) {
                             var expected=paid.subtract(sources[1]);
                             for(int k=0;k<sources.length;k++) if(k!=1) expected=expected.add(sources[k]);
                             if(!wallet.equals(expected)) throw new IllegalStateException("Unreconciled totals");
+                            if (goals) {
+                                System.out.printf("%s,%s,%s,%d,%d,%d,%d,%s,%s,%s%n",args[0],args[2],
+                                    deck==small?"small":"original",reach,session,moves,won,wallet,targets[0].csv(),targets[1].csv());
+                                continue;
+                            }
                             System.out.printf("%s,%s,%s,%d,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%d,%d,%s%n",
                                 args[0],args[2],deck==small?"small":"original",reach,moves,won,paid,wallet,
                                 sources[0],sources[1],sources[2],sources[3],sources[4],sources[5],sources[6],releaseAt,session,offline);
