@@ -1552,6 +1552,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                     val owned = s.assist(x)
                     add(buildJsonObject {
                         put("id", x.name); put("unlockLevel", x.unlockLevel); put("open", s.level >= x.unlockLevel)
+                        if (x==Assist.Board && engine.rhythmOn(s)) put("forecastBonusPermille",50)
                         put("lv", owned); put("max", engine.assistMax(s,x)); put("price", big(r.assistPrice(x, owned)))
                     })
                 }
@@ -1584,6 +1585,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                 BackupItem.entries.filter(engine::backupVisible).forEach { b ->
                     add(buildJsonObject {
                         put("id", b.name)
+                        if (b==BackupItem.Board && engine.rhythmOn(s)) put("forecastBonusPermille",50)
                         put("label", if (r.progressionV3 && b == BackupItem.Fever) "피버 지속·수입" else b.label)
                         put("lv", s.backup.lv(b)); put("max", engine.backupMax(s, b))
                         put("price", engine.backupPrice(s, b)); put("open", engine.backupOpen(s, b)); put("minResets", b.minResets)
@@ -2130,9 +2132,10 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                     put("followPermille",play.followPermille)
                     put("cascadeReady",s.cascadeReady && play.followPermille>0)
                 }
+                putRhythm(engine,s,now)
                 put("refillMatchCount",engine.rules.previewCount)
                 if (s.pattern.isEmpty()) putJsonArray("nextRefill") {
-                    for (offset in 0..1) engine.forecast(s,offset)?.let { add(JsonPrimitive(it)) }
+                    for (offset in 0..(if (engine.rhythmOn(s)) 4 else 1)) engine.forecast(s,offset)?.let { add(JsonPrimitive(it)) }
                 }
                 put("spamHeatPermille",if (s.rows.count { it.kind==RowKind.Spam } >= 3) 100 else 0)
             }
@@ -2476,7 +2479,13 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         }
         val tierMax = o.beats.filterIsInstance<Beat.Burst>().maxOfOrNull { Catalog.app(it.valueApp).tier }
         putFeverBeats(beats = o.beats.map { beat(it, before.lastEarned, tierMax) })
-        put("state", snap(state, now))
+        val snapshot = snap(state,now)
+        val grade = o.judge?.json()
+        if (grade!=null) put("judge",grade)
+        if (grade!=null && before.pattern.isEmpty()) put("forecastHit",o.forecastHit)
+        if (o.noteCompleted) put("patternCompleted",true)
+        if (o.stageBonusPermille>0) put("stageBonusPermille",o.stageBonusPermille)
+        put("state",if (grade==null) snapshot else JsonObject(snapshot+("judge" to grade)))
     }
 
     private fun beat(b: Beat, prevLast: BigInteger, tierMax: Int?): JsonObject = when (b) {

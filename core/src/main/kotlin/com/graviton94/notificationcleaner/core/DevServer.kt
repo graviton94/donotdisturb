@@ -223,6 +223,11 @@ internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? 
                 StarExchangeVoucher("star-1",Catalog.app("alarm").tier,1)))) }
         "syncRelease" -> engine.factoryReset(syncOfferFixture(engine,now),now)
             ?.withAccount { it.copy(premium=mapOf("alarm" to 1)) }
+        "hunt", "rush", "note" -> {
+            val start = checkNotNull(growthFixture(engine,"relayPlay",now))
+            if (kind=="note") start.copy(swipes=108,feverGaugeBp=0)
+            else start.copy(feverGaugeBp=0,rhythm=Rhythm(untilStage=2,stageNo=if (kind=="rush") 1 else 0))
+        }
         "guardPlay", "relayPlay", "cascadePlay", "ignitionPlay" -> {
             val set = when(kind) {
                 "guardPlay" -> StarEvolution.phoneGuard
