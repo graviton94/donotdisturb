@@ -28,7 +28,7 @@ fun serve(
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile
     require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
-    val live = Engine(if (growthV1) RuleSet.growthV1() else RuleSet.live().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
+    val live = Engine(if (growthV1) RuleSet.growthV1() else RuleSet.play().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
         deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs, notificationSwapPilot = notificationSwap,
         spamFilterStepsPilot = spamFilterSteps, spamShieldPilot = spamShield, appEffectRefresh = appEffectRefresh))
     fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
@@ -102,6 +102,7 @@ fun serve(
                 if (fixture == null) """{"ok":false,"reason":"invalid_fixture"}"""
                 else {
                     session = sessionFor(fixture, now)
+                    if (q["kind"] == "challenge") session.challengeStartV2(now)
                     session.snapshot(now)
                 }
             }
@@ -122,6 +123,8 @@ fun serve(
             "buyItem" -> session.buyItem(q.getValue("item"), now, q["quoteId"])
             "watchAd" -> session.watchAd(q.getValue("slot"), "fakead-" + System.nanoTime(), now)
             "buyPass" -> session.buyPass(q.getValue("kind"), "fake-" + System.nanoTime(), now)
+            "recordMiruBond" -> session.recordMiruBond(q["event"].orEmpty(),now)
+            "claimMiruDare" -> session.claimMiruDare(now)
             "rankForStar" -> session.rankForStar(app,q["quoteId"].orEmpty(),now)
             "premium" -> session.premium(q.getValue("app"), q["voucher"] == "1", now, q["targetStar"]?.toIntOrNull(),q["quoteId"])
             "claimMissions" -> session.claimMissions(now)
@@ -211,6 +214,21 @@ fun serve(
 internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? {
     if (engine.rules.growthEdition != 1) return null
     return when (kind) {
+        "challenge" -> engine.newGame(now, 5)
+        "ticket" -> Shop(engine).credit(engine.newGame(now,5).copy(energy=1),2000L)
+            .withAccount { it.copy(tickets=mapOf(CreditItem.Battery to 1)) }
+        "trial", "research" -> growthFixture(engine,"mutation",now)?.let { it.copy(appLevels=it.appLevels+("game_blocks" to GrowthPath.mutationRank)) }
+        "voucher" -> engine.newGame(now,5).withAccount { it.copy(rankRecords=mapOf("alarm" to 35),
+            prestigeExchange=PrestigeExchangeInventory(nextStarId=2,starVouchers=listOf(
+                StarExchangeVoucher("star-1",Catalog.app("alarm").tier,1)))) }
+        "syncRelease" -> engine.factoryReset(syncOfferFixture(engine,now),now)
+            ?.withAccount { it.copy(premium=mapOf("alarm" to 1)) }
+        "setFire" -> {
+            val base = checkNotNull(growthFixture(engine,"set",now))
+            val deck = checkNotNull(StarDeck(engine,base).pairs(listOf(StarEvolution.phoneGuard),true))
+            checkNotNull(engine.setDeck(base,deck)).copy(swipes=120,nextId=10,
+                rows=listOf(Row(1,RowKind.App,"flash"),Row(2,RowKind.Spam),Row(3,RowKind.App,"alarm")))
+        }
         "first" -> {
             val start = engine.newGame(now, 5)
             val goal = checkNotNull(RankGoal.quote(engine,start,"alarm"))

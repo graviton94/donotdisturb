@@ -1,0 +1,136 @@
+{
+  "byId": {
+    "backup.Value": {
+      "ko": "알림 가치 ×1.25",
+      "en": "Notification value ×1.25"
+    },
+    "backup.FastBoot": {
+      "ko": "빠른 부팅 · 레벨 기준 P −10%",
+      "en": "Fast boot · level cost P −10%"
+    },
+    "backup.StartFunds": {
+      "ko": "시작 자금",
+      "en": "Starting funds"
+    },
+    "backup.Offline": {
+      "ko": "오프라인 정산 +2%p · +1시간",
+      "en": "Offline earnings +2%p · +1h"
+    },
+    "backup.Sandwich": {
+      "ko": "샌드위치 +2%p",
+      "en": "Sandwich +2%p"
+    },
+    "backup.ChainBoost": {
+      "ko": "연쇄 증폭 +0.1",
+      "en": "Chain amp +0.1"
+    },
+    "backup.Fever": {
+      "ko": "피버 지속·수입",
+      "en": "Fever duration · earnings"
+    },
+    "backup.Synergy": {
+      "ko": "시너지 +10%",
+      "en": "Synergy +10%"
+    },
+    "backup.Milestone": {
+      "ko": "마일스톤 +0.1",
+      "en": "Milestones +0.1"
+    },
+    "backup.RememberedApps": {
+      "ko": "기억된 앱",
+      "en": "Remembered apps"
+    },
+    "backup.Battery": {
+      "ko": "절전 알림 충전 · 2단계마다 +1칸",
+      "en": "Power-save charge · +1 slot every 2 levels"
+    },
+    "backup.DeepOverload": {
+      "ko": "피버 점화",
+      "en": "Fever ignition"
+    },
+    "backup.ExtraSlot": {
+      "ko": "앱 슬롯 +1",
+      "en": "App slot +1"
+    },
+    "backup.Board": {
+      "ko": "넓은 알림창 +1",
+      "en": "Wider shade +1"
+    },
+    "backup.Wild": {
+      "ko": "와일드 알림 +1%p",
+      "en": "Wild notifications +1%p"
+    },
+    "backup.EventSlot": {
+      "ko": "이벤트 슬롯 +1",
+      "en": "Event slot +1"
+    },
+    "backup.SpamFilter": {
+      "ko": "스팸 필터",
+      "en": "Spam filter"
+    },
+    "backup.EnergyCap": {
+      "ko": "배터리 용량",
+      "en": "Battery capacity"
+    }
+  },
+  "deck": {
+    "all": {
+      "ko": "전체 앱",
+      "en": "All apps"
+    },
+    "region:asia": {
+      "ko": "아시아권",
+      "en": "Asia"
+    },
+    "region:west": {
+      "ko": "서양권",
+      "en": "West"
+    },
+    "region:southeast_asia": {
+      "ko": "동남아권",
+      "en": "Southeast Asia"
+    },
+    "region:global": {
+      "ko": "글로벌",
+      "en": "Global"
+    },
+    "synergy:Social": {
+      "ko": "소통",
+      "en": "Social"
+    },
+    "synergy:Work": {
+      "ko": "업무",
+      "en": "Work"
+    },
+    "synergy:Daily": {
+      "ko": "생활",
+      "en": "Daily"
+    },
+    "synergy:Media": {
+      "ko": "미디어",
+      "en": "Media"
+    },
+    "synergy:Money": {
+      "ko": "금융",
+      "en": "Finance"
+    },
+    "synergy:Game": {
+      "ko": "게임",
+      "en": "Games"
+    }
+  },
+  "copy": {
+    "Turbo": {
+      "ko": "플레이 수입 최대 +80% · 오프라인 정산 시간 ×3.5",
+      "en": "Up to +80% active income · ×3.5 offline time"
+    },
+    "Ultra": {
+      "ko": "플레이 수입 최대 +80% · 오프라인 정산 시간 ×8",
+      "en": "Up to +80% active income · ×8 offline time"
+    },
+    "AllHands": {
+      "ko": "다음 알림 7개가 두 앱을 번갈아 채워요",
+      "en": "Next 7 notifications alternate between two apps."
+    }
+  }
+}

@@ -156,7 +156,7 @@ class WebSessionTest {
         val kinds = o.getValue("beats").jsonArray.map { it.jsonObject.getValue("t").jsonPrimitive.content }
         assertEquals("swiped", kinds.first())
         assertTrue("spawned" in kinds)
-        assertEquals(7, o.getValue("state").jsonObject.getValue("rows").jsonArray.size)
+        assertEquals(9, o.getValue("state").jsonObject.getValue("rows").jsonArray.size)
         // the save round-trips the session
         assertEquals(w.state, SaveCodec.decode(w.save()))
     }

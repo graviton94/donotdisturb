@@ -35,6 +35,9 @@ data class RuleSet(
     val version: Int = APP_UNLOCK_RULES_VERSION,
     // Board
     val baseRows: Int = 7,
+    val choiceBoard: Boolean = false,
+    val boardIncomePermille: Int = 1000,
+    val previewCount: Int = 3,
     val maxRows: Int = 12,
     val threshold: Int = 2,
     val countWeights: List<Int> = listOf(1, 2, 1),
@@ -748,8 +751,11 @@ data class RuleSet(
             appUnlockOverrides = mapOf("gallery" to 13, "contacts" to 20, "settings" to 22, "food" to 22),
             appPurchaseScalePermille = mapOf("food" to 230, "ai" to 125))
 
+        /** Main board for the Android host and the desktop server. Keep old studies reproducible. */
+        fun play() = live().copy(baseRows = 9, choiceBoard = true, boardIncomePermille = 455, previewCount = 10)
+
         /** Single integration point for host, JVM server and economy runs. */
-        fun growthV1() = live().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
+        fun growthV1() = play().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
             growthEdition = 1, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true)
 
         fun log10(n: BigInteger): Double {

@@ -6,7 +6,7 @@ import java.math.BigInteger
  * How much does the player's row choice matter? (screen session, 12-18)
  * Along a trajectory played by Engine.bestTarget, every sampled state is swiped every possible way
  * (pure engine calls on the same state and time) and compared:
- *   oracle  = Engine.bestTarget (tries every row with the real refill, so it sees the future)
+ *   oracle  = Engine.bestTarget (contact heuristic, not the maximum payout)
  *   visible = what a person can see: a row whose two neighbours are the same app (or wild), largest pair,
  *             lowest first; else event, spam, bottom row (the documented auto-clean order)
  *   random  = mean over all rows
@@ -15,8 +15,15 @@ import java.math.BigInteger
  */
 fun playChoiceStudy(out: File, seeds: Int, swipes: Int, savePath: String?) {
     val rows = System.getenv("PLAY_CHOICE_ROWS")?.toInt()
-    val engine = if (rows == null) Engine() else Engine(RuleSet(baseRows = rows, maxRows = maxOf(12, rows + 5)))
-    fun d(b: BigInteger) = b.toDouble()
+    val mode = System.getenv("PLAY_CHOICE_MODE")
+    val rules = RuleSet.growthV1()
+    val engine = if (mode != null) Engine(when(mode) {
+        "standard" -> RuleSet.play()
+        "legacy" -> rules.copy(baseRows=7, choiceBoard=false)
+        "rows" -> rules.copy(choiceBoard=false)
+        else -> rules.copy(boardIncomePermille=System.getenv("PLAY_PAY")?.toInt() ?: rules.boardIncomePermille, previewCount=System.getenv("PLAY_STACK")?.toInt() ?: rules.previewCount)
+    }) else if (rows == null) Engine() else Engine(RuleSet(baseRows = rows, maxRows = maxOf(12, rows + 5)))
+    fun d(b: BigInteger) = b.toBigDecimal()
     fun visible(s: GameState): Long? {
         val r = s.rows
         var best: Row? = null; var bestN = -1
@@ -28,15 +35,21 @@ fun playChoiceStudy(out: File, seeds: Int, swipes: Int, savePath: String?) {
         }
         return best?.id ?: r.firstOrNull { it.kind == RowKind.Event }?.id ?: r.firstOrNull { it.kind == RowKind.Spam }?.id ?: r.lastOrNull()?.id
     }
-    val lines = mutableListOf("source,seed,step,level,rows,oracle,visible,random,worst,oracle_chain,visible_chain,random_chain,rows_with_burst,visible_is_oracle")
+    val lines = mutableListOf("source,seed,step,level,rows,oracle,visible,random,worst,oracle_chain,visible_chain,random_chain,rows_with_burst,visible_is_oracle,max_p,goal_id,goal_age_ms,goal_done,goal_kind,paid_p")
     val sources = (1..seeds).map { "new" to it.toLong() } + (if (savePath != null) listOf("save" to 0L) else emptyList())
+    val outcomes = mutableListOf("source,seed,step,goal_id,kind,age_ms,completed,cumulative_p")
     for ((src, seed) in sources) {
         var now = 20_000L * 86_400_000L
         var s = if (src == "save") SaveCodec.decode(File(savePath!!).readText()).let { now = maxOf(now, it.nextChargeAt, it.lastActiveSwipeAt + 1); it } else engine.newGame(now, seed)
+        var goalStart = now
+        var paid = BigInteger.ZERO
         for (step in 0 until swipes) {
             now += 3_000L
             s = engine.tick(s, now)
             val target = engine.bestTarget(s, now) ?: continue
+            val move = engine.swipe(s,target,now) ?: continue
+            paid += move.earned
+            val done = move.state.boardGoal.id != s.boardGoal.id
             if (step % 2 == 0 && s.rows.size >= 3) {
                 val outs = s.rows.associate { it.id to engine.swipe(s, it.id, now) }
                 val ok = outs.values.filterNotNull()
@@ -44,13 +57,20 @@ fun playChoiceStudy(out: File, seeds: Int, swipes: Int, savePath: String?) {
                     val o = outs[target]; val v = outs[visible(s)]
                     val earned = ok.map { d(it.earned) }
                     lines += listOf(src, seed, step, s.level, s.rows.size, d(o?.earned ?: BigInteger.ZERO), d(v?.earned ?: BigInteger.ZERO),
-                        earned.average(), earned.min(), o?.chain ?: 0, v?.chain ?: 0, ok.map { it.chain }.average(),
-                        ok.count { out -> out.beats.any { it is Beat.Burst } }, if (visible(s) == target) 1 else 0).joinToString(",")
+                        earned.reduce { a,b -> a+b }.divide(earned.size.toBigDecimal(),java.math.MathContext.DECIMAL64), earned.min(), o?.chain ?: 0, v?.chain ?: 0, ok.map { it.chain }.average(),
+                        ok.count { out -> out.beats.any { it is Beat.Burst } }, if (visible(s) == target) 1 else 0, earned.max(), s.boardGoal.id,
+                        now-goalStart, if (done) 1 else 0, s.boardGoal.chain, paid).joinToString(",")
                 }
             }
-            s = engine.swipe(s, target, now)?.state ?: s
+            if (done) {
+                outcomes += listOf(src, seed, step, s.boardGoal.id, s.boardGoal.chain, now-goalStart, true, paid).joinToString(",")
+                goalStart = now
+            }
+            s = move.state
         }
+        outcomes += listOf(src,seed,swipes,s.boardGoal.id,s.boardGoal.chain,now-goalStart,false,paid).joinToString(",")
     }
+    if (mode != null) File(out.parentFile,out.nameWithoutExtension+"-goals.csv").writeText(outcomes.joinToString("\n")+"\n")
     out.writeText(lines.joinToString("\n") + "\n")
     println("wrote ${lines.size - 1} states to $out")
 }

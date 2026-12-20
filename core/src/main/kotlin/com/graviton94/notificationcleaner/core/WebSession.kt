@@ -33,7 +33,7 @@ data class CloudUpgradeSelection(
  * and answers JSON the page can replay. The Android bridge and the desktop dev server both sit on top of it, so the
  * page behaves the same in a browser as on the phone. Persistence and clocks are the host's job.
  */
-class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = null, now: Long = System.currentTimeMillis()) {
+class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = null, now: Long = System.currentTimeMillis()) {
     companion object {
         fun growthV1(state: GameState? = null, now: Long = System.currentTimeMillis()) =
             WebSession(Engine(RuleSet.growthV1()), state, now)
@@ -198,6 +198,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         val before = tick(now)
         if (home == null) state = engine.startFever(before, now)
         val started = state !== before
+        if (started) rememberBond("fever",now)
         val scenes = if (started) takeScenes(before, now, "fever_start") else emptyList()
         return buildJsonObject {
             put("ok", started)
@@ -230,6 +231,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             ?: return buildJsonObject { put("ok", false); put("reason", if (!engine.canSwipe(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
         val reading = if (home == null) chainReading.record(current, o, runKey(current)) { engine.chainSetup(current) } else null
         state = if (home == null) meta.record(o.state, o, now) else o.state
+        if (o.chain > 0) rememberBond("burst",now)
         if (ranked != null) {
             challengeMoves.add(RankMove(rowId, now - (challengeEnds - RANK_RUN_MS)))
             challengeRaw += ranked.points(o)
@@ -794,6 +796,21 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         return PlayPassUpdate(after !== before, granted)
     }
 
+    private fun rememberBond(event: String, now: Long) {
+        if (home != null || event in state.account.miruBond.memories) return
+        state = state.withAccount { it.copy(miruBond=it.miruBond.remember(event,now)) }
+    }
+
+    fun recordMiruBond(event: String, now: Long): String = act(now,operation="miru_bond") { s ->
+        val bond = s.account.miruBond.interact(event,now) ?: return@act s
+        s.withAccount { it.copy(miruBond=bond) }
+    }
+
+    fun claimMiruDare(now: Long): String = act(now,operation="miru_dare") { s ->
+        val bond = s.account.miruBond.claim(s,now) ?: return@act s
+        engine.addEnergy(s.withAccount { it.copy(miruBond=bond) },1,now,true)
+    }
+
     fun rankForStar(appId: String, quoteId: String, now: Long): String =
         act(now, operation = "upgrade_buy", operationId = appId, failureReason = "rank_requote") { s ->
             val goal = RankGoal.quote(engine,s,appId) ?: return@act s
@@ -948,14 +965,22 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 add(NextAction("reset", "reset", reason = "factory_wall"))
             if (goalAction != null && protectedApp == s.batteryGoalApp && (goalAction.kind == "buy" || goalAction.kind == "upgrade"))
                 add(goalAction)
+            if (engine.rules.choiceBoard) {
+                current.swap?.let { add(it) }
+                val first = current.purchases.firstOrNull()
+                val special = current.specials.firstOrNull()
+                if (special != null && special.gain > (first?.gain ?: BigInteger.ZERO)) add(special)
+                if (first != null) add(first)
+                if (special != null && special !in this) add(special)
+            }
             if (offers.any { it.grant != null }) add(NextAction("claim", "claimAll", reason = "rewards_ready"))
             if (size < 3) {
                 if (protectedApp != null && current.deckUpgradePilotOpen) {
                     if (goalAction != null && none { it.kind == goalAction.kind && it.id == goalAction.id }) add(goalAction)
-                } else addAll(current.spending().filter { candidate -> none { it.kind == candidate.kind && it.id == candidate.id } }.take(3 - size))
+                } else addAll(current.purchases.filter { candidate -> none { it.kind == candidate.kind && it.id == candidate.id } }.take(3 - size))
             }
         }
-        return actions.map { it.json(current) }
+        return actions.distinctBy { it.kind to it.id }.take(3).map { it.json(current) }
     }
 
     private fun NextAction.json(current: ActionForecast) = buildJsonObject {
@@ -963,6 +988,9 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             (gain * BigInteger.valueOf(1_000) / current.power).min(BigInteger.valueOf(Int.MAX_VALUE.toLong())).toInt()
         put("kind", kind); put("id", id); put("reason", reason)
         if (count > 1) put("n", count)
+        put("currency",currency)
+        put("cost",if (currency=="P") cost.toString() else units.toString())
+        replaces?.let { put("replaced",it) }
         amount("costP", cost)
         amount("gainPerMin", gain)
         put("gainPerMinPermille", permille)
@@ -1136,6 +1164,11 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         }
     }
 
+    private fun JsonObjectBuilder.speedBreakdown(speed: Int) {
+        put("activeIncomeBonusPermille", (speed-1000).coerceIn(0,2000) * engine.rules.activeSpeedIncomePermille / 1000)
+        put("offlineTimePermille",speed.coerceAtLeast(1000))
+    }
+
     private fun passValueJson(value: PassValue): JsonObject = buildJsonObject {
         put("wonPrice", value.wonPrice)
         put("dataNow", value.dataNow)
@@ -1144,6 +1177,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
         put("overclockHoursDaily", value.overclockMinutesDaily / 60.0)
         put("adFree", true)
         put("speedPermille", value.speedPermille)
+        speedBreakdown(value.speedPermille)
         put("prestigePermille", value.prestigePermille)
         put("dataTotal", value.dataTotal)
         val growth = engine.rules.growthEdition==1
@@ -1163,6 +1197,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             put("until", account.speedPassUntil)
             put("leftMs", account.speedPassUntil - now)
             put("speedPermille", pass.speedPermille)
+            speedBreakdown(pass.speedPermille)
             put("prestigePermille", pass.prestigePermille)
         }
     }
@@ -1516,7 +1551,7 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                     val owned = s.assist(x)
                     add(buildJsonObject {
                         put("id", x.name); put("unlockLevel", x.unlockLevel); put("open", s.level >= x.unlockLevel)
-                        put("lv", owned); put("max", x.max(s.level)); put("price", big(r.assistPrice(x, owned)))
+                        put("lv", owned); put("max", engine.assistMax(s,x)); put("price", big(r.assistPrice(x, owned)))
                     })
                 }
             }
@@ -1745,10 +1780,17 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             "sync" -> state.backup.cloud.syncs > before.backup.cloud.syncs
             else -> false
         }
+        if (changed && prestige != null) rememberBond(prestige,now)
         if (changed && source == "purchase_complete" && operationId != null) state = miru.purchase(state, operationId)
         val scenes = if (changed) takeScenes(before, now, source) else emptyList()
         return buildJsonObject {
             put("ok", changed)
+            if (source == "miru_dare") put("cells",if (changed) 1 else 0)
+            if (changed && failureReason == "rank_requote" && operationId != null) {
+                put("fromRank", before.appLevels.getValue(operationId))
+                put("toRank", state.appLevels.getValue(operationId))
+                amount("paidP", before.wallet-state.wallet)
+            }
             if (!changed && failureReason != null) put("reason", failureReason)
             putProgress(before, now, if (source == "reward_claimed") "reward" else source, scenes)
             if (changed && (paidPrestige || operation != null))
@@ -2042,6 +2084,58 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
                 amount("remainingP", LatePurchaseGoals.remaining(engine, s, goal))
             }
         }
+        if (home == null) {
+            val bond = s.account.miruBond
+            putJsonObject("miruBond") {
+                put("hearts",bond.hearts); put("level",bond.level); put("dareStreak",bond.dareStreak)
+                putJsonObject("memories") { bond.memories.forEach { (key,at) -> put(key,at) } }
+            }
+            putJsonObject("miruDareReward") { put("cells",1); put("leftToday",bond.left(now)) }
+            putJsonObject("resetAdvice") {
+                amount("files",filesNow)
+                put("stalled",s.prestigeRhythm.rateRatioPermille()?.let {
+                    it <= if (engine.rules.progressionV3) engine.rules.v3ShallowWallRatioPermille else engine.rules.shallowWallRatioPermille
+                } ?: false)
+                put("expectedSpeedupPermille",engine.resetTimeRatio(s)?.takeIf { it > 0 }?.let { JsonPrimitive(1000000/it) } ?: JsonNull)
+            }
+            fun times(t: RunTimes) = buildJsonObject {
+                put("lv10Ms",t.lv10); put("lv25Ms",t.lv25); put("lv50Ms",t.lv50); put("bestChain",t.bestChain)
+            }
+            putJsonObject("runRecords") {
+                put("current",times(s.runTimes.mark(s)))
+                put("previous",s.previousTimes?.let(::times) ?: JsonNull)
+            }
+            if (engine.rules.choiceBoard) {
+                put("bestUpgrade",current.bestUpgrade()?.let { action ->
+                    val quote = action.json(current)
+                    buildJsonObject {
+                        put("kind",if (action.kind=="upgrade") "level" else action.kind)
+                        put("appId",action.id); put("gainPermille",quote.getValue("gainPerMinPermille"))
+                        put("cost",quote.getValue("cost")); put("currency",action.currency); put("n",action.count)
+                    }
+                } ?: JsonNull)
+                val goal = s.boardGoal
+                putJsonObject("boardGoal") {
+                    put("id",goal.id); put("kind",if (goal.chain==1) "burst" else "chain3")
+                    put("target",goal.target); put("progress",goal.progress)
+                    putJsonObject("reward") { put("cells",1) }
+                }
+                put("refillMatchCount",engine.rules.previewCount)
+                if (s.pattern.isEmpty()) putJsonArray("nextRefill") {
+                    for (offset in 0..1) engine.forecast(s,offset)?.let { add(JsonPrimitive(it)) }
+                }
+                put("spamHeatPermille",if (s.rows.count { it.kind==RowKind.Spam } >= 3) 100 else 0)
+            }
+            if (engine.rules.starMode.hasSets) putJsonArray("setProgress") {
+                for (set in StarEvolution.setsFor(engine.rules)) add(buildJsonObject {
+                    val tier = (set.tier(s)+1).coerceAtMost(2)
+                    val ranks = set.targets(tier)
+                    val missing = ranks.indices.filter { set.members[it] !in s.active || s.account.stars(set.members[it]) < ranks[it] }
+                    put("setId",set.id); put("tier",tier); put("owned",ranks.size-missing.size); put("need",ranks.size)
+                    put("missingAppIds",JsonArray(missing.map { JsonPrimitive(set.members[it]) }))
+                })
+            }
+        }
         put("nextActions", JsonArray(actions(s, now, filesNow, offers, gbNow, current, protectedApp, goalAction)))
         if (home == null && current.deckUpgradeLines.isNotEmpty()) putJsonObject("deckUpgrades") {
             put("run", runKey(s))
@@ -2049,6 +2143,8 @@ class WebSession(engine: Engine = Engine(RuleSet.live()), state: GameState? = nu
             putJsonArray("lines") {
                 for (line in current.deckUpgradeLines) add(buildJsonObject {
                     put("id", line.id)
+                    val suffix = line.id.substringAfter(':')
+                    put("label",Region.entries.find { it.id == suffix }?.label ?: Category.entries.find { it.name == suffix }?.label ?: "All")
                     put("rank", line.rank)
                     put("active", line.active)
                     put("unlockLevel", line.unlockLevel)

@@ -1,5 +1,52 @@
 # 화면 계약
 
+## 12/18 판 선택·성장 안내·미루 (lead-queue 1~24)
+
+### 1. 판 위 표시와 지급
+
+본편 WebSession 기본값은 RuleSet.play(), 성장판은 growthV1()이다. 둘 다 9줄이다. 고정 시드 도전은 기존 규칙이다. 아래 예는 별개 필드의 자료형을 보여 준다.
+
+```json
+{
+  "nextRefill":["alarm","weather"],"refillMatchCount":10,
+  "spamHeatPermille":100,
+  "boardGoal":{"id":1,"kind":"burst","target":22,"progress":4,"reward":{"cells":1}},
+  "miruBond":{"hearts":6,"level":2,"memories":{"dare":1800000000000},"dareStreak":2},
+  "miruDareReward":{"cells":1,"leftToday":1}
+}
+```
+
+- nextRefill은 **이번 밀기와 다음 밀기**의 첫 물리 폭발에 대응하는 보충 앱이다. 같은 밀기에서 떨어질 두 줄로 그리면 안 된다. 덱 순환이며 밀기를 마칠 때마다 이동한다. 실제 폭발이 없으면 예고 줄도 떨어지지 않는다. 새 패턴 카드와 중단 규칙이 우선한다. 예약된 패턴이 있으면 필드를 생략한다.
+- 첫 폭발이 예고 앱이면 같은 앱을 연속 보충한다. 첫 줄은 ×10이고 마지막 줄은 ×1이다. 메모가 Lv10 이상이면 한 쌍을 더 예약한다. 남은 빈자리와 중단 조건에 따라 실제 붙는 쌍은 다를 수 있다. 실제 행과 보상은 beats와 state를 사용한다. 겹샌드위치는 다음 7개 패턴을 ABABABA로 예약한다.
+- spamHeatPermille은 이번 밀기 직전 스팸 3줄 이상이면 100, 그 외 0이다. 스팸을 직접 지우면 감액하지 않는다. 스팸 자체 지급과 연쇄 수입은 계속 분리한다.
+- boardGoal은 burst(물리 폭발이 난 밀기 22회), chain3(물리 폭발 3회 이상인 밀기 14회)를 번갈아 준다. 배터리를 쓴 밀기나 첫 안내 무료 밀기가 해당한다. 한 번에 최대 1회, 교환·피버·추가 무료 밀기 제외. 완료하면 배터리 1칸을 자동 지급한다. 가득 차면 예비분이다. 같은 회차에서 id가 증가한 응답만 축하하고 다시 청구하지 않는다.
+- claimMiruDare(now)는 별도 인자 없이 화면에서 성공 확정 직후 한 번. 성공 응답 예는 `{"ok":true,"cells":1,"state":{}}`. Lv3 이상, 마지막 조작 60초 이내, 지난 지급보다 새 밀기, 8분 간격, UTC 하루 3회. 1회 하트 3과 배터리 1칸. 거절 시 cells=0. 본편 밖에서는 지급하지 않는다. 도전 종류·성공 판단은 화면에 있어 서버 검증을 보장하지 않는다.
+- recordMiruBond(event,now)는 hello·pat·praise(UTC 하루 각 1·3·5회, 하트 1) 또는 dareFailed(연승 초기화)로 호출한다. 첫 기억은 Unix ms. 첫 폭발·피버·초기화·동기화는 코어가 남긴다. 저장 JSON의 account.miruBond가 정본이다. 동기화된 세이브에서 복원하고 화면의 기존 기기 하트에 더하지 않는다. 기존 기기 단독 기록은 자동 이관되지 않는다. **Android 호스트에 두 호출을 연결하고 변경 시 저장 필요.** 개발 서버에서는 /api/claimMiruDare, /api/recordMiruBond?event=pat 사용.
+
+### 2. 다음 행동·성장
+
+```json
+{
+  "resetAdvice":{"files":"12","filesShort":"12","stalled":true,"expectedSpeedupPermille":2500},
+  "runRecords":{"current":{"lv10Ms":60000,"lv25Ms":null,"lv50Ms":null,"bestChain":6},"previous":null},
+  "bestUpgrade":{"kind":"level","appId":"memo","gainPermille":125,"cost":"200","currency":"P","n":1},
+  "setProgress":[{"setId":"firewall","tier":1,"owned":1,"need":2,"missingAppIds":["phone"]}],
+  "nextActions":[{"kind":"deck","id":"phone","replaced":"memo","reason":"free_swap","currency":"P","cost":"0","costP":"0","gainPerMinPermille":50}]
+}
+```
+
+- files는 현재 파일 견적, stalled는 최근 로그 성장률이 최고 대비 45% 이하일 때다. 신호가 없으면 false. 기존 resetSuggested와 달리 초기화 가능을 뜻하지 않는다. 예상 가속은 이전 벽까지 추정한 시간 비율의 역수(1000=동일, 없으면 null).
+- 기록은 활동 밀리초다. 회차 종료 시 직전 기록 한 개를 남긴다. 미도달은 null. 새 필드가 없는 옛 저장에서는 최초 관측 시각을 사용한다.
+- nextActions는 최대 3개. 즉시 피버·환생과 지정한 방전 목표를 우선한다. 무료 덱 교체(deck, id를 넣고 replaced를 뺌)는 활성 세트나 변이를 깨지 않는 경우만 제안한다. P 구매는 분당 덱 수입 증가량/비용을 비교한다. upgradeAll은 upgradeN의 n=all에 대응한다. P가 아닌 star·mutation은 별도 확인 시트로만 보낸다. currency=P|ticket|data|trial, cost는 해당 단위의 십진 문자열이다. costP=0만 보고 무료로 표시하지 않는다. 재화별 최고 효율 후보끼리는 분당 증가량으로 비교한다. 일시 효과를 상시 수입으로 추측하지 않으며 conditional_effect는 조건부로 표시한다. bestUpgrade는 level|star|mutation, 후보가 없으면 null. 앱 강화 묶음은 n을 표시한다.
+- setProgress는 다음 단계(완성 시 마지막 단계)의 장착·성급 조건을 충족한 수 owned, 목표 총수 need, 미충족 앱 ID를 준다. 단순 보유와 구분한다.
+- starDisplay.chance는 효과에 확률이 있을 때만 true. 강화 자체는 확정이다. rankForStar 성공 응답에 `{"fromRank":1,"toRank":10,"paidP":"1234"}`를 추가했다. deckUpgrades.lines[].label과 docs/content/star-labels.v1.json의 한·영 보조표를 사용한다. 영문 제목은 App upgrades.
+- bm().passValues.month/Turbo/Ultra 및 activeSpeedPass에 activeIncomeBonusPermille(0/800/800), offlineTimePermille(1000/3500/8000)을 추가했다. 터보는 “플레이 수입 최대 +80% · 오프라인 정산 시간 ×3.5”, 울트라는 “플레이 수입 최대 +80% · 오프라인 정산 시간 ×8”. 부재 인정 시간 상한과 지급 상한이 있다. 게임 속도로 표기하지 않는다.
+
+### 3. 일일 도전과 개발 전용 상태
+
+- 도전 원점수 R, 요일 기준 T. R≤T에서는 floor(1000R/T), 초과분은 1000+floor(1000 log10(R/T)). 10배면 2000점이다. maxWeeklyPointsPerDay=1000000은 전송 안전 한도다. 리플레이와 Functions를 함께 전환한다. 주간 정렬키가 4자리에서 7자리로 바뀌므로 비어 있는 새 UTC 주에 전환하거나 기존 L1 키를 재계산해야 한다. 구형 클라이언트의 상한 점수를 새 점수로 간주하지 않는다.
+- 개발 서버 --growth-v1에서 /api/growthFixture?kind=값 호출. 현재 상태를 교체하므로 실제 계정 사용 금지. ticket은 Battery 1장·데이터 2000, trial/research는 game_blocks와 ott를 넣어 각각 체험·연구 가능, voucher는 star-1 교환권, syncRelease는 동기화 때 돌려받을 ★, challenge는 전용 판 진입 상태. setFire는 2번 스팸을 밀면 effectSources에 kind=set이 온다.
+
 ## 두 번째 세트 편성 미리보기 · 성장판 전용 선택 필드
 
 12/14 · ccr-balance-port · [기존 화면 인계](../status/growth-screen-handoff.md) 기준 cc7d9688 이후 추가분이다. 진행 중인 1·2차 납품은 그대로 계속한다. 다음 통합 때 선택적으로 읽을 수 있다. 별도 저장 슬롯, 일괄 결제, 자동 교체는 없다.

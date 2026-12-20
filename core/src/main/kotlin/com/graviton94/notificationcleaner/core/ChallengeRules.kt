@@ -31,13 +31,19 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, val target: Long) 
         }
     }
 
-    /** Daily maximum is equal in the weekly total, with one fixed calibration published per rule. */
-    fun normalized(raw: BigInteger): Int =
-        (raw * BigInteger.valueOf(MAX_WEEKLY_POINTS.toLong()) / BigInteger.valueOf(target))
-            .min(BigInteger.valueOf(MAX_WEEKLY_POINTS.toLong())).toInt()
+    /** Preserve the old slope up to par. Each additional decade adds another 1000 points. */
+    fun normalized(raw: BigInteger): Int {
+        val par = BigInteger.valueOf(target)
+        if (raw <= par) return (raw.max(ZERO) * BigInteger.valueOf(1000) / par).toInt()
+        val digits = raw.toString()
+        val head = digits.take(15)
+        val decades = StrictMath.log10(head.toDouble() / target) + (digits.length - head.length)
+        return (1000 + StrictMath.floor(1000 * decades + 1e-9).toInt()).coerceAtMost(MAX_WEEKLY_POINTS)
+    }
 
     companion object {
-        const val MAX_WEEKLY_POINTS = 1_000
+        // Transport guard. Seven days must fit an Int.
+        const val MAX_WEEKLY_POINTS = 1_000_000
         fun today(now: Long) = entries[Math.floorMod(dayOf(now) + 3, 7).toInt()]
     }
 }

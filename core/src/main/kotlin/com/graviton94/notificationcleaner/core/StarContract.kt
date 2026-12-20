@@ -32,6 +32,9 @@ internal object StarContract {
         if (r.growthEdition != 1 || s.challengeBoard || id !in StarEvolution.curves) return
         val n = s.account.stars(id).coerceIn(0,r.premiumMaxStars)
         putJsonObject("starDisplay") {
+            put("chance", StarEvolution.curves.getValue(id).kind in setOf(
+                "rollFloorPermille","sandwichPctPoints","copyPercent","extraLinkPercent",
+                "extraPatternPercent","extraCountPercent","extraCellPercent","extraRankPercent","extraFreePercent"))
             put("app",id)
             put("current",step(r,id,n))
             if (n < r.premiumMaxStars) {

@@ -10,6 +10,9 @@ internal data class NextAction(
     val gain: BigInteger = ZERO,
     val reason: String,
     val count: Int = 1,
+    val currency: String = "P",
+    val units: Long = 0,
+    val replaces: String? = null,
 )
 
 internal class ActionForecast(private val engine: Engine, private val state: GameState) {
@@ -85,6 +88,57 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
         return baseline.signum() > 0 && gain.signum() > 0 && action.cost * baseline < gap * gain
     }
 
+    // Only compare costs within the same currency. A free deck improvement is always actionable.
+    private fun ranked(candidates: List<NextAction>) = candidates.sortedWith { a,b ->
+        (b.gain * a.cost).compareTo(a.gain * b.cost).takeIf { it != 0 }
+            ?: b.gain.compareTo(a.gain).takeIf { it != 0 }
+            ?: a.id.compareTo(b.id)
+    }.distinctBy { it.kind to it.id }
+
+    val specials by lazy {
+        val shop = Shop(engine)
+        val options = mutableListOf<NextAction>()
+        fun consider(kind: String, id: String, after: GameState?, currency: String, units: Long) {
+            if (after == null) return
+            val gain = (deckPower(after)-power).max(ZERO)
+            options += NextAction(kind,id,gain=gain,reason=if (gain==ZERO) "conditional_effect" else "special_upgrade",
+                currency=currency,units=units)
+        }
+        for (id in state.active) {
+            val voucher = shop.useStarVoucher(state,id)
+            if (voucher != null) consider("star",id,voucher,"ticket",(state.account.starVouchers-voucher.account.starVouchers).toLong())
+            else shop.upgradePremium(state,id)?.let { consider("star",id,it,"data",state.account.credits-it.account.credits) }
+            val trial = MutationTrials.start(engine.rules,state,id)
+            if (trial != null) consider("mutation",id,trial,"trial",0)
+            else consider("mutation",id,shop.researchMutation(state,id),"data",PrestigeExchange.researchCost)
+        }
+        options.groupBy { it.currency }.values.map { group ->
+            group.sortedWith { a,b -> (b.gain * a.units.toBigInteger()).compareTo(a.gain * b.units.toBigInteger()) }.first()
+        }.sortedByDescending { it.gain }
+    }
+
+    val swap by lazy {
+        val value = engine.deckValuation(state,clears)
+        val guard = StarDeck(engine,state)
+        val sets = if (engine.rules.starMode.hasSets) StarEvolution.setsFor(engine.rules).filter { it.tier(state)>0 } else emptyList()
+        var best: NextAction? = null
+        for (id in state.appLevels.keys-state.active.toSet()) for (old in state.active) {
+            val deck = state.active - old + id
+            if (!engine.canSetDeck(state,deck) || guard.lostMutation(deck) != null) continue
+            if (sets.any { it.tier(state.copy(active=deck)) < it.tier(state) }) continue
+            val gain = engine.manualP(state,value(deck)) / deck.size.toBigInteger() - power
+            if (gain > (best?.gain ?: ZERO)) best = NextAction("deck",id,gain=gain,reason="free_swap",replaces=old)
+        }
+        best
+    }
+
+    val purchases by lazy { spending() }
+
+    fun bestUpgrade(): NextAction? {
+        val levels = purchases.firstOrNull { it.kind == "upgrade" }
+        return (specials + listOfNotNull(levels)).maxByOrNull { it.gain }
+    }
+
     fun spending(): List<NextAction> {
         if (state.wallet.signum() <= 0) return emptyList()
         val candidates = scopeActions.toMutableList()
@@ -104,12 +158,14 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
         for (app in Catalog.forRules(engine.rules)) {
             if (app.id !in state.appLevels) add("buy", app.id, engine.purchaseQuote(state, app.id, equip = true), "equip_on_buy")
         }
-        val ranked = candidates.sortedWith { a, b ->
-            (b.gain * a.cost).compareTo(a.gain * b.cost).takeIf { it != 0 }
-                ?: b.gain.compareTo(a.gain).takeIf { it != 0 }
-                ?: a.id.compareTo(b.id)
-        }.distinctBy { it.kind to it.id }
-        if (ranked.size >= 3) return ranked.take(3)
+        if (engine.rules.choiceBoard) {
+            val limit = if (engine.rules.growthEdition == 1) Int.MAX_VALUE else 4096
+            val (after,n) = engine.upgradeAll(state,limit)
+            // Never advertise a partial batch as the final quote.
+            if (n in 2 until limit) add("upgradeAll","all",after,"income_per_p",n)
+        }
+        val ranked = ranked(candidates)
+        if (ranked.size >= 3) return ranked
 
         // These tools alter board probabilities. The direct-clear model has no reliable P uplift for them.
         val utility = buildList {
@@ -123,6 +179,6 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
                 if (bought !== state) add(NextAction("assist", assist.name, state.wallet - bought.wallet, reason = "board_utility"))
             }
         }
-        return (ranked + utility.sortedBy { it.cost }).take(3)
+        return (ranked + utility.sortedBy { it.cost })
     }
 }

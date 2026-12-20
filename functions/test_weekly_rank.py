@@ -21,7 +21,7 @@ class WeeklyLeagueTest(unittest.TestCase):
         entries = accept_attempt(entries, day - 1, 1, 999)
         score, days, key = season_score(entries, monday + timedelta(days=1), "0")
         self.assertEqual((score, days), (750, 2))
-        self.assertTrue(key.startswith("07502"))
+        self.assertTrue(key.startswith("00007502"))
         self.assertNotEqual(rank_id(board_for(monday), "fixture"), rank_id(board_for(monday + timedelta(weeks=1)), "fixture"))
 
 
@@ -58,12 +58,12 @@ class RankedReceiptTest(unittest.TestCase):
     def test_replay_checks_score_and_core_rules(self):
         from weekly_rank import replay_reason
 
-        self.assertIsNone(replay_reason(self.payload, {"points": 20, "cap": 1000, "swipeLimit": 12}, self.day))
+        self.assertIsNone(replay_reason(self.payload, {"points": 20, "cap": 1000000, "swipeLimit": 12}, self.day))
         self.assertEqual("score_mismatch",
-                         replay_reason(self.payload, {"points": 1000, "cap": 1000, "swipeLimit": 12}, self.day))
+                         replay_reason(self.payload, {"points": 1000, "cap": 1000000, "swipeLimit": 12}, self.day))
         self.assertEqual("invalid_board_replay", replay_reason(self.payload, None, self.day))
         with self.assertRaises(ValueError):
-            replay_reason(self.payload, {"points": 20, "cap": 1000, "swipeLimit": 40}, self.day)
+            replay_reason(self.payload, {"points": 20, "cap": 1000000, "swipeLimit": 40}, self.day)
 
     def test_parallel_replay_runs_share_a_short_lease(self):
         from weekly_rank import checking
@@ -71,3 +71,14 @@ class RankedReceiptTest(unittest.TestCase):
         self.assertFalse(checking({}, 20))
         self.assertTrue(checking({"checkingUntil": 600}, 599))
         self.assertFalse(checking({"checkingUntil": 600}, 600))
+
+    def test_extended_range_and_decimal_order(self):
+        from weekly_rank import attempt_shape, replay_reason
+        self.payload["points"] = 12000
+        self.assertTrue(attempt_shape(self.payload))
+        self.assertIsNone(replay_reason(self.payload, {"points":12000, "cap":1000000, "swipeLimit":12}, self.day))
+        self.assertFalse(attempt_shape(dict(self.payload, points=1000001)))
+        day = date(2026, 12, 14)
+        def key(n):
+            return season_score(accept_attempt({}, day.toordinal(), 1, n), day, "0")[2]
+        self.assertGreater(key(12000), key(9999))

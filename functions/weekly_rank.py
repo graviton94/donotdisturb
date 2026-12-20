@@ -34,7 +34,7 @@ def season_score(daily, day: date, pseudonym: str):
               if str(ordinal) in daily]
     total = sum(scores)
     vector = sorted(scores, reverse=True) + [0] * (7 - len(scores))
-    key = f"{total:04d}{len(scores)}" + "".join(f"{n:04d}" for n in vector) + pseudonym
+    key = f"{total:07d}{len(scores)}" + "".join(f"{n:07d}" for n in vector) + pseudonym
     return total, len(scores), key
 
 
@@ -70,7 +70,7 @@ def attempt_shape(payload):
     return (isinstance(payload, dict)
             and set(payload) == {"runId", "points", "titleId", "moves"}
             and run_id_ok(payload["runId"])
-            and type(payload["points"]) is int and 0 <= payload["points"] <= 1000
+            and type(payload["points"]) is int and 0 <= payload["points"] <= 1000000
             and isinstance(payload["titleId"], str)
             and (not payload["titleId"] or payload["titleId"] in TITLE_IDS)
             and isinstance(payload["moves"], list) and 0 < len(payload["moves"]) <= max(SWIPE_LIMITS))
@@ -96,7 +96,7 @@ def replay_reason(payload, result, day_epoch):
     limit = SWIPE_LIMITS[(day_epoch + 3) % 7]
     if result is None:
         return "invalid_board_replay"
-    if (type(result.get("cap")) is not int or result["cap"] != 1000
+    if (type(result.get("cap")) is not int or result["cap"] != 1000000
             or result.get("swipeLimit") != limit or type(result.get("points")) is not int):
         raise ValueError("rank verifier rules differ")
     if not 0 <= result["points"] <= result["cap"] or result["points"] != payload["points"]:

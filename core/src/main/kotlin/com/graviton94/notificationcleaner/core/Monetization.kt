@@ -119,6 +119,7 @@ data class CommerceOffers(
 
 @Serializable
 data class Account(
+    val miruBond: MiruBond = MiruBond(),
     val credits: Long = 0,
     /** App id → premium stars (0..5). */
     val premium: Map<String, Int> = emptyMap(),

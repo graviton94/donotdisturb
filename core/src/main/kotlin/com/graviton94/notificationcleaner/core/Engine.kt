@@ -179,6 +179,9 @@ data class GameState(
     val latePurchaseGoal: LatePurchaseGoal? = null,
     val runShieldUntil: Long = 0,
     val feverSurge: Boolean = false,
+    val boardGoal: BoardGoal = BoardGoal(),
+    val runTimes: RunTimes = RunTimes(),
+    val previousTimes: RunTimes? = null,
     @kotlinx.serialization.Transient val challengeBoard: Boolean = false,
     @kotlinx.serialization.Transient val runIncomePilot: RunIncomePilot? = null,
     @kotlinx.serialization.Transient val deckMutationPilot: DeckMutationPilot? = null,
@@ -446,9 +449,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             feverDurationAtStart = duration, feverMultAtStart = feverMultiplier(s))
     }
 
+    fun assistMax(s: GameState, item: Assist) =
+        if (rules.choiceBoard && item == Assist.Board) minOf(1, item.max(s.level)) else item.max(s.level)
+
     fun rowCount(s: GameState) = minOf(
         rules.maxRows,
-        rules.baseRows + maxOf(0, s.active.size - 4) / rules.appsPerExtraRow + s.assist(Assist.Board) + s.backup.lv(BackupItem.Board),
+        if (rules.choiceBoard && !s.challengeBoard) rules.baseRows + (if (s.active.size >= 6) 1 else 0) +
+            s.assist(Assist.Board).coerceAtMost(1) + s.backup.lv(BackupItem.Board).coerceAtMost(1)
+        else (if (s.challengeBoard && rules.choiceBoard) 7 else rules.baseRows) + maxOf(0, s.active.size - 4) / rules.appsPerExtraRow + s.assist(Assist.Board) + s.backup.lv(BackupItem.Board),
     ) - if (s.rows.any { it.alert == Alert.Storage }) 1 else 0  // 저장공간 부족 left on the board
 
     fun sandwichPercent(s: GameState) = rules.sandwichPercent + rules.sandwichPerExtraApp * maxOf(0, s.active.size - 4) +
@@ -844,6 +852,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
      */
     fun newGame(now: Long, seed: Long, backup: Backup = Backup()): GameState {
         val layout = listOf("alarm" to 1, "weather" to 2, "memo" to 2, "weather" to 1, "memo" to 2, "alarm" to 1, "weather" to 2)
+            .plus(if (rules.baseRows >= 9) listOf("memo" to 1, "alarm" to 1) else emptyList())
         val rows = layout.mapIndexed { i, (app, n) -> Row(i + 1L, RowKind.App, app, count = n, threshold = rules.threshold) }
         val remembered = Catalog.apps.filter { it.id !in Catalog.starter }.take(backup.lv(BackupItem.RememberedApps)).map { it.id }
         val s = GameState(
@@ -893,7 +902,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
             cycleActiveMs = s.cycleActiveMs,
             prestigeRhythm = afterResetRhythm(s, paid),
-            dailyBonusDay = carriedDailyAppBonuses(s),
+            dailyBonusDay = carriedDailyAppBonuses(s), previousTimes = s.runTimes.mark(s),
         )
     }
 
@@ -957,6 +966,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     /** Max level of a backup item; 알림 가치 한도 raises 알림 가치's. */
     fun backupMax(s: GameState, item: BackupItem) = item.max + when {
+        rules.choiceBoard && item == BackupItem.Board -> 1 - item.max
         item == BackupItem.Value -> 10 * s.backup.cloud.lv(CloudItem.ValueCap)
         item == BackupItem.EventSlot && s.backup.resets >= rules.secondEventSlotResets -> 1
         item == BackupItem.Fever && rules.progressionV3 -> 45
@@ -1050,7 +1060,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 nextMajorEventAt = s.nextMajorEventAt,
                 previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
                 prestigeRhythm = afterSync,
-                dailyBonusDay = carriedDailyAppBonuses(s),
+                dailyBonusDay = carriedDailyAppBonuses(s), previousTimes = s.runTimes.mark(s),
             )
     }
 
@@ -1385,7 +1395,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                         val a = state.active[rng.next(state.active.size)]
                         val others = state.active - a
                         val b = others[rng.next(others.size)]
-                        pattern = listOf(a, b, a, b, a)
+                        pattern = if (rules.choiceBoard && !state.challengeBoard) listOf(a,b,a,b,a,b,a) else listOf(a,b,a,b,a)
                     }
                     EventCard.Otp -> e = state.lastEarned * BigInteger.TEN
                     EventCard.Sale -> s = s.copy(saleNext = true)
@@ -1443,6 +1453,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             if (autoClear && physicalBursts > 0 && !comboUsed && rules.runSpamTreatment == SpamTreatment.Combo)
                 pendingCombo = true
         }
+        var drops = emptyList<String>()
         fun refillChain(): Boolean {
             var replacingSpam = false
             var spawnedSpam = false
@@ -1453,6 +1464,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 val currentSpamChance = baseSpamChance * rules.spamEverySwipes / spamInterval(s)
                 val spamChance = currentSpamChance * BoardTools.spamChainPermille(rules, s.backup.lv(BackupItem.SpamFilter)) / 1_000
                 val row = when {
+                    drops.isNotEmpty() -> Row(nextId++, RowKind.App, drops.first(), count = if (drops.size >= 2) rules.previewCount else 1, threshold = rules.threshold)
+                        .also { drops = drops.drop(1) }
                     (!shield || autoClear && steps + 1 < rules.fallWorkLimit) && !replacingSpam && now >= s.dndUntil && spamChance > 0 && rows.count { it.kind == RowKind.Spam } < spamCap(s) &&
                         rng.next(1_000) < spamChance ->
                         Row(nextId++, RowKind.Spam, copyAt = s.swipes + 1 + rules.spamCopyAfterSwipes)
@@ -1557,6 +1570,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             physicalBursts++
             steps++
             val burstApp = valueApp(s, merged)
+            if (physicalBursts == 1 && falling && pattern.isEmpty()) forecast(state)?.let { app ->
+                val hit = burstApp == app
+                drops = List(if (hit) 2 else 1) { app }
+                if (hit && app == "memo" && (s.appLevels[app] ?: 0) >= 10)
+                    drops = drops + listOf(app, app)
+            }
             val tier = Catalog.app(burstApp).tier
             igniterBp += 5 * (bestTier - tier).coerceAtLeast(0)
             val effects = if (visuals) linkedSetOf<String>() else null
@@ -1831,6 +1850,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             categories[Math.floorMod(mix(roll), categories.size.toLong()).toInt()]
         } else s.trend
 
+        if (rules.choiceBoard && rules.fallingChains && !state.challengeBoard)
+            scaleEarned(rules.boardIncomePermille.toLong(), 1000)
         val baselineIncome = if (isolateMega) earned - trackedMega else earned
         val ordinaryRateIncome = earned - trackedMega
         val passBonus = if (rules.commerceTrial) CommerceTrial.directBonus(s, now) else 0L
@@ -1862,6 +1883,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             scaleEarned(state.feverMultAtStart.toLong() + extra, 1_000)
         }
         val elapsed = rhythmElapsed(s, now)
+        if (rules.choiceBoard && !state.challengeBoard && removed?.kind != RowKind.Spam &&
+            state.rows.count { it.kind == RowKind.Spam } >= 3) scaleEarned(90,100)
         val directEarned = earned
         val support = if (rules.progressionV3) replayFloor(s, elapsed).max(openingSupport(s, elapsed)) - s.runEarned else ZERO
         earned = earned.max(support)
@@ -2046,6 +2069,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 }
             }
         }
+        if (rules.choiceBoard && !state.challengeBoard && !preview && (usesBattery || guided) && !swapping) {
+            val goal = state.boardGoal
+            if (physicalBursts >= goal.chain) {
+                next = if (goal.progress + 1 >= goal.target)
+                    addEnergy(next.copy(boardGoal = BoardGoal(goal.id + 1)), 1, now, true)
+                else next.copy(boardGoal = goal.copy(progress = goal.progress + 1))
+            }
+        }
+        if (!state.challengeBoard) next = next.copy(runTimes = next.runTimes.mark(next))
         if (usesBattery && state.energy > 0 && next.energy == 0) {
             if (next.batteryGoalApp == null) {
                 val goal = openShopApps(state).minByOrNull { appPrice(state, it.id) }
@@ -2266,7 +2298,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 BigInteger.valueOf(100_000_000)).min(cap)
             p - ordinaryPaid
         }
-        return OfflineSettlement(next, p, basePaid, bonus, extra, (offered - p).max(ZERO))
+        return OfflineSettlement(next.copy(runTimes = next.runTimes.mark(next)), p, basePaid, bonus, extra, (offered - p).max(ZERO))
     }
 
     // Targeting ------------------------------------------------------------------------------
@@ -2371,7 +2403,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val chain = o?.chain ?: 0
             val merges = o?.beats?.count { it is Beat.Merged } ?: 0
             val kind = when (row.kind) { RowKind.Event -> 2; RowKind.Spam -> 1; else -> 0 }
-            val key = (chain.toLong() * (rows.size + 1) + merges) * 3 + kind
+            val hit = chain > 0 && state.pattern.isEmpty() && forecast(state)?.let { it == before?.app || it == after?.app } == true
+            val key = ((chain + (if (hit) 3 else 0)).toLong() * (rows.size + 1) + merges) * 3 + kind
             if (key >= bestKey) { best = row.id; bestKey = key }
         }
         return best
@@ -2560,26 +2593,30 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     }
 
     /** Raise the lowest affordable owned app (equipped or not) first. Break level ties by price, then deck order, then the rest. */
-    fun upgradeAll(s: GameState): Pair<GameState, Int> {
-        var cur = s
+    fun upgradeAll(s: GameState, limit: Int = Int.MAX_VALUE): Pair<GameState, Int> {
+        // Only the purchased app changes price. Keep the exact rank / price / stable order
+        // policy without rescanning and copying the whole collection for every single rank.
+        data class Bid(val id: String, val rank: Int, val price: BigInteger, val order: Int)
+        val pending = java.util.PriorityQueue(compareBy(Bid::rank, Bid::price, Bid::order))
+        val ranks = s.appLevels.toMutableMap()
+        var wallet = s.wallet
+        val cap = rankCap(s)
+        fun enqueue(id: String, rank: Int, order: Int) {
+            if (rank >= cap) return
+            val cost = priceAtRank(s,Catalog.app(id),rank)
+            if (cost <= wallet) pending.add(Bid(id,rank,cost,order))
+        }
+        upgradeOrder(s).forEachIndexed { i,id -> ranks[id]?.let { enqueue(id,it,i) } }
         var n = 0
-        while (true) {
-            var choice: String? = null
-            var lowest = Int.MAX_VALUE
-            var cheapest = cur.wallet
-            for (id in upgradeOrder(cur)) {
-                val level = cur.appLevels[id] ?: continue
-                if (level > lowest || level >= rankCap(cur)) continue
-                val price = upgradePrice(cur, id)
-                if (price > cur.wallet || (choice != null && level == lowest && price >= cheapest)) continue
-                choice = id
-                lowest = level
-                cheapest = price
-            }
-            cur = upgrade(cur, choice ?: break)
+        while (n < limit && pending.isNotEmpty()) {
+            val bid = pending.remove()
+            if (bid.price > wallet) continue
+            wallet -= bid.price
+            ranks[bid.id] = bid.rank+1
+            enqueue(bid.id,bid.rank+1,bid.order)
             n++
         }
-        return cur to n
+        return (if (n==0) s else s.copy(wallet=wallet,appLevels=ranks)) to n
     }
 
     /** Every owned app, deck first, for [upgradeAll] and its button. */
@@ -2607,7 +2644,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun buyAssist(s: GameState, a: Assist): GameState {
         val owned = s.assist(a)
         val price = rules.assistPrice(a, owned)
-        if (s.level < a.unlockLevel || owned >= a.max(s.level) || s.wallet < price) return s
+        if (s.level < a.unlockLevel || owned >= assistMax(s,a) || s.wallet < price) return s
         return s.copy(wallet = s.wallet - price, assists = s.assists + (a to owned + 1))
     }
 
