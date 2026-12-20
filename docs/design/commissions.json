@@ -154,12 +154,12 @@
     },
     {
       "id": "sd-bugtime",
-      "title": "SD q01. 버그 타임 첫 소개 (잠자리채 + 보라 버그)",
+      "title": "SD q01. 버그 타임 첫 소개 (글리치·오염 테마)",
       "priority": 1,
       "board": "미루 발주 보드",
       "dest": "tools/game-page/ui/mascot/q01.webp",
       "doc": "docs/design/commission-sd-q01-bugtime.md",
-      "note": "Shown once on the first-ever Bug Time pre-warning card. Placeholder b04 in mockup docs/design/mockups/bugtime-intro.png. Cut 480x480 with white die-cut border.",
+      "note": "Shown inside the first-ever Bug Time intro card; title capsule overlaps its bottom ~15%. Glitch/corruption theme, the opposite of the warm fever card. Mockup docs/design/mockups/bugtime-intro.png (b04 placeholder). Cut 480x480 with white die-cut border.",
       "status": "ordered",
       "items": [
         {
