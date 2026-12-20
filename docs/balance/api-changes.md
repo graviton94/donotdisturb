@@ -1,5 +1,21 @@
 # 화면 계약
 
+## 세트별 플레이 · 성장판 전용
+
+기준 e55a14e5 이후 추가분. 아래는 서로 다른 상황의 응답 발췌다. setPlay가 없으면 기존 표시를 유지한다. 성장판 --growth-v1에서만 읽는다. 금액은 십진 문자열이며 실제 획득은 기존 지급 결과만 사용한다.
+
+```json
+{
+  "setPlay":{"guardWait":0,"guardRecovery":3,"feverExtraMs":0,"forecastSteps":0,"followPermille":0,"cascadeReady":false}
+}
+```
+
+- snapshot 및 state. guardRecovery가 양수이고 guardWait가 0이면 방어 준비 완료. guardWait는 남은 배터리 소모 밀기 수(스팸 제외)이며 덱에서 빼도 남는다. forecastSteps는 예고 적중 시 목표 추가 진도 상한. followPermille은 세 번째 물리 폭발에 더할 천분율이며 cascadeReady는 직전 밀기 성공으로 후속 기회가 있는지 표시한다. feverExtraMs는 다음 시작에 포함되는 시간이다.
+- fever 성공 시 최상위 예시 `{"ok":true,"ignitionExtraMs":3000}`. 이미 durationMs에 포함된다. 덱을 바꿔도 진행 중인 피버는 연장하지 않는다.
+- swipe.effectSources 항목 예시 `{"kind":"set","id":"firewall","refundedCells":1}`, `{"kind":"set","id":"relay","extraGoalSteps":2}`, `{"kind":"set","id":"cascade","followBeforeScaleP":"30","followBeforeScalePShort":"30","addedBeforeScaleP":"105"}`. 발동한 항목에만 추가된다. follow는 added의 일부다. 연쇄 보상에 합산하거나 두 번 표시하지 않는다. 목표는 한 번에 기본 1 + extraGoalSteps만큼 오른다. 다음 목표로 이월하지 않는다.
+- 개발 서버에서 /api/growthFixture?kind=guardPlay 또는 relayPlay 후 id 4를 민다. cascadePlay는 같은 동작 후 준비 상태를 확인한다. ignitionPlay는 바로 fever를 호출한다. 그림이나 버튼을 새로 만들 필요 없이 처음에는 덱 설명과 기존 표시로 안내한다.
+- [설명 원본](../content/star-play.v1.json) extraSec=feverExtraMs/1000, followPct=followPermille/10. [판정과 근거](set-play.md) §1~3.
+
 ## 12/18 판 선택·성장 안내·미루 (lead-queue 1~24)
 
 ### 1. 판 위 표시와 지급
@@ -19,7 +35,7 @@
 - nextRefill은 **이번 밀기와 다음 밀기**의 첫 물리 폭발에 대응하는 보충 앱이다. 같은 밀기에서 떨어질 두 줄로 그리면 안 된다. 덱 순환이며 밀기를 마칠 때마다 이동한다. 실제 폭발이 없으면 예고 줄도 떨어지지 않는다. 새 패턴 카드와 중단 규칙이 우선한다. 예약된 패턴이 있으면 필드를 생략한다.
 - 첫 폭발이 예고 앱이면 같은 앱을 연속 보충한다. 첫 줄은 ×10이고 마지막 줄은 ×1이다. 메모가 Lv10 이상이면 한 쌍을 더 예약한다. 남은 빈자리와 중단 조건에 따라 실제 붙는 쌍은 다를 수 있다. 실제 행과 보상은 beats와 state를 사용한다. 겹샌드위치는 다음 7개 패턴을 ABABABA로 예약한다.
 - spamHeatPermille은 이번 밀기 직전 스팸 3줄 이상이면 100, 그 외 0이다. 스팸을 직접 지우면 감액하지 않는다. 스팸 자체 지급과 연쇄 수입은 계속 분리한다.
-- boardGoal은 burst(물리 폭발이 난 밀기 22회), chain3(물리 폭발 3회 이상인 밀기 14회)를 번갈아 준다. 배터리를 쓴 밀기나 첫 안내 무료 밀기가 해당한다. 한 번에 최대 1회, 교환·피버·추가 무료 밀기 제외. 완료하면 배터리 1칸을 자동 지급한다. 가득 차면 예비분이다. 같은 회차에서 id가 증가한 응답만 축하하고 다시 청구하지 않는다.
+- boardGoal은 burst(물리 폭발이 난 밀기 22회), chain3(물리 폭발 3회 이상인 밀기 14회)를 번갈아 준다. 배터리를 쓴 밀기나 첫 안내 무료 밀기가 해당한다. 기본은 한 번에 최대 1회(성장판 relay 추가 진도는 위 참조), 교환·피버·추가 무료 밀기 제외. 완료하면 배터리 1칸을 자동 지급한다. 가득 차면 예비분이다. 같은 회차에서 id가 증가한 응답만 축하하고 다시 청구하지 않는다.
 - claimMiruDare(now)는 별도 인자 없이 화면에서 성공 확정 직후 한 번. 성공 응답 예는 `{"ok":true,"cells":1,"state":{}}`. Lv3 이상, 마지막 조작 60초 이내, 지난 지급보다 새 밀기, 8분 간격, UTC 하루 3회. 1회 하트 3과 배터리 1칸. 거절 시 cells=0. 본편 밖에서는 지급하지 않는다. 도전 종류·성공 판단은 화면에 있어 서버 검증을 보장하지 않는다.
 - recordMiruBond(event,now)는 hello·pat·praise(UTC 하루 각 1·3·5회, 하트 1) 또는 dareFailed(연승 초기화)로 호출한다. 첫 기억은 Unix ms. 첫 폭발·피버·초기화·동기화는 코어가 남긴다. 저장 JSON의 account.miruBond가 정본이다. 동기화된 세이브에서 복원하고 화면의 기존 기기 하트에 더하지 않는다. 기존 기기 단독 기록은 자동 이관되지 않는다. **Android 호스트에 두 호출을 연결하고 변경 시 저장 필요.** 개발 서버에서는 /api/claimMiruDare, /api/recordMiruBond?event=pat 사용.
 

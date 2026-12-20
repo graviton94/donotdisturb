@@ -202,6 +202,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         val scenes = if (started) takeScenes(before, now, "fever_start") else emptyList()
         return buildJsonObject {
             put("ok", started)
+            if (started && engine.rules.setPlay) put("ignitionExtraMs",SetPlay.read(engine.rules,before).feverExtraMs)
             if (started) put("telemetryEvent", telemetryEvent("fever_start") {
                 put("durationMs", state.feverDurationAtStart); put("multPermille", state.feverMultAtStart)
             })
@@ -2120,6 +2121,15 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                     put("target",goal.target); put("progress",goal.progress)
                     putJsonObject("reward") { put("cells",1) }
                 }
+                if (engine.rules.setPlay) putJsonObject("setPlay") {
+                    val play = SetPlay.read(engine.rules,s)
+                    put("guardWait",s.guardWait)
+                    put("guardRecovery",play.guardRecovery)
+                    put("feverExtraMs",play.feverExtraMs)
+                    put("forecastSteps",play.forecastSteps)
+                    put("followPermille",play.followPermille)
+                    put("cascadeReady",s.cascadeReady && play.followPermille>0)
+                }
                 put("refillMatchCount",engine.rules.previewCount)
                 if (s.pattern.isEmpty()) putJsonArray("nextRefill") {
                     for (offset in 0..1) engine.forecast(s,offset)?.let { add(JsonPrimitive(it)) }
@@ -2420,6 +2430,10 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
             for (id in o.effectSources) addJsonObject {
                 val set = StarEvolution.setsFor(engine.rules).find { it.id == id }
                 o.setGaugeAdded[id]?.let { put("addedGaugeBp", it) }
+                if (id == "firewall" && o.guardRefund>0) put("refundedCells",o.guardRefund)
+                if (id == "relay" && o.relaySteps>0) put("extraGoalSteps",o.relaySteps)
+                if (id == "cascade" && o.followAddedBeforeScale.signum()>0)
+                    amount("followBeforeScaleP",o.followAddedBeforeScale)
                 if (id == "relay") amount("addedBeforeScaleP",o.relayAddedBeforeScale)
                 if (id == "cascade") amount("addedBeforeScaleP",o.cascadeAddedBeforeScale)
                 put("id", id)

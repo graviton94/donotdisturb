@@ -92,6 +92,8 @@ data class RuleSet(
     val deepSteps: Boolean = false,
     val phoneGuard: Boolean = false,
     internal val counterBp: Int = 0,
+    internal val setPlay: Boolean = false,
+    internal val mutePlayForAudit: String? = null,
     internal val relay: StarSet? = null,
     val premiumMaxStars: Int = 5,
     /** Each premium star multiplies the app's value by this. */
@@ -756,7 +758,7 @@ data class RuleSet(
 
         /** Single integration point for host, JVM server and economy runs. */
         fun growthV1() = play().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
-            growthEdition = 1, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true)
+            growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true)
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()

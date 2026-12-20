@@ -179,6 +179,8 @@ data class GameState(
     val latePurchaseGoal: LatePurchaseGoal? = null,
     val runShieldUntil: Long = 0,
     val feverSurge: Boolean = false,
+    val guardWait: Int = 0,
+    val cascadeReady: Boolean = false,
     val boardGoal: BoardGoal = BoardGoal(),
     val runTimes: RunTimes = RunTimes(),
     val previousTimes: RunTimes? = null,
@@ -283,6 +285,9 @@ data class SwipeOutcome(
     val cascadeAddedBeforeScale: BigInteger = ZERO,
     val setGaugeAdded: Map<String,Int> = emptyMap(),
     val relayAddedBeforeScale: BigInteger = ZERO,
+    val guardRefund: Int = 0,
+    val relaySteps: Int = 0,
+    val followAddedBeforeScale: BigInteger = ZERO,
 ) {
     val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid + prestigeCarryPaid
 }
@@ -433,7 +438,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun feverDurationMs(s: GameState): Long {
         val rank = feverLevel(s).coerceIn(0, if (rules.progressionV3) 50 else 5)
         if (!rules.progressionV3) return 10_000L + 200L * rank
-        return 10_000L + 150L * rank + 1_000L * (rank / 10)
+        return 10_000L + 150L * rank + 1_000L * (rank / 10) + SetPlay.read(rules,s).feverExtraMs
     }
 
     fun feverMultiplier(s: GameState): Int {
@@ -1304,6 +1309,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var pattern = state.pattern
         val regionAdd = mutableMapOf<Region, BigInteger>()
         val categoryAdd = mutableMapOf<Category, BigInteger>()
+        val play = SetPlay.read(rules,state)
+        var followAdded = ZERO
+        var forecastHit = false
+        var relaySteps = 0
         var relayAdded = ZERO
         var cascadeAdded = ZERO
         val setGaugeAdded = if (rules.starMode.hasSets && visuals) linkedMapOf<String,Int>() else null
@@ -1572,6 +1581,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val burstApp = valueApp(s, merged)
             if (physicalBursts == 1 && falling && pattern.isEmpty()) forecast(state)?.let { app ->
                 val hit = burstApp == app
+                forecastHit = hit
                 drops = List(if (hit) 2 else 1) { app }
                 if (hit && app == "memo" && (s.appLevels[app] ?: 0) >= 10)
                     drops = drops + listOf(app, app)
@@ -1603,7 +1613,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     }
                     val rate = if (link == null) 0 else setValue(s,link)
                     if (link != null && rate > 0 && burstPaid.signum() > 0) {
-                        val added = burstPaid * BigInteger.valueOf(rate.toLong()) / thousand
+                        if (physicalBursts == 3 && state.cascadeReady && !swapping)
+                            followAdded = burstPaid * play.followPermille.toBigInteger() / thousand
+                        val added = burstPaid * BigInteger.valueOf(rate.toLong()) / thousand +
+                            if (physicalBursts == 3) followAdded else ZERO
                         if (added.signum() > 0) sources?.add(link.id)
                         if (physicalBursts == 2) relayAdded += added else cascadeAdded += added
                         burstPaid += added
@@ -2069,12 +2082,33 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 }
             }
         }
+        // A real paid removal must create a burst. Free moves and repeated spam cannot recharge the guard.
+        val refund = usesBattery && play.guardRecovery > 0 && state.guardWait == 0 &&
+            removed?.kind == RowKind.Spam && physicalBursts > 0 && energy == left
+        if (rules.setPlay && !state.challengeBoard) {
+            next = next.copy(
+                guardWait = when {
+                    refund -> play.guardRecovery
+                    usesBattery && removed?.kind != RowKind.Spam -> (state.guardWait-1).coerceAtLeast(0)
+                    else -> state.guardWait
+                },
+                cascadeReady = play.followPermille > 0 && physicalBursts >= 3 && !swapping,
+            )
+            if (refund) {
+                next = addEnergy(next,1,now,true)
+                sources?.add("firewall")
+            }
+        }
         if (rules.choiceBoard && !state.challengeBoard && !preview && (usesBattery || guided) && !swapping) {
             val goal = state.boardGoal
             if (physicalBursts >= goal.chain) {
-                next = if (goal.progress + 1 >= goal.target)
+                if (forecastHit && physicalBursts >= 2 && usesBattery) {
+                    relaySteps = minOf(play.forecastSteps, (goal.target-goal.progress-1).coerceAtLeast(0))
+                    if (relaySteps > 0) sources?.add("relay")
+                }
+                next = if (goal.progress + 1 + relaySteps >= goal.target)
                     addEnergy(next.copy(boardGoal = BoardGoal(goal.id + 1)), 1, now, true)
-                else next.copy(boardGoal = goal.copy(progress = goal.progress + 1))
+                else next.copy(boardGoal = goal.copy(progress = goal.progress + 1 + relaySteps))
             }
         }
         if (!state.challengeBoard) next = next.copy(runTimes = next.runTimes.mark(next))
@@ -2104,7 +2138,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) ordinaryPaid - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
-            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded)
+            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund) 1 else 0, relaySteps, followAdded)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */
@@ -2112,7 +2146,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val need = minSlots(s) - s.active.size
         if (need <= 0) return s
         val extra = s.appLevels.keys.filter { it !in s.active }.sortedByDescending { Catalog.app(it).tier * 10 + Catalog.app(it).order }.take(need)
-        return stabilizeBoard(s.copy(active = s.active + extra))
+        return stabilizeBoard(s.copy(active = s.active + extra, cascadeReady = s.cascadeReady && extra.isEmpty()))
     }
 
     /** New rows arrive at the top until the board is full again. */
@@ -2510,7 +2544,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
             else -> s.active
         }
-        return bought.copy(active = active)
+        return bought.copy(active = active, cascadeReady = bought.cascadeReady && active == bought.active)
     }
 
     private val earlyProLevels = mapOf("alarm" to 10, "weather" to 11, "memo" to 12, "flash" to 13, "calc" to 14, "recorder" to 15)
@@ -2656,6 +2690,6 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun setDeck(s: GameState, apps: List<String>, cards: List<EventCard> = s.equipped): GameState? {
         val ok = canSetDeck(s, apps) && cards.distinct().size == cards.size && cards.size <= eventSlots(s) &&
             s.events.containsAll(cards)
-        return if (ok) stabilizeBoard(s.copy(active = apps, equipped = cards)) else null
+        return if (ok) stabilizeBoard(s.copy(active = apps, equipped = cards, cascadeReady = s.cascadeReady && apps == s.active)) else null
     }
 }
