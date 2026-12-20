@@ -1,5 +1,39 @@
 # 화면 계약
 
+## 12/20 리듬 리뉴얼 · lead-queue 25~30
+
+기준 ccr-miru-live-pilot f7d1fd36(5d30b3ee 포함) 이후. 기본 play 및 성장판 공통. 아래 항목은 일일 도전과 순위 계산에 사용하지 않는다. 12/18 설명에서 **판 크기·예고 길이·Board 효과**를 아래로 대체한다.
+
+### 1. 판과 미래시 (25·26·30)
+
+기본 9줄, 앱 6개 이상이면 10줄. 저장 공간 부족은 기존처럼 한 줄 감소. 10줄 초과 저장은 아래 10줄을 남기고 추가 지급 없이 연다. 덱을 줄일 때는 기존 판이 자연스럽게 줄도록 보충만 줄인다. 보조와 백업의 Board는 각각 첫 폭발 예고 적중 수입 +5%, 합산 +10%로 바뀐다. 이름과 조건은 [한·영 설명](../content/star-labels.v1.json)의 byId 안 assist.Board, backup.Board를 우선한다. panel의 assists·backupShop 해당 항목에 forecastBonusPermille=50, snapshot에는 소유한 합계다. 이전의 ‘줄 +1’ 설명을 표시하지 않는다.
+
+```json
+{"nextRefill":["alarm","memo","alarm","memo","alarm"],"refillMatchCount":10,"forecastBonusPermille":50,"combo":3,"patternNote":{"id":1,"apps":["memo","alarm"],"startsAtSlot":1,"progress":0,"reward":{"bonusPermille":150}}}
+```
+
+예고는 현재부터 앞으로 다섯 번 밀기의 첫 물리 폭발 보충 앱이다. 패턴 카드 예약 시 nextRefill·patternNote를 함께 생략한다. 과열 때 화면에서 일부만 보여도 배열을 자르지 않는다. 미래시 칸 해금은 보류한다.
+
+### 2. 밀기 판정과 노트 (27·28)
+
+```json
+{"judge":{"grade":"perfect","combo":4,"comboBonusPermille":15},"state":{"combo":4,"judge":{"grade":"perfect","combo":4,"comboBonusPermille":15}},"patternCompleted":true}
+```
+
+예고가 있던 본편 밀기에는 최상위 forecastHit(boolean)가 적중 여부다. 보충 개수로 추측하지 않는다. 성공한 본편 밀기 응답의 최상위와 그 응답 state에 같은 judge를 준다. 화면은 state만 한 번 읽는다. 평소 snapshot에는 combo만 있고 grade를 재생하지 않는다. 거절·교환·도전에는 judge가 없다. 같은 상태·시각·난수로 각 줄의 직접 지급 예상액을 비교한다. 판 보너스와 스팸 직접 지급, 한도는 반영하고 성장 보정·준비금·콤보 자체는 뺀다. 90% 이상 perfect, 60% 이상 great, 나머지와 0점은 good. 앞의 두 등급은 연속 수를 올린다. good과 교환은 끊는다. 두 번째부터 +5‰씩 최대 +30‰. 박자·속도 판정은 없다.
+
+노트는 회차 13·14번째 밀기부터 16수 간격으로 두 번 연속 예고를 맞히는 목표다. startsAtSlot은 0부터 세고 0은 지금이다. apps는 남은 앱만 담는다. 첫 성공 뒤 progress=1, apps는 한 개다. 빗나가거나 예약 패턴이 가리면 두 번째 보상이 없다. 완성한 응답만 patternCompleted=true. 그 밀기에 +150‰. 추가 청구 없음.
+
+### 3. 변칙 판 (29)
+
+```json
+{"specialStage":{"kind":"forecast_hunt","startsInSwipes":2,"activeMs":0,"bonusLeft":5}}
+```
+
+일반 밀기 48번마다 두 종류를 번갈아 연다. 시작 4수 전부터 1수 전까지 예고, 시작하면 startsInSwipes=0, activeMs는 남은 밀리초(최대 30000). 평소에는 객체를 생략한다. 기기 벽시계 기준으로 재실행·백그라운드 시간도 흐른다. 이 30초에는 배터리와 무료 밀기권을 쓰지 않는다. 변칙 중 밀기는 다음 변칙 예고를 당기지 않는다. 성공한 수에만 응답 stageBonusPermille=250, 최대 다섯 번이다. 이후에도 종료 전까지 무료다. forecast_hunt는 첫 폭발이 예고 앱일 때, spam_rush는 스팸을 직접 지울 때 성공한다. 러시에서는 스팸 바로 위아래의 서로 다른 앱도 윗앱으로 합친다. 스팸 자체 지급에는 러시 가산만 적용하고 정수로 내린다. 연쇄가 없거나 상한에 걸린 경우 실제 추가액이 0일 수 있다. 노트·판 보조·변칙은 더해서 한 번, 콤보는 이후에 적용하고 기존 지급 상한에서 자른다. 별도 지갑 지급이 아니다.
+
+개발 서버 --growth-v1에서 /api/growthFixture?kind=hunt 또는 rush 후 두 번 밀면 해당 판이 시작한다. note는 id 4를 밀어 첫 음을 맞춘다. 현재 화면의 laneJudge는 st.judge, 변칙 접힘은 st.specialStage.activeMs를 읽는다. 새 장면 없이 노트 연결선, 판정 한 번, 남은 보너스 횟수만 표시하면 된다.
+
 ## 세트별 플레이 · 성장판 전용
 
 기준 e55a14e5 이후 추가분. 아래는 서로 다른 상황의 응답 발췌다. setPlay가 없으면 기존 표시를 유지한다. 성장판 --growth-v1에서만 읽는다. 금액은 십진 문자열이며 실제 획득은 기존 지급 결과만 사용한다.
