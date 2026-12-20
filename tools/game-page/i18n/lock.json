@@ -3944,9 +3944,13 @@
 "d21cc18626",
 "3d0d38dee3"
 ],
-"ui:lane_combo": [
-"cd64af7ef5",
-"2aabe70af0"
+"ui:lane_ct_combo": [
+"acca9bb822",
+"c0977d1945"
+],
+"ui:lane_ct_streak": [
+"8718dfbead",
+"d1b8bcae98"
 ],
 "ui:lane_goal_burst": [
 "b1dd532977",
@@ -3967,10 +3971,6 @@
 "ui:lane_goal_help_chain3": [
 "5f64ac2c2e",
 "2291919800"
-],
-"ui:lane_goal_help_forecast": [
-"713882561b",
-"b0747aac67"
 ],
 "ui:lane_goal_help_spam": [
 "4c0983c356",
@@ -5887,10 +5887,6 @@
 "ui:quest_chain3": [
 "04ad86352d",
 "0fc01fbb5a"
-],
-"ui:quest_forecast": [
-"27341e15ec",
-"5407803b0f"
 ],
 "ui:quest_spam": [
 "151287f037",

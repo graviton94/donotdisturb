@@ -1970,7 +1970,6 @@
  "lane_stage": "Twist",
  "lane_stage_live": "Twist · {0}s",
  "tile_dnd": "DND",
- "lane_combo": "{0} combo",
  "judge_perfect": "PERFECT",
  "judge_great": "GREAT",
  "judge_good": "GOOD",
@@ -1978,9 +1977,9 @@
  "quest_swipe": "Swipes",
  "quest_chain3": "3-chains",
  "quest_spam": "Clear spam",
- "quest_forecast": "Call it",
  "quest_x10": "Pop ×10",
  "lane_goal_help_spam": "Each spam you clear counts 1. Reach {0} for 1 battery cell!",
- "lane_goal_help_forecast": "When the lane's leftmost app pops first, it counts 1. Reach {0} for 1 battery cell!",
- "lane_goal_help_x10": "Each ×10 stack you pop counts 1. Reach {0} for 1 battery cell!"
+ "lane_goal_help_x10": "Each ×10 stack you pop counts 1. Reach {0} for 1 battery cell!",
+ "lane_ct_streak": "streak",
+ "lane_ct_combo": "combo"
 }

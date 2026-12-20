@@ -1970,7 +1970,6 @@
  "lane_stage": "변칙",
  "lane_stage_live": "변칙 판 · {0}초",
  "tile_dnd": "방해 금지",
- "lane_combo": "{0} 콤보",
  "judge_perfect": "PERFECT",
  "judge_great": "GREAT",
  "judge_good": "GOOD",
@@ -1978,9 +1977,9 @@
  "quest_swipe": "밀기",
  "quest_chain3": "3연쇄",
  "quest_spam": "스팸 치우기",
- "quest_forecast": "예고 맞히기",
  "quest_x10": "×10 터뜨리기",
  "lane_goal_help_spam": "스팸을 하나 치울 때마다 1씩 올라요. {0}개면 배터리 1칸!",
- "lane_goal_help_forecast": "띠 맨 왼쪽 앱이 가장 먼저 터지면 1씩 올라요. {0}번이면 배터리 1칸!",
- "lane_goal_help_x10": "×10 묶음 줄을 터뜨리면 1씩 올라요. {0}개면 배터리 1칸!"
+ "lane_goal_help_x10": "×10 묶음 줄을 터뜨리면 1씩 올라요. {0}개면 배터리 1칸!",
+ "lane_ct_streak": "연속",
+ "lane_ct_combo": "콤보"
 }
