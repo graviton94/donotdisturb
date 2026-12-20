@@ -1129,8 +1129,8 @@
 "e3567046ce"
 ],
 "ui:assist_Board_d": [
-"d0752015b6",
-"f43e0c90ae"
+"b99c1f40c3",
+"21cde7acff"
 ],
 "ui:assist_Overload": [
 "9339a1d698",
@@ -3993,20 +3993,56 @@
 "4e2f0f6bda"
 ],
 "ui:lane_hit": [
-"64ae6aac8b",
-"e7bd566347"
+"5cf09dddcf",
+"c115ade8ef"
+],
+"ui:lane_hit_bonus": [
+"4e4b1df901",
+"77e40c48d8"
+],
+"ui:lane_hunt": [
+"087df3c00b",
+"f25603e960"
+],
+"ui:lane_hunt_tip": [
+"730cd92692",
+"25d26d3004"
+],
+"ui:lane_note": [
+"d5f806810c",
+"e6d1be575f"
+],
+"ui:lane_note_done": [
+"010285e93e",
+"e5c62888bb"
 ],
 "ui:lane_pattern": [
 "4f59c9aa7a",
 "e81b515435"
 ],
+"ui:lane_rush": [
+"3bb7992984",
+"4259d11f68"
+],
+"ui:lane_rush_tip": [
+"21b5c48c00",
+"7cd1dd18ef"
+],
 "ui:lane_stage": [
 "68644ad0b0",
 "322b3d4000"
 ],
-"ui:lane_stage_live": [
-"43dd2bb2ef",
-"5a3e600fd3"
+"ui:lane_stage_help": [
+"e0cdba2e49",
+"50d1134351"
+],
+"ui:lane_twist_end": [
+"c014d17973",
+"f826bcd228"
+],
+"ui:lane_twist_go": [
+"7ff7bb723e",
+"a43dbeaca1"
 ],
 "ui:lang_line_chars": [
 "e77de2c37d",
