@@ -1932,7 +1932,7 @@
  "lane_goal_chain3": "3연쇄 {0}/{1}",
  "lane_hit": "예고 적중! ×10",
  "lane_goal_done": "목표 달성! 배터리 +1",
- "lane_help": "맨 왼쪽 앱이 이번 밀기에서 가장 먼저 터지면, 그 앱이 ×10 묶음으로 바로 내려와요. 금색 테두리 줄이 그 앱이에요. 오른쪽 칸은 그다음 밀기들의 예고예요.",
+ "lane_help": "맨 왼쪽 앱이 이번 밀기에서 가장 먼저 터지면, 그 앱이 ×10 묶음으로 바로 내려와요. 금색 테두리 줄이 그 앱이에요. 오른쪽 칸은 그다음 밀기들의 예고예요. 아래 주황 막대가 다 차면 띠를 눌러 피버를 켜요.",
  "lane_heat_help": "스팸이 3개 이상 쌓이면, 다른 줄을 밀 때 수입이 10% 줄어요. 스팸 줄을 직접 밀면 줄지 않아요.",
  "lane_goal_help_burst": "알림이 터지는 밀기를 {0}번 하면 배터리 1칸을 받아요. 밀기 한 번에 1씩 올라요.",
  "lane_goal_help_chain3": "한 번에 3번 이상 터지는 밀기를 {0}번 하면 배터리 1칸을 받아요.",
@@ -1969,5 +1969,11 @@
  "bu_mutation": "변이",
  "lane_stage": "변칙",
  "lane_stage_live": "변칙 판 · {0}초",
- "tile_dnd": "방해 금지"
+ "tile_dnd": "방해 금지",
+ "lane_fever_ready": "피버! 눌러요",
+ "lane_combo": "{0} 콤보",
+ "judge_perfect": "PERFECT",
+ "judge_great": "GREAT",
+ "judge_good": "GOOD",
+ "dock_handle": "메뉴"
 }

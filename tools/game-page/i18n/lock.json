@@ -2404,6 +2404,10 @@
 "877a0aebe2",
 "9448433f87"
 ],
+"ui:dock_handle": [
+"47d0bc39de",
+"c784aaa347"
+],
 "ui:dock_reward": [
 "59285121b5",
 "6adc37c22d"
@@ -3868,6 +3872,18 @@
 "4d4bd66ef8",
 "bd6a095884"
 ],
+"ui:judge_good": [
+"e3499f266b",
+"e3499f266b"
+],
+"ui:judge_great": [
+"91b15bc816",
+"91b15bc816"
+],
+"ui:judge_perfect": [
+"9694fe23aa",
+"9694fe23aa"
+],
 "ui:keep_this_phone": [
 "ead5ffb12c",
 "266f410abe"
@@ -3928,6 +3944,14 @@
 "d21cc18626",
 "3d0d38dee3"
 ],
+"ui:lane_combo": [
+"cd64af7ef5",
+"2aabe70af0"
+],
+"ui:lane_fever_ready": [
+"cd7eb35c3f",
+"9ff63d7fdc"
+],
 "ui:lane_goal_burst": [
 "b1dd532977",
 "c3883cc441"
@@ -3957,8 +3981,8 @@
 "0e3782f674"
 ],
 "ui:lane_help": [
-"24736ce481",
-"f130370eb6"
+"7d2cb63407",
+"f0ba6fe9a9"
 ],
 "ui:lane_hit": [
 "64ae6aac8b",

@@ -143,7 +143,7 @@ h1,h2,h3,.bp-h{text-wrap:balance}
 html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;display:block;touch-action:none}#stage-2d{position:fixed;display:block;pointer-events:none}
-#stage-ui{position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;display:block;pointer-events:none}
+#stage-ui{position:fixed;z-index:var(--z-chrome);top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;display:block;pointer-events:none}
 
 /* ---- pull-down shade + sheets (screens-v1 Shade · Shop · Upgrade · Deck · Reset, dark) ---- */
 :root{color-scheme:dark;--bg:#0D0907;--ink:#F6F1EA;--sub:#B3A89B;--line:#FFFFFF1A;--card:#FFFFFF14;--soft:#FFFFFF14;--soft2:#FFFFFF1F;--dash:#FFFFFF33;
@@ -1239,13 +1239,22 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 #lane .lq.slide{animation:lqslide .2s cubic-bezier(.2,.8,.3,1)}@keyframes lqslide{0%{transform:translateX(24px);opacity:.5}}#lane .lq.b0 .now{animation:lqb0 .28s ease-out}#lane .lq.b1 .now{animation:lqb1 .28s ease-out}@keyframes lqb0{30%{transform:scale(1.07)}}@keyframes lqb1{30%{transform:scale(1.07)}}
 #lane .ln-pt{position:relative;z-index:1;opacity:.7;font-weight:700;padding-left:6px}#lane .ln-heat{flex:none;margin-left:6px;padding:0 8px;background:linear-gradient(#FFD2CC,#FF8A7A);border-color:#D8402F;color:#5A0E05}#lane .ln-heat svg{width:13px;height:13px;fill:#E8361F}
 #lane .ln-goal{flex:none;margin-left:6px;padding:0 10px 0 4px;--p:0}#lane .ln-goal svg{width:calc(var(--ln-h,34px) - 8px);height:calc(var(--ln-h,34px) - 8px);transform:rotate(-90deg)}#lane .ln-goal circle{fill:none;stroke-width:5}#lane .ln-goal .tr{stroke:#0001}#lane .ln-goal .pg{stroke:#34C759;stroke-linecap:round;stroke-dasharray:calc(var(--p) * 100) 100;transition:stroke-dasharray .5s linear}#lane .ln-goal.c3 .pg{stroke:#FF9500}
-body.lane-on #stage-dare,body.lane-on #stage-streak{top:var(--ln-top);height:var(--ln-h)}body.lane-on #stage-dare{left:auto;right:var(--ln-right);max-width:46%}body.lane-on.dare-on #lane .ln-goal{visibility:hidden}body.lane-on.lane-hot #stage-streak{display:none!important}body.lane-on #stage-streak{z-index:calc(var(--z-board-ui) + 1);right:calc(var(--ln-right) + var(--ln-side,80px) + 6px)}body.lane-tight #lane .lq>:nth-child(n+4){display:none}
+body.lane-on #stage-dare{top:var(--ln-top);height:var(--ln-h)}body.lane-on #stage-streak{top:calc(var(--ln-top) - 9px);left:calc(var(--ln-left,24px) + 60px);right:auto!important;height:20px;padding:0 6px 0 3px;border-width:1.5px;box-shadow:0 1px 0 #2A1E14;font-size:10.5px}body.lane-on #stage-streak svg{width:13px;height:13px}body.lane-combo #stage-streak{display:none!important}body.lane-on #stage-dare{left:auto;right:var(--ln-right);max-width:46%}body.lane-on.dare-on #lane .ln-goal{visibility:hidden}body.lane-on.lane-hot #stage-streak{display:none!important}body.lane-on #stage-streak{z-index:calc(var(--z-board-ui) + 1);right:calc(var(--ln-right) + var(--ln-side,80px) + 6px)}body.lane-tight #lane .lq>:nth-child(n+4){display:none}
 #stage-goal.gtile{top:var(--gt-top);left:var(--gt-left);width:72px;height:auto;min-height:0;max-width:none;transform:none;display:flex;flex-direction:column;align-items:center;gap:var(--gt-gap,5px);padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;line-height:1;opacity:var(--tile-a,1)}#stage-goal.gtile::before,#stage-goal.gtile::after{display:none}
 #stage-goal.gtile .gi{flex:none;width:var(--gt-d,48px);height:var(--gt-d,48px);border-radius:50%;padding:4px;box-sizing:border-box;background:conic-gradient(#F0A000 calc(var(--p) * 1turn),#8882 0)}#stage-goal.gtile .gi img,#stage-goal.gtile .gi svg{width:100%;height:100%;border-radius:50%;display:block}#stage-goal.gtile .gi.lock{filter:none;opacity:1}#stage-goal.gtile .gi.lock>*{filter:grayscale(1);opacity:.6}
 #stage-goal.gtile .gn{display:none}#stage-goal.gtile .gp{height:auto;padding:0;background:none;font:600 12px/1 var(--font);color:var(--m-on-surface);box-shadow:none}#stage-goal.gtile.ready{border:0;box-shadow:none;animation:none}#stage-goal.gtile.ready .gi{background:conic-gradient(#34C759 1turn,#0000 0);animation:goalready 1.6s ease-in-out infinite}#stage-goal.gtile.ready .gp{color:#1E8E3E;font-weight:900}
 #stage-goal.gtile.tick{animation:gtick .5s cubic-bezier(.3,1.6,.5,1)}@keyframes gtick{35%{transform:scale(1.1)}}.reduce #stage-goal.gtile.ready .gi{animation:none}
 #lane .ln-goal.tick{animation:lntick .5s cubic-bezier(.3,1.6,.5,1)}@keyframes lntick{35%{transform:scale(1.1)}}#lane .lq .now.hit{animation:lnhit .6s cubic-bezier(.3,1.6,.5,1)}@keyframes lnhit{40%{transform:scale(1.25)}}
-.reduce #lane *,body.reduce #lane *{animation:none!important;transition:none!important}body.chal-on #lane{display:none!important}body.plate-show #lane{opacity:.4}
+.reduce #lane *,body.reduce #lane *{animation:none!important;transition:none!important}
+#lane .ln-fv{position:absolute;left:8px;right:8px;bottom:3px;height:4px;border-radius:2px;background:#0001;overflow:hidden;pointer-events:none;z-index:1}#lane .ln-fv::after{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--fv,0) * 100%);border-radius:2px;background:linear-gradient(90deg,#F6C453,#FF6B3D)}#lane.fv-live .ln-fv::after{background:linear-gradient(90deg,#FF3B30,#FF8A3D)}
+#lane .ln-fvr{display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:2;padding:5px 9px;border-radius:999px;background:linear-gradient(#FFE58A,#FFB000);color:#4A2A00;font:900 11.5px/1 var(--font);box-shadow:0 2px 0 #B87400}
+#lane.fv-ready .ln-fvr{display:block}#lane.fv-ready .ln-fc{border-color:#FFB000;box-shadow:0 0 0 2px #FFB000,0 0 14px #FFB00099;animation:lnfv .83s ease-in-out infinite}@keyframes lnfv{50%{box-shadow:0 0 0 3px #FFD23F,0 0 22px #FFB000CC}}
+#lane .ln-cb{position:absolute;left:60px;top:-9px;z-index:2;padding:3px 6px;border-radius:7px;background:#2A1E14;color:#FFE7A0;font:900 10.5px/1 var(--font);pointer-events:none}#lane .ln-cb.pop{animation:streakpop .45s cubic-bezier(.3,1.7,.5,1)}
+body.plate-live #lane .lq,body.plate-live #lane .ln-goal>*,body.plate-live #lane .ln-pt,body.plate-live #lane .ln-fvr,body.plate-live #lane .ln-fc::before{opacity:0;transition:opacity .15s}body.plate-live.lane-on :is(#stage-streak,#stage-dare){opacity:.15}
+#stage-goal.gmini{--goal-h:26px;top:var(--gm-top)!important;left:var(--gm-left,10px)!important;right:auto!important;transform:none!important;max-width:54%!important;opacity:var(--tile-a,1)}
+#dock{transition:transform .3s cubic-bezier(.3,.8,.3,1)}body.stage-fold #dock{transform:translateY(calc(100% + 14px))}body.stage-fold.fold-peek #dock{transform:none}
+#dock-handle{display:none;position:fixed;z-index:var(--z-chrome);left:50%;bottom:calc(var(--sb,0px) + 4px);transform:translateX(-50%);align-items:center;gap:4px;height:28px;margin:0;padding:0 14px;border:1px solid var(--g-line);border-radius:999px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 8px #0003;font:800 12px/1 var(--font);cursor:pointer}body.stage-fold:not(.fold-peek) #dock-handle{display:flex}
+body.stage-fold :is(#stage-lv,#stage-goal){opacity:0!important;pointer-events:none}body.chal-on #lane{display:none!important}body.plate-show #lane{opacity:.4}
 #stage-dare{position:fixed;z-index:var(--z-board-ui);top:var(--goal-top,var(--hud2));left:10px;height:var(--goal-h,28px);max-width:48%;display:flex;align-items:center;gap:4px;margin:0;padding:0 10px 0 7px;border:2px solid #2A1E14;border-radius:999px;background:linear-gradient(#FFE3EE,#FF9DBF);color:#2A1E14;box-shadow:0 2px 0 #2A1E14;font:900 12px/1 var(--font);font-variant-numeric:tabular-nums;box-sizing:border-box;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}#stage-dare[hidden]{display:none}#stage-dare .bh{flex:none;width:15px;height:15px;fill:#E8294F;stroke:#2A1E14;stroke-width:1.6}#stage-dare span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#stage-dare b{flex:none;opacity:.7;font-weight:800}body.dare-on #stage-goal{max-width:46%}body.dare-on.streak-on #stage-goal{max-width:40%;right:calc(16px + var(--streak-w,62px))}   /* dare left, streak right: the goal sits between, not under the streak (12-18) */body.chal-on #stage-dare{display:none!important}
 #miru .ax b .bh{width:11px;height:11px;fill:#FF4D6D;vertical-align:-1px;margin:0 1px 0 5px}.fpop.heart{color:#FF8FAB}.fpop .bh{width:18px;height:18px;fill:#FF4D6D;filter:drop-shadow(0 1px 0 #1A0E06)}
 #sheet .al-hero b .bh{width:24px;height:24px;fill:#FF4D6D;vertical-align:-3px;margin-right:3px}#sheet .al-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}#sheet .al-i{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 9px;border-radius:14px;background:var(--g-card);border:1px solid var(--g-line);text-align:center;min-width:0}#sheet .al-i img,#sheet .al-i i{width:100%;aspect-ratio:1;border-radius:10px;object-fit:contain}#sheet .al-i b{font:800 12px/1.2 var(--font);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sheet .al-i span{font:600 10.5px/1.25 var(--font);opacity:.65}#sheet .al-i.own{background:linear-gradient(180deg,rgba(255,111,150,.26),rgba(255,111,150,.07));border:1.5px solid rgba(255,111,150,.8)}#sheet .al-i.own img{background:#FFF3F7}#sheet .al-i.lock{background:transparent;border-style:dashed}#sheet .al-i.lock i{display:grid;place-items:center;background:#8881;font:900 30px/1 var(--font);font-style:normal;opacity:.4}
@@ -1501,7 +1510,7 @@ button.it .t{text-align:center}
 <canvas id="stage" data-i18n-aria="notification_board"></canvas><canvas id="stage-ui" aria-hidden="true"></canvas>
 <div id="touch-safe"></div><div id="board-destination"></div>
 <button id="stage-lv" hidden></button><button id="stage-p" hidden aria-live="off"><img src="img/bm/currency-p-sm.webp" alt=""><span>0</span><small>P</small></button><button id="stage-energy" hidden></button><button id="stage-data" hidden></button><button id="stage-speed" hidden></button>
-<button id="stage-goal" hidden></button><button id="stage-dare" hidden></button><div id="stage-streak" hidden aria-live="polite"></div><div id="lane" hidden><button class="ln-fc" type="button"><span class="lq"></span><span class="ln-pt" data-i18n="lane_pattern" hidden></span></button><button class="ln-heat" type="button" hidden><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg><span data-i18n="lane_heat"></span></button><button class="ln-goal" type="button"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="13"/><circle class="pg" cx="18" cy="18" r="13" pathLength="100"/></svg><span class="gt"></span></button></div><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box mt mt-pseudo"><img class="vn-sd mt-sd" hidden alt=""><b class="vn-nm mt-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" class="mt" aria-live="polite"><img class="ab mt-sd" alt=""><div class="ax mt-surf"><b class="mt-nm"></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
+<button id="stage-goal" hidden></button><button id="stage-dare" hidden></button><div id="stage-streak" hidden aria-live="polite"></div><div id="lane" hidden><button class="ln-fc" type="button"><span class="lq"></span><span class="ln-pt" data-i18n="lane_pattern" hidden></span><i class="ln-fv"></i><b class="ln-fvr" data-i18n="lane_fever_ready"></b></button><b class="ln-cb" hidden></b><button class="ln-heat" type="button" hidden><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg><span data-i18n="lane_heat"></span></button><button class="ln-goal" type="button"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="13"/><circle class="pg" cx="18" cy="18" r="13" pathLength="100"/></svg><span class="gt"></span></button></div><div id="l3" hidden role="dialog"></div><div id="l3m" hidden aria-live="polite"></div><div id="vn" hidden role="dialog" aria-live="polite"><i class="vn-hole" hidden></i><i class="vn-tap" hidden aria-hidden="true"></i><img class="vn-ch" alt=""><button class="vn-skip" data-i18n="vn_skip"></button><div class="vn-box mt mt-pseudo"><img class="vn-sd mt-sd" hidden alt=""><b class="vn-nm mt-nm"></b><div class="vn-tx"></div><span class="vn-pg"></span><i class="vn-nx"></i></div><button class="vn-action mbtn gold" data-i18n="onb_browse_cosmetics" hidden></button><div id="vn-reminder" hidden><div class="rm-pv"><i><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6zm-2.2 14.5a2.2 2.2 0 0 0 4.4 0" fill="#fff"/></svg></i><div><b data-i18n="onb_notice_pv_title"></b><span data-i18n="onb_notice_pv_body"></span></div><s data-i18n="onb_notice_pv_now"></s></div><button id="vn-reminder-yes" class="rm-yes" data-i18n="onb_notice_accept"></button><button id="vn-reminder-later" class="rm-no" data-i18n="onb_notice_skip"></button></div></div><button id="mrest" hidden><img alt=""><i></i></button><div id="miru" class="mt" aria-live="polite"><img class="ab mt-sd" alt=""><div class="ax mt-surf"><b class="mt-nm"></b><span></span><button id="miru-act" hidden></button><i class="nx"></i></div></div><div id="spot"><i class="sh"></i><i class="sr"></i><div class="sf"></div></div><button id="dock-handle" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg><span data-i18n="dock_handle"></span></button><nav id="dock" hidden><button id="stage-footer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="guide_main_menu"></span></button><button class="dock-b" data-dock="shop"><i data-ico="shop"></i><span data-i18n="app_store"></span></button><button class="dock-b" data-dock="up"><i data-ico="up"></i><span data-i18n="upgrade"></span></button><button class="dock-b" data-dock="deck"><i data-ico="deck"></i><span data-i18n="deck"></span></button><button class="dock-b" data-dock="inbox"><i data-ico="gift"></i><span data-i18n="dock_reward"></span><em class="cnt"></em></button></nav><button id="next-cta" hidden></button><div id="stage-buffs" aria-live="polite"></div>
 <div id="progress-notice" role="status"></div><div id="title-preview" hidden role="dialog" aria-modal="true"></div>
 <div id="hud-detail"></div><div id="acquisition"></div>
 <div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="tbar" aria-hidden="true"><i></i></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><div class="ico" id="cf-ico"></div><h3 id="cf-t"></h3><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
@@ -2102,7 +2111,7 @@ const CARD_PATH = {};
 // one line that never runs under the badge on the right: trim with an ellipsis
 const fitText = (c, t, w) => { if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
 const nameOf = d => d.kind === 'App' ? d.name : d.kind === 'Event' && CARD_T[d.event] ? CARD_T[d.event][0] : d.kind === 'Alert' && ALERT_T[d.alert] ? ALERT_T[d.alert] : d.kind === 'Wild' ? $t('wild_notification') : d.kind === 'Spam' ? $t('spam_text') : d.kind === 'Call' ? $t('spam_call') : d.label || $t('notifications');
-const ROW0B = 176 + Math.round(EX * .35), CX0 = 14, CW = 362, LANE = 46, LANE_TOP = 154;   // = TILEY + 54 (tile labels end)   // 12-20: the future-sight strip replaces the goal chip strip
+const ROW0B = 176 + Math.round(EX * .35), CX0 = 14, CW = 362, LANE = 50, LANE_TOP = 80 + Math.round(EX * .12);   // 12-20 B: no tile row while the lane shows; the lane sits right under the header   // 12-20: the future-sight strip replaces the goal chip strip
 // the choice board (12-18) adds a lane between the chip strip and the first row: refill forecast, spam heat, board goal.
 // ROW0B stays where the strip math ends; the rows start LANE lower while the lane is shown.
 let ROW0 = ROW0B;
@@ -2136,7 +2145,7 @@ function hudPLayout() {
 let hudPText = '';
 function hudPPaint() { const t = fmtL(wallet.shown); if (t !== hudPText) { hudPText = t; $('stage-p').firstElementChild.nextElementSibling.textContent = t; } }
 const wallet = { v: -Infinity, shown: -Infinity, from: -Infinity, to: -Infinity, t: 1, dur: .6, s: spring(1), us: spring(1), unit: '', tick: 0, note: null };
-const CHIPX = 118, MULTX = 272, BOXY = 129, REVEAL_Y = 360 + Math.round(EX * .35);
+let CHIPX = 118, MULTX = 272, BOXY = 129; const REVEAL_Y = 360 + Math.round(EX * .35);
 const plate = { chips: -Infinity, chipsShown: -Infinity, chipSum: -Infinity, total: -Infinity, totalShown: -Infinity, earned: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, cs: spring(1), ms: spring(1), xs: spring(1), label: '', labelT: 9, labelSize: 24, k: 0, phase: 'idle', merge: 0, total: 0, ts: spring(1), showT: 0, capMode: false, capT: 9, best: 0, totalShown: 0, count: 0, landed: false, record: false, eq: '', tick: 0 };
 const mult = () => plate.base * plate.syn * plate.wmul;
 // swipes in a row that set off a burst (Block Blast-style streak): shown at milestones only, never paid by the screen
@@ -2448,10 +2457,10 @@ function drawCodeRain(a, dt) {
 }
 function drawFeverFx() {
   const fv = S && S.fever; if (!fv || reduce) return; const live = feverLeft() > 0, ready = fv.ready && !live, now = performance.now() / 1000;
-  if (ready) { const ph = (now % .83) / .83; texAt('pulse-ring', [255, 200, 80], tileX(0), TILEY, 70 + ph * 40, (1 - ph) * .9 * heart(ph) * tileA); }
+  if (ready) { const ph = (now % .83) / .83; texAt('pulse-ring', [255, 200, 80], fvX(), fvY(), 70 + ph * 40, (1 - ph) * .9 * heart(ph) * tileA); }
   if (live) { const ph = (now % .5) / .5, b = heart(ph);
-    texAt('aura-ring', [255, 70, 50], tileX(0), TILEY, 92 + b * 14, (.55 + .4 * b) * tileA, now * .7);
-    if (Math.floor(now * 2) % 5 === 0) texAt('crackle', [255, 220, 120], tileX(0), TILEY, 70, .6 * b * tileA, now * 9);   // the charge icon fizzes now and then
+    texAt('aura-ring', [255, 70, 50], fvX(), fvY(), 92 + b * 14, (.55 + .4 * b) * tileA, now * .7);
+    if (Math.floor(now * 2) % 5 === 0) texAt('crackle', [255, 220, 120], fvX(), fvY(), 70, .6 * b * tileA, now * 9);   // the charge icon fizzes now and then
     texAt('scanlines', HACK, W / 2, H / 2, H, .05 + .04 * b, 0);
     texAt('edge-glow', [255, 60, 40], W / 2, H / 2, W * 1.02, .3 + .35 * b, 0, 1, H / W);
   }
@@ -2738,7 +2747,11 @@ const TILES = [
 ];
 // quick tiles fade out only while the chain boxes sit on their row (chain, merge) and come back as the total flies off
 let tileA = 1, tileAq = 20, plateVeil = false;
-const TILEY = 100, tileX = i => 18 + (354 / 5) * (i + .5);   // 12-20: five slots; slot 4 is the goal tile (#stage-goal.gtile, DOM)
+const TILEY = 100, tileX = i => 18 + (354 / 5) * (i + .5);
+// 12-20 B: with the lane on, fever lives in the lane, the gift box in the dock; DND and speed shrink to two small icons under the battery
+const TMINI = { dnd: 0, speed: 1 }; let MINIR = 376;
+const tilePos = i => { if (!laneOn) return [tileX(i), TILEY, 0]; const m = TMINI[TILES[i].key]; return m == null || laneFold ? null : [MINIR - 55 + m * 38, 64, 1]; };
+const fvX = () => laneOn ? CX0 + 24 : tileX(0), fvY = () => laneOn ? ROW0 - LANE / 2 - 2 : TILEY;   // 12-20: five slots; slot 4 is the goal tile (#stage-goal.gtile, DOM)
 // ---- fever tile (VFX principles §8): liquid rises in the bolt, the rim beats like a heart (72 bpm ready, 120 bpm live) ----
 const FVI = { frame: new Image(), full: new Image() }; FVI.frame.src = 'img/ui/fever-frame.webp'; FVI.full.src = 'img/ui/fever-full.webp';
 const fvLiq = document.createElement('canvas'); fvLiq.width = fvLiq.height = 96;
@@ -2789,18 +2802,20 @@ const tileText = (c, tx) => { const w = c.measureText(tx).width; if (w > 64) c.f
 const tileIcon = (c, d) => { c.save(); c.translate(-12, -12); c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(new Path2D(d)); c.restore(); };
 const decor = [
   // The clock is decorative. Swipe energy has its own labeled control.
-  { x: 40, y: 22, draw: c => { if (sysTop > 0) return; c.fillStyle = ink0(); c.font = `700 14px ${FB}`; c.textAlign = 'center'; c.fillText(clock(), 0, 5); } },
-  ...TILES.map((tl, i) => ({ x: tileX(i), y: TILEY, tile: true, draw: c => {
+  { x: 40, y: 22, draw: c => { if (sysTop > 0 || laneFold) return; c.fillStyle = ink0(); c.font = `700 14px ${FB}`; c.textAlign = 'center'; c.fillText(clock(), 0, 5); } },
+  ...TILES.map((tl, i) => ({ get x() { const q = tilePos(i); return q ? q[0] : -99; }, get y() { const q = tilePos(i); return q ? q[1] : -99; }, tile: true, draw: c => {
     const on = tl.on(), a = chal && chal.free ? 0 : tileA;   // the challenge board has no battery, fever or deck controls; the score boxes take the row only while they count
     if (a <= 0) return;
-    c.globalAlpha = a;
+    const pos = tilePos(i); if (!pos) return; const mini = pos[2];
+    c.globalAlpha = a; if (mini) c.scale(.62, .62);
     if (tl.key === 'fever' && S?.fever) drawFeverTile(c);
     else {
-      c.fillStyle = on ? (day ? '#3867F0' : ACC) : (day ? 'rgba(30,42,80,.08)' : 'rgba(255,255,255,.12)'); c.beginPath(); c.arc(0, 0, 26, 0, 6.28); c.fill();
+      c.fillStyle = on ? (day ? '#3867F0' : ACC) : mini ? (day ? 'rgba(255,253,250,.86)' : 'rgba(44,40,52,.86)') : (day ? 'rgba(30,42,80,.08)' : 'rgba(255,255,255,.12)'); c.beginPath(); c.arc(0, 0, 26, 0, 6.28); c.fill();
+      if (mini && !on) { c.lineWidth = 1.6; c.strokeStyle = day ? 'rgba(30,42,80,.14)' : 'rgba(255,255,255,.16)'; c.stroke(); }   // same glass as the header pills
       c.strokeStyle = on ? (day ? '#FFFFFF' : '#1E1408') : (day ? '#3C4250' : '#E9E3DC'); tileIcon(c, tl.icon);
     }
     if (tl.key === 'dnd' && dndLeft() > 0) { const f = dndLeft() / dndTotal; c.strokeStyle = day ? '#3867F0' : '#FFD66B'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 30, -1.5708, -1.5708 + 6.2832 * f); c.stroke(); }
-    c.fillStyle = ink0(); c.font = `600 12px ${FB}`; c.textAlign = 'center'; tileText(c, tl.key === 'fever' && S?.fever ? (feverLeft() > 0 ? Math.ceil(feverLeft() / 1000) + 's' : S.fever.ready ? $t('fever_go') : Math.round(feverShown * 100) + '%') : tl.key === 'dnd' && dndLeft() > 0 ? Math.ceil(dndLeft()) + 's' : tl.key === 'inbox' && inboxCount() ? $t('inbox_n', inboxCount()) : tl.key === 'speed' && S?.activeSpeedPass ? speedName(S.activeSpeedPass.id) + ' ×' + speedMultiplier(S.activeSpeedPass) : tl.label);
+    if (!mini) { c.fillStyle = ink0(); c.font = `600 12px ${FB}`; c.textAlign = 'center'; tileText(c, tl.key === 'fever' && S?.fever ? (feverLeft() > 0 ? Math.ceil(feverLeft() / 1000) + 's' : S.fever.ready ? $t('fever_go') : Math.round(feverShown * 100) + '%') : tl.key === 'dnd' && dndLeft() > 0 ? Math.ceil(dndLeft()) + 's' : tl.key === 'inbox' && inboxCount() ? $t('inbox_n', inboxCount()) : tl.key === 'speed' && S?.activeSpeedPass ? speedName(S.activeSpeedPass.id) + ' ×' + speedMultiplier(S.activeSpeedPass) : tl.label); }
     c.globalAlpha = 1;
   } })),
 ].map(d => Object.assign(d, { ox: 0, oy: 0, rot: 0, vx: 0, vy: 0, vr: 0, mode: 'home', t: 0, sy: spring(0), sr: spring(0) }));
@@ -3577,7 +3592,7 @@ function burstRow(b, k, quiet) {
     after(.16, () => {
       plate.syn = m; kick(plate.ms, 16); if (!quiet) sfx.coin(.35 + Math.min(k, 8) * .05);
       for (let i = pops.length - 1; i >= 0; i--) if (pops[i].syn) pops.splice(i, 1);   // one tag at a time: the newest replaces the last
-      pops.push({ x: MULTX, y: BOXY + 46, text: `${$t('synergy')} ×${Math.round(m * 100) / 100}`, t: 0, life: .9, rot: 0, size: 18, col0: ['#FFFFFF', toHex(sc)], syn: 1 });
+      pops.push({ x: laneOn ? 195 : MULTX, y: laneOn ? ROW0 + 40 : BOXY + 46, text: `${$t('synergy')} ×${Math.round(m * 100) / 100}`, t: 0, life: .9, rot: 0, size: 18, col0: ['#FFFFFF', toHex(sc)], syn: 1 });
       while (pops.length > 8) pops.shift();
     });
   }
@@ -3617,9 +3632,9 @@ function waveHit(w) {
   if (reduce) for (let i = 0; i < 6; i++) spawn('STREAK', rnd() * W, 140 + rnd() * 30, (rnd() - .5) * 60, 1400 + rnd() * 900, .22, [255, 220, 140], 1.4);
   // overload = an electrical surge with a heartbeat: two thumps, current arcs across every row, the phone gets hacked for a moment
   if (!reduce) { const ec = [255, 215, 110], hc = [120, 225, 255]; popDim = Math.max(popDim, .72); chainGlitch = Math.max(chainGlitch, .45 + w * .08);
-    tex('arc-ring', tileX(0), TILEY, 170, ec, .6, { grow: .6 }); tex('plasma-ball', MULTX, BOXY, 120, ec, .5, { grow: .5, amax: .6 }); tex('arc-ring', MULTX, BOXY, 140, ec, .55, { grow: .7 });
+    tex('arc-ring', fvX(), fvY(), 170, ec, .6, { grow: .6 }); tex('plasma-ball', MULTX, BOXY, 120, ec, .5, { grow: .5, amax: .6 }); tex('arc-ring', MULTX, BOXY, 140, ec, .55, { grow: .7 });
     [0, .2].forEach((d, i) => after(d, () => { kick(zoom, .5 - i * .2); tex('pulse-ring', 195, H * .5, 300 + i * 120, ec, .45, { rot: 0, grow: 1.4, amax: .7 }); tex('shock-ring', 195, H * .5, 260, ec, .4, { grow: 1.6, amax: .6 }); }));   // ba-bump
-    tex('crackle', tileX(0), TILEY, 100, ec, .35, { grow: .4 }); hackFlash = Math.max(hackFlash, .55);
+    tex('crackle', fvX(), fvY(), 100, ec, .35, { grow: .4 }); hackFlash = Math.max(hackFlash, .55);
         tex('scanlines', 195, H * .5, H, hc, .5, { rot: 0, grow: 0, amax: .1 }); tex('static', 195, H * .5, H, WHITE, .16, { rot: 0, grow: 0, amax: .1 }); }
   plate.wmul *= 3; kick(plate.ms, 26); ripple(MULTX, BOXY, .02);
   plate.label = $t('overload_wave', Math.pow(3, w + 1)); plate.labelT = 0; plate.labelSize = 30 + w * 3;
@@ -3629,7 +3644,7 @@ function waveHit(w) {
 function payoff(onPaid) {
   plate.phase = 'merge'; plate.merge = 0; sfx.whoosh();
   after(.16, () => {
-    plate.total = plate.earned; const ch = Math.max(0, plate.chipSum); plate.eq = `${fmtL(ch)} × ${fmtMult(Math.pow(10, Math.min(12, plate.total - ch)))}`;
+    plate.total = plate.earned; const ch = Math.max(0, plate.chipSum); plate.eq = '×' + fmtMult(Math.pow(10, Math.min(12, plate.total - ch)));   // 12-20: the formula stays hidden, only the multiplier tag
     plate.phase = 'show'; plate.showT = 0; plate.count = 0; plate.landed = false; plate.vented = false; plate.hot = 0; plate.capD = 9; plate.ts.x = .6; kick(plate.ts, 12);
     // record: the core's exact verdict when it sends one, else the exact compare of the new best with this payout
     plate.record = swipes > 3 && plate.total > -Infinity && (plate.newBest ?? (S && plate.earnedExact != null && geq(plate.earnedExact, S.bestSwipe)));
@@ -3881,22 +3896,20 @@ function draw(t) {
   if (plate.phase === 'chain' || plate.phase === 'merge') {
     const m = plate.phase === 'merge' ? plate.merge : 0, e = m * m;
     ctx.globalAlpha = (live ? 1 : .4) * (1 - e * .9);
-    const cxp = CHIPX + (195 - CHIPX) * e, mxp = MULTX + (195 - MULTX) * e;
-    const pcs = clamp(plate.cs.x, .94, 1.1), pms = clamp(plate.ms.x, .94, 1.1);  // a short pop, never wide enough to touch the neighbour
-    // heat lives in the chips themselves: fire fills them from the bottom, the rim glows and pulses on every hit, small tongues lick the top edge
-    const hk = live ? clamp(((plate.k || 1) - 1) / 9, 0, 1) : 0;
-    const cJ = hk > .55 && !reduce ? (rnd() - .5) * (hk - .55) * 4 : 0, mJ = hk > .45 && !reduce ? (rnd() - .5) * (hk - .45) * 5 : 0;
-    scorePill(cxp + cJ, BOXY, 124, 40, 'rgba(76,140,255,.95)', 'rgba(36,83,214,.95)', pcs);
-    scorePill(mxp + mJ, BOXY, 124, 40, 'rgba(255,107,90,.95)', 'rgba(217,45,58,.95)', pms);
-    if (hk > .04 && !reduce) { heatPill(cxp + cJ, BOXY, 124, 40, pcs, hk, [80, 170, 255], [190, 230, 255], 1); heatPill(mxp + mJ, BOXY, 124, 40, pms, hk, [255, 110, 40], [255, 220, 120], 2); }
-    stext(fmtL(plate.chipsShown), cxp + cJ, BOXY + 1, 22 + hk * 3, { scale: pcs });
-    stext('×' + fmtMult(plate.multShown), mxp + mJ, BOXY + 1, 22 + hk * 4, { scale: pms });
+    // 12-20: one number, not two boxes. The live product (points × multiplier) rolls up; the multiplier rides as a small tilted tag
+    const hk = live ? clamp(((plate.k || 1) - 1) / 9, 0, 1) : 0, ps = clamp(plate.cs.x, .92, 1.14), msc = clamp(plate.ms.x, .9, 1.25);
+    const jx = hk > .55 && !reduce ? (rnd() - .5) * (hk - .55) * 4 : 0, fs = (laneOn ? 30 : 34) + hk * 5;
+    const num = fmtL(plate.chipsShown + Math.log10(Math.max(1, plate.multShown))), mt = '×' + fmtMult(plate.multShown);
+    ctx.font = `${fs}px ${FD}`; const nw = ctx.measureText(num).width * ps, ms = 15 + hk * 5; ctx.font = `${ms}px ${FD}`; const mw = ctx.measureText(mt).width * msc;
+    const nx = 195 - (laneOn ? mw / 2 + 3 : 0) + jx, by = BOXY + fs * .36;
+    gtext(num, nx, by, fs, { scale: ps, top: '#FFFFFF', bot: hk > .45 ? '#FF9A1F' : '#FFD66B', wob: .5 + hk * 2, t });
+    gtext(mt, nx + nw / 2 + mw / 2 + 5, BOXY - fs * .12, ms, { scale: msc, rot: -.14, top: '#FFF6B0', bot: hk > .45 ? '#FF3B30' : '#FFB000', wob: hk, t });
     ctx.globalAlpha = 1;
   }
   if (plate.phase === 'show') {
     const a = Math.min(1, plate.showT * 6), big = clamp((plate.total - 6) / 3, 0, 1);
     if (!plate.vented) gtext($t('total'), 195, REVEAL_Y - 104, 16, { top: '#FFE7B0', bot: '#FFB020', alpha: a });
-    if (!plate.vented) gtext(plate.eq, 195, REVEAL_Y - 70, 22, { appear: plate.showT * 8, top: '#FFFFFF', bot: '#BFD9FF', alpha: a });
+    if (!plate.vented) gtext(plate.eq, 195, REVEAL_Y - 70, 24, { appear: plate.showT * 8, rot: -.08, top: '#FFF6B0', bot: '#FFB000', alpha: a });
     const num = fmtL(plate.totalShown), size = 58 + big * 14;
     ctx.font = `${size}px ${FD}`; const mw = ctx.measureText(num).width, sc = Math.min(1, 340 / mw);
     if (plate.landed && !reduce && !plate.vented && big > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ra = Math.min(1, (plate.showT - .5) * 4) * (.35 + .4 * big); rays(195, REVEAL_Y - size * .3, 230 + 60 * big, t * .35, Math.max(0, ra), [255, 176, 60], 16); ctx.restore(); }
@@ -3916,7 +3929,7 @@ function draw(t) {
     const si = plate.labelStage || 0, rb = si >= 4, hue = (t * 240) % 360;
     const cc2 = COS_CHAIN[LOADOUT.chain], top = rb ? `hsl(${hue},100%,85%)` : STAGE_COL[si][0], bot = rb ? `hsl(${(hue + 70) % 360},100%,58%)` : toHex(cc2 ? mixc(cc2, STAGE_COL[si][1], si * .12) : STAGE_COL[si][1]);
     const slamS = plate.labelUp && !reduce ? 1 + .7 * Math.pow(Math.max(0, 1 - plate.labelT * 5), 2) : 1;
-    gtext(plate.label, 195, 98, plate.labelSize * sc, { appear: plate.labelT * 6, alpha: Math.min(1, f * 4), wob: 2 + si * .6, t, top, bot, scale: slamS, rot: plate.labelUp ? -.04 * (slamS - 1) : 0 });
+    gtext(plate.label, 195, laneOn ? LANE_TOP - 6 : 98, plate.labelSize * sc, { appear: plate.labelT * 6, alpha: Math.min(1, f * 4), wob: 2 + si * .6, t, top, bot, scale: slamS, rot: plate.labelUp ? -.04 * (slamS - 1) : 0 });
   }
   ctx.restore();
   for (const o of tokens) {
@@ -3966,7 +3979,8 @@ function frame(now) {
   plate.labelT += dt / 1.1; plate.showT += dt; if (plate.capT < 9) plate.capT += dt;
   if (plate.phase === 'merge') plate.merge = Math.min(1, plate.merge + dt / .16);
   { const tA = plate.phase === 'chain' || plate.phase === 'merge' ? 0 : 1; tileA = Math.abs(tA - tileA) < .01 ? tA : tileA + (tA - tileA) * Math.min(1, dt * (tA ? 6 : 14)); const q = Math.round(tileA * 20); if (q !== tileAq) { tileAq = q; document.documentElement.style.setProperty('--tile-a', (q / 20).toFixed(2)); } }
-  laneBeat();
+  laneBeat(); laneFever();
+  { const pl = plate.phase === 'chain' || plate.phase === 'merge'; if (pl !== plateLive) { plateLive = pl; document.body.classList.toggle('plate-live', pl); } }
   { const sh = plate.phase === 'show'; if (sh !== plateVeil) { plateVeil = sh; document.body.classList.toggle('plate-show', sh); } }
   if (plate.phase === 'show' && !plate.landed) {
     plate.count = Math.min(1, plate.showT / .62); const e = 1 - Math.pow(1 - plate.count, 2.2);
@@ -4067,7 +4081,7 @@ function beginPointer(e) {
     Object.assign(drag, { r: row, x0: x, y0: y, t0: performance.now(), moved: false, armed: false });
   }
   if (onbLocked() && !row) return;
-  const tile = top && tileA > .6 && Math.abs(y - TILEY) < 34 ? TILES.findIndex((_, i) => Math.abs(x - tileX(i)) < 33) : -1;
+  const tile = top && tileA > .6 ? TILES.findIndex((_, i) => { const q = tilePos(i), r = q && q[2] ? 19 : 33; return q && Math.abs(x - q[0]) < r && Math.abs(y - q[1]) < r + 1; }) : -1;
   pointer = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x, y, start: performance.now(), top, footer, gauge, tile, row, moved: false };
   cv.setPointerCapture(e.pointerId);
 }
@@ -7949,6 +7963,7 @@ function watchIndicators(st) {
 let spamPileWas = false, spamPileAt = -1e9;
 // ---- choice board lane (12-18, api-changes 12/18 §1): nextRefill[0] = the first burst of THIS swipe, [1] = the NEXT swipe's.
 // Not two rows falling together. Rewards, the real chain and the board always come from beats/state; the lane only previews.
+let foldPeekT = 0, laneFold = false, laneJudgeWas = null, lnFvQ = -1, lnFvK = '', plateLive = false;
 let laneOn = false, laneKey = '', laneGoal = null, laneHeatWas = false, laneFc = null;
 const LANE_BOLT = '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
 // dare and streak chips live in the lane's right end while it is shown (the old chip strip under the tiles is gone)
@@ -7957,7 +7972,7 @@ function laneSide() {
   const el = $('lane'), ring = el?.querySelector('.ln-goal'), dare = $('stage-dare'), rs = document.documentElement.style;
   const dw = dare && !dare.hidden ? dare.offsetWidth : 0, rw = ring ? ring.offsetWidth : 0;
   rs.setProperty('--ln-side', Math.max(dw, rw) + 'px');
-  document.body.classList.toggle('lane-tight', !!(dw || document.body.classList.contains('streak-on')));
+  document.body.classList.toggle('lane-tight', !!dw);   // 12-20: the streak is a small tag on the lane's top edge now
 }
 // beat pulse: the lane's first slot breathes on the music's beat (main 104 bpm, fever 190) — a class flip per beat, no layout
 let laneBeatN = -1, laneBeatK = 0;
@@ -7990,14 +8005,16 @@ function placeLane() {
   const el = $('lane'); if (!el || el.hidden) return;
   const r = canvasRect(CX0, ROW0 - LANE + 2, CW, LANE - 8), h = Math.round(r.bottom - r.top), rs = document.documentElement.style;
   Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: (r.right - r.left) + 'px', height: h + 'px' });
-  rs.setProperty('--ln-top', Math.round(r.top) + 'px'); rs.setProperty('--ln-h', h + 'px'); rs.setProperty('--ln-right', Math.round(innerWidth - r.right) + 'px');
+  rs.setProperty('--ln-top', Math.round(r.top) + 'px'); rs.setProperty('--ln-left', Math.round(r.left) + 'px'); { const g = canvasRect(0, 64, W, 1); rs.setProperty('--gm-top', Math.round(g.top - 13) + 'px'); const lv = $('stage-lv').getBoundingClientRect(), en = $('stage-energy').getBoundingClientRect(), cb = cv.getBoundingClientRect(); if (lv.width) rs.setProperty('--gm-left', Math.round(lv.left) + 'px'); if (en.width && cb.width) MINIR = (en.right - cb.left) * W / cb.width; }   // the second header row lines up with the first (Lv left, battery right) rs.setProperty('--ln-h', h + 'px'); rs.setProperty('--ln-right', Math.round(innerWidth - r.right) + 'px');
   laneSide();
 }
 function renderLane(st) {
   const el = $('lane'); if (!el) return;
   const on = laneWanted(st);
-  if (on !== laneOn) { laneOn = on; el.hidden = !on; document.body.classList.toggle('lane-on', on); ROW0 = on ? Math.max(ROW0B, LANE_TOP + LANE) : ROW0B; layout(); placeLane(); }
-  if (!on) { laneGoal = null; return; }
+  if (on !== laneOn) { laneOn = on; el.hidden = !on; document.body.classList.toggle('lane-on', on); ROW0 = on ? LANE_TOP + LANE : ROW0B; if (on) { CHIPX = 195; MULTX = 300; BOXY = ROW0 - LANE / 2 - 2; } else { CHIPX = 118; MULTX = 272; BOXY = 129; } layout(); placeLane(); updateStageHud(); walletPaint(); hudPLayout(); }
+  if (!on) { laneGoal = null; if (laneFold) { laneFold = false; document.body.classList.remove('stage-fold', 'fold-peek'); } return; }
+  { const f = !!(st.specialStage && st.specialStage.activeMs > 0); if (f !== laneFold) { laneFold = f; document.body.classList.toggle('stage-fold', f); if (!f) document.body.classList.remove('fold-peek'); } }   // C: the twist stage folds the header and the dock
+  laneJudge(st.judge);
   const fc = st.nextRefill, g = st.boardGoal, heat = st.spamHeatPermille > 0, sg = st.specialStage || null;   // specialStage: proposed 12-20 contract, read only if present
   const live = !!(sg && sg.activeMs > 0), at = sg && !live && sg.startsInSwipes > 0 ? sg.startsInSwipes : 0;
   const key = [fc ? fc.join(',') : '-', g.id, g.progress, g.target, g.kind, heat, at, live ? Math.ceil(sg.activeMs / 1000) : '', document.documentElement.lang].join('|');
@@ -8038,12 +8055,32 @@ function renderLane(st) {
   if (Array.isArray(fc) && fc.length) learn('lane', $t('lane_help'));
   if (g.progress > 0) learn('goal', laneGoalHelp(g));
 }
+// 12-20 placeholder for the core's choice judgment (lead-queue 27): nothing shows until the snapshot carries `judge`
+const JUDGE_T = { perfect: $t('judge_perfect'), great: $t('judge_great'), good: $t('judge_good') };
+function laneJudge(jd) {
+  const cb = $('lane').querySelector('.ln-cb');
+  document.body.classList.toggle('lane-combo', !!(jd && jd.combo >= 2));
+  if (!jd) { cb.hidden = true; laneJudgeWas = null; return; }
+  if (jd === laneJudgeWas) return; laneJudgeWas = jd;
+  cb.hidden = !(jd.combo >= 2); if (!cb.hidden) { cb.textContent = $t('lane_combo', jd.combo); cb.classList.remove('pop'); void cb.offsetWidth; if (!reduce) cb.classList.add('pop'); }
+  if (JUDGE_T[jd.grade]) pops.push({ x: fvX() + 36, y: fvY() + 2, text: JUDGE_T[jd.grade], t: 0, life: 1.1, rot: -.06, size: jd.grade === 'perfect' ? 22 : 18, col0: jd.grade === 'perfect' ? ['#FFFFFF', '#FFB020'] : ['#FFFFFF', '#7CE0FF'] });
+}
+// fever lives in the lane (B): a thin gauge under the queue; full = the whole lane glows and a tap starts it
+function laneFever() {
+  if (!laneOn || !S || !S.fever) return;
+  const fv = S.fever, live = feverLeft() > 0, ready = fv.ready && !live, el = $('lane');
+  const q = Math.round((live ? feverLeft() / Math.max(1, fv.durationMs) : Math.min(1, fv.gauge / 100)) * 200);
+  if (q !== lnFvQ) { lnFvQ = q; el.style.setProperty('--fv', (q / 200).toFixed(3)); }
+  const k = live ? 'l' : ready ? 'r' : '';
+  if (k !== lnFvK) { lnFvK = k; el.classList.toggle('fv-live', live); el.classList.toggle('fv-ready', ready); }
+}
 const laneGoalHelp = g => $t(g.kind === 'chain3' ? 'lane_goal_help_chain3' : 'lane_goal_help_burst', g.target);
 { const el = $('lane');
-  el.querySelector('.ln-fc').onclick = () => { if (S) showNotice($t('lane_help'), 0, 'lane'); miruSay('a04', 'learn_lane', { force: true }); };
+  el.querySelector('.ln-fc').onclick = () => { if (S?.fever?.ready && feverLeft() <= 0) return tapTile('fever'); if (S) showNotice($t('lane_help'), 0, 'lane'); miruSay('a04', 'learn_lane', { force: true }); };
   el.querySelector('.ln-heat').onclick = () => showNotice($t('lane_heat_help'), 0, 'heat');
   el.querySelector('.ln-goal').onclick = () => { if (S?.boardGoal) showNotice(laneGoalHelp(S.boardGoal), 0, 'goal'); };
-  addEventListener('resize', placeLane); }
+  addEventListener('resize', placeLane);
+  $('dock-handle').onclick = () => { document.body.classList.add('fold-peek'); clearTimeout(foldPeekT); foldPeekT = setTimeout(() => document.body.classList.remove('fold-peek'), 5000); }; }
 let feverEnd = 0, feverWasOn = false, fvReadyWas = false, fvReadyPend = 0;
 const feverLeft = () => Math.max(0, feverEnd - performance.now());
 function noteFever(st) {
@@ -8087,7 +8124,7 @@ function feverBanner(fv) {
   setTimeout(() => miruSay('p01', 'fever', { force: true }), 500);
 }
 function feverFx() {   // pa-jijik at the charge icon, a pulse BANG, then hack mode switches on
-  const tx = tileX(0), ty = TILEY; popDim = Math.max(popDim, .45);
+  const tx = fvX(), ty = fvY(); popDim = Math.max(popDim, .45);
   tex('zap', tx + 30, ty - 10, 120, [255, 225, 120], .2, { rot: -.6 }); tex('crackle', tx, ty, 110, [255, 225, 120], .35, { grow: .4 }); tex('arc-ring', tx, ty, 130, [255, 210, 90], .5, { grow: .5 });
   after(.09, () => { tex('pulse-ring', tx, ty, 120, [255, 210, 90], .5, { rot: 0, grow: 2.4 }); tex('shock-ring', tx, ty, 140, [255, 210, 90], .45, { grow: 2.8 }); tex('impact-flash', tx, ty, 160, WHITE, .2, { grow: .3, amax: .8 }); if (!reduce) { kick(zoom, .6); shake = Math.max(shake, 5); } });
   after(.2, () => { hackFlash = reduce ? 0 : .45; chainGlitch = Math.max(chainGlitch, .55); tex('scanlines', 195, H / 2, H, HACK, .5, { rot: 0, grow: 0, amax: .12 }); tex('broken-frame', 195, H / 2, W * 1.1, HACK, .4, { rot: 0, grow: .05, amax: .7 }); });
@@ -8583,7 +8620,7 @@ window.addEventListener('resize', onbSpot);
 // QA only: show the empty-battery card with a pretend empty meter (the state is restored by the next snapshot)
 let qaEmpty = false;
 window.__snd = () => ({ A, BGM, sfx, AQSFX, cb19Sound, phone, phoneLoad, kitLoad, kitBuf, PHONE: Object.keys(PHONE) });   // QA: sound package recorder
-window.__mq = () => miruQ.map(q => q.text); window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
+window.__mq = () => miruQ.map(q => q.text); window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
 window.__hv = async (patch, kind, liveMs) => { closeQuickHelp(); if (liveMs) feverEnd = performance.now() + liveMs; await openQuickHelp(kind); Object.assign(S, patch || {}); renderQuickHelp(); };   // QA: help cards in a given state
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };
 window.__chal = () => chal;   // QA: the running challenge (move .ends to jump the clock)
@@ -9700,7 +9737,7 @@ const guideSurfaces = new MutationObserver(() => {
 for (const id of ['sheet','shade','cf','appd','ret','chres','hud-detail','acquisition','adov','cosget','tryon','signing','l3','vn','title-preview'])
   guideSurfaces.observe($(id), { attributes: true, attributeFilter: ['class','hidden'] });
 guideSurfaces.observe(document.body, { childList: true });
-const tileRect = i => { const cb = cv.getBoundingClientRect(), k = cb.width / W; return { left: cb.left + (tileX(i) - 30) * k, top: cb.top + (TILEY - 30) * k, width: 60 * k, height: 60 * k }; };
+const tileRect = i => { const cb = cv.getBoundingClientRect(), k = cb.width / W, q = i === 0 && laneOn ? [fvX(), fvY()] : [tileX(i), TILEY]; return { left: cb.left + (q[0] - 30) * k, top: cb.top + (q[1] - 30) * k, width: 60 * k, height: 60 * k }; };
 function firstPointers() {
   if (!started || onbActive() || chal || ev || boardBusy || busy || guideCovered()) return;
   if (inboxCount() > 0) pointAt('inbox', document.querySelector('#dock [data-dock="inbox"]'), $t('pt_inbox'));
@@ -9881,7 +9918,7 @@ function updateStageHud() {
     const label = passTag(pass) + ' · ' + evLeft(pass.leftMs);
     if (chip.textContent !== label) chip.textContent = label;
   }
-  goal.classList.add('gtile');
+  goal.classList.toggle('gtile', !laneOn); goal.classList.toggle('gmini', laneOn);
   const lv = $('stage-lv'); lv.hidden = !!chal; const lvT = 'Lv ' + S.level; if (lv.textContent !== lvT) lv.textContent = lvT;
   lv.style.setProperty('--p', (Math.min(1000, (P && P.levelProgress) || 0) / 1000).toFixed(3));
   goal.hidden = !GOAL || !!chal;
@@ -9921,7 +9958,7 @@ let walletData = null, walletHold = 0, walletHoldT = 0;
 function walletSet(v) { walletData = v; if (!walletHold) walletPaint(); }
 function walletPaint(shown = walletHold ? null : walletData) {
   const el = $('stage-data'), en = $('stage-energy');
-  const show = walletData != null && !en.hidden;
+  const show = walletData != null && !en.hidden && !laneOn;   // 12-20 B: the header keeps Lv · P · battery
   if (el.hidden === show) el.hidden = !show;
   if (!show) return;
   if (shown != null && el.dataset.v !== String(shown)) { el.dataset.v = String(shown); el.innerHTML = DIMG + '<span>' + fmt(Math.max(0, shown)) + '</span>'; }

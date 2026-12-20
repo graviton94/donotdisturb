@@ -1932,7 +1932,7 @@
  "lane_goal_chain3": "3-chains {0}/{1}",
  "lane_hit": "Called it! ×10",
  "lane_goal_done": "Goal! Battery +1",
- "lane_help": "If the leftmost app is the first to burst this swipe, it drops back in as a ×10 stack. Gold-rimmed rows are that app. The slots to the right are the forecast for the swipes after.",
+ "lane_help": "If the leftmost app is the first to burst this swipe, it drops back in as a ×10 stack. Gold-rimmed rows are that app. The slots to the right are the forecast for the swipes after. When the orange bar underneath fills, tap the lane to start Fever.",
  "lane_heat_help": "With 3 or more spam rows, swiping any other row earns 10% less. Swiping a spam row itself is never cut.",
  "lane_goal_help_burst": "Make {0} swipes that burst something to get 1 battery cell. Each swipe counts once.",
  "lane_goal_help_chain3": "Make {0} swipes that burst 3 or more times to get 1 battery cell.",
@@ -1969,5 +1969,11 @@
  "bu_mutation": "Mutation",
  "lane_stage": "Twist",
  "lane_stage_live": "Twist · {0}s",
- "tile_dnd": "DND"
+ "tile_dnd": "DND",
+ "lane_fever_ready": "Fever! Tap",
+ "lane_combo": "{0} combo",
+ "judge_perfect": "PERFECT",
+ "judge_great": "GREAT",
+ "judge_good": "GOOD",
+ "dock_handle": "Menu"
 }
