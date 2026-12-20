@@ -284,6 +284,7 @@ fun main(args: Array<String>) {
     if (args.firstOrNull() == "voucher-study") return voucherStudy(java.io.File(args[1]), args.getOrNull(2) == "protect", args.getOrNull(2)?.toIntOrNull())
     if (args.firstOrNull()=="collection-cost") return collectionCost(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull()=="second-sources") return secondSources(java.io.File(args[1]),java.io.File(args[2]))
+    if (args.firstOrNull()=="copy-audit") return copyAudit(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull()=="relay-forecast") return relayForecastStudy(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull()=="forecast-choice") return forecastChoice(java.io.File(args[1]),args[2].toInt(),args[3].toInt())
     if (args.firstOrNull()=="set-play") return setPlayStudy(java.io.File(args[1]),java.io.File(args[2]))
