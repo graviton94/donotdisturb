@@ -3354,7 +3354,7 @@ function reconcile(st, arrivals = []) {
 function applyState(st) {
   S = st; if (st.feelParams?.version === 1 && !chal) FP = st.feelParams; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
   GOAL = appGoal(st) || (GOAL?.kind === 'level' && GOAL.lv > st.level ? GOAL : null);
-  watchIndicators(st); updateStageHud(); renderLane(st);
+  watchIndicators(st); updateStageHud(); renderLane(st); try { bondSyncCore(); } catch (_) {}   // bond code loads later in the file
   if (started && st.level != null) refreshGoal(st.level !== goalLv || !GOAL);  // keeps the next-goal chip current (throttled)
   if (w !== wallet.v && plate.phase === 'idle') { wallet.v = wallet.to = w; if (wallet.t >= 1) wallet.shown = w; }
 }
@@ -8789,9 +8789,23 @@ function heartPop(n) {
   const at = miruState !== 'off' ? $('miru').querySelector('.ab') : !$('mrest').hidden ? $('mrest') : null;
   if (at) floatPop(at, HEART + '+' + n, 'heart');
 }
+// 12/18 (api-changes §1): the saved account.miruBond is the truth. With it, hearts come only from the core
+// (recordMiruBond hello/pat/praise, claimMiruDare) and BOND.h mirrors it: never added to this device's old count.
+const coreBond = () => S && S.miruBond && !chal ? S.miruBond : null;
+function bondSyncCore() { const c = coreBond(); if (c && BOND.h !== c.hearts) { BOND.h = c.hearts; bondSave(); } }
+function bondLevelLine(before) {
+  const lv = bondLevel(); if (lv <= before) return;
+  if (lv === 5 || lv === 10) bondMem('bond' + lv);
+  miruLater(lv >= 9 ? 'n08' : lv >= 6 ? 'n07' : 'n05', lv === 5 || lv === 10 ? $t('miru_bond_card', lv) : $t('miru_bond_up', lv));
+}
+function bondCore(route, args, pop = true) {   // one core call; the hearts it added (if any) pop where Miru is
+  const before = BOND.h, lv = bondLevel();
+  return api(route, args).then(o => { if (o?.state) { applyState(o.state); reconcile(o.state); } const d = BOND.h - before; if (d > 0) { if (pop) heartPop(d); bondLevelLine(lv); } return o; }).catch(() => null);
+}
 function bondGive(kind, n, max) {   // hearts with a daily cap per kind; a new level gets one line from Miru (queued, never stacked)
   bondToday();
   if (max) { const c = BOND.cap[kind] || 0; if (c >= max) return 0; BOND.cap[kind] = c + 1; }
+  if (coreBond() && (kind === 'hello' || kind === 'pat' || kind === 'praise')) { bondSave(); bondCore('recordMiruBond', { event: kind }); return n; }
   const before = bondLevel(); BOND.h += n; bondSave(); heartPop(n);
   const lv = bondLevel(); if (lv > before) {
     if (lv === 5 || lv === 10) bondMem('bond' + lv);
@@ -8906,9 +8920,12 @@ function dareStep(f) {   // a swipe answer moves the dare; returns true when it 
   const el = $('stage-dare'), sp = el.querySelector('span'); if (sp) sp.textContent = $t('dare_done');
   if (!reduce) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)', offset: .35 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' });
   sfx.heart(); buzz([10, 30, 14]);
-  bondGive('dare', 3); floatPop(el, HEART + '+3', 'heart');
-  // a little battery too, capped per day by the core (lead-queue 15: snapshot miruDareReward {cells, leftToday}, call claimMiruDare)
-  if (S?.miruDareReward?.leftToday > 0) api('claimMiruDare').then(o => { if (!o?.ok) return; applyState(o.state); reconcile(o.state); setTimeout(() => floatPop($('stage-energy'), `${curIc('battery')}+${o.cells}`, 'energy'), 500); }).catch(() => {});
+  if (coreBond()) {   // the core pays hearts 3 + 1 cell once per success (Lv3+, 8 min apart, 3 a UTC day); a refusal pays nothing
+    bondCore('claimMiruDare', {}, false).then(o => { if (!o?.ok) return; floatPop(el, HEART + '+3', 'heart'); if (o.cells > 0) setTimeout(() => floatPop($('stage-energy'), `${curIc('battery')}+${o.cells}`, 'energy'), 500); });
+  } else {
+    bondGive('dare', 3); floatPop(el, HEART + '+3', 'heart');
+    if (S?.miruDareReward?.leftToday > 0) api('claimMiruDare').then(o => { if (!o?.ok) return; applyState(o.state); reconcile(o.state); setTimeout(() => floatPop($('stage-energy'), `${curIc('battery')}+${o.cells}`, 'energy'), 500); }).catch(() => {});
+  }
   setTimeout(dareChip, 1400);
   track('miru_dare_done', { kind: d.k, n: d.n });
   return true;
@@ -8917,6 +8934,7 @@ function dareWinLine() { if (!miruSay('n02', '', { line: $t('miru_dare_win'), ga
 function dareAfter() {   // the battery ran out with the dare still open: a cheer for next time, no hearts
   const d = BOND.dare; if (!d || !S || S.energy > 0 || feverLeft() > 0) return;
   BOND.dare = null; BOND.fails++; BOND.lastDare = d.k; BOND.dareEnd = Date.now(); bondSave(); dareChip();
+  if (coreBond()) bondCore('recordMiruBond', { event: 'dareFailed' });   // resets the saved win streak
   miruLater('n03', $t('miru_dare_fail'));
   track('miru_dare_fail', { kind: d.k, n: d.n });
 }

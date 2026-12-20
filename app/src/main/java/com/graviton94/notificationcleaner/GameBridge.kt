@@ -252,6 +252,9 @@ class GameBridge(private val context: Context) {
             "buyAssist" -> session.buyAssist(a.optString("item"), t)
             "dnd" -> session.dnd(t)
             "setCards" -> session.setCards(a.optString("cards").split(",").filter { it.isNotBlank() }, t)
+            // 12/18: Miru bond in the saved account (core caps hearts / dare rewards); saved by changesState below
+            "claimMiruDare" -> session.claimMiruDare(t)
+            "recordMiruBond" -> session.recordMiruBond(a.optString("event"), t)
             else -> "{}"
         }
         val changesState = when (method) {
