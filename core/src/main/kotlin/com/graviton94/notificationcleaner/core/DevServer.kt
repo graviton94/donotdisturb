@@ -228,6 +228,7 @@ internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? 
             if (kind=="note") start.copy(swipes=108,feverGaugeBp=0)
             else start.copy(feverGaugeBp=0,rhythm=Rhythm(untilStage=2,stageNo=if (kind=="rush") 1 else 0))
         }
+        "planStage" -> growthFixture(engine,"planRelay",now)?.copy(rhythm=Rhythm(untilStage=2))
         "planRelay" -> {
             val deck = listOf("alarm","weather","memo") + StarEvolution.relay.members
             val rows = listOf("game_match","memo","weather","game_match","weather","memo","weather","alarm","game_dash","edit")

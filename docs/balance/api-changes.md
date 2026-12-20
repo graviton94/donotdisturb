@@ -41,6 +41,22 @@
 {"nextRefill":["game_match","weather","memo","game_match","edit"],"forecastPlan":{"phase":"ready","sourceSlot":5,"app":"game_match","atSwipe":18,"matchIds":[1,4],"bonusPermille":750}}
 ```
 
+### 1-2. 버그 타임 예고와 두 수 준비가 겹칠 때
+
+`specialStage.startsInSwipes`는 버그 타임 직전까지 남은 일반 밀기 횟수다. 슬롯을 세지 않는다. 예를 들어 값이 2이면 둘째와 셋째 아이콘 **사이**에 시작 표시를 둔다. 시작 전 2~4수에는 `forecastPlan.phase=possible`이 함께 올 수 있다. 1수 전에는 새 준비를 열지 않지만 직전 준비를 마칠 수 있다.
+
+개발 서버 `--growth-v1`의 `/api/growthFixture?kind=planStage`에서 아래 응답 부분을 확인한다. 2번 줄, 이어서 3번 줄을 밀면 마지막 응답에 성공과 시작이 함께 온다. 다음 예시는 필요한 필드만 추렸다.
+
+```json
+[
+  {"forecastPlan":{"phase":"possible","sourceSlot":5},"specialStage":{"startsInSwipes":2,"activeMs":0}},
+  {"state":{"forecastPlan":{"phase":"ready","sourceSlot":5},"specialStage":{"startsInSwipes":1,"activeMs":0}}},
+  {"planBonusPermille":750,"state":{"specialStage":{"startsInSwipes":0,"activeMs":30000,"bonusLeft":5}}}
+]
+```
+
+마지막 수 자체는 일반 밀기다. 버그 타임 추가 보상은 아직 없고 다음 밀기부터 자격이 생긴다. 레벨업 전용 카드와 겹치면 성공 표시만 미룬다. 재정산·밀기 재전송은 하지 않는다.
+
 ### 2. 성장판 setPlay 표시
 
 성장판 본편 snapshot().setPlay에만 있다. 아래는 한 세트 예시다. 미제공·도전·해당 능력 0이면 숨긴다. 설명 원문은 [star-play.v1.json](../content/star-play.v1.json)에서 같은 ID를 찾는다. 효과 설명은 덱에서, 현재 상태는 관련 조작 위치에서만 보여 준다.

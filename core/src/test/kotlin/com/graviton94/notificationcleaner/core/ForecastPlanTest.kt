@@ -77,4 +77,34 @@ class ForecastPlanTest {
         assertEquals("game_match",ready.getValue("nextRefill").jsonArray.first().jsonPrimitive.content)
         assertEquals("ready",ready.getValue("forecastPlan").jsonObject.getValue("phase").jsonPrimitive.content)
     }
+
+    @Test fun stageWarningDoesNotConsumeAForecastSlotOrPayEarly() {
+        val start = checkNotNull(growthFixture(e,"planStage",t))
+        val w = WebSession.growthV1(start,t)
+        fun checkLane(state: JsonObject, phase: String, countdown: Int, app: String) {
+            val plan = state.getValue("forecastPlan").jsonObject
+            assertEquals(phase,plan.getValue("phase").jsonPrimitive.content)
+            assertEquals(5,plan.getValue("sourceSlot").jsonPrimitive.int)
+            val stage = state.getValue("specialStage").jsonObject
+            assertEquals(countdown,stage.getValue("startsInSwipes").jsonPrimitive.int)
+            assertEquals(0L,stage.getValue("activeMs").jsonPrimitive.long)
+            val slots = state.getValue("nextRefill").jsonArray
+            assertEquals(5,slots.size)
+            assertEquals(app,slots[if (phase=="ready") 0 else 4].jsonPrimitive.content)
+        }
+        for (left in 2..4) {
+            val state = start.copy(rhythm=Rhythm(untilStage=left))
+            checkLane(obj(WebSession.growthV1(state,t).snapshot(t)),"possible",left,"game_match")
+        }
+        val a = obj(w.swipe(2,t))
+        checkLane(a.getValue("state").jsonObject,"ready",1,"game_match")
+        val b = obj(w.swipe(3,t+3000))
+        assertEquals(750,b.getValue("planBonusPermille").jsonPrimitive.int)
+        assertFalse("stageBonusPermille" in b)
+        val after = b.getValue("state").jsonObject
+        assertFalse("forecastPlan" in after)
+        val live = after.getValue("specialStage").jsonObject
+        assertEquals(30000L,live.getValue("activeMs").jsonPrimitive.long)
+        assertEquals(5,live.getValue("bonusLeft").jsonPrimitive.int)
+    }
 }
