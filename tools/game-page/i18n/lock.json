@@ -2524,6 +2524,10 @@
 "61a395e8ad",
 "ebe62a6828"
 ],
+"ui:everyone_next_7": [
+"73b2d3dbcd",
+"8fb6865b72"
+],
 "ui:everything_in_the_monthly_pass": [
 "7bb323abb8",
 "ec7c5ce15e"
@@ -3868,6 +3872,58 @@
 "d21cc18626",
 "3d0d38dee3"
 ],
+"ui:lane_goal_burst": [
+"b1dd532977",
+"c3883cc441"
+],
+"ui:lane_goal_chain3": [
+"5147e56645",
+"31e1f392e8"
+],
+"ui:lane_goal_done": [
+"e347110162",
+"28ac70a2b1"
+],
+"ui:lane_goal_help_burst": [
+"04945a9632",
+"4efc5a3f6d"
+],
+"ui:lane_goal_help_chain3": [
+"ab6a6a94d9",
+"d04cc30313"
+],
+"ui:lane_heat": [
+"9be011998a",
+"6686f3f1d9"
+],
+"ui:lane_heat_help": [
+"75642cb90e",
+"0e3782f674"
+],
+"ui:lane_help": [
+"4f5b5d4d04",
+"866874bfe2"
+],
+"ui:lane_hit": [
+"64ae6aac8b",
+"e7bd566347"
+],
+"ui:lane_label": [
+"c59441ad02",
+"9d32f9debf"
+],
+"ui:lane_next": [
+"23b8306d19",
+"8f2cb6c05f"
+],
+"ui:lane_now": [
+"f571374c16",
+"fb113ce480"
+],
+"ui:lane_pattern": [
+"4f59c9aa7a",
+"e81b515435"
+],
 "ui:lang_line_chars": [
 "e77de2c37d",
 "086b699f9e"
@@ -4316,6 +4372,10 @@
 "e2cc64dbe0",
 "f80d4cdb3f"
 ],
+"ui:miru_goal_done": [
+"81ffadb266",
+"d48b45e48f"
+],
 "ui:miru_hello": [
 "4bd7f430df",
 "0671c41c93"
@@ -4328,6 +4388,10 @@
 "932574ed7b",
 "ac8e8354ac"
 ],
+"ui:miru_lane_hit": [
+"7c8a8b32fb",
+"9fd41eb1ca"
+],
 "ui:miru_learn_alert": [
 "cc70802be2",
 "0025d2342e"
@@ -4335,6 +4399,18 @@
 "ui:miru_learn_event": [
 "63ea0d05eb",
 "91700d1767"
+],
+"ui:miru_learn_goal": [
+"35fc05c190",
+"bd26d5982d"
+],
+"ui:miru_learn_heat": [
+"08e019877e",
+"4300b0c035"
+],
+"ui:miru_learn_lane": [
+"1b4d9275fc",
+"fc311287eb"
 ],
 "ui:miru_learn_spam": [
 "899ca51493",

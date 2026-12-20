@@ -80,6 +80,8 @@ page = page.replace("__TITLE_SKINS__", json.dumps(title_skins))
 # growth edition copy (lead-owned originals, read as they are): kept apart from i18n/ko.json, used only when growthEdition=1
 growth_copy = json.loads((ROOT / "docs/content/star-copy.v1.json").read_text())
 star_effects = json.loads((ROOT / "docs/content/star-effects.v1.json").read_text())
+star_labels = json.loads((ROOT / "docs/content/star-labels.v1.json").read_text())   # 12/18 lead table: byId / deck / copy, ko+en
+page = page.replace("__STAR_LABELS__", json.dumps(star_labels, ensure_ascii=False))
 page = page.replace("__GROWTH_COPY__", json.dumps(growth_copy, ensure_ascii=False)).replace("__STAR_EFFECTS__", json.dumps(star_effects, ensure_ascii=False))
 # sound kit v2 (CC0 rebuild, tools/game-page/sfx_kit.py): the files in sfx/ ride along as data URIs
 import base64
