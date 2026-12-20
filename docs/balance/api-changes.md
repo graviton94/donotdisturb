@@ -7,17 +7,39 @@
 기본판과 성장판의 snapshot 및 밀기 후 state에 다음 둘 중 하나가 올 수 있다. 일일 도전, 기회가 없는 판에서는 생략한다. 응답을 받을 때마다 교체하며, 생략되면 지운다.
 
 ```json
-{"forecastPlan":{"phase":"possible","app":"alarm","atSwipe":8,"matchIds":[1,4],"bonusPermille":750}}
+{"forecastPlan":{"phase":"possible","sourceSlot":2,"app":"alarm","atSwipe":8,"matchIds":[1,4],"bonusPermille":750}}
 ```
 ```json
-{"forecastPlan":{"phase":"ready","app":"alarm","atSwipe":9,"matchIds":[1,4],"bonusPermille":750}}
+{"forecastPlan":{"phase":"ready","sourceSlot":2,"app":"alarm","atSwipe":9,"matchIds":[1,4],"bonusPermille":750}}
 ```
 
-- possible은 이미 바로 합칠 수 있는 다른 수가 있는 판에서, 미래시 둘째 칸과 같은 앱 두 줄 사이에 두 줄이 낀 경우다. 바깥 두 줄 ID만 위에서 아래 순서로 준다. 둘째 칸에 작은 연결 표시만 권한다. 안쪽 두 줄 중 즉시 합체가 없는 줄을 밀어 두 줄을 보존해야 한다. 어느 쪽이든 된다고 안내하지 않는다. 여러 쌍이면 가장 아래 한 쌍을 표시하며 다른 유효한 쌍도 인정한다.
+- possible은 이미 바로 합칠 수 있는 다른 수가 있는 판에서, 미래시 sourceSlot 칸과 같은 앱 두 줄 사이에 두 줄이 낀 경우다. 바깥 두 줄 ID만 위에서 아래 순서로 준다. 해당 칸에 작은 연결 표시만 권한다. 안쪽 두 줄 중 즉시 합체가 없는 줄을 밀어 두 줄을 보존해야 한다. 어느 쪽이든 된다고 안내하지 않는다. 여러 쌍이면 가장 가까운 예고를 우선하고 같은 칸이면 가장 아래 한 쌍을 표시하며 다른 유효한 쌍도 인정한다.
 - ready는 두 줄 사이 한 줄만 남은 상태다. 미래시 첫 칸과 바깥 두 줄만 연결한다. 같은 판의 바로 다음 밀기에서 가운데 줄을 밀어 예고가 적중하면 밀기 응답 최상위에 `{"forecastHit":true,"planBonusPermille":750}`이 온다. 이때만 ‘두 수 성공 +75%’ / ‘Two-move match +75%’를 한 번 표시한다. 준비 자체엔 추가 지급이 없고 콤보도 보호하지 않는다.
 - 750‰는 마무리 수의 대상 수입 가산이다. 노트·Board·버그 타임과 합산 후 콤보 및 지급 상한을 적용한다. 스팸 자체 정리비는 제외한다. 예고 적중만으로 성공을 추정하거나 지갑에 금액을 더하지 않는다.
 - 6수 이전, 예약 패턴, 버그 타임 진행 중·시작 직전, 피버 밖에서 두 번 밀기 어려운 경우에는 새 제안을 하지 않는다. 다른 밀기·교환·장착 앱 변경 시 준비가 풀린다. 저장 후에도 줄 ID, 양쪽 앱, 간격, 밀기 횟수와 예고가 맞아야 한다. 기존 저장의 준비 상태 기본값은 없음이다.
 - 개발 서버 `--growth-v1`에서 `/api/growthFixture?kind=plan`을 매번 새로 읽는다. 2→3과 3→2 모두 성공, 2→6은 취소, 첫 수 4는 즉시 폭발 대조다. 안내는 방전 목표·판 읽기·쿠키크러쉬와 겹치면 양보한다.
+
+### 1-1. 큰 덱의 두 수 복사 · sourceSlot
+
+`forecastPlan.sourceSlot`은 준비하기 **전** 예고의 위치다. 첫 칸=1, 가능한 값 2~5, 옛 응답은 2로 읽는다. 기존 `patternNote.startsAtSlot`의 0 기준은 바뀌지 않는다. possible일 때만 `nextRefill[sourceSlot-1]`을 표시한다. ready가 되면 원래 번호를 유지하되 강조는 항상 **첫 칸**이다. 미리보기 자체는 서버가 보내는 nextRefill 순서로 교체한다.
+
+|장착 앱|연쇄 편집|쓸 수 있는 칸|
+|---|---|---|
+|5개 이하|무관|2|
+|6개 이상|없음|2~3|
+|6개 이상|1단계|2~4|
+|6개 이상|2단계|2~5|
+
+세트 단계는 장착 순서와 무관하다. game_match·edit 각각 ★3 이상이 1단계, game_match ★5·edit ★4·game_dash ★4 이상이면 2단계다. 기존 목표 추가 진행 효과도 유지한다. 예고 노트 첫 음을 바로 앞두면 둘째 칸만 쓴다. 준비하면 해당 앱을 다음 수 첫 칸에 한 번 복사한다. 뒤쪽 원본은 그대로 남으며, 첫 칸을 맞히지 않으면 보너스가 없다. 지급률·에너지·피버 시간은 유지한다.
+
+개발 서버 `--growth-v1`의 `/api/growthFixture?kind=planRelay`에서 아래 순서를 확인한다. 2번 줄을 밀면 첫 칸이 alarm 대신 game_match가 된다. 3번 줄을 밀면 planBonusPermille=750이고 첫 칸은 weather로 돌아온다. 반대 순서도 가능하다.
+
+```json
+{"nextRefill":["game_dash","alarm","weather","memo","game_match"],"forecastPlan":{"phase":"possible","sourceSlot":5,"app":"game_match","atSwipe":17,"matchIds":[1,4],"bonusPermille":750}}
+```
+```json
+{"nextRefill":["game_match","weather","memo","game_match","edit"],"forecastPlan":{"phase":"ready","sourceSlot":5,"app":"game_match","atSwipe":18,"matchIds":[1,4],"bonusPermille":750}}
+```
 
 ### 2. 성장판 setPlay 표시
 

@@ -19,6 +19,8 @@ data class BoardGoal(val id: Int = 1, val progress: Int = 0) {
 
 fun Engine.forecast(s: GameState, offset: Int = 0): String? {
     if (!rules.choiceBoard || !rules.fallingChains || s.challengeBoard || s.active.isEmpty()) return null
+    // A prepared copy lasts exactly one move. Never rotate or consume a later slot.
+    if (offset == 0) s.rhythm.plan?.let { if (it.sourceSlot>2 && it.valid(this,s)) return it.app }
     return s.active[Math.floorMod(s.swipes + offset, s.active.size)]
 }
 

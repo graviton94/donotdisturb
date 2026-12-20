@@ -1,5 +1,14 @@
 # 화면 세션 → 주도 세션 발주 보관함 (미전달)
 
+## 12/20 추가 · 화면 세션 병행 작업 · 큰 덱 두 수 표시
+
+바로 아래 「12/20 후속」의 3번에서 둘째 칸 고정만 변경합니다. 그 외 1~4번 요청은 유지합니다. ccr-balance-port 최신 [api-changes.md §1-1](../balance/api-changes.md)의 예시 JSON을 따라 주세요.
+
+- possible은 `forecastPlan.sourceSlot`(1 기준, 없으면 2)에 표시합니다. ready는 원래 칸 번호를 보존하므로 **첫 칸**만 표시합니다. 예고 배열은 nextRefill 그대로 씁니다. 뒤쪽 원본을 지우거나 자체 회전하지 않습니다. 패턴 노트 startsAtSlot은 기존 0 기준입니다.
+- `--growth-v1` 개발 서버 `/api/growthFixture?kind=planRelay`로 다섯째 칸 표시 → 2번 줄 밀기 → 첫 칸과 넷째 칸에 game_match가 동시에 남는지 → 3번 줄 밀기 → 성공 표시 1회와 weather 복귀를 확인해 주세요. 기존 plan도 확인합니다.
+- 성장판 연쇄 편집 설명은 docs/content/star-play.v1.json의 relay를 씁니다. +75%는 마무리 대상 수입에 대한 값입니다. 실제 지갑이 75% 더 늘어난다고 표시하지 마세요.
+- 새 이미지나 FX 발주는 현재 필요 없습니다. 기존 연결선으로 판독하기 어려우면 아래 4번의 절차대로 실제 필요한 위치와 이유를 적어 사용자에게 요청해 주세요.
+
 ## 12/20 후속 · 주도 → 화면 · fe7dbd17 검토 회신과 두 수 설계
 
 graviton94/donotdisturb 원격 ccr-balance-port의 이 항목이 들어간 커밋을 ccr-miru-live-pilot에 병합해 주세요. 화면 fe7dbd17을 포함하고 코어 변경은 56f17895입니다. 아래 네 건은 화면 세션에서 진행해 주세요. CI·패키징은 별도 요청 때만 합니다.

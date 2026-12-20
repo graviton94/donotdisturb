@@ -42,4 +42,39 @@ class ForecastPlanTest {
             s.copy(rhythm=Rhythm(untilStage=1)),s.copy(rhythm=Rhythm(stageEnd=t+30000)),
             s.copy(swipes=110,energy=1))) assertTrue(e.plans(bad,t).isEmpty())
     }
+
+    @Test fun relayCopiesOnlyTheNextMoveAndHonorsBothStarThresholds() {
+        val full = checkNotNull(growthFixture(e,"planRelay",t))
+        val low = full.withAccount { it.copy(premium=mapOf("game_match" to 3,"edit" to 3)) }
+        val plain = full.withAccount { it.copy(premium=emptyMap()) }
+        assertEquals(listOf(3,4,5),listOf(plain,low,full).map(e::planReach))
+        for ((slot,moves) in listOf(3 to 19,4 to 18,5 to 17)) {
+            for (deck in listOf(plain,low,full)) {
+                val start = deck.copy(swipes=moves)
+                val plan = e.plans(start,t).firstOrNull { it.first==2L }?.second
+                if (slot>e.planReach(start)) {
+                    assertNull(plan)
+                    continue
+                }
+                assertEquals(slot,plan?.sourceSlot)
+                val original = (0..4).map { e.forecast(start,it) }
+                val prepared = e.swipe(start,2,t)!!.state
+                val restored = SaveCodec.decode(SaveCodec.encode(prepared))
+                assertEquals("game_match",e.forecast(restored))
+                assertEquals(original.subList(2,5),(1..3).map { e.forecast(restored,it) })
+                val finish = e.swipe(restored,3,t+3000)!!
+                assertTrue(finish.forecastHit)
+                assertEquals(750,finish.planBonusPermille)
+                assertEquals(original[2],e.forecast(finish.state))
+                assertNull(finish.state.rhythm.plan)
+                assertEquals(0,e.swipe(restored,6,t+3000)!!.planBonusPermille)
+            }
+        }
+        assertNull(e.plans(full.copy(swipes=11),t).firstOrNull { it.first==2L })
+        val w = WebSession.growthV1(full,t)
+        assertEquals(5,obj(w.snapshot(t)).getValue("forecastPlan").jsonObject.getValue("sourceSlot").jsonPrimitive.int)
+        val ready = obj(w.swipe(2,t)).getValue("state").jsonObject
+        assertEquals("game_match",ready.getValue("nextRefill").jsonArray.first().jsonPrimitive.content)
+        assertEquals("ready",ready.getValue("forecastPlan").jsonObject.getValue("phase").jsonPrimitive.content)
+    }
 }
