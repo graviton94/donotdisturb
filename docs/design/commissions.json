@@ -75,8 +75,8 @@
    "board": "미루 발주 보드",
    "dest": "docs/design/ui-assets/_sheets/ui-plan.png",
    "doc": "docs/design/commission-ui23-plan-link.md",
-   "note": "Replaces the code-drawn dashed row outline, left connector and lane link badge of forecastPlan. Success flash reuses fx-electric/fx-energy/fx-light. Reduce motion: frame_on + still chain + one flash.",
-   "status": "open",
+   "note": "Replaces the code-drawn dashed row outline, left connector and lane link badge of forecastPlan. Success flash reuses fx-electric/fx-energy/fx-light. Reduce motion: frame_on + still chain + one flash. Received 12-20; replaced by ui-plan2 (too thick and coloured). Still used: badge, slot lock, links, snap until ui-plan2 lands.",
+   "status": "received",
    "items": [
     {
      "id": "link_front"
@@ -101,6 +101,54 @@
     },
     {
      "id": "link_snap"
+    }
+   ]
+  },
+  {
+   "id": "ui-plan2",
+   "title": "UI 24. 두 수 연결 표식 그레이스케일 12종",
+   "priority": 1,
+   "board": "미루 발주 보드",
+   "dest": "docs/design/ui-assets/_sheets/ui-plan2.png",
+   "doc": "docs/design/commission-ui24-plan-gray.md",
+   "note": "Grayscale thin-line parts tinted in code. Fixes: thick lane marker, double row rim, chain hidden under the middle row (rail moves to the left margin).",
+   "status": "open",
+   "items": [
+    {
+     "id": "slot_ring"
+    },
+    {
+     "id": "slot_ticks"
+    },
+    {
+     "id": "badge_link"
+    },
+    {
+     "id": "frame_thin"
+    },
+    {
+     "id": "glint"
+    },
+    {
+     "id": "rail_top"
+    },
+    {
+     "id": "rail_mid"
+    },
+    {
+     "id": "rail_bottom"
+    },
+    {
+     "id": "rail_node"
+    },
+    {
+     "id": "chain_tile"
+    },
+    {
+     "id": "snap_a"
+    },
+    {
+     "id": "snap_b"
     }
    ]
   }
