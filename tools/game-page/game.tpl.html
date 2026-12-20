@@ -1233,7 +1233,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 #lane .lq .now{width:var(--ln-c);height:var(--ln-c);border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 3px var(--jc),0 0 10px var(--jg);transition:box-shadow .2s}#lane .lq .now .ic{width:58%;height:58%}
 #lane .lq .now em{position:absolute;right:-7px;bottom:-2px;height:14px;padding:0 3.5px;display:grid;place-items:center;border-radius:8px;background:#2A1E14;color:#FFE7A0;box-shadow:0 0 0 1.5px #FFFFFF;font:900 9.5px/1 var(--font);font-style:normal}
 #lane .lq .q{width:var(--ln-n);height:var(--ln-n);border-radius:10px;background:#FFFFFF;box-shadow:0 0 0 1px var(--g-line),0 1px 2px #0000001a;opacity:var(--o,1)}#lane .lq .q .ic{width:76%;height:76%}#lane .lq .q.tw{box-shadow:0 0 0 2px #A64DFF}
-#lane .lq .mk{flex:none;height:var(--ln-n);padding:0 9px;border-radius:10px;display:flex;align-items:center;gap:3px;background:linear-gradient(#C68CFF,#8A2BE2);color:#FFFFFF;font:900 11.5px/1 var(--font);box-shadow:0 0 0 1px #6A1BB8}#lane .lq .mk svg{width:12px;height:12px;fill:#FFE45C}
+#lane .lq .mk{flex:none;width:0;margin:0 -4px;height:var(--ln-n);position:relative;z-index:3;display:block;padding:0;background:none}#lane .lq .mk i{position:absolute;left:-9px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:linear-gradient(#C68CFF,#8A2BE2);box-shadow:0 0 0 1.5px #FFFFFF,0 0 0 2.5px #6A1BB8,0 0 8px #A64DFF;display:grid;place-items:center}#lane .lq .mk svg{width:11px;height:11px;fill:#FFE45C}#lane .ln-bt{position:absolute;bottom:-9px;transform:translateX(-50%);z-index:3;height:17px;padding:0 8px;border-radius:9px;background:linear-gradient(#C68CFF,#8A2BE2);color:#FFFFFF;font:900 10.5px/17px var(--font);box-shadow:0 0 0 1.5px #FFFFFF,0 2px 4px #0003;white-space:nowrap;pointer-events:none}#lane .ln-bt[hidden]{display:none}
 #lane.live{background:linear-gradient(90deg,#7B22D6,#B266FF);border-color:#6A1BB8;--jc:#FFE45C;--jg:#FFE45C88}#lane.live .ln-fc::before{background:#FFFFFF55}#lane.live .ln-ct small{color:#FFFFFFCC}#lane.live .ln-ct b{color:#FFFFFF}
 #lane .lq.slide{animation:lqslide .2s cubic-bezier(.2,.8,.3,1)}@keyframes lqslide{0%{transform:translateX(24px);opacity:.5}}#lane .lq.b0 .now{animation:lqb0 .28s ease-out}#lane .lq.b1 .now{animation:lqb1 .28s ease-out}@keyframes lqb0{30%{transform:scale(1.06)}}@keyframes lqb1{30%{transform:scale(1.06)}}
 #lane .ln-pt{position:relative;z-index:1;opacity:.7;font-weight:700;padding-left:6px}#lane .ln-heat{flex:none;height:26px;margin-left:6px;padding:0 8px;gap:3px;border-radius:999px;background:linear-gradient(#FFD2CC,#FF8A7A);color:#5A0E05;font-size:11px}#lane .ln-heat svg{width:12px;height:12px;fill:#E8361F}
@@ -4515,6 +4515,7 @@ function prestigeGo(R) {
   openSheet(R ? 'backup' : 'reset').then(() => { if (!R) { const h = document.querySelector('#sheet-b .h3[data-cloud]'); if (h) h.scrollIntoView({ block: 'start' }); } });
 }
 async function prestigeRun(kind, sk, R, amount, st, before) {
+  planPopQ = null;
   const { lay } = ceOpen(.86), k = innerWidth / W, vw = ceVW(), cx = vw / 2, ty = Math.round(Math.max(120, ceVH() * .19));
   // the rows on screen become pictures above the dim; the board itself empties underneath
   const shots = board.slice().map(r => { const y = r.y.x, c = snapCard(r, y); c.className = 'ce-row'; Object.assign(c.style, { left: (CX0 - 4) * k + 'px', top: (y - 4) * k + 'px', width: (CW + 8) * k + 'px', height: (CH + 8) * k + 'px' }); lay.appendChild(c); return c; });
@@ -4584,6 +4585,7 @@ function drawHint(t) {
   drawPrestige(t); drawSetTags();
   const move = retMoveRow(), cue = move != null ? [move] : chainCueRows() || appCueRows();
   cueDrawn = cue;
+  planPump();
   if (cue) { drawCueRows(cue, t); return; }
   drawPlanRows(t); drawPlanSnap();
   // the guide draws its own finger and track: two hints at different heights (and opposite directions) read as misaligned
@@ -7917,6 +7919,7 @@ function tbarRun(kind, ms, total) {
 function tbarHurry(on) { $('tbar').classList.toggle('hurry', on); }
 function tbarOff(kind) { if (tb.kind !== kind) return; tb.kind = ''; $('tbar').className = ''; }
 async function startChallenge() {
+  planPopQ = null;
   if (chal) return;
   const go = $('chal-go'); if (go) go.disabled = true;
   const ranked = rankedMode(P.meta), o = await api(ranked ? 'challengeStartV2' : 'challengeStart');
@@ -8131,10 +8134,10 @@ function renderLane(st) {
     if (live) twistPill(sg); else { el.querySelector('.ln-tw').innerHTML = ''; twistSec = -1; }   // C: the twist headline takes header row B while the header folds
     if (has) {
       let h = '', n = 0, tw = false, grp = '';
-      const p0 = pn ? pn.startsAtSlot : -9, p1 = pn ? p0 + pn.apps.length - 1 : -9, mk = `<b class="mk">${LANE_BOLT}<span>${$t('lane_stage')}</span></b>`;
+      const p0 = pn ? pn.startsAtSlot : -9, p1 = pn ? p0 + pn.apps.length - 1 : -9, mk = `<b class="mk"><i>${LANE_BOLT}</i></b>`;   // 12-20 §1-2: a bolt on the boundary between two icons, no slot of its own
       const flush = () => { if (grp) h += `<span class="pn">${grp}<em>+${Math.round((pn.reward?.bonusPermille ?? 150) / 10)}%</em></span>`; grp = ''; };   // 12-20 pattern note: the slots it needs sit in one cyan capsule
       fc.slice(0, max).forEach((id, i) => {
-        if (at && i === at && n < max) { flush(); h += mk; tw = true; n++; }
+        if (at && i === at) { if (i > p0 && i <= p1) grp += mk; else h += mk; tw = true; }   // never splits a pattern-note capsule
         if (n >= max) return;
         const lk = fp && i === fs ? LANE_LINK : '';
         const it = i === 0 ? `<i class="now${lk ? ' pr' : ''}"><span class="ic">${ico(id, 0)}</span>${lk}</i><b class="x">×${st.refillMatchCount || 10}</b>` : `<i class="q${tw ? ' tw' : ''}${lk ? ' pl' : ''}" style="--o:${(1 - i * .12).toFixed(2)}"><span class="ic">${ico(id, 0)}</span>${lk}</i>`;
@@ -8142,9 +8145,11 @@ function renderLane(st) {
         n++;
       });
       flush();
-      if (at && at >= Math.min(fc.length, max) && n < max) h += mk;   // the twist starts after the last known slot
+      if (at && at >= Math.min(fc.length, max)) h += mk;   // the twist starts after the last known slot
       q.innerHTML = h;
-      { const lim = el.querySelector('.ln-fc').clientWidth; for (const c of q.children) if (c.offsetLeft + c.offsetWidth > lim) c.hidden = true; }   // whole slots only: a slot that does not fit is left out, never cut
+      { const lim = el.querySelector('.ln-fc').clientWidth; for (const c of q.children) if (c.offsetLeft + c.offsetWidth > lim) c.hidden = true; }
+      { let b = el.querySelector('.ln-bt'); const m = q.querySelector('.mk'); if (at && m && !b) { b = document.createElement('b'); b.className = 'ln-bt'; el.appendChild(b); }   // how many moves until Bug Time: under the strip, below the bolt
+        if (b) { b.hidden = !(at && m); if (at && m) { b.textContent = $t('lane_stage_in', at); const lr = el.getBoundingClientRect(), mr = m.getBoundingClientRect(); b.style.left = Math.max(30, Math.min(lr.width - 30, mr.left - lr.left)) + 'px'; } } }   // whole slots only: a slot that does not fit is left out, never cut
       // one swipe moved the queue by one: slide it in from the right (rhythm lane feel); never on the first paint
       if (was && fc[0] === was[1] && !reduce) { q.classList.remove('slide'); void q.offsetWidth; q.classList.add('slide'); }
     }
@@ -8186,10 +8191,23 @@ function laneJudge(st) {
 }
 const el0 = () => $('lane');
 // swipe answer extras (12-20 core): forecast hit, finished pattern note, twist bonus. Each pops once from the reply, never from a snapshot
+let planPopQ = null, planPopUntil = 0;
+function planPump() {   // the two-move success pop: once per reply, after the move's animation; waits only for a full level-up card
+  const q = planPopQ; if (!q) return;
+  if (chal || !laneOn) { planPopQ = null; return; }
+  if (boardBusy || busy) return;
+  const now = performance.now();
+  if (!$('l3').hidden || uiModalOpen() || vnCur) { q.t0 = -1; return; }   // a card or another guide is up: show it when the board is back
+  if (q.t0 === 0) { q.t0 = now; if (lvPend && lvBig(lvPend) && paceOk()) { q.card = true; return; } }   // the full card opens next: hold this one pop
+  if (q.card && q.t0 > 0 && now - q.t0 < 1500) return;   // give the card its moment to open; if it never does, show anyway
+  planPopQ = null; planPopUntil = now + 1500; window.__planPops = (window.__planPops || 0) + 1;
+  pops.push({ x: 195, y: HITB[1] + 40, text: $t('lane_plan_done', Math.round(q.o.planBonusPermille / 10)), t: 0, life: 1.5, rot: -.04, size: 24, col0: ['#FFF4E0', '#FF7A00'] }); if (!reduce) { tex('pulse-ring', HITB[0], HITB[1], 110, [255, 122, 0], .95, { grow: .9 }); tex('crackle', HITB[0], HITB[1], 80, [255, 200, 120], .7, { grow: .6 }); } sfx.badge(); buzz([12, 30, 18]);
+}
 function laneResult(o) {
+  planPopQ = null;   // a new move: an unshown success from the move before is dropped
   if (!laneOn || !o) return;
   if (o.forecastHit === true && !reduce) { tex('pulse-ring', HITB[0], HITB[1], 80, [52, 199, 89], .9, { grow: .7 }); tex('crackle', HITB[0], HITB[1], 60, [180, 255, 190], .6, { grow: .5 }); }
-  if (o.planBonusPermille > 0) { if (planMid) { planSnap = performance.now(); tex('impact-flash', planMid[0] + 8, planMid[1], 64, [255, 150, 40], .9, { grow: .5 }); } pops.push({ x: 195, y: HITB[1] + 40, text: $t('lane_plan_done', Math.round(o.planBonusPermille / 10)), t: 0, life: 1.5, rot: -.04, size: 24, col0: ['#FFF4E0', '#FF7A00'] }); if (!reduce) { tex('pulse-ring', HITB[0], HITB[1], 110, [255, 122, 0], .95, { grow: .9 }); tex('crackle', HITB[0], HITB[1], 80, [255, 200, 120], .7, { grow: .6 }); } sfx.badge(); buzz([12, 30, 18]); }
+  if (o.planBonusPermille > 0) { if (planMid && !reduce) { planSnap = performance.now(); tex('impact-flash', planMid[0] + 8, planMid[1], 64, [255, 150, 40], .9, { grow: .5 }); } planPopQ = { o, t0: 0 }; }   // 12-20: shown by planPump once the move settles (after a full level-up card if one covers it)
   else if (o.forecastHit === true) { const b = S?.forecastBonusPermille > 0 ? Math.round(S.forecastBonusPermille / 10) : 0; pops.push({ x: HITB[0], y: HITB[1] - 22, text: b ? $t('lane_hit_bonus', b) : $t('lane_hit'), t: 0, life: 1, rot: .04, size: 15, col0: ['#F0FFE8', '#1FA84A'] }); }
   if (o.patternCompleted) { pops.push({ x: 195, y: HITB[1] + 46, text: $t('lane_note_done', Math.round((laneNoteWas?.reward?.bonusPermille ?? 150) / 10)), t: 0, life: 1.4, rot: -.03, size: 21, col0: ['#E6FBFF', '#1FA2FF'] }); sfx.badge(); buzz([10, 25, 14]); }
   if (o.stageBonusPermille > 0) { pops.push({ x: 195, y: LANE_TOP - 34, text: '+' + Math.round(o.stageBonusPermille / 10) + '%', t: 0, life: 1.1, rot: .03, size: 22, col0: ['#FFF3FF', '#B05CFF'] }); const tw = el0().querySelector('.ln-tw'); tw.classList.remove('bump'); void tw.offsetWidth; if (!reduce) tw.classList.add('bump'); }
@@ -9767,6 +9785,7 @@ function vnTry() {
   if (!vnQ.length && !lvPend && !sdPend) { clearInterval(vnPump); vnPump = 0; return; }
   if (!vnIdle()) return sdPend?.key === 'purchase_thanks' ? sdTry() : undefined;
   if (!lvPend && !vnQ.length) return sdTry();
+  if (lvPend && lvBig(lvPend) && ((planPopQ && !planPopQ.card) || performance.now() < planPopUntil)) return;   // a two-move success pop is on screen or about to be: the full card waits for it
   if (lvPend && (!lvBig(lvPend) || paceOk())) return lvShow();
   if (lvPend && !lvPend.bannered && PACE_GAP - (CT.ready - presAt) > 30000) { lvPend.bannered = true; lvMini(lvPend, true); }   // a long wait: say it now, the full card follows
   if (lvPend || VN_OFF || !vnQ.length || !paceOk()) return sdTry();

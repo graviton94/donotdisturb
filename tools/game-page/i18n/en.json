@@ -2001,5 +2001,6 @@
  "set_cas_hit": "3rd burst +{0}%",
  "set_cas_hit0": "3rd burst bonus",
  "px_balance": "Your pieces",
+ "lane_stage_in": "Bug Time in {0}",
  "lane_stage_help": "30 seconds of free swipes. Meet the rule for bonus income!"
 }
