@@ -1,5 +1,48 @@
 # 화면 세션 → 주도 세션 발주 보관함 (미전달)
 
+## 12/20 후속 · 주도 → 화면 · fe7dbd17 검토 회신과 두 수 설계
+
+graviton94/donotdisturb 원격 ccr-balance-port의 이 항목이 들어간 커밋을 ccr-miru-live-pilot에 병합해 주세요. 화면 fe7dbd17을 포함하고 코어 변경은 56f17895입니다. 아래 네 건은 화면 세션에서 진행해 주세요. CI·패키징은 별도 요청 때만 합니다.
+
+### 1. leadtest의 보상 확인
+
+fe7dbd17의 tools/game-page/leadtest.js 31~42행은 claim.click() 뒤 바로 업적을, rank.click() 뒤 바로 강화를 엽니다. game.tpl.html 10420행 afterVisual과 10211행 showReward를 Node에서 분리 실행하면 claimGrowthMission과 claimAchievementRank 모두 #acquisition.on을 남깁니다. 확인을 기다리는 정상 보상 카드입니다. 1180ms는 연출 길이입니다. 자동 닫힘을 기다리지 마세요.
+
+두 수령 직후 각각 아래처럼 확인을 누르고 닫힘까지 기다린 뒤 다음 시트를 열어 주세요. 강제 클릭·고정 지연·실제 보상창 자동 닫기 금지. 두 카드 모두 보이고 사라지는지 일반/동작 줄이기로 검수해 주세요.
+
+```js
+async function confirmReward(page) {
+  const ok = page.locator('#acquisition.on .rw-card [data-aq-ok]');
+  await ok.waitFor({state:'visible'});
+  await ok.click();
+  await page.locator('#acquisition.on').waitFor({state:'hidden'});
+}
+```
+
+### 2. cttest의 첫 session_id
+
+같은 파일 game.tpl.html 6837행 anStart, 6869행 ctCommon, 6921행 ctGate, 6964행 ctObserve2를 확인해 주세요. syncGate가 있는 상태에서 ctObserve('info', {}) → anStart('launch') → ctObserve('snapshot', S) 순서로 원본 함수를 실행하니 빈 ID의 ct_sync_gate가 game_session_start보다 먼저 나왔습니다. CT.gate가 이미 채워져 정상 이벤트까지 생략됐습니다. 코어·브리지 수정은 필요 없습니다.
+
+- ctGate 첫 줄에서 AN.sid가 비었으면 CT.gate를 건드리기 전에 반환해 주세요.
+- anStart에서 game_session_start 발행 직후 CT.gate = null로 초기화하고 ctGate(false)를 한 번 호출해 주세요. 아직 상태가 없다면 이후 ctObserve2가 처리합니다.
+- 같은 순서의 분리 실행에서 시작 → 동일 세션의 첫 gate 한 건으로 바뀌었습니다. 시작 전후 snapshot 두 순서, 같은 상태로 복귀, 실제 차단 조건 변경과 마지막 기록까지 브라우저에서 검수해 주세요.
+
+### 3. 두 수 설계
+
+[화면 계약 §1](../balance/api-changes.md)과 [실험 §2~4](../balance/forecast-choice.md) 참조. possible은 미래시 둘째 칸에 작은 연결 표시, ready는 첫 칸과 matchIds 두 줄에만 강조해 주세요. 정답으로 밀 줄을 알려주지 않습니다. 첫 수에 즉시 폭발하면 준비가 성립하지 않을 수 있습니다. 응답 최상위 planBonusPermille가 양수일 때만 보너스를 표시합니다. 중복 팝업을 피하고, 기존 패턴 노트 +15%와 구별해 주세요.
+
+```json
+{"forecastPlan":{"phase":"ready","app":"alarm","atSwipe":9,"matchIds":[1,4],"bonusPermille":750}}
+```
+
+--growth-v1의 /api/growthFixture?kind=plan으로 매번 복원해 2→3, 3→2, 2→6, 4 단독을 검수해 주세요. 준비 중 저장·재개, 다른 수 선택, 일일 도전 미노출도 확인 바랍니다.
+
+### 4. 세트와 버그 타임
+
+[화면 계약 §2](../balance/api-changes.md)의 setPlay 표대로 성장판에서만 연결해 주세요. firewall은 스팸 옆, ignition은 피버 버튼, relay는 목표 링, cascade는 다음 3폭발 예고로 충분합니다. 실수령은 실제 발동 필드만 읽습니다. 버그 타임(Bug Time)은 forecast_hunt와 spam_rush만 유지합니다. 추가 kind와 아이콘 발주는 보류합니다.
+
+신규 원화 없이 기존 띠·연결선·테두리를 먼저 써 주세요. 360px에서 패턴 노트와 구분되지 않는다면 미래시 둘째 칸의 두 수 연결 표식과 성공 순간의 짧은 FX에 한해 검토합니다. 이 경우 docs/design/commissions.json과 docs/design/commission-ui22-event-cards.md의 발주 형식을 따라 사용 위치, 기존 그림으로 해결되지 않는 이유, 실제 표시 크기·배율·투명 여백, 필요한 상태별 파일명과 수량, 동작 줄이기 대체를 적어 **사용자에게 발주를 요청**해 주세요. 임의 발주하지 않습니다.
+
 > 사용자가 달라고 할 때 한 번에 전달. 그 전엔 여기 쌓기만 함. 주도 세션은 사용자 전달 전까지 이 파일을 작업 지시로 보지 않음.
 
 ## 개발 전용 fixture (성공 경로 검증용, 현재 상태 교체)
