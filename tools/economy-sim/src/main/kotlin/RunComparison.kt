@@ -6,7 +6,7 @@ internal data class RunPoint(val state: GameState,val stamp: Long)
 internal data class RunResult(
     val cost: Long, val startMs: Long?, val swipes: Int, val triples: Int, val bursts: Int,
     val spam: Int, val fever: Int, val paid: BigInteger, val capped: BigInteger,
-    val immediate: BigInteger, val rescued: Int, val goalMs: Long?, val remainingMs: Long,
+    val immediate: BigInteger, val rescued: Int, val goalMs: Long?, val remainingMs: Long, val direct: BigInteger,
 )
 
 internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: MutableList<ShieldTouch>?, duration: Long = 900_000L,
@@ -27,6 +27,7 @@ internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: Mutabl
     var bursts = 0
     var spam = 0
     var fever = 0
+    var direct = BigInteger.ZERO
     var capped = BigInteger.ZERO
     var immediate = BigInteger.ZERO
     var rescued = 0
@@ -70,6 +71,7 @@ internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: Mutabl
         if (n >= 3) triples++
         if (outcome.fever) fever++
         if (outcome.beats.any { it is Beat.ChainEnd && it.reason==ChainEndReason.Spam }) spam++
+        direct += outcome.earned - outcome.catchUpPaid
         capped += outcome.capped
         s = meta.record(outcome.state,outcome,t)
         if (ready==null && goal!=null && e.canBuy(s,goal)) ready=t-start
@@ -83,7 +85,7 @@ internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: Mutabl
         else -> 0L
     }
     return RunResult(cost,charge,swipes,triples,bursts,spam,fever,s.wallet-sample.state.wallet,capped,
-        immediate,rescued,ready,(remaining-end).coerceAtLeast(0))
+        immediate,rescued,ready,(remaining-end).coerceAtLeast(0),direct)
 }
 
 internal fun runComparison(input: File,out: File) {

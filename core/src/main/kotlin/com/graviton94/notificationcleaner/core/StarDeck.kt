@@ -26,7 +26,32 @@ internal class StarDeck(private val engine: Engine, private val state: GameState
         return fit(targets.map { it.first }.distinct(),keepSustain)
     }
 
-    private fun fit(required: List<String>, keepSustain: Boolean): List<String>? {
+    private val mutation by lazy {
+        PrestigeExchange.activeMutation(engine.rules,state) ?: MutationTrials.active(engine.rules,state)
+    }
+
+    fun lostMutation(deck: List<String>): String? = mutation?.takeUnless { effect ->
+        effect.appId in deck && deck.any { it != effect.appId && Catalog.app(it).category == effect.category }
+    }?.appId
+
+    private val coreApps by lazy {
+        StarEvolution.setsFor(engine.rules).flatMap { current ->
+            val level = current.tier(state)
+            if (level == 0) emptyList() else current.members.take(current.targets(level).size)
+        } + listOfNotNull(mutation?.appId)
+    }
+
+    /** Preserve all currently active set tiers and the actual mutation, including its partner. */
+    fun extend(set: StarSet, tier: Int, keepSustain: Boolean = false): List<String>? {
+        if (engine.rules.growthEdition != 1 || state.challengeBoard || tier !in 1..2 ||
+            set !in StarEvolution.setsFor(engine.rules) || coreApps.isEmpty() || set.tier(state)>=tier) return null
+        val targets = set.targets(tier)
+        val required = set.members.take(targets.size)
+        if (required.indices.any { state.account.stars(required[it]) < targets[it] || required[it] !in state.appLevels }) return null
+        return fit((coreApps + required).distinct(),keepSustain,true)
+    }
+
+    private fun fit(required: List<String>, keepSustain: Boolean, preserve: Boolean = false): List<String>? {
         if (required.size > engine.maxSlots(state)) return null
         val active = state.active
         val missing = required - active.toSet()
@@ -39,7 +64,7 @@ internal class StarDeck(private val engine: Engine, private val state: GameState
             if (out.size == remove) {
                 val additions = missing.iterator()
                 val deck = active.map { if (it in out) additions.next() else it } + additions.asSequence().toList()
-                if (!engine.canSetDeck(state, deck)) return
+                if (!engine.canSetDeck(state, deck) || (preserve && lostMutation(deck)!=null)) return
                 val v = power(deck)
                 if (v > score) { best = deck; score = v }
                 return

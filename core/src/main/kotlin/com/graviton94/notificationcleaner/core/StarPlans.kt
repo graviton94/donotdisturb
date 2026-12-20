@@ -6,6 +6,7 @@ import kotlinx.serialization.json.*
 internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String): JsonArray = buildJsonArray {
     val planner = StarDeck(e,s)
     val routes = StarRoute(e)
+    val currentPower by lazy { planner.power(s.active) }
     fun route(r: StarRoute.Route) = buildJsonObject {
         put("tickets",r.units)
         put("data",r.data)
@@ -65,6 +66,10 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
                 put("apps",JsonArray(deck.map(::JsonPrimitive)))
                 put("removed",JsonArray((s.active - deck.toSet()).map(::JsonPrimitive)))
                 val power = planner.power(deck)
+                if (e.rules.growthEdition==1) {
+                    planner.lostMutation(deck)?.let { put("lostMutation",it) }
+                    put("lowerBasePower",power<currentPower)
+                }
                 put("power",power.toString()); put("powerShort",short(power))
                 with(StarEvolution) { describeSets(proposed,e.rules) }
                 putJsonArray("lost") {
@@ -74,8 +79,20 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
             val base = planner.candidate(set,tier)
             if (base != null) {
                 show("preview",base)
-                if (!base.containsAll(planner.sustain))
-                    planner.candidate(set,tier,true)?.let { show("sustainPreview",it) }
+                val sustain = if (!base.containsAll(planner.sustain)) planner.candidate(set,tier,true) else null
+                sustain?.let { show("sustainPreview",it) }
+                if (e.rules.growthEdition==1 && set.tier(s)<tier) {
+                    val extension = planner.extend(set,tier,true) ?: planner.extend(set,tier)
+                    when {
+                        extension == null -> Unit
+                        extension == base -> put("preservesBuild","preview")
+                        extension == sustain -> put("preservesBuild","sustainPreview")
+                        else -> {
+                            show("combinedPreview",extension)
+                            put("preservesBuild","combinedPreview")
+                        }
+                    }
+                }
             }
         }
     }

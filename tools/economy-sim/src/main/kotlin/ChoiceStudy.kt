@@ -4,12 +4,19 @@ import java.io.File
 internal enum class Budget { Now, Stars, Reserve, Tickets }
 
 internal class ChoiceStudy(private val policy: Budget, private val preset: Boolean, private val focusRanks: Boolean,
-    private val payer: Payer, private val seed: Int, override val throughDay: Int, private val integrated: Boolean = false, continueMastery: Boolean = false) : DailyAudit {
+    private val payer: Payer, private val seed: Int, override val throughDay: Int, private val integrated: Boolean = false, continueMastery: Boolean = false, private val samples: File? = null) : DailyAudit {
     private val engine = Engine(simRules())
     private val shop = Shop(engine)
     private val offers = RunSpend(engine)
     private val set = if (integrated) checkNotNull(engine.rules.relay) else StarEvolution.chain
     private val mastery = if (continueMastery) MasteryGoal(engine,set) else null
+    private var recordedDay = 0
+    override fun startSession(day: Int, state: GameState, now: Long) {
+        val folder = samples ?: return
+        if (day <= 112 || recordedDay == day || set.tier(state) != 2) return
+        recordedDay = day
+        folder.resolve("$payer-$seed-$day-$now.json").writeText(SaveCodec.encode(state,checked=true))
+    }
     private var deckBuys = 0
     private var deckSpent = java.math.BigInteger.ZERO
     private var usedTickets = 0
@@ -240,14 +247,15 @@ internal fun choiceStudy(out: File,days: Int,seeds: Int,deck: String) {
         (if (deck=="focus") listOf("focus_steps","peak_ranks") else emptyList()),rows.asSequence())
 }
 
-internal fun integrated(out: File,days: Int,seeds: Int,mastery: Boolean) {
+internal fun integrated(out: File,days: Int,seeds: Int,mastery: Boolean,samples: File? = null) {
+    samples?.let { require(mastery && it.mkdir()) }
     require(screenOnly && simLiveRules && simRules()==RuleSet.growthV1() && starOwner==null && pathTarget==null)
     require(days>0 && seeds>0)
     out.mkdirs()
     val jobs=Payer.entries.flatMap { p -> (1..seeds).map { p to it } }
     jobs.parallelStream().forEach { (payer,seed) ->
         val file=File(out,"$payer-$seed-$days.csv")
-        val audit=ChoiceStudy(Budget.Reserve,true,true,payer,seed,days,true,mastery)
+        val audit=ChoiceStudy(Budget.Reserve,true,true,payer,seed,days,true,mastery,samples)
         playDays(seed.toLong(),days,DayPlan(4,15),true,payer=payer,audit=audit)
         csv(file,listOf("profile","seed","policy","preset","day","low","top","worn_low","worn_top",
             "stars","set_uses","top_uses","swipes","triples","nine","resets","syncs","first_sync","last_app",

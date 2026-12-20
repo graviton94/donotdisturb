@@ -20,6 +20,18 @@ internal class StarRoute(private val engine: Engine) {
         return price(s,sets.flatMap { it.members.zip(it.targets(1)) }.distinct())
     }
 
+    /** Collection cost only. Shared apps pay once at the highest targeted rank. */
+    fun collection(s: GameState, complete: Boolean): Quote? {
+        if (s.challengeBoard || engine.rules.growthEdition!=1) return null
+        val goals=linkedMapOf<String,Int>()
+        for (set in StarEvolution.setsFor(engine.rules)) {
+            for ((id,target) in set.members.zip(set.targets(2))) {
+                goals[id]=if (complete) 5 else maxOf(target,goals[id] ?: 0)
+            }
+        }
+        return price(s,goals.toList())
+    }
+
     data class Preparation(val ranks: Map<String,Int>, val blocked: Gate?, val cost: java.math.BigInteger?)
     fun preparation(s: GameState, quote: Quote): Preparation {
         val ranks = mutableMapOf<String,Int>()
@@ -52,7 +64,7 @@ internal class StarRoute(private val engine: Engine) {
             }
             Member(id,target,required,gate)
         }
-        // One set or a collection of starter pairs. Keep one minimum-data route for each exact ticket expenditure.
+        // One set or a collection. Keep one minimum-data route for each exact ticket expenditure.
         var routes = mapOf(0 to Route(0,0,emptyList()))
         val budget = s.account.starVouchers.coerceIn(0,steps.sumOf { it.units })
         for (step in steps) {
