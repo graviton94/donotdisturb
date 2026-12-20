@@ -67,6 +67,42 @@
    ],
    "ordered": "2026-12-17",
    "status": "received"
+  },
+  {
+   "id": "ui-plan",
+   "title": "UI 23. 두 수 연결 표식 8종",
+   "priority": 1,
+   "board": "미루 발주 보드",
+   "dest": "docs/design/ui-assets/_sheets/ui-plan.png",
+   "doc": "docs/design/commission-ui23-plan-link.md",
+   "note": "Replaces the code-drawn dashed row outline, left connector and lane link badge of forecastPlan. Success flash reuses fx-electric/fx-energy/fx-light. Reduce motion: frame_on + still chain + one flash.",
+   "status": "open",
+   "items": [
+    {
+     "id": "link_front"
+    },
+    {
+     "id": "link_side"
+    },
+    {
+     "id": "clamp"
+    },
+    {
+     "id": "frame_idle"
+    },
+    {
+     "id": "frame_on"
+    },
+    {
+     "id": "badge_link"
+    },
+    {
+     "id": "slot_lock"
+    },
+    {
+     "id": "link_snap"
+    }
+   ]
   }
  ],
  "delivered": [
