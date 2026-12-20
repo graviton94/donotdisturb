@@ -1991,7 +1991,7 @@
  "lane_twist_go": "Bug Time!",
  "lane_twist_end": "Patched!",
  "lane_plan_done": "Two-move match +{0}%",
- "lane_plan_tip": "Clear the space between two matching 2nd-slot apps early for a bigger bonus!",
+ "lane_plan_tip": "Clear the space between matching apps before the linked app arrives for a bigger bonus!",
  "set_fw_ready": "Refund ready",
  "set_fw_wait": "Refund in {0}",
  "set_fw_refund": "+{0} cell back",

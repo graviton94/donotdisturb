@@ -1991,7 +1991,7 @@
  "lane_twist_go": "버그 타임!",
  "lane_twist_end": "복구 완료!",
  "lane_plan_done": "두 수 성공 +{0}%",
- "lane_plan_tip": "둘째 칸 앱끼리 사이를 미리 비워 두면, 맞힐 때 보너스가 커져요!",
+ "lane_plan_tip": "고리 표시가 붙은 앱이 오기 전에 같은 앱 사이를 비워 두면, 맞힐 때 보너스가 커져요!",
  "set_fw_ready": "환급 준비",
  "set_fw_wait": "{0}회 뒤 환급",
  "set_fw_refund": "배터리 +{0} 환급",
