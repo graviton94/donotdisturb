@@ -3948,10 +3948,6 @@
 "cd64af7ef5",
 "2aabe70af0"
 ],
-"ui:lane_fever_ready": [
-"cd7eb35c3f",
-"9ff63d7fdc"
-],
 "ui:lane_goal_burst": [
 "b1dd532977",
 "c3883cc441"
@@ -3972,6 +3968,14 @@
 "ab6a6a94d9",
 "d04cc30313"
 ],
+"ui:lane_goal_short_burst": [
+"ec66a8e70a",
+"c3883cc441"
+],
+"ui:lane_goal_short_chain3": [
+"c0704665ab",
+"31e1f392e8"
+],
 "ui:lane_heat": [
 "9be011998a",
 "6686f3f1d9"
@@ -3981,8 +3985,8 @@
 "0e3782f674"
 ],
 "ui:lane_help": [
-"7d2cb63407",
-"f0ba6fe9a9"
+"981942a89f",
+"4e2f0f6bda"
 ],
 "ui:lane_hit": [
 "64ae6aac8b",
