@@ -75,6 +75,20 @@ class RhythmTest {
         assertTrue(e.swipe(s.copy(challengeBoard=true),2,now)!!.beats.none { it is Beat.Merged })
     }
 
+    @Test fun stackedSpamHasARewardButCannotRefillTheBudget() {
+        val s = base.copy(rows=base.rows + Row(80,RowKind.Spam),swipes=110,
+            rhythm=Rhythm(stageNo=2,stageEnd=now+30000,prizes=4))
+        val fifth = e.swipe(s,80,now)!!
+        val exhausted = e.swipe(s.copy(rhythm=s.rhythm.copy(prizes=5)),80,now)!!
+        assertEquals(250,fifth.stageBonusPermille)
+        assertEquals(5,fifth.state.rhythm.prizes)
+        assertEquals(0,exhausted.stageBonusPermille)
+        val credit = (exhausted.beats.first() as Beat.Swiped).earned
+        assertEquals(credit + credit/4.toBigInteger(),(fifth.beats.first() as Beat.Swiped).earned)
+        assertEquals(fifth.state.earnRate,exhausted.state.earnRate)
+        assertEquals(fifth.state.lastEarned,exhausted.state.lastEarned)
+    }
+
     @Test fun specialsExpireAndDoNotSpendBatteryOrStackExtraTickets() {
         val before = base.copy(swipes=110,rhythm=Rhythm(untilStage=1),energy=1)
         val s = e.swipe(before,4,now)!!.state

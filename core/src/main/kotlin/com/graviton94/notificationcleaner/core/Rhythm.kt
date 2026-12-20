@@ -42,13 +42,13 @@ internal data class RhythmMove(val next: Rhythm, val note: Boolean, val prize: I
     val bonus get() = (if (note) 150 else 0) + prize + board
 }
 
-internal fun Engine.rhythmMove(s: GameState, now: Long, hit: Boolean, spamBurst: Boolean): RhythmMove {
+internal fun Engine.rhythmMove(s: GameState, now: Long, hit: Boolean, clearedSpam: Boolean): RhythmMove {
     val r = s.rhythm
     val live = r.active(now)
     val start = !live && r.untilStage <= 1
     val correct = hit && s.pattern.isEmpty()
     val note = correct && s.swipes%16==13 && r.noteNext==forecast(s)
-    val prize = if (live && r.prizes < 5 && (if (r.kind(now)=="forecast_hunt") correct else spamBurst)) 250 else 0
+    val prize = if (live && r.prizes < 5 && (if (r.kind(now)=="forecast_hunt") correct else clearedSpam)) 250 else 0
     return RhythmMove(Rhythm(
         noteNext = if (correct && s.swipes%16==12) forecast(s,1) else null,
         untilStage = when { live -> r.untilStage; start -> 48; else -> r.untilStage-1 },

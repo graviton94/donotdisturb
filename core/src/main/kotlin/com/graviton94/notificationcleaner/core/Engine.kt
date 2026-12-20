@@ -1911,8 +1911,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (rules.choiceBoard && !state.challengeBoard && removed?.kind != RowKind.Spam &&
             state.rows.count { it.kind == RowKind.Spam } >= 3) scaleEarned(90,100)
         val rhythmMove = if (rhythmOn(state) && !swapping)
-            rhythmMove(state,now,forecastHit,removed?.kind==RowKind.Spam && physicalBursts>0) else null
+            rhythmMove(state,now,forecastHit,removed?.kind==RowKind.Spam) else null
         if (rhythmMove != null && rhythmMove.bonus>0) scaleEarned(1000L+rhythmMove.bonus,1000)
+        // In a blocked corner the swipe may have no burst. Pay its normal cleanup unit with
+        // the same stage percentage, never feed it into echoes, passive rates or combo.
+        if (spamCredit.signum()>0 && rhythmMove!=null && rhythmMove.prize>0)
+            spamCredit += spamCredit * rhythmMove.prize.toBigInteger() / 1000.toBigInteger()
         val room = swipePayoutRoom(s)
         val score = (earned + spamCredit).min(room)
         if (gradeOnly) return SwipeOutcome(state,emptyList(),score,chain,ZERO,false)
