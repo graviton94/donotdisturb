@@ -111,8 +111,8 @@
    "board": "미루 발주 보드",
    "dest": "docs/design/ui-assets/_sheets/ui-plan2.png",
    "doc": "docs/design/commission-ui24-plan-gray.md",
-   "note": "Grayscale thin-line parts tinted in code. Fixes: thick lane marker, double row rim, chain hidden under the middle row (rail moves to the left margin).",
-   "status": "open",
+   "note": "Grayscale thin-line parts tinted in code. Fixes: thick lane marker, double row rim, chain hidden under the middle row (rail moves to the left margin). Received 12-20, cut to tools/game-page/ui/plan/ (11 used; chain_tile kept as spare in the sheet only). Tinted orange in code.",
+   "status": "received",
    "items": [
     {
      "id": "slot_ring"

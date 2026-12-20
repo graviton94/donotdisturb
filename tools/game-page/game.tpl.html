@@ -1268,8 +1268,8 @@ body.plate-live #lane .lq,body.plate-live #lane .ln-pt,body.plate-live #lane .ln
 #lane .ln-fvb .ig{position:absolute;top:-6px;right:-10px;z-index:3;height:14px;padding:0 4px;border-radius:7px;background:#FF5A1F;color:#FFFFFF;font:900 9px/14px var(--font);box-shadow:0 0 0 1.5px #FFFFFF;white-space:nowrap}#lane.fv-live .ln-fvb .ig{display:none}
 #lane .ln-cas{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);z-index:3;height:17px;padding:0 8px;border-radius:9px;background:linear-gradient(#FFE27A,#F0A000);color:#4A2A00;font:900 10.5px/17px var(--font);box-shadow:0 0 0 1.5px #FFFFFF,0 2px 4px #0003;white-space:nowrap;pointer-events:none}
 body.lane-on #lane .ln-goal[data-relay]:not([data-relay=""])::after{content:attr(data-relay);margin-left:2px;padding:0 5px;height:16px;border-radius:8px;background:#FF8A00;color:#FFFFFF;font:900 10px/16px var(--font)}
-#lane .lq .lk,#lane .lq .now em.lk{position:absolute;right:-7px;left:auto;top:-7px;bottom:auto;z-index:2;width:19px;height:19px;padding:0;border-radius:0;background:none;box-shadow:none;display:block}#lane .lq .lk img{width:100%;height:100%;display:block}#lane .lq .now.pr::after{content:'';position:absolute;inset:-4px;opacity:.9;background:url(img/ui/plan/slot_lock.webp) center/100% 100% no-repeat;pointer-events:none;animation:lkl 1.1s ease-in-out infinite}@keyframes lkl{50%{transform:scale(1.07)}}#lane.rm .lq .now.pr::after,#lane.rm .lq .now.pr .lk{animation:none}
-#lane .lq .q.pl{opacity:1;box-shadow:0 0 0 2px #FFB000,0 0 8px #FF7A0066}#lane .lq .now.pr{box-shadow:inset 0 0 0 3px #FF7A00,0 0 12px #FF7A00AA}#lane .lq .now.pr .lk{animation:lkb .83s ease-in-out infinite}@keyframes lkb{30%{transform:scale(1.25)}}
+#lane .lq .lk,#lane .lq .now em.lk{position:absolute;right:-6px;left:auto;top:-6px;bottom:auto;z-index:2;width:17px;height:17px;padding:0;border-radius:50%;background:var(--pl-badge-link) center/100% 100% no-repeat;box-shadow:0 1px 3px #0003;display:block}#lane .lq .now.pr::after,#lane .lq .q.pl::after{content:'';position:absolute;pointer-events:none;background:center/100% 100% no-repeat;filter:drop-shadow(0 0 2px #FF8C00)}#lane .lq .now.pr::after{inset:-7px;background-image:var(--pl-slot-ring);animation:plr 9s linear infinite}#lane .lq .q.pl::after{inset:-5px;background-image:var(--pl-slot-ticks);animation:plt 1.2s ease-in-out infinite}@keyframes plr{to{transform:rotate(360deg)}}@keyframes plt{50%{transform:scale(1.08)}}#lane.rm .lq .now.pr::after,#lane.rm .lq .q.pl::after,#lane.rm .lq .now.pr .lk{animation:none}
+#lane .lq .q.pl{opacity:1}#lane .lq .now.pr{box-shadow:inset 0 0 0 3px #FF961E,0 0 10px #FF8C0066}#lane .lq .now.pr .lk{animation:lkb .83s ease-in-out infinite}@keyframes lkb{30%{transform:scale(1.25)}}
 .reduce #lane .ln-tw,.reduce #lane .ln-tw *,body.reduce #lane .ln-tw,body.reduce #lane .ln-tw *{animation:none!important}.reduce #lane .ln-tw::before{display:none}
 #tw-hd,#glitch{display:none;position:fixed;left:0;right:0;pointer-events:none;overflow:hidden}
 body.stage-fold #tw-hd{display:block;top:0;height:calc(var(--ln-top,140px) + var(--ln-h,52px) + 26px);z-index:var(--z-board-fx);background:linear-gradient(180deg,#1C0833 0%,#3A0F6B 45%,#6A1BB8cc 72%,#6A1BB800 100%);animation:twhdin .35s ease-out}
@@ -3835,7 +3835,7 @@ function drawRows(rows, skin = LOADOUT.card, texture = bgT, card = drawCard) {
 function laneMark(r, y) {
   const d = r.d, fc = S?.nextRefill?.[0];
   if (fc && d.kind === 'App' && d.app === fc) {
-    ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240,160,0,.85)'; rr(CX0 + 1, y + 1, CW - 2, CH - 2, 18 * RK); ctx.stroke();
+    const pr = planRowIds(); ctx.save(); if (!(pr && pr.includes(r.id))) { ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240,160,0,.85)'; rr(CX0 + 1, y + 1, CW - 2, CH - 2, 18 * RK); ctx.stroke(); }
     const tag = '×' + (S.refillMatchCount || 10); ctx.font = `900 ${Math.max(10, Math.round(11 * RK))}px ${FB}`; const tw = ctx.measureText(tag).width + 10, th = Math.max(14, Math.round(16 * RK));
     ctx.fillStyle = '#FFC94A'; rr(CX0 + CW - tw - 6, y - th / 2 + 2, tw, th, th / 2); ctx.fill(); ctx.strokeStyle = '#B87400'; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = '#4A3200'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tag, CX0 + CW - tw / 2 - 6, y + 2.5); ctx.textBaseline = 'alphabetic'; ctx.restore();
@@ -8060,7 +8060,7 @@ let spamPileWas = false, spamPileAt = -1e9;
 let foldPeekT = 0, laneFold = false, laneJudgeWas = null, lnFvQ = -1, lnFvK = '', plateLive = false;
 let laneOn = false, laneKey = '', laneGoal = null, laneHeatWas = false, laneFc = null;
 const LANE_BOLT = '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
-const LANE_LINK = '<em class="lk"><img src="img/ui/plan/badge_link.webp" alt=""></em>';
+const LANE_LINK = '<em class="lk"></em>';
 const LANE_BUG = '<svg viewBox="0 0 24 24"><path d="M20 8h-2.81a6 6 0 0 0-1.82-1.96L17 4.41 15.59 3l-2.17 2.17a6 6 0 0 0-2.83 0L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></svg>';
 // dare and streak chips live in the lane's right end while it is shown (the old chip strip under the tiles is gone)
 function laneSide() { if (laneOn) rowTwo(); }
@@ -8189,7 +8189,7 @@ const el0 = () => $('lane');
 function laneResult(o) {
   if (!laneOn || !o) return;
   if (o.forecastHit === true && !reduce) { tex('pulse-ring', HITB[0], HITB[1], 80, [52, 199, 89], .9, { grow: .7 }); tex('crackle', HITB[0], HITB[1], 60, [180, 255, 190], .6, { grow: .5 }); }
-  if (o.planBonusPermille > 0) { if (planMid) { planSnap = performance.now(); tex('impact-flash', planMid[0], planMid[1], 70, [255, 150, 40], .9, { grow: .5 }); } pops.push({ x: 195, y: HITB[1] + 40, text: $t('lane_plan_done', Math.round(o.planBonusPermille / 10)), t: 0, life: 1.5, rot: -.04, size: 24, col0: ['#FFF4E0', '#FF7A00'] }); if (!reduce) { tex('pulse-ring', HITB[0], HITB[1], 110, [255, 122, 0], .95, { grow: .9 }); tex('crackle', HITB[0], HITB[1], 80, [255, 200, 120], .7, { grow: .6 }); } sfx.badge(); buzz([12, 30, 18]); }
+  if (o.planBonusPermille > 0) { if (planMid) { planSnap = performance.now(); tex('impact-flash', planMid[0] + 8, planMid[1], 64, [255, 150, 40], .9, { grow: .5 }); } pops.push({ x: 195, y: HITB[1] + 40, text: $t('lane_plan_done', Math.round(o.planBonusPermille / 10)), t: 0, life: 1.5, rot: -.04, size: 24, col0: ['#FFF4E0', '#FF7A00'] }); if (!reduce) { tex('pulse-ring', HITB[0], HITB[1], 110, [255, 122, 0], .95, { grow: .9 }); tex('crackle', HITB[0], HITB[1], 80, [255, 200, 120], .7, { grow: .6 }); } sfx.badge(); buzz([12, 30, 18]); }
   else if (o.forecastHit === true) { const b = S?.forecastBonusPermille > 0 ? Math.round(S.forecastBonusPermille / 10) : 0; pops.push({ x: HITB[0], y: HITB[1] - 22, text: b ? $t('lane_hit_bonus', b) : $t('lane_hit'), t: 0, life: 1, rot: .04, size: 15, col0: ['#F0FFE8', '#1FA84A'] }); }
   if (o.patternCompleted) { pops.push({ x: 195, y: HITB[1] + 46, text: $t('lane_note_done', Math.round((laneNoteWas?.reward?.bonusPermille ?? 150) / 10)), t: 0, life: 1.4, rot: -.03, size: 21, col0: ['#E6FBFF', '#1FA2FF'] }); sfx.badge(); buzz([10, 25, 14]); }
   if (o.stageBonusPermille > 0) { pops.push({ x: 195, y: LANE_TOP - 34, text: '+' + Math.round(o.stageBonusPermille / 10) + '%', t: 0, life: 1.1, rot: .03, size: 22, col0: ['#FFF3FF', '#B05CFF'] }); const tw = el0().querySelector('.ln-tw'); tw.classList.remove('bump'); void tw.offsetWidth; if (!reduce) tw.classList.add('bump'); }
@@ -8991,44 +8991,62 @@ function drawSetTags() {
     ctx.fillStyle = ready ? '#FFFFFF' : '#1E7A3C'; ctx.textAlign = 'center'; ctx.fillText(t, x + tw / 2, y + 12.3); }
   ctx.restore();
 }
-const PLI = {}; ['link_front', 'link_side', 'link_snap'].forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'img/ui/plan/' + n + '.webp'; PLI[n] = im; });   // 12-20 UI 23 two-move link pieces
+const PLI = {}, PLT = new Map(), PL_OR = [255, 150, 30];   // 12-20 UI 24: grayscale two-move parts, tinted here
 const plOk = im => im && im.complete && im.naturalWidth > 0;
+function plT(n, col) {   // multiply tint keeps the thin dark outline and the soft shading
+  const im = PLI[n]; if (!plOk(im)) return null; const key = n + col.join(','); let cv = PLT.get(key); if (cv) return cv;
+  cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const c = cv.getContext('2d');
+  c.drawImage(im, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = rgb(col); c.fillRect(0, 0, cv.width, cv.height); c.globalCompositeOperation = 'destination-in'; c.drawImage(im, 0, 0);
+  PLT.set(key, cv); return cv;
+}
+['slot_ring', 'slot_ticks', 'badge_link', 'frame_thin', 'glint', 'rail_top', 'rail_mid', 'rail_bottom', 'rail_node', 'snap_a', 'snap_b'].forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'img/ui/plan/' + n + '.webp'; PLI[n] = im;
+  if (/^(slot_ring|slot_ticks|badge_link)$/.test(n)) im.onload = () => { const cv = plT(n, PL_OR); if (cv) document.documentElement.style.setProperty('--pl-' + n.replace('_', '-'), `url(${cv.toDataURL()})`); }; });
 let planMid = null, planSnap = 0;
+const planRowIds = () => { const fp = S && S.forecastPlan; return fp && fp.phase === 'ready' && !chal && Array.isArray(fp.matchIds) ? fp.matchIds : null; };
 function nine(im, x, y, w, h, S, d) {   // 9-slice: S = source inset, d = destination inset
-  const iw = im.naturalWidth, ih = im.naturalHeight, sx = [0, S, iw - S, iw], sy = [0, S, ih - S, ih], dx = [x, x + d, x + w - d, x + w], dy = [y, y + d, y + h - d, y + h];
+  const iw = im.width, ih = im.height, sx = [0, S, iw - S, iw], sy = [0, S, ih - S, ih], dx = [x, x + d, x + w - d, x + w], dy = [y, y + d, y + h - d, y + h];
   for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const dw = dx[a + 1] - dx[a], dh = dy[b + 1] - dy[b]; if (dw > 0 && dh > 0) ctx.drawImage(im, sx[a], sy[b], sx[a + 1] - sx[a], sy[b + 1] - sy[b], dx[a], dy[b], dw, dh); }
 }
-function drawPlanRows(t) {
-  const fp = S && S.forecastPlan; if (!fp || fp.phase !== 'ready' || chal || !Array.isArray(fp.matchIds) || boardBusy) return;
-  const rs = fp.matchIds.map(byId); if (rs.length !== 2 || rs.some(r => !r || r.fly)) return;
-  const ya = rs[0].y.x, yb = rs[1].y.x, cx = CX0 + 30, pulse = reduce ? 1 : .5 + .5 * Math.sin(t * 5.2);
-  planMid = [cx, (ya + yb + CH) / 2];
-  ctx.save();
-  // chain: a thin vertical chain that shows only in the gaps between rows, so it reads as running under the cards
-  if (plOk(PLI.link_front) && plOk(PLI.link_side)) {
-    const pitch = 9, off = reduce ? 0 : (t * 8) % (pitch * 2), gaps = board.filter(r => !r.fly && r.y.x > ya && r.y.x <= yb).map(r => r.y.x).sort((a, b) => a - b);
-    let top = ya + CH;
-    for (const g of gaps) {
-      ctx.save(); ctx.beginPath(); ctx.rect(cx - 7, top, 14, g - top); ctx.clip();
-      for (let y = top - pitch * 2 + off, k = Math.floor((top - off) / pitch); y < g + pitch; y += pitch, k++) { const sd = k % 2 !== 0, w = sd ? 3.6 : 8.5; ctx.drawImage(sd ? PLI.link_side : PLI.link_front, cx - w / 2, y - 6.5, w, 13); }
-      ctx.restore(); top = g + CH;
-    }
-  }
-  // rim: the same weight as the other row rims (about 2-3 px), sticker orange with a thin ink edge
-  for (const r of rs) {
-    const x = CX0 - 2, y = r.y.x - 2, w = CW + 4, h = CH + 4, rad = 19 * RK;
-    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(26,14,6,.35)'; rr(x, y, w, h, rad); ctx.stroke();
-    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#FFB000'); g.addColorStop(1, '#FF7A00');
-    ctx.lineWidth = 2.4; ctx.strokeStyle = g; if (!reduce) { ctx.shadowColor = 'rgba(255,122,0,.7)'; ctx.shadowBlur = 4 + 8 * pulse; } rr(x, y, w, h, rad); ctx.stroke(); ctx.shadowBlur = 0;
-  }
-  ctx.restore();
-  for (const r of rs) laneMark(r, r.y.x);   // keep the x10 tag on top of the rim
+function railCap(im, top, lx, yc, xEnd, k) {   // the bracket end: bend + short arm + rivet pinned on the card edge
+  const W = im.width, H = im.height, C = 36, R = 22, by = top ? 10.5 : H - 11.5, sy = top ? 0 : H - C;
+  const dx = lx - 7.5 * k, dy = yc - (by - sy) * k, cw = C * k, rw = R * k, aw = Math.max(0, xEnd - rw - (dx + cw));
+  ctx.drawImage(im, 0, sy, C, C, dx, dy, cw, cw); if (aw > 0) ctx.drawImage(im, C, sy, W - R - C, C, dx + cw, dy, aw, cw); ctx.drawImage(im, W - R, sy, R, C, dx + cw + aw, dy, rw, cw);
+  return top ? dy + cw : dy;
 }
-function drawPlanSnap() {   // success: the link snaps where the chain was
-  if (!planSnap || !planMid || !plOk(PLI.link_snap)) return;
-  const k = (performance.now() - planSnap) / 520; if (k >= 1) { planSnap = 0; return; }
-  const s = reduce ? 40 : 30 + 26 * Math.min(1, k * 2.4), a = reduce ? 1 - k : k < .6 ? 1 : (1 - k) / .4;
-  ctx.save(); ctx.globalAlpha = a; ctx.translate(planMid[0], planMid[1]); if (!reduce) ctx.rotate(-.25 + k * .5); ctx.drawImage(PLI.link_snap, -s / 2, -s / 2, s, s); ctx.restore();
+function drawPlanRows(t) {
+  const ids = planRowIds(); if (!ids || boardBusy) return;
+  const rs = ids.map(byId); if (rs.length !== 2 || rs.some(r => !r || r.fly)) return;
+  const fr = plT('frame_thin', PL_OR), ya = rs[0].y.x + CH / 2, yb = rs[1].y.x + CH / 2, lx = 7, pulse = reduce ? 1 : .5 + .5 * Math.sin(t * 5.2);
+  planMid = [lx, (ya + yb) / 2];
+  if (!fr) { ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = '#FF961E'; for (const r of rs) { rr(CX0, r.y.x, CW, CH, 18 * RK); ctx.stroke(); } ctx.restore(); return; }
+  ctx.save();
+  ctx.shadowColor = `rgba(255,140,0,${.35 + .45 * pulse})`; ctx.shadowBlur = reduce ? 4 : 3 + 7 * pulse;
+  // frame: one thin line sitting on the card edge (the gold forecast rim is off for these rows)
+  for (const r of rs) nine(fr, CX0 - 1.5, r.y.x - 1.5, CW + 3, CH + 3, 54, 54 * .34);
+  // rail: runs in the left margin outside the cards, so no row in between can hide it
+  const top = plT('rail_top', PL_OR), bot = plT('rail_bottom', PL_OR), mid = plT('rail_mid', PL_OR), node = plT('rail_node', PL_OR);
+  if (top && bot && mid) {
+    const y0 = railCap(top, true, lx, ya, CX0 + 7, .3), y1 = railCap(bot, false, lx, yb, CX0 + 7, .3);
+    if (y1 > y0) ctx.drawImage(mid, 0, 4, mid.width, mid.height - 8, lx - 2.25, y0, 4.5, y1 - y0);
+    if (node) { const h = 18, w = h * node.width / node.height; ctx.drawImage(node, lx - w / 2, planMid[1] - h / 2, w, h); }
+  }
+  ctx.shadowBlur = 0;
+  if (!reduce) {   // a spark runs down the rail from the first row to the second
+    const g = fxTex('glow', [255, 190, 90]), k = (t * .55) % 1;
+    if (g) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.sin(k * Math.PI); ctx.drawImage(g, lx - 9, ya + (yb - ya) * k - 9, 18, 18); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  }
+  const gl = plT('glint', [255, 230, 170]);
+  if (gl) { const tw = reduce ? .8 : .55 + .45 * Math.abs(Math.sin(t * 2.6)); for (const [x, y, ph] of [[CX0 + 4, rs[0].y.x + 2, 0], [CX0 + CW - 4, rs[1].y.x + CH - 2, 1.3]]) { const sz = 11 * (reduce ? 1 : .55 + .45 * Math.abs(Math.sin(t * 2.6 + ph))); ctx.globalAlpha = tw; ctx.drawImage(gl, x - sz / 2, y - sz / 2, sz, sz * gl.height / gl.width); } ctx.globalAlpha = 1; }
+  ctx.restore();
+  for (const r of rs) laneMark(r, r.y.x);   // keep the x10 tag on top of the frame
+}
+function drawPlanSnap() {   // success: the node snaps and its two halves fly apart
+  if (!planSnap || !planMid) return; const a = plT('snap_a', PL_OR), b = plT('snap_b', PL_OR); if (!a || !b) return;
+  const k = (performance.now() - planSnap) / 620; if (k >= 1) { planSnap = 0; return; }
+  const e = 1 - (1 - k) * (1 - k), al = k < .55 ? 1 : (1 - k) / .45, s = 16, d = reduce ? 4 : 26 * e;
+  ctx.save(); ctx.globalAlpha = al;
+  for (const [im, sx, sy, rot] of [[a, -1, -1, -1], [b, 1, 1, 1]]) { ctx.save(); ctx.translate(planMid[0] + 8 + sx * d * .6, planMid[1] + sy * d); if (!reduce) ctx.rotate(rot * e * .9); ctx.drawImage(im, -s / 2, -s / 2, s, s * im.height / im.width); ctx.restore(); }
+  ctx.restore();
 }
 function drawCueRows(ids, t) {
   const pulse = reduce ? .9 : .75 + .25 * Math.sin(t * 4);
