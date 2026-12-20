@@ -1967,7 +1967,7 @@
  "bu_level_n": "Level +{0}",
  "bu_star": "★ upgrade",
  "bu_mutation": "Mutation",
- "lane_stage": "Twist",
+ "lane_stage": "Bug",
  "tile_dnd": "DND",
  "judge_perfect": "PERFECT",
  "judge_great": "GREAT",
@@ -1988,7 +1988,7 @@
  "lane_note": "Match both forecasts for +15% on the second move.",
  "lane_note_done": "Note! +{0}%",
  "lane_hit_bonus": "Called it +{0}%",
- "lane_twist_go": "Twist!",
- "lane_twist_end": "Twist over!",
+ "lane_twist_go": "Bug Time!",
+ "lane_twist_end": "Patched!",
  "lane_stage_help": "30 seconds of free swipes. Meet the rule for bonus income!"
 }

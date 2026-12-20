@@ -1967,7 +1967,7 @@
  "bu_level_n": "레벨 +{0}",
  "bu_star": "★ 강화",
  "bu_mutation": "변이",
- "lane_stage": "변칙",
+ "lane_stage": "버그",
  "tile_dnd": "방해 금지",
  "judge_perfect": "PERFECT",
  "judge_great": "GREAT",
@@ -1988,7 +1988,7 @@
  "lane_note": "두 칸 연속 적중 시 둘째 수 +15%",
  "lane_note_done": "노트 성공 +{0}%",
  "lane_hit_bonus": "적중 +{0}%",
- "lane_twist_go": "변칙 판!",
- "lane_twist_end": "변칙 끝!",
+ "lane_twist_go": "버그 타임!",
+ "lane_twist_end": "복구 완료!",
  "lane_stage_help": "30초 동안 배터리 없이 밀 수 있어요. 조건을 맞히면 수입 보너스!"
 }

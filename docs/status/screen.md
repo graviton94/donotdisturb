@@ -1103,3 +1103,10 @@
 - 영어 말풍선이 "Notifications from the same"에서 끊겨 다음 장으로 넘어가던 것: learn_stack·learn_event 영어를 한 장에 들어가게 줄임.
 - 말풍선 줄바꿈 bubbleLines(두 문장이면 문장 사이에서 줄바꿈), 스팸 3줄 이상 b10p 반응, p01 피버·p02 살 수 있는 앱.
 - 남은 관찰: 시트 첫 열기 안내(미루, 3.8초)가 상점 아래쪽 구매 버튼 하나를 잠깐 가림. 설치당 1회라 그대로 둠.
+
+## 12/20 리뉴얼 6단계: 피버 원 · 버그 타임
+- 변칙 판 → **버그 타임**(Bug Time). 시작 "버그 타임!", 끝 "복구 완료!"(Patched!), 띠 표시 "버그"(Bug). 키 이름은 그대로(lane_twist_go/lane_twist_end/lane_stage), 문구만 바뀜.
+- 피버 원: 회전 링 삭제. 옛 디자인(번개 안 액체)을 DOM으로 다시 만듦. 어두운 원 → 번개 속 액체가 물결치며 차오름(fever-full/fever-frame 이미지), 80% 이상이면 번개 지지직, 준비되면 금빛 후광·박동, 피버 중엔 붉은 액체가 빠짐. 숫자는 원 아래 배지.
+- 버그 타임 동안: 상단 헤더 뒤 보라 글리치 띠(스캔라인·흐르는 빛·끊기는 막대), 화면 아래에서 올라오는 보라·분홍 글리치 빛, 알약은 어두운 바탕 + 색 번짐 글자 + 벌레 아이콘 + 흔들림. CSS transform/opacity만 움직여 프레임 부담 적음. 동작 줄이기에선 정지.
+- 확인: i18n·빌드·growthtest·growthtest2·playtest·onbtest·cttest(첫 2회 ct_sync_gate session_id 비어 실패 → 재실행 2회 통과, 타이밍성) · rush 실제 판.
+- 시안: mockups/renewal-d-bugtime.png, renewal-d-fever.png
