@@ -1222,6 +1222,10 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 @keyframes vnblink{50%{opacity:.2}}
 #vn .vn-pg{position:absolute;left:20px;bottom:10px;color:#9A8F80;font:700 12px sans-serif}
 #vn .vn-skip{position:absolute;top:calc(var(--st,0px) + 58px);right:14px;padding:6px 14px;border:0;border-radius:14px;background:#0007;color:#fff;font:700 13px sans-serif}
+.ga{margin:8px 0;display:grid;gap:6px}.ga-row{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:14px;background:var(--m-s-low);font:600 13px/1.35 var(--font)}.ga-row span{flex:1}.ga-row b{flex:none;font-weight:800}.ga-row.warn{background:#FFF1D6;color:#5A3A00}
+.ga-rec{padding:9px 12px;border-radius:14px;background:var(--m-s-low)}.ga-rec .h{font:700 12px/1.2 var(--font);opacity:.7;margin-bottom:6px}.gr-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gr-c{display:grid;gap:2px;font-variant-numeric:tabular-nums}.gr-c span{font:600 11px/1 var(--font);opacity:.65}.gr-c b{font:800 15px/1.1 var(--font)}.gr-c small{font:700 11px/1 var(--font);opacity:.7}.gr-c small.up{color:#1E9E46;opacity:1}.gr-c small.dn{color:#D8402F;opacity:1}
+.gsp-wrap{margin-top:12px}.it.gsp .t{display:grid;grid-template-columns:1fr auto;gap:2px 8px}.it.gsp .note{grid-column:1/-1}.gsp-n{font:800 13px/1 var(--font);font-variant-numeric:tabular-nums}.it.gsp.done .gsp-n{color:#1E9E46}.gsp-m{display:inline-flex;align-items:center;gap:3px;margin-right:6px;white-space:nowrap}.gsp-m .ico,.gsp-m img,.gsp-m svg{width:16px;height:16px;border-radius:4px}
+.it.gbu{display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:8px}.it.gbu>img,.it.gbu>svg,.it.gbu>.ico{width:32px;height:32px;border-radius:8px}.it.gbu .t{flex:1;min-width:0}.gbu-c{flex:none;font:800 12.5px/1 var(--font);padding:6px 9px;border-radius:999px;background:#00000010;white-space:nowrap}
 #lane{position:fixed;z-index:var(--z-board-ui);display:flex;align-items:center;gap:6px;box-sizing:border-box;pointer-events:none}#lane[hidden],#lane [hidden]{display:none!important}
 #lane>button{pointer-events:auto;height:100%;display:flex;align-items:center;gap:5px;margin:0;padding:0 9px;border:1px solid var(--g-line);border-radius:999px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:800 12px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
 #lane .ln-fc{flex:none;padding-left:10px}#lane .ln-l{opacity:.7;font-weight:700;overflow:hidden;text-overflow:ellipsis}
@@ -4141,7 +4145,7 @@ function updateBuffs() {
   const host = $('stage-buffs'); if (!host || !started || !S) return;
   const out = [];
   if (feverLeft() > 0 && S.fever) out.push(`<span class="buff fv" style="--p:${(feverLeft() / Math.max(1, S.fever.durationMs)).toFixed(3)}">${ic('bolt', 'width:12px;height:12px')} ×${(S.fever.multPermille / 1000).toLocaleString(I18N.lang)} · ${countdown(feverLeft())}</span>`);
-  if (S.activeSpeedPass) out.push(`<span class="buff sp">» ${speedName(S.activeSpeedPass.id)} ×${speedMultiplier(S.activeSpeedPass)}</span>`);
+  if (S.activeSpeedPass) out.push(`<span class="buff sp">» ${speedName(S.activeSpeedPass.id)} ${passTag(S.activeSpeedPass)}</span>`);
   if (dndLeft() > 0) out.push(`<span class="buff dnd" style="--p:${(dndLeft() / Math.max(1, dndTotal)).toFixed(3)}">${ic('moon', 'width:12px;height:12px')} ${countdown(dndLeft() * 1000)}</span>`);
   const html = out.join(''); if (host.innerHTML !== html) host.innerHTML = html;
   host.hidden = !!chal || !!ev;
@@ -4583,6 +4587,34 @@ async function openShade() {
   } catch (error) { toast($t('not_right_now'), 'err'); }
 }
 // run summary before a factory reset (Balatro's end-of-run card): what this run achieved, all of it starts over after the reset
+// ---- 12/18 growth guidance (api-changes §2): resetAdvice, runRecords, setProgress, bestUpgrade. Read as given; nothing estimated here.
+const mmss = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60); return m >= 60 ? durHM(ms) : `${m}:${String(s % 60).padStart(2, '0')}`; };
+function resetAdviceHTML() {
+  const a = S?.resetAdvice, r = S?.runRecords; if (!a && !r) return '';
+  let h = '';
+  if (a && a.stalled) h += `<div class="ga-row warn">${ic('reset', 'width:16px;height:16px')}<span>${$t('reset_stalled')}</span>${a.expectedSpeedupPermille ? `<b>${$t('reset_speedup', (a.expectedSpeedupPermille / 1000).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }))}</b>` : ''}</div>`;
+  else if (a && a.expectedSpeedupPermille) h += `<div class="ga-row">${ic('reset', 'width:16px;height:16px')}<span>${$t('reset_speedup_note')}</span><b>${$t('reset_speedup', (a.expectedSpeedupPermille / 1000).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }))}</b></div>`;
+  if (r && r.current) {
+    const cur = r.current, prev = r.previous, cell = (k, lv) => { const c = cur[k], p = prev && prev[k]; if (c == null && p == null) return '';
+      const d = c != null && p != null ? c - p : null;
+      return `<div class="gr-c"><span>Lv ${lv}</span><b>${c != null ? mmss(c) : '—'}</b>${d != null ? `<small class="${d <= 0 ? 'up' : 'dn'}">${d <= 0 ? '−' : '+'}${mmss(Math.abs(d))}</small>` : p != null ? `<small>${$t('rec_prev', mmss(p))}</small>` : ''}</div>`; };
+    const cells = cell('lv10Ms', 10) + cell('lv25Ms', 25) + cell('lv50Ms', 50);
+    if (cells) h += `<div class="ga-rec"><div class="h">${$t(prev ? 'rec_vs_prev' : 'rec_this_run')}</div><div class="gr-g">${cells}</div></div>`;
+  }
+  return h ? `<div class="ga">${h}</div>` : '';
+}
+function setProgressHTML() {
+  const sp = (S?.setProgress || []).filter(x => x.owned > 0 || x.tier > 1); if (!sp.length) return '';
+  return `<div class="h3">${$t('set_progress_title')}</div>` + sp.map(x => `<div class="it gsp ${x.owned >= x.need ? 'done' : ''}"><div class="t"><b>${$t('set_tier', setName(x.setId), x.tier)}</b><span class="gsp-n">${x.owned}/${x.need}</span>
+    <div class="note">${x.missingAppIds.length ? $t('set_missing') + ' ' + x.missingAppIds.map(id => `<span class="gsp-m">${ico(id)}${appName(id)}</span>`).join(' ') : $t('set_ready')}</div></div></div>`).join('');
+}
+function bestUpgradeHTML() {
+  const u = S?.bestUpgrade; if (!u) return '';
+  const kind = u.kind === 'star' ? $t('bu_star') : u.kind === 'mutation' ? $t('bu_mutation') : u.n > 1 ? $t('bu_level_n', u.n) : $t('bu_level');
+  const gain = u.gainPermille > 0 ? `+${(u.gainPermille / 10).toLocaleString(I18N.lang, { maximumFractionDigits: 1 })}%` : $t('cta_conditional');
+  const cost = u.currency === 'P' ? P$(u.cost) : costUnit(u).replace(/^ · /, '');
+  return `<div class="it gbu" data-bu="${u.kind}" data-id="${u.appId}" data-n="${u.n || 1}">${ico(u.appId)}<div class="t"><b>${$t('bu_title')}</b><div class="note">${appName(u.appId)} · ${kind} · ${gain}</div></div><span class="gbu-c">${cost}</span></div>`;
+}
 function runSummaryHTML(st) {
   const ms = (P.prestige && P.prestige.resetActiveMs) || (st.telemetry && st.telemetry.runActiveMs) || 0;
   const cell = (img, label, v) => `<div class="rs-c"><img src="img/ui/asset/${img}.webp" alt=""><span>${label}</span><b>${v}</b></div>`;
@@ -4799,6 +4831,7 @@ function renderDeck(b, st, apps) {
     <div class="h3">${$t('owned_apps')} ${rest.length}</div>
     ${rest.length ? `<div class="dk-own ${selSlot ? 'pick' : ''}">${rest.map(a => deckTile(a, 'own', deckSel?.from === 'own' && deckSel.id === a.id)).join('')}</div>` : `<div class="note">${$t('apps_you_buy_in_the')}</div>`}
     ${growthDeckHTML()}${cardsHTML(st)}`;
+  { const sp = setProgressHTML(); if (sp) b.insertAdjacentHTML('beforeend', `<div class="gsp-wrap">${sp}</div>`); }   // 12/18: which apps a set still needs (equipped + star rank met)
   if (!localStorage.getItem('seen-deck-drag') && rest.length) { localStorage.setItem('seen-deck-drag', '1'); setTimeout(() => showNotice($t('deck_drag_once'), 1, 'deck-drag'), 400); }
   const ids = act.map(a => a.id);
   // deck power: progressing (shake + rolling) -> result (pop, flash, delta)
@@ -5702,7 +5735,7 @@ function renderSheet() {
     const mine = sorted.slice().sort((x, y) => rank(x.id) - rank(y.id));
     b.innerHTML = `<div class="seg segm">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button class="${upMode === k ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('')}</div>
       <button class="btn big skin claim ${P.upgradeAll.canBuy ? 'fx-shine fx-glow' : ''}" data-act="upgradeN" data-id="" data-n="all" ${why(P.upgradeAll.canBuy, $t('why_need_p_any'))}>${$t('upgrade_all_lowest_first')}</button>
-      ${P.upgradeAll.canBuy ? '' : `<div class="upgrade-shortfall" data-upgrade-shortfall>${$t('upgrade_all_shortfall', P$(P.upgradeAll.shortfallP, P.upgradeAll.shortfallPShort))}</div>`}`
+      ${P.upgradeAll.canBuy ? '' : `<div class="upgrade-shortfall" data-upgrade-shortfall>${$t('upgrade_all_shortfall', P$(P.upgradeAll.shortfallP, P.upgradeAll.shortfallPShort))}</div>`}${bestUpgradeHTML()}`
       + upNextHTML(st)
       + mine.map(a => {
         const prev = [0, 10, 25, 50, 100, 200, 300, 400, 500].filter(m => m <= a.level).pop() || 0, next = a.nextMilestone || a.level + 1;
@@ -5732,7 +5765,7 @@ function renderSheet() {
     const files = st.backupFilesNowExact || st.backupFilesNow;
     const syncNeed = P.syncMinResets ?? 3, syncHave = P.resets || 0, syncLocked = syncHave < syncNeed;   // layer 2 opens only after N factory resets since the last sync (core enforces: syncMinResets)
     b.innerHTML = (sheetKind === 'reset' ? `<div class="layer l1"><span>1</span>${$t('layer_1')}</div><div class="hero">${$t('backup_files_you_ll_get')}<b>+${shortOf(files, st.backupFilesNowExactShort)}</b><span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span></div>
-      ${runSummaryHTML(st)}${keepLose('reset')}${pxReleaseHTML('reset')}
+      ${resetAdviceHTML()}${runSummaryHTML(st)}${keepLose('reset')}${pxReleaseHTML('reset')}
       <button class="btn big skin claim" data-act="reset" ${why(P.canReset && L(files) > -Infinity, $t('why_no_files'))}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button>` : '')
       + (sheetKind === 'reset' ? `<div class="sync-wrap ${syncLocked ? 'locked' : ''}"><div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="h3">${$t('cloud_sync_second_prestige')}</div>
       <div class="hero">${$t('you_get_gb')}<b>+${shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b><span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div>
@@ -6081,7 +6114,7 @@ function passValue(k) {
 function passTable(k) {
   const v = passValue(k), n = x => Number(x).toLocaleString(), rows = [];
   if (k !== 'month') rows.push([$t('everything_in_the_monthly_pass'), '']);
-  if (v.speedPermille) rows.push([$t('pv_speed', v.speedPermille / 1000), '']);
+  if (v.speedPermille) rows.push([v.activeIncomeBonusPermille != null ? $t('pass_income_offline', Math.round(v.activeIncomeBonusPermille / 10), (v.offlineTimePermille / 1000).toLocaleString(I18N.lang)) : $t('pv_speed', v.speedPermille / 1000), '']);
   if (v.prestigePermille) rows.push([$t('pv_prestige', v.prestigePermille / 1000), '']);
   rows.push([$t('pv_now'), DIMG + n(v.dataNow)], [$t('pv_daily', n(v.dataDaily), v.days), DIMG + n(v.dataDaily * v.days)]);
   if (v.overclockHoursDaily) rows.push([$t('pv_oc', v.overclockHoursDaily), $t('pv_hours', v.overclockHoursDaily * v.days)]);
@@ -6093,15 +6126,18 @@ function passTable(k) {
 // pass cards, one design per tier: the dearer the pass, the richer the card (gold → electric → obsidian holo)
 const PERK_FALLBACK = { 'ad-free': 'img/ui/ad.webp', 'daily-data': 'img/bm/currency-data.webp', 'instant-data': 'img/bm/currency-data.webp', overclock: 'img/bm/boost-income-boost.webp', speed: 'img/bm/boost-time-warp.webp', prestige: 'img/bm/currency-backup.webp', crown: 'img/bm/badge-star-on.webp' };
 const perkImg = id => `<img src="img/bm/perk-${id}.webp" onerror="this.onerror=null;this.src='${PERK_FALLBACK[id]}'" alt="">`;
+// 12/18 (api-changes §2): the speed pass is NOT a faster game. Up to +N% active income and ×M offline settlement time.
+const passBig = (v, old) => v && v.activeIncomeBonusPermille != null ? '+' + Math.round(v.activeIncomeBonusPermille / 10) + '%' : old;
+const passSpeedLine = (k, v, old) => $sl('copy', k) || (v && v.offlineTimePermille != null ? $t('pass_income_offline', Math.round(v.activeIncomeBonusPermille / 10), (v.offlineTimePermille / 1000).toLocaleString(I18N.lang)) : old);
 function renderPass(b) {
   const m = P.bm; $('sheet-t').textContent = $t('go_faster'); $('sheet-w').innerHTML = '';
   const T = {
     month: { name: $t('monthly_pass'), tag: $t('best_value_monthly'), hook: $t('pz_hook_month'), art: 'monthly', fb: 'img/bm/shop-month-pass.webp', won: 5500, active: m.passActive && !m.speedPass,
       perks: [['ad-free', $t('ad_rewards_instantly_no_ads')], ['instant-data', $t('pz_perk_now')], ['daily-data', $t('pz_perk_daily')], ['overclock', $t('overclock_3h_daily')]] },
-    Turbo: { name: $t('turbo_pass'), tag: $t('pz_tag_turbo'), hook: $t('pz_hook_turbo'), art: 'turbo', big: '×3.5', won: 33000, active: m.speedPass === 'Turbo',
-      perks: [['speed', $t('game_speed_3_5_all')], ['prestige', $t('backup_files_gb_1_75')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
-    Ultra: { name: $t('ultra_pass'), tag: $t('pz_tag_ultra'), hook: $t('pz_hook_ultra'), art: 'ultra', big: '×8', won: 99000, active: m.speedPass === 'Ultra',
-      perks: [['speed', $t('game_speed_8_all_day')], ['prestige', $t('backup_files_gb_4')], ['daily-data', $t('data_200_daily')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
+    Turbo: { name: $t('turbo_pass'), tag: $t('pz_tag_turbo'), hook: $t('pz_hook_turbo'), art: 'turbo', big: passBig(m.passValues?.Turbo, '×3.5'), won: 33000, active: m.speedPass === 'Turbo',
+      perks: [['speed', passSpeedLine('Turbo', m.passValues?.Turbo, $t('game_speed_3_5_all'))], ['prestige', $t('backup_files_gb_1_75')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
+    Ultra: { name: $t('ultra_pass'), tag: $t('pz_tag_ultra'), hook: $t('pz_hook_ultra'), art: 'ultra', big: passBig(m.passValues?.Ultra, '×8'), won: 99000, active: m.speedPass === 'Ultra',
+      perks: [['speed', passSpeedLine('Ultra', m.passValues?.Ultra, $t('game_speed_8_all_day'))], ['prestige', $t('backup_files_gb_4')], ['daily-data', $t('data_200_daily')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
   };
   const card = kind => {
     const c = T[kind], v = passValue(kind), id = passId(kind), price = priceOf(id, c.won), krw = !STORE.prices[id] || /₩/.test(STORE.prices[id]);
@@ -6228,7 +6264,7 @@ function pxReleaseHTML(kind) {
 const pxArgs = kind => { const px = S?.prestigeExchange; if (!GROW() || !px || (!pxSel[kind].size && !pxMut[kind])) return {};
   return { generation: String(px.generation), stars: [...pxSel[kind]].join(','), ...(pxMut[kind] ? { mutation: '1' } : {}) }; };
 $('sheet-b').addEventListener('click', async e => {
-  const t = e.target.closest('[data-gplans],[data-gequip],[data-gdku],[data-gmut],[data-gres],[data-gpxs],[data-gpxm],[data-gpxr]'); if (!t || t.disabled || !GROW()) return;
+  const t = e.target.closest('[data-gplans],[data-gequip],[data-gdku],[data-gmut],[data-gres],[data-gpxs],[data-gpxm],[data-gpxr],.gbu'); if (!t || t.disabled || (!GROW() && !t.classList.contains('gbu'))) return;
   e.stopPropagation(); buzz(6);
   if (t.dataset.gpxr != null) { const k = t.dataset.gpxr; if (t.dataset.mut) pxMut[k] = !pxMut[k]; else pxSel[k].has(t.dataset.app) ? pxSel[k].delete(t.dataset.app) : pxSel[k].add(t.dataset.app); renderSheet(); return; }
   if (t.dataset.gplans != null) { if (gBusy) return; gBusy = true; try { await loadPlans(); } finally { gBusy = false; } renderSheet(); const f = t.dataset.gfocus && $('sheet-b').querySelector(`[data-plan="${t.dataset.gfocus}"]`); if (f) f.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
@@ -6238,6 +6274,9 @@ $('sheet-b').addEventListener('click', async e => {
     const o = await gCall('setDeck', { apps: next.join(',') }); if (o?.ok) track('set_equip', { id: t.dataset.gset }); return;
   }
   if (t.dataset.gdku) { await gCall('buyDeckUpgrade', { id: t.dataset.gdku, rank: t.dataset.rank, n: t.dataset.n, run: S?.deckUpgrades?.run || '' }); return; }
+  if (t.closest && t.closest('.gbu')) { const u = t.closest('.gbu');   // recommended upgrade: level = the normal upgrade path; star / mutation = their confirm sheet
+    if (u.dataset.bu === 'level') { u.dataset.act = 'upgradeN'; await sheetAct(u); delete u.dataset.act; return; }
+    await openSheet('premium'); document.querySelector(`#sheet-b [data-star-app="${u.dataset.id}"]`)?.scrollIntoView({ block: 'center' }); return; }
   if (t.dataset.gmut) { if (await choose($t('mut_start_q', appName(t.dataset.gmut)), $t('mut_pick', S?.mutationTrial?.limit ?? ''), $t('mut_start'), $t('cancel'))) await gCall('startMutationTrial', { app: t.dataset.gmut }); return; }
   if (t.dataset.gres) { const px = S.prestigeExchange; if (await confirmPay($t('mut_research_title'), appName(t.dataset.gres), `${DIMG.replace('<img', '<img style="width:22px;vertical-align:-4px"')} ${fmt(px.researchCostData)}` + $t('use_2'))) await gCall('researchMutation', { app: t.dataset.gres }); return; }
   if (t.dataset.gpxs) { if (await choose($t('px_assign_q', appName(t.dataset.app)), '', $t('px_assign'), $t('cancel'))) await gCall('assignPrestigeStar', { generation: String(S.prestigeExchange.generation), id: t.dataset.gpxs, app: t.dataset.app }); return; }
@@ -6294,7 +6333,7 @@ function renderPremiumG(b) {
         ${bp ? `<div class="gs-bp">${ic('star', 'width:12px;height:12px')}${$g('star_breakpoint', bp.effect?.stars, bp.requiredPeak)}</div>` : ''}
         ${starGateHTML(a)}</div>`;
     }).join('')
-    + foot([$g('each_that_app_s_value') + ' ' + $g('star_chance_note')]);
+    + foot([$g('each_that_app_s_value') + (list.some(a => a.starDisplay?.chance) ? ' ' + $g('star_chance_note') : '')]);   // 12/18: chance note only where an effect is random
 }
 function renderPremium(b) {
   if (GROW()) return renderPremiumG(b);
@@ -6592,7 +6631,7 @@ async function submitSheetAction(x) {
   if (o.ok && upBefore && args.n === 'all') try { upgradeSummary(upBefore); } catch (_) {}
   if (o.ok) try { currencyPops(document.body.contains(x) ? x : { left: from.left, top: from.top, width: from.width, height: from.height, getBoundingClientRect() { return from; } }, prior, act); } catch (_) {}
   // a visual that fails on an old WebView must not turn a granted action into an error
-  if (o.ok && act === 'rankForStar') { const a = P.bm.premium.find(q => q.id === args.app); gainPop(x, a ? 'Lv ' + (a.rankPath?.peak ?? '') : ''); }
+  if (o.ok && act === 'rankForStar') { const a = P.bm.premium.find(q => q.id === args.app); if (o.toRank != null) { gainPop(x, `Lv ${o.fromRank} → ${o.toRank}`); toast($t('rank_receipt', a?.name || appName(args.app), o.fromRank, o.toRank, P$(o.paidP, o.paidPShort))); } else gainPop(x, a ? 'Lv ' + (a.rankPath?.peak ?? '') : ''); }
   if (o.ok && o.starReceipt) { try { starReceiptShow(o.starReceipt); } catch (error) { actTrace(act, 'visual-error', String(error && error.message || error).slice(0, 80)); } return; }
   if (o.ok) try { afterVisual({ type:act, from, prior, args, reward:o.reward }); } catch (error) { actTrace(act, 'visual-error', String(error && error.message || error).slice(0, 80)); }
 }
@@ -7825,7 +7864,7 @@ async function endChallenge() {
   const cell = (l, v, x = '') => `<div class="cr-c"><span>${l}</span><b>${v}</b>${x ? `<small>${x}</small>` : ''}</div>`;
   el.innerHTML = `<div class="card cr-fancy"><div class="cr-tu">${$t('time_up')}</div><span class="l">${$t('daily_challenge_over')}</span>
     <div class="cr-score"><div class="amt"><span class="v t-gold" id="cr-v">${mode.ranked ? resultScore : '0 P'}</span></div>${o.newBest ? `<div class="nb cr-stamp">${$t('new_best_2')}</div>` : ''}</div>
-    ${mode.ranked ? `<div class="note g19-conversion">${$t('g19_score_conversion', o.rule.rawTargetShort + (o.rule.rawUnit === 'P' ? ' P' : ''), o.rule.maxWeeklyPointsPerDay.toLocaleString(I18N.lang))}</div>` : ''}
+    ${mode.ranked ? `<div class="note g19-conversion">${$t('g19_score_conversion_log', o.rule.rawTargetShort + (o.rule.rawUnit === 'P' ? ' P' : ''))}</div>` : ''}
     <div class="cr-cells got">${mode.ranked ? cell($t('cr_cleared'), o.rawScoreShort + (o.rule.rawUnit === 'P' ? ' P' : '')) : ''}${cell($t('g19_day_best'), mode.ranked ? $t('g19_points', o.bestPoints) : o.bestShort + ' P')}${cell($t('cr_pieces'), `${PIECE}+${o.piecesGot}`, $t('pieces_owned', o.pieces))}</div>
     ${miruHint}<button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
   el.classList.add('on'); fitLines(el); sfx.badge(); phone('ui.bonus', .5);
@@ -9612,6 +9651,12 @@ function nextAction() {
     if (na.kind === 'fever') return { kind: 'fever', text: $t('cta_fever'), icon: 'bolt' };
     if (na.kind === 'upgrade') return { kind: 'up', text: $t('cta_up', name(na.id)) + (na.n > 1 ? ` ×${na.n}` : '') + gain, app: na.id, n: na.n || 1, icon: 'up' };
     if (na.kind === 'buy') return { kind: 'buy', text: $t('cta_buy', name(na.id)) + gain, app: na.id, icon: 'shop' };
+    // 12/18: free deck swap (id in, replaced out), upgradeAll (= upgradeN n=all), star / mutation (never paid from here: their confirm sheet)
+    if (na.kind === 'deck') return na.replaced && na.currency === 'P' && na.cost === '0' ? { kind: 'swap', text: $t('cta_swap', name(na.replaced), name(na.id)) + gain, app: na.id, old: na.replaced, icon: 'deck' }
+      : { kind: 'sheet', sheet: 'deck', text: $t('cta_card'), icon: 'deck' };
+    if (na.kind === 'upgradeAll') return { kind: 'up', text: $t('cta_up_all') + (na.n > 1 ? ` ×${na.n}` : '') + gain, app: '', n: 'all', icon: 'up' };
+    if (na.kind === 'star' || na.kind === 'mutation') return { kind: 'star', sub: na.kind, app: na.id, icon: 'star',
+      text: $t(na.kind === 'star' ? 'cta_star' : 'cta_mutation', name(na.id)) + costUnit(na) + (na.reason === 'conditional_effect' ? ' · ' + $t('cta_conditional') : gain) };
     if (na.kind === 'reset' || na.kind === 'sync') return { kind: 'reset', text: $t(na.kind === 'sync' ? 'cta_sync' : 'cta_reset'), icon: 'reset' };
     if (na.kind === 'claim') return { kind: 'claim', text: $t('cta_claim'), icon: 'gift' };
     if (na.kind === 'pro' || na.kind === 'assist') return { kind: 'sheet', sheet: 'up', text: $t('cta_more_up'), icon: 'up' };
@@ -9629,6 +9674,8 @@ function nextAction() {
   return null;
 }
 let ctaKey = '', miruOfferedKey = '', panelNameFetch = false;
+// cost in its own unit (currency P|ticket|data|trial; cost = decimal string in that unit). costP = 0 alone never means free.
+const costUnit = a => !a || a.cost == null ? '' : a.currency === 'trial' ? ' · ' + $t('cost_trial') : a.currency === 'ticket' ? ' · ' + $t('cost_ticket', a.cost) : a.currency === 'data' ? ' · ' + $t('cost_data', fmt(+a.cost)) : '';
 function placeNextButton() {
   const topOfRows = canvasRect(CX0, ROW0B, CW, CH).top;
   const belowTiles = canvasRect(0, TILEY + 29, W, 1).bottom;
@@ -9675,7 +9722,7 @@ function updateNextAction() {
   else if (miruState !== 'on') miruRest();
   ctOffer(a);
   const key = a.kind + (a.app || '') + a.text;
-  if (key !== ctaKey) { ctaKey = key; renderNextButton(b, a); b.dataset.kind = a.kind; b.dataset.app = a.app || ''; b.dataset.upn = a.n || 1; b.dataset.sheet = a.sheet || ''; }
+  if (key !== ctaKey) { ctaKey = key; renderNextButton(b, a); b.dataset.kind = a.kind; b.dataset.app = a.app || ''; b.dataset.upn = a.n || 1; b.dataset.sheet = a.sheet || ''; b.dataset.old = a.old || ''; b.dataset.sub = a.sub || ''; }
 }
 const nextButton = $('next-cta');
 let nextPointer = null;
@@ -9723,7 +9770,19 @@ nextButton.addEventListener('click', async e => {
     const app = (P?.apps || []).find(x => x.id === doneId);
     if (CT.lastOk && app) miruSay(k === 'up' ? 'g04' : 'd11', '', { force: true, ms: 2600, line: k === 'up' ? $t('miru_done_up', app.name) : $t('miru_done_buy', app.name) });
     return; }
+  if (k === 'swap') {   // free swap the core proposed (keeps active sets and mutations): replace in place, same slot
+    const order = (S?.deckApps || []).map(d => d.id), ids = order.length ? order : (P?.apps || []).filter(a => a.active).map(a => a.id);
+    if (!ids.includes(b.dataset.old)) { ctaKey = ''; return openSheet('deck'); }
+    CT.lastOk = null; const o = await api('setDeck', { apps: ids.map(x => x === b.dataset.old ? b.dataset.app : x).join(',') });
+    ctTap(o.ok ? 'ok' : 'rejected'); if (o.state) { applyState(o.state); reconcile(o.state); } ctaKey = ''; await loadPanel().catch(() => {}); updateDock();
+    if (o.ok) miruSay('g04', '', { force: true, ms: 2600, line: $t('miru_done_swap', appName(b.dataset.app)) }); else toast($t('not_right_now'), 'err');
+    return; }
   armScrim();
+  if (k === 'star') {   // star / mutation: open the star sheet on that app; paying happens there, behind its own confirm
+    await openSheet('premium'); const sel = b.dataset.sub === 'mutation' ? '#sheet-b .it.gm' : `#sheet-b [data-star-app="${b.dataset.app}"]`;
+    const el = document.querySelector(sel) || document.querySelector(`#sheet-b [data-star-app="${b.dataset.app}"]`);
+    if (el) { el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); el.classList.add('goal-highlight'); setTimeout(() => el.classList.remove('goal-highlight'), 2400); }
+    return; }
   if (k === 'claim') return openSheet('inbox');
   if (k === 'sheet') return openSheet(b.dataset.sheet);
   if (k === 'reset') return openSheet('reset');
@@ -9735,7 +9794,7 @@ function updateStageHud() {
   const pass = S.activeSpeedPass, chip = $('stage-speed'), goal = $('stage-goal');
   chip.hidden = true;  // the speed pass now lives in the footer
   if (pass) {
-    const label = $t('speed_active_days', speedMultiplier(pass), evLeft(pass.leftMs));
+    const label = passTag(pass) + ' · ' + evLeft(pass.leftMs);
     if (chip.textContent !== label) chip.textContent = label;
   }
   const lv = $('stage-lv'); lv.hidden = !!chal; const lvT = 'Lv ' + S.level; if (lv.textContent !== lvT) lv.textContent = lvT;
@@ -9759,6 +9818,7 @@ function updateStageHud() {
 }
 const speedName = id => id === 'Ultra' ? $t('ultra') : $t('turbo_pass');
 const speedMultiplier = pass => (pass.speedPermille / 1000).toLocaleString(I18N.lang);
+const passTag = pass => pass.activeIncomeBonusPermille != null ? '+' + Math.round(pass.activeIncomeBonusPermille / 10) + '%' : '×' + speedMultiplier(pass);   // 12/18: income bonus, not speed
 function showDailyData(m) {
   const utcDay = Math.floor(m.state.now / 86400000), paid = m.passTodayData;
   if (paid == null || localStorage.getItem('daily-data-shown') === String(utcDay)) return;
@@ -9802,12 +9862,12 @@ function renderMySpeed(b) {
   const daily = pass.todayData != null ? $t('speed_v_daily_paid', pass.todayData)
     : pass.dailyGranted ? $t('speed_v_daily_done') : $t('speed_v_daily_wait');
   const files = P.canReset ? '+' + pass.extraFilesShort : $t('speed_files_locked', P.state.resetLevel), k = pass.id;
-  const tiles = [['speed', $t('my_pass_speed', speedMultiplier(pass)), $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort))],
+  const tiles = [['speed', pass.activeIncomeBonusPermille != null ? $t('pass_income_offline', Math.round(pass.activeIncomeBonusPermille / 10), (pass.offlineTimePermille / 1000).toLocaleString(I18N.lang)) : $t('my_pass_speed', speedMultiplier(pass)), $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort))],
     ['prestige', $t('my_pass_prestige', (pass.prestigePermille - 1000) / 10), $t('my_pass_files', files)],
     ['daily-data', $t('speed_r_daily', pass.dataDaily), daily], ['ad-free', $t('speed_r_adfree'), ic('check', 'width:16px;height:16px')]];
   b.innerHTML = `<div class="pz pz-${k} pz-mine speed-benefits"><div class="pz-band">${k === 'Ultra' ? perkImg('crown') : ''}${$t('my_pass_band')}</div><span class="pz-on">${$t('speed_time_left', evLeft(pass.leftMs))}</span>
     <div class="pz-head"><div class="pz-txt"><div class="pz-name">${k === 'Ultra' ? $t('ultra_pass') : $t('turbo_pass')}</div><div class="pz-hook">${$t('my_pass_hook')}</div></div>
-      <div class="pz-art"><b class="pz-big">×${speedMultiplier(pass)}</b><img src="img/bm/pass-${k === 'Ultra' ? 'ultra' : 'turbo'}.webp" alt=""></div></div>
+      <div class="pz-art"><b class="pz-big">${passTag(pass)}</b><img src="img/bm/pass-${k === 'Ultra' ? 'ultra' : 'turbo'}.webp" alt=""></div></div>
     <div class="pz-mine-g">${tiles.map(([i, l, v]) => `<div><img src="img/ui/icon2/${MYPASS_IC[i]}.webp" alt=""><span>${l}</span><b>${v}</b></div>`).join('')}</div>
   </div>${pass.id === 'Turbo' ? `<button class="mbtn gold big" id="speed-ultra">${$t('speed_upgrade_ultra')}</button>` : ''}`;
   const up = $('speed-ultra');
