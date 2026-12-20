@@ -2,6 +2,14 @@
 
 > 주도 세션 요청은 이제 docs/status/lead-queue.md 한 곳에 모으고, 사용자가 달라고 할 때 한 번에 전달함. 아래 옛 항목의 "주도 세션 요청"도 거기로 옮김.
 
+## 12/18 인계 진행 중 — Android 브리지 수정 예고
+
+- 대상: `app/src/main/java/com/graviton94/notificationcleaner/GameBridge.kt`의 `call()` 분기에 두 줄만 추가한다.
+  - `"claimMiruDare" -> session.claimMiruDare(t)`
+  - `"recordMiruBond" -> session.recordMiruBond(a.optString("event"), t)`
+- 저장: 두 호출은 읽기 전용 목록에 없어서 기존 `changesState -> save()`로 저장된다. 다른 분기, 저장 규칙, 결제·순위 경로는 건드리지 않는다.
+- 이유: 지금은 두 경로가 `else -> "{}"`로 떨어져서, 기기에서 미루 도전 보상과 인사·터치·칭찬 하트가 코어 저장(account.miruBond)에 남지 않는다.
+
 ## 12/15 발주 반입 + 팝업 레이어
 - 받음: VFX 21 팝업 빛 12종(img/ui/fx), 아이콘 8종(img/ui/icon2), 미루 K 6장(img/ui/mascot/k01~k06). 원본은 docs/design/ui-assets/_sheets, docs/design/mascot/sheets/K.
 - 획득 팝업: 사건 12종(spot·tier·stars·bolt·charge·card·voucher·warp·crown·mut·unlock·record). 빛 → 색칠한 정사각 칸 → 아이콘 순서. ★ 강화(k03)와 속도 패스(k02)에는 미루가 레벨업 화면처럼 카드 뒤 위쪽에서 올라옴(아랫부분은 카드에 가려짐).
