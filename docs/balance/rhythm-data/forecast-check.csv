@@ -1,0 +1,3 @@
+source,seeds,sampled,visibleHintPct,visibleBestPct,randomHintPct,hintChain3Pct,totalP,moves,perfect,great,good,medianCombo,notes,hunt,huntPaid,rush,rushPaid
+fullrush,30,1800,69.16,60.85,27.05,54.39,3140324,3600,2697,421,482,4.0,79,270,133,270,73
+postplan,30,1800,69.16,60.85,27.05,54.39,3140324,3600,2697,421,482,4.0,79,270,133,270,73

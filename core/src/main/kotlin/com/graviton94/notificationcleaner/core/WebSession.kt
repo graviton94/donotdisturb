@@ -2483,6 +2483,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         val grade = o.judge?.json()
         if (grade!=null) put("judge",grade)
         if (grade!=null && before.pattern.isEmpty()) put("forecastHit",o.forecastHit)
+        if (o.planBonusPermille>0) put("planBonusPermille",o.planBonusPermille)
         if (o.noteCompleted) put("patternCompleted",true)
         if (o.stageBonusPermille>0) put("stageBonusPermille",o.stageBonusPermille)
         put("state",if (grade==null) snapshot else JsonObject(snapshot+("judge" to grade)))

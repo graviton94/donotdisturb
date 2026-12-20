@@ -1,5 +1,41 @@
 # 화면 계약
 
+## 12/20 후속 · 두 수 설계와 성장판 세트
+
+### 1. 미래시를 두 수 앞에서 쓰기
+
+기본판과 성장판의 snapshot 및 밀기 후 state에 다음 둘 중 하나가 올 수 있다. 일일 도전, 기회가 없는 판에서는 생략한다. 응답을 받을 때마다 교체하며, 생략되면 지운다.
+
+```json
+{"forecastPlan":{"phase":"possible","app":"alarm","atSwipe":8,"matchIds":[1,4],"bonusPermille":750}}
+```
+```json
+{"forecastPlan":{"phase":"ready","app":"alarm","atSwipe":9,"matchIds":[1,4],"bonusPermille":750}}
+```
+
+- possible은 이미 바로 합칠 수 있는 다른 수가 있는 판에서, 미래시 둘째 칸과 같은 앱 두 줄 사이에 두 줄이 낀 경우다. 바깥 두 줄 ID만 위에서 아래 순서로 준다. 둘째 칸에 작은 연결 표시만 권한다. 안쪽 두 줄 중 즉시 합체가 없는 줄을 밀어 두 줄을 보존해야 한다. 어느 쪽이든 된다고 안내하지 않는다. 여러 쌍이면 가장 아래 한 쌍을 표시하며 다른 유효한 쌍도 인정한다.
+- ready는 두 줄 사이 한 줄만 남은 상태다. 미래시 첫 칸과 바깥 두 줄만 연결한다. 같은 판의 바로 다음 밀기에서 가운데 줄을 밀어 예고가 적중하면 밀기 응답 최상위에 `{"forecastHit":true,"planBonusPermille":750}`이 온다. 이때만 ‘두 수 성공 +75%’ / ‘Two-move match +75%’를 한 번 표시한다. 준비 자체엔 추가 지급이 없고 콤보도 보호하지 않는다.
+- 750‰는 마무리 수의 대상 수입 가산이다. 노트·Board·버그 타임과 합산 후 콤보 및 지급 상한을 적용한다. 스팸 자체 정리비는 제외한다. 예고 적중만으로 성공을 추정하거나 지갑에 금액을 더하지 않는다.
+- 6수 이전, 예약 패턴, 버그 타임 진행 중·시작 직전, 피버 밖에서 두 번 밀기 어려운 경우에는 새 제안을 하지 않는다. 다른 밀기·교환·장착 앱 변경 시 준비가 풀린다. 저장 후에도 줄 ID, 양쪽 앱, 간격, 밀기 횟수와 예고가 맞아야 한다. 기존 저장의 준비 상태 기본값은 없음이다.
+- 개발 서버 `--growth-v1`에서 `/api/growthFixture?kind=plan`을 매번 새로 읽는다. 2→3과 3→2 모두 성공, 2→6은 취소, 첫 수 4는 즉시 폭발 대조다. 안내는 방전 목표·판 읽기·쿠키크러쉬와 겹치면 양보한다.
+
+### 2. 성장판 setPlay 표시
+
+성장판 본편 snapshot().setPlay에만 있다. 아래는 한 세트 예시다. 미제공·도전·해당 능력 0이면 숨긴다. 설명 원문은 [star-play.v1.json](../content/star-play.v1.json)에서 같은 ID를 찾는다. 효과 설명은 덱에서, 현재 상태는 관련 조작 위치에서만 보여 준다.
+
+```json
+{"setPlay":{"guardRecovery":5,"guardWait":2,"feverExtraMs":0,"forecastSteps":0,"followPermille":0,"cascadeReady":false}}
+```
+
+|세트|조작 전 표시|실제 발동 근거|
+|---|---|---|
+|firewall|guardRecovery 5/3회. guardWait가 0이면 스팸 옆 ‘환급 준비’, 양수면 스팸 외 배터리 사용 잔여 횟수. 해제 중 남은 대기는 숨김|배터리로 스팸을 밀어 실제 폭발, 다른 충전이 없을 때 effectSources의 id=firewall, refundedCells=1만 배터리 옆에 표시|
+|ignition|피버 버튼에 feverExtraMs 3000/6000을 초로 변환해 +3/+6초|fever 성공의 ignitionExtraMs로 확인. 표시된 지속 시간에 다시 더하지 않음|
+|relay|목표 링에 forecastSteps 1/2. 배터리를 쓰고 예고 적중, 실제 폭발 2회 이상, 목표 조건 충족 시 추가 진행|id=relay의 extraGoalSteps만 표시. 남은 목표량에 따라 작아지거나 생략됨|
+|cascade|followPermille 150/300, cascadeReady가 참일 때만 ‘다음 3번째 폭발 +15%/+30%’. 직전 실제 3폭발 이상 후 다음 밀기 한정|id=cascade의 followBeforeScaleP 및 followBeforeScalePShort는 addedBeforeScaleP에 포함된 배율 적용 전 몫. 지갑 증가분으로 표시 금지|
+
+`/api/growthFixture?kind=guardPlay`, `relayPlay`, `cascadePlay`는 각각 줄 4를 밀고, `ignitionPlay`는 피버를 켠다. 화면은 별도 구매·수령 호출 없이 기존 응답만 읽는다.
+
 ## 12/20 리듬 리뉴얼 · lead-queue 25~30
 
 기준 ccr-miru-live-pilot f7d1fd36(5d30b3ee 포함) 이후. 기본 play 및 성장판 공통. 아래 항목은 일일 도전과 순위 계산에 사용하지 않는다. 12/18 설명에서 **판 크기·예고 길이·Board 효과**를 아래로 대체한다.
@@ -24,15 +60,15 @@
 
 노트는 회차 13·14번째 밀기부터 16수 간격으로 두 번 연속 예고를 맞히는 목표다. startsAtSlot은 0부터 세고 0은 지금이다. apps는 남은 앱만 담는다. 첫 성공 뒤 progress=1, apps는 한 개다. 빗나가거나 예약 패턴이 가리면 두 번째 보상이 없다. 완성한 응답만 patternCompleted=true. 그 밀기에 +150‰. 추가 청구 없음.
 
-### 3. 변칙 판 (29)
+### 3. 버그 타임 (Bug Time, 29)
 
 ```json
 {"specialStage":{"kind":"forecast_hunt","startsInSwipes":2,"activeMs":0,"bonusLeft":5}}
 ```
 
-일반 밀기 48번마다 두 종류를 번갈아 연다. 시작 4수 전부터 1수 전까지 예고, 시작하면 startsInSwipes=0, activeMs는 남은 밀리초(최대 30000). 평소에는 객체를 생략한다. 기기 벽시계 기준으로 재실행·백그라운드 시간도 흐른다. 이 30초에는 배터리와 무료 밀기권을 쓰지 않는다. 변칙 중 밀기는 다음 변칙 예고를 당기지 않는다. 성공한 수에만 응답 stageBonusPermille=250, 최대 다섯 번이다. 이후에도 종료 전까지 무료다. forecast_hunt는 첫 폭발이 예고 앱일 때, spam_rush는 스팸을 직접 지울 때 성공한다. 러시에서는 스팸 바로 위아래의 서로 다른 앱도 윗앱으로 합친다. 스팸 자체 지급에는 러시 가산만 적용하고 정수로 내린다. 연쇄가 없거나 상한에 걸린 경우 실제 추가액이 0일 수 있다. 노트·판 보조·변칙은 더해서 한 번, 콤보는 이후에 적용하고 기존 지급 상한에서 자른다. 별도 지갑 지급이 아니다.
+일반 밀기 48번마다 두 종류를 번갈아 연다. 시작 4수 전부터 1수 전까지 예고, 시작하면 startsInSwipes=0, activeMs는 남은 밀리초(최대 30000). 평소에는 객체를 생략한다. 기기 벽시계 기준으로 재실행·백그라운드 시간도 흐른다. 이 30초에는 배터리와 무료 밀기권을 쓰지 않는다. 버그 타임 중 밀기는 다음 버그 타임 예고를 당기지 않는다. 성공한 수에만 응답 stageBonusPermille=250, 최대 다섯 번이다. 이후에도 종료 전까지 무료다. forecast_hunt는 첫 폭발이 예고 앱일 때, spam_rush는 스팸을 직접 지울 때 성공한다. 러시에서는 스팸 바로 위아래의 서로 다른 앱도 윗앱으로 합친다. 스팸 자체 지급에는 러시 가산만 적용하고 정수로 내린다. 연쇄가 없거나 상한에 걸린 경우 실제 추가액이 0일 수 있다. 노트·판 보조·버그 타임은 더해서 한 번, 콤보는 이후에 적용하고 기존 지급 상한에서 자른다. 별도 지갑 지급이 아니다.
 
-개발 서버 --growth-v1에서 /api/growthFixture?kind=hunt 또는 rush 후 두 번 밀면 해당 판이 시작한다. note는 id 4를 밀어 첫 음을 맞춘다. 현재 화면의 laneJudge는 st.judge, 변칙 접힘은 st.specialStage.activeMs를 읽는다. 새 장면 없이 노트 연결선, 판정 한 번, 남은 보너스 횟수만 표시하면 된다.
+개발 서버 --growth-v1에서 /api/growthFixture?kind=hunt 또는 rush 후 두 번 밀면 해당 판이 시작한다. note는 id 4를 밀어 첫 음을 맞춘다. 현재 화면의 laneJudge는 st.judge, 버그 타임 접힘은 st.specialStage.activeMs를 읽는다. 새 장면 없이 노트 연결선, 판정 한 번, 남은 보너스 횟수만 표시하면 된다.
 
 ## 세트별 플레이 · 성장판 전용
 

@@ -37,6 +37,7 @@ data class RuleSet(
     val baseRows: Int = 7,
     val choiceBoard: Boolean = false,
     val rhythm: Boolean = false,
+    val planPermille: Int = 0,
     val boardIncomePermille: Int = 1000,
     val previewCount: Int = 3,
     val maxRows: Int = 12,
@@ -755,7 +756,7 @@ data class RuleSet(
             appPurchaseScalePermille = mapOf("food" to 230, "ai" to 125))
 
         /** Main board for the Android host and the desktop server. Keep old studies reproducible. */
-        fun play() = live().copy(baseRows = 9, maxRows = 10, choiceBoard = true, rhythm = true, boardIncomePermille = 455, previewCount = 10)
+        fun play() = live().copy(baseRows = 9, maxRows = 10, choiceBoard = true, rhythm = true, planPermille = 750, boardIncomePermille = 455, previewCount = 10)
 
         /** Single integration point for host, JVM server and economy runs. */
         fun growthV1() = play().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,

@@ -228,6 +228,9 @@ internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? 
             if (kind=="note") start.copy(swipes=108,feverGaugeBp=0)
             else start.copy(feverGaugeBp=0,rhythm=Rhythm(untilStage=2,stageNo=if (kind=="rush") 1 else 0))
         }
+        "plan" -> engine.newGame(now,5).copy(swipes=8,rows=
+            listOf("alarm","memo","weather","alarm","weather","memo","weather","alarm","memo")
+                .mapIndexed { i,id -> Row(i+1L,RowKind.App,id,count=1,threshold=engine.rules.threshold) })
         "guardPlay", "relayPlay", "cascadePlay", "ignitionPlay" -> {
             val set = when(kind) {
                 "guardPlay" -> StarEvolution.phoneGuard

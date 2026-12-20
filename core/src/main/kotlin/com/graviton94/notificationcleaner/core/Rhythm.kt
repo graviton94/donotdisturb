@@ -6,6 +6,7 @@ import kotlinx.serialization.json.*
 
 @Serializable
 data class Rhythm(
+    val plan: ForecastPlan? = null,
     val combo: Int = 0,
     val noteNext: String? = null,
     val untilStage: Int = 48,
@@ -65,6 +66,7 @@ internal fun JsonObjectBuilder.putRhythm(e: Engine, s: GameState, now: Long) {
     if (!e.rhythmOn(s)) return
     val r = s.rhythm
     put("forecastBonusPermille",forecastBonus(s))
+    putPlan(e,s,now)
     put("combo",r.combo)
     val live = r.active(now)
     if (live || r.untilStage in 1..4) putJsonObject("specialStage") {

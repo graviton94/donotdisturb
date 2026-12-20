@@ -293,6 +293,7 @@ data class SwipeOutcome(
     val noteCompleted: Boolean = false,
     val stageBonusPermille: Int = 0,
     val forecastHit: Boolean = false,
+    val planBonusPermille: Int = 0,
 ) {
     val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid + prestigeCarryPaid
 }
@@ -1912,7 +1913,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             state.rows.count { it.kind == RowKind.Spam } >= 3) scaleEarned(90,100)
         val rhythmMove = if (rhythmOn(state) && !swapping)
             rhythmMove(state,now,forecastHit,removed?.kind==RowKind.Spam) else null
-        if (rhythmMove != null && rhythmMove.bonus>0) scaleEarned(1000L+rhythmMove.bonus,1000)
+        val plan = state.rhythm.plan
+        val planBonus = if (rhythmMove!=null && forecastHit && plan!=null && plan.gap==rowId && plan.valid(this,state))
+            rules.planPermille else 0
+        if (rhythmMove != null && rhythmMove.bonus+planBonus>0) scaleEarned(1000L+rhythmMove.bonus+planBonus,1000)
         // In a blocked corner the swipe may have no burst. Pay its normal cleanup unit with
         // the same stage percentage, never feed it into echoes, passive rates or combo.
         if (spamCredit.signum()>0 && rhythmMove!=null && rhythmMove.prize>0)
@@ -1990,7 +1994,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             level = level,
             swipes = s.swipes + 1,
             rhythm = rhythmMove?.next?.copy(combo=judge!!.combo)
-                ?: if (swapping) s.rhythm.copy(combo=0,noteNext=null) else s.rhythm,
+                ?: if (swapping) s.rhythm.copy(combo=0,noteNext=null,plan=null) else s.rhythm,
             pattern = pattern,
             nextId = nextId,
             regionCleared = s.regionCleared.toMutableMap().also { m -> regionAdd.forEach { (k, v) -> m.merge(k, v, BigInteger::add) } },
@@ -2144,6 +2148,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 else next.copy(boardGoal = goal.copy(progress = goal.progress + 1 + relaySteps))
             }
         }
+        if (rhythmMove!=null && physicalBursts==0 && state.active==next.active && canSwipe(next,now)) {
+            val reserved = plans(state,now).firstOrNull { it.first==rowId && it.second.valid(this,next) }
+            if (reserved!=null) next = next.copy(rhythm=next.rhythm.copy(plan=reserved.second))
+        }
         if (!state.challengeBoard) next = next.copy(runTimes = next.runTimes.mark(next))
         if (usesBattery && state.energy > 0 && next.energy == 0) {
             if (next.batteryGoalApp == null) {
@@ -2171,7 +2179,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) ordinaryPaid - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
-            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund) 1 else 0, relaySteps, followAdded, judge, rhythmMove?.note==true, rhythmMove?.prize ?: 0, forecastHit && state.pattern.isEmpty())
+            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund) 1 else 0, relaySteps, followAdded, judge, rhythmMove?.note==true, rhythmMove?.prize ?: 0, forecastHit && state.pattern.isEmpty(), planBonus)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */
@@ -2179,7 +2187,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val need = minSlots(s) - s.active.size
         if (need <= 0) return s
         val extra = s.appLevels.keys.filter { it !in s.active }.sortedByDescending { Catalog.app(it).tier * 10 + Catalog.app(it).order }.take(need)
-        return stabilizeBoard(s.copy(active = s.active + extra, cascadeReady = s.cascadeReady && extra.isEmpty()))
+        return stabilizeBoard(s.copy(active = s.active + extra, rhythm=s.rhythm.copy(plan=null), cascadeReady = s.cascadeReady && extra.isEmpty()))
     }
 
     /** New rows arrive at the top until the board is full again. */
@@ -2578,7 +2586,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
             else -> s.active
         }
-        return bought.copy(active = active, cascadeReady = bought.cascadeReady && active == bought.active)
+        return bought.copy(active = active, rhythm=if (active==bought.active) bought.rhythm else bought.rhythm.copy(plan=null), cascadeReady = bought.cascadeReady && active == bought.active)
     }
 
     private val earlyProLevels = mapOf("alarm" to 10, "weather" to 11, "memo" to 12, "flash" to 13, "calc" to 14, "recorder" to 15)
@@ -2724,6 +2732,6 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun setDeck(s: GameState, apps: List<String>, cards: List<EventCard> = s.equipped): GameState? {
         val ok = canSetDeck(s, apps) && cards.distinct().size == cards.size && cards.size <= eventSlots(s) &&
             s.events.containsAll(cards)
-        return if (ok) stabilizeBoard(s.copy(active = apps, equipped = cards, cascadeReady = s.cascadeReady && apps == s.active)) else null
+        return if (ok) stabilizeBoard(s.copy(active = apps, equipped = cards, rhythm=if (apps==s.active) s.rhythm else s.rhythm.copy(plan=null), cascadeReady = s.cascadeReady && apps == s.active)) else null
     }
 }
