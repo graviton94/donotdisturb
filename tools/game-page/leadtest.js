@@ -6,6 +6,13 @@ const url = process.env.GAME_TEST_URL || 'http://127.0.0.1:8765';
 const output = process.argv[2];
 fs.mkdirSync(output, { recursive: true });
 const api = async path => (await fetch(url + '/api/' + path)).json();
+// a claimed reward leaves its card open until the player confirms it; wait for that card, press OK, wait for it to close
+async function confirmReward(page) {
+  const ok = page.locator('#acquisition.on .rw-card [data-aq-ok]');
+  await ok.waitFor({ state: 'visible' });
+  await ok.click();
+  await page.locator('#acquisition.on').waitFor({ state: 'hidden' });
+}
 
 (async () => {
   const browser = await chromium.launch();
@@ -21,7 +28,7 @@ const api = async path => (await fetch(url + '/api/' + path)).json();
       await page.locator('#sheet.open').waitFor();
       await page.waitForTimeout(700);
     };
-    await page.goto(url + '/index.html?novn&notitle&auto=0&lang=ko&rankv2=1');
+    await page.goto(url + '/index.html?novn&notitle&auto=0&lang=ko&rankv2=1' + (process.env.LEADTEST_REDUCE ? '&reduce=1' : ''));
     await page.waitForFunction(() => window.__dbg);
     await open('attend');
     const claim = page.locator('[data-act=claimGrowthMission][data-id=daily]');
@@ -30,6 +37,7 @@ const api = async path => (await fetch(url + '/api/' + path)).json();
     await page.screenshot({ path: path('attend') });
     await claim.click();
     await page.waitForFunction(() => !document.querySelector('[data-act=claimGrowthMission][data-id=daily]'));
+    await confirmReward(page);
 
     await open('ach');
     const rank = page.locator('[data-act=claimAchievementRank]').first();
@@ -38,6 +46,7 @@ const api = async path => (await fetch(url + '/api/' + path)).json();
     assert.equal(await rank.isEnabled(), true);
     await rank.click();
     await page.waitForFunction(() => document.querySelector('.g19-card [data-act=claimAchievementRank]'));
+    await confirmReward(page);
 
     await open('up');
     assert.match(await page.locator('#sheet-b').innerText(), /알림당/);
@@ -63,11 +72,13 @@ const api = async path => (await fetch(url + '/api/' + path)).json();
     await page.screenshot({ path: path('challenge-result') });
     await page.locator('#chres-ok').click();
     await page.waitForFunction(() => !document.querySelector('#chres.on'));
+    // OK reloads the panel and then reopens the challenge sheet; let that land before switching sheets
+    await page.waitForFunction(() => document.querySelector('#sheet.open #rank-list'));
 
     await open('cos');
-    const card = page.locator('[data-act=buyCosmetic][data-id=firework_burst]');
-    await card.waitFor();
-    await card.scrollIntoViewIfNeeded();
+    // the season shop shows tiles first; picking a tile brings up its preview card with buy and try buttons
+    await page.locator('[data-sel=office_desk]').click();
+    await page.locator('[data-try=office_desk]').waitFor();
     await page.screenshot({ path: path('cos') });
     await page.locator('[data-try=office_desk]').click();
     await page.waitForSelector('#tryon.on');
@@ -75,6 +86,9 @@ const api = async path => (await fetch(url + '/api/' + path)).json();
     await page.waitForFunction(() => Number(document.getElementById('cos-live-preview').dataset.chain) >= 1);
     await page.screenshot({ path: path('cos-board') });
     await page.waitForFunction(() => !document.querySelector('#tryon.on'), undefined, { timeout: 12_000 });
+    await page.locator('[data-sel=firework_burst]').click();
+    const card = page.locator('[data-act=buyCosmetic][data-id=firework_burst]');
+    await card.waitFor();
     await card.click();
     await page.waitForSelector('#cosget.on');
     await page.screenshot({ path: path('cos-acquired') });

@@ -1990,5 +1990,16 @@
  "lane_hit_bonus": "Called it +{0}%",
  "lane_twist_go": "Bug Time!",
  "lane_twist_end": "Patched!",
+ "lane_plan_done": "Two-move match +{0}%",
+ "lane_plan_tip": "Clear the space between two matching 2nd-slot apps early for a bigger bonus!",
+ "set_fw_ready": "Refund ready",
+ "set_fw_wait": "Refund in {0}",
+ "set_fw_refund": "+{0} cell back",
+ "set_ig_sec": "+{0}s",
+ "set_relay_steps": "Goal +{0}",
+ "set_cas_next": "Next 3rd burst +{0}%",
+ "set_cas_hit": "3rd burst +{0}%",
+ "set_cas_hit0": "3rd burst bonus",
+ "px_balance": "Your pieces",
  "lane_stage_help": "30 seconds of free swipes. Meet the rule for bonus income!"
 }

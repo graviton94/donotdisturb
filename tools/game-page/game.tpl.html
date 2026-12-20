@@ -1265,6 +1265,11 @@ body.plate-live #lane .lq,body.plate-live #lane .ln-pt,body.plate-live #lane .ln
 #lane .lq .x{flex:none;height:16px;padding:0 5px;margin:0 -2px;display:grid;place-items:center;border-radius:8px;background:#2A1E14;color:#FFE7A0;font:900 10px/1 var(--font);font-style:normal}#lane.live .lq .x{background:#FFE45C;color:#4A0E80}
 #lane .lq .pn{flex:none;display:flex;align-items:center;gap:6px;height:calc(var(--ln-n) + 6px);padding:0 7px 0 3px;margin:0 -3px;border-radius:11px;background:linear-gradient(#8FE7FF,#2BA8F5);box-shadow:0 0 0 1px #0A7BD0,0 0 8px #2BA8F566}#lane .lq .pn .q{box-shadow:none}#lane .lq .pn .now{box-shadow:inset 0 0 0 3px var(--jc),0 0 0 2px #FFFFFF}#lane .lq .pn em{color:#FFFFFF;font:900 11px/1 var(--font);font-style:normal;text-shadow:0 1px 0 #0A5FA0}
 #lane .lq .ic{margin:0!important}
+#lane .ln-fvb .ig{position:absolute;top:-6px;right:-10px;z-index:3;height:14px;padding:0 4px;border-radius:7px;background:#FF5A1F;color:#FFFFFF;font:900 9px/14px var(--font);box-shadow:0 0 0 1.5px #FFFFFF;white-space:nowrap}#lane.fv-live .ln-fvb .ig{display:none}
+#lane .ln-cas{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);z-index:3;height:17px;padding:0 8px;border-radius:9px;background:linear-gradient(#FFE27A,#F0A000);color:#4A2A00;font:900 10.5px/17px var(--font);box-shadow:0 0 0 1.5px #FFFFFF,0 2px 4px #0003;white-space:nowrap;pointer-events:none}
+body.lane-on #lane .ln-goal[data-relay]:not([data-relay=""])::after{content:attr(data-relay);margin-left:2px;padding:0 5px;height:16px;border-radius:8px;background:#FF8A00;color:#FFFFFF;font:900 10px/16px var(--font)}
+#lane .lq .lk,#lane .lq .now em.lk{position:absolute;right:-6px;left:auto;top:-6px;bottom:auto;z-index:2;width:16px;height:16px;padding:0;border-radius:50%;background:#FF7A00;box-shadow:0 0 0 1.5px #FFFFFF,0 1px 3px #0005;display:grid;place-items:center}#lane .lq .lk svg{width:11px;height:11px;fill:none;stroke:#FFFFFF;stroke-width:2.6;stroke-linecap:round}
+#lane .lq .q.pl{box-shadow:0 0 0 2px #FF7A00,0 0 8px #FF7A0066}#lane .lq .now.pr{box-shadow:inset 0 0 0 3px #FF7A00,0 0 0 2px #FFFFFF,0 0 12px #FF7A00AA}#lane .lq .now.pr .lk{animation:lkb .83s ease-in-out infinite}@keyframes lkb{30%{transform:scale(1.25)}}
 .reduce #lane .ln-tw,.reduce #lane .ln-tw *,body.reduce #lane .ln-tw,body.reduce #lane .ln-tw *{animation:none!important}.reduce #lane .ln-tw::before{display:none}
 #tw-hd,#glitch{display:none;position:fixed;left:0;right:0;pointer-events:none;overflow:hidden}
 body.stage-fold #tw-hd{display:block;top:0;height:calc(var(--ln-top,140px) + var(--ln-h,52px) + 26px);z-index:var(--z-board-fx);background:linear-gradient(180deg,#1C0833 0%,#3A0F6B 45%,#6A1BB8cc 72%,#6A1BB800 100%);animation:twhdin .35s ease-out}
@@ -1529,6 +1534,46 @@ button.it .t{text-align:center}
   .mbtn,.btn,.dbtn,.won,#cf .row button{padding-inline:clamp(8px,3vw,12px)}
   #next-cta,#miru .ax button{font-size:13px}
 }
+
+/* ---- piece exchange 12-20 remake ---- */
+.px-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:8px;align-items:center;padding:16px 18px 14px;margin-bottom:12px;border-radius:22px;color:#FFFFFF;background:radial-gradient(120% 90% at 90% 0%,#FF7AD9 0%,#FF7AD900 45%),radial-gradient(90% 80% at 0% 100%,#3FD0FF55,#3FD0FF00 60%),linear-gradient(135deg,#6A2BE0,#3A1494 70%,#2A0E6E);box-shadow:0 6px 16px #3A149455,inset 0 1px 0 #FFFFFF33}
+.px-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 30%,#FFFFFF 0 1.5px,#0000 2.5px),radial-gradient(circle at 88% 64%,#FFFFFF 0 1px,#0000 2px),radial-gradient(circle at 64% 18%,#FFFFFF 0 1px,#0000 2px),radial-gradient(circle at 70% 80%,#FFFFFFAA 0 1.2px,#0000 2.2px);pointer-events:none}
+.px-hero::after{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;border:18px solid #FFFFFF14;pointer-events:none}
+.px-gem{grid-row:1;width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:radial-gradient(circle at 50% 40%,#FFFFFF55,#FFFFFF10 70%);box-shadow:inset 0 0 0 1px #FFFFFF33}.px-gem .pc{width:46px!important;height:46px!important;margin:0!important;filter:drop-shadow(0 3px 6px #2A0E6EAA)}
+.px-bal{display:flex;flex-direction:column;gap:2px;min-width:0}.px-bal small{font:800 12px/1 var(--font);opacity:.8;letter-spacing:.02em}.px-bal b{font:900 34px/1 var(--font);font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #2A0E6E66}
+.px-src{grid-column:1/-1;position:relative;z-index:1;padding:7px 10px;border-radius:12px;background:#FFFFFF1f;font:700 11.5px/1.35 var(--font)}
+.px-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 12px;padding:2px}.px-tabs::-webkit-scrollbar{display:none}
+.px-tabs button{flex:none;height:34px;padding:0 14px;border-radius:17px;border:1.5px solid var(--g-line);background:var(--g-card);color:var(--m-on-surface);font:800 13px/1 var(--font);white-space:nowrap}
+.px-tabs button.on{background:#2A1E14;border-color:#2A1E14;color:#FFFFFF;box-shadow:0 2px 0 #00000033}
+.px-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 8px}.px-sec b{font:900 15px/1.2 var(--font)}
+.px-left{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:#FFE9F7;color:#B0177E;font:800 11.5px/1 var(--font)}.px-left svg{width:13px;height:13px}
+.px-note{margin:0 2px 10px;font:600 12px/1.4 var(--font);opacity:.75}.px-note.warn{opacity:1;padding:8px 10px;border-radius:12px;background:#FFF4D6;color:#7A5200}
+.px-rar{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:9px;font:900 10.5px/1 var(--font);color:#FFFFFF;background:#7C8799}.px-rar.rare{background:linear-gradient(#5B8CFF,#3A5BDB)}.px-rar.legendary{background:linear-gradient(#FFC23D,#F08A00);color:#4A2600}
+.px-pick{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;padding:12px;margin-bottom:12px;border-radius:22px;background:var(--g-card);border:2px solid var(--g-line);box-shadow:0 4px 12px #0000001a}
+.px-pick.rare{border-color:#7E9BFF;background:linear-gradient(160deg,color-mix(in srgb,#5B8CFF 14%,var(--g-card)),var(--g-card))}.px-pick.legendary{border-color:#FFC23D;background:linear-gradient(160deg,color-mix(in srgb,#FFC23D 22%,var(--g-card)),var(--g-card))}
+.px-pick .px-pv .cb19-preview{width:132px;height:132px;border-radius:16px}
+.px-info{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.px-info>b{font:900 18px/1.2 var(--font)}.px-info>span:not(.px-rar){font:700 12px/1 var(--font);opacity:.65}
+.px-row{display:flex;gap:6px;align-items:center;width:100%;margin-top:4px}
+.px-act{flex:1;height:38px;min-width:0;gap:5px}.px-buy .pc{width:20px!important;height:20px!important;margin:0!important}.px-buy b{font:900 16px/1 var(--font)}.px-buy.big{height:42px}.px-buy.off{background:var(--m-s-highest);color:var(--m-on-surface);opacity:.75;box-shadow:none}
+.px-on{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:38px;border-radius:19px;background:#E6F8EC;color:#1E8E3E;font:900 13px/1 var(--font)}.px-on svg{width:16px;height:16px}
+.px-try{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:38px;padding:0 11px;border-radius:19px;border:1.5px solid var(--g-line);background:var(--g-card);color:var(--m-on-surface);font:800 12px/1 var(--font)}.px-try svg{width:14px;height:14px;fill:currentColor;stroke:none}.px-try.wide{flex:1}
+.px-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.px-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 6px 8px;border-radius:18px;border:0;overflow:hidden;color:#FFFFFF;font:inherit;background:linear-gradient(170deg,#7FA0B8,#4C6A86);box-shadow:0 3px 0 #00000026,inset 0 1px 0 #FFFFFF44;transition:transform .15s}
+.px-t.rare{background:linear-gradient(170deg,#6E95FF,#3B4FD6)}.px-t.legendary{background:linear-gradient(170deg,#FFD25C,#F08A00);color:#4A2600}.px-t.lock{background:linear-gradient(170deg,#5A6277,#2E3446);color:#E6EAF5}
+.px-t .px-tr{align-self:stretch;height:18px;display:grid;place-items:center;background:#00000026;font:900 10px/1 var(--font);letter-spacing:.03em}.px-t.lock .px-tr{display:none}.px-t.lock{padding-top:10px}
+.px-ti{width:44px;height:44px;margin-top:4px;display:grid;place-items:center;border-radius:50%;background:#FFFFFF30;box-shadow:inset 0 0 0 1.5px #FFFFFF55}.px-ti svg{width:24px;height:24px}
+.px-tn{font:900 12px/1.2 var(--font);text-align:center;min-height:2.4em;display:flex;align-items:center}
+.px-tp{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 9px;border-radius:11px;background:#00000040;color:#FFFFFF;font:900 12px/1 var(--font)}.px-tp .pc{width:15px!important;height:15px!important;margin:0!important}.px-tp.own{background:#1FA84A}.px-tp svg{width:12px;height:12px}
+.px-t.legendary .px-tp{background:#4A260055}
+.px-t.sel{transform:translateY(-2px);box-shadow:0 0 0 3px #FFFFFF,0 0 0 5.5px #2A1E14,0 6px 12px #0000003a}
+.px-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.px-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:8px 8px 10px;border-radius:20px;background:var(--g-card);border:1.5px solid var(--g-line);box-shadow:0 2px 6px #0000000f;min-width:0}
+.px-card.rare{border-color:#9DB4FF}.px-card.legendary{border-color:#FFC23D}.px-card.eq{border-color:#34C759;box-shadow:0 0 0 3px color-mix(in srgb,#34C759 22%,transparent)}
+.px-card .px-pv{position:relative;border-radius:14px;overflow:hidden;background:#E8EDF8}.px-card .px-pv .cb19-preview{display:block;width:100%;height:auto;aspect-ratio:1}.px-card .px-pv img{display:block;width:100%;height:118px;object-fit:cover}.px-card.outfit .px-pv img{object-fit:contain}
+.px-card .px-rar{position:absolute;left:6px;top:6px}.px-own{position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:10px;background:#1FA84A;color:#FFFFFF;display:grid;place-items:center;box-shadow:0 0 0 1.5px #FFFFFF}.px-own svg{width:12px;height:12px}
+.px-meta{display:flex;flex-direction:column;gap:2px;padding:0 2px;min-width:0}.px-meta b{font:900 13.5px/1.25 var(--font)}.px-meta span{font:700 11px/1 var(--font);opacity:.6}
+.px-card .px-row{margin-top:auto}.px-card .px-try span{display:none}.px-card .px-try{width:38px;padding:0}.px-card .px-try.wide{width:auto}.px-card .px-try.wide span{display:inline}
+.px-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 16px;margin:4px 0 14px;border-radius:20px;border:1.5px dashed var(--g-line);color:var(--m-on-surface);opacity:.75;font:700 13px/1.4 var(--font);text-align:center}.px-empty svg{width:34px;height:34px;opacity:.6}
 </style>
 </head>
 <body>
@@ -3454,9 +3499,20 @@ function evPop(short) {
 }
 // growth sets and the set combination that fired on this swipe (core effectSources): name and the real amount the core
 // reports (addedGaugeBp / addedBeforeScalePShort), never re-added to anything. App-level stars stay with effectTag.
+// 12-20 set play (growth only): each set shows what it did where it happened. firewall: the refunded cell at the battery;
+// relay: the extra goal steps at the goal ring; cascade: the third burst share (before scaling, never as wallet gain)
+function canvasAt(el) { const b = el && el.getBoundingClientRect(), cb = cv.getBoundingClientRect(); if (!b || !b.width || !cb.width) return null; return [(b.left + b.width / 2 - cb.left) * W / cb.width, (b.top + b.height / 2 - cb.top) * H / cb.height]; }
+function setPlayFx(x) {
+  if (x.kind !== 'set') return false;
+  if (x.id === 'firewall' && x.refundedCells > 0) { const p = canvasAt($('stage-energy')) || [330, 60]; after(.45, () => pops.push({ x: Math.min(p[0], 340), y: p[1] + 30, text: $t('set_fw_refund', x.refundedCells), t: 0, life: 1.3, rot: -.03, size: 18, col0: ['#E9FFF0', '#1FA84A'] })); return true; }
+  if (x.id === 'relay' && x.extraGoalSteps > 0) { const p = canvasAt(el0().querySelector('.ln-goal')) || [195, LANE_TOP - 30]; after(.45, () => pops.push({ x: Math.max(70, Math.min(320, p[0])), y: HITB[1] + 48, text: $t('set_relay_steps', x.extraGoalSteps), t: 0, life: 1.3, rot: .03, size: 18, col0: ['#FFF4E0', '#FF8A00'] })); return true; }
+  if (x.id === 'cascade' && (x.followBeforeScaleP || x.followBeforeScalePShort)) { const pct = Math.round((S?.setPlay?.followPermille || 0) / 10); after(.45, () => pops.push({ x: 195, y: 330, text: setName('cascade') + ' : ' + (pct ? $t('set_cas_hit', pct) : $t('set_cas_hit0')), t: 0, life: 1.3, rot: 0, size: 20, col0: ['#FFFFFF', '#E0A100'] })); return true; }
+  return x.id === 'firewall' || x.id === 'relay' || x.id === 'cascade';   // no field from the core: nothing to show
+}
 function setSourceFx(o) {
-  const src = (o.effectSources || []).filter(x => x.kind === 'set' || x.kind === 'combination');
+  let src = (o.effectSources || []).filter(x => x.kind === 'set' || x.kind === 'combination');
   if (!src.length || !GROW()) return;
+  src = src.filter(x => !setPlayFx(x));   // firewall / relay / cascade read their own fields at their own spot
   setTimeout(() => src.forEach((x, i) => {
     const name = x.kind === 'combination' ? setName('firewall') + ' + ' + setName('ignition') : setName(x.id);
     const amt = x.addedGaugeBp != null ? setVal('gaugeBp', x.addedGaugeBp) : x.addedBeforeScalePShort ? '+' + x.addedBeforeScalePShort + ' P' : setVal(x.unit, x.value);
@@ -4525,10 +4581,11 @@ function drawPrestige(t) {
   gtext(line, 195, REVEAL_Y + 74, fs, { alpha: a, appear: (pres.t - 1.2) * 4, top: '#FFFFFF', bot: '#FFE2A0' }); }
 }
 function drawHint(t) {
-  drawPrestige(t);
+  drawPrestige(t); drawSetTags();
   const move = retMoveRow(), cue = move != null ? [move] : chainCueRows() || appCueRows();
   cueDrawn = cue;
   if (cue) { drawCueRows(cue, t); return; }
+  drawPlanRows(t);
   // the guide draws its own finger and track: two hints at different heights (and opposite directions) read as misaligned
   if (!hintId || onbLocked()) return;
   const r = byId(hintId);
@@ -5532,65 +5589,66 @@ if (!window.Game) window.__titleV3 = {
 };
 
 let cosmeticTab = 'season', cosSel = null;
+// piece exchange (12-20 remake): a gem hero like the data shop banner, one tab row, rarity-coloured tiles and one card style
+// for every tab. Same actions and data attributes as before (buyCosmetic / equipCosmetic / data-try / data-sel / data-title-try).
+const COS_KIND_IC = { burst: 'M12 2l2.4 6.6L21 9l-5 4.6L17.5 21 12 17l-5.5 4L8 13.6 3 9l6.6-.4z', trail: 'M3 18c5-1 8-4 10-8s5-6 8-6M3 13c3-1 5-3 7-6', sound: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12', backdrop: 'M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6', theme: 'M4 5h16v14H4zM4 9h16M8 13h8M8 16h5', card: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5', title: 'M5 6h14M9 6v13M15 6v13M5 19h14' };
+const cosKindIc = k => svg(COS_KIND_IC[k] || 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6');
 function renderCos(b) {
   $('sheet-t').textContent = $t('cos_exchange'); const cm0 = P.cosmetics || { pieces: 0, items: [] };
   // Outfits wait for the skin launch: keep them out of the exchange until their art ships.
   const cm = { ...cm0, items: cm0.items.filter(c => TITLE_OUTFITS.has(c.id) || !c.id.startsWith('miru_outfit_')) };
   $('sheet-w').innerHTML = walletCaps('cos', P.state);
-  const season = cm.items.filter(c => c.season > 0), last = Math.max(0, ...season.map(c => c.rotation || c.season));
+  const season = cm.items.filter(c => c.season > 0), last = Math.max(0, ...season.map(c => c.rotation || c.season)), now = P.state.now || Date.now();
   if (!last && cosmeticTab !== 'looks') cosmeticTab = 'classic';
-  const tabs = `<div class="seg">${(last ? ['season','classic','archive','looks'] : ['classic','looks']).map(k =>
-    `<button data-cbtab="${k}" class="${cosmeticTab === k ? 'on' : ''}">${k === 'season' ? $t('cb19_current') : k === 'classic' ? $t('cb19_classic') : k === 'archive' ? $t('cb19_archive') : $t('look_collection')}</button>`).join('')}</div>`;
+  const TAB_N = { season: () => $t('cb19_current'), classic: () => $t('cb19_classic'), archive: () => $t('cb19_archive'), looks: () => $t('look_collection') };
+  const hero = `<div class="px-hero"><span class="px-gem">${PIECE}</span><div class="px-bal"><small>${$t('px_balance')}</small><b>${fmt(cm.pieces)}</b></div><span class="px-src">${$t('cos_hint')}</span></div>`;
+  const tabs = `<div class="px-tabs" role="tablist">${(last ? ['season', 'classic', 'archive', 'looks'] : ['classic', 'looks']).map(k => `<button role="tab" data-cbtab="${k}" class="${cosmeticTab === k ? 'on' : ''}" aria-selected="${cosmeticTab === k}">${TAB_N[k]()}</button>`).join('')}</div>`;
+  const sec = (title, right) => `<div class="px-sec"><b>${title}</b>${right ? `<span class="px-left">${svg('M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z')}${right}</span>` : ''}</div>`;
+  const priceBtn = (c, big) => { const can = c.available && !c.owned && c.cost <= cm.pieces;
+    return c.equipped ? `<span class="px-on">${IC.check}${$t('cos_equipped')}</span>` : c.owned ? `<button class="mbtn green px-act" data-act="equipCosmetic" data-id="${c.id}">${$t('cos_equip')}</button>`
+      : `<button class="mbtn px-act px-buy ${can ? 'gold shine' : 'off'} ${big ? 'big' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${why(can, c.cost > cm.pieces ? $t('why_need_pieces', c.cost - cm.pieces) : '')}>${PIECE}<b>${c.cost}</b></button>`; };
+  const tryBtn = id => `<button class="px-try" data-try="${id}" aria-label="${$t('cos_try')}">${svg('M8 5v14l11-7z')}<span>${$t('cos_try')}</span></button>`;
+  const rar = c => c.rarity ? `<span class="px-rar ${c.rarity}">${CB19_RARITY[c.rarity]}</span>` : '';
+  const card = c => `<div class="px-card ${c.rarity || 'common'} ${c.equipped ? 'eq' : c.owned ? 'own' : ''}"><div class="px-pv">${cosPreview(c)}${rar(c)}${c.owned ? `<i class="px-own">${IC.check}</i>` : ''}</div>
+      <div class="px-meta"><b>${COS_N[c.id] || c.id}</b><span>${COS_K[c.kind] || ''}</span></div><div class="px-row">${priceBtn(c)}${tryBtn(c.id)}</div></div>`;
+  const wire = () => {
+    b.querySelectorAll('[data-cbtab]').forEach(x => x.onclick = () => { cosmeticTab = x.dataset.cbtab; sfx.snap(); renderSheet(); });
+    b.querySelectorAll('[data-try]').forEach(x => x.onclick = () => tryOn(cm.items.find(c => c.id === x.dataset.try)));
+    b.querySelector('.px-tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  };
+  const empty = text => `<div class="px-empty">${svg('M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8')}<span>${text}</span></div>`;
   if (cosmeticTab === 'looks') {
-    b.innerHTML = tabs + lookGallery();
-    b.querySelectorAll('[data-cbtab]').forEach(x => x.onclick = () => { cosmeticTab = x.dataset.cbtab; renderSheet(); });
-    b.querySelectorAll('[data-title-try]').forEach(x => x.onclick = () => {
-      track('cosmetic_preview', { id: x.dataset.titleTry });
-      showTitlePreview(x.dataset.titleTry);
-    });
+    const cards = (ids, outfit) => ids.map(id => `<div class="px-card look ${outfit ? 'outfit' : ''}"><div class="px-pv"><img loading="lazy" src="${outfit ? outfitUrl(id, 'title') : titleBgUrl(id, true)}" alt=""></div>
+      <div class="px-meta"><b>${TITLE_LOOK_NAMES[id]}</b></div><div class="px-row"><button class="px-try wide" data-title-try="${id}">${svg('M8 5v14l11-7z')}<span>${$t('cos_try')}</span></button></div></div>`).join('');
+    b.innerHTML = hero + tabs + `<div class="px-note">${$t('look_preview_only')}</div>` + sec($t('look_group_backgrounds')) + `<div class="px-grid2">${cards(Object.keys(TITLE_SKINS.effects), false)}</div>`
+      + (TITLE_SKINS.outfits.length ? sec($t('look_group_outfits')) + `<div class="px-grid2">${cards(TITLE_SKINS.outfits, true)}</div>` : '');
+    wire();
+    b.querySelectorAll('[data-title-try]').forEach(x => x.onclick = () => { track('cosmetic_preview', { id: x.dataset.titleTry }); showTitlePreview(x.dataset.titleTry); });
     return;
   }
-  const deck = cm.items.filter(c => cosmeticTab === 'classic' ? !c.season : cosmeticTab === 'season' ? c.featured : c.archive);
-  const card = c => {
-    const can = c.available && !c.owned && c.cost <= cm.pieces;
-    const btn = c.equipped ? `<span class="cos-on">${IC.check}${$t('cos_equipped')}</span>`
-      : c.owned ? `<button class="mbtn green" data-act="equipCosmetic" data-id="${c.id}">${$t('cos_equip')}</button>`
-      : `<button class="mbtn ${can ? 'gold shine' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${why(can, c.cost > cm.pieces ? $t('why_need_pieces', c.cost - cm.pieces) : '')}>${PIECE}${c.cost}</button>`;
-    return `<div class="cos-i ${c.equipped ? 'eq' : c.owned ? 'own' : ''}">${cosPreview(c)}<b>${COS_N[c.id] || c.id}</b>
-        ${c.season ? `<span class="mtag cb19-${c.rarity}">${CB19_RARITY[c.rarity]}</span>` : ''}${btn}<button class="cos-try" data-try="${c.id}">${$t('cos_try')}</button></div>`;
-  };
   if (cosmeticTab === 'season') {
-    const now = P.state.now || Date.now(), items = cm.items.filter(c => c.season > 0 && !c.archive && (c.featured || c.revealed === false));
+    const items = cm.items.filter(c => c.season > 0 && !c.archive && (c.featured || c.revealed === false));
     if (items.length) {
       const pickable = items.filter(c => c.revealed !== false), sel = pickable.find(c => c.id === cosSel) || pickable[0];
-      const KIND_IC = { burst: 'M12 2l2.4 6.6L21 9l-5 4.6L17.5 21 12 17l-5.5 4L8 13.6 3 9l6.6-.4z', trail: 'M3 18c5-1 8-4 10-8s5-6 8-6M3 13c3-1 5-3 7-6', sound: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12', backdrop: 'M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6' };
-      const ic = k => svg(KIND_IC[k] || 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6');
-      const lockIc = svg('M6 11h12v9H6zM8 11V8a4 4 0 018 0v3');
-      const btnFor = c => { const can = c.available && !c.owned && c.cost <= cm.pieces;
-        return c.equipped ? `<span class="cos-on">${IC.check}${$t('cos_equipped')}</span>` : c.owned ? `<button class="mbtn green" data-act="equipCosmetic" data-id="${c.id}">${$t('cos_equip')}</button>`
-          : `<button class="mbtn ${can ? 'gold shine' : ''}" data-act="buyCosmetic" data-id="${c.id}" ${why(can, c.cost > cm.pieces ? $t('why_need_pieces', c.cost - cm.pieces) : '')}>${PIECE}${c.cost}</button>`; };
-      const pick = sel ? `<div class="cs-pick">${cosPreview(sel)}<div class="cs-info"><span class="mtag cb19-${sel.rarity}">${CB19_RARITY[sel.rarity]}</span><b>${COS_N[sel.id] || sel.id}</b><span class="cs-kind">${COS_K[sel.kind] || ''}</span><div class="cs-btns">${btnFor(sel)}<button class="cos-try" data-try="${sel.id}">${$t('cos_try')}</button></div></div></div>` : '';
-      const thumbs = `<div class="cs-thumbs">${items.map(c => c.revealed === false
-          ? `<button class="cs-t lock" disabled>${lockIc}<span>${c.revealAt ? $t('cb19_reveal_days', Math.max(1, Math.ceil((c.revealAt - now) / 864e5))) : $t('cb19_locked')}</span></button>`
-          : `<button class="cs-t ${c.rarity || ''} ${sel && c.id === sel.id ? 'sel' : ''}" data-sel="${c.id}">${c.owned ? `<i class="cs-own">${IC.check}</i>` : ''}${ic(c.kind)}<span>${COS_N[c.id] || c.id}</span><span class="cs-p">${c.owned ? $t('cos_owned') : `<span class="pzi">${PIECE}</span>${c.cost}`}</span></button>`).join('')}</div>`;
-      const left = items[0].endsAt ? `<div class="h3">${$t('cb19_season', last)} <span class="note">· ${evLeft(Math.max(0, items[0].endsAt - now))}</span></div>` : '';
-      b.innerHTML = `<div class="cos-hero"><div><div class="cb19-balance"><span class="pzi">${PIECE}</span><b>${cm.pieces}</b></div><span class="note">${$t('cos_hint')}</span></div></div>` + tabs
-        + (items.some(c => c.revealed !== false && !c.available && !c.owned) ? `<div class="g19-card note">${$t('cb19_unlock')}</div>` : '') + left + pick + thumbs;
+      const pick = sel ? `<div class="px-pick ${sel.rarity || 'common'}"><div class="px-pv">${cosPreview(sel)}</div><div class="px-info">${rar(sel)}<b>${COS_N[sel.id] || sel.id}</b><span>${COS_K[sel.kind] || ''}</span>
+        <div class="px-row">${priceBtn(sel, true)}${tryBtn(sel.id)}</div></div></div>` : '';
+      const tiles = `<div class="px-tiles">${items.map(c => c.revealed === false
+          ? `<button class="px-t lock" disabled><span class="px-ti">${svg('M6 11h12v9H6zM8 11V8a4 4 0 018 0v3')}</span><span class="px-tn">${$t('cb19_locked')}</span><span class="px-tp">${c.revealAt ? $t('cb19_reveal_days', Math.max(1, Math.ceil((c.revealAt - now) / 864e5))) : '?'}</span></button>`
+          : `<button class="px-t ${c.rarity || 'common'} ${sel && c.id === sel.id ? 'sel' : ''}" data-sel="${c.id}"><span class="px-tr">${CB19_RARITY[c.rarity] || ''}</span><span class="px-ti">${cosKindIc(c.kind)}</span><span class="px-tn">${COS_N[c.id] || c.id}</span>${c.owned ? `<span class="px-tp own">${IC.check}${$t('cos_owned')}</span>` : `<span class="px-tp">${PIECE}<b>${c.cost}</b></span>`}</button>`).join('')}</div>`;
+      b.innerHTML = hero + tabs + sec($t('cb19_season', last), items[0].endsAt ? evLeft(Math.max(0, items[0].endsAt - now)) : '')
+        + (items.some(c => c.revealed !== false && !c.available && !c.owned) ? `<div class="px-note warn">${$t('cb19_unlock')}</div>` : '') + pick + tiles;
       if (sel) startCosClips(b, [sel]);
-      b.querySelectorAll('[data-cbtab]').forEach(x => x.onclick = () => { cosmeticTab = x.dataset.cbtab; renderSheet(); });
+      wire();
       b.querySelectorAll('[data-sel]').forEach(x => x.onclick = () => { cosSel = x.dataset.sel; sfx.snap(); renderSheet(); });
-      b.querySelectorAll('[data-try]').forEach(x => x.onclick = () => tryOn(cm.items.find(c => c.id === x.dataset.try)));
       return;
     }
   }
-  const where = cosmeticTab === 'season' && deck.length ? `<div class="h3">${$t('cb19_season', last)} <span class="note">· ${evLeft(Math.max(0, deck[0].endsAt - (P.state.now || Date.now())))}</span></div>` : '';
-  const list = cosmeticTab === 'classic' ? COS_KINDS.map(k => {const v=deck.filter(c=>c.kind===k);return v.length?`<div class="h3">${COS_K[k]}</div><div class="cos-g">${v.map(card).join('')}</div>`:''}).join('')
-    : (deck.length ? `<div class="cos-g">${deck.map(card).join('')}</div>` : `<div class="note">${$t('cb19_empty')}</div>`);
-  b.innerHTML = `<div class="cos-hero"><div><div class="cb19-balance"><span class="pzi">${PIECE}</span><b>${cm.pieces}</b></div><span class="note">${$t('cos_hint')}</span></div></div>` + tabs
-    + (cosmeticTab !== 'classic' && deck.some(c=>!c.available) ? `<div class="g19-card note">${$t('cb19_unlock')}</div>` : '') + where + list;
+  const deck = cm.items.filter(c => cosmeticTab === 'classic' ? !c.season : cosmeticTab === 'season' ? c.featured : c.archive);
+  const list = cosmeticTab === 'classic' ? COS_KINDS.map(k => { const v = deck.filter(c => c.kind === k); return v.length ? sec(COS_K[k]) + `<div class="px-grid2">${v.map(card).join('')}</div>` : ''; }).join('')
+    : (deck.length ? (cosmeticTab === 'season' ? sec($t('cb19_season', last), evLeft(Math.max(0, deck[0].endsAt - now))) : '') + `<div class="px-grid2">${deck.map(card).join('')}</div>` : empty($t('cb19_empty')));
+  b.innerHTML = hero + tabs + (cosmeticTab !== 'classic' && deck.some(c => !c.available) ? `<div class="px-note warn">${$t('cb19_unlock')}</div>` : '') + list;
   startCosClips(b, deck);
-  b.querySelectorAll('[data-cbtab]').forEach(x => x.onclick = () => { cosmeticTab=x.dataset.cbtab; renderSheet(); });
-  b.querySelectorAll('[data-try]').forEach(x => x.onclick = () => tryOn(cm.items.find(c => c.id === x.dataset.try)));
+  wire();
 }
 function renderBook(b) {
   $('sheet-t').textContent = $t('app_book');
@@ -6838,6 +6896,7 @@ function anStart(trigger) {
   Object.assign(AN, { sid: Math.random().toString(36).slice(2, 10), fgFrom: performance.now(), fg: 0, act: 0, swipes: 0, manual: 0, phys3: 0, w0: S ? lg(S.wallet) : -1, activeP: 0n, offlineP: 0n, cappedP: 0n, rankPeak: S?.maxAppRank || 0, seq: 0 });
   if (!localStorage.getItem('ft0')) localStorage.setItem('ft0', String(Date.now()));
   ctEvent('game_session_start', { trigger });
+  CT.gate = null; ctGate(false);   // each session's first gate follows its own start (a later snapshot sends it if there is no state yet)
   const warm = () => { if (P) return; if (busy || plate.phase !== 'idle') { setTimeout(warm, 800); return; } loadPanel().catch(() => {}); };
   setTimeout(warm, 1500);
 }
@@ -6919,6 +6978,7 @@ function ctOffer(a) {   // the visible next-action button: a new target is a new
 }
 function ctTap(result) { if (CT.tapped || !CT.offer) return; CT.tapped = true; ctEvent('ct_next_action_tapped', { offer_id: CT.offer, result }); }
 function ctGate(final) {   // the sync gate: after a reset, whenever its blocked set changes, and the last one per visit
+  if (!AN.sid) return;   // before the session starts nothing is sent and the remembered gate stays untouched
   const g = S && S.telemetry && S.telemetry.syncGate, t = S && S.telemetry; if (!g || chal) return;
   const gate = (g.blocked || []).join(',');
   if (!final && gate === CT.gate) return;
@@ -7034,7 +7094,7 @@ if (window.Game) setTimeout(() => {
 document.addEventListener('contextmenu', e => e.preventDefault());
 // test hook for tools/game-page/*.js (browser only; the app has window.Game)
 document.getElementById('chud-x').onclick = () => { if (chal) chal.ends = Date.now(); };
-if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S) S.gauge = gauge; openQuickHelp(k); }, lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, perf: () => { const r = JSON.parse(JSON.stringify(PERF)); Object.assign(PERF, { n: 0, gl: 0, drawMs: 0, glMs: 0, why: {} }); return r; }, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
+if (!window.Game) window.__dbg = { ctTel: g => { if (S && S.telemetry) S.telemetry = Object.assign({}, S.telemetry, { syncGate: Object.assign({}, S.telemetry.syncGate, g) }); ctObserve2('snapshot', S); }, ctEnd: () => anCheckpoint(), ctStart: () => anStart('dbg'), help: (k, gauge) => { if (gauge != null && S) S.gauge = gauge; openQuickHelp(k); }, lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, perf: () => { const r = JSON.parse(JSON.stringify(PERF)); Object.assign(PERF, { n: 0, gl: 0, drawMs: 0, glMs: 0, why: {} }); return r; }, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
     if (EVENTS[k]) { ev = null; busy = false; startEvent(k, a || {}); return; }
     if (k === 'wave') return waveHit(a || 0);
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
@@ -7047,7 +7107,7 @@ if (!window.Game) window.__dbg = { help: (k, gauge) => { if (gauge != null && S)
     if (k === 'hackmode') { feverEnd = performance.now() + (a || 8000); return feverFx(); }
     if (k === 'levelup') { say2($t('level_up', (S && S.level || 1) + 1), 150, 28); celebrate(195, 150, 58, GOLDC); tex('halo', 195, 150, 260, GOLDC, .8, { grow: .4, amax: .6 }); phone('ui.levelup', .4); return; }
     if (k === 'unit') return addWallet(wallet.v + 3.2);
-  }, pop: (k, app, t, i = 3) => { const r = board[i]; if (!r) return; Object.assign(r.d, { app, tier: t, kind: 'App' }); burstRow({ row: { id: r.id }, chips: '5', chipsShort: '5' }, k); }, swipeId: async id => { const r = byId(id); if (!r) return false; r.fly = 1; r.dx = 120; const o = await api('swipe', { id }); if (o.ok) { swipes++; play(o); } else { r.fly = r.dx = 0; if (o.state) applyState(o.state); } return { ok: o.ok, forecastHit: o.forecastHit, judge: o.state && o.state.judge, stageBonusPermille: o.stageBonusPermille, patternCompleted: o.patternCompleted, ss: o.state && o.state.specialStage }; }, swipeHint: async () => { const h = await api('hint'); const r = byId(h.id); if (!r) return false; r.fly = 1; r.dx = 120; const o = await api('swipe', { id: h.id }); if (o.ok) { swipes++; play(o); } return !!o.ok; }, ret: (o, ms) => showReturn(o, ms), rows: () => board.map((r, i) => ({ id: r.id, kind: r.d.kind, app: r.d.app, y: r.y.t })), ROWH, CX0, CW, CH };
+  }, pop: (k, app, t, i = 3) => { const r = board[i]; if (!r) return; Object.assign(r.d, { app, tier: t, kind: 'App' }); burstRow({ row: { id: r.id }, chips: '5', chipsShort: '5' }, k); }, swipeId: async id => { const r = byId(id); if (!r) return false; r.fly = 1; r.dx = 120; const o = await api('swipe', { id }); if (o.ok) { swipes++; play(o); } else { r.fly = r.dx = 0; if (o.state) applyState(o.state); } return { ok: o.ok, forecastHit: o.forecastHit, planBonusPermille: o.planBonusPermille, judge: o.state && o.state.judge, stageBonusPermille: o.stageBonusPermille, patternCompleted: o.patternCompleted, ss: o.state && o.state.specialStage }; }, swipeHint: async () => { const h = await api('hint'); const r = byId(h.id); if (!r) return false; r.fly = 1; r.dx = 120; const o = await api('swipe', { id: h.id }); if (o.ok) { swipes++; play(o); } return !!o.ok; }, ret: (o, ms) => showReturn(o, ms), rows: () => board.map((r, i) => ({ id: r.id, kind: r.d.kind, app: r.d.app, y: r.y.t })), ROWH, CX0, CW, CH };
 
 // Startup and cosmetic previews mount the same lock screen. The loader is independent of the title.
 const BOOTQ = new URLSearchParams(location.search);
@@ -8000,6 +8060,7 @@ let spamPileWas = false, spamPileAt = -1e9;
 let foldPeekT = 0, laneFold = false, laneJudgeWas = null, lnFvQ = -1, lnFvK = '', plateLive = false;
 let laneOn = false, laneKey = '', laneGoal = null, laneHeatWas = false, laneFc = null;
 const LANE_BOLT = '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+const LANE_LINK = '<em class="lk"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></em>';
 const LANE_BUG = '<svg viewBox="0 0 24 24"><path d="M20 8h-2.81a6 6 0 0 0-1.82-1.96L17 4.41 15.59 3l-2.17 2.17a6 6 0 0 0-2.83 0L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></svg>';
 // dare and streak chips live in the lane's right end while it is shown (the old chip strip under the tiles is gone)
 function laneSide() { if (laneOn) rowTwo(); }
@@ -8055,11 +8116,13 @@ function renderLane(st) {
   if (on !== laneOn) { laneOn = on; el.hidden = !on; document.body.classList.toggle('lane-on', on); if (on) { laneGeo(); CHIPX = 195; MULTX = 300; } else { ROW0 = ROW0B; CHIPX = 118; MULTX = 272; BOXY = 129; } layout(); placeLane(); updateStageHud(); walletPaint(); hudPLayout(); }
   if (!on) { laneGoal = null; if (laneFold) { laneFold = false; document.body.classList.remove('stage-fold', 'fold-peek'); } return; }
   { const sg0 = st.specialStage, f = !!(sg0 && sg0.activeMs > 0); if (f) twistEnd = performance.now() + sg0.activeMs; if (f !== laneFold) { laneFold = f; document.body.classList.toggle('stage-fold', f); if (!f) document.body.classList.remove('fold-peek'); else twistStart(sg0.kind); } }   // C: the twist stage folds the header and the dock
-  laneJudge(st);
+  laneJudge(st); laneSetPlay(st);
+  if (st.forecastPlan && !chal && !(st.specialStage && st.specialStage.activeMs > 0)) learn('plan', $t('lane_plan_tip'));
   const fc = st.nextRefill, g = st.boardGoal, heat = st.spamHeatPermille > 0, sg = st.specialStage || null;   // specialStage: proposed 12-20 contract, read only if present
   const live = !!(sg && sg.activeMs > 0), at = sg && !live && sg.startsInSwipes > 0 ? sg.startsInSwipes : 0;
   const pn = !live && st.patternNote && Array.isArray(st.patternNote.apps) && st.patternNote.apps.length ? st.patternNote : null;
-  const key = [fc ? fc.join(',') : '-', g.id, g.progress, g.target, g.kind, heat, at, live ? sg.kind + (sg.bonusLeft ?? '') : '', pn ? pn.id + '.' + pn.startsAtSlot + '.' + pn.apps.length : '', document.documentElement.lang].join('|');
+  const fp = !live && !chal && st.forecastPlan && (st.forecastPlan.phase === 'possible' || st.forecastPlan.phase === 'ready') ? st.forecastPlan : null;   // 12-20 two-move plan: possible marks slot 2, ready marks slot 1 (the rows light on the board)
+  const key = [fc ? fc.join(',') : '-', g.id, g.progress, g.target, g.kind, heat, at, live ? sg.kind + (sg.bonusLeft ?? '') : '', pn ? pn.id + '.' + pn.startsAtSlot + '.' + pn.apps.length : '', fp ? fp.phase + fp.app : '', document.documentElement.lang].join('|');
   if (key !== laneKey) {
     const was = laneFc; laneKey = key; laneFc = Array.isArray(fc) ? fc.slice() : null;
     const has = Array.isArray(fc) && fc.length > 0, q = el.querySelector('.lq'), max = heat ? 3 : 5;
@@ -8073,7 +8136,8 @@ function renderLane(st) {
       fc.slice(0, max).forEach((id, i) => {
         if (at && i === at && n < max) { flush(); h += mk; tw = true; n++; }
         if (n >= max) return;
-        const it = i === 0 ? `<i class="now"><span class="ic">${ico(id, 0)}</span></i><b class="x">×${st.refillMatchCount || 10}</b>` : `<i class="q${tw ? ' tw' : ''}" style="--o:${(1 - i * .12).toFixed(2)}"><span class="ic">${ico(id, 0)}</span></i>`;
+        const lk = fp && (fp.phase === 'ready' ? i === 0 : i === 1) ? LANE_LINK : '';
+        const it = i === 0 ? `<i class="now${lk ? ' pr' : ''}"><span class="ic">${ico(id, 0)}</span>${lk}</i><b class="x">×${st.refillMatchCount || 10}</b>` : `<i class="q${tw ? ' tw' : ''}${lk ? ' pl' : ''}" style="--o:${(1 - i * .12).toFixed(2)}"><span class="ic">${ico(id, 0)}</span>${lk}</i>`;
         if (i >= p0 && i <= p1) { grp += it; if (i === p1) flush(); } else h += it;
         n++;
       });
@@ -8125,7 +8189,8 @@ const el0 = () => $('lane');
 function laneResult(o) {
   if (!laneOn || !o) return;
   if (o.forecastHit === true && !reduce) { tex('pulse-ring', HITB[0], HITB[1], 80, [52, 199, 89], .9, { grow: .7 }); tex('crackle', HITB[0], HITB[1], 60, [180, 255, 190], .6, { grow: .5 }); }
-  if (o.forecastHit === true) { const b = S?.forecastBonusPermille > 0 ? Math.round(S.forecastBonusPermille / 10) : 0; pops.push({ x: HITB[0], y: HITB[1] - 22, text: b ? $t('lane_hit_bonus', b) : $t('lane_hit'), t: 0, life: 1, rot: .04, size: 15, col0: ['#F0FFE8', '#1FA84A'] }); }
+  if (o.planBonusPermille > 0) { pops.push({ x: 195, y: HITB[1] + 40, text: $t('lane_plan_done', Math.round(o.planBonusPermille / 10)), t: 0, life: 1.5, rot: -.04, size: 24, col0: ['#FFF4E0', '#FF7A00'] }); if (!reduce) { tex('pulse-ring', HITB[0], HITB[1], 110, [255, 122, 0], .95, { grow: .9 }); tex('crackle', HITB[0], HITB[1], 80, [255, 200, 120], .7, { grow: .6 }); } sfx.badge(); buzz([12, 30, 18]); }
+  else if (o.forecastHit === true) { const b = S?.forecastBonusPermille > 0 ? Math.round(S.forecastBonusPermille / 10) : 0; pops.push({ x: HITB[0], y: HITB[1] - 22, text: b ? $t('lane_hit_bonus', b) : $t('lane_hit'), t: 0, life: 1, rot: .04, size: 15, col0: ['#F0FFE8', '#1FA84A'] }); }
   if (o.patternCompleted) { pops.push({ x: 195, y: HITB[1] + 46, text: $t('lane_note_done', Math.round((laneNoteWas?.reward?.bonusPermille ?? 150) / 10)), t: 0, life: 1.4, rot: -.03, size: 21, col0: ['#E6FBFF', '#1FA2FF'] }); sfx.badge(); buzz([10, 25, 14]); }
   if (o.stageBonusPermille > 0) { pops.push({ x: 195, y: LANE_TOP - 34, text: '+' + Math.round(o.stageBonusPermille / 10) + '%', t: 0, life: 1.1, rot: .03, size: 22, col0: ['#FFF3FF', '#B05CFF'] }); const tw = el0().querySelector('.ln-tw'); tw.classList.remove('bump'); void tw.offsetWidth; if (!reduce) tw.classList.add('bump'); }
 }
@@ -8172,6 +8237,14 @@ function laneCt() {
   if (!reduce) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 }
 // fever lives in the lane (B): a thin gauge under the queue; full = the whole lane glows and a tap starts it
+function laneSetPlay(st) {
+  const el = $('lane'), sp = (st.growthEdition === 1 || GROW()) && !chal ? st.setPlay : null, ig = sp && sp.feverExtraMs > 0 ? $t('set_ig_sec', Math.round(sp.feverExtraMs / 1000)) : '';
+  const rl = sp && sp.forecastSteps > 0 ? '+' + sp.forecastSteps : '', cs = sp && sp.cascadeReady && sp.followPermille > 0 ? $t('set_cas_next', Math.round(sp.followPermille / 10)) : '';
+  const k = [ig, rl, cs].join('|'); if (k === el.dataset.sp) return; el.dataset.sp = k;
+  const fb = el.querySelector('.ln-fvb'); let a = fb.querySelector('.ig'); if (ig && !a) { a = document.createElement('b'); a.className = 'ig'; fb.appendChild(a); } if (a) { a.textContent = ig; a.hidden = !ig; }
+  let c = el.querySelector('.ln-cas'); if (cs && !c) { c = document.createElement('b'); c.className = 'ln-cas'; el.appendChild(c); } if (c) { c.textContent = cs; c.hidden = !cs; }
+  el.querySelector('.ln-goal').dataset.relay = rl;
+}
 function laneFever() {
   if (!laneOn || !S || !S.fever) return;
   const fv = S.fever, left = feverLeft(), live = left > 0, ready = fv.ready && !live, el = $('lane');
@@ -8261,6 +8334,7 @@ async function startFever() {
   const o = await api('fever');
   if (!o.ok) { feverSay(); return; }
   applyState(o.state); reconcile(o.state);
+  if (o.ignitionExtraMs > 0 && laneOn) setTimeout(() => pops.push({ x: FVB[0], y: FVB[1] + 34, text: setName('ignition') + ' ' + $t('set_ig_sec', Math.round(o.ignitionExtraMs / 1000)), t: 0, life: 1.4, rot: -.03, size: 17, col0: ['#FFF1E6', '#FF5A1F'] }), 500);
   const m = ((o.state.fever?.multPermille || fv.multPermille) / 1000).toLocaleString(I18N.lang);
   sfx.unit(); phone('ui.levelup', .4); buzz([30, 40, 60, 40, 90]);
   fvHitAt = performance.now() / 1000; if (!reduce) { stop = .06; shake = Math.max(shake, 4); chroma = .015; }
@@ -8907,6 +8981,27 @@ function appCueRows() {
   return c.matchIds;
 }
 window.__appCue = () => AC.cue && { ...AC.cue };
+function drawSetTags() {
+  const sp = S && (S.growthEdition === 1 || GROW()) && !chal && S.setPlay; if (!sp || !(sp.guardRecovery > 0)) return;
+  const t = sp.guardWait > 0 ? $t('set_fw_wait', sp.guardWait) : $t('set_fw_ready'), ready = !(sp.guardWait > 0);
+  ctx.save(); ctx.font = `800 10.5px ${FB}`; const tw = ctx.measureText(t).width + 14;
+  for (const r of board) { if (!r || r.fly || r.d?.kind !== 'Spam') continue;
+    const x = CX0 + CW - 12 - tw, y = r.y.x + CH - 24;
+    ctx.fillStyle = ready ? '#1FA84A' : 'rgba(31,168,74,.18)'; rr(x, y, tw, 17, 8.5); ctx.fill();
+    ctx.fillStyle = ready ? '#FFFFFF' : '#1E7A3C'; ctx.textAlign = 'center'; ctx.fillText(t, x + tw / 2, y + 12.3); }
+  ctx.restore();
+}
+function drawPlanRows(t) {
+  const fp = S && S.forecastPlan; if (!fp || fp.phase !== 'ready' || chal || !Array.isArray(fp.matchIds) || boardBusy) return;
+  const rs = fp.matchIds.map(byId); if (rs.length !== 2 || rs.some(r => !r || r.fly)) return;
+  const a = reduce ? .9 : .7 + .3 * Math.sin(t * 5.2);
+  ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,122,0,${a})`; ctx.setLineDash([9, 6]); ctx.lineDashOffset = reduce ? 0 : -t * 22;
+  for (const r of rs) { rr(CX0 - 3, r.y.x - 3, CW + 6, CH + 6, 20); ctx.stroke(); }
+  const y0 = rs[0].y.x + CH / 2, y1 = rs[1].y.x + CH / 2, x = CX0 + 1;
+  ctx.setLineDash([]); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+  ctx.fillStyle = '#FF7A00'; for (const y of [y0, y1]) { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
 function drawCueRows(ids, t) {
   const pulse = reduce ? .9 : .75 + .25 * Math.sin(t * 4);
   ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = `rgba(255,214,107,${pulse})`; ctx.shadowColor = 'rgba(255,190,60,.7)'; ctx.shadowBlur = reduce ? 0 : 12;
