@@ -228,6 +228,14 @@ internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? 
             if (kind=="note") start.copy(swipes=108,feverGaugeBp=0)
             else start.copy(feverGaugeBp=0,rhythm=Rhythm(untilStage=2,stageNo=if (kind=="rush") 1 else 0))
         }
+        "planRelay" -> {
+            val deck = listOf("alarm","weather","memo") + StarEvolution.relay.members
+            val rows = listOf("game_match","memo","weather","game_match","weather","memo","weather","alarm","game_dash","edit")
+            engine.newGame(now,5,Backup(bestLevel=124,resets=6)).copy(level=124,runEarned=engine.rules.levelP(124),
+                swipes=17,active=deck,appLevels=deck.associateWith { 80 },nextId=40,
+                rows=rows.mapIndexed { i,id -> Row(i+1L,RowKind.App,id,count=1,threshold=engine.rules.threshold) })
+                .withAccount { it.copy(premium=StarEvolution.relay.members.associateWith { 5 }) }
+        }
         "plan" -> engine.newGame(now,5).copy(swipes=8,rows=
             listOf("alarm","memo","weather","alarm","weather","memo","weather","alarm","memo")
                 .mapIndexed { i,id -> Row(i+1L,RowKind.App,id,count=1,threshold=engine.rules.threshold) })
