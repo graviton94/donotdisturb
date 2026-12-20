@@ -1,5 +1,55 @@
 # 화면 계약
 
+## 12/20 리듬 리뉴얼 · lead-queue 25~30
+
+기준 ccr-miru-live-pilot f7d1fd36(5d30b3ee 포함) 이후. 기본 play 및 성장판 공통. 아래 항목은 일일 도전과 순위 계산에 사용하지 않는다. 12/18 설명에서 **판 크기·예고 길이·Board 효과**를 아래로 대체한다.
+
+### 1. 판과 미래시 (25·26·30)
+
+기본 9줄, 앱 6개 이상이면 10줄. 저장 공간 부족은 기존처럼 한 줄 감소. 10줄 초과 저장은 아래 10줄을 남기고 추가 지급 없이 연다. 덱을 줄일 때는 기존 판이 자연스럽게 줄도록 보충만 줄인다. 보조와 백업의 Board는 각각 첫 폭발 예고 적중 수입 +5%, 합산 +10%로 바뀐다. 이름과 조건은 [한·영 설명](../content/star-labels.v1.json)의 byId 안 assist.Board, backup.Board를 우선한다. panel의 assists·backupShop 해당 항목에 forecastBonusPermille=50, snapshot에는 소유한 합계다. 이전의 ‘줄 +1’ 설명을 표시하지 않는다.
+
+```json
+{"nextRefill":["alarm","memo","alarm","memo","alarm"],"refillMatchCount":10,"forecastBonusPermille":50,"combo":3,"patternNote":{"id":1,"apps":["memo","alarm"],"startsAtSlot":1,"progress":0,"reward":{"bonusPermille":150}}}
+```
+
+예고는 현재부터 앞으로 다섯 번 밀기의 첫 물리 폭발 보충 앱이다. 패턴 카드 예약 시 nextRefill·patternNote를 함께 생략한다. 과열 때 화면에서 일부만 보여도 배열을 자르지 않는다. 미래시 칸 해금은 보류한다.
+
+### 2. 밀기 판정과 노트 (27·28)
+
+```json
+{"judge":{"grade":"perfect","combo":4,"comboBonusPermille":15},"state":{"combo":4,"judge":{"grade":"perfect","combo":4,"comboBonusPermille":15}},"patternCompleted":true}
+```
+
+예고가 있던 본편 밀기에는 최상위 forecastHit(boolean)가 적중 여부다. 보충 개수로 추측하지 않는다. 성공한 본편 밀기 응답의 최상위와 그 응답 state에 같은 judge를 준다. 화면은 state만 한 번 읽는다. 평소 snapshot에는 combo만 있고 grade를 재생하지 않는다. 거절·교환·도전에는 judge가 없다. 같은 상태·시각·난수로 각 줄의 직접 지급 예상액을 비교한다. 판 보너스와 스팸 직접 지급, 한도는 반영하고 성장 보정·준비금·콤보 자체는 뺀다. 90% 이상 perfect, 60% 이상 great, 나머지와 0점은 good. 앞의 두 등급은 연속 수를 올린다. good과 교환은 끊는다. 두 번째부터 +5‰씩 최대 +30‰. 박자·속도 판정은 없다.
+
+노트는 회차 13·14번째 밀기부터 16수 간격으로 두 번 연속 예고를 맞히는 목표다. startsAtSlot은 0부터 세고 0은 지금이다. apps는 남은 앱만 담는다. 첫 성공 뒤 progress=1, apps는 한 개다. 빗나가거나 예약 패턴이 가리면 두 번째 보상이 없다. 완성한 응답만 patternCompleted=true. 그 밀기에 +150‰. 추가 청구 없음.
+
+### 3. 변칙 판 (29)
+
+```json
+{"specialStage":{"kind":"forecast_hunt","startsInSwipes":2,"activeMs":0,"bonusLeft":5}}
+```
+
+일반 밀기 48번마다 두 종류를 번갈아 연다. 시작 4수 전부터 1수 전까지 예고, 시작하면 startsInSwipes=0, activeMs는 남은 밀리초(최대 30000). 평소에는 객체를 생략한다. 기기 벽시계 기준으로 재실행·백그라운드 시간도 흐른다. 이 30초에는 배터리와 무료 밀기권을 쓰지 않는다. 변칙 중 밀기는 다음 변칙 예고를 당기지 않는다. 성공한 수에만 응답 stageBonusPermille=250, 최대 다섯 번이다. 이후에도 종료 전까지 무료다. forecast_hunt는 첫 폭발이 예고 앱일 때, spam_rush는 스팸을 직접 지울 때 성공한다. 러시에서는 스팸 바로 위아래의 서로 다른 앱도 윗앱으로 합친다. 스팸 자체 지급에는 러시 가산만 적용하고 정수로 내린다. 연쇄가 없거나 상한에 걸린 경우 실제 추가액이 0일 수 있다. 노트·판 보조·변칙은 더해서 한 번, 콤보는 이후에 적용하고 기존 지급 상한에서 자른다. 별도 지갑 지급이 아니다.
+
+개발 서버 --growth-v1에서 /api/growthFixture?kind=hunt 또는 rush 후 두 번 밀면 해당 판이 시작한다. note는 id 4를 밀어 첫 음을 맞춘다. 현재 화면의 laneJudge는 st.judge, 변칙 접힘은 st.specialStage.activeMs를 읽는다. 새 장면 없이 노트 연결선, 판정 한 번, 남은 보너스 횟수만 표시하면 된다.
+
+## 세트별 플레이 · 성장판 전용
+
+기준 e55a14e5 이후 추가분. 아래는 서로 다른 상황의 응답 발췌다. setPlay가 없으면 기존 표시를 유지한다. 성장판 --growth-v1에서만 읽는다. 금액은 십진 문자열이며 실제 획득은 기존 지급 결과만 사용한다.
+
+```json
+{
+  "setPlay":{"guardWait":0,"guardRecovery":3,"feverExtraMs":0,"forecastSteps":0,"followPermille":0,"cascadeReady":false}
+}
+```
+
+- snapshot 및 state. guardRecovery가 양수이고 guardWait가 0이면 방어 준비 완료. guardWait는 남은 배터리 소모 밀기 수(스팸 제외)이며 덱에서 빼도 남는다. forecastSteps는 예고 적중 시 목표 추가 진도 상한. followPermille은 세 번째 물리 폭발에 더할 천분율이며 cascadeReady는 직전 밀기 성공으로 후속 기회가 있는지 표시한다. feverExtraMs는 다음 시작에 포함되는 시간이다.
+- fever 성공 시 최상위 예시 `{"ok":true,"ignitionExtraMs":3000}`. 이미 durationMs에 포함된다. 덱을 바꿔도 진행 중인 피버는 연장하지 않는다.
+- swipe.effectSources 항목 예시 `{"kind":"set","id":"firewall","refundedCells":1}`, `{"kind":"set","id":"relay","extraGoalSteps":2}`, `{"kind":"set","id":"cascade","followBeforeScaleP":"30","followBeforeScalePShort":"30","addedBeforeScaleP":"105"}`. 발동한 항목에만 추가된다. follow는 added의 일부다. 연쇄 보상에 합산하거나 두 번 표시하지 않는다. 목표는 한 번에 기본 1 + extraGoalSteps만큼 오른다. 다음 목표로 이월하지 않는다.
+- 개발 서버에서 /api/growthFixture?kind=guardPlay 또는 relayPlay 후 id 4를 민다. cascadePlay는 같은 동작 후 준비 상태를 확인한다. ignitionPlay는 바로 fever를 호출한다. 그림이나 버튼을 새로 만들 필요 없이 처음에는 덱 설명과 기존 표시로 안내한다.
+- [설명 원본](../content/star-play.v1.json) extraSec=feverExtraMs/1000, followPct=followPermille/10. [판정과 근거](set-play.md) §1~3.
+
 ## 12/18 판 선택·성장 안내·미루 (lead-queue 1~24)
 
 ### 1. 판 위 표시와 지급
@@ -19,7 +69,7 @@
 - nextRefill은 **이번 밀기와 다음 밀기**의 첫 물리 폭발에 대응하는 보충 앱이다. 같은 밀기에서 떨어질 두 줄로 그리면 안 된다. 덱 순환이며 밀기를 마칠 때마다 이동한다. 실제 폭발이 없으면 예고 줄도 떨어지지 않는다. 새 패턴 카드와 중단 규칙이 우선한다. 예약된 패턴이 있으면 필드를 생략한다.
 - 첫 폭발이 예고 앱이면 같은 앱을 연속 보충한다. 첫 줄은 ×10이고 마지막 줄은 ×1이다. 메모가 Lv10 이상이면 한 쌍을 더 예약한다. 남은 빈자리와 중단 조건에 따라 실제 붙는 쌍은 다를 수 있다. 실제 행과 보상은 beats와 state를 사용한다. 겹샌드위치는 다음 7개 패턴을 ABABABA로 예약한다.
 - spamHeatPermille은 이번 밀기 직전 스팸 3줄 이상이면 100, 그 외 0이다. 스팸을 직접 지우면 감액하지 않는다. 스팸 자체 지급과 연쇄 수입은 계속 분리한다.
-- boardGoal은 burst(물리 폭발이 난 밀기 22회), chain3(물리 폭발 3회 이상인 밀기 14회)를 번갈아 준다. 배터리를 쓴 밀기나 첫 안내 무료 밀기가 해당한다. 한 번에 최대 1회, 교환·피버·추가 무료 밀기 제외. 완료하면 배터리 1칸을 자동 지급한다. 가득 차면 예비분이다. 같은 회차에서 id가 증가한 응답만 축하하고 다시 청구하지 않는다.
+- boardGoal은 burst(물리 폭발이 난 밀기 22회), chain3(물리 폭발 3회 이상인 밀기 14회)를 번갈아 준다. 배터리를 쓴 밀기나 첫 안내 무료 밀기가 해당한다. 기본은 한 번에 최대 1회(성장판 relay 추가 진도는 위 참조), 교환·피버·추가 무료 밀기 제외. 완료하면 배터리 1칸을 자동 지급한다. 가득 차면 예비분이다. 같은 회차에서 id가 증가한 응답만 축하하고 다시 청구하지 않는다.
 - claimMiruDare(now)는 별도 인자 없이 화면에서 성공 확정 직후 한 번. 성공 응답 예는 `{"ok":true,"cells":1,"state":{}}`. Lv3 이상, 마지막 조작 60초 이내, 지난 지급보다 새 밀기, 8분 간격, UTC 하루 3회. 1회 하트 3과 배터리 1칸. 거절 시 cells=0. 본편 밖에서는 지급하지 않는다. 도전 종류·성공 판단은 화면에 있어 서버 검증을 보장하지 않는다.
 - recordMiruBond(event,now)는 hello·pat·praise(UTC 하루 각 1·3·5회, 하트 1) 또는 dareFailed(연승 초기화)로 호출한다. 첫 기억은 Unix ms. 첫 폭발·피버·초기화·동기화는 코어가 남긴다. 저장 JSON의 account.miruBond가 정본이다. 동기화된 세이브에서 복원하고 화면의 기존 기기 하트에 더하지 않는다. 기존 기기 단독 기록은 자동 이관되지 않는다. **Android 호스트에 두 호출을 연결하고 변경 시 저장 필요.** 개발 서버에서는 /api/claimMiruDare, /api/recordMiruBond?event=pat 사용.
 

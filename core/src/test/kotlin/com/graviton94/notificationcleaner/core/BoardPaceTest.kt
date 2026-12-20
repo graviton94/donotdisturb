@@ -59,7 +59,7 @@ class BoardPaceTest {
         assertEquals(1,o.state.powerBankReserve)
         val w = WebSession.growthV1(s,t)
         val snap = obj(w.snapshot(t))
-        assertEquals(2,snap.getValue("nextRefill").jsonArray.size)
+        assertEquals(5,snap.getValue("nextRefill").jsonArray.size)
         assertEquals(21,snap.getValue("boardGoal").jsonObject.getValue("progress").jsonPrimitive.int)
         assertEquals(1,engine.assistMax(s.copy(level=50),Assist.Board))
         assertEquals(1,engine.backupMax(s,BackupItem.Board))

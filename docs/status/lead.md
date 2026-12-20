@@ -1,5 +1,35 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 12/20 · 70742678 · 30시드 실제 120수 단순/힌트 68.16→69.16%, 3연쇄+ 54.78→54.39%, 총 P +1.40%. 시드별 최고 콤보 중앙 23, 노트 79/210. 러시 선택 가능 18→30시드, 힌트로 실제 선택 18시드. 코어 404/404 통과. 화면 요청은 아래 참조.
+
+## 12/20 리듬 리뉴얼 회신 · ccr-balance-port
+
+화면 5d30b3ee → f7d1fd36 → c9f5d2c2까지 반영. 세트 43716509, 리듬 739b6b45, 화면 병합 4ae433b2, 러시 보완 70742678. 이전 1~24는 e55a14e5와 화면 기록 12/18 참조. [상세 계약 12/20 §1~3](../balance/api-changes.md) · [판단 기준·실험 §1~4](../balance/rhythm-12-20.md).
+
+|요청|확정한 값과 화면 연결|
+|---|---|
+|25|기본 9줄, 앱 6개면 10줄. 기존 Assist.Board·BackupItem.Board는 각각 예고 적중 수입 +5%. [byId](../content/star-labels.v1.json) assist.Board·backup.Board를 우선하고 이전 ‘+1줄’ 문구를 교체한다. 판의 forecastBonusPermille은 0·50·100, 상점의 두 줄은 각 50.|
+|26|nextRefill[0..4]는 밀기별 첫 폭발 보충 앱. 예약 패턴은 생략. 예고가 나온 본편 밀기 응답 forecastHit(true/false)로 적중을 읽고 count로 판정하지 않는다.|
+|27|밀기 judge와 state.judge는 같은 값. 지금처럼 state.judge만 한 번 읽는다. 직접 P가 최선 대비 90%부터 perfect, 60%부터 great. good은 콤보 종료. comboBonusPermille은 0~30. 일반 스냅샷은 combo만 유지하므로 상태 새로고침 때 기존 콤보 숫자만 유지하고 판정은 재생하지 않는다.|
+|28|patternNote{id,apps,startsAtSlot,progress,reward:{bonusPermille:150}}. 현재 칸 0, 남은 앱만 연결한다. 2연속 첫 폭발 적중 시 둘째 수에 적용하고 patternCompleted=true. 고정 주기 밖·빗나간 뒤·패턴 카드 중 생략.|
+|29|specialStage{startsInSwipes,activeMs,kind,bonusLeft}. 48수마다 교대로 발동, 예고 4~1수, 활성 30000ms부터 0까지. 그 외 생략. 활성 중 배터리와 무료권 유지, 최대 5회 stageBonusPermille=250. 사용한 수의 배율은 이미 지급에 포함. 30초 만료 시 최신 snapshot으로 접힘을 풀고, 도전에서는 전부 숨긴다.|
+|30|예고 5칸 고정. 단계별 해금 보류.|
+
+### 화면 세션 요청 · 12/20
+
+- 이 브랜치를 화면 작업 브랜치에 병합한 뒤 연결한다. 코드·수치·상품을 바꾸지 않는다. 본편은 --growth-v1 없이도 동작한다. 아래 고정 상태만 개발 서버 --growth-v1에서 /api/growthFixture?kind=hunt, rush(각각 두 번 밀기), note(4번 밀기)로 확인한다.
+- 스팸 러시는 스팸을 직접 밀면 위아래 서로 다른 앱도 해당 접점에서 윗앱으로 합쳐진다. 기존 merged/burst로 그린다. 이후 접촉은 평소 규칙이다. 기존 지도 효과로 표시하지 않는다.
+- 단말 시각이나 남은 초에 따라 등급이 변하지 않는지, 판정이 중복으로 뜨지 않는지, 과열로 일부만 보이는 띠에서 노트가 잘리지 않는지, 빈 배터리로도 변칙 중 밀리는지 확인해 달라. 앱·한영 화면·실기기 검증과 CI는 이번 코어 작업에서 실행하지 않았다.
+- 세트는 성장판 전용이다. [세트별 플레이 §1~3](../balance/set-play.md)에서 방어는 1단계 추가 밀기 중앙 +7회, 점화는 피버 밀기 +2/+4회. 리듬 도입 전 280개 저장 기준이다. 방어 재사용 수와 연속 폭발 준비는 setPlay가 있을 때만 표시한다.
+
+|i18n 키 후보|한국어|English|
+|---|---|---|
+|lane_hunt|예고 사냥|Forecast Hunt|
+|lane_hunt_tip|첫 폭발을 예고 앱으로 맞히면 수입 +25%|Burst the forecast app first for +25%.|
+|lane_rush|스팸 러시|Spam Rush|
+|lane_rush_tip|스팸을 밀면 수입 +25%, 다른 앱도 합쳐져요|Clear spam for +25% and join unlike apps.|
+|lane_note|두 칸 연속 적중 시 둘째 수 +15%|Match both forecasts for +15% on the second move.|
+
 - 12/18 · 03ae5fc5 (기준 74bb27e, 두 화면 브랜치) · 요청 1~24 코어·서버·자료 반영, 코어 393/393·서버 21/21 통과 · 30시드 단순 선택/힌트 80.63→68.19%, 총 P −0.23% · 화면 세션 요청은 아래 1~4.
 
 ### 12/18 화면 세션 요청

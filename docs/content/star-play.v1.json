@@ -1,0 +1,18 @@
+{
+  "firewall": {
+    "ko": "배터리로 스팸을 밀어 폭발시키면 한 칸 돌려받아요. 다른 충전 효과와 겹치지 않아요. 스팸 외의 줄에 배터리를 {guardRecovery}번 쓰면 다시 쓸 수 있어요.",
+    "en": "Spend a cell clearing spam to trigger a burst and get the cell back. Does not stack with energy gained in the move. Spend cells on {guardRecovery} non-spam rows to recharge."
+  },
+  "ignition": {
+    "ko": "피버를 켤 때 지속 시간이 {extraSec}초 늘어요.",
+    "en": "Start Fever with {extraSec} extra seconds."
+  },
+  "relay": {
+    "ko": "배터리를 써서 첫 폭발 예고를 맞히고 두 번 이상 터뜨리면, 이번 판 목표를 달성한 밀기의 진도가 최대 {forecastSteps}칸 더 올라요.",
+    "en": "Spend a cell, match the forecast on the first burst and burst at least twice. If the move counts toward the goal, gain up to {forecastSteps} extra steps."
+  },
+  "cascade": {
+    "ko": "두 번 연속 밀 때마다 각각 세 번 이상 터뜨리면, 뒤쪽 밀기의 세 번째 폭발 가치가 {followPct}% 더 올라요.",
+    "en": "Burst at least three times on consecutive swipes. The third burst of each follow-up swipe gains an extra {followPct}%."
+  }
+}

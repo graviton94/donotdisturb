@@ -223,6 +223,29 @@ internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? 
                 StarExchangeVoucher("star-1",Catalog.app("alarm").tier,1)))) }
         "syncRelease" -> engine.factoryReset(syncOfferFixture(engine,now),now)
             ?.withAccount { it.copy(premium=mapOf("alarm" to 1)) }
+        "hunt", "rush", "note" -> {
+            val start = checkNotNull(growthFixture(engine,"relayPlay",now))
+            if (kind=="note") start.copy(swipes=108,feverGaugeBp=0)
+            else start.copy(feverGaugeBp=0,rhythm=Rhythm(untilStage=2,stageNo=if (kind=="rush") 1 else 0))
+        }
+        "guardPlay", "relayPlay", "cascadePlay", "ignitionPlay" -> {
+            val set = when(kind) {
+                "guardPlay" -> StarEvolution.phoneGuard
+                "relayPlay" -> StarEvolution.relay
+                "cascadePlay" -> StarEvolution.chain
+                else -> StarEvolution.fever
+            }
+            val deck = set.members
+            val side = deck.reversed()
+            val rows = (side + listOf("") + deck).mapIndexed { i, id ->
+                if (id.isEmpty()) Row(4,RowKind.Spam,copyAt=300)
+                else Row(i+1L,RowKind.App,id,count=1,threshold=engine.rules.threshold)
+            }
+            engine.newGame(now,5,Backup(bestLevel=124,resets=6,cloud=Cloud(syncs=2))).copy(
+                level=124,runEarned=engine.rules.levelP(124),active=deck,appLevels=deck.associateWith { 80 },
+                rows=rows,swipes=120,nextId=40,energy=10,feverGaugeBp=10000
+            ).withAccount { it.copy(premium=deck.associateWith { 5 }) }
+        }
         "setFire" -> {
             val base = checkNotNull(growthFixture(engine,"set",now))
             val deck = checkNotNull(StarDeck(engine,base).pairs(listOf(StarEvolution.phoneGuard),true))

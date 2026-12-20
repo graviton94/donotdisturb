@@ -47,7 +47,9 @@ internal fun playWindow(e: Engine, sample: RunPoint, mode: String, trace: Mutabl
         t = controls.next(t,3000,wait) ?: break
         val beforeFever = s.feverUntil
         s = e.startFever(e.tick(s,t),t)
-        val row = s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?: e.bestTarget(s,t) ?: break
+        val guard = if (mode=="Guard" && s.guardWait==0 && !e.feverActive(s,t))
+            e.mergeTargets(s).firstOrNull { it.kind==RowKind.Spam }?.id else null
+        val row = s.rows.firstOrNull { it.kind == RowKind.Call }?.id ?: guard ?: e.bestTarget(s,t) ?: break
         val ordinary = e.swipe(s,row,t,visuals=settled!=null) ?: break
         val bought = if (charge == null && action != null) offers.trySwipe(s,row,t,action) else null
         if (bought != null) {

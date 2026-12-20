@@ -52,9 +52,13 @@
       "ko": "앱 슬롯 +1",
       "en": "App slot +1"
     },
+    "assist.Board": {
+      "ko": "예고 적중 수입 +5%",
+      "en": "Forecast hit +5%"
+    },
     "backup.Board": {
-      "ko": "넓은 알림창 +1",
-      "en": "Wider shade +1"
+      "ko": "예고 적중 수입 +5%",
+      "en": "Forecast hit +5%"
     },
     "backup.Wild": {
       "ko": "와일드 알림 +1%p",

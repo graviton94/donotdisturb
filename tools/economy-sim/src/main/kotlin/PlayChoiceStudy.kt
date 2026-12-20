@@ -18,6 +18,7 @@ fun playChoiceStudy(out: File, seeds: Int, swipes: Int, savePath: String?) {
     val mode = System.getenv("PLAY_CHOICE_MODE")
     val rules = RuleSet.growthV1()
     val engine = if (mode != null) Engine(when(mode) {
+        "prior" -> RuleSet.play().copy(rhythm=false,maxRows=12)
         "standard" -> RuleSet.play()
         "legacy" -> rules.copy(baseRows=7, choiceBoard=false)
         "rows" -> rules.copy(choiceBoard=false)
@@ -35,6 +36,8 @@ fun playChoiceStudy(out: File, seeds: Int, swipes: Int, savePath: String?) {
         }
         return best?.id ?: r.firstOrNull { it.kind == RowKind.Event }?.id ?: r.firstOrNull { it.kind == RowKind.Spam }?.id ?: r.lastOrNull()?.id
     }
+    val full = System.getenv("PLAY_CHOICE_FULL")=="1"
+    val actions = mutableListOf("seed,step,grade,combo,note,stage,bonus,energy,physical,paid")
     val lines = mutableListOf("source,seed,step,level,rows,oracle,visible,random,worst,oracle_chain,visible_chain,random_chain,rows_with_burst,visible_is_oracle,max_p,goal_id,goal_age_ms,goal_done,goal_kind,paid_p")
     val sources = (1..seeds).map { "new" to it.toLong() } + (if (savePath != null) listOf("save" to 0L) else emptyList())
     val outcomes = mutableListOf("source,seed,step,goal_id,kind,age_ms,completed,cumulative_p")
@@ -46,8 +49,15 @@ fun playChoiceStudy(out: File, seeds: Int, swipes: Int, savePath: String?) {
         for (step in 0 until swipes) {
             now += 3_000L
             s = engine.tick(s, now)
+            if (full && !engine.canSwipe(s,now)) {
+                now = maxOf(now,s.nextChargeAt)
+                s = engine.tick(s,now)
+            }
             val target = engine.bestTarget(s, now) ?: continue
             val move = engine.swipe(s,target,now) ?: continue
+            if (full) actions += listOf(seed,step,move.judge?.grade ?: "-",move.judge?.combo ?: 0,
+                move.noteCompleted,if (s.rhythm.active(now)) s.rhythm.kind(now) else "-",move.stageBonusPermille,
+                s.energy,move.beats.count { it is Beat.Burst },move.earned).joinToString(",")
             paid += move.earned
             val done = move.state.boardGoal.id != s.boardGoal.id
             if (step % 2 == 0 && s.rows.size >= 3) {
@@ -70,6 +80,7 @@ fun playChoiceStudy(out: File, seeds: Int, swipes: Int, savePath: String?) {
         }
         outcomes += listOf(src,seed,swipes,s.boardGoal.id,s.boardGoal.chain,now-goalStart,false,paid).joinToString(",")
     }
+    if (full) File(out.parentFile,out.nameWithoutExtension+"-moves.csv").writeText(actions.joinToString("\n")+"\n")
     if (mode != null) File(out.parentFile,out.nameWithoutExtension+"-goals.csv").writeText(outcomes.joinToString("\n")+"\n")
     out.writeText(lines.joinToString("\n") + "\n")
     println("wrote ${lines.size - 1} states to $out")

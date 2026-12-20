@@ -1,0 +1,10 @@
+trial,stage,swipes,seedsWithBonus,bonuses,notes,medianPeakCombo,samples,visibleHintPct,visibleBestPct,chain3Pct
+fullstandard,-,3060,0,0,75,23.5,1530,69.03,60.54,54.77
+fullstandard,forecast_hunt,270,30,133,0,11.5,150,65.45,59.26,60.67
+fullstandard,spam_rush,270,17,41,1,9.0,120,81.48,74.95,25.0
+bridge,-,3060,0,0,75,23.0,1530,69.03,60.57,55.36
+bridge,forecast_hunt,270,30,133,0,11.5,150,65.45,59.26,60.67
+bridge,spam_rush,270,18,66,4,9.5,120,80.53,69.74,34.17
+fullrush,-,3060,0,0,75,23.0,1530,69.03,60.57,55.36
+fullrush,forecast_hunt,270,30,133,0,11.5,150,65.45,59.26,60.67
+fullrush,spam_rush,270,18,73,4,9.5,120,80.56,69.75,34.17
