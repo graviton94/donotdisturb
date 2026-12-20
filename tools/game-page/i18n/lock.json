@@ -3961,20 +3961,24 @@
 "28ac70a2b1"
 ],
 "ui:lane_goal_help_burst": [
-"04945a9632",
-"4efc5a3f6d"
+"2cde3fc475",
+"b236ce01ae"
 ],
 "ui:lane_goal_help_chain3": [
-"ab6a6a94d9",
-"d04cc30313"
+"5f64ac2c2e",
+"2291919800"
 ],
-"ui:lane_goal_short_burst": [
-"ec66a8e70a",
-"c3883cc441"
+"ui:lane_goal_help_forecast": [
+"713882561b",
+"b0747aac67"
 ],
-"ui:lane_goal_short_chain3": [
-"c0704665ab",
-"31e1f392e8"
+"ui:lane_goal_help_spam": [
+"4c0983c356",
+"ce16d71802"
+],
+"ui:lane_goal_help_x10": [
+"0a0da7505a",
+"4d98205b10"
 ],
 "ui:lane_heat": [
 "9be011998a",
@@ -5879,6 +5883,26 @@
 "ui:pz_tag_ultra": [
 "2228318228",
 "30303f3009"
+],
+"ui:quest_chain3": [
+"04ad86352d",
+"0fc01fbb5a"
+],
+"ui:quest_forecast": [
+"27341e15ec",
+"5407803b0f"
+],
+"ui:quest_spam": [
+"151287f037",
+"9fa93fce98"
+],
+"ui:quest_swipe": [
+"b166690361",
+"72611d558d"
+],
+"ui:quest_x10": [
+"a222b90b0a",
+"cbc759d696"
 ],
 "ui:quit": [
 "02e3577cbe",

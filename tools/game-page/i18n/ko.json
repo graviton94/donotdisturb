@@ -1934,8 +1934,8 @@
  "lane_goal_done": "목표 달성! 배터리 +1",
  "lane_help": "맨 왼쪽 앱이 이번 밀기에서 가장 먼저 터지면, 그 앱이 ×10 묶음으로 바로 내려와요. 금색 테두리 줄이 그 앱이에요. 오른쪽 칸은 그다음 밀기들의 예고예요. 오른쪽 번개 버튼이 다 차면 눌러서 피버를 켜요.",
  "lane_heat_help": "스팸이 3개 이상 쌓이면, 다른 줄을 밀 때 수입이 10% 줄어요. 스팸 줄을 직접 밀면 줄지 않아요.",
- "lane_goal_help_burst": "알림이 터지는 밀기를 {0}번 하면 배터리 1칸을 받아요. 밀기 한 번에 1씩 올라요.",
- "lane_goal_help_chain3": "한 번에 3번 이상 터지는 밀기를 {0}번 하면 배터리 1칸을 받아요.",
+ "lane_goal_help_burst": "밀어서 알림을 터뜨리면 1씩 올라요. {0}번이면 배터리 1칸!",
+ "lane_goal_help_chain3": "한 번 밀어서 3번 이상 연달아 터지면 1씩 올라요. {0}번이면 배터리 1칸!",
  "miru_learn_lane": "위 앱을 먼저 터뜨리면 열 배예요!",
  "miru_lane_hit": "맞혔어요! 열 배 줄이 와요!|예고 적중이에요!",
  "miru_learn_goal": "작은 목표예요, 배터리 줘요!",
@@ -1975,6 +1975,12 @@
  "judge_great": "GREAT",
  "judge_good": "GOOD",
  "dock_handle": "메뉴",
- "lane_goal_short_burst": "터뜨린 밀기 {0}/{1}",
- "lane_goal_short_chain3": "3연쇄 밀기 {0}/{1}"
+ "quest_swipe": "밀기",
+ "quest_chain3": "3연쇄",
+ "quest_spam": "스팸 치우기",
+ "quest_forecast": "예고 맞히기",
+ "quest_x10": "×10 터뜨리기",
+ "lane_goal_help_spam": "스팸을 하나 치울 때마다 1씩 올라요. {0}개면 배터리 1칸!",
+ "lane_goal_help_forecast": "띠 맨 왼쪽 앱이 가장 먼저 터지면 1씩 올라요. {0}번이면 배터리 1칸!",
+ "lane_goal_help_x10": "×10 묶음 줄을 터뜨리면 1씩 올라요. {0}개면 배터리 1칸!"
 }

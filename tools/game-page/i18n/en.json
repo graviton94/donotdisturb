@@ -1934,8 +1934,8 @@
  "lane_goal_done": "Goal! Battery +1",
  "lane_help": "If the leftmost app is the first to burst this swipe, it drops back in as a ×10 stack. Gold-rimmed rows are that app. The slots to the right are the forecast for the swipes after. When the lightning button on the right fills, tap it to start Fever.",
  "lane_heat_help": "With 3 or more spam rows, swiping any other row earns 10% less. Swiping a spam row itself is never cut.",
- "lane_goal_help_burst": "Make {0} swipes that burst something to get 1 battery cell. Each swipe counts once.",
- "lane_goal_help_chain3": "Make {0} swipes that burst 3 or more times to get 1 battery cell.",
+ "lane_goal_help_burst": "Each swipe that pops alerts counts 1. Reach {0} for 1 battery cell!",
+ "lane_goal_help_chain3": "A swipe that pops 3 or more in a row counts 1. Reach {0} for 1 battery cell!",
  "miru_learn_lane": "Pop the top app first for ×10!",
  "miru_lane_hit": "You called it! Ten-stack!|Right on the forecast!",
  "miru_learn_goal": "A mini goal! It pays a battery!",
@@ -1975,6 +1975,12 @@
  "judge_great": "GREAT",
  "judge_good": "GOOD",
  "dock_handle": "Menu",
- "lane_goal_short_burst": "Bursts {0}/{1}",
- "lane_goal_short_chain3": "3-chains {0}/{1}"
+ "quest_swipe": "Swipes",
+ "quest_chain3": "3-chains",
+ "quest_spam": "Clear spam",
+ "quest_forecast": "Call it",
+ "quest_x10": "Pop ×10",
+ "lane_goal_help_spam": "Each spam you clear counts 1. Reach {0} for 1 battery cell!",
+ "lane_goal_help_forecast": "When the lane's leftmost app pops first, it counts 1. Reach {0} for 1 battery cell!",
+ "lane_goal_help_x10": "Each ×10 stack you pop counts 1. Reach {0} for 1 battery cell!"
 }
