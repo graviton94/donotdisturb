@@ -2,6 +2,87 @@
 
 > 주도 세션 요청은 이제 docs/status/lead-queue.md 한 곳에 모으고, 사용자가 달라고 할 때 한 번에 전달함. 아래 옛 항목의 "주도 세션 요청"도 거기로 옮김.
 
+## 12/18 인계 회신 (기준 e55a14e, 코어 03ae5fc5) — 화면 세션
+
+커밋 (모두 ccr-9efafd3c-bh5fdz, [skip ci]): bbfdec9 · eff5c41 · bdde63b · 86620ea · 이 회신 커밋.
+
+### 1. 무엇을 바꿨나
+- **1순위 보충 예고** (tools/game-page/game.tpl.html)
+  - 목표 칩 줄과 첫 줄 사이에 띠를 넣었다(`#lane`, LANE=34). 왼쪽은 [이번] nextRefill[0], 오른쪽 흐린 쪽은 [다음] nextRefill[1]이다. 두 줄이 같이 떨어진다는 뜻으로 그리지 않는다.
+  - 판 위에서 [이번] 앱 줄은 금색 테두리와 `×refillMatchCount` 꼬리표로 보인다.
+  - 적중은 응답 beats의 spawn 줄이 예고 앱이고 count ≥ refillMatchCount일 때만 "예고 적중! ×10"으로 띄운다. 보상, 연쇄, 최종 판은 beats와 state 그대로다. 메모 Lv10의 추가 쌍도 beats에 오는 대로 그린다.
+  - 필드가 생략되면(패턴 예약) "패턴 카드가 먼저 와요"를 띄운다.
+  - 띠를 누르면 규칙을 설명하고, 처음 볼 때는 미루가 한 번 가르친다(learn lane).
+  - 줄 높이 하한을 44에서 40으로 내렸다. 9줄은 57px 간격, 12줄은 780 높이에서 하단 메뉴 위에 들어간다.
+- **2순위**
+  - boardGoal은 띠 오른쪽 칩이다(폭발/3연쇄 진행, 진행 막대, +1칸 표시).
+  - 축하는 같은 페이지 수명에서 id가 정확히 +1일 때 한 번만 한다(재실행·초기화 때 다시 하지 않음). 지급은 하지 않는다.
+  - spamHeatPermille > 0이면 "과열 −10%" 칩을 띄우고 스팸 줄에 빨간 테두리를 친다. 탭하면 "스팸을 직접 밀면 줄지 않아요"를 설명한다.
+  - 겹샌드위치는 boardGoal이 있는 판에서 star-labels copy.AllHands(7개)를 쓰고, 그 밖에서는 기존 5개 문구를 쓴다.
+  - 일일 도전(chal)이나 boardGoal이 없는 판에서는 띠·목표·친밀도 지급을 숨긴다.
+- **3순위**
+  - nextActions에 deck, upgradeAll, star, mutation을 추가했다.
+    - deck: currency=P이고 cost "0"이며 replaced가 있을 때만 "덱 교체: 옛앱 → 새앱"으로 띄우고, 같은 칸에서 setDeck한다. 그 외에는 덱 시트를 연다.
+    - upgradeAll: upgradeN n=all이다.
+    - star, mutation: 결제하지 않고 별 시트(premium)를 열어 해당 앱으로 스크롤한다.
+  - 비용은 단위를 붙여 보인다(이용권 N장, 데이터 N, 무료 체험). conditional_effect는 "조건부 효과"로 쓰고 +0%로 단정하지 않는다.
+  - bestUpgrade는 강화 시트 상단 "추천 강화"다. level은 바로 강화하고, star와 mutation은 별 시트로 보낸다.
+  - setProgress는 덱 시트 아래에 세트·단계, owned/need, 부족 앱 아이콘으로 보인다.
+  - resetAdvice와 runRecords는 초기화 시트에 보인다(정체 안내, 예상 ×, 지난 회차 대비 Lv10/25/50 도달 시간).
+  - star-labels.v1.json을 빌드에 싣고 `$sl(section, id)`로 읽는다.
+  - 패스는 "게임 속도 ×N"을 모두 걷어 냈다. 플레이 수입 +80%와 오프라인 정산 시간 ×3.5/×8로 바꿨다(카드, 가치표, 내 패스, 버프 칩, 태그·훅 문구). 가격과 구성은 그대로다.
+  - 별 확률 안내는 starDisplay.chance가 하나라도 있을 때만 붙는다.
+  - rankForStar 성공은 "Lv from → to"와 영수증 토스트(paidP)로 보인다.
+  - 도전 점수 문구는 "{기준} = 1000점, 넘으면 10배마다 +1000점"이고, 상한 문구는 없앴다.
+- **4순위**
+  - S.miruBond가 있으면 그 hearts가 정본이다. 페이지의 옛 기기 하트(localStorage miruBond.h)는 더하지 않고 덮는다.
+  - hello, pat, praise는 recordMiruBond로, 도전 성공은 claimMiruDare로 보낸다(거절되면 하트도 없음). 배터리가 떨어져 실패하면 recordMiruBond dareFailed를 보낸다.
+  - Android GameBridge.call에 `claimMiruDare`와 `recordMiruBond`를 추가했다. 저장은 기존 changesState → save() 규칙을 따른다.
+
+### 2. 통과
+- i18n check ok, build ok.
+- `playtest.js`: 본편(--growth-v1 없음), 8회 밀기, 실제 판, no errors.
+- `onbtest.js`: 온보딩·재개·기존 세이브·QA 조작 통과. 온보딩 중에는 띠를 숨긴다.
+- growthFixture 7종을 매번 새로 호출했고(--growth-v1), 모두 페이지 오류 0이다.
+  - ticket, trial, research, voucher, syncRelease: 9줄에 띠·목표가 보였다.
+  - challenge: 띠·목표·예고가 없었다.
+  - setFire: 스팸 2번 밀기의 effectSources가 `set`, `set`이었다.
+- 예고 30회 밀기(seed 3): 적중 13회. 목표 22/22 완료 시 id 1→2, 배터리 30→31, 다음 목표 chain3 0/14.
+- 11줄과 스팸 과열(640×360 한국어, 780×360 영어): 띠 세 칩이 띠 폭 안에 있고 겹치지 않았다.
+- 친밀도
+  - 옛 기기 하트 50을 심어도 로드 후 화면은 코어 0이었다.
+  - pat 4회, praise 1회, hello 2회를 보내면 코어 5(한도: pat 3, hello 1)다.
+  - 도전 성공 1회차는 하트 0→3, 배터리 30→31, leftToday 2다.
+  - 바로 다시 성공하면 거절된다(하트·배터리 그대로).
+
+### 3. 실패 / 미검증
+- 실패: 없음. 기준 커밋에서 따로 재현할 기존 실패도 이번 검사에서는 나오지 않았다.
+- 미검증 1: 이 환경에 Android SDK가 없어서 GameBridge.kt 수정분을 컴파일·기기에서 확인하지 못했다. 시그니처는 코어(String, Long)와 맞춰 두었다. CI는 요청 시에만 돌린다.
+- 미검증 2: 12줄 실판(백업 Board까지)은 만들지 못했다. 11줄 실판과 fitRows(12) 계산(780 높이: 마지막 줄 758 < 메뉴 763)으로 대신했다.
+  - 640 높이 12줄은 하한 40px에 걸려 약 30px가 메뉴 밑으로 들어간다. 초소형 화면 한정이다.
+- 미검증 3: 실제 플레이 시간이 쌓인 runRecords 비교(치트로 레벨을 올리면 0:00이 찍힘), dareFailed 실기 경로.
+
+### 4. 재현
+- 서버
+  - `core/build/install/notification-cleaner-core/bin/notification-cleaner-core serve 8765 app/src/main/assets/game --growth-v1` (본편은 플래그 없이)
+- 상태
+  - `/api/growthFixture?kind=ticket|trial|research|voucher|syncRelease|challenge|setFire` (매번 새로)
+  - 11줄 상태: `/api/new?seed=5` → `/api/cheat?level=60&wallet=100000` → `/api/buy?app=flash|calc|recorder&equip=1` → `/api/buyAssist?item=Board` → 힌트 밀기 12회
+- 페이지: `index.html?notitle&noftue&noattend&auto=0&novn&lang=ko|en`
+
+### 5. 실제 응답 예 (growth, seed 3, 첫 밀기 뒤)
+```json
+{"nextRefill":["memo","weather"],"refillMatchCount":10,"spamHeatPermille":0,
+ "boardGoal":{"id":1,"kind":"burst","target":22,"progress":1,"reward":{"cells":1}},
+ "miruBond":{"hearts":0,"level":1,"dareStreak":0,"memories":{}},"miruDareReward":{"cells":1,"leftToday":3},
+ "bestUpgrade":{"kind":"level","appId":"alarm","gainPermille":148,"cost":"25","currency":"P","n":1}}
+```
+적중 밀기의 spawn beat: `{"t":"spawn","row":{"app":"alarm","count":10,...},"slot":0,"chain":1}`
+
+### 6. 코어에 있으면 좋은 필드 (선택, 급하지 않음)
+- 밀기 응답 `forecastHit: bool`. 지금은 spawn count ≥ refillMatchCount로 적중을 판정한다. 같은 앱 묶음이 다른 이유로 10개가 되면 오판할 수 있다.
+- 미루 라이브 일러스트는 별도 화면 과제로 남겨 두었다.
+
 ## 12/18 인계 진행 중 — Android 브리지 수정 예고
 
 - 대상: `app/src/main/java/com/graviton94/notificationcleaner/GameBridge.kt`의 `call()` 분기에 두 줄만 추가한다.
