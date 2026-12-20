@@ -3957,28 +3957,24 @@
 "0e3782f674"
 ],
 "ui:lane_help": [
-"4f5b5d4d04",
-"866874bfe2"
+"24736ce481",
+"f130370eb6"
 ],
 "ui:lane_hit": [
 "64ae6aac8b",
 "e7bd566347"
 ],
-"ui:lane_label": [
-"c59441ad02",
-"9d32f9debf"
-],
-"ui:lane_next": [
-"23b8306d19",
-"8f2cb6c05f"
-],
-"ui:lane_now": [
-"f571374c16",
-"fb113ce480"
-],
 "ui:lane_pattern": [
 "4f59c9aa7a",
 "e81b515435"
+],
+"ui:lane_stage": [
+"68644ad0b0",
+"322b3d4000"
+],
+"ui:lane_stage_live": [
+"43dd2bb2ef",
+"5a3e600fd3"
 ],
 "ui:lang_line_chars": [
 "e77de2c37d",
@@ -6847,6 +6843,10 @@
 "ui:tier_value": [
 "f87d9516bc",
 "ba99b0ba1d"
+],
+"ui:tile_dnd": [
+"a415048315",
+"1d520233e8"
 ],
 "ui:time_up": [
 "c148b7c24c",

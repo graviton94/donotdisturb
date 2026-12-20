@@ -1926,16 +1926,13 @@
  "deck_info": "{0} details",
  "ad_income": "Income now",
  "ad_income_off": "Earns once in the deck",
- "lane_label": "Next drop",
- "lane_now": "Now",
- "lane_next": "Next",
  "lane_pattern": "Pattern card first",
  "lane_heat": "Heat −10%",
  "lane_goal_burst": "Bursts {0}/{1}",
  "lane_goal_chain3": "3-chains {0}/{1}",
  "lane_hit": "Called it! ×10",
  "lane_goal_done": "Goal! Battery +1",
- "lane_help": "If the [Now] app is the first to burst this swipe, it drops back in as a ×10 stack. Gold-rimmed rows are that app. [Next] is the forecast for the swipe after. You can also clear another row first and save a big pair for later.",
+ "lane_help": "If the leftmost app is the first to burst this swipe, it drops back in as a ×10 stack. Gold-rimmed rows are that app. The slots to the right are the forecast for the swipes after.",
  "lane_heat_help": "With 3 or more spam rows, swiping any other row earns 10% less. Swiping a spam row itself is never cut.",
  "lane_goal_help_burst": "Make {0} swipes that burst something to get 1 battery cell. Each swipe counts once.",
  "lane_goal_help_chain3": "Make {0} swipes that burst 3 or more times to get 1 battery cell.",
@@ -1969,5 +1966,8 @@
  "bu_level": "Level up",
  "bu_level_n": "Level +{0}",
  "bu_star": "★ upgrade",
- "bu_mutation": "Mutation"
+ "bu_mutation": "Mutation",
+ "lane_stage": "Twist",
+ "lane_stage_live": "Twist · {0}s",
+ "tile_dnd": "DND"
 }
