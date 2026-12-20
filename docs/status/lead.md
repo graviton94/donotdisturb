@@ -1,5 +1,14 @@
 # 주도 세션 상태 기록 (최신이 위)
 
+- 12/18 · 03ae5fc5 (기준 74bb27e, 두 화면 브랜치) · 요청 1~24 코어·서버·자료 반영, 코어 393/393·서버 21/21 통과 · 30시드 단순 선택/힌트 80.63→68.19%, 총 P −0.23% · 화면 세션 요청은 아래 1~4.
+
+### 12/18 화면 세션 요청
+
+1. [판 선택 검증 §1~4](../balance/play-choice-12-18.md)과 [화면 계약 12/18 §1](../balance/api-changes.md) 참조. 본편과 성장판은 9줄, 6앱·보조·백업 각 +1. nextRefill은 이번 및 다음 밀기별 첫 폭발 보충 앱이다. refillMatchCount=10. 예고를 모르면 손해가 커지므로 먼저 연결한다. spamHeatPermille=100일 때 스팸 직접 제거는 감액 면제. boardGoal 완료는 자동 +1칸. 목표 중앙 66·72초, 3연쇄 이상 34.58→55.53%, 100시드 단순/힌트 69.20%, 총 P −3.47%. 후반 덱으로 일반화하지 않는다.
+2. [계약 §1~2](../balance/api-changes.md)의 miruBond와 miruDareReward를 읽는다. Android 호스트에서 claimMiruDare(now), recordMiruBond(event,now)를 연결하고 저장한다. 성공 1칸과 하트 3, 하루 3회. 성공의 판정은 화면이 맡고 코어는 중복과 시간·수량을 제한한다. 두 번 합산하지 않는다. resetAdvice, runRecords, setProgress, bestUpgrade와 nextActions의 deck·upgradeAll·star·mutation을 처리한다. 재화 소비는 별도 확인한다.
+3. [계약 §2~3](../balance/api-changes.md) 및 [한·영 자료](../content/star-labels.v1.json)의 byId·deck·copy를 사용한다. activeIncomeBonusPermille 및 offlineTimePermille로 교체하고 겹샌드위치 7개, starDisplay.chance, rankForStar 영수증을 반영한다. 도전은 기준 초과 10배당 +1000점. 서버·검증기·앱 동시 전환 전 L1 주간 정렬키 혼용 금지.
+4. 개발 서버 --growth-v1에서 growthFixture의 kind=ticket, trial, research, voucher, syncRelease, challenge, setFire(2번 밀기)를 각각 새로 호출한다. 화면·호스트 연결, 기기, CI, 배포는 이번 검사 범위에서 제외했다.
+
 - 12/14 · df1cc01f [두 번째 세트 §1~4](../balance/second-deck.md) · 코어 384건 통과, 280개 상태·3,360분기, 780건에서 기존 세트 및 활성 변이 손실 0. 울트라 전 세트 ★5 공동 견적 후 +5,955데이터. 화면 세션 추가 요청 없음.
 - 12/14 · [두 번째 세트 보존 편성](../balance/api-changes.md) · 코어 383건 통과. 기존 세트 단계·변이 동료를 유지하는 후보를 계산하고 손실을 표시한다. 화면 세션은 cc7d9688 작업을 유지하고 다음 통합에서만 preservesBuild·lostMutation을 읽는다.
 - 12/14 · 화면 ce97658d + 성장판 e048c81a → cd4cf092 · 코어 380건 통과 결과 재사용, 카탈로그와 웹 빌드 통과 · [화면 세션 요청 §1~5](growth-screen-handoff.md). 화면은 연결·검수, 주도는 복수 덱과 장기 소비 실험을 맡는다.
