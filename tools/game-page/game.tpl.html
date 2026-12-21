@@ -3833,7 +3833,6 @@ function drawRows(rows, skin = LOADOUT.card, texture = bgT, card = drawCard) {
     if (card === drawCard && !r.fly) planOnRow(r, y);
     ctx.restore();
   });
-  if (rows === board) planSplitDraw();
 }
 // forecast app rows get a gold rim and a ×10 tag (a burst of this app first = the ×10 stack); spam rows glow red while the heat is on
 function laneMark(r, y) {
@@ -4033,6 +4032,7 @@ function draw(t) {
     else { gtext(o.big, x, y + 12, 40, { top: '#FFFFFF', bot: '#FFC23D', scale: 1 - e * .55 }); ctx.globalCompositeOperation = 'lighter'; for (let j = 1; j < 6; j++) { const [tx, ty] = tokPos(o, Math.max(0, e - j * .05)); ctx.fillStyle = `rgba(255,190,80,${.35 - j * .06})`; ctx.beginPath(); ctx.arc(tx, ty, 12 - j * 1.5, 0, 6.28); ctx.fill(); } ctx.globalCompositeOperation = 'source-over'; }
   }
   if (!pres) drawLights();
+  planDiaDraw();
   if (ev && EVENTS[ev.type].ui) EVENTS[ev.type].ui(ev, t);
   for (const p of pops) {
     const f = p.t / p.life;
@@ -9054,30 +9054,31 @@ function planPrep() {   // 12-20 lead e225fdd §1: which rows carry a half, and 
   planHalf = { up: rs[0].id, dn: rs[1].id, pull, lit };
 }
 function planOnRow(r, y) {
-  const h0 = planHalf, f = planFuse; if (!(h0 && (r.id === h0.up || r.id === h0.dn)) && !(f && f.id === r.id)) return;
+  const h0 = planHalf; if (!(h0 && (r.id === h0.up || r.id === h0.dn))) return;
   const [x, iy, is] = planIcon(r, y); ctx.save();
-  if (h0 && (r.id === h0.up || r.id === h0.dn)) {
+  {
     const up = r.id === h0.up, w = Math.min(14 * RK, is * .4), d = up ? h0.pull : -h0.pull, g = fxTex('glow', [255, 150, 30]);
     if (g) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .28 + .4 * h0.lit; ctx.drawImage(g, x - is, iy + is / 2 + d - is, is * 2, is * 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
     ctx.shadowColor = `rgba(255,140,0,${.5 + .5 * h0.lit})`; ctx.shadowBlur = 3 + 8 * h0.lit;
     halfDia(x, up ? iy + is - 2 + d : iy + 2 + d, w, w / 2, up ? 1 : -1, h0.lit);
   }
-  if (f && f.id === r.id && !f.split && performance.now() >= f.t) {   // §2: the halves meet where the merge really happens, then split with that row's burst
-    const now = performance.now(), cy = iy + is / 2, w = 24 * RK; ctx.shadowColor = 'rgba(255,140,0,.9)'; ctx.shadowBlur = 10;
-    if (!f.split) { const s = .6 + .4 * Math.min(1, (now - f.t) / 60); halfDia(x, cy, w * s, w * s / 2, -1, 0); halfDia(x, cy, w * s, w * s / 2, 1, 0); ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - w * .2, cy); ctx.lineTo(x, cy - w * .2); ctx.lineTo(x + w * .2, cy); ctx.lineTo(x, cy + w * .2); ctx.closePath(); ctx.fill(); }
-  }
   ctx.restore();
 }
-function planSplitDraw() {   // after all rows, at the spot the burst started (the row itself is gone a frame later)
-  const f = planFuse; if (!f || !f.split || !f.at) return; const k = Math.min(1, (performance.now() - f.split) / 320), [x, cy] = f.at, w = 24 * RK, d = 44 * (1 - (1 - k) * (1 - k));
-  ctx.save(); ctx.globalAlpha = 1 - k; ctx.shadowColor = 'rgba(255,140,0,.9)'; ctx.shadowBlur = 10; ctx.fillStyle = PL_DIA; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3;
-  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sd * d, cy - w / 2); ctx.lineTo(x + sd * (d + w / 2), cy); ctx.lineTo(x + sd * d, cy + w / 2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+function planDiaDraw() {   // lead f8f6a1b2: the whole diamond holds >= 120 ms from landing, splits at max(land + 120, burst), 80 ms out; above other bursts' light, under pops
+  const f = planFuse; if (!f) return; const now = performance.now(); if (now < f.t) return;
+  if (!f.burst) { const r = byId(f.id); if (r) { const [x, iy, is] = planIcon(r); f.at = [x, iy + is / 2]; } }   // until its own burst it sits on the merged row; then it stays at that spot
+  if (!f.at) return; const [x, cy] = f.at, w = 24 * RK, at = f.burst ? Math.max(f.t + 120, f.burst) : Infinity;
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'rgba(255,120,0,.95)'; ctx.shadowBlur = 8;
+  if (now < at) { halfDia(x, cy, w, w / 2, -1, 0); halfDia(x, cy, w, w / 2, 1, 0); ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - w * .2, cy); ctx.lineTo(x, cy - w * .2); ctx.lineTo(x + w * .2, cy); ctx.lineTo(x, cy + w * .2); ctx.closePath(); ctx.fill(); }
+  else { if (!f.split) { f.split = now; (window.__planFx = window.__planFx || []).push(['split', Date.now()]); }
+    const k = Math.min(1, (now - f.split) / 80), d = 26 * (1 - (1 - k) * (1 - k)); ctx.globalAlpha = 1 - k; ctx.fillStyle = PL_DIA; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sd * d, cy - w / 2); ctx.lineTo(x + sd * (d + w / 2), cy); ctx.lineTo(x + sd * d, cy + w / 2); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
   ctx.restore();
 }
-function planFuseTick() { const f = planFuse; if (!f) return; const now = performance.now(); if (!f.split && (!byId(f.id) || now - f.t > 3000) || f.split && now - f.split > 320) planFuse = null; }
-function planBurst(id) {   // the merged row's own burst: the diamond splits sideways with a short flash and two thin light streaks
-  const f = planFuse; if (!f || f.id !== id || f.split) return; if (performance.now() < f.t) f.t = performance.now(); const r = byId(id); if (!r) { planFuse = null; return; }
-  f.split = performance.now(); (window.__planFx = window.__planFx || []).push(['split', Date.now()]); const [x, iy, is] = planIcon(r), y = iy + is / 2; f.at = [x, y];
+function planFuseTick() { const f = planFuse; if (!f) return; const now = performance.now(); if (f.split ? now - f.split > 80 : !f.burst && (now - f.t > 3000 || !f.at && !byId(f.id))) planFuse = null; }
+function planBurst(id) {   // the merged row's own burst: flash and two thin light streaks at once; the diamond stays on that spot (planDiaDraw)
+  const f = planFuse; if (!f || f.id !== id || f.burst) return; const r = byId(id); if (!r) { planFuse = null; return; }
+  const now = performance.now(); if (now < f.t) f.t = now; f.burst = now; const [x, iy, is] = planIcon(r), y = iy + is / 2; f.at = [x, y];
   tex('impact-flash', x, y, 64, [255, 150, 40], .9, { grow: .5 });
   for (const sd of [-1, 1]) spawn('STREAK', x, y, sd * 1500, 0, .13, [255, 200, 120], 2);
 }

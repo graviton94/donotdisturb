@@ -3,6 +3,15 @@
 > 주도 세션 요청은 이제 docs/status/lead-queue.md 한 곳에 모으고, 사용자가 달라고 할 때 한 번에 전달함. 아래 옛 항목의 "주도 세션 요청"도 거기로 옮김.
 
 
+
+## 12/21 화면 · f8f6a1b2 회신 (두 수 마름모 유지 시간)
+
+- f8f6a1b2 병합. 완성 마름모: 착지(merged +85ms)부터 표시, 갈라짐 시작 = max(착지+120ms, 해당 into.id burst 시각), 80ms 흩어짐 후 소멸.
+- 첫 폭발 시점·impact-flash·빛 두 갈래는 burst 순간 그대로. 히트스톱·입력 잠금·소리·진동 추가 없음.
+- 그리는 층: 빛 층(drawLights) 다음, 팝 아래. 일반 합성(흰 중심 + 주황 면). burst 뒤에는 그 좌표에 고정(새 줄 안 따라감).
+- 확인(실제 속도, 360): planRelay(날씨 동시 폭발)·plan(시계 단독) 모두 폭발 빛 위에 완성 마름모가 약 120ms 보임. 시안 docs/design/mockups/two-move-hold.png, two-move-real.mp4, two-move-real-solo.mp4.
+- 검사: growthtest·growthtest2·leadtest(일반·reduce)·cttest 통과. cttest는 leadtest 직후 같은 서버에서 돌리면 "no level_up"으로 실패하고, 서버를 새로 띄우면 통과(이전 회차와 같은 현상).
+
 ## 12/20 화면 · e225fddd 회신 (두 수 마름모 시안) + 버그 타임 소개 시안 v2
 
 - e225fddd 병합. §1~3 시안을 실제 화면에 넣음 (UI 24 프레임·왼쪽 레일·점·노드 끔, ui/plan 파일은 보관).
