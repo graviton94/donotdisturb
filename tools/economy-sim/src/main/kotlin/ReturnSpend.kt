@@ -81,8 +81,7 @@ object ReturnSpend {
         return Trial(s,listOf(mode,opening,moves,successes,capped,used,enabled,first,bought,freeRanks,saved,earned,power,s.wallet).joinToString(","))
     }
 
-    @JvmStatic fun main(args: Array<String>) {
-        println("profile,day,deck,mode,opening,moves,successes,capped,used,enabled,first,bought,freeRanks,saved,direct,power,wallet")
+    internal fun replay(args: Array<String>, test: (Engine, GameState, Long) -> String) {
         val files = File(args.single()).listFiles()!!.filter { it.extension=="json" && it.nameWithoutExtension.split("-")[2].toInt()%7==0 }
         check(files.size==40)
         files.parallelStream().sorted().map { file ->
@@ -99,11 +98,17 @@ object ReturnSpend {
                 check(StarEvolution.relay.tier(state)==2)
                 val warm=play(e,state,start,"hint").state
                 val back=e.settleOfflineWithBonus(warm,21_600_000L-WINDOW,start+21_600_000L).state
-                listOf("hint","plan","app0","app25","app50","deck0","deck25").joinToString("\n") { mode ->
-                    val trial=play(e,back,start+21_600_000L,mode)
-                    "$profile,$day,$deck,"+trial.csv
-                }
+                test(e,back,start+21_600_000L).lines().joinToString("\n") { "$profile,$day,$deck,$it" }
             }
         }.forEachOrdered { println(it) }
+    }
+
+    @JvmStatic fun main(args: Array<String>) {
+        println("profile,day,deck,mode,opening,moves,successes,capped,used,enabled,first,bought,freeRanks,saved,direct,power,wallet")
+        replay(args) { e,back,start ->
+            listOf("hint","plan","app0","app25","app50","deck0","deck25").joinToString("\n") { mode ->
+                play(e,back,start,mode).csv
+            }
+        }
     }
 }
