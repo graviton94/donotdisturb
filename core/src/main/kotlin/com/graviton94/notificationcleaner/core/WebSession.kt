@@ -294,7 +294,18 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
     }
 
     /** A suggested row for the manual-play tutorial. */
-    fun hint(now: Long): String = buildJsonObject { put("id", engine.tutorialTarget(tick(now), now)) }.toString()
+    fun hint(now: Long): String {
+        val s = tick(now)
+        val hint = engine.playHint(s, now)
+        return buildJsonObject {
+            put("id", hint.id)
+            hint.kind?.let {
+                put("kind", it)
+                put("atSwipe", s.swipes)
+                put("matchIds", JsonArray(hint.matchIds.map(::JsonPrimitive)))
+            }
+        }.toString()
+    }
 
     fun setBatteryGoal(appId: String?, now: Long): String {
         val before = tick(now)
@@ -1108,7 +1119,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
             else if (action?.kind == "play") {
                 if (immediate != null) {
                     val direct = quotes.firstOrNull { it.first == immediate.first }?.second
-                    val normalRow = engine.tutorialTarget(s, now)
+                    val normalRow = engine.playHint(s, now).id
                     val normal = quotes.firstOrNull { it.first == normalRow }?.second
                         ?: normalRow?.let { engine.swipe(s, it, now)?.state }
                     if (direct != null && (normal == null || (direct.wallet >= normal.wallet && direct.runEarned >= normal.runEarned)))
