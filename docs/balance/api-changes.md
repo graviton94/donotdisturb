@@ -20,13 +20,13 @@
 ### 2. 피버 재생 시간 계약
 
 ```json
-{"feverPlaybackToken":"example-token","state":{"fever":{"activeMs":8700,"durationMs":10000,"extendedMs":700,"extensionCapMs":5000}}}
+{"feverPlaybackToken":"example-token","state":{"fever":{"activeMs":8700,"durationMs":10000,"extendedMs":700,"extensionCapMs":5000,"playbackUsedMs":1000,"playbackCapMs":4000}}}
 ```
 
 - 기존 swipe 호출은 시간이 계속 흐른다. 연출이 입력을 막는 호스트만 `WebSession.swipe(rowId, now, true)`를 호출한다. 개발 서버는 `/api/swipe?id=3&playback=1`이다. 성공한 본편 피버 밀기에서만 최상위 feverPlaybackToken이 온다. 연출로 막지 않는 입력에는 요청하지 않는다.
 - 입력이 다시 가능해지는 순간에만 `WebSession.feverInputReady(token, now)`를 1회 호출한다. 개발 서버는 `/api/feverInputReady?token=...`이다. now는 호스트 시각(ms)이다. 호출자는 경과 시간을 지정하지 않는다. 응답 예시는 `{"ok":true,"pausedMs":2100,"activeMs":8700}`이다. 전송 실패 시 밀기를 재전송하지 않는다.
-- 토큰은 세션 안에서만 유효하고, 같은 토큰을 다시 쓰거나 오래된 토큰을 보내면 ok=false다. 늦어도 6초 뒤에는 보호가 끝난다. 그 사이 추가 밀기는 ok=false, reason=playback이다. 시트 열기·백그라운드 전환 때는 즉시 입력 잠금을 끝내고 offline 동안에는 보호하지 않는다. 앱 재시작 시 미결 토큰은 복구하지 않는다.
-- snapshot.fever.activeMs가 실제 남은 시간이다. durationMs는 시작 시 기본 지속 시간, extendedMs는 기술로 얻은 누적 연장, extensionCapMs는 그 상한이다. 연출 시간 제외분은 기술 연장과 별개다. judge.feverAddedMs에는 이번 수에서 상한 적용 후 실제 늘어난 ms만 담는다.
+- 토큰은 세션 안에서만 유효하고, 같은 토큰을 다시 쓰거나 오래된 토큰을 보내면 ok=false다. 입력 잠금은 밀기당 최대 6초다. 피버 한 번에 실제로 돌려주는 시간은 모든 밀기 합계 최대 4초다. 예를 들어 첫 연출에 3초를 썼다면 두 번째 연출이 2초여도 pausedMs는 1000이다. 한도를 다 써도 토큰이 있으면 입력 재개를 알려야 한다. 그 사이 추가 밀기는 ok=false, reason=playback이다. 시트 열기·백그라운드 전환 때는 즉시 입력 잠금을 끝내고 offline 동안에는 보호하지 않는다. 앱 재시작 시 미결 토큰은 복구하지 않는다.
+- snapshot.fever.activeMs가 실제 남은 시간이다. durationMs는 시작 시 기본 지속 시간, extendedMs는 기술로 얻은 누적 연장, extensionCapMs는 그 상한이다. 연출 시간 제외분은 기술 연장과 별개다. playbackUsedMs는 이번 피버에서 이미 보전한 누적 시간, playbackCapMs는 총 한도다. 두 값 모두 밀리초다. 보전 누적값은 저장·복원하며 다음 피버 시작 시 0으로 초기화한다. 이전 저장에 누적값이 없으면 0이다. judge.feverAddedMs에는 이번 수에서 상한 적용 후 실제 늘어난 ms만 담는다.
 
 ### 3. 일반 힌트와 준비한 수의 마무리
 

@@ -93,7 +93,24 @@ class SkillPlayTest {
         val key=json(other.swipe(3,t,true)).getValue("feverPlaybackToken").jsonPrimitive.content
         val before=other.state.feverUntil
         other.feverInputReady(key,t+8500)
-        assertEquals(before+6000,other.state.feverUntil)
+        assertEquals(before+4000,other.state.feverUntil)
+    }
+
+    @Test fun playbackBudgetPersistsAcrossInputsAndReloadButResetsOnNextFever() {
+        val w=WebSession(e,hot(initial),t)
+        val first=json(w.swipe(3,t,true)).getValue("feverPlaybackToken").jsonPrimitive.content
+        w.snapshot(t+1200)
+        assertEquals(3000L,json(w.feverInputReady(first,t+3000)).getValue("pausedMs").jsonPrimitive.long)
+        val v=WebSession(e,SaveCodec.decode(SaveCodec.encode(w.saveState())),t+3100)
+        val second=json(v.swipe(v.state.rows.first().id,t+3200,true)).getValue("feverPlaybackToken").jsonPrimitive.content
+        val before=v.state.feverUntil
+        val snap=json(v.snapshot(t+4800)).getValue("fever").jsonObject
+        assertEquals(4000L,snap.getValue("playbackUsedMs").jsonPrimitive.long)
+        assertEquals(4000L,snap.getValue("playbackCapMs").jsonPrimitive.long)
+        assertEquals(1000L,json(v.feverInputReady(second,t+5500)).getValue("pausedMs").jsonPrimitive.long)
+        assertEquals(before+1000,v.state.feverUntil)
+        assertEquals(v.state,v.state.protectPlayback(1000))
+        assertEquals(0L,e.startFever(v.state.copy(feverGaugeBp=10000),before+1000).feverPlaybackMs)
     }
 
     @Test fun backgroundReloadAndLegacyCallDoNotGrantPlaybackTime() {

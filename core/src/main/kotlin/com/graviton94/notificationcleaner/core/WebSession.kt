@@ -85,8 +85,9 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         }
         val elapsed=(now-p.started).coerceAtMost(SkillPlay.PLAYBACK_CAP)
         if (elapsed>p.credited) {
-            state=state.extendFever(elapsed-p.credited)
-            p.credited=elapsed
+            val before=state.feverUntil
+            state=state.protectPlayback(elapsed-p.credited)
+            p.credited+=state.feverUntil-before
             p.until=state.feverUntil
         }
         if (elapsed>=SkillPlay.PLAYBACK_CAP) playback=null
@@ -2385,6 +2386,8 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
             if (home==null && engine.rules.skillPlay) {
                 put("extendedMs",if (activeMs>0) s.feverExtendedMs else 0L)
                 put("extensionCapMs",SkillPlay.EXTENSION_CAP)
+                put("playbackCapMs",SkillPlay.PLAYBACK_BUDGET)
+                put("playbackUsedMs",if (activeMs>0) s.feverPlaybackMs.coerceIn(0L,SkillPlay.PLAYBACK_BUDGET) else 0L)
             }
             put("durationMs", if (activeMs > 0 && s.feverDurationAtStart > 0) s.feverDurationAtStart else engine.feverDurationMs(s))
             put("multPermille", if (activeMs > 0) s.feverMultAtStart else engine.feverMultiplier(s))

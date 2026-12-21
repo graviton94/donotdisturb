@@ -104,6 +104,7 @@ data class GameState(
     val feverGaugeBp: Int = 0,
     val feverUntil: Long = 0,
     val feverExtendedMs: Long = 0,
+    val feverPlaybackMs: Long = 0,
     val feverDurationAtStart: Long = 0,
     val feverMultAtStart: Int = 0,
     val energy: Int,
@@ -457,7 +458,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun startFever(s: GameState, now: Long): GameState {
         if (s.challengeBoard || s.feverGaugeBp < 10_000 || feverActive(s, now)) return s
         val duration = feverDurationMs(s)
-        return s.copy(feverGaugeBp = 0, feverUntil = now + duration, feverExtendedMs = 0, feverSurge = false,
+        return s.copy(feverGaugeBp = 0, feverUntil = now + duration, feverExtendedMs = 0, feverPlaybackMs = 0, feverSurge = false,
             feverDurationAtStart = duration, feverMultAtStart = feverMultiplier(s))
     }
 

@@ -16,6 +16,7 @@ data class SkillSetup(val upper: Long, val gap: Long, val lower: Long, val swipe
 internal object SkillPlay {
     const val EXTENSION_CAP = 5000L
     const val PLAYBACK_CAP = 6000L
+    const val PLAYBACK_BUDGET = 4000L
 
     fun bonus(combo: Int) = when {
         combo >= 80 -> 200
@@ -125,4 +126,11 @@ internal fun GameState.extendFever(ms: Long): GameState {
     val job = recoveryJob
     return copy(feverUntil=until,recoveryJob=if (job!=null && job.feverUntil==feverUntil)
         job.copy(feverUntil=until) else job)
+}
+
+internal fun GameState.protectPlayback(ms: Long): GameState {
+    if (feverUntil <= 0 || ms <= 0) return this
+    val spent = feverPlaybackMs.coerceIn(0L, SkillPlay.PLAYBACK_BUDGET)
+    val credit = minOf(ms, SkillPlay.PLAYBACK_BUDGET - spent)
+    return extendFever(credit).copy(feverPlaybackMs = spent + credit)
 }
