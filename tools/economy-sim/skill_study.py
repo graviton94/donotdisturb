@@ -33,3 +33,20 @@ for deck,n in [('early',30),('original',40),('small',40)]:
                   'peak',median(r['peak'] for r in a.values()),'20+%',round(100*total('high')/total('moves'),1),
                   'fever',total('starts'),total('feverMoves'),round(total('feverMoves')/max(1,total('starts')),2),
                   'miss hold setup double nested',*[total(f) for f in ('misses','holds','setup','double','nested')])
+
+if len(sys.argv)>2:
+    def key(r):
+        return tuple(r[c] for c in ('profile','day','deck','mode','policy'))
+    with open(sys.argv[2]) as src:
+        reference={key(r):r for r in csv.DictReader(src)}
+    assert len(reference)==len(rows) and set(reference)=={key(r) for r in rows}
+    for r in rows:
+        if r['mode']=='base':
+            assert all(int(reference[key(r)][c])==r[c] for c in cols)
+    print('base unchanged',sum(r['mode']=='base' for r in rows))
+    for deck in ('early','original','small'):
+        for policy in ('random','hint','plan'):
+            batch=[r for r in rows if r['mode']=='clock' and r['deck']==deck and r['policy']==policy]
+            ratios=[r['direct']/int(reference[key(r)]['direct']) for r in batch]
+            print(deck,policy,'v2/v1 median',round(median(ratios),3),
+                  'gte 1%',sum(x>=1.01 for x in ratios),'lte -1%',sum(x<=.99 for x in ratios))

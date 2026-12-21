@@ -22,13 +22,14 @@ data class Rhythm(
 
 data class ChoiceJudge(val grade: String, val combo: Int, val comboBonusPermille: Int,
     val skillGrade: String? = null, val comboAction: String? = null,
-    val techniques: List<String> = emptyList(), val extendedMs: Long = 0) {
+    val techniques: List<String> = emptyList(), val extendedMs: Long = 0, val techniqueBonusPermille: Int = 0) {
     fun json() = buildJsonObject {
         if (skillGrade!=null) {
             put("skillGrade",skillGrade)
             put("comboAction",comboAction)
             put("techniques", JsonArray(techniques.map(::JsonPrimitive)))
             put("feverAddedMs",extendedMs)
+            put("techniqueBonusPermille",techniqueBonusPermille)
         }
         put("grade",grade); put("combo",combo); put("comboBonusPermille",comboBonusPermille)
     }

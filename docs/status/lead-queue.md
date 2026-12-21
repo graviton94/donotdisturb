@@ -1,5 +1,11 @@
 # 화면 세션 → 주도 세션 발주 보관함 (미전달)
 
+## 12/21 기술 판정 개발판 · 화면 세션 요청
+
+- 기본 앱에는 아직 연결하지 않는다. 별도 개발 서버에서만 `--skill-play`로 [계약 §1~2](../balance/api-changes.md)를 검토한다. 신규 에셋 발주 없음.
+- `growthFixture?kind=plan`의 2→3에서 `judge.skillGrade`는 hold→amazing, `techniqueBonusPermille`은 0→150. layer는 자연 발생한 겹폭발이다. 기존 미래시 성공 마름모와 팝은 한 번만 쓴다. 추가 알림 없이 hold와 miss의 차이가 읽히는지 확인할 것.
+- 피버는 `growthFixture?kind=relayPlay`에서 fever → swipe?id=4&playback=1 → 입력을 다시 받는 순간 feverInputReady?token=응답의 feverPlaybackToken. 재생 완료 신호를 보낼 수 없는 환경에서는 playback을 생략한다. 도전에서는 사용하지 않는다. [검사 순서](../../tools/economy-sim/skill_api_probe.py).
+
 ## 12/21 화면 9dd5d52 회신 · 마름모 완료 및 cttest 격리
 
 마름모 유지 시간과 동작 줄이기는 화면 검수 결과로 완료 처리한다. 발주·추가 연출 요청 없음.

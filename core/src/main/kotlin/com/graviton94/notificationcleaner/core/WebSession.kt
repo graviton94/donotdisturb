@@ -262,6 +262,9 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
     fun swipe(rowId: Long, now: Long): String = swipe(rowId,now,false)
 
     fun swipe(rowId: Long, now: Long, timePlayback: Boolean): String {
+        if (playback!=null && home==null && now < playback!!.started+SkillPlay.PLAYBACK_CAP) {
+            return buildJsonObject { put("ok",false); put("reason","playback"); put("state",snap(tick(now),now)) }.toString()
+        }
         val current = tick(now)
         val ranked = challengeRule
         if (home != null && (now >= challengeEnds || (ranked != null && challengeMoves.size >= ranked.swipeLimit)))

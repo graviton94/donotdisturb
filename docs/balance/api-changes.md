@@ -1,5 +1,33 @@
 # 화면 계약
 
+## 기술 판정과 피버 입력 시간 실험
+
+### 1. 시작 조건과 판정
+
+개발 서버에 `--skill-play`를 지정하면 성장판에서만 켜진다. 기본 빌드, 기존 `--growth-v1`, 일일 도전·순위 재생은 그대로다. 미리 보기 예시로 `/api/growthFixture?kind=plan`에서 2번을 밀고 3번을 민다. 실제 시험 전에 테스트 전용 서버인지 확인한다.
+
+일반 밀기 응답의 judge와 state.judge에 같은 객체가 온다. 다음 snapshot에 재생하지 않는다. 기존 grade는 하위 호환용 수입 평가다. skillGrade가 있으면 이것 하나만 판정으로 사용한다. 아래는 plan 예제의 두 번째 응답에서 추린 값이다.
+
+```json
+{"judge":{"grade":"perfect","skillGrade":"amazing","combo":1,"comboAction":"advance","comboBonusPermille":0,"techniqueBonusPermille":150,"techniques":["double","layer","forecast"],"feverAddedMs":0},"planBonusPermille":750}
+```
+
+- comboAction은 advance(합체·폭발 시 한 단계), hold(기록 유지), halve(정수 절반), break(0)다. 무효 입력·도전은 판정하지 않는다. 무의미한 일반 밀기만 miss다. 첫 회차 무료 밀기 구간, 합칠 수 있는 줄이 없는 판, 준비 수, 방해 제거와 이벤트 사용은 폭발하지 않아도 보호한다. hold와 miss에 콤보 수입 가산은 없다. 기존 지갑이나 피버 게이지를 회수하지 않는다.
+- skillGrade는 miss / hold / good / great / perfect / amazing / legendary 중 하나다. amazing은 두 수 완성, legendary는 두 수 완성·겹연쇄·미래시 동시 적중이다. 자연히 발생한 겹연쇄만으로 최상위 판정을 주지 않는다. 준비 수의 setup은 시도 표시다. 첫 수 뒤 판이 바뀌면 다음 수 보너스를 보장하지 않는다.
+- techniques는 setup(준비), double(두 수 완성), nested(첫 수 전부터 보인 안팎 두 쌍이 두 번째 수에서 같은 ID로 순서대로 폭발), layer(한 수로 터지거나 첫 수 뒤 보충으로 완성된 겹폭발), forecast(미래시), counter(스팸을 밀고 폭발), cascade(물리 폭발 9회 이상) 조합이다. 태그마다 알림을 쌓지 않는다. 기존 두 수 성공 팝 및 마름모는 planBonusPermille > 0 조건을 유지한다. double만 보고 다시 울리지 않는다.
+- comboBonusPermille과 techniqueBonusPermille은 합한 뒤 한 번 곱하는 천분율이다. 기존 planBonusPermille과는 별도 단계다. 실제 수령 P는 코어 정산을 그대로 사용한다. 콤보가 유지되어도 해당 수에 가산이 없으면 0이다.
+
+### 2. 피버 재생 시간 계약
+
+```json
+{"feverPlaybackToken":"example-token","state":{"fever":{"activeMs":8700,"durationMs":10000,"extendedMs":700,"extensionCapMs":5000}}}
+```
+
+- 기존 swipe 호출은 시간이 계속 흐른다. 연출이 입력을 막는 호스트만 `WebSession.swipe(rowId, now, true)`를 호출한다. 개발 서버는 `/api/swipe?id=3&playback=1`이다. 성공한 본편 피버 밀기에서만 최상위 feverPlaybackToken이 온다. 연출로 막지 않는 입력에는 요청하지 않는다.
+- 입력이 다시 가능해지는 순간에만 `WebSession.feverInputReady(token, now)`를 1회 호출한다. 개발 서버는 `/api/feverInputReady?token=...`이다. now는 호스트 시각(ms)이다. 호출자는 경과 시간을 지정하지 않는다. 응답 예시는 `{"ok":true,"pausedMs":2100,"activeMs":8700}`이다. 전송 실패 시 밀기를 재전송하지 않는다.
+- 토큰은 세션 안에서만 유효하고, 같은 토큰을 다시 쓰거나 오래된 토큰을 보내면 ok=false다. 늦어도 6초 뒤에는 보호가 끝난다. 그 사이 추가 밀기는 ok=false, reason=playback이다. 시트 열기·백그라운드 전환 때는 즉시 입력 잠금을 끝내고 offline 동안에는 보호하지 않는다. 앱 재시작 시 미결 토큰은 복구하지 않는다.
+- snapshot.fever.activeMs가 실제 남은 시간이다. durationMs는 시작 시 기본 지속 시간, extendedMs는 기술로 얻은 누적 연장, extensionCapMs는 그 상한이다. 연출 시간 제외분은 기술 연장과 별개다. judge.feverAddedMs에는 이번 수에서 상한 적용 후 실제 늘어난 ms만 담는다.
+
 ## 12/20 후속 · 두 수 설계와 성장판 세트
 
 ### 1. 미래시를 두 수 앞에서 쓰기

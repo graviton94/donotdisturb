@@ -1936,7 +1936,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             if (rules.skillPlay) SkillPlay.judge(state,index,rules.threshold,beats,raw,planBonus>0,
                 forecastHit && state.pattern.isEmpty(),fever,guideSwipe(state) || mergeTargets(state).isEmpty()) else raw
         } else null
-        if (judge!=null && judge.comboBonusPermille>0) scaleEarned(1000L+judge.comboBonusPermille,1000)
+        if (judge!=null) {
+            val skillBonus = judge.comboBonusPermille + judge.techniqueBonusPermille
+            if (skillBonus>0) scaleEarned(1000L+skillBonus,1000)
+        }
         val directEarned = earned
         val support = if (rules.progressionV3) replayFloor(s, elapsed).max(openingSupport(s, elapsed)) - s.runEarned else ZERO
         earned = earned.max(support)
@@ -2156,7 +2159,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             if (reserved!=null) next = next.copy(rhythm=next.rhythm.copy(plan=reserved.second))
         }
         if (judge?.skillGrade!=null) {
-            val setup = if ("setup" in judge.techniques) SkillPlay.setup(state,index,rules.threshold)?.takeIf { it.intact(next) } else null
+            val setup = if (state.active==next.active && "setup" in judge.techniques) SkillPlay.setup(state,index,rules.threshold)?.takeIf { it.intact(next) } else null
             next = next.extendFever(judge.extendedMs).copy(
                 feverExtendedMs=state.feverExtendedMs+judge.extendedMs,
                 rhythm=next.rhythm.copy(setup=setup,missed=judge.skillGrade=="miss"))
@@ -2196,7 +2199,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val need = minSlots(s) - s.active.size
         if (need <= 0) return s
         val extra = s.appLevels.keys.filter { it !in s.active }.sortedByDescending { Catalog.app(it).tier * 10 + Catalog.app(it).order }.take(need)
-        return stabilizeBoard(s.copy(active = s.active + extra, rhythm=s.rhythm.copy(plan=null), cascadeReady = s.cascadeReady && extra.isEmpty()))
+        return stabilizeBoard(s.copy(active = s.active + extra, rhythm=s.rhythm.copy(plan=null,setup=null), cascadeReady = s.cascadeReady && extra.isEmpty()))
     }
 
     /** New rows arrive at the top until the board is full again. */
@@ -2595,7 +2598,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
             else -> s.active
         }
-        return bought.copy(active = active, rhythm=if (active==bought.active) bought.rhythm else bought.rhythm.copy(plan=null), cascadeReady = bought.cascadeReady && active == bought.active)
+        return bought.copy(active = active, rhythm=if (active==bought.active) bought.rhythm else bought.rhythm.copy(plan=null,setup=null), cascadeReady = bought.cascadeReady && active == bought.active)
     }
 
     private val earlyProLevels = mapOf("alarm" to 10, "weather" to 11, "memo" to 12, "flash" to 13, "calc" to 14, "recorder" to 15)
@@ -2741,6 +2744,6 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun setDeck(s: GameState, apps: List<String>, cards: List<EventCard> = s.equipped): GameState? {
         val ok = canSetDeck(s, apps) && cards.distinct().size == cards.size && cards.size <= eventSlots(s) &&
             s.events.containsAll(cards)
-        return if (ok) stabilizeBoard(s.copy(active = apps, equipped = cards, rhythm=if (apps==s.active) s.rhythm else s.rhythm.copy(plan=null), cascadeReady = s.cascadeReady && apps == s.active)) else null
+        return if (ok) stabilizeBoard(s.copy(active = apps, equipped = cards, rhythm=if (apps==s.active) s.rhythm else s.rhythm.copy(plan=null,setup=null), cascadeReady = s.cascadeReady && apps == s.active)) else null
     }
 }

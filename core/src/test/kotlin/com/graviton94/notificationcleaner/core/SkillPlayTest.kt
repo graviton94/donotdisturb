@@ -11,7 +11,9 @@ class SkillPlayTest {
     private fun hot(s: GameState)=e.startFever(s.copy(feverGaugeBp=10000),t)
 
     @Test fun realMissHalvesThenBreaksAndNeverDrainsGauge() {
-        val a=e.swipe(initial,1,t)!!
+        val guide=e.swipe(initial.copy(swipes=59),1,t)!!
+        assertEquals("hold",guide.judge!!.comboAction)
+        val a=e.swipe(initial.copy(swipes=60),1,t)!!
         assertEquals("halve",a.judge!!.comboAction)
         assertEquals(5,a.state.rhythm.combo)
         assertTrue(a.state.feverGaugeBp>=initial.feverGaugeBp)
@@ -33,6 +35,8 @@ class SkillPlayTest {
         assertEquals(7,b.state.rhythm.combo)
         assertTrue("double" in b.judge!!.techniques)
         assertEquals(750,b.planBonusPermille)
+        assertEquals(150,b.judge.techniqueBonusPermille)
+        assertFalse("nested" in b.judge.techniques)
         assertNull(b.state.rhythm.setup)
         assertEquals(b.state,e.swipe(restored,3,t+1000,true)!!.state)
         val changed=restored.copy(rows=restored.rows.map { if (it.id==1L) it.copy(id=999) else it })
@@ -56,13 +60,17 @@ class SkillPlayTest {
         val s=hot(initial).copy(rows=listOf("alarm","weather","memo","weather","alarm").mapIndexed { i,id ->
             Row((i+1).toLong(),RowKind.App,id,count=1,threshold=2)
         })
-        val a=e.swipe(s,3,t,true)!!
+        val natural=e.swipe(s,3,t,true)!!
+        assertEquals(0,natural.judge!!.techniqueBonusPermille)
+        val prepared=s.copy(rhythm=s.rhythm.copy(setup=SkillSetup(2,3,4,s.swipes,1,5)))
+        val a=e.swipe(prepared,3,t,true)!!
+        assertEquals(350,a.judge!!.techniqueBonusPermille)
         assertTrue("nested" in a.judge!!.techniques)
         assertTrue(a.judge.extendedMs in listOf(700L,1000L))
         assertEquals(s.feverUntil+a.judge.extendedMs,a.state.feverUntil)
         val wrong=a.beats.map { if (it is Beat.Merged && it.fromId==5L) it.copy(fromId=444) else it }
         assertFalse("nested" in SkillPlay.judge(s,2,2,wrong,ChoiceJudge("great",11,30),false,false,true,false).techniques)
-        val capped=e.swipe(s.copy(feverExtendedMs=4900),3,t)!!
+        val capped=e.swipe(prepared.copy(feverExtendedMs=4900),3,t)!!
         assertEquals(100L,capped.judge!!.extendedMs)
         assertEquals(5000L,capped.state.feverExtendedMs)
         assertEquals(0L,e.startFever(capped.state.copy(feverGaugeBp=10000),capped.state.feverUntil).feverExtendedMs)
@@ -73,6 +81,8 @@ class SkillPlayTest {
         val result=json(w.swipe(3,t+10,true))
         val token=result.getValue("feverPlaybackToken").jsonPrimitive.content
         val until=w.state.feverUntil
+        val rejected=json(w.swipe(w.state.rows.first().id,t+11,true))
+        assertEquals("playback",rejected["reason"]!!.jsonPrimitive.content)
         assertFalse(json(w.feverInputReady("stale",t+250))["ok"]!!.jsonPrimitive.boolean)
         w.snapshot(t+1010)
         assertEquals(until+1000,w.state.feverUntil)
@@ -94,6 +104,22 @@ class SkillPlayTest {
         w.offline(2500,t+2500)
         assertFalse(json(w.feverInputReady(token,t+3000))["ok"]!!.jsonPrimitive.boolean)
         assertFalse("feverPlaybackToken" in json(restored.swipe(restored.state.rows.first().id,t+3000)))
+    }
+
+    @Test fun fullOriginalSixRowsAreRequiredForDesignedNested() {
+        val ids=listOf("weather","alarm","weather","memo","alarm","weather","memo","alarm","memo")
+        val start=initial.copy(rows=ids.mapIndexed { i,app -> Row(i+1L,RowKind.App,app,count=1,threshold=2) })
+        val first=e.swipe(start,3,t)!!.state
+        assertEquals(1L,first.rhythm.setup?.outerUpper)
+        assertEquals(6L,first.rhythm.setup?.outerLower)
+        val saved=SaveCodec.decode(SaveCodec.encode(first))
+        val win=e.swipe(saved,4,t+100)!!.judge!!
+        assertEquals(350,win.techniqueBonusPermille)
+        assertTrue("nested" in win.techniques)
+        val replaced=saved.copy(rows=saved.rows.map { if (it.id==1L) it.copy(id=999) else it })
+        val fall=e.swipe(replaced,4,t+100)!!.judge!!
+        assertEquals(150,fall.techniqueBonusPermille)
+        assertTrue("layer" in fall.techniques)
     }
 
     @Test fun recoveryWindowTracksFeverAndChallengeStaysSeparate() {

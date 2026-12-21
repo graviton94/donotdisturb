@@ -4,7 +4,8 @@ import kotlinx.serialization.Serializable
 
 /** The promised move is valid for exactly one input and only on these same three rows. */
 @Serializable
-data class SkillSetup(val upper: Long, val gap: Long, val lower: Long, val swipe: Int) {
+data class SkillSetup(val upper: Long, val gap: Long, val lower: Long, val swipe: Int,
+                      val outerUpper: Long? = null, val outerLower: Long? = null) {
     fun intact(s: GameState): Boolean {
         val i = s.rows.indexOfFirst { it.id == gap }
         return s.swipes == swipe && i in 1 until s.rows.lastIndex &&
@@ -17,10 +18,12 @@ internal object SkillPlay {
     const val PLAYBACK_CAP = 6000L
 
     fun bonus(combo: Int) = when {
-        combo >= 20 -> 800
-        combo >= 10 -> 500
-        combo >= 6 -> 250
-        combo >= 3 -> 100
+        combo >= 80 -> 200
+        combo >= 40 -> 160
+        combo >= 20 -> 120
+        combo >= 10 -> 80
+        combo >= 6 -> 50
+        combo >= 3 -> 30
         else -> 0
     }
 
@@ -34,8 +37,11 @@ internal object SkillPlay {
         for (left in listOf(index-2,index-1)) {
             if (!pair(s,left,left+3,threshold)) continue
             val gap = s.rows[2*left+3-index]
-            if (gap.kind == RowKind.App || gap.kind == RowKind.Spam)
-                return SkillSetup(s.rows[left].id,gap.id,s.rows[left+3].id,s.swipes+1)
+            if (gap.kind == RowKind.App || gap.kind == RowKind.Spam) {
+                val layered = pair(s,left-1,left+4,threshold)
+                return SkillSetup(s.rows[left].id,gap.id,s.rows[left+3].id,s.swipes+1,
+                    if (layered) s.rows[left-1].id else null, if (layered) s.rows[left+4].id else null)
+            }
         }
         return null
     }
@@ -64,6 +70,15 @@ internal object SkillPlay {
             burst(beats,s.rows[index-2].id,s.rows[index+2].id)>inner
         val setup = !merged && r.setup == null && setup(s,index,threshold)!=null
         val completed = inner >= 0 && r.setup?.let { it.gap==removed.id && it.intact(s) } == true
+        val designed = completed || (planned && inner >= 0)
+        // A refill after the first move may coincidentally supply a matching outer row.
+        val designedNested = completed && nested && r.setup?.outerUpper == s.rows[index-2].id &&
+            r.setup?.outerLower == s.rows[index+2].id
+        val techniqueBonus = when {
+            designedNested -> 350
+            designed -> 150
+            else -> 0
+        }
         val success = merged || bursts>0
         val keep = !success && (forced || setup || removed.kind !in setOf(RowKind.App,RowKind.Wild))
         val action = when {
@@ -80,27 +95,27 @@ internal object SkillPlay {
         }
         val tags = buildList {
             if (setup) add("setup")
-            if (planned || completed) add("double")
-            if (nested) add("nested")
+            if (designed) add("double")
+            if (nested) add(if (designedNested) "nested" else "layer")
             if (forecast) add("forecast")
             if (removed.kind==RowKind.Spam && bursts>0) add("counter")
             if (bursts>=9) add("cascade")
         }
         val skill = when {
             !success -> if (keep) "hold" else "miss"
-            nested && (planned || completed) && forecast -> "legendary"
-            nested || planned || completed -> "amazing"
+            designedNested && forecast -> "legendary"
+            designed -> "amazing"
             else -> raw.grade
         }
         val extra = when {
             !fever || !success -> 0L
             bursts>=9 -> 1000L
-            nested -> 700L
+            designedNested -> 700L
             raw.grade=="perfect" && inner>=0 -> 300L
             else -> 0L
         }.coerceAtMost(EXTENSION_CAP-s.feverExtendedMs.coerceIn(0,EXTENSION_CAP))
         return raw.copy(combo=combo,comboBonusPermille=if (success) bonus(combo) else 0,
-            skillGrade=skill,comboAction=action,techniques=tags,extendedMs=extra)
+            skillGrade=skill,comboAction=action,techniques=tags,extendedMs=extra,techniqueBonusPermille=techniqueBonus)
     }
 }
 
