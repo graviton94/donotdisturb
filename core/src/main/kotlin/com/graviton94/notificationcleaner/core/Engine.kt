@@ -296,6 +296,7 @@ data class SwipeOutcome(
     val stageBonusPermille: Int = 0,
     val forecastHit: Boolean = false,
     val planBonusPermille: Int = 0,
+    val mutationLink: MutationLink? = null,
 ) {
     val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid + prestigeCarryPaid
 }
@@ -1512,8 +1513,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             }
             return spawnedSpam
         }
+        val linkMove = if (!swapping) mutationLink(state,index,now) else null
         fun matches(at: Int) = at in 1 until rows.size && (canMerge(s, rows[at - 1], rows[at]) ||
-            (merges == 0 && at == index && rushContact(state,now,removed,rows[at-1],rows[at])))
+            (merges == 0 && at == index && (linkMove!=null || rushContact(state,now,removed,rows[at-1],rows[at]))))
         fun remainingLanding(): Int? {
             while (landings.isNotEmpty()) {
                 val (above, below) = landings.removeFirst()
@@ -2192,7 +2194,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) ordinaryPaid - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
-            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund) 1 else 0, relaySteps, followAdded, judge, rhythmMove?.note==true, rhythmMove?.prize ?: 0, forecastHit && state.pattern.isEmpty(), planBonus)
+            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund) 1 else 0, relaySteps, followAdded, judge, rhythmMove?.note==true, rhythmMove?.prize ?: 0, forecastHit && state.pattern.isEmpty(), planBonus, linkMove)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */
@@ -2396,7 +2398,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun mergeTargets(s: GameState): List<Row> = s.rows.indices.filter { i ->
         val a = s.rows.getOrNull(i - 1)
         val b = s.rows.getOrNull(i + 1)
-        a != null && b != null && canMerge(s, a, b)
+        a != null && b != null && (canMerge(s, a, b) || mutationLink(s,i)!=null)
     }.map { s.rows[it] }
 
     fun tutorialTarget(s: GameState, now: Long): Long? =
@@ -2410,7 +2412,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val lower = s.rows[i + 1]
             if (middle.kind !in setOf(RowKind.App, RowKind.Spam, RowKind.Wild)) continue
             if (gameOnly && !isGameRow(upper) && !isGameRow(lower)) continue
-            if (canMerge(s, upper, lower) && upper.count + lower.count >= rules.threshold)
+            if ((canMerge(s, upper, lower) || mutationLink(s,i)!=null) && upper.count + lower.count >= rules.threshold)
                 return middle.id to listOf(upper.id, lower.id)
         }
         return null
@@ -2487,12 +2489,13 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         for ((i, row) in rows.withIndex()) {
             val before = rows.getOrNull(i - 1)
             val after = rows.getOrNull(i + 1)
-            val o = if (before != null && after != null && (canMerge(state, before, after) || rushContact(state,now,row,before,after)))
+            val link = mutationLink(state,i,now)
+            val o = if (before != null && after != null && (canMerge(state, before, after) || link!=null || rushContact(state,now,row,before,after)))
                 swipe(state, row.id, now, preview = true) else null
             val chain = o?.chain ?: 0
             val merges = o?.beats?.count { it is Beat.Merged } ?: 0
             val kind = when (row.kind) { RowKind.Event -> 2; RowKind.Spam -> 1; else -> 0 }
-            val hit = chain > 0 && state.pattern.isEmpty() && forecast(state)?.let { it == before?.app || it == after?.app } == true
+            val hit = chain > 0 && state.pattern.isEmpty() && forecast(state)?.let { it == before?.app || (link==null && it == after?.app) } == true
             val key = ((chain + (if (hit) 3 else 0)).toLong() * (rows.size + 1) + merges) * 3 + kind
             if (key >= bestKey) { best = row.id; bestKey = key }
         }

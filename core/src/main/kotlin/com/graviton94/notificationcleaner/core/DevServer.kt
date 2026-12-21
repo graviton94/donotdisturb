@@ -23,12 +23,12 @@ fun serve(
     recoveryJobs: Boolean = false,
     notificationSwap: Boolean = false, spamFilterSteps: Boolean = false, spamShield: Boolean = false,
     starMode: StarMode = StarMode.Off, growthV1: Boolean = false,
-    appEffectRefresh: AppEffectPilot = AppEffectPilot.Off, skillPlay: Boolean = false,
+    appEffectRefresh: AppEffectPilot = AppEffectPilot.Off, skillPlay: Boolean = false, mutationLinks: Boolean = false,
 ) {
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile
     require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
-    val live = Engine(if (skillPlay) RuleSet.growthV1().copy(skillPlay=true) else if (growthV1) RuleSet.growthV1() else RuleSet.play().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
+    val live = Engine(if (skillPlay) RuleSet.growthV1().copy(skillPlay=true,mutationLinks=mutationLinks) else if (growthV1) RuleSet.growthV1() else RuleSet.play().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
         deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs, notificationSwapPilot = notificationSwap,
         spamFilterStepsPilot = spamFilterSteps, spamShieldPilot = spamShield, appEffectRefresh = appEffectRefresh))
     fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
@@ -277,6 +277,17 @@ internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? 
             base.copy(level=20, runEarned=engine.rules.levelP(20),active=deck,
                 appLevels=deck.associateWith { 1 }+pair.associateWith { 35 })
                 .withAccount { it.copy(premium=pair.associateWith { 3 }) }
+        }
+        "linkMedia", "linkDaily" -> {
+            if (!engine.rules.mutationLinks) return null
+            val (app,partner) = if (kind=="linkMedia") "game_blocks" to "ott" else "game_monster" to "weather"
+            val deck=listOf("alarm","memo","flash",app,partner,"settings","phone","mail")
+            val rows=listOf("alarm",app,"memo",partner,"flash","settings","phone","mail","memo","alarm")
+            engine.newGame(now,5,Backup(cloud=Cloud(syncs=2))).copy(level=85,swipes=80,nextId=20,
+                active=deck,appLevels=deck.associateWith { 100 },
+                rows=rows.mapIndexed { i,id -> Row(i+1L,RowKind.App,id,count=1,threshold=engine.rules.threshold) })
+                .withAccount { it.copy(premium=mapOf(app to 5),prestigeExchange=PrestigeExchangeInventory(
+                    mutation=MutationResearchRight(app))) }
         }
         "mutation" -> {
             val base = syncOfferFixture(engine,now)

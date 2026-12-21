@@ -4,11 +4,13 @@ import os
 from pathlib import Path
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 from urllib.request import urlopen
 from urllib.error import URLError
 
+links = '--mutation-links' in sys.argv[1:]
 lib = Path(__file__).resolve().parent/'build/install/economy-sim/lib/*'
 java = str(Path(os.environ['JAVA_HOME'])/'bin/java') if 'JAVA_HOME' in os.environ else 'java'
 with socket.socket() as sock:
@@ -22,7 +24,7 @@ def read(path,offset=0):
 
 with tempfile.TemporaryDirectory() as root:
     p=subprocess.Popen([java,'-cp',str(lib),'com.graviton94.notificationcleaner.core.ExamplesKt',
-                        'serve',str(port),root,'--skill-play'])
+                        'serve',str(port),root,'--mutation-links' if links else '--skill-play'])
     try:
         for _ in range(120):
             if p.poll() is not None:
@@ -32,6 +34,16 @@ with tempfile.TemporaryDirectory() as root:
                 break
             except URLError:
                 time.sleep(.1)
+        for kind,app,partner in [('linkMedia','game_blocks','ott'),('linkDaily','game_monster','weather')]:
+            state=read('growthFixture?kind='+kind)
+            if not links:
+                assert state.get('reason')=='invalid_fixture'
+                continue
+            expected={'app':app,'partner':partner,'rowId':3,'matchIds':[2,4]}
+            assert expected in state['mutationLinks']
+            out=read('swipe?id=3')
+            assert out['ok'] and out['mutationLink']==expected
+            print(kind,out['mutationLink'])
         read('growthFixture?kind=plan')
         first=read('swipe?id=2')
         second=read('swipe?id=3',100)
@@ -57,6 +69,7 @@ with tempfile.TemporaryDirectory() as root:
         row=read('hint',2500)['id']
         ranked=read(f'swipe?id={row}&playback=1',2600)
         assert ranked['ok'] and 'judge' not in ranked and 'feverPlaybackToken' not in ranked
+        assert 'mutationLinks' not in ranked['state'] and 'mutationLink' not in ranked
         print('challenge isolated')
     finally:
         p.terminate()

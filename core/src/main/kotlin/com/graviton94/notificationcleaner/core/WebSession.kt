@@ -2189,6 +2189,8 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                     put("followPermille",play.followPermille)
                     put("cascadeReady",s.cascadeReady && play.followPermille>0)
                 }
+                if (engine.rules.mutationLinks && home==null && !s.challengeBoard)
+                    put("mutationLinks",JsonArray(engine.mutationLinks(s,now).map { it.json() }))
                 putRhythm(engine,s,now)
                 put("refillMatchCount",engine.rules.previewCount)
                 if (s.pattern.isEmpty()) putJsonArray("nextRefill") {
@@ -2472,7 +2474,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
     ): JsonObject = buildJsonObject {
         put("ok", true)
         if (home == null && engine.rules.starMode == StarMode.PathTen && !before.challengeBoard)
-            setHistory.record(runKey(before), o, before.freeSwipes > 0 && !engine.guideSwipe(before))
+            setHistory.record(runKey(before), o, before.freeSwipes > 0, engine.guideSwipe(before), engine.stageLive(before,now))
         putProgress(before, now, "swipe", scenes)
         reading?.let {
             putJsonObject("chainReadingResult") {
@@ -2513,6 +2515,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                 }
             }
         }
+        o.mutationLink?.let { put("mutationLink",it.json()) }
         put("earned", big(o.earned))
         if (state.recoveryJob?.swapGranted == true && before.recoveryJob?.swapGranted != true) {
             put("recoverySwapGranted", true)

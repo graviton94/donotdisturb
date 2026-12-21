@@ -1,4 +1,9 @@
 # 화면 세션 → 주도 세션 발주 보관함 (미전달)
+## 12/21 변이 연결 · 개발판 검수 요청
+
+- 기본판 변경 없음. 개발 서버에서만 `--mutation-links`로 켜고 [변이 연결 §1~2](../balance/api-changes.md)를 본다. `growthFixture?kind=linkMedia`와 `linkDaily`에서 각각 3번을 밀어 4→2 합체와 2번 폭발을 확인한다.
+- 예시 `{"mutationLinks":[{"app":"game_blocks","partner":"ott","rowId":3,"matchIds":[2,4]}]}`. 성공한 응답에는 같은 객체가 `mutationLink`로 온다. 자동 힌트를 바꾸거나 두 수 마름모를 재사용하지 않는다. 먼저 변이 상세에서 짝이 되는 분류를 읽고 판에서 차이를 이해하는지 확인해 달라. 신규 연출·발주 없음.
+- 실험판 설명 후보 `mutation_link_media` “미디어 앱과도 합쳐져요” / “Also merges with media apps”, `mutation_link_daily` “생활 앱과도 합쳐져요” / “Also merges with daily apps”. 가운데 한 줄을 직접 밀 때만 적용한다. 출시판에 미리 노출하지 않는다.
 
 ## 12/21 피버 시간 보전 · 실험판 확인 요청
 
