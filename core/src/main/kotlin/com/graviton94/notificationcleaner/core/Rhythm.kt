@@ -8,6 +8,8 @@ import kotlinx.serialization.json.*
 data class Rhythm(
     val plan: ForecastPlan? = null,
     val combo: Int = 0,
+    val missed: Boolean = false,
+    val setup: SkillSetup? = null,
     val noteNext: String? = null,
     val untilStage: Int = 48,
     val stageEnd: Long = 0,
@@ -18,8 +20,16 @@ data class Rhythm(
     fun kind(now: Long) = if ((stageNo + if (active(now)) 0 else 1) % 2 == 1) "forecast_hunt" else "spam_rush"
 }
 
-data class ChoiceJudge(val grade: String, val combo: Int, val comboBonusPermille: Int) {
+data class ChoiceJudge(val grade: String, val combo: Int, val comboBonusPermille: Int,
+    val skillGrade: String? = null, val comboAction: String? = null,
+    val techniques: List<String> = emptyList(), val extendedMs: Long = 0) {
     fun json() = buildJsonObject {
+        if (skillGrade!=null) {
+            put("skillGrade",skillGrade)
+            put("comboAction",comboAction)
+            put("techniques", JsonArray(techniques.map(::JsonPrimitive)))
+            put("feverAddedMs",extendedMs)
+        }
         put("grade",grade); put("combo",combo); put("comboBonusPermille",comboBonusPermille)
     }
     companion object {

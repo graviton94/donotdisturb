@@ -166,14 +166,14 @@ fun main(args: Array<String> = emptyArray()) {
         val options = args.drop(1)
         val positional = options.filterNot { it.startsWith("--") }
         val saveTo = options.singleOrNull { it.startsWith("--save-to=") }
-        val growth = "--growth-v1" in options
-        if (growth) require(options.filter { it.startsWith("--") }.all { it == "--growth-v1" || it == saveTo }) {
+        val growth = "--growth-v1" in options || "--skill-play" in options
+        if (growth) require(options.filter { it.startsWith("--") }.all { it == "--growth-v1" || it == "--skill-play" || it == saveTo }) {
             "Use --growth-v1 without individual rule overrides"
         }
         val starMode = options.singleOrNull { it.startsWith("--star-mode=") }
         val appEffects = options.singleOrNull { it == "--app-effects" || it.startsWith("--app-effects=") }
         require(positional.size <= 3 && options.all {
-            !it.startsWith("--") || it in listOf("--growth-v1", "--mutation-trial", "--prestige-exchange", "--deck-upgrades", "--recovery-jobs",
+            !it.startsWith("--") || it in listOf("--growth-v1", "--skill-play", "--mutation-trial", "--prestige-exchange", "--deck-upgrades", "--recovery-jobs",
                 "--board-tools", "--notification-swap", "--spam-filter-steps", "--spam-shield") || it == appEffects || it == starMode ||
                 (it == saveTo && it.substringAfter("=").isNotEmpty())
         }) { "serve [port] [assets] [initialSave] [--growth-v1] [--mutation-trial] [--prestige-exchange] [--deck-upgrades] [--recovery-jobs] [--board-tools|--notification-swap|--spam-filter-steps|--spam-shield] [--star-mode=Off|Evolved|Sets|RankSets|Path|PathTen] [--app-effects=mode] [--save-to=path]" }
@@ -182,7 +182,7 @@ fun main(args: Array<String> = emptyArray()) {
             java.io.File(positional.getOrNull(1) ?: "../app/src/main/assets/game"),
             positional.getOrNull(2)?.let { java.io.File(it) },
             saveTo?.substringAfter("=")?.let { java.io.File(it) },
-            growthV1 = growth,
+            growthV1 = growth, skillPlay = "--skill-play" in options,
             mutationTrial = "--mutation-trial" in options,
             prestigeExchange = "--prestige-exchange" in options,
             deckUpgrades = "--deck-upgrades" in options,

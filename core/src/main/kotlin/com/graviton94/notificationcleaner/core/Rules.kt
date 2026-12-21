@@ -37,6 +37,7 @@ data class RuleSet(
     val baseRows: Int = 7,
     val choiceBoard: Boolean = false,
     val rhythm: Boolean = false,
+    val skillPlay: Boolean = false,
     val planPermille: Int = 0,
     val boardIncomePermille: Int = 1000,
     val previewCount: Int = 3,

@@ -103,6 +103,7 @@ data class GameState(
     val assists: Map<Assist, Int> = emptyMap(),
     val feverGaugeBp: Int = 0,
     val feverUntil: Long = 0,
+    val feverExtendedMs: Long = 0,
     val feverDurationAtStart: Long = 0,
     val feverMultAtStart: Int = 0,
     val energy: Int,
@@ -456,7 +457,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun startFever(s: GameState, now: Long): GameState {
         if (s.challengeBoard || s.feverGaugeBp < 10_000 || feverActive(s, now)) return s
         val duration = feverDurationMs(s)
-        return s.copy(feverGaugeBp = 0, feverUntil = now + duration, feverSurge = false,
+        return s.copy(feverGaugeBp = 0, feverUntil = now + duration, feverExtendedMs = 0, feverSurge = false,
             feverDurationAtStart = duration, feverMultAtStart = feverMultiplier(s))
     }
 
@@ -1931,7 +1932,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 val alternative = swipe(state,candidate.id,now,preview=false,gradeOnly=true) ?: continue
                 best = best.max(alternative.earned)
             }
-            ChoiceJudge.rate(score,best,state.rhythm.combo)
+            val raw = ChoiceJudge.rate(score,best,state.rhythm.combo)
+            if (rules.skillPlay) SkillPlay.judge(state,index,rules.threshold,beats,raw,planBonus>0,
+                forecastHit && state.pattern.isEmpty(),fever,guideSwipe(state) || mergeTargets(state).isEmpty()) else raw
         } else null
         if (judge!=null && judge.comboBonusPermille>0) scaleEarned(1000L+judge.comboBonusPermille,1000)
         val directEarned = earned
@@ -1994,7 +1997,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             level = level,
             swipes = s.swipes + 1,
             rhythm = rhythmMove?.next?.copy(combo=judge!!.combo)
-                ?: if (swapping) s.rhythm.copy(combo=0,noteNext=null,plan=null) else s.rhythm,
+                ?: if (swapping) s.rhythm.copy(combo=0,noteNext=null,plan=null,setup=null,missed=false) else s.rhythm,
             pattern = pattern,
             nextId = nextId,
             regionCleared = s.regionCleared.toMutableMap().also { m -> regionAdd.forEach { (k, v) -> m.merge(k, v, BigInteger::add) } },
@@ -2151,6 +2154,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (rhythmMove!=null && physicalBursts==0 && state.active==next.active && canSwipe(next,now)) {
             val reserved = plans(state,now).firstOrNull { it.first==rowId && it.second.valid(this,next) }
             if (reserved!=null) next = next.copy(rhythm=next.rhythm.copy(plan=reserved.second))
+        }
+        if (judge?.skillGrade!=null) {
+            val setup = if ("setup" in judge.techniques) SkillPlay.setup(state,index,rules.threshold)?.takeIf { it.intact(next) } else null
+            next = next.extendFever(judge.extendedMs).copy(
+                feverExtendedMs=state.feverExtendedMs+judge.extendedMs,
+                rhythm=next.rhythm.copy(setup=setup,missed=judge.skillGrade=="miss"))
         }
         if (!state.challengeBoard) next = next.copy(runTimes = next.runTimes.mark(next))
         if (usesBattery && state.energy > 0 && next.energy == 0) {

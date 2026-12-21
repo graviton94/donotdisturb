@@ -23,12 +23,12 @@ fun serve(
     recoveryJobs: Boolean = false,
     notificationSwap: Boolean = false, spamFilterSteps: Boolean = false, spamShield: Boolean = false,
     starMode: StarMode = StarMode.Off, growthV1: Boolean = false,
-    appEffectRefresh: AppEffectPilot = AppEffectPilot.Off,
+    appEffectRefresh: AppEffectPilot = AppEffectPilot.Off, skillPlay: Boolean = false,
 ) {
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile
     require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
-    val live = Engine(if (growthV1) RuleSet.growthV1() else RuleSet.play().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
+    val live = Engine(if (skillPlay) RuleSet.growthV1().copy(skillPlay=true) else if (growthV1) RuleSet.growthV1() else RuleSet.play().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
         deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs, notificationSwapPilot = notificationSwap,
         spamFilterStepsPilot = spamFilterSteps, spamShieldPilot = spamShield, appEffectRefresh = appEffectRefresh))
     fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
@@ -92,7 +92,8 @@ fun serve(
             "buyCloud" -> session.buyCloud(q.getValue("item"), now)
             "info" -> """{"version":"dev","package":"devserver"}"""
             "wipe" -> { session = sessionFor(now = now); session.snapshot(now) }
-            "swipe" -> session.swipe(q.getValue("id").toLong(), now)
+            "swipe" -> session.swipe(q.getValue("id").toLong(), now, q["playback"]=="1")
+            "feverInputReady" -> session.feverInputReady(q["token"].orEmpty(),now)
             "fever" -> session.fever(now)
             "hint" -> session.hint(now)
             "resumeBatteryGoal" -> session.resumeBatteryGoal(now)

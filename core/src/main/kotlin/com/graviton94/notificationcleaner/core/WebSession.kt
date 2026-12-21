@@ -73,7 +73,43 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         openingPricePending = false
     }
 
+    // Only a host that explicitly requests playback timing can pause a fever.
+    private class Playback(val token: String, val started: Long, var credited: Long, var until: Long)
+    private var playback: Playback? = null
+
+    private fun accountPlayback(now: Long) {
+        val p = playback ?: return
+        if (home!=null || state.feverUntil!=p.until || now<p.started) {
+            playback=null
+            return
+        }
+        val elapsed=(now-p.started).coerceAtMost(SkillPlay.PLAYBACK_CAP)
+        if (elapsed>p.credited) {
+            state=state.extendFever(elapsed-p.credited)
+            p.credited=elapsed
+            p.until=state.feverUntil
+        }
+        if (elapsed>=SkillPlay.PLAYBACK_CAP) playback=null
+    }
+
+    fun feverInputReady(token: String, now: Long): String {
+        val p = playback
+        val ok = p!=null && p.token==token && now>=p.started && state.feverUntil==p.until && home==null
+        if (ok) {
+            accountPlayback(now)
+            playback=null
+        }
+        return buildJsonObject {
+            put("ok",ok)
+            if (ok) {
+                put("pausedMs",p!!.credited)
+                put("activeMs",(state.feverUntil-now).coerceAtLeast(0))
+            }
+        }.toString()
+    }
+
     private fun tick(now: Long): GameState {
+        accountPlayback(now)
         lockOpeningPrice()
         state = engine.tick(state, now).expireRewardClaims(now)
         if (!deferPassDaily) state = shop.claimPassDaily(state, now)
@@ -223,13 +259,17 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
     }
 
     /** A player swipe. Null outcome = refused (no battery, row gone). */
-    fun swipe(rowId: Long, now: Long): String {
+    fun swipe(rowId: Long, now: Long): String = swipe(rowId,now,false)
+
+    fun swipe(rowId: Long, now: Long, timePlayback: Boolean): String {
         val current = tick(now)
         val ranked = challengeRule
         if (home != null && (now >= challengeEnds || (ranked != null && challengeMoves.size >= ranked.swipeLimit)))
             return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
         val o = engine.swipe(current, rowId, now, visuals = true)
             ?: return buildJsonObject { put("ok", false); put("reason", if (!engine.canSwipe(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
+        playback = if (timePlayback && o.fever && o.judge?.skillGrade!=null && home==null)
+            Playback(java.util.UUID.randomUUID().toString(), now, 0, o.state.feverUntil) else null
         val reading = if (home == null) chainReading.record(current, o, runKey(current)) { engine.chainSetup(current) } else null
         state = if (home == null) meta.record(o.state, o, now) else o.state
         if (o.chain > 0) rememberBond("burst",now)
@@ -284,6 +324,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
     fun canSettleOffline(awayMs: Long): Boolean = home == null && awayMs >= offlineMinimumMs
 
     fun offline(awayMs: Long, now: Long): String {
+        playback=null
         lockOpeningPrice()
         val before = state
         if (home == null) {
@@ -1705,6 +1746,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         lockOpeningPrice()
         if (home != null) return buildJsonObject { put("ok", false); put("reason", "active") }.toString()
         val (used, board) = challengeMeta.startChallenge(engine.tick(state, now), now) ?: return buildJsonObject { put("ok", false); put("reason", "keys") }.toString()
+        playback=null
         home = used.copy(lastActiveSwipeAt = -1)
         state = board
         challengeEnds = now + RANK_RUN_MS
@@ -2326,6 +2368,10 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
             put("gauge", if (home == null) s.feverGaugeBp / 100 else 0)
             put("ready", home == null && activeMs == 0L && s.feverGaugeBp >= 10_000)
             put("activeMs", activeMs)
+            if (home==null && engine.rules.skillPlay) {
+                put("extendedMs",if (activeMs>0) s.feverExtendedMs else 0L)
+                put("extensionCapMs",SkillPlay.EXTENSION_CAP)
+            }
             put("durationMs", if (activeMs > 0 && s.feverDurationAtStart > 0) s.feverDurationAtStart else engine.feverDurationMs(s))
             put("multPermille", if (activeMs > 0) s.feverMultAtStart else engine.feverMultiplier(s))
             put("level", engine.feverLevel(s))
@@ -2480,6 +2526,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         val tierMax = o.beats.filterIsInstance<Beat.Burst>().maxOfOrNull { Catalog.app(it.valueApp).tier }
         putFeverBeats(beats = o.beats.map { beat(it, before.lastEarned, tierMax) })
         val snapshot = snap(state,now)
+        if (o.judge?.skillGrade!=null && o.fever) playback?.let { put("feverPlaybackToken",it.token) }
         val grade = o.judge?.json()
         if (grade!=null) put("judge",grade)
         if (grade!=null && before.pattern.isEmpty()) put("forecastHit",o.forecastHit)
