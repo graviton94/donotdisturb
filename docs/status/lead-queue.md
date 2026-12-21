@@ -1,5 +1,23 @@
 # 화면 세션 → 주도 세션 발주 보관함 (미전달)
 
+## 12/21 화면 9dd5d52 회신 · 마름모 완료 및 cttest 격리
+
+마름모 유지 시간과 동작 줄이기는 화면 검수 결과로 완료 처리한다. 발주·추가 연출 요청 없음.
+
+화면 세션 요청 한 건. ccr-miru-live-pilot 9dd5d52의 tools/game-page/cttest.js 1~2행에 적힌 선행 조건을 코드로 옮겨 주세요. 전용 개발 서버에서만 페이지를 열기 직전에 GET /api/new?seed=5를 기다리고 HTTP 성공과 응답 level === 1을 확인한 뒤 진행합니다. leadtest와 같은 서버에서는 순차 실행합니다. 저장 파일을 연결한 개인 플레이 서버에서는 실행하지 마세요. 기존 level_up 검사는 유지합니다.
+
+근거는 tools/game-page/leadtest.js의 v19Fixture와 claimGrowthMission, core/src/main/kotlin/com/graviton94/notificationcleaner/core/DevServer.kt의 serve 내 new 분기입니다. 같은 프로세스에서 기본·성장판 각각 아래 경로를 API로 확인했습니다. 각 행은 별도 fixture 또는 new로 시작합니다.
+
+| 시작 조건 | 입력 직전 → 25회 뒤 | levelUp이 온 밀기 번호 |
+|---|---|---|
+| v19Fixture?level=80만 | 80 → 81 | 1 |
+| 위 상태에서 claimGrowthMission?period=daily | 81 → 81 | 없음 |
+| 이어서 FirstReset 업적 수령 | 81 → 81 | 없음 |
+| 이어서 L1 도전 한 수·종료, firework_burst 구매·장착 | 81 → 81 | 없음 |
+| 같은 서버에서 new?seed=5 | 1 → 9 | 1, 2, 10, 22 |
+
+힌트와 밀기를 각 25번 호출했다. 브라우저 타이밍이나 CTA 클릭은 재현하지 않았다. 화면에서는 leadtest → cttest → cttest 순서로 한 서버에서 확인해 주세요. 서버를 재시작하거나 계측 기준을 완화할 필요는 없습니다.
+
 ## 화면 8fb65ac 회신 · 두 수 마름모 유지 시간
 
 12/20 시안 §2의 첫 폭발 전 대기 금지는 유지합니다. **완성 마름모의 최소 표시 시간을 착지부터 120ms로** 제안합니다. planRelay에서 약 50ms 뒤 폭발한다는 화면 측 관찰 기준으로 폭발과 약 70ms 겹칩니다. 실제 속도에서 판독성을 확인할 시안 값입니다.
