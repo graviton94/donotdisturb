@@ -439,7 +439,6 @@
  "s_to_reward": "s to reward",
  "same_apps_snap_together_4": "Same apps touch — instant POP!",
  "same_apps_stick_together": "Same apps stick together",
- "save_conflict_body": "This phone: Lv {0}<br>Cloud: Lv {1} (saved {2})",
  "save_conflict_title": "Choose which progress to use",
  "set_of": "Set of {0}",
  "settings": "Settings",
@@ -2103,5 +2102,12 @@
  "ms_title_got": "Title {0} unlocked",
  "chal_time": "Time left",
  "chal_left_n": "{0} swipes left",
- "be_contest": "Weekly contest (no battery)"
+ "be_contest": "Weekly contest (no battery)",
+ "save_higher": "Higher level",
+ "save_this_phone": "This phone",
+ "save_cloud": "Cloud",
+ "save_now_playing": "Playing now",
+ "save_at": "Saved {0}",
+ "save_lose_phone": "The save on this phone will be erased",
+ "save_lose_cloud": "The cloud save will be erased"
 }

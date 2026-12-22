@@ -439,7 +439,6 @@
  "s_to_reward": "초 뒤 보상",
  "same_apps_snap_together_4": "같은 앱끼리 닿으면 바로 펑!",
  "same_apps_stick_together": "같은 앱이 위아래로 붙어요",
- "save_conflict_body": "이 폰: Lv {0}<br>클라우드: Lv {1} ({2} 저장)",
  "save_conflict_title": "사용할 진행 선택",
  "set_of": "세트 {0}개",
  "settings": "설정",
@@ -2103,5 +2102,12 @@
  "ms_title_got": "칭호 {0} 획득",
  "chal_time": "남은 시간",
  "chal_left_n": "밀기 {0}번 남음",
- "be_contest": "주간전 (배터리 안 써요)"
+ "be_contest": "주간전 (배터리 안 써요)",
+ "save_higher": "레벨이 더 높아요",
+ "save_this_phone": "이 폰",
+ "save_cloud": "클라우드",
+ "save_now_playing": "지금 하던 진행",
+ "save_at": "{0} 저장",
+ "save_lose_phone": "이 폰의 진행은 지워져요",
+ "save_lose_cloud": "클라우드의 진행은 지워져요"
 }

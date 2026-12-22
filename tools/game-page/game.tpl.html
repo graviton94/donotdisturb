@@ -1553,6 +1553,12 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #cr-rank{min-height:64px;display:grid;place-items:center}#cr-rank>*{width:100%}
 .ms-h{display:flex;align-items:baseline;gap:8px}.ms-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.ms{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 10px 12px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line);text-align:center;min-width:0}.ms-m{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;color:#fff;background:linear-gradient(#C9C3D6,#8F87A3);box-shadow:inset 0 0 0 4px #ffffff66,0 3px 0 #0002}.ms-m svg{width:28px;height:28px}.ms.t1 .ms-m{background:linear-gradient(#F2BE9A,#B8683A)}.ms.t2 .ms-m{background:linear-gradient(#E6EDF8,#8C9BB8)}.ms.t3 .ms-m{background:linear-gradient(#FFE27A,#F0A000)}.ms.t4 .ms-m{background:linear-gradient(#B8F1FF,#7C5CFF)}.ms b{font:800 14px/1.2 var(--font);color:var(--m-on-surface)}.ms small{min-height:32px;font:600 12px/1.35 var(--font);color:var(--m-on-sv);word-break:keep-all;text-wrap:balance}.ms-s{display:flex;gap:4px}.ms-s i{width:16px;height:6px;border-radius:3px;background:#0002}.ms-s i.on{background:#F0A000}.ms .prog{width:100%;margin:0}.ms em{font:700 12px/1 var(--font);font-style:normal;color:var(--m-on-sv)}.ms-t,.ms .btn,.ms .cap{margin-top:3px;font:700 12px/1.2 var(--font)}.ms-t{padding:8px 0;color:var(--m-on-sv);opacity:.75}.ms .btn{max-width:100%;height:auto;min-height:32px;padding:4px 10px;white-space:normal}
 .toast.medal{flex-direction:row;padding:8px 20px 8px 9px;border:2px solid #F0B93A;border-radius:32px;background:linear-gradient(#FFFDF2,#FFEFC2);color:#2A1E14;text-align:left}.toast.medal .ms-m{flex:none;width:46px;height:46px}.toast.medal .ms-m svg{width:24px;height:24px;color:#fff}.toast.medal b{display:block;margin-bottom:3px;font:800 12.5px/1.1 var(--font);color:#8A5A00}.toast.medal>span:last-child{font:800 15px/1.2 var(--font)}.toast.medal small{display:block;min-height:0;margin-top:3px;font:700 12px/1.2 var(--font);color:#5B3FC4}
+#cf[data-pick=save] #cf-no{display:none}#cf .sv-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#cf .sv{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:18px 6px 12px;border:2px solid #CFC8DA;border-radius:18px;background:#FFFDF8;color:#2A1E14;font-family:var(--font)}
+#cf .sv svg{width:26px;height:26px;color:#8A8296}#cf .sv small{font:700 13px/1.2 var(--font);color:#6B6478}#cf .sv b{font:900 24px/1.1 var(--font)}#cf .sv span{font:600 11.5px/1.3 var(--font);color:#6B6478}
+#cf .sv[aria-pressed=true]{border-color:#2A1E14;background:#EFE4FF;box-shadow:0 3px 0 #2A1E14}#cf .sv[aria-pressed=true] svg{color:#7A44E0}
+#cf .sv em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:4px 9px;border-radius:99px;background:#16944A;color:#fff;font:800 11px/1 var(--font);white-space:nowrap}
+#cf .sv-warn{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 4px;color:#B3261E;font:700 13px/1.35 var(--font)}#cf .sv-warn svg{width:17px;height:17px;flex:none}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -4816,7 +4822,7 @@ const shadeEl = $('shade'), sheetEl = $('sheet'), scrimEl = $('scrim');
 let upOrder = null;
 let sheetFresh = false, P = null, sheetKind = null, upMode = '1', shopTier = 0, armReset = false, armSync = false;
 let syncQ = null, syncOffer = null;   // syncOffer: the core's GB offer right after a factory reset, until the player answers it   // the sync quote on screen: { loading } | { plan, pick, more, sending } (api-changes.md 동기화 확인 견적)
-const ICONP = { trophy: 'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5a3.500 3.500 0 0 0 3.800 4M16 6h3.500a3.500 3.500 0 0 1-3.800 4M12 14v4M8.500 20h7', album: 'M12 20s-7-4.3-8.8-8.7C1.9 8 3.9 4.5 7.3 4.5c1.9 0 3.4 1 4.7 2.8 1.3-1.8 2.8-2.8 4.7-2.8 3.4 0 5.4 3.5 4.1 6.8C19 15.7 12 20 12 20z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z', cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
+const ICONP = { phone: 'M8 3h8a1.500 1.500 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 16 21H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3zM11 18h2', trophy: 'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5a3.500 3.500 0 0 0 3.800 4M16 6h3.500a3.500 3.500 0 0 1-3.800 4M12 14v4M8.500 20h7', album: 'M12 20s-7-4.3-8.8-8.7C1.9 8 3.9 4.5 7.3 4.5c1.9 0 3.4 1 4.7 2.8 1.3-1.8 2.8-2.8 4.7-2.8 3.4 0 5.4 3.5 4.1 6.8C19 15.7 12 20 12 20z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z', cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
   reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4', backup: 'M6 4h9l3 3v13H6zM9 4v5h6V4', cloud: 'M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z', rec: 'M5 19V9M12 19V5M19 19v-7' };
 const svg = d => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 // premium ★n wraps the icon in frame n: the icon is scaled to the frame's measured hole (centre, size, corner) so the
@@ -6221,12 +6227,25 @@ async function signIn(provider, b) {
   if (!r.ok) { if (r.reason !== 'cancel' && r.reason !== 'busy') toast($t('sign_in_failed'), 'err'); return; }
   track('login', { method: provider });
   if (r.reason === 'conflict') {
-    const i = r.info, when = i.cloud.savedAt ? new Date(i.cloud.savedAt).toLocaleString(I18N.lang) : '-';
-    const cloud = await choose($t('save_conflict_title'), $t('save_conflict_body', i.local.level, i.cloud.level, when), $t('use_cloud_save'), $t('keep_this_phone'));
+    const cloud = await pickSave(r.info);
     window.Game.resolveSave(cloud ? 'cloud' : 'local');
     toast(cloud ? $t('cloud_restored') : $t('signed_in'), 'ok');
   } else toast(r.reason === 'restored' ? $t('cloud_restored') : $t('signed_in'), 'ok');
   if (b) renderSettings(b);
+}
+// two saves, one survives: both side by side, the higher level picked first, and the other one's fate said out loud
+function pickSave(i) {
+  const when = i.cloud.savedAt ? new Date(i.cloud.savedAt).toLocaleString(I18N.lang, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-';
+  let cloud = i.cloud.level > i.local.level;
+  const card = (k, icon, name, level, sub, top) => `<button class="sv" data-sv="${k}" aria-pressed="false">${top ? `<em>${$t('save_higher')}</em>` : ''}${svg(icon)}<small>${name}</small><b>Lv ${level}</b><span>${sub}</span></button>`;
+  const what = `<div class="sv-row">${card('local', ICONP.phone, $t('save_this_phone'), i.local.level, $t('save_now_playing'), i.local.level > i.cloud.level)}${card('cloud', ICONP.cloud, $t('save_cloud'), i.cloud.level, $t('save_at', when), cloud)}</div><div class="sv-warn">${ic('warn')}<span></span></div>`;
+  const done = choose($t('save_conflict_title'), what, '', '');
+  $('cf').dataset.pick = 'save';
+  const show = () => { $('cf-w').querySelectorAll('.sv').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.sv === 'cloud') === cloud)));
+    $('cf-w').querySelector('.sv-warn span').textContent = $t(cloud ? 'save_lose_phone' : 'save_lose_cloud'); $('cf-ok').textContent = $t(cloud ? 'use_cloud_save' : 'keep_this_phone'); };
+  $('cf-w').querySelectorAll('.sv').forEach(b => b.onclick = () => { cloud = b.dataset.sv === 'cloud'; sfx.snap(); buzz(6); show(); });
+  show();
+  return done.then(() => { delete $('cf').dataset.pick; return cloud; });
 }
 function choose(title, what, okText, noText) {
   return new Promise(res => {
@@ -6311,8 +6330,8 @@ const IC = {
   ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>',
   err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.5"/></svg>',
-  cart: '<path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/>',
-  warn: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>',
+  cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
   set_sound: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>',
@@ -7411,6 +7430,7 @@ if (window.Game) setTimeout(() => {
 document.addEventListener('contextmenu', e => e.preventDefault());
 // test hook for tools/game-page/*.js (browser only; the app has window.Game)
 document.getElementById('chud-x').onclick = () => { if (chal) chal.ends = Date.now(); };
+if (!window.Game) window.__pickSave = pickSave;
 if (!window.Game) window.__dbg = { ctTel: g => { if (S && S.telemetry) S.telemetry = Object.assign({}, S.telemetry, { syncGate: Object.assign({}, S.telemetry.syncGate, g) }); ctObserve2('snapshot', S); }, ctEnd: () => anCheckpoint(), ctStart: () => anStart('dbg'), help: (k, gauge) => { if (gauge != null && S) S.gauge = gauge; openQuickHelp(k); }, lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, perf: () => { const r = JSON.parse(JSON.stringify(PERF)); Object.assign(PERF, { n: 0, gl: 0, drawMs: 0, glMs: 0, why: {} }); return r; }, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
     if (EVENTS[k]) { ev = null; busy = false; startEvent(k, a || {}); return; }
     if (k === 'wave') return waveHit(a || 0);
@@ -8491,13 +8511,16 @@ function tipAt(target, message) {
 }
 addEventListener('pointerdown', () => { if (notice.active?.tip) hideNotice(); }, true);
 function nextNotice() {
+  if (notice.active && !notice.active.tip && uiModalOpen()) requeueNotice();   // a pop-up opened over it: say it again afterwards
   if (notice.active || !notice.pending.length || !started || boardBusy || busy || ev || chal || shadeEl.classList.contains('open') || sheetEl.classList.contains('open') || uiModalOpen()) return;
   putNotice(notice.pending.shift(), null);
 }
 function coverNotice(covered) {
   const el = $('progress-notice');
   el.classList.toggle('covered', covered);
-  if (!covered || !notice.active) return;
+  if (covered && notice.active) requeueNotice();
+}
+function requeueNotice() {
   const { message, priority, key, tip } = notice.active;
   hideNotice();
   if (!tip && !notice.pending.some(item => item.key === key)) showNotice(message, priority, key);
