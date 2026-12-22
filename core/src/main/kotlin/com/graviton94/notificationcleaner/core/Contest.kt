@@ -35,12 +35,18 @@ object Contest {
     const val RUN_MS = 300_000L
     const val MAX_POINTS = 100_000
     const val FEVER_ROW = 0L
+    private const val START_SWIPES = 100
 
     /** Monday 00:00 UTC, the same boundary as the ranked league. */
     fun week(now: Long): Long = Math.floorDiv(dayOf(now) + 3, 7)
     fun start(week: Long): Long = (week * 7 - 3) * DAY_MS
 
-    val engine = Engine(RuleSet.play().copy(firstRunFreeSwipes = 0))
+    private val plain = Engine(RuleSet.play().copy(firstRunFreeSwipes = 0))
+    /** The spam week needs spam to turn around: one every 4 swipes instead of 11, and two rows from the start. */
+    private val spammy = Engine(RuleSet.play().copy(firstRunFreeSwipes = 0, spamEverySwipes = 4))
+    private const val SPAM_START = 2
+
+    fun engine(week: Long): Engine = if (ContestTheme.of(week) == ContestTheme.Spam) spammy else plain
 
     fun deck(week: Long): List<String> {
         val pool = Catalog.apps.filter { it.tier in 3..8 }
@@ -50,14 +56,17 @@ object Contest {
 
     fun board(week: Long): GameState {
         val at = start(week)
+        val engine = engine(week)
+        val spam = if (ContestTheme.of(week) == ContestTheme.Spam) (1..SPAM_START).map { it * engine.rules.baseRows / (SPAM_START + 1) } else emptyList()
         val deck = deck(week)
         val rng = Rng(0x7B0A2D00L + week)
         val rows = List(engine.rules.baseRows) { i ->
-            Row(i + 1L, RowKind.App, deck[rng.next(deck.size)], count = 1 + rng.next(2), threshold = engine.rules.threshold)
+            val row = Row(i + 1L, RowKind.App, deck[rng.next(deck.size)], count = 1 + rng.next(2), threshold = engine.rules.threshold)
+            if (i in spam) Row(row.id, RowKind.Spam, copyAt = START_SWIPES + 1 + engine.rules.spamCopyAfterSwipes) else row
         }
         val g = engine.newGame(at, 0x5EED7000L + week)
         return engine.restoreBoard(g.copy(level = 40, appLevels = deck.associateWith { 30 }, active = deck, rows = rows,
-            nextId = rows.size + 1L, energy = engine.energyCap(), freeSwipes = 10 * SWIPES, swipes = 100,
+            nextId = rows.size + 1L, energy = engine.energyCap(), freeSwipes = 10 * SWIPES, swipes = START_SWIPES,
             feverGaugeBp = if (ContestTheme.of(week) == ContestTheme.Fever) 10_000 else 0))
     }
 
@@ -65,6 +74,7 @@ object Contest {
         require(run.week in 0..100_000)
         val theme = ContestTheme.of(run.week)
         val at = start(run.week)
+        val engine = engine(run.week)
         var s = board(run.week)
         var last = -1L
         var points = 0

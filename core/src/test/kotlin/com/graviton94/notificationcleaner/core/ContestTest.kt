@@ -14,7 +14,10 @@ class ContestTest {
         val b = WebSession(state = rich, now = t)
         val rows = listOf(a, b).map { json(it.contestStart(t)).getValue("state").jsonObject.getValue("rows") }
         assertEquals(rows[0], rows[1])
-        for (w in 2950L..2990L) assertEquals(6, Contest.deck(w).size)
+        for (w in 2950L..2990L) {
+            assertEquals(6, Contest.deck(w).size)
+            assertEquals(if (ContestTheme.of(w) == ContestTheme.Spam) 2 else 0, Contest.board(w).rows.count { it.kind == RowKind.Spam })
+        }
     }
 
     @Test fun serverReplayMatchesTheClientForEveryTheme() {
@@ -27,7 +30,8 @@ class ContestTest {
             while (true) {
                 at += 1_700
                 s.snapshot(at)   // the page polls: polling must not change the run
-                if (json(s.snapshot(at)).getValue("fever").jsonObject["ready"]?.jsonPrimitive?.boolean == true) s.fever(at)
+                if (json(s.snapshot(at)).getValue("fever").jsonObject.getValue("ready").jsonPrimitive.boolean)
+                    assertTrue(json(s.fever(at)).getValue("ok").jsonPrimitive.boolean)
                 val id = json(s.hint(at)).getValue("id").jsonPrimitive.longOrNull ?: break
                 if (!json(s.swipe(id, at)).getValue("ok").jsonPrimitive.boolean) break
             }
@@ -35,6 +39,7 @@ class ContestTest {
             val end = json(s.contestEnd(at))
             val run = ContestRun(week, Json.decodeFromString<List<RankMove>>(end.getValue("moves").toString()))
             assertEquals(Contest.SWIPES, end.int("swipes"))
+            if (ContestTheme.of(week) == ContestTheme.Fever) assertTrue(run.moves.any { it.rowId == Contest.FEVER_ROW })
             assertEquals(end.int("points"), Contest.replay(run))
             // the main game is untouched by the run
             assertEquals(saved.wallet, s.saveState().wallet)

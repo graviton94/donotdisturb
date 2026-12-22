@@ -44,7 +44,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
     private val baseEngine = engine
     private val challengeEngine = Engine(RuleSet(firstRunFreeSwipes = 0))
     private var mainEngine = engine
-    val engine: Engine get() = if (home == null) mainEngine else if (contest != null) Contest.engine else challengeEngine
+    val engine: Engine get() = if (home == null) mainEngine else if (contest != null) Contest.engine(contest!!.week) else challengeEngine
     private val meta = Meta(baseEngine)
     private val challengeMeta = Meta(challengeEngine)
     private val setHistory = SetHistory()
@@ -1889,7 +1889,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         val ms = c.elapsed(now)
         val before = state
         val at = Contest.start(c.week) + ms
-        val o = if (c.swipes >= Contest.SWIPES || ms >= Contest.RUN_MS) null else Contest.engine.swipe(before, rowId, at, visuals = true)
+        val o = if (c.swipes >= Contest.SWIPES || ms >= Contest.RUN_MS) null else Contest.engine(c.week).swipe(before, rowId, at, visuals = true)
         if (o == null) return buildJsonObject {
             put("ok", false); put("reason", if (c.swipes >= Contest.SWIPES || ms >= Contest.RUN_MS) "contest_over" else "gone")
             put("state", contestSnap(c, now))
@@ -1911,7 +1911,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
     private fun contestFever(c: ContestPlay, now: Long): String {
         val ms = c.elapsed(now)
         val before = state
-        if (ms < Contest.RUN_MS) state = Contest.engine.startFever(before, Contest.start(c.week) + ms)
+        if (ms < Contest.RUN_MS) state = Contest.engine(c.week).startFever(before, Contest.start(c.week) + ms)
         val started = state !== before
         if (started) c.moves.add(RankMove(Contest.FEVER_ROW, ms))
         return buildJsonObject {
@@ -2507,9 +2507,10 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         put("maxAppRank", s.appLevels.values.maxOrNull() ?: 0)
         put("ageDays", (dayOf(now) - main.account.growthEpochDay).coerceAtLeast(0))
         putJsonObject("fever") {
-            val activeMs = if (home == null) (s.feverUntil - now).coerceAtLeast(0) else 0
-            put("gauge", if (home == null) s.feverGaugeBp / 100 else 0)
-            put("ready", home == null && activeMs == 0L && s.feverGaugeBp >= 10_000)
+            val hasFever = home == null || contest != null   // the daily challenge has none; the contest runs its own
+            val activeMs = if (hasFever) (s.feverUntil - now).coerceAtLeast(0) else 0
+            put("gauge", if (hasFever) s.feverGaugeBp / 100 else 0)
+            put("ready", hasFever && activeMs == 0L && s.feverGaugeBp >= 10_000)
             put("activeMs", activeMs)
             if (home==null && engine.rules.skillPlay) {
                 put("extendedMs",if (activeMs>0) s.feverExtendedMs else 0L)

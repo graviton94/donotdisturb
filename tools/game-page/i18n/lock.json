@@ -1840,6 +1840,10 @@
 "1d458ff330",
 "d3d6fcd27c"
 ],
+"ui:chal_left_n": [
+"003c045579",
+"40590bf080"
+],
 "ui:chal_new_best": [
 "77cc5f412b",
 "f0532b377b"
@@ -1851,6 +1855,10 @@
 "ui:chal_same_board": [
 "1df113f559",
 "59e1128a28"
+],
+"ui:chal_time": [
+"d14b614d7d",
+"e97c215e40"
 ],
 "ui:chal_today_deck": [
 "dfe6af200f",

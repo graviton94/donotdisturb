@@ -2100,5 +2100,7 @@
  "medal_3": "Gold medal",
  "medal_4": "Star medal",
  "ms_got": "{0} earned!",
- "ms_title_got": "Title {0} unlocked"
+ "ms_title_got": "Title {0} unlocked",
+ "chal_time": "Time left",
+ "chal_left_n": "{0} swipes left"
 }
