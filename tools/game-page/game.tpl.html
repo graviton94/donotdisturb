@@ -1427,8 +1427,8 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or r
 #sheet-t{font-weight:900;letter-spacing:-.02em}
 #sheet:is([data-kind=shop],[data-kind=up],[data-kind=premium],[data-kind=reset],[data-kind=backup]) :is(.it,.bk-it,.shero,.sp-card,.g19-card) .btn.skin:not(:disabled):not(.off){background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;font-weight:900;box-shadow:0 3px 0 #0E6B33,0 6px 14px rgba(22,148,74,.28);text-shadow:0 1px 0 #0E6B3388}
 #sheet:is([data-kind=shop],[data-kind=up],[data-kind=premium],[data-kind=reset],[data-kind=backup]) :is(.it,.bk-it,.shero,.sp-card,.g19-card) .btn.skin:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #0E6B33}
-#sheet:is([data-kind=up],[data-kind=reset]) .btn.claim:not(:disabled){background:linear-gradient(180deg,#FFDB5C,#FFB000);color:#3A2200;font-weight:900;border-radius:999px;box-shadow:0 4px 0 #C98400,0 8px 22px rgba(255,170,0,.4)!important}
-#sheet:is([data-kind=up],[data-kind=reset]) .btn.claim:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #C98400!important}
+#sheet:is([data-kind=up],[data-kind=reset],[data-kind=attend]) .btn.claim:not(:disabled){background:linear-gradient(180deg,#FFDB5C,#FFB000);color:#3A2200;font-weight:900;border-radius:999px;box-shadow:0 4px 0 #C98400,0 8px 22px rgba(255,170,0,.4)!important}
+#sheet:is([data-kind=up],[data-kind=reset],[data-kind=attend]) .btn.claim:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #C98400!important}
 #sheet:is([data-kind=shop],[data-kind=up]) .it .t b{font-weight:800;letter-spacing:-.01em}
 #sheet[data-kind=up] .g19-upcard .appi img,#sheet[data-kind=up] .g19-upcard .appi svg{filter:drop-shadow(0 3px 5px #0003)}
 #sheet[data-kind=up] .g19-upcard .gpm{font-size:13px;padding:2px 9px;border-radius:9px}
@@ -1454,6 +1454,22 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or r
 #sheet[data-kind=up] .uph .btn.claim{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-width:0;height:45px;margin:0 0 3px;font-size:16px;line-height:1}.uph .btn.claim small{font:700 11px/1 var(--font);opacity:.75}
 .uph .btn.claim:disabled{background:#3B478F!important;color:#AAB4EE!important}
 .uph .upgrade-shortfall{grid-column:1/-1;margin:0;padding:0 4px 2px;border:0;background:none;color:#FFD54A;text-align:center;font:700 12.5px/1.2 var(--font)}
+/* section titles read as titles, with their count beside them */
+#sheet .h3{display:flex;align-items:center;gap:8px;margin:24px 2px 10px;color:var(--m-on-surface);font:900 17px/1.3 var(--font);letter-spacing:-.01em}#sheet .h3>.note{margin:0;font:800 13px/1 var(--font);color:var(--m-on-sv);padding:5px 9px;border-radius:99px;background:#0000000d}#sheet .att-mis .h3{margin-top:0;font-size:15px}#sheet .att-mis{background:var(--g-card);border:1px solid var(--g-line)}
+.ec-sl{display:flex;gap:8px;margin:0 0 12px}.ec-sl>div{flex:0 0 calc(25% - 6px);min-width:0;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;border:2px dashed #B9C0E0;color:#8A93BE}
+.ec-sl>div.on{border:2px solid #FFC23D;background:linear-gradient(170deg,#FFFBEA,#FFE9B0);color:#2A1E14}.ec-sl i{font:900 26px/1 var(--font)}.ec-sl b{max-width:94%;font:800 11px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ec-sl img{width:38px;height:38px;object-fit:contain}
+#sheet .ec{background:var(--g-card);border:1px solid var(--g-line)}#sheet .ec.eq{border:2px solid #FFC23D;background:#FFFBEC}#sheet .ec .m{color:var(--m-on-sv)}
+#sheet .ec .btn[data-act=buyEvent]:not(:disabled){background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;font-weight:900;box-shadow:0 3px 0 #0E6B33;text-shadow:0 1px 0 #0E6B3388}
+.gd-row{display:flex;align-items:center;gap:12px;width:100%;margin:18px 0 0;padding:12px 14px;border:1px solid #F0C65A;border-radius:18px;background:linear-gradient(100deg,#FFF3C9,#FFFCF2);color:#2A1E14;font:inherit;text-align:left;box-shadow:0 2px 0 #E7B94A}.gd-row img{width:36px;height:36px}.gd-row span{flex:1;min-width:0}.gd-row b{display:block;font:900 15.5px/1.25 var(--font)}.gd-row small{display:block;margin-top:2px;font:600 12.5px/1.3 var(--font);color:#7A6245}.gd-row i{font:900 24px/1 var(--font);color:#C98A00}
+/* star cards: name, what changes, then what it takes and the button on one line */
+#sheet-b .it.gst{padding:12px}.gs-row{display:flex;align-items:center;gap:10px;margin-top:9px}.gs-row .gs-gate{flex:1;min-width:0;margin:0;font-size:12.5px;line-height:1.35;word-break:keep-all}#sheet .gs-row .gs-rank{flex:none;width:auto;height:42px;margin:0 0 3px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}.gs-row .gs-rank .pi{margin:0}
+.pz-Ultra .pz-big{background:none;color:#FFE27A;filter:none}
+#sheet .ach .cap .pc{width:20px;height:20px;margin:0 2px 0 0}#sheet .ach .medal img{width:40px;height:40px;filter:grayscale(1) opacity(.45)}#sheet .ach.got .medal img{filter:none}
+#sheet .book-i .bdg.buy{top:3px;left:auto;right:3px;transform:none;padding:3px;background:#1FA85A;box-shadow:0 1px 3px #0004}#sheet .book-i .bdg.buy img{display:block;width:15px;height:15px}#sheet .book-i.seen:has(.buy)>img:first-child{filter:none;opacity:1}#sheet .book-i.seen:has(.buy){border:1.5px solid #1FA85A;background:#F1FBF5}
+#sheet .al-i.lock i img{width:80%;height:80%;object-fit:contain;filter:brightness(0);opacity:.13}
+#sheet .board{grid-template-columns:repeat(20,1fr)!important}#sheet .board .day{grid-column:span 4;min-width:0}#sheet .board .day:nth-child(10n+6),#sheet .board .day:nth-child(10n+7),#sheet .board .day:nth-child(10n+8),#sheet .board .day:nth-child(10n+9){grid-column:span 5}#sheet .board .day.big{grid-column:1/-1}
+#sheet .sx-pack .tag.rec.corner{white-space:nowrap;width:auto}
+#sheet .board+.first-sheet-help{margin-top:12px}#sheet .day.big{padding-left:26px}#sheet[data-kind=premium] .foot li{white-space:normal;overflow:visible}
 /* what stands above a list: a short tip, or Miru saying it herself with her face */
 #sheet .first-sheet-help{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 12px;border:0;border-radius:14px;background:var(--m-sec-c);color:var(--m-on-sec-c);font:600 13px/1.4 var(--font);word-break:keep-all}
 #sheet .first-sheet-help::before{content:"i";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--m-primary);color:#fff;font:900 13px/1 var(--font)}
@@ -5012,6 +5028,7 @@ async function openSheet(kind) {
   sheetPrevKind = sheetKind; sheetKind = kind; sheetFresh = true;
   try {
     if (!P || !P.bm) await loadPanel();
+    if (sheetKind !== kind) return;   // closed (or another one asked for) while the data was loading: never leave an empty sheet open
     shadeEl.classList.remove('open'); scrimEl.classList.add('open');
     renderSheet(); body.scrollTop = 0;
   } finally { body.style.pointerEvents = ''; }
@@ -5053,8 +5070,7 @@ function renderDeck(b, st, apps) {
     ${selSlot ? `<div class="dk-hint on">${deckOutOk ? $t('deck_tap_again') : $t('deck_min_reached', minN)}</div>` : ''}
     ${deckSel ? `<button class="dk-info" data-dkinfo="${deckSel.id}">${ic('info', 'width:15px;height:15px')}${$t('deck_info', byId[deckSel.id]?.name || '')}</button>` : ''}
     <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}${P.sets > 1 ? `<span class="cap">${$t('set_of', P.sets)} ×${Math.round(Math.pow(1.22, P.sets - 1) * 100) / 100}</span>` : ''}</div>
-    <div class="h3">${$t('owned_apps')} ${rest.length}</div>
-    ${rest.length ? `<div class="dk-own ${selSlot ? 'pick' : ''}">${rest.map(a => deckTile(a, 'own', deckSel?.from === 'own' && deckSel.id === a.id)).join('')}</div>` : `<div class="note">${$t('apps_you_buy_in_the')}</div>`}
+    ${rest.length ? `<div class="h3">${$t('owned_apps')} <span class="note">${rest.length}</span></div><div class="dk-own ${selSlot ? 'pick' : ''}">${rest.map(a => deckTile(a, 'own', deckSel?.from === 'own' && deckSel.id === a.id)).join('')}</div>` : ''}
     ${growthDeckHTML()}${cardsHTML(st)}`;
   { const sp = setProgressHTML(); if (sp) b.insertAdjacentHTML('beforeend', `<div class="gsp-wrap">${sp}</div>`); }   // 12/18: which apps a set still needs (equipped + star rank met)
   if (!localStorage.getItem('seen-deck-drag') && rest.length) { localStorage.setItem('seen-deck-drag', '1'); setTimeout(() => showNotice($t('deck_drag_once'), 1, 'deck-drag'), 400); }
@@ -5233,10 +5249,11 @@ let cardSwap = null;   // an owned card waiting to go in when every card slot is
 function cardsHTML(st) {
   const list = (P.cards || []).filter(c => CARD_T[c.id]); if (!list.length) return '';
   const used = list.filter(c => c.equipped).length, slots = P.eventSlots || 0;
-  // S7: an open card slot with nothing in it -> Miru points at the cards below
-  const empty = slots > 0 && !used && list.some(c => c.open) ? `<div class="miru-empty"><img src="img/ui/mascot/g01.webp" alt=""><p>${miruLine('deck_card_empty')}</p><small>${$t('deck_card_empty')}</small><button class="btn big skin gold" data-empty-cards>${$t('deck_card_go')}</button></div>` : '';
+  // the card slots themselves: what is in, what is still open (Miru says a word only while all are empty)
+  const eq = list.filter(c => c.equipped), empty = (slots > 0 && !used && list.some(c => c.open) ? `<p class="note miru-hint">${miruLine('deck_card_empty')}</p>` : '')
+    + (slots > 0 ? `<div class="ec-sl">${Array.from({ length: Math.max(slots, used) }, (_, i) => eq[i] ? `<div class="on">${cardArt(eq[i].id, 'cardi')}<b>${cardName(eq[i].id)}</b></div>` : '<div><i>+</i></div>').join('')}</div>` : '');
   if (cardSwap && !list.some(c => c.id === cardSwap && c.owned && !c.equipped)) cardSwap = null;
-  return empty + `<div class="h3">${$t('event_cards_slots', used, slots)}</div>${cardSwap ? `<div class="dk-hint on">${$t('card_swap_pick')}</div>` : ''}<div class="ec-g">` + list.map(c => {
+  return `<div class="h3">${$t('event_cards')} <span class="note">${used}/${slots}</span></div>${empty}${cardSwap ? `<div class="dk-hint on">${$t('card_swap_pick')}</div>` : ''}<div class="ec-g">` + list.map(c => {
     const btn = !c.open ? `<button class="btn skin off" ${why(false, whyLock(c))}>Lv ${c.unlockLevel}</button>`
       : !c.owned ? `<button class="btn skin gold" data-act="buyEvent" data-item="${c.id}" ${why(geq(st.wallet, c.price), whyP(c.price, st.wallet))}>${P$h(c.price)}</button>`
       : c.equipped ? (cardSwap ? `<button class="btn skin gold" data-swapout="${c.id}">${$t('card_swap_out')}</button>` : `<button class="btn tonal" data-unequip="${c.id}">${$t('unequip')}</button>`)
@@ -5773,7 +5790,7 @@ function renderBook(b) {
     + tiers.map(t => { const list = apps.filter(a => a.tier === t); const n = list.filter(a => a.owned).length;
       return `<div class="h3">${$t('tier_2', t)} <span class="note">${n}/${list.length}</span></div><div class="book-g">${list.map(a => {
         const lock = !a.owned && !a.open, cls = a.owned ? 'own' : lock ? 'lock' : 'seen';
-        const tag = a.owned ? `<i class="bdg own">${ic('check', 'width:11px;height:11px')}</i>` : !lock && a.price && geq(P.state.wallet, a.price) ? `<i class="bdg buy">${$t('book_can_buy')}</i>` : '';
+        const tag = a.owned ? `<i class="bdg own">${ic('check', 'width:11px;height:11px')}</i>` : !lock && a.price && geq(P.state.wallet, a.price) ? `<i class="bdg buy" aria-label="${$t('book_can_buy')}"><img src="img/bm/currency-p-sm.webp" alt=""></i>` : '';
         return `<button class="book-i ${cls}" data-book="${a.id}" data-lv="${a.minResets > P.resets ? 'r' + a.minResets : a.unlockLevel}">${ico(a.id)}${tag}<span>${lock ? '???' : a.name}</span></button>`; }).join('')}</div>`; }).join('');
   b.querySelectorAll('[data-book]').forEach(x => x.addEventListener('click', () => {
     if (!x.classList.contains('lock')) return appDetail(x.dataset.book);
@@ -6513,13 +6530,13 @@ function comboHTML(c) {
     ${c.apps && c.ready ? `<button class="btn skin green gp-eq" data-gequip="${c.apps.join(',')}" data-gset="${c.ids.join('+')}">${$t('set_equip')}</button>` : ''}</div>`;
 }
 function growthDeckHTML() {
-  if (!GROW() || !S?.starPlansAvailable) return '';
+  if (!GROW() || !S?.starPlansAvailable || !P.apps.some(a => a.owned && starsOf(a.id) > 0)) return '';   // nothing to pair before the first star
   const near = S.nearStarSet, ready = S.readyStarSets || [], live = S.deckSynergies || P.deckSynergies || [];
-  let h = `<div class="h3 gd-h">${$t('set_title')}</div>`;
+  const open = !gPlans || gPlansKey !== deckKey(); let h = open && !near && !ready.length ? '' : `<div class="h3 gd-h">${$t('set_title')}</div>`;
   if (live.length && !HSD()) h += `<div class="gd-live">${live.map(x => `<span class="gp-on">${$t('set_tier', setName(x.id), x.tier)} · ${setVal(x.unit, x.value)}</span>`).join('')}${S.activeCounterBp ? `<span class="gp-on">${$g('star_mix')} · ${setVal('gaugeBp', S.activeCounterBp)}</span>` : ''}</div>`;
   if (near) h += `<button class="gd-card" data-gplans><b>${$g('set_first_steps', near.stepsLeft)}</b><span>${$t('set_tier', setName(near.id), near.tier)}</span><span class="gp-m">${near.missing.map(x => `<span class="gp-mem">${ico(x.app)}<b>★${x.current}→${x.target}</b></span>`).join('')}</span></button>`;
   ready.forEach(r => { h += `<button class="gd-card ready" data-gplans data-gfocus="${r.id}:${r.tier}"><b>${$t('set_ready', $t('set_tier', setName(r.id), r.tier))}</b><span class="gp-m">${r.toEquip.map(a => `<span class="gp-mem">${ico(a)}</span>`).join('')}</span><span class="gd-go">${$t('set_compare')} ›</span></button>`; });
-  if (!gPlans || gPlansKey !== deckKey()) return h + `<button class="btn gd-open" data-gplans>${$t('set_plans_open')}</button>`;
+  if (open) return h + `<button class="gd-row" data-gplans><img src="img/bm/badge-star-on.webp" alt=""><span><b>${$t('set_plans_open')}</b><small>${$t('set_plans_sub')}</small></span><i>›</i></button>`;
   const plans = (gPlans.starPlans || []).slice().sort((a, b) => (b.activeTier >= b.tier) - (a.activeTier >= a.tier) || !!b.preview - !!a.preview);
   return h + plans.map(planHTML).join('') + ((gPlans.starCombinations || []).length ? `<div class="h3">${$g('star_mix')}</div>` + gPlans.starCombinations.map(comboHTML).join('') + `<div class="note">${$g('star_mix_budget')}</div>` : '');
 }
@@ -6600,7 +6617,7 @@ function starGateHTML(a) {
   if (r.gate === 'player_level') return `<div class="gs-gate">${ic('lock', 'width:14px;height:14px')}${$g('star_player_level', r.rankRequired, r.cap)}</div>`;
   if (r.gate === 'app_rank') {
     const g = r.rankGoal;
-    return `<div class="gs-gate">${ic('lock', 'width:13px;height:13px')}${$g('star_app_rank', r.rankRequired)}</div>` + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>${$g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort))}</button>` : '');
+    return `<div class="gs-row"><div class="gs-gate">${ic('lock', 'width:13px;height:13px')}${$t('star_opens_at', r.rankRequired)}</div>` + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>Lv ${g.fromRank} → ${g.toRank}${P$h(g.costP, g.costPShort)}</button>` : '') + '</div>';
   }
   const o = a.starOffer;
   if (!o) return '';
@@ -6616,12 +6633,12 @@ function mutCandHTML(a) {
   const r = a.rankPath, g = r.rankGoal?.kind === 'mutation' ? r.rankGoal : null;
   const bits = [$t('mut_cand', (MUT_CAT[r.mutationCategory] || (() => r.mutationCategory))()), r.mutationPartner ? $t('mut_partner_yes') : $t('mut_partner_no'),
     r.mutationRankRequired ? (r.mutationRankMet ? $t('gate_complete') + ' Lv.' + r.mutationRankRequired : $t('gate_app_rank', r.mutationRankRequired)) : '', r.mutationSyncsLeft ? $t('mut_syncs_left', r.mutationSyncsLeft) : ''];
-  return `<div class="gs-gate mut">${bits.filter(Boolean).join(' · ')}</div>` + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>${$g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort))}</button>` : '');
+  return `<div class="gs-gate mut">${bits.filter(Boolean).join(' · ')}</div>` + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>Lv ${g.fromRank} → ${g.toRank}${P$h(g.costP, g.costPShort)}</button>` : '');
 }
 let premOrder = null;   // rows keep the order they had when the sheet opened (a bought row must not jump under the finger)
 const GATE_RANK = { ready: 0, app_rank: 1, player_level: 2, acquire: 3 };
 function renderPremiumG(b) {
-  const m = P.bm; $('sheet-t').textContent = $g('premium_version'); $('sheet-w').innerHTML = walletCaps('data', P.state) + `<span class="cap gs-vcap"><img src="img/bm/badge-star-on.webp" alt="">${m.vouchers || 0}</span>`;
+  const m = P.bm; $('sheet-t').textContent = $t('star_up_title'); $('sheet-w').innerHTML = walletCaps('data', P.state) + `<span class="wcap gs-vcap"><img src="img/bm/badge-star-on.webp" alt="">${m.vouchers || 0}</span>`;
   const rank = a => !a.starDisplay?.next ? 9 : (GATE_RANK[a.rankPath?.gate] ?? 5) - (a.rankPath?.rankGoal?.canBuy ? .5 : 0);
   if (!premOrder) premOrder = m.premium.slice().sort((x, y) => rank(x) - rank(y)).map(a => a.id);
   const list = m.premium.slice().sort((x, y) => premOrder.indexOf(x.id) - premOrder.indexOf(y.id));
@@ -6629,7 +6646,7 @@ function renderPremiumG(b) {
       const d = a.starDisplay || {}, bp = d.breakpoint, max = !d.next;
       return `<div class="it gst ${a.rankPath?.gate === 'acquire' ? 'lock' : ''} ${max ? 'max' : ''} ${a.starOffer ? 'ready' : ''}" data-star-app="${a.id}"><div class="gs-top">${ico(a.id)}<b class="gs-n">${a.name}</b>${starsRow(a.stars)}${max ? `<span class="gs-max">${ic('crown', 'width:14px;height:14px')}${$g('star_limit')}</span>` : ''}</div>
         <div class="gs-box">${starDelta(a.id, d.current, d.next)}</div>
-        ${bp ? `<div class="gs-bp">${ic('star', 'width:12px;height:12px')}${$g('star_breakpoint', bp.effect?.stars, bp.requiredPeak)}</div>` : ''}
+        ${bp && !['app_rank', 'acquire', 'player_level'].includes(a.rankPath?.gate) ? `<div class="gs-bp">${ic('star', 'width:12px;height:12px')}${$g('star_breakpoint', bp.effect?.stars, bp.requiredPeak)}</div>` : ''}
         ${starGateHTML(a)}</div>`;
     }).join('')
     + foot([$g('each_that_app_s_value') + (list.some(a => a.starDisplay?.chance) ? ' ' + $g('star_chance_note') : '')]);   // 12/18: chance note only where an effect is random
@@ -6714,7 +6731,7 @@ function renderAttend(b) {
   const ticketImg = t => t.length ? ITEM_IMG[t[0].id] : 'currency-data';
   const cell = (d, i) => {
     const n = i + 1, big = n % 10 === 0, cls = `day ${big ? 'big' : ''} ${n <= got ? 'got' : ''} ${n === (m.claimedToday ? m.streak : m.today) ? 'now' : ''}`;
-    const what = d.tickets.length ? `${d.tickets[0].label.split(' ')[0]} ×${d.tickets[0].n}` : '';
+    const what = d.tickets.length ? `×${d.tickets[0].n}` : '';
     if (big) return `<div class="${cls}"><i>${n}</i><img src="img/ui/gift.webp"><b>${d.data}</b><span class="caps">${[d.vouchers ? $t('voucher_3', d.vouchers) : '', ...d.tickets.map(t => `${t.label.split(' (')[0]} ${t.n}`), d.title ? $t('title', d.title) : ''].filter(Boolean).map(x => `<span class="cap">${x}</span>`).join('')}</span></div>`;
     return `<div class="${cls}"><i>${n}</i><img src="img/bm/${d.data ? 'currency-data' : ticketImg(d.tickets)}.webp"><b class="fit1">${d.data || what}</b>${n <= got ? sticker('stamp', $t('check_in_2'), 38, 'right:-6px;bottom:-6px;transform:rotate(-12deg)') : ''}</div>`;
   };
@@ -7982,10 +7999,9 @@ function renderAch(b) {
   const m = P.meta, on = TITLE(), got = m.achievements.filter(a => a.got).length;
   b.innerHTML = `<div class="achsum cols"><div><span class="l">${$t('titles_earned')}</span><b>${got}<small> / ${m.achievements.length}</small></b></div>
       <div><span class="l">${$t('cosmetic_pieces')}</span><b>${PIECE}${m.pieces}</b></div></div>
-    <div class="h3">${$t('equipped_title')}</div>
-    <div class="ttlnow">${on ? `<span class="ttl big">${$t('title_q', on)}</span><button class="btn tonal sm" data-unequip>${$t('unequip')}</button>` : `<span class="note">${$t('earn_achievements_to_unlock_titles')}</span>`}</div>
+    ${on ? `<div class="h3">${$t('equipped_title')}</div><div class="ttlnow"><span class="ttl big">${$t('title_q', on)}</span><button class="btn tonal sm" data-unequip>${$t('unequip')}</button></div>` : ''}
     <div class="h3">${$t('achievements')}</div>
-    ${m.achievements.map(a => `<div class="it ach ${a.got ? 'got' : ''}"><span class="medal">${svg(ICONP.ach)}</span>
+    ${m.achievements.map(a => `<div class="it ach ${a.got ? 'got' : ''}"><span class="medal"><img src="img/bm/meta-achievements.webp" alt=""></span>
       <div class="t"><b class="fit1" style="display:block">${$t('title_q', a.title)}</b><div class="m fit1">${ACH_DESC[a.id] || ''}</div>
       ${a.got ? '' : `<div class="prog"><i style="width:${Math.min(100, a.now / a.goal * 100)}%"></i></div><div class="note fit1">${a.now.toLocaleString()} / ${a.goal.toLocaleString()}</div>`}</div>
       ${a.got ? (on === a.title ? `<span class="cap on">${$t('equipped')}</span>` : `<button class="btn skin gold sm" data-equip="${a.title}">${$t('equip')}</button>`) : `<span class="cap">${PIECE}×${a.pieces}</span>`}</div>`).join('')}
@@ -9644,7 +9660,7 @@ function renderAlbum(b) {
     <div class="h3">${$t('album_hero')} <span class="note">${albumCount()}/${ALBUM.length}</span></div>
     <div class="al-g">${ALBUM.map(a => { const m = BOND.mem[a.k];
       return m ? `<div class="al-i own"><img src="img/ui/${a.art}.webp" alt=""><b>${a.t()}</b><span>${m.d ? day(m.d) : ''}${a.v && m.v ? ' · ' + a.v(m.v) : ''}</span></div>`
-        : `<div class="al-i lock"><i>?</i><b>${a.t()}</b><span>${a.h()}</span></div>`; }).join('')}</div>`;
+        : `<div class="al-i lock"><i><img src="img/ui/${a.art}.webp" alt=""></i><b>${a.t()}</b><span>${a.h()}</span></div>`; }).join('')}</div>`;
 }
 
 function miruLine(key) { const k = 'miru_' + key, v = String($t(k)).split('|'); return v[Math.floor(Math.random() * v.length)]; }
@@ -10203,7 +10219,6 @@ $('sheet-b').addEventListener('click', e => {   // S7 empty-state buttons
   const t = e.target.closest('[data-empty-next],[data-empty-sheet],[data-empty-cards]'); if (!t) return;
   sfx.snap(); buzz(8);
   if (t.dataset.emptySheet) return openSheet(t.dataset.emptySheet);
-  if (t.hasAttribute('data-empty-cards')) { $('sheet-b').querySelector('.ec-g')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return; }
   closeAll(); setTimeout(() => $('next-cta').click(), 250);
 });
 window.__vn = () => ({ open: !$('vn').hidden, cur: vnCur && vnCur.key, queue: vnQ.map(q => q.key), seen: [...vnSeen] });

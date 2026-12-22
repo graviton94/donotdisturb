@@ -1044,10 +1044,6 @@
 "7b2a32ce9e",
 "bc2cc2da69"
 ],
-"ui:apps_you_buy_in_the": [
-"fa5ff563e1",
-"e87dcd210d"
-],
 "ui:aq_card_off": [
 "e4ed9a39b4",
 "7d5b4bb0ab"
@@ -2280,14 +2276,6 @@
 "f55cbed86f",
 "6f590f3d53"
 ],
-"ui:deck_card_empty": [
-"e513df0ac8",
-"fa12c0c1bf"
-],
-"ui:deck_card_go": [
-"4e965fa155",
-"b84a3feffa"
-],
 "ui:deck_count": [
 "ccb42ab1de",
 "8d5b815bf9"
@@ -2480,10 +2468,6 @@
 "4942e9baf3",
 "2a5feb61bf"
 ],
-"ui:earn_achievements_to_unlock_titles": [
-"d2d035f151",
-"0326c64d47"
-],
 "ui:earned": [
 "0966691e03",
 "1e6b33a4cf"
@@ -2580,9 +2564,9 @@
 "4df8987342",
 "1077d0a641"
 ],
-"ui:event_cards_slots": [
-"65ca468995",
-"406ec341ef"
+"ui:event_cards": [
+"1cc610817f",
+"a9d579507f"
 ],
 "ui:event_chain_rule": [
 "047715c4e8",
@@ -6509,8 +6493,12 @@
 "ebbbedb841"
 ],
 "ui:set_plans_open": [
-"5a48e3a843",
-"44fa1b5874"
+"d8be390a47",
+"b12499d1fc"
+],
+"ui:set_plans_sub": [
+"c8253b3406",
+"e52f6c674e"
 ],
 "ui:set_power": [
 "efa8c261da",
@@ -6888,6 +6876,10 @@
 "fb1aad299b",
 "eb6c78d7ab"
 ],
+"ui:star_opens_at": [
+"81c6ec04b2",
+"08628cdb0f"
+],
 "ui:star_up_head": [
 "78a9cf8388",
 "f6ab8e3f38"
@@ -6895,6 +6887,10 @@
 "ui:star_up_stamp": [
 "2362da52a8",
 "dc0a86cb02"
+],
+"ui:star_up_title": [
+"e8cd827bfa",
+"e7d18ade5a"
 ],
 "ui:start_1_keys": [
 "fe5c69427f",
