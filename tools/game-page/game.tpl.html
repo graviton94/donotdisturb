@@ -930,7 +930,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .it.g19-upcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:7px}
 .g19-upcard .t>b{color:var(--m-on-surface)}
 .g19-upcard .l1{display:flex;align-items:center;gap:6px;min-width:0}.g19-upcard .l1>b{color:var(--m-on-surface);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.g19-upcard .l1 .lvb{margin:0;flex:none}
-.g19-upcard .upcaps{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;min-height:20px}#sheet .g19-upcard .gpm{margin:0}
+.g19-upcard .upcaps{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;min-height:20px;padding-bottom:4px}#sheet .g19-upcard .gpm{margin:0}
 #sheet .upc{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:8px;background:var(--soft2);color:var(--m-on-sv);font:700 11px/1 var(--font);white-space:nowrap}#sheet .upc .pro{padding:2px 4px;font-size:9px}#sheet .g19-upcard .pro-b{margin:0;height:24px;padding:0 8px;font-size:11px}
 .g19-upcard .g19-upgrade,.g19-upcard .prog{grid-column:2/-1;margin:0}
 .g19-upgrade{white-space:nowrap;line-height:1.35}
@@ -1041,8 +1041,6 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .gp-cmp{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px;font-weight:700}.gp-out{color:#b3402a;display:flex;align-items:center;gap:2px}.gp-out .ic,.gp-out img{width:20px;height:20px}
 .gp-warn{display:flex;gap:4px;align-items:flex-start;margin-top:6px;font-size:11.5px;color:#b3402a;font-weight:700}
 .gp-eq{width:100%;margin-top:8px}
-#sheet-b .it.dku{align-items:flex-start}.dku .gp-m .ic,.dku .gp-m img{width:22px;height:22px}
-.dku-b{display:flex;flex-direction:column;gap:6px}.dku-b .btn{display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:84px}.dku-b small{font-size:11px;opacity:.9}
 .gx-t{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .gx-app{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;border:1.5px solid rgba(42,30,20,.12);background:#fff;font:700 10.5px/1.1 Pretendard;color:inherit;min-width:56px}
 .gx-app .ic,.gx-app img{width:30px;height:30px}.gx-app.on{border-color:#3cae5a;background:rgba(60,170,90,.12)}.gx-app[disabled]{opacity:.4}
@@ -1570,6 +1568,10 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #sheet .rank .rk.last{display:flex;gap:10px;padding:10px 12px}#sheet .rank .rk.last>b{flex:none;width:auto;height:auto;margin:0;background:none;box-shadow:none;border-radius:0;color:inherit;font:900 19px/1 var(--font);white-space:nowrap}#sheet .rank .rk.last>span{flex:1;min-width:0;line-height:1.2}#sheet .rank .rk.last>span small{display:block;margin-top:3px;font:600 11.5px/1.2 var(--font);opacity:.75}#sheet .rank .rk.last #rank-claim{flex:none;margin:0;width:auto;white-space:nowrap}.gr-pw small{white-space:nowrap}.aq-icon:has(.lg-b) .aq-tile{display:none}.rk .ttl{font-style:normal;border-radius:99px;margin-left:6px}.aq-icon>.lg-b{position:relative;z-index:1}
 .cr-go{display:flex;gap:9px;margin-top:14px}.cr-go .mbtn{flex:1;min-width:0;margin:0;padding:0 8px}
 #sheet .lgs{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:8px 12px;border:1px solid var(--g-line);border-radius:16px;background:var(--g-card);color:var(--ink);text-align:left}#sheet .lgs>span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}#sheet .lgs b{font:800 13.5px/1.2 var(--font)}#sheet .lgs em{font:600 12px/1.2 var(--font);font-style:normal;opacity:.75}#sheet .lgs p{flex:0 0 100%;height:7px;margin:6px 0 0;border-radius:4px;background:#0000001a;overflow:hidden}#sheet .lgs p i{display:block;height:100%;border-radius:4px;background:var(--lc)}#sheet .lgs u{flex:none;padding:4px 8px;border-radius:99px;background:#DDF6D4;color:#1D5A1B;text-decoration:none;font:900 12.5px/1 var(--font)}
+#sheet[data-kind=up] .g19-upcard .pro-b{box-shadow:0 3px 0 #0E6B33!important}
+#sheet-b .it.dku{display:block;padding:12px 14px}.dku-h{display:flex;align-items:center;gap:6px}.dku-h b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m-on-surface)}.dku-h .lvb{margin:0;flex:none}#sheet .dku-h .gpm{margin:0 0 0 auto;flex:none;font-size:12.5px;padding:3px 9px;border-radius:9px}
+#sheet .dku .ct-apps{--w:30px;margin:9px 0 0;justify-content:flex-start}.dku-b{display:flex;gap:8px;margin-top:11px}.dku-b:empty{display:none}#sheet .dku-b .btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 8px}.dku-b small{display:inline-flex;align-items:center;gap:3px;margin:0;font-size:12.5px;line-height:1;opacity:1}
+#sheet-b .gp-mem .fr{width:46px;height:46px;margin:-6px -5px 0}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -6099,8 +6101,8 @@ function renderSheet() {
     const rank = id => { const i = upOrder.indexOf(id); return i < 0 ? 1e9 : i; };
     const mine = sorted.slice().sort((x, y) => rank(x.id) - rank(y.id));
     b.innerHTML = `<div class="uph"><div class="seg segm">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button class="${upMode === k ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('')}</div>
-      <button class="btn big skin claim ${P.upgradeAll.canBuy ? 'fx-shine' : ''}" data-act="upgradeN" data-id="" data-n="all" ${why(P.upgradeAll.canBuy, $t('why_need_p_any'))}>${$t('upgrade_all')}<small>${$t('upgrade_all_order')}</small></button>
-      ${P.upgradeAll.canBuy ? '' : `<div class="upgrade-shortfall" data-upgrade-shortfall>${$t('upgrade_all_shortfall', P$(P.upgradeAll.shortfallP, P.upgradeAll.shortfallPShort))}</div>`}</div>${leagueStrip()}${bestUpgradeHTML()}`
+      <button class="btn big skin claim ${P.upgradeAll.canBuy ? 'fx-shine' : ''}" data-act="upgradeN" data-id="" data-n="all" ${why(P.upgradeAll.canBuy, L(P.upgradeAll.shortfallP) > -Infinity ? $t('why_need_p_any') : $t('up_capped_all'))}>${$t('upgrade_all')}<small>${$t('upgrade_all_order')}</small></button>
+      ${P.upgradeAll.canBuy ? '' : `<div class="upgrade-shortfall" data-upgrade-shortfall>${L(P.upgradeAll.shortfallP) > -Infinity ? $t('upgrade_all_shortfall', P$(P.upgradeAll.shortfallP, P.upgradeAll.shortfallPShort)) : $t('up_capped_all')}</div>`}</div>${leagueStrip()}${bestUpgradeHTML()}`
       + mine.map(a => {
         const prev = [0, 10, 25, 50, 100, 200, 300, 400, 500].filter(m => m <= a.level).pop() || 0, next = a.nextMilestone || a.level + 1;
         const stage = P.growth?.active ? a.nextUpgrade : null;
@@ -6115,9 +6117,9 @@ function renderSheet() {
         return `<div class="it g19-upcard ${tc} ${tv === 4 ? 'fx-ring' : ''}">
           <button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button>
           <div class="t"><div class="l1"><b>${a.name}</b><span class="lvb ${tc}">Lv ${a.level}${advance}${rp?.cap ? `<small>/${rp.cap}</small>` : ''}</span></div><div class="upcaps">${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${a.active ? '' : `<span class="upc">${$t('out_of_deck_2')}</span>`}${proChip(a, st)}</div></div>
-          <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${why(can, upMode === 'max' ? whyP(a.price1, st.wallet) : whyP(price, st.wallet))}>${label}</button>
+          <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${why(can && !rp?.atCap, rp?.atCap ? $t('up_capped_all') : upMode === 'max' ? whyP(a.price1, st.wallet) : whyP(price, st.wallet))}>${rp?.atCap ? $t('up_capped') : label}</button>
           <div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
-          <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div></div>`;
+          ${rp?.atCap ? '' : `<div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div>`}</div>`;
       }).join('');
     b.insertAdjacentHTML('beforeend', deckUpHTML() + assistHTML(st));
     wireLeagueStrip();
@@ -6685,9 +6687,9 @@ function deckUpHTML() {
   const du = GROW() ? S?.deckUpgrades : null; if (!du || !du.lines?.length) return '';
   const lineName = l => l.id === 'all' ? $t('dku_all') : (P.apps.find(a => a.id === l.members?.[0]) || {})[l.id.startsWith('region:') ? 'region' : 'cat'] || l.id;
   const btn = (l, q, label) => q ? `<button class="btn skin gold" data-gdku="${l.id}" data-rank="${l.rank}" data-n="${q.count}" ${why(q.affordable, $t('why_need_p_any'))}>${label}<small>${P$h(q.costP, q.costPShort)}</small></button>` : '';
-  return `<div class="h3">${$t('dku_title')}</div>` + du.lines.map(l => `<div class="it dku ${l.active ? '' : 'lock'}"><div class="t"><b>${lineName(l)}</b> <span class="lvb">${$t('dku_rank', l.rank)}</span>
-    <div class="gp-m">${(l.members || []).slice(0, 8).map(a => ico(a)).join('')}</div>
-    <div class="note">${!l.active ? $t('dku_off') : l.next ? $t('dku_gain', l.next.gainPerMinShort, (l.next.gainBasisPoints / 100).toLocaleString(I18N.lang)) : $t('locked', '')}</div></div>
+  return `<div class="h3">${$t('dku_title')}</div>` + du.lines.map(l => `<div class="it dku ${l.active ? '' : 'lock'}"><div class="dku-h"><b>${lineName(l)}</b><span class="lvb">${$t('dku_rank', l.rank)}</span>${l.active && l.next ? `<span class="gpm">${l.next.gainBasisPoints ? $t('dku_gain', l.next.gainPerMinShort, (l.next.gainBasisPoints / 100).toLocaleString(I18N.lang)) : $t('gain_per_min', l.next.gainPerMinShort)}</span>` : ''}</div>
+    <div class="ct-apps">${(l.members || []).slice(0, 8).map(a => `<i>${ico(a)}</i>`).join('')}</div>
+    ${l.active && l.next ? '' : `<div class="note">${!l.active ? $t('dku_off') : $t('locked', '')}</div>`}
     <div class="dku-b">${l.active ? btn(l, l.next, $t('dku_next')) + (l.step && l.step.count > 1 ? btn(l, l.step, $t('dku_step', l.step.count)) : '') : ''}</div></div>`).join('') + `<div class="note">${$t('dku_note')}</div>`;
 }
 // mutation (snapshot.mutationTrial + prestigeExchange research) and the star / mutation exchange rights, shown on the star sheet

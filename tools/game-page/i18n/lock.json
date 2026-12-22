@@ -2533,8 +2533,8 @@
 "074c2dea58"
 ],
 "ui:dku_gain": [
-"06bdd61ee1",
-"da67fa9164"
+"3fbe31d1fc",
+"cd3cd8b9a6"
 ],
 "ui:dku_next": [
 "1b58d06c2f",
@@ -8999,6 +8999,14 @@
 "ui:unlocked": [
 "56d67c79f5",
 "3849019900"
+],
+"ui:up_capped": [
+"f39ddcbb27",
+"837255b717"
+],
+"ui:up_capped_all": [
+"70139b5132",
+"2b3e797ddd"
 ],
 "ui:update_installed": [
 "0d038d762a",
