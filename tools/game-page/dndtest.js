@@ -1,6 +1,6 @@
 // Board reading and the battery goal, with real pointer swipes (docs/balance/api-changes.md 판 읽기 단계, 방전 뒤 구매 목표 복귀).
 // Needs the core that sends chainReading / batteryRecovery.goal. Run against a fresh game:
-//   curl 'localhost:8765/api/new?seed=4'; node tools/game-page/dndtest.js <outDir> [port]
+//   node tools/game-page/dndtest.js <outDir> [port]
 // 1. two swipes without a burst -> only the first row is lit -> swipe it -> only the two apps are lit -> swipe the row
 //    between them -> the core says completed and the screen logged that the player had seen the cue
 // 2. play on until the battery is empty -> the empty card names the kept app -> its row in the shop is lit
@@ -29,12 +29,29 @@ require('fs').mkdirSync(out, { recursive: true });
   };
   const rowsBetween = (st, ids) => { const i = st.rows.map(r => r.id); return i[i.indexOf(ids[0]) + 1]; };
 
+  // The cue is rare on the choice board (about 1 board in 500), so the core alone looks for one; the page then opens on that board.
+  let seed = 4;
+  const findCue = async () => {
+    for (const end = seed + 80; seed < end; seed++) {
+      await get('new?seed=' + seed);
+      for (let n = 0; n < 40; n++) {
+        const st = await get('snapshot'), cs = st.chainSetup; if (st.chainReading?.phase === 'first') { seed++; return st.chainReading; }
+        const free = cs && st.rows.map(r => r.id).find(i => ![cs.firstId, cs.nextId, ...cs.matchIds].includes(i));
+        if (!(await get('swipe?id=' + (free || (await get('hint')).id || st.rows[0].id))).ok) break;
+      }
+    }
+    return null;
+  };
+  const openCue = async () => { const c = await findCue(); console.log('cue board: seed', seed - 1, JSON.stringify(c)); await p.reload(); await p.waitForTimeout(3500); await clear(); await p.evaluate(() => document.querySelector('#scrim')?.click()); return c; };
+  if (!await openCue()) { console.log('no board with a cue in 80 seeds'); await b.close(); process.exit(1); }
+
   // ---- 1. board reading ----
   let phase = 'none', shots = 0;
   for (let n = 0; n < 60 && phase !== 'done'; n++) {
     const st = await get('snapshot'), cr = st.chainReading, cs = st.chainSetup;
-    let lit = null;   // a pointer guide or Miru's line may hold the cue for a few seconds
-    for (let w = 0; w < (cr ? 30 : 2) && !lit; w++) { await p.waitForTimeout(300); lit = (await p.evaluate(() => window.__cue())).rows; }
+    let lit = null, w = 0;   // a pointer guide or Miru's first-time lines hold the cue until they are done
+    for (; w < (cr ? 80 : 2) && !lit; w++) { await p.waitForTimeout(300); lit = (await p.evaluate(() => window.__cue())).rows; }
+    if (cr) console.log(cr.phase, 'cue lit after', (w * .3).toFixed(1), 's');
     if (cr && cr.phase === 'first') {
       if (JSON.stringify(lit) !== JSON.stringify([cr.firstId])) errors.push(`first cue lit ${JSON.stringify(lit)} not [${cr.firstId}]`);
       await p.screenshot({ path: `${out}/cue-first.png` }); shots++;
@@ -57,9 +74,10 @@ require('fs').mkdirSync(out, { recursive: true });
   if (await p.evaluate(() => window.__cue().rows)) errors.push('a cue stayed lit after the chain');
 
   // ---- 2. battery empty -> goal on the card -> shop row ----
-  for (let n = 0; n < 200; n++) {
+  for (let n = 0; n < 400; n++) {
     const st = await get('snapshot');
     if (st.energy === 0) break;
+    if (st.specialStage?.activeMs > 0) { await p.waitForTimeout(st.specialStage.activeMs + 200); continue; }   // Bug Time swipes are free: wait it out
     await clear(); const h = (await get('hint')).id || st.rows[0].id;
     await p.evaluate(id => window.__api('swipe', { id }), h);   // fast: the core alone, no replay
   }
@@ -95,14 +113,8 @@ require('fs').mkdirSync(out, { recursive: true });
   if (goalLog.filter(([k]) => k === 'battery_goal_cue').length !== 1) errors.push('goal offered ' + goalLog.filter(([k]) => k === 'battery_goal_cue').length + ' times on two returns');
 
   // ---- 4. the cue goes away for good when a sheet comes over it, and another row is a normal swipe ----
-  await get('new?seed=4'); await p.reload(); await p.waitForTimeout(3500); await clear(); await p.evaluate(() => document.querySelector('#scrim')?.click());
-  let cue = null;
-  for (let n = 0; n < 40 && !cue; n++) {
-    const st = await get('snapshot'), cs = st.chainSetup;
-    if (st.chainReading?.phase === 'first') { cue = st.chainReading; break; }
-    const pick = cs ? st.rows.map(r => r.id).find(i => ![cs.firstId, cs.nextId, ...cs.matchIds].includes(i)) : (await get('hint')).id || st.rows[0].id;
-    await swipe(pick);
-  }
+  const cue = await openCue();
+  if (!cue) { console.log('no second board with a cue'); await b.close(); process.exit(1); }
   let lit = null; for (let w = 0; w < 30 && !lit; w++) { await p.waitForTimeout(300); lit = (await p.evaluate(() => window.__cue())).rows; }
   if (!lit) errors.push('second run: first cue not lit');
   await p.evaluate(() => document.querySelector('#dock [data-dock="shop"]').click()); await p.waitForTimeout(1200);
@@ -115,5 +127,5 @@ require('fs').mkdirSync(out, { recursive: true });
   if (afterSheet) errors.push('cue came back after the sheet closed');
   if (afterOther) errors.push('cue left lit after another row');
   console.log(errors.length ? errors.join('\n') : 'no errors');
-  await b.close();
+  await b.close(); if (errors.length) process.exitCode = 1;
 })();

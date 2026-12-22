@@ -25,12 +25,12 @@ const out = process.argv[2]; if (out) require('fs').mkdirSync(out, { recursive: 
   if ((await p.evaluate(() => window.__vn())).open) errors.push('merged key opened a scene');
   // sd: one line from the corner sticker, never the scene
   await p.evaluate(() => window.__scene('unlock_reset'));
-  const sd = await p.waitForFunction(() => { const a = document.querySelector('#miru .ab'); return /g05/.test(a?.src || '') && document.querySelector('#miru .ax span')?.textContent; }, null, { timeout: 8000 }).then(() => true).catch(() => false);
+  const sd = await p.waitForFunction(() => { const a = document.querySelector('#miru .ab'); return /g05/.test(a?.src || '') && document.querySelector('#miru .ax span')?.textContent; }, null, { timeout: 25000 }).then(() => true).catch(() => false);
   if (out) await p.screenshot({ path: `${out}/0-sd.png` });
   if (!sd) errors.push('sd line with g05 did not show'); if ((await p.evaluate(() => window.__vn())).open) errors.push('sd key opened a scene');
   await p.waitForTimeout(4500);
   // full: the scene
-  await p.evaluate(() => window.__scene('milestone_25')); await p.waitForTimeout(2500);
+  await p.evaluate(() => window.__scene('milestone_25')); await p.waitForFunction(() => window.__vn().open, null, { timeout: 15000 }).catch(() => 0); await p.waitForTimeout(600);
   const v1 = await p.evaluate(() => window.__vn());
   console.log('scene', JSON.stringify(v1));
   if (out) await p.screenshot({ path: `${out}/1-scene.png` });

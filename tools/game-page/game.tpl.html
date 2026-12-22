@@ -3524,10 +3524,15 @@ function evPop(short) {
 // 12-20 set play (growth only): each set shows what it did where it happened. firewall: the refunded cell at the battery;
 // relay: the extra goal steps at the goal ring; cascade: the third burst share (before scaling, never as wallet gain)
 function canvasAt(el) { const b = el && el.getBoundingClientRect(), cb = cv.getBoundingClientRect(); if (!b || !b.width || !cb.width) return null; return [(b.left + b.width / 2 - cb.left) * W / cb.width, (b.top + b.height / 2 - cb.top) * H / cb.height]; }
+function linePop(p) {
+  let n = 0; while (n < 3 && pops.some(q => q.ln === n)) n++;
+  if (n === 3) { const old = pops.filter(q => q.ln != null).sort((a, b) => b.t / b.life - a.t / a.life)[0]; n = old.ln; pops.splice(pops.indexOf(old), 1); }
+  pops.push(Object.assign({ t: 0, rise: 5, rot: 0 }, p, { x: 195, y: ROW0 + 20 + n * 24, ln: n, size: Math.min(p.size, 22) }));
+}
 function setPlayFx(x) {
   if (x.kind !== 'set') return false;
   if (x.id === 'firewall' && x.refundedCells > 0) { const p = canvasAt($('stage-energy')) || [330, 60]; after(.45, () => pops.push({ x: Math.min(p[0], 340), y: p[1] + 30, text: $t('set_fw_refund', x.refundedCells), t: 0, life: 1.3, rot: -.03, size: 18, col0: ['#E9FFF0', '#1FA84A'] })); return true; }
-  if (x.id === 'relay' && x.extraGoalSteps > 0) { const p = canvasAt(el0().querySelector('.ln-goal')) || [195, LANE_TOP - 30]; after(.45, () => pops.push({ x: Math.max(70, Math.min(320, p[0])), y: HITB[1] + 48, text: $t('set_relay_steps', x.extraGoalSteps), t: 0, life: 1.3, rot: .03, size: 18, col0: ['#FFF4E0', '#FF8A00'] })); return true; }
+  if (x.id === 'relay' && x.extraGoalSteps > 0) { after(.45, () => linePop({ text: $t('set_relay_steps', x.extraGoalSteps), life: 1.3, size: 18, col0: ['#FFF4E0', '#FF8A00'] })); return true; }
   if (x.id === 'cascade' && (x.followBeforeScaleP || x.followBeforeScalePShort)) { const pct = Math.round((S?.setPlay?.followPermille || 0) / 10); after(.45, () => pops.push({ x: 195, y: 330, text: setName('cascade') + ' : ' + (pct ? $t('set_cas_hit', pct) : $t('set_cas_hit0')), t: 0, life: 1.3, rot: 0, size: 20, col0: ['#FFFFFF', '#E0A100'] })); return true; }
   return x.id === 'firewall' || x.id === 'relay' || x.id === 'cascade';   // no field from the core: nothing to show
 }
@@ -3570,7 +3575,7 @@ function play(o, quiet = false) {
   if (STREAK_AT(burstStreak)) { const n = burstStreak; after(Math.min(2.4, .6 + o.beats.length * .05), () => { say2($t('streak_n', n), 250, 24); sfx.coin(.6 + Math.min(n, 20) * .03); buzz([10, 30, 14]); }); }
   let t = 0, k = 0; const arrivals = [];
   // forecast hit: the first refill came as the ×refillMatchCount stack of the forecast app (the core decided; this only reads the spawn beat)
-  const fc0 = laneOn && S?.nextRefill?.[0], hitRow = fc0 ? o.beats.find(b => b.t === 'spawn' && b.row.app === fc0 && b.row.count >= (S.refillMatchCount || 10))?.row.id : null;
+  const hitBonus = S?.forecastBonusPermille > 0 ? Math.round(S.forecastBonusPermille / 10) : 0, fc0 = laneOn && S?.nextRefill?.[0], hitRow = fc0 ? o.beats.find(b => b.t === 'spawn' && b.row.app === fc0 && b.row.count >= (S.refillMatchCount || 10))?.row.id : null;
   // falling cascade (balance v1.2): long chains are compressed so one swipe (chain + tally) stays under 6 s
   const cnt = x => o.beats.filter(b => b.t === x).length;
   const fc = FP.chain, est = cnt('merged') * fc.mergeMs / 1000 + cnt('burst') * fc.burstIntervalStartMs / 1000 + cnt('spawn') * fc.spawnMs / 1000 + cnt('wave') * .45 + .5, sp = Math.min(1, fc.replayBudgetMs / 1000 / est);
@@ -3607,7 +3612,7 @@ function play(o, quiet = false) {
       // a new notification drops in from the top mid-chain; later merged/burst beats find it by id
       const d = b.row, slot = b.slot || 0;
       if (firstSpawn && laneOn && !quiet) after(Math.max(0, t - .2), laneDrop); firstSpawn = false;
-      if (d.id === hitRow) after(t, () => { pops.push({ x: 195, y: ROW0 + 18, text: $t('lane_hit'), t: 0, life: 1.4, rot: -.04, size: 22, col0: ['#FFFFFF', '#FFC94A'] }); sfx.badge(); buzz([10, 24, 10]);
+      if (d.id === hitRow) after(t, () => { linePop({ text: hitBonus ? $t('lane_hit_bonus', hitBonus) : $t('lane_hit'), life: 1.4, size: 22, col0: ['#FFFFFF', '#FFC94A'] }); sfx.badge(); buzz([10, 24, 10]);
         const a = $('lane')?.querySelector('.lq .now'); if (a && !reduce) { a.classList.remove('hit'); void a.offsetWidth; a.classList.add('hit'); } miruSay('a04', 'lane_hit', { gap: 9000 }); });
       after(t, () => { if (byId(d.id)) return; const r = mkRow(d, rowY(0) - 70 - rnd() * 20); r.a = 0; r.y.v = 260; board.splice(Math.min(slot, board.length), 0, r); layout(); if (!quiet) sfx.whoosh(); });
       t += fc.spawnMs / 1000 * sp;
@@ -3705,7 +3710,8 @@ function burstRow(b, k, quiet) {
     after(.16, () => {
       plate.syn = m; kick(plate.ms, 16); if (!quiet) sfx.coin(.35 + Math.min(k, 8) * .05);
       for (let i = pops.length - 1; i >= 0; i--) if (pops[i].syn) pops.splice(i, 1);   // one tag at a time: the newest replaces the last
-      pops.push({ x: laneOn ? 195 : MULTX, y: laneOn ? ROW0 + 40 : BOXY + 46, text: `${$t('synergy')} ×${Math.round(m * 100) / 100}`, t: 0, life: .9, rot: 0, size: 18, col0: ['#FFFFFF', toHex(sc)], syn: 1 });
+      const tag = { x: MULTX, y: BOXY + 46, text: `${$t('synergy')} ×${Math.round(m * 100) / 100}`, t: 0, life: .9, rot: 0, size: 18, col0: ['#FFFFFF', toHex(sc)], syn: 1 };
+      laneOn ? linePop(tag) : pops.push(tag);
       while (pops.length > 8) pops.shift();
     });
   }
@@ -4012,15 +4018,15 @@ function draw(t) {
   if (plate.phase === 'chain' || plate.phase === 'merge') {
     const m = plate.phase === 'merge' ? plate.merge : 0, e = m * m;
     ctx.globalAlpha = (live ? 1 : .4) * (1 - e * .9);
-    // 12-20: one number, not two boxes. The live product (points × multiplier) rolls up; the multiplier rides as a small tilted tag
+    // 12-20: one number, not two boxes. The live product (points × multiplier) rolls up; the number alone sits dead centre and the multiplier hangs off its right side as a small tilted tag
     const hk = live ? clamp(((plate.k || 1) - 1) / 9, 0, 1) : 0, ps = clamp(plate.cs.x, .92, 1.14), msc = clamp(plate.ms.x, .9, 1.25);
     const jx = hk > .55 && !reduce ? (rnd() - .5) * (hk - .55) * 4 : 0, fs = (laneOn ? 30 : 34) + hk * 5;
     const num = fmtL(plate.chipsShown + Math.log10(Math.max(1, plate.multShown))), mt = '×' + fmtMult(plate.multShown);
     ctx.font = `${fs}px ${FD}`; const nw = ctx.measureText(num).width * ps, ms = 15 + hk * 5; ctx.font = `${ms}px ${FD}`; const mw = ctx.measureText(mt).width * msc;
-    const nx = 195 - (laneOn ? mw / 2 + 3 : 0) + jx, by = BOXY + fs * .36;
+    const nx = 195 + jx, by = BOXY + fs * .36;
     const st = Math.min(4, plate.labelStage || 0), nb = st >= 4 ? `hsl(${(t * 240 + 70) % 360},100%,62%)` : toHex(STAGE_COL[st][1]), mc = multCol(plate.multShown, t);   // the number takes the chain-stage colour, the tag its multiplier tier
     gtext(num, nx, by, fs, { scale: ps, top: STAGE_COL[st][0], bot: nb, wob: .5 + hk * 2, t });
-    gtext(mt, nx + nw / 2 + mw / 2 + 5, BOXY - fs * .12, ms, { scale: msc, rot: -.14, top: mc[0], bot: mc[1], wob: hk, t });
+    gtext(mt, Math.min(nx + nw / 2 + mw / 2 + 5, 378 - mw / 2), BOXY - fs * .12, ms, { scale: msc, rot: -.14, top: mc[0], bot: mc[1], wob: hk, t });
     ctx.globalAlpha = 1;
   }
   if (plate.phase === 'show') {
@@ -4060,8 +4066,8 @@ function draw(t) {
   if (ev && EVENTS[ev.type].ui) EVENTS[ev.type].ui(ev, t);
   for (const p of pops) {
     const f = p.t / p.life;
-    if (p.t > 0 && p.size >= 30 && !p.red) { ctx.globalCompositeOperation = 'lighter'; texAt('num-burst', p.col0 ? hex(p.col0[1].length === 7 ? p.col0[1] : '#FFD66B') : [255, 214, 107], p.x, p.y - 10 - Math.pow(f, .5) * 34, p.size * 3.2 * (.7 + .3 * Math.min(1, p.t * 12)), Math.min(1, (1 - f) * 2) * .6, p.rot); ctx.globalCompositeOperation = 'source-over'; }
-    if (p.t > 0) gtext(p.text, p.x, p.y - Math.pow(f, .5) * 34, p.size, { appear: p.t * 9, rot: p.rot, alpha: Math.min(1, (1 - f) * 3), top: p.col0 ? p.col0[0] : '#FFFFFF', bot: p.col0 ? p.col0[1] : p.red ? '#FF6B5A' : '#6FB6FF', wob: 1.2, t });
+    if (p.t > 0 && p.size >= 30 && !p.red) { ctx.globalCompositeOperation = 'lighter'; texAt('num-burst', p.col0 ? hex(p.col0[1].length === 7 ? p.col0[1] : '#FFD66B') : [255, 214, 107], p.x, p.y - 10 - Math.pow(f, .5) * (p.rise ?? 34), p.size * 3.2 * (.7 + .3 * Math.min(1, p.t * 12)), Math.min(1, (1 - f) * 2) * .6, p.rot); ctx.globalCompositeOperation = 'source-over'; }
+    if (p.t > 0) gtext(p.text, p.x, p.y - Math.pow(f, .5) * (p.rise ?? 34), p.size, { appear: p.t * 9, rot: p.rot, alpha: Math.min(1, (1 - f) * 3), top: p.col0 ? p.col0[0] : '#FFFFFF', bot: p.col0 ? p.col0[1] : p.red ? '#FF6B5A' : '#6FB6FF', wob: 1.2, t });
   }
   setCapsDraw(); drawHint(t);
   ctx = sctx;
@@ -8319,15 +8325,15 @@ function planPump() {   // the two-move success pop: once per reply, after the m
   if (q.t0 === 0) { q.t0 = now; if (lvPend && lvBig(lvPend) && paceOk()) { q.card = true; return; } }   // the full card opens next: hold this one pop
   if (q.card && q.t0 > 0 && now - q.t0 < 1500) return;   // give the card its moment to open; if it never does, show anyway
   planPopQ = null; planPopUntil = now + 1500; window.__planPops = (window.__planPops || 0) + 1;
-  pops.push({ x: 195, y: HITB[1] + 40, text: $t('lane_plan_done', Math.round(q.o.planBonusPermille / 10)), t: 0, life: 1.5, rot: -.04, size: 24, col0: ['#FFF4E0', '#FF7A00'] }); if (!reduce) { tex('pulse-ring', HITB[0], HITB[1], 110, [255, 122, 0], .95, { grow: .9 }); tex('crackle', HITB[0], HITB[1], 80, [255, 200, 120], .7, { grow: .6 }); } sfx.badge(); buzz([12, 30, 18]);
+  linePop({ text: $t('lane_plan_done', Math.round(q.o.planBonusPermille / 10)), life: 1.5, size: 24, col0: ['#FFF4E0', '#FF7A00'] }); if (!reduce) { tex('pulse-ring', HITB[0], HITB[1], 110, [255, 122, 0], .95, { grow: .9 }); tex('crackle', HITB[0], HITB[1], 80, [255, 200, 120], .7, { grow: .6 }); } sfx.badge(); buzz([12, 30, 18]);
 }
 function laneResult(o) {
   planPopQ = null; planWin = null; const armed = planArm; planArm = null;   // a new move: an unshown success from the move before is dropped
   if (!laneOn || !o) return;
   if (o.forecastHit === true && !reduce && !(o.planBonusPermille > 0)) { tex('pulse-ring', HITB[0], HITB[1], 80, [52, 199, 89], .9, { grow: .7 }); tex('crackle', HITB[0], HITB[1], 60, [180, 255, 190], .6, { grow: .5 }); }
   if (o.planBonusPermille > 0) { planWin = reduce ? null : armed; planPopQ = { o, t0: 0 }; }   // 12-20: shown by planPump once the move settles (after a full level-up card if one covers it)
-  else if (o.forecastHit === true) { const b = S?.forecastBonusPermille > 0 ? Math.round(S.forecastBonusPermille / 10) : 0; pops.push({ x: HITB[0], y: HITB[1] - 22, text: b ? $t('lane_hit_bonus', b) : $t('lane_hit'), t: 0, life: 1, rot: .04, size: 15, col0: ['#F0FFE8', '#1FA84A'] }); }
-  if (o.patternCompleted) { pops.push({ x: 195, y: HITB[1] + 46, text: $t('lane_note_done', Math.round((laneNoteWas?.reward?.bonusPermille ?? 150) / 10)), t: 0, life: 1.4, rot: -.03, size: 21, col0: ['#E6FBFF', '#1FA2FF'] }); sfx.badge(); buzz([10, 25, 14]); }
+  else if (o.forecastHit === true && !o.beats?.some(b => b.t === 'spawn' && b.row.count >= (S?.refillMatchCount || 10))) { const b = S?.forecastBonusPermille > 0 ? Math.round(S.forecastBonusPermille / 10) : 0; pops.push({ x: HITB[0], y: HITB[1] - 22, text: b ? $t('lane_hit_bonus', b) : $t('lane_hit'), t: 0, life: 1, rot: .04, size: 15, col0: ['#F0FFE8', '#1FA84A'] }); }
+  if (o.patternCompleted) { linePop({ text: $t('lane_note_done', Math.round((laneNoteWas?.reward?.bonusPermille ?? 150) / 10)), life: 1.4, size: 21, col0: ['#E6FBFF', '#1FA2FF'] }); sfx.badge(); buzz([10, 25, 14]); }
   if (o.stageBonusPermille > 0) { pops.push({ x: 195, y: LANE_TOP - 34, text: '+' + Math.round(o.stageBonusPermille / 10) + '%', t: 0, life: 1.1, rot: .03, size: 22, col0: ['#FFF3FF', '#B05CFF'] }); const tw = el0().querySelector('.ln-tw'); tw.classList.remove('bump'); void tw.offsetWidth; if (!reduce) tw.classList.add('bump'); }
 }
 // 12-20 twist stage: one loud start (title + kind slams in the middle, purple ring, sound), a purple screen edge while it runs, a headline pill in header row B
@@ -9946,9 +9952,11 @@ function queueScenes(list) {
   vnKeep();
   if ((vnQ.length || sdPend) && !vnPump) vnPump = setInterval(vnTry, 700);
 }
-function sdTry() {   // the corner sticker says it when the board is free; a line that waited 10 s is dropped
+function sdTry() {   // the corner sticker says it when the board is free; a line that waited 10 s on anything but her own talking is dropped
   if (!sdPend) return;
-  if (performance.now() - sdPend.at > 10000) { sdPend = null; return; }
+  const now = performance.now(); sdPend.born = sdPend.born ?? now;
+  if ((miruPg || miruQ.length) && now - sdPend.born < 45000) sdPend.at = now;   // she is still busy with other lines: this one keeps its turn
+  if (now - sdPend.at > 10000) { sdPend = null; return; }
   const thanks = sdPend.key === 'purchase_thanks';   // A plan: says it beside the purchase card, even while it is up
   if (thanks ? (!started || chal || miruPg || miruPurchaseProduct !== sdPend.detail || !$('acquisition').classList.contains('on')) : (!vnIdle() || miruPg)) return;
   const t = miruLine(sdPend.key);   // '|' separates variants: one of them, never all in a row
