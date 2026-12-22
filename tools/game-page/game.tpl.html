@@ -1559,6 +1559,7 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #cf .sv[aria-pressed=true]{border-color:#2A1E14;background:#EFE4FF;box-shadow:0 3px 0 #2A1E14}#cf .sv[aria-pressed=true] svg{color:#7A44E0}
 #cf .sv em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:4px 9px;border-radius:99px;background:#16944A;color:#fff;font:800 11px/1 var(--font);white-space:nowrap}
 #cf .sv-warn{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 4px;color:#B3261E;font:700 13px/1.35 var(--font)}#cf .sv-warn svg{width:17px;height:17px;flex:none}
+#sheet .ch2 .dk em{max-width:none;margin:0 -6px;letter-spacing:-.03em}#chres .cr-c b{max-width:100%;white-space:nowrap}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -8312,9 +8313,9 @@ async function endContest() {
   const r = await contestRank(), box = $('cr-rank'); if (!box) return;
   const at = r?.mine || (r?.top || []).map((x, i) => ({ ...x, rank: i + 1 })).find(x => x.me);
   if (!at) { box.innerHTML = `<div class="note">${$t('contest_later')}</div>`; return; }
-  const best = ptsNum(at), next = r.next, cell = (l, x) => `<div class="cr-c"><span>${l}</span><b>${x}</b></div>`;
+  const best = ptsNum(at), next = r.next, cell = (l, x) => `<div class="cr-c"><span>${l}</span><b class="fit1">${x}</b></div>`;
   box.innerHTML = `<div class="cr-cells">${cell($t('contest_my_rank'), $t('rank_n', Number(at.rank)))}${cell($t('contest_best'), $t('g19_points', best.toLocaleString()))}${next ? cell($t('contest_next', Number(next.rank)), $t('contest_gap', Math.max(1, ptsNum(next) - best + 1).toLocaleString())) : ''}</div>`;
-  sfx.badge(); if (!reduce) box.firstChild.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
+  fitLines(box); sfx.badge(); if (!reduce) box.firstChild.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
 }
 // ---- weekly ranking of the daily challenge (same board for everyone, so one global list per ISO week) ----
 function rankBoard(d = new Date(), league = d.getTime() >= RANK_L1_FROM ? 'L1' : 'L0') {
@@ -8463,11 +8464,11 @@ async function endChallenge() {
   submitRank(o);
   const miruHint = takeMiruMerge('challenge_result'); miruMerged.delete('challenge_result');
   const el = $('chres'), resultScore = mode.ranked ? $t('g19_points', o.weeklyPoints) : o.scoreShort + ' P';
-  const cell = (l, v, x = '') => `<div class="cr-c"><span>${l}</span><b>${v}</b>${x ? `<small>${x}</small>` : ''}</div>`;
+  const cell = (l, v, x = '') => `<div class="cr-c"><span>${l}</span><b class="fit1">${v}</b>${x ? `<small>${x}</small>` : ''}</div>`;
   el.innerHTML = `<div class="card cr-fancy"><div class="cr-tu">${$t('time_up')}</div><div class="pt pt-ch"><div class="pt-r"></div><img class="pt-m" src="img/ui/mascot/${o.newBest ? 'b09' : 'j04'}.webp" alt=""><span class="pt-l">${$t('daily_challenge_over')}</span>
     <div class="cr-score"><div class="amt"><span class="v t-gold" id="cr-v">${mode.ranked ? resultScore : '0 P'}</span></div>${o.newBest ? `<div class="nb cr-stamp">${$t('new_best_2')}</div>` : ''}</div></div>
     ${mode.ranked ? `<div class="note g19-conversion">${$t('g19_score_conversion_log', o.rule.rawTargetShort + (o.rule.rawUnit === 'P' ? ' P' : ''))}</div>` : ''}
-    <div class="cr-cells got">${mode.ranked ? cell($t('cr_cleared'), o.rawScoreShort + (o.rule.rawUnit === 'P' ? ' P' : '')) : ''}${cell($t('g19_day_best'), mode.ranked ? $t('g19_points', o.bestPoints) : o.bestShort + ' P')}${cell($t('cr_pieces'), `${PIECE}+${o.piecesGot}`, $t('pieces_owned', o.pieces))}</div>
+    <div class="cr-cells got">${mode.ranked ? cell($t(o.rule.rawUnit === 'P' ? 'cr_cleared' : 'cr_raw'), o.rawScoreShort + (o.rule.rawUnit === 'P' ? ' P' : '')) : ''}${cell($t('g19_day_best'), mode.ranked ? $t('g19_points', o.bestPoints) : o.bestShort + ' P')}${cell($t('cr_pieces'), `${PIECE}+${o.piecesGot}`, $t('pieces_owned', o.pieces))}</div>
     ${miruHint}<button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
   el.classList.add('on'); fitLines(el); sfx.badge(); phone('ui.bonus', .5);
   chalResultShow(el, mode.ranked ? null : o, !!o.newBest);

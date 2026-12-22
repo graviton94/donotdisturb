@@ -2109,5 +2109,6 @@
  "save_now_playing": "지금 하던 진행",
  "save_at": "{0} 저장",
  "save_lose_phone": "이 폰의 진행은 지워져요",
- "save_lose_cloud": "클라우드의 진행은 지워져요"
+ "save_lose_cloud": "클라우드의 진행은 지워져요",
+ "cr_raw": "환산 전 점수"
 }

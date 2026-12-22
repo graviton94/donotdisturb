@@ -619,7 +619,7 @@
  "music_sub": "Music builds with chains",
  "music_volume": "Music volume",
  "rank_week": "This week's ranking",
- "rank_resets": "Starts fresh every Monday",
+ "rank_resets": "New every Monday",
  "loading": "Loading…",
  "rank_offline": "Can't load the ranking. Check your connection",
  "rank_me": "You",
@@ -2060,7 +2060,7 @@
  "contest_my_rank": "My rank",
  "rank_n": "#{0}",
  "contest_next": "To reach #{0}",
- "contest_gap": "{0} more pts",
+ "contest_gap": "+{0} pts",
  "contest_top": "In first place",
  "contest_hold": "Hold your spot!",
  "contest_closing": "This week is closing. A new board opens soon",
@@ -2109,5 +2109,6 @@
  "save_now_playing": "Playing now",
  "save_at": "Saved {0}",
  "save_lose_phone": "The save on this phone will be erased",
- "save_lose_cloud": "The cloud save will be erased"
+ "save_lose_cloud": "The cloud save will be erased",
+ "cr_raw": "Raw score"
 }
