@@ -3567,6 +3567,7 @@ function play(o, quiet = false) {
       after(tt, () => {
         const into = byId(b.into.id), from = byId(b.from);
         if (planWin && planWin.includes(b.from) && planWin.includes(b.into.id)) { planFuse = { id: b.into.id, t: performance.now() + 85 }; (window.__planFx = window.__planFx || []).push(['fuse', Date.now() + 85]); }   // shows when the thrown card lands (slamMerge dur)
+        mlMerge(o, b, from, into);
         if (from && into) slamMerge(from, into, k, () => { into.d = b.into; layout(); if (!quiet) sfx.chip(2); pops.push({ x: 300, y: into.y.x + 4, text: `×${b.into.count}`, t: 0, life: .5, rot: .08, size: 22 }); });
         else if (into) { into.d = b.into; kick(into.sc, 5); into.charge = .35; }
       });
@@ -3830,7 +3831,7 @@ function drawRows(rows, skin = LOADOUT.card, texture = bgT, card = drawCard) {
     card(ctx, r, y, skin, texture);
     if (laneOn && card === drawCard && !r.fly) laneMark(r, y);
     if (r.charge > 0) { ctx.fillStyle = `rgba(255,255,255,${r.charge * .85})`; rr(CX0, y, CW, CH, 18 * RK); ctx.fill(); }
-    if (card === drawCard && !r.fly) planOnRow(r, y);
+    if (card === drawCard && !r.fly) { planOnRow(r, y); mlOnRow(r, y); }
     ctx.restore();
   });
 }
@@ -4032,7 +4033,7 @@ function draw(t) {
     else { gtext(o.big, x, y + 12, 40, { top: '#FFFFFF', bot: '#FFC23D', scale: 1 - e * .55 }); ctx.globalCompositeOperation = 'lighter'; for (let j = 1; j < 6; j++) { const [tx, ty] = tokPos(o, Math.max(0, e - j * .05)); ctx.fillStyle = `rgba(255,190,80,${.35 - j * .06})`; ctx.beginPath(); ctx.arc(tx, ty, 12 - j * 1.5, 0, 6.28); ctx.fill(); } ctx.globalCompositeOperation = 'source-over'; }
   }
   if (!pres) drawLights();
-  planDiaDraw();
+  planDiaDraw(); mlDraw();
   if (ev && EVENTS[ev.type].ui) EVENTS[ev.type].ui(ev, t);
   for (const p of pops) {
     const f = p.t / p.life;
@@ -9081,6 +9082,61 @@ function planBurst(id) {   // the merged row's own burst: flash and two thin lig
   const now = performance.now(); if (now < f.t) f.t = now; f.burst = now; const [x, iy, is] = planIcon(r), y = iy + is / 2; f.at = [x, y];
   tex('impact-flash', x, y, 64, [255, 150, 40], .9, { grow: .5 });
   for (const sd of [-1, 1]) spawn('STREAK', x, y, sd * 1500, 0, .13, [255, 200, 120], 2);
+}
+// ---- 12/21 mutation link (dev server --mutation-links only: snapshot.mutationLinks exists): the mutated app wears a small violet hexagon with its extra category,
+// and a link merge twists two violet / cyan strands between the pair. Never the orange two-move diamond, never a pointer to the row to swipe (mockups a / b / c: ?mlv=)
+const MLV = BOOTQ.get('mlv') || 'a', ML_A = [139, 92, 246], ML_B = [62, 224, 255];
+const ML_CAT = { game_blocks: 'Media', game_monster: 'Daily' };   // dev pilot pair (core MutationTrials.choices) until the snapshot carries the category (lead-queue)
+let mlFx = null;
+function mlApp() { const m = S?.prestigeExchange?.mutation; return Array.isArray(S?.mutationLinks) && m?.active && ML_CAT[m.app] ? m.app : null; }
+function mlGlyph(c, x, y, s, cat) {   // white glyph of the extra category: media = play, daily = sun
+  c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.beginPath();
+  if (cat === 'Media') { c.moveTo(x - s * .28, y - s * .36); c.lineTo(x + s * .38, y); c.lineTo(x - s * .28, y + s * .36); c.closePath(); c.fill(); }
+  else { c.arc(x, y, s * .2, 0, 7); c.fill(); c.lineWidth = Math.max(1, s * .1); c.lineCap = 'round';
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.moveTo(x + Math.cos(a) * s * .32, y + Math.sin(a) * s * .32); c.lineTo(x + Math.cos(a) * s * .44, y + Math.sin(a) * s * .44); } c.stroke(); }
+}
+function mlHex(c, x, y, r) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); }
+function mlOnRow(r, y) {
+  const app = mlApp(); if (!app || r.d?.app !== app) return;
+  const [x, iy, is] = planIcon(r, y), cat = ML_CAT[app], now = performance.now() / 1000;
+  const live = (S.mutationLinks || []).some(l => l.matchIds?.includes(r.id)), f = mlFx && mlFx.into === r.id ? mlFx : null;
+  const pulse = live && !reduce ? .5 + .5 * Math.sin(now * 5.2) : 0;   // a link is on the board: the badge breathes (never says where)
+  ctx.save();
+  if (MLV === 'b') {   // b: a violet edge on the card + "+ media" tag after the name
+    const g = ctx.createLinearGradient(0, y, 0, y + CH); g.addColorStop(0, `rgb(${ML_A})`); g.addColorStop(1, `rgb(${ML_B})`);
+    ctx.fillStyle = g; ctx.globalAlpha = .75 + .25 * pulse; rr(CX0 + 2, y + 10, 4, CH - 20, 2); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.font = `700 ${Math.max(12, 14 * RK)}px ${FB}`; const nx = 26 + is + 12 + ctx.measureText(nameOfRow(r)).width + 6, t = $t(cat === 'Media' ? 'ml_tag_media' : 'ml_tag_daily');
+    ctx.font = `800 ${10.5 * RK}px ${FB}`; const tw = ctx.measureText(t).width + 12 * RK, ty = y + 14 * RK;
+    ctx.fillStyle = `rgba(${ML_A},${.14 + .12 * pulse})`; rr(nx, ty, tw, 16 * RK, 8 * RK); ctx.fill(); ctx.fillStyle = `rgb(${ML_A})`; ctx.textAlign = 'left'; ctx.fillText(t, nx + 6 * RK, ty + 12 * RK);
+  } else if (MLV === 'c') {   // c: nothing until a link is on the board, then a violet halo around the icon
+    if (live || f) { const gl = fxTex('glow', ML_A); if (gl) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 + .35 * pulse; ctx.drawImage(gl, x - is * .95, iy + is / 2 - is * .95, is * 1.9, is * 1.9); }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${ML_A},.9)`; rr(x - is / 2 - 3, iy - 3, is + 6, is + 6, 12 * RK); ctx.stroke(); }
+  } else {   // a (recommended): hexagon badge on the icon's lower right with the extra category glyph
+    const bx = x + is * .44, by = iy + is * .84, br = 10 * RK * (1 + .1 * pulse);
+    if (pulse) { const gl = fxTex('glow', ML_A); if (gl) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 * pulse; ctx.drawImage(gl, bx - br * 2.6, by - br * 2.6, br * 5.2, br * 5.2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } }
+    const g = ctx.createLinearGradient(bx - br, by - br, bx + br, by + br); g.addColorStop(0, `rgb(${ML_A})`); g.addColorStop(.7, `rgb(${ML_A})`); g.addColorStop(1, `rgb(${ML_B})`);
+    mlHex(ctx, bx, by, br); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#fff'; ctx.stroke(); mlGlyph(ctx, bx + (cat === 'Media' ? br * .08 : 0), by, br * 1.15, cat);
+  }
+  ctx.restore();
+}
+function nameOfRow(r) { try { return nameOf(r.d); } catch (e) { return ''; } }
+function mlMerge(o, b, from, into) {   // the link merge itself (response mutationLink, same pair as this merged beat)
+  const l = o.mutationLink; if (!l || !from || !into || !l.matchIds?.includes(b.from) || !l.matchIds?.includes(b.into.id)) return;
+  mlFx = { into: into.id, from: from.id, t: performance.now(), fy: from.y.x, cat: ML_CAT[l.app] }; (window.__mlFx = window.__mlFx || []).push(['link', Date.now()]);
+}
+function mlDraw() {   // strands from the incoming card to the kept one (0-150 ms, while it slams), then a hexagon ring + tag on the kept icon over its burst (to 520 ms)
+  const f = mlFx; if (!f) return; const r = byId(f.into), now = performance.now(), e = now - f.t; if (e > 520 || !r && !f.at) { mlFx = null; return; }
+  if (r && !r.fly) f.at = planIcon(r); const [x, iy, is] = f.at, cy = iy + is / 2; ctx.save(); ctx.lineCap = 'round';   // the kept row bursts away at ~90 ms: the ring stays on its spot
+  if (e < 150 && !reduce) {
+    const k = e / 150, y0 = f.fy + CH / 2, y1 = y0 + (cy - y0) * Math.min(1, k * 1.6), n = 16; ctx.globalAlpha = 1 - k * k;
+    for (const pass of [0, 1]) for (const [col, ph] of [[ML_A, 0], [ML_B, Math.PI]]) { ctx.beginPath();
+      for (let i = 0; i <= n; i++) { const t = i / n, yy = y0 + (y1 - y0) * t, xx = x + Math.sin(t * 8 + ph + e / 30) * 10 * RK; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+      ctx.lineWidth = (pass ? 3 : 6) * RK; ctx.strokeStyle = pass ? `rgb(${col})` : 'rgba(255,255,255,.95)'; ctx.stroke(); }
+  }
+  const e2 = reduce ? e + 60 : e; if (e2 >= 60) { const k = Math.min(1, (e2 - 60) / 460), rad = is * (.6 + .65 * (1 - (1 - k) * (1 - k)));
+    ctx.globalAlpha = 1 - k * k; mlHex(ctx, x, cy, rad); ctx.lineWidth = 7 * RK * (1 - k) + 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.lineWidth = 4 * RK * (1 - k) + 1.2; ctx.strokeStyle = `rgb(${ML_A})`; ctx.stroke();
+    if (!f.tag) { f.tag = 1; pops.push({ x: x + is * .9, y: iy + 4, text: $t(f.cat === 'Media' ? 'ml_pop_media' : 'ml_pop_daily'), t: 0, life: .9, rot: -.06, size: 17, col0: ['#FFFFFF', '#B79BFF'] }); } }
+  ctx.restore();
 }
 function drawCueRows(ids, t) {
   const pulse = reduce ? .9 : .75 + .25 * Math.sin(t * 4);

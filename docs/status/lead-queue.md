@@ -1,4 +1,12 @@
 # 화면 세션 → 주도 세션 발주 보관함 (미전달)
+## 12/22 화면 · 변이 연결 시안 회신 + 고성급 덱 표시 필드
+
+- 변이 연결: 개발판(`mutationLinks` 있을 때만)에서 변이 앱의 보라 육각 배지와 연결 합체 연출(보라 가닥 + 육각 고리 + "미디어 연결!")을 시안으로 넣었다. 지급·힌트·판정은 그대로. 원래 요청에는 "신규 연출 없음"이라고 되어 있었지만 사용자 요청에 따라 개발판 한정으로 추가했다. 시안은 docs/design/mockups/mutation-link.png.
+- 요청 1: snapshot에 변이 앱의 추가 분류를 넣어 달라. 예: `prestigeExchange.mutation.category: "Media" | "Daily"`. 지금은 화면에 개발용 표(game_blocks→Media, game_monster→Daily)를 임시로 넣어 두었다.
+- 요청 2: deckApps[]에 `stars`(현재 ★)를 넣어 달라. 덱 카드와 판의 줄에 ★ 단계를 보여 주려면 필요하다. 지금은 별 강화 화면에서만 별을 읽을 수 있다.
+- 요청 3: setProgress[]에 앱별 남은 별을 넣어 달라. 예: `missing:[{app:"mail",stars:3,needStars:5}]`. "쥐메일 ★2 더"처럼 보여 주기 위해서다.
+- 요청 4(선택): 세트가 그 수에 실제로 발동했는지 알 수 있는 값. 예: 밀기 응답에 `setFired:[{setId,tier}]`. 지금은 effectSources로 추정한다.
+
 ## 12/21 변이 연결 · 개발판 검수 요청
 
 - 기본판 변경 없음. 개발 서버에서만 `--mutation-links`로 켜고 [변이 연결 §1~2](../balance/api-changes.md)를 본다. `growthFixture?kind=linkMedia`와 `linkDaily`에서 각각 3번을 밀어 4→2 합체와 2번 폭발을 확인한다.

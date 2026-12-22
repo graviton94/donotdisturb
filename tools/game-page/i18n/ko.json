@@ -2002,5 +2002,9 @@
  "set_cas_hit0": "3번째 폭발 보너스",
  "px_balance": "보유 조각",
  "lane_stage_in": "{0}턴 뒤",
- "lane_stage_help": "30초 동안 배터리 없이 밀 수 있어요. 조건을 맞히면 수입 보너스!"
+ "lane_stage_help": "30초 동안 배터리 없이 밀 수 있어요. 조건을 맞히면 수입 보너스!",
+ "ml_tag_media": "+미디어",
+ "ml_tag_daily": "+생활",
+ "ml_pop_media": "미디어 연결!",
+ "ml_pop_daily": "생활 연결!"
 }
