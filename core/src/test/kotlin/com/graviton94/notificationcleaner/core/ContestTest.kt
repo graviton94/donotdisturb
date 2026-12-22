@@ -107,6 +107,11 @@ class ContestTest {
             assertEquals(Contest.SWIPES, end.int("swipes"))
             if (ContestTheme.of(week) == ContestTheme.Fever) assertTrue(run.moves.any { it.rowId == Contest.FEVER_ROW })
             assertEquals(end.int("points"), Contest.replay(run))
+            // the parts say where every point came from, and nothing outside the week's theme pays
+            val parts = end.getValue("parts").jsonArray.map { it.jsonObject }
+            assertEquals(end.int("points") - end.int("power"), parts.sumOf { it.int("points") })
+            val extra = when (ContestTheme.of(week)) { ContestTheme.Plan -> setOf("plan", "forecast"); ContestTheme.Spam -> setOf("spam"); ContestTheme.Fever -> setOf("fever") }
+            assertTrue(parts.all { it.int("count") > 0 && it.getValue("id").jsonPrimitive.content in extra + "burst" })
             // the main game is untouched by the run
             assertEquals(saved.wallet, s.saveState().wallet)
             assertEquals(saved.account.skill, s.saveState().account.skill)

@@ -1964,6 +1964,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         return buildJsonObject {
             put("ok", play.swipes > 0); put("week", play.week); put("theme", play.theme.id); put("points", play.points); put("power", play.power)
             put("swipes", play.swipes)
+            put("parts", buildJsonArray { play.parts.forEach { (id, v) -> add(buildJsonObject { put("id", id); put("count", v.first); put("points", v.second) }) } })
             put("moves", movesJson(play))
             putRun(play)
             put("state", snap(state, now))

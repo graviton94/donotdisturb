@@ -21,6 +21,7 @@
 - `contestStart` → `{ok, info, state}`, 거절 이유 `active`(이미 도는 판), `week_close`(주가 5분 안에 바뀜).
 - 도는 동안 `swipe`·`fever`·`snapshot`·`hint`는 주간전 판에 적용. 밀기 응답에 `contestPoints`, 상태에 `contest {theme, points, power, swipesLeft, remainingMs}`(`points`는 성장 점수를 포함)와 예고 정보(`nextRefill`, `forecastPlan`, `combo` 등).
 - `contestEnd` → `{ok, week, theme, points, power, swipes, moves, edition, build, state}`. 본 게임은 시작 전 그대로 돌아옴.
+- `contestEnd.parts[] {id, count, points}`(12/22): 이번 회차 점수를 어디서 벌었는지. `burst`(터진 횟수)와 그 주 주제의 `plan`·`forecast`·`spam`·`fever`. 합은 `points - power`. 점수 계산은 그대로.
 - `meta.contest {week, theme, nextTheme, swipes, endsAt, runMs, deck, power}`. `deck`은 내 덱 `{id, name, level, stars}`, `power`는 겨룰 덱의 성장 점수. `kept`(기억한 덱을 쓰는 중), `league`, `leagueFrom`, `leagueNext`(다음 리그가 열리는 점수)도 옴. `meta`의 `deck`·`power`도 같음(일일 도전).
 - 일일 도전 `challengeStartV2`: 본편 규칙과 예고·콤보를 그대로 쓰고 피버만 없음. `challengeV2 {rule, swipesLeft, weeklyPoints, power}`, `challengeEnd`에 `power`, `edition`, `build`. 점수 = 1000·log10(덱의 힘 + 규칙으로 번 양). 횟수를 세는 요일은 횟수 × 덱의 힘(긴 연쇄 ×10, 서로 다른 앱 ×3)으로 바꿔 더함.
 - `build`는 성장만 담은 저장 문자열(보통 0.3~3KB, 상한 48,000자), `edition`은 규칙판(0 기본, 1 성장판). 코드는 `Ranked.kt`.

@@ -6,13 +6,20 @@ import kotlinx.serialization.Serializable
 enum class ContestTheme(val id: String) {
     Plan("plan"), Spam("spam"), Fever("fever");
 
-    fun points(o: SwipeOutcome): Int {
+    /** What one swipe earns, by where it came from. */
+    fun parts(o: SwipeOutcome): Map<String, Int> {
         val bursts = o.burstCount
-        return bursts * 10 + when (this) {
-            Plan -> (if (o.planBonusPermille > 0) 50 else 0) + (if (o.forecastHit) 5 else 0)
-            Spam -> if (o.spamSwiped) bursts * 20 else 0
-            Fever -> if (o.fever) bursts * 10 else 0
-        }
+        return buildMap {
+            put("burst", bursts * 10)
+            when (this@ContestTheme) {
+                Plan -> {
+                    if (o.planBonusPermille > 0) put("plan", 50)
+                    if (o.forecastHit) put("forecast", 5)
+                }
+                Spam -> if (o.spamSwiped) put("spam", bursts * 20)
+                Fever -> if (o.fever) put("fever", bursts * 10)
+            }
+        }.filterValues { it > 0 }
     }
 
     companion object {
@@ -53,10 +60,16 @@ object Contest {
     class Play(val week: Long, build: GameState, edition: Int) : RankedPlay(engine(week, edition), build, board(week, build, edition),
         start(week), SWIPES, RUN_MS, hasFever = true) {
         val theme = ContestTheme.of(week)
-        var gained = 0
-            private set
+        /** Points earned by swiping, by source: how often it paid and how much. */
+        val parts = linkedMapOf<String, Pair<Int, Int>>()
+        val gained get() = parts.values.sumOf { it.second }
         override val points get() = (power + gained).coerceAtMost(MAX_POINTS)
-        override fun score(o: SwipeOutcome) { gained += theme.points(o) }
+        override fun score(o: SwipeOutcome) {
+            theme.parts(o).forEach { (id, n) ->
+                val was = parts[id] ?: (0 to 0)
+                parts[id] = (was.first + if (id == "burst") o.burstCount else 1) to (was.second + n)
+            }
+        }
     }
 
     fun replay(run: ContestRun): Int = verify(run).points

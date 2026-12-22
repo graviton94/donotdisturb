@@ -2192,9 +2192,65 @@
 "67ba62631a",
 "99ff5aa6c6"
 ],
+"ui:ct_p_burst": [
+"622c6aa62c",
+"2e725006c0"
+],
+"ui:ct_p_fever": [
+"fbde76682f",
+"715c4524aa"
+],
+"ui:ct_p_forecast": [
+"8de4ba398d",
+"9e49642fe6"
+],
+"ui:ct_p_grow": [
+"3a01a90f9d",
+"b4aa9db377"
+],
+"ui:ct_p_n": [
+"450e99622e",
+"7118d5258a"
+],
+"ui:ct_p_plan": [
+"5da264405c",
+"dfd383b6f4"
+],
+"ui:ct_p_spam": [
+"8ca56e8435",
+"efb3addd3f"
+],
 "ui:ct_pick": [
 "9c2d493b61",
 "5bf90156a2"
+],
+"ui:ct_r_caught": [
+"ff15ce6393",
+"f7e8e68ebe"
+],
+"ui:ct_r_n": [
+"61e660ab90",
+"e4d18bf37d"
+],
+"ui:ct_r_skill": [
+"70ad4979c2",
+"0ffcdf84fc"
+],
+"ui:ct_r_top": [
+"113afb16fe",
+"b3042104bd"
+],
+"ui:ct_skill": [
+"23063d7030",
+"fb52acfa89"
+],
+"ui:ct_skill_best": [
+"2aeca56f5d",
+"72d1efeafa"
+],
+"ui:ct_skill_rec": [
+"f5c39f90f6",
+"8b15ffcc5f"
 ],
 "ui:ct_unpick": [
 "690178995a",
