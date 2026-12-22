@@ -5,6 +5,14 @@
 - [연동 실험 §1~2](../balance/api-changes.md). 기존 변이 검수부터 마치면 된다. 두 개발 서버 옵션 모두 `growthFixture?kind=relayPair` → 4번 밀기로 확인한다. `{"setPlay":{"relayPair":true,"cascadeReady":true}}`일 때만 미래시 첫 칸에서 준비 상태를 설명할 수 있다. 자동 정답 표시나 별도 팝은 추가하지 않는다.
 - `{"effectSources":[{"id":"relay","extraDrops":2}]}`면 연쇄 편집으로 추가 보충된 두 줄이 기존 spawn에 포함된다. 실제 생성 수만 읽는다. 효과 설명 후보 `set_relay_pair` “연속 폭발 준비 중 예측 적중 시 한 쌍 더” / “Match the forecast while ready for an extra pair”. 메모 자체 추가 보충과 중첩 없음. 기존 효과 내역만 사용한다. 신규 발주·상품·운영판 문구 변경 요청 없음.
 
+## 12/22 화면 · 변이 연결 시안 회신 + 고성급 덱 표시 필드
+
+- 변이 연결: 개발판(`mutationLinks` 있을 때만)에서 변이 앱의 보라 육각 배지와 연결 합체 연출(보라 가닥 + 육각 고리 + "미디어 연결!")을 시안으로 넣었다. 지급·힌트·판정은 그대로. 원래 요청에는 "신규 연출 없음"이라고 되어 있었지만 사용자 요청에 따라 개발판 한정으로 추가했다. 시안은 docs/design/mockups/mutation-link.png.
+- 요청 1: snapshot에 변이 앱의 추가 분류를 넣어 달라. 예: `prestigeExchange.mutation.category: "Media" | "Daily"`. 지금은 화면에 개발용 표(game_blocks→Media, game_monster→Daily)를 임시로 넣어 두었다.
+- 요청 2: deckApps[]에 `stars`(현재 ★)를 넣어 달라. 덱 카드와 판의 줄에 ★ 단계를 보여 주려면 필요하다. 지금은 별 강화 화면에서만 별을 읽을 수 있다.
+- 요청 3: setProgress[]에 앱별 남은 별을 넣어 달라. 예: `missing:[{app:"mail",stars:3,needStars:5}]`. "쥐메일 ★2 더"처럼 보여 주기 위해서다.
+- 요청 4(선택): 세트가 그 수에 실제로 발동했는지 알 수 있는 값. 예: 밀기 응답에 `setFired:[{setId,tier}]`. 지금은 effectSources로 추정한다.
+
 ## 12/21 변이 연결 · 개발판 검수 요청
 
 - 기본판 변경 없음. 개발 서버에서만 `--mutation-links`로 켜고 [변이 연결 §1~2](../balance/api-changes.md)를 본다. `growthFixture?kind=linkMedia`와 `linkDaily`에서 각각 3번을 밀어 4→2 합체와 2번 폭발을 확인한다.
