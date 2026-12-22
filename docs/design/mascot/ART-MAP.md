@@ -108,8 +108,7 @@
 | 그림 | 어디서 | 키 | 대사 |
 |---|---|---|---|
 | a01 | — | `안 씀` |  |
-| a02 | 플레이 중 | `renderQuickHelp()` |  |
-|  | 플레이 중 | `pointAt()` |  |
+| a02 | 플레이 중 | `pointAt()` |  |
 | a03 | 플레이 중 | `offerResumeGoal()` |  |
 |  | 플레이 중 | `pointAt()` |  |
 |  | 플레이 중 | `growTick()` |  |
@@ -155,8 +154,6 @@
 |  | 온보딩 스티커 | `first_level` | 벌써 레벨 올랐어요! |
 |  | 로딩 화면 | `daily_challenge` | 일일 도전은 본편 배터리를 쓰지 않아요. |
 |  | 플레이 중 | `reset_done, sync_done` | 파일 챙겼어요! 이번엔 더 빨리 가요! |
-|  | 플레이 중 | `contestInvite()` |  |
-|  | 플레이 중 | `endChallenge()` |  |
 |  | 플레이 중 | `updateNoticeCover()` |  |
 | b10 | — | `안 씀` |  |
 | b10p | — | `안 씀` |  |
@@ -187,8 +184,6 @@
 | d02 | 온보딩 스티커 | `points` | 터뜨리면 포인트가 들어와요. |
 |  | 로딩 화면 | `return` | 자리를 비웠다가 돌아오면 수입을 정산해요. |
 | d04 | 플레이 중 | `buy` | 새 앱 이사 왔어요! |
-|  | 플레이 중 | `renderQuickHelp()` |  |
-|  | 플레이 중 | `renderQuickHelp()` |  |
 | d11 | 기능 열림 한마디 | `unlock_game_apps` | 게임 앱까지 왔어요! |
 |  | 기능 열림 한마디 | `unlock_cosmetics` | 조각 모아서 꾸며 봐요! |
 |  | 플레이 중 | `offerResumeGoal()` |  |
@@ -227,6 +222,7 @@
 |  | 플레이 중 | `renderAlbum()` |  |
 | i04 | 플레이 중 | `miruPoke()` |  |
 | i05 | 플레이 중 | `mem_idle_long` | 저기요, 자요? |
+|  | 플레이 중 | `renderQuickHelp()` |  |
 | i06 | 플레이 중 | `mem_idle_long` | 저기요, 자요? |
 |  | 플레이 중 | `runFrom()` |  |
 | i07 | 기능 열림 한마디 | `purchase_thanks` | 고마워요, 진짜로요! |
@@ -248,7 +244,7 @@
 |  | 플레이 중 | `weekCard()` |  |
 |  | 플레이 중 | `endChallenge()` |  |
 | j05 | 플레이 중 | `renderBook()` |  |
-| j06 | 플레이 중 | `renderQuickHelp()` |  |
+| j06 | — | `안 씀` |  |
 | j07 | 플레이 중 | `level, wallet` | 레벨 올랐어요! |
 |  | 플레이 중 | `mem_long_away, return` | 왜 이제 왔어요! |
 |  | 플레이 중 | `renderQuickHelp()` |  |
@@ -257,7 +253,7 @@
 | k02 | 플레이 중 | `activateSpeedVisual()` |  |
 | k03 | 플레이 중 | `starReceiptShow()` |  |
 |  | 플레이 중 | `offerDouble()` |  |
-|  | 플레이 중 | `leaguePop()` |  |
+|  | 플레이 중 | `leagueCard()` |  |
 |  | 플레이 중 | `contestInvite()` |  |
 | k04 | 플레이 중 | `growthGain()` |  |
 | k05 | 플레이 중 | `renderQuickHelp()` |  |
@@ -269,6 +265,7 @@
 |  | 플레이 중 | `dareSkip()` |  |
 | n02 | 플레이 중 | `play()` |  |
 |  | 플레이 중 | `contestInvite()` |  |
+|  | 플레이 중 | `endChallenge()` |  |
 |  | 플레이 중 | `dareWinLine()` |  |
 | n03 | 플레이 중 | `dareAfter()` |  |
 | n04 | 플레이 중 | `rivalNews()` |  |
@@ -292,6 +289,8 @@
 |  | 플레이 중 | `fever, buy` | 피버다! 막 밀어요! |
 | p02 | 도크 버튼 안내 | `shop` |  |
 |  | 플레이 중 | `renderCos()` |  |
+|  | 플레이 중 | `renderQuickHelp()` |  |
+|  | 플레이 중 | `renderQuickHelp()` |  |
 |  | 플레이 중 | `fever, buy` | 피버다! 막 밀어요! |
 | q01 | — | `안 씀` |  |
 | q02 | — | `안 씀` |  |
@@ -299,5 +298,5 @@
 | q04 | — | `안 씀` |  |
 | q05 | — | `안 씀` |  |
 
-앱에 있지만 아무 데서도 안 쓰는 SD: a01, b10, b10p, c12, d12, g01, g02, g10, q01, q02, q03, q04, q05
+앱에 있지만 아무 데서도 안 쓰는 SD: a01, b10, b10p, c12, d12, g01, g02, g10, j06, q01, q02, q03, q04, q05
 코드가 부르는데 파일이 없는 그림: 없음
