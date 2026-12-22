@@ -3656,6 +3656,42 @@
 "2cceb5cc16",
 "0682c8ec2c"
 ],
+"ui:hs_need_buy": [
+"d48f5b42c4",
+"1729b76d63"
+],
+"ui:hs_need_equip": [
+"321bc2c754",
+"11d9250a23"
+],
+"ui:hs_need_star": [
+"507a60d648",
+"786751eeee"
+],
+"ui:hs_next": [
+"98bb8fd002",
+"a0153dc069"
+],
+"ui:hs_not_yet": [
+"c26c2b39a1",
+"43a246ede1"
+],
+"ui:hs_play_cascade": [
+"8347928fa6",
+"c593f390e8"
+],
+"ui:hs_play_firewall": [
+"c3e16418de",
+"1cd01bb52c"
+],
+"ui:hs_play_ignition": [
+"7b35c75fb1",
+"a924d78f95"
+],
+"ui:hs_play_relay": [
+"d75d4200bf",
+"f55666af8f"
+],
 "ui:hv_bank": [
 "3834f29913",
 "3d5f05be20"
@@ -5023,14 +5059,6 @@
 "ui:ml_pop_media": [
 "caa3bb4aa5",
 "c20981cd25"
-],
-"ui:ml_tag_daily": [
-"541906d891",
-"2214a4b7b8"
-],
-"ui:ml_tag_media": [
-"2635607cc7",
-"9b851b38a0"
 ],
 "ui:mobile_1_284_reports": [
 "7e74e6457b",

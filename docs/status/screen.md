@@ -4,6 +4,19 @@
 
 
 
+## 12/22 화면 · 변이 A안 확정 + 고성급 덱 미리보기 + 발주 X (b530505f 기준)
+
+- b530505f까지 병합하고 코어 재빌드. 임시 표 ML_CAT을 빼고 `mutationTrial`(진행 중) → `prestigeExchange.mutation`(active) 순서로 category를 읽음. 시안 B·C와 `?mlv`는 삭제. `mutationLinks`가 있을 때만 보이는 조건은 그대로.
+- 고성급 덱 제안은 사용자 승인 전이라 기본 화면에 넣지 않음. 개발 서버에서 `?hsd`를 붙이면 보임(앱에서는 켜지지 않음). 시안: docs/design/mockups/high-star-deck.png (왼쪽부터 지금 / 방어 1단계 / 연쇄 2단계 / 판에서 발동).
+  - 덱 화면: 대표 세트 이름·단계·한 줄 효과(setPlay), 다음 목표의 앱별 부족분(setProgress.missing), 덱 카드의 별과 ★5 테두리(deckApps.stars).
+  - 판: setFired에 온 세트만, effectSources에 실제 결과가 있을 때 세트 색 캡슐 1개. 같은 세트의 기존 글자 팝은 숨겨 두 번 나오지 않음. 결과가 없으면 아무것도 띄우지 않음.
+  - 회신 의견대로 판의 별 점과 ★5 왕관은 뺌.
+- 정정: 지난번에 앱별 부족한 별 수가 화면에 없다고 적었는데, 가장 가까운 세트 하나는 `nearStarSet` 카드가 이미 ★현재→목표로 보여 주고 있었음.
+- 알려진 점: 캡슐은 0.45초 뒤에 뜨므로 그 전에 다음 줄을 밀면 기존 팝과 똑같이 생략됨.
+- relayPair 픽스처: 4번 밀기 → setFired 2개, extraDrops 2 확인. 요청대로 새 표시는 넣지 않음.
+- 발주 X: 아이콘 12, 덱 부품 12, FX 8, SD 4장, 큰 일러스트 1장. docs/design/commission-x-set-mutation.md, commissions.json, 발주 보드에 같은 내용. 보드의 V는 "받음 · 보류"로 고침.
+- 검수: growthtest, growthtest2, leadtest(일반·동작 줄이기), cttest 통과. 실기기 확인과 프레임 측정은 안 함.
+
 ## 12/22 화면 · 변이 연결 시안 + 고성급 덱 점검 (6fb48e40 기준)
 
 **과제 1 · 변이 연결 (개발판 전용)**

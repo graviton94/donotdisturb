@@ -1132,6 +1132,14 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .dk-t .trc{height:16px;font-size:10px;padding:0 6px}
 .dk-chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;color:#fff;font:900 12px/1 var(--font);white-space:nowrap}
 .dk-chip.up{box-shadow:0 0 0 2px #7CFFB2}.dk-chip.down{background:var(--m-s-low,#fff)!important;color:var(--m-error,#D93A2B);border:1.5px dashed currentColor}
+.set-emb{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(180deg,var(--a),var(--b));border:2px solid #fff;box-shadow:0 2px 0 #1A0E06aa}.set-emb svg{width:20px;height:20px;fill:#fff}
+.hs-hero{display:flex;align-items:center;gap:10px;margin:-4px 0 8px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--a) 9%,var(--m-s-high,#fff));border:1.5px dashed color-mix(in srgb,var(--b) 55%,transparent)}
+.hs-hero.on{border-style:solid;background:linear-gradient(100deg,color-mix(in srgb,var(--a) 34%,var(--m-s-high,#fff)),color-mix(in srgb,var(--a) 8%,var(--m-s-high,#fff)))}.hs-hero>.set-emb:first-child{width:44px;height:44px;border-radius:14px}.hs-hero>.set-emb:first-child svg{width:27px;height:27px}
+.hs-t{flex:1;min-width:0}.hs-t b{display:block;font:900 16px/1.25 var(--font)}.hs-t span{font:600 12.5px/1.35 var(--font);color:var(--m-on-sv)}
+.hs-next{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;font:700 12px/1.2 var(--font)}.hs-next>span:first-child{flex-basis:100%;color:var(--m-on-sv)}
+.hs-miss{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 4px;border-radius:99px;background:color-mix(in srgb,#FFB000 20%,var(--m-s-high,#fff));margin-right:4px;white-space:nowrap}.hs-miss b{font:800 12px/1 var(--font)}.hs-miss img,.hs-miss .ic,.hs-miss .ico{width:24px;height:24px;border-radius:7px}.hs-miss .fr{width:30px;height:30px;margin:-3px -2px}.hs-miss.eq{background:color-mix(in srgb,#34C759 22%,var(--m-s-high,#fff))}
+.dk-t .hs-st{display:flex;height:9px;margin:-5px 0 1px;position:relative;z-index:1}.dk-t .hs-st img{width:11px;height:11px;margin:0 -.5px;border-radius:0}
+.dk-t.hs.s3,.dk-t.hs.s4{border-color:#E0A100}.dk-t.hs.s5{border:2px solid transparent;background:linear-gradient(170deg,#FFF6DA,#FFE3EF 55%,#E3ECFF) padding-box,linear-gradient(135deg,#FFC94A,#FF7AB6 38%,#8B5CF6 66%,#4FC3FF) border-box;color:#2A1E14;box-shadow:0 3px 10px #8B5CF644}
 .reduce .dk-t.syn::after{animation:none}
 .dk-syn{display:flex;flex-wrap:wrap;gap:6px;margin:4px 2px 0}
 .wcap{display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 10px 0 6px;margin-left:4px;border-radius:999px;background:color-mix(in srgb,#FFD66B 30%,var(--m-s-high,#fff));color:var(--m-on-surface);font:900 13.5px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap}.wcap .pi{width:20px;height:20px;margin:0 2px 0 0}
@@ -3510,7 +3518,7 @@ function setPlayFx(x) {
   return x.id === 'firewall' || x.id === 'relay' || x.id === 'cascade';   // no field from the core: nothing to show
 }
 function setSourceFx(o) {
-  let src = (o.effectSources || []).filter(x => x.kind === 'set' || x.kind === 'combination');
+  const shown = setFiredFx(o); let src = (o.effectSources || []).filter(x => (x.kind === 'set' && !shown?.includes(x.id)) || x.kind === 'combination');
   if (!src.length || !GROW()) return;
   src = src.filter(x => !setPlayFx(x));   // firewall / relay / cascade read their own fields at their own spot
   setTimeout(() => src.forEach((x, i) => {
@@ -4040,7 +4048,7 @@ function draw(t) {
     if (p.t > 0 && p.size >= 30 && !p.red) { ctx.globalCompositeOperation = 'lighter'; texAt('num-burst', p.col0 ? hex(p.col0[1].length === 7 ? p.col0[1] : '#FFD66B') : [255, 214, 107], p.x, p.y - 10 - Math.pow(f, .5) * 34, p.size * 3.2 * (.7 + .3 * Math.min(1, p.t * 12)), Math.min(1, (1 - f) * 2) * .6, p.rot); ctx.globalCompositeOperation = 'source-over'; }
     if (p.t > 0) gtext(p.text, p.x, p.y - Math.pow(f, .5) * 34, p.size, { appear: p.t * 9, rot: p.rot, alpha: Math.min(1, (1 - f) * 3), top: p.col0 ? p.col0[0] : '#FFFFFF', bot: p.col0 ? p.col0[1] : p.red ? '#FF6B5A' : '#6FB6FF', wob: 1.2, t });
   }
-  drawHint(t);
+  setCapsDraw(); drawHint(t);
   ctx = sctx;
   PERF.drawMs += performance.now() - d0;
   present(t);
@@ -4731,7 +4739,7 @@ function resetAdviceHTML() {
 function setProgressHTML() {
   const sp = (S?.setProgress || []).filter(x => x.owned > 0 || x.tier > 1); if (!sp.length) return '';
   return `<div class="h3">${$t('set_progress_title')}</div>` + sp.map(x => `<div class="it gsp ${x.owned >= x.need ? 'done' : ''}"><div class="t"><b>${$t('set_tier', setName(x.setId), x.tier)}</b><span class="gsp-n">${x.owned}/${x.need}</span>
-    <div class="note">${x.missingAppIds.length ? $t('set_missing') + ' ' + x.missingAppIds.map(id => `<span class="gsp-m">${ico(id)}${appName(id)}</span>`).join(' ') : $t('set_ready')}</div></div></div>`).join('');
+    <div class="note">${x.missingAppIds.length ? HSD() && x.missing ? x.missing.map(missHTML).join('') : $t('set_missing') + ' ' + x.missingAppIds.map(id => `<span class="gsp-m">${ico(id)}${appName(id)}</span>`).join(' ') : $t('set_ready')}</div></div></div>`).join('');
 }
 function bestUpgradeHTML() {
   const u = S?.bestUpgrade; if (!u) return '';
@@ -4935,7 +4943,8 @@ function synGroups(list) {
 function deckTile(a, where, sel, groups = []) {
   const mine = groups.filter(g => g.ids.includes(a.id)), c1 = mine[0] && synCol(mine[0].name), c2 = mine[1] && synCol(mine[1].name);
   const order = mine[0] ? mine[0].ids.indexOf(a.id) : 0;
-  return `<div class="dk-t ${sel ? 'sel' : ''} ${c1 ? 'syn' : ''}" data-dk="${where}" data-id="${a.id}" role="button" tabindex="0" style="${c1 ? `--c:${c1};--d:${(order * .35).toFixed(2)}s` : ''}">${c2 ? `<i class="dk-c2" style="background:${c2}"></i>` : ''}${ico(a.id)}<i class="dk-dots">${a.region && SYN_COL[a.region] ? `<i style="background:${SYN_COL[a.region]}"></i>` : ''}${a.cat && SYN_COL[a.cat] ? `<i style="background:${SYN_COL[a.cat]}"></i>` : ''}</i><b>${a.name}</b>${where === 'own' ? tierCap(a.tier) : `<span>Lv ${a.level}</span>`}${sel && where === 'slot' ? `<span class="dk-x ${deckOutOk ? '' : 'off'}"><i>−</i>${deckOutOk ? $t('deck_remove') : $t('deck_min_left', P.minSlots)}</span>` : ''}</div>`;
+  const st = where === 'slot' ? deckStars(a.id) : 0;
+  return `<div class="dk-t ${sel ? 'sel' : ''} ${c1 ? 'syn' : ''} ${st ? 'hs s' + st : ''}" data-dk="${where}" data-id="${a.id}" role="button" tabindex="0" style="${c1 ? `--c:${c1};--d:${(order * .35).toFixed(2)}s` : ''}">${c2 ? `<i class="dk-c2" style="background:${c2}"></i>` : ''}${ico(a.id)}${st ? `<i class="hs-st">${'<img src="img/bm/badge-star-on.webp" alt="">'.repeat(st)}</i>` : ''}<i class="dk-dots">${a.region && SYN_COL[a.region] ? `<i style="background:${SYN_COL[a.region]}"></i>` : ''}${a.cat && SYN_COL[a.cat] ? `<i style="background:${SYN_COL[a.cat]}"></i>` : ''}</i><b>${a.name}</b>${where === 'own' ? tierCap(a.tier) : `<span>Lv ${a.level}</span>`}${sel && where === 'slot' ? `<span class="dk-x ${deckOutOk ? '' : 'off'}"><i>−</i>${deckOutOk ? $t('deck_remove') : $t('deck_min_left', P.minSlots)}</span>` : ''}</div>`;
 }
 const synChip = (g, cls = '') => `<span class="dk-chip ${cls}" style="background:${synCol(g.name)}">${g.name} ${g.ids.length} · +${g.pct}%</span>`;
 let deckPowerShown = null, deckPrevGroups = null;
@@ -4947,7 +4956,7 @@ function renderDeck(b, st, apps) {
   const minN = Math.max(2, P.minSlots), groups = synGroups(act);
   if (deckSel && !apps.some(a => a.id === deckSel.id && a.owned && (deckSel.from === 'slot') === !!a.active)) deckSel = null;
   const selSlot = deckSel?.from === 'slot'; deckOutOk = act.length > minN;
-  b.innerHTML = `<div class="dk-power" id="dk-power"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="dk-pw">${P.deckPowerShort || ''}</b><em id="dk-pwd"></em><i class="dk-flash"></i></div>
+  b.innerHTML = `<div class="dk-power" id="dk-power"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="dk-pw">${P.deckPowerShort || ''}</b><em id="dk-pwd"></em><i class="dk-flash"></i></div>${HSD() ? setHeroHTML() : ''}
     <div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b><span>${$t('deck_min', minN)}</span><button class="mbtn green dk-auto" data-dkauto>${ic('star', 'width:15px;height:15px')}${$t('deck_auto')}</button></div>
     <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups) : `<div class="dk-t empty" data-dk="empty">${$t('empty')}</div>`).join('')}</div></div>
     ${selSlot ? `<div class="dk-hint on">${deckOutOk ? $t('deck_tap_again') : $t('deck_min_reached', minN)}</div>` : ''}
@@ -6315,6 +6324,52 @@ async function gCall(method, args) {   // one request at a time; a refusal reads
   } catch (_) { toast($t('not_right_now'), 'err'); await loadPanel().catch(() => {}); if (sheetKind) renderSheet(); return null; }
   finally { gBusy = false; }
 }
+// ---- 12/22 high-star deck (preview only, ?hsd: waits for the owner's approval). Reads deckApps[].stars, setProgress[].missing and setFired[] as given.
+const HSD = () => !window.Game && BOOTQ.has('hsd');
+const SET_LOOK = {   // one colour and one emblem per set, the same on the deck sheet and on the board
+  firewall: { c: ['#2FBF71', '#14864A'], d: 'M12 1.8l8.4 3.1v6.2c0 5.2-3.5 9.2-8.4 11.1-4.9-1.9-8.4-5.9-8.4-11.1V4.9z' },
+  ignition: { c: ['#FF7A4A', '#D92E17'], d: 'M12.6 1.5c.6 4.4 6.4 6.6 6.4 12.9a7 7 0 0 1-14 0c0-3.2 1.9-4.8 2.4-7.6 1.8.9 2.7 2.2 2.9 3.9 1.7-2.2 2.6-5.4 2.3-9.2z' },
+  relay: { c: ['#4F97FF', '#1F57D6'], d: 'M3 4.5l8.5 7.5L3 19.5zM12.5 4.5L21 12l-8.5 7.5z' },
+  cascade: { c: ['#FFC23D', '#D98200'], d: 'M12.0 1.0L13.8 7.6L18.1 5.9L16.4 10.2L23.0 12.0L16.4 13.8L18.1 18.1L13.8 16.4L12.0 23.0L10.2 16.4L5.9 18.1L7.6 13.8L1.0 12.0L7.6 10.2L5.9 5.9L10.2 7.6z' },
+};
+const setEmb = id => { const l = SET_LOOK[id]; return l ? `<i class="set-emb" style="--a:${l.c[0]};--b:${l.c[1]}"><svg viewBox="0 0 24 24"><path d="${l.d}"/></svg></i>` : ''; };
+const SET_PLAYS = {   // what changes on the board, from setPlay; the plain set value when the core sends no play number
+  firewall: sp => $t('hs_play_firewall'), ignition: sp => sp.feverExtraMs > 0 ? $t('hs_play_ignition', Math.round(sp.feverExtraMs / 1000)) : '',
+  relay: sp => sp.forecastSteps > 0 ? $t('hs_play_relay', sp.forecastSteps) : '', cascade: sp => sp.followPermille > 0 ? $t('hs_play_cascade', Math.round(sp.followPermille / 10)) : '' };
+function missHTML(m) {   // one app the next step needs: stars short, or only a deck slot
+  const own = P.apps?.find(a => a.id === m.app)?.owned, n = Math.max(0, m.needStars - m.stars);
+  const t = !own ? $t('hs_need_buy', m.needStars) : n ? $t('hs_need_star', n) : m.equipped ? '' : $t('hs_need_equip');
+  return `<span class="hs-miss ${own && !n ? 'eq' : ''}">${ico(m.app)}<b>${t}</b></span>`;
+}
+function setHeroHTML() {
+  const live = (S?.deckSynergies || []).filter(x => SET_LOOK[x.id]).sort((a, b) => b.tier - a.tier), lead = live[0], prog = S?.setProgress || [];
+  const next = (lead && prog.find(x => x.setId === lead.id && x.missing?.length)) || prog.filter(x => x.missing?.length && x.owned > 0).sort((a, b) => b.owned / b.need - a.owned / a.need)[0];
+  if (!lead && !next) return ''; const show = lead || { id: next.setId, tier: next.tier }, L0 = SET_LOOK[show.id];
+  return `<div class="hs-hero ${lead ? 'on' : ''}" style="--a:${L0.c[0]};--b:${L0.c[1]}">${setEmb(show.id)}<div class="hs-t"><b>${$t('set_tier', setName(show.id), show.tier)}</b><span>${lead ? SET_PLAYS[lead.id](S.setPlay || {}) || setVal(lead.unit, lead.value) : $t('hs_not_yet')}</span></div>
+    ${live.slice(1).map(x => setEmb(x.id)).join('')}</div>${next ? `<div class="hs-next"><span>${$t('hs_next', $t('set_tier', setName(next.setId), next.tier))}</span>${next.missing.map(missHTML).join('')}</div>` : ''}`;
+}
+const deckStars = id => (HSD() && S?.deckApps?.find(a => a.id === id)?.stars) || 0;
+let setCaps = [];   // board capsule of a set that really fired (setFired), with the amount from the same id in effectSources
+function setFiredFx(o) {   // returns the ids it shows, so the older text pops do not repeat them
+  if (!HSD() || !Array.isArray(o.setFired)) return null; const src = o.effectSources || [], out = [];
+  for (const f of o.setFired) { if (!SET_LOOK[f.setId]) continue; out.push(f.setId); const x = src.find(q => q.kind === 'set' && q.id === f.setId) || {};
+    const pct = Math.round((S?.setPlay?.followPermille || 0) / 10), t = x.refundedCells > 0 ? $t('set_fw_refund', x.refundedCells) : x.extraGoalSteps > 0 ? $t('set_relay_steps', x.extraGoalSteps)
+      : x.followBeforeScaleP || x.followBeforeScalePShort ? (pct ? $t('set_cas_hit', pct) : $t('set_cas_hit0')) : f.setId === 'ignition' && x.addedGaugeBp > 0 ? setVal('gaugeBp', x.addedGaugeBp) : '';
+    if (t) after(.45, () => { setCaps = setCaps.filter(c => c.id !== f.setId); setCaps.push({ id: f.setId, tier: f.tier, text: t, t0: performance.now() }); (window.__setCaps = window.__setCaps || []).push([f.setId, t]); }); }   // a set whose rule did nothing this time stays quiet
+  return out;
+}
+function setCapsDraw() {   // centred under the lane, one line per set: below the forecast-hit pop, above the unique-effect card
+  if (!setCaps.length) return; const now = performance.now(); setCaps = setCaps.filter(c => now - c.t0 < 1300);
+  setCaps.forEach((c, i) => {
+    const e = now - c.t0, L0 = SET_LOOK[c.id], k = reduce ? 1 : backOut(Math.min(1, e / 170)), al = Math.min(1, (1300 - e) / 220), h = 38, y = HITB[1] + 70 + i * 46;
+    ctx.save(); ctx.globalAlpha = al; ctx.font = `800 15px ${FB}`; const w = ctx.measureText(c.text).width + h + 26; ctx.translate(W / 2, y); ctx.scale(k, k);
+    if (!reduce && e < 420) { const g = fxTex('glow', hex(L0.c[0])); if (g) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al * .7 * (1 - e / 420); ctx.drawImage(g, -w * .8, -70, w * 1.6, 140); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; } }
+    ctx.fillStyle = '#1A0E06'; rr(-w / 2 - 2, -h / 2 + 1, w + 4, h + 4, h / 2 + 2); ctx.fill();
+    const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, L0.c[0]); g.addColorStop(1, L0.c[1]); ctx.fillStyle = g; rr(-w / 2, -h / 2, w, h, h / 2); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.save(); ctx.translate(-w / 2 + 11, -11); ctx.scale(22 / 24, 22 / 24); ctx.fillStyle = '#fff'; ctx.fill(L0.p || (L0.p = new Path2D(L0.d))); ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 3; ctx.fillText(c.text, -w / 2 + h + 4, 1); ctx.restore();
+  });
+}
 function planHTML(pl) {
   const on = pl.activeTier >= pl.tier, prep = pl.preparation || {}, m = pl.mastery, note = SET_NOTE[pl.id + ':' + pl.tier];
   const prepT = prep.blocked === 'Acquire' ? $t('prep_acquire') : prep.blocked === 'PlayerLevel' ? $t('prep_level') : prep.blocked === 'AppRank' ? $t('prep_rank', shortOf(prep.costP, prep.costPShort))
@@ -6343,7 +6398,7 @@ function growthDeckHTML() {
   if (!GROW() || !S?.starPlansAvailable) return '';
   const near = S.nearStarSet, ready = S.readyStarSets || [], live = S.deckSynergies || P.deckSynergies || [];
   let h = `<div class="h3 gd-h">${$t('set_title')}</div>`;
-  if (live.length) h += `<div class="gd-live">${live.map(x => `<span class="gp-on">${$t('set_tier', setName(x.id), x.tier)} · ${setVal(x.unit, x.value)}</span>`).join('')}${S.activeCounterBp ? `<span class="gp-on">${$g('star_mix')} · ${setVal('gaugeBp', S.activeCounterBp)}</span>` : ''}</div>`;
+  if (live.length && !HSD()) h += `<div class="gd-live">${live.map(x => `<span class="gp-on">${$t('set_tier', setName(x.id), x.tier)} · ${setVal(x.unit, x.value)}</span>`).join('')}${S.activeCounterBp ? `<span class="gp-on">${$g('star_mix')} · ${setVal('gaugeBp', S.activeCounterBp)}</span>` : ''}</div>`;
   if (near) h += `<button class="gd-card" data-gplans><b>${$g('set_first_steps', near.stepsLeft)}</b><span>${$t('set_tier', setName(near.id), near.tier)}</span><span class="gp-m">${near.missing.map(x => `<span class="gp-mem">${ico(x.app)}<b>★${x.current}→${x.target}</b></span>`).join('')}</span></button>`;
   ready.forEach(r => { h += `<button class="gd-card ready" data-gplans data-gfocus="${r.id}:${r.tier}"><b>${$t('set_ready', $t('set_tier', setName(r.id), r.tier))}</b><span class="gp-m">${r.toEquip.map(a => `<span class="gp-mem">${ico(a)}</span>`).join('')}</span><span class="gd-go">${$t('set_compare')} ›</span></button>`; });
   if (!gPlans || gPlansKey !== deckKey()) return h + `<button class="btn gd-open" data-gplans>${$t('set_plans_open')}</button>`;
@@ -9084,11 +9139,14 @@ function planBurst(id) {   // the merged row's own burst: flash and two thin lig
   for (const sd of [-1, 1]) spawn('STREAK', x, y, sd * 1500, 0, .13, [255, 200, 120], 2);
 }
 // ---- 12/21 mutation link (dev server --mutation-links only: snapshot.mutationLinks exists): the mutated app wears a small violet hexagon with its extra category,
-// and a link merge twists two violet / cyan strands between the pair. Never the orange two-move diamond, never a pointer to the row to swipe (mockups a / b / c: ?mlv=)
-const MLV = BOOTQ.get('mlv') || 'a', ML_A = [139, 92, 246], ML_B = [62, 224, 255];
-const ML_CAT = { game_blocks: 'Media', game_monster: 'Daily' };   // dev pilot pair (core MutationTrials.choices) until the snapshot carries the category (lead-queue)
-let mlFx = null;
-function mlApp() { const m = S?.prestigeExchange?.mutation; return Array.isArray(S?.mutationLinks) && m?.active && ML_CAT[m.app] ? m.app : null; }
+// and a link merge twists two violet / cyan strands between the pair. Never the orange two-move diamond, never a pointer to the row to swipe
+const ML_A = [139, 92, 246], ML_B = [62, 224, 255];
+let mlFx = null; const mlSeen = {};   // category by app as last sent: a trial's last swipe still links after the trial has left the state
+function mlMut() {   // the running trial first, else the assigned mutation right; category comes from the core (absent = unknown, no badge)
+  if (!Array.isArray(S?.mutationLinks)) return null; const t = S.mutationTrial, m = S.prestigeExchange?.mutation;
+  const x = t?.status === 'active' ? t : m?.active ? m : null; if (!x?.app || !ML_KIND[x.category]) return null; mlSeen[x.app] = x.category; return x;
+}
+const ML_KIND = { Media: () => $t('ml_pop_media'), Daily: () => $t('ml_pop_daily') };
 function mlGlyph(c, x, y, s, cat) {   // white glyph of the extra category: media = play, daily = sun
   c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.beginPath();
   if (cat === 'Media') { c.moveTo(x - s * .28, y - s * .36); c.lineTo(x + s * .38, y); c.lineTo(x - s * .28, y + s * .36); c.closePath(); c.fill(); }
@@ -9097,21 +9155,12 @@ function mlGlyph(c, x, y, s, cat) {   // white glyph of the extra category: medi
 }
 function mlHex(c, x, y, r) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); }
 function mlOnRow(r, y) {
-  const app = mlApp(); if (!app || r.d?.app !== app) return;
-  const [x, iy, is] = planIcon(r, y), cat = ML_CAT[app], now = performance.now() / 1000;
-  const live = (S.mutationLinks || []).some(l => l.matchIds?.includes(r.id)), f = mlFx && mlFx.into === r.id ? mlFx : null;
+  const mu = mlMut(); if (!mu || r.d?.app !== mu.app) return;
+  const [x, iy, is] = planIcon(r, y), cat = mu.category, now = performance.now() / 1000;
+  const live = (S.mutationLinks || []).some(l => l.matchIds?.includes(r.id));
   const pulse = live && !reduce ? .5 + .5 * Math.sin(now * 5.2) : 0;   // a link is on the board: the badge breathes (never says where)
   ctx.save();
-  if (MLV === 'b') {   // b: a violet edge on the card + "+ media" tag after the name
-    const g = ctx.createLinearGradient(0, y, 0, y + CH); g.addColorStop(0, `rgb(${ML_A})`); g.addColorStop(1, `rgb(${ML_B})`);
-    ctx.fillStyle = g; ctx.globalAlpha = .75 + .25 * pulse; rr(CX0 + 2, y + 10, 4, CH - 20, 2); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.font = `700 ${Math.max(12, 14 * RK)}px ${FB}`; const nx = 26 + is + 12 + ctx.measureText(nameOfRow(r)).width + 6, t = $t(cat === 'Media' ? 'ml_tag_media' : 'ml_tag_daily');
-    ctx.font = `800 ${10.5 * RK}px ${FB}`; const tw = ctx.measureText(t).width + 12 * RK, ty = y + 14 * RK;
-    ctx.fillStyle = `rgba(${ML_A},${.14 + .12 * pulse})`; rr(nx, ty, tw, 16 * RK, 8 * RK); ctx.fill(); ctx.fillStyle = `rgb(${ML_A})`; ctx.textAlign = 'left'; ctx.fillText(t, nx + 6 * RK, ty + 12 * RK);
-  } else if (MLV === 'c') {   // c: nothing until a link is on the board, then a violet halo around the icon
-    if (live || f) { const gl = fxTex('glow', ML_A); if (gl) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 + .35 * pulse; ctx.drawImage(gl, x - is * .95, iy + is / 2 - is * .95, is * 1.9, is * 1.9); }
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${ML_A},.9)`; rr(x - is / 2 - 3, iy - 3, is + 6, is + 6, 12 * RK); ctx.stroke(); }
-  } else {   // a (recommended): hexagon badge on the icon's lower right with the extra category glyph
+  {
     const bx = x + is * .44, by = iy + is * .84, br = 10 * RK * (1 + .1 * pulse);
     if (pulse) { const gl = fxTex('glow', ML_A); if (gl) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 * pulse; ctx.drawImage(gl, bx - br * 2.6, by - br * 2.6, br * 5.2, br * 5.2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } }
     const g = ctx.createLinearGradient(bx - br, by - br, bx + br, by + br); g.addColorStop(0, `rgb(${ML_A})`); g.addColorStop(.7, `rgb(${ML_A})`); g.addColorStop(1, `rgb(${ML_B})`);
@@ -9119,10 +9168,9 @@ function mlOnRow(r, y) {
   }
   ctx.restore();
 }
-function nameOfRow(r) { try { return nameOf(r.d); } catch (e) { return ''; } }
 function mlMerge(o, b, from, into) {   // the link merge itself (response mutationLink, same pair as this merged beat)
   const l = o.mutationLink; if (!l || !from || !into || !l.matchIds?.includes(b.from) || !l.matchIds?.includes(b.into.id)) return;
-  mlFx = { into: into.id, from: from.id, t: performance.now(), fy: from.y.x, cat: ML_CAT[l.app] }; (window.__mlFx = window.__mlFx || []).push(['link', Date.now()]);
+  mlFx = { into: into.id, from: from.id, t: performance.now(), fy: from.y.x, cat: mlSeen[l.app] }; (window.__mlFx = window.__mlFx || []).push(['link', Date.now()]);
 }
 function mlDraw() {   // strands from the incoming card to the kept one (0-150 ms, while it slams), then a hexagon ring + tag on the kept icon over its burst (to 520 ms)
   const f = mlFx; if (!f) return; const r = byId(f.into), now = performance.now(), e = now - f.t; if (e > 520 || !r && !f.at) { mlFx = null; return; }
@@ -9135,7 +9183,7 @@ function mlDraw() {   // strands from the incoming card to the kept one (0-150 m
   }
   const e2 = reduce ? e + 60 : e; if (e2 >= 60) { const k = Math.min(1, (e2 - 60) / 460), rad = is * (.6 + .65 * (1 - (1 - k) * (1 - k)));
     ctx.globalAlpha = 1 - k * k; mlHex(ctx, x, cy, rad); ctx.lineWidth = 7 * RK * (1 - k) + 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.lineWidth = 4 * RK * (1 - k) + 1.2; ctx.strokeStyle = `rgb(${ML_A})`; ctx.stroke();
-    if (!f.tag) { f.tag = 1; pops.push({ x: x + is * .9, y: iy + 4, text: $t(f.cat === 'Media' ? 'ml_pop_media' : 'ml_pop_daily'), t: 0, life: .9, rot: -.06, size: 17, col0: ['#FFFFFF', '#B79BFF'] }); } }
+    if (!f.tag && ML_KIND[f.cat]) { f.tag = 1; pops.push({ x: x + is * .9, y: iy + 4, text: ML_KIND[f.cat](), t: 0, life: .9, rot: -.06, size: 17, col0: ['#FFFFFF', '#B79BFF'] }); } }
   ctx.restore();
 }
 function drawCueRows(ids, t) {

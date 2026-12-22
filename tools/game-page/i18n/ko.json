@@ -2003,8 +2003,15 @@
  "px_balance": "보유 조각",
  "lane_stage_in": "{0}턴 뒤",
  "lane_stage_help": "30초 동안 배터리 없이 밀 수 있어요. 조건을 맞히면 수입 보너스!",
- "ml_tag_media": "+미디어",
- "ml_tag_daily": "+생활",
  "ml_pop_media": "미디어 연결!",
- "ml_pop_daily": "생활 연결!"
+ "ml_pop_daily": "생활 연결!",
+ "hs_play_firewall": "방해 알림을 치우면 배터리가 돌아와요",
+ "hs_play_ignition": "피버가 {0}초 길어져요",
+ "hs_play_relay": "미래시를 맞히면 목표가 최대 {0}칸 더 가요",
+ "hs_play_cascade": "세 번 터진 다음 수는 3번째 폭발이 {0}% 더 세요",
+ "hs_not_yet": "조금만 더 모으면 발동해요",
+ "hs_next": "다음 목표 · {0}",
+ "hs_need_star": "★{0} 더",
+ "hs_need_equip": "덱에 넣기",
+ "hs_need_buy": "구매 후 ★{0}"
 }
