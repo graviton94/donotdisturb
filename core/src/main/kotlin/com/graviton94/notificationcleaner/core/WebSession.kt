@@ -2010,6 +2010,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                 put("grade", right.grade)
                 put("app", right.app?.let(::JsonPrimitive) ?: JsonNull)
                 put("active", PrestigeExchange.activeMutation(engine.rules, s) != null)
+                if (right.grade == 1) MutationTrials.choices[right.app]?.let { put("category", it.name) }
                 if (right.app == null) put("targets", JsonArray(
                     PrestigeExchange.mutationTargets(engine, s, right.grade).map(::JsonPrimitive)))
             } }
@@ -2207,6 +2208,15 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                     val missing = ranks.indices.filter { set.members[it] !in s.active || s.account.stars(set.members[it]) < ranks[it] }
                     put("setId",set.id); put("tier",tier); put("owned",ranks.size-missing.size); put("need",ranks.size)
                     put("missingAppIds",JsonArray(missing.map { JsonPrimitive(set.members[it]) }))
+                    putJsonArray("missing") {
+                        for (index in missing) addJsonObject {
+                            val app = set.members[index]
+                            put("app", app)
+                            put("stars", s.account.stars(app))
+                            put("needStars", ranks[index])
+                            put("equipped", app in s.active)
+                        }
+                    }
                 })
             }
         }
@@ -2271,6 +2281,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                 put("limit", 30)
                 if (trial != null) {
                     put("app", trial.appId)
+                    MutationTrials.choices[trial.appId]?.let { put("category", it.name) }
                     put("remaining", trial.remaining)
                     val active = MutationTrials.active(engine.rules, s) != null
                     put("status", when {
@@ -2456,6 +2467,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                 add(buildJsonObject {
                     val a = Catalog.app(id)
                     put("id", id); put("name", a.name); put("tier", a.tier); put("level", s.appLevels[id] ?: 1)
+                    put("stars", if (s.challengeBoard) 0 else s.account.stars(id))
                     put("upgradePrice", big(engine.upgradePrice(s, id)))
                 })
             }
@@ -2515,6 +2527,17 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                 } else {
                     put("kind", "app"); put("stars", before.account.stars(id))
                     StarEvolution.curves[id]?.let { put("unit", it.kind); put("value", StarEvolution.value(before, id)) }
+                }
+            }
+        }
+        if (engine.rules.starMode.hasSets && !before.challengeBoard) putJsonArray("setFired") {
+            // Only settled sources count. A ready set or a combination alone is not a proc.
+            for (set in StarEvolution.setsFor(engine.rules)) {
+                if (set.id !in o.effectSources) continue
+                val tier = set.tier(before)
+                if (tier > 0) addJsonObject {
+                    put("setId", set.id)
+                    put("tier", tier)
                 }
             }
         }

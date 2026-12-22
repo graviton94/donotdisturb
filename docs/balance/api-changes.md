@@ -1,5 +1,33 @@
 # 화면 계약
 
+## 고성급 덱 표시 · 화면 853fa74c
+
+### 1. 변이 분류와 덱 별
+
+본편 snapshot 발췌. 권리가 배정된 앱의 추가 분류를 코어 카탈로그에서 읽는다. 미배정 또는 분류를 모르면 category를 생략한다. 배정을 유지하고 덱에서 뺀 경우에도 category가 있을 수 있다. 판에서는 mutationLinks 배열이 존재하고 active가 true일 때만 해당 앱에 배지를 단다. 권리와 별개로 체험 중에는 mutationTrial.status가 active일 때 mutationTrial.app 및 mutationTrial.category를 쓴다. 체험 후보는 기존 offers[].category를 유지한다. 현재 분류는 Media와 Daily다.
+
+```json
+{"prestigeExchange":{"mutation":{"app":"game_blocks","grade":1,"active":true,"category":"Media"}},"deckApps":[{"id":"game_blocks","stars":5},{"id":"ott","stars":0}]}
+```
+
+deckApps[].stars는 장착 앱의 현재 별 개수(0~5)다. 판의 앱 ID로 조회하고 덱에 없는 앱에 별을 추정하지 않는다. 일일 도전에서는 0이다.
+
+### 2. 다음 단계까지 필요한 별
+
+```json
+{"setProgress":[{"setId":"cascade","tier":2,"owned":1,"need":3,"missingAppIds":["mail","tube"],"missing":[{"app":"mail","stars":3,"needStars":4,"equipped":true},{"app":"tube","stars":5,"needStars":4,"equipped":false}]}]}
+```
+
+tier는 기존 목표 단계다. missing은 missingAppIds와 같은 순서며 완성 시 빈 배열이다. needStars는 목표 별 개수다. 추가 필요량은 max(0, needStars − stars)다. 예시에서 mail은 ★1 부족하고 tube는 별이 충분해 덱 편성만 필요하다. 미장착은 앱 미보유도 포함하므로 구매 여부는 기존 보유 목록으로 구분한다. 1단계는 첫 두 앱 ★3·3, 2단계는 세 앱 ★5·4·4다.
+
+### 3. 밀기 한 번의 실제 세트 발동
+
+```json
+{"setFired":[{"setId":"cascade","tier":2},{"setId":"relay","tier":2}]}
+```
+
+세트 지원 본편에서 성공한 밀기 응답 최상위 배열이다. 밀기 직전 활성 단계로 세트당 한 번만 실린다. 준비 상태, 일반 앱, 조합 단독 효과는 제외한다. 발동 없으면 빈 배열, 도전과 미지원 규칙에서는 생략한다. 세트 가산은 상한 적용 등으로 지갑에 그대로 들어오지 않을 수 있다. 기존 effectSources의 같은 id에서 게이지·환급·추가 보충·정산 전 가산 등 상세를 읽고 같은 효과를 중복 표시하지 않는다. 저장·가격·정산 변경 없음.
+
 ## 연쇄 편집과 연속 폭발 연동 실험
 
 ### 1. 조건과 신호

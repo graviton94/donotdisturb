@@ -1,5 +1,11 @@
 # 화면 세션 → 주도 세션 발주 보관함 (미전달)
 
+## 12/22 주도 회신 · 고성급 덱 표시 필드 4건
+
+- [화면 계약 §1~3](../balance/api-changes.md). 임시 ML_CAT 표를 빼고 prestigeExchange.mutation.category 또는 체험 중 mutationTrial.category를 사용한다. mutationLinks 존재와 활성 조건은 유지한다. 시안 A를 추천한다. 고성급 화면 제안 5건은 승인 전까지 보류한다.
+- deckApps[].stars, setProgress[].missing 예시 `[{"app":"mail","stars":3,"needStars":4,"equipped":true}]`. 쥐메일은 ★1 부족하다. 별이 충분하고 미장착이면 편성만 안내한다.
+- 성공 밀기 `{"setFired":[{"setId":"cascade","tier":2}]}`. 실제 발동만 표시하고 효과 상세는 기존 effectSources를 사용한다. 신규 발주 없음.
+
 ## 12/22 두 세트 추가 보충 · 변이 화면 검수 후 선택 확인
 
 - [연동 실험 §1~2](../balance/api-changes.md). 기존 변이 검수부터 마치면 된다. 두 개발 서버 옵션 모두 `growthFixture?kind=relayPair` → 4번 밀기로 확인한다. `{"setPlay":{"relayPair":true,"cascadeReady":true}}`일 때만 미래시 첫 칸에서 준비 상태를 설명할 수 있다. 자동 정답 표시나 별도 팝은 추가하지 않는다.
