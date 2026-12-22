@@ -1960,10 +1960,6 @@
 "06f2c16e45",
 "2a169faf82"
 ],
-"ui:cloud_sync_second_prestige": [
-"06f2c16e45",
-"2a169faf82"
-],
 "ui:collect_10_pro_apps": [
 "29ca9e0849",
 "ed34475e09"
@@ -7059,10 +7055,6 @@
 "ui:sync_locked": [
 "ec78405628",
 "f9686d7e3c"
-],
-"ui:sync_locked_now": [
-"afc79b84ff",
-"afc79b84ff"
 ],
 "ui:sync_unlocks_at_lv_now": [
 "1ed96e1cd8",
