@@ -2004,6 +2004,14 @@
 "512f3b7188",
 "b0fae6288c"
 ],
+"ui:contest_by": [
+"2fe748a37d",
+"0ac055d379"
+],
+"ui:contest_by_n": [
+"360b82b553",
+"7775440f05"
+],
 "ui:contest_checking": [
 "bbf934d85c",
 "06324d22ac"
@@ -2835,6 +2843,126 @@
 "ui:fever_start": [
 "9ce2582b93",
 "1fe03b61b8"
+],
+"ui:fh_ach_a": [
+"9fe3ef0b61",
+"f87e60182f"
+],
+"ui:fh_ach_b": [
+"0b3ce86939",
+"f33f44cf5a"
+],
+"ui:fh_att_a": [
+"bb32cd6788",
+"4bbf07bfb6"
+],
+"ui:fh_att_b": [
+"bd4b7ff276",
+"3394acf9f1"
+],
+"ui:fh_bak_a": [
+"24995abc85",
+"61955c2ea7"
+],
+"ui:fh_bak_b": [
+"08e99368b3",
+"de2a18f085"
+],
+"ui:fh_book_a": [
+"e13d05a1f1",
+"d99a97a44f"
+],
+"ui:fh_book_b": [
+"890acd781e",
+"319e8eea4d"
+],
+"ui:fh_chal_a": [
+"9662238d0c",
+"f442df8e1f"
+],
+"ui:fh_chal_b": [
+"ee85b26eb1",
+"cd374d21af"
+],
+"ui:fh_cos_a": [
+"74b4d081c2",
+"2861ec8890"
+],
+"ui:fh_cos_b": [
+"b0052008b1",
+"8ba21f6475"
+],
+"ui:fh_data_a": [
+"ecc113559a",
+"a3ae69a3c7"
+],
+"ui:fh_data_b": [
+"05265151a6",
+"6f73de164f"
+],
+"ui:fh_deck_a": [
+"6de27b5d5b",
+"994697d6f6"
+],
+"ui:fh_deck_b": [
+"65aae4c870",
+"1d326b1b64"
+],
+"ui:fh_ev_a": [
+"af0b95e4c9",
+"714efa22da"
+],
+"ui:fh_ev_b": [
+"e18f839784",
+"783bedf676"
+],
+"ui:fh_pass_a": [
+"b05a7df6c7",
+"89477faab3"
+],
+"ui:fh_pass_b": [
+"af925f747b",
+"521bb56176"
+],
+"ui:fh_prem_a": [
+"1704d83729",
+"86dcf84668"
+],
+"ui:fh_prem_b": [
+"d3a8aa3a01",
+"c174d4c5e8"
+],
+"ui:fh_pro_a": [
+"b0c8e24472",
+"f0fbeb7dc6"
+],
+"ui:fh_pro_b": [
+"41443464d7",
+"8003d07a2b"
+],
+"ui:fh_rst_a": [
+"4d933c15b2",
+"36d8192e17"
+],
+"ui:fh_rst_b": [
+"d6a6e9d8f9",
+"6795471470"
+],
+"ui:fh_shop_a": [
+"ee7db50011",
+"0af77884db"
+],
+"ui:fh_shop_b": [
+"e9bcd5266b",
+"8879dbf86d"
+],
+"ui:fh_up_a": [
+"1704d83729",
+"86dcf84668"
+],
+"ui:fh_up_b": [
+"c432260631",
+"184035a6a6"
 ],
 "ui:files": [
 "4b40df9ab4",
@@ -6747,6 +6875,34 @@
 "ui:rows": [
 "7e23d70d8b",
 "155be28960"
+],
+"ui:ru_both": [
+"81859f9aa1",
+"dedde889b1"
+],
+"ui:ru_fever": [
+"514ed896c2",
+"f4e6f5cf51"
+],
+"ui:ru_pop2": [
+"f791fa85e5",
+"183335bef6"
+],
+"ui:ru_second": [
+"3b5333c8d2",
+"03774ba054"
+],
+"ui:ru_spam": [
+"93258638f5",
+"74fc510f17"
+],
+"ui:ru_third": [
+"d8540050c3",
+"c44fcfd4c1"
+],
+"ui:ru_value": [
+"9cdc9f8299",
+"9a3fc4d663"
 ],
 "ui:run_apps": [
 "d50e2de5e4",

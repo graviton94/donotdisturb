@@ -1583,6 +1583,12 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #appd .rv-card .lg-b{position:relative;display:block;margin:4px auto 6px}.rv-apps{position:relative;display:flex;justify-content:center;gap:14px;margin:18px 0 4px}.rv-apps button{display:flex;flex-direction:column;align-items:center;gap:12px;width:84px;padding:0;border:0;background:none;color:#fff;font:800 12.5px/1.2 var(--font);text-shadow:0 1px 2px #0006}.rv-apps button>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #appd .rv-card #rv-go{display:flex;align-items:center;justify-content:center;width:100%;height:52px;margin:0;font-size:17px;border-radius:26px}.rv-pt{text-align:center;margin:2px 0 12px}.rv-pt b{display:block;font:900 26px/1.1 var(--font);color:#241A3A}.rv-pt span{display:block;margin-top:5px;font:700 14px/1.3 var(--font);color:#5B5470}
 .ct-pod>div>i{width:calc(100% + 8px)}
+.ct-lost{display:flex;align-items:center;gap:11px;margin-bottom:8px;padding:9px 14px;border-radius:16px;background:#FFE1DC;color:#A02015}.ct-lost b{font:800 14px/1.3 var(--font);word-break:keep-all}.ct-me .ct-nx{display:flex;align-items:center;gap:12px}.ct-nx>div:last-child{min-width:0}.ct-nx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp2 .gp-h .set-emb+.set-emb{margin-left:-14px}
+.ru{display:flex;align-items:stretch;gap:0;margin-top:11px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--b) 26%,transparent);overflow:hidden;color:#241A12}.ru-w{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 6px}.ru-w>div{display:flex;align-items:center;gap:6px;height:32px}.ru-w img{width:32px;height:32px}.ru-w>span{font:800 12.5px/1.15 var(--font);white-space:nowrap}
+.ru>i{flex:none;display:grid;place-items:center;width:20px;color:color-mix(in srgb,var(--b) 80%,#000);font-style:normal}.ru>i svg{width:20px;height:20px;stroke-width:3.2}.ru-g{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff}.ru-g img{width:36px;height:36px}.ru-g b{display:block;font:900 20px/1 var(--font);text-shadow:0 1px 0 #0005;white-space:nowrap}.ru-g span{display:block;margin-top:4px;font:800 12px/1.1 var(--font);text-shadow:0 1px 0 #0004;white-space:nowrap}
+.ru-n{display:flex;align-items:center;gap:9px}.ru-n u{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#E6E1DC;color:#8A8078;font:900 12px/1 var(--font);text-decoration:none}.ru-n u.on{width:31px;height:31px;background:linear-gradient(180deg,#FFD45A,#FF8A1C);color:#3A1C00;font-size:16px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #FF8A1C}
+#sheet .first-sheet-help.ru{--a:#8FA8FF;--b:#3F62E0;display:flex;align-items:stretch;gap:0;margin:0 0 12px;padding:0;border-radius:18px;background:linear-gradient(100deg,#E8EDFF,#F6F8FF);color:#22307E}#sheet .first-sheet-help.ru::before{content:none}.first-sheet-help .ru-w img{object-fit:contain}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -6563,7 +6569,6 @@ const SET_NAME = { cascade: () => $t('set_name_cascade'), ignition: () => $t('se
 const setName = id => (SET_NAME[id] || (() => id))();
 const setVal = (unit, v) => unit === 'gaugeBp' ? $t('set_unit_gauge', (v / 100).toLocaleString(I18N.lang)) : unit === 'burstPermille' ? $t('set_unit_burst', (v / 10).toLocaleString(I18N.lang)) : String(v);
 const GATE_T = { Acquire: m => $t('gate_acquire'), PlayerLevel: m => $t('gate_player_level', m.nextRank ?? ''), AppRank: m => $t('gate_app_rank', m.nextRank ?? ''), Ready: m => $t('gate_ready'), Equip: m => $t('gate_equip'), Complete: m => $t('gate_complete') };
-const SET_NOTE = { 'relay:1': 'star_relay_pair', 'relay:2': 'star_relay_trio', 'firewall:1': 'star_firewall_pair' };
 let gPlans = null, gPlansKey = '', gBusy = false;
 const pxSel = { reset: new Set(), sync: new Set() }, pxMut = { reset: false, sync: false };
 const deckKey = () => (S?.deckApps || []).map(d => d.id).join(',');
@@ -6658,33 +6663,42 @@ function setCapsDraw() {   // centred under the lane, one line per set: below th
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#1A0E06'; ctx.strokeText(c.text, -w / 2 + h + 8, 1); ctx.fillText(c.text, -w / 2 + h + 8, 1); ctx.restore();
   });
 }
+// a set's rule as pictures: what you do on the left, what you get on the right. No sentence to read
+const RU = { bat: 'bm/currency-battery', no: 'ui/fx/spam-mark', fv: 'ui/fever-full', p: 'bm/currency-p-sm' }, ruImg = k => `<img src="img/${RU[k]}.webp" alt="">`;
+const ruPops = on => `<span class="ru-n">${[1, 2, 3].slice(0, Math.max(...on)).map(n => `<u class="${on.includes(n) ? 'on' : ''}">${n}</u>`).join('')}</span>`;
+const RU_WHEN = {   // the same conditions as core SetHistory.hits
+  firewall: () => [ruImg('no') + `<img src="icons/phone.svg" alt="" style="border-radius:28%">`, $t('ru_spam')], ignition: () => [ruPops([1, 2]), $t('ru_pop2')],
+  relay: () => [ruPops([2]), $t('ru_second')], cascade: () => [ruPops([3]), $t('ru_third')],
+};
+const ruStrip = (id, img, big, lab, when = (RU_WHEN[id] || RU_WHEN.relay)()) => `<div class="ru"><div class="ru-w"><div>${when[0]}</div><span>${when[1]}</span></div><i>${svg('M9 5l7 7-7 7')}</i><div class="ru-g">${ruImg(img)}<div><b>${big}</b><span>${lab}</span></div></div></div>`;
+const setRule = (id, unit, v) => unit === 'gaugeBp' ? ruStrip(id, 'fv', `+${(v / 100).toLocaleString(I18N.lang)}%`, $t('ru_fever')) : ruStrip(id, 'p', `+${(v / 10).toLocaleString(I18N.lang)}%`, $t('ru_value'));
 // one card per set: what it gives, how far along it is, and one button for the very next step. Every app tile opens that app
 const planDone = pl => pl.members.reduce((n, x) => n + Math.min(x.stars, x.target), 0) / Math.max(1, pl.members.reduce((n, x) => n + x.target, 0));
 function planHTML(pl, next) {
-  const on = pl.activeTier >= pl.tier, prep = pl.preparation || {}, m = pl.mastery, note = SET_NOTE[pl.id + ':' + pl.tier], L0 = SET_LOOK[pl.id] || SET_LOOK.relay, pct = Math.round(planDone(pl) * 100);
+  const on = pl.activeTier >= pl.tier, prep = pl.preparation || {}, m = pl.mastery, L0 = SET_LOOK[pl.id] || SET_LOOK.relay, pct = Math.round(planDone(pl) * 100);
   const pv = !on && pl.preview, sp = !on && pl.sustainPreview, k = pl.keepData || {}, cost = k.tickets ? $t('set_cost_both', k.tickets, fmt(k.data)) : k.data ? $t('set_cost_data', fmt(k.data)) : '';
   const miss = on || pv ? null : ['Ready', 'AppRank', 'Acquire'].map(g => pl.members.find(x => x.gate === g)).find(Boolean);
   const go = !miss ? '' : miss.gate === 'Ready' ? `<button class="mbtn green big gp-eq" data-gstar="${miss.app}">${$t('set_go_star', appName(miss.app))}</button>`
     : `<button class="mbtn green big gp-eq" data-info="${miss.app}">${miss.gate === 'AppRank' ? $t('set_go_level', appName(miss.app)) : $t('set_go_app', appName(miss.app))}</button>`;
   const cmp = x => x ? `<div class="gp-cmp"><span>${$t('set_power', P.deckPowerShort || '', x.powerShort)}</span>${x.removed?.length ? `<span class="gp-out">${$t('set_removed')} ${x.removed.map(a => ico(a)).join('')}</span>` : ''}${x.lost?.length ? `<span class="gp-out">${$t('set_lost')} ${x.lost.map(setName).join(', ')}</span>` : ''}</div>` : '';
-  return `<div class="gp gp2 ${on ? 'on' : ''}" style="--a:${L0.c[0]};--b:${L0.c[1]}" data-plan="${pl.id}:${pl.tier}"><div class="gp-h">${setEmb(pl.id)}<div><b>${$t('set_tier', setName(pl.id), pl.tier)}</b><span class="gp-v">${setVal(pl.unit, pl.value)}</span></div>${on ? `<span class="gp-on">${$t('set_active')}</span>` : `<span class="gp-pc">${pct}%</span>`}</div>
+  return `<div class="gp gp2 ${on ? 'on' : ''}" style="--a:${L0.c[0]};--b:${L0.c[1]}" data-plan="${pl.id}:${pl.tier}"><div class="gp-h">${setEmb(pl.id)}<div><b>${$t('set_tier', setName(pl.id), pl.tier)}</b></div>${on ? `<span class="gp-on">${$t('set_active')}</span>` : `<span class="gp-pc">${pct}%</span>`}</div>
     ${on ? '' : `<div class="gp-bar"><i style="width:${pct}%"></i></div>`}
-    ${note ? `<div class="note gp-n">${$g(note)}</div>` : ''}
+    ${setRule(pl.id, pl.unit, pl.value)}
     <div class="gp-ms2">${(pl.members || []).map(x => `<button class="gp-mem ${x.stars >= x.target ? 'ok' : ''}" data-info="${x.app}" aria-label="${$t('info', appName(x.app))}">${ico(x.app)}<b>★${x.stars}/${x.target}</b><small>${(GATE_T[x.gate] || (() => ''))(x)}</small></button>`).join('')}</div>
     ${on || pv || !(cost || !prep.slotsOk) ? '' : `<div class="note gp-p">${[!prep.slotsOk ? $t('prep_slots') : '', cost].filter(Boolean).join('<br>')}</div>`}
     ${m && on ? `<div class="gp-ms"><b>${$g('set_mastery', m.nextPeak)}</b> · ${$t('mastery_depth', m.depth)}${m.active ? ` · ${$t('set_active')}` : ''}${m.nextValue != null ? ` · ${setVal(pl.unit, m.nextValue)}` : ''}
-      <div class="gp-m">${m.members.map(x => `<span class="gp-mem">${ico(x.app)}<small>${$t('mastery_member', x.peak, x.starsLeft)}</small></span>`).join('')}</div><div class="note">${$g('set_mastery_equip')} ${$g('set_mastery_peak')}</div></div>` : ''}
+      <div class="gp-m">${m.members.map(x => `<span class="gp-mem">${ico(x.app)}<small>${$t('mastery_member', x.peak, x.starsLeft)}</small></span>`).join('')}</div></div>` : ''}
     ${pv ? cmp(pv) + `<button class="mbtn green big gp-eq" data-gequip="${pv.apps.join(',')}" data-gset="${pl.id}:${pl.tier}">${$t('set_equip')}</button>` : go}
     ${sp ? cmp(sp) + `<button class="btn skin gp-eq" data-gequip="${sp.apps.join(',')}" data-gset="${pl.id}:${pl.tier}">${$t('set_equip_sustain')}</button>` : ''}
     ${next ? `<div class="gp-nx">${$t('set_next_tier', next.tier, setVal(next.unit, next.value))}</div>` : ''}</div>`;
 }
-function comboHTML(c) {
-  return `<div class="gp combo ${c.ready ? 'on' : ''}"><div class="gp-h"><b>${c.ids.map(setName).join(' + ')}</b>${c.ready ? `<span class="gp-on">${$t('gate_ready')}</span>` : ''}${c.counterBp ? `<span class="gp-v">${setVal('gaugeBp', c.counterBp)}</span>` : ''}</div>
-    ${c.counterBp ? `<div class="note gp-n">${$g('star_counter')}</div>` : ''}
-    <div class="note gp-p">${[c.blocked ? (c.blocked === 'Acquire' ? $t('prep_acquire') : c.blocked === 'PlayerLevel' ? $t('prep_level') : $t('prep_rank', shortOf(c.costP, c.costPShort))) : '', (c.tickets || c.data) ? $g('data_voucher_1_worth_data', fmt(c.data), c.tickets) : '', c.shortfall ? $g('star_missing_data', fmt(c.shortfall)) : '', c.funded ? $t('prep_funded') : ''].filter(Boolean).join('<br>')}</div>
+function comboHTML(c) {   // two sets at once: their emblems, what the pair adds, and what it costs
+  const cost = c.tickets ? $t('set_cost_both', c.tickets, fmt(c.data)) : c.data ? $t('set_cost_data', fmt(c.data)) : '';
+  return `<div class="gp gp2 combo ${c.ready ? 'on' : ''}" style="--a:${(SET_LOOK[c.ids[0]] || SET_LOOK.relay).c[0]};--b:${(SET_LOOK[c.ids[0]] || SET_LOOK.relay).c[1]}"><div class="gp-h">${c.ids.map(setEmb).join('')}<div><b>${c.ids.map(setName).join(' + ')}</b></div>${c.ready ? `<span class="gp-on">${$t('gate_ready')}</span>` : ''}</div>
+    ${c.counterBp ? ruStrip('', 'fv', `+${(c.counterBp / 100).toLocaleString(I18N.lang)}%`, $t('ru_fever'), [RU_WHEN.firewall()[0] + ruPops([1, 2]), $t('ru_both')]) : ''}
+    ${cost ? `<div class="note gp-p">${cost}</div>` : ''}
     ${c.powerShort ? `<div class="gp-cmp"><span>${$t('set_power', c.beforePowerShort || P.deckPowerShort || '', c.powerShort)}</span></div>` : ''}
-    ${c.lowerBasePower ? `<div class="gp-warn">${ic('alert', 'width:14px;height:14px')}${$g('star_mix_tradeoff')}</div>` : ''}
-    ${c.apps && c.ready ? `<button class="btn skin green gp-eq" data-gequip="${c.apps.join(',')}" data-gset="${c.ids.join('+')}">${$t('set_equip')}</button>` : ''}</div>`;
+    ${c.apps && c.ready ? `<button class="mbtn green big gp-eq" data-gequip="${c.apps.join(',')}" data-gset="${c.ids.join('+')}">${$t('set_equip')}</button>` : ''}</div>`;
 }
 function growthDeckHTML() {
   if (!GROW() || !S?.starPlansAvailable || !P.apps.some(a => a.owned && starsOf(a.id) > 0)) return '';   // nothing to pair before the first star
@@ -6696,7 +6710,7 @@ function growthDeckHTML() {
   if (open) return h + `<button class="gd-row" data-gplans><img src="img/bm/badge-star-on.webp" alt=""><span><b>${$t('set_plans_open')}</b><small>${$t('set_plans_sub')}</small></span><i>›</i></button>`;
   const all = gPlans.starPlans || [], up = pl => all.find(x => x.id === pl.id && x.tier === pl.tier + 1), on = pl => pl.activeTier >= pl.tier, have = pl => pl.members.filter(x => x.gate !== 'Acquire').length;   // per set: the tier that is on, the one being built, and any that is ready to equip
   const plans = all.filter(pl => pl.preview || pl.tier === pl.activeTier || pl.tier === pl.activeTier + 1).sort((a, b) => !!b.preview - !!a.preview || on(b) - on(a) || planDone(b) - planDone(a) || have(b) - have(a) || a.tier - b.tier);
-  return h + plans.map(pl => planHTML(pl, plans.includes(up(pl)) ? null : up(pl))).join('') + ((gPlans.starCombinations || []).length ? `<div class="h3">${$g('star_mix')}</div>` + gPlans.starCombinations.map(comboHTML).join('') + `<div class="note">${$g('star_mix_budget')}</div>` : '');
+  return h + plans.map(pl => planHTML(pl, plans.includes(up(pl)) ? null : up(pl))).join('') + ((gPlans.starCombinations || []).length ? `<div class="h3">${$g('star_mix')}</div>` + gPlans.starCombinations.map(comboHTML).join('') : '');
 }
 // deck range upgrades (snapshot.deckUpgrades): one step or up to the next 10, P only, resets with the run
 function deckUpHTML() {
@@ -8336,7 +8350,15 @@ function contestRivals(r) {
 const contestBoard = () => rankBoard(new Date(), 'C1');
 const contestSaw = () => { try { const o = JSON.parse(localStorage.getItem('ctRank') || '0'); return o && o.w === contestBoard() ? o.r : 0; } catch (_) { return 0; } };
 const contestLost = (r = contestSeen) => { const now = Number(contestMine(r)?.rank) || 0, was = contestSaw(); return now && was && now > was ? now - was : 0; };
-const contestTileSub = () => { const rank = Number(contestMine(contestSeen)?.rank) || 0, n = contestLost(); return n ? $t('contest_lost', n) : rank ? $t('contest_now', contestSeen.league != null ? leagueName(Number(contestSeen.league)) : '', rank) : CONTEST_NAME[P.meta.contest.theme]; };
+// the players just below me are remembered by name, so the one who went past can be named
+const contestKeep = (r, mine) => localStorage.setItem('ctRank', JSON.stringify({ w: contestBoard(), r: Number(mine.rank), b: (r?.top || []).slice(Number(mine.rank)).filter(x => !x.me).slice(0, 8).map(x => x.name) }));
+function contestPasser(r = contestSeen) {
+  const now = Number(contestMine(r)?.rank) || 0; if (!contestLost(r)) return null;
+  let was = []; try { was = JSON.parse(localStorage.getItem('ctRank')).b || []; } catch (_) {}
+  return (r.top || []).slice(0, now - 1).reverse().concat(r.next || []).find(x => !x.me && was.includes(x.name)) || null;
+}
+const contestLostText = (n, by) => !by ? $t('contest_lost', n) : n > 1 ? $t('contest_by_n', rankName(by.name), n - 1) : $t('contest_by', rankName(by.name));
+const contestTileSub = () => { const rank = Number(contestMine(contestSeen)?.rank) || 0, n = contestLost(); return n ? contestLostText(n, contestPasser()) : rank ? $t('contest_now', contestSeen.league != null ? leagueName(Number(contestSeen.league)) : '', rank) : CONTEST_NAME[P.meta.contest.theme]; };
 let contestPeekAt = -1e9;
 async function contestPeek() {   // opening the menu looks at the ladder now and then, never on a timer
   if (!P?.meta?.contest || chal || performance.now() - contestPeekAt < 300000 || window.Game && !acctInfo().signedIn) return;
@@ -8381,9 +8403,9 @@ async function loadContestRank() {
   el.innerHTML = rankHead(r, P.meta.contest.league) + (podium + rest || `<div class="note">${$t('contest_first')}</div>`) + (r.mine && inTop < 0 ? line({ ...r.mine, me: true }, Number(r.mine.rank)) : '')
     + (r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`);
   wireRivals(el, r); const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
-  const lost = contestLost(r); if (mine) localStorage.setItem('ctRank', JSON.stringify({ w: contestBoard(), r: Number(mine.rank) }));
+  const lost = contestLost(r), by = contestPasser(r); if (mine) contestKeep(r, mine);
   if (mine && me) { const next = r.next || (inTop > 0 ? { ...top[inTop - 1], rank: inTop } : null), gap = next ? Math.max(1, ptsNum(next) - ptsNum(mine) + 1) : 0;
-    me.innerHTML = `<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><b>${$t('rank_n', Number(mine.rank))}</b>${lost ? `<em>${$t('contest_lost', lost)}</em>` : ''}</div><div class="ct-nx">${next ? `<span>${$t('contest_next', Number(next.rank))}</span><b>${$t('contest_gap', gap.toLocaleString())}</b>` : `<span>${$t('contest_top')}</span><b>${$t('contest_hold')}</b>`}</div></div>`; }
+    me.innerHTML = `${lost ? `<div class="ct-lost">${by ? rkFace(by, 30) : ic('alert', 'margin:0')}<b>${contestLostText(lost, by)}</b></div>` : ''}<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><b>${$t('rank_n', Number(mine.rank))}</b></div><div class="ct-nx">${next ? `${rkFace(next, 36)}<div><span>${$t('rank_n', Number(next.rank))} ${rankName(next.name || '')}</span><b>${$t('contest_gap', gap.toLocaleString())}</b></div>` : `<div><span>${$t('contest_top')}</span><b>${$t('contest_hold')}</b></div>`}</div></div>`; }
   loadLastWeek('C1');
 }
 const ptsRun = () => !!chal && !!(chal.contest || chal.ranked);   // a run counted in points: the board shows points, never P
@@ -8448,7 +8470,7 @@ async function endContest() {
   if (reduce) v.textContent = $t('g19_points', o.points.toLocaleString()); else requestAnimationFrame(step);
   if (!mode.ranked) return;
   const r = await contestRank(), box = $('cr-rank'); if (!box) return;
-  const at = contestMine(r); if (r) contestSeen = r; if (at) localStorage.setItem('ctRank', JSON.stringify({ w: contestBoard(), r: Number(at.rank) }));
+  const at = contestMine(r); if (r) contestSeen = r; if (at) contestKeep(r, at);
   if (!at) { box.innerHTML = `<div class="note">${$t('contest_later')}</div>`; return; }
   const best = ptsNum(at), rank = Number(at.rank), rose = mode.rankWas > rank, next = r.next || (rank > 1 && r.top?.[rank - 2] ? { ...r.top[rank - 2], rank: rank - 1 } : null), cell = (l, x) => `<div class="cr-c"><span>${l}</span><b class="fit1">${x}</b></div>`;
   box.innerHTML = `<div class="cr-cells">${rose ? '' : cell($t('contest_my_rank'), $t('rank_n', rank))}${cell($t('contest_best'), $t('g19_points', best.toLocaleString()))}${next ? cell($t('contest_next', Number(next.rank)), $t('contest_gap', Math.max(1, ptsNum(next) - best + 1).toLocaleString())) : ''}</div>`;
@@ -11052,9 +11074,19 @@ function renderMySpeed(b) {
     ultra?.focus({ preventScroll: true });
   };
 }
-// first visit to each menu: one line of what it is for (system tone), shown once per menu
-const FIRST_HELP = { shop: 'first_help_shop', data: 'first_help_data', pass: 'first_help_pass', premium: 'first_help_premium', attend: 'first_help_attend',
-  ach: 'first_help_ach', backup: 'first_help_backup', reset: 'first_help_reset', chal: 'first_help_challenge', cos: 'first_help_cos', book: 'first_help_book' };
+// first visit to each menu: what goes in and what comes out, as pictures, shown once per menu
+const FIRST_HELP = {
+  shop: [['bm/currency-p'], $t('fh_shop_a'), ['ui/asset/asset-deck'], $t('fh_shop_b')], up: [['ui/asset/asset-level'], $t('fh_up_a'), ['bm/currency-p'], $t('fh_up_b')],
+  pro: [['bm/badge-pro'], $t('fh_pro_a'), ['bm/currency-p'], $t('fh_pro_b')], data: [['bm/currency-data'], $t('fh_data_a'), ['bm/currency-battery', 'ui/gift', 'bm/badge-star-on'], $t('fh_data_b')],
+  pass: [['bm/pass-monthly'], $t('fh_pass_a'), ['bm/currency-p', 'bm/currency-backup', 'bm/currency-data'], $t('fh_pass_b')], premium: [['ui/asset/asset-level'], $t('fh_prem_a'), ['bm/badge-star-on'], $t('fh_prem_b')],
+  attend: [['bm/meta-attendance'], $t('fh_att_a'), ['ui/gift'], $t('fh_att_b')], ach: [['bm/meta-achievements'], $t('fh_ach_a'), ['ui/asset/asset-title'], $t('fh_ach_b')],
+  backup: [['bm/currency-backup'], $t('fh_bak_a'), ['ui/asset/asset-upgrade'], $t('fh_bak_b')], reset: [['ui/asset/asset-resets'], $t('fh_rst_a'), ['bm/currency-backup'], $t('fh_rst_b')],
+  chal: [['bm/meta-daily-challenge'], $t('fh_chal_a'), ['ui/piece'], $t('fh_chal_b')], cos: [['ui/piece'], $t('fh_cos_a'), ['bm/perk-ribbon'], $t('fh_cos_b')],
+  book: [['ui/asset/asset-apps'], $t('fh_book_a'), ['ui/rosette'], $t('fh_book_b')], deck: [['ui/asset/asset-deck'], $t('fh_deck_a'), ['ui/asset/asset-apps'], $t('fh_deck_b')],
+  event: [['ui/card/card_sale'], $t('fh_ev_a'), ['bm/currency-p'], $t('fh_ev_b')],
+};
+const helpStrip = k => { const h = FIRST_HELP[k], im = l => l.map(x => `<img src="img/${x}.webp" alt="">`).join('');
+  return `<div class="first-sheet-help ru"><div class="ru-w"><div>${im(h[0])}</div><span>${h[1]}</span></div><i>${svg('M9 5l7 7-7 7')}</i><div class="ru-w"><div>${im(h[2])}</div><span>${h[3]}</span></div></div>`; };
 let teachShown = '';
 // the room goes away only when that cannot move the rows: a tap that sends her off must not slide the button out from under the finger
 let roomOn = false;
@@ -11068,18 +11100,18 @@ function teachSheet(b, kind) {
   let message = '', key = 'seen-sheet-' + kind;
   if (kind === 'deck') {
     const cards = P.cards?.some(c => c.open);
-    message = $t('first_help_deck') + (cards ? '<br>' + $t('first_help_event') : '');
-    if (cards) key += '-cards';
+    message = localStorage.getItem(key) && cards ? helpStrip('event') : helpStrip('deck');
+    if (localStorage.getItem(key) && cards) key += '-cards';
   } else if (kind === 'up') {
     const pro = P.apps.some(a => a.owned && a.proLevel > 0 && a.proLevel <= P.state.level);
-    message = localStorage.getItem(key) && pro ? $t('first_help_pro') : $t('first_help_up');
+    message = helpStrip(localStorage.getItem(key) && pro ? 'pro' : 'up');
     if (localStorage.getItem(key) && pro) key += '-pro';
-  } else if (FIRST_HELP[kind]) message = kind === 'premium' && GROW() ? $g('first_help_premium') : $t(FIRST_HELP[kind]);
+  } else if (FIRST_HELP[kind]) message = helpStrip(kind);
   if (!sheetFresh) { if (teachShown) b.insertAdjacentHTML('afterbegin', teachShown); return; }   // same sheet, re-rendered: what stands above the list never comes or goes under a tapping finger
   teachShown = '';
   if (!message || localStorage.getItem(key)) return;
   localStorage.setItem(key, '1');
-  teachShown = `<p class="first-sheet-help">${message}</p>`; b.insertAdjacentHTML('afterbegin', teachShown);
+  teachShown = message; b.insertAdjacentHTML('afterbegin', teachShown);
 }
 let acquisitionTimer = null;
 // party fanfare for anything gained: two poppers fire from the bottom corners and a burst pops over the card;
