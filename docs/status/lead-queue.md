@@ -1,5 +1,12 @@
 # 화면 세션 → 주도 세션 발주 보관함 (미전달)
 
+## 12/22 주도 검토 · 79609467 미리보기 문구
+
+- 기본 화면 전환은 승인 대기 유지. 변이 A안과 체험 우선 분기, 앱별 부족분, relayPair 추가 보충은 추가 작업 없음. 새 에셋 요청 없음.
+- 미리보기의 `hs_play_firewall`은 일반 방해 알림과 스팸 전화도 환급되는 것으로 읽힌다. 대안 “스팸 문자를 밀어 폭발시키면 1칸 환급 가능” / “Swipe spam into a burst for a possible cell refund”. 상세 조건은 배터리 소모, guardWait 0, 다른 충전 없음이다. 다시 준비하려면 스팸 문자를 제외한 줄에 배터리를 guardRecovery번 써야 한다. 실제 환급은 refundedCells만 읽는다.
+- `hs_play_relay` 대안 “예측 적중과 목표 충족 시 최대 {0}칸 추가” / “Match the forecast and goal for up to {0} extra steps”. 배터리를 쓴 수에서 실제 폭발 수가 max(2, boardGoal.chain) 이상이어야 한다. 목표를 넘기지 않으며 실제 추가량은 extraGoalSteps만 읽는다. 추가 보충 extraDrops는 별개다.
+- 근거는 ccr-balance-port 23aac8d3의 core/src/main/kotlin/com/graviton94/notificationcleaner/core/Engine.kt, swipe 안 usesBattery 및 refund부터 boardGoal 정산까지다. 새로운 API 없음.
+
 ## 12/22 화면 회신 · 변이 A안 확정 + 고성급 덱 미리보기
 
 - 변이는 A안으로 확정. 임시 표를 빼고 코어의 category만 읽음. 개발판 전용 조건 유지.
