@@ -2782,8 +2782,10 @@ function effectTag(id, rowId) {
     if (line !== dk) return fxDescribe(name, line, y, id, col);
   }
   if (res === rk) return;
+  const seen = +(localStorage.getItem('fxn-' + id) || 0); if (seen < 3) localStorage.setItem('fxn-' + id, seen + 1);
+  const known = seen >= 3, txt = known ? res : `${name} : ${res}`;   // told in full three times; after that a short flash that is gone before the rows fall back in
   const nth = fxShown.size - 1;   // several effects in one swipe stack upward instead of on top of each other
-  pops.push({ x: 195 + (rnd() - .5) * 40, y: y - 6 - nth * 34, text: `${name} : ${res}`, t: 0, life: 1.15, rot: (rnd() - .5) * .12, size: fitSize(`${name} : ${res}`, 24), col0: ['#FFFFFF', col] });
+  pops.push({ x: 195 + (rnd() - .5) * 40, y: y - 6 - nth * 34, text: txt, t: 0, life: known ? .6 : 1.15, rot: (rnd() - .5) * .12, size: fitSize(txt, known ? 19 : 24), col0: ['#FFFFFF', col] });
   if (!reduce) { tex('flare4', 195, y, 220, hex(col), .35, { grow: .5 }); tex('num-burst', 195, y, 160, hex(col), .3, { grow: .4 }); }
   // the result reads once, on the board; the old capsule under the tiles repeated it word for word
 }
@@ -4013,7 +4015,7 @@ function slam() { // end of the count-up: the screen glass takes the hit
 }
 function addWallet(x) { animateWalletTo(Ladd(wallet.v, x)); }
 function animateWalletTo(total) {
-  { const g = Lsub(total, wallet.shown); if (g > -Infinity && wallet.shown > -Infinity && (laneFold || twistEnd && performance.now() - twistEnd < 6000)) stageGain = Ladd(stageGain, g); if (g > -Infinity && wallet.shown > -Infinity && !(wallet.note && wallet.note.unit)) wallet.note = { text: '+' + fmtL(g) + ' P', t: 0 }; }
+  { const g = Lsub(total, wallet.shown); if (g > -Infinity && wallet.shown > -Infinity && (laneFold || twistEnd && performance.now() - twistEnd < 6000)) stageGain = Ladd(stageGain, g); if (g > -Infinity && wallet.shown > -Infinity && !(wallet.note && wallet.note.unit)) { wallet.note = { text: '+' + fmtL(g) + ' P', t: 0 }; plate.labelT = Math.max(plate.labelT, .94); } }   // the gain takes the chain word's place: never both
   wallet.from = wallet.shown; wallet.to = total; wallet.v = total; wallet.t = 0; wallet.dur = (total - wallet.from >= 1 || plate.newBest ? FP.payout.largeWalletCountMs : FP.payout.walletCountMs) / 1000; wallet.tick = 0;
   kick(wallet.s, 9); sfx.land(); ripple(HUDP.x, HUDP.y, .02);
   if (!reduce) $('stage-p').animate([{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 360, easing: 'cubic-bezier(.2,1.6,.4,1)' });
@@ -4336,7 +4338,7 @@ function frame(now) {
     wallet.tick -= dt; if (wallet.tick <= 0) { sfx.coin(e); wallet.tick = .045; kick(wallet.s, 1.5); }
     if (wallet.t >= 1) {
       wallet.shown = wallet.to; const u = splitL(wallet.to).unit;
-      if (u !== wallet.unit) { wallet.unit = u; kick(wallet.us, 26); sfx.unit(); phone('ui.levelup', .4); buzz([40, 30, 80]); wallet.note = { text: $t('unit_reached', u), t: 0, unit: 1 }; ripple(HUDP.x, HUDP.y, .04); chroma = .015; for (let i = 0; i < 20; i++) { const a = rnd() * 6.28, sp = 100 + rnd() * 260; spawn('GLASS', HUDP.x, HUDP.y, Math.cos(a) * sp, Math.sin(a) * sp, .8, [255, 230, 150], 3 + rnd() * 4); } }
+      if (u !== wallet.unit) { wallet.unit = u; kick(wallet.us, 26); sfx.unit(); phone('ui.levelup', .4); buzz([40, 30, 80]); wallet.note = { text: $t('unit_reached', u), t: 0, unit: 1 }; plate.labelT = Math.max(plate.labelT, .94); ripple(HUDP.x, HUDP.y, .04); chroma = .015; for (let i = 0; i < 20; i++) { const a = rnd() * 6.28, sp = 100 + rnd() * 260; spawn('GLASS', HUDP.x, HUDP.y, Math.cos(a) * sp, Math.sin(a) * sp, .8, [255, 230, 150], 3 + rnd() * 4); } }
       else kick(wallet.s, 5);
     }
   }
@@ -8893,7 +8895,8 @@ function laneJudge(st) {
   const fc = FEEL[jd.grade], el = el0();
   if (fc) el.style.setProperty('--ctc', fc[1]);
   laneCt(); if (!fc) return;
-  pops.push({ x: HITB[0] + 36, y: HITB[1] + 9, rise: 8, text: JUDGE_T[jd.grade], t: 0, life: 1.1, rot: -.06, size: jd.grade === 'perfect' ? 24 : jd.grade === 'great' ? 21 : 18, col0: [fc[0], fc[1]] });   // on the hit circle's side of the board: the score owns the middle
+  for (let i = pops.length - 1; i >= 0; i--) if (pops[i].jd) pops.splice(i, 1);   // a quick next move replaces the last grade
+  pops.push({ jd: 1, x: HITB[0] + 36, y: HITB[1] + 9, rise: 8, text: JUDGE_T[jd.grade], t: 0, life: 1.1, rot: -.06, size: jd.grade === 'perfect' ? 24 : jd.grade === 'great' ? 21 : 18, col0: [fc[0], fc[1]] });   // on the hit circle's side of the board: the score owns the middle
   el.style.setProperty('--jc', fc[2]); el.style.setProperty('--jg', fc[2] + '99'); clearTimeout(laneJudge.t); laneJudge.t = setTimeout(() => { el.style.removeProperty('--jc'); el.style.removeProperty('--jg'); }, 700);   // the hit circle flashes the grade colour
 }
 const el0 = () => $('lane');
@@ -10839,7 +10842,9 @@ function updateDock() {
   const dock = $('dock'); if (!dock) return;
   dock.hidden = !started || !!chal || !!ev;
   let flags = {}; try { if (P) shadeTiles().T.forEach(t => { flags[t[0]] = !!(t[3] && !t[4]); }); } catch (_) {}
-  flags.inbox = false;
+  flags.inbox = false; flags.attend = false;   // attendance waits in the rewards tab, which counts it
+  { const na = (S?.nextActions || [])[0]?.kind, best = { buy: 'shop', upgrade: 'up', upgradeAll: 'up', pro: 'up', assist: 'up', deck: 'deck', card: 'deck' }[na], one = flags[best] ? best : ['shop', 'deck', 'up'].find(k => flags[k]);
+    ['shop', 'up', 'deck'].forEach(k => { flags[k] = k === one; }); }   // one growth tab at a time: a dot on every tab points nowhere
   dock.querySelectorAll('[data-dock]').forEach(b => b.classList.toggle('dot', !!flags[b.dataset.dock]));
   { const n = inboxCount(), ib = dock.querySelector('[data-dock="inbox"]'); ib.querySelector('.cnt').textContent = n > 0 ? String(n) : ''; ib.classList.toggle('has', n > 0); }
   $('stage-footer').classList.toggle('dot', Object.entries(flags).some(([k, v]) => v && !['shop', 'up', 'deck'].includes(k)));
