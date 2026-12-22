@@ -1538,6 +1538,7 @@ html:lang(en) #sheet :is(.book-i>span,.own-a>span,.dk-t>b){white-space:normal;ov
 #cf .what{font:700 14.5px/1.5 var(--font);color:var(--m-on-surface);margin:0 0 10px}#cf .price{font-weight:900;font-size:30px;margin:0 0 16px}#cf .price:empty,#cf[data-kind=erase] .price{display:none}#cf .price img{width:30px!important;height:30px!important;margin:0 4px 0 0!important;object-fit:contain;vertical-align:-5px!important}#cf[data-kind=erase] .what{margin-bottom:16px}#cf[data-kind=erase] .row button#cf-ok{background:linear-gradient(180deg,#FF7A6B,#D8291F);box-shadow:0 3px 0 #2A1E14}
 #sheet .pst-gb{--p1:#E2C2FF;--p2:#8A55EC;--p3:#36208C;--p4:#25156A;text-align:left}#sheet .pst-gb .pst-t b{color:#fff;font-size:38px;margin:4px 0 6px}#sheet .pst-gb .pst-t b.gb-t{font-size:20px;margin:0 0 10px}#sheet .pst-gb em svg{width:15px;height:15px;margin:0}#sheet .pst-gb .note{display:block;margin:8px 0 0;font:700 12.5px/1.35 var(--font)}#sheet .pst-gb em{position:absolute;right:14px;top:14px}
 html:lang(en) .sx-promo h3{font-size:25px;white-space:nowrap}html:lang(en) .offer h3{font-size:18px}html:lang(en) .offer .vchip.lg{height:28px;padding:0 9px 0 6px;font-size:11px}html:lang(en) .offer .vchip.lg b{font-size:15px}html:lang(en) .offer .vchip.lg svg{width:14px;height:14px}
+#sheet .px-empty{border:0;background:radial-gradient(circle at 50% 40%,#fff,#E6DFFF 75%);border-radius:22px;padding:22px 16px 24px;font:800 15px/1.4 var(--font);color:var(--m-on-surface);opacity:1}#sheet .px-empty img{display:block;width:132px;height:132px;margin:0 auto 10px;object-fit:contain}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -5815,7 +5816,7 @@ function renderCos(b) {
     b.querySelectorAll('[data-try]').forEach(x => x.onclick = () => tryOn(cm.items.find(c => c.id === x.dataset.try)));
     b.querySelector('.px-tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   };
-  const empty = text => `<div class="px-empty">${svg('M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8')}<span>${text}</span></div>`;
+  const empty = text => `<div class="px-empty"><img src="img/ui/mascot/g02.webp" alt=""><span>${text}</span></div>`;
   if (cosmeticTab === 'looks') {
     const cards = (ids, outfit) => ids.map(id => `<div class="px-card look ${outfit ? 'outfit' : ''}"><div class="px-pv"><img loading="lazy" src="${outfit ? outfitUrl(id, 'title') : titleBgUrl(id, true)}" alt=""></div>
       <div class="px-meta"><b>${TITLE_LOOK_NAMES[id]}</b></div><div class="px-row"><button class="px-try wide" data-title-try="${id}">${svg('M8 5v14l11-7z')}<span>${$t('cos_try')}</span></button></div></div>`).join('');
@@ -5844,7 +5845,7 @@ function renderCos(b) {
   }
   const deck = cm.items.filter(c => cosmeticTab === 'classic' ? !c.season : cosmeticTab === 'season' ? c.featured : c.archive);
   const list = cosmeticTab === 'classic' ? COS_KINDS.map(k => { const v = deck.filter(c => c.kind === k); return v.length ? sec(COS_K[k]) + `<div class="px-grid2">${v.map(card).join('')}</div>` : ''; }).join('')
-    : (deck.length ? (cosmeticTab === 'season' ? sec($t('cb19_season', last), evLeft(Math.max(0, deck[0].endsAt - now))) : '') + `<div class="px-grid2">${deck.map(card).join('')}</div>` : empty($t('cb19_empty')));
+    : (deck.length ? (cosmeticTab === 'season' ? sec($t('cb19_season', last), evLeft(Math.max(0, deck[0].endsAt - now))) : '') + `<div class="px-grid2">${deck.map(card).join('')}</div>` : empty(cosmeticTab === 'season' ? $t('cb19_empty') : $t('cb19_empty_past')));
   b.innerHTML = hero + tabs + (cosmeticTab !== 'classic' && deck.some(c => !c.available) ? `<div class="px-note warn">${$t('cb19_unlock')}</div>` : '') + list;
   startCosClips(b, deck);
   wire();

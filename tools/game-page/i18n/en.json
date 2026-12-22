@@ -2039,5 +2039,6 @@
  "sec_n": "{0} s",
  "dnd_line": "No spam, no calls",
  "dnd_pay": "Auto-clean ×2",
- "attend_to_gift": "Day {0} gift in {1} days"
+ "attend_to_gift": "Day {0} gift in {1} days",
+ "cb19_empty_past": "Looks move here when a season ends"
 }
