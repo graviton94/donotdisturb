@@ -825,6 +825,26 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return rules.levelCeil(target, s.backup.lv(BackupItem.FastBoot))
     }
 
+    // Only discount the catch-up portion while replaying an old wall. Crossing it
+    // is a real milestone. Keep first-run assistance and earned combos intact.
+    private fun cardBase(s: GameState, level: Int, direct: BigInteger, record: BigInteger,
+                         bursts: Int, index: Int, swapping: Boolean, judge: ChoiceJudge?): BigInteger {
+        if (s.challengeBoard || direct >= record) return record
+        if (rules.directCardCopy) return direct
+        val wall = s.prestigeRhythm
+        if (wall.wallLevel <= 1 || wall.wallActiveMs <= 0 || level > wall.wallLevel) return record
+        val share = when (rules.replayCopy) {
+            ReplayCopy.Full -> return record
+            ReplayCopy.ExitOnly -> return direct
+            ReplayCopy.Half -> 500
+            ReplayCopy.Tenth -> 100
+            ReplayCopy.ProtectPlay -> if (bursts > 0 || swapping || guideSwipe(s) ||
+                SkillPlay.setup(s,index,rules.threshold) != null) return record else 100
+            ReplayCopy.MissOnly -> if (judge?.skillGrade == "miss") 100 else return record
+        }
+        return direct + (record - direct) * share.toBigInteger() / BigInteger.valueOf(1000)
+    }
+
     private fun applyReplayCarry(before: GameState, after: GameState, elapsed: Long, room: BigInteger): Pair<GameState, BigInteger> {
         val rhythm = after.prestigeRhythm
         val budget = rhythm.replayCarryP
@@ -2011,7 +2031,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             },
             wallet = s.wallet + earned,
             runEarned = runEarned,
-            lastEarned = if (rules.directCardCopy && !state.challengeBoard) copyBase else recordEligible,
+            lastEarned = cardBase(state, level, copyBase, recordEligible, physicalBursts, index, swapping, judge),
             bestSwipe = s.bestSwipe.max(recordEligible),
             bestChain = maxOf(s.bestChain, chain),
             level = level,

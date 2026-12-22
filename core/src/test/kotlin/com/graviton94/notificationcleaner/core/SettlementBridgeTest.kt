@@ -41,6 +41,70 @@ class SettlementBridgeTest {
         assertEquals(direct*BigInteger.TEN,copy(o.state,EventCard.Otp))
     }
 
+    private val pilot = Engine(rules.copy(directCardCopy=false, replayCopy=ReplayCopy.ProtectPlay))
+    private val control = Engine(rules.copy(directCardCopy=false))
+    private fun replayBoard(wall: Int=20, ms: Long=60_000): GameState {
+        val start=control.newGame(now,5)
+        return start.copy(swipes=80, rows=listOf(card(EventCard.Firmware)), nextId=90,
+            prestigeRhythm=start.prestigeRhythm.copy(activeMs=ms,wallLevel=wall,wallActiveMs=90_000))
+    }
+
+    @Test fun replayShareOnlyAppliesToTheUnplayedPart() {
+        for (row in listOf(card(EventCard.Firmware),Row(81,RowKind.App,"alarm",count=1,threshold=2))) {
+            val s=replayBoard().copy(rows=listOf(row))
+            val base=control.swipe(s,81,now,true)!!
+            val out=pilot.swipe(s,81,now,true)!!
+            assertTrue(out.catchUpPaid.signum()>0)
+            val expected=out.earned-out.catchUpPaid+out.catchUpPaid/BigInteger.TEN
+            assertEquals(expected,out.state.lastEarned)
+            assertEquals(base, out.copy(state=out.state.copy(lastEarned=base.state.lastEarned)))
+            assertEquals(expected*BigInteger.TEN,copy(out.state,EventCard.Otp))
+        }
+    }
+
+    @Test fun crossingTheWallAndOpeningAssistanceRemainIntact() {
+        val s=replayBoard(wall=2,ms=88_000)
+        val out=pilot.swipe(s,81,now,true)!!
+        assertTrue(out.state.level>2 && out.catchUpPaid.signum()>0)
+        assertEquals(control.swipe(s,81,now,true),out)
+        val opening=replayBoard(wall=0,ms=60*60_000L)
+        val first=pilot.swipe(opening,81,now,true)!!
+        assertTrue(first.catchUpPaid.signum()>0)
+        assertEquals(control.swipe(opening,81,now,true),first)
+    }
+
+    @Test fun physicalBurstAndSetupProtectTheCardBase() {
+        fun app(id:Long, name:String)=Row(id,RowKind.App,name,count=1,threshold=2)
+        val rows=listOf(app(80,"alarm"),app(81,"weather"),app(82,"alarm"))
+        for (board in listOf(rows,rows.take(2)+app(83,"memo")+rows.last())) {
+            val s=replayBoard().copy(rows=board)
+            val out=pilot.swipe(s,81,now,true)!!
+            assertTrue(out.catchUpPaid.signum()>0)
+            assertTrue(out.chain>0 || "setup" in out.judge!!.techniques)
+            assertEquals(control.swipe(s,81,now,true),out)
+        }
+    }
+
+    @Test fun missedCopyNeverChargesForAClearOrASetup() {
+        val miss=Engine(control.rules.copy(replayCopy=ReplayCopy.MissOnly))
+        val empty=replayBoard()
+        val held=miss.swipe(empty,81,now,true)!!
+        assertEquals("hold",held.judge?.comboAction)
+        assertEquals(control.swipe(empty,81,now,true),held)
+        fun row(id:Long,app:String)=Row(id,RowKind.App,app,count=1,threshold=2)
+        val s=empty.copy(rows=listOf(row(1,"alarm"),row(2,"weather"),row(3,"alarm"),row(4,"memo")))
+        assertEquals(control.swipe(s,2,now,true),miss.swipe(s,2,now,true))
+        val skipped=miss.swipe(s,4,now,true)!!
+        assertEquals("miss",skipped.judge?.skillGrade)
+        assertTrue(skipped.catchUpPaid.signum()>0)
+        assertEquals(skipped.earned-skipped.catchUpPaid+skipped.catchUpPaid/BigInteger.TEN,skipped.state.lastEarned)
+        assertEquals(control.swipe(s,4,now,true)!!.state.wallet,skipped.state.wallet)
+        val guided=s.copy(swipes=1)
+        assertEquals(control.swipe(guided,4,now,true),miss.swipe(guided,4,now,true))
+        val unranked=s.copy(challengeBoard=true)
+        assertEquals(control.swipe(unranked,4,now,true),miss.swipe(unranked,4,now,true))
+    }
+
     @Test fun forecastDeliversOneExtraPairOnlyWithBothSetsReady() {
         val s = growthFixture(e,"relayPair",now)!!
         val out = e.swipe(s,4,now,true)!!

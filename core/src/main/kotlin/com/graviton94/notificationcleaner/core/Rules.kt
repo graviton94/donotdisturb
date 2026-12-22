@@ -10,6 +10,8 @@ private fun big(x: Long): BigInteger = BigInteger.valueOf(x)
 
 internal const val APP_UNLOCK_RULES_VERSION = 5
 
+enum class ReplayCopy { Full, ExitOnly, Tenth, Half, ProtectPlay, MissOnly }
+
 enum class SpamTreatment { Suppress, Clear, Combo }
 
 enum class AppEffectPilot {
@@ -41,6 +43,7 @@ data class RuleSet(
     val mutationLinks: Boolean = false,
     val relayPair: Boolean = false,
     internal val directCardCopy: Boolean = false,
+    internal val replayCopy: ReplayCopy = ReplayCopy.Full,
     val planPermille: Int = 0,
     val boardIncomePermille: Int = 1000,
     val previewCount: Int = 3,
