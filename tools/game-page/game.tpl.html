@@ -1591,6 +1591,9 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #sheet .first-sheet-help.ru{--a:#8FA8FF;--b:#3F62E0;display:flex;align-items:stretch;gap:0;margin:0 0 12px;padding:0;border-radius:18px;background:linear-gradient(100deg,#E8EDFF,#F6F8FF);color:#22307E}#sheet .first-sheet-help.ru::before{content:none}.first-sheet-help .ru-w img{object-fit:contain}
 #chres .cr-mi{display:flex;align-items:center;justify-content:center;gap:12px;height:124px;margin-bottom:-4px}#chres .cr-mi .pt-m{flex:none;margin:0}.cr-say{position:relative;margin:0;max-width:156px;padding:11px 14px;border:2px solid #2A1E14;border-radius:16px;background:#FFFDF5;color:#2A1E14;font:800 15px/1.35 var(--font);text-align:left;word-break:keep-all;text-wrap:balance;transform-origin:0 50%}.cr-say::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;margin-top:-6px;background:#FFFDF5;border:solid #2A1E14;border-width:0 0 2px 2px;transform:rotate(45deg)}
 #miru .ax button .fr{overflow:visible}
+#chres .wk .pt{padding-bottom:16px}#chres .wk-rk{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}#chres .wk-rk .v{min-width:118px;font-size:54px;line-height:1.05}#chres .wk .pt .wk-p{margin:4px 0 0;font:800 14px/1.3 var(--font);color:#fff;opacity:.92}
+#chres .wk-up{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 0;padding:8px 12px;border-radius:16px;background:linear-gradient(135deg,#FFF3C4,#FFDF86);color:#2A1E14}#chres .wk-up i{display:grid;width:18px;color:#B0700A}#chres .wk-up i svg{width:18px;height:18px;stroke-width:3.4}#chres .wk-up b{margin-left:4px;font:900 15px/1.25 var(--font);text-align:left;word-break:keep-all}
+#chres .wk-gem{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;min-height:40px;margin:16px 0 14px}#chres .wk-gem img{width:36px;height:36px;margin:0;filter:drop-shadow(0 3px 2px #0003)}#chres .wk-gem span{display:inline-flex;align-items:center;gap:8px;font:900 17px/1 var(--font);color:var(--m-on-surface)}#chres .wk .mbtn{width:100%}#chres .wk .aq-no{margin-top:6px}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -8053,7 +8056,7 @@ function bootAcct(account) {
   __boot.stage = 'title';
   await bootTitle();
   ac(); sfx.snap();
-  started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch'); setTimeout(contestPeek, 8000);
+  started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch'); setTimeout(contestPeek, 8000); setTimeout(weekShow, 3000);
   vnHoldUntil = Math.max(vnHoldUntil, performance.now() + 2500);   // what arrived while away (reward cards) shows before any story notice
   setTimeout(bondHello, 2500);
   const guiding = onbBoot(st);
@@ -8371,7 +8374,7 @@ function rivalNews(r) {
     { html: `${by ? rkFace(by, 26) : ic('alert')}<span class="cta-label">${$t('rival_back')}</span>`, run: () => { chalTab = 'week'; openSheet('chal'); } });
 }
 // the result card's Miru reacts: another pose and one short line beside her
-const RV_ART = { first: 'b09', up: 'q02', close: 'q05', best: 'n02', again: 'b08' }, RV_LINE = { first: () => $t('miru_rv_first'), up: () => $t('miru_rv_up'), close: () => $t('miru_rv_close'), best: () => $t('miru_rv_best'), again: () => $t('miru_rv_again') };
+const RV_ART = { first: 'b09', up: 'q02', close: 'q05', best: 'n02', again: 'b08', weekTop: 'q02', week: 'j04' }, RV_LINE = { first: () => $t('miru_rv_first'), up: () => $t('miru_rv_up'), close: () => $t('miru_rv_close'), best: () => $t('miru_rv_best'), again: () => $t('miru_rv_again'), weekTop: () => $t('miru_rv_week_top'), week: () => $t('miru_rv_week') };
 function resultSay(k) {
   const im = document.querySelector('#chres .pt-m'); if (!im) return;
   const v = RV_LINE[k]().split('|'), x0 = im.getBoundingClientRect().left, row = document.createElement('div'), say = document.createElement('p'); row.className = 'cr-mi'; say.className = 'cr-say'; say.textContent = v[Math.floor(Math.random() * v.length)];
@@ -8556,27 +8559,68 @@ async function loadRank(ranked) {
 const WEEKLY_PIECES = { first: 8, top10: 5, top100: 3, participant: 1 };  // mirrors core WeeklyTier, for the button label only
 const wkClaimed = () => { try { return JSON.parse(localStorage.getItem('wk-claimed') || '[]'); } catch (e) { return []; } };
 const wkMark = b => { const l = wkClaimed(); if (!l.includes(b)) { l.push(b); localStorage.setItem('wk-claimed', JSON.stringify(l.slice(-20))); } };
-async function loadLastWeek(kind) {
-  const el = $('rank-last'), day = new Date(Date.now() - 7 * 864e5), demo = { C1: { rank: 3, tier: 'top10', of: 214, league: Math.max(0, contestDemoLeague() - 1) }, L1: { rank: 21, tier: 'top100', of: 180, league: Math.max(0, contestDemoLeague() - 1) } };
+// last week's place and its prize: the better of the two boards, claimed once
+async function lastWeek(kind) {
+  const day = new Date(Date.now() - 7 * 864e5), demo = { C1: { rank: 3, tier: 'top10', of: 214, league: Math.max(0, contestDemoLeague() - 1) }, L1: { rank: 21, tier: 'top100', of: 180, league: Math.max(0, contestDemoLeague() - 1) } };
   const ask = async k => { const b = rankBoard(day, k), r = window.Game ? (window.Game.rankResult && acctInfo().signedIn ? await rankAsk('rankResult', b) : {}) : { ok: true, info: demo[k] }; return r.ok && r.info && r.info.rank ? { ...r.info, kind: k, board: b } : null; };
-  const all = (await Promise.all((kind === 'L0' ? ['L0'] : ['C1', 'L1']).map(ask))).filter(Boolean), pay = x => WEEKLY_PIECES[x.tier] || 0;
-  if (!el || el !== $('rank-last') || !all.length) return;
-  const paid = all.some(x => wkClaimed().includes(x.board)), best = [...all].sort((a, b) => pay(b) - pay(a) || (b.kind === kind) - (a.kind === kind))[0];
-  const o = paid ? all.find(x => x.kind === kind) : best; if (!o) return;
-  const n = pay(o), can = n && !paid, board = o.board, where = o.kind === 'C1' ? $t('contest') : $t('daily_challenge');
-  el.innerHTML = `<div class="rk last">${o.league != null ? leagueBadge(Number(o.league), 34) : ''}<b>${$t('rank_n', Number(o.rank))}</b><span>${$t('lg_last', where)}<small>${o.league != null ? $t('lg_name', leagueName(Number(o.league))) + ' · ' : ''}${$t('lg_of', Number(o.of).toLocaleString())}</small></span>
-    ${can ? `<button class="mbtn green" id="rank-claim" aria-label="${$t('weekly_rank_reward', n)}">${PIECE} +${n} ${$t('weekly_claim_short')}</button>` : ''}</div>`;
-  const btn = $('rank-claim'); if (!btn) return;
-  btn.onclick = async () => {
-    btn.disabled = true;
-    const r = window.Game ? await rankAsk('rankClaim', board) : { ok: true, reason: 'ok', info: { tier: o.tier, pieces: n } };  // browser preview
-    if (r.ok) { wkMark(board); track('weekly_grant', { tier: r.info.tier, pieces: r.info.pieces }); gainPop(btn, PIECE + ' +' + r.info.pieces); sfx.unit(); buzz([20, 30, 40]);
-      if (r.info.state) { applyState(r.info.state); reconcile(r.info.state); } }
-    else if (r.reason === 'claimed') { wkMark(board); toast($t('weekly_reward_already'), 'err'); }
-    else if (r.reason === 'other_account') { wkMark(board); toast($t('weekly_reward_other_account'), 'err'); }
-    else { btn.disabled = false; toast($t('not_right_now'), 'err'); return; }
-    btn.remove();
+  const all = (await Promise.all((kind === 'L0' ? ['L0'] : ['C1', 'L1']).map(ask))).filter(Boolean), pay = x => WEEKLY_PIECES[x.tier] || 0; if (!all.length) return null;
+  const paid = all.some(x => wkClaimed().includes(x.board)), best = [...all].sort((a, b) => pay(b) - pay(a) || (b.kind === kind) - (a.kind === kind))[0], o = paid ? all.find(x => x.kind === kind) : best;
+  return o ? { ...o, n: pay(o), can: pay(o) > 0 && !paid } : null;
+}
+async function claimWeek(o, btn) {   // true once the prize is settled, paid now or earlier
+  btn.disabled = true;
+  const r = window.Game ? await rankAsk('rankClaim', o.board) : { ok: true, reason: 'ok', info: { tier: o.tier, pieces: o.n } };  // browser preview
+  if (r.ok) { wkMark(o.board); track('weekly_grant', { tier: r.info.tier, pieces: r.info.pieces }); gainPop(btn, PIECE + ' +' + r.info.pieces); sfx.unit(); buzz([20, 30, 40]);
+    if (r.info.state) { applyState(r.info.state); reconcile(r.info.state); } }
+  else if (r.reason === 'claimed') { wkMark(o.board); toast($t('weekly_reward_already'), 'err'); }
+  else if (r.reason === 'other_account') { wkMark(o.board); toast($t('weekly_reward_other_account'), 'err'); }
+  else { btn.disabled = false; toast($t('not_right_now'), 'err'); return false; }
+  return true;
+}
+const weekBoard = o => o.kind === 'C1' ? $t('contest') : $t('daily_challenge');
+async function loadLastWeek(kind) {
+  const el = $('rank-last'), o = await lastWeek(kind); if (!el || el !== $('rank-last') || !o) return;
+  el.innerHTML = `<div class="rk last">${o.league != null ? leagueBadge(Number(o.league), 34) : ''}<b>${$t('rank_n', Number(o.rank))}</b><span>${$t('lg_last', weekBoard(o))}<small>${o.league != null ? $t('lg_name', leagueName(Number(o.league))) + ' · ' : ''}${$t('lg_of', Number(o.of).toLocaleString())}</small></span>
+    ${o.can ? `<button class="mbtn green" id="rank-claim" aria-label="${$t('weekly_rank_reward', o.n)}">${PIECE} +${o.n} ${$t('weekly_claim_short')}</button>` : ''}</div>`;
+  const btn = $('rank-claim'); if (btn) btn.onclick = async () => { if (await claimWeek(o, btn)) btn.remove(); };
+}
+// the first visit of a new week opens with last week's result: the place rolls up from the last seat, the gems drop in, one tap takes them
+let weekWait = 0;
+async function weekShow() {
+  if (weekWait || !window.Game && !/[?&]week\b/.test(location.search)) return;
+  const seen = rankBoard(new Date(Date.now() - 7 * 864e5), 'C1'); if (localStorage.getItem('wkSeen') === seen) return;
+  const o = await lastWeek('C1').catch(() => null); if (!o || !o.can) return;
+  weekWait = setInterval(() => {
+    if (chal || boardBusy || busy || laneFold || sheetKind || uiModalOpen() || onbLocked() || !vnIdle() || !$('l3').hidden || CE.root) return;
+    clearInterval(weekWait); weekWait = 0; localStorage.setItem('wkSeen', seen); weekCard(o);
+  }, 500);
+}
+function weekCard(o) {
+  const el = $('chres'), rank = Number(o.rank), of = Math.max(rank, Number(o.of) || rank), lg = o.league != null ? Number(o.league) : -1, now = P?.meta?.contest?.league ?? lg, top = o.tier === 'first' || o.tier === 'top10', pct = Math.max(1, Math.ceil(rank / of * 100));
+  el.innerHTML = `<div class="card cr-fancy wk"><div class="pt pt-ch"><div class="pt-r"></div><img class="pt-m" src="img/ui/mascot/j04.webp" alt=""><span class="pt-l">${$t('lg_last', weekBoard(o))}</span>
+    <div class="wk-rk">${lg >= 0 ? leagueBadge(lg, 62) : ''}<b id="wk-n" class="v">${$t('rank_n', rank)}</b></div><p class="wk-p">${lg >= 0 ? $t('lg_name', leagueName(lg)) + ' · ' : ''}${of >= 10 && pct <= 50 ? $t('wk_top', of.toLocaleString(), pct) : $t('lg_of', of.toLocaleString())}</p></div>
+    ${lg >= 0 && now > lg ? `<div class="wk-up">${leagueBadge(lg, 30)}<i>${svg('M9 5l7 7-7 7')}</i>${leagueBadge(now, 40)}<b>${$t('wk_up', leagueName(now))}</b></div>` : ''}
+    <div class="wk-gem">${Array.from({ length: o.n }, () => PIECE).join('')}</div>
+    <button class="mbtn gold big" id="wk-take">${$t('wk_take', o.n)}</button><button class="aq-no" id="chres-ok">${$t('wk_later')}</button></div>`;
+  const close = () => { el.classList.remove('on'); armScrim(); updateNoticeCover(); };
+  el.classList.add('on'); updateNoticeCover(); sfx.stamp(); track('week_result', { tier: o.tier, rank }); $('chres-ok').onclick = close;
+  const take = $('wk-take'); take.onclick = async () => {
+    if (!await claimWeek(o, take)) return;
+    el.querySelectorAll('.wk-gem img').forEach((g, i) => reduce ? g.style.opacity = 0 : g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-26px) scale(1.25)', opacity: 1, offset: .4 }, { transform: 'translateY(60px) scale(.2)', opacity: 0 }], { duration: 420, delay: i * 45, fill: 'forwards', easing: 'ease-in' }));
+    setTimeout(() => { const g = el.querySelector('.wk-gem'); if (!g) return; g.innerHTML = `<span>${PIECE}${$t('pieces_owned', (P?.cosmetics?.pieces || 0) + o.n)}</span>`; if (!reduce) g.firstChild.animate([{ transform: 'scale(1.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' }); }, reduce ? 0 : 420 + o.n * 45);
+    take.disabled = false; take.textContent = $t('wk_next'); take.className = 'mbtn green big'; $('chres-ok').textContent = $t('close'); take.onclick = () => { close(); chalTab = 'week'; openSheet('chal'); };
   };
+  const say = () => { if (el.contains(take)) resultSay(o.tier === 'first' ? 'first' : top ? 'weekTop' : 'week'); }, gems = [...el.querySelectorAll('.wk-gem img')];
+  if (reduce) return say();
+  const n = $('wk-n'), T = clamp(500 + Math.log10(of / rank + 1) * 700, 600, 1700), t0 = performance.now() + 380; let last = -1; gems.forEach(g => g.style.opacity = 0);
+  const roll = t => {
+    if (!n.isConnected) return; const f = clamp((t - t0) / T, 0, 1), v = Math.round(rank * Math.pow(of / rank, Math.pow(1 - f, 2.2)));
+    if (v !== last) { if (last >= 0 && Math.random() < .5) sfx.coin(f); last = v; n.textContent = $t('rank_n', v); }
+    if (f < 1) return requestAnimationFrame(roll);
+    n.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(.94)', offset: .7 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' }); sfx.stamp(); buzz([30, 30, 70]); fanfare(top ? 2 : 1); say();
+    gems.forEach((g, i) => { g.style.opacity = ''; g.animate([{ transform: 'translateY(-90px) rotate(-30deg)', opacity: 0 }, { transform: 'translateY(6px) scale(1.12,.88)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 260 + i * 80, fill: 'backwards', easing: 'ease-in' }); setTimeout(() => { if (g.isConnected) sfx.coin(i / 8); }, 520 + i * 80); });
+  };
+  requestAnimationFrame(roll);
 }
 async function submitRank(o) {
   if (!window.Game || !acctInfo().signedIn) return;
@@ -11107,6 +11151,7 @@ const FIRST_HELP = {
   backup: [['bm/currency-backup'], $t('fh_bak_a'), ['ui/asset/asset-upgrade'], $t('fh_bak_b')], reset: [['ui/asset/asset-resets'], $t('fh_rst_a'), ['bm/currency-backup'], $t('fh_rst_b')],
   chal: [['bm/meta-daily-challenge'], $t('fh_chal_a'), ['ui/piece'], $t('fh_chal_b')], cos: [['ui/piece'], $t('fh_cos_a'), ['bm/perk-ribbon'], $t('fh_cos_b')],
   book: [['ui/asset/asset-apps'], $t('fh_book_a'), ['ui/rosette'], $t('fh_book_b')], deck: [['ui/asset/asset-deck'], $t('fh_deck_a'), ['ui/asset/asset-apps'], $t('fh_deck_b')],
+  contest: [['ui/asset/asset-deck'], $t('fh_ct_a'), ['ui/crown'], $t('fh_ct_b')],
   event: [['ui/card/card_sale'], $t('fh_ev_a'), ['bm/currency-p'], $t('fh_ev_b')],
 };
 const helpStrip = k => { const h = FIRST_HELP[k], im = l => l.map(x => `<img src="img/${x}.webp" alt="">`).join('');
@@ -11130,7 +11175,8 @@ function teachSheet(b, kind) {
     const pro = P.apps.some(a => a.owned && a.proLevel > 0 && a.proLevel <= P.state.level);
     message = helpStrip(localStorage.getItem(key) && pro ? 'pro' : 'up');
     if (localStorage.getItem(key) && pro) key += '-pro';
-  } else if (FIRST_HELP[kind]) message = helpStrip(kind);
+  } else if (kind === 'chal' && chalTab === 'week') { key = 'seen-sheet-contest'; message = helpStrip('contest'); }
+  else if (FIRST_HELP[kind]) message = helpStrip(kind);
   if (!sheetFresh) { if (teachShown) b.insertAdjacentHTML('afterbegin', teachShown); return; }   // same sheet, re-rendered: what stands above the list never comes or goes under a tapping finger
   teachShown = '';
   if (!message || localStorage.getItem(key)) return;

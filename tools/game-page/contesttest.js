@@ -53,6 +53,15 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   await start(); await swipe(); await p.waitForTimeout(300); await open();
   const m2 = await main(); ok(!m2.contest && m2.ids === m0.ids, 'a reload left the contest board open'); ok(await p.evaluate(() => !document.body.classList.contains('contest-on')), 'contest HUD after reload');
 
+  // a new week opens with last week's result, once: the prize is taken there and is gone from the contest sheet
+  { const c = await b.newContext({ viewport: { width: 360, height: 780 } }), w = await c.newPage(); w.on('pageerror', e => errors.push('week: ' + e.message));
+    const go = async () => { await w.goto(URL0 + '/index.html?notitle&noftue&noattend&auto=0&novn&week&lang=ko'); await w.waitForTimeout(1500); await w.evaluate(() => document.querySelector('#acquisition.on [data-aq-ok]')?.click()); };
+    await go(); await w.waitForSelector('#chres.on #wk-take', { timeout: 20000 }).catch(() => errors.push('no weekly result card')); await w.waitForTimeout(2600);
+    ok(await w.evaluate(() => /^3\s*위$/.test(document.getElementById('wk-n')?.textContent.trim() || '') && document.querySelectorAll('.wk-gem img').length === 5), 'the weekly card shows the wrong place or prize'); await w.screenshot({ path: out + '/4-week.png' });
+    await w.evaluate(() => document.getElementById('wk-take')?.click()); await w.waitForTimeout(900); await w.evaluate(() => document.getElementById('wk-take')?.click()); await w.waitForTimeout(1200);
+    ok(await w.evaluate(() => !document.querySelector('#chres.on') && !!document.getElementById('rank-last') && !document.getElementById('rank-claim')), 'the weekly prize can be taken twice');
+    await go(); await w.waitForTimeout(4500); ok(await w.evaluate(() => !document.querySelector('#chres.on')), 'the weekly card came back'); await c.close(); }
+
   // mastery: medals show in the achievements sheet
   await p.evaluate(() => window.__sheet('ach')); await p.waitForTimeout(700); ok(await p.evaluate(() => document.querySelectorAll('.ms-g .ms').length) === 6, 'mastery cards missing');
   await p.evaluate(() => window.__medal({ id: 'combo', tier: 3 })); await p.waitForTimeout(700); ok(await p.evaluate(() => /콤보 장인/.test(document.querySelector('.toast.medal')?.textContent || '')), 'no medal toast'); await p.screenshot({ path: out + '/3-medal.png' });
