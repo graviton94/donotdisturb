@@ -28,6 +28,39 @@ def accept_attempt(daily, ordinal: int, attempt: int, points: int):
     return {**daily, key: {"attempts": seen, "best": max(seen.values())}}
 
 
+def week_league(locked, played):
+    """The league of the week is set by its first accepted run (core RankLeague) and holds until Monday."""
+    if type(played) is not int or not 0 <= played <= 999:
+        raise ValueError("rank verifier rules differ")
+    return played if locked is None else locked
+
+
+def league_key(league: int, key: str) -> str:
+    """Boards hold every league; the prefix keeps each one a single range of rankKey."""
+    return f"{league:03d}:{key}"
+
+
+def by_league(rows):
+    """[(league, uid)] in falling rankKey order -> [(uid, league, rank, players)], ranked inside each league."""
+    size = {}
+    for league, _ in rows:
+        size[league] = size.get(league, 0) + 1
+    seen, out = {}, []
+    for league, uid in rows:
+        seen[league] = seen.get(league, 0) + 1
+        out.append((uid, league, seen[league], size[league]))
+    return out
+
+
+def tier(rank: int, of: int) -> str:
+    """Core WeeklyTier ids. A thin league gives fewer top prizes: a win needs 10 players, top 10 is at most a tenth."""
+    if rank == 1 and of >= 10:
+        return "first"
+    if rank <= 10 and rank * 10 <= of:
+        return "top10"
+    return "top100" if rank <= 100 and rank * 2 <= of else "participant"
+
+
 def season_score(daily, day: date, pseudonym: str):
     monday = day - timedelta(days=day.weekday())
     scores = [daily[str(ordinal)]["best"] for ordinal in range(monday.toordinal(), monday.toordinal() + 7)

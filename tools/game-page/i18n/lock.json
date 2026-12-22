@@ -1844,6 +1844,10 @@
 "1d458ff330",
 "d3d6fcd27c"
 ],
+"ui:chal_kept": [
+"5c73f7f70f",
+"013c511016"
+],
 "ui:chal_left_n": [
 "003c045579",
 "40590bf080"
@@ -2032,6 +2036,10 @@
 "2662da339b",
 "9bbdf5dd32"
 ],
+"ui:contest_kept": [
+"9d553355f3",
+"78cf5b414d"
+],
 "ui:contest_later": [
 "15c2fe3d54",
 "bfc4135ac0"
@@ -2061,8 +2069,8 @@
 "f63a66213c"
 ],
 "ui:contest_now": [
-"44e2b66f2d",
-"914398b2ef"
+"c794e03763",
+"730964f69c"
 ],
 "ui:contest_over": [
 "685fd74cc3",
@@ -4387,6 +4395,74 @@
 "ui:level_up": [
 "36569be2ec",
 "df12152b57"
+],
+"ui:lg_0": [
+"4837218d13",
+"c8df2527cb"
+],
+"ui:lg_1": [
+"e494adc2d5",
+"458c3a9f59"
+],
+"ui:lg_2": [
+"87fc09c89c",
+"7a013a7849"
+],
+"ui:lg_3": [
+"f7ed5395c7",
+"897966d3f3"
+],
+"ui:lg_4": [
+"4454a2de63",
+"ff2ca01bab"
+],
+"ui:lg_5": [
+"0a76914da3",
+"d977d95252"
+],
+"ui:lg_6": [
+"61dfcf66a0",
+"689e87ff02"
+],
+"ui:lg_go": [
+"1142bfcfd7",
+"3f3408b6c7"
+],
+"ui:lg_last": [
+"711ffc4ccc",
+"fef14a7fb5"
+],
+"ui:lg_monday": [
+"e70aa19372",
+"1e0e7d9c8b"
+],
+"ui:lg_more": [
+"250852395d",
+"250852395d"
+],
+"ui:lg_name": [
+"adfd27335d",
+"bf2a515b17"
+],
+"ui:lg_next": [
+"b846fc8e2d",
+"919a0ef20d"
+],
+"ui:lg_of": [
+"61e660ab90",
+"14221c76ff"
+],
+"ui:lg_rank": [
+"e02c90a8a9",
+"d38582ca04"
+],
+"ui:lg_up_head": [
+"1651f29cda",
+"3f57e27e88"
+],
+"ui:lg_up_sub": [
+"76d799bd36",
+"b0432f0975"
 ],
 "ui:loading": [
 "20b98a367f",

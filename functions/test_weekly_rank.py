@@ -128,3 +128,16 @@ class ContestTest(unittest.TestCase):
         keys = [contest_key(900, 5, "b"), contest_key(900, 9, "z"), contest_key(80, 1, "a")]
         self.assertEqual(keys, sorted(keys, reverse=True))
 
+    def test_leagues_rank_apart(self):
+        from weekly_rank import by_league, contest_key, league_key, tier, week_league
+
+        self.assertEqual(3, week_league(None, 3))
+        self.assertEqual(3, week_league(3, 5))  # grown past it this week: moves up on Monday
+        with self.assertRaises(ValueError):
+            week_league(None, "3")
+        keys = [league_key(5, contest_key(10, 1, "a")), league_key(4, contest_key(999_999, 1, "b"))]
+        self.assertEqual(keys, sorted(keys, reverse=True))
+        self.assertTrue("005:" <= keys[0] < "006:")
+        self.assertEqual([("a", 5, 1, 1), ("b", 4, 1, 2), ("c", 4, 2, 2)], by_league([(5, "a"), (4, "b"), (4, "c")]))
+        self.assertEqual(["top100", "first", "top10", "top100", "participant"],
+                         [tier(1, 9), tier(1, 10), tier(3, 30), tier(4, 30), tier(16, 30)])

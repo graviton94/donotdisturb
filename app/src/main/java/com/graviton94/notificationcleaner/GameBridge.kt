@@ -568,7 +568,7 @@ class GameBridge(private val context: Context) {
         val act = activity ?: return cb("onRank", id, false, "unavailable", null)
         val acc = account?.takeIf { it.enabled } ?: return cb("onRank", id, false, "unavailable", null)
         act.lifecycleScope.launch {
-            try { cb("onRank", id, true, "ok", acc.topWeekly(board)) }
+            try { cb("onRank", id, true, "ok", acc.topWeekly(board, synchronized(lock) { session.rankLeague() })) }
             catch (e: CancellationException) { throw e } catch (e: Exception) { cb("onRank", id, false, "error", JSONObject().put("type", e.javaClass.simpleName)) }
         }
     }

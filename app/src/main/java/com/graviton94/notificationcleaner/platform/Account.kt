@@ -168,15 +168,21 @@ class Account(private val context: Context) {
         val d = db.collection("weekly").document(board).collection("results").document(u).get().await()
         if (!d.exists()) return null
         return JSONObject().put("rank", d.getLong("rank") ?: 0).put("tier", d.getString("tier") ?: "").put("of", d.getLong("of") ?: 0)
+            .put("league", d.getLong("league") ?: 0)
     }
 
-    /** Top 20 of a board, plus this player's entry and rank when signed in. */
-    suspend fun topWeekly(board: String): JSONObject {
+    /** Top 20 of the player's league on a board, plus their entry and rank when signed in. [league] is where they would start; an entry made this week keeps its own. */
+    suspend fun topWeekly(board: String, league: Int): JSONObject {
         val l1 = !board.endsWith("-L0")   // L1 and the weekly contest share the server-written shape
         val col = db.collection("weekly").document(board).collection("scores")
         val key = if (l1) "rankKey" else "scoreLog"
         val id = uid?.let { if (l1) rankedId(board, it) else it }
-        val top = col.orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING).limit(20).get().await()
+        val mine = id?.let { col.document(it).get().await() }?.takeIf { it.exists() }
+        val held = mine?.getLong("league")?.toInt() ?: league
+        // the server prefixes rankKey with the league, so one league is one range ("005:" up to "006:")
+        val room: com.google.firebase.firestore.Query =
+            if (l1) col.whereGreaterThanOrEqualTo(key, "%03d:".format(java.util.Locale.ROOT, held)).whereLessThan(key, "%03d:".format(java.util.Locale.ROOT, held + 1)) else col
+        val top = room.orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING).limit(20).get().await()
         fun row(d: com.google.firebase.firestore.DocumentSnapshot): JSONObject {
             val display = if (l1) (d.getLong("points") ?: 0L).toString() else d.getString("score").orEmpty()
             return JSONObject().put("name", d.getString("name").orEmpty()).put("score", display)
@@ -184,10 +190,9 @@ class Account(private val context: Context) {
         }
         val list = org.json.JSONArray()
         top.documents.forEach { list.put(row(it)) }
-        val out = JSONObject().put("top", list).put("signedIn", id != null)
-        val mine = col.document(id ?: return out).get().await()
-        val value = mine.get(key) ?: return out
-        val over = col.whereGreaterThan(key, value)
+        val out = JSONObject().put("top", list).put("signedIn", id != null).put("league", held)
+        val value = mine?.get(key) ?: return out
+        val over = room.whereGreaterThan(key, value)
         val above = over.count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count
         out.put("mine", row(mine).put("rank", above + 1))
         // the player to overtake next

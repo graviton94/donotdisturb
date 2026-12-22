@@ -311,7 +311,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 #cf.on{display:grid}
 #sheet .pro{display:inline-block;font:900 10px/1 var(--font);padding:3px 5px;border-radius:5px;background:var(--soft2);color:var(--m-on-sv);letter-spacing:.04em;vertical-align:1px}#sheet .pro.on{background:linear-gradient(135deg,#FFE27A,#F0A000);color:#2A1800}
 #sheet .pro-b{height:30px;padding:0 10px;margin-top:6px;font-size:12px}#sheet .cardi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft2);flex:none}#sheet .it.eq .cardi{background:linear-gradient(135deg,#FFE27A,#F0A000);color:#2A1800}
-#sheet .rank .rk{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:9px 12px;border-radius:14px;background:var(--g-card);border:1px solid var(--g-line);margin-bottom:6px;font:600 14px/1.2 var(--font)}#sheet .rank .rk b{font:900 15px/1 var(--font);text-align:center}#sheet .rank .rk:nth-child(-n+3) b{color:#FFB020}#sheet .rank .rk.me{border-color:rgba(255,176,32,.7)}#sheet .rank .rk.last b{color:inherit}#sheet #rank-claim{margin:0 0 10px;gap:6px}#sheet #rank-claim .pc{width:20px;height:20px}#sheet .rank .rk.last{margin:4px 0 6px;border-style:dashed;grid-template-columns:28px 1fr}#sheet .rank em{font-style:normal;font-size:11px;opacity:.7}
+#sheet .rank .rk{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:9px 12px;border-radius:14px;background:var(--g-card);border:1px solid var(--g-line);margin-bottom:6px;font:600 14px/1.2 var(--font)}#sheet .rank .rk b{font:900 15px/1 var(--font);text-align:center}#sheet .rank .rk.me{border-color:rgba(255,176,32,.7)}#sheet .rank .rk.last b{color:inherit}#sheet #rank-claim{margin:0 0 10px;gap:6px}#sheet #rank-claim .pc{width:20px;height:20px}#sheet .rank .rk.last{margin:4px 0 6px;border-style:dashed;grid-template-columns:28px 1fr}#sheet .rank em{font-style:normal;font-size:11px;opacity:.7}
 #signing{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;display:none;place-items:center;background:rgba(0,0,0,.45)}#signing.on{display:grid}
 #signing .b{display:flex;align-items:center;gap:12px;padding:16px 22px;border-radius:18px;background:var(--sheet);color:var(--ink);font:700 15px/1.3 "Pretendard",system-ui,sans-serif;box-shadow:0 12px 40px #0008}
 #signing i{width:22px;height:22px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
@@ -912,11 +912,11 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .ch2r>div{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:16px;background:var(--g-card);border:1px solid var(--g-line);font:600 12.5px/1.25 var(--font);min-width:0}
 .ch2r img{width:auto;height:34px;object-fit:contain;flex:none}.ch2r b{display:flex;align-items:center;gap:3px;margin-top:3px;font:900 15px/1 var(--font);color:#7B4DFF}.ch2r b .pc{width:17px;height:17px;flex:none;vertical-align:0;margin:0}
 .ch2h{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font:800 16px/1 var(--font)}.ch2h img{width:auto;height:24px;object-fit:contain;flex:none;transform:translateY(-2px)}.ch2h .note{margin-left:auto;font-weight:500}
-#sheet .rank .rk:nth-child(1) b,#sheet .rank .rk:nth-child(2) b,#sheet .rank .rk:nth-child(3) b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;margin:0 auto}
-#sheet .rank .rk:nth-child(1) b{background:linear-gradient(135deg,#FFE27A,#F0A000);color:#5A3A00;box-shadow:0 2px 6px rgba(240,160,0,.5)}
-#sheet .rank .rk:nth-child(2) b{background:linear-gradient(135deg,#F2F4F8,#AEB6C4);color:#3A4250}
-#sheet .rank .rk:nth-child(3) b{background:linear-gradient(135deg,#F7C9A0,#C97B3D);color:#4A2400}
-#sheet .rank .rk:nth-child(1){border-color:rgba(240,160,0,.55);background:linear-gradient(90deg,rgba(255,214,107,.18),var(--g-card) 60%)}
+#sheet .rank .rk.m1 b,#sheet .rank .rk.m2 b,#sheet .rank .rk.m3 b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;margin:0 auto}
+#sheet .rank .rk.m1 b{background:linear-gradient(135deg,#FFE27A,#F0A000);color:#5A3A00;box-shadow:0 2px 6px rgba(240,160,0,.5)}
+#sheet .rank .rk.m2 b{background:linear-gradient(135deg,#F2F4F8,#AEB6C4);color:#3A4250}
+#sheet .rank .rk.m3 b{background:linear-gradient(135deg,#F7C9A0,#C97B3D);color:#4A2400}
+#sheet .rank .rk.m1{border-color:rgba(240,160,0,.55);background:linear-gradient(90deg,rgba(255,214,107,.18),var(--g-card) 60%)}
 @media (prefers-reduced-motion:reduce){.ch2::before,.ch2 .top img{animation:none}}
 
 /* v1.9 goals reuse the sheet surfaces and standard buttons. */
@@ -1563,8 +1563,11 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 .gr-pw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:11px 12px 11px 14px;border-radius:16px;background:linear-gradient(135deg,#E9FBE3,#BFEFB0);color:#1D3A17}.gr-pw>div{min-width:0}.gr-pw small{display:block;font:700 12px/1.2 var(--font)}.gr-pw b{display:block;margin:4px 0 5px;font:900 23px/1 var(--font)}.gr-pw em{display:block;font:600 12px/1.3 var(--font);font-style:normal;word-break:keep-all}.gr-pw .mbtn{flex:none;height:42px;padding:0 16px;font-size:14px;white-space:nowrap}
 .ch2 .gr-pw{margin:0 0 12px}
 .cr-split{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 0;font:700 12px/1.2 var(--font);color:var(--m-on-sv)}.cr-split b{display:block;margin-top:4px;font:900 19px/1 var(--font);color:var(--m-on-surface)}.cr-split i{font:900 18px/1 var(--font);font-style:normal}
-#sheet :is(#contest-go,#chal-go){position:sticky;bottom:10px;z-index:4}body.chal-on #chud #chud-t{flex:none}body.chal-on #chud #chud-s{white-space:nowrap;font-size:clamp(18px,6.6vw,26px)}
+#sheet .goo{position:sticky;bottom:0;z-index:4;margin:0 -16px;padding:12px 16px 8px;background:linear-gradient(transparent,var(--m-s-low) 12px)}#sheet .goo .mbtn{margin:0}@media (max-height:700px){.ch2 .top{padding-bottom:4px}.ch2 .ch2-miru{width:58px;height:auto}.ch2 .ct-apps{margin:8px 0;padding:8px 10px}.ch2 .gr-pw{padding:8px 10px;margin-bottom:8px}}body.chal-on #chud #chud-t{flex:none}body.chal-on #chud #chud-s{white-space:nowrap;font-size:clamp(18px,6.6vw,26px)}
 .ct-apps i:has(.fr){overflow:visible}.ct-apps i>.fr{display:block;position:relative;width:calc(var(--w)*1.5);height:calc(var(--w)*1.5);margin:calc(var(--w)*-.25)}.ch2 .ct-apps{--in:84px;margin:14px 0 12px;padding:10px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.lg-b{flex:none;display:block;filter:drop-shadow(0 2px 0 #0002)}.gr-pw p{height:7px;margin:0 0 5px;border-radius:4px;background:#0000001a;overflow:hidden}.gr-pw p i{display:block;height:100%;border-radius:4px;background:var(--lc)}.gr-pw>div{flex:1}.gr-pw b{font-size:19px}.gr-pw .mbtn{padding:0 13px}
+#rank-h{overflow:hidden;text-overflow:ellipsis}.lg-up{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:13px;background:#E7F9E2;color:#1D4A1B;font:800 13px/1.3 var(--font);word-break:keep-all}
+#sheet .rank .rk.last{display:flex;gap:10px;padding:10px 12px}#sheet .rank .rk.last>b{flex:none;width:auto;height:auto;margin:0;background:none;box-shadow:none;border-radius:0;color:inherit;font:900 19px/1 var(--font);white-space:nowrap}#sheet .rank .rk.last>span{flex:1;min-width:0;line-height:1.2}#sheet .rank .rk.last>span small{display:block;margin-top:3px;font:600 11.5px/1.2 var(--font);opacity:.75}#sheet .rank .rk.last #rank-claim{flex:none;margin:0;width:auto;white-space:nowrap}.gr-pw small{white-space:nowrap}.aq-icon:has(.lg-b) .aq-tile{display:none}.rk .ttl{font-style:normal;border-radius:99px;margin-left:6px}.aq-icon>.lg-b{position:relative;z-index:1}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -4857,12 +4860,12 @@ document.addEventListener('pointerup', e => {
   if (!reduce) b.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], { duration: 240 });
   buzz(8); if (b.dataset.why) toast(b.dataset.why, 'err');
 }, true);
-async function loadPanel() { const np = await api('panel'); np.bm = await api('bm'); np.meta = await api('meta'); P = np; applyState(P.state); updateMenuDot(); return P; }  // swap in whole: a sheet may render meanwhile
+async function loadPanel() { const np = await api('panel'); np.bm = await api('bm'); np.meta = await api('meta'); P = np; applyState(P.state); updateMenuDot(); leagueSee(); return P; }  // swap in whole: a sheet may render meanwhile
 function closeAll() {
   clearMiruSheetHint(); endDockHint(null);
   stopCosClips();
   scrimEl.classList.remove('exchange-scrim');
-  armSync = false; syncQ = null; shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; updateNoticeCover();
+  armSync = false; syncQ = null; shadeEl.classList.remove('open'); sheetEl.classList.remove('open'); scrimEl.classList.remove('open'); sheetKind = null; armReset = false; updateNoticeCover(); if (leagueUp) setTimeout(leaguePop, 420);
 }
 // A tap that opens a panel on release is followed by the phone's own
 // "click" for the same touch, which lands on the scrim that just appeared and closed the panel again.
@@ -8195,20 +8198,43 @@ function renderChal(b) {
   const m = P.meta, ranked = rankedMode(m), rule = m.todayChallengeRule;
   const cap = ranked ? 2 : m.keyCap, left = ranked ? m.l1Keys : m.keys;
   const keys = Array.from({ length: cap }, (_, i) => `<span class="key ${i < left ? 'on' : ''}">${KEY}</span>`).join('');
-  b.innerHTML = chalTabs() + `<div class="ch2"><div class="top"><img class="ch2-miru" src="img/ui/mascot/j03.webp" alt=""><div><h3 class="fit1">${$t('60s_time_attack')}</h3><div class="sub">${$t('chal_same_board')}</div>
+  b.innerHTML = chalTabs() + `<div class="ch2"><div class="top"><img class="ch2-miru" src="img/ui/mascot/j03.webp" alt=""><div><h3 class="fit1">${$t('60s_time_attack')}</h3><div class="sub">${ranked && m.kept ? $t('chal_kept') : $t('chal_same_board')}</div>
       ${ranked ? `<div class="g19-rules"><span class="mtag">${RANK_RULE[rule.id]}</span><span class="mtag">${$t('g19_swipe_limit', rule.swipes)}</span></div>` : ''}</div></div>
-      ${deckRow(m.deck, ranked)}${ranked ? growRow(m.power) : ''}
+      ${deckRow(m.deck, ranked)}${ranked ? growRow(m) : ''}
       <div class="st"><div><h4>${ranked ? $t('g19_day_best') : $t('my_best_2')}</h4><b class="best">${ranked ? $t('g19_points', Number(m.l1Best).toLocaleString()) : m.bestShort + ' P'}</b></div><div><h4>${$t('keys_left_today')}</h4><div class="keys">${keys}</div>${ranked ? '' : `<span class="note fit1">${m.keyCap === 3 ? $t('keys_lv52') : $t('from_lv52_3_a_day')}</span>`}</div></div></div>
-    <button class="mbtn gold big shine cta" id="chal-go" ${left ? '' : 'disabled'}>${left ? $t('start_1_keys') : $t('keys_tomorrow')}</button>
+    <div class="goo"><button class="mbtn gold big shine cta" id="chal-go" ${left ? '' : 'disabled'}>${left ? $t('start_1_keys') : $t('keys_tomorrow')}</button></div>
     <div class="ch2r"><div><img src="img/ui/gift.webp" alt=""><span>${$t('chal_done')}<b>${PIECE} ×1</b></span></div>${ranked ? `<div><img src="img/ui/crown.webp" alt=""><span>${$t('g19_weekly_top')}</span></div>` : `<div><img src="img/ui/rosette.webp" alt=""><span>${$t('chal_new_best')}<b>${PIECE} ×2</b></span></div>`}</div>
-    <div id="rank-last" class="rank"></div><div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt="">${$t('rank_week')}<span class="note">${$t('rank_resets')}</span></div><div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
+    <div id="rank-last" class="rank"></div><div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt=""><span id="rank-h">${$t('rank_week')}</span><span class="note">${$t('rank_resets')}</span></div><div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
   wireChalTabs(b);
   $('chal-go').onclick = startChallenge; wireGrow(b);
   loadRank(ranked);
 }
 // ---- ranked runs are played with the player's own deck and upgrades: a run opens at the points that growth is worth (core Ranked.kt) ----
 const deckRow = (d, own = true) => `<div class="ct-apps" style="--n:${d.length > 8 ? Math.ceil(d.length / 2) : Math.max(6, d.length)}">${d.map(a => `<i title="${a.name}">${own ? ico(a.id) : ico(a.id, 0)}</i>`).join('')}</div>`;
-const growRow = n => `<div class="gr-pw"><div><small>${$t('rank_power')}</small><b>${$t('g19_points', Number(n || 0).toLocaleString())}</b><em>${$t('rank_power_hint')}</em></div><button class="mbtn green" data-grow>${$t('rank_grow')}</button></div>`;
+// weekly leagues (core RankLeague): players meet others who grew about as far; past the last name they go on as 2, 3...
+const LEAGUE_NAME = [$t('lg_0'), $t('lg_1'), $t('lg_2'), $t('lg_3'), $t('lg_4'), $t('lg_5'), $t('lg_6')];
+const LEAGUE_COL = [['#E9A877', '#9A5530'], ['#D5DEEA', '#77879F'], ['#FFD760', '#C98A06'], ['#7FE8D2', '#1F9384'], ['#7CC4FF', '#2B62D9'], ['#C79BFF', '#6A35D4'], ['#FF8FA8', '#D32454']];
+const leagueName = n => n < LEAGUE_NAME.length ? LEAGUE_NAME[n] : $t('lg_more', LEAGUE_NAME[LEAGUE_NAME.length - 1], n - LEAGUE_NAME.length + 2);
+// the emblem is a phone notification shield: the metal says the league, a number counts on past the last name
+const leagueBadge = (n, size = 46) => { const k = Math.min(n, LEAGUE_COL.length - 1), [a, b] = LEAGUE_COL[k], id = 'lg' + k;
+  return `<svg class="lg-b" viewBox="0 0 64 70" width="${size}" height="${size * 70 / 64}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <path d="M32 2 59 9.500V36c0 15-11 25-27 32C16 61 5 51 5 36V9.500z" fill="#251A45"/><path d="M32 6.200 55 12.600V36c0 12.600-9 21.300-23 27.600C18 57.300 9 48.600 9 36V12.600z" fill="url(#${id})"/><path d="M32 6.200 55 12.600V20C40 20 22 27 9 40V12.600z" fill="#fff" opacity=".28"/>
+    <path d="M32 14.500a2.600 2.600 0 0 1 2.600 2.600v.7c4.700 1.200 7.700 5.200 7.700 10.200v5l2.700 3.600c.8 1.100 0 2.600-1.300 2.600H20.300c-1.300 0-2.100-1.500-1.300-2.600l2.700-3.600v-5c0-5 3-9 7.700-10.200v-.7a2.600 2.600 0 0 1 2.600-2.600zM28 41h8a4 4 0 0 1-8 0z" fill="#fff" stroke="#251A45" stroke-width="1.600" stroke-linejoin="round" transform="translate(0 2.500)"/>${n > k ? `<g><rect x="19" y="50" width="26" height="15" rx="7.500" fill="#251A45"/><text x="32" y="61.500" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${n - k + 1}</text></g>` : ''}</svg>`; };
+const growRow = c => { const n = c.league || 0, part = clamp((c.power - c.leagueFrom) / Math.max(1, c.leagueNext - c.leagueFrom), 0, 1);
+  return `<div class="gr-pw" style="--lc:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][1]}">${leagueBadge(n)}<div><small>${$t('rank_power')} ${c.power.toLocaleString()}</small><b>${$t('lg_name', leagueName(n))}</b><p><i style="width:${(part * 100).toFixed(1)}%"></i></p><em>${$t('lg_next', leagueName(n + 1), (c.leagueNext - c.power).toLocaleString())}</em></div><button class="mbtn green" data-grow>${$t('rank_grow')}</button></div>`; };
+// a league gained while growing is celebrated once, when the player is back on the board
+let leagueUp = 0;
+function leagueSee() {
+  const c = P?.meta?.contest; if (!c || c.league == null || chal) return;
+  const v = localStorage.getItem('lgSeen'), was = v === null ? c.league : Number(v);
+  if (v === null || c.league < was) localStorage.setItem('lgSeen', c.league);
+  leagueUp = c.league > was ? c.league : 0;
+}
+function leaguePop() {
+  if (!leagueUp || chal || contestOpen || onbLocked() || sheetEl.classList.contains('open') || shadeEl.classList.contains('open') || uiModalOpen()) return;
+  const n = leagueUp; leagueUp = 0; localStorage.setItem('lgSeen', n); track('league_up', { league: n });
+  showAcquisition(leagueBadge(n, 96), $t('lg_name', leagueName(n)), $t('lg_up_sub'), true, { fx: 'record', miru: 'k03', head: $t('lg_up_head'), action: $t('lg_go'), onAction: () => openSheet('contest') });
+}
 const wireGrow = b => { const g = b.querySelector('[data-grow]'); if (g) g.onclick = () => openSheet('up'); };
 const runSplit = o => `<div class="cr-split"><span>${$t('rank_power')}<b>${Number(o.power).toLocaleString()}</b></span><i>+</i><span>${$t('run_gain')}<b>${Math.max(0, (o.points ?? o.weeklyPoints) - o.power).toLocaleString()}</b></span></div>`;
 function runFrom(n) {   // a run opens on the points the player's growth is worth
@@ -8233,12 +8259,12 @@ function renderContest(b) {
   $('sheet-t').textContent = $t('contest'); $('sheet-w').textContent = '';
   const c = P.meta.contest, left = contestLeft();
   b.innerHTML = chalTabs() + `<div class="pst pst-ct ct-${c.theme}"><img class="pst-i ct-miru" src="img/ui/mascot/${CONTEST_MIRU[c.theme]}.webp" alt=""><div class="pst-t"><span>${$t('contest_theme')}</span><b class="fit1">${CONTEST_NAME[c.theme]}</b><div class="ct-rule">${CONTEST_RULE[c.theme]}</div></div></div>
-    <div class="ct-dk"><div class="ct-dkh"><b>${$t('contest_same')}</b><span>${ic('clock', 'width:14px;height:14px')}${evLeft(Math.max(0, c.endsAt - Date.now()))}</span></div>${deckRow(c.deck)}${growRow(c.power)}</div>
+    <div class="ct-dk"><div class="ct-dkh"><b>${c.kept ? $t('contest_kept') : $t('contest_same')}</b><span>${ic('clock', 'width:14px;height:14px')}${evLeft(Math.max(0, c.endsAt - Date.now()))}</span></div>${deckRow(c.deck)}${growRow(c)}</div>
     <div id="ct-me"></div>
-    <button class="mbtn gold big shine cta" id="contest-go">${left ? $t('contest_go') : $t('contest_practice')}</button>
+    <div class="goo"><button class="mbtn gold big shine cta" id="contest-go">${left ? $t('contest_go') : $t('contest_practice')}</button></div>
     <div class="ct-left">${left ? $t('contest_left', left) : $t('contest_left_0')}</div>
     <div id="rank-last" class="rank"></div>
-    <div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt="">${$t('rank_week')}<span class="note">${$t('rank_resets')}</span></div>
+    <div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt=""><span id="rank-h">${$t('rank_week')}</span><span class="note">${$t('rank_resets')}</span></div>
     <div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
   wireChalTabs(b); $('contest-go').onclick = startContest; wireGrow(b); loadContestRank();
 }
@@ -8251,9 +8277,12 @@ async function contestRank() {
   // browser preview: a full ladder, and my own row moves with the runs played here
   const pw = contestDemoBase(), top = [2900, 2100, 1650, 1340, 1120, 960, 840, 760, 680, 600, 540, 480, 430, 380, 330, 250, 120, -200, -600].map((n, i) => ({ name: '#' + ((i + 3) * 1103 % 65536).toString(16).padStart(6, 'a'), score: String(Math.max(10 * (20 - i), pw + n)) }));
   top.push({ name: '#3fd0e1', score: String(Math.max(pw + 60, contestDemoBest)), me: true }); top.sort((a, b) => b.score - a.score);
-  return { signedIn: true, top };
+  return { signedIn: true, league: contestDemoLeague(), top };
 }
 const contestDemoBase = () => { const k = 'ctDemo' + contestBoard(), v = Number(localStorage.getItem(k)); if (v) return v; const n = P?.meta?.contest?.power || 1000; localStorage.setItem(k, n); return n; };   // the preview ladder stands still for the week while the player grows
+const contestDemoLeague = () => { const k = 'ctDemoL' + contestBoard(), v = localStorage.getItem(k); if (v !== null) return Number(v); const n = P?.meta?.contest?.league || 0; localStorage.setItem(k, n); return n; };
+const rankHead = (r, now) => { const h = $('rank-h'); if (h && r.league != null) h.innerHTML = `${$t('lg_rank', leagueName(Number(r.league)))}`;
+  return r.league != null && now > Number(r.league) ? `<div class="lg-up">${leagueBadge(now, 26)}<span>${$t('lg_monday', leagueName(now))}</span></div>` : ''; };   // the week's league is held: growing past it moves up on Monday
 let contestDemoBest = 0, contestSeen = null;   // contestSeen: the ladder as last read, the rivals of the next run
 // who can be passed in a run, lowest first: every other player on the ladder we know, with the rank they hold
 function contestRivals(r) {
@@ -8266,7 +8295,7 @@ function contestRivals(r) {
 const contestBoard = () => rankBoard(new Date(), 'C1');
 const contestSaw = () => { try { const o = JSON.parse(localStorage.getItem('ctRank') || '0'); return o && o.w === contestBoard() ? o.r : 0; } catch (_) { return 0; } };
 const contestLost = (r = contestSeen) => { const now = Number(contestMine(r)?.rank) || 0, was = contestSaw(); return now && was && now > was ? now - was : 0; };
-const contestTileSub = () => { const rank = Number(contestMine(contestSeen)?.rank) || 0, n = contestLost(); return n ? $t('contest_lost', n) : rank ? $t('contest_now', rank) : CONTEST_NAME[P.meta.contest.theme]; };
+const contestTileSub = () => { const rank = Number(contestMine(contestSeen)?.rank) || 0, n = contestLost(); return n ? $t('contest_lost', n) : rank ? $t('contest_now', contestSeen.league != null ? leagueName(Number(contestSeen.league)) : '', rank) : CONTEST_NAME[P.meta.contest.theme]; };
 let contestPeekAt = -1e9;
 async function contestPeek() {   // opening the menu looks at the ladder now and then, never on a timer
   if (!P?.meta?.contest || chal || performance.now() - contestPeekAt < 300000 || window.Game && !acctInfo().signedIn) return;
@@ -8302,23 +8331,17 @@ async function loadContestRank() {
   if (r) contestSeen = r;
   if (!el || el !== $('rank-list')) return;
   if (!r) { el.innerHTML = `<div class="note">${$t('rank_offline')}</div>`; return; }
-  const top = r.top || [], line = (x, n) => `<div class="rk ${x.me ? 'me' : ''}"><b>${n}</b><span class="g19-title">${rankName(x.name || '')}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}</span><span class="t-gold">${$t('g19_points', ptsNum(x).toLocaleString())}</span></div>`;
+  const top = r.top || [], line = (x, n) => `<div class="rk m${n} ${x.me ? 'me' : ''}"><b>${n}</b><span class="g19-title">${rankName(x.name || '')}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}</span><span class="t-gold">${$t('g19_points', ptsNum(x).toLocaleString())}</span></div>`;
   const podium = top.length >= 3 ? `<div class="ct-pod">${[1, 0, 2].map(i => `<div class="p${i + 1}${top[i].me ? ' me' : ''}"><span>${top[i].me ? $t('rank_me') : rankName(top[i].name || '')}</span><b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}</i></div>`).join('')}</div>` : '';
   const rest = top.map((x, i) => [x, i + 1]).slice(podium ? 3 : 0).map(([x, n]) => line(x, n)).join('');
   const inTop = top.findIndex(x => x.me), mine = r.mine || (inTop >= 0 ? { ...top[inTop], rank: inTop + 1 } : null);
-  el.innerHTML = (podium + rest || `<div class="note">${$t('contest_first')}</div>`) + (r.mine && inTop < 0 ? line({ ...r.mine, me: true }, Number(r.mine.rank)) : '')
+  el.innerHTML = rankHead(r, P.meta.contest.league) + (podium + rest || `<div class="note">${$t('contest_first')}</div>`) + (r.mine && inTop < 0 ? line({ ...r.mine, me: true }, Number(r.mine.rank)) : '')
     + (r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`);
   const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
   const lost = contestLost(r); if (mine) localStorage.setItem('ctRank', JSON.stringify({ w: contestBoard(), r: Number(mine.rank) }));
   if (mine && me) { const next = r.next || (inTop > 0 ? { ...top[inTop - 1], rank: inTop } : null), gap = next ? Math.max(1, ptsNum(next) - ptsNum(mine) + 1) : 0;
     me.innerHTML = `<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><b>${$t('rank_n', Number(mine.rank))}</b>${lost ? `<em>${$t('contest_lost', lost)}</em>` : ''}</div><div class="ct-nx">${next ? `<span>${$t('contest_next', Number(next.rank))}</span><b>${$t('contest_gap', gap.toLocaleString())}</b>` : `<span>${$t('contest_top')}</span><b>${$t('contest_hold')}</b>`}</div></div>`; }
-  loadContestLast();
-}
-async function loadContestLast() {
-  const el = $('rank-last'), o = window.Game ? (window.Game.rankResult && acctInfo().signedIn ? await rankAsk('rankResult', rankBoard(new Date(Date.now() - 7 * 864e5), 'C1')) : {}) : { ok: true, info: { rank: 7, tier: 'top10', of: 214 } };
-  if (!el || el !== $('rank-last') || !o.ok || !o.info || !o.info.rank) return;
-  const k = RANK_TIER[o.info.tier];
-  el.innerHTML = `<div class="rk last"><b>${Number(o.info.rank)}</b><span>${$t('rank_last_week', Number(o.info.of))}${k ? ` <em>${$t(k)}</em>` : ''}</span></div>`;
+  loadLastWeek('C1');
 }
 const ptsRun = () => !!chal && !!(chal.contest || chal.ranked);   // a run counted in points: the board shows points, never P
 let contestOpen = false;   // true while a start is on its way
@@ -8406,37 +8429,38 @@ async function loadRank(ranked) {
     const o = await rankAsk('rankTop', rankBoard(new Date(), ranked ? 'L1' : 'L0')); r = o.ok ? o.info : null;
   } else {
     const scores = ranked ? [5200, 3900, 2400].map(n => String((P?.meta?.power || 0) + n)) : ['412M', '388M', '301M'];
-    r = { signedIn: false, top: scores.map((score, i) => ({ name: ['#e8a9f2', 'J***', '#a1f2'][i], score, titleId: i === 0 ? 'night_curator' : '' })) };
+    r = { signedIn: false, league: ranked ? contestDemoLeague() : null, top: scores.map((score, i) => ({ name: ['#e8a9f2', 'J***', '#a1f2'][i], score, titleId: i === 0 ? 'night_curator' : '' })) };
   }
   if (el !== $('rank-list')) return;
   if (!r) { el.innerHTML = `<div class="note">${$t('rank_offline')}</div>`; return; }
   const scoreLabel = x => ranked ? $t('g19_points', ptsNum(x).toLocaleString())
     : `${String(x.score).replace(/[^0-9A-Za-z.]/g, '').slice(0, 24)} P`;
-  const entry = (x, rank) => `<div class="rk ${x.me ? 'me' : ''}"><b>${rank}</b><span class="g19-title">${rankName(x.name || '')}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}${rankTitle(x.titleId)}</span><span class="t-gold">${scoreLabel(x)}</span></div>`;
+  const entry = (x, rank) => `<div class="rk m${rank} ${x.me ? 'me' : ''}"><b>${rank}</b><span class="g19-title">${rankName(x.name || '')}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}${rankTitle(x.titleId)}</span><span class="t-gold">${scoreLabel(x)}</span></div>`;
   const rows = r.top.map((x, i) => entry(x, i + 1)).join('') || `<div class="note">${$t('rank_empty')}</div>`;
   const mine = r.mine && !r.top.some(x => x.me) ? entry(r.mine, Number(r.mine.rank)) : '';
   const guest = r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`;
-  el.innerHTML = rows + mine + guest;
-  if (r.signedIn || !window.Game) loadLastWeek();
+  el.innerHTML = (ranked ? rankHead(r, P.meta.league) : '') + rows + mine + guest;
+  if (r.signedIn || !window.Game) loadLastWeek(ranked ? 'L1' : 'L0');
   const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
 }
-// last week's settled result (server settles Monday 00:10 KST); shown once settled
-const RANK_TIER = { first: 'rank_tier_first', top10: 'rank_tier_top10', top100: 'rank_tier_top100', participant: 'rank_tier_joined' };
+// last week's settled result (server settles Monday 00:10 UTC). One prize a week: the better of the daily league and the contest
 const WEEKLY_PIECES = { first: 8, top10: 5, top100: 3, participant: 1 };  // mirrors core WeeklyTier, for the button label only
 const wkClaimed = () => { try { return JSON.parse(localStorage.getItem('wk-claimed') || '[]'); } catch (e) { return []; } };
 const wkMark = b => { const l = wkClaimed(); if (!l.includes(b)) { l.push(b); localStorage.setItem('wk-claimed', JSON.stringify(l.slice(-20))); } };
-async function loadLastWeek() {
-  const board = rankBoard(new Date(Date.now() - 7 * 864e5));
-  const el = $('rank-last');
-  const o = window.Game ? (window.Game.rankResult ? await rankAsk('rankResult', board) : {}) : { ok: true, info: { rank: 7, tier: 'top10', of: 214 } };  // browser preview
-  if (!el || el !== $('rank-last') || !o.ok || !o.info || !o.info.rank) return;
-  const k = RANK_TIER[o.info.tier], n = WEEKLY_PIECES[o.info.tier] || 0, can = n && !wkClaimed().includes(board);
-  el.innerHTML = `<div class="rk last"><b>${o.info.rank}</b><span>${$t('rank_last_week', o.info.of)}${k ? ` <em>${$t(k)}</em>` : ''}</span>
+async function loadLastWeek(kind) {
+  const el = $('rank-last'), day = new Date(Date.now() - 7 * 864e5), demo = { C1: { rank: 3, tier: 'top10', of: 214, league: Math.max(0, contestDemoLeague() - 1) }, L1: { rank: 21, tier: 'top100', of: 180, league: Math.max(0, contestDemoLeague() - 1) } };
+  const ask = async k => { const b = rankBoard(day, k), r = window.Game ? (window.Game.rankResult && acctInfo().signedIn ? await rankAsk('rankResult', b) : {}) : { ok: true, info: demo[k] }; return r.ok && r.info && r.info.rank ? { ...r.info, kind: k, board: b } : null; };
+  const all = (await Promise.all((kind === 'L0' ? ['L0'] : ['C1', 'L1']).map(ask))).filter(Boolean), pay = x => WEEKLY_PIECES[x.tier] || 0;
+  if (!el || el !== $('rank-last') || !all.length) return;
+  const paid = all.some(x => wkClaimed().includes(x.board)), best = [...all].sort((a, b) => pay(b) - pay(a) || (b.kind === kind) - (a.kind === kind))[0];
+  const o = paid ? all.find(x => x.kind === kind) : best; if (!o) return;
+  const n = pay(o), can = n && !paid, board = o.board, where = o.kind === 'C1' ? $t('contest') : $t('daily_challenge');
+  el.innerHTML = `<div class="rk last">${o.league != null ? leagueBadge(Number(o.league), 34) : ''}<b>${$t('rank_n', Number(o.rank))}</b><span>${$t('lg_last', where)}<small>${o.league != null ? $t('lg_name', leagueName(Number(o.league))) + ' · ' : ''}${$t('lg_of', Number(o.of).toLocaleString())}</small></span>
     ${can ? `<button class="mbtn green" id="rank-claim" aria-label="${$t('weekly_rank_reward', n)}">${PIECE} +${n} ${$t('weekly_claim_short')}</button>` : ''}</div>`;
   const btn = $('rank-claim'); if (!btn) return;
   btn.onclick = async () => {
     btn.disabled = true;
-    const r = window.Game ? await rankAsk('rankClaim', board) : { ok: true, reason: 'ok', info: { tier: o.info.tier, pieces: n } };  // browser preview
+    const r = window.Game ? await rankAsk('rankClaim', board) : { ok: true, reason: 'ok', info: { tier: o.tier, pieces: n } };  // browser preview
     if (r.ok) { wkMark(board); track('weekly_grant', { tier: r.info.tier, pieces: r.info.pieces }); gainPop(btn, PIECE + ' +' + r.info.pieces); sfx.unit(); buzz([20, 30, 40]);
       if (r.info.state) { applyState(r.info.state); reconcile(r.info.state); } }
     else if (r.reason === 'claimed') { wkMark(board); toast($t('weekly_reward_already'), 'err'); }

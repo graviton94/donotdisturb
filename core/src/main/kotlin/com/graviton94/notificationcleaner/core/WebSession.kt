@@ -1675,7 +1675,39 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
     private var rankedAt = 0L
     private val edition get() = if (baseEngine.rules.growthEdition == 1) 1 else 0
     private fun rankedMs(play: RankedPlay, now: Long) = (now - rankedAt).coerceAtLeast(play.moves.lastOrNull()?.atMs ?: 0L)
-    private fun power(s: GameState): Int = RankedBuild.of(s).let { RankedBuild.points(RankedBuild.strength(RankedBuild.engine(edition), it)) }
+    private fun power(build: GameState): Int = RankedBuild.power(RankedBuild.engine(edition), build)
+    private var keptText = ""
+    private var kept: GameState? = null
+    private fun kept(s: GameState): GameState? {
+        val text = s.account.rankBuild
+        if (text != keptText) { keptText = text; kept = if (text.isEmpty()) null else runCatching { RankedBuild.decode(text) }.getOrNull() }
+        return kept
+    }
+    /** The strongest growth so far, now or before a reset: rankings are fought with this one. */
+    private fun rankBuild(s: GameState): GameState {
+        val now = RankedBuild.of(s)
+        val old = kept(s) ?: return now
+        return if (power(old) > power(now)) old else now
+    }
+    /** Remembers [before] when an action (reset, sync, another deck) leaves the player weaker than that. */
+    private fun keepBest(before: GameState, after: GameState): GameState {
+        if (after.level >= before.level && after.active == before.active && after.equipped == before.equipped &&
+            after.backup.cloud.syncs == before.backup.cloud.syncs) return after
+        val build = RankedBuild.of(before)
+        val was = power(build)
+        if (was <= power(RankedBuild.of(after)) || was <= (kept(before)?.let(::power) ?: 0)) return after
+        return after.withAccount { it.copy(rankBuild = RankedBuild.encode(build)) }
+    }
+    /** League this player's next first run of a week would land in ([RankLeague]). */
+    fun rankLeague(): Int = RankLeague.of(power(rankBuild(home ?: state)))
+    private fun JsonObjectBuilder.putRankBuild(s: GameState) {
+        val build = rankBuild(s)
+        val points = power(build)
+        val league = RankLeague.of(points)
+        put("deck", deckJson(build)); put("power", points)
+        put("kept", build === kept)   // stronger than the growth in play right now
+        put("league", league); put("leagueFrom", RankLeague.opensAt(league)); put("leagueNext", RankLeague.opensAt(league + 1))
+    }
     private fun deckJson(s: GameState) = buildJsonArray {
         s.active.forEach { id -> add(buildJsonObject { put("id", id); put("name", Catalog.app(id).name); put("level", s.appLevels.getValue(id)); put("stars", s.account.stars(id)) }) }
     }
@@ -1729,7 +1761,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         }
         if (rejection != null) return buildJsonObject { put("ok", false); put("reason", rejection) }.toString()
         val main = tick(now).withAccount { it.copy(challengeDay = dayOf(now), challengeKeys = if (it.challengeDay == dayOf(now)) it.challengeKeys + 1 else 1) }
-        val play = DailyPlay(dayOf(now), RankedBuild.of(main), edition)
+        val play = DailyPlay(dayOf(now), rankBuild(main), edition)
         startRanked(play, main, now)
         challengeEnds = now + play.runMs
         return buildJsonObject {
@@ -1775,7 +1807,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
             put("keys", meta.challengeKeys(s, now)); put("keyCap", if (maxOf(s.backup.bestLevel, s.level) >= 52) 3 else 2)
             put("best", s.account.challengeBest); put("bestShort", short(BigInteger(s.account.challengeBest)))
             put("active", home != null); put("endsAt", challengeEnds)
-            put("deck", deckJson(s)); put("power", power(s))
+            putRankBuild(s)
         }.toString()
     }
 
@@ -1845,7 +1877,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         val week = Contest.week(now)
         put("week", week); put("theme", ContestTheme.of(week).id); put("nextTheme", ContestTheme.of(week + 1).id)
         put("swipes", Contest.SWIPES); put("endsAt", Contest.start(week + 1)); put("runMs", Contest.RUN_MS)
-        put("deck", deckJson(s)); put("power", power(s))
+        putRankBuild(s)
     }
 
     private fun rankedSnap(play: RankedPlay, now: Long): JsonObject {
@@ -1887,7 +1919,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         }
         if (reason != null) return buildJsonObject { put("ok", false); put("reason", reason) }.toString()
         val main = tick(now)
-        val play = Contest.Play(week, RankedBuild.of(main), edition)
+        val play = Contest.Play(week, rankBuild(main), edition)
         startRanked(play, main, now)
         return buildJsonObject { put("ok", true); put("info", contestInfo(main, now)); put("state", rankedSnap(play, now)) }.toString()
     }
@@ -1952,7 +1984,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
     ): String {
         val before = tick(now)
         val quote = quoted?.invoke(before) ?: BigInteger.ZERO
-        if (home == null) state = f(before)
+        if (home == null) state = f(before).let { if (it === before) it else keepBest(before, it) }
         val changed = state !== before
         val source = prestige ?: operation ?: "action"
         val paidPrestige = when (prestige) {

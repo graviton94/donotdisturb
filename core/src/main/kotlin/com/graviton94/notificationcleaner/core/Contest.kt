@@ -59,8 +59,11 @@ object Contest {
         override fun score(o: SwipeOutcome) { gained += theme.points(o) }
     }
 
-    fun replay(run: ContestRun): Int {
+    fun replay(run: ContestRun): Int = verify(run).points
+
+    fun verify(run: ContestRun): RankReplayResult {
         require(run.week in 0..100_000)
-        return Play(run.week, RankedBuild.decode(run.build), run.edition).replay(run.moves)
+        val play = Play(run.week, RankedBuild.decode(run.build), run.edition)
+        return RankReplayResult(play.replay(run.moves), MAX_POINTS, SWIPES, RankLeague.of(play.power))
     }
 }

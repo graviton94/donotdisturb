@@ -6,6 +6,9 @@
 - **순위는 키운 만큼(12/22 사용자 결정).** 주간전과 일일 도전 순위전 모두 내 덱·앱 레벨·별·세트·덱 연구·보조·백업·클라우드 강화 그대로 싸움. 예전의 "모두 같은 고정 덱" 규칙은 없어짐.
 - 점수 = **성장 점수 + 이번 판 점수**. 성장 점수는 덱의 모든 앱을 한 번씩 치울 때 버는 P를 로그로 바꾼 값(10배 = +1000점, 상한 1,000,000)이고 판은 이 점수에서 시작함. 끝없이 커져도 읽을 수 있고, 10배 차이는 실력으로 못 뒤집지만 비슷한 사람끼리는 실력으로 갈림(한 판 약 300~900점).
 - 가져가지 않는 것: 수입 부스트·패스·체험 변이처럼 기한이 있는 것, P·데이터·계정 정보, 방문·탭으로 버는 카드(알림훈련·생일 축하). 판 안에서는 레벨이 오르지 않음.
+- **겨루는 덱은 지금까지 가장 강했던 내 덱.** 공장 초기화·동기화·덱 교체로 지금 덱이 약해지면 그 직전 성장을 `Account.rankBuild`에 남기고, 지금 것과 비교해 강한 쪽으로 겨룸. 초기화를 해도 순위에서 손해가 없음(8주 시뮬레이션: 기억하지 않으면 21,710 → 8,616으로 떨어짐).
+- **리그**(`RankLeague`): 성장 점수로 나눔. 브론즈 0, 실버 4,000, 골드 7,000, 플래티넘 12,000, 다이아 16,000, 마스터 19,000, 레전드 22,000, 그 뒤로 3,000점마다 레전드 2, 3, …. 무과금 중앙값 기준 실버 3~7일, 골드 2주, 플래티넘 3주, 다이아 4주, 마스터 6주쯤. 한 주의 리그는 그 주 첫 순위 판에서 정해지고 월요일까지 유지됨. 주중에 더 크면 그 리그에서 유리하고, 다음 주에 올라감. 근거 재현: `SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1 economy-sim league-power <csv> 4 56`.
+- **주간 보상은 하나**: 일일 도전 순위와 주간전 순위 중 높은 쪽의 조각을 받음(1위 8, 상위 10 5, 상위 100 3, 참가 1. 금액 그대로, 주당 한 번 그대로). 사람이 적은 리그의 과지급을 막으려고 1위는 10명 이상, 상위 10은 상위 10% 안, 상위 100은 절반 안일 때만.
 - 한 주(UTC 월요일 0시 시작) 30번 밀기, 한 판 5분. 줄 배치와 난수 씨앗은 그 주 모두 같고 앱만 내 덱.
 - 주제 3개가 매주 돌아감. 기본은 터짐 1번 10점.
   - `plan` 두 수 성공 +50, 예고 적중 +5
@@ -17,7 +20,7 @@
 - `contestStart` → `{ok, info, state}`, 거절 이유 `active`(이미 도는 판), `week_close`(주가 5분 안에 바뀜).
 - 도는 동안 `swipe`·`fever`·`snapshot`·`hint`는 주간전 판에 적용. 밀기 응답에 `contestPoints`, 상태에 `contest {theme, points, power, swipesLeft, remainingMs}`(`points`는 성장 점수를 포함)와 예고 정보(`nextRefill`, `forecastPlan`, `combo` 등).
 - `contestEnd` → `{ok, week, theme, points, power, swipes, moves, edition, build, state}`. 본 게임은 시작 전 그대로 돌아옴.
-- `meta.contest {week, theme, nextTheme, swipes, endsAt, runMs, deck, power}`. `deck`은 내 덱 `{id, name, level, stars}`, `power`는 지금 성장 점수. `meta`의 `deck`·`power`도 같음(일일 도전).
+- `meta.contest {week, theme, nextTheme, swipes, endsAt, runMs, deck, power}`. `deck`은 내 덱 `{id, name, level, stars}`, `power`는 겨룰 덱의 성장 점수. `kept`(기억한 덱을 쓰는 중), `league`, `leagueFrom`, `leagueNext`(다음 리그가 열리는 점수)도 옴. `meta`의 `deck`·`power`도 같음(일일 도전).
 - 일일 도전 `challengeStartV2`: 본편 규칙과 예고·콤보를 그대로 쓰고 피버만 없음. `challengeV2 {rule, swipesLeft, weeklyPoints, power}`, `challengeEnd`에 `power`, `edition`, `build`. 점수 = 1000·log10(덱의 힘 + 규칙으로 번 양). 횟수를 세는 요일은 횟수 × 덱의 힘(긴 연쇄 ×10, 서로 다른 앱 ×3)으로 바꿔 더함.
 - `build`는 성장만 담은 저장 문자열(보통 0.3~3KB, 상한 48,000자), `edition`은 규칙판(0 기본, 1 성장판). 코드는 `Ranked.kt`.
 

@@ -15,13 +15,13 @@ data class RankMove(val rowId: Long, val atMs: Long)
 data class RankRun(val utcDay: Long, val moves: List<RankMove>, val build: String, val edition: Int = 0)
 
 @Serializable
-data class RankReplayResult(val points: Int, val cap: Int, val swipeLimit: Int)
+data class RankReplayResult(val points: Int, val cap: Int, val swipeLimit: Int, val league: Int)
 
 object RankReplay {
     fun verify(run: RankRun): RankReplayResult {
         require(run.utcDay in 0..100_000)
         val play = DailyPlay(run.utcDay, RankedBuild.decode(run.build), run.edition)
-        return RankReplayResult(play.replay(run.moves), ChallengeRule.MAX_WEEKLY_POINTS, play.swipeLimit)
+        return RankReplayResult(play.replay(run.moves), ChallengeRule.MAX_WEEKLY_POINTS, play.swipeLimit, RankLeague.of(play.power))
     }
 }
 
@@ -37,7 +37,7 @@ fun main() {
             Json.encodeToString(RankReplay.verify(Json.decodeFromString<RankRun>(payload)))
         }
         jsonEndpoint("/contest/verify", RUN_BYTES) { payload ->
-            """{"points":${Contest.replay(Json.decodeFromString<ContestRun>(payload))},"swipeLimit":${Contest.SWIPES}}"""
+            Json.encodeToString(Contest.verify(Json.decodeFromString<ContestRun>(payload)))
         }
         jsonEndpoint("/save/check", 900_000) { payload ->
             val save = SaveCodec.decode(payload)

@@ -25,7 +25,7 @@ from rank_replay import check_save, replay, replay_contest
 from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
                          attempt_shape, checking, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score,
                          CONTEST_ATTEMPTS, CONTEST_MS, contest_board, contest_key, contest_reason, contest_shape,
-                         contest_week, reject_contest)
+                         contest_week, reject_contest, by_league, league_key, tier, week_league)
 
 initialize_app()
 
@@ -324,8 +324,10 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
     reason = reject_run(payload, day, now - run["startedAtMs"]) if attempt_shape(payload) else "invalid_payload"
     if not reason:
         try:
-            reason = replay_reason(payload, replay(day, payload), day)
-        except (ValueError, OSError):
+            result = replay(day, payload)
+            reason = replay_reason(payload, result, day)
+            league = None if reason else week_league(None, result["league"])
+        except (KeyError, ValueError, OSError):
             # The lease expires shortly and the host may retry the same run.
             raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "rank verification unavailable") from None
 
@@ -345,10 +347,11 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
             return {"accepted": False, "reason": reason}
         daily = accept_attempt(old.get("days", {}), date.toordinal(), run["attempt"], payload["points"])
         total, days, key = season_score(daily, date, public_id)
-        tx.set(private, {"days": daily, "owner": uid, "runs": runs})
-        tx.set(public, {"points": total, "days": days, "name": "#" + public_id[:6],
-                        "titleId": payload["titleId"], "rankKey": key, "at": firestore.SERVER_TIMESTAMP})
-        return {"accepted": True, "points": payload["points"]}
+        held = week_league(old.get("league"), league)
+        tx.set(private, {"days": daily, "owner": uid, "runs": runs, "league": held})
+        tx.set(public, {"points": total, "days": days, "name": "#" + public_id[:6], "league": held,
+                        "titleId": payload["titleId"], "rankKey": league_key(held, key), "at": firestore.SERVER_TIMESTAMP})
+        return {"accepted": True, "points": payload["points"], "league": held}
 
     return update(db.transaction())
 
@@ -420,8 +423,10 @@ def submitContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
     reason = reject_contest(payload, now - run["startedAtMs"]) if contest_shape(payload) else "invalid_payload"
     if not reason:
         try:
-            reason = contest_reason(payload, replay_contest(contest_week(day), payload))
-        except (ValueError, OSError):
+            result = replay_contest(contest_week(day), payload)
+            reason = contest_reason(payload, result)
+            league = None if reason else week_league(None, result["league"])
+        except (KeyError, ValueError, OSError):
             raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "rank verification unavailable") from None
 
     @firestore.transactional
@@ -439,23 +444,21 @@ def submitContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
             tx.set(private, {"runs": runs}, merge=True)
             return {"accepted": False, "reason": reason}
         points, best = payload["points"], old.get("best", -1)
-        tx.set(private, {"runs": runs, "best": max(points, best)}, merge=True)
+        held = week_league(old.get("league"), league)
+        tx.set(private, {"runs": runs, "best": max(points, best), "league": held}, merge=True)
         if points > best:
             tx.set(public, {"points": points, "name": "#" + public_id[:6], "titleId": payload["titleId"],
-                            "rankKey": contest_key(points, now, public_id), "at": firestore.SERVER_TIMESTAMP})
-        return {"accepted": True, "points": points, "best": max(points, best)}
+                            "league": held, "rankKey": league_key(held, contest_key(points, now, public_id)),
+                            "at": firestore.SERVER_TIMESTAMP})
+        return {"accepted": True, "points": points, "best": max(points, best), "league": held}
 
     return update(db.transaction())
-
-
-def _tier(rank: int) -> str:
-    return 'first' if rank == 1 else 'top10' if rank <= 10 else 'top100' if rank <= 100 else 'participant'  # core grantWeekly tier ids
 
 
 @scheduler_fn.on_schedule(schedule='10 0 * * 1', timezone=scheduler_fn.Timezone('UTC'), region=REGION)
 def settleWeekly(event: scheduler_fn.ScheduledEvent) -> None:  # noqa: N802
     """Monday 00:10 UTC (09:10 KST): rank the UTC ISO week that just closed, once, and leave each player their result
-    (weekly/{board}/results/{uid} = {rank, tier, of}). Boards are UTC ISO weeks on the client too (rankBoard), so
+    (weekly/{board}/results/{uid} = {rank, tier, of, league}), ranked inside their league. Boards are UTC ISO weeks on the client too (rankBoard), so
     settling on Korean Monday would close the week 9 hours early. The app claims the reward through the core, once per board."""
     db = firestore.client()
     today = datetime.datetime.now(datetime.timezone.utc).date()
@@ -473,13 +476,13 @@ def _settle(db, board: str) -> None:
     docs = list(ref.collection('scores').order_by(ranking, direction=firestore.Query.DESCENDING).stream())
     if l1:
         owners = {doc.id: doc.get('owner') for doc in ref.collection('daily').stream()}
-        ranked = [owners[doc.id] for doc in docs if doc.id in owners]
+        ranked = by_league([(doc.get('league') or 0, owners[doc.id]) for doc in docs if doc.id in owners])
     else:
-        ranked = [doc.id for doc in docs]
+        ranked = by_league([(0, doc.id) for doc in docs])
     batch = db.batch()
-    for rank, uid in enumerate(ranked, start=1):
-        batch.set(ref.collection('results').document(uid), {'rank': rank, 'tier': _tier(rank), 'of': len(ranked)})
-        if rank % 400 == 0:
+    for n, (uid, league, rank, of) in enumerate(ranked, start=1):
+        batch.set(ref.collection('results').document(uid), {'rank': rank, 'tier': tier(rank, of), 'of': of, 'league': league})
+        if n % 400 == 0:
             batch.commit()
             batch = db.batch()
     batch.set(ref, {'settled': True, 'players': len(ranked), 'at': firestore.SERVER_TIMESTAMP}, merge=True)

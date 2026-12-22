@@ -44,6 +44,39 @@ class ContestTest {
             assertEquals(if (ContestTheme.of(w) == ContestTheme.Spam) 2 else 0, Contest.board(w, RankedBuild.of(small)).rows.count { it.kind == RowKind.Spam })
     }
 
+    @Test fun aWeakerDeckOrAResetKeepsThePlaceInTheRankings() {
+        val g = grown(30, 30, 3).let { it.copy(appLevels = it.appLevels + Catalog.apps.first { a -> a.id !in it.active }.let { a -> a.id to 1 }) }
+        val weak = g.active.drop(1) + g.appLevels.keys.first { it !in g.active }
+        assertTrue(e.canSetDeck(g, weak), "${e.minSlots(g)}..${e.maxSlots(g)} $weak")
+        val s = WebSession(state = g, now = t)
+        fun contest() = json(s.meta(t)).getValue("contest").jsonObject
+        val before = contest().int("power")
+        assertFalse(contest().getValue("kept").jsonPrimitive.boolean)
+        assertTrue(json(s.setDeck(weak, t)).getValue("ok").jsonPrimitive.boolean)
+        assertEquals(before, contest().int("power"))
+        assertTrue(contest().getValue("kept").jsonPrimitive.boolean)
+        assertEquals(g.active, contest().getValue("deck").jsonArray.map { it.jsonObject.getValue("id").jsonPrimitive.content })
+        s.contestStart(t)
+        assertEquals(g.active, s.state.active, "the ranked run uses the strongest growth")
+        val end = play(s, t)
+        val checked = Contest.verify(run(end))
+        assertEquals(end.int("points"), checked.points)
+        assertEquals(s.rankLeague(), checked.league)
+        assertEquals(weak, s.state.active, "the main game keeps the deck in play")
+        // it travels with the save, and a stronger game takes over again
+        val back = SaveCodec.decode(SaveCodec.encode(s.saveState()))
+        assertEquals(before, json(WebSession(state = back, now = t).meta(t)).getValue("contest").jsonObject.int("power"))
+        s.setDeck(g.active, t)
+        assertFalse(contest().getValue("kept").jsonPrimitive.boolean)
+        assertFalse("rankBuild" in RankedBuild.encode(RankedBuild.of(back)), "a build never holds another one")
+    }
+
+    @Test fun leaguesFollowGrowthAndNeverEnd() {
+        assertEquals(listOf(0, 0, 1, 2, 5, 6, 6, 7, 8), listOf(0, 3_999, 4_000, 7_000, 21_999, 22_000, 24_999, 25_000, 28_000).map(RankLeague::of))
+        for (n in 0..60) { assertEquals(n, RankLeague.of(RankLeague.opensAt(n))); assertTrue(RankLeague.opensAt(n) < RankLeague.opensAt(n + 1)) }
+        assertTrue(RankLeague.of(Contest.MAX_POINTS) <= 999, "the server keeps three digits")
+    }
+
     @Test fun theBuildHoldsGrowthOnly() {
         val s = grown(60, 60, 3).withAccount { it.copy(credits = 500, boostUntil = t + DAY_MS, weeklyOwnerKey = "owner", processedClaims = listOf("claim")) }
             .copy(wallet = 99.toBigInteger())

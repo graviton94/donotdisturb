@@ -46,6 +46,8 @@ object RankedBuild {
     fun strength(engine: Engine, build: GameState): BigInteger =
         build.active.fold(ZERO) { sum, id -> sum + engine.earn(build, id, BigInteger.TWO, 0, EarnCtx(direct = true)) }.max(BigInteger.ONE)
 
+    fun power(engine: Engine, build: GameState): Int = points(strength(engine, build))
+
     /** Ten times the amount is 1,000 more points, however large growth gets. */
     fun points(amount: BigInteger): Int {
         if (amount <= BigInteger.ONE) return 0
@@ -79,6 +81,20 @@ object RankedBuild {
             prestigeRhythm = PrestigeRhythm(cycleStartedAt = at.takeIf { engine.rules.progressionV3 }),
             feverGaugeBp = if (fever) 10_000 else 0))
     }
+}
+
+/**
+ * Players meet others who grew about as far. The league comes from the growth score of the first accepted run of the
+ * week and holds until Monday, so growing during the week is an advantage in it. Above the named leagues they go on.
+ */
+object RankLeague {
+    /** Growth score each league opens at. */
+    val opens = listOf(0, 4_000, 7_000, 12_000, 16_000, 19_000, 22_000)
+    /** Past the last named league, one more every this many points. */
+    const val STEP = 3_000
+
+    fun of(power: Int): Int = opens.indexOfLast { power >= it }.let { if (it < opens.lastIndex) it else it + (power - opens.last()) / STEP }
+    fun opensAt(league: Int): Int = opens.getOrNull(league) ?: (opens.last() + (league - opens.lastIndex) * STEP)
 }
 
 /**

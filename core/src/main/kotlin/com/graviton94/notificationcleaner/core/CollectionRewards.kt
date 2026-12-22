@@ -20,7 +20,7 @@ enum class WeeklyTier(val id: String, val pieces: Int) {
 }
 
 object CollectionRewards {
-    private val weeklyBoard = Regex("""(\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3]))-L(?:0|[1-9]\d{0,2})""")
+    private val weeklyBoard = Regex("""(\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3]))-(?:L(?:0|[1-9]\d{0,2})|C1)""")
     val milestones = mapOf(
         10 to CollectionReward(pieces = 1),
         20 to CollectionReward(pieces = 2),
@@ -39,7 +39,7 @@ object CollectionRewards {
         return reward.grant(s, shop).withAccount { it.copy(claimedBook = it.claimedBook + at) }
     }
 
-    /** The trusted host has already verified the settlement belongs to this save's owner. */
+    /** One prize a week, from the daily league or the weekly contest. The trusted host has verified it belongs to this save's owner. */
     internal fun grantWeekly(s: GameState, board: String, tier: String, ownerKey: String, shop: Shop): GameState? {
         if (ownerKey != s.account.weeklyOwnerKey) return null
         val week = weeklyBoard.matchEntire(board)?.groupValues?.get(1) ?: return null

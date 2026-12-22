@@ -213,6 +213,8 @@ data class Account(
     val spamShieldCycle: Int? = null,
     val prestigeExchange: PrestigeExchangeInventory? = null,
     val skill: SkillRecord = SkillRecord(),
+    /** Strongest growth this player ever had ([RankedBuild] save), so a reset never costs a place in the rankings. */
+    val rankBuild: String = "",
 ) {
     fun stars(appId: String) = premium[appId] ?: 0
 }

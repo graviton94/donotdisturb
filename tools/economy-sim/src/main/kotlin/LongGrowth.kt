@@ -315,9 +315,9 @@ fun weekdayChallengeAudit(output: File, weeks: Int) {
                     val outcome = id?.let { engine.swipe(board, it, now) } ?: continue
                     board = outcome.state
                     moves++
-                    points += rule.points(outcome)
+                    points += rule.raw(outcome)
                 }
-                yield(listOf(week + 1, day, rule.id, strategy, moves, points, rule.normalized(points)))
+                yield(listOf(week + 1, day, rule.id, strategy, moves, points, rule.points(points, RankedBuild.strength(engine, board))))
             }
         }
     }

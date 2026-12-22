@@ -16,7 +16,12 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   const main = async () => { const s = await p.evaluate(() => window.__api('snapshot')); return { ids: s.rows.map(r => r.id).join(), contest: !!s.contest, energy: s.energy, wallet: s.wallet }; };
   await open(); const m0 = await main();
 
-  await week(); const own = await p.evaluate(async () => { const m = (await window.__api('meta')).contest; return [m.power, m.deck.length, document.querySelectorAll('.ct-apps i').length, Number(document.querySelector('.gr-pw b').textContent.replace(/\D/g, ''))]; }); ok(own[0] > 0 && own[1] === own[2] && own[0] === own[3], 'own deck and growth score are not shown: ' + own);
+  await week(); const own = await p.evaluate(async () => { const m = (await window.__api('meta')).contest; return [m.power, m.deck.length, document.querySelectorAll('.ct-apps i').length, Number(document.querySelector('.gr-pw small').textContent.replace(/\D/g, ''))]; }); ok(own[0] > 0 && own[1] === own[2] && own[0] === own[3], 'own deck and growth score are not shown: ' + own);
+  await p.waitForSelector('#rank-claim');   // one prize a week, whichever board gave more
+  ok(await p.evaluate(async () => { const c = (await window.__api('meta')).contest, n = document.getElementById('rank-h').textContent; return c.leagueFrom <= c.power && c.power < c.leagueNext && n.includes(document.querySelector('.gr-pw b').textContent); }), 'the ladder is not my league');
+  await p.evaluate(() => document.getElementById('rank-claim').click()); await p.waitForFunction(() => !document.getElementById('rank-claim'));
+  await p.evaluate(() => document.querySelector('[data-chtab=day]').click()); await p.waitForSelector('#chal-go'); await p.waitForTimeout(700); ok(await p.evaluate(() => !document.getElementById('rank-claim')), 'a second prize for the same week');
+  await p.evaluate(() => document.querySelector('[data-chtab=week]').click()); await p.waitForSelector('#contest-go');
   ok(await p.evaluate(() => /위/.test(document.querySelector('.ct-me')?.textContent || '')), 'no rank card'); await p.screenshot({ path: out + '/0-sheet.png' });
   await start(); ok((await chal()).points === own[0], 'the run does not open at the growth score');
   ok(await p.evaluate(() => !document.getElementById('lane').hidden && document.querySelectorAll('#lane .lq .ic').length >= 2), 'no forecast lane in the contest');
