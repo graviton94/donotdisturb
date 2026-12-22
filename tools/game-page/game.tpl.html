@@ -4816,7 +4816,7 @@ const shadeEl = $('shade'), sheetEl = $('sheet'), scrimEl = $('scrim');
 let upOrder = null;
 let sheetFresh = false, P = null, sheetKind = null, upMode = '1', shopTier = 0, armReset = false, armSync = false;
 let syncQ = null, syncOffer = null;   // syncOffer: the core's GB offer right after a factory reset, until the player answers it   // the sync quote on screen: { loading } | { plan, pick, more, sending } (api-changes.md 동기화 확인 견적)
-const ICONP = { album: 'M12 20s-7-4.3-8.8-8.7C1.9 8 3.9 4.5 7.3 4.5c1.9 0 3.4 1 4.7 2.8 1.3-1.8 2.8-2.8 4.7-2.8 3.4 0 5.4 3.5 4.1 6.8C19 15.7 12 20 12 20z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z', cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
+const ICONP = { trophy: 'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5a3.500 3.500 0 0 0 3.800 4M16 6h3.500a3.500 3.500 0 0 1-3.800 4M12 14v4M8.500 20h7', album: 'M12 20s-7-4.3-8.8-8.7C1.9 8 3.9 4.5 7.3 4.5c1.9 0 3.4 1 4.7 2.8 1.3-1.8 2.8-2.8 4.7-2.8 3.4 0 5.4 3.5 4.1 6.8C19 15.7 12 20 12 20z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z', cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
   reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4', backup: 'M6 4h9l3 3v13H6zM9 4v5h6V4', cloud: 'M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z', rec: 'M5 19V9M12 19V5M19 19v-7' };
 const svg = d => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 // premium ★n wraps the icon in frame n: the icon is scaled to the frame's measured hole (centre, size, corner) so the
@@ -8974,7 +8974,8 @@ function renderQuickHelp() {
       const rows = [];
       if (inboxCount() > 0) rows.push(['inbox', ICONP.gift, $t('be_inbox', inboxCount())]);
       if (P?.meta?.keys > 0) rows.push(['chal', ICONP.chal, $t('be_chal')]);
-      rows.push(['up', ICONP.up, $t('energy_empty_upgrade')]);
+      if (P?.meta?.contest) rows.push(['contest', ICONP.trophy, $t('be_contest')]);
+      if (rows.length < 3) rows.push(['up', ICONP.up, $t('energy_empty_upgrade')]);
       secondary = '';
       extra = `<div class="be-bat"><div class="be-cells">${Array.from({ length: cells }, (_, i) => `<i${i === 0 ? ` style="--p:${p.toFixed(3)}"` : ''}></i>`).join('')}</div>`
         + `<div class="be-row"><span>${$t('be_next_cell')}</span><b id="hh-count">${countdown(nextChargeMs())}</b></div>`
@@ -9043,7 +9044,8 @@ function renderQuickHelp() {
   panel.querySelectorAll('[data-be-go]').forEach(b => b.onclick = async () => {
     const go = b.dataset.beGo; closeQuickHelp(); buzz(6);
     if (go !== 'inbox') await loadPanel().catch(() => {});
-    openSheet(go);
+    if (go === 'contest' || go === 'chal') chalTab = go === 'contest' ? 'week' : 'day';
+    openSheet(go === 'contest' ? 'chal' : go);
   });
   const goalBtn = panel.querySelector('[data-be-goal]');
   if (goalBtn) goalBtn.onclick = () => { const id = goalBtn.dataset.beGoal; closeQuickHelp(); buzz(6); track('battery_goal_open', { app: id }); focusShopApp(id); };

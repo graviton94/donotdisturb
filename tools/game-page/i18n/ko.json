@@ -2102,5 +2102,6 @@
  "ms_got": "{0}을 땄어요!",
  "ms_title_got": "칭호 {0} 획득",
  "chal_time": "남은 시간",
- "chal_left_n": "밀기 {0}번 남음"
+ "chal_left_n": "밀기 {0}번 남음",
+ "be_contest": "주간전 (배터리 안 써요)"
 }
