@@ -44,6 +44,12 @@ with tempfile.TemporaryDirectory() as root:
             out=read('swipe?id=3')
             assert out['ok'] and out['mutationLink']==expected
             print(kind,out['mutationLink'])
+        pair=read('growthFixture?kind=relayPair')
+        assert pair['setPlay']['relayPair'] and pair['setPlay']['cascadeReady']
+        paired=read('swipe?id=4')
+        receipt=next(x for x in paired['effectSources'] if x['id']=='relay')
+        assert paired['forecastHit'] and receipt['extraDrops']==2
+        print('relayPair',receipt)
         read('growthFixture?kind=plan')
         first=read('swipe?id=2')
         second=read('swipe?id=3',100)

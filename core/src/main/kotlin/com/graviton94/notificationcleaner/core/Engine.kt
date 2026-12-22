@@ -297,6 +297,7 @@ data class SwipeOutcome(
     val forecastHit: Boolean = false,
     val planBonusPermille: Int = 0,
     val mutationLink: MutationLink? = null,
+    val relayDrops: Int = 0,
 ) {
     val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid + prestigeCarryPaid
 }
@@ -1479,6 +1480,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 pendingCombo = true
         }
         var drops = emptyList<String>()
+        var relayPair = false
+        var relayDrops = 0
         fun refillChain(): Boolean {
             var replacingSpam = false
             var spawnedSpam = false
@@ -1489,8 +1492,14 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 val currentSpamChance = baseSpamChance * rules.spamEverySwipes / spamInterval(s)
                 val spamChance = currentSpamChance * BoardTools.spamChainPermille(rules, s.backup.lv(BackupItem.SpamFilter)) / 1_000
                 val row = when {
-                    drops.isNotEmpty() -> Row(nextId++, RowKind.App, drops.first(), count = if (drops.size >= 2) rules.previewCount else 1, threshold = rules.threshold)
-                        .also { drops = drops.drop(1) }
+                    drops.isNotEmpty() -> Row(nextId++, RowKind.App, drops.first(), count = if (drops.size >= 2 && !(relayPair && drops.size == 3)) rules.previewCount else 1, threshold = rules.threshold)
+                        .also {
+                            if (relayPair && drops.size <= 2) {
+                                relayDrops++
+                                sources?.add("relay")
+                            }
+                            drops = drops.drop(1)
+                        }
                     (!shield || autoClear && steps + 1 < rules.fallWorkLimit) && !replacingSpam && now >= s.dndUntil && spamChance > 0 && rows.count { it.kind == RowKind.Spam } < spamCap(s) &&
                         rng.next(1_000) < spamChance ->
                         Row(nextId++, RowKind.Spam, copyAt = s.swipes + 1 + rules.spamCopyAfterSwipes)
@@ -1601,7 +1610,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 val hit = burstApp == app
                 forecastHit = hit
                 drops = List(if (hit) 2 else 1) { app }
-                if (hit && app == "memo" && (s.appLevels[app] ?: 0) >= 10)
+                val memoPair = app == "memo" && (s.appLevels[app] ?: 0) >= 10
+                relayPair = hit && !memoPair && rules.relayPair && rules.skillPlay && state.cascadeReady &&
+                    play.forecastSteps > 0 && play.followPermille > 0 && !swapping && state.pattern.isEmpty()
+                if (hit && (memoPair || relayPair))
                     drops = drops + listOf(app, app)
             }
             val tier = Catalog.app(burstApp).tier
@@ -1948,7 +1960,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         earned = earned.max(support)
         val capped = (earned - room).max(ZERO)
         if (capped.signum() > 0) { earned = room; beats += Beat.Capped(capped) }
-        val copyEligible = if (!isolateMega || trackedMega.signum() == 0) earned else (directEarned - trackedMega).max(support).min(room)
+        // Audit OTP and Lotto separately from the record and the actual wallet deposit.
+        val copyBase = (if (isolateMega) directEarned - trackedMega else directEarned).max(ZERO).min(room)
+        val recordEligible = copyBase.max(support.min(room))
 
         // Settle last: never multiply, replay, or feed cleanup credit into passive income.
         val ordinaryPaid = earned
@@ -1997,8 +2011,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             },
             wallet = s.wallet + earned,
             runEarned = runEarned,
-            lastEarned = copyEligible,
-            bestSwipe = s.bestSwipe.max(copyEligible),
+            lastEarned = if (rules.directCardCopy && !state.challengeBoard) copyBase else recordEligible,
+            bestSwipe = s.bestSwipe.max(recordEligible),
             bestChain = maxOf(s.bestChain, chain),
             level = level,
             swipes = s.swipes + 1,
@@ -2194,7 +2208,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) ordinaryPaid - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
-            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund) 1 else 0, relaySteps, followAdded, judge, rhythmMove?.note==true, rhythmMove?.prize ?: 0, forecastHit && state.pattern.isEmpty(), planBonus, linkMove)
+            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund) 1 else 0, relaySteps, followAdded, judge, rhythmMove?.note==true, rhythmMove?.prize ?: 0, forecastHit && state.pattern.isEmpty(), planBonus, linkMove, relayDrops)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */

@@ -46,8 +46,12 @@ object BuildIdentityStudy {
         }
     }
 
-    private fun play(initial:GameState,t:Long,id:String,mode:String):String {
+    private fun play(initial:GameState,t:Long,id:String,mode:String,audit:Boolean=false):String {
         val engine=when(mode) {
+            "clean" -> Engine(rules.copy(directCardCopy=true))
+            "hold" -> Engine(rules.copy(directCardCopy=true))
+            "pilot" -> Engine(rules.copy(relayPair=true))
+            "drop" -> Engine(rules.copy(directCardCopy=true,relayPair=true))
             "mute" -> Engine(rules.copy(mutePlayForAudit=id))
             "link","prefer" -> Engine(rules.copy(mutationLinks=true))
             else -> e
@@ -55,6 +59,8 @@ object BuildIdentityStudy {
         var s=initial
         var now=t
         var visible=0; var linked=0; var empty=0; var linkBurst=0; var conflicts=0
+        var held=0; var rescued=0; var otp=0; var lotto=0; var afterSupport=0
+        var heldLast=false; var drops=0; var supported=false; var wallet=BigInteger.ZERO; var credit=BigInteger.ZERO
         var peak=BigInteger.ZERO
         var direct=BigInteger.ZERO
         var moves=0; var changes=0; var triples=0; var hits=0; var follow=0; var aimed=0
@@ -89,6 +95,22 @@ object BuildIdentityStudy {
                 linked++
                 if(b.firstOrNull()?.row?.id==o.mutationLink!!.upper) linkBurst++
             }
+            if (audit) {
+                val card=active.rows.single { it.id==pick }.event
+                if (card==EventCard.Otp || card==EventCard.Lotto) {
+                    if (card==EventCard.Otp) otp++ else lotto++
+                    if (supported) afterSupport++
+                }
+                supported=o.catchUpPaid.signum()>0
+                if (supported && mode!="live" && mode!="pilot") check(o.state.lastEarned<=o.earned-o.catchUpPaid)
+                check(o.state.wallet-active.wallet==o.walletPaid)
+                wallet+=o.walletPaid
+                credit+=o.catchUpPaid
+                drops+=o.relayDrops
+                if (heldLast && o.followAddedBeforeScale.signum()>0) rescued++
+                heldLast=mode=="hold" && active.cascadeReady && !heldLast && o.forecastHit && b.size in 1..2
+                if (heldLast) held++
+            }
             peak=peak.max(o.earned-o.catchUpPaid)
             moves++
             if (b.size>=3) triples++
@@ -106,16 +128,21 @@ object BuildIdentityStudy {
             direct+=o.earned-o.catchUpPaid
             val lock=if (b.isEmpty()) 500L else minOf(6000L,1500L+500L*b.size)
             s=if(o.fever) o.state.protectPlayback(lock) else o.state
+            if (heldLast) s=s.copy(cascadeReady=true)
             now+=lock
         }
-        return listOf(mode,moves,changes,triples,hits,follow,offered,aimed,fever,starts,cells,steps,gauge,capped,visible,linked,empty,linkBurst,conflicts,peak,direct).joinToString(",")
+        return listOf(mode,moves,changes,triples,hits,follow,offered,aimed,fever,starts,cells,steps,gauge,capped,visible,linked,empty,linkBurst,conflicts,peak,direct).joinToString(",") +
+            if (audit) ",$held,$rescued,$otp,$lotto,$afterSupport,$wallet,$credit,${s.level},$drops" else ""
     }
 
     @JvmStatic fun main(args:Array<String>) {
-        println("profile,day,id,tier,mode,moves,changes,triples,hits,follow,offered,aimed,fever,starts,cells,steps,gauge,capped,visible,linked,empty,linkBurst,conflicts,peak,direct")
+        val audit=args.drop(1)==listOf("--settlement")
+        require(args.size==1 || audit)
+        println("profile,day,id,tier,mode,moves,changes,triples,hits,follow,offered,aimed,fever,starts,cells,steps,gauge,capped,visible,linked,empty,linkBurst,conflicts,peak,direct" +
+            if (audit) ",held,rescued,otp,lotto,afterSupport,wallet,credit,level,drops" else "")
         // Fixed high-rank sandboxes cover both mutation families, not acquisition feasibility.
         val t=100*DAY_MS
-        for ((kind,app) in listOf("linkMedia" to "game_blocks","linkDaily" to "game_monster")) {
+        if (!audit) for ((kind,app) in listOf("linkMedia" to "game_blocks","linkDaily" to "game_monster")) {
             val template=checkNotNull(growthFixture(Engine(rules.copy(mutationLinks=true)),kind,t))
             for(seed in 1..20) {
                 val s=template.copy(rng=e.newGame(t,seed.toLong()).rng)
@@ -130,7 +157,7 @@ object BuildIdentityStudy {
                 }
             }
         }
-        File(args.single()).listFiles()!!.filter { it.extension=="json" && it.nameWithoutExtension.split("-")[2].toInt()%7==0 }
+        File(args.first()).listFiles()!!.filter { it.extension=="json" && it.nameWithoutExtension.split("-")[2].toInt()%7==0 }
             .parallelStream().sorted().map { f ->
                 val (profile,_,day,time)=f.nameWithoutExtension.split("-")
                 val s=SaveCodec.decode(f.readText())
@@ -138,9 +165,18 @@ object BuildIdentityStudy {
                 val results=mutableListOf<String>()
                 fun compare(start:GameState,id:String,tier:Int,members:List<String>) {
                     fun run(mode:String,state:GameState=start) {
-                        results.add("$profile,$day,$id,$tier,"+play(state,t,id,mode))
+                        results.add("$profile,$day,$id,$tier,"+play(state,t,id,mode,audit))
                     }
                     run("live")
+                    if (audit) {
+                        run("clean")
+                        if (id=="cascade") {
+                            run("hold")
+                            run("drop")
+                            run("pilot")
+                        }
+                        return
+                    }
                     if(id in MutationTrials.choices) {
                         run("link")
                         run("prefer")

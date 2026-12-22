@@ -28,7 +28,7 @@ fun serve(
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile
     require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
-    val live = Engine(if (skillPlay) RuleSet.growthV1().copy(skillPlay=true,mutationLinks=mutationLinks) else if (growthV1) RuleSet.growthV1() else RuleSet.play().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
+    val live = Engine(if (skillPlay) RuleSet.growthV1().copy(skillPlay=true,mutationLinks=mutationLinks,relayPair=true) else if (growthV1) RuleSet.growthV1() else RuleSet.play().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
         deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs, notificationSwapPilot = notificationSwap,
         spamFilterStepsPilot = spamFilterSteps, spamShieldPilot = spamShield, appEffectRefresh = appEffectRefresh))
     fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
@@ -241,6 +241,13 @@ internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? 
         "plan" -> engine.newGame(now,5).copy(swipes=8,rows=
             listOf("alarm","memo","weather","alarm","weather","memo","weather","alarm","memo")
                 .mapIndexed { i,id -> Row(i+1L,RowKind.App,id,count=1,threshold=engine.rules.threshold) })
+        "relayPair" -> {
+            if (!engine.rules.relayPair) return null
+            val s = checkNotNull(growthFixture(engine,"cascadePlay",now))
+            val deck = (s.active + StarEvolution.relay.members).distinct()
+            s.copy(active=deck,appLevels=deck.associateWith {80},cascadeReady=true,feverGaugeBp=0)
+                .withAccount { it.copy(premium=deck.associateWith {5}) }
+        }
         "guardPlay", "relayPlay", "cascadePlay", "ignitionPlay" -> {
             val set = when(kind) {
                 "guardPlay" -> StarEvolution.phoneGuard

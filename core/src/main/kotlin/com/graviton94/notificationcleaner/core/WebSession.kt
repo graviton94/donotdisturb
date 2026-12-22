@@ -2188,6 +2188,8 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                     put("forecastSteps",play.forecastSteps)
                     put("followPermille",play.followPermille)
                     put("cascadeReady",s.cascadeReady && play.followPermille>0)
+                    if (engine.rules.relayPair && engine.rules.skillPlay && play.forecastSteps>0 && play.followPermille>0)
+                        put("relayPair",true)
                 }
                 if (engine.rules.mutationLinks && home==null && !s.challengeBoard)
                     put("mutationLinks",JsonArray(engine.mutationLinks(s,now).map { it.json() }))
@@ -2499,6 +2501,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                 val set = StarEvolution.setsFor(engine.rules).find { it.id == id }
                 o.setGaugeAdded[id]?.let { put("addedGaugeBp", it) }
                 if (id == "firewall" && o.guardRefund>0) put("refundedCells",o.guardRefund)
+                if (id == "relay" && o.relayDrops>0) put("extraDrops",o.relayDrops)
                 if (id == "relay" && o.relaySteps>0) put("extraGoalSteps",o.relaySteps)
                 if (id == "cascade" && o.followAddedBeforeScale.signum()>0)
                     amount("followBeforeScaleP",o.followAddedBeforeScale)

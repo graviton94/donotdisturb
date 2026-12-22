@@ -1,4 +1,10 @@
 # 화면 세션 → 주도 세션 발주 보관함 (미전달)
+
+## 12/22 두 세트 추가 보충 · 변이 화면 검수 후 선택 확인
+
+- [연동 실험 §1~2](../balance/api-changes.md). 기존 변이 검수부터 마치면 된다. 두 개발 서버 옵션 모두 `growthFixture?kind=relayPair` → 4번 밀기로 확인한다. `{"setPlay":{"relayPair":true,"cascadeReady":true}}`일 때만 미래시 첫 칸에서 준비 상태를 설명할 수 있다. 자동 정답 표시나 별도 팝은 추가하지 않는다.
+- `{"effectSources":[{"id":"relay","extraDrops":2}]}`면 연쇄 편집으로 추가 보충된 두 줄이 기존 spawn에 포함된다. 실제 생성 수만 읽는다. 효과 설명 후보 `set_relay_pair` “연속 폭발 준비 중 예측 적중 시 한 쌍 더” / “Match the forecast while ready for an extra pair”. 메모 자체 추가 보충과 중첩 없음. 기존 효과 내역만 사용한다. 신규 발주·상품·운영판 문구 변경 요청 없음.
+
 ## 12/21 변이 연결 · 개발판 검수 요청
 
 - 기본판 변경 없음. 개발 서버에서만 `--mutation-links`로 켜고 [변이 연결 §1~2](../balance/api-changes.md)를 본다. `growthFixture?kind=linkMedia`와 `linkDaily`에서 각각 3번을 밀어 4→2 합체와 2번 폭발을 확인한다.
