@@ -36,13 +36,13 @@ async function fixture(browser, scheme, perf = false, reducedMotion = 'no-prefer
 async function verifyLateClick(browser, legacyWebView = false) {
   const { page, errors } = await fixture(browser, 'light', false, 'no-preference', true);
   try {
-    const goal = page.locator('#stage-goal.ready');
+    const goal = page.locator('[data-dock=shop]');
     await goal.waitFor();
     const { x, y, width, height } = await goal.boundingBox();
     const point = { x: x + width / 2, y: y + height / 2 };
     await page.evaluate(legacyWebView => {
       window.goalClicks = [];
-      document.getElementById('stage-goal').addEventListener('click', e => window.goalClicks.push(e.isTrusted));
+      document.querySelector('[data-dock=shop]').addEventListener('click', e => window.goalClicks.push(e.isTrusted));
       if (legacyWebView) {
         // Match the old Android pointerdown while keeping the real browser touch and development API.
         window.addEventListener('pointerdown', e => {
@@ -90,8 +90,9 @@ async function exercise(browser, scheme) {
   if (!before) {
     // board explanations are Miru's corner lines now: held while a sheet is up, said once the board is back
     await open('up');
+    const line = () => page.evaluate(() => { const m = window.__miru(); return m.state === 'on' ? m.pages.join() : ''; }), own = await line();   // the sheet's own first-visit line may stand there
     await page.evaluate(() => window.__dbg.refresh()); await page.waitForTimeout(1200);
-    assert.notEqual(await page.evaluate(() => window.__miru().state), 'on', 'Miru must not talk over the upgrade sheet');
+    assert.ok([own, ''].includes(await line()), 'a board line must not come up over the upgrade sheet');
     await take(page, scheme, '09-notice-upgrade');
     await page.locator('#scrim').dispatchEvent('click');
     await page.waitForFunction(() => window.__miru().state === 'on' && window.__miru().text.length > 0, null, { timeout: 8000 });
@@ -151,7 +152,8 @@ async function exercise(browser, scheme) {
 
   await open('cos');
   await take(page, scheme, '08-exchange-header');
-  await take(page, scheme, '06-exchange-scenes', '.cos-g');
+  await take(page, scheme, '06-exchange-scenes', '.px-shelf');
+  await page.locator('[data-sel=firework_burst]').click();   // the shop window shows the picked item
   const snapshot = gameProgress(await api('snapshot'));
   await page.locator('[data-try=firework_burst]').click();
   await page.locator('#tryon.on').waitFor();
@@ -182,6 +184,7 @@ async function exercise(browser, scheme) {
   await page.locator('#cg-no').click();
 
   if (!before) {
+    await page.locator('[data-sel=type_keys]').click();
     await page.locator('[data-try=type_keys]').click();
     await page.waitForFunction(() => document.getElementById('cos-live-preview').dataset.audioBursts === '1');
     await page.locator('#tryon-close').click();
@@ -194,8 +197,8 @@ async function exercise(browser, scheme) {
 async function measure(browser, scheme) {
   const { page, open, errors } = await fixture(browser, scheme, true);
   await open('cos');
-  await page.locator('.cos-g').evaluate(e => e.scrollIntoView({ block: 'center' }));
-  await page.waitForFunction(() => window.__dbg.previewStats().filter(v => v.visible && v.frames > 50).length === 4);
+  await page.locator('[data-sel=firework_burst]').click();
+  await page.waitForFunction(() => window.__dbg.previewStats().filter(v => v.visible && v.frames > 50).length === 1);
   const sample = await page.evaluate(() => new Promise(resolve => {
     const start = performance.now(), atStart = window.__dbg.previewStats();
     const intervals = [], burst = new Map(atStart.map(x => [x.id, x.chain]));
@@ -215,7 +218,7 @@ async function measure(browser, scheme) {
     }
     requestAnimationFrame(frame);
   }));
-  assert.ok(sample.previews.length === 4 && sample.previews.every(v => v.chain >= 2));
+  assert.ok(sample.previews.length === 1 && sample.previews.every(v => v.chain >= 2));
   assert.ok(sample.previews.find(v => v.id === 'firework_burst').chain === 3);
   assert.deepEqual(errors, []);
   await page.close();
@@ -226,15 +229,15 @@ async function verifyDefaultBudget(browser) {
   for (const mode of ['no-preference', 'reduce']) {
     const { page, open } = await fixture(browser, 'light', false, mode);
     await open('cos');
-    await page.locator('.cos-g').evaluate(e => e.scrollIntoView({ block: 'center' }));
-    await page.waitForFunction(() => window.__dbg.previewStats().filter(v => v.visible && v.frames > 0).length === 4);
+    await page.locator('[data-sel=firework_burst]').click();
+    await page.waitForFunction(() => window.__dbg.previewStats().filter(v => v.visible && v.frames > 0).length === 1);
     if (mode !== 'reduce') {
-      await page.waitForFunction(() => window.__dbg.previewStats().filter(v => v.frames > 10).length === 2);
+      await page.waitForFunction(() => window.__dbg.previewStats().filter(v => v.frames > 10).length === 1);
     }
     const a = await page.evaluate(() => window.__dbg.previewStats().map(v => v.frames));
     await page.waitForTimeout(500);
     const b = await page.evaluate(() => window.__dbg.previewStats().map(v => v.frames));
-    assert.equal(b.filter((v, i) => v > a[i]).length, mode === 'reduce' ? 0 : 2);
+    assert.equal(b.filter((v, i) => v > a[i]).length, mode === 'reduce' ? 0 : 1);
     if (mode === 'reduce') {
       await page.locator('[data-try=firework_burst]').click();
       assert.equal(await page.locator('#cos-live-preview').getAttribute('data-chain'), '0');

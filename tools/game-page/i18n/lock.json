@@ -1622,7 +1622,7 @@
 ],
 "ui:cb19_classic": [
 "c66ef79b32",
-"a8f0e352f9"
+"5a038a83d5"
 ],
 "ui:cb19_common": [
 "2015f31849",
@@ -2010,7 +2010,7 @@
 ],
 "ui:contest_plan": [
 "5da264405c",
-"8558bd6d7b"
+"88705a23bc"
 ],
 "ui:contest_plan_rule": [
 "ff0fb14f23",
@@ -2743,14 +2743,6 @@
 "ui:fh_chal_b": [
 "ee85b26eb1",
 "cd374d21af"
-],
-"ui:fh_cos_a": [
-"74b4d081c2",
-"2861ec8890"
-],
-"ui:fh_cos_b": [
-"b38a8a3765",
-"7d79118b1c"
 ],
 "ui:fh_ct_a": [
 "807b359902",
@@ -4306,7 +4298,7 @@
 ],
 "ui:look_collection": [
 "81254e93e9",
-"8d2e5d2fc3"
+"cdb389af33"
 ],
 "ui:look_group_backgrounds": [
 "7ffc0aa9ee",
@@ -5318,7 +5310,7 @@
 ],
 "ui:ms_two_move": [
 "5da264405c",
-"8558bd6d7b"
+"88705a23bc"
 ],
 "ui:ms_two_move_how": [
 "5391d25f57",
@@ -6143,6 +6135,10 @@
 "ui:px_from_week": [
 "25f339c083",
 "f3fde76ac4"
+],
+"ui:px_get": [
+"8cc55d87fa",
+"47d3f8acde"
 ],
 "ui:px_keep": [
 "ae99e8d988",

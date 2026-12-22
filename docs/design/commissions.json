@@ -2,6 +2,101 @@
   "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
   "pending": [
     {
+      "id": "z1-sd",
+      "title": "Z1 SD 다시 그리기 · 먼저 9장",
+      "priority": 1,
+      "board": "미루 발주 보드",
+      "dest": "tools/game-page/ui/mascot/",
+      "refs": [
+        "docs/design/mascot/canon/miru-character-sheet.png",
+        "docs/design/mascot/canon/miru-sd-ref-v2.png"
+      ],
+      "doc": "docs/design/commission-z-sd-refresh.md",
+      "ordered": "2026-12-22",
+      "status": "open",
+      "items": [
+        {
+          "id": "s01"
+        },
+        {
+          "id": "b09"
+        },
+        {
+          "id": "b02"
+        },
+        {
+          "id": "d01"
+        },
+        {
+          "id": "d02"
+        },
+        {
+          "id": "a02"
+        },
+        {
+          "id": "a04"
+        },
+        {
+          "id": "g09"
+        },
+        {
+          "id": "d04"
+        }
+      ]
+    },
+    {
+      "id": "z2-sd",
+      "title": "Z2 SD 다시 그리기 · 나머지 12장",
+      "priority": 2,
+      "board": "미루 발주 보드",
+      "dest": "tools/game-page/ui/mascot/",
+      "refs": [
+        "docs/design/mascot/canon/miru-character-sheet.png",
+        "docs/design/mascot/canon/miru-sd-ref-v2.png"
+      ],
+      "doc": "docs/design/commission-z-sd-refresh.md",
+      "ordered": "2026-12-22",
+      "status": "open",
+      "items": [
+        {
+          "id": "a03"
+        },
+        {
+          "id": "a07"
+        },
+        {
+          "id": "a08"
+        },
+        {
+          "id": "a09"
+        },
+        {
+          "id": "b01"
+        },
+        {
+          "id": "b03"
+        },
+        {
+          "id": "b06"
+        },
+        {
+          "id": "c10"
+        },
+        {
+          "id": "g04"
+        },
+        {
+          "id": "g06"
+        },
+        {
+          "id": "g07"
+        },
+        {
+          "id": "p01"
+        }
+      ]
+    },
+    {
       "id": "y1-league",
       "title": "Y1 리그 문장 8종",
       "priority": 1,
@@ -46,7 +141,8 @@
       "board": "미루 발주 보드",
       "dest": "tools/game-page/ui/mascot/",
       "refs": [
-        "docs/design/mascot/canon/miru-character-sheet.png"
+        "docs/design/mascot/canon/miru-character-sheet.png",
+        "docs/design/mascot/canon/miru-sd-ref-v2.png"
       ],
       "doc": "docs/design/commission-y-league.md",
       "ordered": "2026-12-22",
