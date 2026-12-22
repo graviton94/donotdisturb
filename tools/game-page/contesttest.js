@@ -37,7 +37,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   const split = await p.evaluate(() => [...document.querySelectorAll('.cr-split b')].map(e => Number(e.textContent.replace(/\D/g, '')))); ok(split[0] === own[0] && split[0] + split[1] === shown, 'result does not add up: ' + split);
   ok(await p.evaluate(() => window.__passed > 0), 'no rival was passed in the run'); ok(await p.evaluate(() => !document.querySelector('#acquisition.on,.ct-pass')), 'something lies over the contest result'); ok(await p.evaluate(() => !document.querySelector('#toasts .toast')), 'an error toast at the end of the run');
   const m1 = await main(); ok(!m1.contest && m1.ids === m0.ids && String(m1.wallet) === String(m0.wallet), 'main game changed by the run');
-  await p.evaluate(() => document.getElementById('chres-ok').click()); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });
+  await p.evaluate(() => document.getElementById('chres-up').click()); await p.waitForSelector('#sheet.open [data-act=upgradeN]', { timeout: 5000 }); await p.evaluate(() => window.__sheet('chal')); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });
   ok(await p.evaluate(() => /2번/.test(document.querySelector('.ct-left').textContent)), 'runs left did not drop');
 
   await start(); await swipe(); await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('chud-x').click());

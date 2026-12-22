@@ -1568,6 +1568,7 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 .lg-b{flex:none;display:block;filter:drop-shadow(0 2px 0 #0002)}.gr-pw p{height:7px;margin:0 0 5px;border-radius:4px;background:#0000001a;overflow:hidden}.gr-pw p i{display:block;height:100%;border-radius:4px;background:var(--lc)}.gr-pw>div{flex:1}.gr-pw b{font-size:19px}.gr-pw .mbtn{padding:0 13px}
 #rank-h{overflow:hidden;text-overflow:ellipsis}.lg-up{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:13px;background:#E7F9E2;color:#1D4A1B;font:800 13px/1.3 var(--font);word-break:keep-all}
 #sheet .rank .rk.last{display:flex;gap:10px;padding:10px 12px}#sheet .rank .rk.last>b{flex:none;width:auto;height:auto;margin:0;background:none;box-shadow:none;border-radius:0;color:inherit;font:900 19px/1 var(--font);white-space:nowrap}#sheet .rank .rk.last>span{flex:1;min-width:0;line-height:1.2}#sheet .rank .rk.last>span small{display:block;margin-top:3px;font:600 11.5px/1.2 var(--font);opacity:.75}#sheet .rank .rk.last #rank-claim{flex:none;margin:0;width:auto;white-space:nowrap}.gr-pw small{white-space:nowrap}.aq-icon:has(.lg-b) .aq-tile{display:none}.rk .ttl{font-style:normal;border-radius:99px;margin-left:6px}.aq-icon>.lg-b{position:relative;z-index:1}
+.cr-go{display:flex;gap:9px;margin-top:14px}.cr-go .mbtn{flex:1;min-width:0;margin:0;padding:0 8px}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -6055,7 +6056,7 @@ function keepLose(kind) {
   const A = n => `<img class="kl-img" src="img/ui/asset/asset-${n}.webp" alt="">`, paid = A('paid');
   const lose = kind === 'reset' ? [T(cur('p'), 'P'), T(A('level'), $t('level')), T(A('apps'), $t('apps')), T(A('upgrade'), $t('upgrade')), T(A('deck'), $t('deck'))]
     : [T(cur('p'), 'P'), T(A('level'), $t('level')), T(A('apps'), $t('apps')), T(A('upgrade'), $t('upgrade')), T(cur('backup'), $t('kl_backup'))];
-  const keep = (kind === 'reset' ? [T(cur('backup'), $t('kl_backup'))] : []).concat([T(cur('gb'), 'GB'), T(cur('data'), $t('kl_data')), T(A('title'), $t('kl_title')), T(paid, $t('kl_paid'))]);
+  const keep = (kind === 'reset' ? [T(cur('backup'), $t('kl_backup'))] : []).concat([T(cur('gb'), 'GB'), T(cur('data'), $t('kl_data')), T(A('title'), $t('kl_title')), T(paid, $t('kl_paid')), T(leagueBadge(P?.meta?.contest?.league || 0, 27), $t('kl_rank'))]);
   const tile = (x, ok) => `<div class="kl-t ${ok ? 'ok' : 'no'}"><span class="kl-ic">${x.icon}</span><i>${ok ? IC.check : '×'}</i><span class="kl-l">${x.label}</span></div>`;
   return `<div class="kl"><div class="kl-col no"><h4>${$t('kl_gone')}</h4><div class="kl-g">${lose.map(x => tile(x, false)).join('')}</div></div><div class="kl-col ok"><h4>${$t('kl_kept')}</h4><div class="kl-g">${keep.map(x => tile(x, true)).join('')}</div></div></div>`;
 }
@@ -8236,6 +8237,7 @@ function leaguePop() {
   showAcquisition(leagueBadge(n, 96), $t('lg_name', leagueName(n)), $t('lg_up_sub'), true, { fx: 'record', miru: 'k03', head: $t('lg_up_head'), action: $t('lg_go'), onAction: () => openSheet('contest') });
 }
 const wireGrow = b => { const g = b.querySelector('[data-grow]'); if (g) g.onclick = () => openSheet('up'); };
+const wireResultUp = () => { const u = $('chres-up'); if (u) u.onclick = async () => { u.disabled = true; await loadPanel().catch(() => {}); $('chres').classList.remove('on'); armScrim(); openSheet('up'); }; };   // the gap to the next rival closes by growing
 const runSplit = o => `<div class="cr-split"><span>${$t('rank_power')}<b>${Number(o.power).toLocaleString()}</b></span><i>+</i><span>${$t('run_gain')}<b>${Math.max(0, (o.points ?? o.weeklyPoints) - o.power).toLocaleString()}</b></span></div>`;
 function runFrom(n) {   // a run opens on the points the player's growth is worth
   const el = $('chud-s'), t0 = performance.now(), roll = t => { if (!chal || chal.points !== n) { if (chal) delete chal.rolling; return; } const f = clamp((t - t0) / 700, 0, 1); chal.rolling = f < 1; el.textContent = $t('g19_points', Math.round(n * (1 - Math.pow(1 - f, 3))).toLocaleString()); if (f < 1) requestAnimationFrame(roll); else if (!reduce) el.animate([{ transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 260 }); };
@@ -8399,8 +8401,8 @@ async function endContest() {
   track('contest_end', { points: o.points, theme: o.theme, ranked: mode.ranked });
   const el = $('chres');
   el.innerHTML = `<div class="card cr-fancy"><div class="pt pt-ch"><div class="pt-r"></div><img class="pt-m" src="img/ui/mascot/${CONTEST_MIRU[o.theme]}.webp" alt=""><span class="pt-l">${$t('contest_over')}</span><div class="cr-score"><div class="amt"><span class="v t-gold" id="cr-v">0</span></div></div></div>${runSplit(o)}
-    <div id="cr-rank">${mode.ranked ? `<div class="note">${$t('contest_checking')}</div>` : `<div class="note">${$t('contest_unranked')}</div>`}</div><button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
-  el.classList.add('on'); sfx.stamp(); buzz([30, 40, 60]); updateNoticeCover(); $('chres-ok').onclick = back;
+    <div id="cr-rank">${mode.ranked ? `<div class="note">${$t('contest_checking')}</div>` : `<div class="note">${$t('contest_unranked')}</div>`}</div><div class="cr-go"><button class="mbtn green big" id="chres-up">${$t('rank_grow')}</button><button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div></div>`;
+  el.classList.add('on'); sfx.stamp(); buzz([30, 40, 60]); updateNoticeCover(); $('chres-ok').onclick = back; wireResultUp();
   const v = $('cr-v'), t0 = performance.now() + 250, step = t => { const f = clamp((t - t0) / 900, 0, 1); v.textContent = $t('g19_points', Math.round(o.points * (1 - Math.pow(1 - f, 3))).toLocaleString()); if (f < 1) requestAnimationFrame(step); else { sfx.payoff?.(4); if (!reduce) v.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 }); } };
   if (reduce) v.textContent = $t('g19_points', o.points.toLocaleString()); else requestAnimationFrame(step);
   if (!mode.ranked) return;
@@ -8565,12 +8567,12 @@ async function endChallenge() {
     <div class="cr-score"><div class="amt"><span class="v t-gold" id="cr-v">${mode.ranked ? resultScore : '0 P'}</span></div>${o.newBest ? `<div class="nb cr-stamp">${$t('new_best_2')}</div>` : ''}</div></div>
     ${mode.ranked ? runSplit(o) : ''}
     <div class="cr-cells got">${mode.ranked ? cell($t(o.rule.rawUnit === 'P' ? 'cr_cleared' : 'cr_raw'), o.rawScoreShort + (o.rule.rawUnit === 'P' ? ' P' : '')) : ''}${cell($t('g19_day_best'), mode.ranked ? $t('g19_points', o.bestPoints.toLocaleString()) : o.bestShort + ' P')}${cell($t('cr_pieces'), `${PIECE}+${o.piecesGot}`, $t('pieces_owned', o.pieces))}</div>
-    ${miruHint}<button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
+    ${miruHint}<div class="cr-go">${mode.ranked ? `<button class="mbtn green big" id="chres-up">${$t('rank_grow')}</button>` : ''}<button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div></div>`;
   el.classList.add('on'); fitLines(el); sfx.badge(); phone('ui.bonus', .5);
   chalResultShow(el, mode.ranked ? null : o, !!o.newBest);
   updateNoticeCover();
   // back to the challenge sheet: today's best, the ranking and the keys left are where the result belongs
-  $('chres-ok').onclick = async () => { el.classList.remove('on'); armScrim(); await loadPanel().catch(() => {}); openSheet('chal'); };
+  $('chres-ok').onclick = async () => { el.classList.remove('on'); armScrim(); await loadPanel().catch(() => {}); openSheet('chal'); }; wireResultUp();
 }
 
 // In-place onboarding and quiet HUD explanations.
