@@ -2,6 +2,68 @@
   "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
   "pending": [
     {
+      "id": "y1-league",
+      "title": "Y1 리그 문장 8종",
+      "priority": 1,
+      "board": "미루 발주 보드",
+      "dest": "tools/game-page/ui/league/",
+      "grid": "4x2",
+      "cell": 512,
+      "doc": "docs/design/commission-y-league.md",
+      "ordered": "2026-12-22",
+      "status": "open",
+      "items": [
+        {
+          "id": "league_0"
+        },
+        {
+          "id": "league_1"
+        },
+        {
+          "id": "league_2"
+        },
+        {
+          "id": "league_3"
+        },
+        {
+          "id": "league_4"
+        },
+        {
+          "id": "league_5"
+        },
+        {
+          "id": "league_6"
+        },
+        {
+          "id": "league_7"
+        }
+      ]
+    },
+    {
+      "id": "y2-league-sd",
+      "title": "Y2 경쟁 SD 3장",
+      "priority": 2,
+      "board": "미루 발주 보드",
+      "dest": "tools/game-page/ui/mascot/",
+      "refs": [
+        "docs/design/mascot/canon/miru-character-sheet.png"
+      ],
+      "doc": "docs/design/commission-y-league.md",
+      "ordered": "2026-12-22",
+      "status": "open",
+      "items": [
+        {
+          "id": "r01"
+        },
+        {
+          "id": "r02"
+        },
+        {
+          "id": "r03"
+        }
+      ]
+    },
+    {
       "id": "title-l6",
       "title": "타이틀 L6. 눈 깜빡임 2장 받음 (b1=l1, b2=f2)",
       "priority": 2,

@@ -5256,6 +5256,34 @@
 "8b5a713033",
 "5d8474e916"
 ],
+"ui:miru_rv_again": [
+"8c61a50601",
+"cc74804a5a"
+],
+"ui:miru_rv_best": [
+"f667d27b15",
+"881c0b0612"
+],
+"ui:miru_rv_close": [
+"b93351538c",
+"aaed05a1e1"
+],
+"ui:miru_rv_first": [
+"0db38839f8",
+"19fcf295b0"
+],
+"ui:miru_rv_league": [
+"04d4c15735",
+"256fe49130"
+],
+"ui:miru_rv_passed": [
+"4c91721b54",
+"e772171007"
+],
+"ui:miru_rv_up": [
+"f2270976bf",
+"9dc3cefd2b"
+],
 "ui:miru_say_dnd_on": [
 "160d6914a3",
 "d8d080a9be"
@@ -6831,6 +6859,10 @@
 "ui:rg_unlock": [
 "8ed8384231",
 "d5d37829c5"
+],
+"ui:rival_back": [
+"94e03b0227",
+"4fe029a56e"
 ],
 "ui:road_gap": [
 "7008cc8224",

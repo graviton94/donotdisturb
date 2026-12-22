@@ -1742,6 +1742,7 @@
  "fh_deck_b": "Show on the board",
  "fh_ev_a": "Equip event cards",
  "fh_ev_b": "Special alerts appear",
+ "rival_back": "Take it back",
  "set_active": "Active",
  "set_title": "Star sets",
  "event_cards": "Event cards",
@@ -2191,5 +2192,12 @@
  "lg_last": "Last week · {0}",
  "lg_of": "{0} players",
  "contest_kept": "Fight with your strongest deck",
- "chal_kept": "60 seconds with your strongest deck"
+ "chal_kept": "60 seconds with your strongest deck",
+ "miru_rv_passed": "Oh no, we got passed!|Someone sped past us!|Grr, let's take it back!",
+ "miru_rv_first": "We're number one!|The very top, the very top!",
+ "miru_rv_up": "Wow, we passed them!|See that? We moved up!",
+ "miru_rv_close": "Argh, we were so close!|Just one more step!",
+ "miru_rv_best": "We beat our own record!|New record! Eek, so cool!",
+ "miru_rv_again": "We'll beat it next time!|Let's grow and come back!",
+ "miru_rv_league": "I polished our new badge!|Look how high we climbed!"
 }

@@ -1589,6 +1589,8 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 .ru>i{flex:none;display:grid;place-items:center;width:20px;color:color-mix(in srgb,var(--b) 80%,#000);font-style:normal}.ru>i svg{width:20px;height:20px;stroke-width:3.2}.ru-g{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff}.ru-g img{width:36px;height:36px}.ru-g b{display:block;font:900 20px/1 var(--font);text-shadow:0 1px 0 #0005;white-space:nowrap}.ru-g span{display:block;margin-top:4px;font:800 12px/1.1 var(--font);text-shadow:0 1px 0 #0004;white-space:nowrap}
 .ru-n{display:flex;align-items:center;gap:9px}.ru-n u{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#E6E1DC;color:#8A8078;font:900 12px/1 var(--font);text-decoration:none}.ru-n u.on{width:31px;height:31px;background:linear-gradient(180deg,#FFD45A,#FF8A1C);color:#3A1C00;font-size:16px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #FF8A1C}
 #sheet .first-sheet-help.ru{--a:#8FA8FF;--b:#3F62E0;display:flex;align-items:stretch;gap:0;margin:0 0 12px;padding:0;border-radius:18px;background:linear-gradient(100deg,#E8EDFF,#F6F8FF);color:#22307E}#sheet .first-sheet-help.ru::before{content:none}.first-sheet-help .ru-w img{object-fit:contain}
+#chres .cr-mi{display:flex;align-items:center;justify-content:center;gap:12px;height:124px;margin-bottom:-4px}#chres .cr-mi .pt-m{flex:none;margin:0}.cr-say{position:relative;margin:0;max-width:156px;padding:11px 14px;border:2px solid #2A1E14;border-radius:16px;background:#FFFDF5;color:#2A1E14;font:800 15px/1.35 var(--font);text-align:left;word-break:keep-all;text-wrap:balance;transform-origin:0 50%}.cr-say::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;margin-top:-6px;background:#FFFDF5;border:solid #2A1E14;border-width:0 0 2px 2px;transform:rotate(45deg)}
+#miru .ax button .fr{overflow:visible}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -8049,7 +8051,7 @@ function bootAcct(account) {
   __boot.stage = 'title';
   await bootTitle();
   ac(); sfx.snap();
-  started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch');
+  started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch'); setTimeout(contestPeek, 8000);
   vnHoldUntil = Math.max(vnHoldUntil, performance.now() + 2500);   // what arrived while away (reward cards) shows before any story notice
   setTimeout(bondHello, 2500);
   const guiding = onbBoot(st);
@@ -8286,7 +8288,7 @@ function leagueSee() {
 function leaguePop() {
   if (!leagueUp || chal || contestOpen || onbLocked() || sheetEl.classList.contains('open') || shadeEl.classList.contains('open') || uiModalOpen()) return;
   const n = leagueUp; leagueUp = 0; localStorage.setItem('lgSeen', n); track('league_up', { league: n });
-  showAcquisition(leagueBadge(n, 96), $t('lg_name', leagueName(n)), $t('lg_up_sub'), true, { fx: 'record', miru: 'k03', head: $t('lg_up_head'), action: $t('lg_go'), onAction: () => openSheet('contest') });
+  showAcquisition(leagueBadge(n, 96), $t('lg_name', leagueName(n)), $t('lg_up_sub'), true, { fx: 'record', miru: 'k03', head: $t('lg_up_head'), action: $t('lg_go'), onAction: () => openSheet('contest') }); miruLater('j04', $t('miru_rv_league'));
 }
 const wireGrow = b => { const g = b.querySelector('[data-grow]'); if (g) g.onclick = () => openSheet('up'); };
 const wireResultUp = () => { const u = $('chres-up'); if (u) u.onclick = async () => { u.disabled = true; await loadPanel().catch(() => {}); $('chres').classList.remove('on'); armScrim(); openSheet('up'); }; };   // the gap to the next rival closes by growing
@@ -8359,10 +8361,26 @@ function contestPasser(r = contestSeen) {
 }
 const contestLostText = (n, by) => !by ? $t('contest_lost', n) : n > 1 ? $t('contest_by_n', rankName(by.name), n - 1) : $t('contest_by', rankName(by.name));
 const contestTileSub = () => { const rank = Number(contestMine(contestSeen)?.rank) || 0, n = contestLost(); return n ? contestLostText(n, contestPasser()) : rank ? $t('contest_now', contestSeen.league != null ? leagueName(Number(contestSeen.league)) : '', rank) : CONTEST_NAME[P.meta.contest.theme]; };
+// passed while away: Miru tells it once, with the way back one tap away; said again only when the place drops further
+function rivalNews(r) {
+  const n = contestLost(r), key = contestBoard() + ':' + Number(contestMine(r)?.rank); if (!n || chal || localStorage.getItem('ctSaid') === key) return;
+  const by = contestPasser(r);
+  miruLater('n04', $t('miru_rv_passed'), null, () => { localStorage.setItem('ctSaid', key); track('rival_news', { lost: n }); }, null,
+    { html: `${by ? rkFace(by, 26) : ic('alert')}<span class="cta-label">${$t('rival_back')}</span>`, run: () => { chalTab = 'week'; openSheet('chal'); } });
+}
+// the result card's Miru reacts: another pose and one short line beside her
+const RV_ART = { first: 'b09', up: 'q02', close: 'q05', best: 'n02', again: 'b08' }, RV_LINE = { first: () => $t('miru_rv_first'), up: () => $t('miru_rv_up'), close: () => $t('miru_rv_close'), best: () => $t('miru_rv_best'), again: () => $t('miru_rv_again') };
+function resultSay(k) {
+  const im = document.querySelector('#chres .pt-m'); if (!im) return;
+  const v = RV_LINE[k]().split('|'), x0 = im.getBoundingClientRect().left, row = document.createElement('div'), say = document.createElement('p'); row.className = 'cr-mi'; say.className = 'cr-say'; say.textContent = v[Math.floor(Math.random() * v.length)];
+  im.replaceWith(row); im.src = `img/ui/mascot/${RV_ART[k]}.webp`; row.append(im, say); if (reduce) return;
+  im.animate([{ transform: `translateX(${x0 - im.getBoundingClientRect().left}px) scale(.96)` }, { transform: 'translateX(0) scale(1.08,.94)', offset: .6 }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  say.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 220, fill: 'backwards', easing: 'ease-out' });
+}
 let contestPeekAt = -1e9;
 async function contestPeek() {   // opening the menu looks at the ladder now and then, never on a timer
   if (!P?.meta?.contest || chal || performance.now() - contestPeekAt < 300000 || window.Game && !acctInfo().signedIn) return;
-  contestPeekAt = performance.now(); const r = await contestRank().catch(() => null); if (!r) return; contestSeen = r;
+  contestPeekAt = performance.now(); const r = await contestRank().catch(() => null); if (!r) return; contestSeen = r; rivalNews(r);
   const t = shadeEl.querySelector('.tile[data-k=contest]'); if (!t || chal) return;
   t.querySelector('em').textContent = contestTileSub(); t.classList.toggle('dot', contestLost() > 0); updateMenuDot();
 }
@@ -8475,6 +8493,7 @@ async function endContest() {
   const best = ptsNum(at), rank = Number(at.rank), rose = mode.rankWas > rank, next = r.next || (rank > 1 && r.top?.[rank - 2] ? { ...r.top[rank - 2], rank: rank - 1 } : null), cell = (l, x) => `<div class="cr-c"><span>${l}</span><b class="fit1">${x}</b></div>`;
   box.innerHTML = `<div class="cr-cells">${rose ? '' : cell($t('contest_my_rank'), $t('rank_n', rank))}${cell($t('contest_best'), $t('g19_points', best.toLocaleString()))}${next ? cell($t('contest_next', Number(next.rank)), $t('contest_gap', Math.max(1, ptsNum(next) - best + 1).toLocaleString())) : ''}</div>`;
   if (rose) { box.insertAdjacentHTML('afterbegin', `<div class="ct-up"><s>${$t('rank_n', mode.rankWas)}</s><i>→</i><b>${$t('rank_n', rank)}</b></div>`); sfx.stamp(); fanfare(1); }
+  resultSay(rank === 1 ? 'first' : rose ? 'up' : next && ptsNum(next) - best <= 100 ? 'close' : o.points >= best ? 'best' : 'again');
   fitLines(box); sfx.badge(); if (!reduce) box.firstChild.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
 }
 // ---- weekly ranking of the daily challenge (one global list per ISO week) ----
@@ -8655,7 +8674,7 @@ async function endChallenge() {
     <div class="cr-cells got">${mode.ranked ? cell($t(o.rule.rawUnit === 'P' ? 'cr_cleared' : 'cr_raw'), o.rawScoreShort + (o.rule.rawUnit === 'P' ? ' P' : '')) : ''}${cell($t('g19_day_best'), mode.ranked ? $t('g19_points', o.bestPoints.toLocaleString()) : o.bestShort + ' P')}${cell($t('cr_pieces'), `${PIECE}+${o.piecesGot}`, $t('pieces_owned', o.pieces))}</div>
     ${miruHint}<div class="cr-go">${mode.ranked ? `<button class="mbtn green big" id="chres-up">${$t('rank_grow')}</button>` : ''}<button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div></div>`;
   el.classList.add('on'); fitLines(el); sfx.badge(); phone('ui.bonus', .5);
-  chalResultShow(el, mode.ranked ? null : o, !!o.newBest);
+  chalResultShow(el, mode.ranked ? null : o, !!o.newBest); if (!miruHint) setTimeout(() => resultSay(o.newBest ? 'best' : 'again'), 900);
   updateNoticeCover();
   // back to the challenge sheet: today's best, the ranking and the keys left are where the result belongs
   $('chres-ok').onclick = async () => { el.classList.remove('on'); armScrim(); await loadPanel().catch(() => {}); openSheet('chal'); }; wireResultUp();
@@ -10223,14 +10242,14 @@ function miruTap() {
 let miruOfferUp = false;   // her one-tap tip card is up; a popup opening over it sends her away
 // corner lines that wait their turn (tips, missions): one at a time, ~3 s each; one that waited 15 s takes its fallback
 const miruQ = [];
-function miruLater(sticker, text, fallback, onSay, bug) { if (localStorage.getItem('miruOff')) { fallback?.(); return onSay?.(); } miruQ.push({ sticker, text, fallback, onSay, bug, t: performance.now() }); }
+function miruLater(sticker, text, fallback, onSay, bug, act) { if (localStorage.getItem('miruOff')) { fallback?.(); return onSay?.(); } miruQ.push({ sticker, text, fallback, onSay, bug, act, t: performance.now() }); }
 setInterval(() => {
   const q = miruQ[0]; if (!q) return;
   if (!laneFold && q.bug) { miruQ.shift(); return; }   // Bug Time is over: its tip has no use now
   if (laneFold && !q.bug) { q.t = performance.now(); return; }   // Bug Time is 30 s of swiping: small talk waits until it is over
   if (performance.now() - q.t > 15000) { miruQ.shift(); q.fallback?.(); q.onSay?.(); return; }
   if (miruTyping || performance.now() - miruAt < 3200) return;
-  if (miruSay(q.sticker, '', { line: q.text, gap: 3200, bug: q.bug })) { miruQ.shift(); q.onSay?.(); }
+  if (miruSay(q.sticker, '', { line: q.text, gap: 3200, bug: q.bug, act: q.act, ms: q.act ? 7000 : 0 })) { miruQ.shift(); q.onSay?.(); }
 }, 400);
 // status during play goes to Miru in the corner (the board keeps going); a toast only when she can't speak right now
 function miruOr(sticker, text, kind) { if (!miruSay(sticker, '', { line: text, gap: 0 })) toast(text, kind); }
