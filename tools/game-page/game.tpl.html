@@ -437,7 +437,7 @@ input[type=range]{accent-color:var(--m-primary)}
 .it,.pack,.slot,.cols>div,.day,.hero{background:var(--g-card)!important;border:1px solid var(--g-line)!important;box-shadow:inset 0 1px 0 var(--g-hi)}
 .it{border-radius:20px}
 /* content enters in a short stagger (Android 'fade through') */
-.sheet-b>*,#shade .grid>*{animation:rise .38s var(--ease-out) both;animation-delay:calc(var(--i,0) * 22ms)}
+.sheet-b.fresh>*,#shade .grid>*{animation:rise .38s var(--ease-out) both;animation-delay:calc(var(--i,0) * 22ms)}
 .bk-hero{position:relative;overflow:hidden;isolation:isolate;text-align:center;padding:22px 14px 16px;border-radius:24px;margin-bottom:12px;color:#EAF6FF;background:radial-gradient(120% 90% at 50% 0%,#1E5A8C 0%,#0F2747 45%,#0A1426 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 30px rgba(10,40,90,.35)}
 .bk-hero::before{content:"";position:absolute;left:50%;top:62px;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:-1;background:rgba(120,210,255,.5);-webkit-mask:url(img/ui/fx/bokeh-hex.webp) center/contain no-repeat;mask:url(img/ui/fx/bokeh-hex.webp) center/contain no-repeat;animation:glowbreath 3.2s ease-in-out infinite alternate}
 .bk-hero::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);background-size:250% 100%;animation:sheen 3.2s ease-in-out infinite}
@@ -484,8 +484,8 @@ input[type=range]{accent-color:var(--m-primary)}
 #shade .tile{flex-direction:row;justify-content:flex-start;gap:clamp(8px,2.6vw,12px);height:64px;padding:0 clamp(10px,3.4vw,14px);border-radius:22px;text-align:left;
  background:var(--g-card);border:1px solid var(--g-line);color:var(--m-on-surface);box-shadow:inset 0 1px 0 var(--g-hi);transition:background .2s var(--ease-std)}
 #shade .tile span.c{width:auto;height:auto;background:none!important;box-shadow:none!important;color:inherit}
-#shade .tile .tx{display:flex;flex-direction:column;min-width:0}
-#shade .tile b{font:500 clamp(12.5px,3.75vw,14px)/20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shade .tile em{font:400 clamp(11px,3.3vw,12px)/16px var(--font);color:var(--m-on-sv);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shade .tile .tx{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0}#shade .tile .c img{display:block;width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 3px #0003)}#shade .tile.lock .c img{filter:grayscale(1) opacity(.55)}
+#shade .tile b{font:800 clamp(12.5px,3.75vw,14px)/20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shade .tile em{font:400 clamp(11px,3.3vw,12px)/16px var(--font);color:var(--m-on-sv);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #shade .tile{position:relative}#shade .tile.dot::after,#stage-footer.dot::after{content:'';position:absolute;top:7px;left:7px;width:9px;height:9px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 2px var(--m-s-low,#fff),0 0 8px #FF3B30aa;animation:rdot 2.4s ease-in-out infinite}#stage-footer.dot::after{top:-2px;left:-2px}@keyframes rdot{0%,100%{box-shadow:0 0 0 2px var(--m-s-low,#fff),0 0 4px #FF3B3066}50%{box-shadow:0 0 0 2px var(--m-s-low,#fff),0 0 10px #FF3B30cc}}@media (prefers-reduced-motion:reduce){#shade .tile.dot::after,#stage-footer.dot::after{animation:none}}
 #shade .tile.hot{background:var(--m-primary-c);color:var(--m-on-primary-c);border-color:transparent}
 #shade .tile.hot em{color:inherit;opacity:.8}
@@ -1425,10 +1425,10 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or r
 @media (prefers-reduced-motion:reduce){.ce-shn,.ce-shn::after{animation:none}}
 /* shop, upgrade, star sheets (12-22): things you can afford look pressable (green, raised), one big gold action per sheet */
 #sheet-t{font-weight:900;letter-spacing:-.02em}
-#sheet:is([data-kind=shop],[data-kind=up],[data-kind=premium]) :is(.it,.shero,.sp-card,.g19-card) .btn.skin:not(:disabled):not(.off){background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;font-weight:900;box-shadow:0 3px 0 #0E6B33,0 6px 14px rgba(22,148,74,.28);text-shadow:0 1px 0 #0E6B3388}
-#sheet:is([data-kind=shop],[data-kind=up],[data-kind=premium]) :is(.it,.shero,.sp-card,.g19-card) .btn.skin:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #0E6B33}
-#sheet[data-kind=up] .btn.claim:not(:disabled){background:linear-gradient(180deg,#FFDB5C,#FFB000);color:#3A2200;font-weight:900;border-radius:999px;box-shadow:0 4px 0 #C98400,0 8px 22px rgba(255,170,0,.4)!important}
-#sheet[data-kind=up] .btn.claim:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #C98400!important}
+#sheet:is([data-kind=shop],[data-kind=up],[data-kind=premium],[data-kind=reset],[data-kind=backup]) :is(.it,.bk-it,.shero,.sp-card,.g19-card) .btn.skin:not(:disabled):not(.off){background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;font-weight:900;box-shadow:0 3px 0 #0E6B33,0 6px 14px rgba(22,148,74,.28);text-shadow:0 1px 0 #0E6B3388}
+#sheet:is([data-kind=shop],[data-kind=up],[data-kind=premium],[data-kind=reset],[data-kind=backup]) :is(.it,.bk-it,.shero,.sp-card,.g19-card) .btn.skin:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #0E6B33}
+#sheet:is([data-kind=up],[data-kind=reset]) .btn.claim:not(:disabled){background:linear-gradient(180deg,#FFDB5C,#FFB000);color:#3A2200;font-weight:900;border-radius:999px;box-shadow:0 4px 0 #C98400,0 8px 22px rgba(255,170,0,.4)!important}
+#sheet:is([data-kind=up],[data-kind=reset]) .btn.claim:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #C98400!important}
 #sheet:is([data-kind=shop],[data-kind=up]) .it .t b{font-weight:800;letter-spacing:-.01em}
 #sheet[data-kind=up] .g19-upcard .appi img,#sheet[data-kind=up] .g19-upcard .appi svg{filter:drop-shadow(0 3px 5px #0003)}
 #sheet[data-kind=up] .g19-upcard .gpm{font-size:13px;padding:2px 9px;border-radius:9px}
@@ -4683,7 +4683,7 @@ function drawHint(t) {
 const $ = id => document.getElementById(id);
 const shadeEl = $('shade'), sheetEl = $('sheet'), scrimEl = $('scrim');
 let upOrder = null;
-let P = null, sheetKind = null, upMode = '1', shopTier = 0, armReset = false, armSync = false;
+let sheetFresh = false, P = null, sheetKind = null, upMode = '1', shopTier = 0, armReset = false, armSync = false;
 let syncQ = null, syncOffer = null;   // syncOffer: the core's GB offer right after a factory reset, until the player answers it   // the sync quote on screen: { loading } | { plan, pick, more, sending } (api-changes.md 동기화 확인 견적)
 const ICONP = { album: 'M12 20s-7-4.3-8.8-8.7C1.9 8 3.9 4.5 7.3 4.5c1.9 0 3.4 1 4.7 2.8 1.3-1.8 2.8-2.8 4.7-2.8 3.4 0 5.4 3.5 4.1 6.8C19 15.7 12 20 12 20z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z', cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
   reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4', backup: 'M6 4h9l3 3v13H6zM9 4v5h6V4', cloud: 'M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z', rec: 'M5 19V9M12 19V5M19 19v-7' };
@@ -4868,12 +4868,13 @@ function shadeTiles() {
   ];
   return { T, st, w, apps, newApps };
 }
+const TILE_IMG = { shop: 'bm/meta-shop', up: 'ui/asset/asset-upgrade', deck: 'ui/asset/asset-deck', data: 'bm/currency-data', reset: 'bm/currency-backup', pass: 'bm/meta-pass', premium: 'bm/badge-star-on', chal: 'bm/meta-daily-challenge', book: 'ui/asset/asset-apps', album: 'ui/mascot/a04', cos: 'ui/piece', ach: 'bm/meta-achievements', attend: 'bm/meta-attendance' };   // the menu shows the game's own coloured parts, not line icons
 function updateMenuDot() { updateDock(); }
 function renderShade() {
   const { T, st, w, apps, newApps } = shadeTiles(); updateMenuDot();
   shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-p-sm.webp">${shortOf(st.wallet, st.walletShort)}</span><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div><div class="sh-top"><div class="sh-wallet">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><button class="chip" id="shade-energy">${curIc('battery', 'en-ic')}${Math.min(st.energy, st.energyCap)}/${st.energyCap}${st.energy > st.energyCap ? ` <b class="en-plus">+${st.energy - st.energyCap}</b>` : ''}</button><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
     <div class="lv"><b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
-    <div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot && !lock ? 'dot' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
+    <div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot && !lock ? 'dot' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${TILE_IMG[k] ? `<img src="img/${TILE_IMG[k]}.webp" alt="">` : svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
     <div class="row2"><label>${$t('sound_effects')}</label><input id="vol" type="range" min="0" max="100" value="${Math.round(vol * 100)}"></div>
     <div class="row2"><label>${$t('vibration')}</label><button class="sw ${vibOn ? 'on' : ''}" id="vib" role="switch" aria-checked="${vibOn}" aria-label="${$t('vibration')}"></button></div>
     ${recBoard(st)}
@@ -4993,7 +4994,7 @@ async function openSheet(kind) {
   if (sheetKind !== kind) { clearMiruSheetHint(); endDockHint(kind); }
   if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;
   if (kind === 'premium' && (sheetKind !== 'premium' || !sheetEl.classList.contains('open'))) premOrder = null;  // fresh order on each opening
-  sheetPrevKind = sheetKind; sheetKind = kind;
+  sheetPrevKind = sheetKind; sheetKind = kind; sheetFresh = true;
   try {
     if (!P || !P.bm) await loadPanel();
     shadeEl.classList.remove('open'); scrimEl.classList.add('open');
@@ -5036,7 +5037,7 @@ function renderDeck(b, st, apps) {
     <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups) : `<div class="dk-t empty" data-dk="empty">${$t('empty')}</div>`).join('')}</div></div>
     ${selSlot ? `<div class="dk-hint on">${deckOutOk ? $t('deck_tap_again') : $t('deck_min_reached', minN)}</div>` : ''}
     ${deckSel ? `<button class="dk-info" data-dkinfo="${deckSel.id}">${ic('info', 'width:15px;height:15px')}${$t('deck_info', byId[deckSel.id]?.name || '')}</button>` : ''}
-    <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}<span class="cap">${$t('set_of', P.sets)} ×${P.sets > 1 ? Math.round(Math.pow(1.22, P.sets - 1) * 100) / 100 : 1}</span></div>
+    <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}${P.sets > 1 ? `<span class="cap">${$t('set_of', P.sets)} ×${Math.round(Math.pow(1.22, P.sets - 1) * 100) / 100}</span>` : ''}</div>
     <div class="h3">${$t('owned_apps')} ${rest.length}</div>
     ${rest.length ? `<div class="dk-own ${selSlot ? 'pick' : ''}">${rest.map(a => deckTile(a, 'own', deckSel?.from === 'own' && deckSel.id === a.id)).join('')}</div>` : `<div class="note">${$t('apps_you_buy_in_the')}</div>`}
     ${growthDeckHTML()}${cardsHTML(st)}`;
@@ -6011,11 +6012,12 @@ function renderSheet() {
   b.querySelectorAll('[data-info]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); appDetail(x.dataset.info); }));
   const hint = miruMerged.get(sheetKind)?.key;
   const giftAvailable = (S?.claimables || []).some(item => item.bulkEligible && (hint !== 'unlock_attendance' || item.kind === 'attendance'));
-  if ((sheetKind !== 'pass' || P?.bm?.passActive) &&
+  if ((sheetFresh || sheetEl.dataset.miruHint) && (sheetKind !== 'pass' || P?.bm?.passActive) &&
       (!['unlock_inbox', 'unlock_attendance'].includes(hint) || giftAvailable)) {
     b.insertAdjacentHTML('afterbegin', takeMiruMerge(sheetKind));
   }
   teachSheet(b, sheetKind);
+  b.classList.toggle('fresh', sheetFresh); sheetFresh = false;   // the rise plays when the sheet opens, never on the re-render after a tap
   stagger(b); requestAnimationFrame(() => { fitLines(b); fitTitle(); });
 }
 // the sheet title stays on one line: shrink it (down to 16px) when the wallet chips leave too little room
@@ -6778,7 +6780,8 @@ function floatPop(at, html, kind = 'gold') {
   const g = document.createElement('div'); g.className = 'fpop ' + kind; g.innerHTML = html;
   g.style.left = (r.left + r.width / 2) + 'px'; g.style.top = (r.top + Math.min(r.height / 2, 14)) + 'px'; document.body.appendChild(g);
   const dx = (Math.random() - .5) * 10;
-  g.animate(reduce ? [{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }] : [
+  g.animate(reduce ? [{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }] : kind === 'spend' ? [   // money drops out of the wallet at the top edge
+    { transform: 'translate(-50%,10%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,60%) scale(1.12)', opacity: 1, offset: .1 }, { transform: 'translate(-50%,75%) scale(1)', opacity: 1, offset: .55 }, { transform: 'translate(-50%,130%) scale(.94)', opacity: 0 }] : [
     { transform: 'translate(-50%,-50%) scale(.5)', opacity: 0 }, { transform: 'translate(-50%,-90%) scale(1.22)', opacity: 1, offset: .08 },
     { transform: 'translate(-50%,-100%) scale(1)', opacity: 1, offset: .18 }, { transform: `translate(calc(-50% + ${dx * .6}px),-150%) scale(1)`, opacity: 1, offset: .5 },
     { transform: `translate(calc(-50% + ${dx}px),-210%) scale(.96)`, opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => g.remove();
@@ -6845,7 +6848,7 @@ function currencyPops(x, prior, act) {
   ].filter(([, d]) => d !== 0n);
   // the wallet moves on its own while the game runs: only show P when this action plainly spent or paid it
   diffs.filter(([k]) => k !== 'p' || ['buy', 'upgradeN', 'buyPro', 'buyEvent', 'buyAssist'].includes(act) || REWARD_ACTS.has(act))
-    .slice(0, 3).forEach(([k, d], i) => setTimeout(() => floatPop(x, `${curIc(k)}${d < 0n ? '−' : '+'}${shortOf((d < 0n ? -d : d).toString())}`, d < 0n ? 'spend' : k === 'p' ? 'gold' : 'gain'), i * 140));
+    .slice(0, 3).forEach(([k, d], i) => setTimeout(() => floatPop(d < 0n && sheetKind && $('sheet-w').firstElementChild || x, `${curIc(k)}${d < 0n ? '−' : '+'}${shortOf((d < 0n ? -d : d).toString())}`, d < 0n ? 'spend' : k === 'p' ? 'gold' : 'gain'), i * 140));
 }
 let purchaseOrAction = false;
 async function sheetAct(x) {
@@ -10575,6 +10578,7 @@ function renderMySpeed(b) {
 // first visit to each menu: one line of what it is for (system tone), shown once per menu
 const FIRST_HELP = { shop: 'first_help_shop', data: 'first_help_data', pass: 'first_help_pass', premium: 'first_help_premium', attend: 'first_help_attend',
   ach: 'first_help_ach', backup: 'first_help_backup', reset: 'first_help_reset', chal: 'first_help_challenge', cos: 'first_help_cos', book: 'first_help_book' };
+let teachShown = '';
 function teachSheet(b, kind) {
   let message = '', key = 'seen-sheet-' + kind;
   if (kind === 'deck') {
@@ -10586,9 +10590,11 @@ function teachSheet(b, kind) {
     message = localStorage.getItem(key) && pro ? $t('first_help_pro') : $t('first_help_up');
     if (localStorage.getItem(key) && pro) key += '-pro';
   } else if (FIRST_HELP[kind]) message = kind === 'premium' && GROW() ? $g('first_help_premium') : $t(FIRST_HELP[kind]);
+  if (!sheetFresh) { if (teachShown) b.insertAdjacentHTML('afterbegin', teachShown); return; }   // same sheet, re-rendered: what stands above the list never comes or goes under a tapping finger
+  teachShown = '';
   if (!message || localStorage.getItem(key)) return;
   localStorage.setItem(key, '1');
-  b.insertAdjacentHTML('afterbegin', `<p class="first-sheet-help">${message}</p>`);
+  teachShown = `<p class="first-sheet-help">${message}</p>`; b.insertAdjacentHTML('afterbegin', teachShown);
 }
 let acquisitionTimer = null;
 // party fanfare for anything gained: two poppers fire from the bottom corners and a burst pops over the card;
@@ -10825,12 +10831,12 @@ function pulseUpgrade(target, before, after, order) {
     { transform:'scale(1)', opacity: .8 }, { transform:`scale(${milestone ? 1.22 : 1.12})`, opacity: 1 }, { transform:'scale(1)', opacity: 1 },
   ], { duration: milestone ? 365 : 240, delay }));
   if (badge) {
-    const start = performance.now() + delay;
+    const full = badge.innerHTML, start = performance.now() + delay;
     const roll = t => {
       if (!badge.isConnected) return;
       const f = clamp((t - start) / 240, 0, 1);
       badge.textContent = 'Lv ' + Math.round(before + (after - before) * (1 - (1 - f) ** 3));
-      if (f < 1) requestAnimationFrame(roll);
+      if (f < 1) requestAnimationFrame(roll); else badge.innerHTML = full;   // back to "Lv 2 → 3"
     };
     requestAnimationFrame(roll);
   }
