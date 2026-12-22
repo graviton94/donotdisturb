@@ -485,6 +485,7 @@ class GameBridge(private val context: Context) {
         if (run.kind != kind || account?.uid != run.uid || !r.optBoolean("ok") || period != run.period || moves == null) return
         val next = JSONObject().put("uid", run.uid).put("runId", run.runId).put("moves", moves)
             .put("points", r.optInt(if (kind == "contest") "points" else "weeklyPoints")).put("titleId", r.optString("titleId"))
+            .put("build", r.optString("build")).put("edition", r.optInt("edition"))
         rankPrefs.edit().putString(kind, next.toString()).apply()
     }
 
@@ -501,7 +502,8 @@ class GameBridge(private val context: Context) {
         act.lifecycleScope.launch {
             try {
                 val reason = acc.submitRun(if (kind == "contest") "submitContest" else "submitWeeklyL1",
-                    claim.getString("runId"), claim.getInt("points"), claim.optString("titleId"), claim.getJSONArray("moves"))
+                    claim.getString("runId"), claim.getInt("points"), claim.optString("titleId"), claim.getJSONArray("moves"),
+                    claim.optString("build"), claim.optInt("edition"))
                 // settled either way, except while another send of the same run is still being checked
                 if (reason != "processing") synchronized(lock) {
                     if (rankPrefs.getString(kind, null) == raw) rankPrefs.edit().remove(kind).apply()

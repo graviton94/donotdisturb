@@ -149,9 +149,9 @@ class StarEvolutionTest {
         assertNull(data(WebSession(Engine(live),s,now).snapshot(now))["deckSynergies"])
         val challenge = WebSession(e,s,now)
         challenge.challengeStartV2(now)
-        assertTrue(challenge.state.challengeBoard)
-        assertNull(data(challenge.snapshot(now))["deckSynergies"])
-        assertNull(data(challenge.swipe(challenge.state.rows.first().id,now+1))["effectSources"])
+        assertEquals(s.active,challenge.state.active)
+        assertEquals(s.account.premium,challenge.state.account.premium)
+        assertEquals("true",data(challenge.swipe(challenge.state.rows.first().id,now+1))["ok"]!!.jsonPrimitive.content)
     }
 
     @Test fun callPremiumWorksOnActualBlockNotAnswer() {

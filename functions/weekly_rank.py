@@ -65,11 +65,20 @@ def checking(run, now):
     return run.get("checkingUntil", 0) > now
 
 
+MAX_BUILD = 48_000  # core RankedBuild.MAX_BYTES
+
+
+def build_ok(payload):
+    """The player's own growth, checked and replayed by the core. Only its size and type are looked at here."""
+    return (isinstance(payload["build"], str) and 0 < len(payload["build"]) <= MAX_BUILD
+            and type(payload["edition"]) is int and payload["edition"] in (0, 1))
+
+
 def attempt_shape(payload):
     """Inspect bounded fields before looking up or disclosing attempt state."""
     return (isinstance(payload, dict)
-            and set(payload) == {"runId", "points", "titleId", "moves"}
-            and run_id_ok(payload["runId"])
+            and set(payload) == {"runId", "points", "titleId", "moves", "build", "edition"}
+            and run_id_ok(payload["runId"]) and build_ok(payload)
             and type(payload["points"]) is int and 0 <= payload["points"] <= 1000000
             and isinstance(payload["titleId"], str)
             and (not payload["titleId"] or payload["titleId"] in TITLE_IDS)
@@ -104,11 +113,11 @@ def replay_reason(payload, result, day_epoch):
     return None
 
 
-# ---- weekly contest: one shared board per UTC week, best run of the week counts (core Contest.kt) ----
+# ---- weekly contest: everyone plays their own deck, best run of the week counts (core Contest.kt) ----
 CONTEST_MS = 300_000
 CONTEST_SWIPES = 30
 CONTEST_ATTEMPTS = 3
-CONTEST_MAX_POINTS = 100_000
+CONTEST_MAX_POINTS = 1_000_000
 CONTEST_MAX_MOVES = CONTEST_SWIPES + 20  # swipes plus fever starts (row 0)
 
 
@@ -122,8 +131,8 @@ def contest_week(day_epoch: int) -> int:
 
 def contest_shape(payload):
     return (isinstance(payload, dict)
-            and set(payload) == {"runId", "points", "titleId", "moves"}
-            and run_id_ok(payload["runId"])
+            and set(payload) == {"runId", "points", "titleId", "moves", "build", "edition"}
+            and run_id_ok(payload["runId"]) and build_ok(payload)
             and type(payload["points"]) is int and 0 <= payload["points"] <= CONTEST_MAX_POINTS
             and isinstance(payload["titleId"], str)
             and (not payload["titleId"] or payload["titleId"] in TITLE_IDS)

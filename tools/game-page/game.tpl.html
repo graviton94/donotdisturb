@@ -656,7 +656,7 @@ body.chal-free #stage-energy,body.chal-free #stage-buffs{display:none!important}
 #chres .got{display:flex;justify-content:center;gap:6px;margin:14px 0 16px}#chres .cr-score{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 4px}#chres .cr-score .amt{margin:0}
 #chres .cr-cells{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:14px 0 16px}#chres .cr-c{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;border-radius:14px;background:color-mix(in srgb,var(--m-on-surface) 6%,transparent);min-width:0}
 #chres .cr-c span{font:600 11px/1.2 var(--font);color:var(--m-on-sv);white-space:nowrap}#chres .cr-c b{display:flex;align-items:center;gap:2px;font:800 16px/1.1 var(--font);color:var(--m-on-surface);white-space:nowrap}#chres .cr-c b .pc{width:20px;height:20px}#chres .cr-c small{font:600 10.5px/1.2 var(--font);color:var(--m-on-sv);white-space:nowrap}
-#chres .g19-conversion{font-size:11px;opacity:.8}#chres .btn{width:100%;height:52px}
+#chres .btn{width:100%;height:52px}
 .pc{width:20px;height:20px;vertical-align:middle;margin-right:2px;flex:none}
 .achsum .l{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}.achsum b{font-size:22px}.achsum b small{font-size:13px;color:var(--sub)}.achsum b .pc{width:22px;height:22px;margin-right:4px}
 .rwd{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 0 4px;font:500 13px/1 var(--font);color:var(--m-on-sv)}
@@ -901,9 +901,6 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 .ch2 .k{font:700 12px/1 var(--font);color:#C9B8FF;letter-spacing:.03em}
 .ch2 h3{margin:5px 0 3px;font:900 22px/1.1 var(--font);letter-spacing:-.02em;color:#fff}
 .ch2 .sub{font:500 12.5px/1.3 var(--font);color:#D6CCFF}
-.ch2 .dk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0 12px;padding:10px 8px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
-.ch2 .dk span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.ch2 .dk img{width:38px;height:38px;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
-.ch2 .dk em{font:600 10px/1 var(--font);font-style:normal;color:#E4DCFF;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch2 .st{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ch2 .st>div{border-radius:16px;padding:10px 12px;background:rgba(10,4,40,.35);border:1px solid rgba(255,255,255,.10);min-width:0}
 .ch2 .st h4{margin:0;font:700 11.5px/1 var(--font);color:#C9B8FF}
@@ -937,7 +934,6 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #sheet .upc{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:8px;background:var(--soft2);color:var(--m-on-sv);font:700 11px/1 var(--font);white-space:nowrap}#sheet .upc .pro{padding:2px 4px;font-size:9px}#sheet .g19-upcard .pro-b{margin:0;height:24px;padding:0 8px;font-size:11px}
 .g19-upcard .g19-upgrade,.g19-upcard .prog{grid-column:2/-1;margin:0}
 .g19-upgrade{white-space:nowrap;line-height:1.35}
-.g19-conversion{margin:4px 0 8px}
 #chres:not(.on),#cosget:not(.on){visibility:hidden}
 #sheet .rank .rk.last{grid-template-columns:28px minmax(0,1fr) auto}
 #sheet #rank-claim{height:32px;margin:0;padding:0 9px;font-size:12px;white-space:nowrap}
@@ -1523,7 +1519,7 @@ body #upsum .us-pw{padding:10px 14px;border-radius:18px;background:linear-gradie
 #ret .pt-c{position:absolute;width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 4px 5px #0005)}#ret .c1{left:26px;top:34px;transform:rotate(-16deg)}#ret .c2{right:24px;top:26px;width:48px;height:48px;transform:rotate(14deg)}#ret .c3{right:66px;top:80px;width:26px;height:26px;transform:rotate(-24deg)}
 #ret .tl{height:14px;border-radius:9px}#ret .tl i.b{background:linear-gradient(90deg,#FFC23D,#FF8A2B)}#ret .tlk{font-size:12.5px;font-weight:700;margin:8px 2px 12px}#ret dl{background:#fff;box-shadow:0 0 0 1px #1A1E4014}#ret dt{font-weight:700}#ret dd{font-weight:900;color:#16944A}
 #chres .card.cr-fancy{padding:0 18px 18px}#chres .pt{margin:0 -18px;padding:20px 16px 18px;border-radius:26px 26px 0 0}#chres .pt-m{display:block;width:124px;height:124px;margin:0 auto -8px;object-fit:contain;filter:drop-shadow(0 6px 8px #0005)}#chres .pt .cr-score{margin:10px 0 0}#chres .pt .v{font-weight:900;font-size:50px;background:none;color:#FFE27A;-webkit-text-fill-color:#FFE27A;text-shadow:0 3px 0 #1B0C4A}
-#chres .cr-tu{z-index:3}#ret{padding-top:max(24px,6vh)}#chres .g19-conversion{margin:12px 0 0;font-size:12px;opacity:1}#chres .cr-cells{margin:12px 0 14px}#chres .cr-c{background:#fff;box-shadow:0 0 0 1px #1A1E4014;padding:11px 4px}#chres .cr-c span{font-size:12px}#chres .cr-c b{font-weight:900;font-size:18px}#chres .miru-hint{margin:0 0 14px;font:800 14px/1.35 var(--font);color:var(--m-on-surface);text-align:center}
+#chres .cr-tu{z-index:3}#ret{padding-top:max(24px,6vh)}#chres .cr-cells{margin:12px 0 14px}#chres .cr-c{background:#fff;box-shadow:0 0 0 1px #1A1E4014;padding:11px 4px}#chres .cr-c span{font-size:12px}#chres .cr-c b{font-weight:900;font-size:18px}#chres .miru-hint{margin:0 0 14px;font:800 14px/1.35 var(--font);color:var(--m-on-surface);text-align:center}
 body:has(#l3:not([hidden]),#chres.on,#ret.on.tight) #miru{visibility:hidden}@media (max-height:700px){#ret .pt{padding:14px 16px 10px}#ret .pt-i{width:64px;height:64px;margin-bottom:6px}}
 /* attendance head, mission rows, settings rows, own-pass tiles */
 #sheet .pst-at{--p1:#FFF0A8;--p2:#FF9F2E;--p3:#D8481F;--p4:#97290F}#sheet .pst-at .at-m{width:104px;height:104px;margin:-4px 0}#sheet .pst-at .pst-t b{color:#fff;font-size:36px;text-shadow:0 2px 0 #7A200A80}#sheet .pst-at .pst-t>.note{display:block;margin-top:7px;white-space:nowrap}#sheet .pst-at .pst-t p{padding-right:0;margin-right:0}#sheet .pst-at .at-g{position:absolute;right:14px;top:12px;width:52px;height:52px;object-fit:contain;transform:rotate(10deg);filter:drop-shadow(0 4px 5px #0004)}
@@ -1542,7 +1538,7 @@ html:lang(en) .sx-promo h3{font-size:25px;white-space:nowrap}html:lang(en) .offe
 .wl-now{display:flex;align-items:center;gap:12px;margin-bottom:12px;background:linear-gradient(135deg,#FFF3C4,#FFDf86)!important}.wl-now img{width:58px;height:58px;object-fit:contain;flex:none}.wl-now small{display:block;font:700 12px var(--font);color:#7A5200}.wl-now b{font:400 32px/1.1 "Black Han Sans",sans-serif;color:#2A1E14}.wl-go button{height:56px!important}.wl-go button>svg{width:24px;height:24px;flex:none}.wl-go span{flex:1}
 @media (min-height:621px){.ce-card{top:calc(max(120px,19vh) + 46px)}}
 #sheet .pst-ct{--p1:#FFE79A;--p2:#FF9A3D;--p3:#C2410C;--p4:#8A2C06}#sheet .ct-plan{--p1:#C7F3FF;--p2:#4B8DF5;--p3:#3426A8;--p4:#231875}#sheet .ct-spam{--p1:#FFD0DC;--p2:#F0507A;--p3:#8C1D5C;--p4:#621243}#sheet .pst-ct .pst-t b{font-size:27px;color:#fff}#sheet .ct-miru{width:104px;height:104px;margin:-6px -4px -6px -8px}.ct-rule{font:700 13px/1.4 var(--font);word-break:keep-all;text-wrap:balance}
-.ct-dk{padding:12px 14px;margin-bottom:12px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line)}.ct-dkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:800 13px/1.2 var(--font);color:var(--m-on-surface)}.ct-dkh span{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:12px;background:#FFE3EE;color:#A8123F;font-size:12px}.ct-apps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center}.ct-apps i{width:42px;height:42px;border-radius:12px;overflow:hidden}.ct-apps i>*{width:42px;height:42px}
+.ct-dk{padding:12px 14px;margin-bottom:12px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line)}.ct-dkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:800 13px/1.2 var(--font);color:var(--m-on-surface)}.ct-dkh span{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:12px;background:#FFE3EE;color:#A8123F;font-size:12px}.ct-apps{--w:min(42px,calc((100vw - var(--in,60px) - (var(--n) - 1)*8px)/var(--n)));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ct-apps i{width:var(--w);height:var(--w);border-radius:28%;overflow:hidden}.ct-apps i>*{width:var(--w);height:var(--w)}
 .ct-me{display:flex;gap:8px;margin-bottom:12px}.ct-me>div{flex:1;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#FFF3C4,#FFDF86);color:#2A1E14}.ct-me .ct-nx{flex:1.4;background:linear-gradient(135deg,#DDF2FF,#B9DBFF)}.ct-me small,.ct-me span{display:block;font:700 12px/1.2 var(--font)}.ct-me em{display:block;margin-top:5px;font:800 12px/1.2 var(--font);color:#C0271B}.ct-me b{display:block;margin-top:5px;font:900 21px/1.1 var(--font);word-break:keep-all}
 .ct-left{margin:8px 0 14px;text-align:center;font:700 12.5px/1.3 var(--font);color:var(--m-on-sv)}#sheet #contest-go{margin:0;width:100%}
 .ct-pod{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:8px;align-items:end;margin:4px 0 10px}.ct-pod>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px 0;border-radius:16px 16px 10px 10px;background:linear-gradient(#EFF3FA,#C5CFE0);color:#28324A;overflow:hidden}.ct-pod span{max-width:100%;font:700 12px/1.1 var(--font);white-space:nowrap}.ct-pod b{font:900 17px/1 var(--font)}.ct-pod i{width:100%;margin-top:4px;padding:8px 0;text-align:center;font:400 26px/1 "Black Han Sans",sans-serif;font-style:normal;color:#fff;background:#8391AB}.ct-pod .p1{background:linear-gradient(#FFF6CE,#FFD65C);color:#5A3300}.ct-pod .p1 i{padding:18px 0;font-size:34px;background:#F2A100}.ct-pod .p3{background:linear-gradient(#FFEBDD,#F2BE9A);color:#5A2B12}.ct-pod .p3 i{padding:3px 0;background:#C9794A}.ct-pod .me{outline:3px solid #2F7BFF;outline-offset:-3px}
@@ -1559,11 +1555,16 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #cf .sv[aria-pressed=true]{border-color:#2A1E14;background:#EFE4FF;box-shadow:0 3px 0 #2A1E14}#cf .sv[aria-pressed=true] svg{color:#7A44E0}
 #cf .sv em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:4px 9px;border-radius:99px;background:#16944A;color:#fff;font:800 11px/1 var(--font);white-space:nowrap}
 #cf .sv-warn{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 4px;color:#B3261E;font:700 13px/1.35 var(--font)}#cf .sv-warn svg{width:17px;height:17px;flex:none}
-#sheet .ch2 .dk em{max-width:none;margin:0 -6px;letter-spacing:-.03em}#chres .cr-c b{max-width:100%;white-space:nowrap}
+#chres .cr-c b{max-width:100%;white-space:nowrap}
 #ct-rule.chase{overflow:hidden;min-width:190px;justify-content:center}#ct-rule.chase>i{position:absolute;inset:0;background:linear-gradient(90deg,#6A3BE8,#C04BFF);transform-origin:0 50%;transform:scaleX(var(--ch,0));transition:transform .35s cubic-bezier(.2,.8,.2,1)}#ct-rule.chase :is(b,em){position:relative}#ct-rule.first>i{background:linear-gradient(90deg,#E08A00,#FFC53D)}#ct-rule.first b{color:#fff}
 .ct-pass{width:max-content;position:fixed;z-index:62;left:50%;top:calc(var(--gm-top,120px) + 48px);transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 20px 10px;border:2px solid #2A1E14;border-radius:16px;background:linear-gradient(#8C5BFF,#5A2BD6);color:#fff;box-shadow:0 3px 0 #2A1E14,0 10px 24px #0006;white-space:nowrap;text-align:center}
 .ct-pass b{white-space:nowrap;font:900 22px/1.1 var(--font);text-shadow:0 2px 0 #0004}.ct-pass small{font:800 13px/1.1 var(--font);color:#FFE27A}.ct-pass.b1 b{font-size:28px}.ct-pass.b2,.ct-pass.b3{background:linear-gradient(#FFD45A,#FF9F1C);color:#2A1E14}.ct-pass.b2 b{font-size:32px;text-shadow:none}.ct-pass.b3 b{font-size:38px;text-shadow:none}
 #chres .ct-up{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:14px 0 2px;color:var(--m-on-surface);font-family:var(--font)}#chres .ct-up s{font-size:18px;font-weight:800;opacity:.5;text-decoration:none}#chres .ct-up i{font-style:normal;font-weight:800;opacity:.5}#chres .ct-up b{font-size:32px;font-weight:900;color:#16944A}
+.gr-pw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:11px 12px 11px 14px;border-radius:16px;background:linear-gradient(135deg,#E9FBE3,#BFEFB0);color:#1D3A17}.gr-pw>div{min-width:0}.gr-pw small{display:block;font:700 12px/1.2 var(--font)}.gr-pw b{display:block;margin:4px 0 5px;font:900 23px/1 var(--font)}.gr-pw em{display:block;font:600 12px/1.3 var(--font);font-style:normal;word-break:keep-all}.gr-pw .mbtn{flex:none;height:42px;padding:0 16px;font-size:14px;white-space:nowrap}
+.ch2 .gr-pw{margin:0 0 12px}
+.cr-split{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 0;font:700 12px/1.2 var(--font);color:var(--m-on-sv)}.cr-split b{display:block;margin-top:4px;font:900 19px/1 var(--font);color:var(--m-on-surface)}.cr-split i{font:900 18px/1 var(--font);font-style:normal}
+#sheet :is(#contest-go,#chal-go){position:sticky;bottom:10px;z-index:4}body.chal-on #chud #chud-t{flex:none}body.chal-on #chud #chud-s{white-space:nowrap;font-size:clamp(18px,6.6vw,26px)}
+.ct-apps i:has(.fr){overflow:visible}.ct-apps i>.fr{display:block;position:relative;width:calc(var(--w)*1.5);height:calc(var(--w)*1.5);margin:calc(var(--w)*-.25)}.ch2 .ct-apps{--in:84px;margin:14px 0 12px;padding:10px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -3735,7 +3736,7 @@ function play(o, quiet = false) {
     if (!o.chain) contestBank();
   }
   if (chal && o.state.challengeV2) {
-    contestBank(); const v = o.state.challengeV2; chal.next = v.weeklyPoints; chal.gain = Math.max(0, chal.next - chal.points); chal.per = null; chal.bonus = 0; chal.bursts = o.beats.filter(x => x.t === 'burst').length;
+    laneResult(o); contestBank(); const v = o.state.challengeV2; chal.next = v.weeklyPoints; chal.gain = Math.max(0, chal.next - chal.points); chal.per = null; chal.bonus = 0; chal.bursts = o.beats.filter(x => x.t === 'burst').length;
     chal.left = v.swipesLeft; if (!v.swipesLeft) chal.ends = Date.now();
     if (!o.chain) contestBank();
   }
@@ -8196,16 +8197,27 @@ function renderChal(b) {
   const keys = Array.from({ length: cap }, (_, i) => `<span class="key ${i < left ? 'on' : ''}">${KEY}</span>`).join('');
   b.innerHTML = chalTabs() + `<div class="ch2"><div class="top"><img class="ch2-miru" src="img/ui/mascot/j03.webp" alt=""><div><h3 class="fit1">${$t('60s_time_attack')}</h3><div class="sub">${$t('chal_same_board')}</div>
       ${ranked ? `<div class="g19-rules"><span class="mtag">${RANK_RULE[rule.id]}</span><span class="mtag">${$t('g19_swipe_limit', rule.swipes)}</span></div>` : ''}</div></div>
-      <div class="dk">${m.deck.map(a => `<span>${ico(a.id, 0)}<em>${a.name}</em></span>`).join('')}</div>
-      <div class="st"><div><h4>${ranked ? $t('g19_day_best') : $t('my_best_2')}</h4><b class="best">${ranked ? $t('g19_points', m.l1Best) : m.bestShort + ' P'}</b></div><div><h4>${$t('keys_left_today')}</h4><div class="keys">${keys}</div>${ranked ? '' : `<span class="note fit1">${m.keyCap === 3 ? $t('keys_lv52') : $t('from_lv52_3_a_day')}</span>`}</div></div></div>
+      ${deckRow(m.deck, ranked)}${ranked ? growRow(m.power) : ''}
+      <div class="st"><div><h4>${ranked ? $t('g19_day_best') : $t('my_best_2')}</h4><b class="best">${ranked ? $t('g19_points', Number(m.l1Best).toLocaleString()) : m.bestShort + ' P'}</b></div><div><h4>${$t('keys_left_today')}</h4><div class="keys">${keys}</div>${ranked ? '' : `<span class="note fit1">${m.keyCap === 3 ? $t('keys_lv52') : $t('from_lv52_3_a_day')}</span>`}</div></div></div>
     <button class="mbtn gold big shine cta" id="chal-go" ${left ? '' : 'disabled'}>${left ? $t('start_1_keys') : $t('keys_tomorrow')}</button>
     <div class="ch2r"><div><img src="img/ui/gift.webp" alt=""><span>${$t('chal_done')}<b>${PIECE} ×1</b></span></div>${ranked ? `<div><img src="img/ui/crown.webp" alt=""><span>${$t('g19_weekly_top')}</span></div>` : `<div><img src="img/ui/rosette.webp" alt=""><span>${$t('chal_new_best')}<b>${PIECE} ×2</b></span></div>`}</div>
     <div id="rank-last" class="rank"></div><div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt="">${$t('rank_week')}<span class="note">${$t('rank_resets')}</span></div><div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
   wireChalTabs(b);
-  $('chal-go').onclick = startChallenge;
+  $('chal-go').onclick = startChallenge; wireGrow(b);
   loadRank(ranked);
 }
-// ---- weekly contest: one shared board for everyone, 30 swipes, ranked against other players (core Contest.kt) ----
+// ---- ranked runs are played with the player's own deck and upgrades: a run opens at the points that growth is worth (core Ranked.kt) ----
+const deckRow = (d, own = true) => `<div class="ct-apps" style="--n:${d.length > 8 ? Math.ceil(d.length / 2) : Math.max(6, d.length)}">${d.map(a => `<i title="${a.name}">${own ? ico(a.id) : ico(a.id, 0)}</i>`).join('')}</div>`;
+const growRow = n => `<div class="gr-pw"><div><small>${$t('rank_power')}</small><b>${$t('g19_points', Number(n || 0).toLocaleString())}</b><em>${$t('rank_power_hint')}</em></div><button class="mbtn green" data-grow>${$t('rank_grow')}</button></div>`;
+const wireGrow = b => { const g = b.querySelector('[data-grow]'); if (g) g.onclick = () => openSheet('up'); };
+const runSplit = o => `<div class="cr-split"><span>${$t('rank_power')}<b>${Number(o.power).toLocaleString()}</b></span><i>+</i><span>${$t('run_gain')}<b>${Math.max(0, (o.points ?? o.weeklyPoints) - o.power).toLocaleString()}</b></span></div>`;
+function runFrom(n) {   // a run opens on the points the player's growth is worth
+  const el = $('chud-s'), t0 = performance.now(), roll = t => { if (!chal || chal.points !== n) { if (chal) delete chal.rolling; return; } const f = clamp((t - t0) / 700, 0, 1); chal.rolling = f < 1; el.textContent = $t('g19_points', Math.round(n * (1 - Math.pow(1 - f, 3))).toLocaleString()); if (f < 1) requestAnimationFrame(roll); else if (!reduce) el.animate([{ transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 260 }); };
+  if (!reduce) requestAnimationFrame(roll);
+  const p = document.createElement('div'); p.className = 'ct-pass b0'; p.innerHTML = `<b>${$t('rank_from', n.toLocaleString())}</b>`; document.body.appendChild(p);
+  p.animate([{ transform: 'translateX(-50%) scale(1.5)', opacity: 0 }, { transform: 'translateX(-50%) scale(1)', opacity: 1, offset: .15 }, { transform: 'translateX(-50%) scale(1)', opacity: 1, offset: .82 }, { transform: 'translateX(-50%) translateY(-12px)', opacity: 0 }], { duration: 1500, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}).then(() => p.remove());
+}
+// ---- weekly contest: 30 swipes under the week's theme, ranked against other players (core Contest.kt) ----
 let chalTab = 'day';
 const chalTabs = () => `<div class="px-tabs ch-tabs" role="tablist"><button role="tab" data-chtab="day" class="${chalTab === 'day' ? 'on' : ''}" aria-selected="${chalTab === 'day'}">${$t('daily_challenge')}</button><button role="tab" data-chtab="week" class="${chalTab === 'week' ? 'on' : ''}" aria-selected="${chalTab === 'week'}">${$t('contest')}</button></div>`;
 const wireChalTabs = b => b.querySelectorAll('[data-chtab]').forEach(x => x.onclick = () => { if (chalTab === x.dataset.chtab) return; chalTab = x.dataset.chtab; sfx.snap(); renderSheet(); });
@@ -8221,14 +8233,14 @@ function renderContest(b) {
   $('sheet-t').textContent = $t('contest'); $('sheet-w').textContent = '';
   const c = P.meta.contest, left = contestLeft();
   b.innerHTML = chalTabs() + `<div class="pst pst-ct ct-${c.theme}"><img class="pst-i ct-miru" src="img/ui/mascot/${CONTEST_MIRU[c.theme]}.webp" alt=""><div class="pst-t"><span>${$t('contest_theme')}</span><b class="fit1">${CONTEST_NAME[c.theme]}</b><div class="ct-rule">${CONTEST_RULE[c.theme]}</div></div></div>
-    <div class="ct-dk"><div class="ct-dkh"><b>${$t('contest_same')}</b><span>${ic('clock', 'width:14px;height:14px')}${evLeft(Math.max(0, c.endsAt - Date.now()))}</span></div><div class="ct-apps">${c.deck.map(a => `<i title="${a.name}">${ico(a.id, 0)}</i>`).join('')}</div></div>
+    <div class="ct-dk"><div class="ct-dkh"><b>${$t('contest_same')}</b><span>${ic('clock', 'width:14px;height:14px')}${evLeft(Math.max(0, c.endsAt - Date.now()))}</span></div>${deckRow(c.deck)}${growRow(c.power)}</div>
     <div id="ct-me"></div>
     <button class="mbtn gold big shine cta" id="contest-go">${left ? $t('contest_go') : $t('contest_practice')}</button>
     <div class="ct-left">${left ? $t('contest_left', left) : $t('contest_left_0')}</div>
     <div id="rank-last" class="rank"></div>
     <div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt="">${$t('rank_week')}<span class="note">${$t('rank_resets')}</span></div>
     <div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
-  wireChalTabs(b); $('contest-go').onclick = startContest; loadContestRank();
+  wireChalTabs(b); $('contest-go').onclick = startContest; wireGrow(b); loadContestRank();
 }
 async function contestRank() {
   if (window.Game) {
@@ -8237,10 +8249,11 @@ async function contestRank() {
     const o = await rankAsk('rankTop', rankBoard(new Date(), 'C1')); return o.ok ? o.info : null;
   }
   // browser preview: a full ladder, and my own row moves with the runs played here
-  const top = [912, 874, 851, 790, 742, 715, 690, 668, 640, 622, 601, 570, 540, 480, 420, 350, 270, 180, 90].map((n, i) => ({ name: '#' + ((i + 3) * 1103 % 65536).toString(16).padStart(6, 'a'), score: String(n) }));
-  top.push({ name: '#3fd0e1', score: String(Math.max(512, contestDemoBest)), me: true }); top.sort((a, b) => b.score - a.score);
+  const pw = contestDemoBase(), top = [2900, 2100, 1650, 1340, 1120, 960, 840, 760, 680, 600, 540, 480, 430, 380, 330, 250, 120, -200, -600].map((n, i) => ({ name: '#' + ((i + 3) * 1103 % 65536).toString(16).padStart(6, 'a'), score: String(Math.max(10 * (20 - i), pw + n)) }));
+  top.push({ name: '#3fd0e1', score: String(Math.max(pw + 60, contestDemoBest)), me: true }); top.sort((a, b) => b.score - a.score);
   return { signedIn: true, top };
 }
+const contestDemoBase = () => { const k = 'ctDemo' + contestBoard(), v = Number(localStorage.getItem(k)); if (v) return v; const n = P?.meta?.contest?.power || 1000; localStorage.setItem(k, n); return n; };   // the preview ladder stands still for the week while the player grows
 let contestDemoBest = 0, contestSeen = null;   // contestSeen: the ladder as last read, the rivals of the next run
 // who can be passed in a run, lowest first: every other player on the ladder we know, with the rank they hold
 function contestRivals(r) {
@@ -8324,7 +8337,7 @@ async function startContest() {
   contestOpen = true; const o = await api('contestStart');
   if (!o.ok) { contestOpen = false; if (go) go.disabled = false; toast(o.reason === 'week_close' ? $t('contest_closing') : $t('challenge_already_running'), 'err'); return; }
   closeAll(); const c = o.state.contest;
-  chal = { contest: true, theme: c.theme, ranked, ends: Date.now() + c.remainingMs, auto: autoOn, points: 0, left: c.swipesLeft, free: true, streak: burstStreak, rivals: ranked ? contestRivals(contestSeen) : [], rankWas: Number(contestMine(contestSeen)?.rank) || 0 }; burstStreak = 0; streakBadge(0, 0); autoOn = false; contestOpen = false;
+  chal = { contest: true, theme: c.theme, ranked, ends: Date.now() + c.remainingMs, auto: autoOn, points: c.points, left: c.swipesLeft, free: true, streak: burstStreak, rivals: ranked ? contestRivals(contestSeen) : [], rankWas: Number(contestMine(contestSeen)?.rank) || 0 }; burstStreak = 0; streakBadge(0, 0); autoOn = false; contestOpen = false;
   document.body.classList.add('chal-free', 'chal-on', 'contest-on'); document.body.classList.toggle('ct-nofv', c.theme !== 'fever');   // fever only scores in its own week
   const bar = document.createElement('div'); bar.id = 'ct-rule'; bar.innerHTML = `<b>${CONTEST_NAME[c.theme]}</b><em>${CONTEST_RULE[c.theme]}</em>`; document.body.appendChild(bar);
   $('chud').classList.add('on'); fvLocalOn = false; applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state); renderLane(o.state); laneGeo(); layout(); placeLane();
@@ -8333,11 +8346,11 @@ async function startContest() {
   const tick = () => {
     if (!chal?.contest) return;
     const left = Math.max(0, chal.ends - Date.now());
-    $('chud-t').innerHTML = `<small>${$t('contest_left_n')}</small>${chal.left}`; $('chud-s').textContent = $t('g19_points', chal.points.toLocaleString());
+    $('chud-t').innerHTML = `<small>${$t('contest_left_n')}</small>${chal.left}`; if (!chal.rolling) $('chud-s').textContent = $t('g19_points', chal.points.toLocaleString());
     $('chud').classList.toggle('hurry', chal.left <= 5 || left < 15000);
     if (!left) endContest();
   };
-  tick(); chal.timer = setInterval(tick, 150);
+  tick(); chal.timer = setInterval(tick, 150); runFrom(c.points);
 }
 function contestBank() {   // the points reach the score board when the big number lands on it (or at once if the next swipe comes first)
   if (!ptsRun() || chal.next == null || chal.next === chal.points) return;
@@ -8362,7 +8375,7 @@ async function endContest() {
   if (!window.Game && mode.ranked) contestDemoBest = Math.max(contestDemoBest, o.points);
   track('contest_end', { points: o.points, theme: o.theme, ranked: mode.ranked });
   const el = $('chres');
-  el.innerHTML = `<div class="card cr-fancy"><div class="pt pt-ch"><div class="pt-r"></div><img class="pt-m" src="img/ui/mascot/${CONTEST_MIRU[o.theme]}.webp" alt=""><span class="pt-l">${$t('contest_over')}</span><div class="cr-score"><div class="amt"><span class="v t-gold" id="cr-v">0</span></div></div></div>
+  el.innerHTML = `<div class="card cr-fancy"><div class="pt pt-ch"><div class="pt-r"></div><img class="pt-m" src="img/ui/mascot/${CONTEST_MIRU[o.theme]}.webp" alt=""><span class="pt-l">${$t('contest_over')}</span><div class="cr-score"><div class="amt"><span class="v t-gold" id="cr-v">0</span></div></div></div>${runSplit(o)}
     <div id="cr-rank">${mode.ranked ? `<div class="note">${$t('contest_checking')}</div>` : `<div class="note">${$t('contest_unranked')}</div>`}</div><button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
   el.classList.add('on'); sfx.stamp(); buzz([30, 40, 60]); updateNoticeCover(); $('chres-ok').onclick = back;
   const v = $('cr-v'), t0 = performance.now() + 250, step = t => { const f = clamp((t - t0) / 900, 0, 1); v.textContent = $t('g19_points', Math.round(o.points * (1 - Math.pow(1 - f, 3))).toLocaleString()); if (f < 1) requestAnimationFrame(step); else { sfx.payoff?.(4); if (!reduce) v.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 }); } };
@@ -8376,7 +8389,7 @@ async function endContest() {
   if (rose) { box.insertAdjacentHTML('afterbegin', `<div class="ct-up"><s>${$t('rank_n', mode.rankWas)}</s><i>→</i><b>${$t('rank_n', rank)}</b></div>`); sfx.stamp(); fanfare(1); }
   fitLines(box); sfx.badge(); if (!reduce) box.firstChild.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
 }
-// ---- weekly ranking of the daily challenge (same board for everyone, so one global list per ISO week) ----
+// ---- weekly ranking of the daily challenge (one global list per ISO week) ----
 function rankBoard(d = new Date(), league = d.getTime() >= RANK_L1_FROM ? 'L1' : 'L0') {
   const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
   const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7); return `${y}-W${String(w).padStart(2, '0')}-${league}`;
@@ -8392,12 +8405,12 @@ async function loadRank(ranked) {
     if (ranked && window.Game.rankSubmitL1 && acctInfo().signedIn) await rankAsk('rankSubmitL1');
     const o = await rankAsk('rankTop', rankBoard(new Date(), ranked ? 'L1' : 'L0')); r = o.ok ? o.info : null;
   } else {
-    const scores = ranked ? ['2147', '1860', '1138'] : ['412M', '388M', '301M'];
+    const scores = ranked ? [5200, 3900, 2400].map(n => String((P?.meta?.power || 0) + n)) : ['412M', '388M', '301M'];
     r = { signedIn: false, top: scores.map((score, i) => ({ name: ['#e8a9f2', 'J***', '#a1f2'][i], score, titleId: i === 0 ? 'night_curator' : '' })) };
   }
   if (el !== $('rank-list')) return;
   if (!r) { el.innerHTML = `<div class="note">${$t('rank_offline')}</div>`; return; }
-  const scoreLabel = x => ranked ? $t('g19_points', String(x.score).replace(/[^0-9]/g, '').slice(0, 4) || '0')
+  const scoreLabel = x => ranked ? $t('g19_points', ptsNum(x).toLocaleString())
     : `${String(x.score).replace(/[^0-9A-Za-z.]/g, '').slice(0, 24)} P`;
   const entry = (x, rank) => `<div class="rk ${x.me ? 'me' : ''}"><b>${rank}</b><span class="g19-title">${rankName(x.name || '')}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}${rankTitle(x.titleId)}</span><span class="t-gold">${scoreLabel(x)}</span></div>`;
   const rows = r.top.map((x, i) => entry(x, i + 1)).join('') || `<div class="note">${$t('rank_empty')}</div>`;
@@ -8464,15 +8477,15 @@ async function startChallenge() {
     toast(o.reason === 'keys' ? $t('no_keys_left_today') : o.reason === 'utc_close' ? $t('g19_utc_close') : $t('challenge_already_running'), 'err');
     return;
   }
-  closeAll(); chal = { ends: Date.now() + Math.max(0, o.endsAt - (o.state.now || Date.now())), auto: autoOn, ranked, points: 0, streak: burstStreak }; burstStreak = 0; streakBadge(0, 0); autoOn = false;
-  const cd = o.state.challenge;   // dedicated board: fixed deck of the day, unlimited swipes, main game untouched
-  chal.free = !!cd?.batteryUnlimited; document.body.classList.toggle('chal-free', chal.free); document.body.classList.add('chal-on');
-  if (cd?.deck?.length) { const strip = document.createElement('div'); strip.id = 'chal-deck';
-    strip.innerHTML = `<span>${$t('chal_today_deck')}</span>${cd.deck.map(a => `<i title="${a.name}">${ico(a.id, 0)}</i>`).join('')}${chal.free && !ranked ? `<em>${$t('chal_free_swipes')}</em>` : ''}`;
+  closeAll(); chal = { ends: Date.now() + Math.max(0, o.state.challenge.remainingMs), auto: autoOn, ranked, points: ranked ? o.state.challengeV2.power : 0, streak: burstStreak }; burstStreak = 0; streakBadge(0, 0); autoOn = false;
+  const cd = o.state.challenge;   // a board of its own: unlimited battery, main game untouched
+  chal.free = !!cd?.batteryUnlimited; document.body.classList.toggle('chal-free', chal.free); document.body.classList.add('chal-on'); document.body.classList.toggle('contest-on', ranked); document.body.classList.toggle('ct-nofv', ranked);
+  if (!ranked && cd?.deck?.length) { const strip = document.createElement('div'); strip.id = 'chal-deck';
+    strip.innerHTML = `<span>${$t('chal_today_deck')}</span>${cd.deck.map(a => `<i title="${a.name}">${ico(a.id, 0)}</i>`).join('')}${chal.free ? `<em>${$t('chal_free_swipes')}</em>` : ''}`;
     document.body.appendChild(strip); }
-  applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state); BOXY = 168;
+  applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state); if (!ranked) BOXY = 168;
   if (ranked && o.state.challengeV2) { const v = o.state.challengeV2; chal.left = v.swipesLeft; const bar = document.createElement('div'); bar.id = 'ct-rule'; bar.innerHTML = `<b>${RANK_RULE[v.rule.id] || ''}</b><em></em>`; document.body.appendChild(bar); }
-  $('chud').classList.add('on'); phone('ui.levelup', .4);
+  $('chud').classList.add('on'); phone('ui.levelup', .4); if (ranked) { renderLane(o.state); laneGeo(); layout(); placeLane(); runFrom(chal.points); }
   { const ms = Math.max(0, chal.ends - Date.now()); tbarRun('chal', ms, ms); }
   chal.timer = setInterval(() => {
     const left = Math.max(0, chal.ends - Date.now()), seconds = Math.ceil(left / 1000);
@@ -8481,7 +8494,7 @@ async function startChallenge() {
     $('chud').classList.toggle('hurry', left < 10000); tbarHurry(left < 10000);
     $('fever-fx').classList.toggle('on', left < 10000); $('fever-fx').classList.toggle('ending', left < 5000);   // the red edge glow says the clock is running out
     if (seconds <= 5 && seconds > 0 && seconds !== chal.cd) { chal.cd = seconds; chalCount(seconds); }   // last five seconds: a big movie-style countdown
-    $('chud-s').textContent = chal.ranked ? $t('g19_points', chal.points) : '+' + fmtL(wallet.v) + ' P';
+    if (!chal.rolling) $('chud-s').textContent = chal.ranked ? $t('g19_points', chal.points.toLocaleString()) : '+' + fmtL(wallet.v) + ' P';
     if (!left) endChallenge();
   }, 150);
 }
@@ -8511,8 +8524,8 @@ async function endChallenge() {
   if (!chal || chal.ending || boardBusy) return;
   chal.ending = true; clearInterval(chal.timer);
   const mode = chal; const o = await api('challengeEnd');
-  autoOn = mode.auto; chal = null; burstStreak = 0; streakBadge(0, 0); burstStreak = mode.streak; $('chud').classList.remove('on', 'hurry'); tbarOff('chal'); $('fever-fx').classList.remove('on', 'ending'); document.body.classList.remove('chal-free', 'chal-on'); $('chal-deck')?.remove(); $('ct-rule')?.remove(); $('chal-count')?.remove(); if (!laneOn) BOXY = 129;
-  if (o.state) { applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state); }
+  autoOn = mode.auto; chal = null; burstStreak = 0; streakBadge(0, 0); burstStreak = mode.streak; $('chud').classList.remove('on', 'hurry'); tbarOff('chal'); $('fever-fx').classList.remove('on', 'ending'); document.body.classList.remove('chal-free', 'chal-on', 'contest-on', 'ct-nofv'); $('chal-deck')?.remove(); $('ct-rule')?.remove(); $('chal-count')?.remove(); if (!laneOn) BOXY = 129;
+  if (o.state) { applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state); renderLane(o.state); laneGeo(); layout(); placeLane(); }
   if (!o.ok) {  // say why instead of dropping the player on the board
     const el = $('chres');
     el.innerHTML = `<div class="card"><span class="l">${$t('daily_challenge_over')}</span><div class="note" style="margin:16px 0">${$t('chal_not_counted')}</div><button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
@@ -8522,12 +8535,12 @@ async function endChallenge() {
   track('challenge_end', { score: mode.ranked ? String(o.weeklyPoints) : o.scoreShort, league: mode.ranked ? 'L1' : 'L0', new_best: !!o.newBest });
   submitRank(o);
   const miruHint = takeMiruMerge('challenge_result'); miruMerged.delete('challenge_result');
-  const el = $('chres'), resultScore = mode.ranked ? $t('g19_points', o.weeklyPoints) : o.scoreShort + ' P';
+  const el = $('chres'), resultScore = mode.ranked ? $t('g19_points', o.weeklyPoints.toLocaleString()) : o.scoreShort + ' P';
   const cell = (l, v, x = '') => `<div class="cr-c"><span>${l}</span><b class="fit1">${v}</b>${x ? `<small>${x}</small>` : ''}</div>`;
   el.innerHTML = `<div class="card cr-fancy"><div class="cr-tu">${$t('time_up')}</div><div class="pt pt-ch"><div class="pt-r"></div><img class="pt-m" src="img/ui/mascot/${o.newBest ? 'b09' : 'j04'}.webp" alt=""><span class="pt-l">${$t('daily_challenge_over')}</span>
     <div class="cr-score"><div class="amt"><span class="v t-gold" id="cr-v">${mode.ranked ? resultScore : '0 P'}</span></div>${o.newBest ? `<div class="nb cr-stamp">${$t('new_best_2')}</div>` : ''}</div></div>
-    ${mode.ranked ? `<div class="note g19-conversion">${$t('g19_score_conversion_log', o.rule.rawTargetShort + (o.rule.rawUnit === 'P' ? ' P' : ''))}</div>` : ''}
-    <div class="cr-cells got">${mode.ranked ? cell($t(o.rule.rawUnit === 'P' ? 'cr_cleared' : 'cr_raw'), o.rawScoreShort + (o.rule.rawUnit === 'P' ? ' P' : '')) : ''}${cell($t('g19_day_best'), mode.ranked ? $t('g19_points', o.bestPoints) : o.bestShort + ' P')}${cell($t('cr_pieces'), `${PIECE}+${o.piecesGot}`, $t('pieces_owned', o.pieces))}</div>
+    ${mode.ranked ? runSplit(o) : ''}
+    <div class="cr-cells got">${mode.ranked ? cell($t(o.rule.rawUnit === 'P' ? 'cr_cleared' : 'cr_raw'), o.rawScoreShort + (o.rule.rawUnit === 'P' ? ' P' : '')) : ''}${cell($t('g19_day_best'), mode.ranked ? $t('g19_points', o.bestPoints.toLocaleString()) : o.bestShort + ' P')}${cell($t('cr_pieces'), `${PIECE}+${o.piecesGot}`, $t('pieces_owned', o.pieces))}</div>
     ${miruHint}<button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
   el.classList.add('on'); fitLines(el); sfx.badge(); phone('ui.bonus', .5);
   chalResultShow(el, mode.ranked ? null : o, !!o.newBest);
@@ -8653,11 +8666,11 @@ function laneDrop() {
   document.body.appendChild(c);
   c.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${to.left - r.left}px,${to.top - r.top}px) scale(1.25)`, opacity: .2 }], { duration: 240, easing: 'cubic-bezier(.5,0,.9,.6)' }).onfinish = () => c.remove();
 }
-const laneWanted = st => !!(started && st && (chal ? chal.contest && st.contest : st.boardGoal));
+const laneWanted = st => !!(started && st && (chal ? ptsRun() : st.boardGoal));
 const NO_GOAL = { id: 0, kind: 'burst', target: 1, progress: 0 };   // the contest has no board goal; its slot is hidden
 // 12-20 renewal: header row B (28px pills) sits 8px under row A; the lane (one app row tall) 10px under it. Measured from the DOM, so 640-tall letterboxed screens line up too
 function laneGeo() {
-  const cb = cv.getBoundingClientRect(), cu = $('chud'), lv = chal?.contest ? { height: 1, bottom: cu.offsetTop + cu.offsetHeight + 3 } : $('stage-lv').getBoundingClientRect(), en = $('stage-energy').getBoundingClientRect(); if (!cb.height) return;
+  const cb = cv.getBoundingClientRect(), cu = $('chud'), lv = ptsRun() ? { height: 1, bottom: cu.offsetTop + cu.offsetHeight + 3 } : $('stage-lv').getBoundingClientRect(), en = $('stage-energy').getBoundingClientRect(); if (!cb.height) return;
   const k = H / cb.height, top = Math.round((lv.height ? lv.bottom : en.height ? en.bottom : cb.top + 36) + 8);
   document.documentElement.style.setProperty('--gm-top', top + 'px');
   MINIY = (top + 14 - cb.top) * k; MINIK = 14 * k / 26; if (en.width) MINIR = (en.right - cb.left) * W / cb.width;
@@ -8681,11 +8694,11 @@ function renderLane(st) {
   if (!on) { laneGoal = null; if (laneFold) { laneFold = false; document.body.classList.remove('stage-fold', 'fold-peek'); } return; }
   { const sg0 = st.specialStage, f = !!(sg0 && sg0.activeMs > 0); if (f) twistEnd = performance.now() + sg0.activeMs; if (f !== laneFold) { laneFold = f; document.body.classList.toggle('stage-fold', f); if (!f) document.body.classList.remove('fold-peek'); else twistStart(sg0.kind); } }   // C: the twist stage folds the header and the dock
   laneJudge(st); laneSetPlay(st); el.classList.toggle('rm', !!reduce);
-  if (st.forecastPlan && (!chal || chal.contest) && !(st.specialStage && st.specialStage.activeMs > 0)) learn('plan', $t('lane_plan_tip'));
+  if (st.forecastPlan && (!chal || ptsRun()) && !(st.specialStage && st.specialStage.activeMs > 0)) learn('plan', $t('lane_plan_tip'));
   const fc = st.nextRefill, g = st.boardGoal || NO_GOAL, heat = st.spamHeatPermille > 0, sg = st.specialStage || null;   // specialStage: proposed 12-20 contract, read only if present
   const live = !!(sg && sg.activeMs > 0), at = sg && !live && sg.startsInSwipes > 0 ? sg.startsInSwipes : 0;
   const pn = !live && st.patternNote && Array.isArray(st.patternNote.apps) && st.patternNote.apps.length ? st.patternNote : null;
-  const fp = !live && (!chal || chal.contest) && st.forecastPlan && (st.forecastPlan.phase === 'possible' || st.forecastPlan.phase === 'ready') ? st.forecastPlan : null;   // 12-20 two-move plan: possible marks sourceSlot, ready marks slot 1 (the rows light on the board)
+  const fp = !live && (!chal || ptsRun()) && st.forecastPlan && (st.forecastPlan.phase === 'possible' || st.forecastPlan.phase === 'ready') ? st.forecastPlan : null;   // 12-20 two-move plan: possible marks sourceSlot, ready marks slot 1 (the rows light on the board)
   if (at === 1) bugIntro();
   const key = [fc ? fc.join(',') : '-', g.id, g.progress, g.target, g.kind, heat, at, live ? sg.kind + (sg.bonusLeft ?? '') : '', pn ? pn.id + '.' + pn.startsAtSlot + '.' + pn.apps.length : '', fp ? fp.phase + fp.app + (fp.sourceSlot ?? 2) : '', document.documentElement.lang].join('|');
   if (key !== laneKey) {
@@ -8757,7 +8770,7 @@ const el0 = () => $('lane');
 let planPopQ = null, planPopUntil = 0;
 function planPump() {   // the two-move success pop: once per reply, after the move's animation; waits only for a full level-up card
   const q = planPopQ; if (!q) return;
-  if (chal && !chal.contest || !laneOn) { planPopQ = null; return; }
+  if (chal && !ptsRun() || !laneOn) { planPopQ = null; return; }
   if (boardBusy || busy) return;
   const now = performance.now();
   if (!$('l3').hidden || uiModalOpen() || vnCur) { q.t0 = -1; return; }   // a card or another guide is up: show it when the board is back

@@ -67,11 +67,10 @@ class BoardPaceTest {
 
     @Test fun extendedLeagueIsMonotonic() {
         for (rule in ChallengeRule.entries) {
-            val p = rule.target.toBigInteger()
-            assertEquals((rule.target/2*1000/rule.target).toInt(),rule.normalized(p/2.toBigInteger()))
-            assertEquals(1000,rule.normalized(p))
-            assertEquals(2000,rule.normalized(p*10.toBigInteger()))
-            assertEquals(3000,rule.normalized(p*100.toBigInteger()))
+            val small = 1000.toBigInteger(); val big = small*10.toBigInteger()
+            assertEquals(3000,rule.points(0.toBigInteger(),small))
+            for (raw in listOf(5L,50L,500L)) assertTrue(rule.points(raw.toBigInteger(),small) < rule.points(raw.toBigInteger(),big))
+            assertTrue(rule.points(900.toBigInteger(),small) > rule.points(90.toBigInteger(),small))
         }
     }
 

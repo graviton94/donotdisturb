@@ -1857,8 +1857,8 @@
 "fa3a462876"
 ],
 "ui:chal_same_board": [
-"1df113f559",
-"59e1128a28"
+"c69c598f7f",
+"6a5026f8ea"
 ],
 "ui:chal_time": [
 "d14b614d7d",
@@ -2093,8 +2093,8 @@
 "a5dbf29c40"
 ],
 "ui:contest_same": [
-"82c95e6be4",
-"e2d6945bdc"
+"6e06020380",
+"616f650514"
 ],
 "ui:contest_spam": [
 "8ca56e8435",
@@ -2249,8 +2249,8 @@
 "ac4f19a288"
 ],
 "ui:cr_raw": [
-"6a904a98e9",
-"2671495a34"
+"821ef0c2d5",
+"e86a90ae49"
 ],
 "ui:crash_sub": [
 "15368d9ed8",
@@ -2869,8 +2869,8 @@
 "40e4701c97"
 ],
 "ui:first_help_challenge": [
-"2d3ce76005",
-"0d927ee75e"
+"2f53df0a04",
+"77324ffcf1"
 ],
 "ui:first_help_cos": [
 "1f3751db81",
@@ -3651,10 +3651,6 @@
 "ui:g19_score_conversion": [
 "9f2a5e73ed",
 "61d8f89c6b"
-],
-"ui:g19_score_conversion_log": [
-"64ab7b5994",
-"798d8b7600"
 ],
 "ui:g19_stage": [
 "ad9114c552",
@@ -6368,6 +6364,14 @@
 "6d68f5d595",
 "e8d4ecdea6"
 ],
+"ui:rank_from": [
+"8908f60248",
+"5e4a5bccd6"
+],
+"ui:rank_grow": [
+"da23963e22",
+"64cfaeafa2"
+],
 "ui:rank_guest": [
 "a846ae671c",
 "885205c538"
@@ -6391,6 +6395,14 @@
 "ui:rank_posted": [
 "a8f11cfbc3",
 "f998457344"
+],
+"ui:rank_power": [
+"ef62953ab6",
+"51c2fd502e"
+],
+"ui:rank_power_hint": [
+"c6bede242c",
+"159e13a5ac"
 ],
 "ui:rank_receipt": [
 "6d971bb27c",
@@ -6655,6 +6667,10 @@
 "ui:run_foot": [
 "f7d37f4b1f",
 "107a080ed9"
+],
+"ui:run_gain": [
+"b442b83075",
+"a38b13251b"
 ],
 "ui:run_level": [
 "8d4034d2f0",

@@ -16,19 +16,20 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   const main = async () => { const s = await p.evaluate(() => window.__api('snapshot')); return { ids: s.rows.map(r => r.id).join(), contest: !!s.contest, energy: s.energy, wallet: s.wallet }; };
   await open(); const m0 = await main();
 
-  await week(); ok(await p.evaluate(() => document.querySelectorAll('.ct-apps i').length) === 6, 'shared deck is not 6 apps');
+  await week(); const own = await p.evaluate(async () => { const m = (await window.__api('meta')).contest; return [m.power, m.deck.length, document.querySelectorAll('.ct-apps i').length, Number(document.querySelector('.gr-pw b').textContent.replace(/\D/g, ''))]; }); ok(own[0] > 0 && own[1] === own[2] && own[0] === own[3], 'own deck and growth score are not shown: ' + own);
   ok(await p.evaluate(() => /위/.test(document.querySelector('.ct-me')?.textContent || '')), 'no rank card'); await p.screenshot({ path: out + '/0-sheet.png' });
-  await start();
+  await start(); ok((await chal()).points === own[0], 'the run does not open at the growth score');
   ok(await p.evaluate(() => !document.getElementById('lane').hidden && document.querySelectorAll('#lane .lq .ic').length >= 2), 'no forecast lane in the contest');
   const hud = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r('#chud'), c = r('#ct-rule'), l = r('#lane'); return [a.bottom <= c.top, c.bottom <= l.top, a.top >= 0]; });
   ok(hud.every(Boolean), 'contest HUD overlaps ' + hud);
   const t0 = Date.now(); let last = await chal();
   await p.evaluate(() => { window.__passed = 0; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.classList?.contains('ct-pass')) window.__passed++; }))).observe(document.body, { childList: true }); });
-  while (last && Date.now() - t0 < 95000) { await swipe(); await p.waitForTimeout(350); const c = await chal(); if (c) last = c; else break; if (last.left === 15) await p.screenshot({ path: out + '/1-run.png' }); }
+  while (last && Date.now() - t0 < 150000) { await swipe(); await p.waitForTimeout(350); const c = await chal(); if (c) last = c; else break; if (last.left === 15) await p.screenshot({ path: out + '/1-run.png' }); }
   await p.waitForSelector('#chres.on', { timeout: 6000 }).catch(() => errors.push('no result card')); await p.waitForTimeout(1700);
   const shown = await p.evaluate(() => Number((document.getElementById('cr-v')?.textContent || '').replace(/\D/g, '')));
   ok(last.left === 0, 'run did not use every swipe: ' + last.left); ok(shown > 0 && shown === last.next, `result ${shown} is not the core score ${last.next}`);
   await p.waitForSelector('.cr-cells', { timeout: 4000 }).catch(() => errors.push('no rank on the result')); await p.screenshot({ path: out + '/2-result.png' });
+  const split = await p.evaluate(() => [...document.querySelectorAll('.cr-split b')].map(e => Number(e.textContent.replace(/\D/g, '')))); ok(split[0] === own[0] && split[0] + split[1] === shown, 'result does not add up: ' + split);
   ok(await p.evaluate(() => window.__passed > 0), 'no rival was passed in the run'); ok(await p.evaluate(() => !document.querySelector('#acquisition.on,.ct-pass')), 'something lies over the contest result'); ok(await p.evaluate(() => !document.querySelector('#toasts .toast')), 'an error toast at the end of the run');
   const m1 = await main(); ok(!m1.contest && m1.ids === m0.ids && String(m1.wallet) === String(m0.wallet), 'main game changed by the run');
   await p.evaluate(() => document.getElementById('chres-ok').click()); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });

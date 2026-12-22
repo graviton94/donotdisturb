@@ -1,0 +1,135 @@
+package com.graviton94.notificationcleaner.core
+
+import java.math.BigInteger
+import java.math.BigInteger.ZERO
+
+/**
+ * What a ranked run takes from the player's game: everything grown (levels, stars, cards, assists, deck research,
+ * backup and cloud items), nothing timed, spendable or personal. The server rebuilds the same board from it.
+ */
+object RankedBuild {
+    const val MAX_BYTES = 48_000
+    private const val MAX_DECK = 12
+    /** Not swiped as rows, or paid by taps and visits a move list does not hold. */
+    private val offBoard = setOf(EventCard.Drill, EventCard.Birthday, EventCard.Dnd)
+    private const val RUN_SWIPES = 100
+
+    fun of(s: GameState): GameState {
+        val b = s.backup
+        val c = b.cloud
+        val a = c.account
+        return GameState(rulesVersion = s.rulesVersion, rows = listOf(Row(1, RowKind.App, s.active.first())), rng = 0, nextId = 2,
+            energy = 1, level = s.level, appLevels = s.appLevels, active = s.active,
+            events = s.events, equipped = s.equipped.filter { it !in offBoard }, assists = s.assists, pro = s.pro,
+            deckUpgrades = s.deckUpgrades,
+            backup = Backup(items = b.items, resets = b.resets, lifetime = b.lifetime, lifetimeWide = b.lifetimeWide,
+                bestLevel = b.bestLevel, legacyAppUnlockLevel = b.legacyAppUnlockLevel,
+                cloud = Cloud(items = c.items, syncs = c.syncs, lifetime = c.lifetime, lifetimeWide = c.lifetimeWide,
+                    packResets = c.packResets, account = Account(premium = a.premium, streak = a.streak,
+                        collectedApps = a.collectedApps, rankRecords = a.rankRecords,
+                        prestigeExchange = a.prestigeExchange?.let { PrestigeExchangeInventory(generation = it.generation, mutation = it.mutation) }))))
+    }
+
+    fun encode(build: GameState): String = SaveCodec.encode(build)
+
+    fun decode(text: String): GameState {
+        require(text.length <= MAX_BYTES)
+        val b = of(SaveCodec.decode(text))
+        require(b.active.size in 1..MAX_DECK && b.active.distinct().size == b.active.size && b.appLevels.keys.containsAll(b.active))
+        require(b.appLevels.all { (id, level) -> Catalog.hasApp(id) && level > 0 })
+        require(b.account.premium.all { (id, stars) -> Catalog.hasApp(id) && stars in 0..5 })
+        require(b.equipped.distinct().size == b.equipped.size && b.events.containsAll(b.equipped))
+        return b
+    }
+
+    /** What the whole deck pays when every app is cleared once: the size of the player's growth. */
+    fun strength(engine: Engine, build: GameState): BigInteger =
+        build.active.fold(ZERO) { sum, id -> sum + engine.earn(build, id, BigInteger.TWO, 0, EarnCtx(direct = true)) }.max(BigInteger.ONE)
+
+    /** Ten times the amount is 1,000 more points, however large growth gets. */
+    fun points(amount: BigInteger): Int {
+        if (amount <= BigInteger.ONE) return 0
+        val digits = amount.toString()
+        val head = digits.take(15)
+        val log = StrictMath.log10(head.toDouble()) + (digits.length - head.length)
+        return StrictMath.floor(1_000 * log + 1e-6).toInt().coerceAtMost(ChallengeRule.MAX_WEEKLY_POINTS)
+    }
+
+    private val engines = java.util.concurrent.ConcurrentHashMap<Pair<Int, Int>, Engine>()
+    /** [edition] is RuleSet.growthEdition of the player's game: 0 or 1. */
+    fun engine(edition: Int, spamEverySwipes: Int = 0): Engine {
+        require(edition in 0..1)
+        return engines.getOrPut(edition to spamEverySwipes) {
+            val r = (if (edition == 1) RuleSet.growthV1() else RuleSet.play()).copy(firstRunFreeSwipes = 0)
+            Engine(if (spamEverySwipes > 0) r.copy(spamEverySwipes = spamEverySwipes) else r)
+        }
+    }
+
+    /** The player's own deck on a fresh board. The arrangement and the random order come from [seed], the same for everyone. */
+    fun board(engine: Engine, build: GameState, at: Long, seed: Long, spamRows: Int = 0, fever: Boolean = false): GameState {
+        val rows = engine.rules.baseRows
+        val spam = (1..spamRows).map { it * rows / (spamRows + 1) }
+        val rng = Rng(seed xor 0x7B0A2D00L)
+        val list = List(rows) { i ->
+            val row = Row(i + 1L, RowKind.App, build.active[rng.next(build.active.size)], count = 1 + rng.next(2), threshold = engine.rules.threshold)
+            if (i in spam) Row(row.id, RowKind.Spam, copyAt = RUN_SWIPES + 1 + engine.rules.spamCopyAfterSwipes) else row
+        }
+        return engine.restoreBoard(build.copy(rulesVersion = engine.rules.version, rows = list, nextId = list.size + 1L, rng = seed,
+            energy = engine.energyCap(build), freeSwipes = 300, swipes = RUN_SWIPES,
+            prestigeRhythm = PrestigeRhythm(cycleStartedAt = at.takeIf { engine.rules.progressionV3 }),
+            feverGaugeBp = if (fever) 10_000 else 0))
+    }
+}
+
+/**
+ * One ranked run, live or replayed. It runs on its own clock ([startAt] + elapsed), so the server plays the moves
+ * back to the same score. Growth stays what it was at the start: P earned here never raises the level.
+ */
+abstract class RankedPlay(val engine: Engine, val build: GameState, board: GameState,
+    private val startAt: Long, val swipeLimit: Int, val runMs: Long, val hasFever: Boolean) {
+    var state: GameState = board
+        private set
+    val moves = mutableListOf<RankMove>()
+    var swipes = 0
+        private set
+    val strength: BigInteger = RankedBuild.strength(engine, build)
+    /** Points the player's growth is worth before the first swipe. */
+    val power: Int = RankedBuild.points(strength)
+    abstract val points: Int
+    protected abstract fun score(o: SwipeOutcome)
+
+    fun at(ms: Long) = startAt + ms
+    fun over(ms: Long) = swipes >= swipeLimit || ms >= runMs
+
+    fun swipe(rowId: Long, ms: Long, visuals: Boolean = false): SwipeOutcome? {
+        if (rowId <= 0 || over(ms)) return null
+        val o = engine.swipe(state, rowId, at(ms), visuals = visuals) ?: return null
+        val out = o.copy(beats = o.beats.filter { it !is Beat.LevelUp }, state = o.state.copy(level = build.level, runEarned = ZERO,
+            feverGaugeBp = if (hasFever) o.state.feverGaugeBp else 0))
+        state = out.state
+        moves += RankMove(rowId, ms)
+        swipes++
+        score(out)
+        return out
+    }
+
+    fun fever(ms: Long): Boolean {
+        if (!hasFever || ms >= runMs) return false
+        val next = engine.startFever(state, at(ms))
+        if (next === state) return false
+        state = next
+        moves += RankMove(Contest.FEVER_ROW, ms)
+        return true
+    }
+
+    fun replay(list: List<RankMove>): Int {
+        var last = 0L
+        for ((id, ms) in list) {
+            require(ms in last until runMs)
+            last = ms
+            require(if (id == Contest.FEVER_ROW) fever(ms) else swipe(id, ms) != null)
+        }
+        require(swipes > 0)
+        return points
+    }
+}

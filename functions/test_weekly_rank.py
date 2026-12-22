@@ -32,7 +32,7 @@ class RankedReceiptTest(unittest.TestCase):
         self.day = 1
         self.assertEqual(12, SWIPE_LIMITS[(self.day + 3) % 7])
         self.payload = {"runId": "f" * 32, "points": 20, "titleId": "",
-                        "moves": [{"rowId": 2, "atMs": 30}]}
+                        "moves": [{"rowId": 2, "atMs": 30}], "build": "{}", "edition": 0}
 
     def test_two_account_attempts_per_utc_day_and_no_reopen(self):
         from weekly_rank import issue_run, open_run
@@ -86,7 +86,8 @@ class RankedReceiptTest(unittest.TestCase):
 
 class ContestTest(unittest.TestCase):
     def setUp(self):
-        self.payload = {"runId": "a" * 32, "points": 40, "titleId": "", "moves": [{"rowId": 0, "atMs": 5}, {"rowId": 3, "atMs": 9}]}
+        self.payload = {"runId": "a" * 32, "points": 40, "titleId": "", "moves": [{"rowId": 0, "atMs": 5}, {"rowId": 3, "atMs": 9}],
+                        "build": "{}", "edition": 1}
 
     def test_board_week_and_daily_runs(self):
         from weekly_rank import CONTEST_ATTEMPTS, contest_board, contest_week, issue_run
@@ -105,8 +106,10 @@ class ContestTest(unittest.TestCase):
         from weekly_rank import contest_shape, reject_contest
 
         self.assertTrue(contest_shape(self.payload))
-        self.assertFalse(contest_shape({**self.payload, "points": 100_001}))
+        self.assertFalse(contest_shape({**self.payload, "points": 1_000_001}))
         self.assertFalse(contest_shape({**self.payload, "extra": 1}))
+        for bad in ({"build": ""}, {"build": "x" * 48_001}, {"build": 3}, {"edition": 2}, {"edition": True}):
+            self.assertFalse(contest_shape({**self.payload, **bad}))
         self.assertIsNone(reject_contest(self.payload, 10))
         self.assertEqual("timing_or_move", reject_contest(self.payload, 8))
         self.assertEqual("window", reject_contest(self.payload, 330_000))

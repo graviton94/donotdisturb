@@ -21,15 +21,17 @@ class RankReplayTest {
             val output = Json.parseToJsonElement(session.challengeEnd(at + 60_000)).jsonObject
             val moves = Json.decodeFromString<List<RankMove>>(output.getValue("rankMoves").toString())
             assertEquals(10, moves.size)
-            val verified = RankReplay.verify(RankRun(day, moves))
+            val verified = RankReplay.verify(RankRun(day, moves, output.getValue("build").jsonPrimitive.content))
             assertEquals(output.getValue("weeklyPoints").jsonPrimitive.int, verified.points)
             assertEquals(ChallengeRule.today(at).swipeLimit, verified.swipeLimit)
         }
     }
 
+    private val build = RankedBuild.encode(RankedBuild.of(Engine(RuleSet.play()).newGame(0, 3)))
+
     @Test fun impossibleRowsTimingAndBudgetAreRejected() {
-        assertFailsWith<IllegalArgumentException> { RankReplay.verify(RankRun(0, listOf(RankMove(999, 1)))) }
-        assertFailsWith<IllegalArgumentException> { RankReplay.verify(RankRun(0, listOf(RankMove(1, 60_000)))) }
-        assertFailsWith<IllegalArgumentException> { RankReplay.verify(RankRun(1, List(13) { RankMove(1, 1) })) }
+        assertFailsWith<IllegalArgumentException> { RankReplay.verify(RankRun(0, listOf(RankMove(999, 1)), build)) }
+        assertFailsWith<IllegalArgumentException> { RankReplay.verify(RankRun(0, listOf(RankMove(1, 60_000)), build)) }
+        assertFailsWith<IllegalArgumentException> { RankReplay.verify(RankRun(1, List(13) { RankMove(1, 1) }, build)) }
     }
 }

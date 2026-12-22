@@ -148,6 +148,7 @@ class SkillPlayTest {
         val w=WebSession(e,s,t)
         assertTrue(json(w.challengeStartV2(t))["ok"]!!.jsonPrimitive.boolean)
         val out=json(w.swipe(w.state.rows.first().id,t+100,true))
-        assertFalse("judge" in out || "feverPlaybackToken" in out)
+        assertFalse("feverPlaybackToken" in out)
+        assertEquals(s.account.skill, w.saveState().account.skill)
     }
 }

@@ -212,7 +212,7 @@ class InfiniteGrowthTest {
         }
     }
 
-    @Test fun rotatingRankedRulesAreSharedAndNeverReadNormalPower() {
+    @Test fun rotatingRankedRulesAreSharedAndPlayTheOwnDeck() {
         val rules = (0..6).map { ChallengeRule.today(now + it * DAY_MS) }
         assertEquals(7, rules.distinct().size)
         val s = veteran().withAccount { it.copy(premium = mapOf("memo" to 5), credits = 9_000) }
@@ -220,8 +220,11 @@ class InfiniteGrowthTest {
         val b = WebSession(state = engine.newGame(now, 497), now = now)
         fun payload(response: String) = Json.parseToJsonElement(response).jsonObject
         assertEquals(payload(a.challengeStartV2(now))["rule"], payload(b.challengeStartV2(now))["rule"])
-        assertEquals(a.state.rows, b.state.rows)
-        assertEquals(a.state.account.premium, b.state.account.premium)
+        assertEquals(s.active, a.state.active)
+        assertEquals(5, a.state.account.stars("memo"))
+        assertEquals(0, a.state.account.credits)
+        fun power(w: WebSession) = payload(w.snapshot(now))["challengeV2"]!!.jsonObject["power"]!!.jsonPrimitive.content.toInt()
+        assertTrue(power(a) > power(b))
         val first = a.state.rows.first().id
         assertEquals("false", payload(a.fever(now + 1))["ok"]!!.jsonPrimitive.content)
         assertEquals("true", payload(a.swipe(first, now + 1))["ok"]!!.jsonPrimitive.content)

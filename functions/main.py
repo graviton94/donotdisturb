@@ -324,7 +324,7 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
     reason = reject_run(payload, day, now - run["startedAtMs"]) if attempt_shape(payload) else "invalid_payload"
     if not reason:
         try:
-            reason = replay_reason(payload, replay(day, payload["moves"]), day)
+            reason = replay_reason(payload, replay(day, payload), day)
         except (ValueError, OSError):
             # The lease expires shortly and the host may retry the same run.
             raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "rank verification unavailable") from None
@@ -355,7 +355,7 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
 
 @https_fn.on_call(region=REGION, max_instances=10)
 def beginContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
-    """Weekly contest: hand out one of today's runs. The board itself is the same for everyone all week."""
+    """Weekly contest: hand out one of today's runs. Everyone plays their own deck."""
     now, day, date, _, db, uid, _ = _rank_context(req)
     if contest_week((now + CONTEST_MS) // DAY_MS) != contest_week(day):
         return {"ok": False, "reason": "week_ending"}
@@ -420,7 +420,7 @@ def submitContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
     reason = reject_contest(payload, now - run["startedAtMs"]) if contest_shape(payload) else "invalid_payload"
     if not reason:
         try:
-            reason = contest_reason(payload, replay_contest(contest_week(day), payload["moves"]))
+            reason = contest_reason(payload, replay_contest(contest_week(day), payload))
         except (ValueError, OSError):
             raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "rank verification unavailable") from None
 

@@ -8,36 +8,61 @@ class ContestTest {
     private fun json(raw: String) = Json.parseToJsonElement(raw).jsonObject
     private fun JsonObject.int(k: String) = getValue(k).jsonPrimitive.int
 
-    @Test fun everyoneStartsFromTheSameBoardWhateverTheyOwn() {
-        val a = WebSession(now = t)
-        val rich = Engine(RuleSet.play()).newGame(t, 9).let { it.copy(level = 90).withAccount { a -> a.copy(premium = mapOf("memo" to 5), passUntil = t + DAY_MS) } }
-        val b = WebSession(state = rich, now = t)
-        val rows = listOf(a, b).map { json(it.contestStart(t)).getValue("state").jsonObject.getValue("rows") }
-        assertEquals(rows[0], rows[1])
-        for (w in 2950L..2990L) {
-            assertEquals(6, Contest.deck(w).size)
-            assertEquals(if (ContestTheme.of(w) == ContestTheme.Spam) 2 else 0, Contest.board(w).rows.count { it.kind == RowKind.Spam })
+    private val e = Engine(RuleSet.play())
+    private fun grown(level: Int, rank: Int, stars: Int = 0) = e.newGame(t, 9).let { s ->
+        val apps = Catalog.apps.filter { it.tier <= 6 }.take(6).map { it.id }
+        s.copy(level = level, appLevels = apps.associateWith { rank }, active = apps)
+            .withAccount { a -> a.copy(premium = apps.associateWith { stars }, passUntil = t + DAY_MS) } }
+
+    private fun play(s: WebSession, start: Long): JsonObject {
+        var at = start
+        while (true) {
+            at += 1_700
+            s.snapshot(at); s.panel(at); s.meta(at)   // the page polls: polling must not change the run
+            if (json(s.snapshot(at)).getValue("fever").jsonObject.getValue("ready").jsonPrimitive.boolean)
+                assertTrue(json(s.fever(at)).getValue("ok").jsonPrimitive.boolean)
+            val id = json(s.hint(at)).getValue("id").jsonPrimitive.longOrNull ?: break
+            if (!json(s.swipe(id, at)).getValue("ok").jsonPrimitive.boolean) break
         }
+        assertEquals("contest_over", json(s.swipe(1, at)).getValue("reason").jsonPrimitive.content)
+        return json(s.contestEnd(at))
+    }
+    private fun run(o: JsonObject) = ContestRun(o.int("week").toLong(), Json.decodeFromString(o.getValue("moves").toString()),
+        o.getValue("build").jsonPrimitive.content, o.int("edition"))
+
+    @Test fun growthDecidesTheScore() {
+        val small = grown(20, 10); val more = grown(20, 12); val big = grown(60, 60, 3)
+        val power = listOf(small, more, big).map { RankedBuild.points(RankedBuild.strength(RankedBuild.engine(0), RankedBuild.of(it))) }
+        assertTrue(power[0] < power[1] && power[1] < power[2], "$power")
+        val ends = listOf(small, big).map { g -> val s = WebSession(state = g, now = t); s.contestStart(t)
+            assertEquals(g.active, s.state.active); play(s, t) }
+        ends.forEach { assertEquals(it.int("points"), Contest.replay(run(it))) }
+        assertTrue(ends[0].int("points") < ends[1].int("power"), "a much bigger game starts above a small one's result")
+        assertEquals(3_000, RankedBuild.points(1000.toBigInteger()))
+        assertEquals(150_000, RankedBuild.points(java.math.BigInteger.TEN.pow(150)))
+        for (w in 2950L..2990L)
+            assertEquals(if (ContestTheme.of(w) == ContestTheme.Spam) 2 else 0, Contest.board(w, RankedBuild.of(small)).rows.count { it.kind == RowKind.Spam })
+    }
+
+    @Test fun theBuildHoldsGrowthOnly() {
+        val s = grown(60, 60, 3).withAccount { it.copy(credits = 500, boostUntil = t + DAY_MS, weeklyOwnerKey = "owner", processedClaims = listOf("claim")) }
+            .copy(wallet = 99.toBigInteger())
+        val text = RankedBuild.encode(RankedBuild.of(s))
+        for (key in listOf("owner", "claim", "boostUntil", "credits", "passUntil", "wallet")) assertFalse(key in text, key)
+        assertEquals(RankedBuild.of(s), RankedBuild.decode(text))
+        assertTrue(text.length < RankedBuild.MAX_BYTES / 4)
+        assertFailsWith<IllegalArgumentException> { RankedBuild.decode(RankedBuild.encode(RankedBuild.of(s.withAccount { it.copy(premium = mapOf("memo" to 50)) }))) }
+        assertFailsWith<IllegalArgumentException> { RankedBuild.decode(RankedBuild.encode(RankedBuild.of(s).copy(active = listOf("weather", "nothing")))) }
     }
 
     @Test fun serverReplayMatchesTheClientForEveryTheme() {
         for (week in 2960L..2965L) {
             val now = Contest.start(week) + 3 * DAY_MS + 777
-            val s = WebSession(now = now)
+            val s = if (week % 2 == 0L) WebSession(state = grown(40, 30, 5), now = now) else WebSession.growthV1(growthFixture(Engine(RuleSet.growthV1()), "set", now), now)
             val saved = s.saveState()
             assertTrue(json(s.contestStart(now)).getValue("ok").jsonPrimitive.boolean)
-            var at = now
-            while (true) {
-                at += 1_700
-                s.snapshot(at)   // the page polls: polling must not change the run
-                if (json(s.snapshot(at)).getValue("fever").jsonObject.getValue("ready").jsonPrimitive.boolean)
-                    assertTrue(json(s.fever(at)).getValue("ok").jsonPrimitive.boolean)
-                val id = json(s.hint(at)).getValue("id").jsonPrimitive.longOrNull ?: break
-                if (!json(s.swipe(id, at)).getValue("ok").jsonPrimitive.boolean) break
-            }
-            assertEquals("contest_over", json(s.swipe(1, at)).getValue("reason").jsonPrimitive.content)
-            val end = json(s.contestEnd(at))
-            val run = ContestRun(week, Json.decodeFromString<List<RankMove>>(end.getValue("moves").toString()))
+            val end = play(s, now)
+            val run = run(end)
             assertEquals(Contest.SWIPES, end.int("swipes"))
             if (ContestTheme.of(week) == ContestTheme.Fever) assertTrue(run.moves.any { it.rowId == Contest.FEVER_ROW })
             assertEquals(end.int("points"), Contest.replay(run))

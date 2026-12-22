@@ -5,6 +5,7 @@
 > 사용자 지시: 주도 세션은 당분간 토큰이 없음. 전달할 말과 피드백은 여기에 계속 쌓고, 주도 세션이 돌아오면 이 절 하나로 한 번에 전달함. 그동안 화면 세션은 코어·규칙·수치를 건드리지 않고 화면 일만 이어감. 매 라운드 회신문은 만들지 않음.
 
 **참고로 알릴 것 (답 필요 없음)**
+- **순위전 규칙이 바뀜(12/22 사용자 결정: "랭킹전은 다 키운만큼으로").** skill-play.md의 고정 덱 원칙을 뒤집고 화면 세션이 코어까지 바꿈: `Ranked.kt`(성장 스냅샷·판·재생), `Contest.kt`, `ChallengeRules.kt`, `RankReplay.kt`, `WebSession.kt`, functions. 본편 밸런스 숫자는 그대로. 고정 덱을 전제로 한 테스트 5개(InfiniteGrowth, StarEvolution, DeckDisplay, SkillPlay, BoardPace)를 새 규칙으로 고침.
 - 38a56877 병합과 미리보기 문구 2건 보완 끝(97cd59fd). 고성급 덱 기본 적용은 12/22 사용자 승인으로 켬.
 - 12/22 화면 변경은 모두 표시만 바뀜: 미래시 띠·점수판 배경, 미루 대사, 정보 카드, 점수판 아래 글자 정렬, 점수 가운데 맞춤. 상세는 docs/status/screen.md.
 - 12/22 사용자 지시로 "주간 경쟁 콘텐츠·숙련도 업적"은 화면 세션이 맡음. 코어에 `Contest.kt`·`Mastery.kt`·`Account.skill` 추가, functions에 `beginContest`·`submitContest` 추가, 기존 규칙·수치는 그대로. 규격은 docs/balance/api-changes.md 맨 위. 병합할 때 `WebSession.kt`의 `putForecast`(예고 정보 묶음)와 `swipe` 끝부분을 확인할 것.

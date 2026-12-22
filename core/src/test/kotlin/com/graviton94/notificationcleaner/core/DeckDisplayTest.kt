@@ -64,16 +64,15 @@ class DeckDisplayTest {
         assertTrue(json(WebSession(engine,first,now).swipe(1,now)).items("setFired").isEmpty())
     }
 
-    @Test fun challengeDoesNotUseTheHomeDeck() {
+    @Test fun challengePlaysTheHomeDeckWithItsStars() {
         val w=WebSession(engine,fixture("linkMedia"),now)
         assertEquals(JsonPrimitive(true),json(w.challengeStartV2(now))["ok"])
         val snap=json(w.snapshot(now))
         assertNull(snap["prestigeExchange"])
-        assertNull(snap["setProgress"])
-        assertTrue(snap.items("deckApps").all { it["stars"]==JsonPrimitive(0) })
+        assertEquals(fixture("linkMedia").active,w.state.active)
+        assertTrue(snap.items("deckApps").any { it["stars"]!=JsonPrimitive(0) })
         val id=snap.items("rows").first().getValue("id").jsonPrimitive.long
         val out=json(w.swipe(id,now+100))
         assertEquals(JsonPrimitive(true),out["ok"])
-        assertNull(out["setFired"])
     }
 }

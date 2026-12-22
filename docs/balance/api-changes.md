@@ -3,7 +3,10 @@
 ## 주간전 · 숙련도 (12/22, 화면 세션 담당)
 
 ### 1. 주간전 규칙
-- 다른 유저와 겨루는 주 단위 경쟁. 한 주(UTC 월요일 0시 시작) 동안 모두 같은 앱 6개·레벨·판·순서로 30번 밀기, 한 판 5분. 가진 앱·결제·성장은 점수에 들어가지 않음.
+- **순위는 키운 만큼(12/22 사용자 결정).** 주간전과 일일 도전 순위전 모두 내 덱·앱 레벨·별·세트·덱 연구·보조·백업·클라우드 강화 그대로 싸움. 예전의 "모두 같은 고정 덱" 규칙은 없어짐.
+- 점수 = **성장 점수 + 이번 판 점수**. 성장 점수는 덱의 모든 앱을 한 번씩 치울 때 버는 P를 로그로 바꾼 값(10배 = +1000점, 상한 1,000,000)이고 판은 이 점수에서 시작함. 끝없이 커져도 읽을 수 있고, 10배 차이는 실력으로 못 뒤집지만 비슷한 사람끼리는 실력으로 갈림(한 판 약 300~900점).
+- 가져가지 않는 것: 수입 부스트·패스·체험 변이처럼 기한이 있는 것, P·데이터·계정 정보, 방문·탭으로 버는 카드(알림훈련·생일 축하). 판 안에서는 레벨이 오르지 않음.
+- 한 주(UTC 월요일 0시 시작) 30번 밀기, 한 판 5분. 줄 배치와 난수 씨앗은 그 주 모두 같고 앱만 내 덱.
 - 주제 3개가 매주 돌아감. 기본은 터짐 1번 10점.
   - `plan` 두 수 성공 +50, 예고 적중 +5
   - `spam` 스팸을 밀어 낸 터짐은 3배. 이 주에만 스팸이 4번마다 나오고(보통 11번) 두 줄이 깔린 채 시작. 중앙값: 무작위 100, 눈앞만 봄 440, 한 수 앞까지 봄 860점
@@ -12,12 +15,14 @@
 
 ### 2. 코어 응답
 - `contestStart` → `{ok, info, state}`, 거절 이유 `active`(이미 도는 판), `week_close`(주가 5분 안에 바뀜).
-- 도는 동안 `swipe`·`fever`·`snapshot`·`hint`는 주간전 판에 적용. 밀기 응답에 `contestPoints`, 상태에 `contest {theme, points, swipesLeft, remainingMs}`와 예고 정보(`nextRefill`, `forecastPlan`, `combo` 등).
-- `contestEnd` → `{ok, week, theme, points, swipes, moves, state}`. 본 게임은 시작 전 그대로 돌아옴.
-- `meta.contest {week, theme, nextTheme, swipes, endsAt, runMs, deck}`.
+- 도는 동안 `swipe`·`fever`·`snapshot`·`hint`는 주간전 판에 적용. 밀기 응답에 `contestPoints`, 상태에 `contest {theme, points, power, swipesLeft, remainingMs}`(`points`는 성장 점수를 포함)와 예고 정보(`nextRefill`, `forecastPlan`, `combo` 등).
+- `contestEnd` → `{ok, week, theme, points, power, swipes, moves, edition, build, state}`. 본 게임은 시작 전 그대로 돌아옴.
+- `meta.contest {week, theme, nextTheme, swipes, endsAt, runMs, deck, power}`. `deck`은 내 덱 `{id, name, level, stars}`, `power`는 지금 성장 점수. `meta`의 `deck`·`power`도 같음(일일 도전).
+- 일일 도전 `challengeStartV2`: 본편 규칙과 예고·콤보를 그대로 쓰고 피버만 없음. `challengeV2 {rule, swipesLeft, weeklyPoints, power}`, `challengeEnd`에 `power`, `edition`, `build`. 점수 = 1000·log10(덱의 힘 + 규칙으로 번 양). 횟수를 세는 요일은 횟수 × 덱의 힘(긴 연쇄 ×10, 서로 다른 앱 ×3)으로 바꿔 더함.
+- `build`는 성장만 담은 저장 문자열(보통 0.3~3KB, 상한 48,000자), `edition`은 규칙판(0 기본, 1 성장판). 코드는 `Ranked.kt`.
 
 ### 3. 서버
-- `beginContest` → `runId`, `submitContest(runId, moves)` → 서버가 다시 돌려 점수를 계산해 `YYYY-Www-C1` 판에 저장. 검증 서버 경로는 `/contest/verify`.
+- `beginContest` → `runId`, `submitContest(runId, points, titleId, moves, build, edition)`(일일 `submitWeeklyL1`도 같은 모양) → 서버가 다시 돌려 점수를 계산해 `YYYY-Www-C1` 판에 저장. 검증 서버 경로는 `/contest/verify`.
 - `settleWeekly`가 일일 리그와 주간전을 함께 정산. **배포 전에는 순위가 비어 있고 연습만 됨.**
 - 같이 고침: 앱이 일일 도전 순위를 예전 형식으로 보내 새 서버가 받지 않던 문제. 이제 시작할 때 `beginWeeklyL1`, 끝날 때 밀기 기록을 보냄.
 
@@ -309,7 +314,7 @@ rowId는 직접 밀 가운데 줄 ID, matchIds는 위·아래 순서다. app은 
 
 ### 3. 일일 도전과 개발 전용 상태
 
-- 도전 원점수 R, 요일 기준 T. R≤T에서는 floor(1000R/T), 초과분은 1000+floor(1000 log10(R/T)). 10배면 2000점이다. maxWeeklyPointsPerDay=1000000은 전송 안전 한도다. 리플레이와 Functions를 함께 전환한다. 주간 정렬키가 4자리에서 7자리로 바뀌므로 비어 있는 새 UTC 주에 전환하거나 기존 L1 키를 재계산해야 한다. 구형 클라이언트의 상한 점수를 새 점수로 간주하지 않는다.
+- (12/22 바뀜: 위 "주간전 · 숙련도" 절의 성장 점수를 씀. 아래는 이전 식) 도전 원점수 R, 요일 기준 T. R≤T에서는 floor(1000R/T), 초과분은 1000+floor(1000 log10(R/T)). 10배면 2000점이다. maxWeeklyPointsPerDay=1000000은 전송 안전 한도다. 리플레이와 Functions를 함께 전환한다. 주간 정렬키가 4자리에서 7자리로 바뀌므로 비어 있는 새 UTC 주에 전환하거나 기존 L1 키를 재계산해야 한다. 구형 클라이언트의 상한 점수를 새 점수로 간주하지 않는다.
 - 개발 서버 --growth-v1에서 /api/growthFixture?kind=값 호출. 현재 상태를 교체하므로 실제 계정 사용 금지. ticket은 Battery 1장·데이터 2000, trial/research는 game_blocks와 ott를 넣어 각각 체험·연구 가능, voucher는 star-1 교환권, syncRelease는 동기화 때 돌려받을 ★, challenge는 전용 판 진입 상태. setFire는 2번 스팸을 밀면 effectSources에 kind=set이 온다.
 
 ## 두 번째 세트 편성 미리보기 · 성장판 전용 선택 필드
@@ -991,7 +996,7 @@ v3 본편에서 `appEffectRefresh`를 명시적으로 켜면 밀기 응답의 `b
 
 ### 일일 도전 L1
 
-`meta().todayChallengeRule = {id, descriptionKey, league:"L1", swipes, maxWeeklyPointsPerDay:1000}`. 신형 네이티브가 새 리그를 쓸 때만 `challengeStartV2(now)`를 호출한다. 기존 `challengeStart`는 L0 점수 계약을 유지한다. 신형 `challengeEnd()`에는 `{ok, rule, utcDay, rawScore, rawScoreShort, weeklyPoints, state}`가 있다. 표시 가능한 값의 범위는 0~1000이다. 일반판 버프·★·자동 정리는 L1에서 사용하지 않는다.
+`meta().todayChallengeRule = {id, descriptionKey, league:"L1", swipes, maxWeeklyPointsPerDay:1000}`. 신형 네이티브가 새 리그를 쓸 때만 `challengeStartV2(now)`를 호출한다. 기존 `challengeStart`는 L0 점수 계약을 유지한다. 신형 `challengeEnd()`에는 `{ok, rule, utcDay, rawScore, rawScoreShort, weeklyPoints, state}`가 있다. 표시 가능한 값의 범위는 0~1000이다. (12/22부터 L1도 내 덱과 ★를 그대로 쓴다.)
 
 Firestore는 UTC 날짜별 최고 L1 점수 한 개만 남기고 ISO 주의 최대 일곱 개를 합산한다. 동률이면 기록 일수, 일별 점수 내림차순 벡터, 주차별 안정 해시 순으로 정한다. UTC 자정에 먼저 접속할 수 있는 시간대에는 우선권을 주지 않는다. L0/L1은 별도 게시판이며 두 리그를 동시에 순위 보상 대상으로 운영하지 않는다. 한 계정의 같은 ISO 주는 코어 지급 원장에서도 한 번이다. 최대 두 번 시도하며 기존 도전 키 사용과 합산한다. UTC 자정이 60초 이내면 다음 날까지 기다린다. 절대 원점수와 다른 요일 점수는 한 리그의 순위 입력에 섞지 않는다. 자동 시작이나 순위 게시를 연결하기 전에 서버 쓰기 권한과 정산 군을 갱신한다.
 

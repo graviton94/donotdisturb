@@ -146,13 +146,14 @@ class Account(private val context: Context) {
     }
 
     /** Sends the recorded moves; the server replays them. Returns null when accepted, else the reason. */
-    suspend fun submitRun(function: String, runId: String, points: Int, titleId: String, moves: org.json.JSONArray): String? {
+    suspend fun submitRun(function: String, runId: String, points: Int, titleId: String, moves: org.json.JSONArray,
+                          build: String, edition: Int): String? {
         val list = (0 until moves.length()).map { i ->
             // Int, not Long: the SDK sends a Long wrapped in a typed object the server would refuse
             moves.getJSONObject(i).let { mapOf("rowId" to it.getInt("rowId"), "atMs" to it.getInt("atMs")) }
         }
         val r = functions.getHttpsCallable(function).call(
-            mapOf("runId" to runId, "points" to points, "titleId" to titleId, "moves" to list)
+            mapOf("runId" to runId, "points" to points, "titleId" to titleId, "moves" to list, "build" to build, "edition" to edition)
         ).await().data as? Map<*, *>
         return if (r?.get("accepted") == true) null else (r?.get("reason") as? String ?: "refused")
     }

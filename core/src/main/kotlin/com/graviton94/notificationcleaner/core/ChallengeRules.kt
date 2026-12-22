@@ -4,14 +4,14 @@ import java.math.BigInteger
 import java.math.BigInteger.ZERO
 
 /** Opt-in league. Existing clients continue to play and post L0 until the host supports L1. */
-enum class ChallengeRule(val id: String, val swipeLimit: Int, val target: Long) {
-    Classic("classic", 40, 70_000_000_000),
-    Physical("physical", 40, 180),
-    Burst("burst", 40, 50_000_000_000),
-    Direct("direct", 40, 4_000_000_000),
-    Budget("budget", 12, 25_000_000_000),
-    LongChain("long_chain", 40, 18),
-    Relay("relay", 40, 65);
+enum class ChallengeRule(val id: String, val swipeLimit: Int, private val weight: Long = 1) {
+    Classic("classic", 40),
+    Physical("physical", 40),
+    Burst("burst", 40),
+    Direct("direct", 40),
+    Budget("budget", 12),
+    LongChain("long_chain", 40, 10),
+    Relay("relay", 40, 3);
 
     val descriptionKey get() = "#challenge_rule_$id"
     val rawUnit get() = when (this) {
@@ -19,7 +19,8 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, val target: Long) 
         Physical, LongChain, Relay -> "count"
     }
 
-    fun points(outcome: SwipeOutcome): BigInteger {
+    /** What the day's rule counts, in its own unit. */
+    fun raw(outcome: SwipeOutcome): BigInteger {
         val bursts = outcome.beats.filterIsInstance<Beat.Burst>()
         return when (this) {
             Classic, Budget -> outcome.earned
@@ -31,15 +32,9 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, val target: Long) 
         }
     }
 
-    /** Preserve the old slope up to par. Each additional decade adds another 1000 points. */
-    fun normalized(raw: BigInteger): Int {
-        val par = BigInteger.valueOf(target)
-        if (raw <= par) return (raw.max(ZERO) * BigInteger.valueOf(1000) / par).toInt()
-        val digits = raw.toString()
-        val head = digits.take(15)
-        val decades = StrictMath.log10(head.toDouble() / target) + (digits.length - head.length)
-        return (1000 + StrictMath.floor(1000 * decades + 1e-9).toInt()).coerceAtMost(MAX_WEEKLY_POINTS)
-    }
+    /** Growth counts under every rule: a counted day pays each count at the strength of the player's own deck. */
+    fun points(raw: BigInteger, strength: BigInteger): Int =
+        RankedBuild.points(strength + if (rawUnit == "P") raw else raw * BigInteger.valueOf(weight) * strength)
 
     companion object {
         // Transport guard. Seven days must fit an Int.
@@ -48,6 +43,15 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, val target: Long) 
     }
 }
 
+/** One 60-second run of the day's rule on the player's own deck. */
+class DailyPlay(val day: Long, build: GameState, edition: Int, val rule: ChallengeRule = ChallengeRule.today(day * DAY_MS)) :
+    RankedPlay(RankedBuild.engine(edition), build, RankedBuild.board(RankedBuild.engine(edition), build, day * DAY_MS, 0x5EED0000L + day),
+        day * DAY_MS, rule.swipeLimit, RANK_RUN_MS, hasFever = false) {
+    var raw: BigInteger = ZERO
+        private set
+    override val points get() = rule.points(raw, strength)
+    override fun score(o: SwipeOutcome) { raw += rule.raw(o) }
+}
 
 /** UTC Monday shared with the Functions cutoff. Old boards keep their existing scores and rewards. */
 object ChallengeLeague {

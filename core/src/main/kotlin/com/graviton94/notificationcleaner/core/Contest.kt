@@ -1,7 +1,6 @@
 package com.graviton94.notificationcleaner.core
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.*
 
 /** The week's scoring theme. Plain bursts always count, so no theme can be won by one trick alone. */
 enum class ContestTheme(val id: String) {
@@ -21,79 +20,47 @@ enum class ContestTheme(val id: String) {
     }
 }
 
-/** A run of the weekly contest. A fever start is recorded as row 0. */
+/** A run of the weekly contest. A fever start is recorded as row 0; [build] is the player's growth at the start. */
 @Serializable
-data class ContestRun(val week: Long, val moves: List<RankMove>)
+data class ContestRun(val week: Long, val moves: List<RankMove>, val build: String, val edition: Int = 0)
 
 /**
- * Weekly contest against other players: everyone gets the same deck, levels, rows and random order for a UTC week.
- * Nothing owned or bought enters the board. The run lives on its own clock (week start + elapsed), so the server
- * replays the moves and gets the same score.
+ * Weekly contest against other players, decided by growth: everyone plays their own deck and upgrades. A run opens at
+ * the points that growth is worth and adds what 30 swipes under the week's theme earn.
  */
 object Contest {
     const val SWIPES = 30
     const val RUN_MS = 300_000L
-    const val MAX_POINTS = 100_000
+    const val MAX_POINTS = ChallengeRule.MAX_WEEKLY_POINTS
     const val FEVER_ROW = 0L
-    private const val START_SWIPES = 100
+    /** The spam week needs spam to turn around: one every 4 swipes instead of 11, and two rows from the start. */
+    private const val SPAM_EVERY = 4
+    private const val SPAM_START = 2
 
     /** Monday 00:00 UTC, the same boundary as the ranked league. */
     fun week(now: Long): Long = Math.floorDiv(dayOf(now) + 3, 7)
     fun start(week: Long): Long = (week * 7 - 3) * DAY_MS
 
-    private val plain = Engine(RuleSet.play().copy(firstRunFreeSwipes = 0))
-    /** The spam week needs spam to turn around: one every 4 swipes instead of 11, and two rows from the start. */
-    private val spammy = Engine(RuleSet.play().copy(firstRunFreeSwipes = 0, spamEverySwipes = 4))
-    private const val SPAM_START = 2
+    private fun engine(week: Long, edition: Int) =
+        RankedBuild.engine(edition, if (ContestTheme.of(week) == ContestTheme.Spam) SPAM_EVERY else 0)
 
-    fun engine(week: Long): Engine = if (ContestTheme.of(week) == ContestTheme.Spam) spammy else plain
-
-    fun deck(week: Long): List<String> {
-        val pool = Catalog.apps.filter { it.tier in 3..8 }
-        val rng = Rng(0x3EE4000L + week)
-        return List(200) { pool[rng.next(pool.size)].id }.distinct().take(6)
+    fun board(week: Long, build: GameState, edition: Int = 0): GameState {
+        val theme = ContestTheme.of(week)
+        return RankedBuild.board(engine(week, edition), build, start(week), 0x5EED7000L + week,
+            spamRows = if (theme == ContestTheme.Spam) SPAM_START else 0, fever = theme == ContestTheme.Fever)
     }
 
-    fun board(week: Long): GameState {
-        val at = start(week)
-        val engine = engine(week)
-        val spam = if (ContestTheme.of(week) == ContestTheme.Spam) (1..SPAM_START).map { it * engine.rules.baseRows / (SPAM_START + 1) } else emptyList()
-        val deck = deck(week)
-        val rng = Rng(0x7B0A2D00L + week)
-        val rows = List(engine.rules.baseRows) { i ->
-            val row = Row(i + 1L, RowKind.App, deck[rng.next(deck.size)], count = 1 + rng.next(2), threshold = engine.rules.threshold)
-            if (i in spam) Row(row.id, RowKind.Spam, copyAt = START_SWIPES + 1 + engine.rules.spamCopyAfterSwipes) else row
-        }
-        val g = engine.newGame(at, 0x5EED7000L + week)
-        return engine.restoreBoard(g.copy(level = 40, appLevels = deck.associateWith { 30 }, active = deck, rows = rows,
-            nextId = rows.size + 1L, energy = engine.energyCap(), freeSwipes = 10 * SWIPES, swipes = START_SWIPES,
-            feverGaugeBp = if (ContestTheme.of(week) == ContestTheme.Fever) 10_000 else 0))
+    class Play(val week: Long, build: GameState, edition: Int) : RankedPlay(engine(week, edition), build, board(week, build, edition),
+        start(week), SWIPES, RUN_MS, hasFever = true) {
+        val theme = ContestTheme.of(week)
+        var gained = 0
+            private set
+        override val points get() = (power + gained).coerceAtMost(MAX_POINTS)
+        override fun score(o: SwipeOutcome) { gained += theme.points(o) }
     }
 
     fun replay(run: ContestRun): Int {
         require(run.week in 0..100_000)
-        val theme = ContestTheme.of(run.week)
-        val at = start(run.week)
-        val engine = engine(run.week)
-        var s = board(run.week)
-        var last = -1L
-        var points = 0
-        var swipes = 0
-        for ((id, ms) in run.moves) {
-            require(ms in 0 until RUN_MS && ms >= last)
-            last = ms
-            if (id == FEVER_ROW) {
-                val next = engine.startFever(s, at + ms)
-                require(next !== s)
-                s = next
-                continue
-            }
-            require(++swipes <= SWIPES)
-            val o = requireNotNull(engine.swipe(s, id, at + ms))
-            s = o.state
-            points += theme.points(o)
-        }
-        require(swipes > 0)
-        return points.coerceAtMost(MAX_POINTS)
+        return Play(run.week, RankedBuild.decode(run.build), run.edition).replay(run.moves)
     }
 }

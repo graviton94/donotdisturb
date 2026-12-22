@@ -1,7 +1,6 @@
 package com.graviton94.notificationcleaner.core
 
 import com.sun.net.httpserver.HttpServer
-import java.math.BigInteger
 import java.net.InetSocketAddress
 import java.util.concurrent.Executors
 import kotlinx.serialization.Serializable
@@ -13,7 +12,7 @@ internal const val RANK_RUN_MS = 60_000L
 data class RankMove(val rowId: Long, val atMs: Long)
 
 @Serializable
-data class RankRun(val utcDay: Long, val moves: List<RankMove>)
+data class RankRun(val utcDay: Long, val moves: List<RankMove>, val build: String, val edition: Int = 0)
 
 @Serializable
 data class RankReplayResult(val points: Int, val cap: Int, val swipeLimit: Int)
@@ -21,34 +20,23 @@ data class RankReplayResult(val points: Int, val cap: Int, val swipeLimit: Int)
 object RankReplay {
     fun verify(run: RankRun): RankReplayResult {
         require(run.utcDay in 0..100_000)
-        val start = run.utcDay * DAY_MS
-        val rules = RuleSet(firstRunFreeSwipes = 0)
-        val engine = Engine(rules)
-        var board = Meta(engine).challengeBoard(start)
-        val rule = ChallengeRule.today(start)
-        require(run.moves.size in 1..rule.swipeLimit)
-        var last = -1L
-        var raw = BigInteger.ZERO
-        for ((id, ms) in run.moves) {
-            require(id > 0 && ms in 0 until RANK_RUN_MS && ms >= last)
-            val outcome = requireNotNull(engine.swipe(board, id, start + ms))
-            last = ms
-            board = outcome.state
-            raw += rule.points(outcome)
-        }
-        return RankReplayResult(rule.normalized(raw), ChallengeRule.MAX_WEEKLY_POINTS, rule.swipeLimit)
+        val play = DailyPlay(run.utcDay, RankedBuild.decode(run.build), run.edition)
+        return RankReplayResult(play.replay(run.moves), ChallengeRule.MAX_WEEKLY_POINTS, play.swipeLimit)
     }
 }
+
+/** Moves plus the player's build, escaped inside JSON. */
+private const val RUN_BYTES = 96_000
 
 /** Cloud Run owns authentication and permits only the Functions service account. */
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
     HttpServer.create(InetSocketAddress(port), 32).apply {
         executor = Executors.newFixedThreadPool(4)
-        jsonEndpoint("/verify", 8_192) { payload ->
+        jsonEndpoint("/verify", RUN_BYTES) { payload ->
             Json.encodeToString(RankReplay.verify(Json.decodeFromString<RankRun>(payload)))
         }
-        jsonEndpoint("/contest/verify", 8_192) { payload ->
+        jsonEndpoint("/contest/verify", RUN_BYTES) { payload ->
             """{"points":${Contest.replay(Json.decodeFromString<ContestRun>(payload))},"swipeLimit":${Contest.SWIPES}}"""
         }
         jsonEndpoint("/save/check", 900_000) { payload ->
