@@ -1528,7 +1528,12 @@ body #upsum .us-pw{padding:10px 14px;border-radius:18px;background:linear-gradie
 #ret .tl{height:14px;border-radius:9px}#ret .tl i.b{background:linear-gradient(90deg,#FFC23D,#FF8A2B)}#ret .tlk{font-size:12.5px;font-weight:700;margin:8px 2px 12px}#ret dl{background:#fff;box-shadow:0 0 0 1px #1A1E4014}#ret dt{font-weight:700}#ret dd{font-weight:900;color:#16944A}
 #chres .card.cr-fancy{padding:0 18px 18px}#chres .pt{margin:0 -18px;padding:20px 16px 18px;border-radius:26px 26px 0 0}#chres .pt-m{display:block;width:124px;height:124px;margin:0 auto -8px;object-fit:contain;filter:drop-shadow(0 6px 8px #0005)}#chres .pt .cr-score{margin:10px 0 0}#chres .pt .v{font-weight:900;font-size:50px;background:none;color:#FFE27A;-webkit-text-fill-color:#FFE27A;text-shadow:0 3px 0 #1B0C4A}
 #chres .cr-tu{z-index:3}#ret{padding-top:max(24px,6vh)}#chres .g19-conversion{margin:12px 0 0;font-size:12px;opacity:1}#chres .cr-cells{margin:12px 0 14px}#chres .cr-c{background:#fff;box-shadow:0 0 0 1px #1A1E4014;padding:11px 4px}#chres .cr-c span{font-size:12px}#chres .cr-c b{font-weight:900;font-size:18px}#chres .miru-hint{margin:0 0 14px;font:800 14px/1.35 var(--font);color:var(--m-on-surface);text-align:center}
-body:has(#l3:not([hidden]),#chres.on) #miru{visibility:hidden}
+body:has(#l3:not([hidden]),#chres.on,#ret.on.tight) #miru{visibility:hidden}@media (max-height:700px){#ret .pt{padding:14px 16px 10px}#ret .pt-i{width:64px;height:64px;margin-bottom:6px}}
+/* attendance head, mission rows, settings rows, own-pass tiles */
+#sheet .pst-at{--p1:#FFF0A8;--p2:#FF9F2E;--p3:#D8481F;--p4:#97290F}#sheet .pst-at .at-m{width:104px;height:104px;margin:-4px 0}#sheet .pst-at .pst-t b{color:#fff;font-size:36px;text-shadow:0 2px 0 #7A200A80}#sheet .pst-at .pst-t>.note{display:block;margin-top:7px;white-space:nowrap}#sheet .pst-at .pst-t p{padding-right:0;margin-right:0}#sheet .pst-at .at-g{position:absolute;right:14px;top:12px;width:52px;height:52px;object-fit:contain;transform:rotate(10deg);filter:drop-shadow(0 4px 5px #0004)}
+#sheet .at-n{margin:0 2px 14px;text-align:center}#sheet .att-mis{padding:14px;background:#fff}#sheet .att-mis .h3 img{width:34px;height:34px;margin:-6px 0;object-fit:contain}#sheet .att-mis .mis{margin:10px 0;font-size:14px;font-weight:700}#sheet .att-mis .mis .bar{height:12px;border-radius:9px}#sheet .att-mis .mis .bar i{border-radius:9px;background:linear-gradient(90deg,#FFC23D,#FF8A2B)}#sheet .att-mis .mis.done .bar i{background:linear-gradient(90deg,#5BE08A,#1FA35A)}#sheet .att-mis .mis .note{font-weight:800}#sheet .att-mis .btn.big{min-height:48px;height:48px;margin:14px 0 0}
+#sheet .it.st{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:66px;background:#fff}#sheet .st-i{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#E4EAFF;color:#2F57DB}#sheet .st-i svg{width:22px;height:22px;margin:0}#sheet .it.st input[type=range]{grid-column:1/-1;width:100%;margin:12px 0 4px}#sheet .st-l{align-items:start}#sheet .st-l .t{display:contents}#sheet .st-l .t>b{align-self:center}#sheet .st-l .t>.m{grid-column:2/-1;margin-top:-8px}#sheet[data-kind=settings] #sheet-b>.h3:first-child{margin-top:4px}#sheet .st-l .seg{grid-column:1/-1}
+#sheet .pz-mine-g>div{grid-template-columns:34px 1fr;gap:6px 8px;align-content:start}#sheet .pz-mine-g img{grid-row:1;width:34px;height:34px}#sheet .pz-mine-g b{grid-row:1;grid-column:2;font-size:16px}#sheet .pz-mine-g span{grid-column:1/-1;font-size:12.5px;line-height:1.35;opacity:1;word-break:keep-all}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -6204,12 +6209,12 @@ async function renderSettings(b) {
   $('sheet-t').textContent = $t('settings'); $('sheet-w').textContent = '';
   if (!appInfo) appInfo = await api('info').catch(() => ({}));
   const reminders = miruReminderOptions();
-  const row = (id, title, sub, on) => `<div class="it" style="min-height:64px"><div class="t"><b>${title}</b><div class="m">${sub}</div></div><button class="sw ${on ? 'on' : ''}" data-sw="${id}" role="switch" aria-checked="${on}" aria-label="${title}"></button></div>`;
+  const icon = { sound: ic('set_sound'), music: ic('set_music'), vib: ic('set_vib'), reduce: ic('star') };
+  const row = (id, title, sub, on, vol) => `<div class="it st"><i class="st-i">${icon[id] || ic('clock')}</i><div class="t"><b>${title}</b><div class="m">${sub}</div></div><button class="sw ${on ? 'on' : ''}" data-sw="${id}" role="switch" aria-checked="${on}" aria-label="${title}"></button>${vol || ''}</div>`;
+  const range = (id, title, v) => `<input id="${id}" type="range" min="0" max="100" value="${Math.round(v * 100)}" aria-label="${title}">`;
   b.innerHTML = `<div class="h3">${$t('sound_vibration')}</div>
-    ${row('sound', $t('sound_effects'), $t('chain_payout_and_alert_sounds'), sound)}
-    <div class="it" style="min-height:64px"><div class="t"><b>${$t('effect_volume')}</b><input id="vol2" type="range" min="0" max="100" value="${Math.round(vol * 100)}" style="width:100%"></div></div>
-    ${row('music', $t('music'), $t('music_sub'), music)}
-    <div class="it" style="min-height:64px"><div class="t"><b>${$t('music_volume')}</b><input id="mvol" type="range" min="0" max="100" value="${Math.round(mvol * 100)}" style="width:100%"></div></div>
+    ${row('sound', $t('sound_effects'), $t('chain_payout_and_alert_sounds'), sound, range('vol2', $t('effect_volume'), vol))}
+    ${row('music', $t('music'), $t('music_sub'), music, range('mvol', $t('music_volume'), mvol))}
     ${row('vib', $t('vibration'), $t('haptic_kick_on_pops'), vibOn)}
     <div class="h3">${$t('display')}</div>
     ${row('reduce', $t('reduce_motion'), $t('less_shake_flashes_and_debris'), reduce)}
@@ -6219,12 +6224,12 @@ async function renderSettings(b) {
       ${row('reminder-return', $t('miru_reminders_return'), $t('miru_reminders_return_sub'), !!reminders.return)}` : ''}
     ${accountHTML()}
     <div class="h3">${$t('language')}</div>
-    <div class="it" style="min-height:64px"><div class="t"><b>${$t('language')}</b><div class="m">${$t('language_sub')}</div>
+    <div class="it st st-l"><i class="st-i">${ic('set_lang')}</i><div class="t"><b>${$t('language')}</b><div class="m">${$t('language_sub')}</div>
       <div class="seg" style="margin-top:8px;padding-bottom:0">${[['', $t('language_system')], ...I18N.langs.map(l => [l, I18N.name(l)])].map(([l, n]) => `<button data-lang="${l}" class="${(PREF.lang || '') === l ? 'on' : ''}">${n}</button>`).join('')}</div></div></div>
     <div class="h3">${$t('info_2')}</div>
-    <div class="it"><div class="t"><b>${$t('do_not_disturb_2')}</b><div class="m">${$t('version', appInfo.version || '-')}</div></div></div>
-    <a class="it" href="${SITE}privacy/" style="text-decoration:none;color:inherit"><div class="t"><b>${$t('privacy_policy')}</b><div class="m">${$t('what_we_collect_and_how')}</div></div><span class="note">›</span></a>
-    <a class="it" href="${SITE}terms/" style="text-decoration:none;color:inherit"><div class="t"><b>${$t('terms_of_service')}</b><div class="m">${$t('includes_payment_refund_info')}</div></div><span class="note">›</span></a>
+    <div class="it st"><i class="st-i">${ic('info')}</i><div class="t"><b>${$t('do_not_disturb_2')}</b><div class="m">${$t('version', appInfo.version || '-')}</div></div></div>
+    <a class="it st" href="${SITE}privacy/" style="text-decoration:none;color:inherit"><i class="st-i">${ic('set_shield')}</i><div class="t"><b>${$t('privacy_policy')}</b><div class="m">${$t('what_we_collect_and_how')}</div></div><span class="note">›</span></a>
+    <a class="it st" href="${SITE}terms/" style="text-decoration:none;color:inherit"><i class="st-i">${ic('set_doc')}</i><div class="t"><b>${$t('terms_of_service')}</b><div class="m">${$t('includes_payment_refund_info')}</div></div><span class="note">›</span></a>
     ${appInfo.adPrivacy ? `<button class="it" id="adpriv" style="width:100%;font:inherit;color:inherit;cursor:pointer"><div class="t"><b>${$t('ad_privacy')}</b><div class="m fit1">${$t('ad_privacy_sub')}</div></div><span class="note">›</span></button>` : ''}
     <div class="h3" style="color:var(--m-error)">${$t('data')}</div>
     <div class="it"><div class="t"><b>${$t('erase_game_data')}</b><div class="m fit1">${$t('erases_progress_currency_attendance_and')}</div><div class="m fit1" style="color:var(--m-error)">${$t('this_can_t_be_undone')}</div></div></div>
@@ -6280,6 +6285,12 @@ const IC = {
   warn: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  set_sound: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>',
+  set_music: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>',
+  set_vib: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M0 15h2V9H0v6zm3 2h2V7H3v10zm19-8v6h2V9h-2zm-3 8h2V7h-2v10zM16.5 3h-9C6.67 3 6 3.67 6 4.5v15c0 .83.67 1.5 1.5 1.5h9c.83 0 1.5-.67 1.5-1.5v-15c0-.83-.67-1.5-1.5-1.5zM16 19H8V5h8v14z"/></svg>',
+  set_lang: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6H16a15.600 15.600 0 00-1.400-3.560A8 8 0 0118.900 8zM12 4c.8 1.200 1.500 2.500 1.900 4h-3.800c.4-1.500 1.100-2.800 1.900-4zM4.300 14a8 8 0 010-4h3.300a16.500 16.500 0 000 4H4.300zm.8 2H8c.3 1.300.8 2.500 1.400 3.600A8 8 0 015.100 16zM8 8H5.100a8 8 0 014.300-3.600C8.800 5.500 8.300 6.700 8 8zm4 12c-.8-1.200-1.500-2.500-1.900-4h3.800c-.4 1.500-1.100 2.800-1.900 4zm2.300-6H9.700a14.700 14.700 0 010-4h4.600a14.700 14.700 0 010 4zm.3 5.600c.6-1.100 1.100-2.300 1.400-3.600h2.900a8 8 0 01-4.300 3.600zM16.400 14a16.500 16.500 0 000-4h3.300a8 8 0 010 4h-3.300z"/></svg>',
+  set_shield: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.550 3.840 10.740 9 12 5.160-1.260 9-6.450 9-12V5l-9-4zm-2 16l-4-4 1.400-1.400L10 14.200l6.600-6.600L18 9l-8 8z"/></svg>',
+  set_doc: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.500L18.500 9H13z"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></svg>',
@@ -6795,6 +6806,7 @@ function renderInbox(b) {
 function renderAttend(b) {
   const m = P.bm; $('sheet-t').textContent = $t('daily_visit'); $('sheet-w').innerHTML = '';
   const got = m.claimedToday ? m.streak : m.today - 1;
+  const next = Math.min(30, (Math.floor(m.streak / 10) + 1) * 10);   // the next big gift day: 10, 20 or 30
   const ticketImg = t => t.length ? ITEM_IMG[t[0].id] : 'currency-data';
   const cell = (d, i) => {
     const n = i + 1, big = n % 10 === 0, cls = `day ${big ? 'big' : ''} ${n <= got ? 'got' : ''} ${n === (m.claimedToday ? m.streak : m.today) ? 'now' : ''}`;
@@ -6802,13 +6814,13 @@ function renderAttend(b) {
     if (big) return `<div class="${cls}"><i>${n}</i><img src="img/ui/gift.webp"><b>${d.data}</b><span class="caps">${[d.vouchers ? $t('voucher_3', d.vouchers) : '', ...d.tickets.map(t => `${t.label.split(' (')[0]} ${t.n}`), d.title ? $t('title', d.title) : ''].filter(Boolean).map(x => `<span class="cap">${x}</span>`).join('')}</span></div>`;
     return `<div class="${cls}"><i>${n}</i><img src="img/bm/${d.data ? 'currency-data' : ticketImg(d.tickets)}.webp"><b class="fit1">${d.data || what}</b>${n <= got ? sticker('stamp', $t('check_in_2'), 38, 'right:-6px;bottom:-6px;transform:rotate(-12deg)') : ''}</div>`;
   };
-  b.innerHTML = (P.state.growthReserve ? `<article class="g19-card"><div class="g19-head"><b>${$t('g19_reserve_title')}</b><span class="mtag">${P$(P.state.growthReserve, P.state.growthReserveShort)}</span></div><span class="note">${$t('g19_reserve_hint')}</span></article>` : '') + `<div style="display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px"><span>${$t('streak')} <b style="font:800 22px Pretendard;color:var(--gold)">${$t('days', m.streak)}</b></span><span class="note">${$t('miss_a_day_and_you')}</span></div>
+  b.innerHTML = (P.state.growthReserve ? `<article class="g19-card"><div class="g19-head"><b>${$t('g19_reserve_title')}</b><span class="mtag">${P$(P.state.growthReserve, P.state.growthReserveShort)}</span></div><span class="note">${$t('g19_reserve_hint')}</span></article>` : '') + `<div class="pst pst-at"><img class="pst-i at-m" src="img/ui/mascot/${m.claimedToday ? 'i03' : 'i01'}.webp" alt=""><div class="pst-t"><span>${$t('streak')}</span><b>${$t('days', m.streak)}</b><p><i style="width:${(m.streak - next + 10) * 10}%"></i></p><span class="note">${$t('attend_to_gift', next, next - m.streak)}</span></div><img class="at-g" src="img/ui/gift.webp" alt=""></div>
     <div class="att-actions">
       ${m.claimedToday ? `<button class="btn big skin off" disabled>${$t('checked_in')}</button>` : `<button class="btn big skin claim fx-shine" data-act="attend">${$t('check_in_day', m.today)}</button>`}
-      <div class="att-mis"><div class="h3">${$t('today_s_missions_finish_all', m.missionReward)}</div>
+      <div class="att-mis"><div class="h3"><img src="img/bm/meta-missions.webp" alt="">${$t('today_s_missions_finish_all', m.missionReward)}</div>
       ${m.missions.map(x => `<div class="mis ${x.now >= x.goal ? 'done' : ''}"><span style="flex:1">${x.label}</span><span class="bar" style="flex:1"><i style="width:${x.now / x.goal * 100}%"></i></span><span class="note">${x.now}/${x.goal}</span></div>`).join('')}
       ${m.missionsClaimed ? `<button class="btn big skin off" disabled>${$t('mission_reward_claimed')}</button>` : `<button class="btn big skin claim ${m.missionsDone ? 'fx-shine' : ''}" data-act="claimMissions" ${why(m.missionsDone, $t('why_missions'))}>${$t('claim_mission_reward')}</button>`}</div>
-    </div>
+    </div><p class="note at-n">${$t('miss_a_day_and_you')}</p>
     <div class="board">${m.board.map(cell).join('')}</div><p class="first-sheet-help">${$t('battery_attendance_help')}</p>
     ${growthMissions(P.growth)}`;
 }
@@ -8023,6 +8035,7 @@ function showReturnCard(o, awayMs, counted) {
     ${receivedP && !b.ultraActive && retN >= 3 ? `<div class="up fit1">${$t('ultra_return_bonus')}</div>` : ''}</div>`;
   el.classList.add('on'); fitLines(el);
   if (miruHint) $('ret').querySelector('.card')?.insertAdjacentHTML('beforeend', miruHint);
+  { const c = el.querySelector('.card'); el.classList.toggle('tight', c.offsetTop + c.offsetHeight - 22 > innerHeight - 245); }   // no room under the card: Miru would stand on its buttons
   setTimeout(() => miruSay(away >= 72 * 3600000 ? 'i08' : 'j07', away >= 72 * 3600000 ? 'mem_long_away' : 'return', { force: true, ms: 3200 }), 500);
   // the total is a shining sticker number (2026-12-11 final) that rolls up; the main button carries the light sweep
   const to = L(o.paid), v = $('ret-v'), vw = v.clientWidth || 280, stk = ceSticker(v, '+0 P', { shine: 1, glint: 1, x: vw / 2, y: 33, size: 46, pal: CE.SK.gold.pal, ink: CE.SK.gold.ink, w: vw, h: 66 });
