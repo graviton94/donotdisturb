@@ -1470,6 +1470,11 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or r
 #sheet .board{grid-template-columns:repeat(20,1fr)!important}#sheet .board .day{grid-column:span 4;min-width:0}#sheet .board .day:nth-child(10n+6),#sheet .board .day:nth-child(10n+7),#sheet .board .day:nth-child(10n+8),#sheet .board .day:nth-child(10n+9){grid-column:span 5}#sheet .board .day.big{grid-column:1/-1}
 #sheet .sx-pack .tag.rec.corner{white-space:nowrap;width:auto}
 #sheet .board+.first-sheet-help{margin-top:12px}#sheet .day.big{padding-left:26px}#sheet[data-kind=premium] .foot li{white-space:normal;overflow:visible}
+/* the app card: a plain sheet card like the others, no glass (and no blur to redraw) */
+#appd{background:rgba(10,14,34,.55);backdrop-filter:none;-webkit-backdrop-filter:none}#appd .card{background:var(--g-sheet,#F5F2FB);backdrop-filter:none;-webkit-backdrop-filter:none;border:0;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+body:has(#appd.on) #miru{visibility:hidden}#appd .hd{padding-right:0}#appd .hd b{font:900 21px/1.2 var(--font);padding-right:38px}#appd .caps{display:flex;flex-wrap:wrap;gap:5px}#appd .fx{background:#FFF6DA;border:1px solid #F3D58A}#appd .fx .l{color:#A06A00;font-weight:800}#appd .fx .w{color:#6B5A3C}#appd .fx .t{color:#2A1E14;font-weight:900}#appd .l{font-size:13px;font-weight:800;margin:16px 0 8px}
+#appd dl{padding:12px 14px;border-radius:16px;background:var(--g-card);border:1px solid var(--g-line)}#appd dd{font-weight:800}#appd .msg{background:var(--g-card);border:1px solid var(--g-line)}
+#appd .act .btn:not(:disabled){height:52px;border-radius:999px;border:0;background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;font:900 17px/1 var(--font);box-shadow:0 4px 0 #0E6B33;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-shadow:0 1px 0 #0E6B3388}#appd .act .btn:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #0E6B33}
 /* what stands above a list: a short tip, or Miru saying it herself with her face */
 #sheet .first-sheet-help{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 12px;border:0;border-radius:14px;background:var(--m-sec-c);color:var(--m-on-sec-c);font:600 13px/1.4 var(--font);word-break:keep-all}
 #sheet .first-sheet-help::before{content:"i";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--m-primary);color:#fff;font:900 13px/1 var(--font)}
@@ -3793,8 +3798,8 @@ function burstRow(b, k, quiet) {
   }
   pixT = Math.max(pixT, .08 + Math.min(k, 10) * .012); noiT = Math.max(noiT, .35);
   const val = L(b.chips), valS = shortOf(b.chips, b.chipsShort);
-  pops.push({ x: 220 + rnd() * 110, y: y + 2, text: '+' + valS, t: 0, life: .8, rot: (rnd() - .5) * .35, size: 24 + Math.min(k, 10) * 1.2 + tl * 1.5, col0: ['#FFFFFF', toHex(mixc(cc, [255, 255, 255], .15))] });
-  pops.push({ x: 120 + rnd() * 60, y: y + CH - 4, text: $t('1_mult'), t: -.06, life: .7, rot: (rnd() - .5) * .3, size: 17, red: 1 });
+  pops.push({ x: 220 + rnd() * 110, y: laneOn ? Math.max(y + 2, BOXY + 122) : y + 2, text: '+' + valS, t: 0, life: .8, rot: (rnd() - .5) * .35, size: 24 + Math.min(k, 10) * 1.2 + tl * 1.5, col0: ['#FFFFFF', toHex(mixc(cc, [255, 255, 255], .15))] });
+  pops.push({ x: 120 + rnd() * 60, y: laneOn ? Math.max(y + CH - 4, BOXY + 132) : y + CH - 4, text: $t('1_mult'), t: -.06, life: .7, rot: (rnd() - .5) * .3, size: 17, red: 1 });
   while (pops.length > 8) pops.shift();
   tokens.push({ x0: 318, y0: cy, cx: 60 + rnd() * 60, cy: cy - 120, x1: CHIPX, y1: BOXY, t: 0, dur: .3, col: [120, 190, 255], r: 7, done: () => { plate.chips = Ladd(plate.chips, val); plate.chipSum = Ladd(plate.chipSum, val); kick(plate.cs, 14); if (!quiet) sfx.chip(k); ripple(CHIPX, BOXY, .006); } });
   { const ht = k >= 6 ? '3' : k >= 3 ? '2' : '1', le = $('lane'); if (le && le.dataset.ht !== ht) le.dataset.ht = ht; }   // the score board heats up with the chain
@@ -6070,18 +6075,18 @@ function appDetail(id) {
     rows.push([$t('upgrade_level'), `Lv ${a.level}`], [$t('next_milestone'), `${$t('milestone_value', next)} <span class="sub">${$t('steps_left', next - a.level)}</span>`]);
     if (a.incomePerMinShort) rows.push([$t('ad_income'), $t('income_per_min', a.incomePerMinShort) + (a.active ? '' : ` <span class="sub">${$t('ad_income_off')}</span>`)]);
     rows.push([$t('next_upgrade'), P$(a.price1, a.price1Short)]);
-    if (a.synRegion || a.synCat) rows.push([$t('synergy'), `${a.region} +${a.synRegion || 0}% · ${a.cat} +${a.synCat || 0}%`]);
+    if (a.synRegion || a.synCat) rows.push([$t('synergy'), [a.synRegion ? `${a.region} +${a.synRegion}%` : '', a.synCat ? `${a.cat} +${a.synCat}%` : ''].filter(Boolean).join(' · ')]);
   } else {
     rows.push([$t('price'), a.price != null ? P$(a.price, a.priceShort) : `<span class="sub">${$t('revealed_on_unlock')}</span>`]);
-    rows.push([$t('unlock'), a.minResets > P.resets ? $t('at_reset', a.minResets) : `Lv ${a.unlockLevel}${st.level >= a.unlockLevel ? ` <span class="sub">${$t('achieved')}</span>` : ''}`]);
+    if (lock) rows.push([$t('unlock'), a.minResets > P.resets ? $t('at_reset', a.minResets) : `Lv ${a.unlockLevel}${st.level >= a.unlockLevel ? ` <span class="sub">${$t('achieved')}</span>` : ''}`]);
   }
-  rows.push([$t('premium'), stars ? `<span class="t-gold">${ic('star', 'width:14px;height:14px').repeat(stars)}</span>` : `<span class="sub">${$t('none')}</span>`]);
+  if (stars) rows.push([$t('premium'), `<span class="t-gold">${ic('star', 'width:14px;height:14px').repeat(stars)}</span>`]);
   const can = a.owned ? (a.canUpgrade != null ? a.canUpgrade : geq(st.wallet, a.price1)) : (a.canBuy != null ? a.canBuy : geq(st.wallet, a.price));
-  const act = a.owned ? `<button class="btn skin gold" data-act="upgradeN" data-id="${a.id}" data-n="1" ${can ? '' : 'disabled'}>${$t('upgrade_3', P$(a.price1, a.price1Short))}</button>`
-    : lock ? '' : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${can ? '' : 'disabled'}>${$t('buy', P$(a.price, a.priceShort))}</button>`;
+  const act = a.owned ? `<button class="btn skin gold" data-act="upgradeN" data-id="${a.id}" data-n="1" ${can ? '' : 'disabled'}>${$t('upgrade_3', P$h(a.price1, a.price1Short))}</button>`
+    : lock ? '' : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${can ? '' : 'disabled'}>${$t('buy', P$h(a.price, a.priceShort))}</button>`;
   const el = $('appd');
   el.innerHTML = `<div class="card" role="dialog" aria-label="${a.name}"><button class="x" id="appd-x" aria-label="${$t('close')}">${svg('M6 6l12 12M18 6 6 18')}</button>
-    <div class="hd"><div class="big">${ico(a.id)}</div><div><b>${a.name}</b><div class="caps"><span class="tier ${a.tier >= 6 ? 't6' : a.tier >= 4 ? 't4' : ''}">${$t('tier_2', a.tier)}</span><span class="cap">${a.region}</span><span class="cap">${a.cat}</span><span class="cap ${stat[1]}">${stat[0]}</span></div></div></div>
+    <div class="hd"><div class="big">${ico(a.id)}</div><div><b>${a.name}</b><div class="caps"><span class="tier ${a.tier >= 6 ? 't6' : a.tier >= 4 ? 't4' : ''}">${$t('tier_2', a.tier)}</span><span class="cap">${a.region}</span><span class="cap">${a.cat}</span>${stat[1] === 'buy' ? '' : `<span class="cap ${stat[1]}">${stat[0]}</span>`}</div></div></div>
     ${fx ? `<div class="fx"><span class="l">${$t('unique_effect')}</span><span class="ln w fit1">${fx[0]}</span><span class="ln t fit1">${fx[1]}</span>${fx[2] ? `<span class="ln n fit1">${fx[2]}</span>` : ''}</div>` : fxLine(id) ? `<div class="fx"><span class="l">${$t('unique_effect')}</span><span class="ln w fit1">${fxLine(id)}</span></div>` : ''}
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     ${msgs.length ? `<div class="l">${$t('app_notifications')}</div>${msgs.map(m => `<div class="msg">${ico(a.id, 0)}<span><b>${a.name}</b>${m}</span></div>`).join('')}` : ''}
