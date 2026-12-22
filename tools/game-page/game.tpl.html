@@ -1162,7 +1162,10 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .l1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.scap{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:999px;font:800 11px/1 var(--font);color:#fff;white-space:nowrap}
 .it.tc9{border:1.5px solid #FFC94A;box-shadow:0 0 0 3px #FFD66B33}.it.tc11{border:1.5px solid transparent;background:linear-gradient(var(--m-s-high,#fff),var(--m-s-high,#fff)) padding-box,linear-gradient(90deg,#FF7AB6,#A77BFF,#4FC3FF,#7CFFB2) border-box}
 .reduce .t11,.reduce .trc.shine::after{animation:none}
-#progress-notice{position:fixed;z-index:65;left:10%;right:10%;top:18%;max-width:420px;margin:auto;padding:8px 12px;border-radius:16px;background:var(--m-s-low);color:var(--m-on-surface);border:1px solid var(--g-line);text-align:center;font:700 12px/1.35 var(--font);pointer-events:none;opacity:0;transform:translateY(-5px);transition:opacity .18s,transform .18s}
+#progress-notice{position:fixed;z-index:65;left:var(--nx,50%);top:var(--ny,18%);width:max-content;max-width:min(300px,calc(100vw - 32px));box-sizing:border-box;padding:9px 14px 10px;border-radius:16px;border:2px solid #8E9BFF;background:radial-gradient(circle,#AFC0FF26 1.1px,#AFC0FF00 1.5px) 0 0/8px 8px,linear-gradient(180deg,#434BB4,#262A73 60%,#1B1D55);box-shadow:inset 0 1px 0 #FFFFFF55,0 3px 0 #11123A,0 10px 22px #11123A59;color:#FFFFFF;font:700 13px/1.4 var(--font);word-break:keep-all;pointer-events:none;opacity:0;transform:translateY(var(--nd,-6px)) scale(.94);transform-origin:var(--nt,50%) var(--no,0%);transition:opacity .14s,transform .2s cubic-bezier(.3,1.5,.5,1)}
+#progress-notice .tl{position:absolute;left:var(--nt,50%);top:-7px;width:11px;height:11px;margin-left:-6px;box-sizing:border-box;background:#434BB4;border:2px solid #8E9BFF;border-right:0;border-bottom:0;border-top-left-radius:3px;transform:rotate(45deg)}#progress-notice.up .tl{top:auto;bottom:-7px;background:#1B1D55;transform:rotate(225deg)}#progress-notice.free .tl{display:none}#progress-notice.free{text-align:center}
+#progress-notice .hd{display:flex;align-items:center;gap:7px;min-height:24px;font:900 15px/1.2 var(--font);letter-spacing:-.02em}#progress-notice .hd .ic{flex:none;margin:0;color:#FFD84D;width:24px;height:24px;display:grid;place-items:center}#progress-notice .hd .ic>*{margin:0!important;width:24px!important;height:24px!important}#progress-notice .hd svg{fill:#FFD84D}#progress-notice .hd svg.li{width:20px!important;height:20px!important;fill:none;stroke:#FFD84D;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#progress-notice .hd em{margin-left:auto;padding:3px 9px;border-radius:999px;background:#FFD84D;color:#2A1E14;font:900 12.5px/1.2 var(--font);font-variant-numeric:tabular-nums}
+#progress-notice .hd+.ln{margin-top:5px}#progress-notice .bar{display:block;height:8px;margin:7px 0 2px;border-radius:5px;overflow:hidden;background:#0F1040;box-shadow:inset 0 1px 2px #0009}#progress-notice .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(180deg,#FFF0A0,#FFC21F)}#progress-notice .ln{display:block;color:#E6EAFF}#progress-notice .ln.pay{color:#FFE27A;font-weight:800}
 #progress-notice.on{opacity:1;transform:none}
 #sheet .it .fxl{font:500 11.5px/1.3 var(--font);color:var(--m-on-sv);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet .att-actions{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px}#sheet .att-mis{padding:12px;border-radius:18px;background:var(--m-s-high,rgba(127,127,127,.12))}#sheet .att-mis .h3{margin-top:0}#sheet .mis.done .note{color:#34C759;font-weight:800}#sheet .att-mis .mis{display:grid;grid-template-columns:minmax(0,1fr) 40% 46px;align-items:center;gap:10px}#sheet .att-mis .mis>span{flex:none!important;min-width:0}#sheet .att-mis .mis .bar{width:100%;margin:0}#sheet .att-mis .mis .note{text-align:right}
@@ -1533,7 +1536,6 @@ body:has(#vn[data-onb-step="hud_points"]:not([hidden])) #stage-goal{opacity:.25}
 #miru .ab.pat{animation:mpat .6s ease-out}@keyframes mpat{0%{transform:none}25%{transform:translateY(4px) scaleY(.94)}55%{transform:translateY(-3px) rotate(-3deg)}100%{transform:none}}#miru .ab,#mrest img{-webkit-touch-callout:none;user-select:none}#vn .vn-tap{position:fixed;z-index:3;width:64px;height:64px;margin:-17px 0 0 -23px;pointer-events:none;background:url(img/ui/hand/tap1.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 4px #0006);transform-origin:23px 17px;animation:vntap 1.2s ease-in-out infinite,vntapf 1.2s step-end infinite}#vn .vn-tap[hidden]{display:none}#vn .vn-tap::after{content:url(img/ui/hand/tap2.webp) url(img/ui/hand/tap3.webp);position:absolute;width:0;height:0;overflow:hidden;opacity:0}@keyframes vntap{0%,100%{transform:translate(7px,9px)}34%{transform:translate(0,0) scale(.94)}60%{transform:translate(0,1px) scale(.94)}82%{transform:translate(3px,4px)}}@keyframes vntapf{0%{background-image:url(img/ui/hand/tap1.webp)}34%{background-image:url(img/ui/hand/tap2.webp)}60%{background-image:url(img/ui/hand/tap3.webp)}82%{background-image:url(img/ui/hand/tap1.webp)}}#vn .vn-tap.swp{background-image:url(img/ui/hand/swipe1.webp);animation:vnsw 1.5s ease-in-out infinite,vnswf 1.5s step-end infinite}#vn .vn-tap.swp::after{content:url(img/ui/hand/swipe2.webp) url(img/ui/hand/swipe3.webp)}@keyframes vnsw{0%{transform:translateX(0);opacity:0}10%{opacity:1}62%{transform:translateX(150px)}80%{transform:translateX(160px);opacity:1}100%{transform:translateX(160px);opacity:0}}@keyframes vnswf{0%{background-image:url(img/ui/hand/swipe1.webp)}18%{background-image:url(img/ui/hand/swipe2.webp)}62%{background-image:url(img/ui/hand/swipe3.webp)}}@media (prefers-reduced-motion:reduce){#vn .vn-tap,#vn .vn-tap.swp{animation:none;background-image:url(img/ui/hand/tap2.webp)}#vn .vn-tap.swp{background-image:url(img/ui/hand/swipe2.webp)}}
 #vn .vn-box:has(~ .vn-action:not([hidden])) .vn-nx{display:none}
 #next-cta{touch-action:none}
-#progress-notice{top:auto;bottom:var(--notice-bottom,84dvh)}
 .pz-buy b,.pz-buy small{display:block;white-space:nowrap}
 body:has(#shade.open,#sheet.open,#cf.on,#appd.on,#ret.on,#bestpop.on,#chres.on,#hud-detail.on,#acquisition.on,#adov.on,#cosget.on,#tryon.on,#upsum,#signing.on,#l3:not([hidden]),#vn:not([hidden]),#title-preview:not([hidden])) :is(#spot,#miru[data-guide]){visibility:hidden;pointer-events:none}
 /* Button summaries are centered and stay on one line. Multi-field tiles keep each field on its own line. */
@@ -2826,7 +2828,7 @@ function refreshGoal(force) {
   api('panel').then(p => { GOAL = appGoal(S) || computeGoal(p); goalLv = p.state.level; GP = p; updateStageHud(); }).catch(() => {});
   // daily missions: say so the moment one is done (the reward waits in Daily visit)
   api('bm').then(m => { if (started) showDailyData(m); const done = (m.missions || []).filter(x => x.now >= x.goal).map(x => x.label);
-    if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => { const t = m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l), say = m.missionsDone ? $t('miru_say_missions_all', m.missionReward) : $t('miru_say_mission', l); miruLater('j02', say, () => showNotice(t, 0, 'mission-' + i)); });
+    if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => { const t = m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l), say = m.missionsDone ? $t('miru_say_missions_all') : $t('miru_say_mission', l); miruLater('j02', say, () => showNotice(t, 0, 'mission-' + i)); });
     missDone = done; }).catch(() => {});
 }
 function goalPercent() {
@@ -4160,7 +4162,7 @@ function tapTile(k) {
       if (dndLeft() > 0 || P.dnd.activeMs > 0) return miruOr('c11', $t('miru_say_dnd_running'));
       if (P.dnd.left <= 0) return miruOr('c11', $t('miru_say_dnd_used_up'), 'err');
       const o = await api('dnd');
-      if (o.ok) { dndEnd = performance.now() + dndTotal * 1000; miruOr('c11', $t('miru_say_dnd_on'), 'ok'); fx.tint = [0.2, 0.25, 0.6, .25]; buzz([10, 40, 10]); }  // light up at once, then take the core's exact time
+      if (o.ok) { dndEnd = performance.now() + dndTotal * 1000; miruOr('c11', $t('miru_say_dnd_on'), 'ok'); showNotice({ title: $t('tile_dnd'), val: $t('sec_n', Math.round(dndTotal)), line: $t('dnd_line'), pay: $t('dnd_pay') }, 0, 'dnd'); fx.tint = [0.2, 0.25, 0.6, .25]; buzz([10, 40, 10]); }  // light up at once, then take the core's exact time
       const q = await api('panel'); if (q.dnd && q.dnd.activeMs > 0) { dndTotal = q.dnd.activeMs / 1000; dndEnd = performance.now() + q.dnd.activeMs; }
       loadPanel();
       return;
@@ -4275,7 +4277,7 @@ async function endPointer(e) {
       toast($t('not_right_now'), 'err');
     } finally { awaitingSwipe = false; }
   } else if (tapped && !onbLocked()) {
-    rowSay(r.d);
+    rowSay(r.d, r);
   }
 }
 cv.addEventListener('pointerdown', beginPointer);
@@ -8106,31 +8108,50 @@ function showNotice(message, priority = 0, key = message) {
   notice.pending.push({ message, priority, key });
   notice.pending.sort((a, b) => b.priority - a.priority);
 }
+// what a short explanation looks like: { title, val, icon (html), bar 0..1, line, pay (the gold line: what you get) } or a plain string
+const tipHtml = m => typeof m === 'string' ? `<span class="ln">${m}</span>` : `<i class="tl"></i><span class="hd">${m.icon ? `<span class="ic">${m.icon}</span>` : ''}<b>${m.title}</b>${m.val ? `<em>${m.val}</em>` : ''}</span>${m.bar != null ? `<span class="bar"><i style="width:${Math.round(Math.min(1, m.bar) * 100)}%"></i></span>` : ''}${m.line ? `<span class="ln">${m.line}</span>` : ''}${m.pay ? `<span class="ln pay">${m.pay}</span>` : ''}`;
+function placeNotice(el, at) {   // under the strip, never on it; a tapped row gets it right below (or above when Miru's corner is near), the tail on what was tapped
+  const lane = $('lane'), lr = lane.hidden ? null : lane.getBoundingClientRect(), under = Math.round(lr ? lr.bottom : canvasRect(CX0, ROW0, CW, CH).top) + 11;
+  const w = el.offsetWidth, h = el.offsetHeight, row = at?.row, cx = at ? at.x : innerWidth / 2;
+  const up = !!row && at.bottom + h > innerHeight * .62 && at.top - h - 11 > under, y = !row ? under : up ? at.top - h - 9 : at.bottom + 9;
+  const x = Math.max(12, Math.min(innerWidth - 12 - w, cx - w / 2));
+  el.classList.toggle('up', up); el.classList.toggle('free', !at);
+  for (const [k, v] of [['--nx', x + 'px'], ['--ny', Math.round(y) + 'px'], ['--nt', Math.max(20, Math.min(w - 20, cx - x)) + 'px'], ['--no', up ? '100%' : '0%'], ['--nd', up ? '6px' : '-6px']]) el.style.setProperty(k, v);
+}
+function hideNotice() { clearTimeout(notice.timer); $('progress-notice').classList.remove('on'); notice.active = null; }
+function putNotice(item, at) {
+  const el = $('progress-notice');
+  clearTimeout(notice.timer); notice.active = item; el.classList.remove('on');
+  el.innerHTML = tipHtml(item.message); placeNotice(el, at); void el.offsetWidth; el.classList.add('on');
+  notice.timer = setTimeout(hideNotice, Math.max(1800, Math.min(4500, 1200 + el.textContent.length * 60)));
+}
+// an answer to a tap: at once, beside what was tapped; the next touch closes it
+function tipAt(target, message) {
+  const q = target.getBoundingClientRect ? target.getBoundingClientRect() : target;
+  putNotice({ message, priority: 0, key: 'tip', tip: 1 }, { x: target.tipX ?? (q.left + q.right) / 2, top: q.top, bottom: q.bottom, row: !target.getBoundingClientRect });
+}
+addEventListener('pointerdown', () => { if (notice.active?.tip) hideNotice(); }, true);
 function nextNotice() {
   if (notice.active || !notice.pending.length || !started || boardBusy || busy || ev || chal || shadeEl.classList.contains('open') || sheetEl.classList.contains('open') || uiModalOpen()) return;
-  const item = notice.pending.shift(), el = $('progress-notice');
-  notice.active = item;
-  el.textContent = item.message;
-  el.classList.add('on');
-  notice.timer = setTimeout(() => { el.classList.remove('on'); notice.active = null; }, 1400);
+  putNotice(notice.pending.shift(), null);
 }
 function coverNotice(covered) {
   const el = $('progress-notice');
   el.classList.toggle('covered', covered);
   if (!covered || !notice.active) return;
-  const { message, priority, key } = notice.active;
-  clearTimeout(notice.timer);
-  notice.active = null;
-  el.classList.remove('on');
-  if (!notice.pending.some(item => item.key === key)) showNotice(message, priority, key);
+  const { message, priority, key, tip } = notice.active;
+  hideNotice();
+  if (!tip && !notice.pending.some(item => item.key === key)) showNotice(message, priority, key);
 }
-const LEARN_SD = { stack: 'a04', spam: 'c06', wild: 'b06', alert: 'a09', event: 'g07', lane: 'a04', goal: 'b06', heat: 'c06' };
-const LEARN_LINE = { stack: () => $t('miru_learn_stack'), spam: () => $t('miru_learn_spam'), wild: () => $t('miru_learn_wild'), alert: () => $t('miru_learn_alert'), event: () => $t('miru_learn_event'), lane: () => $t('miru_learn_lane'), goal: () => $t('miru_learn_goal'), heat: () => $t('miru_learn_heat') };
+const LEARN_SD = { stack: 'a04', spam: 'c06', wild: 'b06', alert: 'a09', event: 'g07', lane: 'a04', goal: 'b06', heat: 'c06', twist_spam_rush: 'c06' };
+const LEARN_LINE = { stack: () => $t('miru_learn_stack'), spam: () => $t('miru_learn_spam'), wild: () => $t('miru_learn_wild'), alert: () => $t('miru_learn_alert'), event: () => $t('miru_learn_event'), lane: () => $t('miru_learn_lane'), goal: () => $t('miru_learn_goal'), heat: () => $t('miru_learn_heat'),
+  plan: () => $t('miru_learn_plan'), note: () => $t('miru_learn_note'), twist_forecast_hunt: () => $t('miru_learn_hunt'), twist_spam_rush: () => $t('miru_learn_rush'), twist_x: () => $t('miru_learn_bug') };
 function learn(key, message) {
   if (localStorage.getItem('learn-' + key)) return;
   if (onbLocked()) return;  // the guide speaks first; tips come after
   localStorage.setItem('learn-' + key, '1');
-  miruLater(LEARN_SD[key] || 'a04', LEARN_LINE[key]?.() || message, () => showNotice(message, 0, key));
+  if (!LEARN_LINE[key]) return showNotice(message, 0, key);   // system copy never goes in Miru's mouth: no line of hers, no bubble
+  miruLater(LEARN_SD[key] || 'a04', LEARN_LINE[key](), () => showNotice(message, 0, key));
 }
 let lastGauge = 0, overloadNoticeAt = -1e9;
 const battLow = st => !!st && st.energyCap > 0 && st.energy <= Math.max(1, Math.floor(st.energyCap * .2));
@@ -8264,12 +8285,12 @@ function renderLane(st) {
     after(.8, () => miruSay('a04', 'goal_done', { gap: 2500 })); }
   else if (laneGoal && g.id === laneGoal.id && g.progress > laneGoal.progress) { const ge = el.querySelector('.ln-goal'); ge.classList.remove('tick'); void ge.offsetWidth; if (!reduce) ge.classList.add('tick'); }
   laneGoal = { id: g.id, progress: g.progress };
-  if (heat && !laneHeatWas) learn('heat', $t('lane_heat_help'));
+  if (heat && !laneHeatWas) learn('heat', tipHeat());
   laneHeatWas = heat;
-  if (Array.isArray(fc) && fc.length) learn('lane', $t('lane_help'));
+  if (Array.isArray(fc) && fc.length) learn('lane', tipLane());
   if (pn) learn('note', $t('lane_note'));
   if (pn) laneNoteWas = pn;
-  if (g.progress > 0) learn('goal', laneGoalHelp(g));
+  if (g.progress > 0) learn('goal', tipGoal(g));
 }
 // 12-20 placeholder for the core's choice judgment (lead-queue 27): nothing shows until the snapshot carries `judge`
 const JUDGE_T = { perfect: $t('judge_perfect'), great: $t('judge_great'), good: $t('judge_good') };
@@ -8313,7 +8334,8 @@ function laneResult(o) {
 const TWIST_N = { forecast_hunt: ['lane_hunt', 'lane_hunt_tip'], spam_rush: ['lane_rush', 'lane_rush_tip'] };
 const TWIST_T = { lane_hunt: () => $t('lane_hunt'), lane_hunt_tip: () => $t('lane_hunt_tip'), lane_rush: () => $t('lane_rush'), lane_rush_tip: () => $t('lane_rush_tip') };
 const twistName = k => TWIST_N[k] ? TWIST_T[TWIST_N[k][0]]() : $t('lane_stage');
-const twistTip = k => TWIST_N[k] ? TWIST_T[TWIST_N[k][1]]() : $t('lane_stage_help');
+const TWIST_L = { forecast_hunt: () => $t('lane_hunt_line'), spam_rush: () => $t('lane_rush_line') };
+const twistTip = k => ({ title: twistName(k), icon: LANE_BUG, line: TWIST_N[k] ? TWIST_L[k]() : $t('lane_stage_line'), pay: TWIST_N[k] ? TWIST_T[TWIST_N[k][1]]() : $t('lane_stage_help') });
 function twistStart(kind) {
   const y = Math.round(H * .4);
   pops.push({ x: 195, y, text: $t('lane_twist_go'), t: 0, life: 1.7, rot: -.05, size: 48, col0: ['#E8FDFF', '#FF2BD6'] });
@@ -8375,14 +8397,18 @@ const QUEST = {
   spam: { n: $t('quest_spam'), h: 'lane_goal_help_spam', ic: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12' },
   x10: { n: $t('quest_x10'), h: 'lane_goal_help_x10', ic: 'M5 6l6 12M11 6l-6 12M15 9h4v9' },
 };
-const QUEST_H = { lane_goal_help_burst: n => $t('lane_goal_help_burst', n), lane_goal_help_chain3: n => $t('lane_goal_help_chain3', n), lane_goal_help_spam: n => $t('lane_goal_help_spam', n), lane_goal_help_x10: n => $t('lane_goal_help_x10', n) };
-const laneGoalHelp = g => QUEST_H[(QUEST[g.kind] || QUEST.burst).h](g.target);
+const QUEST_H = { lane_goal_help_burst: () => $t('lane_goal_help_burst'), lane_goal_help_chain3: () => $t('lane_goal_help_chain3'), lane_goal_help_spam: () => $t('lane_goal_help_spam'), lane_goal_help_x10: () => $t('lane_goal_help_x10') };
+const lineIcon = d => `<svg class="li" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const tipGoal = g => { const k = QUEST[g.kind] || QUEST.burst; return { title: k.n, icon: lineIcon(k.ic), val: Math.min(g.progress, g.target) + '/' + g.target, bar: g.progress / Math.max(1, g.target), line: QUEST_H[k.h](), pay: $t('lane_goal_pay', g.reward?.cells || 1) }; };
+const tipLane = () => ({ title: $t('lane_name'), icon: S?.nextRefill?.[0] ? ico(S.nextRefill[0], 0) : '', val: '×' + (S?.refillMatchCount || 10), line: $t('lane_help'), pay: $t('lane_help_pay', S?.refillMatchCount || 10) });
+const tipHeat = () => ({ title: $t('lane_heat_name'), icon: lineIcon(QUEST.spam.ic), val: '−' + Math.round((S?.spamHeatPermille || 100) / 10) + '%', line: $t('lane_heat_help'), pay: $t('lane_heat_pay') });
+const tipFever = fv => ({ title: $t('fever'), icon: '<img src="img/ui/fever-full.webp" alt="">', val: Math.min(100, Math.round(fv.gauge)) + '%', bar: fv.gauge / 100, pay: $t('fv_info', Math.round(fv.durationMs / 1000), (fv.multPermille / 1000).toLocaleString(I18N.lang)) });
 { const el = $('lane');
   el.querySelector('.ln-fvb').onclick = () => tapTile('fever');
-  el.querySelector('.ln-fc').onclick = () => { if (S) showNotice($t('lane_help'), 0, 'lane'); miruSay('a04', 'learn_lane', { force: true }); };
-  el.querySelector('.ln-heat').onclick = () => showNotice($t('lane_heat_help'), 0, 'heat');
-  el.querySelector('.ln-goal').onclick = () => { if (S?.boardGoal) showNotice(laneGoalHelp(S.boardGoal), 0, 'goal'); };
-  el.querySelector('.ln-tw').onclick = () => showNotice(twistTip(el.querySelector('.ln-tw').dataset.k), 0, 'twist');
+  el.querySelector('.ln-fc').onclick = e => { if (S) tipAt(el.querySelector('.now') || e.currentTarget, tipLane()); };
+  el.querySelector('.ln-heat').onclick = e => tipAt(e.currentTarget, tipHeat());
+  el.querySelector('.ln-goal').onclick = e => { if (S?.boardGoal) tipAt(e.currentTarget, tipGoal(S.boardGoal)); };
+  el.querySelector('.ln-tw').onclick = e => tipAt(e.currentTarget, twistTip(e.currentTarget.dataset.k));
   addEventListener('resize', () => { if (laneOn) placeLane(); });
   $('dock-handle').onclick = () => { document.body.classList.add('fold-peek'); clearTimeout(foldPeekT); foldPeekT = setTimeout(() => document.body.classList.remove('fold-peek'), 5000); }; }
 let feverEnd = 0, feverWasOn = false, fvReadyWas = false, fvReadyPend = 0;
@@ -8433,15 +8459,19 @@ function feverFx() {   // pa-jijik at the charge icon, a pulse BANG, then hack m
   after(.09, () => { tex('pulse-ring', tx, ty, 120, [255, 210, 90], .5, { rot: 0, grow: 2.4 }); tex('shock-ring', tx, ty, 140, [255, 210, 90], .45, { grow: 2.8 }); tex('impact-flash', tx, ty, 160, WHITE, .2, { grow: .3, amax: .8 }); if (!reduce) { kick(zoom, .6); shake = Math.max(shake, 5); } });
   after(.2, () => { hackFlash = reduce ? 0 : .45; chainGlitch = Math.max(chainGlitch, .55); tex('scanlines', 195, H / 2, H, HACK, .5, { rot: 0, grow: 0, amax: .12 }); tex('broken-frame', 195, H / 2, W * 1.1, HACK, .4, { rot: 0, grow: .05, amax: .7 }); });
 }
-function rowSay(d) {   // a tap on a row: Miru says what it is from the corner; the card only if she can't speak
+function rowSay(d, r) {   // a tap on a row: Miru says what it is from the corner; the card only if she can't speak
   const spam = d.kind === 'Spam' || d.kind === 'Call', ap = d.app && (P?.apps || []).find(a => a.id === d.app);
-  const line = spam ? $t('miru_learn_spam') : !d.merges ? $t('miru_say_plain_row') : [$t('miru_row', d.name), fxLine(d.app) ? $t('miru_row_fx', fxLine(d.app)) : '', ap ? $t('miru_row_info', ap.level || 1, ap.incomePerMinShort || '0') : ''].filter(Boolean).join(' ');
-  if (!miruSay(spam ? 'c06' : 'a04', '', { line, gap: 0 })) openQuickHelp(spam ? 'spam' : 'stack', d);
+  const line = spam ? $t('miru_learn_spam') : !d.merges ? $t('miru_say_plain_row') : $t('miru_row', d.name);
+  if (!miruSay(spam ? 'c06' : 'a04', '', { line, gap: 0 })) return openQuickHelp(spam ? 'spam' : 'stack', d);
+  if (spam || !d.merges || !ap || !r) return;   // the numbers are the screen's to say, not hers: a small card on the row that was tapped
+  const q = canvasRect(CX0, r.y.x, CW, CH);
+  tipAt({ left: q.left, right: q.right, top: q.top, bottom: q.bottom, tipX: canvasRect(CX0 + 34, 0, 1, 1).left }, { title: d.name, icon: ico(d.app, 0), val: 'Lv' + (ap.level || 1), line: $t('row_info', ap.incomePerMinShort || '0'), pay: fxLine(d.app) });
 }
 function feverSay() {   // the fever has no card: a tap on the bolt or the gauge gets one line from Miru in the corner
   const fv = S?.fever; if (!fv) return openQuickHelp('overload');
   const left = feverLeft();
-  miruOr('p01', left > 0 ? $t('fv_say_live', Math.ceil(left / 1000)) : fv.ready ? $t('hv_fv_ready') : $t('fv_say_charge', fv.gauge, Math.round(fv.durationMs / 1000), (fv.multPermille / 1000).toLocaleString(I18N.lang)));
+  miruOr('p01', left > 0 ? $t('fv_say_live') : fv.ready ? $t('hv_fv_ready') : $t('fv_say_charge'));
+  if (left <= 0) tipAt($('lane').hidden ? { left: 0, right: innerWidth, top: 0, bottom: canvasRect(0, 0, W, ROW0).bottom } : $('lane').querySelector('.ln-fvb'), tipFever(fv));
 }
 async function startFever() {
   const fv = S?.fever;
@@ -8925,7 +8955,7 @@ window.addEventListener('resize', onbSpot);
 // QA only: show the empty-battery card with a pretend empty meter (the state is restored by the next snapshot)
 let qaEmpty = false;
 window.__snd = () => ({ A, BGM, sfx, AQSFX, cb19Sound, phone, phoneLoad, kitLoad, kitBuf, PHONE: Object.keys(PHONE) });   // QA: sound package recorder
-window.__mq = () => miruQ.map(q => q.text); window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
+window.__tip = k => showNotice(k === 'heat' ? tipHeat() : { title: $t('tile_dnd'), val: $t('sec_n', 20), line: $t('dnd_line'), pay: $t('dnd_pay') }, 0, 'qa'); window.__mq = () => miruQ.map(q => q.text); window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
 window.__hv = async (patch, kind, liveMs) => { closeQuickHelp(); if (liveMs) feverEnd = performance.now() + liveMs; await openQuickHelp(kind); Object.assign(S, patch || {}); renderQuickHelp(); };   // QA: help cards in a given state
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };
 window.__chal = () => chal;   // QA: the running challenge (move .ends to jump the clock)
@@ -9004,7 +9034,7 @@ function offerResumeGoal(goal) {
     miruSay('a03', '', { force: true, ms: 6000, line });
   } else {
     const claim = kind === 'claim' || kind === 'claimAll';
-    const line = claim ? $t('rg_claim', name) : goal.canBuy ? $t('rg_buy', name) : goal.unlock ? $t('rg_unlock', name, goal.unlock.level) : $t('rg_save', name, goal.remainingPShort);
+    const line = claim ? $t('rg_claim', name) : goal.canBuy ? $t('rg_buy', name) : goal.unlock ? $t('rg_unlock', name) : $t('rg_save', name);
     miruSay(claim ? 'i07' : 'd11', '', { force: true, ms: 7000, line,
       act: { html: claim ? $t('rg_go_inbox') : $t('rg_go_shop'), run: () => claim ? openSheet('inbox') : focusShopApp(id) } });
   }
@@ -9342,7 +9372,7 @@ function bondGive(kind, n, max) {   // hearts with a daily cap per kind; a new l
   }
   return n;
 }
-function bondStatusLine() { return bondNeed() ? $t('miru_bond_status', bondLevel(), bondNeed()) : $t('miru_bond_max'); }
+function bondStatusLine() { return bondNeed() ? $t('miru_bond_status', bondNeed()) : $t('miru_bond_max'); }
 // one hello a day: +1 heart, and from the second day one memory line (days together, or how far the chains came)
 function bondHello() {
   if (!bondToday()) return;
@@ -9599,7 +9629,7 @@ function miruSay(sticker, key, opt = {}) {
   if (opt.once) { if (MIRU_SEEN.has(opt.once)) return false; MIRU_SEEN.add(opt.once); }
   if (!opt.act && miruPg?.act && miruState === 'on' && now - miruOfferAt < 2500) miruShownKey = '';   // an offer cut short comes back after this line
   if (opt.act) miruOfferAt = now;
-  miruAt = now;
+  miruAt = now; clearTimeout(miruT);   // the last line's leave timer must not take this one away while she walks in
   const el = $('miru');
   if (opt.guide) el.dataset.guide = opt.guide;
   else delete el.dataset.guide;
@@ -9637,7 +9667,7 @@ function miruOffer(force) {   // say the next best action with a one-tap button
   const k = miruNext.kind, line = ['claim', 'up', 'buy', 'fever', 'reset', 'sheet'].includes(k) ? 'cta_' + k : 'cta';
   const ok = miruSay(k === 'claim' ? 'i07' : k === 'fever' ? 'p01' : k === 'reset' ? 'a09' : k === 'buy' ? 'p02' : 'a07', line, { force, gap: 3500, ms: 7000, act: { html: $('next-cta').innerHTML } });
   if (ok) { miruShownKey = miruOfferedKey; miruOfferUp = true; }
-  else if (miruState !== 'on') miruRest();
+  else if (miruState !== 'on' && !miruPg) miruRest();   // with a line in hand she is on her way in: leave her
   return ok;
 }
 // pacing (docs/balance/closed-test-opening-presentation.md §3): in the first 10 input-ready minutes after the install's first
@@ -10230,7 +10260,6 @@ function placeNextButton() {
   const button = $('next-cta');
   button.style.setProperty('--cta-top', Math.round(topOfRows - height - 6) + 'px');
   button.style.setProperty('--cta-height', Math.floor(height) + 'px');
-  $('progress-notice').style.setProperty('--notice-bottom', Math.round(innerHeight - topOfRows + height + 14) + 'px');
   // HUD rows (docs/design/layout-v1.md §1 B): Lv · points · energy, then the tiles, then the goal chip in the strip above the first row
   const belowLabels = canvasRect(0, TILEY + 52, W, 1).bottom, gh = Math.max(20, Math.min(28, topOfRows - belowLabels - 4));
   document.documentElement.style.setProperty('--goal-top', Math.round((belowLabels + topOfRows - gh) / 2) + 'px');
@@ -10265,10 +10294,10 @@ function updateNextAction() {
   }
   const a = started && !chal && !ev && !boardBusy && !onbLocked() ? nextAction() : null;
   b.hidden = true; miruNext = a;   // outside the onboarding preview the next action is offered by Miru only (her button clicks this one)
-  if (!a) { ctaKey = ''; CT.nextKind = ''; CT.offerKey = ''; if (miruState === 'peek') miruRest(); return; }
+  if (!a) { ctaKey = ''; CT.nextKind = ''; CT.offerKey = ''; if (miruState === 'peek' && !miruPg) miruRest(); return; }
   const offerKey = a.kind + (a.app || '');
-  if (offerKey !== miruOfferedKey) { miruOfferedKey = offerKey; setTimeout(() => { if (!boardBusy && !busy) miruOffer(false); else miruRest(); }, 900); }
-  else if (miruState !== 'on') miruRest();
+  if (offerKey !== miruOfferedKey) { miruOfferedKey = offerKey; setTimeout(() => { if (!boardBusy && !busy) miruOffer(false); else if (miruState !== 'peek') miruRest(); }, 900); }
+  else if (miruState !== 'on' && !miruPg) miruRest();   // with a line in hand she is on her way in: leave her
   ctOffer(a);
   const key = a.kind + (a.app || '') + a.text;
   if (key !== ctaKey) { ctaKey = key; renderNextButton(b, a); b.dataset.kind = a.kind; b.dataset.app = a.app || ''; b.dataset.upn = a.n || 1; b.dataset.sheet = a.sheet || ''; b.dataset.old = a.old || ''; b.dataset.sub = a.sub || ''; }
@@ -10385,7 +10414,7 @@ function showDailyData(m) {
     if (!started || !$('boot').hidden || uiModalOpen() || onbLocked() || sheetKind || vnCur) return setTimeout(tryShow, 700);
     // the header shows the balance before the grant until the data token lands in it
     if (walletData != null) { walletHoldOn(); walletPaint(walletData - paid); }
-    showReward($t('pass_daily_head'), [{ img: 'img/bm/currency-data.webp', amt: '+' + paid.toLocaleString(), label: $t('data') }], null, $t('miru_say_pass_data', paid));
+    showReward($t('pass_daily_head'), [{ img: 'img/bm/currency-data.webp', amt: '+' + paid.toLocaleString(), label: $t('data') }], null, $t('miru_say_pass_data'));
   };
   tryShow();
 }
