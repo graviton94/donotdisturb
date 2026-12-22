@@ -1594,6 +1594,7 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #chres .wk .pt{padding-bottom:16px}#chres .wk-rk{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}#chres .wk-rk .v{min-width:118px;font-size:54px;line-height:1.05}#chres .wk .pt .wk-p{margin:4px 0 0;font:800 14px/1.3 var(--font);color:#fff;opacity:.92}
 #chres .wk-up{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 0;padding:8px 12px;border-radius:16px;background:linear-gradient(135deg,#FFF3C4,#FFDF86);color:#2A1E14}#chres .wk-up i{display:grid;width:18px;color:#B0700A}#chres .wk-up i svg{width:18px;height:18px;stroke-width:3.4}#chres .wk-up b{margin-left:4px;font:900 15px/1.25 var(--font);text-align:left;word-break:keep-all}
 #chres .wk-gem{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;min-height:40px;margin:16px 0 14px}#chres .wk-gem img{width:36px;height:36px;margin:0;filter:drop-shadow(0 3px 2px #0003)}#chres .wk-gem span{display:inline-flex;align-items:center;gap:8px;font:900 17px/1 var(--font);color:var(--m-on-surface)}#chres .wk .mbtn{width:100%}#chres .wk .aq-no{margin-top:6px}
+body.grow-in #spot#spot#spot{visibility:visible}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -4404,6 +4405,7 @@ const toBoard = e => {
 let pointer = null, awaitingSwipe = false;
 const tapSlop = 10;
 function beginPointer(e) {
+  if (growWait && performance.now() - growWait < 6000) return;   // the first growth lesson is next: this board rests for a moment
   if (!started || pointer || uiModalOpen() || (onbLocked() && (onb.step !== 'swipe' || onbRowId == null))) return;
   const bottomSafe = $('touch-safe').getBoundingClientRect().height;
   if (e.clientY >= innerHeight - bottomSafe) return;
@@ -5160,6 +5162,8 @@ function dockHint(kind) {   // every new thing is told by Miru: the first openin
 const DOCK_AXIS = ['menu', 'shop', 'up', 'deck', 'inbox'];
 let sheetPrevKind = null;
 const sheetAxis = (swap, kind) => { const a = DOCK_AXIS.indexOf(sheetPrevKind), b = DOCK_AXIS.indexOf(kind); return a < 0 || b < 0 ? 1 : b >= a ? 1 : -1; };
+// the panel is read ahead of time, so a tab tapped right after a swipe would open on old numbers (P 0, every button off)
+const panelOld = () => !!P?.state && !!S && !chal && P.state !== S && (P.state.wallet !== S.wallet || P.state.level !== S.level || P.state.energy !== S.energy);
 async function openSheet(kind) {
   if (onbLocked()) return;
   if (!sheetEl.classList.contains('open')) sheetFromShade = shadeEl.classList.contains('open');
@@ -5172,6 +5176,11 @@ async function openSheet(kind) {
   sheetPrevKind = sheetKind; sheetKind = kind; sheetFresh = true;
   try {
     if (!P || !P.bm) await loadPanel();
+    else if (panelOld()) {   // a slow answer never holds the sheet: it opens and the numbers follow
+      let in_ = false; const fresh = loadPanel().then(() => { in_ = true; }).catch(() => {});
+      await Promise.race([fresh, new Promise(f => setTimeout(f, 180))]);
+      if (!in_) fresh.then(() => { if (in_ && sheetKind === kind && sheetEl.classList.contains('open')) { const y = body.scrollTop; renderSheet(); body.scrollTop = y; } });
+    }
     if (sheetKind !== kind) return;   // closed (or another one asked for) while the data was loading: never leave an empty sheet open
     shadeEl.classList.remove('open'); scrimEl.classList.add('open');
     renderSheet(); body.scrollTop = 0;
@@ -10642,6 +10651,7 @@ function vnTry() {
   if (onbActive()) return sdTry();
   if (!vnQ.length && !lvPend && !sdPend) { clearInterval(vnPump); vnPump = 0; return; }
   if (!vnIdle()) return sdPend?.key === 'purchase_thanks' ? sdTry() : undefined;
+  if (growOn) return;   // the growth lesson finishes first
   if (!lvPend && !vnQ.length) return sdTry();
   if (lvPend && lvBig(lvPend) && ((planPopQ && !planPopQ.card) || performance.now() < planPopUntil)) return;   // a two-move success pop is on screen or about to be: the full card waits for it
   if (lvPend && (!lvBig(lvPend) || paceOk())) return lvShow();
@@ -10821,7 +10831,7 @@ function dismissGuide(completed) {
   const key = pointerGuide;
   pointerGuide = null;
   spotOff();
-  if (completed) localStorage.setItem('pt-' + key, '1');
+  if (completed && key !== 'grow') localStorage.setItem('pt-' + key, '1');
   const el = $('miru');
   if (el.dataset.guide !== key) return;
   delete el.dataset.guide;
@@ -10859,6 +10869,37 @@ function pointAt(key, target, line) {
   const left = miruCovers(r), low = r.top + r.height / 2 > innerHeight / 2;
   miruSay(low ? 'a03' : 'a02', '', { force: true, line, ms: 6000, guide: key, side: left ? 'l' : 'r' });
 }
+// the first growth lesson: P is piling up and nothing was ever upgraded (or bought). Miru points at the tab, then the finger waits on the button there.
+// Done is read from the game itself, so whoever finds it alone never sees it. At most three times each, some swipes apart, never over a move.
+let growOn = null, growNext = 6, growWait = 0, growLoad = 0;   // growWait: a player who never lets the board rest gets one short rest, so the lesson finds its moment
+const GROW_LINE = { up: () => $t('miru_grow_up'), shop: () => $t('miru_grow_shop') }, GROW_ACT = { up: 'upgradeN', shop: 'buy' };
+function growKind() {
+  if (!P?.apps || !S || S.level > 30 || P.resets > 0) return null;
+  const own = P.apps.filter(a => a.owned), can = k => (S.nextActions || []).some(a => k.includes(a.kind));
+  if (own.every(a => a.level <= 1)) return can(['upgrade', 'upgradeAll']) ? 'up' : null;
+  return own.length <= 3 && (can(['buy']) || P.apps.some(a => !a.owned && !a.minResets && a.unlockLevel <= S.level && geq(S.wallet, a.price))) ? 'shop' : null;
+}
+function growTick() {
+  if (growOn && sheetKind === growOn.kind) {   // step two, inside the sheet
+    if (growOn.in) { if (!spotOn) growOn = null; return; }
+    if (!sheetEl.classList.contains('open') || performance.now() - (growOn.at = growOn.at || performance.now()) < 450) return;
+    const btn = [...$('sheet-b').querySelectorAll(`[data-act="${GROW_ACT[growOn.kind]}"]`)].find(x => !x.disabled); if (!btn) { growOn = null; return; }
+    growOn.in = true; document.body.classList.add('grow-in'); spotlight(btn, { ms: 9000, pad: .04 }); return;
+  }
+  if (!spotOn) document.body.classList.remove('grow-in');
+  if (growOn && !spotOn && !sheetKind && performance.now() - growOn.t > 1500) growOn = null;
+  if (growOn || swipes < growNext || BOOTQ.has('noftue') || !started || chal || ev || onbLocked()) return;
+  if (!P) { if (!growLoad) { growLoad = 1; loadPanel().catch(() => { growLoad = 0; }); } return; }
+  const kind = growKind(), key = 'grow-' + kind, n = +(localStorage.getItem(key) || 0); if (!kind) { growWait = 0; return; }
+  if (n >= 3) { growNext = Infinity; return; }
+  if (swipes > growNext && !growWait) growWait = performance.now();
+  if (growWait && performance.now() - growWait > 6500) { growWait = 0; growNext = swipes + 3; return; }   // its moment never came: try again a little later
+  if (busy || boardBusy || pointer || awaitingSwipe || plate.phase !== 'idle' || spotOn || laneFold || lvPend && paceOk() || !vnIdle() || guideCovered()) return;
+  const r = spotlight(document.querySelector(`#dock [data-dock="${kind}"]`), { ms: 7000, onFinish: dismissGuide }); if (!r || !r.width) { spotOff(); return; }
+  growNext = swipes + 8; growWait = 0; localStorage.setItem(key, n + 1); growOn = { kind, t: performance.now() }; pointerGuide = 'grow'; track('grow_lesson', { kind, n: n + 1 });
+  miruSay('a03', '', { force: true, line: GROW_LINE[kind](), ms: 6500, guide: 'grow', side: miruCovers(r) ? 'l' : 'r' });
+}
+setInterval(growTick, 250);
 let guidesWereCovered = false;
 const guideSurfaces = new MutationObserver(() => {
   const covered = guideCovered();
