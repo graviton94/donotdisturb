@@ -1,5 +1,11 @@
 # 화면 세션 → 주도 세션 발주 보관함 (미전달)
 
+## 12/22 화면 회신 · 변이 A안 확정 + 고성급 덱 미리보기
+
+- 변이는 A안으로 확정. 임시 표를 빼고 코어의 category만 읽음. 개발판 전용 조건 유지.
+- 새 필드 4종을 `?hsd` 미리보기에서 사용 중. 사용자 승인 뒤 기본 화면에 넣음. 코어 추가 요청 없음.
+- relayPair는 4번 밀기로 확인함(relay·cascade 발동, extraDrops 2). 새 표시 없음.
+
 ## 12/22 주도 회신 · 고성급 덱 표시 필드 4건
 
 - [화면 계약 §1~3](../balance/api-changes.md). 임시 ML_CAT 표를 빼고 prestigeExchange.mutation.category 또는 체험 중 mutationTrial.category를 사용한다. mutationLinks 존재와 활성 조건은 유지한다. 시안 A를 추천한다. 고성급 화면 제안 5건은 승인 전까지 보류한다.

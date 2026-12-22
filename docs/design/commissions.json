@@ -166,6 +166,299 @@
           "id": "q01"
         }
       ]
+    },
+    {
+      "id": "ui-set-icons",
+      "title": "UI 25. 세트·변이 아이콘 12종",
+      "priority": 1,
+      "board": "미루 발주 보드",
+      "dest": "tools/game-page/ui/set/",
+      "doc": "docs/design/commission-x-set-mutation.md",
+      "status": "ordered",
+      "cols": 4,
+      "rows": 3,
+      "cell": [
+        512,
+        512
+      ],
+      "items": [
+        {
+          "id": "set_firewall",
+          "note": "방어 세트",
+          "out": "덱 44 · 캡슐 22",
+          "desc": "a chunky green shield (#2FBF71 to #14864A) with one small white battery bolt shape in its centre"
+        },
+        {
+          "id": "set_ignition",
+          "note": "점화 세트",
+          "out": "덱 44 · 캡슐 22",
+          "desc": "one fat red-orange flame (#FF7A4A to #D92E17) with a cream-yellow inner flame"
+        },
+        {
+          "id": "set_relay",
+          "note": "연쇄 편집 세트",
+          "out": "덱 44 · 캡슐 22",
+          "desc": "two blue (#4F97FF to #1F57D6) film frames spliced together diagonally, joined by one white forward arrow"
+        },
+        {
+          "id": "set_cascade",
+          "note": "연속 폭발 세트",
+          "out": "덱 44 · 캡슐 22",
+          "desc": "three gold (#FFC23D to #D98200) starbursts climbing in size from lower left to upper right, overlapping into one silhouette"
+        },
+        {
+          "id": "mutation",
+          "note": "변이 대표",
+          "out": "변이 화면 40",
+          "desc": "one violet (#8B5CF6) and one cyan (#3EE0FF) strand twisted once around each other into a short fat helix"
+        },
+        {
+          "id": "mut_media",
+          "note": "변이 배지 · 미디어",
+          "out": "판 20",
+          "desc": "a violet hexagon badge (#8B5CF6, thin white inner rim) with one big white play triangle"
+        },
+        {
+          "id": "mut_daily",
+          "note": "변이 배지 · 생활",
+          "out": "판 20",
+          "desc": "the same violet hexagon badge with one big white simple sun, eight short fat rays"
+        },
+        {
+          "id": "ticket_star",
+          "note": "별 강화권",
+          "out": "상점·받기 48",
+          "desc": "a gold admission ticket with notched sides, tilted 10 degrees, one big raised cream star in the middle"
+        },
+        {
+          "id": "ticket_mutation",
+          "note": "변이 강화권",
+          "out": "상점·받기 48",
+          "desc": "the same ticket shape in violet with cyan edge trim, the twisted two-strand helix from item 5 in the middle"
+        },
+        {
+          "id": "set_combo",
+          "note": "세트 조합",
+          "out": "덱 34",
+          "desc": "the green shield of item 1 on the left half and the red-orange flame of item 2 on the right half, fused into one emblem"
+        },
+        {
+          "id": "set_done",
+          "note": "세트 완성 표시",
+          "out": "덱 28",
+          "desc": "a round gold seal medal with a thick white check mark and two short ribbon tails"
+        },
+        {
+          "id": "set_slot",
+          "note": "비어 있는 세트 자리",
+          "out": "덱 34",
+          "desc": "an empty rounded-square socket in light grey with a dashed inner rim and a small white plus sign"
+        }
+      ],
+      "prompt": "Sticker-style mobile game icons. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners, hard drop shadow in the same ink colour offset straight down about 4%, no blur. Vertical two-colour gradient fill (light top, rich bottom) plus one glossy highlight at the top left. Light from the top left, slightly chubby bevelled toy-like volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or real logos. Every icon must be recognisable by its silhouette alone at 20-40 px, so use ONE big simple shape each, no tiny details.\n\nTwelve icons for deck sets and app mutations in a cute phone game about clearing notifications.\n\nSprite sheet: 4 columns x 3 rows of equal cells, each cell 512x512 px, whole sheet 2048x1536 px.\nRow 1, column 1: a chunky green shield (#2FBF71 to #14864A) with one small white battery bolt shape in its centre.\nRow 1, column 2: one fat red-orange flame (#FF7A4A to #D92E17) with a cream-yellow inner flame.\nRow 1, column 3: two blue (#4F97FF to #1F57D6) film frames spliced together diagonally, joined by one white forward arrow.\nRow 1, column 4: three gold (#FFC23D to #D98200) starbursts climbing in size from lower left to upper right, overlapping into one silhouette.\nRow 2, column 1: one violet (#8B5CF6) and one cyan (#3EE0FF) strand twisted once around each other into a short fat helix.\nRow 2, column 2: a violet hexagon badge (#8B5CF6, thin white inner rim) with one big white play triangle.\nRow 2, column 3: the same violet hexagon badge with one big white simple sun, eight short fat rays.\nRow 2, column 4: a gold admission ticket with notched sides, tilted 10 degrees, one big raised cream star in the middle.\nRow 3, column 1: the same ticket shape in violet with cyan edge trim, the twisted two-strand helix from item 5 in the middle.\nRow 3, column 2: the green shield of item 1 on the left half and the red-orange flame of item 2 on the right half, fused into one emblem.\nRow 3, column 3: a round gold seal medal with a thick white check mark and two short ribbon tails.\nRow 3, column 4: an empty rounded-square socket in light grey with a dashed inner rim and a small white plus sign.\n\nONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, line weight and lighting for all items. Fill everything outside the items (and the empty insides of frames and rings) with flat solid #FF00FF magenta (no transparency, no gradient, no shadow on the background). Never use magenta or hot pink inside the items. No grid lines, no cell borders, no labels, no numbers, no text anywhere. Grid: 4 columns × 3 rows, each cell 512×512 px (sheet 2048×1536)."
+    },
+    {
+      "id": "ui-deck-parts",
+      "title": "UI 26. 고성급 덱 부품 12종 (그레이스케일)",
+      "priority": 1,
+      "board": "미루 발주 보드",
+      "dest": "tools/game-page/ui/deckup/",
+      "doc": "docs/design/commission-x-set-mutation.md",
+      "status": "ordered",
+      "cols": 4,
+      "rows": 3,
+      "cell": [
+        384,
+        384
+      ],
+      "items": [
+        {
+          "id": "frame_s3",
+          "note": "★3 카드 테두리",
+          "out": "62×92",
+          "desc": "an empty SQUARE rounded frame filling 80% of the cell, corner radius 20% of the side, line 4% of the side, one tiny diamond stud in the middle of the top edge; edges between the corners perfectly straight and plain so the frame can be stretched"
+        },
+        {
+          "id": "frame_s4",
+          "note": "★4 카드 테두리",
+          "out": "62×92",
+          "desc": "the same frame with a double line (thick outer, hairline inner) and small folded metal corners"
+        },
+        {
+          "id": "frame_s5",
+          "note": "★5 카드 테두리",
+          "out": "62×92",
+          "desc": "the same frame, richest version: double line, elegant curled filigree on all four corners and a small winged star ornament on the top centre; the straight edges stay plain and stretchable, no crown"
+        },
+        {
+          "id": "star_on",
+          "note": "채워진 별",
+          "out": "11",
+          "desc": "one plump five-pointed star with rounded tips and one clear highlight, bold simple shape"
+        },
+        {
+          "id": "star_off",
+          "note": "빈 별 자리",
+          "out": "11",
+          "desc": "the same star shape as an empty shallow socket: grey inside, thin outline"
+        },
+        {
+          "id": "star_next",
+          "note": "다음에 채울 별",
+          "out": "14",
+          "desc": "the same star shape as a dashed outline with a small plus sign in the centre"
+        },
+        {
+          "id": "hero_plate",
+          "note": "대표 세트 판",
+          "out": "330×64",
+          "desc": "a wide rounded banner plate about 4:1, left end holding a big round recessed socket, the rest an empty smooth plate, thin inner rim"
+        },
+        {
+          "id": "caps_plate",
+          "note": "세트 발동 캡슐",
+          "out": "170×38",
+          "desc": "a wide pill about 4.5:1, left end holding a round recessed socket, thick clean outer rim, empty smooth body"
+        },
+        {
+          "id": "need_chip",
+          "note": "부족한 별 칩",
+          "out": "90×30",
+          "desc": "a small pill about 3:1 with a rounded-square socket on its left end, empty body"
+        },
+        {
+          "id": "link_bar",
+          "note": "세트 앱 연결선",
+          "out": "폭 6",
+          "desc": "one straight horizontal connector bar with a small round ring joint at each end, bar perfectly uniform so it can be stretched"
+        },
+        {
+          "id": "step_dot",
+          "note": "단계 표시",
+          "out": "10",
+          "desc": "a small faceted diamond gem seen from the front, bold simple facets"
+        },
+        {
+          "id": "corner_glint",
+          "note": "모서리 빛",
+          "out": "18",
+          "desc": "one thin four-point sparkle with long slim rays"
+        }
+      ],
+      "prompt": "Flat grayscale UI parts for a phone puzzle game. The game tints every part in code, so draw NO colour at all: white main body (#FFFFFF), soft light-grey shading (#D0D0D0) on the lower half, thin crisp highlights, thin dark-grey outline #4A4A4A about 1.5% of the cell width. Clean vector look, crisp edges, perfectly even line thickness. No texture, no noise, no glow, no drop shadow. No letters, numbers, emoji or logos.\n\nTwelve parts for the deck screen: card frames that grow richer with star rank, plus plates and markers around them. Elegant, light, premium.\n\nSprite sheet: 4 columns x 3 rows of equal cells, each cell 384x384 px, whole sheet 1536x1152 px.\nRow 1, column 1: an empty SQUARE rounded frame filling 80% of the cell, corner radius 20% of the side, line 4% of the side, one tiny diamond stud in the middle of the top edge; edges between the corners perfectly straight and plain so the frame can be stretched.\nRow 1, column 2: the same frame with a double line (thick outer, hairline inner) and small folded metal corners.\nRow 1, column 3: the same frame, richest version: double line, elegant curled filigree on all four corners and a small winged star ornament on the top centre; the straight edges stay plain and stretchable, no crown.\nRow 1, column 4: one plump five-pointed star with rounded tips and one clear highlight, bold simple shape.\nRow 2, column 1: the same star shape as an empty shallow socket: grey inside, thin outline.\nRow 2, column 2: the same star shape as a dashed outline with a small plus sign in the centre.\nRow 2, column 3: a wide rounded banner plate about 4:1, left end holding a big round recessed socket, the rest an empty smooth plate, thin inner rim.\nRow 2, column 4: a wide pill about 4.5:1, left end holding a round recessed socket, thick clean outer rim, empty smooth body.\nRow 3, column 1: a small pill about 3:1 with a rounded-square socket on its left end, empty body.\nRow 3, column 2: one straight horizontal connector bar with a small round ring joint at each end, bar perfectly uniform so it can be stretched.\nRow 3, column 3: a small faceted diamond gem seen from the front, bold simple facets.\nRow 3, column 4: one thin four-point sparkle with long slim rays.\n\nONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, line weight and lighting for all items. Fill everything outside the items (and the empty insides of frames and rings) with flat solid #FF00FF magenta (no transparency, no gradient, no shadow on the background). Never use magenta or hot pink inside the items. No grid lines, no cell borders, no labels, no numbers, no text anywhere. Grid: 4 columns × 3 rows, each cell 384×384 px (sheet 1536×1152)."
+    },
+    {
+      "id": "fx-setplay",
+      "title": "VFX 22. VFX 22 · 세트 발동·변이 연결 빛 8종",
+      "priority": 2,
+      "board": "미루 발주 보드",
+      "dest": "docs/design/ui-assets/fx-setplay/",
+      "doc": "docs/design/commission-x-set-mutation.md",
+      "status": "ordered",
+      "cols": 4,
+      "rows": 2,
+      "cell": [
+        384,
+        384
+      ],
+      "items": [
+        {
+          "id": "fire_guard",
+          "note": "방어 발동",
+          "out": "160",
+          "desc": "a shield-shaped shockwave expanding outward: three nested shield outlines, the outer one breaking into light flecks"
+        },
+        {
+          "id": "fire_ignite",
+          "note": "점화 발동",
+          "out": "160",
+          "desc": "a crown of flame tongues shooting upward from a short horizontal line of white-hot light, empty lower half"
+        },
+        {
+          "id": "fire_relay",
+          "note": "연쇄 편집 발동",
+          "out": "180",
+          "desc": "a horizontal strip of glowing film frames snapping together in the centre with a bright vertical splice flash"
+        },
+        {
+          "id": "fire_cascade",
+          "note": "연속 폭발 발동",
+          "out": "180",
+          "desc": "three bursts in a rising diagonal, small, medium, large, linked by thin arcs of light"
+        },
+        {
+          "id": "link_strands",
+          "note": "변이 연결 · 두 가닥",
+          "out": "60×120",
+          "desc": "two smooth light strands coming in from the top and the bottom and twisting together into one bright knot in the centre"
+        },
+        {
+          "id": "link_hex",
+          "note": "변이 연결 · 육각 파동",
+          "out": "120",
+          "desc": "a hexagon ring shockwave with crisp edges, a fainter second hexagon behind it and small hexagon chips flying off the corners"
+        },
+        {
+          "id": "set_flare",
+          "note": "세트 완성 큰 빛",
+          "out": "320",
+          "desc": "four beams of light meeting from the four corners into one white-hot round core with a thin halo ring"
+        },
+        {
+          "id": "star_land",
+          "note": "별이 박히는 순간",
+          "out": "90",
+          "desc": "a five-pointed star-shaped impact flash with a short ring and dust kicked out to both sides"
+        }
+      ],
+      "prompt": "Game VFX texture atlas for a juicy mobile puzzle game. Rendered like a professional VFX texture pack: soft glow falloff, white-hot cores, fine wispy detail, high contrast, crisp at 64-256 px. Draw everything in WHITE and GREYS ONLY (the game tints each piece in code). Background: pure flat black #000000 everywhere (the game uses additive blending). No outlines, no cartoon sticker style, no pixel art, no text, no logos, no frames or borders.\n\nLight bursts for the moment a deck set triggers, and for a mutation link between two apps.\n\nSprite sheet: 4 columns x 2 rows of equal cells, each cell 384x384 px, whole sheet 1536x768 px.\nRow 1, column 1: a shield-shaped shockwave expanding outward: three nested shield outlines, the outer one breaking into light flecks.\nRow 1, column 2: a crown of flame tongues shooting upward from a short horizontal line of white-hot light, empty lower half.\nRow 1, column 3: a horizontal strip of glowing film frames snapping together in the centre with a bright vertical splice flash.\nRow 1, column 4: three bursts in a rising diagonal, small, medium, large, linked by thin arcs of light.\nRow 2, column 1: two smooth light strands coming in from the top and the bottom and twisting together into one bright knot in the centre.\nRow 2, column 2: a hexagon ring shockwave with crisp edges, a fainter second hexagon behind it and small hexagon chips flying off the corners.\nRow 2, column 3: four beams of light meeting from the four corners into one white-hot round core with a thin halo ring.\nRow 2, column 4: a five-pointed star-shaped impact flash with a short ring and dust kicked out to both sides.\n\nONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). Each item is centred in its cell with at least 12% empty margin on every side; items never touch, overlap or cross cell borders. Same scale, line weight and lighting for all items. Glow falloff must fade to pure black before the cell border. No grid lines, no cell borders, no labels, no numbers, no text anywhere. Grid: 4 columns × 2 rows, each cell 384×384 px (sheet 1536×768)."
+    },
+    {
+      "id": "sd-highstar",
+      "title": "SD q02~q05. 고성급 덱·변이 SD 4장",
+      "priority": 2,
+      "board": "미루 발주 보드",
+      "dest": "tools/game-page/ui/mascot/q02..q05.webp",
+      "doc": "docs/design/commission-x-set-mutation.md",
+      "status": "ordered",
+      "items": [
+        {
+          "id": "q02",
+          "note": "세트 완성 축하",
+          "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Do not use magenta or hot pink anywhere inside the sticker. Pose: set complete. She proudly fans out three glossy rounded app tiles (green, blue, gold, each with one simple white shape: shield, forward arrow, starburst) in one hand like a winning hand of cards, all three joined by a thin golden light line; the other hand makes a fist pump beside her cheek. Triumphant open grin, sparkling eyes, a few gold sparkles. The tiles stay below her face and do not cover it."
+        },
+        {
+          "id": "q03",
+          "note": "변이 연결 첫 발견",
+          "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Do not use magenta or hot pink anywhere inside the sticker. Pose: surprised discovery. In each hand she holds a different rounded app tile (one dark grey with a white square, one red with a white play triangle); a violet #7A4DFF and a cyan #3EE0FF ribbon of light twist together between the two tiles in front of her chest. Eyes wide and shining, small open 'oh!' mouth turning into a smile, eyebrows up, hair lifted slightly by the energy. Soft violet and cyan rim light from the tiles, her face clean and fully visible."
+        },
+        {
+          "id": "q04",
+          "note": "★5 달성",
+          "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Do not use magenta or hot pink anywhere inside the sticker. Pose: star upgrade finished. She hugs one big glossy app tile (cream with a simple white bell shape) framed in an ornate gold and pearl frame, five small gold stars in a gentle arc above the tile, below her chin. Eyes closed in a blissful proud smile, cheeks pink, cheek resting on the tile, tiny sparkles. No crown."
+        },
+        {
+          "id": "q05",
+          "note": "별 하나만 더",
+          "prompt": "Use attachment 1 (character sheet) for the design and attachment 2 (SD style reference) for the chibi proportions, line weight and vinyl-figure rendering. SD chibi Miru, waist-up sticker like the reference, same outfit as the sheet: cream varsity jacket with green trim, blue sailor bow, amber headphones around the neck, blue ribbons with amber alarm-clock ornaments on both hair buns, long pink-to-amber gradient hair. Clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading, light from the top left. Thick solid white die-cut border around the whole silhouette including props and effect marks. ONE sticker, centred in a 1024×1024 square with 10% margin, flat solid #FF00FF magenta background everywhere outside the white border (also between arms and fingers). No text, no letters, no numbers, no real logos. Do not use magenta or hot pink anywhere inside the sticker. Pose: so close, one more to go. She pinches a tiny gold star between thumb and finger next to her winking eye, and points with her other hand at an empty dashed star-shaped socket floating beside her. Playful encouraging grin, head tilted, one small sparkle on the star. No numbers."
+        }
+      ]
+    },
+    {
+      "id": "illust-setcomplete",
+      "title": "일러스트. 세트 완성 장면 1장",
+      "priority": 3,
+      "board": "미루 발주 보드",
+      "dest": "docs/design/ui-assets/_sheets/set-complete-scene.png",
+      "doc": "docs/design/commission-x-set-mutation.md",
+      "status": "ordered",
+      "cols": 1,
+      "rows": 1,
+      "cell": [
+        1536,
+        1024
+      ],
+      "prompt": "Use the attached character sheet for the character design: same face, hair, outfit and colours. Landscape key illustration for a casual mobile game, 1536×1024 px, clean anime cel shading with dark-brown line art, rich but uncluttered. Miru, waist-up, slightly right of centre, throws both arms wide like a conductor at the finale. Around her in a wide arc float four big glossy emblems, each with its own light: a green shield on the far left, a red-orange flame upper left, blue spliced film frames upper right, a triple gold starburst on the far right. Four thin beams, one from each emblem in its colour, meet in a round white light above her open right palm. Background: inside of a giant phone at night, deep navy, soft rows of out-of-focus rounded notification cards, gentle warm bokeh. Expression: exhilarated open smile, eyes sparkling, hair and ribbons lifted by the energy. Keep her face and all four emblems inside the upper 70% of the picture; the lower 30% is calm dark navy with almost no detail. No text, no letters, no numbers, no real logos, no user interface."
     }
   ],
   "delivered": [

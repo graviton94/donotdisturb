@@ -2003,8 +2003,15 @@
  "px_balance": "Your pieces",
  "lane_stage_in": "In {0}",
  "lane_stage_help": "30 seconds of free swipes. Meet the rule for bonus income!",
- "ml_tag_media": "+Media",
- "ml_tag_daily": "+Daily",
  "ml_pop_media": "Media link!",
- "ml_pop_daily": "Daily link!"
+ "ml_pop_daily": "Daily link!",
+ "hs_play_firewall": "Clear a nuisance alert to get battery back",
+ "hs_play_ignition": "Fever lasts {0}s longer",
+ "hs_play_relay": "Hit the forecast to move the goal up to {0} more",
+ "hs_play_cascade": "After a triple burst, the next 3rd burst hits {0}% harder",
+ "hs_not_yet": "Almost there. Keep collecting",
+ "hs_next": "Next goal · {0}",
+ "hs_need_star": "★{0} more",
+ "hs_need_equip": "Add to deck",
+ "hs_need_buy": "Buy, then ★{0}"
 }
