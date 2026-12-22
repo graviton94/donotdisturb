@@ -186,7 +186,7 @@ class Account(private val context: Context) {
         fun row(d: com.google.firebase.firestore.DocumentSnapshot): JSONObject {
             val display = if (l1) (d.getLong("points") ?: 0L).toString() else d.getString("score").orEmpty()
             return JSONObject().put("name", d.getString("name").orEmpty()).put("score", display)
-                .put("me", d.id == id).put("titleId", d.getString("titleId").orEmpty())
+                .put("me", d.id == id).put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("face").orEmpty())
         }
         val list = org.json.JSONArray()
         top.documents.forEach { list.put(row(it)) }

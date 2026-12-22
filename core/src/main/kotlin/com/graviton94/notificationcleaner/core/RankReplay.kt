@@ -15,13 +15,13 @@ data class RankMove(val rowId: Long, val atMs: Long)
 data class RankRun(val utcDay: Long, val moves: List<RankMove>, val build: String, val edition: Int = 0)
 
 @Serializable
-data class RankReplayResult(val points: Int, val cap: Int, val swipeLimit: Int, val league: Int)
+data class RankReplayResult(val points: Int, val cap: Int, val swipeLimit: Int, val league: Int, val face: String = "")
 
 object RankReplay {
     fun verify(run: RankRun): RankReplayResult {
         require(run.utcDay in 0..100_000)
         val play = DailyPlay(run.utcDay, RankedBuild.decode(run.build), run.edition)
-        return RankReplayResult(play.replay(run.moves), ChallengeRule.MAX_WEEKLY_POINTS, play.swipeLimit, RankLeague.of(play.power))
+        return RankReplayResult(play.replay(run.moves), ChallengeRule.MAX_WEEKLY_POINTS, play.swipeLimit, RankLeague.of(play.power), RankedBuild.face(play.build))
     }
 }
 

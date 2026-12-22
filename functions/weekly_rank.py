@@ -1,6 +1,7 @@
 """UTC league selection plus the seven-day score reducer used by the callable and settlement."""
 from datetime import date, timedelta
 import hashlib
+import re
 
 L1_FROM = date(2026, 12, 14)
 TITLE_IDS = frozenset({"quiet_keeper", "night_curator"})
@@ -59,6 +60,15 @@ def tier(rank: int, of: int) -> str:
     if rank <= 10 and rank * 10 <= of:
         return "top10"
     return "top100" if rank <= 100 and rank * 2 <= of else "participant"
+
+
+FACE = re.compile(r"[a-z0-9_]{1,24}:[0-5](,[a-z0-9_]{1,24}:[0-5]){0,2}")
+
+
+def face(result) -> str:
+    """The player's three best apps with their stars, as the verifier read them from the build: "phone:3,flash:1"."""
+    text = result.get("face", "")
+    return text if isinstance(text, str) and FACE.fullmatch(text) else ""
 
 
 def season_score(daily, day: date, pseudonym: str):

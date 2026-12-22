@@ -25,7 +25,7 @@ from rank_replay import check_save, replay, replay_contest
 from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
                          attempt_shape, checking, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score,
                          CONTEST_ATTEMPTS, CONTEST_MS, contest_board, contest_key, contest_reason, contest_shape,
-                         contest_week, reject_contest, by_league, league_key, tier, week_league)
+                         contest_week, reject_contest, by_league, face, league_key, tier, week_league)
 
 initialize_app()
 
@@ -350,7 +350,7 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
         held = week_league(old.get("league"), league)
         tx.set(private, {"days": daily, "owner": uid, "runs": runs, "league": held})
         tx.set(public, {"points": total, "days": days, "name": "#" + public_id[:6], "league": held,
-                        "titleId": payload["titleId"], "rankKey": league_key(held, key), "at": firestore.SERVER_TIMESTAMP})
+                        "titleId": payload["titleId"], "face": face(result), "rankKey": league_key(held, key), "at": firestore.SERVER_TIMESTAMP})
         return {"accepted": True, "points": payload["points"], "league": held}
 
     return update(db.transaction())
@@ -447,7 +447,7 @@ def submitContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
         held = week_league(old.get("league"), league)
         tx.set(private, {"runs": runs, "best": max(points, best), "league": held}, merge=True)
         if points > best:
-            tx.set(public, {"points": points, "name": "#" + public_id[:6], "titleId": payload["titleId"],
+            tx.set(public, {"points": points, "name": "#" + public_id[:6], "titleId": payload["titleId"], "face": face(result),
                             "league": held, "rankKey": league_key(held, contest_key(points, now, public_id)),
                             "at": firestore.SERVER_TIMESTAMP})
         return {"accepted": True, "points": points, "best": max(points, best), "league": held}

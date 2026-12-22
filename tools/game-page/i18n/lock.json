@@ -5688,6 +5688,18 @@
 "e2772da391",
 "5e5de444f4"
 ],
+"ui:nick": [
+"250852395d",
+"250852395d"
+],
+"ui:nick_a": [
+"c70d63033b",
+"5abf7ee6f9"
+],
+"ui:nick_b": [
+"335d1cb7c3",
+"65197b5950"
+],
 "ui:no_keys_left_today": [
 "e3a29bc32f",
 "9416c626d5"
@@ -6764,6 +6776,14 @@
 "3c5c0e28a8",
 "a38b13251b"
 ],
+"ui:rv_ahead": [
+"ce8349cacd",
+"f5bfa7a16b"
+],
+"ui:rv_behind": [
+"ef3f85b423",
+"853db5b05e"
+],
 "ui:rw_cells": [
 "f50552bea9",
 "7e627f7c29"
@@ -6840,6 +6860,14 @@
 "380857c0a8",
 "48c402986e"
 ],
+"ui:set_cost_both": [
+"a5e880f014",
+"a2bf4618dc"
+],
+"ui:set_cost_data": [
+"be6a2dd571",
+"997f539e34"
+],
 "ui:set_equip": [
 "54a33092cb",
 "b50c15fde5"
@@ -6864,6 +6892,18 @@
 "a161dc9d33",
 "fe231026aa"
 ],
+"ui:set_go_app": [
+"cc5e492515",
+"f0cf9654af"
+],
+"ui:set_go_level": [
+"e63de91b98",
+"ff3408a395"
+],
+"ui:set_go_star": [
+"354c104465",
+"95f4c403e4"
+],
 "ui:set_ig_sec": [
 "f0b94330b2",
 "576c9d073a"
@@ -6887,6 +6927,10 @@
 "ui:set_name_ignition": [
 "53702aaadc",
 "f62eb58b62"
+],
+"ui:set_next_tier": [
+"606b2e1372",
+"120b341266"
 ],
 "ui:set_of": [
 "ef41188afc",

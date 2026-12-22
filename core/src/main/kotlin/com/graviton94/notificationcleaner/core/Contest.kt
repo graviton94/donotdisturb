@@ -64,6 +64,6 @@ object Contest {
     fun verify(run: ContestRun): RankReplayResult {
         require(run.week in 0..100_000)
         val play = Play(run.week, RankedBuild.decode(run.build), run.edition)
-        return RankReplayResult(play.replay(run.moves), MAX_POINTS, SWIPES, RankLeague.of(play.power))
+        return RankReplayResult(play.replay(run.moves), MAX_POINTS, SWIPES, RankLeague.of(play.power), RankedBuild.face(play.build))
     }
 }

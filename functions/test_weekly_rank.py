@@ -128,6 +128,13 @@ class ContestTest(unittest.TestCase):
         keys = [contest_key(900, 5, "b"), contest_key(900, 9, "z"), contest_key(80, 1, "a")]
         self.assertEqual(keys, sorted(keys, reverse=True))
 
+    def test_face_is_three_apps_or_nothing(self):
+        from weekly_rank import face
+
+        self.assertEqual("phone:3,game_match:0", face({"face": "phone:3,game_match:0"}))
+        for bad in ({}, {"face": None}, {"face": "<b>:1"}, {"face": "phone:9"}, {"face": "a:1,b:1,c:1,d:1"}, {"face": "phone:1\n"}):
+            self.assertEqual("", face(bad))
+
     def test_leagues_rank_apart(self):
         from weekly_rank import by_league, contest_key, league_key, tier, week_league
 

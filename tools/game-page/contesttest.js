@@ -23,6 +23,8 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   await p.evaluate(() => document.querySelector('[data-chtab=day]').click()); await p.waitForSelector('#chal-go'); await p.waitForTimeout(700); ok(await p.evaluate(() => !document.getElementById('rank-claim')), 'a second prize for the same week');
   await p.evaluate(() => document.querySelector('[data-chtab=week]').click()); await p.waitForSelector('#contest-go');
   ok(await p.evaluate(() => /위/.test(document.querySelector('.ct-me')?.textContent || '')), 'no rank card'); await p.screenshot({ path: out + '/0-sheet.png' });
+  ok(await p.evaluate(() => { const r = [...document.querySelectorAll('#rank-list [data-rv]')]; return r.length >= 10 && r.every(e => e.querySelector('.rk-f img')) && !/#[0-9a-f]{4}/i.test(r.map(e => e.textContent).join(' ')); }), 'a player on the ladder has no face or a bare code for a name');
+  await p.evaluate(() => document.querySelector('#rank-list [data-rv="1"]').click()); ok(await p.evaluate(() => document.querySelectorAll('#appd.on .rv-card [data-rvapp]').length === 3), 'no rival card on a tap'); await p.evaluate(() => document.getElementById('appd-x').click());
   await start(); ok((await chal()).points === own[0], 'the run does not open at the growth score');
   ok(await p.evaluate(() => !document.getElementById('lane').hidden && document.querySelectorAll('#lane .lq .ic').length >= 2), 'no forecast lane in the contest');
   const hud = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r('#chud'), c = r('#ct-rule'), l = r('#lane'); return [a.bottom <= c.top, c.bottom <= l.top, a.top >= 0]; });

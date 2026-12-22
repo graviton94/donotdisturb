@@ -77,6 +77,14 @@ class ContestTest {
         assertTrue(RankLeague.of(Contest.MAX_POINTS) <= 999, "the server keeps three digits")
     }
 
+    @Test fun theFaceIsTheThreeBestApps() {
+        val s = grown(60, 60, 0).withAccount { it.copy(premium = mapOf("memo" to 3)) }
+        val face = RankedBuild.face(RankedBuild.of(s)).split(",")
+        assertEquals("memo:3", face.first())
+        assertEquals(minOf(3, s.active.size), face.size)
+        assertTrue(face.all { it.substringBefore(":") in s.active })
+    }
+
     @Test fun theBuildHoldsGrowthOnly() {
         val s = grown(60, 60, 3).withAccount { it.copy(credits = 500, boostUntil = t + DAY_MS, weeklyOwnerKey = "owner", processedClaims = listOf("claim")) }
             .copy(wallet = 99.toBigInteger())

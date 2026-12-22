@@ -48,6 +48,10 @@ object RankedBuild {
 
     fun power(engine: Engine, build: GameState): Int = points(strength(engine, build))
 
+    /** The deck's three best apps with their stars, "phone:3,flash:1": what other players see beside a score. */
+    fun face(build: GameState): String = build.active.sortedWith(compareByDescending<String> { build.account.stars(it) }
+        .thenByDescending { build.appLevels.getValue(it) }).take(3).joinToString(",") { "$it:${build.account.stars(it)}" }
+
     /** Ten times the amount is 1,000 more points, however large growth gets. */
     fun points(amount: BigInteger): Int {
         if (amount <= BigInteger.ONE) return 0

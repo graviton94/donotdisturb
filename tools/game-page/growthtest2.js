@@ -26,7 +26,7 @@ const get = path => fetch(BASE + path).then(r => r.json());
   const before = (await snap()).deckApps.map(a => a.id).join(',');
   await p.click('#sheet-b .gd-card.ready'); await p.waitForTimeout(900);
   check(await p.$('#sheet-b [data-plan="firewall:1"] [data-gequip]') !== null, 'firewall tier 1 plan has a preview and a switch button');
-  check(await p.$$eval('#sheet-b .gp', l => l.length) >= 6, 'plans listed for every set and tier');
+  check(await p.$$eval('#sheet-b .gp2', l => new Set(l.map(x => x.dataset.plan.split(':')[0])).size) === 4, 'a plan card for each of the four sets');
   await shot('2-deck-plans');
   check((await snap()).deckApps.map(a => a.id).join(',') === before, 'opening plans changed nothing');
   await p.click('#sheet-b [data-plan="firewall:1"] [data-gequip]'); await cf(false);

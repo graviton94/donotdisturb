@@ -1704,7 +1704,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         val build = rankBuild(s)
         val points = power(build)
         val league = RankLeague.of(points)
-        put("deck", deckJson(build)); put("power", points)
+        put("deck", deckJson(build)); put("power", points); put("face", RankedBuild.face(build))
         put("kept", build === kept)   // stronger than the growth in play right now
         put("league", league); put("leagueFrom", RankLeague.opensAt(league)); put("leagueNext", RankLeague.opensAt(league + 1))
     }
