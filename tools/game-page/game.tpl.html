@@ -1569,6 +1569,7 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #rank-h{overflow:hidden;text-overflow:ellipsis}.lg-up{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:13px;background:#E7F9E2;color:#1D4A1B;font:800 13px/1.3 var(--font);word-break:keep-all}
 #sheet .rank .rk.last{display:flex;gap:10px;padding:10px 12px}#sheet .rank .rk.last>b{flex:none;width:auto;height:auto;margin:0;background:none;box-shadow:none;border-radius:0;color:inherit;font:900 19px/1 var(--font);white-space:nowrap}#sheet .rank .rk.last>span{flex:1;min-width:0;line-height:1.2}#sheet .rank .rk.last>span small{display:block;margin-top:3px;font:600 11.5px/1.2 var(--font);opacity:.75}#sheet .rank .rk.last #rank-claim{flex:none;margin:0;width:auto;white-space:nowrap}.gr-pw small{white-space:nowrap}.aq-icon:has(.lg-b) .aq-tile{display:none}.rk .ttl{font-style:normal;border-radius:99px;margin-left:6px}.aq-icon>.lg-b{position:relative;z-index:1}
 .cr-go{display:flex;gap:9px;margin-top:14px}.cr-go .mbtn{flex:1;min-width:0;margin:0;padding:0 8px}
+#sheet .lgs{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:8px 12px;border:1px solid var(--g-line);border-radius:16px;background:var(--g-card);color:var(--ink);text-align:left}#sheet .lgs>span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}#sheet .lgs b{font:800 13.5px/1.2 var(--font)}#sheet .lgs em{font:600 12px/1.2 var(--font);font-style:normal;opacity:.75}#sheet .lgs p{flex:0 0 100%;height:7px;margin:6px 0 0;border-radius:4px;background:#0000001a;overflow:hidden}#sheet .lgs p i{display:block;height:100%;border-radius:4px;background:var(--lc)}#sheet .lgs u{flex:none;padding:4px 8px;border-radius:99px;background:#DDF6D4;color:#1D5A1B;text-decoration:none;font:900 12.5px/1 var(--font)}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -6099,7 +6100,7 @@ function renderSheet() {
     const mine = sorted.slice().sort((x, y) => rank(x.id) - rank(y.id));
     b.innerHTML = `<div class="uph"><div class="seg segm">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button class="${upMode === k ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('')}</div>
       <button class="btn big skin claim ${P.upgradeAll.canBuy ? 'fx-shine' : ''}" data-act="upgradeN" data-id="" data-n="all" ${why(P.upgradeAll.canBuy, $t('why_need_p_any'))}>${$t('upgrade_all')}<small>${$t('upgrade_all_order')}</small></button>
-      ${P.upgradeAll.canBuy ? '' : `<div class="upgrade-shortfall" data-upgrade-shortfall>${$t('upgrade_all_shortfall', P$(P.upgradeAll.shortfallP, P.upgradeAll.shortfallPShort))}</div>`}</div>${bestUpgradeHTML()}`
+      ${P.upgradeAll.canBuy ? '' : `<div class="upgrade-shortfall" data-upgrade-shortfall>${$t('upgrade_all_shortfall', P$(P.upgradeAll.shortfallP, P.upgradeAll.shortfallPShort))}</div>`}</div>${leagueStrip()}${bestUpgradeHTML()}`
       + mine.map(a => {
         const prev = [0, 10, 25, 50, 100, 200, 300, 400, 500].filter(m => m <= a.level).pop() || 0, next = a.nextMilestone || a.level + 1;
         const stage = P.growth?.active ? a.nextUpgrade : null;
@@ -6119,6 +6120,7 @@ function renderSheet() {
           <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div></div>`;
       }).join('');
     b.insertAdjacentHTML('beforeend', deckUpHTML() + assistHTML(st));
+    wireLeagueStrip();
     b.querySelectorAll('[data-mode]').forEach(x => x.addEventListener('click', () => { upMode = x.dataset.mode; renderSheet(); }));
   } else if (sheetKind === 'deck') {
     $('sheet-t').textContent = $t('deck');
@@ -8223,6 +8225,23 @@ const leagueBadge = (n, size = 46) => { const k = Math.min(n, LEAGUE_COL.length 
     <path d="M32 14.500a2.600 2.600 0 0 1 2.600 2.600v.7c4.700 1.200 7.700 5.200 7.700 10.200v5l2.700 3.600c.8 1.100 0 2.600-1.300 2.600H20.300c-1.300 0-2.100-1.500-1.300-2.600l2.700-3.600v-5c0-5 3-9 7.700-10.200v-.7a2.600 2.600 0 0 1 2.600-2.600zM28 41h8a4 4 0 0 1-8 0z" fill="#fff" stroke="#251A45" stroke-width="1.600" stroke-linejoin="round" transform="translate(0 2.500)"/>${n > k ? `<g><rect x="19" y="50" width="26" height="15" rx="7.500" fill="#251A45"/><text x="32" y="61.500" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${n - k + 1}</text></g>` : ''}</svg>`; };
 const growRow = c => { const n = c.league || 0, part = clamp((c.power - c.leagueFrom) / Math.max(1, c.leagueNext - c.leagueFrom), 0, 1);
   return `<div class="gr-pw" style="--lc:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][1]}">${leagueBadge(n)}<div><small>${$t('rank_power')} ${c.power.toLocaleString()}</small><b>${$t('lg_name', leagueName(n))}</b><p><i style="width:${(part * 100).toFixed(1)}%"></i></p><em>${$t('lg_next', leagueName(n + 1), (c.leagueNext - c.power).toLocaleString())}</em></div><button class="mbtn green" data-grow>${$t('rank_grow')}</button></div>`; };
+// the upgrade sheet: every purchase moves this bar towards the next league. Hidden while a stronger deck from before a reset still counts
+let lgStripOn = false, lgStripWas = null;
+function leagueStrip() {
+  const c = P?.meta?.contest; if (!c) return '';
+  if (sheetFresh) { lgStripOn = !c.kept && P.state.level >= 10; lgStripWas = null; }
+  if (!lgStripOn) return '';
+  const n = c.league, at = clamp((c.power - c.leagueFrom) / Math.max(1, c.leagueNext - c.leagueFrom), 0, 1) * 100;
+  return `<button class="lgs" id="lgs" style="--lc:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][1]}" data-at="${at.toFixed(2)}">${leagueBadge(n, 30)}<span><b>${$t('lg_name', leagueName(n))}</b><em>${$t('lg_next', leagueName(n + 1), (c.leagueNext - c.power).toLocaleString())}</em><p><i style="width:${at.toFixed(2)}%"></i></p></span></button>`;
+}
+function wireLeagueStrip() {
+  const el = $('lgs'), c = P?.meta?.contest; if (!el) return; el.onclick = () => openSheet('contest');
+  const was = lgStripWas; lgStripWas = { at: +el.dataset.at, power: c.power, league: c.league }; if (!was || c.power <= was.power) return;
+  el.insertAdjacentHTML('beforeend', `<u>+${(c.power - was.power).toLocaleString()}</u>`); if (reduce) return;
+  el.querySelector('p i').animate([{ width: (was.league === c.league ? was.at : 0) + '%' }, { width: el.dataset.at + '%' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  el.querySelector('u').animate([{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  if (was.league !== c.league) el.querySelector('.lg-b').animate([{ transform: 'scale(1.8) rotate(-14deg)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+}
 // a league gained while growing is celebrated once, when the player is back on the board
 let leagueUp = 0;
 function leagueSee() {
