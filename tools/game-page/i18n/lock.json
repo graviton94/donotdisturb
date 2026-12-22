@@ -708,12 +708,8 @@
 "6bcf53785c",
 "675b4469ab"
 ],
-"ui:1m": [
-"35abdda649",
-"5c54bc36d6"
-],
 "ui:300_now_7_daily_for": [
-"ed140b551e",
+"8429554a7c",
 "bd25ce524e"
 ],
 "ui:30_day_streak": [
@@ -725,40 +721,24 @@
 "c80da41458"
 ],
 "ui:30_days_auto_renews_cancel": [
-"a2810fb22a",
+"d752a1bb60",
 "232600ccbf"
 ],
 "ui:30_days_auto_renews_cancel_2": [
 "768219781e",
 "232600ccbf"
 ],
-"ui:33_000_30_days": [
-"c9f4353a29",
-"25104c3e31"
-],
 "ui:3_new_emails": [
 "fceee424be",
 "67f83fff2f"
 ],
-"ui:4_of_the_same_app": [
-"2aec8e814a",
-"05a1d95ead"
-],
 "ui:50_50_last_swipe_1": [
-"0f73dbd2a6",
+"6f2e85f898",
 "b9972b8b27"
-],
-"ui:5_500_30_days": [
-"9c86ecc3ef",
-"8280cbaed3"
 ],
 "ui:60s_time_attack": [
 "5a8978625f",
 "4a6f2a2835"
-],
-"ui:99_000_30_days": [
-"4422304571",
-"31ac6cec84"
 ],
 "ui:99_new_posts_in_the": [
 "01329cbbee",
@@ -797,7 +777,7 @@
 "aab0ab14a4"
 ],
 "ui:action_preparing": [
-"8bf32f2f02",
+"f32157bb63",
 "3ae5741656"
 ],
 "ui:active": [
@@ -817,7 +797,7 @@
 "15925574be"
 ],
 "ui:ad_benefit_confirmed": [
-"f29231103d",
+"d2f5e00252",
 "8bfb67f070"
 ],
 "ui:ad_bonus": [
@@ -831,10 +811,6 @@
 "ui:ad_income": [
 "901bd72662",
 "dd103d547c"
-],
-"ui:ad_income_off": [
-"a199c91279",
-"ad8385ae67"
 ],
 "ui:ad_placeholder": [
 "abf5a66407",
@@ -853,7 +829,7 @@
 "4c022abcc6"
 ],
 "ui:ads_no_reward": [
-"f39e883fec",
+"99c7a48878",
 "70ac3db183"
 ],
 "ui:again_tomorrow": [
@@ -889,11 +865,11 @@
 "da74e8f41b"
 ],
 "ui:album_c_dare": [
-"946efded29",
-"9d75806817"
+"83c58977a2",
+"1260d41a54"
 ],
 "ui:album_c_days": [
-"4441d30969",
+"dca7a137a6",
 "369ad81cab"
 ],
 "ui:album_c_fever": [
@@ -921,11 +897,11 @@
 "5bb0fa160e"
 ],
 "ui:album_h_dare": [
-"9bd5edcd57",
-"6fe33bf2d6"
+"533357af25",
+"fd4e9ef948"
 ],
 "ui:album_h_days": [
-"7533417425",
+"08ace284c9",
 "2ce1946aa4"
 ],
 "ui:album_h_fever": [
@@ -941,8 +917,8 @@
 "3877f58289"
 ],
 "ui:album_hero": [
-"89db876306",
-"3674dd3921"
+"9a8b83b21c",
+"56a59c25dc"
 ],
 "ui:album_max": [
 "b449e53d6e",
@@ -981,7 +957,7 @@
 "df350aa407"
 ],
 "ui:alert_no_merge": [
-"09a085df65",
+"b0a37ea909",
 "a212040dba"
 ],
 "ui:all": [
@@ -989,7 +965,7 @@
 "9a9877c80a"
 ],
 "ui:all_progress_and_currency_will": [
-"b7df05080c",
+"8292a6e38e",
 "aeb35bedc5"
 ],
 "ui:already_active_pass": [
@@ -1001,35 +977,23 @@
 "6d0c861515"
 ],
 "ui:any_app_to_2_for": [
-"199a929698",
+"79308eb118",
 "93b4a86247"
 ],
 "ui:app_added_to_board": [
-"efc72c0f62",
-"3ed9d5d7ef"
+"50d9164179",
+"6372ec9c88"
 ],
 "ui:app_book": [
 "5469ea53e0",
 "bfe5af2d38"
 ],
 "ui:app_bought_add_it_to": [
-"c305a0d8c6",
-"c2917d38ae"
-],
-"ui:app_effect": [
-"35c3912b0a",
-"68cbc246d9"
-],
-"ui:app_notifications": [
-"16835f4950",
-"68d8d0f34e"
-],
-"ui:app_now_in_deck": [
-"63e8f44c36",
-"2d95c8904e"
+"075fad462b",
+"2aadde8754"
 ],
 "ui:app_restarted_next_burst_2": [
-"2b3076b9b0",
+"beb18a2342",
 "e0036d7749"
 ],
 "ui:app_store": [
@@ -1041,27 +1005,23 @@
 "8fb40ed1f5"
 ],
 "ui:appd_mates": [
-"1f52d18bae",
+"b95387a3a4",
 "ce9ef971d3"
 ],
 "ui:appd_opens": [
 "f7066e3781",
 "ccc9419ac7"
 ],
-"ui:applies_from_your_next_return": [
-"7789b7387f",
-"aefbfedada"
-],
 "ui:apps": [
 "7b2a32ce9e",
 "bc2cc2da69"
 ],
 "ui:aq_card_off": [
-"e4ed9a39b4",
+"59b9e6162d",
 "7d5b4bb0ab"
 ],
 "ui:aq_card_on": [
-"6001d3f759",
+"1beff95c66",
 "236d9f1ad6"
 ],
 "ui:aq_charge_sub": [
@@ -1069,11 +1029,11 @@
 "33cd8feb11"
 ],
 "ui:aq_deck_full": [
-"83cfc26308",
+"2d9473981b",
 "887d0f4ecd"
 ],
 "ui:aq_head_card": [
-"b374e05bda",
+"08c1b415b6",
 "4ef0afdf9e"
 ],
 "ui:aq_head_charge": [
@@ -1089,11 +1049,11 @@
 "c39fd9d776"
 ],
 "ui:aq_head_new_app": [
-"ca8fcd8f61",
+"d9469c1c5d",
 "75bd1742f6"
 ],
 "ui:aq_head_new_tier": [
-"86eeff8cd8",
+"9b286e4a57",
 "d23d972cf6"
 ],
 "ui:aq_head_upgrade": [
@@ -1101,11 +1061,11 @@
 "9bbb69a42c"
 ],
 "ui:aq_head_voucher": [
-"3d8ba944a2",
+"28dc86e917",
 "4183bdb012"
 ],
 "ui:aq_mut_sub": [
-"f329407394",
+"3c946909ca",
 "c992f9f8df"
 ],
 "ui:aq_pro_title": [
@@ -1117,11 +1077,11 @@
 "d37adf6d87"
 ],
 "ui:aq_stamp": [
-"0966691e03",
+"9dfc87bb91",
 "1ac6d469bc"
 ],
 "ui:aq_swapped_in": [
-"a6d4fe22b9",
+"6ba68bcec6",
 "c50a11c175"
 ],
 "ui:aq_voucher_mut": [
@@ -1133,39 +1093,39 @@
 "5cd8ec7416"
 ],
 "ui:assist_Board": [
-"a0c2778a90",
-"e3567046ce"
+"ace72922cb",
+"44e5f62cb9"
 ],
 "ui:assist_Board_d": [
-"b99c1f40c3",
+"02b7a160da",
 "21cde7acff"
 ],
 "ui:assist_Overload": [
-"9339a1d698",
-"f749c80093"
+"4997880ad3",
+"0dee1dd155"
 ],
 "ui:assist_Overload_d": [
-"36a424df85",
-"7fd150ac43"
+"d1dc8e4eae",
+"ac3a21e944"
 ],
 "ui:assist_Sandwich": [
 "fc77b54cac",
 "fd9a499d87"
 ],
 "ui:assist_Sandwich_d": [
-"d5e03f24de",
+"7f05c0bf41",
 "e69bd247d3"
 ],
 "ui:assist_Wild": [
-"86648ce3f0",
+"33c4484b18",
 "a5cdf2001a"
 ],
 "ui:assist_Wild_d": [
-"98b674421f",
+"7bbef93773",
 "172986648b"
 ],
 "ui:assist_bought": [
-"e134098fe4",
+"2176f56b37",
 "4e18b452aa"
 ],
 "ui:at_reset": [
@@ -1177,20 +1137,12 @@
 "7cfe9e8bf3"
 ],
 "ui:attend_to_gift": [
-"05365cd624",
+"0829c86a3a",
 "3c9854e0b3"
 ],
 "ui:auto": [
 "ab16bfac04",
 "3cbc06cfd7"
-],
-"ui:auto_clean_off": [
-"69601bfd4b",
-"3a008b1d1c"
-],
-"ui:auto_clean_on": [
-"7fc9536561",
-"954e1ccf63"
 ],
 "ui:auto_clean_paused": [
 "3bdd6c1531",
@@ -1201,11 +1153,11 @@
 "da19dea004"
 ],
 "ui:away_income_guide": [
-"5b100adc4e",
+"5523305085",
 "9ea8db185d"
 ],
 "ui:away_income_title": [
-"c77f94203c",
+"7667921725",
 "942315f6c2"
 ],
 "ui:backup_files": [
@@ -1245,11 +1197,11 @@
 "6d7b96a39a"
 ],
 "ui:backup_shop_upgraded": [
-"bec3714584",
+"010dfcd093",
 "799e703c04"
 ],
 "ui:base_payout": [
-"4d587edf62",
+"2cfd1b4172",
 "8a1c721bad"
 ],
 "ui:base_price": [
@@ -1257,16 +1209,12 @@
 "69ab5e645a"
 ],
 "ui:battery_attendance_help": [
-"cfc2eb07c1",
+"1ea9335f1c",
 "d68589b008"
 ],
 "ui:battery_charged": [
-"ab4c5d887e",
+"f219482ad4",
 "0e897e1d59"
-],
-"ui:battery_low_charging_for_a": [
-"24d4c6d54a",
-"363325b8db"
 ],
 "ui:be_chal": [
 "c22d039c11",
@@ -1277,7 +1225,7 @@
 "003ce357df"
 ],
 "ui:be_full": [
-"c7e12a3aa5",
+"3ee48a86bf",
 "a3a0b467d0"
 ],
 "ui:be_inbox": [
@@ -1285,7 +1233,7 @@
 "d755fc988c"
 ],
 "ui:be_meanwhile": [
-"436ff5e8f5",
+"6b40dd38ef",
 "f1adc45576"
 ],
 "ui:be_next_cell": [
@@ -1293,11 +1241,11 @@
 "b27918bbce"
 ],
 "ui:be_remind_on": [
-"4f8c0deff2",
+"480b2243b7",
 "c636293705"
 ],
 "ui:beat_your_previous_best_this": [
-"ed28056f49",
+"bd3402c60e",
 "9a61a70d71"
 ],
 "ui:beginner_pass": [
@@ -1307,10 +1255,6 @@
 "ui:beginner_pass_started": [
 "903033fd5c",
 "b2fcef7c03"
-],
-"ui:best_2": [
-"61cc195fed",
-"046861ac6e"
 ],
 "ui:best_2_2": [
 "d6a48ab879",
@@ -1324,28 +1268,20 @@
 "f77511e1a3",
 "36a81c6f17"
 ],
-"ui:best_offer_sum": [
-"5feef9db37",
-"4d0a44f52e"
-],
-"ui:best_offer_what": [
-"8d5f7c1428",
-"0eaa1d5ace"
-],
 "ui:best_total": [
-"69a74dd30a",
+"13a297f826",
 "210792e844"
 ],
 "ui:best_value": [
-"286fef2876",
+"b8ef67b532",
 "dc1c1823ba"
 ],
 "ui:best_value_monthly": [
-"584708aa18",
+"b8ef67b532",
 "015cfcc0d8"
 ],
 "ui:best_x2_tag": [
-"ecc35df82d",
+"67ff31ff94",
 "a665a251bf"
 ],
 "ui:bg_clear": [
@@ -1361,11 +1297,11 @@
 "22fc3c4544"
 ],
 "ui:bg_title": [
-"b02c66f797",
+"a687b19453",
 "2ad2b0880d"
 ],
 "ui:bg_unlock": [
-"59f5b92807",
+"6a7ea98c4f",
 "ab608c0d55"
 ],
 "ui:birthday_bonus": [
@@ -1389,7 +1325,7 @@
 "c47f90f641"
 ],
 "ui:book_can_buy": [
-"989c7c393b",
+"d0ce812b50",
 "d512995de0"
 ],
 "ui:book_claim_reward": [
@@ -1413,7 +1349,7 @@
 "257d746ace"
 ],
 "ui:book_opens_reset": [
-"81dcfeb43e",
+"0a2ad5dfe7",
 "0fad97bb96"
 ],
 "ui:book_progress": [
@@ -1448,10 +1384,6 @@
 "20805f2461",
 "944a659dbc"
 ],
-"ui:boot_sub": [
-"ad8cb573c0",
-"10d4aadcbc"
-],
 "ui:boot_tip": [
 "bfdf53b1c5",
 "cf0c0efa88"
@@ -1481,7 +1413,7 @@
 "99468d0004"
 ],
 "ui:bugi_free": [
-"168a5f76ae",
+"a5fecaa428",
 "f58c1c6b39"
 ],
 "ui:bugi_go": [
@@ -1489,15 +1421,15 @@
 "6832b43a54"
 ],
 "ui:bugi_say": [
-"440368a2db",
+"45808a790b",
 "d81f71bb6e"
 ],
 "ui:bugi_say_end": [
-"26318871f2",
+"8fef15562e",
 "0c229532ed"
 ],
 "ui:bugi_say_won": [
-"9fcad0c365",
+"751a502423",
 "e35eca1c6a"
 ],
 "ui:bugi_t": [
@@ -1516,24 +1448,16 @@
 "08b3d05c68",
 "263b149620"
 ],
-"ui:buy_new_apps_to_grow": [
-"04a1d871ae",
-"cb95e3547c"
-],
-"ui:buy_your_first_app": [
-"dad31ddde6",
-"1413f08793"
-],
 "ui:call_fooled": [
 "179ceb070f",
 "3180815796"
 ],
 "ui:call_fooled_fever": [
-"73c2686bbe",
+"6c54ad3ce0",
 "61cc00a08f"
 ],
 "ui:call_fooled_sub": [
-"d4e360dc2b",
+"4cd5493de3",
 "ac31d2442f"
 ],
 "ui:call_missed": [
@@ -1541,8 +1465,8 @@
 "4a05ce0c6c"
 ],
 "ui:call_missed_sub": [
-"ee0c15a2d2",
-"940b8ff0f0"
+"a1724643c1",
+"f32cd03445"
 ],
 "ui:call_pitch": [
 "a131129d29",
@@ -1553,7 +1477,7 @@
 "c02edbf9b2"
 ],
 "ui:can_t_open_the_panel": [
-"7c3f8e561f",
+"0ae57743fa",
 "b80bc685d1"
 ],
 "ui:cancel": [
@@ -1573,7 +1497,7 @@
 "2ead05a88d"
 ],
 "ui:card_AllHands_d": [
-"8dfd8c1eff",
+"a8dfe64ed3",
 "50b590cd80"
 ],
 "ui:card_Birthday": [
@@ -1581,7 +1505,7 @@
 "5c3fa6f39b"
 ],
 "ui:card_Birthday_d": [
-"5bf52ee53d",
+"167f62501d",
 "093f925799"
 ],
 "ui:card_Dnd": [
@@ -1589,7 +1513,7 @@
 "19319f581c"
 ],
 "ui:card_Dnd_d": [
-"0274553653",
+"6101b652ac",
 "f80c8760b8"
 ],
 "ui:card_Drill": [
@@ -1605,7 +1529,7 @@
 "d9fc2f6ebd"
 ],
 "ui:card_Firmware_d": [
-"1daf4e23ca",
+"b9e4420ad1",
 "535ea6e2b9"
 ],
 "ui:card_GroupText": [
@@ -1613,15 +1537,15 @@
 "1a828f8e87"
 ],
 "ui:card_GroupText_d": [
-"a451171b9f",
-"522723bae4"
+"1bef9431d9",
+"b1460b387e"
 ],
 "ui:card_Lotto": [
 "640c32066d",
 "ae2cfa71ba"
 ],
 "ui:card_Lotto_d": [
-"6b144818d8",
+"5a3ed28d33",
 "f45372b378"
 ],
 "ui:card_Otp": [
@@ -1629,7 +1553,7 @@
 "e0c5d8bd58"
 ],
 "ui:card_Otp_d": [
-"c0ef5d69dc",
+"2bf7ca8d5c",
 "70e9c2af0d"
 ],
 "ui:card_Sale": [
@@ -1637,7 +1561,7 @@
 "d4cf424174"
 ],
 "ui:card_Sale_d": [
-"03236f3e16",
+"e090216858",
 "07f5d3d347"
 ],
 "ui:card_Update": [
@@ -1645,11 +1569,11 @@
 "2d970d6965"
 ],
 "ui:card_Update_d": [
-"8a10ee7ed3",
+"59750b5ed5",
 "77821f05d1"
 ],
 "ui:card_bought": [
-"89c37db144",
+"0e0b363da2",
 "1183906485"
 ],
 "ui:card_slot_free": [
@@ -1669,35 +1593,31 @@
 "ef133eb749"
 ],
 "ui:card_swap_out": [
-"82c5da5754",
+"a98552865a",
 "237f3141f6"
 ],
 "ui:card_swap_pick": [
-"114450a5f6",
+"c882dfdfe0",
 "9a4c7f7015"
 ],
 "ui:cards_updated": [
-"27840164ad",
+"a1d2ac3c20",
 "e5c36f386c"
-],
-"ui:cascade_first": [
-"fb817bc0e8",
-"afd0dba587"
 ],
 "ui:cb19_archive": [
 "47a6a95c49",
 "33e9659526"
 ],
 "ui:cb19_backdrop": [
-"4535b00cf3",
-"be5f7b9aa6"
+"e1fa7b9606",
+"e9ef0ccf49"
 ],
 "ui:cb19_bubble_wrap": [
 "fadea58f22",
 "8cb3cf0b05"
 ],
 "ui:cb19_burst": [
-"3788588273",
+"8200094d09",
 "466882ac0d"
 ],
 "ui:cb19_classic": [
@@ -1717,11 +1637,11 @@
 "a79e8d5ed5"
 ],
 "ui:cb19_empty": [
-"78f2442579",
+"d83fc302cf",
 "04086b6909"
 ],
 "ui:cb19_empty_past": [
-"b73eec0bb2",
+"fc21ddf734",
 "63c0d8ea6d"
 ],
 "ui:cb19_firework_burst": [
@@ -1784,12 +1704,8 @@
 "25a6774793",
 "9b2c620001"
 ],
-"ui:cb19_tap_preview": [
-"e1e3a2cb00",
-"49ed724119"
-],
 "ui:cb19_trail": [
-"e5731f27a3",
+"13b2c8de1a",
 "12a65f51d7"
 ],
 "ui:cb19_type_keys": [
@@ -1797,11 +1713,11 @@
 "41b48eb999"
 ],
 "ui:cb19_unlock": [
-"035b0853f6",
+"27166ae764",
 "96fb828314"
 ],
 "ui:cer_away": [
-"9d0559c85f",
+"c77c3fcb54",
 "21110943f6"
 ],
 "ui:cer_reset_done": [
@@ -1809,7 +1725,7 @@
 "fc41ec1bd6"
 ],
 "ui:cer_ret_done": [
-"a4d55a8d33",
+"2c1255e32e",
 "1a7fb0f522"
 ],
 "ui:cer_sync_done": [
@@ -1829,23 +1745,23 @@
 "a2b1272758"
 ],
 "ui:chain_end_spam": [
-"28e8a4fd04",
+"a7edeb4b7b",
 "d70e0b573c"
 ],
 "ui:chain_payout_and_alert_sounds": [
-"d449ffda42",
+"1c1aea180a",
 "f801a6efe0"
 ],
 "ui:chal_done": [
-"463e69acb4",
+"4e07a3e5b4",
 "7ef962af24"
 ],
 "ui:chal_free_swipes": [
-"1d458ff330",
+"07b2b39910",
 "d3d6fcd27c"
 ],
 "ui:chal_kept": [
-"5c73f7f70f",
+"15703ebcce",
 "013c511016"
 ],
 "ui:chal_left_n": [
@@ -1857,11 +1773,11 @@
 "f0532b377b"
 ],
 "ui:chal_not_counted": [
-"76ce360c90",
+"9cb79eb304",
 "fa3a462876"
 ],
 "ui:chal_same_board": [
-"c69c598f7f",
+"7080e786d3",
 "6a5026f8ea"
 ],
 "ui:chal_time": [
@@ -1945,7 +1861,7 @@
 "b83d1bd795"
 ],
 "ui:clears_backup_files_and_the": [
-"1d18424aaf",
+"a3ce7b11d8",
 "e23231c70a"
 ],
 "ui:close": [
@@ -1957,7 +1873,7 @@
 "ca8aab2b07"
 ],
 "ui:cloud_restored": [
-"cca56706bb",
+"75c9049880",
 "9dcebaa685"
 ],
 "ui:cloud_save_on": [
@@ -1969,7 +1885,7 @@
 "fcb8ec799c"
 ],
 "ui:cloud_shop_upgraded": [
-"c766152bc9",
+"468a4d6c8f",
 "29ab0599c0"
 ],
 "ui:cloud_sync": [
@@ -1997,39 +1913,39 @@
 "f812533511"
 ],
 "ui:contest_bonus_fc": [
-"297076a948",
+"4ec0049257",
 "a98c31aecd"
 ],
 "ui:contest_bonus_plan": [
-"512f3b7188",
+"e0e2c7b9a5",
 "b0fae6288c"
 ],
 "ui:contest_by": [
-"2fe748a37d",
+"f51717c978",
 "0ac055d379"
 ],
 "ui:contest_by_n": [
-"360b82b553",
+"c3cb300d4a",
 "7775440f05"
 ],
 "ui:contest_checking": [
-"bbf934d85c",
+"d366e9fa28",
 "06324d22ac"
 ],
 "ui:contest_closing": [
-"797cddde27",
-"52847662d7"
+"ad2e199a1b",
+"1b34f6f647"
 ],
 "ui:contest_fever": [
 "0a7124b91d",
 "6c5747b250"
 ],
 "ui:contest_fever_rule": [
-"d002d7f0a6",
+"95bbf77cf2",
 "195bc97723"
 ],
 "ui:contest_first": [
-"63c77eb75f",
+"e51da734ab",
 "b7f4ed0823"
 ],
 "ui:contest_gap": [
@@ -2041,23 +1957,23 @@
 "e701e575c2"
 ],
 "ui:contest_hold": [
-"2662da339b",
+"36f3ec95dd",
 "9bbdf5dd32"
 ],
 "ui:contest_kept": [
-"9d553355f3",
+"81a0092e93",
 "78cf5b414d"
 ],
 "ui:contest_later": [
-"15c2fe3d54",
+"b2470f66bb",
 "bfc4135ac0"
 ],
 "ui:contest_left": [
-"5cad7aa45d",
-"df995d76c1"
+"3924eee7cf",
+"b938fd44fa"
 ],
 "ui:contest_left_0": [
-"9eb4b9b052",
+"a7a8543eca",
 "4817734df4"
 ],
 "ui:contest_left_n": [
@@ -2065,7 +1981,7 @@
 "067cb258ff"
 ],
 "ui:contest_lost": [
-"04ce7e28fb",
+"ababc3289e",
 "c7c2a76ab5"
 ],
 "ui:contest_my_rank": [
@@ -2081,7 +1997,7 @@
 "730964f69c"
 ],
 "ui:contest_over": [
-"685fd74cc3",
+"52b35b0979",
 "762f50b89b"
 ],
 "ui:contest_pass": [
@@ -2097,7 +2013,7 @@
 "8558bd6d7b"
 ],
 "ui:contest_plan_rule": [
-"701e998c6b",
+"ff0fb14f23",
 "558232ed2d"
 ],
 "ui:contest_practice": [
@@ -2117,7 +2033,7 @@
 "efb3addd3f"
 ],
 "ui:contest_spam_rule": [
-"be824ede49",
+"3b11dae966",
 "9c01506373"
 ],
 "ui:contest_theme": [
@@ -2129,20 +2045,16 @@
 "a1644af9d8"
 ],
 "ui:contest_top_ten": [
-"b012309a84",
+"f853549599",
 "142c37a9c0"
 ],
 "ui:contest_unranked": [
-"0f7ff98a41",
-"0418eb4a26"
+"85dbda0e3a",
+"b9734c30aa"
 ],
 "ui:cos_can_buy": [
 "0557ac552c",
 "78e93fa1c5"
-],
-"ui:cos_cost": [
-"a470766888",
-"8b35d5f653"
 ],
 "ui:cos_equip": [
 "d401a721de",
@@ -2229,7 +2141,7 @@
 "a2bd8038f7"
 ],
 "ui:cos_silent_preview": [
-"3219ccd3ff",
+"7ebd4cfd5a",
 "44dc8021ee"
 ],
 "ui:cos_try": [
@@ -2239,10 +2151,6 @@
 "ui:cos_violet_chain": [
 "cae24d9ead",
 "4a442940b2"
-],
-"ui:cosmetic_pieces": [
-"37c57f597f",
-"6c0a1fe389"
 ],
 "ui:cost_data": [
 "7041ce03db",
@@ -2265,11 +2173,11 @@
 "ac4f19a288"
 ],
 "ui:cr_raw": [
-"821ef0c2d5",
+"eb5107cd65",
 "e86a90ae49"
 ],
 "ui:crash_sub": [
-"15368d9ed8",
+"3806522862",
 "a8c538f5be"
 ],
 "ui:cta_buy": [
@@ -2277,7 +2185,7 @@
 "263b149620"
 ],
 "ui:cta_card": [
-"d14e49bcab",
+"bdebb8488f",
 "6a3a061b82"
 ],
 "ui:cta_claim": [
@@ -2301,7 +2209,7 @@
 "3d8e8dc1dc"
 ],
 "ui:cta_more_up": [
-"914e9a6b36",
+"12e478d390",
 "3ddb8fefe5"
 ],
 "ui:cta_mutation": [
@@ -2309,7 +2217,7 @@
 "97b15c0d78"
 ],
 "ui:cta_reset": [
-"2292099cc7",
+"2f90887ae4",
 "ebf38e89f8"
 ],
 "ui:cta_star": [
@@ -2321,7 +2229,7 @@
 "d400c179fb"
 ],
 "ui:cta_sync": [
-"28eaabe550",
+"144c0cf59e",
 "e770bcb6c3"
 ],
 "ui:cta_up": [
@@ -2357,7 +2265,7 @@
 "3721a84155"
 ],
 "ui:dare_same": [
-"2a92a6f3c7",
+"84bac12bfc",
 "92032f05b3"
 ],
 "ui:dare_spam": [
@@ -2365,11 +2273,11 @@
 "f92bd16c2f"
 ],
 "ui:dare_wave": [
-"21da235b7b",
+"d6afa70323",
 "572a640aba"
 ],
 "ui:dare_wild": [
-"30ff5a62cc",
+"d152c3ac91",
 "49f288fc90"
 ],
 "ui:data": [
@@ -2383,10 +2291,6 @@
 "ui:data_300_right_now": [
 "ddc1d143ba",
 "8bac136004"
-],
-"ui:data_60_daily_300_now": [
-"313e25f3eb",
-"788c4d194e"
 ],
 "ui:data_7_daily_for_50": [
 "ec0b6efcec",
@@ -2413,7 +2317,7 @@
 "82b1767bb6"
 ],
 "ui:data_voucher_1_worth_data": [
-"260b051ffd",
+"3409af65c5",
 "4a1dd23e93"
 ],
 "ui:day": [
@@ -2440,24 +2344,16 @@
 "31cfe44ea9",
 "31ca04b740"
 ],
-"ui:deck_2": [
-"ccb42ab1de",
-"8d5b815bf9"
-],
-"ui:deck_add": [
-"1e19723acf",
-"81e1084687"
-],
 "ui:deck_auto": [
 "48bc46f64c",
 "bab5b975fb"
 ],
 "ui:deck_auto_done": [
-"fb9a37544f",
+"b88dd5b7b8",
 "c6a0d7c155"
 ],
 "ui:deck_auto_same": [
-"f55cbed86f",
+"9b7b797880",
 "6f590f3d53"
 ],
 "ui:deck_count": [
@@ -2465,12 +2361,8 @@
 "8d5b815bf9"
 ],
 "ui:deck_drag_once": [
-"048c0ff35b",
+"6d820e9055",
 "3038ebc2cb"
-],
-"ui:deck_hint": [
-"fcda96d329",
-"69f182cb91"
 ],
 "ui:deck_info": [
 "31732d317e",
@@ -2487,18 +2379,6 @@
 "ui:deck_min_reached": [
 "ed3066b7f8",
 "91633e2393"
-],
-"ui:deck_needs_at_least": [
-"8f0dbc724a",
-"29f28a93b3"
-],
-"ui:deck_pick_app": [
-"200f28b215",
-"9857905f16"
-],
-"ui:deck_pick_slot": [
-"1f7406359d",
-"bbe9a9442d"
 ],
 "ui:deck_power": [
 "7110c822e6",
@@ -2525,7 +2405,7 @@
 "4cf742d7eb"
 ],
 "ui:delete_account_sub": [
-"a22b5a5921",
+"f12a6bbba5",
 "e0e1ea4696"
 ],
 "ui:deposit_received": [
@@ -2549,11 +2429,11 @@
 "24227622bc"
 ],
 "ui:dku_note": [
-"3fde2943a1",
+"4c96f38685",
 "3473311f77"
 ],
 "ui:dku_off": [
-"3b03ab9354",
+"de701f89fc",
 "974a24b427"
 ],
 "ui:dku_rank": [
@@ -2565,7 +2445,7 @@
 "94c055cb4e"
 ],
 "ui:dku_title": [
-"c7750a69f7",
+"ff98abdf37",
 "fe3520c39d"
 ],
 "ui:dnd_line": [
@@ -2575,14 +2455,6 @@
 "ui:dnd_pay": [
 "d14a4b23fb",
 "9308fb9202"
-],
-"ui:dnd_running": [
-"0a745a6d6b",
-"f65f4180c2"
-],
-"ui:dnd_used_up": [
-"a46580212b",
-"6a1a5668fa"
 ],
 "ui:do_not_disturb": [
 "a415048315",
@@ -2621,7 +2493,7 @@
 "6adc37c22d"
 ],
 "ui:doesn_t_merge": [
-"16f21018f1",
+"b0a37ea909",
 "4c9b2232af"
 ],
 "ui:done": [
@@ -2629,7 +2501,7 @@
 "d2cc2f560f"
 ],
 "ui:drill_done": [
-"5b1b163486",
+"5a7e0abb8d",
 "c395778445"
 ],
 "ui:dur_hm": [
@@ -2640,16 +2512,12 @@
 "329e3b1b6f",
 "5d839dd623"
 ],
-"ui:dur_m_s": [
-"8bc397891c",
-"c932e90aa0"
-],
 "ui:dur_s": [
 "2461350c9a",
 "2c779b247e"
 ],
 "ui:each_that_app_s_value": [
-"4942e9baf3",
+"a3478efde1",
 "2a5feb61bf"
 ],
 "ui:earned": [
@@ -2664,33 +2532,17 @@
 "242f8deb06",
 "732ee38c49"
 ],
-"ui:empty_next": [
-"cb7e701090",
-"ff017ca8af"
-],
 "ui:energy": [
-"c88305096a",
-"c1902ec786"
-],
-"ui:energy_detail": [
-"32ee934d14",
-"7dd7ad5339"
+"5759c5c85c",
+"a6f4c0f2b5"
 ],
 "ui:energy_empty_title": [
-"8ab0074624",
+"c6aed4ee2c",
 "4a7adfcc63"
 ],
 "ui:energy_empty_upgrade": [
 "484206381a",
 "c67e9d8021"
-],
-"ui:energy_reserve": [
-"937881794f",
-"45b55f51b6"
-],
-"ui:energy_use": [
-"6bd0f1422d",
-"7ac14066af"
 ],
 "ui:equip": [
 "d401a721de",
@@ -2721,7 +2573,7 @@
 "3ffc54a87e"
 ],
 "ui:erases_progress_currency_attendance_and": [
-"fea65848f2",
+"6f87fabc26",
 "51f5d23fb1"
 ],
 "ui:ev_dh": [
@@ -2737,7 +2589,7 @@
 "5d839dd623"
 ],
 "ui:event_asia_rule": [
-"6121aca1d6",
+"d2768d3499",
 "0388f2d9e5"
 ],
 "ui:event_asia_week": [
@@ -2765,20 +2617,16 @@
 "8e4bbac5b4"
 ],
 "ui:event_rule_bonus": [
-"ffd47f7ca9",
+"df03005049",
 "6d5c89022d"
 ],
 "ui:event_swipe_fires": [
-"7193a4be49",
+"23f923e835",
 "ac77bf62b4"
 ],
 "ui:event_time_left": [
-"932a5d1287",
+"f91ef7f86d",
 "dc516d3c27"
-],
-"ui:every_pop_stacks_p": [
-"3f2fd39567",
-"7291d4ade9"
 ],
 "ui:everyone_next_5_notifications_become": [
 "61a395e8ad",
@@ -2809,19 +2657,19 @@
 "715c4524aa"
 ],
 "ui:fever_banner": [
-"b9d8c80227",
+"7973c8051f",
 "4a01722885"
 ],
 "ui:fever_detail": [
-"bc932cd744",
+"42fc604116",
 "b3fb6ea1d6"
 ],
 "ui:fever_end_sub": [
-"803bcf6816",
+"842d3f1fc7",
 "8ff74abc0e"
 ],
 "ui:fever_free": [
-"b47c972561",
+"7cbe343030",
 "d02ce35a96"
 ],
 "ui:fever_go": [
@@ -2835,10 +2683,6 @@
 "ui:fever_over": [
 "6a652d9c17",
 "8aaa14b3c6"
-],
-"ui:fever_ready_now": [
-"fa7818ccc4",
-"f0484a3936"
 ],
 "ui:fever_start": [
 "9ce2582b93",
@@ -2873,11 +2717,11 @@
 "d99a97a44f"
 ],
 "ui:fh_book_b": [
-"890acd781e",
+"24b18ae3b4",
 "319e8eea4d"
 ],
 "ui:fh_chal_a": [
-"9662238d0c",
+"095c8aec14",
 "f442df8e1f"
 ],
 "ui:fh_chal_b": [
@@ -2889,15 +2733,15 @@
 "2861ec8890"
 ],
 "ui:fh_cos_b": [
-"b0052008b1",
-"8ba21f6475"
+"b38a8a3765",
+"7d79118b1c"
 ],
 "ui:fh_ct_a": [
 "807b359902",
 "ed44e47bfd"
 ],
 "ui:fh_ct_b": [
-"8e998bd8c6",
+"32900d48fd",
 "88cf3d8a46"
 ],
 "ui:fh_data_a": [
@@ -2913,15 +2757,15 @@
 "994697d6f6"
 ],
 "ui:fh_deck_b": [
-"65aae4c870",
-"1d326b1b64"
+"720abe3081",
+"70c4100281"
 ],
 "ui:fh_ev_a": [
-"af0b95e4c9",
+"a9446f4d6c",
 "714efa22da"
 ],
 "ui:fh_ev_b": [
-"e18f839784",
+"1dd84b1c8c",
 "783bedf676"
 ],
 "ui:fh_pass_a": [
@@ -2937,7 +2781,7 @@
 "86dcf84668"
 ],
 "ui:fh_prem_b": [
-"d3a8aa3a01",
+"787b8ae00c",
 "c174d4c5e8"
 ],
 "ui:fh_pro_a": [
@@ -2945,15 +2789,15 @@
 "f0fbeb7dc6"
 ],
 "ui:fh_pro_b": [
-"41443464d7",
+"f458cde4c1",
 "8003d07a2b"
 ],
 "ui:fh_rst_a": [
-"4d933c15b2",
-"36d8192e17"
+"6142989c6c",
+"5b156d2014"
 ],
 "ui:fh_rst_b": [
-"d6a6e9d8f9",
+"762b19d227",
 "6795471470"
 ],
 "ui:fh_shop_a": [
@@ -2961,7 +2805,7 @@
 "0af77884db"
 ],
 "ui:fh_shop_b": [
-"e9bcd5266b",
+"c70f809c6d",
 "8879dbf86d"
 ],
 "ui:fh_up_a": [
@@ -2969,7 +2813,7 @@
 "86dcf84668"
 ],
 "ui:fh_up_b": [
-"c432260631",
+"fe7a253ddc",
 "184035a6a6"
 ],
 "ui:files": [
@@ -2980,10 +2824,6 @@
 "9c1069601a",
 "990cf1043b"
 ],
-"ui:first_7_days_only_days": [
-"855131a0b3",
-"28fee27188"
-],
 "ui:first_buy": [
 "b9b948fc7e",
 "3dd469b0d2"
@@ -2992,81 +2832,9 @@
 "76c8ffc8cd",
 "5c67897550"
 ],
-"ui:first_data_purchase_1_time": [
-"baad631a9b",
-"8f2716dcdb"
-],
-"ui:first_help_ach": [
-"9d7613a24f",
-"0326c64d47"
-],
-"ui:first_help_attend": [
-"e59111c26a",
-"49fac8d3a9"
-],
-"ui:first_help_backup": [
-"a6482d83a8",
-"c6e33b7c00"
-],
-"ui:first_help_book": [
-"2caf47cc3f",
-"40e4701c97"
-],
-"ui:first_help_challenge": [
-"2f53df0a04",
-"77324ffcf1"
-],
-"ui:first_help_cos": [
-"1f3751db81",
-"c81aa2b03f"
-],
-"ui:first_help_data": [
-"b892b3a54b",
-"b32e7553ef"
-],
-"ui:first_help_deck": [
-"4f1590d525",
-"9516c657a1"
-],
-"ui:first_help_event": [
-"c505d1a5c3",
-"30cc444060"
-],
-"ui:first_help_pass": [
-"b25ac0c5d7",
-"1873edeff6"
-],
 "ui:first_help_premium": [
-"d54cebfe9f",
+"26d76ea57b",
 "1676b8788d"
-],
-"ui:first_help_pro": [
-"f66c73b126",
-"9fcba44719"
-],
-"ui:first_help_reset": [
-"d6ac265dc2",
-"270da8f179"
-],
-"ui:first_help_shop": [
-"96bf8e8194",
-"37c347befa"
-],
-"ui:first_help_up": [
-"b5038c0b94",
-"4d4c214145"
-],
-"ui:follow_the_finger_swipe_sideways": [
-"fdcdf13bdd",
-"d727c73253"
-],
-"ui:follows_your_phone_light_dark": [
-"f43d1d7a5b",
-"92eeb49b6e"
-],
-"ui:found_app": [
-"74040206dc",
-"1996f45315"
 ],
 "ui:free": [
 "d231700b7b",
@@ -3088,156 +2856,124 @@
 "f43775c94d",
 "9c4acb9f89"
 ],
-"ui:ft_auto_sub": [
-"036e53ccbe",
-"f16b6ba50a"
-],
-"ui:ft_auto_title": [
-"7007de8bac",
-"2e68fbb048"
-],
-"ui:ft_done": [
-"2c4abf270e",
-"252273d9a5"
-],
-"ui:ft_intro_body": [
-"980fef2ac2",
-"9decd94f65"
-],
-"ui:ft_intro_ok": [
-"98e5de409f",
-"32d4daa736"
-],
-"ui:ft_intro_title": [
-"d9e98122de",
-"aecfb830c6"
-],
-"ui:ft_nudge_shop": [
-"48502bf2f9",
-"aa55358bf3"
-],
-"ui:ft_nudge_swipe": [
-"e185d18160",
-"fca634d436"
-],
 "ui:fv_info": [
-"baf98fba03",
+"94eaf484eb",
 "8ca62c6fc1"
 ],
 "ui:fv_say_charge": [
-"a0927ed21a",
+"8360b30a91",
 "a45868f807"
 ],
 "ui:fv_say_live": [
-"436d67ac1c",
+"80cb4823a5",
 "c3158a29af"
 ],
 "ui:fx_agoda": [
-"64e57cdc3f",
+"d32e655ab8",
 "5f2b1cd5e2"
 ],
 "ui:fx_ai": [
-"97454718f4",
+"e455526bd0",
 "095aeadbff"
 ],
 "ui:fx_airbnb": [
-"349d18ad2c",
+"47be55708c",
 "b7c5a65149"
 ],
 "ui:fx_alarm": [
-"ee99069a6a",
+"70093e05e2",
 "a2a733ecf0"
 ],
 "ui:fx_beat": [
-"60e6f42bf6",
+"a04400601f",
 "de71e7eb9c"
 ],
 "ui:fx_bigo": [
-"7d6a130627",
+"6f7d88d3a7",
 "321efb8087"
 ],
 "ui:fx_calc": [
-"b10eb02202",
+"c39677180a",
 "d475f3e6c7"
 ],
 "ui:fx_camera": [
-"59c5e9ccd5",
-"301d197583"
+"0918b7f173",
+"a327d4598c"
 ],
 "ui:fx_career": [
-"d90cbe064d",
+"350addaafe",
 "60e6bd362a"
 ],
 "ui:fx_chat": [
-"811813a8f8",
+"3e156a2d63",
 "6f93d4292d"
 ],
 "ui:fx_contacts": [
-"d3d3463fbb",
+"a47cf78ecd",
 "f6a42208da"
 ],
 "ui:fx_ctaxi": [
-"ec08213839",
+"2e5ee86921",
 "185561de72"
 ],
 "ui:fx_dance": [
-"770319487e",
+"482d2d4404",
 "c62fa01f3e"
 ],
 "ui:fx_duo": [
-"c3823d611a",
+"189e60c865",
 "4e9c5066da"
 ],
 "ui:fx_edit": [
-"a844f7d5c4",
+"c7ccbf9fae",
 "ca766c8395"
 ],
 "ui:fx_feed": [
-"67606480cc",
+"3cbc1d66b1",
 "1b4151eee6"
 ],
 "ui:fx_flash": [
-"d6f55e9af1",
+"e28106092e",
 "996e2e38f4"
 ],
 "ui:fx_food": [
-"6462d3050b",
+"d435e25713",
 "aaa21596cf"
 ],
 "ui:fx_gallery": [
-"fb1884efae",
+"b3e57ecf63",
 "7d2c5cbc7d"
 ],
 "ui:fx_game_arena": [
-"7c04818412",
+"ba2087cb89",
 "239ff1caf5"
 ],
 "ui:fx_game_blocks": [
-"779bcdc65b",
+"a2f8c7acda",
 "9e3eaa65f7"
 ],
 "ui:fx_game_dash": [
-"e72f8e2abc",
+"77927d0df6",
 "ebee44c242"
 ],
 "ui:fx_game_jelly": [
-"45012e5ea6",
+"75baa1795a",
 "9598f2865a"
 ],
 "ui:fx_game_kingdom": [
-"ff626afa6a",
+"eb0259c402",
 "6ef0749e44"
 ],
 "ui:fx_game_match": [
-"ad3ad02072",
+"4c3e8b80a1",
 "e9bc40ea77"
 ],
 "ui:fx_game_monster": [
-"302bded6ac",
+"885009b391",
 "900dbb725c"
 ],
 "ui:fx_game_royale": [
-"29291f2bde",
+"f4f2c09399",
 "e19b5eca9f"
 ],
 "ui:fx_glints": [
@@ -3249,75 +2985,75 @@
 "4b628a116a"
 ],
 "ui:fx_green": [
-"7d6a130627",
+"6f7d88d3a7",
 "321efb8087"
 ],
 "ui:fx_jobs": [
-"374abb6a3c",
+"147ef8ae81",
 "dffe3be303"
 ],
 "ui:fx_joox": [
-"17d9c4d977",
+"835b88688c",
 "5d0d324dee"
 ],
 "ui:fx_lazada": [
-"85af01b3e2",
+"5998f612ac",
 "4290ae2887"
 ],
 "ui:fx_line": [
-"24dd66439b",
+"e1812187b2",
 "9ecf83071e"
 ],
 "ui:fx_mail": [
-"f32b08e013",
+"ca6df53665",
 "1f2c0dad83"
 ],
 "ui:fx_mall": [
-"d9ff9c1bc9",
+"bed8621938",
 "0578c897e7"
 ],
 "ui:fx_maps": [
-"21ce393e25",
+"f149b78967",
 "b7be89a4a0"
 ],
 "ui:fx_match": [
-"3a7ab6cde8",
+"69d1a3fea0",
 "b60a6be395"
 ],
 "ui:fx_meet": [
-"f706ad0369",
+"71104b9d4d",
 "f1b76a002b"
 ],
 "ui:fx_mega": [
-"b41a140b17",
+"5848cc016c",
 "a7b66527ff"
 ],
 "ui:fx_memo": [
-"5892c09ed9",
+"9899cfdfd5",
 "2d100b900f"
 ],
 "ui:fx_michat": [
-"729bb5c8f7",
+"3171c4d778",
 "1b0d0f6312"
 ],
 "ui:fx_momo": [
-"70334a9830",
+"0da246d87a",
 "b57ef36c41"
 ],
 "ui:fx_music": [
-"534ec9e305",
+"eb29a17d60",
 "2114dcf00c"
 ],
 "ui:fx_ott": [
-"efac62b7cc",
+"cb2e4628ee",
 "fe3eacad1c"
 ],
 "ui:fx_papago": [
-"df056f3550",
+"445f52a7fa",
 "ca2409aa80"
 ],
 "ui:fx_pay": [
-"15f2d446d5",
+"6eb842c655",
 "d5cf25192f"
 ],
 "ui:fx_paypal": [
@@ -3325,47 +3061,47 @@
 "d120f0aabd"
 ],
 "ui:fx_phone": [
-"5f3d6ddfc9",
+"1373308d26",
 "b8767f8a51"
 ],
 "ui:fx_photo": [
-"dc14b2e295",
+"61abc51d4d",
 "91f8181bb8"
 ],
 "ui:fx_pin": [
-"d1dd8daf12",
+"915fae2854",
 "7fc0d5ed49"
 ],
 "ui:fx_portal": [
-"63edf54d56",
+"f5139aa4db",
 "f454ccefc2"
 ],
 "ui:fx_recorder": [
-"fb1884efae",
+"ef180e3786",
 "7d2c5cbc7d"
 ],
 "ui:fx_reddit": [
-"199f7d9ace",
+"25b1355f8f",
 "d653f4915d"
 ],
 "ui:fx_ride": [
-"3d1a796ad6",
+"4854dd0a24",
 "cd1a17c5ae"
 ],
 "ui:fx_robin": [
-"4406c79bbf",
+"2565a51cc3",
 "91fb87eaab"
 ],
 "ui:fx_search": [
-"97454718f4",
+"e455526bd0",
 "095aeadbff"
 ],
 "ui:fx_secret": [
-"059ad2bf62",
+"abd564dc41",
 "ec28ee35ee"
 ],
 "ui:fx_settings": [
-"97454718f4",
+"e455526bd0",
 "095aeadbff"
 ],
 "ui:fx_shopee": [
@@ -3373,35 +3109,35 @@
 "6d7abaf2af"
 ],
 "ui:fx_sms": [
-"500ec46d72",
+"dfe3e9892e",
 "d70e0ed1ec"
 ],
 "ui:fx_store": [
-"59c4d89b6a",
+"ede1faf17a",
 "f60915c694"
 ],
 "ui:fx_superapp": [
-"cb50117741",
+"be4f8d0322",
 "0fa5304fa8"
 ],
 "ui:fx_travel": [
-"07d822abe5",
+"4d67b7f994",
 "0ed0f74853"
 ],
 "ui:fx_tube": [
-"c7df1dd902",
+"f872ebb16a",
 "f944e95d35"
 ],
 "ui:fx_weather": [
-"3ffc0ea50f",
+"3da58fd501",
 "2990b99149"
 ],
 "ui:fx_why": [
-"d7b53f21f1",
+"fadae6bb48",
 "9147f37f56"
 ],
 "ui:fx_zalo": [
-"2756543471",
+"d721545d17",
 "4900bc95e1"
 ],
 "ui:fxr_agoda": [
@@ -3409,7 +3145,7 @@
 "8950d890a8"
 ],
 "ui:fxr_ai": [
-"4b8fb9bd32",
+"32fe5e2fb0",
 "c704ea1f4d"
 ],
 "ui:fxr_airbnb": [
@@ -3417,7 +3153,7 @@
 "93a9c4553d"
 ],
 "ui:fxr_alarm": [
-"d3093ebdce",
+"ca89c7c1f6",
 "8ddd7b6da4"
 ],
 "ui:fxr_beat": [
@@ -3425,7 +3161,7 @@
 "ab3b2f3c21"
 ],
 "ui:fxr_bigo": [
-"5dff183d44",
+"32fe5e2fb0",
 "122cde8b21"
 ],
 "ui:fxr_calc": [
@@ -3433,11 +3169,11 @@
 "5fe90249e0"
 ],
 "ui:fxr_camera": [
-"09eb7a2750",
+"235c1e5996",
 "d19ae01b48"
 ],
 "ui:fxr_career": [
-"a8148d5396",
+"65ef3a19f4",
 "9b1abb6f28"
 ],
 "ui:fxr_chat": [
@@ -3449,11 +3185,11 @@
 "8e63689d85"
 ],
 "ui:fxr_ctaxi": [
-"8e5b153ff6",
+"f19571929c",
 "df83285138"
 ],
 "ui:fxr_dance": [
-"09eb7a2750",
+"5e8a3ff430",
 "d19ae01b48"
 ],
 "ui:fxr_duo": [
@@ -3473,11 +3209,11 @@
 "98b057d9da"
 ],
 "ui:fxr_food": [
-"d3af04f324",
+"bb8c43c22a",
 "4a0187fb89"
 ],
 "ui:fxr_gallery": [
-"6671a62350",
+"6df947af15",
 "e094a3ae4a"
 ],
 "ui:fxr_game_arena": [
@@ -3517,11 +3253,11 @@
 "bf6b168ab2"
 ],
 "ui:fxr_grab": [
-"3f83272627",
+"de17129a4a",
 "3c08a5ab24"
 ],
 "ui:fxr_green": [
-"9b3f05f88a",
+"32fe5e2fb0",
 "5299717b8c"
 ],
 "ui:fxr_jobs": [
@@ -3537,7 +3273,7 @@
 "84557edb38"
 ],
 "ui:fxr_line": [
-"5b4bcf1f26",
+"32fe5e2fb0",
 "806ca4d1d6"
 ],
 "ui:fxr_mail": [
@@ -3549,7 +3285,7 @@
 "173d96b0c6"
 ],
 "ui:fxr_maps": [
-"02282e95d1",
+"0dc8985dac",
 "1ca3261a68"
 ],
 "ui:fxr_match": [
@@ -3557,7 +3293,7 @@
 "537356aa3d"
 ],
 "ui:fxr_match_pair": [
-"ddb164e706",
+"a1b0cf8276",
 "69f075e587"
 ],
 "ui:fxr_meet": [
@@ -3617,7 +3353,7 @@
 "8da62f8310"
 ],
 "ui:fxr_recorder": [
-"6671a62350",
+"ff29a50db0",
 "e094a3ae4a"
 ],
 "ui:fxr_reddit": [
@@ -3625,15 +3361,15 @@
 "507f85a394"
 ],
 "ui:fxr_ride": [
-"738c5115e3",
+"32fe5e2fb0",
 "1c498af8dd"
 ],
 "ui:fxr_robin": [
-"262997c844",
+"18eaa5b4d6",
 "d3500aa380"
 ],
 "ui:fxr_search": [
-"7f81d76cd1",
+"32fe5e2fb0",
 "4d4dd3d9c1"
 ],
 "ui:fxr_secret": [
@@ -3641,7 +3377,7 @@
 "1e0b04b122"
 ],
 "ui:fxr_settings": [
-"738c5115e3",
+"32fe5e2fb0",
 "750c16b4c2"
 ],
 "ui:fxr_shopee": [
@@ -3657,7 +3393,7 @@
 "e2ca6fda5b"
 ],
 "ui:fxr_superapp": [
-"516076cebb",
+"c08490aca7",
 "700cf82763"
 ],
 "ui:fxr_travel": [
@@ -3677,7 +3413,7 @@
 "c395f1abe5"
 ],
 "ui:fxr_zalo": [
-"5b4bcf1f26",
+"32fe5e2fb0",
 "806ca4d1d6"
 ],
 "ui:g19_achievement_ranks": [
@@ -3689,7 +3425,7 @@
 "2e725006c0"
 ],
 "ui:g19_ch_budget": [
-"ed154adf43",
+"970339c70c",
 "003d518cfb"
 ],
 "ui:g19_ch_burst": [
@@ -3697,23 +3433,23 @@
 "8c9d1ba541"
 ],
 "ui:g19_ch_classic": [
-"466d3fa061",
+"2a5fccc06f",
 "bdf92b5b05"
 ],
 "ui:g19_ch_direct": [
-"b56a84052d",
+"aef3c86605",
 "584b05e671"
 ],
 "ui:g19_ch_long": [
-"7d67e9685c",
+"ae331cdf09",
 "f262679998"
 ],
 "ui:g19_ch_physical": [
-"c421a624c5",
+"2d2b154f10",
 "4c6981bdcc"
 ],
 "ui:g19_ch_relay": [
-"54f18de359",
+"db2cdadbb1",
 "eb07c1034b"
 ],
 "ui:g19_claim_rank": [
@@ -3733,23 +3469,23 @@
 "fa89cd78e7"
 ],
 "ui:g19_ev_deposit": [
-"29a906a9f3",
+"21facebbbd",
 "9eaa2af9ea"
 ],
 "ui:g19_ev_desk": [
-"4c2b62d4c7",
+"e2c9e8fe90",
 "220a3dcff0"
 ],
 "ui:g19_ev_desk_rule": [
-"ec30d9f552",
+"9764d8f07d",
 "0cbaf7d4f3"
 ],
 "ui:g19_ev_quiet": [
-"2493a8cf08",
+"b358394cf6",
 "ab84c87e0d"
 ],
 "ui:g19_ev_quiet_rule": [
-"f9ff282b71",
+"decf1a36be",
 "976809d34d"
 ],
 "ui:g19_ev_relay": [
@@ -3757,19 +3493,19 @@
 "577c40f18f"
 ],
 "ui:g19_ev_relay_rule": [
-"760cb44b1d",
+"d680f8ecc2",
 "6ceb1e10ce"
 ],
 "ui:g19_ev_workshop": [
-"763e870cad",
+"20be153b13",
 "3f613bf31b"
 ],
 "ui:g19_ev_workshop_rule": [
-"7a1d80e2f8",
+"f56eed3397",
 "1e74fd7768"
 ],
 "ui:g19_income_quote": [
-"6a43291357",
+"09113b8aa9",
 "c6390bd557"
 ],
 "ui:g19_points": [
@@ -3781,20 +3517,16 @@
 "6c200f0b5a"
 ],
 "ui:g19_reserve_hint": [
-"0c9730fbca",
+"59429821ed",
 "da40c4056d"
 ],
 "ui:g19_reserve_pop": [
-"a84fa75830",
-"eff6d32e34"
+"6c5df951e7",
+"2a9e832ad0"
 ],
 "ui:g19_reserve_title": [
-"8f249e4398",
-"602294e8fc"
-],
-"ui:g19_score_conversion": [
-"9f2a5e73ed",
-"61d8f89c6b"
+"cdd9c9aac2",
+"e3d8484d8b"
 ],
 "ui:g19_stage": [
 "ad9114c552",
@@ -3805,11 +3537,11 @@
 "4538531dc2"
 ],
 "ui:g19_swipes": [
-"7088f98b91",
+"b8cc68b9fb",
 "5e5e2779a9"
 ],
 "ui:g19_upgrade_quote": [
-"896fd27e24",
+"f4ee333a19",
 "3b4dfc6e68"
 ],
 "ui:g19_upgrades": [
@@ -3817,7 +3549,7 @@
 "07ea2be9fe"
 ],
 "ui:g19_utc_close": [
-"e4b87d98f0",
+"624b9de17b",
 "6d57eac271"
 ],
 "ui:g19_weekly": [
@@ -3825,11 +3557,11 @@
 "00b239be75"
 ],
 "ui:g19_weekly_top": [
-"9af94adb38",
+"af78bd04a8",
 "ee666d009f"
 ],
 "ui:g_refreshed": [
-"b0932d3fa1",
+"1ccbc9fd6a",
 "58e7fa6818"
 ],
 "ui:gain_got": [
@@ -3845,7 +3577,7 @@
 "14665702c6"
 ],
 "ui:game_data_erased_starting_fresh": [
-"b37fcf95a7",
+"bf91880ae9",
 "b942bbea7b"
 ],
 "ui:game_speed_3_5_all": [
@@ -3857,7 +3589,7 @@
 "a2816c9d7e"
 ],
 "ui:gate_acquire": [
-"9fd9648403",
+"2caac3af60",
 "4faff97dde"
 ],
 "ui:gate_app_rank": [
@@ -3869,19 +3601,19 @@
 "d2cc2f560f"
 ],
 "ui:gate_equip": [
-"b05add47c8",
+"7f0eab46df",
 "42f360fe60"
 ],
 "ui:gate_player_level": [
-"f4990eae0a",
+"a1c768e366",
 "90b3b0fbb8"
 ],
 "ui:gate_ready": [
-"174b9fa979",
+"7da9182309",
 "1a0e01dad5"
 ],
 "ui:gb_stays_forever_to_the": [
-"8d06e0cd4c",
+"0a85e1bdeb",
 "0270d60075"
 ],
 "ui:gl_have": [
@@ -3897,20 +3629,16 @@
 "c63e525ed2"
 ],
 "ui:gl_say_ready": [
-"87c63073de",
+"4a621bd904",
 "16f4f6e7c3"
 ],
 "ui:gl_say_save": [
-"42b3a4a352",
+"059f9d410e",
 "a0c57810e0"
 ],
 "ui:go_faster": [
 "b05a7df6c7",
 "c28ebfe593"
-],
-"ui:goal_buy": [
-"149a068006",
-"7e0333422b"
 ],
 "ui:goal_buy_go": [
 "d7997e2d6a",
@@ -3919,10 +3647,6 @@
 "ui:goal_buy_short": [
 "37958db0d1",
 "157bc6ac61"
-],
-"ui:goal_detail": [
-"b17b5f4030",
-"3629225dcb"
 ],
 "ui:goal_level": [
 "68013a75de",
@@ -3933,7 +3657,7 @@
 "4b5f2c1e33"
 ],
 "ui:goal_named_buy": [
-"a23612b900",
+"ce8ea8fdf0",
 "c3590403e0"
 ],
 "ui:goal_named_pct": [
@@ -3944,16 +3668,8 @@
 "3183edd58c",
 "6994521fe6"
 ],
-"ui:goal_ready_body": [
-"d0ce812b50",
-"22fc3c4544"
-],
-"ui:goal_save_body": [
-"e70e0543ab",
-"72785547a1"
-],
 "ui:group_text_every_row_1": [
-"6abda55731",
+"0d42a17668",
 "bedefbc61c"
 ],
 "ui:guest": [
@@ -3989,7 +3705,7 @@
 "0682c8ec2c"
 ],
 "ui:hs_done_t": [
-"b134e41657",
+"caace64a18",
 "f71584cc4d"
 ],
 "ui:hs_need_buy": [
@@ -4009,31 +3725,31 @@
 "a0153dc069"
 ],
 "ui:hs_not_yet": [
-"c26c2b39a1",
+"9d844b5423",
 "43a246ede1"
 ],
 "ui:hs_play_cascade": [
-"8347928fa6",
+"b91d4b6a48",
 "c593f390e8"
 ],
 "ui:hs_play_firewall": [
-"5bd3ecc7d1",
+"455128a601",
 "46b53a3bfe"
 ],
 "ui:hs_play_ignition": [
-"7b35c75fb1",
+"06e22346e1",
 "a924d78f95"
 ],
 "ui:hs_play_relay": [
-"091f4b3553",
+"9e910ec461",
 "8c2c7edb6f"
 ],
 "ui:hs_say_done": [
-"225736ddc6",
-"008880f2b8"
+"d569323fcc",
+"361a705ccb"
 ],
 "ui:hs_say_near": [
-"f5f97ce629",
+"1c1dec0a78",
 "43a1a73af6"
 ],
 "ui:hv_bank": [
@@ -4041,11 +3757,11 @@
 "3d5f05be20"
 ],
 "ui:hv_bank_full": [
-"ee138afddf",
+"9556254ae8",
 "09ce288443"
 ],
 "ui:hv_bank_have": [
-"88a06beb7f",
+"aff4593541",
 "2a119a716f"
 ],
 "ui:hv_bank_none": [
@@ -4053,7 +3769,7 @@
 "13f8be7915"
 ],
 "ui:hv_bank_plus": [
-"c6ef6b01db",
+"42e45469d1",
 "9c06d7c5b9"
 ],
 "ui:hv_en_fill": [
@@ -4061,11 +3777,11 @@
 "2730f352a0"
 ],
 "ui:hv_en_full": [
-"b892295418",
+"ffd6bb8f98",
 "33c3524f6a"
 ],
 "ui:hv_en_full_tag": [
-"ac98fee0a2",
+"7a798cdc1c",
 "a3a0b467d0"
 ],
 "ui:hv_en_over": [
@@ -4077,7 +3793,7 @@
 "fb113ce480"
 ],
 "ui:hv_fv_ready": [
-"bac6515a2b",
+"35aac10b39",
 "1b49673b8d"
 ],
 "ui:ib_ad_left": [
@@ -4085,7 +3801,7 @@
 "6fc2379f66"
 ],
 "ui:ib_ad_reset": [
-"cc5ee8812c",
+"205fb758e4",
 "bd4a4a9f0b"
 ],
 "ui:ib_no_expiry": [
@@ -4097,11 +3813,11 @@
 "fb71e27a22"
 ],
 "ui:ib_none_sub": [
-"84592cdbf0",
+"ad50299b0d",
 "7e157241ba"
 ],
 "ui:ib_sec_gifts": [
-"4e49805599",
+"ffbfd74c51",
 "b8d79cb3a1"
 ],
 "ui:ib_until_today": [
@@ -4152,41 +3868,17 @@
 "a5ad457851",
 "6adc37c22d"
 ],
-"ui:inbox_ad": [
-"5918f9f0b2",
-"1b209e4023"
-],
 "ui:inbox_all": [
 "bbb0e978b7",
 "e0042a9123"
-],
-"ui:inbox_empty": [
-"d1bb19f905",
-"2e9595a7dc"
-],
-"ui:inbox_go": [
-"c247d6446e",
-"5e725108be"
 ],
 "ui:inbox_got": [
 "673d5bec09",
 "0b878baee8"
 ],
 "ui:inbox_hero": [
-"93ceb0e288",
+"b3733ab161",
 "7b599f3aaf"
-],
-"ui:inbox_hero_sub": [
-"be7fa2e96b",
-"d935dd9e72"
-],
-"ui:inbox_in_all": [
-"a9141daa12",
-"65c6f658dd"
-],
-"ui:inbox_left": [
-"2ac588b383",
-"afca16a035"
 ],
 "ui:inbox_n": [
 "d3f34e7b84",
@@ -4196,16 +3888,8 @@
 "6605573ea1",
 "a325564ca3"
 ],
-"ui:inbox_sec_all": [
-"09cc892299",
-"871962e3ba"
-],
-"ui:inbox_sec_do": [
-"ba2fcfcac5",
-"7d6a4aeb55"
-],
 "ui:inbox_sec_free": [
-"ef8ccb490b",
+"303356beea",
 "dd2babbf55"
 ],
 "ui:inbox_take": [
@@ -4224,10 +3908,6 @@
 "864fbf4e0d",
 "f8c8f1bb8b"
 ],
-"ui:income_boost_3_overclock_3": [
-"2888db6241",
-"7be942a674"
-],
 "ui:income_per_min": [
 "c9b467f4b5",
 "8c2f329997"
@@ -4245,7 +3925,7 @@
 "048841eaa9"
 ],
 "ui:item_next_reset": [
-"06712a150e",
+"59eb575c55",
 "5379fbc982"
 ],
 "ui:jackpot": [
@@ -4265,11 +3945,11 @@
 "9694fe23aa"
 ],
 "ui:keep_this_phone": [
-"ead5ffb12c",
+"8319b95fdc",
 "266f410abe"
 ],
 "ui:kept_through_resets_and_syncs": [
-"c84ea08f81",
+"f50a624395",
 "d04cc18afd"
 ],
 "ui:keys": [
@@ -4292,10 +3972,6 @@
 "62bc1fff42",
 "37a09852a0"
 ],
-"ui:kl_cloud_shop": [
-"b2f08b59b4",
-"454151dabc"
-],
 "ui:kl_data": [
 "ecc113559a",
 "a3ae69a3c7"
@@ -4312,17 +3988,9 @@
 "100e97863d",
 "738564febf"
 ],
-"ui:kl_pieces": [
-"0851ecbc15",
-"bcfd3f9749"
-],
 "ui:kl_rank": [
 "be1565cc3c",
 "fff9a49fdd"
-],
-"ui:kl_sync_title": [
-"14fdbba45c",
-"ab00054610"
 ],
 "ui:kl_title": [
 "d21cc18626",
@@ -4336,24 +4004,16 @@
 "8718dfbead",
 "d1b8bcae98"
 ],
-"ui:lane_goal_burst": [
-"b1dd532977",
-"c3883cc441"
-],
-"ui:lane_goal_chain3": [
-"5147e56645",
-"31e1f392e8"
-],
 "ui:lane_goal_done": [
 "e347110162",
 "28ac70a2b1"
 ],
 "ui:lane_goal_help_burst": [
-"358ef0d912",
+"85e6d1661b",
 "edc1158649"
 ],
 "ui:lane_goal_help_chain3": [
-"6a2cb093ab",
+"5df6716425",
 "c0f2288989"
 ],
 "ui:lane_goal_help_spam": [
@@ -4361,7 +4021,7 @@
 "677abab311"
 ],
 "ui:lane_goal_help_x10": [
-"7cbd45fe99",
+"be3a2008b4",
 "a5b144be7c"
 ],
 "ui:lane_goal_pay": [
@@ -4373,7 +4033,7 @@
 "6686f3f1d9"
 ],
 "ui:lane_heat_help": [
-"79f9adb4de",
+"793f8ba88f",
 "b2af40c034"
 ],
 "ui:lane_heat_name": [
@@ -4381,15 +4041,15 @@
 "dc676c9be8"
 ],
 "ui:lane_heat_pay": [
-"ad8617441e",
+"f20ffe4de5",
 "3bfcd075db"
 ],
 "ui:lane_help": [
-"b56ffb8fb8",
+"65a0e9f901",
 "e1f8316e19"
 ],
 "ui:lane_help_pay": [
-"298aceedb3",
+"13a797df8a",
 "0aacbcbeb7"
 ],
 "ui:lane_hit": [
@@ -4417,15 +4077,15 @@
 "9e49642fe6"
 ],
 "ui:lane_note": [
-"d5f806810c",
+"0f1a2d371a",
 "e6d1be575f"
 ],
 "ui:lane_note_done": [
-"010285e93e",
-"e5c62888bb"
+"1937fd7a73",
+"15568951bb"
 ],
 "ui:lane_pattern": [
-"4f59c9aa7a",
+"67932dd88c",
 "e81b515435"
 ],
 "ui:lane_plan_done": [
@@ -4433,7 +4093,7 @@
 "ba39889238"
 ],
 "ui:lane_plan_tip": [
-"c5aac91724",
+"56c0dcccd3",
 "61869e89b5"
 ],
 "ui:lane_rush": [
@@ -4441,7 +4101,7 @@
 "4259d11f68"
 ],
 "ui:lane_rush_line": [
-"11f72dd766",
+"9e0a1bfde7",
 "93fd1a5468"
 ],
 "ui:lane_rush_tip": [
@@ -4453,7 +4113,7 @@
 "17e9779ece"
 ],
 "ui:lane_stage_help": [
-"bc1921b279",
+"9dc6f52309",
 "806158bd24"
 ],
 "ui:lane_stage_in": [
@@ -4461,11 +4121,11 @@
 "a366bcf845"
 ],
 "ui:lane_stage_line": [
-"5a3e9fa947",
+"76d3fc2f02",
 "06670c6bd3"
 ],
 "ui:lane_twist_end": [
-"d19aa835a2",
+"ef4d4d4cf2",
 "a9f17bc319"
 ],
 "ui:lane_twist_go": [
@@ -4505,15 +4165,15 @@
 "603defbf30"
 ],
 "ui:learn_alert": [
-"23b9aed0ab",
+"b5be6f7368",
 "b4416b6138"
 ],
 "ui:learn_event": [
-"c0bcdb25d5",
+"57388aaa8b",
 "adf9de9731"
 ],
 "ui:learn_wild": [
-"25f9f317cc",
+"e88bff8c94",
 "35a5607ee9"
 ],
 "ui:left_today": [
@@ -4525,7 +4185,7 @@
 "a2aa8e72d6"
 ],
 "ui:less_shake_flashes_and_debris": [
-"accf70fe30",
+"a67f8384cc",
 "bd2e22ee4c"
 ],
 "ui:level": [
@@ -4573,7 +4233,7 @@
 "fef14a7fb5"
 ],
 "ui:lg_monday": [
-"e70aa19372",
+"19f692def9",
 "1e0e7d9c8b"
 ],
 "ui:lg_more": [
@@ -4601,7 +4261,7 @@
 "3f57e27e88"
 ],
 "ui:lg_up_sub": [
-"76d799bd36",
+"8905a4514c",
 "b0432f0975"
 ],
 "ui:loading": [
@@ -4624,37 +4284,9 @@
 "5617dae413",
 "9af25f74f5"
 ],
-"ui:look_buy_now": [
-"7580aa4b40",
-"58a07a3377"
-],
-"ui:look_buy_save": [
-"3a6ff5c086",
-"bd9b5425b0"
-],
-"ui:look_chain": [
-"44a732fc93",
-"dc37aa355f"
-],
 "ui:look_collection": [
 "81254e93e9",
 "8d2e5d2fc3"
-],
-"ui:look_energy": [
-"7259d14bb2",
-"4e44f14769"
-],
-"ui:look_first_upgrade": [
-"5274bcd29d",
-"0cc4db5403"
-],
-"ui:look_first_upgrade_save": [
-"612c20a2d3",
-"263ce98080"
-],
-"ui:look_goal": [
-"3cad46bef4",
-"6e6085422b"
 ],
 "ui:look_group_backgrounds": [
 "7ffc0aa9ee",
@@ -4665,16 +4297,8 @@
 "30a6515c52"
 ],
 "ui:look_level": [
-"2fe9400d4a",
+"20fe46da83",
 "f0ff77f648"
-],
-"ui:look_next_upgrade": [
-"8a968a8180",
-"4ca3c0b79b"
-],
-"ui:look_open_shop": [
-"852ff512e2",
-"73c74b187d"
 ],
 "ui:look_outfit_commute": [
 "c86d39a5d7",
@@ -4693,28 +4317,20 @@
 "5fb53f6dfc"
 ],
 "ui:look_overload": [
-"9b949c3fa3",
+"e5b3823ac3",
 "8c746c4fe2"
 ],
 "ui:look_preview_only": [
-"9db024af6c",
+"81da653ba4",
 "ea2542ada7"
 ],
-"ui:look_reach_level": [
-"c8bbd6664d",
-"da68ed72ba"
-],
 "ui:look_spam": [
-"77a2dea884",
+"09794a0b46",
 "819ac16446"
 ],
 "ui:look_stack": [
 "7196cc59c7",
 "b9b776ef58"
-],
-"ui:look_swipe": [
-"773508a6da",
-"66c370aeb9"
 ],
 "ui:look_tab_talk": [
 "9c3388c989",
@@ -4769,7 +4385,7 @@
 "99a130aa7e"
 ],
 "ui:lv3_reached": [
-"93f70dc917",
+"6fd991b345",
 "b56bb57d0e"
 ],
 "ui:m": [
@@ -4777,7 +4393,7 @@
 "5d839dd623"
 ],
 "ui:mastery_depth": [
-"38d3460d3d",
+"4b56c2870d",
 "4b58193b04"
 ],
 "ui:mastery_member": [
@@ -4813,11 +4429,11 @@
 "582dcd9dcf"
 ],
 "ui:merges_with_any_app": [
-"8bbbfd5bd8",
+"3355ac57f5",
 "941baafea0"
 ],
 "ui:milestone_value": [
-"33ad160823",
+"d7c17c9061",
 "17b474c934"
 ],
 "ui:min_suffix": [
@@ -4825,15 +4441,15 @@
 "7eb1920948"
 ],
 "ui:miru_best": [
-"f864c3eab3",
-"f3cf408da6"
+"368d8b1252",
+"087611dd2a"
 ],
 "ui:miru_bond_card": [
-"ba0d82836a",
+"49af511eca",
 "8b2d95a66e"
 ],
 "ui:miru_bond_max": [
-"5172a9ed39",
+"b5cbb92769",
 "4d58403783"
 ],
 "ui:miru_bond_status": [
@@ -4841,387 +4457,387 @@
 "a642395f70"
 ],
 "ui:miru_bond_up": [
-"4613df1657",
+"4db273982d",
 "8c4b0da8fb"
 ],
 "ui:miru_buy": [
-"e36f8276b8",
-"9a3783b1f6"
+"69d62bd916",
+"c0d4fa354b"
 ],
 "ui:miru_c4": [
-"cb7420e657",
-"3c93c97c49"
+"f4bf57c651",
+"b9809821a5"
 ],
 "ui:miru_c6": [
-"7d71cb89c6",
-"6458d7042b"
+"2c7641ffc7",
+"3982fc1b08"
 ],
 "ui:miru_c9": [
-"6eb38e1ecc",
-"9f721d3720"
+"ee53a35e8e",
+"4682c02595"
 ],
 "ui:miru_charge_interval": [
 "ffc6a28049",
 "3313d6808a"
 ],
 "ui:miru_crash": [
-"2dbe4a06e9",
-"10b625842d"
+"cb4a508c5e",
+"bc8eca8218"
 ],
 "ui:miru_cta": [
-"22d5d7af25",
-"4e1345a568"
+"552a84ff3f",
+"5151243da3"
 ],
 "ui:miru_cta_buy": [
-"b3d84b3f4a",
-"f1f7adac25"
+"a1002868fd",
+"dc06958ee9"
 ],
 "ui:miru_cta_claim": [
-"9bb145be95",
-"7302ca160a"
+"3d90ba4198",
+"3f06885b74"
 ],
 "ui:miru_cta_fever": [
-"093203b553",
-"f1fb8a8b3e"
+"2ed3b02fef",
+"4fcf6de3bb"
 ],
 "ui:miru_cta_reset": [
-"6dc2c47eee",
-"88615d7b79"
+"81802fae28",
+"9bdfee2451"
 ],
 "ui:miru_cta_sheet": [
-"9c881f5df4",
-"59e43b2725"
+"85a9ceda86",
+"1aa7a8f480"
 ],
 "ui:miru_cta_up": [
-"5f3d7dc30f",
-"7915526df0"
+"8d74b260e6",
+"5132f8a7df"
 ],
 "ui:miru_dare_fail": [
-"27d010fe12",
+"f8c10ed8cb",
 "45ce197b01"
 ],
 "ui:miru_dare_offer_chain": [
-"a6c9819ce3",
+"1a1bc756ee",
 "7a31933302"
 ],
 "ui:miru_dare_offer_clean": [
-"f46991fca2",
+"b689ffd8c9",
 "b02c94e09a"
 ],
 "ui:miru_dare_offer_same": [
-"aed56b001b",
+"47a7274e6d",
 "cc378c4943"
 ],
 "ui:miru_dare_offer_spam": [
-"5a5e625631",
+"a823e51fbb",
 "4cb4a41f09"
 ],
 "ui:miru_dare_offer_wave": [
-"c3c6d5f97a",
+"ad4b9eac21",
 "2b1a40a2e2"
 ],
 "ui:miru_dare_offer_wild": [
-"82b6d9cccc",
+"8906ffc9f7",
 "f5c5da3bc3"
 ],
 "ui:miru_dare_skip": [
-"afa9bbe447",
+"657aeada83",
 "b91b5051c0"
 ],
 "ui:miru_dare_tip": [
-"29e2dd2890",
+"811eba324b",
 "cb59f62158"
 ],
 "ui:miru_dare_win": [
-"f9be4ea908",
+"3c3f29e2f4",
 "8cbac8ea62"
 ],
 "ui:miru_deck_card_empty": [
-"dab7032442",
-"f6a5ca3ecb"
+"4d4164028a",
+"5881543d85"
 ],
 "ui:miru_dock_deck": [
-"532d2fc2d7",
-"ed85658b06"
+"6abf3fc384",
+"92b63160b5"
 ],
 "ui:miru_dock_inbox": [
-"078fc447f7",
-"e024376ba3"
+"b23646669a",
+"f66b8147f5"
 ],
 "ui:miru_dock_menu": [
-"d9e9909b28",
-"7aa8374e63"
+"69ad6b13b0",
+"6706689b35"
 ],
 "ui:miru_dock_shop": [
-"66713b63ac",
-"d820849f45"
+"2604ad5f6e",
+"c32f2feb7e"
 ],
 "ui:miru_dock_up": [
-"64625f9be4",
-"bd4b52e6d5"
+"3a0644ca48",
+"5d4f0b0f1f"
 ],
 "ui:miru_done_buy": [
-"4eb385d36c",
-"cca10ced63"
+"025f922f8e",
+"13f750f6e7"
 ],
 "ui:miru_done_swap": [
 "b101a341c1",
 "d72eb44a63"
 ],
 "ui:miru_done_up": [
-"864f6452e5",
-"f1828545c3"
+"cd7dc17e1c",
+"af11b2fe8a"
 ],
 "ui:miru_energy": [
-"fc4c530e41",
-"d379925329"
+"1c239fc3bc",
+"229e669019"
 ],
 "ui:miru_event_start": [
-"7f4629813d",
-"569acf8a84"
+"99e06f08e0",
+"c8ea83436b"
 ],
 "ui:miru_fever": [
-"d2dec92d51",
-"0b14efe450"
+"e824c85f0b",
+"fd4ee49116"
 ],
 "ui:miru_fever_end": [
-"29b10bd464",
-"13d2692fc5"
+"f844b13150",
+"1bf57743a3"
 ],
 "ui:miru_first_down": [
-"895d64ce6b",
-"c6254fd12c"
+"66ce150063",
+"4be548d30a"
 ],
 "ui:miru_first_down_restart": [
-"47d8570e6e",
-"711b4b99ae"
+"8b48b31a60",
+"820c434a66"
 ],
 "ui:miru_first_reset": [
-"2675f5ee1d",
-"fb16dfb001"
+"5c4b908f4d",
+"4617ce742e"
 ],
 "ui:miru_first_sync": [
-"e167af6d34",
-"6651f4e450"
+"b28441b131",
+"796867ef64"
 ],
 "ui:miru_full_in": [
-"e2cc64dbe0",
+"0b0636bfc3",
 "f80d4cdb3f"
 ],
 "ui:miru_goal_done": [
-"81ffadb266",
+"84c42423a9",
 "d48b45e48f"
 ],
 "ui:miru_grow_shop": [
-"deeb559c30",
-"36e941ee44"
+"4ace639445",
+"9f64f2b5f0"
 ],
 "ui:miru_grow_up": [
-"2083ce8136",
-"29a3ff478f"
+"bea4e44091",
+"392fac9955"
 ],
 "ui:miru_hello": [
-"4bd7f430df",
-"0671c41c93"
+"78126b7e14",
+"bfbc7300df"
 ],
 "ui:miru_idle": [
-"4b4f4d0802",
-"b3eec2533a"
+"cb04e7c822",
+"9c40366960"
 ],
 "ui:miru_inbox_empty": [
-"932574ed7b",
-"ac8e8354ac"
+"c29cad44f3",
+"1dcb437cee"
 ],
 "ui:miru_lane_hit": [
-"7c8a8b32fb",
+"0834e28de4",
 "9fd41eb1ca"
 ],
 "ui:miru_learn_alert": [
-"cc70802be2",
+"2bcad4b04b",
 "0025d2342e"
 ],
 "ui:miru_learn_bug": [
-"e6fe972dbf",
+"5c4a6a4331",
 "24809642b0"
 ],
 "ui:miru_learn_event": [
-"63ea0d05eb",
+"b351106656",
 "91700d1767"
 ],
 "ui:miru_learn_goal": [
-"35fc05c190",
+"1de5f3392c",
 "bd26d5982d"
 ],
 "ui:miru_learn_heat": [
-"08e019877e",
+"b434eb46c9",
 "4300b0c035"
 ],
 "ui:miru_learn_hunt": [
-"def15d39c2",
+"8bfbb33d44",
 "8c76353742"
 ],
 "ui:miru_learn_lane": [
-"1b4d9275fc",
+"ae727051a1",
 "fc311287eb"
 ],
 "ui:miru_learn_note": [
-"9438bf993f",
+"645e3b1b2f",
 "2adeabf35b"
 ],
 "ui:miru_learn_plan": [
-"1993f9ed71",
+"28f29e8e51",
 "8123908919"
 ],
 "ui:miru_learn_rush": [
-"2e2099abd3",
+"f3d3f7ef68",
 "af4d6c792e"
 ],
 "ui:miru_learn_spam": [
-"899ca51493",
+"4963078753",
 "1e4cbc3740"
 ],
 "ui:miru_learn_stack": [
-"a68e81d01d",
+"421cf699eb",
 "b790618d5f"
 ],
 "ui:miru_learn_wild": [
-"6f449c0d03",
+"5026ee1b76",
 "7fe7291bed"
 ],
 "ui:miru_level": [
-"c6b7e3c8ac",
-"85eb2b4d15"
+"4c4554a377",
+"d2d86661f3"
 ],
 "ui:miru_logo_name": [
 "a2d76e1fdb",
 "0f794dd324"
 ],
 "ui:miru_mem_dare": [
-"b6b7efd77d",
+"8c8d7b86c8",
 "c8e8a1e108"
 ],
 "ui:miru_mem_days": [
-"bb997d4e02",
+"bfda0f8a43",
 "76678e1f02"
 ],
 "ui:miru_mem_empty_tap": [
-"c8f7135f2f",
-"ff18f282a1"
+"1109ab86f7",
+"f6b9eda5b7"
 ],
 "ui:miru_mem_fever": [
-"66b7d96ea4",
+"5a8a0aa54f",
 "5561a7debb"
 ],
 "ui:miru_mem_grow": [
-"665c56bd3b",
+"8e0f9ca338",
 "46a69ba9f7"
 ],
 "ui:miru_mem_hot_streak": [
-"ebb98d9d3c",
-"51bb0ed64c"
+"e9e9e5ce64",
+"daac126b8c"
 ],
 "ui:miru_mem_idle_long": [
-"9a525f1183",
-"131cc90db2"
+"ae18b175ff",
+"94c64a2d96"
 ],
 "ui:miru_mem_long_away": [
-"48c36d1990",
-"0900602f31"
+"05aefcc8df",
+"715464c753"
 ],
 "ui:miru_mem_no_push_return": [
-"12a1a7bd8a",
-"9c1b7a7e2f"
+"6e1e53e8df",
+"0490d9c99d"
 ],
 "ui:miru_mem_post_reset": [
-"f594e2e15e",
-"9bfe35eea4"
+"6bd0f61957",
+"4c27e4af76"
 ],
 "ui:miru_mem_reset": [
-"ba0431a221",
+"2889467b76",
 "016a132902"
 ],
 "ui:miru_mem_spam_again": [
-"9f248d0898",
-"a236bffabd"
+"b890abc17e",
+"9bed1503b8"
 ],
 "ui:miru_milestone_25": [
-"d4ceab0135",
-"45d883084b"
+"b114e066bb",
+"20798a8240"
 ],
 "ui:miru_milestone_50": [
-"595f6ac856",
-"9f6eff09ea"
+"f56a0e81a3",
+"4ec1bb0ff2"
 ],
 "ui:miru_milestone_75": [
-"23e84f2252",
-"5db31cef38"
+"ecea58dc43",
+"491e1e33e9"
 ],
 "ui:miru_name": [
 "a2d76e1fdb",
 "2a9e6e6edd"
 ],
 "ui:miru_pat": [
-"7ca0d76d85",
-"c36bab5980"
+"475f4bf832",
+"248585797e"
 ],
 "ui:miru_poke_1": [
-"6c283a3cf0",
-"798fc68fe7"
+"5a70bfe9a9",
+"e1cbf8b862"
 ],
 "ui:miru_poke_2": [
-"242bf382d9",
-"ee372e8a71"
+"39b7062e4c",
+"4651cf9689"
 ],
 "ui:miru_poke_3": [
-"9bcf496305",
-"e4a59a9470"
+"0fffff68bf",
+"718f83ef91"
 ],
 "ui:miru_poke_4": [
-"77dcef65bc",
-"7444207be7"
+"0bf94ae184",
+"3baf4a929f"
 ],
 "ui:miru_pr_first": [
-"1e7d01e612",
+"3f1ad08ece",
 "887fc51fa4"
 ],
 "ui:miru_pr_near": [
-"8f1451fbca",
+"98b382faf4",
 "c6bb0b0e32"
 ],
 "ui:miru_pr_same": [
-"e24fe708a3",
+"4c3f5a9012",
 "40ca5fc8d9"
 ],
 "ui:miru_pr_through": [
-"7dc803954f",
+"bcac8533e0",
 "070db9d04b"
 ],
 "ui:miru_pr_today": [
-"a655ab7533",
+"e3d5714b0e",
 "905663c3f6"
 ],
 "ui:miru_pr_wave": [
-"eb13c37ccc",
+"8dea927716",
 "d853d27208"
 ],
 "ui:miru_pr_wild": [
-"68bae8952c",
+"8ef832a8a7",
 "90f1420333"
 ],
 "ui:miru_purchase_paid": [
-"4f4b907ae8",
-"16f376f7f1"
+"29361cfde5",
+"bfc9bf3f14"
 ],
 "ui:miru_purchase_thanks": [
-"69e6ed498d",
-"d45965f9e3"
+"c187648288",
+"85eab63624"
 ],
 "ui:miru_reminders_energy": [
-"5bd04101f1",
+"8484a72787",
 "2955c0c2bb"
 ],
 "ui:miru_reminders_energy_sub": [
-"d620d0bc22",
+"d49ad25378",
 "69905895d2"
 ],
 "ui:miru_reminders_gift": [
@@ -5229,7 +4845,7 @@
 "ec94b10a89"
 ],
 "ui:miru_reminders_gift_sub": [
-"5ad9dd05fc",
+"42816a1d38",
 "67acce3331"
 ],
 "ui:miru_reminders_label": [
@@ -5237,95 +4853,99 @@
 "1c9922eda4"
 ],
 "ui:miru_reminders_return": [
-"1f55f80fa0",
+"4c094272d2",
 "9bd77a4a90"
 ],
 "ui:miru_reminders_return_sub": [
-"101e2e4cfe",
+"8d2c62498e",
 "09bd5644d0"
 ],
 "ui:miru_reminders_unavailable": [
-"2107284390",
+"1a0abb7961",
 "8b62ff9678"
 ],
 "ui:miru_reset_done": [
-"da2e89a206",
+"99046161fc",
 "96faa6bc4e"
 ],
 "ui:miru_reset_intro": [
-"9923841d76",
-"28b2765ace"
+"b8f19b56f2",
+"beffb460a8"
 ],
 "ui:miru_reset_intro_2": [
-"07a2464692",
-"c30e2b7362"
+"96e0f40584",
+"b383fb4154"
 ],
 "ui:miru_return": [
-"f5f9aad7dd",
-"d889edd455"
+"642ea96cf7",
+"16573a927c"
 ],
 "ui:miru_reward": [
-"51856554bb",
-"27fa8808d8"
+"00d92d0248",
+"ba9b2aefe0"
 ],
 "ui:miru_row": [
-"8b5a713033",
+"40a49f674e",
 "5d8474e916"
 ],
 "ui:miru_rv_again": [
-"8c61a50601",
-"cc74804a5a"
+"f28cd13c31",
+"789be6e02d"
 ],
 "ui:miru_rv_best": [
-"f667d27b15",
-"881c0b0612"
+"d4083ddf42",
+"b081a2db06"
 ],
 "ui:miru_rv_close": [
-"b93351538c",
-"aaed05a1e1"
+"6c00122702",
+"7f6ce6b8af"
 ],
 "ui:miru_rv_first": [
-"0db38839f8",
-"19fcf295b0"
+"8922b3310d",
+"ddc317f49b"
+],
+"ui:miru_rv_invite": [
+"5e6a7155ac",
+"6609a86575"
 ],
 "ui:miru_rv_league": [
-"04d4c15735",
-"256fe49130"
+"db1675d635",
+"bdd6453b6a"
 ],
 "ui:miru_rv_passed": [
-"4c91721b54",
-"e772171007"
+"b5c2f2aa26",
+"ca2b33c56d"
 ],
 "ui:miru_rv_up": [
-"f2270976bf",
-"9dc3cefd2b"
+"1b66563e36",
+"24a8d3f6fc"
 ],
 "ui:miru_rv_week": [
-"5263e4be9e",
-"6f1f2346f1"
+"9d96639861",
+"eb04afeb2d"
 ],
 "ui:miru_rv_week_top": [
-"fcb40228c2",
-"4a9a91466d"
+"28d800fc64",
+"641d9b261b"
 ],
 "ui:miru_say_dnd_on": [
-"160d6914a3",
+"1e6adec63f",
 "d8d080a9be"
 ],
 "ui:miru_say_dnd_running": [
-"85f3ddff40",
+"e43c98878c",
 "f4cbe10faf"
 ],
 "ui:miru_say_dnd_used_up": [
-"1d4a1aa40e",
+"95cb44c759",
 "135c03e585"
 ],
 "ui:miru_say_gone": [
-"6ab8c47fe5",
+"1b7576330d",
 "f6898cdf7d"
 ],
 "ui:miru_say_mission": [
-"5b730d0cf5",
+"839a872b7b",
 "73fba726be"
 ],
 "ui:miru_say_missions_all": [
@@ -5337,215 +4957,215 @@
 "29d2c64354"
 ],
 "ui:miru_say_plain_row": [
-"0e0ff16fd3",
+"4db30a5b5f",
 "7e842dae76"
 ],
 "ui:miru_season_start": [
-"8129bf133f",
-"c778fcb785"
+"c2da3926f8",
+"dc1fb53fa7"
 ],
 "ui:miru_shop_done": [
-"0e3b338ed9",
-"0d968fae2e"
+"ff4e4b7fab",
+"3ae4862175"
 ],
 "ui:miru_spam_block": [
-"e216e81c69",
-"6466a058eb"
+"f0b4b53cda",
+"19d70a19b5"
 ],
 "ui:miru_spam_call": [
-"96cf96bc62",
-"d8077c0d99"
+"e986fc4540",
+"58fb45f8a6"
 ],
 "ui:miru_spam_pile": [
-"4df9e82450",
+"c1ba2d5abc",
 "bf4f629a8d"
 ],
 "ui:miru_spam_ring": [
-"c288879d8f",
-"161e44081d"
+"55154ff597",
+"b458a10613"
 ],
 "ui:miru_sync_done": [
-"d7e79d5f4b",
+"786fb0cda5",
 "be6f85b05f"
 ],
 "ui:miru_time_evening": [
-"7eb4ab0701",
-"4700fcb203"
+"1fb107f0df",
+"a3b4eb2061"
 ],
 "ui:miru_time_lunch": [
-"3528ba0d44",
-"5b0c476f03"
+"ba1d945755",
+"e7df87a5f3"
 ],
 "ui:miru_time_morning": [
-"c9d92bedb0",
-"3e3bdbfc58"
+"ec05e8b4d5",
+"86c61c3dc0"
 ],
 "ui:miru_time_night": [
-"95415df42f",
-"21177726f4"
+"00e0706bb9",
+"754a39f859"
 ],
 "ui:miru_time_weekend": [
-"1ff5c18070",
-"f695e8d3db"
+"93d7935de3",
+"311179eb1d"
 ],
 "ui:miru_tutorial_buy": [
-"3763c50823",
-"b0501802e2"
+"f59ed821e2",
+"76ef921839"
 ],
 "ui:miru_tutorial_chain": [
-"a2c8894d16",
+"0603560e6a",
 "40cc6689e3"
 ],
 "ui:miru_tutorial_done": [
-"c7bd61f861",
+"612f600d31",
 "204e24a7e6"
 ],
 "ui:miru_tutorial_goal": [
-"a298c9047c",
-"f38c9952eb"
+"11e2cb8104",
+"2383687071"
 ],
 "ui:miru_tutorial_offline": [
-"ef40382762",
-"1f06dda38e"
+"21cdaa78a8",
+"bf1f81d6fe"
 ],
 "ui:miru_tutorial_swipe": [
-"1659350fff",
-"567e1c8ecc"
+"fa50d2a52f",
+"a5eb47bc03"
 ],
 "ui:miru_tutorial_upgrade": [
-"e88e276b0a",
-"39d7d3382a"
+"20a37c79fb",
+"cb76f7fdff"
 ],
 "ui:miru_unlock_achievements": [
-"72f57c44a3",
-"be7b4ce3e1"
+"63b42a04d6",
+"687e2f0cfa"
 ],
 "ui:miru_unlock_ads": [
-"304e3ae38f",
-"bf900cab8d"
+"a0889d19c8",
+"0906d75669"
 ],
 "ui:miru_unlock_assists": [
-"21adb418bb",
-"726a28e9cd"
+"192269af12",
+"d98b8a023f"
 ],
 "ui:miru_unlock_attendance": [
-"8da02c1c9b",
-"4307859758"
+"c0cabe8531",
+"0b5db53aed"
 ],
 "ui:miru_unlock_backup_shop": [
-"959b5cb3ae",
-"dee477e1fc"
+"e0e3fe00d8",
+"32b52c9318"
 ],
 "ui:miru_unlock_battery": [
-"6d271aa594",
-"16280f8813"
+"1591ca67e1",
+"0f93b479d9"
 ],
 "ui:miru_unlock_book": [
-"735069983f",
-"a1686eac35"
+"d224037cac",
+"d420ffd45e"
 ],
 "ui:miru_unlock_cloud": [
-"97b6368369",
-"232ac59b0e"
+"41df3b8093",
+"55ab112866"
 ],
 "ui:miru_unlock_cloud_shop": [
-"478c1a034c",
-"71eb98dc18"
+"41e583ab7f",
+"d566e00c2a"
 ],
 "ui:miru_unlock_cosmetics": [
-"59978bfd12",
-"b748af72fb"
+"7dc421b0a7",
+"5e575137c3"
 ],
 "ui:miru_unlock_daily_challenge": [
-"8b22b6e684",
-"2566b57779"
+"be3e6fcfc9",
+"0edd3ab97d"
 ],
 "ui:miru_unlock_data_shop": [
-"77bda98894",
-"a5b7db3653"
+"4351124281",
+"424300882b"
 ],
 "ui:miru_unlock_deck": [
-"bccc89dee1",
-"4377065ee5"
+"688a763a4c",
+"77423aab6f"
 ],
 "ui:miru_unlock_dnd": [
-"6f49ea7056",
-"baf12f6f3c"
+"ed9e289dfb",
+"68e1f38708"
 ],
 "ui:miru_unlock_event_cards": [
-"73b0f5224e",
-"37c79fc56a"
+"b9f53321fe",
+"164724a9d2"
 ],
 "ui:miru_unlock_fever": [
-"f3bfa6dad8",
-"dc3e33359a"
+"61bd9504bb",
+"1454e50519"
 ],
 "ui:miru_unlock_game_apps": [
-"6c9a852c60",
-"d170d98768"
+"57a1ed075d",
+"26f36ec2cf"
 ],
 "ui:miru_unlock_growth": [
-"753753b993",
-"86477f5bfa"
+"13a60733b5",
+"291069ea6f"
 ],
 "ui:miru_unlock_inbox": [
-"bd51567ee1",
-"ff93237e10"
+"ca8a7ce530",
+"cc22c5b53f"
 ],
 "ui:miru_unlock_interrupt_block": [
-"b4e6f31f54",
-"652114b1d7"
+"fa3091c76b",
+"17124ad82d"
 ],
 "ui:miru_unlock_leaderboard": [
-"f654bfa376",
-"11e8993a6c"
+"870ac17e60",
+"21ebafd4ed"
 ],
 "ui:miru_unlock_missions": [
-"391e693623",
-"ae6fdf91d1"
+"c8625f465a",
+"398639aff4"
 ],
 "ui:miru_unlock_pass": [
-"0a402745bc",
-"2802904f1a"
+"ae9f610e8d",
+"0c56af4d2f"
 ],
 "ui:miru_unlock_power_bank": [
-"99d7555f07",
+"1468677a68",
 "0cb7bc173b"
 ],
 "ui:miru_unlock_premium": [
-"a1d58b206c",
-"fade297a4e"
+"95dd50ac60",
+"1cf5997903"
 ],
 "ui:miru_unlock_pro": [
-"9851211266",
-"2e64e9db53"
+"3aa949ac2d",
+"17ce6d3863"
 ],
 "ui:miru_unlock_reset": [
-"b23ee0d535",
-"11a7fcf283"
+"26e2298ffe",
+"16c023917b"
 ],
 "ui:miru_unlock_shop": [
-"2b37242a2c",
-"106327e4fa"
+"fb09595433",
+"46e2c11b66"
 ],
 "ui:miru_unlock_spam_filter": [
-"300f6583d6",
-"f10286ee5c"
+"b5518d4fe1",
+"983dda5f43"
 ],
 "ui:miru_unlock_synergy": [
-"d24bb40afc",
-"33c7a135ca"
+"578d1e6da7",
+"1e37eaeeeb"
 ],
 "ui:miru_unlock_upgrade": [
-"d4d1efeab0",
-"c4881fad5f"
+"52b55502ef",
+"c26785857a"
 ],
 "ui:miru_up_all": [
-"3ed785443d",
+"9e0c845dfe",
 "7c43baeb32"
 ],
 "ui:miru_wallet": [
-"3cbd862f30",
+"d7887608e1",
 "d523d46337"
 ],
 "ui:miss": [
@@ -5557,7 +5177,7 @@
 "2c0aeba16b"
 ],
 "ui:miss_a_day_and_you": [
-"8e6709d0a1",
+"a060be406b",
 "0209748ea4"
 ],
 "ui:mission_done": [
@@ -5569,19 +5189,19 @@
 "c34f6efce0"
 ],
 "ui:missions_all_done": [
-"c9c4fd3a69",
+"ee3eade14c",
 "51f70d7d5e"
 ],
 "ui:ml_pop_daily": [
-"445bfa7f42",
+"4497ed27a8",
 "9eb563d98e"
 ],
 "ui:ml_pop_media": [
-"caa3bb4aa5",
+"f8174a8936",
 "c20981cd25"
 ],
 "ui:ml_say_first": [
-"83d7a6106f",
+"8700897cd1",
 "0e84de9565"
 ],
 "ui:mobile_1_284_reports": [
@@ -5593,27 +5213,27 @@
 "621c851a3b"
 ],
 "ui:more_to_lv_value_2": [
-"8e611400a2",
+"ccb4ab2221",
 "efe72babbe"
 ],
 "ui:ms_big_plan": [
-"bc8690b24d",
+"003a7240a4",
 "65de0caa56"
 ],
 "ui:ms_big_plan_how": [
-"14ad62c7cc",
+"d7bbb72500",
 "6bd6802244"
 ],
 "ui:ms_big_plan_title": [
-"0aa8bd8f1b",
-"24fcf42fb2"
+"de1d573642",
+"00e425c2c1"
 ],
 "ui:ms_combo": [
-"2eb389d154",
+"4dcdd1ac11",
 "6e76ac7b4e"
 ],
 "ui:ms_combo_how": [
-"19031f10af",
+"d792b25a10",
 "5633decd96"
 ],
 "ui:ms_combo_title": [
@@ -5621,7 +5241,7 @@
 "f2b95d5ba1"
 ],
 "ui:ms_forecast": [
-"32b0cf1aef",
+"27341e15ec",
 "b7b8bb41b7"
 ],
 "ui:ms_forecast_how": [
@@ -5629,15 +5249,15 @@
 "a0fb56b934"
 ],
 "ui:ms_forecast_title": [
-"f946137479",
-"b1cb99a343"
+"ad4384c9db",
+"e040b436af"
 ],
 "ui:ms_full": [
 "458abaeccb",
 "23693c47a8"
 ],
 "ui:ms_got": [
-"63d0e373e2",
+"0c49fa0b9c",
 "6ce15e7115"
 ],
 "ui:ms_head": [
@@ -5645,23 +5265,23 @@
 "9e8b745528"
 ],
 "ui:ms_note": [
-"b47852b12b",
+"6d6f1c047e",
 "24243188fc"
 ],
 "ui:ms_note_how": [
-"6962f0f01a",
+"ecc4905abb",
 "95f8704e90"
 ],
 "ui:ms_note_title": [
-"97b77269f1",
-"f450bb950c"
+"791d1cee5e",
+"1de31733a3"
 ],
 "ui:ms_spam_turn": [
-"ebce938166",
+"9eefdbb9e7",
 "5eb7c04a48"
 ],
 "ui:ms_spam_turn_how": [
-"6c631b81e7",
+"b6d623916f",
 "37006d6936"
 ],
 "ui:ms_spam_turn_title": [
@@ -5669,11 +5289,11 @@
 "236cbb54e1"
 ],
 "ui:ms_sub": [
-"d71be4ff57",
+"d70c1d6dda",
 "8a6676809b"
 ],
 "ui:ms_title_got": [
-"d03a418265",
+"2f14b4dcec",
 "06842a36cf"
 ],
 "ui:ms_two_move": [
@@ -5685,7 +5305,7 @@
 "39095e474c"
 ],
 "ui:ms_two_move_title": [
-"2732598e0a",
+"902b54bd73",
 "cc09114479"
 ],
 "ui:music": [
@@ -5693,7 +5313,7 @@
 "287de17158"
 ],
 "ui:music_sub": [
-"63c152c565",
+"9f9552086e",
 "f21f01e82c"
 ],
 "ui:music_volume": [
@@ -5701,11 +5321,11 @@
 "df461a5a3f"
 ],
 "ui:mut_active": [
-"403f32fcd1",
+"b762eac334",
 "0e504a8804"
 ],
 "ui:mut_cand": [
-"ed1ec06e4f",
+"69b33abc65",
 "1dda9c8bb7"
 ],
 "ui:mut_cat_daily": [
@@ -5721,35 +5341,35 @@
 "6be43010df"
 ],
 "ui:mut_done": [
-"ed5a6d60fb",
+"efeb1fd474",
 "6d7dae67f2"
 ],
 "ui:mut_expired": [
-"ca0dcc66fd",
+"d83526fe29",
 "54ef27e61d"
 ],
 "ui:mut_partner_no": [
-"1caf555e7b",
+"8eee943884",
 "0de9c9cc8a"
 ],
 "ui:mut_partner_yes": [
-"cedd378d35",
+"a6a2e72828",
 "2be9a0e645"
 ],
 "ui:mut_paused": [
-"4a79f2a6a2",
+"aaffbd9ca5",
 "af8bf90f6d"
 ],
 "ui:mut_pick": [
-"2334937529",
+"4899425c09",
 "a6b32d046d"
 ],
 "ui:mut_rank_only": [
-"8ebde3046d",
+"a19e9bcdbe",
 "e4dccade27"
 ],
 "ui:mut_research_note": [
-"3d53e26d2c",
+"6add69dc2a",
 "b7168fd78a"
 ],
 "ui:mut_research_title": [
@@ -5757,11 +5377,11 @@
 "0560c602e4"
 ],
 "ui:mut_start": [
-"032d7a7447",
+"772b6a76f6",
 "1b4e664bae"
 ],
 "ui:mut_start_q": [
-"4a540367e3",
+"a1b483416e",
 "7bad61bee9"
 ],
 "ui:mut_syncs_left": [
@@ -5780,10 +5400,6 @@
 "0b61a9c58f",
 "9112def090"
 ],
-"ui:my_best_p": [
-"fc1f681e6e",
-"d7bc56e23e"
-],
 "ui:my_pass_band": [
 "e0a4ed09a7",
 "48e3f48c02"
@@ -5793,7 +5409,7 @@
 "480ed2f840"
 ],
 "ui:my_pass_hook": [
-"60335eb444",
+"1cb2a8ac13",
 "83920f6a14"
 ],
 "ui:my_pass_prestige": [
@@ -5805,7 +5421,7 @@
 "192bdb718c"
 ],
 "ui:n_value_is_based_on": [
-"6136604dab",
+"301347f8cd",
 "7e8b98c05b"
 ],
 "ui:new_app": [
@@ -5817,7 +5433,7 @@
 "0c9209a446"
 ],
 "ui:new_best_2": [
-"28663e56f4",
+"d3e87881cc",
 "0c9209a446"
 ],
 "ui:new_card_ready": [
@@ -5837,36 +5453,16 @@
 "5f014c9b84"
 ],
 "ui:next_action": [
-"cb7e701090",
+"6bd7bec22f",
 "c0eabe9b67"
-],
-"ui:next_action_label": [
-"58acb8f603",
-"5bf33fbe94"
-],
-"ui:next_action_stage": [
-"cb66ce14b0",
-"cb66ce14b0"
 ],
 "ui:next_charge_in": [
 "127bd72e31",
 "9e09456223"
 ],
-"ui:next_milestone": [
-"cc9fb987d0",
-"2c76a6bbe1"
-],
 "ui:next_milestone_lv": [
-"95e259e418",
+"209dbf7bda",
 "e4e5b5fb3b"
-],
-"ui:next_upgrade": [
-"4f0a77a727",
-"7ba151cd4c"
-],
-"ui:nice_now_upgrade_to_raise": [
-"e2772da391",
-"5e5de444f4"
 ],
 "ui:nick": [
 "250852395d",
@@ -5885,11 +5481,11 @@
 "9416c626d5"
 ],
 "ui:no_random_chance_items": [
-"1cfcec6bc2",
+"d0362b41a7",
 "2f1ee91b46"
 ],
 "ui:no_thanks": [
-"2b11d4a271",
+"45db104b89",
 "771bd90492"
 ],
 "ui:none": [
@@ -5897,7 +5493,7 @@
 "44cde2d98f"
 ],
 "ui:not_right_now": [
-"c1c9b00c8c",
+"d2d12f8c91",
 "b9b8ce59f8"
 ],
 "ui:notice_card_detail": [
@@ -5905,7 +5501,7 @@
 "fe6e19eef9"
 ],
 "ui:notification_board": [
-"6b427e2a80",
+"0f22071f99",
 "b6cba4cfd1"
 ],
 "ui:notification_tsunami": [
@@ -5925,36 +5521,28 @@
 "cbe8c7d852"
 ],
 "ui:offline_cap_note": [
-"3e8c29fed9",
+"8b3562785b",
 "571973aaeb"
 ],
 "ui:offline_nothing_yet": [
-"d83889de7e",
+"f37bd5d9cc",
 "810be7531a"
 ],
 "ui:ok": [
 "3cfc549766",
 "3fd967d09a"
 ],
-"ui:on_a_new_best": [
-"67ade852bb",
-"37dfc58d53"
-],
-"ui:on_completion": [
-"a21405b652",
-"dd8e70811e"
-],
 "ui:onb_alert_rain": [
-"a28a543d4e",
-"3f23cf50a4"
+"160a6eb95f",
+"596450a38c"
 ],
 "ui:onb_battery_empty": [
-"a441aeae88",
+"82b7a08abc",
 "a969d143df"
 ],
 "ui:onb_battery_recharge": [
-"5d26d01a1b",
-"b5cc6d795e"
+"ebc7a757b2",
+"5bb2eb4dde"
 ],
 "ui:onb_board": [
 "c048609594",
@@ -5965,59 +5553,59 @@
 "b9e05ce2b6"
 ],
 "ui:onb_dock_deck": [
-"f8aa871b2e",
-"9eaa1a3457"
+"427b32d49f",
+"f24642eeb2"
 ],
 "ui:onb_dock_menu": [
 "35de2587d7",
 "ac1d47811e"
 ],
 "ui:onb_dock_reward": [
-"575b18848e",
+"753845b5b4",
 "27d9db61f5"
 ],
 "ui:onb_dock_shop": [
-"229eeb7454",
-"7e11b75bb2"
+"5a33a73be8",
+"1dcab102d4"
 ],
 "ui:onb_dock_upgrade": [
-"51685362fd",
+"a7a129b846",
 "8e726867e0"
 ],
 "ui:onb_first_level": [
-"8542261d5e",
-"fe17088420"
+"14a4620a34",
+"6b8cb0eccf"
 ],
 "ui:onb_first_unlock": [
-"d7febbd0e8",
-"5ddf3955cf"
+"467e4c11e8",
+"86367b4c5e"
 ],
 "ui:onb_greet": [
 "68c5370971",
 "abcb333730"
 ],
 "ui:onb_handoff": [
-"c89596876a",
-"ea9e75881a"
+"dea1614877",
+"1ea7182861"
 ],
 "ui:onb_high_five": [
-"51e27d5653",
-"9dc31f27b7"
+"422ba73285",
+"fc7d4e9e36"
 ],
 "ui:onb_high_five_clap": [
 "5be8f8ee50",
 "7e31c82a68"
 ],
 "ui:onb_high_five_hit": [
-"5ee692f2cc",
-"cbccd51e17"
+"7ebcd7655e",
+"294a7b010a"
 ],
 "ui:onb_hud_battery": [
 "e94eb437b8",
 "bb723fde25"
 ],
 "ui:onb_hud_level": [
-"62e4a591c4",
+"3da955f336",
 "aeac1e1aeb"
 ],
 "ui:onb_hud_points": [
@@ -6025,79 +5613,79 @@
 "9e56de5cd3"
 ],
 "ui:onb_next": [
-"9f610a9fda",
-"02ba92b471"
+"0a076affa7",
+"bcc52fc922"
 ],
 "ui:onb_next_placeholder": [
 "cb7e701090",
 "3d08ec4be5"
 ],
 "ui:onb_notice_accept": [
-"2df08399fc",
+"ed3929111f",
 "d6c15c4351"
 ],
 "ui:onb_notice_battery": [
-"c43c1421b0",
+"d2ae5696cb",
 "3102610e81"
 ],
 "ui:onb_notice_no": [
-"206876324d",
-"b631586b1f"
+"6d5cb4897c",
+"4896aea1b6"
 ],
 "ui:onb_notice_offer": [
-"38c34516f1",
-"248e3c651f"
+"3d1adc50fc",
+"37497b6e71"
 ],
 "ui:onb_notice_pv_body": [
-"b4d203ba63",
-"ef6e540205"
+"2aff68c94f",
+"55f0fd4739"
 ],
 "ui:onb_notice_pv_now": [
 "ea6ef15019",
 "0aa8e985c9"
 ],
 "ui:onb_notice_pv_title": [
-"a825e3df92",
+"5841b894a7",
 "3f48d362f2"
 ],
 "ui:onb_notice_skip": [
-"b829c3b7f7",
+"a2b5b09462",
 "918fed30e6"
 ],
 "ui:onb_notice_unavailable": [
-"d6086c2c24",
-"2e48ff1098"
+"48ac49c8d5",
+"e6333b9552"
 ],
 "ui:onb_notice_yes": [
-"a8e3eeb53b",
-"05604535c3"
+"50521c618e",
+"905d88cc54"
 ],
 "ui:onb_points": [
-"1445d8aebc",
+"9ea813bfa7",
 "b96dc875c2"
 ],
 "ui:onb_pop": [
-"1614c8fcb4",
+"4eda2746e7",
 "1a8bf33d14"
 ],
 "ui:onb_pop_reaction": [
-"7924baff0c",
+"5ee25e2fc4",
 "48101615ac"
 ],
 "ui:onb_praise": [
-"7ddc0a1e4c",
-"9fe67284aa"
+"548e11fafe",
+"176ab4e0b5"
 ],
 "ui:onb_return": [
-"659ec7b9b2",
-"7c72b3b66a"
+"007771ba4d",
+"7d2b2bbff1"
 ],
 "ui:onb_swipe": [
-"7629fce3dc",
+"fb97728de1",
 "91cd18155d"
 ],
 "ui:onb_world": [
-"a9bd14043e",
+"08aeb24e49",
 "06b1f4276f"
 ],
 "ui:one_more": [
@@ -6105,16 +5693,8 @@
 "a4d4a14815"
 ],
 "ui:opens_at_reset": [
-"81dcfeb43e",
+"0a2ad5dfe7",
 "b4f27c6163"
-],
-"ui:or_sign_in": [
-"94c083b691",
-"2f80ba004a"
-],
-"ui:out_of_deck": [
-"f24aa0464d",
-"766e274f2e"
 ],
 "ui:out_of_deck_2": [
 "5d24ba846f",
@@ -6129,7 +5709,7 @@
 "1c4f0eaa42"
 ],
 "ui:overflow_discarded": [
-"ec53b1d7e2",
+"a7454a4aaa",
 "5eb0875f28"
 ],
 "ui:overheat_guard": [
@@ -6141,15 +5721,11 @@
 "7025640101"
 ],
 "ui:overload_full_detail": [
-"e834b578c4",
+"89ee1ae6fb",
 "fbc8be60c6"
 ],
-"ui:overload_full_now": [
-"b642f43aa6",
-"a581582db0"
-],
 "ui:overload_wave": [
-"ba36783dd0",
+"4fc378bdc7",
 "542a5d5828"
 ],
 "ui:overload_wave_up_to_9": [
@@ -6173,7 +5749,7 @@
 "2eb6faba53"
 ],
 "ui:pass_claim_no_ad": [
-"3d637f903d",
+"51f131df94",
 "8d038fd943"
 ],
 "ui:pass_daily_head": [
@@ -6185,7 +5761,7 @@
 "3bc14ed255"
 ],
 "ui:pass_income_offline": [
-"ef85ad68a2",
+"56680b48e2",
 "ce51516e4a"
 ],
 "ui:pass_perk": [
@@ -6217,7 +5793,7 @@
 "3591745bd8"
 ],
 "ui:permanent_upgrades_that_survive_resets": [
-"28e32b6adc",
+"36416dcd8d",
 "b2d71606da"
 ],
 "ui:pick": [
@@ -6237,7 +5813,7 @@
 "7d44aa9f55"
 ],
 "ui:please_answer_the_ad_consent": [
-"697e5ba3c8",
+"1934603a0a",
 "ae459749af"
 ],
 "ui:pop": [
@@ -6269,12 +5845,8 @@
 "7250c412d8"
 ],
 "ui:pr_got_files": [
-"229f9c01c5",
+"221122b0cb",
 "f40d371359"
-],
-"ui:pr_got_gb": [
-"8d55c42cdb",
-"ddc135c985"
 ],
 "ui:pr_keep_gb": [
 "54a237eee1",
@@ -6297,15 +5869,11 @@
 "c19684ec6f"
 ],
 "ui:pr_reset_n": [
-"72515deb60",
+"1fa31be327",
 "d7e1198083"
 ],
-"ui:pr_run_level": [
-"4d39602eb9",
-"8be6aa39ef"
-],
 "ui:pr_sync_n": [
-"cc5c93d2a9",
+"7ec939dce7",
 "11c14dd078"
 ],
 "ui:pr_title_reset": [
@@ -6317,11 +5885,11 @@
 "3e24da853f"
 ],
 "ui:pr_total_files": [
-"4e7fb7118f",
+"eb5107cd65",
 "5dd673ce71"
 ],
 "ui:pr_total_gb": [
-"ace9a5f593",
+"eb5107cd65",
 "9ef6f43d99"
 ],
 "ui:pr_unit_files": [
@@ -6349,31 +5917,15 @@
 "064b5d1a5a"
 ],
 "ui:premium_voucher_1_worth_data": [
-"5357e7819e",
+"7bf15c3151",
 "428810b47b"
-],
-"ui:prep_acquire": [
-"3963b9b4b6",
-"efa3c57644"
-],
-"ui:prep_funded": [
-"e85f92c07b",
-"d1cd581c06"
-],
-"ui:prep_level": [
-"458ae09d0d",
-"21fab8a43e"
-],
-"ui:prep_rank": [
-"03c5f59400",
-"36c73c50d0"
 ],
 "ui:prep_slots": [
 "74074f711f",
 "6c3675be24"
 ],
 "ui:press_back_again_to_exit": [
-"5eca9b54f7",
+"6c4bf0ba8e",
 "0645435ef8"
 ],
 "ui:price": [
@@ -6388,12 +5940,8 @@
 "f8957c2ead",
 "99d5f138ac"
 ],
-"ui:pro_opens_at": [
-"1ec4a4a323",
-"78a569ae88"
-],
 "ui:pro_owned": [
-"5c1c63a0a5",
+"4d26bcdb39",
 "9fcb988372"
 ],
 "ui:pro_ready": [
@@ -6401,7 +5949,7 @@
 "c58474f77d"
 ],
 "ui:promo_sub": [
-"55592d9c92",
+"a2d791e872",
 "7c346750b8"
 ],
 "ui:promo_tag": [
@@ -6409,7 +5957,7 @@
 "0df6c02166"
 ],
 "ui:promo_title": [
-"19f8af93a0",
+"62bd07949c",
 "bc73849a2e"
 ],
 "ui:provider_google": [
@@ -6421,39 +5969,31 @@
 "e4629e2621"
 ],
 "ui:pt_cta": [
-"ed043bd7d7",
-"e6dba666f3"
+"3eb6cb64a8",
+"07e61d2556"
 ],
 "ui:pt_deck": [
-"4b34c46d15",
-"004e53a4ee"
+"91a2fc9088",
+"b58188ffe5"
 ],
 "ui:pt_fever": [
-"f2c5a81a79",
-"fe575ff384"
+"6d3387e231",
+"6363bca094"
 ],
 "ui:pt_inbox": [
-"6dcb4cc70d",
-"3df28a68a2"
-],
-"ui:pull_down_shop_upgrades_deck": [
-"d3820f07ee",
-"091a10fd01"
-],
-"ui:pull_down_to_open_the": [
-"5e5770c587",
-"aa55358bf3"
+"cff24c60a6",
+"a23a3f6c10"
 ],
 "ui:purchase_failed": [
 "00b7d95f82",
 "47b6de2920"
 ],
 "ui:purchase_pending": [
-"7bf4e8277d",
+"e780a98a15",
 "a4232417f2"
 ],
 "ui:purchase_restored": [
-"ce34045d7a",
+"a4a4624eb8",
 "414abd9017"
 ],
 "ui:purchase_store_opening": [
@@ -6461,19 +6001,15 @@
 "43dcc76a94"
 ],
 "ui:purchase_store_retry": [
-"009a46e30d",
+"09a34fb5e0",
 "797c41084d"
 ],
 "ui:purchases_are_test_only_for": [
-"be39c78876",
+"a189e15d24",
 "5c24fc8268"
 ],
-"ui:put_2_or_more_apps": [
-"1115ee2a9e",
-"0d44a987fa"
-],
 "ui:pv_adfree": [
-"549311f81f",
+"a37fb87c58",
 "e38af7d334"
 ],
 "ui:pv_daily": [
@@ -6485,11 +6021,11 @@
 "7345142519"
 ],
 "ui:pv_note": [
-"ebcf9097fc",
+"8b0f1f18c0",
 "ba7e21c03b"
 ],
 "ui:pv_now": [
-"88332b9360",
+"8a2dbe495d",
 "55b5a3bee7"
 ],
 "ui:pv_oc": [
@@ -6501,11 +6037,11 @@
 "5d0b604b51"
 ],
 "ui:pv_speed": [
-"e08b96e8d6",
+"1355465213",
 "4769756359"
 ],
 "ui:pv_title": [
-"51207cfc53",
+"d2bd451d63",
 "78fc6b253f"
 ],
 "ui:pv_total": [
@@ -6517,15 +6053,15 @@
 "0c6ad90de7"
 ],
 "ui:pv_worth": [
-"e6789ffce8",
+"5c2b1985ef",
 "c3706f4dae"
 ],
 "ui:px_assign": [
-"8fb60fdc8e",
+"433ddd0c8e",
 "e09eb3d09f"
 ],
 "ui:px_assign_q": [
-"356c2e0c12",
+"571fa9b6ca",
 "9e718994bf"
 ],
 "ui:px_balance": [
@@ -6533,15 +6069,15 @@
 "91ee88c47b"
 ],
 "ui:px_keep": [
-"a4299d16d1",
+"ae99e8d988",
 "27cc22828d"
 ],
 "ui:px_mut_idle": [
-"432593a8c3",
+"e6e152af4b",
 "b6491b5f30"
 ],
 "ui:px_mut_kept": [
-"2a43709890",
+"7b6370b28d",
 "5f2fec37f1"
 ],
 "ui:px_mut_on": [
@@ -6553,19 +6089,19 @@
 "6ca0ab8832"
 ],
 "ui:px_no_target": [
-"a35b33bce0",
+"1df13caf45",
 "8d74ba78a0"
 ],
 "ui:px_release_hint": [
-"37c114576d",
+"6c6dc3088c",
 "f8505acf5e"
 ],
 "ui:px_release_n": [
-"140895b629",
+"400d2eceb3",
 "20503d8ec3"
 ],
 "ui:px_release_title": [
-"4e743c2b83",
+"960b3b5c9e",
 "d148af08ba"
 ],
 "ui:px_star_voucher": [
@@ -6577,15 +6113,15 @@
 "3de8e8aca9"
 ],
 "ui:pz_hook_month": [
-"a48cd07e16",
+"5c2c3536ef",
 "23add139c3"
 ],
 "ui:pz_hook_turbo": [
-"a2c4271ebe",
+"2db8c8510a",
 "41199a7a76"
 ],
 "ui:pz_hook_ultra": [
-"fba32e1ae5",
+"8c267524ce",
 "a745d8d2ce"
 ],
 "ui:pz_per_day": [
@@ -6597,7 +6133,7 @@
 "d54ba03e97"
 ],
 "ui:pz_perk_now": [
-"60824120e4",
+"fe1b548bb3",
 "0296c11bc2"
 ],
 "ui:pz_tag_turbo": [
@@ -6605,7 +6141,7 @@
 "6336e3cf57"
 ],
 "ui:pz_tag_ultra": [
-"2228318228",
+"ddb8ef4a37",
 "30303f3009"
 ],
 "ui:quest_chain3": [
@@ -6637,20 +6173,12 @@
 "e8d4ecdea6"
 ],
 "ui:rank_from": [
-"8908f60248",
+"313329ee41",
 "5e4a5bccd6"
 ],
 "ui:rank_grow": [
 "da23963e22",
 "64cfaeafa2"
-],
-"ui:rank_guest": [
-"a846ae671c",
-"885205c538"
-],
-"ui:rank_last_week": [
-"8092187c62",
-"01943da34e"
 ],
 "ui:rank_me": [
 "fe00d0e64a",
@@ -6661,7 +6189,7 @@
 "c19684ec6f"
 ],
 "ui:rank_offline": [
-"85c1221069",
+"cab1a8297e",
 "c6a9e288cc"
 ],
 "ui:rank_posted": [
@@ -6671,10 +6199,6 @@
 "ui:rank_power": [
 "ef62953ab6",
 "51c2fd502e"
-],
-"ui:rank_power_hint": [
-"c6bede242c",
-"159e13a5ac"
 ],
 "ui:rank_receipt": [
 "6d971bb27c",
@@ -6688,22 +6212,6 @@
 "dc26986a1f",
 "18f6658ef0"
 ],
-"ui:rank_tier_first": [
-"01b7c64435",
-"fa2e49d5b6"
-],
-"ui:rank_tier_joined": [
-"02a10fc0a8",
-"3bf46507fc"
-],
-"ui:rank_tier_top10": [
-"fa41587c12",
-"7a1768ee41"
-],
-"ui:rank_tier_top100": [
-"8595846135",
-"c4ff0312ab"
-],
 "ui:rank_week": [
 "6fb38ca36c",
 "4d958aa847"
@@ -6711,10 +6219,6 @@
 "ui:really_reset_tap_again": [
 "ad2d75d10d",
 "1d39aec0bc"
-],
-"ui:really_sync_tap_again": [
-"7d3eeb56c0",
-"21f1ddc880"
 ],
 "ui:reboot_frozen_apps_100_times": [
 "ec0fd84b6b",
@@ -6725,15 +6229,15 @@
 "1201930f34"
 ],
 "ui:rec_run_note": [
-"117dac6f25",
+"835937d916",
 "90261c3441"
 ],
 "ui:rec_this_run": [
-"31944c08a2",
+"3e3caba8bd",
 "f7f29ba29d"
 ],
 "ui:rec_vs_prev": [
-"211423a523",
+"51dd22d104",
 "33a0c6f2c3"
 ],
 "ui:recommended_for_you": [
@@ -6757,11 +6261,11 @@
 "e1c0db9b8a"
 ],
 "ui:reset_speedup_note": [
-"99be80e47c",
+"7d3db072f1",
 "bd580b2208"
 ],
 "ui:reset_stalled": [
-"9c0deebd9e",
+"a2e9704a20",
 "42f6bd1112"
 ],
 "ui:reset_sync": [
@@ -6777,7 +6281,7 @@
 "7477422bc5"
 ],
 "ui:resets_left": [
-"01fca82530",
+"e34100dbcb",
 "b5d2554e2d"
 ],
 "ui:restart": [
@@ -6785,7 +6289,7 @@
 "f1e8dcbf0c"
 ],
 "ui:restarted_income_30": [
-"a084674804",
+"7592e8e6e4",
 "4f8062717b"
 ],
 "ui:ret_battery": [
@@ -6793,7 +6297,7 @@
 "36de516708"
 ],
 "ui:ret_counted": [
-"a97b6c2a47",
+"16b5b51a52",
 "dbde573065"
 ],
 "ui:ret_expired": [
@@ -6804,10 +6308,6 @@
 "7a4de1df93",
 "99a130aa7e"
 ],
-"ui:revealed_on_unlock": [
-"7a48f46f7c",
-"49ed7d114f"
-],
 "ui:reward": [
 "59285121b5",
 "f3b63289a5"
@@ -6817,7 +6317,7 @@
 "85187976c9"
 ],
 "ui:reward_got": [
-"dd2dac0599",
+"e46a1cb694",
 "f3b63289a5"
 ],
 "ui:reward_head_ach": [
@@ -6849,11 +6349,11 @@
 "a8975aa274"
 ],
 "ui:rg_buy": [
-"918634b68b",
+"6cae8794ba",
 "7e57c60390"
 ],
 "ui:rg_claim": [
-"72aa9005a0",
+"fc25ac98ad",
 "e1e1329a09"
 ],
 "ui:rg_go_inbox": [
@@ -6861,47 +6361,51 @@
 "812ef3fc91"
 ],
 "ui:rg_go_shop": [
-"6603e2b5c5",
+"844e69dfc9",
 "2a9ab1006b"
 ],
 "ui:rg_move_burst": [
-"b5d8733195",
+"dc52816e98",
 "21130857a1"
 ],
 "ui:rg_move_purchase_in_one": [
-"377392657c",
+"ddf2b5bb9c",
 "9a7be14b1a"
 ],
 "ui:rg_move_setup": [
-"0fcb088624",
+"03d632ad5f",
 "0795232a81"
 ],
 "ui:rg_save": [
-"ce97a5c363",
+"9ae712a16b",
 "419548780e"
 ],
 "ui:rg_unlock": [
-"8ed8384231",
+"6969d7ef6b",
 "d5d37829c5"
 ],
 "ui:rival_back": [
 "94e03b0227",
 "4fe029a56e"
 ],
+"ui:rival_go": [
+"2d95887d30",
+"15be608446"
+],
 "ui:road_gap": [
 "7008cc8224",
 "9ca25eace3"
 ],
 "ui:road_say": [
-"7d85e1a12f",
+"acf53ad3e4",
 "5b998c649a"
 ],
 "ui:road_say_1": [
-"1416e1327c",
+"c682c04e04",
 "dd7d81fb2b"
 ],
 "ui:road_see": [
-"fa3c564ca9",
+"6a6a47b478",
 "01a292e44f"
 ],
 "ui:road_title": [
@@ -6933,19 +6437,19 @@
 "155be28960"
 ],
 "ui:ru_both": [
-"81859f9aa1",
+"ee4a7922ed",
 "dedde889b1"
 ],
 "ui:ru_fever": [
-"514ed896c2",
+"cd08c9476c",
 "f4e6f5cf51"
 ],
 "ui:ru_pop2": [
-"f791fa85e5",
+"370adc85c7",
 "183335bef6"
 ],
 "ui:ru_second": [
-"3b5333c8d2",
+"9c79dd3e56",
 "03774ba054"
 ],
 "ui:ru_spam": [
@@ -6953,11 +6457,11 @@
 "74fc510f17"
 ],
 "ui:ru_third": [
-"d8540050c3",
+"89b3883179",
 "c44fcfd4c1"
 ],
 "ui:ru_value": [
-"9cdc9f8299",
+"8a7369179d",
 "9a3fc4d663"
 ],
 "ui:run_apps": [
@@ -6969,12 +6473,12 @@
 "e4d18bf37d"
 ],
 "ui:run_foot": [
-"f7d37f4b1f",
+"191be2802b",
 "107a080ed9"
 ],
 "ui:run_gain": [
-"b442b83075",
-"a38b13251b"
+"89f157225a",
+"7451b49fa0"
 ],
 "ui:run_level": [
 "8d4034d2f0",
@@ -6989,7 +6493,7 @@
 "a38b13251b"
 ],
 "ui:rv_ahead": [
-"ce8349cacd",
+"5c5d69dd97",
 "f5bfa7a16b"
 ],
 "ui:rv_behind": [
@@ -7005,16 +6509,8 @@
 "9d79caf94e"
 ],
 "ui:s_to_reward": [
-"87119441e3",
+"b34e8b162e",
 "4cc5441260"
-],
-"ui:same_apps_snap_together_4": [
-"db634814d5",
-"2daf23a5d2"
-],
-"ui:same_apps_stick_together": [
-"3f6ea71726",
-"975eb041ad"
 ],
 "ui:save_at": [
 "ae30793deb",
@@ -7025,7 +6521,7 @@
 "5e0b8762a9"
 ],
 "ui:save_conflict_title": [
-"e0053ed8d0",
+"ed1f74a92a",
 "66d0e9559d"
 ],
 "ui:save_higher": [
@@ -7033,15 +6529,15 @@
 "261bd731d6"
 ],
 "ui:save_lose_cloud": [
-"ea94cdec6d",
+"27bb6ecd8c",
 "79ccb483bf"
 ],
 "ui:save_lose_phone": [
-"295f2435bd",
+"d2376ed3fe",
 "3b09346f05"
 ],
 "ui:save_now_playing": [
-"0980cf9d8c",
+"ceb41ba347",
 "61f1be8bb0"
 ],
 "ui:save_this_phone": [
@@ -7053,19 +6549,19 @@
 "0f605bf84d"
 ],
 "ui:set_active": [
-"2fe8e6af3b",
+"f9c5373e59",
 "b69d58f034"
 ],
 "ui:set_cas_hit": [
-"1ba8a7b440",
+"0681e020db",
 "cb035cbfe7"
 ],
 "ui:set_cas_hit0": [
-"81295b2145",
+"65a69a3e97",
 "497ca27933"
 ],
 "ui:set_cas_next": [
-"77733cfea5",
+"339cda700f",
 "ca0116d70d"
 ],
 "ui:set_compare": [
@@ -7089,19 +6585,19 @@
 "f4fad4a71a"
 ],
 "ui:set_equip_sustain": [
-"31e6e92312",
+"1730ccba56",
 "0fb303f895"
 ],
 "ui:set_fw_ready": [
-"300f2b7d7f",
+"c601d114b8",
 "a24701741b"
 ],
 "ui:set_fw_refund": [
-"68c40b9dcb",
+"c8cd239413",
 "dbbb120f3c"
 ],
 "ui:set_fw_wait": [
-"a161dc9d33",
+"980462f485",
 "fe231026aa"
 ],
 "ui:set_go_app": [
@@ -7121,7 +6617,7 @@
 "576c9d073a"
 ],
 "ui:set_lost": [
-"a912e06e09",
+"89570e73c8",
 "13c30f0012"
 ],
 "ui:set_missing": [
@@ -7141,7 +6637,7 @@
 "f62eb58b62"
 ],
 "ui:set_next_tier": [
-"606b2e1372",
+"49460d6297",
 "120b341266"
 ],
 "ui:set_of": [
@@ -7153,7 +6649,7 @@
 "b12499d1fc"
 ],
 "ui:set_plans_sub": [
-"c8253b3406",
+"0c39be397e",
 "e52f6c674e"
 ],
 "ui:set_power": [
@@ -7165,7 +6661,7 @@
 "e18d2ba354"
 ],
 "ui:set_ready": [
-"d4e312d28b",
+"5c26f76d49",
 "e39f5a0bb3"
 ],
 "ui:set_relay_steps": [
@@ -7173,7 +6669,7 @@
 "a4f37c6e1d"
 ],
 "ui:set_removed": [
-"fdfc99ff2c",
+"06289fee96",
 "45ba2a6a7a"
 ],
 "ui:set_tier": [
@@ -7185,7 +6681,7 @@
 "c123c38c60"
 ],
 "ui:set_unit_burst": [
-"a980645ec6",
+"2e34783473",
 "5faeb9b4ea"
 ],
 "ui:set_unit_gauge": [
@@ -7196,10 +6692,6 @@
 "bf2487912a",
 "1dfb67011c"
 ],
-"ui:shade_help": [
-"5f88ed038c",
-"dc2bbfab63"
-],
 "ui:shop_done_go": [
 "9210ecfd40",
 "28fbca9442"
@@ -7209,11 +6701,11 @@
 "f43d6b83d4"
 ],
 "ui:shop_done_reset": [
-"88e6f44aa3",
+"f22f9386fd",
 "0267d9803e"
 ],
 "ui:shop_hero": [
-"1691fca44f",
+"a687b19453",
 "998947c4e5"
 ],
 "ui:short": [
@@ -7221,7 +6713,7 @@
 "f6492a825d"
 ],
 "ui:sign_in_failed": [
-"7a44bfff68",
+"d17683129a",
 "34c1120c46"
 ],
 "ui:sign_in_google": [
@@ -7233,7 +6725,7 @@
 "b6b4f16320"
 ],
 "ui:sign_in_to_back_up": [
-"597b875bed",
+"f31332a370",
 "5e82ae14aa"
 ],
 "ui:sign_out": [
@@ -7256,21 +6748,9 @@
 "997e5d5f97",
 "46805a8472"
 ],
-"ui:skip_guide": [
-"74b40857f2",
-"26819b5e47"
-],
 "ui:slots": [
 "c835011403",
 "eba6b6290a"
-],
-"ui:slots_2": [
-"ae6cd73434",
-"a5c934b74d"
-],
-"ui:slots_min_only_apps_in": [
-"6a50a46f3d",
-"cfbf2f0f98"
 ],
 "ui:sound_effects": [
 "2fea69eadc",
@@ -7285,12 +6765,12 @@
 "b9fdd3f053"
 ],
 "ui:sp_after": [
-"a36945637d",
+"14fdbba45c",
 "64acf6be52"
 ],
 "ui:sp_back": [
-"861474dfb0",
-"0266c960cb"
+"7d6e866898",
+"243f4aa34a"
 ],
 "ui:sp_bought": [
 "8880552d4e",
@@ -7301,27 +6781,27 @@
 "ef133eb749"
 ],
 "ui:sp_ceiling": [
-"fc4b45d910",
+"98a0dca62a",
 "9b074aeb38"
 ],
 "ui:sp_err_done": [
-"cce4efff8c",
+"928c4912c0",
 "cad862be11"
 ],
 "ui:sp_err_none": [
-"2efb604833",
+"a808cf0623",
 "60db9fa6aa"
 ],
 "ui:sp_err_unknown": [
-"47f7bd0d61",
+"b63cb1fa78",
 "b8101748ca"
 ],
 "ui:sp_files": [
-"8b2ba66591",
+"ad8fa82ef3",
 "fea0a4ae4c"
 ],
 "ui:sp_files_have": [
-"8bb4376d86",
+"16d584ca32",
 "ef783f451a"
 ],
 "ui:sp_files_none": [
@@ -7341,11 +6821,11 @@
 "9e4779a1b9"
 ],
 "ui:sp_loading": [
-"c34e7a2c6e",
+"7a8688a87a",
 "64a535a556"
 ],
 "ui:sp_lose": [
-"7b83f613f0",
+"f97db3bbd4",
 "fd9d29a30e"
 ],
 "ui:sp_more": [
@@ -7353,11 +6833,11 @@
 "b7f16e1146"
 ],
 "ui:sp_more_n": [
-"ccaa05186f",
+"ac3ff3e9b6",
 "e77e891d3e"
 ],
 "ui:sp_new": [
-"9d03ac8149",
+"40d621803f",
 "744f394805"
 ],
 "ui:sp_now": [
@@ -7365,11 +6845,11 @@
 "063c496829"
 ],
 "ui:sp_offer_gb": [
-"eaae73c9fe",
+"3d9729a7e7",
 "433edc909e"
 ],
 "ui:sp_offer_go": [
-"86d97921f9",
+"c63d01e2da",
 "a1e8e39476"
 ],
 "ui:sp_offer_later": [
@@ -7377,7 +6857,7 @@
 "60655c18f0"
 ],
 "ui:sp_offer_s": [
-"5f0211c492",
+"e44cd02ef1",
 "d39128ad45"
 ],
 "ui:sp_offer_t": [
@@ -7389,15 +6869,15 @@
 "4ef80ff784"
 ],
 "ui:sp_pick": [
-"430af46c87",
+"d1c7da1ea9",
 "83b3c91b23"
 ],
 "ui:sp_requote": [
-"c8487df831",
+"15637adefe",
 "dde43ee825"
 ],
 "ui:sp_reset": [
-"bb7d82ad72",
+"e3494ee0c0",
 "cb5661dd77"
 ],
 "ui:sp_reset_go": [
@@ -7405,11 +6885,11 @@
 "37f84842d0"
 ],
 "ui:sp_reset_new": [
-"178ff883b5",
+"18a199a033",
 "79e0ca76ca"
 ],
 "ui:sp_reset_nosync": [
-"8543883a19",
+"ac00d28810",
 "7c7899c049"
 ],
 "ui:sp_reset_paid": [
@@ -7417,7 +6897,7 @@
 "34db13cb90"
 ],
 "ui:sp_reset_sync": [
-"25fed1614b",
+"7d7e85efce",
 "1fc67ba607"
 ],
 "ui:sp_total": [
@@ -7425,7 +6905,7 @@
 "e0802ef7fd"
 ],
 "ui:spam_breaks_chain": [
-"d3501308f9",
+"7c97b09c7d",
 "4b4a4fb6a2"
 ],
 "ui:spam_call": [
@@ -7440,69 +6920,25 @@
 "3ce63a3036",
 "cb2b293436"
 ],
-"ui:speed_active_days": [
-"7fd97d3309",
-"7fd97d3309"
-],
-"ui:speed_active_title": [
-"119de60468",
-"de11c1e9f2"
-],
 "ui:speed_applied": [
-"65c1d32e13",
+"979f78329b",
 "db9b6a1497"
 ],
 "ui:speed_apply_hint": [
-"a8a644bf85",
+"dae13b81bf",
 "5c95e4c8f6"
-],
-"ui:speed_daily_paid": [
-"bb42c6ddee",
-"27a4c53777"
-],
-"ui:speed_daily_previous": [
-"dfbb216c26",
-"487d262e90"
-],
-"ui:speed_daily_wait": [
-"904fcce81a",
-"c08ed592c6"
-],
-"ui:speed_files_bonus": [
-"9328b1a4c7",
-"1c39181d2f"
 ],
 "ui:speed_files_locked": [
 "b96d17b19d",
 "34c0d9cff3"
 ],
-"ui:speed_now_rate": [
-"e97a089406",
-"48ab6dceda"
-],
-"ui:speed_prestige": [
-"2bfddd9f68",
-"b400776454"
-],
 "ui:speed_r_adfree": [
-"a0311f9de4",
+"67173e93d8",
 "f48b1355a5"
 ],
 "ui:speed_r_daily": [
 "439b1d6207",
 "a9d420f07e"
-],
-"ui:speed_r_files": [
-"2d04ef3aac",
-"1c19c0be33"
-],
-"ui:speed_r_prestige": [
-"42a4166162",
-"1cadcd76d5"
-],
-"ui:speed_r_rate": [
-"6c4d11aa39",
-"0d7fcdbf84"
 ],
 "ui:speed_time_left": [
 "66abb6f765",
@@ -7528,16 +6964,12 @@
 "0f27d6361d",
 "bcb9cc509d"
 ],
-"ui:stack_detail": [
-"fb1aad299b",
-"eb6c78d7ab"
-],
 "ui:star_opens_at": [
-"81c6ec04b2",
+"485451ff84",
 "08628cdb0f"
 ],
 "ui:star_up_head": [
-"78a9cf8388",
+"a8cc9652da",
 "f6ab8e3f38"
 ],
 "ui:star_up_stamp": [
@@ -7556,10 +6988,6 @@
 "2d8dfc228b",
 "9eaa0ddf7a"
 ],
-"ui:starter_pack_2": [
-"120dc5db58",
-"def2beb99b"
-],
 "ui:starter_pack_claimed": [
 "d049c1f2ca",
 "346f313bb5"
@@ -7567,10 +6995,6 @@
 "ui:steps": [
 "2b632a8e29",
 "a66563b8a3"
-],
-"ui:steps_left": [
-"6963c90ace",
-"134919b80e"
 ],
 "ui:stop": [
 "39284f0a8d",
@@ -7589,7 +7013,7 @@
 "7118d5258a"
 ],
 "ui:streak_n": [
-"a77457d11c",
+"c13abd181d",
 "63f7c6dbdc"
 ],
 "ui:suspected_spam": [
@@ -7597,31 +7021,11 @@
 "82fd278f3b"
 ],
 "ui:suspected_spam_call_swipe_to": [
-"a3c2be799b",
+"1f9dc31c7d",
 "ed2e07b576"
 ],
-"ui:swipe_away_the_one_in": [
-"77e3fa5b34",
-"53a8adddeb"
-],
-"ui:swipe_energy_count": [
-"338b027023",
-"91051a81e5"
-],
-"ui:swipe_sideways_to_clear": [
-"9b67b6b874",
-"4dd0e41700"
-],
-"ui:swipe_this_one_to_merge": [
-"825ab4bdfe",
-"45ad84662d"
-],
-"ui:swipe_to_clear": [
-"fac86fc3fc",
-"f02714bd30"
-],
 "ui:swipes": [
-"2b72752895",
+"b166690361",
 "72611d558d"
 ],
 "ui:sx_appSlots": [
@@ -7633,7 +7037,7 @@
 "c7e6621461"
 ],
 "ui:sx_backupFileMultiplierPermille": [
-"edee04b36c",
+"cd8ff88bc0",
 "993ca92af8"
 ],
 "ui:sx_backupPricePercent": [
@@ -7645,15 +7049,15 @@
 "71f01632b4"
 ],
 "ui:sx_backupValueMaxRank": [
-"b01748820c",
+"c7fac3c3fc",
 "870b1a205b"
 ],
 "ui:sx_backupValuePriceFiles": [
-"750fb72773",
+"d3564bd23b",
 "0511960386"
 ],
 "ui:sx_baseOfflineCapMs": [
-"a48902ffab",
+"8eed6a2ee2",
 "13e72a272b"
 ],
 "ui:sx_batteryChargeMs": [
@@ -7661,15 +7065,15 @@
 "5a12b4ede2"
 ],
 "ui:sx_callIntervalSwipes": [
-"85fb237c38",
+"c18523a60d",
 "c9348f5f9c"
 ],
 "ui:sx_chainBonusTenthsPerLink": [
-"63e6d431bc",
+"e59cd3d1d2",
 "37d4b8e626"
 ],
 "ui:sx_crashIntervalSwipes": [
-"5f36a1066b",
+"23b9859c3f",
 "c18e0c713e"
 ],
 "ui:sx_eventSlots": [
@@ -7685,7 +7089,7 @@
 "9d79caf94e"
 ],
 "ui:sx_notificationValuePermille": [
-"31425c407d",
+"209746d46b",
 "2ecf2924f5"
 ],
 "ui:sx_sec": [
@@ -7697,7 +7101,7 @@
 "aa5e3fdcb4"
 ],
 "ui:sync_locked": [
-"ec78405628",
+"fd694f776f",
 "f9686d7e3c"
 ],
 "ui:sync_unlocks_at_lv_now": [
@@ -7708,24 +7112,16 @@
 "c9c8343fa1",
 "677e6902e4"
 ],
-"ui:synergy_preview": [
-"0fbda9282c",
-"16413d6743"
-],
 "ui:system_alert_swipe_to_handle": [
-"5b659ef7ec",
+"83ef8bf6e3",
 "f9186d1e78"
 ],
 "ui:tap_like_crazy_each_tap": [
-"1a928ff5b9",
+"79f2065026",
 "7407c698c3"
 ],
-"ui:tap_the_app_store": [
-"56747da611",
-"5df293df3c"
-],
 "ui:tap_to_block": [
-"0397a69232",
+"dc31977ceb",
 "86c6c0e9bb"
 ],
 "ui:taps": [
@@ -7740,21 +7136,9 @@
 "78d4d15d3f",
 "6c20d13dbb"
 ],
-"ui:that_notification_is_gone": [
-"394ab3a776",
-"2f173d3554"
-],
 "ui:theme": [
 "d575e0e14f",
 "5dcfb46155"
-],
-"ui:theme_dark": [
-"c7c099c07d",
-"016608abde"
-],
-"ui:theme_light": [
-"4c70b794c5",
-"8bec54efa0"
 ],
 "ui:this_app": [
 "fe6960fd6e",
@@ -7777,7 +7161,7 @@
 "dbeced1941"
 ],
 "ui:tier_value": [
-"f87d9516bc",
+"2971cd1434",
 "ba99b0ba1d"
 ],
 "ui:tile_dnd": [
@@ -7785,16 +7169,12 @@
 "1d520233e8"
 ],
 "ui:time_up": [
-"c148b7c24c",
+"8f973091d0",
 "c630c925af"
 ],
 "ui:times": [
 "8dc5625c33",
 "a62f864982"
-],
-"ui:times_2": [
-"b8e9356c63",
-"89a677a479"
 ],
 "ui:times_suffix": [
 "6a3445d66c",
@@ -7803,10 +7183,6 @@
 "ui:title": [
 "2f14b4dcec",
 "71b408342c"
-],
-"ui:title_2": [
-"d21cc18626",
-"c0e1e00efe"
 ],
 "ui:title_badge_1": [
 "a10c4ec0fa",
@@ -7897,7 +7273,7 @@
 "b18c87eea8"
 ],
 "ui:ultra_return_bonus": [
-"b1c68bea62",
+"db4b7022b5",
 "dd077a7048"
 ],
 "ui:unequip": [
@@ -7917,672 +7293,672 @@
 "b0b163583c"
 ],
 "ui:unlock_desc_app_agoda": [
-"db9193fb30",
-"6263762fe3"
+"d32e655ab8",
+"5f2b1cd5e2"
 ],
 "ui:unlock_desc_app_ai": [
-"fcd14f8688",
-"9e9c5fb841"
+"e455526bd0",
+"095aeadbff"
 ],
 "ui:unlock_desc_app_airbnb": [
-"db9193fb30",
-"6263762fe3"
+"47be55708c",
+"b7c5a65149"
 ],
 "ui:unlock_desc_app_alarm": [
-"8701517ca0",
-"68cd3d1e2d"
+"70093e05e2",
+"a2a733ecf0"
 ],
 "ui:unlock_desc_app_beat": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"a04400601f",
+"de71e7eb9c"
 ],
 "ui:unlock_desc_app_bigo": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"6f7d88d3a7",
+"321efb8087"
 ],
 "ui:unlock_desc_app_calc": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"c39677180a",
+"d475f3e6c7"
 ],
 "ui:unlock_desc_app_camera": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"0918b7f173",
+"a327d4598c"
 ],
 "ui:unlock_desc_app_career": [
-"fcd14f8688",
-"9e9c5fb841"
+"350addaafe",
+"60e6bd362a"
 ],
 "ui:unlock_desc_app_chat": [
-"5270d099e1",
-"a2740d88b2"
+"3e156a2d63",
+"6f93d4292d"
 ],
 "ui:unlock_desc_app_claude": [
-"5270d099e1",
+"54acac2810",
 "a2740d88b2"
 ],
 "ui:unlock_desc_app_contacts": [
-"5270d099e1",
-"a2740d88b2"
+"a47cf78ecd",
+"f6a42208da"
 ],
 "ui:unlock_desc_app_copilot": [
-"fcd14f8688",
+"4f6b615dea",
 "9e9c5fb841"
 ],
 "ui:unlock_desc_app_ctaxi": [
-"db9193fb30",
-"6263762fe3"
+"2e5ee86921",
+"185561de72"
 ],
 "ui:unlock_desc_app_dance": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"482d2d4404",
+"c62fa01f3e"
 ],
 "ui:unlock_desc_app_deepseek": [
-"e94d57b8b4",
+"23c2103776",
 "e8bb3e1fab"
 ],
 "ui:unlock_desc_app_duo": [
-"fcd14f8688",
-"9e9c5fb841"
+"189e60c865",
+"4e9c5066da"
 ],
 "ui:unlock_desc_app_edit": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"c7ccbf9fae",
+"ca766c8395"
 ],
 "ui:unlock_desc_app_feed": [
-"5270d099e1",
-"a2740d88b2"
+"3cbc1d66b1",
+"1b4151eee6"
 ],
 "ui:unlock_desc_app_flash": [
-"0c1970dd19",
-"591772ccfb"
+"e28106092e",
+"996e2e38f4"
 ],
 "ui:unlock_desc_app_food": [
-"db9193fb30",
-"6263762fe3"
+"d435e25713",
+"aaa21596cf"
 ],
 "ui:unlock_desc_app_gallery": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"b3e57ecf63",
+"7d2c5cbc7d"
 ],
 "ui:unlock_desc_app_game_arena": [
-"57e541bdf6",
-"ada3b12e08"
+"ba2087cb89",
+"239ff1caf5"
 ],
 "ui:unlock_desc_app_game_blocks": [
-"3a80f66246",
-"809be3a9cd"
+"a2f8c7acda",
+"9e3eaa65f7"
 ],
 "ui:unlock_desc_app_game_dash": [
-"f61757900b",
-"75581fce2e"
+"77927d0df6",
+"ebee44c242"
 ],
 "ui:unlock_desc_app_game_jelly": [
-"2e5f0bbb04",
-"c96184b675"
+"75baa1795a",
+"9598f2865a"
 ],
 "ui:unlock_desc_app_game_kingdom": [
-"f2ea098ae4",
-"dda3c3fe80"
+"eb0259c402",
+"6ef0749e44"
 ],
 "ui:unlock_desc_app_game_match": [
-"285690adfa",
-"8865b4ec7c"
+"4c3e8b80a1",
+"e9bc40ea77"
 ],
 "ui:unlock_desc_app_game_monster": [
-"b9a0de966e",
-"a0c79893fd"
+"885009b391",
+"900dbb725c"
 ],
 "ui:unlock_desc_app_game_royale": [
-"e7d4028e55",
-"b2b70129a9"
+"f4f2c09399",
+"e19b5eca9f"
 ],
 "ui:unlock_desc_app_gemini": [
-"fcd14f8688",
+"4f6b615dea",
 "9e9c5fb841"
 ],
 "ui:unlock_desc_app_glints": [
-"fcd14f8688",
-"9e9c5fb841"
+"055b2905c2",
+"7c10d05c9d"
 ],
 "ui:unlock_desc_app_grab": [
-"db9193fb30",
-"6263762fe3"
+"f612d59d3c",
+"4b628a116a"
 ],
 "ui:unlock_desc_app_green": [
-"5270d099e1",
-"a2740d88b2"
+"6f7d88d3a7",
+"321efb8087"
 ],
 "ui:unlock_desc_app_jobs": [
-"fcd14f8688",
-"9e9c5fb841"
+"147ef8ae81",
+"dffe3be303"
 ],
 "ui:unlock_desc_app_joox": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"835b88688c",
+"5d0d324dee"
 ],
 "ui:unlock_desc_app_lazada": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"5998f612ac",
+"4290ae2887"
 ],
 "ui:unlock_desc_app_line": [
-"5270d099e1",
-"a2740d88b2"
+"e1812187b2",
+"9ecf83071e"
 ],
 "ui:unlock_desc_app_mail": [
-"fcd14f8688",
-"9e9c5fb841"
+"ca6df53665",
+"1f2c0dad83"
 ],
 "ui:unlock_desc_app_mall": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"bed8621938",
+"0578c897e7"
 ],
 "ui:unlock_desc_app_maps": [
-"db9193fb30",
-"6263762fe3"
+"f149b78967",
+"b7be89a4a0"
 ],
 "ui:unlock_desc_app_match": [
-"5270d099e1",
-"a2740d88b2"
+"69d1a3fea0",
+"b60a6be395"
 ],
 "ui:unlock_desc_app_meet": [
-"fcd14f8688",
-"9e9c5fb841"
+"71104b9d4d",
+"f1b76a002b"
 ],
 "ui:unlock_desc_app_mega": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"5848cc016c",
+"a7b66527ff"
 ],
 "ui:unlock_desc_app_memo": [
-"be8e950fb7",
-"aeb4183192"
+"9899cfdfd5",
+"2d100b900f"
 ],
 "ui:unlock_desc_app_michat": [
-"5270d099e1",
-"a2740d88b2"
+"3171c4d778",
+"1b0d0f6312"
 ],
 "ui:unlock_desc_app_midjourney": [
-"13eacf05ae",
+"29db961626",
 "d1d4cf1d6e"
 ],
 "ui:unlock_desc_app_momo": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"0da246d87a",
+"b57ef36c41"
 ],
 "ui:unlock_desc_app_music": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"eb29a17d60",
+"2114dcf00c"
 ],
 "ui:unlock_desc_app_ott": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"cb2e4628ee",
+"fe3eacad1c"
 ],
 "ui:unlock_desc_app_papago": [
-"fcd14f8688",
-"9e9c5fb841"
+"445f52a7fa",
+"ca2409aa80"
 ],
 "ui:unlock_desc_app_pay": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"6eb842c655",
+"d5cf25192f"
 ],
 "ui:unlock_desc_app_paypal": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"d24de8d782",
+"d120f0aabd"
 ],
 "ui:unlock_desc_app_perplexity": [
-"db9193fb30",
+"2e6f9915ff",
 "6263762fe3"
 ],
 "ui:unlock_desc_app_phone": [
-"88289ee3a9",
-"81a3f337e7"
+"1373308d26",
+"b8767f8a51"
 ],
 "ui:unlock_desc_app_photo": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"61abc51d4d",
+"91f8181bb8"
 ],
 "ui:unlock_desc_app_pin": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"915fae2854",
+"7fc0d5ed49"
 ],
 "ui:unlock_desc_app_portal": [
-"fcd14f8688",
-"9e9c5fb841"
+"f5139aa4db",
+"f454ccefc2"
 ],
 "ui:unlock_desc_app_recorder": [
-"db9193fb30",
-"6263762fe3"
+"ef180e3786",
+"7d2c5cbc7d"
 ],
 "ui:unlock_desc_app_reddit": [
-"5270d099e1",
-"a2740d88b2"
+"25b1355f8f",
+"d653f4915d"
 ],
 "ui:unlock_desc_app_ride": [
-"db9193fb30",
-"6263762fe3"
+"4854dd0a24",
+"cd1a17c5ae"
 ],
 "ui:unlock_desc_app_robin": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"2565a51cc3",
+"91fb87eaab"
 ],
 "ui:unlock_desc_app_search": [
-"fcd14f8688",
-"9e9c5fb841"
+"e455526bd0",
+"095aeadbff"
 ],
 "ui:unlock_desc_app_secret": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"abd564dc41",
+"ec28ee35ee"
 ],
 "ui:unlock_desc_app_settings": [
-"db9193fb30",
-"6263762fe3"
+"e455526bd0",
+"095aeadbff"
 ],
 "ui:unlock_desc_app_shopee": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"7650db3309",
+"6d7abaf2af"
 ],
 "ui:unlock_desc_app_sms": [
-"5270d099e1",
-"a2740d88b2"
+"dfe3e9892e",
+"d70e0ed1ec"
 ],
 "ui:unlock_desc_app_store": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"ede1faf17a",
+"f60915c694"
 ],
 "ui:unlock_desc_app_superapp": [
-"e94d57b8b4",
-"e8bb3e1fab"
+"be4f8d0322",
+"0fa5304fa8"
 ],
 "ui:unlock_desc_app_travel": [
-"db9193fb30",
-"6263762fe3"
+"4d67b7f994",
+"0ed0f74853"
 ],
 "ui:unlock_desc_app_tube": [
-"13eacf05ae",
-"d1d4cf1d6e"
+"f872ebb16a",
+"f944e95d35"
 ],
 "ui:unlock_desc_app_weather": [
-"d31f22f63d",
-"8ba448132e"
+"3da58fd501",
+"2990b99149"
 ],
 "ui:unlock_desc_app_why": [
-"5270d099e1",
-"a2740d88b2"
+"fadae6bb48",
+"9147f37f56"
 ],
 "ui:unlock_desc_app_zalo": [
-"5270d099e1",
-"a2740d88b2"
+"d721545d17",
+"4900bc95e1"
 ],
 "ui:unlock_desc_assist_board": [
-"932b5da9e7",
-"55ad1f78b7"
+"02b7a160da",
+"5b54d9b9fb"
 ],
 "ui:unlock_desc_assist_overload": [
-"336c9ccf28",
+"d1dc8e4eae",
 "d5d3ee3a0c"
 ],
 "ui:unlock_desc_assist_sandwich": [
-"fcdb0cb17a",
+"db683c963d",
 "006870a727"
 ],
 "ui:unlock_desc_assist_wild": [
-"e750d4aeda",
+"7bbef93773",
 "29bb45a9ac"
 ],
 "ui:unlock_desc_card_allhands": [
-"e3be4c44e8",
+"4b04d88576",
 "4282f24ab2"
 ],
 "ui:unlock_desc_card_birthday": [
-"3bca39d23b",
+"a07e5d757d",
 "e4012c6f35"
 ],
 "ui:unlock_desc_card_dnd": [
-"e4f04a1b1f",
+"25418bbfff",
 "6849ffc1de"
 ],
 "ui:unlock_desc_card_drill": [
-"deb214f342",
+"9b1cf179c8",
 "d28a4699df"
 ],
 "ui:unlock_desc_card_firmware": [
-"7fcecca2c7",
+"d0fbfa8a03",
 "e31470227f"
 ],
 "ui:unlock_desc_card_grouptext": [
-"3f5f2596a8",
+"e0c78b04ec",
 "555fccb7d6"
 ],
 "ui:unlock_desc_card_lotto": [
-"063c06e7c5",
+"0d4bb7be52",
 "3d5fb2d756"
 ],
 "ui:unlock_desc_card_otp": [
-"4ac56d3049",
+"11a7c00d4b",
 "e4ee25b567"
 ],
 "ui:unlock_desc_card_sale": [
-"03236f3e16",
+"db9de0616c",
 "f50cc49823"
 ],
 "ui:unlock_desc_card_update": [
-"770fb3f9e0",
+"178bd66fd9",
 "1a2d78ddee"
 ],
 "ui:unlock_desc_feature_deck_slot": [
-"eb16c9d8f9",
+"40e459eaf1",
 "7e2ebfccec"
 ],
 "ui:unlock_desc_feature_event_slot": [
-"dbc3c7513a",
+"1c7b0b964b",
 "9d724994d0"
 ],
 "ui:unlock_desc_feature_growth": [
-"41c3e34940",
+"4a48c74a90",
 "64d8ec01ff"
 ],
 "ui:unlock_desc_feature_reset": [
-"58fcf26e22",
-"bc68f75971"
+"d12c4ed331",
+"d00fe80c80"
 ],
 "ui:unlock_desc_feature_sync": [
-"a748c82471",
+"61924f08ed",
 "129b0e369f"
 ],
 "ui:unlock_desc_pro_agoda": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_ai": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_airbnb": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_alarm": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_beat": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_bigo": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_calc": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_camera": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_career": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_chat": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_claude": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_contacts": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_copilot": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_ctaxi": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_dance": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_deepseek": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_duo": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_edit": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_feed": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_flash": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_food": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_gallery": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_game_arena": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_game_blocks": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_game_dash": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_game_jelly": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_game_kingdom": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_game_match": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_game_monster": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_game_royale": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_gemini": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_glints": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_grab": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_green": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_jobs": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_joox": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_lazada": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_line": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_mail": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_mall": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_maps": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_match": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_meet": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_mega": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_memo": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_michat": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_midjourney": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_momo": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_music": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_ott": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_papago": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_pay": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_paypal": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_perplexity": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_phone": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_photo": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_pin": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_portal": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_recorder": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_reddit": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_ride": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_robin": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_search": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_secret": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_settings": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_shopee": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_sms": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_store": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_superapp": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_travel": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_tube": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_weather": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_why": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_desc_pro_zalo": [
-"9e97523c6a",
-"a98465aa58"
+"77e942e1d1",
+"6099886d65"
 ],
 "ui:unlock_name_app_agoda": [
 "84d175fbbb",
@@ -8881,8 +8257,8 @@
 "bf44a229b8"
 ],
 "ui:unlock_name_assist_board": [
-"a0c2778a90",
-"c108a6aa04"
+"ace72922cb",
+"44e5f62cb9"
 ],
 "ui:unlock_name_assist_overload": [
 "4997880ad3",
@@ -8893,7 +8269,7 @@
 "fd9a499d87"
 ],
 "ui:unlock_name_assist_wild": [
-"86648ce3f0",
+"33c4484b18",
 "a5cdf2001a"
 ],
 "ui:unlock_name_card_allhands": [
@@ -9261,7 +8637,7 @@
 "837255b717"
 ],
 "ui:up_capped_all": [
-"70139b5132",
+"90e4964f0c",
 "2b3e797ddd"
 ],
 "ui:update_installed": [
@@ -9289,23 +8665,19 @@
 "678fd39ab0"
 ],
 "ui:upgrade_all_shortfall": [
-"47bad5df9d",
+"711788d928",
 "1e03c2358b"
 ],
 "ui:upgrade_applied": [
 "4ad45a6005",
 "4ad45a6005"
 ],
-"ui:upgrade_level": [
-"5701f59971",
-"5c67bcc0b4"
-],
 "ui:upgrade_summary": [
 "e0b2267304",
 "b761758b48"
 ],
 "ui:upgrade_your_pass_and_pay": [
-"6137ecbe6e",
+"2ab5fe44b3",
 "c81d487a6a"
 ],
 "ui:upgraded": [
@@ -9313,7 +8685,7 @@
 "9bbb69a42c"
 ],
 "ui:upgrades_applied": [
-"7f283f986f",
+"20801490a3",
 "51e87d7666"
 ],
 "ui:use": [
@@ -9325,7 +8697,7 @@
 "27414c1ad7"
 ],
 "ui:use_cloud_save": [
-"c7ab0935c9",
+"0a36f3de2c",
 "953fc2e2ef"
 ],
 "ui:used": [
@@ -9336,16 +8708,12 @@
 "4b61b79864",
 "efede6000a"
 ],
-"ui:value_2": [
-"a3ab08e808",
-"2ef58510c3"
-],
 "ui:value_to": [
-"98db6d0183",
+"12e71993bd",
 "114e6eea9d"
 ],
 "ui:verification_code_last_hit_10": [
-"447c8674df",
+"f17982ff29",
 "1e87ba5e78"
 ],
 "ui:version": [
@@ -9377,16 +8745,12 @@
 "756f61ea2a"
 ],
 "ui:vouchers_and_boosts_valued_at": [
-"3edf212ed1",
+"0da64c3a67",
 "01069ad318"
 ],
 "ui:warning_warning": [
 "37d99d81d2",
 "04d396cc64"
-],
-"ui:watch_ad": [
-"35b63e05f1",
-"011d5151cb"
 ],
 "ui:watch_ad_get_70": [
 "ca632c9861",
@@ -9412,25 +8776,13 @@
 "99f1acb275",
 "961c56a772"
 ],
-"ui:weekly_reward_got": [
-"1693a41738",
-"c8edd6f7c1"
-],
 "ui:weekly_reward_other_account": [
-"c1ca9f5073",
+"a7fc08d77b",
 "6cb889008c"
 ],
 "ui:welcome_back": [
 "6f3681b9a6",
 "83ec004323"
-],
-"ui:what_resets": [
-"0485c8687b",
-"2fbf3e545e"
-],
-"ui:what_stays": [
-"8d00db19b8",
-"92acf266b9"
 ],
 "ui:what_we_collect_and_how": [
 "e7e4affc38",
@@ -9441,7 +8793,7 @@
 "b06d0846dd"
 ],
 "ui:why_goal": [
-"bbbc30f2ad",
+"2a92a7a711",
 "b91c91c87e"
 ],
 "ui:why_missions": [
@@ -9485,7 +8837,7 @@
 "58fc6bfc45"
 ],
 "ui:why_no_files": [
-"b3cbb6b4d2",
+"563bee4f73",
 "b3f532c80d"
 ],
 "ui:why_no_gb": [
@@ -9497,7 +8849,7 @@
 "bd423dd37d"
 ],
 "ui:wild_notification": [
-"86648ce3f0",
+"33c4484b18",
 "c6f4937faa"
 ],
 "ui:wk_later": [
@@ -9505,7 +8857,7 @@
 "60655c18f0"
 ],
 "ui:wk_next": [
-"c06ea4cdb6",
+"9877875144",
 "a41f053064"
 ],
 "ui:wk_take": [
@@ -9521,15 +8873,15 @@
 "1dac4783d3"
 ],
 "ui:wl_say": [
-"cdc90ad174",
+"df86238821",
 "8edecf7520"
 ],
 "ui:wl_shop": [
-"3ea18f5513",
+"9fc81d4f16",
 "34a2e95f4f"
 ],
 "ui:wl_up": [
-"6882ca5518",
+"7f4a6ad1c7",
 "31e3777f8a"
 ],
 "ui:you_get_gb": [
@@ -9549,7 +8901,7 @@
 "a093de3a0c"
 ],
 "ui:your_next_run_is_faster": [
-"81661347b8",
+"e2c1584b0f",
 "f3626e35ff"
 ]
 }

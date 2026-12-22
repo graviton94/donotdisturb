@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="push_energy_full_title">"배터리가 꽉 찼어요!"</string>
-    <string name="push_energy_full_body">"비서 미루가 딱 챙겨 왔어요, 같이 밀어 볼까요?"</string>
-    <string name="push_gift_ready_title">"받을 선물이 도착했어요"</string>
-    <string name="push_gift_ready_body">"모음함에 열어 볼 선물이 기다리고 있어요."</string>
-    <string name="push_return_reminder_title">"새 도전 판이 열렸어요"</string>
-    <string name="push_return_reminder_body">"오늘 도전에서 한 판 밀어 볼까요?"</string>
+    <string name="push_energy_full_title" formatted="false">"배터리 100%!"</string>
+    <string name="push_energy_full_body">"미루가 충전기를 뽑았어요. 밀러 올래요?"</string>
+    <string name="push_gift_ready_title">"선물, 아직 안 뜯었어요"</string>
+    <string name="push_gift_ready_body">"선물함에 그대로 있어요."</string>
+    <string name="push_return_reminder_title">"오늘의 도전이 열렸어요"</string>
+    <string name="push_return_reminder_body">"미루가 몸 풀고 있어요. 같이 밀러 올래요?"</string>
 </resources>

@@ -49,13 +49,13 @@ async function confirmReward(page) {
     await confirmReward(page);
 
     await open('up');
-    assert.match(await page.locator('#sheet-b').innerText(), /알림당/);
+    assert.match(await page.locator('#sheet-b').innerText(), /알림마다/);
     await page.screenshot({ path: path('up') });
     await open('reset');
     await page.screenshot({ path: path('reset') });
 
     await open('chal');
-    assert.match(await page.locator('#sheet-b').innerText(), /밀기 [0-9]+회/);
+    assert.match(await page.locator('#sheet-b').innerText(), /밀기 [0-9]+[회번]/);
     await page.waitForSelector('#rank-list .rk .ttl');
     await page.screenshot({ path: path('chal') });
     await page.locator('#rank-list').scrollIntoViewIfNeeded();

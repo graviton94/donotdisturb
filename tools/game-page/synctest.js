@@ -87,7 +87,7 @@ require('fs').mkdirSync(out, { recursive: true });
     const sentLater = await p.evaluate(() => window.__sent), after = (await get('snapshot')).cloudSync, panel = await get('panel');
     const comp = (panel.cloudShop || []).find(x => x.id === 'Compression')?.lv;
     log.push(`${kind}: toast "${toastText}" | sent ${sent}→${sentLater} | plan open ${plan} | sync ${before.count}→${after.count} gb ${before.gb}→${after.gb} | Compression lv ${comp}`);
-    const want = { done: lang === 'ko' ? '이미 끝났어요' : 'already went through', unknown: lang === 'ko' ? '확인하지 못했어요' : "couldn't confirm" };
+    const want = { done: lang === 'ko' ? '동기화가 끝났어요' : 'already went through', unknown: lang === 'ko' ? '확인하지 못했어요' : "couldn't confirm" };
     if (sentLater !== 1) errors.push(`confirm sent ${sentLater} times`);
     if (plan) errors.push('the plan stayed locked');
     if (after.count !== before.count + 1 || after.gb !== (bundle ? '3274' : '3275')) errors.push(`server state ${JSON.stringify(after)}`);

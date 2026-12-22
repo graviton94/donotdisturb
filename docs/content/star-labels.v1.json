@@ -1,11 +1,11 @@
 {
   "byId": {
     "backup.Value": {
-      "ko": "알림 가치 ×1.25",
+      "ko": "알림 수입 ×1.25",
       "en": "Notification value ×1.25"
     },
     "backup.FastBoot": {
-      "ko": "빠른 부팅 · 레벨 기준 P −10%",
+      "ko": "빠른 부팅 · 레벨업에 드는 P −10%",
       "en": "Fast boot · level cost P −10%"
     },
     "backup.StartFunds": {
@@ -13,7 +13,7 @@
       "en": "Starting funds"
     },
     "backup.Offline": {
-      "ko": "오프라인 정산 +2%p · +1시간",
+      "ko": "오프라인 수입 +2%p · +1시간",
       "en": "Offline earnings +2%p · +1h"
     },
     "backup.Sandwich": {
@@ -25,7 +25,7 @@
       "en": "Chain amp +0.1"
     },
     "backup.Fever": {
-      "ko": "피버 지속·수입",
+      "ko": "피버 시간·수입",
       "en": "Fever duration · earnings"
     },
     "backup.Synergy": {
@@ -33,7 +33,7 @@
       "en": "Synergy +10%"
     },
     "backup.Milestone": {
-      "ko": "마일스톤 +0.1",
+      "ko": "×2 보너스 +0.1",
       "en": "Milestones +0.1"
     },
     "backup.RememberedApps": {
@@ -49,23 +49,23 @@
       "en": "Fever ignition"
     },
     "backup.ExtraSlot": {
-      "ko": "앱 슬롯 +1",
+      "ko": "덱 칸 +1",
       "en": "App slot +1"
     },
     "assist.Board": {
-      "ko": "예고 적중 수입 +5%",
+      "ko": "예고 맞히면 수입 +5%",
       "en": "Forecast hit +5%"
     },
     "backup.Board": {
-      "ko": "예고 적중 수입 +5%",
+      "ko": "예고 맞히면 수입 +5%",
       "en": "Forecast hit +5%"
     },
     "backup.Wild": {
-      "ko": "와일드 알림 +1%p",
+      "ko": "만능 알림 +1%p",
       "en": "Wild notifications +1%p"
     },
     "backup.EventSlot": {
-      "ko": "이벤트 슬롯 +1",
+      "ko": "이벤트 카드 칸 +1",
       "en": "Event slot +1"
     },
     "backup.SpamFilter": {
@@ -125,15 +125,15 @@
   },
   "copy": {
     "Turbo": {
-      "ko": "플레이 수입 최대 +80% · 오프라인 정산 시간 ×3.5",
+      "ko": "플레이 수입 최대 +80% · 오프라인 시간 ×3.5",
       "en": "Up to +80% active income · ×3.5 offline time"
     },
     "Ultra": {
-      "ko": "플레이 수입 최대 +80% · 오프라인 정산 시간 ×8",
+      "ko": "플레이 수입 최대 +80% · 오프라인 시간 ×8",
       "en": "Up to +80% active income · ×8 offline time"
     },
     "AllHands": {
-      "ko": "다음 알림 7개가 두 앱을 번갈아 채워요",
+      "ko": "다음 알림 7개가 두 앱으로 번갈아 와요",
       "en": "Next 7 notifications alternate between two apps."
     }
   }

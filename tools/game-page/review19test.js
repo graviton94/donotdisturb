@@ -125,7 +125,7 @@ async function exercise(browser, scheme) {
   const card = page.locator('#chres.on');
   await card.waitFor();
   if (!before) {
-    assert.match(await card.innerText(), /직접 치운 P만 · [\d.]+ P/);
+    assert.match(await card.innerText(), /직접 밀어서 번 P만 · [\d.]+ P/);
     assert.match(await card.innerText(), /4B P당 1,000점/);
     assert.match(await card.innerText(), /보유 조각 \d+$/m);
   }

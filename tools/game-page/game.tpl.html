@@ -5166,6 +5166,7 @@ const sheetAxis = (swap, kind) => { const a = DOCK_AXIS.indexOf(sheetPrevKind), 
 const panelOld = () => !!P?.state && !!S && !chal && P.state !== S && (P.state.wallet !== S.wallet || P.state.level !== S.level || P.state.energy !== S.energy);
 async function openSheet(kind) {
   if (onbLocked()) return;
+  if (kind === 'contest') { chalTab = 'week'; kind = 'chal'; }   // the contest is a tab of the challenge sheet, not a sheet of its own
   if (!sheetEl.classList.contains('open')) sheetFromShade = shadeEl.classList.contains('open');
   // switching an open sheet to another kind replaces its contents where the finger is: hold taps until the new one is drawn
   const body = $('sheet-b'), swap = sheetEl.classList.contains('open') && sheetKind && sheetKind !== kind;
@@ -8379,9 +8380,20 @@ const contestTileSub = () => { const rank = Number(contestMine(contestSeen)?.ran
 function rivalNews(r) {
   const n = contestLost(r), key = contestBoard() + ':' + Number(contestMine(r)?.rank); if (!n || chal || localStorage.getItem('ctSaid') === key) return;
   const by = contestPasser(r);
-  miruLater('n04', $t('miru_rv_passed'), null, () => { localStorage.setItem('ctSaid', key); track('rival_news', { lost: n }); }, null,
+  miruLater('n04', $t('miru_rv_passed'), null, dropped => { if (dropped) return; localStorage.setItem('ctSaid', key); track('rival_news', { lost: n }); }, null,
     { html: `${by ? rkFace(by, 26) : ic('alert')}<span class="cta-label">${$t('rival_back')}</span>`, run: () => { chalTab = 'week'; openSheet('chal'); } });
 }
+// once the first rush of new apps slows down, Miru invites a player without a record this week to the contest: once a week, from level 13
+let inviteAt = 20;
+const contestPlayed = () => window.Game ? !!contestMine(contestSeen) : contestDemoBest > 0;   // the browser preview always shows a pretend place of mine
+function contestInvite() {
+  if (swipes < inviteAt || !P?.meta?.contest || !S || S.level < 13 || BOOTQ.has('noftue') || chal || ev || onbActive() || growOn || laneFold || miruQ.length || contestPlayed() || contestLeft() < 1) return;
+  if (localStorage.getItem('ctInvite') === contestBoard()) { inviteAt = Infinity; return; }
+  inviteAt = swipes + 12;   // she may be busy: ask again a little later
+  miruLater('k03', $t('miru_rv_invite'), null, dropped => { if (dropped) return; localStorage.setItem('ctInvite', contestBoard()); inviteAt = Infinity; track('contest_invite', { level: S.level }); }, null,
+    { html: `${leagueBadge(P.meta.contest.league, 24)}<span class="cta-label">${$t('rival_go')}</span>`, run: () => { chalTab = 'week'; openSheet('chal'); } });
+}
+setInterval(contestInvite, 2000);
 // the result card's Miru reacts: another pose and one short line beside her
 const RV_ART = { first: 'b09', up: 'q02', close: 'q05', best: 'n02', again: 'b08', weekTop: 'q02', week: 'j04' }, RV_LINE = { first: () => $t('miru_rv_first'), up: () => $t('miru_rv_up'), close: () => $t('miru_rv_close'), best: () => $t('miru_rv_best'), again: () => $t('miru_rv_again'), weekTop: () => $t('miru_rv_week_top'), week: () => $t('miru_rv_week') };
 function resultSay(k) {
@@ -9642,7 +9654,7 @@ window.addEventListener('resize', onbSpot);
 // QA only: show the empty-battery card with a pretend empty meter (the state is restored by the next snapshot)
 let qaEmpty = false;
 window.__snd = () => ({ A, BGM, sfx, AQSFX, cb19Sound, phone, phoneLoad, kitLoad, kitBuf, PHONE: Object.keys(PHONE) });   // QA: sound package recorder
-window.__tip = k => showNotice(k === 'heat' ? tipHeat() : { title: $t('tile_dnd'), val: $t('sec_n', 20), line: $t('dnd_line'), pay: $t('dnd_pay') }, 0, 'qa'); window.__mq = () => miruQ.map(q => q.text); window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
+window.__tip = k => showNotice(k === 'heat' ? tipHeat() : { title: $t('tile_dnd'), val: $t('sec_n', 20), line: $t('dnd_line'), pay: $t('dnd_pay') }, 0, 'qa'); window.__mq = () => miruQ.map(q => q.text); window.__inv = () => [swipes, inviteAt, S && S.level, !!P?.meta?.contest, BOOTQ.has('noftue'), !!growOn, !!laneFold, miruQ.length, contestPlayed(), contestLeft()]; window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
 window.__hv = async (patch, kind, liveMs) => { closeQuickHelp(); if (liveMs) feverEnd = performance.now() + liveMs; await openQuickHelp(kind); Object.assign(S, patch || {}); renderQuickHelp(); };   // QA: help cards in a given state
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };
 window.__chal = () => chal;   // QA: the running challenge (move .ends to jump the clock)
@@ -10303,7 +10315,7 @@ setInterval(() => {
   const q = miruQ[0]; if (!q) return;
   if (!laneFold && q.bug) { miruQ.shift(); return; }   // Bug Time is over: its tip has no use now
   if (laneFold && !q.bug) { q.t = performance.now(); return; }   // Bug Time is 30 s of swiping: small talk waits until it is over
-  if (performance.now() - q.t > 15000) { miruQ.shift(); q.fallback?.(); q.onSay?.(); return; }
+  if (performance.now() - q.t > 15000) { miruQ.shift(); q.fallback?.(); q.onSay?.(true); return; }   // true: she never got to say it
   if (miruTyping || performance.now() - miruAt < 3200) return;
   if (miruSay(q.sticker, '', { line: q.text, gap: 3200, bug: q.bug, act: q.act, ms: q.act ? 7000 : 0 })) { miruQ.shift(); q.onSay?.(); }
 }, 400);

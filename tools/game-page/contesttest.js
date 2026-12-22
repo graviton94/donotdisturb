@@ -46,9 +46,9 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   await p.waitForSelector('#chres.on', { timeout: 9000 }).catch(() => errors.push('quit gave no result')); await p.evaluate(() => document.getElementById('chres-ok')?.click()); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });
 
   await p.evaluate(() => { const o = JSON.parse(localStorage.ctRank); o.r -= 2; localStorage.ctRank = JSON.stringify(o); }); await p.evaluate(() => window.__sheet('chal')); await p.waitForTimeout(900); await p.evaluate(() => document.querySelector('[data-chtab=week]').click()); await p.waitForTimeout(900);
-  ok(await p.evaluate(() => /2명에게/.test(document.querySelector('#ct-me')?.textContent || '')), 'being passed is not told');
+  ok(await p.evaluate(() => /2명이/.test(document.querySelector('#ct-me')?.textContent || '')), 'being passed is not told');
   await p.evaluate(() => { const o = JSON.parse(localStorage.ctRank); o.r -= 2; o.b = [...Array(19).keys()].map(i => '#' + ((i + 3) * 1103 % 65536).toString(16).padStart(6, 'a')); localStorage.ctRank = JSON.stringify(o); }); await p.evaluate(() => window.__sheet('chal')); await p.waitForTimeout(900); await p.evaluate(() => document.querySelector('[data-chtab=week]').click()); await p.waitForTimeout(900);
-  ok(await p.evaluate(() => /외\s1명에게/.test(document.querySelector('.ct-lost')?.textContent || '') && !!document.querySelector('.ct-lost .rk-f img')), 'the player who went past is not named'); await p.screenshot({ path: out + '/4-lost.png' });
+  ok(await p.evaluate(() => /외\s1명이/.test(document.querySelector('.ct-lost')?.textContent || '') && !!document.querySelector('.ct-lost .rk-f img')), 'the player who went past is not named'); await p.screenshot({ path: out + '/4-lost.png' });
 
   await start(); await swipe(); await p.waitForTimeout(300); await open();
   const m2 = await main(); ok(!m2.contest && m2.ids === m0.ids, 'a reload left the contest board open'); ok(await p.evaluate(() => !document.body.classList.contains('contest-on')), 'contest HUD after reload');
