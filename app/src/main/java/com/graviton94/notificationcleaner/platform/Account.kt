@@ -137,15 +137,24 @@ class Account(private val context: Context) {
         }.await()
     }
 
-    suspend fun submitWeeklyL1(day: Long, attempt: Int, points: Int, titleId: String, startedUid: String): Boolean {
-        val date = java.time.LocalDate.ofEpochDay(day)
-        val iso = java.time.temporal.WeekFields.ISO
-        val board = String.format(java.util.Locale.ROOT, "%04d-W%02d-L1",
-            date.get(iso.weekBasedYear()), date.get(iso.weekOfWeekBasedYear()))
-        val result = functions.getHttpsCallable("submitWeeklyL1").call(
-            mapOf("utcDay" to day, "attempt" to attempt, "points" to points, "titleId" to titleId, "ownerKey" to rankedId(board, startedUid))
+    /** Opens a ranked run ("beginWeeklyL1" or "beginContest"). The answer carries ok, runId and the day or week it is for. */
+    suspend fun beginRun(function: String): JSONObject {
+        val r = functions.getHttpsCallable(function).call(emptyMap<String, Any>()).await().data as? Map<*, *>
+        val out = JSONObject()
+        r?.forEach { (k, v) -> out.put(k.toString(), v) }
+        return out
+    }
+
+    /** Sends the recorded moves; the server replays them. Returns null when accepted, else the reason. */
+    suspend fun submitRun(function: String, runId: String, points: Int, titleId: String, moves: org.json.JSONArray): String? {
+        val list = (0 until moves.length()).map { i ->
+            // Int, not Long: the SDK sends a Long wrapped in a typed object the server would refuse
+            moves.getJSONObject(i).let { mapOf("rowId" to it.getInt("rowId"), "atMs" to it.getInt("atMs")) }
+        }
+        val r = functions.getHttpsCallable(function).call(
+            mapOf("runId" to runId, "points" to points, "titleId" to titleId, "moves" to list)
         ).await().data as? Map<*, *>
-        return result?.get("accepted") == true
+        return if (r?.get("accepted") == true) null else (r?.get("reason") as? String ?: "refused")
     }
 
     private fun rankedId(board: String, u: String): String =
@@ -162,7 +171,7 @@ class Account(private val context: Context) {
 
     /** Top 20 of a board, plus this player's entry and rank when signed in. */
     suspend fun topWeekly(board: String): JSONObject {
-        val l1 = board.endsWith("-L1")
+        val l1 = !board.endsWith("-L0")   // L1 and the weekly contest share the server-written shape
         val col = db.collection("weekly").document(board).collection("scores")
         val key = if (l1) "rankKey" else "scoreLog"
         val id = uid?.let { if (l1) rankedId(board, it) else it }
@@ -177,8 +186,13 @@ class Account(private val context: Context) {
         val out = JSONObject().put("top", list).put("signedIn", id != null)
         val mine = col.document(id ?: return out).get().await()
         val value = mine.get(key) ?: return out
-        val above = col.whereGreaterThan(key, value).count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count
-        return out.put("mine", row(mine).put("rank", above + 1))
+        val over = col.whereGreaterThan(key, value)
+        val above = over.count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count
+        out.put("mine", row(mine).put("rank", above + 1))
+        // the player to overtake next
+        over.orderBy(key, com.google.firebase.firestore.Query.Direction.ASCENDING).limit(1).get().await()
+            .documents.firstOrNull()?.let { out.put("next", row(it).put("rank", above)) }
+        return out
     }
 
     // ---- cloud save: users/{uid} = { save, level, savedAt, app } (firestore.rules: owner only)

@@ -48,6 +48,9 @@ fun main() {
         jsonEndpoint("/verify", 8_192) { payload ->
             Json.encodeToString(RankReplay.verify(Json.decodeFromString<RankRun>(payload)))
         }
+        jsonEndpoint("/contest/verify", 8_192) { payload ->
+            """{"points":${Contest.replay(Json.decodeFromString<ContestRun>(payload))},"swipeLimit":${Contest.SWIPES}}"""
+        }
         jsonEndpoint("/save/check", 900_000) { payload ->
             val save = SaveCodec.decode(payload)
             """{"level":${save.level}}"""

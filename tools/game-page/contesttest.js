@@ -1,0 +1,45 @@
+// Weekly contest + mastery (core Contest.kt, Mastery.kt): a full 30-swipe run by touch, the score on the HUD, the result card,
+// quitting early, a page reload in the middle of a run, and the main game left as it was.
+// Needs a fresh dev server. GAME_TEST_URL=http://127.0.0.1:8765 node tools/game-page/contesttest.js <outDir>
+const { chromium } = require('playwright'), fs = require('fs');
+const out = process.argv[2], URL0 = process.env.GAME_TEST_URL || 'http://127.0.0.1:8765'; fs.mkdirSync(out, { recursive: true });
+const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 360, height: 780 } });
+  p.on('pageerror', e => errors.push(e.message));
+  const open = async () => { await p.goto(URL0 + '/index.html?notitle&noftue&noattend&auto=0&novn&lang=ko'); await p.evaluate(() => localStorage.miruOff = '1'); await p.waitForTimeout(3500); await p.evaluate(() => document.querySelector('#acquisition.on button')?.click()); };
+  const week = async () => { await p.evaluate(() => window.__sheet('chal')); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[data-chtab=week]').click()); await p.waitForSelector('.ct-pod', { timeout: 5000 }); };
+  const start = async () => { await p.evaluate(() => document.getElementById('contest-go').click()); await p.waitForFunction(() => window.__chal()?.contest, null, { timeout: 5000 }); await p.waitForTimeout(900); };
+  const swipe = async () => { const h = await p.evaluate(() => window.__api('hint')), g = h.id == null ? null : await p.evaluate(id => window.__rowAt(id), h.id); if (!g) return;
+    await p.mouse.move(g.x - 60, g.y); await p.mouse.down(); await p.mouse.move(g.x + 40, g.y, { steps: 3 }); await p.mouse.move(g.x + 150, g.y, { steps: 3 }); await p.mouse.up(); };
+  const chal = () => p.evaluate(() => { const c = window.__chal(); return c && { points: c.points, next: c.next, left: c.left }; });
+  const main = async () => { const s = await p.evaluate(() => window.__api('snapshot')); return { ids: s.rows.map(r => r.id).join(), contest: !!s.contest, energy: s.energy, wallet: s.wallet }; };
+  await open(); const m0 = await main();
+
+  await week(); ok(await p.evaluate(() => document.querySelectorAll('.ct-apps i').length) === 6, 'shared deck is not 6 apps');
+  ok(await p.evaluate(() => /위/.test(document.querySelector('.ct-me')?.textContent || '')), 'no rank card'); await p.screenshot({ path: out + '/0-sheet.png' });
+  await start();
+  ok(await p.evaluate(() => !document.getElementById('lane').hidden && document.querySelectorAll('#lane .lq .ic').length >= 2), 'no forecast lane in the contest');
+  const hud = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r('#chud'), c = r('#ct-rule'), l = r('#lane'); return [a.bottom <= c.top, c.bottom <= l.top, a.top >= 0]; });
+  ok(hud.every(Boolean), 'contest HUD overlaps ' + hud);
+  const t0 = Date.now(); let last = await chal();
+  while (last && Date.now() - t0 < 95000) { await swipe(); await p.waitForTimeout(350); const c = await chal(); if (c) last = c; else break; if (last.left === 15) await p.screenshot({ path: out + '/1-run.png' }); }
+  await p.waitForSelector('#chres.on', { timeout: 6000 }).catch(() => errors.push('no result card')); await p.waitForTimeout(1700);
+  const shown = await p.evaluate(() => Number((document.getElementById('cr-v')?.textContent || '').replace(/\D/g, '')));
+  ok(last.left === 0, 'run did not use every swipe: ' + last.left); ok(shown > 0 && shown === last.next, `result ${shown} is not the core score ${last.next}`);
+  await p.waitForSelector('.cr-cells', { timeout: 4000 }).catch(() => errors.push('no rank on the result')); await p.screenshot({ path: out + '/2-result.png' });
+  const m1 = await main(); ok(!m1.contest && m1.ids === m0.ids && String(m1.wallet) === String(m0.wallet), 'main game changed by the run');
+  await p.evaluate(() => document.getElementById('chres-ok').click()); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });
+  ok(await p.evaluate(() => /2번/.test(document.querySelector('.ct-left').textContent)), 'runs left did not drop');
+
+  await start(); await swipe(); await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('chud-x').click());
+  await p.waitForSelector('#chres.on', { timeout: 9000 }).catch(() => errors.push('quit gave no result')); await p.evaluate(() => document.getElementById('chres-ok')?.click()); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });
+
+  await start(); await swipe(); await p.waitForTimeout(300); await open();
+  const m2 = await main(); ok(!m2.contest && m2.ids === m0.ids, 'a reload left the contest board open'); ok(await p.evaluate(() => !document.body.classList.contains('contest-on')), 'contest HUD after reload');
+
+  // mastery: medals show in the achievements sheet
+  await p.evaluate(() => window.__sheet('ach')); await p.waitForTimeout(700); ok(await p.evaluate(() => document.querySelectorAll('.ms-g .ms').length) === 6, 'mastery cards missing');
+  await p.evaluate(() => window.__medal({ id: 'combo', tier: 3 })); await p.waitForTimeout(700); ok(await p.evaluate(() => /콤보 장인/.test(document.querySelector('.toast.medal')?.textContent || '')), 'no medal toast'); await p.screenshot({ path: out + '/3-medal.png' });
+  console.log(JSON.stringify({ score: shown, errors })); await b.close(); process.exitCode = errors.length ? 1 : 0;
+})();

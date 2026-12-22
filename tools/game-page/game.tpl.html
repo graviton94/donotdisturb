@@ -1309,7 +1309,7 @@ body.stage-fold #lane .ln-tw{border-color:#FF4FD8;background:linear-gradient(180
 #stage-goal.gmini{--goal-h:28px;top:var(--gm-top)!important;left:var(--gm-left,10px)!important;right:auto!important;transform:none!important;max-width:34%!important;opacity:var(--tile-a,1);background:var(--m-s-low)!important;border:1px solid var(--g-line)!important;box-shadow:0 2px 6px #0002!important;animation:none!important}#stage-goal.gmini.ready{border-color:#34C759!important}
 #dock{transition:transform .3s cubic-bezier(.3,.8,.3,1)}body.stage-fold #dock{transform:translateY(calc(100% + 14px))}body.stage-fold.fold-peek #dock{transform:none}
 #dock-handle{display:none;position:fixed;z-index:var(--z-chrome);left:50%;bottom:calc(var(--sb,0px) + 4px);transform:translateX(-50%);align-items:center;gap:4px;height:28px;margin:0;padding:0 14px;border:1px solid var(--g-line);border-radius:999px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 8px #0003;font:800 12px/1 var(--font);cursor:pointer}body.stage-fold:not(.fold-peek) #dock-handle{display:flex}
-body.stage-fold :is(#stage-lv,#stage-goal){opacity:0!important;pointer-events:none}body.chal-on #lane{display:none!important}body.plate-show #lane{opacity:.4}
+body.stage-fold :is(#stage-lv,#stage-goal){opacity:0!important;pointer-events:none}body.chal-on:not(.contest-on) #lane{display:none!important}body.plate-show #lane{opacity:.4}
 #stage-dare{position:fixed;z-index:var(--z-board-ui);top:var(--goal-top,var(--hud2));left:10px;height:var(--goal-h,28px);max-width:48%;display:flex;align-items:center;gap:4px;margin:0;padding:0 10px 0 7px;border:2px solid #2A1E14;border-radius:999px;background:linear-gradient(#FFE3EE,#FF9DBF);color:#2A1E14;box-shadow:0 2px 0 #2A1E14;font:900 12px/1 var(--font);font-variant-numeric:tabular-nums;box-sizing:border-box;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}#stage-dare[hidden]{display:none}#stage-dare .bh{flex:none;width:15px;height:15px;fill:#E8294F;stroke:#2A1E14;stroke-width:1.6}#stage-dare span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#stage-dare b{flex:none;opacity:.7;font-weight:800}body.dare-on #stage-goal{max-width:46%}body.dare-on.streak-on #stage-goal{max-width:40%;right:calc(16px + var(--streak-w,62px))}   /* dare left, streak right: the goal sits between, not under the streak (12-18) */body.chal-on #stage-dare{display:none!important}
 #miru .ax b .bh{width:11px;height:11px;fill:#FF4D6D;vertical-align:-1px;margin:0 1px 0 5px}.fpop.heart{color:#FF8FAB}.fpop .bh{width:18px;height:18px;fill:#FF4D6D;filter:drop-shadow(0 1px 0 #1A0E06)}
 #sheet .al-hero b .bh{width:24px;height:24px;fill:#FF4D6D;vertical-align:-3px;margin-right:3px}#sheet .al-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}#sheet .al-i{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 9px;border-radius:14px;background:var(--g-card);border:1px solid var(--g-line);text-align:center;min-width:0}#sheet .al-i img,#sheet .al-i i{width:100%;aspect-ratio:1;border-radius:10px;object-fit:contain}#sheet .al-i b{font:800 12px/1.2 var(--font);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sheet .al-i span{font:600 10.5px/1.25 var(--font);opacity:.65}#sheet .al-i.own{background:linear-gradient(180deg,rgba(255,111,150,.26),rgba(255,111,150,.07));border:1.5px solid rgba(255,111,150,.8)}#sheet .al-i.own img{background:#FFF3F7}#sheet .al-i.lock{background:transparent;border-style:dashed}#sheet .al-i.lock i{display:grid;place-items:center;background:#8881;font:900 30px/1 var(--font);font-style:normal;opacity:.4}
@@ -1539,6 +1539,19 @@ html:lang(en) #sheet :is(.book-i>span,.own-a>span,.dk-t>b){white-space:normal;ov
 #sheet .pst-gb{--p1:#E2C2FF;--p2:#8A55EC;--p3:#36208C;--p4:#25156A;text-align:left}#sheet .pst-gb .pst-t b{color:#fff;font-size:38px;margin:4px 0 6px}#sheet .pst-gb .pst-t b.gb-t{font-size:20px;margin:0 0 10px}#sheet .pst-gb em svg{width:15px;height:15px;margin:0}#sheet .pst-gb .note{display:block;margin:8px 0 0;font:700 12.5px/1.35 var(--font)}#sheet .pst-gb em{position:absolute;right:14px;top:14px}
 html:lang(en) .sx-promo h3{font-size:25px;white-space:nowrap}html:lang(en) .offer h3{font-size:18px}html:lang(en) .offer .vchip.lg{height:28px;padding:0 9px 0 6px;font-size:11px}html:lang(en) .offer .vchip.lg b{font-size:15px}html:lang(en) .offer .vchip.lg svg{width:14px;height:14px}
 #sheet .px-empty{border:0;background:radial-gradient(circle at 50% 40%,#fff,#E6DFFF 75%);border-radius:22px;padding:22px 16px 24px;font:800 15px/1.4 var(--font);color:var(--m-on-surface);opacity:1}#sheet .px-empty img{display:block;width:132px;height:132px;margin:0 auto 10px;object-fit:contain}
+.wl-now{display:flex;align-items:center;gap:12px;margin-bottom:12px;background:linear-gradient(135deg,#FFF3C4,#FFDf86)!important}.wl-now img{width:58px;height:58px;object-fit:contain;flex:none}.wl-now small{display:block;font:700 12px var(--font);color:#7A5200}.wl-now b{font:400 32px/1.1 "Black Han Sans",sans-serif;color:#2A1E14}.wl-go button{height:56px!important}.wl-go button>svg{width:24px;height:24px;flex:none}.wl-go span{flex:1}
+@media (min-height:621px){.ce-card{top:calc(max(120px,19vh) + 46px)}}
+#sheet .pst-ct{--p1:#FFE79A;--p2:#FF9A3D;--p3:#C2410C;--p4:#8A2C06}#sheet .ct-plan{--p1:#C7F3FF;--p2:#4B8DF5;--p3:#3426A8;--p4:#231875}#sheet .ct-spam{--p1:#FFD0DC;--p2:#F0507A;--p3:#8C1D5C;--p4:#621243}#sheet .pst-ct .pst-t b{font-size:27px;color:#fff}#sheet .ct-miru{width:104px;height:104px;margin:-6px -4px -6px -8px}.ct-rule{font:700 13px/1.4 var(--font);word-break:keep-all;text-wrap:balance}
+.ct-dk{padding:12px 14px;margin-bottom:12px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line)}.ct-dkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:800 13px/1.2 var(--font);color:var(--m-on-surface)}.ct-dkh span{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:12px;background:#FFE3EE;color:#A8123F;font-size:12px}.ct-apps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center}.ct-apps i{width:42px;height:42px;border-radius:12px;overflow:hidden}.ct-apps i>*{width:42px;height:42px}
+.ct-me{display:flex;gap:8px;margin-bottom:12px}.ct-me>div{flex:1;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#FFF3C4,#FFDF86);color:#2A1E14}.ct-me .ct-nx{flex:1.4;background:linear-gradient(135deg,#DDF2FF,#B9DBFF)}.ct-me small,.ct-me span{display:block;font:700 12px/1.2 var(--font)}.ct-me b{display:block;margin-top:5px;font:900 21px/1.1 var(--font);word-break:keep-all}
+.ct-left{margin:8px 0 14px;text-align:center;font:700 12.5px/1.3 var(--font);color:var(--m-on-sv)}#sheet #contest-go{margin:0;width:100%}
+.ct-pod{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:8px;align-items:end;margin:4px 0 10px}.ct-pod>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px 0;border-radius:16px 16px 10px 10px;background:linear-gradient(#EFF3FA,#C5CFE0);color:#28324A;overflow:hidden}.ct-pod span{max-width:100%;font:700 12px/1.1 var(--font);white-space:nowrap}.ct-pod b{font:900 17px/1 var(--font)}.ct-pod i{width:100%;margin-top:4px;padding:8px 0;text-align:center;font:400 26px/1 "Black Han Sans",sans-serif;font-style:normal;color:#fff;background:#8391AB}.ct-pod .p1{background:linear-gradient(#FFF6CE,#FFD65C);color:#5A3300}.ct-pod .p1 i{padding:18px 0;font-size:34px;background:#F2A100}.ct-pod .p3{background:linear-gradient(#FFEBDD,#F2BE9A);color:#5A2B12}.ct-pod .p3 i{padding:3px 0;background:#C9794A}.ct-pod .me{outline:3px solid #2F7BFF;outline-offset:-3px}
+body.contest-on #chud{left:10px;right:10px;top:calc(var(--inset-top,0px) + 34px);transform:none;height:52px;padding:0 8px 0 16px;border-radius:18px;justify-content:space-between;box-sizing:border-box;background:linear-gradient(180deg,#4B3BC9,#2A1E7A);border:2px solid #2A1E14;box-shadow:0 3px 0 #2A1E14}body.contest-on #chud .lb{display:none}body.contest-on #chud #chud-t{display:flex;align-items:center;gap:7px;min-width:88px;font:900 26px/1 var(--font)}body.contest-on #chud #chud-t small{font:700 12px/1.1 var(--font);color:#CFC6FF}body.contest-on #chud #chud-s{flex:1;text-align:center;font:900 26px/1 var(--font);color:#FFD96B}body.contest-on #chud.hurry{background:linear-gradient(180deg,#FF5F6D,#C81E1E)}body.contest-on #chud.hurry #chud-t small{color:#fff}
+#ct-rule{opacity:var(--tile-a,1);width:max-content;position:fixed;z-index:39;left:50%;transform:translateX(-50%);top:var(--gm-top,120px);height:28px;display:flex;align-items:center;gap:7px;padding:0 12px;border-radius:14px;background:#1A1028E0;color:#fff;white-space:nowrap;font:700 12px/1 var(--font)}#ct-rule :is(b,em){white-space:nowrap}#ct-rule b{color:#FFD96B;font-weight:800}#ct-rule em{font-style:normal}
+body.contest-on #lane .ln-goal{display:none!important}body.stage-fold #ct-rule{visibility:hidden}
+#cr-rank{min-height:64px;display:grid;place-items:center}#cr-rank>*{width:100%}
+.ms-h{display:flex;align-items:baseline;gap:8px}.ms-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.ms{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 10px 12px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line);text-align:center;min-width:0}.ms-m{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;color:#fff;background:linear-gradient(#C9C3D6,#8F87A3);box-shadow:inset 0 0 0 4px #ffffff66,0 3px 0 #0002}.ms-m svg{width:28px;height:28px}.ms.t1 .ms-m{background:linear-gradient(#F2BE9A,#B8683A)}.ms.t2 .ms-m{background:linear-gradient(#E6EDF8,#8C9BB8)}.ms.t3 .ms-m{background:linear-gradient(#FFE27A,#F0A000)}.ms.t4 .ms-m{background:linear-gradient(#B8F1FF,#7C5CFF)}.ms b{font:800 14px/1.2 var(--font);color:var(--m-on-surface)}.ms small{min-height:32px;font:600 12px/1.35 var(--font);color:var(--m-on-sv);word-break:keep-all;text-wrap:balance}.ms-s{display:flex;gap:4px}.ms-s i{width:16px;height:6px;border-radius:3px;background:#0002}.ms-s i.on{background:#F0A000}.ms .prog{width:100%;margin:0}.ms em{font:700 12px/1 var(--font);font-style:normal;color:var(--m-on-sv)}.ms-t,.ms .btn,.ms .cap{margin-top:3px;font:700 12px/1.2 var(--font)}.ms-t{padding:8px 0;color:var(--m-on-sv);opacity:.75}.ms .btn{max-width:100%;height:auto;min-height:32px;padding:4px 10px;white-space:normal}
+.toast.medal{flex-direction:row;padding:8px 20px 8px 9px;border:2px solid #F0B93A;border-radius:32px;background:linear-gradient(#FFFDF2,#FFEFC2);color:#2A1E14;text-align:left}.toast.medal .ms-m{flex:none;width:46px;height:46px}.toast.medal .ms-m svg{width:24px;height:24px;color:#fff}.toast.medal b{display:block;margin-bottom:3px;font:800 12.5px/1.1 var(--font);color:#8A5A00}.toast.medal>span:last-child{font:800 15px/1.2 var(--font)}.toast.medal small{display:block;min-height:0;margin-top:3px;font:700 12px/1.2 var(--font);color:#5B3FC4}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -3628,6 +3641,7 @@ function reconcile(st, arrivals = []) {
   layout();
 }
 function applyState(st) {
+  if (st.contest && !chal && !contestOpen) contestLeftover();
   S = st; if (st.feelParams?.version === 1 && !chal) FP = st.feelParams; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
   GOAL = appGoal(st) || (GOAL?.kind === 'level' && GOAL.lv > st.level ? GOAL : null);
   watchIndicators(st); updateStageHud(); renderLane(st); try { bondSyncCore(); } catch (_) {}   // bond code loads later in the file
@@ -3702,6 +3716,12 @@ function setSourceFx(o) {
 function play(o, quiet = false) {
   if (!chal) { noteChainResult(o); afterGoalSwipe(o); noteAppCue(o); setSourceFx(o); laneResult(o); }
   const pf = !quiet && !chal && !onbActive() ? praiseFacts(o) : null, dareWon = dareStep(pf);   // Miru's praise and dare read the answer before the board moves
+  if (chal?.contest) {   // the big number counts contest points, not P: that is what the ranking reads
+    laneResult(o); contestBank(); const n = o.contestPoints || 0, b = o.beats.filter(x => x.t === 'burst').length, per = b ? Math.floor(n / b / 10) * 10 : 0, plan = o.state.contest?.theme === 'plan';
+    chal.gain = n; chal.per = plan ? Math.min(10, per) : per; chal.bonus = n - chal.per * b; chal.next = o.state.contest?.points ?? chal.points;
+    if (o.state.contest) { chal.left = o.state.contest.swipesLeft; if (!chal.left) chal.ends = Date.now(); }
+    if (!o.chain) contestBank();
+  }
   if (chal && o.state.challengeV2) {
     chal.points = o.state.challengeV2.weeklyPoints;
     if (o.state.challengeV2.swipesLeft === 0) chal.ends = Date.now();
@@ -3738,7 +3758,7 @@ function play(o, quiet = false) {
       if (r) { r.fly = r.dx < 0 ? -1 : 1; if (!quiet) sfx.whoosh(); if (feverLeft() > 0 && !r.hacked) hackRow(r); else swipeFx(r); }
       after(t + .05, () => { const i = board.indexOf(r); if (i >= 0) board.splice(i, 1); layout(); });
       const e = L(b.earned), es = shortOf(b.earned, b.earnedShort);
-      if (e > -Infinity && o.chain === 0) after(t + .08, () => pops.push({ x: 300, y: (r ? r.y.x : 300) + 10, text: '+' + es, t: 0, life: .8, rot: -.1, size: 22 }));
+      if (!chal?.contest && e > -Infinity && o.chain === 0) after(t + .08, () => pops.push({ x: 300, y: (r ? r.y.x : 300) + 10, text: '+' + es, t: 0, life: .8, rot: -.1, size: 22 }));
       t += .07;
     } else if (b.t === 'merged') {
       const tt = t;
@@ -3755,7 +3775,7 @@ function play(o, quiet = false) {
       const kk = k, tt = t;
       after(tt, () => { const r = byId(b.row.id); if (r) { r.d = b.row; r.charge = 1; r.q.x = Math.max(r.q.x, .12); spawn('CORE', 195, r.y.x + CH / 2, 0, 0, .06, [255, 255, 255], 50); } });
       after(tt + fc.burstLeadMs / 1000, () => { planBurst(b.row.id); burstRow(b, kk, quiet); });
-      if (b.effect && !quiet) after(tt + .12, () => b.effect.forEach(id => effectTag(id, b.row.id)));
+      if (b.effect && !quiet && !chal?.contest) after(tt + .12, () => b.effect.forEach(id => effectTag(id, b.row.id)));
       t += Math.max(fc.burstIntervalFloorMs, fc.burstIntervalStartMs - fc.burstIntervalStepMs * (kk - 1)) / 1000 * sp;
     } else if (b.t === 'wave') {
       const w = b.index - 1; after(t + .2 * sp, () => waveHit(w)); t += Math.max(.3, .45 * sp);
@@ -3806,6 +3826,7 @@ function play(o, quiet = false) {
     if (o.chain === 0 && recovered) react();
   });
   S = o.state; watchIndicators(S); updateStageHud();
+  if (!chal && Array.isArray(o.masteryUp) && !onbLocked()) after(t + 1.5, () => o.masteryUp.forEach(masteryPop));
   if (!quiet && !chal) dareAfter();
 }
 // the chain recipe (vfx-tone.md §4). Every pop: a light explosion in the app colour + sparks; the previous pop arcs lightning into this one.
@@ -3856,7 +3877,7 @@ function burstRow(b, k, quiet) {
   if (k >= 9) { light('flare', 195, cy, { col: cc, size: 1.2, life: .5 }); if (!reduce) flash = Math.max(flash, .12); }
   if (b.synergy && REGION_COL[b.synergy.key]) light('flare', 195, cy - 10, { col: REGION_COL[b.synergy.key], size: 1.2, life: .5 });
   // the synergy that made this burst bigger lands on the multiplier with its own tag, so the player sees why (Balatro: each card that scores says so)
-  if (b.synergy && b.synergy.mult > 1) {
+  if (b.synergy && b.synergy.mult > 1 && !chal?.contest) {
     const sc = REGION_COL[b.synergy.key] || [255, 205, 90], m = b.synergy.mult;
     after(.16, () => {
       plate.syn = m; kick(plate.ms, 16); if (!quiet) sfx.coin(.35 + Math.min(k, 8) * .05);
@@ -3868,8 +3889,8 @@ function burstRow(b, k, quiet) {
   }
   pixT = Math.max(pixT, .08 + Math.min(k, 10) * .012); noiT = Math.max(noiT, .35);
   const val = L(b.chips), valS = shortOf(b.chips, b.chipsShort);
-  pops.push({ x: 220 + rnd() * 110, y: laneOn ? Math.max(y + 2, BOXY + 122) : y + 2, text: '+' + valS, t: 0, life: .8, rot: (rnd() - .5) * .35, size: 24 + Math.min(k, 10) * 1.2 + tl * 1.5, col0: ['#FFFFFF', toHex(mixc(cc, [255, 255, 255], .15))] });
-  pops.push({ x: 120 + rnd() * 60, y: laneOn ? Math.max(y + CH - 4, BOXY + 132) : y + CH - 4, text: $t('1_mult'), t: -.06, life: .7, rot: (rnd() - .5) * .3, size: 17, red: 1 });
+  pops.push({ x: 220 + rnd() * 110, y: laneOn ? Math.max(y + 2, BOXY + 122) : y + 2, text: '+' + (chal?.contest ? chal.per : valS), t: 0, life: .8, rot: (rnd() - .5) * .35, size: 24 + Math.min(k, 10) * 1.2 + tl * 1.5, col0: ['#FFFFFF', toHex(mixc(cc, [255, 255, 255], .15))] });
+  if (!chal?.contest) pops.push({ x: 120 + rnd() * 60, y: laneOn ? Math.max(y + CH - 4, BOXY + 132) : y + CH - 4, text: $t('1_mult'), t: -.06, life: .7, rot: (rnd() - .5) * .3, size: 17, red: 1 });
   while (pops.length > 8) pops.shift();
   tokens.push({ x0: 318, y0: cy, cx: 60 + rnd() * 60, cy: cy - 120, x1: CHIPX, y1: BOXY, t: 0, dur: .3, col: [120, 190, 255], r: 7, done: () => { plate.chips = Ladd(plate.chips, val); plate.chipSum = Ladd(plate.chipSum, val); kick(plate.cs, 14); if (!quiet) sfx.chip(k); ripple(CHIPX, BOXY, .006); } });
   { const ht = k >= 6 ? '3' : k >= 3 ? '2' : '1', le = $('lane'); if (le && le.dataset.ht !== ht) le.dataset.ht = ht; }   // the score board heats up with the chain
@@ -3894,7 +3915,7 @@ function burstRow(b, k, quiet) {
 /** A new swipe while the tally is still on screen: bank it at once. */
 function finishPlate() {
   timeline.length = 0; tokens.length = 0;
-  plate.phase = 'idle'; busy = false; if (S) applyState(S);
+  plate.phase = 'idle'; busy = false; contestBank(); if (S) applyState(S);
   wallet.to = wallet.v; wallet.t = Math.min(wallet.t, .999);
 }
 function waveHit(w) {
@@ -3918,14 +3939,14 @@ function payoff(onPaid) {
     plate.total = plate.earned; const ch = Math.max(0, plate.chipSum); plate.eqM = Math.pow(10, Math.min(12, plate.total - ch)); plate.eq = '×' + fmtMult(plate.eqM);   // 12-20: the formula stays hidden, only the multiplier tag
     plate.phase = 'show'; plate.showT = 0; plate.count = 0; plate.landed = false; plate.vented = false; plate.hot = 0; plate.capD = 9; plate.ts.x = .6; kick(plate.ts, 12);
     // record: the core's exact verdict when it sends one, else the exact compare of the new best with this payout
-    plate.record = swipes > 3 && plate.total > -Infinity && (plate.newBest ?? (S && plate.earnedExact != null && geq(plate.earnedExact, S.bestSwipe)));
+    plate.record = !chal && swipes > 3 && plate.total > -Infinity && (plate.newBest ?? (S && plate.earnedExact != null && geq(plate.earnedExact, S.bestSwipe)));
     ripple(195, BOXY, .02);
 
   });
   after(.16 + .62 + (plate.capMode ? 2.35 : .6), () => {
     plate.phase = 'fly';
-    tokens.push({ x0: 195, y0: REVEAL_Y, cx: 380, cy: 160, x1: 195, y1: 52, t: 0, dur: .4, col: [255, 214, 107], r: 10, big: fmtL(plate.total), done: () => {
-      plate.phase = 'idle'; busy = false;
+    tokens.push({ x0: 195, y0: REVEAL_Y, cx: 380, cy: 160, x1: 195, y1: 52, t: 0, dur: .4, col: [255, 214, 107], r: 10, big: chal?.contest ? '+' + chal.gain : fmtL(plate.total), done: () => {
+      plate.phase = 'idle'; busy = false; contestBank();
       if (S) animateWalletTo(L(S.wallet));
       if (!onPaid?.() && plate.record && !chal && !onbActive() && vnIdle() && !miruPg) {
         miruSay('j02', 'best', { gap: 4000 });
@@ -4172,7 +4193,7 @@ function draw(t) {
     // 12-20: one number, not two boxes. The live product (points × multiplier) rolls up; the number alone sits dead centre and the multiplier hangs off its right side as a small tilted tag
     const hk = live ? clamp(((plate.k || 1) - 1) / 9, 0, 1) : 0, ps = clamp(plate.cs.x, .92, 1.14), msc = clamp(plate.ms.x, .9, 1.25);
     const jx = hk > .55 && !reduce ? (rnd() - .5) * (hk - .55) * 4 : 0, fs = (laneOn ? 30 : 34) + hk * 5;
-    const num = fmtL(plate.chipsShown + Math.log10(Math.max(1, plate.multShown))), mt = '×' + fmtMult(plate.multShown);
+    const ct = chal?.contest, num = ct ? String(chal.per * (plate.k || 1)) : fmtL(plate.chipsShown + Math.log10(Math.max(1, plate.multShown))), mt = ct ? $t('contest_pt') : '×' + fmtMult(plate.multShown);
     ctx.font = `${fs}px ${FD}`; const nw = ctx.measureText(num).width * ps, ms = 15 + hk * 5; ctx.font = `${ms}px ${FD}`; const mw = ctx.measureText(mt).width * msc;
     const nx = 195 + jx, by = BOXY + fs * .36;
     const st = Math.min(4, plate.labelStage || 0), nb = st >= 4 ? `hsl(${(t * 240 + 70) % 360},100%,62%)` : toHex(STAGE_COL[st][1]), mc = multCol(plate.multShown, t);   // the number takes the chain-stage colour, the tag its multiplier tier
@@ -4182,9 +4203,10 @@ function draw(t) {
   }
   if (plate.phase === 'show') {
     const a = Math.min(1, plate.showT * 6), big = clamp((plate.total - 6) / 3, 0, 1);
-    if (!plate.vented) gtext($t('total'), 195, REVEAL_Y - 104, 16, { top: '#FFE7B0', bot: '#FFB020', alpha: a });
-    if (!plate.vented) { const mc = multCol(plate.eqM || 1, t); gtext(plate.eq, 195, REVEAL_Y - 70, 24, { appear: plate.showT * 8, rot: -.08, top: mc[0], bot: mc[1], alpha: a }); }
-    const num = fmtL(plate.totalShown), size = 58 + big * 14;
+    if (chal?.contest) { if (chal.bonus) gtext($t(chal.bonus >= 50 ? 'contest_bonus_plan' : 'contest_bonus_fc', chal.bonus), 195, REVEAL_Y - 74, 24, { appear: plate.showT * 8, rot: -.04, top: '#FFFFFF', bot: '#7CE0FF', alpha: a }); }
+    else if (!plate.vented) gtext($t('total'), 195, REVEAL_Y - 104, 16, { top: '#FFE7B0', bot: '#FFB020', alpha: a });
+    if (!plate.vented && !chal?.contest) { const mc = multCol(plate.eqM || 1, t); gtext(plate.eq, 195, REVEAL_Y - 70, 24, { appear: plate.showT * 8, rot: -.08, top: mc[0], bot: mc[1], alpha: a }); }
+    const num = chal?.contest ? $t('g19_points', Math.round(chal.gain * Math.min(1, plate.showT / .45))) : fmtL(plate.totalShown), size = 58 + big * 14;
     ctx.font = `${size}px ${FD}`; const mw = ctx.measureText(num).width, sc = Math.min(1, 340 / mw);
     if (plate.landed && !reduce && !plate.vented && big > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ra = Math.min(1, (plate.showT - .5) * 4) * (.35 + .4 * big); rays(195, REVEAL_Y - size * .3, 230 + 60 * big, t * .35, Math.max(0, ra), [255, 176, 60], 16); ctx.restore(); }
     const hot = plate.hot || 0, jx = hot ? (rnd() - .5) * hot * 9 : 0, jy = hot ? (rnd() - .5) * hot * 5 : 0;
@@ -4551,7 +4573,7 @@ function ceImg(parent, src, css) { const d = document.createElement('img'); d.sr
 function ceRing(lay, x, y, s, col) { if (CE.skip) return; const r = ceEl(lay, 'ce-ring', { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px', borderColor: col, boxShadow: `0 0 24px ${col}` });
   ceA(r, [{ transform: 'scale(.15)', opacity: 1, borderWidth: '10px' }, { transform: 'scale(1.3)', opacity: 0, borderWidth: '1px' }], { duration: 560, fill: 'forwards' }).onfinish = () => r.remove(); }
 // rays always go to the back of the layer: they never cover a number, a box or a card
-function ceRays(lay, x, y, s, col, ms = 9000) { const r = ceEl(lay, 'ce-ray', { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px', background: col, webkitMask: 'url(img/ui/fx/light-leak.webp) center/contain no-repeat', mask: 'url(img/ui/fx/light-leak.webp) center/contain no-repeat' }); lay.insertBefore(r, lay.firstChild);
+function ceRays(lay, x, y, s, col, ms = 9000) { const r = ceEl(lay, 'ce-ray', { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px', background: col }); lay.insertBefore(r, lay.firstChild);   // a round glow: a one-sided leak read as a cut-off disc behind the prize
   ceA(r, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .2 }, { transform: 'scale(.94)', opacity: .7, offset: .6 }, { transform: 'scale(1.04)', opacity: .8 }], { duration: reduce ? 1 : ms, fill: 'forwards' }); return r; }
 function ceStars(lay, x, y, n, d, under) { if (CE.skip || reduce) return; if (fxLow) n = Math.ceil(n / 2);
   for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + Math.random() * .3, r = d * (.6 + Math.random() * .5), s = ceEl(lay, 'ce-tw', { left: x - 7 + 'px', top: y - 7 + 'px' }); if (under) lay.insertBefore(s, under);
@@ -4734,7 +4756,7 @@ async function prestigeRun(kind, sk, R, amount, st, before) {
   await ceSlamPump(lay, sk, { pre: '+', toL: L0, text: fmtL(L0), unit: R ? $t('pr_unit_files') : 'GB', piece: R ? 'img/bm/currency-backup.webp' : 'img/ui/fx/gb-chip.webp', done: $t(R ? 'cer_reset_done' : 'cer_sync_done'),
     target: { el: tgt, x: cx, y: ty, gulp: w => { if (fill) ceA(fill, [{ opacity: w / 3 }, { opacity: (w + 1) / 3 }], { duration: 380, fill: 'forwards' }); else tgt.style.filter = `drop-shadow(0 0 ${6 + w * 7}px #6cc0ff) drop-shadow(0 0 ${w * 6}px #6cc0ff)`; } } });
   try { await loadPanel(); } catch (_) {}
-  const pp = P && P.prestige || {}, lost = [[$t('pr_lost_p'), (before.wallet > -Infinity ? fmtL(before.wallet) : '0') + ' → 0', 1]];
+  const pp = P && P.prestige || {}, lost = before.wallet > -Infinity ? [[$t('pr_lost_p'), fmtL(before.wallet) + ' → 0', 1]] : [];
   if (!R && before.files) lost.push([$t('pr_lost_files'), before.files + ' → 0', 1]);
   if (before.lv != null) lost.push([$t('pr_lost_lv'), `Lv ${before.lv} → 1`, 1]);
   const extra = [[$t(R ? 'pr_total_files' : 'pr_total_gb'), (R ? pp.filesShort : pp.gbShort) || '-'], [$t(R ? 'pr_reset_n' : 'pr_sync_n'), P ? $t('pr_nth', R ? P.resets : P.syncs) : '-']];
@@ -4966,15 +4988,16 @@ function shadeTiles() {
     ['pass', $t('go_faster'), P.bm && P.bm.passActive ? $t('pass_days', P.bm.passDaysLeft) : $t('pass'), false],
     ['premium', $t('premium'), P.bm && P.bm.vouchers ? $t('voucher', P.bm.vouchers) : $t('upgrade_2'), false],
     ['chal', $t('daily_challenge'), P.meta ? (P.meta.keys ? $t('keys', P.meta.keys, P.meta.keyCap) : $t('again_tomorrow')) : $t('challenge'), P.meta && P.meta.keys > 0],
+    P.meta?.contest && ['contest', $t('contest'), CONTEST_NAME[P.meta.contest.theme], false],
     ['book', $t('app_book'), P.book && P.book.milestones.some(z => !z.claimed && P.book.owned >= z.at) ? $t('book_reward_ready') : $t('book_progress', P.book ? P.book.owned : apps.filter(a => a.owned).length, P.book ? P.book.total : apps.length), !!(P.book && P.book.milestones.some(z => !z.claimed && P.book.owned >= z.at))],
     ['album', $t('album'), $t('album_sub', albumCount(), ALBUM.length), false],
     ['cos', $t('cos_exchange'), P.cosmetics && P.cosmetics.items.some(c => !c.owned && c.cost <= P.cosmetics.pieces) ? $t('cos_can_buy') : $t('cos_pieces', P.cosmetics ? P.cosmetics.pieces : 0), !!(P.cosmetics && P.cosmetics.items.some(c => !c.owned && c.cost <= P.cosmetics.pieces))],
     ['ach', $t('achievements_titles'), P.meta ? $t('titles', P.meta.titles.length, P.meta.achievements.length) : $t('achievements'), false],
     ['attend', $t('daily_visit'), P.bm ? (P.bm.claimedToday ? $t('day', P.bm.streak) : $t('check_in')) : $t('check_in_2'), P.bm && (!P.bm.claimedToday || P.bm.missionsDone)],
-  ];
+  ].filter(Boolean);
   return { T, st, w, apps, newApps };
 }
-const TILE_IMG = { shop: 'bm/meta-shop', up: 'ui/asset/asset-upgrade', deck: 'ui/asset/asset-deck', data: 'bm/currency-data', reset: 'bm/currency-backup', pass: 'bm/meta-pass', premium: 'bm/badge-star-on', chal: 'bm/meta-daily-challenge', book: 'ui/asset/asset-apps', album: 'ui/mascot/a04', cos: 'ui/piece', ach: 'bm/meta-achievements', attend: 'bm/meta-attendance' };   // the menu shows the game's own coloured parts, not line icons
+const TILE_IMG = { shop: 'bm/meta-shop', up: 'ui/asset/asset-upgrade', deck: 'ui/asset/asset-deck', data: 'bm/currency-data', reset: 'bm/currency-backup', pass: 'bm/meta-pass', premium: 'bm/badge-star-on', chal: 'bm/meta-daily-challenge', contest: 'ui/mascot/b09', book: 'ui/asset/asset-apps', album: 'ui/mascot/a04', cos: 'ui/piece', ach: 'bm/meta-achievements', attend: 'bm/meta-attendance' };   // the menu shows the game's own coloured parts, not line icons
 function updateMenuDot() { updateDock(); }
 function renderShade() {
   const { T, st, w, apps, newApps } = shadeTiles(); updateMenuDot();
@@ -4991,7 +5014,7 @@ function renderShade() {
   $('shade-energy').onclick = () => openQuickHelp('energy');
   updateNoticeCover();
   stagger(shadeEl.querySelector('.grid'));
-  shadeEl.querySelectorAll('.tile').forEach(b => b.addEventListener('click', () => { if (!b.classList.contains('lock')) openSheet(b.dataset.k === 'pass' && S?.activeSpeedPass ? 'speed' : b.dataset.k); else { toast(b.querySelector('em')?.textContent || $t('not_right_now'), 'info'); } }));
+  shadeEl.querySelectorAll('.tile').forEach(b => b.addEventListener('click', () => { if (b.dataset.k === 'chal' || b.dataset.k === 'contest') chalTab = b.dataset.k === 'contest' ? 'week' : 'day'; if (!b.classList.contains('lock')) openSheet(b.dataset.k === 'contest' ? 'chal' : b.dataset.k === 'pass' && S?.activeSpeedPass ? 'speed' : b.dataset.k); else { toast(b.querySelector('em')?.textContent || $t('not_right_now'), 'info'); } }));
   $('gear').addEventListener('click', () => openSheet('settings'));
   $('vol').addEventListener('input', e => { vol = e.target.value / 100; if (A.m) A.m.gain.value = .6 * vol; sound = vol > 0; savePrefs(); });
   $('vib').addEventListener('click', e => { vibOn = !vibOn; e.currentTarget.classList.toggle('on', vibOn); e.currentTarget.setAttribute('aria-checked', vibOn); if (vibOn) buzz(20); savePrefs(); });
@@ -8089,6 +8112,26 @@ const COACH_FINGER = '<svg viewBox="0 0 48 48"><path d="M19 6a3.5 3.5 0 0 1 7 0v
 const TITLE = () => localStorage.getItem('titleOn') || '';
 const ACH_DESC = { FirstReset: $t('do_your_first_factory_reset'), FirstSync: $t('do_your_first_cloud_sync'), LastApp: $t('collect_every_last_app'), Chain10: $t('pop_a_10_chain_in'),
   Wave9: $t('overload_wave_up_to_9'), Spam1000: $t('clear_1_000_spam'), Crash100: $t('reboot_frozen_apps_100_times'), Pro10: $t('collect_10_pro_apps'), Streak30: $t('30_day_streak') };
+const MASTERY_NAME = { two_move: $t('ms_two_move'), big_plan: $t('ms_big_plan'), forecast: $t('ms_forecast'), combo: $t('ms_combo'), note: $t('ms_note'), spam_turn: $t('ms_spam_turn') };
+const MASTERY_HOW = { two_move: $t('ms_two_move_how'), big_plan: $t('ms_big_plan_how'), forecast: $t('ms_forecast_how'), combo: $t('ms_combo_how'), note: $t('ms_note_how'), spam_turn: $t('ms_spam_turn_how') };
+const MASTERY_TITLE = { two_move: $t('ms_two_move_title'), big_plan: $t('ms_big_plan_title'), forecast: $t('ms_forecast_title'), combo: $t('ms_combo_title'), note: $t('ms_note_title'), spam_turn: $t('ms_spam_turn_title') };
+const MASTERY_ART = { two_move: 'M5 7h9a4 4 0 010 8H8M11 12l-3 3 3 3', big_plan: 'M12 3l2.6 5.6 6 .7-4.4 4.2 1.2 6L12 16.6 6.600 19.500l1.200-6L3.400 9.300l6-.7z', forecast: 'M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12zM12 9.200a2.800 2.800 0 110 5.600 2.800 2.800 0 010-5.600z', combo: 'M4 19V9M10 19V5M16 19v-7M21 19H3', note: 'M9 18V6l10-2v11M9 18a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0zM19 15a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0z', spam_turn: 'M12 3l8 3v6c0 5-3.500 7.800-8 9-4.500-1.200-8-4-8-9V6zM9 12l2 2 4-4' };
+const MEDAL = [$t('medal_1'), $t('medal_2'), $t('medal_3'), $t('medal_4')];
+function masteryPop(u) {   // a medal was just earned on the board: the medal itself slides in, never a popup over the play
+  if (!MASTERY_NAME[u.id]) return;
+  const title = u.tier === MASTERY_TIER ? `<small>${$t('ms_title_got', $t('title_q', MASTERY_TITLE[u.id]))}</small>` : '';
+  toast(`<b>${MASTERY_NAME[u.id]}</b>${$t('ms_got', MEDAL[u.tier - 1])}${title}`, 'medal');
+  const el = $('toasts').lastElementChild; if (!el) return;
+  el.querySelector('svg')?.remove(); el.classList.add('ms', 't' + u.tier); el.insertAdjacentHTML('afterbegin', `<span class="ms-m">${svg(MASTERY_ART[u.id])}</span>`); sfx.badge(); buzz([14, 30, 20]);
+}
+const MASTERY_TIER = 3;   // the title comes with the third medal
+function masteryCards(m) {
+  const list = m.mastery || []; if (!list.length) return '';
+  const on = TITLE();
+  return `<div class="h3 ms-h">${$t('ms_head')}<span class="note">${$t('ms_sub')}</span></div><div class="ms-g">${list.map(a => { const full = a.tier >= a.tiers, title = MASTERY_TITLE[a.id], pct = full ? 100 : Math.min(100, (a.now - a.from) / Math.max(1, a.goal - a.from) * 100);
+    return `<div class="ms t${a.tier}"><span class="ms-m">${svg(MASTERY_ART[a.id])}</span><b>${MASTERY_NAME[a.id]}</b><small>${MASTERY_HOW[a.id]}</small><div class="ms-s">${Array.from({ length: a.tiers }, (_, i) => `<i class="${i < a.tier ? 'on' : ''}"></i>`).join('')}</div><div class="prog"><i style="width:${Math.max(0, pct)}%"></i></div><em>${full ? $t('ms_full') : a.now.toLocaleString() + ' / ' + a.goal.toLocaleString()}</em>
+      ${a.tier >= MASTERY_TIER ? (on === title ? `<span class="cap on">${$t('equipped')}</span>` : `<button class="btn skin gold sm" data-equip="${title}">${$t('title_q', title)}</button>`) : `<span class="ms-t">${$t('title_q', title)}</span>`}</div>`; }).join('')}</div>`;
+}
 function renderAch(b) {
   $('sheet-t').textContent = $t('achievements_titles'); $('sheet-w').textContent = '';
   const m = P.meta, on = TITLE(), got = m.achievements.filter(a => a.got).length;
@@ -8100,7 +8143,7 @@ function renderAch(b) {
       <div class="t"><b class="fit1" style="display:block">${$t('title_q', a.title)}</b><div class="m fit1">${ACH_DESC[a.id] || ''}</div>
       ${a.got ? '' : `<div class="prog"><i style="width:${Math.min(100, a.now / a.goal * 100)}%"></i></div><div class="note fit1">${a.now.toLocaleString()} / ${a.goal.toLocaleString()}</div>`}</div>
       ${a.got ? (on === a.title ? `<span class="cap on">${$t('equipped')}</span>` : `<button class="btn skin gold sm" data-equip="${a.title}">${$t('equip')}</button>`) : `<span class="cap">${PIECE}×${a.pieces}</span>`}</div>`).join('')}
-    ${growthAchievements(m)}`;
+    ${masteryCards(m)}${growthAchievements(m)}`;
   b.querySelectorAll('[data-equip]').forEach(x => x.onclick = () => { localStorage.setItem('titleOn', x.dataset.equip); toast($t('title_equipped', x.dataset.equip), 'ok'); sfx.badge(); renderSheet(); });
   const u = b.querySelector('[data-unequip]'); if (u) u.onclick = () => { localStorage.removeItem('titleOn'); renderSheet(); };
 }
@@ -8118,19 +8161,136 @@ const rankDemoL1 = !window.Game && /[?&]rankv2=1/.test(location.search);
 const rankedMode = m => m.challengeLeague === 'L1' || rankDemoL1;
 let chal = null;
 function renderChal(b) {
+  if (chalTab === 'week') { teachShown = ''; return renderContest(b); }
   $('sheet-t').textContent = $t('daily_challenge'); $('sheet-w').textContent = '';
   const m = P.meta, ranked = rankedMode(m), rule = m.todayChallengeRule;
   const cap = ranked ? 2 : m.keyCap, left = ranked ? m.l1Keys : m.keys;
   const keys = Array.from({ length: cap }, (_, i) => `<span class="key ${i < left ? 'on' : ''}">${KEY}</span>`).join('');
-  b.innerHTML = `<div class="ch2"><div class="top"><img class="ch2-miru" src="img/ui/mascot/j03.webp" alt=""><div><h3 class="fit1">${$t('60s_time_attack')}</h3><div class="sub">${$t('chal_same_board')}</div>
+  b.innerHTML = chalTabs() + `<div class="ch2"><div class="top"><img class="ch2-miru" src="img/ui/mascot/j03.webp" alt=""><div><h3 class="fit1">${$t('60s_time_attack')}</h3><div class="sub">${$t('chal_same_board')}</div>
       ${ranked ? `<div class="g19-rules"><span class="mtag">${RANK_RULE[rule.id]}</span><span class="mtag">${$t('g19_swipe_limit', rule.swipes)}</span></div>` : ''}</div></div>
       <div class="dk">${m.deck.map(a => `<span>${ico(a.id, 0)}<em>${a.name}</em></span>`).join('')}</div>
       <div class="st"><div><h4>${ranked ? $t('g19_day_best') : $t('my_best_2')}</h4><b class="best">${ranked ? $t('g19_points', m.l1Best) : m.bestShort + ' P'}</b></div><div><h4>${$t('keys_left_today')}</h4><div class="keys">${keys}</div>${ranked ? '' : `<span class="note fit1">${m.keyCap === 3 ? $t('keys_lv52') : $t('from_lv52_3_a_day')}</span>`}</div></div></div>
     <button class="mbtn gold big shine cta" id="chal-go" ${left ? '' : 'disabled'}>${left ? $t('start_1_keys') : $t('keys_tomorrow')}</button>
     <div class="ch2r"><div><img src="img/ui/gift.webp" alt=""><span>${$t('chal_done')}<b>${PIECE} ×1</b></span></div>${ranked ? `<div><img src="img/ui/crown.webp" alt=""><span>${$t('g19_weekly_top')}</span></div>` : `<div><img src="img/ui/rosette.webp" alt=""><span>${$t('chal_new_best')}<b>${PIECE} ×2</b></span></div>`}</div>
     <div id="rank-last" class="rank"></div><div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt="">${$t('rank_week')}<span class="note">${$t('rank_resets')}</span></div><div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
+  wireChalTabs(b);
   $('chal-go').onclick = startChallenge;
   loadRank(ranked);
+}
+// ---- weekly contest: one shared board for everyone, 30 swipes, ranked against other players (core Contest.kt) ----
+let chalTab = 'day';
+const chalTabs = () => `<div class="px-tabs ch-tabs" role="tablist"><button role="tab" data-chtab="day" class="${chalTab === 'day' ? 'on' : ''}" aria-selected="${chalTab === 'day'}">${$t('daily_challenge')}</button><button role="tab" data-chtab="week" class="${chalTab === 'week' ? 'on' : ''}" aria-selected="${chalTab === 'week'}">${$t('contest')}</button></div>`;
+const wireChalTabs = b => b.querySelectorAll('[data-chtab]').forEach(x => x.onclick = () => { if (chalTab === x.dataset.chtab) return; chalTab = x.dataset.chtab; sfx.snap(); renderSheet(); });
+const CONTEST_NAME = { plan: $t('contest_plan'), spam: $t('contest_spam'), fever: $t('contest_fever') };
+const CONTEST_RULE = { plan: $t('contest_plan_rule'), spam: $t('contest_spam_rule'), fever: $t('contest_fever_rule') };
+const CONTEST_MIRU = { plan: 'i06', spam: 'c06', fever: 'b04' };
+const CONTEST_RUNS = 3;   // ranked runs a day (functions/weekly_rank.py CONTEST_ATTEMPTS)
+const utcDay = () => Math.floor(Date.now() / 864e5);
+const contestLeft = () => { try { const v = JSON.parse(localStorage.getItem('contest-left') || 'null'); return v && v.day === utcDay() ? v.left : CONTEST_RUNS; } catch (e) { return CONTEST_RUNS; } };
+const contestLeftSet = n => localStorage.setItem('contest-left', JSON.stringify({ day: utcDay(), left: Math.max(0, n) }));
+const ptsNum = x => Number(String(x.score).replace(/[^0-9]/g, '').slice(0, 7) || 0);
+function renderContest(b) {
+  $('sheet-t').textContent = $t('contest'); $('sheet-w').textContent = '';
+  const c = P.meta.contest, left = contestLeft();
+  b.innerHTML = chalTabs() + `<div class="pst pst-ct ct-${c.theme}"><img class="pst-i ct-miru" src="img/ui/mascot/${CONTEST_MIRU[c.theme]}.webp" alt=""><div class="pst-t"><span>${$t('contest_theme')}</span><b class="fit1">${CONTEST_NAME[c.theme]}</b><div class="ct-rule">${CONTEST_RULE[c.theme]}</div></div></div>
+    <div class="ct-dk"><div class="ct-dkh"><b>${$t('contest_same')}</b><span>${ic('clock', 'width:14px;height:14px')}${evLeft(Math.max(0, c.endsAt - Date.now()))}</span></div><div class="ct-apps">${c.deck.map(a => `<i title="${a.name}">${ico(a.id, 0)}</i>`).join('')}</div></div>
+    <div id="ct-me"></div>
+    <button class="mbtn gold big shine cta" id="contest-go">${left ? $t('contest_go') : $t('contest_practice')}</button>
+    <div class="ct-left">${left ? $t('contest_left', left) : $t('contest_left_0')}</div>
+    <div id="rank-last" class="rank"></div>
+    <div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt="">${$t('rank_week')}<span class="note">${$t('rank_resets')}</span></div>
+    <div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
+  wireChalTabs(b); $('contest-go').onclick = startContest; loadContestRank();
+}
+async function contestRank() {
+  if (window.Game) {
+    if (!window.Game.rankTop) return null;
+    if (window.Game.rankSubmitRun && acctInfo().signedIn) await rankAsk('rankSubmitRun', 'contest');
+    const o = await rankAsk('rankTop', rankBoard(new Date(), 'C1')); return o.ok ? o.info : null;
+  }
+  const row = (name, score, x = {}) => ({ name, score: String(score), ...x });   // browser preview
+  return { signedIn: true, top: [row('#e8a9f2', 912), row('#77b1c0', 874), row('#a1f2d3', 851), row('#c03d9e', 790), row('#5b21aa', 742)], mine: row('#3fd0e1', 512, { me: true, rank: 14 }), next: row('#90aa3b', 540, { rank: 13 }) };
+}
+async function loadContestRank() {
+  const el = $('rank-list'), me = $('ct-me'), r = await contestRank();
+  if (!el || el !== $('rank-list')) return;
+  if (!r) { el.innerHTML = `<div class="note">${$t('rank_offline')}</div>`; return; }
+  const top = r.top || [], line = (x, n) => `<div class="rk ${x.me ? 'me' : ''}"><b>${n}</b><span class="g19-title">${rankName(x.name || '')}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}</span><span class="t-gold">${$t('g19_points', ptsNum(x).toLocaleString())}</span></div>`;
+  const podium = top.length >= 3 ? `<div class="ct-pod">${[1, 0, 2].map(i => `<div class="p${i + 1}${top[i].me ? ' me' : ''}"><span>${top[i].me ? $t('rank_me') : rankName(top[i].name || '')}</span><b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}</i></div>`).join('')}</div>` : '';
+  const rest = top.map((x, i) => [x, i + 1]).slice(podium ? 3 : 0).map(([x, n]) => line(x, n)).join('');
+  const inTop = top.findIndex(x => x.me), mine = r.mine || (inTop >= 0 ? { ...top[inTop], rank: inTop + 1 } : null);
+  el.innerHTML = (podium + rest || `<div class="note">${$t('contest_first')}</div>`) + (r.mine && inTop < 0 ? line({ ...r.mine, me: true }, Number(r.mine.rank)) : '')
+    + (r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`);
+  const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
+  if (mine && me) { const next = r.next || (inTop > 0 ? { ...top[inTop - 1], rank: inTop } : null), gap = next ? Math.max(1, ptsNum(next) - ptsNum(mine) + 1) : 0;
+    me.innerHTML = `<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><b>${$t('rank_n', Number(mine.rank))}</b></div><div class="ct-nx">${next ? `<span>${$t('contest_next', Number(next.rank))}</span><b>${$t('contest_gap', gap.toLocaleString())}</b>` : `<span>${$t('contest_top')}</span><b>${$t('contest_hold')}</b>`}</div></div>`; }
+  loadContestLast();
+}
+async function loadContestLast() {
+  const el = $('rank-last'), o = window.Game ? (window.Game.rankResult && acctInfo().signedIn ? await rankAsk('rankResult', rankBoard(new Date(Date.now() - 7 * 864e5), 'C1')) : {}) : { ok: true, info: { rank: 7, tier: 'top10', of: 214 } };
+  if (!el || el !== $('rank-last') || !o.ok || !o.info || !o.info.rank) return;
+  const k = RANK_TIER[o.info.tier];
+  el.innerHTML = `<div class="rk last"><b>${Number(o.info.rank)}</b><span>${$t('rank_last_week', Number(o.info.of))}${k ? ` <em>${$t(k)}</em>` : ''}</span></div>`;
+}
+let contestOpen = false;   // true while a start is on its way
+async function contestLeftover() {   // the page was reloaded in the middle of a run: close it, the host still sends its moves
+  contestOpen = true; const o = await api('contestEnd').catch(() => ({})); contestOpen = false;
+  if (o.state && !chal) { applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state); renderLane(o.state); }
+}
+async function startContest() {
+  planPopQ = null; if (chal || contestOpen) return;
+  const go = $('contest-go'); if (go) go.disabled = true;
+  let ranked = false;
+  if (window.Game?.rankBegin && acctInfo().signedIn) {   // no server answer: the run still plays, only unranked
+    const r = await Promise.race([rankAsk('rankBegin', 'contest'), new Promise(f => setTimeout(() => f({ ok: false, reason: 'slow' }), 6000))]);
+    ranked = !!r.ok; if (ranked) contestLeftSet(r.info?.left ?? 0); else if (r.reason === 'attempt_limit') contestLeftSet(0);
+  } else if (!window.Game) { ranked = contestLeft() > 0; contestLeftSet(contestLeft() - 1); }
+  contestOpen = true; const o = await api('contestStart');
+  if (!o.ok) { contestOpen = false; if (go) go.disabled = false; toast(o.reason === 'week_close' ? $t('contest_closing') : $t('challenge_already_running'), 'err'); return; }
+  closeAll(); const c = o.state.contest;
+  chal = { contest: true, ranked, ends: Date.now() + c.remainingMs, auto: autoOn, points: 0, left: c.swipesLeft, free: true, streak: burstStreak }; burstStreak = 0; streakBadge(0, 0); autoOn = false; contestOpen = false;
+  document.body.classList.add('chal-free', 'chal-on', 'contest-on');
+  const bar = document.createElement('div'); bar.id = 'ct-rule'; bar.innerHTML = `<b>${CONTEST_NAME[c.theme]}</b><em>${CONTEST_RULE[c.theme]}</em>`; document.body.appendChild(bar);
+  $('chud').classList.add('on'); applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state); renderLane(o.state); laneGeo(); layout(); placeLane();
+  phone('ui.levelup', .4);
+  if (!ranked) toast($t('contest_unranked'), 'info');
+  const tick = () => {
+    if (!chal?.contest) return;
+    const left = Math.max(0, chal.ends - Date.now());
+    $('chud-t').innerHTML = `<small>${$t('contest_left_n')}</small>${chal.left}`; $('chud-s').textContent = $t('g19_points', chal.points.toLocaleString());
+    $('chud').classList.toggle('hurry', chal.left <= 5 || left < 15000);
+    if (!left) endContest();
+  };
+  tick(); chal.timer = setInterval(tick, 150);
+}
+function contestBank() {   // the points reach the score board when the big number lands on it (or at once if the next swipe comes first)
+  if (!chal?.contest || chal.next == null || chal.next === chal.points) return;
+  const n = chal.next - chal.points, el = $('chud-s'); chal.points = chal.next; el.textContent = $t('g19_points', chal.points.toLocaleString());
+  if (!reduce) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 280 });
+  if (n < 10) floatPop(el, '+' + n, 'energy');
+}
+async function endContest() {
+  if (!chal?.contest || chal.ending || boardBusy || busy) return;
+  chal.ending = true; clearInterval(chal.timer);
+  const mode = chal, o = await api('contestEnd');
+  autoOn = mode.auto; chal = null; burstStreak = 0; streakBadge(0, 0); burstStreak = mode.streak; $('chud').classList.remove('on', 'hurry'); document.body.classList.remove('chal-free', 'chal-on', 'contest-on'); $('ct-rule')?.remove();
+  if (o.state) { applyState(o.state); wallet.v = wallet.to = wallet.shown = L(o.state.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(o.state); renderLane(o.state); laneGeo(); layout(); placeLane(); }
+  const back = async () => { $('chres').classList.remove('on'); armScrim(); await loadPanel().catch(() => {}); chalTab = 'week'; openSheet('chal'); };
+  if (!o.ok) return back();
+  track('contest_end', { points: o.points, theme: o.theme, ranked: mode.ranked });
+  const el = $('chres');
+  el.innerHTML = `<div class="card cr-fancy"><div class="pt pt-ch"><div class="pt-r"></div><img class="pt-m" src="img/ui/mascot/${CONTEST_MIRU[o.theme]}.webp" alt=""><span class="pt-l">${$t('contest_over')}</span><div class="cr-score"><div class="amt"><span class="v t-gold" id="cr-v">0</span></div></div></div>
+    <div id="cr-rank">${mode.ranked ? `<div class="note">${$t('contest_checking')}</div>` : `<div class="note">${$t('contest_unranked')}</div>`}</div><button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div>`;
+  el.classList.add('on'); sfx.stamp(); buzz([30, 40, 60]); updateNoticeCover(); $('chres-ok').onclick = back;
+  const v = $('cr-v'), t0 = performance.now() + 250, step = t => { const f = clamp((t - t0) / 900, 0, 1); v.textContent = $t('g19_points', Math.round(o.points * (1 - Math.pow(1 - f, 3))).toLocaleString()); if (f < 1) requestAnimationFrame(step); else { sfx.payoff?.(4); if (!reduce) v.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 }); } };
+  if (reduce) v.textContent = $t('g19_points', o.points.toLocaleString()); else requestAnimationFrame(step);
+  if (!mode.ranked) return;
+  const r = await contestRank(), box = $('cr-rank'); if (!box) return;
+  const at = r?.mine || (r?.top || []).map((x, i) => ({ ...x, rank: i + 1 })).find(x => x.me);
+  if (!at) { box.innerHTML = `<div class="note">${$t('contest_later')}</div>`; return; }
+  const best = ptsNum(at), next = r.next, cell = (l, x) => `<div class="cr-c"><span>${l}</span><b>${x}</b></div>`;
+  box.innerHTML = `<div class="cr-cells">${cell($t('contest_my_rank'), $t('rank_n', Number(at.rank)))}${cell($t('contest_best'), $t('g19_points', best.toLocaleString()))}${next ? cell($t('contest_next', Number(next.rank)), $t('contest_gap', Math.max(1, ptsNum(next) - best + 1).toLocaleString())) : ''}</div>`;
+  sfx.badge(); if (!reduce) box.firstChild.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
 }
 // ---- weekly ranking of the daily challenge (same board for everyone, so one global list per ISO week) ----
 function rankBoard(d = new Date(), league = d.getTime() >= RANK_L1_FROM ? 'L1' : 'L0') {
@@ -8212,7 +8372,9 @@ async function startChallenge() {
   planPopQ = null;
   if (chal) return;
   const go = $('chal-go'); if (go) go.disabled = true;
-  const ranked = rankedMode(P.meta), o = await api(ranked ? 'challengeStartV2' : 'challengeStart');
+  const ranked = rankedMode(P.meta);
+  if (ranked && window.Game?.rankBegin && acctInfo().signedIn) await Promise.race([rankAsk('rankBegin', 'daily'), new Promise(f => setTimeout(f, 6000))]);   // the server counts only runs it opened
+  const o = await api(ranked ? 'challengeStartV2' : 'challengeStart');
   if (!o.ok) {
     if (go) go.disabled = false;
     toast(o.reason === 'keys' ? $t('no_keys_left_today') : o.reason === 'utc_close' ? $t('g19_utc_close') : $t('challenge_already_running'), 'err');
@@ -8402,10 +8564,11 @@ function laneDrop() {
   document.body.appendChild(c);
   c.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${to.left - r.left}px,${to.top - r.top}px) scale(1.25)`, opacity: .2 }], { duration: 240, easing: 'cubic-bezier(.5,0,.9,.6)' }).onfinish = () => c.remove();
 }
-const laneWanted = st => !!(started && !chal && st && st.boardGoal);
+const laneWanted = st => !!(started && st && (chal ? chal.contest && st.contest : st.boardGoal));
+const NO_GOAL = { id: 0, kind: 'burst', target: 1, progress: 0 };   // the contest has no board goal; its slot is hidden
 // 12-20 renewal: header row B (28px pills) sits 8px under row A; the lane (one app row tall) 10px under it. Measured from the DOM, so 640-tall letterboxed screens line up too
 function laneGeo() {
-  const cb = cv.getBoundingClientRect(), lv = $('stage-lv').getBoundingClientRect(), en = $('stage-energy').getBoundingClientRect(); if (!cb.height) return;
+  const cb = cv.getBoundingClientRect(), cu = $('chud'), lv = chal?.contest ? { height: 1, bottom: cu.offsetTop + cu.offsetHeight + 3 } : $('stage-lv').getBoundingClientRect(), en = $('stage-energy').getBoundingClientRect(); if (!cb.height) return;
   const k = H / cb.height, top = Math.round((lv.height ? lv.bottom : en.height ? en.bottom : cb.top + 36) + 8);
   document.documentElement.style.setProperty('--gm-top', top + 'px');
   MINIY = (top + 14 - cb.top) * k; MINIK = 14 * k / 26; if (en.width) MINIR = (en.right - cb.left) * W / cb.width;
@@ -8429,11 +8592,11 @@ function renderLane(st) {
   if (!on) { laneGoal = null; if (laneFold) { laneFold = false; document.body.classList.remove('stage-fold', 'fold-peek'); } return; }
   { const sg0 = st.specialStage, f = !!(sg0 && sg0.activeMs > 0); if (f) twistEnd = performance.now() + sg0.activeMs; if (f !== laneFold) { laneFold = f; document.body.classList.toggle('stage-fold', f); if (!f) document.body.classList.remove('fold-peek'); else twistStart(sg0.kind); } }   // C: the twist stage folds the header and the dock
   laneJudge(st); laneSetPlay(st); el.classList.toggle('rm', !!reduce);
-  if (st.forecastPlan && !chal && !(st.specialStage && st.specialStage.activeMs > 0)) learn('plan', $t('lane_plan_tip'));
-  const fc = st.nextRefill, g = st.boardGoal, heat = st.spamHeatPermille > 0, sg = st.specialStage || null;   // specialStage: proposed 12-20 contract, read only if present
+  if (st.forecastPlan && (!chal || chal.contest) && !(st.specialStage && st.specialStage.activeMs > 0)) learn('plan', $t('lane_plan_tip'));
+  const fc = st.nextRefill, g = st.boardGoal || NO_GOAL, heat = st.spamHeatPermille > 0, sg = st.specialStage || null;   // specialStage: proposed 12-20 contract, read only if present
   const live = !!(sg && sg.activeMs > 0), at = sg && !live && sg.startsInSwipes > 0 ? sg.startsInSwipes : 0;
   const pn = !live && st.patternNote && Array.isArray(st.patternNote.apps) && st.patternNote.apps.length ? st.patternNote : null;
-  const fp = !live && !chal && st.forecastPlan && (st.forecastPlan.phase === 'possible' || st.forecastPlan.phase === 'ready') ? st.forecastPlan : null;   // 12-20 two-move plan: possible marks sourceSlot, ready marks slot 1 (the rows light on the board)
+  const fp = !live && (!chal || chal.contest) && st.forecastPlan && (st.forecastPlan.phase === 'possible' || st.forecastPlan.phase === 'ready') ? st.forecastPlan : null;   // 12-20 two-move plan: possible marks sourceSlot, ready marks slot 1 (the rows light on the board)
   if (at === 1) bugIntro();
   const key = [fc ? fc.join(',') : '-', g.id, g.progress, g.target, g.kind, heat, at, live ? sg.kind + (sg.bonusLeft ?? '') : '', pn ? pn.id + '.' + pn.startsAtSlot + '.' + pn.apps.length : '', fp ? fp.phase + fp.app + (fp.sourceSlot ?? 2) : '', document.documentElement.lang].join('|');
   if (key !== laneKey) {
@@ -8472,6 +8635,7 @@ function renderLane(st) {
     laneSide();
   }
   // goal done: the core already paid 1 cell. Celebrate only when the id steps up by one in this page life (reloads and resets never re-celebrate)
+  if (g === NO_GOAL) laneGoal = null;
   if (laneGoal && g.id === laneGoal.id + 1) { const ge = el.querySelector('.ln-goal'); ge.classList.remove('tick'); void ge.offsetWidth; if (!reduce) ge.classList.add('tick');
     pops.push({ x: 300, y: ROW0 + 34, text: $t('lane_goal_done'), t: 0, life: 1.5, rot: -.03, size: 17, col0: ['#FFFFFF', '#34C759'] }); sfx.badge(); buzz([12, 30, 18]);
     after(.8, () => miruSay('a04', 'goal_done', { gap: 2500 })); }
@@ -8504,7 +8668,7 @@ const el0 = () => $('lane');
 let planPopQ = null, planPopUntil = 0;
 function planPump() {   // the two-move success pop: once per reply, after the move's animation; waits only for a full level-up card
   const q = planPopQ; if (!q) return;
-  if (chal || !laneOn) { planPopQ = null; return; }
+  if (chal && !chal.contest || !laneOn) { planPopQ = null; return; }
   if (boardBusy || busy) return;
   const now = performance.now();
   if (!$('l3').hidden || uiModalOpen() || vnCur) { q.t0 = -1; return; }   // a card or another guide is up: show it when the board is back
@@ -8855,7 +9019,8 @@ function renderQuickHelp() {
     else body = $t('look_wallet');
     action = goalReady() ? $t('goal_buy_go', GOAL.name) : GOAL?.kind === 'app' ? $t('app_store') : $t('road_see'); ready = true;   // a level-locked goal has nothing to buy yet: show the road instead
   } else if (detailKind === 'wallet') {
-    title = P$(st.wallet, st.walletShort); body = $t('look_wallet');
+    emptyCard = true; body = ''; title = beTop('d04', $t('wl_say'));
+    extra = `<div class="be-bat wl-now"><img src="img/bm/currency-p.webp" alt=""><div><small>${$t('gl_have')}</small><b>${P$(st.wallet, st.walletShort)}</b></div></div><div class="be-list wl-go"><button data-be-go="shop">${svg(ICONP.shop)}<span>${$t('app_store')}<small>${$t('wl_shop')}</small></span><i>›</i></button><button data-be-go="up">${svg('M12 20V5M5 12l7-7 7 7')}<span>${$t('upgrade')}<small>${$t('wl_up')}</small></span><i>›</i></button></div>`;
   } else if (detailKind === 'level') {
     // Trophy Road (Brawl Stars / Clash Royale): the next unlocks laid out by level, so the long goal is always in sight
     const road = lvRoad(st.level, 5), pct = Math.min(100, Math.round(((P && P.levelProgress) || 0) / 10)), gap = road.length ? road[0][0] - st.level : 0;
@@ -10294,7 +10459,7 @@ $('vn').querySelector('.vn-box').addEventListener('keydown', e => {
 });
 if (vnQ.length) vnPump = setInterval(vnTry, 700);
 window.__api = api; window.__load = () => loadPanel(); window.__goal = g => { GOAL = g; openQuickHelp('goal'); }; window.__srcfx = setSourceFx; window.__aq = (i, t, s, o, stamp) => { showAcquisition(i, t, s, true, o); const e = document.querySelector('#acquisition .aq-stamp'); if (e && stamp) e.textContent = stamp; }; window.__ico = ico; window.__stars = starsRow; window.__best = offerDouble;   // QA: receipt card mock-ups   // QA: show the goal card for a given goal
- window.__sheet = k => openSheet(k); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
+ window.__sheet = k => openSheet(k); window.__medal = masteryPop; window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
 // S5 resting spot: between lines Miru sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
 // A red dot means she holds a tip (the next best action); a tap hears it, else one idle line. Hidden while she talks.
 function mrestTick() {

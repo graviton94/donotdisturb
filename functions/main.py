@@ -21,9 +21,11 @@ from firebase_functions import https_fn, pubsub_fn, scheduler_fn
 from play_billing import Billing, DAY_MS, Publisher, PublisherError, ReceiptError, SCOPE, account_key
 from play_store import PlayStore
 from cloud_save import revision, valid_write, write_choice
-from rank_replay import check_save, replay
+from rank_replay import check_save, replay, replay_contest
 from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
-                         attempt_shape, checking, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score)
+                         attempt_shape, checking, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score,
+                         CONTEST_ATTEMPTS, CONTEST_MS, contest_board, contest_key, contest_reason, contest_shape,
+                         contest_week, reject_contest)
 
 initialize_app()
 
@@ -351,6 +353,101 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
     return update(db.transaction())
 
 
+@https_fn.on_call(region=REGION, max_instances=10)
+def beginContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
+    """Weekly contest: hand out one of today's runs. The board itself is the same for everyone all week."""
+    now, day, date, _, db, uid, _ = _rank_context(req)
+    if contest_week((now + CONTEST_MS) // DAY_MS) != contest_week(day):
+        return {"ok": False, "reason": "week_ending"}
+    board = contest_board(date)
+    public_id = rank_id(board, uid)
+    ref = db.collection("weekly").document(board)
+    private = ref.collection("daily").document(public_id)
+    owner = db.collection("weeklyRankOwners").document(uid).collection("weeks").document(board)
+    run_id = secrets.token_hex(16)
+
+    @firestore.transactional
+    def issue(tx):
+        header = ref.get(transaction=tx).to_dict() or {}
+        old = private.get(transaction=tx).to_dict() or {}
+        runs = issue_run(old.get("runs", {}), run_id, day, now, CONTEST_ATTEMPTS)
+        if header.get("settled") or runs is None:
+            return {"ok": False, "reason": "attempt_limit"}
+        tx.set(private, {"owner": uid, "runs": runs}, merge=True)
+        tx.set(owner, {"at": firestore.SERVER_TIMESTAMP})
+        return {"ok": True, "runId": run_id, "week": contest_week(day), "durationMs": CONTEST_MS,
+                "left": CONTEST_ATTEMPTS - runs[run_id]["attempt"]}
+
+    return issue(db.transaction())
+
+
+@https_fn.on_call(region=REGION, max_instances=10)
+def submitContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
+    """Replay the run in the Kotlin core and keep the player's best score of the week."""
+    now, today, _, _, db, uid, _ = _rank_context(req)
+    payload = req.data
+    if not isinstance(payload, dict) or not run_id_ok(payload.get("runId")):
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.INVALID_ARGUMENT, "invalid run")
+    run_id = payload["runId"]
+    check_id = secrets.token_hex(16)
+    # a run opened just before midnight still belongs to the day (and week) it was opened on
+    for day in (today, today - 1):
+        board = contest_board(datetime.date(1970, 1, 1) + datetime.timedelta(days=day))
+        public_id = rank_id(board, uid)
+        ref = db.collection("weekly").document(board)
+        private = ref.collection("daily").document(public_id)
+        if open_run((private.get().to_dict() or {}).get("runs", {}), run_id, day):
+            break
+    else:
+        return {"accepted": False, "reason": "invalid_or_used_run"}
+    public = ref.collection("scores").document(public_id)
+
+    @firestore.transactional
+    def reserve(tx):
+        runs = (private.get(transaction=tx).to_dict() or {}).get("runs", {})
+        run = open_run(runs, run_id, day)
+        if not run:
+            return None, "invalid_or_used_run"
+        if checking(run, now):
+            return None, "processing"
+        runs[run_id] = {**run, "checkId": check_id, "checkingUntil": now + 15_000}
+        tx.set(private, {"runs": runs}, merge=True)
+        return run, None
+
+    run, rejected = reserve(db.transaction())
+    if rejected:
+        return {"accepted": False, "reason": rejected}
+    reason = reject_contest(payload, now - run["startedAtMs"]) if contest_shape(payload) else "invalid_payload"
+    if not reason:
+        try:
+            reason = contest_reason(payload, replay_contest(contest_week(day), payload["moves"]))
+        except (ValueError, OSError):
+            raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "rank verification unavailable") from None
+
+    @firestore.transactional
+    def update(tx):
+        header = ref.get(transaction=tx).to_dict() or {}
+        old = private.get(transaction=tx).to_dict() or {}
+        runs = old.get("runs", {})
+        current = open_run(runs, run_id, day)
+        if header.get("settled") or not current or current.get("checkId") != check_id:
+            return {"accepted": False, "reason": "invalid_or_used_run"}
+        runs[run_id] = {**current, "used": True}
+        if reason:
+            tx.set(ref.collection("rejected").document(public_id).collection("runs").document(run_id),
+                   {"reason": reason, "at": firestore.SERVER_TIMESTAMP})
+            tx.set(private, {"runs": runs}, merge=True)
+            return {"accepted": False, "reason": reason}
+        points, best = payload["points"], old.get("best", -1)
+        tx.set(private, {"runs": runs, "best": max(points, best)}, merge=True)
+        if points > best:
+            tx.set(public, {"points": points, "name": "#" + public_id[:6], "titleId": payload["titleId"],
+                            "rankKey": contest_key(points, now, public_id), "at": firestore.SERVER_TIMESTAMP})
+        return {"accepted": True, "points": points, "best": max(points, best)}
+
+    return update(db.transaction())
+
+
 def _tier(rank: int) -> str:
     return 'first' if rank == 1 else 'top10' if rank <= 10 else 'top100' if rank <= 100 else 'participant'  # core grantWeekly tier ids
 
@@ -362,11 +459,16 @@ def settleWeekly(event: scheduler_fn.ScheduledEvent) -> None:  # noqa: N802
     settling on Korean Monday would close the week 9 hours early. The app claims the reward through the core, once per board."""
     db = firestore.client()
     today = datetime.datetime.now(datetime.timezone.utc).date()
-    board = board_for(today - datetime.timedelta(days=7))
+    last_week = today - datetime.timedelta(days=7)
+    for board in (board_for(last_week), contest_board(last_week)):
+        _settle(db, board)
+
+
+def _settle(db, board: str) -> None:
     ref = db.collection('weekly').document(board)
     if (snap := ref.get()).exists and snap.to_dict().get('settled'):
         return
-    l1 = board.endswith('-L1')
+    l1 = not board.endswith('-L0')
     ranking = 'rankKey' if l1 else 'scoreLog'
     docs = list(ref.collection('scores').order_by(ranking, direction=firestore.Query.DESCENDING).stream())
     if l1:

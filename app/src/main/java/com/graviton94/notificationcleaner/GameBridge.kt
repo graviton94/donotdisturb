@@ -10,7 +10,6 @@ import android.os.Vibrator
 import android.provider.Settings
 import android.webkit.JavascriptInterface
 import com.graviton94.notificationcleaner.core.AwayClock
-import com.graviton94.notificationcleaner.core.ChallengeLeague
 import com.graviton94.notificationcleaner.core.CloudItem
 import com.graviton94.notificationcleaner.core.CloudUpgradeSelection
 import com.graviton94.notificationcleaner.core.GameState
@@ -192,10 +191,10 @@ class GameBridge(private val context: Context) {
             } ?: """{"ok":false,"reason":"sync_selection"}"""
             "meta" -> session.meta(t)
             "challengeStart" -> session.challengeStart(t)
-            "challengeStartV2" -> session.challengeStartV2(t).also {
-                if (JSONObject(it).optBoolean("ok")) rankedStartUid = account?.uid
-            }
-            "challengeEnd" -> session.challengeEnd(t).also { rememberL1(it, t) }
+            "challengeStartV2" -> session.challengeStartV2(t)
+            "challengeEnd" -> session.challengeEnd(t).also { rememberRun("daily", it) }
+            "contestStart" -> session.contestStart(t)
+            "contestEnd" -> session.contestEnd(t).also { rememberRun("contest", it) }
             "claimGrowthMission" -> session.claimGrowthMission(a.optString("period"), t)
             "claimAchievementRank" -> session.claimAchievementRank(a.optString("id"), t)
             "buyCloud" -> session.buyCloud(a.optString("item"), t)
@@ -450,41 +449,64 @@ class GameBridge(private val context: Context) {
         }
     }
 
-    private var rankedStartUid: String? = null
+    /** A ranked run opened on the server: the daily challenge ("daily") or the weekly contest ("contest"). */
+    private class RankedRun(val kind: String, val uid: String, val runId: String, val period: Long)
+    private var rankedRun: RankedRun? = null
     private val rankPrefs get() = context.getSharedPreferences("rank-pending", 0)
 
-    private fun rememberL1(output: String, now: Long) {
-        val started = rankedStartUid
-        rankedStartUid = null
-        val result = JSONObject(output)
-        if (started == null || account?.uid != started || ChallengeLeague.at(now) != "L1" ||
-            !result.optBoolean("ok") || !result.has("weeklyPoints")) return
-        val old = pendingRank(now, started)
-        if (old != null && old.optInt("points") >= result.optInt("weeklyPoints")) return
-        val next = JSONObject().put("uid", started).put("day", result.optLong("utcDay"))
-            .put("attempt", result.optInt("attempt")).put("points", result.optInt("weeklyPoints"))
-            .put("titleId", result.optString("titleId"))
-        rankPrefs.edit().putString("daily", next.toString()).apply()
-    }
-
-    private fun pendingRank(now: Long, uid: String): JSONObject? =
-        runCatching { JSONObject(rankPrefs.getString("daily", null).orEmpty()) }.getOrNull()
-            ?.takeIf { it.optString("uid") == uid && it.optLong("day") == now / 86_400_000L }
-
+    /** The page calls this just before a ranked start. Without an answer the run still plays, only unranked. */
     @JavascriptInterface
-    fun rankSubmitL1(id: String) {
+    fun rankBegin(id: String, kind: String) {
         val act = activity ?: return cb("onRank", id, false, "unavailable", null)
         val acc = account?.takeIf { it.enabled } ?: return cb("onRank", id, false, "guest", null)
         val uid = acc.uid ?: return cb("onRank", id, false, "guest", null)
-        val claim = synchronized(lock) { pendingRank(now(), uid) } ?: return cb("onRank", id, false, "none", null)
+        val contest = kind == "contest"
+        synchronized(lock) { rankedRun = null }
         act.lifecycleScope.launch {
-            if (acc.uid != uid) return@launch cb("onRank", id, false, "guest", null)
             try {
-                val ok = acc.submitWeeklyL1(claim.getLong("day"), claim.getInt("attempt"), claim.getInt("points"), claim.getString("titleId"), uid)
+                val r = acc.beginRun(if (contest) "beginContest" else "beginWeeklyL1")
+                val ok = r.optBoolean("ok") && acc.uid == uid
                 if (ok) synchronized(lock) {
-                    if (rankPrefs.getString("daily", null) == claim.toString()) rankPrefs.edit().remove("daily").apply()
+                    rankedRun = RankedRun(if (contest) "contest" else "daily", uid, r.getString("runId"), r.getLong(if (contest) "week" else "utcDay"))
                 }
-                cb("onRank", id, ok, if (ok) "ok" else "not_open", null)
+                cb("onRank", id, ok, if (ok) "ok" else r.optString("reason", "refused"), JSONObject().put("left", r.optInt("left", 0)))
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { cb("onRank", id, false, "error", null) }
+        }
+    }
+
+    /** Keeps the finished run until the server takes it. */
+    private fun rememberRun(kind: String, output: String) {
+        val run = rankedRun ?: return
+        rankedRun = null
+        val r = JSONObject(output)
+        val period = if (kind == "contest") r.optLong("week", -1) else r.optLong("utcDay", -1)
+        val moves = r.optJSONArray(if (kind == "contest") "moves" else "rankMoves")
+        if (run.kind != kind || account?.uid != run.uid || !r.optBoolean("ok") || period != run.period || moves == null) return
+        val next = JSONObject().put("uid", run.uid).put("runId", run.runId).put("moves", moves)
+            .put("points", r.optInt(if (kind == "contest") "points" else "weeklyPoints")).put("titleId", r.optString("titleId"))
+        rankPrefs.edit().putString(kind, next.toString()).apply()
+    }
+
+    @JavascriptInterface
+    fun rankSubmitL1(id: String) = rankSubmitRun(id, "daily")
+
+    @JavascriptInterface
+    fun rankSubmitRun(id: String, kind: String) {
+        val act = activity ?: return cb("onRank", id, false, "unavailable", null)
+        val acc = account?.takeIf { it.enabled } ?: return cb("onRank", id, false, "guest", null)
+        val uid = acc.uid ?: return cb("onRank", id, false, "guest", null)
+        val raw = rankPrefs.getString(kind, null) ?: return cb("onRank", id, false, "none", null)
+        val claim = runCatching { JSONObject(raw) }.getOrNull()?.takeIf { it.optString("uid") == uid } ?: return cb("onRank", id, false, "none", null)
+        act.lifecycleScope.launch {
+            try {
+                val reason = acc.submitRun(if (kind == "contest") "submitContest" else "submitWeeklyL1",
+                    claim.getString("runId"), claim.getInt("points"), claim.optString("titleId"), claim.getJSONArray("moves"))
+                // settled either way, except while another send of the same run is still being checked
+                if (reason != "processing") synchronized(lock) {
+                    if (rankPrefs.getString(kind, null) == raw) rankPrefs.edit().remove(kind).apply()
+                }
+                cb("onRank", id, reason == null, reason ?: "ok", null)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { cb("onRank", id, false, "error", null) }
         }

@@ -1,5 +1,31 @@
 # 화면 계약
 
+## 주간전 · 숙련도 (12/22, 화면 세션 담당)
+
+### 1. 주간전 규칙
+- 다른 유저와 겨루는 주 단위 경쟁. 한 주(UTC 월요일 0시 시작) 동안 모두 같은 앱 6개·레벨·판·순서로 30번 밀기, 한 판 5분. 가진 앱·결제·성장은 점수에 들어가지 않음.
+- 주제 3개가 매주 돌아감. 기본은 터짐 1번 10점.
+  - `plan` 두 수 성공 +50, 예고 적중 +5
+  - `spam` 스팸을 밀어 낸 터짐은 3배
+  - `fever` 피버 중 터짐은 2배(피버 게이지가 가득 찬 채 시작)
+- 순위 도전은 하루 3번, 그 주 최고 점수만 올라감. 연습은 제한 없음. 열쇠·배터리·P를 쓰지도 주지도 않음.
+
+### 2. 코어 응답
+- `contestStart` → `{ok, info, state}`, 거절 이유 `active`(이미 도는 판), `week_close`(주가 5분 안에 바뀜).
+- 도는 동안 `swipe`·`fever`·`snapshot`·`hint`는 주간전 판에 적용. 밀기 응답에 `contestPoints`, 상태에 `contest {theme, points, swipesLeft, remainingMs}`와 예고 정보(`nextRefill`, `forecastPlan`, `combo` 등).
+- `contestEnd` → `{ok, week, theme, points, swipes, moves, state}`. 본 게임은 시작 전 그대로 돌아옴.
+- `meta.contest {week, theme, nextTheme, swipes, endsAt, runMs, deck}`.
+
+### 3. 서버
+- `beginContest` → `runId`, `submitContest(runId, moves)` → 서버가 다시 돌려 점수를 계산해 `YYYY-Www-C1` 판에 저장. 검증 서버 경로는 `/contest/verify`.
+- `settleWeekly`가 일일 리그와 주간전을 함께 정산. **배포 전에는 순위가 비어 있고 연습만 됨.**
+- 같이 고침: 앱이 일일 도전 순위를 예전 형식으로 보내 새 서버가 받지 않던 문제. 이제 시작할 때 `beginWeeklyL1`, 끝날 때 밀기 기록을 보냄.
+
+### 4. 숙련도
+- 본 게임 밀기만 셈(도전·주간전 제외). `meta.mastery[] {id, now, tier, tiers, goal, from}`, 밀기 응답에 새로 딴 메달 `masteryUp[] {id, tier}`.
+- 두 수 작전 1/10/40/120, 큰 그림 1/5/20/60, 예고 적중 10/100/500/2000, 끊기지 않는 손(최고 콤보) 5/12/20/30, 순서 맞추기 1/5/20/60, 스팸 역이용 5/50/200/800.
+- 보상은 메달과 칭호뿐(세 번째 메달). 재화를 주지 않아 성장 속도에 영향 없음. 저장 위치는 `Account.skill`.
+
 ## 고성급 덱 표시 · 화면 853fa74c
 
 ### 1. 변이 분류와 덱 별

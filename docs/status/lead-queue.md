@@ -7,6 +7,7 @@
 **참고로 알릴 것 (답 필요 없음)**
 - 38a56877 병합과 미리보기 문구 2건 보완 끝(97cd59fd). 고성급 덱 기본 적용은 12/22 사용자 승인으로 켬.
 - 12/22 화면 변경은 모두 표시만 바뀜: 미래시 띠·점수판 배경, 미루 대사, 정보 카드, 점수판 아래 글자 정렬, 점수 가운데 맞춤. 상세는 docs/status/screen.md.
+- 12/22 사용자 지시로 "주간 경쟁 콘텐츠·숙련도 업적"은 화면 세션이 맡음. 코어에 `Contest.kt`·`Mastery.kt`·`Account.skill` 추가, functions에 `beginContest`·`submitContest` 추가, 기존 규칙·수치는 그대로. 규격은 docs/balance/api-changes.md 맨 위. 병합할 때 `WebSession.kt`의 `putForecast`(예고 정보 묶음)와 `swipe` 끝부분을 확인할 것.
 
 **의견이 필요한 것**
 - 판 읽기 단서 `chainReading`(phase first)이 9줄 선택 판에서 거의 나오지 않음. 개발 서버에서 12판 × 40번 밀어 480번 중 1번(chainSetup은 4번). 힌트대로 밀고, 단서가 준비되면 그 줄은 피한 조건. 지금 판에서도 계속 쓸 기능인지, 아니면 접을지 의견 요청. 화면 표시는 그대로 동작함(dndtest로 확인).

@@ -82,3 +82,46 @@ class RankedReceiptTest(unittest.TestCase):
         def key(n):
             return season_score(accept_attempt({}, day.toordinal(), 1, n), day, "0")[2]
         self.assertGreater(key(12000), key(9999))
+
+
+class ContestTest(unittest.TestCase):
+    def setUp(self):
+        self.payload = {"runId": "a" * 32, "points": 40, "titleId": "", "moves": [{"rowId": 0, "atMs": 5}, {"rowId": 3, "atMs": 9}]}
+
+    def test_board_week_and_daily_runs(self):
+        from weekly_rank import CONTEST_ATTEMPTS, contest_board, contest_week, issue_run
+
+        monday = (date(2026, 12, 21) - date(1970, 1, 1)).days
+        self.assertEqual("2026-W52-C1", contest_board(date(2026, 12, 21)))
+        self.assertEqual(contest_week(monday), contest_week(monday + 6))
+        self.assertEqual(contest_week(monday) + 1, contest_week(monday + 7))
+        runs = {}
+        for i in range(CONTEST_ATTEMPTS):
+            runs = issue_run(runs, str(i), monday, 1, CONTEST_ATTEMPTS)
+        self.assertIsNone(issue_run(runs, "x", monday, 1, CONTEST_ATTEMPTS))
+        self.assertIsNotNone(issue_run(runs, "x", monday + 1, 1, CONTEST_ATTEMPTS))
+
+    def test_shape_time_and_swipe_budget(self):
+        from weekly_rank import contest_shape, reject_contest
+
+        self.assertTrue(contest_shape(self.payload))
+        self.assertFalse(contest_shape({**self.payload, "points": 100_001}))
+        self.assertFalse(contest_shape({**self.payload, "extra": 1}))
+        self.assertIsNone(reject_contest(self.payload, 10))
+        self.assertEqual("timing_or_move", reject_contest(self.payload, 8))
+        self.assertEqual("window", reject_contest(self.payload, 330_000))
+        self.assertEqual("swipe_budget", reject_contest({**self.payload, "moves": [{"rowId": 0, "atMs": 1}]}, 10))
+        self.assertEqual("swipe_budget", reject_contest({**self.payload, "moves": [{"rowId": 2, "atMs": 1}] * 31}, 10))
+        self.assertEqual("timing_or_move", reject_contest({**self.payload, "moves": self.payload["moves"][::-1]}, 10))
+
+    def test_replay_and_order(self):
+        from weekly_rank import contest_key, contest_reason
+
+        self.assertIsNone(contest_reason(self.payload, {"points": 40, "swipeLimit": 30}))
+        self.assertEqual("score_mismatch", contest_reason(self.payload, {"points": 41, "swipeLimit": 30}))
+        self.assertEqual("invalid_board_replay", contest_reason(self.payload, None))
+        with self.assertRaises(ValueError):
+            contest_reason(self.payload, {"points": 40, "swipeLimit": 40})
+        keys = [contest_key(900, 5, "b"), contest_key(900, 9, "z"), contest_key(80, 1, "a")]
+        self.assertEqual(keys, sorted(keys, reverse=True))
+

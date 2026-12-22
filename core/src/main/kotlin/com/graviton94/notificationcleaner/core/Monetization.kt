@@ -212,6 +212,7 @@ data class Account(
     val spamShieldUntil: Long = 0L,
     val spamShieldCycle: Int? = null,
     val prestigeExchange: PrestigeExchangeInventory? = null,
+    val skill: SkillRecord = SkillRecord(),
 ) {
     fun stars(appId: String) = premium[appId] ?: 0
 }

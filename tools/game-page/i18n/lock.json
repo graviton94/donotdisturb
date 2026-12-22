@@ -1972,6 +1972,122 @@
 "bc43cd62bd",
 "1badda80fb"
 ],
+"ui:contest": [
+"25f339c083",
+"272e969bb3"
+],
+"ui:contest_best": [
+"6fcf362db5",
+"f812533511"
+],
+"ui:contest_bonus_fc": [
+"297076a948",
+"a98c31aecd"
+],
+"ui:contest_bonus_plan": [
+"512f3b7188",
+"b0fae6288c"
+],
+"ui:contest_checking": [
+"bbf934d85c",
+"06324d22ac"
+],
+"ui:contest_closing": [
+"797cddde27",
+"52847662d7"
+],
+"ui:contest_fever": [
+"0a7124b91d",
+"6c5747b250"
+],
+"ui:contest_fever_rule": [
+"d002d7f0a6",
+"195bc97723"
+],
+"ui:contest_first": [
+"63c77eb75f",
+"b7f4ed0823"
+],
+"ui:contest_gap": [
+"7f0ebe1c09",
+"7db6e9c05b"
+],
+"ui:contest_go": [
+"d3bf5b094b",
+"e701e575c2"
+],
+"ui:contest_hold": [
+"2662da339b",
+"9bbdf5dd32"
+],
+"ui:contest_later": [
+"15c2fe3d54",
+"bfc4135ac0"
+],
+"ui:contest_left": [
+"5cad7aa45d",
+"df995d76c1"
+],
+"ui:contest_left_0": [
+"9eb4b9b052",
+"4817734df4"
+],
+"ui:contest_left_n": [
+"31e92669b9",
+"067cb258ff"
+],
+"ui:contest_my_rank": [
+"41b349739a",
+"81b0c13adf"
+],
+"ui:contest_next": [
+"8df4a7de3d",
+"f63a66213c"
+],
+"ui:contest_over": [
+"685fd74cc3",
+"762f50b89b"
+],
+"ui:contest_plan": [
+"5da264405c",
+"8558bd6d7b"
+],
+"ui:contest_plan_rule": [
+"701e998c6b",
+"558232ed2d"
+],
+"ui:contest_practice": [
+"e6bf6c71d4",
+"b39502437a"
+],
+"ui:contest_pt": [
+"fd7c8999b9",
+"a5dbf29c40"
+],
+"ui:contest_same": [
+"82c95e6be4",
+"e2d6945bdc"
+],
+"ui:contest_spam": [
+"8ca56e8435",
+"efb3addd3f"
+],
+"ui:contest_spam_rule": [
+"be824ede49",
+"9c01506373"
+],
+"ui:contest_theme": [
+"879e240f52",
+"11171c07b8"
+],
+"ui:contest_top": [
+"f9728914a6",
+"a1644af9d8"
+],
+"ui:contest_unranked": [
+"0f7ff98a41",
+"0418eb4a26"
+],
 "ui:cos_can_buy": [
 "0557ac552c",
 "78e93fa1c5"
@@ -4424,6 +4540,22 @@
 "718490b625",
 "a2b1efc14b"
 ],
+"ui:medal_1": [
+"45dafef14a",
+"8a4cadd948"
+],
+"ui:medal_2": [
+"187872d30c",
+"a3a8ae8f5a"
+],
+"ui:medal_3": [
+"d54994683d",
+"16cc0b1585"
+],
+"ui:medal_4": [
+"86a17c4ad6",
+"e892ea2eb6"
+],
 "ui:meeting_starts_in_10_min": [
 "709f0d5d1c",
 "9703ec1a93"
@@ -5171,6 +5303,98 @@
 "ui:more_to_lv_value_2": [
 "8e611400a2",
 "efe72babbe"
+],
+"ui:ms_big_plan": [
+"bc8690b24d",
+"65de0caa56"
+],
+"ui:ms_big_plan_how": [
+"14ad62c7cc",
+"6bd6802244"
+],
+"ui:ms_big_plan_title": [
+"0aa8bd8f1b",
+"24fcf42fb2"
+],
+"ui:ms_combo": [
+"2eb389d154",
+"6e76ac7b4e"
+],
+"ui:ms_combo_how": [
+"19031f10af",
+"5633decd96"
+],
+"ui:ms_combo_title": [
+"1064906149",
+"f2b95d5ba1"
+],
+"ui:ms_forecast": [
+"32b0cf1aef",
+"b7b8bb41b7"
+],
+"ui:ms_forecast_how": [
+"9aae365c1f",
+"a0fb56b934"
+],
+"ui:ms_forecast_title": [
+"f946137479",
+"b1cb99a343"
+],
+"ui:ms_full": [
+"458abaeccb",
+"23693c47a8"
+],
+"ui:ms_got": [
+"63d0e373e2",
+"6ce15e7115"
+],
+"ui:ms_head": [
+"620386b9c7",
+"9e8b745528"
+],
+"ui:ms_note": [
+"b47852b12b",
+"24243188fc"
+],
+"ui:ms_note_how": [
+"6962f0f01a",
+"95f8704e90"
+],
+"ui:ms_note_title": [
+"97b77269f1",
+"f450bb950c"
+],
+"ui:ms_spam_turn": [
+"ebce938166",
+"5eb7c04a48"
+],
+"ui:ms_spam_turn_how": [
+"6c631b81e7",
+"37006d6936"
+],
+"ui:ms_spam_turn_title": [
+"35a3f35e9f",
+"236cbb54e1"
+],
+"ui:ms_sub": [
+"d71be4ff57",
+"8a6676809b"
+],
+"ui:ms_title_got": [
+"d03a418265",
+"06842a36cf"
+],
+"ui:ms_two_move": [
+"5da264405c",
+"8558bd6d7b"
+],
+"ui:ms_two_move_how": [
+"5391d25f57",
+"39095e474c"
+],
+"ui:ms_two_move_title": [
+"2732598e0a",
+"cc09114479"
 ],
 "ui:music": [
 "3f7ec73671",
@@ -6119,6 +6343,10 @@
 "ui:rank_me": [
 "fe00d0e64a",
 "8a79a5f8c0"
+],
+"ui:rank_n": [
+"089a931f04",
+"c19684ec6f"
 ],
 "ui:rank_offline": [
 "85c1221069",
@@ -8851,6 +9079,18 @@
 "ui:wild_notification": [
 "86648ce3f0",
 "c6f4937faa"
+],
+"ui:wl_say": [
+"cdc90ad174",
+"8edecf7520"
+],
+"ui:wl_shop": [
+"3ea18f5513",
+"34a2e95f4f"
+],
+"ui:wl_up": [
+"6882ca5518",
+"31e3777f8a"
 ],
 "ui:you_get_gb": [
 "3d9729a7e7",

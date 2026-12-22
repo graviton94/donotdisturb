@@ -28,5 +28,9 @@ def replay(day, moves):
     return verify("/verify", json={"utcDay": day, "moves": moves})
 
 
+def replay_contest(week, moves):
+    return verify("/contest/verify", json={"week": week, "moves": moves})
+
+
 def check_save(raw):
     return verify("/save/check", data=raw.encode())

@@ -49,9 +49,9 @@ def run_id_ok(run_id):
             and all(c in "0123456789abcdef" for c in run_id))
 
 
-def issue_run(runs, run_id, utc_day, now):
+def issue_run(runs, run_id, utc_day, now, limit=MAX_ATTEMPTS):
     count = sum(run["day"] == utc_day for run in runs.values())
-    if count >= MAX_ATTEMPTS:
+    if count >= limit:
         return None
     return {**runs, run_id: {"day": utc_day, "startedAtMs": now, "attempt": count + 1, "used": False}}
 
@@ -102,3 +102,57 @@ def replay_reason(payload, result, day_epoch):
     if not 0 <= result["points"] <= result["cap"] or result["points"] != payload["points"]:
         return "score_mismatch"
     return None
+
+
+# ---- weekly contest: one shared board per UTC week, best run of the week counts (core Contest.kt) ----
+CONTEST_MS = 300_000
+CONTEST_SWIPES = 30
+CONTEST_ATTEMPTS = 3
+CONTEST_MAX_POINTS = 100_000
+CONTEST_MAX_MOVES = CONTEST_SWIPES + 20  # swipes plus fever starts (row 0)
+
+
+def contest_board(day: date) -> str:
+    return board_for(day, "C1")
+
+
+def contest_week(day_epoch: int) -> int:
+    return (day_epoch + 3) // 7
+
+
+def contest_shape(payload):
+    return (isinstance(payload, dict)
+            and set(payload) == {"runId", "points", "titleId", "moves"}
+            and run_id_ok(payload["runId"])
+            and type(payload["points"]) is int and 0 <= payload["points"] <= CONTEST_MAX_POINTS
+            and isinstance(payload["titleId"], str)
+            and (not payload["titleId"] or payload["titleId"] in TITLE_IDS)
+            and isinstance(payload["moves"], list) and 0 < len(payload["moves"]) <= CONTEST_MAX_MOVES)
+
+
+def reject_contest(payload, elapsed):
+    if not 0 <= elapsed < CONTEST_MS + SUBMISSION_GRACE_MS:
+        return "window"
+    last, swipes = 0, 0
+    for move in payload["moves"]:
+        if (not isinstance(move, dict) or set(move) != {"rowId", "atMs"}
+                or type(move["rowId"]) is not int or not 0 <= move["rowId"] <= 1_000_000
+                or type(move["atMs"]) is not int or not last <= move["atMs"] < CONTEST_MS
+                or move["atMs"] > elapsed):
+            return "timing_or_move"
+        last = move["atMs"]
+        swipes += move["rowId"] != 0
+    return None if 0 < swipes <= CONTEST_SWIPES else "swipe_budget"
+
+
+def contest_reason(payload, result):
+    if result is None:
+        return "invalid_board_replay"
+    if result.get("swipeLimit") != CONTEST_SWIPES or type(result.get("points")) is not int:
+        raise ValueError("contest verifier rules differ")
+    return None if result["points"] == payload["points"] else "score_mismatch"
+
+
+def contest_key(points: int, at_ms: int, pseudonym: str) -> str:
+    """Higher points first; on a tie, whoever reached them first."""
+    return f"{points:07d}{10**13 - 1 - at_ms:013d}{pseudonym}"
