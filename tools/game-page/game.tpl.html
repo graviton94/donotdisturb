@@ -1599,6 +1599,37 @@ body.grow-in #spot#spot#spot{visibility:visible}
 .sh-lg{display:inline-flex;align-items:center;gap:4px;flex:none;height:28px;padding:0 10px 0 6px;border:0;border-radius:14px;background:color-mix(in srgb,var(--lc) 16%,#fff);color:var(--lc);font:800 12px/1 "Pretendard",sans-serif;white-space:nowrap}
 .sh-lg:active{transform:scale(.95)}
 .tile .lg-b{margin:0 2.5px}
+/* the ladder's stage: each league has its own metal and its own backdrop */
+.ch2 .gr-pw,.gr-pw{background:linear-gradient(135deg,color-mix(in srgb,var(--la) 26%,#fff),color-mix(in srgb,var(--la) 62%,#fff));color:#241A3A}
+.lg-ladder{margin-top:20px}.lg-st{position:relative;margin:0 0 12px;padding:12px 10px 0;border-radius:22px;overflow:hidden;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--lc) 74%,#140C2C),color-mix(in srgb,var(--lc) 34%,#140C2C))}
+.lg-st::before,.lg-st::after{content:"";position:absolute;inset:0;pointer-events:none}.lg-st::after{background:radial-gradient(150px 210px at 50% 62%,color-mix(in srgb,var(--la) 62%,transparent),transparent)}
+.lg-st.s0::before{background:repeating-linear-gradient(90deg,#0000 0 52px,#0003 52px 54px,#fff2 54px 55px)}
+.lg-st.s1::before{background:repeating-linear-gradient(115deg,#fff0 0 14px,#fff2 14px 17px,#fff0 17px 26px,#fff1 26px 34px)}
+.lg-st.s2::before{background:repeating-conic-gradient(from -6deg at 50% 100%,#fff3 0 6deg,#fff0 6deg 15deg)}
+.lg-st.s3::before{background:repeating-linear-gradient(60deg,#fff0 0 30px,#fff2 30px 32px),repeating-linear-gradient(-60deg,#fff0 0 30px,#fff2 30px 32px),repeating-linear-gradient(0deg,#fff0 0 30px,#fff1 30px 32px)}
+.lg-st.s4::before{background:conic-gradient(from 45deg,#fff1 25%,#0003 0 50%,#0001 0 75%,#fff3 0) 50% 0/42px 42px}
+.lg-st.s5::before{background:repeating-radial-gradient(circle at 50% 74%,#fff0 0 24px,#fff2 24px 27px,#fff0 27px 38px,#fff1 38px 48px)}
+.lg-st.s6::before{background:repeating-conic-gradient(from -4deg at 50% 74%,#FFE9A84d 0 4deg,#fff0 4deg 12deg,#fff2 12deg 14deg,#fff0 14deg 22.500deg),repeating-radial-gradient(circle at 50% 74%,#fff0 0 60px,#FFE9A833 60px 63px)}
+.lg-st>*{position:relative;z-index:1}.lg-sh{display:flex;align-items:center;gap:12px;padding:0 4px}.lg-sh>div{flex:1;min-width:0}.lg-sh b{display:block;font:400 25px/1.1 "Black Han Sans",var(--font);letter-spacing:.01em;text-shadow:0 2px 0 #0005;white-space:nowrap}.lg-sh span{display:block;margin-top:5px;font:700 12px/1.2 var(--font);color:color-mix(in srgb,var(--la) 45%,#fff)}.lg-sh img{flex:none;width:74px;height:74px;margin:-4px 0 -8px;object-fit:contain}
+.lg-st .ct-pod{margin:8px 0 0;gap:6px}.lg-st .ct-pod>div{padding:6px 0 0;border-radius:0;background:none;color:#fff;overflow:visible}.lg-st .ct-pod .rk-f{margin:6px 0 8px}
+.lg-st .ct-pod>div>span{max-width:100%;padding:0 2px;font:800 12.5px/1.2 var(--font);text-shadow:0 1px 2px #0008}.lg-st .ct-pod>div>b{font:900 18px/1 var(--font);color:color-mix(in srgb,var(--la) 38%,#fff);text-shadow:0 1px 2px #0008}.lg-st .ct-pod .p1>b{font-size:22px}
+.lg-st .ct-pod>div>i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;margin-top:7px;padding:5px 0 0;height:78px;border-radius:10px 10px 0 0;font:400 30px/1 "Black Han Sans",sans-serif;color:#241A45;background:linear-gradient(180deg,color-mix(in srgb,var(--la) 40%,#fff) 0 7px,color-mix(in srgb,var(--la) 88%,var(--lc)) 7px,var(--lc));box-shadow:inset 0 0 0 2px #251A45,inset 0 -2px 0 #251A45}
+.lg-st .ct-pod .p1>i{height:104px;font-size:44px}.lg-st .ct-pod .p3>i{height:66px;font-size:26px;gap:5px}
+.lg-st .ct-pod .me{outline:0}.lg-st .ct-pod .me>span{padding:3px 12px;border-radius:12px;background:#fff;color:#241A45;text-shadow:none}
+.lg-pz{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 8px 0 4px;border-radius:10px;background:#251A45;color:#fff;font:900 13px/1 var(--font);text-decoration:none}.lg-pz .pc{width:15px;height:15px;margin:0}
+.lg-band{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font:800 13px/1 var(--font);color:color-mix(in srgb,var(--lc) 62%,#140C2C)}.lg-band::after{content:"";order:1;flex:1;height:2px;border-radius:1px;background:color-mix(in srgb,var(--lc) 34%,transparent)}.lg-band .lg-pz{order:2}
+#sheet .rank .lg-ladder .rk.rv{border-color:color-mix(in srgb,var(--lc) 24%,transparent);background:color-mix(in srgb,var(--la) 9%,#fff)}#sheet .rank .lg-ladder .rk.rv>b,.lg-ladder .rk.rv .t-gold{color:color-mix(in srgb,var(--lc) 62%,#140C2C)!important;background:none;-webkit-text-fill-color:currentColor}
+#sheet .rank .lg-ladder .rk.rv.me{border-color:#251A45;background:linear-gradient(180deg,color-mix(in srgb,var(--la) 88%,#fff),color-mix(in srgb,var(--la) 80%,var(--lc)));color:#1D1436}#sheet .rank .lg-ladder .rk.rv.me>b,.lg-ladder .rk.rv.me .t-gold{color:#1D1436!important}.lg-ladder .rk.rv.me em{padding:2px 8px;border-radius:9px;background:#251A45;color:#fff;font:800 11.5px/1.2 var(--font);font-style:normal}
+/* rules drawn instead of written */
+.ut{grid-column:1/-1;position:relative;height:66px;margin:4px 4px 0}.ut p{position:absolute;left:0;right:0;top:12px;height:8px;margin:0;border-radius:4px;background:var(--m-s-highest)}.ut p i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#FFB000,#FFDB5C)}
+.ut span{position:absolute;top:0;width:max-content;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);white-space:nowrap;color:var(--ink)}.ut u{display:grid;place-items:center;width:32px;height:32px;margin-bottom:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #E9A100;text-decoration:none}.ut u img{width:25px;height:25px}.ut u svg{width:19px;height:19px;fill:#fff;stroke:#fff;stroke-width:1;stroke-linejoin:round}.ut .mj u{background:linear-gradient(180deg,#8E7BFF,#5A3FE0);box-shadow:0 0 0 2px #C9BFFF}
+.ut b{display:inline-flex;align-items:center;gap:2px;font:900 13px/1 var(--font)}.ut em{margin-top:3px;font:700 12px/1 var(--font);color:var(--m-on-sv)}.ut .lk u{filter:grayscale(1);opacity:.7}
+.pic2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.pic2>div{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;padding:12px;border-radius:16px;background:var(--g-card);border:1px solid var(--g-line)}.pic2 img{grid-row:1/3;width:40px;height:40px;object-fit:contain}.pic2 b{align-self:end;font:900 18px/1 var(--font)}.pic2 span{align-self:start;margin-top:4px;font:700 12px/1.25 var(--font);color:var(--m-on-sv)}.pic2>div:only-child{grid-column:1/-1}
+.pic3{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:10px 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--m-primary) 7%,#fff);color:var(--ink)}.pic3 span{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}.pic3 img{width:36px;height:36px;object-fit:contain}.pic3 small{font:700 12px/1.2 var(--font)}.pic3 b{font:900 15px/1 var(--font)}.pic3>svg{flex:none;width:18px;height:18px;stroke-width:3;color:var(--m-primary)}
+.px-src{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 4px}.px-src button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:#fff}.px-src img{width:30px;height:30px;object-fit:contain}.px-src small{font:700 11.5px/1.1 var(--font);text-align:center}.px-src button{justify-content:flex-start}
+.px-lock{display:flex;align-items:center;gap:8px;margin:0 2px 12px;padding:10px 12px;border-radius:14px;background:#FFF4D6;color:#6B4700;font:800 12.5px/1 var(--font);white-space:nowrap}.px-lock b{display:inline-flex;align-items:center;gap:3px;font-weight:800}.px-lock p{flex:1;display:flex;gap:3px;margin:0}.px-lock p i{flex:1;height:9px;border-radius:3px;background:#E8D49A}.px-lock p i.on{background:#F2A100}.px-lock em{font:900 13px/1 var(--font)}.px-lock>svg{flex:none;width:15px;height:15px;stroke-width:3}
+.hs-ru{margin:6px 22px 20px}.hs-ru .ru-w svg{color:var(--b)}
+#evbar{bottom:calc(86px + var(--sb))}#evbar .ev-rule{display:flex;align-items:center;gap:7px;margin-top:6px;color:#fff;font:900 14px/1 var(--font)}#evbar .ev-rule>span{display:inline-flex;align-items:center;gap:5px}#evbar .ev-rule img{width:24px;height:24px;object-fit:contain}#evbar .ev-rule>svg{width:16px;height:16px;stroke-width:3.2}#evbar .ev-rule i{font-style:normal}#evbar .ev-rule b{font:900 14px/1 var(--font)}#evbar .ev-rule u{display:inline-grid;place-items:center;height:23px;padding:0 9px;border-radius:12px;background:linear-gradient(180deg,#FFD45A,#FF8A1C);color:#3A1C00;font:900 13px/1 var(--font);text-decoration:none;box-shadow:0 0 0 1.500px #fff}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -3718,13 +3749,17 @@ const EV_T = { chain_week: $t('event_chain_week'), asia_week: $t('event_asia_wee
   quiet_inbox: $t('g19_ev_quiet'), mixed_desk: $t('g19_ev_desk'), burst_workshop: $t('g19_ev_workshop') };
 const EV_R = { chain_week: $t('event_chain_rule'), asia_week: $t('event_asia_rule'), clean_relay: $t('g19_ev_relay_rule'),
   quiet_inbox: $t('g19_ev_quiet_rule'), mixed_desk: $t('g19_ev_desk_rule'), burst_workshop: $t('g19_ev_workshop_rule') };
+const evTimes = n => `<span><u>${$t('ev_pop')}</u><b>${$t('ev_times', n)}</b></span>`;   // the condition as a stamp and a count, not a sentence
+const EV_PIC = { chain_week: () => evTimes(3), clean_relay: () => evTimes(3), burst_workshop: () => evTimes(5), quiet_inbox: () => `<span>${ruImg('no')}<img src="icons/phone.svg" alt="" style="border-radius:28%"></span>`,
+  mixed_desk: () => `<span><img src="img/ui/asset/asset-apps.webp" alt=""><b>${$t('ev_kinds', 5)}</b></span><i>+</i>${evTimes(2)}` };
 let EV = null, evTimer = 0;
 function evLeft(ms) { const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.max(1, Math.floor(ms % 36e5 / 6e4)); return d ? $t('ev_dh', d, h) : h ? $t('ev_hm', h, m) : $t('ev_m', m); }
 function showEvent(ev) {
   const el = $('evbar'); if (!el) return;
   if (!ev || !EV_T[ev.id] || ev.eligible === false) { EV = null; el.classList.remove('on'); clearInterval(evTimer); evTimer = 0; return; }
   const fresh = !EV || EV.id !== ev.id; EV = ev;
-  $('ev-t').textContent = EV_T[ev.id]; $('ev-r').textContent = ev.reserveDeposit ? EV_R[ev.id] : $t('event_rule_bonus', EV_R[ev.id], (ev.bonusBp / 100).toFixed(ev.bonusBp % 100 ? 1 : 0));
+  $('ev-t').textContent = EV_T[ev.id]; const say = ev.reserveDeposit ? EV_R[ev.id] : $t('event_rule_bonus', EV_R[ev.id], (ev.bonusBp / 100).toFixed(ev.bonusBp % 100 ? 1 : 0)), pic = EV_PIC[ev.id];
+  $('ev-r').setAttribute('aria-label', say); if (!pic) $('ev-r').textContent = say; else $('ev-r').innerHTML = `${pic()}${svg('M9 5l7 7-7 7')}<span>${ruImg('p')}<b>${ev.reserveDeposit ? $t('ev_saved') : '+' + (ev.bonusBp / 100).toFixed(ev.bonusBp % 100 ? 1 : 0) + '%'}</b></span>`;
   const tick = () => { const left = EV.endsAt - Date.now(); if (left <= 0) { showEvent(null); return; } $('ev-left').textContent = $t('event_time_left', evLeft(left)); };
   tick(); if (!evTimer) evTimer = setInterval(tick, 30000);
   el.classList.add('on'); if (fresh && started) track('event_seen', { id: ev.id });
@@ -5885,7 +5920,9 @@ function renderCos(b) {
   const season = cm.items.filter(c => c.season > 0), last = Math.max(0, ...season.map(c => c.rotation || c.season)), now = P.state.now || Date.now();
   if (!last && cosmeticTab !== 'looks') cosmeticTab = 'classic';
   const TAB_N = { season: () => $t('cb19_current'), classic: () => $t('cb19_classic'), archive: () => $t('cb19_archive'), looks: () => $t('look_collection') };
-  const hero = `<div class="px-hero"><span class="px-gem">${PIECE}</span><div class="px-bal"><small>${$t('px_balance')}</small><b>${fmt(cm.pieces)}</b></div><span class="px-src">${$t('cos_hint')}</span></div>`;
+  const hero = `<div class="px-hero"><span class="px-gem">${PIECE}</span><div class="px-bal"><small>${$t('px_balance')}</small><b>${fmt(cm.pieces)}</b></div><span class="px-src" aria-label="${$t('cos_hint')}">${[['book', $t('px_from_book')], ['chal', $t('px_from_daily')], ['ach', $t('px_from_ach')], ['contest', $t('px_from_week')]].map(([k, l]) => `<button data-pxgo="${k}"><img src="img/${k === 'contest' ? 'ui/crown' : TILE_IMG[k]}.webp" alt=""><small>${l}</small></button>`).join('')}</span></div>`;
+  const base = cm.items.filter(c => !c.season), have = base.filter(c => c.owned).length;
+  const lockRow = () => `<div class="px-lock" aria-label="${$t('cb19_unlock')}"><b>${$t('cb19_classic')}</b><p>${base.map((c, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('')}</p><em>${have}/${base.length}</em>${svg('M9 5l7 7-7 7')}<b>${ic('lock', 'width:14px;height:14px')}${$t('px_season')}</b></div>`;
   const tabs = `<div class="px-tabs" role="tablist">${(last ? ['season', 'classic', 'archive', 'looks'] : ['classic', 'looks']).map(k => `<button role="tab" data-cbtab="${k}" class="${cosmeticTab === k ? 'on' : ''}" aria-selected="${cosmeticTab === k}">${TAB_N[k]()}</button>`).join('')}</div>`;
   const sec = (title, right) => `<div class="px-sec"><b>${title}</b>${right ? `<span class="px-left">${svg('M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z')}${right}</span>` : ''}</div>`;
   const priceBtn = (c, big) => { const can = c.available && !c.owned && c.cost <= cm.pieces;
@@ -5896,6 +5933,7 @@ function renderCos(b) {
   const card = c => `<div class="px-card ${c.rarity || 'common'} ${c.equipped ? 'eq' : c.owned ? 'own' : ''}"><div class="px-pv">${cosPreview(c)}${rar(c)}${c.owned ? `<i class="px-own">${IC.check}</i>` : ''}</div>
       <div class="px-meta"><b>${COS_N[c.id] || c.id}</b><span>${COS_K[c.kind] || ''}</span></div><div class="px-row">${priceBtn(c)}${tryBtn(c.id)}</div></div>`;
   const wire = () => {
+    b.querySelectorAll('[data-pxgo]').forEach(x => x.onclick = () => openSheet(x.dataset.pxgo));
     b.querySelectorAll('[data-cbtab]').forEach(x => x.onclick = () => { cosmeticTab = x.dataset.cbtab; sfx.snap(); renderSheet(); });
     b.querySelectorAll('[data-try]').forEach(x => x.onclick = () => tryOn(cm.items.find(c => c.id === x.dataset.try)));
     b.querySelector('.px-tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -5920,7 +5958,7 @@ function renderCos(b) {
           ? `<button class="px-t lock" disabled><span class="px-ti">${svg('M6 11h12v9H6zM8 11V8a4 4 0 018 0v3')}</span><span class="px-tn">${$t('cb19_locked')}</span><span class="px-tp">${c.revealAt ? $t('cb19_reveal_days', Math.max(1, Math.ceil((c.revealAt - now) / 864e5))) : '?'}</span></button>`
           : `<button class="px-t ${c.rarity || 'common'} ${sel && c.id === sel.id ? 'sel' : ''}" data-sel="${c.id}"><span class="px-tr">${CB19_RARITY[c.rarity] || ''}</span><span class="px-ti">${cosKindIc(c.kind)}</span><span class="px-tn">${COS_N[c.id] || c.id}</span>${c.owned ? `<span class="px-tp own">${IC.check}${$t('cos_owned')}</span>` : `<span class="px-tp">${PIECE}<b>${c.cost}</b></span>`}</button>`).join('')}</div>`;
       b.innerHTML = hero + tabs + sec($t('cb19_season', last), items[0].endsAt ? evLeft(Math.max(0, items[0].endsAt - now)) : '')
-        + (items.some(c => c.revealed !== false && !c.available && !c.owned) ? `<div class="px-note warn">${$t('cb19_unlock')}</div>` : '') + pick + tiles;
+        + (items.some(c => c.revealed !== false && !c.available && !c.owned) ? lockRow() : '') + pick + tiles;
       if (sel) startCosClips(b, [sel]);
       wire();
       b.querySelectorAll('[data-sel]').forEach(x => x.onclick = () => { cosSel = x.dataset.sel; sfx.snap(); renderSheet(); });
@@ -5930,7 +5968,7 @@ function renderCos(b) {
   const deck = cm.items.filter(c => cosmeticTab === 'classic' ? !c.season : cosmeticTab === 'season' ? c.featured : c.archive);
   const list = cosmeticTab === 'classic' ? COS_KINDS.map(k => { const v = deck.filter(c => c.kind === k); return v.length ? sec(COS_K[k]) + `<div class="px-grid2">${v.map(card).join('')}</div>` : ''; }).join('')
     : (deck.length ? (cosmeticTab === 'season' ? sec($t('cb19_season', last), evLeft(Math.max(0, deck[0].endsAt - now))) : '') + `<div class="px-grid2">${deck.map(card).join('')}</div>` : empty(cosmeticTab === 'season' ? $t('cb19_empty') : $t('cb19_empty_past')));
-  b.innerHTML = hero + tabs + (cosmeticTab !== 'classic' && deck.some(c => !c.available) ? `<div class="px-note warn">${$t('cb19_unlock')}</div>` : '') + list;
+  b.innerHTML = hero + tabs + (cosmeticTab !== 'classic' && deck.some(c => !c.available) ? lockRow() : '') + list;
   startCosClips(b, deck);
   wire();
 }
@@ -6157,8 +6195,8 @@ function renderSheet() {
           <button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button>
           <div class="t"><div class="l1"><b>${a.name}</b><span class="lvb ${tc}">Lv ${a.level}${advance}${rp?.cap ? `<small>/${rp.cap}</small>` : ''}</span></div><div class="upcaps">${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${a.active ? '' : `<span class="upc">${$t('out_of_deck_2')}</span>`}${proChip(a, st)}</div></div>
           <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${why(can && !rp?.atCap, rp?.atCap ? $t('up_capped_all') : upMode === 'max' ? whyP(a.price1, st.wallet) : whyP(price, st.wallet))}>${rp?.atCap ? $t('up_capped') : label}</button>
-          <div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
-          ${rp?.atCap ? '' : `<div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div>`}</div>`;
+          ${rp && !rp.atCap && upTrack(a) || `<div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
+          ${rp?.atCap ? '' : `<div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div>`}`}</div>`;
       }).join('');
     b.insertAdjacentHTML('beforeend', deckUpHTML() + assistHTML(st));
     wireLeagueStrip();
@@ -6542,9 +6580,9 @@ function passValue(k) {
 }
 function passTable(k) {
   const v = passValue(k), n = x => Number(x).toLocaleString(), rows = [];
-  if (k !== 'month') rows.push([$t('everything_in_the_monthly_pass'), '']);
-  if (v.speedPermille) rows.push([v.activeIncomeBonusPermille != null ? $t('pass_income_offline', Math.round(v.activeIncomeBonusPermille / 10), (v.offlineTimePermille / 1000).toLocaleString(I18N.lang)) : $t('pv_speed', v.speedPermille / 1000), '']);
-  if (v.prestigePermille) rows.push([$t('pv_prestige', v.prestigePermille / 1000), '']);
+  if (k !== 'month') rows.push([$t('everything_in_the_monthly_pass'), ic('check', 'width:14px;height:14px')]);
+  if (v.speedPermille) rows.push(...(v.activeIncomeBonusPermille != null ? [[$t('pv_income'), `+${Math.round(v.activeIncomeBonusPermille / 10)}%`], [$t('pv_offline'), passX(v)]] : [[$t('pv_speed', v.speedPermille / 1000), '']]));
+  if (v.prestigePermille) rows.push([$t('pv_backup'), '×' + v.prestigePermille / 1000]);
   rows.push([$t('pv_now'), DIMG + n(v.dataNow)], [$t('pv_daily', n(v.dataDaily), v.days), DIMG + n(v.dataDaily * v.days)]);
   if (v.overclockHoursDaily) rows.push([$t('pv_oc', v.overclockHoursDaily), $t('pv_hours', v.overclockHoursDaily * v.days)]);
   if (v.overclockCounted === false && GROW()) rows.push([`<small class="pv-ocx">${$g('pass_clock_excluded')}</small>`, '']);
@@ -6558,15 +6596,16 @@ const perkImg = id => `<img src="img/bm/perk-${id}.webp" onerror="this.onerror=n
 // 12/18 (api-changes §2): the speed pass is NOT a faster game. Up to +N% active income and ×M offline settlement time.
 const passBig = (v, old) => v && v.activeIncomeBonusPermille != null ? '+' + Math.round(v.activeIncomeBonusPermille / 10) + '%' : old;
 const passSpeedLine = (k, v, old) => $sl('copy', k) || (v && v.offlineTimePermille != null ? $t('pass_income_offline', Math.round(v.activeIncomeBonusPermille / 10), (v.offlineTimePermille / 1000).toLocaleString(I18N.lang)) : old);
+const passX = v => '×' + (v.offlineTimePermille / 1000).toLocaleString(I18N.lang), passSpeedPerks = (v, old) => v && v.offlineTimePermille != null ? [['speed', $t('pz_income', Math.round(v.activeIncomeBonusPermille / 10))], ['overclock', $t('pz_offline', passX(v))]] : [['speed', old]];
 function renderPass(b) {
   const m = P.bm; $('sheet-t').textContent = $t('go_faster'); $('sheet-w').innerHTML = '';
   const T = {
     month: { name: $t('monthly_pass'), tag: $t('best_value_monthly'), hook: $t('pz_hook_month'), art: 'monthly', fb: 'img/bm/shop-month-pass.webp', won: 5500, active: m.passActive && !m.speedPass,
       perks: [['ad-free', $t('ad_rewards_instantly_no_ads')], ['instant-data', $t('pz_perk_now')], ['daily-data', $t('pz_perk_daily')], ['overclock', $t('overclock_3h_daily')]] },
-    Turbo: { name: $t('turbo_pass'), tag: $t('pz_tag_turbo'), hook: $t('pz_hook_turbo'), art: 'turbo', big: passBig(m.passValues?.Turbo, '×3.5'), won: 33000, active: m.speedPass === 'Turbo',
-      perks: [['speed', passSpeedLine('Turbo', m.passValues?.Turbo, $t('game_speed_3_5_all'))], ['prestige', $t('backup_files_gb_1_75')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
-    Ultra: { name: $t('ultra_pass'), tag: $t('pz_tag_ultra'), hook: $t('pz_hook_ultra'), art: 'ultra', big: passBig(m.passValues?.Ultra, '×8'), won: 99000, active: m.speedPass === 'Ultra',
-      perks: [['speed', passSpeedLine('Ultra', m.passValues?.Ultra, $t('game_speed_8_all_day'))], ['prestige', $t('backup_files_gb_4')], ['daily-data', $t('data_200_daily')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
+    Turbo: { name: $t('turbo_pass'), tag: $t('pz_tag_turbo'), hook: $t('pz_hook_play'), art: 'turbo', big: passBig(m.passValues?.Turbo, '×3.5'), won: 33000, active: m.speedPass === 'Turbo',
+      perks: [...passSpeedPerks(m.passValues?.Turbo, passSpeedLine('Turbo', null, $t('game_speed_3_5_all'))), ['prestige', $t('backup_files_gb_1_75')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
+    Ultra: { name: $t('ultra_pass'), tag: $t('pz_tag_ultra'), hook: $t('pz_hook_away'), art: 'ultra', big: passBig(m.passValues?.Ultra, '×8'), won: 99000, active: m.speedPass === 'Ultra',
+      perks: [...passSpeedPerks(m.passValues?.Ultra, passSpeedLine('Ultra', null, $t('game_speed_8_all_day'))), ['prestige', $t('backup_files_gb_4')], ['daily-data', $t('data_200_daily')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
   };
   const card = kind => {
     const c = T[kind], v = passValue(kind), id = passId(kind), price = priceOf(id, c.won), krw = !STORE.prices[id] || /₩/.test(STORE.prices[id]);
@@ -6635,7 +6674,7 @@ function setTierCheck() {
 }
 function setCompleteShow(id, tier) {
   if (CE.root) return; const { root, lay } = ceOpen(.94), L0 = SET_LOOK[id], w = Math.min(420, ceVW()), y = Math.max(20, ceVH() * .5 - 330);
-  const c = ceEl(lay, 'hs-done', { width: w + 'px', left: (ceVW() - w) / 2 + 'px', top: y + 'px', '--a': '' }, `<div class="pic"><img src="img/ui/set/complete.webp" alt=""><i style="background:${L0.c[0]}"></i></div><img class="em" src="${setSrc(id)}" alt=""><b>${$t('set_tier', setName(id), tier)}</b><h3>${$t('hs_done_t')}</h3><p>${SET_PLAYS[id](S.setPlay || {})}</p><button class="btn skin gold">${$t('ok')}</button>`);
+  const c = ceEl(lay, 'hs-done', { width: w + 'px', left: (ceVW() - w) / 2 + 'px', top: y + 'px', '--a': '' }, `<div class="pic"><img src="img/ui/set/complete.webp" alt=""><i style="background:${L0.c[0]}"></i></div><img class="em" src="${setSrc(id)}" alt=""><b>${$t('set_tier', setName(id), tier)}</b><h3>${$t('hs_done_t')}</h3>${setPlayRow(id, S.setPlay || {})}<button class="btn skin gold">${$t('ok')}</button>`);
   const em = c.querySelector('.em'), fl = c.querySelector('.pic i');
   if (!CE.skip) { ceA(c, [{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, fill: 'both' });
     ceA(fl, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .35 }, { transform: 'scale(1.35)', opacity: 0 }], { duration: 700, delay: 260, fill: 'both' });
@@ -6646,6 +6685,12 @@ function setCompleteShow(id, tier) {
 const SET_PLAYS = {   // what changes on the board, from setPlay; the plain set value when the core sends no play number
   firewall: sp => $t('hs_play_firewall'), ignition: sp => sp.feverExtraMs > 0 ? $t('hs_play_ignition', Math.round(sp.feverExtraMs / 1000)) : '',
   relay: sp => sp.forecastSteps > 0 ? $t('hs_play_relay', sp.forecastSteps) : '', cascade: sp => sp.followPermille > 0 ? $t('hs_play_cascade', Math.round(sp.followPermille / 10)) : '' };
+function setPlayRow(id, sp) {   // the same rule drawn, with the core's own conditions (Engine: guardRefund, relaySteps, cascadeReady). '' when the core sends no number
+  const say = SET_PLAYS[id](sp); if (!say) return ''; const two = [ruImg('fv'), $t('ru_fever_on')];
+  const o = { firewall: () => ruStrip(id, 'bat', '+1', $t('ru_sometimes'), [ruImg('no') + ruPops([1]), $t('ru_spam_pop')]), ignition: () => ruStrip(id, 'oc', $t('ru_sec', Math.round(sp.feverExtraMs / 1000)), $t('ru_longer'), two),
+    relay: () => ruStrip(id, 'goal', $t('ru_steps', sp.forecastSteps), $t('ru_goal'), [ic('clock', 'width:28px;height:28px') + ruImg('goal'), $t('ru_hit')]), cascade: () => ruStrip(id, 'p', `+${Math.round(sp.followPermille / 10)}%`, $t('ru_third_one'), [ruPops([1, 2, 3]), $t('ru_after3')]) }[id];
+  return `<div class="hs-ru" style="--a:${SET_LOOK[id].c[0]};--b:${SET_LOOK[id].c[1]}" aria-label="${say}">${o()}</div>`;
+}
 function missHTML(m) {   // one app the next step needs: stars short, or only a deck slot
   const own = P.apps?.find(a => a.id === m.app)?.owned, n = Math.max(0, m.needStars - m.stars);
   const t = !own ? $t('hs_need_buy', m.needStars) : n ? $t('hs_need_star', n) : m.equipped ? '' : $t('hs_need_equip');
@@ -6686,7 +6731,7 @@ function setCapsDraw() {   // centred under the lane, one line per set: below th
   });
 }
 // a set's rule as pictures: what you do on the left, what you get on the right. No sentence to read
-const RU = { bat: 'bm/currency-battery', no: 'ui/fx/spam-mark', fv: 'ui/fever-full', p: 'bm/currency-p-sm' }, ruImg = k => `<img src="img/${RU[k]}.webp" alt="">`;
+const RU = { bat: 'bm/currency-battery', no: 'ui/fx/spam-mark', fv: 'ui/fever-full', p: 'bm/currency-p-sm', goal: 'bm/meta-achievements', oc: 'bm/boost-time-warp' }, ruImg = k => `<img src="img/${RU[k]}.webp" alt="">`;
 const ruPops = on => `<span class="ru-n">${[1, 2, 3].slice(0, Math.max(...on)).map(n => `<u class="${on.includes(n) ? 'on' : ''}">${n}</u>`).join('')}</span>`;
 const RU_WHEN = {   // the same conditions as core SetHistory.hits
   firewall: () => [ruImg('no') + `<img src="icons/phone.svg" alt="" style="border-radius:28%">`, $t('ru_spam')], ignition: () => [ruPops([1, 2]), $t('ru_pop2')],
@@ -6766,7 +6811,7 @@ function pxReleaseHTML(kind) {
   const px = GROW() ? S?.prestigeExchange : null, lim = px ? (kind === 'reset' ? px.resetReleaseLimit : px.syncReleaseLimit) : 0;
   if (!px || !lim || !(px.assignedStars?.length || px.mutation?.app)) return '';
   const sel = pxSel[kind], n = sel.size + (pxMut[kind] ? 1 : 0);
-  return `<div class="px-rel"><b>${$t('px_release_title')}</b><div class="note">${$t('px_release_hint', lim)}</div><div class="gx-t">`
+  return `<div class="px-rel"><b>${$t('px_release_title')}</b><div class="pic3" aria-label="${$t('px_release_hint', lim)}"><span><img src="img/bm/badge-star-on.webp" alt=""><small>${$t('pic_take_off')}</small></span>${svg('M9 5l7 7-7 7')}<span><img src="img/ui/set/ticket_star.webp" alt=""><small>${$t('pic_ticket', lim)}</small></span>${svg('M9 5l7 7-7 7')}<span><img src="img/ui/asset/asset-apps.webp" alt=""><small>${$t('pic_same_tier')}</small></span></div><div class="gx-t">`
     + px.assignedStars.map(x => `<button class="gx-app ${sel.has(x.app) ? 'on' : ''}" data-gpxr="${kind}" data-app="${x.app}" ${!sel.has(x.app) && n >= lim ? 'disabled' : ''}>${ico(x.app)}<small>★${x.stars}</small></button>`).join('')
     + (px.mutation?.app ? `<button class="gx-app ${pxMut[kind] ? 'on' : ''}" data-gpxr="${kind}" data-mut="1" ${!pxMut[kind] && n >= lim ? 'disabled' : ''}>${ico(px.mutation.app)}<small>${$t('px_mut_short')}</small></button>` : '')
     + `</div><div class="note">${n ? $t('px_release_n', n) : $t('px_keep')}</div></div>`;
@@ -6844,7 +6889,7 @@ function renderPremiumG(b) {
         ${bp && !['app_rank', 'acquire', 'player_level'].includes(a.rankPath?.gate) ? `<div class="gs-bp">${ic('star', 'width:12px;height:12px')}${$g('star_breakpoint', bp.effect?.stars, bp.requiredPeak)}</div>` : ''}
         ${starGateHTML(a)}</div>`;
     }).join('')
-    + foot([$g('each_that_app_s_value') + (list.some(a => a.starDisplay?.chance) ? ' ' + $g('star_chance_note') : '')]);   // 12/18: chance note only where an effect is random
+    + `<div class="pic2" aria-label="${$g('star_chance_note')}"><div><img src="img/bm/badge-star-on.webp" alt=""><b>100%</b><span>${$t('pic_star_sure')}</span></div>${list.some(a => a.starDisplay?.chance) ? `<div><img src="img/ui/gift.webp" alt=""><b>${$t('pic_star_pct')}</b><span>${$t('pic_star_luck')}</span></div>` : ''}</div>`;   // 12/18: chance note only where an effect is random
 }
 function renderPremium(b) {
   if (GROW()) return renderPremiumG(b);
@@ -6931,7 +6976,7 @@ function renderAttend(b) {
     if (big) return `<div class="${cls}"><i>${n}</i><img src="img/ui/gift.webp"><b>${d.data}</b><span class="caps">${[d.vouchers ? $t('voucher_3', d.vouchers) : '', ...d.tickets.map(t => `${t.label.split(' (')[0]} ${t.n}`), d.title ? $t('title', d.title) : ''].filter(Boolean).map(x => `<span class="cap">${x}</span>`).join('')}</span></div>`;
     return `<div class="${cls}"><i>${n}</i><img src="img/bm/${d.data ? 'currency-data' : ticketImg(d.tickets)}.webp"><b class="fit1">${d.data || what}</b>${n <= got ? sticker('stamp', $t('check_in_2'), 38, 'right:-6px;bottom:-6px;transform:rotate(-12deg)') : ''}</div>`;
   };
-  b.innerHTML = (P.state.growthReserve ? `<article class="g19-card"><div class="g19-head"><b>${$t('g19_reserve_title')}</b><span class="mtag">${P$(P.state.growthReserve, P.state.growthReserveShort)}</span></div><span class="note">${$t('g19_reserve_hint')}</span></article>` : '') + `<div class="pst pst-at"><img class="pst-i at-m" src="img/ui/mascot/${m.claimedToday ? 'i03' : 'i01'}.webp" alt=""><div class="pst-t"><span>${$t('streak')}</span><b>${$t('days', m.streak)}</b><p><i style="width:${(m.streak - next + 10) * 10}%"></i></p><span class="note">${$t('attend_to_gift', next, next - m.streak)}</span></div><img class="at-g" src="img/ui/gift.webp" alt=""></div>
+  b.innerHTML = (P.state.growthReserve ? `<article class="g19-card"><div class="g19-head"><b>${$t('g19_reserve_title')}</b><span class="mtag">${P$(P.state.growthReserve, P.state.growthReserveShort)}</span></div><div class="pic3" aria-label="${$t('g19_reserve_hint')}"><span><img src="img/ui/asset/asset-resets.webp" alt=""><small>${$t('pic_keeps')}</small></span>${svg('M9 5l7 7-7 7')}<span><img src="img/bm/meta-attendance.webp" alt=""><small>${$t('pic_first_swipe')}</small></span>${svg('M9 5l7 7-7 7')}<span><img src="img/bm/currency-p-sm.webp" alt=""><b>20%</b></span></div></article>` : '') + `<div class="pst pst-at"><img class="pst-i at-m" src="img/ui/mascot/${m.claimedToday ? 'i03' : 'i01'}.webp" alt=""><div class="pst-t"><span>${$t('streak')}</span><b>${$t('days', m.streak)}</b><p><i style="width:${(m.streak - next + 10) * 10}%"></i></p><span class="note">${$t('attend_to_gift', next, next - m.streak)}</span></div><img class="at-g" src="img/ui/gift.webp" alt=""></div>
     <div class="att-actions">
       ${m.claimedToday ? `<button class="btn big skin off" disabled>${$t('checked_in')}</button>` : `<button class="btn big skin claim fx-shine" data-act="attend">${$t('check_in_day', m.today)}</button>`}
       <div class="att-mis"><div class="h3"><img src="img/bm/meta-missions.webp" alt="">${$t('today_s_missions_finish_all', m.missionReward)}</div>
@@ -8279,7 +8324,7 @@ const leagueBadge = (n, size = 46) => { const k = Math.min(n, LEAGUE_COL.length 
     <path d="M32 2 59 9.500V36c0 15-11 25-27 32C16 61 5 51 5 36V9.500z" fill="#251A45"/><path d="M32 6.200 55 12.600V36c0 12.600-9 21.300-23 27.600C18 57.300 9 48.600 9 36V12.600z" fill="url(#${id})"/><path d="M32 6.200 55 12.600V20C40 20 22 27 9 40V12.600z" fill="#fff" opacity=".28"/>
     <path d="M32 14.500a2.600 2.600 0 0 1 2.600 2.600v.7c4.700 1.200 7.700 5.200 7.700 10.200v5l2.700 3.600c.8 1.100 0 2.600-1.300 2.600H20.300c-1.300 0-2.100-1.500-1.300-2.600l2.700-3.600v-5c0-5 3-9 7.700-10.200v-.7a2.600 2.600 0 0 1 2.600-2.600zM28 41h8a4 4 0 0 1-8 0z" fill="#fff" stroke="#251A45" stroke-width="1.600" stroke-linejoin="round" transform="translate(0 2.500)"/>${n > k ? `<g><rect x="19" y="50" width="26" height="15" rx="7.500" fill="#251A45"/><text x="32" y="61.500" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${n - k + 1}</text></g>` : ''}</svg>`; };
 const growRow = c => { const n = c.league || 0, part = clamp((c.power - c.leagueFrom) / Math.max(1, c.leagueNext - c.leagueFrom), 0, 1);
-  return `<div class="gr-pw" style="--lc:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][1]}">${leagueBadge(n)}<div><small>${$t('rank_power')} ${c.power.toLocaleString()}</small><b>${$t('lg_name', leagueName(n))}</b><p><i style="width:${(part * 100).toFixed(1)}%"></i></p><em>${$t('lg_next', leagueName(n + 1), (c.leagueNext - c.power).toLocaleString())}</em></div><button class="mbtn green" data-grow>${$t('rank_grow')}</button></div>`; };
+  return `<div class="gr-pw" style="--la:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][0]};--lc:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][1]}">${leagueBadge(n)}<div><small>${$t('rank_power')} ${c.power.toLocaleString()}</small><b>${$t('lg_name', leagueName(n))}</b><p><i style="width:${(part * 100).toFixed(1)}%"></i></p><em>${$t('lg_next', leagueName(n + 1), (c.leagueNext - c.power).toLocaleString())}</em></div><button class="mbtn green" data-grow>${$t('rank_grow')}</button></div>`; };
 // the upgrade sheet: every purchase moves this bar towards the next league. Hidden while a stronger deck from before a reset still counts
 let lgStripOn = false, lgStripWas = null;
 function leagueStrip() {
@@ -8358,8 +8403,6 @@ async function contestRank() {
 const demoFace = i => [0, 1, 2].map(k => { const a = P?.apps || []; return a.length ? `${a[(i * 7 + k * 5 + 11) % a.length].id}:${clamp(5 - k - (i >> 2), 0, 5)}` : ''; }).join(',');
 const contestDemoBase = () => { const k = 'ctDemo' + contestBoard(), v = Number(localStorage.getItem(k)); if (v) return v; const n = P?.meta?.contest?.power || 1000; localStorage.setItem(k, n); return n; };   // the preview ladder stands still for the week while the player grows
 const contestDemoLeague = () => { const k = 'ctDemoL' + contestBoard(), v = localStorage.getItem(k); if (v !== null) return Number(v); const n = P?.meta?.contest?.league || 0; localStorage.setItem(k, n); return n; };
-const rankHead = (r, now) => { const h = $('rank-h'); if (h && r.league != null) h.innerHTML = `${$t('lg_rank', leagueName(Number(r.league)))}`;
-  return r.league != null && now > Number(r.league) ? `<div class="lg-up">${leagueBadge(now, 26)}<span>${$t('lg_monday', leagueName(now))}</span></div>` : ''; };   // the week's league is held: growing past it moves up on Monday
 let contestDemoBest = 0, contestSeen = null;   // contestSeen: the ladder as last read, the rivals of the next run
 // who can be passed in a run, lowest first: every other player on the ladder we know, with the rank they hold
 function contestRivals(r) {
@@ -8440,18 +8483,28 @@ function contestPass(from, to) {   // rivals passed by this swipe: only the best
     : [{ transform: 'translateX(-50%) scale(2.2) rotate(-6deg)', opacity: 0 }, { transform: 'translateX(-50%) scale(.94) rotate(-2deg)', opacity: 1, offset: .14 }, { transform: 'translateX(-50%) scale(1) rotate(-2deg)', opacity: 1, offset: .22 }, { transform: 'translateX(-50%) scale(1) rotate(-2deg)', opacity: 1, offset: .8 }, { transform: 'translateX(-50%) translateY(-14px) scale(.96) rotate(-2deg)', opacity: 0 }],
     { duration: T, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}).then(() => el.remove());
 }
+// the ladder on the league's own stage: its metal on the podium, its pattern behind it, and what each place pays drawn on the place itself
+const prizeTag = tier => `<u class="lg-pz">${PIECE}${WEEKLY_PIECES[tier]}</u>`;
+const ladderBand = (n, tier) => `<div class="lg-band"><b>${$t('lg_upto', n)}</b>${prizeTag(tier)}</div>`;
+function ladder(r, now, extra = () => '') {
+  const n = Number(r.league) || 0, k = Math.min(n, LEAGUE_COL.length - 1), top = r.top || [], pod = top.length >= 3, inTop = top.findIndex(x => x.me);
+  const step = i => `<div class="p${i + 1}${top[i].me ? ' me' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}<span>${top[i].me ? $t('rank_me') : rankName(top[i].name || '')}</span>${extra(top[i])}<b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}${prizeTag(i ? 'top10' : 'first')}</i></div>`;
+  const rows = top.map((x, i) => [x, i + 1]).slice(pod ? 3 : 0).concat(r.mine && inTop < 0 ? [[{ ...r.mine, me: true }, Number(r.mine.rank)]] : []);
+  let band = ''; const list = rows.map(([x, at]) => { const b = at <= 10 ? 'top10' : at <= 100 ? 'top100' : 'participant', head = b === band ? '' : b === 'participant' ? '<div class="lg-band"></div>' : ladderBand(b === 'top10' ? 10 : 100, b); band = b; return head + rkLine(x, at, extra(x)); }).join('');
+  const h = $('rank-h'); if (h) h.closest('.ch2h').remove();
+  return `<div class="lg-ladder" style="--la:${LEAGUE_COL[k][0]};--lc:${LEAGUE_COL[k][1]}"><div class="lg-st s${k}"><div class="lg-sh">${leagueBadge(n, 54)}<div><b class="fit1" id="rank-h">${$t('lg_name', leagueName(n))}</b><span>${$t('rank_resets')}</span></div><img src="img/ui/mascot/j04.webp" alt=""></div>${pod ? `<div class="ct-pod">${[1, 0, 2].map(step).join('')}</div>` : ''}</div>
+    ${now > n ? `<div class="lg-up">${leagueBadge(now, 26)}<span>${$t('lg_monday', leagueName(now))}</span></div>` : ''}${list}</div>`;
+}
 async function loadContestRank() {
   const el = $('rank-list'), me = $('ct-me'), r = await contestRank();
   if (r) contestSeen = r;
   if (!el || el !== $('rank-list')) return;
   if (!r) { el.innerHTML = `<div class="note">${$t('rank_offline')}</div>`; return; }
-  const top = r.top || [], line = rkLine;
-  const podium = top.length >= 3 ? `<div class="ct-pod">${[1, 0, 2].map(i => `<div class="p${i + 1}${top[i].me ? ' me' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}<span>${top[i].me ? $t('rank_me') : rankName(top[i].name || '')}</span><b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}</i></div>`).join('')}</div>` : '';
-  const rest = top.map((x, i) => [x, i + 1]).slice(podium ? 3 : 0).map(([x, n]) => line(x, n)).join('');
+  const top = r.top || [];
   const inTop = top.findIndex(x => x.me), mine = r.mine || (inTop >= 0 ? { ...top[inTop], rank: inTop + 1 } : null);
-  el.innerHTML = rankHead(r, P.meta.contest.league) + (podium + rest || `<div class="note">${$t('contest_first')}</div>`) + (r.mine && inTop < 0 ? line({ ...r.mine, me: true }, Number(r.mine.rank)) : '')
+  el.innerHTML = ladder(r, P.meta.contest.league) + (top.length || r.mine ? '' : `<div class="note">${$t('contest_first')}</div>`)
     + (r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`);
-  wireRivals(el, r); const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
+  fitLines(el); wireRivals(el, r); const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
   const lost = contestLost(r), by = contestPasser(r); if (mine) contestKeep(r, mine);
   if (mine && me) { const next = r.next || (inTop > 0 ? { ...top[inTop - 1], rank: inTop } : null), gap = next ? Math.max(1, ptsNum(next) - ptsNum(mine) + 1) : 0;
     me.innerHTML = `${lost ? `<div class="ct-lost">${by ? rkFace(by, 30) : ic('alert', 'margin:0')}<b>${contestLostText(lost, by)}</b></div>` : ''}<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><b>${$t('rank_n', Number(mine.rank))}</b></div><div class="ct-nx">${next ? `${rkFace(next, 36)}<div><span>${$t('rank_n', Number(next.rank))} ${rankName(next.name || '')}</span><b>${$t('contest_gap', gap.toLocaleString())}</b></div>` : `<div><span>${$t('contest_top')}</span><b>${$t('contest_hold')}</b></div>`}</div></div>`; }
@@ -8570,14 +8623,13 @@ async function loadRank(ranked) {
   }
   if (el !== $('rank-list')) return;
   if (!r) { el.innerHTML = `<div class="note">${$t('rank_offline')}</div>`; return; }
-  const scoreLabel = x => ranked ? $t('g19_points', ptsNum(x).toLocaleString())
-    : `${String(x.score).replace(/[^0-9A-Za-z.]/g, '').slice(0, 24)} P`;
-  const entry = (x, rank) => ranked ? rkLine(x, rank, rankTitle(x.titleId)) : `<div class="rk m${rank} ${x.me ? 'me' : ''}"><b>${rank}</b><span class="g19-title">${rankName(x.name || '')}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}${rankTitle(x.titleId)}</span><span class="t-gold">${scoreLabel(x)}</span></div>`;
+  const scoreLabel = x => `${String(x.score).replace(/[^0-9A-Za-z.]/g, '').slice(0, 24)} P`;
+  const entry = (x, rank) => `<div class="rk m${rank} ${x.me ? 'me' : ''}"><b>${rank}</b><span class="g19-title">${rankName(x.name || '')}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}${rankTitle(x.titleId)}</span><span class="t-gold">${scoreLabel(x)}</span></div>`;
   const rows = r.top.map((x, i) => entry(x, i + 1)).join('') || `<div class="note">${$t('rank_empty')}</div>`;
   const mine = r.mine && !r.top.some(x => x.me) ? entry(r.mine, Number(r.mine.rank)) : '';
   const guest = r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`;
-  el.innerHTML = (ranked ? rankHead(r, P.meta.league) : '') + rows + mine + guest;
-  if (ranked) wireRivals(el, r);
+  el.innerHTML = (ranked && (r.top.length || r.mine) ? ladder(r, P.meta.league, x => rankTitle(x.titleId)) : rows + mine) + guest;
+  if (ranked) { fitLines(el); wireRivals(el, r); }
   if (r.signedIn || !window.Game) loadLastWeek(ranked ? 'L1' : 'L0');
   const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
 }
@@ -9659,7 +9711,7 @@ window.addEventListener('resize', onbSpot);
 // QA only: show the empty-battery card with a pretend empty meter (the state is restored by the next snapshot)
 let qaEmpty = false;
 window.__snd = () => ({ A, BGM, sfx, AQSFX, cb19Sound, phone, phoneLoad, kitLoad, kitBuf, PHONE: Object.keys(PHONE) });   // QA: sound package recorder
-window.__tip = k => showNotice(k === 'heat' ? tipHeat() : { title: $t('tile_dnd'), val: $t('sec_n', 20), line: $t('dnd_line'), pay: $t('dnd_pay') }, 0, 'qa'); window.__mq = () => miruQ.map(q => q.text); window.__inv = () => [swipes, inviteAt, S && S.level, !!P?.meta?.contest, BOOTQ.has('noftue'), !!growOn, !!laneFold, miruQ.length, contestPlayed(), contestLeft()]; window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
+window.__tip = k => showNotice(k === 'heat' ? tipHeat() : { title: $t('tile_dnd'), val: $t('sec_n', 20), line: $t('dnd_line'), pay: $t('dnd_pay') }, 0, 'qa'); window.__mq = () => miruQ.map(q => q.text); window.__show = { set: (id, n, sp) => { if (sp) S.setPlay = sp; setCompleteShow(id, n); }, ev: e => showEvent(e) }; window.__inv = () => [swipes, inviteAt, S && S.level, !!P?.meta?.contest, BOOTQ.has('noftue'), !!growOn, !!laneFold, miruQ.length, contestPlayed(), contestLeft()]; window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
 window.__hv = async (patch, kind, liveMs) => { closeQuickHelp(); if (liveMs) feverEnd = performance.now() + liveMs; await openQuickHelp(kind); Object.assign(S, patch || {}); renderQuickHelp(); };   // QA: help cards in a given state
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };
 window.__chal = () => chal;   // QA: the running challenge (move .ends to jump the clock)
@@ -10427,6 +10479,16 @@ function growthUpQuote(a) {
   else if (rp.gate === 'player_level' && rp.rankRequired) out.push($g('star_player_level', rp.rankRequired, rp.cap));
   if (ns.majorRank && !rp.atCap) out.push(ns.majorWithinCap ? $g('rank_major', ns.majorRank) : $g('rank_cap_short', rp.cap));
   return out.join(' · ');
+}
+// the bar of an upgrade card: the next star and the next big step stand on it as pins, each at an even distance
+function upTrack(a) {
+  const rp = a.rankPath, ns = a.nextStep || {}, pins = [];
+  if (rp.rankRequired > a.level && (rp.gate === 'app_rank' || rp.gate === 'player_level')) pins.push({ at: rp.rankRequired, k: 'st', lock: rp.gate === 'player_level', t: $t('ut_star', rp.targetStar) });
+  if (ns.majorRank > a.level) pins.push({ at: ns.majorRank, k: 'mj', lock: !ns.majorWithinCap, t: $t('ut_big', (ns.majorMultPermille / 1000).toFixed(1).replace(/\.0$/, '')) });
+  if (!pins.length) return '';
+  pins.sort((x, y) => x.at - y.at); const from = [0, 10, 25, 50, 100, 200, 300, 400, 500].filter(m => m <= a.level).pop() || 0, stop = pins.length > 1 ? [40, 85] : [85];
+  const fill = clamp((a.level - from) / Math.max(1, pins[0].at - from), .02, 1) * stop[0];
+  return `<div class="ut" aria-label="${growthUpQuote(a).replace(/<[^>]*>/g, '')}"><p><i style="width:${fill.toFixed(1)}%"></i></p>${pins.map((x, i) => `<span class="${x.k}${x.lock ? ' lk' : ''}" style="left:${stop[i]}%"><u>${x.k === 'st' ? `<img src="img/bm/badge-star-on.webp" alt="">` : svg('M13 2 5 14h6l-1 8 9-13h-6z')}</u><b>${x.lock ? ic('lock', 'width:11px;height:11px') : ''}Lv ${x.at}</b><em>${x.t}</em></span>`).join('')}</div>`;
 }
 function lvRoad(lv, n) {   // upcoming unlocks grouped by level: [[level, [{name, icon}]], ...]
   const p = GP || P; if (!p) return [];

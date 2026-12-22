@@ -56,7 +56,7 @@ async function confirmReward(page) {
 
     await open('chal');
     assert.match(await page.locator('#sheet-b').innerText(), /밀기 [0-9]+[회번]/);
-    await page.waitForSelector('#rank-list .rk .ttl');
+    await page.waitForSelector('#rank-list .lg-ladder .ttl');
     await page.screenshot({ path: path('chal') });
     await page.locator('#rank-list').scrollIntoViewIfNeeded();
     await page.screenshot({ path: path('rank') });

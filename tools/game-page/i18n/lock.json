@@ -2584,9 +2584,25 @@
 "ab8954d74e",
 "48d7104e3a"
 ],
+"ui:ev_kinds": [
+"74a7aa4a2a",
+"e0005bebf2"
+],
 "ui:ev_m": [
 "329e3b1b6f",
 "5d839dd623"
+],
+"ui:ev_pop": [
+"a60d6dc822",
+"6acba7e539"
+],
+"ui:ev_saved": [
+"b0b767148d",
+"ade10d1665"
+],
+"ui:ev_times": [
+"450e99622e",
+"7118d5258a"
 ],
 "ui:event_asia_rule": [
 "d2768d3499",
@@ -4264,6 +4280,10 @@
 "8905a4514c",
 "b0432f0975"
 ],
+"ui:lg_upto": [
+"8df4a7de3d",
+"7fb5f08970"
+],
 "ui:loading": [
 "20b98a367f",
 "0f7a1eab3a"
@@ -5796,6 +5816,38 @@
 "36416dcd8d",
 "b2d71606da"
 ],
+"ui:pic_first_swipe": [
+"ad0573c3f3",
+"7211c9c61a"
+],
+"ui:pic_keeps": [
+"3da5ccd66f",
+"67886288e5"
+],
+"ui:pic_same_tier": [
+"7dacb09ea7",
+"de988eb1ac"
+],
+"ui:pic_star_luck": [
+"175c4d3bd0",
+"d2d5b66c87"
+],
+"ui:pic_star_pct": [
+"cacf3d6f11",
+"1576b5b669"
+],
+"ui:pic_star_sure": [
+"cdc60ac7eb",
+"a6490d1b15"
+],
+"ui:pic_take_off": [
+"bda5e3c0c3",
+"70507ba97f"
+],
+"ui:pic_ticket": [
+"de63916fe9",
+"b38e70af03"
+],
 "ui:pick": [
 "946c6894db",
 "d8501fdb95"
@@ -6012,6 +6064,10 @@
 "a37fb87c58",
 "e38af7d334"
 ],
+"ui:pv_backup": [
+"c0be62ccc1",
+"bf1744ea91"
+],
 "ui:pv_daily": [
 "16f8167382",
 "7129778f9d"
@@ -6019,6 +6075,10 @@
 "ui:pv_hours": [
 "50ebe42b79",
 "7345142519"
+],
+"ui:pv_income": [
+"801d5b3583",
+"782dd37bac"
 ],
 "ui:pv_note": [
 "8b0f1f18c0",
@@ -6032,9 +6092,9 @@
 "6e7486acf1",
 "2eb994ca2e"
 ],
-"ui:pv_prestige": [
-"f14e90b203",
-"5d0b604b51"
+"ui:pv_offline": [
+"79f89d23f4",
+"6e4aa81a16"
 ],
 "ui:pv_speed": [
 "1355465213",
@@ -6067,6 +6127,22 @@
 "ui:px_balance": [
 "954baa5ff9",
 "91ee88c47b"
+],
+"ui:px_from_ach": [
+"53066f8600",
+"6d1f043542"
+],
+"ui:px_from_book": [
+"27f9d7aaf1",
+"f5d6174c23"
+],
+"ui:px_from_daily": [
+"ce496d807b",
+"b6566fbe4c"
+],
+"ui:px_from_week": [
+"25f339c083",
+"f3fde76ac4"
 ],
 "ui:px_keep": [
 "ae99e8d988",
@@ -6104,6 +6180,10 @@
 "960b3b5c9e",
 "d148af08ba"
 ],
+"ui:px_season": [
+"9dfca0684b",
+"a228c2f030"
+],
 "ui:px_star_voucher": [
 "919173e7ac",
 "d5d3c50234"
@@ -6112,17 +6192,25 @@
 "2c742bb10f",
 "3de8e8aca9"
 ],
+"ui:pz_hook_away": [
+"49f9f9790a",
+"a78797a4be"
+],
 "ui:pz_hook_month": [
 "5c2c3536ef",
 "23add139c3"
 ],
-"ui:pz_hook_turbo": [
-"2db8c8510a",
-"41199a7a76"
+"ui:pz_hook_play": [
+"e4c7b5374d",
+"f6b992596a"
 ],
-"ui:pz_hook_ultra": [
-"8c267524ce",
-"a745d8d2ce"
+"ui:pz_income": [
+"104a9e94b7",
+"6f46a4c596"
+],
+"ui:pz_offline": [
+"15e8922622",
+"59c542fa13"
 ],
 "ui:pz_per_day": [
 "b99652b24f",
@@ -6436,6 +6524,10 @@
 "7e23d70d8b",
 "155be28960"
 ],
+"ui:ru_after3": [
+"2a6134ff3f",
+"25782f33aa"
+],
 "ui:ru_both": [
 "ee4a7922ed",
 "dedde889b1"
@@ -6444,21 +6536,57 @@
 "cd08c9476c",
 "f4e6f5cf51"
 ],
+"ui:ru_fever_on": [
+"cd561a78a2",
+"94aff1bcb7"
+],
+"ui:ru_goal": [
+"68d7174cb1",
+"2e52ea654c"
+],
+"ui:ru_hit": [
+"459ea9d967",
+"3c20b65a07"
+],
+"ui:ru_longer": [
+"f62ef8b7f1",
+"ac34433ea4"
+],
 "ui:ru_pop2": [
 "370adc85c7",
 "183335bef6"
+],
+"ui:ru_sec": [
+"f0b94330b2",
+"576c9d073a"
 ],
 "ui:ru_second": [
 "9c79dd3e56",
 "03774ba054"
 ],
+"ui:ru_sometimes": [
+"e70d3252a3",
+"4247611be9"
+],
 "ui:ru_spam": [
 "93258638f5",
 "74fc510f17"
 ],
+"ui:ru_spam_pop": [
+"cc82843eb0",
+"1925a812fe"
+],
+"ui:ru_steps": [
+"f50552bea9",
+"e0c406fae4"
+],
 "ui:ru_third": [
 "89b3883179",
 "c44fcfd4c1"
+],
+"ui:ru_third_one": [
+"436fce9200",
+"8d14c7ce82"
 ],
 "ui:ru_value": [
 "8a7369179d",
@@ -8703,6 +8831,14 @@
 "ui:used": [
 "3a200f3dd0",
 "9c7545efca"
+],
+"ui:ut_big": [
+"864fbf4e0d",
+"f8c8f1bb8b"
+],
+"ui:ut_star": [
+"b6f49ae6c4",
+"ac7f4cdd21"
 ],
 "ui:value": [
 "4b61b79864",
