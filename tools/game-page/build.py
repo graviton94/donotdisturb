@@ -48,6 +48,8 @@ for n, line in enumerate(page.splitlines(), 1):  # display text must come from t
     if HAN.search(code_part) and not re.match(r"\s*(\*|<!--)", line): problems.append(f"game.tpl.html:{n}: Korean text in code — move it to i18n/ko.json")
     # Android 11 emulators ship WebView 83: logical assignment (Chrome 85) is a parse error there and the whole game never starts
     if re.search(r"(\|\||&&|\?\?)=", code_part) and not re.match(r"\s*(\*|<!--)", line): problems.append(f"game.tpl.html:{n}: ||= / &&= / ??= breaks old WebViews — write a = a || b")
+_ic = page[page.index("const IC = {"):]; _ic = _ic[:_ic.index("\n};")]   # an icon name with no drawing stopped the whole sheet from opening
+for k in sorted(set(re.findall(r"\bic\('([a-zA-Z_0-9]+)'", page)) - set(re.findall(r"(?:^|[,{]\s*|\n\s*)([a-zA-Z_0-9]+)\s*:\s*[`'(]", _ic))): problems.append(f"game.tpl.html: ic('{k}') has no drawing in IC")
 def webp_size(path):  # width, height from the file header (no image library needed)
     b = path.read_bytes()[:30]
     if b[12:16] == b"VP8X": return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")

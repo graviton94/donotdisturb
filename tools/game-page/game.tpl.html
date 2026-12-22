@@ -1423,6 +1423,50 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or r
 #upsum .us-gain{position:absolute;right:-8px;top:-40px;width:100px;height:44px;pointer-events:none}
 #ret .ret-stk{position:relative;width:100%;height:66px}
 @media (prefers-reduced-motion:reduce){.ce-shn,.ce-shn::after{animation:none}}
+/* shop, upgrade, star sheets (12-22): things you can afford look pressable (green, raised), one big gold action per sheet */
+#sheet-t{font-weight:900;letter-spacing:-.02em}
+#sheet:is([data-kind=shop],[data-kind=up],[data-kind=premium]) :is(.it,.shero,.sp-card,.g19-card) .btn.skin:not(:disabled):not(.off){background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;font-weight:900;box-shadow:0 3px 0 #0E6B33,0 6px 14px rgba(22,148,74,.28);text-shadow:0 1px 0 #0E6B3388}
+#sheet:is([data-kind=shop],[data-kind=up],[data-kind=premium]) :is(.it,.shero,.sp-card,.g19-card) .btn.skin:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #0E6B33}
+#sheet[data-kind=up] .btn.claim:not(:disabled){background:linear-gradient(180deg,#FFDB5C,#FFB000);color:#3A2200;font-weight:900;border-radius:999px;box-shadow:0 4px 0 #C98400,0 8px 22px rgba(255,170,0,.4)!important}
+#sheet[data-kind=up] .btn.claim:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #C98400!important}
+#sheet:is([data-kind=shop],[data-kind=up]) .it .t b{font-weight:800;letter-spacing:-.01em}
+#sheet[data-kind=up] .g19-upcard .appi img,#sheet[data-kind=up] .g19-upcard .appi svg{filter:drop-shadow(0 3px 5px #0003)}
+#sheet[data-kind=up] .g19-upcard .gpm{font-size:13px;padding:2px 9px;border-radius:9px}
+#sheet[data-kind=up] .g19-upcard .prog{height:8px;border-radius:9px}#sheet[data-kind=up] .g19-upcard .prog i{border-radius:9px;background:linear-gradient(90deg,#FFB000,#FFDB5C)}
+#sheet[data-kind=up] .it.gbu{background:linear-gradient(135deg,#FFE9A8,#FFD05C)!important;border-color:#F0B73A!important;color:#3A2200;box-shadow:0 3px 0 #DFA22A}#sheet[data-kind=up] .it.gbu :is(b,.note){color:#3A2200}#sheet[data-kind=up] .it.gbu .note{opacity:.8;font-weight:700}
+#sheet[data-kind=up] .gbu .gbu-c{padding:11px 14px;color:#fff;background:linear-gradient(180deg,#3BD174,#16944A);box-shadow:0 3px 0 #0E6B33}
+.shero{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;padding:16px;margin:0 0 12px;border-radius:22px;color:#fff;background:radial-gradient(120px 110px at 58px 58px,var(--c),transparent 100%),linear-gradient(160deg,#2E3A93,#151A4A);border:2px solid #5566CE;box-shadow:0 4px 0 #11153E}
+.shero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(#ffffff14 1.2px,transparent 1.4px) 0 0/11px 11px}
+.shero>*{position:relative;z-index:1}
+.shero .appi{position:relative;width:76px;height:76px;padding:0;border:0;background:none}.shero .appi img,.shero .appi svg:not(.ic){width:76px;height:76px;border-radius:19px;filter:drop-shadow(0 5px 8px #0007)}
+.shero.lock .appi img{filter:brightness(.55) saturate(.6)}.shero .lk{position:absolute;inset:0;display:grid;place-items:center}.shero .lk .ic{width:30px;height:30px}
+.shero.can .appi{animation:shero-bob 1.8s ease-in-out infinite}@keyframes shero-bob{50%{transform:translateY(-4px) rotate(-2deg)}}
+.shero .t{align-self:center;min-width:0}.shero small{display:block;font:800 12px/1 var(--font);color:#FFD54A}.shero b{display:block;margin:5px 0 4px;font:900 21px/1.15 var(--font);letter-spacing:-.02em}.shero p{margin:0;font:600 13px/1.35 var(--font);color:#D6DCFF;word-break:keep-all}
+.shero .ft{grid-column:1/-1;display:flex;align-items:center;gap:10px}.shero .bar{position:relative;flex:1;height:28px;border-radius:99px;background:#0B0E2E;overflow:hidden;box-shadow:inset 0 2px 3px #0007}
+.shero .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(180deg,#FFE27A,#FFA800)}.shero .bar em{position:absolute;inset:0;display:grid;place-items:center;font:900 13px/1 var(--font);font-style:normal;color:#fff;text-shadow:0 1px 2px #000b,0 0 3px #0008}.shero.can .bar em{color:#3A2200;text-shadow:none}
+.shero .btn{min-width:108px;height:44px;font-size:15px}.shero .btn:disabled{background:#4A56A0!important;color:#D6DCFF!important;opacity:1}
+.own-h em{font-style:normal;opacity:.6}.own-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;padding:4px 0 10px}
+.own-a{position:relative;display:grid;justify-items:center;gap:5px;padding:0;border:0;background:none;color:var(--m-on-surface);min-width:0}.own-a img,.own-a svg:not(.ic){width:48px;height:48px;border-radius:13px}
+.own-a span{max-width:100%;font:700 11px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.own-a i{position:absolute;top:-4px;left:50%;margin-left:14px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#1FA85A;border:2px solid var(--m-s-low,#fff)}.own-a i .ic{width:11px;height:11px}
+@media (prefers-reduced-motion:reduce){.shero.can .appi{animation:none}}
+/* first Bug Time: one corrupted card before the 30 s start (no clock runs while it is open) */
+.btx{position:absolute;left:50%;top:50%;width:300px;margin-left:-150px;box-sizing:border-box;padding:8px 18px 18px;color:#fff;font-family:var(--font);text-align:center;--cut:14px;--cp:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));clip-path:var(--cp);background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px),linear-gradient(180deg,#160C2E,#0A0716);word-break:keep-all}
+.btx::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1.5px #9A6BFF88,inset 0 0 26px #7A4DFF40}
+.btx .top{display:flex;justify-content:space-between;font:800 10px/1 ui-monospace,monospace;letter-spacing:.12em;padding:4px 0 6px;color:#FF4D6D}.btx .top s{text-decoration:none;color:#2BF0FF99}
+.btx .art{position:relative;height:178px;margin:0 -18px;overflow:hidden;background:radial-gradient(60% 70% at 50% 75%,#7A4DFF66,transparent 70%)}
+.btx .art img{position:absolute;left:50%;bottom:-14px;width:200px;height:200px;margin-left:-100px;filter:drop-shadow(-3px 0 0 #2BF0FFaa) drop-shadow(3px 0 0 #FF3B6Baa)}
+.btx .sl{position:absolute;left:0;right:0;height:var(--h);top:var(--y);background:linear-gradient(90deg,transparent,#2BF0FF55 20%,#B05CFF77 60%,transparent);transform:translateX(var(--x));animation:btx-sl 2.6s steps(1) infinite;animation-delay:var(--d)}
+@keyframes btx-sl{0%,100%{transform:translateX(var(--x))}30%{transform:translateX(calc(var(--x)*-1))}34%{transform:translateX(calc(var(--x)*1.6))}38%{transform:translateX(var(--x))}}
+.btx .px{position:absolute;width:var(--s);height:var(--s);left:var(--l);top:var(--t);background:var(--c)}
+.btx .tg{position:relative;z-index:2;display:inline-flex;align-items:center;gap:7px;margin-top:-22px;padding:6px 16px 6px 8px;font:900 21px/1.1 var(--font);background:#7A4DFF;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);text-shadow:-1.5px 0 #2BF0FF,1.5px 0 #FF3B6B}
+.btx .tg i{display:grid;place-items:center;width:26px;height:26px;background:#0A0716}.btx .tg svg{width:16px;height:16px;fill:#fff}
+.btx p{margin:12px 0 14px;font:700 13.5px/1.45 var(--font);color:#BFAEFF}
+.btx ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px;text-align:left}
+.btx li{display:flex;align-items:center;gap:10px;padding:8px 10px;font:800 14px/1.3 var(--font);background:#ffffff08;border-left:2px solid #7A4DFF;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)}
+.btx li b{flex:0 0 28px;height:28px;display:grid;place-items:center;color:#2BF0FF;background:#2BF0FF14;outline:1px solid #2BF0FF44}.btx li svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btx li.k{background:#7A4DFF2E;border-left-color:#2BF0FF}.btx li em{display:block;margin-top:2px;font:900 13px/1.3 var(--font);font-style:normal;color:#FFD54A}
+.btx .go{width:100%;height:48px;border:0;font:900 16px/1 var(--font);color:#0A0716;background:linear-gradient(90deg,#2BF0FF,#9A6BFF);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+@media (max-height:600px){.btx .art{height:130px}.btx .art img{width:150px;height:150px;margin-left:-75px}}
 #hud-detail,#acquisition{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:20px;visibility:hidden;z-index:84;opacity:0;pointer-events:none;background:#0c10205e;transition:opacity .18s}
 #hud-detail.on,#acquisition.on{visibility:visible;opacity:1;pointer-events:auto}
 .hud-help-card,.aq-card{position:relative;width:min(100%,350px);padding:24px;border-radius:26px;border:1px solid var(--g-line);background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 16px 45px #0004;text-align:center;font:500 14px/1.5 var(--font)}
@@ -3525,9 +3569,9 @@ function evPop(short) {
 // relay: the extra goal steps at the goal ring; cascade: the third burst share (before scaling, never as wallet gain)
 function canvasAt(el) { const b = el && el.getBoundingClientRect(), cb = cv.getBoundingClientRect(); if (!b || !b.width || !cb.width) return null; return [(b.left + b.width / 2 - cb.left) * W / cb.width, (b.top + b.height / 2 - cb.top) * H / cb.height]; }
 function linePop(p) {
-  let n = 0; while (n < 3 && pops.some(q => q.ln === n)) n++;
+  let n = laneFold ? 1 : 0; while (n < 3 && pops.some(q => q.ln === n)) n++;   // in Bug Time the chain label stands under the board (the timer pill is above it)
   if (n === 3) { const old = pops.filter(q => q.ln != null).sort((a, b) => b.t / b.life - a.t / a.life)[0]; n = old.ln; pops.splice(pops.indexOf(old), 1); }
-  pops.push(Object.assign({ t: 0, rise: 5, rot: 0 }, p, { x: 195, y: ROW0 + 20 + n * 24, ln: n, size: Math.min(p.size, 22) }));
+  pops.push(Object.assign({ t: 0, rise: 5, rot: 0 }, p, { x: 195, y: ROW0 + 20 + n * 24 + (laneFold ? 12 : 0), ln: n, size: Math.min(p.size, 22) }));
 }
 function setPlayFx(x) {
   if (x.kind !== 'set') return false;
@@ -3801,7 +3845,7 @@ function slam() { // end of the count-up: the screen glass takes the hit
 }
 function addWallet(x) { animateWalletTo(Ladd(wallet.v, x)); }
 function animateWalletTo(total) {
-  { const g = Lsub(total, wallet.shown); if (g > -Infinity && wallet.shown > -Infinity && !(wallet.note && wallet.note.unit)) wallet.note = { text: '+' + fmtL(g) + ' P', t: 0 }; }
+  { const g = Lsub(total, wallet.shown); if (g > -Infinity && wallet.shown > -Infinity && (laneFold || twistEnd && performance.now() - twistEnd < 6000)) stageGain = Ladd(stageGain, g); if (g > -Infinity && wallet.shown > -Infinity && !(wallet.note && wallet.note.unit)) wallet.note = { text: '+' + fmtL(g) + ' P', t: 0 }; }
   wallet.from = wallet.shown; wallet.to = total; wallet.v = total; wallet.t = 0; wallet.dur = (total - wallet.from >= 1 || plate.newBest ? FP.payout.largeWalletCountMs : FP.payout.walletCountMs) / 1000; wallet.tick = 0;
   kick(wallet.s, 9); sfx.land(); ripple(HUDP.x, HUDP.y, .02);
   if (!reduce) $('stage-p').animate([{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 360, easing: 'cubic-bezier(.2,1.6,.4,1)' });
@@ -4011,7 +4055,7 @@ function draw(t) {
   ctx = uctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ui.width, ui.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   hudPPaint();   // the total lives in the DOM capsule; the canvas only draws the gain sticker below it
   if (!chal) {
-  if (wallet.note) { const f = clamp(1 - wallet.note.t / 1.1, 0, 1); const nu = wallet.note.unit; gtext(wallet.note.text, HUDP.x + (nu ? 40 : 0), HUDP.y + (nu ? 34 : 40 - wallet.note.t * 10), nu ? 20 : 22, { rot: nu ? -.12 : 0, appear: wallet.note.t * 5, alpha: Math.min(1, f * 3), top: '#FFFFFF', bot: nu ? '#7CE0FF' : '#FFB020', wob: 1.5, t }); }
+  if (wallet.note) { const f = clamp(1 - wallet.note.t / 1.1, 0, 1); const nu = wallet.note.unit; gtext(wallet.note.text, laneFold ? 66 : HUDP.x + (nu ? 40 : 0), laneFold ? HUDP.y + 7 - wallet.note.t * 4 : HUDP.y + (nu ? 34 : 40 - wallet.note.t * 10), laneFold ? 17 : nu ? 20 : 22, { rot: nu ? -.12 : 0, appear: wallet.note.t * 5, alpha: Math.min(1, f * 3), top: '#FFFFFF', bot: nu ? '#7CE0FF' : '#FFB020', wob: 1.5, t }); }
   }
   ctx.save(); shaken();
   const live = plate.phase !== 'idle';
@@ -4052,7 +4096,7 @@ function draw(t) {
     const si = plate.labelStage || 0, rb = si >= 4, hue = (t * 240) % 360;
     const cc2 = COS_CHAIN[LOADOUT.chain], top = rb ? `hsl(${hue},100%,85%)` : STAGE_COL[si][0], bot = rb ? `hsl(${(hue + 70) % 360},100%,58%)` : toHex(cc2 ? mixc(cc2, STAGE_COL[si][1], si * .12) : STAGE_COL[si][1]);
     const slamS = plate.labelUp && !reduce ? 1 + .7 * Math.pow(Math.max(0, 1 - plate.labelT * 5), 2) : 1;
-    gtext(plate.label, 195, laneOn ? LANE_TOP - 6 : 98, plate.labelSize * sc, { appear: plate.labelT * 6, alpha: Math.min(1, f * 4), wob: 2 + si * .6, t, top, bot, scale: slamS, rot: plate.labelUp ? -.04 * (slamS - 1) : 0 });
+    gtext(plate.label, 195, laneFold ? ROW0 + 30 : laneOn ? LANE_TOP - 6 : 98, plate.labelSize * sc, { appear: plate.labelT * 6, alpha: Math.min(1, f * 4), wob: 2 + si * .6, t, top, bot, scale: slamS, rot: plate.labelUp ? -.04 * (slamS - 1) : 0 });
   }
   ctx.restore();
   for (const o of tokens) {
@@ -4067,6 +4111,7 @@ function draw(t) {
   for (const p of pops) {
     const f = p.t / p.life;
     if (p.t > 0 && p.size >= 30 && !p.red) { ctx.globalCompositeOperation = 'lighter'; texAt('num-burst', p.col0 ? hex(p.col0[1].length === 7 ? p.col0[1] : '#FFD66B') : [255, 214, 107], p.x, p.y - 10 - Math.pow(f, .5) * (p.rise ?? 34), p.size * 3.2 * (.7 + .3 * Math.min(1, p.t * 12)), Math.min(1, (1 - f) * 2) * .6, p.rot); ctx.globalCompositeOperation = 'source-over'; }
+    if (p.roll != null && p.t > 0) p.text = '+' + fmtL(p.roll + Math.log10(clamp(p.t / .7, .02, 1))) + ' P';
     if (p.t > 0) gtext(p.text, p.x, p.y - Math.pow(f, .5) * (p.rise ?? 34), p.size, { appear: p.t * 9, rot: p.rot, alpha: Math.min(1, (1 - f) * 3), top: p.col0 ? p.col0[0] : '#FFFFFF', bot: p.col0 ? p.col0[1] : p.red ? '#FF6B5A' : '#6FB6FF', wob: 1.2, t });
   }
   setCapsDraw(); drawHint(t);
@@ -4762,6 +4807,14 @@ function setProgressHTML() {
   return `<div class="h3">${$t('set_progress_title')}</div>` + sp.map(x => `<div class="it gsp ${x.owned >= x.need ? 'done' : ''}"><div class="t"><b>${$t('set_tier', setName(x.setId), x.tier)}</b><span class="gsp-n">${x.owned}/${x.need}</span>
     <div class="note">${x.missingAppIds.length ? HSD() && x.missing ? x.missing.map(missHTML).join('') : $t('set_missing') + ' ' + x.missingAppIds.map(id => `<span class="gsp-m">${ico(id)}${appName(id)}</span>`).join(' ') : $t('set_ready')}</div></div></div>`).join('');
 }
+// the app to want next: big, in its own colour, with how close the P is (or the level that opens it)
+function shopHeroHTML(a, st) {
+  const lock = !a.open, w = L(st.wallet), need = L(a.price), pct = lock ? Math.min(100, Math.round((P.levelProgress || 0) / 10)) : w >= need ? 100 : w === -Infinity ? 0 : Math.max(2, Math.floor(Math.pow(10, w - need) * 100));
+  const gap = a.unlockLevel - (st.level || 0);
+  return `<div class="shero ${lock ? 'lock' : a.canBuy ? 'can' : ''}" style="--c:${COLORS[a.id] || '#7A8CFF'}"><button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}${lock ? `<i class="lk">${ic('lock', 'margin:0')}</i>` : ''}</button>
+    <div class="t"><small>${$t('shop_hero')}</small><b>${a.name}</b>${fxLine(a.id) ? `<p>${fxLine(a.id)}</p>` : ''}</div>
+    <div class="ft"><span class="bar"><i style="width:${lock && gap > 1 ? 0 : pct}%"></i><em>${lock ? $t('why_need_lv', a.unlockLevel) : a.canBuy ? $t('shop_hero_can') : pct + '%'}</em></span>${lock ? '' : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${why(a.canBuy, whyP(a.price, st.wallet))}>${P$h(a.price, a.priceShort)}</button>`}</div></div>`;
+}
 function bestUpgradeHTML() {
   const u = S?.bestUpgrade; if (!u) return '';
   const kind = u.kind === 'star' ? $t('bu_star') : u.kind === 'mutation' ? $t('bu_mutation') : u.n > 1 ? $t('bu_level_n', u.n) : $t('bu_level');
@@ -4983,7 +5036,7 @@ function renderDeck(b, st, apps) {
     <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups) : `<div class="dk-t empty" data-dk="empty">${$t('empty')}</div>`).join('')}</div></div>
     ${selSlot ? `<div class="dk-hint on">${deckOutOk ? $t('deck_tap_again') : $t('deck_min_reached', minN)}</div>` : ''}
     ${deckSel ? `<button class="dk-info" data-dkinfo="${deckSel.id}">${ic('info', 'width:15px;height:15px')}${$t('deck_info', byId[deckSel.id]?.name || '')}</button>` : ''}
-    <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}<span class="cap">${$t('set_of', P.sets)} ×${P.sets > 1 ? '1.22^' + (P.sets - 1) : '1'}</span></div>
+    <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}<span class="cap">${$t('set_of', P.sets)} ×${P.sets > 1 ? Math.round(Math.pow(1.22, P.sets - 1) * 100) / 100 : 1}</span></div>
     <div class="h3">${$t('owned_apps')} ${rest.length}</div>
     ${rest.length ? `<div class="dk-own ${selSlot ? 'pick' : ''}">${rest.map(a => deckTile(a, 'own', deckSel?.from === 'own' && deckSel.id === a.id)).join('')}</div>` : `<div class="note">${$t('apps_you_buy_in_the')}</div>`}
     ${growthDeckHTML()}${cardsHTML(st)}`;
@@ -5867,7 +5920,10 @@ function renderSheet() {
   if (sheetKind === 'shop') {
     $('sheet-t').textContent = $t('app_store');
     const tiers = [...new Set(apps.map(a => a.tier))];
-    const list = apps.filter(a => !shopTier || a.tier === shopTier);
+    const inTier = apps.filter(a => !shopTier || a.tier === shopTier), mineL = inTier.filter(a => a.owned);
+    const heroA = shopTier ? null : apps.filter(a => !a.owned && a.open).sort((x, y) => L(x.price) - L(y.price))[0]
+      || apps.filter(a => !a.owned && !(a.resetsRemaining > 0) && !(a.minResets > (P.resets || 0))).sort((x, y) => x.unlockLevel - y.unlockLevel)[0];
+    const list = inTier.filter(a => !a.owned && a !== heroA);
     // S7: nothing left to buy here -> Miru says so, where the next app comes from, and the way on (upgrade)
     let done = '';
     if (!shopTier && !apps.some(a => !a.owned && a.open)) {
@@ -5875,13 +5931,13 @@ function renderSheet() {
       const sub = !nx ? '' : nx.unlockLevel > lv && !(nx.minResets > (P.resets || 0)) ? $t('shop_done_next', nx.unlockLevel) : $t('shop_done_reset');
       done = `<div class="miru-empty"><img src="img/ui/mascot/g09.webp" alt=""><p>${miruLine('shop_done')}</p>${sub ? `<small>${sub}</small>` : ''}<button class="btn big skin gold" data-empty-sheet="up">${$t('shop_done_go')}</button></div>`;
     }
-    b.innerHTML = done + `<div class="seg tseg">${[0, ...tiers].map(t => `<button class="${t === shopTier ? 'on' : ''} ${t ? 'trb ' + tierCls(t) + (t >= 9 && t <= 10 ? ' shine' : '') : ''}" data-tier="${t}">${t ? 'T' + t : $t('all')}</button>`).join('')}</div>`
+    b.innerHTML = done + (heroA ? shopHeroHTML(heroA, st) : '') + `<div class="seg tseg">${[0, ...tiers].map(t => `<button class="${t === shopTier ? 'on' : ''} ${t ? 'trb ' + tierCls(t) + (t >= 9 && t <= 10 ? ' shine' : '') : ''}" data-tier="${t}">${t ? 'T' + t : $t('all')}</button>`).join('')}</div>`
       + list.map(a => {
         const lock = !a.owned && !a.open;
         const btn = a.owned ? `<span class="btn own">${$t('owned', ic('check'))}</span>` : lock ? `<button class="btn skin off" ${why(false, whyLock(a))}>${$t('locked', ic('lock'))}</button>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${why(a.canBuy, whyP(a.price, st.wallet))}>${P$h(a.price, a.priceShort)}</button>`;
         const caps = synCaps(a) + (lock ? `<span class="cap lockc">${a.resetsRemaining > 0 ? $t('resets_left', a.resetsRemaining) : a.resetsRemaining == null && a.minResets > P.resets ? $t('at_reset', a.minResets) : `Lv ${a.unlockLevel}`}</span>` : '');
         return `<div class="it ${lock ? 'lock' : ''} ${a.tier >= 11 ? 'tc11' : a.tier >= 9 ? 'tc9' : ''}"><button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button><div class="t"><div class="l1"><b>${a.name}</b>${tierCap(a.tier)}</div><div class="caps">${caps}</div>${fxLine(a.id) ? `<div class="fxl">${fxLine(a.id)}</div>` : ''}</div>${btn}</div>`;
-      }).join('');
+      }).join('') + (mineL.length ? `<div class="h3 own-h">${$t('owned_apps')} <em>${mineL.length}</em></div><div class="own-g">${mineL.map(a => `<button class="own-a" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}<span>${a.name}</span><i>${ic('check', 'margin:0')}</i></button>`).join('')}</div>` : '');
     b.querySelectorAll('[data-tier]').forEach(x => x.addEventListener('click', () => { shopTier = +x.dataset.tier; renderSheet(); }));
     lazyRows(b);
   } else if (sheetKind === 'up') {
@@ -5908,7 +5964,7 @@ function renderSheet() {
         const advance = !stage || n > 1 ? ` → ${a.level + Math.max(1, n)}` : '';
         return `<div class="it g19-upcard ${tc} ${tv === 4 ? 'fx-ring' : ''}">
           <button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button>
-          <div class="t"><div class="l1"><b>${a.name}</b><span class="lvb ${tc}">Lv ${a.level}${rp?.cap ? `<small>/${rp.cap}</small>` : ''}${advance}</span></div><div class="upcaps">${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${a.active ? '' : `<span class="upc">${$t('out_of_deck_2')}</span>`}${proChip(a, st)}</div></div>
+          <div class="t"><div class="l1"><b>${a.name}</b><span class="lvb ${tc}">Lv ${a.level}${advance}${rp?.cap ? `<small>/${rp.cap}</small>` : ''}</span></div><div class="upcaps">${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${a.active ? '' : `<span class="upc">${$t('out_of_deck_2')}</span>`}${proChip(a, st)}</div></div>
           <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${why(can, upMode === 'max' ? whyP(a.price1, st.wallet) : whyP(price, st.wallet))}>${label}</button>
           <div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
           <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div></div>`;
@@ -6114,6 +6170,7 @@ async function renderSettings(b) {
 const DIMG = '<img src="img/bm/currency-data.webp">';
 // promo stickers: the text sits in each asset's measured blank area (tools/game-page/ui-boxes.json) and is shrunk to fit
 const IC = {
+  reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 3.5v5h5"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>',
   ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>',
@@ -6131,7 +6188,7 @@ const IC = {
 };
 // stickers on the decision pop-up (docs/design/ui-style-roles.md, layer 3)
 const CF_ICO = Object.fromEntries(Object.entries({ pay: 'ui/asset/asset-paid', use: 'bm/currency-data', erase: 'ui/asset/pop_warn', cloud: 'ui/asset/pop_cloud' }).map(([k, f]) => [k, `<img src="img/${f}.webp" alt="">`]));
-const ic = (k, st = '') => IC[k].replace('<svg ', `<svg class="ic" style="${st}" `);
+const ic = (k, st = '') => (IC[k] || IC.info).replace('<svg ', `<svg class="ic" style="${st}" `);
 // promo tags (were image stickers): same signature, drawn in CSS so they follow the theme and never misalign
 // value chip: how much more you get than the base price (trend-up icon, bold multiplier); same chip on packs and offers
 const TREND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>';
@@ -6348,7 +6405,7 @@ async function gCall(method, args) {   // one request at a time; a refusal reads
   finally { gBusy = false; }
 }
 // ---- 12/22 high-star deck (preview only, ?hsd: waits for the owner's approval). Reads deckApps[].stars, setProgress[].missing and setFired[] as given.
-const HSD = () => !window.Game && BOOTQ.has('hsd');
+const HSD = () => BOOTQ.get('hsd') !== '0';
 const SET_LOOK = {   // one colour, one emblem and one light per set, the same on the deck sheet and on the board (order set X)
   firewall: { c: ['#2FBF71', '#14864A'], fx: 'fire-guard' }, ignition: { c: ['#FF7A4A', '#D92E17'], fx: 'fire-ignite' },
   relay: { c: ['#4F97FF', '#1F57D6'], fx: 'fire-relay' }, cascade: { c: ['#FFC23D', '#D98200'], fx: 'fire-cascade' },
@@ -8157,7 +8214,7 @@ function learn(key, message) {
   if (onbLocked()) return;  // the guide speaks first; tips come after
   localStorage.setItem('learn-' + key, '1');
   if (!LEARN_LINE[key]) return showNotice(message, 0, key);   // system copy never goes in Miru's mouth: no line of hers, no bubble
-  miruLater(LEARN_SD[key] || 'a04', LEARN_LINE[key](), () => showNotice(message, 0, key));
+  miruLater(LEARN_SD[key] || 'a04', LEARN_LINE[key](), () => { if (!/^twist_/.test(key) || laneFold) showNotice(message, 0, key); }, null, /^twist_/.test(key));
 }
 let lastGauge = 0, overloadNoticeAt = -1e9;
 const battLow = st => !!st && st.energyCap > 0 && st.energy <= Math.max(1, Math.floor(st.energyCap * .2));
@@ -8249,6 +8306,7 @@ function renderLane(st) {
   const live = !!(sg && sg.activeMs > 0), at = sg && !live && sg.startsInSwipes > 0 ? sg.startsInSwipes : 0;
   const pn = !live && st.patternNote && Array.isArray(st.patternNote.apps) && st.patternNote.apps.length ? st.patternNote : null;
   const fp = !live && !chal && st.forecastPlan && (st.forecastPlan.phase === 'possible' || st.forecastPlan.phase === 'ready') ? st.forecastPlan : null;   // 12-20 two-move plan: possible marks sourceSlot, ready marks slot 1 (the rows light on the board)
+  if (at === 1) bugIntro();
   const key = [fc ? fc.join(',') : '-', g.id, g.progress, g.target, g.kind, heat, at, live ? sg.kind + (sg.bonusLeft ?? '') : '', pn ? pn.id + '.' + pn.startsAtSlot + '.' + pn.apps.length : '', fp ? fp.phase + fp.app + (fp.sourceSlot ?? 2) : '', document.documentElement.lang].join('|');
   if (key !== laneKey) {
     const was = laneFc; laneKey = key; laneFc = Array.isArray(fc) ? fc.slice() : null;
@@ -8310,7 +8368,7 @@ function laneJudge(st) {
   const fc = FEEL[jd.grade], el = el0();
   if (fc) el.style.setProperty('--ctc', fc[1]);
   laneCt(); if (!fc) return;
-  pops.push({ x: HITB[0] + 92, y: HITB[1] + 9, text: JUDGE_T[jd.grade], t: 0, life: 1.1, rot: -.06, size: jd.grade === 'perfect' ? 24 : jd.grade === 'great' ? 21 : 18, col0: [fc[0], fc[1]] });   // beside the hit circle
+  pops.push({ x: HITB[0] + 36, y: HITB[1] + 9, rise: 8, text: JUDGE_T[jd.grade], t: 0, life: 1.1, rot: -.06, size: jd.grade === 'perfect' ? 24 : jd.grade === 'great' ? 21 : 18, col0: [fc[0], fc[1]] });   // on the hit circle's side of the board: the score owns the middle
   el.style.setProperty('--jc', fc[2]); el.style.setProperty('--jg', fc[2] + '99'); clearTimeout(laneJudge.t); laneJudge.t = setTimeout(() => { el.style.removeProperty('--jc'); el.style.removeProperty('--jg'); }, 700);   // the hit circle flashes the grade colour
 }
 const el0 = () => $('lane');
@@ -8342,8 +8400,31 @@ const TWIST_T = { lane_hunt: () => $t('lane_hunt'), lane_hunt_tip: () => $t('lan
 const twistName = k => TWIST_N[k] ? TWIST_T[TWIST_N[k][0]]() : $t('lane_stage');
 const TWIST_L = { forecast_hunt: () => $t('lane_hunt_line'), spam_rush: () => $t('lane_rush_line') };
 const twistTip = k => ({ title: twistName(k), icon: LANE_BUG, line: TWIST_N[k] ? TWIST_L[k]() : $t('lane_stage_line'), pay: TWIST_N[k] ? TWIST_T[TWIST_N[k][1]]() : $t('lane_stage_help') });
+// the first Bug Time gets a proper introduction one swipe before it opens, so the 30 s are never spent on reading
+const BTX_IC = { t: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>', b: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M7 10v4"/><path d="M14 9l-3 3h3l-3 3"/></svg>', g: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>' };
+let bugWait = 0;
+function bugIntro() {
+  if (bugWait || chal || localStorage.getItem('learn-bugintro')) return;
+  bugWait = setInterval(() => {
+    const sg = S?.specialStage; if (!sg || sg.startsInSwipes !== 1 || localStorage.getItem('learn-bugintro')) { clearInterval(bugWait); bugWait = 0; return; }
+    if (!vnIdle() || CE.root) return; clearInterval(bugWait); bugWait = 0; bugIntroShow(sg.kind);
+  }, 300);
+}
+function bugIntroShow(kind) {
+  localStorage.setItem('learn-bugintro', '1'); localStorage.setItem('learn-twist_' + (TWIST_N[kind] ? kind : 'x'), '1');   // the same rule is not explained twice
+  const { root, lay } = ceOpen(.7), tip = twistTip(kind), row = (ic, t, k) => `<li${k ? ' class="k"' : ''}><b>${BTX_IC[ic]}</b><span>${t}</span></li>`;
+  const sl = [[38, 3, -30], [62, 5, 40], [120, 2, -60], [140, 4, 20], [96, 2, 70]].map(([y, h, x], i) => `<i class="sl" style="--y:${y}px;--h:${h}px;--x:${x}px;--d:${-i * .5}s"></i>`).join('');
+  const px = [[30, 40, 6, '#2BF0FF'], [250, 60, 8, '#9A6BFF'], [262, 74, 4, '#FF3B6B'], [44, 120, 5, '#9A6BFF'], [236, 130, 6, '#2BF0FF']].map(([l, t, z, c]) => `<i class="px" style="--l:${l}px;--t:${t}px;--s:${z}px;--c:${c}"></i>`).join('');
+  const c = ceEl(lay, 'btx', {}, `<div class="top"><span>⚠ SYSTEM ERROR</span><s>0x0B_UG</s></div><div class="art">${sl}${px}<img src="img/ui/mascot/q01.webp" alt=""></div><span class="tg"><i>${LANE_BUG}</i>${$t('bugi_t')}</span><p>${$t('bugi_say')}</p><ul>${row('t', $t('bugi_time'))}${row('b', $t('bugi_free'))}${row('g', tip.line + '<em>' + tip.pay + '</em>', 1)}</ul><button class="go">${$t('bugi_go')}</button>`);
+  c.style.transform = 'translateY(-50%)';
+  if (!reduce) { ceA(c, [{ transform: 'translate(-26px,-50%) scale(1.05,.7)', opacity: 0 }, { transform: 'translate(14px,-50%) scale(1,1.04)', opacity: 1, offset: .35 }, { transform: 'translate(-7px,-50%)', opacity: 1, offset: .6 }, { transform: 'translate(0,-50%)', opacity: 1 }], { duration: 300 });
+    ceA(c.querySelector('.art img'), [{ transform: 'scale(.7) translateY(40px)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 160, fill: 'both' });
+    c.querySelectorAll('li').forEach((li, i) => ceA(li, [{ transform: 'translateX(-24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, delay: 380 + i * 90, fill: 'both' })); }
+  sfx.whoosh(); after(.12, () => sfx.stamp()); buzz([20, 40, 30]); setTimeout(() => { root.dataset.ready = '1'; }, 500);
+  c.querySelector('.go').addEventListener('click', () => { sfx.snap(); buzz([12]); ceClose(); });
+}
 function twistStart(kind) {
-  const y = Math.round(H * .4);
+  const y = ROW0 + 100; stageGain = -Infinity; stageCaught = 0;   // above the total, which lands lower on the board
   pops.push({ x: 195, y, text: $t('lane_twist_go'), t: 0, life: 1.7, rot: -.05, size: 48, col0: ['#E8FDFF', '#FF2BD6'] });
   pops.push({ x: 195, y: y + 40, text: twistName(kind), t: 0, life: 1.7, rot: .02, size: 26, col0: ['#FFFFFF', '#2BC8FF'] });
   if (!reduce) { tex('arc-ring', 195, y - 14, 300, [176, 92, 255], .8, { grow: .9 }); tex('pulse-ring', 195, y - 14, 220, [43, 240, 255], .7, { grow: 1 }); twistFlash = 1; chroma = Math.max(chroma, .014); noiT = Math.max(noiT, .5); }
@@ -8352,7 +8433,7 @@ function twistStart(kind) {
 }
 let twistEnd = 0, twistSec = -1, twistFlash = 0, laneCombo = 0, laneNoteWas = null;
 function twistPill(sg) {
-  const tw = el0().querySelector('.ln-tw'), b = sg.bonusLeft;
+  const tw = el0().querySelector('.ln-tw'), b = sg.bonusLeft; if (b != null) stageCaught = 5 - b;
   tw.innerHTML = LANE_BUG + `<span>${twistName(sg.kind)}</span>` + (b != null ? `<span class="pp">${Array.from({ length: 5 }, (_, i) => `<i class="${i < b ? 'on' : ''}"></i>`).join('')}</span>` : '') + '<span class="tm"></span>';
   tw.dataset.k = sg.kind || ''; twistSec = -1; laneTwist();
 }
@@ -8361,7 +8442,23 @@ function laneTwist() {
   if (!laneFold) return;
   const left = Math.max(0, twistEnd - performance.now()), sec = Math.ceil(left / 1000);
   if (sec !== twistSec) { twistSec = sec; const tw = el0().querySelector('.ln-tw'), tm = tw.querySelector('.tm'); if (tm) tm.textContent = sec; tw.classList.toggle('urgent', sec <= 5); }
-  if (left <= 0) { laneFold = false; document.body.classList.remove('stage-fold', 'fold-peek'); pops.push({ x: 195, y: LANE_TOP - 34, text: $t('lane_twist_end'), t: 0, life: 1.2, rot: -.03, size: 22, col0: ['#E6FFF0', '#2BC86A'] }); api('snapshot').then(st => { if (st && st.rows && !chal) applyState(st); }).catch(() => {}); }
+  if (left <= 0) { laneFold = false; document.body.classList.remove('stage-fold', 'fold-peek'); twistDone(); api('snapshot').then(st => { if (st && st.rows && !chal) applyState(st); }).catch(() => {}); }
+}
+// Bug Time ends like a round: patched, then everything it earned rolls up. Waits for the last chain to finish paying
+let stageGain = -Infinity, stageCaught = 0, stageEndT = 0;
+function twistDone() {
+  clearInterval(stageEndT); const t0 = performance.now();
+  stageEndT = setInterval(() => {
+    if (chal || !laneOn || performance.now() - t0 > 9000) { clearInterval(stageEndT); return; }
+    if (busy || boardBusy || uiModalOpen() || !$('l3').hidden || sheetKind) return;
+    clearInterval(stageEndT); const y = ROW0 + 118, won = stageGain > -Infinity;
+    pops.push({ x: 195, y, rise: 6, text: $t('lane_twist_end'), t: 0, life: 2.4, rot: -.04, size: 44, col0: ['#F2FFF6', '#1FC46A'] });
+    if (won) pops.push({ x: 195, y: y + 52, rise: 6, roll: stageGain, text: '', t: -.25, life: 2.2, rot: 0, size: 38, col0: ['#FFF6B0', '#FF9A1F'] });
+    if (stageCaught) pops.push({ x: 195, y: y + (won ? 88 : 44), rise: 6, text: $t('bugi_caught', stageCaught), t: -.5, life: 2, rot: 0, size: 20, col0: ['#FFFFFF', '#B08CFF'] });
+    if (!reduce) { tex('pulse-ring', 195, y - 14, 260, [43, 240, 160], .8, { grow: 1 }); celebrate(195, y + 20, 90, [255, 200, 90], 14); }
+    sfx.payoff(6); buzz([20, 40, 20, 40, 60]);
+    miruLater('q01', $t(stageCaught ? 'bugi_say_won' : 'bugi_say_end')); if (miruQ.length > 1) miruQ.unshift(miruQ.pop());   // said while it is still fresh
+  }, 120);
 }
 function drawTwistFx() {
   if (!laneFold || reduce) { twistFlash = 0; return; }
@@ -8993,7 +9090,7 @@ async function focusShopApp(id) {
     if (!id) return;
     revealRows($('sheet-b'));
     const button = $('sheet-b').querySelector(`[data-act="buy"][data-id="${id}"]`);
-    const row = button?.closest('.it') || $('sheet-b').querySelector(`[data-info="${id}"]`)?.closest('.it');
+    const row = button?.closest('.it,.shero') || $('sheet-b').querySelector(`[data-info="${id}"]`)?.closest('.it,.shero');
     if (!row) return;
     const list = $('sheet-b');
     const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
@@ -9617,19 +9714,21 @@ function miruTap() {
 let miruOfferUp = false;   // her one-tap tip card is up; a popup opening over it sends her away
 // corner lines that wait their turn (tips, missions): one at a time, ~3 s each; one that waited 15 s takes its fallback
 const miruQ = [];
-function miruLater(sticker, text, fallback, onSay) { if (localStorage.getItem('miruOff')) { fallback?.(); return onSay?.(); } miruQ.push({ sticker, text, fallback, onSay, t: performance.now() }); }
+function miruLater(sticker, text, fallback, onSay, bug) { if (localStorage.getItem('miruOff')) { fallback?.(); return onSay?.(); } miruQ.push({ sticker, text, fallback, onSay, bug, t: performance.now() }); }
 setInterval(() => {
   const q = miruQ[0]; if (!q) return;
+  if (!laneFold && q.bug) { miruQ.shift(); return; }   // Bug Time is over: its tip has no use now
+  if (laneFold && !q.bug) { q.t = performance.now(); return; }   // Bug Time is 30 s of swiping: small talk waits until it is over
   if (performance.now() - q.t > 15000) { miruQ.shift(); q.fallback?.(); q.onSay?.(); return; }
   if (miruTyping || performance.now() - miruAt < 3200) return;
-  if (miruSay(q.sticker, '', { line: q.text, gap: 3200 })) { miruQ.shift(); q.onSay?.(); }
+  if (miruSay(q.sticker, '', { line: q.text, gap: 3200, bug: q.bug })) { miruQ.shift(); q.onSay?.(); }
 }, 400);
 // status during play goes to Miru in the corner (the board keeps going); a toast only when she can't speak right now
 function miruOr(sticker, text, kind) { if (!miruSay(sticker, '', { line: text, gap: 0 })) toast(text, kind); }
 function miruSay(sticker, key, opt = {}) {
   miruOfferUp = false;
   if (!started || onbLocked() || localStorage.getItem('miruOff')) return false;
-  if (!opt.force && (sheetKind || uiModalOpen())) return false;
+  if (!opt.force && (sheetKind || uiModalOpen() || (laneFold && !opt.bug))) return false;
   const now = performance.now();
   if (!opt.force && now - miruAt < (opt.gap ?? 7000)) return false;
   if (opt.once) { if (MIRU_SEEN.has(opt.once)) return false; MIRU_SEEN.add(opt.once); }
@@ -9669,7 +9768,7 @@ function miruRest() {
   if (miruState !== 'off') miruMove('off');   // she leaves when done; the wall peek is now only her way in (miruSay)
 }
 function miruOffer(force) {   // say the next best action with a one-tap button
-  if (!miruNext || guideCovered()) return false;
+  if (!miruNext || guideCovered() || laneFold) return false;
   const k = miruNext.kind, line = ['claim', 'up', 'buy', 'fever', 'reset', 'sheet'].includes(k) ? 'cta_' + k : 'cta';
   const ok = miruSay(k === 'claim' ? 'i07' : k === 'fever' ? 'p01' : k === 'reset' ? 'a09' : k === 'buy' ? 'p02' : 'a07', line, { force, gap: 3500, ms: 7000, act: { html: $('next-cta').innerHTML } });
   if (ok) { miruShownKey = miruOfferedKey; miruOfferUp = true; }
@@ -10717,8 +10816,8 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
 }
 function pulseUpgrade(target, before, after, order) {
   if (!target || reduce) return;
-  const badge = target.closest('.it')?.querySelector('.lvb');
-  const icon = target.closest('.it')?.querySelector('.appi');
+  const badge = target.closest('.it,.shero')?.querySelector('.lvb');
+  const icon = target.closest('.it,.shero')?.querySelector('.appi');
   const milestone = [10,25,50,100,200,300,400,500].some(n => before < n && n <= after);
   const delay = Math.min(245, order * 35);
   [badge, icon].forEach(node => node?.animate([

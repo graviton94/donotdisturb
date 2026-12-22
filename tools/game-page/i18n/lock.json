@@ -1460,6 +1460,38 @@
 "c5b2f581e2",
 "ae73d3d345"
 ],
+"ui:bugi_caught": [
+"51cb7237e7",
+"99468d0004"
+],
+"ui:bugi_free": [
+"168a5f76ae",
+"f58c1c6b39"
+],
+"ui:bugi_go": [
+"f009942010",
+"6832b43a54"
+],
+"ui:bugi_say": [
+"440368a2db",
+"d81f71bb6e"
+],
+"ui:bugi_say_end": [
+"26318871f2",
+"0c229532ed"
+],
+"ui:bugi_say_won": [
+"9fcad0c365",
+"e35eca1c6a"
+],
+"ui:bugi_t": [
+"1e3098a012",
+"c5bc777211"
+],
+"ui:bugi_time": [
+"b76aff7f26",
+"f074778eee"
+],
 "ui:built_in": [
 "d0c597b4b6",
 "cfab6eec6d"
@@ -4313,7 +4345,7 @@
 "819ac16446"
 ],
 "ui:look_stack": [
-"263975ec01",
+"7196cc59c7",
 "b9b776ef58"
 ],
 "ui:look_swipe": [
@@ -6535,6 +6567,14 @@
 "ui:shop_done_reset": [
 "88e6f44aa3",
 "0267d9803e"
+],
+"ui:shop_hero": [
+"1691fca44f",
+"998947c4e5"
+],
+"ui:shop_hero_can": [
+"d0ce812b50",
+"22fc3c4544"
 ],
 "ui:short": [
 "2734c03364",
