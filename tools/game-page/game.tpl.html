@@ -1595,6 +1595,10 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #chres .wk-up{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 0;padding:8px 12px;border-radius:16px;background:linear-gradient(135deg,#FFF3C4,#FFDF86);color:#2A1E14}#chres .wk-up i{display:grid;width:18px;color:#B0700A}#chres .wk-up i svg{width:18px;height:18px;stroke-width:3.4}#chres .wk-up b{margin-left:4px;font:900 15px/1.25 var(--font);text-align:left;word-break:keep-all}
 #chres .wk-gem{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;min-height:40px;margin:16px 0 14px}#chres .wk-gem img{width:36px;height:36px;margin:0;filter:drop-shadow(0 3px 2px #0003)}#chres .wk-gem span{display:inline-flex;align-items:center;gap:8px;font:900 17px/1 var(--font);color:var(--m-on-surface)}#chres .wk .mbtn{width:100%}#chres .wk .aq-no{margin-top:6px}
 body.grow-in #spot#spot#spot{visibility:visible}
+/* menu: the league worn next to the level, in its own metal */
+.sh-lg{display:inline-flex;align-items:center;gap:4px;flex:none;height:28px;padding:0 10px 0 6px;border:0;border-radius:14px;background:color-mix(in srgb,var(--lc) 16%,#fff);color:var(--lc);font:800 12px/1 "Pretendard",sans-serif;white-space:nowrap}
+.sh-lg:active{transform:scale(.95)}
+.tile .lg-b{margin:0 2.5px}
 /* album: photos on white cards with tape; the ones still to come show their shape on the photo's own colour */
 #sheet .al-g{gap:16px 10px;margin-top:14px}#sheet .al-i{position:relative;padding:7px 7px 10px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1A1E4024,0 0 0 1px #1A1E400d}#sheet .al-i:nth-child(3n+1){transform:rotate(-1.8deg)}#sheet .al-i:nth-child(3n){transform:rotate(1.6deg)}
 #sheet .al-i::before{content:"";position:absolute;left:50%;top:-7px;width:38px;height:14px;margin-left:-19px;background:#FFD54ACC;transform:rotate(-3deg);border-radius:2px;z-index:1}#sheet .al-i:nth-child(3n+2)::before{background:#8FD0FFCC}#sheet .al-i:nth-child(3n)::before{background:#FFA6C6CC}
@@ -5032,7 +5036,7 @@ function shadeTiles() {
     ['deck', $t('deck'), cardReady ? $t('new_card_ready') : slotFree ? $t('card_slot_free') : $t('slots', st.deck, P.maxSlots), cardReady || slotFree],
     ['data', $t('top_up_data'), `${fmt(P.bm ? P.bm.data : 0)}`, false],
     ['reset', $t('reset'), P.canReset ? $t('files', shortOf(st.backupFilesNow)) : $t('from_lv', st.resetLevel), !!(P.canReset && S?.prestigeRhythm?.resetSuggested)],
-    ['pass', $t('go_faster'), P.bm && P.bm.passActive ? $t('pass_days', P.bm.passDaysLeft) : $t('pass'), false],
+    ['pass', $t('go_faster'), P.bm && P.bm.passActive ? $t('pass_days', P.bm.passDaysLeft) : $t('pz_tag_turbo'), false],
     ['premium', $t('premium'), P.bm && P.bm.vouchers ? $t('voucher', P.bm.vouchers) : $t('upgrade_2'), false],
     ['chal', $t('daily_challenge'), P.meta ? (P.meta.keys ? $t('keys', P.meta.keys, P.meta.keyCap) : $t('again_tomorrow')) : $t('challenge'), P.meta && P.meta.keys > 0],
     P.meta?.contest && ['contest', $t('contest'), contestTileSub(), contestLost() > 0],
@@ -5049,8 +5053,8 @@ function updateMenuDot() { updateDock(); }
 function renderShade() {
   const { T, st, w, apps, newApps } = shadeTiles(); updateMenuDot();
   shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div><div class="sh-top"><div class="sh-wallet"><img src="img/bm/currency-p-sm.webp" alt="">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><button class="chip" id="shade-energy">${curIc('battery', 'en-ic')}${Math.min(st.energy, st.energyCap)}/${st.energyCap}${st.energy > st.energyCap ? ` <b class="en-plus">+${st.energy - st.energyCap}</b>` : ''}</button><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
-    <div class="lv"><b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
-    <div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot && !lock ? 'dot' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${TILE_IMG[k] ? `<img src="img/${TILE_IMG[k]}.webp" alt="">` : svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
+    <div class="lv">${P.meta?.contest?.league != null && st.level >= 10 ? `<button class="sh-lg" id="sh-lg" style="--lc:${LEAGUE_COL[Math.min(P.meta.contest.league, LEAGUE_COL.length - 1)][1]}">${leagueBadge(P.meta.contest.league, 18)}${leagueName(P.meta.contest.league)}</button>` : ''}<b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
+    <div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot && !lock ? 'dot' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${k === 'contest' && P.meta.contest.league != null ? leagueBadge(P.meta.contest.league, 31) : TILE_IMG[k] ? `<img src="img/${TILE_IMG[k]}.webp" alt="">` : svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
     <div class="row2"><label>${$t('sound_effects')}</label><input id="vol" type="range" min="0" max="100" value="${Math.round(vol * 100)}"></div>
     <div class="row2"><label>${$t('vibration')}</label><button class="sw ${vibOn ? 'on' : ''}" id="vib" role="switch" aria-checked="${vibOn}" aria-label="${$t('vibration')}"></button></div>
     ${recBoard(st)}
@@ -5059,6 +5063,7 @@ function renderShade() {
     // no paragraph of help here: the tiles say what they are
   }
   $('shade-energy').onclick = () => openQuickHelp('energy');
+  const lgChip = $('sh-lg'); if (lgChip) lgChip.onclick = e => { e.stopPropagation(); openSheet('contest'); };
   updateNoticeCover();
   stagger(shadeEl.querySelector('.grid'));
   shadeEl.querySelectorAll('.tile').forEach(b => b.addEventListener('click', () => { if (b.dataset.k === 'chal' || b.dataset.k === 'contest') chalTab = b.dataset.k === 'contest' ? 'week' : 'day'; if (!b.classList.contains('lock')) openSheet(b.dataset.k === 'contest' ? 'chal' : b.dataset.k === 'pass' && S?.activeSpeedPass ? 'speed' : b.dataset.k); else { toast(b.querySelector('em')?.textContent || $t('not_right_now'), 'info'); } }));
