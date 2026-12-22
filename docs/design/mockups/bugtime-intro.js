@@ -55,7 +55,7 @@ const BOLT = '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></s
    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
    const d = document.createElement('div'); d.className = 'btx ' + kind;
    const sl = kind === 'bug' ? [[38, 3, -30], [62, 5, 40], [120, 2, -60], [140, 4, 20], [96, 2, 70]].map(([y, h, x]) => `<i class="sl" style="--y:${y}px;--h:${h}px;--x:${x}px"></i>`).join('') + [[30, 40, 6, '#2BF0FF'], [250, 60, 8, '#9A6BFF'], [262, 74, 4, '#FF3B6B'], [44, 120, 5, '#9A6BFF'], [236, 130, 6, '#2BF0FF']].map(([l, t, s, c]) => `<i class="px" style="--l:${l}px;--t:${t}px;--s:${s}px;--c:${c}"></i>`).join('') : '';
-   d.innerHTML = kind === 'bug' ? `<div class="c"><div class="top"><span>⚠ SYSTEM ERROR</span><s>0x0B_UG</s></div><div class="art">${sl}<img src="img/ui/mascot/b04.webp"></div><span class="tg"><i>${BUG}</i>버그 타임</span>
+   d.innerHTML = kind === 'bug' ? `<div class="c"><div class="top"><span>⚠ SYSTEM ERROR</span><s>0x0B_UG</s></div><div class="art">${sl}<img src="img/ui/mascot/q01.webp"></div><span class="tg"><i>${BUG}</i>버그 타임</span>
 <p>버그가 폰을 오염시키고 있어요!<br>같이 잡아요!</p><ul><li><b>${IC.t}</b>30초 동안 열려요</li><li><b>${IC.b}</b>배터리 없이 마음껏 밀어요</li><li class="k"><b>${IC.g}</b>예고 앱으로 첫 폭발을 맞히면 수입 보너스</li></ul><button class="go">잡으러 가요</button></div>`
    : `<div class="c"><div class="top"><span>★ FEVER READY</span><s>MAX</s></div><div class="art"><img src="img/ui/mascot/p01.webp"></div><span class="tg"><i>${BOLT}</i>피버 타임</span>
 <p>제가 모은 힘이 가득 찼어요!<br>지금 터뜨려요!</p><ul><li><b>${IC.t}</b>잠깐 동안 열려요</li><li><b>${IC.s}</b>터질 때마다 수입이 커져요</li><li class="k"><b>${IC.x}</b>번개 버튼을 눌러 시작해요</li></ul><button class="go">시작해요</button></div>`;

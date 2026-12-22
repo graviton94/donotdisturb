@@ -2005,13 +2005,17 @@
  "lane_stage_help": "30초 동안 배터리 없이 밀 수 있어요. 조건을 맞히면 수입 보너스!",
  "ml_pop_media": "미디어 연결!",
  "ml_pop_daily": "생활 연결!",
- "hs_play_firewall": "방해 알림을 치우면 배터리가 돌아와요",
+ "hs_play_firewall": "스팸 문자를 밀어 터뜨리면 배터리 1칸이 돌아올 수 있어요",
  "hs_play_ignition": "피버가 {0}초 길어져요",
- "hs_play_relay": "미래시를 맞히면 목표가 최대 {0}칸 더 가요",
+ "hs_play_relay": "미래시가 맞고 목표도 채우면 최대 {0}칸 더 가요",
  "hs_play_cascade": "세 번 터진 다음 수는 3번째 폭발이 {0}% 더 세요",
  "hs_not_yet": "조금만 더 모으면 발동해요",
  "hs_next": "다음 목표 · {0}",
  "hs_need_star": "★{0} 더",
  "hs_need_equip": "덱에 넣기",
- "hs_need_buy": "구매 후 ★{0}"
+ "hs_need_buy": "구매 후 ★{0}",
+ "hs_done_t": "세트를 완성했어요!",
+ "hs_say_done": "세트가 이어졌어요! 판에서 확인해 봐요!",
+ "hs_say_near": "우와, 별 하나만 더 있으면 돼요!",
+ "ml_say_first": "앗, 다른 앱끼리 이어졌어요!"
 }

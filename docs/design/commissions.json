@@ -160,7 +160,7 @@
       "dest": "tools/game-page/ui/mascot/q01.webp",
       "doc": "docs/design/commission-sd-q01-bugtime.md",
       "note": "Shown inside the first-ever Bug Time intro card; title capsule overlaps its bottom ~15%. Glitch/corruption theme, the opposite of the warm fever card. Mockup docs/design/mockups/bugtime-intro.png (b04 placeholder). Cut 480x480 with white die-cut border.",
-      "status": "ordered",
+      "status": "received",
       "items": [
         {
           "id": "q01"
@@ -174,7 +174,7 @@
       "board": "미루 발주 보드",
       "dest": "tools/game-page/ui/set/",
       "doc": "docs/design/commission-x-set-mutation.md",
-      "status": "ordered",
+      "status": "received",
       "cols": 4,
       "rows": 3,
       "cell": [
@@ -264,7 +264,7 @@
       "board": "미루 발주 보드",
       "dest": "tools/game-page/ui/deckup/",
       "doc": "docs/design/commission-x-set-mutation.md",
-      "status": "ordered",
+      "status": "received",
       "cols": 4,
       "rows": 3,
       "cell": [
@@ -354,7 +354,7 @@
       "board": "미루 발주 보드",
       "dest": "docs/design/ui-assets/fx-setplay/",
       "doc": "docs/design/commission-x-set-mutation.md",
-      "status": "ordered",
+      "status": "received",
       "cols": 4,
       "rows": 2,
       "cell": [
@@ -420,7 +420,7 @@
       "board": "미루 발주 보드",
       "dest": "tools/game-page/ui/mascot/q02..q05.webp",
       "doc": "docs/design/commission-x-set-mutation.md",
-      "status": "ordered",
+      "status": "received",
       "items": [
         {
           "id": "q02",
@@ -451,7 +451,7 @@
       "board": "미루 발주 보드",
       "dest": "docs/design/ui-assets/_sheets/set-complete-scene.png",
       "doc": "docs/design/commission-x-set-mutation.md",
-      "status": "ordered",
+      "status": "received",
       "cols": 1,
       "rows": 1,
       "cell": [
