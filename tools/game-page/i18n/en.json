@@ -1704,6 +1704,7 @@
  "star_opens_at": "★ opens at Lv {0}",
  "appd_opens": "Opens: {0}",
  "appd_mates": "Synergy with {0} apps",
+ "album_chain": "{0}-chain",
  "star_up_title": "★ Upgrade",
  "set_plans_open": "Build a star set",
  "set_ready": "All conditions met",
