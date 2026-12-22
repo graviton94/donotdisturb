@@ -2110,5 +2110,10 @@
  "save_at": "Saved {0}",
  "save_lose_phone": "The save on this phone will be erased",
  "save_lose_cloud": "The cloud save will be erased",
- "cr_raw": "Raw score"
+ "cr_raw": "Raw score",
+ "contest_pass": "Passed #{0}!",
+ "contest_pass_first": "Passed #1!",
+ "contest_top_ten": "Top 10 score",
+ "contest_lost": "Passed by {0}",
+ "contest_now": "Now #{0}"
 }

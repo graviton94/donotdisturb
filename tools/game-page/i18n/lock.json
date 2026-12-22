@@ -2048,6 +2048,10 @@
 "31e92669b9",
 "067cb258ff"
 ],
+"ui:contest_lost": [
+"04ce7e28fb",
+"c7c2a76ab5"
+],
 "ui:contest_my_rank": [
 "41b349739a",
 "81b0c13adf"
@@ -2056,9 +2060,21 @@
 "8df4a7de3d",
 "f63a66213c"
 ],
+"ui:contest_now": [
+"44e2b66f2d",
+"914398b2ef"
+],
 "ui:contest_over": [
 "685fd74cc3",
 "762f50b89b"
+],
+"ui:contest_pass": [
+"1b5a616620",
+"786d8d996f"
+],
+"ui:contest_pass_first": [
+"77988007e6",
+"944569aafd"
 ],
 "ui:contest_plan": [
 "5da264405c",
@@ -2095,6 +2111,10 @@
 "ui:contest_top": [
 "f9728914a6",
 "a1644af9d8"
+],
+"ui:contest_top_ten": [
+"b012309a84",
+"142c37a9c0"
 ],
 "ui:contest_unranked": [
 "0f7ff98a41",

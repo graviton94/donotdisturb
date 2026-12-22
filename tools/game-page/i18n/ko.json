@@ -2110,5 +2110,10 @@
  "save_at": "{0} 저장",
  "save_lose_phone": "이 폰의 진행은 지워져요",
  "save_lose_cloud": "클라우드의 진행은 지워져요",
- "cr_raw": "환산 전 점수"
+ "cr_raw": "환산 전 점수",
+ "contest_pass": "{0}위 추월!",
+ "contest_pass_first": "1위 추월!",
+ "contest_top_ten": "10위권 점수예요",
+ "contest_lost": "{0}명에게 밀렸어요",
+ "contest_now": "지금 {0}위"
 }

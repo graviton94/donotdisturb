@@ -23,17 +23,22 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   const hud = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r('#chud'), c = r('#ct-rule'), l = r('#lane'); return [a.bottom <= c.top, c.bottom <= l.top, a.top >= 0]; });
   ok(hud.every(Boolean), 'contest HUD overlaps ' + hud);
   const t0 = Date.now(); let last = await chal();
+  await p.evaluate(() => { window.__passed = 0; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.classList?.contains('ct-pass')) window.__passed++; }))).observe(document.body, { childList: true }); });
   while (last && Date.now() - t0 < 95000) { await swipe(); await p.waitForTimeout(350); const c = await chal(); if (c) last = c; else break; if (last.left === 15) await p.screenshot({ path: out + '/1-run.png' }); }
   await p.waitForSelector('#chres.on', { timeout: 6000 }).catch(() => errors.push('no result card')); await p.waitForTimeout(1700);
   const shown = await p.evaluate(() => Number((document.getElementById('cr-v')?.textContent || '').replace(/\D/g, '')));
   ok(last.left === 0, 'run did not use every swipe: ' + last.left); ok(shown > 0 && shown === last.next, `result ${shown} is not the core score ${last.next}`);
   await p.waitForSelector('.cr-cells', { timeout: 4000 }).catch(() => errors.push('no rank on the result')); await p.screenshot({ path: out + '/2-result.png' });
+  ok(await p.evaluate(() => window.__passed > 0), 'no rival was passed in the run'); ok(await p.evaluate(() => !document.querySelector('#acquisition.on,.ct-pass')), 'something lies over the contest result'); ok(await p.evaluate(() => !document.querySelector('#toasts .toast')), 'an error toast at the end of the run');
   const m1 = await main(); ok(!m1.contest && m1.ids === m0.ids && String(m1.wallet) === String(m0.wallet), 'main game changed by the run');
   await p.evaluate(() => document.getElementById('chres-ok').click()); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });
   ok(await p.evaluate(() => /2번/.test(document.querySelector('.ct-left').textContent)), 'runs left did not drop');
 
   await start(); await swipe(); await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('chud-x').click());
   await p.waitForSelector('#chres.on', { timeout: 9000 }).catch(() => errors.push('quit gave no result')); await p.evaluate(() => document.getElementById('chres-ok')?.click()); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });
+
+  await p.evaluate(() => { const o = JSON.parse(localStorage.ctRank); o.r -= 2; localStorage.ctRank = JSON.stringify(o); }); await p.evaluate(() => window.__sheet('chal')); await p.waitForTimeout(900); await p.evaluate(() => document.querySelector('[data-chtab=week]').click()); await p.waitForTimeout(900);
+  ok(await p.evaluate(() => /2명에게/.test(document.querySelector('.ct-me')?.textContent || '')), 'being passed is not told'); await p.screenshot({ path: out + '/4-lost.png' });
 
   await start(); await swipe(); await p.waitForTimeout(300); await open();
   const m2 = await main(); ok(!m2.contest && m2.ids === m0.ids, 'a reload left the contest board open'); ok(await p.evaluate(() => !document.body.classList.contains('contest-on')), 'contest HUD after reload');
