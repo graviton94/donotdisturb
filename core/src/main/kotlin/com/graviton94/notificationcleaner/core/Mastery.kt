@@ -5,15 +5,27 @@ import kotlinx.serialization.json.*
 
 /**
  * Skill records for the main game: what the player did well, never how strong the account is.
+ * The four medals are followed by endless stars: every further [step] is one more, so practice never runs out.
  * Tiers give titles only (no P, data or pieces), so nothing here enters the economy.
  */
-enum class Mastery(val id: String, val goals: List<Long>) {
+enum class Mastery(val id: String, val goals: List<Long>, private val starStep: Long = 0) {
     TwoMove("two_move", listOf(1, 10, 40, 120)),
     BigPlan("big_plan", listOf(1, 5, 20, 60)),
     Forecast("forecast", listOf(10, 100, 500, 2_000)),
-    Combo("combo", listOf(5, 12, 20, 30)),
+    Combo("combo", listOf(5, 12, 20, 30), 5),
     Note("note", listOf(1, 5, 20, 60)),
-    SpamTurn("spam_turn", listOf(5, 50, 200, 800)),
+    SpamTurn("spam_turn", listOf(5, 50, 200, 800));
+
+    /** What one star past the last medal takes: another last medal's worth, or five more in a row for the combo. */
+    val step get() = if (starStep > 0) starStep else goals.last()
+
+    fun tier(value: Long): Int = if (value < goals.last()) goals.count { value >= it }
+        else (goals.size + (value - goals.last()) / step).coerceAtMost(MAX_TIER).toInt()
+
+    /** The count that earns the [tier]th medal or star. */
+    fun goal(tier: Int): Long = if (tier <= goals.size) goals[tier - 1] else goals.last() + step * (tier - goals.size)
+
+    companion object { const val MAX_TIER = 9_999L }
 }
 
 @Serializable
@@ -41,7 +53,10 @@ object SkillBook {
         return if (next == old) s else s.withAccount { it.copy(skill = SkillRecord(next)) }
     }
 
-    fun tier(r: SkillRecord, m: Mastery): Int = m.goals.count { (r.counts[m.id] ?: 0L) >= it }
+    fun tier(r: SkillRecord, m: Mastery): Int = m.tier(r.counts[m.id] ?: 0L)
+
+    /** Every medal and star together: the player's mastery level. */
+    fun level(r: SkillRecord): Int = Mastery.entries.sumOf { tier(r, it) }
 
     /** Medals this swipe earned. */
     fun ups(before: SkillRecord, after: SkillRecord) = buildJsonArray {
@@ -56,8 +71,7 @@ object SkillBook {
             val t = tier(r, m)
             add(buildJsonObject {
                 put("id", m.id); put("now", r.counts[m.id] ?: 0L); put("tier", t); put("tiers", m.goals.size)
-                put("goal", m.goals[t.coerceAtMost(m.goals.lastIndex)])
-                put("from", if (t == 0) 0L else m.goals[t - 1])
+                put("goal", m.goal(t + 1)); put("from", if (t == 0) 0L else m.goal(t))
             })
         }
     }

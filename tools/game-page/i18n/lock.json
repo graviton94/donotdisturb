@@ -2180,6 +2180,26 @@
 "3806522862",
 "a8c538f5be"
 ],
+"ui:ct_caught": [
+"ba29270f13",
+"707ad6ac96"
+],
+"ui:ct_caught_n": [
+"ee1ddedca2",
+"5e63aa5718"
+],
+"ui:ct_caught_row": [
+"67ba62631a",
+"99ff5aa6c6"
+],
+"ui:ct_pick": [
+"9c2d493b61",
+"5bf90156a2"
+],
+"ui:ct_unpick": [
+"690178995a",
+"3276328041"
+],
 "ui:cta_buy": [
 "3f4d60e494",
 "263b149620"
@@ -4428,6 +4448,10 @@
 "86a17c4ad6",
 "e892ea2eb6"
 ],
+"ui:medal_star": [
+"0d6b3b1125",
+"0f51d5cb2e"
+],
 "ui:meeting_starts_in_10_min": [
 "709f0d5d1c",
 "9703ec1a93"
@@ -4904,6 +4928,10 @@
 "d4083ddf42",
 "b081a2db06"
 ],
+"ui:miru_rv_caught": [
+"e88f7262c8",
+"5fa3012250"
+],
 "ui:miru_rv_close": [
 "6c00122702",
 "7f6ce6b8af"
@@ -5260,10 +5288,6 @@
 "ad4384c9db",
 "e040b436af"
 ],
-"ui:ms_full": [
-"458abaeccb",
-"23693c47a8"
-],
 "ui:ms_got": [
 "0c49fa0b9c",
 "6ce15e7115"
@@ -5271,6 +5295,18 @@
 "ui:ms_head": [
 "620386b9c7",
 "9e8b745528"
+],
+"ui:ms_left": [
+"4054b43027",
+"636a195a88"
+],
+"ui:ms_level": [
+"70e031dbe0",
+"1a3ac7f550"
+],
+"ui:ms_next": [
+"acf14df943",
+"6db38d257b"
 ],
 "ui:ms_note": [
 "6d6f1c047e",
@@ -5295,10 +5331,6 @@
 "ui:ms_spam_turn_title": [
 "35a3f35e9f",
 "236cbb54e1"
-],
-"ui:ms_sub": [
-"d70c1d6dda",
-"8a6676809b"
 ],
 "ui:ms_title_got": [
 "2f14b4dcec",

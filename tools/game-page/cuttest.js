@@ -1,6 +1,6 @@
 // every sheet, Korean (8781) and English (8782), 360 wide: text cut by an ellipsis, by its own box running out of its card, or lying over other text. Prints 0 when clean.
 const { chromium } = require('playwright');
-const kinds = ['shop', 'up', 'deck', 'inbox', 'cos', 'cos:1', 'cos:2', 'cos:3', 'premium', 'reset', 'backup', 'data', 'settings', 'chal', 'chal:1', 'attend', 'pass', 'speed', 'ach', 'book', 'album'];
+const kinds = ['shop', 'up', 'deck', 'inbox', 'cos', 'cos:1', 'cos:2', 'cos:3', 'premium', 'reset', 'backup', 'data', 'settings', 'chal', 'chal:1', 'attend', 'pass', 'speed', 'ach', 'ach:1', 'book', 'album'];
 const swap = process.argv.includes('swap');   // the other save for each language
 (async () => { const b = await chromium.launch(), out = [];
   await Promise.all([['ko', 8781, swap ? 'mutation' : 'early'], ['en', 8782, swap ? 'early' : 'mutation']].map(async ([l, port, fx]) => {

@@ -140,4 +140,16 @@ class ContestTest {
         assertTrue(medals > 0 && medals <= list.sumOf { it.jsonObject.int("tier") })
         assertEquals(2, SkillBook.tier(SkillRecord(mapOf("two_move" to 10L)), Mastery.TwoMove))
     }
+
+    @Test fun masteryGoesOnPastTheLastMedal() {
+        for (m in Mastery.entries) for (t in 1..60) {
+            assertEquals(t, m.tier(m.goal(t)), "${m.id} $t"); assertEquals(t - 1, m.tier(m.goal(t) - 1), "${m.id} $t")
+        }
+        assertEquals(35, Mastery.Combo.goal(5)); assertEquals(240, Mastery.TwoMove.goal(5))
+        assertEquals(Mastery.MAX_TIER.toInt(), Mastery.TwoMove.tier(Long.MAX_VALUE))
+        val r = SkillRecord(mapOf("two_move" to 240L, "combo" to 12L)); assertEquals(7, SkillBook.level(r))
+        val row = SkillBook.json(r).first().jsonObject
+        assertEquals(listOf(5, 4, 360, 240), listOf("tier", "tiers", "goal", "from").map { row.int(it) })
+        assertEquals(5, SkillBook.ups(SkillRecord(mapOf("two_move" to 239L)), SkillRecord(mapOf("two_move" to 240L))).single().jsonObject.int("tier"))
+    }
 }

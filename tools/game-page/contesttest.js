@@ -25,17 +25,22 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   ok(await p.evaluate(() => /위/.test(document.querySelector('.ct-me')?.textContent || '')), 'no rank card'); await p.screenshot({ path: out + '/0-sheet.png' });
   ok(await p.evaluate(() => { const r = [...document.querySelectorAll('#rank-list [data-rv]')]; return r.length >= 10 && r.every(e => e.querySelector('.rk-f img')) && !/#[0-9a-f]{4}/i.test(r.map(e => e.textContent).join(' ')); }), 'a player on the ladder has no face or a bare code for a name');
   await p.evaluate(() => document.querySelector('#rank-list [data-rv="1"]').click()); ok(await p.evaluate(() => document.querySelectorAll('#appd.on .rv-card [data-rvapp]').length === 3), 'no rival card on a tap'); await p.evaluate(() => document.getElementById('appd-x').click());
+  // pick one player to chase: marked on the ladder and my card, chased in the run, counted once passed
+  await p.evaluate(() => document.querySelector('#rank-list [data-rv="10"]').click()); await p.waitForTimeout(500); await p.screenshot({ path: out + '/0-card.png' }); await p.evaluate(() => document.getElementById('rv-pick').click()); await p.waitForSelector('#rank-list .rv.pick', { timeout: 4000 }).catch(() => errors.push('the picked player is not marked'));
+  ok(await p.evaluate(() => !!document.querySelector('.ct-nx.pick .pk')), 'my card does not show the picked player'); await p.waitForTimeout(400); await p.screenshot({ path: out + '/0-pick.png' });
   await start(); ok((await chal()).points === own[0], 'the run does not open at the growth score');
   ok(await p.evaluate(() => !document.getElementById('lane').hidden && document.querySelectorAll('#lane .lq .ic').length >= 2), 'no forecast lane in the contest');
   const hud = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r('#chud'), c = r('#ct-rule'), l = r('#lane'); return [a.bottom <= c.top, c.bottom <= l.top, a.top >= 0]; });
   ok(hud.every(Boolean), 'contest HUD overlaps ' + hud);
-  const t0 = Date.now(); let last = await chal();
+  const t0 = Date.now(); let last = await chal(), chased = false;
   await p.evaluate(() => { window.__passed = 0; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.classList?.contains('ct-pass')) window.__passed++; }))).observe(document.body, { childList: true }); });
-  while (last && Date.now() - t0 < 150000) { await swipe(); await p.waitForTimeout(350); const c = await chal(); if (c) last = c; else break; if (last.left === 15) await p.screenshot({ path: out + '/1-run.png' }); }
+  while (last && Date.now() - t0 < 150000) { await swipe(); await p.waitForTimeout(350); const c = await chal(); if (c) last = c; else break; if (last.left > 15 && await p.evaluate(() => !!document.querySelector('#ct-rule.pick .pk'))) chased = true; if (last.left === 15) await p.screenshot({ path: out + '/1-run.png' }); }
+  ok(chased, 'the run does not chase the picked player');
   await p.waitForSelector('#chres.on', { timeout: 6000 }).catch(() => errors.push('no result card')); await p.waitForTimeout(1700);
   const shown = await p.evaluate(() => Number((document.getElementById('cr-v')?.textContent || '').replace(/\D/g, '')));
   ok(last.left === 0, 'run did not use every swipe: ' + last.left); ok(shown > 0 && shown === last.next, `result ${shown} is not the core score ${last.next}`);
   await p.waitForSelector('.cr-cells', { timeout: 4000 }).catch(() => errors.push('no rank on the result')); await p.screenshot({ path: out + '/2-result.png' });
+  ok(await p.evaluate(() => !!document.querySelector('.ct-got') && localStorage.ctCaught === '1' && !localStorage.ctPick), 'passing the picked player is not counted');
   const split = await p.evaluate(() => [...document.querySelectorAll('.cr-split b')].map(e => Number(e.textContent.replace(/\D/g, '')))); ok(split[0] === own[0] && split[0] + split[1] === shown, 'result does not add up: ' + split);
   ok(await p.evaluate(() => (document.querySelector('#chres .cr-say')?.textContent || '').length > 3), 'Miru says nothing about the result'); ok(await p.evaluate(() => window.__passed > 0), 'no rival was passed in the run'); ok(await p.evaluate(() => !document.querySelector('#acquisition.on,.ct-pass')), 'something lies over the contest result'); ok(await p.evaluate(() => !document.querySelector('#toasts .toast')), 'an error toast at the end of the run');
   const m1 = await main(); ok(!m1.contest && m1.ids === m0.ids && String(m1.wallet) === String(m0.wallet), 'main game changed by the run');

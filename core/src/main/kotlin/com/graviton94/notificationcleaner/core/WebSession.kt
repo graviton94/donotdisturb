@@ -1795,7 +1795,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                 Achievement.entries.forEach { a -> val (v, g) = achGoal(s, a)
                     add(buildJsonObject { put("id", a.name); put("title", a.title); put("pieces", a.pieces); put("got", a.title in s.account.titles); put("now", minOf(v, g)); put("goal", g) }) }
             }
-            put("mastery", SkillBook.json(s.account.skill))
+            put("mastery", SkillBook.json(s.account.skill)); put("masteryLevel", SkillBook.level(s.account.skill))
             put("contest", contestInfo(s, now))
             put("titles", JsonArray(s.account.titles.map { JsonPrimitive(it) }))
             put("growth", growth(s, now))
