@@ -2757,8 +2757,8 @@
 "37c347befa"
 ],
 "ui:first_help_up": [
-"7d512667a3",
-"baf5a13926"
+"b5038c0b94",
+"4d4c214145"
 ],
 "ui:follow_the_finger_swipe_sideways": [
 "fdcdf13bdd",
@@ -4965,7 +4965,7 @@
 "f695e8d3db"
 ],
 "ui:miru_tutorial_buy": [
-"503221d95e",
+"3763c50823",
 "b0501802e2"
 ],
 "ui:miru_tutorial_chain": [
@@ -4989,7 +4989,7 @@
 "567e1c8ecc"
 ],
 "ui:miru_tutorial_upgrade": [
-"09a3842767",
+"e88e276b0a",
 "39d7d3382a"
 ],
 "ui:miru_unlock_achievements": [
@@ -6571,10 +6571,6 @@
 "ui:shop_hero": [
 "1691fca44f",
 "998947c4e5"
-],
-"ui:shop_hero_can": [
-"d0ce812b50",
-"22fc3c4544"
 ],
 "ui:short": [
 "2734c03364",
@@ -8612,18 +8608,6 @@
 "56d67c79f5",
 "3849019900"
 ],
-"ui:up_next_gap": [
-"b4813fdc46",
-"875bf8cb6c"
-],
-"ui:up_next_soon": [
-"97458a2f93",
-"0e831f2792"
-],
-"ui:up_next_unlock": [
-"eabc336c9f",
-"ebb0f8a364"
-],
 "ui:update_installed": [
 "0d038d762a",
 "a3fc5d7926"
@@ -8644,12 +8628,12 @@
 "7884f093e0",
 "85f61c3e72"
 ],
-"ui:upgrade_all_lowest_first": [
-"b2737e78ef",
-"0e62356c02"
+"ui:upgrade_all_order": [
+"a450587dae",
+"678fd39ab0"
 ],
 "ui:upgrade_all_shortfall": [
-"9784bc9610",
+"47bad5df9d",
 "1e03c2358b"
 ],
 "ui:upgrade_applied": [
