@@ -79,6 +79,14 @@ async function confirmReward(page) {
     await open('settings');
     const se = await page.evaluate(() => { const t = document.getElementById('sheet-b'), w = [...t.querySelectorAll('.st-w .m')]; return { lang: [...t.querySelectorAll('.h3,b')].filter(x => x.textContent.trim() === $t('language')).length, vol: !!t.querySelector('#vol2'), vib: !!t.querySelector('[data-sw=vib]'), wipe: t.querySelectorAll('#wipe').length, cut: w.some(x => x.scrollWidth > x.clientWidth + 1) }; });
     assert.deepEqual(se, { lang: 1, vol: true, vib: true, wipe: 1, cut: false });
+    // rewards: a single gift is the banner, several are listed; never the same gift twice. collection: framed icons sit level with the plain ones
+    await open('inbox');
+    const ib = await page.evaluate(async () => { const st = await (await fetch('/api/snapshot')).json(), l = (st.claimables || []).filter(c => c.kind !== 'action' && c.kind !== 'ad'), b = l.filter(c => c.bulkEligible).length, rows = document.querySelectorAll('#sheet-b .ib-row:not(.ib-adrow)').length; return { want: l.length === 1 && b === 1 ? 0 : l.length, rows, btn: !!document.querySelector('#sheet-b [data-inbox-all]') === b > 0 }; });
+    assert.ok(ib.rows === ib.want && ib.btn, JSON.stringify(ib));
+    await open('book');
+    const bk = await page.evaluate(() => { const y = [...document.querySelectorAll('#sheet-b .book-g')[0].querySelectorAll('.book-i')].slice(0, 4).map(x => { const r = x.children[0].getBoundingClientRect(), t = x.getBoundingClientRect(); return Math.round(r.top + r.height / 2 - t.top); }); return Math.max(...y) - Math.min(...y); });
+    assert.ok(bk <= 2, 'collection icons off level by ' + bk);
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#sheet-b .bm-i')].every(x => { const r = x.getBoundingClientRect(); return [...x.querySelectorAll('.rw span')].every(q => { const w = q.getBoundingClientRect(); return w.left >= r.left && w.right <= r.right; }); })), 'a collection reward leaves its box');
     // the deck's empty slot leads to the shop when there is no spare app
     await open('deck');
     const spare = await page.evaluate(() => !!document.querySelector('.dk-own .dk-t'));

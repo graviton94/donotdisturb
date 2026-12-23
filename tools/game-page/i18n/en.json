@@ -1585,6 +1585,8 @@
  "star_tile": "★ {0} earned",
  "wipe_do": "Erase",
  "wipe_really": "Really erase",
+ "al_bond": "Bond",
+ "al_next": "Next: {0}",
  "item_faster": "Faster",
  "item_next_reset": "Next reset, once",
  "set_name_cascade": "Cascade",

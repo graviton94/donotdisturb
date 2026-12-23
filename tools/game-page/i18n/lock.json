@@ -864,6 +864,14 @@
 "03a711d814",
 "76429fc258"
 ],
+"ui:al_bond": [
+"151bdfedf2",
+"22329ceb79"
+],
+"ui:al_next": [
+"074fd81bf6",
+"79e13518ba"
+],
 "ui:alarm_ringing": [
 "0be2023698",
 "5b55d01849"
@@ -1197,7 +1205,7 @@
 "cd1b029ade"
 ],
 "ui:attend_to_gift": [
-"0829c86a3a",
+"05365cd624",
 "3c9854e0b3"
 ],
 "ui:auto": [
