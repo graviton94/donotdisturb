@@ -1573,7 +1573,7 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 .ct-apps i:has(.fr){overflow:visible}.ct-apps i>.fr{display:block;position:relative;width:calc(var(--w)*1.5);height:calc(var(--w)*1.5);margin:calc(var(--w)*-.25)}.ch2 .ct-apps{--in:84px;margin:14px 0 12px;padding:10px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
 .lg-b{flex:none;display:block;filter:drop-shadow(0 2px 0 #0002)}.gr-pw p{height:7px;margin:0 0 5px;border-radius:4px;background:#0000001a;overflow:hidden}.gr-pw p i{display:block;height:100%;border-radius:4px;background:var(--lc)}.gr-pw>div{flex:1}.gr-pw b{font-size:19px}.gr-pw .mbtn{padding:0 13px}
 #rank-h{overflow:hidden;text-overflow:ellipsis}.lg-up{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 14px;border-radius:16px;background:#E7F9E2;color:#1D4A1B}.lg-up span{flex:1;min-width:0;font:700 11.5px/1.2 var(--font);white-space:nowrap}.lg-up b{display:block;margin-top:2px;font:900 15px/1.1 var(--font)}.lg-up>i{flex:none;display:grid;margin-right:6px;color:#2FA24A}.lg-up>i svg{width:20px;height:20px}
-#sheet .rank .rk.last{display:flex;gap:10px;padding:10px 12px}#sheet .rank .rk.last>b{flex:none;width:auto;height:auto;margin:0;background:none;box-shadow:none;border-radius:0;color:inherit;font:900 19px/1 var(--font);white-space:nowrap}#sheet .rank .rk.last>span{flex:1;min-width:0;line-height:1.2}#sheet .rank .rk.last>span small{display:block;margin-top:3px;font:600 11.5px/1.2 var(--font);opacity:.75}#sheet .rank .rk.last #rank-claim{flex:none;margin:0;width:auto;white-space:nowrap}.gr-pw small{white-space:nowrap}.aq-icon:has(.lg-b) .aq-tile{display:none}.rk .ttl{font-style:normal;border-radius:99px;margin-left:6px}.aq-icon>.lg-b{position:relative;z-index:1}
+#sheet .rank .rk.last.wait>svg{flex:none;width:30px;height:30px;color:#6A3BE8}.ct-nx>svg:not(.pk){flex:none;width:32px;height:32px;color:#2F57DB}.ct-me.ahead .ct-rk{background:linear-gradient(135deg,#FFF3C4,#FFDF86);box-shadow:inset 0 0 0 2px #E0A21A66}#sheet .rank .rk.last{display:flex;gap:10px;padding:10px 12px}#sheet .rank .rk.last>b{flex:none;width:auto;height:auto;margin:0;background:none;box-shadow:none;border-radius:0;color:inherit;font:900 19px/1 var(--font);white-space:nowrap}#sheet .rank .rk.last>span{flex:1;min-width:0;line-height:1.2}#sheet .rank .rk.last>span small{display:block;margin-top:3px;font:600 11.5px/1.2 var(--font);opacity:.75}#sheet .rank .rk.last #rank-claim{flex:none;margin:0;width:auto;white-space:nowrap}.gr-pw small{white-space:nowrap}.aq-icon:has(.lg-b) .aq-tile{display:none}.rk .ttl{font-style:normal;border-radius:99px;margin-left:6px}.aq-icon>.lg-b{position:relative;z-index:1}
 .cr-go{display:flex;gap:9px;margin-top:14px}.cr-go .mbtn{flex:1;min-width:0;margin:0;padding:0 8px}
 
 #sheet[data-kind=up] .g19-upcard .pro-b{box-shadow:0 3px 0 #0E6B33!important}
@@ -8534,14 +8534,15 @@ let leagueTimer = 0;
 function leagueSoon() {
   clearTimeout(leagueTimer); leagueTimer = setTimeout(() => {
     if (!leagueUp) return;
-    if (started && !boardBusy && !busy && vnIdle() && miruState === 'off') leaguePop();
+    if (started && !boardBusy && !busy && vnIdle() && !leagueHeld()) { const chat = miruState !== 'off'; leaguePop(); if (chat) miruRest(); }   // her small talk steps aside: a promotion is the first thing to hear
     if (leagueUp) leagueSoon();
   }, 900);
 }
+const leagueHeld = () => !leagueUp || !!chal || contestOpen || onbLocked() || sheetEl.classList.contains('open') || shadeEl.classList.contains('open') || uiModalOpen();
 function leaguePop() {
-  if (!leagueUp || chal || contestOpen || onbLocked() || sheetEl.classList.contains('open') || shadeEl.classList.contains('open') || uiModalOpen()) return;
+  if (leagueHeld()) return;
   const n = leagueUp; leagueUp = 0; localStorage.setItem('lgSeen', n); track('league_up', { league: n });
-leagueCard(n); miruLater('j04', $t('miru_rv_league'));
+  leagueCard(n); miruLater('j04', $t('miru_rv_league')); if (miruQ.length > 1) miruQ.unshift(miruQ.pop());   // ahead of any tip already waiting
 }
 // a promotion is a change of stage: the old badge trembles, the new league's backdrop opens from the middle and the new badge slams down on the ledge
 function leagueCard(n) {
@@ -8655,6 +8656,7 @@ function renderContest(b, hold) {
 const contestClosesIn = () => { const c = P?.meta?.contest; return c ? (c.closesAt || c.endsAt) - Date.now() : 0; };
 const rankClosed = () => contestClosesIn() <= 0 && contestLeftMs() > 0;   // the last hour of the week: both ladders are being counted, only practice is open (core Contest.CLOSE_MS, the server refuses too)
 const contestLast = () => { const e = contestClosesIn(); return e > 0 && e < 864e5; };
+const weekAge = () => { const e = P?.meta?.contest?.endsAt; return e ? Date.now() - (e - 7 * 864e5) : Infinity; };
 const RESULT_AFTER = 6e5;   // the server settles ten minutes into the new week
 const contestLeftMs = () => (P?.meta?.contest?.endsAt || 0) - Date.now();
 let contestTimer = 0;
@@ -8664,7 +8666,7 @@ function contestClock() {
   if (end <= 0) { contestTimer = setTimeout(() => loadPanel().catch(() => {}).then(() => { if (!$('ct-end')) return; if (contestLeftMs() > 0) renderSheet(); else contestClock(); }), 3000); return; }   // the new week opens by itself
   if (closed !== el.classList.contains('shut')) return renderSheet();   // the entries just closed in front of the player
   el.querySelector('b').textContent = closed ? $t('ct_closed') : contestLast() ? $t('ct_end_in', `${two(Math.floor(ms / 36e5))}:${two(Math.floor(ms % 36e5 / 6e4))}:${two(Math.floor(ms % 6e4 / 1000))}`) : evLeft(ms);
-  if (closed || !contestLeft()) $('ct-lt').textContent = closed || contestLast() ? $t('ct_result_in', evLeft(end + RESULT_AFTER)) : $t('ct_refill', CONTEST_RUNS, evLeft((utcDay() + 1) * 864e5 - Date.now()));
+  const res = closed && $('ct-res'); if (res) { res.textContent = evLeft(end + RESULT_AFTER); $('ct-lt').textContent = ''; } else if (closed || !contestLeft()) $('ct-lt').textContent = closed || contestLast() ? $t('ct_result_in', evLeft(end + RESULT_AFTER)) : $t('ct_refill', CONTEST_RUNS, evLeft((utcDay() + 1) * 864e5 - Date.now()));
   contestTimer = setTimeout(contestClock, (closed ? end : ms) % 1000 + 25);   // just past the change: right on it, a tick lands on either side and the clock stalls, then skips
 }
 // one call before the week closes, asked where it is wanted; the same switch sits in the settings
@@ -8694,7 +8696,7 @@ async function contestRank() {
 // preview only: ?rank=off (no answer), guest, first (nobody yet), solo (only me), few (me and one more)
 function rankDemoState(score) {
   const k = BOOTQ.get('rank'), me = { name: '#3fd0e1', score: String(score), me: true }, one = { name: '#a8f1c2', score: String(score + 140), face: demoFace(2) };
-  return k === 'off' ? null : { champ: k === 'solo' || k === 'first' ? { name: '#c4d7e0', score: String(score + 320), face: demoFace(1) } : undefined, signedIn: k !== 'guest', league: contestDemoLeague(), ...(k === 'low' ? { of: 214, mine: { ...me, rank: 187 }, next: { ...one, rank: 186 }, below: { ...one, name: '#d3a6b1', score: String(Math.max(0, score - 35)), face: demoFace(9), rank: 188 } } : {}), top: k === 'low' ? Array.from({ length: 20 }, (_, i) => ({ name: '#' + ((i + 3) * 1709 % 65536).toString(16).padStart(6, 'c'), score: String(score + 4200 - i * 110), face: demoFace(i) })) : k === 'solo' ? [me] : k === 'few' ? [one, me] : k === 'guest' ? [one, { ...one, name: '#b7e2d1', score: String(score - 200), face: demoFace(5) }] : [] };
+  return k === 'off' ? null : { champ: k === 'solo' || k === 'first' ? { name: '#c4d7e0', score: String(score + 320), face: demoFace(1) } : undefined, signedIn: k !== 'guest', league: contestDemoLeague(), ...(k === 'low' ? { of: 214, mine: { ...me, rank: 187 }, next: { ...one, rank: 186 }, below: { ...one, name: '#d3a6b1', score: String(Math.max(0, score - 35)), face: demoFace(9), rank: 188 } } : {}), top: k === 'fresh' ? Array.from({ length: 20 }, (_, i) => ({ name: '#' + ((i + 3) * 1301 % 65536).toString(16).padStart(6, 'b'), score: String(score + 1420 - i * 90), face: demoFace(i) })) : k === 'low' ? Array.from({ length: 20 }, (_, i) => ({ name: '#' + ((i + 3) * 1709 % 65536).toString(16).padStart(6, 'c'), score: String(score + 4200 - i * 110), face: demoFace(i) })) : k === 'solo' ? [me] : k === 'few' ? [one, me] : k === 'guest' ? [one, { ...one, name: '#b7e2d1', score: String(score - 200), face: demoFace(5) }] : [] };
 }
 const demoFace = i => [0, 1, 2].map(k => { const a = P?.apps || []; return a.length ? `${a[(i * 7 + k * 5 + 11) % a.length].id}:${clamp(5 - k - (i >> 2), 0, 5)}` : ''; }).join(',');
 const contestDemoBase = () => { const k = 'ctDemo' + contestBoard(), v = Number(localStorage.getItem(k)); if (v) return v; const n = P?.meta?.contest?.power || 1000; localStorage.setItem(k, n); return n; };   // the preview ladder stands still for the week while the player grows
@@ -8719,7 +8721,8 @@ const contestLost = (r = contestSeen) => { if (rankClosed()) return 0; const now
 // the best place ever held: a higher league beats any place in a lower one
 const topKept = () => { try { return JSON.parse(localStorage.getItem('ctTop')) || null; } catch (_) { return null; } };
 const topKeep = (r, mine) => { const l = Number(r?.league) || 0, n = Number(mine.rank), o = topKept(); if (n > 0 && (!o || l > o.l || l === o.l && n < o.n)) localStorage.setItem('ctTop', JSON.stringify({ l, n })); };
-const contestKeep = (r, mine) => (topKeep(r, mine), localStorage.setItem('ctRank', JSON.stringify({ w: contestBoard(), r: Number(mine.rank), b: (r?.top || []).slice(Number(mine.rank)).filter(x => !x.me).slice(0, 8).map(x => x.name) })));
+const ctRankWeek = () => { try { return JSON.parse(localStorage.getItem('ctRank') || '0').w || ''; } catch (_) { return ''; } };
+const contestKeep = (r, mine) => (topKeep(r, mine), ctRankWeek() !== contestBoard() && localStorage.setItem('ctWas', ctRankWeek()), localStorage.setItem('ctRank', JSON.stringify({ w: contestBoard(), r: Number(mine.rank), b: (r?.top || []).slice(Number(mine.rank)).filter(x => !x.me).slice(0, 8).map(x => x.name) })));
 function contestPasser(r = contestSeen) {
   const now = Number(contestMine(r)?.rank) || 0; if (!contestLost(r)) return null;
   let was = []; try { was = JSON.parse(localStorage.getItem('ctRank')).b || []; } catch (_) {}
@@ -8811,7 +8814,7 @@ const nextPrize = (rank, of) => { const t = ['top100', 'top10', 'first'].find(t 
 // grown out of the league in the middle of the week: this week is played to its end where it began
 const leagueMove = (n, now) => now > n ? `<div class="lg-up">${leagueBadge(n, 26)}<span>${$t('lg_this_week')}<b>${leagueName(n)}</b></span><i>${svg('M9 5l7 7-7 7')}</i>${leagueBadge(now, 26)}<span>${$t('lg_from_mon')}<b>${leagueName(now)}</b></span></div>` : '';
 const ladderBand = (tier, of, r) => {   // and how far it is from me
-  const cut = tierCut(tier, of), me = contestMine(r), edge = cut && r.top?.[cut - 1], far = me && edge && Number(me.rank) > cut ? Math.max(1, ptsNum(edge) - ptsNum(me) + 1) : 0;
+  const cut = tierCut(tier, of), me = contestMine(r), edge = cut && r.top?.[cut - 1], far = me && edge && !rankClosed() && Number(me.rank) > cut ? Math.max(1, ptsNum(edge) - ptsNum(me) + 1) : 0;
   return `<div class="lg-band"><b>${cut ? $t('lg_upto', cut) : $t('lg_rest')}</b>${far ? `<em>${$t('contest_gap', far.toLocaleString())}</em>` : ''}${prizeTag(tier)}</div>`;
 };
 const PEOPLE = 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M15.500 4.300a3.500 3.500 0 0 1 0 6.400M17.500 14.300c2.200.7 3.600 2.600 4 5.700';
@@ -8834,6 +8837,12 @@ function rankOff(el, again) {
   el.innerHTML = `<div class="rk-off"><img src="img/ui/mascot/c03.webp" alt=""><div><b>${$t('rank_offline')}</b><button class="mbtn green" id="rank-again">${$t('rank_again')}</button></div></div>`;
   $('rank-again').onclick = async e => { const b = e.currentTarget; b.disabled = true; sfx.snap(); if (h) h.hidden = false; await again(); };
 }
+const CLOCK_PIC = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.500 2';
+// no run yet this week: a run opens on the growth score, so the place it would open on is already known
+function contestAhead(r) {
+  const top = r.top || [], c = P.meta.contest, n = Number(c.power) || 0, of = leagueOf(r), over = top.filter(x => ptsNum(x) > n).length, sure = over < top.length || of <= top.length, at = over + 1, next = over ? { ...top[over - 1], rank: over } : champGoal(r);
+  return `${leagueMove(Number(r.league ?? c.league), c.league)}<div class="ct-me ahead"><div class="ct-rk"><small>${$t('ct_ahead')}</small><p><b>${sure ? $t('ct_ahead_n', at) : $t('g19_points', n.toLocaleString())}</b>${sure ? prizeTag(prizeTier(at, of + 1)) : ''}</p></div>${next ? `<div class="ct-nx">${rkFace(next, 36)}<div><span>${next.record ? $t('ct_king_goal') : `${$t('rank_n', next.rank)} ${rankName(next.name || '')}`}</span><b>${$t('contest_gap', Math.max(1, ptsNum(next) - n + 1).toLocaleString())}</b></div></div>` : ''}</div>`;
+}
 async function loadContestRank() {
   const el = $('rank-list'), me = $('ct-me'), r = await contestRank();
   if (r) contestSeen = r;
@@ -8848,8 +8857,10 @@ async function loadContestRank() {
   const lost = contestLost(r), by = contestPasser(r); if (mine) contestKeep(r, mine); const rec = $('ct-rec'); if (rec) { rec.innerHTML = contestRecord(P.meta.contest.theme); fitLines(rec); }
   if (mine && me) { const pi = top.findIndex(isPick), pk = pi >= 0 && (inTop < 0 || pi < inTop) ? { ...top[pi], rank: pi + 1 } : null, next = pk || r.next || (inTop > 0 ? { ...top[inTop - 1], rank: inTop } : null) || champGoal(r), gap = next ? Math.max(1, ptsNum(next) - ptsNum(mine) + 1) : 0;
     const after = r.below || (inTop >= 0 && top[inTop + 1] ? { ...top[inTop + 1], rank: inTop + 2 } : null), lead = after ? Math.max(0, ptsNum(mine) - ptsNum(after)) : 0;
-    const of = leagueOf(r), at = Number(mine.rank), up = nextPrize(at, of);
-    me.innerHTML = `${leagueMove(Number(r.league ?? P.meta.contest.league), P.meta.contest.league)}${lost ? `<div class="ct-lost">${by ? rkFace(by, 30) : ic('alert', 'margin:0')}<b>${contestLostText(lost, by)}</b>${by && !isPick(by) ? `<button class="mbtn gold" id="ct-back">${pickMark()}${$t('ct_back')}</button>` : ''}</div>` : ''}<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><p><b>${$t('rank_n', at)}</b>${prizeTag(prizeTier(at, of))}</p>${up ? `<em>${$t('lg_upto', up.cut)}${prizeTag(up.tier)}</em>` : ''}</div><div class="ct-nx${pk ? ' pick' : ''}">${pk ? pickMark() : ''}${next ? `${rkFace(next, 36)}<div><span>${next.record ? $t('ct_king_goal') : `${$t('rank_n', Number(next.rank))} ${rankName(next.name || '')}`}</span><b>${$t('contest_gap', gap.toLocaleString())}</b></div>` : `<div><span>${$t('contest_top')}</span><b class="fit1">${$t('contest_hold')}</b></div>`}</div></div>${after ? `<div class="ct-bh${lead <= 100 ? ' hot' : ''}">${rkFace(after, 30)}<span>${$t('ct_behind')} · ${rankName(after.name || '')}</span><b>${$t('ct_lead', lead.toLocaleString())}</b></div>` : ''}`; }
+    const of = leagueOf(r), at = Number(mine.rank), shut = rankClosed(), up = shut ? null : nextPrize(at, of);
+    me.innerHTML = `${leagueMove(Number(r.league ?? P.meta.contest.league), P.meta.contest.league)}${lost ? `<div class="ct-lost">${by ? rkFace(by, 30) : ic('alert', 'margin:0')}<b>${contestLostText(lost, by)}</b>${by && !isPick(by) ? `<button class="mbtn gold" id="ct-back">${pickMark()}${$t('ct_back')}</button>` : ''}</div>` : ''}<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><p><b>${$t('rank_n', at)}</b>${prizeTag(prizeTier(at, of))}</p>${up ? `<em>${$t('lg_upto', up.cut)}${prizeTag(up.tier)}</em>` : ''}</div><div class="ct-nx${pk && !shut ? ' pick' : ''}">${shut ? `${svg(CLOCK_PIC)}<div><span>${$t('ct_result_by')}</span><b id="ct-res">${evLeft(contestLeftMs() + RESULT_AFTER)}</b></div>` : `${pk ? pickMark() : ''}${next ? `${rkFace(next, 36)}<div><span>${next.record ? $t('ct_king_goal') : `${$t('rank_n', Number(next.rank))} ${rankName(next.name || '')}`}</span><b>${$t('contest_gap', gap.toLocaleString())}</b></div>` : `<div><span>${$t('contest_top')}</span><b class="fit1">${$t('contest_hold')}</b></div>`}`}</div></div>${after && !shut ? `<div class="ct-bh${lead <= 100 ? ' hot' : ''}">${rkFace(after, 30)}<span>${$t('ct_behind')} · ${rankName(after.name || '')}</span><b>${$t('ct_lead', lead.toLocaleString())}</b></div>` : ''}`; }
+  else if (me && r.signedIn && !rankClosed()) { me.innerHTML = contestAhead(r); fitLines(me); }
+  if (rankClosed()) contestClock();
   const back = $('ct-back'); if (back) back.onclick = () => { pickSet(by); sfx.stamp(); buzz([16, 30, 40]); track('rival_pick', { back: true }); renderSheet(); };
   loadLastWeek('C1');
 }
@@ -9025,7 +9036,7 @@ function cupShelf(max = 12) {
 }
 async function lastWeek(kind) {
   const day = new Date(Date.now() - 7 * 864e5), demo = { C1: contestDemoCrown === 'me' ? { rank: 1, tier: 'first', of: 214, league: contestDemoLeague() } : { rank: 3, tier: 'top10', of: 214, league: Math.max(0, contestDemoLeague() - 1) }, L1: { rank: 21, tier: 'top100', of: 180, league: Math.max(0, contestDemoLeague() - 1) } };
-  const ask = async k => { const b = rankBoard(day, k), r = window.Game ? (window.Game.rankResult && acctInfo().signedIn ? await rankAsk('rankResult', b) : {}) : { ok: true, info: demo[k] }; return r.ok && r.info && r.info.rank ? { ...r.info, kind: k, board: b } : null; };
+  const ask = async k => { const b = rankBoard(day, k), r = window.Game ? (window.Game.rankResult && acctInfo().signedIn ? await rankAsk('rankResult', b) : {}) : { ok: weekAge() >= RESULT_AFTER, info: demo[k] }; return r.ok && r.info && r.info.rank ? { ...r.info, kind: k, board: b } : null; };
   const all = (await Promise.all((kind === 'L0' ? ['L0'] : ['C1', 'L1']).map(ask))).filter(Boolean), pay = x => WEEKLY_PIECES[x.tier] || 0; if (!all.length) return null;
   cupKeep([...all].sort((a, b) => pay(b) - pay(a) || (b.kind === 'C1') - (a.kind === 'C1'))[0]);   // the same one the Monday card shows
   const paid = all.some(x => wkClaimed().includes(x.board)), best = [...all].sort((a, b) => pay(b) - pay(a) || (b.kind === kind) - (a.kind === kind))[0], o = paid ? all.find(x => x.kind === kind) : best;
@@ -9043,7 +9054,12 @@ async function claimWeek(o, btn) {   // true once the prize is settled, paid now
 }
 const weekBoard = o => o.kind === 'C1' ? $t('contest') : $t('daily_challenge');
 async function loadLastWeek(kind) {
-  const el = $('rank-last'), o = await lastWeek(kind); if (!el || el !== $('rank-last')) return; if (!o) { el.replaceChildren(); return; }
+  const el = $('rank-last'), o = await lastWeek(kind); if (!el || el !== $('rank-last')) return; if (!o) {   // the week has just turned: say when last week's place comes, and look again then
+    const age = weekAge(), was = [ctRankWeek(), localStorage.getItem('ctWas')].includes(rankBoard(new Date(Date.now() - 7 * 864e5), 'C1'));
+    if (age >= 3 * RESULT_AFTER || !was) { el.replaceChildren(); return; }
+    el.innerHTML = `<div class="rk last wait">${svg(CLOCK_PIC)}<span>${$t('rank_last_week')}<small>${age < RESULT_AFTER ? $t('ct_result_in', evLeft(RESULT_AFTER - age)) : $t('ct_closed')}</small></span></div>`;
+    setTimeout(() => { if (el.isConnected) loadLastWeek(kind); }, 3e4); return;
+  }
   el.innerHTML = `<div class="rk last">${o.league != null ? leagueBadge(Number(o.league), 34) : ''}<b>${$t('rank_n', Number(o.rank))}</b><span>${$t('rank_last_week')}<small>${o.league != null ? leagueName(Number(o.league)) + ' · ' : ''}${$t('lg_of', Number(o.of).toLocaleString())}</small></span>
     ${o.can ? `<button class="mbtn green" id="rank-claim" aria-label="${$t('weekly_rank_reward', o.n)}">${PIECE} +${o.n} ${$t('weekly_claim_short')}</button>` : ''}</div>`;
   const btn = $('rank-claim'); if (btn) btn.onclick = async () => { if (await claimWeek(o, btn)) btn.remove(); };
@@ -9053,7 +9069,7 @@ let weekWait = 0;
 async function weekShow() {
   if (weekWait || !window.Game && !/[?&]week\b/.test(location.search)) return;
   const seen = rankBoard(new Date(Date.now() - 7 * 864e5), 'C1'); if (localStorage.getItem('wkSeen') === seen) return;
-  const o = await lastWeek('C1').catch(() => null); if (!o || !o.can) return;
+  const o = await lastWeek('C1').catch(() => null); if (!o && weekAge() < 3 * RESULT_AFTER) setTimeout(weekShow, Math.max(6e4, RESULT_AFTER - weekAge() + 5e3)); if (!o || !o.can) return;
   weekWait = setInterval(() => {
     if (chal || boardBusy || busy || laneFold || sheetKind || uiModalOpen() || onbLocked() || !vnIdle() || !$('l3').hidden || CE.root) return;
     clearInterval(weekWait); weekWait = 0; localStorage.setItem('wkSeen', seen); weekCard(o);
@@ -11697,7 +11713,7 @@ function sheetRoom(on) {
 // she has gone and nobody is touching: the empty room under the last row folds away
 function roomFold() {
   clearTimeout(roomT); const b = $('sheet-b'); if (roomOn || !b.classList.contains('room')) return;
-  roomT = setTimeout(() => { if (!roomOn && b.classList.contains('room')) b.scrollTo({ top: b.scrollHeight - 200 - b.clientHeight, behavior: reduce ? 'auto' : 'smooth' }); }, 900);
+  roomT = setTimeout(() => { if (roomOn || !b.classList.contains('room')) return; const to = Math.max(0, b.scrollHeight - 200 - b.clientHeight); if (b.scrollTop <= to + 1) b.classList.remove('room'); else b.scrollTo({ top: to, behavior: reduce ? 'auto' : 'smooth' }); }, 900);
 }
 ['pointerdown', 'touchmove'].forEach(k => $('sheet-b').addEventListener(k, roomFold, { passive: true }));
 $('sheet-b').addEventListener('scroll', () => { if (!roomOn) sheetRoom(false); }, { passive: true });
