@@ -1621,6 +1621,9 @@ body.grow-in #spot#spot#spot{visibility:visible}
 .lg-st .ct-pod{margin:8px 0 0;gap:6px}.lg-st .ct-pod>div{padding:6px 0 0;border-radius:0;background:none;color:#fff;overflow:visible}.lg-st .ct-pod .rk-f{margin:6px 0 8px}
 .lg-st .ct-pod>div>span{max-width:100%;padding:0 2px;font:800 12.5px/1.2 var(--font);text-shadow:0 1px 2px #0008}.lg-st .ct-pod>div>b{font:900 18px/1 var(--font);color:color-mix(in srgb,var(--la) 38%,#fff);text-shadow:0 1px 2px #0008}.lg-st .ct-pod .p1>b{font-size:22px}
 .lg-st .ct-pod>div>i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;margin-top:7px;padding:5px 0 0;height:78px;border-radius:10px 10px 0 0;font:400 30px/1 "Black Han Sans",sans-serif;color:#241A45;background:linear-gradient(180deg,color-mix(in srgb,var(--la) 40%,#fff) 0 7px,color-mix(in srgb,var(--la) 88%,var(--lc)) 7px,var(--lc));box-shadow:inset 0 0 0 2px #251A45,inset 0 -2px 0 #251A45}
+/* an empty step still shows what it pays */
+.lg-st .ct-pod .seat{cursor:default}.lg-st .ct-pod .seat .rk-f{display:grid;place-items:center;width:var(--w);height:var(--w);box-sizing:border-box;border-radius:30%;border:2.500px dashed color-mix(in srgb,var(--la) 60%,#fff);background:#0003;font:400 calc(var(--w)*.5)/1 "Black Han Sans",sans-serif;color:color-mix(in srgb,var(--la) 45%,#fff)}
+.rk-off{display:flex;align-items:flex-end;gap:10px;margin-top:14px;padding:12px 16px 0 12px;border-radius:20px;background:linear-gradient(135deg,#E9E4F8,#CFC5EE);color:#241A3A;overflow:hidden}.rk-off img{flex:none;width:104px;height:104px;object-fit:contain;object-position:50% 100%}.rk-off>div{flex:1;min-width:0;align-self:center;padding-bottom:12px}.rk-off b{display:block;margin-bottom:10px;font:800 16px/1.3 var(--font);word-break:keep-all}.ch2h[hidden]{display:none}
 .lg-st .ct-pod .p1>i{height:104px;font-size:44px}.lg-st .ct-pod .p3>i{height:66px;font-size:26px;gap:5px}
 .lg-st .ct-pod .me{outline:0}.lg-st .ct-pod .me>span{padding:3px 12px;border-radius:12px;background:#fff;color:#241A45;text-shadow:none}
 .lg-pz{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 8px 0 4px;border-radius:10px;background:#251A45;color:#fff;font:900 13px/1 var(--font);text-decoration:none}.lg-pz .pc{width:15px;height:15px;margin:0}
@@ -8479,7 +8482,7 @@ const leagueBadge = (n, size = 46) => { const k = Math.min(n, LEAGUE_COL.length 
     <path d="M32 2 59 9.500V36c0 15-11 25-27 32C16 61 5 51 5 36V9.500z" fill="#251A45"/><path d="M32 6.200 55 12.600V36c0 12.600-9 21.300-23 27.600C18 57.300 9 48.600 9 36V12.600z" fill="url(#${id})"/><path d="M32 6.200 55 12.600V20C40 20 22 27 9 40V12.600z" fill="#fff" opacity=".28"/>
     <path d="M32 14.500a2.600 2.600 0 0 1 2.600 2.600v.7c4.700 1.200 7.700 5.200 7.700 10.200v5l2.700 3.600c.8 1.100 0 2.600-1.300 2.600H20.300c-1.300 0-2.100-1.500-1.300-2.600l2.700-3.600v-5c0-5 3-9 7.700-10.200v-.7a2.600 2.600 0 0 1 2.600-2.600zM28 41h8a4 4 0 0 1-8 0z" fill="#fff" stroke="#251A45" stroke-width="1.600" stroke-linejoin="round" transform="translate(0 2.500)"/>${n > k ? `<g><rect x="19" y="50" width="26" height="15" rx="7.500" fill="#251A45"/><text x="32" y="61.500" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${n - k + 1}</text></g>` : ''}</svg>`; };
 const growRow = c => { const n = c.league || 0, part = clamp((c.power - c.leagueFrom) / Math.max(1, c.leagueNext - c.leagueFrom), 0, 1);
-  return `<div class="gr-pw" style="--la:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][0]};--lc:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][1]}">${leagueBadge(n)}<div><small>${$t('rank_power')} ${c.power.toLocaleString()}</small><b>${$t('lg_name', leagueName(n))}</b><p><i style="width:${(part * 100).toFixed(1)}%"></i></p><em>${$t('lg_next', leagueName(n + 1), (c.leagueNext - c.power).toLocaleString())}</em></div><button class="mbtn green" data-grow>${$t('rank_grow')}</button></div>`; };
+  return `<div class="gr-pw" style="--la:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][0]};--lc:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][1]}">${leagueBadge(n)}<div><small>${$t('rank_power')} ${c.power.toLocaleString()}</small><b class="fit1">${$t('lg_name', leagueName(n))}</b><p><i style="width:${(part * 100).toFixed(1)}%"></i></p><em>${$t('lg_next', leagueName(n + 1), (c.leagueNext - c.power).toLocaleString())}</em></div><button class="mbtn green" data-grow>${$t('rank_grow')}</button></div>`; };
 // a league gained while growing is celebrated once, when the player is back on the board
 let leagueUp = 0;
 function leagueSee() {
@@ -8487,6 +8490,7 @@ function leagueSee() {
   const v = localStorage.getItem('lgSeen'), was = v === null ? c.league : Number(v);
   if (v === null || c.league < was) localStorage.setItem('lgSeen', c.league);
   leagueUp = c.league > was ? c.league : 0;
+  if (leagueUp) setTimeout(() => { if (started && !boardBusy && !busy && vnIdle()) leaguePop(); }, 900);   // gained just before the app was closed: nothing is open to close, so it comes by itself
 }
 function leaguePop() {
   if (!leagueUp || chal || contestOpen || onbLocked() || sheetEl.classList.contains('open') || shadeEl.classList.contains('open') || uiModalOpen()) return;
@@ -8547,7 +8551,7 @@ function runFrom(n) {   // a run opens on the points the player's growth is wort
 // ---- weekly contest: 30 swipes under the week's theme, ranked against other players (core Contest.kt) ----
 let chalTab = 'day';
 const chalTabs = () => `<div class="px-tabs ch-tabs" role="tablist"><button role="tab" data-chtab="day" class="${chalTab === 'day' ? 'on' : ''}" aria-selected="${chalTab === 'day'}">${$t('daily_challenge')}</button><button role="tab" data-chtab="week" class="${chalTab === 'week' ? 'on' : ''}" aria-selected="${chalTab === 'week'}">${$t('contest')}</button></div>`;
-const wireChalTabs = b => b.querySelectorAll('[data-chtab]').forEach(x => x.onclick = () => { if (chalTab === x.dataset.chtab) return; chalTab = x.dataset.chtab; sfx.snap(); document.querySelector('#sheet .first-sheet-help')?.remove(); renderSheet(); });
+const wireChalTabs = b => b.querySelectorAll('[data-chtab]').forEach(x => x.onclick = () => { if (chalTab === x.dataset.chtab) return; chalTab = x.dataset.chtab; sfx.snap(); const k = chalTab === 'week' ? 'contest' : 'chal', seen = 'seen-sheet-' + k; teachShown = localStorage.getItem(seen) ? '' : helpStrip(k); localStorage.setItem(seen, '1'); renderSheet(); });   // each tab has its own rule picture, once
 const CONTEST_NAME = { plan: $t('contest_plan'), spam: $t('contest_spam'), fever: $t('contest_fever') };
 const CONTEST_RULE = { plan: $t('contest_plan_rule'), spam: $t('contest_spam_rule'), fever: $t('contest_fever_rule') };
 const CONTEST_MIRU = { plan: 'i06', spam: 'c06', fever: 'b04' };
@@ -8594,11 +8598,17 @@ async function contestRank() {
     if (window.Game.rankSubmitRun && acctInfo().signedIn) await rankAsk('rankSubmitRun', 'contest');
     const o = await rankAsk('rankTop', rankBoard(new Date(), 'C1')); return o.ok ? o.info : null;
   }
+  if (BOOTQ.has('rank')) return rankDemoState(Math.max(contestDemoBase() + 60, contestDemoBest));
   // browser preview: a full ladder, and my own row moves with the runs played here
   const pw = contestDemoBase(), top = [2900, 2100, 1650, 1340, 1120, 960, 840, 760, 680, 600, 540, 480, 430, 380, 330, 250, 120, -200, -600].map((n, i) => ({ name: '#' + ((i + 3) * 1103 % 65536).toString(16).padStart(6, 'a'), score: String(Math.max(10 * (20 - i), pw + n)), face: demoFace(i) }));
   top.push({ name: '#3fd0e1', score: String(Math.max(pw + 60, contestDemoBest)), me: true }); top.sort((a, b) => b.score - a.score);
   const kg = top[contestDemoCrown === 'me' ? top.findIndex(x => x.me) : top.findIndex(x => x.name === '#' + ((Number(contestDemoCrown) || 6) * 1103 + 3309).toString(16).padStart(6, 'a'))] || top[0]; kg.champ = true;
   return { signedIn: true, league: contestDemoLeague(), top, champ: { name: kg.name, score: String(pw + 1900), face: kg.face || demoFace(4), me: !!kg.me } };
+}
+// preview only: ?rank=off (no answer), guest, first (nobody yet), solo (only me), few (me and one more)
+function rankDemoState(score) {
+  const k = BOOTQ.get('rank'), me = { name: '#3fd0e1', score: String(score), me: true }, one = { name: '#a8f1c2', score: String(score + 140), face: demoFace(2) };
+  return k === 'off' ? null : { signedIn: k !== 'guest', league: contestDemoLeague(), top: k === 'solo' ? [me] : k === 'few' ? [one, me] : k === 'guest' ? [one, { ...one, name: '#b7e2d1', score: String(score - 200), face: demoFace(5) }] : [] };
 }
 const demoFace = i => [0, 1, 2].map(k => { const a = P?.apps || []; return a.length ? `${a[(i * 7 + k * 5 + 11) % a.length].id}:${clamp(5 - k - (i >> 2), 0, 5)}` : ''; }).join(',');
 const contestDemoBase = () => { const k = 'ctDemo' + contestBoard(), v = Number(localStorage.getItem(k)); if (v) return v; const n = P?.meta?.contest?.power || 1000; localStorage.setItem(k, n); return n; };   // the preview ladder stands still for the week while the player grows
@@ -8697,31 +8707,37 @@ function contestPass(from, to) {   // rivals passed by this swipe: only the best
 const prizeTag = tier => `<u class="lg-pz">${PIECE}${WEEKLY_PIECES[tier]}</u>`;
 const ladderBand = (n, tier) => `<div class="lg-band"><b>${$t('lg_upto', n)}</b>${prizeTag(tier)}</div>`;
 function ladder(r, now, extra = () => '') {
-  const n = Number(r.league) || 0, k = Math.min(n, LEAGUE_COL.length - 1), top = r.top || [], pod = top.length >= 3, inTop = top.findIndex(x => x.me);
-  const step = i => `<div class="p${i + 1}${top[i].me ? ' me' : ''}${isPick(top[i]) ? ' pick' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}${isPick(top[i]) ? pickMark() : ''}<span>${top[i].me ? $t('rank_me') : rankName(top[i].name || '')}</span>${extra(top[i])}<b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}${prizeTag(i ? 'top10' : 'first')}</i></div>`;
-  const rows = top.map((x, i) => [x, i + 1]).slice(pod ? 3 : 0).concat(r.mine && inTop < 0 ? [[{ ...r.mine, me: true }, Number(r.mine.rank)]] : []);
+  const n = Number(r.league) || 0, k = Math.min(n, LEAGUE_COL.length - 1), top = r.top || [], inTop = top.findIndex(x => x.me);
+  const step = i => !top[i] ? `<div class="p${i + 1} seat"><div class="rk-f" style="--w:${i ? 40 : 50}px">?</div><span>${$t('rank_seat')}</span><i>${i + 1}${prizeTag(i ? 'top10' : 'first')}</i></div>` : `<div class="p${i + 1}${top[i].me ? ' me' : ''}${isPick(top[i]) ? ' pick' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}${isPick(top[i]) ? pickMark() : ''}<span>${top[i].me ? $t('rank_me') : rankName(top[i].name || '')}</span>${extra(top[i])}<b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}${prizeTag(i ? 'top10' : 'first')}</i></div>`;
+  const rows = top.map((x, i) => [x, i + 1]).slice(3).concat(r.mine && inTop < 0 ? [[{ ...r.mine, me: true }, Number(r.mine.rank)]] : []);
   let band = ''; const title = x => x.champ ? `<i class="ttl kg-t">${$t('champ_title', leagueName(n))}</i>` : ''; const list = rows.map(([x, at]) => { const b = at <= 10 ? 'top10' : at <= 100 ? 'top100' : 'participant', head = b === band ? '' : b === 'participant' ? '<div class="lg-band"></div>' : ladderBand(b === 'top10' ? 10 : 100, b); band = b; return head + rkLine(x, at, title(x) + extra(x)); }).join('');
   const h = $('rank-h'); if (h) h.closest('.ch2h').remove();
   // last week's first place wears the crown all week: on the strip here, on their row, and in the run when they are passed
   const kg = r.champ; if (kg) localStorage.setItem('ctKing', JSON.stringify({ w: contestBoard().slice(0, 8), l: kg.me ? n : -1 })); const kgAt = kg ? top.findIndex(x => x.champ) + 1 : 0;
   const crown = kg ? `<div class="lg-kg${kg.me ? ' me' : ''}"${kgAt ? ` role="button" tabindex="0" data-rv="${kgAt}"` : ''}>${rkFace({ ...kg, champ: true }, 34)}<div><small>${kg.me ? $t('ch_mine') : $t('champ_title', leagueName(n))}</small><b>${kg.me ? $t('champ_title', leagueName(n)) : rankName(kg.name || '')}</b></div><u>${ptsNum(kg).toLocaleString()}</u></div>` : '';
-  return `<div class="lg-ladder" style="--la:${LEAGUE_COL[k][0]};--lc:${LEAGUE_COL[k][1]}"><div class="lg-st s${k}"><div class="lg-sh">${leagueBadge(n, 54)}<div><b class="fit1" id="rank-h">${$t('lg_name', leagueName(n))}</b><span>${$t('rank_resets')}</span></div><img src="img/ui/mascot/j04.webp" alt=""></div>${crown}${pod ? `<div class="ct-pod">${[1, 0, 2].map(step).join('')}</div>` : ''}</div>
+  return `<div class="lg-ladder" style="--la:${LEAGUE_COL[k][0]};--lc:${LEAGUE_COL[k][1]}"><div class="lg-st s${k}"><div class="lg-sh">${leagueBadge(n, 54)}<div><b class="fit1" id="rank-h">${$t('lg_name', leagueName(n))}</b><span>${$t('rank_resets')}</span></div><img src="img/ui/mascot/j04.webp" alt=""></div>${crown}<div class="ct-pod">${[1, 0, 2].map(step).join('')}</div></div>
     ${now > n ? `<div class="lg-up">${leagueBadge(now, 26)}<span>${$t('lg_monday', leagueName(now))}</span></div>` : ''}${list}</div>`;
+}
+// no answer: say so where the ladder would stand, with the one thing that helps
+function rankOff(el, again) {
+  const h = $('rank-h')?.closest('.ch2h'); if (h) h.hidden = true;
+  el.innerHTML = `<div class="rk-off"><img src="img/ui/mascot/c03.webp" alt=""><div><b>${$t('rank_offline')}</b><button class="mbtn green" id="rank-again">${$t('rank_again')}</button></div></div>`;
+  $('rank-again').onclick = async e => { const b = e.currentTarget; b.disabled = true; sfx.snap(); if (h) h.hidden = false; await again(); };
 }
 async function loadContestRank() {
   const el = $('rank-list'), me = $('ct-me'), r = await contestRank();
   if (r) contestSeen = r;
   if (!el || el !== $('rank-list')) return;
-  if (!r) { el.innerHTML = `<div class="note">${$t('rank_offline')}</div>`; return; }
+  if (!r) return rankOff(el, loadContestRank);
   const top = r.top || [];
   const inTop = top.findIndex(x => x.me), mine = r.mine || (inTop >= 0 ? { ...top[inTop], rank: inTop + 1 } : null);
-  el.innerHTML = ladder(r, P.meta.contest.league) + (top.length || r.mine ? '' : `<div class="note">${$t('contest_first')}</div>`)
+  el.innerHTML = ladder(r, P.meta.contest.league)
     + (r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`);
   fitLines(el); wireRivals(el, r); const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
   const lost = contestLost(r), by = contestPasser(r); if (mine) contestKeep(r, mine); const rec = $('ct-rec'); if (rec) { rec.innerHTML = contestRecord(P.meta.contest.theme); fitLines(rec); }
   if (mine && me) { const pi = top.findIndex(isPick), pk = pi >= 0 && (inTop < 0 || pi < inTop) ? { ...top[pi], rank: pi + 1 } : null, next = pk || r.next || (inTop > 0 ? { ...top[inTop - 1], rank: inTop } : null), gap = next ? Math.max(1, ptsNum(next) - ptsNum(mine) + 1) : 0;
     const after = r.below || (inTop >= 0 && top[inTop + 1] ? { ...top[inTop + 1], rank: inTop + 2 } : null), lead = after ? Math.max(0, ptsNum(mine) - ptsNum(after)) : 0;
-    me.innerHTML = `${lost ? `<div class="ct-lost">${by ? rkFace(by, 30) : ic('alert', 'margin:0')}<b>${contestLostText(lost, by)}</b>${by && !isPick(by) ? `<button class="mbtn gold" id="ct-back">${pickMark()}${$t('ct_back')}</button>` : ''}</div>` : ''}<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><b>${$t('rank_n', Number(mine.rank))}</b></div><div class="ct-nx${pk ? ' pick' : ''}">${pk ? pickMark() : ''}${next ? `${rkFace(next, 36)}<div><span>${$t('rank_n', Number(next.rank))} ${rankName(next.name || '')}</span><b>${$t('contest_gap', gap.toLocaleString())}</b></div>` : `<div><span>${$t('contest_top')}</span><b>${$t('contest_hold')}</b></div>`}</div></div>${after ? `<div class="ct-bh${lead <= 100 ? ' hot' : ''}">${rkFace(after, 30)}<span>${$t('ct_behind')} · ${rankName(after.name || '')}</span><b>${$t('ct_lead', lead.toLocaleString())}</b></div>` : ''}`; }
+    me.innerHTML = `${lost ? `<div class="ct-lost">${by ? rkFace(by, 30) : ic('alert', 'margin:0')}<b>${contestLostText(lost, by)}</b>${by && !isPick(by) ? `<button class="mbtn gold" id="ct-back">${pickMark()}${$t('ct_back')}</button>` : ''}</div>` : ''}<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><b>${$t('rank_n', Number(mine.rank))}</b></div><div class="ct-nx${pk ? ' pick' : ''}">${pk ? pickMark() : ''}${next ? `${rkFace(next, 36)}<div><span>${$t('rank_n', Number(next.rank))} ${rankName(next.name || '')}</span><b>${$t('contest_gap', gap.toLocaleString())}</b></div>` : `<div><span>${$t('contest_top')}</span><b class="fit1">${$t('contest_hold')}</b></div>`}</div></div>${after ? `<div class="ct-bh${lead <= 100 ? ' hot' : ''}">${rkFace(after, 30)}<span>${$t('ct_behind')} · ${rankName(after.name || '')}</span><b>${$t('ct_lead', lead.toLocaleString())}</b></div>` : ''}`; }
   const back = $('ct-back'); if (back) back.onclick = () => { pickSet(by); sfx.stamp(); buzz([16, 30, 40]); track('rival_pick', { back: true }); renderSheet(); };
   loadLastWeek('C1');
 }
@@ -8842,6 +8858,7 @@ async function dayRank(ranked) {
     if (ranked && window.Game.rankSubmitL1 && acctInfo().signedIn) await rankAsk('rankSubmitL1');
     const o = await rankAsk('rankTop', rankBoard(new Date(), ranked ? 'L1' : 'L0')); return o.ok ? o.info : null;
   }
+  if (ranked && BOOTQ.has('rank')) return rankDemoState(Math.max((P?.meta?.power || 0) + 60, dayDemoBest));
   const pw = P?.meta?.power || 0, scores = ranked ? [5200, 3900, 2400, 1900, 1500, 1100, 800, 500, 300, 120].map(n => String(pw + n)) : ['412M', '388M', '301M'];
   const r = { signedIn: ranked, league: ranked ? contestDemoLeague() : null, top: scores.map((score, i) => ({ name: ranked ? '#' + ((i + 5) * 1709 % 65536).toString(16).padStart(6, 'b') : ['#e8a9f2', 'J***', '#a1f2'][i], score, face: demoFace(i), titleId: i === 0 ? 'night_curator' : '', champ: ranked && i === 1 })) };
   if (ranked) { r.champ = { ...r.top[1], score: String(pw + 6100) }; r.top.push({ name: '#3fd0e1', score: String(Math.max(pw + 60, dayDemoBest)), me: true }); r.top.sort((x, y) => y.score - x.score); }
@@ -8851,13 +8868,13 @@ async function loadRank(ranked) {
   const el = $('rank-list'); if (!el) return;
   const r = await dayRank(ranked); if (ranked && r) dayRankWas = Number(contestMine(r)?.rank) || 0;
   if (el !== $('rank-list')) return;
-  if (!r) { el.innerHTML = `<div class="note">${$t('rank_offline')}</div>`; return; }
+  if (!r) return rankOff(el, () => loadRank(ranked));
   const scoreLabel = x => `${String(x.score).replace(/[^0-9A-Za-z.]/g, '').slice(0, 24)} P`;
   const entry = (x, rank) => `<div class="rk m${rank} ${x.me ? 'me' : ''}"><b>${rank}</b><span class="g19-title">${rankName(x.name || '')}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}${rankTitle(x.titleId)}</span><span class="t-gold">${scoreLabel(x)}</span></div>`;
   const rows = r.top.map((x, i) => entry(x, i + 1)).join('') || `<div class="note">${$t('rank_empty')}</div>`;
   const mine = r.mine && !r.top.some(x => x.me) ? entry(r.mine, Number(r.mine.rank)) : '';
   const guest = r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`;
-  el.innerHTML = (ranked && (r.top.length || r.mine) ? ladder(r, P.meta.league, x => rankTitle(x.titleId)) : rows + mine) + guest;
+  el.innerHTML = (ranked ? ladder(r, P.meta.league, x => rankTitle(x.titleId)) : rows + mine) + guest;
   if (ranked) { fitLines(el); wireRivals(el, r); }
   if (r.signedIn || !window.Game) loadLastWeek(ranked ? 'L1' : 'L0');
   const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
@@ -8913,7 +8930,7 @@ async function claimWeek(o, btn) {   // true once the prize is settled, paid now
 const weekBoard = o => o.kind === 'C1' ? $t('contest') : $t('daily_challenge');
 async function loadLastWeek(kind) {
   const el = $('rank-last'), o = await lastWeek(kind); if (!el || el !== $('rank-last') || !o) return;
-  el.innerHTML = `<div class="rk last">${o.league != null ? leagueBadge(Number(o.league), 34) : ''}<b>${$t('rank_n', Number(o.rank))}</b><span>${$t('lg_last', weekBoard(o))}<small>${o.league != null ? $t('lg_name', leagueName(Number(o.league))) + ' · ' : ''}${$t('lg_of', Number(o.of).toLocaleString())}</small></span>
+  el.innerHTML = `<div class="rk last">${o.league != null ? leagueBadge(Number(o.league), 34) : ''}<b>${$t('rank_n', Number(o.rank))}</b><span>${$t('rank_last_week')}<small>${o.league != null ? leagueName(Number(o.league)) + ' · ' : ''}${$t('lg_of', Number(o.of).toLocaleString())}</small></span>
     ${o.can ? `<button class="mbtn green" id="rank-claim" aria-label="${$t('weekly_rank_reward', o.n)}">${PIECE} +${o.n} ${$t('weekly_claim_short')}</button>` : ''}</div>`;
   const btn = $('rank-claim'); if (btn) btn.onclick = async () => { if (await claimWeek(o, btn)) btn.remove(); };
 }

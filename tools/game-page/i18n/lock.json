@@ -1972,10 +1972,6 @@
 "95bbf77cf2",
 "195bc97723"
 ],
-"ui:contest_first": [
-"e51da734ab",
-"b7f4ed0823"
-],
 "ui:contest_gap": [
 "7f0ebe1c09",
 "f14a9a5cd0"
@@ -5078,7 +5074,7 @@
 ],
 "ui:miru_rv_week_top": [
 "28d800fc64",
-"641d9b261b"
+"2584cc9001"
 ],
 "ui:miru_say_dnd_on": [
 "1e6adec63f",
@@ -6376,6 +6372,10 @@
 "6184cbc7ff",
 "7db907c206"
 ],
+"ui:rank_again": [
+"91bbf55dbd",
+"454b12ef6b"
+],
 "ui:rank_empty": [
 "6d68f5d595",
 "e8d4ecdea6"
@@ -6388,6 +6388,10 @@
 "da23963e22",
 "64cfaeafa2"
 ],
+"ui:rank_last_week": [
+"be68b617d7",
+"653017033a"
+],
 "ui:rank_me": [
 "fe00d0e64a",
 "8a79a5f8c0"
@@ -6397,8 +6401,8 @@
 "c19684ec6f"
 ],
 "ui:rank_offline": [
-"cab1a8297e",
-"c6a9e288cc"
+"22ce5c3b71",
+"05d67e2922"
 ],
 "ui:rank_posted": [
 "a8f11cfbc3",
@@ -6415,6 +6419,10 @@
 "ui:rank_resets": [
 "01c22746b3",
 "3dfd7a8165"
+],
+"ui:rank_seat": [
+"e96ca37435",
+"780d8a56db"
 ],
 "ui:rank_sign_in": [
 "dc26986a1f",
