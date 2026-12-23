@@ -1980,6 +1980,10 @@
 "d3bf5b094b",
 "e701e575c2"
 ],
+"ui:contest_go_last": [
+"f3540f6139",
+"9c2a7c46df"
+],
 "ui:contest_hold": [
 "36f3ec95dd",
 "9bbdf5dd32"
@@ -1995,10 +1999,6 @@
 "ui:contest_left": [
 "3924eee7cf",
 "b938fd44fa"
-],
-"ui:contest_left_0": [
-"a7a8543eca",
-"4817734df4"
 ],
 "ui:contest_left_n": [
 "31e92669b9",
@@ -2224,9 +2224,21 @@
 "67ba62631a",
 "99ff5aa6c6"
 ],
+"ui:ct_end_in": [
+"df81e9601a",
+"9cb295ce91"
+],
 "ui:ct_fv_go": [
 "27feffe443",
 "4d6549072b"
+],
+"ui:ct_last": [
+"d6a053050a",
+"47fba2d526"
+],
+"ui:ct_last_rank": [
+"ca3d86e57a",
+"37e3d1cc8c"
 ],
 "ui:ct_lead": [
 "977d536279",
@@ -2279,6 +2291,14 @@
 "ui:ct_r_top": [
 "113afb16fe",
 "b3042104bd"
+],
+"ui:ct_refill": [
+"544816e9b2",
+"39e52da643"
+],
+"ui:ct_result_in": [
+"a9b529adb1",
+"adf261a5de"
 ],
 "ui:ct_skill": [
 "23063d7030",
@@ -5055,6 +5075,10 @@
 "ui:miru_rv_invite": [
 "5e6a7155ac",
 "6609a86575"
+],
+"ui:miru_rv_last": [
+"08c3d82938",
+"418a51afc7"
 ],
 "ui:miru_rv_league": [
 "db1675d635",

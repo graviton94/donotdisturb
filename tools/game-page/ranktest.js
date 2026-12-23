@@ -36,5 +36,16 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   { const a = await p.evaluate(() => [...document.querySelectorAll('#sheet .ach .medal path')].map(e => e.getAttribute('d'))); ok(a.length === 9 && new Set(a).size === 9, 'achievements share a picture: ' + a.length); }
   ok(!(await medals()), 'a medal shows over a sheet'); await p.evaluate(() => document.getElementById('sheet-x').click());   // both medals waited for the board, and come one by one
   await p.waitForSelector('#toasts .medal', { timeout: 9000 }).catch(() => errors.push('the medal never came')); ok(await medals() === 1, 'medals pile up'); await p.waitForFunction(() => document.querySelector('#toasts .medal')?.classList.contains('t1'), null, { timeout: 9000 }).catch(() => errors.push('the second medal never came'));
+  // the last day of the week: a running clock, a call to play while runs are left, and when the results come once they are gone
+  const mon = Math.ceil((Date.now() - 4 * 864e5) / 6048e5) * 6048e5 + 4 * 864e5;
+  for (const [k, before, left] of [['mid', 77, 0], ['last', 14, 3], ['done', 9, 0]]) {
+    const d = mon - before * 36e5 - Date.now(), q = await page();
+    await q.addInitScript(([o, l]) => { const D = Date, n = D.now; class X extends D { constructor(...a) { a.length ? super(...a) : super(n() + o); } static now() { return n() + o; } } window.Date = X; localStorage.setItem('contest-left', JSON.stringify({ day: Math.floor((n() + o) / 864e5), left: l })); }, [d, left]);
+    await q.route('**/api/**', r => { const u = new URL(r.request().url()); u.searchParams.set('now', String(Date.now() + d)); r.continue({ url: u.href }); });
+    await open(q); await q.evaluate(() => { document.querySelector('#acquisition.on button')?.click(); window.__sheet('contest'); }); await q.waitForSelector('#ct-end b', { timeout: 6000 });
+    const read = () => q.evaluate(() => ({ end: document.querySelector('#ct-end').textContent, red: !!document.querySelector('#ct-end.last'), go: document.getElementById('contest-go').textContent, line: document.getElementById('ct-lt').textContent, pips: document.querySelectorAll('.ct-pips .on').length }));
+    const r1 = await read(); await q.waitForTimeout(2200); const r2 = await read(), clock = /\d\d:\d\d:\d\d/.test(r1.end);
+    ok(r1.red === (k !== 'mid') && clock === (k !== 'mid') && (k === 'mid' || r1.end !== r2.end), `${k}: last-day clock ${r1.end} ${r2.end}`); ok(r1.pips === left, `${k}: ${r1.pips} runs lit`);
+    ok(r1.go === (k === 'last' ? 'Last chance!' : 'Practice') && (k === 'mid' ? /back in/ : k === 'done' ? /Results in/ : /3 runs left/).test(r1.line), `${k}: ${r1.go} / ${r1.line}`); await q.close(); }
   console.log(errors.length ? errors.join('\n') : 'no errors'); await b.close(); process.exitCode = errors.length ? 1 : 0;
 })();
