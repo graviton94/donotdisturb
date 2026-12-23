@@ -108,6 +108,23 @@ class RankedReceiptTest(unittest.TestCase):
         self.assertGreater(key(12000), key(9999))
 
 
+class CloseTest(unittest.TestCase):
+    def test_no_new_ranked_run_in_the_last_hour_of_the_week(self):
+        import re
+        from pathlib import Path
+        from weekly_rank import CHALLENGE_MS, CONTEST_MS, RANK_CLOSE_MS, SUBMISSION_GRACE_MS, rank_closed
+
+        monday = (date(2026, 12, 28) - date(1970, 1, 1)).days * 86_400_000
+        self.assertFalse(rank_closed(monday - RANK_CLOSE_MS - 1))
+        self.assertTrue(rank_closed(monday - RANK_CLOSE_MS))
+        self.assertTrue(rank_closed(monday - 1))
+        self.assertFalse(rank_closed(monday))
+        self.assertFalse(rank_closed(monday - 86_400_000 - 1))   # only the week's last hour, not every midnight
+        self.assertLess(max(CHALLENGE_MS, CONTEST_MS) + SUBMISSION_GRACE_MS, RANK_CLOSE_MS)   # the last run is in before the week ends
+        core = Path(__file__).parent.parent / "core/src/main/kotlin/com/graviton94/notificationcleaner/core/Contest.kt"
+        self.assertEqual(RANK_CLOSE_MS, int(re.search(r"CLOSE_MS = ([\d_]+)L", core.read_text(encoding="utf-8")).group(1)))
+
+
 class ContestTest(unittest.TestCase):
     def setUp(self):
         self.payload = {"runId": "a" * 32, "points": 40, "titleId": "", "moves": [{"rowId": 0, "atMs": 5}, {"rowId": 3, "atMs": 9}],

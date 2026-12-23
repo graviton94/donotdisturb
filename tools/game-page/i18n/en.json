@@ -1966,6 +1966,7 @@
  "contest_practice": "Practice",
  "contest_left": "{0} runs left today · 30 swipes each",
  "ct_days": "Best run each day",
+ "ct_closed": "Counting ranks",
  "ct_days_up": "Up {0} pts",
  "contest_go_last": "Last chance!",
  "ct_end_in": "Ends {0}",

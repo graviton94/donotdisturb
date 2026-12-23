@@ -121,6 +121,16 @@ class ContestTest {
         }
     }
 
+    @Test fun entriesCloseAnHourBeforeTheWeekEndsButPracticeGoesOn() {
+        val end = Contest.start(2961)
+        val s = WebSession(now = end - 1_800_000)
+        val info = json(s.meta(end - 1_800_000)).getValue("contest").jsonObject
+        assertEquals(end - Contest.CLOSE_MS, info.getValue("closesAt").jsonPrimitive.long)
+        assertEquals(end, info.getValue("endsAt").jsonPrimitive.long)
+        assertTrue(Contest.CLOSE_MS > Contest.RUN_MS)
+        assertTrue(json(s.contestStart(end - 1_800_000)).getValue("ok").jsonPrimitive.boolean)
+    }
+
     @Test fun lateStartsAndMissingRunsAreRefused() {
         val s = WebSession(now = t)
         assertEquals("week_close", json(s.contestStart(Contest.start(2961) - 60_000)).getValue("reason").jsonPrimitive.content)

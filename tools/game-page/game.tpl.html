@@ -1528,9 +1528,10 @@ html:lang(en) .sx-promo h3{font-size:25px;white-space:nowrap}html:lang(en) .offe
 .ct-dk{padding:12px 14px;margin-bottom:12px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line)}.ct-dkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:800 13px/1.2 var(--font);color:var(--m-on-surface)}.ct-dkh span{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:12px;background:#FFE3EE;color:#A8123F;font-size:12px}.ct-apps{--w:min(42px,calc((100vw - var(--in,60px) - (var(--n) - 1)*8px)/var(--n)));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ct-apps i{width:var(--w);height:var(--w);border-radius:28%;overflow:hidden}.ct-apps i>*{width:var(--w);height:var(--w)}
 .ct-me{display:flex;gap:8px;margin-bottom:12px}.ct-me>div{flex:1;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#FFF3C4,#FFDF86);color:#2A1E14}.ct-me .ct-nx{flex:1.4;background:linear-gradient(135deg,#DDF2FF,#B9DBFF)}.ct-me small,.ct-me span{display:block;font:700 12px/1.2 var(--font)}.ct-me em{display:block;margin-top:5px;font:800 12px/1.2 var(--font);color:#C0271B}.ct-me b{display:block;margin-top:5px;font:900 21px/1.1 var(--font);word-break:keep-all}
 .ct-dkh #ct-end b{font:inherit;font-variant-numeric:tabular-nums}.ct-dkh #ct-end.last{padding:7px 11px;background:#E5322D;color:#fff;font-weight:900;animation:ctlast 1s ease-in-out infinite}@keyframes ctlast{50%{box-shadow:0 0 0 4px #E5322D33}}#sheet #contest-go.ct-pr{background:#E4DDF6;color:#3A2A72;box-shadow:inset 0 0 0 2px #C9BDEB}
+#sheet .ct-dkh #ct-end.shut,.lg-sh span.shut{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:12px;background:#3A2A72;color:#fff;font-weight:800}.lg-sh span.shut{margin-top:5px;background:#fff;color:#3A2A72}.lg-sh span.shut svg{width:13px;height:13px;margin:0}
 .ct-days{margin-bottom:12px;padding:12px 12px 10px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line)}.ct-days .hd{display:flex;align-items:center;justify-content:space-between;min-height:24px;font:800 13px/1.2 var(--font);color:var(--m-on-surface)}.ct-days .hd em{display:inline-flex;align-items:center;gap:3px;padding:5px 9px 5px 6px;border-radius:12px;background:#DDF6E3;color:#12662C;font:800 12px/1 var(--font)}.ct-days .hd em svg{width:14px;height:14px;stroke-width:3}
 .cd-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}.cd-g>div{text-align:center;min-width:0}.cd-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:94px}.cd-c small{font:800 10.500px/14px var(--font);letter-spacing:-.03em;color:#5B4A8C;font-variant-numeric:tabular-nums}.cd-c img{width:20px;height:20px;object-fit:contain;margin-bottom:-2px}.cd-c i{display:block;width:28px;height:10px;border-radius:9px;transform-origin:50% 100%;box-shadow:inset 0 0 0 2px #D3C8EE}
-.cd-g .on i{background:linear-gradient(180deg,#B49BFF,#6A45E0);box-shadow:inset 0 0 0 2px #251A45,inset 0 4px 0 2px #ffffff55}.cd-g .hi i{background:linear-gradient(180deg,#FFE588,#F59A00)}.cd-g .hi small{color:#8A5200;font-size:11.500px}.cd-g .miss i{height:6px;width:14px;box-shadow:none;background:#DAD3EA}.cd-g .now:not(.on) i{height:20px;box-shadow:none;border:2px dashed #F0A000;animation:cdnow 1.4s ease-in-out infinite}@keyframes cdnow{50%{background:#FFE9B0}}
+.cd-g .on i{background:linear-gradient(180deg,#B49BFF,#6A45E0);box-shadow:inset 0 0 0 2px #251A45,inset 0 4px 0 2px #ffffff55}.cd-g .hi i{background:linear-gradient(180deg,#FFE588,#F59A00)}.cd-g .hi small{color:#8A5200;font-size:11.500px}.cd-g .miss i{height:6px;width:14px;box-shadow:none;background:#DAD3EA}.cd-g .now:not(.on):not(.miss) i{height:20px;box-shadow:none;border:2px dashed #F0A000;animation:cdnow 1.4s ease-in-out infinite}@keyframes cdnow{50%{background:#FFE9B0}}
 .cd-g>div>b{display:inline-block;margin-top:5px;padding:3px 6px;border-radius:9px;font:700 11.500px/14px var(--font);color:var(--m-on-sv)}.cd-g .now>b{background:#251A45;color:#fff}
 .ct-pips{display:inline-flex;gap:4px;margin-right:7px;vertical-align:-1px}.ct-pips u{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px #B7AED0}.ct-pips u.on{background:#FFB52E;box-shadow:inset 0 0 0 2px #C97A00}
 .ct-left{margin:8px 0 14px;text-align:center;font:700 12.5px/1.3 var(--font);color:var(--m-on-sv)}#sheet #contest-go{margin:0;width:100%}
@@ -8594,7 +8595,7 @@ function dayKeep(points) { const d = dayScores(), i = weekDay(); if (points <= (
 function contestDays() {
   const d = dayScores(), had = d.filter(x => x > 0), now = weekDay(); if (!had.length) return '';
   const hi = Math.max(...had), lo = Math.min(...had), span = Math.max(hi - lo, hi * .015), name = new Intl.DateTimeFormat(I18N.lang, { weekday: I18N.lang === 'ko' ? 'narrow' : 'short', timeZone: 'UTC' }), up = had.length > 1 ? had[had.length - 1] - had[had.length - 2] : 0, first = d.indexOf(hi);
-  return `<div class="ct-days"><div class="hd"><b>${$t('ct_days')}</b>${up > 0 ? `<em>${svg('M12 19V6M6 12l6-6 6 6')}${$t('ct_days_up', up.toLocaleString())}</em>` : ''}</div><div class="cd-g">${Array.from({ length: 7 }, (_, i) => { const v = d[i] || 0; return `<div class="${v ? 'on' : ''} ${i === first ? 'hi' : ''} ${i === now ? 'now' : ''} ${i < now && !v ? 'miss' : ''}"><span class="cd-c">${v ? `<small>${v.toLocaleString()}</small>${i === first ? '<img src="img/ui/crown.webp" alt="">' : ''}<i style="height:${Math.round(24 + 34 * (v - lo) / span)}px"></i>` : '<i></i>'}</span><b>${name.format(new Date(Date.UTC(2024, 0, 1 + i)))}</b></div>`; }).join('')}</div></div>`;   // 2024-01-01 was a Monday
+  return `<div class="ct-days"><div class="hd"><b>${$t('ct_days')}</b>${up > 0 ? `<em>${svg('M12 19V6M6 12l6-6 6 6')}${$t('ct_days_up', up.toLocaleString())}</em>` : ''}</div><div class="cd-g">${Array.from({ length: 7 }, (_, i) => { const v = d[i] || 0; return `<div class="${v ? 'on' : ''} ${i === first ? 'hi' : ''} ${i === now ? 'now' : ''} ${!v && (i < now || i === now && rankClosed()) ? 'miss' : ''}"><span class="cd-c">${v ? `<small>${v.toLocaleString()}</small>${i === first ? '<img src="img/ui/crown.webp" alt="">' : ''}<i style="height:${Math.round(24 + 34 * (v - lo) / span)}px"></i>` : '<i></i>'}</span><b>${name.format(new Date(Date.UTC(2024, 0, 1 + i)))}</b></div>`; }).join('')}</div></div>`;   // 2024-01-01 was a Monday
 }
 function dayRise() {   // back from a run: today's bar shoots up in front of the player
   const c = document.querySelectorAll('.ct-days .cd-g>div')[dayPop], bar = c && c.querySelector('i'); if (!bar) return; dayPop = -1;
@@ -8610,30 +8611,34 @@ function contestRecord(theme) {
 }
 function renderContest(b) {
   $('sheet-t').textContent = $t('contest'); $('sheet-w').textContent = '';
-  const c = P.meta.contest, left = contestLeft(), last = contestLast();
+  const c = P.meta.contest, shut = rankClosed(), left = shut ? 0 : contestLeft(), last = contestLast();
   b.innerHTML = chalTabs() + `<div class="pst pst-ct ct-${c.theme}"><img class="pst-i ct-miru" src="img/ui/mascot/${CONTEST_MIRU[c.theme]}.webp" alt=""><div class="pst-t"><span>${$t('contest_theme')}</span><b class="fit1">${CONTEST_NAME[c.theme]}</b><div class="ct-rule">${CONTEST_RULE[c.theme]}</div></div></div>
-    <div class="ct-dk"><div class="ct-dkh"><b>${c.kept ? $t('contest_kept') : $t('contest_same')}</b><span id="ct-end" class="${last ? 'last' : ''}">${ic('clock', 'width:14px;height:14px')}<b></b></span></div>${deckRow(c.deck)}${growRow(c)}</div>
+    <div class="ct-dk"><div class="ct-dkh"><b>${c.kept ? $t('contest_kept') : $t('contest_same')}</b><span id="ct-end" class="${shut ? 'shut' : last ? 'last' : ''}">${ic(shut ? 'lock' : 'clock', 'width:14px;height:14px')}<b></b></span></div>${deckRow(c.deck)}${growRow(c)}</div>
     <div id="ct-me"></div>${contestDays()}
     <div class="goo"><button class="mbtn ${left ? 'gold big shine cta' : 'big ct-pr'}" id="contest-go">${!left ? $t('contest_practice') : last ? $t('contest_go_last') : $t('contest_go')}</button></div>
-    <div class="ct-left"><i class="ct-pips" aria-hidden="true">${Array.from({ length: CONTEST_RUNS }, (_, i) => `<u class="${i < left ? 'on' : ''}"></u>`).join('')}</i><span id="ct-lt">${left ? $t('contest_left', left) : ''}</span></div>
+    <div class="ct-left">${shut ? '' : `<i class="ct-pips" aria-hidden="true">${Array.from({ length: CONTEST_RUNS }, (_, i) => `<u class="${i < left ? 'on' : ''}"></u>`).join('')}</i>`}<span id="ct-lt">${left ? $t('contest_left', left) : ''}</span></div>
     <div id="ct-call"></div>
     <div id="ct-rec">${contestRecord(c.theme)}</div>
     <div id="rank-last" class="rank"></div>
     <div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt=""><span id="rank-h">${$t('rank_week')}</span><span class="note">${$t('rank_resets')}</span></div>
     <div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
-  wireChalTabs(b); $('contest-go').onclick = startContest; wireGrow(b); contestCall(); contestClock(); loadContestRank().then(dayRise, dayRise);
+  wireChalTabs(b); $('contest-go').onclick = startContest; wireGrow(b); if (!shut) contestCall(); contestClock(); loadContestRank().then(dayRise, dayRise);
 }
 // the last day of the week runs on a clock that counts seconds; with no runs left the line under the button says when they come back
-const contestLast = () => { const e = (P?.meta?.contest?.endsAt || 0) - Date.now(); return e > 0 && e < 864e5; };
+const contestClosesIn = () => { const c = P?.meta?.contest; return c ? (c.closesAt || c.endsAt) - Date.now() : 0; };
+const rankClosed = () => contestClosesIn() <= 0 && contestLeftMs() > 0;   // the last hour of the week: both ladders are being counted, only practice is open (core Contest.CLOSE_MS, the server refuses too)
+const contestLast = () => { const e = contestClosesIn(); return e > 0 && e < 864e5; };
+const RESULT_AFTER = 6e5;   // the server settles ten minutes into the new week
 const contestLeftMs = () => (P?.meta?.contest?.endsAt || 0) - Date.now();
 let contestTimer = 0;
 function contestClock() {
   clearTimeout(contestTimer); const el = $('ct-end'), c = P?.meta?.contest; if (!el || !c) return;
-  const ms = c.endsAt - Date.now(), two = n => String(n).padStart(2, '0');
-  if (ms <= 0) { el.querySelector('b').textContent = $t('ct_end_in', '00:00:00'); contestTimer = setTimeout(() => loadPanel().catch(() => {}).then(() => { if (!$('ct-end')) return; if (contestLeftMs() > 0) renderSheet(); else contestClock(); }), 3000); return; }   // the new week opens by itself
-  el.querySelector('b').textContent = contestLast() ? $t('ct_end_in', `${two(Math.floor(ms / 36e5))}:${two(Math.floor(ms % 36e5 / 6e4))}:${two(Math.floor(ms % 6e4 / 1000))}`) : evLeft(ms);
-  if (!contestLeft()) $('ct-lt').textContent = contestLast() ? $t('ct_result_in', evLeft(ms)) : $t('ct_refill', CONTEST_RUNS, evLeft((utcDay() + 1) * 864e5 - Date.now()));
-  contestTimer = setTimeout(contestClock, ms % 1000 + 25);   // just past the change: right on it, a tick lands on either side and the clock stalls, then skips
+  const end = contestLeftMs(), ms = contestClosesIn(), two = n => String(n).padStart(2, '0'), closed = rankClosed();
+  if (end <= 0) { contestTimer = setTimeout(() => loadPanel().catch(() => {}).then(() => { if (!$('ct-end')) return; if (contestLeftMs() > 0) renderSheet(); else contestClock(); }), 3000); return; }   // the new week opens by itself
+  if (closed !== el.classList.contains('shut')) return renderSheet();   // the entries just closed in front of the player
+  el.querySelector('b').textContent = closed ? $t('ct_closed') : contestLast() ? $t('ct_end_in', `${two(Math.floor(ms / 36e5))}:${two(Math.floor(ms % 36e5 / 6e4))}:${two(Math.floor(ms % 6e4 / 1000))}`) : evLeft(ms);
+  if (closed || !contestLeft()) $('ct-lt').textContent = closed || contestLast() ? $t('ct_result_in', evLeft(end + RESULT_AFTER)) : $t('ct_refill', CONTEST_RUNS, evLeft((utcDay() + 1) * 864e5 - Date.now()));
+  contestTimer = setTimeout(contestClock, (closed ? end : ms) % 1000 + 25);   // just past the change: right on it, a tick lands on either side and the clock stalls, then skips
 }
 // one call before the week closes, asked where it is wanted; the same switch sits in the settings
 function contestCall(on = miruReminderOptions().contest) {
@@ -8679,7 +8684,7 @@ function contestRivals(r) {
 // my place between visits: what I last saw this week, so being passed while away is said once, where the next run starts
 const contestBoard = () => rankBoard(new Date(), 'C1');
 const contestSaw = () => { try { const o = JSON.parse(localStorage.getItem('ctRank') || '0'); return o && o.w === contestBoard() ? o.r : 0; } catch (_) { return 0; } };
-const contestLost = (r = contestSeen) => { const now = Number(contestMine(r)?.rank) || 0, was = contestSaw(); return now && was && now > was ? now - was : 0; };
+const contestLost = (r = contestSeen) => { if (rankClosed()) return 0; const now = Number(contestMine(r)?.rank) || 0, was = contestSaw(); return now && was && now > was ? now - was : 0; };
 // the players just below me are remembered by name, so the one who went past can be named
 // the best place ever held: a higher league beats any place in a lower one
 const topKept = () => { try { return JSON.parse(localStorage.getItem('ctTop')) || null; } catch (_) { return null; } };
@@ -8691,7 +8696,7 @@ function contestPasser(r = contestSeen) {
   return (r.top || []).slice(0, now - 1).reverse().concat(r.next || []).find(x => !x.me && was.includes(x.name)) || null;
 }
 const contestLostText = (n, by) => !by ? $t('contest_lost', n) : n > 1 ? $t('contest_by_n', rankName(by.name), n - 1) : $t('contest_by', rankName(by.name));
-const contestTileSub = () => { const rank = Number(contestMine(contestSeen)?.rank) || 0, n = contestLost(); return n ? contestLostText(n, contestPasser()) : contestLast() ? rank ? $t('ct_last_rank', rank) : $t('ct_last') : rank ? $t('contest_now', contestSeen.league != null ? leagueName(Number(contestSeen.league)) : '', rank) : CONTEST_NAME[P.meta.contest.theme]; };
+const contestTileSub = () => { const rank = Number(contestMine(contestSeen)?.rank) || 0, n = contestLost(); return n ? contestLostText(n, contestPasser()) : rankClosed() ? $t('ct_closed') : contestLast() ? rank ? $t('ct_last_rank', rank) : $t('ct_last') : rank ? $t('contest_now', contestSeen.league != null ? leagueName(Number(contestSeen.league)) : '', rank) : CONTEST_NAME[P.meta.contest.theme]; };
 const contestHot = () => contestLost() > 0 || contestLast() && contestLeft() > 0;
 // passed while away: Miru tells it once, with the way back one tap away; said again only when the place drops further
 function rivalNews(r) {
@@ -8704,6 +8709,7 @@ function rivalNews(r) {
 let inviteAt = 20, lastAskAt = 0;
 const contestPlayed = () => window.Game ? !!contestMine(contestSeen) : contestDemoBest > 0;   // the browser preview always shows a pretend place of mine
 function contestInvite() {
+  if (rankClosed()) return;
   if (contestLast()) return contestLastCall();
   if (swipes < inviteAt || !P?.meta?.contest || !S || S.level < 13 || BOOTQ.has('noftue') || chal || ev || onbActive() || growOn || laneFold || miruQ.length || contestPlayed() || contestLeft() < 1) return;
   if (localStorage.getItem('ctInvite') === contestBoard()) { inviteAt = Infinity; return; }
@@ -8777,7 +8783,7 @@ function ladder(r, now, extra = () => '') {
   // last week's first place wears the crown all week: on the strip here, on their row, and in the run when they are passed
   const kg = r.champ; if (kg) localStorage.setItem('ctKing', JSON.stringify({ w: contestBoard().slice(0, 8), l: kg.me ? n : -1 })); const kgAt = kg ? top.findIndex(x => x.champ) + 1 : 0;
   const crown = kg ? `<div class="lg-kg${kg.me ? ' me' : ''}"${kgAt ? ` role="button" tabindex="0" data-rv="${kgAt}"` : ''}>${rkFace({ ...kg, champ: true }, 34)}<div><small>${kg.me ? $t('ch_mine') : $t('champ_title', leagueName(n))}</small><b>${kg.me ? $t('champ_title', leagueName(n)) : rankName(kg.name || '')}</b></div><u>${ptsNum(kg).toLocaleString()}</u></div>` : '';
-  return `<div class="lg-ladder" style="--la:${LEAGUE_COL[k][0]};--lc:${LEAGUE_COL[k][1]}"><div class="lg-st s${k}"><div class="lg-sh">${leagueBadge(n, 54)}<div><b class="fit1" id="rank-h">${$t('lg_name', leagueName(n))}</b><span>${$t('rank_resets')}</span></div><img src="img/ui/mascot/j04.webp" alt=""></div>${crown}<div class="ct-pod">${[1, 0, 2].map(step).join('')}</div></div>
+  return `<div class="lg-ladder" style="--la:${LEAGUE_COL[k][0]};--lc:${LEAGUE_COL[k][1]}"><div class="lg-st s${k}"><div class="lg-sh">${leagueBadge(n, 54)}<div><b class="fit1" id="rank-h">${$t('lg_name', leagueName(n))}</b><span${rankClosed() ? ' class="shut"' : ''}>${rankClosed() ? ic('lock') + $t('ct_closed') : $t('rank_resets')}</span></div><img src="img/ui/mascot/j04.webp" alt=""></div>${crown}<div class="ct-pod">${[1, 0, 2].map(step).join('')}</div></div>
     ${now > n ? `<div class="lg-up">${leagueBadge(now, 26)}<span>${$t('lg_monday', leagueName(now))}</span></div>` : ''}${list}</div>`;
 }
 // no answer: say so where the ladder would stand, with the one thing that helps
@@ -8814,7 +8820,8 @@ async function startContest() {
   planPopQ = null; if (chal || contestOpen) return;
   const go = $('contest-go'); if (go) go.disabled = true;
   let ranked = false;
-  if (window.Game?.rankBegin && acctInfo().signedIn) {   // no server answer: the run still plays, only unranked
+  if (rankClosed());   // practice only
+  else if (window.Game?.rankBegin && acctInfo().signedIn) {   // no server answer: the run still plays, only unranked
     const r = await Promise.race([rankAsk('rankBegin', 'contest'), new Promise(f => setTimeout(() => f({ ok: false, reason: 'slow' }), 6000))]);
     ranked = !!r.ok; if (ranked) contestLeftSet(r.info?.left ?? 0); else if (r.reason === 'attempt_limit') contestLeftSet(0);
   } else if (!window.Game) { ranked = contestLeft() > 0; contestLeftSet(contestLeft() - 1); }
@@ -9070,7 +9077,7 @@ async function startChallenge() {
   if (chal) return;
   const go = $('chal-go'); if (go) go.disabled = true;
   const ranked = rankedMode(P.meta);
-  if (ranked && window.Game?.rankBegin && acctInfo().signedIn) await Promise.race([rankAsk('rankBegin', 'daily'), new Promise(f => setTimeout(f, 6000))]);   // the server counts only runs it opened
+  const shut = rankClosed(); if (ranked && !shut && window.Game?.rankBegin && acctInfo().signedIn) await Promise.race([rankAsk('rankBegin', 'daily'), new Promise(f => setTimeout(f, 6000))]);   // the server counts only runs it opened
   const o = await api(ranked ? 'challengeStartV2' : 'challengeStart');
   if (!o.ok) {
     if (go) go.disabled = false;
@@ -9080,7 +9087,7 @@ async function startChallenge() {
   closeAll(); chal = { ends: Date.now() + Math.max(0, o.state.challenge.remainingMs), auto: autoOn, ranked, inP: ranked && o.state.challengeV2.rule.rawUnit === 'P', points: ranked ? o.state.challengeV2.power : 0, streak: burstStreak }; burstStreak = 0; streakBadge(0, 0); autoOn = false;
   if (miruState !== 'off') miruRest();
   const cd = o.state.challenge;   // a board of its own: unlimited battery, main game untouched
-  chal.free = !!cd?.batteryUnlimited; document.body.classList.toggle('chal-free', chal.free); document.body.classList.add('chal-on'); document.body.classList.toggle('contest-on', ranked); document.body.classList.toggle('ct-nofv', ranked);
+  chal.free = !!cd?.batteryUnlimited; document.body.classList.toggle('chal-free', chal.free); document.body.classList.add('chal-on'); document.body.classList.toggle('contest-on', ranked); document.body.classList.toggle('ct-nofv', ranked); if (ranked && shut) { chal.shut = true; toast($t('contest_unranked'), 'info'); }
   if (!ranked && cd?.deck?.length) { const strip = document.createElement('div'); strip.id = 'chal-deck';
     strip.innerHTML = `<span>${$t('chal_today_deck')}</span>${cd.deck.map(a => `<i title="${a.name}">${ico(a.id, 0)}</i>`).join('')}${chal.free ? `<em>${$t('chal_free_swipes')}</em>` : ''}`;
     document.body.appendChild(strip); }
@@ -9147,7 +9154,7 @@ async function endChallenge() {
     <div class="cr-go">${mode.ranked ? `<button class="mbtn green big" id="chres-up">${$t('rank_grow')}</button>` : ''}<button class="mbtn gold big" id="chres-ok">${$t('ok')}</button></div></div>`;
   el.classList.add('on'); fitLines(el); sfx.badge(); phone('ui.bonus', .5);
   chalResultShow(el, mode.ranked ? null : o, !!o.newBest, mode.ranked ? o.weeklyPoints : 0); setTimeout(() => resultSay(o.newBest ? 'best' : 'again', el.dataset.miruLine && miruHint ? el.dataset.miruLine : ''), 900);
-  updateNoticeCover(); if (mode.ranked) { if (!window.Game) dayDemoBest = Math.max(dayDemoBest, o.weeklyPoints); sent.then(() => setTimeout(() => dayRankShow(rankWas), 900)); }
+  updateNoticeCover(); if (mode.ranked && !mode.shut) { if (!window.Game) dayDemoBest = Math.max(dayDemoBest, o.weeklyPoints); sent.then(() => setTimeout(() => dayRankShow(rankWas), 900)); }
   // back to the challenge sheet: today's best, the ranking and the keys left are where the result belongs
   $('chres-ok').onclick = async () => { el.classList.remove('on'); armScrim(); await loadPanel().catch(() => {}); openSheet('chal'); }; wireResultUp();
 }

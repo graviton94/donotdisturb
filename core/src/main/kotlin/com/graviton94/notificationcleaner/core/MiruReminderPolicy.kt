@@ -15,8 +15,8 @@ object MiruReminderPolicy {
     )
 
     /**
-     * The one call before the weekly contest closes (Monday 00:00 UTC): the latest moment that leaves four hours to play
-     * and falls between 10:00 and 21:00 on the player's own clock. Null when that moment has passed.
+     * The one call before the weekly contest closes (Monday 00:00 UTC): four hours before the end, three before entries close,
+     * moved back to fall between 10:00 and 21:00 on the player's own clock. Null when that moment has passed.
      */
     fun contestCallAt(now: Long, zoneOffsetMs: Long): Long? {
         var local = contestEnd(now) - 4 * HOUR_MS + zoneOffsetMs

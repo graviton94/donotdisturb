@@ -104,6 +104,8 @@ def season_score(daily, day: date, pseudonym: str):
 
 CHALLENGE_MS = 60_000
 SUBMISSION_GRACE_MS = 30_000
+DAY_MS = 86_400_000
+RANK_CLOSE_MS = 3_600_000  # mirrors core Contest.CLOSE_MS
 MAX_ATTEMPTS = 2
 SWIPE_LIMITS = (40, 40, 40, 40, 12, 40, 40)
 
@@ -191,6 +193,11 @@ def contest_board(day: date) -> str:
 
 def contest_week(day_epoch: int) -> int:
     return (day_epoch + 3) // 7
+
+
+def rank_closed(now_ms: int) -> bool:
+    """Both weekly ladders take no new ranked run in the last hour of the ISO week, whatever the app's clock says."""
+    return contest_week((now_ms + RANK_CLOSE_MS) // DAY_MS) != contest_week(now_ms // DAY_MS)
 
 
 def contest_shape(payload):

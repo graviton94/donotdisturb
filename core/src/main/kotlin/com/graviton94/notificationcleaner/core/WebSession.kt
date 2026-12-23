@@ -1877,7 +1877,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
     private fun contestInfo(s: GameState, now: Long) = buildJsonObject {
         val week = Contest.week(now)
         put("week", week); put("theme", ContestTheme.of(week).id); put("nextTheme", ContestTheme.of(week + 1).id)
-        put("swipes", Contest.SWIPES); put("endsAt", Contest.start(week + 1)); put("runMs", Contest.RUN_MS)
+        put("swipes", Contest.SWIPES); put("endsAt", Contest.start(week + 1)); put("closesAt", Contest.start(week + 1) - Contest.CLOSE_MS); put("runMs", Contest.RUN_MS)
         putRankBuild(s)
     }
 

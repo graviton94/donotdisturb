@@ -25,7 +25,7 @@ from rank_replay import check_save, replay, replay_contest
 from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
                          attempt_shape, checking, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score,
                          CONTEST_ATTEMPTS, CONTEST_MS, contest_board, contest_key, contest_reason, contest_shape,
-                         contest_week, reject_contest, by_league, face, league_key, tier, week_league, next_board, crowns, champion)
+                         contest_week, rank_closed, reject_contest, by_league, face, league_key, tier, week_league, next_board, crowns, champion)
 
 initialize_app()
 
@@ -277,6 +277,8 @@ def beginWeeklyL1(req: https_fn.CallableRequest) -> dict:
     now, day, _, board, db, uid, public_id = _rank_context(req)
     if not board.endswith("-L1"):
         return {"ok": False, "reason": "league_inactive"}
+    if rank_closed(now):
+        return {"ok": False, "reason": "week_closed"}
     if (now + CHALLENGE_MS) // DAY_MS != day:
         return {"ok": False, "reason": "day_ending"}
     ref = db.collection("weekly").document(board)
@@ -367,8 +369,8 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
 def beginContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
     """Weekly contest: hand out one of today's runs. Everyone plays their own deck."""
     now, day, date, _, db, uid, _ = _rank_context(req)
-    if contest_week((now + CONTEST_MS) // DAY_MS) != contest_week(day):
-        return {"ok": False, "reason": "week_ending"}
+    if rank_closed(now):
+        return {"ok": False, "reason": "week_closed"}
     board = contest_board(date)
     public_id = rank_id(board, uid)
     ref = db.collection("weekly").document(board)

@@ -1977,3 +1977,9 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 - `MiruReminderKind.Contest("contest")` 추가. `MiruReminderPolicy.contestCallAt(now, zoneOffsetMs)`가 부를 시각을, `contestEnd(at)`가 주간전 마감(월요일 0시 UTC)을 준다. 호스트는 `Departure.contestAt`에 넣는다.
 - 다른 알림은 그대로 하루 한 번. 마감 알림만 앞 알림과 3시간 띄우면 보낸다(주 1회).
 - 호스트: 서버가 주간전 기록을 받으면 `contestPlayed(now)`로 그 주를 표시한다.
+
+## 12-23 순위전 참가 마감 (화면 세션, 사용자 지시)
+- 주간전과 일일 도전 리그 모두 **한 주가 끝나기 1시간 전**(한국 시간 월요일 오전 8시)부터 새 순위 도전을 받지 않는다. 결과는 그대로 월요일 0시 10분 UTC(오전 9시 10분).
+- core `Contest.CLOSE_MS` = 1시간, `meta.contest.closesAt` 추가(`endsAt`은 그대로). 서버 `RANK_CLOSE_MS`와 같은 값인지 `CloseTest`가 확인한다.
+- `beginContest`·`beginWeeklyL1`은 이때 `week_closed`로 거절한다. 휴대폰 시계를 돌려도 서버 시각으로 막는다. 마감 전에 시작한 도전은 끝까지 하고 제출할 수 있다.
+- 연습과 일일 도전 보상(조각)은 마감 뒤에도 그대로.
