@@ -5242,6 +5242,7 @@ const sheetAxis = (swap, kind) => { const a = DOCK_AXIS.indexOf(sheetPrevKind), 
 const panelOld = () => !!P?.state && !!S && !chal && P.state !== S && (P.state.wallet !== S.wallet || P.state.level !== S.level || P.state.energy !== S.energy);
 async function openSheet(kind) {
   if (onbLocked()) return;
+  attendAuto = false;
   if (kind === 'contest') { chalTab = 'week'; kind = 'chal'; }   // the contest is a tab of the challenge sheet, not a sheet of its own
   if (!sheetEl.classList.contains('open')) sheetFromShade = shadeEl.classList.contains('open');
   // switching an open sheet to another kind replaces its contents where the finger is: hold taps until the new one is drawn
@@ -7125,6 +7126,7 @@ function renderAttend(b) {
     </div><div class="at-miss">${svg('M8 3v4M16 3v4M4 9h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10 12l4 4M14 12l-4 4')}${$t('at_missed')}</div>
     <div class="board">${m.board.map(cell).join('')}</div><p class="first-sheet-help">${$t('battery_attendance_help')}</p>
     ${growthMissions(P.growth)}`;
+  const bank = b.querySelector(':scope>.g19-card'); if (bank) b.querySelector('.att-actions').after(bank);   // the check-in comes first
 }
 function payArt(x) {   // what is being bought, big on the stage of the confirm popup
   const d = x.dataset, img = f => `<img src="${f}.webp" alt="">`;
@@ -8269,7 +8271,7 @@ function bootAcct(account) {
   __boot.stage = 'title';
   await bootTitle();
   ac(); sfx.snap();
-  started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch'); setTimeout(contestPeek, 8000); setTimeout(weekShow, 3000);
+  started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch'); setTimeout(contestPeek, 8000); weekUntil = performance.now() + 9000; setTimeout(weekShow, 1200);
   vnHoldUntil = Math.max(vnHoldUntil, performance.now() + 2500);   // what arrived while away (reward cards) shows before any story notice
   setTimeout(bondHello, 2500);
   const guiding = onbBoot(st);
@@ -8287,14 +8289,24 @@ function bootAcct(account) {
 function afterGuide() {
   if (heldOffline) { const o = heldOffline; heldOffline = null; window.onOffline(o); }
   if (BOOTQ.has('noattend')) return;
-  setTimeout(async () => {
-    try {
-      const before = await api('bm');
-      if (before.claimedToday) return;
-      // the player checks in by hand: open the check-in sheet on its button, never claim behind their back
-      if (!uiModalOpen() && !sheetKind && !shadeEl.classList.contains('open')) await openSheet('attend');
-    } catch (error) { /* the dock badge still points at the check-in */ }
-  }, 700);
+  setTimeout(attendSoon, 700);
+}
+// Coming in, the news stands in one line: what was earned while away, last week's place, a promotion, then the check-in.
+// The check-in waits for the others, and stays behind its badge once the player has begun to swipe.
+let arrivals = 0, attendAuto = false;
+async function attendSoon() {
+  try {
+    if ((await api('bm')).claimedToday) return;
+    const from = S?.swipes, t0 = performance.now();
+    for (;;) {
+      if (S?.swipes !== from || chal || performance.now() - t0 > 9e4) return;
+      if (!uiModalOpen() && !CE.root && !weekLook() && !weekWait && !leagueUp && !boardBusy && !busy) break;
+      await new Promise(f => setTimeout(f, 300));
+    }
+    if (sheetKind || shadeEl.classList.contains('open')) return;
+    // the player checks in by hand: open the check-in sheet on its button, never claim behind their back
+    await openSheet('attend'); attendAuto = sheetKind === 'attend';
+  } catch (error) { /* the dock badge still points at the check-in */ }
 }
 
 // ---------- return-from-away card (bible 16 #13, B6) ----------
@@ -8336,6 +8348,7 @@ async function retCeremony(o, away) {
   await ceWait(150);
 }
 function showReturnCard(o, awayMs, counted) {
+  arrivals++;
   const receivedP = L(o.paid) > -Infinity;
   const retN = +(localStorage.getItem('retN') || 0) + (receivedP ? 1 : 0);
   if (receivedP) localStorage.setItem('retN', retN);
@@ -8538,7 +8551,7 @@ function leagueSoon() {
     if (leagueUp) leagueSoon();
   }, 900);
 }
-const leagueHeld = () => !leagueUp || !!chal || contestOpen || onbLocked() || sheetEl.classList.contains('open') || shadeEl.classList.contains('open') || uiModalOpen();
+const leagueHeld = () => !leagueUp || weekLook() || !!weekWait || !!CE.root || !!chal || contestOpen || onbLocked() || sheetEl.classList.contains('open') || shadeEl.classList.contains('open') || uiModalOpen();
 function leaguePop() {
   if (leagueHeld()) return;
   const n = leagueUp; leagueUp = 0; localStorage.setItem('lgSeen', n); track('league_up', { league: n });
@@ -8546,7 +8559,7 @@ function leaguePop() {
 }
 // a promotion is a change of stage: the old badge trembles, the new league's backdrop opens from the middle and the new badge slams down on the ledge
 function leagueCard(n) {
-  closeAcquisition();
+  closeAcquisition(); arrivals++;
   const o = $('acquisition'), was = Math.max(0, n - 1), top = LEAGUE_COL.length - 1, k = Math.min(n, top), wk = Math.min(was, top), col = v => `--la:${LEAGUE_COL[v][0]};--lc:${LEAGUE_COL[v][1]}`;
   const from = clamp(n - 2, 0, Math.max(0, n > top ? n - 2 : top - 4)), rail = [0, 1, 2, 3, 4].map(i => { const v = from + i; return `<i class="${v === n ? 'on' : v < n ? 'was' : ''}">${leagueBadge(v, 30)}</i>`; }).join('');
   o.innerHTML = `<div class="aq-anc"><img class="aq-miru lu-m" src="img/ui/mascot/k03.webp" alt=""><div class="aq-card lu" role="dialog"><div class="lu-s"><div class="lg-st s${wk}" style="${col(wk)}"></div><div class="lg-st s${k} lu-n" style="${col(k)}"></div><span class="lu-b lu-o">${leagueBadge(was, 118)}</span><i class="lu-r" style="${col(k)}"></i><span class="lu-b lu-w">${leagueBadge(n, 118)}</span><b class="lu-l" style="${col(k)}"></b></div>
@@ -9065,8 +9078,10 @@ async function loadLastWeek(kind) {
   const btn = $('rank-claim'); if (btn) btn.onclick = async () => { if (await claimWeek(o, btn)) btn.remove(); };
 }
 // the first visit of a new week opens with last week's result: the place rolls up from the last seat, the gems drop in, one tap takes them
-let weekWait = 0;
-async function weekShow() {
+let weekWait = 0, weekUntil = 0;   // weekUntil: while last week's place is being asked for, a promotion and the check-in hold back
+const weekLook = () => performance.now() < weekUntil;
+async function weekShow() { try { await weekAsk(); } finally { weekUntil = 0; } }
+async function weekAsk() {
   if (weekWait || !window.Game && !/[?&]week\b/.test(location.search)) return;
   const seen = rankBoard(new Date(Date.now() - 7 * 864e5), 'C1'); if (localStorage.getItem('wkSeen') === seen) return;
   const o = await lastWeek('C1').catch(() => null); if (!o && weekAge() < 3 * RESULT_AFTER) setTimeout(weekShow, Math.max(6e4, RESULT_AFTER - weekAge() + 5e3)); if (!o || !o.can) return;
@@ -9076,11 +9091,12 @@ async function weekShow() {
   }, 500);
 }
 function weekCard(o) {
+  arrivals++;
   const el = $('chres'), rank = Number(o.rank), of = Math.max(rank, Number(o.of) || rank), lg = o.league != null ? Number(o.league) : -1, now = P?.meta?.contest?.league ?? lg, top = o.tier === 'first' || o.tier === 'top10', pct = Math.max(1, Math.ceil(rank / of * 100)), king = rank === 1 && of >= 3 && o.kind !== 'L0';   // the same rule as the server's crowns(): a first place among three or more
   if (king) localStorage.setItem('ctKing', JSON.stringify({ w: contestBoard().slice(0, 8), l: Math.max(0, lg) }));
   el.innerHTML = `<div class="card cr-fancy wk"><div class="cr-mi"><img class="pt-m" src="img/ui/mascot/j04.webp" alt=""></div><div class="pt pt-ch"><div class="pt-r"></div><span class="pt-l">${$t('lg_last', weekBoard(o))}</span>
     <div class="wk-rk">${lg >= 0 ? `<span class="wk-bd">${leagueBadge(lg, 62)}${king ? '<img class="wk-kg" src="img/ui/crown.webp" alt="">' : ''}</span>` : ''}<b id="wk-n" class="v">${$t('rank_n', rank)}</b></div><p class="wk-p">${lg >= 0 ? $t('lg_name', leagueName(lg)) + ' · ' : ''}${of >= 10 && pct <= 50 ? $t('wk_top', of.toLocaleString(), pct) : $t('lg_of', of.toLocaleString())}</p></div>
-    ${king ? `<div class="wk-up kg"><img src="img/ui/crown.webp" alt=""><span><small>${$t('wk_crown')}</small><b>${$t('champ_title', leagueName(Math.max(0, lg)))}</b></span></div>` : ''}${lg >= 0 && now > lg ? `<div class="wk-up">${leagueBadge(lg, 30)}<i>${svg('M9 5l7 7-7 7')}</i>${leagueBadge(now, 40)}<b>${$t('wk_up', leagueName(now))}</b></div>` : ''}
+    ${king ? `<div class="wk-up kg"><img src="img/ui/crown.webp" alt=""><span><small>${$t('wk_crown')}</small><b>${$t('champ_title', leagueName(Math.max(0, lg)))}</b></span></div>` : ''}${lg >= 0 && now > lg && !leagueUp ? `<div class="wk-up">${leagueBadge(lg, 30)}<i>${svg('M9 5l7 7-7 7')}</i>${leagueBadge(now, 40)}<b>${$t('wk_up', leagueName(now))}</b></div>` : ''}
     <div class="wk-gem">${Array.from({ length: o.n }, () => PIECE).join('')}</div>
     <button class="mbtn gold big" id="wk-take">${$t('wk_take', o.n)}</button><button class="aq-no" id="chres-ok">${$t('wk_later')}</button></div>`;
   const close = () => { el.classList.remove('on'); armScrim(); updateNoticeCover(); };
@@ -9096,7 +9112,7 @@ function weekCard(o) {
       cup.querySelectorAll('b,small').forEach(t => t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 640, fill: 'backwards' }));
       setTimeout(() => { if (!art.isConnected) return; sfx.stamp(); buzz([40, 30, 60]); fanfare(1); }, 540);
     }, reduce ? 0 : 420 + o.n * 45);
-    take.disabled = false; take.textContent = $t('wk_next'); take.className = 'mbtn green big'; $('chres-ok').textContent = $t('close'); take.onclick = () => { close(); chalTab = 'week'; openSheet('chal'); };
+    take.disabled = false; take.textContent = leagueUp ? $t('ok') : $t('wk_next'); take.className = 'mbtn green big'; $('chres-ok').textContent = $t('close'); $('chres-ok').hidden = !!leagueUp; take.onclick = () => { close(); if (leagueUp) return; chalTab = 'week'; openSheet('chal'); };
   };
   const say = () => { if (el.contains(take)) resultSay(o.tier === 'first' ? 'first' : top ? 'weekTop' : 'week'); }, gems = [...el.querySelectorAll('.wk-gem img')];
   if (reduce) return say();
@@ -11634,6 +11650,8 @@ function showDailyData(m) {
   localStorage.setItem('daily-data-shown', String(utcDay));
   const tryShow = () => {
     if (!started || !$('boot').hidden || uiModalOpen() || onbLocked() || sheetKind || vnCur) return setTimeout(tryShow, 700);
+    // something bigger was already shown on the way in: this small one takes no window of its own
+    if (arrivals) { toast($t('pass_daily_head') + ' +' + paid.toLocaleString(), 'ok'); return miruLater('i07', $t('miru_say_pass_data')); }
     // the header shows the balance before the grant until the data token lands in it
     if (walletData != null) { walletHoldOn(); walletPaint(walletData - paid); }
     showReward($t('pass_daily_head'), [{ img: 'img/bm/currency-data.webp', amt: '+' + paid.toLocaleString(), label: $t('data') }], null, $t('miru_say_pass_data'));
@@ -11783,7 +11801,8 @@ function closeAcquisition() {
   miruPurchaseProduct = null;
   if (bpWait) { const r = bpWait; bpWait = null; r(false); }
   clearTimeout(acquisitionTimer);
-  $('acquisition').classList.remove('on');
+  const was = $('acquisition').classList.contains('on'); $('acquisition').classList.remove('on');
+  if (was && attendAuto) { attendAuto = false; if (sheetKind === 'attend' && P?.bm?.claimedToday) closeAll(); }   // checked in on the way in: straight back to the board
 }
 // the new-tier light show lives in the acquisition overlay itself (the board canvas sits under the sheet and the scrim): pillar, wings, rank burst, gem
 function acqLight(overlay, col) {

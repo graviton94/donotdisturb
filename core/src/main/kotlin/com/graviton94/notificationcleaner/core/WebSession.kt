@@ -360,7 +360,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         val settlement = engine.settleOfflineWithBonus(state, settlingAway, now)
         if (home == null) offlineAdOffer = null
         if (settlingAway > 0L) {
-            state = shop.claimAttendance(settlement.state, now)
+            state = settlement.state   // the check-in is never taken here: the player presses it (screen.md)
             if (!deferPassDaily) state = shop.claimPassDaily(state, now)
             offlineAdOffer = settlement.paid.takeIf { it.signum() > 0 }?.let { OfflineAdOffer(dayOf(now), it) }
         } else if (home == null) state = settlement.state

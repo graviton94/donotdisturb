@@ -14,5 +14,19 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   r = await see(await at(MON - 40 * 6e4), 'shut'); ok(/결과 발표까지/.test(r.me) && !/점 더/.test(r.me) && !r.far, 'closing hour: ' + JSON.stringify(r));
   r = await see(await at(MON + 4 * 6e4, '&rank=fresh'), 'count'); ok(/결과 발표까지/.test(r.last), 'Monday before the count: ' + r.last); ok(/지금 시작하면/.test(r.me), 'fresh week: ' + r.me);
   r = await see(await at(MON + 90 * 6e4), 'mon'); ok(/위/.test(r.last) && !/발표/.test(r.last), 'Monday after the count: ' + r.last);
+  // Monday, back after a night away: the news in one line - earned, last week's place, the promotion, the check-in - and then the board
+  { const p = await ctx.newPage(), off = MON + 120 * 6e4 - Date.now(), seen = []; p.on('pageerror', e => errors.push(e.message)); await p.route('**/api/**', r => { const u = new URL(r.request().url()); u.searchParams.set('now', String(Date.now() + off)); r.continue({ url: u.href }); });
+    const lg = (await (await fetch(URL0 + '/api/meta')).json()).contest.league;
+    await p.addInitScript(([o, l]) => { const D = Date, n = D.now; class X extends D { constructor(...a) { a.length ? super(...a) : super(n() + o); } static now() { return n() + o; } } window.Date = X; localStorage.lgSeen = l - 1; localStorage.removeItem('wkSeen'); }, [off, lg]);
+    await p.goto(URL0 + '/index.html?notitle&noftue&auto=0&novn&week&lang=ko'); await p.evaluate(async () => window.onOffline(await (await fetch('/api/offline?ms=46800000')).json()));
+    for (const t0 = Date.now(); Date.now() - t0 < 40000 && !seen.includes('done');) {
+      const k = await p.evaluate(() => { const q = s => document.querySelector(s), tap = e => setTimeout(() => e?.click(), 250);
+        if (q('#ret.on')) { tap(q('#ret-ok')); return 'away'; }
+        if (q('#chres.on .wk')) { const t = q('#wk-take'); if (!t.disabled) tap(t); return 'week'; }
+        if (q('#acquisition.on .lu')) { tap(q('#acquisition [data-aq-ok]')); return 'league'; }
+        if (q('#acquisition.on')) { tap(q('#acquisition [data-aq-ok]')); return q('#sheet.open') ? 'gift' : 'other window'; }
+        if (q('#sheet.open')) { tap(q('#sheet-b [data-act="attend"]')); return 'visit'; } return ''; });
+      if (k && seen[seen.length - 1] !== k) seen.push(k); if (!k && seen.includes('gift')) seen.push('done'); await p.waitForTimeout(500); }
+    ok(seen.filter((k, i) => seen.indexOf(k) === i).join() === 'away,week,league,visit,gift,done', 'coming in on Monday: ' + seen.join()); await p.close(); }
   await b.close(); console.log(errors.length ? errors.join('\n') : 'no errors'); if (errors.length) process.exitCode = 1;
 })();
