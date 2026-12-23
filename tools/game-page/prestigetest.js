@@ -20,6 +20,9 @@ const API = 'http://127.0.0.1:8765/api/';
   await p.waitForTimeout(600); await p.screenshot({ path: `${out}/2-result.png` });
   const card = await p.evaluate(() => { const c = document.querySelector('#cer .ce-card'); return c ? { title: c.querySelector('strong')?.textContent, rows: [...c.querySelectorAll('.ce-r')].map(r => r.textContent) } : null; });
   if (!card || !card.rows.length) errors.push('result card has no rows');
+  // the card pictures what this very reset opened, and Miru waits: no speech bubble over its button
+  const opened = await p.evaluate(async () => { const q = await (await fetch('/api/panel')).json(); return [document.querySelectorAll('#cer .rs-og>div').length, Math.min(4, q.backupShop.filter(x => x.open && x.minResets === q.resets).length), window.__miru?.()?.state === 'on']; });
+  if (opened[0] !== opened[1] || opened[2]) errors.push('opened strip or a bubble over the card: ' + opened);
   if (btn) { await btn.click(); await p.waitForTimeout(900); }
   const after = await p.evaluate(() => ({ cer: !!document.getElementById('cer'), sheet: !!document.querySelector('#sheet.open,#sheet-b .bk-hero,#sheet-b [data-act="buyBackup"]') }));
   await p.screenshot({ path: `${out}/3-after.png` });
