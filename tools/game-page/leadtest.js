@@ -64,6 +64,9 @@ async function confirmReward(page) {
     await page.screenshot({ path: path('up') });
     await open('reset');
     await page.screenshot({ path: path('reset') });
+    // what this reset opens is pictured, and the button is there without scrolling
+    const rs = await page.evaluate(async () => { const q = await (await fetch('/api/panel')).json(), b = document.querySelector('#sheet-b [data-act=reset]').getBoundingClientRect(), s = document.getElementById('sheet-b').getBoundingClientRect(); return { want: Math.min(4, q.backupShop.filter(x => !x.open && x.minResets === (q.resets || 0) + 1).length), got: document.querySelectorAll('.rs-og>div').length, seen: b.bottom <= s.bottom }; });
+    assert.deepEqual([rs.got, rs.seen], [rs.want, true]);
 
     await open('chal');
     assert.match(await page.locator('#sheet-b').innerText(), /[0-9]+번 밀기/);

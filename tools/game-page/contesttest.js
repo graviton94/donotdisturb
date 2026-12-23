@@ -82,7 +82,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
     await q.evaluate(() => { document.querySelector('#acquisition.on [data-aq-ok]')?.click(); window.__sheet('contest'); }); await q.waitForTimeout(1500); await q.evaluate(() => window.__sheet('rec')); await q.waitForTimeout(600);
     ok(await q.evaluate(() => JSON.parse(localStorage.ctCups || '[]').length === 1 && document.querySelectorAll('.cup:not(.no)').length === 1 && !!document.querySelector('.cup.top') && !document.querySelector('[data-cup-go]')), 'last week is not on the trophy shelf'); await k.close(); }
   // mastery: medals show in the achievements sheet
-  await p.evaluate(() => window.__sheet('ach')); await p.waitForTimeout(700); ok(await p.evaluate(() => document.querySelectorAll('.ms-g .ms').length) === 6, 'mastery cards missing');
+  await p.evaluate(() => window.__sheet('ach')); await p.waitForTimeout(700); ok(await p.evaluate(() => document.querySelectorAll('.ms-g .ms').length) === 6, 'mastery cards missing'); ok(await p.evaluate(() => document.querySelectorAll('.ms-g .ms.nx').length) === 1, 'the closest medal is not marked once');
   await p.evaluate(() => { window.__medal({ id: 'combo', tier: 3 }); }); await p.waitForTimeout(700); ok(!(await p.$('.toast.medal')), 'a medal shows over a sheet'); await p.evaluate(() => document.getElementById('sheet-x').click()); await p.waitForSelector('.toast.medal', { timeout: 26000 }).catch(() => 0); ok(await p.evaluate(() => /콤보 장인/.test(document.querySelector('.toast.medal')?.textContent || '')), 'no medal toast'); await p.screenshot({ path: out + '/3-medal.png' });
   console.log(JSON.stringify({ score: shown, errors })); await b.close(); process.exitCode = errors.length ? 1 : 0;
 })();
