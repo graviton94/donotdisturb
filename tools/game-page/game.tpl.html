@@ -283,7 +283,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 .pv-x{position:absolute;right:12px;top:12px;font:800 11.5px/1 "Pretendard";padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.14);color:#FFE9A8}
 .pv{margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);font-size:12.5px}
 .pv-h{font:800 11px/1 "Pretendard";letter-spacing:.06em;color:#FFD66B;margin-bottom:6px;text-transform:uppercase}
-.pv-r{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:#E9E3DC}.pv-r b{color:#fff;white-space:nowrap}.pv-r b img{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
+.pz .pv .pv-n{margin:8px 0 0;padding:0 12px 12px;font:500 11.5px/1.4 "Pretendard";color:#A79FB3}.pv-r{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:#E9E3DC}.pv-r b{color:#fff;white-space:nowrap}.pv-r b img{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
 .pv-t{display:flex;justify-content:space-between;gap:10px;margin-top:6px;padding-top:7px;border-top:1px dashed rgba(255,255,255,.22);font-weight:800;color:#fff}.pv-t b{color:#FFD23F}
 .passc ul{margin:6px 0 8px;padding-left:16px;font-size:12px;color:#E9E3DC}.passc h3{margin:0;font:800 18px/1.15 "Pretendard",sans-serif;letter-spacing:-.02em}
 .on-tag{background:#5BD68A;color:#0E3B1F;border-radius:999px;font-size:11px;font-weight:900;padding:2px 8px;margin-left:6px}
@@ -295,6 +295,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 .day.got{opacity:.55}
 .day.now{border:2px solid var(--gold);box-shadow:0 0 14px #FFC23D66;opacity:1}
 .day.big{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:left;background:var(--bigday);border-color:#FFC23D66;min-height:54px}
+#sheet .board .day.d10{background:linear-gradient(100deg,#BFE0FF,#EAF5FF)!important;border:2px solid #5AA9F5!important}#sheet .board .day.d20{background:linear-gradient(100deg,#D6C2FF,#F3ECFF)!important;border:2px solid #9A6BFF!important}#sheet .board .day.d30{background:linear-gradient(100deg,#FFC93D,#FFE9A8)!important;border:2px solid #F09A00!important}#sheet .board .day.big .cap{background:#ffffffb8;color:#2A2140}
+#sheet .day.d10 b{color:#1565C0}#sheet .day.d20 b{color:#6A35D9}#sheet .day.d30 b{color:#8A4B00}#sheet .day.big>i{color:#2A2140;opacity:.8}
 .day.big img{margin:0;width:36px;height:36px}.day.big b{font:800 20px/1.15 "Pretendard",sans-serif;letter-spacing:-.02em;color:var(--gold)}
 .mis{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}.mis .bar{height:6px}
 .ic,.it img.ic,.skin img.ic{width:16px;height:16px;border-radius:0;vertical-align:-3px;margin-right:3px;flex:none}
@@ -1380,7 +1382,7 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83;visibility:hidden}   /
 .ce-btns{display:grid;gap:8px;margin-top:12px}
 #l3{display:none!important}
 .ce-medal{z-index:2}.ce-medal>img{position:absolute;inset:0}
-.ce-lvn{position:absolute;left:49.4%;top:37.5%;width:0;height:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:400 calc(var(--md) * var(--nf,.38))/1 "Black Han Sans",sans-serif;letter-spacing:-.02em;color:#FFB020;-webkit-text-stroke:calc(var(--md) * .03) #4a2400;paint-order:stroke fill;text-shadow:0 3px 0 #4a2400}
+.ce-lvn{position:absolute;left:49.4%;top:39.3%;width:0;height:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:400 calc(var(--md) * var(--nf,.38))/1 "Black Han Sans",sans-serif;letter-spacing:-.02em;color:#FFB020;-webkit-text-stroke:calc(var(--md) * .03) #4a2400;paint-order:stroke fill;text-shadow:0 3px 0 #4a2400}
 .ce-lvey,.ce-lvrc{position:absolute;left:0;right:0;text-align:center;pointer-events:none;z-index:3}
 .ce-lvey{font:400 38px/1.1 "Black Han Sans",sans-serif;color:#FFD54A;-webkit-text-stroke:6px #4a2400;paint-order:stroke fill;text-shadow:0 4px 0 #4a2400}
 .ce-lvrc{font:800 17px/1.2 var(--font);color:#fff;text-shadow:0 2px 6px #0009}.ce-lvrc b{color:#FFD54A}
@@ -1454,7 +1456,7 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83;visibility:hidden}   /
 #sheet .ec .btn[data-act=buyEvent]:not(:disabled){background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;font-weight:900;box-shadow:0 3px 0 #0E6B33;text-shadow:0 1px 0 #0E6B3388}
 .gd-row{display:flex;align-items:center;gap:12px;width:100%;margin:18px 0 0;padding:12px 14px;border:1px solid #F0C65A;border-radius:18px;background:linear-gradient(100deg,#FFF3C9,#FFFCF2);color:#2A1E14;font:inherit;text-align:left;box-shadow:0 2px 0 #E7B94A}.gd-row img{width:36px;height:36px}.gd-row span{flex:1;min-width:0}.gd-row b{display:block;font:900 15.5px/1.25 var(--font)}.gd-row small{display:block;margin-top:2px;font:600 12.5px/1.3 var(--font);color:#7A6245}.gd-row i{font:900 24px/1 var(--font);color:#C98A00}
 /* star cards: name, what changes, then what it takes and the button on one line */
-#sheet-b .it.gst{padding:12px}.gs-row{display:flex;align-items:center;gap:10px;margin-top:9px}.gs-row .gs-gate{flex:1;min-width:0;margin:0;font-size:12.5px;line-height:1.35;word-break:keep-all}#sheet .gs-row .gs-rank{flex:none;width:auto;height:42px;margin:0 0 3px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}.gs-row .gs-rank .pi{margin:0}
+#sheet-b .it.gst{padding:12px}.gs-row{display:flex;align-items:center;gap:10px;margin-top:9px}.gs-row .gs-gate{flex:1;min-width:0;margin:0;font-size:12.5px;line-height:1.35;word-break:keep-all}#sheet .gs-off{height:42px;margin:9px 0 0;padding:0 14px;font-size:14px;white-space:nowrap}#sheet .gs-row .gs-off{flex:1;margin:0 0 3px;padding:0 8px}.gs-off .pi{margin:0;filter:grayscale(1) opacity(.55)}#sheet .gs-row .gs-rank{flex:1.5;width:auto;height:42px;margin:0 0 3px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}.gs-row .gs-rank .pi{margin:0}
 .pz-Ultra .pz-big{background:none;color:#FFE27A;filter:none}
 #sheet .ach .cap .pc{width:20px;height:20px;margin:0 2px 0 0}#sheet .ach .medal img{width:40px;height:40px;filter:grayscale(1) opacity(.45)}#sheet .ach.got .medal img{filter:none}
 #sheet .book-i .bdg.buy{top:3px;left:auto;right:3px;transform:none;padding:3px;background:#1FA85A;box-shadow:0 1px 3px #0004}#sheet .book-i .bdg.buy img{display:block;width:15px;height:15px}#sheet .book-i.seen:has(.buy)>img:first-child{filter:none;opacity:1}#sheet .book-i.seen:has(.buy){border:1.5px solid #1FA85A;background:#F1FBF5}
@@ -1619,7 +1621,7 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 .ru-n{display:flex;align-items:center;gap:9px}.ru-n u{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#E6E1DC;color:#8A8078;font:900 12px/1 var(--font);text-decoration:none}.ru-n u.on{width:31px;height:31px;background:linear-gradient(180deg,#FFD45A,#FF8A1C);color:#3A1C00;font-size:16px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #FF8A1C}
 #sheet .first-sheet-help.ru{--a:#8FA8FF;--b:#3F62E0;display:flex;align-items:stretch;gap:0;margin:0 0 12px;padding:0;border-radius:18px;background:linear-gradient(100deg,#E8EDFF,#F6F8FF);color:#22307E}#sheet .first-sheet-help.ru::before{content:none}.first-sheet-help .ru-w img{object-fit:contain}
 .aq-card.lu{padding:0 20px 20px;overflow:visible}.lu-s{position:relative;width:calc(100% + 40px);height:190px;margin:0 -20px;border-radius:25px 25px 0 0;overflow:hidden}.lu-s .lg-st{position:absolute;inset:0;margin:0;border-radius:0}.lu-b{position:absolute;z-index:2;left:50%;bottom:19px;width:118px;margin-left:-59px;transform-origin:50% 100%;line-height:0}.lu-o{opacity:0}.lu-b svg{filter:drop-shadow(0 5px 8px #0006)}.lu-r{position:absolute;z-index:1;left:50%;top:58px;width:110px;height:110px;margin-left:-55px;border-radius:50%;box-sizing:border-box;border:12px solid color-mix(in srgb,var(--la) 40%,#fff);opacity:0}
-.lu-l{position:absolute;z-index:3;left:0;right:0;bottom:0;height:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--la) 45%,#fff) 0 6px,var(--lc) 6px)}#acquisition .aq-card.lu>.aq-h{margin-top:14px;background:#5B35C8}@media (max-height:700px){#acquisition:has(.lu){padding-top:20px}}.aq-card.lu .aq-btns{flex-direction:row}.aq-card.lu .aq-btns .mbtn{flex:1;min-height:52px;height:52px}.aq-card.lu>strong{font:400 31px/1.15 "Black Han Sans",var(--font)}.lu-rail{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0 2px;height:48px}.lu-rail i{position:relative;line-height:0}.lu-rail i+i::before{content:"";position:absolute;right:100%;top:50%;width:16px;height:4px;margin-top:-2px;background:#D9D3E6}.lu-rail .was+i::before,.lu-rail .on::before{background:#FFB52E!important}.lu-rail i:not(.on):not(.was){filter:grayscale(1) opacity(.42)}.lu-rail .on{transform:scale(1.3);z-index:1}
+.lu-l{position:absolute;z-index:3;left:0;right:0;bottom:0;height:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--la) 45%,#fff) 0 6px,var(--lc) 6px)}#acquisition .aq-card.lu>.aq-h{margin-top:14px;background:#5B35C8}@media (max-height:700px){#acquisition:has(.lu){padding-top:130px}}.aq-card.lu .aq-btns{flex-direction:row}.aq-card.lu .aq-btns .mbtn{flex:1;min-height:52px;height:52px}.aq-card.lu>strong{font:400 31px/1.15 "Black Han Sans",var(--font)}.lu-rail{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0 2px;height:48px}.lu-rail i{position:relative;line-height:0}.lu-rail i+i::before{content:"";position:absolute;right:100%;top:50%;width:16px;height:4px;margin-top:-2px;background:#D9D3E6}.lu-rail .was+i::before,.lu-rail .on::before{background:#FFB52E!important}.lu-rail i:not(.on):not(.was){filter:grayscale(1) opacity(.42)}.lu-rail .on{transform:scale(1.3);z-index:1}
 /* Miru leans over the card's top edge and says her line above it */#chres:has(.cr-mi){padding-top:140px}#chres .cr-mi{position:absolute;z-index:-1;left:0;right:0;bottom:calc(100% - 26px);height:172px}#chres .cr-mi .pt-m{position:absolute;left:50%;bottom:0;width:172px;height:172px;margin:0 0 0 -86px;filter:drop-shadow(0 0 14px #0004)}#chres .cr-mi:has(.cr-say) .pt-m{left:0;margin-left:2px}#chres .cr-say{position:absolute;left:172px;bottom:74px;max-width:calc(100% - 176px);box-sizing:border-box}#chres .cr-tu{left:auto;right:14px;transform:rotate(4deg)}
 @media (max-height:700px){#chres:has(.cr-mi){padding-top:100px}#chres .cr-mi{height:126px}#chres .cr-mi .pt-m{width:126px;height:126px;margin-left:-63px}#chres .cr-say{left:132px;bottom:58px}}
 .cr-say{position:relative;margin:0;max-width:156px;padding:11px 14px;border:2px solid #2A1E14;border-radius:16px;background:#FFFDF5;color:#2A1E14;font:800 15px/1.35 var(--font);text-align:left;word-break:keep-all;text-wrap:balance;transform-origin:0 50%}.cr-say::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;margin-top:-6px;background:#FFFDF5;border:solid #2A1E14;border-width:0 0 2px 2px;transform:rotate(45deg)}
@@ -1725,8 +1727,7 @@ body.grow-in #spot#spot#spot{visibility:visible}
 /* ②A light rays behind the icon stay inside the card: the clip box is the card itself (inset 0, same radius, overflow hidden) */
 .aq-tile{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:26px;background:linear-gradient(var(--t1),var(--t2));border:3px solid var(--t3);box-shadow:inset 0 3px 0 #fff9,0 8px 18px #0003;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both}.reduce .aq-tile{animation:none}
 #acquisition .aq-anc{position:relative;display:grid;justify-items:center;width:min(100%,350px)}#acquisition .aq-anc>.aq-card{width:100%}
-#acquisition .aq-miru{position:absolute;z-index:2;left:-2px;bottom:-17px;width:132px;height:132px;border-radius:0;pointer-events:none;filter:drop-shadow(0 2px 6px #0006)}
-#acquisition .aq-card.aq-m .aq-fx2{bottom:auto;height:calc(var(--ry) + 92px);border-radius:25px 25px 0 0;border-bottom:4px solid var(--t3,#D08A10);-webkit-mask:none;mask:none}#acquisition .aq-card.aq-m .aq-icon{left:52px;margin-bottom:26px}#acquisition .aq-card.aq-m .aq-stamp{left:auto;right:-22px;top:4px;rotate:7deg}
+#acquisition .aq-miru{position:absolute;left:50%;margin-left:-80px;top:-126px;width:160px;height:160px;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px #0005)}
 .aq-stage{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 34%,var(--s2),var(--s1))}
 .aq-fx2{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1;-webkit-mask:linear-gradient(#000 calc(var(--ry,90px) + 34px),#0000 calc(var(--ry,90px) + 68px));mask:linear-gradient(#000 calc(var(--ry,90px) + 34px),#0000 calc(var(--ry,90px) + 68px))}#acquisition .aq-card>strong,#acquisition .aq-card>span{position:relative;text-shadow:0 0 3px var(--m-s-low,#fff),0 0 8px var(--m-s-low,#fff),0 0 14px var(--m-s-low,#fff)}.aq-fx2>i{position:absolute;left:50%;top:var(--ry,90px);background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0;will-change:transform,opacity}
 .aq-shine{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:20px;overflow:hidden;pointer-events:none}
@@ -1737,7 +1738,7 @@ body.grow-in #spot#spot#spot{visibility:visible}
 .aq-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.aq-inc{font:800 15px/1.2 var(--font);color:#34A853}
 .aq-deck{margin-top:4px;padding:8px 12px;border-radius:14px;background:var(--m-s-high,#0001);font:600 13px/1.4 var(--font);color:var(--m-on-sv)}.aq-deck.on{color:#1E8E3E;background:#34C75922}
 .aq-btns{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:10px}.aq-btns .mbtn{width:100%}.aq-btns .bp-go{flex-direction:column;gap:2px;height:auto;min-height:62px;padding-block:8px}.aq-btns .bp-go>span{display:inline-flex;align-items:center;gap:6px}.aq-btns .bp-go img{width:26px;height:26px}.aq-btns .bp-go small{font:700 12.5px/1.2 var(--font);opacity:.75}#acquisition .aq-card.bp-card>strong{display:inline-block;font:400 40px/1.1 "Black Han Sans",var(--font);letter-spacing:-.01em;color:#FFC531;-webkit-text-stroke:6px #4a2400;paint-order:stroke fill;text-shadow:0 4px 0 #4a2400;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bp-coin{position:absolute;left:50%;top:40%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:4}.aq-no{height:38px;border:0;background:none;color:#6E6787;font:600 14px var(--font)}
+.bp-coin{position:absolute;left:50%;top:var(--ry,90px);width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none}.aq-no{height:38px;border:0;background:none;color:#6E6787;font:600 14px var(--font)}
 .aq-conf{position:absolute;left:50%;top:34%;width:8px;height:12px;border-radius:2px;pointer-events:none}
 .aq-pro{position:absolute;right:4px;bottom:8px}img.cardi{width:44px;height:44px;border-radius:0;background:none;object-fit:contain}.aq-cardart{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 4px 6px #0003)}.lr-it i img.card-art{object-fit:contain}.aq-cardi{transform:scale(2);margin:20px}.aq-big{font-size:46px;line-height:1}
 @keyframes aqRays{to{transform:rotate(360deg)}}@keyframes aqDrop{0%{opacity:0;transform:translateY(-150px) scale(.9)}55%{opacity:1;transform:translateY(0) scale(1.18,.8)}72%{transform:translateY(-14px) scale(.93,1.08)}86%{transform:translateY(0) scale(1.04,.97)}100%{opacity:1;transform:none}}
@@ -1863,10 +1864,10 @@ button.it .t{text-align:center}
 #sheet .pst.book-hero img.bk-miru,#sheet .pst-at .at-m,#sheet .pst .ct-miru{align-self:flex-end;width:118px;height:118px;margin:-12px -8px -33px -12px;filter:drop-shadow(0 2px 6px #0005)}
 .lg-st .lg-sh{margin:-12px -10px 0;min-height:88px;padding:0 108px 0 12px;box-sizing:border-box;overflow:hidden;background:linear-gradient(#0000,#0004);border-bottom:4px solid color-mix(in srgb,var(--la) 70%,#fff)}.lg-st .lg-sh img{position:absolute;right:4px;bottom:-19px;width:116px;height:116px;margin:0;filter:drop-shadow(0 2px 6px #0006)}
 #sheet .ch2 .top{align-items:flex-end;margin-bottom:0;padding-bottom:0;overflow:hidden}#sheet .ch2 .top img.ch2-miru{width:104px;height:104px;margin:-6px -4px -13px -8px;object-fit:contain}#sheet .ch2 .top>div{align-self:center;padding-bottom:8px}#sheet .ch2 .top+.ct-apps{margin-top:0;border-top:3px solid #A98BFF}
-.hud-help-card.be{padding:0 16px 16px;border:0}.hud-help-card.be .x{color:#fff;z-index:2}
-.be-top{position:relative;display:flex;align-items:center;min-height:116px;box-sizing:border-box;margin:0 -16px 14px;padding:14px 40px 14px 134px;border-radius:25px 25px 0 0;border-bottom:4px solid #0003;overflow:hidden;text-align:left;color:#fff;background:radial-gradient(#ffffff24 1.3px,transparent 1.5px) 0 0/12px 12px,linear-gradient(180deg,var(--h1,#4B8DFF),var(--h2,#2450C8));box-shadow:inset 0 3px 0 #ffffff59}.be-top.gn{--h1:#35C46E;--h2:#0F8446}.be-top.gd{--h1:#FFB52E;--h2:#D97700}.be-top.vi{--h1:#9160F5;--h2:#5227B8}
-.be-top b{display:block;font:400 23px/1.25 "Black Han Sans",var(--font);letter-spacing:.01em;text-shadow:0 2px 0 #0004;word-break:keep-all;text-wrap:balance}.be-m{position:absolute;left:8px;bottom:-17px;width:126px;height:126px;object-fit:contain;filter:drop-shadow(0 2px 6px #0004)}
-@media (max-height:700px){.hud-help-card .lv-road>:nth-child(n+5){display:none}.be-top b{font-size:20px}.be-top{min-height:98px;padding-left:118px}.be-m{width:108px;height:108px;bottom:-14px}}
+#hud-detail:has(.be){padding-top:150px}.hud-help-card.be{padding:0 16px 16px;border:0}.hud-help-card.be .x{color:#fff;z-index:2}
+.be-top{position:relative;margin:0 -16px 14px;padding:19px 44px 17px;border-radius:26px 26px 0 0;color:#fff;background:radial-gradient(#ffffff24 1.3px,transparent 1.5px) 0 0/12px 12px,linear-gradient(180deg,var(--h1,#4B8DFF),var(--h2,#2450C8));box-shadow:inset 0 3px 0 #ffffff59}.be-top.gn{--h1:#35C46E;--h2:#0F8446}.be-top.gd{--h1:#FFB52E;--h2:#D97700}.be-top.vi{--h1:#9160F5;--h2:#5227B8}
+.be-top b{display:block;font:400 23px/1.25 "Black Han Sans",var(--font);letter-spacing:.01em;text-shadow:0 2px 0 #0004;word-break:keep-all;text-wrap:balance}.be-m{position:absolute;z-index:-1;left:50%;top:-143px;width:172px;height:172px;margin-left:-86px;object-fit:contain;filter:drop-shadow(0 0 14px #0004)}
+@media (max-height:700px){#hud-detail:has(.be){padding-top:104px}.hud-help-card .lv-road>:nth-child(n+5){display:none}.be-top b{font-size:20px}.be-m{top:-98px;width:122px;height:122px;margin-left:-61px}}
 .miru-empty img{clip-path:inset(0 0 13% 0);margin-bottom:-19px}.miru-empty p{min-width:170px;padding-top:12px;border-top:4px solid #FFC23D}
 #sheet .ib-hero2{overflow:hidden;min-height:104px;margin-top:4px}.ib-hero2 .ib-miru{left:6px;bottom:-15px;width:112px;height:112px}.ib-hero2::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #FFC23D;pointer-events:none}.ib-hero2.none::after{display:none}
 .px-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 12px;padding:2px}.px-tabs::-webkit-scrollbar{display:none}
@@ -2523,7 +2524,7 @@ let hudPText = '';
 function hudPPaint() { const t = fmtL(wallet.shown); if (t !== hudPText) { hudPText = t; $('stage-p').firstElementChild.nextElementSibling.textContent = t; } }
 const wallet = { v: -Infinity, shown: -Infinity, from: -Infinity, to: -Infinity, t: 1, dur: .6, s: spring(1), us: spring(1), unit: '', tick: 0, note: null };
 let CHIPX = 118, MULTX = 272, BOXY = 129; const REVEAL_Y = 360 + Math.round(EX * .35);
-const plate = { chips: -Infinity, chipsShown: -Infinity, chipSum: -Infinity, total: -Infinity, totalShown: -Infinity, earned: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, cs: spring(1), ms: spring(1), xs: spring(1), label: '', labelT: 9, labelSize: 24, k: 0, phase: 'idle', merge: 0, total: 0, ts: spring(1), showT: 0, capMode: false, capT: 9, best: 0, totalShown: 0, count: 0, landed: false, record: false, eq: '', tick: 0 };
+const plate = { chips: -Infinity, chipsShown: -Infinity, chipSum: -Infinity, total: -Infinity, totalShown: -Infinity, earned: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, cs: spring(1), ms: spring(1), xs: spring(1), share: 0, label: '', labelT: 9, labelSize: 24, k: 0, phase: 'idle', merge: 0, total: 0, ts: spring(1), showT: 0, capMode: false, capT: 9, best: 0, totalShown: 0, count: 0, landed: false, record: false, eq: '', tick: 0 };
 const mult = () => plate.base * plate.syn * plate.wmul;
 // swipes in a row that set off a burst (Block Blast-style streak): shown at milestones only, never paid by the screen
 let burstStreak = 0;
@@ -3551,7 +3552,7 @@ const EVENTS = {
       Object.assign(e.d, { y: spring(520), ringT: 0, phase: 'ring' }); e.d.y.t = 0;
       const key = miruLastSpam ? 'mem_spam_again' : 'spam_ring';
       miruLastSpam = false;
-      const cb = cv.getBoundingClientRect(); if (cb.top + (ROW0 + 480) * cb.width / W < innerHeight - 214) miruSay('h03', key, { gap: 0, ev: true });   // never over the two buttons: a short phone rings without her
+      const cb = cv.getBoundingClientRect(); if (cb.top + (ROW0 + 480) * cb.width / W < innerHeight - 214) miruSay(key === 'spam_ring' ? 'a05' : 'c07', key, { gap: 0, ev: true });   // never over the two buttons: a short phone rings without her
     },
     update(e, dt, t) {
       const d = e.d; sstep(d.y, dt, 160, 17);
@@ -3865,6 +3866,8 @@ function play(o, quiet = false) {
   boardBusy = true; busy = true; dismissGuide(false);   // the board lights up for the chain: no guide keeps it dim
   Object.assign(plate, { chips: -Infinity, chipsShown: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, phase: o.chain > 0 ? 'chain' : 'idle', merge: 0, k: 0, capMode: o.beats.some(b => b.t === 'capped'), capT: 9 });
   plate.earned = L(o.earned); plate.earnedExact = o.earned; plate.chipSum = -Infinity; plate.newBest = o.newBestSwipe; plate.run = !!chal;
+  // every "+N" is what that burst really paid (its share of the swipe's payout), so the board climbs to exactly the total shown at the end
+  { const bs = o.beats.filter(x => x.t === 'burst'), sum = bs.reduce((a, x) => Ladd(a, L(x.earned)), -Infinity); plate.share = sum > -Infinity && plate.earned > -Infinity ? plate.earned - sum : 0; }
   burstStreak = o.beats.some(x => x.t === 'burst') ? burstStreak + 1 : 0;
   streakBadge(burstStreak, Math.min(2.4, .6 + o.beats.length * .05));
   if (STREAK_AT(burstStreak) && !chal?.long) { const n = burstStreak; after(Math.min(2.4, .6 + o.beats.length * .05), () => { laneOn ? linePop({ text: $t('streak_n', n), life: 1.3, size: 22, col0: ['#FFFFFF', '#FFD66B'] }) : say2($t('streak_n', n), 250, 24); sfx.coin(.6 + Math.min(n, 20) * .03); buzz([10, 30, 14]); }); }
@@ -4013,9 +4016,8 @@ function burstRow(b, k, quiet) {
     });
   }
   pixT = Math.max(pixT, .08 + Math.min(k, 10) * .012); noiT = Math.max(noiT, .35);
-  const val = L(b.chips), valS = shortOf(b.chips, b.chipsShort);
+  const val = L(b.earned) + plate.share, valS = fmtL(val);
   if (!ptsBoard() || chal.per) pops.push({ x: 220 + rnd() * 110, y: laneOn ? Math.max(y + 2, BOXY + 122) : y + 2, text: '+' + (ptsBoard() ? chal.per : valS), t: 0, life: .8, rot: (rnd() - .5) * .35, size: 24 + Math.min(k, 10) * 1.2 + tl * 1.5, col0: ['#FFFFFF', toHex(mixc(cc, [255, 255, 255], .15))] });
-  if (!ptsBoard()) pops.push({ x: 120 + rnd() * 60, y: laneOn ? Math.max(y + CH - 4, BOXY + 132) : y + CH - 4, text: $t('1_mult'), t: -.06, life: .7, rot: (rnd() - .5) * .3, size: 17, red: 1 });
   while (pops.length > 8) pops.shift();
   tokens.push({ x0: 318, y0: cy, cx: 60 + rnd() * 60, cy: cy - 120, x1: CHIPX, y1: BOXY, t: 0, dur: .3, col: [120, 190, 255], r: 7, done: () => { plate.chips = Ladd(plate.chips, val); plate.chipSum = Ladd(plate.chipSum, val); kick(plate.cs, 14); if (!quiet) sfx.chip(k); ripple(CHIPX, BOXY, .006); } });
   { const ht = k >= 6 ? '3' : k >= 3 ? '2' : '1', le = $('lane'); if (le && le.dataset.ht !== ht) le.dataset.ht = ht; }   // the score board heats up with the chain
@@ -4059,9 +4061,10 @@ function waveHit(w) {
   sfx.wave(w); buzz([20, 30, 40]);
 }
 function payoff(onPaid) {
+  if (plate.earned > -Infinity) plate.chips = plate.chipsShown = plate.earned;   // points still in flight count as landed: the board closes on what is paid
   plate.phase = 'merge'; plate.merge = 0; sfx.whoosh();
   after(.16, () => {
-    plate.total = plate.earned; const ch = Math.max(0, plate.chipSum); plate.eqM = Math.pow(10, Math.min(12, plate.total - ch)); plate.eq = '×' + fmtMult(plate.eqM);   // 12-20: the formula stays hidden, only the multiplier tag
+    plate.total = plate.earned;
     plate.phase = 'show'; plate.showT = 0; plate.count = 0; plate.landed = false; plate.vented = false; plate.hot = 0; plate.capD = 9; plate.ts.x = .6; kick(plate.ts, 12);
     // record: the core's exact verdict when it sends one, else the exact compare of the new best with this payout
     plate.record = !chal && !plate.run && swipes > 3 && plate.total > -Infinity && (plate.newBest ?? (S && plate.earnedExact != null && geq(plate.earnedExact, S.bestSwipe)));
@@ -4325,7 +4328,7 @@ function draw(t) {
     const hk = live ? clamp(((plate.k || 1) - 1) / 9, 0, 1) : 0, ps = clamp(plate.cs.x, .92, 1.14), msc = clamp(plate.ms.x, .9, 1.25);
     const jx = hk > .55 && !reduce ? (rnd() - .5) * (hk - .55) * 4 : 0, fs = (laneOn ? 30 : 34) + hk * 5;
     const ct = ptsBoard(), k = plate.k || 1, wait = ct && chal.long && k < 2, skip = chal?.long ? 1 : 0;   // the day that pays from the second burst: the first one counts up to it instead of leaving the plate empty
-    const num = wait ? `${k}/2` : ct ? String(chal.per ? chal.per * k : Math.round(chal.gain * clamp((k - skip) / Math.max(1, (chal.bursts || 1) - skip), 0, 1))) : fmtL(plate.chipsShown + Math.log10(Math.max(1, plate.multShown))), mt = wait ? '' : ct ? $t('contest_pt') : '×' + fmtMult(plate.multShown);
+    const num = wait ? `${k}/2` : ct ? String(chal.per ? chal.per * k : Math.round(chal.gain * clamp((k - skip) / Math.max(1, (chal.bursts || 1) - skip), 0, 1))) : fmtL(plate.chipsShown), mt = wait ? '' : ct ? $t('contest_pt') : '×' + fmtMult(plate.multShown);
     ctx.font = `${fs}px ${FD}`; const nw = ctx.measureText(num).width * ps, ms = 15 + hk * 5; ctx.font = `${ms}px ${FD}`; const mw = ctx.measureText(mt).width * msc;
     const nx = 195 + jx, by = BOXY + fs * .36;
     const st = Math.min(4, plate.labelStage || 0), nb = st >= 4 ? `hsl(${(t * 240 + 70) % 360},100%,62%)` : toHex(STAGE_COL[st][1]), mc = multCol(plate.multShown, t);   // the number takes the chain-stage colour, the tag its multiplier tier
@@ -4339,7 +4342,6 @@ function draw(t) {
     const a = Math.min(1, plate.showT * 6), big = clamp((plate.total - 6) / 3, 0, 1);
     if (ptsBoard()) { if (chal.bonus) gtext($t(chal.bonus >= 50 ? 'contest_bonus_plan' : 'contest_bonus_fc', chal.bonus), 195, REVEAL_Y - 74, 24, { appear: plate.showT * 8, rot: -.04, top: '#FFFFFF', bot: '#7CE0FF', alpha: a }); }
     else if (!plate.vented) gtext($t('total'), 195, REVEAL_Y - 104, 16, { top: '#FFE7B0', bot: '#FFB020', alpha: a });
-    if (!plate.vented && !ptsBoard()) { const mc = multCol(plate.eqM || 1, t); gtext(plate.eq, 195, REVEAL_Y - 70, 24, { appear: plate.showT * 8, rot: -.08, top: mc[0], bot: mc[1], alpha: a }); }
     const short = ptsBoard() && chal.long && !chal.gain && chal.bursts > 0, num = short ? $t('dy_more') : ptsBoard() ? chal.gain ? $t('g19_points', Math.round(chal.gain * Math.min(1, plate.showT / .45))) : '' : fmtL(plate.totalShown), size = short ? 44 : 58 + big * 14;
     ctx.font = `${size}px ${FD}`; const mw = ctx.measureText(num).width, sc = Math.min(1, 340 / mw);
     if (plate.landed && !reduce && !plate.vented && big > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ra = Math.min(1, (plate.showT - .5) * 4) * (.35 + .4 * big); rays(195, REVEAL_Y - size * .3, 230 + 60 * big, t * .35, Math.max(0, ra), [255, 176, 60], 16); ctx.restore(); }
@@ -6755,7 +6757,7 @@ function passTable(k) {
   if (v.overclockHoursDaily) rows.push([$t('pv_oc', v.overclockHoursDaily), $t('pv_hours', v.overclockHoursDaily * v.days)]);
   if (v.adFree) rows.push([$t('pv_adfree', (P.bm.ads || []).length || 8), ic('check', 'width:14px;height:14px')]);
   return `<details class="pv"><summary class="pv-t"><span>${$t('pv_total', n(v.dataTotal))}</span><b>${$t('pv_worth', won(Math.round(v.dataTotal * P.bm.baseWon)))}</b>${svg('M6 9l6 6 6-6')}</summary>
-    <div class="pv-h">${$t('pv_title')}</div>${rows.map(([a, b]) => `<div class="pv-r"><span>${a}</span><b>${b}</b></div>`).join('')}</details>`;
+    <div class="pv-h">${$t('pv_title')}</div>${rows.map(([a, b]) => `<div class="pv-r"><span>${a}</span><b>${b}</b></div>`).join('')}<div class="pv-n">${$t('pv_note')}</div></details>`;
 }
 // pass cards, one design per tier: the dearer the pass, the richer the card (gold → electric → obsidian holo)
 const PERK_FALLBACK = { 'ad-free': 'img/ui/ad.webp', 'daily-data': 'img/bm/currency-data.webp', 'instant-data': 'img/bm/currency-data.webp', overclock: 'img/bm/boost-income-boost.webp', speed: 'img/bm/boost-time-warp.webp', prestige: 'img/bm/currency-backup.webp', crown: 'img/bm/badge-star-on.webp' };
@@ -6771,7 +6773,7 @@ function renderPass(b) {
       perks: [['ad-free', $t('ad_rewards_instantly_no_ads')], ['instant-data', $t('pz_perk_now')], ['daily-data', $t('pz_perk_daily')], ['overclock', $t('overclock_3h_daily')]] },
     Turbo: { name: $t('turbo_pass'), tag: $t('pz_tag_turbo'), hook: $t('pz_hook_play'), art: 'turbo', big: passBig(m.passValues?.Turbo, '×3.5'), won: 33000, active: m.speedPass === 'Turbo',
       perks: [...passSpeedPerks(m.passValues?.Turbo, passSpeedLine('Turbo', null, $t('game_speed_3_5_all'))), ['prestige', $t('backup_files_gb_1_75')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
-    Ultra: { name: $t('ultra_pass'), tag: $t('pz_tag_ultra'), hook: $t('pz_hook_away'), art: 'ultra', big: passBig(m.passValues?.Ultra, '×8'), won: 99000, active: m.speedPass === 'Ultra',
+    Ultra: { name: $t('ultra_pass'), tag: $t('pz_tag_ultra'), hook: $t('pz_hook_away'), art: 'ultra', big: m.passValues?.Ultra?.offlineTimePermille ? passX(m.passValues.Ultra) : '×8', won: 99000, active: m.speedPass === 'Ultra',
       perks: [...passSpeedPerks(m.passValues?.Ultra, passSpeedLine('Ultra', null, $t('game_speed_8_all_day'))), ['prestige', $t('backup_files_gb_4')], ['daily-data', $t('data_200_daily')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
   };
   const RANK = ['month', 'Turbo', 'Ultra'], now = m.speedPass || (m.passActive ? 'month' : ''), nowAt = RANK.indexOf(now);
@@ -6783,11 +6785,11 @@ function renderPass(b) {
       <div class="pz-head"><div class="pz-txt"><div class="pz-name">${c.name}</div><div class="pz-hook">${c.hook}</div>
         ${kind === 'month' ? `<div class="pz-x"><b>${$t('pv_up_to', xStr(v.valueX))}</b><span>${$t('value')}</span></div>` : ''}</div>${art}</div>
       <div class="pz-perks">${c.perks.map(([i, t]) => `<div>${perkImg(i)}<span>${t}</span></div>`).join('')}</div>
-      ${RANK.indexOf(kind) > nowAt ? `<button class="pz-buy" data-act="buyPass" data-kind="${kind}"><b>${price}</b><small>${$t('per_30_days')}${krw ? ' · ' + $t('pz_per_day', won(Math.round(c.won / 30))) : ''}</small></button>` : `<div class="pz-own">${ic('ok')}<b>${kind === now ? $t('active') : $t('pz_included', T[now].name)}</b>${kind === now && m.passDaysLeft != null ? `<span>${$t(m.passExpiryEstimated ? 'days_left_about' : 'days_left_n', Math.max(1, kind === 'month' ? m.passDaysLeft : m.speedDaysLeft ?? m.passDaysLeft))}</span>` : ''}</div>`}
+      ${RANK.indexOf(kind) > nowAt ? `<button class="pz-buy" data-act="buyPass" data-kind="${kind}"><b>${price}</b><small>${$t('per_30_days')}${nowAt >= 0 ? ' · ' + $t('pz_diff_only') : krw ? ' · ' + $t('pz_per_day', won(Math.round(c.won / 30))) : ''}</small></button>` : `<div class="pz-own">${ic('ok')}<b>${kind === now ? $t('active') : $t('pz_included', T[now].name)}</b>${kind === now && m.passDaysLeft != null ? `<span>${$t(m.passExpiryEstimated ? 'days_left_about' : 'days_left_n', Math.max(1, kind === 'month' ? m.passDaysLeft : m.speedDaysLeft ?? m.passDaysLeft))}</span>` : ''}</div>`}
       ${passTable(kind)}</div>`;
   };
   b.innerHTML = card('month') + card('Turbo') + card('Ultra')
-    + foot([$t('30_days_auto_renews_cancel'), $t('upgrade_your_pass_and_pay'), $t('pv_note'), ...(GROW() && ['month', 'Turbo', 'Ultra'].some(k => passValue(k).overclockCounted === false) ? [$g('pass_clock_excluded')] : []), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
+    + foot([$t('30_days_auto_renews_cancel'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
 }
 // growth edition (growthEdition=1): the core's starDisplay / rankPath / starOffer, copy from the growth dictionary ($g, starLine)
 const GROW = () => P?.state?.growthEdition === 1;
@@ -7017,14 +7019,15 @@ const starDelta = (app, cur, nxt) => {
   return (cur ? `<div class="gs-was">${starRows(starLine(app, cur))}</div>${svg('M5 9l7 7 7-7')}` : '') + starRows(starLine(app, nxt));
 };
 const starStep = (app, step, key) => step ? `<div class="gs-eff ${key === 'star_after' ? 'nx' : ''}"><span class="k">${$g(key, step.stars)}</span><span class="v">${starLine(app, step)}</span></div>` : '';
+const starOff = (txt, reason) => `<button class="dbtn skin off gs-off" ${why(false, reason || txt)}>${ic('lock', 'width:15px;height:15px')}${VIMG}${txt}</button>`;   // a star that cannot be bought yet: the buy button itself, switched off (a tap says why)
 function starGateHTML(a) {
   const r = a.rankPath, d = a.starDisplay;
   if (!d || !d.next || !r) return r?.mutationCategory ? mutCandHTML(a) : '';
-  if (r.gate === 'acquire') return `<div class="gs-gate">${ic('lock', 'width:14px;height:14px')}${$g('star_acquire')}</div>`;
-  if (r.gate === 'player_level') return `<div class="gs-gate">${ic('lock', 'width:14px;height:14px')}${$g('star_player_level', r.rankRequired, r.cap)}</div>`;
+  if (r.gate === 'acquire') return starOff($g('star_acquire'));
+  if (r.gate === 'player_level') return starOff('Lv ' + r.rankRequired, $g('star_player_level', r.rankRequired, r.cap));
   if (r.gate === 'app_rank') {
     const g = r.rankGoal;
-    return `<div class="gs-row"><div class="gs-gate">${ic('lock', 'width:13px;height:13px')}${$t('star_opens_at', r.rankRequired)}</div>` + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>Lv ${g.fromRank} → ${g.toRank}${P$h(g.costP, g.costPShort)}</button>` : '') + '</div>';
+    return '<div class="gs-row">' + starOff('Lv ' + r.rankRequired, $t('star_opens_at', r.rankRequired)) + (g ? `<button class="btn skin gold gs-rank" data-act="rankForStar" data-id="${a.id}" data-quote="${g.quoteId}" ${why(g.canBuy, $t('why_need_p_any'))}>Lv ${g.fromRank} → ${g.toRank}${P$h(g.costP, g.costPShort)}</button>` : '') + '</div>';
   }
   const o = a.starOffer;
   if (!o) return '';
@@ -7151,7 +7154,7 @@ function renderAttend(b) {
   const next = Math.min(30, (Math.floor(m.streak / 10) + 1) * 10);   // the next big gift day: 10, 20 or 30
   const ticketImg = t => t.length ? ITEM_IMG[t[0].id] : 'currency-data';
   const cell = (d, i) => {
-    const n = i + 1, big = n % 10 === 0, cls = `day ${big ? 'big' : ''} ${n <= got ? 'got' : ''} ${n === (m.claimedToday ? m.streak : m.today) ? 'now' : ''}`;
+    const n = i + 1, big = n % 10 === 0, cls = `day ${big ? 'big d' + n : ''} ${n <= got ? 'got' : ''} ${n === (m.claimedToday ? m.streak : m.today) ? 'now' : ''}`;
     const what = d.tickets.length ? `×${d.tickets[0].n}` : '';
     if (big) return `<div class="${cls}"><i>${n}</i><img src="img/ui/gift.webp"><b>${d.data}</b><span class="caps">${[d.vouchers ? $t('voucher_3', d.vouchers) : '', ...d.tickets.map(t => `${t.label.split(' (')[0]} ${t.n}`), d.title ? $t('title', d.title) : ''].filter(Boolean).map(x => `<span class="cap">${x}</span>`).join('')}</span></div>`;
     return `<div class="${cls}"><i>${n}</i><img src="img/bm/${d.data ? 'currency-data' : ticketImg(d.tickets)}.webp"><b class="fit1">${d.data || what}</b>${d.data && (d.vouchers || d.tickets.length) ? `<img class="d2" src="img/${attGifts(d)[1][0]}.webp" alt="">` : ''}${n <= got ? sticker('stamp', $t('check_in_2'), 38, 'right:-6px;bottom:-6px;transform:rotate(-12deg)') : ''}</div>`;
@@ -7468,9 +7471,10 @@ function bpTally(ov, total) {
     big.animate([{ transform: `scale(${1.1 + f * .25}) rotate(${(i % 2 ? -1 : 1) * (1 + f * 3)}deg)` }, { transform: 'none' }], { duration: 120, easing: 'cubic-bezier(.2,1.6,.4,1)' });
     sfx.coin(f * .9); if (i === N) { buzz([20, 20, 40]); card.animate([{ translate: '0 0' }, { translate: '4px -2px' }, { translate: '-4px 2px' }, { translate: '0 0' }], { duration: 200 }); } }, t0 + i * step);
   const tEnd = t0 + N * step;
-  setTimeout(() => { if (!tile?.isConnected) return;
-    for (let i = 0, n = fxLow ? 6 : 12; i < n; i++) { const c = document.createElement('img'); c.src = 'img/bm/currency-p.webp'; c.alt = ''; c.className = 'bp-coin'; tile.appendChild(c);
-      const dx = (Math.random() - .5) * 220, up = 60 + Math.random() * 70, dn = 120 + Math.random() * 80;
+  const stage = ov.querySelector('.aq-fx2');   // coins spring out from behind the cup and stay on the stage: never over the number or the buttons
+  setTimeout(() => { if (!stage?.isConnected) return;
+    for (let i = 0, n = fxLow ? 6 : 12; i < n; i++) { const c = document.createElement('img'); c.src = 'img/bm/currency-p.webp'; c.alt = ''; c.className = 'bp-coin'; stage.appendChild(c);
+      const dx = (Math.random() < .5 ? -1 : 1) * (70 + Math.random() * 90), up = 50 + Math.random() * 50, dn = 40 + Math.random() * 30;
       c.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 0 }, { transform: `translate(${dx * .6}px,-${up}px) scale(1.1) rotate(${dx}deg)`, opacity: 1, offset: .35, easing: 'cubic-bezier(.3,0,.8,.6)' },
         { transform: `translate(${dx}px,${dn}px) scale(.9) rotate(${dx * 2}deg)`, opacity: 0 }], { duration: 760 + Math.random() * 240, delay: i * 25, fill: 'both' }).onfinish = () => c.remove(); } }, tEnd - 140);
   if (st) setTimeout(() => { st.style.opacity = ''; st.animate([{ transform: 'scale(2.8) rotate(-18deg)', opacity: 0 }, { transform: 'scale(.9)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-in', fill: 'backwards' });
@@ -7479,12 +7483,13 @@ function bpTally(ov, total) {
 async function offerDouble(total) {
   if (chal) return;  // the challenge board is a side run: no ad offers on it
   const m = await api('bm'); const ad = m.ads.find(a => a.id === 'BestDouble');
+  if (ev || feverLeft() > 0 || (S?.specialStage?.activeMs || 0) > 0) return;   // never over a running fever, event or special stage
   if (!ad || ad.left <= 0 || m.state.level < 20 || scrimEl.classList.contains('open') || $('cf').classList.contains('on') || $('acquisition').classList.contains('on')) return;
   // the same card as every other reward popup (stage, Miru behind the top-left, gold button); it pauses the board while open
   const wasAuto = autoOn; autoOn = false;
   const main = m.passActive ? $t('pass_perk') + $t('claim_x2') : `<img class="bp-ad" src="img/ui/ad.webp" alt="">${$t('watch_ad_x2')}`;
   showAcquisition('<img src="img/ui/cel/trophy.webp" alt="">', `+${fmtL(total)} P`, $t('this_chain_earned'), true, { fx: 'record', miru: 'k03', head: $t('new_best'),
-    btns: `<button class="mbtn gold big bp-go" data-bp-ok><span>${main}</span><small>${$t('best_total', fmtL(total + Math.log10(2)) + ' P')}</small></button><button class="aq-no" data-bp-no>${$t('no_thanks')}</button>` });
+    btns: `<button class="mbtn gold big bp-go" data-bp-ok><span>${main}</span><small>${$t('best_total', fmtL(total + Math.log10(2)) + ' P')}</small></button>${m.passActive ? '' : `<button class="aq-no" data-bp-no>${$t('no_thanks')}</button>`}` });   // a pass owner has nothing to refuse
   const ov = $('acquisition'), st = ov.querySelector('.aq-stamp'); if (st) st.textContent = $t('best_x2_tag');
   bpTally(ov, total);
   const yes = await new Promise(res => { bpWait = res;
@@ -7742,7 +7747,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 // test hook for tools/game-page/*.js (browser only; the app has window.Game)
 document.getElementById('chud-x').onclick = () => { if (chal) { chal.quit = true; chal.ends = Date.now(); } };
 if (!window.Game) window.__pickSave = pickSave;
-if (!window.Game) window.__dbg = { words: f => { gtProbe = f; }, ctTel: g => { if (S && S.telemetry) S.telemetry = Object.assign({}, S.telemetry, { syncGate: Object.assign({}, S.telemetry.syncGate, g) }); ctObserve2('snapshot', S); }, ctEnd: () => anCheckpoint(), ctStart: () => anStart('dbg'), help: (k, gauge) => { if (gauge != null && S) S.gauge = gauge; openQuickHelp(k); }, lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, perf: () => { const r = JSON.parse(JSON.stringify(PERF)); Object.assign(PERF, { n: 0, gl: 0, drawMs: 0, glMs: 0, why: {} }); return r; }, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
+if (!window.Game) window.__dbg = { plate, words: f => { gtProbe = f; }, ctTel: g => { if (S && S.telemetry) S.telemetry = Object.assign({}, S.telemetry, { syncGate: Object.assign({}, S.telemetry.syncGate, g) }); ctObserve2('snapshot', S); }, ctEnd: () => anCheckpoint(), ctStart: () => anStart('dbg'), help: (k, gauge) => { if (gauge != null && S) S.gauge = gauge; openQuickHelp(k); }, lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, perf: () => { const r = JSON.parse(JSON.stringify(PERF)); Object.assign(PERF, { n: 0, gl: 0, drawMs: 0, glMs: 0, why: {} }); return r; }, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
     if (EVENTS[k]) { ev = null; busy = false; startEvent(k, a || {}); return; }
     if (k === 'wave') return waveHit(a || 0);
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
@@ -8601,7 +8606,7 @@ function leagueCard(n) {
   closeAcquisition(); arrivals++;
   const o = $('acquisition'), was = Math.max(0, n - 1), top = LEAGUE_COL.length - 1, k = Math.min(n, top), wk = Math.min(was, top), col = v => `--la:${LEAGUE_COL[v][0]};--lc:${LEAGUE_COL[v][1]}`;
   const from = clamp(n - 2, 0, Math.max(0, n > top ? n - 2 : top - 4)), rail = [0, 1, 2, 3, 4].map(i => { const v = from + i; return `<i class="${v === n ? 'on' : v < n ? 'was' : ''}">${leagueBadge(v, 30)}</i>`; }).join('');
-  o.innerHTML = `<div class="aq-anc"><div class="aq-card lu" role="dialog"><div class="lu-s"><div class="lg-st s${wk}" style="${col(wk)}"></div><div class="lg-st s${k} lu-n" style="${col(k)}"></div><span class="lu-b lu-o">${leagueBadge(was, 118)}</span><i class="lu-r" style="${col(k)}"></i><span class="lu-b lu-w">${leagueBadge(n, 118)}</span><img class="aq-miru lu-m" src="img/ui/mascot/k03.webp" alt=""><b class="lu-l" style="${col(k)}"></b></div>
+  o.innerHTML = `<div class="aq-anc"><img class="aq-miru lu-m" src="img/ui/mascot/k03.webp" alt=""><div class="aq-card lu" role="dialog"><div class="lu-s"><div class="lg-st s${wk}" style="${col(wk)}"></div><div class="lg-st s${k} lu-n" style="${col(k)}"></div><span class="lu-b lu-o">${leagueBadge(was, 118)}</span><i class="lu-r" style="${col(k)}"></i><span class="lu-b lu-w">${leagueBadge(n, 118)}</span><b class="lu-l" style="${col(k)}"></b></div>
     <em class="aq-h">${$t('lg_up_head')}</em><strong>${$t('lg_name', leagueName(n))}</strong><div class="lu-rail">${rail}</div><div class="aq-btns"><button class="mbtn green" data-lu-go>${$t('lg_go')}</button><button class="mbtn gold big" data-aq-ok>${$t('ok')}</button></div></div></div>`;
   o.onclick = e => { if (e.target.closest('[data-lu-go]')) { closeAcquisition(); openSheet('contest'); } else if (e.target === o || e.target.closest('[data-aq-ok]')) closeAcquisition(); };
   o.classList.add('on'); acquisitionTimer = setTimeout(closeAcquisition, 9000); buzz([14, 28, 38]);
@@ -8615,7 +8620,7 @@ function leagueCard(n) {
   card.animate([{ translate: '0 0' }, { translate: '0 9px' }, { translate: '0 -4px' }, { translate: '0 0' }], { duration: 260, delay: HIT });
   q('.lu>strong').animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: HIT + 60, fill: 'backwards' });
   q('.lu-rail .on').animate([{ transform: 'scale(.7)', opacity: .3 }, { transform: 'scale(1.5)', opacity: 1, offset: .6 }, { transform: 'scale(1.3)', opacity: 1 }], { duration: 320, delay: HIT + 380, fill: 'backwards' });
-  sfx.reel?.(); setTimeout(() => { if (!card.isConnected || !o.classList.contains('on')) return; sfx.thud?.(1); sfx.jackpot?.(); buzz([24, 30, 60]); fanfare(1); }, HIT);
+  sfx.reel?.(); setTimeout(() => { if (!card.isConnected || !o.classList.contains('on')) return; sfx.thud?.(1); sfx.jackpot?.(); buzz([24, 30, 60]); fanfare(1, card.parentNode); }, HIT);
 }
 const wireGrow = b => { const g = b.querySelector('[data-grow]'); if (g) g.onclick = () => openSheet('up'); };
 const wireResultUp = () => { const u = $('chres-up'); if (u) u.onclick = async () => { u.disabled = true; await loadPanel().catch(() => {}); $('chres').classList.remove('on'); armScrim(); openSheet('up'); }; };   // the gap to the next rival closes by growing
@@ -9800,9 +9805,11 @@ function renderQuickHelp() {
       const full = battery?.fullAtMs, at = full ? new Date(full).toLocaleTimeString(I18N.lang, { hour: 'numeric', minute: '2-digit' }) : '';
       title = beTop('h01', $t(firstMiruBatteryCard ? 'onb_battery_empty' : 'onb_battery_recharge'), 'gn');
       const rows = [];
+      const bAd = P?.bm?.ads?.find(a => a.id === 'Battery');   // the one reward that lifts this very wall comes first
+      if (bAd && bAd.left > 0) rows.push(['batad', ICONP.gift, $t(P.bm.passActive ? 'be_ad_pass' : 'be_ad')]);
       if (inboxCount() > 0) rows.push(['inbox', ICONP.gift, $t('be_inbox', inboxCount())]);
       if (P?.meta && dayKeys()[0] > 0) rows.push(['chal', ICONP.chal, $t('be_chal')]);
-      if (P?.meta?.contest) rows.push(['contest', ICONP.trophy, $t('be_contest')]);
+      if (P?.meta?.contest && rows.length < 3) rows.push(['contest', ICONP.trophy, $t('be_contest')]);
       if (rows.length < 3) rows.push(['up', ICONP.up, $t('energy_empty_upgrade')]);
       secondary = '';
       extra = `<div class="be-bat"><div class="be-cells">${Array.from({ length: cells }, (_, i) => `<i${i === 0 ? ` style="--p:${p.toFixed(3)}"` : ''}></i>`).join('')}</div>`
@@ -9871,6 +9878,12 @@ function renderQuickHelp() {
   panel.querySelector('section').classList.toggle('be', emptyCard);
   panel.querySelectorAll('[data-be-go]').forEach(b => b.onclick = async () => {
     const go = b.dataset.beGo; closeQuickHelp(); buzz(6);
+    if (go === 'batad') {
+      if (!P?.bm?.passActive && !(await fakeAd('Battery'))) return;
+      const was = S.energy, r = await api('watchAd', { slot: 'Battery' }); economyAdd(r);
+      if (r.ok) { noteAdGrant('Battery'); say2($t('be_ad_got', Math.max(0, r.state.energy - was)), 300, 28); sfx.unit(); buzz([10, 24, 14]); }
+      applyState(r.state); loadPanel().catch(() => {}); return;
+    }
     if (go !== 'inbox') await loadPanel().catch(() => {});
     if (go === 'contest' || go === 'chal') chalTab = go === 'contest' ? 'week' : 'day';
     openSheet(go === 'contest' ? 'chal' : go);
@@ -11027,14 +11040,20 @@ function lvConfetti(lay, x, y, wave) {
 // level-up (2026-12-15): the factory-reset / cloud ceremony's way of telling it, over the dimmed board. The medal drops in,
 // gold stars are drawn into it three times, the old number is knocked out and the new one slams in, then the card lists
 // what opened, one row at a time, and the button comes last. Any tap before the button skips to the end state.
+// digits have uneven side space and sit high in their line box: shift the drawn ink, not the box, onto the medal's middle
+function lvNum(el, n) {
+  const cs = getComputedStyle(el), px = parseFloat(cs.fontSize), c = document.createElement('canvas').getContext('2d'); c.font = cs.font; if ('letterSpacing' in c) c.letterSpacing = cs.letterSpacing;
+  const m = c.measureText(String(n)), dx = m.width / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, mid = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2, dy = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 - mid;
+  el.innerHTML = `<span style="display:block;transform:translate(${(dx / px).toFixed(3)}em,${(dy / px).toFixed(3)}em)">${n}</span>`;
+}
 async function lvRun(u, guideLevel, miruHint) {
   const { root, lay } = ceOpen(.84), K = CE.SK.gold, vw = ceVW(), vh = ceVH(), cx = vw / 2, short = vh < 760, ms = short ? 150 : 190;
   root.classList.add('ce-lv');
   const ty = Math.round(Math.max(short ? 130 : 150, vh * (short ? .2 : .22)));
   const md = ceEl(lay, 'ce-tgt ce-medal', { left: cx - ms / 2 + 'px', top: ty - ms * .42 + 'px', width: ms + 'px', height: ms * 319 / 360 + 'px' },
-    `<img src="img/ui/cel/medal.webp" alt=""><i class="ce-msh"><i></i></i><b class="ce-lvn" style="--nf:${String(u.to).length > 2 ? .29 : .38}">${u.from}</b>`);
+    `<img src="img/ui/cel/medal.webp" alt=""><i class="ce-msh"><i></i></i><b class="ce-lvn" style="--nf:${[.38, .38, .3, .21][Math.min(3, String(u.to).length)]}"></b>`);
   md.style.setProperty('--md', ms + 'px');
-  const num = md.querySelector('.ce-lvn'), my = ty - ms * .42 + ms * 319 / 360 * .375;
+  const num = md.querySelector('.ce-lvn'), my = ty - ms * .42 + ms * 319 / 360 * .393; lvNum(num, u.from);
   const ey = ceEl(lay, 'ce-lvey', { top: ty - ms * .42 - (short ? 52 : 60) + 'px' }, 'LEVEL UP!');
   ceA(md, [{ transform: 'translateY(-60vh) scale(.6)' }, { transform: 'translateY(10px) scale(1.04)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: CE.IN, fill: 'backwards' });
   ceA(ey, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 300, easing: CE.BACK, fill: 'backwards' });
@@ -11054,7 +11073,7 @@ async function lvRun(u, guideLevel, miruHint) {
   // the old number is knocked out, the new one slams down
   ceA(num, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-50px) rotate(-14deg) scale(.6)', opacity: 0 }], { duration: 200, easing: CE.IN, fill: 'forwards' });
   await ceWait(200);
-  num.textContent = u.to;
+  lvNum(num, u.to);
   ceA(num, [{ transform: 'scale(2.6)', opacity: 0 }, { transform: 'scale(.88)', opacity: 1, offset: .6 }, { transform: 'scale(1.06)', offset: .82 }, { transform: 'none', opacity: 1 }], { duration: 340, fill: 'forwards' });
   await ceWait(190); ceFlash(); sfx.payoff?.(7); sfx.thud?.(.8); buzz([30, 20, 60]); await ceStop(80);
   ceShake(CE.root, 14); ceRing(lay, cx, my, 220, K.ring); ceT(() => ceRing(lay, cx, my, 320, K.ring), 50); ceStars(lay, cx, my, 16, 150);
@@ -12003,9 +12022,10 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
     const fxk = AQFX[opts.fx] ? opts.fx : 'spot', [t1, t2, t3] = AQTILE[fxk];
     aqIcon.insertAdjacentHTML('afterbegin', `<i class="aq-tile" style="--t1:${t1};--t2:${t2};--t3:${t3}"></i>`); card.style.setProperty('--t3', t3);
     card.insertAdjacentHTML('afterbegin', `<i class="aq-fx2 fx-${fxk}">${AQSTAGE[fxk] ? `<b class="aq-stage" style="--s1:${AQSTAGE[fxk][0]};--s2:${AQSTAGE[fxk][1]}"></b>` : ''}${fxLayers(fxk)}</i>`);
-    // Miru pops up on the stage beside the prize; the stage clips her, so she never leaves the card
-    if (opts.miru) { card.classList.add('aq-m'); const m = document.createElement('img'); m.className = 'aq-miru'; m.src = `img/ui/mascot/${opts.miru}.webp`; m.alt = ''; card.querySelector('.aq-fx2').append(m);
-      if (!reduce) m.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(-6%)', offset: .65 }, { transform: 'none' }], { duration: 440, delay: 620, easing: 'ease-out', fill: 'backwards' }); }
+    // Miru rises from behind the card's top edge, her lower half hidden by the card (the level-up screen's art behind its button)
+    if (opts.miru) { const m = document.createElement('img'); m.className = 'aq-miru'; m.src = `img/ui/mascot/${opts.miru}.webp`; m.alt = '';
+      card.parentNode.insertBefore(m, card);   // anchored to the card box in CSS (.aq-anc), so later layout changes keep her in place
+      if (!reduce) m.animate([{ transform: 'translateY(90px)', opacity: 0 }, { transform: 'translateY(-14px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: 620, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }
     card.style.setProperty('--ry', (aqIcon.offsetTop + aqIcon.offsetHeight / 2) + 'px');
     if (pic) aqIcon.insertAdjacentHTML('beforeend', `<i class="aq-shine"><i></i></i><b class="aq-stamp">${$t('aq_stamp')}</b>`);
     const layers = [...card.querySelectorAll('.aq-fx2>i')], stamp = aqIcon.querySelector('.aq-stamp');
@@ -12018,7 +12038,7 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
       setTimeout(() => { if (card.isConnected) { buzz(major ? [20, 30, 50] : [14, 30]); sfx.thud?.(.6); } }, 460);
     }
   }
-  if (!reduce) fanfare(major ? 1 : .55);   // gains celebrate with a party: poppers, paper, petals, gems and coins (no light show)
+  if (!reduce) fanfare(major ? 1 : .55, card.parentNode);   // behind the card, so number and buttons stay clear; gains celebrate with a party: poppers, paper, petals, gems and coins (no light show)
   acquisitionTimer = setTimeout(closeAcquisition, opts.action || opts.btns ? 9000 : reduce ? 2500 : 5000);
   aqSfx(AQFX[opts.fx] ? opts.fx : 'rays');
   buzz(major ? [18, 25, 48, 22, 65] : [14, 28, 38]);

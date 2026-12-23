@@ -2,6 +2,29 @@
   "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
   "pending": [
     {
+      "id": "ab-spamcall",
+      "title": "AB 스팸 전화 미루 2장",
+      "priority": 2,
+      "board": "미루 발주 보드",
+      "dest": "tools/game-page/ui/mascot/",
+      "refs": [
+        "docs/design/mascot/canon/miru-character-sheet.png",
+        "docs/design/mascot/canon/miru-sd-ref-v2.png"
+      ],
+      "doc": "docs/design/commission-ab-spamcall.md",
+      "ordered": "2026-12-23",
+      "expected": "2026-12-27",
+      "status": "open",
+      "items": [
+        {
+          "id": "t01"
+        },
+        {
+          "id": "j09"
+        }
+      ]
+    },
+    {
       "id": "aa1-trophies",
       "title": "AA1 주간전 트로피 6종",
       "priority": 2,

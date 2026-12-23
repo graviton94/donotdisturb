@@ -99,7 +99,7 @@ const fails = []; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAI
   // 8. pass sheet
   await p.evaluate(() => { closeAll(); __sheet('pass'); }); await p.waitForTimeout(900);
   await shot('6-pass');
-  check((await p.$eval('#sheet-b', e => e.innerText)).includes(await g('pass_clock_excluded')), 'pass shows overclock-excluded note');
+  check(await p.$eval('#sheet-b .pv .pv-n', e => /2,200/.test(e.textContent)) && await p.$$eval('#sheet-b .foot span', e => e.length <= 2), 'pass: the price basis sits inside the list it explains, the foot keeps two lines');
 
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   check(!overflow, 'no horizontal overflow at 360px');
