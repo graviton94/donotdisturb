@@ -237,7 +237,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 .pz::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;z-index:-1}
 .pz-band{position:absolute;left:16px;top:-12px;display:inline-flex;align-items:center;gap:5px;font:900 12px/1 "Pretendard";padding:6px 12px;border-radius:99px;box-shadow:0 3px 0 rgba(0,0,0,.28);z-index:2}
 .pz-band img{width:16px;height:16px}
-.pz-on{position:absolute;right:14px;top:-10px;font:800 11px/1 "Pretendard";padding:5px 9px;border-radius:99px;background:#34C759;color:#fff;z-index:2}
+.pz-own{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;margin-top:12px;border-radius:16px;background:#34C75926;border:1.5px solid #34C759;color:#fff;font:800 15px/1 "Pretendard"}.pz-own svg{width:18px;height:18px;color:#5BE584}.pz-own span{padding:5px 9px;border-radius:99px;background:#34C759;color:#062B12;font-size:12px}
 .pz-head{display:flex;gap:10px;align-items:center}.pz-txt{flex:1;min-width:0}
 .pz-name{font:900 24px/1.1 "Pretendard";letter-spacing:-.03em}
 .pz-hook{margin-top:4px;font:700 13.5px/1.35 "Pretendard";opacity:.92}
@@ -1153,7 +1153,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .fanfare.under{position:absolute;z-index:auto}
 #l3 .l3-mid{z-index:1}#l3 .l3-mid.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}.fanfare i{position:absolute;display:block;margin:-8px 0 0 -8px;will-change:transform}.fanfare .ff-paper{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}.fanfare .ff-petal{border-radius:80% 0 80% 0}.fanfare .ff-solid{background-size:contain;background-repeat:no-repeat;background-position:center}
 .rw-card{padding-top:64px!important;margin-top:56px;translate:0 -60px;background:radial-gradient(ellipse at 50% 0,#FFD66B44,transparent 70%),var(--m-s-low)!important;border:2px solid #FFC23D!important;box-shadow:0 0 0 4px #FFC23D22,0 16px 45px #0006!important}
-.rw-card:has(.rw-it:nth-child(3)){translate:0 -100px}
+.rw-card:has(.rw-it:nth-child(3)){translate:0 -70px}
 .rw-head{position:absolute;left:50%;top:-74px;width:240px;height:130px;transform:translateX(-50%);pointer-events:none}
 .rw-head img{position:absolute;border-radius:0!important;object-fit:contain;filter:drop-shadow(0 4px 6px #0005)}
 .rw-head .rw-box{left:50%;top:0;width:118px!important;height:118px!important;margin-left:-59px;z-index:2}
@@ -1169,6 +1169,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .pr-card{gap:10px}.pr-rows{width:100%;display:grid}.pr-r{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid var(--g-line);font:700 14px/1.2 var(--font)}.pr-r b{font:800 15px/1 var(--font);transform-origin:right center}.pr-r.hi b{font-size:21px;color:#1E7BE0}.pr-card.sync .pr-r.hi b{color:#8A5CF0}
 .pr-go{color:#fff;background:linear-gradient(#7CC8FF,#2F8CFF)}.pr-card.sync .pr-go{background:linear-gradient(#B79CFF,#7C4DFF)}
 .rw-it b{position:relative;display:block;width:100%;height:34px}.rw-grid.one .rw-it b{width:150px;height:44px}.rw-it span{font:700 11px/1.2 var(--font);opacity:.75}
+@media(max-height:700px){.rw-card:has(.rw-it:nth-child(3)){translate:0 -36px;padding-top:56px!important}.rw-grid:not(.one) .rw-it{padding:7px 6px 6px;gap:2px}.rw-grid:not(.one) .rw-it img{width:42px!important;height:42px!important}}
 #dock{position:fixed;z-index:var(--z-chrome);left:10px;right:10px;bottom:calc(var(--sb,0px) + 10px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px;border-radius:24px;background:var(--m-s-low);border:1px solid var(--g-line);box-shadow:0 6px 20px #0003}
 #dock[hidden]{display:none}#dock #stage-footer{position:relative;inset:auto;margin:0;padding:0;min-height:52px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 11px/1 var(--font)}#dock #stage-footer svg{width:22px;height:22px}
 #dock .cnt{position:absolute;top:3px;right:calc(50% - 22px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF3B30;color:#fff;font:800 10px/17px var(--font);box-shadow:0 0 0 2px var(--m-s-low,#fff)}#dock .cnt:empty{display:none}#dock [data-dock=inbox].has svg{animation:giftW 1.6s ease-in-out infinite}@keyframes giftW{0%,70%,100%{rotate:0deg}78%{rotate:-12deg}86%{rotate:12deg}94%{rotate:-6deg}}
@@ -1537,7 +1538,7 @@ body:has(#l3:not([hidden]),#chres.on,#ret.on.tight) #miru{visibility:hidden}@med
 html:lang(en) #sheet :is(.book-i>span,.own-a>span,.dk-t>b){white-space:normal;overflow:visible;font-size:10px;line-height:1.1;letter-spacing:-.02em}html:lang(en) #sheet .dk>span>em{font-size:9px;letter-spacing:-.04em;white-space:normal;overflow:visible;line-height:1.05}#sheet .it .fxl,html:lang(en) #sheet :is(.gbu .note,.g19-upgrade){white-space:normal!important;overflow:visible;line-height:1.3}
 /* confirm popup: the thing itself on a coloured stage, then what you get and the price on white */
 #cf .box{overflow:hidden;padding:0 18px 18px;background:#F6F3FB!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 0 0 4px #fff,0 26px 60px rgba(0,0,0,.5)}#cf{--p1:#FFF0A8;--p2:#FF9F2E;--p3:#D8481F}#cf[data-kind=use]{--p1:#9BE4FF;--p2:#2F9BEF;--p3:#1D4DBE}#cf[data-kind=choose]{--p1:#D9B4FF;--p2:#7A44E0;--p3:#331A80}#cf[data-kind=erase]{--p1:#FFB0A0;--p2:#E8463A;--p3:#7E1420}
-#cf-p:empty{display:none}.cf-gets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px}.cf-gets.n1,.cf-gets.n3{grid-template-columns:1fr}.cf-gets span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;box-sizing:border-box;padding:9px 6px;border-radius:14px;background:#fff;border:1.5px solid #E3DDF0}.cf-gets img{width:36px;height:36px;object-fit:contain}.cf-gets b{font:800 13.5px/1.25 var(--font);color:#1A1E40}.cf-gets small{font:800 11.5px/1 var(--font);color:#0F8446}.cf-gets.n1 b,.cf-gets.n2 b{font-size:20px}.cf-gets.n3 span,.cf-gets.n5 span{flex-direction:row;justify-content:flex-start;gap:8px;min-height:48px;padding:5px 9px;text-align:left}.cf-gets.n3 img,.cf-gets.n5 img{flex:none;width:30px;height:30px}.cf-gets.n3 span{padding-left:14px}.cf-gets.n5 span:last-child{grid-column:1/-1;justify-content:center}@media (max-height:700px){.cf-gets.n4 span{flex-direction:row;justify-content:flex-start;gap:8px;min-height:48px;padding:5px 9px;text-align:left}.cf-gets.n4 img{flex:none;width:30px;height:30px}#cf .pt .ico{width:84px!important;height:84px!important}}#cf .cf-note{display:block;margin-top:8px;font:600 12.5px/1.35 var(--font);color:#6B6480}.cf-fx{display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:99px;background:#DDF6E6;color:#0B7A3C;font:900 18px/1.1 var(--font)}
+#cf-p:empty{display:none}.cf-gets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px}.cf-gets.n1,.cf-gets.n3{grid-template-columns:1fr}#acquisition .cf-gets{width:100%}#acquisition .cf-gets span{flex-direction:row;justify-content:flex-start;gap:7px;min-height:46px;padding:6px 8px;text-align:left}#acquisition .cf-gets img{width:28px;height:28px;flex:none}.cf-gets span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;box-sizing:border-box;padding:9px 6px;border-radius:14px;background:#fff;border:1.5px solid #E3DDF0}.cf-gets img{width:36px;height:36px;object-fit:contain}.cf-gets b{font:800 13.5px/1.25 var(--font);color:#1A1E40}.cf-gets small{font:800 11.5px/1 var(--font);color:#0F8446}.cf-gets.n1 b,.cf-gets.n2 b{font-size:20px}.cf-gets.n3 span,.cf-gets.n5 span{flex-direction:row;justify-content:flex-start;gap:8px;min-height:48px;padding:5px 9px;text-align:left}.cf-gets.n3 img,.cf-gets.n5 img{flex:none;width:30px;height:30px}.cf-gets.n3 span{padding-left:14px}.cf-gets.n5 span:last-child{grid-column:1/-1;justify-content:center}@media (max-height:700px){.cf-gets.n4 span{flex-direction:row;justify-content:flex-start;gap:8px;min-height:48px;padding:5px 9px;text-align:left}.cf-gets.n4 img{flex:none;width:30px;height:30px}#cf .pt .ico{width:84px!important;height:84px!important}}#cf .cf-note{display:block;margin-top:8px;font:600 12.5px/1.35 var(--font);color:#6B6480}.cf-fx{display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:99px;background:#DDF6E6;color:#0B7A3C;font:900 18px/1.1 var(--font)}
 #cf .pt{margin:0 -18px 16px;padding:20px 16px 16px}#cf .pt .ico{width:104px;height:104px;margin:0 auto 8px}#cf .pt .ico img{filter:drop-shadow(0 7px 8px #0005)}#cf .pt .ico img.app{border-radius:26px;box-shadow:0 0 0 4px #fff,0 8px 16px #0005;filter:none;width:92px;height:92px;margin:6px}#cf .pt h3{margin:0;font:900 23px/1.25 var(--font);color:#fff;text-shadow:0 2px 0 #0003}
 #cf .what{font:700 14.5px/1.5 var(--font);color:var(--m-on-surface);margin:0 0 10px}#cf .price{font-weight:900;font-size:30px;margin:0 0 16px}#cf .price:empty,#cf[data-kind=erase] .price{display:none}#cf .price img{width:30px!important;height:30px!important;margin:0 4px 0 0!important;object-fit:contain;vertical-align:-5px!important}#cf[data-kind=erase] .what{margin-bottom:16px}#cf[data-kind=erase] .row button#cf-ok{background:linear-gradient(180deg,#FF7A6B,#D8291F);box-shadow:0 3px 0 #2A1E14}
 #sheet .pst-gb{--p1:#E2C2FF;--p2:#8A55EC;--p3:#36208C;--p4:#25156A;text-align:left}#sheet .pst-gb .pst-t b{color:#fff;font-size:38px;margin:4px 0 6px}#sheet .pst-gb .pst-t b.gb-t{font-size:20px;margin:0 0 10px}#sheet .pst-gb em svg{width:15px;height:15px;margin:0}#sheet .pst-gb .note{display:block;margin:8px 0 0;font:700 12.5px/1.35 var(--font)}#sheet .pst-gb em{position:absolute;right:14px;top:14px}
@@ -4039,7 +4040,7 @@ function burstRow(b, k, quiet) {
 /** A new swipe while the tally is still on screen: bank it at once. */
 function finishPlate() {
   timeline.length = 0; tokens.length = 0;
-  plate.phase = 'idle'; busy = false; contestBank(); if (S) applyState(S);
+  plate.phase = 'idle'; busy = false; contestBank(); setTimeout(growTick, 40); if (S) applyState(S);
   wallet.to = wallet.v; wallet.t = Math.min(wallet.t, .999);
 }
 function waveHit(w) {
@@ -4070,7 +4071,7 @@ function payoff(onPaid) {
   after(.16 + .62 + (plate.capMode ? 2.35 : .6), () => {
     plate.phase = 'fly';
     tokens.push({ x0: 195, y0: REVEAL_Y, cx: 380, cy: 160, x1: 195, y1: 52, t: 0, dur: .4, col: [255, 214, 107], r: 10, big: ptsBoard() ? chal.gain ? '+' + chal.gain : '' : fmtL(plate.total), done: () => {
-      plate.phase = 'idle'; busy = false; contestBank();
+      plate.phase = 'idle'; busy = false; contestBank(); setTimeout(growTick, 40);
       if (S) animateWalletTo(L(S.wallet));
       if (!onPaid?.() && plate.record && !chal && !onbActive() && vnIdle() && !miruPg) {
         miruSay('j02', 'best', { gap: 4000 });
@@ -4097,7 +4098,7 @@ function slam() { // end of the count-up: the screen glass takes the hit
 }
 function addWallet(x) { animateWalletTo(Ladd(wallet.v, x)); }
 function animateWalletTo(total) {
-  { const g = Lsub(total, wallet.shown); if (g > -Infinity && wallet.shown > -Infinity && (laneFold || twistEnd && performance.now() - twistEnd < 6000)) stageGain = Ladd(stageGain, g); if (g > -Infinity && wallet.shown > -Infinity && !(wallet.note && wallet.note.unit)) { wallet.note = { text: '+' + fmtL(g) + ' P', t: 0 }; plate.labelT = Math.max(plate.labelT, .94); } }   // the gain takes the chain word's place: never both
+  { const g = Lsub(total, wallet.shown); if (g > -Infinity && wallet.shown > -Infinity && (laneFold || twistEnd && performance.now() - twistEnd < 6000)) stageGain = Ladd(stageGain, g); if (g > -Infinity && wallet.shown > -Infinity) { if (laneFold) wallet.note = { text: '+' + fmtL(g) + ' P', t: 0 }; plate.labelT = Math.max(plate.labelT, .94); } }   // the gain takes the chain word's place: never both
   wallet.from = wallet.shown; wallet.to = total; wallet.v = total; wallet.t = 0; wallet.dur = (total - wallet.from >= 1 || plate.newBest ? FP.payout.largeWalletCountMs : FP.payout.walletCountMs) / 1000; wallet.tick = 0;
   kick(wallet.s, 9); sfx.land(); ripple(HUDP.x, HUDP.y, .02);
   if (!reduce) $('stage-p').animate([{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 360, easing: 'cubic-bezier(.2,1.6,.4,1)' });
@@ -4313,7 +4314,7 @@ function draw(t) {
   ctx = uctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ui.width, ui.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   hudPPaint();   // the total lives in the DOM capsule; the canvas only draws the gain sticker below it
   if (!chal) {
-  if (wallet.note) { const f = clamp(1 - wallet.note.t / 1.1, 0, 1); const nu = wallet.note.unit; gtext(wallet.note.text, laneFold ? 66 : HUDP.x + (nu ? 40 : 0), laneFold ? HUDP.y + 7 - wallet.note.t * 4 : HUDP.y + (nu ? 34 : 40 - wallet.note.t * 10), laneFold ? 17 : nu ? 20 : 22, { rot: nu ? -.12 : 0, appear: wallet.note.t * 5, alpha: Math.min(1, f * 3), top: '#FFFFFF', bot: nu ? '#7CE0FF' : '#FFB020', wob: 1.5, t }); }
+  if (wallet.note && laneFold) { const f = clamp(1 - wallet.note.t / 1.1, 0, 1); gtext(wallet.note.text, 66, HUDP.y + 7 - wallet.note.t * 4, 17, { appear: wallet.note.t * 5, alpha: Math.min(1, f * 3), top: '#FFFFFF', bot: '#FFB020', wob: 1.5, t }); }
   }
   ctx.save(); shaken();
   const live = plate.phase !== 'idle';
@@ -4430,7 +4431,7 @@ function frame(now) {
     wallet.tick -= dt; if (wallet.tick <= 0) { sfx.coin(e); wallet.tick = .045; kick(wallet.s, 1.5); }
     if (wallet.t >= 1) {
       wallet.shown = wallet.to; const u = splitL(wallet.to).unit;
-      if (u !== wallet.unit) { wallet.unit = u; kick(wallet.us, 26); sfx.unit(); phone('ui.levelup', .4); buzz([40, 30, 80]); wallet.note = { text: $t('unit_reached', u), t: 0, unit: 1 }; plate.labelT = Math.max(plate.labelT, .94); ripple(HUDP.x, HUDP.y, .04); chroma = .015; for (let i = 0; i < 20; i++) { const a = rnd() * 6.28, sp = 100 + rnd() * 260; spawn('GLASS', HUDP.x, HUDP.y, Math.cos(a) * sp, Math.sin(a) * sp, .8, [255, 230, 150], 3 + rnd() * 4); } }
+      if (u !== wallet.unit) { wallet.unit = u; kick(wallet.us, 26); sfx.unit(); phone('ui.levelup', .4); buzz([40, 30, 80]); linePop({ text: $t('unit_reached', u), life: 1.3, size: 22, col0: ['#FFFFFF', '#7CE0FF'] }); ripple(HUDP.x, HUDP.y, .04); chroma = .015; for (let i = 0; i < 20; i++) { const a = rnd() * 6.28, sp = 100 + rnd() * 260; spawn('GLASS', HUDP.x, HUDP.y, Math.cos(a) * sp, Math.sin(a) * sp, .8, [255, 230, 150], 3 + rnd() * 4); } }
       else kick(wallet.s, 5);
     }
   }
@@ -6678,7 +6679,7 @@ window.onPurchase = (id, ok, reason) => { const w = waits[id]; delete waits[id];
   api('snapshot').then(async st => {
     await afterAct({ ok: true, state: st }, null, null);
     const pass = P.bm.activeSpeedPass;
-    if (pass && pass.until !== prior?.until) activateSpeedVisual(pass);
+    if (pass && pass.until !== prior?.until) passGot(pass.id);
     else toast($t('purchase_restored'), 'ok');
   }).catch(() => toast($t('purchase_failed'), 'err')); } };
 window.onRank = (id, ok, reason, info) => { const w = waits[id]; delete waits[id]; if (w) w({ ok, reason, info }); };
@@ -6773,15 +6774,16 @@ function renderPass(b) {
     Ultra: { name: $t('ultra_pass'), tag: $t('pz_tag_ultra'), hook: $t('pz_hook_away'), art: 'ultra', big: passBig(m.passValues?.Ultra, '×8'), won: 99000, active: m.speedPass === 'Ultra',
       perks: [...passSpeedPerks(m.passValues?.Ultra, passSpeedLine('Ultra', null, $t('game_speed_8_all_day'))), ['prestige', $t('backup_files_gb_4')], ['daily-data', $t('data_200_daily')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
   };
+  const RANK = ['month', 'Turbo', 'Ultra'], now = m.speedPass || (m.passActive ? 'month' : ''), nowAt = RANK.indexOf(now);
   const card = kind => {
     const c = T[kind], v = passValue(kind), id = passId(kind), price = priceOf(id, c.won), krw = !STORE.prices[id] || /₩/.test(STORE.prices[id]);
     const art = `<div class="pz-art">${c.big ? `<b class="pz-big">${c.big}</b>` : ''}<img src="img/bm/pass-${c.art}.webp" onerror="this.onerror=null;${c.fb ? `this.src='${c.fb}'` : `this.remove()`}" alt=""></div>`;
     return `<div class="pz pz-${kind}">
-      <div class="pz-band">${kind === 'Ultra' ? perkImg('crown') : ''}${c.tag}</div>${c.active ? `<span class="pz-on">${$t('active')}${m.passDaysLeft != null ? ' · ' + $t(m.passExpiryEstimated ? 'days_left_about' : 'days_left_n', Math.max(1, m.passDaysLeft)) : ''}</span>` : ''}
+      <div class="pz-band">${kind === 'Ultra' ? perkImg('crown') : ''}${c.tag}</div>
       <div class="pz-head"><div class="pz-txt"><div class="pz-name">${c.name}</div><div class="pz-hook">${c.hook}</div>
         ${kind === 'month' ? `<div class="pz-x"><b>${$t('pv_up_to', xStr(v.valueX))}</b><span>${$t('value')}</span></div>` : ''}</div>${art}</div>
       <div class="pz-perks">${c.perks.map(([i, t]) => `<div>${perkImg(i)}<span>${t}</span></div>`).join('')}</div>
-      <button class="pz-buy" data-act="buyPass" data-kind="${kind}"><b>${price}</b><small>${$t('per_30_days')}${krw ? ' · ' + $t('pz_per_day', won(Math.round(c.won / 30))) : ''}</small></button>
+      ${RANK.indexOf(kind) > nowAt ? `<button class="pz-buy" data-act="buyPass" data-kind="${kind}"><b>${price}</b><small>${$t('per_30_days')}${krw ? ' · ' + $t('pz_per_day', won(Math.round(c.won / 30))) : ''}</small></button>` : `<div class="pz-own">${ic('ok')}<b>${kind === now ? $t('active') : $t('pz_included', T[now].name)}</b>${kind === now && m.passDaysLeft != null ? `<span>${$t(m.passExpiryEstimated ? 'days_left_about' : 'days_left_n', Math.max(1, kind === 'month' ? m.passDaysLeft : m.speedDaysLeft ?? m.passDaysLeft))}</span>` : ''}</div>`}
       ${passTable(kind)}</div>`;
   };
   b.innerHTML = card('month') + card('Turbo') + card('Ultra')
@@ -7683,7 +7685,7 @@ const DONE = { buy: $t('app_bought_add_it_to'), upgradeN: $t('upgraded'), buyDat
   claimRookie: $t('today_s_data_50_claimed'), buyItem: $t('used'), watchAd: $t('reward_claimed'), buyPass: $t('pass_started'), premium: $t('premium_raised'),
   buyBackup: $t('backup_shop_upgraded'), buyCloud: $t('cloud_shop_upgraded'), attend: $t('checked_in'), claimMissions: $t('mission_reward_claimed'), setDeck: $t('deck_updated'), buyPro: $t('pro_bought'), buyEvent: $t('card_bought'), buyAssist: $t('assist_bought'), setCards: $t('cards_updated'), claimBook: $t('book_reward_claimed') };
 async function afterAct(o, failMsg, act) {
-  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !['buy','upgradeN','buyPass',...POPUP_ACTS].includes(act) && !(GROW() && ['premium', 'buyItem'].includes(act)) && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
+  if (o.ok) { sfx.badge(); phone('ui.bonus', .3); buzz(12); if (act && DONE[act] && !['buy','upgradeN','buyPass',...POPUP_ACTS].includes(act) && !REWARD_ACTS.has(act) && !(GROW() && ['premium', 'buyItem'].includes(act)) && !(GAIN_SAYS[act] && performance.now() - gainAt < 400)) toast(DONE[act], 'ok'); } else { sfx.snap(); toast(failMsg || $t('not_right_now'), 'err'); }
   const st = o.state || await api('snapshot');
   applyState(st); wallet.v = wallet.to = wallet.shown = L(st.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(st);
   armReset = false;
@@ -11456,7 +11458,7 @@ function growTick() {
   const kind = growKind(), key = 'grow-' + kind, n = +(localStorage.getItem(key) || 0); if (!kind) { growWait = 0; return; }
   if (n >= 3) { growNext = Infinity; return; }
   if (swipes > growNext && !growWait) growWait = performance.now();
-  if (growWait && performance.now() - growWait > 6500) { growWait = 0; growNext = swipes + 3; return; }   // its moment never came: try again a little later
+  if (growWait && performance.now() - growWait > 6500) { growWait = 0; growNext = swipes + 1; return; }   // its moment never came: try again a little later
   if (busy || boardBusy || pointer || awaitingSwipe || plate.phase !== 'idle' || spotOn || laneFold || lvPend && paceOk() || !vnIdle() || guideCovered()) return;
   const r = spotlight(document.querySelector(`#dock [data-dock="${kind}"]`), { ms: 7000, onFinish: dismissGuide }); if (!r || !r.width) { spotOff(); return; }
   growNext = swipes + 8; growWait = 0; localStorage.setItem(key, n + 1); growOn = { kind, t: performance.now() }; pointerGuide = 'grow'; track('grow_lesson', { kind, n: n + 1 });
@@ -12057,6 +12059,7 @@ function flyReward(rect, iconHtml, caption) {
     { transform:`translate(${endX}px,${endY}px) scale(.52)`, opacity:.08 },
   ], { duration: reduce ? 420 : 750 }).onfinish = () => token.remove();
 }
+const itemName = id => id === 'Overclock' ? $t('overclock_name') : (P.bm.items.find(z => z.id === id)?.label || '').split(' (')[0].replace(/\s*×2$/, '');
 const REWARD_HEAD = { attend: 'reward_head_attend', claimMissions: 'reward_head_missions', claimBook: 'reward_head_book', claimGrowthMission: 'reward_head_growth', claimAchievementRank: 'reward_head_ach', claimRookie: 'reward_head_rookie', watchAd: 'reward_head_ad' };
 const REWARD_ACTS = new Set(['attend','claimMissions','claimBook','claimGrowthMission','claimAchievementRank','claimRookie','watchAd','buyData','buyStarter','buyRookie','buyItem','premium']);
 // "put in deck" from the purchase card: open the deck, let the old app fly out and the new one drop into its slot, then the power rolls up
@@ -12120,9 +12123,8 @@ function afterVisual({ type, from, prior, args = {}, reward, paidProduct = null 
     return;
   }
   if (type === 'buyPass') {
-    if (P.bm.activeSpeedPass && P.bm.activeSpeedPass.until !== prior.bm.activeSpeedPass?.until) activateSpeedVisual(P.bm.activeSpeedPass);
-    else if (P.bm.passActive && paidProduct) showAcquisition(DIMG, $t('pass_started'), '', true, { fx: 'crown' });
-    else if (P.bm.passActive) flyReward(from, DIMG, $t('pass_started'));
+    const kind = args.kind || Object.keys(P.bm.passProductIds || {}).find(k => P.bm.passProductIds[k] === paidProduct);
+    if (kind && P.bm.passActive) passGot(kind);
     if (paidProduct && $('acquisition').classList.contains('on')) miruPurchaseProduct = paidProduct;
     return;
   }
@@ -12141,21 +12143,27 @@ function afterVisual({ type, from, prior, args = {}, reward, paidProduct = null 
     if (pieces > 0) items.push({ img: 'img/ui/piece.webp', amt: '+' + pieces, label: $t('piece_name') });
     if (vouchers > 0) items.push({ img: 'img/bm/badge-star-on.webp', amt: '+' + vouchers, label: $t('voucher_name') });
     if (actualP > 0n || reward) items.push({ img: 'img/bm/currency-p.webp', amt: '+' + (reward ? P$(reward.rewardP, reward.rewardPShort) : P$(actualP.toString())), label: 'P' });
-    (P.bm.items || []).forEach(it => { const was = (prior.bm.items || []).find(z => z.id === it.id)?.tickets || 0; if (it.tickets > was) items.push({ img: `img/bm/${ITEM_IMG[it.id] || 'boost-power-bank'}.webp`, amt: '×' + (it.tickets - was), label: (it.label || '').split(' ')[0] }); });
+    (P.bm.items || []).forEach(it => { const was = (prior.bm.items || []).find(z => z.id === it.id)?.tickets || 0; if (it.tickets > was) items.push({ img: `img/bm/${ITEM_IMG[it.id] || 'boost-power-bank'}.webp`, amt: '×' + (it.tickets - was), label: itemName(it.id) }); });
+    const used = args.item || args.slot, mins = { Boost: 'boostLeftMin', Overclock: 'overclockLeftMin' }[used];
+    if ((type === 'buyItem' || type === 'watchAd') && !items.length) {
+      const img = `img/bm/${ITEM_IMG[used] || AD_IMG[used]}.webp`, left = mins ? Math.round((P.bm[mins] - prior.bm[mins]) / 5) * 5 : 0, was = a => prior.apps.find(z => z.id === a.id)?.level ?? a.level, up = P.apps.find(a => a.level > was(a));
+      if (left > 0) items.push({ img, amt: $t('rw_minutes', left), label: '', name: itemName(used) });
+      else if (used === 'BackupBoost') items.push({ img, amt: '×2', label: '', name: itemName(used) });
+      else if (used === 'FreeUpgrade' && up) items.push({ img: `icons/${up.id}.svg`, amt: '+' + (up.level - was(up)), label: 'Lv ' + up.level, name: up.name });
+    }
     if (!items.length && energy > 0) items.push({ img: 'img/bm/currency-battery.webp', amt: '+' + energy, label: $t('energy') });
     if (type === 'buyItem' && energy > 0 && items.length <= 1 && !paidProduct) {
       sfx.unit(); buzz([14, 30, 20]);
       return showAcquisition('<img src="img/bm/currency-battery.webp" alt="">', $t('battery_charged'), $t('aq_charge_sub', prior.state.energy, P.state.energy), true, { fx: 'charge', miru: 'k05', head: $t('aq_head_charge') });
     }
     sfx.unit(); buzz([14, 30, 20]);
-    showReward($t(REWARD_HEAD[type] || 'reward_got'), items.length ? items : [{ img: 'img/ui/gift.webp', amt: label, label: '' }], paidProduct);
+    showReward(items[0]?.name || (REWARD_HEAD[type] ? $t(REWARD_HEAD[type]) : type === 'buyItem' ? itemName(used) : DONE[type] || $t('reward_got')), items.length ? items : [{ img: 'img/ui/gift.webp', amt: label, label: '' }], paidProduct);
   }
 }
-function activateSpeedVisual(pass) {
-  const multiplier = (pass.speedPermille / 1000).toLocaleString(I18N.lang);
-  showAcquisition('<img src="img/bm/boost-time-warp.webp" alt="">', $t('speed_applied', speedName(pass.id), multiplier),
-    $t('speed_apply_hint', pass.dataDaily), true, { fx: 'warp', miru: 'k02' });
-  autoClock = Math.min(autoClock, S.autoIntervalMs / 1000);
+function passGot(kind) {   // the pass itself on the stage, and under it the same perk pictures its card shows
+  const at = document.querySelector(`#sheet-b .pz-${kind} .pz-head`);
+  showAcquisition(`<img src="img/bm/pass-${{ month: 'monthly', Turbo: 'turbo', Ultra: 'ultra' }[kind]}.webp" alt="">`, $t('pass_on', { month: $t('monthly_pass'), Turbo: $t('turbo_pass'), Ultra: $t('ultra_pass') }[kind]), '', true,
+    { fx: kind === 'month' ? 'crown' : 'warp', miru: 'k02', extra: at ? cfFrom(at, '.pz', '.pz-perks>div') : '' });
 }
 
 // back from away: the app paid the time away (AwayClock) and hands the result here
