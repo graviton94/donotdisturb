@@ -6,4 +6,6 @@
     <string name="push_gift_ready_body">"선물함에 그대로 있어요."</string>
     <string name="push_return_reminder_title">"오늘의 도전이 열렸어요"</string>
     <string name="push_return_reminder_body">"미루가 몸 풀고 있어요. 같이 밀러 올래요?"</string>
+    <string name="push_contest_last_title">"이번 주 주간전이 곧 끝나요"</string>
+    <string name="push_contest_last_body">"미루가 순위표 앞에서 기다려요. 한 번 더 할래요?"</string>
 </resources>

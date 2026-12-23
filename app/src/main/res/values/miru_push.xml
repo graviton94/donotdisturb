@@ -6,4 +6,6 @@
     <string name="push_gift_ready_body">"It's still in your gift box."</string>
     <string name="push_return_reminder_title">"Today's challenge is open"</string>
     <string name="push_return_reminder_body">"Miru is warming up. Come swipe?"</string>
+    <string name="push_contest_last_title">"The weekly contest ends soon"</string>
+    <string name="push_contest_last_body">"Miru is by the ranking. One more go?"</string>
 </resources>

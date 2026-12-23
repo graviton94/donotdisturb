@@ -508,6 +508,7 @@ class GameBridge(private val context: Context) {
                 if (reason != "processing") synchronized(lock) {
                     if (rankPrefs.getString(kind, null) == raw) rankPrefs.edit().remove(kind).apply()
                 }
+                if (reason == null && kind == "contest") reminders.contestPlayed(now())
                 cb("onRank", id, reason == null, reason ?: "ok", null)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { cb("onRank", id, false, "error", null) }

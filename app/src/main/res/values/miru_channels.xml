@@ -3,4 +3,5 @@
     <string name="miru_channel_energy">Battery reminders</string>
     <string name="miru_channel_gift">Gift reminders</string>
     <string name="miru_channel_return">Comeback reminders</string>
+    <string name="miru_channel_contest">Contest reminders</string>
 </resources>

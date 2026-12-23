@@ -1972,3 +1972,8 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 - 규칙: 누구나 읽고, 쓰기는 Functions만 한다. `deleteAccount`는 내 왕관 문서도 지운다.
 - 앱 `rankTop` 응답: `champ: {name, score, face, me}`(없으면 빠짐)와 각 줄의 `champ: true|false`.
 - 검사: `functions/test_weekly_rank.py` `ChampionTest`, `tools/game-page/contesttest.js`.
+
+## 12-23 주간전 마감 알림 (화면 세션)
+- `MiruReminderKind.Contest("contest")` 추가. `MiruReminderPolicy.contestCallAt(now, zoneOffsetMs)`가 부를 시각을, `contestEnd(at)`가 주간전 마감(월요일 0시 UTC)을 준다. 호스트는 `Departure.contestAt`에 넣는다.
+- 다른 알림은 그대로 하루 한 번. 마감 알림만 앞 알림과 3시간 띄우면 보낸다(주 1회).
+- 호스트: 서버가 주간전 기록을 받으면 `contestPlayed(now)`로 그 주를 표시한다.

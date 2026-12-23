@@ -73,6 +73,10 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
     await q.waitForSelector('#chres.on .wk-kg', { timeout: 20000 }).catch(() => errors.push('first place of the week gets no crown')); await q.waitForTimeout(2800); ok(await q.evaluate(() => !!document.querySelector('.wk-up.kg') && document.querySelector('.wk-kg')?.style.opacity === ''), 'the crown never lands');
     await q.evaluate(() => window.__sheet('chal')); await q.waitForTimeout(700); await q.evaluate(() => document.querySelector('[data-chtab=week]').click()); await q.waitForSelector('.lg-kg.me', { timeout: 5000 }).catch(() => errors.push('my own crown is not on the ladder')); await k.close(); }
 
+  // the week that ended stands on the trophy shelf, once
+  { const k = await b.newContext({ viewport: { width: 360, height: 780 } }), q = await k.newPage(); q.on('pageerror', e => errors.push('cups: ' + e.message)); await q.goto(URL0 + '/index.html?notitle&noftue&noattend&crown=me&auto=0&novn&week&lang=ko'); await q.waitForTimeout(2500);
+    await q.evaluate(() => { document.querySelector('#acquisition.on [data-aq-ok]')?.click(); window.__sheet('contest'); }); await q.waitForTimeout(1500); await q.evaluate(() => window.__sheet('rec')); await q.waitForTimeout(600);
+    ok(await q.evaluate(() => JSON.parse(localStorage.ctCups || '[]').length === 1 && document.querySelectorAll('.cup:not(.no)').length === 1 && !!document.querySelector('.cup.top') && !document.querySelector('[data-cup-go]')), 'last week is not on the trophy shelf'); await k.close(); }
   // mastery: medals show in the achievements sheet
   await p.evaluate(() => window.__sheet('ach')); await p.waitForTimeout(700); ok(await p.evaluate(() => document.querySelectorAll('.ms-g .ms').length) === 6, 'mastery cards missing');
   await p.evaluate(() => window.__medal({ id: 'combo', tier: 3 })); await p.waitForTimeout(700); ok(await p.evaluate(() => /콤보 장인/.test(document.querySelector('.toast.medal')?.textContent || '')), 'no medal toast'); await p.screenshot({ path: out + '/3-medal.png' });

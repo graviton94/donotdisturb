@@ -63,4 +63,38 @@ class MiruReminderPolicyTest {
         val departure = MiruReminderPolicy.Departure(left, null, setOf(comeback))
         assertEquals(comeback, MiruReminderPolicy.plan(oneKeyUsed, departure, now).due?.kind)
     }
+
+    @Test
+    fun contestCallComesOnceBeforeTheWeekClosesAtAnHourPeopleAreAwake() {
+        val hour = 3_600_000L
+        val monday = (0L..6L).map { dayOf(left) + it }.first { Math.floorMod(it + 3, 7L) == 0L } * DAY_MS
+        assertEquals(monday + 7 * DAY_MS, MiruReminderPolicy.contestEnd(monday))
+        assertEquals(monday, MiruReminderPolicy.contestEnd(monday - 1))
+        val now = monday + 2 * DAY_MS
+        val end = monday + 7 * DAY_MS
+        // Seoul: Sunday 21:00; London: Sunday 20:00; Los Angeles: Sunday noon; Auckland: Sunday 21:00
+        assertEquals(end - 12 * hour, MiruReminderPolicy.contestCallAt(now, 9 * hour))
+        assertEquals(end - 4 * hour, MiruReminderPolicy.contestCallAt(now, 0))
+        assertEquals(end - 4 * hour, MiruReminderPolicy.contestCallAt(now, -8 * hour))
+        assertEquals(end - 16 * hour, MiruReminderPolicy.contestCallAt(now, 13 * hour))
+        for (zone in -11L..14L) {
+            val at = requireNotNull(MiruReminderPolicy.contestCallAt(now, zone * hour))
+            assertTrue(at <= end - 4 * hour && Math.floorMod(at + zone * hour, DAY_MS) in 10 * hour..21 * hour)
+        }
+        assertNull(MiruReminderPolicy.contestCallAt(end - hour, 9 * hour))
+    }
+
+    @Test
+    fun contestCallGoesFirstAndIsDroppedWhenTheWeekIsOver() {
+        val contest = MiruReminderKind.Contest
+        val at = requireNotNull(MiruReminderPolicy.contestCallAt(left, 0))
+        val end = MiruReminderPolicy.contestEnd(at)
+        val away = MiruReminderPolicy.Departure(left, null, setOf(gift, contest), contestAt = at)
+        assertEquals(contest, MiruReminderPolicy.plan(initial, away, at).due?.kind)
+        assertNull(MiruReminderPolicy.candidates(initial, away.copy(contestAt = null), at).firstOrNull { it.kind == contest })
+        val justCalled = away.copy(lastNotificationAt = at - 3_600_000)
+        assertEquals(at + 2 * 3_600_000, MiruReminderPolicy.candidates(initial, justCalled, at).first { it.kind == contest }.at)
+        assertNull(MiruReminderPolicy.candidates(initial, away.copy(lastNotificationAt = end - 3_600_000), end - 1).firstOrNull { it.kind == contest })
+        assertNull(MiruReminderPolicy.candidates(initial, away, end).firstOrNull { it.kind == contest })
+    }
 }

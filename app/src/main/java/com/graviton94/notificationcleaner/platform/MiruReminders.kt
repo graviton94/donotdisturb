@@ -23,6 +23,7 @@ import com.graviton94.notificationcleaner.core.MiruReminderKind
 import com.graviton94.notificationcleaner.core.MiruReminderPolicy
 import org.json.JSONObject
 import java.util.Locale
+import java.util.TimeZone
 
 internal class MiruReminders(private val context: Context) {
     private val prefs = context.getSharedPreferences("miru-reminders", Context.MODE_PRIVATE)
@@ -56,7 +57,7 @@ internal class MiruReminders(private val context: Context) {
 
     fun foreground() = synchronized(deliveryLock) {
         val hadDeparture = prefs.contains("departure")
-        prefs.edit().remove("departure").remove("fullAt").remove("sent").apply()
+        prefs.edit().remove("departure").remove("fullAt").remove("contestAt").remove("sent").apply()
         alarms.cancel(alarm)
         MiruReminderKind.entries.forEach { notifications.cancel(notificationId(it)) }
         if (hadDeparture) diagnostic("cancelled", "foreground")
@@ -67,18 +68,25 @@ internal class MiruReminders(private val context: Context) {
         // This opt-in belongs to the previous local game.
         val edit = prefs.edit()
         MiruReminderKind.entries.forEach { edit.remove(it.id) }
+        edit.remove("contestWeek")
         edit.apply()
     }
+
+    /** A contest run reached the server: this player has a place to defend until the week closes. */
+    fun contestPlayed(at: Long) = prefs.edit().putLong("contestWeek", MiruReminderPolicy.contestEnd(at)).apply()
 
     fun background(at: Long, fullAt: Long?) = synchronized(deliveryLock) {
         val enabled = enabledKinds()
         if (!permissionGranted() || enabled.isEmpty()) return
+        val contestAt = if (MiruReminderKind.Contest in enabled && prefs.getLong("contestWeek", 0) == MiruReminderPolicy.contestEnd(at))
+            MiruReminderPolicy.contestCallAt(at, TimeZone.getDefault().getOffset(at).toLong()) else null
         val first = buildList {
+            if (contestAt != null) add(contestAt)
             if (MiruReminderKind.Energy in enabled && fullAt != null) add(fullAt)
             if (MiruReminderKind.Gift in enabled) add((Math.floorDiv(at, DAY) + 1) * DAY)
             if (MiruReminderKind.Return in enabled) add(at + 2 * DAY)
         }.minOrNull() ?: return
-        prefs.edit().putLong("departure", at).putLong("fullAt", fullAt ?: 0).remove("sent").apply()
+        prefs.edit().putLong("departure", at).putLong("fullAt", fullAt ?: 0).putLong("contestAt", contestAt ?: 0).remove("sent").apply()
         // The bridge queues its immutable save before this lifecycle point.
         schedule(maxOf(first, System.currentTimeMillis() + 5_000))
     }
@@ -113,6 +121,7 @@ internal class MiruReminders(private val context: Context) {
                 leftAt, prefs.getLong("fullAt", 0).takeIf { it > 0 }, enabledKinds(),
                 prefs.getLong("lastSent", 0),
                 MiruReminderKind.entries.filter { it.id in sent }.toSet(),
+                prefs.getLong("contestAt", 0).takeIf { it > 0 },
             )
             val plan = MiruReminderPolicy.plan(state, departure, now)
             val due = plan.due?.kind
@@ -126,7 +135,7 @@ internal class MiruReminders(private val context: Context) {
             }.apply()
             if (posted) log(context, "posted", due)
             else diagnostic("suppressed", "channel_or_post", due)
-            plan.nextAt?.let { schedule(maxOf(it, if (posted) now + DAY else now + 5_000)) }
+            plan.nextAt?.let { schedule(maxOf(it, now + if (posted) 3 * 3_600_000L else 5_000L)) }
         }
     }
 
@@ -144,12 +153,14 @@ internal class MiruReminders(private val context: Context) {
             MiruReminderKind.Energy -> R.string.push_energy_full_title to R.string.push_energy_full_body
             MiruReminderKind.Gift -> R.string.push_gift_ready_title to R.string.push_gift_ready_body
             MiruReminderKind.Return -> R.string.push_return_reminder_title to R.string.push_return_reminder_body
+            MiruReminderKind.Contest -> R.string.push_contest_last_title to R.string.push_contest_last_body
         }
         val channel = "miru_" + kind.id
         val channelName = when (kind) {
             MiruReminderKind.Energy -> R.string.miru_channel_energy
             MiruReminderKind.Gift -> R.string.miru_channel_gift
             MiruReminderKind.Return -> R.string.miru_channel_return
+            MiruReminderKind.Contest -> R.string.miru_channel_contest
         }
         notifications.createNotificationChannel(NotificationChannel(channel, localized.getString(channelName),
             NotificationManager.IMPORTANCE_DEFAULT))

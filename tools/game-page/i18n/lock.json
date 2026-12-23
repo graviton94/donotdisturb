@@ -2212,6 +2212,14 @@
 "2cc0f6ea5f",
 "1433a7d98b"
 ],
+"ui:ct_call": [
+"907af79ddb",
+"36911a53db"
+],
+"ui:ct_call_on": [
+"aedd89ac32",
+"0aea91426c"
+],
 "ui:ct_caught": [
 "ba29270f13",
 "707ad6ac96"
@@ -2347,6 +2355,14 @@
 "ui:cta_up_all": [
 "7884f093e0",
 "85f61c3e72"
+],
+"ui:cup_first": [
+"289465d187",
+"3846935fd4"
+],
+"ui:cup_t": [
+"273c6049ac",
+"47d0f0662e"
 ],
 "ui:daily_challenge": [
 "ce496d807b",
@@ -4952,6 +4968,14 @@
 "c187648288",
 "85eab63624"
 ],
+"ui:miru_reminders_contest": [
+"c3d01c6ece",
+"dd31ed9a29"
+],
+"ui:miru_reminders_contest_sub": [
+"c4857f20b4",
+"3660efa874"
+],
 "ui:miru_reminders_energy": [
 "8484a72787",
 "2955c0c2bb"
@@ -5644,13 +5668,9 @@
 "7a4de1df93",
 "cbe8c7d852"
 ],
-"ui:offline_cap_note": [
-"8b3562785b",
-"571973aaeb"
-],
 "ui:offline_nothing_yet": [
-"f37bd5d9cc",
-"810be7531a"
+"3bbf32ccc3",
+"53b7465939"
 ],
 "ui:ok": [
 "3cfc549766",
@@ -5911,10 +5931,6 @@
 "ui:per_30_days": [
 "4bbcf378a1",
 "c80da41458"
-],
-"ui:perk_active": [
-"7ff188ad65",
-"3591745bd8"
 ],
 "ui:pic_first_swipe": [
 "ad0573c3f3",
@@ -6487,6 +6503,10 @@
 "ui:ret_expired": [
 "d8c3867620",
 "4bb68d57e2"
+],
+"ui:ret_full": [
+"3cb45783fc",
+"0739b01f84"
 ],
 "ui:ret_unlocked": [
 "7a4de1df93",
