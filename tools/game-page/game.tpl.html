@@ -1394,7 +1394,7 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83;visibility:hidden}   /
 .ce-lvi>i svg{width:22px;height:22px}.ce-lvi>i .ico,.ce-lvi>i img{width:40px;height:40px}
 .ce-lvi b{display:block;font:800 15px/1.25 var(--font)}.ce-lvi small{display:block;margin-top:2px;font:500 12.5px/1.35 var(--font);opacity:.7}
 .ce-lvi em{margin-left:auto;flex:none;font:900 10.5px/1 var(--font);font-style:normal;letter-spacing:.1em;color:#fff;padding:4px 8px;border-radius:999px;background:linear-gradient(#FF8FB6,#FF6A9C);transform:rotate(6deg)}
-.ce-lvmore{text-align:center;font:700 13px var(--font);opacity:.7}
+.ce-lvx{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;padding:10px 8px;border-radius:16px;background:var(--m-s-high,#efeaf7)}.ce-lvx span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.ce-lvx i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#FFF1CC;color:#D98A00;overflow:hidden}.ce-lvx i svg{width:20px;height:20px}.ce-lvx i .ico,.ce-lvx i img{width:36px;height:36px}.ce-lvx .m i{background:#fff;color:#6B5E8C;font:800 14px/36px var(--font);font-style:normal}.ce-lvx small{font:700 11px/1.2 var(--font);text-align:center;word-break:keep-all}
 .ce-lvc .ce-btns{margin-top:12px}
 .ce-cf{position:absolute;pointer-events:none;z-index:3}
 .ce-msh{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(img/ui/cel/medal.webp) center/100% 100% no-repeat;mask:url(img/ui/cel/medal.webp) center/100% 100% no-repeat}
@@ -5021,7 +5021,11 @@ document.addEventListener('click', e => {
   e.stopPropagation();
   e.preventDefault();
 }, true);
-scrimEl.addEventListener('click', closeAll); $('sheet-x').addEventListener('click', () => { stopCosClips(); scrimEl.classList.remove('exchange-scrim'); sheetEl.classList.remove('open'); sheetKind = null; if (sheetFromShade) openShade(); else closeAll(); });
+scrimEl.addEventListener('click', e => {   // the dimmed tab bar still works: another tab opens at once instead of only closing this one
+  const b = sheetKind && sheetEl.classList.contains('open') && !$('dock').hidden && [...document.querySelectorAll('#dock [data-dock]')].find(x => { const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+  if (b && b.dataset.dock !== sheetKind) { sfx.snap(); buzz(8); openSheet(b.dataset.dock); return; }
+  closeAll();
+}); $('sheet-x').addEventListener('click', () => { stopCosClips(); scrimEl.classList.remove('exchange-scrim'); sheetEl.classList.remove('open'); sheetKind = null; if (sheetFromShade) openShade(); else closeAll(); });
 // Android back button (MainActivity asks the page first): close the top layer, like any phone app.
 // On the bare board the first press only warns; a second press within 2 s leaves the app.
 let backArmedAt = 0;
@@ -5054,7 +5058,7 @@ async function openShade() {
   if (onbLocked()) return;
   if (!canOpenShade()) return;
   try {
-    await loadPanel(); renderShade(); shadeEl.scrollTop = 0; shadeSettle(true); dockHint('menu');
+    await loadPanel(); renderShade(); shadeTiles().T.forEach(t => { if (t[3]) dotSeen.add('m:' + dotOf(t[0])); }); updateMenuDot(); shadeEl.scrollTop = 0; shadeSettle(true); dockHint('menu');
   } catch (error) { toast($t('not_right_now'), 'err'); }
 }
 // run summary before a factory reset (Balatro's end-of-run card): what this run achieved, all of it starts over after the reset
@@ -5158,7 +5162,7 @@ function renderShade() {
   const { T, st, w, apps, newApps } = shadeTiles(); updateMenuDot();
   shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div><div class="sh-top"><div class="sh-wallet"><img src="img/bm/currency-p-sm.webp" alt="">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><button class="chip" id="shade-energy">${curIc('battery', 'en-ic')}${Math.min(st.energy, st.energyCap)}/${st.energyCap}${st.energy > st.energyCap ? ` <b class="en-plus">+${st.energy - st.energyCap}</b>` : ''}</button><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
     <div class="lv">${P.meta?.contest?.league != null && st.level >= 10 ? `<button class="sh-lg" id="sh-lg" style="--lc:${LEAGUE_COL[Math.min(P.meta.contest.league, LEAGUE_COL.length - 1)][1]}">${leagueBadge(P.meta.contest.league, 18)}${leagueName(P.meta.contest.league)}</button>` : ''}<b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
-    <div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot && !lock ? 'dot' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${k === 'contest' && P.meta.contest.league != null ? leagueBadge(P.meta.contest.league, 31) : TILE_IMG[k] ? `<img src="img/${TILE_IMG[k]}.webp" alt="">` : svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
+    <div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot && !lock && !dotSeen.has(dotOf(k)) ? 'dot' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${k === 'contest' && P.meta.contest.league != null ? leagueBadge(P.meta.contest.league, 31) : TILE_IMG[k] ? `<img src="img/${TILE_IMG[k]}.webp" alt="">` : svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
     ${recBoard(st)}
     <div class="grab"></div>`;
   if (!localStorage.getItem('seen-shade')) {
@@ -5282,6 +5286,7 @@ async function openSheet(kind) {
   if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;
   if (kind === 'premium' && (sheetKind !== 'premium' || !sheetEl.classList.contains('open'))) premOrder = null;  // fresh order on each opening
   sheetPrevKind = sheetKind; sheetKind = kind; sheetFresh = true;
+  dotSeen.add(dotOf(kind)); if (kind === 'chal') dotSeen.add(dotOf('contest'));
   if (swapTo && miruState !== 'off' && !dockHintOn) miruRest();   // a line from the board stays on the board (after sheetKind is set, or her next offer steps in)
   try {
     if (!P || !P.bm) await loadPanel();
@@ -11091,7 +11096,7 @@ async function lvRun(u, guideLevel, miruHint) {
   if (!reduce) ceAn(mi, [{ translate: '0 0', rotate: '0deg' }, { translate: '0 -5px', rotate: '-2deg' }, { translate: '0 0', rotate: '0deg' }, { translate: '0 -5px', rotate: '2deg' }, { translate: '0 0', rotate: '0deg' }], { duration: 2000, delay: 600, iterations: Infinity, easing: 'ease-in-out' });
   await ceWait(320);
   // the card: what opened (scrolls inside when long), then the button
-  const list = guideLevel ? u.unlocks : u.unlocks.slice(0, 6), top = Math.round(mtop + msz * .74);
+  const many = u.unlocks.length > 4, list = many ? u.unlocks.slice(0, 2) : u.unlocks, top = Math.round(mtop + msz * .74);
   const card = ceEl(lay, 'ce-card ce-lvc', { top: top + 'px', zIndex: 4, maxHeight: `calc(100% - ${top}px - var(--sb,0px) - 16px)` },
     `${u.unlocks.length ? `<div class="ce-lvs"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div>` : ''}<div class="ce-lvl"></div>${miruHint || ''}<div class="ce-btns"></div>`);
   ceA(card, [{ transform: 'translateY(60px) scale(.94)', opacity: 0 }, { transform: 'translateY(-4px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 460, fill: 'backwards' });
@@ -11114,7 +11119,10 @@ async function lvRun(u, guideLevel, miruHint) {
       sfx.coin(.35 + n * .15); buzz([12, 20, 18]); ceShake(r, 4); }
     n++; await ceWait(300);
   }
-  if (!guideLevel && u.unlocks.length > 6) ceEl(rows, 'ce-lvmore', {}, '+' + (u.unlocks.length - 6));
+  if (many) {   // two to read, the rest as one strip of named icons
+    const rest = u.unlocks.slice(2), cut = rest.length > 4 ? 3 : 4, x = ceEl(rows, 'ce-lvx', {}, rest.slice(0, cut).map(q => `<span><i>${lvIcon(q)}</i><small>${$t(q.nameKey)}</small></span>`).join('') + (rest.length > 4 ? `<span class="m"><i>+${rest.length - cut}</i></span>` : ''));
+    ceA(x, [{ transform: 'translateY(18px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, fill: 'backwards' }); if (!CE.skip) sfx.coin(.8);
+  }
   await ceWait(200);
   const b = document.createElement('button'); b.className = 'mbtn big ce-shn l3-ok'; b.style.background = K.btn; b.textContent = $t('lv3_ok');
   b.onclick = () => lvDone && lvDone(); card.querySelector('.ce-btns').appendChild(b);
@@ -11506,6 +11514,7 @@ function firstPointers() {
     if (pointerGuide === 'next') miruMerged.delete('next_action');
   }
 }
+const dotSeen = new Set(), dotOf = k => k === 'chal' || k === 'contest' ? k + Math.floor(Date.now() / 864e5) : k;   // both start over with the game day
 function updateDock() {
   watchOpening(); setTimeout(firstPointers, 600);
   const dock = $('dock'); if (!dock) return;
@@ -11514,9 +11523,10 @@ function updateDock() {
   flags.inbox = false; flags.attend = false;   // attendance waits in the rewards tab, which counts it
   { const na = (S?.nextActions || [])[0]?.kind, best = { buy: 'shop', upgrade: 'up', upgradeAll: 'up', pro: 'up', assist: 'up', deck: 'deck', card: 'deck' }[na], one = flags[best] ? best : ['shop', 'deck', 'up'].find(k => flags[k]);
     ['shop', 'up', 'deck'].forEach(k => { flags[k] = k === one; }); }   // one growth tab at a time: a dot on every tab points nowhere
-  dock.querySelectorAll('[data-dock]').forEach(b => b.classList.toggle('dot', !!flags[b.dataset.dock]));
+  for (const k of Object.keys(flags)) if (!flags[k]) { dotSeen.delete(dotOf(k)); dotSeen.delete('m:' + dotOf(k)); }
+  dock.querySelectorAll('[data-dock]').forEach(b => { const k = b.dataset.dock; b.classList.toggle('dot', !!flags[k] && !dotSeen.has(dotOf(k))); });
   { const n = inboxCount(), ib = dock.querySelector('[data-dock="inbox"]'); ib.querySelector('.cnt').textContent = n > 0 ? String(n) : ''; ib.classList.toggle('has', n > 0); }
-  $('stage-footer').classList.toggle('dot', Object.entries(flags).some(([k, v]) => v && !['shop', 'up', 'deck'].includes(k)));
+  $('stage-footer').classList.toggle('dot', Object.entries(flags).some(([k, v]) => v && !['shop', 'up', 'deck'].includes(k) && !dotSeen.has('m:' + dotOf(k)) && !dotSeen.has(dotOf(k))));
   updateNextAction();
 }
 // the single best thing to do next, from what the panel says is possible (claim > fever > new app > upgrade > reset)
