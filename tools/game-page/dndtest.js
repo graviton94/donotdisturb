@@ -30,10 +30,10 @@ require('fs').mkdirSync(out, { recursive: true });
   const rowsBetween = (st, ids) => { const i = st.rows.map(r => r.id); return i[i.indexOf(ids[0]) + 1]; };
 
   // The cue is rare on the choice board (about 1 board in 500), so the core alone looks for one; the page then opens on that board.
-  let seed = 4;
+  let seed = 0; const seeds = [15, 25, ...Array.from({ length: 160 }, (_, i) => i + 4)];   // 15 and 25 held one on 12-23; after a rule change the search goes through the rest
   const findCue = async () => {
     for (const end = seed + 80; seed < end; seed++) {
-      await get('new?seed=' + seed);
+      await get('new?seed=' + seeds[seed]);
       for (let n = 0; n < 40; n++) {
         const st = await get('snapshot'), cs = st.chainSetup; if (st.chainReading?.phase === 'first') { seed++; return st.chainReading; }
         const free = cs && st.rows.map(r => r.id).find(i => ![cs.firstId, cs.nextId, ...cs.matchIds].includes(i));
@@ -42,7 +42,7 @@ require('fs').mkdirSync(out, { recursive: true });
     }
     return null;
   };
-  const openCue = async () => { const c = await findCue(); console.log('cue board: seed', seed - 1, JSON.stringify(c)); await p.reload(); await p.waitForTimeout(3500); await clear(); await p.evaluate(() => document.querySelector('#scrim')?.click()); return c; };
+  const openCue = async () => { const c = await findCue(); console.log('cue board: seed', seeds[seed - 1], JSON.stringify(c)); await p.reload(); await p.waitForTimeout(3500); await clear(); await p.evaluate(() => document.querySelector('#scrim')?.click()); return c; };
   if (!await openCue()) { console.log('no board with a cue in 80 seeds'); await b.close(); process.exit(1); }
 
   // ---- 1. board reading ----

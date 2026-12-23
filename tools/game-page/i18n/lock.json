@@ -2244,6 +2244,14 @@
 "27feffe443",
 "4d6549072b"
 ],
+"ui:ct_king_beat": [
+"669853e90a",
+"e08242cd68"
+],
+"ui:ct_king_goal": [
+"ca50bf1000",
+"834d6ca0f6"
+],
 "ui:ct_last": [
 "d6a053050a",
 "47fba2d526"
@@ -4439,6 +4447,10 @@
 "ui:lg_rank": [
 "e02c90a8a9",
 "d38582ca04"
+],
+"ui:lg_rest": [
+"365a798475",
+"6769d2ca6e"
 ],
 "ui:lg_up_head": [
 "1651f29cda",

@@ -196,6 +196,10 @@ class Account(private val context: Context) {
         top.documents.forEach { list.put(row(it)) }
         val out = JSONObject().put("top", list).put("signedIn", id != null).put("league", held)
         crown?.let { out.put("champ", JSONObject().put("name", it.getString("name").orEmpty()).put("score", (it.getLong("points") ?: 0L).toString()).put("face", it.getString("face").orEmpty()).put("me", king == id)) }
+        // how many are in the league: the prizes at settlement depend on it (functions/weekly_rank.py tier)
+        val size = top.documents.size
+        out.put("of", if (!l1 || size < 20) size.toLong() else runCatching { room.count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(size.toLong()))
         val value = mine?.get(key) ?: return out
         val over = room.whereGreaterThan(key, value)
         val above = over.count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count

@@ -1635,7 +1635,7 @@ body.grow-in #spot#spot#spot{visibility:visible}
 .lg-st .ct-pod .p1>i{height:104px;font-size:44px}.lg-st .ct-pod .p3>i{height:66px;font-size:26px;gap:5px}
 .lg-st .ct-pod .me{outline:0}.lg-st .ct-pod .me>span{padding:3px 12px;border-radius:12px;background:#fff;color:#241A45;text-shadow:none}
 .lg-pz{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 8px 0 4px;border-radius:10px;background:#251A45;color:#fff;font:900 13px/1 var(--font);text-decoration:none}.lg-pz .pc{width:15px;height:15px;margin:0}
-.lg-band{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font:800 13px/1 var(--font);color:color-mix(in srgb,var(--lc) 62%,#140C2C)}.lg-band::after{content:"";order:1;flex:1;height:2px;border-radius:1px;background:color-mix(in srgb,var(--lc) 34%,transparent)}.lg-band .lg-pz{order:2}
+.lg-band{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font:800 13px/1 var(--font);color:color-mix(in srgb,var(--lc) 62%,#140C2C)}.lg-band::after{content:"";order:1;flex:1;height:2px;border-radius:1px;background:color-mix(in srgb,var(--lc) 34%,transparent)}.lg-band .lg-pz{order:3}.lg-band em{order:2;font:800 12px/1 var(--font);color:#C0271B}.lg-thin{display:flex;align-items:center;gap:8px;margin:0 2px;padding:10px 12px;border-radius:0 0 18px 18px;background:#0F0826a8;color:#fff;font:800 13px/1 var(--font)}.lg-thin>svg{width:20px;height:20px;flex:none}.lg-thin>i{position:relative;flex:1;height:8px;border-radius:4px;background:#ffffff2e;overflow:hidden}.lg-thin>i::after{content:"";position:absolute;inset:0;width:var(--w);border-radius:4px;background:linear-gradient(90deg,#FFD45A,#FF9A1F)}.lg-thin span{white-space:nowrap}.lg-thin .lg-pz{background:#FFD45A;color:#3A1A00}
 #sheet .rank .lg-ladder .rk.rv{border-color:color-mix(in srgb,var(--lc) 24%,transparent);background:color-mix(in srgb,var(--la) 9%,#fff)}#sheet .rank .lg-ladder .rk.rv>b,.lg-ladder .rk.rv .t-gold{color:color-mix(in srgb,var(--lc) 62%,#140C2C)!important;background:none;-webkit-text-fill-color:currentColor}
 #sheet .rank .lg-ladder .rk.rv.me{border-color:#251A45;background:linear-gradient(180deg,color-mix(in srgb,var(--la) 88%,#fff),color-mix(in srgb,var(--la) 80%,var(--lc)));color:#1D1436}#sheet .rank .lg-ladder .rk.rv.me>b,.lg-ladder .rk.rv.me .t-gold{color:#1D1436!important}.lg-ladder .rk.rv.me em{padding:2px 8px;border-radius:9px;background:#251A45;color:#fff;font:800 11.5px/1.2 var(--font);font-style:normal}
 /* rules drawn instead of written */
@@ -8679,12 +8679,12 @@ async function contestRank() {
   const pw = contestDemoBase(), top = [2900, 2100, 1650, 1340, 1120, 960, 840, 760, 680, 600, 540, 480, 430, 380, 330, 250, 120, -200, -600].map((n, i) => ({ name: '#' + ((i + 3) * 1103 % 65536).toString(16).padStart(6, 'a'), score: String(Math.max(10 * (20 - i), pw + n)), face: demoFace(i) }));
   top.push({ name: '#3fd0e1', score: String(Math.max(pw + 60, contestDemoBest)), me: true }); top.sort((a, b) => b.score - a.score);
   const kg = top[contestDemoCrown === 'me' ? top.findIndex(x => x.me) : top.findIndex(x => x.name === '#' + ((Number(contestDemoCrown) || 6) * 1103 + 3309).toString(16).padStart(6, 'a'))] || top[0]; kg.champ = true;
-  return { signedIn: true, league: contestDemoLeague(), top, champ: { name: kg.name, score: String(pw + 1900), face: kg.face || demoFace(4), me: !!kg.me } };
+  return { signedIn: true, league: contestDemoLeague(), top, of: 214, champ: { name: kg.name, score: String(pw + 1900), face: kg.face || demoFace(4), me: !!kg.me } };
 }
 // preview only: ?rank=off (no answer), guest, first (nobody yet), solo (only me), few (me and one more)
 function rankDemoState(score) {
   const k = BOOTQ.get('rank'), me = { name: '#3fd0e1', score: String(score), me: true }, one = { name: '#a8f1c2', score: String(score + 140), face: demoFace(2) };
-  return k === 'off' ? null : { signedIn: k !== 'guest', league: contestDemoLeague(), top: k === 'solo' ? [me] : k === 'few' ? [one, me] : k === 'guest' ? [one, { ...one, name: '#b7e2d1', score: String(score - 200), face: demoFace(5) }] : [] };
+  return k === 'off' ? null : { champ: k === 'solo' || k === 'first' ? { name: '#c4d7e0', score: String(score + 320), face: demoFace(1) } : undefined, signedIn: k !== 'guest', league: contestDemoLeague(), top: k === 'solo' ? [me] : k === 'few' ? [one, me] : k === 'guest' ? [one, { ...one, name: '#b7e2d1', score: String(score - 200), face: demoFace(5) }] : [] };
 }
 const demoFace = i => [0, 1, 2].map(k => { const a = P?.apps || []; return a.length ? `${a[(i * 7 + k * 5 + 11) % a.length].id}:${clamp(5 - k - (i >> 2), 0, 5)}` : ''; }).join(',');
 const contestDemoBase = () => { const k = 'ctDemo' + contestBoard(), v = Number(localStorage.getItem(k)); if (v) return v; const n = P?.meta?.contest?.power || 1000; localStorage.setItem(k, n); return n; };   // the preview ladder stands still for the week while the player grows
@@ -8692,10 +8692,13 @@ const contestDemoLeague = () => { const k = 'ctDemoL' + contestBoard(), v = loca
 const contestDemoCrown = BOOTQ.get('crown');   // preview only: who wears it, ?crown=me or a row number
 let contestDemoBest = 0, contestSeen = null;   // contestSeen: the ladder as last read, the rivals of the next run
 // who can be passed in a run, lowest first: every other player on the ladder we know, with the rank they hold
+// what last week's winner scored stands above this week's first place until somebody beats it
+const champGoal = r => { const k = r?.champ, s = k ? ptsNum(k) : 0; return s > Math.max(0, ...(r.top || []).map(ptsNum)) ? { rank: 0, record: true, champ: true, score: s, name: k.name, face: k.face } : null; };
 function contestRivals(r) {
   if (!r) return [];
   const seen = (r.top || []).map((x, i) => ({ rank: i + 1, score: ptsNum(x), me: x.me, champ: x.champ, name: x.name, face: x.face }));
   if (r.next && !seen.some(x => x.rank === Number(r.next.rank))) seen.push({ rank: Number(r.next.rank), score: ptsNum(r.next), champ: r.next.champ, name: r.next.name, face: r.next.face });
+  const kg = champGoal(r); if (kg) seen.push(kg);
   return seen.filter(x => !x.me && x.score > 0).sort((a, b) => a.score - b.score || b.rank - a.rank);
 }
 // my place between visits: what I last saw this week, so being passed while away is said once, where the next run starts
@@ -8769,17 +8772,17 @@ function contestChase() {
   bar.classList.toggle('pick', !!pk);
   bar.classList.add('chase'); bar.classList.toggle('first', !up);
   bar.style.setProperty('--ch', up ? clamp((chal.points - below) / Math.max(1, up.score - below + 1), 0, 1).toFixed(3) : 1);
-  const gap = up ? $t('contest_gap', (up.score - chal.points + 1).toLocaleString()) : $t('contest_hold'), key = pk ? 'p' : up ? up.rank : 0;
+  const gap = up ? $t('contest_gap', (up.score - chal.points + 1).toLocaleString()) : $t('contest_hold'), key = pk ? 'p' : up ? up.rank : 'top';
   if (bar.dataset.up === String(key)) { bar.querySelector('em').textContent = gap; return; }   // same rival: only the number moves
-  bar.dataset.up = key; bar.innerHTML = `<i></i>${up ? rkFace(up, 22) : ''}<b>${pk ? rankName(pk.name || '') : up ? $t('contest_next', up.rank) : $t('contest_top')}</b><em>${gap}</em>${pk ? pickMark() : ''}`;
+  bar.dataset.up = key; bar.innerHTML = `<i></i>${up ? rkFace(up, 22) : ''}<b>${pk ? rankName(pk.name || '') : up?.record ? $t('ct_king_goal') : up ? $t('contest_next', up.rank) : $t('contest_top')}</b><em>${gap}</em>${pk ? pickMark() : ''}`;
 }
 function contestPass(from, to) {   // rivals passed by this swipe: only the best one is called out, louder the higher it stands
-  const pk = chal?.pick, got = !!pk && pk.score >= from && pk.score < to, past = (chal?.rivals || []).filter(x => x.score >= from && x.score < to), hit = got ? pk : past.find(x => x.champ) || past.pop(); if (!hit) return;
+  const pk = chal?.pick, got = !!pk && pk.score >= from && pk.score < to, past = (chal?.rivals || []).filter(x => x.score >= from && x.score < to), hit = got ? pk : past.find(x => x.record) || past.find(x => x.champ) || past.pop(); if (!hit) return;
   if (got) chal.caught = pk;
-  const big = got || hit.champ ? 3 : hit.rank === 1 ? 3 : hit.rank <= 3 ? 2 : hit.rank <= 10 && !chal.topTen ? 1 : 0; if (hit.rank <= 10) chal.topTen = true;
+  const big = got || hit.champ ? 3 : hit.rank === 1 ? 3 : hit.rank <= 3 ? 2 : hit.rank <= 10 && !chal.topTen ? 1 : 0; if (hit.rank > 0 && hit.rank <= 10) chal.topTen = true;
   document.querySelectorAll('.ct-pass').forEach(e => e.remove());
   const el = document.createElement('div'); el.className = 'ct-pass b' + big + (hit.champ ? ' kg' : ''); el.setAttribute('role', 'status');
-  el.innerHTML = `<b>${hit.champ ? $t('ch_passed') : got ? $t('ct_caught') : hit.rank === 1 ? $t('contest_pass_first') : $t('contest_pass', hit.rank)}</b><small>${rkFace(hit, 24)}${rankName(hit.name || '')}${big === 1 ? ` · ${$t('contest_top_ten')}` : ''}</small>`;
+  el.innerHTML = `<b>${hit.record ? $t('ct_king_beat') : hit.champ ? $t('ch_passed') : got ? $t('ct_caught') : hit.rank === 1 ? $t('contest_pass_first') : $t('contest_pass', hit.rank)}</b><small>${rkFace(hit, 24)}${rankName(hit.name || '')}${big === 1 ? ` · ${$t('contest_top_ten')}` : ''}</small>`;
   document.body.appendChild(el);
   if (big) { sfx.stamp(); fanfare(big > 1 ? 2 : 1); } else sfx.badge();
   buzz(big ? [30, 30, 70] : 18); if (big && !reduce) shake = Math.max(shake, 2 + big);
@@ -8790,17 +8793,25 @@ function contestPass(from, to) {   // rivals passed by this swipe: only the best
 }
 // the ladder on the league's own stage: its metal on the podium, its pattern behind it, and what each place pays drawn on the place itself
 const prizeTag = tier => `<u class="lg-pz">${PIECE}${WEEKLY_PIECES[tier]}</u>`;
-const ladderBand = (n, tier) => `<div class="lg-band"><b>${$t('lg_upto', n)}</b>${prizeTag(tier)}</div>`;
+// mirrors functions/weekly_rank.py tier(): a thin league gives fewer top prizes
+const prizeTier = (rank, of) => rank === 1 && of >= 10 ? 'first' : rank <= 10 && rank * 10 <= of ? 'top10' : rank <= 100 && rank * 2 <= of ? 'top100' : 'participant';
+const leagueOf = r => Math.max(Number(r.of) || 0, (r.top || []).length, Number(r.mine?.rank) || 0);
+const ladderBand = (tier, of, r) => {   // the last place that still pays this much, and how far it is from me
+  const cut = tier === 'top10' ? Math.min(10, Math.floor(of / 10)) : tier === 'top100' ? Math.min(100, Math.floor(of / 2)) : 0, me = contestMine(r), edge = cut && r.top?.[cut - 1], far = me && edge && Number(me.rank) > cut ? Math.max(1, ptsNum(edge) - ptsNum(me) + 1) : 0;
+  return `<div class="lg-band"><b>${cut ? $t('lg_upto', cut) : $t('lg_rest')}</b>${far ? `<em>${$t('contest_gap', far.toLocaleString())}</em>` : ''}${prizeTag(tier)}</div>`;
+};
+const PEOPLE = 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M15.500 4.300a3.500 3.500 0 0 1 0 6.400M17.500 14.300c2.200.7 3.600 2.600 4 5.700';
+const thinStrip = of => of >= 10 ? '' : `<div class="lg-thin">${svg(PEOPLE)}<b>${of}/10</b><i style="--w:${of * 10}%"></i><span>${$t('rank_n', 1)}</span>${prizeTag('first')}</div>`;
 function ladder(r, now, extra = () => '') {
-  const n = Number(r.league) || 0, k = Math.min(n, LEAGUE_COL.length - 1), top = r.top || [], inTop = top.findIndex(x => x.me);
-  const step = i => !top[i] ? `<div class="p${i + 1} seat"><div class="rk-f" style="--w:${i ? 40 : 50}px">?</div><span>${$t('rank_seat')}</span><i>${i + 1}${prizeTag(i ? 'top10' : 'first')}</i></div>` : `<div class="p${i + 1}${top[i].me ? ' me' : ''}${isPick(top[i]) ? ' pick' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}${isPick(top[i]) ? pickMark() : ''}<span>${top[i].me ? $t('rank_me') : rankName(top[i].name || '')}</span>${extra(top[i])}<b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}${prizeTag(i ? 'top10' : 'first')}</i></div>`;
+  const n = Number(r.league) || 0, k = Math.min(n, LEAGUE_COL.length - 1), top = r.top || [], inTop = top.findIndex(x => x.me), of = leagueOf(r);
+  const step = i => !top[i] ? `<div class="p${i + 1} seat"><div class="rk-f" style="--w:${i ? 40 : 50}px">?</div><span>${$t('rank_seat')}</span><i>${i + 1}${prizeTag(prizeTier(i + 1, Math.max(1, of)))}</i></div>` : `<div class="p${i + 1}${top[i].me ? ' me' : ''}${isPick(top[i]) ? ' pick' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}${isPick(top[i]) ? pickMark() : ''}<span>${top[i].me ? $t('rank_me') : rankName(top[i].name || '')}</span>${extra(top[i])}<b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}${prizeTag(prizeTier(i + 1, Math.max(1, of)))}</i></div>`;
   const rows = top.map((x, i) => [x, i + 1]).slice(3).concat(r.mine && inTop < 0 ? [[{ ...r.mine, me: true }, Number(r.mine.rank)]] : []);
-  let band = ''; const title = x => x.champ ? `<i class="ttl kg-t">${$t('champ_title', leagueName(n))}</i>` : ''; const list = rows.map(([x, at]) => { const b = at <= 10 ? 'top10' : at <= 100 ? 'top100' : 'participant', head = b === band ? '' : b === 'participant' ? '<div class="lg-band"></div>' : ladderBand(b === 'top10' ? 10 : 100, b); band = b; return head + rkLine(x, at, title(x) + extra(x)); }).join('');
+  let band = ''; const title = x => x.champ ? `<i class="ttl kg-t">${$t('champ_title', leagueName(n))}</i>` : ''; const list = rows.map(([x, at]) => { const b = prizeTier(at, of), head = b === band ? '' : ladderBand(b, of, r); band = b; return head + rkLine(x, at, title(x) + extra(x)); }).join('');
   const h = $('rank-h'); if (h) h.closest('.ch2h').remove();
   // last week's first place wears the crown all week: on the strip here, on their row, and in the run when they are passed
   const kg = r.champ; if (kg) localStorage.setItem('ctKing', JSON.stringify({ w: contestBoard().slice(0, 8), l: kg.me ? n : -1 })); const kgAt = kg ? top.findIndex(x => x.champ) + 1 : 0;
   const crown = kg ? `<div class="lg-kg${kg.me ? ' me' : ''}"${kgAt ? ` role="button" tabindex="0" data-rv="${kgAt}"` : ''}>${rkFace({ ...kg, champ: true }, 34)}<div><small>${kg.me ? $t('ch_mine') : $t('champ_title', leagueName(n))}</small><b>${kg.me ? $t('champ_title', leagueName(n)) : rankName(kg.name || '')}</b></div><u>${ptsNum(kg).toLocaleString()}</u></div>` : '';
-  return `<div class="lg-ladder" style="--la:${LEAGUE_COL[k][0]};--lc:${LEAGUE_COL[k][1]}"><div class="lg-st s${k}"><div class="lg-sh">${leagueBadge(n, 54)}<div><b class="fit1" id="rank-h">${$t('lg_name', leagueName(n))}</b><span${rankClosed() ? ' class="shut"' : ''}>${rankClosed() ? ic('lock') + $t('ct_closed') : $t('rank_resets')}</span></div><img src="img/ui/mascot/j04.webp" alt=""></div>${crown}<div class="ct-pod">${[1, 0, 2].map(step).join('')}</div></div>
+  return `<div class="lg-ladder" style="--la:${LEAGUE_COL[k][0]};--lc:${LEAGUE_COL[k][1]}"><div class="lg-st s${k}"><div class="lg-sh">${leagueBadge(n, 54)}<div><b class="fit1" id="rank-h">${$t('lg_name', leagueName(n))}</b><span${rankClosed() ? ' class="shut"' : ''}>${rankClosed() ? ic('lock') + $t('ct_closed') : $t('rank_resets')}</span></div><img src="img/ui/mascot/j04.webp" alt=""></div>${crown}<div class="ct-pod">${[1, 0, 2].map(step).join('')}</div>${thinStrip(of)}</div>
     ${now > n ? `<div class="lg-up">${leagueBadge(now, 26)}<span>${$t('lg_monday', leagueName(now))}</span></div>` : ''}${list}</div>`;
 }
 // no answer: say so where the ladder would stand, with the one thing that helps
@@ -8820,9 +8831,9 @@ async function loadContestRank() {
     + (r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`);
   fitLines(el); wireRivals(el, r); const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
   const lost = contestLost(r), by = contestPasser(r); if (mine) contestKeep(r, mine); const rec = $('ct-rec'); if (rec) { rec.innerHTML = contestRecord(P.meta.contest.theme); fitLines(rec); }
-  if (mine && me) { const pi = top.findIndex(isPick), pk = pi >= 0 && (inTop < 0 || pi < inTop) ? { ...top[pi], rank: pi + 1 } : null, next = pk || r.next || (inTop > 0 ? { ...top[inTop - 1], rank: inTop } : null), gap = next ? Math.max(1, ptsNum(next) - ptsNum(mine) + 1) : 0;
+  if (mine && me) { const pi = top.findIndex(isPick), pk = pi >= 0 && (inTop < 0 || pi < inTop) ? { ...top[pi], rank: pi + 1 } : null, next = pk || r.next || (inTop > 0 ? { ...top[inTop - 1], rank: inTop } : null) || champGoal(r), gap = next ? Math.max(1, ptsNum(next) - ptsNum(mine) + 1) : 0;
     const after = r.below || (inTop >= 0 && top[inTop + 1] ? { ...top[inTop + 1], rank: inTop + 2 } : null), lead = after ? Math.max(0, ptsNum(mine) - ptsNum(after)) : 0;
-    me.innerHTML = `${lost ? `<div class="ct-lost">${by ? rkFace(by, 30) : ic('alert', 'margin:0')}<b>${contestLostText(lost, by)}</b>${by && !isPick(by) ? `<button class="mbtn gold" id="ct-back">${pickMark()}${$t('ct_back')}</button>` : ''}</div>` : ''}<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><b>${$t('rank_n', Number(mine.rank))}</b></div><div class="ct-nx${pk ? ' pick' : ''}">${pk ? pickMark() : ''}${next ? `${rkFace(next, 36)}<div><span>${$t('rank_n', Number(next.rank))} ${rankName(next.name || '')}</span><b>${$t('contest_gap', gap.toLocaleString())}</b></div>` : `<div><span>${$t('contest_top')}</span><b class="fit1">${$t('contest_hold')}</b></div>`}</div></div>${after ? `<div class="ct-bh${lead <= 100 ? ' hot' : ''}">${rkFace(after, 30)}<span>${$t('ct_behind')} · ${rankName(after.name || '')}</span><b>${$t('ct_lead', lead.toLocaleString())}</b></div>` : ''}`; }
+    me.innerHTML = `${lost ? `<div class="ct-lost">${by ? rkFace(by, 30) : ic('alert', 'margin:0')}<b>${contestLostText(lost, by)}</b>${by && !isPick(by) ? `<button class="mbtn gold" id="ct-back">${pickMark()}${$t('ct_back')}</button>` : ''}</div>` : ''}<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><b>${$t('rank_n', Number(mine.rank))}</b></div><div class="ct-nx${pk ? ' pick' : ''}">${pk ? pickMark() : ''}${next ? `${rkFace(next, 36)}<div><span>${next.record ? $t('ct_king_goal') : `${$t('rank_n', Number(next.rank))} ${rankName(next.name || '')}`}</span><b>${$t('contest_gap', gap.toLocaleString())}</b></div>` : `<div><span>${$t('contest_top')}</span><b class="fit1">${$t('contest_hold')}</b></div>`}</div></div>${after ? `<div class="ct-bh${lead <= 100 ? ' hot' : ''}">${rkFace(after, 30)}<span>${$t('ct_behind')} · ${rankName(after.name || '')}</span><b>${$t('ct_lead', lead.toLocaleString())}</b></div>` : ''}`; }
   const back = $('ct-back'); if (back) back.onclick = () => { pickSet(by); sfx.stamp(); buzz([16, 30, 40]); track('rival_pick', { back: true }); renderSheet(); };
   loadLastWeek('C1');
 }
@@ -8947,7 +8958,7 @@ async function dayRank(ranked) {
   }
   if (ranked && BOOTQ.has('rank')) return rankDemoState(Math.max((P?.meta?.power || 0) + 60, daySum(dayScores('day'))));
   const pw = (P?.meta?.power || 0) * Math.max(1, dayScores('day').filter(x => x > 0).length), scores = ranked ? [5200, 3900, 2400, 1900, 1500, 1100, 800, 500, 300, 120].map(n => String(pw + n)) : ['412M', '388M', '301M'];
-  const r = { signedIn: ranked, league: ranked ? contestDemoLeague() : null, top: scores.map((score, i) => ({ name: ranked ? '#' + ((i + 5) * 1709 % 65536).toString(16).padStart(6, 'b') : ['#e8a9f2', 'J***', '#a1f2'][i], score, face: demoFace(i), titleId: i === 0 ? 'night_curator' : '', champ: ranked && i === 1 })) };
+  const r = { signedIn: ranked, of: ranked ? 214 : 0, league: ranked ? contestDemoLeague() : null, top: scores.map((score, i) => ({ name: ranked ? '#' + ((i + 5) * 1709 % 65536).toString(16).padStart(6, 'b') : ['#e8a9f2', 'J***', '#a1f2'][i], score, face: demoFace(i), titleId: i === 0 ? 'night_curator' : '', champ: ranked && i === 1 })) };
   if (ranked) { r.champ = { ...r.top[1], score: String(pw + 6100) }; r.top.push({ name: '#3fd0e1', score: String(Math.max(pw + 60, daySum(dayScores('day')))), me: true }); r.top.sort((x, y) => y.score - x.score); }
   return r;
 }
