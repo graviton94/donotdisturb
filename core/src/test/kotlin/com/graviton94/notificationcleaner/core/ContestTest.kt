@@ -146,6 +146,17 @@ class ContestTest {
         assertEquals(2, SkillBook.tier(SkillRecord(mapOf("two_move" to 10L)), Mastery.TwoMove))
     }
 
+    @Test fun aMedalInReachIsSaidOnce() {
+        for (m in Mastery.entries) for (t in 1..12) {
+            val from = if (t == 1) 0L else m.goal(t - 1)
+            val said = (from until m.goal(t) - 1).filter { v ->
+                SkillBook.near(SkillRecord(mapOf(m.id to v)), SkillRecord(mapOf(m.id to v + 1))).isNotEmpty() }
+            assertEquals(if (m.goal(t) - from >= 4) 1 else 0, said.size, "${m.id} $t")
+            assertTrue(said.all { m.goal(t) - it - 1 in 1..10 })
+        }
+        assertTrue(SkillBook.near(SkillRecord(), SkillRecord()).isEmpty())
+    }
+
     @Test fun masteryGoesOnPastTheLastMedal() {
         for (m in Mastery.entries) for (t in 1..60) {
             assertEquals(t, m.tier(m.goal(t)), "${m.id} $t"); assertEquals(t - 1, m.tier(m.goal(t) - 1), "${m.id} $t")

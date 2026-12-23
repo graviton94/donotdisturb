@@ -283,8 +283,9 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         state = if (home == null) SkillBook.record(meta.record(o.state, o, now), o) else o.state
         if (o.chain > 0) rememberBond("burst",now)
         val medals = if (home == null) SkillBook.ups(current.account.skill, state.account.skill) else JsonArray(emptyList())
+        val near = if (home == null) SkillBook.near(current.account.skill, state.account.skill) else JsonArray(emptyList())
         val body = outcome(o, now, current, takeScenes(current, now, "swipe", o), reading)
-        return (if (medals.isEmpty()) body else JsonObject(body + ("masteryUp" to medals))).toString()
+        return JsonObject(body + listOf("masteryUp" to medals, "masteryNear" to near).filter { it.second.isNotEmpty() }).toString()
     }
 
     fun answerCall(rowId: Long, now: Long): String {

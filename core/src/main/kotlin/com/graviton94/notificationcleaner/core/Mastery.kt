@@ -66,6 +66,20 @@ object SkillBook {
         }
     }
 
+    /** Medals this swipe brought into reach: the last tenth of the way, never more than [NEAR] to go. Said once per medal. */
+    fun near(before: SkillRecord, after: SkillRecord) = buildJsonArray {
+        if (before != after) Mastery.entries.forEach { m ->
+            val t = tier(after, m)
+            val goal = m.goal(t + 1)
+            val span = goal - if (t == 0) 0L else m.goal(t)
+            val close = (span / 10).coerceIn(1, NEAR)
+            val left = goal - (after.counts[m.id] ?: 0L)
+            if (span >= 4 && t == tier(before, m) && left <= close && goal - (before.counts[m.id] ?: 0L) > close)
+                add(buildJsonObject { put("id", m.id); put("tier", t + 1); put("left", left) })
+        }
+    }
+    private const val NEAR = 10L
+
     fun json(r: SkillRecord) = buildJsonArray {
         Mastery.entries.forEach { m ->
             val t = tier(r, m)
