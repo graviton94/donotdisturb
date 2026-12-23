@@ -5,7 +5,7 @@ const out = process.argv[2], URL0 = process.env.GAME_TEST_URL || 'http://127.0.0
 const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
 (async () => {
   const b = await chromium.launch(), page = async () => { const p = await (await b.newContext({ viewport: { width: 360, height: 640 } })).newPage(); p.on('pageerror', e => errors.push(e.message)); return p; };
-  const open = async (p, q = '') => { await p.goto(URL0 + '/index.html?notitle&noftue&noattend&auto=0&novn&lang=en' + q); await p.waitForFunction(() => window.__sheet); await p.waitForTimeout(900); };
+  const open = async (p, q = '') => { await p.goto(URL0 + '/index.html?notitle&noftue&noattend&auto=0&novn' + (/&lang=/.test(q) ? '' : '&lang=en') + q); await p.waitForFunction(() => window.__sheet); await p.waitForTimeout(900); };
   await fetch(URL0 + '/api/new?seed=5'); await fetch(URL0 + '/api/cheat?level=60');
   const want = { off: [0, 0], guest: [3, 1], first: [3, 3], solo: [3, 2], few: [3, 1] };   // steps on the podium, empty ones among them
   await Promise.all(Object.keys(want).map(async k => {
@@ -29,9 +29,17 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
     const p = await page(); await open(p, k === 'low' ? '&rank=low' : '&lang=' + k.slice(5)); const show = () => p.evaluate(() => { document.querySelector('#acquisition.on button')?.click(); window.__sheet('contest'); });
     await show(); await p.waitForSelector('.ct-rk', { timeout: 6000 }); if (k !== 'low') { await p.evaluate(() => { const d = Object.keys(localStorage).find(x => /^ctDemoL/.test(x)); localStorage[d] = Number(localStorage[d]) - 1; }); await show(); await p.waitForSelector('#ct-me .lg-up', { timeout: 6000 }).catch(() => errors.push(k + ': nothing says which league this week is')); }
     const r = await p.evaluate(() => ({ rk: document.querySelector('.ct-rk').textContent.replace(/\s+/g, ' '), pay: [...document.querySelectorAll('.ct-rk .lg-pz')].map(e => Number(e.textContent)).join(), moves: document.querySelectorAll('.lg-up').length, badges: document.querySelectorAll('#ct-me .lg-up .lg-b').length, cut: [...document.querySelectorAll('.ct-rk :is(b,em,p),.lg-up span')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent) }));
+    ok(/순위/.test(r.rk) === (k === 'move-ko'), `${k}: wrong language ${r.rk}`);
     ok(k === 'low' ? r.pay === '1,3' && /187/.test(r.rk) && /100/.test(r.rk) && !r.moves : r.pay === '3,5' && r.moves === 1 && r.badges === 2, `${k}: ${JSON.stringify(r)}`); ok(!r.cut.length, `${k}: cut ${r.cut}`);
     await p.evaluate(() => document.getElementById('ct-me').scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${out}/${k}.png` }); await p.close();
   }));
+  // a rival picked far down the list: the row stays under the finger; the room under Miru folds away once she has gone
+  { const p = await page(); await open(p); await p.evaluate(() => { document.querySelector('#acquisition.on button')?.click(); window.__sheet('contest'); }); await p.waitForSelector('.lg-ladder', { timeout: 6000 }); await p.waitForTimeout(300);
+    const y = () => p.evaluate(() => [...document.querySelectorAll('#rank-list .rk.rv')].find(e => e.firstElementChild.textContent.trim() === '12')?.getBoundingClientRect().top ?? -9999);
+    await p.evaluate(() => { [...document.querySelectorAll('#rank-list .rk.rv')].find(e => e.firstElementChild.textContent.trim() === '12').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(200); const was = await y();
+    await p.evaluate(() => [...document.querySelectorAll('#rank-list .rk.rv')].find(e => e.firstElementChild.textContent.trim() === '12').click()); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('rv-pick').click()); await p.waitForTimeout(500); const now = await y();
+    ok(Math.abs(now - was) < 2, `picking a rival moved the list ${was} -> ${now}`); ok(await p.evaluate(() => !!document.querySelector('#rank-list .rk.rv.pick')), 'the picked rival is not marked');
+    await p.evaluate(() => { const s = document.getElementById('sheet-b'); s.classList.add('room'); s.scrollTop = 1e5; }); await p.waitForTimeout(2200); ok(await p.evaluate(() => !document.getElementById('sheet-b').classList.contains('room')), 'an empty gap stays under the list after Miru left'); await p.close(); }
   await fetch(URL0 + '/api/growthFixture?kind=mutation'); const lg = (await (await fetch(URL0 + '/api/meta')).json()).contest.league, p = await page();
   await open(p); await p.evaluate(l => { localStorage.lgSeen = l - 1; }, lg); await open(p);
   await p.waitForSelector('#acquisition.on .lu', { timeout: 25000 }).catch(() => errors.push('the league gained before the restart is never celebrated')); await p.evaluate(() => { window.__medal({ id: 'combo', tier: 3 }); window.__medal({ id: 'note', tier: 1 }); }); await p.waitForTimeout(1800); await p.screenshot({ path: out + '/league.png' });

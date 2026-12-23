@@ -5265,7 +5265,7 @@ async function openSheet(kind) {
     renderSheet(); body.scrollTop = 0;
   } finally { body.style.pointerEvents = ''; }
   if (swap && !reduce) { const dx = sheetAxis(swap, kind) * 30; body.animate([{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.05,.7,.1,1)' }); }
-  sheetEl.classList.add('open'); sfx.snap(); updateNoticeCover();
+  sheetEl.classList.add('open'); sfx.snap(); updateNoticeCover(); chainCueRows();   // the lit row is spent now: under a sheet the board may not draw again to notice
   if (!swap) dockHint(kind);
   // the first time a reset is really possible, Miru explains the red button over the sheet (f52, screen-only scene)
   if (kind === 'reset' && !VN_OFF && P?.canReset && !chal && !vnCur && !vnSeen.has('screen:reset_intro') && !localStorage.getItem('miruOff')) setTimeout(() => { if (sheetKind === 'reset' && !vnCur) vnShow({ id: 'screen:reset_intro', key: 'reset_intro' }); }, 380);
@@ -8479,8 +8479,18 @@ const rankDemoL1 = !window.Game && /[?&]rankv2=1/.test(location.search);
 const rankedMode = m => m.challengeLeague === 'L1' || rankDemoL1;
 const dayKeys = (m = P.meta) => rankedMode(m) ? [m.l1Keys, 2] : [m.keys, m.keyCap];   // left today, and of how many
 let chal = null;
+// the ladder is read again after every render: until it is in, the one on screen stays, and stays where the eye left it
+function rankHold(b) {
+  const was = $('rank-list'); if (!was || was.dataset.tab !== chalTab || !was.querySelector('.lg-ladder')) return () => { const l = $('rank-list'); if (l) l.dataset.tab = chalTab; };
+  const old = ['ct-me', 'rank-last', 'rank-list'].map(id => [id, [...($(id)?.childNodes || [])]]), y = was.getBoundingClientRect().top, still = !sheetFresh && y < b.getBoundingClientRect().bottom - 60;
+  return () => {
+    old.forEach(([id, n]) => $(id)?.replaceChildren(...n)); const l = $('rank-list'); l.dataset.tab = chalTab;
+    if (still) queueMicrotask(() => { if (l.isConnected) b.scrollTop += l.getBoundingClientRect().top - y; });
+  };
+}
 function renderChal(b) {
-  if (chalTab === 'week') { teachShown = ''; return renderContest(b); }
+  const hold = rankHold(b);
+  if (chalTab === 'week') { teachShown = ''; renderContest(b, hold); return; }
   $('sheet-t').textContent = $t('daily_challenge'); $('sheet-w').textContent = '';
   const m = P.meta, ranked = rankedMode(m), rule = m.todayChallengeRule;
   const [left, cap] = dayKeys(m), wkBest = Math.max(0, ...dayScores('day'));
@@ -8493,7 +8503,7 @@ function renderChal(b) {
     <div class="goo"><button class="mbtn gold big shine cta" id="chal-go" ${left ? '' : 'disabled'}>${left ? $t('start_1_keys') : $t('keys_tomorrow')}</button></div>
     ${ranked ? `<div class="ct-left">${$t('chal_done')} ${PIECE} ×1</div>` : `<div class="ch2r"><div><img src="img/ui/gift.webp" alt=""><span>${$t('chal_done')}<b>${PIECE} ×1</b></span></div><div><img src="img/ui/rosette.webp" alt=""><span>${$t('chal_new_best')}<b>${PIECE} ×2</b></span></div></div>`}
     <div id="rank-last" class="rank"></div><div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt=""><span id="rank-h">${$t('rank_week')}</span><span class="note">${$t('rank_resets')}</span></div><div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
-  wireChalTabs(b);
+  hold(); wireChalTabs(b);
   $('chal-go').onclick = startChallenge; wireGrow(b);
   loadRank(ranked).then(dayRise, dayRise);
 }
@@ -8626,7 +8636,7 @@ function contestRecord(theme) {
   const cells = [top && [leagueBadge(top.l, 30), $t('rank_n', top.n), $t('ct_r_top')], sk && [`<span class="i">${svg(MASTERY_ART.combo)}</span>`, $t('g19_points', sk.toLocaleString()), $t('ct_r_skill')], n && [pickMark(), $t('ct_r_n', n), $t('ct_r_caught')]].filter(Boolean);
   return cells.length > 1 ? `<div class="ct-rec">${cells.map(([i, v, l]) => `<div>${i}<b class="fit1">${v}</b><small>${l}</small></div>`).join('')}</div>` : '';
 }
-function renderContest(b) {
+function renderContest(b, hold) {
   $('sheet-t').textContent = $t('contest'); $('sheet-w').textContent = '';
   const c = P.meta.contest, shut = rankClosed(), left = shut ? 0 : contestLeft(), last = contestLast();
   b.innerHTML = chalTabs() + `<div class="pst pst-ct ct-${c.theme}"><img class="pst-i ct-miru" src="img/ui/mascot/${CONTEST_MIRU[c.theme]}.webp" alt=""><div class="pst-t"><span>${$t('contest_theme')}</span><b class="fit1">${CONTEST_NAME[c.theme]}</b><div class="ct-rule">${CONTEST_RULE[c.theme]}</div></div></div>
@@ -8639,7 +8649,7 @@ function renderContest(b) {
     <div id="rank-last" class="rank"></div>
     <div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt=""><span id="rank-h">${$t('rank_week')}</span><span class="note">${$t('rank_resets')}</span></div>
     <div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
-  wireChalTabs(b); $('contest-go').onclick = startContest; wireGrow(b); if (!shut) contestCall(); contestClock(); loadContestRank().then(dayRise, dayRise);
+  hold(); wireChalTabs(b); $('contest-go').onclick = startContest; wireGrow(b); if (!shut) contestCall(); contestClock(); loadContestRank().then(dayRise, dayRise);
 }
 // the last day of the week runs on a clock that counts seconds; with no runs left the line under the button says when they come back
 const contestClosesIn = () => { const c = P?.meta?.contest; return c ? (c.closesAt || c.endsAt) - Date.now() : 0; };
@@ -8828,6 +8838,7 @@ async function loadContestRank() {
   const el = $('rank-list'), me = $('ct-me'), r = await contestRank();
   if (r) contestSeen = r;
   if (!el || el !== $('rank-list')) return;
+  if (me && !contestMine(r)) me.replaceChildren();
   if (!r) return rankOff(el, loadContestRank);
   const top = r.top || [];
   const inTop = top.findIndex(x => x.me), mine = r.mine || (inTop >= 0 ? { ...top[inTop], rank: inTop + 1 } : null);
@@ -9032,7 +9043,7 @@ async function claimWeek(o, btn) {   // true once the prize is settled, paid now
 }
 const weekBoard = o => o.kind === 'C1' ? $t('contest') : $t('daily_challenge');
 async function loadLastWeek(kind) {
-  const el = $('rank-last'), o = await lastWeek(kind); if (!el || el !== $('rank-last') || !o) return;
+  const el = $('rank-last'), o = await lastWeek(kind); if (!el || el !== $('rank-last')) return; if (!o) { el.replaceChildren(); return; }
   el.innerHTML = `<div class="rk last">${o.league != null ? leagueBadge(Number(o.league), 34) : ''}<b>${$t('rank_n', Number(o.rank))}</b><span>${$t('rank_last_week')}<small>${o.league != null ? leagueName(Number(o.league)) + ' · ' : ''}${$t('lg_of', Number(o.of).toLocaleString())}</small></span>
     ${o.can ? `<button class="mbtn green" id="rank-claim" aria-label="${$t('weekly_rank_reward', o.n)}">${PIECE} +${o.n} ${$t('weekly_claim_short')}</button>` : ''}</div>`;
   const btn = $('rank-claim'); if (btn) btn.onclick = async () => { if (await claimWeek(o, btn)) btn.remove(); };
@@ -11676,12 +11687,19 @@ const helpStrip = k => { const h = FIRST_HELP[k], im = l => l.map(x => `<img src
   return `<div class="first-sheet-help ru"><div class="ru-w"><div>${im(h[0])}</div><span>${h[1]}</span></div><i>${svg('M9 5l7 7-7 7')}</i><div class="ru-w"><div>${im(h[2])}</div><span>${h[3]}</span></div></div>`; };
 let teachShown = '';
 // the room goes away only when that cannot move the rows: a tap that sends her off must not slide the button out from under the finger
-let roomOn = false;
+let roomOn = false, roomT = 0;
 function sheetRoom(on) {
   const b = $('sheet-b'); roomOn = on;
   if (on) b.classList.add('room');
-  else if (b.classList.contains('room') && b.scrollTop <= b.scrollHeight - 200 - b.clientHeight) b.classList.remove('room');
+  else if (b.classList.contains('room') && b.scrollTop <= b.scrollHeight - 200 - b.clientHeight + 1) b.classList.remove('room');
+  roomFold();
 }
+// she has gone and nobody is touching: the empty room under the last row folds away
+function roomFold() {
+  clearTimeout(roomT); const b = $('sheet-b'); if (roomOn || !b.classList.contains('room')) return;
+  roomT = setTimeout(() => { if (!roomOn && b.classList.contains('room')) b.scrollTo({ top: b.scrollHeight - 200 - b.clientHeight, behavior: reduce ? 'auto' : 'smooth' }); }, 900);
+}
+['pointerdown', 'touchmove'].forEach(k => $('sheet-b').addEventListener(k, roomFold, { passive: true }));
 $('sheet-b').addEventListener('scroll', () => { if (!roomOn) sheetRoom(false); }, { passive: true });
 function teachSheet(b, kind) {
   let message = '', key = 'seen-sheet-' + kind;
