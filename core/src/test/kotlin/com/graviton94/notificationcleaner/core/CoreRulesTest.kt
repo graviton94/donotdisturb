@@ -272,16 +272,30 @@ class CoreRulesTest {
     }
 
     @Test
-    fun boughtAppsJoinTheDeckOnlyWhenASlotIsFree() {
+    fun boughtAppsWaitInStorageOnceTheDeckHasItsMinimum() {
         val rich = e.newGame(now, 1).copy(wallet = valueOf(1_000_000), level = 8)
-        val four = e.buy(rich, "phone")
-        assertEquals(4, four.active.size)
-        assertEquals(valueOf(1_000_000 - 6_000), four.wallet)
-        val five = e.buy(e.buy(four, "sms"), "camera")
-        assertEquals(5, five.active.size)
-        val six = e.buy(five, "gallery")
-        assertEquals(5, six.active.size)
-        assertTrue("gallery" in six.appLevels)
+        val start = rich.active
+        val bought = e.buy(rich, "phone")
+        assertEquals(start, bought.active, "five slots are open, but the player decides")
+        assertEquals(1, bought.appLevels["phone"])
+        assertEquals(valueOf(1_000_000 - 6_000), bought.wallet)
+        val short = rich.copy(active = start.take(2), appLevels = start.take(2).associateWith { 1 })
+        assertEquals(start.take(2) + "phone", e.buy(short, "phone").active, "a deck below its minimum is filled")
+    }
+
+    @Test
+    fun aDeckOfferNamesTheStrongestPlaceForAStoredApp() {
+        val s = e.newGame(now, 1).copy(level = 8, appLevels = mapOf("alarm" to 30, "weather" to 30, "memo" to 1, "phone" to 30),
+            active = listOf("alarm", "weather", "memo"))
+        val offer = assertNotNull(e.deckOffer(s, "phone"))
+        assertEquals("memo", offer.replaces)
+        assertEquals(listOf("alarm", "weather", "phone"), offer.apps)
+        assertTrue(offer.permille > 0)
+        assertEquals(e.deckPower(s.copy(active = offer.apps)), offer.after)
+        val weak = assertNotNull(e.deckOffer(s.copy(appLevels = s.appLevels + mapOf("memo" to 30, "phone" to 1)), "phone"))
+        assertTrue(weak.permille < 0, "a new app at level 1 lowers a grown deck")
+        assertNull(e.deckOffer(s, "memo"), "already in the deck")
+        assertNull(e.deckOffer(s, "sms"), "not owned")
     }
 
     @Test
@@ -724,12 +738,14 @@ class CoreRulesTest {
     }
 
     @Test
-    fun upgradeAllAlsoRaisesOwnedAppsOutsideTheDeck() {
-        val benched = "weather"
-        val s = e.newGame(now, 1).copy(active = listOf("memo"), appLevels = mapOf("memo" to 5, benched to 1))
-        val (all, n) = e.upgradeAll(s.copy(wallet = e.upgradePrice(s, benched)))
+    fun upgradeAllSpendsOnlyOnTheDeck() {
+        val stored = "weather"
+        val s = e.newGame(now, 1).copy(active = listOf("memo"), appLevels = mapOf("memo" to 5, stored to 1))
+        val cheap = e.upgradeAll(s.copy(wallet = e.upgradePrice(s, stored)))
+        assertEquals(0, cheap.second, "a stored app is cheaper, but it does not play")
+        val (all, n) = e.upgradeAll(s.copy(wallet = e.upgradePrice(s, "memo")))
         assertEquals(1, n)
-        assertEquals(2, all.appLevels[benched])
+        assertEquals(mapOf("memo" to 6, stored to 1), all.appLevels)
     }
 
     @Test

@@ -50,21 +50,26 @@ class WebSessionTest {
         val session = WebSession(engine, ranked, t0)
         val result = parse(session.buy(incoming, t0, equip = true))
         assertEquals("true", result.getValue("equipped").jsonPrimitive.content)
-        assertEquals(deck[1], result.getValue("replaced").jsonPrimitive.content)
-        val expected = deck.toMutableList().apply { this[1] = incoming }
+        val place = checkNotNull(engine.deckOffer(checkNotNull(engine.asBought(ranked, incoming)), incoming))
+        assertEquals(place.replaces, result.getValue("replaced").jsonPrimitive.content)
+        val expected = deck.map { if (it == place.replaces) incoming else it }
         assertEquals(expected, session.state.active)
         assertEquals(expected, SaveCodec.decode(session.save()).active)
         val reversed = expected.reversed()
         session.setDeck(reversed, t0)
         assertEquals(reversed, SaveCodec.decode(session.save()).active)
 
-        val stronger = WebSession(engine, ranked.copy(appLevels = deck.associateWith { 100 }), t0)
-        val unequipped = parse(stronger.buy(incoming, t0, equip = true))
+        val strong = ranked.copy(appLevels = deck.associateWith { 500 })
+        val weaker = Catalog.apps.first { it.id !in deck && engine.unlocked(strong, it.id) &&
+            checkNotNull(engine.deckOffer(checkNotNull(engine.asBought(strong, it.id)), it.id)).permille < 0 }.id
+        val stronger = WebSession(engine, strong, t0)
+        val unequipped = parse(stronger.buy(weaker, t0, equip = true))
         assertEquals("true", unequipped.getValue("ok").jsonPrimitive.content)
         assertEquals("false", unequipped.getValue("equipped").jsonPrimitive.content)
         assertEquals("null", unequipped.getValue("replaced").toString())
         assertEquals(deck, stronger.state.active)
-        assertTrue(incoming in stronger.state.appLevels)
+        assertTrue(weaker in stronger.state.appLevels)
+        assertTrue(unequipped.getValue("deckOffer").jsonObject.getValue("permille").jsonPrimitive.content.toInt() < 0, "the purchase card shows why it stays in storage")
     }
 
     @Test fun deckPreviewUsesSameQuoteWithoutChangingTheSave() {

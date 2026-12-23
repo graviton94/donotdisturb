@@ -28,8 +28,7 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
         return engine.openShopApps(state).minByOrNull { engine.appPrice(state, it.id) }?.id
     }
 
-    fun deckPower(s: GameState): BigInteger = if (s.active.isEmpty()) ZERO else
-        engine.manualP(s, engine.deckValuation(s, clears)(s.active)) / BigInteger.valueOf(s.active.size.toLong())
+    fun deckPower(s: GameState): BigInteger = engine.deckPower(s)
 
     fun upgradeGain(id: String): Pair<BigInteger, BigInteger> {
         val rank = state.appLevels.getValue(id)

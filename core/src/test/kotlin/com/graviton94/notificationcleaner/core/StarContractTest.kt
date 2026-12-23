@@ -87,7 +87,7 @@ class StarContractTest {
         assertNull(row(max)["starOffer"])
         assertNull(row(max).getValue("starDisplay").jsonObject["next"])
         assertNull(row(WebSession.growthV1(e.newGame(t,5),t))["starOffer"])
-        val old = row(WebSession(now=t))
+        val old = row(WebSession(Engine(RuleSet.play()),now=t))
         assertNull(old["starDisplay"])
         assertNull(old["starOffer"])
     }

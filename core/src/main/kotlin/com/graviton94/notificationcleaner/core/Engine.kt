@@ -2235,7 +2235,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     private fun fillDeck(s: GameState): GameState {
         val need = minSlots(s) - s.active.size
         if (need <= 0) return s
-        val extra = s.appLevels.keys.filter { it !in s.active }.sortedByDescending { Catalog.app(it).tier * 10 + Catalog.app(it).order }.take(need)
+        val extra = s.appLevels.keys.filter { it !in s.active }.sortedByDescending { appIncomePerMinute(s, it) }.take(need)
         return stabilizeBoard(s.copy(active = s.active + extra, rhythm=s.rhythm.copy(plan=null,setup=null), cascadeReady = s.cascadeReady && extra.isEmpty()))
     }
 
@@ -2612,7 +2612,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     internal fun openShopApps(s: GameState): List<AppDef> =
         Catalog.forRules(rules).filter { isOpenShopApp(s, it.id) }
 
-    /** A bought app fills free slots. An opted-in purchase may also replace a weaker app. */
+    /** A bought app joins the deck by itself only while the deck is short of its minimum. An opted-in purchase takes a free slot or a weaker app's place. */
     fun buy(s: GameState, appId: String, equip: Boolean = false): GameState {
         val equipped = purchaseQuote(s, appId, equip)
         if (equipped === s) return s
@@ -2620,23 +2620,53 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             GrowthProgress.recordCounter(equipped, Achievement.LastApp) else equipped)
     }
 
+    private fun startLevel(s: GameState, appId: String) =
+        when { !on(s, "store") -> 1; rollStar(s, "store", appId.hashCode()) -> 3; else -> 2 }
+
+    /** The game with [appId] owned at its first level and nothing else changed, to show its place in the deck before it is paid for. */
+    internal fun asBought(s: GameState, appId: String): GameState? =
+        if (appId in s.appLevels) null else s.copy(appLevels = s.appLevels + (appId to startLevel(s, appId)))
+
     internal fun purchaseQuote(s: GameState, appId: String, equip: Boolean): GameState {
         if (!Catalog.hasApp(appId) || !canBuy(s, appId)) return s
-        val start = when { !on(s, "store") -> 1; rollStar(s, "store", appId.hashCode()) -> 3; else -> 2 }
+        val start = startLevel(s, appId)
         val bought = s.copy(wallet = s.wallet - appPrice(s, appId), appLevels = s.appLevels + (appId to start),
             saleNext = false, boostNext = on(s, "travel") || s.boostNext,
             batteryGoalApp = s.batteryGoalApp?.takeUnless { it == appId }).rememberCollection()
         val active = when {
-            s.active.size < maxSlots(s) -> s.active + appId
-            equip -> {
-                val weakest = s.active.indices.minBy { appIncomePerMinute(s, s.active[it]) }
-                if (appIncomePerMinute(bought, appId) >= appIncomePerMinute(s, s.active[weakest]))
-                    s.active.toMutableList().apply { this[weakest] = appId }
-                else s.active
-            }
+            s.active.size < minOf(rules.minSlots(s.level), bought.appLevels.size) -> s.active + appId
+            equip -> deckOffer(bought, appId)?.takeIf { it.after > it.before }?.apps ?: s.active
             else -> s.active
         }
         return bought.copy(active = active, rhythm=if (active==bought.active) bought.rhythm else bought.rhythm.copy(plan=null,setup=null), cascadeReady = bought.cascadeReady && active == bought.active)
+    }
+
+    /** P per minute of a deck at the reference pace, spread over its apps: the number the deck screen shows. */
+    internal fun deckPower(s: GameState): BigInteger = if (s.active.isEmpty()) ZERO else
+        manualP(s, deckValuation(s, BigInteger.valueOf(rules.referenceClearsPerMinute.toLong()))(s.active)) / BigInteger.valueOf(s.active.size.toLong())
+
+    internal class DeckOffer(val apps: List<String>, val replaces: String?, val before: BigInteger, val after: BigInteger) {
+        /** Change of the deck's power in per mille: what the ▲▼ beside a stored or new app reads. */
+        val permille: Int get() = if (before.signum() == 0) 0 else
+            ((after - before) * BigInteger.valueOf(1_000) / before).min(BigInteger.valueOf(1_000_000)).toInt()
+    }
+
+    /** The strongest deck that holds the stored app [appId]: in a free slot, or in place of the app it beats by most. Sets and a mutation at work stay together. */
+    internal fun deckOffer(s: GameState, appId: String): DeckOffer? {
+        if (appId !in s.appLevels || appId in s.active || s.challengeBoard) return null
+        val value = deckValuation(s, BigInteger.valueOf(rules.referenceClearsPerMinute.toLong()))
+        fun power(deck: List<String>) = manualP(s, value(deck)) / BigInteger.valueOf(deck.size.toLong())
+        val guard = StarDeck(this, s)
+        val sets = if (rules.starMode.hasSets) StarEvolution.setsFor(rules).filter { it.tier(s) > 0 } else emptyList()
+        var best: DeckOffer? = null
+        for (old in listOf<String?>(null) + s.active) {
+            val deck = if (old == null) s.active + appId else s.active.map { if (it == old) appId else it }
+            if (!canSetDeck(s, deck) || guard.lostMutation(deck) != null) continue
+            if (sets.any { it.tier(s.copy(active = deck)) < it.tier(s) }) continue
+            val after = power(deck)
+            if (best == null || after > best.after) best = DeckOffer(deck, old, ZERO, after)
+        }
+        return best?.let { DeckOffer(it.apps, it.replaces, power(s.active), it.after) }
     }
 
     private val earlyProLevels = mapOf("alarm" to 10, "weather" to 11, "memo" to 12, "flash" to 13, "calc" to 14, "recorder" to 15)
@@ -2718,7 +2748,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return total
     }
 
-    /** Raise the lowest affordable owned app (equipped or not) first. Break level ties by price, then deck order, then the rest. */
+    /** Raise the lowest affordable deck app first. Break level ties by price, then deck order. */
     fun upgradeAll(s: GameState, limit: Int = Int.MAX_VALUE): Pair<GameState, Int> {
         // Only the purchased app changes price. Keep the exact rank / price / stable order
         // policy without rescanning and copying the whole collection for every single rank.
@@ -2745,8 +2775,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return (if (n==0) s else s.copy(wallet=wallet,appLevels=ranks)) to n
     }
 
-    /** Every owned app, deck first, for [upgradeAll] and its button. */
-    fun upgradeOrder(s: GameState): List<String> = s.active + s.appLevels.keys.filter { it !in s.active }
+    /** What [upgradeAll] and its button spend P on: the deck that plays. Stored apps are raised one by one. */
+    fun upgradeOrder(s: GameState): List<String> = s.active
 
     /** 알림훈련: one tap on the drill panel while it runs (+1% income, up to +100%). */
     fun tapDrill(s: GameState, now: Long): GameState =

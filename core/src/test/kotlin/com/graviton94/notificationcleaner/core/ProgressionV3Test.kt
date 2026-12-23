@@ -36,9 +36,9 @@ class ProgressionV3Test {
     }
 
     @Test
-    fun defaultMainSessionUsesTheVerifiedV3Rules() {
+    fun defaultMainSessionUsesTheGrowthRules() {
         val main = WebSession(now = 1)
-        assertEquals(RuleSet.play(), main.engine.rules)
+        assertEquals(RuleSet.growthV1(), main.engine.rules)
         assertTrue(main.engine.rules.progressionV3)
         assertFalse(RuleSet().progressionV3)
         assertEquals(58, main.engine.syncEntryLevel(main.state))

@@ -35,7 +35,7 @@ data class CloudUpgradeSelection(
  * and answers JSON the page can replay. The Android bridge and the desktop dev server both sit on top of it, so the
  * page behaves the same in a browser as on the phone. Persistence and clocks are the host's job.
  */
-class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = null, now: Long = System.currentTimeMillis()) {
+class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? = null, now: Long = System.currentTimeMillis()) {
     companion object {
         fun growthV1(state: GameState? = null, now: Long = System.currentTimeMillis()) =
             WebSession(Engine(RuleSet.growthV1()), state, now)
@@ -454,6 +454,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
             putProgress(before, now, "app_buy", scenes)
             put("state", snap(state, now))
             put("equipped", bought && appId in state.active)
+            if (bought) engine.deckOffer(state, appId)?.let { putDeckOffer(it) }
             put("replaced", before.active.firstOrNull { it !in state.active }?.let(::JsonPrimitive) ?: JsonNull)
         }.toString()
     }
@@ -1279,6 +1280,14 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
         }
     }
 
+    /** What the deck would be worth with a stored app in it: the ▲▼ and the button of the purchase card and the deck screen. */
+    private fun JsonObjectBuilder.putDeckOffer(offer: Engine.DeckOffer) = putJsonObject("deckOffer") {
+        put("apps", JsonArray(offer.apps.map(::JsonPrimitive)))
+        put("replaces", offer.replaces?.let(::JsonPrimitive) ?: JsonNull)
+        put("permille", offer.permille)
+        amount("power", offer.after)
+    }
+
     private fun putAppQuote(target: JsonObjectBuilder, s: GameState, id: String) = with(target) {
         val price = engine.appPrice(s, id)
         amount("price", price)
@@ -1544,6 +1553,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                         put("owned", owned); put("active", a.id in s.active); put("open", open)
                         put("unlockLevel", r.appUnlockLevel(a)); put("minResets", a.minResets)
                         if (a.gameExpansion) put("resetsRemaining", (a.minResets - engine.paidFactoryResets(s)).coerceAtLeast(0))
+                        if (home == null && (owned || open)) (if (owned) s else engine.asBought(s, a.id))?.let { engine.deckOffer(it, a.id) }?.let { putDeckOffer(it) }
                         if (owned) {
                             val lv = s.appLevels[a.id] ?: 1
                             put("level", lv)
