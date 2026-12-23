@@ -3847,7 +3847,7 @@ function play(o, quiet = false) {
   plate.earned = L(o.earned); plate.earnedExact = o.earned; plate.chipSum = -Infinity; plate.newBest = o.newBestSwipe; plate.run = !!chal;
   burstStreak = o.beats.some(x => x.t === 'burst') ? burstStreak + 1 : 0;
   streakBadge(burstStreak, Math.min(2.4, .6 + o.beats.length * .05));
-  if (STREAK_AT(burstStreak)) { const n = burstStreak; after(Math.min(2.4, .6 + o.beats.length * .05), () => { laneOn ? linePop({ text: $t('streak_n', n), life: 1.3, size: 22, col0: ['#FFFFFF', '#FFD66B'] }) : say2($t('streak_n', n), 250, 24); sfx.coin(.6 + Math.min(n, 20) * .03); buzz([10, 30, 14]); }); }
+  if (STREAK_AT(burstStreak) && !chal?.long) { const n = burstStreak; after(Math.min(2.4, .6 + o.beats.length * .05), () => { laneOn ? linePop({ text: $t('streak_n', n), life: 1.3, size: 22, col0: ['#FFFFFF', '#FFD66B'] }) : say2($t('streak_n', n), 250, 24); sfx.coin(.6 + Math.min(n, 20) * .03); buzz([10, 30, 14]); }); }
   let t = 0, k = 0; const arrivals = [];
   // forecast hit: the first refill came as the ×refillMatchCount stack of the forecast app (the core decided; this only reads the spawn beat)
   const hitBonus = S?.forecastBonusPermille > 0 ? Math.round(S.forecastBonusPermille / 10) : 0, fc0 = laneOn && S?.nextRefill?.[0], hitRow = fc0 ? o.beats.find(b => b.t === 'spawn' && b.row.app === fc0 && b.row.count >= (S.refillMatchCount || 10))?.row.id : null;
@@ -4050,7 +4050,7 @@ function payoff(onPaid) {
   });
   after(.16 + .62 + (plate.capMode ? 2.35 : .6), () => {
     plate.phase = 'fly';
-    tokens.push({ x0: 195, y0: REVEAL_Y, cx: 380, cy: 160, x1: 195, y1: 52, t: 0, dur: .4, col: [255, 214, 107], r: 10, big: ptsBoard() ? '+' + chal.gain : fmtL(plate.total), done: () => {
+    tokens.push({ x0: 195, y0: REVEAL_Y, cx: 380, cy: 160, x1: 195, y1: 52, t: 0, dur: .4, col: [255, 214, 107], r: 10, big: ptsBoard() ? chal.gain ? '+' + chal.gain : '' : fmtL(plate.total), done: () => {
       plate.phase = 'idle'; busy = false; contestBank();
       if (S) animateWalletTo(L(S.wallet));
       if (!onPaid?.() && plate.record && !chal && !onbActive() && vnIdle() && !miruPg) {
@@ -4298,13 +4298,14 @@ function draw(t) {
     // 12-20: one number, not two boxes. The live product (points × multiplier) rolls up; the number alone sits dead centre and the multiplier hangs off its right side as a small tilted tag
     const hk = live ? clamp(((plate.k || 1) - 1) / 9, 0, 1) : 0, ps = clamp(plate.cs.x, .92, 1.14), msc = clamp(plate.ms.x, .9, 1.25);
     const jx = hk > .55 && !reduce ? (rnd() - .5) * (hk - .55) * 4 : 0, fs = (laneOn ? 30 : 34) + hk * 5;
-    const ct = ptsBoard(), num = ct ? String(chal.per ? chal.per * (plate.k || 1) : Math.round(chal.gain * Math.min(1, (plate.k || 1) / Math.max(1, chal.bursts || 1)))) : fmtL(plate.chipsShown + Math.log10(Math.max(1, plate.multShown))), mt = ct ? $t('contest_pt') : '×' + fmtMult(plate.multShown);
+    const ct = ptsBoard(), k = plate.k || 1, wait = ct && chal.long && k < 2, skip = chal?.long ? 1 : 0;   // the day that pays from the second burst: the first one counts up to it instead of leaving the plate empty
+    const num = wait ? `${k}/2` : ct ? String(chal.per ? chal.per * k : Math.round(chal.gain * clamp((k - skip) / Math.max(1, (chal.bursts || 1) - skip), 0, 1))) : fmtL(plate.chipsShown + Math.log10(Math.max(1, plate.multShown))), mt = wait ? '' : ct ? $t('contest_pt') : '×' + fmtMult(plate.multShown);
     ctx.font = `${fs}px ${FD}`; const nw = ctx.measureText(num).width * ps, ms = 15 + hk * 5; ctx.font = `${ms}px ${FD}`; const mw = ctx.measureText(mt).width * msc;
     const nx = 195 + jx, by = BOXY + fs * .36;
     const st = Math.min(4, plate.labelStage || 0), nb = st >= 4 ? `hsl(${(t * 240 + 70) % 360},100%,62%)` : toHex(STAGE_COL[st][1]), mc = multCol(plate.multShown, t);   // the number takes the chain-stage colour, the tag its multiplier tier
     if (num !== '0') {   // the roll starts from nothing: no bare 0 under a burst
     gtext(num, nx, by, fs, { scale: ps, top: STAGE_COL[st][0], bot: nb, wob: .5 + hk * 2, t });
-    gtext(mt, Math.min(nx + nw / 2 + mw / 2 + 5, 378 - mw / 2), BOXY - fs * .12, ms, { scale: msc, rot: -.14, top: mc[0], bot: mc[1], wob: hk, t });
+    if (mt) gtext(mt, Math.min(nx + nw / 2 + mw / 2 + 5, 378 - mw / 2), BOXY - fs * .12, ms, { scale: msc, rot: -.14, top: mc[0], bot: mc[1], wob: hk, t });
     }
     ctx.globalAlpha = 1;
   }
@@ -4313,7 +4314,7 @@ function draw(t) {
     if (ptsBoard()) { if (chal.bonus) gtext($t(chal.bonus >= 50 ? 'contest_bonus_plan' : 'contest_bonus_fc', chal.bonus), 195, REVEAL_Y - 74, 24, { appear: plate.showT * 8, rot: -.04, top: '#FFFFFF', bot: '#7CE0FF', alpha: a }); }
     else if (!plate.vented) gtext($t('total'), 195, REVEAL_Y - 104, 16, { top: '#FFE7B0', bot: '#FFB020', alpha: a });
     if (!plate.vented && !ptsBoard()) { const mc = multCol(plate.eqM || 1, t); gtext(plate.eq, 195, REVEAL_Y - 70, 24, { appear: plate.showT * 8, rot: -.08, top: mc[0], bot: mc[1], alpha: a }); }
-    const num = ptsBoard() ? chal.gain ? $t('g19_points', Math.round(chal.gain * Math.min(1, plate.showT / .45))) : '' : fmtL(plate.totalShown), size = 58 + big * 14;
+    const short = ptsBoard() && chal.long && !chal.gain && chal.bursts > 0, num = short ? $t('dy_more') : ptsBoard() ? chal.gain ? $t('g19_points', Math.round(chal.gain * Math.min(1, plate.showT / .45))) : '' : fmtL(plate.totalShown), size = short ? 44 : 58 + big * 14;
     ctx.font = `${size}px ${FD}`; const mw = ctx.measureText(num).width, sc = Math.min(1, 340 / mw);
     if (plate.landed && !reduce && !plate.vented && big > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ra = Math.min(1, (plate.showT - .5) * 4) * (.35 + .4 * big); rays(195, REVEAL_Y - size * .3, 230 + 60 * big, t * .35, Math.max(0, ra), [255, 176, 60], 16); ctx.restore(); }
     const hot = plate.hot || 0, jx = hot ? (rnd() - .5) * hot * 9 : 0, jy = hot ? (rnd() - .5) * hot * 5 : 0;
@@ -9094,7 +9095,7 @@ async function startChallenge() {
     toast(o.reason === 'keys' ? $t('no_keys_left_today') : o.reason === 'utc_close' ? $t('g19_utc_close') : $t('challenge_already_running'), 'err');
     return;
   }
-  closeAll(); chal = { ends: Date.now() + Math.max(0, o.state.challenge.remainingMs), auto: autoOn, ranked, inP: ranked && o.state.challengeV2.rule.rawUnit === 'P', points: ranked ? o.state.challengeV2.power : 0, streak: burstStreak }; burstStreak = 0; streakBadge(0, 0); autoOn = false;
+  closeAll(); chal = { ends: Date.now() + Math.max(0, o.state.challenge.remainingMs), auto: autoOn, ranked, inP: ranked && o.state.challengeV2.rule.rawUnit === 'P', long: ranked && o.state.challengeV2.rule.id === 'long_chain', points: ranked ? o.state.challengeV2.power : 0, streak: burstStreak }; burstStreak = 0; streakBadge(0, 0); autoOn = false;
   if (miruState !== 'off') miruRest();
   const cd = o.state.challenge;   // a board of its own: unlimited battery, main game untouched
   chal.free = !!cd?.batteryUnlimited; document.body.classList.toggle('chal-free', chal.free); document.body.classList.add('chal-on'); document.body.classList.toggle('contest-on', ranked); document.body.classList.toggle('ct-nofv', ranked); chal.counts = ranked && counts; if (ranked && shut) { chal.shut = true; toast($t('contest_unranked'), 'info'); }

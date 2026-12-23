@@ -1025,7 +1025,7 @@ Firestore는 UTC 날짜별 최고 L1 점수 한 개만 남기고 ISO 주의 최�
 | `#challenge_rule_burst` | 물리 폭발이 번 P만 합산 |
 | `#challenge_rule_direct` | 직접 치운 줄의 P만 합산 |
 | `#challenge_rule_budget` | 12번 밀어서 최고 P 달성 |
-| `#challenge_rule_long_chain` | 한 번에 3폭발부터 가산 |
+| `#challenge_rule_long_chain` | 한 번에 2폭발부터 가산 (12-23, 전에는 3폭발부터. 강한 덱은 60초 내내 0점인 날이 많았다. 무게 10 → 4) |
 | `#challenge_rule_relay` | 한 번에 터뜨린 서로 다른 앱 수를 합산 |
 | `#live_clean_relay_rule` | 물리 3폭발에서 최근 수입 0.03분치 |
 | `#live_quiet_inbox_rule` | 스팸·경고 스와이프에서 최근 수입 0.04분치 |

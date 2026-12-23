@@ -74,6 +74,23 @@ class BoardPaceTest {
         }
     }
 
+    /** A strong deck played well must earn something under every rule of the week, not only its growth. */
+    @Test fun everyDailyRulePaysGoodPlay() {
+        for (day in 0L until 14L) {
+            var now = t + day*DAY_MS
+            val w = WebSession.growthV1(checkNotNull(growthFixture(engine,"mutation",now)),now)
+            var v = obj(w.challengeStartV2(now)).getValue("state").jsonObject.getValue("challengeV2").jsonObject
+            val rule = v.getValue("rule").jsonObject.getValue("id").jsonPrimitive.content
+            repeat(minOf(28,v.getValue("swipesLeft").jsonPrimitive.int)) {
+                now += 2000
+                val id = obj(w.hint(now)).getValue("id").jsonPrimitive.longOrNull ?: obj(w.snapshot(now)).getValue("rows").jsonArray.first().jsonObject.getValue("id").jsonPrimitive.long
+                v = obj(w.swipe(id,now)).getValue("state").jsonObject.getValue("challengeV2").jsonObject
+            }
+            val gain = v.getValue("weeklyPoints").jsonPrimitive.int - v.getValue("power").jsonPrimitive.int
+            assertTrue(gain >= 500,"$rule on day $day pays $gain")
+        }
+    }
+
     @Test fun rankReceiptAndGuide() {
         val w = fixture("first")
         val q = RankGoal.quote(engine,w.state,"alarm")!!

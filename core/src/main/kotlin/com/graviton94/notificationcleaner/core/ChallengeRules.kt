@@ -10,7 +10,7 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, private val weight
     Burst("burst", 40),
     Direct("direct", 40),
     Budget("budget", 12),
-    LongChain("long_chain", 40, 10),
+    LongChain("long_chain", 40, 4),
     Relay("relay", 40, 3);
 
     val descriptionKey get() = "#challenge_rule_$id"
@@ -27,7 +27,7 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, private val weight
             Physical -> BigInteger.valueOf(bursts.size.toLong() * bursts.size)
             Burst -> bursts.fold(ZERO) { sum, b -> sum + b.earned }
             Direct -> outcome.beats.filterIsInstance<Beat.Swiped>().fold(ZERO) { sum, b -> sum + b.earned }
-            LongChain -> BigInteger.valueOf((bursts.size - 2).coerceAtLeast(0).toLong())
+            LongChain -> BigInteger.valueOf((bursts.size - 1).coerceAtLeast(0).toLong())
             Relay -> BigInteger.valueOf(bursts.mapNotNull { it.row.app }.distinct().size.toLong())
         }
     }
