@@ -7,7 +7,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 360, height: 780 } });
   p.on('pageerror', e => errors.push(e.message));
-  const open = async () => { await p.goto(URL0 + '/index.html?notitle&noftue&noattend&auto=0&novn&lang=ko'); await p.evaluate(() => localStorage.miruOff = '1'); await p.waitForTimeout(3500); await p.evaluate(() => document.querySelector('#acquisition.on button')?.click()); };
+  const open = async () => { await p.goto(URL0 + '/index.html?notitle&noftue&noattend&crown=12&auto=0&novn&lang=ko'); await p.evaluate(() => localStorage.miruOff = '1'); await p.waitForTimeout(3500); await p.evaluate(() => document.querySelector('#acquisition.on button')?.click()); };
   const week = async () => { await p.evaluate(() => window.__sheet('chal')); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[data-chtab=week]').click()); await p.waitForSelector('.ct-pod', { timeout: 5000 }); };
   const start = async () => { await p.evaluate(() => document.getElementById('contest-go').click()); await p.waitForFunction(() => window.__chal()?.contest, null, { timeout: 5000 }); await p.waitForTimeout(900); };
   const swipe = async () => { const h = await p.evaluate(() => window.__api('hint')), g = h.id == null ? null : await p.evaluate(id => window.__rowAt(id), h.id); if (!g) return;
@@ -25,6 +25,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   ok(await p.evaluate(() => /위/.test(document.querySelector('.ct-me')?.textContent || '')), 'no rank card'); await p.screenshot({ path: out + '/0-sheet.png' });
   ok(await p.evaluate(() => { const r = [...document.querySelectorAll('#rank-list [data-rv]')]; return r.length >= 10 && r.every(e => e.querySelector('.rk-f img')) && !/#[0-9a-f]{4}/i.test(r.map(e => e.textContent).join(' ')); }), 'a player on the ladder has no face or a bare code for a name');
   await p.evaluate(() => document.querySelector('#rank-list [data-rv="1"]').click()); ok(await p.evaluate(() => document.querySelectorAll('#appd.on .rv-card [data-rvapp]').length === 3), 'no rival card on a tap'); await p.evaluate(() => document.getElementById('appd-x').click());
+  ok(await p.evaluate(() => { const k = document.querySelector('#rank-list .lg-kg'), row = document.querySelectorAll('#rank-list .rk .kg, #rank-list .ct-pod .kg'); return k && k.querySelector('.kg') && row.length === 1 && row[0].closest('[data-rv]').dataset.rv === k.dataset.rv; }), 'last week\'s champion is not crowned on the ladder');
   // pick one player to chase: marked on the ladder and my card, chased in the run, counted once passed
   await p.evaluate(() => document.querySelector('#rank-list [data-rv="10"]').click()); await p.waitForTimeout(500); await p.screenshot({ path: out + '/0-card.png' }); await p.evaluate(() => document.getElementById('rv-pick').click()); await p.waitForSelector('#rank-list .rv.pick', { timeout: 4000 }).catch(() => errors.push('the picked player is not marked'));
   ok(await p.evaluate(() => !!document.querySelector('.ct-nx.pick .pk')), 'my card does not show the picked player'); await p.waitForTimeout(400); await p.screenshot({ path: out + '/0-pick.png' });
@@ -33,7 +34,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   const hud = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r('#chud'), c = r('#ct-rule'), l = r('#lane'); return [a.bottom <= c.top, c.bottom <= l.top, a.top >= 0]; });
   ok(hud.every(Boolean), 'contest HUD overlaps ' + hud);
   const t0 = Date.now(); let last = await chal(), chased = false;
-  await p.evaluate(() => { window.__passed = 0; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.classList?.contains('ct-pass')) window.__passed++; }))).observe(document.body, { childList: true }); });
+  await p.evaluate(() => { window.__passed = 0; window.__crown = 0; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.classList?.contains('ct-pass')) { window.__passed++; if (n.classList.contains('kg')) window.__crown++; } }))).observe(document.body, { childList: true }); });
   while (last && Date.now() - t0 < 150000) { await swipe(); await p.waitForTimeout(350); const c = await chal(); if (c) last = c; else break; if (last.left > 15 && await p.evaluate(() => !!document.querySelector('#ct-rule.pick .pk'))) chased = true; if (last.left === 15) await p.screenshot({ path: out + '/1-run.png' }); }
   ok(chased, 'the run does not chase the picked player');
   await p.waitForSelector('#chres.on', { timeout: 6000 }).catch(() => errors.push('no result card')); await p.waitForTimeout(1700);
@@ -42,7 +43,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   await p.waitForSelector('.cr-cells', { timeout: 4000 }).catch(() => errors.push('no rank on the result')); await p.screenshot({ path: out + '/2-result.png' });
   ok(await p.evaluate(() => !!document.querySelector('.ct-got') && localStorage.ctCaught === '1' && !localStorage.ctPick), 'passing the picked player is not counted');
   const split = await p.evaluate(() => [...document.querySelectorAll('.cr-parts b')].map(e => Number(e.textContent.replace(/\D/g, '')))); ok(split.length > 1 && split[0] === own[0] && split.reduce((a, n) => a + n, 0) === shown, 'result does not add up: ' + split);
-  ok(await p.evaluate(() => (document.querySelector('#chres .cr-say')?.textContent || '').length > 3), 'Miru says nothing about the result'); ok(await p.evaluate(() => window.__passed > 0), 'no rival was passed in the run'); ok(await p.evaluate(() => !document.querySelector('#acquisition.on,.ct-pass')), 'something lies over the contest result'); ok(await p.evaluate(() => !document.querySelector('#toasts .toast')), 'an error toast at the end of the run');
+  ok(await p.evaluate(() => (document.querySelector('#chres .cr-say')?.textContent || '').length > 3), 'Miru says nothing about the result'); ok(await p.evaluate(() => window.__passed > 0), 'no rival was passed in the run'); ok(await p.evaluate(() => window.__crown === 1), 'passing the champion is not called out once'); ok(await p.evaluate(() => !document.querySelector('#acquisition.on,.ct-pass')), 'something lies over the contest result'); ok(await p.evaluate(() => !document.querySelector('#toasts .toast')), 'an error toast at the end of the run');
   const m1 = await main(); ok(!m1.contest && m1.ids === m0.ids && String(m1.wallet) === String(m0.wallet), 'main game changed by the run');
   await p.evaluate(() => document.getElementById('chres-up').click()); await p.waitForSelector('#sheet.open [data-act=upgradeN]', { timeout: 5000 }); await p.evaluate(() => window.__sheet('chal')); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });
   ok(await p.evaluate(() => /2번/.test(document.querySelector('.ct-left').textContent)), 'runs left did not drop');
@@ -62,7 +63,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
 
   // a new week opens with last week's result, once: the prize is taken there and is gone from the contest sheet
   { const c = await b.newContext({ viewport: { width: 360, height: 780 } }), w = await c.newPage(); w.on('pageerror', e => errors.push('week: ' + e.message));
-    const go = async () => { await w.goto(URL0 + '/index.html?notitle&noftue&noattend&auto=0&novn&week&lang=ko'); await w.waitForTimeout(1500); await w.evaluate(() => document.querySelector('#acquisition.on [data-aq-ok]')?.click()); };
+    const go = async () => { await w.goto(URL0 + '/index.html?notitle&noftue&noattend&crown=12&auto=0&novn&week&lang=ko'); await w.waitForTimeout(1500); await w.evaluate(() => document.querySelector('#acquisition.on [data-aq-ok]')?.click()); };
     await go(); await w.waitForSelector('#chres.on #wk-take', { timeout: 20000 }).catch(() => errors.push('no weekly result card')); await w.waitForTimeout(2600);
     ok(await w.evaluate(() => /^3\s*위$/.test(document.getElementById('wk-n')?.textContent.trim() || '') && document.querySelectorAll('.wk-gem img').length === 5), 'the weekly card shows the wrong place or prize'); await w.screenshot({ path: out + '/4-week.png' });
     await w.evaluate(() => document.getElementById('wk-take')?.click()); await w.waitForTimeout(900); await w.evaluate(() => document.getElementById('wk-take')?.click()); await w.waitForTimeout(1200);

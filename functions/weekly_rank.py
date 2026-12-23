@@ -53,6 +53,27 @@ def by_league(rows):
     return out
 
 
+def next_board(board: str) -> str:
+    """The same kind of board one ISO week later: "2026-W53-C1" -> "2027-W01-C1"."""
+    year, week, kind = board.split("-")
+    after, number, _ = (date.fromisocalendar(int(year), int(week[1:]), 1) + timedelta(days=7)).isocalendar()
+    return f"{after}-W{number:02d}-{kind}"
+
+
+CROWN_PLAYERS = 3
+
+
+def crowns(ranked):
+    """by_league rows -> [(league, uid)] of the first places that wear the crown next week. Beating fewer than two players gives none."""
+    return [(league, uid) for uid, league, rank, of in ranked if rank == 1 and of >= CROWN_PLAYERS]
+
+
+def champion(board: str, uid: str, league: int, score: dict) -> dict:
+    """What next week's ladder shows of a champion. The id and name are next week's pseudonym, so their new entry can be crowned too."""
+    public_id = rank_id(board, uid)
+    return {"id": public_id, "name": "#" + public_id[:6], "league": league, "points": score.get("points", 0), "face": score.get("face", "")}
+
+
 def tier(rank: int, of: int) -> str:
     """Core WeeklyTier ids. A thin league gives fewer top prizes: a win needs 10 players, top 10 is at most a tenth."""
     if rank == 1 and of >= 10:

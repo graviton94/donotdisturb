@@ -183,14 +183,19 @@ class Account(private val context: Context) {
         val room: com.google.firebase.firestore.Query =
             if (l1) col.whereGreaterThanOrEqualTo(key, "%03d:".format(java.util.Locale.ROOT, held)).whereLessThan(key, "%03d:".format(java.util.Locale.ROOT, held + 1)) else col
         val top = room.orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING).limit(20).get().await()
+        // last week's first place of this league, written at settlement under this week's pseudonym
+        val crown = if (l1) runCatching { db.collection("weekly").document(board).collection("champions").document("%03d".format(java.util.Locale.ROOT, held)).get().await() }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.takeIf { it.exists() } else null
+        val king = crown?.getString("id")
         fun row(d: com.google.firebase.firestore.DocumentSnapshot): JSONObject {
             val display = if (l1) (d.getLong("points") ?: 0L).toString() else d.getString("score").orEmpty()
             return JSONObject().put("name", d.getString("name").orEmpty()).put("score", display)
-                .put("me", d.id == id).put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("face").orEmpty())
+                .put("me", d.id == id).put("champ", d.id == king).put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("face").orEmpty())
         }
         val list = org.json.JSONArray()
         top.documents.forEach { list.put(row(it)) }
         val out = JSONObject().put("top", list).put("signedIn", id != null).put("league", held)
+        crown?.let { out.put("champ", JSONObject().put("name", it.getString("name").orEmpty()).put("score", (it.getLong("points") ?: 0L).toString()).put("face", it.getString("face").orEmpty()).put("me", king == id)) }
         val value = mine?.get(key) ?: return out
         val over = room.whereGreaterThan(key, value)
         val above = over.count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count

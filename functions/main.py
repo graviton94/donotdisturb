@@ -25,7 +25,7 @@ from rank_replay import check_save, replay, replay_contest
 from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
                          attempt_shape, checking, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score,
                          CONTEST_ATTEMPTS, CONTEST_MS, contest_board, contest_key, contest_reason, contest_shape,
-                         contest_week, reject_contest, by_league, face, league_key, tier, week_league)
+                         contest_week, reject_contest, by_league, face, league_key, tier, week_league, next_board, crowns, champion)
 
 initialize_app()
 
@@ -123,7 +123,14 @@ def deleteAccount(req: https_fn.CallableRequest) -> dict:  # noqa: N802 (the nam
         public_id = rank_id(record.id, uid)
         league_ref.collection('scores').document(public_id).delete()
         league_ref.collection('daily').document(public_id).delete()
-        league_ref.collection('results').document(uid).delete()
+        result = league_ref.collection('results').document(uid)
+        settled = result.get().to_dict() or {}
+        if settled.get('rank') == 1 and not record.id.endswith('-L0'):   # last week's crown shown on the following board
+            following = next_board(record.id)
+            crown = db.collection('weekly').document(following).collection('champions').document(f"{settled.get('league', 0):03d}")
+            if (crown.get().to_dict() or {}).get('id') == rank_id(following, uid):
+                crown.delete()
+        result.delete()
         rejected = league_ref.collection('rejected').document(public_id).collection('runs')
         for attempt in rejected.stream():
             attempt.reference.delete()
@@ -485,6 +492,11 @@ def _settle(db, board: str) -> None:
         if n % 400 == 0:
             batch.commit()
             batch = db.batch()
+    if l1:   # first places wear the crown on next week's ladder: weekly/{next}/champions/{league}
+        following, scores = next_board(board), {doc.id: doc.to_dict() for doc in docs}
+        for league, uid in crowns(ranked):
+            batch.set(db.collection('weekly').document(following).collection('champions').document(f'{league:03d}'),
+                      champion(following, uid, league, scores.get(rank_id(board, uid), {})))
     batch.set(ref, {'settled': True, 'players': len(ranked), 'at': firestore.SERVER_TIMESTAMP}, merge=True)
     batch.commit()
     print(f'settled {board}: {len(ranked)} players')

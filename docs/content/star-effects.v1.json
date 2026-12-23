@@ -1,438 +1,438 @@
 {
   "alarm": {
     "base": {
-      "ko": "터진 뒤 시계 줄이 하나 더 올 확률 {amount}%",
-      "en": "After a burst, {amount}% chance to queue one more clock row"
+      "ko": "터지면 · 시계 한 줄 더 {amount}%",
+      "en": "On a burst · one more clock row {amount}%"
     }
   },
   "weather": {
     "base": {
-      "ko": "하루 처음 밀 때 날씨 줄마다 하나 더 붙을 확률 {amount}%",
-      "en": "On the first daily swipe, {amount}% chance of one extra count per weather row"
+      "ko": "하루 첫 밀기 · 날씨 줄 +1 확률 {amount}%",
+      "en": "First swipe of the day · weather rows +1, {amount}%"
     }
   },
   "memo": {
     "base": {
-      "ko": "직접 밀면 이 앱 수입 ×{amount}",
-      "en": "This app’s direct swipe value ×{amount}"
+      "ko": "직접 밀면 · 수입 ×{amount}",
+      "en": "Swiped by hand · income ×{amount}"
     }
   },
   "flash": {
     "base": {
-      "ko": "스팸 문자를 지우면 피버 +{amount}%p",
-      "en": "Clear a spam text with a burst for +{amount} pp of fever"
+      "ko": "스팸 문자를 지우면 · 피버 +{amount}%",
+      "en": "Clear a spam text · fever +{amount}%"
     }
   },
   "calc": {
     "base": {
-      "ko": "짝수 번째 펑이면 수입 ×{amount}",
-      "en": "Even scoring chain numbers pay ×{amount} on this burst"
+      "ko": "짝수 번째 펑 · 수입 ×{amount}",
+      "en": "Every even pop · income ×{amount}"
     }
   },
   "recorder": {
     "base": {
-      "ko": "터진 뒤 세 번 안에 안 터지게 밀면 방금 번 P의 {amount}%",
-      "en": "Swipe without a burst within three moves to earn {amount}% of the last burst swipe"
+      "ko": "터진 뒤 3번, 안 터져도 · 방금 번 P의 {amount}%",
+      "en": "3 swipes after a burst, even with no pop · {amount}% of that P"
     }
   },
   "phone": {
     "base": {
-      "ko": "스팸 전화를 막을 때 배터리 한 칸 더 받을 확률 {amount}%",
-      "en": "Block a spam call for a {amount}% chance of one extra cell"
+      "ko": "스팸 전화를 막으면 · 배터리 +1 확률 {amount}%",
+      "en": "Block a spam call · battery +1, {amount}%"
     }
   },
   "sms": {
     "base": {
-      "ko": "터질 때 위쪽 줄에 하나 더 붙을 확률 {amount}%",
-      "en": "On burst, {amount}% chance to add one extra count above"
+      "ko": "터지면 · 윗줄 +1 확률 {amount}%",
+      "en": "On a burst · row above +1, {amount}%"
     }
   },
   "camera": {
     "base": {
-      "ko": "한 번에 두 번 이상 터지면 줄을 하나 더 복사할 확률 {amount}%",
-      "en": "At chain 2 or higher, {amount}% chance to queue one extra copy"
+      "ko": "한 번에 2번 이상 터지면 · 줄 복사 확률 {amount}%",
+      "en": "Chain of 2 or more · copy a row, {amount}%"
     }
   },
   "gallery": {
     "base": {
-      "ko": "다섯 번 밀 때마다 지난번 번 P의 {amount}%",
-      "en": "Every fifth swipe pays {amount}% of the last burst swipe"
+      "ko": "5번 밀 때마다 · 지난번 번 P의 {amount}%",
+      "en": "Every 5th swipe · {amount}% of your last P"
     }
   },
   "contacts": {
     "base": {
-      "ko": "덱에 있는 다른 소통 앱마다 이 앱 수입 +{amount}%",
-      "en": "This app gains {amount}% per other social app in the deck"
+      "ko": "덱의 다른 소통 앱마다 · 수입 +{amount}%",
+      "en": "Per other social app in the deck · income +{amount}%"
     }
   },
   "settings": {
     "base": {
-      "ko": "덱에 있고 알림이 합쳐지면 피버 +{amount}%p",
-      "en": "When equipped, merging adds {amount} pp of fever"
+      "ko": "알림이 합쳐지면 · 피버 +{amount}%",
+      "en": "On a merge · fever +{amount}%"
     }
   },
   "search": {
     "base": {
-      "ko": "덱에 있고 알림이 합쳐지면 피버 +{amount}%p",
-      "en": "When equipped, merging adds {amount} pp of fever"
+      "ko": "알림이 합쳐지면 · 피버 +{amount}%",
+      "en": "On a merge · fever +{amount}%"
     }
   },
   "ai": {
     "base": {
-      "ko": "덱에 있고 알림이 합쳐지면 피버 +{amount}%p",
-      "en": "When equipped, merging adds {amount} pp of fever"
+      "ko": "알림이 합쳐지면 · 피버 +{amount}%",
+      "en": "On a merge · fever +{amount}%"
     }
   },
   "music": {
     "base": {
-      "ko": "터진 뒤 연쇄가 하나 더 오를 확률 {amount}%",
-      "en": "On burst, {amount}% chance of one extra scoring link on later bursts"
+      "ko": "터지면 · 연쇄 +1 확률 {amount}%",
+      "en": "On a burst · chain +1, {amount}%"
     }
   },
   "papago": {
     "base": {
-      "ko": "지역 시너지 보너스 ×{amount}",
-      "en": "Region synergy bonus ×{amount}"
+      "ko": "같은 지역 앱을 모으면 · 시너지 ×{amount}",
+      "en": "Apps of one region together · synergy ×{amount}"
     }
   },
   "zalo": {
     "base": {
-      "ko": "터질 때 덱의 동남아 앱마다 피버 +{amount}%p",
-      "en": "On burst, +{amount} pp of fever per Southeast Asian app"
+      "ko": "터지면, 동남아 앱마다 · 피버 +{amount}%",
+      "en": "On a burst, per Southeast Asian app · fever +{amount}%"
     }
   },
   "line": {
     "base": {
-      "ko": "터질 때 덱의 아시아 앱마다 피버 +{amount}%p",
-      "en": "On burst, +{amount} pp of fever per Asian app"
+      "ko": "터지면, 아시아 앱마다 · 피버 +{amount}%",
+      "en": "On a burst, per Asian app · fever +{amount}%"
     }
   },
   "momo": {
     "base": {
-      "ko": "이번 회차, 하루 첫 펑 수입 ×{amount}",
-      "en": "First burst swipe of each UTC day in this run pays ×{amount}"
+      "ko": "하루 첫 펑 · 수입 ×{amount}",
+      "en": "First pop of the day · income ×{amount}"
     }
   },
   "airbnb": {
     "base": {
-      "ko": "이번 회차, 하루 첫 펑 수입 ×{amount}",
-      "en": "First burst swipe of each UTC day in this run pays ×{amount}"
+      "ko": "하루 첫 펑 · 수입 ×{amount}",
+      "en": "First pop of the day · income ×{amount}"
     }
   },
   "duo": {
     "base": {
-      "ko": "출석을 이어 갈 때마다 이 앱 수입 +{amount}% · 최대 30일",
-      "en": "This app gains {amount}% per check-in streak day, up to 30 days"
+      "ko": "출석 하루마다 (30일까지) · 수입 +{amount}%",
+      "en": "Per day of your streak (up to 30) · income +{amount}%"
     }
   },
   "ctaxi": {
     "base": {
-      "ko": "옆 택시와 함께 터지면 수입 ×{amount}",
-      "en": "Burst income ×{amount} when an adjacent taxi joins"
+      "ko": "옆 택시와 함께 터지면 · 수입 ×{amount}",
+      "en": "Pops with a taxi next to it · income ×{amount}"
     }
   },
   "pay": {
     "base": {
-      "ko": "터질 때 배터리 한 칸 더 받을 확률 {amount}%",
-      "en": "On burst, {amount}% chance of one extra cell"
+      "ko": "터지면 · 배터리 +1 확률 {amount}%",
+      "en": "On a burst · battery +1, {amount}%"
     }
   },
   "glints": {
     "base": {
-      "ko": "업무 앱 강화 가격 −{amount}%",
-      "en": "Work app upgrades cost {amount}% less"
+      "ko": "업무 앱 강화 · 가격 −{amount}%",
+      "en": "Work app upgrades · cost −{amount}%"
     }
   },
   "bigo": {
     "base": {
-      "ko": "이 앱이 터지면 피버 +{amount}%p",
-      "en": "This app’s burst adds {amount} pp of fever"
+      "ko": "터지면 · 피버 +{amount}%",
+      "en": "On a burst · fever +{amount}%"
     }
   },
   "green": {
     "base": {
-      "ko": "이 앱이 터지면 피버 +{amount}%p",
-      "en": "This app’s burst adds {amount} pp of fever"
+      "ko": "터지면 · 피버 +{amount}%",
+      "en": "On a burst · fever +{amount}%"
     }
   },
   "pin": {
     "base": {
-      "ko": "이 앱이 3줄 이상이면 수입 ×{amount}",
-      "en": "Value ×{amount} with at least 3 rows of this app"
+      "ko": "3줄 이상 있으면 · 수입 ×{amount}",
+      "en": "3 rows or more · income ×{amount}"
     },
     "pile_two": {
-      "ko": "이 앱이 2줄 이상이면 수입 ×{amount}",
-      "en": "Value ×{amount} with at least 2 rows of this app"
+      "ko": "2줄 이상 있으면 · 수입 ×{amount}",
+      "en": "2 rows or more · income ×{amount}"
     }
   },
   "meet": {
     "base": {
-      "ko": "스팸 전화를 막으면 최근 수입 {amount}분어치",
-      "en": "Block a spam call to earn {amount} min of recent income"
+      "ko": "스팸 전화를 막으면 · 수입 {amount}분어치",
+      "en": "Block a spam call · {amount} min of income"
     }
   },
   "food": {
     "base": {
-      "ko": "배터리를 쓴 밀기에서 터지면 공짜 밀기를 한 번 더 받을 확률 {amount}%",
-      "en": "Burst on a paid-cell swipe for a {amount}% chance of one extra free swipe"
+      "ko": "배터리를 쓰고 터지면 · 공짜 밀기 +1 확률 {amount}%",
+      "en": "Burst on a paid swipe · free swipe +1, {amount}%"
     }
   },
   "edit": {
     "base": {
-      "ko": "피버 중 터지면 남은 이 앱 줄에 하나 더 붙을 확률 {amount}%",
-      "en": "Burst during fever for a {amount}% chance to add one extra count to this app’s rows"
+      "ko": "피버 중에 터지면 · 남은 줄 +1 확률 {amount}%",
+      "en": "Burst during fever · rows left +1, {amount}%"
     }
   },
   "travel": {
     "base": {
-      "ko": "새 앱을 사고 첫 펑 수입 ×{amount}",
-      "en": "First burst swipe after buying an app pays ×{amount}"
+      "ko": "새 앱을 산 뒤 첫 펑 · 수입 ×{amount}",
+      "en": "First pop after buying an app · income ×{amount}"
     }
   },
   "joox": {
     "base": {
-      "ko": "피버 중 이 앱 수입 ×{amount}",
-      "en": "During fever, this app’s value ×{amount}"
+      "ko": "피버 중 · 수입 ×{amount}",
+      "en": "During fever · income ×{amount}"
     }
   },
   "reddit": {
     "base": {
-      "ko": "터질 때 다른 소통 앱 줄에 하나 더 붙을 확률 {amount}%",
-      "en": "On burst, {amount}% chance of one extra count on other social rows"
+      "ko": "터지면 · 다른 소통 줄 +1 확률 {amount}%",
+      "en": "On a burst · other social rows +1, {amount}%"
     }
   },
   "career": {
     "base": {
-      "ko": "덱에 있는 다른 종류마다 이 앱 수입 +{amount}%",
-      "en": "This app gains {amount}% per other category in the deck"
+      "ko": "덱의 다른 종류마다 · 수입 +{amount}%",
+      "en": "Per other category in the deck · income +{amount}%"
     }
   },
   "mall": {
     "base": {
-      "ko": "밤에 돌아온 뒤 첫 세 번 미는 수입 ×{amount}",
-      "en": "First three swipes after nighttime return payout earn ×{amount}"
+      "ko": "밤에 돌아와서 첫 3번 · 수입 ×{amount}",
+      "en": "First 3 swipes after a night away · income ×{amount}"
     }
   },
   "portal": {
     "base": {
-      "ko": "화제가 된 종류의 앱 수입 ×{amount}",
-      "en": "Trending app category value ×{amount}"
+      "ko": "화제가 된 종류 · 수입 ×{amount}",
+      "en": "Trending category · income ×{amount}"
     }
   },
   "michat": {
     "base": {
-      "ko": "터질 때 아래쪽 줄에 하나 더 붙을 확률 {amount}%",
-      "en": "On burst, {amount}% chance to add one extra count below"
+      "ko": "터지면 · 아랫줄 +1 확률 {amount}%",
+      "en": "On a burst · row below +1, {amount}%"
     }
   },
   "agoda": {
     "base": {
-      "ko": "돌아와서 첫 펑 수입 ×{amount}",
-      "en": "First burst swipe after return payout earns ×{amount}"
+      "ko": "돌아와서 첫 펑 · 수입 ×{amount}",
+      "en": "First pop after coming back · income ×{amount}"
     }
   },
   "paypal": {
     "base": {
-      "ko": "금융 앱 강화 가격 −{amount}%",
-      "en": "Finance app upgrades cost {amount}% less"
+      "ko": "금융 앱 강화 · 가격 −{amount}%",
+      "en": "Finance app upgrades · cost −{amount}%"
     }
   },
   "match": {
     "base": {
-      "ko": "이 앱끼리 합치면 연쇄가 하나 더 오를 확률 {amount}%",
-      "en": "When two of these merge, {amount}% chance of one extra chain step"
+      "ko": "이 앱끼리 합치면 · 연쇄 +1 확률 {amount}%",
+      "en": "Two of these merge · chain +1, {amount}%"
     }
   },
   "superapp": {
     "base": {
-      "ko": "터질 때 다른 종류마다 알림을 {amount}개 더 치워요",
-      "en": "On burst, +{amount} extra clears in each other category"
+      "ko": "터지면, 다른 종류마다 · {amount}개 더 치움",
+      "en": "On a burst, per other category · {amount} more cleared"
     }
   },
   "jobs": {
     "base": {
-      "ko": "덱에 업무 앱이 3개 이상이면 업무 앱 수입 ×{amount}",
-      "en": "With at least 3 work apps equipped, work app value ×{amount}"
+      "ko": "덱에 업무 앱 3개면 · 업무 수입 ×{amount}",
+      "en": "3 work apps in the deck · work income ×{amount}"
     }
   },
   "lazada": {
     "base": {
-      "ko": "터질 때 같은 앱 줄이 또 올 확률 {amount}%",
-      "en": "On burst, {amount}% chance to queue another row of this app"
+      "ko": "터지면 · 같은 줄 하나 더 {amount}%",
+      "en": "On a burst · one more row, {amount}%"
     }
   },
   "dance": {
     "base": {
-      "ko": "터질 때 같은 앱 줄이 또 올 확률 {amount}%",
-      "en": "On burst, {amount}% chance to queue another row of this app"
+      "ko": "터지면 · 같은 줄 하나 더 {amount}%",
+      "en": "On a burst · one more row, {amount}%"
     }
   },
   "ride": {
     "base": {
-      "ko": "4개 이상 겹쳐서 터지면 피버 +{amount}%p",
-      "en": "Burst with a count of 4 or more for +{amount} pp of fever"
+      "ko": "4개 이상 겹쳐 터지면 · 피버 +{amount}%",
+      "en": "Burst with 4 or more stacked · fever +{amount}%"
     }
   },
   "robin": {
     "base": {
-      "ko": "이 앱은 아무리 낮아도 ×{amount}",
-      "en": "Minimum burst multiplier for this app ×{amount}"
+      "ko": "운이 나빠도 · 수입 최소 ×{amount}",
+      "en": "Even on a bad roll · at least ×{amount}"
     }
   },
   "chat": {
     "base": {
-      "ko": "터질 때 바로 위 같은 앱 줄에 하나 더 붙을 확률 {amount}%",
-      "en": "On burst, {amount}% chance of one extra count on a matching row above"
+      "ko": "터지면 · 위쪽 같은 줄 +1 확률 {amount}%",
+      "en": "On a burst · same row above +1, {amount}%"
     }
   },
   "grab": {
     "base": {
-      "ko": "절전 알림에서 배터리 한 칸 더 받을 확률 {amount}%",
-      "en": "Low battery alert has a {amount}% chance to give one extra cell"
+      "ko": "절전 알림에서 · 배터리 +1 확률 {amount}%",
+      "en": "Low battery alert · battery +1, {amount}%"
     }
   },
   "shopee": {
     "base": {
-      "ko": "이 앱보다 싼 앱을 살 때 −{amount}%",
-      "en": "Apps cheaper than this one cost {amount}% less"
+      "ko": "이 앱보다 싼 앱 · 가격 −{amount}%",
+      "en": "Apps cheaper than this · cost −{amount}%"
     }
   },
   "beat": {
     "base": {
-      "ko": "피버 중 이 앱이 터지면 수입 ×{amount}",
-      "en": "This app’s burst income during fever ×{amount}"
+      "ko": "피버 중에 터지면 · 수입 ×{amount}",
+      "en": "Burst during fever · income ×{amount}"
     }
   },
   "why": {
     "base": {
-      "ko": "이 앱이 터질 때마다 소통 앱 수입 +{amount}% · 최대 15번",
-      "en": "Social apps gain {amount}% per burst of this app, up to 15 stacks"
+      "ko": "터질 때마다 (15번까지) · 소통 수입 +{amount}%",
+      "en": "Every burst (up to 15) · social income +{amount}%"
     }
   },
   "mega": {
     "base": {
-      "ko": "터질 때 적립되는 P만 ×{amount}",
-      "en": "Bonus deposit on burst ×{amount}"
+      "ko": "터질 때마다 · 적립 ×{amount}",
+      "en": "Every burst · savings ×{amount}"
     }
   },
   "ott": {
     "base": {
-      "ko": "돌아온 뒤 첫 세 번 미는 수입 ×{amount}",
-      "en": "First three swipes after return payout earn ×{amount}"
+      "ko": "돌아와서 첫 3번 · 수입 ×{amount}",
+      "en": "First 3 swipes after coming back · income ×{amount}"
     }
   },
   "secret": {
     "base": {
-      "ko": "스팸 문자를 직접 밀면 피버 +{amount}%p",
-      "en": "Swipe away a spam text for +{amount} pp of fever"
+      "ko": "스팸 문자를 밀면 · 피버 +{amount}%",
+      "en": "Swipe away a spam text · fever +{amount}%"
     }
   },
   "mail": {
     "base": {
-      "ko": "두 번째 펑부터 이 앱 수입 ×{amount}",
-      "en": "At scoring chain 2 or higher, this app’s burst pays ×{amount}"
+      "ko": "두 번째 펑부터 · 수입 ×{amount}",
+      "en": "From the 2nd pop · income ×{amount}"
     },
     "chain_one": {
-      "ko": "첫 번째 펑부터 이 앱 수입 ×{amount}",
-      "en": "From scoring chain 1, this app’s burst pays ×{amount}"
+      "ko": "첫 번째 펑부터 · 수입 ×{amount}",
+      "en": "From the 1st pop · income ×{amount}"
     }
   },
   "maps": {
     "base": {
-      "ko": "큐글맵스와 다른 앱이 붙어 터지면 수입 ×{amount}",
-      "en": "Burst income ×{amount} on a map merge with another app"
+      "ko": "다른 앱과 붙어 터지면 · 수입 ×{amount}",
+      "en": "Pops joined to another app · income ×{amount}"
     }
   },
   "store": {
     "base": {
-      "ko": "새 앱이 1단계 더 강화된 채로 올 확률 {amount}%",
-      "en": "New apps have a {amount}% chance to start one rank higher"
+      "ko": "새 앱을 사면 · 강화 +1 확률 {amount}%",
+      "en": "Buy a new app · level +1, {amount}%"
     }
   },
   "tube": {
     "base": {
-      "ko": "터질 때 연쇄가 하나 더 오를 확률 {amount}%",
-      "en": "On burst payout, {amount}% chance of one extra scoring link"
+      "ko": "터지면 · 연쇄 +1 확률 {amount}%",
+      "en": "On a burst · chain +1, {amount}%"
     }
   },
   "photo": {
     "base": {
-      "ko": "덱에 있는 다른 미디어 앱마다 이 앱 수입 +{amount}%",
-      "en": "This app gains {amount}% per other media app in the deck"
+      "ko": "덱의 다른 미디어 앱마다 · 수입 +{amount}%",
+      "en": "Per other media app in the deck · income +{amount}%"
     }
   },
   "feed": {
     "base": {
-      "ko": "샌드위치 확률 +{amount}%p",
-      "en": "Sandwich chance +{amount} pp"
+      "ko": "덱에 넣으면 · 샌드위치 확률 +{amount}%",
+      "en": "In the deck · sandwich chance +{amount}%"
     }
   },
   "game_match": {
     "base": {
-      "ko": "딱 맞춰 첫 펑이면 수입 ×{amount}",
-      "en": "First chain at base count pays ×{amount}"
+      "ko": "딱 맞춘 첫 펑 · 수입 ×{amount}",
+      "en": "First pop, exact count · income ×{amount}"
     },
     "any_count": {
-      "ko": "몇 개가 겹쳤든 첫 펑 수입 ×{amount}",
-      "en": "First chain at any count pays ×{amount}"
+      "ko": "첫 펑 · 수입 ×{amount}",
+      "en": "First pop · income ×{amount}"
     },
     "second_chain": {
-      "ko": "몇 개가 겹쳤든 첫 두 번의 펑 수입 ×{amount}",
-      "en": "First two chain steps at any count pay ×{amount}"
+      "ko": "첫 펑과 두 번째 펑 · 수입 ×{amount}",
+      "en": "First two pops · income ×{amount}"
     }
   },
   "game_jelly": {
     "base": {
-      "ko": "첫 펑 옆 게임 앱 한 줄에 하나 더 붙을 확률 {amount}%",
-      "en": "On the first burst, {amount}% chance of an extra count on a single adjacent game"
+      "ko": "첫 펑, 옆 게임 앱 · 줄 +1 확률 {amount}%",
+      "en": "First pop, game app next to it · row +1, {amount}%"
     }
   },
   "game_dash": {
     "base": {
-      "ko": "네 번째마다, 배터리가 8칸 이하일 때 첫 펑에 한 칸 더 받을 확률 {amount}%",
-      "en": "Every fourth swipe at 8 cells or less, {amount}% chance of an extra cell on the first burst"
+      "ko": "배터리 8칸 이하, 4번마다 · 배터리 +1 확률 {amount}%",
+      "en": "8 cells or less, every 4th swipe · battery +1, {amount}%"
     }
   },
   "game_arena": {
     "base": {
-      "ko": "번개가 반 넘게 찼을 때 첫 펑이면 피버 +{amount}%p",
-      "en": "At half gauge or higher, first burst adds {amount} pp of fever"
+      "ko": "번개가 반 넘게 찬 첫 펑 · 피버 +{amount}%",
+      "en": "First pop at half gauge · fever +{amount}%"
     }
   },
   "game_royale": {
     "base": {
-      "ko": "스팸 전화를 막으면 피버 +{amount}%p",
-      "en": "Block a spam call for +{amount} pp of fever"
+      "ko": "스팸 전화를 막으면 · 피버 +{amount}%",
+      "en": "Block a spam call · fever +{amount}%"
     }
   },
   "game_kingdom": {
     "base": {
-      "ko": "돌아와서 두세 번째 밀 때 이 앱 펑 수입 ×{amount}",
-      "en": "On return swipes 2 and 3, this app’s burst pays ×{amount}"
+      "ko": "돌아와서 2~3번째 펑 · 수입 ×{amount}",
+      "en": "Swipes 2 and 3 after coming back · income ×{amount}"
     },
     "three_return_swipes": {
-      "ko": "돌아와서 처음 세 번 밀 때 이 앱 펑 수입 ×{amount}",
-      "en": "On return swipes 1–3, this app’s burst pays ×{amount}"
+      "ko": "돌아와서 첫 3번 · 수입 ×{amount}",
+      "en": "First 3 swipes after coming back · income ×{amount}"
     }
   },
   "game_monster": {
     "base": {
-      "ko": "도감에 앱 16개 이상이면 이 앱 수입 ×{amount}",
-      "en": "With 16 or more apps collected, this app’s value ×{amount}"
+      "ko": "도감에 앱 16개 · 수입 ×{amount}",
+      "en": "16 apps collected · income ×{amount}"
     },
     "collection_twelve": {
-      "ko": "도감에 앱 12개 이상이면 이 앱 수입 ×{amount}",
-      "en": "With 12 or more apps collected, this app’s value ×{amount}"
+      "ko": "도감에 앱 12개 · 수입 ×{amount}",
+      "en": "12 apps collected · income ×{amount}"
     }
   },
   "game_blocks": {
     "base": {
-      "ko": "덱에 게임 앱 3개 이상이면 게임 앱 수입 ×{amount}",
-      "en": "With 3 or more games equipped, game income ×{amount}"
+      "ko": "덱에 게임 앱 3개 · 게임 수입 ×{amount}",
+      "en": "3 games in the deck · game income ×{amount}"
     },
     "two_games": {
-      "ko": "덱에 게임 앱 2개 이상이면 게임 앱 수입 ×{amount}",
-      "en": "With 2 or more games equipped, game income ×{amount}"
+      "ko": "덱에 게임 앱 2개 · 게임 수입 ×{amount}",
+      "en": "2 games in the deck · game income ×{amount}"
     }
   }
 }

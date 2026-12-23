@@ -25,6 +25,30 @@ class WeeklyLeagueTest(unittest.TestCase):
         self.assertNotEqual(rank_id(board_for(monday), "fixture"), rank_id(board_for(monday + timedelta(weeks=1)), "fixture"))
 
 
+class ChampionTest(unittest.TestCase):
+    def test_next_board_crosses_the_year(self):
+        from weekly_rank import next_board
+
+        self.assertEqual("2026-W53-C1", next_board("2026-W52-C1"))
+        self.assertEqual("2027-W01-C1", next_board("2026-W53-C1"))
+        self.assertEqual(board_for(date(2027, 1, 4)), next_board(board_for(date(2026, 12, 28))))
+
+    def test_one_crown_a_league_and_none_in_a_thin_one(self):
+        from weekly_rank import by_league, crowns
+
+        rows = [(5, "a"), (5, "b"), (2, "c"), (5, "d"), (2, "e"), (0, "f"), (0, "g"), (0, "h")]
+        self.assertEqual([(5, "a"), (0, "f")], crowns(by_league(rows)))
+        self.assertEqual([], crowns([]))
+
+    def test_champion_is_named_like_next_weeks_entry(self):
+        from weekly_rank import champion
+
+        got = champion("2027-W01-C1", "fixture", 5, {"points": 900, "face": "phone:3", "titleId": "x", "rankKey": "k"})
+        self.assertEqual({"id": rank_id("2027-W01-C1", "fixture"), "name": "#" + rank_id("2027-W01-C1", "fixture")[:6],
+                          "league": 5, "points": 900, "face": "phone:3"}, got)
+        self.assertEqual((0, ""), tuple(champion("2027-W01-C1", "fixture", 5, {})[k] for k in ("points", "face")))
+
+
 class RankedReceiptTest(unittest.TestCase):
     def setUp(self):
         from weekly_rank import SWIPE_LIMITS

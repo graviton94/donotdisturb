@@ -30,6 +30,10 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid
         && board.matches('^[0-9]{4}-W[0-9]{2}-L0$') && request.time < timestamp.date(2026, 12, 14);
     }
+    // Last week's first place of each league, by this week's pseudonym (written by settleWeekly only)
+    match /weekly/{board}/champions/{league} {
+      allow read: if true;
+    }
     match /weekly/{board}/daily/{id} {
       allow read, write: if false;
     }

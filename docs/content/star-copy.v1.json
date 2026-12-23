@@ -68,8 +68,8 @@
     "en": "Needs app Lv.{0} · current cap Lv.{1}"
   },
   "star_app_rank": {
-    "ko": "앱 Lv.{0}부터 달아요",
-    "en": "Reach app Lv.{0} to upgrade this star"
+    "ko": "★은 Lv {0}부터",
+    "en": "★ from Lv {0}"
   },
   "star_choose": {
     "ko": "무엇으로 낼지 골라요.",
@@ -88,12 +88,12 @@
     "en": "Check the upgrade and your balance again."
   },
   "star_charge": {
-    "ko": "한 번에 2번 이상 터지면 피버 +{chainPoints}%p",
-    "en": "At least two bursts in one swipe add {chainPoints} pp of fever."
+    "ko": "한 번에 2번 이상 터지면 · 피버 +{chainPoints}%",
+    "en": "Chain of 2 or more · fever +{chainPoints}%"
   },
   "star_charge_own": {
-    "ko": "이 앱이 낀 채로 한 번에 2번 이상 터지면 피버 +{chainPoints}%p",
-    "en": "At least two bursts including this app in one swipe add {chainPoints} pp of fever."
+    "ko": "이 앱과 함께 2번 이상 터지면 · 피버 +{chainPoints}%",
+    "en": "Chain of 2 or more with this app · fever +{chainPoints}%"
   },
   "star_chance_note": {
     "ko": "강화는 실패하지 않아요. 확률은 게임 중에 덤이 나올 확률이에요.",
@@ -224,8 +224,8 @@
     "en": "Your faster pass covers this hour. Keep your overclock for later."
   },
   "pass_clock_excluded": {
-    "ko": "패스와 겹치는 오버클럭은 빼고 계산했어요.",
-    "en": "Overlapping overclock time is excluded from the estimate."
+    "ko": "오버클럭 값은 빼고 계산",
+    "en": "Overclock value not counted"
   },
   "set_first_steps": {
     "ko": "첫 세트까지 ★ {0}개",

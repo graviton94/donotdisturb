@@ -1963,3 +1963,12 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 | `ValueCap` | `backupValueMaxRank` | 알림 가치의 다음 구매 한도. 알림 가치가 이미 반복 강화로 열렸다면 `effects` 대신 `effectUnavailable: "backup_value_repeatable"` |
 
 `before`·`after`는 원래 단위의 십진 문자열이며 `…Short`는 동일한 단위를 축약한다. 밀리초와 ‰를 시간 또는 배수로 그릴 때는 해당 단위를 반영한다. 단위가 같아도 `QuietHours`의 밀기 주기는 정수 반올림으로 일부 항목만 늘 수 있다. `effectUnavailable`인 항목은 성능 향상으로 소개하지 않는다.
+
+## 지난주 챔피언 (주간전 C1, 일일 도전 주간 L1)
+
+`settleWeekly`가 판을 정산할 때 참가자가 3명 이상인 리그의 1위를 **다음 주 판**에 적는다. 보상 숫자는 바뀌지 않는다.
+
+- 문서: `weekly/{다음 판}/champions/{리그 3자리}` = `{id, name, league, points, face}`. `id`와 `name`은 다음 주 가명(`rank_id(다음 판, uid)`)이라 이번 주 기록 줄과 바로 맞는다. `points`는 지난주 점수다.
+- 규칙: 누구나 읽고, 쓰기는 Functions만 한다. `deleteAccount`는 내 왕관 문서도 지운다.
+- 앱 `rankTop` 응답: `champ: {name, score, face, me}`(없으면 빠짐)와 각 줄의 `champ: true|false`.
+- 검사: `functions/test_weekly_rank.py` `ChampionTest`, `tools/game-page/contesttest.js`.
