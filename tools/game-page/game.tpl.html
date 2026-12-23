@@ -1411,7 +1411,7 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83;visibility:hidden}   /
 @keyframes ceBreathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.08)}}
 #upsum .us-pw{position:relative}#upsum .us-stk{position:relative;flex:none;width:140px;height:52px}
 #upsum .us-gain{position:absolute;right:-8px;top:-40px;width:100px;height:44px;pointer-events:none}
-#ret .ret-stk{position:relative;width:100%;height:66px}
+#ret .ret-stk{position:relative;width:100%;height:66px}#ret .ret-bat{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0 4px;font:400 44px/1 "Black Han Sans",var(--font);color:#8CF0AE;text-shadow:0 3px 0 #0006}#ret .ret-bat img{width:46px;height:46px;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.ce-shn,.ce-shn::after{animation:none}}
 /* shop, upgrade, star sheets (12-22): things you can afford look pressable (green, raised), one big gold action per sheet */
 #sheet-t{font-weight:900;letter-spacing:-.02em}
@@ -1537,6 +1537,7 @@ body:has(#l3:not([hidden]),#chres.on,#ret.on.tight) #miru{visibility:hidden}@med
 html:lang(en) #sheet :is(.book-i>span,.own-a>span,.dk-t>b){white-space:normal;overflow:visible;font-size:10px;line-height:1.1;letter-spacing:-.02em}html:lang(en) #sheet .dk>span>em{font-size:9px;letter-spacing:-.04em;white-space:normal;overflow:visible;line-height:1.05}#sheet .it .fxl,html:lang(en) #sheet :is(.gbu .note,.g19-upgrade){white-space:normal!important;overflow:visible;line-height:1.3}
 /* confirm popup: the thing itself on a coloured stage, then what you get and the price on white */
 #cf .box{overflow:hidden;padding:0 18px 18px;background:#F6F3FB!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 0 0 4px #fff,0 26px 60px rgba(0,0,0,.5)}#cf{--p1:#FFF0A8;--p2:#FF9F2E;--p3:#D8481F}#cf[data-kind=use]{--p1:#9BE4FF;--p2:#2F9BEF;--p3:#1D4DBE}#cf[data-kind=choose]{--p1:#D9B4FF;--p2:#7A44E0;--p3:#331A80}#cf[data-kind=erase]{--p1:#FFB0A0;--p2:#E8463A;--p3:#7E1420}
+#cf-p:empty{display:none}.cf-gets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px}.cf-gets.n1,.cf-gets.n3{grid-template-columns:1fr}.cf-gets span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;box-sizing:border-box;padding:9px 6px;border-radius:14px;background:#fff;border:1.5px solid #E3DDF0}.cf-gets img{width:36px;height:36px;object-fit:contain}.cf-gets b{font:800 13.5px/1.25 var(--font);color:#1A1E40}.cf-gets small{font:800 11.5px/1 var(--font);color:#0F8446}.cf-gets.n1 b,.cf-gets.n2 b{font-size:20px}.cf-gets.n3 span,.cf-gets.n5 span{flex-direction:row;justify-content:flex-start;gap:8px;min-height:48px;padding:5px 9px;text-align:left}.cf-gets.n3 img,.cf-gets.n5 img{flex:none;width:30px;height:30px}.cf-gets.n3 span{padding-left:14px}.cf-gets.n5 span:last-child{grid-column:1/-1;justify-content:center}@media (max-height:700px){.cf-gets.n4 span{flex-direction:row;justify-content:flex-start;gap:8px;min-height:48px;padding:5px 9px;text-align:left}.cf-gets.n4 img{flex:none;width:30px;height:30px}#cf .pt .ico{width:84px!important;height:84px!important}}#cf .cf-note{display:block;margin-top:8px;font:600 12.5px/1.35 var(--font);color:#6B6480}.cf-fx{display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:99px;background:#DDF6E6;color:#0B7A3C;font:900 18px/1.1 var(--font)}
 #cf .pt{margin:0 -18px 16px;padding:20px 16px 16px}#cf .pt .ico{width:104px;height:104px;margin:0 auto 8px}#cf .pt .ico img{filter:drop-shadow(0 7px 8px #0005)}#cf .pt .ico img.app{border-radius:26px;box-shadow:0 0 0 4px #fff,0 8px 16px #0005;filter:none;width:92px;height:92px;margin:6px}#cf .pt h3{margin:0;font:900 23px/1.25 var(--font);color:#fff;text-shadow:0 2px 0 #0003}
 #cf .what{font:700 14.5px/1.5 var(--font);color:var(--m-on-surface);margin:0 0 10px}#cf .price{font-weight:900;font-size:30px;margin:0 0 16px}#cf .price:empty,#cf[data-kind=erase] .price{display:none}#cf .price img{width:30px!important;height:30px!important;margin:0 4px 0 0!important;object-fit:contain;vertical-align:-5px!important}#cf[data-kind=erase] .what{margin-bottom:16px}#cf[data-kind=erase] .row button#cf-ok{background:linear-gradient(180deg,#FF7A6B,#D8291F);box-shadow:0 3px 0 #2A1E14}
 #sheet .pst-gb{--p1:#E2C2FF;--p2:#8A55EC;--p3:#36208C;--p4:#25156A;text-align:left}#sheet .pst-gb .pst-t b{color:#fff;font-size:38px;margin:4px 0 6px}#sheet .pst-gb .pst-t b.gb-t{font-size:20px;margin:0 0 10px}#sheet .pst-gb em svg{width:15px;height:15px;margin:0}#sheet .pst-gb .note{display:block;margin:8px 0 0;font:700 12.5px/1.35 var(--font)}#sheet .pst-gb em{position:absolute;right:14px;top:14px}
@@ -7175,20 +7176,23 @@ function payArt(x) {   // what is being bought, big on the stage of the confirm 
   if (d.act === 'premium' || d.act === 'rankForStar') return `<img class="app" src="icons/${d.id}.svg" alt="">`;
   return '';
 }
-function confirmPay(title, what, price, art = '') {
+function confirmPay(title, what, price, art = '') {   // the price stands alone: the button already says pay or use
   return new Promise(res => {
-    $('cf-t').textContent = title; $('cf-w').innerHTML = what; $('cf-p').innerHTML = price; const kind = price === $t('erase_now') ? 'erase' : price === $t('use') || String(price).endsWith($t('use_2')) ? 'use' : 'pay'; $('cf-ok').textContent = kind === 'erase' ? $t('erase') : kind === 'use' ? $t('use') : $t('pay'); $('cf-ico').innerHTML = art || CF_ICO[kind]; $('cf').dataset.kind = kind; $('cf').classList.add('on'); sfx.snap();
+    $('cf-t').textContent = title; $('cf-w').innerHTML = what; const kind = price === $t('erase_now') ? 'erase' : price === $t('use') || String(price).endsWith($t('use_2')) ? 'use' : 'pay'; $('cf-ok').textContent = kind === 'erase' ? $t('erase') : kind === 'use' ? $t('use') : $t('pay'); $('cf-p').innerHTML = kind === 'erase' ? '' : [$t('use_2'), $t('pay_2')].reduce((v, w) => v.endsWith(w) ? v.slice(0, -w.length) : v, String(price)); $('cf-ico').innerHTML = art || CF_ICO[kind]; $('cf').dataset.kind = kind; $('cf').classList.add('on'); sfx.snap();
     const done = v => { $('cf').classList.remove('on'); $('cf-ok').onclick = $('cf-no').onclick = null; res(v); };
     $('cf-ok').onclick = () => done(true); $('cf-no').onclick = () => done(false);
   });
 }
+// what is inside, as pictures: the same chips the offer or pass card shows
+const cfGets = L => `<div class="cf-gets n${L.length}">${L.map(([im, t, sub]) => `<span>${im}<b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span>`).join('')}</div>`;
+const cfFrom = (x, box, sel) => cfGets([...x.closest(box).querySelectorAll(sel)].map(e => [e.querySelector('img')?.outerHTML || '', e.textContent.trim()]));
 function payPrompt(x) {
   const m = P.bm, act = x.dataset.act, D = n => `${DIMG.replace('<img', '<img style="width:22px;vertical-align:-4px"')} ${Number(n).toLocaleString()}`;
-  if (act === 'buyData') { const p = m.packs.find(q => q.id === x.dataset.pack); return [$t('top_up_data'), $t('data_amount', p.gets.toLocaleString(), p.gets > p.data ? $t('incl_first_bonus', (p.gets - p.data).toLocaleString()) : ''), priceOf(p.id, p.won) + $t('pay_2')]; }
-  if (act === 'buyStarter') return [$t('starter_pack'), GROW() ? $g('data_voucher_1_boost_overclock', m.starterData, m.starterVouchers, m.starterItemCounts?.Boost ?? 0, m.starterItemCounts?.Overclock ?? 0) : $t('data_voucher_1_boost_overclock', m.starterData), priceOf('starter_pack', m.starterWon) + $t('pay_2')];
-  if (act === 'buyRookie') return [$t('beginner_pass'), GROW() ? $g('300_now_7_daily_for', m.rookieNow, m.rookieDays, m.rookieDaily, m.rookieVouchers) : $t('300_now_7_daily_for'), priceOf(P.bm.rookieProductId || 'rookie_pass', m.rookieWon) + $t('pay_2')];
-  if (act === 'buyPass') return [{ month: $t('monthly_pass'), Turbo: $t('turbo_pass'), Ultra: $t('ultra_pass') }[x.dataset.kind], $t('30_days_auto_renews_cancel_2'), priceOf(passId(x.dataset.kind), { month: 5500, Turbo: 33000, Ultra: 99000 }[x.dataset.kind]) + $t('30_days')];
-  if (act === 'buyItem' && GROW()) { const it = m.items.find(q => q.id === x.dataset.item), o = it?.itemOffer; return !o || o.payment === 'ticket' ? null : [it.label.split(' (')[0], itemGainText(it), D(o.costData) + $t('use_2')]; }
+  if (act === 'buyData') { const p = m.packs.find(q => q.id === x.dataset.pack); return [$t('top_up_data'), cfGets([[DIMG, p.data.toLocaleString()], ...(p.gets > p.data ? [[DIMG, '+' + (p.gets - p.data).toLocaleString(), $t('cf_first')]] : [])]), priceOf(p.id, p.won) + $t('pay_2')]; }
+  if (act === 'buyStarter') return [$t('starter_pack'), cfFrom(x, '.offer', '.sx-chip'), priceOf('starter_pack', m.starterWon) + $t('pay_2')];
+  if (act === 'buyRookie') return [$t('beginner_pass'), cfFrom(x, '.offer', '.sx-chip'), priceOf(P.bm.rookieProductId || 'rookie_pass', m.rookieWon) + $t('pay_2')];
+  if (act === 'buyPass') return [{ month: $t('monthly_pass'), Turbo: $t('turbo_pass'), Ultra: $t('ultra_pass') }[x.dataset.kind], cfFrom(x, '.pz', '.pz-perks>div') + `<small class="cf-note">${$t('30_days_auto_renews_cancel_2')}</small>`, priceOf(passId(x.dataset.kind), { month: 5500, Turbo: 33000, Ultra: 99000 }[x.dataset.kind]) + $t('30_days')];
+  if (act === 'buyItem' && GROW()) { const it = m.items.find(q => q.id === x.dataset.item), o = it?.itemOffer; return !o || o.payment === 'ticket' ? null : [it.label.split(' (')[0], `<span class="cf-fx">${itemFx(it)}</span>`, D(o.costData) + $t('use_2')]; }
   if (act === 'buyItem') { const it = m.items.find(q => q.id === x.dataset.item); return it.tickets ? null : [it.label, $t('left_today', it.left), D(it.price) + $t('use_2')]; }
   if (act === 'rankForStar') { const a = m.premium.find(q => q.id === x.dataset.id), g = a.rankPath.rankGoal; return [a.name, $g('star_rank_goal', g.fromRank, g.toRank, shortOf(g.costP, g.costPShort)) + '<br><small>' + (g.kind === 'mutation' ? $t('mut_rank_only') : $g('star_rank_only')) + '</small>', P$h(g.costP, g.costPShort) + $t('use_2')]; }
   if (act === 'premium' && GROW()) { const a = m.premium.find(q => q.id === x.dataset.id), v = x.dataset.voucher === '1', q = a.starOffer[v ? 'vouchers' : 'data'], d = a.starDisplay;
@@ -8399,13 +8403,12 @@ function showReturnCard(o, awayMs, counted) {
   if (exMs) rows.push([$t('ex_extra_counted'), hm(exMs), o.exExtraPShort || '0', '<i class="cap ex">EX</i>']);
   if (o.bonusPaid && o.bonusPaid !== '0') rows.push([b.ultraActive ? $t('ultra_bonus') : b.passActive ? $t('pass_bonus') : $t('ad_bonus'), `+${((b.multiplierPermille || 1700) - 1000) / 10}%`, o.bonusPaidShort, `<i class="cap bon">${b.ultraActive ? $t('ultra') : b.passActive ? $t('pass') : $t('ad')}</i>`]);
   const adOffer = receivedP && (o.adOfferAvailable ?? !b.passActive);  // the core decides: one ad, this return only
-  el.dataset.paid = String(o.paid || '0');
+  el.dataset.paid = String(o.paid || '0'); const batt = o.returnSummary?.batteryRecharged || 0;   // no points yet: the battery that filled up is the news, not "+0 P"
   el.innerHTML = `<div class="card"><div class="pt pt-ret"><div class="pt-r"></div><img class="pt-i" src="img/ui/clock.webp" alt=""><span class="pt-l">${$t('while_you_were_away')} <b>${hm(away)}</b></span>
-      <div class="amt"><div class="ret-stk" id="ret-v"></div></div><img class="pt-c c1" src="img/bm/currency-p.webp" alt=""><img class="pt-c c2" src="img/bm/currency-p.webp" alt=""><img class="pt-c c3" src="img/bm/currency-p.webp" alt=""></div>
-    <div class="tl ${away >= cap ? 'full' : ''}"><i class="b" style="width:${pct(Math.min(away, base))}"></i>${exMs ? `<i class="e" style="width:${pct(exMs)}"></i>` : ''}</div>
-    <div class="tlk"><span>${away >= cap ? $t('ret_full', hm(cap)) : receivedP ? $t('ret_counted', hm(Math.min(away, cap))) : hm(away)}</span><span>${$t('cap', hm(cap))}</span></div>
+      ${receivedP ? '<div class="amt"><div class="ret-stk" id="ret-v"></div></div>' : batt ? `<b class="ret-bat"><img src="img/bm/currency-battery.webp" alt="">+${batt}</b>` : ''}<img class="pt-c c1" src="img/bm/currency-p.webp" alt=""><img class="pt-c c2" src="img/bm/currency-p.webp" alt=""><img class="pt-c c3" src="img/bm/currency-p.webp" alt=""></div>
+    ${receivedP ? `<div class="tl ${away >= cap ? 'full' : ''}"><i class="b" style="width:${pct(Math.min(away, base))}"></i>${exMs ? `<i class="e" style="width:${pct(exMs)}"></i>` : ''}</div><div class="tlk"><span>${away >= cap ? $t('ret_full', hm(cap)) : receivedP ? $t('ret_counted', hm(Math.min(away, cap))) : hm(away)}</span><span>${$t('cap', hm(cap))}</span></div>` : ''}
     ${receivedP ? `<dl>${rows.map(([k, sub, v, tag]) => `<dt>${k}${tag}<small>${sub}</small></dt><dd>+${v}</dd>`).join('')}</dl>` : ''}
-    ${retSummary(o.returnSummary)}
+    ${retSummary(receivedP || !o.returnSummary ? o.returnSummary : { ...o.returnSummary, batteryRecharged: 0 })}
     ${receivedP ? '' : `<div class="warn fit1" data-offline-no-p>${$t('offline_nothing_yet')}</div>`}
     <div class="acts">${adOffer ? `<button class="mbtn big gold" id="ret-ad"><img src="img/ui/ad.webp" alt="">${$t('watch_ad_get_70')}</button>` : ''}<button class="mbtn big ${adOffer ? 'tonal' : 'gold'}" id="ret-ok">${receivedP ? $t('accept') : $t('ok')}</button></div>
     ${receivedP && !b.ultraActive && retN >= 3 ? `<div class="up fit1">${$t('ultra_return_bonus')}</div>` : ''}</div>`;
@@ -8414,7 +8417,7 @@ function showReturnCard(o, awayMs, counted) {
   { const c = el.querySelector('.card'); el.classList.toggle('tight', c.offsetTop + c.offsetHeight - 22 > innerHeight - 245); }   // no room under the card: Miru would stand on its buttons
   if (receivedP || away >= 72 * 3600000) setTimeout(() => !sheetKind && miruSay(away >= 72 * 3600000 ? 'i08' : 'j07', away >= 72 * 3600000 ? 'mem_long_away' : 'return', { force: true, ms: 3200 }), 500);
   // the total is a shining sticker number (2026-12-11 final) that rolls up; the main button carries the light sweep
-  const to = L(o.paid), v = $('ret-v'), vw = v.clientWidth || 280, stk = ceSticker(v, '+0 P', { shine: 1, glint: 1, x: vw / 2, y: 33, size: 46, pal: CE.SK.gold.pal, ink: CE.SK.gold.ink, w: vw, h: 66 });
+  const to = L(o.paid), v = $('ret-v'), vw = v?.clientWidth || 280, stk = v && ceSticker(v, '+0 P', { shine: 1, glint: 1, x: vw / 2, y: 33, size: 46, pal: CE.SK.gold.pal, ink: CE.SK.gold.ink, w: vw, h: 66 });
   CE.skip = !!reduce; if (receivedP) { if (counted) { stk.txt = '+' + shortOf(o.paid, o.paidShort) + ' P'; stk.t0 = performance.now() - 600; } else ceCount(stk, to, 1100, '+', shortOf(o.paid, o.paidShort), ' P'); }
   if (!reduce) { el.querySelector('.card').animate([{ transform: 'translateY(-90px) scale(.9)', opacity: 0 }, { transform: 'translateY(6px) scale(1.01)', opacity: 1, offset: .6, easing: CE.SEG }, { transform: 'none', opacity: 1 }], { duration: 560, easing: CE.SEG }); }
   ($('ret-ad') || $('ret-ok'))?.classList.add(reduce ? 'x' : 'ce-shn');
@@ -9887,7 +9890,7 @@ function renderQuickHelp() {
     helpBusy = true; btn.disabled = true;
     try {
       const offer = GROW() ? P?.bm?.items?.find(i => i.id === 'Battery') : null, q = offer?.itemOffer;
-      if (q && q.payment !== 'ticket' && !(await confirmPay(offer.label.split(' (')[0], itemGainText(offer), `${DIMG.replace('<img', '<img style="width:22px;vertical-align:-4px"')} ${fmt(q.costData)}` + $t('use_2')))) return;
+      if (q && q.payment !== 'ticket' && !(await confirmPay(offer.label.split(' (')[0], `<span class="cf-fx">${itemFx(offer)}</span>`, `${DIMG.replace('<img', '<img style="width:22px;vertical-align:-4px"')} ${fmt(q.costData)}` + $t('use_2')))) return;
       const before = S.energy, o = await api('buyItem', q ? { item:'Battery', quoteId: q.quoteId } : { item:'Battery' });
       if (o.state) applyState(o.state);
       if (!o.ok && o.reason === 'item_requote') { toast($g('item_requote'), 'err'); await loadPanel().catch(() => {}); if (detailKind === kind) renderQuickHelp(); return; }

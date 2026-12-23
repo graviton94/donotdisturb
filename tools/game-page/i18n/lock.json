@@ -717,7 +717,7 @@
 "91abc95cd2"
 ],
 "ui:30_days": [
-"99bf386225",
+"4bbcf378a1",
 "c80da41458"
 ],
 "ui:30_days_auto_renews_cancel": [
@@ -1795,6 +1795,10 @@
 "ui:cer_upload": [
 "3e2dd9cc44",
 "b3cba0ce58"
+],
+"ui:cf_first": [
+"442d0c24d6",
+"78bcb9aec6"
 ],
 "ui:ch_mine": [
 "90944b3566",
