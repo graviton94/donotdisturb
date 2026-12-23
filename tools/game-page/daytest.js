@@ -10,7 +10,10 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   const miru = () => p.evaluate(() => { const e = document.getElementById('miru'), m = e.getBoundingClientRect(); return m.width > 0 && m.left < innerWidth - 4 && m.right > 4 && !!e.querySelector('.ax > span').textContent && !e.getAnimations().length; });
   await p.evaluate(() => window.__sheet('chal')); await p.waitForSelector('#rank-list .me', { timeout: 6000 }).catch(() => errors.push('my row is not on the daily ladder')); await p.waitForTimeout(2300);
   ok(!(await miru()), 'Miru stands on the start button'); await p.screenshot({ path: out + '/0-sheet.png' });
-  await p.evaluate(() => { window.__zero = []; const f = CanvasRenderingContext2D.prototype.fillText, zero = new RegExp('^\\+?0\\s*(' + String.fromCharCode(0xC810) + '|P)$|^\\+0$'); CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { if (window.__chal() && zero.test(t)) window.__zero.push(t); return f.call(this, t, ...a); }; document.getElementById('chal-go').click(); });
+  await p.evaluate(() => { window.__zero = []; window.__drawn = 0; window.__near = 999; const zero = /^\+?0(\D*)$/, at = {};
+    window.__dbg.words((t, x, y) => { if (!window.__chal()) return; window.__drawn++; if (zero.test(t.trim())) window.__zero.push(t);
+      const k = /^\d+\S* \S+ \S+!$/.test(t) ? 'streak' : /^\S+ \u00d7[\d.]+$/.test(t) ? 'syn' : ''; if (!k) return; at[k] = [y, performance.now()]; const a = at.streak, b = at.syn; if (a && b && Math.abs(a[1] - b[1]) < 12) window.__near = Math.min(window.__near, Math.abs(a[0] - b[0])); });
+    document.getElementById('chal-go').click(); });
   await p.waitForFunction(() => !!window.__chal(), null, { timeout: 5000 }); await p.waitForTimeout(700); let seen = false;
   for (let i = 0; i < 14; i++) {
     const h = await p.evaluate(() => window.__api('hint')), g = h.id == null ? null : await p.evaluate(id => window.__rowAt(id), h.id);
@@ -18,7 +21,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
     await p.waitForTimeout(420); if (i > 1 && await miru()) seen = true;
   }
   ok((await p.evaluate(() => window.__chal()?.left ?? 0)) < 40, 'no swipe was played'); ok(!seen, 'Miru stands on the run');
-  const zero = await p.evaluate(() => window.__zero); ok(!zero.length, 'the run shows an empty amount: ' + zero.slice(0, 3)); await p.screenshot({ path: out + '/1-run.png' });
+  const zero = await p.evaluate(() => window.__zero); ok(!zero.length, 'the run shows an empty amount: ' + zero.slice(0, 3)); ok(await p.evaluate(() => window.__drawn > 200), 'the test reads no words from the board'); ok(await p.evaluate(() => window.__near >= 14), 'the streak line covers the synergy tag'); await p.screenshot({ path: out + '/1-run.png' });
   await p.evaluate(() => document.getElementById('chud-x').click()); await p.waitForSelector('#chres.on .cr-parts', { timeout: 9000 }).catch(() => errors.push('no result')); await p.waitForSelector('#cr-rank .ct-up', { timeout: 5000 }).catch(() => errors.push('no place on the result')); await p.waitForTimeout(900); await p.screenshot({ path: out + '/2-result.png' });
   ok(await p.evaluate(() => { const num = e => Number(e.textContent.replace(/\D/g, '')), n = [...document.querySelectorAll('#chres .cr-parts b')].map(num); return n.length === 2 && n[0] + n[1] === num(document.getElementById('cr-v')); }), 'the result does not add up');
   ok(await p.evaluate(() => !document.querySelector('#chres .cr-tu')), 'the time ran out after a stop');
