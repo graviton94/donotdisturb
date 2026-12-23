@@ -1223,6 +1223,10 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .ga-rec{margin:4px 0 12px;padding:12px;border-radius:18px;background:var(--g-card);border:1px solid var(--g-line)}.ga-rec .h{font:700 12px/1.2 var(--font);opacity:.7;margin-bottom:6px}.gr-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gr-c{display:grid;gap:5px;justify-items:center;padding:9px 4px 10px;border-radius:13px;background:color-mix(in srgb,var(--m-primary) 7%,#fff);text-align:center;font-variant-numeric:tabular-nums}.gr-c span{padding:4px 9px;border-radius:9px;background:var(--m-primary);color:#fff;font:800 11.5px/1 var(--font)}.gr-c b{font:800 15px/1.1 var(--font)}.gr-c small{font:700 11px/1 var(--font);opacity:.7}.gr-c small.up{color:#1E9E46;opacity:1}.gr-c small.dn{color:#D8402F;opacity:1}
 .gsp-wrap{margin-top:12px}.it.gsp .t{display:grid;grid-template-columns:1fr auto;gap:2px 8px}.it.gsp .note{grid-column:1/-1}.gsp-n{font:800 13px/1 var(--font);font-variant-numeric:tabular-nums}.it.gsp.done .gsp-n{color:#1E9E46}.gsp-m{display:inline-flex;align-items:center;gap:3px;margin-right:6px;white-space:nowrap}.gsp-m .ico,.gsp-m img,.gsp-m svg{width:16px;height:16px;border-radius:4px}
 #sheet .ds-it b{font-weight:800}#sheet .ds-it .pk-g{margin:6px 0 7px}#sheet .ds-it .pg{gap:4px}#sheet .ds-it .pg img{width:15px;height:15px;margin:0;object-fit:contain}#sheet .ds-it .dbtn.green:not(:disabled){min-width:78px;height:42px;border-radius:21px;color:#fff;font-weight:900;background:linear-gradient(180deg,#3BD174,#16944A);box-shadow:0 3px 0 #0E6B33}
+.pz details.pv{padding:0}.pz .pv>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;margin:0;padding:0 12px;min-height:44px;border:0}.pz .pv>summary::-webkit-details-marker{display:none}.pz .pv>summary b{margin-left:auto}.pz .pv>summary svg{flex:none;width:18px;height:18px;color:#FFD66B;transition:transform .2s}.pz .pv[open]>summary svg{transform:rotate(180deg)}.pz .pv>.pv-h{margin:0 12px 6px;padding-top:9px;border-top:1px dashed #ffffff38}.pz .pv>.pv-r{margin:0 12px}.pz .pv>.pv-r:last-child{padding-bottom:12px}
+#sheet .it.st b{font-weight:800}#sheet .st-l .seg{grid-column:1/-1;margin-top:12px;padding:0}#sheet .st-w .st-i{background:#FFE3E0;color:#C5221F}#sheet .st-w .m{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all}.pz-perks>div:last-child:nth-child(odd){grid-column:1/-1}
+#sheet .st-w .no{color:var(--m-error)}#sheet .st-w .btn{min-width:72px;height:42px;padding:0 14px;border-radius:21px;background:#fff;color:#C5221F;box-shadow:inset 0 0 0 1.5px #E5A19C;font-weight:800}#sheet .st-w.arm .btn{background:#C5221F;color:#fff;box-shadow:0 3px 0 #8C1512}
+#shade .rec-board .hd{font-weight:800;color:var(--m-on-surface)}#shade .rec-board .c{background:#ffffffb8}
 .up-best{padding:4px 8px;border-radius:8px;background:#3A2200;color:#FFE9A8;font:800 11.5px/1 var(--font);text-decoration:none}#sheet[data-kind=up] .g19-upcard.best{background:linear-gradient(135deg,#FFF3CF,#FFE08A)!important;border-color:#F0B73A!important;box-shadow:0 3px 0 #DFA22A;color:#3A2200}#sheet .g19-upcard.best b{color:#3A2200}
 .it.gbu{display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:8px}.it.gbu>img,.it.gbu>svg,.it.gbu>.ico{width:32px;height:32px;border-radius:8px}.it.gbu .t{flex:1;min-width:0}.gbu-c{flex:none;font:800 12.5px/1 var(--font);padding:6px 9px;border-radius:999px;background:#00000010;white-space:nowrap}
 #lane{position:fixed;z-index:var(--z-board-ui);display:flex;align-items:center;box-sizing:border-box;pointer-events:none;padding:0 5px;border:1.5px solid #6F7DE8;border-radius:16px;background:linear-gradient(180deg,#39409A,#23266A 55%,#191A4C);box-shadow:inset 0 1px 0 #FFFFFF4d,0 2px 0 #11123A,0 5px 12px #11123A40;--pa:#5B7BFF;--pb:#2C2A86;--ln-c:calc(var(--ln-h,52px) - 12px);--ln-n:calc(var(--ln-c) - 6px);--jc:#F5B300;--jg:#F5B30055;transition:background .25s,border-color .25s}#lane[hidden],#lane [hidden]{display:none!important}
@@ -5127,12 +5131,12 @@ function shadeTiles() {
   const cardReady = cards.some(c => c.open && !c.owned && geq(st.wallet, c.price)), slotFree = used < (P.eventSlots || 0) && cards.some(c => c.owned && !c.equipped);
   const T = [
     ['shop', $t('app_store'), newApps ? $t('new_app', newApps) : $t('look_around'), newApps > 0],
-    ['up', $t('upgrade'), proReady ? $t('pro_ready') : cheap ? $t('upgrade_all') : boostReady ? $t('boost_ready') : $t('upgrade'), cheap || proReady || boostReady],
+    ['up', $t('upgrade'), proReady ? $t('pro_ready') : cheap ? $t('upgrade_all') : boostReady ? $t('boost_ready') : $t('up_tile_apps', apps.filter(a => a.active).length), cheap || proReady || boostReady],
     ['deck', $t('deck'), cardReady ? $t('new_card_ready') : slotFree ? $t('card_slot_free') : $t('slots', st.deck, P.maxSlots), cardReady || slotFree],
     ['data', $t('top_up_data'), `${fmt(P.bm ? P.bm.data : 0)}`, false],
     ['reset', $t('reset'), P.canReset ? $t('files', shortOf(st.backupFilesNow)) : $t('from_lv', st.resetLevel), !!(P.canReset && S?.prestigeRhythm?.resetSuggested)],
-    ['pass', $t('go_faster'), P.bm && P.bm.passActive ? $t('pass_days', P.bm.passDaysLeft) : $t('pz_tag_turbo'), false],
-    ['premium', $t('premium'), P.bm && P.bm.vouchers ? $t('voucher', P.bm.vouchers) : $t('upgrade_2'), false],
+    ['pass', $t('go_faster'), P.bm && P.bm.passActive ? $t('pass_days', P.bm.passDaysLeft) : $t('pass_tile'), false],
+    ['premium', $t('upgrade_2'), $t('star_tile', P.bm ? P.bm.premium.reduce((n, a) => n + (a.stars || 0), 0) : 0), false],
     ['chal', $t('daily_challenge'), P.meta ? (dayKeys()[0] ? $t('keys', ...dayKeys()) : $t('again_tomorrow')) : $t('challenge'), P.meta && dayKeys()[0] > 0],
     P.meta?.contest && ['contest', $t('contest'), contestTileSub(), contestHot()],
     ['book', $t('app_book'), P.book && P.book.milestones.some(z => !z.claimed && P.book.owned >= z.at) ? $t('book_reward_ready') : $t('book_progress', P.book ? P.book.owned : apps.filter(a => a.owned).length, P.book ? P.book.total : apps.length), !!(P.book && P.book.milestones.some(z => !z.claimed && P.book.owned >= z.at))],
@@ -5150,9 +5154,7 @@ function renderShade() {
   shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div><div class="sh-top"><div class="sh-wallet"><img src="img/bm/currency-p-sm.webp" alt="">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><button class="chip" id="shade-energy">${curIc('battery', 'en-ic')}${Math.min(st.energy, st.energyCap)}/${st.energyCap}${st.energy > st.energyCap ? ` <b class="en-plus">+${st.energy - st.energyCap}</b>` : ''}</button><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
     <div class="lv">${P.meta?.contest?.league != null && st.level >= 10 ? `<button class="sh-lg" id="sh-lg" style="--lc:${LEAGUE_COL[Math.min(P.meta.contest.league, LEAGUE_COL.length - 1)][1]}">${leagueBadge(P.meta.contest.league, 18)}${leagueName(P.meta.contest.league)}</button>` : ''}<b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
     <div class="grid">${T.map(([k, l, sub, hot, lock]) => `<button class="tile ${hot && !lock ? 'dot' : ''} ${lock ? 'lock' : ''}" data-k="${k}"><span class="c">${k === 'contest' && P.meta.contest.league != null ? leagueBadge(P.meta.contest.league, 31) : TILE_IMG[k] ? `<img src="img/${TILE_IMG[k]}.webp" alt="">` : svg(ICONP[k])}</span><span class="tx"><b>${l}</b><em>${sub}</em></span>${k === 'shop' && newApps ? `<i class="m3b">${newApps}</i>` : ''}</button>`).join('')}</div>
-    <div class="row2"><label>${$t('sound_effects')}</label><input id="vol" type="range" min="0" max="100" value="${Math.round(vol * 100)}"></div>
-    <div class="row2"><label>${$t('vibration')}</label><button class="sw ${vibOn ? 'on' : ''}" id="vib" role="switch" aria-checked="${vibOn}" aria-label="${$t('vibration')}"></button></div>
-    ${recBoard(st)}${runSummaryHTML(st)}
+    ${recBoard(st)}
     <div class="grab"></div>`;
   if (!localStorage.getItem('seen-shade')) {
     // no paragraph of help here: the tiles say what they are
@@ -5164,8 +5166,6 @@ function renderShade() {
   shadeEl.querySelectorAll('.tile').forEach(b => b.addEventListener('click', () => { if (b.dataset.k === 'chal' || b.dataset.k === 'contest') chalTab = b.dataset.k === 'contest' ? 'week' : 'day'; if (!b.classList.contains('lock')) openSheet(b.dataset.k === 'contest' ? 'chal' : b.dataset.k === 'pass' && S?.activeSpeedPass ? 'speed' : b.dataset.k); else { toast(b.querySelector('em')?.textContent || $t('not_right_now'), 'info'); } }));
   $('gear').addEventListener('click', () => openSheet('settings'));
   contestPeek();
-  $('vol').addEventListener('input', e => { vol = e.target.value / 100; if (A.m) A.m.gain.value = .6 * vol; sound = vol > 0; savePrefs(); });
-  $('vib').addEventListener('click', e => { vibOn = !vibOn; e.currentTarget.classList.toggle('on', vibOn); e.currentTarget.setAttribute('aria-checked', vibOn); if (vibOn) buzz(20); savePrefs(); });
 }
 // ---------- panels follow the finger, like a phone's notification shade and bottom sheets ----------
 // Drag tracks 1:1, release decides by distance and speed (a flick wins), past the end rubber-bands, a light tick at the threshold.
@@ -6516,7 +6516,7 @@ async function renderSettings(b) {
   $('sheet-t').textContent = $t('settings'); $('sheet-w').textContent = '';
   if (!appInfo) appInfo = await api('info').catch(() => ({}));
   const reminders = miruReminderOptions();
-  const icon = { sound: ic('set_sound'), music: ic('set_music'), vib: ic('set_vib'), reduce: ic('star') };
+  const icon = { sound: ic('set_sound'), music: ic('set_music'), vib: ic('set_vib'), reduce: svg('M3 8c3-4 6 4 9 0s6 4 9 0M3 16c3-4 6 4 9 0s6 4 9 0') };
   const row = (id, title, sub, on, vol) => `<div class="it st"><i class="st-i">${icon[id] || ic('clock')}</i><div class="t"><b>${title}</b><div class="m">${sub}</div></div><button class="sw ${on ? 'on' : ''}" data-sw="${id}" role="switch" aria-checked="${on}" aria-label="${title}"></button>${vol || ''}</div>`;
   const range = (id, title, v) => `<input id="${id}" type="range" min="0" max="100" value="${Math.round(v * 100)}" aria-label="${title}">`;
   b.innerHTML = `<div class="h3">${$t('sound_vibration')}</div>
@@ -6525,23 +6525,20 @@ async function renderSettings(b) {
     ${row('vib', $t('vibration'), $t('haptic_kick_on_pops'), vibOn)}
     <div class="h3">${$t('display')}</div>
     ${row('reduce', $t('reduce_motion'), $t('less_shake_flashes_and_debris'), reduce)}
+    <div class="it st st-l"><i class="st-i">${ic('set_lang')}</i><div class="t"><b>${$t('language')}</b></div><div class="seg">${[['', $t('language_system')], ...I18N.langs.map(l => [l, I18N.name(l)])].map(([l, n]) => `<button data-lang="${l}" class="${(PREF.lang || '') === l ? 'on' : ''}">${n}</button>`).join('')}</div></div>
     ${window.Game?.requestMiruReminder ? `<div class="h3">${$t('miru_reminders_label')}</div>
       ${row('reminder-energy', $t('miru_reminders_energy'), $t('miru_reminders_energy_sub'), !!reminders.energy)}
       ${row('reminder-gift', $t('miru_reminders_gift'), $t('miru_reminders_gift_sub'), !!reminders.gift)}
       ${row('reminder-return', $t('miru_reminders_return'), $t('miru_reminders_return_sub'), !!reminders.return)}
       ${row('reminder-contest', $t('miru_reminders_contest'), $t('miru_reminders_contest_sub'), !!reminders.contest)}` : ''}
     ${accountHTML()}
-    <div class="h3">${$t('language')}</div>
-    <div class="it st st-l"><i class="st-i">${ic('set_lang')}</i><div class="t"><b>${$t('language')}</b><div class="m">${$t('language_sub')}</div>
-      <div class="seg" style="margin-top:8px;padding-bottom:0">${[['', $t('language_system')], ...I18N.langs.map(l => [l, I18N.name(l)])].map(([l, n]) => `<button data-lang="${l}" class="${(PREF.lang || '') === l ? 'on' : ''}">${n}</button>`).join('')}</div></div></div>
     <div class="h3">${$t('info_2')}</div>
     <div class="it st"><i class="st-i">${ic('info')}</i><div class="t"><b>${$t('do_not_disturb_2')}</b><div class="m">${$t('version', appInfo.version || '-')}</div></div></div>
     <a class="it st" href="${SITE}privacy/" style="text-decoration:none;color:inherit"><i class="st-i">${ic('set_shield')}</i><div class="t"><b>${$t('privacy_policy')}</b><div class="m">${$t('what_we_collect_and_how')}</div></div><span class="note">›</span></a>
     <a class="it st" href="${SITE}terms/" style="text-decoration:none;color:inherit"><i class="st-i">${ic('set_doc')}</i><div class="t"><b>${$t('terms_of_service')}</b><div class="m">${$t('includes_payment_refund_info')}</div></div><span class="note">›</span></a>
     ${appInfo.adPrivacy ? `<button class="it" id="adpriv" style="width:100%;font:inherit;color:inherit;cursor:pointer"><div class="t"><b>${$t('ad_privacy')}</b><div class="m fit1">${$t('ad_privacy_sub')}</div></div><span class="note">›</span></button>` : ''}
     <div class="h3" style="color:var(--m-error)">${$t('data')}</div>
-    <div class="it"><div class="t"><b>${$t('erase_game_data')}</b><div class="m fit1">${$t('erases_progress_currency_attendance_and')}</div><div class="m fit1" style="color:var(--m-error)">${$t('this_can_t_be_undone')}</div></div></div>
-    <button class="btn big" id="wipe" style="background:var(--m-error);color:var(--m-on-error)">${wipeArm ? $t('erase_confirm') : $t('erase_game_data')}</button>`;
+    <div class="it st st-w ${wipeArm ? 'arm' : ''}"><i class="st-i">${svg('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5')}</i><div class="t"><b>${$t('erase_game_data')}</b><div class="m">${$t('erases_progress_currency_attendance_and')}</div><div class="m no">${$t('this_can_t_be_undone')}</div></div><button class="btn" id="wipe">${$t(wipeArm ? 'wipe_really' : 'wipe_do')}</button></div>`;
   b.querySelectorAll('[data-signin]').forEach(x => x.addEventListener('click', () => signIn(x.dataset.signin, b)));
   const so = $('signout'); if (so) so.onclick = () => { window.Game.signOut(); toast($t('signed_out'), 'info'); renderSettings(b); };
   const da = $('delacct'); if (da) da.onclick = async () => {
@@ -6753,10 +6750,9 @@ function passTable(k) {
   if (v.prestigePermille) rows.push([$t('pv_backup'), '×' + v.prestigePermille / 1000]);
   rows.push([$t('pv_now'), DIMG + n(v.dataNow)], [$t('pv_daily', n(v.dataDaily), v.days), DIMG + n(v.dataDaily * v.days)]);
   if (v.overclockHoursDaily) rows.push([$t('pv_oc', v.overclockHoursDaily), $t('pv_hours', v.overclockHoursDaily * v.days)]);
-  if (v.overclockCounted === false && GROW()) rows.push([`<small class="pv-ocx">${$g('pass_clock_excluded')}</small>`, '']);
   if (v.adFree) rows.push([$t('pv_adfree', (P.bm.ads || []).length || 8), ic('check', 'width:14px;height:14px')]);
-  return `<div class="pv"><div class="pv-h">${$t('pv_title')}</div>${rows.map(([a, b]) => `<div class="pv-r"><span>${a}</span><b>${b}</b></div>`).join('')}
-    <div class="pv-t"><span>${$t('pv_total', n(v.dataTotal))}</span><b>${$t('pv_worth', won(Math.round(v.dataTotal * P.bm.baseWon)))}</b></div></div>`;
+  return `<details class="pv"><summary class="pv-t"><span>${$t('pv_total', n(v.dataTotal))}</span><b>${$t('pv_worth', won(Math.round(v.dataTotal * P.bm.baseWon)))}</b>${svg('M6 9l6 6 6-6')}</summary>
+    <div class="pv-h">${$t('pv_title')}</div>${rows.map(([a, b]) => `<div class="pv-r"><span>${a}</span><b>${b}</b></div>`).join('')}</details>`;
 }
 // pass cards, one design per tier: the dearer the pass, the richer the card (gold → electric → obsidian holo)
 const PERK_FALLBACK = { 'ad-free': 'img/ui/ad.webp', 'daily-data': 'img/bm/currency-data.webp', 'instant-data': 'img/bm/currency-data.webp', overclock: 'img/bm/boost-income-boost.webp', speed: 'img/bm/boost-time-warp.webp', prestige: 'img/bm/currency-backup.webp', crown: 'img/bm/badge-star-on.webp' };
@@ -6787,7 +6783,7 @@ function renderPass(b) {
       ${passTable(kind)}</div>`;
   };
   b.innerHTML = card('month') + card('Turbo') + card('Ultra')
-    + foot([$t('30_days_auto_renews_cancel'), $t('upgrade_your_pass_and_pay'), $t('pv_note'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
+    + foot([$t('30_days_auto_renews_cancel'), $t('upgrade_your_pass_and_pay'), $t('pv_note'), ...(GROW() && ['month', 'Turbo', 'Ultra'].some(k => passValue(k).overclockCounted === false) ? [$g('pass_clock_excluded')] : []), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
 }
 // growth edition (growthEdition=1): the core's starDisplay / rankPath / starOffer, copy from the growth dictionary ($g, starLine)
 const GROW = () => P?.state?.growthEdition === 1;
@@ -11725,12 +11721,13 @@ function renderMySpeed(b) {
   const daily = pass.todayData != null ? $t('speed_v_daily_paid', pass.todayData)
     : pass.dailyGranted ? $t('speed_v_daily_done') : $t('speed_v_daily_wait', dayTurn());
   const files = P.canReset ? $t('my_pass_files', '+' + pass.extraFilesShort) : $t('speed_files_locked', P.state.resetLevel), k = pass.id;
-  const tiles = [...(pass.activeIncomeBonusPermille != null ? [['speed', $t('pv_income'), '+' + Math.round(pass.activeIncomeBonusPermille / 10) + '%', $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort))], ['offline', $t('pv_offline'), passX(pass)]]
-    : [['speed', $t('pv_income'), '\u00d7' + speedMultiplier(pass), $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort))]]),
+  const rate = L(pass.recentRateP || '0') > -Infinity ? $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort)) : '';   // nothing earned lately: no "0 a second"
+  const tiles = [...(pass.activeIncomeBonusPermille != null ? [['speed', $t('pv_income'), '+' + Math.round(pass.activeIncomeBonusPermille / 10) + '%', rate], ['offline', $t('pv_offline'), passX(pass)]]
+    : [['speed', $t('pv_income'), '\u00d7' + speedMultiplier(pass), rate]]),
     ['prestige', $t('pv_backup'), '\u00d7' + pass.prestigePermille / 1000, files], ['daily-data', $t('my_pass_daily'), '+' + pass.dataDaily, daily], ['ad-free', $t('speed_r_adfree'), ic('check', 'width:24px;height:24px;margin:0')]];
   b.innerHTML = `<div class="pz pz-${k} pz-mine speed-benefits"><div class="pz-band">${k === 'Ultra' ? perkImg('crown') : ''}${$t('my_pass_band')}</div><span class="pz-on">${$t('speed_time_left', evLeft(pass.leftMs))}</span>
     <div class="pz-head"><div class="pz-txt"><div class="pz-name">${k === 'Ultra' ? $t('ultra_pass') : $t('turbo_pass')}</div><div class="pz-hook">${$t('my_pass_hook')}</div></div>
-      <div class="pz-art"><b class="pz-big">${passTag(pass)}</b><img src="img/bm/pass-${k === 'Ultra' ? 'ultra' : 'turbo'}.webp" alt=""></div></div>
+      <div class="pz-art"><img src="img/bm/pass-${k === 'Ultra' ? 'ultra' : 'turbo'}.webp" alt=""></div></div>
     <div class="pz-mine-g">${tiles.map(([i, l, v, sub]) => `<div>${i === 'offline' ? perkImg('offline') : `<img src="img/ui/icon2/${MYPASS_IC[i]}.webp" alt="">`}<b>${v}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`).join('')}</div>
   </div>${pass.id === 'Turbo' ? `<button class="mbtn gold big" id="speed-ultra">${$t('speed_upgrade_ultra')}</button>` : ''}`;
   const up = $('speed-ultra');

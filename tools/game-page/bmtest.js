@@ -27,7 +27,7 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   await p.waitForTimeout(3200); await shot('5-after-ad'); await dismiss(6000);
   await open('더 빠르게'); await shot('6-pass');
   await pay('[data-act="buyPass"][data-kind="month"]'); await shot('7-pass-bought');
-  await open('프리미엄'); await shot('8-premium');
+  await open('★ 강화'); await shot('8-premium');
   const star = await p.$('#sheet-b [data-act="premium"]:not([disabled])'); if (star) { await star.click(); await p.waitForTimeout(250); if (await p.$('#cf.on')) await p.click('#cf-ok'); await shot('9-premium-star'); await dismiss(); }
   await open('매일 들르기'); await shot('10-attend-again');
   const m = await (await p.request.get('http://127.0.0.1:8765/api/bm')).json();

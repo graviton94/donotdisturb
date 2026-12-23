@@ -72,6 +72,13 @@ async function confirmReward(page) {
     await open('up');
     const up = await page.evaluate(() => { const l = [...document.querySelectorAll('#sheet-b .g19-upcard')].map(x => x.querySelector('[data-act=upgradeN]').dataset.id), g = document.querySelector('#sheet-b .gbu'); return { best: document.querySelectorAll('.g19-upcard.best').length, twice: l.length - new Set(l).size, dup: !!g && g.dataset.bu === 'level' && g.dataset.n === '1' }; });
     assert.ok(up.best <= 1 && !up.twice && !up.dup, JSON.stringify(up));
+    // passes: the itemised list is folded behind its total and opens on tap; settings: one language title, one erase button
+    await open('pass');
+    const pv = await page.evaluate(() => { const d = [...document.querySelectorAll('#sheet-b details.pv')], shut = d.every(x => !x.open && x.querySelector('.pv-t b').textContent.trim()); d[0].querySelector('summary').click(); return { n: d.length, shut, open: d[0].open, rows: d[0].querySelectorAll('.pv-r').length, buy: document.querySelectorAll('#sheet-b [data-act=buyPass]').length }; });
+    assert.ok(pv.n === 3 && pv.buy === 3 && pv.shut && pv.open && pv.rows >= 4, JSON.stringify(pv));
+    await open('settings');
+    const se = await page.evaluate(() => { const t = document.getElementById('sheet-b'), w = [...t.querySelectorAll('.st-w .m')]; return { lang: [...t.querySelectorAll('.h3,b')].filter(x => x.textContent.trim() === $t('language')).length, vol: !!t.querySelector('#vol2'), vib: !!t.querySelector('[data-sw=vib]'), wipe: t.querySelectorAll('#wipe').length, cut: w.some(x => x.scrollWidth > x.clientWidth + 1) }; });
+    assert.deepEqual(se, { lang: 1, vol: true, vib: true, wipe: 1, cut: false });
     // the deck's empty slot leads to the shop when there is no spare app
     await open('deck');
     const spare = await page.evaluate(() => !!document.querySelector('.dk-own .dk-t'));
