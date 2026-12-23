@@ -76,6 +76,9 @@ const fails = []; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAI
   await shot('4-shop-items');
   const btns = await p.$$eval('#sheet-b [data-act="buyItem"]', l => l.map(x => ({ q: !!x.dataset.quote, d: x.disabled || x.classList.contains('dis') || x.hasAttribute('aria-disabled') })));
   check(btns.length > 0 && btns.every(x => x.q), 'every item button carries its quote');
+  // with data in hand the place to spend it comes first, and every item says what it does
+  const sh = await p.evaluate(async () => { const m = await (await fetch('/api/bm')).json(), q = s => document.querySelector('#sheet-b ' + s).getBoundingClientRect().top; return { can: m.items.some(i => i.itemOffer?.canUse), first: q('[data-act="buyItem"]') < q('[data-act="buyData"]'), bare: [...document.querySelectorAll('#sheet-b [data-act="buyItem"]')].filter(x => m.items.find(i => i.id === x.dataset.item).itemOffer?.amount !== '0' && !x.closest('.it').querySelector('.pg')?.textContent.trim()).length }; });
+  check(sh.can === sh.first && sh.bare === 0, 'data shop order or a missing effect ' + JSON.stringify(sh));
   const any = await p.$('#sheet-b [data-act="buyItem"][data-pay="data"]');
   if (any) {
     await p.evaluate(() => { const x = document.querySelector('#sheet-b [data-act="buyItem"][data-pay="data"]'); x.dataset.quote = 'stale'; x.disabled = false; x.removeAttribute('aria-disabled'); x.classList.remove('dis'); });

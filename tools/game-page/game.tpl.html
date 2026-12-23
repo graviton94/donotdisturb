@@ -1222,6 +1222,8 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .ga{margin:8px 0;display:grid;gap:6px}.ga-row{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:14px;background:var(--m-s-low);font:600 13px/1.35 var(--font)}.ga-row span{flex:1}.ga-row b{flex:none;font-weight:800}.ga-row.warn{background:#FFF1D6;color:#5A3A00}
 .ga-rec{margin:4px 0 12px;padding:12px;border-radius:18px;background:var(--g-card);border:1px solid var(--g-line)}.ga-rec .h{font:700 12px/1.2 var(--font);opacity:.7;margin-bottom:6px}.gr-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gr-c{display:grid;gap:5px;justify-items:center;padding:9px 4px 10px;border-radius:13px;background:color-mix(in srgb,var(--m-primary) 7%,#fff);text-align:center;font-variant-numeric:tabular-nums}.gr-c span{padding:4px 9px;border-radius:9px;background:var(--m-primary);color:#fff;font:800 11.5px/1 var(--font)}.gr-c b{font:800 15px/1.1 var(--font)}.gr-c small{font:700 11px/1 var(--font);opacity:.7}.gr-c small.up{color:#1E9E46;opacity:1}.gr-c small.dn{color:#D8402F;opacity:1}
 .gsp-wrap{margin-top:12px}.it.gsp .t{display:grid;grid-template-columns:1fr auto;gap:2px 8px}.it.gsp .note{grid-column:1/-1}.gsp-n{font:800 13px/1 var(--font);font-variant-numeric:tabular-nums}.it.gsp.done .gsp-n{color:#1E9E46}.gsp-m{display:inline-flex;align-items:center;gap:3px;margin-right:6px;white-space:nowrap}.gsp-m .ico,.gsp-m img,.gsp-m svg{width:16px;height:16px;border-radius:4px}
+#sheet .ds-it b{font-weight:800}#sheet .ds-it .pk-g{margin:6px 0 7px}#sheet .ds-it .pg{gap:4px}#sheet .ds-it .pg img{width:15px;height:15px;margin:0;object-fit:contain}#sheet .ds-it .dbtn.green:not(:disabled){min-width:78px;height:42px;border-radius:21px;color:#fff;font-weight:900;background:linear-gradient(180deg,#3BD174,#16944A);box-shadow:0 3px 0 #0E6B33}
+.up-best{padding:4px 8px;border-radius:8px;background:#3A2200;color:#FFE9A8;font:800 11.5px/1 var(--font);text-decoration:none}#sheet[data-kind=up] .g19-upcard.best{background:linear-gradient(135deg,#FFF3CF,#FFE08A)!important;border-color:#F0B73A!important;box-shadow:0 3px 0 #DFA22A;color:#3A2200}#sheet .g19-upcard.best b{color:#3A2200}
 .it.gbu{display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:8px}.it.gbu>img,.it.gbu>svg,.it.gbu>.ico{width:32px;height:32px;border-radius:8px}.it.gbu .t{flex:1;min-width:0}.gbu-c{flex:none;font:800 12.5px/1 var(--font);padding:6px 9px;border-radius:999px;background:#00000010;white-space:nowrap}
 #lane{position:fixed;z-index:var(--z-board-ui);display:flex;align-items:center;box-sizing:border-box;pointer-events:none;padding:0 5px;border:1.5px solid #6F7DE8;border-radius:16px;background:linear-gradient(180deg,#39409A,#23266A 55%,#191A4C);box-shadow:inset 0 1px 0 #FFFFFF4d,0 2px 0 #11123A,0 5px 12px #11123A40;--pa:#5B7BFF;--pb:#2C2A86;--ln-c:calc(var(--ln-h,52px) - 12px);--ln-n:calc(var(--ln-c) - 6px);--jc:#F5B300;--jg:#F5B30055;transition:background .25s,border-color .25s}#lane[hidden],#lane [hidden]{display:none!important}
 #lane>button{pointer-events:auto;height:100%;display:flex;align-items:center;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--m-on-surface);font:800 12px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
@@ -5079,8 +5081,10 @@ function shopHeroHTML(a, st) {
     <div class="t"><small>${$t('shop_hero')}</small><b>${a.name}</b>${fxLine(a.id) ? `<p>${fxLine(a.id)}</p>` : ''}</div>
     ${lock ? `<span class="lk">${ic('lock', 'margin:0')}Lv ${a.unlockLevel}</span>` : `<button class="btn skin gold" style="--p:${pct}%" data-act="buy" data-id="${a.id}" ${why(a.canBuy, whyP(a.price, st.wallet))}>${P$h(a.price, a.priceShort)}</button>`}</div>`;
 }
+// one level of one app: that app's own row carries the mark, so the same button is not offered twice
+const buRow = u => u?.kind === 'level' && !(u.n > 1) && upMode === '1';
 function bestUpgradeHTML() {
-  const u = S?.bestUpgrade; if (!u) return '';
+  const u = S?.bestUpgrade; if (!u || buRow(u)) return '';
   const kind = u.kind === 'star' ? $t('bu_star') : u.kind === 'mutation' ? $t('bu_mutation') : u.n > 1 ? $t('bu_level_n', u.n) : '';
   const gain = u.gainPermille > 0 ? `<em class="pg">${$t('bu_gain', (u.gainPermille / 10).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }))}</em>` : '';
   const cost = u.currency === 'P' ? P$h(u.cost) : costUnit(u).replace(/^ · /, '');
@@ -6334,7 +6338,8 @@ function renderSheet() {
     $('sheet-t').textContent = $t('upgrade');
     // rows keep the order they had when the sheet opened: re-sorting after each upgrade moved another app under a tapping finger
     const sorted = apps.filter(a => a.owned).sort((x, y) => (y.active - x.active) || (L(x.price1) - L(y.price1)));
-    if (!upOrder) upOrder = sorted.map(a => a.id);
+    const best = buRow(S?.bestUpgrade) ? S.bestUpgrade.appId : '';
+    if (!upOrder) upOrder = [...new Set([best, ...sorted.map(a => a.id)])].filter(Boolean);
     const rank = id => { const i = upOrder.indexOf(id); return i < 0 ? 1e9 : i; };
     const mine = sorted.slice().sort((x, y) => rank(x.id) - rank(y.id));
     b.innerHTML = `<div class="uph"><div class="seg segm">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button class="${upMode === k ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('')}</div>
@@ -6351,12 +6356,12 @@ function renderSheet() {
         const quote = rp ? growthUpQuote(a) : stage ? $t('g19_upgrade_quote', stage.nextStage, P$(stage.goalP, stage.goalPShort), stage.clearGainPShort)
           : hot ? $t('more_to_lv_value_2', next, left) : $t('next_milestone_lv', next);
         const advance = !stage || n > 1 ? ` → ${a.level + Math.max(1, n)}` : '';
-        return `<div class="it g19-upcard ${tc} ${tv === 4 ? 'fx-ring' : ''}">
+        return `<div class="it g19-upcard ${tc} ${tv === 4 ? 'fx-ring' : ''} ${a.id === best ? 'best' : ''}">
           <button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button>
-          <div class="t"><div class="l1"><b>${a.name}</b><span class="lvb ${tc}">Lv ${a.level}${advance}${rp?.cap ? `<small>/${rp.cap}</small>` : ''}</span></div><div class="upcaps">${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${a.active ? '' : `<span class="upc">${$t('out_of_deck_2')}</span>`}${proChip(a, st)}</div></div>
+          <div class="t"><div class="l1"><b>${a.name}</b><span class="lvb ${tc}">Lv ${a.level}${advance}${rp?.cap ? `<small>/${rp.cap}</small>` : ''}</span></div><div class="upcaps">${a.id === best ? `<u class="up-best">${$t('bu_title')}</u>` : ''}${a.nextUpgrade?.gainPerMinShort && a.nextUpgrade.gainPerMin !== '0' ? `<span class="gpm">${$t('gain_per_min', a.nextUpgrade.gainPerMinShort)}</span>` : ''}${a.active ? '' : `<span class="upc">${$t('out_of_deck_2')}</span>`}${proChip(a, st)}</div></div>
           <button class="btn skin gold ${can && hot ? 'fx-shine' : ''}" data-act="upgradeN" data-id="${a.id}" data-n="${upMode}" ${why(can && !rp?.atCap, rp?.atCap ? $t('up_capped_all') : upMode === 'max' ? whyP(a.price1, st.wallet) : whyP(price, st.wallet))}>${rp?.atCap ? $t('up_capped') : label}</button>
-          ${rp && !rp.atCap && upTrack(a) || `<div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
-          ${rp?.atCap ? '' : `<div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div>`}`}</div>`;
+          ${rp?.atCap ? '' : rp && upTrack(a) || `<div class="note fit1 g19-upgrade ${hot ? 'hot' : ''}">${quote}</div>
+          <div class="prog"><i class="${hot ? 'hot' : ''}" style="width:${pct}%"></i></div>`}</div>`;
       }).join('');
     b.insertAdjacentHTML('beforeend', deckUpHTML() + assistHTML(st));
     b.querySelectorAll('[data-mode]').forEach(x => x.addEventListener('click', () => { upMode = x.dataset.mode; renderSheet(); }));
@@ -6714,7 +6719,7 @@ function renderData(b) {
       m.rookieBought ? `<button class="mbtn green big" data-act="claimRookie" ${m.rookieCanClaim ? '' : 'disabled'}>${m.rookieCanClaim ? $t('claim_today_s_50') : $t('claimed_today_back_tomorrow')}</button>`
         : `<button class="mbtn gold big shine" data-act="buyRookie">${priceOf(P.bm.rookieProductId || 'rookie_pass', m.rookieWon)}</button>`);
   // data packs: each tier its own colour, the art on a glow, the bonus spelled out, a real buy button
-  h += `<div class="sx-h"><img src="img/bm/currency-data.webp" alt="">${$t('data_packs')}</div><div class="packs sx-packs ${m.firstData ? 'first' : ''}">${m.packs.map((p, i) => {
+  const packs = `<div class="sx-h"><img src="img/bm/currency-data.webp" alt="">${$t('data_packs')}</div><div class="packs sx-packs ${m.firstData ? 'first' : ''}">${m.packs.map((p, i) => {
       const x = gainX(p.gets, p.won), bonus = p.gets - p.data, rec = p.id === 'data_1200', top = i === m.packs.length - 1;
       const rib = m.firstData ? `<span class="pk-strip">${bonus >= p.data ? $t('first_buy_2') : $t('first_buy', bonus.toLocaleString())}</span>` : '';
       return `<button class="pack sx-pack t${i} ${rec ? 'rec' : ''}" data-act="buyData" data-pack="${p.id}">${rib}${rec ? `<span class="tag rec corner">${$t('pick_2')}</span>` : top ? `<span class="tag rec corner best">${$t('best_value')}</span>` : ''}
@@ -6723,8 +6728,9 @@ function renderData(b) {
         <span class="basep">${bonus ? $t('bonus_n', bonus.toLocaleString()) : ' '}</span>
         <span class="mbtn green won">${priceOf(p.id, p.won)}</span></button>`;
     }).join('')}</div>`;
-  h += `<div class="sx-h"><img src="img/bm/boost-income-boost.webp" alt="">${$t('data_shop')}</div>` + m.items.map(it => `<div class="it"><img src="img/bm/${ITEM_IMG[it.id]}.webp"><div class="t"><b class="fit1" style="display:block">${it.label.split(' (')[0]}</b>${it.label.includes(' (') ? `<div class="m fit1">(${it.label.split(' (')[1]}</div>` : ''}<div class="m">${$t('left_today_icon', ic('clock'), it.left, it.tickets ? $t('free_tickets', it.tickets) : '')}</div></div>
-      ${GROW() && it.itemOffer ? itemOfferBtn(it) : `<button class="dbtn skin green" data-act="buyItem" data-item="${it.id}" ${why(it.left > 0 && (it.tickets || m.data >= it.price), it.left > 0 ? $t('why_need_data', it.price - m.data) : $t('why_used_up'))}>${it.tickets ? $t('free') : DIMG + it.price}</button>`}</div>`).join('')
+  const spend = `<div class="sx-h"><img src="img/bm/boost-income-boost.webp" alt="">${$t('data_shop')}</div>` + m.items.map(it => `<div class="it ds-it"><img src="img/bm/${ITEM_IMG[it.id]}.webp"><div class="t"><b class="fit1" style="display:block">${it.label.split(' (')[0]}</b>${itemFx(it) ? `<div class="pk-g"><em class="pg">${itemFx(it)}</em></div>` : ''}<div class="m">${$t('left_today_icon', ic('clock'), it.left, it.tickets ? $t('free_tickets', it.tickets) : '')}</div></div>
+      ${GROW() && it.itemOffer ? itemOfferBtn(it) : `<button class="dbtn skin green" data-act="buyItem" data-item="${it.id}" ${why(it.left > 0 && (it.tickets || m.data >= it.price), it.left > 0 ? $t('why_need_data', it.price - m.data) : $t('why_used_up'))}>${it.tickets ? $t('free') : DIMG + it.price}</button>`}</div>`).join('');
+  h += (m.items.some(it => it.itemOffer ? it.itemOffer.canUse : it.left > 0 && (it.tickets || m.data >= it.price)) ? spend + packs : packs + spend)
     + `<div class="sx-h"><img src="img/ui/ad.webp" alt="">${m.passActive ? $t('pass_claim_no_ad') : $t('watch_ad_to_claim')}</div>` + m.ads.filter(a => a.id !== 'BestDouble' && a.id !== 'OfflineDouble').map(a => `<div class="it"><img src="img/bm/${AD_IMG[a.id]}.webp"><div class="t"><b>${a.label}</b><div class="m">${$t('today', a.left, a.daily)}</div></div>
       <button class="dbtn skin blue" data-act="watchAd" data-slot="${a.id}" ${why(a.left > 0, $t('why_used_up'))}>${m.passActive ? $t('accept') : `<img src="img/ui/ad.webp">${$t('ad')}`}</button></div>`).join('')
     + foot([$t('n_value_is_based_on'), $t('no_random_chance_items'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
@@ -7228,6 +7234,8 @@ const ITEM_WHY = { no_gain: 'item_no_gain', already_active: 'item_already_active
 // what the offer gives, in the core's unit (amount is a decimal string: shown as it is)
 const itemGainText = it => { const o = it.itemOffer; if (!o) return ''; const n = o.amountShort || o.amount;
   return o.unit === 'cells' ? curIc('battery') + ' +' + n : o.unit === 'P' ? '+' + P$(o.amount, o.amountShort) : o.unit === 'minutes' ? '+' + $t('dur_m', n) : $t('item_next_reset'); };
+// the shop row's green chip: what one use does, in a word or two
+const itemFx = it => it.id === 'BackupBoost' ? (it.label.split(' (')[1] || '').replace(')', '') : it.id === 'Overclock' ? $t('item_faster') : it.itemOffer?.amount === '0' ? '' : itemGainText(it);
 const itemPaidText = r => [r.ticketsPaid ? $g('item_use_ticket') : '', r.dataPaid ? $g('star_pay_data', fmt(r.dataPaid)) : ''].filter(Boolean).join(' · ') || $t('used');
 // a star bought: before (paid at) → after (applied), what was spent; next is the following offer, not shown as gained
 function starReceiptShow(r) {

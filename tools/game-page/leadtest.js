@@ -68,6 +68,10 @@ async function confirmReward(page) {
     await open('shop');
     const sh = await page.evaluate(async () => { const q = await (await fetch('/api/panel')).json(), all = [...document.querySelectorAll('#sheet-b .it [data-act=buy],#sheet-b .shut-g [data-info]')].map(x => x.dataset.id || x.dataset.info), open = new Set(q.apps.filter(a => a.open || a.owned).map(a => a.id)); return { firstShut: all.findIndex(i => !open.has(i)), lastOpen: all.reduce((m, i, k) => open.has(i) ? k : m, -1), rows: [...document.querySelectorAll('#sheet-b .it')].filter(x => x.querySelector('.lockc')).length }; });
     assert.ok(sh.firstShut < 0 || sh.firstShut > sh.lastOpen, JSON.stringify(sh)); assert.equal(sh.rows, 0);
+    // upgrade: the suggested app is marked on its own row; the same one-level button never appears twice
+    await open('up');
+    const up = await page.evaluate(() => { const l = [...document.querySelectorAll('#sheet-b .g19-upcard')].map(x => x.querySelector('[data-act=upgradeN]').dataset.id), g = document.querySelector('#sheet-b .gbu'); return { best: document.querySelectorAll('.g19-upcard.best').length, twice: l.length - new Set(l).size, dup: !!g && g.dataset.bu === 'level' && g.dataset.n === '1' }; });
+    assert.ok(up.best <= 1 && !up.twice && !up.dup, JSON.stringify(up));
     // the deck's empty slot leads to the shop when there is no spare app
     await open('deck');
     const spare = await page.evaluate(() => !!document.querySelector('.dk-own .dk-t'));
