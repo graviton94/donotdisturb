@@ -2192,17 +2192,9 @@
 "e7b203586e",
 "afb2312ded"
 ],
-"ui:cr_cleared": [
-"3ac89b9ffd",
-"14e85ff67f"
-],
 "ui:cr_pieces": [
 "ec2a35af20",
 "ac4f19a288"
-],
-"ui:cr_raw": [
-"eb5107cd65",
-"e86a90ae49"
 ],
 "ui:crash_sub": [
 "3806522862",
@@ -6723,10 +6715,6 @@
 "ui:run_apps_n": [
 "24e2ce9904",
 "e4d18bf37d"
-],
-"ui:run_gain": [
-"89f157225a",
-"7451b49fa0"
 ],
 "ui:run_level": [
 "8d4034d2f0",
