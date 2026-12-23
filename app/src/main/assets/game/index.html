@@ -5529,6 +5529,60 @@ function officeStill() {
   box('#FFFFFF', 300, 684, 34, 32, 5); g.strokeStyle = '#FFFFFF'; g.lineWidth = 5; g.beginPath(); g.arc(336, 699, 8, -1.4, 1.4); g.stroke(); box('#6A35D6', 300, 694, 34, 7);
   officeKept[key] = cv; return cv;
 }
+// a backdrop's still part is painted once per light and dark, then only drawn
+const stillKept = {}, SCENE_H = 844;
+const stillFit = g => { if (H < SCENE_H) g.translate(0, H - SCENE_H); else { const k = H / SCENE_H; g.translate(W * (1 - k) / 2, 0); g.scale(k, k); } };   // the floor of the scene always shows, however tall the phone
+function stillOf(id, paint) {
+  const key = id + (day ? 1 : 0); if (stillKept[key]) return stillKept[key];
+  const cv = document.createElement('canvas'); cv.width = W * 1.5; cv.height = H * 1.5; const g = cv.getContext('2d'); g.scale(1.5, 1.5); stillFit(g);
+  const box = (c, x, y, w, h, r = 0) => { g.fillStyle = c; g.beginPath(); if (r && g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill(); };
+  const oval = (c, x, y, a, b = a, turn = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, turn, 0, 6.29); g.fill(); };
+  const fall = (x0, y0, x1, y1, list) => { const f = g.createLinearGradient(x0, y0, x1, y1); list.forEach(([k, c]) => f.addColorStop(k, c)); return f; };
+  const glow = (c, x, y, r) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, c); f.addColorStop(1, c.slice(0, 7) + '00'); g.fillStyle = f; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  const shape = (c, path) => { g.fillStyle = c; g.fill(new Path2D(path)); };
+  paint({ g, box, oval, fall, glow, shape }); stillKept[key] = cv; return cv;
+}
+const spaceStill = () => stillOf('space', ({ g, box, oval, fall, glow, shape }) => {
+  box(fall(0, 0, 0, SCENE_H, day ? [[0, '#3B3F9F'], [.45, '#7A62D6'], [.75, '#D28AD6'], [1, '#FFC2C2']] : [[0, '#070A24'], [.45, '#1B1452'], [.75, '#4A2A86'], [1, '#8A3F92']]), 0, 0, W, SCENE_H);
+  glow(day ? '#FF9ADB70' : '#C04BD666', 70, 560, 240); glow(day ? '#8FB6FF80' : '#3E6BE05c', 330, 420, 230); glow(day ? '#FFE0F066' : '#7A4BE050', 120, 200, 200);
+  for (const q of STARS) oval('#FFFFFFD9', q.x, q.y, q.r); for (const [x, y, r] of [[40, 214, 7], [168, 122, 9], [352, 128, 6], [206, 396, 6], [24, 392, 8], [340, 560, 9], [128, 610, 6]]) shape('#FFFFFF', `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`);
+  const X = 276, Y = 262, R = 88, ring = (from, to) => [[150, 34, 13, '#FFD9A6'], [131, 28, 8, '#E79CC8'], [168, 40, 4, '#FFF0D0']].forEach(([a, b, w, c]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(X, Y, a, b, -.32, from, to); g.stroke(); });
+  glow('#FFD6A055', X, Y, 170); ring(Math.PI, Math.PI * 2);
+  g.save(); g.beginPath(); g.arc(X, Y, R, 0, 6.29); g.clip(); box(fall(X - 60, Y - 80, X + 50, Y + 90, [[0, '#FFE2AE'], [.5, '#FF9E7A'], [1, '#B4508F']]), X - R, Y - R, R * 2, R * 2);
+  g.translate(X, Y); g.rotate(-.32); for (const [y, h, c] of [[-62, 12, '#FFF1CF66'], [-34, 18, '#E8776A55'], [-4, 9, '#FFF1CF80'], [14, 22, '#C95A8A55'], [48, 10, '#FFE2AE55']]) box(c, -100, y, 200, h, 6); g.rotate(.32); g.translate(-X, -Y); oval('#2A104A59', X + 66, Y + 58, 104, 104); oval('#FFFFFF40', X - 38, Y - 44, 24, 13, -.7); g.restore();
+  ring(0, Math.PI);
+  oval('#C9D2F5', 74, 150, 25); oval('#9AA6DB', 82, 156, 19); oval('#C9D2F5', 70, 147, 19); for (const [x, y, r] of [[64, 142, 5], [78, 152, 4], [66, 158, 3]]) oval('#A9B4E2', x, y, r);
+  const hull = day ? '#F4F1FF' : '#D9DCF7', dark = day ? '#8B84C8' : '#5A5796';   // the other station
+  for (const x of [22, 158]) { box('#2C4FB8', x, 446, 54, 50, 4); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) box('#6FA2FF', x + 3 + a * 17, 449 + b * 16, 14, 13, 2); }
+  box(dark, 74, 467, 86, 8); box(hull, 92, 440, 50, 62, 14); box(dark, 92, 488, 50, 8); box(hull, 104, 418, 26, 26, 8); box(dark, 115, 398, 4, 22); oval('#FF6E78', 117, 397, 4);
+  for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) box('#FFD66B', 100 + a * 12, 452 + b * 14, 7, 8, 2);
+  const frame = day ? '#5F57A8' : '#241C4E', lip = day ? '#8F88D6' : '#443A82', desk = day ? '#4A4390' : '#1A143C';   // our own window and console
+  g.fillStyle = frame; g.beginPath(); g.rect(0, 0, W, SCENE_H); if (g.roundRect) g.roundRect(12, 58, 366, 580, 46); g.fill('evenodd'); g.strokeStyle = lip; g.lineWidth = 5; g.beginPath(); if (g.roundRect) g.roundRect(12, 58, 366, 580, 46); g.stroke();
+  for (const [x, y] of [[22, 40], [195, 40], [368, 40], [22, 656], [368, 656]]) { oval(lip, x, y, 5); oval(desk, x, y, 2.2); }
+  shape(desk, `M0 ${SCENE_H}V704Q195 668 390 704V${SCENE_H}Z`); shape(lip, 'M0 704Q195 668 390 704V712Q195 676 0 712Z');
+  box('#0E0A28', 34, 722, 96, 58, 10); g.strokeStyle = '#6BFFC2'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); [[42, 754], [58, 754], [66, 736], [78, 768], [88, 746], [96, 754], [122, 754]].forEach(([x, y], n) => n ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+  oval('#0E0A28', 195, 742, 33); g.strokeStyle = '#FFC24B'; g.lineWidth = 3; g.beginPath(); g.arc(195, 742, 24, 0, 6.29); g.moveTo(195, 742); g.lineTo(212, 727); g.stroke(); oval('#FFC24B', 203, 750, 3.5);
+  ['#FF6E78', '#FFC24B', '#6BFFC2', '#7FB2FF', '#FF9ADB', '#FFC24B'].forEach((c, n) => { box('#0E0A28', 262 + n % 3 * 32, 722 + (n > 2) * 30, 26, 24, 8); box(c, 266 + n % 3 * 32, 725 + (n > 2) * 30, 18, 14, 6); });
+});
+const seaStill = () => stillOf('sea', ({ g, box, oval, fall, glow, shape }) => {
+  box(fall(0, 0, 0, SCENE_H, day ? [[0, '#B8F5F2'], [.25, '#5CCBE6'], [.6, '#2590CC'], [1, '#1A5FA8']] : [[0, '#17648F'], [.3, '#0D3E72'], [.65, '#082450'], [1, '#061735']]), 0, 0, W, SCENE_H);
+  for (const [x, w, d] of [[20, 46, 90], [110, 30, 60], [180, 60, 40], [290, 34, -30], [350, 50, -70]]) { g.fillStyle = fall(0, 0, 0, 600, [[0, day ? '#FFFFFF73' : '#9FE8FF3d'], [1, '#FFFFFF00']]); g.beginPath(); g.moveTo(x, -10); g.lineTo(x + w, -10); g.lineTo(x + w * 1.9 + d, 600); g.lineTo(x - w * .5 + d, 600); g.fill(); }
+  const whale = day ? '#2C7FBE' : '#0F3F74', belly = day ? '#7CC3E6' : '#24639A';   // far off, slow and huge
+  shape(whale, 'M86 214C120 168 214 158 268 186 300 202 322 204 340 184 336 170 344 156 362 150 366 164 364 176 356 186 368 188 380 196 384 210 368 214 354 210 346 202 326 232 284 250 226 252 160 256 104 246 86 214Z');
+  shape(belly, 'M92 222C130 238 200 240 262 226 244 246 214 252 190 252 146 254 108 244 92 222Z'); shape(whale, 'M176 236C186 262 208 276 232 276 226 258 216 244 206 234Z'); oval('#FFFFFF', 122, 212, 4); oval('#12284A', 121, 212, 2.4);
+  for (let i = 0; i < 9; i++) { const x = 60 + i * 37 % 120, y = 372 + i * 29 % 74, c = i % 3 ? '#FFD36B' : '#FF9A5C'; oval(c, x, y, 9, 5); shape(c, `M${x + 7} ${y}l8 -5v10Z`); oval('#2A1E14', x - 4, y - 1, 1.2); }
+  const far = day ? '#1F74B4' : '#0A2C58', mid = day ? '#17609E' : '#08244A';
+  shape(far, `M0 620C40 560 80 590 110 556 150 512 178 600 220 588 262 574 270 520 316 536 350 548 366 590 390 574V${SCENE_H}H0Z`); shape(mid, `M0 684C50 640 96 668 140 650 190 628 240 676 292 650 330 632 360 652 390 640V${SCENE_H}H0Z`);
+  g.lineCap = 'round'; const weed = (x, y, h, c) => { g.strokeStyle = c; g.lineWidth = 9; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x - 18, y - h * .35, x + 18, y - h * .65, x - 4, y - h); g.stroke(); };
+  weed(26, 744, 130, '#2FBF8A'); weed(46, 750, 96, '#1E9C78'); weed(356, 744, 142, '#2FBF8A'); weed(374, 750, 100, '#1E9C78'); weed(238, 742, 74, '#1E9C78');
+  shape(fall(0, 720, 0, SCENE_H, day ? [[0, '#FFE6B0'], [1, '#E0AE72']] : [[0, '#B79A86'], [1, '#6E5A6E']]), `M0 736C70 706 140 730 200 722 270 712 330 736 390 718V${SCENE_H}H0Z`);
+  const coral = (x, y, k, c) => { g.strokeStyle = c; g.lineWidth = 11 * k; for (const [a, b, d, e] of [[0, 0, 0, -54], [0, -20, -24, -44], [0, -28, 22, -56], [-24, -44, -26, -64], [22, -56, 32, -72]]) { g.beginPath(); g.moveTo(x + a * k, y + b * k); g.lineTo(x + d * k, y + e * k); g.stroke(); } };
+  coral(92, 744, 1, '#FF7FA8'); coral(306, 742, .86, '#FF9A5C'); coral(334, 756, .62, '#B78BFF');
+  for (const [x, y, r, c] of [[128, 742, 17, '#B78BFF'], [150, 750, 12, '#D7B8FF'], [276, 750, 14, '#FF7FA8']]) { oval(c, x, y, r, r * .8); oval('#FFFFFF66', x - r * .3, y - r * .3, r * .3, r * .2); }
+  glow('#FFE27A99', 200, 716, 74); g.save(); g.translate(200, 730); g.rotate(-.24); box('#2A2350', -26, -48, 52, 86, 10); box('#FFD45A', -21, -42, 42, 74, 6); shape('#FFFFFF', 'M0 -26c9 0 14 6 14 15v9l5 7H-19l5-7v-9c0-9 5-15 14-15ZM-5 8h10c0 4-2 6-5 6s-5-2-5-6Z'); g.restore();   // a lost phone, still ringing
+  shape(day ? '#F6D08F' : '#8E7482', `M150 768C176 744 226 744 254 766 290 780 330 772 390 776V${SCENE_H}H0V778C60 770 110 784 150 768Z`);
+  g.fillStyle = '#FF6E78'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 6 : 15, a = i * .6283 - 1.4; g.lineTo(76 + Math.cos(a) * r, 800 + Math.sin(a) * r); } g.fill();
+});
 Object.assign(THEMES, {
   // the office at sunset: a big window on the skyline, blinds, a desk lamp and a mug. The still part is painted once and reused
   office_desk: { base: () => day ? '#FFCF9E' : '#2A1B45', veil: () => day ? '#FFF6EA3D' : '#0D06201F',
@@ -5536,22 +5590,22 @@ Object.assign(THEMES, {
       ctx.drawImage(officeStill(), 0, 0, W, H);
       if (!reduce) for (let i=0;i<9;i++) pblob(51 + (i*39)%328, 105 + (t*13 + i*67)%650, 2 + i%3, [255,216,147], .22);
     } },
-  space_station: { base: () => day ? '#322757' : '#0b1030', veil: () => '#0f133825',
-    blobs: () => [[101,99,235,.45],[185,73,206,.26],[81,145,225,.25]], fx(t) {
-      ctx.save(); ctx.strokeStyle = '#b4caff63'; ctx.lineWidth = 2;
-      for (const star of STARS) px(star.x, star.y, star.r, [217,226,255], reduce ? .6 : .5 + .4*Math.sin(t + star.ph));
-      ctx.beginPath(); ctx.ellipse(293,196,82,60,-.24,0,Math.PI*2); ctx.fillStyle='#7364b36c'; ctx.fill();
-      ctx.beginPath(); ctx.ellipse(293,196,134,25,-.4,0,Math.PI*2); ctx.stroke();
-      if (!reduce) pstar(293+110*Math.cos(t*.4),196+33*Math.sin(t*.4),9,[201,237,255],.8);
-      ctx.restore();
+  // out of the station window: a ringed planet, a small moon and another station with its lights on
+  space_station: { base: () => day ? '#4B4AA8' : '#0B1030', veil: () => day ? '#F2ECFF2E' : '#0A08201F',
+    blobs: () => day ? [[150,130,255,.5],[240,150,220,.4],[120,170,255,.4],[255,190,210,.25]] : [[101,99,235,.45],[185,73,206,.3],[81,145,225,.25],[60,44,130,.4]], fx(t) {
+      ctx.drawImage(spaceStill(), 0, 0, W, H); if (reduce) return; ctx.save(); stillFit(ctx);
+      for (let i = 0; i < 12; i++) { const q = STARS[i * 5]; px(q.x, q.y, q.r + .5, [255,255,255], .35 + .55 * Math.sin(t * 1.6 + q.ph)); }
+      const k = t * .06 % 1.3; if (k < 1) pstar(-20 + 430 * k, 640 - 120 * k - 60 * Math.sin(k * 3.1), 8, [201,237,255], .85 * Math.sin(k * 3.1));
+      if (t % 1.6 < .8) { px(66, 470, 3.2, [255,110,120], .95); px(196, 470, 3.2, [120,255,190], .95); } ctx.restore();
     } },
-  deep_sea: { base: () => day ? '#246487' : '#071a31', veil: () => '#08304b22',
-    blobs: () => [[48,186,183,.43],[22,117,179,.35],[113,223,224,.19]], fx(t) {
-      ctx.save(); ctx.fillStyle = '#5bfff120';
-      for(let j=0;j<3;j++){ ctx.beginPath(); ctx.moveTo(24+j*119,80); ctx.lineTo(76+j*103,90); ctx.lineTo(155+j*120,730); ctx.lineTo(78+j*112,730); ctx.closePath(); ctx.fill(); }
-      ctx.strokeStyle = '#c4fffa55'; ctx.lineWidth=1.5;
-      for(let i=0;i<17;i++){ const y=710-((i*73+(reduce?0:t*26))%640); ctx.beginPath(); ctx.arc(19+(i*61)%350+(reduce?0:Math.sin(t+i)*9),y,2+i%5,0,Math.PI*2); ctx.stroke(); }
-      ctx.restore();
+  // the sea floor: light from above, a whale far off, coral, and a phone that still rings in the sand
+  deep_sea: { base: () => day ? '#2C9CC8' : '#071A31', veil: () => day ? '#EAFBFF29' : '#04182E1F',
+    blobs: () => day ? [[90,220,230,.5],[40,150,215,.45],[150,240,230,.35],[30,110,190,.35]] : [[48,186,183,.35],[22,117,179,.35],[113,223,224,.16],[40,60,150,.35]], fx(t) {
+      ctx.drawImage(seaStill(), 0, 0, W, H); if (reduce) return; ctx.save(); stillFit(ctx);
+      for (let i = 0; i < 16; i++) { const y = 760 - (i * 73 + t * 26) % 720; pblob(19 + i * 61 % 350 + Math.sin(t + i) * 9, y, 2 + i % 5, [214,255,255], .5); }
+      for (let i = 0; i < 2; i++) { const x = 84 + i * 214 + Math.sin(t * .4 + i * 2) * 16, y = 250 + i * 236 + Math.sin(t * .8 + i) * 14, w = 20 + Math.sin(t * 2 + i) * 2.5;   // two jellyfish breathing
+        ctx.fillStyle = i ? '#FFB3E2B8' : '#C9B6FFB8'; ctx.beginPath(); ctx.ellipse(x, y, w, 19, 0, Math.PI, 0); ctx.quadraticCurveTo(x, y + 9, x - w, y); ctx.fill();
+        ctx.strokeStyle = i ? '#FFB3E299' : '#C9B6FF99'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; for (let n = -2; n < 3; n++) { ctx.beginPath(); ctx.moveTo(x + n * 7, y + 4); ctx.quadraticCurveTo(x + n * 7 + Math.sin(t * 2 + n) * 7, y + 20, x + n * 6, y + 34 + (n & 1) * 7); ctx.stroke(); } } ctx.restore();
     } },
 });
 function cb19Sound(k, id = LOADOUT.sound) {
@@ -5938,7 +5992,7 @@ if (!window.Game) window.__titleV3 = {
 
 let cosmeticTab = 'season', cosSel = null;
 // shelf pictures: each product drawn by the same code the board uses, cropped to what it changes. Drawn once per theme and kept.
-const cosThumbs = new Map();
+const cosThumbs = new Map(), COS_VIEW = { office_desk: 322, space_station: 150, deep_sea: 590 };   // the slice of the scene the shelf shows
 function cosThumb(c) {
   const key = c.id + (day ? 1 : 0); if (cosThumbs.has(key)) return cosThumbs.get(key);
   const cv = document.createElement('canvas'), dpr = Math.min(2.5, devicePixelRatio || 1); cv.width = Math.round(172 * dpr); cv.height = Math.round(112 * dpr);
@@ -5951,7 +6005,7 @@ function cosThumb(c) {
   ctx = g;
   try {
     if (c.kind === 'theme' || c.kind === 'backdrop') {
-      paintBg(1, load, bg.getContext('2d'), gl.getContext('2d'), 0); view(0, c.id === 'office_desk' ? 322 : 74, 390); g.drawImage(bg, 0, 0, W, H);
+      paintBg(1, load, bg.getContext('2d'), gl.getContext('2d'), 0); view(0, (COS_VIEW[c.id] ?? 74) + (c.id === 'space_station' || c.id === 'deep_sea' ? Math.min(0, H - SCENE_H) : 0), 390); g.drawImage(bg, 0, 0, W, H);
       const m = THEMES[c.id]; g.fillStyle = m.veil(); g.fillRect(0, 0, W, H); m.fx(2, false);
       if (c.kind === 'theme') drawRows([row('alarm', 1, 212)], '', gl);
     } else if (c.kind === 'card') {
@@ -9848,7 +9902,7 @@ window.addEventListener('resize', onbSpot);
 // QA only: show the empty-battery card with a pretend empty meter (the state is restored by the next snapshot)
 let qaEmpty = false;
 window.__snd = () => ({ A, BGM, sfx, AQSFX, cb19Sound, phone, phoneLoad, kitLoad, kitBuf, PHONE: Object.keys(PHONE) });   // QA: sound package recorder
-window.__tip = k => showNotice(k === 'heat' ? tipHeat() : { title: $t('tile_dnd'), val: $t('sec_n', 20), line: $t('dnd_line'), pay: $t('dnd_pay') }, 0, 'qa'); window.__mq = () => miruQ.map(q => q.text); window.__show = { skill: (list, lv) => { P.meta.mastery = list; P.meta.masteryLevel = lv; renderSheet(); }, league: n => leagueCard(n), thumb: id => cosThumb((P.cosmetics.items.find(c => c.id === id)) || { id, kind: id.endsWith('burst') ? 'burst' : id.endsWith('trail') ? 'trail' : /tones|wrap|keys/.test(id) ? 'sound' : 'backdrop' }).toDataURL(), set: (id, n, sp) => { if (sp) S.setPlay = sp; setCompleteShow(id, n); }, ev: e => showEvent(e) }; window.__inv = () => [swipes, inviteAt, S && S.level, !!P?.meta?.contest, BOOTQ.has('noftue'), !!growOn, !!laneFold, miruQ.length, contestPlayed(), contestLeft()]; window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
+window.__tip = k => showNotice(k === 'heat' ? tipHeat() : { title: $t('tile_dnd'), val: $t('sec_n', 20), line: $t('dnd_line'), pay: $t('dnd_pay') }, 0, 'qa'); window.__mq = () => miruQ.map(q => q.text); window.__show = { skill: (list, lv) => { P.meta.mastery = list; P.meta.masteryLevel = lv; renderSheet(); }, league: n => leagueCard(n), loadout: l => applyLoadout({ ...LOADOUT, ...l }), thumb: id => cosThumb((P.cosmetics.items.find(c => c.id === id)) || { id, kind: id.endsWith('burst') ? 'burst' : id.endsWith('trail') ? 'trail' : /tones|wrap|keys/.test(id) ? 'sound' : 'backdrop' }).toDataURL(), set: (id, n, sp) => { if (sp) S.setPlay = sp; setCompleteShow(id, n); }, ev: e => showEvent(e) }; window.__inv = () => [swipes, inviteAt, S && S.level, !!P?.meta?.contest, BOOTQ.has('noftue'), !!growOn, !!laneFold, miruQ.length, contestPlayed(), contestLeft()]; window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
 window.__hv = async (patch, kind, liveMs) => { closeQuickHelp(); if (liveMs) feverEnd = performance.now() + liveMs; await openQuickHelp(kind); Object.assign(S, patch || {}); renderQuickHelp(); };   // QA: help cards in a given state
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };
 window.__chal = () => chal;   // QA: the running challenge (move .ends to jump the clock)
