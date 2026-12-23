@@ -4143,7 +4143,13 @@ function drawRows(rows, skin = LOADOUT.card, texture = bgT, card = drawCard) {
 }
 // forecast app rows get a gold rim and a ×10 tag (a burst of this app first = the ×10 stack); spam rows glow red while the heat is on
 function laneMark(r, y) {
-  const d = r.d, fc = S?.nextRefill?.[0];
+  const d = r.d, fc = S?.nextRefill?.[0], ready = chal?.contest && S?.contest?.theme === 'plan' && planRowIds(), pair = ready || planSoftIds();
+  if (pair && pair.includes(r.id)) {   // the two-move week: the pair to join wears the bonus itself, dashed until one swipe is left
+    if (boardBusy) return;
+    const tw = 40, th = Math.max(16, Math.round(18 * RK)); ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = '#7A4DFF'; if (!ready) ctx.setLineDash([9, 6]); rr(CX0 + 1.5, y + 1.5, CW - 3, CH - 3, 18 * RK); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#7A4DFF'; rr(CX0 + CW - tw - 6, y - th / 2 + 2, tw, th, th / 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.max(11, Math.round(12 * RK))}px ${FB}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('+50', CX0 + CW - tw / 2 - 6, y + 2.5); if (gtProbe) gtProbe('+50', CX0 + CW, y); ctx.textBaseline = 'alphabetic'; ctx.restore(); return;
+  }
   if (fc && d.kind === 'App' && d.app === fc) {
     const pr = planRowIds(); ctx.save(); if (!(pr && pr.includes(r.id))) { ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240,160,0,.85)'; rr(CX0 + 1, y + 1, CW - 2, CH - 2, 18 * RK); ctx.stroke(); }
     const tag = '×' + (S.refillMatchCount || 10); ctx.font = `900 ${Math.max(10, Math.round(11 * RK))}px ${FB}`; const tw = ctx.measureText(tag).width + 10, th = Math.max(14, Math.round(16 * RK));
@@ -10273,7 +10279,8 @@ function plT(n, col) {   // multiply tint keeps the thin dark outline and the so
   PLT.set(key, cv); return cv;
 }
 // 12-20 lead e225fdd: UI 24 parts and the left rail are parked (files stay in ui/plan); the pair reads as two half diamonds on the icons
-const planRowIds = () => { const fp = S && S.forecastPlan; return fp && fp.phase === 'ready' && !chal && Array.isArray(fp.matchIds) ? fp.matchIds : null; };
+const planRowIds = () => { const fp = S && S.forecastPlan; return fp && fp.phase === 'ready' && (!chal || ptsRun()) && Array.isArray(fp.matchIds) ? fp.matchIds : null; };
+const planSoftIds = () => { const fp = S && S.forecastPlan; return chal?.contest && S.contest?.theme === 'plan' && fp && fp.phase === 'possible' && Array.isArray(fp.matchIds) ? fp.matchIds : null; };   // the week that pays for two-move bursts: the pair that can be joined shows its halves, faint, before the first move
 function nine(im, x, y, w, h, S, d) {   // 9-slice: S = source inset, d = destination inset
   const iw = im.width, ih = im.height, sx = [0, S, iw - S, iw], sy = [0, S, ih - S, ih], dx = [x, x + d, x + w - d, x + w], dy = [y, y + d, y + h - d, y + h];
   for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const dw = dx[a + 1] - dx[a], dh = dy[b + 1] - dy[b]; if (dw > 0 && dh > 0) ctx.drawImage(im, sx[a], sy[b], sx[a + 1] - sx[a], sy[b + 1] - sy[b], dx[a], dy[b], dw, dh); }
@@ -10295,20 +10302,20 @@ let planHalf = null;
 function planPrep() {   // 12-20 lead e225fdd §1: which rows carry a half, and how far they lean; drawn inside each row's own transform (planOnRow)
   planHalf = null; if (!laneOn) return;
   if (planFuse && performance.now() >= planFuse.t) planWin = null;   // landed: the pair is one diamond now
-  const ready = boardBusy ? null : planRowIds(), ids = ready || (reduce ? null : planWin || planArm);   // after the swipe the halves ride the real rows until they slam together
+  const ready = boardBusy ? null : planRowIds(), soft = !ready && !boardBusy && planSoftIds(), ids = ready || soft || (reduce ? null : planWin || planArm);   // after the swipe the halves ride the real rows until they slam together
   if (!ids) { planIn.k = ''; return; }
   const rs = ids.map(byId); if (rs.length !== 2 || rs.some(r => !r || r.fly)) return;
   rs.sort((a, b) => a.y.x - b.y.x);
   const now = performance.now(), key = ids.join(); if (planIn.k !== key) planIn = { k: key, t: now };
   const e = (now - planIn.t) / 180; let pull = reduce || e >= 1 || !ready ? 0 : 3 * Math.sin(e * Math.PI), lit = 0;
   const dr = drag.r; if (ready && dr && !reduce && dr.y.x > rs[0].y.x && dr.y.x < rs[1].y.x) { lit = Math.min(1, Math.abs(dr.dx) / 120); pull = Math.max(pull, 5 * lit); }
-  planHalf = { up: rs[0].id, dn: rs[1].id, pull, lit };
+  planHalf = { up: rs[0].id, dn: rs[1].id, pull, lit, soft: !!soft };
 }
 function planOnRow(r, y) {
   const h0 = planHalf; if (!(h0 && (r.id === h0.up || r.id === h0.dn))) return;
   const [x, iy, is] = planIcon(r, y); ctx.save();
   {
-    const up = r.id === h0.up, w = Math.min(14 * RK, is * .4), d = up ? h0.pull : -h0.pull, g = fxTex('glow', [255, 150, 30]);
+    const up = r.id === h0.up, w = Math.min(14 * RK, is * .4), d = up ? h0.pull : -h0.pull, g = h0.soft ? null : fxTex('glow', [255, 150, 30]); if (h0.soft) ctx.globalAlpha = .75;
     if (g) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .28 + .4 * h0.lit; ctx.drawImage(g, x - is, iy + is / 2 + d - is, is * 2, is * 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
     ctx.shadowColor = `rgba(255,140,0,${.5 + .5 * h0.lit})`; ctx.shadowBlur = 3 + 8 * h0.lit;
     halfDia(x, up ? iy + is - 2 + d : iy + 2 + d, w, w / 2, up ? 1 : -1, h0.lit);

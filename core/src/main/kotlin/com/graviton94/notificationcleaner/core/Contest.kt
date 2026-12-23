@@ -45,6 +45,8 @@ object Contest {
     /** The spam week needs spam to turn around: one every 4 swipes instead of 11, and two rows from the start. */
     private const val SPAM_EVERY = 4
     private const val SPAM_START = 2
+    /** The fever week refills by bursting, so a run lights it several times: 2x is worth aiming, not a one-off. */
+    private const val FEVER_BURST_BP = 800
 
     /** Monday 00:00 UTC, the same boundary as the ranked league. */
     fun week(now: Long): Long = Math.floorDiv(dayOf(now) + 3, 7)
@@ -66,6 +68,9 @@ object Contest {
         val parts = linkedMapOf<String, Pair<Int, Int>>()
         val gained get() = parts.values.sumOf { it.second }
         override val points get() = (power + gained).coerceAtMost(MAX_POINTS)
+        override fun gauge(o: SwipeOutcome) = super.gauge(o).let {
+            if (theme == ContestTheme.Fever && !o.fever) (it + FEVER_BURST_BP * o.burstCount).coerceAtMost(10_000) else it
+        }
         override fun score(o: SwipeOutcome) {
             theme.parts(o).forEach { (id, n) ->
                 val was = parts[id] ?: (0 to 0)

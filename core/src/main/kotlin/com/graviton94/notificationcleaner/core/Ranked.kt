@@ -117,6 +117,7 @@ abstract class RankedPlay(val engine: Engine, val build: GameState, board: GameS
     val power: Int = RankedBuild.points(strength)
     abstract val points: Int
     protected abstract fun score(o: SwipeOutcome)
+    protected open fun gauge(o: SwipeOutcome): Int = if (hasFever) o.state.feverGaugeBp else 0
 
     fun at(ms: Long) = startAt + ms
     fun over(ms: Long) = swipes >= swipeLimit || ms >= runMs
@@ -125,7 +126,7 @@ abstract class RankedPlay(val engine: Engine, val build: GameState, board: GameS
         if (rowId <= 0 || over(ms)) return null
         val o = engine.swipe(state, rowId, at(ms), visuals = visuals) ?: return null
         val out = o.copy(beats = o.beats.filter { it !is Beat.LevelUp }, state = o.state.copy(level = build.level, runEarned = ZERO,
-            feverGaugeBp = if (hasFever) o.state.feverGaugeBp else 0))
+            feverGaugeBp = gauge(o)))
         state = out.state
         moves += RankMove(rowId, ms)
         swipes++

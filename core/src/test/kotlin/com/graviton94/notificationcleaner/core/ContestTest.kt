@@ -105,7 +105,7 @@ class ContestTest {
             val end = play(s, now)
             val run = run(end)
             assertEquals(Contest.SWIPES, end.int("swipes"))
-            if (ContestTheme.of(week) == ContestTheme.Fever) assertTrue(run.moves.any { it.rowId == Contest.FEVER_ROW })
+            if (ContestTheme.of(week) == ContestTheme.Fever) assertTrue(run.moves.count { it.rowId == Contest.FEVER_ROW } >= 2, "one fever is no fever week")
             assertEquals(end.int("points"), Contest.replay(run))
             // the parts say where every point came from, and nothing outside the week's theme pays
             val parts = end.getValue("parts").jsonArray.map { it.jsonObject }

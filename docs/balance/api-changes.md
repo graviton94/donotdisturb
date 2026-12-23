@@ -1983,3 +1983,4 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 - core `Contest.CLOSE_MS` = 1시간, `meta.contest.closesAt` 추가(`endsAt`은 그대로). 서버 `RANK_CLOSE_MS`와 같은 값인지 `CloseTest`가 확인한다.
 - `beginContest`·`beginWeeklyL1`은 이때 `week_closed`로 거절한다. 휴대폰 시계를 돌려도 서버 시각으로 막는다. 마감 전에 시작한 도전은 끝까지 하고 제출할 수 있다.
 - 연습과 일일 도전 보상(조각)은 마감 뒤에도 그대로.
+- 피버 주간(12-23): `Contest.Play`만 터뜨림 1번마다 피버를 `FEVER_BURST_BP`(800 = 8%)씩 더 채운다. 피버 중에는 안 찬다. 본 게임의 피버 충전은 그대로. 서버 재생도 같은 코어를 써야 점수가 맞는다.
