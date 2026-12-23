@@ -2668,6 +2668,34 @@
 "2461350c9a",
 "2c779b247e"
 ],
+"ui:dy_days": [
+"56d2968bf6",
+"7d5c882efc"
+],
+"ui:dy_sub": [
+"c27fd33d24",
+"9f60e159bc"
+],
+"ui:dy_sub_kept": [
+"9524189bf7",
+"9b0820d54e"
+],
+"ui:dy_sum": [
+"2cb20a2131",
+"6d3a90d4ef"
+],
+"ui:dy_today_best": [
+"6e4fdc5316",
+"3de65dc5d6"
+],
+"ui:dy_total": [
+"d70777a2f5",
+"141df3002c"
+],
+"ui:dy_week_best": [
+"03f6c1afe5",
+"000c945713"
+],
 "ui:each_that_app_s_value": [
 "a3478efde1",
 "2a5feb61bf"
@@ -3693,7 +3721,7 @@
 "312992296c"
 ],
 "ui:g19_swipe_limit": [
-"9f9668379b",
+"b847baa0ca",
 "4538531dc2"
 ],
 "ui:g19_swipes": [
@@ -3715,14 +3743,6 @@
 "ui:g19_weekly": [
 "4a17a1855e",
 "00b239be75"
-],
-"ui:g19_weekly_sum": [
-"cabe35aebc",
-"2749556142"
-],
-"ui:g19_weekly_top": [
-"eec654ba68",
-"a2f53f6f36"
 ],
 "ui:g_refreshed": [
 "1ccbc9fd6a",
@@ -5063,6 +5083,10 @@
 "ui:miru_row": [
 "40a49f674e",
 "5d8474e916"
+],
+"ui:miru_rv_add": [
+"48a5ed2b4a",
+"40a89d53e9"
 ],
 "ui:miru_rv_again": [
 "f28cd13c31",
