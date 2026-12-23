@@ -31,6 +31,8 @@
 - `settleWeekly`가 일일 리그와 주간전을 함께 정산. **배포 전에는 순위가 비어 있고 연습만 됨.**
 - 같이 고침: 앱이 일일 도전 순위를 예전 형식으로 보내 새 서버가 받지 않던 문제. 이제 시작할 때 `beginWeeklyL1`, 끝날 때 밀기 기록을 보냄.
 
+- 오늘의 미션 `missions[]`에 `id`(Bursts·Swipes·Chain·Spam·Upgrades·Waves) 추가. 화면이 종류별 그림을 붙이는 데만 씀.
+
 ### 4. 숙련도
 - 본 게임 밀기만 셈(도전·주간전 제외). `meta.mastery[] {id, now, tier, tiers, goal, from}`, 밀기 응답에 새로 딴 메달 `masteryUp[] {id, tier}`.
 - 밀기 응답 `masteryNear[] {id, tier, left}`(12/22): 다음 메달까지 마지막 10분의 1(최대 10번)에 들어선 밀기에 한 번만.

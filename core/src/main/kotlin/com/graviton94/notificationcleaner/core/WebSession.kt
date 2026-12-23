@@ -1430,7 +1430,7 @@ class WebSession(engine: Engine = Engine(RuleSet.play()), state: GameState? = nu
                 }) }
             }
             putJsonArray("missions") {
-                meta.missionsFor(now).forEach { m -> add(buildJsonObject { put("label", m.label); put("goal", m.goal); put("now", minOf(m.goal, meta.missionProgress(s, m, now))) }) }
+                meta.missionsFor(now).forEach { m -> add(buildJsonObject { put("id", m.name); put("label", m.label); put("goal", m.goal); put("now", minOf(m.goal, meta.missionProgress(s, m, now))) }) }
             }
             putJsonObject("incomeRewards") {
                 put("warp", shop.warpQuote(s).json())
