@@ -1591,6 +1591,7 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #miru .ax button .fr{overflow:visible}
 #chres .wk .pt{padding-bottom:16px}#chres .wk-rk{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}#chres .wk-rk .v{min-width:118px;font-size:54px;line-height:1.05}#chres .wk .pt .wk-p{margin:4px 0 0;font:800 14px/1.3 var(--font);color:#fff;opacity:.92}
 #chres .wk-up{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 0;padding:8px 12px;border-radius:16px;background:linear-gradient(135deg,#FFF3C4,#FFDF86);color:#2A1E14}#chres .wk-up i{display:grid;width:18px;color:#B0700A}#chres .wk-up i svg{width:18px;height:18px;stroke-width:3.4}#chres .wk-up b{margin-left:4px;font:900 15px/1.25 var(--font);text-align:left;word-break:keep-all}
+#chres .wk-bd{position:relative;display:inline-grid;line-height:0}#chres .wk-kg{position:absolute;left:50%;top:-34px;width:60px;height:auto;margin:0 0 0 -32px;transform:rotate(-9deg);filter:drop-shadow(0 3px 2px #0005)}#chres .wk-up.kg img{width:34px;height:auto;margin:0}#chres .wk:has(.wk-kg) .wk-rk{margin-top:24px}
 #chres .wk-gem{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;min-height:40px;margin:16px 0 14px}#chres .wk-gem img{width:36px;height:36px;margin:0;filter:drop-shadow(0 3px 2px #0003)}#chres .wk-gem span{display:inline-flex;align-items:center;gap:8px;font:900 17px/1 var(--font);color:var(--m-on-surface)}#chres .wk .mbtn{width:100%}#chres .wk .aq-no{margin-top:6px}
 body.grow-in #spot#spot#spot{visibility:visible}
 /* menu: the league worn next to the level, in its own metal */
@@ -8772,7 +8773,7 @@ const wkClaimed = () => { try { return JSON.parse(localStorage.getItem('wk-claim
 const wkMark = b => { const l = wkClaimed(); if (!l.includes(b)) { l.push(b); localStorage.setItem('wk-claimed', JSON.stringify(l.slice(-20))); } };
 // last week's place and its prize: the better of the two boards, claimed once
 async function lastWeek(kind) {
-  const day = new Date(Date.now() - 7 * 864e5), demo = { C1: { rank: 3, tier: 'top10', of: 214, league: Math.max(0, contestDemoLeague() - 1) }, L1: { rank: 21, tier: 'top100', of: 180, league: Math.max(0, contestDemoLeague() - 1) } };
+  const day = new Date(Date.now() - 7 * 864e5), demo = { C1: contestDemoCrown === 'me' ? { rank: 1, tier: 'first', of: 214, league: contestDemoLeague() } : { rank: 3, tier: 'top10', of: 214, league: Math.max(0, contestDemoLeague() - 1) }, L1: { rank: 21, tier: 'top100', of: 180, league: Math.max(0, contestDemoLeague() - 1) } };
   const ask = async k => { const b = rankBoard(day, k), r = window.Game ? (window.Game.rankResult && acctInfo().signedIn ? await rankAsk('rankResult', b) : {}) : { ok: true, info: demo[k] }; return r.ok && r.info && r.info.rank ? { ...r.info, kind: k, board: b } : null; };
   const all = (await Promise.all((kind === 'L0' ? ['L0'] : ['C1', 'L1']).map(ask))).filter(Boolean), pay = x => WEEKLY_PIECES[x.tier] || 0; if (!all.length) return null;
   const paid = all.some(x => wkClaimed().includes(x.board)), best = [...all].sort((a, b) => pay(b) - pay(a) || (b.kind === kind) - (a.kind === kind))[0], o = paid ? all.find(x => x.kind === kind) : best;
@@ -8807,10 +8808,10 @@ async function weekShow() {
   }, 500);
 }
 function weekCard(o) {
-  const el = $('chres'), rank = Number(o.rank), of = Math.max(rank, Number(o.of) || rank), lg = o.league != null ? Number(o.league) : -1, now = P?.meta?.contest?.league ?? lg, top = o.tier === 'first' || o.tier === 'top10', pct = Math.max(1, Math.ceil(rank / of * 100));
+  const el = $('chres'), rank = Number(o.rank), of = Math.max(rank, Number(o.of) || rank), lg = o.league != null ? Number(o.league) : -1, now = P?.meta?.contest?.league ?? lg, top = o.tier === 'first' || o.tier === 'top10', pct = Math.max(1, Math.ceil(rank / of * 100)), king = rank === 1 && of >= 3 && o.kind !== 'L0';   // the same rule as the server's crowns(): a first place among three or more
   el.innerHTML = `<div class="card cr-fancy wk"><div class="cr-mi"><img class="pt-m" src="img/ui/mascot/j04.webp" alt=""></div><div class="pt pt-ch"><div class="pt-r"></div><span class="pt-l">${$t('lg_last', weekBoard(o))}</span>
-    <div class="wk-rk">${lg >= 0 ? leagueBadge(lg, 62) : ''}<b id="wk-n" class="v">${$t('rank_n', rank)}</b></div><p class="wk-p">${lg >= 0 ? $t('lg_name', leagueName(lg)) + ' · ' : ''}${of >= 10 && pct <= 50 ? $t('wk_top', of.toLocaleString(), pct) : $t('lg_of', of.toLocaleString())}</p></div>
-    ${lg >= 0 && now > lg ? `<div class="wk-up">${leagueBadge(lg, 30)}<i>${svg('M9 5l7 7-7 7')}</i>${leagueBadge(now, 40)}<b>${$t('wk_up', leagueName(now))}</b></div>` : ''}
+    <div class="wk-rk">${lg >= 0 ? `<span class="wk-bd">${leagueBadge(lg, 62)}${king ? '<img class="wk-kg" src="img/ui/crown.webp" alt="">' : ''}</span>` : ''}<b id="wk-n" class="v">${$t('rank_n', rank)}</b></div><p class="wk-p">${lg >= 0 ? $t('lg_name', leagueName(lg)) + ' · ' : ''}${of >= 10 && pct <= 50 ? $t('wk_top', of.toLocaleString(), pct) : $t('lg_of', of.toLocaleString())}</p></div>
+    ${king ? `<div class="wk-up kg"><img src="img/ui/crown.webp" alt=""><b>${$t('wk_crown')}</b></div>` : ''}${lg >= 0 && now > lg ? `<div class="wk-up">${leagueBadge(lg, 30)}<i>${svg('M9 5l7 7-7 7')}</i>${leagueBadge(now, 40)}<b>${$t('wk_up', leagueName(now))}</b></div>` : ''}
     <div class="wk-gem">${Array.from({ length: o.n }, () => PIECE).join('')}</div>
     <button class="mbtn gold big" id="wk-take">${$t('wk_take', o.n)}</button><button class="aq-no" id="chres-ok">${$t('wk_later')}</button></div>`;
   const close = () => { el.classList.remove('on'); armScrim(); updateNoticeCover(); };
@@ -8823,12 +8824,13 @@ function weekCard(o) {
   };
   const say = () => { if (el.contains(take)) resultSay(o.tier === 'first' ? 'first' : top ? 'weekTop' : 'week'); }, gems = [...el.querySelectorAll('.wk-gem img')];
   if (reduce) return say();
-  const n = $('wk-n'), T = clamp(500 + Math.log10(of / rank + 1) * 700, 600, 1700), t0 = performance.now() + 380; let last = -1; gems.forEach(g => g.style.opacity = 0);
+  const n = $('wk-n'), T = clamp(500 + Math.log10(of / rank + 1) * 700, 600, 1700), t0 = performance.now() + 380; let last = -1; gems.forEach(g => g.style.opacity = 0); const kg = el.querySelector('.wk-kg'); if (kg) kg.style.opacity = 0;
   const roll = t => {
     if (!n.isConnected) return; const f = clamp((t - t0) / T, 0, 1), v = Math.round(rank * Math.pow(of / rank, Math.pow(1 - f, 2.2)));
     if (v !== last) { if (last >= 0 && Math.random() < .5) sfx.coin(f); last = v; n.textContent = $t('rank_n', v); }
     if (f < 1) return requestAnimationFrame(roll);
-    n.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(.94)', offset: .7 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' }); sfx.stamp(); buzz([30, 30, 70]); fanfare(top ? 2 : 1); say();
+    n.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(.94)', offset: .7 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' }); sfx.stamp(); buzz([30, 30, 70]); fanfare(king ? 3 : top ? 2 : 1); say();
+    if (kg) { kg.style.opacity = ''; kg.animate([{ transform: 'translateY(-150px) rotate(24deg) scale(1.5)', opacity: 0 }, { transform: 'translateY(5px) rotate(-14deg) scale(1.1,.86)', opacity: 1, offset: .62 }, { transform: 'translateY(-7px) rotate(-5deg)', offset: .8 }, { transform: 'rotate(-9deg)' }], { duration: 620, delay: 240, fill: 'backwards', easing: 'ease-in' }); setTimeout(() => { if (kg.isConnected) { sfx.stamp(); buzz([50, 30, 90]); } }, 620); }
     gems.forEach((g, i) => { g.style.opacity = ''; g.animate([{ transform: 'translateY(-90px) rotate(-30deg)', opacity: 0 }, { transform: 'translateY(6px) scale(1.12,.88)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 260 + i * 80, fill: 'backwards', easing: 'ease-in' }); setTimeout(() => { if (g.isConnected) sfx.coin(i / 8); }, 520 + i * 80); });
   };
   requestAnimationFrame(roll);

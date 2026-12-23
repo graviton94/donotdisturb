@@ -68,7 +68,10 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
     ok(await w.evaluate(() => /^3\s*위$/.test(document.getElementById('wk-n')?.textContent.trim() || '') && document.querySelectorAll('.wk-gem img').length === 5), 'the weekly card shows the wrong place or prize'); await w.screenshot({ path: out + '/4-week.png' });
     await w.evaluate(() => document.getElementById('wk-take')?.click()); await w.waitForTimeout(900); await w.evaluate(() => document.getElementById('wk-take')?.click()); await w.waitForTimeout(1200);
     ok(await w.evaluate(() => !document.querySelector('#chres.on') && !!document.getElementById('rank-last') && !document.getElementById('rank-claim')), 'the weekly prize can be taken twice');
-    await go(); await w.waitForTimeout(4500); ok(await w.evaluate(() => !document.querySelector('#chres.on')), 'the weekly card came back'); await c.close(); }
+    await go(); await w.waitForTimeout(4500); ok(await w.evaluate(() => !document.querySelector('#chres.on')), 'the weekly card came back'); await c.close();
+    const k = await b.newContext({ viewport: { width: 360, height: 780 } }), q = await k.newPage(); q.on('pageerror', e => errors.push('crown: ' + e.message)); await q.goto(URL0 + '/index.html?notitle&noftue&noattend&crown=me&auto=0&novn&week&lang=ko'); await q.waitForTimeout(1500); await q.evaluate(() => document.querySelector('#acquisition.on [data-aq-ok]')?.click());
+    await q.waitForSelector('#chres.on .wk-kg', { timeout: 20000 }).catch(() => errors.push('first place of the week gets no crown')); await q.waitForTimeout(2800); ok(await q.evaluate(() => !!document.querySelector('.wk-up.kg') && document.querySelector('.wk-kg')?.style.opacity === ''), 'the crown never lands');
+    await q.evaluate(() => window.__sheet('chal')); await q.waitForTimeout(700); await q.evaluate(() => document.querySelector('[data-chtab=week]').click()); await q.waitForSelector('.lg-kg.me', { timeout: 5000 }).catch(() => errors.push('my own crown is not on the ladder')); await k.close(); }
 
   // mastery: medals show in the achievements sheet
   await p.evaluate(() => window.__sheet('ach')); await p.waitForTimeout(700); ok(await p.evaluate(() => document.querySelectorAll('.ms-g .ms').length) === 6, 'mastery cards missing');
