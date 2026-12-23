@@ -474,7 +474,7 @@ input[type=range]{accent-color:var(--m-primary)}
  background:var(--g-card);border:1px solid var(--g-line);color:var(--m-on-surface);box-shadow:inset 0 1px 0 var(--g-hi);transition:background .2s var(--ease-std)}
 #shade .tile span.c{width:auto;height:auto;background:none!important;box-shadow:none!important;color:inherit}
 #shade .tile .tx{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0}#shade .tile .c img{display:block;width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 3px #0003)}#shade .tile.lock .c img{filter:grayscale(1) opacity(.55)}
-#shade .tile b{font:800 clamp(12.5px,3.75vw,14px)/20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shade .tile em{font:400 clamp(11px,3.3vw,12px)/16px var(--font);color:var(--m-on-sv);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[lang=en] #shade .tile b{font-size:clamp(11.500px,3.300vw,13.500px);letter-spacing:-.01em}#shade .tile .tx{min-width:0;flex:1}#shade .tile b{font:800 clamp(12.5px,3.75vw,14px)/20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shade .tile em{font:400 clamp(11px,3.3vw,12px)/16px var(--font);color:var(--m-on-sv);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #shade .tile{position:relative}#shade .tile.dot::after,#stage-footer.dot::after{content:'';position:absolute;top:7px;left:7px;width:9px;height:9px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 2px var(--m-s-low,#fff),0 0 8px #FF3B30aa;animation:rdot 2.4s ease-in-out infinite}#stage-footer.dot::after{top:-2px;left:-2px}@keyframes rdot{0%,100%{box-shadow:0 0 0 2px var(--m-s-low,#fff),0 0 4px #FF3B3066}50%{box-shadow:0 0 0 2px var(--m-s-low,#fff),0 0 10px #FF3B30cc}}@media (prefers-reduced-motion:reduce){#shade .tile.dot::after,#stage-footer.dot::after{animation:none}}
 #shade .tile.hot{background:var(--m-primary-c);color:var(--m-on-primary-c);border-color:transparent}
 #shade .tile.hot em{color:inherit;opacity:.8}
@@ -3922,8 +3922,8 @@ function play(o, quiet = false) {
     if (o.chain === 0 && recovered) react();
   });
   S = o.state; watchIndicators(S); updateStageHud();
-  if (!chal && Array.isArray(o.masteryUp) && !onbLocked()) after(t + 1.5, () => medalLater(() => o.masteryUp.forEach(masteryPop)));
-  if (!chal && Array.isArray(o.masteryNear) && !onbLocked()) after(t + 1.5, () => medalLater(() => masteryNear(o.masteryNear[0])));
+  if (!chal && Array.isArray(o.masteryUp) && !onbLocked()) after(t + 1.5, () => o.masteryUp.forEach(u => medalLater(() => masteryPop(u))));
+  if (!chal && Array.isArray(o.masteryNear) && !onbLocked()) after(t + 1.5, () => medalLater(() => masteryNear(o.masteryNear[0]), false));
   if (!quiet && !chal) dareAfter();
 }
 // the chain recipe (vfx-tone.md §4). Every pop: a light explosion in the app colour + sparks; the previous pop arcs lightning into this one.
@@ -5065,7 +5065,7 @@ const REC_BEST = '<img class="rb-ic" src="img/ui/asset/asset-best-hit.webp" alt=
 const myChamp = () => { try { const k = JSON.parse(localStorage.getItem('ctKing')); return k && k.l >= 0 && k.w === contestBoard().slice(0, 8) ? k.l : -1; } catch (_) { return -1; } };
 function recHero(st) {
   const lg = P.meta && P.meta.contest ? P.meta.contest.league : null;
-  return `<div class="pst pst-ach ms-hero rec-hero"><div class="pst-t"><span>${$t('my_best', '')}</span><b>Lv ${st.level}</b>${lg != null ? `<em>${leagueBadge(lg, 24)}${leagueName(lg)}</em>` : ''}${myChamp() >= 0 ? `<em class="kg-t"><img src="img/ui/crown.webp" alt="">${$t('champ_title', leagueName(myChamp()))}</em>` : ''}</div><img class="ms-miru" src="img/ui/mascot/q04.webp" alt=""></div>`;
+  return `<div class="pst pst-ach ms-hero rec-hero"><div class="pst-t"><span>${$t('my_best', '')}</span><b>Lv ${st.level}</b>${lg != null ? `<em>${leagueBadge(lg, 24)}${Number(contestMine(contestSeen)?.rank) && Number(contestSeen.league ?? lg) === lg ? $t('contest_now', leagueName(lg), Number(contestMine(contestSeen).rank)) : leagueName(lg)}</em>` : ''}${myChamp() >= 0 ? `<em class="kg-t"><img src="img/ui/crown.webp" alt="">${$t('champ_title', leagueName(myChamp()))}</em>` : ''}</div><img class="ms-miru" src="img/ui/mascot/q04.webp" alt=""></div>`;
 }
 function recBoard(st, full) {
   const bk = P.book || {};
@@ -8394,11 +8394,17 @@ const MASTERY_ART = { two_move: 'M5 7h9a4 4 0 010 8H8M11 12l-3 3 3 3', big_plan:
 const MEDAL = [$t('medal_1'), $t('medal_2'), $t('medal_3'), $t('medal_4')];
 const medalName = t => t > MEDAL.length ? $t('medal_star', t - MEDAL.length) : MEDAL[t - 1];
 // a medal and Miru share the bottom of the board: the medal waits for her to finish, and she waits for the medal (miruSay)
-let medalWait = 0;
-function medalLater(run) {
-  const t0 = performance.now(); medalWait++;
-  const look = () => { if (miruState !== 'off' && performance.now() - t0 < 20000) return setTimeout(look, 300); medalWait--; run(); };
-  look();
+// they also wait for anything that covers the board, and come one at a time; a "nearly there" that waited too long is dropped
+let medalWait = 0, medalTimer = 0;
+const medalQ = [];
+function medalLater(run, keep = true) { medalQ.push({ run, keep, born: performance.now(), t0: performance.now() }); medalWait++; medalLook(); }
+function medalLook() {
+  clearTimeout(medalTimer); const q = medalQ[0]; if (!q) return;
+  const now = performance.now(), covered = chal || contestOpen || leagueUp || sheetKind || shadeEl.classList.contains('open') || uiModalOpen() || document.querySelector('#toasts .medal');
+  if (covered) q.t0 = now;
+  if (!q.keep && now - q.born > 20000) { medalQ.shift(); medalWait--; }
+  else if (!covered && (miruState === 'off' || now - q.t0 > 20000)) { medalQ.shift(); medalWait--; q.run(); }
+  if (medalQ.length) medalTimer = setTimeout(medalLook, 300);
 }
 function masteryNear(u) {   // the next medal is almost there: its own face, still grey, with the ring nearly closed
   if (!MASTERY_NAME[u.id]) return;
@@ -8494,7 +8500,16 @@ function leagueSee() {
   const v = localStorage.getItem('lgSeen'), was = v === null ? c.league : Number(v);
   if (v === null || c.league < was) localStorage.setItem('lgSeen', c.league);
   leagueUp = c.league > was ? c.league : 0;
-  if (leagueUp) setTimeout(() => { if (started && !boardBusy && !busy && vnIdle()) leaguePop(); }, 900);   // gained just before the app was closed: nothing is open to close, so it comes by itself
+  if (leagueUp) leagueSoon();
+}
+// gained just before the app was closed: nothing is open to close, so it comes by itself on the first quiet moment
+let leagueTimer = 0;
+function leagueSoon() {
+  clearTimeout(leagueTimer); leagueTimer = setTimeout(() => {
+    if (!leagueUp) return;
+    if (started && !boardBusy && !busy && vnIdle() && miruState === 'off') leaguePop();
+    if (leagueUp) leagueSoon();
+  }, 900);
 }
 function leaguePop() {
   if (!leagueUp || chal || contestOpen || onbLocked() || sheetEl.classList.contains('open') || shadeEl.classList.contains('open') || uiModalOpen()) return;
@@ -11121,7 +11136,7 @@ $('vn').querySelector('.vn-box').addEventListener('keydown', e => {
 });
 if (vnQ.length) vnPump = setInterval(vnTry, 700);
 window.__api = api; window.__load = () => loadPanel(); window.__goal = g => { GOAL = g; openQuickHelp('goal'); }; window.__srcfx = setSourceFx; window.__aq = (i, t, s, o, stamp) => { showAcquisition(i, t, s, true, o); const e = document.querySelector('#acquisition .aq-stamp'); if (e && stamp) e.textContent = stamp; }; window.__ico = ico; window.__stars = starsRow; window.__best = offerDouble;   // QA: receipt card mock-ups   // QA: show the goal card for a given goal
- window.__sheet = k => openSheet(k); window.__medal = u => medalLater(() => masteryPop(u)); window.__near = u => medalLater(() => masteryNear(u)); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
+ window.__sheet = k => openSheet(k); window.__medal = u => medalLater(() => masteryPop(u)); window.__near = u => medalLater(() => masteryNear(u), false); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
 // S5 resting spot: between lines Miru sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
 // A red dot means she holds a tip (the next best action); a tap hears it, else one idle line. Hidden while she talks.
 function mrestTick() {
