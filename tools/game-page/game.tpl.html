@@ -1509,7 +1509,9 @@ body #upsum .us-pw{padding:10px 14px;border-radius:18px;background:linear-gradie
 body:has(#l3:not([hidden]),#chres.on,#ret.on.tight) #miru{visibility:hidden}@media (max-height:700px){#ret .pt{padding:14px 16px 10px}#ret .pt-i{width:64px;height:64px;margin-bottom:6px}}
 /* attendance head, mission rows, settings rows, own-pass tiles */
 .at3{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;align-items:end}.at3>div{position:relative;display:grid;justify-items:center;gap:6px;padding:9px 4px 10px;border-radius:16px;background:var(--g-card);border:1px solid var(--g-line)}.at3>div>span:first-child{font:800 12px/1 var(--font);color:var(--sub)}.at3>div>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px}.at3 p{display:grid;justify-items:center;gap:4px;margin:0}.at3 img{width:36px;height:36px;object-fit:contain}.at3 b{font:900 15px/1 var(--font)}.at3>.now{border:2.5px solid #FFB627;background:linear-gradient(180deg,#FFF9E2,#FFE9A8);color:#5A3300;box-shadow:0 5px 14px #ffb62740}.at3>.now>span:first-child{padding:4px 11px;border-radius:99px;background:#5A3300;color:#fff}.at3>.now p:only-child img{width:56px;height:56px}.at3>.now p:only-child b{font-size:21px}.at3>.now p:first-child:nth-last-child(2) img,.at3>.now p:first-child+p:last-child img{width:48px;height:48px}.at3>.now p:first-child:nth-last-child(2) b,.at3>.now p:first-child+p:last-child b{font-size:18px}
-.day>.d2{position:absolute!important;right:3px;top:3px;width:17px!important;height:17px!important;margin:0!important}.mr-h{display:flex;align-items:center;gap:7px;margin:14px 0 8px;font:900 15px/1 var(--font)}.mr-h:first-child{margin-top:0}.mr-h img{width:28px;height:28px;margin:-6px 0;object-fit:contain}.mr-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 86px;gap:4px;align-items:center}.mr-row+.mr-row{margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--g-line)}
+.day>.d2{position:absolute!important;right:3px;top:3px;width:17px!important;height:17px!important;margin:0!important}#sheet .it.ach{display:grid;grid-template-columns:62px minmax(0,1fr) 86px;gap:10px;padding:12px 10px 12px 12px;align-items:center}.ac-m{display:grid;justify-items:center;gap:6px}.ac-m small{font:800 11.5px/1 var(--font);color:var(--sub);white-space:nowrap}#sheet .ach .medal{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:radial-gradient(closest-side,var(--g-card) 86%,#0000 88%),conic-gradient(#FF9A2B calc(var(--p)*1%),#8883 0)}#sheet .ach .t b{display:block;white-space:normal;font-size:15.5px;line-height:1.25}#sheet .ach .t .m{white-space:normal;line-height:1.3}#sheet .ach .t .btn,#sheet .ach .t .cap{margin:7px 0 0}.mr-go.wait{background:#8a5cff14;box-shadow:none;color:#5A34C8}.mr-go em .pc{width:16px!important;height:16px!important;margin:0!important}
+.ac-on{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;max-width:100%;height:32px;margin:9px 0 0;padding:0 9px 0 12px;border:1.5px solid #FFD84A;border-radius:99px;background:#1c0f4fb8;color:#FFE27A;font:900 13px/1 var(--font);white-space:nowrap}.ac-on::after{content:'';position:absolute;inset:-7px 0}.ac-on svg{width:15px;height:15px;margin:0;opacity:.8}
+.mr-h{display:flex;align-items:center;gap:7px;margin:14px 0 8px;font:900 15px/1 var(--font)}.mr-h:first-child{margin-top:0}.mr-h img{width:28px;height:28px;margin:-6px 0;object-fit:contain}.mr-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 86px;gap:4px;align-items:center}.mr-row+.mr-row{margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--g-line)}
 .mr{display:grid;justify-items:center;gap:4px;min-width:0;text-align:center}.mr>i{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(closest-side,var(--g-card) 82%,#0000 84%),conic-gradient(#FF9A2B calc(var(--p)*1%),#8883 0)}.mr>i .mi{width:27px;height:27px}.mr b{font:800 12px/1.15 var(--font);white-space:nowrap}.mr small{font:800 11.5px/1 var(--font);color:var(--sub)}.mr.done>i{background:radial-gradient(closest-side,var(--g-card) 82%,#0000 84%),#22B45E}.mr.done>i>svg{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;margin:0;padding:3px;border-radius:50%;background:#22B45E;color:#fff}.mr.done small{color:#1FA35A}
 .mr-go{display:grid;justify-items:center;align-content:center;gap:3px;height:80px;margin:0;padding:0 4px;border:0;border-radius:16px;background:linear-gradient(180deg,#FFD84F,#FFB000);box-shadow:0 4px 0 #C67F00;color:#4A2B00;font:inherit}.mr-row.got .mr{opacity:.45}.mr-go em{display:flex;align-items:center;gap:2px;font:900 12px/1 var(--font)}.mr-go em img{width:16px!important;height:16px!important}.mr-go:has(em) img{width:28px;height:28px}.mr-go img{width:36px;height:36px;object-fit:contain}.mr-go b{font:900 14px/1.1 var(--font);white-space:nowrap}.mr-go:disabled{background:#8882;box-shadow:none;color:var(--sub)}.mr-go.got{background:#22B45E1f;box-shadow:none;color:#1A8F4B}.mr-go.got svg{width:26px;height:26px;margin:0}
 #sheet .pst-at{--p1:#FFF0A8;--p2:#FF9F2E;--p3:#D8481F;--p4:#97290F}#sheet .pst-at .at-m{width:104px;height:104px;margin:-4px 0}#sheet .pst-at .pst-t b{color:#fff;font-size:36px;text-shadow:0 2px 0 #7A200A80}#sheet .pst-at .pst-t>.note{display:block;margin-top:7px;white-space:nowrap}#sheet .pst-at .pst-t p{padding-right:0;margin-right:0}#sheet .pst-at .at-g{position:absolute;right:14px;top:12px;width:52px;height:52px;object-fit:contain;transform:rotate(10deg);filter:drop-shadow(0 4px 5px #0004)}
@@ -7042,13 +7044,10 @@ function renderPremium(b) {
       ${a.stars >= a.max ? '<b style="color:var(--gold)">' + ic('crown', 'width:20px;height:20px') + 'MAX</b>' : m.vouchers && a.voucherOk ? `<button class="btn skin gold" data-act="premium" data-id="${a.id}" data-voucher="1">${$t('voucher')}</button>` : `<button class="dbtn skin green" data-act="premium" data-id="${a.id}" ${a.open && m.data >= a.price ? '' : 'disabled'}>${DIMG}${fmt(a.price)}</button>`}</div>`).join('')
     + foot([$t('each_that_app_s_value'), $t('kept_through_resets_and_syncs')]);
 }
-const GROWTH_GOAL = { Swipes: $t('g19_swipes'), Bursts: $t('g19_bursts'), Upgrades: $t('g19_upgrades') };
-const g19Reward = r => r && r.rewardMinutes ? $t('g19_income_quote', r.rewardMinutes, P$(r.rewardP, r.rewardPShort)) : '';
 const g19Meter = p => `<div class="g19-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p / 10)}"><i style="width:${p / 10}%"></i></div>`;
 // one picture per kind of goal, the same in daily missions and growth goals
 const MIS_IMG = { Bursts: 'ui/asset/asset-best-hit', Swipes: 'ui/hand/swipe2', Chain: 'ui/asset/asset-best-chain', Spam: 'ui/fx/spam-mark', Upgrades: 'ui/asset/asset-upgrade', Waves: 'ui/fever-full' };
 const misImg = id => MIS_IMG[id] ? `<img class="mi" src="img/${MIS_IMG[id]}.webp" alt="">` : '';
-const g19Goal = (label, goal) => `<div class="g19-row"><span>${misImg(goal.id)}${label}</span><b>${goal.progressPermille >= 1000 ? goal.goalShort : goal.progressShort} / ${goal.goalShort}</b></div>${g19Meter(goal.progressPermille)}`;
 // Missions, one card: each row is three goals as filling rings and the prize they open. No sentence, the row reads left to right.
 const MIS_SHORT = { Bursts: $t('mis_pop'), Swipes: $t('mis_swipe'), Chain: $t('mis_chain'), Spam: $t('mis_spam'), Upgrades: $t('mis_up'), Waves: $t('mis_fever') };
 const misRing = (id, p, now, goal) => `<div class="mr ${p >= 100 ? 'done' : ''}"><i style="--p:${p}">${misImg(id)}${p >= 100 ? IC.check : ''}</i><b>${MIS_SHORT[id] || ''}</b><small>${now}/${goal}</small></div>`;
@@ -7061,15 +7060,15 @@ function missionCard(m, g) {
   const more = g && g.active ? g.missions : [], of = k => more.filter(q => q.id === k).map(grow).join(''), week = of('weekly');
   return `<div class="att-mis"><div class="mr-h"><img src="img/bm/meta-missions.webp" alt="">${$t('mis_today')}</div>${day}${of('daily')}${week ? `<div class="mr-h">${$t('mis_week')}</div>${week}` : ''}</div>`;
 }
-function growthAchievements(m) {
-  const g = m.growth; if (!(g && g.active)) return '';
-  return `<div class="h3">${$t('g19_achievement_ranks')}</div>` + g.achievements.map(a => {
-    if (!a.rank) return '';
-    const legacy = m.achievements.find(x => x.id === a.id);
-    return `<article class="g19-card"><div class="g19-head"><b>${$t('title_q', legacy.title)}</b><span class="mtag">${$t('g19_rank', a.rank)} → ${a.nextRank}</span></div>
-      ${g19Goal(g19Reward(a.reward), a)}
-      <button class="mbtn green" data-act="claimAchievementRank" data-id="${a.id}" ${why(a.canClaim, $t('why_goal'))}>${$t('g19_claim_rank', a.nextRank)}${a.pieces ? PIECE + '+' + a.pieces : ''}</button></article>`;
-  }).join('');
+// One row per achievement: the medal in a filling ring, what to do, the prize. Once earned the same row runs on to its next rank.
+function achRow(a, g, on) {
+  const run = a.got && g && g.rank ? g : null, p = run ? Math.min(100, run.progressPermille / 10) : a.got ? 100 : Math.min(100, a.now / a.goal * 100);
+  const nums = run ? `${run.progressPermille >= 1000 ? run.goalShort : run.progressShort}/${run.goalShort}` : a.got ? '' : `${a.now.toLocaleString()}/${a.goal.toLocaleString()}`;
+  const gem = n => n ? `<em>${PIECE}+${n}</em>` : '';
+  const prize = run ? `<button class="mr-go" data-act="claimAchievementRank" data-id="${a.id}" aria-label="${$t('g19_claim_rank', run.nextRank)}" ${why(run.canClaim, $t('why_goal'))}><img src="img/bm/currency-p-sm.webp" alt=""><b>${run.reward?.rewardP > 0 ? '+' + P$(run.reward.rewardP, run.reward.rewardPShort) : $t('mis_minutes', run.reward?.rewardMinutes || 0)}</b>${gem(run.pieces)}</button>`
+    : a.got ? `<div class="mr-go got">${IC.check}<b>${$t('g19_claimed')}</b></div>` : `<div class="mr-go wait"><img src="img/ui/piece.webp" alt=""><b>+${a.pieces}</b></div>`;
+  return `<div class="it ach ${a.got ? 'got' : ''}"><div class="ac-m"><span class="medal" style="--p:${p}"><span class="ms-m">${ACH_ART[a.id] ? svg(ACH_ART[a.id]) : ic('star')}${run ? `<u>${ic('star')}${run.rank}</u>` : ''}</span></span>${nums ? `<small>${nums}</small>` : ''}</div>
+    <div class="t"><b>${$t('title_q', a.title)}</b><div class="m">${(run ? ACH_NEXT : ACH_DESC)[a.id] || ''}</div>${a.got ? (on === a.title ? `<span class="cap on">${$t('equipped')}</span>` : `<button class="btn tonal sm" data-equip="${a.title}">${$t('equip')}</button>`) : ''}</div>${prize}</div>`;
 }
 // ---- reward inbox: everything claimable in one list (core snapshot().claimables), one button takes them all ----
 const inboxCount = () => (S?.claimables || []).filter(c => c.bulkEligible).length;
@@ -7085,19 +7084,23 @@ function rewardTiles(r) {   // the reward structure → [{img, amt, label}]
   (r.titles || []).forEach(t => out.push({ img: 'img/ui/asset/asset-title.webp', amt: '「' + t + '」', label: $t('kl_title') }));
   return out;
 }
-// what it is, why it came and until when: daily gifts end at midnight, weekly ones with the week, the rest wait
+// the game's day turns at 00:00 UTC; everything on screen says that as the player's own clock reads it (09:00 in Korea)
+const dayTurn = () => { const at = new Date((Math.floor(Date.now() / 864e5) + 1) * 864e5); return at.toLocaleTimeString(I18N.lang, at.getMinutes() ? { hour: 'numeric', minute: '2-digit' } : { hour: 'numeric' }); };
+// what it is, why it came and until when: daily gifts end when the day turns, weekly ones with the week, the rest wait
 const IB_WHY = { attendance: ['ib_why_attendance', 'ib_until_today'], mission: ['ib_why_mission', 'ib_until_today'], rookie: ['ib_why_rookie', 'ib_until_today'],
   book: ['ib_why_book', 'ib_no_expiry'], achievement: ['ib_why_achievement', 'ib_no_expiry'], opening: ['ib_why_opening', 'ib_no_expiry'] };
 function ibWhy(c) {
-  const w = c.kind === 'growth' ? (c.id === 'weekly' ? ['ib_why_growth_week', 'ib_until_week'] : ['ib_why_growth_day', 'ib_until_today']) : IB_WHY[c.kind];
-  return w ? [$t(w[0]), $t(w[1]), w[1] === 'ib_until_today'] : ['', '', false];
+  const w = c.kind === 'growth' ? (c.id === 'weekly' ? ['ib_why_week', 'ib_until_week'] : ['ib_why_mission', 'ib_until_today']) : IB_WHY[c.kind];
+  return w ? [$t(w[0]), w[1] === 'ib_until_today' ? $t('ib_until_today', dayTurn()) : $t(w[1], dayTurn()), w[1] === 'ib_until_today'] : ['', '', false];
 }
+// the same prize goes by the same name here and on the daily visit screen
+const ibName = c => c.kind === 'mission' || c.kind === 'growth' ? (c.id === 'weekly' ? $t('mis_week') : $t('mis_today')) : c.label;
 function renderInbox(b) {
   $('sheet-t').textContent = $t('inbox'); $('sheet-w').innerHTML = '';
   const list = (S?.claimables || []).filter(c => c.kind !== 'action'), bulk = list.filter(c => c.bulkEligible);   // challenge keys live on the challenge screen
   const chips = tiles => tiles.map(t => `<span class="ib-chip"><img src="${t.img}" alt="">${t.amt}</span>`).join('');
   const gift = c => { const tiles = rewardTiles(c.reward), t0 = tiles[0], [why, until, soon] = ibWhy(c);
-    return `<div class="ib-row ib3"><i class="ib-art"><img src="${t0?.img || 'img/ui/gift.webp'}" alt=""></i><div class="ib-t"><b>${c.label}</b>${why ? `<small>${why}</small>` : ''}<div class="ib-r">${chips(tiles)}</div></div>${until ? `<em class="ib-until ${soon ? 'soon' : ''}">${until}</em>` : ''}</div>`; };
+    return `<div class="ib-row ib3"><i class="ib-art"><img src="${t0?.img || 'img/ui/gift.webp'}" alt=""></i><div class="ib-t"><b>${ibName(c)}</b>${why ? `<small>${why}</small>` : ''}<div class="ib-r">${chips(tiles)}</div></div>${until ? `<em class="ib-until ${soon ? 'soon' : ''}">${until}</em>` : ''}</div>`; };
   const ad = c => { const tiles = rewardTiles(c.reward), own = AD_IMG[c.id] ? { img: `img/bm/${AD_IMG[c.id]}.webp` } : null; const t0 = own || tiles[0];
     return `<div class="ib-row ib3 ib-adrow"><i class="ib-art"><img src="${t0?.img || 'img/ui/gift.webp'}" alt=""></i><div class="ib-t"><b>${c.label}</b><div class="ib-r">${chips(tiles)}</div><small>${$t('ib_ad_left', c.remaining || 0)}</small></div>
       <button class="mbtn ${c.requiresAd ? 'gold' : 'green'} ib-adb" data-act="watchAd" data-slot="${c.id}">${c.requiresAd ? `<img class="ib-adi" src="img/ui/ad.webp" alt="">` : ''}${$t('inbox_take')}</button></div>`; };
@@ -7107,7 +7110,7 @@ function renderInbox(b) {
       ? `<div class="ib-hero2"><img class="ib-miru" src="img/ui/mascot/k01.webp" alt=""><div class="ib-h"><b>${$t('inbox_hero', bulk.length)}</b><div class="ib-r">${chips(all)}</div></div></div><button class="mbtn big gold shine ib-allb" data-inbox-all>${$t('inbox_all', bulk.length)}</button>`
       : `<div class="ib-hero2 none"><img class="ib-miru" src="img/ui/mascot/g09.webp" alt=""><div class="ib-h"><b>${$t('ib_none')}</b><span>${$t('ib_none_sub')}</span></div></div>`)
     + (gifts.length ? `<div class="ib-sec"><img src="img/ui/icon2/inbox-all.webp" alt="">${$t('ib_sec_gifts')}</div><div class="ib-list">${gifts.map(gift).join('')}</div>` : '')
-    + (ads.length ? `<div class="ib-sec"><img src="img/ui/icon2/${ads.some(c => c.requiresAd) ? 'inbox-ad' : 'inbox-free'}.webp" alt="">${ads.some(c => c.requiresAd) ? $t('inbox_sec_ad') : $t('inbox_sec_free')}<small>${$t('ib_ad_reset')}</small></div><div class="ib-list">${ads.map(ad).join('')}</div>` : '');
+    + (ads.length ? `<div class="ib-sec"><img src="img/ui/icon2/${ads.some(c => c.requiresAd) ? 'inbox-ad' : 'inbox-free'}.webp" alt="">${ads.some(c => c.requiresAd) ? $t('inbox_sec_ad') : $t('inbox_sec_free')}<small>${$t('ib_ad_reset', dayTurn())}</small></div><div class="ib-list">${ads.map(ad).join('')}</div>` : '');
   b.querySelector('[data-inbox-all]')?.addEventListener('click', async e => {
     const btn = e.currentTarget; btn.disabled = true;
     try { const o = await api('claimAll'); if (!o.ok) { toast($t('not_right_now'), 'err'); btn.disabled = false; return; }
@@ -8422,6 +8425,8 @@ const COACH_FINGER = '<svg viewBox="0 0 48 48"><path d="M19 6a3.5 3.5 0 0 1 7 0v
 const TITLE = () => localStorage.getItem('titleOn') || '';
 const ACH_DESC = { FirstReset: $t('do_your_first_factory_reset'), FirstSync: $t('do_your_first_cloud_sync'), LastApp: $t('collect_every_last_app'), Chain10: $t('pop_a_10_chain_in'),
   Wave9: $t('overload_wave_up_to_9'), Spam1000: $t('clear_1_000_spam'), Crash100: $t('reboot_frozen_apps_100_times'), Pro10: $t('collect_10_pro_apps'), Streak30: $t('30_day_streak') };
+// past the first rank the goal is how many times, so the line stops saying "first" or the old number
+const ACH_NEXT = { FirstReset: $t('ach_n_reset'), FirstSync: $t('ach_n_sync'), LastApp: $t('collect_every_last_app'), Chain10: $t('ach_n_chain'), Wave9: $t('overload_wave_up_to_9'), Spam1000: $t('ach_n_spam'), Crash100: $t('ach_n_crash'), Pro10: $t('ach_n_pro'), Streak30: $t('ach_n_visit') };
 // each achievement wears its own picture on the medal
 const ACH_ART = { FirstReset: 'M19 8.500A8 8 0 1 0 20 13M20 4v5h-5', FirstSync: 'M7 18.500a4.500 4.500 0 0 1-.5-8.970A6 6 0 0 1 18 10.800a3.900 3.900 0 0 1-.5 7.700zM12 16v-4.500M9.900 13.200l2.100-2.100 2.100 2.100', LastApp: 'M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z',
   Chain10: 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1', Wave9: 'M13 3 5 14h6l-1 7 8-11h-6z', Spam1000: 'M5 7h14M9 7V4.500h6V7M7 7l1 13h8l1-13M10.500 11v5.500M13.500 11v5.500',
@@ -8474,17 +8479,13 @@ function renderAch(b) {
   $('sheet-t').textContent = $t('achievements_titles'); $('sheet-w').textContent = '';
   const m = P.meta, due = !!(m.growth && m.growth.active && m.growth.achievements.some(a => a.rank && a.canClaim)); if (!achTab) achTab = due ? 'all' : 'skill';
   const on = TITLE(), got = m.achievements.filter(a => a.got).length, skill = !!(m.mastery || []).length && achTab === 'skill', medals = (m.mastery || []).reduce((n, a) => n + a.tier, 0);
-  const near = a => a.got ? 2 : Math.min(1, a.now / a.goal), list = m.achievements.slice().sort((x, y) => near(y) - near(x));   // earned first, then the closest
+  const rank = a => m.growth?.active ? m.growth.achievements.find(x => x.id === a.id) : null, near = a => rank(a)?.rank && rank(a).canClaim ? 3 : a.got ? 1.5 : Math.min(1, a.now / a.goal), list = m.achievements.slice().sort((x, y) => near(y) - near(x));   // a prize to take first, then the earned, then the closest
   const tabs = (m.mastery || []).length ? `<div class="px-tabs ch-tabs" role="tablist">${[['skill', $t('ms_head')], ['all', $t('achievements')]].map(([k, l]) => `<button role="tab" data-achtab="${k}" class="${achTab === k ? 'on' : ''}" aria-selected="${achTab === k}">${l}${k === 'all' && due ? '<i class="tdot"></i>' : ''}</button>`).join('')}</div>` : '';
-  const hero = skill ? `<div class="pst pst-ach ms-hero"><div class="pst-t"><span>${$t('ms_level')}</span><b>${m.masteryLevel ?? medals}</b><div class="ms-row">${m.mastery.map(a => `<i class="ms t${Math.min(4, a.tier)}">${medalPic(a.id, 0)}</i>`).join('')}</div></div><img class="ms-miru" src="img/ui/mascot/n07.webp" alt=""></div>`
-    : `<div class="pst pst-ach"><img class="pst-i" src="img/bm/meta-achievements.webp" alt=""><div class="pst-t"><span>${$t('titles_earned')}</span><b>${got}<small>/${m.achievements.length}</small></b><p><i style="width:${got / Math.max(1, m.achievements.length) * 100}%"></i></p></div><em>${PIECE}${m.pieces}</em></div>`;
+  const worn = on ? `<button class="ac-on" data-unequip aria-label="${$t('unequip')}">${$t('title_q', on)}${IC.close}</button>` : '';   // the title being worn, on the hero itself; a tap takes it off
+  const hero = skill ? `<div class="pst pst-ach ms-hero"><div class="pst-t"><span>${$t('ms_level')}</span><b>${m.masteryLevel ?? medals}</b><div class="ms-row">${m.mastery.map(a => `<i class="ms t${Math.min(4, a.tier)}">${medalPic(a.id, 0)}</i>`).join('')}</div>${worn}</div><img class="ms-miru" src="img/ui/mascot/n07.webp" alt=""></div>`
+    : `<div class="pst pst-ach"><img class="pst-i" src="img/bm/meta-achievements.webp" alt=""><div class="pst-t"><span>${$t('titles_earned')}</span><b>${got}<small>/${m.achievements.length}</small></b><p><i style="width:${got / Math.max(1, m.achievements.length) * 100}%"></i></p>${worn}</div><em>${PIECE}${m.pieces}</em></div>`;
   b.innerHTML = `${tabs}${hero}
-    ${on ? `<div class="h3">${$t('equipped_title')}</div><div class="ttlnow"><span class="ttl big">${$t('title_q', on)}</span><button class="btn tonal sm" data-unequip>${$t('unequip')}</button></div>` : ''}
-    ${skill ? masteryCards(m) : `${due ? growthAchievements(m) + `<div class="h3">${$t('achievements')}</div>` : ''}${list.map(a => `<div class="it ach ${a.got ? 'got' : ''}"><span class="medal"><span class="ms-m">${ACH_ART[a.id] ? svg(ACH_ART[a.id]) : ic('star')}</span></span>
-      <div class="t"><b class="fit1" style="display:block">${$t('title_q', a.title)}</b><div class="m fit1">${ACH_DESC[a.id] || ''}</div>
-      ${a.got ? '' : `<div class="prog"><i style="width:${Math.min(100, a.now / a.goal * 100)}%"></i></div><div class="note fit1">${a.now.toLocaleString()} / ${a.goal.toLocaleString()}</div>`}</div>
-      ${a.got ? (on === a.title ? `<span class="cap on">${$t('equipped')}</span>` : `<button class="btn skin gold sm" data-equip="${a.title}">${$t('equip')}</button>`) : `<span class="cap">${PIECE}×${a.pieces}</span>`}</div>`).join('')}
-    ${due ? '' : growthAchievements(m)}`}`;
+    ${skill ? masteryCards(m) : list.map(a => achRow(a, rank(a), on)).join('')}`;
   b.querySelectorAll('[data-achtab]').forEach(x => x.onclick = () => { if (achTab === x.dataset.achtab) return; achTab = x.dataset.achtab; sfx.snap(); renderSheet(); });
   b.querySelectorAll('[data-equip]').forEach(x => x.onclick = () => { localStorage.setItem('titleOn', x.dataset.equip); toast($t('title_equipped', x.dataset.equip), 'ok'); sfx.badge(); renderSheet(); });
   const u = b.querySelector('[data-unequip]'); if (u) u.onclick = () => { localStorage.removeItem('titleOn'); renderSheet(); };
@@ -11698,7 +11699,7 @@ function renderMySpeed(b) {
   $('sheet-t').textContent = $t('already_active_pass');
   $('sheet-w').textContent = '';
   const daily = pass.todayData != null ? $t('speed_v_daily_paid', pass.todayData)
-    : pass.dailyGranted ? $t('speed_v_daily_done') : $t('speed_v_daily_wait');
+    : pass.dailyGranted ? $t('speed_v_daily_done') : $t('speed_v_daily_wait', dayTurn());
   const files = P.canReset ? $t('my_pass_files', '+' + pass.extraFilesShort) : $t('speed_files_locked', P.state.resetLevel), k = pass.id;
   const tiles = [...(pass.activeIncomeBonusPermille != null ? [['speed', $t('pv_income'), '+' + Math.round(pass.activeIncomeBonusPermille / 10) + '%', $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort))], ['offline', $t('pv_offline'), passX(pass)]]
     : [['speed', $t('pv_income'), '\u00d7' + speedMultiplier(pass), $t('speed_v_rate', P$(pass.recentRateP, pass.recentRatePShort))]]),

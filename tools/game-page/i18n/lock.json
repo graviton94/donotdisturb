@@ -764,6 +764,34 @@
 "19043ca9cf",
 "1049c327ac"
 ],
+"ui:ach_n_chain": [
+"ed84dfd42c",
+"aac28a4460"
+],
+"ui:ach_n_crash": [
+"ca3d3863d8",
+"f62ee101bd"
+],
+"ui:ach_n_pro": [
+"998f92ff7f",
+"dc3ba2c772"
+],
+"ui:ach_n_reset": [
+"92e97af2df",
+"7e1229733e"
+],
+"ui:ach_n_spam": [
+"151287f037",
+"9fa93fce98"
+],
+"ui:ach_n_sync": [
+"ea255168ea",
+"f7ebff7124"
+],
+"ui:ach_n_visit": [
+"4a2d9d126d",
+"9d731babfe"
+],
 "ui:achieved": [
 "1dd8cb2e34",
 "a1b28a95e0"
@@ -2764,10 +2792,6 @@
 "fe14fc3903",
 "236d9f1ad6"
 ],
-"ui:equipped_title": [
-"8cff65ac7c",
-"716e84ab74"
-],
 "ui:erase": [
 "7e265e0a58",
 "75c30eafae"
@@ -3628,14 +3652,6 @@
 "32fe5e2fb0",
 "806ca4d1d6"
 ],
-"ui:g19_achievement_ranks": [
-"ecf82b8f81",
-"21b79b66eb"
-],
-"ui:g19_bursts": [
-"622c6aa62c",
-"2e725006c0"
-],
 "ui:g19_ch_budget": [
 "970339c70c",
 "003d518cfb"
@@ -3712,17 +3728,9 @@
 "f56eed3397",
 "1e74fd7768"
 ],
-"ui:g19_income_quote": [
-"09113b8aa9",
-"c6390bd557"
-],
 "ui:g19_points": [
 "81e38e9081",
 "f895437573"
-],
-"ui:g19_rank": [
-"047aadde49",
-"6c200f0b5a"
 ],
 "ui:g19_reserve_hint": [
 "59429821ed",
@@ -3744,17 +3752,9 @@
 "b847baa0ca",
 "4538531dc2"
 ],
-"ui:g19_swipes": [
-"b8cc68b9fb",
-"5e5e2779a9"
-],
 "ui:g19_upgrade_quote": [
 "f4ee333a19",
 "3b4dfc6e68"
-],
-"ui:g19_upgrades": [
-"b545901f8f",
-"07ea2be9fe"
 ],
 "ui:g19_utc_close": [
 "624b9de17b",
@@ -3997,8 +3997,8 @@
 "6fc2379f66"
 ],
 "ui:ib_ad_reset": [
-"205fb758e4",
-"bd4a4a9f0b"
+"2fc7d14a48",
+"769409cf3c"
 ],
 "ui:ib_no_expiry": [
 "49f6b7fa5c",
@@ -4017,12 +4017,12 @@
 "ec94b10a89"
 ],
 "ui:ib_until_today": [
-"0c38eb9491",
-"90fc9f6434"
+"483ce2086d",
+"ac508d2953"
 ],
 "ui:ib_until_week": [
-"780377c6cb",
-"11171c07b8"
+"95ebe01090",
+"f6504a1468"
 ],
 "ui:ib_why_achievement": [
 "b8dd576d55",
@@ -4036,14 +4036,6 @@
 "c41a14048e",
 "b1063aee53"
 ],
-"ui:ib_why_growth_day": [
-"1ec6835a8f",
-"28fd79ec92"
-],
-"ui:ib_why_growth_week": [
-"4725fcad19",
-"780739e721"
-],
 "ui:ib_why_mission": [
 "08b8e97c74",
 "53271fe3d8"
@@ -4055,6 +4047,10 @@
 "ui:ib_why_rookie": [
 "d1520a801d",
 "3c8395da6e"
+],
+"ui:ib_why_week": [
+"9af8de9ca9",
+"bc998cc2e3"
 ],
 "ui:in_deck": [
 "5026b59861",
@@ -6114,7 +6110,7 @@
 ],
 "ui:pop_a_10_chain_in": [
 "17d6b5cf31",
-"4e8544f4e7"
+"6c14761b22"
 ],
 "ui:power_bank_use": [
 "121f3e20e6",
@@ -7321,8 +7317,8 @@
 "99956e3ec5"
 ],
 "ui:speed_v_daily_wait": [
-"3bb39019d6",
-"22456d7e26"
+"a527218934",
+"1b59bbc138"
 ],
 "ui:speed_v_rate": [
 "0f27d6361d",

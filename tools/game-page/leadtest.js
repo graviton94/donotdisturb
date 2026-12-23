@@ -44,13 +44,19 @@ async function confirmReward(page) {
     await page.waitForTimeout(300); await page.screenshot({ path: path('attend-got') });
     await confirmReward(page);
 
+    // the day turns at 00:00 UTC: the inbox says it on the player's own clock, never "midnight"
+    await open('inbox');
+    const turn = await page.evaluate(() => new Date((Math.floor(Date.now() / 864e5) + 1) * 864e5).toLocaleTimeString('ko', { hour: 'numeric' }));
+    assert.ok((await page.locator('#sheet-b').innerText()).replace(/\s+/g, ' ').includes(turn), 'inbox does not say ' + turn);
     await open('ach');
     const rank = page.locator('[data-act=claimAchievementRank]').first();
     await rank.scrollIntoViewIfNeeded();
     await page.screenshot({ path: path('ach') });
+    // one row per achievement, its next rank in the same row, and the one with a prize to take on top
+    assert.deepEqual(await page.evaluate(() => { const r = [...document.querySelectorAll('#sheet-b .it.ach')]; return [r.length, r.filter(x => x.querySelector('.mr-go')).length, !!r[0].querySelector('[data-act=claimAchievementRank]:enabled')]; }), [9, 9, true]);
     assert.equal(await rank.isEnabled(), true);
     await rank.click();
-    await page.waitForFunction(() => document.querySelector('.g19-card [data-act=claimAchievementRank]'));
+    await page.waitForFunction(() => document.querySelector('.it.ach.got [data-act=claimAchievementRank]'));
     await confirmReward(page);
 
     await open('up');
