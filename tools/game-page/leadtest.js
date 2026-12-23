@@ -35,8 +35,13 @@ async function confirmReward(page) {
     await claim.waitFor();
     assert.equal(await claim.isEnabled(), true);
     await page.screenshot({ path: path('attend') });
+    // today's pay is pictured above the button, every item of it, and each mission prize sits beside its three goals
+    const visit = await page.evaluate(async () => { const m = await (await fetch('/api/bm')).json(), d = m.board[(m.claimedToday ? m.streak : m.today) - 1]; return { want: (d.data ? 1 : 0) + (d.vouchers ? 1 : 0) + d.tickets.length, got: document.querySelectorAll('.at3 .now p').length, days: document.querySelectorAll('.at3>div').length, rows: [...document.querySelectorAll('.mr-row')].map(r => r.querySelectorAll('.mr').length + ':' + r.querySelectorAll('.mr-go').length) }; });
+    assert.deepEqual([visit.got, visit.days, visit.rows.length], [visit.want, 3, 3]); assert.ok(visit.rows.every(r => r === '3:1'), visit.rows.join());
     await claim.click();
     await page.waitForFunction(() => !document.querySelector('[data-act=claimGrowthMission][data-id=daily]'));
+    assert.equal(await page.locator('.mr-go.got').count() > 0, true);
+    await page.waitForTimeout(300); await page.screenshot({ path: path('attend-got') });
     await confirmReward(page);
 
     await open('ach');

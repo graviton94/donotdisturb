@@ -1144,6 +1144,18 @@
 "2176f56b37",
 "4e18b452aa"
 ],
+"ui:at_d0": [
+"09e5395981",
+"6b1be5a6a0"
+],
+"ui:at_d1": [
+"4625b09659",
+"23cc51aff7"
+],
+"ui:at_d2": [
+"26497ab2a3",
+"41a5a70cce"
+],
 "ui:at_missed": [
 "9a8b136186",
 "82326becee"
@@ -1223,10 +1235,6 @@
 "ui:base_price": [
 "c3ea95d986",
 "69ab5e645a"
-],
-"ui:battery_attendance_help": [
-"1ea9335f1c",
-"d68589b008"
 ],
 "ui:battery_charged": [
 "f219482ad4",
@@ -2916,14 +2924,6 @@
 "0b3ce86939",
 "f33f44cf5a"
 ],
-"ui:fh_att_a": [
-"bb32cd6788",
-"4bbf07bfb6"
-],
-"ui:fh_att_b": [
-"bd4b7ff276",
-"3394acf9f1"
-],
 "ui:fh_bak_a": [
 "24995abc85",
 "61955c2ea7"
@@ -3672,10 +3672,6 @@
 "609179e2dd",
 "55f2993b68"
 ],
-"ui:g19_daily": [
-"491733dc45",
-"4a10115961"
-],
 "ui:g19_day_best": [
 "e5f5df0880",
 "fa89cd78e7"
@@ -3763,10 +3759,6 @@
 "ui:g19_utc_close": [
 "624b9de17b",
 "6d57eac271"
-],
-"ui:g19_weekly": [
-"4a17a1855e",
-"00b239be75"
 ],
 "ui:g_refreshed": [
 "1ccbc9fd6a",
@@ -5407,6 +5399,42 @@
 "ui:miru_wallet": [
 "d7887608e1",
 "d523d46337"
+],
+"ui:mis_chain": [
+"ebd20307a9",
+"63e1cc6f87"
+],
+"ui:mis_fever": [
+"54455eb6be",
+"715c4524aa"
+],
+"ui:mis_minutes": [
+"99cde61d3c",
+"8d0b433df1"
+],
+"ui:mis_pop": [
+"622c6aa62c",
+"6acba7e539"
+],
+"ui:mis_spam": [
+"151287f037",
+"8ccdd23100"
+],
+"ui:mis_swipe": [
+"b166690361",
+"b1f0d7f1c9"
+],
+"ui:mis_today": [
+"5835db422a",
+"de86310f63"
+],
+"ui:mis_up": [
+"b545901f8f",
+"64cfaeafa2"
+],
+"ui:mis_week": [
+"458aaf8cf5",
+"d774dc89f1"
 ],
 "ui:miss": [
 "835365442b",
@@ -7579,10 +7607,6 @@
 "ui:today_s_data_50_claimed": [
 "1adfcf040c",
 "eccacd51dc"
-],
-"ui:today_s_missions_finish_all": [
-"29cb20da34",
-"d7e23acb72"
 ],
 "ui:top_up_data": [
 "e09dac5b56",
