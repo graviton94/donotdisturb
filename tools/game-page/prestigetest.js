@@ -22,6 +22,8 @@ const API = 'http://127.0.0.1:8765/api/';
   if (!card || !card.rows.length) errors.push('result card has no rows');
   // the card pictures what this very reset opened, and Miru waits: no speech bubble over its button
   const opened = await p.evaluate(async () => { const q = await (await fetch('/api/panel')).json(); return [document.querySelectorAll('#cer .rs-og>div').length, Math.min(4, q.backupShop.filter(x => x.open && x.minResets === q.resets).length), window.__miru?.()?.state === 'on']; });
+  const sd = await p.evaluate(() => { const i = document.querySelector('#cer .ce-gain>img').getBoundingClientRect(), g = document.querySelector('#cer .ce-gain'), c = g.getBoundingClientRect(); return getComputedStyle(g).overflow === 'hidden' && i.top >= c.top && i.right <= c.right && i.left >= c.left; });
+  if (!sd) errors.push('Miru sticks out of the gain box');
   if (opened[0] !== opened[1] || opened[2]) errors.push('opened strip or a bubble over the card: ' + opened);
   if (btn) { await btn.click(); await p.waitForTimeout(900); }
   const after = await p.evaluate(() => ({ cer: !!document.getElementById('cer'), sheet: !!document.querySelector('#sheet.open,#sheet-b .bk-hero,#sheet-b [data-act="buyBackup"]') }));

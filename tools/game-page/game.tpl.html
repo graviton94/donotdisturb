@@ -1058,7 +1058,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .lvb small{opacity:.6;font-size:.8em;margin-left:1px}
 .pv-ocx{opacity:.75;white-space:normal}.hh-why{opacity:.8}
 /* mascot J placements (12-12) */
-.ch2 .top img.ch2-miru{height:88px;animation:none;filter:none}.ch2h img.ch2h-miru{width:44px;height:44px;margin:-12px 0 -10px;object-fit:contain}#sheet .book-hero img.bk-miru{width:64px;height:64px;flex:none;margin:-6px 0}.hh-miru{display:block;width:120px;height:120px;margin:4px auto 0}
+.ch2 .top img.ch2-miru{height:88px;animation:none;filter:none}#sheet .book-hero img.bk-miru{width:64px;height:64px;flex:none;margin:-6px 0}.hh-miru{display:block;width:120px;height:120px;margin:4px auto 0}
 /* role rule (docs/design/ui-style-roles.md): pop-ups get the cartoon outline, sheets and board chips stay soft */
 .hud-help-card .hh-bar{height:12px;margin:8px 2px 10px;border:2px solid #2A1E14;border-radius:8px;background:#ECE7F3;box-sizing:content-box}.hud-help-card .hh-bar i{border-radius:6px}.hud-help-card .mbtn{border:2px solid #2A1E14;box-shadow:0 3px 0 #2A1E14}.hud-help-card .mbtn:active:not([disabled]){transform:translateY(2px);box-shadow:0 1px 0 #2A1E14}.hud-help-card .mbtn.green{background:linear-gradient(180deg,#3BD174,#16944A)}.hud-help-card .mbtn.tonal{background:#FFFDF8;color:#2A1E14}.aq-card .mbtn{border:2px solid #2A1E14;box-shadow:0 3px 0 #2A1E14}.aq-card .mbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #2A1E14}.aq-card .mbtn.green{background:linear-gradient(180deg,#3BD174,#16944A)}.aq-card .mbtn.gold{box-shadow:0 3px 0 #2A1E14,0 6px 18px rgba(255,170,0,.38)}.hud-help-card .mbtn[disabled]{background:#ECE7F3;color:#8F84A3;border-color:#B8B0C8;box-shadow:0 3px 0 #B8B0C8}
 .lv-bar{height:12px;margin-top:8px;border:2px solid #2A1E14;border-radius:8px;background:#ECE7F3;overflow:hidden}.lv-bar i{display:block;height:100%;min-width:6px;border-radius:6px;background:linear-gradient(#7FA2FF,#3A6BFF)}.lv-road .lr-n{display:flex;align-items:center;gap:8px;height:46px;padding:0 12px 0 8px;border:2px solid #2A1E14;border-radius:14px;background:#FFFDF8;color:#2A1E14;box-shadow:0 3px 0 #2A1E14;text-align:left}.lv-road .lr-n>b{flex:none;min-width:46px;padding:4px 0;border-radius:9px;background:#EDE8F5;color:#5A5070;font:800 12px/1 var(--font);text-align:center}.lv-road .lr-n.next{background:#FFF3C4}.lv-road .lr-n.next>b{background:#3A6BFF;color:#fff}.lr-it{flex:1;display:flex;align-items:center;gap:4px;min-width:0}.lr-it i{flex:none;width:26px;height:26px;border-radius:7px;overflow:hidden;display:grid;place-items:center}.lr-it i svg,.lr-it i img{width:100%;height:100%}.lr-it em{margin-left:2px;font:800 13.5px/1.2 var(--font);font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.lv-road .lr-n small{flex:none;font:700 11.5px/1 var(--font);color:#8F84A3}.lv-road .lr-n.next small{color:#C47A00}
@@ -1079,7 +1079,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .dk-t b{max-width:100%;font:700 11.5px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t span{font:600 10.5px/1.1 var(--font);color:var(--m-on-sv);white-space:nowrap}
 .dk-head{align-items:center}.dk-head>span{margin-left:auto}.dk-head .dk-auto{height:30px;padding:0 12px;margin-left:8px;font-size:12.5px;gap:4px}.dk-head .dk-auto .ic{color:#fff}
 .dk-info{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:38px;margin:8px 0 2px;border:0;border-radius:12px;background:color-mix(in srgb,var(--m-primary) 12%,transparent);color:var(--m-primary);font:800 13px/1 var(--font);cursor:pointer}
-.dk-t.empty{background:transparent;border:1.5px dashed var(--m-outline,var(--dash));color:var(--m-on-sv);font:600 12px/1 var(--font)}
+.dk-t.empty i{font:900 24px/1 var(--font)}.dk-t.empty{height:auto;min-height:54px;background:transparent;border:1.5px dashed var(--m-outline,var(--dash));color:var(--m-on-sv);font:600 12px/1 var(--font)}
 .dk-t.sel{border-color:var(--m-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-primary) 25%,transparent);transform:translateY(-2px)}
 .pick>.dk-t{border-color:color-mix(in srgb,var(--m-primary) 45%,transparent);border-style:dashed}
 .dk-own.pick{background:color-mix(in srgb,var(--m-primary) 8%,transparent)}
@@ -1361,10 +1361,13 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or r
 .ce-r>span{position:relative;opacity:.8}.ce-r>b{font-weight:900}
 .ce-r.gone>span,.ce-r.gone>b{opacity:.45}
 .ce-strike{position:absolute;left:-2px;right:-2px;top:50%;height:1.5px;background:currentColor;opacity:.7;transform-origin:left}
-.ce-gain{margin-top:10px;padding-top:10px;border-top:1px dashed #8884}
-.ce-gain>span{display:block;font:800 13px/1.2 var(--font);opacity:.75}
-.ce-gv{position:relative;height:92px;margin:0 auto}
-.ce-extra{min-height:8px}.ce-extra h5{margin:10px 0 7px;font:800 13px/1 var(--font);color:#14904A}.ce-card>.ce-sd{position:absolute;right:4px;bottom:calc(100% - 13px);width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 3px 5px #0006)}
+/* the gain sits in its own colour box and Miru stands inside that box, never over its edge */
+.ce-gain{position:relative;overflow:hidden;height:122px;box-sizing:border-box;margin-top:12px;padding:15px 0 0 8px;border-radius:20px;color:#fff;text-align:left;background:repeating-conic-gradient(from 0deg at 30% 60%,#ffffff1f 0 9deg,#fff0 9deg 20deg),radial-gradient(circle at 30% 60%,#7CC8FF,#2C7FD6 45%,#122B66)}
+.ce-gain.sync{background:repeating-conic-gradient(from 0deg at 30% 60%,#ffffff1f 0 9deg,#fff0 9deg 20deg),radial-gradient(circle at 30% 60%,#C6A2FF,#7A44E0 45%,#2B1476)}
+.ce-gain>span{display:block;padding-left:8px;font:800 14px/1.2 var(--font)}
+.ce-gain>img{position:absolute;right:0;bottom:-14px;width:124px;height:124px;object-fit:contain}
+.ce-gv{position:relative;height:72px;margin-top:4px}
+.ce-extra{min-height:8px;padding-top:4px}.ce-extra h5{margin:10px 0 7px;font:800 13px/1 var(--font);color:#14904A}
 .ce-btns{display:grid;gap:8px;margin-top:12px}
 #l3{display:none!important}
 .ce-medal{z-index:2}.ce-medal>img{position:absolute;inset:0}
@@ -1435,7 +1438,8 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or r
 .uph .upgrade-shortfall{grid-column:1/-1;margin:0;padding:0 4px 2px;border:0;background:none;color:#FFD54A;text-align:center;font:700 12.5px/1.2 var(--font)}
 /* section titles read as titles, with their count beside them */
 #sheet .h3{display:flex;align-items:center;gap:8px;margin:24px 2px 10px;color:var(--m-on-surface);font:900 17px/1.3 var(--font);letter-spacing:-.01em}#sheet .h3>.note{margin:0;font:800 13px/1 var(--font);color:var(--m-on-sv);padding:5px 9px;border-radius:99px;background:#0000000d}#sheet .att-mis .h3{margin-top:0;font-size:15px}#sheet .att-mis{background:var(--g-card);border:1px solid var(--g-line)}
-.ec-sl{display:flex;gap:8px;margin:0 0 12px}.ec-sl>div{flex:0 0 calc(25% - 6px);min-width:0;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;border:2px dashed #B9C0E0;color:#8A93BE}
+.ec-sl{display:flex;gap:8px;margin:0 0 12px}.ec-sl:has(>.miru-hint)>div{flex:0 0 calc(25% - 6px)}.ec-sl>div{flex:1 1 0;max-width:calc(50% - 4px);min-width:0;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;border:2px dashed #B9C0E0;color:#8A93BE}
+.ec-sl .miru-hint{flex:1;margin:0 0 0 58px!important;align-self:center}
 .ec-sl>div.on{border:2px solid #FFC23D;background:linear-gradient(170deg,#FFFBEA,#FFE9B0);color:#2A1E14}.ec-sl i{font:900 26px/1 var(--font)}.ec-sl b{max-width:94%;font:800 11px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ec-sl img{width:38px;height:38px;object-fit:contain}
 #sheet .ec{background:var(--g-card);border:1px solid var(--g-line)}#sheet .ec.eq{border:2px solid #FFC23D;background:#FFFBEC}#sheet .ec .m{color:var(--m-on-sv)}
 #sheet .ec .btn[data-act=buyEvent]:not(:disabled){background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;font-weight:900;box-shadow:0 3px 0 #0E6B33;text-shadow:0 1px 0 #0E6B3388}
@@ -1532,7 +1536,7 @@ html:lang(en) .sx-promo h3{font-size:25px;white-space:nowrap}html:lang(en) .offe
 #sheet .px-empty{border:0;background:radial-gradient(circle at 50% 40%,#fff,#E6DFFF 75%);border-radius:22px;padding:22px 16px 24px;font:800 15px/1.4 var(--font);color:var(--m-on-surface);opacity:1}#sheet .px-empty img{display:block;width:132px;height:132px;margin:0 auto 10px;object-fit:contain}
 .wl-now{display:flex;align-items:center;gap:12px;margin-bottom:12px;background:linear-gradient(135deg,#FFF3C4,#FFDf86)!important}.wl-now img{width:58px;height:58px;object-fit:contain;flex:none}.wl-now small{display:block;font:700 12px var(--font);color:#7A5200}.wl-now b{font:400 32px/1.1 "Black Han Sans",sans-serif;color:#2A1E14}.wl-go button{height:56px!important}.wl-go button>svg{width:24px;height:24px;flex:none}.wl-go span{flex:1}
 @media (min-height:621px){.ce-card{top:calc(max(120px,19vh) + 46px)}}
-@media (max-height:700px){.ce-card{padding:14px 16px 14px}.ce-card>strong{margin-bottom:6px}.ce-card .ce-r{padding:3px 4px}.ce-card .ce-gv{height:80px;margin-top:-6px}.ce-card .rs-og>div{padding:6px 2px}.ce-card .rs-og img{width:28px;height:28px}}
+@media (max-height:700px){.ce-card{padding:14px 16px 14px}.ce-card>strong{margin-bottom:6px}.ce-card .ce-r{padding:3px 4px}.ce-gain{height:108px;margin-top:8px;padding-top:9px}.ce-gain>img{width:112px;height:112px}.ce-card .rs-og>div{padding:6px 2px}.ce-card .rs-og img{width:28px;height:28px}}
 #sheet .pst-ct{--p1:#FFE79A;--p2:#FF9A3D;--p3:#C2410C;--p4:#8A2C06}#sheet .ct-plan{--p1:#C7F3FF;--p2:#4B8DF5;--p3:#3426A8;--p4:#231875}#sheet .ct-spam{--p1:#FFD0DC;--p2:#F0507A;--p3:#8C1D5C;--p4:#621243}#sheet .pst-ct .pst-t b{font-size:27px;color:#fff}#sheet .ct-miru{width:104px;height:104px;margin:-6px -4px -6px -8px}.ct-rule{font:700 13px/1.4 var(--font);word-break:keep-all;text-wrap:balance}
 .ct-dk{padding:12px 14px;margin-bottom:12px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-line)}.ct-dkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:800 13px/1.2 var(--font);color:var(--m-on-surface)}.ct-dkh span{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:12px;background:#FFE3EE;color:#A8123F;font-size:12px}.ct-apps{--w:min(42px,calc((100vw - var(--in,60px) - (var(--n) - 1)*8px)/var(--n)));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ct-apps i{width:var(--w);height:var(--w);border-radius:28%;overflow:hidden}.ct-apps i>*{width:var(--w);height:var(--w)}
 .ct-me{display:flex;gap:8px;margin-bottom:12px}.ct-me>div{flex:1;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#FFF3C4,#FFDF86);color:#2A1E14}.ct-me .ct-nx{flex:1.4;background:linear-gradient(135deg,#DDF2FF,#B9DBFF)}.ct-me small,.ct-me span{display:block;font:700 12px/1.2 var(--font)}.ct-me em{display:block;margin-top:5px;font:800 12px/1.2 var(--font);color:#C0271B}.ct-me b{display:block;margin-top:5px;font:900 21px/1.1 var(--font);word-break:keep-all}
@@ -1670,6 +1674,7 @@ body.grow-in #spot#spot#spot{visibility:visible}
 #sheet .first-sheet-help+.miru-hint{display:none}
 .own-h em{font-style:normal;opacity:.6}.own-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;padding:4px 0 10px}
 .own-a{position:relative;display:grid;justify-items:center;gap:5px;padding:0;border:0;background:none;color:var(--m-on-surface);min-width:0}.own-a img,.own-a svg:not(.ic){width:48px;height:48px;border-radius:13px}
+.shut-g .own-a{align-content:start}#sheet .shut-g .own-a span{white-space:normal;overflow:visible;word-break:keep-all;min-height:26px;display:grid;place-items:center}.shut-g .own-a>:is(img,svg){filter:grayscale(1);opacity:.5}.shut-g .own-a em{padding:3px 7px;border-radius:8px;background:#4A5163;color:#fff;font:800 11px/1 var(--font);font-style:normal;white-space:nowrap}.shut-g .soon>:is(img,svg){filter:none;opacity:1}.shut-g .soon em{background:#1D5FD0}
 .own-a span{max-width:100%;font:700 11px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.own-a i{position:absolute;top:-4px;left:50%;margin-left:14px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#1FA85A;border:2px solid var(--m-s-low,#fff)}.own-a i .ic{width:11px;height:11px}
 @media (prefers-reduced-motion:reduce){.shero.can .appi{animation:none}}
 /* first Bug Time: one corrupted card before the 30 s start (no clock runs while it is open) */
@@ -4793,7 +4798,7 @@ async function ceSlamPump(lay, sk, o) {
 // the shared ending: lost lines go by small and quick, the gain slams in last, then what opened and the buttons; Miru stands on the card's edge
 async function ceResult(lay, sk, o) {
   const K = CE.SK[sk];
-  const card = ceEl(lay, 'ce-card', {}, `${o.sd ? `<img class="ce-sd" src="img/ui/mascot/${o.sd}.webp" alt="">` : ''}<strong>${o.title}</strong><div class="ce-rows"></div><div class="ce-gain"><span>${o.gainLabel}</span><div class="ce-gv"></div></div><div class="ce-extra"></div><div class="ce-btns"></div>`);
+  const card = ceEl(lay, 'ce-card', {}, `<strong>${o.title}</strong><div class="ce-rows"></div><div class="ce-gain ${sk}"><span>${o.gainLabel}</span><div class="ce-gv"></div><img src="img/ui/mascot/${o.sd}.webp" alt=""></div><div class="ce-extra"></div><div class="ce-btns"></div>`);
   ceA(card, [{ transform: 'translateY(-90px) scale(.9)', opacity: 0 }, { transform: 'translateY(6px) scale(1.01)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 560, fill: 'backwards' });
   await ceWait(460);
   const rows = card.querySelector('.ce-rows');
@@ -4804,8 +4809,8 @@ async function ceResult(lay, sk, o) {
     await ceWait(120);
   }
   await ceWait(300);
-  const gv = card.querySelector('.ce-gv'), gw = Math.min(300, card.clientWidth - 30);
-  const big = ceSticker(gv, o.gain, { shine: 1, glint: 1, x: gw / 2, y: 46, size: 58, pal: K.pal, ink: K.ink, w: gw, h: 92 }); gv.style.width = gw + 'px';
+  const gv = card.querySelector('.ce-gv'), gw = Math.max(150, gv.parentNode.clientWidth - 112);
+  const big = ceSticker(gv, o.gain, { shine: 1, glint: 1, x: gw / 2, y: 36, size: 52, pal: K.pal, ink: K.ink, w: gw, h: 72 }); gv.style.width = gw + 'px';
   ceA(big.el, [{ transform: 'scale(3.2)', opacity: 0 }, { transform: 'scale(.88)', opacity: 1, offset: .55 }, { transform: 'scale(1.06)', offset: .8 }, { transform: 'none' }], { duration: 380 });
   await ceWait(210); sfx.land(); sfx.badge(); buzz([30, 20, 60]); await ceStop(80);
   const cr = card.getBoundingClientRect(), gr = gv.getBoundingClientRect();
@@ -5314,7 +5319,7 @@ function renderDeck(b, st, apps) {
   const selSlot = deckSel?.from === 'slot'; deckOutOk = act.length > minN;
   b.innerHTML = `<div class="dk-power" id="dk-power"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="dk-pw">${P.deckPowerShort || ''}</b><em id="dk-pwd"></em><i class="dk-flash"></i></div>${HSD() ? setHeroHTML() : ''}
     <div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b><span>${$t('deck_min', minN)}</span><button class="mbtn green dk-auto" data-dkauto>${ic('star', 'width:15px;height:15px')}${$t('deck_auto')}</button></div>
-    <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups) : `<div class="dk-t empty" data-dk="empty">${$t('empty')}</div>`).join('')}</div></div>
+    <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups) : `<div class="dk-t empty" data-dk="empty" role="button" aria-label="${$t('empty')}"><i>+</i></div>`).join('')}</div></div>
     ${selSlot ? `<div class="dk-hint on">${deckOutOk ? $t('deck_tap_again') : $t('deck_min_reached', minN)}</div>` : ''}
     ${deckSel ? `<button class="dk-info" data-dkinfo="${deckSel.id}">${ic('info', 'width:15px;height:15px')}${$t('deck_info', byId[deckSel.id]?.name || '')}</button>` : ''}
     <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}${P.sets > 1 ? `<span class="cap">${$t('set_of', P.sets)} ×${Math.round(Math.pow(1.22, P.sets - 1) * 100) / 100}</span>` : ''}</div>
@@ -5381,7 +5386,7 @@ function renderDeck(b, st, apps) {
     }, 120);
   };
   const tap = (kind, id) => {
-    if (kind === 'empty') { if (deckSel?.from === 'own') place(deckSel.id, null); return; }
+    if (kind === 'empty') { if (deckSel?.from === 'own') place(deckSel.id, null); else if (!rest.length) openSheet('shop'); return; }   // nothing spare to put in: the shop is where the next app is
     if (deckSel && deckSel.id === id) { if (kind === 'slot' && deckOutOk) return remove(id); deckSel = null; renderDeck(b, st, apps); return; }
     if (kind === 'own' && deckSel?.from === 'slot') return place(id, deckSel.id);
     if (kind === 'slot' && deckSel?.from === 'own') return place(deckSel.id, id);
@@ -5497,18 +5502,18 @@ function cardsHTML(st) {
   const list = (P.cards || []).filter(c => CARD_T[c.id]); if (!list.length) return '';
   const used = list.filter(c => c.equipped).length, slots = P.eventSlots || 0;
   // the card slots themselves: what is in, what is still open (Miru says a word only while all are empty)
-  const eq = list.filter(c => c.equipped), empty = (slots > 0 && !used && list.some(c => c.open) ? `<p class="note miru-hint">${miruLine('deck_card_empty')}</p>` : '')
-    + (slots > 0 ? `<div class="ec-sl">${Array.from({ length: Math.max(slots, used) }, (_, i) => eq[i] ? `<div class="on">${cardArt(eq[i].id, 'cardi')}<b>${cardName(eq[i].id)}</b></div>` : '<div><i>+</i></div>').join('')}</div>` : '');
+  const eq = list.filter(c => c.equipped), rank = c => c.equipped ? 0 : c.owned ? 1 : 2, live = list.filter(c => c.open || c.owned).sort((x, y) => rank(x) - rank(y) || L(x.price) - L(y.price)), shut = list.filter(c => !c.open && !c.owned).sort((x, y) => x.unlockLevel - y.unlockLevel);
+  const empty = (slots > 0 ? `<div class="ec-sl">${Array.from({ length: Math.max(slots, used) }, (_, i) => eq[i] ? `<div class="on">${cardArt(eq[i].id, 'cardi')}<b>${cardName(eq[i].id)}</b></div>` : '<div><i>+</i></div>').join('')}${slots === 1 && !used && live.length ? `<p class="note miru-hint">${miruLine('deck_card_empty')}</p>` : ''}</div>` : '');
   if (cardSwap && !list.some(c => c.id === cardSwap && c.owned && !c.equipped)) cardSwap = null;
-  return `<div class="h3">${$t('event_cards')} <span class="note">${used}/${slots}</span></div>${empty}${cardSwap ? `<div class="dk-hint on">${$t('card_swap_pick')}</div>` : ''}<div class="ec-g">` + list.map(c => {
-    const btn = !c.open ? `<button class="btn skin off" ${why(false, whyLock(c))}>Lv ${c.unlockLevel}</button>`
-      : !c.owned ? `<button class="btn skin gold" data-act="buyEvent" data-item="${c.id}" ${why(geq(st.wallet, c.price), whyP(c.price, st.wallet))}>${P$h(c.price)}</button>`
+  return `<div class="h3">${$t('event_cards')} <span class="note">${used}/${slots}</span></div>${empty}${cardSwap ? `<div class="dk-hint on">${$t('card_swap_pick')}</div>` : ''}<div class="ec-g">` + live.map(c => {
+    const btn = !c.owned ? `<button class="btn skin gold" data-act="buyEvent" data-item="${c.id}" ${why(geq(st.wallet, c.price), whyP(c.price, st.wallet))}>${P$h(c.price)}</button>`
       : c.equipped ? (cardSwap ? `<button class="btn skin gold" data-swapout="${c.id}">${$t('card_swap_out')}</button>` : `<button class="btn tonal" data-unequip="${c.id}">${$t('unequip')}</button>`)
       : cardSwap === c.id ? `<button class="btn tonal" data-swapcancel>${$t('card_swap_cancel')}</button>`
       : used < slots ? `<button class="btn skin gold" data-equip="${c.id}">${$t('equip')}</button>`
       : `<button class="btn skin gold" data-swapin="${c.id}" ${slots ? '' : 'disabled'}>${$t('card_swap')}</button>`;
-    return `<div class="ec ${c.open ? '' : 'lock'} ${c.equipped ? 'eq' : ''} ${cardSwap === c.id ? 'swap' : ''}"><div class="ec-h">${cardArt(c.id, 'cardi')}<b>${cardName(c.id)}</b></div><div class="m">${cardLine(c.id)}</div>${btn}</div>`;
-  }).sort((x, y) => (y.includes('ec eq') ? 1 : 0) - (x.includes('ec eq') ? 1 : 0)).join('') + '</div>';
+    return `<div class="ec ${c.equipped ? 'eq' : ''} ${cardSwap === c.id ? 'swap' : ''}"><div class="ec-h">${cardArt(c.id, 'cardi')}<b>${cardName(c.id)}</b></div><div class="m">${cardLine(c.id)}</div>${btn}</div>`;
+  }).join('') + '</div>'
+    + (shut.length ? `<div class="pk-lk">${shut.map(c => `<div class="${c.unlockLevel === shut[0].unlockLevel ? 'soon' : ''}">${cardArt(c.id)}<b>${cardName(c.id)}</b><span>Lv ${c.unlockLevel}</span></div>`).join('')}</div>` : '');
 }
 // app collection book: every parody app, owned / seen / silhouette, by tier
 // ---- piece exchange (core Cosmetics): theme, card, title and chain colour; looks are drawn here, the core owns prices and ownership ----
@@ -6310,7 +6315,8 @@ function renderSheet() {
     const inTier = apps.filter(a => !shopTier || a.tier === shopTier), mineL = inTier.filter(a => a.owned);
     const heroA = shopTier ? null : apps.filter(a => !a.owned && a.open).sort((x, y) => L(x.price) - L(y.price))[0]
       || apps.filter(a => !a.owned && !(a.resetsRemaining > 0) && !(a.minResets > (P.resets || 0))).sort((x, y) => x.unlockLevel - y.unlockLevel)[0];
-    const list = inTier.filter(a => !a.owned && a !== heroA);
+    const list = inTier.filter(a => !a.owned && a.open && a !== heroA), byReset = a => a.resetsRemaining > 0 || a.resetsRemaining == null && a.minResets > (P.resets || 0);
+    const shut = inTier.filter(a => !a.owned && !a.open && a !== heroA).sort((x, y) => byReset(x) - byReset(y) || x.unlockLevel - y.unlockLevel), nextLv = shut.length && !byReset(shut[0]) ? shut[0].unlockLevel : 0;
     // S7: nothing left to buy here -> Miru says so, where the next app comes from, and the way on (upgrade)
     let done = '';
     if (!shopTier && !apps.some(a => !a.owned && a.open)) {
@@ -6320,11 +6326,8 @@ function renderSheet() {
     }
     b.innerHTML = done + (heroA ? shopHeroHTML(heroA, st) : '') + `<div class="seg tseg">${[0, ...tiers].map(t => `<button class="${t === shopTier ? 'on' : ''} ${t ? 'trb ' + tierCls(t) + (t >= 9 && t <= 10 ? ' shine' : '') : ''}" data-tier="${t}">${t ? 'T' + t : $t('all')}</button>`).join('')}</div>`
       + list.map(a => {
-        const lock = !a.owned && !a.open;
-        const btn = a.owned ? `<span class="btn own">${$t('owned', ic('check'))}</span>` : lock ? `<button class="btn skin off" ${why(false, whyLock(a))}>${$t('locked', ic('lock'))}</button>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${why(a.canBuy, whyP(a.price, st.wallet))}>${P$h(a.price, a.priceShort)}</button>`;
-        const caps = synCaps(a) + (lock ? `<span class="cap lockc">${a.resetsRemaining > 0 ? $t('resets_left', a.resetsRemaining) : a.resetsRemaining == null && a.minResets > P.resets ? $t('at_reset', a.minResets) : `Lv ${a.unlockLevel}`}</span>` : '');
-        return `<div class="it ${lock ? 'lock' : ''} ${a.tier >= 11 ? 'tc11' : a.tier >= 9 ? 'tc9' : ''}"><button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button><div class="t"><div class="l1"><b>${a.name}</b>${tierCap(a.tier)}</div><div class="caps">${caps}</div>${fxLine(a.id) ? `<div class="fxl">${fxHot(fxLine(a.id))}</div>` : ''}</div>${btn}</div>`;
-      }).join('') + (mineL.length ? `<div class="h3 own-h">${$t('owned_apps')} <em>${mineL.length}</em></div><div class="own-g">${mineL.map(a => `<button class="own-a" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}<span>${a.name}</span><i>${ic('check', 'margin:0')}</i></button>`).join('')}</div>` : '');
+        return `<div class="it ${a.tier >= 11 ? 'tc11' : a.tier >= 9 ? 'tc9' : ''}"><button class="appi" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}</button><div class="t"><div class="l1"><b>${a.name}</b>${tierCap(a.tier)}</div><div class="caps">${synCaps(a)}</div>${fxLine(a.id) ? `<div class="fxl">${fxHot(fxLine(a.id))}</div>` : ''}</div><button class="btn skin gold" data-act="buy" data-id="${a.id}" ${why(a.canBuy, whyP(a.price, st.wallet))}>${P$h(a.price, a.priceShort)}</button></div>`;
+      }).join('') + (shut.length ? `<div class="h3 own-h">${$t('sh_later')} <em>${shut.length}</em></div><div class="own-g shut-g">${shut.map(a => `<button class="own-a ${a.unlockLevel === nextLv && !byReset(a) ? 'soon' : ''}" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}<span>${a.name}</span><em>${byReset(a) ? $t('opens_at_reset', a.minResets) : 'Lv ' + a.unlockLevel}</em></button>`).join('')}</div>` : '') + (mineL.length ? `<div class="h3 own-h">${$t('owned_apps')} <em>${mineL.length}</em></div><div class="own-g">${mineL.map(a => `<button class="own-a" data-info="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id)}<span>${a.name}</span><i>${ic('check', 'margin:0')}</i></button>`).join('')}</div>` : '');
     b.querySelectorAll('[data-tier]').forEach(x => x.addEventListener('click', () => { shopTier = +x.dataset.tier; renderSheet(); }));
     lazyRows(b);
   } else if (sheetKind === 'up') {
@@ -8540,7 +8543,7 @@ function renderChal(b) {
     ${ranked ? weekDays('day') : ''}
     <div class="goo"><button class="mbtn gold big shine cta" id="chal-go" ${left ? '' : 'disabled'}>${left ? $t('start_1_keys') : $t('keys_tomorrow')}</button></div>
     ${ranked ? `<div class="ct-left">${$t('chal_done')} ${PIECE} ×1</div>` : `<div class="ch2r"><div><img src="img/ui/gift.webp" alt=""><span>${$t('chal_done')}<b>${PIECE} ×1</b></span></div><div><img src="img/ui/rosette.webp" alt=""><span>${$t('chal_new_best')}<b>${PIECE} ×2</b></span></div></div>`}
-    <div id="rank-last" class="rank"></div><div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt=""><span id="rank-h">${$t('rank_week')}</span><span class="note">${$t('rank_resets')}</span></div><div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
+    <div id="rank-last" class="rank"></div><div class="ch2h"><span id="rank-h">${$t('rank_week')}</span><span class="note">${$t('rank_resets')}</span></div><div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
   hold(); wireChalTabs(b);
   $('chal-go').onclick = startChallenge; wireGrow(b);
   loadRank(ranked).then(dayRise, dayRise);
@@ -8686,7 +8689,7 @@ function renderContest(b, hold) {
     <div id="ct-call"></div>
     <div id="ct-rec">${contestRecord(c.theme)}</div>
     <div id="rank-last" class="rank"></div>
-    <div class="ch2h"><img class="ch2h-miru" src="img/ui/mascot/j04.webp" alt=""><span id="rank-h">${$t('rank_week')}</span><span class="note">${$t('rank_resets')}</span></div>
+    <div class="ch2h"><span id="rank-h">${$t('rank_week')}</span><span class="note">${$t('rank_resets')}</span></div>
     <div id="rank-list" class="rank"><div class="note">${$t('loading')}</div></div>`;
   hold(); wireChalTabs(b); $('contest-go').onclick = startContest; wireGrow(b); if (!shut) contestCall(); contestClock(); loadContestRank().then(dayRise, dayRise);
 }
@@ -10205,7 +10208,7 @@ async function focusShopApp(id) {
     if (!id) return;
     revealRows($('sheet-b'));
     const button = $('sheet-b').querySelector(`[data-act="buy"][data-id="${id}"]`);
-    const row = button?.closest('.it,.shero') || $('sheet-b').querySelector(`[data-info="${id}"]`)?.closest('.it,.shero');
+    const row = button?.closest('.it,.shero') || $('sheet-b').querySelector(`[data-info="${id}"]`)?.closest('.it,.shero,.own-a');
     if (!row) return;
     const list = $('sheet-b');
     const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
@@ -10739,7 +10742,7 @@ function renderAlbum(b) {
   const lv = bondLevel(), need = bondNeed(), lo = BOND_LV[lv - 1], hi = BOND_LV[lv] ?? lo, pct = need ? Math.round((BOND.h - lo) / Math.max(1, hi - lo) * 100) : 100;
   const art = lv >= 9 ? 'n08' : lv >= 6 ? 'n07' : lv >= 3 ? 'n05' : 'i03';
   const day = ts => new Date(ts).toLocaleDateString(I18N.lang, { month: 'short', day: 'numeric' });
-  b.innerHTML = `<div class="book-hero al-hero pst pst-al"><img class="bk-miru" src="img/ui/mascot/${art}.webp" alt=""><b>${HEART}${lv}</b><div class="bk"><div class="note">${$t('album_bond', lv)} · ${need ? $t('album_next', need) : $t('album_max')}</div><div class="prog"><i style="width:${pct}%"></i></div></div></div>
+  b.innerHTML = `<div class="book-hero al-hero pst pst-al"><img class="bk-miru" src="img/ui/mascot/${art}.webp" alt=""><b>${HEART}${lv}</b><div class="bk"><div class="note">${$t('album_bond', lv)}<br>${need ? $t('album_next', need) : $t('album_max')}</div><div class="prog"><i style="width:${pct}%"></i></div></div></div>
     <div class="h3">${$t('album_hero')} <span class="note">${albumCount()}/${ALBUM.length}</span></div>
     <div class="al-g">${ALBUM.map(a => { const m = BOND.mem[a.k];
       return m ? `<div class="al-i own"><img src="img/ui/${a.art}.webp" alt=""><b>${a.t()}</b><span>${m.d ? day(m.d) : ''}${a.v && m.v ? ' · ' + a.v(m.v) : ''}</span></div>`
