@@ -1752,13 +1752,9 @@
 "3e2dd9cc44",
 "b3cba0ce58"
 ],
-"ui:ch_last": [
-"615385fe72",
-"2c299abc05"
-],
 "ui:ch_mine": [
-"42ee8c06bd",
-"cc562fe36d"
+"90944b3566",
+"22e5ebe410"
 ],
 "ui:ch_passed": [
 "dbec3be639",
@@ -1823,6 +1819,10 @@
 "ui:challenge_already_running": [
 "897b182217",
 "f1553473aa"
+],
+"ui:champ_title": [
+"3a49b4169c",
+"88af911017"
 ],
 "ui:charged_battery_2": [
 "a414bdec9d",
@@ -2212,6 +2212,10 @@
 "2cc0f6ea5f",
 "1433a7d98b"
 ],
+"ui:ct_behind": [
+"683f2d42a3",
+"d953f11b4a"
+],
 "ui:ct_call": [
 "907af79ddb",
 "36911a53db"
@@ -2231,6 +2235,10 @@
 "ui:ct_caught_row": [
 "67ba62631a",
 "99ff5aa6c6"
+],
+"ui:ct_lead": [
+"977d536279",
+"f895437573"
 ],
 "ui:ct_p_burst": [
 "622c6aa62c",
@@ -3946,7 +3954,7 @@
 ],
 "ui:ib_sec_gifts": [
 "ffbfd74c51",
-"b8d79cb3a1"
+"ec94b10a89"
 ],
 "ui:ib_until_today": [
 "0c38eb9491",
@@ -9085,8 +9093,8 @@
 "c6f4937faa"
 ],
 "ui:wk_crown": [
-"3175cc800b",
-"4dc520ccd3"
+"2a4ee79931",
+"877c59fc13"
 ],
 "ui:wk_later": [
 "34540897fa",

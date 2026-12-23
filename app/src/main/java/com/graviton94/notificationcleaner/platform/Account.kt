@@ -203,6 +203,10 @@ class Account(private val context: Context) {
         // the player to overtake next
         over.orderBy(key, com.google.firebase.firestore.Query.Direction.ASCENDING).limit(1).get().await()
             .documents.firstOrNull()?.let { out.put("next", row(it).put("rank", above)) }
+        // and the one right behind, only a nicety: the ladder still opens without it
+        runCatching { room.whereLessThan(key, value).orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING).limit(1).get().await() }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
+            ?.documents?.firstOrNull()?.let { out.put("below", row(it).put("rank", above + 2)) }
         return out
     }
 

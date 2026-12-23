@@ -1422,6 +1422,8 @@
  "miru_reminders_contest_sub": "Once before the week ends, if you have a rank",
  "cup_t": "My trophies",
  "cup_first": "Win your first in the contest",
+ "ct_behind": "Right behind",
+ "ct_lead": "{0} pts",
  "ct_call": "Remind me before it ends",
  "ct_call_on": "Reminder is on",
  "miru_reminders_unavailable": "Check your phone settings to enable notifications",
@@ -1807,7 +1809,7 @@
  "ret_full": "Full at {0}",
  "ib_none": "No gifts right now",
  "ib_none_sub": "Check-ins, daily missions, the app book and achievements send gifts here",
- "ib_sec_gifts": "Gifts (all in \"Claim all\")",
+ "ib_sec_gifts": "Gifts",
  "ib_ad_reset": "Refills at midnight",
  "ib_ad_left": "{0} left today",
  "ib_why_attendance": "For dropping by today",
@@ -2104,8 +2106,8 @@
  "miru_rv_invite": "Everyone's in the contest!|Let's take them on too!",
  "g19_weekly_sum": "Sum of daily bests",
  "my_pass_daily": "Daily data",
- "ch_last": "Last week’s champion",
- "ch_mine": "My crown",
+ "champ_title": "{0} Champion",
+ "ch_mine": "My title",
  "ch_passed": "Champion passed!",
- "wk_crown": "I wear the crown this week"
+ "wk_crown": "New title this week"
 }

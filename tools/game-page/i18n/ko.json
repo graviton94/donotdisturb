@@ -1422,6 +1422,8 @@
  "miru_reminders_contest_sub": "순위가 있는 주, 끝나기 전에 한 번",
  "cup_t": "내 트로피",
  "cup_first": "주간전에서 첫 트로피 받기",
+ "ct_behind": "바로 뒤",
+ "ct_lead": "{0}점 차",
  "ct_call": "끝나기 전에 부르기",
  "ct_call_on": "끝나기 전에 부를게요",
  "miru_reminders_unavailable": "휴대폰 설정에서 알림을 켜 주세요",
@@ -2104,8 +2106,8 @@
  "miru_rv_invite": "다들 주간전 하던데요?|우리도 한번 붙어 봐요!",
  "g19_weekly_sum": "하루 최고점 합산",
  "my_pass_daily": "매일 데이터",
- "ch_last": "지난주 챔피언",
- "ch_mine": "내 왕관",
+ "champ_title": "{0} 챔피언",
+ "ch_mine": "내 칭호",
  "ch_passed": "챔피언 추월!",
- "wk_crown": "이번 주 왕관은 내 거"
+ "wk_crown": "이번 주 새 칭호"
 }
