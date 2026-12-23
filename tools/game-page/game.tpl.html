@@ -1311,7 +1311,7 @@ body.stage-fold :is(#stage-lv,#stage-goal){opacity:0!important;pointer-events:no
 #mrest.dot i{display:block}
 #mrest[hidden]{display:none}
 #miru{position:fixed;z-index:var(--z-mascot);right:8px;bottom:calc(var(--sb,0px) + 86px);display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;transform:translateX(calc(100% + 40px))}
-body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83}   /* a help card or reward popup sits over Miru's chat, never under it */
+body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83;visibility:hidden}   /* a help card or reward popup has Miru on it already: her chat waits behind it */
 #miru.l{right:auto;left:8px;align-items:flex-start;transform:translateX(calc(-100% - 40px))}
 #miru .ab{position:relative;width:140px;height:140px;object-fit:contain;object-position:bottom;margin:0 10px;filter:drop-shadow(0 4px 8px #0004);transition:width .2s,height .2s}
 #miru.peek .ab{pointer-events:auto;cursor:pointer;width:140px;height:140px;margin:0}
@@ -1617,7 +1617,7 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 .ru-n{display:flex;align-items:center;gap:9px}.ru-n u{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#E6E1DC;color:#8A8078;font:900 12px/1 var(--font);text-decoration:none}.ru-n u.on{width:31px;height:31px;background:linear-gradient(180deg,#FFD45A,#FF8A1C);color:#3A1C00;font-size:16px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #FF8A1C}
 #sheet .first-sheet-help.ru{--a:#8FA8FF;--b:#3F62E0;display:flex;align-items:stretch;gap:0;margin:0 0 12px;padding:0;border-radius:18px;background:linear-gradient(100deg,#E8EDFF,#F6F8FF);color:#22307E}#sheet .first-sheet-help.ru::before{content:none}.first-sheet-help .ru-w img{object-fit:contain}
 .aq-card.lu{padding:0 20px 20px;overflow:visible}.lu-s{position:relative;width:calc(100% + 40px);height:190px;margin:0 -20px;border-radius:25px 25px 0 0;overflow:hidden}.lu-s .lg-st{position:absolute;inset:0;margin:0;border-radius:0}.lu-b{position:absolute;z-index:2;left:50%;bottom:19px;width:118px;margin-left:-59px;transform-origin:50% 100%;line-height:0}.lu-o{opacity:0}.lu-b svg{filter:drop-shadow(0 5px 8px #0006)}.lu-r{position:absolute;z-index:1;left:50%;top:58px;width:110px;height:110px;margin-left:-55px;border-radius:50%;box-sizing:border-box;border:12px solid color-mix(in srgb,var(--la) 40%,#fff);opacity:0}
-.lu-l{position:absolute;z-index:3;left:0;right:0;bottom:0;height:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--la) 45%,#fff) 0 6px,var(--lc) 6px)}#acquisition .aq-card.lu>.aq-h{margin-top:14px;background:#5B35C8}@media (max-height:700px){#acquisition:has(.lu){padding-top:130px}}.aq-card.lu .aq-btns{flex-direction:row}.aq-card.lu .aq-btns .mbtn{flex:1;min-height:52px;height:52px}.aq-card.lu>strong{font:400 31px/1.15 "Black Han Sans",var(--font)}.lu-rail{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0 2px;height:48px}.lu-rail i{position:relative;line-height:0}.lu-rail i+i::before{content:"";position:absolute;right:100%;top:50%;width:16px;height:4px;margin-top:-2px;background:#D9D3E6}.lu-rail .was+i::before,.lu-rail .on::before{background:#FFB52E!important}.lu-rail i:not(.on):not(.was){filter:grayscale(1) opacity(.42)}.lu-rail .on{transform:scale(1.3);z-index:1}
+.lu-l{position:absolute;z-index:3;left:0;right:0;bottom:0;height:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--la) 45%,#fff) 0 6px,var(--lc) 6px)}#acquisition .aq-card.lu>.aq-h{margin-top:14px;background:#5B35C8}@media (max-height:700px){#acquisition:has(.lu){padding-top:20px}}.aq-card.lu .aq-btns{flex-direction:row}.aq-card.lu .aq-btns .mbtn{flex:1;min-height:52px;height:52px}.aq-card.lu>strong{font:400 31px/1.15 "Black Han Sans",var(--font)}.lu-rail{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0 2px;height:48px}.lu-rail i{position:relative;line-height:0}.lu-rail i+i::before{content:"";position:absolute;right:100%;top:50%;width:16px;height:4px;margin-top:-2px;background:#D9D3E6}.lu-rail .was+i::before,.lu-rail .on::before{background:#FFB52E!important}.lu-rail i:not(.on):not(.was){filter:grayscale(1) opacity(.42)}.lu-rail .on{transform:scale(1.3);z-index:1}
 /* Miru leans over the card's top edge and says her line above it */#chres:has(.cr-mi){padding-top:140px}#chres .cr-mi{position:absolute;z-index:-1;left:0;right:0;bottom:calc(100% - 26px);height:172px}#chres .cr-mi .pt-m{position:absolute;left:50%;bottom:0;width:172px;height:172px;margin:0 0 0 -86px;filter:drop-shadow(0 0 14px #0004)}#chres .cr-mi:has(.cr-say) .pt-m{left:0;margin-left:2px}#chres .cr-say{position:absolute;left:172px;bottom:74px;max-width:calc(100% - 176px);box-sizing:border-box}#chres .cr-tu{left:auto;right:14px;transform:rotate(4deg)}
 @media (max-height:700px){#chres:has(.cr-mi){padding-top:100px}#chres .cr-mi{height:126px}#chres .cr-mi .pt-m{width:126px;height:126px;margin-left:-63px}#chres .cr-say{left:132px;bottom:58px}}
 .cr-say{position:relative;margin:0;max-width:156px;padding:11px 14px;border:2px solid #2A1E14;border-radius:16px;background:#FFFDF5;color:#2A1E14;font:800 15px/1.35 var(--font);text-align:left;word-break:keep-all;text-wrap:balance;transform-origin:0 50%}.cr-say::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;margin-top:-6px;background:#FFFDF5;border:solid #2A1E14;border-width:0 0 2px 2px;transform:rotate(45deg)}
@@ -1723,7 +1723,8 @@ body.grow-in #spot#spot#spot{visibility:visible}
 /* ②A light rays behind the icon stay inside the card: the clip box is the card itself (inset 0, same radius, overflow hidden) */
 .aq-tile{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:26px;background:linear-gradient(var(--t1),var(--t2));border:3px solid var(--t3);box-shadow:inset 0 3px 0 #fff9,0 8px 18px #0003;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both}.reduce .aq-tile{animation:none}
 #acquisition .aq-anc{position:relative;display:grid;justify-items:center;width:min(100%,350px)}#acquisition .aq-anc>.aq-card{width:100%}
-#acquisition .aq-miru{position:absolute;left:50%;margin-left:-80px;top:-126px;width:160px;height:160px;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 10px #0005)}
+#acquisition .aq-miru{position:absolute;z-index:2;left:-2px;bottom:-17px;width:132px;height:132px;border-radius:0;pointer-events:none;filter:drop-shadow(0 2px 6px #0006)}
+#acquisition .aq-card.aq-m .aq-fx2{bottom:auto;height:calc(var(--ry) + 92px);border-radius:25px 25px 0 0;border-bottom:4px solid var(--t3,#D08A10);-webkit-mask:none;mask:none}#acquisition .aq-card.aq-m .aq-icon{left:52px;margin-bottom:26px}#acquisition .aq-card.aq-m .aq-stamp{left:auto;right:-22px;top:4px;rotate:7deg}
 .aq-stage{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 34%,var(--s2),var(--s1))}
 .aq-fx2{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1;-webkit-mask:linear-gradient(#000 calc(var(--ry,90px) + 34px),#0000 calc(var(--ry,90px) + 68px));mask:linear-gradient(#000 calc(var(--ry,90px) + 34px),#0000 calc(var(--ry,90px) + 68px))}#acquisition .aq-card>strong,#acquisition .aq-card>span{position:relative;text-shadow:0 0 3px var(--m-s-low,#fff),0 0 8px var(--m-s-low,#fff),0 0 14px var(--m-s-low,#fff)}.aq-fx2>i{position:absolute;left:50%;top:var(--ry,90px);background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0;will-change:transform,opacity}
 .aq-shine{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:20px;overflow:hidden;pointer-events:none}
@@ -1861,10 +1862,10 @@ button.it .t{text-align:center}
 #sheet .pst.book-hero img.bk-miru,#sheet .pst-at .at-m,#sheet .pst .ct-miru{align-self:flex-end;width:118px;height:118px;margin:-12px -8px -33px -12px;filter:drop-shadow(0 2px 6px #0005)}
 .lg-st .lg-sh{margin:-12px -10px 0;min-height:88px;padding:0 108px 0 12px;box-sizing:border-box;overflow:hidden;background:linear-gradient(#0000,#0004);border-bottom:4px solid color-mix(in srgb,var(--la) 70%,#fff)}.lg-st .lg-sh img{position:absolute;right:4px;bottom:-19px;width:116px;height:116px;margin:0;filter:drop-shadow(0 2px 6px #0006)}
 #sheet .ch2 .top{align-items:flex-end;margin-bottom:0;padding-bottom:0;overflow:hidden}#sheet .ch2 .top img.ch2-miru{width:104px;height:104px;margin:-6px -4px -13px -8px;object-fit:contain}#sheet .ch2 .top>div{align-self:center;padding-bottom:8px}#sheet .ch2 .top+.ct-apps{margin-top:0;border-top:3px solid #A98BFF}
-#hud-detail:has(.be){padding-top:150px}.hud-help-card.be{padding:0 16px 16px;border:0}.hud-help-card.be .x{color:#fff;z-index:2}
-.be-top{position:relative;margin:0 -16px 14px;padding:19px 44px 17px;border-radius:26px 26px 0 0;color:#fff;background:radial-gradient(#ffffff24 1.3px,transparent 1.5px) 0 0/12px 12px,linear-gradient(180deg,var(--h1,#4B8DFF),var(--h2,#2450C8));box-shadow:inset 0 3px 0 #ffffff59}.be-top.gn{--h1:#35C46E;--h2:#0F8446}.be-top.gd{--h1:#FFB52E;--h2:#D97700}.be-top.vi{--h1:#9160F5;--h2:#5227B8}
-.be-top b{display:block;font:400 23px/1.25 "Black Han Sans",var(--font);letter-spacing:.01em;text-shadow:0 2px 0 #0004;word-break:keep-all;text-wrap:balance}.be-m{position:absolute;z-index:-1;left:50%;top:-143px;width:172px;height:172px;margin-left:-86px;object-fit:contain;filter:drop-shadow(0 0 14px #0004)}
-@media (max-height:700px){#hud-detail:has(.be){padding-top:104px}.hud-help-card .lv-road>:nth-child(n+5){display:none}.be-top b{font-size:20px}.be-m{top:-98px;width:122px;height:122px;margin-left:-61px}}
+.hud-help-card.be{padding:0 16px 16px;border:0}.hud-help-card.be .x{color:#fff;z-index:2}
+.be-top{position:relative;display:flex;align-items:center;min-height:116px;box-sizing:border-box;margin:0 -16px 14px;padding:14px 40px 14px 134px;border-radius:25px 25px 0 0;border-bottom:4px solid #0003;overflow:hidden;text-align:left;color:#fff;background:radial-gradient(#ffffff24 1.3px,transparent 1.5px) 0 0/12px 12px,linear-gradient(180deg,var(--h1,#4B8DFF),var(--h2,#2450C8));box-shadow:inset 0 3px 0 #ffffff59}.be-top.gn{--h1:#35C46E;--h2:#0F8446}.be-top.gd{--h1:#FFB52E;--h2:#D97700}.be-top.vi{--h1:#9160F5;--h2:#5227B8}
+.be-top b{display:block;font:400 23px/1.25 "Black Han Sans",var(--font);letter-spacing:.01em;text-shadow:0 2px 0 #0004;word-break:keep-all;text-wrap:balance}.be-m{position:absolute;left:8px;bottom:-17px;width:126px;height:126px;object-fit:contain;filter:drop-shadow(0 2px 6px #0004)}
+@media (max-height:700px){.hud-help-card .lv-road>:nth-child(n+5){display:none}.be-top b{font-size:20px}.be-top{min-height:98px;padding-left:118px}.be-m{width:108px;height:108px;bottom:-14px}}
 .miru-empty img{clip-path:inset(0 0 13% 0);margin-bottom:-19px}.miru-empty p{min-width:170px;padding-top:12px;border-top:4px solid #FFC23D}
 #sheet .ib-hero2{overflow:hidden;min-height:104px;margin-top:4px}.ib-hero2 .ib-miru{left:6px;bottom:-15px;width:112px;height:112px}.ib-hero2::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #FFC23D;pointer-events:none}.ib-hero2.none::after{display:none}
 .px-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 12px;padding:2px}.px-tabs::-webkit-scrollbar{display:none}
@@ -3862,7 +3863,7 @@ function play(o, quiet = false) {
   if (o.liveEventExtraP && o.liveEventExtraP !== '0') evPop(o.liveEventExtraPShort);
   if (o.growthReserveReleased && o.growthReserveReleased !== '0') pops.push({ x: 195, y: 107, text: $t('g19_reserve_pop', o.growthReserveReleasedShort), t: 0, life: 1.4, rot: 0, size: 16 });
   if (plate.phase !== 'idle') finishPlate();
-  boardBusy = true; busy = true;
+  boardBusy = true; busy = true; dismissGuide(false);   // the board lights up for the chain: no guide keeps it dim
   Object.assign(plate, { chips: -Infinity, chipsShown: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, phase: o.chain > 0 ? 'chain' : 'idle', merge: 0, k: 0, capMode: o.beats.some(b => b.t === 'capped'), capT: 9 });
   plate.earned = L(o.earned); plate.earnedExact = o.earned; plate.chipSum = -Infinity; plate.newBest = o.newBestSwipe; plate.run = !!chal;
   burstStreak = o.beats.some(x => x.t === 'burst') ? burstStreak + 1 : 0;
@@ -8597,7 +8598,7 @@ function leagueCard(n) {
   closeAcquisition(); arrivals++;
   const o = $('acquisition'), was = Math.max(0, n - 1), top = LEAGUE_COL.length - 1, k = Math.min(n, top), wk = Math.min(was, top), col = v => `--la:${LEAGUE_COL[v][0]};--lc:${LEAGUE_COL[v][1]}`;
   const from = clamp(n - 2, 0, Math.max(0, n > top ? n - 2 : top - 4)), rail = [0, 1, 2, 3, 4].map(i => { const v = from + i; return `<i class="${v === n ? 'on' : v < n ? 'was' : ''}">${leagueBadge(v, 30)}</i>`; }).join('');
-  o.innerHTML = `<div class="aq-anc"><img class="aq-miru lu-m" src="img/ui/mascot/k03.webp" alt=""><div class="aq-card lu" role="dialog"><div class="lu-s"><div class="lg-st s${wk}" style="${col(wk)}"></div><div class="lg-st s${k} lu-n" style="${col(k)}"></div><span class="lu-b lu-o">${leagueBadge(was, 118)}</span><i class="lu-r" style="${col(k)}"></i><span class="lu-b lu-w">${leagueBadge(n, 118)}</span><b class="lu-l" style="${col(k)}"></b></div>
+  o.innerHTML = `<div class="aq-anc"><div class="aq-card lu" role="dialog"><div class="lu-s"><div class="lg-st s${wk}" style="${col(wk)}"></div><div class="lg-st s${k} lu-n" style="${col(k)}"></div><span class="lu-b lu-o">${leagueBadge(was, 118)}</span><i class="lu-r" style="${col(k)}"></i><span class="lu-b lu-w">${leagueBadge(n, 118)}</span><img class="aq-miru lu-m" src="img/ui/mascot/k03.webp" alt=""><b class="lu-l" style="${col(k)}"></b></div>
     <em class="aq-h">${$t('lg_up_head')}</em><strong>${$t('lg_name', leagueName(n))}</strong><div class="lu-rail">${rail}</div><div class="aq-btns"><button class="mbtn green" data-lu-go>${$t('lg_go')}</button><button class="mbtn gold big" data-aq-ok>${$t('ok')}</button></div></div></div>`;
   o.onclick = e => { if (e.target.closest('[data-lu-go]')) { closeAcquisition(); openSheet('contest'); } else if (e.target === o || e.target.closest('[data-aq-ok]')) closeAcquisition(); };
   o.classList.add('on'); acquisitionTimer = setTimeout(closeAcquisition, 9000); buzz([14, 28, 38]);
@@ -9843,7 +9844,7 @@ function renderQuickHelp() {
     title = GOAL?.kind === 'app' ? $t('goal_next_app', GOAL.name) : GOAL?.name || $t('next_action');
     if (GOAL?.kind === 'app') {   // Miru's line, the app itself, how far the points have come
       const pct = Math.min(100, goalPercent()), rd = goalReady(); emptyCard = true; body = '';
-      title = beTop(rd ? 'p02' : 'j07', rd ? $t('gl_say_ready', GOAL.name) : $t('gl_say_save', GOAL.name, pct));
+      title = beTop(rd ? 'p02' : 'j07', rd ? $t('gl_say_ready', GOAL.name) : pct < 10 ? $t('gl_say_start', GOAL.name) : $t('gl_say_save', GOAL.name, pct));
       extra = `<div class="be-bat gl-app${rd ? ' rd' : ''}"><div class="gl-top"><i>${ico(GOAL.id, 0)}</i><div><small>${$t('gl_next')}</small><b>${GOAL.name}</b></div><em>${pct}%</em></div>`
         + `<div class="lv-bar"><i style="width:${pct}%"></i></div><div class="be-row"><span>${$t('gl_have')}</span><b>${P$(st.wallet, st.walletShort)}</b></div><div class="be-row"><span>${$t('gl_price')}</span><b>${P$(GOAL.price, GOAL.priceShort)}</b></div></div>`;
     } 
@@ -10855,6 +10856,7 @@ function miruSay(sticker, key, opt = {}) {
   miruOfferUp = false;
   if (!started || chal || onbLocked() || localStorage.getItem('miruOff')) return false;   // a scored run is the player's: she talks before it and on the result
   if (!opt.force && (sheetKind || uiModalOpen() || (laneFold && !opt.bug) || medalWait || document.querySelector('#toasts .medal'))) return false;
+  if (pointerGuide && spotOn && !opt.guide) { if (!opt.poke) return false; dismissGuide(false); }   // while the finger points, she talks about that and nothing else
   const now = performance.now();
   if (!opt.force && now - miruAt < (opt.gap ?? 7000)) return false;
   if (opt.once) { if (MIRU_SEEN.has(opt.once)) return false; MIRU_SEEN.add(opt.once); }
@@ -11414,11 +11416,12 @@ function maybeShowFirstMiruDepletion() {
 function guideCovered() {
   return uiModalOpen() || !!sheetKind || shadeEl.classList.contains('open') || !!$('upsum') || !$('l3').hidden || !$('vn').hidden;
 }
+const guideNext = {};   // a pointer the player swiped past waits a few swipes before it asks again
 function pointAt(key, target, line) {
-  if (spotOn || localStorage.getItem('pt-' + key) || onbLocked() || guideCovered() || !target || growDue()) return;
+  if (spotOn || swipes < (guideNext[key] || 0) || pointer || awaitingSwipe || plate.phase !== 'idle' || localStorage.getItem('pt-' + key) || onbLocked() || guideCovered() || !target || growDue()) return;
   const r = spotlight(target, { ms: 6000, onFinish: dismissGuide });
   if (!r || !r.width) { spotOff(); return; }
-  pointerGuide = key;
+  pointerGuide = key; guideNext[key] = swipes + 8;
   const left = miruCovers(r), low = r.top + r.height / 2 > innerHeight / 2;
   miruSay(low ? 'a03' : 'a02', '', { force: true, line, ms: 6000, guide: key, side: left ? 'l' : 'r' });
 }
@@ -11992,11 +11995,10 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
   if (aqIcon) {
     const fxk = AQFX[opts.fx] ? opts.fx : 'spot', [t1, t2, t3] = AQTILE[fxk];
     aqIcon.insertAdjacentHTML('afterbegin', `<i class="aq-tile" style="--t1:${t1};--t2:${t2};--t3:${t3}"></i>`); card.style.setProperty('--t3', t3);
-    // Miru rises from behind the card's top edge, her lower half hidden by the card (the level-up screen's art behind its button)
-    if (opts.miru) { const m = document.createElement('img'); m.className = 'aq-miru'; m.src = `img/ui/mascot/${opts.miru}.webp`; m.alt = '';
-      card.parentNode.insertBefore(m, card);   // anchored to the card box in CSS (.aq-anc), so later layout changes keep her in place
-      if (!reduce) m.animate([{ transform: 'translateY(90px)', opacity: 0 }, { transform: 'translateY(-14px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: 620, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }
     card.insertAdjacentHTML('afterbegin', `<i class="aq-fx2 fx-${fxk}">${AQSTAGE[fxk] ? `<b class="aq-stage" style="--s1:${AQSTAGE[fxk][0]};--s2:${AQSTAGE[fxk][1]}"></b>` : ''}${fxLayers(fxk)}</i>`);
+    // Miru pops up on the stage beside the prize; the stage clips her, so she never leaves the card
+    if (opts.miru) { card.classList.add('aq-m'); const m = document.createElement('img'); m.className = 'aq-miru'; m.src = `img/ui/mascot/${opts.miru}.webp`; m.alt = ''; card.querySelector('.aq-fx2').append(m);
+      if (!reduce) m.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(-6%)', offset: .65 }, { transform: 'none' }], { duration: 440, delay: 620, easing: 'ease-out', fill: 'backwards' }); }
     card.style.setProperty('--ry', (aqIcon.offsetTop + aqIcon.offsetHeight / 2) + 'px');
     if (pic) aqIcon.insertAdjacentHTML('beforeend', `<i class="aq-shine"><i></i></i><b class="aq-stamp">${$t('aq_stamp')}</b>`);
     const layers = [...card.querySelectorAll('.aq-fx2>i')], stamp = aqIcon.querySelector('.aq-stamp');
@@ -12010,7 +12012,7 @@ function showAcquisition(iconHtml, title, subtitle, major, opts = {}) {
     }
   }
   if (!reduce) fanfare(major ? 1 : .55);   // gains celebrate with a party: poppers, paper, petals, gems and coins (no light show)
-  acquisitionTimer = setTimeout(closeAcquisition, opts.action ? 9000 : reduce ? 2500 : 5000);
+  acquisitionTimer = setTimeout(closeAcquisition, opts.action || opts.btns ? 9000 : reduce ? 2500 : 5000);
   aqSfx(AQFX[opts.fx] ? opts.fx : 'rays');
   buzz(major ? [18, 25, 48, 22, 65] : [14, 28, 38]);
 }
