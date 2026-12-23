@@ -71,7 +71,7 @@
  "byId": {
   "backup.Value": "알림 수입 · ×1.25",
   "backup.FastBoot": "레벨업 비용 · −10%",
-  "backup.StartFunds": "시작할 때 받는 P · 더 많이",
+  "backup.StartFunds": "시작할 때 받는 P · 더 많이",
   "backup.Offline": "오프라인 수입 · +2% · +1시간",
   "backup.Sandwich": "샌드위치 확률 · +2%",
   "backup.ChainBoost": "연쇄 수입 · +0.1배",

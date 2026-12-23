@@ -1746,14 +1746,13 @@ body.grow-in #spot#spot#spot{visibility:visible}
   background:linear-gradient(100deg,#1A1028,#2A1638);border:1px solid #FFD66B66;box-shadow:0 12px 32px #0007;color:#FFE9A8;font:800 13px/1.3 var(--font)}
 #fever-banner b{display:block;font:900 28px/1 var(--font);letter-spacing:.05em;background:linear-gradient(180deg,#FFF6C8,#FFB000 60%,#FF6B3D);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3px}
 #fever-banner.go{animation:fvBan 1.9s cubic-bezier(.16,1,.3,1) forwards}
-#fever-banner.end{top:50%;width:290px;margin:-60px 0 0 -145px;padding:18px 12px;font-size:15px}#fever-banner.end b{font-size:44px;margin-bottom:6px}
 @keyframes fvBan{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
 #fever-fx.on{opacity:1}
 /* overlays that fade out but stay in the DOM: their looping animations stop while hidden (they cost compositing every frame) */
 #spot:not(.on) *,#spot:not(.on) .sh::after,#bestpop:not(.on) *,#bestpop:not(.on) *::before,#bestpop:not(.on) *::after,#evbar:not(.on)::after,#fever-fx:not(.on)::before{animation:none}#fever-fx.ending::before{animation-duration:.25s}.reduce #fever-fx::before{animation:none}
 #fever-banner.end{background:linear-gradient(100deg,#141A28,#1E2638);border-color:#8FB4FF66;color:#C9D8FF}#fever-banner.end b{background:linear-gradient(180deg,#FFFFFF,#9FB8FF 60%,#5A78D8);-webkit-background-clip:text;background-clip:text}
 @keyframes feverGlow{0%,70%,100%{opacity:.55}14%{opacity:1}40%{opacity:.85}}
-.en-fever{color:#FF6B3D;font-weight:800}.hh-bar.fever i{background:linear-gradient(90deg,#FFB000,#FF6B3D)}
+.en-fever{color:#0E3B1C;font:900 26px/18px var(--font);padding:0 6px 0 3px}.hh-bar.fever i{background:linear-gradient(90deg,#FFB000,#FF6B3D)}
 .hud-help-card .mbtn.tonal{margin-top:8px}
 .be-say{word-break:keep-all;text-wrap:balance}.hv-big{display:flex;align-items:baseline;gap:6px;margin:0 0 10px;color:var(--m-on-surface)}.hv-big b{font:400 40px/1 "Black Han Sans",sans-serif}.hv-big span{font:800 16px var(--font);color:var(--m-on-sv)}.hv-big em{align-self:center;margin-left:4px;padding:3px 8px;border-radius:99px;background:#2FB650;color:#fff;font:900 13px var(--font);font-style:normal}.hv-big .en-ic{width:26px;height:26px;align-self:center}
 .be-cells i.on{background:linear-gradient(#8BEA9C,#2FB650);box-shadow:inset 0 2px 0 #fff6}
@@ -2898,6 +2897,7 @@ function pfxDraw() {}
 function rrc(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
 const rr = (x, y, w, h, r) => rrc(ctx, x, y, w, h, r);
 let gtProbe = null;   // dev only: the words the board draws, for the screen tests
+const textW = (text, size) => { ctx.save(); ctx.font = `400 ${size}px ${FD}`; const w = ctx.measureText(text || '').width; ctx.restore(); return w; };
 function gtext(str, x, y, size, o = {}) {
   str = String(str); if (gtProbe) gtProbe(str, x, y);
   const top = o.top || '#FFFFFF', bot = o.bot || '#FFD66B', ink = o.ink || '#1A0E06', wob = reduce ? 0 : (o.wob || 0), appear = o.appear ?? 9, t = o.t || 0;
@@ -3270,7 +3270,8 @@ Object.assign(sfx, {
 }
 function startEvent(type) {
   if (busy || ev) return;
-  busy = true; ev = { type, t: 0, d: Object.assign({}, arguments[1] || {}) }; EVENTS[type].start(ev);
+  busy = true; ev = { type, t: 0, d: Object.assign({}, arguments[1] || {}) }; dismissGuide(false); if (miruState !== 'off') miruRest(); $('stage-footer').hidden = true; updateDock();   // the event has the screen: whatever she was saying waits
+  EVENTS[type].start(ev);
 }
 function endEvent() {
   ev = null; busy = false; fxT.sat = 1; fxT.bright = 1; lowBat = false;
@@ -3474,7 +3475,7 @@ const EVENTS = {
       stop = Math.max(stop, .09); if (!reduce) { flash = .45; shake = 7; } noiT = 1; light('flare', 195, 440, { col: [255, 190, 70], size: 1.4 }); light('rays', 195, 440, { col: [255, 180, 60], size: 1.1, life: 2.2 });
       pfx('fireworkBurst', 195, 560, { big: 1 }); pfx('critHit', 195, 420); pfx('coinCollect', 195, 470); pfx('confetti', 195, 520, { big: 1 });
       sfx.payoff(9); sfx.jackpot(); buzz([60, 40, 60, 40, 200]); ripple(195, 420, .07);
-      after(.6, () => say2($t('drill_done', e.d.taps, (e.d.mult).toLocaleString(I18N.lang, { maximumFractionDigits: 2 })), 520, 20));
+      after(.6, () => say2($t('drill_done', e.d.taps), 580, 24));
     },
     tap(e, x, y) {
       const d = e.d; if (d.done) return;
@@ -3507,7 +3508,7 @@ const EVENTS = {
         d.win.t += 1 / 60; const k = Math.min(1, d.win.t * 5), sc = k < 1 ? 2.4 - 1.4 * k : 1 + .04 * Math.sin(d.win.t * 30);
         
         gtext($t('earned'), 195, 372, 30, { appear: d.win.t * 8, top: '#FFFFFF', bot: '#7CE0FF', wob: 2, t });
-        gtext($t('income', m.toFixed(2)), 195, 450, 64, { scale: sc, top: '#FFF6C8', bot: '#FFB020', wob: 2.2, t });
+        gtext($t('income', m.toFixed(2)), 195, 450, fitSize($t('income', m.toFixed(2)), 64, 320), { scale: sc, top: '#FFF6C8', bot: '#FFB020', wob: 2.2, t });
         ctx.fillStyle = '#FFE9B8'; ctx.font = `800 14px ${FB}`; ctx.textAlign = 'center'; ctx.fillText(e.d.real ? $t('active_for_30s') : $t('active_now'), 195, 492);
       }
       if (d.ms2 && d.ms2.t < 1) {  // streak callout: each stage bigger, hotter and higher, slammed in
@@ -3549,7 +3550,7 @@ const EVENTS = {
       Object.assign(e.d, { y: spring(520), ringT: 0, phase: 'ring' }); e.d.y.t = 0;
       const key = miruLastSpam ? 'mem_spam_again' : 'spam_ring';
       miruLastSpam = false;
-      miruSay('h03', key, { gap: 2500 });
+      const cb = cv.getBoundingClientRect(); if (cb.top + (ROW0 + 480) * cb.width / W < innerHeight - 214) miruSay('h03', key, { gap: 0, ev: true });   // never over the two buttons: a short phone rings without her
     },
     update(e, dt, t) {
       const d = e.d; sstep(d.y, dt, 160, 17);
@@ -3566,7 +3567,7 @@ const EVENTS = {
       for (let i = 0; i < 2; i++) { const f = (t * .9 + i * .5) % 1; ctx.strokeStyle = `rgba(255,120,100,${.5 * (1 - f)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(195, y0 + 130, 46 + f * 50, 0, 6.28); ctx.stroke(); }
       ctx.fillStyle = '#3A2A26'; ctx.beginPath(); ctx.arc(195, y0 + 130, 46, 0, 6.28); ctx.fill();
       ctx.fillStyle = '#B3A89B'; ctx.beginPath(); ctx.arc(195, y0 + 118, 15, 0, 6.28); ctx.fill(); ctx.beginPath(); ctx.ellipse(195, y0 + 158, 26, 17, 0, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = '#FF3B30'; rr(155, y0 + 196, 80, 24, 12); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.font = `700 12px ${FB}`; ctx.textAlign = 'center'; ctx.fillText($t('suspected_spam'), 195, y0 + 212);
+      ctx.font = `700 12px ${FB}`; ctx.textAlign = 'center'; { const pw = ctx.measureText($t('suspected_spam')).width + 24; ctx.fillStyle = '#FF3B30'; rr(195 - pw / 2, y0 + 196, pw, 24, 12); ctx.fill(); } ctx.fillStyle = '#FFFFFF'; ctx.fillText($t('suspected_spam'), 195, y0 + 212);
       ctx.fillStyle = '#F6F1EA'; ctx.font = `900 26px ${FB}`; ctx.fillText('010-7••4-2••9', 195, y0 + 256);
       ctx.fillStyle = '#B3A89B'; ctx.font = `400 13px ${FB}`; ctx.fillText($t('mobile_1_284_reports'), 195, y0 + 280);
       ctx.fillStyle = '#FF3B30'; ctx.beginPath(); ctx.arc(110, y0 + 410, 34, 0, 6.28); ctx.fill(); handset(110, y0 + 412, 38, Math.PI * 1.25);
@@ -3580,7 +3581,7 @@ const EVENTS = {
       if (x > 195 && y > ROW0 + d.y.x + 360) { d.phase = 'talk'; d.endT = e.t + 3.2; sfx.land(); buzz([60, 40, 60]); if (!reduce) shake = 4;
         say($t('call_fooled'), 420, 52, '#FFFFFF', '#8A8A8A', 1.4);
         if (d.rowId) api('answerCall', { id: d.rowId }).then(o => { if (o.state) { applyState(o.state); reconcile(o.state); }
-          if (o.ok) { miruLastSpam = true; after(1.8, () => miruSay('c07', 'spam_call', { gap: 1200 })); }
+          if (o.ok) { miruLastSpam = true; after(1.8, () => miruSay('c07', 'spam_call', { gap: 1200, ev: true })); }
           const lost = o.ok ? Math.round((o.gaugeLostBp || 0) / 100) : 0;
           after(.5, () => say2(lost > 0 ? $t('call_fooled_fever', lost) : $t('call_fooled_sub'), 480, 20)); }).catch(() => after(.5, () => say2($t('call_fooled_sub'), 480, 20)));
         else after(.5, () => say2($t('call_fooled_sub'), 480, 20));
@@ -3592,16 +3593,12 @@ const EVENTS = {
       crackAt(x, y, .9); ripple(x, y, .055); chroma = .02; sfx.smash(); buzz([40, 30, 90]); if (!reduce) shake = 7;
       say($t('blocked'), 420, 64, '#FFFFFF', '#FF3B30', 1.2);
       after(.45, () => say2($t('blocked_sub'), 480, 20));
-      if (d.rowId) api('swipe', { id: d.rowId }).then(o => { if (o.ok) { swipes++; play(o, true); after(1.4, () => miruSay('c06', 'spam_block', { gap: 1500 })); } else { applyState(o.state); reconcile(o.state); } });
+      if (d.rowId) api('swipe', { id: d.rowId }).then(o => { if (o.ok) { swipes++; play(o, true); after(1.4, () => miruSay('c06', 'spam_block', { gap: 1500, ev: true })); } else { applyState(o.state); reconcile(o.state); } });
     },
     world(e, t) { if (e.d.phase === 'ring' || e.d.phase === 'missed') this.draw(ctx, ROW0 + e.d.y.x, t);
       else if (e.d.phase === 'talk') { const y0 = ROW0 + e.d.y.x; panel(14, y0, 362, 260, 28, 'rgba(22,14,12,.92)', 'rgba(120,120,120,.6)');
         ctx.fillStyle = '#34C759'; ctx.font = `700 13px ${FB}`; ctx.textAlign = 'center'; ctx.fillText($t('call_talking', Math.max(0, Math.ceil(e.d.endT - e.t))), 195, y0 + 50);
         ctx.fillStyle = '#F6F1EA'; ctx.font = `600 16px ${FB}`; const lines = $t('call_pitch').split('|'); lines.forEach((l, i) => ctx.fillText(l, 195, y0 + 110 + i * 26)); } },
-    ui(e) {
-      if (e.d.phase !== 'ring' || chal) return;
-      ctx.fillStyle = 'rgba(255,59,48,.9)'; rr(120, 84, 150, 26, 13); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.font = `700 12px ${FB}`; ctx.textAlign = 'center'; ctx.fillText($t('auto_clean_paused'), 195, 101);
-    },
   },
   // low battery: colour drains, heartbeat; tap -> lightning, colour floods back
   battery: {
@@ -3714,7 +3711,7 @@ const EVENTS = {
     },
     ui(e) {
       const s = Math.min(1, e.d.m.x);
-      ctx.globalAlpha = s; ctx.fillStyle = 'rgba(40,60,140,.75)'; rr(105, 84, 180, 30, 15); ctx.fill(); ctx.fillStyle = '#E6ECFF'; ctx.font = `700 13px ${FB}`; ctx.textAlign = 'center'; ctx.fillText($t('do_not_disturb_auto_clean'), 195, 104);
+      ctx.globalAlpha = s; ctx.fillStyle = 'rgba(40,60,140,.75)'; rr(105, 84, 180, 30, 15); ctx.fill(); ctx.fillStyle = '#E6ECFF'; ctx.font = `700 13px ${FB}`; ctx.textAlign = 'center'; ctx.fillText($t('dnd_line'), 195, 104);
       ctx.globalAlpha = 1;
     },
   },
@@ -4375,6 +4372,7 @@ function draw(t) {
   if (ev && EVENTS[ev.type].ui) EVENTS[ev.type].ui(ev, t);
   for (const p of pops) {
     const f = p.t / p.life;
+    if (p.inX == null) { const hw = textW(p.text, p.size) / 2 + 8; p.inX = 1; p.x = clamp(p.x, Math.min(hw, W / 2), Math.max(W - hw, W / 2)); }   // a pop near the edge slides in, never cut
     if (p.t > 0 && p.size >= 30 && !p.red) { ctx.globalCompositeOperation = 'lighter'; texAt('num-burst', p.col0 ? hex(p.col0[1].length === 7 ? p.col0[1] : '#FFD66B') : [255, 214, 107], p.x, p.y - 10 - Math.pow(f, .5) * (p.rise ?? 34), p.size * 3.2 * (.7 + .3 * Math.min(1, p.t * 12)), Math.min(1, (1 - f) * 2) * .6, p.rot); ctx.globalCompositeOperation = 'source-over'; }
     if (p.roll != null && p.t > 0) p.text = '+' + fmtL(p.roll + Math.log10(clamp(p.t / .7, .02, 1))) + ' P';
     if (p.t > 0) gtext(p.text, p.x, p.y - Math.pow(f, .5) * (p.rise ?? 34), p.size, { appear: p.t * 9, rot: p.rot, alpha: Math.min(1, (1 - f) * 3), top: p.col0 ? p.col0[0] : '#FFFFFF', bot: p.col0 ? p.col0[1] : p.red ? '#FF6B5A' : '#6FB6FF', wob: 1.2, t });
@@ -4478,7 +4476,7 @@ function tapTile(k) {
       if (dndLeft() > 0 || P.dnd.activeMs > 0) return miruOr('c11', $t('miru_say_dnd_running'));
       if (P.dnd.left <= 0) return miruOr('c11', $t('miru_say_dnd_used_up'), 'err');
       const o = await api('dnd');
-      if (o.ok) { dndEnd = performance.now() + dndTotal * 1000; miruOr('c11', $t('miru_say_dnd_on'), 'ok'); showNotice({ title: $t('tile_dnd'), val: $t('sec_n', Math.round(dndTotal)), line: $t('dnd_line'), pay: $t('dnd_pay') }, 0, 'dnd'); fx.tint = [0.2, 0.25, 0.6, .25]; buzz([10, 40, 10]); }  // light up at once, then take the core's exact time
+      if (o.ok) { dndEnd = performance.now() + dndTotal * 1000; miruOr('c11', $t('miru_say_dnd_on'), 'ok'); showNotice({ title: $t('tile_dnd'), val: $t('sec_n', Math.round(dndTotal)), line: $t('dnd_line') }, 0, 'dnd'); fx.tint = [0.2, 0.25, 0.6, .25]; buzz([10, 40, 10]); }  // light up at once, then take the core's exact time
       const q = await api('panel'); if (q.dnd && q.dnd.activeMs > 0) { dndTotal = q.dnd.activeMs / 1000; dndEnd = performance.now() + q.dnd.activeMs; }
       loadPanel();
       return;
@@ -9755,7 +9753,7 @@ function updateEnergyChip() {
   // energy above the cap is power-bank charge: shown as its own green "+N" so the meter never reads 15/12
   const node = $('stage-energy'), main = Math.min(S.energy, S.energyCap), extra = Math.max(0, S.energy - S.energyCap);
   if (!node.querySelector('.en-t')) node.innerHTML = '<i class="en-front"></i><span class="en-t"></span>';
-  const html = feverLeft() > 0 ? `<b class="en-fever">${$t('fever_free')}</b>` : `${curIc('battery', 'en-ic')}${main}/${S.energyCap}` + (extra ? ` <b class="en-plus">+${extra}</b>` : '');
+  const html = feverLeft() > 0 ? `${curIc('battery', 'en-ic')}<b class="en-fever" role="img" aria-label="${$t('fever_free')}">∞</b>` : `${curIc('battery', 'en-ic')}${main}/${S.energyCap}` + (extra ? ` <b class="en-plus">+${extra}</b>` : '');
   const t = node.querySelector('.en-t'); if (t.innerHTML !== html) { t.innerHTML = html; walletPaint(); }
   energyFill();
   if (energyShown >= 0 && S.energy > energyShown && !reduce) {
@@ -10187,7 +10185,7 @@ window.addEventListener('resize', onbSpot);
 // QA only: show the empty-battery card with a pretend empty meter (the state is restored by the next snapshot)
 let qaEmpty = false;
 window.__snd = () => ({ A, BGM, sfx, AQSFX, cb19Sound, phone, phoneLoad, kitLoad, kitBuf, PHONE: Object.keys(PHONE) });   // QA: sound package recorder
-window.__tip = k => showNotice(k === 'heat' ? tipHeat() : { title: $t('tile_dnd'), val: $t('sec_n', 20), line: $t('dnd_line'), pay: $t('dnd_pay') }, 0, 'qa'); window.__mq = () => miruQ.map(q => q.text); window.__show = { skill: (list, lv) => { P.meta.mastery = list; P.meta.masteryLevel = lv; renderSheet(); }, league: n => leagueCard(n), loadout: l => applyLoadout({ ...LOADOUT, ...l }), thumb: id => cosThumb((P.cosmetics.items.find(c => c.id === id)) || { id, kind: id.endsWith('burst') ? 'burst' : id.endsWith('trail') ? 'trail' : /tones|wrap|keys/.test(id) ? 'sound' : 'backdrop' }).toDataURL(), set: (id, n, sp) => { if (sp) S.setPlay = sp; setCompleteShow(id, n); }, ev: e => showEvent(e) }; window.__inv = () => [swipes, inviteAt, S && S.level, !!P?.meta?.contest, BOOTQ.has('noftue'), !!growOn, !!laneFold, miruQ.length, contestPlayed(), contestLeft()]; window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
+window.__tip = k => showNotice(k === 'heat' ? tipHeat() : { title: $t('tile_dnd'), val: $t('sec_n', 20), line: $t('dnd_line') }, 0, 'qa'); window.__mq = () => miruQ.map(q => q.text); window.__show = { skill: (list, lv) => { P.meta.mastery = list; P.meta.masteryLevel = lv; renderSheet(); }, league: n => leagueCard(n), loadout: l => applyLoadout({ ...LOADOUT, ...l }), thumb: id => cosThumb((P.cosmetics.items.find(c => c.id === id)) || { id, kind: id.endsWith('burst') ? 'burst' : id.endsWith('trail') ? 'trail' : /tones|wrap|keys/.test(id) ? 'sound' : 'backdrop' }).toDataURL(), set: (id, n, sp) => { if (sp) S.setPlay = sp; setCompleteShow(id, n); }, ev: e => showEvent(e) }; window.__inv = () => [swipes, inviteAt, S && S.level, !!P?.meta?.contest, BOOTQ.has('noftue'), !!growOn, !!laneFold, miruQ.length, contestPlayed(), contestLeft()]; window.__rowsay = id => { rowSay(byId(id).d); return [miruPg?.pages, document.querySelector('#hud-detail.on') ? 'card' : '', uiModalOpen(), sheetKind]; }; window.__lane = patch => { if (patch.fever) S.fever = Object.assign({}, S.fever, patch.fever); renderLane(Object.assign({}, S, patch)); return { ROW0, side: getComputedStyle(document.documentElement).getPropertyValue('--ln-side') }; }; window.__fvsay = patch => { Object.assign(S, patch || {}); feverSay(); }; window.__goalcard = (patch, pct) => { GOAL = { ...GOAL, ...(patch || {}) }; if (pct != null) S.wallet = String(BigInt(goalOffer()?.price || GOAL.price) * BigInt(pct) / 100n); openQuickHelp('goal'); };   // QA
 window.__hv = async (patch, kind, liveMs) => { closeQuickHelp(); if (liveMs) feverEnd = performance.now() + liveMs; await openQuickHelp(kind); Object.assign(S, patch || {}); renderQuickHelp(); };   // QA: help cards in a given state
 window.__emptyCard = () => { qaEmpty = true; firstMiruBatteryCard = true; openQuickHelp('energy'); };
 window.__chal = () => chal;   // QA: the running challenge (move .ends to jump the clock)
@@ -10848,14 +10846,19 @@ function miruLater(sticker, text, fallback, onSay, bug, act) { if (localStorage.
 setInterval(() => {
   const q = miruQ[0]; if (!q) return;
   if (!laneFold && q.bug) { miruQ.shift(); return; }   // Bug Time is over: its tip has no use now
-  if (chal || laneFold && !q.bug) { q.t = performance.now(); return; }   // Bug Time is 30 s of swiping: small talk waits until it is over
+  if (chal || ev || laneFold && !q.bug) { q.t = performance.now(); return; }   // Bug Time is 30 s of swiping: small talk waits until it is over
   if (performance.now() - q.t > 15000) { miruQ.shift(); q.fallback?.(); q.onSay?.(true); return; }   // true: she never got to say it
   if (miruTyping || performance.now() - miruAt < 3200) return;
   if (miruSay(q.sticker, '', { line: q.text, gap: 3200, bug: q.bug, act: q.act, ms: q.act ? 7000 : 0 })) { miruQ.shift(); q.onSay?.(); }
 }, 400);
 // status during play goes to Miru in the corner (the board keeps going); a toast only when she can't speak right now
 function miruOr(sticker, text, kind) { if (!miruSay(sticker, '', { line: text, gap: 0 })) toast(text, kind); }
+function miruStand() {   // right above the dock, or near the bottom edge while the dock is away
+  const dock = $('dock'), dr = dock && !dock.hidden ? dock.getBoundingClientRect() : null;
+  $('miru').style.bottom = (dr ? Math.max(16, innerHeight - dr.top + 8) : 24) + 'px';
+}
 function miruSay(sticker, key, opt = {}) {
+  if (ev && !opt.ev) return false;   // a call, a drill or a lucky draw is on: only its own line
   miruOfferUp = false;
   if (!started || chal || onbLocked() || localStorage.getItem('miruOff')) return false;   // a scored run is the player's: she talks before it and on the result
   if (!opt.force && (sheetKind || uiModalOpen() || (laneFold && !opt.bug) || medalWait || document.querySelector('#toasts .medal'))) return false;
@@ -10869,8 +10872,7 @@ function miruSay(sticker, key, opt = {}) {
   const el = $('miru');
   if (opt.guide) el.dataset.guide = opt.guide;
   else delete el.dataset.guide;
-  const dock = $('dock'), dr = dock && !dock.hidden ? dock.getBoundingClientRect() : null;
-  el.style.bottom = (dr ? Math.max(16, innerHeight - dr.top + 8) : 24) + 'px';
+  miruStand();
   const img = el.querySelector('.ab'); img.src = wornSd('talk', sticker); img.style.transform = '';
   el.querySelector('.ax b').innerHTML = $t('miru_logo_name') + HEART + bondLevel();
   let text = opt.line || miruLine(key); if (text.includes('|')) { const v = text.split('|'); text = v[Math.floor(Math.random() * v.length)]; }
@@ -11486,7 +11488,7 @@ function firstPointers() {
 function updateDock() {
   watchOpening(); setTimeout(firstPointers, 600);
   const dock = $('dock'); if (!dock) return;
-  dock.hidden = !started || !!chal || !!ev;
+  { const was = dock.hidden; dock.hidden = !started || !!chal || !!ev; if (was !== dock.hidden && miruState !== 'off') miruStand(); }
   let flags = {}; try { if (P) shadeTiles().T.forEach(t => { flags[t[0]] = !!(t[3] && !t[4]); }); } catch (_) {}
   flags.inbox = false; flags.attend = false;   // attendance waits in the rewards tab, which counts it
   { const na = (S?.nextActions || [])[0]?.kind, best = { buy: 'shop', upgrade: 'up', upgradeAll: 'up', pro: 'up', assist: 'up', deck: 'deck', card: 'deck' }[na], one = flags[best] ? best : ['shop', 'deck', 'up'].find(k => flags[k]);

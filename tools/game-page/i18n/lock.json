@@ -1212,10 +1212,6 @@
 "ab16bfac04",
 "3cbc06cfd7"
 ],
-"ui:auto_clean_paused": [
-"3bdd6c1531",
-"338d45f16e"
-],
 "ui:available": [
 "5aa258022e",
 "da19dea004"
@@ -1274,7 +1270,7 @@
 ],
 "ui:battery_charged": [
 "f219482ad4",
-"0e897e1d59"
+"9e8d6070ee"
 ],
 "ui:be_chal": [
 "c22d039c11",
@@ -1377,7 +1373,7 @@
 "26a289ac7a"
 ],
 "ui:blocked_sub": [
-"8ccdd6698b",
+"5ebc294d0e",
 "729d4270d9"
 ],
 "ui:board_boosts": [
@@ -1521,8 +1517,8 @@
 "17d108cda9"
 ],
 "ui:call_fooled_sub": [
-"4cd5493de3",
-"ac31d2442f"
+"a1724643c1",
+"219cf1c899"
 ],
 "ui:call_missed": [
 "24bf1f424f",
@@ -2672,10 +2668,6 @@
 "b1266ee94d",
 "f6b2ca7b75"
 ],
-"ui:dnd_pay": [
-"d14a4b23fb",
-"9308fb9202"
-],
 "ui:do_not_disturb": [
 "a415048315",
 "19319f581c"
@@ -2683,10 +2675,6 @@
 "ui:do_not_disturb_2": [
 "81346ffe38",
 "19f5a38e03"
-],
-"ui:do_not_disturb_auto_clean": [
-"cc51ac1304",
-"0d21cf3949"
 ],
 "ui:do_not_disturb_quiet_night": [
 "59bdc25c83",
@@ -2721,8 +2709,8 @@
 "d2cc2f560f"
 ],
 "ui:drill_done": [
-"5a7e0abb8d",
-"c395778445"
+"7403168e05",
+"3c204afe51"
 ],
 "ui:dur_hm": [
 "ab8954d74e",
@@ -2790,7 +2778,7 @@
 ],
 "ui:energy_empty_title": [
 "c6aed4ee2c",
-"4a7adfcc63"
+"978014069b"
 ],
 "ui:energy_empty_upgrade": [
 "484206381a",
@@ -2922,15 +2910,15 @@
 ],
 "ui:fever_banner": [
 "7973c8051f",
-"4a01722885"
+"9c9b52f996"
 ],
 "ui:fever_detail": [
 "42fc604116",
-"b3fb6ea1d6"
+"e3443e436c"
 ],
 "ui:fever_end_sub": [
 "842d3f1fc7",
-"8ff74abc0e"
+"3b116a9cfc"
 ],
 "ui:fever_free": [
 "7cbe343030",
@@ -3982,7 +3970,7 @@
 ],
 "ui:hv_bank_plus": [
 "42e45469d1",
-"9c06d7c5b9"
+"ce7e574c47"
 ],
 "ui:hv_en_fill": [
 "f32e720bd3",
@@ -6978,7 +6966,7 @@
 ],
 "ui:set_equip_sustain": [
 "1730ccba56",
-"0fb303f895"
+"91c2446af7"
 ],
 "ui:set_fw_ready": [
 "c601d114b8",

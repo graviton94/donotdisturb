@@ -37,5 +37,9 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
     ok(c.tiles >= n && !c.verb && c.top >= 0 && c.low >= 0 && !c.wide, `pay popup ${sel}: ${JSON.stringify(c)}`); await q.click('#cf-no'); await q.waitForTimeout(250); }
   await q.evaluate(() => document.querySelector('#sheet-x')?.click()); await q.evaluate(() => window.__ret({ paid: '0', paidShort: '0', offlineCapMs: 43200000, returnSummary: { batteryRecharged: 22 } }, 1800000)); await q.waitForTimeout(900);
   ok(await q.evaluate(() => /\+22/.test(document.querySelector('#ret .ret-bat')?.textContent) && !document.getElementById('ret-v')), 'an empty return shows no battery'); await q.click('#ret-ok'); await q.waitForTimeout(300); ok(!await q.$('#ret.on'), 'the return card does not close');
+  // a spam call owns the screen: Miru never covers its two buttons, and nothing but its own line shows
+  for (const height of [640, 860]) { await q.setViewportSize({ width: 360, height }); await q.waitForTimeout(500); await q.evaluate(() => window.__dbg.fx('call')); await q.waitForTimeout(1300);
+    const c = await q.evaluate(() => { const m = document.getElementById('miru').getBoundingClientRect(), k = document.getElementById('stage').getBoundingClientRect(); return { ev: window.__dbg.ev(), dock: document.getElementById('dock').hidden, over: m.left < innerWidth - 20 && m.top < k.top + 585 * k.width / 390 }; });
+    ok(c.ev && c.dock && !c.over, `Miru over the spam call (${height}): ${JSON.stringify(c)}`); await q.screenshot({ path: `${out}/call-${height}.png` }); await q.mouse.click(100, 480); await q.waitForFunction(() => !window.__dbg.ev(), null, { timeout: 20000 }).catch(() => ok(false, 'the call never ends')); await q.waitForTimeout(400); }
   console.log(JSON.stringify({ level: (await p.evaluate(() => window.__api('snapshot'))).level, errors })); await b.close(); process.exitCode = errors.length ? 1 : 0;
 })();
