@@ -4416,6 +4416,10 @@
 "61dfcf66a0",
 "689e87ff02"
 ],
+"ui:lg_from_mon": [
+"2b855e7e56",
+"814530bde3"
+],
 "ui:lg_go": [
 "1142bfcfd7",
 "3f3408b6c7"
@@ -4423,10 +4427,6 @@
 "ui:lg_last": [
 "711ffc4ccc",
 "fef14a7fb5"
-],
-"ui:lg_monday": [
-"19f692def9",
-"1e0e7d9c8b"
 ],
 "ui:lg_more": [
 "250852395d",
@@ -4451,6 +4451,10 @@
 "ui:lg_rest": [
 "365a798475",
 "6769d2ca6e"
+],
+"ui:lg_this_week": [
+"027c7331da",
+"11171c07b8"
 ],
 "ui:lg_up_head": [
 "1651f29cda",

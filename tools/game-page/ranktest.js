@@ -23,6 +23,15 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
     if (k === 'off') { await p.click('#rank-again'); await p.waitForTimeout(400); ok(await p.evaluate(() => !!document.querySelector('#rank-again:not([disabled])')), 'try again leaves nothing to press'); }
     await p.close();
   }));
+  // near the bottom: what the place pays now and where the next prize starts; grown out of the league: which one this week is played in
+  await fetch(URL0 + '/api/growthFixture?kind=mutation');
+  await Promise.all(['low', 'move-ko', 'move-en'].map(async k => {
+    const p = await page(); await open(p, k === 'low' ? '&rank=low' : '&lang=' + k.slice(5)); const show = () => p.evaluate(() => { document.querySelector('#acquisition.on button')?.click(); window.__sheet('contest'); });
+    await show(); await p.waitForSelector('.ct-rk', { timeout: 6000 }); if (k !== 'low') { await p.evaluate(() => { const d = Object.keys(localStorage).find(x => /^ctDemoL/.test(x)); localStorage[d] = Number(localStorage[d]) - 1; }); await show(); await p.waitForSelector('#ct-me .lg-up', { timeout: 6000 }).catch(() => errors.push(k + ': nothing says which league this week is')); }
+    const r = await p.evaluate(() => ({ rk: document.querySelector('.ct-rk').textContent.replace(/\s+/g, ' '), pay: [...document.querySelectorAll('.ct-rk .lg-pz')].map(e => Number(e.textContent)).join(), moves: document.querySelectorAll('.lg-up').length, badges: document.querySelectorAll('#ct-me .lg-up .lg-b').length, cut: [...document.querySelectorAll('.ct-rk :is(b,em,p),.lg-up span')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent) }));
+    ok(k === 'low' ? r.pay === '1,3' && /187/.test(r.rk) && /100/.test(r.rk) && !r.moves : r.pay === '3,5' && r.moves === 1 && r.badges === 2, `${k}: ${JSON.stringify(r)}`); ok(!r.cut.length, `${k}: cut ${r.cut}`);
+    await p.evaluate(() => document.getElementById('ct-me').scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${out}/${k}.png` }); await p.close();
+  }));
   await fetch(URL0 + '/api/growthFixture?kind=mutation'); const lg = (await (await fetch(URL0 + '/api/meta')).json()).contest.league, p = await page();
   await open(p); await p.evaluate(l => { localStorage.lgSeen = l - 1; }, lg); await open(p);
   await p.waitForSelector('#acquisition.on .lu', { timeout: 25000 }).catch(() => errors.push('the league gained before the restart is never celebrated')); await p.evaluate(() => { window.__medal({ id: 'combo', tier: 3 }); window.__medal({ id: 'note', tier: 1 }); }); await p.waitForTimeout(1800); await p.screenshot({ path: out + '/league.png' });
