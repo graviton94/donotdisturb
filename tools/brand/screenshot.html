@@ -1,40 +1,28 @@
 <!doctype html><html><head><meta charset="utf-8">
-<!-- Store screenshot 1080x1920: the real game capture full-bleed (tools/brand/shots/<lang>/*.png from capture-shots.js),
-     headline overlaid on a scrim at the top. The game is light-only, so every shot is light. node tools/brand/render-shots.js -->
+<!-- Store screenshot 1080x1920: one caption (tools/brand/shots.json) over an uncovered capture of the real game page. node tools/brand/shots.js -->
 <link rel="stylesheet" href="fonts/pretendard/index.css">
 <style>
 *{margin:0;box-sizing:border-box}
-body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:'Pretendard',sans-serif;background:#000;
- --ink:#FFFFFF;--sub:rgba(255,255,255,.86);--scrim:11,7,16;--acc:#FFD23F}
-body.light{--ink:#15101C;--sub:rgba(21,16,28,.78);--scrim:255,255,255}
-.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-.scrim{position:absolute;left:0;right:0;top:0;height:960px;background:linear-gradient(rgba(var(--scrim),.97) 0%,rgba(var(--scrim),.95) 60%,rgba(var(--scrim),.55) 78%,rgba(var(--scrim),0) 100%)}
-.cap{position:absolute;left:72px;right:72px;top:104px}
-.brand{display:inline-flex;align-items:center;gap:14px;font:800 30px/1 'Pretendard';letter-spacing:.08em;text-transform:uppercase;color:var(--ink);opacity:.9}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:'Pretendard',sans-serif;--ink:#15101C;--acc:#FFD23F;
+ background:linear-gradient(#fff 0%,color-mix(in srgb,var(--acc) 26%,#fff) 46%,color-mix(in srgb,var(--acc) 62%,#fff) 100%)}
+.cap{position:absolute;left:72px;right:60px;top:84px}
+.brand{display:flex;align-items:center;gap:18px;font:800 30px/1 'Pretendard';letter-spacing:.02em;color:var(--ink);white-space:nowrap}
 .brand i{width:16px;height:16px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 30%,transparent)}
-.t{margin-top:34px;font:900 132px/1.02 'Pretendard';letter-spacing:-.035em;color:var(--ink);word-break:keep-all}
-body.ko .t{font-size:138px;letter-spacing:-.045em;line-height:1.06}
-.t em{font-style:normal;display:inline-block;background:var(--acc);color:#15101C;padding:0 .16em .04em;border-radius:22px;transform:rotate(-2.2deg);box-shadow:0 12px 0 rgba(0,0,0,.22);margin:.04em 0}
-.s{margin-top:40px;font:700 48px/1.32 'Pretendard';letter-spacing:-.01em;color:var(--sub);word-break:keep-all}
+.t{margin-top:32px;font:900 132px/1.06 'Pretendard';letter-spacing:-.035em;color:var(--ink);white-space:nowrap}
+.ko .t{font-size:138px;letter-spacing:-.045em}
+.t em{font-style:normal;display:inline-block;background:var(--acc);color:var(--ink);padding:0 .16em .04em;border-radius:22px;transform:rotate(-2.2deg);box-shadow:0 12px 0 rgba(0,0,0,.22);margin:.04em 0}
+.phone{position:absolute;left:72px;top:524px;width:936px;height:1420px;border:10px solid var(--ink);border-radius:72px 72px 0 0;overflow:hidden;background:var(--ink);box-shadow:0 24px 70px rgba(21,16,28,.3)}
+.phone img{display:block;width:916px}
 </style></head><body>
-<img class="shot" id="img" alt="">
-<div class="scrim"></div>
-<div class="cap"><div class="brand"><i></i><span id="b"></span></div><div class="t" id="t"></div><div class="s" id="s"></div></div>
+<div class="cap"><div class="brand"><i></i><span id="b"></span></div><div class="t" id="t"></div></div>
+<div class="phone"><img id="img" alt=""></div>
 <script>
-window.__ready = false;
-const q = new URLSearchParams(location.search), L = q.get('lang') || 'en', k = q.get('k');
-// *word* = the highlighted word
-const S = {
-  chain:   { th: 'light', acc: '#FFD23F', en: ['Swipe, merge,<br>*POP!*', 'Same apps touch — chain the combo'], ko: ['밀면 붙고<br>*팡!* 터진다', '같은 앱이 닿는 순간 연쇄 콤보'] },
-  upgrade: { th: 'light', acc: '#5CE1E6', en: ['Upgrade to<br>*infinity*', 'Level every app · go PRO for ×2'], ko: ['강화는<br>*끝이 없다*', '앱마다 레벨업 · PRO면 가치 ×2'] },
-  levelup: { th: 'light', acc: '#FF8A1F', en: ['Every level<br>opens *more*', 'Cards, boosters and apps, with Miru'], ko: ['레벨마다<br>*새로* 열린다', '미루와 함께 카드 · 도우미 · 앱 해금'] },
-  deck:    { th: 'light', acc: '#B6F25A', en: ['Build your<br>*deck*', 'Group app types for synergy'], ko: ['나만의<br>*덱* 짜기', '같은 부류 앱을 모으면 시너지'] },
-  book:    { th: 'light', acc: '#FF6FB1', en: ['Collect *68*<br>parody apps', 'The fuller the book, the bigger the reward'], ko: ['패러디 앱<br>*68종* 수집', '모을수록 보상이 커진다'] },
-  chal:    { th: 'light', acc: '#FFD23F', en: ['A daily<br>*60s* run', "Climb this week's ranking"], ko: ['매일<br>*60초* 도전', '이번 주 순위에 도전'] },
-}[k];
-document.body.classList.add(L, S.th); document.body.style.setProperty('--acc', S.acc);
-document.getElementById('b').textContent = L === 'ko' ? '방해 금지!' : 'Do Not Disturb!';
-document.getElementById('t').innerHTML = S[L][0].replace(/\*([^*]+)\*/g, '<em>$1</em>');
-document.getElementById('s').textContent = S[L][1];
-const img = document.getElementById('img'); img.onload = () => { window.__ready = true; }; img.src = 'shots/' + L + '/' + k + '.png';
+// a long line shrinks to the page instead of running off it
+window.fill = async ({ lang, brand, text, accent, img }) => {
+  document.body.className = lang; document.body.style.setProperty('--acc', accent);
+  document.getElementById('b').textContent = brand;
+  const t = document.getElementById('t'); t.innerHTML = text.replace('/', '<br>').replace(/\*([^*]+)\*/g, '<em>$1</em>'); t.style.fontSize = '';
+  const i = document.getElementById('img'); i.src = img; await i.decode(); await document.fonts.ready;
+  for (let s = parseFloat(getComputedStyle(t).fontSize); t.scrollWidth > t.clientWidth && s > 90; s -= 2) t.style.fontSize = s + 'px';
+};
 </script></body></html>
