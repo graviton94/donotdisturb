@@ -1,0 +1,22 @@
+{
+ "_note": "상표 항의가 왔을 때 쓰는 예비 이름. python3 tools/game-page/build.py --swap-names 로 빌드하면 화면에 나오는 이름이 모두 바뀌고, 옵션 없이 빌드하면 원래 이름 그대로다. icon은 그림을 다시 그릴 때 볼 메모이고 빌드는 쓰지 않는다. lines는 그 회사만 쓰는 말이나 캐릭터가 나오는 알림 줄(n번째, 0부터)을 함께 바꾼다.",
+ "apps": {
+  "ai": {"ko": "그럴싸봇", "en": "Fairly Sure", "icon": "모양과 색 모두. 흰 매듭을 말풍선 속 물음표로, 검정 바탕을 보라로"},
+  "tube": {"ko": "한편만더", "en": "One More Vid", "icon": "모양과 색 모두. 빨간 재생 상자를 밤에 켜 둔 텔레비전으로, 바탕은 남색"},
+  "feed": {"ko": "안물안궁", "en": "Nobody Asked", "icon": "모양과 색 모두. 흰 소문자 t를 확성기로, 파란 바탕을 주황으로"},
+  "chat": {"ko": "안읽은척", "en": "Group Chaos", "icon": "모양과 색 모두. TOK 말풍선을 눈 감은 말풍선으로, 노랑·갈색을 민트로"},
+  "green": {"ko": "차라리전화", "en": "Just Call Me", "icon": "모양과 색 모두. 수화기 든 말풍선을 긴 음성 물결로, 초록을 산호색으로"},
+  "food": {"ko": "밥안해", "en": "Not Cooking", "icon": "모양과 색 모두. 글자 로고를 뚜껑 덮인 빈 냄비로, 청록을 토마토색으로"},
+  "duo": {"ko": "작심하루", "en": "Learn Later", "icon": "모양과 색 모두. 초록 부엉이를 하루만 표시된 달력으로, 바탕은 하늘색"},
+  "pin": {"ko": "저장만함", "en": "Idea Hoarder", "icon": "모양과 색 모두. 빨간 원과 흰 P를 사진이 넘치는 서류함으로, 바탕은 갈색"},
+  "reddit": {"ko": "댓글보러옴", "en": "Wall of Text", "icon": "모양과 색 모두. 흰 외계인을 줄줄이 달린 댓글로, 주황 바탕을 남보라로"}
+ },
+ "lines": [
+  {"app": "duo", "n": 0, "ko": "오늘 레슨을 안 했어요. 달력이 슬퍼요", "en": "You skipped today's lesson. We noticed"},
+  {"app": "pin", "n": 1, "ko": "서류함에 새 사진이 추가됐어요", "en": "New photo added to your folder"},
+  {"app": "pin", "n": 2, "ko": "저장한 사진이 인기 급상승", "en": "Your saved photo is trending"},
+  {"app": "reddit", "n": 0, "ko": "내 글이 인기 글이 됐어요", "en": "Your post is trending"},
+  {"app": "reddit", "n": 2, "ko": "내 댓글에 추천이 붙었어요", "en": "Someone liked your reply"}
+ ],
+ "particles": ["이가", "은는", "을를", "과와"]
+}
