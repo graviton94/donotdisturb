@@ -26,7 +26,7 @@
 | `GameViewModel.swipe(rowId)` | `Engine.swipe` → `Meta.record` → `SaveCodec.encode` 저장 → `FxPlan.plan` 재생 |
 | 자동 정리 타이머 | `Engine.autoIntervalMs(s, now)` + `Engine.autoTarget` + `swipe(actor = Auto)` |
 | 배터리 | `Engine.tick`, `chargeMs(s, now)` |
-| 복귀 | `AwayClock.awayMs` → `Engine.settleOffline` → 오프라인 ×2 광고 제안 `Shop.watchAd(OfflineDouble, offerP)` |
+| 복귀 | `GameClock.away` → `Engine.settleOffline` → 오프라인 ×2 광고 제안 `Shop.watchAd(OfflineDouble, offerP)` |
 | 상점 · 강화 | `Engine.buy`, `upgrade/upgradeMany/upgradeMax`, `upgradeCost` |
 | 덱 편집 | `Engine` 덱 함수, `rules.maxSlots` |
 | 공장 초기화 · 동기화 | `Meta.reset` / `Meta.sync`, 미리보기 `backupFilesNow`, `cloudGbNow` |

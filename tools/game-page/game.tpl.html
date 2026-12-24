@@ -1894,6 +1894,18 @@ button.it .t{text-align:center}
 <div id="signing" role="status"><div class="b"><i></i><span data-i18n="signing_in"></span></div></div><div id="scrim"></div><div id="toasts"></div><div id="appd"></div><div id="ret"></div><div id="chres"></div><div id="tbar" aria-hidden="true"><i></i></div><div id="chud"><span class="lb" data-i18n="daily_challenge"></span><b id="chud-t">1:00</b><span id="chud-s">+0 P</span><button id="chud-x" data-i18n-aria="quit" data-i18n="stop"></button></div><div id="cf"><div class="box"><div class="pt"><div class="pt-r"></div><div class="ico" id="cf-ico"></div><h3 id="cf-t"></h3></div><div class="what" id="cf-w"></div><div class="price" id="cf-p"></div><div class="row"><button class="no" id="cf-no" data-i18n="cancel"></button><button id="cf-ok" data-i18n="pay"></button></div></div></div><div id="adov"><div><b data-i18n="ad"></b><span data-i18n="ad_placeholder"></span><br><span id="adt">3</span><span data-i18n="s_to_reward"></span></div></div><canvas id="cos-live-preview" hidden aria-hidden="true"></canvas><div id="tryon"></div><div id="cosget" role="dialog" aria-modal="true"></div><div id="evbar" aria-live="polite"><div class="ev-top"><b id="ev-t"></b><span class="ev-left" id="ev-left"></span></div><div class="ev-rule" id="ev-r"></div><span class="ev-pop" id="ev-pop"></span></div><div id="fever-fx" aria-hidden="true"></div><div id="fever-banner" aria-live="polite"></div><div id="fx-strip" aria-hidden="true"></div><div id="shade"></div><div id="sheet"><div class="sheet-h"><h2 id="sheet-t"></h2><span class="w" id="sheet-w"></span><button class="x" id="sheet-x" data-i18n-aria="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="sheet-b"></div></div>
 <script src="img/title-bg/fx.js"></script>
 <script>
+// The app runs on its own time (Game.clock), so a changed phone date does nothing. The page's countdowns must agree with it:
+// Date starts from that time and runs on performance.now(), asked again on every return because that one can sleep.
+(function () {
+  const G = window.Game; if (!G || !G.clock) return;
+  const Phone = Date; let at = 0, since = 0;
+  const sync = window.syncClock = () => { const t = +G.clock(); if (t > 0) { at = t; since = performance.now(); } };
+  sync(); if (!at) return;
+  const now = () => Math.floor(at + performance.now() - since);
+  window.Date = class Date extends Phone { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } };
+  setInterval(sync, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+})();
 // Android 11 WebViews (Chrome 83) reject keyframe lists whose first or last frame leaves out a property used elsewhere
 // ("Partial keyframes are not supported"): fill those ends from the element's current style, as newer engines do
 // replaceChildren arrived in Chrome 86
@@ -6675,6 +6687,13 @@ window.onPassChanged = async () => {
     const scroll = $('sheet-b').scrollTop;
     renderSheet(); $('sheet-b').scrollTop = scroll;
   } else if (shadeEl.classList.contains('open')) renderShade();
+};
+// a server corrected the app's clock and the save moved with it: every date on the page is old
+window.onClock = async by => {
+  if (window.syncClock) window.syncClock();
+  if (chal) chal.ends += by;
+  if (!started || chal) return;
+  try { const st = await api('snapshot'); if (chal) return; applyState(st); reconcile(st); await window.onPassChanged(); } catch (e) {}
 };
 const priceOf = (playId, wonN) => STORE.prices[playId] || won(wonN);
 const PASS_ID0 = { month: 'pass_monthly', Turbo: 'pass_turbo', Ultra: 'pass_ultra' };
@@ -12196,7 +12215,7 @@ function passGot(kind) {   // the pass itself on the stage, and under it the sam
     { fx: kind === 'month' ? 'crown' : 'warp', miru: 'k02', extra: at ? cfFrom(at, '.pz', '.pz-perks>div') : '' });
 }
 
-// back from away: the app paid the time away (AwayClock) and hands the result here
+// back from away: the app paid the time away (its own clock) and hands the result here
 window.onOffline = o => {
   if (!started || onbLocked()) { heldOffline = o; return; }
   deliverMiruScenes(o);
