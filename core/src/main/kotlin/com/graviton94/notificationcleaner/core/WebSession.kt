@@ -1535,7 +1535,10 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             putJsonObject("timedIncomeRewards") {
                 put("birthday", IncomeRewards.quote(engine, s, 10_000, engine.rules.swipeLevelCap).json())
                 put("call", IncomeRewards.quote(engine, s, 1_000, engine.rules.swipeLevelCap).json())
-                if (GrowthProgress.active(s, now, engine.rules)) put("mega", IncomeRewards.quote(engine, s, 2_000, engine.rules.swipeLevelCap).json())
+                if (GrowthProgress.active(s, now, engine.rules)) {
+                    put("mega", IncomeRewards.quote(engine, s, 2_000, engine.rules.swipeLevelCap).json())
+                    if (engine.rules.megaBurstBonusPilot) put("megaCapPermille", engine.rules.megaBurstBonusPermille)
+                }
             }
             putJsonObject("prestige") {
                 amount("files", s.backup.filesExact)
@@ -2312,6 +2315,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 amount("remainingP", LateChainGoals.missingP(engine, s, goal.targetLevel ?: goal.level + 1))
             }
         }
+        if (home == null && engine.rules.latePurchaseGoalMoves == 0)
+            LateChainGoals.opensAt(engine, s)?.let { put("lateChainGoalOpensAt", it) }
         if (home == null) LatePurchaseGoals.current(engine, s)?.let { goal ->
             putJsonObject("latePurchaseGoal") {
                 put("app", goal.app)
@@ -2721,6 +2726,17 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         }
         val reserveChanged = o.reserveAdded.signum() > 0 || o.reserveReleased.signum() > 0 || o.recoveryPaid.signum() > 0
         if (o.lateChainPaid.signum() > 0) amount("lateChainPaidP", o.lateChainPaid)
+        // The state already holds the next goal at zero, so the finished count travels with the swipe.
+        if (home == null && engine.rules.latePurchaseGoalMoves == 0) LateChainGoals.current(engine, before)?.let { goal ->
+            val moves = if (o.lateChainPaid.signum() > 0) engine.rules.lateChainGoalMoves else o.state.lateChainGoal?.qualifyingMoves ?: 0
+            if (moves > goal.qualifyingMoves) putJsonObject("lateChainStep") {
+                put("app", goal.app)
+                put("level", before.level + 1)
+                put("qualifyingMoves", moves)
+                put("requiredMoves", engine.rules.lateChainGoalMoves)
+                put("done", o.lateChainPaid.signum() > 0)
+            }
+        }
         if (o.frontierChainPaid.signum() > 0) amount("frontierChainPaidP", o.frontierChainPaid)
         if (o.prestigeCarryPaid.signum() > 0) amount("prestigeCarryPaidP", o.prestigeCarryPaid)
         if (reserveChanged || o.lateChainPaid.signum() > 0 || o.frontierChainPaid.signum() > 0 || o.prestigeCarryPaid.signum() > 0)

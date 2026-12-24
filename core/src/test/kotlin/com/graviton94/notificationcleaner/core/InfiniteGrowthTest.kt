@@ -286,6 +286,33 @@ class InfiniteGrowthTest {
         assertEquals(engine.swipe(state, 2, now), pilot.swipe(state, 2, now))
     }
 
+    @Test fun growthRulesCapOnlyTheAdaptiveMegaBonusAndLeaveEverythingElseAlone() {
+        val rules = RuleSet.growthV1()
+        val capped = Engine(rules)
+        val open = Engine(rules.copy(megaBurstBonusPilot = false))
+        val rows = listOf(Row(1, RowKind.App, "mega", count = rules.threshold - 1),
+            Row(2, RowKind.App, "alarm", count = 1), Row(3, RowKind.App, "mega", count = 1))
+        val late = veteran().copy(level = 94, runEarned = rules.levelP(94), earnRate = TEN.pow(12),
+            appLevels = mapOf("alarm" to 1, "mega" to 100), active = listOf("alarm", "mega"), rows = rows, nextId = 4)
+            .withAccount { it.copy(growthEpochDay = 0) }
+        val before = assertNotNull(open.swipe(late, 2, now))
+        val after = assertNotNull(capped.swipe(late, 2, now))
+        val mega = after.beats.filterIsInstance<Beat.Burst>().filter { it.valueApp == "mega" }
+        assertTrue(mega.isNotEmpty())
+        val cap = mega.fold(BigInteger.ZERO) { sum, b ->
+            sum + b.earned * BigInteger.valueOf(rules.megaBurstBonusPermille.toLong()) / BigInteger.valueOf(1_000) }
+        assertTrue(before.megaBonusOffered > cap)
+        assertEquals(cap, after.megaBonusOffered)
+        assertEquals(before.beats, after.beats)
+        assertEquals(before.state.earnRate, after.state.earnRate)
+        assertEquals(before.state.lastBurstP, after.state.lastBurstP)
+        assertTrue(after.earned < before.earned)
+        assertTrue(after.earned.signum() > 0)
+        // Before late growth the bonus is a fixed amount from the app's price, so the cap does not apply.
+        val early = late.copy(level = 93, runEarned = rules.levelP(93)).withAccount { it.copy(growthEpochDay = dayOf(now)) }
+        assertEquals(open.swipe(early, 2, now), capped.swipe(early, 2, now))
+    }
+
     @Test fun adaptiveMegaCashCanBeIsolatedFromRateEchoAndTheNextOtp() {
         val pilot = Engine(engine.rules.copy(megaIncomeIsolationPilot = true))
         val ids = listOf("alarm", "mega", "momo")

@@ -1764,7 +1764,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     var bonus = if (growthActive) IncomeRewards.amount(s, 2_000)
                         else rules.appPrice(Catalog.app("mega")) * BigInteger.TWO / BigInteger.valueOf(1_000)
                     if ((rules.megaBurstBonusPilot || rules.lateProgressionPilot) && growthActive) {
-                        bonus = bonus.min(burstPaid * BigInteger.TWO / BigInteger.valueOf(5))
+                        bonus = bonus.min(burstPaid * BigInteger.valueOf(rules.megaBurstBonusPermille.toLong()) / thousand)
                     }
                     if (evolving(s)) bonus = bonus * BigInteger.valueOf(star(s, "mega", 1000).toLong()) / BigInteger.valueOf(1000)
                     earned += bonus

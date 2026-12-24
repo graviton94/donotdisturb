@@ -61,6 +61,8 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
         screenActions.merge(action to item, 1, Long::plus)
     }
     val weeks = mutableListOf<String>()
+    val runs = RunTrace()
+    private lateinit var last: GameState
     private var eventExtra = zero
     private var eventSwipes = 0L
     private var offlineEventExtra = zero
@@ -97,7 +99,12 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
         adP.merge(slot, credited, BigInteger::add)
     }
 
+    override fun payment(source: String, before: GameState, after: GameState, now: Long) = runs.payment(source, before, after)
+
+    fun closeOpenRun(days: Int) = runs.close("open", last, 1_000_000L + days * 86_400_000L)
+
     override fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long) {
+        runs.swipe(outcome)
         if (outcome.liveEventExtra.signum() > 0) {
             eventExtra += outcome.liveEventExtra
             eventSwipes++
@@ -151,8 +158,9 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
         spamMax = maxOf(spamMax, outcome.state.rows.count { it.kind == RowKind.Spam })
     }
 
-    override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) = Unit
-    override fun endDay(day: Int, state: GameState) = Unit
+    override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) =
+        runs.close(kind, before, now)
+    override fun endDay(day: Int, state: GameState) { last = state }
 
     override fun dayEconomy(day: Int, state: GameState, timeline: Timeline) {
         if (day % 7 != 0) return
@@ -193,8 +201,8 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     val stopPaidAfterDay = System.getenv("SIM_STOP_PAID_AFTER_DAY")?.toInt()
     require(stopPaidAfterDay == null || stopPaidAfterDay in 1..days)
     val earlyStop = stopPaidAfterDay?.let { ";stopPaidAfterDay=$it" }.orEmpty()
-    val signature = "launch-v1;schema=8;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop" +
-        if (simLiveRules) ";preset=v3" else ""
+    val signature = "launch-v1;schema=9;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop" +
+        (if (simLiveRules) ";preset=v3" else "") + if (System.getenv("SIM_GROWTH_V1") == "1") ";growthV1=true" else ""
     out.mkdirs()
     val manifest = File(out, "parameters.txt")
     if (manifest.isFile) require(manifest.readText().trim() == signature) { "Results directory already has different parameters" }
@@ -219,11 +227,14 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
         val span = File(path, "$filename.unlocks")
         val actions = File(path, "$filename.screen-actions")
         val weeksFile = File(path, "$filename.weeks")
-        if (weeksFile.isFile && main.isFile && ad.isFile && chain.isFile && span.isFile && (!screenOnly || actions.isFile)) return@forEach
+        val runs = File(path, "$filename.runs")
+        val levels = File(path, "$filename.levels")
+        if (runs.isFile && levels.isFile && weeksFile.isFile && main.isFile && ad.isFile && chain.isFile && span.isFile && (!screenOnly || actions.isFile)) return@forEach
         val horizon = if (case.resets) days else minOf(30, days)
         val feel = LaunchFeel(horizon)
         val tl = playDays(case.seed.toLong(), horizon, DayPlan(), case.resets, payer = case.payer,
             slots = case.profile.slots, stopPaidAfterDay = stopPaidAfterDay, audit = feel, input = case.input)
+        feel.closeOpenRun(horizon)
         val end = tl.lastAppDay ?: horizon.toDouble()
         val unlocks = listOf(0.0 to "start") + tl.unlocks.filter { it.second <= end }.map { it.second to it.third } + (end to "end")
         val (gapFrom, gapTo) = unlocks.zipWithNext().maxBy { (from, to) -> to.first - from.first }
@@ -264,6 +275,8 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
             }.takeIf { feel.screenActions.isNotEmpty() }.orEmpty())
         }
         storeCompletedCase(weeksFile, feel.weeks.joinToString("\n", postfix = "\n") { "${case.key},$it" }.takeIf { feel.weeks.isNotEmpty() }.orEmpty())
+        storeCompletedCase(runs, feel.runs.rows.joinToString("\n", postfix = "\n") { "${case.key},$it" })
+        storeCompletedCase(levels, tl.levelDays.entries.joinToString("\n", postfix = "\n") { "${case.key},${it.key},${num(it.value)}" })
         storeCompletedCase(main, record + "\n")
         println(record)
     }
@@ -271,7 +284,9 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     val gaps = "profile,seed,input,from_day,from_unlock,to_day,to_unlock,gap_days"
     val outputs = mutableListOf(Triple("seeds.csv", metrics, "metrics"), Triple("ad-slots.csv", ads, "ads"),
         Triple("chain-paths.csv", chains, "chains"), Triple("unlock-gaps.csv", gaps, "unlocks"),
-        Triple("weeks.csv", "profile,seed,input,day,peak,active_p,offline_p,event_extra_p,event_swipes,cycle_resets,syncs,book_claims,offline_event_extra_p,offline_event_returns", "weeks"))
+        Triple("weeks.csv", "profile,seed,input,day,peak,active_p,offline_p,event_extra_p,event_swipes,cycle_resets,syncs,book_claims,offline_event_extra_p,offline_event_returns", "weeks"),
+        Triple("runs.csv", "profile,seed,input,${RunTrace.header}", "runs"),
+        Triple("levels.csv", "profile,seed,input,level,first_day", "levels"))
     if (screenOnly) outputs += Triple("screen-actions.csv", "profile,seed,input,action,item,count", "screen-actions")
     for ((file, header, extension) in outputs) {
         File(out,file).bufferedWriter().use { writer ->

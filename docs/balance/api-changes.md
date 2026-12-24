@@ -17,6 +17,19 @@
 - 도전이나 주간전이 열려 있을 때의 복귀 정산은 그 회차가 끝난 뒤 `onOfflineReady`로 온다.
 - 세 곳(화면·개발 서버·폰)의 이름과 인자는 `python3 tools/bridge_check.py`가 비교한다.
 
+## 연쇄 목표가 성장판에서 켜짐 · 아마좀 보너스 상한 (12/24, 사용자 승인)
+
+- **연쇄 목표.** 클라우드 동기화를 한 번 이상 했고, 이번 회차 레벨이 Lv 90 이상이면서 지금까지의 최고 기록에 닿았고, 아직 안 열린 앱이 남아 있을 때만 켜짐. **한 번 밀어서 3번 이상 터지면** 1번으로 셈. 50번을 채우면 다음 레벨까지 모자란 P를 그 자리에서 한 번 받고 레벨이 오름. 그 전에 평소대로 레벨이 오르면 세던 횟수는 사라지고 새 레벨에서 0부터 다시 셈. 공장 초기화·동기화를 하면 사라짐. 도전·순위전·주간전에서는 세지도 주지도 않음. 숫자는 규칙에서 바뀔 수 있으니 화면은 아래 값을 그대로 쓸 것.
+- **`lateChainGoal`**(`snapshot`, `swipe().state`): 켜져 있을 때만 옴.
+  - 진행: `qualifyingMoves` / `requiredMoves`. 한 번 밀 때 필요한 터짐 수: `requiredPhysicalBursts`(3).
+  - 여는 것: `nextLevel`(이번에 채우면 닿는 레벨), `app`(그 길 끝에 열리는 앱 id), `appUnlockLevel`(그 앱이 열리는 레벨). `nextLevel == appUnlockLevel`이면 이번 목표가 바로 그 앱을 엶.
+  - 금액: `remainingP`(지금 모자란 P), `quotedP`(받을 수 있는 최대). `Short` 짝이 있음.
+  - `qualifyingMoves == requiredMoves`인데 아직 남아 있으면 한 번 밀기 지급 한도에 걸린 것. 다음에 3번 이상 터질 때 받음.
+- **`lateChainGoalOpensAt`**(새 필드): 목표가 꺼져 있지만 이 레벨에 닿으면 켜짐(초기화 뒤 최고 기록을 따라잡는 동안). 남은 앱이 없으면 안 옴. `lateChainGoal`과 함께 오지 않음.
+- **`swipe().lateChainStep {app, level, qualifyingMoves, requiredMoves, done}`**(새 필드): 이번 밀기가 1번으로 세졌을 때만 옴. `done`이면 받고 레벨이 오른 것. 이때 `state.lateChainGoal`은 이미 다음 목표(0번)라서 채워진 막대는 이 값으로 그림.
+- **`swipe().lateChainPaidP`**(그대로): 목표로 받은 P. `earned`에는 없고 `walletPaid`에는 있음. 레벨업 연출은 원래 `beats`의 `levelUp`으로 옴.
+- **아마좀 보너스**는 그 터짐이 번 P의 40%까지만(별 효과는 그 위에 곱함). `earned`에 이미 들어 있음. Lv 94 전의 정해진 보너스는 그대로. `panel().timedIncomeRewards.megaCapPermille`(새 필드, 400)이 상한 비율이고, 옆의 `mega` 견적은 상한을 넣기 전 금액.
+
 ## 성장판 하나로 · 덱만 강화 · 산 앱은 보관함 먼저 (12/23, 사용자 승인)
 
 - **규칙은 성장판 하나.** `WebSession()`의 기본값과 개발 서버의 기본값이 `RuleSet.growthV1()`. 폰 앱(`GameBridge.kt`)은 세션을 만들 때 규칙을 따로 넘기지 않으므로 새로 시작·불러오기·데이터 초기화가 모두 성장판으로 켜짐. 옛 규칙은 연구용으로만 `serve … --old-rules`. 예전 저장 호환은 따로 챙기지 않음(공개한 적 없음).
@@ -127,7 +140,6 @@ relayPair는 조합 보유 여부다. cascadeReady는 직전 밀기에서 실제
 밀기 응답 발췌. extraDrops는 판에 실제로 생성된 추가 줄 수(1 또는 2)이며 0이면 생략한다. 작업 상한이나 연쇄 종료로 남은 예약은 버린다. 추가 줄은 기존 spawn 비트에 이미 들어 있다. 별도 P 지급이나 목표 진도와 합산하지 않는다. 추가 폭발을 보장하지 않는다.
 
 개발 서버에서 `growthFixture?kind=relayPair` 직후 `swipe?id=4`를 호출한다. 첫 적중과 extraDrops 2를 확인한다. 권한이나 새로운 저장 필드는 필요 없다. 인증번호·행운 알림의 보전분 복사 제외는 시뮬레이터에서만 시험한다.
-
 
 ## 변이 연결 실험
 
@@ -966,7 +978,6 @@ v3 본편에서 `appEffectRefresh`를 명시적으로 켜면 밀기 응답의 `b
 | `login_result` | 웹 | `method, outcome` | 기존 `login`(성공)과 함께 |
 | `book_claim` / `weekly_grant` | 웹 | `at, pieces, data, vouchers` / `tier, pieces` | 지급 성공 뒤 1회 |
 | `event_seen` | 웹 | `id` | 이벤트 배너를 처음 띄울 때 |
-
 
 ## v1.7 조각 교환소와 계정별 주간 지급
 
@@ -1814,7 +1825,7 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 }
 ```
 
-목표가 정산된 `swipe()`의 최상위 필드에는 `lateChainPaidP`·`lateChainPaidPShort`가 추가되고, `walletPaid`·`walletPaidShort`에는 목표 지급까지 포함된다. `earned`는 일반 지급 그대로다. 기존 `levelUp`과 해금 카드가 이 레벨 상승에도 적용된다. 별도 수령 API는 없으며 저장에는 선택 필드 `lateChainGoal`이 남는다. 출시 규칙 기본값에서는 응답과 저장 필드가 생기지 않는다.
+목표가 정산된 `swipe()`의 최상위 필드에는 `lateChainPaidP`·`lateChainPaidPShort`가 추가되고, `walletPaid`·`walletPaidShort`에는 목표 지급까지 포함된다. `earned`는 일반 지급 그대로다. 기존 `levelUp`과 해금 카드가 이 레벨 상승에도 적용된다. 별도 수령 API는 없으며 저장에는 선택 필드 `lateChainGoal`이 남는다. 성장판에서는 켜져 있다(맨 위 12/24 항목).
 
 ```json
 {

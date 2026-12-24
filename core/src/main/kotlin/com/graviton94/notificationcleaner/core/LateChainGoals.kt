@@ -28,7 +28,7 @@ internal object LateChainGoals {
     fun current(engine: Engine, s: GameState): LateChainGoal? {
         val rules = engine.rules
         if (rules.lateChainGoalMoves <= 0 || s.challengeBoard || s.backup.cloud.syncs == 0 ||
-            s.level < maxOf(minLevel, s.backup.bestLevel)) return null
+            s.level < maxOf(rules.lateChainGoalFrom, s.backup.bestLevel)) return null
         val stored = s.lateChainGoal
         if (stored != null && Catalog.hasApp(stored.app) && !engine.unlocked(s, stored.app) &&
             stored.qualifyingMoves in 0..rules.lateChainGoalMoves) {
@@ -39,13 +39,23 @@ internal object LateChainGoals {
             if (valid) return stored
         }
 
-        val goal = Catalog.forRules(rules).asSequence().filter { app ->
-            val gate = rules.appUnlockLevel(app)
-            gate > s.level && !engine.unlocked(s, app.id) && engine.unlocked(s.copy(level = gate), app.id)
-        }.minByOrNull(rules::appUnlockLevel) ?: return null
+        val goal = nextApp(engine, s) ?: return null
         val target = rules.appUnlockLevel(goal).takeIf { rules.lateProgressionPilot }
         val left = missingP(engine, s, target ?: s.level + 1)
         return if (left.signum() > 0) LateChainGoal(goal.id, s.level, left, targetLevel = target) else null
+    }
+
+    private fun nextApp(engine: Engine, s: GameState): AppDef? =
+        Catalog.forRules(engine.rules).asSequence().filter { app ->
+            val gate = engine.rules.appUnlockLevel(app)
+            gate > s.level && !engine.unlocked(s, app.id) && engine.unlocked(s.copy(level = gate), app.id)
+        }.minByOrNull(engine.rules::appUnlockLevel)
+
+    /** Level at which goals open in this run, or null when they are open now or no app is left to unlock. */
+    fun opensAt(engine: Engine, s: GameState): Int? {
+        if (engine.rules.lateChainGoalMoves <= 0 || s.challengeBoard || s.backup.cloud.syncs == 0) return null
+        val from = maxOf(engine.rules.lateChainGoalFrom, s.backup.bestLevel)
+        return from.takeIf { s.level < it && nextApp(engine, s) != null }
     }
 
     data class Settlement(val state: GameState, val paid: BigInteger = ZERO)

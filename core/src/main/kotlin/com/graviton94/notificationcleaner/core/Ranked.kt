@@ -69,7 +69,8 @@ object RankedBuild {
     private val engines = java.util.concurrent.ConcurrentHashMap<Int, Engine>()
     /** Ranked runs know one set of rules, on the phone and on the server. [spamEverySwipes] is the spam week's own pace. */
     fun engine(spamEverySwipes: Int = 0): Engine = engines.getOrPut(spamEverySwipes) {
-        val r = RuleSet.growthV1().copy(firstRunFreeSwipes = 0)
+        // The player's level stays as it is, so a goal for the next level must not count or pay here.
+        val r = RuleSet.growthV1().copy(firstRunFreeSwipes = 0, lateChainGoalMoves = 0)
         Engine(if (spamEverySwipes > 0) r.copy(spamEverySwipes = spamEverySwipes) else r)
     }
 
