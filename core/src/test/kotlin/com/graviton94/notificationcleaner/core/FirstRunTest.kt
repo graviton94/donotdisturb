@@ -20,18 +20,29 @@ class FirstRunTest {
         runEarned = e.rules.levelP(level), wallet = BigInteger.TEN.pow(9), appLevels = mapOf(*ranks), active = starters)
 
     @Test
-    fun aBoughtAppStartsAtTheLowestDeckRankUntilTheFirstReset() {
-        val e = Engine(plain.copy(firstRunCatchUp = true))
+    fun aBoughtAppStartsAtTheMeanRankOfTheBestApps() {
+        val e = Engine(plain.copy(deckCatchUp = true))
         val s = state(e, "alarm" to 31, "weather" to 20, "memo" to 24)
         val bought = e.buy(s, "phone")
-        assertEquals(20, bought.appLevels["phone"])
+        assertEquals(25, bought.appLevels["phone"])
         assertEquals(s.wallet - e.appPrice(s, "phone"), bought.wallet, "the ranks are free")
-        assertEquals(20, assertNotNull(e.asBought(s, "phone")).appLevels["phone"], "the shop shows the same rank")
+        assertEquals(25, assertNotNull(e.asBought(s, "phone")).appLevels["phone"], "the shop shows the same rank")
         val shop = Json.parseToJsonElement(WebSession(e, s, now).panel(now)).jsonObject.getValue("apps").jsonArray.map { it.jsonObject }
-        assertEquals(20, shop.first { it.getValue("id").jsonPrimitive.content == "phone" }.getValue("startLevel").jsonPrimitive.int)
+        assertEquals(25, shop.first { it.getValue("id").jsonPrimitive.content == "phone" }.getValue("startLevel").jsonPrimitive.int)
         val later = s.copy(backup = Backup(bestLevel = e.rules.resetLevel, resets = 1))
-        assertEquals(1, e.buy(later, "phone").appLevels["phone"])
+        assertEquals(25, e.buy(later, "phone").appLevels["phone"], "in every run")
+        val narrow = later.copy(active = listOf("alarm"))
+        assertEquals(25, e.buy(narrow, "phone").appLevels["phone"], "a deck emptied of its weak apps gains nothing")
         assertEquals(1, Engine(plain).buy(s, "phone").appLevels["phone"])
+    }
+
+    @Test
+    fun theFirstResetIsCountedDownInItsLastLevels() {
+        val e = Engine(RuleSet.growthV1())
+        fun at(level: Int, resets: Int = 0) = Json.parseToJsonElement(WebSession(e, state(e, "alarm" to 31, "weather" to 20, "memo" to 24, level = level)
+            .copy(runEarned = e.rules.levelCeil(level, 0), backup = Backup(resets = resets, bestLevel = level)), now).snapshot(now)).jsonObject["firstResetPermille"]?.jsonPrimitive?.int
+        assertEquals(listOf(null, 0, 250, 500, 750, null), (14..19).map { at(it) })
+        assertEquals(null, at(17, resets = 1))
     }
 
     @Test
@@ -142,7 +153,7 @@ class FirstRunTest {
     @Test
     fun pocketChangeDoesNotComeBeforeABigStep() {
         fun first(change: Int): NextAction {
-            val e = Engine(plain.copy(deckSizePermille = table, firstRunMinSlots = 3, firstRunCatchUp = true, adviceChangePermille = change))
+            val e = Engine(plain.copy(deckSizePermille = table, firstRunMinSlots = 3, deckCatchUp = true, adviceChangePermille = change))
             val s = state(e, "alarm" to 9, "weather" to 9, "memo" to 9, level = 14)
             val papago = e.appPrice(s, "papago")
             return ActionForecast(e, s.copy(wallet = papago * valueOf(3))).spending().first { it.kind != "upgradeAll" }

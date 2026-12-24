@@ -1335,6 +1335,17 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         engine.joinLevel(s, appId, offer)?.let { (level, cost) -> put("joinLevel", level); put("joinBy", level - s.appLevels.getValue(appId)); amount("joinCost", cost); put("canJoin", s.wallet >= cost) }
     }
 
+    /** How far the last levels before the first factory reset have come: the goal once the shop has little left to offer. */
+    private fun firstResetPermille(s: GameState): Int? {
+        val from = engine.rules.resetLevel - 4
+        if (home != null || s.backup.resets > 0 || s.level !in from until engine.rules.resetLevel) return null
+        val boot = s.backup.lv(BackupItem.FastBoot)
+        val lo = engine.rules.levelCeil(s.level, boot)
+        val hi = engine.rules.levelCeil(s.level + 1, boot)
+        val part = if (hi > lo) ((s.runEarned - lo).max(BigInteger.ZERO) * BigInteger.valueOf(1000) / (hi - lo)).toInt().coerceIn(0, 999) else 0
+        return ((s.level - from) * 1000 + part) / 4
+    }
+
     private fun putAppQuote(target: JsonObjectBuilder, s: GameState, id: String) = with(target) {
         val price = engine.appPrice(s, id)
         amount("price", price)
@@ -1966,8 +1977,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         put("spamHeatPermille",if (s.rows.count { it.kind==RowKind.Spam } >= 3) 100 else 0)
     }
 
-    /** Parks the main game and opens this week's contest on the player's own deck. Practice needs no account; ranking is the host's job. */
-    fun contestStart(now: Long): String {
+    /** Parks the main game and opens this week's contest. [practice] deals another board of the same week; ranking is the host's job. */
+    fun contestStart(now: Long, practice: Boolean = false): String {
         val week = Contest.week(now)
         val reason = when {
             home != null -> "active"
@@ -1976,7 +1987,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         }
         if (reason != null) return buildJsonObject { put("ok", false); put("reason", reason) }.toString()
         val main = tick(now)
-        val play = Contest.Play(week, rankBuild(main))
+        val play = Contest.Play(week, rankBuild(main), if (practice) 1 + now % 1_000_000 else 0)
         startRanked(play, main, now)
         return buildJsonObject { put("ok", true); put("info", contestInfo(main, now)); put("state", rankedSnap(play, now)) }.toString()
     }
@@ -2642,6 +2653,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         put("deck", s.active.size)
         put("slots", engine.maxSlots(s))
         put("resetLevel", engine.rules.resetLevel)
+        firstResetPermille(s)?.let { put("firstResetPermille", it) }
         put("backupFilesNow", filesNow.legacyPrestige())
         put("files", s.backup.files)
         amount("filesExact", s.backup.filesExact)

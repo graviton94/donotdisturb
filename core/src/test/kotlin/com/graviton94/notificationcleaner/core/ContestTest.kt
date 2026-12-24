@@ -159,9 +159,18 @@ class ContestTest {
     }
 
     @Test fun leaguesFollowGrowthAndNeverEnd() {
-        assertEquals(listOf(0, 0, 1, 2, 5, 6, 6, 7, 8), listOf(0, 4_499, 4_500, 5_500, 19_499, 19_500, 20_399, 20_400, 21_300).map(RankLeague::of))
+        assertEquals(listOf(0, 0, 1, 2, 5, 6, 6, 7, 8), listOf(0, 4_499, 4_500, 5_500, 21_499, 21_500, 22_099, 22_100, 22_700).map(RankLeague::of))
         for (n in 0..60) { assertEquals(n, RankLeague.of(RankLeague.opensAt(n))); assertTrue(RankLeague.opensAt(n) < RankLeague.opensAt(n + 1)) }
         assertTrue(RankLeague.of(Contest.MAX_POINTS) <= 999, "the server keeps three digits")
+    }
+
+    @Test fun practiceDealsAnotherBoard() {
+        val apps = { play: Contest.Play -> play.state.rows.map { it.app } }
+        for (week in 2_958L..2_961L) {
+            val s = grown(60, 60, 0); val own = Contest.Play(week, RankedBuild.of(s))
+            assertEquals(apps(own), apps(Contest.Play(week, RankedBuild.of(s), 0)))
+            assertTrue((1L..5L).any { apps(Contest.Play(week, RankedBuild.of(s), it)) != apps(own) })
+        }
     }
 
     @Test fun theFaceIsTheThreeBestApps() {

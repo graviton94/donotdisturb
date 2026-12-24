@@ -2640,10 +2640,16 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     internal fun openShopApps(s: GameState): List<AppDef> =
         Catalog.forRules(rules).filter { isOpenShopApp(s, it.id) }
 
-    /** Open apps in the order to save for them. On the first run that is what it takes until the deck is stronger: the price, plus the levels an app needs before it helps. Later the price alone. */
+    /** Open apps in the order to save for them. On the first run that is what it takes until the deck is stronger: the price, plus the levels an app needs before it helps. Later runs only move the apps that help at once to the front. */
     internal fun shopOrder(s: GameState): List<AppDef> {
         val open = openShopApps(s)
-        if (!rules.firstRunCatchUp || !firstRun(s) || s.challengeBoard || open.size < 2) return open.sortedBy { appPrice(s, it.id) }
+        if (!rules.deckCatchUp || s.challengeBoard || open.size < 2) return open.sortedBy { appPrice(s, it.id) }
+        if (!firstRun(s)) {   // later runs: among the cheapest, first the ones that make the deck stronger as bought
+            val byPrice = open.sortedBy { appPrice(s, it.id) }
+            val near = byPrice.take(6)
+            val helps = near.filter { a -> asBought(s, a.id)?.let { deckOffer(it, a.id) }?.let { it.after > it.before } == true }
+            return helps + (near - helps.toSet()) + byPrice.drop(6)
+        }
         fun toHelp(id: String): BigInteger? {
             val bought = asBought(s, id) ?: return null
             val offer = deckOffer(bought, id) ?: return null
@@ -2662,7 +2668,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     private fun startLevel(s: GameState, appId: String): Int {
         val start = when { !on(s, "store") -> 1; rollStar(s, "store", appId.hashCode()) -> 3; else -> 2 }
-        return if (rules.firstRunCatchUp && firstRun(s)) maxOf(start, s.active.minOf { s.appLevels[it] ?: 1 }) else start
+        if (!rules.deckCatchUp || s.challengeBoard) return start
+        val best = s.appLevels.values.sortedDescending().take(maxSlots(s))   // owned, not equipped: emptying the deck of weak apps gains nothing
+        return if (best.isEmpty()) start else maxOf(start, best.sum() / best.size)
     }
 
     /** The game with [appId] owned at its first level and nothing else changed, to show its place in the deck before it is paid for. */

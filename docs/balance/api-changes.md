@@ -1,5 +1,12 @@
 # 화면 계약
 
+## 12/24 새 앱은 평균 레벨로, 첫 초기화 목표
+- `RuleSet.firstRunCatchUp` → `deckCatchUp`: 모든 회차에서, 가진 앱 중 레벨이 높은 순으로 덱 칸 수만큼의 평균 레벨로 시작. `startLevel`에 그대로 보임.
+- `snapshot.firstResetPermille`(0~999): 첫 초기화 전 마지막 네 레벨에서만 있음.
+- `contestStart(now, practice)`: 연습은 같은 주의 다른 판. 순위 도전 판을 연습으로 외울 수 없음. 폰에서는 순위 도전이 열려 있지 않으면 늘 연습.
+- `Engine.shopOrder`: 두 번째 회차부터도 싼 여섯 개 중 바로 덱이 세지는 앱이 앞.
+- `firstRunLatePermille` 4000 → 6000, `firstRunPace` 끝 148 → 128. `RankLeague` 경계 새로 잼(league-power.md).
+
 ## 12-24 주간전 "두 수 작전" → "빌린 덱"
 - 주제 순서가 4주 한 바퀴: 빌린 덱 → 스팸 뒤집기 → 빌린 덱 → 피버 폭주. `ContestTheme.Plan` 삭제, `Deck`("deck") 추가.
 - `LentDeck`: guard·pair·map·clock·copy 다섯 덱이 차례로 나옴(10주 한 바퀴). 모두 ★5, 앱 레벨 100, Lv 130, 그 밖의 성장 없음. 계정과 관계없이 판이 똑같음. 성장 점수(`power`)는 자기 덱에서 옴.

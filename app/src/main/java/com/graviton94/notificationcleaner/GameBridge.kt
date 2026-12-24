@@ -220,7 +220,7 @@ class GameBridge(private val context: Context) {
             "meta" -> session.meta(t)
             "challengeStartV2" -> session.challengeStartV2(t)
             "challengeEnd" -> session.challengeEnd(t).also { rememberRun("daily", it) }
-            "contestStart" -> session.contestStart(t)
+            "contestStart" -> session.contestStart(t, practice = a.optString("practice") == "1" || rankedRun?.let { it.kind == "contest" && it.uid == account?.uid } != true)
             "contestEnd" -> session.contestEnd(t, counted = rankedRun?.let { it.kind == "contest" && it.uid == account?.uid } == true)
                 .also { rememberRun("contest", it) }
             "claimGrowthMission" -> session.claimGrowthMission(a.optString("period"), t)

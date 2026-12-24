@@ -89,6 +89,10 @@ fun chooseDeck(s: GameState, policy: DeckPolicy): GameState {
     return if (withApps.equipped == cards) withApps else e.setDeck(withApps, withApps.active, cards) ?: withApps
 }
 
+/** SIM_HOARD=60: levels up the cheap apps first and buys nothing above tier 2 until the best five average that level. A bought app starts at that mean, so this asks how much waiting pays. */
+private val hoardLevel = System.getenv("SIM_HOARD")?.toInt() ?: 0
+private fun hoarding(s: GameState) = hoardLevel > 0 && s.appLevels.values.sortedDescending().take(5).let { it.sum() / it.size } < hoardLevel
+
 /** Greedy spending. Returns the new state and what was bought. */
 fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
     if (savingForLastApp(input)) {
@@ -101,7 +105,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
     while (true) {
         val bestTier = s.appLevels.keys.maxOf { Catalog.app(it).tier }
         val nextApp = Catalog.forRules(e.rules).asSequence()
-            .filter { (!noMega || it.id != "mega") && it.id !in s.appLevels && e.unlocked(s, it.id) }
+            .filter { (!noMega || it.id != "mega") && it.id !in s.appLevels && e.unlocked(s, it.id) && !(it.tier > 2 && hoarding(s)) }
             .minByOrNull { appPrices.computeIfAbsent(it, e.rules::appPrice) }
         val appPrice = nextApp?.let {
             if (e.rules.deckUpgradePilot) e.appPrice(s, it.id) else appPrices.computeIfAbsent(it, e.rules::appPrice)

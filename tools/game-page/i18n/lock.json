@@ -3148,6 +3148,10 @@
 "45665a00db",
 "78c2e39cb7"
 ],
+"ui:fr_chip": [
+"1fa31be327",
+"84e8611b2e"
+],
 "ui:fr_code_hint": [
 "3f83dd61de",
 "98085fbd18"
@@ -3212,6 +3216,10 @@
 "17db9279e3",
 "10df40fb8c"
 ],
+"ui:fr_goal": [
+"a2005256a9",
+"de3b2678f1"
+],
 "ui:fr_got": [
 "ae2af5dc90",
 "c5b2fdd247"
@@ -3224,6 +3232,10 @@
 "1efde76183",
 "244bd8e30e"
 ],
+"ui:fr_line": [
+"08c92ad733",
+"4b5f2c1e33"
+],
 "ui:fr_loading": [
 "91bfd7280c",
 "e5945c5c3f"
@@ -3235,6 +3247,10 @@
 "ui:fr_none": [
 "c5ad10da6d",
 "085c5f7d20"
+],
+"ui:fr_pay": [
+"130cdaea04",
+"42a0af9141"
 ],
 "ui:fr_people": [
 "61e660ab90",

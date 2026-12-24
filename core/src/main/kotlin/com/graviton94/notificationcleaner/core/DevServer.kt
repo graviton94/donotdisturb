@@ -88,7 +88,7 @@ fun serve(
             "claimGrowthMission" -> session.claimGrowthMission(q["period"].orEmpty(), now)
             "claimAchievementRank" -> session.claimAchievementRank(q["id"].orEmpty(), now)
             "challengeEnd" -> session.challengeEnd(now)
-            "contestStart" -> session.contestStart(now)
+            "contestStart" -> session.contestStart(now, practice = q["practice"] == "1")
             "contestEnd" -> session.contestEnd(now, counted = q["counted"] == "1")   // the phone decides this itself; there is no server here
             "answerCall" -> session.answerCall(q["id"]?.toLongOrNull() ?: -1, now)
             "buyCloud" -> session.buyCloud(q.getValue("item"), now)

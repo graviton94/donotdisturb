@@ -134,7 +134,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "firstRunEarlyPro" -> r.copy(firstRunEarlyPro = v.toBooleanStrict())
             "v3OpeningManualPermille" -> r.copy(v3OpeningManualPermille = v.toInt())
             "firstRunPace" -> r.copy(firstRunPace = v.split("|").filter(String::isNotBlank).map(String::toInt))
-            "firstRunCatchUp" -> r.copy(firstRunCatchUp = v.toBooleanStrict())
+            "deckCatchUp" -> r.copy(deckCatchUp = v.toBooleanStrict())
             "firstRunMinSlots" -> r.copy(firstRunMinSlots = v.toInt())
             "firstRunLatePermille" -> r.copy(firstRunLatePermille = v.toInt())
             "firstRunStartPermille" -> r.copy(firstRunStartPermille = v.toInt())

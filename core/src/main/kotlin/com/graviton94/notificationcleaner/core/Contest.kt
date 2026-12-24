@@ -100,13 +100,14 @@ object Contest {
         rng = 0, nextId = 2, energy = 1, level = LENT_LEVEL, active = deck.apps, appLevels = deck.apps.associateWith { 100 },
         backup = Backup(cloud = Cloud(account = Account(premium = deck.apps.associateWith { 5 }))))
 
-    fun board(week: Long, build: GameState): GameState {
+    /** [practice] 0 is the week's own board. Anything else deals other rows, so practice cannot be used to learn the ranked one by heart. */
+    fun board(week: Long, build: GameState, practice: Long = 0): GameState {
         val theme = ContestTheme.of(week)
-        return RankedBuild.board(engine(week), LentDeck.of(week)?.let(::lent) ?: seated(build), start(week), 0x5EED7000L + week,
+        return RankedBuild.board(engine(week), LentDeck.of(week)?.let(::lent) ?: seated(build), start(week), 0x5EED7000L + week + practice * 1_000_003L,
             spamRows = if (theme == ContestTheme.Spam) SPAM_START else 0, fever = theme == ContestTheme.Fever)
     }
 
-    class Play(val week: Long, build: GameState) : RankedPlay(engine(week), build, board(week, build),
+    class Play(val week: Long, build: GameState, practice: Long = 0) : RankedPlay(engine(week), build, board(week, build, practice),
         start(week), SWIPES, RUN_MS, hasFever = true) {
         val theme = ContestTheme.of(week)
         /** Points earned by swiping, by source: how often it paid and how much. */

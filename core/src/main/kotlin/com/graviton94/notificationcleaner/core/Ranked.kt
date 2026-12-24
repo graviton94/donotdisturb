@@ -101,9 +101,9 @@ object RankedBuild {
  */
 object RankLeague {
     /** Growth score each league opens at: about a third of the players of any day in one league (docs/balance/league-power.md). */
-    val opens = listOf(0, 4_500, 5_500, 7_000, 13_000, 18_500, 19_500)
+    val opens = listOf(0, 4_500, 5_500, 7_500, 11_000, 17_000, 21_500)
     /** Past the last named league, one more every this many points. */
-    const val STEP = 900
+    const val STEP = 600
     /** The server keeps three digits. */
     const val LAST = 999
 

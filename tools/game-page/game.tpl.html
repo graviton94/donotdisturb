@@ -3174,8 +3174,13 @@ function chainGoal(st) {
   return { kind: 'chain', id: g.app, name: $t('cg_name', g.requiredPhysicalBursts), now: Math.min(g.qualifyingMoves, g.requiredMoves), need: g.requiredMoves, bursts: g.requiredPhysicalBursts, lv: g.nextLevel, unlock: g.appUnlockLevel };
 }
 const tipChain = g => ({ title: $t('cg_help', g.bursts), icon: ico(g.id, 0), val: g.now + '/' + g.need, bar: g.now / Math.max(1, g.need), line: $t('cg_line', g.need, g.lv), pay: $t('cg_pay', g.unlock, appName(g.id)) });
+// the last levels before the first factory reset: a countdown to it, unless an app can be bought right now
+const RESET_IMG = '<img src="img/ui/asset/asset-resets.webp" alt="">';
+const resetGoal = st => st?.firstResetPermille == null || chal || st.shopApps?.[0]?.canBuy ? null : { kind: 'reset', id: 'reset', name: $t('fr_chip'), pct: Math.floor(st.firstResetPermille / 10), lv: st.resetLevel };
+const tipReset = g => ({ title: $t('fr_goal'), icon: RESET_IMG, val: g.pct + '%', bar: g.pct / 100, line: $t('fr_line', g.lv), pay: $t('fr_pay') });
+const goalIcon = g => g.kind === 'reset' ? RESET_IMG : ico(g.id);
 function appGoal(st) {
-  const app = st?.shopApps?.[0];
+  const list = st?.shopApps || [], says = (st?.nextActions || []).find(a => a.kind === 'buy'), app = says && list.find(a => a.id === says.id) || list[0];   // the same app the shop puts on top
   return app ? { kind: 'app', ...app } : null;
 }
 function computeGoal(p) {
@@ -3187,7 +3192,7 @@ function computeGoal(p) {
 }
 function refreshGoal(force) {
   const t = performance.now(); if (!force && t - goalAt < 2500) return; goalAt = t;
-  api('panel').then(p => { GOAL = chainGoal(S) || appGoal(S) || computeGoal(p); goalLv = p.state.level; GP = p; updateStageHud(); }).catch(() => {});
+  api('panel').then(p => { GOAL = chainGoal(S) || resetGoal(S) || appGoal(S) || computeGoal(p); goalLv = p.state.level; GP = p; updateStageHud(); }).catch(() => {});
   // daily missions: say so the moment one is done (the reward waits in Daily visit)
   api('bm').then(m => { if (started) showDailyData(m); const done = (m.missions || []).filter(x => x.now >= x.goal).map(x => x.label);
     if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => { const t = m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l), say = m.missionsDone ? $t('miru_say_missions_all') : $t('miru_say_mission', l); miruLater('j02', say, () => showNotice(t, 0, 'mission-' + i)); });
@@ -3195,6 +3200,7 @@ function refreshGoal(force) {
 }
 function goalPercent() {
   if (GOAL?.kind === 'chain') return Math.floor(GOAL.now * 100 / Math.max(1, GOAL.need));
+  if (GOAL?.kind === 'reset') return GOAL.pct;
   if (!GOAL || GOAL.kind !== 'app' || !S) return 0;
   const price = BigInt(goalOffer()?.price || GOAL.price);
   if (price <= 0n) return 100;
@@ -3840,7 +3846,7 @@ function applyState(st) {
   socJoined(st);
   if (st.contest && !chal && !contestOpen) contestLeftover();
   S = st; if (st.feelParams?.version === 1 && !chal) FP = st.feelParams; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
-  GOAL = chainGoal(st) || appGoal(st) || (GOAL?.kind === 'level' && GOAL.lv > st.level ? GOAL : null);
+  GOAL = chainGoal(st) || resetGoal(st) || appGoal(st) || (GOAL?.kind === 'level' && GOAL.lv > st.level ? GOAL : null);
   watchIndicators(st); updateStageHud(); renderLane(st); try { bondSyncCore(); } catch (_) {}   // bond code loads later in the file
   if (started && st.level != null) refreshGoal(st.level !== goalLv || !GOAL);  // keeps the next-goal chip current (throttled)
   if (w !== wallet.v && plate.phase === 'idle') { wallet.v = wallet.to = w; if (wallet.t >= 1) wallet.shown = w; }
@@ -6421,7 +6427,7 @@ function renderSheet() {
     const inTier = apps.filter(a => !shopTier || a.tier === shopTier), mineL = inTier.filter(a => a.owned);
     // the big card: what the core says to buy next, else the affordable app that lifts the deck most, else the cheapest one to save for
     const sale = apps.filter(a => !a.owned && a.open), says = (S?.nextActions || []).find(n => n.kind === 'buy');
-    const heroA = shopTier ? null : says && sale.find(a => a.id === says.id) || sale.filter(a => a.canBuy && a.deckOffer?.permille > 0).sort((x, y) => y.deckOffer.permille - x.deckOffer.permille)[0] || sale.find(a => a.id === S?.shopApps?.[0]?.id) || sale.sort((x, y) => L(x.price) - L(y.price))[0]
+    const heroA = shopTier ? null : says && sale.find(a => a.id === says.id) || sale.find(a => a.id === GOAL?.id && a.canBuy && a.deckOffer?.permille > 0) || sale.filter(a => a.canBuy && a.deckOffer?.permille > 0).sort((x, y) => y.deckOffer.permille - x.deckOffer.permille)[0] || sale.find(a => a.id === (GOAL?.kind === 'app' ? GOAL.id : S?.shopApps?.[0]?.id)) || sale.sort((x, y) => L(x.price) - L(y.price))[0]
       || apps.filter(a => !a.owned && !(a.resetsRemaining > 0) && !(a.minResets > (P.resets || 0))).sort((x, y) => x.unlockLevel - y.unlockLevel)[0];
     const list = inTier.filter(a => !a.owned && a.open && a !== heroA), byReset = a => a.resetsRemaining > 0 || a.resetsRemaining == null && a.minResets > (P.resets || 0);
     const shut = inTier.filter(a => !a.owned && !a.open && a !== heroA).sort((x, y) => byReset(x) - byReset(y) || x.unlockLevel - y.unlockLevel), nextLv = shut.length && !byReset(shut[0]) ? shut[0].unlockLevel : 0;
@@ -9255,7 +9261,7 @@ async function startContest() {
     const r = await Promise.race([rankAsk('rankBegin', 'contest'), new Promise(f => setTimeout(() => f({ ok: false, reason: 'slow' }), 6000))]);
     ranked = !!r.ok; if (ranked) contestLeftSet(r.info?.left ?? 0); else if (r.reason === 'attempt_limit') contestLeftSet(0);
   } else if (!window.Game) { ranked = contestLeft() > 0; contestLeftSet(contestLeft() - 1); }
-  contestOpen = true; const o = await api('contestStart');
+  contestOpen = true; const o = await api('contestStart', { practice: ranked ? 0 : 1 });
   if (!o.ok) { contestOpen = false; if (go) go.disabled = false; toast(o.reason === 'week_close' ? $t('contest_closing') : $t('challenge_already_running'), 'err'); return; }
   closeAll(); const c = o.state.contest;
   chal = { contest: true, theme: c.theme, tricks: c.lentDeck ? Object.fromEntries((P.meta.contest.tricks || []).map(id => [id, 0])) : null, ranked, ends: Date.now() + c.remainingMs, auto: autoOn, points: c.points, left: c.swipesLeft, free: true, streak: burstStreak, rivals: ranked ? contestRivals(contestSeen) : [], pick: null, pickFrom: c.points, rankWas: Number(contestMine(contestSeen)?.rank) || 0 }; burstStreak = 0; streakBadge(0, 0); autoOn = false; contestOpen = false;
@@ -10530,10 +10536,12 @@ function goalReady() { return !!goalOffer()?.canBuy; }
 function goalLabel() {
   if (!GOAL) return '';
   if (GOAL.kind === 'level') return $t('goal_level', GOAL.name, GOAL.lv);
+  if (GOAL.kind === 'reset') return GOAL.name + ' ' + GOAL.pct + '%';
   if (GOAL.kind === 'chain') return $t('cg_help', GOAL.bursts) + ' ' + GOAL.now + '/' + GOAL.need;
   return goalReady() ? $t('goal_named_buy', GOAL.name) : $t('goal_named_pct', GOAL.name, Math.min(99, goalPercent()));
 }
 async function focusGoal(forceShop = false) {
+  if (GOAL?.kind === 'reset') return tipAt($('stage-goal'), tipReset(GOAL));
   if (GOAL?.kind === 'chain') return tipAt($('stage-goal'), tipChain(GOAL));
   if (!forceShop && !goalReady()) return openQuickHelp('goal');
   return focusShopApp(GOAL?.id);
@@ -11550,6 +11558,7 @@ function vnTry() {
   if (!vnQ.length && !lvPend && !sdPend) { clearInterval(vnPump); vnPump = 0; return; }
   if (!vnIdle()) return sdPend?.key === 'purchase_thanks' ? sdTry() : undefined;
   if (growOn) return;   // the growth lesson finishes first
+  if (laneFold || feverLeft() > 0) return;   // Bug Time and a fever run on a clock: a scene that covers the board waits for their end
   if (!lvPend && !vnQ.length) return sdTry();
   if (lvPend && lvBig(lvPend) && ((planPopQ && !planPopQ.card) || performance.now() < planPopUntil)) return;   // a two-move success pop is on screen or about to be: the full card waits for it
   if (lvPend && (!lvBig(lvPend) || paceOk())) return lvShow();
@@ -12010,7 +12019,7 @@ function updateStageHud() {
   goal.hidden = !GOAL || !!chal;
   const label = goalLabel(), gReady = goalReady();
   // icon · name · status pill: what the goal is, and how far, at a glance
-  const gHtml = GOAL ? `<i class="gi${GOAL.kind === 'level' ? ' lock' : ''}">${ico(GOAL.id)}</i><span class="gn">${GOAL.name}</span><b class="gp">${GOAL.kind === 'level' ? 'Lv ' + GOAL.lv : GOAL.kind === 'chain' ? GOAL.now + '/' + GOAL.need : gReady ? $t('goal_buy_short') : Math.min(99, goalPercent()) + '%'}</b>` : '';
+  const gHtml = GOAL ? `<i class="gi${GOAL.kind === 'level' ? ' lock' : ''}">${goalIcon(GOAL)}</i><span class="gn">${GOAL.name}</span><b class="gp">${GOAL.kind === 'level' ? 'Lv ' + GOAL.lv : GOAL.kind === 'chain' ? GOAL.now + '/' + GOAL.need : gReady ? $t('goal_buy_short') : Math.min(99, goalPercent()) + '%'}</b>` : '';
   if (goal.dataset.h !== gHtml) { goal.dataset.h = gHtml; goal.innerHTML = gHtml; goal.setAttribute('aria-label', label); }
   goal.style.setProperty('--p', GOAL && GOAL.kind !== 'level' ? (Math.min(100, goalPercent()) / 100).toFixed(3) : '0');
   goal.classList.toggle('ready', goalReady());

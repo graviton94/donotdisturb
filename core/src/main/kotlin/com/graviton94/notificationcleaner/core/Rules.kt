@@ -183,8 +183,8 @@ data class RuleSet(
     val levelMilestones: List<Int> = listOf(10, 25, 50, 100, 200, 300, 400, 500),
     val appPriceBase: Long = 100,
     val firstRunEarlyPro: Boolean = false,
-    /** Until the first factory reset a bought app starts at the lowest rank in the deck. */
-    val firstRunCatchUp: Boolean = false,
+    /** A bought app starts at the mean rank of the player's best apps, one for each deck slot: useful the moment it is paid for, in every run. */
+    val deckCatchUp: Boolean = false,
     /** Smallest deck the game insists on until the first factory reset. 0 = [minSlotSteps]. */
     val firstRunMinSlots: Int = 0,
     /** Direct income below Lv 10 of the first run, in place of [v3OpeningManualPermille]. 0 = the same. */
@@ -792,9 +792,9 @@ data class RuleSet(
         fun growthV1() = play().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
             growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true,
             megaBurstBonusPilot = true, lateChainGoalMoves = 50,
-            // First day (docs/balance/first-day.md): Lv 13 by swipe 45 and the first factory reset by swipe 148 for every style of play.
-            firstRunCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_600, firstRunLatePermille = 4_000, replayShapePermille = 300,
-            firstRunPace = listOf(25, 32, 39, 45, 60, 76, 94, 112, 130, 148),
+            // First day (docs/balance/first-day.md): Lv 13 by swipe 45 and the first factory reset by swipe 128 for every style of play.
+            deckCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_600, firstRunLatePermille = 6_000, replayShapePermille = 300,
+            firstRunPace = listOf(25, 32, 39, 45, 58, 72, 86, 100, 114, 128),
             deckSizePermille = listOf(1_000, 1_000, 1_000, 690, 610, 540, 470, 450, 420, 400), deckSlotPermille = 150, deckFourthPermille = 250, adviceChangePermille = 250)
 
         fun log10(n: BigInteger): Double {

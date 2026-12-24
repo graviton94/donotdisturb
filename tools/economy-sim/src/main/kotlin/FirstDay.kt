@@ -16,6 +16,8 @@ internal enum class DayStyle(val label: String) {
     Collector("앱부터 삼"),
     /** Not a style of its own: the novice's hands with the careful player's shopping, to tell the two apart. */
     NoviceHands("초보 손·추천만 삼"),
+    /** Levels the cheap apps to 30 first, then buys everything: what waiting for a high starting level is worth. */
+    Hoarder("늦게 삼"),
 }
 
 private const val MORNING = 20_797L * 86_400_000L + 9 * 3_600_000L  // a Thursday, 09:00
@@ -37,6 +39,9 @@ internal class FirstDayRun(private val rules: RuleSet, val style: DayStyle, val 
     val paid = mutableListOf<BigInteger>()     // P of each swipe
     val states = mutableListOf<GameState>()    // the build before each swipe
     val bought = mutableListOf<Pair<Int, String>>()
+    /** Bought apps that made the deck stronger as they came. */
+    var helped = 0
+        private set
     /** Swipes paid up to the first run's floor, and the P they got. */
     val lifted = mutableListOf<Int>()
     var resetAt: Int? = null
@@ -47,6 +52,8 @@ internal class FirstDayRun(private val rules: RuleSet, val style: DayStyle, val 
         private set
 
     val s: GameState get() = session.state
+    /** Most swipes between two level-ups before the first reset opens. */
+    fun longestWait(): Int { val ups = listOf(0) + levels.indices.filter { levels[it] > (levels.getOrNull(it - 1) ?: 1) }.map { it + 1 }.filter { it <= (resetAt ?: levels.size) }; return ups.zipWithNext { a, b -> b - a }.maxOrNull() ?: 0 }
     fun levelAt(level: Int): Int? = levels.indexOfFirst { it >= level }.takeIf { it >= 0 }?.plus(1)
     fun perSwipe(from: Int, to: Int): Double = paid.subList(from, to).sumOf { it.toBigDecimal() }.toDouble() / (to - from)
 
@@ -104,6 +111,7 @@ internal class FirstDayRun(private val rules: RuleSet, val style: DayStyle, val 
             }
             DayStyle.Follower -> follow(1)
             DayStyle.Careful, DayStyle.NoviceHands -> follow(12)
+            DayStyle.Hoarder -> if (s.appLevels.values.sortedDescending().take(5).let { it.sum() / it.size } < 30) follow(12) { it != "buy" } else { buyEverything(); follow(12) { it != "buy" } }
             DayStyle.Collector -> { buyEverything(); follow(12) { it != "buy" } }
         }
     }
@@ -111,7 +119,9 @@ internal class FirstDayRun(private val rules: RuleSet, val style: DayStyle, val 
     private fun buyEverything() {
         while (true) {
             val app = Catalog.forRules(rules).filter { engine.canBuy(s, it.id) }.minByOrNull { engine.appPrice(s, it.id) } ?: break
+            val better = engine.asBought(s, app.id)?.let { engine.deckOffer(it, app.id) }?.let { it.after > it.before } == true
             check(read(session.buy(app.id, now)))
+            if (better || app.id in s.active) helped++
             bought += levels.size to app.id
         }
         place()
@@ -181,10 +191,10 @@ fun firstDay(out: File, seeds: Int, swipes: Int) {
     val runs = DayStyle.entries.flatMap { style -> (1L..seeds).map { style to it } }.parallelStream()
         .map { (style, seed) -> FirstDayRun(rules, style, seed).play(swipes) }.toList()
     out.absoluteFile.parentFile.mkdirs()
-    csv(out, listOf("style", "seed", "level_10", "lv13_at", "lv16_at", "lv19_at", "reset_at", "level_150", "level_174", "p_100_150", "lifted", "ads", "minutes", "deck", "bought"),
+    csv(out, listOf("style", "seed", "level_10", "lv13_at", "lv16_at", "lv19_at", "reset_at", "level_150", "level_174", "p_100_150", "lifted", "ads", "minutes", "deck", "helped", "longest_wait", "bought"),
         runs.asSequence().map { r ->
             listOf(r.style, r.seed, r.levels[9], r.levelAt(13), r.levelAt(16), r.levelAt(19), r.resetAt, r.levels[149], r.levels.getOrNull(173),
-                "%.0f".format(r.perSwipe(100, 150)), r.lifted.size, r.ads, "%.0f".format(r.minutes), r.s.active.size, r.bought.joinToString(" ") { "${it.second}@${it.first}" })
+                "%.0f".format(r.perSwipe(100, 150)), r.lifted.size, r.ads, "%.0f".format(r.minutes), r.s.active.size, r.helped, r.longestWait(), r.bought.joinToString(" ") { "${it.second}@${it.first}" })
         })
     fun at(xs: List<Int?>): String { val sorted = xs.map { it ?: Int.MAX_VALUE }.sorted()
         fun show(n: Int) = if (n == Int.MAX_VALUE) ">$swipes" else "$n"
