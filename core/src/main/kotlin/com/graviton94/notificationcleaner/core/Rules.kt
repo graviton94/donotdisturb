@@ -186,6 +186,18 @@ data class RuleSet(
     val firstRunTier2PricePermille: Int = 1_000,
     val firstRunRankPricePermille: Int = 1_000,
     val firstRunEarlyPro: Boolean = false,
+    /** Until the first factory reset a bought app starts at the lowest rank in the deck. */
+    val firstRunCatchUp: Boolean = false,
+    /** Smallest deck the game insists on until the first factory reset. 0 = [minSlotSteps]. */
+    val firstRunMinSlots: Int = 0,
+    /** Direct income below Lv 10 of the first run, in place of [v3OpeningManualPermille]. 0 = the same. */
+    val firstRunStartPermille: Int = 0,
+    /** Swipes by which the first run has its last levels up to [resetLevel], one entry a level. In between the floor rises evenly, so slow hands get a minimum pay. */
+    val firstRunPace: List<Int> = emptyList(),
+    /** What the board leaves of the deck's mean app value, in ‰ by deck size: more kinds, fewer pairs. Forecasts only. Empty = not counted. */
+    val deckSizePermille: List<Int> = emptyList(),
+    /** Advice treats anything below this ‰ of the wallet as equally cheap, so pocket change does not come before a big step. */
+    val adviceChangePermille: Int = 0,
     val appPriceTierRatio: Long = 60,
     val appPriceOrderPermille: List<Int> = listOf(1_000, 1_600, 2_500, 4_000, 6_300, 10_000),
     val appPriceLevelPermille: Int = 100,
@@ -767,7 +779,11 @@ data class RuleSet(
 
         /** Single integration point for host, JVM server and economy runs. */
         fun growthV1() = play().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
-            growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true)
+            growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true,
+            // First day (docs/balance/first-day.md): Lv 13 by swipe 45 and the first factory reset by swipe 165 for every style of play.
+            firstRunCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_800,
+            firstRunPace = listOf(25, 32, 39, 45, 65, 85, 105, 125, 145, 165),
+            deckSizePermille = listOf(1_000, 1_000, 1_000, 690, 610, 540, 470, 450, 420, 400), adviceChangePermille = 250)
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()

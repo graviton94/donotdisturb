@@ -111,6 +111,29 @@ fun deckSizes(out: File, swipes: Int, seeds: Int, days: Int) {
     for ((stage, group) in rows.groupBy { val level = it[1] as Int; if (level < 20) "Lv <20" else if (level < 40) "Lv 20~39" else "Lv 40+" })
         println("$stage | " + group.groupBy { it[3] as Int }.toSortedMap().map { (size, all) ->
             "$size: %.2f (%d)".format(exp(all.map { ln(it[4] as Double) }.average()), all.size) }.joinToString(" | "))
+
+    // The player's question: every owned app at one rank, synergy included. What does a wider deck really earn?
+    val level = builds.filter { it.second.appLevels.size >= 10 && it.second.level >= 20 }.map { (name, build) ->
+        val rank = build.active.map { build.appLevels.getValue(it) }.sorted()[build.active.size / 2]
+        name to build.copy(appLevels = build.appLevels.mapValues { rank })
+    }
+    val equal = level.withIndex().toList().parallelStream().map { (index, named) ->
+        val (name, build) = named
+        val random = Random(3_000 + index)
+        val value = engine.deckValuation(build, reference)
+        (3..10).flatMap { size ->
+            val decks = List(300) { build.appLevels.keys.shuffled(random).take(size) }
+            val best = decks.maxBy { value(it) }
+            listOf(true to listOf(best), false to decks.take(3)).map { (strongest, some) ->
+                listOf(name, build.level, size, strongest, exp(some.map { ln(FrozenBoard(engine, build.copy(active = it), index + 1L).run(swipes).mean) }.average()))
+            }
+        }
+    }.toList().flatten()
+    for (strongest in listOf(false, true)) {
+        val three = equal.filter { it[3] == strongest && it[2] == 3 }.associate { it[0] to it[4] as Double }
+        println((if (strongest) "strongest deck" else "random decks") + ", equal ranks, P a swipe of 3 apps = 1 (${three.size} builds) | " + (3..10).joinToString(" | ") { size ->
+            "$size: %.2f".format(exp(equal.filter { it[3] == strongest && it[2] == size }.map { ln(it[4] as Double / three.getValue(it[0])) }.average())) })
+    }
 }
 
 private class DeckChange(val build: String, val kind: String, val a: List<String>, val b: List<String>, val shown: Double)
@@ -120,8 +143,15 @@ fun deckChanges(out: File, perBuild: Int, most: Int, seeds: Int, days: Int) {
     val rules = simRules()
     require(screenOnly && rules.growthEdition == 1)
     val engine = Engine(rules)
-    val builds = (firstDayBuilds(rules, seeds) + if (days > 0) laterBuilds(seeds, days, listOf(20, 26, 32, 40, 50, 60)) else emptyList())
+    val played = (firstDayBuilds(rules, seeds) + if (days > 0) laterBuilds(seeds, days, listOf(20, 26, 32, 40, 50, 60)) else emptyList())
         .filter { it.second.appLevels.size > it.second.active.size }
+    // Stored apps are mostly far behind, which any forecast gets right. The second copy gives them ranks like the deck's.
+    val builds = played + played.withIndex().map { (index, named) ->
+        val (name, build) = named
+        val random = Random(2_000 + index)
+        val ranks = build.active.map { build.appLevels.getValue(it) }
+        "$name-level" to build.copy(appLevels = build.appLevels.mapValues { (id, rank) -> if (id in build.active) rank else random.nextInt(ranks.min(), ranks.max() + 1) })
+    }
     val changes = builds.withIndex().flatMap { (index, named) ->
         val (name, build) = named
         val random = Random(1_000 + index)
@@ -160,6 +190,7 @@ fun deckChanges(out: File, perBuild: Int, most: Int, seeds: Int, days: Int) {
     val (random, own) = rows.partition { it[2] in setOf("add", "remove", "swap") }
     println("kind | changes | real difference above 5% | sign right | worst real change")
     report("all random", random)
+    for ((level, group) in random.groupBy { (it[0] as String).endsWith("-level") }) report(if (level) "ranks alike" else "as played", group)
     for ((kind, group) in random.groupBy { it[2] as String }) report(kind, group)
     for ((kind, group) in own.groupBy { it[2] as String }) report("$kind (▲)", group)
     println("suggested changes that lose more than 5%: ${own.count { (it[6] as Double) < -.05 }} of ${own.size}")

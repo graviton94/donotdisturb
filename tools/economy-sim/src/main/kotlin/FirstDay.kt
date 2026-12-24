@@ -37,6 +37,8 @@ internal class FirstDayRun(private val rules: RuleSet, val style: DayStyle, val 
     val paid = mutableListOf<BigInteger>()     // P of each swipe
     val states = mutableListOf<GameState>()    // the build before each swipe
     val bought = mutableListOf<Pair<Int, String>>()
+    /** Swipes paid up to the first run's floor, and the P they got. */
+    val lifted = mutableListOf<Int>()
     var resetAt: Int? = null
         private set
     var ads = 0
@@ -83,6 +85,7 @@ internal class FirstDayRun(private val rules: RuleSet, val style: DayStyle, val 
         }
         levels += s.level
         paid += s.runEarned - before.runEarned
+        if (s.runEarned == engine.firstRunFloor(before, before.swipes + 1)) lifted += levels.size
         if (trace) println("${levels.size} Lv${s.level} +${short(paid.last())} P${short(s.wallet)} 배터리 ${s.energy} 덱 ${s.active.map { it + s.appLevels[it] }}")
     }
 
@@ -169,21 +172,21 @@ fun firstDay(out: File, seeds: Int, swipes: Int) {
     val runs = DayStyle.entries.flatMap { style -> (1L..seeds).map { style to it } }.parallelStream()
         .map { (style, seed) -> FirstDayRun(rules, style, seed).play(swipes) }.toList()
     out.absoluteFile.parentFile.mkdirs()
-    csv(out, listOf("style", "seed", "level_10", "lv13_at", "lv16_at", "lv19_at", "reset_at", "level_150", "level_174", "p_100_150", "ads", "minutes", "deck", "bought"),
+    csv(out, listOf("style", "seed", "level_10", "lv13_at", "lv16_at", "lv19_at", "reset_at", "level_150", "level_174", "p_100_150", "lifted", "ads", "minutes", "deck", "bought"),
         runs.asSequence().map { r ->
             listOf(r.style, r.seed, r.levels[9], r.levelAt(13), r.levelAt(16), r.levelAt(19), r.resetAt, r.levels[149], r.levels.getOrNull(173),
-                "%.0f".format(r.perSwipe(100, 150)), r.ads, "%.0f".format(r.minutes), r.s.active.size, r.bought.joinToString(" ") { "${it.second}@${it.first}" })
+                "%.0f".format(r.perSwipe(100, 150)), r.lifted.size, r.ads, "%.0f".format(r.minutes), r.s.active.size, r.bought.joinToString(" ") { "${it.second}@${it.first}" })
         })
     fun at(xs: List<Int?>): String { val sorted = xs.map { it ?: Int.MAX_VALUE }.sorted()
         fun show(n: Int) = if (n == Int.MAX_VALUE) ">$swipes" else "$n"
         return "${show(sorted[(sorted.size - 1) / 2])} (${show(sorted.first())}~${show(sorted.last())})" }
     val reference = p50(runs.filter { it.style == DayStyle.Careful }.map { it.perSwipe(100, 150) })
-    println("style | level-ups per swipe, first 10 | Lv 13 at | within 45 | Lv 16 at | reset at | within 174 | P/swipe 100~150 | of careful")
+    println("style | level-ups per swipe, first 10 | Lv 13 at | within 45 | Lv 16 at | reset at | within 174 | P/swipe 100~150 | of careful | swipes at the floor")
     for ((style, group) in runs.groupBy { it.style }) {
         val p = p50(group.map { it.perSwipe(100, 150) })
         println(listOf("${style.label} (${style.name})", "%.2f".format(group.map { (it.levels[9] - 1) / 10.0 }.average()),
             at(group.map { it.levelAt(13) }), "${group.count { (it.levelAt(13) ?: 999) <= 45 }}/$seeds", at(group.map { it.levelAt(16) }),
-            at(group.map { it.resetAt }), "${group.count { (it.resetAt ?: 999) <= 174 }}/$seeds", short(p), "%.0f%%".format(100 * p / reference)).joinToString(" | "))
+            at(group.map { it.resetAt }), "${group.count { (it.resetAt ?: 999) <= 174 }}/$seeds", short(p), "%.0f%%".format(100 * p / reference), "%.0f".format(group.map { it.lifted.size }.average())).joinToString(" | "))
     }
 }
 

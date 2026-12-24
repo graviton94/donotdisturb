@@ -4,7 +4,7 @@ import kotlin.test.*
 
 class GrowthPassParityTest {
     @Test fun sameBoardAndActionBeforeAndAfterDailySpeedExpires() {
-        val e = Engine(RuleSet.growthV1())
+        val e = Engine(RuleSet.growthV1().copy(firstRunPace = emptyList()))  // Lv 1 at swipe 120 would be paid the floor
         val shop = Shop(e)
         val start = 100 * DAY_MS
         for (seed in 1L..8L) {

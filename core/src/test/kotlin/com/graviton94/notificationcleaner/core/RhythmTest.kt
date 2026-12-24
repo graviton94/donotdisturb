@@ -5,7 +5,7 @@ import kotlin.test.*
 
 class RhythmTest {
     private val now = DAY_MS * 30
-    private val e = Engine(RuleSet.growthV1())
+    private val e = Engine(RuleSet.growthV1().copy(firstRunPace = emptyList()))  // Lv 1 at swipe 110 would be paid the floor
     private val base = e.newGame(now,5)
     private fun json(text:String) = Json.parseToJsonElement(text).jsonObject
 

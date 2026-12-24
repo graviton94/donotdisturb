@@ -21,7 +21,7 @@ class RankReplayTest {
             val output = Json.parseToJsonElement(session.challengeEnd(at + 60_000)).jsonObject
             val moves = Json.decodeFromString<List<RankMove>>(output.getValue("rankMoves").toString())
             assertEquals(10, moves.size)
-            val verified = RankReplay.verify(RankRun(day, moves, output.getValue("build").jsonPrimitive.content))
+            val verified = RankReplay.verify(RankRun(day, moves, output.getValue("build").jsonPrimitive.content, output.getValue("edition").jsonPrimitive.int))
             assertEquals(output.getValue("weeklyPoints").jsonPrimitive.int, verified.points)
             assertEquals(ChallengeRule.today(at).swipeLimit, verified.swipeLimit)
         }

@@ -7,7 +7,7 @@ internal class StarDeck(private val engine: Engine, private val state: GameState
     private val value by lazy {
         engine.deckValuation(state, BigInteger.valueOf(engine.rules.referenceClearsPerMinute.toLong()))
     }
-    fun power(deck: List<String>) = engine.manualP(state, value(deck)) / deck.size.toBigInteger()
+    fun power(deck: List<String>) = engine.deckIncome(state, value(deck), deck.size)
 
     val sustain = state.active.filter { it in listOf("food","pay","phone","game_dash") }
     fun candidate(set: StarSet, tier: Int, keepSustain: Boolean = false): List<String>? {

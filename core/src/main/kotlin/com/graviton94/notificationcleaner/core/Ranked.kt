@@ -66,7 +66,7 @@ object RankedBuild {
     fun engine(edition: Int, spamEverySwipes: Int = 0): Engine {
         require(edition in 0..1)
         return engines.getOrPut(edition to spamEverySwipes) {
-            val r = (if (edition == 1) RuleSet.growthV1() else RuleSet.play()).copy(firstRunFreeSwipes = 0)
+            val r = (if (edition == 1) RuleSet.growthV1() else RuleSet.play()).copy(firstRunFreeSwipes = 0, firstRunPace = emptyList())
             Engine(if (spamEverySwipes > 0) r.copy(spamEverySwipes = spamEverySwipes) else r)
         }
     }

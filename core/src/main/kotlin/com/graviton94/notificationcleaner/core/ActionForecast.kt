@@ -87,9 +87,11 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
         return baseline.signum() > 0 && gain.signum() > 0 && action.cost * baseline < gap * gain
     }
 
+    private val change = state.wallet * BigInteger.valueOf(engine.rules.adviceChangePermille.toLong()) / BigInteger.valueOf(1_000)
+
     // Only compare costs within the same currency. A free deck improvement is always actionable.
     private fun ranked(candidates: List<NextAction>) = candidates.sortedWith { a,b ->
-        (b.gain * a.cost).compareTo(a.gain * b.cost).takeIf { it != 0 }
+        (b.gain * a.cost.max(change)).compareTo(a.gain * b.cost.max(change)).takeIf { it != 0 }
             ?: b.gain.compareTo(a.gain).takeIf { it != 0 }
             ?: a.id.compareTo(b.id)
     }.distinctBy { it.kind to it.id }
@@ -121,11 +123,11 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
         val guard = StarDeck(engine,state)
         val sets = if (engine.rules.starMode.hasSets) StarEvolution.setsFor(engine.rules).filter { it.tier(state)>0 } else emptyList()
         var best: NextAction? = null
-        for (id in state.appLevels.keys-state.active.toSet()) for (old in state.active) {
-            val deck = state.active - old + id
+        for (id in state.appLevels.keys-state.active.toSet()) for (old in state.active + null) {
+            val deck = if (old == null) state.active + id else state.active - old + id
             if (!engine.canSetDeck(state,deck) || guard.lostMutation(deck) != null) continue
             if (sets.any { it.tier(state.copy(active=deck)) < it.tier(state) }) continue
-            val gain = engine.manualP(state,value(deck)) / deck.size.toBigInteger() - power
+            val gain = engine.deckIncome(state,value(deck),deck.size) - power
             if (gain > (best?.gain ?: ZERO)) best = NextAction("deck",id,gain=gain,reason="free_swap",replaces=old)
         }
         best
