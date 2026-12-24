@@ -781,7 +781,7 @@ data class RuleSet(
         fun growthV1() = play().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
             growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true,
             // First day (docs/balance/first-day.md): Lv 13 by swipe 45 and the first factory reset by swipe 165 for every style of play.
-            firstRunCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_800,
+            firstRunCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_600,
             firstRunPace = listOf(25, 32, 39, 45, 65, 85, 105, 125, 145, 165),
             deckSizePermille = listOf(1_000, 1_000, 1_000, 690, 610, 540, 470, 450, 420, 400), adviceChangePermille = 250)
 
