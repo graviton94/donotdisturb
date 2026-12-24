@@ -46,9 +46,14 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
         return base.copy(deepSteps=System.getenv("SIM_DEEP_STEPS") != "0",phoneGuard=guard,
             counterBp=if (guard) base.counterBp else 0,relay=if (guard) base.relay else null)
     }
-    var r = if (simLiveRules) com.graviton94.notificationcleaner.core.RuleSet.live()
-        else com.graviton94.notificationcleaner.core.RuleSet()
-    System.getenv("SIM_RULES")?.split(",")?.filter { "=" in it }?.forEach { kv ->
+    return withNumbers(if (simLiveRules) com.graviton94.notificationcleaner.core.RuleSet.live()
+        else com.graviton94.notificationcleaner.core.RuleSet(), System.getenv("SIM_RULES"))
+}
+
+/** [changes] as in SIM_RULES, on top of [base]. */
+internal fun withNumbers(base: com.graviton94.notificationcleaner.core.RuleSet, changes: String?): com.graviton94.notificationcleaner.core.RuleSet {
+    var r = base
+    changes?.split(",")?.filter { "=" in it }?.forEach { kv ->
         val (k, v) = kv.split("=")
         r = when (k.trim()) {
             "overclockPermille" -> r.copy(overclockPermille = v.toInt())
@@ -133,6 +138,7 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             "firstRunEarlyPro" -> r.copy(firstRunEarlyPro = v.toBooleanStrict())
             "firstRunRankPricePermille" -> r.copy(firstRunRankPricePermille = v.toInt())
             "firstRunTier2PricePermille" -> r.copy(firstRunTier2PricePermille = v.toInt())
+            "v3OpeningManualPermille" -> r.copy(v3OpeningManualPermille = v.toInt())
             "appPriceLevelPermille" -> r.copy(appPriceLevelPermille = v.toInt())
             "tierBase" -> r.copy(tierBase = v.toLong())
             "callEverySwipes" -> r.copy(callEverySwipes = v.toInt())

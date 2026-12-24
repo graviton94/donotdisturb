@@ -273,6 +273,13 @@ fun p50(xs: List<Double>) = pct(xs, .5)
 fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 60); m < 60 -> "%.0f분".format(m); else -> "%.1f시간".format(m / 60) }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "first-day") return firstDay(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 10,
+        args.getOrNull(3)?.toInt() ?: 240, args.getOrNull(4))
+    if (args.firstOrNull() == "first-day-trace") return firstDayTrace(args[1], args[2].toLong(), args[3].toInt(), args.getOrNull(4))
+    if (args.firstOrNull() == "deck-sizes") return deckSizes(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 4_000,
+        args.getOrNull(3)?.toInt() ?: 2, args.getOrNull(4)?.toInt() ?: 0)
+    if (args.firstOrNull() == "deck-changes") return deckChanges(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 8,
+        args.getOrNull(3)?.toInt() ?: 16_000, args.getOrNull(4)?.toInt() ?: 2, args.getOrNull(5)?.toInt() ?: 0)
     if (args.firstOrNull() == "deck-study") return deckStudy(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull() == "play-choice") return playChoiceStudy(java.io.File(args[1]),args[2].toInt(),args[3].toInt(),args.getOrNull(4))
     if (args.firstOrNull() == "choice-study") return choiceStudy(java.io.File(args[1]),args[2].toInt(),args[3].toInt(),args[4])
