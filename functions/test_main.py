@@ -120,7 +120,7 @@ class FirestoreTest(CallTest):
         main.weekly_rank_swipes = weekly_rank.CONTEST_SWIPES
         if main.rank_closed(main.time.time_ns() // 1_000_000):
             self.skipTest("the week is closing")
-        with mock.patch.dict(os.environ, GROWTH_GUARD="hold"), mock.patch.object(main.growth_guard, "LIMITS", [2_000, 4_000, 6_000]), \
+        with mock.patch.dict(os.environ, GROWTH_GUARD="hold"), mock.patch.object(main.growth_guard, "LIMITS", [[0, 2_000, 4_000, 6_000]]), \
                 mock.patch.object(main.growth_guard, "OPENED", main.time.time_ns() // 86_400_000_000_000 - 1):
             honest, forged = self.run_of("honest", 3_200, 3_000), self.run_of("forged", 90_000, 89_000)
             self.assertEqual((True, None), (honest["accepted"], honest.get("held")))
