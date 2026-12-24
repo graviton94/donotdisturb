@@ -18,6 +18,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.graviton94.notificationcleaner.core.WebSession
 import org.json.JSONObject
 import java.time.Instant
 import java.time.YearMonth
@@ -34,7 +35,7 @@ import java.time.temporal.ChronoUnit
  */
 class Billing(
     context: Context,
-    private val grant: (Product, String) -> Boolean,
+    private val grant: (Product, String) -> WebSession.PurchaseUpdate,
     private val reconcilePass: (Product?, String?, Long) -> Boolean,
 ) : PurchasesUpdatedListener {
     /** kind: "data" (pack id) · "starter" · "rookie" · "pass" (month/Turbo/Ultra). */
@@ -163,11 +164,13 @@ class Billing(
     private fun product(purchase: Purchase) = PRODUCTS.firstOrNull { it.playId in purchase.products }
 
     private fun handleOneTime(p: Purchase, product: Product): Boolean {
-        val ok = grant(product, "play:" + p.purchaseToken)
+        val (granted, settled) = grant(product, "play:" + p.purchaseToken)
+        // consuming ends Play's record of it: without the goods in the save it has to stay open and come back with [restore]
+        if (!settled) { Log.e(TAG, "not granted: ${product.playId}"); return false }
         client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { cr, _ ->
             if (cr.responseCode != 0) Log.w(TAG, "consume ${cr.responseCode}")
         }
-        return ok
+        return granted
     }
 
     private fun syncSubscription(p: Purchase?): Boolean {

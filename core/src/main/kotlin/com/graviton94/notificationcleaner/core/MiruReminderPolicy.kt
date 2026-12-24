@@ -44,7 +44,7 @@ object MiruReminderPolicy {
         if (departure.at <= 0 || now < departure.at) return emptyList()
         val account = state.account
         val ready = buildList {
-            val battery = Engine(RuleSet.live()).batteryStatus(state, now)
+            val battery = Engine(RuleSet.growthV1()).batteryStatus(state, now)
             departure.fullAt?.takeIf { it > departure.at }?.let { expected ->
                 if (battery.energy >= battery.cap || battery.fullAtMs != null)
                     add(Candidate(MiruReminderKind.Energy, maxOf(expected, battery.fullAtMs ?: expected)))

@@ -146,10 +146,11 @@ fun main(args: Array<String> = emptyArray()) {
     if (args.firstOrNull() == "sync-offer-fixture") {
         require(args.size in 2..3) { "sync-offer-fixture <path> [nowMs]" }
         val at = args.getOrNull(2)?.toLong() ?: System.currentTimeMillis()
-        java.io.File(args[1]).writeText(SaveCodec.encode(syncOfferFixture(Engine(RuleSet.live()), at)))
+        java.io.File(args[1]).writeText(SaveCodec.encode(syncOfferFixture(Engine(RuleSet.growthV1()), at)))
         return
     }
     if (args.firstOrNull() == "android-balance-fixture") {
+        val engine = Engine(RuleSet.growthV1())   // what the installed app plays, not the examples' rules
         val level = engine.rules.resetLevel
         val state = engine.newGame(0, 11)
         val deck = Catalog.starter + listOf("flash", "calc", "recorder")

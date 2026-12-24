@@ -829,9 +829,10 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             shop.adsLeft(s, AdSlot.OfflineDouble, now) > 0 && shop.offlineAdExtra(it.paid).signum() > 0 &&
             engine.jackpotRoom(s, engine.rules.adLevelCap).signum() > 0 }
 
-    private fun GameState.closeReturnOffer(): GameState =
-        if ((account.settledReturn ?: return this).paid.signum() == 0) this
-        else withAccount { it.copy(settledReturn = it.settledReturn?.copy(paid = BigInteger.ZERO)) }
+    private fun GameState.closeReturnOffer(): GameState {
+        val last = account.settledReturn?.takeIf { it.paid.signum() > 0 } ?: return this
+        return withAccount { it.copy(settledReturn = last.copy(paid = BigInteger.ZERO)) }
+    }
 
     /** A rewarded placement; [adId] is the ad network's reward id (faked for now). With a month pass no ad is shown. */
     fun watchAd(slot: String, adId: String, now: Long): String = act(

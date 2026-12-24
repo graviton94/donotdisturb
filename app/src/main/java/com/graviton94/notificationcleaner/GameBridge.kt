@@ -38,10 +38,19 @@ internal object LocalGameSave {
     // AtomicFile readers can clean an unfinished replacement, so they share the writer's lock.
     val lock = Any()
     fun file(context: Context) = File(context.filesDir, "save.json")
-    fun read(disk: AtomicFile): GameState? = runCatching {
-        val encoded = synchronized(lock) { disk.openRead().bufferedReader().use { it.readText() } }
-        SaveCodec.decode(encoded)
-    }.getOrNull()
+    fun previous(disk: AtomicFile) = File(disk.baseFile.path + ".previous")
+    private fun load(disk: AtomicFile) = synchronized(lock) {
+        SaveCodec.recover(runCatching { disk.openRead().bufferedReader().use { it.readText() } }.getOrNull(), runCatching { previous(disk).readText() }.getOrNull())
+    }
+    fun read(disk: AtomicFile): GameState? = load(disk).state
+
+    /** For a new session. A readable save is copied as the older generation; an unreadable one is set aside, never written over. */
+    fun open(disk: AtomicFile): GameState? = synchronized(lock) {
+        val found = load(disk)
+        val copy = if (found.source == SaveCodec.RecoverySource.PRIMARY) previous(disk) else File(disk.baseFile.path + ".unreadable")
+        runCatching { if (disk.baseFile.exists()) disk.baseFile.copyTo(copy, overwrite = true) }
+        found.state
+    }
 }
 
 /**
@@ -110,10 +119,11 @@ class GameBridge(private val context: Context) {
     private var saveWorkerQueued = false
     private var saveRevision = 0L
     private var lastWrittenRevision = 0L
+    private var closed = false
     private var lastRequestedState: GameState? = null
     // var: 설정의 "게임 데이터 초기화" replaces the whole session (privacy policy §데이터 삭제)
     private var session: WebSession = synchronized(lock) {
-        val saved = LocalGameSave.read(disk)
+        val saved = LocalGameSave.open(disk)
         WebSession(state = saved, now = now())
     }
     // Remote Config knobs (platform/Tuning): applied to every session this bridge creates, never saved.
@@ -164,7 +174,7 @@ class GameBridge(private val context: Context) {
             List(array.length()) { array.optString(it) }
         } ?: a.optString("apps").split(",").filter { it.isNotBlank() }
         val t = now()
-        // growth edition: optional fields go through only when the page sent them, parsed like DevServer
+        // optional fields go through only when the page sent them, parsed like DevServer
         fun quote(): String? = a.optString("quoteId").takeIf(String::isNotBlank)
         fun generation(): Long = if (a.has("generation")) a.optString("generation").toLongOrNull() ?: -1 else -1
         fun exchange(): PrestigeExchangeSelection? = if (listOf("generation", "stars", "mutation").any(a::has))
@@ -174,6 +184,7 @@ class GameBridge(private val context: Context) {
         val previousFever = session.state.feverUntil
         val firstDepletedBefore = session.saveState().account.firstBatteryDepletedAtMs
         val replyStarted = SystemClock.elapsedRealtime()
+        var paidAd: String? = null
         val out = when (method) {
             "snapshot" -> session.snapshot(t)
             "resumeBatteryGoal" -> {
@@ -218,13 +229,14 @@ class GameBridge(private val context: Context) {
             "claimRookie" -> session.claimRookie(t)
             "buyItem" -> session.buyItem(a.optString("item"), t, quote())
             "watchAd" -> {
+                val slot = a.optString("slot")
                 val receipt = if (session.shop.passActive(session.state, t)) "pass-" + java.util.UUID.randomUUID()
-                    else adRewards.removeFirstOrNull() ?: debugReceipt("fakead")
-                session.watchAd(a.optString("slot"), receipt, t)
+                    else earnedAds().firstOrNull { it.second == slot }?.first ?: debugReceipt("fakead")
+                session.watchAd(slot, receipt, t).also { paidAd = receipt }
             }
             "buyPass" -> if (billing?.ready == true) requiresPlayPurchase(t) else session.buyPass(a.optString("kind"), debugReceipt("fake"), t)
-            // voucher must be an explicit 1 or 0 when a quote is sent (growth edition); the old call keeps its two fields
-            "premium" -> if (quote() != null && a.optString("voucher") !in setOf("0", "1")) """{"ok":false,"reason":"star_requote"}"""
+            // what pays must be said outright: 1 = star tickets, 0 = data
+            "premium" -> if (a.optString("voucher") !in setOf("0", "1")) """{"ok":false,"reason":"star_requote"}"""
                 else session.premium(a.optString("app"), a.optString("voucher") == "1", t,
                     a.optString("targetStar").toIntOrNull(), quote())
             "rankForStar" -> session.rankForStar(a.optString("app"), a.optString("quoteId"), t)
@@ -269,9 +281,12 @@ class GameBridge(private val context: Context) {
             out.contains("\"miruScenes\"") -> save()
             firstDepleted -> save()
             previousPassDay != session.state.account.passDay -> save()
-            method == "swipe" || method == "fever" || previousFever != session.state.feverUntil -> queueProgressSave()
-            changesState -> save()
+            method == "swipe" || method == "fever" -> queueProgressSave()
+            changesState -> save()   // before the fever check: a purchase that ends a fever is still a purchase
+            previousFever != session.state.feverUntil -> queueProgressSave()
         }
+        paidAd?.let(::forgetAd)   // only now that the save holds what it paid
+        if (heldAway > 0 && (method == "challengeEnd" || method == "contestEnd")) payHeldReturn(t)
         if (firstDepleted) MiruReminders.log(context, "first_depleted", MiruReminderKind.Energy)
         if (debugTransactions && method in PROFILED_CALLS) {
             val duration = SystemClock.elapsedRealtime() - replied
@@ -305,8 +320,6 @@ class GameBridge(private val context: Context) {
     /** Reload the page after the save was replaced by the cloud copy. */
     var reload: (() -> Unit)? = null
     private var cloudPending: Account.Cloud? = null
-    /** Rewards AdMob confirmed and the page has not cashed in yet (one watchAd each). */
-    private val adRewards = ArrayDeque<String>()
     private val offlineForPage = ArrayDeque<String>()
 
     @JavascriptInterface
@@ -322,19 +335,13 @@ class GameBridge(private val context: Context) {
     }
 
     // ---- Play Billing: the page asks, Play charges, the core grants once per claim id
-    /** Called by [Billing] for every paid purchase; true when the core granted it now. */
-    fun grant(p: Billing.Product, claim: String): Boolean = synchronized(lock) {
-        val t = now()
-        val out = when (p.kind) {
-            "data" -> session.buyData(p.coreId, claim, t)
-            "starter" -> session.buyStarter(claim, t)
-            "rookie" -> session.buyRookie(claim, t)
-            else -> return false
+    /** Called by [Billing] for every paid one-time purchase. The save is on disk before Billing may consume it. */
+    fun grant(p: Billing.Product, claim: String): WebSession.PurchaseUpdate = synchronized(lock) {
+        if (closed) return WebSession.PurchaseUpdate(granted = false, settled = false)   // no longer saving: the next activity finds it with [Billing.restore]
+        session.grantPurchase(p.playId, claim, now()).also {
+            if (it.settled) save()
+            trackGrant(p.coreId, it.granted)
         }
-        save()
-        val ok = runCatching { JSONObject(out).optBoolean("ok", false) }.getOrDefault(false)
-        trackGrant(p.coreId, ok)
-        ok
     }
 
     private fun trackGrant(product: String, ok: Boolean) {
@@ -404,7 +411,8 @@ class GameBridge(private val context: Context) {
 
     private suspend fun afterSignIn(id: String, acc: Account) {
         val cloud = runCatching { acc.download() }.getOrNull()
-        val (local, level, fresh) = synchronized(lock) { Triple(SaveCodec.encode(session.saveState(), legacyMiruCloud = true), session.state.level, session.state.level <= 2 && session.state.swipes < 30) }
+        val (local, level, fresh) = synchronized(lock) { Triple(SaveCodec.encode(session.saveState(), legacyMiruCloud = true), session.state.level,
+            session.state.level <= 2 && session.state.swipes < 30 && session.saveState().account.creditsBought == 0L) }   // something was paid for here: ask first
         when {
             cloud == null -> { acc.upload(local, level); cb("onAccount", id, true, "uploaded", JSONObject(acc.status().toString())) }
             fresh -> { useCloud(cloud); cb("onAccount", id, true, "restored", JSONObject(acc.status().toString())) }
@@ -592,11 +600,28 @@ class GameBridge(private val context: Context) {
         val a = ads ?: return run { js?.invoke("window.onAdResult && window.onAdResult($q, false, 'none')") }
         // ad_impression comes from the SDK's own callback; the attempt id is 'ad-<slot>-<time>' from the page
         val slot = id.split('-').getOrNull(1) ?: ""
-        a.show({ Telemetry.event("ad_impression", JSONObject().put("slot", slot).put("attempt_id", id).toString()) }) { earned, reason ->
-            if (earned) synchronized(lock) { adRewards.add("ad-" + java.util.UUID.randomUUID()) }
+        a.show({ Telemetry.event("ad_impression", JSONObject().put("slot", slot).put("attempt_id", id).toString()) }, { rememberAd(slot) }) { earned, reason ->
             js?.invoke("window.onAdResult && window.onAdResult($q, $earned, ${JSONObject.quote(reason)})")
         }
     }
+
+    /** Rewards AdMob confirmed and the game has not paid yet: receipt → slot. On disk, because the ad covers the game and Android may close the game under it. */
+    private val adPrefs = context.getSharedPreferences("ad-pending", 0)
+    private var leftoverAds = earnedAds()
+    private fun earnedAds(): List<Pair<String, String>> = adPrefs.all.mapNotNull { (receipt, slot) -> (slot as? String)?.let { receipt to it } }
+    private fun rememberAd(slot: String) { adPrefs.edit().putString("ad-" + java.util.UUID.randomUUID(), slot).commit() }
+    private fun forgetAd(receipt: String) { if (!closed && adPrefs.contains(receipt)) adPrefs.edit().remove(receipt).commit() }
+
+    /** Pays ads watched in a run of the app that ended before the page could ask. Before a new return replaces the offer they were for. */
+    private fun payLeftoverAds(t: Long) {
+        val ads = leftoverAds
+        leftoverAds = emptyList()
+        for ((receipt, slot) in ads) { session.watchAd(slot, receipt, t); save(); forgetAd(receipt) }
+    }
+
+    /** The phone's language for the page's first start. */
+    @JavascriptInterface
+    fun lang(): String = java.util.Locale.getDefault().toLanguageTag()
 
     /** Settings › 광고 개인정보 설정: the UMP privacy options form. */
     @JavascriptInterface
@@ -652,8 +677,16 @@ class GameBridge(private val context: Context) {
         val boot = bootCount()
         val away = awaySinceDeparture(settle, wall, elapsed, boot)
         inForeground = true
-        if (session.canSettleOffline(away)) {
-            val result = session.offline(away, wall)
+        payLeftoverAds(wall)
+        val left = prefs.getLong("wall", 0L)
+        val unpaid = session.unpaidAway(away, left, wall)
+        if (unpaid >= session.offlineMinimumMs && !session.canSettleOffline(unpaid)) {
+            heldAway = unpaid
+            inForeground = false   // the departure clock stays where it is until this return is paid
+            return@synchronized false
+        }
+        if (session.canSettleOffline(unpaid)) {
+            val result = session.offline(unpaid, wall, left)
             if (debugTransactions) android.util.Log.d("OfflineReturn", "Settled ${away}ms, paid ${JSONObject(result).optString("paidShort")}")
             save()
             offlineForPage.addLast(result)
@@ -664,8 +697,20 @@ class GameBridge(private val context: Context) {
         }
     }
 
+    /** Away time of a return that found a daily or contest run open. It is paid when that run ends. */
+    private var heldAway = 0L
+
+    private fun payHeldReturn(t: Long) {
+        val result = session.offline(heldAway, t, prefs.getLong("wall", 0L))
+        heldAway = 0L
+        inForeground = true
+        save()
+        offlineForPage.addLast(result)
+        cb("onOfflineReady")
+    }
+
     fun pause() = synchronized(lock) {
-        recordDepartureClock()
+        if (heldAway > 0) heldAway = 0L else recordDepartureClock()
         inForeground = false
         queueProgressSave()
     }
@@ -706,10 +751,10 @@ class GameBridge(private val context: Context) {
 
     private fun persist(request: SaveRequest) {
         val started = SystemClock.elapsedRealtime()
-        val encoded = SaveCodec.encode(request.state).toByteArray(Charsets.UTF_8)
+        val encoded = SaveCodec.encode(request.state, checked = true).toByteArray(Charsets.UTF_8)
         val ready = SystemClock.elapsedRealtime()
         synchronized(LocalGameSave.lock) {
-            if (request.revision <= lastWrittenRevision) return
+            if (closed || request.revision <= lastWrittenRevision) return
             val stream = disk.startWrite()
             try {
                 stream.write(encoded)
@@ -731,10 +776,20 @@ class GameBridge(private val context: Context) {
             lastWrittenRevision = ++saveRevision
             disk.delete()
             File(saveFile.path + ".tmp").delete()
+            LocalGameSave.previous(disk).delete()
         }
+        adPrefs.edit().clear().apply()
+        offlineForPage.clear()
+        rankedRun = null
+        heldAway = 0L
     }
 
-    fun close() = synchronized(lock) { saveWorker.shutdown() }
+    /** Waits for the last queued save, so a new activity reads it, and then keeps late calls of this one off the file. */
+    fun close() {
+        synchronized(lock) { saveWorker.shutdown() }
+        runCatching { saveWorker.awaitTermination(2, java.util.concurrent.TimeUnit.SECONDS) }
+        synchronized(lock) { synchronized(LocalGameSave.lock) { closed = true } }
+    }
 
     private fun onMainThread() = Looper.myLooper() == Looper.getMainLooper()
 

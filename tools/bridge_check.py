@@ -1,12 +1,12 @@
 """Compares the game calls of the page (game.tpl.html), the desktop dev server (DevServer.kt) and the phone (GameBridge.kt).
 The page is played and tested against the dev server, so a call or an argument the phone does not know would only fail on a phone.
-build.py refuses to build on a difference. It also runs alone, without a build:
-  python3 tools/game-page/bridge_check.py          # the differences; exit code 1 when there are any
-  python3 tools/game-page/bridge_check.py --list   # every call with its arguments
+Run it after a change to any of the three; it needs no build:
+  python3 tools/bridge_check.py          # the differences; exit code 1 when there are any
+  python3 tools/bridge_check.py --list   # every call with its arguments
 """
 import pathlib, re, sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = ROOT / "app/src/main/java/com/graviton94/notificationcleaner"
 PAGE = ROOT / "tools/game-page/game.tpl.html"
 DEV = ROOT / "core/src/main/kotlin/com/graviton94/notificationcleaner/core/DevServer.kt"
