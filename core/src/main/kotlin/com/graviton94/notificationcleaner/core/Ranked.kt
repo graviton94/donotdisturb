@@ -19,12 +19,12 @@ object RankedBuild {
         val c = b.cloud
         val a = c.account
         return GameState(rulesVersion = s.rulesVersion, rows = listOf(Row(1, RowKind.App, s.active.first())), rng = 0, nextId = 2,
-            energy = 1, level = s.level, appLevels = s.appLevels, active = s.active,
+            energy = 1, level = s.level, appLevels = countable(s.appLevels), active = s.active,
             events = s.events, equipped = s.equipped.filter { it !in offBoard }, assists = s.assists, pro = s.pro,
             deckUpgrades = s.deckUpgrades,
-            backup = Backup(items = b.items, resets = b.resets, lifetime = b.lifetime, lifetimeWide = b.lifetimeWide,
+            backup = Backup(items = countable(b.items), resets = b.resets, lifetime = b.lifetime, lifetimeWide = b.lifetimeWide,
                 bestLevel = b.bestLevel, legacyAppUnlockLevel = b.legacyAppUnlockLevel,
-                cloud = Cloud(items = c.items, syncs = c.syncs, lifetime = c.lifetime, lifetimeWide = c.lifetimeWide,
+                cloud = Cloud(items = sold(c.items), syncs = c.syncs, lifetime = c.lifetime, lifetimeWide = c.lifetimeWide,
                     packResets = c.packResets, account = Account(premium = a.premium, streak = a.streak,
                         collectedApps = a.collectedApps, rankRecords = a.rankRecords,
                         prestigeExchange = a.prestigeExchange?.let { PrestigeExchangeInventory(generation = it.generation, mutation = it.mutation) }))))
