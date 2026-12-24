@@ -58,6 +58,7 @@ jobs:
         env:
           DND_SIDELOAD_PASSWORD: ${{ secrets.SIDELOAD_PASSPHRASE }}
           KAKAO_NATIVE_APP_KEY: ${{ secrets.KAKAO_NATIVE_APP_KEY }}
+          DND_REGION: ${{ vars.DND_REGION }}
         # Retry only when a dependency download failed (the Kakao Maven host times out now and then); real failures stop at once.
         run: |
           for i in 1 2 3; do

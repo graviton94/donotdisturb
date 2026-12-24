@@ -30,7 +30,8 @@ from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
 
 initialize_app()
 
-REGION = 'us-central1'
+# Next to that project's Firestore. The deploy reads it too, so the workflow sets it for the deploy step as well as in .env.
+REGION = os.environ.get('DND_REGION') or 'us-central1'
 
 # Our Kakao app's numeric id (Kakao Developers → app → App ID), from functions/.env written by the workflow.
 KAKAO_APP_ID = (os.environ.get('KAKAO_APP_ID') or '').strip()

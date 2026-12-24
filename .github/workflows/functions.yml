@@ -111,9 +111,10 @@ jobs:
           RANK_VERIFIER_URL: ${{ vars.RANK_VERIFIER_URL }}
           ENFORCE_APP_CHECK: ${{ vars.ENFORCE_APP_CHECK }}
           GROWTH_GUARD: ${{ vars.GROWTH_GUARD }}
+          DND_REGION: ${{ vars.DND_REGION }}
         run: |
           : > functions/.env
-          for name in KAKAO_APP_ID RANK_VERIFIER_URL ENFORCE_APP_CHECK GROWTH_GUARD; do
+          for name in KAKAO_APP_ID RANK_VERIFIER_URL ENFORCE_APP_CHECK GROWTH_GUARD DND_REGION; do
             if [ -n "${!name}" ]; then echo "$name=${!name}" >> functions/.env; echo "$name: set"; fi
           done
           [ -n "$KAKAO_APP_ID" ] || echo "::warning::KAKAO_APP_ID is not set: Kakao sign-in is refused for everyone."
@@ -122,6 +123,8 @@ jobs:
       - name: Deploy functions
         if: steps.sa.outputs.ok == 'true'
         shell: bash
+        env:
+          DND_REGION: ${{ vars.DND_REGION }}   # firebase-tools reads the functions before it loads .env
         run: |
           if ! npx -y "$FIREBASE_TOOLS" deploy --project "$PROJECT" --non-interactive --force \
             --only functions:login,functions:deleteAccount,functions:beginWeeklyL1,functions:submitWeeklyL1,functions:beginContest,functions:submitContest,functions:settleWeekly 2>&1 | tee fn.log; then

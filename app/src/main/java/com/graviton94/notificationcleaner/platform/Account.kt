@@ -268,7 +268,7 @@ class Account(private val context: Context) {
     }
 
     companion object {
-        const val REGION = "us-central1"
+        const val REGION = BuildConfig.FUNCTIONS_REGION
         private const val TAG = "Account"
     }
 }

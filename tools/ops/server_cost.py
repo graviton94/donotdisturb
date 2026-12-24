@@ -3,7 +3,7 @@
 
 The operations of one call are counted in the code (functions/main.py, platform/Account.kt); how people play is a guess until
 the closed test measures it. Prices: cloud.google.com/firestore/pricing, /run/pricing and the Remote Config pricing page, 2026-12-24,
-default (US) region, in dollars. usage: python3 tools/ops/server_cost.py"""
+one US region (us-central1), in dollars; nam5 costs more and Seoul has its own price. usage: python3 tools/ops/server_cost.py"""
 
 # guesses per daily player
 PLAYERS = dict(
