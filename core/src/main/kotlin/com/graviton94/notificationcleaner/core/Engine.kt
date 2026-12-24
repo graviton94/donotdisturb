@@ -1032,6 +1032,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return if (item == BackupItem.EnergyCap) next.copy(powerBankReserve = (next.energy - energyCap(next)).coerceAtLeast(0)) else next
     }
 
+    /** Spends backup files on the cheapest open upgrade, again and again, until none is affordable. */
+    fun buyBackupAll(s: GameState): GameState {
+        var at = s
+        while (true) {
+            val next = BackupItem.entries.filter { backupOpen(at, it) }.sortedBy { backupPriceExact(at, it) }.firstNotNullOfOrNull { item -> buyBackup(at, item).takeIf { it !== at } }
+            at = next ?: return at
+        }
+    }
+
     /** GB a sync pays now: only what beating the best cycle adds. Includes this run's pending backup files. */
     fun cloudGbExact(s: GameState, now: Long = s.lastActiveSwipeAt): BigInteger {
         if (!canSync(s, now)) return ZERO

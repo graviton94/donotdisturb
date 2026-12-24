@@ -738,6 +738,20 @@ class CoreRulesTest {
     }
 
     @Test
+    fun buyingAllBackupUpgradesTakesTheCheapestFirstUntilNothingIsAffordable() {
+        val s = e.newGame(now, 1).let { it.copy(backup = it.backup.copy(files = 60, resets = 2)) }
+        val all = e.buyBackupAll(s)
+        val open = BackupItem.entries.filter { e.backupOpen(all, it) }
+        assertTrue(all.backup.items.values.sum() > 4)
+        assertTrue(open.all { e.backupPriceExact(all, it) > all.backup.filesExact }, "nothing affordable is left")
+        assertTrue(all.backup.items.keys.all { e.backupOpen(s, it) }, "a locked upgrade is never bought")
+        var again = s
+        while (true) again = open.sortedBy { e.backupPriceExact(again, it) }.firstOrNull { e.backupPriceExact(again, it) <= again.backup.filesExact }?.let { e.buyBackup(again, it) } ?: break
+        assertEquals(again.backup.items, all.backup.items)
+        assertEquals(all, e.buyBackupAll(all))
+    }
+
+    @Test
     fun upgradeAllSpendsOnlyOnTheDeck() {
         val stored = "weather"
         val s = e.newGame(now, 1).copy(active = listOf("memo"), appLevels = mapOf("memo" to 5, stored to 1))

@@ -3,6 +3,8 @@
 이 문서 하나로 전체 상황을 이해할 수 있게 정리한 기준 문서. 새 세션은 이 문서부터 읽는다.
 바뀌면 이 문서를 먼저 고친다. 결정의 이력은 `docs/bible/11-decision-log.md`.
 
+> **12/23 기준 바뀐 전제**: 아직 아무에게도 공개하지 않음(비공개 테스트도 열지 않음). 규칙은 성장판(`RuleSet.growthV1()`) 하나. 합격선은 D1 30%·D7 8%. 단계와 합격선은 `docs/status/milestones-1223.md`, 서버·보안은 `docs/platform/server-design.md`.
+
 ---
 
 ## 1. 정체성

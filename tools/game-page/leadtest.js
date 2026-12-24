@@ -108,7 +108,7 @@ async function confirmReward(page) {
     assert.equal(board.challengeV2.rule.league, 'L1');
     await page.evaluate(() => window.__dbg.swipeHint());
     await page.waitForTimeout(1600);
-    await page.locator('#chud-x').click();
+    await page.evaluate(async () => { const x = document.getElementById('chud-x'); x.click(); await new Promise(r => setTimeout(r, 420)); x.click(); });
     await page.waitForSelector('#chres.on');
     assert.match(await page.locator('#chres').innerText(), /점/);
     await page.screenshot({ path: path('challenge-result') });
