@@ -70,7 +70,7 @@ test('a settled result is read by its player only', async () => {
 
 test('server records are closed', async () => {
   for (const path of ['weekly/2027-W02-C1', 'weekly/2027-W02-C1/daily/p1', 'weekly/2027-W02-C1/rejected/p1/runs/r', 'weeklyRankOwners/a/weeks/2027-W02-C1', 'growthLog/a', 'growthReview/a',
-    'playReceipts/t', 'cloudSaveRecovery/a', 'anything/else']) {
+    'playReceipts/t', 'social/a', 'friendCodes/ABCD2345', 'feedback/1-a-0', 'ops/stops', 'cloudSaveRecovery/a', 'anything/else']) {
     await put(path, { owner: 'a' }); await no(getDoc(doc(as('a'), path))); await no(setDoc(doc(as('a'), path), { owner: 'a' })); await no(deleteDoc(doc(as('a'), path)));
   }
 });

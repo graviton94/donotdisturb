@@ -249,7 +249,7 @@ class TrustedClockTest {
     /** Fails when the save gains a date that [follow] does not move: add it there, or here if it is not a date. */
     @OptIn(ExperimentalSerializationApi::class)
     @Test fun everyDateInTheSaveMoves() {
-        val notDates = setOf("prestigeRhythm.windowAtMs")
+        val notDates = setOf("prestigeRhythm.windowAtMs", "backup.cloud.account.profile.giftDay")   // giftDay is the server's own day
         val dates = mutableListOf<Pair<String, Boolean>>()
         fun walk(d: SerialDescriptor, path: String) {
             for (i in 0 until d.elementsCount) {

@@ -184,7 +184,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val raw = act(now, operation = "friends") {
             if (home != null) it else Profiles.settle(engine, it, day, taken, invited, welcomed, now).let { (next, got) -> battery = got; next }
         }
-        return JsonObject(Json.parseToJsonElement(raw).jsonObject + ("battery" to JsonPrimitive(battery))).toString()
+        return buildJsonObject { kotlinx.serialization.json.Json.parseToJsonElement(raw).let { it as JsonObject }.forEach { (k, v) -> put(k, v) }; put("battery", battery) }.toString()
     }
 
     fun startMutationTrial(appId: String, now: Long = System.currentTimeMillis()): String =
@@ -1574,7 +1574,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 if (engine.rules.progressionV3) put("syncEntryLevel", engine.syncEntryLevel(s))
             }
             put("bestChain", s.bestChain)
-            put("minSlots", engine.minSlots(s))
+            put("deckSizeBonusPermille", engine.deckSizeBonus(s.active.size)); put("deckSlotPermille", engine.rules.deckSlotPermille); put("minSlots", engine.minSlots(s))
             put("maxSlots", engine.maxSlots(s))
             put("sets", engine.activeSets(s))
             val forecast = ActionForecast(engine, s)
@@ -2607,6 +2607,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("level", engine.feverLevel(s))
         }
         put("energy", s.energy)
+        (home ?: s).account.profile.let { if (it.picture.isNotEmpty() || it.frame.isNotEmpty()) putJsonObject("look") { put("picture", it.picture); put("frame", it.frame) } }
         put("energyCap", engine.energyCap(s))
         put("powerBankReserve", s.powerBankReserve)
         put("nextChargeAt", s.nextChargeAt)

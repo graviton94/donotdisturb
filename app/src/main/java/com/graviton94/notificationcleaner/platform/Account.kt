@@ -125,6 +125,17 @@ class Account(private val context: Context) {
         if (wasKakao && kakaoEnabled) UserApiClient.instance.unlink { }
     }
 
+    // ---- profile, friends and notes (functions/social.py): the phone never touches those documents itself
+
+    /** One request, one answer: this player's whole view. [args] holds only the fields the server's door knows. */
+    suspend fun social(args: Map<String, String>): JSONObject = answer("social", args)
+
+    suspend fun sendFeedback(kind: String, text: String, level: Int, version: String): JSONObject =
+        answer("sendFeedback", mapOf("kind" to kind, "text" to text, "level" to level, "version" to version))
+
+    private suspend fun answer(function: String, args: Map<String, Any>): JSONObject =
+        JSONObject(functions.getHttpsCallable(function).call(args).await().data as? Map<*, *> ?: emptyMap<String, Any>())
+
     // ---- weekly rankings: weekly/{week}-L1 (daily challenge) and -C1 (contest), scores/{pseudonym} (firestore.rules: public read, server writes)
 
     /** Opens a ranked run ("beginWeeklyL1" or "beginContest"). The answer carries ok, runId and the day or week it is for. */
@@ -152,6 +163,12 @@ class Account(private val context: Context) {
         java.security.MessageDigest.getInstance("SHA-256").digest("$board:$u".toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it.toInt() and 255) }
 
+    /** The chosen name, picture and frame of a board entry, and its id so that a rude name can be reported. */
+    private fun JSONObject.badge(d: com.google.firebase.firestore.DocumentSnapshot): JSONObject {
+        for (k in listOf("nick", "picture", "frame")) d.getString(k)?.takeIf(String::isNotEmpty)?.let { put(k, it) }
+        return put("id", d.getString("id") ?: d.id)
+    }
+
     /** Last week's settled result for this player ({rank, tier, of}), or null before settlement / when absent. */
     suspend fun weeklyResult(board: String): JSONObject? {
         val u = uid ?: return null
@@ -177,12 +194,12 @@ class Account(private val context: Context) {
         val king = crown?.getString("id")
         fun row(d: com.google.firebase.firestore.DocumentSnapshot): JSONObject {
             return JSONObject().put("name", d.getString("name").orEmpty()).put("score", (d.getLong("points") ?: 0L).toString())
-                .put("me", d.id == id).put("champ", d.id == king).put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("face").orEmpty())
+                .put("me", d.id == id).put("champ", d.id == king).put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("face").orEmpty()).badge(d)
         }
         val list = org.json.JSONArray()
         top.documents.forEach { list.put(row(it)) }
         val out = JSONObject().put("top", list).put("signedIn", id != null).put("league", held)
-        crown?.let { out.put("champ", JSONObject().put("name", it.getString("name").orEmpty()).put("score", (it.getLong("points") ?: 0L).toString()).put("face", it.getString("face").orEmpty()).put("me", king == id)) }
+        crown?.let { out.put("champ", JSONObject().put("name", it.getString("name").orEmpty()).put("score", (it.getLong("points") ?: 0L).toString()).put("face", it.getString("face").orEmpty()).put("me", king == id).badge(it)) }
         // how many are in the league: the prizes at settlement depend on it (functions/weekly_rank.py tier)
         val size = top.documents.size
         out.put("of", if (size < 20) size.toLong() else runCatching { room.count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count }
@@ -210,7 +227,7 @@ class Account(private val context: Context) {
         fun list(b: String) = db.collection("weekly").document(b).collection("scores").orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING)
         fun row(d: com.google.firebase.firestore.DocumentSnapshot, me: String?) = JSONObject().put("name", d.getString("name").orEmpty())
             .put("score", (d.getLong("gained") ?: 0L).toString()).put("me", d.id == me)
-            .put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("gainedFace").orEmpty())
+            .put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("gainedFace").orEmpty()).badge(d)
         val id = uid?.let { rankedId(board, it) }
         val top = list(board).limit(50).get().await().documents
         val whole = top.size < 50   // the list ends here: nothing left to count

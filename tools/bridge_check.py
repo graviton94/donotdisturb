@@ -14,7 +14,7 @@ HOST = APP / "GameBridge.kt"
 SHELL = APP / "MainActivity.kt"
 
 # Dev server only, on purpose: fixtures, cheats, and pilots that are off in the growth rules. The page must not call them.
-DEV_ONLY = {"new", "v19Fixture", "growthFixture", "batteryReturnFixture", "givePieces", "tune", "row", "bigWallet", "cheat", "offline",
+DEV_ONLY = {"new", "devSocial", "v19Fixture", "growthFixture", "batteryReturnFixture", "givePieces", "tune", "row", "bigWallet", "cheat", "offline",
             "startRecoveryJob", "swapNotifications", "startSpamShield", "feverInputReady"}
 # The phone knows by itself whether the server opened the run, so it does not take the page's word for "counted".
 DEV_ONLY_ARGS = {("swipe", "playback"), ("contestEnd", "counted")}

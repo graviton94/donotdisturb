@@ -196,6 +196,10 @@ data class RuleSet(
     val firstRunPace: List<Int> = emptyList(),
     /** What the board leaves of the deck's mean app value, in ‰ by deck size: more kinds, fewer pairs. Forecasts only. Empty = not counted. */
     val deckSizePermille: List<Int> = emptyList(),
+    /** A deck of this many apps sees two-move plans further ahead than the next drop. */
+    val planReachKinds: Int = 6,
+    /** Every app past the third adds this ‰ to what swipes earn, so another slot is worth opening although more kinds pair up less. */
+    val deckSlotPermille: Int = 0,
     /** Advice treats anything below this ‰ of the wallet as equally cheap, so pocket change does not come before a big step. */
     val adviceChangePermille: Int = 0,
     val appPriceTierRatio: Long = 60,
@@ -786,9 +790,9 @@ data class RuleSet(
             growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true,
             megaBurstBonusPilot = true, lateChainGoalMoves = 50,
             // First day (docs/balance/first-day.md): Lv 13 by swipe 45 and the first factory reset by swipe 165 for every style of play.
-            firstRunCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_800,
+            firstRunCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_600,
             firstRunPace = listOf(25, 32, 39, 45, 65, 85, 105, 125, 145, 165),
-            deckSizePermille = listOf(1_000, 1_000, 1_000, 690, 610, 540, 470, 450, 420, 400), adviceChangePermille = 250)
+            deckSizePermille = listOf(1_000, 1_000, 1_000, 690, 610, 540, 470, 450, 420, 400), deckSlotPermille = 140, adviceChangePermille = 250)
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()

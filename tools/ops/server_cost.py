@@ -18,6 +18,8 @@ PLAYERS = dict(
     # seconds of a server a call keeps busy, at one processor
     begin_s=0.2, submit_s=1.5, warm_s=0.1, verify_s=0.5,
     save_kb=3, board_kb=0.3,
+    # friends (10장): share that opens the screen a day, friends a gift goes to, calls (look, take, send), seconds a call
+    friendly=0.3, gifts=4, friend_calls=3, friend_s=0.15,
 )
 READ, WRITE, STORE = 0.03 / 100_000, 0.09 / 100_000, 0.15
 CPU, MEMORY, REQUEST = 0.000024, 0.0000025, 0.40 / 1_000_000
@@ -27,17 +29,18 @@ FREE_MONTH = dict(cpu=180_000, memory=360_000, requests=2_000_000, egress=10, st
 
 
 def day(stage):
-    """Per daily player and day. stage 0: before this work, 1: with it, 2: with one summary document per league."""
+    """Per daily player and day. stage 0: before this work, 1: with it, 2: with one summary document per league, 3: and friends."""
     p = PLAYERS
     runs = p["ranked"] * p["runs"]
     saves = p["sessions"] * (p["minutes"] // 3 + 1 if stage == 0 else p["minutes"] // 15 + 1)
     board = 26 if stage < 2 else 3
+    social = p["friendly"] if stage > 2 else 0
     return dict(
-        writes=p["signed_in"] * saves + runs * (5 if stage == 0 else 6 if stage == 1 else 7) + p["ranked"] * 2 / 7,
-        reads=p["boards"] * board + runs * (6 if stage == 0 else 7 if stage == 1 else 8) + p["ranked"] * 2 * 2 / 7,
+        writes=social * (2 + p["gifts"]) + p["signed_in"] * saves + runs * (5 if stage == 0 else 6 if stage == 1 else 7) + p["ranked"] * 2 / 7,
+        reads=social * (p["friend_calls"] + p["gifts"]) + p["boards"] * board + runs * (6 if stage == 0 else 7 if stage == 1 else 8) + p["ranked"] * 2 * 2 / 7,
         fetches=p["sessions"] if stage == 0 else p["fetches_after"],
-        requests=runs * 3 + p["login_warm"],
-        cpu=runs * (p["begin_s"] + p["submit_s"] + p["verify_s"]) + p["login_warm"] * p["warm_s"],
+        requests=social * p["friend_calls"] + runs * 3 + p["login_warm"],
+        cpu=social * p["friend_calls"] * p["friend_s"] + runs * (p["begin_s"] + p["submit_s"] + p["verify_s"]) + p["login_warm"] * p["warm_s"],
         egress=p["boards"] * board * p["board_kb"] / 1024 / 1024,
     )
 
@@ -53,7 +56,7 @@ def month(players, stage):
 
 
 if __name__ == "__main__":
-    for stage, name in enumerate(("before", "now", "with summary documents")):
+    for stage, name in enumerate(("before", "now", "with summary documents", "with friends")):
         for players in (1_000, 10_000, 100_000):
             f, c, r, use = month(players, stage)
             print(f"{name:23} {players:7,}  reads {use['reads']:11,.0f}/day  writes {use['writes']:9,.0f}/day  calls {use['requests']:8,.0f}/day  busy {use['cpu']:8,.0f}s/day"

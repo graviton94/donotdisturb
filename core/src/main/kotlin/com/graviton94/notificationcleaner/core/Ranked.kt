@@ -75,7 +75,7 @@ object RankedBuild {
         // The level stays as it is, so nothing that helps a player to the next one may count or pay here.
         var r = RuleSet.growthV1().copy(firstRunFreeSwipes = 0, lateChainGoalMoves = 0, firstRunPace = emptyList())
         if (spamEverySwipes > 0) r = r.copy(spamEverySwipes = spamEverySwipes)
-        if (kinds > 0) r = r.copy(minSlotSteps = listOf(1 to kinds), firstRunMinSlots = 0)
+        if (kinds > 0) r = r.copy(minSlotSteps = listOf(1 to kinds), firstRunMinSlots = 0, planReachKinds = kinds)
         Engine(r)
     }
 

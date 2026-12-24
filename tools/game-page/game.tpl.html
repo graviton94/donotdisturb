@@ -1084,7 +1084,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .dk-t{position:relative;height:92px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;background:var(--m-s-high,var(--card));border:1.5px solid transparent;color:inherit;font-family:var(--font);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .15s,border-color .15s,box-shadow .15s}
 .dk-t img{width:40px;height:40px;border-radius:11px;pointer-events:none}.dk-t .fr{width:52px;height:52px;margin:-6px 0 -6px;pointer-events:none}
 .dk-t b{max-width:100%;font:700 11.5px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t span{font:600 10.5px/1.1 var(--font);color:var(--m-on-sv);white-space:nowrap}
-.dk-head{align-items:center}.dk-head>span{margin-left:auto}.dk-head .dk-auto{height:30px;padding:0 12px;margin-left:8px;font-size:12.5px;gap:4px}.dk-head .dk-auto .ic{color:#fff}
+.dk-head{align-items:center}.dk-head .dk-size{margin:0 auto 0 8px;padding:5px 9px;border-radius:99px;background:#D9F6E3;color:#0E6B35;font:800 12.5px/1 var(--font);white-space:nowrap}.dk-t.empty:has(small){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px}.dk-t.empty:has(small) i{position:static;margin:0;line-height:1}.dk-t.empty small{font:800 12px/1 var(--font);color:#12733B}.dk-head>span{margin-left:auto}.dk-head .dk-auto{height:30px;padding:0 12px;margin-left:8px;font-size:12.5px;gap:4px}.dk-head .dk-auto .ic{color:#fff}
 .dk-info{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:38px;margin:8px 0 2px;border:0;border-radius:12px;background:color-mix(in srgb,var(--m-primary) 12%,transparent);color:var(--m-primary);font:800 13px/1 var(--font);cursor:pointer}
 .dk-t.empty i{font:900 24px/1 var(--font)}.dk-t.empty{height:auto;min-height:54px;background:transparent;border:1.5px dashed var(--m-outline,var(--dash));color:var(--m-on-sv);font:600 12px/1 var(--font)}
 .dk-t.sel{border-color:var(--m-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-primary) 25%,transparent);transform:translateY(-2px)}
@@ -1340,6 +1340,33 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83;visibility:hidden}   /
 #miru .ax button{pointer-events:auto;display:flex;align-items:center;gap:6px;width:100%;margin-top:8px;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:linear-gradient(#FFD66B,#FFB000);color:#2A1E14;font:800 14px/1.1 var(--font,sans-serif);box-shadow:0 3px 0 #C27F00}
 #miru .ax button:active{transform:translateY(2px);box-shadow:0 1px 0 #C27F00}#miru .ax button[hidden]{display:none}#miru .ax button svg{width:18px;height:18px;flex:none}
 #miru .ax button span{font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ---- profile and friends ---- */
+.av{--w:44px;position:relative;flex:none;display:inline-grid;place-items:center;width:var(--w);height:var(--w);border-radius:50%;padding:calc(var(--w)*.055);background:#fff;box-shadow:0 1px 3px #0003}
+.av>span{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;background:#CFE0FF}.av>span img{position:absolute;max-width:none;border-radius:0;margin:0}
+.av .mi{width:172%;height:172%;left:-36%;top:-10%;object-fit:contain}.av .ap,.av .ap>*{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0}.av .ap :is(img,svg){width:100%;height:100%;inset:0;border-radius:0;pointer-events:none}
+.av>u{text-decoration:none;letter-spacing:0;position:absolute;left:50%;bottom:calc(var(--w)*-.07);transform:translateX(-50%);min-width:calc(var(--w)*.36);padding:0 calc(var(--w)*.07);height:calc(var(--w)*.26);border-radius:99px;font:900 calc(var(--w)*.17)/calc(var(--w)*.26) var(--font);text-align:center;color:#fff;background:var(--fc,#445);box-shadow:0 0 0 calc(var(--w)*.025) #fff;font-style:normal}
+.av>.kc{position:absolute;width:56%;height:auto;left:22%;top:-27%;border-radius:0;filter:drop-shadow(0 1px 1px #0006)}
+.rk-f .av>.kc{display:none}.fr-lv20{--fc:#1E9E5A;background:linear-gradient(135deg,#A9F5C5,#1E9E5A)}.fr-lv40{--fc:#1E6FE0;background:linear-gradient(135deg,#A6D8FF,#1E6FE0)}.fr-lv60{--fc:#8037D9;background:linear-gradient(135deg,#E2BDFF,#8037D9)}.fr-lv90{--fc:#D9372C;background:linear-gradient(135deg,#FFD08A,#E8482F 60%,#A81D3C)}.fr-lv120{--fc:#22104F;background:conic-gradient(#FF6B8B,#FFC83D,#4FE08B,#3EC6FF,#9A6BFF,#FF6B8B)}
+.fr-rank_top100{--fc:#66748C;background:linear-gradient(135deg,#fff,#8E9DB6 55%,#E9EEF6)}.fr-rank_top10{--fc:#C07A00;background:linear-gradient(135deg,#FFF3B0,#F2A900 55%,#FFE27A)}.fr-rank_first{--fc:#B01E3A;background:conic-gradient(from 45deg,#FFF6C2,#FFB000,#FF5C6C,#FFB000,#FFF6C2)}
+#sheet .pst-me{--p1:#B9C8FF;--p2:#5B7BFF;--p3:#3B2DA8;--p4:#28207A;min-height:128px;overflow:visible}#sheet .pst-me .av{--w:92px;margin:4px 0 6px}
+.pf-n{display:flex;align-items:center;gap:7px;max-width:100%;min-height:44px;margin:-6px 0;padding:0;border:0;background:none;color:#fff;font:900 22px/1.15 var(--font);text-align:left}#sheet .pst .pf-n b{font-size:21px;line-height:1.2;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pf-n svg{width:18px;height:18px;flex:none;opacity:.85}
+.pf-l{display:flex;align-items:center;gap:6px;font:800 13px/1 var(--font)}.pf-l span{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:99px;background:#0003}
+.pf-edit{display:flex;gap:8px;width:100%}.pf-edit+small{display:block;margin-top:6px;font:700 11.5px/1.35 var(--font);color:#ffffffd9;word-break:keep-all}
+.fld{flex:1;min-width:0;height:48px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:#1b2340;font:800 16px/1 var(--font);-webkit-user-select:text;user-select:text;outline:0}.fld:focus{border-color:#5B7BFF}.fld::placeholder{color:#6d7690;font-weight:700}
+.pf-ask{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border-radius:18px;background:#22104F;color:#fff}.pf-ask .t{flex:1;min-width:0;font:800 14px/1.3 var(--font);word-break:keep-all}.pf-ask .bar{display:block;height:8px;margin-top:7px;border-radius:9px;background:#ffffff26;overflow:hidden}.pf-ask .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#FFE27A,#FFB000)}
+.pf-ask .mbtn img{width:20px;height:20px}
+.pf-g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 6px;margin:0 0 6px}.pf-g button{position:relative;display:grid;justify-items:center;gap:5px;min-width:0;padding:4px 0;border:0;background:none;font:800 11px/1.1 var(--font);color:var(--sub)}.pf-g .av{--w:56px}.pf-g .shut .av{filter:grayscale(.75) opacity(.5)}.pf-g .on .av{box-shadow:0 0 0 3px var(--card,#fff),0 0 0 6px #16944A}.pf-g .sel .av{box-shadow:0 0 0 3px var(--card,#fff),0 0 0 6px #5B7BFF;filter:none}
+.pf-g em{display:inline-flex;min-height:14px;align-items:center;gap:2px;font-style:normal}.pf-g em img{width:13px;height:13px;border-radius:0}.pf-g em svg{width:12px;height:12px}
+.fr-c{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 14px;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--line)}.fr-my{display:flex;align-items:center;gap:8px}.fr-my b{flex:1;min-width:0;font:900 24px/1 var(--font);letter-spacing:.08em;white-space:nowrap}html:lang(en) .fr-my b{font-size:21px;letter-spacing:.04em}.fr-my small{display:block;margin-bottom:6px;font:700 12px/1 var(--font);letter-spacing:0;color:var(--sub)}.fr-my .mbtn,.fr-in .mbtn{height:44px;padding:0 14px;flex:none}.fr-my .mbtn svg{width:20px;height:20px}.fr-in{display:flex;gap:8px}.fr-in .fld{height:44px;letter-spacing:.06em}.fr-in .fld::placeholder{letter-spacing:0;font-size:14px}
+#sheet .pst-fr{--p1:#B9FFD3;--p2:#23B463;--p3:#0B6E43;--p4:#07482C;min-height:104px}#sheet .pst-fr .bat{display:flex;gap:5px;margin-top:9px}#sheet .pst-fr .bat i{width:20px;height:30px;border-radius:6px;background:#0003;box-shadow:inset 0 0 0 2px #ffffff55;position:relative}#sheet .pst-fr .bat i::before{content:"";position:absolute;left:6px;right:6px;top:-4px;height:4px;border-radius:2px 2px 0 0;background:#ffffff88}#sheet .pst-fr .bat i.on{background:linear-gradient(#D8FF7A,#7CE03A)}#sheet .pst-fr .bat i.new{background:linear-gradient(#FFF0A0,#FFB800)}
+#sheet .pst-fr .pst-t b{color:#fff;font-size:19px;line-height:1.2}#sheet .pst-fr .mbtn{height:48px;flex:none}
+.frd{display:flex;align-items:center;gap:12px;min-height:68px;margin-bottom:8px;padding:8px 10px 8px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line);flex-wrap:wrap}.frd .av{--w:48px}.frd .t{flex:1;min-width:0;border:0;padding:0;background:none;text-align:left;font:800 15px/1.25 var(--font);color:inherit;min-height:44px}.frd .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frd .t span{font:700 12px/1.3 var(--font);color:#12733B}.frd .mbtn{height:44px;padding:0 14px;font-size:14px}.frd .mbtn.no{background:color-mix(in srgb,var(--m-on-surface) 8%,transparent);color:var(--m-on-surface);box-shadow:none}.frd .done{display:inline-flex;align-items:center;gap:4px;padding:0 8px;font:800 13px/1 var(--font);color:#12733B}.frd .done svg{width:16px;height:16px}
+.fr-more{display:flex;gap:8px;width:100%}.fr-more button{flex:1;height:44px;border:0;border-radius:14px;background:color-mix(in srgb,var(--m-on-surface) 7%,transparent);color:var(--m-on-surface);font:800 13px/1 var(--font)}
+.fr-t{display:flex;justify-content:space-between;position:relative;margin:4px 8px 2px}.fr-t::before,.fr-t>u{content:"";position:absolute;left:26px;right:26px;top:24px;height:8px;border-radius:9px;background:#0b103022}.fr-t>u{right:auto;width:calc((100% - 52px)*var(--v));background:linear-gradient(90deg,#FFE27A,#FFB000);text-decoration:none}.fr-t div{position:relative;display:grid;justify-items:center;gap:6px;font:800 12px/1 var(--font);color:var(--sub)}.fr-t .av{--w:54px}.fr-t .shut .av>span img{filter:grayscale(.8) opacity(.55)}
+.fr-e{display:grid;justify-items:center;gap:6px;padding:12px 0 18px;text-align:center;font:800 15px/1.35 var(--font)}.fr-e img{width:112px;height:112px;object-fit:contain}
+.nt textarea{width:100%;height:150px;padding:12px 14px;resize:none;line-height:1.45;font-weight:700;box-sizing:border-box}.nt-c{display:block;margin:6px 4px 10px;text-align:right;font:700 12px/1 var(--font);color:var(--sub)}.nt .seg button{min-height:44px}
+.sh-me{position:relative;flex:none;padding:0;border:0;background:none;width:48px;height:48px;display:grid;place-items:center}.sh-me.dot::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#E23B3B;box-shadow:0 0 0 2px #fff}
+#sheet .st-me .av{--w:48px}#sheet .it.st>.t{text-align:left}.nt .pst{min-height:104px}.nt .pst img{width:96px;height:96px;margin:-4px 0;flex:none}#sheet .nt .pst-t b{color:#fff;font-size:19px;line-height:1.25;word-break:keep-all}.rv-rep{display:block;margin:8px auto 0;min-height:44px;padding:0 16px;border:0;background:none;color:inherit;opacity:.75;font:700 13px/1 var(--font);text-decoration:underline}.rk-f.who{background:none;box-shadow:none;border-radius:50%}.rk-f.who .av{box-shadow:none}
 .miru-empty{display:grid;justify-items:center;gap:4px;padding:18px 0;text-align:center}.miru-empty img{width:120px;height:120px;object-fit:contain}.miru-empty p{margin:0;font-weight:800;font-size:15px}.miru-empty small{opacity:.6}.miru-empty .btn{margin-top:12px;width:100%}
 .miru-empty .btn.gold{background:linear-gradient(180deg,#FFDB5C,#FFB000);color:#3A2200;box-shadow:0 2px 0 #C98400,0 6px 18px rgba(255,170,0,.38)}
 /* spotlight: the real component's box plus a margin stays bright, the rest dims a little; a finger taps it */
@@ -3799,6 +3826,7 @@ function reconcile(st, arrivals = []) {
   layout();
 }
 function applyState(st) {
+  socJoined(st);
   if (st.contest && !chal && !contestOpen) contestLeftover();
   S = st; if (st.feelParams?.version === 1 && !chal) FP = st.feelParams; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
   GOAL = chainGoal(st) || appGoal(st) || (GOAL?.kind === 'level' && GOAL.lv > st.level ? GOAL : null);
@@ -5212,7 +5240,7 @@ function menuTile([k, l, sub, hot, lock], small) {
 function renderShade() {
   const { T, st } = shadeTiles(), byKey = Object.fromEntries(T.map(t => [t[0], t])); updateMenuDot();
   shadeEl.innerHTML = `<div class="cur"><span><img src="img/bm/currency-data.webp">${fmt(P.bm.data)}</span><span><img src="img/bm/currency-backup.webp">${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</span></div><div class="sh-top"><div class="sh-wallet"><img src="img/bm/currency-p-sm.webp" alt="">${shortOf(st.wallet, st.walletShort).replace(/([A-Za-z]+)$/, '<small>$1</small>')} <small>P</small></div><div class="sh-act"><button class="chip" id="shade-energy">${curIc('battery', 'en-ic')}${Math.min(st.energy, st.energyCap)}/${st.energyCap}${st.energy > st.energyCap ? ` <b class="en-plus">+${st.energy - st.energyCap}</b>` : ''}</button><button class="x" id="gear" aria-label="${$t('settings')}">${svg('M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</button></div></div>
-    <div class="lv">${P.meta?.contest?.league != null && st.level >= 10 ? `<button class="sh-lg" id="sh-lg" style="--lc:${LEAGUE_COL[Math.min(P.meta.contest.league, LEAGUE_COL.length - 1)][1]}">${leagueBadge(P.meta.contest.league, 18)}${leagueName(P.meta.contest.league)}</button>` : ''}<b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
+    <div class="lv"><button class="sh-me ${SOC && (SOC.requests.length || SOC.taken.n < SOC.takeMost && SOC.friends.some(f => f.gift)) ? 'dot' : ''}" id="sh-me" aria-label="${$t('pf_title')}">${avatar(st.look, 40)}</button>${P.meta?.contest?.league != null && st.level >= 10 ? `<button class="sh-lg" id="sh-lg" style="--lc:${LEAGUE_COL[Math.min(P.meta.contest.league, LEAGUE_COL.length - 1)][1]}">${leagueBadge(P.meta.contest.league, 18)}${leagueName(P.meta.contest.league)}</button>` : ''}<b>Lv ${st.level}</b>${LOADOUT.title ? `<span class="ttl cos ${LOADOUT.title}">${COS_N[LOADOUT.title]}</span>` : TITLE() ? `<span class="ttl">${$t('title_q', TITLE())}</span>` : ''}<span class="bar"><i style="width:${P.levelProgress / 10}%"></i></span><span>${$t('next', shortOf(P.nextLevelP, P.nextLevelPShort))}</span></div>
     ${menuGroups(st).map((g, i) => `<div class="grid g${i}">${g.filter(k => byKey[k]).map(k => menuTile(byKey[k], i === 2)).join('')}</div>`).join('')}
     ${recBoard(st)}
     <div class="grab"></div>`;
@@ -5220,6 +5248,8 @@ function renderShade() {
     // no paragraph of help here: the tiles say what they are
   }
   $('shade-energy').onclick = () => openQuickHelp('energy');
+  $('sh-me').onclick = e => { e.stopPropagation(); meTab = $('sh-me').classList.contains('dot') ? 'friends' : meTab; openSheet('me'); };
+  if (!SOC && socOn() && window.Game) socFresh().then(ok => { if (ok && shadeEl.classList.contains('open') && SOC.friends.some(f => f.gift)) $('sh-me')?.classList.add('dot'); });
   const lgChip = $('sh-lg'); if (lgChip) lgChip.onclick = e => { e.stopPropagation(); openSheet('contest'); };
   updateNoticeCover();
   shadeEl.querySelectorAll('.grid').forEach(stagger);
@@ -5384,8 +5414,8 @@ function renderDeck(b, st, apps) {
   const selSlot = deckSel?.from === 'slot'; deckOutOk = act.length > minN;
   const to = deckSel?.from === 'own' ? byId[deckSel.id]?.deckOffer : null, rec = to && to.permille > 0 ? to.replaces || '+' : '';   // the slot the core would give it
   b.innerHTML = `<div class="dk-power" id="dk-power"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="dk-pw">${P.deckPowerShort || ''}</b><em id="dk-pwd"></em><i class="dk-flash"></i></div>${HSD() ? setHeroHTML() : ''}
-    <div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b><span>${$t('deck_min', minN)}</span><button class="mbtn green dk-auto" data-dkauto>${ic('star', 'width:15px;height:15px')}${$t('deck_auto')}</button></div>
-    <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups, rec === act[i].id) : `<div class="dk-t empty ${rec === '+' && i === act.length ? 'rec' : ''}" data-dk="empty" role="button" aria-label="${$t('empty')}"><i>+</i></div>`).join('')}</div></div>
+    <div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b>${P.deckSizeBonusPermille ? `<em class="dk-size">${$t('deck_size_bonus', Math.round(P.deckSizeBonusPermille / 10))}</em>` : `<span>${$t('deck_min', minN)}</span>`}<button class="mbtn green dk-auto" data-dkauto>${ic('star', 'width:15px;height:15px')}${$t('deck_auto')}</button></div>
+    <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups, rec === act[i].id) : `<div class="dk-t empty ${rec === '+' && i === act.length ? 'rec' : ''}" data-dk="empty" role="button" aria-label="${$t('empty')}"><i>+</i>${i >= 3 && P.deckSlotPermille ? `<small>+${Math.round(P.deckSlotPermille / 10)}%</small>` : ''}</div>`).join('')}</div></div>
     ${selSlot ? `<div class="dk-hint on">${deckOutOk ? $t('deck_tap_again') : $t('deck_min_reached', minN)}</div>` : ''}
     ${deckSel ? `<button class="dk-info" data-dkinfo="${deckSel.id}">${ic('info', 'width:15px;height:15px')}${$t('deck_info', byId[deckSel.id]?.name || '')}</button>` : ''}
     <div class="dk-syn" id="dk-syn">${groups.length ? groups.map(g => synChip(g)).join('') : ''}${P.sets > 1 ? `<span class="cap">${$t('set_of', P.sets)} ×${Math.round(Math.pow(1.22, P.sets - 1) * 100) / 100}</span>` : ''}</div>
@@ -6455,6 +6485,8 @@ function renderSheet() {
     $('sheet-w').innerHTML = ''; b.innerHTML = recHero(st) + recBoard(st, true) + (P.meta?.contest ? cupShelf() : '') + runSummaryHTML(st); { const go = b.querySelector('[data-cup-go]'); if (go) go.onclick = () => openSheet('contest'); }   // the same record cards as the shade and the reset sheet
   }
   else if (sheetKind === 'settings') renderSettings(b);
+  else if (sheetKind === 'me') renderMe(b);
+  else if (sheetKind === 'note') renderNote(b);
   else if (sheetKind === 'data') renderData(b);
   else if (sheetKind === 'speed') renderMySpeed(b);
   else if (sheetKind === 'pass') renderPass(b);
@@ -6512,7 +6544,7 @@ function appDetail(id) {
   el.innerHTML = `<div class="card ${!lock && !a.active && a.deckOffer ? 'offer' : ''}" role="dialog" aria-label="${a.name}" style="${posterCols(/^#[0-9a-f]{6}$/i.test(COLORS[a.id] || '') ? COLORS[a.id] : '#7A8CFF')}"><button class="x" id="appd-x" aria-label="${$t('close')}">${svg('M6 6l12 12M18 6 6 18')}</button>
     <div class="ad-top ${lock ? 'lock' : ''}"><div class="ad-rays"></div>
       <div class="big">${ico(a.id)}</div><b class="nm">${a.name}</b>${stars ? `<div class="st">${ic('star', 'width:18px;height:18px;margin:0').repeat(stars)}</div>` : ''}
-      <div class="caps">${tierCap(a.tier)}${synCaps(a)}${a.active ? `<span class="cap">${$t('in_deck')}</span>` : ''}</div>
+      <div class="caps">${tierCap(a.tier)}${synCaps(a)}${a.active ? `<span class="cap">${$t('in_deck')}</span>` : ''}${!a.owned && !lock && a.startLevel > 1 ? `<span class="cap">${$t('ad_start_lv', a.startLevel)}</span>` : ''}</div>
       ${msgs.length ? `<div class="ad-ms">${msgs.map(m => `<div class="msg">${ico(a.id, 0)}<span><b>${a.name}<i>${$t('now')}</i></b>${m}</span></div>`).join('')}</div>` : ''}</div>
     <div class="ad-b">${res ? `<div class="fx"><em>${$t('unique_effect')}</em>${trig ? `<span class="w">${trig}</span>` : ''}<span class="t">${res}</span>${fx && fx[2] ? `<span class="n">${fx[2]}</span>` : ''}</div>` : ''}
     ${a.owned ? `<div class="ad-lv"><div><b>Lv ${a.level}</b><span>${$t('milestone_value', next)}</span></div><p><i style="width:${Math.max(4, Math.round((a.level - prev) / Math.max(1, next - prev) * 100))}%"></i></p>${a.incomePerMinShort && a.active ? `<small>${$t('ad_income')}<b>${$t('income_per_min', a.incomePerMinShort)}</b></small>` : ''}</div>` : ''}
@@ -6532,6 +6564,124 @@ let delArm = false;
 const acctInfo = () => { try { return window.Game && window.Game.account ? JSON.parse(window.Game.account()) : { enabled: false }; } catch (e) { return { enabled: false }; } };
 const GLOGO = '<svg class="ic" viewBox="0 0 48 48" style="width:20px;height:20px;vertical-align:-4px;margin-right:8px"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const KLOGO = '<svg class="ic" viewBox="0 0 24 24" style="width:20px;height:20px;vertical-align:-4px;margin-right:8px"><path fill="#191919" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>';
+// ---- profile and friends: the pictures and frames live in the save, the name and the friends on the server (functions/social.py) ----
+const PIC_ART = { hello: 'a01', box: 'g02', cloud: 'g06', think: 'a08', watch: 'j03', medal: 'j04', trophy: 'b09', heart: 'n05', friends: 'i03', present: 'i07', big_heart: 'n08', night: 'c11', sleepy: 'g12', headphones: 'p01', cards: 'g07', glasses: 'k02', star: 'k03' };
+const FRAME_TAG = { rank_top100: '100', rank_top10: '10', rank_first: '1' };
+// {picture, frame} as they come from a save or a stranger: whatever is unknown falls back to the plain picture
+function avatar(x, w) {
+  const [kind, id] = String(x?.picture || '').split(':'), fr = /^(lv(20|40|60|90|120)|rank_(top100|top10|first))$/.test(x?.frame || '') ? x.frame : '';
+  const pic = kind === 'app' && P?.apps?.some(a => a.id === id) ? `<span><div class="ap">${ico(id, 0)}</div></span>` : `<span><img class="mi" src="img/ui/mascot/${kind === 'miru' && Object.hasOwn(PIC_ART, id) ? PIC_ART[id] : 'a01'}.webp" alt=""></span>`;
+  return `<div class="av ${fr ? 'fr-' + fr : ''}"${w ? ` style="--w:${w}px"` : ''}>${pic}${fr === 'rank_first' ? '<img class="kc" src="img/ui/crown.webp" alt="">' : ''}${fr ? `<u>${FRAME_TAG[fr] || fr.slice(2)}</u>` : ''}</div>`;
+}
+const goodNick = n => /^[\uAC00-\uD7A3A-Za-z0-9]{2,10}$/.test(n || '') ? n : '';
+const friendName = f => goodNick(f.name) || nickOf(f.code || '');
+let SOC = null, socAt = 0, PF = null, meTab = 'look', pfSel = null, pfName = false, frOpen = '', socBusy = false, pfPushT = 0;
+const socOn = () => window.Game ? !!window.Game.social && !!acctInfo().signedIn : true;
+window.onSocial = (id, ok, reason, info) => { const w = waits[id]; delete waits[id]; if (w) w({ ok, reason, info }); };
+const devSocial = async q => (await fetch('/api/devSocial?' + new URLSearchParams(q))).json();
+async function social(what, args = {}) {
+  let r;
+  if (window.Game) r = window.Game.social ? await ask('social', JSON.stringify({ do: what, ...args })) : { ok: false, reason: 'unavailable' };
+  else { const v = await devSocial({ do: what, ...args }); r = { ok: v.ok, reason: v.reason || 'ok', info: v }; }   // the browser preview's own friends
+  if (r.info?.code) {
+    SOC = r.info; socAt = Date.now(); const paid = r.info.paid;
+    if (paid?.ok && paid.state) { applyState(paid.state); PF = null; }
+    r.battery = paid?.battery || 0;
+  }
+  return r;
+}
+const SOC_WHY = { name: 'pf_e_name', name_wait: 'pf_e_name_wait', code: 'fr_e_code', self: 'fr_e_self', already: 'fr_e_already', full: 'fr_e_full', their_full: 'fr_e_their_full', many: 'fr_e_many', tomorrow: 'fr_e_tomorrow', invite_closed: 'fr_e_invite', gone: 'fr_e_gone', short: 'nt_e_short' };
+const socWhy = r => toast($t(SOC_WHY[r.reason] || 'not_right_now'), 'err');
+// a server answer at most every ten minutes, and never while the last one is on its way
+async function socFresh(age = 6e5) { if (!socOn() || socBusy || SOC && Date.now() - socAt < age) return !!SOC; socBusy = true; try { return (await social('home')).ok; } finally { socBusy = false; } }
+// trying on ten pictures in a row is one message to the server, not ten
+function pfPush() {
+  clearTimeout(pfPushT); if (!socOn()) return;
+  pfPushT = setTimeout(async () => { const x = PF; if (!x) return; const r = await social('profile', { picture: x.picture, frame: x.frame }); if (r.reason === 'frame') await social('profile', { picture: x.picture }); }, 2500);
+}
+const PF_NEED = { reset: 'pf_need_reset', sync: 'pf_need_sync', mastery: 'pf_need_mastery', top10: 'pf_need_top10', invite: 'pf_need_invite' };
+const PENCIL = 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', COPY = 'M9 9h11v11H9zM5 15H4V4h11v1', SHARE = 'M12 15V4M8 8l4-4 4 4M5 12v8h14v-8', PLUS_P = 'M12 5v14M5 12h14';
+async function renderMe(b) {
+  $('sheet-t').textContent = $t('pf_title'); $('sheet-w').textContent = '';
+  if (!PF) PF = await api('profile'); if (sheetKind !== 'me') return;
+  const tabs = `<div class="seg segm"><button class="${meTab === 'look' ? 'on' : ''}" data-me="look">${$t('pf_tab_look')}</button><button class="${meTab === 'friends' ? 'on' : ''}" data-me="friends">${$t('pf_tab_friends')}${SOC?.friends ? ` ${SOC.friends.length}/${SOC.slots}` : ''}</button></div>`;
+  b.innerHTML = tabs + (meTab === 'look' ? lookHTML() : friendsHTML());
+  b.querySelectorAll('[data-me]').forEach(x => { x.onclick = () => { meTab = x.dataset.me; pfSel = null; pfName = false; frOpen = ''; sfx.snap(); renderMe(b); }; });
+  (meTab === 'look' ? wireLook : wireFriends)(b); fitLines(b);
+  if (!SOC && !socBusy && await socFresh() && sheetKind === 'me') renderMe(b);
+}
+function lookHTML() {
+  const worn = pfSel ? { picture: PF.picture, frame: PF.frame, ...pfSel.look } : PF, nick = goodNick(SOC?.name), lg = P.meta?.contest?.league;
+  const it = pfSel?.item, ask = !it ? '' : it.need === 'data' ? `<div class="pf-ask"><div class="t">${$t('pf_new_miru')}</div><button class="mbtn gold" id="pf-buy"><img src="img/bm/currency-data.webp" alt="">${it.goal}</button></div>`
+    : `<div class="pf-ask"><div class="t">${it.need ? $t(PF_NEED[it.need], it.goal) : it.level ? $t('pf_need_level', it.level) : $t('pf_need_top10')}<span class="bar"><i style="width:${Math.round(100 * (it.need ? it.now / Math.max(1, it.goal) : it.level ? Math.min(1, PF.best / it.level) : 0))}%"></i></span></div><b>${it.need ? it.now + '/' + it.goal : it.level ? 'Lv ' + PF.best : ''}</b></div>`;
+  const cell = (x, look, tag) => `<button class="${x.owned ? '' : 'shut'} ${(look.picture ? PF.picture === x.id : PF.frame === x.id) ? 'on' : ''} ${it === x ? 'sel' : ''}" data-pf="${x.id}">${avatar(look)}<em>${x.owned ? '' : tag}</em></button>`;
+  const need = x => x.need === 'data' ? `<img src="img/bm/currency-data.webp" alt="">${x.goal}` : ic('lock');
+  const miru = [...PF.miru].sort((x, y) => y.owned - x.owned), apps = [...PF.apps.filter(x => x.owned), ...PF.apps.filter(x => !x.owned).slice(0, 5)];
+  return `<div class="pst pst-me">${avatar(worn, 92)}<div class="pst-t">${pfName ? `<div class="pf-edit"><input class="fld" id="pf-in" maxlength="10" autocomplete="off" spellcheck="false" value="${nick}" placeholder="${$t('pf_name_hint')}"><button class="mbtn green" id="pf-save">${$t('pf_save')}</button></div><small>${$t('pf_name_rule')}</small>`
+      : `<button class="pf-n" id="pf-name"><b>${nick || $t('pf_name_set')}</b>${svg(PENCIL)}</button><div class="pf-l"><span>Lv ${PF.level}</span>${lg != null && PF.level >= 10 ? `<span>${leagueBadge(lg, 18)}${leagueName(lg)}</span>` : ''}</div>`}</div></div>${ask}
+    <div class="h3">${$t('pf_miru')}</div><div class="pf-g">${miru.map(x => cell(x, { picture: x.id }, need(x))).join('')}</div>
+    <div class="h3">${$t('pf_frames')}</div><div class="pf-g"><button class="${PF.frame ? '' : 'on'}" data-pf="">${avatar({ picture: PF.picture })}<em></em></button>${PF.frames.map(x => cell(x, { picture: PF.picture, frame: x.id }, x.level ? 'Lv ' + x.level : ic('lock')).replace(PF.picture === x.id ? '' : ' on ', ' ')).join('')}</div>
+    <div class="h3">${$t('pf_apps')}</div><div class="pf-g">${apps.map(x => cell(x, { picture: x.id }, 'Lv ' + x.level)).join('')}</div>`;
+}
+function wireLook(b) {
+  const again = () => renderMe(b), all = [...PF.miru, ...PF.apps, ...PF.frames];
+  const nm = $('pf-name'); if (nm) nm.onclick = () => { if (!socOn()) { meTab = 'friends'; return again(); } if (SOC?.nameDays && goodNick(SOC.name)) return toast($t('pf_name_days', SOC.nameDays), 'info'); pfName = true; again().then(() => $('pf-in')?.focus()); };
+  const sv = $('pf-save'); if (sv) { const go = async () => { const v = $('pf-in').value.normalize('NFC').trim(); if (v === SOC?.name) { pfName = false; return again(); } if (!goodNick(v)) return socWhy({ reason: 'name' }); sv.disabled = true; const r = await social('profile', { name: v }); if (!r.ok) { sv.disabled = false; return socWhy(r); } pfName = false; sfx.stamp(); toast($t('pf_name_done'), 'ok'); track('profile_name', {}); again(); }; sv.onclick = go; $('pf-in').onkeydown = e => { if (e.key === 'Enter') go(); }; }
+  const wear = async look => { const o = 'frame' in look ? await api('wearProfile', { frame: look.frame }) : await api('wearProfile', { picture: look.picture }); if (o.ok) { applyState(o.state); Object.assign(PF, look); sfx.snap(); pfPush(); } pfSel = null; again(); };
+  b.querySelectorAll('[data-pf]').forEach(x => { x.onclick = () => {
+    const id = x.dataset.pf, item = all.find(a => a.id === id), frame = !id || PF.frames.includes(item), look = frame ? { frame: id } : { picture: id };
+    if (!id || item.owned) { if (frame ? PF.frame === id : PF.picture === id) { pfSel = null; return again(); } return wear(look); }
+    pfSel = { item, look }; sfx.snap(); again().then(() => $('sheet-b').scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+  }; });
+  const buy = $('pf-buy'); if (buy) buy.onclick = async () => { if (PF.data < pfSel.item.goal) return openSheet('data'); buy.disabled = true; const it = pfSel.item, o = await api('buyPicture', { id: it.id.slice(5) }); pfSel = null; if (!o.ok) { toast($t('not_right_now'), 'err'); return again(); } applyState(o.state); await loadPanel().catch(() => {}); PF = null; sfx.stamp(); buzz([20, 30, 40]); track('profile_picture', { id: it.id }); await again(); pfPush(); };
+}
+function friendsHTML() {
+  if (!socOn()) { const a = acctInfo(); return `<div class="fr-e"><img src="img/ui/mascot/i03.webp" alt="">${$t('fr_sign_in')}</div>${a.google ? `<button class="btn big" data-signin="google" style="background:#fff;color:#1F1F1F;border:1px solid #747775">${GLOGO}${$t('sign_in_google')}</button>` : ''}${a.kakao ? `<button class="btn big" data-signin="kakao" style="background:#FEE500;color:rgba(0,0,0,.85);margin-top:8px">${KLOGO}${$t('sign_in_kakao')}</button>` : ''}`; }
+  if (!SOC) return `<div class="note" style="padding:24px 0;text-align:center">${$t('fr_loading')}</div>`;
+  const got = SOC.taken.n, wait = Math.min(SOC.friends.filter(f => f.gift).length, SOC.takeMost - got), left = SOC.friends.filter(f => !f.sent).length;
+  const gift = !SOC.friends.length ? '' : `<div class="pst pst-fr"><div class="pst-t"><b>${wait ? $t('fr_got', wait) : left ? $t('fr_give', left) : $t('fr_all_done')}</b><div class="bat">${Array.from({ length: SOC.takeMost }, (_, i) => `<i class="${i < got ? 'on' : i < got + wait ? 'new' : ''}"></i>`).join('')}</div></div>${wait ? `<button class="mbtn gold" id="fr-take">${$t('fr_take', wait * PF.giftBattery)}</button>` : left ? `<button class="mbtn gold" id="fr-all">${$t('fr_send_all')}</button>` : ''}</div>`;
+  const row = f => `<div class="frd">${avatar(f)}<button class="t" data-fr="${f.code}"><b>${friendName(f)}</b>${f.gift ? `<span>${$t('fr_gift')}</span>` : ''}</button>${f.sent ? `<span class="done">${ic('check')}${$t('fr_sent')}</span>` : `<button class="mbtn green" data-send="${f.code}">${$t('fr_send')}</button>`}${frOpen === f.code ? `<div class="fr-more"><button data-out="${f.code}">${$t('fr_drop')}</button><button data-block="${f.code}">${$t('fr_block')}</button><button data-report="${f.code}">${$t('fr_report')}</button></div>` : ''}</div>`;
+  const inv = PF.miru.filter(x => x.need === 'invite'), stops = inv.map(x => x.goal), n = SOC.invited, at = stops.findIndex(g => g > n), v = at < 0 ? 1 : at === 0 ? 0 : (at - 1 + (n - stops[at - 1]) / (stops[at] - stops[at - 1])) / (stops.length - 1);
+  return gift + (SOC.requests.length ? `<div class="h3">${$t('fr_requests')}</div>` + SOC.requests.map(f => `<div class="frd">${avatar(f)}<div class="t" style="display:grid;align-items:center"><b>${friendName(f)}</b></div><button class="mbtn no" data-no="${f.code}" aria-label="${$t('fr_refuse')}">${svg('M6 6l12 12M18 6 6 18')}</button><button class="mbtn green" data-yes="${f.code}">${$t('fr_accept')}</button></div>`).join('') : '')
+    + `<div class="fr-c"><div class="fr-my"><b><small>${$t('fr_my_code')}</small>${SOC.code}</b><button class="mbtn tonal" id="fr-copy" aria-label="${$t('fr_copy')}">${svg(COPY)}</button><button class="mbtn gold" id="fr-share">${svg(SHARE)}${$t('fr_share')}</button></div>
+      <div class="fr-in"><input class="fld" id="fr-code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${SOC.canInvite ? $t('fr_code_invite') : $t('fr_code_hint')}"><button class="mbtn green" id="fr-add">${SOC.canInvite ? `+${PF.welcomeBattery} ` + ic('bolt') : $t('fr_add')}</button></div></div>`
+    + (SOC.friends.length ? `<div class="h3">${$t('pf_tab_friends')} ${SOC.friends.length}/${SOC.slots}</div>` + SOC.friends.map(row).join('') : `<div class="fr-e"><img src="img/ui/mascot/i01.webp" alt="">${$t('fr_none')}</div>`)
+    + `<div class="h3">${$t('fr_invite')}</div><div class="fr-c"><div class="fr-t"><u style="--v:${v}"></u>${inv.map(x => `<div class="${n >= x.goal ? '' : 'shut'}">${avatar({ picture: x.id })}<span>${n >= x.goal ? ic('check', 'width:16px;height:16px;color:#12733B') : $t('fr_people', x.goal)}</span></div>`).join('')}</div></div>`;
+}
+function wireFriends(b) {
+  const again = () => renderMe(b); b.querySelectorAll('[data-signin]').forEach(x => { x.onclick = async () => { await signIn(x.dataset.signin, b); SOC = null; if (sheetKind === 'me') again(); }; });
+  if (!SOC) return;
+  const act = (what, args, done) => async e => { const t = e.currentTarget; if (t.disabled) return; t.disabled = true; const r = await social(what, args || {}); if (!r.ok) { t.disabled = false; socWhy(r); if (r.reason === 'gone') again(); return; } if (r.battery) { gainPop(t, curIc('battery', 'pc') + ' +' + r.battery); sfx.unit(); buzz([20, 30, 40]); } done?.(r); await again(); };
+  const on = (q, f) => b.querySelectorAll(q).forEach(x => { x.onclick = f(x); });
+  on('#fr-take', () => act('take', null, r => track('friend_take', { n: r.battery })));
+  on('#fr-all', () => act('send', null, () => { sfx.stamp(); toast($t('fr_sent_all'), 'ok'); track('friend_send', { all: 1 }); }));
+  on('[data-send]', x => act('send', { code: x.dataset.send }, () => { sfx.stamp(); track('friend_send', { all: 0 }); }));
+  on('[data-yes]', x => act('accept', { code: x.dataset.yes }, () => { sfx.badge(); track('friend_accept', {}); }));
+  on('[data-no]', x => act('drop', { code: x.dataset.no }));
+  on('[data-fr]', x => () => { frOpen = frOpen === x.dataset.fr ? '' : x.dataset.fr; sfx.snap(); again(); });
+  on('[data-out]', x => act('drop', { code: x.dataset.out }));
+  on('[data-block]', x => act('block', { code: x.dataset.block }, () => toast($t('fr_blocked'), 'ok')));
+  on('[data-report]', x => act('report', { code: x.dataset.report }, () => { frOpen = ''; toast($t('fr_reported'), 'ok'); }));
+  on('#fr-copy', () => async () => { let ok = false; try { await navigator.clipboard.writeText(SOC.code); ok = true; } catch (_) { const t = document.createElement('textarea'); t.value = SOC.code; t.style.cssText = 'position:fixed;opacity:0;user-select:text;-webkit-user-select:text'; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); } toast(ok ? $t('fr_copied') : $t('not_right_now'), ok ? 'ok' : 'err'); });
+  on('#fr-share', () => () => { const text = $t('fr_share_text', SOC.code); track('friend_share', {}); if (window.Game?.shareText) window.Game.shareText(text); else if (navigator.share) navigator.share({ text }).catch(() => {}); else toast(SOC.code, 'info'); });
+  const inp = $('fr-code'), add = $('fr-add');
+  inp.oninput = () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); };
+  inp.onfocus = () => setTimeout(() => inp.scrollIntoView({ block: 'center' }), 250);
+  add.onclick = async e => { if (inp.value.length !== 8) { inp.focus(); return socWhy({ reason: 'code' }); } const invite = SOC.canInvite; await act(invite ? 'invite' : 'ask', { code: inp.value }, () => { sfx.badge(); toast($t(invite ? 'fr_invited' : 'fr_asked'), 'ok'); track(invite ? 'friend_invited' : 'friend_ask', {}); })(e); };
+}
+// a new player who came by a friend's code and has really played: the friend is thanked once
+function socJoined(st) { if (st.level >= 10 && SOC?.inviter && !SOC.counted && socOn() && !localStorage.getItem('socJoined')) { localStorage.setItem('socJoined', 1); setTimeout(() => social('joined').then(r => { if (!r.info?.counted && window.Game) localStorage.removeItem('socJoined'); }), 9e5); } }
+// ---- a note to the developer ----
+let ntKind = 'idea', ntText = '';
+const NT_KINDS = { idea: 'nt_idea', bug: 'nt_bug', pay: 'nt_pay', other: 'nt_other' };
+function renderNote(b) {
+  $('sheet-t').textContent = $t('nt_title'); $('sheet-w').textContent = '';
+  if (!socOn()) { meTab = 'friends'; b.innerHTML = friendsHTML(); return wireFriends(b); }
+  b.innerHTML = `<div class="nt"><div class="pst pst-me"><img src="img/ui/mascot/k01.webp" alt=""><div class="pst-t"><b>${$t('nt_hero')}</b></div></div><div class="seg">${Object.keys(NT_KINDS).map(k => `<button class="${ntKind === k ? 'on' : ''}" data-nt="${k}">${$t(NT_KINDS[k])}</button>`).join('')}</div><textarea class="fld" id="nt-t" maxlength="300" placeholder="${$t('nt_hint')}"></textarea><span class="nt-c" id="nt-c"></span><button class="btn big skin claim" id="nt-go">${$t('nt_send')}</button></div>`;
+  const t = $('nt-t'), n = () => { ntText = t.value; $('nt-c').textContent = t.value.length + '/300'; $('nt-go').disabled = t.value.trim().length < 5; }; t.value = ntText; t.oninput = n; n();
+  b.querySelectorAll('[data-nt]').forEach(x => { x.onclick = () => { ntKind = x.dataset.nt; sfx.snap(); renderNote(b); }; });
+  $('nt-go').onclick = async () => { $('nt-go').disabled = true; const r = window.Game ? window.Game.sendFeedback ? await ask('sendFeedback', ntKind, t.value) : { ok: false } : await devSocial({ do: 'feedback' }); if (!r.ok) { $('nt-go').disabled = false; return r.reason === 'tomorrow' ? toast($t('nt_tomorrow'), 'info') : socWhy(r); } ntText = ''; sfx.stamp(); toast($t('nt_done'), 'ok'); track('feedback', { kind: ntKind }); openSheet('settings'); };
+}
 function accountHTML() {
   const a = acctInfo(); if (!a.enabled) return '';
   const prov = a.provider === 'kakao' ? $t('provider_kakao') : $t('provider_google');
@@ -6594,7 +6744,8 @@ async function renderSettings(b) {
   const icon = { sound: ic('set_sound'), music: ic('set_music'), vib: ic('set_vib'), reduce: svg('M3 8c3-4 6 4 9 0s6 4 9 0M3 16c3-4 6 4 9 0s6 4 9 0') };
   const row = (id, title, sub, on, vol) => `<div class="it st"><i class="st-i">${icon[id] || ic('clock')}</i><div class="t"><b>${title}</b><div class="m">${sub}</div></div><button class="sw ${on ? 'on' : ''}" data-sw="${id}" role="switch" aria-checked="${on}" aria-label="${title}"></button>${vol || ''}</div>`;
   const range = (id, title, v) => `<input id="${id}" type="range" min="0" max="100" value="${Math.round(v * 100)}" aria-label="${title}">`;
-  b.innerHTML = `<div class="h3">${$t('sound_vibration')}</div>
+  b.innerHTML = `<button class="it st st-me" data-go="me" style="width:100%;font:inherit;color:inherit;text-align:left">${avatar(S?.look)}<div class="t"><b>${goodNick(SOC?.name) || $t('pf_title')}</b><div class="m">${$t('pf_sub')}</div></div><span class="note">›</span></button>
+    <div class="h3">${$t('sound_vibration')}</div>
     ${row('sound', $t('sound_effects'), $t('chain_payout_and_alert_sounds'), sound, range('vol2', $t('effect_volume'), vol))}
     ${row('music', $t('music'), $t('music_sub'), music, range('mvol', $t('music_volume'), mvol))}
     ${row('vib', $t('vibration'), $t('haptic_kick_on_pops'), vibOn)}
@@ -6609,11 +6760,13 @@ async function renderSettings(b) {
     ${accountHTML()}
     <div class="h3">${$t('info_2')}</div>
     <div class="it st"><i class="st-i">${ic('info')}</i><div class="t"><b>${$t('do_not_disturb_2')}</b><div class="m">${$t('version', appInfo.version || '-')}</div></div></div>
+    <button class="it st" data-go="note" style="width:100%;font:inherit;color:inherit;text-align:left"><i class="st-i">${svg(PENCIL)}</i><div class="t"><b>${$t('nt_title')}</b><div class="m">${$t('nt_sub')}</div></div><span class="note">›</span></button>
     <a class="it st" href="${SITE}privacy/" style="text-decoration:none;color:inherit"><i class="st-i">${ic('set_shield')}</i><div class="t"><b>${$t('privacy_policy')}</b><div class="m">${$t('what_we_collect_and_how')}</div></div><span class="note">›</span></a>
     <a class="it st" href="${SITE}terms/" style="text-decoration:none;color:inherit"><i class="st-i">${ic('set_doc')}</i><div class="t"><b>${$t('terms_of_service')}</b><div class="m">${$t('includes_payment_refund_info')}</div></div><span class="note">›</span></a>
     ${appInfo.adPrivacy ? `<button class="it" id="adpriv" style="width:100%;font:inherit;color:inherit;cursor:pointer"><div class="t"><b>${$t('ad_privacy')}</b><div class="m fit1">${$t('ad_privacy_sub')}</div></div><span class="note">›</span></button>` : ''}
     <div class="h3" style="color:var(--m-error)">${$t('data')}</div>
     <div class="it st st-w ${wipeArm ? 'arm' : ''}"><i class="st-i">${svg('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5')}</i><div class="t"><b>${$t('erase_game_data')}</b><div class="m">${$t('erases_progress_currency_attendance_and')}</div><div class="m no">${$t('this_can_t_be_undone')}</div></div><button class="btn" id="wipe">${$t(wipeArm ? 'wipe_really' : 'wipe_do')}</button></div>`;
+  b.querySelectorAll('[data-go]').forEach(x => { x.onclick = () => openSheet(x.dataset.go); });
   b.querySelectorAll('[data-signin]').forEach(x => x.addEventListener('click', () => signIn(x.dataset.signin, b)));
   const so = $('signout'); if (so) so.onclick = () => { window.Game.signOut(); toast($t('signed_out'), 'info'); renderSettings(b); };
   const da = $('delacct'); if (da) da.onclick = async () => {
@@ -8846,16 +8999,18 @@ async function contestRank() {
   }
   if (BOOTQ.has('rank')) return rankDemoState(Math.max(contestDemoBase() + 60, contestDemoBest));
   // browser preview: a full ladder, and my own row moves with the runs played here
-  const pw = contestDemoBase(), top = [1740, 1260, 990, 800, 670, 575, 505, 455, 410, 360, 325, 290, 260, 230, 200, 150, 80, -200, -600].map((n, i) => ({ name: '#' + ((i + 3) * 1103 % 65536).toString(16).padStart(6, 'a'), score: String(Math.max(10 * (20 - i), pw + n)), face: demoFace(i) }));
+  const pw = contestDemoBase(), top = [1740, 1260, 990, 800, 670, 575, 505, 455, 410, 360, 325, 290, 260, 230, 200, 150, 80, -200, -600].map((n, i) => ({ name: '#' + ((i + 3) * 1103 % 65536).toString(16).padStart(6, 'a'), score: String(Math.max(10 * (20 - i), pw + n)), ...DEMO_LOOK[i], face: demoFace(i) }));
   top.push({ name: '#3fd0e1', score: String(Math.max(pw + 60, contestDemoBest)), me: true }); top.sort((a, b) => b.score - a.score);
   const kg = top[contestDemoCrown === 'me' ? top.findIndex(x => x.me) : top.findIndex(x => x.name === '#' + ((Number(contestDemoCrown) || 6) * 1103 + 3309).toString(16).padStart(6, 'a'))] || top[0]; kg.champ = true;
-  return { signedIn: true, league: contestDemoLeague(), top, of: 214, champ: { name: kg.name, score: String(pw + 1900), face: kg.face || demoFace(4), me: !!kg.me } };
+  return { signedIn: true, league: contestDemoLeague(), top, of: 214, champ: { ...lookOf(kg), name: kg.name, score: String(pw + 1900), face: kg.face || demoFace(4), me: !!kg.me } };
 }
 // preview only: ?rank=off (no answer), guest, first (nobody yet), solo (only me), few (me and one more)
 function rankDemoState(score) {
   const k = BOOTQ.get('rank'), me = { name: '#3fd0e1', score: String(score), me: true }, one = { name: '#a8f1c2', score: String(score + 140), face: demoFace(2) };
-  return k === 'off' ? null : { champ: k === 'solo' || k === 'first' ? { name: '#c4d7e0', score: String(score + 320), face: demoFace(1) } : undefined, signedIn: k !== 'guest', league: contestDemoLeague(), ...(k === 'low' ? { of: 214, mine: { ...me, rank: 187 }, next: { ...one, rank: 186 }, below: { ...one, name: '#d3a6b1', score: String(Math.max(0, score - 35)), face: demoFace(9), rank: 188 } } : {}), top: k === 'fresh' ? Array.from({ length: 20 }, (_, i) => ({ name: '#' + ((i + 3) * 1301 % 65536).toString(16).padStart(6, 'b'), score: String(score + 1420 - i * 90), face: demoFace(i) })) : k === 'low' ? Array.from({ length: 20 }, (_, i) => ({ name: '#' + ((i + 3) * 1709 % 65536).toString(16).padStart(6, 'c'), score: String(score + 4200 - i * 110), face: demoFace(i) })) : k === 'solo' ? [me] : k === 'few' ? [one, me] : k === 'guest' ? [one, { ...one, name: '#b7e2d1', score: String(score - 200), face: demoFace(5) }] : [] };
+  return k === 'off' ? null : { champ: k === 'solo' || k === 'first' ? { name: '#c4d7e0', score: String(score + 320), face: demoFace(1) } : undefined, signedIn: k !== 'guest', league: contestDemoLeague(), ...(k === 'low' ? { of: 214, mine: { ...me, rank: 187 }, next: { ...one, rank: 186 }, below: { ...one, name: '#d3a6b1', score: String(Math.max(0, score - 35)), face: demoFace(9), rank: 188 } } : {}), top: k === 'fresh' ? Array.from({ length: 20 }, (_, i) => ({ name: '#' + ((i + 3) * 1301 % 65536).toString(16).padStart(6, 'b'), score: String(score + 1420 - i * 90), ...DEMO_LOOK[i], face: demoFace(i) })) : k === 'low' ? Array.from({ length: 20 }, (_, i) => ({ name: '#' + ((i + 3) * 1709 % 65536).toString(16).padStart(6, 'c'), score: String(score + 4200 - i * 110), ...DEMO_LOOK[i], face: demoFace(i) })) : k === 'solo' ? [me] : k === 'few' ? [one, me] : k === 'guest' ? [one, { ...one, name: '#b7e2d1', score: String(score - 200), face: demoFace(5) }] : [] };
 }
+// made-up players of the browser preview: a few have chosen a name and a picture
+const DEMO_LOOK = [, { nick: 'Loop99', picture: 'miru:glasses', frame: 'rank_first' }, , { nick: 'MintTea', picture: 'app:tube', frame: 'lv90' }, { nick: 'Zzz3AM', picture: 'miru:sleepy', frame: 'lv60' }];
 const demoFace = i => [0, 1, 2].map(k => { const a = P?.apps || []; return a.length ? `${a[(i * 7 + k * 5 + 11) % a.length].id}:${clamp(5 - k - (i >> 2), 0, 5)}` : ''; }).join(',');
 const contestDemoBase = () => { const k = 'ctDemo' + contestBoard(), v = Number(localStorage.getItem(k)); if (v) return v; const n = P?.meta?.contest?.power || 1000; localStorage.setItem(k, n); return n; };   // the preview ladder stands still for the week while the player grows
 const contestDemoLeague = () => { const k = 'ctDemoL' + contestBoard(), v = localStorage.getItem(k); if (v !== null) return Number(v); const n = P?.meta?.contest?.league || 0; localStorage.setItem(k, n); return n; };
@@ -8863,11 +9018,11 @@ const contestDemoCrown = BOOTQ.get('crown');   // preview only: who wears it, ?c
 let contestDemoBest = 0, contestSeen = null;   // contestSeen: the ladder as last read, the rivals of the next run
 // who can be passed in a run, lowest first: every other player on the ladder we know, with the rank they hold
 // what last week's winner scored stands above this week's first place until somebody beats it
-const champGoal = r => { const k = r?.champ, s = k ? ptsNum(k) : 0; return s > Math.max(0, ...(r.top || []).map(ptsNum)) ? { rank: 0, record: true, champ: true, score: s, name: k.name, face: k.face } : null; };
+const champGoal = r => { const k = r?.champ, s = k ? ptsNum(k) : 0; return s > Math.max(0, ...(r.top || []).map(ptsNum)) ? { rank: 0, record: true, champ: true, score: s, ...lookOf(k), name: k.name, face: k.face } : null; };
 function contestRivals(r) {
   if (!r) return [];
-  const seen = (r.top || []).map((x, i) => ({ rank: i + 1, score: ptsNum(x), me: x.me, champ: x.champ, name: x.name, face: x.face }));
-  if (r.next && !seen.some(x => x.rank === Number(r.next.rank))) seen.push({ rank: Number(r.next.rank), score: ptsNum(r.next), champ: r.next.champ, name: r.next.name, face: r.next.face });
+  const seen = (r.top || []).map((x, i) => ({ rank: i + 1, score: ptsNum(x), me: x.me, champ: x.champ, name: x.name, face: x.face, ...lookOf(x) }));
+  if (r.next && !seen.some(x => x.rank === Number(r.next.rank))) seen.push({ rank: Number(r.next.rank), score: ptsNum(r.next), champ: r.next.champ, name: r.next.name, face: r.next.face, ...lookOf(r.next) });
   const kg = champGoal(r); if (kg) seen.push(kg);
   return seen.filter(x => !x.me && x.score > 0).sort((a, b) => a.score - b.score || b.rank - a.rank);
 }
@@ -8886,7 +9041,7 @@ function contestPasser(r = contestSeen) {
   let was = []; try { was = JSON.parse(localStorage.getItem('ctRank')).b || []; } catch (_) {}
   return (r.top || []).slice(0, now - 1).reverse().concat(r.next || []).find(x => !x.me && was.includes(x.name)) || null;
 }
-const contestLostText = (n, by) => !by ? $t('contest_lost', n) : n > 1 ? $t('contest_by_n', rankName(by.name), n - 1) : $t('contest_by', rankName(by.name));
+const contestLostText = (n, by) => !by ? $t('contest_lost', n) : n > 1 ? $t('contest_by_n', whoName(by), n - 1) : $t('contest_by', whoName(by));
 const contestTileSub = () => { const rank = Number(contestMine(contestSeen)?.rank) || 0, n = contestLost(); return n ? contestLostText(n, contestPasser()) : rankClosed() ? $t('ct_closed') : contestLast() ? rank ? $t('ct_last_rank', rank) : $t('ct_last') : rank ? $t('contest_now', contestSeen.league != null ? leagueName(Number(contestSeen.league)) : '', rank) : CONTEST_NAME[P.meta.contest.theme]; };
 const contestHot = () => contestLost() > 0 || contestLast() && contestLeft() > 0;
 // passed while away: Miru tells it once, with the way back one tap away; said again only when the place drops further
@@ -8945,7 +9100,7 @@ function contestChase() {
   bar.style.setProperty('--ch', up ? clamp((chal.points - below) / Math.max(1, up.score - below + 1), 0, 1).toFixed(3) : 1);
   const gap = up ? $t('contest_gap', (up.score - chal.points + 1).toLocaleString()) : $t('contest_hold'), key = pk ? 'p' : up ? up.rank : 'top';
   if (bar.dataset.up === String(key)) { bar.querySelector('em').textContent = gap; return; }   // same rival: only the number moves
-  bar.dataset.up = key; bar.innerHTML = `<i></i>${up ? rkFace(up, 22) : ''}<b>${pk ? rankName(pk.name || '') : up?.record ? $t('ct_king_goal') : up ? $t('contest_next', up.rank) : $t('contest_top')}</b><em>${gap}</em>${pk ? pickMark() : ''}`;
+  bar.dataset.up = key; bar.innerHTML = `<i></i>${up ? rkFace(up, 22) : ''}<b>${pk ? whoName(pk) : up?.record ? $t('ct_king_goal') : up ? $t('contest_next', up.rank) : $t('contest_top')}</b><em>${gap}</em>${pk ? pickMark() : ''}`;
 }
 function contestPass(from, to) {   // rivals passed by this swipe: only the best one is called out, louder the higher it stands
   const pk = chal?.pick, got = !!pk && pk.score >= from && pk.score < to, past = (chal?.rivals || []).filter(x => x.score >= from && x.score < to), hit = got ? pk : past.find(x => x.record) || past.find(x => x.champ) || past.pop(); if (!hit) return;
@@ -8953,7 +9108,7 @@ function contestPass(from, to) {   // rivals passed by this swipe: only the best
   const big = got || hit.champ ? 3 : hit.rank === 1 ? 3 : hit.rank <= 3 ? 2 : hit.rank <= 10 && !chal.topTen ? 1 : 0; if (hit.rank > 0 && hit.rank <= 10) chal.topTen = true;
   document.querySelectorAll('.ct-pass').forEach(e => e.remove());
   const el = document.createElement('div'); el.className = 'ct-pass b' + big + (hit.champ ? ' kg' : ''); el.setAttribute('role', 'status');
-  el.innerHTML = `<b>${hit.record ? $t('ct_king_beat') : hit.champ ? $t('ch_passed') : got ? $t('ct_caught') : hit.rank === 1 ? $t('contest_pass_first') : $t('contest_pass', hit.rank)}</b><small>${rkFace(hit, 24)}${rankName(hit.name || '')}${big === 1 ? ` · ${$t('contest_top_ten')}` : ''}</small>`;
+  el.innerHTML = `<b>${hit.record ? $t('ct_king_beat') : hit.champ ? $t('ch_passed') : got ? $t('ct_caught') : hit.rank === 1 ? $t('contest_pass_first') : $t('contest_pass', hit.rank)}</b><small>${rkFace(hit, 24)}${whoName(hit)}${big === 1 ? ` · ${$t('contest_top_ten')}` : ''}</small>`;
   document.body.appendChild(el);
   if (big) { sfx.stamp(); fanfare(big > 1 ? 2 : 1); } else sfx.badge();
   buzz(big ? [30, 30, 70] : 18); if (big && !reduce) shake = Math.max(shake, 2 + big);
@@ -8979,13 +9134,13 @@ const PEOPLE = 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c.5-4
 const thinStrip = of => of >= 10 ? '' : `<div class="lg-thin">${svg(PEOPLE)}<b>${of}/10</b><i style="--w:${of * 10}%"></i><span>${$t('rank_n', 1)}</span>${prizeTag('first')}</div>`;
 function ladder(r, now, extra = () => '') {
   const n = Number(r.league) || 0, k = Math.min(n, LEAGUE_COL.length - 1), top = r.top || [], inTop = top.findIndex(x => x.me), of = leagueOf(r);
-  const step = i => !top[i] ? `<div class="p${i + 1} seat"><div class="rk-f" style="--w:${i ? 40 : 50}px">?</div><span>${$t('rank_seat')}</span><i>${i + 1}${prizeTag(prizeTier(i + 1, Math.max(1, of)))}</i></div>` : `<div class="p${i + 1}${top[i].me ? ' me' : ''}${isPick(top[i]) ? ' pick' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}${isPick(top[i]) ? pickMark() : ''}<span>${top[i].me ? $t('rank_me') : rankName(top[i].name || '')}</span>${extra(top[i])}<b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}${prizeTag(prizeTier(i + 1, Math.max(1, of)))}</i></div>`;
+  const step = i => !top[i] ? `<div class="p${i + 1} seat"><div class="rk-f" style="--w:${i ? 40 : 50}px">?</div><span>${$t('rank_seat')}</span><i>${i + 1}${prizeTag(prizeTier(i + 1, Math.max(1, of)))}</i></div>` : `<div class="p${i + 1}${top[i].me ? ' me' : ''}${isPick(top[i]) ? ' pick' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}${isPick(top[i]) ? pickMark() : ''}<span>${top[i].me ? $t('rank_me') : whoName(top[i])}</span>${extra(top[i])}<b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}${prizeTag(prizeTier(i + 1, Math.max(1, of)))}</i></div>`;
   const rows = top.map((x, i) => [x, i + 1]).slice(3).concat(r.mine && inTop < 0 ? [[{ ...r.mine, me: true }, Number(r.mine.rank)]] : []);
   let band = ''; const title = x => x.champ ? `<i class="ttl kg-t">${$t('champ_title', leagueName(n))}</i>` : ''; const list = rows.map(([x, at]) => { const b = prizeTier(at, of), head = b === band ? '' : ladderBand(b, of, r); band = b; return head + rkLine(x, at, title(x) + extra(x)); }).join('');
   const h = $('rank-h'); if (h) h.closest('.ch2h').remove();
   // last week's first place wears the crown all week: on the strip here, on their row, and in the run when they are passed
   const kg = r.champ; if (kg) localStorage.setItem('ctKing', JSON.stringify({ w: contestBoard().slice(0, 8), l: kg.me ? n : -1 })); const kgAt = kg ? top.findIndex(x => x.champ) + 1 : 0;
-  const crown = kg ? `<div class="lg-kg${kg.me ? ' me' : ''}"${kgAt ? ` role="button" tabindex="0" data-rv="${kgAt}"` : ''}>${rkFace({ ...kg, champ: true }, 34)}<div><small>${kg.me ? $t('ch_mine') : $t('champ_title', leagueName(n))}</small><b>${kg.me ? $t('champ_title', leagueName(n)) : rankName(kg.name || '')}</b></div><u>${ptsNum(kg).toLocaleString()}</u></div>` : '';
+  const crown = kg ? `<div class="lg-kg${kg.me ? ' me' : ''}"${kgAt ? ` role="button" tabindex="0" data-rv="${kgAt}"` : ''}>${rkFace({ ...kg, champ: true }, 34)}<div><small>${kg.me ? $t('ch_mine') : $t('champ_title', leagueName(n))}</small><b>${kg.me ? $t('champ_title', leagueName(n)) : whoName(kg)}</b></div><u>${ptsNum(kg).toLocaleString()}</u></div>` : '';
   return `<div class="lg-ladder" style="--la:${LEAGUE_COL[k][0]};--lc:${LEAGUE_COL[k][1]}"><div class="lg-st s${k}"><div class="lg-sh">${leagueBadge(n, 54)}<div><b class="fit1" id="rank-h">${$t('lg_name', leagueName(n))}</b><span${rankClosed() ? ' class="shut"' : ''}>${rankClosed() ? ic('lock') + $t('ct_closed') : $t('rank_resets')}</span></div><img src="img/ui/mascot/j04.webp" alt=""></div>${crown}<div class="ct-pod">${[1, 0, 2].map(step).join('')}</div>${thinStrip(of)}</div>
     ${leagueMove(n, now)}${list}</div>`;
 }
@@ -9016,7 +9171,7 @@ async function loadGain() {
   const r = await gainRank().catch(() => null); if (el !== $('gain-list')) return;
   if (!r) { el.innerHTML = `<div class="rk-off"><img src="img/ui/mascot/c03.webp" alt=""><div><b>${$t('rank_offline')}</b><button class="mbtn green">${$t('rank_again')}</button></div></div>`; el.querySelector('button').onclick = () => { sfx.snap(); loadGain(); }; return; }
   const top = r.top || [], inTop = top.findIndex(x => x.me), mine = r.mine || (inTop >= 0 ? { ...top[inTop], rank: inTop + 1 } : null), last = r.last || [], next = mine && inTop > 0 ? top[inTop - 1] : null;
-  const step = i => !top[i] ? `<div class="p${i + 1} seat"><div class="rk-f" style="--w:${i ? 40 : 50}px">?</div><span>${$t('rank_seat')}</span><i>${i + 1}</i></div>` : `<div class="p${i + 1}${top[i].me ? ' me' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}<span>${top[i].me ? $t('rank_me') : rankName(top[i].name || '')}</span><b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}</i></div>`;
+  const step = i => !top[i] ? `<div class="p${i + 1} seat"><div class="rk-f" style="--w:${i ? 40 : 50}px">?</div><span>${$t('rank_seat')}</span><i>${i + 1}</i></div>` : `<div class="p${i + 1}${top[i].me ? ' me' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}<span>${top[i].me ? $t('rank_me') : whoName(top[i])}</span><b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}</i></div>`;
   el.innerHTML = `<div class="lg-ladder gn" style="--la:#FFD08A;--lc:#E0641A"><div class="lg-st"><div class="lg-sh"><span class="gn-b">${gainIcon(42)}</span><div><b class="fit1">${$t('gn_t')}</b><span>${$t('gn_sub')}</span></div><img src="img/ui/mascot/q02.webp" alt=""></div>
       ${last.length ? `<div class="gn-last"><small>${$t('gn_last')}</small>${last.map((x, i) => `<span>${rkFace(x, 26)}<b>${ptsNum(x).toLocaleString()}</b><u>${i + 1}</u></span>`).join('')}</div>` : ''}<div class="ct-pod">${[1, 0, 2].map(step).join('')}</div></div>
     <div class="gn-me">${mine ? `${rkFace(mine, 34)}<div><small>${$t('gn_mine')}</small><b>${$t('g19_points', ptsNum(mine).toLocaleString())}</b></div><em>${$t('rank_n', Number(mine.rank))}</em>${next ? `<u>${$t('contest_gap', Math.max(1, ptsNum(next) - ptsNum(mine) + 1).toLocaleString())}</u>` : ''}` : `${gainIcon(34)}<div><b>${$t('gn_none')}</b></div>`}</div>
@@ -9033,7 +9188,7 @@ const CLOCK_PIC = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.500 2';
 // no run yet this week: a run opens on the growth score, so the place it would open on is already known
 function contestAhead(r) {
   const top = r.top || [], c = P.meta.contest, n = Number(c.power) || 0, of = leagueOf(r), over = top.filter(x => ptsNum(x) > n).length, sure = over < top.length || of <= top.length, at = over + 1, next = over ? { ...top[over - 1], rank: over } : champGoal(r);
-  return `${leagueMove(Number(r.league ?? c.league), c.league)}<div class="ct-me ahead"><div class="ct-rk"><small>${$t('ct_ahead')}</small><p><b>${sure ? $t('ct_ahead_n', at) : $t('g19_points', n.toLocaleString())}</b>${sure ? prizeTag(prizeTier(at, of + 1)) : ''}</p></div>${next ? `<div class="ct-nx">${rkFace(next, 36)}<div><span>${next.record ? $t('ct_king_goal') : `${$t('rank_n', next.rank)} ${rankName(next.name || '')}`}</span><b>${$t('contest_gap', Math.max(1, ptsNum(next) - n + 1).toLocaleString())}</b></div></div>` : ''}</div>`;
+  return `${leagueMove(Number(r.league ?? c.league), c.league)}<div class="ct-me ahead"><div class="ct-rk"><small>${$t('ct_ahead')}</small><p><b>${sure ? $t('ct_ahead_n', at) : $t('g19_points', n.toLocaleString())}</b>${sure ? prizeTag(prizeTier(at, of + 1)) : ''}</p></div>${next ? `<div class="ct-nx">${rkFace(next, 36)}<div><span>${next.record ? $t('ct_king_goal') : `${$t('rank_n', next.rank)} ${whoName(next)}`}</span><b>${$t('contest_gap', Math.max(1, ptsNum(next) - n + 1).toLocaleString())}</b></div></div>` : ''}</div>`;
 }
 async function loadContestRank() {
   const el = $('rank-list'), me = $('ct-me'), r = await contestRank();
@@ -9050,7 +9205,7 @@ async function loadContestRank() {
   if (mine && me) { const pi = top.findIndex(isPick), pk = pi >= 0 && (inTop < 0 || pi < inTop) ? { ...top[pi], rank: pi + 1 } : null, next = pk || r.next || (inTop > 0 ? { ...top[inTop - 1], rank: inTop } : null) || champGoal(r), gap = next ? Math.max(1, ptsNum(next) - ptsNum(mine) + 1) : 0;
     const after = r.below || (inTop >= 0 && top[inTop + 1] ? { ...top[inTop + 1], rank: inTop + 2 } : null), lead = after ? Math.max(0, ptsNum(mine) - ptsNum(after)) : 0;
     const of = leagueOf(r), at = Number(mine.rank), shut = rankClosed(), up = shut ? null : nextPrize(at, of);
-    me.innerHTML = `${leagueMove(Number(r.league ?? P.meta.contest.league), P.meta.contest.league)}${lost ? `<div class="ct-lost">${by ? rkFace(by, 30) : ic('alert', 'margin:0')}<b>${contestLostText(lost, by)}</b>${by && !isPick(by) ? `<button class="mbtn gold" id="ct-back">${pickMark()}${$t('ct_back')}</button>` : ''}</div>` : ''}<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><p><b>${$t('rank_n', at)}</b>${prizeTag(prizeTier(at, of))}</p>${up ? `<em>${$t('lg_upto', up.cut)}${prizeTag(up.tier)}</em>` : ''}</div><div class="ct-nx${pk && !shut ? ' pick' : ''}">${shut ? `${svg(CLOCK_PIC)}<div><span>${$t('ct_result_by')}</span><b id="ct-res">${evLeft(contestLeftMs() + RESULT_AFTER)}</b></div>` : `${pk ? pickMark() : ''}${next ? `${rkFace(next, 36)}<div><span>${next.record ? $t('ct_king_goal') : `${$t('rank_n', Number(next.rank))} ${rankName(next.name || '')}`}</span><b>${$t('contest_gap', gap.toLocaleString())}</b></div>` : `<div><span>${$t('contest_top')}</span><b class="fit1">${$t('contest_hold')}</b></div>`}`}</div></div>${after && !shut ? `<div class="ct-bh${lead <= 100 ? ' hot' : ''}">${rkFace(after, 30)}<span>${$t('ct_behind')} · ${rankName(after.name || '')}</span><b>${$t('ct_lead', lead.toLocaleString())}</b></div>` : ''}`; }
+    me.innerHTML = `${leagueMove(Number(r.league ?? P.meta.contest.league), P.meta.contest.league)}${lost ? `<div class="ct-lost">${by ? rkFace(by, 30) : ic('alert', 'margin:0')}<b>${contestLostText(lost, by)}</b>${by && !isPick(by) ? `<button class="mbtn gold" id="ct-back">${pickMark()}${$t('ct_back')}</button>` : ''}</div>` : ''}<div class="ct-me"><div class="ct-rk"><small>${$t('contest_my_rank')}</small><p><b>${$t('rank_n', at)}</b>${prizeTag(prizeTier(at, of))}</p>${up ? `<em>${$t('lg_upto', up.cut)}${prizeTag(up.tier)}</em>` : ''}</div><div class="ct-nx${pk && !shut ? ' pick' : ''}">${shut ? `${svg(CLOCK_PIC)}<div><span>${$t('ct_result_by')}</span><b id="ct-res">${evLeft(contestLeftMs() + RESULT_AFTER)}</b></div>` : `${pk ? pickMark() : ''}${next ? `${rkFace(next, 36)}<div><span>${next.record ? $t('ct_king_goal') : `${$t('rank_n', Number(next.rank))} ${whoName(next)}`}</span><b>${$t('contest_gap', gap.toLocaleString())}</b></div>` : `<div><span>${$t('contest_top')}</span><b class="fit1">${$t('contest_hold')}</b></div>`}`}</div></div>${after && !shut ? `<div class="ct-bh${lead <= 100 ? ' hot' : ''}">${rkFace(after, 30)}<span>${$t('ct_behind')} · ${whoName(after)}</span><b>${$t('ct_lead', lead.toLocaleString())}</b></div>` : ''}`; }
   else if (me && r.signedIn && !rankClosed()) { me.innerHTML = contestAhead(r); fitLines(me); }
   if (rankClosed()) contestClock();
   const back = $('ct-back'); if (back) back.onclick = () => { pickSet(by); sfx.stamp(); buzz([16, 30, 40]); track('rival_pick', { back: true }); renderSheet(); };
@@ -9125,7 +9280,7 @@ async function endContest() {
   if (reduce) v.textContent = $t('g19_points', o.points.toLocaleString()); else requestAnimationFrame(step);
   if (mode.caught) {   // the picked player is behind now: the pick is done, the tally goes up by one
     const n = Number(localStorage.getItem('ctCaught') || 0) + 1; localStorage.setItem('ctCaught', n); pickSet(null); track('rival_caught', { rank: mode.caught.rank, total: n });
-    $('cr-rank').insertAdjacentHTML('beforebegin', `<div class="ct-got">${rkFace(mode.caught, 40)}<div><b>${$t('ct_caught_row', rankName(mode.caught.name || ''))}</b><span>${$t('ct_caught_n', n)}</span></div>${pickMark()}</div>`);
+    $('cr-rank').insertAdjacentHTML('beforebegin', `<div class="ct-got">${rkFace(mode.caught, 40)}<div><b>${$t('ct_caught_row', whoName(mode.caught))}</b><span>${$t('ct_caught_n', n)}</span></div>${pickMark()}</div>`);
   }
   if (!mode.ranked) return;
   const r = await contestRank(), box = $('cr-rank'); if (!box) return;
@@ -9133,7 +9288,7 @@ async function endContest() {
   if (!at) { box.innerHTML = `<div class="note">${$t('contest_later')}</div>`; return; }
   const best = ptsNum(at), rank = Number(at.rank), rose = mode.rankWas > rank, next = r.next || (rank > 1 && r.top?.[rank - 2] ? { ...r.top[rank - 2], rank: rank - 1 } : null), cell = (l, x) => `<div class="cr-c"><span>${l}</span><b class="fit1">${x}</b></div>`,
     aim = mode.caught ? null : (r.top || []).find(x => isPick(x) && ptsNum(x) >= best);   // still ahead: the picked player stays the goal
-  box.innerHTML = `<div class="cr-cells">${rose ? '' : cell($t('contest_my_rank'), $t('rank_n', rank))}${aim && !rose ? '' : cell($t('contest_best'), $t('g19_points', best.toLocaleString()))}${aim ? `<div class="cr-c pick">${pickMark()}${rkFace(aim, 32)}<div><span class="fit1">${rankName(aim.name || '')}</span><b class="fit1">${$t('contest_gap', (ptsNum(aim) - best + 1).toLocaleString())}</b></div></div>` : next ? cell($t('contest_next', Number(next.rank)), $t('contest_gap', Math.max(1, ptsNum(next) - best + 1).toLocaleString())) : ''}</div>`;
+  box.innerHTML = `<div class="cr-cells">${rose ? '' : cell($t('contest_my_rank'), $t('rank_n', rank))}${aim && !rose ? '' : cell($t('contest_best'), $t('g19_points', best.toLocaleString()))}${aim ? `<div class="cr-c pick">${pickMark()}${rkFace(aim, 32)}<div><span class="fit1">${whoName(aim)}</span><b class="fit1">${$t('contest_gap', (ptsNum(aim) - best + 1).toLocaleString())}</b></div></div>` : next ? cell($t('contest_next', Number(next.rank)), $t('contest_gap', Math.max(1, ptsNum(next) - best + 1).toLocaleString())) : ''}</div>`;
   if (rose) { box.insertAdjacentHTML('afterbegin', `<div class="ct-up"><s>${$t('rank_n', mode.rankWas)}</s><i>→</i><b>${$t('rank_n', rank)}</b></div>`); sfx.stamp(); fanfare(1); }
   resultSay(rank === 1 ? 'first' : mode.caught ? 'caught' : rose ? 'up' : next && ptsNum(next) - best <= 100 ? 'close' : o.points >= best ? 'best' : 'again');
   fitLines(box); sfx.badge(); if (!reduce) box.firstChild.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
@@ -9150,9 +9305,9 @@ const NICK_A = $t('nick_a').split('|'), NICK_B = $t('nick_b').split('|');
 const nickOf = n => { let h = 2166136261; for (const c of n.toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 15; return $t('nick', NICK_A[(h >>> 0) % NICK_A.length], NICK_B[(h >>> 8) % NICK_B.length]); };
 // "phone:3,flash:1" → the three best apps of a player's deck, the first one stands for the player
 const faceOf = x => String(x?.face || (x?.me && P?.meta?.contest?.face) || '').split(',').map(t => t.split(':')).filter(([id]) => P?.apps?.some(a => a.id === id)).map(([id, st]) => ({ id, stars: clamp(Number(st) || 0, 0, 5) })).slice(0, 3);
-const rkFace = (x, w = 34) => { const f = faceOf(x)[0]; return `<div class="rk-f" style="--w:${w}px">${f ? ico(f.id, f.stars) : svg(ICONP.phone)}${x.champ ? '<img class="kg" src="img/ui/crown.webp" alt="">' : ''}</div>`; };
+const rkFace = (x, w = 34) => { if (x.picture || x.me && S?.look?.picture) return `<div class="rk-f who" style="--w:${w}px">${avatar(x.picture ? x : S.look, w)}${x.champ ? '<img class="kg" src="img/ui/crown.webp" alt="">' : ''}</div>`; const f = faceOf(x)[0]; return `<div class="rk-f" style="--w:${w}px">${f ? ico(f.id, f.stars) : svg(ICONP.phone)}${x.champ ? '<img class="kg" src="img/ui/crown.webp" alt="">' : ''}</div>`; };
 const isPick = x => { const k = contestPick(); return !!k && !x.me && k.n === x.name; };
-const rkLine = (x, n, extra = '') => `<div class="rk rv m${n} ${x.me ? 'me' : ''} ${isPick(x) ? 'pick' : ''}" role="button" tabindex="0" data-rv="${n}"><b>${n}</b>${rkFace(x)}<span class="g19-title">${rankName(x.name || '')}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}${extra}${isPick(x) ? pickMark() : ''}</span><span class="t-gold">${$t('g19_points', ptsNum(x).toLocaleString())}</span></div>`;
+const rkLine = (x, n, extra = '') => `<div class="rk rv m${n} ${x.me ? 'me' : ''} ${isPick(x) ? 'pick' : ''}" role="button" tabindex="0" data-rv="${n}"><b>${n}</b>${rkFace(x)}<span class="g19-title">${whoName(x)}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}${extra}${isPick(x) ? pickMark() : ''}</span><span class="t-gold">${$t('g19_points', ptsNum(x).toLocaleString())}</span></div>`;
 // a tap on a player opens their card: the three apps they lead with, and how far apart the two of us are
 function wireRivals(el, r) {
   const mine = contestMine(r), all = (r.top || []).map((x, i) => ({ ...x, rank: i + 1 })); if (r.mine && !all.some(x => x.me)) all.push({ ...r.mine, me: true });
@@ -9161,14 +9316,17 @@ function wireRivals(el, r) {
 function rivalCard(x, mine, league) {
   const el = $('appd'), f = faceOf(x), gap = mine && !x.me ? ptsNum(x) - ptsNum(mine) : 0, canPick = gap > 0 && !!P.meta.contest && chalTab === 'week', col = LEAGUE_COL[Math.min(Number(league) || 0, LEAGUE_COL.length - 1)][1], close = () => el.classList.remove('on');
   el.innerHTML = `<div class="card rv-card" role="dialog" style="${posterCols(col)}"><button class="x" id="appd-x" aria-label="${$t('close')}">${svg('M6 6l12 12M18 6 6 18')}</button>
-    <div class="ad-top"><div class="ad-rays"></div>${league != null ? leagueBadge(Number(league), 58) : ''}<b class="nm">${rankName(x.name || '')}</b><div class="caps"><span class="cap">${$t('rank_n', Number(x.rank))}</span>${x.me ? `<span class="cap">${$t('rank_me')}</span>` : ''}${rankTitle(x.titleId)}</div>
+    <div class="ad-top"><div class="ad-rays"></div>${x.picture ? avatar(x, 84) : league != null ? leagueBadge(Number(league), 58) : ''}<b class="nm">${whoName(x)}</b><div class="caps"><span class="cap">${$t('rank_n', Number(x.rank))}</span>${x.me ? `<span class="cap">${$t('rank_me')}</span>` : ''}${rankTitle(x.titleId)}</div>
       ${f.length ? `<div class="rv-apps">${f.map(a => `<button data-rvapp="${a.id}" aria-label="${$t('info', appName(a.id))}"><div class="rk-f" style="--w:58px">${ico(a.id, a.stars)}</div><span>${appName(a.id)}</span></button>`).join('')}</div>` : ''}</div>
     <div class="ad-b"><div class="rv-pt"><b>${$t('g19_points', ptsNum(x).toLocaleString())}</b>${gap ? `<span>${gap > 0 ? $t('rv_ahead', (gap + 1).toLocaleString()) : $t('rv_behind', (-gap).toLocaleString())}</span>` : ''}</div>
-      <div class="rv-bt">${canPick ? `<button class="mbtn ${isPick(x) ? 'tonal' : 'gold'}" id="rv-pick">${isPick(x) ? $t('ct_unpick') : pickMark() + $t('ct_pick')}</button>` : ''}<button class="mbtn green" id="rv-go">${$t('rank_grow')}</button></div></div></div>`;
+      <div class="rv-bt">${canPick ? `<button class="mbtn ${isPick(x) ? 'tonal' : 'gold'}" id="rv-pick">${isPick(x) ? $t('ct_unpick') : pickMark() + $t('ct_pick')}</button>` : ''}<button class="mbtn green" id="rv-go">${$t('rank_grow')}</button></div>${goodNick(x.nick) && !x.me && x.id ? `<button class="rv-rep" id="rv-rep">${$t('rv_report')}</button>` : ''}</div></div>`;
   el.classList.add('on'); sfx.snap(); fitLines(el); el.onclick = e => { if (e.target === el) close(); }; $('appd-x').onclick = close;
   $('rv-go').onclick = () => { close(); openSheet('up'); };
+  const rp = $('rv-rep'); if (rp) rp.onclick = async () => { rp.disabled = true; const r = await social('report', { board: rankBoard(new Date(), chalTab === 'week' ? 'C1' : 'L1'), id: x.id }); if (r.ok) toast($t('fr_reported'), 'ok'); else socWhy(r); };
   const pb = $('rv-pick'); if (pb) pb.onclick = () => { const on = isPick(x); pickSet(on ? null : x); if (!on) { sfx.stamp(); buzz([16, 30, 40]); track('rival_pick', { rank: Number(x.rank) }); } else sfx.snap(); close(); renderSheet(); }; el.querySelectorAll('[data-rvapp]').forEach(b => { b.onclick = () => appDetail(b.dataset.rvapp); });
 }
+const whoName = x => goodNick(x?.nick) || rankName(x?.name || '');
+const lookOf = x => ({ nick: x.nick, picture: x.picture, frame: x.frame, id: x.id });
 const rankName = n => /^#[a-z0-9]{4,6}$/i.test(n) ? nickOf(n) : /^[^@*<>&"'\s]\*{2,3}$/u.test(n) ? n : '•••';
 const rankTitle = id => id === 'quiet_keeper' || id === 'night_curator' ? `<i class="ttl cos ${id}">${COS_N[id]}</i>` : '';
 async function dayRank() {
@@ -9178,7 +9336,7 @@ async function dayRank() {
   }
   if (BOOTQ.has('rank')) return rankDemoState(Math.max((P?.meta?.power || 0) + 60, daySum(dayScores('day'))));
   const pw = (P?.meta?.power || 0) * Math.max(1, dayScores('day').filter(x => x > 0).length);
-  const r = { signedIn: true, of: 214, league: contestDemoLeague(), top: [5200, 3900, 2400, 1900, 1500, 1100, 800, 500, 300, 120].map((n, i) => ({ name: '#' + ((i + 5) * 1709 % 65536).toString(16).padStart(6, 'b'), score: String(pw + n), face: demoFace(i), titleId: i === 0 ? 'night_curator' : '', champ: i === 1 })) };
+  const r = { signedIn: true, of: 214, league: contestDemoLeague(), top: [5200, 3900, 2400, 1900, 1500, 1100, 800, 500, 300, 120].map((n, i) => ({ name: '#' + ((i + 5) * 1709 % 65536).toString(16).padStart(6, 'b'), score: String(pw + n), ...DEMO_LOOK[i], face: demoFace(i), titleId: i === 0 ? 'night_curator' : '', champ: i === 1 })) };
   r.champ = { ...r.top[1], score: String(pw + 6100) }; r.top.push({ name: '#3fd0e1', score: String(Math.max(pw + 60, daySum(dayScores('day')))), me: true }); r.top.sort((x, y) => y.score - x.score);
   return r;
 }
@@ -9234,6 +9392,7 @@ async function lastWeek(kind) {
 async function claimWeek(o, btn) {   // true once the prize is settled, paid now or earlier
   btn.disabled = true;
   const r = window.Game ? await rankAsk('rankClaim', o.board) : { ok: true, reason: 'ok', info: { tier: o.tier, pieces: o.n } };  // browser preview
+  if (r.ok && o.tier !== 'participant') { PF = null; if (window.Game && socOn()) social('frames', { board: o.board }); }
   if (r.ok) { wkMark(o.board); track('weekly_grant', { tier: r.info.tier, pieces: r.info.pieces }); gainPop(btn, PIECE + ' +' + r.info.pieces); sfx.unit(); buzz([20, 30, 40]);
     if (r.info.state) { applyState(r.info.state); reconcile(r.info.state); } }
   else if (r.reason === 'claimed') { wkMark(o.board); toast($t('weekly_reward_already'), 'err'); }

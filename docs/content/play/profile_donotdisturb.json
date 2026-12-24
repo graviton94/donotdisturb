@@ -1,5 +1,5 @@
 {
-  "_comment": "방해 금지! (Do Not Disturb!): WebView 게임 + Kotlin 셸. 게스트(로컬) 또는 선택 로그인(Google · 카카오 → Firebase Auth), 로그인 시 Firestore 진행 백업. Firebase Analytics · Crashlytics · Remote Config, AdMob 보상형(UMP 동의), Play Billing(구매 토큰 서버 확인). 사용자 입력 텍스트·채팅 없음. 개인정보처리방침 https://graviton94.github.io/donotdisturb/privacy/",
+  "_comment": "방해 금지! (Do Not Disturb!): WebView 게임 + Kotlin 셸. 게스트(로컬) 또는 선택 로그인(Google · 카카오 → Firebase Auth), 로그인 시 Firestore 진행 백업. Firebase Analytics · Crashlytics · Remote Config, AdMob 보상형(UMP 동의), Play Billing(구매 토큰 서버 확인). 닉네임(친구·순위표에 보임)과 의견 글(개발자에게만) 입력, 채팅 없음. 개인정보처리방침 https://graviton94.github.io/donotdisturb/privacy/",
   "collects": true,
   "encrypted_in_transit": true,
   "account_methods": ["PSL_ACM_OAUTH"],
@@ -14,6 +14,7 @@
     "PSL_PERFORMANCE_DIAGNOSTICS": {"cat": "PSL_DATA_TYPES_APP_PERFORMANCE", "shared": true,  "optional": false, "collect": ["PSL_ANALYTICS"], "share": ["PSL_ADVERTISING"]},
     "PSL_CRASH_LOGS":              {"cat": "PSL_DATA_TYPES_APP_PERFORMANCE", "shared": false, "optional": false, "collect": ["PSL_ANALYTICS"], "share": []},
     "PSL_USER_INTERACTION":        {"cat": "PSL_DATA_TYPES_APP_ACTIVITY",    "shared": true,  "optional": false, "collect": ["PSL_APP_FUNCTIONALITY","PSL_ANALYTICS","PSL_ADVERTISING"], "share": ["PSL_ADVERTISING"]},
+    "PSL_USER_GENERATED_CONTENT": {"cat": "PSL_DATA_TYPES_APP_ACTIVITY", "shared": false, "optional": true, "collect": ["PSL_APP_FUNCTIONALITY"], "share": []},
     "PSL_OTHER_APP_ACTIVITY":      {"cat": "PSL_DATA_TYPES_APP_ACTIVITY",    "shared": false, "optional": true,  "collect": ["PSL_APP_FUNCTIONALITY"], "share": []},
     "PSL_DEVICE_ID":               {"cat": "PSL_DATA_TYPES_IDENTIFIERS",     "shared": true,  "optional": false, "collect": ["PSL_ANALYTICS","PSL_ADVERTISING"], "share": ["PSL_ADVERTISING"]}
   }

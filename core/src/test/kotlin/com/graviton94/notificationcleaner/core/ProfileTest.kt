@@ -51,7 +51,7 @@ class ProfileTest {
     }
 
     @Test fun theSessionSaysHowMuchArrivedAndAChallengeWaits() {
-        val s = WebSession(new.copy(level = 60), Tuning.Current, growthV1 = true)
+        val s = WebSession(engine, new.copy(level = 60), now)
         val out = Json.parseToJsonElement(s.settleSocial(now / DAY_MS, 1, 0, false, now)).jsonObject
         assertEquals(3, out.getValue("battery").jsonPrimitive.int)
         val list = Json.parseToJsonElement(s.profile(now)).jsonObject

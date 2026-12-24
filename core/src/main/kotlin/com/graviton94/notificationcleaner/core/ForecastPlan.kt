@@ -23,7 +23,7 @@ private fun Row.plainGap() = kind==RowKind.App || kind==RowKind.Spam
 
 // Slot numbers are one-based. Reserve the start of an announced pattern note.
 internal fun Engine.planReach(s: GameState): Int =
-    if (s.active.size < 6) 2 else 3 + SetPlay.read(rules,s).forecastSteps
+    if (s.active.size < rules.planReachKinds) 2 else 3 + SetPlay.read(rules,s).forecastSteps
 
 internal fun Engine.plans(s: GameState,now: Long): List<Pair<Long,ForecastPlan>> {
     if (!rhythmOn(s) || rules.planPermille<=0 || s.swipes<6 || s.pattern.isNotEmpty() ||

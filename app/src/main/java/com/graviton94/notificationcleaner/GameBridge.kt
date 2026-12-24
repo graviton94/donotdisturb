@@ -282,11 +282,14 @@ class GameBridge(private val context: Context) {
             "setCards" -> session.setCards(a.optString("cards").split(",").filter { it.isNotBlank() }, t)
             // 12/18: Miru bond in the saved account (core caps hearts / dare rewards); saved by changesState below
             "claimMiruDare" -> session.claimMiruDare(t)
+            "profile" -> session.profile(t)
+            "wearProfile" -> session.wearProfile(a.optString("picture").takeIf { a.has("picture") }, a.optString("frame").takeIf { a.has("frame") }, t)
+            "buyPicture" -> session.buyPicture(a.optString("id"), t)
             "recordMiruBond" -> session.recordMiruBond(a.optString("event"), t)
             else -> "{}"
         }
         val changesState = when (method) {
-            "snapshot", "hint", "panel", "drill", "bm", "meta", "info", "deckPreview", "resumeBatteryGoal", "syncPlan" -> false
+            "snapshot", "hint", "panel", "drill", "bm", "meta", "profile", "info", "deckPreview", "resumeBatteryGoal", "syncPlan" -> false
             else -> true
         }
         val replied = SystemClock.elapsedRealtime()
@@ -614,6 +617,56 @@ class GameBridge(private val context: Context) {
         }
     }
 
+    /**
+     * Profile and friends: window.onSocial(id, ok, reason, json). [argsJson] = {do, code?, name?, picture?, frame?, board?, id?}.
+     * Batteries are paid from the server's totals in its own answer, saved before the page hears of them.
+     */
+    @JavascriptInterface
+    fun social(id: String, argsJson: String) {
+        val act = activity ?: return cb("onSocial", id, false, "unavailable", null)
+        val acc = account?.takeIf { it.enabled && it.uid != null } ?: return cb("onSocial", id, false, "guest", null)
+        val a = runCatching { JSONObject(argsJson) }.getOrDefault(JSONObject())
+        val args = SOCIAL_FIELDS.filter(a::has).associateWith { a.optString(it) }
+        act.lifecycleScope.launch {
+            try {
+                val uid = acc.uid
+                val r = acc.social(args)
+                if (r.has("day") && uid != null && acc.uid == uid) {
+                    val paid = synchronized(lock) {
+                        // one save, one account: another person signing in on this phone is not paid into this save
+                        if (!session.bindWeeklyAccount(uid)) null else session.settleSocial(r.optJSONObject("taken")?.optLong("day") ?: 0, r.optJSONObject("taken")?.optInt("n") ?: 0,
+                            r.optInt("invited"), r.optBoolean("inviter"), now()).also { if (JSONObject(it).optBoolean("ok")) save() }
+                    }
+                    paid?.let { r.put("paid", JSONObject(it)) }
+                }
+                cb("onSocial", id, r.optBoolean("ok"), r.optString("reason", "ok"), r)
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { cb("onSocial", id, false, "error", JSONObject().put("type", e.javaClass.simpleName)) }
+        }
+    }
+
+    /** A short note to the developer; the server takes three a day. Answer: window.onSocial(id, ok, reason, json). */
+    @JavascriptInterface
+    fun sendFeedback(id: String, kind: String, text: String) {
+        val act = activity ?: return cb("onSocial", id, false, "unavailable", null)
+        val acc = account?.takeIf { it.enabled && it.uid != null } ?: return cb("onSocial", id, false, "guest", null)
+        act.lifecycleScope.launch {
+            try {
+                val r = acc.sendFeedback(kind, text.take(300), synchronized(lock) { session.state.level }, com.graviton94.notificationcleaner.BuildConfig.VERSION_NAME.take(40))
+                cb("onSocial", id, r.optBoolean("ok"), r.optString("reason", "ok"), r)
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { cb("onSocial", id, false, "error", JSONObject().put("type", e.javaClass.simpleName)) }
+        }
+    }
+
+    /** The phone's own share sheet, for a friend code. Text only, no link of the page's choosing. */
+    @JavascriptInterface
+    fun shareText(text: String) {
+        val act = activity ?: return
+        act.runOnUiThread {
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text.take(300))
+            runCatching { act.startActivity(android.content.Intent.createChooser(send, null)) }
+        }
+    }
+
     @Volatile private var backingUp = false
     private var backedUp: GameState? = null
     private var backedUpAt = 0L
@@ -837,6 +890,7 @@ class GameBridge(private val context: Context) {
 
     private companion object {
         val PROFILED_CALLS = setOf("swipe", "snapshot", "panel", "bm", "meta")
+        private val SOCIAL_FIELDS = listOf("do", "code", "name", "picture", "frame", "board", "id")
         /** The rules refuse a second write within 30 seconds. */
         const val BACKUP_GAP_MS = 60_000L
     }

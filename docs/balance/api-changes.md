@@ -1,5 +1,15 @@
 # 화면 계약
 
+## 덱 자리 보너스, 프로필·친구 (12/24)
+
+- **덱 자리 보너스**(`RuleSet.deckSlotPermille`, 성장판 140): 덱의 네 번째 앱부터 하나마다 밀기 수입 +14%. 같은 레벨이면 3개 덱이 가장 세던 것(5개 81%, 8개 61%, 10개 54%)을 뒤집어, 앱을 사서 덱을 넓히는 것이 늘 이득이 되게 함. `panel.deckSizeBonusPermille`(지금 덱), `panel.deckSlotPermille`(빈 칸 하나의 값).
+- **두 수 미리보기**(`RuleSet.planReachKinds`, 기본 6): 덱이 이만큼이면 두 수 기회를 한 칸 더 멀리 봄. 주간전은 5종이라 `RankedBuild.engine(kinds)`가 5로 낮춤. 안 그러면 "두 수 작전" 주에 30번 밀어도 기회가 거의 없음(20번에 0.4번 → 2~3번).
+- `snapshot.look {picture, frame}`: 고른 사진과 테두리. 고른 적이 없으면 필드가 없음.
+- `profile` → `{picture, frame, pictures[], frames[], …}`, `wearProfile(picture?, frame?)`, `buyPicture(id)`(데이터로 삼). 사진·테두리의 조건은 `Profile.kt` 한 곳.
+- `settleSocial(day, taken, invited, welcomed)`: 서버의 답을 배터리로 바꿈. 폰만 부름(화면은 `social`). 하루 5명·1명당 3, 초대 10명까지 +10, 초대받은 사람 +30은 한 번.
+- `social(do, …)`, `sendFeedback(kind, text)`: 폰을 거쳐 서버로 감. 답은 `window.onSocial`. 서버 규칙과 한도는 `docs/platform/server-design.md` 10장.
+- `cheat?syncs=`는 개발 서버 전용.
+
 ## 주간전은 모두 앱 5종 (12/24)
 
 - 주간전의 알림창에는 덱 크기와 상관없이 **앱이 5종**만 나옴. 종류가 적을수록 짝이 잘 맞아서, 앱 3종인 새 계정이 84일 키운 계정을 밀기 기록판에서 78~94% 이기던 문제(5종으로 맞추면 4~15%). 성장 점수(`power`)와 리그는 그대로 덱 전체로 셈.
@@ -42,7 +52,7 @@
 - **`nextActions`의 `kind:"deck"`이 빈칸에 넣기도 권함.** 이때 `replaced`가 없음(지금 화면은 덱 창을 엶. `setDeck(지금 덱 + id)`로 바로 넣어도 됨).
 - **추천 순서가 지갑을 봄**: 지갑의 25%보다 싼 것은 모두 같은 값으로 침. 25 P짜리 강화가 두 배로 세지는 앱보다 먼저 나오던 문제.
 - 화면에서 고칠 것: 덱 창의 **자동** 버튼은 언제나 칸을 다 채움. 앱을 빼서 세지면 빼야 ▲▼와 맞음(`tools/game-page/game.tpl.html`의 `data-dkauto`).
-- **순위 서버는 같은 코어로 다시 만들어야 함**(Lv 10 전 첫 회차의 수입 배율이 2.5배 → 1.8배로 바뀌어 점수가 달라짐).
+- **순위 서버는 같은 코어로 다시 만들어야 함**(Lv 10 전 첫 회차의 수입 배율이 2.5배 → 1.6배로 바뀌어 점수가 달라짐).
 
 ## 성장판 하나로 · 덱만 강화 · 산 앱은 보관함 먼저 (12/23, 사용자 승인)
 

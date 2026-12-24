@@ -37,7 +37,8 @@ service cloud.firestore {
     match /weekly/{board}/results/{uid} {
       allow get: if owns(uid);
     }
-    // Everything else stays closed to apps: weekly/daily, weekly/rejected, weeklyRankOwners, growthLog, growthReview, playReceipts.
+    // Everything else stays closed to apps: weekly/daily, weekly/rejected, weeklyRankOwners, growthLog, growthReview, playReceipts,
+    // and social, friendCodes, feedback, ops: friends and notes go through one function each, so nobody can read a friend list or fill the database.
     match /{document=**} {
       allow read, write: if false;
     }

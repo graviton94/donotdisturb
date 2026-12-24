@@ -37,12 +37,13 @@ fun serve(
     var persisted = session.saveState()
     if (saveFile != null) writeDevSave(saveFile, persisted)
     var clockOffset = 0L
+    var friends = DevFriends()
     val server = HttpServer.create(InetSocketAddress("127.0.0.1", port), 0)
     server.createContext("/api/") { ex ->
         val q = (ex.requestURI.rawQuery ?: "").split("&").filter { "=" in it }
             .associate { it.substringBefore("=") to URLDecoder.decode(it.substringAfter("="), "UTF-8") }
         val route = ex.requestURI.path.removePrefix("/api/")
-        if (route == "new" || route == "wipe") clockOffset = 0L
+        if (route == "new" || route == "wipe") { clockOffset = 0L; friends = DevFriends() }
         val now = q["now"]?.toLongOrNull() ?: System.currentTimeMillis() + clockOffset
         val generation = q["generation"]?.toLongOrNull()
         val app = q["app"].orEmpty()
@@ -127,6 +128,10 @@ fun serve(
             "buyPass" -> session.buyPass(q.getValue("kind"), "fake-" + System.nanoTime(), now)
             "recordMiruBond" -> session.recordMiruBond(q["event"].orEmpty(),now)
             "claimMiruDare" -> session.claimMiruDare(now)
+            "profile" -> session.profile(now)
+            "wearProfile" -> session.wearProfile(q["picture"], q["frame"], now)
+            "buyPicture" -> session.buyPicture(q["id"].orEmpty(), now)
+            "devSocial" -> friends.call(q, session, now)   // the server's part, played by DevFriends
             "rankForStar" -> session.rankForStar(app,q["quoteId"].orEmpty(),now)
             "premium" -> session.premium(q.getValue("app"), q["voucher"] == "1", now, q["targetStar"]?.toIntOrNull(),q["quoteId"])
             "claimMissions" -> session.claimMissions(now)

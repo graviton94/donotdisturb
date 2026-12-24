@@ -47,6 +47,7 @@ class ContestTest {
     @Test fun everyContestBoardHoldsFiveApps() {
         val big = RankedBuild.of(grown(60, 60, 3).copy(backup = Backup(resets = 1, bestLevel = 60))); val small = RankedBuild.of(grown(12, 5).let { it.copy(active = it.active.take(3), appLevels = it.appLevels.filterKeys { id -> id in it.active.take(3) }) })
         assertTrue(big.active.size > 5 && RankedBuild.engine().minSlots(big) > 5)
+        assertEquals(3, RankedBuild.engine(kinds = Contest.KINDS).planReach(Contest.board(2960, small)), "five apps still see two-move plans a drop ahead")
         for (b in listOf(big, small)) for (w in 2960L..2962L) {
             val play = Contest.Play(w, b)
             assertEquals(5, play.state.active.size); assertEquals(5, play.state.active.distinct().size)

@@ -856,6 +856,10 @@
 "ca76dc3628",
 "4c022abcc6"
 ],
+"ui:ad_start_lv": [
+"e6522d1da0",
+"ad6dbbccce"
+],
 "ui:ads_no_reward": [
 "99c7a48878",
 "70ac3db183"
@@ -2632,6 +2636,10 @@
 "6ff6f95411",
 "05cf1c0ea5"
 ],
+"ui:deck_size_bonus": [
+"cf35d53f3e",
+"e8a5a2d5df"
+],
 "ui:deck_tap_again": [
 "9aac9fad9d",
 "a1ee33b8ef"
@@ -3099,6 +3107,170 @@
 "ui:first_help_premium": [
 "26d76ea57b",
 "1676b8788d"
+],
+"ui:fr_accept": [
+"a5ad457851",
+"997df079a4"
+],
+"ui:fr_add": [
+"441b28c515",
+"81e1084687"
+],
+"ui:fr_all_done": [
+"d0bd9f3cca",
+"1b8989b29f"
+],
+"ui:fr_asked": [
+"28a046bd0f",
+"163638f2e0"
+],
+"ui:fr_block": [
+"75d93fb1e0",
+"f15b10e92f"
+],
+"ui:fr_blocked": [
+"45665a00db",
+"78c2e39cb7"
+],
+"ui:fr_code_hint": [
+"3f83dd61de",
+"98085fbd18"
+],
+"ui:fr_code_invite": [
+"58a9977318",
+"d96f8b2d7a"
+],
+"ui:fr_copied": [
+"c74d217cd8",
+"ebecb82021"
+],
+"ui:fr_copy": [
+"f7b510416b",
+"2414ab28f7"
+],
+"ui:fr_drop": [
+"64a18d5f31",
+"b8740fe796"
+],
+"ui:fr_e_already": [
+"8e084ad4a0",
+"33f302b53a"
+],
+"ui:fr_e_code": [
+"4344fb85e6",
+"b73a563c19"
+],
+"ui:fr_e_full": [
+"96c5b2d3f3",
+"9425ba5db1"
+],
+"ui:fr_e_gone": [
+"f267493a13",
+"7b632def79"
+],
+"ui:fr_e_invite": [
+"e3580c86a1",
+"6df2514f10"
+],
+"ui:fr_e_many": [
+"b5a29dd743",
+"f9e7bc0717"
+],
+"ui:fr_e_self": [
+"d46f8cd211",
+"342cad740c"
+],
+"ui:fr_e_their_full": [
+"8bdd47e460",
+"0a8b1baebe"
+],
+"ui:fr_e_tomorrow": [
+"5efcd5b005",
+"7b4deb316c"
+],
+"ui:fr_gift": [
+"527d2de789",
+"6d800e4a56"
+],
+"ui:fr_give": [
+"17db9279e3",
+"10df40fb8c"
+],
+"ui:fr_got": [
+"ae2af5dc90",
+"c5b2fdd247"
+],
+"ui:fr_invite": [
+"b48824f934",
+"bf6d3e7b67"
+],
+"ui:fr_invited": [
+"1efde76183",
+"244bd8e30e"
+],
+"ui:fr_loading": [
+"91bfd7280c",
+"e5945c5c3f"
+],
+"ui:fr_my_code": [
+"d63d63026c",
+"79be893533"
+],
+"ui:fr_none": [
+"c5ad10da6d",
+"085c5f7d20"
+],
+"ui:fr_people": [
+"61e660ab90",
+"e4d18bf37d"
+],
+"ui:fr_refuse": [
+"cc68be9a58",
+"b896d9e7bf"
+],
+"ui:fr_report": [
+"86479f75de",
+"2a0832f9c9"
+],
+"ui:fr_reported": [
+"6105eba11a",
+"aca4f9a87e"
+],
+"ui:fr_requests": [
+"ab6f1e9e57",
+"967479e9dd"
+],
+"ui:fr_send": [
+"3ce2daf92c",
+"7f5ade46f7"
+],
+"ui:fr_send_all": [
+"8e6190c7a7",
+"24ec72c54e"
+],
+"ui:fr_sent": [
+"025d1b4308",
+"1339caa60d"
+],
+"ui:fr_sent_all": [
+"4904bb41a3",
+"969273ea7f"
+],
+"ui:fr_share": [
+"2fd89d9a19",
+"eaa7907458"
+],
+"ui:fr_share_text": [
+"98f11a005e",
+"1f2a45ba01"
+],
+"ui:fr_sign_in": [
+"c6324d933d",
+"b56eb25c2c"
+],
+"ui:fr_take": [
+"182c8a4c91",
+"a090583b05"
 ],
 "ui:free": [
 "d231700b7b",
@@ -5824,6 +5996,54 @@
 "7a4de1df93",
 "cbe8c7d852"
 ],
+"ui:nt_bug": [
+"2ea3e154ee",
+"17e9779ece"
+],
+"ui:nt_done": [
+"f2f63e84ba",
+"ddefbc5ed3"
+],
+"ui:nt_e_short": [
+"370b7c2dd4",
+"df783293c6"
+],
+"ui:nt_hero": [
+"377c030e21",
+"c6c87ab514"
+],
+"ui:nt_hint": [
+"b6316795dc",
+"ec2a689d43"
+],
+"ui:nt_idea": [
+"c3857f9f45",
+"92fb43c5ff"
+],
+"ui:nt_other": [
+"610bb2a5d3",
+"77e6700098"
+],
+"ui:nt_pay": [
+"91e61c0057",
+"b8b6972ea1"
+],
+"ui:nt_send": [
+"3ce2daf92c",
+"7f5ade46f7"
+],
+"ui:nt_sub": [
+"5e9f5a25e3",
+"7544ffa660"
+],
+"ui:nt_title": [
+"acc2c1fa65",
+"3b421378ca"
+],
+"ui:nt_tomorrow": [
+"4432a13a18",
+"538887c221"
+],
 "ui:off_force": [
 "ec8e06902a",
 "4e023421e2"
@@ -6107,6 +6327,94 @@
 "ui:per_30_days": [
 "4bbcf378a1",
 "c80da41458"
+],
+"ui:pf_apps": [
+"2a2272f7a5",
+"0a6e02a541"
+],
+"ui:pf_e_name": [
+"cb6229fca3",
+"a073f766d1"
+],
+"ui:pf_e_name_wait": [
+"b6263ba9f9",
+"682872efdb"
+],
+"ui:pf_frames": [
+"14640e64af",
+"989adcdaf9"
+],
+"ui:pf_miru": [
+"afa4fc7bdf",
+"12f33e1bfd"
+],
+"ui:pf_name_days": [
+"a637390f84",
+"193a0f195f"
+],
+"ui:pf_name_done": [
+"a16eb94efc",
+"bbddb95a29"
+],
+"ui:pf_name_hint": [
+"5329ab6ddd",
+"0da0f0354c"
+],
+"ui:pf_name_rule": [
+"df26ed65f7",
+"9735719bb5"
+],
+"ui:pf_name_set": [
+"ab68a8ef3d",
+"d8644a1131"
+],
+"ui:pf_need_invite": [
+"95b23dca34",
+"9a83a910bc"
+],
+"ui:pf_need_level": [
+"a1ae688b8a",
+"31a0caf43e"
+],
+"ui:pf_need_mastery": [
+"7754d21dec",
+"0b4b33d6ed"
+],
+"ui:pf_need_reset": [
+"ed680ffa8d",
+"26ad53496a"
+],
+"ui:pf_need_sync": [
+"bfab203170",
+"f5fe063c6b"
+],
+"ui:pf_need_top10": [
+"12d326f3ed",
+"9eb8f4c586"
+],
+"ui:pf_new_miru": [
+"c48b8c31bd",
+"a31998bd6e"
+],
+"ui:pf_save": [
+"45e7ce89fd",
+"f9ad229480"
+],
+"ui:pf_sub": [
+"95012057ea",
+"ef8fd54d59"
+],
+"ui:pf_tab_friends": [
+"4b97ced4d0",
+"097cb2a6cc"
+],
+"ui:pf_tab_look": [
+"f73cedec88",
+"d0dfe6c03e"
+],
+"ui:pf_title": [
+"a88ff955fd",
+"a34e84d136"
 ],
 "ui:pic_first_swipe": [
 "ad0573c3f3",
@@ -6939,6 +7247,10 @@
 "ui:rv_behind": [
 "ef3f85b423",
 "853db5b05e"
+],
+"ui:rv_report": [
+"86479f75de",
+"2a0832f9c9"
 ],
 "ui:rw_cells": [
 "f50552bea9",

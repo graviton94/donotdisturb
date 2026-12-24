@@ -717,9 +717,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             chainNum, effectPermille(s, app, count, chain, ctx), premium)
     }
 
-    fun manualP(s: GameState, value: BigInteger): BigInteger {
+    fun deckSizeBonus(size: Int): Int = rules.deckSlotPermille * (size - 3).coerceAtLeast(0)
+
+    fun manualP(s: GameState, value: BigInteger, deckSize: Int = s.active.size): BigInteger {
         val stage = (maxOf(s.level, s.backup.bestLevel) - 35).coerceIn(0, 25)
-        val scale = rules.manualSourceAfterValve.toLong() * (1_000 + stage * rules.manualIncomeRampPermille) / 1_000
+        val scale = rules.manualSourceAfterValve.toLong() * (1_000 + stage * rules.manualIncomeRampPermille) / 1_000 * (1_000 + deckSizeBonus(deckSize)) / 1_000
         val opening = if (rules.progressionV3 && firstRun(s) && s.level < rules.resetLevel &&
             s.backup.lifetimeExact.signum() == 0)
             (rules.firstRunStartPermille.takeIf { it > 0 && s.level < 10 } ?: rules.v3OpeningManualPermille).toLong() else 1_000
@@ -2668,7 +2670,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** P per minute of a deck of [size] apps worth [value] together: their mean, less what the board loses to more kinds. */
     internal fun deckIncome(s: GameState, value: BigInteger, size: Int): BigInteger {
         val kept = rules.deckSizePermille.getOrNull(size - 1) ?: rules.deckSizePermille.lastOrNull() ?: 1_000
-        return manualP(s, value) * BigInteger.valueOf(kept.toLong()) / BigInteger.valueOf(1_000L * size)
+        return manualP(s, value, size) * BigInteger.valueOf(kept.toLong()) / BigInteger.valueOf(1_000L * size)
     }
 
     /** [deckIncome] of the current deck at the reference pace: the number the deck screen shows. */
