@@ -338,7 +338,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         }.toString()
     }
 
-    /** Away time → offline pay (the host measures the time with [AwayClock]). */
+    /** Away time → offline pay (the host measures the time with [TrustedClock]). */
     val offlineMinimumMs: Long get() = mainEngine.tuning.offlineMinimumMs
     fun canSettleOffline(awayMs: Long): Boolean = home == null && awayMs >= offlineMinimumMs
 
@@ -985,7 +985,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val ranked = ChallengeLeague.at(now) == "L1"
         val keys = if (ranked) {
             if (dayOf(now) != dayOf(now + 60_000)) 0
-            else if (s.account.challengeDay == dayOf(now)) (2 - s.account.challengeKeys).coerceAtLeast(0) else 2
+            else (2 - s.account.keysUsed(dayOf(now))).coerceAtLeast(0)
         } else meta.challengeKeys(s, now)
         if (keys > 0) add(ClaimOffer("action", "challenge", "일일 도전 열쇠", rewardChanges(s, s, now), remaining = keys))
     }
@@ -1268,7 +1268,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val summary = activeSpeedPass(s, now) ?: return null
         val account = s.account
         val pass = requireNotNull(account.speedPass)
-        val dailyGranted = account.passDay == dayOf(now)
+        val dailyGranted = account.passDay >= dayOf(now)
         val files = engine.resetFilesWithBooster(s, engine.backupFilesExact(s))
         return buildJsonObject {
             summary.forEach { (key, value) -> put(key, value) }
@@ -1391,7 +1391,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("rookieDaysLeft", (offers.rookieDays - (dayOf(now) - a.installDay)).toInt().coerceAtLeast(0))
             put("rookieBought", a.rookieDay >= 0)
             put("rookieDay", if (a.rookieDay >= 0) rookieDayNo(s, now) + 1 else 0)
-            put("rookieCanClaim", a.rookieDay >= 0 && rookieDayNo(s, now) in 0 until offers.rookieDays && a.rookieClaimDay != dayOf(now))
+            put("rookieCanClaim", a.rookieDay >= 0 && rookieDayNo(s, now) in 0 until offers.rookieDays && a.rookieClaimDay < dayOf(now))
             put("rookieWon", offers.rookieWon); put("rookieValue", offers.rookieValue(r))
             put("rookieValueX", offers.valueX(offers.rookieValue(r), offers.rookieWon))
             putJsonArray("items") {
@@ -1407,7 +1407,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("passExpiryEstimated", a.playPassManaged && a.passUntil > now)
             put("speedPass", a.speedPass?.name ?: "")
             speedBenefits(s, now)?.let { put("activeSpeedPass", it) }
-            if (a.passDay == dayOf(now)) a.passDailyPaidData?.let { put("passTodayData", it) }
+            if (a.passDay >= dayOf(now)) a.passDailyPaidData?.let { put("passTodayData", it) }
             put("speedDaysLeft", ((a.speedPassUntil - now).coerceAtLeast(0) / 86_400_000L).toInt())
             put("boostLeftMin", ((a.boostUntil - now).coerceAtLeast(0) / 60_000L).toInt())
             put("overclockLeftMin", ((a.overclockUntil - now).coerceAtLeast(0) / 60_000L).toInt())
@@ -1430,7 +1430,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             // 30-day board: today's check-in day, the streak, what each day pays
             put("streak", a.streak)
             put("today", shop.attendanceDay(s, now))
-            put("claimedToday", a.attendDay == dayOf(now))
+            put("claimedToday", a.attendDay >= dayOf(now))
             putJsonArray("board") {
                 r.attendanceBoard.indices.forEach { index -> add(buildJsonObject {
                     val d = shop.attendanceReward(s, now, index + 1)
@@ -1606,7 +1606,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             val today = now / 86_400_000L
             put("dnd", buildJsonObject {
                 put("equipped", EventCard.Dnd in s.equipped)
-                put("left", engine.rules.dndPerDay - if (s.dndDay == today) s.dndUses else 0)
+                put("left", engine.rules.dndPerDay - if (s.dndDay >= today) s.dndUses else 0)
                 put("activeMs", (s.dndUntil - now).coerceAtLeast(0))
             })
             putJsonArray("cards") {
@@ -1675,6 +1675,19 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     fun saveChecked(): String = SaveCodec.encode(saveState(), checked = true)
 
     fun mainBatteryStatus(now: Long): BatteryStatus = mainEngine.batteryStatus(saveState(), now)
+
+    /** The clock was corrected ([TrustedClock.confirm]): the save follows it and a ranked run keeps the seconds it has left. */
+    fun retime(step: ClockStep) {
+        playback = null
+        val parked = home
+        if (parked == null) state = mainEngine.tick(state, step.from).follow(step) else {
+            home = mainEngine.tick(parked, step.from).follow(step)
+            if (ranked == null) state = state.follow(step.copy(whole = true))
+            rankedAt += step.to - step.from
+            if (challengeEnds > 0) challengeEnds += step.to - step.from
+        }
+        offlineAdOffer = offlineAdOffer?.copy(day = dayOf(step.to))
+    }
 
     // ---- 업적 · 칭호 · 일일 도전 (18 meta-and-ops) -------------------------------------------------------------
 
@@ -1767,7 +1780,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val rejection = when {
             home != null -> "active"
             dayOf(now) != dayOf(now + 60_000) -> "utc_close"
-            state.account.challengeDay == dayOf(now) && state.account.challengeKeys >= 2 -> "keys"
+            state.account.keysUsed(dayOf(now)) >= 2 -> "keys"
             else -> null
         }
         if (rejection != null) return buildJsonObject { put("ok", false); put("reason", rejection) }.toString()
@@ -1812,7 +1825,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("growth", growth(s, now))
             put("todayChallengeRule", challengeRuleJson(ChallengeRule.today(now)))
             put("challengeLeague", ChallengeLeague.at(now))
-            put("l1Keys", if (s.account.challengeDay == dayOf(now)) (2 - s.account.challengeKeys).coerceAtLeast(0) else 2)
+            put("l1Keys", (2 - s.account.keysUsed(dayOf(now))).coerceAtLeast(0))
             put("l1Best", s.account.rankedBestPoints.takeIf { s.account.rankedBestDay == dayOf(now) } ?: 0)
             put("pieces", s.account.pieces)
             put("keys", meta.challengeKeys(s, now)); put("keyCap", if (maxOf(s.backup.bestLevel, s.level) >= 52) 3 else 2)

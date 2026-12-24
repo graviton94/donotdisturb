@@ -13,6 +13,9 @@ enum class Mission(val label: String, val stat: Stat, val goal: Long) {
     Waves("피버 중 3번 밀기", Stat.BestWave, 3),
 }
 
+/** Challenge keys used on [day]. A later day on record was played while the clock ran ahead, so [day] has none left. */
+internal fun Account.keysUsed(day: Long): Int = if (challengeDay < day) 0 else if (challengeDay == day) challengeKeys else Int.MAX_VALUE
+
 /** Achievements → titles (18 meta-and-ops). Rewards are 꾸미기 조각 only, never progress. */
 enum class Achievement(val title: String, val pieces: Int) {
     FirstReset("초기화 입문", 1), FirstSync("클라우드 이민자", 2), LastApp("알림 없는 사람", 3),
@@ -36,7 +39,7 @@ class Meta(private val engine: Engine) {
     }
 
     fun missionProgress(s: GameState, m: Mission, now: Long): Long =
-        if (s.account.missionProgressDay != dayOf(now)) 0 else s.account.missionProgress[m.stat.name] ?: 0
+        if (s.account.missionProgressDay < dayOf(now)) 0 else s.account.missionProgress[m.stat.name] ?: 0
 
     fun missionsDone(s: GameState, now: Long) = missionsFor(now).all { missionProgress(s, it, now) >= it.goal }
 
@@ -70,7 +73,7 @@ class Meta(private val engine: Engine) {
     }
 
     private fun bump(s: GameState, now: Long, adds: Map<Stat, Long>, maxes: Map<Stat, Long> = emptyMap()): GameState {
-        val today = dayOf(now)
+        val today = maxOf(dayOf(now), s.account.missionProgressDay)   // a day already counted never starts over
         var next = GrowthProgress.rollPeriods(s, now, engine.rules).withAccount { a ->
             val stats = a.stats.toMutableMap()
             adds.forEach { (k, v) -> if (v != 0L) stats.merge(k.name, v, { total, value -> if (Long.MAX_VALUE - total < value) Long.MAX_VALUE else total + value }) }
@@ -110,7 +113,7 @@ class Meta(private val engine: Engine) {
     /** Keys a day: 2, 3 from Lv52 (best level ever). Never sold. */
     fun challengeKeys(s: GameState, now: Long): Int {
         val cap = if (maxOf(s.backup.bestLevel, s.level) >= 52) 3 else 2
-        return if (s.account.challengeDay != dayOf(now)) cap else cap - s.account.challengeKeys
+        return (cap - s.account.keysUsed(dayOf(now))).coerceAtLeast(0)
     }
 
     /** Today's board: the same seed and the same six-app deck for everyone, fixed levels, no account bonuses. */
