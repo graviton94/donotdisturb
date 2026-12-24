@@ -3130,6 +3130,12 @@ function opensAt(lv) {
     ...p.apps.filter(a => a.owned && a.proLevel === lv).map(a => a.name + ' PRO')];
   return names.length ? $t('now_open', names.slice(0, 2).join(' · ') + (names.length > 2 ? ' +' + (names.length - 2) : '')) : '';
 }
+// late game (Lv 90+ at a new best): so many swipes with three or more bursts open the next level at once
+function chainGoal(st) {
+  const g = st?.lateChainGoal; if (!g || chal) return null;
+  return { kind: 'chain', id: g.app, name: $t('cg_name'), now: Math.min(g.qualifyingMoves, g.requiredMoves), need: g.requiredMoves, bursts: g.requiredPhysicalBursts, lv: g.nextLevel, unlock: g.appUnlockLevel };
+}
+const tipChain = g => ({ title: $t('cg_help', g.bursts), icon: ico(g.id, 0), val: g.now + '/' + g.need, bar: g.now / Math.max(1, g.need), line: $t('cg_line', g.need, g.lv), pay: $t('cg_pay', g.unlock, appName(g.id)) });
 function appGoal(st) {
   const app = st?.shopApps?.[0];
   return app ? { kind: 'app', ...app } : null;
@@ -3143,13 +3149,14 @@ function computeGoal(p) {
 }
 function refreshGoal(force) {
   const t = performance.now(); if (!force && t - goalAt < 2500) return; goalAt = t;
-  api('panel').then(p => { GOAL = appGoal(S) || computeGoal(p); goalLv = p.state.level; GP = p; updateStageHud(); }).catch(() => {});
+  api('panel').then(p => { GOAL = chainGoal(S) || appGoal(S) || computeGoal(p); goalLv = p.state.level; GP = p; updateStageHud(); }).catch(() => {});
   // daily missions: say so the moment one is done (the reward waits in Daily visit)
   api('bm').then(m => { if (started) showDailyData(m); const done = (m.missions || []).filter(x => x.now >= x.goal).map(x => x.label);
     if (missDone && started) done.filter(l => !missDone.includes(l)).forEach((l, i) => { const t = m.missionsDone ? $t('missions_all_done', m.missionReward) : $t('mission_done', l), say = m.missionsDone ? $t('miru_say_missions_all') : $t('miru_say_mission', l); miruLater('j02', say, () => showNotice(t, 0, 'mission-' + i)); });
     missDone = done; }).catch(() => {});
 }
 function goalPercent() {
+  if (GOAL?.kind === 'chain') return Math.floor(GOAL.now * 100 / Math.max(1, GOAL.need));
   if (!GOAL || GOAL.kind !== 'app' || !S) return 0;
   const price = BigInt(goalOffer()?.price || GOAL.price);
   if (price <= 0n) return 100;
@@ -3794,7 +3801,7 @@ function reconcile(st, arrivals = []) {
 function applyState(st) {
   if (st.contest && !chal && !contestOpen) contestLeftover();
   S = st; if (st.feelParams?.version === 1 && !chal) FP = st.feelParams; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
-  GOAL = appGoal(st) || (GOAL?.kind === 'level' && GOAL.lv > st.level ? GOAL : null);
+  GOAL = chainGoal(st) || appGoal(st) || (GOAL?.kind === 'level' && GOAL.lv > st.level ? GOAL : null);
   watchIndicators(st); updateStageHud(); renderLane(st); try { bondSyncCore(); } catch (_) {}   // bond code loads later in the file
   if (started && st.level != null) refreshGoal(st.level !== goalLv || !GOAL);  // keeps the next-goal chip current (throttled)
   if (w !== wallet.v && plate.phase === 'idle') { wallet.v = wallet.to = w; if (wallet.t >= 1) wallet.shown = w; }
@@ -10323,9 +10330,11 @@ function goalReady() { return !!goalOffer()?.canBuy; }
 function goalLabel() {
   if (!GOAL) return '';
   if (GOAL.kind === 'level') return $t('goal_level', GOAL.name, GOAL.lv);
+  if (GOAL.kind === 'chain') return $t('cg_help', GOAL.bursts) + ' ' + GOAL.now + '/' + GOAL.need;
   return goalReady() ? $t('goal_named_buy', GOAL.name) : $t('goal_named_pct', GOAL.name, Math.min(99, goalPercent()));
 }
 async function focusGoal(forceShop = false) {
+  if (GOAL?.kind === 'chain') return tipAt($('stage-goal'), tipChain(GOAL));
   if (!forceShop && !goalReady()) return openQuickHelp('goal');
   return focusShopApp(GOAL?.id);
 }
@@ -10395,6 +10404,7 @@ function offerResumeGoal(goal) {
 function flushResumeGoal() { if (retGoalHeld) setTimeout(() => offerResumeGoal(retGoalHeld), 400); }
 // a swipe answered: the lit row is spent; if that swipe made the goal affordable, say so with the shop button
 function afterGoalSwipe(o) {
+  if (o.lateChainStep?.done) { track('chain_goal', { level: o.lateChainStep.level }); showNotice({ title: $t('cg_done'), icon: ico(o.lateChainStep.app, 0), val: o.lateChainStep.requiredMoves + '/' + o.lateChainStep.requiredMoves, bar: 1, line: $t('cg_done_line', o.lateChainStep.level) }, 2, 'chain-goal'); }
   if (!retMove) return;
   const goal = o.state?.batteryRecovery?.goal;
   track('battery_goal_move', { app: retMove.appId, move: retMove.kind, followed: o.beats?.some(b => b.t === 'swiped' && b.id === retMove.rowId) || false, can_buy: !!goal?.canBuy });
@@ -11798,7 +11808,7 @@ function updateStageHud() {
   goal.hidden = !GOAL || !!chal;
   const label = goalLabel(), gReady = goalReady();
   // icon · name · status pill: what the goal is, and how far, at a glance
-  const gHtml = GOAL ? `<i class="gi${GOAL.kind === 'level' ? ' lock' : ''}">${ico(GOAL.id)}</i><span class="gn">${GOAL.name}</span><b class="gp">${GOAL.kind === 'level' ? 'Lv ' + GOAL.lv : gReady ? $t('goal_buy_short') : Math.min(99, goalPercent()) + '%'}</b>` : '';
+  const gHtml = GOAL ? `<i class="gi${GOAL.kind === 'level' ? ' lock' : ''}">${ico(GOAL.id)}</i><span class="gn">${GOAL.name}</span><b class="gp">${GOAL.kind === 'level' ? 'Lv ' + GOAL.lv : GOAL.kind === 'chain' ? GOAL.now + '/' + GOAL.need : gReady ? $t('goal_buy_short') : Math.min(99, goalPercent()) + '%'}</b>` : '';
   if (goal.dataset.h !== gHtml) { goal.dataset.h = gHtml; goal.innerHTML = gHtml; goal.setAttribute('aria-label', label); }
   goal.style.setProperty('--p', GOAL && GOAL.kind !== 'level' ? (Math.min(100, goalPercent()) / 100).toFixed(3) : '0');
   goal.classList.toggle('ready', goalReady());

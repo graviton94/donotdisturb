@@ -45,12 +45,14 @@ class ContestTest {
     }
 
     @Test fun everyContestBoardHoldsFiveApps() {
-        val big = RankedBuild.of(grown(60, 60, 3)); val small = RankedBuild.of(grown(12, 5).let { it.copy(active = it.active.take(3), appLevels = it.appLevels.filterKeys { id -> id in it.active.take(3) }) })
-        assertTrue(big.active.size > 5)
+        val big = RankedBuild.of(grown(60, 60, 3).copy(backup = Backup(resets = 1, bestLevel = 60))); val small = RankedBuild.of(grown(12, 5).let { it.copy(active = it.active.take(3), appLevels = it.appLevels.filterKeys { id -> id in it.active.take(3) }) })
+        assertTrue(big.active.size > 5 && RankedBuild.engine().minSlots(big) > 5)
         for (b in listOf(big, small)) for (w in 2960L..2962L) {
             val play = Contest.Play(w, b)
             assertEquals(5, play.state.active.size); assertEquals(5, play.state.active.distinct().size)
             assertTrue(play.state.rows.filter { it.kind == RowKind.App }.all { it.app in play.state.active })
+            var ms = 0L; repeat(12) { ms += 1_000; play.swipe(play.state.rows.first { it.kind == RowKind.App }.id, ms) }
+            assertEquals(12, play.swipes); assertEquals(Contest.kinds(b), play.state.active, "a swipe adds no app")
             assertEquals(RankedBuild.power(RankedBuild.engine(), b), play.power, "the whole deck still counts as growth")
         }
         assertTrue(big.active.containsAll(Contest.kinds(big)))
@@ -115,7 +117,7 @@ class ContestTest {
     }
 
     @Test fun onlyWhatTheGameCouldHoldIsReplayed() {
-        val small = grown(35, 40, 3)
+        val small = grown(35, 40, 3).copy(backup = Backup(resets = 1, bestLevel = 35))   // before the first reset three apps are enough
         fun text(active: List<String>) = RankedBuild.encode(RankedBuild.of(small.copy(active = active)))
         assertEquals(6, RankedBuild.decode(text(small.active)).active.size)
         for (deck in listOf(small.active.take(1), small.active.take(3), small.active.take(5) + small.active.first()))

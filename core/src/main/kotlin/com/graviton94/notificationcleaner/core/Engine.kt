@@ -483,7 +483,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         // A saved Lv73 deck may already occupy the slot now earned at Lv74.
         return if (s.level == 73 && s.active.size == slots + 1) slots + 1 else slots
     }
-    fun minSlots(s: GameState) = minOf(rules.minSlots(s.level), s.appLevels.size)
+    private fun slotFloor(s: GameState) = if (rules.firstRunMinSlots > 0 && firstRun(s)) minOf(rules.firstRunMinSlots, rules.minSlots(s.level))
+        else rules.minSlots(s.level)
+    fun minSlots(s: GameState) = minOf(slotFloor(s), s.appLevels.size)
     fun eventSlots(s: GameState) = rules.eventSlots(s.level, s.backup)
     fun bestTier(s: GameState) = s.active.maxOf { Catalog.app(it).tier }
     fun rankCap(s: GameState) = GrowthPath.cap(rules, s)
@@ -720,7 +722,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val scale = rules.manualSourceAfterValve.toLong() * (1_000 + stage * rules.manualIncomeRampPermille) / 1_000
         val opening = if (rules.progressionV3 && firstRun(s) && s.level < rules.resetLevel &&
             s.backup.lifetimeExact.signum() == 0)
-            rules.v3OpeningManualPermille.toLong() else 1_000
+            (rules.firstRunStartPermille.takeIf { it > 0 && s.level < 10 } ?: rules.v3OpeningManualPermille).toLong() else 1_000
         return if (opening == 1_000L) value * BigInteger.valueOf(scale) / BigInteger.valueOf(1_000)
             else value * BigInteger.valueOf(scale * opening) / BigInteger.valueOf(1_000_000)
     }
@@ -862,7 +864,18 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             prestigeRhythm = rhythm.copy(replayCarryP = if (level < rhythm.wallLevel) budget - paid else ZERO)) to paid
     }
 
+    /** The least P the first run holds after its swipe number [swipe] (see [RuleSet.firstRunPace]). */
+    internal fun firstRunFloor(s: GameState, swipe: Int): BigInteger {
+        val pace = rules.firstRunPace
+        val at = pace.indexOfLast { it <= swipe }
+        if (at < 0 || s.challengeBoard || !firstRun(s) || s.level >= rules.resetLevel) return ZERO
+        fun need(index: Int) = rules.levelCeil(rules.resetLevel - pace.lastIndex + index, s.backup.lv(BackupItem.FastBoot))
+        if (at == pace.lastIndex) return need(at)
+        return need(at) + (need(at + 1) - need(at)) * BigInteger.valueOf((swipe - pace[at]).toLong()) / BigInteger.valueOf((pace[at + 1] - pace[at]).toLong())
+    }
+
     private fun openingSupport(s: GameState, elapsed: Long): BigInteger {
+        if (rules.firstRunPace.isNotEmpty()) return firstRunFloor(s, s.swipes + 1)
         if (!rules.v3FirstRunSupport || !firstRun(s) || s.level >= rules.resetLevel) return ZERO
         val minutes = (s.prestigeRhythm.activeMs + elapsed) / 60_000L
         if (minutes < 42) return ZERO
@@ -2629,8 +2642,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             GrowthProgress.recordCounter(equipped, Achievement.LastApp) else equipped)
     }
 
-    private fun startLevel(s: GameState, appId: String) =
-        when { !on(s, "store") -> 1; rollStar(s, "store", appId.hashCode()) -> 3; else -> 2 }
+    private fun startLevel(s: GameState, appId: String): Int {
+        val start = when { !on(s, "store") -> 1; rollStar(s, "store", appId.hashCode()) -> 3; else -> 2 }
+        return if (rules.firstRunCatchUp && firstRun(s)) maxOf(start, s.active.minOf { s.appLevels[it] ?: 1 }) else start
+    }
 
     /** The game with [appId] owned at its first level and nothing else changed, to show its place in the deck before it is paid for. */
     internal fun asBought(s: GameState, appId: String): GameState? =
@@ -2643,16 +2658,22 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             saleNext = false, boostNext = on(s, "travel") || s.boostNext,
             batteryGoalApp = s.batteryGoalApp?.takeUnless { it == appId }).rememberCollection()
         val active = when {
-            s.active.size < minOf(rules.minSlots(s.level), bought.appLevels.size) -> s.active + appId
+            s.active.size < minOf(slotFloor(s), bought.appLevels.size) -> s.active + appId
             equip -> deckOffer(bought, appId)?.takeIf { it.after > it.before }?.apps ?: s.active
             else -> s.active
         }
         return bought.copy(active = active, rhythm=if (active==bought.active) bought.rhythm else bought.rhythm.copy(plan=null,setup=null), cascadeReady = bought.cascadeReady && active == bought.active)
     }
 
-    /** P per minute of a deck at the reference pace, spread over its apps: the number the deck screen shows. */
+    /** P per minute of a deck of [size] apps worth [value] together: their mean, less what the board loses to more kinds. */
+    internal fun deckIncome(s: GameState, value: BigInteger, size: Int): BigInteger {
+        val kept = rules.deckSizePermille.getOrNull(size - 1) ?: rules.deckSizePermille.lastOrNull() ?: 1_000
+        return manualP(s, value) * BigInteger.valueOf(kept.toLong()) / BigInteger.valueOf(1_000L * size)
+    }
+
+    /** [deckIncome] of the current deck at the reference pace: the number the deck screen shows. */
     internal fun deckPower(s: GameState): BigInteger = if (s.active.isEmpty()) ZERO else
-        manualP(s, deckValuation(s, BigInteger.valueOf(rules.referenceClearsPerMinute.toLong()))(s.active)) / BigInteger.valueOf(s.active.size.toLong())
+        deckIncome(s, deckValuation(s, BigInteger.valueOf(rules.referenceClearsPerMinute.toLong()))(s.active), s.active.size)
 
     internal class DeckOffer(val apps: List<String>, val replaces: String?, val before: BigInteger, val after: BigInteger) {
         /** Change of the deck's power in per mille: what the ▲▼ beside a stored or new app reads. */
@@ -2664,7 +2685,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     internal fun deckOffer(s: GameState, appId: String): DeckOffer? {
         if (appId !in s.appLevels || appId in s.active || s.challengeBoard) return null
         val value = deckValuation(s, BigInteger.valueOf(rules.referenceClearsPerMinute.toLong()))
-        fun power(deck: List<String>) = manualP(s, value(deck)) / BigInteger.valueOf(deck.size.toLong())
+        fun power(deck: List<String>) = deckIncome(s, value(deck), deck.size)
         val guard = StarDeck(this, s)
         val sets = if (rules.starMode.hasSets) StarEvolution.setsFor(rules).filter { it.tier(s) > 0 } else emptyList()
         var best: DeckOffer? = null
