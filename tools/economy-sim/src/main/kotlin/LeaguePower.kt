@@ -15,9 +15,8 @@ private class LeaguePowerAudit(private val payer: Payer, private val seed: Int) 
     override val throughDay = 0
 
     private fun keep(state: GameState) {
-        val build = RankedBuild.of(state)
-        // The server refuses a deck the game would not accept: no real account may ever get there with one.
-        check(ranked.canSetDeck(build, build.active)) { "$payer $seed: Lv${build.level} cannot field ${build.active}" }
+        // Through the server's own check: it refuses growth the game could not hold, and must never refuse a real account.
+        val build = RankedBuild.decode(RankedBuild.encode(RankedBuild.of(state)))
         val now = RankedBuild.power(ranked, build)
         if (now > power) { power = now; best = build }
     }
@@ -34,11 +33,17 @@ private class LeaguePowerAudit(private val payer: Payer, private val seed: Int) 
 
 /**
  * power.csv for league_thresholds.py and the builds of a few days for contest-fairness. A case is written when its last
- * day is played and an earlier output is continued, so a long run can be stopped and started again.
+ * day is played and an earlier output is continued, so a long run can be stopped and started again. Output of another
+ * build is refused: its accounts grew on other rules.
  */
 fun leaguePower(directory: File, seeds: Int, days: Int, payers: List<Payer>) {
     require(simRules() == RuleSet.growthV1()) { "Ranked play knows the growth rules only: use league-power.sh" }
     directory.mkdirs()
+    val code = File(Engine::class.java.protectionDomain.codeSource.location.toURI())
+    val stamp = "days=$days;code=" + java.security.MessageDigest.getInstance("SHA-256").digest(code.readBytes()).joinToString("") { "%02x".format(it) }
+    val parameters = File(directory, "parameters.txt")
+    if (!parameters.exists()) parameters.writeText(stamp)
+    require(parameters.readText() == stamp) { "$directory holds another build or number of days: choose a new directory" }
     val power = File(directory, "power.csv")
     val builds = File(directory, "builds.tsv")
     if (!power.exists()) power.writeText("profile,seed,day,level,power\n")

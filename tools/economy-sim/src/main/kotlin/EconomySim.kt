@@ -115,7 +115,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
         val half = s.wallet / BigInteger.TWO
         val card = EventCard.entries.firstOrNull { it !in s.events && s.level >= it.unlockLevel && e.rules.cardPrice(it) <= half }
         if (card != null) { s = e.buyEvent(s, card); bought += "카드:${card.label}"; continue }
-        val assist = Assist.entries.firstOrNull { s.level >= it.unlockLevel && s.assist(it) < it.max(s.level) && e.rules.assistPrice(it, s.assist(it)) <= half }
+        val assist = Assist.entries.firstOrNull { s.level >= it.unlockLevel && s.assist(it) < e.assistMax(s, it) && e.rules.assistPrice(it, s.assist(it)) <= half }
         if (assist != null) { s = e.buyAssist(s, assist); bought += "판:${assist.label}"; continue }
         val pro = s.active.firstOrNull { it !in s.pro && s.level >= e.proLevel(s, it) && e.proPrice(s, it) <= half }
         if (pro != null) { s = e.buyPro(s, pro); bought += "프로:${Catalog.app(pro).name}"; continue }
@@ -342,7 +342,7 @@ fun main(args: Array<String>) {
     if (args.firstOrNull() == "league-power")
         return leaguePower(java.io.File(args[1]), args[2].toInt(), args[3].toInt(), args.getOrNull(4)?.split(',')?.map(Payer::valueOf) ?: Payer.entries)
     if (args.firstOrNull() == "contest-fairness") return contestFairness(java.io.File(args[1]), java.io.File(args[2]), args[3].toInt(),
-        args[4].split(',').map(String::toInt).toSet(), args[5].split(',').map(String::toInt))
+        args[4].split(',').map(String::toInt).toSet(), args[5].split(',').map(String::toInt), args.getOrNull(6)?.toInt() ?: 0)
     if (args.firstOrNull() == "season-pieces")
         return seasonPieces(java.io.File(args[1]), args[2].toInt(), args[3].toInt())
     if (args.firstOrNull() == "opening-presentation")

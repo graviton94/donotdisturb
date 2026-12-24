@@ -12,6 +12,8 @@ object RankedBuild {
     /** Not swiped as rows, or paid by taps and visits a move list does not hold. */
     private val offBoard = setOf(EventCard.Drill, EventCard.Birthday, EventCard.Dnd)
     private const val RUN_SWIPES = 100
+    /** Sold past their maximum late in the game; they add growth and leave the board alone. */
+    private val endless = setOf(BackupItem.Value, BackupItem.Offline)
 
     fun of(s: GameState): GameState {
         val b = s.backup
@@ -35,8 +37,11 @@ object RankedBuild {
         require(text.length <= MAX_BYTES)
         val b = of(SaveCodec.decode(text))
         require(b.appLevels.all { (id, level) -> Catalog.hasApp(id) && level > 0 })
-        // Only a deck the game would accept at this level: with fewer apps than that every swipe matches.
-        require(engine().canSetDeck(b, b.active))
+        // Only what the game could hold at this level: fewer apps, more cards or more wilds would make every swipe match.
+        val e = engine()
+        require(e.canSetDeck(b, b.active) && b.equipped.size <= e.eventSlots(b))
+        require(b.assists.all { (item, n) -> n <= e.assistMax(b, item) })
+        require(b.backup.items.all { (item, n) -> item in endless || n <= e.backupMax(b, item) })
         require(b.account.premium.all { (id, stars) -> Catalog.hasApp(id) && stars in 0..5 })
         require(b.equipped.distinct().size == b.equipped.size && b.events.containsAll(b.equipped))
         return b

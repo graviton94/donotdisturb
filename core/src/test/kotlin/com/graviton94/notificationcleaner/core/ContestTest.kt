@@ -100,15 +100,20 @@ class ContestTest {
         assertFalse("contestGained" in RankedBuild.encode(RankedBuild.of(back)))
     }
 
-    @Test fun onlyADeckTheGameAcceptsIsReplayed() {
-        val s = grown(62, 60, 3)
-        assertEquals(6, s.active.size)
-        assertFalse(e.canSetDeck(s, s.active), "Lv62 needs ${e.minSlots(s)} apps")
+    @Test fun onlyWhatTheGameCouldHoldIsReplayed() {
         val small = grown(35, 40, 3)
         fun text(active: List<String>) = RankedBuild.encode(RankedBuild.of(small.copy(active = active)))
         assertEquals(6, RankedBuild.decode(text(small.active)).active.size)
         for (deck in listOf(small.active.take(1), small.active.take(3), small.active.take(5) + small.active.first()))
             assertFailsWith<IllegalArgumentException> { RankedBuild.decode(text(deck)) }
+        val wild = e.assistMax(small, Assist.Wild)
+        assertEquals(wild, RankedBuild.decode(RankedBuild.encode(small.copy(assists = mapOf(Assist.Wild to wild)))).assist(Assist.Wild))
+        for (forged in listOf(small.copy(assists = mapOf(Assist.Wild to wild + 1)),
+            small.copy(backup = small.backup.copy(items = mapOf(BackupItem.Wild to 11))),
+            small.copy(events = EventCard.entries.toSet(), equipped = listOf(EventCard.AllHands, EventCard.Otp, EventCard.GroupText, EventCard.Update))))
+            assertFailsWith<IllegalArgumentException> { RankedBuild.decode(RankedBuild.encode(RankedBuild.of(forged))) }
+        val rich = small.copy(backup = small.backup.copy(items = mapOf(BackupItem.Value to 900)))   // sold without end
+        assertEquals(900, RankedBuild.decode(RankedBuild.encode(rich)).backup.lv(BackupItem.Value))
     }
 
     @Test fun leaguesFollowGrowthAndNeverEnd() {
