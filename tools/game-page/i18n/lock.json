@@ -614,7 +614,7 @@
 ],
 "text:앱스토어 세일": [
 "fc2d5b9647",
-"d4cf424174"
+"6b1db2180d"
 ],
 "text:업데이트": [
 "aae069af6b",
@@ -1034,11 +1034,11 @@
 ],
 "ui:app_store": [
 "2732e5b718",
-"481473a4b5"
+"8a71edc78a"
 ],
 "ui:app_store_sale_next_app": [
-"2ee864f9fa",
-"8fb40ed1f5"
+"c6ed7013e5",
+"2e762d126f"
 ],
 "ui:appd_mates": [
 "b95387a3a4",
@@ -1629,8 +1629,8 @@
 "a20036b0f2"
 ],
 "ui:card_Sale": [
-"fc2d5b9647",
-"d4cf424174"
+"f003b92065",
+"6b1db2180d"
 ],
 "ui:card_Sale_d": [
 "f60d33cfcf",
@@ -8753,8 +8753,8 @@
 "e51a852cce"
 ],
 "ui:unlock_name_card_sale": [
-"fc2d5b9647",
-"c2704ba25b"
+"f003b92065",
+"6b1db2180d"
 ],
 "ui:unlock_name_card_update": [
 "aae069af6b",
