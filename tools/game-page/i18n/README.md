@@ -8,6 +8,7 @@ Every word the player sees comes from these files. The code never contains displ
 | `en.json` | English (default for non-Korean devices). |
 | `<lang>.json` | Any new language: same keys as `ko.json`, plus `lang_name` (the language's own name, shown in Settings). |
 | `core-<lang>.json` | Labels the core engine sends in Korean, swapped on screen: `apps` (app id → name), `byId` (`backup.<id>`, `cloud.<id>`, `ad.<id>`, `item.<id>`, `ach.<id>`), `text` (core vocabulary that has no id yet: regions, categories, missions, tickets; numbers are `#`). Korean needs no core file. |
+| `brand-swap.json` | Spare app names for a trademark complaint. Off by default; `python3 tools/game-page/build.py --swap-names` puts them on every screen. When to use them: `docs/content/play/brand-check.md`. |
 
 App names, notification lines and unique-effect lines live with the content: `docs/content/l10n/<lang>.json`, `docs/content/app-effects.<lang>.json`.
 

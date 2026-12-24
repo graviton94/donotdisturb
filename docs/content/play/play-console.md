@@ -62,12 +62,12 @@
 
 | 항목 | 메모 |
 |---|---|
-| 앱 아이콘 512×512 | 언어별 효과음 `docs/design/brand/icon-512-<언어>.png` (팡!/POP!/パン!/砰!/¡PUM!), 폭발 말풍선은 일부러 가장자리에서 잘림. 원본 `tools/brand/icon.html` + 발주 에셋 `ui-assets/comic-fx`, `node tools/brand/render.js` |
-| 그래픽 이미지 1024×500 | `docs/design/brand/feature-<언어>.png` 5종 — 오른쪽 폰(상태표시줄 포함) 화면에서 터지는 장면 + 왼쪽 제목·동사 스티커 3개. 글꼴 Black Han Sans · Luckiest Guy · Dela Gothic One · Noto Sans TC (OFL). 중국어 글꼴은 `tools/brand/subset_tc.py`로 쓴 글자만 |
-| 스크린샷 9:16 4~8장 | ① 9연쇄 정산 쾅 ② 화면 유리 깨짐 ③ 앱 60종 컬렉션 ④ 프리미엄 ★ ⑤ 30일 출석판 ⑥ 스팸 전화 차단. 언어별로 글자 섞이지 않게 |
+| 앱 아이콘 512×512 | `docs/design/brand/icon-512-<언어>.png`. 미루 그림이고 다섯 언어가 같은 파일이다. `tools/brand/miru_icon.py`로 만든다 |
+| 그래픽 이미지 1024×500 | `docs/design/brand/feature-<언어>.png` 5종 — 오른쪽 휴대폰에서 메시지·시계·날씨 같은 기본 앱 알림이 터지는 장면 + 왼쪽 제목·동사 스티커 3개. 글꼴 Black Han Sans · Luckiest Guy · Dela Gothic One · Noto Sans TC (OFL). 중국어 글꼴은 `tools/brand/subset_tc.py`로 쓴 글자만. `node tools/brand/render.js` |
+| 스크린샷 9:16 4~8장 | `docs/design/brand/screens/<언어>/` 7장, 1080×1920: ① 연쇄 ② 피버 ③ 덱 ④ 공장 초기화 ⑤ 주간전 결과 ⑥ 조각 교환소 ⑦ 원할 때만 보는 광고. `node tools/brand/shots.js [포트]`로 다시 찍는다. 기본 앱만 나오고, 다른 앱 이름이나 아이콘이 보이면 스크립트가 실패한다 |
 | 카테고리 · 태그 | 게임 › 퍼즐(또는 캐주얼) · 태그: 증분 게임, 퍼즐, 캐주얼, 병합 퍼즐, 아케이드 |
 
-**패러디 주의**: 스크린샷·설명에 실제 앱 이름·로고를 쓰지 않는다(영문 이름은 `l10n/en.json`). 실제 상표와 혼동될 문구 금지.
+**패러디 주의**: 스크린샷·설명·광고에는 패러디 앱 이름과 닮은 아이콘을 넣지 않는다. 점검표와 예비 이름은 [brand-check.md](brand-check.md).
 
 ## 4. 인앱 상품 (결제 프로필 먼저)
 

@@ -2,7 +2,7 @@
 //   node tools/brand/shots.js [port] [ko|en] [key…]      (needs playwright and a built core: gradle -p core installDist)
 // Uses the dev server on that port, or starts one there and stops it afterwards. Captions and the allowed apps: shots.json.
 // Only plain phone apps may be seen: other apps are taken out of every answer before the page gets it, and a shot that still
-// shows another app's name or icon, or a store's name, stops the run.
+// shows another app's name or icon, or a store's name, fails the run. Open the pictures afterwards: the chain can be a beat earlier or later.
 const { chromium } = require('playwright'), { spawn } = require('child_process'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '../..'), args = process.argv.slice(2), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 const port = args.find(a => /^\d+$/.test(a)) || '8765', U = `http://127.0.0.1:${port}`, D = read('tools/brand/shots.json');
@@ -41,7 +41,7 @@ async function find(name, ...tries) {   // the board right before the first swip
   console.log(`${name}: board ${kept[name].seed}, swipe ${kept[name].i + 1}`); await play(kept[name].seed, kept[name].i);
 }
 const sheet = k => async p => { await p.evaluate(k => window.__sheet(k), k); await wait(1800); };
-// the page clock is stopped (and the game's time with it, see now= below), so the same moment comes out on a slow computer too
+// the page clock is stopped (and the game's time with it, see now= below), so a slow computer catches the moment too
 let asked = 0;   // answers the page is waiting for: the clock waits for them, step by step
 const run = async (p, ms) => { for (let t = 0; t < ms; t += 20) { await p.clock.runFor(20); do await wait(4); while (asked); } };
 const freeze = async p => p.clock.pauseAt(new Date(await p.evaluate(() => Date.now() + 1500)));
