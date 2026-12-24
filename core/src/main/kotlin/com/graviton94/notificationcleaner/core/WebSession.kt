@@ -1574,7 +1574,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 if (engine.rules.progressionV3) put("syncEntryLevel", engine.syncEntryLevel(s))
             }
             put("bestChain", s.bestChain)
-            put("deckSizeBonusPermille", engine.deckSizeBonus(s.active.size)); put("deckSlotPermille", engine.rules.deckSlotPermille); put("minSlots", engine.minSlots(s))
+            put("deckSizeBonusPermille", engine.deckSizeBonus(s.active.size)); put("deckSlotPermille", engine.rules.deckSlotPermille); put("deckFourthPermille", engine.rules.deckFourthPermille); put("minSlots", engine.minSlots(s))
             put("maxSlots", engine.maxSlots(s))
             put("sets", engine.activeSets(s))
             val forecast = ActionForecast(engine, s)

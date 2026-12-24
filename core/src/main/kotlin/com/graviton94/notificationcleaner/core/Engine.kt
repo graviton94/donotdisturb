@@ -717,7 +717,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             chainNum, effectPermille(s, app, count, chain, ctx), premium)
     }
 
-    fun deckSizeBonus(size: Int): Int = rules.deckSlotPermille * (size - 3).coerceAtLeast(0)
+    fun deckSizeBonus(size: Int): Int = if (size < 4) 0 else rules.deckFourthPermille + rules.deckSlotPermille * (size - 4)
 
     fun manualP(s: GameState, value: BigInteger, deckSize: Int = s.active.size): BigInteger {
         val stage = (maxOf(s.level, s.backup.bestLevel) - 35).coerceIn(0, 25)

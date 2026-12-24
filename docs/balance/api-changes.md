@@ -2,7 +2,7 @@
 
 ## 덱 자리 보너스, 프로필·친구 (12/24)
 
-- **덱 자리 보너스**(`RuleSet.deckSlotPermille`, 성장판 140): 덱의 네 번째 앱부터 하나마다 밀기 수입 +14%. 같은 레벨이면 3개 덱이 가장 세던 것(5개 81%, 8개 61%, 10개 54%)을 뒤집어, 앱을 사서 덱을 넓히는 것이 늘 이득이 되게 함. `panel.deckSizeBonusPermille`(지금 덱), `panel.deckSlotPermille`(빈 칸 하나의 값).
+- **덱 자리 보너스**(`RuleSet.deckFourthPermille` 250, `deckSlotPermille` 150): 네 번째 앱은 밀기 수입 +25%, 그 뒤로는 하나마다 +15%. 같은 레벨이면 3개 덱이 가장 세던 것(4개 81%, 5개 81%, 8개 61%, 10개 54%)을 뒤집어, 같은 레벨의 앱으로 덱을 넓히면 늘 이득이 되게 함. `panel.deckSizeBonusPermille`(지금 덱), `panel.deckFourthPermille`·`panel.deckSlotPermille`(빈 칸 하나의 값).
 - **두 수 미리보기**(`RuleSet.planReachKinds`, 기본 6): 덱이 이만큼이면 두 수 기회를 한 칸 더 멀리 봄. 주간전은 5종이라 `RankedBuild.engine(kinds)`가 5로 낮춤. 안 그러면 "두 수 작전" 주에 30번 밀어도 기회가 거의 없음(20번에 0.4번 → 2~3번).
 - `snapshot.look {picture, frame}`: 고른 사진과 테두리. 고른 적이 없으면 필드가 없음.
 - `profile` → `{picture, frame, pictures[], frames[], …}`, `wearProfile(picture?, frame?)`, `buyPicture(id)`(데이터로 삼). 사진·테두리의 조건은 `Profile.kt` 한 곳.
