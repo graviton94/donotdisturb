@@ -1923,9 +1923,12 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         put("gainedBest", gainedBest(s, week))
         putRankBuild(s)
         val build = rankBuild(s)
+        val deck = LentDeck.of(week)
+        if (deck != null) { put("lentDeck", deck.id); putJsonArray("tricks") { deck.tricks.forEach { add(it) } } }
         putJsonArray("kinds") {   // the five apps on the contest board; "lent" ones are not the player's
-            Contest.kinds(build).forEach { id -> add(buildJsonObject {
-                put("id", id); put("name", Catalog.app(id).name); put("stars", build.account.stars(id)); if (id !in build.appLevels) put("lent", true)
+            (deck?.apps ?: Contest.kinds(build)).forEach { id -> add(buildJsonObject {
+                put("id", id); put("name", Catalog.app(id).name); put("stars", if (deck != null) 5 else build.account.stars(id)); if (id !in build.appLevels) put("lent", true)
+                if (deck != null) put("unlockLevel", Catalog.app(id).unlockLevel)
             }) }
         }
     }
@@ -1939,7 +1942,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             current.forEach { (key, value) -> put(key, value) }
             putForecast(state, play.at(ms))
             if (play is Contest.Play) putJsonObject("contest") {
-                put("theme", play.theme.id); put("points", play.points); put("power", play.power); put("swipesLeft", play.swipeLimit - play.swipes)
+                put("theme", play.theme.id); LentDeck.of(play.week)?.let { put("lentDeck", it.id) }; put("points", play.points); put("power", play.power); put("swipesLeft", play.swipeLimit - play.swipes)
                 put("remainingMs", (play.runMs - ms).coerceAtLeast(0))
             } else if (play is DailyPlay) {
                 put("challenge", challengeState(state, now))

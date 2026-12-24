@@ -5,7 +5,7 @@ import java.math.BigInteger
 
 /** The week's scoring theme. Plain bursts always count, so no theme can be won by one trick alone. */
 enum class ContestTheme(val id: String) {
-    Plan("plan"), Spam("spam"), Fever("fever");
+    Deck("deck"), Spam("spam"), Fever("fever");
 
     /** What one swipe earns, by where it came from. */
     fun parts(o: SwipeOutcome): Map<String, Int> {
@@ -13,10 +13,8 @@ enum class ContestTheme(val id: String) {
         return buildMap {
             put("burst", bursts * 10)
             when (this@ContestTheme) {
-                Plan -> {
-                    if (o.planBonusPermille > 0) put("plan", 50)
-                    if (o.forecastHit) put("forecast", 5)
-                }
+                // The nth burst of a chain is worth n times 10, so one long chain beats many short ones.
+                Deck -> put("chain", o.beats.sumOf { if (it is Beat.Burst) (it.chain - 1) * 10 else 0 })
                 Spam -> if (o.spamSwiped) put("spam", bursts * 20)
                 Fever -> if (o.fever) put("fever", bursts * 10)
             }
@@ -24,7 +22,27 @@ enum class ContestTheme(val id: String) {
     }
 
     companion object {
-        fun of(week: Long) = entries[Math.floorMod(week, entries.size.toLong()).toInt()]
+        /** Every other week lends a deck; the player's own deck meets spam and fever in between. */
+        private val turns = listOf(Deck, Spam, Deck, Fever)
+        fun of(week: Long) = turns[Math.floorMod(week + 3, turns.size.toLong()).toInt()]
+    }
+}
+
+/**
+ * A finished deck lent to everyone for a week: five apps that work together, all at five stars, on the very same board.
+ * It shows what a deck is for before its apps are bought. [tricks]: the apps that make the chains, named on the screen.
+ * Compared by `economy-sim lent-decks` (docs/balance/lent-decks.md).
+ */
+enum class LentDeck(val id: String, val apps: List<String>, val tricks: List<String>) {
+    Guard("guard", listOf("flash", "phone", "secret", "meet", "sms"), listOf("flash", "secret")),
+    Pair("pair", listOf("match", "line", "chat", "reddit", "why"), listOf("match")),
+    Map("map", listOf("maps", "ctaxi", "grab", "ride", "travel"), listOf("maps", "ctaxi")),
+    Clock("clock", listOf("alarm", "memo", "sms", "contacts", "camera"), listOf("alarm", "camera")),
+    Copy("copy", listOf("dance", "camera", "gallery", "beat", "ott"), listOf("dance", "camera"));
+
+    companion object {
+        fun of(week: Long): LentDeck? = if (ContestTheme.of(week) != ContestTheme.Deck) null
+            else entries[Math.floorMod(Math.floorDiv(week + 3, 2L), entries.size.toLong()).toInt()]
     }
 }
 
@@ -33,7 +51,8 @@ enum class ContestTheme(val id: String) {
 data class ContestRun(val week: Long, val moves: List<RankMove>, val build: String)
 
 /**
- * Weekly contest against other players, decided by growth: everyone plays their own deck and upgrades. A run opens at
+ * Weekly contest against other players, decided by growth. On a deck week everyone swipes the same lent deck ([LentDeck]),
+ * on the others their own deck and upgrades. A run opens at
  * the points that growth is worth and adds what 30 swipes under the week's theme earn. The whole deck counts as growth,
  * but every board holds [KINDS] apps: on fewer kinds more rows match, and a small deck alone would win. A second list, the record
  * board, ranks [Play.gained] alone: the points won by swiping, best run of the week, everyone together, no reward.
@@ -72,11 +91,17 @@ object Contest {
         build.copy(active = five, appLevels = build.appLevels + five.filter { it !in build.appLevels }.associateWith { 1 })
     }
 
-    private fun engine(week: Long) = RankedBuild.engine(if (ContestTheme.of(week) == ContestTheme.Spam) SPAM_EVERY else 0, KINDS, ContestTheme.of(week) == ContestTheme.Plan)
+    private fun engine(week: Long) = RankedBuild.engine(if (ContestTheme.of(week) == ContestTheme.Spam) SPAM_EVERY else 0, KINDS)
+
+    private const val LENT_LEVEL = 130
+    /** The lent deck on nobody's game: the same levels, stars and nothing else, so the swiped points compare skill alone. */
+    fun lent(deck: LentDeck): GameState = GameState(rulesVersion = RankedBuild.engine().rules.version, rows = listOf(Row(1, RowKind.App, deck.apps.first())),
+        rng = 0, nextId = 2, energy = 1, level = LENT_LEVEL, active = deck.apps, appLevels = deck.apps.associateWith { 100 },
+        backup = Backup(cloud = Cloud(account = Account(premium = deck.apps.associateWith { 5 }))))
 
     fun board(week: Long, build: GameState): GameState {
         val theme = ContestTheme.of(week)
-        return RankedBuild.board(engine(week), seated(build), start(week), 0x5EED7000L + week,
+        return RankedBuild.board(engine(week), LentDeck.of(week)?.let(::lent) ?: seated(build), start(week), 0x5EED7000L + week,
             spamRows = if (theme == ContestTheme.Spam) SPAM_START else 0, fever = theme == ContestTheme.Fever)
     }
 

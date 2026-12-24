@@ -1,5 +1,12 @@
 # 화면 계약
 
+## 12-24 주간전 "두 수 작전" → "빌린 덱"
+- 주제 순서가 4주 한 바퀴: 빌린 덱 → 스팸 뒤집기 → 빌린 덱 → 피버 폭주. `ContestTheme.Plan` 삭제, `Deck`("deck") 추가.
+- `LentDeck`: guard·pair·map·clock·copy 다섯 덱이 차례로 나옴(10주 한 바퀴). 모두 ★5, 앱 레벨 100, Lv 130, 그 밖의 성장 없음. 계정과 관계없이 판이 똑같음. 성장 점수(`power`)는 자기 덱에서 옴.
+- 점수: 한 번에 이어 터진 n번째마다 n×10. `parts`는 `burst`(10점씩)와 `chain`(그 위로 더 받은 것).
+- `meta.contest`와 도전 중 `snapshot.contest`에 `lentDeck`(빌린 덱 주에만). `meta.contest.tricks`: 연쇄를 만드는 앱 id. 그 주의 `kinds`는 `stars` 5, `unlockLevel`이 붙고, 없는 앱은 `lent: true`.
+- 측정과 덱을 고른 근거: `docs/balance/lent-decks.md`
+
 
 ## 12-24 첫 초기화 뒤 속도, 강화 추천
 - `RuleSet.replayShapePermille`(growthV1 300): 옛 벽까지의 레벨 바닥이 시간에 비례하지 않고 앞에 몰림. 벽까지의 시간은 그대로

@@ -48,7 +48,7 @@ class ContestTest {
         val big = RankedBuild.of(grown(60, 60, 3).copy(backup = Backup(resets = 1, bestLevel = 60))); val small = RankedBuild.of(grown(12, 5).let { it.copy(active = it.active.take(3), appLevels = it.appLevels.filterKeys { id -> id in it.active.take(3) }) })
         assertTrue(big.active.size > 5 && RankedBuild.engine().minSlots(big) > 5)
         assertEquals(3, RankedBuild.engine(kinds = Contest.KINDS).planReach(Contest.board(2960, small)), "five apps still see two-move plans a drop ahead")
-        for (b in listOf(big, small)) for (w in 2960L..2962L) {
+        for (b in listOf(big, small)) for (w in listOf(2960L, 2962L)) {
             val play = Contest.Play(w, b)
             assertEquals(5, play.state.active.size); assertEquals(5, play.state.active.distinct().size)
             assertTrue(play.state.rows.filter { it.kind == RowKind.App }.all { it.app in play.state.active })
@@ -59,6 +59,31 @@ class ContestTest {
         assertTrue(big.active.containsAll(Contest.kinds(big)))
         assertEquals(small.active, Contest.kinds(small).take(3)); assertTrue(Contest.kinds(small).drop(3).none { it in small.appLevels })
         val s = WebSession(state = grown(12, 5), now = t); assertEquals(5, json(s.meta(t)).getValue("contest").jsonObject.getValue("kinds").jsonArray.size)
+    }
+
+    @Test fun aLentDeckIsTheSameGameForEveryone() {
+        val weeks = (2961L..2979L step 2)
+        assertTrue(weeks.all { ContestTheme.of(it) == ContestTheme.Deck } && (2960L..2980L step 2).all { LentDeck.of(it) == null })
+        assertEquals(LentDeck.entries.toSet(), weeks.mapNotNull(LentDeck::of).toSet()); assertEquals(LentDeck.Map, LentDeck.of(2961))
+        for (d in LentDeck.entries) {
+            assertEquals(5, d.apps.distinct().size); assertTrue(d.apps.all(Catalog::hasApp) && d.apps.containsAll(d.tricks) && d.tricks.isNotEmpty())
+        }
+        val small = RankedBuild.of(grown(12, 5)); val big = RankedBuild.of(grown(60, 60, 3))
+        for (w in weeks) {
+            val (a, b) = Contest.Play(w, small) to Contest.Play(w, big)
+            assertEquals(LentDeck.of(w)!!.apps, a.state.active); assertEquals(a.state.rows, b.state.rows)
+            var ms = 0L
+            while (!a.over(ms + 1_000)) { ms += 1_000
+                val id = a.engine.playHint(a.engine.tick(a.state, a.at(ms)), a.at(ms)).id!!; assertNotNull(a.swipe(id, ms)); assertNotNull(b.swipe(id, ms)) }
+            assertEquals(30, a.swipes); assertEquals(a.parts, b.parts, "what an account owns changes nothing on a lent deck")
+            assertTrue(a.parts.getValue("chain").second > 0 && a.power < b.power, "growth still opens the score")
+        }
+        val at = Contest.start(2961) + DAY_MS; val s = WebSession(state = grown(40, 30), now = at); val before = s.saveState()
+        val info = json(s.meta(at)).getValue("contest").jsonObject
+        assertEquals("map", info.getValue("lentDeck").jsonPrimitive.content)
+        assertEquals(LentDeck.Map.apps, info.getValue("kinds").jsonArray.map { it.jsonObject.getValue("id").jsonPrimitive.content })
+        s.contestStart(at); val end = play(s, at); assertEquals(end.int("gained"), Contest.verify(run(end)).gained)
+        assertEquals(before.active, s.saveState().active); assertEquals(before.appLevels, s.saveState().appLevels, "nothing borrowed is kept"); assertEquals(before.level, s.saveState().level)
     }
 
     @Test fun aWeakerDeckOrAResetKeepsThePlaceInTheRankings() {
@@ -172,7 +197,7 @@ class ContestTest {
             // the parts say where every point came from, and nothing outside the week's theme pays
             val parts = end.getValue("parts").jsonArray.map { it.jsonObject }
             assertEquals(end.int("points") - end.int("power"), parts.sumOf { it.int("points") })
-            val extra = when (ContestTheme.of(week)) { ContestTheme.Plan -> setOf("plan", "forecast"); ContestTheme.Spam -> setOf("spam"); ContestTheme.Fever -> setOf("fever") }
+            val extra = when (ContestTheme.of(week)) { ContestTheme.Deck -> setOf("chain"); ContestTheme.Spam -> setOf("spam"); ContestTheme.Fever -> setOf("fever") }
             assertTrue(parts.all { it.int("count") > 0 && it.getValue("id").jsonPrimitive.content in extra + "burst" })
             // the main game is untouched by the run
             assertEquals(saved.wallet, s.saveState().wallet)

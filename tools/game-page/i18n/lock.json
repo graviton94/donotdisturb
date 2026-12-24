@@ -2028,10 +2028,6 @@
 "4ec0049257",
 "a98c31aecd"
 ],
-"ui:contest_bonus_plan": [
-"e0e2c7b9a5",
-"b0fae6288c"
-],
 "ui:contest_by": [
 "f51717c978",
 "0ac055d379"
@@ -2047,6 +2043,10 @@
 "ui:contest_closing": [
 "ad2e199a1b",
 "1b34f6f647"
+],
+"ui:contest_deck_rule": [
+"f064799e3d",
+"58835acb78"
 ],
 "ui:contest_fever": [
 "0a7124b91d",
@@ -2088,6 +2088,14 @@
 "31e92669b9",
 "067cb258ff"
 ],
+"ui:contest_lent": [
+"2a8014ffd5",
+"13ca574c3d"
+],
+"ui:contest_lent_t": [
+"a31becd5e6",
+"2c9442c163"
+],
 "ui:contest_lost": [
 "ababc3289e",
 "c7c2a76ab5"
@@ -2115,14 +2123,6 @@
 "ui:contest_pass_first": [
 "77988007e6",
 "944569aafd"
-],
-"ui:contest_plan": [
-"5da264405c",
-"88705a23bc"
-],
-"ui:contest_plan_rule": [
-"ff0fb14f23",
-"558232ed2d"
 ],
 "ui:contest_practice": [
 "e6bf6c71d4",
@@ -2336,18 +2336,6 @@
 "27feffe443",
 "4d6549072b"
 ],
-"ui:ct_how_1": [
-"ce113ba4fc",
-"bcf0acbd87"
-],
-"ui:ct_how_2": [
-"30bdec6eec",
-"5e7fa43218"
-],
-"ui:ct_how_3": [
-"5d9e3cc286",
-"feeef3b82e"
-],
 "ui:ct_king_beat": [
 "669853e90a",
 "e08242cd68"
@@ -2372,13 +2360,13 @@
 "622c6aa62c",
 "2e725006c0"
 ],
+"ui:ct_p_chain": [
+"055d5f016e",
+"48cf9c71c3"
+],
 "ui:ct_p_fever": [
 "fbde76682f",
 "715c4524aa"
-],
-"ui:ct_p_forecast": [
-"8de4ba398d",
-"9e49642fe6"
 ],
 "ui:ct_p_grow": [
 "3a01a90f9d",
@@ -2387,10 +2375,6 @@
 "ui:ct_p_n": [
 "450e99622e",
 "7118d5258a"
-],
-"ui:ct_p_plan": [
-"5da264405c",
-"dfd383b6f4"
 ],
 "ui:ct_p_spam": [
 "8ca56e8435",
@@ -3039,6 +3023,10 @@
 "ui:fh_ct_b": [
 "32900d48fd",
 "88cf3d8a46"
+],
+"ui:fh_ct_l": [
+"733609ee95",
+"5db0785d63"
 ],
 "ui:fh_data_a": [
 "ecc113559a",
@@ -4624,6 +4612,26 @@
 "ea19f413b1",
 "a2aa8e72d6"
 ],
+"ui:lent_clock": [
+"35badfca98",
+"bde4e10f33"
+],
+"ui:lent_copy": [
+"471fc4df11",
+"d7b3320c18"
+],
+"ui:lent_guard": [
+"1468907816",
+"d28620cb70"
+],
+"ui:lent_map": [
+"4544f0f6af",
+"86860bef75"
+],
+"ui:lent_pair": [
+"1af2b46309",
+"0110f8aca7"
+],
 "ui:less_shake_flashes_and_debris": [
 "a67f8384cc",
 "bd2e22ee4c"
@@ -4715,6 +4723,14 @@
 "ui:lg_upto": [
 "8df4a7de3d",
 "7fb5f08970"
+],
+"ui:ln_shop": [
+"956dcd6fa0",
+"5b069e0e59"
+],
+"ui:ln_star": [
+"c3e7227a7b",
+"939931b748"
 ],
 "ui:loading": [
 "20b98a367f",
