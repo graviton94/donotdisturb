@@ -121,10 +121,10 @@ data class CommerceOffers(
 @Serializable
 data class SettledReturn(
     /** The host's departure clock, 0 = unknown. */
-    val departedAt: Long,
-    val at: Long,
+    val departedAt: Long = 0,
+    val at: Long = 0,
     /** What one ad may still add to; 0 once used or closed by a reset. */
-    val paid: BigInteger,
+    val paid: BigInteger = BigInteger.ZERO,
 )
 
 @Serializable
