@@ -284,6 +284,8 @@ data class RuleSet(
     val deckUpgradePilot: Boolean = false,
     val recoveryJobPilot: Boolean = false,
     val megaBurstBonusPilot: Boolean = false,
+    /** With the pilot on, one Mega burst adds at most this ‰ of its own pay. Stars raise the capped bonus. */
+    val megaBurstBonusPermille: Int = 400,
     val megaIncomeIsolationPilot: Boolean = false,
     /** Fraction of the adaptive bonus admitted to the recent income sample. The paid bonus is unchanged. */
     val megaRateFeedbackPermille: Int = 1_000,
@@ -292,6 +294,8 @@ data class RuleSet(
     val appEffectRefresh: AppEffectPilot = AppEffectPilot.Off,
     /** Qualifying swipes per late-chain goal; zero leaves the live economy unchanged. */
     val lateChainGoalMoves: Int = 0,
+    /** Late-chain goals are offered from this level, at a new best level only. */
+    val lateChainGoalFrom: Int = LateChainGoals.minLevel,
     /** Qualifying swipes for a late app purchase or app-rank goal. Zero disables the pilot. */
     val latePurchaseGoalMoves: Int = 0,
     val lateProgressionPilot: Boolean = false,
@@ -767,7 +771,8 @@ data class RuleSet(
 
         /** Single integration point for host, JVM server and economy runs. */
         fun growthV1() = play().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
-            growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true)
+            growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true,
+            megaBurstBonusPilot = true, lateChainGoalMoves = 50)
 
         fun log10(n: BigInteger): Double {
             val str = n.toString()

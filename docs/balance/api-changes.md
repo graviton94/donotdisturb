@@ -1,5 +1,18 @@
 # 화면 계약
 
+## 연쇄 목표가 성장판에서 켜짐 · 아마좀 보너스 상한 (12/24, 사용자 승인)
+
+- **연쇄 목표.** 클라우드 동기화를 한 번 이상 했고, 이번 회차 레벨이 Lv 90 이상이면서 지금까지의 최고 기록에 닿았고, 아직 안 열린 앱이 남아 있을 때만 켜짐. **한 번 밀어서 3번 이상 터지면** 1번으로 셈. 50번을 채우면 다음 레벨까지 모자란 P를 그 자리에서 한 번 받고 레벨이 오름. 그 전에 평소대로 레벨이 오르면 세던 횟수는 사라지고 새 레벨에서 0부터 다시 셈. 공장 초기화·동기화를 하면 사라짐. 도전·순위전·주간전에서는 세지도 주지도 않음. 숫자는 규칙에서 바뀔 수 있으니 화면은 아래 값을 그대로 쓸 것.
+- **`lateChainGoal`**(`snapshot`, `swipe().state`): 켜져 있을 때만 옴.
+  - 진행: `qualifyingMoves` / `requiredMoves`. 한 번 밀 때 필요한 터짐 수: `requiredPhysicalBursts`(3).
+  - 여는 것: `nextLevel`(이번에 채우면 닿는 레벨), `app`(그 길 끝에 열리는 앱 id), `appUnlockLevel`(그 앱이 열리는 레벨). `nextLevel == appUnlockLevel`이면 이번 목표가 바로 그 앱을 엶.
+  - 금액: `remainingP`(지금 모자란 P), `quotedP`(받을 수 있는 최대). `Short` 짝이 있음.
+  - `qualifyingMoves == requiredMoves`인데 아직 남아 있으면 한 번 밀기 지급 한도에 걸린 것. 다음에 3번 이상 터질 때 받음.
+- **`lateChainGoalOpensAt`**(새 필드): 목표가 꺼져 있지만 이 레벨에 닿으면 켜짐(초기화 뒤 최고 기록을 따라잡는 동안). 남은 앱이 없으면 안 옴. `lateChainGoal`과 함께 오지 않음.
+- **`swipe().lateChainStep {app, level, qualifyingMoves, requiredMoves, done}`**(새 필드): 이번 밀기가 1번으로 세졌을 때만 옴. `done`이면 받고 레벨이 오른 것. 이때 `state.lateChainGoal`은 이미 다음 목표(0번)라서 채워진 막대는 이 값으로 그림.
+- **`swipe().lateChainPaidP`**(그대로): 목표로 받은 P. `earned`에는 없고 `walletPaid`에는 있음. 레벨업 연출은 원래 `beats`의 `levelUp`으로 옴.
+- **아마좀 보너스**는 그 터짐이 번 P의 40%까지만(별 효과는 그 위에 곱함). `earned`에 이미 들어 있음. Lv 94 전의 정해진 보너스는 그대로. `panel().timedIncomeRewards.megaCapPermille`(새 필드, 400)이 상한 비율이고, 옆의 `mega` 견적은 상한을 넣기 전 금액.
+
 ## 성장판 하나로 · 덱만 강화 · 산 앱은 보관함 먼저 (12/23, 사용자 승인)
 
 - **규칙은 성장판 하나.** `WebSession()`의 기본값과 개발 서버의 기본값이 `RuleSet.growthV1()`. 폰 앱(`GameBridge.kt`)은 세션을 만들 때 규칙을 따로 넘기지 않으므로 새로 시작·불러오기·데이터 초기화가 모두 성장판으로 켜짐. 옛 규칙은 연구용으로만 `serve … --old-rules`. 예전 저장 호환은 따로 챙기지 않음(공개한 적 없음).
@@ -1784,7 +1797,7 @@ JVM 개발 서버의 `--board-tools`를 켜면 본편의 `snapshot().boardTools`
 }
 ```
 
-목표가 정산된 `swipe()`의 최상위 필드에는 `lateChainPaidP`·`lateChainPaidPShort`가 추가되고, `walletPaid`·`walletPaidShort`에는 목표 지급까지 포함된다. `earned`는 일반 지급 그대로다. 기존 `levelUp`과 해금 카드가 이 레벨 상승에도 적용된다. 별도 수령 API는 없으며 저장에는 선택 필드 `lateChainGoal`이 남는다. 출시 규칙 기본값에서는 응답과 저장 필드가 생기지 않는다.
+목표가 정산된 `swipe()`의 최상위 필드에는 `lateChainPaidP`·`lateChainPaidPShort`가 추가되고, `walletPaid`·`walletPaidShort`에는 목표 지급까지 포함된다. `earned`는 일반 지급 그대로다. 기존 `levelUp`과 해금 카드가 이 레벨 상승에도 적용된다. 별도 수령 API는 없으며 저장에는 선택 필드 `lateChainGoal`이 남는다. 성장판에서는 켜져 있다(맨 위 12/24 항목).
 
 ```json
 {

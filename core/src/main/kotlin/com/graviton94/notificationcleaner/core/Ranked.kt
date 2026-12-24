@@ -66,7 +66,8 @@ object RankedBuild {
     fun engine(edition: Int, spamEverySwipes: Int = 0): Engine {
         require(edition in 0..1)
         return engines.getOrPut(edition to spamEverySwipes) {
-            val r = (if (edition == 1) RuleSet.growthV1() else RuleSet.play()).copy(firstRunFreeSwipes = 0)
+            // Ranked boards keep the player's level, so a goal for the next level must not count or pay there.
+            val r = (if (edition == 1) RuleSet.growthV1() else RuleSet.play()).copy(firstRunFreeSwipes = 0, lateChainGoalMoves = 0)
             Engine(if (spamEverySwipes > 0) r.copy(spamEverySwipes = spamEverySwipes) else r)
         }
     }

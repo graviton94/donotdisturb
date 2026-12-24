@@ -269,4 +269,98 @@ class LateChainGoalsTest {
         assertEquals(2, weak.state.latePurchaseGoal?.qualifyingMoves)
         assertEquals(ZERO, weak.lateChainPaid)
     }
+
+    private val growth = Engine(RuleSet.growthV1())
+    private val goalMoves = growth.rules.lateChainGoalMoves
+
+    private fun grown(done: Int = 0): GameState {
+        val level = growth.rules.lateChainGoalFrom
+        val s = growth.newGame(now, 6, Backup(bestLevel = level, resets = 12, cloud = Cloud(syncs = 2))).copy(
+            level = level, runEarned = growth.rules.levelCeil(level, 0), appLevels = apps.associateWith { 1 }, active = apps)
+        val goal = assertNotNull(LateChainGoals.current(growth, s))
+        return chain(s.copy(lateChainGoal = if (done > 0) goal.copy(qualifyingMoves = done) else null))
+    }
+
+    /** The first row of [s] whose swipe really clears three groups. */
+    private fun qualifying(e: Engine, s: GameState): SwipeOutcome = s.rows.firstNotNullOf { row ->
+        e.swipe(s, row.id, now)?.takeIf { o -> o.beats.count { it is Beat.Burst } >= LateChainGoals.requiredPhysicalBursts }
+    }
+
+    @Test fun growthRulesShipTheGoalAndTheCapWhileOldRulesStayAsTheyWere() {
+        assertTrue(goalMoves > 0)
+        assertTrue(growth.rules.megaBurstBonusPilot)
+        for (old in listOf(RuleSet(), RuleSet.live(), RuleSet.play())) {
+            assertEquals(0, old.lateChainGoalMoves)
+            assertEquals(false, old.megaBurstBonusPilot)
+        }
+        val s = grown()
+        assertNull(LateChainGoals.current(growth, s.copy(level = s.level - 1)))
+        assertEquals(s.level, LateChainGoals.opensAt(growth, s.copy(level = s.level - 1)))
+        assertNull(LateChainGoals.opensAt(growth, s))
+        assertNull(LateChainGoals.opensAt(growth, s.copy(level = 1, backup = s.backup.copy(bestLevel = 124))))
+    }
+
+    @Test fun growthGoalPaysTheNextLevelOnceAndStartsOver() {
+        val s = grown(goalMoves - 1)
+        val paid = qualifying(growth, s)
+        val plain = assertNotNull(Engine(growth.rules.copy(lateChainGoalMoves = 0)).let { qualifying(it, s) })
+        assertTrue(paid.lateChainPaid > ZERO)
+        assertEquals(plain.earned, paid.earned)
+        assertEquals(plain.state.earnRate, paid.state.earnRate)
+        assertEquals(plain.state.wallet + paid.lateChainPaid, paid.state.wallet)
+        assertEquals(growth.rules.levelCeil(s.level + 1, 0), paid.state.runEarned)
+        assertEquals(s.level + 1, paid.state.level)
+        assertNull(paid.state.lateChainGoal)
+        val again = qualifying(growth, chain(paid.state))
+        assertEquals(ZERO, again.lateChainPaid)
+        assertTrue((again.state.lateChainGoal?.qualifyingMoves ?: 0) <= 1)
+    }
+
+    @Test fun growthResetClearsTheCountAndTheNextRunWaitsForTheOldBest() {
+        val s = grown(goalMoves - 1).copy(prestigeRhythm = PrestigeRhythm(resetReady = true, resetSuggested = true))
+        val reset = assertNotNull(growth.factoryReset(s, now))
+        assertNull(reset.lateChainGoal)
+        assertNull(LateChainGoals.current(growth, reset))
+        assertEquals(s.level, LateChainGoals.opensAt(growth, reset))
+    }
+
+    @Test fun challengeAndRankedBoardsNeverCountOrPayAGoal() {
+        val s = grown(goalMoves - 1)
+        val challenge = s.copy(challengeBoard = true)
+        for (row in challenge.rows) growth.swipe(challenge, row.id, now)?.let {
+            assertEquals(ZERO, it.lateChainPaid)
+            assertEquals(goalMoves - 1, it.state.lateChainGoal?.qualifyingMoves)
+        }
+        val build = RankedBuild.of(s)
+        assertNull(build.lateChainGoal)
+        for (edition in 0..1) {
+            val e = RankedBuild.engine(edition)
+            assertEquals(0, e.rules.lateChainGoalMoves)
+            val board = chain(RankedBuild.board(e, build, now, 7))
+            assertNull(LateChainGoals.current(e, board))
+            for (row in board.rows) e.swipe(board, row.id, now + 1)?.let {
+                assertEquals(ZERO, it.lateChainPaid)
+                assertNull(it.state.lateChainGoal)
+            }
+        }
+    }
+
+    @Test fun pageSeesTheGoalTheCountedSwipeAndWhereItOpensAgain() {
+        fun json(text: String) = Json.parseToJsonElement(text).jsonObject
+        val s = grown(goalMoves - 1)
+        val row = s.rows.first { r -> growth.swipe(s, r.id, now)?.let { it.lateChainPaid > ZERO } == true }
+        val session = WebSession(growth, s, now)
+        val goal = json(session.snapshot(now)).getValue("lateChainGoal").jsonObject
+        assertEquals((goalMoves - 1).toString(), goal.getValue("qualifyingMoves").jsonPrimitive.content)
+        assertEquals(goalMoves.toString(), goal.getValue("requiredMoves").jsonPrimitive.content)
+        assertEquals("3", goal.getValue("requiredPhysicalBursts").jsonPrimitive.content)
+        assertEquals((s.level + 1).toString(), goal.getValue("nextLevel").jsonPrimitive.content)
+        val step = json(session.swipe(row.id, now)).getValue("lateChainStep").jsonObject
+        assertEquals(goalMoves.toString(), step.getValue("qualifyingMoves").jsonPrimitive.content)
+        assertEquals("true", step.getValue("done").jsonPrimitive.content)
+        assertEquals(goal.getValue("app"), step.getValue("app"))
+        val below = json(WebSession(growth, s.copy(level = s.level - 1, lateChainGoal = null), now).snapshot(now))
+        assertNull(below["lateChainGoal"])
+        assertEquals(s.level.toString(), below.getValue("lateChainGoalOpensAt").jsonPrimitive.content)
+    }
 }
