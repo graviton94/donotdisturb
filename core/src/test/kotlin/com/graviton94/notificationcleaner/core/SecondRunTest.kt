@@ -1,8 +1,10 @@
 package com.graviton94.notificationcleaner.core
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -43,5 +45,18 @@ class SecondRunTest {
         val first = climb(0); val again = climb(40)
         assertTrue("again" !in first && first.getValue("unlocks").jsonArray.none { "seen" in it.jsonObject })
         assertTrue("again" in again && again.getValue("unlocks").jsonArray.all { "seen" in it.jsonObject })
+    }
+
+    @Test fun theWayToTheFirstFileIsAGoalUntilItPays() {
+        fun progress(share: Double): Pair<Int, Boolean> {
+            val best = rules.levelP(24)
+            val s = atWall(2, .1).let { it.copy(level = 23, runEarned = (best.toBigDecimal() * share.toBigDecimal()).toBigInteger(),
+                backup = it.backup.copy(bestRunP = best, bestLevel = 24, lifetime = rules.backupFilesExact(best, 24, Backup()).toLong())) }
+            val o = Json.parseToJsonElement(WebSession(engine, s, now).snapshot(now)).jsonObject
+            return o.getValue("resetProgress").jsonObject.getValue("permille").jsonPrimitive.int to (o.getValue("backupFilesNow").jsonPrimitive.int > 0)
+        }
+        val early = progress(.2); val near = progress(.9); val past = progress(3.0)
+        assertTrue(early.first in 1 until near.first && near.first < 1000 && !near.second, "$early $near")
+        assertEquals(1000 to true, past)
     }
 }

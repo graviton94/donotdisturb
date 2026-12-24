@@ -613,6 +613,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 audit?.payment("run_pay:${run.id}", s, paid.state, t)
                 tl.activeP += paid.p
                 s = paid.state
+                if (System.getenv("SIM_RUN_ALL") == "1") repeat(run.counted - 1) { s = com.graviton94.notificationcleaner.core.RunPay.finish(meta, shop, s, run, com.graviton94.notificationcleaner.core.RunTally(limit, limit, 1, 0, 5), limit, t).state }
             }
             if (screenOnly && s.account.missionDay < com.graviton94.notificationcleaner.core.dayOf(t)) {
                 val claimed = meta.claimMissions(shop, s, t) ?: s

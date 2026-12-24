@@ -161,4 +161,12 @@ class FirstRunTest {
         assertEquals("upgrade", first(0).kind)
         assertEquals("buy" to "papago", first(250).let { it.kind to it.id })
     }
+
+    @Test fun theShownDeckPowerDoesNotCollapseWhenTheFirstRunBoostEnds() {
+        val e = Engine(RuleSet.growthV1())
+        val s = e.newGame(1_800_000_000_000L, 1).copy(level = e.rules.resetLevel - 1)
+        val next = s.copy(level = e.rules.resetLevel)
+        assertTrue(e.deckPower(next) * valueOf(2) < e.deckPower(s), "the boost itself still ends")
+        assertTrue(e.shownPower(next, e.deckPower(next)) >= e.shownPower(s, e.deckPower(s)) - valueOf(1))
+    }
 }

@@ -6,7 +6,7 @@ import kotlinx.serialization.json.*
 internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String): JsonArray = buildJsonArray {
     val planner = StarDeck(e,s)
     val routes = StarRoute(e)
-    val currentPower by lazy { planner.power(s.active) }
+    val currentPower by lazy { e.shownPower(s, planner.power(s.active)) }
     fun route(r: StarRoute.Route) = buildJsonObject {
         put("tickets",r.units)
         put("data",r.data)
@@ -65,7 +65,7 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
                 put("lostSustain",JsonArray((planner.sustain - deck.toSet()).map(::JsonPrimitive)))
                 put("apps",JsonArray(deck.map(::JsonPrimitive)))
                 put("removed",JsonArray((s.active - deck.toSet()).map(::JsonPrimitive)))
-                val power = planner.power(deck)
+                val power = e.shownPower(s, planner.power(deck))
                 if (e.rules.growthEdition==1) {
                     planner.lostMutation(deck)?.let { put("lostMutation",it) }
                     put("lowerBasePower",power<currentPower)
@@ -126,7 +126,7 @@ internal fun readyStarSets(e: Engine, s: GameState): JsonArray = buildJsonArray 
 internal fun starCombinations(e: Engine, s: GameState): JsonArray = buildJsonArray {
     val routes = StarRoute(e)
     val planner = StarDeck(e,s)
-    val currentPower by lazy { planner.power(s.active) }
+    val currentPower by lazy { e.shownPower(s, planner.power(s.active)) }
     val catalog = StarEvolution.setsFor(e.rules).asReversed()
     for (mask in 1 until (1 shl catalog.size)) {
         if (mask.countOneBits()<2) continue
@@ -153,7 +153,7 @@ internal fun starCombinations(e: Engine, s: GameState): JsonArray = buildJsonArr
                 put("apps",JsonArray(deck.map(::JsonPrimitive)))
                 put("lostSustain",JsonArray((planner.sustain - deck.toSet()).map(::JsonPrimitive)))
                 val proposed = s.copy(active=deck)
-                val proposedPower = planner.power(deck)
+                val proposedPower = e.shownPower(s, planner.power(deck))
                 put("beforePowerShort",short(currentPower))
                 put("powerShort",short(proposedPower))
                 put("lowerBasePower",proposedPower<currentPower)

@@ -725,12 +725,18 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun deckSizeBonus(size: Int): Int = if (size < 4) 0 else rules.deckFourthPermille + rules.deckSlotPermille * (size - 4)
 
+    /** What the first run adds to direct income before the first factory reset opens, in per mille; 1000 from then on. */
+    internal fun openingPermille(s: GameState): Long = if (rules.progressionV3 && firstRun(s) && s.level < rules.resetLevel &&
+        s.backup.lifetimeExact.signum() == 0)
+        (rules.firstRunStartPermille.takeIf { it > 0 && s.level < 10 } ?: rules.firstRunLatePermille.takeIf { it > 0 && s.level >= 13 } ?: rules.v3OpeningManualPermille).toLong() else 1_000
+
+    /** The deck's power as a screen shows it: the first run's income boost is not the deck's, and its end must not look like the deck getting weaker. */
+    internal fun shownPower(s: GameState, power: BigInteger): BigInteger = power * BigInteger.valueOf(1_000) / BigInteger.valueOf(openingPermille(s))
+
     fun manualP(s: GameState, value: BigInteger, deckSize: Int = s.active.size): BigInteger {
         val stage = (maxOf(s.level, s.backup.bestLevel) - 35).coerceIn(0, 25)
         val scale = rules.manualSourceAfterValve.toLong() * (1_000 + stage * rules.manualIncomeRampPermille) / 1_000 * (1_000 + deckSizeBonus(deckSize)) / 1_000
-        val opening = if (rules.progressionV3 && firstRun(s) && s.level < rules.resetLevel &&
-            s.backup.lifetimeExact.signum() == 0)
-            (rules.firstRunStartPermille.takeIf { it > 0 && s.level < 10 } ?: rules.firstRunLatePermille.takeIf { it > 0 && s.level >= 13 } ?: rules.v3OpeningManualPermille).toLong() else 1_000
+        val opening = openingPermille(s)
         return if (opening == 1_000L) value * BigInteger.valueOf(scale) / BigInteger.valueOf(1_000)
             else value * BigInteger.valueOf(scale * opening) / BigInteger.valueOf(1_000_000)
     }
@@ -2230,7 +2236,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 sources?.add("firewall")
             }
         }
-        if (rules.choiceBoard && !state.challengeBoard && !preview && (usesBattery || guided) && !swapping) {
+        // Fever's free swipes count too: a three-burst chain that leaves the board goal standing reads as a bug.
+        if (rules.choiceBoard && !state.challengeBoard && !preview && !swapping) {
             val goal = state.boardGoal
             if (physicalBursts >= goal.chain) {
                 if (forecastHit && physicalBursts >= 2 && usesBattery) {

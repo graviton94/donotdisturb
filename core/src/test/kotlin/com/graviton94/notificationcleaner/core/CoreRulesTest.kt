@@ -284,6 +284,19 @@ class CoreRulesTest {
     }
 
     @Test
+    fun theBestDeckIsNeverWeakerThanAnySingleSwapAndEndsQuiet() {
+        val g = Engine(RuleSet.growthV1())
+        val ids = Catalog.apps.filter { it.unlockLevel <= 24 }.map { it.id }
+        val s = g.newGame(now, 1).copy(level = 24, appLevels = ids.withIndex().associate { (i, id) -> id to 5 + i * 7 % 40 },
+            active = ids.take(g.maxSlots(g.newGame(now, 1).copy(level = 24))), backup = Backup(bestLevel = 24, resets = 2))
+        val best = assertNotNull(g.bestDeck(s))
+        assertTrue(g.canSetDeck(s, best.apps))
+        assertEquals(g.deckPower(s.copy(active = best.apps)), best.after)
+        for (id in ids - s.active.toSet()) assertTrue(best.after >= g.deckOffer(s, id)!!.after, id)
+        assertNull(g.bestDeck(s.copy(active = best.apps)), "nothing left to improve")
+    }
+
+    @Test
     fun aDeckOfferNamesTheStrongestPlaceForAStoredApp() {
         val s = e.newGame(now, 1).copy(level = 8, appLevels = mapOf("alarm" to 30, "weather" to 30, "memo" to 1, "phone" to 30),
             active = listOf("alarm", "weather", "memo"))

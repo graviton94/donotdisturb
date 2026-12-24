@@ -1084,7 +1084,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .dk-t{position:relative;height:92px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;background:var(--m-s-high,var(--card));border:1.5px solid transparent;color:inherit;font-family:var(--font);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .15s,border-color .15s,box-shadow .15s}
 .dk-t img{width:40px;height:40px;border-radius:11px;pointer-events:none}.dk-t .fr{width:52px;height:52px;margin:-6px 0 -6px;pointer-events:none}
 .dk-t b{max-width:100%;font:700 11.5px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t span{font:600 10.5px/1.1 var(--font);color:var(--m-on-sv);white-space:nowrap}
-.dk-head{align-items:center}.dk-head .dk-size{margin:0 auto 0 8px;padding:5px 9px;border-radius:99px;background:#D9F6E3;color:#0E6B35;font:800 12.5px/1 var(--font);white-space:nowrap}.dk-t.empty:has(small){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px}.dk-t.empty small.dn{color:#C62828}.dk-t.empty:has(small) i{position:static;margin:0;line-height:1}.dk-t.empty small{font:800 12px/1 var(--font);color:#12733B}.dk-t.empty small.soon{color:#2F5BD8;white-space:nowrap;font-size:11px;letter-spacing:-.3px}.dk-head>span{margin-left:auto}.dk-head .dk-auto{height:30px;padding:0 12px;margin-left:8px;font-size:12.5px;gap:4px}.dk-head .dk-auto .ic{color:#fff}
+.dk-head{align-items:center}.dk-auto em{margin-left:5px;font:800 12.5px/1 var(--font);font-style:normal}.dk-head .dk-size{margin:0 auto 0 8px;padding:5px 9px;border-radius:99px;background:#D9F6E3;color:#0E6B35;font:800 12.5px/1 var(--font);white-space:nowrap}.dk-t.empty:has(small){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px}.dk-t.empty small.dn{color:#C62828}.dk-t.empty:has(small) i{position:static;margin:0;line-height:1}.dk-t.empty small{font:800 12px/1 var(--font);color:#12733B}.dk-t.empty small.soon{color:#2F5BD8;white-space:nowrap;font-size:11px;letter-spacing:-.3px}.dk-head>span{margin-left:auto}.dk-head .dk-auto{height:30px;padding:0 12px;margin-left:8px;font-size:12.5px;gap:4px}.dk-head .dk-auto .ic{color:#fff}
 .dk-info{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:38px;margin:8px 0 2px;border:0;border-radius:12px;background:color-mix(in srgb,var(--m-primary) 12%,transparent);color:var(--m-primary);font:800 13px/1 var(--font);cursor:pointer}
 .dk-t.empty i{font:900 24px/1 var(--font)}.dk-t.empty{height:auto;min-height:54px;background:transparent;border:1.5px dashed var(--m-outline,var(--dash));color:var(--m-on-sv);font:600 12px/1 var(--font)}
 .dk-t.sel{border-color:var(--m-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-primary) 25%,transparent);transform:translateY(-2px)}
@@ -3178,8 +3178,15 @@ function chainGoal(st) {
 const tipChain = g => ({ title: $t('cg_help', g.bursts), icon: ico(g.id, 0), val: g.now + '/' + g.need, bar: g.now / Math.max(1, g.need), line: $t('cg_line', g.need, g.lv), pay: $t('cg_pay', g.unlock, appName(g.id)) });
 // the last levels before the first factory reset: a countdown to it, unless an app can be bought right now
 const RESET_IMG = '<img src="img/ui/asset/asset-resets.webp" alt="">';
-const resetGoal = st => st?.firstResetPermille == null || chal || st.shopApps?.[0]?.canBuy ? null : { kind: 'reset', id: 'reset', name: $t('fr_chip'), pct: Math.floor(st.firstResetPermille / 10), lv: st.resetLevel };
-const tipReset = g => ({ title: $t('fr_goal'), icon: RESET_IMG, val: g.pct + '%', bar: g.pct / 100, line: $t('fr_line', g.lv), pay: $t('fr_pay') });
+const resetGoal = st => {
+  if (!st || chal) return null;
+  if (st.firstResetPermille != null) return st.shopApps?.[0]?.canBuy ? null : { kind: 'reset', id: 'reset', name: $t('fr_chip'), pct: Math.floor(st.firstResetPermille / 10), lv: st.resetLevel };
+  // later runs: an app worth buying comes first; else the way to the first file, then how many a reset gives now
+  const r = st.resetProgress; if (!r || !r.suggested && appWant(st)) return null;
+  const n = st.prestigePayout?.files, files = r.permille >= 1000 && n != null && L(n) > 0;
+  return { kind: 'reset', id: 'reset', name: $t('fr_chip'), pct: Math.floor(r.permille / 10), files: files ? '+' + shortOf(n, st.prestigePayout.filesShort) : '', go: files, ready: !!(files && r.suggested) };
+};
+const tipReset = g => g.lv == null ? { title: $t('fr_chip'), icon: RESET_IMG, val: g.pct + '%', bar: g.pct / 100, line: $t('fr_over') } : ({ title: $t('fr_goal'), icon: RESET_IMG, val: g.pct + '%', bar: g.pct / 100, line: $t('fr_line', g.lv), pay: $t('fr_pay') });
 const goalIcon = g => g.kind === 'reset' ? RESET_IMG : ico(g.id);
 function appGoal(st) {
   const list = st?.shopApps || [], says = (st?.nextActions || []).find(a => a.kind === 'buy'), top = list[0]?.helps && BigInt(st.wallet) >= BigInt(list[0].price) && list[0], app = top || says && list.find(a => a.id === says.id) || list[0];   // the same app the shop puts on top
@@ -5108,8 +5115,8 @@ document.addEventListener('click', e => {
   e.preventDefault();
 }, true);
 scrimEl.addEventListener('click', e => {   // the dimmed tab bar still works: another tab opens at once instead of only closing this one
-  const b = sheetKind && sheetEl.classList.contains('open') && !$('dock').hidden && [...document.querySelectorAll('#dock [data-dock]')].find(x => { const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
-  if (b && b.dataset.dock !== sheetKind) { sfx.snap(); buzz(8); openSheet(b.dataset.dock); return; }
+  const menu = shadeEl.classList.contains('open'), b = (menu || sheetKind && sheetEl.classList.contains('open')) && !$('dock').hidden && [...document.querySelectorAll('#dock [data-dock]')].find(x => { const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+  if (b && b.dataset.dock !== sheetKind) { sfx.snap(); buzz(8); if (menu) shadeEl.classList.remove('open'); openSheet(b.dataset.dock); return; }
   closeAll();
 }); $('sheet-x').addEventListener('click', () => { stopCosClips(); scrimEl.classList.remove('exchange-scrim'); sheetEl.classList.remove('open'); sheetKind = null; if (sheetFromShade) openShade(); else closeAll(); });
 // Android back button (MainActivity asks the page first): close the top layer, like any phone app.
@@ -5227,7 +5234,7 @@ function shadeTiles() {
   const T = [
     ['shop', $t('app_store'), newApps ? $t('new_app', newApps) : $t('look_around'), newApps > 0],
     ['up', $t('upgrade'), proReady ? $t('pro_ready') : cheap ? $t('upgrade_all') : boostReady ? $t('boost_ready') : $t('up_tile_apps', apps.filter(a => a.active).length), cheap || proReady || boostReady],
-    ['deck', $t('deck'), cardReady ? $t('new_card_ready') : slotFree ? $t('card_slot_free') : $t('slots', st.deck, P.maxSlots), cardReady || slotFree],
+    ['deck', $t('deck'), cardReady ? $t('new_card_ready') : slotFree ? $t('card_slot_free') : P.deckBest?.permille >= 50 ? $t('deck_auto') : $t('slots', st.deck, P.maxSlots), cardReady || slotFree || P.deckBest?.permille >= 50],
     ['data', $t('top_up_data'), `${fmt(P.bm ? P.bm.data : 0)}`, false],
     ['reset', $t('reset'), P.canReset ? $t('files', S?.prestigePayout?.files ? shortOf(S.prestigePayout.files, S.prestigePayout.filesShort) : shortOf(st.backupFilesNow)) : $t('from_lv', st.resetLevel), !!(P.canReset && S?.prestigeRhythm?.resetSuggested)],
     ['pass', $t('go_faster'), P.bm && P.bm.passActive ? $t('pass_days', S?.activeSpeedPass?.leftMs ? Math.ceil(S.activeSpeedPass.leftMs / 864e5) : P.bm.passDaysLeft) : $t('pass_tile'), false],
@@ -5382,6 +5389,7 @@ async function openSheet(kind) {
   if (swap) { body.style.pointerEvents = 'none'; actTrace('sheet', 'swap', sheetKind, kind); }
   const swapTo = sheetKind !== kind;
   if (sheetKind !== kind) { clearMiruSheetHint(); endDockHint(kind); if (kind === 'ach') achTab = null; }
+  if (kind === 'deck' && swapTo) deckPowerShown = null;   // the change is of what happens here, not since the last visit
   if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;
   if (kind === 'premium' && (sheetKind !== 'premium' || !sheetEl.classList.contains('open'))) premOrder = null;  // fresh order on each opening
   sheetPrevKind = sheetKind; sheetKind = kind; sheetFresh = true;
@@ -5435,7 +5443,7 @@ function renderDeck(b, st, apps) {
   const freeOf = a => a?.deckOffer?.freePermille, inFree = deckSel?.from === 'own' ? freeOf(byId[deckSel.id]) : Math.max(...rest.map(a => freeOf(a) ?? -1e9)), slotFrom = Math.min(...rest.map(a => a.deckOffer && !a.deckOffer.replaces && a.deckOffer.joinLevel || Infinity));
   const slotSays = inFree > 0 || deckSel?.from === 'own' && inFree != null ? `<small class="${inFree > 0 ? '' : 'dn'}">${offMark(inFree)}</small>` : slotFrom < Infinity && !deckSel ? `<small class="soon">${$t('off_from', slotFrom)}</small>` : '';
   b.innerHTML = `<div class="dk-power" id="dk-power"><img src="img/ui/deck-power.webp" alt=""><span>${$t('deck_power')}</span><b id="dk-pw">${P.deckPowerShort || ''}</b><em id="dk-pwd"></em><i class="dk-flash"></i></div>${HSD() ? setHeroHTML() : ''}
-    <div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b>${P.deckSizeBonusPermille ? `<em class="dk-size">${$t('deck_size_bonus', Math.round(P.deckSizeBonusPermille / 10))}</em>` : `<span>${$t('deck_min', minN)}</span>`}<button class="mbtn green dk-auto" data-dkauto>${ic('star', 'width:15px;height:15px')}${$t('deck_auto')}</button></div>
+    <div class="dk-head"><b>${$t('deck_count', act.length, P.maxSlots)}</b>${P.deckSizeBonusPermille ? `<em class="dk-size">${$t('deck_size_bonus', Math.round(P.deckSizeBonusPermille / 10))}</em>` : `<span>${$t('deck_min', minN)}</span>`}<button class="mbtn ${P.deckBest ? 'green' : 'tonal'} dk-auto" data-dkauto>${ic('star', 'width:15px;height:15px')}${$t('deck_auto')}${P.deckBest ? `<em>▲${P.deckBest.permille >= 2000 ? '×' + (1 + P.deckBest.permille / 1000).toFixed(1) : (Math.round(P.deckBest.permille / 10) || 1) + '%'}</em>` : ''}</button></div>
     <div class="dk-wrap"><svg class="dk-beam" id="dk-beam"></svg><div class="dk-slots ${deckSel?.from === 'own' ? 'pick' : ''}" style="--cols:${P.maxSlots <= 5 ? P.maxSlots : Math.ceil(P.maxSlots / 2)}">${Array.from({ length: P.maxSlots }, (_, i) => act[i] ? deckTile(act[i], 'slot', selSlot && deckSel.id === act[i].id, groups, rec === act[i].id) : `<div class="dk-t empty ${rec === '+' && i === act.length ? 'rec' : ''}" data-dk="empty" role="button" aria-label="${$t('empty')}"><i>+</i>${i === act.length ? slotSays : ''}</div>`).join('')}</div></div>
     ${selSlot ? `<div class="dk-hint on">${deckOutOk ? $t('deck_tap_again') : $t('deck_min_reached', minN)}</div>` : ''}
     ${deckSel ? `<button class="dk-info" data-dkinfo="${deckSel.id}">${ic('info', 'width:15px;height:15px')}${$t('deck_info', byId[deckSel.id]?.name || '')}</button>` : ''}
@@ -5461,24 +5469,13 @@ function renderDeck(b, st, apps) {
     if (o.ok && flashId) { const t = $('sheet-b').querySelector(`.dk-slots [data-id="${flashId}"]`); if (t && !reduce) t.animate([{ transform: 'scale(.8)', opacity: .4 }, { transform: 'scale(1.08)', opacity: 1, offset: .3 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' }); }
   };
   b.querySelector('[data-dkinfo]')?.addEventListener('click', e => { e.stopPropagation(); appDetail(e.currentTarget.dataset.dkinfo); });
-  // one tap: the strongest deck the core can find from owned apps (top by power, then swaps and removals that the core's own deck power says are better)
+  // one tap: the strongest deck the core finds from owned apps
   b.querySelector('[data-dkauto]')?.addEventListener('click', async e => {
     const btn = e.currentTarget; btn.disabled = true;
     try {
-      const own = apps.filter(a => a.owned).sort((x, y) => appPower(y) - appPower(x)), n = Math.min(P.maxSlots, own.length);
-      const pool = own.slice(0, n + 8).map(a => a.id);
-      const score = async list => { const r = await api('deckPreview', { apps: list.join(',') }); return r && r.ok !== false ? L(r.power) : -Infinity; };
-      let best = pool.slice(0, n), bestV = await score(best);
-      for (let pass = 0; pass < 2; pass++) { let moved = false;
-        for (let i = 0; i < best.length; i++) for (const id of pool) { if (best.includes(id)) continue;
-          const t = best.slice(); t[i] = id; const v = await score(t); if (v > bestV + 1e-9) { best = t; bestV = v; moved = true; } }
-        // fewer kinds pair up more often: an app leaves when the deck is stronger without it
-        while (best.length > minN) { let drop = -1, top = bestV; for (let i = 0; i < best.length; i++) { const v = await score(best.filter((_, k) => k !== i)); if (v > top + 1e-9) { top = v; drop = i; } } if (drop < 0) break; best = best.filter((_, k) => k !== drop); bestV = top; moved = true; }
-        if (!moved) break; }
-      const cur = await score(ids);
-      if (bestV <= cur + 1e-9) { toast($t('deck_auto_same'), 'ok'); btn.disabled = false; return; }
+      const best = P.deckBest?.apps;
+      if (!best) { toast($t('deck_auto_same'), 'ok'); btn.disabled = false; return; }
       await setDeck(best, best.find(id => !ids.includes(id)));
-      toast($t('deck_auto_done'), 'ok');
     } catch (_) { toast($t('not_right_now'), 'err'); btn.disabled = false; }
   });
   const place = (ownId, slotId) => setDeck(slotId ? ids.map(id => id === slotId ? ownId : id) : [...ids, ownId], ownId);
@@ -6985,7 +6982,7 @@ function renderData(b) {
       return `<button class="pack sx-pack t${i} ${rec ? 'rec' : ''}" data-act="buyData" data-pack="${p.id}">${rib}${rec ? `<span class="tag rec corner">${$t('pick_2')}</span>` : top ? `<span class="tag rec corner best">${$t('best_value')}</span>` : ''}
         <span class="glow"><img src="img/bm/shop-data-${i + 1}.webp" alt=""></span><div class="n">${di}${p.gets.toLocaleString()}</div>
         <span class="tags">${x >= 1.05 ? vchip(x) : `<span class="tag base">${$t('base_price')}</span>`}</span>
-        <span class="basep">${bonus ? $t('bonus_n', bonus.toLocaleString()) : ' '}</span>
+        <span class="basep">${bonus ? $t('bonus_n', p.data.toLocaleString(), bonus.toLocaleString()) : ' '}</span>
         <span class="mbtn green won">${priceOf(p.id, p.won)}</span></button>`;
     }).join('')}</div>`;
   const spend = `<div class="sx-h"><img src="img/bm/boost-income-boost.webp" alt="">${$t('data_shop')}</div>` + m.items.map(it => `<div class="it ds-it"><img src="img/bm/${ITEM_IMG[it.id]}.webp"><div class="t"><b class="fit1" style="display:block">${it.label.split(' (')[0]}</b>${itemFx(it) ? `<div class="pk-g"><em class="pg">${itemFx(it)}</em></div>` : ''}<div class="m">${$t('left_today_icon', ic('clock'), it.left, it.tickets ? $t('free_tickets', it.tickets) : '')}</div></div>
@@ -8868,7 +8865,7 @@ const leagueBadge = (n, size = 46) => { const k = Math.min(n, LEAGUE_COL.length 
     <path d="M32 14.500a2.600 2.600 0 0 1 2.600 2.600v.7c4.700 1.200 7.700 5.200 7.700 10.200v5l2.700 3.600c.8 1.100 0 2.600-1.300 2.600H20.300c-1.300 0-2.100-1.500-1.300-2.600l2.700-3.600v-5c0-5 3-9 7.700-10.200v-.7a2.600 2.600 0 0 1 2.600-2.600zM28 41h8a4 4 0 0 1-8 0z" fill="#fff" stroke="#251A45" stroke-width="1.600" stroke-linejoin="round" transform="translate(0 2.500)"/>${n > k ? `<g><rect x="19" y="50" width="26" height="15" rx="7.500" fill="#251A45"/><text x="32" y="61.500" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${n - k + 1}</text></g>` : ''}</svg>`; };
 // taking part pays whatever the place (core RunPay): the P of the day's first run, and the day's goals a contest run completes
 const runPay = (p, short, goals, ahead) => p > 0 || goals?.length ? `<div class="rp"><img src="img/bm/currency-p.webp" alt=""><p><small>${$t('rp_t')}</small><b>${p > 0 ? `+${shortOf(p, short)} P` : $t('rp_goals')}</b></p>${goals?.length ? `<span class="g" role="img" aria-label="${$t('rp_goals')}">${p > 0 ? `<em>${ahead ? $t('rp_mission_too') : $t('rp_mission')}</em>` : ''}${goals.map(id => `<i>${misImg(id)}${ahead ? '' : IC.check}</i>`).join('')}</span>` : ''}</div>` : '';
-const runPaySheet = (left, p, short, goals) => left > 0 ? runPay(p, short, goals, true) : (`<div class="rp off"><img src="img/bm/currency-p.webp" alt=""><p><b>${$t('rp_got')}</b></p></div>`);
+const runPaySheet = (left, p, short, goals) => left > 0 || p > 0 ? runPay(p, short, left > 0 ? goals : null, true) : (`<div class="rp off"><img src="img/bm/currency-p.webp" alt=""><p><b>${$t('rp_got')}</b></p></div>`);
 const growRow = c => { const n = c.league || 0, part = clamp((c.power - c.leagueFrom) / Math.max(1, c.leagueNext - c.leagueFrom), 0, 1);
   return `<div class="gr-pw" style="--la:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][0]};--lc:${LEAGUE_COL[Math.min(n, LEAGUE_COL.length - 1)][1]}">${leagueBadge(n)}<div><small>${c.kept ? $t('rank_power_best') : $t('rank_power')} ${c.power.toLocaleString()}</small><b class="fit1">${$t('lg_name', leagueName(n))}</b><p><i style="width:${(part * 100).toFixed(1)}%"></i></p><em>${$t('lg_next', leagueName(n + 1), (c.leagueNext - c.power).toLocaleString())}</em></div>${c.kept && c.nowPower != null ? `<button class="gr-now" data-grow><small>${$t('gr_now')}</small><b>${c.nowPower.toLocaleString()}</b></button>` : `<button class="mbtn green" data-grow>${$t('rank_grow')}</button>`}</div>`; };   // kept: the best growth before a reset counts until this run passes it
 // a league gained while growing is celebrated once, when the player is back on the board
@@ -8920,7 +8917,7 @@ const wireGrow = b => { const g = b.querySelector('[data-grow]'); if (g) g.oncli
 const wireResultUp = () => { const u = $('chres-up'); if (u) u.onclick = async () => { u.disabled = true; await loadPanel().catch(() => {}); $('chres').classList.remove('on'); armScrim(); openSheet('up'); }; };   // the gap to the next rival closes by growing
 // a daily run the same way: growth, then what the day's rule paid with the real amount on its corner
 const DAY_SWIPE = { classic: 1, direct: 1, budget: 1 }, DAY_PIC = id => DAY_SWIPE[id] ? svg('M4 12h15M13 6l6 6-6 6') : PART_PIC.burst();
-const dayParts = o => `<div class="cr-parts"><div class="gr"><span class="i">${leagueBadge(P.meta.league, 32)}</span><b>${Number(o.power).toLocaleString()}</b><small>${$t('ct_p_grow')}</small></div><div class="burst"><span class="i">${DAY_PIC(o.rule.id)}</span><b>+${Math.max(0, o.weeklyPoints - o.power).toLocaleString()}</b><small>${DAY_SWIPE[o.rule.id] ? $t('swipes') : $t('ct_p_burst')}</small>${o.rule.id === 'physical' ? '' : `<em>${o.rule.rawUnit === 'P' ? o.rawScoreShort + ' P' : $t('ct_p_n', o.rawScoreShort)}</em>`}</div></div>`;   // the squares of a physical day are no count of anything
+const dayParts = o => `<div class="cr-parts"><div class="gr"><span class="i">${leagueBadge(P.meta.league, 32)}</span><b>${Number(o.power).toLocaleString()}</b><small>${$t('ct_p_grow')}</small></div><div class="burst"><span class="i">${DAY_PIC(o.rule.id)}</span><b>+${Math.max(0, o.weeklyPoints - o.power).toLocaleString()}</b><small>${DAY_SWIPE[o.rule.id] ? $t('swipes') : $t('ct_p_burst')}</small>${o.rule.id === 'physical' || o.rule.rawUnit === 'P' ? '' : `<em>${$t('ct_p_n', o.rawScoreShort)}</em>`}</div></div>`;   // the squares of a physical day are no count of anything, and P made in the run is not paid: beside the real reward it read like money
 let dayRankWas = 0;
 async function dayRankShow(was) {   // the place moved: say it as big as the weekly contest does
   const r = await dayRank().catch(() => null), at = contestMine(r), box = $('cr-rank'); if (!at || !box) return;
@@ -10557,15 +10554,16 @@ function goalOffer() {
   if (GOAL?.kind !== 'app') return null;
   return S?.shopApps?.find(a => a.id === GOAL.id) || null;
 }
-function goalReady() { return !!goalOffer()?.canBuy; }
+function goalReady() { return GOAL?.kind === 'reset' ? !!GOAL.ready : !!goalOffer()?.canBuy; }
 function goalLabel() {
   if (!GOAL) return '';
   if (GOAL.kind === 'level') return $t('goal_level', GOAL.name, GOAL.lv);
-  if (GOAL.kind === 'reset') return GOAL.name + ' ' + GOAL.pct + '%';
+  if (GOAL.kind === 'reset') return GOAL.name + ' ' + (GOAL.files || GOAL.pct + '%');
   if (GOAL.kind === 'chain') return $t('cg_help', GOAL.bursts) + ' ' + GOAL.now + '/' + GOAL.need;
   return goalReady() ? $t('goal_named_buy', GOAL.name) : $t('goal_named_pct', GOAL.name, Math.min(99, goalPercent()));
 }
 async function focusGoal(forceShop = false) {
+  if (GOAL?.kind === 'reset' && GOAL.go) return openSheet('reset');
   if (GOAL?.kind === 'reset') return tipAt($('stage-goal'), tipReset(GOAL));
   if (GOAL?.kind === 'chain') return tipAt($('stage-goal'), tipChain(GOAL));
   if (!forceShop && !goalReady()) return openQuickHelp('goal');
@@ -12047,7 +12045,7 @@ function updateStageHud() {
   goal.hidden = !GOAL || !!chal;
   const label = goalLabel(), gReady = goalReady();
   // icon · name · status pill: what the goal is, and how far, at a glance
-  const gHtml = GOAL ? `<i class="gi${GOAL.kind === 'level' ? ' lock' : ''}">${goalIcon(GOAL)}</i><span class="gn">${GOAL.name}</span><b class="gp">${GOAL.kind === 'level' ? 'Lv ' + GOAL.lv : GOAL.kind === 'chain' ? GOAL.now + '/' + GOAL.need : gReady ? $t('goal_buy_short') : Math.min(99, goalPercent()) + '%'}</b>` : '';
+  const gHtml = GOAL ? `<i class="gi${GOAL.kind === 'level' ? ' lock' : ''}">${goalIcon(GOAL)}</i><span class="gn">${GOAL.name}</span><b class="gp">${GOAL.kind === 'level' ? 'Lv ' + GOAL.lv : GOAL.kind === 'chain' ? GOAL.now + '/' + GOAL.need : GOAL.files ? GOAL.files : gReady ? $t('goal_buy_short') : Math.min(99, goalPercent()) + '%'}</b>` : '';
   if (goal.dataset.h !== gHtml) { goal.dataset.h = gHtml; goal.innerHTML = gHtml; goal.setAttribute('aria-label', label); }
   goal.style.setProperty('--p', GOAL && GOAL.kind !== 'level' ? (Math.min(100, goalPercent()) / 100).toFixed(3) : '0');
   goal.classList.toggle('ready', goalReady());

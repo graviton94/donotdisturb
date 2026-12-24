@@ -706,7 +706,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         }
         val proposed = s.copy(active = apps)
         return buildJsonObject {
-            amount("power", deckPower(proposed))
+            amount("power", engine.shownPower(proposed, deckPower(proposed)))
             if (home == null && engine.rules.starMode.hasSets && !s.challengeBoard) {
                 with(StarEvolution) { describeSets(proposed,engine.rules) }
                 if (apps == s.active && engine.rules.starMode == StarMode.PathTen) {
@@ -1332,8 +1332,33 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         put("replaces", offer.replaces?.let(::JsonPrimitive) ?: JsonNull)
         put("permille", offer.permille)
         engine.freeSlotPermille(s, appId)?.let { put("freePermille", it) }
-        amount("power", offer.after)
+        amount("power", engine.shownPower(s, offer.after))
         engine.joinLevel(s, appId, offer)?.let { (level, cost) -> put("joinLevel", level); put("joinBy", level - s.appLevels.getValue(appId)); amount("joinCost", cost); put("canJoin", s.wallet >= cost) }
+    }
+
+    private var bestKey: List<Any?>? = null
+    private var bestOffer: Engine.DeckOffer? = null
+    /** [bestDeck], searched again only when something that decides it changed: a swipe changes none of these. */
+    private fun bestDeckOf(s: GameState): Engine.DeckOffer? {
+        val key = listOf(s.active, s.appLevels, s.pro, s.deckUpgrades, s.runIncomePilot, s.account.premium, s.backup, s.level, s.whyStacks)
+        val same = bestKey?.let { old -> old.indices.all { i -> if (key[i] is Int) old[i] == key[i] else old[i] === key[i] } } ?: false
+        if (!same) { bestOffer = engine.bestDeck(s); bestKey = key }
+        return bestOffer
+    }
+
+    private var fileKey: Backup? = null
+    private var filePrice = BigInteger.ONE
+    /** The P a run has to earn before a factory reset pays its first file. It only moves with the backup, so it is kept. */
+    private fun firstFileAt(s: GameState): BigInteger {
+        if (fileKey === s.backup) return filePrice
+        fun pays(p: BigInteger) = engine.rules.backupFilesExact(p, engine.rules.resetLevel, s.backup).signum() > 0
+        var low = BigInteger.ZERO
+        var high = s.runEarned.max(BigInteger.ONE)
+        var steps = 0
+        while (!pays(high) && steps++ < 200) { low = high; high = high.shiftLeft(1) }
+        repeat(12) { val mid = (low + high).shiftRight(1); if (pays(mid)) high = mid else low = mid }
+        fileKey = s.backup; filePrice = high.max(BigInteger.ONE)
+        return filePrice
     }
 
     /** How far the last levels before the first factory reset have come: the goal once the shop has little left to offer. */
@@ -1600,7 +1625,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("maxSlots", engine.maxSlots(s))
             put("sets", engine.activeSets(s))
             val forecast = ActionForecast(engine, s)
-            amount("deckPower", forecast.power)
+            amount("deckPower", engine.shownPower(s, forecast.power))
+            bestDeckOf(s)?.let { o -> putJsonObject("deckBest") { put("apps", JsonArray(o.apps.map(::JsonPrimitive))); put("permille", o.permille) } }
             val income = s.appLevels.keys.associateWith { engine.appIncomePerMinute(s, it) }
             val ranks = income.values.distinct().sorted().withIndex().associate { (rank, value) -> value to rank + 1 }
             putJsonArray("apps") {
@@ -1634,7 +1660,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                                 amount("clearGainP", engine.upgradeEarnGain(s, a.id, BigInteger.ONE))
                                 val (appGain, deckGain) = forecast.upgradeGain(a.id)
                                 amount("gainPerMin", appGain)
-                                amount("deckPowerDelta", deckGain)
+                                amount("deckPowerDelta", engine.shownPower(s, forecast.power + deckGain) - engine.shownPower(s, forecast.power))
                                 put("canBuy", engine.canRank(s, a.id) && s.wallet >= price)
                             }
                             put("price10", big(engine.upgradeCost(s, a.id, 10)))
@@ -2663,6 +2689,10 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         put("slots", engine.maxSlots(s))
         put("resetLevel", engine.rules.resetLevel)
         firstResetPermille(s)?.let { put("firstResetPermille", it) }
+        if (home == null && s.level >= engine.rules.resetLevel) putJsonObject("resetProgress") {   // the goal of a long run: how far to the first file, then how many
+            put("permille", if (filesNow.signum() > 0) 1000 else (s.runEarned * BigInteger.valueOf(1000) / firstFileAt(s)).toInt().coerceIn(0, 999))
+            put("suggested", engine.resetSuggested(s) && filesNow.signum() > 0)
+        }
         put("backupFilesNow", filesNow.legacyPrestige())
         put("files", s.backup.files)
         amount("filesExact", s.backup.filesExact)

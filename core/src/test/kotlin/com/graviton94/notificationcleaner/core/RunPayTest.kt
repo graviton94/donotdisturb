@@ -31,8 +31,10 @@ class RunPayTest {
         assertEquals(s.state.runEarned - was.runEarned, s.state.wallet - was.wallet)
         assertEquals(was.earnRate, s.state.earnRate, "the lent deck does not raise the measured pace")
         val again = s.state.runEarned; run(s, t + hour)
-        assertEquals(again, s.state.runEarned, "once a day")
-        run(s, t + DAY_MS); assertEquals(again + BigInteger.valueOf(8_000), s.state.runEarned)
+        assertEquals(again + BigInteger.valueOf(1_600), s.state.runEarned, "a fifth for the second run")
+        run(s, t + 2 * hour); assertEquals(again + BigInteger.valueOf(3_200), s.state.runEarned, "and for the third")
+        run(s, t + 3 * hour); assertEquals(again + BigInteger.valueOf(3_200), s.state.runEarned, "practice pays nothing")
+        val tomorrow = s.state.runEarned; run(s, t + DAY_MS); assertEquals(tomorrow + BigInteger.valueOf(8_000), s.state.runEarned)
         val daily = s.state.runEarned; run(s, t + DAY_MS + hour, swipes = ChallengeRule.today(t + DAY_MS).swipeLimit / 2, daily = true)
         assertEquals(daily + BigInteger.valueOf(4_000), s.state.runEarned, "the daily challenge pays by itself, in full from half its swipes")
     }

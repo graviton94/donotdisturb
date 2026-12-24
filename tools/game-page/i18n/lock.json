@@ -1229,7 +1229,7 @@
 "bbd039b27b"
 ],
 "ui:backup_files_collected": [
-"b55b13744e",
+"3271502342",
 "bbd039b27b"
 ],
 "ui:backup_files_gb_1_75": [
@@ -1413,8 +1413,8 @@
 "220f5865e0"
 ],
 "ui:bonus_n": [
-"93b0271845",
-"c47f90f641"
+"fa1da4eb65",
+"fa1da4eb65"
 ],
 "ui:book_can_buy": [
 "d0ce812b50",
@@ -2616,10 +2616,6 @@
 "48bc46f64c",
 "bab5b975fb"
 ],
-"ui:deck_auto_done": [
-"d6b747ef2d",
-"8a4c8d3d51"
-],
 "ui:deck_auto_same": [
 "4d28777912",
 "0370763a64"
@@ -3255,6 +3251,10 @@
 "ui:fr_none": [
 "c5ad10da6d",
 "085c5f7d20"
+],
+"ui:fr_over": [
+"560ee9a0ec",
+"bdcf986c01"
 ],
 "ui:fr_pay": [
 "130cdaea04",
