@@ -654,7 +654,7 @@
  "look_wallet": "P로 앱 구매·강화",
  "look_level": "레벨이 오르면 새 앱과 카드가 열려요",
  "goal_next_app": "다음 앱 · {0}",
- "cg_name": "연쇄 목표",
+ "cg_name": "{0}연쇄",
  "cg_help": "한 번에 {0}번 터뜨리기",
  "cg_line": "{0}번 채우면 바로 Lv {1}",
  "cg_pay": "Lv {0}에 {1} 열림",

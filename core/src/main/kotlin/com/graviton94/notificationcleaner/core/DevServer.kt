@@ -162,7 +162,8 @@ fun serve(
                 session = sessionFor(session.state.copy(wallet = java.math.BigInteger.TEN.pow(d) + java.math.BigInteger.valueOf(123_456_789)), now = now); session.snapshot(now) }
             // dev only: jump to a level with its run P (and wallet), to try the late panels
             "cheat" -> { val lv = q["level"]?.toInt() ?: 30; val r = session.engine.rules; val p = r.levelCeil(lv, 0)
-                session = sessionFor(session.state.copy(level = lv, runEarned = p, wallet = p * java.math.BigInteger.valueOf((q["wallet"] ?: "3").toLong()), appLevels = q["apps"]?.split(",")?.mapIndexed { i, v -> session.state.appLevels.keys.elementAtOrNull(i) to v.toInt() }?.filter { it.first != null }?.associate { it.first!! to it.second }?.let { session.state.appLevels + it } ?: session.state.appLevels), now = now); session.snapshot(now) }
+                session = sessionFor(session.state.copy(level = lv, runEarned = p, wallet = p * java.math.BigInteger.valueOf((q["wallet"] ?: "3").toLong()), appLevels = q["apps"]?.split(",")?.mapIndexed { i, v -> session.state.appLevels.keys.elementAtOrNull(i) to v.toInt() }?.filter { it.first != null }?.associate { it.first!! to it.second }?.let { session.state.appLevels + it } ?: session.state.appLevels,
+                    backup = q["syncs"]?.toInt()?.let { n -> session.state.backup.copy(resets = 1, bestLevel = lv, cloud = session.state.backup.cloud.copy(syncs = n)) } ?: session.state.backup), now = now); session.snapshot(now) }
             "buy" -> session.buy(q.getValue("app"), now, equip = q["equip"] == "1")
             "upgrade" -> session.upgrade(q.getValue("app"), now)
             "syncPlan" -> session.syncPlan(now)

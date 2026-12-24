@@ -39,6 +39,10 @@ class Door:
     instances: int = 3   # each answers up to 80 calls at once
 
 
+def one_of(*names):
+    return lambda v: v in names if isinstance(v, str) else False
+
+
 RUN = {"runId": text(64), "points": number(1_000_000), "titleId": text(64, 0), "moves": rows(200), "build": text(48_000)}
 RECEIPT = {"productId": text(64), "purchaseToken": text(4_096)}
 
@@ -56,6 +60,12 @@ DOORS = {
     "submitWeeklyL1": Door(10, 60, RUN, max_bytes=200_000),
     "beginContest": Door(6, 30),
     "submitContest": Door(10, 60, RUN, max_bytes=200_000),
+    # Friends and profiles (social.py): one function, so two servers are the most they can ever keep busy.
+    "social": Door(20, 120, {"do": one_of("home", "profile", "frames", "ask", "accept", "drop", "block", "report", "send", "take", "invite", "joined"),
+                             "code": text(8, 8), "name": text(40), "picture": text(32), "frame": text(16, 0), "board": text(16), "id": text(64, 64)},
+                   frozenset({"code", "name", "picture", "frame", "board", "id"}), max_bytes=2_000, instances=2),
+    "sendFeedback": Door(2, 6, {"kind": one_of("bug", "idea", "pay", "other"), "text": text(300, 5), "level": number(100_000), "version": text(40)},
+                         max_bytes=4_000, instances=1),
 }
 
 

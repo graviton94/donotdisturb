@@ -228,6 +228,7 @@ data class Account(
     /** Strongest growth this player ever had ([RankedBuild] save), so a reset never costs a place in the rankings. */
     val rankBuild: String = "",
     val settledReturn: SettledReturn? = null,
+    val profile: PlayerProfile = PlayerProfile(),
 ) {
     fun stars(appId: String) = premium[appId] ?: 0
 }

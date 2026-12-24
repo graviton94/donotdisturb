@@ -30,6 +30,7 @@ import check as i18n_check   # i18n/check.py: every language covers ko.json, the
 locs, core = i18n_check.load()
 HAN = i18n_check.HAN
 problems, i18n_notes = i18n_check.check(locs, core, page)
+sys.path.insert(0, str(ROOT / "tools")); import bridge_check; problems += bridge_check.problems()   # a call the phone does not know fails here, not on a phone
 # content per language (app lines, unique-effect lines); Korean is TEXTS, the rest come from docs/content/l10n/<lang>.json
 # synergy colours: one table keyed by the Korean label (+ English ids), and each language's translated label added here
 syn_src = json.loads((ROOT / "tools/game-page/i18n/syn-colors.json").read_text())

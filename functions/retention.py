@@ -21,3 +21,15 @@ def sweep(db, board):
     writer.close()
     db.recursive_delete(ref)
     return players
+
+
+FEEDBACK_DAYS = 180
+
+
+def sweep_feedback(db, now):
+    """Read notes are not kept for ever. A thousand a week is far more than arrive."""
+    from google.cloud.firestore_v1.base_query import FieldFilter
+    writer, old = db.bulk_writer(), now - timedelta(days=FEEDBACK_DAYS)
+    for note in db.collection("feedback").where(filter=FieldFilter("at", "<", old)).limit(1_000).select([]).stream():
+        writer.delete(note.reference)
+    writer.close()

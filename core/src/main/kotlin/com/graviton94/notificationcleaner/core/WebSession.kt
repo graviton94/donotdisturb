@@ -170,6 +170,23 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     fun equipCosmetic(id: String, now: Long = System.currentTimeMillis()): String =
         act(now) { if (home != null) it else Cosmetics.equip(it, id) ?: it }
 
+    fun profile(now: Long): String = Profiles.json((home ?: tick(now))).toString()
+
+    fun wearProfile(picture: String?, frame: String?, now: Long): String =
+        act(now) { if (home != null) it else Profiles.wear(it, picture, frame) ?: it }
+
+    fun buyPicture(id: String, now: Long): String =
+        act(now) { if (home != null) it else Profiles.buy(it, id, shop) ?: it }
+
+    /** The host calls this with the server's own answer, never with numbers from the page. [battery] in the answer is what was added. */
+    fun settleSocial(day: Long, taken: Int, invited: Int, welcomed: Boolean, now: Long): String {
+        var battery = 0
+        val raw = act(now, operation = "friends") {
+            if (home != null) it else Profiles.settle(engine, it, day, taken, invited, welcomed, now).let { (next, got) -> battery = got; next }
+        }
+        return JsonObject(Json.parseToJsonElement(raw).jsonObject + ("battery" to JsonPrimitive(battery))).toString()
+    }
+
     fun startMutationTrial(appId: String, now: Long = System.currentTimeMillis()): String =
         act(now, operation = "mutation_trial_started", operationId = appId) { MutationTrials.start(engine.rules, it, appId) ?: it }
 

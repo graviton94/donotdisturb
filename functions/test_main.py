@@ -66,12 +66,84 @@ class FirestoreTest(CallTest):
         from google.auth.credentials import AnonymousCredentials
         from google.cloud import firestore
         self.db = firestore.Client(project="demo-dnd", credentials=AnonymousCredentials())
-        for name in ("weekly", "weeklyRankOwners", "growthLog", "growthReview", "users"):
+        for name in ("weekly", "weeklyRankOwners", "growthLog", "growthReview", "users", "social", "friendCodes", "feedback", "ops"):
             for doc in self.db.collection(name).list_documents():
                 self.db.recursive_delete(doc)
         patch = mock.patch.object(main.firestore, "client", return_value=self.db)
         patch.start()
         self.addCleanup(patch.stop)
+
+    def ask(self, uid, do, **more):
+        return self.call(main.social, {"do": do, **more}, uid)[1]["result"]
+
+    def test_friends_from_the_first_code_to_deletion(self):
+        main._stops.update(until=0.0)
+        a, b = self.ask("ua", "home"), self.ask("ub", "home")
+        self.assertEqual(a["code"], self.ask("ua", "home")["code"])
+        self.assertEqual("code", self.ask("ua", "ask", code="22222222")["reason"])
+        self.assertTrue(self.ask("ua", "profile", name="민트", picture="app:tube")["ok"])
+        self.assertTrue(self.ask("ua", "ask", code=b["code"])["ok"])
+        self.assertEqual([("민트", "app:tube")], [(r["name"], r["picture"]) for r in self.ask("ub", "home")["requests"]])
+        self.assertEqual([a["code"]], [r["code"] for r in self.ask("ub", "accept", code=a["code"])["friends"]])
+        self.assertTrue(self.ask("ua", "send")["friends"][0]["sent"])
+        self.assertEqual(1, self.ask("ub", "take")["taken"]["n"])
+        self.assertEqual(1, self.ask("ub", "take")["taken"]["n"])
+        c = self.ask("uc", "invite", code=a["code"])
+        self.assertTrue(c["inviter"])
+        self.assertFalse(self.ask("uc", "joined")["counted"])
+        self.db.collection("users").document("uc").set({"level": 12})
+        self.assertTrue(self.ask("uc", "joined")["counted"])
+        self.assertEqual((1, 11), tuple(self.ask("ua", "home")[k] for k in ("invited", "slots")))
+        with mock.patch.object(main, "auth"):
+            self.call(main.deleteAccount, None, "ua")
+        self.assertEqual([], self.ask("ub", "home")["friends"])
+        self.assertEqual("code", self.ask("ub", "ask", code=a["code"])["reason"])
+        self.assertEqual({"ub", "uc"}, {d.id for d in self.db.collection("social").stream()})
+        self.assertEqual(2, len(list(self.db.collection("friendCodes").stream())))
+
+    def test_a_day_of_changes_ends_and_the_switch_closes(self):
+        main._stops.update(until=0.0)
+        self.ask("ua", "home")
+        ref = self.db.collection("social").document("ua")
+        me = ref.get().to_dict()
+        ref.set({**me, "changes": {"day": main.time.time_ns() // 86_400_000_000_000, "n": main.friends.DAILY_CHANGES}})
+        before = ref.get().update_time
+        self.assertEqual("tomorrow", self.ask("ua", "take")["reason"])
+        self.assertEqual(before, ref.get().update_time, "a refusal writes nothing")
+        self.db.collection("ops").document("stops").set({"social": True})
+        main._stops.update(until=0.0)
+        self.assertEqual("closed", self.ask("ua", "home")["reason"])
+        main._stops.update(until=0.0, held={})
+
+    def test_a_reported_name_leaves_the_board(self):
+        main._stops.update(until=0.0)
+        self.ask("ua", "profile", name="이상한이름")
+        board, pid = "2026-W52-C1", main.rank_id("2026-W52-C1", "ua")
+        week = self.db.collection("weekly").document(board)
+        week.collection("daily").document(pid).set({"owner": "ua"})
+        week.collection("scores").document(pid).set({"nick": "이상한이름", "points": 1})
+        week.collection("results").document("ua").set({"tier": "top10"})
+        for who in ("u1", "u2", "u3"):
+            self.assertTrue(self.ask(who, "report", board=board, id=pid)["ok"])
+        self.assertEqual("", week.collection("scores").document(pid).get().get("nick"))
+        self.assertTrue(self.ask("ua", "home")["hidden"])
+        self.assertEqual("frame", self.ask("ua", "profile", frame="rank_first")["reason"])
+        self.assertEqual(["rank_top10"], self.ask("ua", "frames", board=board)["frames"])
+        self.assertTrue(self.ask("ua", "profile", frame="rank_top10")["ok"])
+
+    def test_three_notes_a_day(self):
+        main._stops.update(until=0.0)
+        note = {"kind": "idea", "text": "더 크게 해주세요\x00", "level": 3, "version": "1"}
+        got = [self.call(main.sendFeedback, note, "uf")[1]["result"]["ok"] for _ in range(2)]
+        main.guard.LIMITER.seen.clear()
+        got += [self.call(main.sendFeedback, note, "uf")[1]["result"]["ok"] for _ in range(2)]
+        self.assertEqual([True, True, True, False], got)
+        kept = [d.to_dict() for d in self.db.collection("feedback").stream()]
+        self.assertEqual({"더 크게 해주세요"}, {d["text"] for d in kept})
+        self.assertNotIn("uf", str([{k: v for k, v in d.items() if k != "at"} for d in kept]).replace("uffix", ""))
+        import retention
+        retention.sweep_feedback(self.db, datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=181))
+        self.assertEqual([], list(self.db.collection("feedback").stream()))
 
     def left(self):
         return sorted(doc.reference.path for name in ("scores", "daily", "results", "champions", "runs", "weeks", "growthLog", "growthReview", "users")

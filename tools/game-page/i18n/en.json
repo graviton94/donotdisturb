@@ -654,7 +654,7 @@
  "look_wallet": "Spend P on apps and upgrades",
  "look_level": "Levels unlock apps, cards and features",
  "goal_next_app": "Next app · {0}",
- "cg_name": "Chain goal",
+ "cg_name": "{0}-hit",
  "cg_help": "{0} bursts in one swipe",
  "cg_line": "{0} times: straight to Lv {1}",
  "cg_pay": "{1} opens at Lv {0}",

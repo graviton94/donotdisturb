@@ -70,7 +70,8 @@ def crowns(ranked):
 def champion(board: str, uid: str, league: int, score: dict) -> dict:
     """What next week's ladder shows of a champion. The id and name are next week's pseudonym, so their new entry can be crowned too."""
     public_id = rank_id(board, uid)
-    return {"id": public_id, "name": "#" + public_id[:6], "league": league, "points": score.get("points", 0), "face": score.get("face", "")}
+    return {"id": public_id, "name": "#" + public_id[:6], "league": league, "points": score.get("points", 0), "face": score.get("face", ""),
+            **{k: score[k] for k in ("nick", "picture", "frame") if score.get(k)}}
 
 
 def tier(rank: int, of: int) -> str:

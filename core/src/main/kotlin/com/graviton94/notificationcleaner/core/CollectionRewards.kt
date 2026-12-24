@@ -45,7 +45,7 @@ object CollectionRewards {
         val week = weeklyBoard.matchEntire(board)?.groupValues?.get(1) ?: return null
         val reward = WeeklyTier.entries.firstOrNull { it.id == tier } ?: return null
         return shop.claimOnce(s, "weekly:${rewardKey("$week:$ownerKey")}") {
-            CollectionReward(pieces = reward.pieces).grant(it, shop)
+            CollectionReward(pieces = reward.pieces).grant(Profiles.won(it, tier), shop)
         }
     }
 }
