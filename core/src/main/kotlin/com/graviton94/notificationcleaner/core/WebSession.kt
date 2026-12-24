@@ -41,8 +41,6 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             WebSession(Engine(RuleSet.growthV1()), state, now)
     }
 
-    private data class OfflineAdOffer(val day: Long, val paid: BigInteger)
-    private var offlineAdOffer: OfflineAdOffer? = null
     private val baseEngine = engine
     private val challengeEngine = Engine(RuleSet(firstRunFreeSwipes = 0))
     private var mainEngine = engine
@@ -342,7 +340,17 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     val offlineMinimumMs: Long get() = mainEngine.tuning.offlineMinimumMs
     fun canSettleOffline(awayMs: Long): Boolean = home == null && awayMs >= offlineMinimumMs
 
-    fun offline(awayMs: Long, now: Long): String {
+    /**
+     * The part of an absence no settlement has paid yet. The host keeps its departure clock outside the save, so a kill
+     * right after a settlement brings the same [departedAt] back; the save knows it was paid.
+     */
+    fun unpaidAway(awayMs: Long, departedAt: Long, now: Long): Long {
+        val paid = (home ?: state).account.settledReturn?.takeIf { departedAt > 0 && it.departedAt == departedAt } ?: return awayMs
+        return minOf(awayMs, (now - paid.at).coerceAtLeast(0))
+    }
+
+    /** [departedAt]: the host's wall clock when the player left, 0 when it has none. */
+    fun offline(awayMs: Long, now: Long, departedAt: Long = 0): String {
         playback=null
         lockOpeningPrice()
         val before = state
@@ -358,12 +366,11 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val cap = engine.offlineCapMs(state)
         val settlingAway = if (canSettleOffline(away)) away else 0L
         val settlement = engine.settleOfflineWithBonus(state, settlingAway, now)
-        if (home == null) offlineAdOffer = null
-        if (settlingAway > 0L) {
-            state = settlement.state   // the check-in is never taken here: the player presses it (screen.md)
+        if (home == null) state = settlement.state.closeReturnOffer()
+        if (settlingAway > 0L) {   // the check-in is never taken here: the player presses it (screen.md)
             if (!deferPassDaily) state = shop.claimPassDaily(state, now)
-            offlineAdOffer = settlement.paid.takeIf { it.signum() > 0 }?.let { OfflineAdOffer(dayOf(now), it) }
-        } else if (home == null) state = settlement.state
+            state = state.withAccount { it.copy(settledReturn = SettledReturn(departedAt, now, settlement.paid)) }
+        }
         val bonusPaid = settlement.paid - settlement.basePaid
         val scenes = if (settlingAway > 0L) takeScenes(before, now, "offline") else emptyList()
         return buildJsonObject {
@@ -373,7 +380,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("economy", economy(offline = settlement.paid, capped = settlement.capped))
             put("eligibleMs", minOf(settlingAway, cap))
             put("minimumAwayMs", offlineMinimumMs)
-            put("adOfferAvailable", availableOfflineAd(state, now) != null)
+            put("adOfferAvailable", returnOffer(state, now) != null)
             put("basePaid", big(settlement.basePaid))
             put("basePaidShort", short(settlement.basePaid))
             put("awayMs", away)
@@ -489,7 +496,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         act(now, operation = "spam_shield_started") { BoardTools.startShield(engine.rules, it, now) ?: it }
 
     fun reset(now: Long, exchange: PrestigeExchangeSelection? = null): String =
-        act(now, prestige = "reset") { s -> meta.reset(s, now, exchange)?.also { offlineAdOffer = null } ?: s }
+        act(now, prestige = "reset") { s -> meta.reset(s, now, exchange)?.closeReturnOffer() ?: s }
 
     /** ×1, ×10 or "max" levels of one app; "all" raises the lowest affordable levels across the deck. */
     fun upgradeN(appId: String, n: String, now: Long): String = act(now, operation = "upgrade_buy", operationId = if (n == "all") "all" else appId) { s ->
@@ -514,8 +521,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             if (confirmed && (synced.backup.cloud.syncs <= s.backup.cloud.syncs ||
                     quoteId != syncQuoteId(s, syncTerms(s, synced)))) return@act s
             val done = if (upgrade == null) synced else buyWithSync(s, synced, upgrade) ?: return@act s
-            offlineAdOffer = null
-            done
+            done.closeReturnOffer()
         }
     }
 
@@ -752,26 +758,42 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     fun packGets(s: GameState, p: DataPack) = offers.dataReceived(p, firstData(s))
 
     fun buyData(packId: String, orderId: String, now: Long): String = act(now, operation = "purchase_complete", operationId = packId) { s ->
-        val p = offers.packs.firstOrNull { it.id == packId } ?: return@act s
-        shop.claimOnce(s, orderId) { bought(shop.credit(it, packGets(it, p), bought = true), "data") } ?: s
+        handOver(s, packId, orderId, now) ?: s
     }
 
-    fun buyStarter(orderId: String, now: Long): String = act(now, operation = "purchase_complete", operationId = offers.starterProductId) { s0 ->
-        val s = installed(s0, now)
-        if (starterLeftMs(s, now) <= 0) return@act s0
-        shop.claimOnce(s, orderId) { st ->
-            bought(shop.credit(st, offers.starterData, bought = true), "starter_pack").withAccount { a ->
-                a.copy(starVouchers = a.starVouchers + offers.introUnits(engine.rules), tickets = offers.starterTickets.entries.fold(a.tickets) { m, (k, v) -> m + (k to (m[k] ?: 0) + v) })
+    fun buyStarter(orderId: String, now: Long): String = act(now, operation = "purchase_complete", operationId = offers.starterProductId) { s ->
+        if (starterLeftMs(installed(s, now), now) <= 0) s else handOver(s, offers.starterProductId, orderId, now) ?: s
+    }
+
+    fun buyRookie(orderId: String, now: Long): String = act(now, operation = "purchase_complete", operationId = offers.rookieProductId) { s ->
+        if (!rookieOpen(installed(s, now), now)) s else handOver(s, offers.rookieProductId, orderId, now) ?: s
+    }
+
+    /** The goods of a one-time product, once per receipt. */
+    private fun handOver(s: GameState, productId: String, receipt: String, now: Long): GameState? =
+        shop.claimOnce(installed(s, now), receipt) { st ->
+            when (productId) {
+                offers.starterProductId -> bought(shop.credit(st, offers.starterData, bought = true), "starter_pack").withAccount { a ->
+                    a.copy(starVouchers = a.starVouchers + offers.introUnits(engine.rules), tickets = offers.starterTickets.entries.fold(a.tickets) { m, (k, v) -> m + (k to (m[k] ?: 0) + v) })
+                }
+                offers.rookieProductId -> shop.credit(st, offers.rookieNow, bought = true).withAccount { it.copy(rookieDay = dayOf(now), rookieClaimDay = -1, starVouchers = it.starVouchers + offers.introUnits(engine.rules)) }
+                else -> offers.packs.firstOrNull { it.id == productId }?.let { p -> bought(shop.credit(st, packGets(st, p), bought = true), "data") }
             }
-        } ?: s0
-    }
+        }
 
-    fun buyRookie(orderId: String, now: Long): String = act(now, operation = "purchase_complete", operationId = offers.rookieProductId) { s0 ->
-        val s = installed(s0, now)
-        if (!rookieOpen(s, now)) return@act s0
-        shop.claimOnce(s, orderId) { st ->
-            shop.credit(st, offers.rookieNow, bought = true).withAccount { it.copy(rookieDay = dayOf(now), rookieClaimDay = -1, starVouchers = it.starVouchers + offers.introUnits(engine.rules)) }
-        } ?: s0
+    /** [settled]: this receipt is in the save, now or from before, so the store may close the purchase. */
+    data class PurchaseUpdate(val granted: Boolean, val settled: Boolean)
+
+    /**
+     * Native billing only: hands over a one-time product the store has already charged for. A purchase can clear while a
+     * daily or contest run is open, or days later when its sale window is over; refusing it then would keep the money
+     * without the goods, so only the receipt decides.
+     */
+    fun grantPurchase(productId: String, receipt: String, now: Long): PurchaseUpdate {
+        val before = home ?: tick(now)
+        val paid = handOver(before, productId, receipt, now)?.let { miru.purchase(it, productId) }
+        if (paid != null) { if (home == null) state = paid else home = paid }
+        return PurchaseUpdate(paid != null, paid != null || receipt in before.account.processedClaims)
     }
 
     /** The pass's daily 50: once a day for 7 days from the purchase day. */
@@ -800,17 +822,22 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         }
     }
 
-    private fun availableOfflineAd(s: GameState, now: Long): OfflineAdOffer? =
-        offlineAdOffer?.takeIf { home == null && it.day == dayOf(now) && !shop.passActive(s, now) &&
+    /** The last return payout while an ad can still add to it: until the end of that UTC day, one ad, no pass. */
+    private fun returnOffer(s: GameState, now: Long): SettledReturn? =
+        s.account.settledReturn?.takeIf { home == null && it.paid.signum() > 0 && dayOf(it.at) == dayOf(now) && !shop.passActive(s, now) &&
             shop.adsLeft(s, AdSlot.OfflineDouble, now) > 0 && shop.offlineAdExtra(it.paid).signum() > 0 &&
             engine.jackpotRoom(s, engine.rules.adLevelCap).signum() > 0 }
+
+    private fun GameState.closeReturnOffer(): GameState =
+        if ((account.settledReturn ?: return this).paid.signum() == 0) this
+        else withAccount { it.copy(settledReturn = it.settledReturn?.copy(paid = BigInteger.ZERO)) }
 
     /** A rewarded placement; [adId] is the ad network's reward id (faked for now). With a month pass no ad is shown. */
     fun watchAd(slot: String, adId: String, now: Long): String = act(
         now, operation = "reward_claimed", operationId = "ad:$slot", offline = slot == "OfflineDouble", quoted = { s ->
             when (slot) {
                 "BestDouble" -> s.bestSwipe
-                "OfflineDouble" -> availableOfflineAd(s, now)?.let { shop.offlineAdExtra(it.paid) } ?: BigInteger.ZERO
+                "OfflineDouble" -> returnOffer(s, now)?.let { shop.offlineAdExtra(it.paid) } ?: BigInteger.ZERO
                 "Warp" -> warpOffer(s)
                 else -> BigInteger.ZERO
             }
@@ -819,12 +846,11 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val a = AdSlot.entries.firstOrNull { it.name == slot } ?: return@act s
         val offer = when (a) {
             AdSlot.BestDouble -> if (s.level >= engine.rules.bestDoubleFrom) s.bestSwipe else return@act s
-            AdSlot.OfflineDouble -> availableOfflineAd(s, now)?.paid ?: return@act s
+            AdSlot.OfflineDouble -> returnOffer(s, now)?.paid ?: return@act s
             else -> BigInteger.ZERO
         }
         val next = shop.claimAdOnce(s, adId, now) { shop.watchAd(it, a, now, offer) } ?: return@act s
-        if (a == AdSlot.OfflineDouble) offlineAdOffer = null
-        next
+        if (a == AdSlot.OfflineDouble) next.closeReturnOffer() else next
     }
 
     private fun passProduct(kind: String): String? =
@@ -973,7 +999,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             if (left <= 0) continue
             val offer = when (ad) {
                 AdSlot.BestDouble -> s.bestSwipe.takeIf { s.level >= mainEngine.rules.bestDoubleFrom } ?: continue
-                AdSlot.OfflineDouble -> availableOfflineAd(s, now)?.paid ?: continue
+                AdSlot.OfflineDouble -> returnOffer(s, now)?.paid ?: continue
                 else -> BigInteger.ZERO
             }
             val after = shop.watchAd(s, ad, now, offer) ?: continue
@@ -1445,7 +1471,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 put("warp", shop.warpQuote(s).json())
                 if (s.level >= engine.rules.bestDoubleFrom && s.bestSwipe.signum() > 0)
                     put("bestDouble", IncomeRewards.contextual(engine, s, s.bestSwipe, r.adLevelCap).json())
-                availableOfflineAd(s, now)?.let {
+                returnOffer(s, now)?.let {
                     put("offlineDouble", IncomeRewards.contextual(engine, s, shop.offlineAdExtra(it.paid), r.adLevelCap).json())
                 }
             }
