@@ -1639,7 +1639,7 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 .lg-b{flex:none;display:block;filter:drop-shadow(0 2px 0 #0002)}.gr-pw p{height:7px;margin:0 0 5px;border-radius:4px;background:#0000001a;overflow:hidden}.gr-pw p i{display:block;height:100%;border-radius:4px;background:var(--lc)}.gr-pw>div{flex:1}.gr-pw b{font-size:19px}.gr-pw .mbtn{padding:0 13px}
 #rank-h{overflow:hidden;text-overflow:ellipsis}.lg-up{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 14px;border-radius:16px;background:#E7F9E2;color:#1D4A1B}.lg-up span{flex:1;min-width:0;font:700 11.5px/1.2 var(--font);white-space:nowrap}.lg-up b{display:block;margin-top:2px;font:900 15px/1.1 var(--font)}.lg-up>i{flex:none;display:grid;margin-right:6px;color:#2FA24A}.lg-up>i svg{width:20px;height:20px}
 #sheet .rank .rk.last.wait>svg{flex:none;width:30px;height:30px;color:#6A3BE8}.ct-nx>svg:not(.pk){flex:none;width:32px;height:32px;color:#2F57DB}.ct-me.ahead .ct-rk{background:linear-gradient(135deg,#FFF3C4,#FFDF86);box-shadow:inset 0 0 0 2px #E0A21A66}#sheet .rank .rk.last{display:flex;gap:10px;padding:10px 12px}#sheet .rank .rk.last>b{flex:none;width:auto;height:auto;margin:0;background:none;box-shadow:none;border-radius:0;color:inherit;font:900 19px/1 var(--font);white-space:nowrap}#sheet .rank .rk.last>span{flex:1;min-width:0;line-height:1.2}#sheet .rank .rk.last>span small{display:block;margin-top:3px;font:600 11.5px/1.2 var(--font);opacity:.75}#sheet .rank .rk.last #rank-claim{flex:none;margin:0;width:auto;white-space:nowrap}.gr-pw small{white-space:nowrap}.aq-icon:has(.lg-b) .aq-tile{display:none}.rk .ttl{font-style:normal;border-radius:99px;margin-left:6px}.aq-icon>.lg-b{position:relative;z-index:1}
-.cr-go{display:flex;gap:9px;margin-top:14px}.cr-go .mbtn{flex:1;min-width:0;margin:0;padding:0 8px}
+#chres.on{overflow-y:auto;overscroll-behavior:contain;align-content:safe center}#chres .cr-go{position:sticky;bottom:-24px;z-index:2;margin:14px -18px -18px;padding:10px 18px 18px;border-radius:0 0 26px 26px;background:var(--m-s-low,#fff)}.cr-go{display:flex;gap:9px;margin-top:14px}.cr-go .mbtn{flex:1;min-width:0;margin:0;padding:0 8px}
 
 #sheet[data-kind=up] .g19-upcard .pro-b{box-shadow:0 3px 0 #0E6B33!important}
 #sheet-b .it.dku{display:block;padding:12px 14px}.dku-h{display:flex;align-items:center;gap:6px}.dku-h b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m-on-surface)}.dku-h .lvb{margin:0;flex:none}#sheet .dku-h .gpm{margin:0 0 0 auto;flex:none;font-size:12.5px;padding:3px 9px;border-radius:9px}
@@ -3182,9 +3182,9 @@ const resetGoal = st => {
   if (!st || chal) return null;
   if (st.firstResetPermille != null) return st.shopApps?.[0]?.canBuy ? null : { kind: 'reset', id: 'reset', name: $t('fr_chip'), pct: Math.floor(st.firstResetPermille / 10), lv: st.resetLevel };
   // later runs: an app worth buying comes first; else the way to the first file, then how many a reset gives now
-  const r = st.resetProgress, now = r && (r.suggested || r.worth); if (!r || !r.suggested && appWant(st) && (!now || st.shopApps?.[0]?.canBuy)) return null;
+  const r = st.resetProgress; if (!r || !r.suggested && appWant(st)) return null;
   const n = st.prestigePayout?.files, files = r.permille >= 1000 && n != null && L(n) > 0;
-  return { kind: 'reset', id: 'reset', name: $t('fr_chip'), pct: Math.floor(r.permille / 10), files: files ? '+' + shortOf(n, st.prestigePayout.filesShort) : '', go: files, ready: !!(files && now) };
+  return { kind: 'reset', id: 'reset', name: $t('fr_chip'), pct: Math.floor(r.permille / 10), files: files ? '+' + shortOf(n, st.prestigePayout.filesShort) : '', go: files, ready: !!(files && r.suggested) };
 };
 const tipReset = g => g.lv == null ? { title: $t('fr_chip'), icon: RESET_IMG, val: g.pct + '%', bar: g.pct / 100, line: $t('fr_over') } : ({ title: $t('fr_goal'), icon: RESET_IMG, val: g.pct + '%', bar: g.pct / 100, line: $t('fr_line', g.lv), pay: $t('fr_pay') });
 const goalIcon = g => g.kind === 'reset' ? RESET_IMG : ico(g.id);
@@ -5190,6 +5190,7 @@ function shopHeroHTML(a, st) {
 // one level of one app: that app's own row carries the mark, so the same button is not offered twice
 const buRow = u => u?.kind === 'level' && !(u.n > 1) && upMode === '1';
 function bestUpgradeHTML() {
+  if (S?.resetProgress?.suggested) return `<div class="it gbu" data-bu="reset">${RESET_IMG}<div class="t"><b>${$t('fr_chip')}<u>${$t('bu_title')}</u></b></div><span class="gbu-c"><img src="img/bm/currency-backup.webp" alt="">+${shortOf(S.prestigePayout?.files, S.prestigePayout?.filesShort)}</span></div>`;   // what is bought now is gone after the reset
   const u = S?.bestUpgrade; if (!u || buRow(u)) return '';
   const kind = u.kind === 'pro' ? $t('bu_pro', P.proMultiplier || 2) : u.kind === 'star' ? $t('bu_star') : u.kind === 'mutation' ? $t('bu_mutation') : u.n > 1 ? $t('bu_level_n', u.n) : '';
   const gain = u.gainPermille > 0 ? `<em class="pg">${$t('bu_gain', (u.gainPermille / 10).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }))}</em>` : '';
@@ -7264,6 +7265,7 @@ $('sheet-b').addEventListener('click', async e => {
   }
   if (t.dataset.gdku) { await gCall('buyDeckUpgrade', { id: t.dataset.gdku, rank: t.dataset.rank, n: t.dataset.n, run: S?.deckUpgrades?.run || '' }); return; }
   if (t.closest && t.closest('.gbu')) { const u = t.closest('.gbu');   // recommended upgrade: level = the normal upgrade path; star / mutation = their confirm sheet
+    if (u.dataset.bu === 'reset') { await openSheet('reset'); return; }
     if (['level', 'pro'].includes(u.dataset.bu)) { u.dataset.act = u.dataset.bu === 'pro' ? 'buyPro' : 'upgradeN'; await sheetAct(u); delete u.dataset.act; return; }
     await openSheet('premium'); document.querySelector(`#sheet-b [data-star-app="${u.dataset.id}"]`)?.scrollIntoView({ block: 'center' }); return; }
   if (t.dataset.gmut) { if (await choose($t('mut_start_q', appName(t.dataset.gmut)), $t('mut_pick', S?.mutationTrial?.limit ?? ''), $t('mut_start'), $t('cancel'))) await gCall('startMutationTrial', { app: t.dataset.gmut }); return; }
@@ -7676,7 +7678,7 @@ async function submitSheetAction(x) {
     closeAll(); armSync = false; prestigeShow(act, got, o.state);
   }
   if (o.ok && act === 'buy') setTimeout(() => miruSay(firstApp ? 'b03' : 'd04', 'buy', { gap: 20000 }), 900);
-  if (o.ok && act === 'buy') { args.offer = o.deckOffer || null; if (o.replaced) args.replaced = (P.apps.find(a => a.id === o.replaced) || {}).name; }
+  if (o.ok && act === 'buy') { args.offer = o.deckOffer || null; args.again = o.telemetryEvent?.firstAppBuy === false; if (o.replaced) args.replaced = (P.apps.find(a => a.id === o.replaced) || {}).name; }
   await afterAct(o, null, act);
   if (o.ok && upBefore && args.n === 'all') try { upgradeSummary(upBefore); } catch (_) {}
   if (o.ok) try { currencyPops(document.body.contains(x) ? x : { left: from.left, top: from.top, width: from.width, height: from.height, getBoundingClientRect() { return from; } }, prior, act); } catch (_) {}
@@ -9353,10 +9355,11 @@ async function endContest() {
   if (!at) { box.innerHTML = `<div class="note">${$t('contest_later')}</div>`; return; }
   const best = ptsNum(at), rank = Number(at.rank), rose = mode.rankWas > rank, next = r.next || (rank > 1 && r.top?.[rank - 2] ? { ...r.top[rank - 2], rank: rank - 1 } : null), cell = (l, x) => `<div class="cr-c"><span>${l}</span><b class="fit1">${x}</b></div>`,
     aim = mode.caught ? null : (r.top || []).find(x => isPick(x) && ptsNum(x) >= best);   // still ahead: the picked player stays the goal
-  box.innerHTML = `<div class="cr-cells">${rose ? '' : cell($t('contest_my_rank'), $t('rank_n', rank))}${aim && !rose ? '' : cell($t('contest_best'), $t('g19_points', best.toLocaleString()))}${aim ? `<div class="cr-c pick">${pickMark()}${rkFace(aim, 32)}<div><span class="fit1">${whoName(aim)}</span><b class="fit1">${$t('contest_gap', (ptsNum(aim) - best + 1).toLocaleString())}</b></div></div>` : next ? cell($t('contest_next', Number(next.rank)), $t('contest_gap', Math.max(1, ptsNum(next) - best + 1).toLocaleString())) : ''}</div>`;
+  box.innerHTML = `<div class="cr-cells">${rose ? '' : cell($t('contest_my_rank'), $t('rank_n', rank))}${aim && !rose || rose && best === o.points ? '' : cell($t('contest_best'), $t('g19_points', best.toLocaleString()))}${aim ? `<div class="cr-c pick">${pickMark()}${rkFace(aim, 32)}<div><span class="fit1">${whoName(aim)}</span><b class="fit1">${$t('contest_gap', (ptsNum(aim) - best + 1).toLocaleString())}</b></div></div>` : next ? cell($t('contest_next', Number(next.rank)), $t('contest_gap', Math.max(1, ptsNum(next) - best + 1).toLocaleString())) : ''}</div>`;
   if (rose) { box.insertAdjacentHTML('afterbegin', `<div class="ct-up"><s>${$t('rank_n', mode.rankWas)}</s><i>→</i><b>${$t('rank_n', rank)}</b></div>`); sfx.stamp(); fanfare(1); }
   resultSay(rank === 1 ? 'first' : mode.caught ? 'caught' : rose ? 'up' : next && ptsNum(next) - best <= 100 ? 'close' : o.points >= best ? 'best' : 'again');
-  fitLines(box); sfx.badge(); if (!reduce) box.firstChild.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
+  { const cells = box.querySelector('.cr-cells'); if (!cells.children.length) cells.remove(); }   // first place with this very score: the big number above says it all
+  fitLines(box); sfx.badge(); if (!reduce && box.firstChild) box.firstChild.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
 }
 // ---- weekly ranking of the daily challenge (one global list per ISO week) ----
 function rankBoard(d, kind) {   // L1: the daily ladder, C1: the weekly contest
@@ -11808,7 +11811,7 @@ function guideCovered() {
 }
 const guideNext = {};   // a pointer the player swiped past waits a few swipes before it asks again
 function pointAt(key, target, line) {
-  if (spotOn || swipes < (guideNext[key] || 0) || pointer || awaitingSwipe || plate.phase !== 'idle' || localStorage.getItem('pt-' + key) || onbLocked() || guideCovered() || !target || growDue()) return;
+  if (spotOn || feverLeft() > 0 || swipes < (guideNext[key] || 0) || pointer || awaitingSwipe || plate.phase !== 'idle' || localStorage.getItem('pt-' + key) || onbLocked() || guideCovered() || !target || growDue()) return;
   const r = spotlight(target, { ms: 6000, onFinish: dismissGuide });
   if (!r || !r.width) { spotOff(); return; }
   pointerGuide = key; guideNext[key] = swipes + 8;
@@ -11842,7 +11845,7 @@ function growTick() {
   if (n >= 3) { growNext = Infinity; return; }
   if (swipes > growNext && !growWait) growWait = performance.now();
   if (growWait && performance.now() - growWait > 6500) { growWait = 0; growNext = swipes + 1; return; }   // its moment never came: try again a little later
-  if (busy || boardBusy || pointer || awaitingSwipe || plate.phase !== 'idle' || spotOn || laneFold || lvPend && paceOk() || !vnIdle() || guideCovered()) return;
+  if (busy || boardBusy || pointer || awaitingSwipe || plate.phase !== 'idle' || spotOn || laneFold || feverLeft() > 0 || lvPend && paceOk() || !vnIdle() || guideCovered()) return;
   const r = spotlight(document.querySelector(`#dock [data-dock="${kind}"]`), { ms: 7000, onFinish: dismissGuide }); if (!r || !r.width) { spotOff(); return; }
   growNext = swipes + 8; growWait = 0; localStorage.setItem(key, n + 1); growOn = { kind, t: performance.now() }; pointerGuide = 'grow'; track('grow_lesson', { kind, n: n + 1 });
   miruSay('a03', '', { force: true, line: GROW_LINE[kind](), ms: 6500, guide: 'grow', side: miruCovers(r) ? 'l' : 'r' });
@@ -12456,8 +12459,8 @@ function afterVisual({ type, from, prior, args = {}, reward, paidProduct = null 
   if (type === 'buy') {
     const newest = P.apps.find(a => a.id === args.app);
     if (!newest) return;
-    const isFirst = !prior.apps.some(x => x.owned && !['memo','alarm','weather'].includes(x.id));
-    const newTier = !prior.apps.some(x => x.owned && x.tier === newest.tier);
+    const isFirst = !args.again && !prior.apps.some(x => x.owned && !['memo','alarm','weather'].includes(x.id));
+    const newTier = !args.again && !prior.apps.some(x => x.owned && x.tier === newest.tier);
     const off = !newest.active && args.offer, up = off && off.permille > 0;
     const extra = `<div class="aq-tags">${tierCap(newest.tier)}${synCaps(newest)}</div>` + (off ? offHTML(off, newest.id)
       : `<div class="aq-deck ${newest.active ? 'on' : ''}">${!newest.active ? $t('aq_deck_full') : args.replaced ? $t('aq_swapped_in', args.replaced) : $t('app_added_to_board')}</div>`);
@@ -12465,7 +12468,7 @@ function afterVisual({ type, from, prior, args = {}, reward, paidProduct = null 
     if ((isFirst || newTier) && !reduce) { shake = Math.max(shake, 4); buzz([20, 40, 60]); }
     showAcquisition(ico(newest.id, 0), newest.name, '', isFirst || newTier, {
       fx: isFirst || newTier ? 'tier' : 'spot', tierCol: hex(colOf({ app: newest.id, kind: 'App' })),
-      head: isFirst || newTier ? $t('aq_head_new_tier') : $t('aq_head_new_app'), extra,
+      head: isFirst || newTier ? $t('aq_head_new_tier') : $t(args.again ? 'aq_head_again' : 'aq_head_new_app'), extra,
       btns: !off ? '' : off.canJoin ? `<button class="mbtn green big" data-off-in>${$t('off_join', P$h(off.joinCost, off.joinCostShort))}</button><button class="aq-no" data-aq-ok>${$t('off_keep')}</button>` : up ? `<button class="mbtn green big" data-off-in>${$t('off_put')}</button><button class="aq-no" data-aq-ok>${$t('off_keep')}</button>`
         : `<button class="mbtn gold big" data-aq-ok>${$t('off_keep')}</button><button class="aq-no" data-off-in>${$t('off_force')}</button>`,
     });

@@ -39,8 +39,9 @@
 
 ## 12/25 초기화까지 남은 길
 - `snapshot.resetProgress {permille, suggested}`(본판, 초기화 레벨부터): 첫 백업파일이 나오는 P까지 얼마나 왔는지. 파일이 나오면 1000. 화면은 살 만한 앱이 없을 때 목표 칩으로 "초기화 41%" → "초기화 +20", `suggested`면 초록색.
-- `resetProgress.suggested`: 첫 회차에는 초기화가 열리면 바로 true. `nextActions`의 앱 구매는 덱 자리가 비었거나 바로 세지는 앱, 또는 직접 고른 목표일 때만.
-- `resetProgress.worth`: 받을 파일 ≥ 지금까지 번 파일의 절반. `panel.resetBuys [{id,n}]`: 지금 초기화하면 바로 살 백업 강화(첫 회차에는 없음).
+- `resetProgress.suggested`: 이번 회차에 무엇을 사는 것보다 초기화가 나을 때(`Engine.resetFirst`: 첫 초기화가 열림 · 회차가 느려짐 · 받을 파일 ≥ 지금까지 번 파일의 절반). 이때 `nextActions`의 `reset`이 앞에 오고 `bestUpgrade`는 null.
+- `nextActions`의 앱 구매는 덱 자리가 비었거나 바로 세지는 앱, 또는 직접 고른 목표일 때만. 강화·PRO는 다음 앱을 늦추지 않는 것만(`ActionForecast.delaysApp`).
+- `panel.resetBuys [{id,n}]`: 지금 초기화하면 바로 살 백업 강화(첫 회차에는 없음).
 - `upgradeN n=all`은 다음 앱(`wantedApp`) 값을 지킴. `panel.upgradeAll.savingFor`: 지킬 것 때문에 살 게 없을 때 그 앱. 시뮬레이터의 `upgradeAll`은 그대로.
 - `buy app=again equip=1`: 전에 가졌던 앱을 한 번에(답에 `bought`). `panel.rebuy {apps, cost}`: 두 개 이상일 때만.
 - `panel.deckBest {apps, permille}`: 지금 덱보다 0.5% 이상 센 덱이 있을 때만. 지금 덱과 센 앱 두 곳에서 출발해 하나씩 바꾸고 빼며 찾음. 세트와 변이는 안 깨뜨림.

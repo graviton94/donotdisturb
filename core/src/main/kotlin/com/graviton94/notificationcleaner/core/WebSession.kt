@@ -1071,7 +1071,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             }
             if (gbNow.signum() > 0 && engine.syncCadenceReady(s, now))
                 add(NextAction("sync", "sync", reason = "cloud_wall"))
-            else if (engine.resetSuggested(s) && engine.resetCadenceReady(s) && filesNow.signum() > 0)
+            else if (engine.resetFirst(s, filesNow))
                 add(NextAction("reset", "reset", reason = "factory_wall"))
             if (goalAction != null && protectedApp == s.batteryGoalApp && (goalAction.kind == "buy" || goalAction.kind == "upgrade"))
                 add(goalAction)
@@ -2451,7 +2451,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 put("previous",s.previousTimes?.let(::times) ?: JsonNull)
             }
             if (engine.rules.choiceBoard) {
-                put("bestUpgrade",current.bestUpgrade()?.let { action ->
+                put("bestUpgrade",current.takeUnless { home == null && engine.resetFirst(s, filesNow) }?.bestUpgrade()?.let { action ->
                     val quote = action.json(current)
                     buildJsonObject {
                         put("kind",if (action.kind=="upgrade") "level" else action.kind)
@@ -2712,8 +2712,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         firstResetPermille(s)?.let { put("firstResetPermille", it) }
         if (home == null && s.level >= engine.rules.resetLevel) putJsonObject("resetProgress") {   // the goal of a long run: how far to the first file, then how many
             put("permille", if (filesNow.signum() > 0) 1000 else (s.runEarned * BigInteger.valueOf(1000) / firstFileAt(s)).toInt().coerceIn(0, 999))
-            put("suggested", filesNow.signum() > 0 && (s.backup.resets == 0 || engine.resetSuggested(s)))   // the first one is always worth it
-            put("worth", filesNow.signum() > 0 && filesNow * BigInteger.TWO >= s.backup.lifetimeExact)   // half as many files again as ever earned
+            put("suggested", engine.resetFirst(s, filesNow))
         }
         put("backupFilesNow", filesNow.legacyPrestige())
         put("files", s.backup.files)

@@ -37,4 +37,25 @@ class GrowthHelpTest {
         assertTrue(e.appsToRebuy(s.copy(wallet = BigInteger.ZERO)).isEmpty())
         assertTrue(e.appsToRebuy(e.newGame(1_800_000_000_000L, 1).copy(wallet = BigInteger.TEN.pow(30))).isEmpty(), "nothing on the first run")
     }
+
+    @Test fun theUpgradeAdviceDoesNotEatThePriceOfTheNextApp() {
+        val wanted = assertNotNull(e.wantedApp(game(BigInteger.ZERO))); val price = e.appPrice(game(BigInteger.ZERO), wanted.id)
+        for (percent in listOf(5, 30, 70, 95, 130)) {
+            val s = game(price * BigInteger.valueOf(percent.toLong()) / BigInteger.valueOf(100))
+            if (e.wantedApp(s)?.id != wanted.id) continue
+            val f = ActionForecast(e, s)
+            for (a in f.purchases.filter { it.kind != "buy" }) {
+                if (s.wallet >= price) assertTrue(s.wallet - a.cost >= price, "$percent% ${a.kind}")
+                else assertTrue((price - s.wallet + a.cost) * f.power < (price - s.wallet) * (f.power + a.gain), "$percent% ${a.kind}")
+            }
+        }
+    }
+
+    @Test fun aResetComesFirstWhenItGivesHalfAsMuchAgain() {
+        val s = game(BigInteger.ZERO).let { it.copy(backup = it.backup.copy(lifetime = 100)) }
+        assertFalse(e.resetFirst(s, BigInteger.ZERO)); assertFalse(e.resetFirst(s, BigInteger.valueOf(49)))
+        assertTrue(e.resetFirst(s, BigInteger.valueOf(50)))
+        assertTrue(e.resetFirst(s.copy(backup = Backup()), BigInteger.ONE), "the first one is always worth it")
+        assertFalse(e.resetFirst(s.copy(level = 5), BigInteger.valueOf(500)))
+    }
 }

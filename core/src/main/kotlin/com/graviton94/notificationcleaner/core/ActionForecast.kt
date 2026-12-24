@@ -133,7 +133,17 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
         best
     }
 
-    val purchases by lazy { spending() }
+    val purchases by lazy { spending().filterNot { it.kind != "buy" && delaysApp(it) } }   // one piece of advice at a time: save for the app, or spend
+
+    private val wantedPrice by lazy { engine.wantedApp(state)?.let { engine.appPrice(state, it.id) } }
+
+    /** Would paying for this make the player wait longer for the app the shop puts first? */
+    private fun delaysApp(action: NextAction): Boolean {
+        val price = wantedPrice ?: return false
+        if (state.wallet >= price) return state.wallet - action.cost < price
+        val gap = price - state.wallet
+        return (gap + action.cost) * power >= gap * (power + action.gain)
+    }
 
     fun bestUpgrade(): NextAction? {
         val levels = purchases.firstOrNull { it.kind == "upgrade" || it.kind == "pro" }   // the most income per P: a cheap PRO comes before levels
