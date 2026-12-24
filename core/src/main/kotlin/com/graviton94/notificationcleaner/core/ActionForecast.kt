@@ -25,7 +25,7 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
     fun protectedApp(): String? {
         val pinned = state.batteryGoalApp?.takeIf { engine.isBatteryGoal(state, it) }
         if (pinned != null || !deckUpgradePilotOpen) return pinned
-        return engine.openShopApps(state).minByOrNull { engine.appPrice(state, it.id) }?.id
+        return engine.shopOrder(state).firstOrNull()?.id
     }
 
     fun deckPower(s: GameState): BigInteger = engine.deckPower(s)
@@ -136,7 +136,7 @@ internal class ActionForecast(private val engine: Engine, private val state: Gam
     val purchases by lazy { spending() }
 
     fun bestUpgrade(): NextAction? {
-        val levels = purchases.firstOrNull { it.kind == "upgrade" }
+        val levels = purchases.firstOrNull { it.kind == "upgrade" || it.kind == "pro" }   // the most income per P: a cheap PRO comes before levels
         return (specials + listOfNotNull(levels)).maxByOrNull { it.gain }
     }
 

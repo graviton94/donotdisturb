@@ -447,7 +447,7 @@ input[type=range]{accent-color:var(--m-primary)}
 .pk-it.pop{animation:bkpop .55s cubic-bezier(.2,1.6,.4,1)}#sheet .bk-all{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px}#sheet .bk-all svg{width:20px;height:20px}
 .pk-up{position:absolute;left:50%;top:-10px;padding:3px 8px;border-radius:10px;background:#22B45A;color:#fff;font:900 12px/1 var(--font);text-decoration:none;animation:pkup .9s ease-out both}@keyframes pkup{0%{transform:translate(-50%,10px) scale(.5);opacity:0}25%{transform:translate(-50%,0) scale(1.15);opacity:1}40%,75%{transform:translate(-50%,0) scale(1);opacity:1}100%{transform:translate(-50%,-10px);opacity:0}}
 .pk-lk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.pk-lk>div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border-radius:16px;background:#0000000d;text-align:center}#sheet .pk-lk img{width:38px;height:38px;object-fit:contain;filter:grayscale(1);opacity:.6}.pk-lk b{display:grid;place-items:center;min-height:32px;font:800 12.5px/1.25 var(--font);color:var(--m-on-surface);word-break:keep-all}.pk-lk span{display:flex;align-items:center;gap:3px;padding:4px 8px;border-radius:9px;background:#4A5163;color:#fff;font:800 11px/1 var(--font);white-space:nowrap}.pk-lk span svg{width:11px;height:11px;margin:0}
-#sheet .pst-rs{position:relative}#sheet .pst-rs .pst-t b{white-space:nowrap}#sheet .pst-rs>em{position:absolute;right:12px;top:12px}
+#sheet .pst .ps-x{position:static;display:inline-flex;align-items:center;gap:3px;height:22px;margin:0 0 6px;padding:0 9px 0 6px;border-radius:11px;background:linear-gradient(180deg,#FFE680,#FFC531);color:#3A2200;font:900 12.5px/1 var(--font);font-style:normal}#sheet .pst-rs{position:relative}#sheet .pst-rs .pst-t b{white-space:nowrap}#sheet .pst-rs>em{position:absolute;right:12px;top:12px}
 #sheet .bk-go{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 14px;color:var(--m-on-surface);font:inherit;text-align:left;cursor:pointer}.bk-go img{width:34px;height:34px}.bk-go b{flex:1;font:900 16px/1.2 var(--font)}.bk-go svg{width:20px;height:20px;stroke-width:3;color:var(--m-primary)}
 .h-run{margin-left:8px;padding:4px 9px;border-radius:9px;background:#FFE7C2;color:#8A4B00;font:800 11.5px/1 var(--font);font-style:normal}.gbu b u{margin-left:6px;padding:3px 7px;border-radius:8px;background:#3A2200;color:#FFE9A8;font:800 11px/1 var(--font);text-decoration:none;vertical-align:1px}
 @keyframes bkspin{to{transform:rotate(360deg)}}@keyframes glowbreath{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}@keyframes bkbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -1094,7 +1094,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 .dk-t.lifted{opacity:.35}
 .dk-t .off-g{height:18px;padding:0 6px 0 4px;font-size:11px;border-radius:9px;color:#15803D}.dk-t .off-g.dn{color:#6E6787}.dk-t .off-g img{width:12px!important;height:12px!important;border-radius:0}
 .dk-slots.pick>.dk-t.rec{border:2.5px solid #22A559;box-shadow:0 0 0 4px #22A55933,0 6px 14px #22A55940;animation:dkRec 1s ease-in-out infinite alternate}@keyframes dkRec{to{transform:translateY(-4px)}}.reduce .dk-t.rec{animation:none}
-#appd .off{margin-top:14px}#appd .off-a img,#appd .off-a .fr{width:46px;height:46px;border-radius:13px}#appd .off-t{font:700 12px/1 var(--font)}#appd .off .mbtn{grid-column:1/-1;height:44px;margin-top:4px}
+#appd .ofb{margin-top:14px}#appd .off-a img,#appd .off-a .fr{width:46px;height:46px;border-radius:13px}#appd .off-t{font:700 12px/1 var(--font)}#appd .ofb .mbtn{grid-column:1/-1;height:44px;margin-top:4px}
 .dk-ghost{position:fixed;z-index:80;pointer-events:none;margin:0;box-shadow:0 14px 30px #0006;border-color:var(--m-primary)}
 .dk-hint{display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;margin:6px 0 2px;font:600 12.5px/1.3 var(--font);color:var(--m-on-sv);text-align:center}.dk-hint.on{color:var(--m-primary)}
 .ec-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ec.swap{border-color:var(--m-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-primary) 25%,transparent)}
@@ -1356,7 +1356,7 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83;visibility:hidden}   /
 .pf-ask{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border-radius:18px;background:#22104F;color:#fff}.pf-ask .t{flex:1;min-width:0;font:800 14px/1.3 var(--font);word-break:keep-all}.pf-ask .bar{display:block;height:8px;margin-top:7px;border-radius:9px;background:#ffffff26;overflow:hidden}.pf-ask .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#FFE27A,#FFB000)}
 .pf-ask .mbtn img{width:20px;height:20px}
 .pf-g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 6px;margin:0 0 6px}.pf-g button{position:relative;display:grid;justify-items:center;gap:5px;min-width:0;padding:4px 0;border:0;background:none;font:800 11px/1.1 var(--font);color:var(--sub)}.pf-g .av{--w:56px}.pf-g .shut .av{filter:grayscale(.75) opacity(.5)}.pf-g .on .av{box-shadow:0 0 0 3px var(--card,#fff),0 0 0 6px #16944A}.pf-g .sel .av{box-shadow:0 0 0 3px var(--card,#fff),0 0 0 6px #5B7BFF;filter:none}
-.pf-g em{display:inline-flex;min-height:14px;align-items:center;gap:2px;font-style:normal}.pf-g em img{width:13px;height:13px;border-radius:0}.pf-g em svg{width:12px;height:12px}
+.pf-g .sale em{height:20px;margin-top:-13px;padding:0 8px 0 5px;border-radius:10px;background:linear-gradient(180deg,#FFE680,#FFC531);color:#3A2200;font-weight:900;box-shadow:0 0 0 2px var(--g-card,#fff);z-index:1}.pf-g em{display:inline-flex;min-height:14px;align-items:center;gap:2px;font-style:normal}.pf-g em img{width:13px;height:13px;border-radius:0}.pf-g em svg{width:12px;height:12px}
 .fr-c{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 14px;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--line)}.fr-my{display:flex;align-items:center;gap:8px}.fr-my b{flex:1;min-width:0;font:900 24px/1 var(--font);letter-spacing:.08em;white-space:nowrap}html:lang(en) .fr-my b{font-size:21px;letter-spacing:.04em}.fr-my small{display:block;margin-bottom:6px;font:700 12px/1 var(--font);letter-spacing:0;color:var(--sub)}.fr-my .mbtn,.fr-in .mbtn{height:44px;padding:0 14px;flex:none}.fr-my .mbtn svg{width:20px;height:20px}.fr-in{display:flex;gap:8px}.fr-in .fld{height:44px;letter-spacing:.06em}.fr-in .fld::placeholder{letter-spacing:0;font-size:14px}
 #sheet .pst-fr{--p1:#B9FFD3;--p2:#23B463;--p3:#0B6E43;--p4:#07482C;min-height:104px}#sheet .pst-fr .bat{display:flex;gap:5px;margin-top:9px}#sheet .pst-fr .bat i{width:20px;height:30px;border-radius:6px;background:#0003;box-shadow:inset 0 0 0 2px #ffffff55;position:relative}#sheet .pst-fr .bat i::before{content:"";position:absolute;left:6px;right:6px;top:-4px;height:4px;border-radius:2px 2px 0 0;background:#ffffff88}#sheet .pst-fr .bat i.on{background:linear-gradient(#D8FF7A,#7CE03A)}#sheet .pst-fr .bat i.new{background:linear-gradient(#FFF0A0,#FFB800)}
 #sheet .pst-fr .pst-t b{color:#fff;font-size:19px;line-height:1.2}#sheet .pst-fr .mbtn{height:48px;flex:none}
@@ -1779,11 +1779,11 @@ body.grow-in #spot#spot#spot{visibility:visible}
 .aq-icon .fr{margin:0;border-radius:0;box-shadow:none!important;filter:drop-shadow(0 10px 14px #0003)}.aq-icon>img,.aq-icon>.fr{position:relative;width:84px!important;height:84px!important;border-radius:20px;animation:aqDrop .62s cubic-bezier(.45,0,.6,1) .12s both;box-shadow:0 10px 24px #0003}
 .aq-card strong{font:900 22px/1.2 var(--font)}
 .aq-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.aq-inc{font:800 15px/1.2 var(--font);color:#34A853}
-.off{display:grid;grid-template-columns:46px 18px 46px 1fr;align-items:center;gap:8px;width:100%;margin-top:6px;padding:10px 14px 10px 12px;border-radius:18px;background:#EFEAF8;box-shadow:inset 0 0 0 2px #2A1E1414;overflow:hidden;position:relative}.off.up{background:#DDF6E4}.off svg{width:18px;height:18px;color:#8A84A0}.off.up svg{color:#1E8E3E}
+.ofb{display:grid;grid-template-columns:46px 18px 46px 1fr;align-items:center;gap:8px;width:100%;margin-top:6px;padding:10px 14px 10px 12px;border-radius:18px;background:#EFEAF8;box-shadow:inset 0 0 0 2px #2A1E1414;overflow:hidden;position:relative}.ofb.up{background:#DDF6E4}.ofb svg{width:18px;height:18px;color:#8A84A0}.ofb.up svg{color:#1E8E3E}
 .off-a{position:relative;display:grid;place-items:center;width:46px;height:46px}#acquisition .off-a img,#acquisition .off-a .fr{width:46px!important;height:46px!important;border-radius:13px;animation:none!important;box-shadow:none!important}.off-a>i{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;border:2px dashed #9C95B3;color:#8A84A0;font:900 20px/1 var(--font);font-style:normal}
-.off-t{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font:700 12px/1 var(--font)!important;color:#5E5873;white-space:nowrap}.off-t b{font:900 21px/1 var(--font);color:#5E5873;font-variant-numeric:tabular-nums}.off.up .off-t b{color:#15803D}
-.off::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fffc 50%,transparent 70%) 0 0/300% 100% no-repeat;background-position:150% 0;opacity:0;pointer-events:none}.off.in::after{opacity:1;animation:dkFl .7s ease-out forwards}
-.off-g{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px 0 5px;border-radius:11px;background:#DDF6E4;color:#15803D;font:900 13px/1 var(--font);font-style:normal;white-space:nowrap}.off-g img{width:14px!important;height:14px!important;margin:0}.off-g.dn{background:#ECE8F4;color:#6E6787}
+.off-t{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font:700 12px/1 var(--font)!important;color:#5E5873;white-space:nowrap}.off-t b{font:900 21px/1 var(--font);color:#5E5873;font-variant-numeric:tabular-nums}.ofb.up .off-t b{color:#15803D}
+.ofb::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fffc 50%,transparent 70%) 0 0/300% 100% no-repeat;background-position:150% 0;opacity:0;pointer-events:none}.ofb.in::after{opacity:1;animation:dkFl .7s ease-out forwards}
+.off-g{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px 0 5px;border-radius:11px;background:#DDF6E4;color:#15803D;font:900 13px/1 var(--font);font-style:normal;white-space:nowrap}.off-g img{width:14px!important;height:14px!important;margin:0}.off-g.dn{background:#ECE8F4;color:#6E6787}.off-g.soon{background:#E1EAFF;color:#2F57DB}.off-t b.soon{font-size:17px;color:#2F57DB}.ofb:has(b.soon){background:#EAF0FF}.ofb:has(b.soon) svg{color:#2F57DB}.dk-t .off-g.soon{color:#2F57DB}
 .buy-c{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
 .aq-deck{margin-top:4px;padding:8px 12px;border-radius:14px;background:var(--m-s-high,#0001);font:600 13px/1.4 var(--font);color:var(--m-on-sv)}.aq-deck.on{color:#1E8E3E;background:#34C75922}
 .aq-btns{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:10px}.aq-btns .mbtn{width:100%}.aq-btns .bp-go{flex-direction:column;gap:2px;height:auto;min-height:62px;padding-block:8px}.aq-btns .bp-go>span{display:inline-flex;align-items:center;gap:6px}.aq-btns .bp-go img{width:26px;height:26px}.aq-btns .bp-go small{font:700 12.5px/1.2 var(--font);opacity:.75}#acquisition .aq-card.bp-card>strong{display:inline-block;font:400 40px/1.1 "Black Han Sans",var(--font);letter-spacing:-.01em;color:#FFC531;-webkit-text-stroke:6px #4a2400;paint-order:stroke fill;text-shadow:0 4px 0 #4a2400;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -5167,7 +5167,7 @@ function shopHeroHTML(a, st) {
 const buRow = u => u?.kind === 'level' && !(u.n > 1) && upMode === '1';
 function bestUpgradeHTML() {
   const u = S?.bestUpgrade; if (!u || buRow(u)) return '';
-  const kind = u.kind === 'star' ? $t('bu_star') : u.kind === 'mutation' ? $t('bu_mutation') : u.n > 1 ? $t('bu_level_n', u.n) : '';
+  const kind = u.kind === 'pro' ? $t('bu_pro', P.proMultiplier || 2) : u.kind === 'star' ? $t('bu_star') : u.kind === 'mutation' ? $t('bu_mutation') : u.n > 1 ? $t('bu_level_n', u.n) : '';
   const gain = u.gainPermille > 0 ? `<em class="pg">${$t('bu_gain', (u.gainPermille / 10).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }))}</em>` : '';
   const cost = u.currency === 'P' ? P$h(u.cost) : costUnit(u).replace(/^ · /, '');
   return `<div class="it gbu" data-bu="${u.kind}" data-id="${u.appId}" data-n="${u.n || 1}">${ico(u.appId)}<div class="t"><b>${appName(u.appId)}<u>${$t('bu_title')}</u></b>${kind || gain ? `<div class="pk-g">${kind ? `<em class="pg">${kind}</em>` : ''}${gain}</div>` : ''}</div><span class="gbu-c">${cost}</span></div>`;
@@ -6413,7 +6413,7 @@ function renderSheet() {
     const inTier = apps.filter(a => !shopTier || a.tier === shopTier), mineL = inTier.filter(a => a.owned);
     // the big card: what the core says to buy next, else the affordable app that lifts the deck most, else the cheapest one to save for
     const sale = apps.filter(a => !a.owned && a.open), says = (S?.nextActions || []).find(n => n.kind === 'buy');
-    const heroA = shopTier ? null : says && sale.find(a => a.id === says.id) || sale.filter(a => a.canBuy && a.deckOffer?.permille > 0).sort((x, y) => y.deckOffer.permille - x.deckOffer.permille)[0] || sale.sort((x, y) => L(x.price) - L(y.price))[0]
+    const heroA = shopTier ? null : says && sale.find(a => a.id === says.id) || sale.filter(a => a.canBuy && a.deckOffer?.permille > 0).sort((x, y) => y.deckOffer.permille - x.deckOffer.permille)[0] || sale.find(a => a.id === S?.shopApps?.[0]?.id) || sale.sort((x, y) => L(x.price) - L(y.price))[0]
       || apps.filter(a => !a.owned && !(a.resetsRemaining > 0) && !(a.minResets > (P.resets || 0))).sort((x, y) => x.unlockLevel - y.unlockLevel)[0];
     const list = inTier.filter(a => !a.owned && a.open && a !== heroA), byReset = a => a.resetsRemaining > 0 || a.resetsRemaining == null && a.minResets > (P.resets || 0);
     const shut = inTier.filter(a => !a.owned && !a.open && a !== heroA).sort((x, y) => byReset(x) - byReset(y) || x.unlockLevel - y.unlockLevel), nextLv = shut.length && !byReset(shut[0]) ? shut[0].unlockLevel : 0;
@@ -6467,13 +6467,16 @@ function renderSheet() {
   } else if (sheetKind === 'reset' || sheetKind === 'backup') {
     $('sheet-t').textContent = sheetKind === 'reset' ? $t('reset_sync') : $t('backup_shop');
     const files = st.backupFilesNowExact || st.backupFilesNow;
+    // what a pass adds is part of the number, with its own chip beside it
+    const pay = S?.prestigePayout || {}, paidX = (paid, base) => { const x = paid && L(base) > -Infinity ? 10 ** (L(paid) - L(base)) : 1; return x > 1.05 ? `<em class="ps-x">${ic('ok', 'width:13px;height:13px;margin:0')}${$t('pass_times', xStr(x))}</em>` : ''; };
+    const filesPaid = paidX(pay.files, files), gbPaid = paidX(pay.gb, P.prestige?.gbNow || P.gbNow);
     const syncNeed = P.syncMinResets ?? 3, syncHave = P.resets || 0, syncLocked = syncHave < syncNeed;   // layer 2 opens only after N factory resets since the last sync (core enforces: syncMinResets)
-    b.innerHTML = (sheetKind === 'reset' ? `<div class="layer l1"><span>1</span>${$t('layer_1')}</div><div class="pst pst-rs"><img class="pst-i" src="img/bm/currency-backup.webp" alt=""><div class="pst-t"><span>${$t('backup_files_you_ll_get')}</span><b>+${shortOf(files, st.backupFilesNowExactShort)}</b><span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span>${P.canReset ? '' : `<p><i style="width:${Math.min(100, st.level / Math.max(1, st.resetLevel) * 100)}%"></i></p>`}</div></div>
+    b.innerHTML = (sheetKind === 'reset' ? `<div class="layer l1"><span>1</span>${$t('layer_1')}</div><div class="pst pst-rs"><img class="pst-i" src="img/bm/currency-backup.webp" alt=""><div class="pst-t"><span>${$t('backup_files_you_ll_get')}</span><b>+${filesPaid ? shortOf(pay.files, pay.filesShort) : shortOf(files, st.backupFilesNowExactShort)}</b>${filesPaid}<span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span>${P.canReset ? '' : `<p><i style="width:${Math.min(100, st.level / Math.max(1, st.resetLevel) * 100)}%"></i></p>`}</div></div>
       ${resetAdviceHTML()}${opensNextHTML()}${keepLose('reset')}${pxReleaseHTML('reset')}
       <button class="btn big skin claim" data-act="reset" ${why(P.canReset && L(files) > -Infinity, $t('why_no_files'))}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button>${backupGoHTML()}${runTimesHTML()}${runSummaryHTML(st)}` : '')
       + (sheetKind === 'reset' && syncLocked ? `<div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="pst pst-gb"><img class="pst-i" src="img/bm/currency-gb.webp" alt=""><div class="pst-t"><b class="gb-t">${$t('cloud_sync_2')}</b><p><i style="width:${Math.min(1, syncHave / syncNeed) * 100}%"></i></p><span class="note">${$t('sync_locked', syncNeed)}</span></div><em>${ic('lock')}${Math.min(syncHave, syncNeed)}/${syncNeed}</em></div>`
       : sheetKind === 'reset' ? `<div class="sync-wrap"><div class="layer l2"><span>2</span>${$t('layer_2')}</div>
-      <div class="pst pst-gb"><img class="pst-i" src="img/bm/currency-gb.webp" alt=""><div class="pst-t"><span>${$t('you_get_gb')}</span><b>+${shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b><span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div></div>
+      <div class="pst pst-gb"><img class="pst-i" src="img/bm/currency-gb.webp" alt=""><div class="pst-t"><span>${$t('you_get_gb')}</span><b>+${gbPaid ? shortOf(pay.gb, pay.gbShort) : shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b>${gbPaid}<span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div></div>
       ${pxReleaseHTML('sync')}${syncQ ? syncPlanHTML() : `${keepLose('sync')}
       <button class="btn big skin claim" data-act="sync" ${why(P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity, !P.canSync ? $t('why_need_lv', P.syncLevel) : $t('why_no_gb'))}>${$t('cloud_sync_2')}</button>`}</div>
       <div class="h3" data-cloud>${$t('cloud_shop')}</div>`
@@ -6614,9 +6617,9 @@ function lookHTML() {
   const worn = pfSel ? { picture: PF.picture, frame: PF.frame, ...pfSel.look } : PF, nick = goodNick(SOC?.name), lg = P.meta?.contest?.league;
   const it = pfSel?.item, ask = !it ? '' : it.need === 'data' ? `<div class="pf-ask"><div class="t">${$t('pf_new_miru')}</div><button class="mbtn gold" id="pf-buy"><img src="img/bm/currency-data.webp" alt="">${it.goal}</button></div>`
     : `<div class="pf-ask"><div class="t">${it.need ? $t(PF_NEED[it.need], it.goal) : it.level ? $t('pf_need_level', it.level) : $t('pf_need_top10')}<span class="bar"><i style="width:${Math.round(100 * (it.need ? it.now / Math.max(1, it.goal) : it.level ? Math.min(1, PF.best / it.level) : 0))}%"></i></span></div><b>${it.need ? it.now + '/' + it.goal : it.level ? 'Lv ' + PF.best : ''}</b></div>`;
-  const cell = (x, look, tag) => `<button class="${x.owned ? '' : 'shut'} ${(look.picture ? PF.picture === x.id : PF.frame === x.id) ? 'on' : ''} ${it === x ? 'sel' : ''}" data-pf="${x.id}">${avatar(look)}<em>${x.owned ? '' : tag}</em></button>`;
+  const cell = (x, look, tag) => `<button class="${x.owned ? '' : x.need === 'data' ? 'sale' : 'shut'} ${(look.picture ? PF.picture === x.id : PF.frame === x.id) ? 'on' : ''} ${it === x ? 'sel' : ''}" data-pf="${x.id}">${avatar(look)}<em>${x.owned ? '' : tag}</em></button>`;
   const need = x => x.need === 'data' ? `<img src="img/bm/currency-data.webp" alt="">${x.goal}` : ic('lock');
-  const miru = [...PF.miru].sort((x, y) => y.owned - x.owned), apps = [...PF.apps.filter(x => x.owned), ...PF.apps.filter(x => !x.owned).slice(0, 5)];
+  const miru = [...PF.miru].sort((x, y) => y.owned - x.owned || (y.need === 'data') - (x.need === 'data')), apps = [...PF.apps.filter(x => x.owned), ...PF.apps.filter(x => !x.owned).slice(0, 5)];
   return `<div class="pst pst-me">${avatar(worn, 92)}<div class="pst-t">${pfName ? `<div class="pf-edit"><input class="fld" id="pf-in" maxlength="10" autocomplete="off" spellcheck="false" value="${nick}" placeholder="${$t('pf_name_hint')}"><button class="mbtn green" id="pf-save">${$t('pf_save')}</button></div><small>${$t('pf_name_rule')}</small>`
       : `<button class="pf-n" id="pf-name"><b>${nick || $t('pf_name_set')}</b>${svg(PENCIL)}</button><div class="pf-l"><span>Lv ${PF.level}</span>${lg != null && PF.level >= 10 ? `<span>${leagueBadge(lg, 18)}${leagueName(lg)}</span>` : ''}</div>`}</div></div>${ask}
     <div class="h3">${$t('pf_miru')}</div><div class="pf-g">${miru.map(x => cell(x, { picture: x.id }, need(x))).join('')}</div>
@@ -7233,7 +7236,7 @@ $('sheet-b').addEventListener('click', async e => {
   }
   if (t.dataset.gdku) { await gCall('buyDeckUpgrade', { id: t.dataset.gdku, rank: t.dataset.rank, n: t.dataset.n, run: S?.deckUpgrades?.run || '' }); return; }
   if (t.closest && t.closest('.gbu')) { const u = t.closest('.gbu');   // recommended upgrade: level = the normal upgrade path; star / mutation = their confirm sheet
-    if (u.dataset.bu === 'level') { u.dataset.act = 'upgradeN'; await sheetAct(u); delete u.dataset.act; return; }
+    if (['level', 'pro'].includes(u.dataset.bu)) { u.dataset.act = u.dataset.bu === 'pro' ? 'buyPro' : 'upgradeN'; await sheetAct(u); delete u.dataset.act; return; }
     await openSheet('premium'); document.querySelector(`#sheet-b [data-star-app="${u.dataset.id}"]`)?.scrollIntoView({ block: 'center' }); return; }
   if (t.dataset.gmut) { if (await choose($t('mut_start_q', appName(t.dataset.gmut)), $t('mut_pick', S?.mutationTrial?.limit ?? ''), $t('mut_start'), $t('cancel'))) await gCall('startMutationTrial', { app: t.dataset.gmut }); return; }
   if (t.dataset.gres) { const px = S.prestigeExchange; if (await confirmPay($t('mut_research_title'), appName(t.dataset.gres), `${DIMG.replace('<img', '<img style="width:22px;vertical-align:-4px"')} ${fmt(px.researchCostData)}` + $t('use_2'))) await gCall('researchMutation', { app: t.dataset.gres }); return; }
@@ -7534,15 +7537,23 @@ function gainOf(act, x, args) {
 // 12/23: a bought app waits in storage. How much stronger or weaker the deck gets with it (core: deckOffer.permille) is the ▲▼ on the purchase card, in the shop and on the storage tiles.
 const offPct = m => { const v = Math.abs(m) / 10; return m >= 9000 ? '×' + Math.round(1 + m / 1000) : (v >= 10 ? Math.round(v) : +v.toFixed(1)) + '%'; };
 const offMark = m => m > 0 ? '▲ ' + offPct(m) : m < 0 ? '▼ ' + offPct(m) : '=';
-const offTag = o => o ? `<em class="off-g ${o.permille > 0 ? 'up' : 'dn'}"><img src="img/ui/deck-power.webp" alt="${$t('deck_power')}">${offMark(o.permille)}</em>` : '';
-const offHTML = (o, id) => `<div class="off ${o.permille > 0 ? 'up' : ''}"><span class="off-a off-o">${o.replaces ? ico(o.replaces, 0) : '<i>+</i>'}</span>${svg('M5 12h14M13 6l6 6-6 6')}<span class="off-a off-n">${ico(id, 0)}</span><span class="off-t">${$t('deck_power')}<b>${offMark(o.permille)}</b></span></div>`;
+const offTag = o => o && o.joinLevel ? `<em class="off-g soon"><img src="img/ui/deck-power.webp" alt="${$t('deck_power')}">${$t('off_from', o.joinLevel)}</em>` : o ? `<em class="off-g ${o.permille > 0 ? 'up' : 'dn'}"><img src="img/ui/deck-power.webp" alt="${$t('deck_power')}">${offMark(o.permille)}</em>` : '';
+const offHTML = (o, id) => `<div class="ofb ${o.permille > 0 ? 'up' : ''}"><span class="off-a off-o">${o.replaces ? ico(o.replaces, 0) : '<i>+</i>'}</span>${svg('M5 12h14M13 6l6 6-6 6')}<span class="off-a off-n">${ico(id, 0)}</span><span class="off-t">${$t('deck_power')}${o.joinLevel ? `<b class="soon">${$t('off_from', o.joinLevel)}</b>` : `<b>${offMark(o.permille)}</b>`}</span></div>`;
+// weaker today but stronger a few levels up: raise it to that level and put it in, in one tap
+async function offRaise(o, id) {
+  const r = await api('upgradeN', { app: id, n: String(o.joinBy) });
+  if (!r.ok) return false;
+  if (r.state) applyState(r.state);
+  const b = $('acquisition').querySelector('.off-t b'); if (b) { b.className = ''; b.textContent = `Lv ${o.joinLevel} ▲`; b.closest('.ofb').classList.add('up'); }
+  return true;
+}
 // "put in deck" on the purchase card: the old app drops out, the new one takes its place, the card closes by itself
 async function offPutIn(o) {
-  const ov = $('acquisition'), box = ov.querySelector('.off'), r = await api('setDeck', { apps: o.apps.join(',') });
+  const ov = $('acquisition'), box = ov.querySelector('.ofb'), r = await api('setDeck', { apps: o.apps.join(',') });
   if (!r.ok) { toast($t('not_right_now'), 'err'); return; }
   if (box) {
     const out = box.querySelector('.off-o'), into = box.querySelector('.off-n'), dx = out.getBoundingClientRect().left - into.getBoundingClientRect().left;
-    ov.querySelector('.aq-btns').style.visibility = 'hidden'; box.classList.add('in'); sfx.unit(); buzz([14, 40, 20]);
+    box.querySelector('svg').style.opacity = 0; ov.querySelector('.aq-btns').style.visibility = 'hidden'; box.classList.add('in'); sfx.unit(); buzz([14, 40, 20]);
     if (!reduce) {
       out.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(34px) scale(.6) rotate(-16deg)', opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
       into.animate([{ transform: 'none' }, { transform: `translate(${dx * .5}px,-14px) scale(1.16)`, offset: .5 }, { transform: `translateX(${dx}px) scale(.92)`, offset: .8 }, { transform: `translateX(${dx}px)` }], { duration: 420, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' });
@@ -10079,12 +10090,13 @@ function renderQuickHelp() {
       const cells = Math.min(10, st.energyCap || 10), p = clamp(1 - nextChargeMs() / (st.chargeEveryMs || 60000), 0, 1);
       const full = battery?.fullAtMs, at = full ? new Date(full).toLocaleTimeString(I18N.lang, { hour: 'numeric', minute: '2-digit' }) : '';
       title = beTop('h01', $t(firstMiruBatteryCard ? 'onb_battery_empty' : 'onb_battery_recharge'), 'gn');
-      const rows = [], gifts = socWaiting();
+      const rows = [], gifts = socWaiting(), remind = miruReminderOptions();
       if (gifts) rows.push(['me', '<img src="img/ui/mascot/n05.webp" alt="" style="width:28px;height:28px;margin:-2px -4px;object-fit:contain">', $t('be_friends', gifts * (PF?.giftBattery || 3))]);
       else if (SOC?.friends?.length && Date.now() - socAt > 6e5) socFresh().then(() => { if (socWaiting() && panel.querySelector('.be-bat')) openQuickHelp('energy'); });
       const bAd = P?.bm?.ads?.find(a => a.id === 'Battery');   // the one reward that lifts this very wall comes first
-      if (bAd && bAd.left > 0) rows.push(['batad', ICONP.gift, $t(P.bm.passActive ? 'be_ad_pass' : 'be_ad')]);
+      if (bAd && bAd.left > 0) rows.push(['batad', ICONP.gift, $t(P.bm.passActive ? 'be_ad_pass' : 'be_ad', Math.min(bAd.cells || 26, st.energyCap - st.energy))]);
       if (bAd && bAd.left > 0 && !P.bm.passActive && adFan()) rows.push(['pass', '<img src="img/bm/meta-pass.webp" alt="" style="width:24px;height:24px;margin:0 -2px">', $t('be_pass')]);
+      if (!remind.energy && window.Game?.requestMiruReminder) rows.push(['remind', ICONP.bell || 'M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6z', $t('be_remind_ask')]);
       if (inboxCount() > 0) rows.push(['inbox', ICONP.gift, $t('be_inbox', inboxCount())]);
       if (P?.meta && dayKeys()[0] > 0) rows.push(['chal', ICONP.chal, $t('be_chal')]);
       if (P?.meta?.contest && rows.length < 3) rows.push(['contest', ICONP.trophy, $t('be_contest')]);
@@ -10093,7 +10105,7 @@ function renderQuickHelp() {
       extra = `<div class="be-bat"><div class="be-cells">${Array.from({ length: cells }, (_, i) => `<i${i === 0 ? ` style="--p:${p.toFixed(3)}"` : ''}></i>`).join('')}</div>`
         + `<div class="be-row"><span>${$t('be_next_cell')}</span><b id="hh-count">${countdown(nextChargeMs())}</b></div>`
         + (full ? `<div class="be-row"><span>${$t('be_full')}</span><b>${at} · <span id="be-full">${durHM(full - Date.now())}</span></b></div>` : '')
-        + (miruReminderOptions().energy ? `<div class="be-remind">${svg(ICONP.bell || 'M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6z')}${$t('be_remind_on')}</div>` : '')
+        + (remind.energy ? `<div class="be-remind">${svg(ICONP.bell || 'M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6z')}${$t('be_remind_on')}</div>` : '')
         + `</div>` + batteryGoalHtml(battery?.goal) + (rows.length ? `<div class="be-sec">${$t('be_meanwhile')}</div><div class="be-list">${rows.slice(0, 4).map(([k, icon, label]) => `<button data-be-go="${k}">${icon[0] === '<' ? icon : svg(icon)}<span>${label}</span><i>›</i></button>`).join('')}</div>` : '');
       body = '';
       if (!ready) action = '';
@@ -10156,6 +10168,7 @@ function renderQuickHelp() {
   panel.querySelector('section').classList.toggle('be', emptyCard);
   panel.querySelectorAll('[data-be-go]').forEach(b => b.onclick = async () => {
     const go = b.dataset.beGo; closeQuickHelp(); buzz(6);
+    if (go === 'remind') { const got = await askMiruReminder('energy'); miruSay(got === 'granted' ? 'n05' : 'a02', '', { force: true, line: $t(REMIND_LINE[got] || 'onb_notice_unavailable') }); track('empty_reminder', { result: got }); return; }
     if (go === 'batad') {
       if (!P?.bm?.passActive && !(await fakeAd('Battery'))) return;
       const was = S.energy, r = await api('watchAd', { slot: 'Battery' }); economyAdd(r);
@@ -10276,7 +10289,7 @@ function askMiruReminder(kind) {
     catch (_) { clearTimeout(timeout); delete miruReminderWaits[id]; resolve('unavailable'); }
   });
 }
-const miruReminderWaits = Object.create(null);
+const miruReminderWaits = Object.create(null), REMIND_LINE = { granted: 'onb_notice_yes', denied: 'onb_notice_no' };
 window.onMiruReminder = (id, result) => {
   const callback = miruReminderWaits[id]; delete miruReminderWaits[id]; callback?.(result);
 };
@@ -10387,6 +10400,7 @@ function onbNext() {
   if (step === 'first_unlock' || step === 'first_level') return onbGo('return');
   if (step === 'return') return onbGo('done');
   const next = ONB_PAGES[ONB_PAGES.findIndex(page => page[0] === step) + 1];
+  if (step === 'pop_reaction') return onbGo('handoff');   // the first swipes cost nothing: the battery and its reminder come up when it first runs dry (the empty card)
   if (next) onbGo(next[0]);
 }
 async function onbHint() {
@@ -10923,7 +10937,7 @@ const PRAISE = {
 function praiseFacts(o) {
   const chain = o.chain || 0, beats = o.beats, end = beats.find(b => b.t === 'chainEnd');
   const waves = beats.filter(b => b.t === 'wave').length;
-  const spamOut = beats.filter(b => b.t === 'spamBlocked' || b.t === 'swiped' && b.kind === 'Spam').length;
+  const left = new Set((o.state?.rows || []).map(r => r.id)), spamOut = o.state?.rows ? (S?.rows || []).filter(r => r.kind === 'Spam' && !left.has(r.id)).length : 0;   // any spam that left the board: swiped, burst through, or cleared by an app
   const near = !!end && end.reason === 'spam' && chain >= 3;
   const through = chain >= 4 && beats.some(b => b.t === 'spamBlocked');
   const wild = chain >= 2 && beats.some(b => b.t === 'merged' && (byId(b.from)?.d.kind === 'Wild' || byId(b.into?.id)?.d.kind === 'Wild'));
@@ -10967,7 +10981,7 @@ const DARE = {
 };
 function dareMake() {
   const ease = Math.min(2, Math.floor(BOND.fails / 3));   // three misses in a row: one step easier, up to two
-  const pool = ['chain', 'spam', 'clean', ...['wave', 'wild', 'same'].filter(k => BOND.seen[k])].filter(k => k !== BOND.lastDare);
+  const pool = ['chain', ...((S?.rows || []).some(r => r.kind === 'Spam') ? ['spam'] : []), 'clean', ...['wave', 'wild', 'same'].filter(k => BOND.seen[k])].filter(k => k !== BOND.lastDare);
   const k = pool[Math.floor(Math.random() * pool.length)];
   const ref = BOND.todayBest >= 4 ? BOND.todayBest : Math.max(4, Math.min(BOND.best, 8));
   const n = k === 'chain' ? Math.max(3, Math.min(12, Math.round(ref * (.7 + Math.random() * .2))) - ease) : k === 'spam' ? 3 - Math.min(1, ease) : k === 'clean' ? 10 - 2 * ease : 0;
@@ -11696,7 +11710,10 @@ function dismissGuide(completed) {
   const key = pointerGuide;
   pointerGuide = null;
   spotOff();
-  if (completed && key !== 'grow') localStorage.setItem('pt-' + key, '1');
+  if (key === 'fever' && completed && !BOND.mem.fever) {   // left alone is not learned: she points again until the bolt was really pressed, four times at most
+    const n = +(localStorage.getItem('fvPt') || 0) + 1; localStorage.setItem('fvPt', n); guideNext.fever = swipes + 12;
+    if (n >= 4) localStorage.setItem('pt-fever', '1');
+  } else if (completed && key !== 'grow') localStorage.setItem('pt-' + key, '1');
   const el = $('miru');
   if (el.dataset.guide !== key) return;
   delete el.dataset.guide;
@@ -12387,10 +12404,10 @@ function afterVisual({ type, from, prior, args = {}, reward, paidProduct = null 
     showAcquisition(ico(newest.id, 0), newest.name, '', isFirst || newTier, {
       fx: isFirst || newTier ? 'tier' : 'spot', tierCol: hex(colOf({ app: newest.id, kind: 'App' })),
       head: isFirst || newTier ? $t('aq_head_new_tier') : $t('aq_head_new_app'), extra,
-      btns: !off ? '' : up ? `<button class="mbtn green big" data-off-in>${$t('off_put')}</button><button class="aq-no" data-aq-ok>${$t('off_keep')}</button>`
+      btns: !off ? '' : off.canJoin ? `<button class="mbtn green big" data-off-in>${$t('off_join', P$h(off.joinCost, off.joinCostShort))}</button><button class="aq-no" data-aq-ok>${$t('off_keep')}</button>` : up ? `<button class="mbtn green big" data-off-in>${$t('off_put')}</button><button class="aq-no" data-aq-ok>${$t('off_keep')}</button>`
         : `<button class="mbtn gold big" data-aq-ok>${$t('off_keep')}</button><button class="aq-no" data-off-in>${$t('off_force')}</button>`,
     });
-    const put = $('acquisition').querySelector('[data-off-in]'); if (put) put.onclick = () => { put.disabled = true; clearTimeout(acquisitionTimer); offPutIn(off); };
+    const put = $('acquisition').querySelector('[data-off-in]'); if (put) put.onclick = async () => { put.disabled = true; clearTimeout(acquisitionTimer); if (off.canJoin && !await offRaise(off, newest.id)) { toast($t('not_right_now'), 'err'); return; } offPutIn(off); };
     return;
   }
   if (type === 'upgradeN') {
@@ -12456,7 +12473,7 @@ function afterVisual({ type, from, prior, args = {}, reward, paidProduct = null 
       return showAcquisition('<img src="img/bm/currency-battery.webp" alt="">', $t('battery_charged'), $t('aq_charge_sub', prior.state.energy, P.state.energy), true, { fx: 'charge', miru: 'k05', head: $t('aq_head_charge') });
     }
     sfx.unit(); buzz([14, 30, 20]);
-    showReward(items[0]?.name || (REWARD_HEAD[type] ? $t(REWARD_HEAD[type]) : type === 'buyItem' ? itemName(used) : DONE[type] || $t('reward_got')), items.length ? items : [{ img: 'img/ui/gift.webp', amt: label, label: '' }], paidProduct);
+    showReward(items[0]?.name || (type === 'watchAd' && P.bm?.passActive ? $t('reward_got') : REWARD_HEAD[type] ? $t(REWARD_HEAD[type]) : type === 'buyItem' ? itemName(used) : DONE[type] || $t('reward_got')), items.length ? items : [{ img: 'img/ui/gift.webp', amt: label, label: '' }], paidProduct);
   }
 }
 function passGot(kind) {   // the pass itself on the stage, and under it the same perk pictures its card shows

@@ -1,5 +1,19 @@
 # 화면 계약
 
+
+## 12-24 첫 초기화 뒤 속도, 강화 추천
+- `RuleSet.replayShapePermille`(growthV1 300): 옛 벽까지의 레벨 바닥이 시간에 비례하지 않고 앞에 몰림. 벽까지의 시간은 그대로
+- 시작 자금은 초기화 직후(`runEarned == 0`)에 사면 그 회차 지갑에 바로 들어옴
+- `bestUpgrade.kind`에 `"pro"`가 올 수 있음(`buyPro`로 삼)
+- 쓰지 않던 `firstRunTier2PricePermille`, `firstRunRankPricePermille` 삭제. `RuleSet` 생성자가 JVM 한도 255칸에 닿음: 새 규칙을 더 넣으려면 묶음 클래스로 나눠야 함
+
+## 12/24 재평가 뒤 (화면 세션)
+- `deckOffer`에 `joinLevel`, `joinBy`, `joinCost(+Short)`, `canJoin`: 지금은 ▼지만 몇 레벨이면 ▲가 되는지, 그 값. ▲이거나 50레벨 안에 안 되면 없음.
+- `shopApps`와 `goalApp`의 순서: 첫 회차에는 "값 + ▲까지의 강화 값", 그 뒤는 값.
+- `bm.ads[Battery].cells`, `passDaysLeft`·`speedDaysLeft`는 올림(산 날 30).
+- `RuleSet.firstRunLatePermille`, `RankLeague` 경계(league-power.md).
+- `WebSession.releaseWeeklyAccount(uid)`: 계정을 지운 뒤 호스트가 부름.
+
 ## 덱 자리 보너스, 프로필·친구 (12/24)
 
 - **덱 자리 보너스**(`RuleSet.deckFourthPermille` 250, `deckSlotPermille` 150): 네 번째 앱은 밀기 수입 +25%, 그 뒤로는 하나마다 +15%. 같은 레벨이면 3개 덱이 가장 세던 것(4개 81%, 5개 81%, 8개 61%, 10개 54%)을 뒤집어, 같은 레벨의 앱으로 덱을 넓히면 늘 이득이 되게 함. `panel.deckSizeBonusPermille`(지금 덱), `panel.deckFourthPermille`·`panel.deckSlotPermille`(빈 칸 하나의 값).

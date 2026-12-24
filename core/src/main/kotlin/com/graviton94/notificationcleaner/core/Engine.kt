@@ -7,6 +7,7 @@ import kotlinx.serialization.UseSerializers
 
 import java.math.BigInteger
 import java.math.BigInteger.ZERO
+import kotlin.math.pow
 
 internal fun BigInteger.legacyPrestige(): Long = min(BigInteger.valueOf(Long.MAX_VALUE)).toLong()
 internal fun BigInteger.widePrestige(): BigInteger? = takeIf { it > BigInteger.valueOf(Long.MAX_VALUE) }
@@ -724,7 +725,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val scale = rules.manualSourceAfterValve.toLong() * (1_000 + stage * rules.manualIncomeRampPermille) / 1_000 * (1_000 + deckSizeBonus(deckSize)) / 1_000
         val opening = if (rules.progressionV3 && firstRun(s) && s.level < rules.resetLevel &&
             s.backup.lifetimeExact.signum() == 0)
-            (rules.firstRunStartPermille.takeIf { it > 0 && s.level < 10 } ?: rules.v3OpeningManualPermille).toLong() else 1_000
+            (rules.firstRunStartPermille.takeIf { it > 0 && s.level < 10 } ?: rules.firstRunLatePermille.takeIf { it > 0 && s.level >= 13 } ?: rules.v3OpeningManualPermille).toLong() else 1_000
         return if (opening == 1_000L) value * BigInteger.valueOf(scale) / BigInteger.valueOf(1_000)
             else value * BigInteger.valueOf(scale * opening) / BigInteger.valueOf(1_000_000)
     }
@@ -824,7 +825,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (time <= 0) return ZERO
         val atWall = rules.replayTimePermille / 1_000.0
         val oldLevel = if (time >= atWall) r.wallLevel else
-            (1 + (r.wallLevel - 1) * (time / atWall)).toInt().coerceAtLeast(1)
+            (1 + (r.wallLevel - 1) * (if (rules.replayShapePermille == 1_000) time / atWall else (time / atWall).pow(rules.replayShapePermille / 1_000.0))).toInt().coerceAtLeast(1)
         val target = if (time >= .90) oldLevel + 1 else oldLevel
         return rules.levelCeil(target, s.backup.lv(BackupItem.FastBoot))
     }
@@ -915,7 +916,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             prestigeRhythm = PrestigeRhythm(cycleStartedAt = now.takeIf { rules.progressionV3 }),
             openingUpgradeScalePermille = tuning.openingUpgradeScalePermille.takeIf { firstRun(backup) && it != 1_000 },
         )
-        val next = GrowthProgress.rollPeriods(s, now, rules)
+        return seedMoney(GrowthProgress.rollPeriods(s, now, rules))
+    }
+
+    /** What 시작 자금 puts in the wallet of a run that has earned nothing yet. */
+    private fun seedMoney(next: GameState): GameState {
+        val s = next
         if (!longEconomy(next)) return next
         val funds = next.backup.lv(BackupItem.StartFunds)
         if (funds == 0) return next
@@ -1044,6 +1050,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val left = s.backup.filesExact - price
         val next = s.copy(backup = s.backup.copy(files = left.legacyPrestige(), filesWide = left.widePrestige(),
             items = s.backup.items + (item to owned + 1)))
+        if (rules.replayShapePermille != 1_000 && item == BackupItem.StartFunds && s.runEarned.signum() == 0 && s.active.isNotEmpty())   // bought right after the reset: it helps this run already
+            return seedMoney(next.copy(wallet = BigInteger.valueOf(1_250L * (owned + 1)).max(s.wallet))).let { it.copy(wallet = it.wallet.max(s.wallet)) }
         return if (item == BackupItem.EnergyCap) next.copy(powerBankReserve = (next.energy - energyCap(next)).coerceAtLeast(0)) else next
     }
 
@@ -2228,8 +2236,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         if (!state.challengeBoard) next = next.copy(runTimes = next.runTimes.mark(next))
         if (usesBattery && state.energy > 0 && next.energy == 0) {
             if (next.batteryGoalApp == null) {
-                val goal = openShopApps(state).minByOrNull { appPrice(state, it.id) }
-                    ?: openShopApps(next).minByOrNull { appPrice(next, it.id) }
+                val goal = shopOrder(state).firstOrNull()
+                    ?: shopOrder(next).firstOrNull()
                     ?: nextLockedShopApp(next)
                 if (goal != null) next = next.copy(batteryGoalApp = goal.id)
             }
@@ -2566,8 +2574,6 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun appPrice(s: GameState, appId: String): BigInteger {
         val app = Catalog.app(appId)
         var p = rules.appPrice(app)
-        if (app.tier == 2 && firstRun(s) && rules.firstRunTier2PricePermille != 1_000)
-            p = (p * BigInteger.valueOf(rules.firstRunTier2PricePermille.toLong()) / BigInteger.valueOf(1_000)).max(BigInteger.ONE)
         if (on(s, "shopee") && p < rules.appPrice(Catalog.app("shopee"))) p = p * BigInteger.valueOf(1000L - star(s, "shopee", 100)) / BigInteger.valueOf(1000)
         return if (s.saleNext) p / BigInteger.TWO else p
     }
@@ -2598,8 +2604,6 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             p = ((p * BigInteger.valueOf(openingScale.toLong()) + BigInteger.valueOf(500)) /
                 BigInteger.valueOf(1_000)).max(BigInteger.ONE)
         }
-        if (rules.firstRunRankPricePermille != 1_000 && firstRun(s) && s.level >= 8 && app.tier <= 2 && rank < 25)
-            p = (p * BigInteger.valueOf(rules.firstRunRankPricePermille.toLong()) / BigInteger.valueOf(1_000)).max(BigInteger.ONE)
         if (discount != 1_000) p = p * BigInteger.valueOf(discount.toLong()) / BigInteger.valueOf(1_000)
         return p
     }
@@ -2635,6 +2639,18 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     internal fun openShopApps(s: GameState): List<AppDef> =
         Catalog.forRules(rules).filter { isOpenShopApp(s, it.id) }
+
+    /** Open apps in the order to save for them. On the first run that is what it takes until the deck is stronger: the price, plus the levels an app needs before it helps. Later the price alone. */
+    internal fun shopOrder(s: GameState): List<AppDef> {
+        val open = openShopApps(s)
+        if (!rules.firstRunCatchUp || !firstRun(s) || s.challengeBoard || open.size < 2) return open.sortedBy { appPrice(s, it.id) }
+        fun toHelp(id: String): BigInteger? {
+            val bought = asBought(s, id) ?: return null
+            val offer = deckOffer(bought, id) ?: return null
+            return if (offer.after > offer.before) ZERO else joinLevel(bought, id, offer)?.second
+        }
+        return open.map { it to toHelp(it.id) }.sortedWith(compareBy({ it.second == null }, { appPrice(s, it.first.id) + (it.second ?: ZERO) })).map { it.first }
+    }
 
     /** A bought app joins the deck by itself only while the deck is short of its minimum. An opted-in purchase takes a free slot or a weaker app's place. */
     fun buy(s: GameState, appId: String, equip: Boolean = false): GameState {
@@ -2699,6 +2715,21 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             if (best == null || after > best.after) best = DeckOffer(deck, old, ZERO, after)
         }
         return best?.let { DeckOffer(it.apps, it.replaces, power(s.active), it.after) }
+    }
+
+    /** For an app that would weaken the deck today: the first level at which [offer] makes it stronger, and what those levels cost. Null when no level within reach does. */
+    internal fun joinLevel(s: GameState, appId: String, offer: DeckOffer): Pair<Int, BigInteger>? {
+        val now = s.appLevels[appId] ?: return null
+        if (offer.after > offer.before) return null
+        fun stronger(level: Int): Boolean {
+            val raised = s.copy(appLevels = s.appLevels + (appId to level))
+            return deckIncome(raised, deckValuation(raised, BigInteger.valueOf(rules.referenceClearsPerMinute.toLong()))(offer.apps), offer.apps.size) > offer.before
+        }
+        var high = minOf(rankCap(s), maxOf(now, s.active.maxOf { s.appLevels[it] ?: 1 }) + 50)   // further than this it is a different plan, not a next step
+        if (high <= now || !stronger(high)) return null
+        var low = now
+        while (low + 1 < high) { val mid = (low + high) / 2; if (stronger(mid)) high = mid else low = mid }
+        return high to upgradeCost(s, appId, high - now)
     }
 
     private val earlyProLevels = mapOf("alarm" to 10, "weather" to 11, "memo" to 12, "flash" to 13, "calc" to 14, "recorder" to 15)

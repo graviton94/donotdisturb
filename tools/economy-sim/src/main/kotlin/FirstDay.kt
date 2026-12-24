@@ -50,6 +50,9 @@ internal class FirstDayRun(private val rules: RuleSet, val style: DayStyle, val 
     fun levelAt(level: Int): Int? = levels.indexOfFirst { it >= level }.takeIf { it >= 0 }?.plus(1)
     fun perSwipe(from: Int, to: Int): Double = paid.subList(from, to).sumOf { it.toBigDecimal() }.toDouble() / (to - from)
 
+    val resets = mutableListOf<Int>()
+    private var files = java.math.BigInteger.ONE.negate()
+
     fun play(swipes: Int): FirstDayRun {
         while (levels.size < swipes) {
             if (!engine.canSwipe(s, now)) { recharge(); continue }
@@ -58,6 +61,10 @@ internal class FirstDayRun(private val rules: RuleSet, val style: DayStyle, val 
             swipe()
             now += if (engine.feverActive(s, now)) FEVER_SWIPE_MS else SWIPE_MS
             if (resetAt == null && s.level >= rules.resetLevel && resetWorks()) resetAt = levels.size
+            if (SECOND_RUN && s.level >= rules.resetLevel && resetWorks() && s.backup.resets < 3) {   // go on into the next runs, every backup file spent
+                read(session.reset(now)); while (read(session.buyBackup("all", now)) && files != s.backup.filesExact) files = s.backup.filesExact
+                resets += levels.size
+            }
             spend()
         }
         minutes = (now - MORNING) / 60_000.0
@@ -155,6 +162,8 @@ internal class FirstDayRun(private val rules: RuleSet, val style: DayStyle, val 
     private fun JsonObject.text(key: String) = getValue(key).jsonPrimitive.content
 
     private companion object {
+        /** SIM_SECOND_RUN=1: `first-day-trace` factory resets at the first chance, three times, instead of playing on. */
+        val SECOND_RUN = System.getenv("SIM_SECOND_RUN") == "1"
         /** What P or nothing pays for. Stars and mutations cost data or a ticket, and a reset ends the day's run. */
         val FREE_KINDS = setOf("claim", "upgrade", "upgradeAll", "buy", "pro", "card", "assist", "deck")
     }
@@ -193,5 +202,5 @@ fun firstDay(out: File, seeds: Int, swipes: Int) {
 /** `first-day-trace <style> <seed> <swipes>`: one player, swipe by swipe. */
 fun firstDayTrace(style: String, seed: Long, swipes: Int) {
     val run = FirstDayRun(simRules(), DayStyle.valueOf(style), seed, trace = true).play(swipes)
-    println("reset ${run.resetAt} ads ${run.ads} minutes ${run.minutes} bought ${run.bought}")
+    println("resets ${run.resets} reset ${run.resetAt} ads ${run.ads} minutes ${run.minutes} bought ${run.bought}")
 }

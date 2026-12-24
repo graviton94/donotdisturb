@@ -483,7 +483,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             putProgress(before, now, "app_buy", scenes)
             put("state", snap(state, now))
             put("equipped", bought && appId in state.active)
-            if (bought) engine.deckOffer(state, appId)?.let { putDeckOffer(it) }
+            if (bought) engine.deckOffer(state, appId)?.let { putDeckOffer(state, appId, it) }
             put("replaced", before.active.firstOrNull { it !in state.active }?.let(::JsonPrimitive) ?: JsonNull)
         }.toString()
     }
@@ -1327,11 +1327,12 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     }
 
     /** What the deck would be worth with a stored app in it: the ▲▼ and the button of the purchase card and the deck screen. */
-    private fun JsonObjectBuilder.putDeckOffer(offer: Engine.DeckOffer) = putJsonObject("deckOffer") {
+    private fun JsonObjectBuilder.putDeckOffer(s: GameState, appId: String, offer: Engine.DeckOffer) = putJsonObject("deckOffer") {
         put("apps", JsonArray(offer.apps.map(::JsonPrimitive)))
         put("replaces", offer.replaces?.let(::JsonPrimitive) ?: JsonNull)
         put("permille", offer.permille)
         amount("power", offer.after)
+        engine.joinLevel(s, appId, offer)?.let { (level, cost) -> put("joinLevel", level); put("joinBy", level - s.appLevels.getValue(appId)); amount("joinCost", cost); put("canJoin", s.wallet >= cost) }
     }
 
     private fun putAppQuote(target: JsonObjectBuilder, s: GameState, id: String) = with(target) {
@@ -1447,15 +1448,15 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                     put("id", c.name); put("label", c.label); put("price", c.price); put("left", shop.shopLeft(s, c, now)); put("tickets", a.tickets[c] ?: 0)
                 }) }
             }
-            putJsonArray("ads") { AdSlot.entries.forEach { ad -> add(buildJsonObject { put("id", ad.name); put("label", ad.label); put("left", shop.adsLeft(s, ad, now)); put("daily", ad.daily) }) } }
+            putJsonArray("ads") { AdSlot.entries.forEach { ad -> add(buildJsonObject { put("id", ad.name); put("label", ad.label); put("left", shop.adsLeft(s, ad, now)); put("daily", ad.daily); if (ad == AdSlot.Battery) put("cells", r.batteryAdCells) }) } }
             put("passActive", shop.passActive(s, now))
-            put("passDaysLeft", ((a.passUntil - now).coerceAtLeast(0) / 86_400_000L).toInt())
+            put("passDaysLeft", (((a.passUntil - now).coerceAtLeast(0) + 86_399_999L) / 86_400_000L).toInt())   // a pass bought today reads 30
             put("passUntil", a.passUntil.takeIf { it > now } ?: 0)
             put("passExpiryEstimated", a.playPassManaged && a.passUntil > now)
             put("speedPass", a.speedPass?.name ?: "")
             speedBenefits(s, now)?.let { put("activeSpeedPass", it) }
             if (a.passDay >= dayOf(now)) a.passDailyPaidData?.let { put("passTodayData", it) }
-            put("speedDaysLeft", ((a.speedPassUntil - now).coerceAtLeast(0) / 86_400_000L).toInt())
+            put("speedDaysLeft", (((a.speedPassUntil - now).coerceAtLeast(0) + 86_399_999L) / 86_400_000L).toInt())
             put("boostLeftMin", ((a.boostUntil - now).coerceAtLeast(0) / 60_000L).toInt())
             put("overclockLeftMin", ((a.overclockUntil - now).coerceAtLeast(0) / 60_000L).toInt())
             put("backupBoost", a.backupBoost)
@@ -1603,7 +1604,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                         put("owned", owned); put("active", a.id in s.active); put("open", open)
                         put("unlockLevel", r.appUnlockLevel(a)); put("minResets", a.minResets)
                         if (a.gameExpansion) put("resetsRemaining", (a.minResets - engine.paidFactoryResets(s)).coerceAtLeast(0))
-                        if (home == null && (owned || open)) (if (owned) s else engine.asBought(s, a.id))?.let { engine.deckOffer(it, a.id) }?.let { putDeckOffer(it) }
+                        if (home == null && (owned || open)) (if (owned) s else engine.asBought(s, a.id))?.let { with -> engine.deckOffer(with, a.id)?.let { putDeckOffer(with, a.id, it) } }
                         if (owned) {
                             val lv = s.appLevels[a.id] ?: 1
                             put("level", lv)
@@ -2674,8 +2675,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             }
         }
         putJsonArray("shopApps") {
-            engine.openShopApps(s)
-                .sortedBy { engine.appPrice(s, it.id) }.take(6).forEach { a ->
+            engine.shopOrder(s).take(6).forEach { a ->
                     add(buildJsonObject {
                         put("id", a.id); put("name", a.name); put("tier", a.tier)
                         putAppQuote(this, s, a.id)

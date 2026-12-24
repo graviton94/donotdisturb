@@ -134,7 +134,7 @@ class ContestTest {
     }
 
     @Test fun leaguesFollowGrowthAndNeverEnd() {
-        assertEquals(listOf(0, 0, 1, 2, 5, 6, 6, 7, 8), listOf(0, 3_999, 4_000, 7_000, 21_999, 22_000, 24_999, 25_000, 28_000).map(RankLeague::of))
+        assertEquals(listOf(0, 0, 1, 2, 5, 6, 6, 7, 8), listOf(0, 4_499, 4_500, 5_500, 19_499, 19_500, 20_399, 20_400, 21_300).map(RankLeague::of))
         for (n in 0..60) { assertEquals(n, RankLeague.of(RankLeague.opensAt(n))); assertTrue(RankLeague.opensAt(n) < RankLeague.opensAt(n + 1)) }
         assertTrue(RankLeague.of(Contest.MAX_POINTS) <= 999, "the server keeps three digits")
     }

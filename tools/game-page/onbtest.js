@@ -68,9 +68,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#vn .vn-tx').textContent.length > 0);
     await page.locator('#vn .vn-box').click();
     await goNext(page, 'pop_reaction');
-    await goNext(page, 'notice_battery');
-    await waitStep(page, 'notice_offer');
-    await page.locator('#vn-reminder-later').click();
+    await waitStep(page, 'handoff');   // the reminder is offered on the first empty battery, not before the second swipe
     await goNext(page, 'handoff');
     await waitStep(page, 'wait');
     assert.equal((await state(page)).locked, false);

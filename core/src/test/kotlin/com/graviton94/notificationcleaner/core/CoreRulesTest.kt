@@ -294,6 +294,12 @@ class CoreRulesTest {
         assertEquals(e.deckPower(s.copy(active = offer.apps)), offer.after)
         val weak = assertNotNull(e.deckOffer(s.copy(appLevels = s.appLevels + mapOf("memo" to 30, "phone" to 1)), "phone"))
         assertTrue(weak.permille < 0, "a new app at level 1 lowers a grown deck")
+        val grown = s.copy(wallet = valueOf(10).pow(30), appLevels = s.appLevels + mapOf("memo" to 30, "phone" to 1))
+        val (level, cost) = assertNotNull(e.joinLevel(grown, "phone", weak))
+        assertEquals(cost, grown.wallet - e.upgradeMany(grown, "phone", level - 1).first.wallet)
+        fun at(l: Int) = e.deckPower(grown.copy(active = weak.apps, appLevels = grown.appLevels + ("phone" to l)))
+        assertTrue(at(level) > weak.before && at(level - 1) <= weak.before, "the first level that makes the deck stronger")
+        assertNull(e.joinLevel(s, "phone", offer), "already stronger")
         assertNull(e.deckOffer(s, "memo"), "already in the deck")
         assertNull(e.deckOffer(s, "sms"), "not owned")
     }

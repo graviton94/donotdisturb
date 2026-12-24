@@ -100,12 +100,14 @@ object RankedBuild {
  * week and holds until Monday, so growing during the week is an advantage in it. Above the named leagues they go on.
  */
 object RankLeague {
-    /** Growth score each league opens at. */
-    val opens = listOf(0, 4_000, 7_000, 12_000, 16_000, 19_000, 22_000)
+    /** Growth score each league opens at: about a third of the players of any day in one league (docs/balance/league-power.md). */
+    val opens = listOf(0, 4_500, 5_500, 7_000, 13_000, 18_500, 19_500)
     /** Past the last named league, one more every this many points. */
-    const val STEP = 3_000
+    const val STEP = 900
+    /** The server keeps three digits. */
+    const val LAST = 999
 
-    fun of(power: Int): Int = opens.indexOfLast { power >= it }.let { if (it < opens.lastIndex) it else it + (power - opens.last()) / STEP }
+    fun of(power: Int): Int = opens.indexOfLast { power >= it }.let { if (it < opens.lastIndex) it else it + ((power - opens.last()) / STEP).coerceAtMost(LAST - opens.lastIndex) }
     fun opensAt(league: Int): Int = opens.getOrNull(league) ?: (opens.last() + (league - opens.lastIndex) * STEP)
 }
 

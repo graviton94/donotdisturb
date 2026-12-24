@@ -182,9 +182,6 @@ data class RuleSet(
     val tierBase: Long = 6,
     val levelMilestones: List<Int> = listOf(10, 25, 50, 100, 200, 300, 400, 500),
     val appPriceBase: Long = 100,
-    /** Candidate onboarding prices. Neutral values preserve the launch economy. */
-    val firstRunTier2PricePermille: Int = 1_000,
-    val firstRunRankPricePermille: Int = 1_000,
     val firstRunEarlyPro: Boolean = false,
     /** Until the first factory reset a bought app starts at the lowest rank in the deck. */
     val firstRunCatchUp: Boolean = false,
@@ -192,6 +189,8 @@ data class RuleSet(
     val firstRunMinSlots: Int = 0,
     /** Direct income below Lv 10 of the first run, in place of [v3OpeningManualPermille]. 0 = the same. */
     val firstRunStartPermille: Int = 0,
+    /** The same from Lv 13 on, where the first flood of levels is over and the first reset is still far. 0 = the same. */
+    val firstRunLatePermille: Int = 0,
     /** Swipes by which the first run has its last levels up to [resetLevel], one entry a level. In between the floor rises evenly, so slow hands get a minimum pay. */
     val firstRunPace: List<Int> = emptyList(),
     /** What the board leaves of the deck's mean app value, in ‰ by deck size: more kinds, fewer pairs. Forecasts only. Empty = not counted. */
@@ -283,6 +282,8 @@ data class RuleSet(
     val syncFileImprovementPermille: Int = 500,
     val syncLevelImprovement: Int = 3,
     val replayTimePermille: Int = 420,
+    /** How the levels up to the old wall spread over that time: 1000 = evenly, less = most of them right after the reset. The time to the wall stays. */
+    val replayShapePermille: Int = 1_000,
     val v3ManualOverflowPermille: Int = 0,
     val v3ShopPowerSoftcapDigits: Int = 8,
     val v3ShopPowerTailPermille: Int = 250,
@@ -791,9 +792,9 @@ data class RuleSet(
         fun growthV1() = play().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
             growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true,
             megaBurstBonusPilot = true, lateChainGoalMoves = 50,
-            // First day (docs/balance/first-day.md): Lv 13 by swipe 45 and the first factory reset by swipe 165 for every style of play.
-            firstRunCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_600,
-            firstRunPace = listOf(25, 32, 39, 45, 65, 85, 105, 125, 145, 165),
+            // First day (docs/balance/first-day.md): Lv 13 by swipe 45 and the first factory reset by swipe 148 for every style of play.
+            firstRunCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_600, firstRunLatePermille = 4_000, replayShapePermille = 300,
+            firstRunPace = listOf(25, 32, 39, 45, 60, 76, 94, 112, 130, 148),
             deckSizePermille = listOf(1_000, 1_000, 1_000, 690, 610, 540, 470, 450, 420, 400), deckSlotPermille = 150, deckFourthPermille = 250, adviceChangePermille = 250)
 
         fun log10(n: BigInteger): Double {
