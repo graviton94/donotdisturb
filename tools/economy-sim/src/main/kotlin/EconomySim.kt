@@ -115,7 +115,7 @@ fun spend(input: GameState, policy: DeckPolicy): Pair<GameState, List<String>> {
         val half = s.wallet / BigInteger.TWO
         val card = EventCard.entries.firstOrNull { it !in s.events && s.level >= it.unlockLevel && e.rules.cardPrice(it) <= half }
         if (card != null) { s = e.buyEvent(s, card); bought += "카드:${card.label}"; continue }
-        val assist = Assist.entries.firstOrNull { s.level >= it.unlockLevel && s.assist(it) < it.max(s.level) && e.rules.assistPrice(it, s.assist(it)) <= half }
+        val assist = Assist.entries.firstOrNull { s.level >= it.unlockLevel && s.assist(it) < e.assistMax(s, it) && e.rules.assistPrice(it, s.assist(it)) <= half }
         if (assist != null) { s = e.buyAssist(s, assist); bought += "판:${assist.label}"; continue }
         val pro = s.active.firstOrNull { it !in s.pro && s.level >= e.proLevel(s, it) && e.proPrice(s, it) <= half }
         if (pro != null) { s = e.buyPro(s, pro); bought += "프로:${Catalog.app(pro).name}"; continue }
@@ -274,8 +274,8 @@ fun fmtMin(m: Double) = when { m.isNaN() -> "-"; m < 2 -> "%.0f초".format(m * 6
 
 fun main(args: Array<String>) {
     if (args.firstOrNull() == "first-day") return firstDay(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 10,
-        args.getOrNull(3)?.toInt() ?: 240, args.getOrNull(4))
-    if (args.firstOrNull() == "first-day-trace") return firstDayTrace(args[1], args[2].toLong(), args[3].toInt(), args.getOrNull(4))
+        args.getOrNull(3)?.toInt() ?: 240)
+    if (args.firstOrNull() == "first-day-trace") return firstDayTrace(args[1], args[2].toLong(), args[3].toInt())
     if (args.firstOrNull() == "deck-sizes") return deckSizes(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 4_000,
         args.getOrNull(3)?.toInt() ?: 2, args.getOrNull(4)?.toInt() ?: 0)
     if (args.firstOrNull() == "deck-changes") return deckChanges(java.io.File(args[1]), args.getOrNull(2)?.toInt() ?: 8,

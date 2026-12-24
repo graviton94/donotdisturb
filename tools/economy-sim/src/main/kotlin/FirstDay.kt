@@ -162,10 +162,10 @@ private fun short(p: Double): String = when {
     p < 1e3 -> "%.0f".format(p); p < 1e6 -> "%.1fK".format(p / 1e3); p < 1e9 -> "%.1fM".format(p / 1e6); else -> "%.1fB".format(p / 1e9)
 }
 
-/** `first-day <csv> [seeds] [swipes] [name=value,...]`: every style on seeds 1..n. Numbers replace those of the growth rules. */
-fun firstDay(out: File, seeds: Int, swipes: Int, changes: String?) {
-    require(swipes >= 150)
-    val rules = withNumbers(RuleSet.growthV1(), changes)
+/** `first-day <csv> [seeds] [swipes]`: every style on seeds 1..n. SIM_RULES replaces single numbers. */
+fun firstDay(out: File, seeds: Int, swipes: Int) {
+    val rules = simRules()
+    require(swipes >= 150 && rules.growthEdition == 1)
     val runs = DayStyle.entries.flatMap { style -> (1L..seeds).map { style to it } }.parallelStream()
         .map { (style, seed) -> FirstDayRun(rules, style, seed).play(swipes) }.toList()
     out.absoluteFile.parentFile.mkdirs()
@@ -187,8 +187,8 @@ fun firstDay(out: File, seeds: Int, swipes: Int, changes: String?) {
     }
 }
 
-/** `first-day-trace <style> <seed> <swipes> [name=value,...]`: one player, swipe by swipe. */
-fun firstDayTrace(style: String, seed: Long, swipes: Int, changes: String?) {
-    val run = FirstDayRun(withNumbers(RuleSet.growthV1(), changes), DayStyle.valueOf(style), seed, trace = true).play(swipes)
+/** `first-day-trace <style> <seed> <swipes>`: one player, swipe by swipe. */
+fun firstDayTrace(style: String, seed: Long, swipes: Int) {
+    val run = FirstDayRun(simRules(), DayStyle.valueOf(style), seed, trace = true).play(swipes)
     println("reset ${run.resetAt} ads ${run.ads} minutes ${run.minutes} bought ${run.bought}")
 }

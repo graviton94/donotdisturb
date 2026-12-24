@@ -39,21 +39,15 @@ internal val jellyGuideFollowPercent = System.getenv("SIM_JELLY_GUIDE_FOLLOW_PER
 }
 
 internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
-    if (System.getenv("SIM_GROWTH_V1") == "1") {
-        require(simLiveRules && System.getenv("SIM_RULES").isNullOrBlank())
+    var r = if (System.getenv("SIM_GROWTH_V1") == "1") {
+        require(simLiveRules)
         val base = com.graviton94.notificationcleaner.core.RuleSet.growthV1()
         val guard = System.getenv("SIM_PHONE_GUARD") != "0"
-        return base.copy(deepSteps=System.getenv("SIM_DEEP_STEPS") != "0",phoneGuard=guard,
+        base.copy(deepSteps=System.getenv("SIM_DEEP_STEPS") != "0",phoneGuard=guard,
             counterBp=if (guard) base.counterBp else 0,relay=if (guard) base.relay else null)
-    }
-    return withNumbers(if (simLiveRules) com.graviton94.notificationcleaner.core.RuleSet.live()
-        else com.graviton94.notificationcleaner.core.RuleSet(), System.getenv("SIM_RULES"))
-}
-
-/** [changes] as in SIM_RULES, on top of [base]. */
-internal fun withNumbers(base: com.graviton94.notificationcleaner.core.RuleSet, changes: String?): com.graviton94.notificationcleaner.core.RuleSet {
-    var r = base
-    changes?.split(",")?.filter { "=" in it }?.forEach { kv ->
+    } else if (simLiveRules) com.graviton94.notificationcleaner.core.RuleSet.live()
+        else com.graviton94.notificationcleaner.core.RuleSet()
+    System.getenv("SIM_RULES")?.split(",")?.filter { "=" in it }?.forEach { kv ->
         val (k, v) = kv.split("=")
         r = when (k.trim()) {
             "overclockPermille" -> r.copy(overclockPermille = v.toInt())
