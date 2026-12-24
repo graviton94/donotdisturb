@@ -5,6 +5,7 @@ import com.graviton94.notificationcleaner.core.Catalog
 import com.graviton94.notificationcleaner.core.GameState
 import com.graviton94.notificationcleaner.core.RankedBuild
 import com.graviton94.notificationcleaner.core.burstCount
+import com.graviton94.notificationcleaner.core.contestPlanMove
 import com.graviton94.notificationcleaner.core.playHint
 import java.io.File
 import java.math.BigInteger
@@ -17,6 +18,7 @@ import java.math.BigInteger
  */
 fun contestFairness(builds: File, out: File, weeks: Int, days: Set<Int>, sizes: List<Int>, pace: Int) {
     val ranked = RankedBuild.engine()
+    val planner = System.getenv("SIM_PLANNER") == "1"   // someone who sets up a two-move join whenever one is there
     data class Case(val payer: String, val seed: String, val day: Int, val build: GameState, val size: String, val legal: Boolean)
     val fresh = listOf("New", "0", "0", RankedBuild.encode(RankedBuild.of(ranked.newGame(1_000_000, 1))))
     val cases = (listOf(fresh) + builds.readLines().map { it.split("\t", limit = 4) }).filter { it[2].toInt() in days }.flatMap { (payer, seed, day, text) ->
@@ -42,7 +44,8 @@ fun contestFairness(builds: File, out: File, weeks: Int, days: Set<Int>, sizes: 
                 ms += if (pace > 0) pace else 1_200   // look and choose
                 // The button is only on the screen in the fever week.
                 if (play.theme == ContestTheme.Fever) play.fever(ms)
-                val id = checkNotNull(play.engine.playHint(play.engine.tick(play.state, play.at(ms)), play.at(ms)).id)
+                val now = play.engine.tick(play.state, play.at(ms))
+                val id = (if (planner) play.engine.contestPlanMove(now, play.at(ms)) else null) ?: checkNotNull(play.engine.playHint(now, play.at(ms)).id)
                 val bursts = checkNotNull(play.swipe(id, ms)).burstCount
                 if (pace == 0) ms += if (bursts == 0) 500 else minOf(6_000, 1_500 + 500 * bursts)   // the board is locked while it plays out
             }

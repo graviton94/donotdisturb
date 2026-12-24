@@ -1982,7 +1982,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val rhythmMove = if (rhythmOn(state) && !swapping)
             rhythmMove(state,now,forecastHit,removed?.kind==RowKind.Spam) else null
         val plan = state.rhythm.plan
-        val planBonus = if (rhythmMove!=null && forecastHit && plan!=null && plan.gap==rowId && plan.valid(this,state))
+        val planBonus = if (rhythmMove!=null && plan!=null && (forecastHit || plan.sourceSlot==0) && plan.gap==rowId && plan.valid(this,state))
             rules.planPermille else 0
         if (rhythmMove != null && rhythmMove.bonus+planBonus>0) scaleEarned(1000L+rhythmMove.bonus+planBonus,1000)
         // In a blocked corner the swipe may have no burst. Pay its normal cleanup unit with

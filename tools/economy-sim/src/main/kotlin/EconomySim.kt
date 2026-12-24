@@ -350,6 +350,7 @@ fun main(args: Array<String>) {
         return leaguePower(java.io.File(args[1]), args[2].toInt(), args[3].toInt(), args.getOrNull(4)?.split(',')?.map(Payer::valueOf) ?: Payer.entries)
     if (args.firstOrNull() == "contest-fairness") return contestFairness(java.io.File(args[1]), java.io.File(args[2]), args[3].toInt(),
         args[4].split(',').map(String::toInt).toSet(), args[5].split(',').map(String::toInt), args.getOrNull(6)?.toInt() ?: 0)
+    if (args.firstOrNull() == "lent-decks") return lentDeckStudy(java.io.File(args[1]), args[2].toInt())
     if (args.firstOrNull() == "season-pieces")
         return seasonPieces(java.io.File(args[1]), args[2].toInt(), args[3].toInt())
     if (args.firstOrNull() == "opening-presentation")

@@ -196,7 +196,7 @@ data class RuleSet(
     /** What the board leaves of the deck's mean app value, in ‰ by deck size: more kinds, fewer pairs. Forecasts only. Empty = not counted. */
     val deckSizePermille: List<Int> = emptyList(),
     /** A deck of this many apps sees two-move plans further ahead than the next drop. */
-    val planReachKinds: Int = 6,
+    val planReachKinds: Int = 6,   // 0: any pair two swipes can join (the contest's two-move week)
     /** Every app past the third adds this ‰ to what swipes earn, so another slot is worth opening although more kinds pair up less. */
     val deckSlotPermille: Int = 0,
     /** The same for the fourth app alone: the step from three to four apps loses the most pairs. */

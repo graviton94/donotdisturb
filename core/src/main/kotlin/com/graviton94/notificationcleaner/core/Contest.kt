@@ -72,7 +72,7 @@ object Contest {
         build.copy(active = five, appLevels = build.appLevels + five.filter { it !in build.appLevels }.associateWith { 1 })
     }
 
-    private fun engine(week: Long) = RankedBuild.engine(if (ContestTheme.of(week) == ContestTheme.Spam) SPAM_EVERY else 0, KINDS)
+    private fun engine(week: Long) = RankedBuild.engine(if (ContestTheme.of(week) == ContestTheme.Spam) SPAM_EVERY else 0, KINDS, ContestTheme.of(week) == ContestTheme.Plan)
 
     fun board(week: Long, build: GameState): GameState {
         val theme = ContestTheme.of(week)

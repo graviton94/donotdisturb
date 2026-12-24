@@ -66,16 +66,17 @@ object RankedBuild {
         return StrictMath.floor(1_000 * log + 1e-6).toInt().coerceAtMost(ChallengeRule.MAX_WEEKLY_POINTS)
     }
 
-    private val engines = java.util.concurrent.ConcurrentHashMap<Pair<Int, Int>, Engine>()
+    private val engines = java.util.concurrent.ConcurrentHashMap<Triple<Int, Int, Boolean>, Engine>()
     /**
      * Ranked runs know one set of rules, on the phone and on the server. [spamEverySwipes] is the spam week's own pace.
+     * [anyPlan]: the two-move week, where every pair two swipes can join counts.
      * [kinds]: apps on a board of a fixed size; a swipe would else fill it up to the level's smallest deck.
      */
-    fun engine(spamEverySwipes: Int = 0, kinds: Int = 0): Engine = engines.getOrPut(spamEverySwipes to kinds) {
+    fun engine(spamEverySwipes: Int = 0, kinds: Int = 0, anyPlan: Boolean = false): Engine = engines.getOrPut(Triple(spamEverySwipes, kinds, anyPlan)) {
         // The level stays as it is, so nothing that helps a player to the next one may count or pay here.
         var r = RuleSet.growthV1().copy(firstRunFreeSwipes = 0, lateChainGoalMoves = 0, firstRunPace = emptyList())
         if (spamEverySwipes > 0) r = r.copy(spamEverySwipes = spamEverySwipes)
-        if (kinds > 0) r = r.copy(minSlotSteps = listOf(1 to kinds), firstRunMinSlots = 0, planReachKinds = kinds)
+        if (kinds > 0) r = r.copy(minSlotSteps = listOf(1 to kinds), firstRunMinSlots = 0, planReachKinds = if (anyPlan) 0 else kinds)
         Engine(r)
     }
 
