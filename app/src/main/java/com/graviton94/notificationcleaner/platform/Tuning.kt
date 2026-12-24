@@ -21,7 +21,8 @@ object Tuning {
         if (!BuildConfig.FIREBASE || FirebaseApp.getApps(context).isEmpty()) return
         rc = runCatching {
             FirebaseRemoteConfig.getInstance().apply {
-                setConfigSettingsAsync(remoteConfigSettings { minimumFetchIntervalInSeconds = if (BuildConfig.DEBUG) 60 else 3600 })
+                // fetches are billed past 100,000 a day, and a value waits for the next launch anyway
+                setConfigSettingsAsync(remoteConfigSettings { minimumFetchIntervalInSeconds = if (BuildConfig.DEBUG) 60 else 6 * 3600 })
                 setDefaultsAsync(mapOf(KEY to "{}"))
             }
         }.getOrNull()

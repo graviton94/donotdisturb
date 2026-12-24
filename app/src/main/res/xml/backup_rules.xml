@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. The save travels to a new phone; what only this phone's clock and server runs know does not. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="trusted-clock.xml" />
+    <exclude domain="sharedpref" path="clock.xml" />
+    <exclude domain="sharedpref" path="rank-pending.xml" />
+    <exclude domain="sharedpref" path="cloud.xml" />
+</full-backup-content>

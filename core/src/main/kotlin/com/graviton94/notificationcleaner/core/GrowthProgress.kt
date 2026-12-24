@@ -98,7 +98,7 @@ object GrowthProgress {
     fun period(s: GameState, now: Long, weekly: Boolean): GoalPeriod {
         val key = key(now, weekly)
         val existing = if (weekly) s.account.weeklyGoals else s.account.dailyGoals
-        if (existing?.key == key) return existing
+        if (existing != null && existing.key >= key) return existing   // a period already started never starts over
         val highest = maxOf(s.backup.bestLevel, s.level)
         val res = stat(s, Stat.Resets)
         val incomeDigits = s.earnRate.toString().length

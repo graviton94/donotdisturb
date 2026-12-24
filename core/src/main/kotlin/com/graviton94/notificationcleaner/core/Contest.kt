@@ -1,6 +1,7 @@
 package com.graviton94.notificationcleaner.core
 
 import kotlinx.serialization.Serializable
+import java.math.BigInteger
 
 /** The week's scoring theme. Plain bursts always count, so no theme can be won by one trick alone. */
 enum class ContestTheme(val id: String) {
@@ -33,7 +34,8 @@ data class ContestRun(val week: Long, val moves: List<RankMove>, val build: Stri
 
 /**
  * Weekly contest against other players, decided by growth: everyone plays their own deck and upgrades. A run opens at
- * the points that growth is worth and adds what 30 swipes under the week's theme earn. A second list, the record
+ * the points that growth is worth and adds what 30 swipes under the week's theme earn. The whole deck counts as growth,
+ * but every board holds [KINDS] apps: on fewer kinds more rows match, and a small deck alone would win. A second list, the record
  * board, ranks [Play.gained] alone: the points won by swiping, best run of the week, everyone together, no reward.
  */
 object Contest {
@@ -53,11 +55,28 @@ object Contest {
     fun week(now: Long): Long = Math.floorDiv(dayOf(now) + 3, 7)
     fun start(week: Long): Long = (week * 7 - 3) * DAY_MS
 
+    /** Apps on every contest board, whatever the size of the deck. */
+    const val KINDS = 5
+
+    /** The apps [build] plays with: its deck's strongest, then its strongest stored ones, then the next of the catalog at level 1. */
+    fun kinds(build: GameState): List<String> {
+        val e = RankedBuild.engine()
+        fun best(ids: Collection<String>) = ids.sortedByDescending { e.earn(build, it, BigInteger.TWO, 0, EarnCtx(direct = true)) }
+        if (build.active.size == KINDS) return build.active
+        if (build.active.size > KINDS) return best(build.active).take(KINDS).toSet().let { five -> build.active.filter { it in five } }
+        val next = Catalog.forRules(e.rules).filter { it.id !in build.appLevels }.sortedBy { it.unlockLevel }.map { it.id }
+        return build.active + (best(build.appLevels.keys - build.active.toSet()) + next).take(KINDS - build.active.size)
+    }
+
+    private fun seated(build: GameState) = kinds(build).let { five ->
+        build.copy(active = five, appLevels = build.appLevels + five.filter { it !in build.appLevels }.associateWith { 1 })
+    }
+
     private fun engine(week: Long) = RankedBuild.engine(if (ContestTheme.of(week) == ContestTheme.Spam) SPAM_EVERY else 0)
 
     fun board(week: Long, build: GameState): GameState {
         val theme = ContestTheme.of(week)
-        return RankedBuild.board(engine(week), build, start(week), 0x5EED7000L + week,
+        return RankedBuild.board(engine(week), seated(build), start(week), 0x5EED7000L + week,
             spamRows = if (theme == ContestTheme.Spam) SPAM_START else 0, fever = theme == ContestTheme.Fever)
     }
 
@@ -85,6 +104,6 @@ object Contest {
     fun verify(run: ContestRun): RankReplayResult {
         require(run.week in 0..100_000)
         val play = Play(run.week, RankedBuild.decode(run.build))
-        return RankReplayResult(play.replay(run.moves), MAX_POINTS, SWIPES, RankLeague.of(play.power), RankedBuild.face(play.build), play.gained)
+        return RankReplayResult(play.replay(run.moves), MAX_POINTS, SWIPES, RankLeague.of(play.power), RankedBuild.face(play.build), play.gained, play.power)
     }
 }

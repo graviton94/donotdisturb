@@ -35,13 +35,27 @@ class ContestTest {
         val power = listOf(small, more, big).map { RankedBuild.points(RankedBuild.strength(RankedBuild.engine(), RankedBuild.of(it))) }
         assertTrue(power[0] < power[1] && power[1] < power[2], "$power")
         val ends = listOf(small, big).map { g -> val s = WebSession(state = g, now = t); s.contestStart(t)
-            assertEquals(g.active, s.state.active); play(s, t) }
+            assertEquals(Contest.kinds(RankedBuild.of(g)), s.state.active); play(s, t) }
         ends.forEach { assertEquals(it.int("points"), Contest.replay(run(it))) }
         assertTrue(ends[0].int("points") < ends[1].int("power"), "a much bigger game starts above a small one's result")
         assertEquals(3_000, RankedBuild.points(1000.toBigInteger()))
         assertEquals(150_000, RankedBuild.points(java.math.BigInteger.TEN.pow(150)))
         for (w in 2950L..2990L)
             assertEquals(if (ContestTheme.of(w) == ContestTheme.Spam) 2 else 0, Contest.board(w, RankedBuild.of(small)).rows.count { it.kind == RowKind.Spam })
+    }
+
+    @Test fun everyContestBoardHoldsFiveApps() {
+        val big = RankedBuild.of(grown(60, 60, 3)); val small = RankedBuild.of(grown(12, 5).let { it.copy(active = it.active.take(3), appLevels = it.appLevels.filterKeys { id -> id in it.active.take(3) }) })
+        assertTrue(big.active.size > 5)
+        for (b in listOf(big, small)) for (w in 2960L..2962L) {
+            val play = Contest.Play(w, b)
+            assertEquals(5, play.state.active.size); assertEquals(5, play.state.active.distinct().size)
+            assertTrue(play.state.rows.filter { it.kind == RowKind.App }.all { it.app in play.state.active })
+            assertEquals(RankedBuild.power(RankedBuild.engine(), b), play.power, "the whole deck still counts as growth")
+        }
+        assertTrue(big.active.containsAll(Contest.kinds(big)))
+        assertEquals(small.active, Contest.kinds(small).take(3)); assertTrue(Contest.kinds(small).drop(3).none { it in small.appLevels })
+        val s = WebSession(state = grown(12, 5), now = t); assertEquals(5, json(s.meta(t)).getValue("contest").jsonObject.getValue("kinds").jsonArray.size)
     }
 
     @Test fun aWeakerDeckOrAResetKeepsThePlaceInTheRankings() {
@@ -57,7 +71,7 @@ class ContestTest {
         assertTrue(contest().getValue("kept").jsonPrimitive.boolean)
         assertEquals(g.active, contest().getValue("deck").jsonArray.map { it.jsonObject.getValue("id").jsonPrimitive.content })
         s.contestStart(t)
-        assertEquals(g.active, s.state.active, "the ranked run uses the strongest growth")
+        assertEquals(Contest.kinds(RankedBuild.of(g)), s.state.active, "the ranked run uses the strongest growth")
         val end = play(s, t)
         val checked = Contest.verify(run(end))
         assertEquals(end.int("points"), checked.points)

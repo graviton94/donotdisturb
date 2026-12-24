@@ -19,7 +19,7 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
       await p.screenshot({ path: `${out}/run.png` });
       await p.evaluate(async () => { const x = document.getElementById('chud-x'); x.click(); await new Promise(r => setTimeout(r, 420)); x.click(); }); await p.waitForTimeout(2200); await p.screenshot({ path: `${out}/result.png` });
       res.level = await p.evaluate(() => fetch('/api/snapshot').then(r => r.json()).then(s => s.level));
-      res.meta = await p.evaluate(() => fetch('/api/meta').then(r => r.json()).then(m => ({ keys: m.keys, pieces: m.pieces, best: m.bestShort })));
+      res.meta = await p.evaluate(() => fetch('/api/meta').then(r => r.json()).then(m => ({ keys: m.l1Keys, pieces: m.pieces, best: m.l1Best })));
     }
     res[scheme] = errors.join(';') || 'no errors'; await p.close();
   }

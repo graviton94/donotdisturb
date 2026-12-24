@@ -1,17 +1,28 @@
 rules_version = '2';
-// Do Not Disturb! — cloud save only. users/{uid}: the signed-in player's own save, nobody else's.
-// Fields: save (string, the core SaveCodec JSON), level (int), savedAt (server time), app (version name).
+// Do Not Disturb! — what an app may touch directly. Everything else is written by Functions (docs/platform/server-design.md 3장).
+// Tests: tools/rules-test (Firestore emulator).
 service cloud.firestore {
   match /databases/{database}/documents {
+    function owns(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // The signed-in player's own save, nobody else's. Only deleteAccount removes it.
+    // Fields: save (the core SaveCodec JSON), level, savedAt (server time), app (version name), phone (random id of the
+    // install), rev (counts writes). A phone that has not seen the last write cannot name the next rev, so two phones never
+    // overwrite each other in silence. One write per 30 seconds at most.
+    function saveShape() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['save', 'level', 'savedAt', 'app', 'phone', 'rev'])
+        && d.save is string && d.save.size() > 0 && d.save.size() < 900000
+        && d.level is int && d.level >= 1 && d.level <= 100000
+        && d.app is string && d.app.size() <= 40
+        && d.phone is string && d.phone.size() >= 8 && d.phone.size() <= 64
+        && d.savedAt == request.time && d.rev is int;
+    }
     match /users/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow delete: if request.auth != null && request.auth.uid == uid && !('revision' in resource.data);
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && (resource == null || !('revision' in resource.data))
-        && request.resource.data.keys().hasOnly(['save', 'level', 'savedAt', 'app'])
-        && request.resource.data.save is string && request.resource.data.save.size() < 900000
-        && request.resource.data.level is int
-        && request.resource.data.savedAt == request.time;
+      allow get: if owns(uid);
+      allow create: if owns(uid) && saveShape() && request.resource.data.rev == 1;
+      allow update: if owns(uid) && saveShape() && request.resource.data.rev == resource.data.rev + 1
+        && request.time > resource.data.savedAt + duration.value(30, 's');
     }
     // Weekly rankings, one board per ISO week and kind (daily ladder L1, contest C1): public to read, weekly pseudonyms
     // only, written only by Functions. A contest entry also carries its place on the record board (gainedKey).
@@ -20,24 +31,13 @@ service cloud.firestore {
     }
     // Last week's first place of each league, by this week's pseudonym (written by settleWeekly only)
     match /weekly/{board}/champions/{league} {
-      allow read: if true;
-    }
-    match /weekly/{board}/daily/{id} {
-      allow read, write: if false;
-    }
-    match /weekly/{board}/rejected/{id}/{path=**} {
-      allow read, write: if false;
-    }
-    match /cloudSaveRecovery/{uid} {
-      allow read, write: if false;
-    }
-    match /playReceipts/{id} {
-      allow read, write: if false;
+      allow get: if true;
     }
     // Last week's settled result per player (written by the settleWeekly function only)
     match /weekly/{board}/results/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
+      allow get: if owns(uid);
     }
+    // Everything else stays closed to apps: weekly/daily, weekly/rejected, weeklyRankOwners, growthLog, growthReview, playReceipts.
     match /{document=**} {
       allow read, write: if false;
     }

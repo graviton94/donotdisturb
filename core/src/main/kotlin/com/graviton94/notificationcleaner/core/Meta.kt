@@ -36,7 +36,7 @@ class Meta(private val engine: Engine) {
     }
 
     fun missionProgress(s: GameState, m: Mission, now: Long): Long =
-        if (s.account.missionProgressDay != dayOf(now)) 0 else s.account.missionProgress[m.stat.name] ?: 0
+        if (s.account.missionProgressDay < dayOf(now)) 0 else s.account.missionProgress[m.stat.name] ?: 0
 
     fun missionsDone(s: GameState, now: Long) = missionsFor(now).all { missionProgress(s, it, now) >= it.goal }
 
@@ -70,7 +70,7 @@ class Meta(private val engine: Engine) {
     }
 
     private fun bump(s: GameState, now: Long, adds: Map<Stat, Long>, maxes: Map<Stat, Long> = emptyMap()): GameState {
-        val today = dayOf(now)
+        val today = maxOf(dayOf(now), s.account.missionProgressDay)   // a day already counted never starts over
         var next = GrowthProgress.rollPeriods(s, now, engine.rules).withAccount { a ->
             val stats = a.stats.toMutableMap()
             adds.forEach { (k, v) -> if (v != 0L) stats.merge(k.name, v, { total, value -> if (Long.MAX_VALUE - total < value) Long.MAX_VALUE else total + value }) }

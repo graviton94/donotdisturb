@@ -1840,10 +1840,6 @@
 "4e07a3e5b4",
 "7ef962af24"
 ],
-"ui:chal_free_swipes": [
-"07b2b39910",
-"d3d6fcd27c"
-],
 "ui:chal_kept": [
 "15703ebcce",
 "013c511016"
@@ -1852,25 +1848,13 @@
 "003c045579",
 "40590bf080"
 ],
-"ui:chal_new_best": [
-"77cc5f412b",
-"f0532b377b"
-],
 "ui:chal_not_counted": [
 "9cb79eb304",
 "fa3a462876"
 ],
-"ui:chal_same_board": [
-"7080e786d3",
-"6a5026f8ea"
-],
 "ui:chal_time": [
 "d14b614d7d",
 "e97c215e40"
-],
-"ui:chal_today_deck": [
-"dfe6af200f",
-"b79d84612c"
 ],
 "ui:challenge": [
 "c247d6446e",
@@ -2109,8 +2093,8 @@
 "a5dbf29c40"
 ],
 "ui:contest_same": [
-"6e06020380",
-"616f650514"
+"a72bd1eeb1",
+"7f11e5f52d"
 ],
 "ui:contest_spam": [
 "8ca56e8435",
@@ -3107,10 +3091,6 @@
 "ui:from_lv": [
 "ee7d394e67",
 "e9dc8f3b65"
-],
-"ui:from_lv52_3_a_day": [
-"f43775c94d",
-"9c4acb9f89"
 ],
 "ui:fv_info": [
 "94eaf484eb",
@@ -4207,10 +4187,6 @@
 "ui:keys_left_today": [
 "66aceeeea5",
 "32a3fbb8a2"
-],
-"ui:keys_lv52": [
-"21298e2a16",
-"eb9dfcd548"
 ],
 "ui:keys_tomorrow": [
 "89990241fb",
@@ -5712,10 +5688,6 @@
 "b08c418fa0",
 "a04306ee88"
 ],
-"ui:my_best_2": [
-"0b61a9c58f",
-"9112def090"
-],
 "ui:my_pass_band": [
 "e0a4ed09a7",
 "48e3f48c02"
@@ -5742,10 +5714,6 @@
 ],
 "ui:new_best": [
 "f0c943def3",
-"0c9209a446"
-],
-"ui:new_best_2": [
-"d3e87881cc",
 "0c9209a446"
 ],
 "ui:new_card_ready": [
@@ -6576,10 +6544,6 @@
 "91bbf55dbd",
 "454b12ef6b"
 ],
-"ui:rank_empty": [
-"6d68f5d595",
-"e8d4ecdea6"
-],
 "ui:rank_from": [
 "313329ee41",
 "5e4a5bccd6"
@@ -6603,10 +6567,6 @@
 "ui:rank_offline": [
 "22ce5c3b71",
 "05d67e2922"
-],
-"ui:rank_posted": [
-"a8f11cfbc3",
-"f998457344"
 ],
 "ui:rank_power": [
 "ef62953ab6",

@@ -16,7 +16,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   const main = async () => { const s = await p.evaluate(() => window.__api('snapshot')); return { ids: s.rows.map(r => r.id).join(), contest: !!s.contest, energy: s.energy, wallet: s.wallet }; };
   await open(); const m0 = await main();
 
-  await week(); const own = await p.evaluate(async () => { const m = (await window.__api('meta')).contest; return [m.power, m.deck.length, document.querySelectorAll('.ct-apps i').length, Number(document.querySelector('.gr-pw small').textContent.replace(/\D/g, ''))]; }); ok(own[0] > 0 && own[1] === own[2] && own[0] === own[3], 'own deck and growth score are not shown: ' + own);
+  await week(); const own = await p.evaluate(async () => { const m = (await window.__api('meta')).contest; return [m.power, m.kinds.length, document.querySelectorAll('.ct-apps i').length, Number(document.querySelector('.gr-pw small').textContent.replace(/\D/g, ''))]; }); ok(own[0] > 0 && own[1] === 5 && own[1] === own[2] && own[0] === own[3], 'own deck and growth score are not shown: ' + own);
   await p.waitForSelector('#rank-claim');   // one prize a week, whichever board gave more
   ok(await p.evaluate(async () => { const c = (await window.__api('meta')).contest, n = document.getElementById('rank-h').textContent; return c.leagueFrom <= c.power && c.power < c.leagueNext && n.includes(document.querySelector('.gr-pw b').textContent); }), 'the ladder is not my league');
   await p.evaluate(() => document.getElementById('rank-claim').click()); await p.waitForFunction(() => !document.getElementById('rank-claim'));
@@ -50,7 +50,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
     ok(r.n === 7 && r.on === 1 && r.today && r.same, 'the day bar is wrong ' + JSON.stringify(r)); }
   ok(await p.evaluate(() => /2번/.test(document.querySelector('.ct-left').textContent)), 'runs left did not drop');
 
-  ok(await p.evaluate(() => document.querySelectorAll('.ct-rec>div').length === 3 && /9/.test(document.querySelector('.ct-rec b').textContent)), 'my record is not on the sheet'); await p.evaluate(() => document.querySelector('.ct-rec')?.scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await p.screenshot({ path: out + '/2-record.png' });
+  ok(await p.evaluate(() => document.querySelectorAll('.ct-rec>div').length === 3 && /\d+위/.test(document.querySelector('.ct-rec b').textContent)), 'my record is not on the sheet'); await p.evaluate(() => document.querySelector('.ct-rec')?.scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await p.screenshot({ path: out + '/2-record.png' });
   await start(); await swipe(); await p.waitForTimeout(400); await p.evaluate(async () => { const x = document.getElementById('chud-x'); x.click(); await new Promise(r => setTimeout(r, 420)); x.click(); });
   await p.waitForSelector('#chres.on', { timeout: 9000 }).catch(() => errors.push('quit gave no result')); await p.evaluate(() => document.getElementById('chres-ok')?.click()); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });
 

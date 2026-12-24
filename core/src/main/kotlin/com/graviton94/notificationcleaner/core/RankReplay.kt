@@ -16,13 +16,13 @@ data class RankRun(val utcDay: Long, val moves: List<RankMove>, val build: Strin
 
 /** [gained]: weekly contest only, the points the swipes earned. The server stores this one, never the phone's. */
 @Serializable
-data class RankReplayResult(val points: Int, val cap: Int, val swipeLimit: Int, val league: Int, val face: String = "", val gained: Int? = null)
+data class RankReplayResult(val points: Int, val cap: Int, val swipeLimit: Int, val league: Int, val face: String = "", val gained: Int? = null, val power: Int? = null)
 
 object RankReplay {
     fun verify(run: RankRun): RankReplayResult {
         require(run.utcDay in 0..100_000)
         val play = DailyPlay(run.utcDay, RankedBuild.decode(run.build))
-        return RankReplayResult(play.replay(run.moves), ChallengeRule.MAX_WEEKLY_POINTS, play.swipeLimit, RankLeague.of(play.power), RankedBuild.face(play.build))
+        return RankReplayResult(play.replay(run.moves), ChallengeRule.MAX_WEEKLY_POINTS, play.swipeLimit, RankLeague.of(play.power), RankedBuild.face(play.build), power = play.power)
     }
 }
 

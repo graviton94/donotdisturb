@@ -9,11 +9,13 @@ import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
+import com.google.firebase.appcheck.FirebaseAppCheck
+import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.functions.FirebaseFunctions
 import com.graviton94.notificationcleaner.BuildConfig
 import com.kakao.sdk.auth.model.OAuthToken
@@ -43,6 +45,12 @@ class Account(private val context: Context) {
     private val db get() = FirebaseFirestore.getInstance()
     private val functions get() = FirebaseFunctions.getInstance(REGION)
 
+    // Built in with DND_APP_CHECK=true once the app is registered in the console; test APKs do not come from Play and cannot pass.
+    init {
+        if (enabled && BuildConfig.APP_CHECK && !BuildConfig.DEBUG) runCatching {
+            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance())
+        }
+    }
     init { if (kakaoEnabled) runCatching { KakaoSdk.init(context, BuildConfig.KAKAO_KEY) } }
 
     /** {enabled, kakao, signedIn, provider, name} for the page. */
@@ -56,7 +64,7 @@ class Account(private val context: Context) {
         }
         return JSONObject().put("enabled", enabled).put("kakao", kakaoEnabled).put("google", enabled && webClientId() != null)
             .put("signedIn", u != null).put("provider", provider ?: JSONObject.NULL)
-            .put("name", u?.displayName ?: u?.email ?: JSONObject.NULL)
+            .put("name", u?.displayName ?: JSONObject.NULL)
     }
 
     val uid: String? get() = if (enabled) auth.currentUser?.uid else null
@@ -225,26 +233,53 @@ class Account(private val context: Context) {
         return out.put("last", org.json.JSONArray().apply { last.forEach { put(row(it, then)) } })
     }
 
-    // ---- cloud save: users/{uid} = { save, level, savedAt, app } (firestore.rules: owner only)
+    // ---- cloud save: users/{uid} = { save, level, savedAt, app, phone, rev } (firestore.rules: owner only, rev counts writes)
 
-    data class Cloud(val save: String, val level: Int, val savedAt: Long)
+    data class Cloud(val save: String, val level: Int, val savedAt: Long, val rev: Long, val phone: String)
+
+    /** Another phone wrote since this one last did: two games exist and the player picks one. */
+    class Elsewhere(val cloud: Cloud) : Exception()
+
+    private val cloudPrefs = context.getSharedPreferences("cloud", 0)
+    /** Random, made once per install: it only tells this phone's writes from another phone's. */
+    private val phone: String get() = cloudPrefs.getString("phone", null)
+        ?: java.util.UUID.randomUUID().toString().also { cloudPrefs.edit().putString("phone", it).apply() }
+
+    /** The game on this phone goes on from this cloud copy (null = there was none), so the next write may replace it. */
+    fun goOnFrom(cloud: Cloud?) { uid?.let { cloudPrefs.edit().putLong("rev:$it", cloud?.rev ?: 0L).apply() } }
 
     suspend fun download(): Cloud? {
         val u = uid ?: return null
-        val d = db.collection("users").document(u).get().await()
+        val d = db.collection("users").document(u).get(com.google.firebase.firestore.Source.SERVER).await()
         val save = d.getString("save") ?: return null
-        return Cloud(save, (d.getLong("level") ?: 0L).toInt(), d.getTimestamp("savedAt")?.toDate()?.time ?: 0L)
+        return Cloud(save, (d.getLong("level") ?: 0L).toInt(), d.getTimestamp("savedAt")?.toDate()?.time ?: 0L, d.getLong("rev") ?: 0L, d.getString("phone").orEmpty())
     }
 
-    suspend fun upload(save: String, level: Int) {
-        val u = uid ?: return
-        runCatching {
-            db.collection("users").document(u).set(mapOf("save" to save, "level" to level, "savedAt" to FieldValue.serverTimestamp(), "app" to BuildConfig.VERSION_NAME), SetOptions.merge()).await()
-        }.onFailure { Log.w(TAG, "cloud save failed: ${it.javaClass.simpleName}") }
+    /** One write, no read. True when it is in the cloud; the rules refuse it when another phone was there first ([Elsewhere]). */
+    suspend fun upload(save: String, level: Int): Boolean {
+        val u = uid ?: return false
+        val seen = cloudPrefs.getLong("rev:$u", -1L)
+        try {
+            db.collection("users").document(u).set(mapOf("save" to save, "level" to level, "savedAt" to FieldValue.serverTimestamp(),
+                "app" to BuildConfig.VERSION_NAME.take(40), "phone" to phone, "rev" to seen + 1)).await()
+            cloudPrefs.edit().putLong("rev:$u", seen + 1).apply()
+            return true
+        } catch (e: FirebaseFirestoreException) {
+            Log.w(TAG, "cloud save failed: ${e.code}")
+            if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) return false
+        }
+        val cloud = try { download() } catch (e: FirebaseFirestoreException) { return false }
+        when {
+            cloud == null -> goOnFrom(null)          // deleted meanwhile: the next backup starts a new one
+            cloud.rev == seen -> Unit                // too soon after the last write
+            cloud.phone == phone -> goOnFrom(cloud)  // this phone's own write, its answer was lost
+            else -> throw Elsewhere(cloud)
+        }
+        return false
     }
 
     companion object {
-        const val REGION = "us-central1"
+        const val REGION = BuildConfig.FUNCTIONS_REGION
         private const val TAG = "Account"
     }
 }

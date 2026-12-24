@@ -2794,9 +2794,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     /** 방해 금지: switch on if equipped and used fewer than [RuleSet.dndPerDay] times today. */
     fun activateDnd(s: GameState, now: Long): GameState {
         val today = now / 86_400_000L
-        val uses = if (s.dndDay == today) s.dndUses else 0
+        val uses = if (s.dndDay >= today) s.dndUses else 0
         if (EventCard.Dnd !in s.equipped || uses >= rules.dndPerDay || now < s.dndUntil) return s
-        return s.copy(dndUntil = now + rules.dndMs, dndDay = today, dndUses = uses + 1)
+        return s.copy(dndUntil = now + rules.dndMs, dndDay = maxOf(today, s.dndDay), dndUses = uses + 1)
     }
 
     fun buyEvent(s: GameState, card: EventCard): GameState {

@@ -115,7 +115,7 @@ class MainActivity : ComponentActivity() {
         bridge.ads = ads
         bridge.activity = this
         bridge.account = Account(applicationContext).also { it.warmUp() }
-        val billing = Billing(applicationContext, bridge::grant, bridge::reconcilePlayPass)
+        val billing = Billing(applicationContext, bridge::now, bridge::grant, bridge::reconcilePlayPass)
         bridge.billing = billing
         billing.onReady = { web.post { web.evaluateJavascript("window.onStore && window.onStore()", null) } }
         billing.onLateGrant = { web.post { web.evaluateJavascript("window.onPurchase && window.onPurchase('late', true, 'restored')", null) } }
@@ -127,6 +127,7 @@ class MainActivity : ComponentActivity() {
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
             settings.allowFileAccess = false
+            settings.allowContentAccess = false
             // The page themes itself from prefers-color-scheme (system day/night); never let WebView auto-darken it.
             if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
             isHapticFeedbackEnabled = false
@@ -137,11 +138,14 @@ class MainActivity : ComponentActivity() {
                     lastInsetsScript = null
                     sendInsets()
                 }
-                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = assets.shouldInterceptRequest(request.url)
+                // Everything the page needs ships with the app. Nothing from outside may load next to the Game bridge.
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                    if (request.url.host == PAGE_HOST || request.url.scheme !in setOf("http", "https")) assets.shouldInterceptRequest(request.url)
+                    else WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), java.io.ByteArrayInputStream(ByteArray(0)))
                 // privacy policy / terms links open in the browser, the game page stays in the app
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    if (request.url.host == "appassets.androidplatform.net") return false
-                    runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, request.url)) }
+                    if (request.url.scheme == "https" && request.url.host == PAGE_HOST) return false
+                    if (request.url.scheme == "https") runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, request.url)) }
                     return true
                 }
             }
@@ -171,7 +175,7 @@ class MainActivity : ComponentActivity() {
         }
         // Fallback only: phones signal in about a second; a cold software-GL emulator can take over 10 s.
         web.postDelayed(splashTimeout, 20_000)
-        web.loadUrl("https://appassets.androidplatform.net/assets/game/index.html" + testQuery)
+        web.loadUrl("https://$PAGE_HOST/assets/game/index.html" + testQuery)
         bridge.js = { script -> web.post { web.evaluateJavascript(script, null) } }
         // Back closes the page's top layer (dialog, sheet, shade); on the bare board the page asks for a second press.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -202,17 +206,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        val wall = System.currentTimeMillis()
+        val wall = bridge.now()
         val elapsed = SystemClock.elapsedRealtime()
         val settle = !bridge.isSigningIn
-        bridge.beginResume(settle, wall, elapsed)
+        bridge.beginResume(settle, wall)
         web.onResume()
         val complete = object : Runnable {
             override fun run() {
                 if (pendingResume !== this) return
                 pendingResume = null
                 web.removeCallbacks(this)
-                if (bridge.resume(settle, wall, elapsed)) notifyOfflineReady()
+                // the moment of the return, read again: the network may have corrected the clock meanwhile
+                if (bridge.resume(settle, bridge.now() - (SystemClock.elapsedRealtime() - elapsed))) notifyOfflineReady()
             }
         }
         pendingResume = complete
@@ -231,13 +236,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private val backupTick = object : Runnable {
-        override fun run() { bridge.backup(); web.postDelayed(this, 3 * 60_000L) }
+        override fun run() { bridge.backup(); web.postDelayed(this, BACKUP_EVERY_MS) }
     }
 
     override fun onStart() {
         super.onStart()
         bridge.beginReminderForeground()
-        web.postDelayed(backupTick, 3 * 60_000L)
+        bridge.checkTime()
+        web.postDelayed(backupTick, BACKUP_EVERY_MS)
     }
 
     override fun onStop() {
@@ -275,5 +281,11 @@ class MainActivity : ComponentActivity() {
         bridge.billing?.close()
         web.destroy()
         super.onDestroy()
+    }
+
+    private companion object {
+        const val PAGE_HOST = "appassets.androidplatform.net"
+        /** Every write is a whole save and is paid for; the phone itself keeps every change at once. */
+        const val BACKUP_EVERY_MS = 15 * 60_000L
     }
 }

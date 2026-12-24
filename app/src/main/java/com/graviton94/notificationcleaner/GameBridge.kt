@@ -7,9 +7,7 @@ import android.os.SystemClock
 import android.util.AtomicFile
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.provider.Settings
 import android.webkit.JavascriptInterface
-import com.graviton94.notificationcleaner.core.AwayClock
 import com.graviton94.notificationcleaner.core.CloudItem
 import com.graviton94.notificationcleaner.core.CloudUpgradeSelection
 import com.graviton94.notificationcleaner.core.GameState
@@ -28,6 +26,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import com.graviton94.notificationcleaner.platform.GameClock
 import com.graviton94.notificationcleaner.platform.Telemetry
 import com.graviton94.notificationcleaner.platform.MiruReminders
 import org.json.JSONObject
@@ -102,6 +101,7 @@ class GameBridge(private val context: Context) {
 
     private val saveFile = LocalGameSave.file(context)
     private val prefs = context.getSharedPreferences("clock", 0)
+    private val clock = GameClock.of(context)
     private val lock = Any()
     private val disk = AtomicFile(saveFile)
     private data class SaveRequest(val state: GameState, val revision: Long, val queuedAt: Long)
@@ -135,7 +135,24 @@ class GameBridge(private val context: Context) {
     @Suppress("DEPRECATION")
     private val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
 
-    private fun now() = System.currentTimeMillis()
+    fun now() = clock.now()
+
+    /** The page's own timers run on the same time. */
+    @JavascriptInterface
+    fun clock(): String = now().toString()
+
+    /** Asks the network for the time when it is due; the save and the departure stamp follow a correction. */
+    fun checkTime() = clock.ask { server, elapsed ->
+        synchronized(lock) {
+            clock.confirm(server, elapsed)?.let { step ->
+                session.retime(step)
+                val left = prefs.getLong("wall", 0L)
+                if (step.whole && left > 0) prefs.edit().putLong("wall", left + step.to - step.from).apply()
+                save()
+                cb("onClock", step.to - step.from)
+            }
+        }
+    }
 
     // An empty receipt is rejected by the reward ledgers.
     private fun debugReceipt(kind: String): String = if (debugTransactions) "$kind-${System.nanoTime()}" else ""
@@ -406,14 +423,23 @@ class GameBridge(private val context: Context) {
         val cloud = runCatching { acc.download() }.getOrNull()
         val (local, level, fresh) = synchronized(lock) { Triple(SaveCodec.encode(session.saveState(), legacyMiruCloud = true), session.state.level, session.state.level <= 2 && session.state.swipes < 30) }
         when {
-            cloud == null -> { acc.upload(local, level); cb("onAccount", id, true, "uploaded", JSONObject(acc.status().toString())) }
+            cloud == null -> { acc.goOnFrom(null); send(acc, local, level); cb("onAccount", id, true, "uploaded", JSONObject(acc.status().toString())) }
             fresh -> { useCloud(cloud); cb("onAccount", id, true, "restored", JSONObject(acc.status().toString())) }
             else -> {
                 cloudPending = cloud
-                val info = JSONObject(acc.status().toString()).put("local", JSONObject().put("level", level)).put("cloud", JSONObject().put("level", cloud.level).put("savedAt", cloud.savedAt))
-                cb("onAccount", id, true, "conflict", info)
+                cb("onAccount", id, true, "conflict", twoSaves(acc, level, cloud))
             }
         }
+    }
+
+    private fun twoSaves(acc: Account, level: Int, cloud: Account.Cloud) = JSONObject(acc.status().toString())
+        .put("local", JSONObject().put("level", level)).put("cloud", JSONObject().put("level", cloud.level).put("savedAt", cloud.savedAt))
+
+    /** Uploads the save. When another phone was there first, the page asks which game to keep and nothing is lost until then. */
+    private suspend fun send(acc: Account, save: String, level: Int): Boolean = try { acc.upload(save, level) } catch (e: Account.Elsewhere) {
+        cloudPending = e.cloud
+        cb("onCloudConflict", twoSaves(acc, level, e.cloud))
+        false
     }
 
     /** After a "conflict": keep this phone's game (upload it) or take the cloud one (replace and reload). */
@@ -424,13 +450,18 @@ class GameBridge(private val context: Context) {
         val cloud = cloudPending; cloudPending = null
         act.lifecycleScope.launch {
             if (choice == "cloud" && cloud != null) useCloud(cloud)
-            else { val (save, lv) = synchronized(lock) { SaveCodec.encode(session.saveState(), legacyMiruCloud = true) to session.state.level }; acc.upload(save, lv) }
+            else {
+                if (cloud != null) acc.goOnFrom(cloud)
+                val (save, lv) = synchronized(lock) { SaveCodec.encode(session.saveState(), legacyMiruCloud = true) to session.state.level }; send(acc, save, lv)
+            }
         }
     }
 
     private fun useCloud(cloud: Account.Cloud) {
         val st = runCatching { SaveCodec.decode(cloud.save) }.getOrNull() ?: return
         reminders.foreground()
+        clock.savedElsewhere()
+        account?.goOnFrom(cloud)
         synchronized(lock) { session = WebSession(state = st, now = now()); tune(session); save() }
         reload?.invoke()
     }
@@ -575,14 +606,26 @@ class GameBridge(private val context: Context) {
         }
     }
 
-    /** Cloud backup of the save while signed in (MainActivity: on pause and every few minutes). */
+    @Volatile private var backingUp = false
+    private var backedUp: GameState? = null
+    private var backedUpAt = 0L
+
+    /** Cloud backup of the save while signed in (MainActivity: on pause and every quarter of an hour), only when it changed. */
     fun backup() {
+        if (!clock.confirmed) return checkTime()   // another phone must never get dates from a wrong clock
         val acc = account ?: return
         val uid = acc.uid ?: return
         val snapshot = synchronized(lock) { session.saveState() }
+        val at = SystemClock.elapsedRealtime()
+        if (backingUp || snapshot == backedUp || backedUpAt > 0 && at - backedUpAt < BACKUP_GAP_MS) return
         activity?.lifecycleScope?.launch {
-            val save = withContext(Dispatchers.IO) { SaveCodec.encode(snapshot, legacyMiruCloud = true) }
-            if (acc.uid == uid) acc.upload(save, snapshot.level)
+            backingUp = true
+            try {
+                val save = withContext(Dispatchers.IO) { SaveCodec.encode(snapshot, legacyMiruCloud = true) }
+                if (acc.uid == uid && send(acc, save, snapshot.level)) { backedUp = snapshot; backedUpAt = at }
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { android.util.Log.w("Account", "backup failed: ${e.javaClass.simpleName}") }
+            finally { backingUp = false }
         }
     }
 
@@ -635,23 +678,21 @@ class GameBridge(private val context: Context) {
     private var inForeground = false
     private var offlineSettlementPending = false
 
-    fun beginResume(settle: Boolean, wall: Long, elapsed: Long) = synchronized(lock) {
+    fun beginResume(settle: Boolean, wall: Long) = synchronized(lock) {
         deferPlayPassDaily(true)
-        offlineSettlementPending = session.canSettleOffline(awaySinceDeparture(settle, wall, elapsed, bootCount()))
+        offlineSettlementPending = session.canSettleOffline(awaySinceDeparture(settle, wall))
     }
 
-    private fun awaySinceDeparture(settle: Boolean, wall: Long, elapsed: Long, boot: Int): Long {
+    private fun awaySinceDeparture(settle: Boolean, wall: Long): Long {
         val lastWall = prefs.getLong("wall", 0L)
-        return if (lastWall <= 0 || inForeground || !settle) 0L else
-            AwayClock.awayMs(lastWall, wall, prefs.getLong("elapsed", 0L), elapsed, sameBoot = prefs.getInt("boot", -2) == boot)
+        return if (lastWall <= 0 || inForeground || !settle) 0L else clock.away(lastWall, wall)
     }
 
     /** Settle the return and queue the complete payout before the page can ask for a short-return quote. */
-    fun resume(settle: Boolean, wall: Long, elapsed: Long): Boolean = synchronized(lock) {
+    fun resume(settle: Boolean, wall: Long): Boolean = synchronized(lock) {
         deferPlayPassDaily(false)
         offlineSettlementPending = false
-        val boot = bootCount()
-        val away = awaySinceDeparture(settle, wall, elapsed, boot)
+        val away = awaySinceDeparture(settle, wall)
         inForeground = true
         if (session.canSettleOffline(away)) {
             val result = session.offline(away, wall)
@@ -660,7 +701,7 @@ class GameBridge(private val context: Context) {
             offlineForPage.addLast(result)
             true
         } else {
-            recordDepartureClock(wall, elapsed, boot)
+            recordDepartureClock(wall)
             false
         }
     }
@@ -741,11 +782,11 @@ class GameBridge(private val context: Context) {
 
     private companion object {
         val PROFILED_CALLS = setOf("swipe", "snapshot", "panel", "bm", "meta")
+        /** The rules refuse a second write within 30 seconds. */
+        const val BACKUP_GAP_MS = 60_000L
     }
 
-    private fun recordDepartureClock(wall: Long = now(), elapsed: Long = SystemClock.elapsedRealtime(), boot: Int = bootCount()) {
-        prefs.edit().putLong("wall", wall).putLong("elapsed", elapsed).putInt("boot", boot).apply()
+    private fun recordDepartureClock(wall: Long = now()) {
+        prefs.edit().putLong("wall", wall).apply()
     }
-
-    private fun bootCount() = runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT) }.getOrDefault(-1)
 }

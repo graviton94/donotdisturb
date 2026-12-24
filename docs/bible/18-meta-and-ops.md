@@ -45,7 +45,7 @@
 |---|---|
 | 저장 | `GameState` 전체를 거래 단위로 저장(DataStore, 스와이프·구매·초기화마다). 코덱은 `core/.../Save.kt`(JSON, 큰 수는 10진 문자열, 모르는 키 무시·빠진 키 기본값, 테스트로 왕복 검증). 저장 실패 시 직전 저장 유지. 규칙 버전(`rulesVersion`)과 콘텐츠 팩 목록을 함께 저장 |
 | 복원 | Android Auto Backup + 수동 백업 코드(내보내기 문자열). 기기 이동 시 오프라인 정산은 한 번만 |
-| 시간 조작 방어 | 오프라인 정산은 같은 부팅 안에서는 단조 시계(elapsedRealtime) 기준. 부팅이 바뀌면 벽시계 차이를 상한(8~12시간)으로 자른다. 미래 시각 → 정산 0 |
+| 시간 조작 방어 | 모든 규칙은 앱의 시계 하나(`core/Clock.kt` `TrustedClock`)를 본다. 켜 둔 동안은 재시작 뒤 흐른 시간으로 가고, 날짜를 바꿔도 달라지지 않는다. 재시작하면 꺼져 있던 시간을 서버 확인 전까지 모두 합쳐 24시간만 믿는다. 서버 시각이 오면 그대로 맞추고, 이미 지급한 날과 시간은 다시 지급하지 않는다. 자세한 규칙: `docs/platform/server-design.md` 6장 |
 | 결제·광고 지급 | `claim_id` 멱등 지급, 지급 기록을 저장과 같은 거래에 기록, 재시작 후 미지급 재확인 |
 | 원격 규칙 | 키별 범위를 적용하는 [원격 조정 계약](../balance/remote-tuning.md). 기간 한정 팩은 UTC 창으로 활성화한다. |
 | 텔레메트리 | 이벤트: `ftue_*`(16장), `level_up`, `reset(files, level)`, `sync(gb)`, `app_buy(id)`, `deck_set(sets, cap_hit)`, `offline_claim(p, doubled)`, `ad_offer/ad_complete(placement)`, `iap_purchase(sku)`, `session_start/end`. 개인정보 없음, 기기 ID는 앱 범위 ID |
