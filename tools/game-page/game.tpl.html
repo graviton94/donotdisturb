@@ -10319,14 +10319,12 @@ const ONB_PAGES = [
   ['notice_unavailable', $t('onb_notice_unavailable'), 'f36', 'c'],
   ['handoff', $t('onb_handoff'), 'f26', 'c'],
   ['first_level', $t('onb_first_level'), 'f24', 'c', 'hud'],
-  ['first_unlock', $t('onb_first_unlock'), 'f22', 'c'],
-  ['return', $t('onb_return'), 'f26', 'c'],
 ];
 const ONB_BY_STEP = new Map(ONB_PAGES.map(page => [page[0], page]));
 // Full-body cuts only open and close the story (greeting, the reminder question and its answers, the hand-off);
 // every step in between is an SD sticker next to the lit-up part of the screen it talks about.
 const ONB_STICKERS = { alert_rain: 'o01', pop: 'o02', points: 'd02', swipe: 'a05', praise: 'b02', high_five: 'i01', pop_reaction: 'b01',
-  notice_battery: 'c04', first_level: 'b09', first_unlock: 'g09' };
+  notice_battery: 'c04', first_level: 'b09' };
 const ONB_TAP = new Set(['points', 'notice_battery', 'first_level']);
 const ONB_OLD_STEPS = {
   hud_points: 'points', hud_level: 'points', hud_battery: 'points', board: 'pop', next: 'swipe',
@@ -10408,7 +10406,7 @@ function onbRender() {
   $('dock').inert = onbLocked();
   for (const id of ['stage-lv', 'stage-energy', 'stage-goal', 'stage-speed', 'stage-dare']) $(id).inert = onbLocked();
   if (!page) {
-    if (onb.step === 'progress') lvShow(onb.progress, () => onbGo(onb.progress.unlocks.length ? 'first_unlock' : 'first_level'));
+    if (onb.step === 'progress') lvShow(onb.progress, () => onbGo(onb.progress.unlocks.length ? 'done' : 'first_level'));
     else vnPause(false);
     return;
   }
@@ -10456,8 +10454,7 @@ function onbNext() {
   if (step === 'high_five' && !onb.highFive) return onbHighFive();
   if (Object.values(MIRU_REMINDER_RESULT).includes(step)) return onbGo('handoff');
   if (step === 'handoff') return onbGo('wait');
-  if (step === 'first_unlock' || step === 'first_level') return onbGo('return');
-  if (step === 'return') return onbGo('done');
+  if (step === 'first_level') return onbGo('done');
   const next = ONB_PAGES[ONB_PAGES.findIndex(page => page[0] === step) + 1];
   if (step === 'pop_reaction') return onbGo('handoff');   // the first swipes cost nothing: the battery and its reminder come up when it first runs dry (the empty card)
   if (next) onbGo(next[0]);
@@ -11307,7 +11304,7 @@ function mergeLevel(u, into) {
 }
 function queueLevelUp(u) {
   if (chal || !u) return;
-  if (onbActive() && !['progress', 'first_level', 'first_unlock', 'return'].includes(onb.step)) {
+  if (onbActive() && !['progress', 'first_level'].includes(onb.step)) {
     onb.progress = mergeLevel(u, onb.progress);
     onbSave();
     return;

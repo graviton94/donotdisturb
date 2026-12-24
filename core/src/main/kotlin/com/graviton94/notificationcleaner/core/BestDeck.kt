@@ -1,8 +1,11 @@
 package com.graviton94.notificationcleaner.core
 
+private val FIVE = java.math.BigInteger.valueOf(5)
+
 /**
  * The strongest deck the owned apps can make: the deck in play and the strongest single apps are each improved by swaps
  * and removals until none helps. One swap at a time (what ▲ shows) stops far earlier. Sets and a mutation at work stay.
+ * An app only leaves an empty place behind when that is worth a fifth more: a level or two would have made it fit.
  * Null when it beats the deck in play by less than half a percent.
  */
 internal fun Engine.bestDeck(s: GameState): Engine.DeckOffer? {
@@ -30,7 +33,7 @@ internal fun Engine.bestDeck(s: GameState): Engine.DeckOffer? {
                     if (p > now && allowed(next)) { deck = next; now = p; break }
                 }
             }
-            for (id in deck) { val next = deck - id; if (next.isEmpty()) break; val p = power(next); if (p > now && allowed(next)) { deck = next; now = p } }
+            for (id in deck) { val next = deck - id; if (next.isEmpty()) break; val p = power(next); if (p > now + now / FIVE && allowed(next)) { deck = next; now = p } }
             if (now == was) break
         }
         if (now > bestPower) { best = deck; bestPower = now }

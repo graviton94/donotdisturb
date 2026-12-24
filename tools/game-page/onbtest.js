@@ -81,8 +81,7 @@ async function main() {
     await page.locator('.l3-ok').waitFor({ state: 'visible', timeout: 20000 });   // the level ceremony ends on its OK button
     if (out) await page.screenshot({ path: out + '/ko-progress.png' });
     await page.locator('.l3-ok').click();
-    await goNext(page, 'first_unlock');
-    await goNext(page, 'return');
+    // the level card already shows what opened: back to the board at once
     await waitStep(page, 'done');
     assert.equal((await state(page)).locked, false);
     assert.equal(await page.evaluate(() => Number(localStorage.getItem('vnWinN') || 0)), 0);
