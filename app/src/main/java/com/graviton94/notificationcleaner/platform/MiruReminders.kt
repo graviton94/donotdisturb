@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
+import android.os.SystemClock
 import android.util.AtomicFile
 import android.util.Log
 import com.graviton94.notificationcleaner.BuildConfig
@@ -27,6 +28,7 @@ import java.util.TimeZone
 
 internal class MiruReminders(private val context: Context) {
     private val prefs = context.getSharedPreferences("miru-reminders", Context.MODE_PRIVATE)
+    private val clock = GameClock.of(context)
     private val alarms = requireNotNull(context.getSystemService(AlarmManager::class.java))
     private val notifications = requireNotNull(context.getSystemService(NotificationManager::class.java))
     private val alarm: PendingIntent
@@ -88,14 +90,15 @@ internal class MiruReminders(private val context: Context) {
         }.minOrNull() ?: return
         prefs.edit().putLong("departure", at).putLong("fullAt", fullAt ?: 0).putLong("contestAt", contestAt ?: 0).remove("sent").apply()
         // The bridge queues its immutable save before this lifecycle point.
-        schedule(maxOf(first, System.currentTimeMillis() + 5_000))
+        schedule(maxOf(first, clock.now() + 5_000))
     }
 
     private fun enabledKinds() = MiruReminderKind.entries.filter { prefs.getBoolean(it.id, false) }.toSet()
 
     private fun schedule(at: Long) {
         // Doze may delay the reminder. Exact alarm permission is unnecessary for this copy.
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm)
+        // Counted from the restart like the game's clock, so a changed phone date neither fires nor holds it back.
+        alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + (at - clock.now()), alarm)
         diagnostic("scheduled")
     }
 
@@ -115,11 +118,11 @@ internal class MiruReminders(private val context: Context) {
                 diagnostic("suppressed", "permission")
                 return
             }
-            val now = System.currentTimeMillis()
+            val now = clock.now()
             val sent = prefs.getStringSet("sent", emptySet()).orEmpty()
             val departure = MiruReminderPolicy.Departure(
                 leftAt, prefs.getLong("fullAt", 0).takeIf { it > 0 }, enabledKinds(),
-                prefs.getLong("lastSent", 0),
+                minOf(prefs.getLong("lastSent", 0), now),
                 MiruReminderKind.entries.filter { it.id in sent }.toSet(),
                 prefs.getLong("contestAt", 0).takeIf { it > 0 },
             )

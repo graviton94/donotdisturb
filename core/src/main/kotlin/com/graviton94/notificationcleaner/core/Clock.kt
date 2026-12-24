@@ -76,6 +76,9 @@ data class TrustedClock(
     }
 }
 
+/** Challenge keys used on [day]. A later day on record was played while the clock ran ahead, so [day] has none left. */
+internal fun Account.keysUsed(day: Long): Int = if (challengeDay < day) 0 else if (challengeDay == day) challengeKeys else Int.MAX_VALUE
+
 /**
  * Moves a save onto the corrected time. Never confirmed before: all its dates move, so today stays today and what was
  * claimed today stays claimed. Set back later: whatever is still running keeps the time it had left, and days already

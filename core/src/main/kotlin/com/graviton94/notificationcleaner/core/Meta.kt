@@ -13,9 +13,6 @@ enum class Mission(val label: String, val stat: Stat, val goal: Long) {
     Waves("피버 중 3번 밀기", Stat.BestWave, 3),
 }
 
-/** Challenge keys used on [day]. A later day on record was played while the clock ran ahead, so [day] has none left. */
-internal fun Account.keysUsed(day: Long): Int = if (challengeDay < day) 0 else if (challengeDay == day) challengeKeys else Int.MAX_VALUE
-
 /** Achievements → titles (18 meta-and-ops). Rewards are 꾸미기 조각 only, never progress. */
 enum class Achievement(val title: String, val pieces: Int) {
     FirstReset("초기화 입문", 1), FirstSync("클라우드 이민자", 2), LastApp("알림 없는 사람", 3),
@@ -113,7 +110,7 @@ class Meta(private val engine: Engine) {
     /** Keys a day: 2, 3 from Lv52 (best level ever). Never sold. */
     fun challengeKeys(s: GameState, now: Long): Int {
         val cap = if (maxOf(s.backup.bestLevel, s.level) >= 52) 3 else 2
-        return (cap - s.account.keysUsed(dayOf(now))).coerceAtLeast(0)
+        return if (s.account.challengeDay != dayOf(now)) cap else cap - s.account.challengeKeys
     }
 
     /** Today's board: the same seed and the same six-app deck for everyone, fixed levels, no account bonuses. */

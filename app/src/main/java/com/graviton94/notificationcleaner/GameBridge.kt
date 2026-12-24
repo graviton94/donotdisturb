@@ -7,9 +7,7 @@ import android.os.SystemClock
 import android.util.AtomicFile
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.provider.Settings
 import android.webkit.JavascriptInterface
-import com.graviton94.notificationcleaner.core.AwayClock
 import com.graviton94.notificationcleaner.core.CloudItem
 import com.graviton94.notificationcleaner.core.CloudUpgradeSelection
 import com.graviton94.notificationcleaner.core.GameState
@@ -28,6 +26,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import com.graviton94.notificationcleaner.platform.GameClock
 import com.graviton94.notificationcleaner.platform.Telemetry
 import com.graviton94.notificationcleaner.platform.MiruReminders
 import org.json.JSONObject
@@ -102,6 +101,7 @@ class GameBridge(private val context: Context) {
 
     private val saveFile = LocalGameSave.file(context)
     private val prefs = context.getSharedPreferences("clock", 0)
+    private val clock = GameClock.of(context)
     private val lock = Any()
     private val disk = AtomicFile(saveFile)
     private data class SaveRequest(val state: GameState, val revision: Long, val queuedAt: Long)
@@ -135,7 +135,24 @@ class GameBridge(private val context: Context) {
     @Suppress("DEPRECATION")
     private val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
 
-    private fun now() = System.currentTimeMillis()
+    fun now() = clock.now()
+
+    /** The page's own timers run on the same time. */
+    @JavascriptInterface
+    fun clock(): String = now().toString()
+
+    /** Asks the network for the time when it is due; the save and the departure stamp follow a correction. */
+    fun checkTime() = clock.ask { server, elapsed ->
+        synchronized(lock) {
+            clock.confirm(server, elapsed)?.let { step ->
+                session.retime(step)
+                val left = prefs.getLong("wall", 0L)
+                if (step.whole && left > 0) prefs.edit().putLong("wall", left + step.to - step.from).apply()
+                save()
+                cb("onClock", step.to - step.from)
+            }
+        }
+    }
 
     // An empty receipt is rejected by the reward ledgers.
     private fun debugReceipt(kind: String): String = if (debugTransactions) "$kind-${System.nanoTime()}" else ""
@@ -431,6 +448,7 @@ class GameBridge(private val context: Context) {
     private fun useCloud(cloud: Account.Cloud) {
         val st = runCatching { SaveCodec.decode(cloud.save) }.getOrNull() ?: return
         reminders.foreground()
+        clock.savedElsewhere()
         synchronized(lock) { session = WebSession(state = st, now = now()); tune(session); save() }
         reload?.invoke()
     }
@@ -576,6 +594,7 @@ class GameBridge(private val context: Context) {
 
     /** Cloud backup of the save while signed in (MainActivity: on pause and every few minutes). */
     fun backup() {
+        if (!clock.confirmed) return checkTime()   // another phone must never get dates from a wrong clock
         val acc = account ?: return
         val uid = acc.uid ?: return
         val snapshot = synchronized(lock) { session.saveState() }
@@ -634,23 +653,21 @@ class GameBridge(private val context: Context) {
     private var inForeground = false
     private var offlineSettlementPending = false
 
-    fun beginResume(settle: Boolean, wall: Long, elapsed: Long) = synchronized(lock) {
+    fun beginResume(settle: Boolean, wall: Long) = synchronized(lock) {
         deferPlayPassDaily(true)
-        offlineSettlementPending = session.canSettleOffline(awaySinceDeparture(settle, wall, elapsed, bootCount()))
+        offlineSettlementPending = session.canSettleOffline(awaySinceDeparture(settle, wall))
     }
 
-    private fun awaySinceDeparture(settle: Boolean, wall: Long, elapsed: Long, boot: Int): Long {
+    private fun awaySinceDeparture(settle: Boolean, wall: Long): Long {
         val lastWall = prefs.getLong("wall", 0L)
-        return if (lastWall <= 0 || inForeground || !settle) 0L else
-            AwayClock.awayMs(lastWall, wall, prefs.getLong("elapsed", 0L), elapsed, sameBoot = prefs.getInt("boot", -2) == boot)
+        return if (lastWall <= 0 || inForeground || !settle) 0L else clock.away(lastWall, wall)
     }
 
     /** Settle the return and queue the complete payout before the page can ask for a short-return quote. */
-    fun resume(settle: Boolean, wall: Long, elapsed: Long): Boolean = synchronized(lock) {
+    fun resume(settle: Boolean, wall: Long): Boolean = synchronized(lock) {
         deferPlayPassDaily(false)
         offlineSettlementPending = false
-        val boot = bootCount()
-        val away = awaySinceDeparture(settle, wall, elapsed, boot)
+        val away = awaySinceDeparture(settle, wall)
         inForeground = true
         if (session.canSettleOffline(away)) {
             val result = session.offline(away, wall)
@@ -659,7 +676,7 @@ class GameBridge(private val context: Context) {
             offlineForPage.addLast(result)
             true
         } else {
-            recordDepartureClock(wall, elapsed, boot)
+            recordDepartureClock(wall)
             false
         }
     }
@@ -742,9 +759,7 @@ class GameBridge(private val context: Context) {
         val PROFILED_CALLS = setOf("swipe", "snapshot", "panel", "bm", "meta")
     }
 
-    private fun recordDepartureClock(wall: Long = now(), elapsed: Long = SystemClock.elapsedRealtime(), boot: Int = bootCount()) {
-        prefs.edit().putLong("wall", wall).putLong("elapsed", elapsed).putInt("boot", boot).apply()
+    private fun recordDepartureClock(wall: Long = now()) {
+        prefs.edit().putLong("wall", wall).apply()
     }
-
-    private fun bootCount() = runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT) }.getOrDefault(-1)
 }

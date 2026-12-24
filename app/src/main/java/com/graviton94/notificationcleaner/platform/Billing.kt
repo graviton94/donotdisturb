@@ -34,6 +34,7 @@ import java.time.temporal.ChronoUnit
  */
 class Billing(
     context: Context,
+    private val now: () -> Long,
     private val grant: (Product, String) -> Boolean,
     private val reconcilePass: (Product?, String?, Long) -> Boolean,
 ) : PurchasesUpdatedListener {
@@ -175,7 +176,7 @@ class Billing(
         if (p == null) return reconcilePass(null, null, 0)
         val product = product(p) ?: return false
         val ok = reconcilePass(product, "play:" + (p.orderId ?: p.purchaseToken),
-            estimatedPeriodEnd(p.purchaseTime, System.currentTimeMillis()))
+            estimatedPeriodEnd(p.purchaseTime, now()))
         if (!p.isAcknowledged) {
             client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { ar ->
                 if (ar.responseCode != 0) Log.w(TAG, "ack ${ar.responseCode}")

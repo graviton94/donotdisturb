@@ -115,7 +115,7 @@ class MainActivity : ComponentActivity() {
         bridge.ads = ads
         bridge.activity = this
         bridge.account = Account(applicationContext).also { it.warmUp() }
-        val billing = Billing(applicationContext, bridge::grant, bridge::reconcilePlayPass)
+        val billing = Billing(applicationContext, bridge::now, bridge::grant, bridge::reconcilePlayPass)
         bridge.billing = billing
         billing.onReady = { web.post { web.evaluateJavascript("window.onStore && window.onStore()", null) } }
         billing.onLateGrant = { web.post { web.evaluateJavascript("window.onPurchase && window.onPurchase('late', true, 'restored')", null) } }
@@ -202,17 +202,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        val wall = System.currentTimeMillis()
+        val wall = bridge.now()
         val elapsed = SystemClock.elapsedRealtime()
         val settle = !bridge.isSigningIn
-        bridge.beginResume(settle, wall, elapsed)
+        bridge.beginResume(settle, wall)
         web.onResume()
         val complete = object : Runnable {
             override fun run() {
                 if (pendingResume !== this) return
                 pendingResume = null
                 web.removeCallbacks(this)
-                if (bridge.resume(settle, wall, elapsed)) notifyOfflineReady()
+                // the moment of the return, read again: the network may have corrected the clock meanwhile
+                if (bridge.resume(settle, bridge.now() - (SystemClock.elapsedRealtime() - elapsed))) notifyOfflineReady()
             }
         }
         pendingResume = complete
@@ -237,6 +238,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         bridge.beginReminderForeground()
+        bridge.checkTime()
         web.postDelayed(backupTick, 3 * 60_000L)
     }
 
