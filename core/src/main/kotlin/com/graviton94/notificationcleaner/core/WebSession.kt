@@ -222,6 +222,15 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         return true
     }
 
+    /** After that account was deleted on the server: the save stays on the phone and the next account may own its weekly prizes. */
+    fun releaseWeeklyAccount(accountUid: String) {
+        val key = rewardKey(accountUid)
+        fun free(s: GameState) = if (s.account.weeklyOwnerKey == key) s.withAccount { it.copy(weeklyOwnerKey = null) } else s
+        home = home?.let(::free)
+        state = free(state)
+        weeklyOwner = null
+    }
+
     /** Trusted host entry point. Supply the UID captured before fetching the verified server result. */
     fun grantWeekly(claimId: String, tier: String, now: Long = System.currentTimeMillis(), accountUid: String? = null): String {
         val owner = accountUid?.let(::rewardKey)

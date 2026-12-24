@@ -486,7 +486,8 @@ class GameBridge(private val context: Context) {
         val act = activity ?: return
         val acc = account ?: return cb("onAccount", id, false, "unavailable", null)
         act.lifecycleScope.launch {
-            try { acc.deleteAccount(); reminders.clearSave(); cb("onAccount", id, true, "deleted", JSONObject(acc.status().toString())) }
+            val uid = acc.uid
+            try { acc.deleteAccount(); reminders.clearSave(); if (uid != null) { synchronized(lock) { session.releaseWeeklyAccount(uid) }; save() } cb("onAccount", id, true, "deleted", JSONObject(acc.status().toString())) }
             catch (e: CancellationException) { throw e } catch (e: Exception) { cb("onAccount", id, false, "error", JSONObject().put("type", e.javaClass.simpleName)) }
         }
     }

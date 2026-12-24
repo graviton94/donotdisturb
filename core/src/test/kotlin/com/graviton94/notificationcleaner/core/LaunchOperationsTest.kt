@@ -26,6 +26,9 @@ class LaunchOperationsTest {
         val board = "2026-W48-L1"
         assertTrue(a.bindWeeklyAccount("test-a"))
         assertTrue(ok(a.grantWeekly(board, "first", now, "test-a")))
+        assertFalse(a.bindWeeklyAccount("test-b"), "another account cannot take over the save")
+        a.releaseWeeklyAccount("test-b"); assertFalse(a.bindWeeklyAccount("test-b"), "deleting some other account frees nothing")
+        a.releaseWeeklyAccount("test-a"); assertTrue(a.bindWeeklyAccount("test-b")); a.releaseWeeklyAccount("test-b"); assertTrue(a.bindWeeklyAccount("test-a"))
         assertTrue(a.bindWeeklyAccount(null))
         assertFalse(ok(a.grantWeekly("2026-W49-L1", "first", now, "test-a")))
         assertFalse(a.bindWeeklyAccount("test-b"))
