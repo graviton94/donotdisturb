@@ -423,14 +423,23 @@ class GameBridge(private val context: Context) {
         val cloud = runCatching { acc.download() }.getOrNull()
         val (local, level, fresh) = synchronized(lock) { Triple(SaveCodec.encode(session.saveState(), legacyMiruCloud = true), session.state.level, session.state.level <= 2 && session.state.swipes < 30) }
         when {
-            cloud == null -> { acc.upload(local, level); cb("onAccount", id, true, "uploaded", JSONObject(acc.status().toString())) }
+            cloud == null -> { acc.goOnFrom(null); send(acc, local, level); cb("onAccount", id, true, "uploaded", JSONObject(acc.status().toString())) }
             fresh -> { useCloud(cloud); cb("onAccount", id, true, "restored", JSONObject(acc.status().toString())) }
             else -> {
                 cloudPending = cloud
-                val info = JSONObject(acc.status().toString()).put("local", JSONObject().put("level", level)).put("cloud", JSONObject().put("level", cloud.level).put("savedAt", cloud.savedAt))
-                cb("onAccount", id, true, "conflict", info)
+                cb("onAccount", id, true, "conflict", twoSaves(acc, level, cloud))
             }
         }
+    }
+
+    private fun twoSaves(acc: Account, level: Int, cloud: Account.Cloud) = JSONObject(acc.status().toString())
+        .put("local", JSONObject().put("level", level)).put("cloud", JSONObject().put("level", cloud.level).put("savedAt", cloud.savedAt))
+
+    /** Uploads the save. When another phone was there first, the page asks which game to keep and nothing is lost until then. */
+    private suspend fun send(acc: Account, save: String, level: Int): Boolean = try { acc.upload(save, level) } catch (e: Account.Elsewhere) {
+        cloudPending = e.cloud
+        cb("onCloudConflict", twoSaves(acc, level, e.cloud))
+        false
     }
 
     /** After a "conflict": keep this phone's game (upload it) or take the cloud one (replace and reload). */
@@ -441,7 +450,10 @@ class GameBridge(private val context: Context) {
         val cloud = cloudPending; cloudPending = null
         act.lifecycleScope.launch {
             if (choice == "cloud" && cloud != null) useCloud(cloud)
-            else { val (save, lv) = synchronized(lock) { SaveCodec.encode(session.saveState(), legacyMiruCloud = true) to session.state.level }; acc.upload(save, lv) }
+            else {
+                if (cloud != null) acc.goOnFrom(cloud)
+                val (save, lv) = synchronized(lock) { SaveCodec.encode(session.saveState(), legacyMiruCloud = true) to session.state.level }; send(acc, save, lv)
+            }
         }
     }
 
@@ -449,6 +461,7 @@ class GameBridge(private val context: Context) {
         val st = runCatching { SaveCodec.decode(cloud.save) }.getOrNull() ?: return
         reminders.foreground()
         clock.savedElsewhere()
+        account?.goOnFrom(cloud)
         synchronized(lock) { session = WebSession(state = st, now = now()); tune(session); save() }
         reload?.invoke()
     }
@@ -592,15 +605,26 @@ class GameBridge(private val context: Context) {
         }
     }
 
-    /** Cloud backup of the save while signed in (MainActivity: on pause and every few minutes). */
+    @Volatile private var backingUp = false
+    private var backedUp: GameState? = null
+    private var backedUpAt = 0L
+
+    /** Cloud backup of the save while signed in (MainActivity: on pause and every quarter of an hour), only when it changed. */
     fun backup() {
         if (!clock.confirmed) return checkTime()   // another phone must never get dates from a wrong clock
         val acc = account ?: return
         val uid = acc.uid ?: return
         val snapshot = synchronized(lock) { session.saveState() }
+        val at = SystemClock.elapsedRealtime()
+        if (backingUp || snapshot == backedUp || backedUpAt > 0 && at - backedUpAt < BACKUP_GAP_MS) return
         activity?.lifecycleScope?.launch {
-            val save = withContext(Dispatchers.IO) { SaveCodec.encode(snapshot, legacyMiruCloud = true) }
-            if (acc.uid == uid) acc.upload(save, snapshot.level)
+            backingUp = true
+            try {
+                val save = withContext(Dispatchers.IO) { SaveCodec.encode(snapshot, legacyMiruCloud = true) }
+                if (acc.uid == uid && send(acc, save, snapshot.level)) { backedUp = snapshot; backedUpAt = at }
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { android.util.Log.w("Account", "backup failed: ${e.javaClass.simpleName}") }
+            finally { backingUp = false }
         }
     }
 
@@ -757,6 +781,8 @@ class GameBridge(private val context: Context) {
 
     private companion object {
         val PROFILED_CALLS = setOf("swipe", "snapshot", "panel", "bm", "meta")
+        /** The rules refuse a second write within 30 seconds. */
+        const val BACKUP_GAP_MS = 60_000L
     }
 
     private fun recordDepartureClock(wall: Long = now()) {

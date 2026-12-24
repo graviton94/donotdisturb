@@ -1,0 +1,25 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "users",
+      "fieldPath": "save",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "daily",
+      "fieldPath": "runs",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "daily",
+      "fieldPath": "days",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "growthLog",
+      "fieldPath": "points",
+      "indexes": []
+    }
+  ]
+}

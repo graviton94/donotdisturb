@@ -5,10 +5,12 @@
         <exclude domain="sharedpref" path="trusted-clock.xml" />
         <exclude domain="sharedpref" path="clock.xml" />
         <exclude domain="sharedpref" path="rank-pending.xml" />
+        <exclude domain="sharedpref" path="cloud.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="trusted-clock.xml" />
         <exclude domain="sharedpref" path="clock.xml" />
         <exclude domain="sharedpref" path="rank-pending.xml" />
+        <exclude domain="sharedpref" path="cloud.xml" />
     </device-transfer>
 </data-extraction-rules>

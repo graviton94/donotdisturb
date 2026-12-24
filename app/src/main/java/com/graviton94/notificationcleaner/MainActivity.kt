@@ -236,14 +236,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private val backupTick = object : Runnable {
-        override fun run() { bridge.backup(); web.postDelayed(this, 3 * 60_000L) }
+        override fun run() { bridge.backup(); web.postDelayed(this, BACKUP_EVERY_MS) }
     }
 
     override fun onStart() {
         super.onStart()
         bridge.beginReminderForeground()
         bridge.checkTime()
-        web.postDelayed(backupTick, 3 * 60_000L)
+        web.postDelayed(backupTick, BACKUP_EVERY_MS)
     }
 
     override fun onStop() {
@@ -285,5 +285,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val PAGE_HOST = "appassets.androidplatform.net"
+        /** Every write is a whole save and is paid for; the phone itself keeps every change at once. */
+        const val BACKUP_EVERY_MS = 15 * 60_000L
     }
 }

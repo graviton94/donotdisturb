@@ -57,8 +57,9 @@ internal class GameClock private constructor(private val context: Context) {
     }
 
     /**
-     * Gets the time from outside the phone, off the main thread: Android 13+ keeps the network's time and gives it without a
-     * request; older phones read the Date header of one empty answer. Nothing about the player is sent.
+     * Gets the time from outside the phone, off the main thread: the Date header of one empty HTTPS answer. A phone date far
+     * off fails the certificate check, so Android 13+ falls back to the network time the system keeps; that one is easier to
+     * fake (insecure protocol), hence second. Nothing about the player is sent.
      */
     fun ask(onTime: (server: Long, elapsed: Long) -> Unit) {
         synchronized(this) {
@@ -67,7 +68,7 @@ internal class GameClock private constructor(private val context: Context) {
             asking = true
         }
         Thread {
-            val answer = networkClock() ?: runCatching(::dateHeader).getOrNull()
+            val answer = runCatching(::dateHeader).getOrNull() ?: networkClock()
             synchronized(this) { asking = false; if (answer != null) askedAt = answer.second }
             if (answer != null) onTime(answer.first, answer.second)
         }.start()

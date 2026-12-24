@@ -6513,6 +6513,13 @@ async function signIn(provider, b) {
   } else toast(r.reason === 'restored' ? $t('cloud_restored') : $t('signed_in'), 'ok');
   if (b) renderSettings(b);
 }
+// another phone saved to the cloud since this one last did: ask before either game is lost; a round in progress is asked again later
+window.onCloudConflict = async i => {
+  if (!started || chal || uiModalOpen()) return;
+  const cloud = await pickSave(i);
+  window.Game.resolveSave(cloud ? 'cloud' : 'local');
+  if (cloud) toast($t('cloud_restored'), 'ok');
+};
 // two saves, one survives: both side by side, the higher level picked first, and the other one's fate said out loud
 function pickSave(i) {
   const when = i.cloud.savedAt ? new Date(i.cloud.savedAt).toLocaleString(I18N.lang, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-';

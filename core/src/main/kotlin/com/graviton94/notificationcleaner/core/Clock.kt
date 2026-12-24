@@ -94,7 +94,7 @@ fun GameState.follow(step: ClockStep): GameState {
     /** A timer: running ones keep what was left, finished ones stay finished. */
     fun until(at: Long) = if (at <= 0) at else if (at > step.from) at + by else if (step.whole) at + by else minOf(at, step.to)
     /** Something that happened: never in the future. */
-    fun past(at: Long) = if (at < 0) at else minOf(if (step.whole) at + by else at, step.to)
+    fun past(at: Long) = if (at <= 0) at else minOf(if (step.whole) at + by else at, step.to)
     /** A day already used. No clock runs more than a day ahead, so a later day is damage and must not lock the player out. */
     fun day(at: Long) = if (at < 0) at else if (step.whole) (at + days).coerceIn(0, today + 1) else minOf(at, today + 1)
     fun start(at: Long) = if (at < 0) at else minOf(day(at), today)

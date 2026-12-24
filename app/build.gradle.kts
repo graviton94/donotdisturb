@@ -33,6 +33,8 @@ android {
         buildConfigField("boolean", "FIREBASE", hasFirebase.toString())
         // Kakao native app key (public, ships in the APK; secret KAKAO_NATIVE_APP_KEY in CI). Empty = Kakao sign-in hidden.
         val kakaoKey = prop("KAKAO_NATIVE_APP_KEY", "")
+        // App Check (Play Integrity): on only after the app is registered in the Firebase console (docs/platform/server-design.md)
+        buildConfigField("boolean", "APP_CHECK", (prop("DND_APP_CHECK", "false") == "true").toString())
         buildConfigField("String", "KAKAO_KEY", "\"$kakaoKey\"")
         manifestPlaceholders["kakaoScheme"] = if (kakaoKey.isNotBlank()) "kakao$kakaoKey" else "kakao-disabled"
     }
@@ -103,6 +105,7 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-config")
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
     implementation("com.google.android.gms:play-services-ads:24.4.0")
     implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     // sign-in (Google via Credential Manager, Kakao SDK → Cloud Function custom token) and Play Billing

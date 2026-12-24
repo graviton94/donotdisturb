@@ -1,0 +1,7 @@
+{
+  "note": "Highest growth score any simulated account had at the end of each day (tools/ops/growth_limits.py). Empty = not measured for the shipped rules yet: growth is recorded and never judged.",
+  "measured": "",
+  "accounts": 0,
+  "opened": null,
+  "best": []
+}

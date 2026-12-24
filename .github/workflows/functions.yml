@@ -8,11 +8,15 @@ on:
       - 'functions/**'
       - 'firebase.json'
       - 'firestore.rules'
+      - 'firestore.indexes.json'
       - '.github/workflows/functions.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  FIREBASE_TOOLS: firebase-tools@14.27.0   # the version tools/rules-test runs with
 
 concurrency:
   group: functions
@@ -26,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s functions -p 'test_*.py' && python -m compileall -q functions
+      - run: pip install -q -r functions/requirements.txt && python -m unittest discover -s functions -p 'test_*.py' && python -m compileall -q functions
 
   deploy:
     if: github.ref == 'refs/heads/main'
@@ -98,38 +102,41 @@ jobs:
           venv/bin/pip install -q -r requirements.txt
           venv/bin/python -c "import main" && echo "functions import ok"
 
-      # Not a secret: our Kakao app's numeric id, so tokens from other Kakao apps are refused.
+      # None of these is a secret. Switches come from the repository's Actions variables and are off when absent
+      # (docs/platform/server-design.md 8장): ENFORCE_APP_CHECK=true, GROWTH_GUARD=watch|hold|off.
       - name: Functions env
         if: steps.sa.outputs.ok == 'true'
         env:
           KAKAO_APP_ID: ${{ secrets.KAKAO_APP_ID }}
+          RANK_VERIFIER_URL: ${{ vars.RANK_VERIFIER_URL }}
+          ENFORCE_APP_CHECK: ${{ vars.ENFORCE_APP_CHECK }}
+          GROWTH_GUARD: ${{ vars.GROWTH_GUARD }}
         run: |
           : > functions/.env
-          if [ -n "$KAKAO_APP_ID" ]; then
-            echo "KAKAO_APP_ID=$KAKAO_APP_ID" >> functions/.env
-            echo "Kakao app id: set (tokens from other apps are refused)"
-          else
-            echo "::warning::KAKAO_APP_ID is not set: Kakao tokens are checked to be valid, but not that they were made for this app."
-          fi
+          for name in KAKAO_APP_ID RANK_VERIFIER_URL ENFORCE_APP_CHECK GROWTH_GUARD; do
+            if [ -n "${!name}" ]; then echo "$name=${!name}" >> functions/.env; echo "$name: set"; fi
+          done
+          [ -n "$KAKAO_APP_ID" ] || echo "::warning::KAKAO_APP_ID is not set: Kakao sign-in is refused for everyone."
+          [ -n "$RANK_VERIFIER_URL" ] || echo "::warning::RANK_VERIFIER_URL is not set: ranked runs cannot be checked, so none is accepted."
 
       - name: Deploy functions
         if: steps.sa.outputs.ok == 'true'
         shell: bash
         run: |
-          if ! npx -y firebase-tools deploy --project "$PROJECT" --non-interactive --force \
+          if ! npx -y "$FIREBASE_TOOLS" deploy --project "$PROJECT" --non-interactive --force \
             --only functions:login,functions:deleteAccount,functions:beginWeeklyL1,functions:submitWeeklyL1,functions:beginContest,functions:submitContest,functions:settleWeekly 2>&1 | tee fn.log; then
             grep -iE "permission|denied|403|scheduler" fn.log | sort -u | head -8
             echo "::error::Deploy failed. settleWeekly is a scheduled function: the deploy service account also needs the Cloud Scheduler Admin role."
             exit 1
           fi
 
-      - name: Firestore rules (users/{uid} is the owner's only)
+      - name: Firestore rules and indexes (users/{uid} is the owner's only)
         if: steps.sa.outputs.ok == 'true'
         shell: bash
         run: |
-          if ! npx -y firebase-tools deploy --only firestore:rules --project "$PROJECT" --non-interactive 2>&1 | tee rules.log; then
+          if ! npx -y "$FIREBASE_TOOLS" deploy --only firestore --project "$PROJECT" --non-interactive 2>&1 | tee rules.log; then
             grep -iE "permission|denied|403" rules.log | head -5
-            echo "::error::Could not deploy Firestore rules. Give the deploy service account the Firebase Rules Admin role."
+            echo "::error::Could not deploy Firestore rules or indexes. The deploy service account needs the Firebase Rules Admin and Cloud Datastore Index Admin roles."
             exit 1
           fi
 

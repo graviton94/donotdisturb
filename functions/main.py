@@ -2,7 +2,7 @@
 Same login pattern as the sister app mint-and-friends.
 
 - login(provider, token): checks a Kakao access token with Kakao and returns a Firebase custom token.
-    uid = "kakao:<Kakao user id>". With KAKAO_APP_ID set, tokens issued to another Kakao app are refused.
+    uid = "kakao:<Kakao user id>". Only tokens issued to our Kakao app (KAKAO_APP_ID) pass; without that id nobody does.
 - deleteAccount(): deletes the signed-in user's cloud save (users/{uid}) and the Firebase user (Play policy: in-app deletion).
 """
 import datetime
@@ -20,6 +20,7 @@ from firebase_admin import auth, firestore, initialize_app
 from firebase_functions import https_fn, pubsub_fn, scheduler_fn
 from play_billing import Billing, DAY_MS, Publisher, PublisherError, ReceiptError, SCOPE, account_key
 from play_store import PlayStore
+import guard
 from cloud_save import revision, valid_write, write_choice
 from rank_replay import check_save, replay, replay_contest
 from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
@@ -34,7 +35,7 @@ REGION = 'us-central1'
 # Our Kakao app's numeric id (Kakao Developers → app → App ID), from functions/.env written by the workflow.
 KAKAO_APP_ID = (os.environ.get('KAKAO_APP_ID') or '').strip()
 if KAKAO_APP_ID and not KAKAO_APP_ID.isdigit():
-    print('KAKAO_APP_ID is not numeric: ignoring it')
+    print('KAKAO_APP_ID is not numeric: kakao sign-in stays closed')
     KAKAO_APP_ID = ''
 
 _PROFILE_URLS = {'kakao': 'https://kapi.kakao.com/v2/user/me'}
@@ -51,25 +52,25 @@ def _get(url: str, token: str) -> dict:
 
 
 def _kakao_is_ours(token: str) -> None:
-    if not KAKAO_APP_ID:
-        return
+    if not KAKAO_APP_ID:   # any app's token would pass for the person who gave it to that app
+        raise _NotOurToken()
     info = _get('https://kapi.kakao.com/v1/user/access_token_info', token)
     if str(info.get('app_id')) != KAKAO_APP_ID:
         raise _NotOurToken()
 
 
-def _profile(provider: str, token: str) -> tuple[str, str | None, str | None]:
-    """(provider user id, nickname, photo URL). Raises on a bad token."""
+def _profile(provider: str, token: str) -> tuple[str, str | None]:
+    """(provider user id, nickname). Raises on a bad token."""
     if provider == 'kakao':
         _kakao_is_ours(token)
     body = _get(_PROFILE_URLS[provider], token)
     profile = (body.get('kakao_account') or {}).get('profile') or {}
     props = body.get('properties') or {}
-    return (str(body['id']), profile.get('nickname') or props.get('nickname'),
-            profile.get('profile_image_url') or props.get('profile_image'))
+    return str(body['id']), profile.get('nickname') or props.get('nickname')
 
 
-@https_fn.on_call(region=REGION, max_instances=10)
+@https_fn.on_call(**guard.options('login', REGION))
+@guard.guarded(https_fn, 'login')
 def login(req: https_fn.CallableRequest) -> dict:
     data = req.data if isinstance(req.data, dict) else {}
     provider, token = data.get('provider'), data.get('token')
@@ -78,9 +79,9 @@ def login(req: https_fn.CallableRequest) -> dict:
     if provider not in _PROFILE_URLS or not isinstance(token, str) or not token or len(token) > 4096:
         raise https_fn.HttpsError(https_fn.FunctionsErrorCode.INVALID_ARGUMENT, 'provider and token required')
     try:
-        pid, name, photo = _profile(provider, token)
+        pid, name = _profile(provider, token)
     except _NotOurToken as e:
-        print('login: a kakao token made for another app')
+        print('login: a kakao token made for another app' if KAKAO_APP_ID else 'login: KAKAO_APP_ID is not set')
         raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAUTHENTICATED, 'token not accepted') from e
     except urllib.error.HTTPError as e:
         print(f'login: {provider} refused the token ({e.code})')
@@ -91,10 +92,6 @@ def login(req: https_fn.CallableRequest) -> dict:
 
     uid = f'{provider}:{pid}'[:128]
     fields = {'display_name': (name or '')[:100] or None}
-    if photo and photo.startswith('http://'):
-        photo = 'https://' + photo[len('http://'):]
-    if photo and photo.startswith('https://'):
-        fields['photo_url'] = photo
     try:
         auth.update_user(uid, **fields)
     except auth.UserNotFoundError:
