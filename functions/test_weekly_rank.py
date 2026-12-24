@@ -154,7 +154,7 @@ class ContestTest(unittest.TestCase):
             self.assertFalse(contest_shape({**self.payload, **bad}))
         self.assertIsNone(reject_contest(self.payload, 10))
         self.assertEqual("timing_or_move", reject_contest(self.payload, 8))
-        self.assertEqual("window", reject_contest(self.payload, 330_000))
+        self.assertEqual("window", reject_contest(self.payload, 900_000 + 30_000))
         self.assertEqual("swipe_budget", reject_contest({**self.payload, "moves": [{"rowId": 0, "atMs": 1}]}, 10))
         self.assertEqual("swipe_budget", reject_contest({**self.payload, "moves": [{"rowId": 2, "atMs": 1}] * 31}, 10))
         self.assertEqual("timing_or_move", reject_contest({**self.payload, "moves": self.payload["moves"][::-1]}, 10))

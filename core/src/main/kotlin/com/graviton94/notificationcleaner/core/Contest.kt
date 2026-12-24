@@ -59,7 +59,8 @@ data class ContestRun(val week: Long, val moves: List<RankMove>, val build: Stri
  */
 object Contest {
     const val SWIPES = 30
-    const val RUN_MS = 300_000L
+    /** Only to end a run left lying around: thinking about 30 swipes must never cost one. */
+    const val RUN_MS = 900_000L
     /** Ranked entries of both weekly ladders close this long before the week ends (functions/weekly_rank.py RANK_CLOSE_MS): the last places are counted, nobody can jump in at the bell. Practice stays open. */
     const val CLOSE_MS = 3_600_000L
     const val MAX_POINTS = ChallengeRule.MAX_WEEKLY_POINTS

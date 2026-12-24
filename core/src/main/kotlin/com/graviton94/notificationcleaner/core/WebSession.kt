@@ -1958,6 +1958,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     private fun JsonObjectBuilder.putForecast(s: GameState, now: Long) {
         putRhythm(engine,s,now)
         put("refillMatchCount",engine.rules.previewCount)
+        // Rows an app has already called up come before the forecast.
+        if (s.pattern.isNotEmpty()) putJsonArray("nextPattern") { s.pattern.filter(Catalog::hasApp).take(5).forEach { add(it) } }
         if (s.pattern.isEmpty()) putJsonArray("nextRefill") {
             for (offset in 0..(if (engine.rhythmOn(s)) 4 else 1)) engine.forecast(s,offset)?.let { add(JsonPrimitive(it)) }
         }

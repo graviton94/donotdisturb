@@ -2424,6 +2424,10 @@
 "f5c39f90f6",
 "8b15ffcc5f"
 ],
+"ui:ct_time_left": [
+"3d084f4305",
+"9f53bfef2b"
+],
 "ui:ct_unpick": [
 "690178995a",
 "3276328041"
@@ -4724,13 +4728,13 @@
 "8df4a7de3d",
 "7fb5f08970"
 ],
+"ui:ln_nth": [
+"3a53ff73c4",
+"c19684ec6f"
+],
 "ui:ln_shop": [
 "956dcd6fa0",
 "5b069e0e59"
-],
-"ui:ln_star": [
-"c3e7227a7b",
-"939931b748"
 ],
 "ui:loading": [
 "20b98a367f",

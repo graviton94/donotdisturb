@@ -6,6 +6,8 @@
 - 점수: 한 번에 이어 터진 n번째마다 n×10. `parts`는 `burst`(10점씩)와 `chain`(그 위로 더 받은 것).
 - `meta.contest`와 도전 중 `snapshot.contest`에 `lentDeck`(빌린 덱 주에만). `meta.contest.tricks`: 연쇄를 만드는 앱 id. 그 주의 `kinds`는 `stars` 5, `unlockLevel`이 붙고, 없는 앱은 `lent: true`.
 - 측정과 덱을 고른 근거: `docs/balance/lent-decks.md`
+- `Contest.RUN_MS`와 서버 `CONTEST_MS`가 5분 → 15분. 생각하느라 밀기를 잃지 않게 하고, 내버려 둔 도전만 끝냄. 순위 마감은 그대로 한 시간 전.
+- `snapshot.nextPattern`: 앱 효과가 이미 불러 둔 다음 줄(최대 5). 있으면 `nextRefill`은 비고, 화면은 이 앱들을 띠에 그림.
 
 
 ## 12-24 첫 초기화 뒤 속도, 강화 추천
@@ -104,7 +106,7 @@
 - **밀기 기록판(12/23).** 주간전 한 번에서 **밀어서 번 점수**(`gained`, 성장 점수를 뺀 것)만 겨루는 둘째 순위. 리그 없이 모두 한 줄, 보상 없음, 주마다 새로 시작. 본 순위·리그·왕관·보상은 그대로. 그 주 가장 높은 `gained`를 남기므로 본 순위의 최고 점수와 다른 회차일 수 있음. 한 번도 못 터뜨린 회차(0점)는 올라가지 않음.
 
 ### 2. 코어 응답
-- `contestStart` → `{ok, info, state}`, 거절 이유 `active`(이미 도는 판), `week_close`(주가 5분 안에 바뀜).
+- `contestStart` → `{ok, info, state}`, 거절 이유 `active`(이미 도는 판), `week_close`(주가 15분 안에 바뀜).
 - 도는 동안 `swipe`·`fever`·`snapshot`·`hint`는 주간전 판에 적용. 밀기 응답에 `contestPoints`, 상태에 `contest {theme, points, power, swipesLeft, remainingMs}`(`points`는 성장 점수를 포함)와 예고 정보(`nextRefill`, `forecastPlan`, `combo` 등).
 - `contestEnd` → `{ok, week, theme, points, power, swipes, gained, gainedBest, gainedNew, parts, moves, build, titleId, state}`. 본 게임은 시작 전 그대로 돌아옴. `titleId`는 12/23에 추가(그전에는 주간전 순위에 칭호가 비어 올라갔음).
 - `contestEnd.gained`는 이번 회차에 밀어서 번 점수(= `points - power`), `gainedBest`는 이번 주 내 최고, `gainedNew`는 이번에 새로 세웠는지. **서버가 연 회차만 최고로 셈.** 연습은 `gained`만 오고 기록은 그대로. 폰에서는 앱이 판단하고(`rankBegin`으로 연 회차), 개발 서버에서는 화면이 `contestEnd?counted=1`로 부름(없으면 연습).
