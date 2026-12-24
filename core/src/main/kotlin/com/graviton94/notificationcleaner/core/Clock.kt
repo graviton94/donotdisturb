@@ -114,7 +114,7 @@ fun GameState.follow(step: ClockStep): GameState {
             passUntil = if (step.whole) until(a.passUntil) else a.passUntil,
             speedPassUntil = if (step.whole) until(a.speedPassUntil) else a.speedPassUntil,
             attendDay = day(a.attendDay), missionDay = day(a.missionDay), missionProgressDay = day(a.missionProgressDay),
-            challengeDay = day(a.challengeDay), rankedBestDay = day(a.rankedBestDay), growthReserveDay = day(a.growthReserveDay),
+            challengeDay = day(a.challengeDay), rankedBestDay = day(a.rankedBestDay), runPayDay = day(a.runPayDay), growthReserveDay = day(a.growthReserveDay),
             adDay = day(a.adDay), shopDay = day(a.shopDay), passDay = day(a.passDay), rookieClaimDay = day(a.rookieClaimDay),
             rookieDay = start(a.rookieDay), growthEpochDay = start(a.growthEpochDay), installDay = start(a.installDay),
             installAt = past(a.installAt), openingFirstSwipeAt = past(a.openingFirstSwipeAt),

@@ -1,5 +1,21 @@
 # 화면 계약
 
+## 12/25 주간전 5분, 참여 보상
+- `Contest.RUN_MS`와 서버 `CONTEST_MS`: 15분 → 5분(300,000). `contestStart`의 `week_close`도 5분 기준.
+- `RunPay`(RunPay.kt): 주간전은 하루 한 번 분당 수입 × 8분, 일일 도전은 × 4분. 레벨은 최대 1 오름. 수치와 까닭은 lent-decks.md "역할과 보상".
+- `meta.contest`: `payP`/`payPShort`(오늘 남은 보상), `payLeft`(남은 몫 0~1000, 0이면 받음), `payGoals`(다 밀면 완료될 오늘 목표 id). `meta.dailyPayP`/`dailyPayPShort`/`dailyPayLeft`.
+- `contestEnd`·`challengeEnd` 답에 `paidP`/`paidPShort`, `paidGoals`(이번에 완료된 목표 id). 연습도 그날 첫 판이면 받음.
+- 도전 중 밀기·펑·스팸·연쇄·피버가 업적과 목표에 셈(주간전 하루 3판, 일일 도전 2판까지). P·레벨·분당 수입은 넘어오지 않음.
+- 저장: `Account.runPayDay`, `runPaid`, `runCount`.
+- 84일 모의 계산(6계정, Lv 13부터 주간전 30번 + 일일 도전 20번을 매일 다 함, 성장 점수): 무과금 5일 6,549 → 7,722, 7일 8,068 → 9,384, 14일 18,969 → 20,442, 28일 22,300 → 23,015, 84일 28,189 → 28,541. 처음 2주는 하루 이틀 앞서고 뒤로 갈수록 차이가 줄어듦. 광고 보는 사람은 7일 14,406 → 15,764, 월 10만 원은 7일 ±3% 안. 무과금 7일이 광고 보는 사람 7일(14,406)보다 한참 아래라 8분/4분 유지. 리그 경계도 그대로(첫 리그 2일 안에 벗어남, 무과금이 한 리그에 가장 오래 12일).
+  - 첫 측정은 Lv 13 전에 한 번 확인하고 끝나 초반 지급이 빠져 있었음. 고쳐서 다시 잰 값이 위의 값.
+
+## 12/25 덱 빈칸과 목표가 사실만 말함
+- `deckOffer.freePermille`: 다음 빈칸에 넣었을 때의 덱 파워 변화. `permille`은 가장 좋은 자리(바꾸기 포함)의 값이라 둘이 다를 수 있음. 빈칸이 없으면 없음.
+- `snapshot.shopApps[].helps`: 산 순간 덱이 세지는 앱인지. 목표 칩은 `helps`인 앱만 가리키고, 없으면 "다음 앱 Lv N".
+- `shopApps` 순서: 지금 살 수 있고 덱이 바로 세지는 앱이 맨 앞(오르는 폭이 큰 순), 그다음 예전 순서. 상점 큰 카드와 목표 칩도 같은 앱을 가리킴. 매일 10분 플레이어가 ▼16% 앱과 ▲1.9% 앱을 추천받은 문제(▲40% 앱이 따로 있었음).
+- `firstRunPace`: 20·26·32·42·55·70·85·100·114·128번(예전 25·32·39·45·58·72·86·100·114·128). Lv 11에서 20번 멈추던 구간을 줄임.
+
 ## 12/24 새 앱은 평균 레벨로, 첫 초기화 목표
 - `RuleSet.firstRunCatchUp` → `deckCatchUp`: 모든 회차에서, 가진 앱 중 레벨이 높은 순으로 덱 칸 수만큼의 평균 레벨로 시작. `startLevel`에 그대로 보임.
 - `snapshot.firstResetPermille`(0~999): 첫 초기화 전 마지막 네 레벨에서만 있음.
@@ -13,7 +29,6 @@
 - 점수: 한 번에 이어 터진 n번째마다 n×10. `parts`는 `burst`(10점씩)와 `chain`(그 위로 더 받은 것).
 - `meta.contest`와 도전 중 `snapshot.contest`에 `lentDeck`(빌린 덱 주에만). `meta.contest.tricks`: 연쇄를 만드는 앱 id. 그 주의 `kinds`는 `stars` 5, `unlockLevel`이 붙고, 없는 앱은 `lent: true`.
 - 측정과 덱을 고른 근거: `docs/balance/lent-decks.md`
-- `Contest.RUN_MS`와 서버 `CONTEST_MS`가 5분 → 15분. 생각하느라 밀기를 잃지 않게 하고, 내버려 둔 도전만 끝냄. 순위 마감은 그대로 한 시간 전.
 - `snapshot.nextPattern`: 앱 효과가 이미 불러 둔 다음 줄(최대 5). 있으면 `nextRefill`은 비고, 화면은 이 앱들을 띠에 그림.
 
 
@@ -113,7 +128,7 @@
 - **밀기 기록판(12/23).** 주간전 한 번에서 **밀어서 번 점수**(`gained`, 성장 점수를 뺀 것)만 겨루는 둘째 순위. 리그 없이 모두 한 줄, 보상 없음, 주마다 새로 시작. 본 순위·리그·왕관·보상은 그대로. 그 주 가장 높은 `gained`를 남기므로 본 순위의 최고 점수와 다른 회차일 수 있음. 한 번도 못 터뜨린 회차(0점)는 올라가지 않음.
 
 ### 2. 코어 응답
-- `contestStart` → `{ok, info, state}`, 거절 이유 `active`(이미 도는 판), `week_close`(주가 15분 안에 바뀜).
+- `contestStart` → `{ok, info, state}`, 거절 이유 `active`(이미 도는 판), `week_close`(주가 5분 안에 바뀜).
 - 도는 동안 `swipe`·`fever`·`snapshot`·`hint`는 주간전 판에 적용. 밀기 응답에 `contestPoints`, 상태에 `contest {theme, points, power, swipesLeft, remainingMs}`(`points`는 성장 점수를 포함)와 예고 정보(`nextRefill`, `forecastPlan`, `combo` 등).
 - `contestEnd` → `{ok, week, theme, points, power, swipes, gained, gainedBest, gainedNew, parts, moves, build, titleId, state}`. 본 게임은 시작 전 그대로 돌아옴. `titleId`는 12/23에 추가(그전에는 주간전 순위에 칭호가 비어 올라갔음).
 - `contestEnd.gained`는 이번 회차에 밀어서 번 점수(= `points - power`), `gainedBest`는 이번 주 내 최고, `gainedNew`는 이번에 새로 세웠는지. **서버가 연 회차만 최고로 셈.** 연습은 `gained`만 오고 기록은 그대로. 폰에서는 앱이 판단하고(`rankBegin`으로 연 회차), 개발 서버에서는 화면이 `contestEnd?counted=1`로 부름(없으면 연습).

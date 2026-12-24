@@ -2084,10 +2084,6 @@
 "3924eee7cf",
 "b938fd44fa"
 ],
-"ui:contest_left_n": [
-"31e92669b9",
-"067cb258ff"
-],
 "ui:contest_lent": [
 "2a8014ffd5",
 "13ca574c3d"
@@ -2356,6 +2352,10 @@
 "977d536279",
 "f895437573"
 ],
+"ui:ct_n_left": [
+"450e99622e",
+"afca16a035"
+],
 "ui:ct_p_burst": [
 "622c6aa62c",
 "2e725006c0"
@@ -2423,10 +2423,6 @@
 "ui:ct_skill_rec": [
 "f5c39f90f6",
 "8b15ffcc5f"
-],
-"ui:ct_time_left": [
-"3d084f4305",
-"9f53bfef2b"
 ],
 "ui:ct_unpick": [
 "690178995a",
@@ -4477,8 +4473,8 @@
 "ccc12d53a0"
 ],
 "ui:lane_heat": [
-"9be011998a",
-"6686f3f1d9"
+"a33da40663",
+"9929076b87"
 ],
 "ui:lane_heat_help": [
 "793f8ba88f",
@@ -7215,6 +7211,18 @@
 "ui:rows": [
 "7e23d70d8b",
 "155be28960"
+],
+"ui:rp_goals": [
+"f073867bff",
+"f2024724d9"
+],
+"ui:rp_got": [
+"06cbfb1f74",
+"c2428baf7f"
+],
+"ui:rp_t": [
+"5737afdc02",
+"24a1b4dbd1"
 ],
 "ui:rs_next": [
 "931ee13b66",

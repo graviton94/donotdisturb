@@ -182,7 +182,7 @@ def replay_reason(payload, result, day_epoch):
 
 
 # ---- weekly contest: everyone plays their own deck, best run of the week counts (core Contest.kt) ----
-CONTEST_MS = 900_000  # core Contest.RUN_MS
+CONTEST_MS = 300_000  # core Contest.RUN_MS
 CONTEST_SWIPES = 30
 CONTEST_ATTEMPTS = 3
 CONTEST_MAX_POINTS = 1_000_000

@@ -132,6 +132,14 @@ object GrowthProgress {
         }
     }
 
+    /** Completes today's swipe and burst goals; the same state when there is nothing left to complete. */
+    internal fun fillToday(s: GameState, now: Long, rules: RuleSet? = null): GameState {
+        if (!active(s, now, rules)) return s
+        val today = period(s, now, false)
+        val next = today.add(mapOf(Stat.Swipes to (today.goals[Stat.Swipes.name] ?: 0), Stat.Bursts to (today.goals[Stat.Bursts.name] ?: 0)))
+        return if (next === today) s else s.withAccount { it.copy(dailyGoals = next) }
+    }
+
     internal fun GoalPeriod.add(adds: Map<Stat, Long>): GoalPeriod {
         val next = progress.toMutableMap()
         for ((stat, value) in adds) {

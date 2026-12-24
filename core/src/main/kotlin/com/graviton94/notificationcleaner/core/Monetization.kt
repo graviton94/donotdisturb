@@ -164,6 +164,10 @@ data class Account(
     /** 주간전 기록 순위: week and most points won by swiping in one ranked run of it. */
     val contestGainedWeek: Long = -1,
     val contestGained: Int = 0,
+    /** 참여 보상 (RunPay.kt): its day, thousandths paid and runs counted by kind of run. */
+    val runPayDay: Long = -1,
+    val runPaid: Map<String, Int> = emptyMap(),
+    val runCount: Map<String, Int> = emptyMap(),
     val growthReserve: BigInteger = BigInteger.ZERO,
     val growthReserveDay: Long = -1,
     /** Granted purchase ids. Older saves also stored debug ad ids here. */
@@ -551,6 +555,8 @@ class Shop(private val engine: Engine) {
         IncomeRewards.quote(engine, s, rules.warpMinutes * rules.passiveYieldPermille, rules.adLevelCap)
 
     private fun warp(s: GameState) = grantP(s, warpQuote(s).paid, rules.adLevelCap)
+
+    internal fun room(s: GameState): BigInteger = engine.jackpotRoom(s, rules.adLevelCap)
 
     /** P granted outside a swipe; the one-shot level cap still applies (과열 보호). */
     fun grantP(s: GameState, p: BigInteger, levelCap: Int): GameState {

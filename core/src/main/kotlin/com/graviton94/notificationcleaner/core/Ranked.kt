@@ -122,6 +122,8 @@ abstract class RankedPlay(val engine: Engine, val build: GameState, board: GameS
     val moves = mutableListOf<RankMove>()
     var swipes = 0
         private set
+    var tally = RunTally()
+        private set
     val strength: BigInteger = RankedBuild.strength(engine, build)
     /** Points the player's growth is worth before the first swipe. */
     val power: Int = RankedBuild.points(strength)
@@ -140,6 +142,7 @@ abstract class RankedPlay(val engine: Engine, val build: GameState, board: GameS
         state = out.state
         moves += RankMove(rowId, ms)
         swipes++
+        tally = tally.plus(o)
         score(out)
         return out
     }

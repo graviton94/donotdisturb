@@ -1331,6 +1331,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         put("apps", JsonArray(offer.apps.map(::JsonPrimitive)))
         put("replaces", offer.replaces?.let(::JsonPrimitive) ?: JsonNull)
         put("permille", offer.permille)
+        engine.freeSlotPermille(s, appId)?.let { put("freePermille", it) }
         amount("power", offer.after)
         engine.joinLevel(s, appId, offer)?.let { (level, cost) -> put("joinLevel", level); put("joinBy", level - s.appLevels.getValue(appId)); amount("joinCost", cost); put("canJoin", s.wallet >= cost) }
     }
@@ -1884,6 +1885,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("l1Keys", (2 - s.account.keysUsed(dayOf(now))).coerceAtLeast(0))
             put("l1Best", s.account.rankedBestPoints.takeIf { s.account.rankedBestDay == dayOf(now) } ?: 0)
             put("pieces", s.account.pieces)
+            amount("dailyPayP", RunPay.quote(shop, s, RunPay.Run.Daily, now)); put("dailyPayLeft", RunPay.left(s, RunPay.Run.Daily, now))
             put("active", home != null); put("endsAt", challengeEnds)
             putRankBuild(s)
         }.toString()
@@ -1901,9 +1903,10 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         home = null
         challengeEnds = 0
         ranked = null
-        state = mainEngine.tick(if (accepted) h.withAccount {
+        val paid = if (accepted) RunPay.finish(meta, shop, h, RunPay.Run.Daily, play.tally, play.swipeLimit / 2, now) else null   // a minute is short: half the swipes already are the whole reward
+        state = mainEngine.tick(paid?.state?.withAccount {
             it.copy(pieces = it.pieces + 1, rankedBestDay = play.day, rankedBestPoints = maxOf(points, oldBest))
-        } else h, now)
+        } ?: h, now)
         val scenes = if (accepted) takeScenes(h, now, "challenge_end") else emptyList()
         return buildJsonObject {
             put("ok", accepted)
@@ -1918,6 +1921,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("newBest", accepted && points > oldBest)
             put("bestPoints", maxOf(oldBest, points))
             put("piecesGot", if (accepted) 1 else 0)
+            paid?.let { putPaid(it) }
             put("pieces", state.account.pieces)
             put("attempt", h.account.challengeKeys)
             put("titleId", h.account.equippedCosmetics["title"] ?: "")
@@ -1927,11 +1931,13 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
 
     // ---- weekly contest against other players (Contest.kt) ------------------------------------------------------
 
+    private fun JsonObjectBuilder.putPaid(o: RunPay.Paid) { amount("paidP", o.p); putJsonArray("paidGoals") { o.goals.forEach { add(it.name) } } }
+
     private fun contestInfo(s: GameState, now: Long) = buildJsonObject {
         val week = Contest.week(now)
         put("week", week); put("theme", ContestTheme.of(week).id); put("nextTheme", ContestTheme.of(week + 1).id)
         put("swipes", Contest.SWIPES); put("endsAt", Contest.start(week + 1)); put("closesAt", Contest.start(week + 1) - Contest.CLOSE_MS); put("runMs", Contest.RUN_MS)
-        put("gainedBest", gainedBest(s, week))
+        put("gainedBest", gainedBest(s, week)); amount("payP", RunPay.quote(shop, s, RunPay.Run.Contest, now)); put("payLeft", RunPay.left(s, RunPay.Run.Contest, now)); putJsonArray("payGoals") { meta.fillable(s, now).forEach { add(it.name) } }
         putRankBuild(s)
         val build = rankBuild(s)
         val deck = LentDeck.of(week)
@@ -2023,7 +2029,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     }
 
     /**
-     * Back to the main game with the build and the move list the server replays. Nothing is paid here. [counted]: the
+     * Back to the main game with the build and the move list the server replays. Taking part is paid ([RunPay]), the place is not. [counted]: the
      * host opened this run on the server, so its swiped points may enter the week's record. Practice never does.
      */
     fun contestEnd(now: Long, counted: Boolean = false): String {
@@ -2033,10 +2039,12 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         home = null
         val was = gainedBest(main, play.week)
         val best = if (counted) maxOf(was, play.gained) else was
-        state = mainEngine.tick(if (best > was) main.withAccount { it.copy(contestGainedWeek = play.week, contestGained = best) } else main, now)
+        val paid = RunPay.finish(meta, shop, main, RunPay.Run.Contest, play.tally, play.swipeLimit, now)
+        state = mainEngine.tick(if (best > was) paid.state.withAccount { it.copy(contestGainedWeek = play.week, contestGained = best) } else paid.state, now)
         return buildJsonObject {
             put("ok", play.swipes > 0); put("week", play.week); put("theme", play.theme.id); put("points", play.points); put("power", play.power)
             put("swipes", play.swipes); put("gained", play.gained); put("gainedBest", best); put("gainedNew", best > was)
+            putPaid(paid)
             put("parts", buildJsonArray { play.parts.forEach { (id, v) -> add(buildJsonObject { put("id", id); put("count", v.first); put("points", v.second) }) } })
             put("moves", movesJson(play))
             put("build", RankedBuild.encode(play.build)); put("titleId", main.account.equippedCosmetics["title"] ?: "")
@@ -2694,7 +2702,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         putJsonArray("shopApps") {
             engine.shopOrder(s).take(6).forEach { a ->
                     add(buildJsonObject {
-                        put("id", a.id); put("name", a.name); put("tier", a.tier)
+                        put("id", a.id); put("name", a.name); put("tier", a.tier); put("helps", engine.helpsAtOnce(s, a.id))
                         putAppQuote(this, s, a.id)
                     })
                 }

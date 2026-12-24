@@ -606,6 +606,14 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     tl.resetDays += dayOf(t)
                 }
             }
+            if (screenOnly && s.level >= 13 && System.getenv("SIM_RUN_PAY") != "0") for (run in com.graviton94.notificationcleaner.core.RunPay.Run.entries) {   // one weekly contest and one daily challenge a day
+                if (com.graviton94.notificationcleaner.core.RunPay.left(s, run, t) < 1_000) continue
+                val limit = if (run == com.graviton94.notificationcleaner.core.RunPay.Run.Contest) 30 else 20
+                val paid = com.graviton94.notificationcleaner.core.RunPay.finish(meta, shop, s, run, com.graviton94.notificationcleaner.core.RunTally(limit, limit, 1, 0, 5), limit, t)
+                audit?.payment("run_pay:${run.id}", s, paid.state, t)
+                tl.activeP += paid.p
+                s = paid.state
+            }
             if (screenOnly && s.account.missionDay < com.graviton94.notificationcleaner.core.dayOf(t)) {
                 val claimed = meta.claimMissions(shop, s, t) ?: s
                 if (claimed !== s) {

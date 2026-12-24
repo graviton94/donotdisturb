@@ -57,6 +57,28 @@ class Meta(private val engine: Engine) {
             maxes = mapOf(Stat.BestChain to o.chain.toLong(), Stat.BestWave to feverSwipes))
     }
 
+    /** What a ranked board did counts here too; its P and its level do not. */
+    fun ranked(s: GameState, t: RunTally, now: Long): GameState {
+        val fever = (s.account.stats[Stat.BestWave.name] ?: 0) + t.feverSwipes
+        val counted = if (t.bestChain >= 10) GrowthProgress.recordCounter(s, Achievement.Chain10) else s
+        return bump(counted, now, mapOf(Stat.Bursts to t.bursts.toLong(), Stat.Swipes to t.swipes.toLong(), Stat.SpamCleared to t.spam.toLong(), Stat.CrashRestarts to t.crashes.toLong()),
+            maxes = mapOf(Stat.BestChain to t.bestChain.toLong(), Stat.BestWave to fever))
+    }
+
+    /** Today's missions a full contest completes: all that is done by swiping. Upgrades are left, the reward buys them. */
+    fun fillable(s: GameState, now: Long): List<Mission> =
+        missionsFor(now).filter { it != Mission.Upgrades && missionProgress(s, it, now) < it.goal }
+
+    fun fillToday(s: GameState, now: Long): GameState {
+        val open = fillable(s, now)
+        val next = GrowthProgress.fillToday(s, now, engine.rules)
+        if (open.isEmpty()) return next
+        return next.withAccount { a ->
+            val today = maxOf(dayOf(now), a.missionProgressDay)
+            a.copy(missionProgressDay = today, missionProgress = (if (a.missionProgressDay == today) a.missionProgress else emptyMap()) + open.associate { it.stat.name to it.goal })
+        }
+    }
+
     fun upgraded(s: GameState, levels: Int, now: Long) = bump(s, now, mapOf(Stat.Upgrades to levels.toLong()))
 
     fun reset(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? = engine.factoryReset(s, now, exchange)?.let {

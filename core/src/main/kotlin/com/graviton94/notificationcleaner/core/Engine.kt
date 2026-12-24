@@ -2642,12 +2642,21 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     /** Open apps in the order to save for them. On the first run that is what it takes until the deck is stronger: the price, plus the levels an app needs before it helps. Later runs only move the apps that help at once to the front. */
     internal fun shopOrder(s: GameState): List<AppDef> {
+        val order = savingOrder(s)
+        if (!rules.deckCatchUp || s.challengeBoard) return order
+        // an app the player can pay for and that lifts the deck now comes first, the biggest lift of them on top
+        fun lift(a: AppDef) = if (s.wallet < appPrice(s, a.id)) 0 else asBought(s, a.id)?.let { deckOffer(it, a.id) }?.permille ?: 0
+        val now = order.map { it to lift(it) }.filter { it.second > 0 }.sortedByDescending { it.second }.map { it.first }
+        return now + (order - now.toSet())
+    }
+
+    private fun savingOrder(s: GameState): List<AppDef> {
         val open = openShopApps(s)
         if (!rules.deckCatchUp || s.challengeBoard || open.size < 2) return open.sortedBy { appPrice(s, it.id) }
         if (!firstRun(s)) {   // later runs: among the cheapest, first the ones that make the deck stronger as bought
             val byPrice = open.sortedBy { appPrice(s, it.id) }
             val near = byPrice.take(6)
-            val helps = near.filter { a -> asBought(s, a.id)?.let { deckOffer(it, a.id) }?.let { it.after > it.before } == true }
+            val helps = near.filter { helpsAtOnce(s, it.id) }
             return helps + (near - helps.toSet()) + byPrice.drop(6)
         }
         fun toHelp(id: String): BigInteger? {
@@ -2724,6 +2733,18 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         return best?.let { DeckOffer(it.apps, it.replaces, power(s.active), it.after) }
     }
+
+    /** What the deck gains or loses when [appId] goes into its next free slot, in per mille; null without one. A free slot is not always the better place: one more kind makes fewer rows match. */
+    internal fun freeSlotPermille(s: GameState, appId: String): Int? {
+        val deck = s.active + appId
+        if (appId !in s.appLevels || appId in s.active || !canSetDeck(s, deck) || StarDeck(this, s).lostMutation(deck) != null) return null
+        val value = deckValuation(s, BigInteger.valueOf(rules.referenceClearsPerMinute.toLong()))
+        return DeckOffer(deck, null, deckIncome(s, value(s.active), s.active.size), deckIncome(s, value(deck), deck.size)).permille
+    }
+
+    /** Whether the open app [appId] makes the deck stronger as bought. */
+    internal fun helpsAtOnce(s: GameState, appId: String): Boolean =
+        asBought(s, appId)?.let { deckOffer(it, appId) }?.let { it.after > it.before } == true
 
     /** For an app that would weaken the deck today: the first level at which [offer] makes it stronger, and what those levels cost. Null when no level within reach does. */
     internal fun joinLevel(s: GameState, appId: String, offer: DeckOffer): Pair<Int, BigInteger>? {
