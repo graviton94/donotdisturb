@@ -20,7 +20,7 @@ const URL0 = process.env.GAME_TEST_URL || 'http://127.0.0.1:8765', errors = [], 
   ok(await p.evaluate(() => Math.abs(new Date() - Date.now()) < 50 && new Date() instanceof Date && new Date(0).getTime() === 0 && new Date(2020, 1, 3).getDate() === 3
     && new Date(Date.UTC(2026, 0, 2)).toISOString() === '2026-01-02T00:00:00.000Z' && typeof new Date().toLocaleTimeString() === 'string'), 'Date lost something on the way');
   await p.evaluate(() => {   // a fresh game's first swipes are free: use the battery until it charges
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 900; i++) {
       const h = JSON.parse(window.Game.call('hint', '{}')); if (h.id == null) break;
       const st = JSON.parse(window.Game.call('swipe', JSON.stringify({ id: h.id }))).state; if (st.energy < st.energyCap - 1) break;
     }
