@@ -6635,10 +6635,12 @@ function wireLook(b) {
   }; });
   const buy = $('pf-buy'); if (buy) buy.onclick = async () => { if (PF.data < pfSel.item.goal) return openSheet('data'); buy.disabled = true; const it = pfSel.item, o = await api('buyPicture', { id: it.id.slice(5) }); pfSel = null; if (!o.ok) { toast($t('not_right_now'), 'err'); return again(); } applyState(o.state); await loadPanel().catch(() => {}); PF = null; sfx.stamp(); buzz([20, 30, 40]); track('profile_picture', { id: it.id }); await again(); pfPush(); };
 }
+// batteries friends sent that can still be taken today
+const socWaiting = () => SOC ? Math.max(0, Math.min(SOC.friends.filter(f => f.gift).length, SOC.takeMost - SOC.taken.n)) : 0;
 function friendsHTML() {
   if (!socOn()) { const a = acctInfo(); return `<div class="fr-e"><img src="img/ui/mascot/i03.webp" alt="">${$t('fr_sign_in')}</div>${a.google ? `<button class="btn big" data-signin="google" style="background:#fff;color:#1F1F1F;border:1px solid #747775">${GLOGO}${$t('sign_in_google')}</button>` : ''}${a.kakao ? `<button class="btn big" data-signin="kakao" style="background:#FEE500;color:rgba(0,0,0,.85);margin-top:8px">${KLOGO}${$t('sign_in_kakao')}</button>` : ''}`; }
   if (!SOC) return `<div class="note" style="padding:24px 0;text-align:center">${$t('fr_loading')}</div>`;
-  const got = SOC.taken.n, wait = Math.min(SOC.friends.filter(f => f.gift).length, SOC.takeMost - got), left = SOC.friends.filter(f => !f.sent).length;
+  const got = SOC.taken.n, wait = socWaiting(), left = SOC.friends.filter(f => !f.sent).length;
   const gift = !SOC.friends.length ? '' : `<div class="pst pst-fr"><div class="pst-t"><b>${wait ? $t('fr_got', wait) : left ? $t('fr_give', left) : $t('fr_all_done')}</b><div class="bat">${Array.from({ length: SOC.takeMost }, (_, i) => `<i class="${i < got ? 'on' : i < got + wait ? 'new' : ''}"></i>`).join('')}</div></div>${wait ? `<button class="mbtn gold" id="fr-take">${$t('fr_take', wait * PF.giftBattery)}</button>` : left ? `<button class="mbtn gold" id="fr-all">${$t('fr_send_all')}</button>` : ''}</div>`;
   const row = f => `<div class="frd">${avatar(f)}<button class="t" data-fr="${f.code}"><b>${friendName(f)}</b>${f.gift ? `<span>${$t('fr_gift')}</span>` : ''}</button>${f.sent ? `<span class="done">${ic('check')}${$t('fr_sent')}</span>` : `<button class="mbtn green" data-send="${f.code}">${$t('fr_send')}</button>`}${frOpen === f.code ? `<div class="fr-more"><button data-out="${f.code}">${$t('fr_drop')}</button><button data-block="${f.code}">${$t('fr_block')}</button><button data-report="${f.code}">${$t('fr_report')}</button></div>` : ''}</div>`;
   const inv = PF.miru.filter(x => x.need === 'invite'), stops = inv.map(x => x.goal), n = SOC.invited, at = stops.findIndex(g => g > n), v = at < 0 ? 1 : at === 0 ? 0 : (at - 1 + (n - stops[at - 1]) / (stops[at] - stops[at - 1])) / (stops.length - 1);
@@ -10077,7 +10079,9 @@ function renderQuickHelp() {
       const cells = Math.min(10, st.energyCap || 10), p = clamp(1 - nextChargeMs() / (st.chargeEveryMs || 60000), 0, 1);
       const full = battery?.fullAtMs, at = full ? new Date(full).toLocaleTimeString(I18N.lang, { hour: 'numeric', minute: '2-digit' }) : '';
       title = beTop('h01', $t(firstMiruBatteryCard ? 'onb_battery_empty' : 'onb_battery_recharge'), 'gn');
-      const rows = [];
+      const rows = [], gifts = socWaiting();
+      if (gifts) rows.push(['me', '<img src="img/ui/mascot/n05.webp" alt="" style="width:28px;height:28px;margin:-2px -4px;object-fit:contain">', $t('be_friends', gifts * (PF?.giftBattery || 3))]);
+      else if (SOC?.friends?.length && Date.now() - socAt > 6e5) socFresh().then(() => { if (socWaiting() && panel.querySelector('.be-bat')) openQuickHelp('energy'); });
       const bAd = P?.bm?.ads?.find(a => a.id === 'Battery');   // the one reward that lifts this very wall comes first
       if (bAd && bAd.left > 0) rows.push(['batad', ICONP.gift, $t(P.bm.passActive ? 'be_ad_pass' : 'be_ad')]);
       if (bAd && bAd.left > 0 && !P.bm.passActive && adFan()) rows.push(['pass', '<img src="img/bm/meta-pass.webp" alt="" style="width:24px;height:24px;margin:0 -2px">', $t('be_pass')]);
@@ -10090,7 +10094,7 @@ function renderQuickHelp() {
         + `<div class="be-row"><span>${$t('be_next_cell')}</span><b id="hh-count">${countdown(nextChargeMs())}</b></div>`
         + (full ? `<div class="be-row"><span>${$t('be_full')}</span><b>${at} · <span id="be-full">${durHM(full - Date.now())}</span></b></div>` : '')
         + (miruReminderOptions().energy ? `<div class="be-remind">${svg(ICONP.bell || 'M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6z')}${$t('be_remind_on')}</div>` : '')
-        + `</div>` + batteryGoalHtml(battery?.goal) + (rows.length ? `<div class="be-sec">${$t('be_meanwhile')}</div><div class="be-list">${rows.map(([k, icon, label]) => `<button data-be-go="${k}">${icon[0] === '<' ? icon : svg(icon)}<span>${label}</span><i>›</i></button>`).join('')}</div>` : '');
+        + `</div>` + batteryGoalHtml(battery?.goal) + (rows.length ? `<div class="be-sec">${$t('be_meanwhile')}</div><div class="be-list">${rows.slice(0, 4).map(([k, icon, label]) => `<button data-be-go="${k}">${icon[0] === '<' ? icon : svg(icon)}<span>${label}</span><i>›</i></button>`).join('')}</div>` : '');
       body = '';
       if (!ready) action = '';
     } else if (!chal) {   // Miru's line, a battery that shows the number, the power bank as a tile
@@ -10160,6 +10164,7 @@ function renderQuickHelp() {
     }
     if (go !== 'inbox') await loadPanel().catch(() => {});
     if (go === 'contest' || go === 'chal') chalTab = go === 'contest' ? 'week' : 'day';
+    if (go === 'me') meTab = 'friends';
     openSheet(go === 'contest' ? 'chal' : go);
   });
   const goalBtn = panel.querySelector('[data-be-goal]');
