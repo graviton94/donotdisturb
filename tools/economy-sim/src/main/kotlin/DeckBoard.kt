@@ -93,7 +93,8 @@ internal fun laterBuilds(seeds: Int, days: Int, levels: List<Int>): List<Pair<St
 fun deckSizes(out: File, swipes: Int, seeds: Int, days: Int) {
     val rules = simRules()
     require(screenOnly && rules.growthEdition == 1)
-    val engine = Engine(rules)
+    // P stands still here, so the first run's floor would pay on every swipe.
+    val engine = Engine(rules.copy(firstRunPace = emptyList()))
     val builds = firstDayBuilds(rules, seeds).filter { it.second.appLevels.size >= 5 } +
         (if (days > 0) laterBuilds(seeds, days, listOf(20, 26, 32, 40, 50, 60)) else emptyList())
     val rows = builds.withIndex().toList().parallelStream().map { (index, named) ->
@@ -142,7 +143,8 @@ private class DeckChange(val build: String, val kind: String, val a: List<String
 fun deckChanges(out: File, perBuild: Int, most: Int, seeds: Int, days: Int) {
     val rules = simRules()
     require(screenOnly && rules.growthEdition == 1)
-    val engine = Engine(rules)
+    // P stands still here, so the first run's floor would pay on every swipe.
+    val engine = Engine(rules.copy(firstRunPace = emptyList()))
     val played = (firstDayBuilds(rules, seeds) + if (days > 0) laterBuilds(seeds, days, listOf(20, 26, 32, 40, 50, 60)) else emptyList())
         .filter { it.second.appLevels.size > it.second.active.size }
     // Stored apps are mostly far behind, which any forecast gets right. The second copy gives them ranks like the deck's.

@@ -2,6 +2,7 @@ package com.graviton94.notificationcleaner.core
 
 import java.math.BigInteger
 import java.math.BigInteger.valueOf
+import kotlinx.serialization.json.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -26,6 +27,8 @@ class FirstRunTest {
         assertEquals(20, bought.appLevels["phone"])
         assertEquals(s.wallet - e.appPrice(s, "phone"), bought.wallet, "the ranks are free")
         assertEquals(20, assertNotNull(e.asBought(s, "phone")).appLevels["phone"], "the shop shows the same rank")
+        val shop = Json.parseToJsonElement(WebSession(e, s, now).panel(now)).jsonObject.getValue("apps").jsonArray.map { it.jsonObject }
+        assertEquals(20, shop.first { it.getValue("id").jsonPrimitive.content == "phone" }.getValue("startLevel").jsonPrimitive.int)
         val later = s.copy(backup = Backup(bestLevel = e.rules.resetLevel, resets = 1))
         assertEquals(1, e.buy(later, "phone").appLevels["phone"])
         assertEquals(1, Engine(plain).buy(s, "phone").appLevels["phone"])
@@ -41,6 +44,39 @@ class FirstRunTest {
         assertTrue(e.canSetDeck(bought, starters))
         val later = s.copy(backup = Backup(bestLevel = e.rules.resetLevel, resets = 1))
         assertEquals(starters + "phone", e.buy(later, "phone").active, "Lv 10 asks for four apps again")
+    }
+
+    /** Every swipe fills a deck below its minimum, so the ranked board has to know the player is still in the first run. */
+    @Test
+    fun aThreeAppDeckIsPlayedAndReplayedAsItIsOnRankedBoards() {
+        val e = Engine(RuleSet.growthV1())
+        val at = java.time.LocalDate.of(2026, 12, 15).toEpochDay() * DAY_MS + 3_000L
+        for (level in listOf(10, 14, 19, 24)) {
+            val s = state(e, "alarm" to 20, "weather" to 20, "memo" to 20, "phone" to 25, "sms" to 25, "camera" to 25, level = level)
+            val build = RankedBuild.decode(RankedBuild.encode(RankedBuild.of(s)))
+            assertEquals(3, RankedBuild.engine(1).minSlots(build))
+            fun play(contest: Boolean) {
+                val session = WebSession(e, s, at)
+                val began = Json.parseToJsonElement(if (contest) session.contestStart(at) else session.challengeStartV2(at)).jsonObject
+                assertTrue(began["ok"]?.jsonPrimitive?.boolean != false, "$began")
+                repeat(8) { i -> session.swipe(session.state.rows[i % session.state.rows.size].id, at + 20L + 800L * i)
+                    assertEquals(starters, session.state.active, "Lv $level, swipe ${i + 1}") }
+                val end = Json.parseToJsonElement(if (contest) session.contestEnd(at + 50_000) else session.challengeEnd(at + 50_000)).jsonObject
+                fun text(key: String) = end.getValue(key).jsonPrimitive.content
+                val sent = end.getValue(if (contest) "moves" else "rankMoves").toString()
+                val moves = Json.decodeFromString<List<RankMove>>(sent)
+                assertEquals(8, moves.size)
+                val points = if (contest) Contest.verify(ContestRun(text("week").toLong(), moves, text("build"), text("edition").toInt())).points
+                    else RankReplay.verify(RankRun(dayOf(at), moves, text("build"), text("edition").toInt())).points
+                assertEquals(text(if (contest) "points" else "weeklyPoints").toInt(), points, "Lv $level, contest $contest")
+            }
+            play(false); play(true)
+        }
+        // The same deck after a reset is short of its minimum at Lv 14, and a swipe does fill it.
+        val later = RankedBuild.of(state(e, "alarm" to 20, "weather" to 20, "memo" to 20, "phone" to 25, level = 14)
+            .let { it.copy(backup = Backup(bestLevel = 19, resets = 1)) })
+        val board = RankedBuild.board(RankedBuild.engine(1), later, at, 7)
+        assertEquals(starters + "phone", assertNotNull(RankedBuild.engine(1).swipe(board, board.rows.first().id, at)).state.active)
     }
 
     @Test

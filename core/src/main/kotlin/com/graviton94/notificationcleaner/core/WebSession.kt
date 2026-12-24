@@ -1292,6 +1292,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val price = engine.appPrice(s, id)
         amount("price", price)
         put("canBuy", id !in s.appLevels && engine.unlocked(s, id) && s.wallet >= price)
+        engine.asBought(s, id)?.let { put("startLevel", it.appLevels.getValue(id)) }
     }
 
     private fun JsonObjectBuilder.putRankPath(s: GameState, app: AppDef) {
