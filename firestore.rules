@@ -13,22 +13,10 @@ service cloud.firestore {
         && request.resource.data.level is int
         && request.resource.data.savedAt == request.time;
     }
-    // Weekly daily-challenge ranking, one board per ISO week and level league: public to read (masked names only),
-    // L0 is transitional. L1 and all ranks after the cutoff are written only by Functions.
-    match /weekly/{board}/scores/{uid} {
+    // Weekly rankings, one board per ISO week and kind (daily ladder L1, contest C1): public to read, weekly pseudonyms
+    // only, written only by Functions. A contest entry also carries its place on the record board (gainedKey).
+    match /weekly/{board}/scores/{id} {
       allow read: if true;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && board.matches('^[0-9]{4}-W[0-9]{2}-L0$')
-        && request.time < timestamp.date(2026, 12, 14)
-        && request.resource.data.keys().hasOnly(['scoreLog', 'score', 'name', 'at'])
-        && request.resource.data.scoreLog is number && request.resource.data.scoreLog >= 0 && request.resource.data.scoreLog < 100000
-        && request.resource.data.score is string && request.resource.data.score.size() <= 24
-        && request.resource.data.name is string
-        && request.resource.data.name.matches('^(#[0-9A-Za-z]{4}|[^@*]\\*{2,3})$')
-        && request.resource.data.at == request.time
-        && (resource == null || request.resource.data.scoreLog > resource.data.scoreLog);
-      allow delete: if request.auth != null && request.auth.uid == uid
-        && board.matches('^[0-9]{4}-W[0-9]{2}-L0$') && request.time < timestamp.date(2026, 12, 14);
     }
     // Last week's first place of each league, by this week's pseudonym (written by settleWeekly only)
     match /weekly/{board}/champions/{league} {

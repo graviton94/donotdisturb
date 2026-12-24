@@ -24,7 +24,7 @@ from cloud_save import revision, valid_write, write_choice
 from rank_replay import check_save, replay, replay_contest
 from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
                          attempt_shape, checking, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score,
-                         CONTEST_ATTEMPTS, CONTEST_MS, contest_board, contest_key, contest_reason, contest_shape,
+                         CONTEST_ATTEMPTS, CONTEST_MS, contest_board, contest_entry, contest_reason, contest_shape,
                          contest_week, rank_closed, reject_contest, by_league, face, league_key, tier, week_league, next_board, crowns, champion)
 
 initialize_app()
@@ -110,13 +110,6 @@ def deleteAccount(req: https_fn.CallableRequest) -> dict:  # noqa: N802 (the nam
     db = firestore.client()
     db.collection('users').document(uid).delete()
     db.collection('cloudSaveRecovery').document(uid).delete()
-    # weekly ranking entries of the last 10 weeks in every league (older boards are no longer shown)
-    today = datetime.date.today()
-    for w in range(10):
-        y, wk, _ = (today - datetime.timedelta(weeks=w)).isocalendar()
-        for league in range(5):
-            db.collection('weekly').document(f'{y}-W{wk:02d}-L{league}').collection('scores').document(uid).delete()
-            db.collection('weekly').document(f'{y}-W{wk:02d}-L{league}').collection('results').document(uid).delete()
     owned_weeks = db.collection('weeklyRankOwners').document(uid).collection('weeks')
     for record in owned_weeks.stream():
         league_ref = db.collection('weekly').document(record.id)
@@ -125,7 +118,7 @@ def deleteAccount(req: https_fn.CallableRequest) -> dict:  # noqa: N802 (the nam
         league_ref.collection('daily').document(public_id).delete()
         result = league_ref.collection('results').document(uid)
         settled = result.get().to_dict() or {}
-        if settled.get('rank') == 1 and not record.id.endswith('-L0'):   # last week's crown shown on the following board
+        if settled.get('rank') == 1:   # last week's crown shown on the following board
             following = next_board(record.id)
             crown = db.collection('weekly').document(following).collection('champions').document(f"{settled.get('league', 0):03d}")
             if (crown.get().to_dict() or {}).get('id') == rank_id(following, uid):
@@ -275,8 +268,6 @@ def _rank_context(req):
 @https_fn.on_call(region=REGION, max_instances=10)
 def beginWeeklyL1(req: https_fn.CallableRequest) -> dict:
     now, day, _, board, db, uid, public_id = _rank_context(req)
-    if not board.endswith("-L1"):
-        return {"ok": False, "reason": "league_inactive"}
     if rank_closed(now):
         return {"ok": False, "reason": "week_closed"}
     if (now + CHALLENGE_MS) // DAY_MS != day:
@@ -306,8 +297,6 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
     payload = req.data
     if not isinstance(payload, dict) or not run_id_ok(payload.get("runId")):
         raise https_fn.HttpsError(https_fn.FunctionsErrorCode.INVALID_ARGUMENT, "invalid attempt")
-    if not board.endswith("-L1"):
-        return {"accepted": False, "reason": "league_inactive"}
     ref = db.collection("weekly").document(board)
     private = ref.collection("daily").document(public_id)
     public = ref.collection("scores").document(public_id)
@@ -395,7 +384,8 @@ def beginContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
 
 @https_fn.on_call(region=REGION, max_instances=10)
 def submitContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
-    """Replay the run in the Kotlin core and keep the player's best score of the week."""
+    """Replay the run in the Kotlin core and keep the player's best score of the week, and beside it the most points
+    won by swiping in one run. That number only ever comes from the replay; the phone does not send it."""
     now, today, _, _, db, uid, _ = _rank_context(req)
     payload = req.data
     if not isinstance(payload, dict) or not run_id_ok(payload.get("runId")):
@@ -434,7 +424,8 @@ def submitContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
         try:
             result = replay_contest(contest_week(day), payload)
             reason = contest_reason(payload, result)
-            league = None if reason else week_league(None, result["league"])
+            if not reason:
+                week_league(None, result["league"])
         except (KeyError, ValueError, OSError):
             raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "rank verification unavailable") from None
 
@@ -452,14 +443,13 @@ def submitContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
                    {"reason": reason, "at": firestore.SERVER_TIMESTAMP})
             tx.set(private, {"runs": runs}, merge=True)
             return {"accepted": False, "reason": reason}
-        points, best = payload["points"], old.get("best", -1)
-        held = week_league(old.get("league"), league)
-        tx.set(private, {"runs": runs, "best": max(points, best), "league": held}, merge=True)
-        if points > best:
-            tx.set(public, {"points": points, "name": "#" + public_id[:6], "titleId": payload["titleId"], "face": face(result),
-                            "league": held, "rankKey": league_key(held, contest_key(points, now, public_id)),
-                            "at": firestore.SERVER_TIMESTAMP})
-        return {"accepted": True, "points": points, "best": max(points, best), "league": held}
+        kept, entry = contest_entry(old, result, now, public_id)
+        tx.set(private, {"runs": runs, **kept}, merge=True)
+        if entry:
+            tx.set(public, {**entry, "name": "#" + public_id[:6], "titleId": payload["titleId"], "at": firestore.SERVER_TIMESTAMP},
+                   merge=True)
+        return {"accepted": True, "points": result["points"], "best": kept["best"], "league": kept["league"],
+                "gained": result["gained"], "gainedBest": kept["gained"]}
 
     return update(db.transaction())
 
@@ -480,25 +470,20 @@ def _settle(db, board: str) -> None:
     ref = db.collection('weekly').document(board)
     if (snap := ref.get()).exists and snap.to_dict().get('settled'):
         return
-    l1 = not board.endswith('-L0')
-    ranking = 'rankKey' if l1 else 'scoreLog'
-    docs = list(ref.collection('scores').order_by(ranking, direction=firestore.Query.DESCENDING).stream())
-    if l1:
-        owners = {doc.id: doc.get('owner') for doc in ref.collection('daily').stream()}
-        ranked = by_league([(doc.get('league') or 0, owners[doc.id]) for doc in docs if doc.id in owners])
-    else:
-        ranked = by_league([(0, doc.id) for doc in docs])
+    docs = list(ref.collection('scores').order_by('rankKey', direction=firestore.Query.DESCENDING).stream())
+    owners = {doc.id: doc.get('owner') for doc in ref.collection('daily').stream()}
+    ranked = by_league([(doc.get('league') or 0, owners[doc.id]) for doc in docs if doc.id in owners])
     batch = db.batch()
     for n, (uid, league, rank, of) in enumerate(ranked, start=1):
         batch.set(ref.collection('results').document(uid), {'rank': rank, 'tier': tier(rank, of), 'of': of, 'league': league})
         if n % 400 == 0:
             batch.commit()
             batch = db.batch()
-    if l1:   # first places wear the crown on next week's ladder: weekly/{next}/champions/{league}
-        following, scores = next_board(board), {doc.id: doc.to_dict() for doc in docs}
-        for league, uid in crowns(ranked):
-            batch.set(db.collection('weekly').document(following).collection('champions').document(f'{league:03d}'),
-                      champion(following, uid, league, scores.get(rank_id(board, uid), {})))
+    # first places wear the crown on next week's ladder: weekly/{next}/champions/{league}
+    following, scores = next_board(board), {doc.id: doc.to_dict() for doc in docs}
+    for league, uid in crowns(ranked):
+        batch.set(db.collection('weekly').document(following).collection('champions').document(f'{league:03d}'),
+                  champion(following, uid, league, scores.get(rank_id(board, uid), {})))
     batch.set(ref, {'settled': True, 'players': len(ranked), 'at': firestore.SERVER_TIMESTAMP}, merge=True)
     batch.commit()
     print(f'settled {board}: {len(ranked)} players')

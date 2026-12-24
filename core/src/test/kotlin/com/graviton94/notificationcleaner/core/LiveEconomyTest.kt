@@ -68,21 +68,21 @@ class LiveEconomyTest {
     fun verifiedWeeklySettlementIsIdempotentEvenDuringChallenge() {
         val session = WebSession(now = now)
         val user = "test-a"
-        assertFalse(ok(session.grantWeekly("2026-W48-L0", "first", now, user)))
+        assertFalse(ok(session.grantWeekly("2026-W48-L1", "first", now, user)))
         assertTrue(session.bindWeeklyAccount(user))
         assertFalse(ok(session.grantWeekly("", "first", now, user)))
-        assertFalse(ok(session.grantWeekly("2026-W48-L0", "unknown", now, user)))
-        assertTrue(ok(session.grantWeekly("2026-W48-L0", "top100", now, user)))
-        assertFalse(ok(session.grantWeekly("2026-W48-L1", "first", now, user)))
-        assertTrue(ok(session.challengeStart(now)))
-        assertTrue(ok(session.grantWeekly("2026-W49-L0", "first", now, user)))
+        assertFalse(ok(session.grantWeekly("2026-W48-L1", "unknown", now, user)))
+        assertTrue(ok(session.grantWeekly("2026-W48-L1", "top100", now, user)))
+        assertFalse(ok(session.grantWeekly("2026-W48-C1", "first", now, user)))
+        assertTrue(ok(session.challengeStartV2(now)))
+        assertTrue(ok(session.grantWeekly("2026-W49-L1", "first", now, user)))
         val save = SaveCodec.decode(session.save())
         assertEquals(11, save.account.pieces)
         assertEquals(0L, save.account.credits)
-        assertFalse(ok(session.grantWeekly("2026-W49-L0", "first", now, user)))
+        assertFalse(ok(session.grantWeekly("2026-W49-L1", "first", now, user)))
         val restored = WebSession(state = save, now = now)
         assertTrue(restored.bindWeeklyAccount(user))
-        assertFalse(ok(restored.grantWeekly("2026-W48-L0", "top100", now, user)))
+        assertFalse(ok(restored.grantWeekly("2026-W48-L1", "top100", now, user)))
         assertEquals(WeeklyTier.Top10, WeeklyTier.forRank(10))
         assertEquals(WeeklyTier.Top100, WeeklyTier.forRank(11))
         assertNull(WeeklyTier.forRank(0))
@@ -104,9 +104,9 @@ class LiveEconomyTest {
         val savedAfter = SaveCodec.decode(session.save())
         assertEquals(mapOf("chain_week" to now), savedAfter.account.miruSceneHistory?.events)
         assertEquals(savedBefore, savedAfter.withAccount { it.copy(miruSceneHistory = savedBefore.account.miruSceneHistory) })
-        assertTrue(ok(session.challengeStart(now)))
+        assertTrue(ok(session.challengeStartV2(now)))
         assertEquals(LiveTuning(), session.engine.tuning)
-        assertTrue(ok(session.challengeEnd(now)))
+        assertFalse(ok(session.challengeEnd(now)))   // nothing was swiped
         assertEquals(10, session.engine.offlinePercent(veteran))
         session.applyTuning("""{"veteranOfflinePercentDelta":2,"eventBonusScalePermille":"950","event":{"id":"missing","startAt":0,"endAt":1}}""")
         assertEquals(LiveTuning(), session.engine.tuning)
@@ -179,7 +179,7 @@ class LiveEconomyTest {
             }
             if (day % 7 == 0) {
                 val week = (day / 7 + 1).toString().padStart(2, '0')
-                s = CollectionRewards.grantWeekly(s, "2026-W$week-L0", "participant", ownerKey, shop)!!
+                s = CollectionRewards.grantWeekly(s, "2026-W$week-L1", "participant", ownerKey, shop)!!
             }
         }
         val stored = SaveCodec.encode(s)

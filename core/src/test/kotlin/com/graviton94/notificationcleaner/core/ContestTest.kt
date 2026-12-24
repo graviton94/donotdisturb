@@ -8,13 +8,13 @@ class ContestTest {
     private fun json(raw: String) = Json.parseToJsonElement(raw).jsonObject
     private fun JsonObject.int(k: String) = getValue(k).jsonPrimitive.int
 
-    private val e = Engine(RuleSet.play())
+    private val e = Engine(RuleSet.growthV1())
     private fun grown(level: Int, rank: Int, stars: Int = 0) = e.newGame(t, 9).let { s ->
         val apps = Catalog.apps.filter { it.tier <= 6 }.take(6).map { it.id }
         s.copy(level = level, appLevels = apps.associateWith { rank }, active = apps)
             .withAccount { a -> a.copy(premium = apps.associateWith { stars }, passUntil = t + DAY_MS) } }
 
-    private fun play(s: WebSession, start: Long): JsonObject {
+    private fun play(s: WebSession, start: Long, counted: Boolean = false): JsonObject {
         var at = start
         while (true) {
             at += 1_700
@@ -25,14 +25,14 @@ class ContestTest {
             if (!json(s.swipe(id, at)).getValue("ok").jsonPrimitive.boolean) break
         }
         assertEquals("contest_over", json(s.swipe(1, at)).getValue("reason").jsonPrimitive.content)
-        return json(s.contestEnd(at))
+        return json(s.contestEnd(at, counted))
     }
     private fun run(o: JsonObject) = ContestRun(o.int("week").toLong(), Json.decodeFromString(o.getValue("moves").toString()),
-        o.getValue("build").jsonPrimitive.content, o.int("edition"))
+        o.getValue("build").jsonPrimitive.content)
 
     @Test fun growthDecidesTheScore() {
         val small = grown(20, 10); val more = grown(20, 12); val big = grown(60, 60, 3)
-        val power = listOf(small, more, big).map { RankedBuild.points(RankedBuild.strength(RankedBuild.engine(0), RankedBuild.of(it))) }
+        val power = listOf(small, more, big).map { RankedBuild.points(RankedBuild.strength(RankedBuild.engine(), RankedBuild.of(it))) }
         assertTrue(power[0] < power[1] && power[1] < power[2], "$power")
         val ends = listOf(small, big).map { g -> val s = WebSession(state = g, now = t); s.contestStart(t)
             assertEquals(g.active, s.state.active); play(s, t) }
@@ -69,6 +69,51 @@ class ContestTest {
         s.setDeck(g.active, t)
         assertFalse(contest().getValue("kept").jsonPrimitive.boolean)
         assertFalse("rankBuild" in RankedBuild.encode(RankedBuild.of(back)), "a build never holds another one")
+    }
+
+    @Test fun theRecordBoardCountsOnlyWhatWasSwiped() {
+        val s = WebSession(state = grown(40, 30, 2), now = t)
+        fun best(at: Long) = json(s.meta(at)).getValue("contest").jsonObject.int("gainedBest")
+        fun JsonObject.isNew() = getValue("gainedNew").jsonPrimitive.boolean
+        assertEquals(0, best(t))
+        s.contestStart(t)
+        val practice = play(s, t)
+        assertEquals(practice.int("points") - practice.int("power"), practice.int("gained"))
+        assertTrue(practice.int("gained") > 0)
+        assertEquals(0, practice.int("gainedBest")); assertFalse(practice.isNew())
+        assertEquals(0, best(t), "practice leaves no record")
+        s.contestStart(t)
+        val run = play(s, t, counted = true)
+        assertEquals(practice.int("gained"), run.int("gained"), "the week's board is the same every time")
+        assertEquals(run.int("gained"), run.int("gainedBest")); assertTrue(run.isNew())
+        // the server reads the same number from the moves, so the phone never has to send it
+        assertEquals(run.int("gained"), Contest.verify(run(run)).gained)
+        s.contestStart(t + DAY_MS)
+        val short = json(s.swipe(s.state.rows.first().id, t + DAY_MS + 1_000)); assertTrue(short.getValue("ok").jsonPrimitive.boolean)
+        val weaker = json(s.contestEnd(t + DAY_MS + 2_000, counted = true))
+        assertTrue(weaker.int("gained") < run.int("gained"))
+        assertEquals(run.int("gained"), weaker.int("gainedBest")); assertFalse(weaker.isNew())
+        assertEquals(run.int("gained"), best(t + DAY_MS))
+        val back = SaveCodec.decode(SaveCodec.encode(s.saveState()))
+        assertEquals(run.int("gained"), json(WebSession(state = back, now = t).meta(t)).getValue("contest").jsonObject.int("gainedBest"))
+        assertEquals(0, best(t + 7 * DAY_MS), "a new week starts empty")
+        assertFalse("contestGained" in RankedBuild.encode(RankedBuild.of(back)))
+    }
+
+    @Test fun onlyWhatTheGameCouldHoldIsReplayed() {
+        val small = grown(35, 40, 3)
+        fun text(active: List<String>) = RankedBuild.encode(RankedBuild.of(small.copy(active = active)))
+        assertEquals(6, RankedBuild.decode(text(small.active)).active.size)
+        for (deck in listOf(small.active.take(1), small.active.take(3), small.active.take(5) + small.active.first()))
+            assertFailsWith<IllegalArgumentException> { RankedBuild.decode(text(deck)) }
+        val wild = e.assistMax(small, Assist.Wild)
+        assertEquals(wild, RankedBuild.decode(RankedBuild.encode(small.copy(assists = mapOf(Assist.Wild to wild)))).assist(Assist.Wild))
+        for (forged in listOf(small.copy(assists = mapOf(Assist.Wild to wild + 1)),
+            small.copy(backup = small.backup.copy(items = mapOf(BackupItem.Wild to 11))),
+            small.copy(events = EventCard.entries.toSet(), equipped = listOf(EventCard.AllHands, EventCard.Otp, EventCard.GroupText, EventCard.Update))))
+            assertFailsWith<IllegalArgumentException> { RankedBuild.decode(RankedBuild.encode(RankedBuild.of(forged))) }
+        val rich = small.copy(backup = small.backup.copy(items = mapOf(BackupItem.Value to 900)))   // sold without end
+        assertEquals(900, RankedBuild.decode(RankedBuild.encode(rich)).backup.lv(BackupItem.Value))
     }
 
     @Test fun leaguesFollowGrowthAndNeverEnd() {

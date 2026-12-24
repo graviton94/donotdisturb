@@ -25,12 +25,11 @@ def verify(path, **payload):
 
 
 def replay(day, run):
-    return verify("/verify", json={"utcDay": day, "moves": run["moves"], "build": run["build"], "edition": run["edition"]})
+    return verify("/verify", json={"utcDay": day, "moves": run["moves"], "build": run["build"]})
 
 
 def replay_contest(week, run):
-    return verify("/contest/verify",
-                  json={"week": week, "moves": run["moves"], "build": run["build"], "edition": run["edition"]})
+    return verify("/contest/verify", json={"week": week, "moves": run["moves"], "build": run["build"]})
 
 
 def check_save(raw):

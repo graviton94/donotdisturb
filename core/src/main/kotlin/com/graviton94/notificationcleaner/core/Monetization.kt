@@ -146,12 +146,14 @@ data class Account(
     val pieces: Int = 0,
     val collectedApps: Set<String> = emptySet(),
     val claimedBook: Set<Int> = emptySet(),
-    /** 일일 도전: day of the last key use, keys used that day, personal best score. */
+    /** 일일 도전: day of the last key use, keys used that day, best points of a day. */
     val challengeDay: Long = -1,
     val challengeKeys: Int = 0,
-    val challengeBest: String = "0",
     val rankedBestDay: Long = -1,
     val rankedBestPoints: Int = 0,
+    /** 주간전 기록 순위: week and most points won by swiping in one ranked run of it. */
+    val contestGainedWeek: Long = -1,
+    val contestGained: Int = 0,
     val growthReserve: BigInteger = BigInteger.ZERO,
     val growthReserveDay: Long = -1,
     /** Granted purchase ids. Older saves also stored debug ad ids here. */

@@ -1,16 +1,15 @@
-"""UTC league selection plus the seven-day score reducer used by the callable and settlement."""
+"""UTC week boards, the seven-day score reducer and the run checks used by the callables and settlement."""
 from datetime import date, timedelta
 import hashlib
 import re
 
-L1_FROM = date(2026, 12, 14)
 TITLE_IDS = frozenset({"quiet_keeper", "night_curator"})
 
 
-def board_for(day: date, league=None) -> str:
+def board_for(day: date, kind="L1") -> str:
+    """"L1" is the daily ladder, "C1" the weekly contest."""
     year, week, _ = day.isocalendar()
-    selected = ("L1" if day >= L1_FROM else "L0") if league is None else league
-    return f"{year}-W{week:02d}-{selected}"
+    return f"{year}-W{week:02d}-{kind}"
 
 
 def rank_id(board: str, uid: str) -> str:
@@ -136,14 +135,16 @@ MAX_BUILD = 48_000  # core RankedBuild.MAX_BYTES
 
 def build_ok(payload):
     """The player's own growth, checked and replayed by the core. Only its size and type are looked at here."""
-    return (isinstance(payload["build"], str) and 0 < len(payload["build"]) <= MAX_BUILD
-            and type(payload["edition"]) is int and payload["edition"] in (0, 1))
+    return isinstance(payload["build"], str) and 0 < len(payload["build"]) <= MAX_BUILD
+
+
+# There is one set of rules, so a run has no field to name another; an extra field is refused.
+RUN_FIELDS = {"runId", "points", "titleId", "moves", "build"}
 
 
 def attempt_shape(payload):
     """Inspect bounded fields before looking up or disclosing attempt state."""
-    return (isinstance(payload, dict)
-            and set(payload) == {"runId", "points", "titleId", "moves", "build", "edition"}
+    return (isinstance(payload, dict) and set(payload) == RUN_FIELDS
             and run_id_ok(payload["runId"]) and build_ok(payload)
             and type(payload["points"]) is int and 0 <= payload["points"] <= 1000000
             and isinstance(payload["titleId"], str)
@@ -201,8 +202,7 @@ def rank_closed(now_ms: int) -> bool:
 
 
 def contest_shape(payload):
-    return (isinstance(payload, dict)
-            and set(payload) == {"runId", "points", "titleId", "moves", "build", "edition"}
+    return (isinstance(payload, dict) and set(payload) == RUN_FIELDS
             and run_id_ok(payload["runId"]) and build_ok(payload)
             and type(payload["points"]) is int and 0 <= payload["points"] <= CONTEST_MAX_POINTS
             and isinstance(payload["titleId"], str)
@@ -228,7 +228,8 @@ def reject_contest(payload, elapsed):
 def contest_reason(payload, result):
     if result is None:
         return "invalid_board_replay"
-    if result.get("swipeLimit") != CONTEST_SWIPES or type(result.get("points")) is not int:
+    if (result.get("swipeLimit") != CONTEST_SWIPES or type(result.get("points")) is not int
+            or type(result.get("gained")) is not int or not 0 <= result["gained"] <= result["points"]):
         raise ValueError("contest verifier rules differ")
     return None if result["points"] == payload["points"] else "score_mismatch"
 
@@ -236,3 +237,18 @@ def contest_reason(payload, result):
 def contest_key(points: int, at_ms: int, pseudonym: str) -> str:
     """Higher points first; on a tie, whoever reached them first."""
     return f"{points:07d}{10**13 - 1 - at_ms:013d}{pseudonym}"
+
+
+def contest_entry(old, result, at_ms: int, public_id: str):
+    """An accepted run against the week so far -> (private fields, public fields; empty when nothing improved).
+    One public entry holds both lists: rankKey for the score inside a league, gainedKey for the record board, where
+    everyone stands together by the points won by swiping. The two bests may come from different runs."""
+    points, gained, shown = result["points"], result["gained"], face(result)
+    best, record = old.get("best", -1), old.get("gained", 0)
+    held = week_league(old.get("league"), result["league"])
+    public = {}
+    if points > best:
+        public |= {"points": points, "face": shown, "league": held, "rankKey": league_key(held, contest_key(points, at_ms, public_id))}
+    if gained > record:
+        public |= {"gained": gained, "gainedFace": shown, "gainedKey": contest_key(gained, at_ms, public_id)}
+    return {"best": max(points, best), "gained": max(gained, record), "league": held}, public

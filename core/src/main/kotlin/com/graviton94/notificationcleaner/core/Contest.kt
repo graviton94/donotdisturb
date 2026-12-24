@@ -29,11 +29,12 @@ enum class ContestTheme(val id: String) {
 
 /** A run of the weekly contest. A fever start is recorded as row 0; [build] is the player's growth at the start. */
 @Serializable
-data class ContestRun(val week: Long, val moves: List<RankMove>, val build: String, val edition: Int = 0)
+data class ContestRun(val week: Long, val moves: List<RankMove>, val build: String)
 
 /**
  * Weekly contest against other players, decided by growth: everyone plays their own deck and upgrades. A run opens at
- * the points that growth is worth and adds what 30 swipes under the week's theme earn.
+ * the points that growth is worth and adds what 30 swipes under the week's theme earn. A second list, the record
+ * board, ranks [Play.gained] alone: the points won by swiping, best run of the week, everyone together, no reward.
  */
 object Contest {
     const val SWIPES = 30
@@ -52,20 +53,20 @@ object Contest {
     fun week(now: Long): Long = Math.floorDiv(dayOf(now) + 3, 7)
     fun start(week: Long): Long = (week * 7 - 3) * DAY_MS
 
-    private fun engine(week: Long, edition: Int) =
-        RankedBuild.engine(edition, if (ContestTheme.of(week) == ContestTheme.Spam) SPAM_EVERY else 0)
+    private fun engine(week: Long) = RankedBuild.engine(if (ContestTheme.of(week) == ContestTheme.Spam) SPAM_EVERY else 0)
 
-    fun board(week: Long, build: GameState, edition: Int = 0): GameState {
+    fun board(week: Long, build: GameState): GameState {
         val theme = ContestTheme.of(week)
-        return RankedBuild.board(engine(week, edition), build, start(week), 0x5EED7000L + week,
+        return RankedBuild.board(engine(week), build, start(week), 0x5EED7000L + week,
             spamRows = if (theme == ContestTheme.Spam) SPAM_START else 0, fever = theme == ContestTheme.Fever)
     }
 
-    class Play(val week: Long, build: GameState, edition: Int) : RankedPlay(engine(week, edition), build, board(week, build, edition),
+    class Play(val week: Long, build: GameState) : RankedPlay(engine(week), build, board(week, build),
         start(week), SWIPES, RUN_MS, hasFever = true) {
         val theme = ContestTheme.of(week)
         /** Points earned by swiping, by source: how often it paid and how much. */
         val parts = linkedMapOf<String, Pair<Int, Int>>()
+        /** The run's entry on the record board: what the swipes earned, without the growth points. */
         val gained get() = parts.values.sumOf { it.second }
         override val points get() = (power + gained).coerceAtMost(MAX_POINTS)
         override fun gauge(o: SwipeOutcome) = super.gauge(o).let {
@@ -83,7 +84,7 @@ object Contest {
 
     fun verify(run: ContestRun): RankReplayResult {
         require(run.week in 0..100_000)
-        val play = Play(run.week, RankedBuild.decode(run.build), run.edition)
-        return RankReplayResult(play.replay(run.moves), MAX_POINTS, SWIPES, RankLeague.of(play.power), RankedBuild.face(play.build))
+        val play = Play(run.week, RankedBuild.decode(run.build))
+        return RankReplayResult(play.replay(run.moves), MAX_POINTS, SWIPES, RankLeague.of(play.power), RankedBuild.face(play.build), play.gained)
     }
 }

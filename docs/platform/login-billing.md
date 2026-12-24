@@ -42,8 +42,8 @@ claim id: 일회성 = `play:<purchaseToken>`, 구독 = `play:<orderId>`(갱신�
 
 | 부분 | 어디 | 하는 일 |
 |---|---|---|
-| 보드 | Firestore `weekly/{ISO주}-L0/scores/{uid}` = `{scoreLog, score, name, at}` | 일일 도전(모두 같은 판) 점수. 주마다 새 보드. `L0`은 나중에 리그를 나눌 자리 |
-| 제출 | 도전 끝 → `Game.rankSubmit` → `Account.submitWeekly` (트랜잭션, 더 높을 때만) | 로그인한 플레이어만. 이름은 첫 글자 + 별표(`김**`, `J***`), 이메일은 쓰지 않음 |
-| 조회 | 일일 도전 시트 → `Game.rankTop` → 상위 20 + 내 순위(count 집계) | 게스트도 볼 수 있음 |
-| 규칙 | `firestore.rules` | 읽기 공개, 쓰기는 본인 문서만, 필드·크기 제한, 점수는 올라가기만 |
-| 삭제 | `deleteAccount` | 최근 10주 보드의 본인 기록도 지움 |
+| 보드 | Firestore `weekly/{ISO주}-L1/scores/{주별 가명}`(일일 도전), `-C1`(주간전) | 주마다 새 보드. 모양은 `docs/balance/api-changes.md` 주간전 3번 |
+| 제출 | 도전 끝 → `Game.rankSubmitRun` → Functions `submitWeeklyL1`·`submitContest` (밀기 기록을 다시 돌려 확인) | 로그인한 플레이어만. 이름은 주마다 바뀌는 가명(`#a1b2c3`), 계정 이름·이메일은 쓰지 않음 |
+| 조회 | 일일 도전 시트 → `Game.rankTop` → 상위 20 + 내 순위(count 집계). 밀기 기록판은 `Game.rankGained` → 상위 50 | 게스트도 볼 수 있음 |
+| 규칙 | `firestore.rules` | 읽기 공개, 쓰기는 Functions만 |
+| 삭제 | `deleteAccount` | 참가한 모든 주의 본인 기록도 지움 |

@@ -77,7 +77,7 @@ class TuningTelemetryTest {
         assertEquals(3_600_000L, receipt.fact("intervalActiveMs").long)
         assertTrue(receipt.fact("lifetimeLog10").double.isFinite())
         assertNull(parse(session.reset(now))["telemetryEvent"])
-        session.challengeStart(now)
+        session.challengeStartV2(now)
         val played = parse(session.swipe(session.state.rows.first().id, now + 500))
         assertTrue(played.fact("ok").boolean)
         assertNull(played["telemetryEvent"])

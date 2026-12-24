@@ -1,11 +1,9 @@
 import com.graviton94.notificationcleaner.core.*
 import java.io.File
-import java.math.BigInteger
 
 private class CosmeticCohort(val cadence: String, val daysOfWeek: Set<Int>, val signedIn: Boolean) {
     var account = Account()
     var challenges = 0
-    var recordFinishes = 0
     var weekly = 0
     var enteredThisWeek = false
     var firstExchange: Int? = null
@@ -16,7 +14,6 @@ private class LiveOperationsAudit(val seed: Long, private val engine: Engine) : 
     val daily = mutableListOf<String>()
     val prestiges = mutableListOf<String>()
     val pieces = mutableListOf<String>()
-    private val meta = Meta(engine)
     private val shop = Shop(engine)
     private val cohorts = listOf(
         CosmeticCohort("guest_3", setOf(1, 3, 5), false),
@@ -67,8 +64,6 @@ private class LiveOperationsAudit(val seed: Long, private val engine: Engine) : 
         bookPieces += book.account.pieces
 
         val weekday = (day - 1) % 7 + 1
-        val at = epoch + (day - 1) * 86_400_000L + 64_800_000L
-        val challenge = if (peak >= 11) playChallenge(at) else null
         for (cohort in cohorts) {
             var a = cohort.account.copy(pieces = cohort.account.pieces + newAchievements + book.account.pieces)
             // Monday's result refers to the week that already ended. A day-84 snapshot excludes week 12's result.
@@ -79,11 +74,10 @@ private class LiveOperationsAudit(val seed: Long, private val engine: Engine) : 
                 }
                 cohort.enteredThisWeek = false
             }
-            if (challenge != null && weekday in cohort.daysOfWeek) {
+            if (peak >= 11 && weekday in cohort.daysOfWeek) {   // a finished daily run pays one piece
                 cohort.enteredThisWeek = true
                 cohort.challenges++
-                if (challenge.runEarned > BigInteger(a.challengeBest)) cohort.recordFinishes++
-                a = meta.finishChallenge(state.withAccount { a }, challenge).account
+                a = a.copy(pieces = a.pieces + 1)
             }
             var wallet = state.withAccount { a }
             for (item in Cosmetics.items.filter { it.season == 0 }) {
@@ -92,23 +86,12 @@ private class LiveOperationsAudit(val seed: Long, private val engine: Engine) : 
                 if (cohort.firstExchange == null) cohort.firstExchange = day
             }
             cohort.account = wallet.account
-            val challengePieces = cohort.challenges + cohort.recordFinishes
+            val challengePieces = cohort.challenges
             val total = achievementPieces + bookPieces + challengePieces + cohort.weekly
             check(total - cohort.account.pieces == Cosmetics.items.filter { it.id in cohort.account.ownedCosmetics }.sumOf { it.cost })
             pieces += "$seed,$day,${cohort.cadence},$achievementPieces,$bookPieces,$challengePieces,${cohort.weekly}," +
                 "$total,${cohort.account.pieces},${cohort.account.ownedCosmetics.size},${cohort.firstExchange ?: ""}"
         }
-    }
-
-    private fun playChallenge(at: Long): GameState {
-        var state = meta.challengeBoard(at)
-        var now = at
-        while (now + 4_500 < at + 60_000) {
-            now += 4_500
-            val target = engine.bestTarget(state, now) ?: continue
-            state = engine.swipe(state, target, now)?.state ?: state
-        }
-        return state
     }
 }
 

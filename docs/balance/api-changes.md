@@ -16,7 +16,7 @@
 - 점수 = **성장 점수 + 이번 판 점수**. 성장 점수는 덱의 모든 앱을 한 번씩 치울 때 버는 P를 로그로 바꾼 값(10배 = +1000점, 상한 1,000,000)이고 판은 이 점수에서 시작함. 끝없이 커져도 읽을 수 있고, 10배 차이는 실력으로 못 뒤집지만 비슷한 사람끼리는 실력으로 갈림(한 판 약 300~900점).
 - 가져가지 않는 것: 수입 부스트·패스·체험 변이처럼 기한이 있는 것, P·데이터·계정 정보, 방문·탭으로 버는 카드(알림훈련·생일 축하). 판 안에서는 레벨이 오르지 않음.
 - **겨루는 덱은 지금까지 가장 강했던 내 덱.** 공장 초기화·동기화·덱 교체로 지금 덱이 약해지면 그 직전 성장을 `Account.rankBuild`에 남기고, 지금 것과 비교해 강한 쪽으로 겨룸. 초기화를 해도 순위에서 손해가 없음(8주 시뮬레이션: 기억하지 않으면 21,710 → 8,616으로 떨어짐).
-- **리그**(`RankLeague`): 성장 점수로 나눔. 브론즈 0, 실버 4,000, 골드 7,000, 플래티넘 12,000, 다이아 16,000, 마스터 19,000, 레전드 22,000, 그 뒤로 3,000점마다 레전드 2, 3, …. 무과금 중앙값 기준 실버 3~7일, 골드 2주, 플래티넘 3주, 다이아 4주, 마스터 6주쯤. 한 주의 리그는 그 주 첫 순위 판에서 정해지고 월요일까지 유지됨. 주중에 더 크면 그 리그에서 유리하고, 다음 주에 올라감. 근거 재현: `SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1 economy-sim league-power <csv> 4 56`.
+- **리그**(`RankLeague`): 성장 점수로 나눔. 브론즈 0, 실버 4,000, 골드 7,000, 플래티넘 12,000, 다이아 16,000, 마스터 19,000, 레전드 22,000, 그 뒤로 3,000점마다 레전드 2, 3, …. 무과금 중앙값 기준 실버 3~7일, 골드 2주, 플래티넘 3주, 다이아 4주, 마스터 6주쯤. 한 주의 리그는 그 주 첫 순위 판에서 정해지고 월요일까지 유지됨. 주중에 더 크면 그 리그에서 유리하고, 다음 주에 올라감. 근거 재현과 새 기준 제안: `tools/economy-sim/league-power.sh <폴더>`(성장판, 5유형 × 시드 4 × 84일, 중간에 끊겨도 이어서 돎).
 - **얼굴**: 재생 결과와 공개 점수에 `face`("phone:3,flash:1", 덱에서 ★ 높은 순 앱 셋). 서버가 검증된 성장본에서 만들고 형식이 틀리면 빈 값. `meta.contest.face`는 내 것.
 - **주간 보상은 하나**: 일일 도전 순위와 주간전 순위 중 높은 쪽의 조각을 받음(1위 8, 상위 10 5, 상위 100 3, 참가 1. 금액 그대로, 주당 한 번 그대로). 사람이 적은 리그의 과지급을 막으려고 1위는 10명 이상, 상위 10은 상위 10% 안, 상위 100은 절반 안일 때만.
 - 한 주(UTC 월요일 0시 시작) 30번 밀기, 한 판 5분. 줄 배치와 난수 씨앗은 그 주 모두 같고 앱만 내 덱.
@@ -25,18 +25,30 @@
   - `spam` 스팸을 밀어 낸 터짐은 3배. 이 주에만 스팸이 4번마다 나오고(보통 11번) 두 줄이 깔린 채 시작. 중앙값: 무작위 100, 눈앞만 봄 440, 한 수 앞까지 봄 860점
   - `fever` 피버 중 터짐은 2배(피버 게이지가 가득 찬 채 시작). 피버 버튼은 이 주에만 보임
 - 순위 도전은 하루 3번, 그 주 최고 점수만 올라감. 연습은 제한 없음. 열쇠·배터리·P를 쓰지도 주지도 않음.
+- **규칙은 성장판 하나(12/23).** 순위전은 폰과 서버 모두 `RankedBuild.engine()` = `growthV1()`로만 돎. 기록에 규칙을 고르는 칸(`edition`)이 없고, 넣어 보내면 서버가 거절함.
+- **밀기 기록판(12/23).** 주간전 한 번에서 **밀어서 번 점수**(`gained`, 성장 점수를 뺀 것)만 겨루는 둘째 순위. 리그 없이 모두 한 줄, 보상 없음, 주마다 새로 시작. 본 순위·리그·왕관·보상은 그대로. 그 주 가장 높은 `gained`를 남기므로 본 순위의 최고 점수와 다른 회차일 수 있음. 한 번도 못 터뜨린 회차(0점)는 올라가지 않음.
 
 ### 2. 코어 응답
 - `contestStart` → `{ok, info, state}`, 거절 이유 `active`(이미 도는 판), `week_close`(주가 5분 안에 바뀜).
 - 도는 동안 `swipe`·`fever`·`snapshot`·`hint`는 주간전 판에 적용. 밀기 응답에 `contestPoints`, 상태에 `contest {theme, points, power, swipesLeft, remainingMs}`(`points`는 성장 점수를 포함)와 예고 정보(`nextRefill`, `forecastPlan`, `combo` 등).
-- `contestEnd` → `{ok, week, theme, points, power, swipes, moves, edition, build, state}`. 본 게임은 시작 전 그대로 돌아옴.
+- `contestEnd` → `{ok, week, theme, points, power, swipes, gained, gainedBest, gainedNew, parts, moves, build, titleId, state}`. 본 게임은 시작 전 그대로 돌아옴. `titleId`는 12/23에 추가(그전에는 주간전 순위에 칭호가 비어 올라갔음).
+- `contestEnd.gained`는 이번 회차에 밀어서 번 점수(= `points - power`), `gainedBest`는 이번 주 내 최고, `gainedNew`는 이번에 새로 세웠는지. **서버가 연 회차만 최고로 셈.** 연습은 `gained`만 오고 기록은 그대로. 폰에서는 앱이 판단하고(`rankBegin`으로 연 회차), 개발 서버에서는 화면이 `contestEnd?counted=1`로 부름(없으면 연습).
 - `contestEnd.parts[] {id, count, points}`(12/22): 이번 회차 점수를 어디서 벌었는지. `burst`(터진 횟수)와 그 주 주제의 `plan`·`forecast`·`spam`·`fever`. 합은 `points - power`. 점수 계산은 그대로.
-- `meta.contest {week, theme, nextTheme, swipes, endsAt, runMs, deck, power}`. `deck`은 내 덱 `{id, name, level, stars}`, `power`는 겨룰 덱의 성장 점수. `kept`(기억한 덱을 쓰는 중), `league`, `leagueFrom`, `leagueNext`(다음 리그가 열리는 점수)도 옴. `meta`의 `deck`·`power`도 같음(일일 도전).
-- 일일 도전 `challengeStartV2`: 본편 규칙과 예고·콤보를 그대로 쓰고 피버만 없음. `challengeV2 {rule, swipesLeft, weeklyPoints, power}`, `challengeEnd`에 `power`, `edition`, `build`. 점수 = 1000·log10(덱의 힘 + 규칙으로 번 양). 횟수를 세는 요일은 횟수 × 덱의 힘(긴 연쇄 ×10, 서로 다른 앱 ×3)으로 바꿔 더함.
-- `build`는 성장만 담은 저장 문자열(보통 0.3~3KB, 상한 48,000자), `edition`은 규칙판(0 기본, 1 성장판). 코드는 `Ranked.kt`.
+- `meta.contest {week, theme, nextTheme, swipes, endsAt, runMs, deck, power}`. `deck`은 내 덱 `{id, name, level, stars}`, `power`는 겨룰 덱의 성장 점수. `kept`(기억한 덱을 쓰는 중), `league`, `leagueFrom`, `leagueNext`(다음 리그가 열리는 점수)도 옴. `gainedBest`는 이번 주 기록판의 내 최고(0 = 아직 없음, 폰에 저장된 값이라 목록이 오면 `mine.score`가 먼저). `meta`의 `deck`·`power`도 같음(일일 도전).
+- 일일 도전 `challengeStartV2`: 본편 규칙과 예고·콤보를 그대로 쓰고 피버만 없음. `challengeV2 {rule, swipesLeft, weeklyPoints, power}`, `challengeEnd`에 `power`, `build`. 점수 = 1000·log10(덱의 힘 + 규칙으로 번 양). 횟수를 세는 요일은 횟수 × 덱의 힘(긴 연쇄 ×10, 서로 다른 앱 ×3)으로 바꿔 더함.
+- `build`는 성장만 담은 저장 문자열(보통 0.3~3KB, 상한 48,000자). 코드는 `Ranked.kt`. **게임에서 가질 수 없는 성장은 재생을 거절함**: 그 레벨의 덱 장수(`canSetDeck`), 카드 칸 수, 보조·백업 강화 상한.
 
 ### 3. 서버
-- `beginContest` → `runId`, `submitContest(runId, points, titleId, moves, build, edition)`(일일 `submitWeeklyL1`도 같은 모양) → 서버가 다시 돌려 점수를 계산해 `YYYY-Www-C1` 판에 저장. 검증 서버 경로는 `/contest/verify`.
+- `beginContest` → `runId`, `submitContest(runId, points, titleId, moves, build)`(일일 `submitWeeklyL1`도 같은 모양, 다른 칸이 하나라도 있으면 `invalid_payload`) → 서버가 다시 돌려 점수를 계산해 `YYYY-Www-C1` 판에 저장. 검증 서버 경로는 `/contest/verify`.
+- 재생 결과 `{points, cap, swipeLimit, league, face, gained}`. `gained`는 재생에서만 나오고 폰은 보내지 않음. 응답 `{accepted, points, best, league, gained, gainedBest}`.
+- 기록판 저장: 같은 공개 문서 `weekly/{YYYY-Www-C1}/scores/{가명}`에 `gained`, `gainedFace`(그 회차의 덱 얼굴), `gainedKey`(점수 7자리 + 먼저 한 사람이 앞 + 가명). `gainedKey` 내림차순 한 번이면 순서대로 나옴. 필드 하나짜리 정렬이라 색인을 따로 만들지 않고, 보안 규칙도 기존 `scores` 읽기 공개·쓰기 금지 그대로. 계정 삭제 때 함께 지워짐.
+- **폰 호출 `Game.rankGained(id, board, before)`** → `window.onRank(id, ok, reason, info)`. `board`는 이번 주 `YYYY-Www-C1`, `before`는 지난주. 게스트도 볼 수 있음(`signedIn:false`, `mine` 없음). 한 번 여는 데 문서 최대 54개와 집계 2번을 읽으므로 탭을 오갈 때마다 다시 부르지 말 것.
+
+```json
+{"signedIn":true,"top":[{"name":"#a1b2c3","score":"640","me":false,"titleId":"","face":"phone:3,flash:1,memo:0"}],"of":184,"mine":{"name":"#d4e5f6","score":"410","me":true,"titleId":"","face":"memo:0,alarm:0,weather:0","rank":63},"last":[{"name":"#0f1e2d","score":"702","me":false,"titleId":"","face":"kakao:5,mail:4,tube:4"}]}
+```
+
+`top` 최대 50줄, `of`는 기록판에 오른 사람 수, `mine`은 50위 밖이어도 옴(기록이 없으면 없음), `last`는 지난주 1~3위(없으면 빈 배열). `score`는 문자열.
 - `settleWeekly`가 일일 리그와 주간전을 함께 정산. **배포 전에는 순위가 비어 있고 연습만 됨.**
 - 같이 고침: 앱이 일일 도전 순위를 예전 형식으로 보내 새 서버가 받지 않던 문제. 이제 시작할 때 `beginWeeklyL1`, 끝날 때 밀기 기록을 보냄.
 
@@ -893,7 +905,7 @@ v3 본편에서 `appEffectRefresh`를 명시적으로 켜면 밀기 응답의 `b
   - 코어의 `applyTuning(String)`을 직접 호출한다(v1.6 병합 뒤).
   - 키 이름·범위는 `docs/balance/remote-tuning.md`(밸런스 세션 작성)를 따른다. 범위 검사는 코어가 한다.
 - **분석 이벤트 추가**(`track()`): `level_up{level}`, `chain{k,bursts,end}`, `buy_app`·`upgrade`·`buy_pro`·`buy_card`·`buy_boost`·`buyBackup`·`buyCloud`·`use_item`·`premium`·`attend`·`missions_claim`·`ad_reward_claim`, `reset{amount,level}`·`sync{amount,level}`, `offline_return{away_min,paid}`, `challenge_end{score,new_best}`. 더 필요한 이벤트는 KPI 정의서에 적어 주면 붙인다.
-- **주간 순위 정산**: Functions `settleWeekly`가 월요일 00:10 UTC(한국 09:10)에 막 끝난 UTC ISO 주 판을 정산해 `weekly/{board}/results/{uid} = {rank, tier, of}`를 쓴다. tier는 `first`·`top10`·`top100`·`participant`(코어 grantWeekly와 같은 ID). 정산은 월요일 00:10 UTC(한국 09:10), 막 끝난 UTC ISO 주. 보상 수치와 `grantWeekly(claimId, tier)`는 밸런스 세션 몫이다. claimId는 `{board}`(예: `2026-W48-L0`)를 쓸 예정이다.
+- **주간 순위 정산**: Functions `settleWeekly`가 월요일 00:10 UTC(한국 09:10)에 막 끝난 UTC ISO 주 판을 정산해 `weekly/{board}/results/{uid} = {rank, tier, of}`를 쓴다. tier는 `first`·`top10`·`top100`·`participant`(코어 grantWeekly와 같은 ID). 정산은 월요일 00:10 UTC(한국 09:10), 막 끝난 UTC ISO 주. 보상 수치와 `grantWeekly(claimId, tier)`는 밸런스 세션 몫이다. claimId는 `{board}`(예: `2026-W48-L1`, 주간전은 `-C1`)를 쓴다.
 
 ## v1.6 도감·주간 지급·기간 한정 콘텐츠
 
@@ -962,7 +974,7 @@ v3 본편에서 `appEffectRefresh`를 명시적으로 켜면 밀기 응답의 `b
 
 ### 주간 정산 계정 경계
 
-서버 조회 경로는 `weekly/{YYYY-Www-L0}/results/{uid}`이고, 입력의 순위판 ID는 그대로 쓴다. 코어는 순위판에서 UTC ISO 주(`YYYY-Www`)를 추출하고 인증된 세이브 소유자 지문과 묶어 `weekly:hash(week:ownerKey)`로 저장한다. 같은 계정·주에 리그 ID가 바뀌어도 1회다. 이전 `L0` ID 원장도 인식한다. `participant`는 참가 보상이며 정산은 월요일 00:10 UTC다.
+서버 조회 경로는 `weekly/{YYYY-Www-L1}/results/{uid}`(주간전은 `-C1`)이고, 입력의 순위판 ID는 그대로 쓴다. 코어는 순위판에서 UTC ISO 주(`YYYY-Www`)를 추출하고 인증된 세이브 소유자 지문과 묶어 `weekly:hash(week:ownerKey)`로 저장한다. 같은 계정·주에 리그 ID가 바뀌어도 1회다. `participant`는 참가 보상이며 정산은 월요일 00:10 UTC다.
 
 1. 호스트가 세이브 선택과 인증 상태를 확정한 후 기존 세션 잠금 안에서 `bindWeeklyAccount(currentUid)`를 호출한다. 게스트 세이브는 해당 계정에 귀속시키기로 확정했을 때 한 번 바인딩한다. 다른 소유자 세이브는 `false`를 반환하므로 그 계정의 세이브를 로드한 뒤 바인딩한다.
 2. 네트워크 요청 **직전** UID를 캡처한다. 응답이 돌아온 뒤 현재 Firebase UID와 다시 비교한다. 세이브 선택·인증 콜백이 교차했다면 조회를 다시 한다.
@@ -1014,9 +1026,9 @@ v3 본편에서 `appEffectRefresh`를 명시적으로 켜면 밀기 응답의 `b
 
 ### 일일 도전 L1
 
-`meta().todayChallengeRule = {id, descriptionKey, league:"L1", swipes, maxWeeklyPointsPerDay:1000}`. 신형 네이티브가 새 리그를 쓸 때만 `challengeStartV2(now)`를 호출한다. 기존 `challengeStart`는 L0 점수 계약을 유지한다. 신형 `challengeEnd()`에는 `{ok, rule, utcDay, rawScore, rawScoreShort, weeklyPoints, state}`가 있다. 표시 가능한 값의 범위는 0~1000이다. (12/22부터 L1도 내 덱과 ★를 그대로 쓴다.)
+`meta().todayChallengeRule = {id, descriptionKey, league:"L1", swipes, maxWeeklyPointsPerDay:1000}`. 일일 도전은 `challengeStartV2(now)` 하나뿐이다(예전 `challengeStart`와 L0 점수는 12/23에 지움). `challengeEnd()`에는 `{ok, rule, utcDay, rawScore, rawScoreShort, weeklyPoints, state}`가 있다. 표시 가능한 값의 범위는 0~1000이다. (12/22부터 L1도 내 덱과 ★를 그대로 쓴다.)
 
-Firestore는 UTC 날짜별 최고 L1 점수 한 개만 남기고 ISO 주의 최대 일곱 개를 합산한다. 동률이면 기록 일수, 일별 점수 내림차순 벡터, 주차별 안정 해시 순으로 정한다. UTC 자정에 먼저 접속할 수 있는 시간대에는 우선권을 주지 않는다. L0/L1은 별도 게시판이며 두 리그를 동시에 순위 보상 대상으로 운영하지 않는다. 한 계정의 같은 ISO 주는 코어 지급 원장에서도 한 번이다. 최대 두 번 시도하며 기존 도전 키 사용과 합산한다. UTC 자정이 60초 이내면 다음 날까지 기다린다. 절대 원점수와 다른 요일 점수는 한 리그의 순위 입력에 섞지 않는다. 자동 시작이나 순위 게시를 연결하기 전에 서버 쓰기 권한과 정산 군을 갱신한다.
+Firestore는 UTC 날짜별 최고 L1 점수 한 개만 남기고 ISO 주의 최대 일곱 개를 합산한다. 동률이면 기록 일수, 일별 점수 내림차순 벡터, 주차별 안정 해시 순으로 정한다. UTC 자정에 먼저 접속할 수 있는 시간대에는 우선권을 주지 않는다. 한 계정의 같은 ISO 주는 코어 지급 원장에서도 한 번이다. 최대 두 번 시도하며 기존 도전 키 사용과 합산한다. UTC 자정이 60초 이내면 다음 날까지 기다린다. 절대 원점수와 다른 요일 점수는 한 리그의 순위 입력에 섞지 않는다. 자동 시작이나 순위 게시를 연결하기 전에 서버 쓰기 권한과 정산 군을 갱신한다.
 
 | 키 | 한국어 |
 |---|---|
@@ -1064,7 +1076,7 @@ L1은 월요일부터 위의 도전 7종 순서다. 하루 정규화 상한은 1
 
 ## v1.9 도전 L1, 순위 정산과 칭호
 
-UTC 2026-12-07 월요일 00:00을 L1 전환 기준으로 코드·서버·보안 규칙에 일치시켰다. 그 전에는 기존 L0를 쓰고, 전환 첫 주에는 전주 L0 결과도 읽는다. 전환일 전에 새 앱, Callable과 규칙이 배포되어야 한다. 일정 변경 시 `ChallengeLeague`, 화면 `RANK_L1_FROM`, `functions/weekly_rank.py`, `firestore.rules`를 함께 변경한다.
+일일 도전 순위판은 L1 하나다. 공개 전이라 예전 L0 판과 전환 날짜는 12/23에 코드·서버·보안 규칙에서 지웠다.
 
 `meta()`의 `challengeLeague`, `todayChallengeRule`, `l1Keys`, `l1Best`로 진입 버튼과 규칙을 표시한다. `challengeStartV2`는 60초 횟수 제한 보드와 오늘의 규칙을 돌려준다. UTC 날짜가 끝나기 60초 전부터 새 입장을 막는다. L1 종료 예시는 다음과 같다.
 
@@ -1242,7 +1254,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 
 ### 일일 도전 전용 판
 
-`challengeStart`와 `challengeStartV2`의 `state.rows` 및 `state.deckApps`가 전용 판이다. `snapshot().challenge` 및 `panel().challenge`도 도전 중에만 내려온다. `panel().state.challenge`는 snapshot과 같다.
+`challengeStartV2`의 `state.rows` 및 `state.deckApps`가 전용 판이다. `snapshot().challenge` 및 `panel().challenge`도 도전 중에만 내려온다. `panel().state.challenge`는 snapshot과 같다.
 
 ```json
 {
@@ -1256,7 +1268,7 @@ L1의 `rule` 객체에 `rawUnit`(`P` 또는 `count`), `rawTarget`(정수 문자�
 }
 ```
 
-덱은 UTC 날짜별 고정 6종이다. 예시는 한 항목만 적었다. `batteryUnlimited`가 참이면 배터리·피버 조작을 숨기고, L1의 요일별 횟수 제한은 기존 `state.challengeV2.swipesLeft`를 쓴다. L0·L1 모두 60초가 지나면 밀기가 `challenge_limit`로 거절된다. 도전 진입 키와 결과 점수·조각만 본편 계정에 반영한다. 본편 판·덱·지갑·레벨·환생 신호는 보관했다가 되돌린다.
+덱은 UTC 날짜별 고정 6종이다. 예시는 한 항목만 적었다. `batteryUnlimited`가 참이면 배터리·피버 조작을 숨기고, L1의 요일별 횟수 제한은 기존 `state.challengeV2.swipesLeft`를 쓴다. 60초가 지나면 밀기가 `challenge_limit`로 거절된다. 도전 진입 키와 결과 점수·조각만 본편 계정에 반영한다. 본편 판·덱·지갑·레벨·환생 신호는 보관했다가 되돌린다.
 
 ### 스팸 전화 받기
 

@@ -53,13 +53,11 @@ object MiruReminderPolicy {
                 val giftDay = maxOf(dayOf(departure.at) + 1, dayOf(now), account.attendDay + 1)
                 add(Candidate(MiruReminderKind.Gift, giftDay * DAY_MS))
             }
-            if (account.rankedBestDay >= 0 || account.challengeBest != "0") {
+            if (account.rankedBestDay >= 0) {
                 val readyAt = maxOf(departure.at + 2 * DAY_MS, now)
                 val day = dayOf(readyAt)
-                val ranked = ChallengeLeague.at(readyAt) == "L1"
-                val hasTime = !ranked || dayOf(readyAt + 60_000) == day
-                val keys = if (!ranked && maxOf(state.backup.bestLevel, state.level) >= 52) 3 else 2
-                val exhausted = account.challengeDay > day || (account.challengeDay == day && account.challengeKeys >= keys)
+                val hasTime = dayOf(readyAt + 60_000) == day
+                val exhausted = account.challengeDay > day || (account.challengeDay == day && account.challengeKeys >= 2)
                 val at = if (exhausted || !hasTime) (maxOf(account.challengeDay, day) + 1) * DAY_MS else readyAt
                 add(Candidate(MiruReminderKind.Return, at))
             }

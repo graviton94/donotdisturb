@@ -23,11 +23,11 @@ class LaunchOperationsTest {
     @Test
     fun switchingAccountsRequiresTheirOwnSaveAndRejectsLateResults() {
         val a = WebSession(now = now)
-        val board = "2026-W48-L0"
+        val board = "2026-W48-L1"
         assertTrue(a.bindWeeklyAccount("test-a"))
         assertTrue(ok(a.grantWeekly(board, "first", now, "test-a")))
         assertTrue(a.bindWeeklyAccount(null))
-        assertFalse(ok(a.grantWeekly("2026-W49-L0", "first", now, "test-a")))
+        assertFalse(ok(a.grantWeekly("2026-W49-L1", "first", now, "test-a")))
         assertFalse(a.bindWeeklyAccount("test-b"))
         assertFalse(ok(a.grantWeekly(board, "first", now, "test-b")))
         assertEquals(8, a.state.account.pieces)
@@ -36,23 +36,12 @@ class LaunchOperationsTest {
         assertTrue(b.bindWeeklyAccount("test-b"))
         assertFalse(ok(b.grantWeekly(board, "first", now, "test-a")))
         assertTrue(ok(b.grantWeekly(board, "participant", now, "test-b")))
-        assertFalse(ok(b.grantWeekly("2026-W48-L2", "first", now, "test-b")))
+        assertFalse(ok(b.grantWeekly("2026-W48-C1", "first", now, "test-b")))
         val reload = WebSession(state = SaveCodec.decode(a.save()), now = now)
         assertTrue(reload.bindWeeklyAccount("test-a"))
         assertFalse(ok(reload.grantWeekly(board, "first", now, "test-a")))
         assertEquals(1, b.state.account.pieces)
         assertFalse("test-a" in a.save())
-    }
-
-    @Test
-    fun oldBoardReceiptPreventsASecondWeeklyPayment() {
-        val s = engine.newGame(now, 1).withAccount {
-            it.copy(pieces = 8, processedClaims = listOf("weekly:${rewardKey("2026-W48-L0")}"))
-        }
-        val session = WebSession(state = s, now = now)
-        assertTrue(session.bindWeeklyAccount("test-a"))
-        assertFalse(ok(session.grantWeekly("2026-W48-L0", "first", now, "test-a")))
-        assertEquals(8, session.state.account.pieces)
     }
 
     @Test
@@ -117,14 +106,6 @@ class LaunchOperationsTest {
         }
         assertEquals(100, restored.account.pieces)
         assertEquals(engine.swipe(s, 4, now)?.earned, engine.swipe(restored, 4, now)?.earned)
-    }
-
-    @Test
-    fun challengeLeagueSwitchesAtDecember14UtcBoundary() {
-        val start = LocalDate.of(2026, 12, 14).toEpochDay() * DAY_MS
-        assertEquals("L0", ChallengeLeague.at(start - 7 * DAY_MS))
-        assertEquals("L0", ChallengeLeague.at(start - 1))
-        assertEquals("L1", ChallengeLeague.at(start))
     }
 
     @Test

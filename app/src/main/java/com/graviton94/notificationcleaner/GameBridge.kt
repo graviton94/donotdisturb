@@ -190,11 +190,11 @@ class GameBridge(private val context: Context) {
                 session.sync(t, exchange(), upgrade = it, quoteId = a.optString("quoteId"))
             } ?: """{"ok":false,"reason":"sync_selection"}"""
             "meta" -> session.meta(t)
-            "challengeStart" -> session.challengeStart(t)
             "challengeStartV2" -> session.challengeStartV2(t)
             "challengeEnd" -> session.challengeEnd(t).also { rememberRun("daily", it) }
             "contestStart" -> session.contestStart(t)
-            "contestEnd" -> session.contestEnd(t).also { rememberRun("contest", it) }
+            "contestEnd" -> session.contestEnd(t, counted = rankedRun?.let { it.kind == "contest" && it.uid == account?.uid } == true)
+                .also { rememberRun("contest", it) }
             "claimGrowthMission" -> session.claimGrowthMission(a.optString("period"), t)
             "claimAchievementRank" -> session.claimAchievementRank(a.optString("id"), t)
             "buyCloud" -> session.buyCloud(a.optString("item"), t)
@@ -485,7 +485,7 @@ class GameBridge(private val context: Context) {
         if (run.kind != kind || account?.uid != run.uid || !r.optBoolean("ok") || period != run.period || moves == null) return
         val next = JSONObject().put("uid", run.uid).put("runId", run.runId).put("moves", moves)
             .put("points", r.optInt(if (kind == "contest") "points" else "weeklyPoints")).put("titleId", r.optString("titleId"))
-            .put("build", r.optString("build")).put("edition", r.optInt("edition"))
+            .put("build", r.optString("build"))
         rankPrefs.edit().putString(kind, next.toString()).apply()
     }
 
@@ -503,7 +503,7 @@ class GameBridge(private val context: Context) {
             try {
                 val reason = acc.submitRun(if (kind == "contest") "submitContest" else "submitWeeklyL1",
                     claim.getString("runId"), claim.getInt("points"), claim.optString("titleId"), claim.getJSONArray("moves"),
-                    claim.optString("build"), claim.optInt("edition"))
+                    claim.optString("build"))
                 // settled either way, except while another send of the same run is still being checked
                 if (reason != "processing") synchronized(lock) {
                     if (rankPrefs.getString(kind, null) == raw) rankPrefs.edit().remove(kind).apply()
@@ -512,17 +512,6 @@ class GameBridge(private val context: Context) {
                 cb("onRank", id, reason == null, reason ?: "ok", null)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { cb("onRank", id, false, "error", null) }
-        }
-    }
-
-    /** Weekly ranking: answers come back as window.onRank(id, ok, json). board = "<ISO week>-L<league>". */
-    @JavascriptInterface
-    fun rankSubmit(id: String, board: String, scoreLog: Double, scoreShort: String) {
-        val act = activity ?: return cb("onRank", id, false, "unavailable", null)
-        val acc = account?.takeIf { it.enabled && it.uid != null } ?: return cb("onRank", id, false, "guest", null)
-        act.lifecycleScope.launch {
-            try { acc.submitWeekly(board, scoreLog, scoreShort); cb("onRank", id, true, "ok", null) }
-            catch (e: CancellationException) { throw e } catch (e: Exception) { cb("onRank", id, false, "error", JSONObject().put("type", e.javaClass.simpleName)) }
         }
     }
 
@@ -564,12 +553,24 @@ class GameBridge(private val context: Context) {
         }
     }
 
+    /** Weekly rankings: answers come back as window.onRank(id, ok, reason, json). board = "<ISO week>-L1" (daily) or "-C1" (contest). */
     @JavascriptInterface
     fun rankTop(id: String, board: String) {
         val act = activity ?: return cb("onRank", id, false, "unavailable", null)
         val acc = account?.takeIf { it.enabled } ?: return cb("onRank", id, false, "unavailable", null)
         act.lifecycleScope.launch {
             try { cb("onRank", id, true, "ok", acc.topWeekly(board, synchronized(lock) { session.rankLeague() })) }
+            catch (e: CancellationException) { throw e } catch (e: Exception) { cb("onRank", id, false, "error", JSONObject().put("type", e.javaClass.simpleName)) }
+        }
+    }
+
+    /** The contest's record board: points won by swiping in one run, everyone in one list. [before] = last week's board, for its first three. */
+    @JavascriptInterface
+    fun rankGained(id: String, board: String, before: String) {
+        val act = activity ?: return cb("onRank", id, false, "unavailable", null)
+        val acc = account?.takeIf { it.enabled } ?: return cb("onRank", id, false, "unavailable", null)
+        act.lifecycleScope.launch {
+            try { cb("onRank", id, true, "ok", acc.topGained(board, before)) }
             catch (e: CancellationException) { throw e } catch (e: Exception) { cb("onRank", id, false, "error", JSONObject().put("type", e.javaClass.simpleName)) }
         }
     }

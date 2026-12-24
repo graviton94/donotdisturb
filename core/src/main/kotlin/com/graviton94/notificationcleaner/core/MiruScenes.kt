@@ -17,7 +17,7 @@ internal class MiruScenes(private val engine: Engine) {
         val seen = buildSet {
             if (swipes(s) > 0 || highest(s) > 1 || engine.paidFactoryResets(s) > 0) {
                 addAll(eligible(s, now))
-                if (s.account.rankedBestDay >= 0 || s.account.challengeBest != "0") add("miru_unlock_daily_challenge")
+                if (s.account.rankedBestDay >= 0) add("miru_unlock_daily_challenge")
                 add("miru_tutorial_swipe")
                 if (s.bestChain > 0 || (s.account.stats[Stat.Bursts.name] ?: 0) > 0) {
                     add("miru_tutorial_chain"); add("miru_tutorial_goal")
@@ -131,7 +131,7 @@ internal class MiruScenes(private val engine: Engine) {
             }
         }
         addWhen("achievements") { s.account.titles.isNotEmpty() }
-        addWhen("leaderboard") { s.account.rankedBestDay >= 0 || s.account.challengeBest != "0" }
+        addWhen("leaderboard") { s.account.rankedBestDay >= 0 }
         addWhen("cosmetics") { s.account.pieces > 0 }
         addWhen("spam_filter") { engine.backupVisible(BackupItem.SpamFilter) && engine.backupOpen(s, BackupItem.SpamFilter) }
         addWhen("interrupt_block") { engine.cloudVisible(CloudItem.QuietHours) && engine.cloudOpen(s, CloudItem.QuietHours) }

@@ -44,11 +44,9 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     private data class OfflineAdOffer(val day: Long, val paid: BigInteger)
     private var offlineAdOffer: OfflineAdOffer? = null
     private val baseEngine = engine
-    private val challengeEngine = Engine(RuleSet(firstRunFreeSwipes = 0))
     private var mainEngine = engine
-    val engine: Engine get() = if (home == null) mainEngine else ranked?.engine ?: challengeEngine
+    val engine: Engine get() = ranked?.engine ?: mainEngine
     private val meta = Meta(baseEngine)
-    private val challengeMeta = Meta(challengeEngine)
     private val setHistory = SetHistory()
     private val chainReading = ChainReading()
     val shop = Shop(baseEngine)
@@ -273,8 +271,6 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             return buildJsonObject { put("ok",false); put("reason","playback"); put("state",snap(tick(now),now)) }.toString()
         }
         val current = tick(now)
-        if (home != null && now >= challengeEnds)
-            return buildJsonObject { put("ok", false); put("reason", "challenge_limit"); put("state", snap(current, now)) }.toString()
         val o = engine.swipe(current, rowId, now, visuals = true)
             ?: return buildJsonObject { put("ok", false); put("reason", if (!engine.canSwipe(current, now)) "battery" else "gone"); put("state", snap(current, now)); putFeverBeats() }.toString()
         playback = if (timePlayback && o.fever && o.judge?.skillGrade!=null && home==null)
@@ -983,11 +979,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 reward.getValue("data").jsonPrimitive.content != "0" || reward.getValue("items").jsonArray.isNotEmpty())
                 add(ClaimOffer("ad", ad.name, ad.label, reward, remaining = left, requiresAd = !pass))
         }
-        val ranked = ChallengeLeague.at(now) == "L1"
-        val keys = if (ranked) {
-            if (dayOf(now) != dayOf(now + 60_000)) 0
+        val keys = if (dayOf(now) != dayOf(now + 60_000)) 0
             else if (s.account.challengeDay == dayOf(now)) (2 - s.account.challengeKeys).coerceAtLeast(0) else 2
-        } else meta.challengeKeys(s, now)
         if (keys > 0) add(ClaimOffer("action", "challenge", "일일 도전 열쇠", rewardChanges(s, s, now), remaining = keys))
     }
 
@@ -1679,15 +1672,14 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
 
     // ---- 업적 · 칭호 · 일일 도전 (18 meta-and-ops) -------------------------------------------------------------
 
-    /** Main game parked while a 60-second challenge board is played; saves always write the main game. */
+    /** Main game parked while a ranked run is played; saves always write the main game. */
     private var home: GameState? = null
     private var challengeEnds = 0L
     /** The ranked run on the board, on the player's own growth: the daily challenge or the weekly contest. */
     private var ranked: RankedPlay? = null
     private var rankedAt = 0L
-    private val edition get() = if (baseEngine.rules.growthEdition == 1) 1 else 0
     private fun rankedMs(play: RankedPlay, now: Long) = (now - rankedAt).coerceAtLeast(play.moves.lastOrNull()?.atMs ?: 0L)
-    private fun power(build: GameState): Int = RankedBuild.power(RankedBuild.engine(edition), build)
+    private fun power(build: GameState): Int = RankedBuild.power(RankedBuild.engine(), build)
     private var keptText = ""
     private var kept: GameState? = null
     private fun kept(s: GameState): GameState? {
@@ -1732,10 +1724,6 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         state = play.state
     }
 
-    private fun JsonObjectBuilder.putRun(play: RankedPlay) {
-        put("edition", edition)
-        put("build", RankedBuild.encode(play.build))
-    }
     private fun movesJson(play: RankedPlay) = buildJsonArray {
         play.moves.forEach { m -> add(buildJsonObject { put("rowId", m.rowId); put("atMs", m.atMs) }) }
     }
@@ -1763,7 +1751,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         put("rawUnit", rule.rawUnit)
     }
 
-    // The native leaderboard must explicitly select L1. L0 entry points retain their score formula.
+    /** Uses a key and opens today's rule on the player's own deck for 60 seconds. */
     fun challengeStartV2(now: Long): String {
         val rejection = when {
             home != null -> "active"
@@ -1773,7 +1761,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         }
         if (rejection != null) return buildJsonObject { put("ok", false); put("reason", rejection) }.toString()
         val main = tick(now).withAccount { it.copy(challengeDay = dayOf(now), challengeKeys = if (it.challengeDay == dayOf(now)) it.challengeKeys + 1 else 1) }
-        val play = DailyPlay(dayOf(now), rankBuild(main), edition)
+        val play = DailyPlay(dayOf(now), rankBuild(main))
         startRanked(play, main, now)
         challengeEnds = now + play.runMs
         return buildJsonObject {
@@ -1812,74 +1800,48 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("titles", JsonArray(s.account.titles.map { JsonPrimitive(it) }))
             put("growth", growth(s, now))
             put("todayChallengeRule", challengeRuleJson(ChallengeRule.today(now)))
-            put("challengeLeague", ChallengeLeague.at(now))
+            put("challengeLeague", "L1")   // the kind of the daily board's id
             put("l1Keys", if (s.account.challengeDay == dayOf(now)) (2 - s.account.challengeKeys).coerceAtLeast(0) else 2)
             put("l1Best", s.account.rankedBestPoints.takeIf { s.account.rankedBestDay == dayOf(now) } ?: 0)
             put("pieces", s.account.pieces)
-            put("keys", meta.challengeKeys(s, now)); put("keyCap", if (maxOf(s.backup.bestLevel, s.level) >= 52) 3 else 2)
-            put("best", s.account.challengeBest); put("bestShort", short(BigInteger(s.account.challengeBest)))
             put("active", home != null); put("endsAt", challengeEnds)
             putRankBuild(s)
         }.toString()
     }
 
-    /** Uses a key and swaps in today's board for 60 seconds. */
-    fun challengeStart(now: Long): String {
-        lockOpeningPrice()
-        if (home != null) return buildJsonObject { put("ok", false); put("reason", "active") }.toString()
-        val (used, board) = challengeMeta.startChallenge(engine.tick(state, now), now) ?: return buildJsonObject { put("ok", false); put("reason", "keys") }.toString()
-        playback=null
-        home = used.copy(lastActiveSwipeAt = -1)
-        state = board
-        challengeEnds = now + RANK_RUN_MS
-        return buildJsonObject { put("ok", true); put("endsAt", challengeEnds); put("state", snap(state, now)) }.toString()
-    }
-
-    /** Ends the run: score = P earned on the board; back to the main game. */
+    /** Ends the daily run: the day's best counts and a finished run pays a piece; back to the main game. */
     fun challengeEnd(now: Long): String {
         val play = ranked
         if (play is Contest.Play) return contestEnd(now)
-        val h = home ?: return buildJsonObject { put("ok", false) }.toString()
-        if (play is DailyPlay) {
-            val accepted = dayOf(now) == play.day && play.moves.isNotEmpty()
-            val points = if (accepted) play.points else 0
-            val oldBest = h.account.rankedBestPoints.takeIf { h.account.rankedBestDay == play.day } ?: 0
-            home = null
-            challengeEnds = 0
-            ranked = null
-            state = mainEngine.tick(if (accepted) h.withAccount {
-                it.copy(pieces = it.pieces + 1, rankedBestDay = play.day, rankedBestPoints = maxOf(points, oldBest))
-            } else h, now)
-            val scenes = if (accepted) takeScenes(h, now, "challenge_end") else emptyList()
-            return buildJsonObject {
-                put("ok", accepted)
-                putScenes(scenes)
-                put("rule", challengeRuleJson(play.rule))
-                put("utcDay", play.day)
-                amount("rawScore", play.raw)
-                put("weeklyPoints", points)
-                put("power", play.power)
-                put("rankMoves", movesJson(play))
-                putRun(play)
-                put("newBest", accepted && points > oldBest)
-                put("bestPoints", maxOf(oldBest, points))
-                put("piecesGot", if (accepted) 1 else 0)
-                put("pieces", state.account.pieces)
-                put("attempt", h.account.challengeKeys)
-                put("titleId", h.account.equippedCosmetics["title"] ?: "")
-                put("state", snap(state, now))
-            }.toString()
-        }
-        val score = state.runEarned
-        val played = state.swipes > 0
-        val best = BigInteger(h.account.challengeBest)
-        state = mainEngine.tick(meta.finishChallenge(h, state), now); home = null; challengeEnds = 0
-        val scenes = takeScenes(h, now, if (played) "challenge_end" else "challenge_return")
+        if (play !is DailyPlay) return buildJsonObject { put("ok", false) }.toString()
+        val h = home!!
+        val accepted = dayOf(now) == play.day && play.moves.isNotEmpty()
+        val points = if (accepted) play.points else 0
+        val oldBest = h.account.rankedBestPoints.takeIf { h.account.rankedBestDay == play.day } ?: 0
+        home = null
+        challengeEnds = 0
+        ranked = null
+        state = mainEngine.tick(if (accepted) h.withAccount {
+            it.copy(pieces = it.pieces + 1, rankedBestDay = play.day, rankedBestPoints = maxOf(points, oldBest))
+        } else h, now)
+        val scenes = if (accepted) takeScenes(h, now, "challenge_end") else emptyList()
         return buildJsonObject {
-            put("ok", true); put("score", score.toString()); put("scoreShort", short(score)); put("newBest", score > best)
+            put("ok", accepted)
             putScenes(scenes)
-            put("best", state.account.challengeBest); put("bestShort", short(BigInteger(state.account.challengeBest)))
-            put("piecesGot", if (score > best) 2 else 1); put("pieces", state.account.pieces); put("state", snap(state, now))
+            put("rule", challengeRuleJson(play.rule))
+            put("utcDay", play.day)
+            amount("rawScore", play.raw)
+            put("weeklyPoints", points)
+            put("power", play.power)
+            put("rankMoves", movesJson(play))
+            put("build", RankedBuild.encode(play.build))
+            put("newBest", accepted && points > oldBest)
+            put("bestPoints", maxOf(oldBest, points))
+            put("piecesGot", if (accepted) 1 else 0)
+            put("pieces", state.account.pieces)
+            put("attempt", h.account.challengeKeys)
+            put("titleId", h.account.equippedCosmetics["title"] ?: "")
+            put("state", snap(state, now))
         }.toString()
     }
 
@@ -1889,8 +1851,11 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val week = Contest.week(now)
         put("week", week); put("theme", ContestTheme.of(week).id); put("nextTheme", ContestTheme.of(week + 1).id)
         put("swipes", Contest.SWIPES); put("endsAt", Contest.start(week + 1)); put("closesAt", Contest.start(week + 1) - Contest.CLOSE_MS); put("runMs", Contest.RUN_MS)
+        put("gainedBest", gainedBest(s, week))
         putRankBuild(s)
     }
+    /** Most points won by swiping in one ranked run of [week]: the player's entry on the record board. 0 = none yet. */
+    private fun gainedBest(s: GameState, week: Long): Int = s.account.contestGained.takeIf { s.account.contestGainedWeek == week } ?: 0
 
     private fun rankedSnap(play: RankedPlay, now: Long): JsonObject {
         val ms = rankedMs(play, now)
@@ -1931,7 +1896,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         }
         if (reason != null) return buildJsonObject { put("ok", false); put("reason", reason) }.toString()
         val main = tick(now)
-        val play = Contest.Play(week, rankBuild(main), edition)
+        val play = Contest.Play(week, rankBuild(main))
         startRanked(play, main, now)
         return buildJsonObject { put("ok", true); put("info", contestInfo(main, now)); put("state", rankedSnap(play, now)) }.toString()
     }
@@ -1966,19 +1931,24 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         }.toString()
     }
 
-    /** Back to the main game with the build and the move list the server replays. Nothing is paid here. */
-    fun contestEnd(now: Long): String {
+    /**
+     * Back to the main game with the build and the move list the server replays. Nothing is paid here. [counted]: the
+     * host opened this run on the server, so its swiped points may enter the week's record. Practice never does.
+     */
+    fun contestEnd(now: Long, counted: Boolean = false): String {
         val play = ranked as? Contest.Play ?: return buildJsonObject { put("ok", false) }.toString()
         val main = home!!
         ranked = null
         home = null
-        state = mainEngine.tick(main, now)
+        val was = gainedBest(main, play.week)
+        val best = if (counted) maxOf(was, play.gained) else was
+        state = mainEngine.tick(if (best > was) main.withAccount { it.copy(contestGainedWeek = play.week, contestGained = best) } else main, now)
         return buildJsonObject {
             put("ok", play.swipes > 0); put("week", play.week); put("theme", play.theme.id); put("points", play.points); put("power", play.power)
-            put("swipes", play.swipes)
+            put("swipes", play.swipes); put("gained", play.gained); put("gainedBest", best); put("gainedNew", best > was)
             put("parts", buildJsonArray { play.parts.forEach { (id, v) -> add(buildJsonObject { put("id", id); put("count", v.first); put("points", v.second) }) } })
             put("moves", movesJson(play))
-            putRun(play)
+            put("build", RankedBuild.encode(play.build)); put("titleId", main.account.equippedCosmetics["title"] ?: "")
             put("state", snap(state, now))
         }.toString()
     }
