@@ -5,10 +5,10 @@
  "shots": [
   {"key": "chain", "accent": "#FFD23F", "ko": "쌓인 알림,/밀면 *터진다*", "en": "Alerts pile up./Swipe and they *pop*"},
   {"key": "fever", "accent": "#FF8A1F", "ko": "피버 땐/*마음껏* 밀어요", "en": "*Fever* on?/Swipe for free"},
-  {"key": "deck", "accent": "#B6F25A", "ko": "앱을 골라/*덱*을 짜요", "en": "Pick apps,/build a *deck*"},
   {"key": "reset", "accent": "#5CE1E6", "ko": "초기화하면/*더 빨라져요*", "en": "Reset, then/grow *faster*"},
+  {"key": "deck", "accent": "#B6F25A", "ko": "앱을 골라/*덱*을 짜요", "en": "Pick apps,/build a *deck*"},
+  {"key": "away", "accent": "#B6F25A", "ko": "꺼 둔 동안에도/*쌓여요*", "en": "Away? Your phone/keeps *earning*"},
   {"key": "week", "accent": "#FFD23F", "ko": "매주 새로/*순위*를 겨뤄요", "en": "A new *ranking*/every week"},
-  {"key": "looks", "accent": "#FF6FB1", "ko": "모은 조각으로/*꾸며요*", "en": "Trade pieces/for *new looks*"},
-  {"key": "away", "accent": "#B6F25A", "ko": "갑자기 뜨는/*광고 없어요*", "en": "No *forced ads*./You choose"}
+  {"key": "looks", "accent": "#FF6FB1", "ko": "모은 조각으로/*꾸며요*", "en": "Trade pieces/for *new looks*"}
  ]
 }
