@@ -13,12 +13,13 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
   const shot = async n => { await p.waitForTimeout(450); await p.screenshot({ path: `${out}/${n}.png` }); };
   await p.mouse.move(200, 165); await p.mouse.down(); for (let y = 170; y < 330; y += 20) { await p.mouse.move(200, y); await p.waitForTimeout(10); } await p.mouse.up();
   await shot('1-shade');
-  const tile = async label => { await p.click(`#shade .tile:has(b:text-is("${label}"))`); };
-  await tile('앱 상점'); await shot('2-shop');
+  const tile = async label => { if (!await p.$('#shade.open')) { await p.evaluate(() => { document.querySelector('#acquisition.on button')?.click(); document.querySelector('#sheet.open #sheet-x')?.click(); }); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#dock button').click()); await p.waitForSelector('#shade.open'); await p.waitForTimeout(350); } await p.click(`#shade .tile:has(b:text-is("${label}"))`); };
+  const dock = async k => { await p.evaluate(k => window.__sheet(k), k); };   // shop, upgrade and deck live in the dock, not in the menu
+  await dock('shop'); await shot('2-shop');
   await p.click('#sheet-b [data-act="buy"]:not([disabled])'); await pay(); await shot('3-shop-bought');
-  await p.click('#sheet-x'); await p.waitForTimeout(400); await tile('강화'); await shot('4-upgrade');
+  await p.click('#sheet-x'); await p.waitForTimeout(400); await dock('up'); await shot('4-upgrade');
   await p.click('#sheet-b [data-mode="10"]'); await p.click('#sheet-b .it [data-act="upgradeN"]:not([disabled])'); await shot('5-upgrade-x10');
-  await p.click('#sheet-x'); await p.waitForTimeout(400); await tile('덱'); await shot('6-deck');
+  await p.click('#sheet-x'); await p.waitForTimeout(400); await dock('deck'); await shot('6-deck');
   const add = await p.$('#sheet-b [data-in]:not([disabled])'); if (add) { await add.click(); await shot('7-deck-added'); }
   await p.click('#sheet-x'); await p.waitForTimeout(400); await tile('초기화'); await shot('8-reset');
   await p.click('#sheet-b [data-act="reset"]'); await shot('9-reset-armed');

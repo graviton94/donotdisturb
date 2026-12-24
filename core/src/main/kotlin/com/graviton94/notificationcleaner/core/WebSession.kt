@@ -735,8 +735,9 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         if (cs.size != cards.size) s else engine.setDeck(s, s.active, cs) ?: s
     }
 
+    /** [item] "all" spends every file, cheapest upgrade first. */
     fun buyBackup(item: String, now: Long): String = act(now) { s ->
-        BackupItem.entries.firstOrNull { it.name == item }?.let { engine.buyBackup(s, it) } ?: s
+        if (item == "all") engine.buyBackupAll(s) else BackupItem.entries.firstOrNull { it.name == item }?.let { engine.buyBackup(s, it) } ?: s
     }
 
     // ---- M4 monetization (bible 17, bm-screens). Billing and ads are faked until M6: every grant still goes through

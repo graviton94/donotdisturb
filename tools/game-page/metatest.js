@@ -17,7 +17,7 @@ const out = process.argv[2]; require('fs').mkdirSync(out, { recursive: true });
       for (let i = 0; i < 6; i++) { const y = await p.evaluate(async () => { const r = await fetch('/api/hint').then(r => r.json()); return window.__dbg.rowY(r.id); }); const yy = y > 0 ? y + 30 : 330;
         await p.mouse.move(100, yy); await p.mouse.down(); for (let x = 110; x < 330; x += 30) { await p.mouse.move(x, yy); await p.waitForTimeout(8); } await p.mouse.up(); await p.waitForTimeout(900); }
       await p.screenshot({ path: `${out}/run.png` });
-      await p.click('#chud-x'); await p.waitForTimeout(2200); await p.screenshot({ path: `${out}/result.png` });
+      await p.evaluate(async () => { const x = document.getElementById('chud-x'); x.click(); await new Promise(r => setTimeout(r, 420)); x.click(); }); await p.waitForTimeout(2200); await p.screenshot({ path: `${out}/result.png` });
       res.level = await p.evaluate(() => fetch('/api/snapshot').then(r => r.json()).then(s => s.level));
       res.meta = await p.evaluate(() => fetch('/api/meta').then(r => r.json()).then(m => ({ keys: m.keys, pieces: m.pieces, best: m.bestShort })));
     }

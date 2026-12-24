@@ -51,7 +51,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   ok(await p.evaluate(() => /2번/.test(document.querySelector('.ct-left').textContent)), 'runs left did not drop');
 
   ok(await p.evaluate(() => document.querySelectorAll('.ct-rec>div').length === 3 && /9/.test(document.querySelector('.ct-rec b').textContent)), 'my record is not on the sheet'); await p.evaluate(() => document.querySelector('.ct-rec')?.scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await p.screenshot({ path: out + '/2-record.png' });
-  await start(); await swipe(); await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('chud-x').click());
+  await start(); await swipe(); await p.waitForTimeout(400); await p.evaluate(async () => { const x = document.getElementById('chud-x'); x.click(); await new Promise(r => setTimeout(r, 420)); x.click(); });
   await p.waitForSelector('#chres.on', { timeout: 9000 }).catch(() => errors.push('quit gave no result')); await p.evaluate(() => document.getElementById('chres-ok')?.click()); await p.waitForSelector('#sheet.open #contest-go:not([disabled])', { timeout: 5000 });
 
   await p.evaluate(() => { const o = JSON.parse(localStorage.ctRank); o.r -= 2; localStorage.ctRank = JSON.stringify(o); }); await p.evaluate(() => window.__sheet('chal')); await p.waitForTimeout(900); await p.evaluate(() => document.querySelector('[data-chtab=week]').click()); await p.waitForTimeout(900);

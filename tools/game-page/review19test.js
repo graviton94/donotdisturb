@@ -122,7 +122,7 @@ async function exercise(browser, scheme) {
   await page.locator('#chud.on').waitFor();
   await page.evaluate(() => window.__dbg.swipeHint());
   await page.waitForTimeout(1500);
-  await page.locator('#chud-x').click();
+  await page.evaluate(async () => { const x = document.getElementById('chud-x'); x.click(); await new Promise(r => setTimeout(r, 420)); x.click(); });
   const card = page.locator('#chres.on');
   await card.waitFor();
   if (!before) {
