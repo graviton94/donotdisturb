@@ -1,5 +1,7 @@
 # 로그인 · 클라우드 저장 · 결제 (11-26)
 
+전체 설계, 정할 것, 순서는 [서버 설계](server-design.md).
+
 게임은 **게스트로 끝까지 플레이 가능**. 로그인은 진행 백업·기기 이동용. 결제는 Google Play 결제만.
 
 ## 1. 구조
@@ -7,8 +9,8 @@
 | 부분 | 어디 | 하는 일 |
 |---|---|---|
 | Google 로그인 | `platform/Account.kt` | Credential Manager → ID 토큰 → Firebase Auth. 웹 클라이언트 ID는 google-services.json의 `default_web_client_id` |
-| 카카오 로그인 | `platform/Account.kt` + `functions/main.py` `login` | 카카오 SDK 액세스 토큰 → Cloud Function이 카카오에 확인 → Firebase 커스텀 토큰(uid `kakao:<회원번호>`). 다른 카카오 앱 토큰 거부(`KAKAO_APP_ID`) |
-| 클라우드 저장 | Firestore `users/{uid}` = `{save, level, savedAt, app}` | 로그인 직후: 클라우드 없음 → 이 폰 진행 업로드 / 이 폰이 새 게임 → 클라우드 불러오기 / 둘 다 있음 → 플레이어가 고름. 이후 3분마다·앱 나갈 때 백업 |
+| 카카오 로그인 | `platform/Account.kt` + `functions/main.py` `login` | 카카오 SDK 액세스 토큰 → Cloud Function이 카카오에 확인 → Firebase 커스텀 토큰(uid `kakao:<회원번호>`). 다른 카카오 앱 토큰 거부. `KAKAO_APP_ID`가 없으면 카카오 로그인 전체 거절 |
+| 클라우드 저장 | Firestore `users/{uid}` = `{save, level, savedAt, app, phone, rev}` | 로그인 직후: 클라우드 없음 → 이 폰 진행 업로드 / 이 폰이 새 게임 → 클라우드 불러오기 / 둘 다 있음 → 플레이어가 고름. 이후 바뀐 것만 15분마다·앱 나갈 때 백업. 다른 폰이 먼저 저장했으면 덮어쓰지 않고 다시 고르게 함 |
 | 계정 삭제 | 설정 › 계정 › 계정 삭제(두 번 누르기) → `deleteAccount` | 클라우드 저장과 Firebase 사용자 삭제. 이 폰 게임은 게스트로 남음 (Play 정책: 앱 안 삭제) |
 | 규칙 | `firestore.rules` | `users/{uid}`는 본인만, 필드·크기 제한, 나머지 전부 금지 |
 | 결제 | `platform/Billing.kt` (Play Billing 8) | 페이지 `Game.purchase` → Play 결제창 → **코어가 지급**(`WebSession.buy*`, claim id 1회) → 소비(일회성) / 확인(구독). 앱 재시작·복귀 때 미처리 결제 복구 |

@@ -36,7 +36,7 @@ class Door:
     optional: frozenset = frozenset()
     signed_in: bool = True
     max_bytes: int = 8_000
-    instances: int = 5
+    instances: int = 3   # each answers up to 80 calls at once
 
 
 RUN = {"runId": text(64), "points": number(1_000_000), "titleId": text(64, 0), "moves": rows(200), "build": text(48_000)}
@@ -45,17 +45,17 @@ RECEIPT = {"productId": text(64), "purchaseToken": text(4_096)}
 DOORS = {
     # Nobody is signed in yet, so the address counts, and many phones can share one.
     "login": Door(300, 3_000, {"provider": text(16), "token": text(4_096)}, frozenset({"token"}), signed_in=False),
-    "deleteAccount": Door(3, 6, instances=2),
+    "deleteAccount": Door(3, 6, instances=1),
     "verifyPlayPurchase": Door(20, 120, RECEIPT),
     "finishPlayDelivery": Door(20, 120, {**RECEIPT, "claimId": text(128)}),
     "playEntitlement": Door(10, 60),
     "readCloudSave": Door(6, 60),
     "writeCloudSave": Door(4, 60, {"save": text(900_000), "expectedRevision": lambda v: v is None or text(80)(v)}, max_bytes=2_000_000),
     # Two and three runs a day are open at most; the rest is a phone asking again.
-    "beginWeeklyL1": Door(6, 30, instances=10),
-    "submitWeeklyL1": Door(10, 60, RUN, max_bytes=200_000, instances=10),
-    "beginContest": Door(6, 30, instances=10),
-    "submitContest": Door(10, 60, RUN, max_bytes=200_000, instances=10),
+    "beginWeeklyL1": Door(6, 30),
+    "submitWeeklyL1": Door(10, 60, RUN, max_bytes=200_000),
+    "beginContest": Door(6, 30),
+    "submitContest": Door(10, 60, RUN, max_bytes=200_000),
 }
 
 

@@ -100,7 +100,7 @@ class GuardTest(unittest.TestCase):
 
     def test_app_check_is_off_until_the_switch(self):
         self.assertFalse(guard.APP_CHECK)
-        self.assertEqual({"region": "r", "max_instances": 2, "enforce_app_check": False}, guard.options("deleteAccount", "r"))
+        self.assertEqual({"region": "r", "max_instances": 1, "enforce_app_check": False}, guard.options("deleteAccount", "r"))
 
 
 if __name__ == "__main__":

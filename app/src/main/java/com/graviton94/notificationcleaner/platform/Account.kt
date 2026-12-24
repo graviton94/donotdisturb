@@ -64,7 +64,7 @@ class Account(private val context: Context) {
         }
         return JSONObject().put("enabled", enabled).put("kakao", kakaoEnabled).put("google", enabled && webClientId() != null)
             .put("signedIn", u != null).put("provider", provider ?: JSONObject.NULL)
-            .put("name", u?.displayName ?: u?.email ?: JSONObject.NULL)
+            .put("name", u?.displayName ?: JSONObject.NULL)
     }
 
     val uid: String? get() = if (enabled) auth.currentUser?.uid else null
