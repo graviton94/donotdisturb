@@ -1,0 +1,40 @@
+package com.graviton94.notificationcleaner.core
+
+import java.math.BigInteger
+import kotlin.test.*
+
+/** The one-tap buttons: they save for the next app, and they buy back what a reset took. */
+class GrowthHelpTest {
+    private val e = Engine(RuleSet.growthV1())
+    private val ids = Catalog.apps.filter { it.unlockLevel <= 24 }.map { it.id }
+    private fun game(wallet: BigInteger): GameState {
+        val fresh = e.newGame(1_800_000_000_000L, 1)
+        return fresh.copy(level = 24, wallet = wallet, appLevels = ids.take(8).associateWith { 20 }, active = ids.take(minOf(8, e.maxSlots(fresh.copy(level = 24)))),
+            backup = Backup(bestLevel = 24, resets = 2)).withAccount { it.copy(collectedApps = ids.toSet()) }
+    }
+    private fun later(price: BigInteger, s: GameState) = (price - s.wallet).max(BigInteger.ZERO) to e.deckPower(s)
+
+    @Test fun raisingTheWholeDeckNeverPushesTheNextAppAway() {
+        val wanted = assertNotNull(e.wantedApp(game(BigInteger.ZERO))); val price = e.appPrice(game(BigInteger.ZERO), wanted.id)
+        for (percent in listOf(1, 10, 35, 60, 90, 99)) {
+            val s = game(price * BigInteger.valueOf(percent.toLong()) / BigInteger.valueOf(100))
+            if (e.wantedApp(s)?.id != wanted.id) continue
+            val (next, _) = e.upgradeSaving(s)
+            val (gap, power) = later(price, s); val (gapNext, powerNext) = later(price, next)
+            assertTrue(gapNext * power <= gap * powerNext, "$percent%: $gap/$power -> $gapNext/$powerNext")
+        }
+        val rich = game(price * BigInteger.TWO); val (spent, n) = e.upgradeSaving(rich)
+        val goal = e.wantedApp(rich)!!
+        assertTrue(n == 0 || spent.wallet >= e.appPrice(rich, goal.id), "the price stays in hand")
+    }
+
+    @Test fun oneTapBuysBackTheAppsHadBefore() {
+        val s = game(BigInteger.TEN.pow(30)); val list = e.appsToRebuy(s)
+        assertTrue(list.size >= 2 && list.none { it in s.appLevels })
+        val next = e.rebuyApps(s)
+        assertEquals(s.appLevels.keys + list, next.appLevels.keys)
+        assertTrue(e.canSetDeck(next, next.active) && e.deckPower(next) >= e.deckPower(s))
+        assertTrue(e.appsToRebuy(s.copy(wallet = BigInteger.ZERO)).isEmpty())
+        assertTrue(e.appsToRebuy(e.newGame(1_800_000_000_000L, 1).copy(wallet = BigInteger.TEN.pow(30))).isEmpty(), "nothing on the first run")
+    }
+}

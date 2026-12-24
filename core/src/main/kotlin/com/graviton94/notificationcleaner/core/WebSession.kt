@@ -471,19 +471,21 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
 
     fun buy(appId: String, now: Long, equip: Boolean = false): String {
         val before = tick(now)
-        if (home == null) state = engine.buy(before, appId, equip)
+        val many = appId == REBUY   // everything had before the reset, in one tap
+        if (home == null) state = if (many) engine.rebuyApps(before) else engine.buy(before, appId, equip)
         val bought = state !== before
         val scenes = if (bought) takeScenes(before, now, "app_buy") else emptyList()
         return buildJsonObject {
             put("ok", bought)
-            if (bought) put("telemetryEvent", telemetryEvent("app_buy", appId) {
+            if (bought && many) put("bought", state.appLevels.size - before.appLevels.size)
+            if (bought && !many) put("telemetryEvent", telemetryEvent("app_buy", appId) {
                 put("tier", Catalog.app(appId).tier)
                 put("firstAppBuy", appId !in CollectionRewards.owned(before))
             })
             putProgress(before, now, "app_buy", scenes)
             put("state", snap(state, now))
-            put("equipped", bought && appId in state.active)
-            if (bought) engine.deckOffer(state, appId)?.let { putDeckOffer(state, appId, it) }
+            put("equipped", bought && (many || appId in state.active))
+            if (bought && !many) engine.deckOffer(state, appId)?.let { putDeckOffer(state, appId, it) }
             put("replaced", before.active.firstOrNull { it !in state.active }?.let(::JsonPrimitive) ?: JsonNull)
         }.toString()
     }
@@ -524,7 +526,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     fun upgradeN(appId: String, n: String, now: Long): String = act(now, operation = "upgrade_buy", operationId = if (n == "all") "all" else appId) { s ->
         val (next, done) = when (n) {
             "max" -> engine.upgradeMax(s, appId)
-            "all" -> engine.upgradeAll(s)
+            "all" -> engine.upgradeSaving(s)
             else -> engine.upgradeMany(s, appId, n.toIntOrNull() ?: 1)
         }
         if (done > 0) meta.upgraded(next, done, now) else s
@@ -1107,7 +1109,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
 
     private fun adviseApp(id: String, s: GameState, now: Long, offers: List<ClaimOffer>, current: ActionForecast): NextAction? {
         return when {
-            engine.canBuy(s, id) -> NextAction("buy", id, engine.appPrice(s, id), reason = "goal_ready")
+            // Money for an app is no reason by itself: it has to join the deck now, unless the player chose to save for it.
+            engine.canBuy(s, id) && (id == s.batteryGoalApp || s.appLevels.size < engine.maxSlots(s) || engine.helpsAtOnce(s, id)) -> NextAction("buy", id, engine.appPrice(s, id), reason = "goal_ready")
             offers.any { it.grant != null && it.reward.getValue("p").jsonPrimitive.content != "0" } ->
                 NextAction("claim", "claimAll", reason = "goal_reward")
             else -> current.upgradeToward(goalGap(id, s))
@@ -1346,6 +1349,17 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         return bestOffer
     }
 
+    private val REBUY = "again"
+    /** What a reset now would let the player buy at once: two files and forty files look alike as a number. */
+    private fun resetBuys(s: GameState, now: Long): JsonArray? {
+        if (s.level < engine.rules.resetLevel || engine.backupFilesExact(s).signum() == 0) return null
+        val after = engine.factoryReset(s, now) ?: return null
+        val bought = engine.buyBackupAll(after)
+        return buildJsonArray {
+            for (b in BackupItem.entries) (bought.backup.lv(b) - after.backup.lv(b)).takeIf { it > 0 }?.let { n -> addJsonObject { put("id", b.name); put("n", n) } }
+        }.takeIf { it.isNotEmpty() }
+    }
+
     private var fileKey: Backup? = null
     private var filePrice = BigInteger.ONE
     /** The P a run has to earn before a factory reset pays its first file. It only moves with the backup, so it is kept. */
@@ -1555,7 +1569,10 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             if (home != null) put("challenge", challengeState(s, now))
             val nextActivePrice = engine.upgradeOrder(s).filter { engine.canRank(s, it) }.minOfOrNull { engine.upgradePrice(s, it) }
             putJsonObject("upgradeAll") {
-                put("canBuy", nextActivePrice != null && s.wallet >= nextActivePrice)
+                val can = nextActivePrice != null && s.wallet >= nextActivePrice
+                val saving = if (can && home == null && engine.upgradeSaving(s).second == 0) engine.wantedApp(s) else null
+                put("canBuy", can && saving == null)
+                saving?.let { put("savingFor", it.id) }
                 amount("shortfallP", nextActivePrice?.minus(s.wallet)?.max(BigInteger.ZERO) ?: BigInteger.ZERO)
             }
             val book = home ?: s
@@ -1740,6 +1757,10 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("files", s.backup.files)
             put("resets", s.backup.resets)
             if (r.gameExpansion) put("lifetimeResets", engine.paidFactoryResets(s))
+            if (home == null) engine.appsToRebuy(s).takeIf { it.size >= 2 }?.let { ids -> putJsonObject("rebuy") {
+                put("apps", JsonArray(ids.map(::JsonPrimitive))); amount("cost", ids.fold(BigInteger.ZERO) { sum, id -> sum + engine.appPrice(s, id) })
+            } }
+            if (home == null && s.backup.resets > 0) resetBuys(s, now)?.let { put("resetBuys", it) }
             putJsonArray("backupShop") {
                 BackupItem.entries.filter(engine::backupVisible).forEach { b ->
                     add(buildJsonObject {
@@ -2691,7 +2712,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         firstResetPermille(s)?.let { put("firstResetPermille", it) }
         if (home == null && s.level >= engine.rules.resetLevel) putJsonObject("resetProgress") {   // the goal of a long run: how far to the first file, then how many
             put("permille", if (filesNow.signum() > 0) 1000 else (s.runEarned * BigInteger.valueOf(1000) / firstFileAt(s)).toInt().coerceIn(0, 999))
-            put("suggested", engine.resetSuggested(s) && filesNow.signum() > 0)
+            put("suggested", filesNow.signum() > 0 && (s.backup.resets == 0 || engine.resetSuggested(s)))   // the first one is always worth it
+            put("worth", filesNow.signum() > 0 && filesNow * BigInteger.TWO >= s.backup.lifetimeExact)   // half as many files again as ever earned
         }
         put("backupFilesNow", filesNow.legacyPrestige())
         put("files", s.backup.files)

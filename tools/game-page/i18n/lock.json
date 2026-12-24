@@ -2988,6 +2988,10 @@
 "6a652d9c17",
 "8aaa14b3c6"
 ],
+"ui:fever_press": [
+"f26d6eb1cb",
+"5ced087c45"
+],
 "ui:fever_start": [
 "9ce2582b93",
 "1fe03b61b8"
@@ -7256,6 +7260,10 @@
 "5737afdc02",
 "24a1b4dbd1"
 ],
+"ui:rs_buys": [
+"4f91150ebd",
+"4dcd9e4809"
+],
 "ui:rs_next": [
 "931ee13b66",
 "faad59b702"
@@ -7559,6 +7567,14 @@
 "ui:sh_later": [
 "c79beb7a1a",
 "ed19cfbf81"
+],
+"ui:sh_rebuy": [
+"f2cc91dcaf",
+"b2a2ef2895"
+],
+"ui:sh_rebuy_done": [
+"85273a3823",
+"a94b02374a"
 ],
 "ui:shop_done_go": [
 "9210ecfd40",
@@ -9491,6 +9507,10 @@
 "ui:up_capped_all": [
 "90e4964f0c",
 "2b3e797ddd"
+],
+"ui:up_saving": [
+"d30e179c60",
+"edfffa86a8"
 ],
 "ui:up_tile_apps": [
 "11f167c7e1",
