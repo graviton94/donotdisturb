@@ -26,7 +26,7 @@
 | 게임 저장소 | **`graviton94/donotdisturb`** (옛 이름 `andpjt2`에서 변경. 원격 주소를 새 이름으로 바꿀 것) |
 | main | PR #1로 화면 세션 작업 전체가 합쳐짐 (11-26) |
 | 화면 세션 브랜치 | `ccr-9efafd3c-bh5fdz` |
-| 밸런스 세션 브랜치 | `ccr-balance-port` (아직 main에 안 합쳐짐) |
+| 밸런스 세션 브랜치 | `ccr-balance-port` (옛 규칙 연구 때의 브랜치. 지금 규칙은 화면 세션 브랜치의 성장판 하나) |
 | 웹사이트 저장소 | `graviton94/graviton94.github.io` → 공개 페이지 `https://graviton94.github.io/donotdisturb/` (소개 · `/privacy/` · `/privacy/#delete` · `/terms/`), 옛 `/notificationcleaner/`는 새 주소로 넘어감 |
 | 규칙 | PR은 사용자 요청이 있을 때만. 각 세션은 자기 브랜치에만 푸시 |
 
@@ -47,7 +47,8 @@ keystore/              sideload.jks.gpg · upload.jks.gpg (GPG 잠금, README.md
   - 밸런스 세션: 경제 · 밸런스 · BM 수치(`core`의 RuleSet/commerce/Engine 수치), 시뮬레이터, `docs/balance`
   - `core/WebSession.kt`: 양쪽이 **추가만** 한다
 - **화면 ↔ 코어 계약**: WebSession JSON. 새 필드는 `docs/balance/api-changes.md`에 적고, 큰 수는 `…Short` 짝을 함께 낸다.
-- **브라우저 테스트**
+- **화면 ↔ 개발 서버 ↔ 폰 맞춤 검사**: `python3 tools/bridge_check.py`. 화면이 부르는 이름·인자가 `DevServer.kt`와 `GameBridge.kt`에 똑같이 있는지 비교한다. 셋 중 하나를 고치면 돌린다(`--list`는 전체 목록)
+- **브라우저 테스트** (개발 서버도 폰도 성장판으로 켜진다. `--old-rules`는 옛 연구 재현용)
   - 실행: `gradle -p core run --args="serve 8765 ../app/src/main/assets/game"` 후 `node tools/game-page/<paneltest|bmtest|eventtest|prestigetest|settingstest|bignumtest|ftuetest|metatest|booktest>.js <out>` (paneltest·bmtest: `/api/new?seed=5` + `/api/cheat?level=25` 먼저; booktest: Lv40 + 열린 앱 전부 `/api/buy`)
   - 사전 상태: `/api/new?seed=5`, 필요하면 `/api/cheat?level=N&apps=520,320`
 
@@ -87,7 +88,7 @@ keystore/              sideload.jks.gpg · upload.jks.gpg (GPG 잠금, README.md
 | ID | 시크릿 `ADMOB_APP_ID`, `ADMOB_REWARDED_ID` → **출시(AAB) 빌드에만** 들어감. 디버그 · 테스트 APK는 항상 Google 테스트 광고 |
 | 동의 (UMP) | GDPR 메시지 · 미국 주 메시지 게시 완료 (선택: 기본 + 닫기(동의 안 함)) |
 | 앱 코드 | 실행 시 동의 확인 → 필요한 지역에만 동의 창 → 동의 뒤 광고 초기화 → 보상형 1개 선로드. 설정에 "광고 개인정보 설정"(UMP privacy options) |
-| 보상 흐름 | 페이지 `window.Game.showAd(id)` → `window.onAdResult(id, earned, reason)`. earned=true일 때만 코어 `watchAd` 호출(지급 판정은 코어) |
+| 보상 흐름 | 페이지 `window.Game.showAd(id)` → 보상 확정 순간 폰에 영수증 저장 → `window.onAdResult(id, earned, reason)` → 코어 `watchAd`(지급 판정은 코어, 영수증 하나에 한 번) → 저장 뒤 영수증 지움. 중간에 앱이 꺼지면 다음 실행 때 지급 |
 | 남은 것 | 웹사이트 루트 `app-ads.txt` 확인, 미디에이션(출시 후) |
 
 ### 4-4. 카카오
@@ -97,7 +98,7 @@ keystore/              sideload.jks.gpg · upload.jks.gpg (GPG 잠금, README.md
 | 앱 | Kakao Developers 등록, 카카오 로그인 사용, Android 플랫폼(패키지 위와 같음) |
 | 키 해시 | sideload `W/NsDID/wtK4skP/m4tMxUV63Rc=` · upload `W9E0eVvoO13/ff5tAT/Hu0bhHpQ=` 등록 완료. Play 앱 서명 키 해시는 첫 업로드 뒤 추가 |
 | 시크릿 | `KAKAO_APP_ID`, `KAKAO_ADMIN_KEY`(서버 전용, 앱에 넣지 않음), `KAKAO_NATIVE_APP_KEY`(앱 SDK용) |
-| 코드 | 아직 없음 (로그인 구현 예정) |
+| 코드 | `platform/Account.kt`(폰) · `functions/main.py`의 `login`(카카오 토큰 → 커스텀 토큰) |
 
 ## 5. GitHub Actions · 시크릿
 
@@ -156,7 +157,9 @@ keystore/              sideload.jks.gpg · upload.jks.gpg (GPG 잠금, README.md
 7. 앱 색·티어·권역·콤보 단계별 VFX(밸런스 세션 burst 필드 추가 후 완성) → 스토어 스크린샷(영·한, 라이트·다크 번갈아)
 8. 기타 언어(ja · zh-TW · es)
 
-### 밸런스 세션 · 규칙 B 이식 및 출시 검증
+### 지난 기록 · 옛 규칙(규칙 B, v1.0~v1.7) 출시 검증
+
+> 아래 v1.0~v1.7 수치와 판정은 성장판 이전 규칙의 기록이다. 지금 출시 규칙(`RuleSet.growthV1()`)의 근거로 쓰지 않는다. 지금 기준은 `docs/status/milestones-1223.md`.
 
 - 화면 세션 변경을 `ccr-balance-port`에 병합 후 작업했다. 기준 지시서는 [balance-session-v1.0.md](prompts/balance-session-v1.0.md), 결과와 출시에 남은 조건은 [LAUNCH-V1-REPORT.md](balance/LAUNCH-V1-REPORT.md)에 있다. 84일 시드 8에서 무과금 마지막 앱 중앙 62.50일, 첫 동기화 15.84일로 출시 구간은 미충족이다.
 - 코어에서 같은 앱의 두 줄이 닿으면 즉시 폭발한다. 저장 JSON 외피는 버전 1이고, 규칙 버전 4에서 열린 이전 보드의 폭발 기준을 2로 이관한다.

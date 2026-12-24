@@ -119,6 +119,8 @@ fun GameState.follow(step: ClockStep): GameState {
             rookieDay = start(a.rookieDay), growthEpochDay = start(a.growthEpochDay), installDay = start(a.installDay),
             installAt = past(a.installAt), openingFirstSwipeAt = past(a.openingFirstSwipeAt),
             firstBatteryDepletedAtMs = a.firstBatteryDepletedAtMs?.let(::past),
+            // departedAt is compared with the host's own departure clock, so it moves exactly when that one does
+            settledReturn = a.settledReturn?.let { it.copy(at = past(it.at), departedAt = if (step.whole && it.departedAt > 0) it.departedAt + by else it.departedAt) },
             dailyGoals = goals(a.dailyGoals, days, today + 1), weeklyGoals = goals(a.weeklyGoals, weeks, week + 1),
             processedAdClaims = a.processedAdClaims.mapKeys { day(it.key) },
             miruBond = a.miruBond.copy(memories = a.miruBond.memories.mapValues { past(it.value) }, lastAt = past(a.miruBond.lastAt),

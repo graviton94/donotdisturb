@@ -117,6 +117,16 @@ data class CommerceOffers(
     fun rookieValue(rules: RuleSet): Long = rookieNow + rookieDaily * rookieDays + introUnits(rules) * voucherValue(rules)
 }
 
+/** The last return that was paid. In the save with its payout, so a restart neither pays it again nor loses the ad offer. */
+@Serializable
+data class SettledReturn(
+    /** The host's departure clock, 0 = unknown. */
+    val departedAt: Long,
+    val at: Long,
+    /** What one ad may still add to; 0 once used or closed by a reset. */
+    val paid: BigInteger,
+)
+
 @Serializable
 data class Account(
     val miruBond: MiruBond = MiruBond(),
@@ -217,6 +227,7 @@ data class Account(
     val skill: SkillRecord = SkillRecord(),
     /** Strongest growth this player ever had ([RankedBuild] save), so a reset never costs a place in the rankings. */
     val rankBuild: String = "",
+    val settledReturn: SettledReturn? = null,
 ) {
     fun stars(appId: String) = premium[appId] ?: 0
 }

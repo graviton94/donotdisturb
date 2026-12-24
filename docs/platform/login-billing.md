@@ -13,7 +13,7 @@
 | 클라우드 저장 | Firestore `users/{uid}` = `{save, level, savedAt, app, phone, rev}` | 로그인 직후: 클라우드 없음 → 이 폰 진행 업로드 / 이 폰이 새 게임 → 클라우드 불러오기 / 둘 다 있음 → 플레이어가 고름. 이후 바뀐 것만 15분마다·앱 나갈 때 백업. 다른 폰이 먼저 저장했으면 덮어쓰지 않고 다시 고르게 함 |
 | 계정 삭제 | 설정 › 계정 › 계정 삭제(두 번 누르기) → `deleteAccount` | 클라우드 저장과 Firebase 사용자 삭제. 이 폰 게임은 게스트로 남음 (Play 정책: 앱 안 삭제) |
 | 규칙 | `firestore.rules` | `users/{uid}`는 본인만, 필드·크기 제한, 나머지 전부 금지 |
-| 결제 | `platform/Billing.kt` (Play Billing 8) | 페이지 `Game.purchase` → Play 결제창 → **코어가 지급**(`WebSession.buy*`, claim id 1회) → 소비(일회성) / 확인(구독). 앱 재시작·복귀 때 미처리 결제 복구 |
+| 결제 | `platform/Billing.kt` (Play Billing 8) | 페이지 `Game.purchase` → Play 결제창 → **코어가 지급**(`WebSession.grantPurchase`, claim id 1회) → 저장 → 소비(일회성) / 확인(구독). 앱 재시작·복귀 때 미처리 결제 복구 |
 | 가격 표시 | `Game.store()` | Play 현지 가격(₩, $ …)을 화면에 표시. Billing이 없으면(브라우저·개발) 기존 테스트 지급 |
 
 claim id: 일회성 = `play:<purchaseToken>`, 구독 = `play:<orderId>`(갱신마다 새 주문 번호 → 30일씩 지급).

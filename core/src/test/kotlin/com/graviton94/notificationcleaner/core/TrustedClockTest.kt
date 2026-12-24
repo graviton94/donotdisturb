@@ -262,7 +262,8 @@ class TrustedClockTest {
         walk(GameState.serializer().descriptor, "")
         assertTrue(dates.size >= 34, "$dates")
         val job = RecoveryJobProgress(RecoveryJobKind.entries.first(), 0, "alarm")
-        val base = json(SaveCodec.encode(engine.newGame(noon, 1).copy(recoveryJob = job, energy = 1)))
+        val base = json(SaveCodec.encode(engine.newGame(noon, 1).copy(recoveryJob = job, energy = 1)
+            .withAccount { it.copy(settledReturn = SettledReturn(noon - 1, noon, java.math.BigInteger.ONE)) }))
         val from = noon + 100 * DAY_MS; val to = noon
         fun set(o: JsonObject, path: List<String>, v: JsonElement): JsonObject =
             JsonObject(o + (path[0] to if (path.size == 1) v else set(o[path[0]] as? JsonObject ?: JsonObject(emptyMap()), path.drop(1), v)))

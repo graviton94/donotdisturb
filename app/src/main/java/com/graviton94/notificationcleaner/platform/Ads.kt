@@ -71,8 +71,8 @@ class Ads(private val activity: Activity) {
         })
     }
 
-    /** Shows the loaded ad. [done] gets true only when the reward was earned; false if none was ready or it failed. */
-    fun show(onImpression: () -> Unit = {}, done: (earned: Boolean, reason: String) -> Unit) = main.post {
+    /** Shows the loaded ad. [onEarned] comes while it is still on screen; [done] once it is gone, true only when the reward was earned. */
+    fun show(onImpression: () -> Unit = {}, onEarned: () -> Unit = {}, done: (earned: Boolean, reason: String) -> Unit) = main.post {
         val a = ad
         if (a == null) { load(); done(false, if (started.get()) "loading" else "consent"); return@post }
         ad = null
@@ -82,7 +82,7 @@ class Ads(private val activity: Activity) {
             override fun onAdFailedToShowFullScreenContent(e: AdError) { done(false, "show"); load() }
             override fun onAdImpression() = onImpression()
         }
-        a.show(activity) { earned = true }
+        a.show(activity) { if (!earned) { earned = true; onEarned() } }
     }
 
     private companion object { const val TAG = "Ads" }

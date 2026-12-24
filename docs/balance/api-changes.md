@@ -7,6 +7,16 @@
 - `meta.contest.kinds [{id, name, stars, lent?}]`(새 필드): 이번에 겨루는 5종. `lent`는 빌린 앱. `deck`은 예전처럼 내 덱 전체.
 - 일일 도전은 바뀐 것 없음(덱 그대로). 순위 재생기는 같은 코어로 다시 만들어야 함.
 
+## 폰 저장과 지급 (12/24)
+
+화면이 부르는 이름과 인자는 그대로다. 폰(`GameBridge.kt`)과 코어 사이만 바뀌었다.
+
+- **`grantPurchase(productId, receipt, now)` → `PurchaseUpdate {granted, settled}`**: 스토어 결제 지급은 이 함수 하나로 한다. 일일 도전·주간전 도중이나 판매 기간이 끝난 뒤 결제가 확정돼도 본 게임에 지급한다. `settled`가 참일 때만 폰이 저장하고 소비 처리한다. 감사 장면은 다음 `snapshot`에 온다.
+- **`offline(awayMs, now, departedAt)`**, **`unpaidAway(awayMs, departedAt, now)`**: 떠난 시각 하나에 복귀 정산은 한 번. 정산 뒤 앱이 바로 꺼져도 같은 시간을 두 번 주지 않는다.
+- **`Account.settledReturn {departedAt, at, paid}`**: 마지막 복귀 정산. 복귀 광고 2배 제안도 여기서 계산하므로 앱이 꺼져도 남는다. 광고를 받거나 초기화·동기화·새 정산을 하면 닫힌다.
+- 도전이나 주간전이 열려 있을 때의 복귀 정산은 그 회차가 끝난 뒤 `onOfflineReady`로 온다.
+- 세 곳(화면·개발 서버·폰)의 이름과 인자는 `python3 tools/bridge_check.py`가 비교한다.
+
 ## 성장판 하나로 · 덱만 강화 · 산 앱은 보관함 먼저 (12/23, 사용자 승인)
 
 - **규칙은 성장판 하나.** `WebSession()`의 기본값과 개발 서버의 기본값이 `RuleSet.growthV1()`. 폰 앱(`GameBridge.kt`)은 세션을 만들 때 규칙을 따로 넘기지 않으므로 새로 시작·불러오기·데이터 초기화가 모두 성장판으로 켜짐. 옛 규칙은 연구용으로만 `serve … --old-rules`. 예전 저장 호환은 따로 챙기지 않음(공개한 적 없음).
