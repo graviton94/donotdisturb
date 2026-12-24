@@ -340,7 +340,9 @@ fun main(args: Array<String>) {
     }
     if (args.firstOrNull() == "economy-ledger") return economyLedger(java.io.File(args[1]))
     if (args.firstOrNull() == "league-power")
-        return leaguePower(java.io.File(args[1]), args[2].toInt(), args[3].toInt())
+        return leaguePower(java.io.File(args[1]), args[2].toInt(), args[3].toInt(), args.getOrNull(4)?.split(',')?.map(Payer::valueOf) ?: Payer.entries)
+    if (args.firstOrNull() == "contest-fairness") return contestFairness(java.io.File(args[1]), java.io.File(args[2]), args[3].toInt(),
+        args[4].split(',').map(String::toInt).toSet(), args[5].split(',').map(String::toInt))
     if (args.firstOrNull() == "season-pieces")
         return seasonPieces(java.io.File(args[1]), args[2].toInt(), args[3].toInt())
     if (args.firstOrNull() == "opening-presentation")
@@ -357,7 +359,6 @@ fun main(args: Array<String>) {
     if (args.firstOrNull() == "first-wall") return firstWall(java.io.File(args[1]), args[2].toInt(), InputPolicy.valueOf(args[3]))
     if (args.firstOrNull() == "progression-audit") return progressionAudit(java.io.File(args[1]))
     if (args.firstOrNull() == "fever-audit") return feverAudit(java.io.File(args[1]))
-    if (args.firstOrNull() == "weekday-challenge") return weekdayChallengeAudit(java.io.File(args[1]), args[2].toInt())
     if (args.firstOrNull() == "long-growth") return longGrowth(java.io.File(args[1]), args[2].toInt(), args[3].toInt(),
         profilesFor(args.getOrNull(4)), args.getOrNull(5)?.toInt() ?: 4, args.getOrNull(6)?.toInt() ?: 15,
         args.getOrNull(7)?.let(InputPolicy::valueOf) ?: InputPolicy.Best,
@@ -376,8 +377,6 @@ fun main(args: Array<String>) {
         profilesFor(args.getOrNull(4)), (args.getOrNull(5) ?: "Best").split(',').toSet())
     if (args.firstOrNull() == "late-reset-audit") return lateResetAudit(
         java.io.File(args[1]), args[2].toInt(), args[3], args.getOrNull(4))
-    if (args.firstOrNull() == "challenge-star-audit") return challengeStarAudit(java.io.File(args.getOrNull(1) ?: error("Choose a CSV output file")))
-    if (args.firstOrNull() == "challenge-star-proposal") return challengeStarProposal(java.io.File(args.getOrNull(1) ?: error("Choose a CSV output file")))
     if (args.firstOrNull() == "offline-upgrade-audit") return offlineUpgradeAudit(java.io.File(args.getOrNull(1) ?: error("Choose an output directory")))
     if (args.firstOrNull() == "growth-tail-audit") return growthTailAudit(java.io.File(args.getOrNull(1) ?: error("Choose an output directory")))
     if (args.firstOrNull() == "balance-commerce") return balanceCommerce(java.io.File(args.getOrNull(1) ?: error("Choose an output directory")))

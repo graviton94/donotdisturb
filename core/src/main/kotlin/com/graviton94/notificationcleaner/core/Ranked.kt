@@ -9,7 +9,6 @@ import java.math.BigInteger.ZERO
  */
 object RankedBuild {
     const val MAX_BYTES = 48_000
-    private const val MAX_DECK = 12
     /** Not swiped as rows, or paid by taps and visits a move list does not hold. */
     private val offBoard = setOf(EventCard.Drill, EventCard.Birthday, EventCard.Dnd)
     private const val RUN_SWIPES = 100
@@ -35,8 +34,9 @@ object RankedBuild {
     fun decode(text: String): GameState {
         require(text.length <= MAX_BYTES)
         val b = of(SaveCodec.decode(text))
-        require(b.active.size in 1..MAX_DECK && b.active.distinct().size == b.active.size && b.appLevels.keys.containsAll(b.active))
         require(b.appLevels.all { (id, level) -> Catalog.hasApp(id) && level > 0 })
+        // Only a deck the game would accept at this level: with fewer apps than that every swipe matches.
+        require(engine().canSetDeck(b, b.active))
         require(b.account.premium.all { (id, stars) -> Catalog.hasApp(id) && stars in 0..5 })
         require(b.equipped.distinct().size == b.equipped.size && b.events.containsAll(b.equipped))
         return b
@@ -61,14 +61,11 @@ object RankedBuild {
         return StrictMath.floor(1_000 * log + 1e-6).toInt().coerceAtMost(ChallengeRule.MAX_WEEKLY_POINTS)
     }
 
-    private val engines = java.util.concurrent.ConcurrentHashMap<Pair<Int, Int>, Engine>()
-    /** [edition] is RuleSet.growthEdition of the player's game: 0 or 1. */
-    fun engine(edition: Int, spamEverySwipes: Int = 0): Engine {
-        require(edition in 0..1)
-        return engines.getOrPut(edition to spamEverySwipes) {
-            val r = (if (edition == 1) RuleSet.growthV1() else RuleSet.play()).copy(firstRunFreeSwipes = 0)
-            Engine(if (spamEverySwipes > 0) r.copy(spamEverySwipes = spamEverySwipes) else r)
-        }
+    private val engines = java.util.concurrent.ConcurrentHashMap<Int, Engine>()
+    /** Ranked runs know one set of rules, on the phone and on the server. [spamEverySwipes] is the spam week's own pace. */
+    fun engine(spamEverySwipes: Int = 0): Engine = engines.getOrPut(spamEverySwipes) {
+        val r = RuleSet.growthV1().copy(firstRunFreeSwipes = 0)
+        Engine(if (spamEverySwipes > 0) r.copy(spamEverySwipes = spamEverySwipes) else r)
     }
 
     /** The player's own deck on a fresh board. The arrangement and the random order come from [seed], the same for everyone. */

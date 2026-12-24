@@ -24,7 +24,7 @@ class FeelParamsTest {
             swipe.getValue("bridgeP95BudgetMs").jsonPrimitive.int <= swipe.getValue("firstBurstP95BudgetMs").jsonPrimitive.int)
         val hitStops = chain.getValue("hitStops").jsonArray.map { it.jsonObject }
         assertTrue(hitStops.all { it.getValue("ms").jsonPrimitive.int + it.getValue("entryMs").jsonPrimitive.int <= 120 })
-        session.challengeStart(now)
+        session.challengeStartV2(now)
         assertNull(at(now + 1)["feelParams"])
         session.challengeEnd(now + 2)
         assertEquals(config, at(now + 3)["feelParams"])

@@ -292,34 +292,3 @@ fun longGrowth(out: File, days: Int, seeds: Int, profiles: List<Profile>, sessio
         println("complete $prefix $days")
     }
 }
-
-fun weekdayChallengeAudit(output: File, weeks: Int) {
-    val engine = Engine()
-    val meta = Meta(engine)
-    val base = 350L * LONG_DAY_MS + 1_000_000
-    val rows = sequence {
-        for (week in 0 until weeks) for (day in 0..6) {
-            val start = base + (week * 7 + day) * LONG_DAY_MS
-            val rule = ChallengeRule.today(start)
-            for (strategy in listOf("Best", "Random")) {
-                val rng = kotlin.random.Random(25L * week + day)
-                var board = meta.challengeBoard(start)
-                var points = BigInteger.ZERO
-                var moves = 0
-                var now = start
-                while (moves < rule.swipeLimit) {
-                    now += 1_500
-                    if (now >= start + 60_000) break
-                    board = engine.tick(board, now)
-                    val id = if (strategy == "Best") engine.bestTarget(board, now) else board.rows.randomOrNull(rng)?.id
-                    val outcome = id?.let { engine.swipe(board, it, now) } ?: continue
-                    board = outcome.state
-                    moves++
-                    points += rule.raw(outcome)
-                }
-                yield(listOf(week + 1, day, rule.id, strategy, moves, points, rule.points(points, RankedBuild.strength(engine, board))))
-            }
-        }
-    }
-    csv(output, listOf("week", "day", "rule", "strategy", "swipes", "raw_points", "weekly_points"), rows)
-}

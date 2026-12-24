@@ -117,25 +117,7 @@ class Account(private val context: Context) {
         if (wasKakao && kakaoEnabled) UserApiClient.instance.unlink { }
     }
 
-    // ---- weekly daily-challenge ranking: weekly/{week}-L{league}/scores/{uid} (firestore.rules: public read, own best only)
-
-    /** First letter + stars ("김**", "Ja***"); never the e-mail. Players without a name get a short code. */
-    private fun maskedName(): String {
-        val n = auth.currentUser?.displayName?.trim().orEmpty()
-        if (n.isEmpty()) return "#" + (uid ?: "????").takeLast(4)
-        val first = n.substring(0, n.offsetByCodePoints(0, 1))
-        return first + "*".repeat(if (first.any { it.code > 0x2E80 }) 2 else 3)
-    }
-
-    /** Keeps the better of the stored and the new score (the rules refuse anything lower). */
-    suspend fun submitWeekly(board: String, scoreLog: Double, scoreShort: String) {
-        val u = uid ?: return
-        val ref = db.collection("weekly").document(board).collection("scores").document(u)
-        db.runTransaction { tx ->
-            val cur = tx.get(ref).getDouble("scoreLog") ?: -1.0
-            if (scoreLog > cur) tx.set(ref, mapOf("scoreLog" to scoreLog, "score" to scoreShort, "name" to maskedName(), "at" to FieldValue.serverTimestamp()))
-        }.await()
-    }
+    // ---- weekly rankings: weekly/{week}-L1 (daily challenge) and -C1 (contest), scores/{pseudonym} (firestore.rules: public read, server writes)
 
     /** Opens a ranked run ("beginWeeklyL1" or "beginContest"). The answer carries ok, runId and the day or week it is for. */
     suspend fun beginRun(function: String): JSONObject {
@@ -147,13 +129,13 @@ class Account(private val context: Context) {
 
     /** Sends the recorded moves; the server replays them. Returns null when accepted, else the reason. */
     suspend fun submitRun(function: String, runId: String, points: Int, titleId: String, moves: org.json.JSONArray,
-                          build: String, edition: Int): String? {
+                          build: String): String? {
         val list = (0 until moves.length()).map { i ->
             // Int, not Long: the SDK sends a Long wrapped in a typed object the server would refuse
             moves.getJSONObject(i).let { mapOf("rowId" to it.getInt("rowId"), "atMs" to it.getInt("atMs")) }
         }
         val r = functions.getHttpsCallable(function).call(
-            mapOf("runId" to runId, "points" to points, "titleId" to titleId, "moves" to list, "build" to build, "edition" to edition)
+            mapOf("runId" to runId, "points" to points, "titleId" to titleId, "moves" to list, "build" to build)
         ).await().data as? Map<*, *>
         return if (r?.get("accepted") == true) null else (r?.get("reason") as? String ?: "refused")
     }
@@ -173,23 +155,20 @@ class Account(private val context: Context) {
 
     /** Top 20 of the player's league on a board, plus their entry and rank when signed in. [league] is where they would start; an entry made this week keeps its own. */
     suspend fun topWeekly(board: String, league: Int): JSONObject {
-        val l1 = !board.endsWith("-L0")   // L1 and the weekly contest share the server-written shape
         val col = db.collection("weekly").document(board).collection("scores")
-        val key = if (l1) "rankKey" else "scoreLog"
-        val id = uid?.let { if (l1) rankedId(board, it) else it }
+        val key = "rankKey"
+        val id = uid?.let { rankedId(board, it) }
         val mine = id?.let { col.document(it).get().await() }?.takeIf { it.exists() }
         val held = mine?.getLong("league")?.toInt() ?: league
         // the server prefixes rankKey with the league, so one league is one range ("005:" up to "006:")
-        val room: com.google.firebase.firestore.Query =
-            if (l1) col.whereGreaterThanOrEqualTo(key, "%03d:".format(java.util.Locale.ROOT, held)).whereLessThan(key, "%03d:".format(java.util.Locale.ROOT, held + 1)) else col
+        val room = col.whereGreaterThanOrEqualTo(key, "%03d:".format(java.util.Locale.ROOT, held)).whereLessThan(key, "%03d:".format(java.util.Locale.ROOT, held + 1))
         val top = room.orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING).limit(20).get().await()
         // last week's first place of this league, written at settlement under this week's pseudonym
-        val crown = if (l1) runCatching { db.collection("weekly").document(board).collection("champions").document("%03d".format(java.util.Locale.ROOT, held)).get().await() }
-            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.takeIf { it.exists() } else null
+        val crown = runCatching { db.collection("weekly").document(board).collection("champions").document("%03d".format(java.util.Locale.ROOT, held)).get().await() }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.takeIf { it.exists() }
         val king = crown?.getString("id")
         fun row(d: com.google.firebase.firestore.DocumentSnapshot): JSONObject {
-            val display = if (l1) (d.getLong("points") ?: 0L).toString() else d.getString("score").orEmpty()
-            return JSONObject().put("name", d.getString("name").orEmpty()).put("score", display)
+            return JSONObject().put("name", d.getString("name").orEmpty()).put("score", (d.getLong("points") ?: 0L).toString())
                 .put("me", d.id == id).put("champ", d.id == king).put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("face").orEmpty())
         }
         val list = org.json.JSONArray()
@@ -198,7 +177,7 @@ class Account(private val context: Context) {
         crown?.let { out.put("champ", JSONObject().put("name", it.getString("name").orEmpty()).put("score", (it.getLong("points") ?: 0L).toString()).put("face", it.getString("face").orEmpty()).put("me", king == id)) }
         // how many are in the league: the prizes at settlement depend on it (functions/weekly_rank.py tier)
         val size = top.documents.size
-        out.put("of", if (!l1 || size < 20) size.toLong() else runCatching { room.count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count }
+        out.put("of", if (size < 20) size.toLong() else runCatching { room.count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count }
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(size.toLong()))
         val value = mine?.get(key) ?: return out
         val over = room.whereGreaterThan(key, value)
@@ -212,6 +191,38 @@ class Account(private val context: Context) {
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
             ?.documents?.firstOrNull()?.let { out.put("below", row(it).put("rank", above + 2)) }
         return out
+    }
+
+    /**
+     * The contest's record board: the same entries as [topWeekly] read by gainedKey, the points won by swiping in one run.
+     * Everyone is on one list, so no league. Top 50, my place, how many took part and the first three of the week [before].
+     */
+    suspend fun topGained(board: String, before: String): JSONObject {
+        val key = "gainedKey"
+        fun list(b: String) = db.collection("weekly").document(b).collection("scores").orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING)
+        fun row(d: com.google.firebase.firestore.DocumentSnapshot, me: String?) = JSONObject().put("name", d.getString("name").orEmpty())
+            .put("score", (d.getLong("gained") ?: 0L).toString()).put("me", d.id == me)
+            .put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("gainedFace").orEmpty())
+        val id = uid?.let { rankedId(board, it) }
+        val top = list(board).limit(50).get().await().documents
+        val whole = top.size < 50   // the list ends here: nothing left to count
+        val out = JSONObject().put("signedIn", id != null)
+            .put("top", org.json.JSONArray().apply { top.forEach { put(row(it, id)) } })
+            .put("of", if (whole) top.size.toLong() else list(board).count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count)
+        val at = top.indexOfFirst { it.id == id }
+        if (at >= 0) out.put("mine", row(top[at], id).put("rank", at + 1L))
+        else if (!whole && id != null) {
+            val mine = db.collection("weekly").document(board).collection("scores").document(id).get().await()
+            mine.getString(key)?.let {
+                val above = list(board).whereGreaterThan(key, it).count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count
+                out.put("mine", row(mine, id).put("rank", above + 1))
+            }
+        }
+        // last week's names are last week's pseudonyms; the list still opens without them
+        val then = uid?.let { rankedId(before, it) }
+        val last = runCatching { list(before).limit(3).get().await().documents }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(emptyList())
+        return out.put("last", org.json.JSONArray().apply { last.forEach { put(row(it, then)) } })
     }
 
     // ---- cloud save: users/{uid} = { save, level, savedAt, app } (firestore.rules: owner only)

@@ -83,13 +83,12 @@ fun serve(
             "assignPrestigeStar" -> session.assignPrestigeStar(generation ?: -1, q["id"].orEmpty(), app, now)
             "assignPrestigeMutation" -> session.assignPrestigeMutation(generation ?: -1, q["grade"]?.toIntOrNull() ?: 0, app, now)
             "meta" -> session.meta(now)
-            "challengeStart" -> session.challengeStart(now)
             "challengeStartV2" -> session.challengeStartV2(now)
             "claimGrowthMission" -> session.claimGrowthMission(q["period"].orEmpty(), now)
             "claimAchievementRank" -> session.claimAchievementRank(q["id"].orEmpty(), now)
             "challengeEnd" -> session.challengeEnd(now)
             "contestStart" -> session.contestStart(now)
-            "contestEnd" -> session.contestEnd(now)
+            "contestEnd" -> session.contestEnd(now, counted = q["counted"] == "1")   // the phone decides this itself; there is no server here
             "answerCall" -> session.answerCall(q["id"]?.toLongOrNull() ?: -1, now)
             "buyCloud" -> session.buyCloud(q.getValue("item"), now)
             "info" -> """{"version":"dev","package":"devserver"}"""

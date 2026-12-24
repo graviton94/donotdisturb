@@ -5,9 +5,8 @@ from weekly_rank import accept_attempt, board_for, rank_id, season_score
 
 
 class WeeklyLeagueTest(unittest.TestCase):
-    def test_utc_cutover_and_iso_week_boundary(self):
-        self.assertEqual(board_for(date(2026, 12, 7)), "2026-W50-L0")
-        self.assertEqual(board_for(date(2026, 12, 13)), "2026-W50-L0")
+    def test_iso_week_boundary(self):
+        self.assertEqual(board_for(date(2026, 12, 13)), "2026-W50-L1")
         self.assertEqual(board_for(date(2026, 12, 14)), "2026-W51-L1")
         self.assertEqual(board_for(date(2027, 1, 1)), "2026-W53-L1")
 
@@ -56,7 +55,7 @@ class RankedReceiptTest(unittest.TestCase):
         self.day = 1
         self.assertEqual(12, SWIPE_LIMITS[(self.day + 3) % 7])
         self.payload = {"runId": "f" * 32, "points": 20, "titleId": "",
-                        "moves": [{"rowId": 2, "atMs": 30}], "build": "{}", "edition": 0}
+                        "moves": [{"rowId": 2, "atMs": 30}], "build": "{}"}
 
     def test_two_account_attempts_per_utc_day_and_no_reopen(self):
         from weekly_rank import issue_run, open_run
@@ -73,6 +72,7 @@ class RankedReceiptTest(unittest.TestCase):
         from weekly_rank import attempt_shape, reject_run
 
         self.assertTrue(attempt_shape(self.payload))
+        self.assertFalse(attempt_shape({**self.payload, "edition": 1}))   # a run cannot name its own rules
         self.assertIsNone(reject_run(self.payload, self.day, 40))
         self.assertEqual("timing_or_move", reject_run(self.payload, self.day, 29))
         self.assertEqual("window", reject_run(self.payload, self.day, 90_000))
@@ -128,7 +128,7 @@ class CloseTest(unittest.TestCase):
 class ContestTest(unittest.TestCase):
     def setUp(self):
         self.payload = {"runId": "a" * 32, "points": 40, "titleId": "", "moves": [{"rowId": 0, "atMs": 5}, {"rowId": 3, "atMs": 9}],
-                        "build": "{}", "edition": 1}
+                        "build": "{}"}
 
     def test_board_week_and_daily_runs(self):
         from weekly_rank import CONTEST_ATTEMPTS, contest_board, contest_week, issue_run
@@ -148,8 +148,9 @@ class ContestTest(unittest.TestCase):
 
         self.assertTrue(contest_shape(self.payload))
         self.assertFalse(contest_shape({**self.payload, "points": 1_000_001}))
-        self.assertFalse(contest_shape({**self.payload, "extra": 1}))
-        for bad in ({"build": ""}, {"build": "x" * 48_001}, {"build": 3}, {"edition": 2}, {"edition": True}):
+        for extra in ({"extra": 1}, {"edition": 1}, {"gained": 40}):
+            self.assertFalse(contest_shape({**self.payload, **extra}))
+        for bad in ({"build": ""}, {"build": "x" * 48_001}, {"build": 3}):
             self.assertFalse(contest_shape({**self.payload, **bad}))
         self.assertIsNone(reject_contest(self.payload, 10))
         self.assertEqual("timing_or_move", reject_contest(self.payload, 8))
@@ -161,12 +162,41 @@ class ContestTest(unittest.TestCase):
     def test_replay_and_order(self):
         from weekly_rank import contest_key, contest_reason
 
-        self.assertIsNone(contest_reason(self.payload, {"points": 40, "swipeLimit": 30}))
-        self.assertEqual("score_mismatch", contest_reason(self.payload, {"points": 41, "swipeLimit": 30}))
+        self.assertIsNone(contest_reason(self.payload, {"points": 40, "swipeLimit": 30, "gained": 0}))
+        self.assertEqual("score_mismatch", contest_reason(self.payload, {"points": 41, "swipeLimit": 30, "gained": 10}))
         self.assertEqual("invalid_board_replay", contest_reason(self.payload, None))
-        with self.assertRaises(ValueError):
-            contest_reason(self.payload, {"points": 40, "swipeLimit": 40})
+        for bad in ({"swipeLimit": 40}, {"gained": None}, {"gained": "10"}, {"gained": True}, {"gained": -1}, {"gained": 41}):
+            with self.assertRaises(ValueError):
+                contest_reason(self.payload, {"points": 40, "swipeLimit": 30, "gained": 10, **bad})
         keys = [contest_key(900, 5, "b"), contest_key(900, 9, "z"), contest_key(80, 1, "a")]
+        self.assertEqual(keys, sorted(keys, reverse=True))
+
+    def test_the_record_board_keeps_its_own_best(self):
+        from weekly_rank import contest_entry
+
+        def run(points, gained, league=2, app="phone"):
+            return {"points": points, "gained": gained, "league": league, "face": f"{app}:1"}
+
+        first, entry = contest_entry({}, run(9_000, 500), 5, "me")
+        self.assertEqual({"best": 9_000, "gained": 500, "league": 2}, first)
+        self.assertEqual({"points", "face", "league", "rankKey", "gained", "gainedFace", "gainedKey"}, set(entry))
+        # a better swipe on a weaker deck moves the record only, a bigger game moves the score only
+        kept, entry = contest_entry(first, run(8_800, 700, app="memo"), 6, "me")
+        self.assertEqual({"best": 9_000, "gained": 700, "league": 2}, kept)
+        self.assertEqual({"gained": 700, "gainedFace": "memo:1", "gainedKey": entry["gainedKey"]}, entry)
+        kept, entry = contest_entry(kept, run(9_500, 600, league=3), 7, "me")
+        self.assertEqual({"best": 9_500, "gained": 700, "league": 2}, kept)
+        self.assertEqual({"points", "face", "league", "rankKey"}, set(entry))
+        self.assertEqual((kept, {}), contest_entry(kept, run(9_500, 700), 8, "me"))
+        self.assertNotIn("gainedKey", contest_entry({}, run(4_000, 0), 5, "me")[1])   # nothing was won by swiping
+
+    def test_the_record_board_is_one_list_whatever_the_league(self):
+        from weekly_rank import contest_entry
+
+        def key(gained, at, league, who):
+            return contest_entry({}, {"points": 5_000 * (league + 1), "gained": gained, "league": league, "face": ""}, at, who)[1]["gainedKey"]
+
+        keys = [key(1_200, 9, 0, "a"), key(900, 5, 7, "b"), key(900, 6, 1, "c"), key(80, 1, 9, "d")]
         self.assertEqual(keys, sorted(keys, reverse=True))
 
     def test_face_is_three_apps_or_nothing(self):

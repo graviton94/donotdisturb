@@ -3,6 +3,7 @@ package com.graviton94.notificationcleaner.core
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
@@ -24,14 +25,21 @@ class RankReplayTest {
             val verified = RankReplay.verify(RankRun(day, moves, output.getValue("build").jsonPrimitive.content))
             assertEquals(output.getValue("weeklyPoints").jsonPrimitive.int, verified.points)
             assertEquals(ChallengeRule.today(at).swipeLimit, verified.swipeLimit)
+            assertNull(verified.gained, "only the weekly contest has a record board")
         }
     }
 
-    private val build = RankedBuild.encode(RankedBuild.of(Engine(RuleSet.play()).newGame(0, 3)))
+    private val build = RankedBuild.encode(RankedBuild.of(Engine(RuleSet.growthV1()).newGame(0, 3)))
 
     @Test fun impossibleRowsTimingAndBudgetAreRejected() {
         assertFailsWith<IllegalArgumentException> { RankReplay.verify(RankRun(0, listOf(RankMove(999, 1)), build)) }
         assertFailsWith<IllegalArgumentException> { RankReplay.verify(RankRun(0, listOf(RankMove(1, 60_000)), build)) }
         assertFailsWith<IllegalArgumentException> { RankReplay.verify(RankRun(1, List(13) { RankMove(1, 1) }, build)) }
+    }
+
+    @Test fun aRunCannotNameItsOwnRules() {
+        val run = """{"utcDay":0,"moves":[{"rowId":1,"atMs":1}],"build":${Json.encodeToString(build)}"""
+        assertEquals(RankMove(1, 1), Json.decodeFromString<RankRun>("$run}").moves.single())
+        assertFailsWith<IllegalArgumentException> { Json.decodeFromString<RankRun>("""$run,"edition":0}""") }
     }
 }

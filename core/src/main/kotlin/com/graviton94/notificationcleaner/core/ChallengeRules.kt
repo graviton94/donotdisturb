@@ -3,7 +3,7 @@ package com.graviton94.notificationcleaner.core
 import java.math.BigInteger
 import java.math.BigInteger.ZERO
 
-/** Opt-in league. Existing clients continue to play and post L0 until the host supports L1. */
+/** The daily challenge's rule of the day. */
 enum class ChallengeRule(val id: String, val swipeLimit: Int, private val weight: Long = 1) {
     Classic("classic", 40),
     Physical("physical", 40),
@@ -44,17 +44,11 @@ enum class ChallengeRule(val id: String, val swipeLimit: Int, private val weight
 }
 
 /** One 60-second run of the day's rule on the player's own deck. */
-class DailyPlay(val day: Long, build: GameState, edition: Int, val rule: ChallengeRule = ChallengeRule.today(day * DAY_MS)) :
-    RankedPlay(RankedBuild.engine(edition), build, RankedBuild.board(RankedBuild.engine(edition), build, day * DAY_MS, 0x5EED0000L + day),
+class DailyPlay(val day: Long, build: GameState, val rule: ChallengeRule = ChallengeRule.today(day * DAY_MS)) :
+    RankedPlay(RankedBuild.engine(), build, RankedBuild.board(RankedBuild.engine(), build, day * DAY_MS, 0x5EED0000L + day),
         day * DAY_MS, rule.swipeLimit, RANK_RUN_MS, hasFever = false) {
     var raw: BigInteger = ZERO
         private set
     override val points get() = rule.points(raw, strength)
     override fun score(o: SwipeOutcome) { raw += rule.raw(o) }
-}
-
-/** UTC Monday shared with the Functions cutoff. Old boards keep their existing scores and rewards. */
-object ChallengeLeague {
-    private val l1From = java.time.LocalDate.of(2026, 12, 14).toEpochDay()
-    fun at(now: Long): String = if (dayOf(now) >= l1From) "L1" else "L0"
 }

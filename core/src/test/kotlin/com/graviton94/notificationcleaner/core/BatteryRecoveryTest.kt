@@ -68,7 +68,7 @@ class BatteryRecoveryTest {
         val free = read(session.swipe(original.rows.first().id, now))
         assertFalse(free.getValue("telemetryEvent").jsonObject.getValue("firstBatteryDepleted").jsonPrimitive.boolean)
 
-        assertTrue(read(session.challengeStart(now + 1)).getValue("ok").jsonPrimitive.boolean)
+        assertTrue(read(session.challengeStartV2(now + 1)).getValue("ok").jsonPrimitive.boolean)
         assertNull(read(session.snapshot(now + 1))["batteryRecovery"])
         val challenge = read(session.swipe(session.state.rows.first().id, now + 2))
         assertNull(challenge["telemetryEvent"])
@@ -257,7 +257,7 @@ class BatteryRecoveryTest {
 
         val chosen = base.copy(batteryGoalApp = "flash")
         val session = WebSession(engine, chosen, now)
-        assertTrue(read(session.challengeStart(now)).getValue("ok").jsonPrimitive.boolean)
+        assertTrue(read(session.challengeStartV2(now)).getValue("ok").jsonPrimitive.boolean)
         assertNull(goal(session.snapshot(now)))
         assertFalse(read(session.setBatteryGoal(null, now)).getValue("ok").jsonPrimitive.boolean)
         assertEquals("flash", session.saveState().batteryGoalApp)

@@ -7,6 +7,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class WebSessionTest {
@@ -305,37 +306,39 @@ class WebSessionTest {
         val w = WebSession(state = Engine().newGame(t0, 11), now = t0)
         val mainSave = w.save()
         val m = parse(w.meta(t0))
-        assertEquals(2, m.getValue("keys").jsonPrimitive.content.toInt())
+        assertEquals(2, m.getValue("l1Keys").jsonPrimitive.content.toInt())
         assertEquals(9, m.getValue("achievements").jsonArray.size)
-        assertEquals("true", parse(w.challengeStart(t0)).getValue("ok").jsonPrimitive.content)
-        assertEquals("active", parse(w.challengeStart(t0)).getValue("reason").jsonPrimitive.content)
-        assertEquals(40, w.state.level)                     // the shared challenge board
-        assertEquals(1, SaveCodec.decode(w.save()).level)   // a save mid-run still writes the main game
+        val rows = w.state.rows
+        assertEquals("true", parse(w.challengeStartV2(t0)).getValue("ok").jsonPrimitive.content)
+        assertEquals("active", parse(w.challengeStartV2(t0)).getValue("reason").jsonPrimitive.content)
+        assertNotEquals(rows, w.state.rows)                     // the day's board
+        assertEquals(rows, SaveCodec.decode(w.save()).rows)     // a save mid-run still writes the main game
         val id = parse(w.snapshot(t0 + 1000)).getValue("rows").jsonArray.first().jsonObject.getValue("id").jsonPrimitive.long
         w.swipe(id, t0 + 1000)
         val e = parse(w.challengeEnd(t0 + 60_000))
         assertEquals("true", e.getValue("ok").jsonPrimitive.content)
-        assertEquals(1, w.state.level)
+        assertEquals(rows, w.state.rows)
         assertTrue(w.state.account.pieces >= 1)
-        assertEquals(1, parse(w.meta(t0 + 60_000)).getValue("keys").jsonPrimitive.content.toInt())
+        assertEquals(1, parse(w.meta(t0 + 60_000)).getValue("l1Keys").jsonPrimitive.content.toInt())
+        w.challengeStartV2(t0 + 61_000); w.challengeEnd(t0 + 62_000)
+        assertEquals("keys", parse(w.challengeStartV2(t0 + 63_000)).getValue("reason").jsonPrimitive.content)
         assertTrue(mainSave.isNotEmpty())
     }
 
-    @Test fun dailyChallengeUsesOnlyItsFixedDeckAndClock() {
-        val e = Engine(RuleSet.live())
+    @Test fun dailyChallengeUsesOnlyItsOwnClockAndLeavesTheMainGameAlone() {
+        val e = Engine(RuleSet.growthV1())
         val main = e.newGame(t0, 77).copy(energy = 4, nextChargeAt = t0 + 90_000, feverGaugeBp = 8_250,
             prestigeRhythm = PrestigeRhythm(activeMs = 3_000_000, resetSuggested = true),
             wallet = java.math.BigInteger.TEN, level = 32)
         val a = WebSession(e, main, t0)
-        val b = WebSession(now = t0 + 1_000)
-        a.challengeStart(t0)
-        b.challengeStart(t0 + 1_000)
-        assertEquals(a.state.rows, b.state.rows)
-        assertEquals(a.state.active, b.state.active)
+        val b = WebSession(e, e.newGame(t0, 78).copy(level = 32), t0 + 1_000)
+        a.challengeStartV2(t0)
+        b.challengeStartV2(t0 + 1_000)
+        assertEquals(a.state.rows, b.state.rows, "the same deck meets the same board, whatever the main game looks like")
         assertTrue(a.state.rows.all { it.app in a.state.active })
         assertEquals("true", parse(a.panel(t0)).getValue("challenge").jsonObject.getValue("batteryUnlimited").jsonPrimitive.content)
         val startEnergy = a.state.energy
-        repeat(45) { i ->
+        repeat(ChallengeRule.today(t0).swipeLimit) { i ->
             assertEquals("true", parse(a.swipe(a.state.rows.first().id, t0 + (i + 1) * 1_000)).getValue("ok").jsonPrimitive.content)
         }
         assertEquals(startEnergy, a.state.energy)
