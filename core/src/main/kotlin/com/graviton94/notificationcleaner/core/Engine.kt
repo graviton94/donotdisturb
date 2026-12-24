@@ -130,6 +130,8 @@ data class GameState(
     val backup: Backup = Backup(),
     /** Recent income, for offline settlement: P per minute (moving average over swipes). */
     val earnRate: BigInteger = ZERO,
+    /** What one swipe pays lately, everything included: a short average that keeps up with a run growing by the minute. */
+    val swipePace: BigInteger = ZERO,
     /** Apps whose pro version was bought this run. */
     val pro: Set<String> = emptySet(),
     /** 앱스토어 세일: the next app bought costs half. */
@@ -194,6 +196,9 @@ data class GameState(
 ) {
     fun assist(a: Assist): Int = assists[a] ?: 0
 }
+
+/** Swipes in the short average behind [GameState.swipePace]. */
+internal const val PACE_SWIPES = 30L
 
 /** In-memory inputs for the economy simulator. Production saves and sessions never populate this. */
 data class RunIncomePilot(
@@ -818,6 +823,16 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     private fun rhythmElapsed(s: GameState, now: Long): Long =
         if (s.lastActiveSwipeAt < 0) 0L else (now - s.lastActiveSwipeAt).takeIf { it in 1..(chargeMs(s) + 5_000L) } ?: 0L
 
+    /**
+     * When the replay floor steps over the old wall, as a share of the time the run before took. The first resets pass
+     * their own record early: standing there with nothing to buy is what a second-day player gave up on.
+     */
+    private fun passWallAt(s: GameState, atWall: Double): Double {
+        if (rules.replayShapePermille == 1_000) return .90
+        val early = when (s.backup.resets) { 1 -> .60; 2 -> .70; 3 -> .80; else -> .90 }
+        return maxOf(early, minOf(.90, atWall + .05))
+    }
+
     private fun replayFloor(s: GameState, elapsed: Long, carryLeadMs: Long = 0L): BigInteger {
         val r = s.prestigeRhythm
         if (r.wallLevel <= 1 || r.wallActiveMs <= 0 || s.level > r.wallLevel) return ZERO
@@ -826,7 +841,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val atWall = rules.replayTimePermille / 1_000.0
         val oldLevel = if (time >= atWall) r.wallLevel else
             (1 + (r.wallLevel - 1) * (if (rules.replayShapePermille == 1_000) time / atWall else (time / atWall).pow(rules.replayShapePermille / 1_000.0))).toInt().coerceAtLeast(1)
-        val target = if (time >= .90) oldLevel + 1 else oldLevel
+        val target = if (time >= passWallAt(s, atWall)) oldLevel + 1 else oldLevel
         return rules.levelCeil(target, s.backup.lv(BackupItem.FastBoot))
     }
 
@@ -1055,11 +1070,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return if (item == BackupItem.EnergyCap) next.copy(powerBankReserve = (next.energy - energyCap(next)).coerceAtLeast(0)) else next
     }
 
-    /** Spends backup files on the cheapest open upgrade, again and again, until none is affordable. */
+    /** One of every open upgrade not yet owned, cheapest first, then the cheapest again and again until none is affordable. */
     fun buyBackupAll(s: GameState): GameState {
         var at = s
         while (true) {
-            val next = BackupItem.entries.filter { backupOpen(at, it) }.sortedBy { backupPriceExact(at, it) }.firstNotNullOfOrNull { item -> buyBackup(at, item).takeIf { it !== at } }
+            val next = BackupItem.entries.filter { backupOpen(at, it) }.sortedWith(compareBy({ at.backup.lv(it) > 0 }, { backupPriceExact(at, it) })).firstNotNullOfOrNull { item -> buyBackup(at, item).takeIf { it !== at } }
             at = next ?: return at
         }
     }
@@ -2081,6 +2096,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     BigInteger.valueOf(rules.boostPermille.toLong()) else rateIncome
                 (s.earnRate * BigInteger.valueOf(rateWindow - 1) +
                     neutral * BigInteger.valueOf(rules.referenceClearsPerMinute.toLong())) / BigInteger.valueOf(rateWindow)
+            },
+            swipePace = if (fever || state.challengeBoard) s.swipePace else {
+                val plain = if (now < s.account.boostUntil) earned * BigInteger.valueOf(1_000) / BigInteger.valueOf(rules.boostPermille.toLong()) else earned
+                (s.swipePace * BigInteger.valueOf(PACE_SWIPES - 1) + plain) / BigInteger.valueOf(PACE_SWIPES)
             },
             lastBurstP = lastBurstP,
             echoSwipes = echoSwipes,

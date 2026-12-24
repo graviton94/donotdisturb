@@ -556,7 +556,7 @@ class Shop(private val engine: Engine) {
 
     private fun warp(s: GameState) = grantP(s, warpQuote(s).paid, rules.adLevelCap)
 
-    internal fun room(s: GameState): BigInteger = engine.jackpotRoom(s, rules.adLevelCap)
+    internal fun room(s: GameState, steps: Int = rules.adLevelCap): BigInteger = engine.jackpotRoom(s, steps)
 
     /** P granted outside a swipe; the one-shot level cap still applies (과열 보호). */
     fun grantP(s: GameState, p: BigInteger, levelCap: Int): GameState {

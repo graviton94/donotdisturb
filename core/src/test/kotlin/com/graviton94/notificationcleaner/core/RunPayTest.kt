@@ -42,11 +42,27 @@ class RunPayTest {
         run(s, t); assertTrue(s.state.level in 14..15, "${s.state.level}")
     }
 
+    @Test fun climbingBackToALevelAlreadyReachedMayRiseThree() {
+        fun after(best: Int): Int { val s = WebSession(state = game(rate = Long.MAX_VALUE).let { it.copy(backup = it.backup.copy(bestLevel = best, resets = 1)) }, now = t); run(s, t); return s.state.level }
+        assertTrue(after(14) in 14..15); assertTrue(after(16) in 15..16); assertTrue(after(40) in 16..17, "${after(40)}")
+    }
+
     @Test fun stoppingEarlyKeepsTheRestForTheNextRun() {
         val s = WebSession(state = game(), now = t); val was = s.state.runEarned
         run(s, t, swipes = 15); assertEquals(BigInteger.valueOf(4_000), s.state.runEarned - was)
         run(s, t + hour); assertEquals(BigInteger.valueOf(8_000), s.state.runEarned - was)
         run(s, t + 2 * hour, swipes = 0); assertEquals(BigInteger.valueOf(8_000), s.state.runEarned - was)
+    }
+
+    @Test fun aRunGrowingFastIsPaidByWhatASwipeEarnsNow() {
+        val s = WebSession(state = game(rate = 100).copy(swipePace = BigInteger.valueOf(500)), now = t); val was = s.state.runEarned
+        run(s, t); assertEquals(BigInteger.valueOf(15_000), s.state.runEarned - was, "thirty swipes of 500 P beat eight minutes of 100 P")
+        assertEquals(BigInteger.valueOf(500), s.state.swipePace, "the lent deck does not raise it")
+        // the short average follows the game: after thirty swipes it is most of what they paid each
+        val g = WebSession(state = game(), now = t); val from = g.state.runEarned; var at = t
+        repeat(30) { at += 2_000; json(g.hint(at)).getValue("id").jsonPrimitive.longOrNull?.let { g.swipe(it, at) } }
+        val mean = (g.state.runEarned - from).toDouble() / 30
+        assertTrue(g.state.swipePace.toDouble() in mean * .3..mean * 1.2, "${g.state.swipePace} of $mean")
     }
 
     @Test fun aGameWithNoPaceYetKeepsTodaysPay() {

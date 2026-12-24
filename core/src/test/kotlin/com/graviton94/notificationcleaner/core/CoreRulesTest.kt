@@ -744,7 +744,7 @@ class CoreRulesTest {
     }
 
     @Test
-    fun buyingAllBackupUpgradesTakesTheCheapestFirstUntilNothingIsAffordable() {
+    fun buyingAllBackupUpgradesTakesOneOfEachThenTheCheapestUntilNothingIsAffordable() {
         val s = e.newGame(now, 1).let { it.copy(backup = it.backup.copy(files = 60, resets = 2)) }
         val all = e.buyBackupAll(s)
         val open = BackupItem.entries.filter { e.backupOpen(all, it) }
@@ -752,9 +752,12 @@ class CoreRulesTest {
         assertTrue(open.all { e.backupPriceExact(all, it) > all.backup.filesExact }, "nothing affordable is left")
         assertTrue(all.backup.items.keys.all { e.backupOpen(s, it) }, "a locked upgrade is never bought")
         var again = s
-        while (true) again = open.sortedBy { e.backupPriceExact(again, it) }.firstOrNull { e.backupPriceExact(again, it) <= again.backup.filesExact }?.let { e.buyBackup(again, it) } ?: break
+        while (true) again = open.sortedWith(compareBy({ again.backup.lv(it) > 0 }, { e.backupPriceExact(again, it) })).firstOrNull { e.backupPriceExact(again, it) <= again.backup.filesExact }?.let { e.buyBackup(again, it) } ?: break
         assertEquals(again.backup.items, all.backup.items)
         assertEquals(all, e.buyBackupAll(all))
+        val ten = e.buyBackupAll(e.newGame(now, 1, Backup(files = 10, resets = 1)))   // the usual first reset: one of each of the four, nothing left over
+        for (item in listOf(BackupItem.Value, BackupItem.FastBoot, BackupItem.StartFunds, BackupItem.Offline)) assertEquals(1, ten.backup.lv(item))
+        assertEquals(java.math.BigInteger.ZERO, ten.backup.filesExact)
     }
 
     @Test

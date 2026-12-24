@@ -81,7 +81,7 @@ internal class FirstDayRun(private val rules: RuleSet, val style: DayStyle, val 
     /** The reset button on a copy of the game: level, files and all. */
     private fun resetWorks(): Boolean {
         val copy = WebSession(engine, s, now)
-        return ok(copy.reset(now)) && copy.state.backup.resets == 1
+        return ok(copy.reset(now)) && copy.state.backup.resets > s.backup.resets   // a reset that pays no file does not count
     }
 
     /** Ads while the shop has any left, then the phone goes down until ten cells are back. */

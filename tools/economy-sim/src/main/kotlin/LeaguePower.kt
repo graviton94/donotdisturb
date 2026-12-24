@@ -1,8 +1,11 @@
+import com.graviton94.notificationcleaner.core.ClockStep
 import com.graviton94.notificationcleaner.core.Engine
 import com.graviton94.notificationcleaner.core.GameState
 import com.graviton94.notificationcleaner.core.RankedBuild
 import com.graviton94.notificationcleaner.core.RuleSet
+import com.graviton94.notificationcleaner.core.SaveCodec
 import com.graviton94.notificationcleaner.core.SwipeOutcome
+import com.graviton94.notificationcleaner.core.follow
 import java.io.File
 
 /** Growth score at the end of each day, the spread the weekly leagues are cut from. Counted as the rankings count it: on the ranked rules, with the strongest growth so far, so a reset costs nothing. */
@@ -23,12 +26,17 @@ private class LeaguePowerAudit(private val payer: Payer, private val seed: Int) 
     override fun endDay(day: Int, state: GameState) {
         keep(state)
         rows += listOf(payer, seed, day, state.level, power)
+        System.getenv("SIM_SAVE")?.let { dir ->   // whole saves moved to today, for playing a grown account by hand: serve --state-file
+            val from = state.lastActiveSwipeAt; val away = 9 * 3_600_000L
+            val to = from + (System.currentTimeMillis() - away - from).floorDiv(86_400_000L) * 86_400_000L
+            if (day in SAVE_DAYS && from > 0) File(dir).apply { mkdirs() }.resolve("$payer-$seed-d$day.json").writeText(SaveCodec.encode(state.follow(ClockStep(from, to, whole = true)), checked = true))
+        }
         if (day in BUILD_DAYS) builds += listOf(payer, seed, day, RankedBuild.encode(best!!)).joinToString("\t")
     }
     override fun swipe(engine: Engine, before: GameState, outcome: SwipeOutcome, now: Long) = Unit
     override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) = keep(before)
 
-    private companion object { val BUILD_DAYS = setOf(1, 3, 7, 14, 28, 56, 84) }
+    private companion object { val SAVE_DAYS = setOf(1, 2, 3, 5, 10, 30); val BUILD_DAYS = setOf(1, 3, 7, 14, 28, 56, 84) }
 }
 
 /**

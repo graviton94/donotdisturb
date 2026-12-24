@@ -13,12 +13,12 @@ data class RunTally(val swipes: Int = 0, val bursts: Int = 0, val spam: Int = 0,
 /**
  * Taking part pays, whatever the place: once a day the weekly contest and the daily challenge are each worth some
  * minutes of the player's own measured income. A lent deck's earnings are far above a young game's, so nothing earned
- * on the board is handed over, and one payment lifts the game by at most [RuleSet.adLevelCap] levels.
+ * on the board is handed over, and one payment lifts the game by at most [steps] levels.
  */
 object RunPay {
-    enum class Run(val id: String, val milliMinutes: Int, val counted: Int) {
-        /** Thirty swipes of the player's own game are worth about four minutes. */
-        Contest("contest", 8_000, 3), Daily("daily", 4_000, 2)
+    /** [milliMinutes] of the long average, or [swipes] of the short one when that is more: just after a reset the long one lags far behind. */
+    enum class Run(val id: String, val milliMinutes: Int, val swipes: Int, val counted: Int) {
+        Contest("contest", 8_000, 30, 3), Daily("daily", 4_000, 15, 2)
     }
     data class Paid(val state: GameState, val p: BigInteger, val goals: List<Mission>)
 
@@ -28,8 +28,12 @@ object RunPay {
     /** Thousandths of today's payment still open. */
     fun left(s: GameState, run: Run, now: Long): Int = 1_000 - (ledger(s, now, s.account.runPaid)[run.id] ?: 0)
 
+    /** One level at most, three while climbing back to a level this player already reached. */
+    private fun steps(shop: Shop, s: GameState) = maxOf(shop.rules.adLevelCap, minOf(3, s.backup.bestLevel - s.level))
+
     fun quote(shop: Shop, s: GameState, run: Run, now: Long, permille: Int = left(s, run, now)): BigInteger =
-        IncomeRewards.amount(s, run.milliMinutes * permille / 1_000).min(shop.room(s))
+        IncomeRewards.amount(s, run.milliMinutes * permille / 1_000)
+            .max(s.swipePace * BigInteger.valueOf(run.swipes.toLong() * permille) / BigInteger.valueOf(1_000)).min(shop.room(s, steps(shop, s)))
 
     /**
      * Pays for the swipes made, so stopping early or running out of time costs only the rest and the next run fills it up.
@@ -43,7 +47,7 @@ object RunPay {
         val share = minOf(left(s, run, now), tally.swipes * 1_000 / limit)
         val p = quote(shop, s, run, now, share)
         val spent = if (p.signum() > 0) share else 0   // nothing measured yet (a game just reset): today's payment waits
-        var next = shop.grantP(s, p, shop.rules.adLevelCap)
+        var next = shop.grantP(s, p, steps(shop, s))
         if (runs < run.counted) next = meta.ranked(next, tally, now)
         val full = (was[run.id] ?: 0) + share >= 1_000 && runs < run.counted
         val goals = if (run == Run.Contest && full) meta.fillable(s, now) else emptyList()

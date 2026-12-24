@@ -12,7 +12,9 @@ import kotlinx.serialization.json.put
 internal object ProgressPresentation {
     private data class Unlock(val id: String, val kind: String, val icon: String, val at: Int) {
         private val key = "${kind}_${id.lowercase(java.util.Locale.ROOT)}"
-        fun json() = buildJsonObject {
+        /** [seen]: opened in an earlier run already. */
+        fun json(seen: Boolean) = buildJsonObject {
+            if (seen) put("seen", true)
             put("id", id); put("kind", kind); put("icon", icon); put("atLevel", at)
             put("nameKey", "unlock_name_$key"); put("descKey", "unlock_desc_$key")
         }
@@ -51,7 +53,9 @@ internal object ProgressPresentation {
         }
         return buildJsonObject {
             put("from", before.level); put("to", after.level); put("source", source)
-            put("unlocks", JsonArray(unlocks.sortedWith(compareBy(Unlock::at, Unlock::kind, Unlock::id)).map(Unlock::json)))
+            val best = before.backup.bestLevel
+            if (after.level <= best) put("again", true)   // still climbing back to where the player has been
+            put("unlocks", JsonArray(unlocks.sortedWith(compareBy(Unlock::at, Unlock::kind, Unlock::id)).map { it.json(seen = it.kind != "pro" && it.at <= best) }))
             // Crossing a level threshold does not mint a separate reward. Swipe/offline/claim payouts are reported by their source.
             put("rewards", JsonArray(emptyList()))
         }
