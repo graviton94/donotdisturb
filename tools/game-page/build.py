@@ -1,12 +1,15 @@
 """Builds the in-app game page: app/src/main/assets/game/ (index.html + icons + fonts + images).
 The page is the approved FX demo (docs/design/fx-demo) driven by the core engine through window.Game or the dev server.
   python3 tools/game-page/build.py
+  python3 tools/game-page/build.py --swap-names   # after a trademark complaint: the spare names of i18n/brand-swap.json
   gradle -p core run --args="serve 8765 ../app/src/main/assets/game"   # play it in a browser
 """
 import json, pathlib, re, shutil, sys
 
 sys.dont_write_bytecode = True
 from miru_copy import sync as check_miru_copy
+if set(sys.argv[1:]) - {"--swap-names"}: raise SystemExit("usage: build.py [--swap-names]")
+SWAP = "--swap-names" in sys.argv[1:]
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "app/src/main/assets/game"
 FX = ROOT / "docs/design/fx-demo"
@@ -62,6 +65,12 @@ for path in sorted((UI / "mascot-f").glob("f*.webp")):
 for name in ("l1", "l2"):
     if webp_size(UI / f"title-loop/{name}.webp")[1] < 1774: problems.append(f"title-loop/{name}.webp is shorter than 1774px")
 if problems: raise SystemExit("build check failed:\n  " + "\n  ".join(problems[:60]) + (f"\n  … {len(problems) - 60} more" if len(problems) > 60 else ""))
+swap = json.loads(i18n_check.SWAP.read_text()) if SWAP else {"apps": {}, "lines": []}
+spare = {}   # old name → new name
+for k, a in swap["apps"].items():
+    spare[json.loads(i18n_check.CATALOG.read_text())["apps"][k]], spare[core["en"]["apps"][k]] = a["ko"], a["en"]
+    core["ko"]["apps"][k] = a["ko"]   # Korean names come from the engine; the page puts these over them
+for x in swap["lines"]: texts[x["app"]][1][x["n"]], texts_l10n["en"][x["app"]][1][x["n"]] = x["ko"], x["en"]
 TITLE_DIR = ROOT / "docs/design/title"
 COSMETICS = ROOT / "docs/design/cosmetics"
 TITLE_BG = COSMETICS / "title-bg"
@@ -92,6 +101,13 @@ page = page.replace("__KIT__", json.dumps(kit))
 page = page.replace("__I18N__", json.dumps(locs, ensure_ascii=False)).replace("__I18N_CORE__", json.dumps(core, ensure_ascii=False)).replace("__TEXTS_L10N__", json.dumps(texts_l10n, ensure_ascii=False)).replace("__SYN_COLORS__", json.dumps(syn_colors, ensure_ascii=False)).replace("__LOGO_LANGS__", json.dumps(sorted(l for l in locs if (ROOT / "docs/design/title" / f"logo-{l}.webp").exists())))
 page = page.replace("__COLORS__", json.dumps(colors)).replace("__TEXTS__", json.dumps(texts, ensure_ascii=False)).replace("__HANDSET__", repr((FX / "handset.b64").read_text().strip())).replace("__PHONE__", (FX / "phone-sfx.json").read_text())
 assert "__" not in re.sub(r"__(proto|dirname)__", "", page.split("<script>")[1])[:0] + "", "placeholder left"
+if SWAP:   # every text is in the page by now: names inside a sentence change too, with the particle the new name asks for
+    def _spare(m):
+        name, pair = spare[m[1]], next((p for p in swap["particles"] if m[2] and m[2] in p), "")
+        return name + (pair[(ord(name[-1]) - 0xAC00) % 28 == 0] if pair else m[2])
+    page = re.sub("(?<![A-Za-z])(" + "|".join(map(re.escape, spare)) + ")(?![A-Za-z])([" + "".join(swap["particles"]) + "]?)", _spare, page)
+    left = [n for n in spare if n in page]
+    if left: raise SystemExit("names left in the page: " + ", ".join(left))
 if OUT.exists(): shutil.rmtree(OUT)
 (OUT / "icons").mkdir(parents=True)
 # Android 11 WebViews (Chrome 83) do not know the inset shorthand (Chrome 87): spell out top/right/bottom/left in front of it
@@ -128,4 +144,4 @@ for name in ("fx.js", "fx.json"):
     packaged = OUT / "img/title-bg" / name
     shutil.copyfile(source, packaged)
     assert packaged.read_bytes() == source.read_bytes(), name
-print("built", OUT, len(page), "bytes,", len(colors), "colours,", len(list((OUT / "icons").glob("*.svg"))), "icons")
+print("built", "with the spare names," if SWAP else "", OUT, len(page), "bytes,", len(colors), "colours,", len(list((OUT / "icons").glob("*.svg"))), "icons")

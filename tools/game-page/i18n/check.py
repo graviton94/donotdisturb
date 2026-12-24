@@ -20,6 +20,7 @@ ROOT = HERE.parents[2]
 CONTENT = ROOT / "docs/content"
 LOCK = HERE / "lock.json"
 CATALOG = HERE / "core-catalog.json"
+SWAP = HERE / "brand-swap.json"   # spare names for a trademark complaint, shown only by build.py --swap-names
 HAN = re.compile(r"[가-힣ㄱ-ㆎ]")
 PH = re.compile(r"\{\d\}")
 TOK = re.compile(r"[+\-−×÷₩$~]?[0-9A-Za-z][0-9A-Za-z.,:%/'’]*(?: [0-9A-Za-z][0-9A-Za-z.,:%/'’]*)*%?")  # = page coreText()
@@ -62,6 +63,19 @@ def content_files(lang):
     return CONTENT / "l10n" / f"{lang}.json", CONTENT / f"app-effects.{lang}.json"
 
 
+def swap_problems(core, cat):
+    """The spare names stay usable while nobody uses them: real app ids, short enough for the board, not taken by another app."""
+    out, spare, ko, en = [], json.loads(SWAP.read_text()), cat.get("apps", {}), core.get("en", {}).get("apps", {})
+    for k, a in spare["apps"].items():
+        if k not in ko: out.append(f"brand-swap: no app {k!r}")
+        if len(a["ko"]) > 6 or len(a["en"]) > 12: out.append(f"brand-swap: {k} is too long for the board (6 Korean, 12 English letters)")
+        if HAN.search(a["en"]): out.append(f"brand-swap: Korean letters in the English name of {k}")
+        if a["ko"] in ko.values() or a["en"] in en.values(): out.append(f"brand-swap: {k} takes a name another app has")
+    for x in spare["lines"]:
+        if x["app"] not in spare["apps"] or HAN.search(x["en"]): out.append(f"brand-swap: bad line for {x['app']}")
+    return out
+
+
 def check(locs, core, page="", write_lock=True):
     """Returns (problems, notes). problems stop the build; notes are informational (untranslated counts)."""
     problems, notes = [], []
@@ -71,6 +85,7 @@ def check(locs, core, page="", write_lock=True):
     if not cat: problems.append("i18n/core-catalog.json missing — run python3 tools/game-page/i18n/core_catalog.py")
     elif cat.get("coreHash") != core_hash():
         problems.append("the core engine changed since core-catalog.json was made — run python3 tools/game-page/i18n/core_catalog.py")
+    if cat: problems += swap_problems(core, cat)
     lock = json.loads(LOCK.read_text()) if LOCK.exists() else {}
     changed = False
     for k in set(re.findall(r"\$t\('([^']+)'", page)) - base.keys(): problems.append(f"code uses unknown key {k!r}")
