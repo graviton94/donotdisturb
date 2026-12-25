@@ -515,8 +515,8 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     audit?.jellyGuide(pendingJellyGuide != null, follows, follows && cue?.pairBurst(o.beats) == true)
                 }
                 audit?.swipe(engine, s, o, t)
-                val won = if (engine.rules.growthEdition == 1) AppMedals.record(o.state, o, shop).first else o.state   // as WebSession pays them
-                s = if (screenOnly) meta.record(won, o, t) else won
+                s = if (screenOnly) meta.record(o.state, o, t) else o.state
+                if (engine.rules.growthEdition == 1) s = AppMedals.record(s, o, shop).first   // after meta, as WebSession does: meta starts again from o.state
                 if (stopAtLv124) tl.bestSwipeP = tl.bestSwipeP.max(o.earned)
                 observe()
                 if (reachedTarget(day)) break@play

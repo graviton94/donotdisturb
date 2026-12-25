@@ -11,12 +11,13 @@ on:
       - 'firestore.indexes.json'
       - '.github/workflows/functions.yml'
   # A push deploys from main only. By hand it also runs on a branch: backup = daily Firestore backup and delete protection,
+  # smoke = a made-up player calls the deployed server,
   # verifier = the private Cloud Run service that replays ranked runs with this commit's core. Deploy it BEFORE the functions.
   workflow_dispatch:
     inputs:
       target:
         type: choice
-        options: [check, deploy, backup, verifier]
+        options: [check, deploy, backup, verifier, smoke]
         default: check
 
 permissions:
@@ -55,6 +56,24 @@ jobs:
           gcloud firestore databases update --database='(default)' --delete-protection --quiet >/dev/null
           echo "schedules:"; gcloud firestore backups schedules list --database='(default)' --format='value(dailyRecurrence,retention)'
           echo "delete protection:"; gcloud firestore databases describe --database='(default)' --format='value(deleteProtectionState)'
+
+  smoke:
+    if: inputs.target == 'smoke'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Who may call each function
+        run: |
+          P=$(gcloud config get-value project 2>/dev/null)
+          for s in $(gcloud run services list --project "$P" --region us-central1 --format='value(metadata.name)'); do
+            echo "$s: $(gcloud run services get-iam-policy "$s" --project "$P" --region us-central1 --flatten='bindings[].members' --format='value(bindings.members)' 2>/dev/null | grep -c allUsers || true) public"
+          done
+      - run: pip install -q "google-auth[requests]" && python3 tools/ops/server_smoke.py
 
   verifier:
     if: inputs.target == 'verifier'

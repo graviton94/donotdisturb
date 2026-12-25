@@ -37,7 +37,8 @@ def account(path, **body):
 def call(name, token, data=None):
     r = requests.post(f"https://{REGION}-{P}.cloudfunctions.net/{name}", json={"data": data}, headers={"Authorization": f"Bearer {token}"} if token else {}, timeout=70)
     try: body = r.json()
-    except ValueError: body = {}
+    except ValueError: body = "not our code: " + " ".join(r.text.split())[:150]   # the door in front of the function
+    if isinstance(body, str): return r.status_code, {"why": body}
     return r.status_code, body.get("result", body.get("error", body))
 
 
@@ -50,6 +51,12 @@ now = int(time.time())
 UID = f"smoke-{now}"
 ticket = jwt.encode(creds.signer, {"iss": creds.service_account_email, "sub": creds.service_account_email, "uid": UID, "iat": now, "exp": now + 3600,
                                    "aud": "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit"}).decode()
+# a function made a moment ago can stay closed for a minute or two: wait until the newest ones let calls in
+for name in ("verifyPlayPurchase", "adoptGuest", "social", "beginContest"):
+    for _ in range(18):
+        if "why" not in call(name, None)[1]: break
+        time.sleep(10)
+    else: check(f"{name} lets the app in", False, call(name, None))
 guest, player = account("signUp"), account("signInWithCustomToken", token=ticket)
 check("a guest account opens", "idToken" in guest, guest)
 check("a signed-in account opens", "idToken" in player, player)
@@ -60,7 +67,7 @@ try:
     code, got = call("verifyPlayPurchase", g, receipt)
     check("a made-up purchase is refused by Play itself", code == 200 and got.get("reason") in ("unknown_purchase", "invalid_token"), (code, got))
     code, got = call("verifyPlayPurchase", None, receipt)
-    check("no account, no purchase check", code == 401, (code, got))
+    check("no account, no purchase check", code == 401 and "why" not in got, (code, got))
     code, got = call("playEntitlement", t)
     check("passes and refunds answer", code == 200 and got.get("revokedOneTimeClaims") == [], (code, got))
     code, got = call("adoptGuest", t, {"guest": guest["localId"]})
