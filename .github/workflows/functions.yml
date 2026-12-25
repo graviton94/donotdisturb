@@ -197,6 +197,12 @@ jobs:
             exit 1
           fi
 
+      - name: A made-up player walks through the server (and is deleted again)
+        if: steps.sa.outputs.ok == 'true'
+        env:
+          DND_REGION: ${{ vars.DND_REGION }}
+        run: functions/venv/bin/python tools/ops/server_smoke.py
+
       - name: Can the functions sign login tokens? (Service Account Token Creator on itself)
         if: steps.sa.outputs.ok == 'true'
         run: |
