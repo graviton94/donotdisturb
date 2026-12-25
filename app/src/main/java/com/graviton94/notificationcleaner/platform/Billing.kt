@@ -37,7 +37,7 @@ class Billing(
     context: Context,
     private val now: () -> Long,
     private val grant: (Product, String) -> WebSession.PurchaseUpdate,
-    private val reconcilePass: (Product?, String?, Long) -> Boolean,
+    private val reconcilePass: (Product?, String?, Long, Boolean) -> Boolean,
 ) : PurchasesUpdatedListener {
     /** kind: "data" (pack id) · "starter" · "rookie" · "pass" (month/Turbo/Ultra). */
     data class Product(val playId: String, val type: String, val kind: String, val coreId: String)
@@ -176,10 +176,10 @@ class Billing(
 
     private fun syncSubscription(p: Purchase?): Boolean {
         currentSub = p
-        if (p == null) return reconcilePass(null, null, 0)
+        if (p == null) return reconcilePass(null, null, 0, false)
         val product = product(p) ?: return false
         val ok = reconcilePass(product, "play:" + (p.orderId ?: p.purchaseToken),
-            estimatedPeriodEnd(p.purchaseTime, now()))
+            estimatedPeriodEnd(p.purchaseTime, now()), p.isAutoRenewing)
         if (!p.isAcknowledged) {
             client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { ar ->
                 if (ar.responseCode != 0) Log.w(TAG, "ack ${ar.responseCode}")

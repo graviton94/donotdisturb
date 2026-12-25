@@ -197,11 +197,12 @@ class GrowthPathTest {
             next
         }
         assertEquals(40,run(0..83).account.starVouchers)
-        assertEquals(2,run(0..83 step 2).account.starVouchers)
+        assertEquals(2,run(0..83 step 2).account.starVouchers)   // one forgiven day a week never reaches the big days
+        assertEquals(2,run(0..83 step 3).account.starVouchers)
         assertEquals(17,run(0..30).account.starVouchers)
-        val broken = SaveCodec.decode(SaveCodec.encode(run(listOf(0,2,3))))
+        val broken = SaveCodec.decode(SaveCodec.encode(run(listOf(0,3,4))))
         assertEquals(2,broken.account.starVouchers)
-        assertEquals(4,store.claimAttendance(broken,now + 4*DAY_MS).account.starVouchers)
+        assertEquals(4,store.claimAttendance(broken,now + 5*DAY_MS).account.starVouchers)
     }
 
     @Test fun mutationRouteReportsAlternativeCostsWithoutCharging() {

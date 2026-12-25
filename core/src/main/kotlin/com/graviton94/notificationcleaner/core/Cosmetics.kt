@@ -44,13 +44,16 @@ object Cosmetics {
         Cosmetic("deep_sea", CosmeticKind.Backdrop, 14, CosmeticRarity.Rare, 3),
         Cosmetic("heart_burst", CosmeticKind.Burst, 16, CosmeticRarity.Legendary, 3),
     )
+    /** Given by the Ultra pass, never sold for pieces: listed only for those who have it. */
+    const val ULTRA_BURST = "ultra_burst"
+    private val ultra = Cosmetic(ULTRA_BURST, CosmeticKind.Burst, 0, CosmeticRarity.Legendary)
     val items = classic + seasons
     // Art and release timing are pending; test saves can exercise the slots before the examples go on sale.
     internal val expansionExamples = listOf(
         Cosmetic("title_bg_spring_window", CosmeticKind.TitleBackground, 18, CosmeticRarity.Rare, season = 1),
         Cosmetic("miru_outfit_raincoat", CosmeticKind.MiruOutfit, 24, CosmeticRarity.Rare, season = 2),
     )
-    private val byId = (items + expansionExamples).associateBy(Cosmetic::id)
+    private val byId = (items + ultra + expansionExamples).associateBy(Cosmetic::id)
     private val seasonOne = seasons.filter { it.season == 1 }
     private val seasonOnePremiere = setOf("firework_burst", "office_desk", "type_keys")
 
@@ -72,7 +75,7 @@ object Cosmetics {
         val rotation = rotation(now)
         val featuredSet = if (rotation == 0L) 0 else (1 + (rotation - 1) % 3).toInt()
         val unlock = classic.all { it.id in s.account.ownedCosmetics }
-        return items.mapNotNull { item ->
+        return (if (ULTRA_BURST in s.account.ownedCosmetics) items + ultra else items).mapNotNull { item ->
             val from = starts + (item.season - 1) * DAYS
             if (item.season != 0 && day < from && item.id !in s.account.ownedCosmetics) return@mapNotNull null
             val ends = if (item.season == 0) null else from + DAYS

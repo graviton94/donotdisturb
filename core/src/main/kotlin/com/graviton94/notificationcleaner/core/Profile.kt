@@ -50,6 +50,8 @@ object Profiles {
     /** Frames by the highest level ever reached; the rest are [RANK_FRAMES]. */
     val LEVEL_FRAMES = listOf(20, 40, 60, 90, 120)
     val RANK_FRAMES = listOf("rank_top100", "rank_top10", "rank_first")
+    /** Comes with the Ultra pass and stays. */
+    const val ULTRA_FRAME = "ultra"
 
     private fun best(s: GameState) = maxOf(s.level, s.backup.bestLevel)
 
@@ -58,7 +60,7 @@ object Profiles {
         MiruPicture.Need.Reset -> everResets(s).toInt()
         MiruPicture.Need.Sync -> s.backup.cloud.syncs
         MiruPicture.Need.Mastery -> SkillBook.level(s.account.skill)
-        MiruPicture.Need.Top10 -> if (s.account.profile.frames.any { it != "rank_top100" }) 1 else 0
+        MiruPicture.Need.Top10 -> if (s.account.profile.frames.any { it == "rank_top10" || it == "rank_first" }) 1 else 0
         MiruPicture.Need.Invite -> s.account.profile.invited
         MiruPicture.Need.Data -> 0
     }
@@ -124,7 +126,7 @@ object Profiles {
         }
         putJsonArray("frames") {
             LEVEL_FRAMES.forEach { add(buildJsonObject { put("id", "lv$it"); put("level", it); put("owned", ownsFrame(s, "lv$it")) }) }
-            RANK_FRAMES.forEach { add(buildJsonObject { put("id", it); put("owned", ownsFrame(s, it)) }) }
+            (RANK_FRAMES + ULTRA_FRAME).forEach { add(buildJsonObject { put("id", it); put("owned", ownsFrame(s, it)) }) }
         }
         put("giftBattery", GIFT_BATTERY); put("inviteBattery", INVITE_BATTERY); put("welcomeBattery", WELCOME_BATTERY)
     }

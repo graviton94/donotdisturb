@@ -1497,6 +1497,19 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83;visibility:hidden}   /
 /* star cards: name, what changes, then what it takes and the button on one line */
 #sheet-b .it.gst{padding:12px}.gs-row{display:flex;align-items:center;gap:10px;margin-top:9px}.gs-row .gs-gate{flex:1;min-width:0;margin:0;font-size:12.5px;line-height:1.35;word-break:keep-all}#sheet .gs-off{height:42px;margin:9px 0 0;padding:0 14px;font-size:14px;white-space:nowrap}#sheet .gs-row .gs-off{flex:1;margin:0 0 3px;padding:0 8px}.gs-off .pi{margin:0;filter:grayscale(1) opacity(.55)}#sheet .gs-row .gs-rank{flex:1.5;width:auto;height:42px;margin:0 0 3px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}.gs-row .gs-rank .pi{margin:0}
 .pz-Ultra .pz-big{background:none;color:#FFE27A;filter:none}
+.pz-big small{display:block;margin:0 0 1px;font:800 12px/1 var(--font);letter-spacing:0;opacity:.85}
+.pz-only{margin-top:10px;padding:10px;border-radius:16px;background:#FFD23F14;border:1.5px solid #FFD23F66}.pz-only h4{display:flex;align-items:center;gap:6px;margin:0 0 9px;font:900 14px/1 var(--font);color:#FFE27A}.pz-only h4 img{width:20px;height:20px}.pz-only h4 em{margin-left:auto;white-space:nowrap;font:700 12px/1 var(--font);font-style:normal;color:#ffffffb0}
+.pz-only>div{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}.pz-only section,.pz-only button{display:flex;align-items:center;gap:10px;min-width:0;margin:0;padding:8px 10px;border:0;border-radius:12px;background:#ffffff12;color:#fff;font:800 13px/1.25 var(--font);text-align:left;word-break:keep-all}.pz-only button{cursor:pointer}
+.pz-only #ultra-th{flex:none;width:52px;height:56px;border-radius:10px;overflow:hidden}.pz-only #ultra-th canvas{width:86px;height:56px;margin-left:-17px;display:block}.pz-only u{display:inline-flex;align-items:center;gap:2px;margin-top:5px;padding:4px 8px 4px 5px;border-radius:9px;background:#FFD23F;color:#1A1208;font:800 12px/1 var(--font);text-decoration:none;white-space:nowrap}.pz-only u svg{width:12px;height:12px;fill:currentColor}
+.fr-ultra{--fc:#1A1208;background:conic-gradient(from 20deg,#FFD23F,#FFF6C8,#B8860B,#7A4BFF,#FFD23F,#FFF6C8,#B8860B,#FFD23F);box-shadow:0 0 0 2px #1A1208,0 0 10px #FFC83D99}.fr-ultra>u img{width:1.5em;height:1.5em;margin:-.25em 0;object-fit:contain;display:block}
+.am{display:inline-grid;place-items:center;flex:none;width:21px;height:21px;border-radius:50%;color:#fff;font:900 11px/1 var(--font);font-style:normal;background:linear-gradient(#C9C3D6,#8F87A3);box-shadow:inset 0 0 0 2px #ffffff80,0 0 0 1.5px #2A1E14}.am svg{width:13px;height:13px;stroke-width:3.4}.am.big{width:27px;height:27px;font-size:14px}.am.big svg{width:17px;height:17px}
+.am.t1{background:linear-gradient(#F2BE9A,#B8683A)}.am.t2{background:linear-gradient(#E6EDF8,#7F8FAE)}.am.t3{background:linear-gradient(#FFE27A,#E89200)}.am.t4{background:linear-gradient(#A6E8FF,#7C5CFF)}
+.pf-ask .bar[hidden]{display:none}#sheet .book-i>.am{position:absolute;top:4px;right:4px}
+.am-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.am-g button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:12px 6px 10px;border:1px solid var(--g-line);border-radius:18px;background:var(--g-card);color:var(--m-on-surface);cursor:pointer}.am-g .ms-ring{position:relative;width:72px;height:72px}.am-g .ms-ring>img,.am-g .ms-ring>.fr{width:46px;height:46px;border-radius:12px}.am-g .ms-ring>.am{position:absolute;right:-3px;bottom:-3px}.am-g b{max-width:100%;font:800 13px/1.2 var(--font)}.am-g em{font:700 12px/1 var(--font);font-style:normal;color:var(--m-on-sv)}
+.am-g .rw,.ad-md .rw,.am-pop .rw{display:inline-flex;align-items:center;gap:7px;font:900 13px/1 var(--font)}.am-g .rw span,.ad-md .rw span,.am-pop .rw span{display:inline-flex;align-items:center;gap:3px}.am-g .rw img,.ad-md .rw img,.am-pop .rw img{width:17px;height:17px;margin:0}
+#appd .ad-md div{align-items:center;justify-content:flex-start;gap:8px}#appd .ad-md div b{font-size:14px}#appd .ad-md div span{color:inherit;font-weight:900}#appd .ad-md em{margin-left:auto;font:700 12.5px/1 var(--font);font-style:normal;color:var(--m-on-sv)}#appd .ad-md p i{background:linear-gradient(90deg,#9B7BFF,#5CC8FF)}
+.am-ap{position:relative;flex:none;width:48px;height:48px;margin-right:9px}.am-ap>img,.am-ap>.fr{width:46px;height:46px;border-radius:12px}.am-ap>.am{position:absolute;right:-7px;bottom:-5px}
+#sheet .at-miss.ok,#sheet .at-miss.ok svg{color:#14823B;stroke:#14823B}#sheet .pst-bk em{position:absolute;top:10px;right:10px}#pf-pass{min-width:78px;border-radius:14px}.cr-pass{display:flex;align-items:center;gap:9px;width:100%;margin-top:10px;padding:10px 14px;border:1.5px solid #F0B93A;border-radius:16px;background:#FFF6D9;color:#2A1E14;font:800 14px/1.25 var(--font);text-align:left;cursor:pointer}.cr-pass i{margin-left:auto;font-style:normal;color:#B26A00}
 #sheet .ach .cap .pc{width:20px;height:20px;margin:0 2px 0 0}#sheet .ach .medal img{width:40px;height:40px;filter:grayscale(1) opacity(.45)}#sheet .ach.got .medal img{filter:none}
 #sheet .book-i .bdg.buy{top:3px;left:auto;right:3px;transform:none;padding:3px;background:#1FA85A;box-shadow:0 1px 3px #0004}#sheet .book-i .bdg.buy img{display:block;width:15px;height:15px}#sheet .book-i.seen:has(.buy)>img:first-child{filter:none;opacity:1}#sheet .book-i.seen:has(.buy){border:1.5px solid #1FA85A;background:#F1FBF5}
 #sheet .al-i.lock i img{width:80%;height:80%;object-fit:contain;filter:brightness(0);opacity:.13}
@@ -4060,6 +4073,7 @@ function play(o, quiet = false) {
   });
   S = o.state; watchIndicators(S); updateStageHud();
   if (!chal && Array.isArray(o.masteryUp) && !onbLocked()) after(t + 1.5, () => o.masteryUp.forEach(u => medalLater(() => masteryPop(u))));
+  if (!chal && Array.isArray(o.appMedals) && !onbLocked()) after(t + 1.5, () => o.appMedals.slice(0, 3).forEach(u => medalLater(() => amPop(u))));
   if (!chal && Array.isArray(o.masteryNear) && !onbLocked()) after(t + 1.5, () => medalLater(() => masteryNear(o.masteryNear[0]), false));
   if (!quiet && !chal) dareAfter();
 }
@@ -5649,7 +5663,7 @@ const COS_KINDS = ['theme', 'card', 'title', 'chain', 'burst', 'trail', 'sound',
 const COS_K = { theme: $t('cos_kind_theme'), card: $t('cos_kind_card'), title: $t('cos_kind_title'), chain: $t('cos_kind_chain'), burst: $t('cb19_burst'), trail: $t('cb19_trail'), sound: $t('cb19_sound'), backdrop: $t('cb19_backdrop') };
 const COS_N = { mint_shade: $t('cos_mint_shade'), paper_card: $t('cos_paper_card'), quiet_keeper: $t('cos_quiet_keeper'), lime_chain: $t('cos_lime_chain'),
   midnight_shade: $t('cos_midnight_shade'), glass_card: $t('cos_glass_card'), night_curator: $t('cos_night_curator'), violet_chain: $t('cos_violet_chain'),
-  pixel_burst: $t('cb19_pixel_burst'), type_keys: $t('cb19_type_keys'), office_desk: $t('cb19_office_desk'), firework_burst: $t('cb19_firework_burst'),
+  pixel_burst: $t('cb19_pixel_burst'), type_keys: $t('cb19_type_keys'), office_desk: $t('cb19_office_desk'), firework_burst: $t('cb19_firework_burst'), ultra_burst: $t('cb_ultra_burst'),
   pixel_tones: $t('cb19_pixel_tones'), starlight_trail: $t('cb19_starlight_trail'), space_station: $t('cb19_space_station'), lightning_burst: $t('cb19_lightning_burst'),
   bubble_wrap: $t('cb19_bubble_wrap'), prism_trail: $t('cb19_prism_trail'), deep_sea: $t('cb19_deep_sea'), heart_burst: $t('cb19_heart_burst') };
 const COS_CHAIN = { lime_chain: [150, 235, 40], violet_chain: [160, 96, 255] };
@@ -5807,6 +5821,7 @@ function cb19Burst(row, k) {
 }
 const BURST_COLORS = {
     firework_burst:[[255,189,90],[250,100,192],[132,197,255]],
+    ultra_burst:[[255,206,60],[255,246,200],[255,158,46]],
     pixel_burst:[[134,255,198],[158,121,255],[255,226,129]],
     heart_burst:[[255,102,165],[255,190,214],[255,239,245]],
     lightning_burst:[[232,255,139],[138,216,255],[255,255,240]],
@@ -5820,6 +5835,10 @@ function emitCosmeticBurst(id, y, k, spawn, rnd) {
     spawn(kind,195,y,Math.cos(a)*v,Math.sin(a)*v,.42+rnd()*.26,color,4+rnd()*7);
   }
   if (id !== 'pixel_burst') spawn('RING', 195, y, 0, 0, .42, colors[2], 100);
+  if (id === 'ultra_burst') {   // two gold waves and a fan of real coins
+    spawn('RING', 195, y, 0, 0, .56, colors[0], 170); spawn('CORE', 195, y, 0, 0, .3, colors[1], 46);
+    for (let i = 0; i < 14; i++) spawn('BIT', 195 + (i - 6.5) * 9, y, (i - 6.5) * 62 + (rnd() - .5) * 60, -260 - rnd() * 260, .85 + rnd() * .25, colors[0], 8 + rnd() * 4, { sh: 'coin' });
+  }
   return colors[0];
 }
 function cb19Trail(x, y, dx) {
@@ -6044,15 +6063,15 @@ document.addEventListener('visibilitychange', () => cosClips?.wake());
 function endCosTry() {
   if (!cosTry) return;
   cancelAnimationFrame(cosTry.raf);
-  const { scrollTop } = cosTry;
+  const { scrollTop, from } = cosTry;
   cosTry = null;
   $('tryon').classList.remove('on');
   $('cos-live-preview').hidden = true;
-  openSheet('cos').then(() => { $('sheet-b').scrollTop = scrollTop; });
+  openSheet(from).then(() => { $('sheet-b').scrollTop = scrollTop; });
 }
 function tryOn(c) {
   if (c.kind === 'sound' && sound) ac();
-  const scrollTop = $('sheet-b').scrollTop;
+  const scrollTop = $('sheet-b').scrollTop, from = sheetKind === 'pass' ? 'pass' : 'cos';
   closeAll();
   const canvas = $('cos-live-preview'), badge = $('tryon');
   canvas.hidden = false;
@@ -6064,7 +6083,7 @@ function tryOn(c) {
   badge.classList.add('on');
   $('tryon-close').onclick = endCosTry;
   const startedAt = performance.now();
-  const preview = { scrollTop, raf: 0 };
+  const preview = { scrollTop, from, raf: 0 };
   cosTry = preview;
   scene.draw(0);
   function frame(now) {
@@ -6219,8 +6238,8 @@ function renderCos(b) {
   const cm = { ...cm0, items: cm0.items.filter(c => TITLE_OUTFITS.has(c.id) || !c.id.startsWith('miru_outfit_')) };
   $('sheet-w').innerHTML = walletCaps('cos', P.state);
   const season = cm.items.filter(c => c.season > 0), last = Math.max(0, ...season.map(c => c.rotation || c.season)), now = P.state.now || Date.now();
-  const base = cm.items.filter(c => !c.season), have = base.filter(c => c.owned).length;
-  const LIST = { season: season.filter(c => !c.archive && (c.featured || c.revealed === false)), classic: base, archive: season.filter(c => c.archive),
+  const base = cm.items.filter(c => !c.season && c.id !== 'ultra_burst'), have = base.filter(c => c.owned).length;
+  const LIST = { season: season.filter(c => !c.archive && (c.featured || c.revealed === false)), classic: cm.items.filter(c => !c.season), archive: season.filter(c => c.archive),
     looks: [...Object.keys(TITLE_SKINS.effects), ...TITLE_SKINS.outfits].map(id => ({ id, look: TITLE_SKINS.outfits.includes(id) ? 'outfit' : 'bg' })) };
   const TAB_N = { season: () => $t('cb19_current'), classic: () => $t('cb19_classic'), archive: () => $t('cb19_archive'), looks: () => $t('look_collection') };
   const tabKeys = ['season', 'classic', 'archive', 'looks'].filter(k => LIST[k].length); if (!tabKeys.includes(cosmeticTab)) cosmeticTab = tabKeys[0];
@@ -6267,13 +6286,14 @@ function renderBook(b) {
   const miles = bk.milestones.map(z => { const can = !z.claimed && have >= z.at;
     return `<div class="bm-i ${z.claimed ? 'done' : can ? 'can' : ''}"><b>${$t('book_n_apps', z.at)}</b><div class="rw">${rw(z.reward)}</div>${z.claimed ? `<span class="ok">${IC.check}${$t('book_claimed')}</span>`
       : can ? `<button class="mbtn green shine pulse" data-act="claimBook" data-at="${z.at}">${$t('book_claim_reward')}</button>` : `<span class="left"><i style="width:${Math.min(100, have / z.at * 100)}%"></i><u>${have}/${z.at}</u></span>`}</div>`; }).join('');
-  b.innerHTML = `<div class="book-hero pst pst-bk"><img class="bk-miru" src="img/ui/mascot/j05.webp" alt=""><b>${have}<small style="font-size:16px"> / ${total}</small></b><div class="bk"><div class="note">${$t('book_collected', bpct)}</div><div class="prog"><i style="width:${bpct}%"></i></div></div></div>`
+  b.innerHTML = `<div class="book-hero pst pst-bk"><img class="bk-miru" src="img/ui/mascot/j05.webp" alt=""><b>${have}<small style="font-size:16px"> / ${total}</small></b><div class="bk"><div class="note">${$t('book_collected', bpct)}</div><div class="prog"><i style="width:${bpct}%"></i></div></div>${bk.medalCount ? `<em>${amCoin(3)}${bk.medalCount}</em>` : ''}</div>` + amNext()
     + (miles ? `<div class="h3">${$t('book_rewards')}</div><div class="bm-row">${miles}</div>` : '')
     + tiers.map(t => { const list = apps.filter(a => a.tier === t); const n = list.filter(a => a.owned).length;
       return `<div class="h3">${$t('tier_2', t)} <span class="note">${n}/${list.length}</span></div><div class="book-g">${list.map(a => {
         const lock = !a.owned && !a.open, cls = a.owned ? 'own' : lock ? 'lock' : 'seen';
-        const tag = a.owned ? `<i class="bdg own">${ic('check', 'width:11px;height:11px')}</i>` : !lock && a.price && geq(P.state.wallet, a.price) ? `<i class="bdg buy" aria-label="${$t('book_can_buy')}"><img src="img/bm/currency-p-sm.webp" alt=""></i>` : '';
+        const md = amOf(a.id)?.tier || 0, tag = md ? amCoin(md) : a.owned ? `<i class="bdg own">${ic('check', 'width:11px;height:11px')}</i>` : !lock && a.price && geq(P.state.wallet, a.price) ? `<i class="bdg buy" aria-label="${$t('book_can_buy')}"><img src="img/bm/currency-p-sm.webp" alt=""></i>` : '';
         return `<button class="book-i ${cls}" data-book="${a.id}" data-lv="${a.minResets > everResets(P) ? 'r' + a.minResets : a.unlockLevel}">${ico(a.id)}${tag}<span>${lock ? '???' : a.name}</span></button>`; }).join('')}</div>`; }).join('');
+  b.querySelectorAll('[data-am]').forEach(x => x.onclick = () => appDetail(x.dataset.am));
   b.querySelectorAll('[data-book]').forEach(x => x.addEventListener('click', () => {
     if (!x.classList.contains('lock')) return appDetail(x.dataset.book);
     const lv = x.dataset.lv; sfx.snap(); toast(lv[0] === 'r' ? $t('book_opens_reset', lv.slice(1)) : $t('book_opens_lv', lv));
@@ -6589,7 +6609,7 @@ function appDetail(id) {
       <div class="caps">${tierCap(a.tier)}${synCaps(a)}${a.active ? `<span class="cap">${$t('in_deck')}</span>` : ''}${!a.owned && !lock && a.startLevel > 1 ? `<span class="cap">${$t('ad_start_lv', a.startLevel)}</span>` : ''}</div>
       ${msgs.length ? `<div class="ad-ms">${msgs.map(m => `<div class="msg">${ico(a.id, 0)}<span><b>${a.name}<i>${$t('now')}</i></b>${m}</span></div>`).join('')}</div>` : ''}</div>
     <div class="ad-b">${res ? `<div class="fx"><em>${$t('unique_effect')}</em>${trig ? `<span class="w">${trig}</span>` : ''}<span class="t">${res}</span>${fx && fx[2] ? `<span class="n">${fx[2]}</span>` : ''}</div>` : ''}
-    ${a.owned ? `<div class="ad-lv"><div><b>Lv ${a.level}</b><span>${$t('milestone_value', next)}</span></div><p><i style="width:${Math.max(4, Math.round((a.level - prev) / Math.max(1, next - prev) * 100))}%"></i></p>${a.incomePerMinShort && a.active ? `<small>${$t('ad_income')}<b>${$t('income_per_min', a.incomePerMinShort)}</b></small>` : ''}</div>` : ''}
+    ${a.owned ? `<div class="ad-lv"><div><b>Lv ${a.level}</b><span>${$t('milestone_value', next)}</span></div><p><i style="width:${Math.max(4, Math.round((a.level - prev) / Math.max(1, next - prev) * 100))}%"></i></p>${a.incomePerMinShort && a.active ? `<small>${$t('ad_income')}<b>${$t('income_per_min', a.incomePerMinShort)}</b></small>` : ''}</div>` : ''}${amRow(id)}
     ${mates.length ? `<div class="ad-syn"><span>${$t('appd_mates', a.cat)}${a.synCat ? `<b>+${a.synCat}%</b>` : ''}</span><div>${mates.map(m => ico(m.id)).join('')}<i>+</i>${ico(a.id)}</div></div>` : ''}
     ${!lock && !a.active && a.deckOffer ? offHTML(a.deckOffer, a.id) : ''}
     <div class="act ${putIn ? 'two' : ''}">${putIn ? `<button class="put ${a.deckOffer.permille > 0 ? 'up' : ''}" data-ad-in>${$t('off_put')}</button>` : ''}${act}</div></div></div>`;
@@ -6608,10 +6628,10 @@ const GLOGO = '<svg class="ic" viewBox="0 0 48 48" style="width:20px;height:20px
 const KLOGO = '<svg class="ic" viewBox="0 0 24 24" style="width:20px;height:20px;vertical-align:-4px;margin-right:8px"><path fill="#191919" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>';
 // ---- profile and friends: the pictures and frames live in the save, the name and the friends on the server (functions/social.py) ----
 const PIC_ART = { hello: 'a01', box: 'g02', cloud: 'g06', think: 'a08', watch: 'j03', medal: 'j04', trophy: 'b09', heart: 'n05', friends: 'i03', present: 'i07', big_heart: 'n08', night: 'c11', sleepy: 'g12', headphones: 'p01', cards: 'g07', glasses: 'k02', star: 'k03' };
-const FRAME_TAG = { rank_top100: '100', rank_top10: '10', rank_first: '1' };
+const FRAME_TAG = { rank_top100: '100', rank_top10: '10', rank_first: '1', ultra: '<img src="img/bm/perk-crown.webp" alt="">' };
 // {picture, frame} as they come from a save or a stranger: whatever is unknown falls back to the plain picture
 function avatar(x, w) {
-  const [kind, id] = String(x?.picture || '').split(':'), fr = /^(lv(20|40|60|90|120)|rank_(top100|top10|first))$/.test(x?.frame || '') ? x.frame : '';
+  const [kind, id] = String(x?.picture || '').split(':'), fr = /^(lv(20|40|60|90|120)|rank_(top100|top10|first)|ultra)$/.test(x?.frame || '') ? x.frame : '';
   const pic = kind === 'app' && P?.apps?.some(a => a.id === id) ? `<span><div class="ap">${ico(id, 0)}</div></span>` : `<span><img class="mi" src="img/ui/mascot/${kind === 'miru' && Object.hasOwn(PIC_ART, id) ? PIC_ART[id] : 'a01'}.webp" alt=""></span>`;
   return `<div class="av ${fr ? 'fr-' + fr : ''}"${w ? ` style="--w:${w}px"` : ''}>${pic}${fr === 'rank_first' ? '<img class="kc" src="img/ui/crown.webp" alt="">' : ''}${fr ? `<u>${FRAME_TAG[fr] || fr.slice(2)}</u>` : ''}</div>`;
 }
@@ -6655,7 +6675,7 @@ async function renderMe(b) {
 function lookHTML() {
   const worn = pfSel ? { picture: PF.picture, frame: PF.frame, ...pfSel.look } : PF, nick = goodNick(SOC?.name), lg = P.meta?.contest?.league;
   const it = pfSel?.item, ask = !it ? '' : it.need === 'data' ? `<div class="pf-ask"><div class="t">${$t('pf_new_miru')}</div><button class="mbtn gold" id="pf-buy"><img src="img/bm/currency-data.webp" alt="">${it.goal}</button></div>`
-    : `<div class="pf-ask"><div class="t">${it.need ? $t(PF_NEED[it.need], it.goal) : it.level ? $t('pf_need_level', it.level) : $t('pf_need_top10')}<span class="bar"><i style="width:${Math.round(100 * (it.need ? it.now / Math.max(1, it.goal) : it.level ? Math.min(1, PF.best / it.level) : 0))}%"></i></span></div><b>${it.need ? it.now + '/' + it.goal : it.level ? 'Lv ' + PF.best : ''}</b></div>`;
+    : `<div class="pf-ask"><div class="t">${it.need ? $t(PF_NEED[it.need], it.goal) : it.level ? $t('pf_need_level', it.level) : $t(it.id === 'ultra' ? 'pf_need_ultra' : 'pf_need_top10')}<span class="bar"${it.id === 'ultra' ? ' hidden' : ''}><i style="width:${Math.round(100 * (it.need ? it.now / Math.max(1, it.goal) : it.level ? Math.min(1, PF.best / it.level) : 0))}%"></i></span></div>${it.id === 'ultra' ? `<button class="mbtn gold" id="pf-pass">${$t('pf_see_ultra')}</button>` : `<b>${it.need ? it.now + '/' + it.goal : it.level ? 'Lv ' + PF.best : ''}</b>`}</div>`;
   const cell = (x, look, tag) => `<button class="${x.owned ? '' : x.need === 'data' ? 'sale' : 'shut'} ${(look.picture ? PF.picture === x.id : PF.frame === x.id) ? 'on' : ''} ${it === x ? 'sel' : ''}" data-pf="${x.id}">${avatar(look)}<em>${x.owned ? '' : tag}</em></button>`;
   const need = x => x.need === 'data' ? `<img src="img/bm/currency-data.webp" alt="">${x.goal}` : ic('lock');
   const miru = [...PF.miru].sort((x, y) => y.owned - x.owned || (y.need === 'data') - (x.need === 'data')), apps = [...PF.apps.filter(x => x.owned), ...PF.apps.filter(x => !x.owned).slice(0, 5)];
@@ -6667,6 +6687,7 @@ function lookHTML() {
 }
 function wireLook(b) {
   const again = () => renderMe(b), all = [...PF.miru, ...PF.apps, ...PF.frames];
+  const pp = $('pf-pass'); if (pp) pp.onclick = () => openSheet('pass');
   const nm = $('pf-name'); if (nm) nm.onclick = () => { if (!socOn()) { meTab = 'friends'; return again(); } if (SOC?.nameDays && goodNick(SOC.name)) return toast($t('pf_name_days', SOC.nameDays), 'info'); pfName = true; again().then(() => $('pf-in')?.focus()); };
   const sv = $('pf-save'); if (sv) { const go = async () => { const v = $('pf-in').value.normalize('NFC').trim(); if (v === SOC?.name) { pfName = false; return again(); } if (!goodNick(v)) return socWhy({ reason: 'name' }); sv.disabled = true; const r = await social('profile', { name: v }); if (!r.ok) { sv.disabled = false; return socWhy(r); } pfName = false; sfx.stamp(); toast($t('pf_name_done'), 'ok'); track('profile_name', {}); again(); }; sv.onclick = go; $('pf-in').onkeydown = e => { if (e.key === 'Enter') go(); }; }
   const wear = async look => { const o = 'frame' in look ? await api('wearProfile', { frame: look.frame }) : await api('wearProfile', { picture: look.picture }); if (o.ok) { applyState(o.state); if (PF) Object.assign(PF, look); sfx.snap(); pfPush(); } pfSel = null; again(); };
@@ -6881,7 +6902,7 @@ const ic = (k, st = '') => (IC[k] || IC.info).replace('<svg ', `<svg class="ic" 
 // promo tags (were image stickers): same signature, drawn in CSS so they follow the theme and never misalign
 // value chip: how much more you get than the base price (trend-up icon, bold multiplier); same chip on packs and offers
 const TREND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>';
-const vchip = (x, size = '') => `<span class="vchip ${size}">${TREND}<b>${xStr(x)}${$t('times_suffix')}</b>${$t('value')}</span>`;
+const vchip = (x, size = '') => `<span class="vchip ${size}">${TREND}<b>${$t('pv_up_to', xStr(x))}</b>${$t('value')}</span>`;
 function sticker(kind, lines, w, style = '') {
   const t = Array.isArray(lines) ? lines : [lines];
   if (kind === 'ribbon') return `<span class="pb mtag pb-first">${t[0]}</span>`;
@@ -7026,8 +7047,8 @@ function passValue(k) {
 function passTable(k) {
   const v = passValue(k), n = x => Number(x).toLocaleString(), rows = [];
   if (k !== 'month') rows.push([$t('everything_in_the_monthly_pass'), ic('check', 'width:14px;height:14px')]);
-  if (v.speedPermille) rows.push(...(v.activeIncomeBonusPermille != null ? [[$t('pv_income'), `+${Math.round(v.activeIncomeBonusPermille / 10)}%`], [$t('pv_offline'), passX(v)]] : [[$t('pv_speed', v.speedPermille / 1000), '']]));
-  if (v.prestigePermille) rows.push([$t('pv_backup'), '×' + v.prestigePermille / 1000]);
+  if (v.speedPermille) rows.push(...(v.activeIncomeBonusPermille != null ? [[$t('pv_income'), $t('up_to_v', `+${Math.round(v.activeIncomeBonusPermille / 10)}%`)], [$t('pv_offline'), $t('up_to_v', passX(v))]] : [[$t('pv_speed', v.speedPermille / 1000), '']]));
+  if (v.prestigePermille) rows.push([$t('pv_backup'), $t('up_to_v', '×' + v.prestigePermille / 1000)]);
   rows.push([$t('pv_now'), DIMG + n(v.dataNow)], [$t('pv_daily', n(v.dataDaily), v.days), DIMG + n(v.dataDaily * v.days)]);
   if (v.overclockHoursDaily) rows.push([$t('pv_oc', v.overclockHoursDaily), $t('pv_hours', v.overclockHoursDaily * v.days)]);
   if (v.adFree) rows.push([$t('pv_adfree', (P.bm.ads || []).length || 8), ic('check', 'width:14px;height:14px')]);
@@ -7036,7 +7057,7 @@ function passTable(k) {
 }
 // pass cards, one design per tier: the dearer the pass, the richer the card (gold → electric → obsidian holo)
 const PERK_FALLBACK = { 'ad-free': 'img/ui/ad.webp', 'daily-data': 'img/bm/currency-data.webp', 'instant-data': 'img/bm/currency-data.webp', overclock: 'img/bm/boost-income-boost.webp', speed: 'img/bm/boost-time-warp.webp', prestige: 'img/bm/currency-backup.webp', crown: 'img/bm/badge-star-on.webp' };
-const perkImg = id => id === 'offline' ? '<img src="img/bm/boost-offline-double.webp" alt="">' : `<img src="img/bm/perk-${id}.webp" onerror="this.onerror=null;this.src='${PERK_FALLBACK[id]}'" alt="">`;
+const perkImg = id => id[0] === '<' ? id : id === 'offline' ? '<img src="img/bm/boost-offline-double.webp" alt="">' : `<img src="img/bm/perk-${id}.webp" onerror="this.onerror=null;this.src='${PERK_FALLBACK[id]}'" alt="">`;
 // 12/18 (api-changes §2): the speed pass is NOT a faster game. Up to +N% active income and ×M offline settlement time.
 const passBig = (v, old) => v && v.activeIncomeBonusPermille != null ? '+' + Math.round(v.activeIncomeBonusPermille / 10) + '%' : old;
 const passSpeedLine = (k, v, old) => $sl('copy', k) || (v && v.offlineTimePermille != null ? $t('pass_income_offline', Math.round(v.activeIncomeBonusPermille / 10), (v.offlineTimePermille / 1000).toLocaleString(I18N.lang)) : old);
@@ -7051,20 +7072,23 @@ function renderPass(b) {
     Ultra: { name: $t('ultra_pass'), tag: $t('pz_tag_ultra'), hook: $t('pz_hook_away'), art: 'ultra', big: m.passValues?.Ultra?.offlineTimePermille ? passX(m.passValues.Ultra) : '×8', won: 99000, active: m.speedPass === 'Ultra',
       perks: [...passSpeedPerks(m.passValues?.Ultra, passSpeedLine('Ultra', null, $t('game_speed_8_all_day'))), ['prestige', $t('backup_files_gb_4')], ['daily-data', $t('data_200_daily')], ['ad-free', $t('everything_in_the_monthly_pass')]] },
   };
+  // what only Ultra has, shown as it will look: the frame around my own picture and the burst; both stay after the pass
+  const only = `<div class="pz-only"><h4>${perkImg('crown')}${$t('pz_only')}<em>${$t('pz_only_stay')}</em></h4><div><section>${avatar({ picture: S?.look?.picture || PF?.picture || 'miru:hello', frame: 'ultra' }, 56)}<span>${$t('pz_only_frame')}</span></section><button data-ultra-try><i id="ultra-th"></i><span>${$t('pz_only_burst')}<u>${svg('M8 5v14l11-7z')}${$t('cos_try')}</u></span></button></div></div>`;
   const RANK = ['month', 'Turbo', 'Ultra'], now = m.speedPass || (m.passActive ? 'month' : ''), nowAt = RANK.indexOf(now);
   const card = kind => {
     const c = T[kind], v = passValue(kind), id = passId(kind), price = priceOf(id, c.won), krw = !STORE.prices[id] || /₩/.test(STORE.prices[id]);
-    const art = `<div class="pz-art">${c.big ? `<b class="pz-big">${c.big}</b>` : ''}<img src="img/bm/pass-${c.art}.webp" onerror="this.onerror=null;${c.fb ? `this.src='${c.fb}'` : `this.remove()`}" alt=""></div>`;
+    const art = `<div class="pz-art">${c.big ? `<b class="pz-big"><small>${$t('up_to')}</small>${c.big}</b>` : ''}<img src="img/bm/pass-${c.art}.webp" onerror="this.onerror=null;${c.fb ? `this.src='${c.fb}'` : `this.remove()`}" alt=""></div>`;
     return `<div class="pz pz-${kind}">
       <div class="pz-band">${kind === 'Ultra' ? perkImg('crown') : ''}${c.tag}</div>
       <div class="pz-head"><div class="pz-txt"><div class="pz-name">${c.name}</div><div class="pz-hook">${c.hook}</div>
         ${kind === 'month' ? `<div class="pz-x"><b>${$t('pv_up_to', xStr(v.valueX))}</b><span>${$t('value')}</span></div>` : ''}</div>${art}</div>
-      <div class="pz-perks">${c.perks.map(([i, t]) => `<div>${perkImg(i)}<span>${t}</span></div>`).join('')}</div>
-      ${RANK.indexOf(kind) > nowAt ? `<button class="pz-buy" data-act="buyPass" data-kind="${kind}"><b>${price}</b><small>${$t('per_30_days')}${nowAt >= 0 ? ' · ' + $t('pz_diff_only') : krw ? ' · ' + $t('pz_per_day', won(Math.round(c.won / 30))) : ''}</small></button>` : `<div class="pz-own">${ic('ok')}<b>${kind === now ? $t('active') : $t('pz_included', T[now].name)}</b>${kind === now && m.passDaysLeft != null ? `<span>${$t(m.passExpiryEstimated ? 'days_left_about' : 'days_left_n', Math.max(1, kind === 'month' ? m.passDaysLeft : m.speedDaysLeft ?? m.passDaysLeft))}</span>` : ''}</div>`}
+      <div class="pz-perks">${c.perks.map(([i, t]) => `<div>${perkImg(i)}<span>${t}</span></div>`).join('')}</div>${kind === 'Ultra' ? only : ''}
+      ${kind === now && passEnding() ? `<button class="pz-buy" data-act="buyPass" data-kind="${kind}"><b>${$t('pe_keep')} ${price}</b><small>${passEndText()}</small></button>` : RANK.indexOf(kind) > nowAt ? `<button class="pz-buy" data-act="buyPass" data-kind="${kind}"><b>${price}</b><small>${$t('per_30_days')}${nowAt >= 0 ? ' · ' + $t('pz_diff_only') : krw ? ' · ' + $t('pz_per_day', won(Math.round(c.won / 30))) : ''}</small></button>` : `<div class="pz-own">${ic('ok')}<b>${kind === now ? $t('active') : $t('pz_included', T[now].name)}</b>${kind === now && m.passDaysLeft != null ? `<span>${$t(m.passExpiryEstimated ? 'days_left_about' : 'days_left_n', Math.max(1, kind === 'month' ? m.passDaysLeft : m.speedDaysLeft ?? m.passDaysLeft))}</span>` : ''}</div>`}
       ${passTable(kind)}</div>`;
   };
   b.innerHTML = card('month') + card('Turbo') + card('Ultra')
     + foot([$t('30_days_auto_renews_cancel'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
+  const burst = { id: 'ultra_burst', kind: 'burst' }; $('ultra-th').append(cosThumb(burst)); b.querySelector('[data-ultra-try]').onclick = () => tryOn(burst);
 }
 // growth edition (growthEdition=1): the core's starDisplay / rankPath / starOffer, copy from the growth dictionary ($g, starLine)
 const GROW = () => P?.state?.growthEdition === 1;
@@ -7444,7 +7468,7 @@ function renderAttend(b) {
         return `<div class="${i ? '' : 'now'}"><span>${w}</span><div>${(i && got.length > 2 ? [['ui/gift', got[0][1]]] : got).map(g => `<p><img src="img/${g[0]}.webp" alt=""><b>${g[1]}</b></p>`).join('')}</div>${!i && m.claimedToday ? sticker('stamp', $t('check_in_2'), 44, 'right:-6px;bottom:-6px;transform:rotate(-12deg)') : ''}</div>`; }).join('')}</div>
       ${m.claimedToday ? `<button class="btn big skin off" disabled>${$t('checked_in')}</button>` : `<button class="btn big skin claim fx-shine" data-act="attend">${$t('check_in_day', m.today)}</button>`}
       ${missionCard(m, P.growth)}
-    </div><div class="at-miss">${svg('M8 3v4M16 3v4M4 9h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10 12l4 4M14 12l-4 4')}${$t('at_missed')}</div>
+    </div><div class="at-miss ${m.graceNow ? 'ok' : ''}">${svg(`M8 3v4M16 3v4M4 9h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z${m.graceNow ? 'M8.500 14l2.500 2.500 4.500-4.500' : 'M10 12l4 4M14 12l-4 4'}`)}${$t(m.graceNow ? 'at_grace_now' : 'at_missed')}</div>
     <div class="board">${m.board.map(cell).join('')}</div>`;
   const bank = b.querySelector(':scope>.g19-card'); if (bank) b.querySelector('.att-actions').after(bank);   // the check-in comes first
 }
@@ -7817,11 +7841,33 @@ function noteAdGrant(slot) {
   track('ad_grant', { slot, attempt_id: lastAdId, outcome: 'granted' });
   AN.watchedAd = true;
   localStorage.setItem('watched_ad', '1');
-  const g = adHabit(), day = Math.floor(Date.now() / 864e5); g.n++; if (!g.d.includes(day)) g.d = [...g.d, day].slice(-3); localStorage.setItem('adHabit', JSON.stringify(g));
 }
-// someone who keeps taking video rewards (three of them, on two days or more) is the one the monthly pass helps: only then is it named (bible 17 §12)
-function adHabit() { try { const g = JSON.parse(localStorage.getItem('adHabit')); if (g && g.n >= 0 && Array.isArray(g.d)) return g; } catch (_) {} return { n: 0, d: [] }; }
-const adFan = () => { const g = adHabit(); return g.n >= 3 && g.d.length >= 2; };
+// The monthly pass is named where it helps, and seldom: only after the first reset, once in three days, once in two weeks when it was passed over three times.
+const nudge = () => { try { return JSON.parse(localStorage.getItem('passNudge')) || {}; } catch (_) { return {}; } };
+const nudgeOpen = () => { const n = nudge(); return !!P?.bm && !P.bm.passActive && everResets(P) > 0 && Date.now() - (n.at || 0) > (n.n > 2 ? 14 : 3) * 864e5; };
+function nudgeKeep(why) { localStorage.setItem('passNudge', JSON.stringify({ at: Date.now(), n: (nudge().n || 0) + 1, why })); track('pass_nudge', { why }); }
+const nudgeGo = why => { localStorage.setItem('passNudge', JSON.stringify({ at: Date.now(), n: 0, why })); track('pass_nudge_open', { why }); openSheet('pass'); };
+const PASS_I = '<img src="img/bm/meta-pass.webp" alt="" style="width:24px;height:24px;margin:0 -2px">';
+// a pass that runs out is said twice, three days before and on the last day; one that renews by itself only once, with the word payment in it
+const passLeft = () => P?.bm?.passActive ? (P.bm.passUntil || 0) - Date.now() : 0;
+const passEnding = () => passLeft() > 0 && passLeft() <= 3 * 864e5 && !P.bm.passRenews;
+const passEndText = () => { const d = Math.ceil(passLeft() / 864e5); return d <= 1 ? $t('pe_today') : $t('pe_left', d); };
+let stall = { lv: 0, at: 0 };
+function passTalk() {
+  if (!P?.bm || !S || BOOTQ.has('noftue') && !BOOTQ.has('passtalk') || chal || ev || onbActive() || growOn || laneFold || miruQ.length || sheetKind || uiModalOpen()) return;
+  const left = passLeft(), day = 864e5;
+  if (left > 0 && left <= 3 * day) {
+    const last = left <= day, key = Math.round(P.bm.passUntil / day) + (last ? ':0' : ':3'), auto = P.bm.passRenews; if (auto && last || localStorage.getItem('passEnd') === key) return;
+    miruLater('j03', $t(auto ? 'miru_rv_pass_auto' : last ? 'miru_rv_pass_last' : 'miru_rv_pass_end'), null, dropped => { if (dropped) return; localStorage.setItem('passEnd', key); track('pass_end_told', { last, auto }); }, null,
+      { html: `${PASS_I}<span class="cta-label">${auto ? $t('pe_auto', Math.ceil(left / day)) : passEndText() + ' · ' + $t('pe_keep')}</span>`, run: () => openSheet('pass') });
+    return;
+  }
+  if (stall.lv !== S.level) stall = { lv: S.level, at: swipes };
+  if (swipes - stall.at < (BOOTQ.has('passtalk') ? 3 : 150) || S.prestigeRhythm?.resetSuggested || !nudgeOpen()) return;   // a reset is the better advice while it is due
+  stall.at = swipes;
+  miruLater('k02', $t('miru_rv_pass_slow'), null, dropped => { if (!dropped) nudgeKeep('level'); }, null, { html: `${PASS_I}<span class="cta-label">${$t('pn_see')}</span>`, run: () => nudgeGo('level') });
+}
+setInterval(passTalk, 3000);
 const seenUnlocks = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem('dnd19_unlocks') || '[]');
@@ -8808,6 +8854,23 @@ function masteryPop(u) {   // a medal was just earned on the board: the medal it
   const el = $('toasts').lastElementChild; if (!el) return;
   el.querySelector('svg')?.remove(); el.classList.add('ms', 't' + Math.min(4, u.tier)); el.insertAdjacentHTML('afterbegin', medalPic(u.id, u.tier)); sfx.badge(); buzz([14, 30, 20]);
 }
+// every app has its own medal, earned by bursting it (core AppMedals.kt): the coin, the app in its ring, the closest three
+const amCoin = (tier, cls = '') => tier ? `<i class="am t${Math.min(4, tier)} ${cls}">${tier > 4 ? tier - 4 : svg('M6.500 12.500l3.600 3.600 7.400-8')}</i>` : `<i class="am t0 ${cls}"></i>`;
+const amOf = id => P?.book?.medals?.[id], amPct = m => clamp((m.now - m.from) / Math.max(1, m.goal - m.from), 0, 1);
+const amPrize = m => `${m.data ? `<span>${DIMG}${m.data}</span>` : ''}${m.pieces ? `<span>${PIECE}${m.pieces}</span>` : ''}`;
+function amNext() {   // the three closest, the apps in the deck first when it is a tie
+  const own = P.apps.filter(a => amOf(a.id)?.now > 0).map(a => ({ a, m: amOf(a.id) })).sort((x, y) => amPct(y.m) - amPct(x.m) || (y.a.active ? 1 : 0) - (x.a.active ? 1 : 0)).slice(0, 3);
+  return own.length < 3 ? '' : `<div class="h3">${$t('ms_next')} <span class="note">${$t('am_how')}</span></div><div class="am-g">${own.map(({ a, m }) => `<button data-am="${a.id}"><span class="ms-ring" style="--p:${amPct(m) * 100}">${ico(a.id, 0)}${amCoin(m.tier + 1, 'big')}</span><b class="fit1">${a.name}</b><em>${m.now.toLocaleString()}/${m.goal.toLocaleString()}</em><div class="rw">${amPrize(m)}</div></button>`).join('')}</div>`;
+}
+function amRow(id) {   // on the app's own card
+  const m = amOf(id); if (!m) return '';
+  return `<div class="ad-lv ad-md"><div>${amCoin(m.tier + 1)}<b>${medalName(m.tier + 1)}</b><span class="rw">${amPrize(m)}</span><em>${m.now.toLocaleString()}/${m.goal.toLocaleString()}</em></div><p><i style="width:${Math.max(3, Math.round(amPct(m) * 100))}%"></i></p></div>`;
+}
+function amPop(u) {
+  toast(`<b>${appName(u.app)}</b>${$t('ms_got', medalName(u.tier))}<small class="rw">${amPrize(u)}</small>`, 'medal');
+  const el = $('toasts').lastElementChild; if (!el) return;
+  el.querySelector('svg')?.remove(); el.classList.add('ms', 'am-pop'); el.insertAdjacentHTML('afterbegin', `<span class="am-ap">${ico(u.app, 0)}${amCoin(u.tier, 'big')}</span>`); sfx.badge(); buzz([14, 30, 20]);
+}
 const MASTERY_TIER = 3;   // the title comes with the third medal
 const medalPic = (id, tier) => `<span class="ms-m${tier > 4 ? ' st' : ''}">${svg(MASTERY_ART[id])}${tier > 4 ? `<u>${ic('star')}${tier - 4}</u>` : ''}</span>`;
 const masteryPct = a => clamp((a.now - a.from) / Math.max(1, a.goal - a.from), 0, 1);
@@ -9275,7 +9338,7 @@ async function loadContestRank() {
   el.innerHTML = ladder(r, r.league)   // the move is told above the rank, not under the podium
     + (r.signedIn ? '' : `<button class="btn tonal big" id="rank-in" style="margin-top:8px">${$t('rank_sign_in')}</button>`);
   fitLines(el); wireRivals(el, r); const g = $('rank-in'); if (g) g.onclick = () => openSheet('settings');
-  const lost = contestLost(r), by = contestPasser(r); if (mine) contestKeep(r, mine); const rec = $('ct-rec'); if (rec) { rec.innerHTML = contestRecord(contestKey(P.meta.contest)); fitLines(rec); }
+  const lost = contestLost(r), by = contestPasser(r); if (lost && mine) localStorage.setItem('ctFell', JSON.stringify({ w: contestBoard(), r: Number(mine.rank) - lost })); if (mine) contestKeep(r, mine); const rec = $('ct-rec'); if (rec) { rec.innerHTML = contestRecord(contestKey(P.meta.contest)); fitLines(rec); }
   if (mine && me) { const pi = top.findIndex(isPick), pk = pi >= 0 && (inTop < 0 || pi < inTop) ? { ...top[pi], rank: pi + 1 } : null, next = pk || r.next || (inTop > 0 ? { ...top[inTop - 1], rank: inTop } : null) || champGoal(r), gap = next ? Math.max(1, ptsNum(next) - ptsNum(mine) + 1) : 0;
     const after = r.below || (inTop >= 0 && top[inTop + 1] ? { ...top[inTop + 1], rank: inTop + 2 } : null), lead = after ? Math.max(0, ptsNum(mine) - ptsNum(after)) : 0;
     const of = leagueOf(r), at = Number(mine.rank), shut = rankClosed(), up = shut ? null : nextPrize(at, of);
@@ -9364,13 +9427,18 @@ async function endContest() {
   }
   if (!mode.ranked) return;
   const r = await contestRank(), box = $('cr-rank'); if (!box) return;
-  const at = contestMine(r); if (r) contestSeen = r; if (at) contestKeep(r, at);
+  const at = contestMine(r), lostNow = contestLost(r); if (r) contestSeen = r;
+  let fell = null; try { fell = JSON.parse(localStorage.getItem('ctFell')); } catch (_) {} if (lostNow && at) fell = { w: contestBoard(), r: Number(at.rank) - lostNow };
+  localStorage.removeItem('ctFell'); if (at) contestKeep(r, at);
   if (!at) { box.innerHTML = `<div class="note">${$t('contest_later')}</div>`; return; }
   const best = ptsNum(at), rank = Number(at.rank), rose = mode.rankWas > rank, next = r.next || (rank > 1 && r.top?.[rank - 2] ? { ...r.top[rank - 2], rank: rank - 1 } : null), cell = (l, x) => `<div class="cr-c"><span>${l}</span><b class="fit1">${x}</b></div>`,
     aim = mode.caught ? null : (r.top || []).find(x => isPick(x) && ptsNum(x) >= best);   // still ahead: the picked player stays the goal
   box.innerHTML = `<div class="cr-cells">${rose ? '' : cell($t('contest_my_rank'), $t('rank_n', rank))}${aim && !rose || rose && best === o.points ? '' : cell($t('contest_best'), $t('g19_points', best.toLocaleString()))}${aim ? `<div class="cr-c pick">${pickMark()}${rkFace(aim, 32)}<div><span class="fit1">${whoName(aim)}</span><b class="fit1">${$t('contest_gap', (ptsNum(aim) - best + 1).toLocaleString())}</b></div></div>` : next ? cell($t('contest_next', Number(next.rank)), $t('contest_gap', Math.max(1, ptsNum(next) - best + 1).toLocaleString())) : ''}</div>`;
   if (rose) { box.insertAdjacentHTML('afterbegin', `<div class="ct-up"><s>${$t('rank_n', mode.rankWas)}</s><i>→</i><b>${$t('rank_n', rank)}</b></div>`); sfx.stamp(); fanfare(1); }
   resultSay(rank === 1 ? 'first' : mode.caught ? 'caught' : rose ? 'up' : next && ptsNum(next) - best <= 100 ? 'close' : o.points >= best ? 'best' : 'again');
+  if (fell && fell.w === contestBoard() && rank > fell.r && !rose && nudgeOpen()) {   // went to take the place back and did not: growing faster is what helps
+    nudgeKeep('rank'); box.insertAdjacentHTML('beforeend', `<button class="cr-pass">${PASS_I}<span>${$t('pn_rank')}</span><i>›</i></button>`); box.querySelector('.cr-pass').onclick = () => { $('chres').classList.remove('on'); nudgeGo('rank'); };
+  }
   { const cells = box.querySelector('.cr-cells'); if (!cells.children.length) cells.remove(); }   // first place with this very score: the big number above says it all
   fitLines(box); sfx.badge(); if (!reduce && box.firstChild) box.firstChild.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
 }
@@ -10167,7 +10235,8 @@ function renderQuickHelp() {
       else if (SOC?.friends?.length && Date.now() - socAt > 6e5) socFresh().then(() => { if (socWaiting() && panel.querySelector('.be-bat')) openQuickHelp('energy'); });
       const bAd = P?.bm?.ads?.find(a => a.id === 'Battery');   // the one reward that lifts this very wall comes first
       if (bAd && bAd.left > 0) rows.push(['batad', ICONP.gift, $t(P.bm.passActive ? 'be_ad_pass' : 'be_ad', Math.min(bAd.cells || 26, st.energyCap - st.energy))]);
-      if (bAd && bAd.left > 0 && !P.bm.passActive && adFan()) rows.push(['pass', '<img src="img/bm/meta-pass.webp" alt="" style="width:24px;height:24px;margin:0 -2px">', $t('be_pass')]);
+      const again = nudge().why === 'battery' && Date.now() - nudge().at < 36e5;   // the card is drawn again every second or so: the line it showed stays
+      if (bAd && bAd.left > 0 && !P.bm.passActive && (again || nudgeOpen())) { if (!again) nudgeKeep('battery'); rows.push(['pass', PASS_I, $t('be_pass')]); }
       if (!remind.energy && window.Game?.requestMiruReminder) rows.push(['remind', ICONP.bell || 'M12 3a6 6 0 0 0-6 6v3.6L4.5 15.5h15L18 12.6V9a6 6 0 0 0-6-6z', $t('be_remind_ask')]);
       if (inboxCount() > 0) rows.push(['inbox', ICONP.gift, $t('be_inbox', inboxCount())]);
       const ctPay = P?.meta?.contest?.payLeft && L(P.meta.contest.payP) > 0 && !rankClosed() && contestLeft() > 0;
@@ -10252,6 +10321,7 @@ function renderQuickHelp() {
     if (go !== 'inbox') await loadPanel().catch(() => {});
     if (go === 'contest' || go === 'chal') chalTab = go === 'contest' ? 'week' : 'day';
     if (go === 'me') meTab = 'friends';
+    if (go === 'pass') return nudgeGo('battery');
     openSheet(go === 'contest' ? 'chal' : go);
   });
   const goalBtn = panel.querySelector('[data-be-goal]');

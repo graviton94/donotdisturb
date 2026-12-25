@@ -49,6 +49,8 @@ data class AttendReward(val data: Long, val tickets: Map<CreditItem, Int> = empt
 data class DataPack(val id: String, val data: Long, val won: Int)
 
 const val PASS_DAYS = 30
+/** 출석: how often a missed day is let go. */
+const val GRACE_EVERY = 7
 const val FIRST_TOP_UP_MULTIPLIER = 2
 
 data class PassValue(
@@ -134,8 +136,10 @@ data class Account(
     /** App id → premium stars (0..5). */
     val premium: Map<String, Int> = emptyMap(),
     val attendDay: Long = -1,
-    /** Day of the 30-day board reached by the current unbroken streak (0 = not started). A missed day restarts at 1. */
+    /** Day of the 30-day board reached by the current unbroken streak (0 = not started). One missed day in seven is forgiven, else it restarts at 1. */
     val streak: Int = 0,
+    /** The last day a missed day was forgiven. */
+    val graceDay: Long = -1,
     /** Free uses of credit items (from attendance), spent like a purchase without data. */
     val tickets: Map<CreditItem, Int> = emptyMap(),
     /** Unspent account-wide voucher units. */
@@ -191,6 +195,8 @@ data class Account(
     val speedPassUntil: Long = 0,
     /** 월간 패스: ad-free rewards and daily credits until this time. */
     val passUntil: Long = 0,
+    /** Play renews the pass by itself at [passUntil]. */
+    val passRenews: Boolean = false,
     /** Set on Play entitlement reconciliation. Local debug transactions and simulator passes stay separate. */
     val playPassManaged: Boolean = false,
     /** Unspent Play-pass overclock is attributed at the tail of the shared overclock timer. */
@@ -229,6 +235,8 @@ data class Account(
     val spamShieldCycle: Int? = null,
     val prestigeExchange: PrestigeExchangeInventory? = null,
     val skill: SkillRecord = SkillRecord(),
+    /** Main-board bursts by app (AppMedals.kt). */
+    val appBursts: Map<String, Long> = emptyMap(),
     /** Strongest growth this player ever had ([RankedBuild] save), so a reset never costs a place in the rankings. */
     val rankBuild: String = "",
     val settledReturn: SettledReturn? = null,
@@ -334,14 +342,21 @@ class Shop(private val engine: Engine) {
 
     // Daily free credits -------------------------------------------------------------------
 
-    /** The board day today's check-in would claim: the streak continues only from yesterday. */
+    /** Yesterday was missed and is let go: once in [GRACE_EVERY] days. The board goes on where it was, the missed day pays nothing. */
+    fun attendanceGrace(s: GameState, now: Long): Boolean {
+        val a = s.account
+        return a.attendDay >= 0 && a.attendDay == dayOf(now) - 2 && a.streak < rules.attendanceBoard.size &&
+            (a.graceDay < 0 || dayOf(now) - a.graceDay >= GRACE_EVERY)
+    }
+
+    /** The board day today's check-in would claim: the streak continues from yesterday, or over one forgiven day. */
     fun attendanceDay(s: GameState, now: Long): Int {
         val a = s.account
-        val continues = a.attendDay == dayOf(now) - 1 && a.streak < rules.attendanceBoard.size
+        val continues = a.attendDay == dayOf(now) - 1 && a.streak < rules.attendanceBoard.size || attendanceGrace(s, now)
         return if (continues) a.streak + 1 else 1
     }
 
-    /** 30-day consecutive attendance board: once per calendar day; a missed day starts again at day 1. */
+    /** 30-day consecutive attendance board: once per calendar day. */
     private fun deferUnits(s: GameState, now: Long): Boolean {
         if (rules.starMode != StarMode.PathTen) return false
         val a = s.account
@@ -359,7 +374,7 @@ class Shop(private val engine: Engine) {
         val r = attendanceReward(s,now,day)
         val reward = credit(s, r.data).withAccount { a ->
             val t = a.tickets.toMutableMap().also { m -> r.tickets.forEach { (k, n) -> m.merge(k, n, Int::plus) } }
-            a.copy(attendDay = dayOf(now), streak = day, deferOpeningUnits = deferUnits(s,now), tickets = t, starVouchers = a.starVouchers + r.starVouchers, titles = a.titles + listOfNotNull(r.title))
+            a.copy(attendDay = dayOf(now), streak = day, graceDay = if (attendanceGrace(s, now)) dayOf(now) else a.graceDay, deferOpeningUnits = deferUnits(s,now), tickets = t, starVouchers = a.starVouchers + r.starVouchers, titles = a.titles + listOfNotNull(r.title))
         }
         return GrowthProgress.recordCounter(reward, Achievement.Streak30)
     }
@@ -401,7 +416,13 @@ class Shop(private val engine: Engine) {
 
     /** 터보·울트라: 30 days of permanent speed, the month pass included. */
     fun buySpeedPass(s: GameState, now: Long, pass: SpeedPass): GameState =
-        buyPass(s, now).withAccount { it.copy(speedPass = pass, speedPassUntil = maxOf(now, it.speedPassUntil) + PASS_DAYS * DAY_MS) }
+        ultraLook(buyPass(s, now).withAccount { it.copy(speedPass = pass, speedPassUntil = maxOf(now, it.speedPassUntil) + PASS_DAYS * DAY_MS) })
+
+    /** What only Ultra gives: a profile frame and a burst effect. They stay after the pass ends. */
+    private fun ultraLook(s: GameState): GameState = if (s.account.speedPass != SpeedPass.Ultra ||
+        Profiles.ULTRA_FRAME in s.account.profile.frames && Cosmetics.ULTRA_BURST in s.account.ownedCosmetics) s
+        else s.withAccount { it.copy(ownedCosmetics = it.ownedCosmetics + Cosmetics.ULTRA_BURST,
+            profile = it.profile.copy(frames = it.profile.frames + Profiles.ULTRA_FRAME)) }
 
     fun claimPassDaily(s: GameState, now: Long): GameState {
         if (!passActive(s, now) || s.account.passDay >= dayOf(now)) return s
@@ -413,7 +434,7 @@ class Shop(private val engine: Engine) {
 
     /** Only a successful Play ownership query may clear a missing subscription. */
     internal fun reconcilePlayPass(
-        s: GameState, kind: String?, claim: String?, until: Long, now: Long, manageLegacy: Boolean,
+        s: GameState, kind: String?, claim: String?, until: Long, now: Long, manageLegacy: Boolean, renews: Boolean = false,
     ): Pair<GameState, Boolean> {
         val account = s.account
         val speed = SpeedPass.entries.firstOrNull { it.name == kind }
@@ -428,12 +449,13 @@ class Shop(private val engine: Engine) {
         val adjusted = account.copy(
             playPassManaged = true,
             passUntil = if (kind == null) 0 else until,
+            passRenews = kind != null && renews,
             speedPass = speed,
             speedPassUntil = if (speed == null) 0 else until,
             overclockUntil = if (kind == null) account.overclockUntil - playClock else account.overclockUntil,
             playPassOverclockMs = if (kind == null) 0 else playClock,
         )
-        val available = if (adjusted == account) s else s.withAccount { adjusted }
+        val available = ultraLook(if (adjusted == account) s else s.withAccount { adjusted })
         if (kind == null) return available to false
         val paid = claimOnce(available, requireNotNull(claim)) { credit(it, rules.passInstantCredits, bought = true) }
         return (paid ?: available) to (paid != null)

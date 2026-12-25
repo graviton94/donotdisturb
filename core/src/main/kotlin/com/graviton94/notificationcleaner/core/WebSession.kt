@@ -301,11 +301,13 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             Playback(java.util.UUID.randomUUID().toString(), now, 0, o.state.feverUntil) else null
         val reading = if (home == null) chainReading.record(current, o, runKey(current)) { engine.chainSetup(current) } else null
         state = if (home == null) SkillBook.record(meta.record(o.state, o, now), o) else o.state
+        val (withMedals, appUps) = if (home == null) AppMedals.record(state, o, shop) else state to emptyList()
+        state = withMedals
         if (o.chain > 0) rememberBond("burst",now)
         val medals = if (home == null) SkillBook.ups(current.account.skill, state.account.skill) else JsonArray(emptyList())
         val near = if (home == null) SkillBook.near(current.account.skill, state.account.skill) else JsonArray(emptyList())
         val body = outcome(o, now, current, takeScenes(current, now, "swipe", o), reading)
-        return JsonObject(body + listOf("masteryUp" to medals, "masteryNear" to near).filter { it.second.isNotEmpty() }).toString()
+        return JsonObject(body + listOf("masteryUp" to medals, "masteryNear" to near, "appMedals" to AppMedals.ups(appUps)).filter { it.second.isNotEmpty() }).toString()
     }
 
     fun answerCall(rowId: Long, now: Long): String {
@@ -900,9 +902,9 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
 
     data class PlayPassUpdate(val changed: Boolean, val granted: Boolean)
 
-    fun reconcilePlayPass(kind: String?, receipt: String?, expiry: Long, now: Long, manageLegacy: Boolean): PlayPassUpdate {
+    fun reconcilePlayPass(kind: String?, receipt: String?, expiry: Long, now: Long, manageLegacy: Boolean, renews: Boolean = false): PlayPassUpdate {
         val before = home ?: state
-        val (owned, granted) = shop.reconcilePlayPass(before, kind, receipt, expiry, now, manageLegacy)
+        val (owned, granted) = shop.reconcilePlayPass(before, kind, receipt, expiry, now, manageLegacy, renews)
         val daily = if (!deferPassDaily) shop.claimPassDaily(owned, now) else owned
         val product = kind?.let(::passProduct)
         val after = if (granted && product != null) miru.purchase(daily, product) else daily
@@ -1503,6 +1505,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("passActive", shop.passActive(s, now))
             put("passDaysLeft", (((a.passUntil - now).coerceAtLeast(0) + 86_399_999L) / 86_400_000L).toInt())   // a pass bought today reads 30
             put("passUntil", a.passUntil.takeIf { it > now } ?: 0)
+            put("passRenews", a.passRenews && a.passUntil > now)
             put("passExpiryEstimated", a.playPassManaged && a.passUntil > now)
             put("speedPass", a.speedPass?.name ?: "")
             speedBenefits(s, now)?.let { put("activeSpeedPass", it) }
@@ -1529,6 +1532,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             // 30-day board: today's check-in day, the streak, what each day pays
             put("streak", a.streak)
             put("today", shop.attendanceDay(s, now))
+            put("graceNow", shop.attendanceGrace(s, now))
             put("claimedToday", a.attendDay >= dayOf(now))
             putJsonArray("board") {
                 r.attendanceBoard.indices.forEach { index -> add(buildJsonObject {
@@ -1581,6 +1585,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 put("owned", collected.size)
                 put("collectedIds", JsonArray(collected.map(::JsonPrimitive)))
                 put("total", Catalog.forRules(mainEngine.rules).size)
+                put("medals", AppMedals.json(book)); put("medalCount", AppMedals.total(book))
                 putJsonArray("milestones") {
                     CollectionRewards.milestones.forEach { (at, reward) ->
                         if (at > Catalog.forRules(mainEngine.rules).size) return@forEach

@@ -113,7 +113,7 @@ fun GameState.follow(step: ClockStep): GameState {
             // the end of a pass is Play's date; it only moves with a save whose dates were all wrong
             passUntil = if (step.whole) until(a.passUntil) else a.passUntil,
             speedPassUntil = if (step.whole) until(a.speedPassUntil) else a.speedPassUntil,
-            attendDay = day(a.attendDay), missionDay = day(a.missionDay), missionProgressDay = day(a.missionProgressDay),
+            attendDay = day(a.attendDay), graceDay = day(a.graceDay), missionDay = day(a.missionDay), missionProgressDay = day(a.missionProgressDay),
             challengeDay = day(a.challengeDay), rankedBestDay = day(a.rankedBestDay), runPayDay = day(a.runPayDay), growthReserveDay = day(a.growthReserveDay),
             adDay = day(a.adDay), shopDay = day(a.shopDay), passDay = day(a.passDay), rookieClaimDay = day(a.rookieClaimDay),
             rookieDay = start(a.rookieDay), growthEpochDay = start(a.growthEpochDay), installDay = start(a.installDay),

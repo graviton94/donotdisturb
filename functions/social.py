@@ -15,7 +15,7 @@ ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"   # no 0/O, 1/I: codes are read al
 CODE = re.compile(f"[{ALPHABET}]{{8}}")
 NAME = re.compile(r"[가-힣A-Za-z0-9]{2,10}")
 PICTURE = re.compile(r"(app|miru):[a-z0-9_]{1,24}")
-FREE_FRAME = re.compile(r"lv[0-9]{1,3}")
+FREE_FRAME = re.compile(r"lv[0-9]{1,3}|ultra")
 RANK_FRAMES = {"first": "rank_first", "top10": "rank_top10", "top100": "rank_top100"}
 
 SLOTS, SLOTS_MOST = 10, 20      # one more for every friend who came by invitation

@@ -10,6 +10,14 @@
 - 동기화 직후 배터리는 이전 최대치만큼 채워 시작(최대치 자체는 백업 상점과 함께 처음으로). 다시 돌린 84일 계산에서 성장 차이 없음.
 - `functions/growth_limits.json`을 이 계산으로 채움(`opened`는 공개일을 정할 때).
 
+## 12/25 앱 메달, 출석 봐주기, 울트라 전용 꾸미기, 패스 안내
+- `AppMedals`(AppMedals.kt): 본판에서 앱이 터진 횟수로 메달. 50·300·1,000·3,000번, 그 뒤 3,000번마다 별. 받는 것은 조각 1·1·2·3(별은 1)과 데이터 0·0·10·30, 딴 순간 바로 지급. 세기에는 영향 없음.
+  - 14일째 계정에서 밀기 60번에 68번 터짐. 하루 250번 민다고 놓고(배터리 66칸, 1분에 한 칸, 네 번 접속 기준의 어림값) 덱 8개로 나누면 앱 하나가 은 9일, 금 한 달, 별메달 석 달쯤. 84일 계산은 `WebSession`을 거치지 않아 이 보상이 빠져 있음(덱 전체가 금까지 데이터 80, 별메달까지 320).
+  - 저장 `Account.appBursts`, `panel.book.medals[앱]`(`now`,`tier`,`goal`,`from`,`pieces`,`data`), `book.medalCount`, 밀기 답 `appMedals`.
+- 출석: 하루 빠지면 7일에 한 번은 이어짐(`GRACE_EVERY`, `Account.graceDay`). 빠진 날 보상은 없고 이틀 연속은 1일차부터. `bm.graceNow`는 어제를 봐준 날 true.
+- 울트라: 사면 테두리 `ultra`와 터짐 효과 `ultra_burst`를 받고 끝나도 남음. 서버 `social.py`는 `ultra` 테두리를 확인 없이 받음(힘과 무관, 영수증 확인을 붙일 때 함께).
+- `reconcilePlayPass(…, renews)`와 `bm.passRenews`: Play의 자동 갱신 여부. 끝나는 안내와 결제 예고를 가르는 값.
+
 ## 12/25 주간전 5분, 참여 보상
 - `Contest.RUN_MS`와 서버 `CONTEST_MS`: 15분 → 5분(300,000). `contestStart`의 `week_close`도 5분 기준.
 - `RunPay`(RunPay.kt): 주간전은 하루 한 번 분당 수입 × 8분, 일일 도전은 × 4분. 레벨은 최대 1 오름. 수치와 까닭은 lent-decks.md "역할과 보상".

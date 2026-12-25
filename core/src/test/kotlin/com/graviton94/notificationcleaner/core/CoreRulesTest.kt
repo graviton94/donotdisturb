@@ -874,9 +874,17 @@ class CoreRulesTest {
         assertEquals(RuleSet().attendanceBoard.take(10).sumOf { it.data }, s.account.credits)
         assertEquals(1, s.account.tickets[CreditItem.BackupBoost])
         assertEquals(2 + 1, s.account.tickets[CreditItem.Overclock])
-        // a missed day restarts the board
-        s = shop.claimAttendance(s, 12 * day)
-        assertEquals(1, s.account.streak)
+        // one missed day in seven is let go, the next one restarts the board
+        assertTrue(shop.attendanceGrace(s, 11 * day))
+        s = shop.claimAttendance(s, 11 * day)
+        assertEquals(11, s.account.streak)
+        assertFalse(shop.attendanceGrace(s, 13 * day))
+        assertEquals(1, shop.claimAttendance(s, 13 * day).account.streak)
+        assertEquals(1, shop.claimAttendance(s, 14 * day).account.streak, "two missed days are never let go")
+        var kept = s
+        for (d in 12..16) kept = shop.claimAttendance(kept, d * day)
+        assertEquals(17, shop.claimAttendance(kept, 18 * day).account.streak, "a week later there is one again")
+        s = shop.claimAttendance(s, 12 * day + day / 2)
         assertNotNull(shop.useTicket(s, CreditItem.BackupBoost, 12 * day))
         repeat(AdSlot.CreditBox.daily) { s = shop.watchAd(s, AdSlot.CreditBox, 13 * day)!! }
         assertNull(shop.watchAd(s, AdSlot.CreditBox, 13 * day))

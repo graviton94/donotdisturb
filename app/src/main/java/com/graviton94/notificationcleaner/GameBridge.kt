@@ -129,7 +129,7 @@ class GameBridge(private val context: Context) {
     // Remote Config knobs (platform/Tuning): applied to every session this bridge creates, never saved.
     private var tuning = "{}"
     private var deferPlayDaily = false
-    private data class PlayPassProof(val kind: String?, val receipt: String?, val expiry: Long)
+    private data class PlayPassProof(val kind: String?, val receipt: String?, val expiry: Long, val renews: Boolean)
     private var playPassProof: PlayPassProof? = null
     /** Remote Config knobs into the core (docs/balance/remote-tuning.md): out-of-range values fall back to defaults there. */
     private fun tune(s: WebSession) {
@@ -137,7 +137,7 @@ class GameBridge(private val context: Context) {
         s.deferPlayPassDaily(deferPlayDaily)
         val t = now()
         playPassProof?.takeIf { it.kind == null || t < it.expiry }?.let {
-            s.reconcilePlayPass(it.kind, it.receipt, it.expiry, t, manageLegacy = !debugTransactions)
+            s.reconcilePlayPass(it.kind, it.receipt, it.expiry, t, manageLegacy = !debugTransactions, renews = it.renews)
         }
     }
     fun applyTuning(json: String) = synchronized(lock) { tuning = json; tune(session) }
@@ -376,10 +376,10 @@ class GameBridge(private val context: Context) {
         session.deferPlayPassDaily(defer)
     }
 
-    fun reconcilePlayPass(product: Billing.Product?, receipt: String?, expiry: Long): Boolean {
+    fun reconcilePlayPass(product: Billing.Product?, receipt: String?, expiry: Long, renews: Boolean): Boolean {
         val result = synchronized(lock) {
-            playPassProof = PlayPassProof(product?.coreId, receipt, expiry)
-            session.reconcilePlayPass(product?.coreId, receipt, expiry, now(), manageLegacy = !debugTransactions).also {
+            playPassProof = PlayPassProof(product?.coreId, receipt, expiry, renews)
+            session.reconcilePlayPass(product?.coreId, receipt, expiry, now(), manageLegacy = !debugTransactions, renews = renews).also {
                 if (it.changed) save()
                 if (it.granted && product != null) trackGrant(product.coreId, true)
             }
