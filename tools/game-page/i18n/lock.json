@@ -6792,13 +6792,29 @@
 "f61953be8b",
 "ada18c7f0c"
 ],
+"ui:purchase_checking": [
+"96c59bfedf",
+"fe59a48e10"
+],
 "ui:purchase_failed": [
 "00b7d95f82",
 "47b6de2920"
 ],
+"ui:purchase_offline": [
+"41a14ef09c",
+"3da7b90498"
+],
+"ui:purchase_other": [
+"f8a6435cb0",
+"c0e4694966"
+],
 "ui:purchase_pending": [
 "e780a98a15",
 "a4232417f2"
+],
+"ui:purchase_refunded": [
+"c2a5eb5b15",
+"270460f048"
 ],
 "ui:purchase_restored": [
 "a4a4624eb8",
@@ -7043,6 +7059,10 @@
 "ui:rampage": [
 "6184cbc7ff",
 "7db907c206"
+],
+"ui:rank_about": [
+"5c2b1985ef",
+"83654c40ff"
 ],
 "ui:rank_again": [
 "91bbf55dbd",
@@ -7679,6 +7699,10 @@
 "ui:short": [
 "2734c03364",
 "f6492a825d"
+],
+"ui:sign_age": [
+"d9f6a41bcc",
+"de593f4ed4"
 ],
 "ui:sign_in_failed": [
 "d17683129a",

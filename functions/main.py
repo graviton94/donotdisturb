@@ -6,6 +6,7 @@ Same login pattern as the sister app mint-and-friends.
 - deleteAccount(): deletes the signed-in user's cloud save (users/{uid}) and the Firebase user (Play policy: in-app deletion).
 """
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -18,6 +19,7 @@ import urllib.request
 import google.auth
 from google.api_core.exceptions import AlreadyExists
 from google.cloud.firestore_v1.base_query import FieldFilter
+from google.auth import exceptions as auth_errors, impersonated_credentials
 from google.auth.transport.requests import AuthorizedSession
 
 from firebase_admin import auth, firestore, initialize_app
@@ -28,12 +30,11 @@ import growth_guard
 import guard
 import retention
 import social as friends
-from cloud_save import revision, valid_write, write_choice
-from rank_replay import check_save, replay, replay_contest
+from rank_replay import replay, replay_contest
 from weekly_rank import (CHALLENGE_MS, board_for, rank_id, accept_attempt,
                          attempt_shape, checking, issue_run, open_run, reject_run, replay_reason, run_id_ok, season_score,
                          CONTEST_ATTEMPTS, CONTEST_MS, contest_board, contest_entry, contest_reason, contest_shape,
-                         contest_week, rank_closed, reject_contest, by_league, face, league_key, tier, week_league, next_board, crowns, champion)
+                         contest_week, rank_closed, reject_contest, turn_page, by_league, face, league_key, tier, week_league, next_board, crowns, champion)
 
 initialize_app()
 
@@ -115,13 +116,14 @@ def deleteAccount(req: https_fn.CallableRequest) -> dict:  # noqa: N802 (the nam
     uid = req.auth.uid
     db = firestore.client()
     db.collection('users').document(uid).delete()
-    db.collection('cloudSaveRecovery').document(uid).delete()
+    PlayStore(db).release(account_key(uid))
     growth_guard.forget(db, uid)
     _forget_social(db, uid)
     owned_weeks = db.collection('weeklyRankOwners').document(uid).collection('weeks')
     for record in owned_weeks.stream():
         league_ref = db.collection('weekly').document(record.id)
         public_id = rank_id(record.id, uid)
+        _leave_tops(db, league_ref, public_id)
         league_ref.collection('scores').document(public_id).delete()
         league_ref.collection('daily').document(public_id).delete()
         result = league_ref.collection('results').document(uid)
@@ -140,9 +142,32 @@ def deleteAccount(req: https_fn.CallableRequest) -> dict:  # noqa: N802 (the nam
     return {'ok': True}
 
 
+def _leave_tops(db, week, public_id: str) -> None:
+    """Off the pages the phones read."""
+    @firestore.transactional
+    def leave(tx):
+        entry = week.collection("daily").document(public_id).get(transaction=tx).to_dict() or {}
+        shown = entry.get("shown", {})
+        pages = {name: (week.collection("tops").document(name).get(transaction=tx).to_dict(), shown[kind])
+                 for name, kind in ((f"{entry.get('league') or 0:03d}", "points"), ("all", "gained")) if kind in shown}
+        for name, (page, before) in pages.items():
+            tx.set(week.collection("tops").document(name), turn_page(page, public_id, before, None))
+
+    leave(db.transaction())
+
+
+@functools.cache
+def _play():
+    """Play Console trusts one service account (PLAY_SERVICE_ACCOUNT, functions/.env): borrow it for this one scope."""
+    robot = os.environ.get("PLAY_SERVICE_ACCOUNT")
+    credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"] if robot else [SCOPE])
+    if robot:
+        credentials = impersonated_credentials.Credentials(credentials, robot, [SCOPE], lifetime=3600)
+    return Publisher(AuthorizedSession(credentials))
+
+
 def _billing():
-    credentials, _ = google.auth.default(scopes=[SCOPE])
-    return Billing(Publisher(AuthorizedSession(credentials)), PlayStore(firestore.client()),
+    return Billing(_play(), PlayStore(firestore.client()),
                    allow_test=os.environ.get("PLAY_ALLOW_TEST_PURCHASES") == "true")
 
 
@@ -155,7 +180,8 @@ def _billing_call(req, operation):
         return operation(billing, req.auth.uid, data)
     except ReceiptError as error:
         return {"ok": False, "reason": str(error)}
-    except (PublisherError, OSError):
+    except (PublisherError, OSError, auth_errors.GoogleAuthError) as error:
+        print(f"play: cannot check ({getattr(error, 'status', type(error).__name__)})")
         raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "Play verification unavailable") from None
 
 
@@ -166,11 +192,23 @@ def verifyPlayPurchase(req: https_fn.CallableRequest) -> dict:
         data.get("productId"), data.get("purchaseToken"), uid))
 
 
-@https_fn.on_call(**guard.options('finishPlayDelivery', REGION))
-@guard.guarded(https_fn, 'finishPlayDelivery')
-def finishPlayDelivery(req: https_fn.CallableRequest) -> dict:
-    return _billing_call(req, lambda service, uid, data: service.delivered(
-        data.get("productId"), data.get("purchaseToken"), uid, data.get("claimId")))
+@https_fn.on_call(**guard.options('adoptGuest', REGION))
+@guard.guarded(https_fn, 'adoptGuest')
+def adoptGuest(req: https_fn.CallableRequest) -> dict:
+    """Bought without signing in, signed in later: the hidden account's purchases move over and that account goes away.
+    Only the phone that made it knows its id, and only an account without any sign-in method can be taken."""
+    guest = req.data["guest"]
+    if _guest(req) or ":" in guest or guest == req.auth.uid:
+        return {"ok": False, "reason": "guest"}
+    try:
+        hidden = auth.get_user(guest)
+    except (auth.UserNotFoundError, ValueError):
+        return {"ok": True}
+    if hidden.provider_data or hidden.email or hidden.phone_number:
+        return {"ok": False, "reason": "guest"}
+    PlayStore(firestore.client()).move(account_key(guest), account_key(req.auth.uid))
+    auth.delete_user(guest)
+    return {"ok": True}
 
 
 @https_fn.on_call(**guard.options('playEntitlement', REGION))
@@ -202,68 +240,6 @@ def reconcileVoidedPlayPurchases(event: scheduler_fn.ScheduledEvent) -> None:
             service.void(record["purchaseToken"], order)
     except PublisherError:
         raise RuntimeError("Play refund reconciliation unavailable") from None
-
-
-def _save_refs(req):
-    if req.auth is None:
-        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAUTHENTICATED, "login required")
-    db = firestore.client()
-    uid = req.auth.uid
-    return db, db.collection("users").document(uid), db.collection("cloudSaveRecovery").document(uid)
-
-
-@https_fn.on_call(**guard.options('readCloudSave', REGION))
-@guard.guarded(https_fn, 'readCloudSave')
-def readCloudSave(req: https_fn.CallableRequest) -> dict:
-    db, head, recovery = _save_refs(req)
-
-    @firestore.transactional
-    def load(tx):
-        current = head.get(transaction=tx).to_dict() or {}
-        previous = recovery.get(transaction=tx).to_dict() or {}
-        return {"revision": revision(current), "save": current.get("save"), "previous": previous.get("save")}
-
-    return load(db.transaction(read_only=True))
-
-
-@https_fn.on_call(**guard.options('writeCloudSave', REGION))
-@guard.guarded(https_fn, 'writeCloudSave')
-def writeCloudSave(req: https_fn.CallableRequest) -> dict:
-    db, head, recovery = _save_refs(req)
-    if not valid_write(req.data):
-        return {"ok": False, "reason": "invalid_payload"}
-    raw, expected = req.data["save"], req.data["expectedRevision"]
-    initial = head.get().to_dict() or {}
-    if initial.get("save") == raw:
-        return {"ok": True, "revision": revision(initial)}
-    if revision(initial) != expected:
-        return {"ok": False, "reason": "conflict", "revision": revision(initial)}
-    try:
-        checked = check_save(raw)
-        old = initial.get("save")
-        # Also check the current head: a damaged generation must not replace a valid recovery copy.
-        previous = check_save(old) if isinstance(old, str) else None
-    except (ValueError, OSError):
-        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "save verification unavailable") from None
-    if not checked or type(checked.get("level")) is not int:
-        return {"ok": False, "reason": "unreadable"}
-    next_revision = secrets.token_hex(16)
-
-    @firestore.transactional
-    def commit(tx):
-        current = head.get(transaction=tx).to_dict() or {}
-        choice = write_choice(current, expected, raw, bool(previous))
-        if choice == "unchanged":
-            return {"ok": True, "revision": revision(current)}
-        if choice == "conflict":
-            return {"ok": False, "reason": "conflict", "revision": revision(current)}
-        if choice == "retain_head":
-            tx.set(recovery, {"save": current["save"], "revision": revision(current)})
-        tx.set(head, {"save": raw, "level": checked["level"], "revision": next_revision,
-                      "savedAt": firestore.SERVER_TIMESTAMP})
-        return {"ok": True, "revision": next_revision}
-
-    return commit(db.transaction())
 
 
 _stops = {"until": 0.0, "held": {}}
@@ -316,7 +292,7 @@ def social(req: https_fn.CallableRequest) -> dict:
         friends.tidy(me, day)
         if not friends.spend(me, day):
             return {**friends.view(me, day), "ok": False, "reason": "tomorrow"}   # nothing is written any more today
-        reason, others, hidden = None, {}, None   # others: uid -> the document to write back
+        reason, others, hidden, pages = None, {}, None, {}   # others: uid -> the document to write back
         if do == "profile":
             reason = friends.set_profile(me, data, day)
         elif do in ("ask", "invite"):
@@ -360,7 +336,14 @@ def social(req: https_fn.CallableRequest) -> dict:
                 if other and friends.report(other, me["code"]):
                     others[them] = other
                     if other["hidden"] and not held:   # and off the board it was reported on
-                        hidden = db.collection("weekly").document(data["board"]).collection("scores").document(data["id"])
+                        week = db.collection("weekly").document(data["board"])
+                        hidden = week.collection("scores").document(data["id"])
+                        league = (hidden.get(transaction=tx).to_dict() or {}).get("league") or 0
+                        for page in (week.collection("tops").document(name) for name in (f"{league:03d}", "all")):
+                            listed = page.get(transaction=tx).to_dict() or {}
+                            if data["id"] in listed.get("rows", {}):
+                                listed["rows"][data["id"]]["nick"] = ""
+                                pages[page] = listed
         elif do == "send":
             given = friends.today(me, "sent", day).get("to", [])
             left = {r["uid"]: c for c, r in me["friends"].items() if c not in given and (not code or c == code)}
@@ -391,6 +374,8 @@ def social(req: https_fn.CallableRequest) -> dict:
             tx.set(players.document(who), doc)
         if hidden:
             tx.set(hidden, {"nick": ""}, merge=True)
+        for page, listed in pages.items():
+            tx.set(page, listed)
         return {**friends.view(me, day), **({"ok": False, "reason": reason} if reason else {})}
 
     return work(db.transaction())
@@ -545,11 +530,17 @@ def submitWeeklyL1(req: https_fn.CallableRequest) -> dict:
         total, days, key = season_score(daily, date, public_id)
         shown = friends.badge(db.collection("social").document(uid).get(transaction=tx).to_dict())
         held = week_league(old.get("league"), league)
-        tx.set(private, {"days": daily, "owner": uid, "runs": runs, "league": held})
+        listed = old.get("shown", {})
+        entry = {"days": daily, "owner": uid, "runs": runs, "league": held, "shown": listed}
         if aside:
+            tx.set(private, entry)
             return {"accepted": True, "points": payload["points"], "league": held, "held": True}
-        tx.set(public, {"points": total, "days": days, "name": "#" + public_id[:6], "league": held,
-                        "titleId": payload["titleId"], "face": face(result), "rankKey": league_key(held, key), "at": firestore.SERVER_TIMESTAMP, **shown})
+        page = ref.collection("tops").document(f"{held:03d}")
+        row = {"name": "#" + public_id[:6], "titleId": payload["titleId"], "face": face(result), **shown}
+        turned = turn_page(page.get(transaction=tx).to_dict(), public_id, listed.get("points"), {**row, "points": total, "key": key})
+        tx.set(private, {**entry, "shown": {"points": total}})
+        tx.set(page, turned)
+        tx.set(public, {**row, "points": total, "days": days, "league": held, "rankKey": league_key(held, key), "at": firestore.SERVER_TIMESTAMP})
         return {"accepted": True, "points": payload["points"], "league": held}
 
     return update(db.transaction())
@@ -649,10 +640,21 @@ def submitContest(req: https_fn.CallableRequest) -> dict:  # noqa: N802
             return {"accepted": False, "reason": reason}
         kept, entry = contest_entry(old, result, now, public_id)
         shown = {"nick": "", "picture": "", "frame": "", **friends.badge(db.collection("social").document(uid).get(transaction=tx).to_dict())} if entry else {}
-        tx.set(private, {"runs": runs, **kept}, merge=True)
-        if entry and not aside:
-            tx.set(public, {**entry, "name": "#" + public_id[:6], "titleId": payload["titleId"], "at": firestore.SERVER_TIMESTAMP, **shown},
-                   merge=True)
+        if not entry or aside:
+            tx.set(private, {"runs": runs, **kept}, merge=True)
+        else:
+            row, listed = {"name": "#" + public_id[:6], "titleId": payload["titleId"], **shown}, dict(old.get("shown", {}))
+            pages = []
+            for name, kind, key, look in ((f"{kept['league']:03d}", "points", "rankKey", "face"), ("all", "gained", "gainedKey", "gainedFace")):
+                if kind in entry:
+                    page = ref.collection("tops").document(name)
+                    pages.append((page, turn_page(page.get(transaction=tx).to_dict(), public_id, listed.get(kind),
+                                                  {**row, "face": entry[look], "points": entry[kind], "key": entry[key].split(":")[-1]})))
+                    listed[kind] = entry[kind]
+            tx.set(private, {"runs": runs, **kept, "shown": listed}, merge=True)
+            for page, turned in pages:
+                tx.set(page, turned)
+            tx.set(public, {**entry, **row, "at": firestore.SERVER_TIMESTAMP}, merge=True)
         return {"accepted": True, "points": result["points"], "best": kept["best"], "league": kept["league"],
                 "gained": result["gained"], "gainedBest": kept["gained"], **({"held": True} if aside else {})}
 

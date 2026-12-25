@@ -1,3 +1,4 @@
+import com.graviton94.notificationcleaner.core.AppMedals
 import com.graviton94.notificationcleaner.core.ClockStep
 import com.graviton94.notificationcleaner.core.Engine
 import com.graviton94.notificationcleaner.core.GameState
@@ -5,6 +6,7 @@ import com.graviton94.notificationcleaner.core.RankedBuild
 import com.graviton94.notificationcleaner.core.RuleSet
 import com.graviton94.notificationcleaner.core.SaveCodec
 import com.graviton94.notificationcleaner.core.SwipeOutcome
+import com.graviton94.notificationcleaner.core.account
 import com.graviton94.notificationcleaner.core.follow
 import java.io.File
 
@@ -15,6 +17,7 @@ private class LeaguePowerAudit(private val payer: Payer, private val seed: Int) 
     private var power = -1
     val rows = mutableListOf<List<Any?>>()
     val builds = mutableListOf<String>()
+    val data = mutableListOf<List<Any?>>()
     override val throughDay = 0
 
     private fun keep(state: GameState) {
@@ -26,6 +29,9 @@ private class LeaguePowerAudit(private val payer: Payer, private val seed: Int) 
     override fun endDay(day: Int, state: GameState) {
         keep(state)
         rows += listOf(payer, seed, day, state.level, power)
+        val a = state.account
+        data += listOf(payer, seed, day, a.creditsFree, a.creditsBought, a.creditsSpent, a.credits, AppMedals.total(state), a.appBursts.values.sum(),
+            a.pieces, a.premium.values.sum(), a.premium.values.count { it >= 5 }, state.backup.resets, state.backup.cloud.syncs)
         System.getenv("SIM_SAVE")?.let { dir ->   // whole saves moved to today, for playing a grown account by hand: serve --state-file
             val from = state.lastActiveSwipeAt; val away = 9 * 3_600_000L
             val to = from + (System.currentTimeMillis() - away - from).floorDiv(86_400_000L) * 86_400_000L
@@ -54,7 +60,9 @@ fun leaguePower(directory: File, seeds: Int, days: Int, payers: List<Payer>) {
     require(parameters.readText() == stamp) { "$directory holds another build or number of days: choose a new directory" }
     val power = File(directory, "power.csv")
     val builds = File(directory, "builds.tsv")
+    val data = File(directory, "data.csv")
     if (!power.exists()) power.writeText("profile,seed,day,level,power\n")
+    if (!data.exists()) data.writeText("profile,seed,day,free,bought,spent,balance,medals,bursts,pieces,stars,fives,resets,syncs\n")
     val done = power.readLines().drop(1).map { it.split(",") }.filter { it[2].toInt() == days }.map { it[0] to it[1].toInt() }.toSet()
     val cases = (1..seeds).flatMap { seed -> payers.map { it to seed } }.filter { (payer, seed) -> payer.name to seed !in done }
     cases.parallelStream().forEach { (payer, seed) ->
@@ -63,6 +71,7 @@ fun leaguePower(directory: File, seeds: Int, days: Int, payers: List<Payer>) {
         playDays(seed.toLong(), days, DayPlan(), resets = true, payer = payer, audit = audit)
         synchronized(power) {
             builds.appendText(audit.builds.joinToString("") { "$it\n" })
+            data.appendText(audit.data.joinToString("") { it.joinToString(",") + "\n" })
             power.appendText(audit.rows.joinToString("") { it.joinToString(",") + "\n" })
             println("$payer seed $seed: day $days at ${audit.rows.last()[4]} points, ${(System.nanoTime() - began) / 1_000_000_000}s")
         }

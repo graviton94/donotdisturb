@@ -51,13 +51,14 @@ test('a save has only its own fields, in their size and at the server time', asy
   await yes(setDoc(users(as('a')), save(1, { save: 'x'.repeat(899999) })));
 });
 
-test('boards are read by everyone and written by nobody', async () => {
-  await put('weekly/2027-W02-C1/scores/p1', { points: 9, rankKey: '000:9' }); await put('weekly/2027-W02-C1/champions/000', { id: 'p1' });
+test('boards are read page by page and written by nobody', async () => {
+  await put('weekly/2027-W02-C1/scores/p1', { points: 9, rankKey: '000:9' }); await put('weekly/2027-W02-C1/tops/000', { of: 1 }); await put('weekly/2027-W02-C1/champions/000', { id: 'p1' });
   const scores = db => collection(db, 'weekly/2027-W02-C1/scores');
-  await yes(getDocs(query(scores(as(null)), limit(20)))); await yes(getCountFromServer(scores(as(null)))); await yes(getDoc(doc(as(null), 'weekly/2027-W02-C1/champions/000')));
+  await no(getDocs(query(scores(as('a')), limit(20)))); await no(getCountFromServer(scores(as('a')))); await no(getDocs(collection(as('a'), 'weekly/2027-W02-C1/tops')));
+  await yes(getDoc(doc(as(null), 'weekly/2027-W02-C1/tops/000'))); await yes(getDoc(doc(as(null), 'weekly/2027-W02-C1/scores/p1'))); await yes(getDoc(doc(as(null), 'weekly/2027-W02-C1/champions/000')));
   for (const db of [as(null), as('a')]) {
     await no(setDoc(doc(db, 'weekly/2027-W02-C1/scores/a'), { points: 9 })); await no(updateDoc(doc(db, 'weekly/2027-W02-C1/scores/p1'), { points: 99 }));
-    await no(deleteDoc(doc(db, 'weekly/2027-W02-C1/scores/p1'))); await no(setDoc(doc(db, 'weekly/2027-W02-C1/champions/000'), { id: 'a' }));
+    await no(deleteDoc(doc(db, 'weekly/2027-W02-C1/scores/p1'))); await no(setDoc(doc(db, 'weekly/2027-W02-C1/tops/000'), { of: 2 })); await no(setDoc(doc(db, 'weekly/2027-W02-C1/champions/000'), { id: 'a' }));
     await no(setDoc(doc(db, 'weekly/2026-W50-L0/scores/a'), { scoreLog: 5, score: '5', name: '#abcd', at: serverTimestamp() }));
   }
 });
@@ -70,7 +71,12 @@ test('a settled result is read by its player only', async () => {
 
 test('server records are closed', async () => {
   for (const path of ['weekly/2027-W02-C1', 'weekly/2027-W02-C1/daily/p1', 'weekly/2027-W02-C1/rejected/p1/runs/r', 'weeklyRankOwners/a/weeks/2027-W02-C1', 'growthLog/a', 'growthReview/a',
-    'playReceipts/t', 'social/a', 'friendCodes/ABCD2345', 'feedback/1-a-0', 'ops/stops', 'cloudSaveRecovery/a', 'anything/else']) {
+    'playReceipts/t', 'social/a', 'friendCodes/ABCD2345', 'feedback/1-a-0', 'ops/stops', 'playHeirs/a', 'anything/else']) {
     await put(path, { owner: 'a' }); await no(getDoc(doc(as('a'), path))); await no(setDoc(doc(as('a'), path), { owner: 'a' })); await no(deleteDoc(doc(as('a'), path)));
   }
+});
+
+test('a guest account that only keeps a purchase owns nothing', async () => {
+  const guest = env.authenticatedContext('g', { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+  await no(setDoc(users(guest, 'g'), save(1))); await no(getDoc(users(guest, 'g')));
 });

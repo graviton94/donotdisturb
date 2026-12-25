@@ -113,6 +113,7 @@
 .lock-acct .opt{display:flex;align-items:center;justify-content:center;gap:5px;height:29px;border:0;border-radius:999px;background:#fff;color:#253657;font:800 11px/1 var(--font)}
 .lock-acct .opt svg{width:13px;height:13px;margin:0!important}
 .lock-acct .opt.k{background:#fee500}
+.sign-age{text-align:center;margin-top:8px}
 .lock-acct .note{grid-column:1/-1;text-align:center;font:700 10px/1.25 var(--font);color:#ffffffd9;text-shadow:0 1px 3px #2a1440aa;margin:0}
 .lock-foot{font:700 10px/1.25 var(--font);text-align:center;color:#ffffffd9;text-shadow:0 1px 3px #2a1440aa}
 .lock-foot a{color:inherit}
@@ -6705,8 +6706,9 @@ function wireLook(b) {
 }
 // batteries friends sent that can still be taken today
 const socWaiting = () => SOC ? Math.max(0, Math.min(SOC.friends.filter(f => f.gift).length, SOC.takeMost - SOC.taken.n)) : 0;
+const signBtns = a => `${a.google ? `<button class="btn big" data-signin="google" style="background:#fff;color:#1F1F1F;border:1px solid #747775">${GLOGO}${$t('sign_in_google')}</button>` : ''}${a.kakao ? `<button class="btn big" data-signin="kakao" style="background:#FEE500;color:rgba(0,0,0,.85);margin-top:8px">${KLOGO}${$t('sign_in_kakao')}</button>` : ''}<div class="m sign-age">${$t('sign_age')}</div>`;
 function friendsHTML() {
-  if (!socOn()) { const a = acctInfo(); return `<div class="fr-e"><img src="img/ui/mascot/i03.webp" alt="">${$t('fr_sign_in')}</div>${a.google ? `<button class="btn big" data-signin="google" style="background:#fff;color:#1F1F1F;border:1px solid #747775">${GLOGO}${$t('sign_in_google')}</button>` : ''}${a.kakao ? `<button class="btn big" data-signin="kakao" style="background:#FEE500;color:rgba(0,0,0,.85);margin-top:8px">${KLOGO}${$t('sign_in_kakao')}</button>` : ''}`; }
+  if (!socOn()) { const a = acctInfo(); return `<div class="fr-e"><img src="img/ui/mascot/i03.webp" alt="">${$t('fr_sign_in')}</div>${signBtns(a)}`; }
   if (!SOC) return `<div class="note" style="padding:24px 0;text-align:center">${$t('fr_loading')}</div>`;
   const got = SOC.taken.n, wait = socWaiting(), left = SOC.friends.filter(f => !f.sent).length;
   const gift = !SOC.friends.length ? '' : `<div class="pst pst-fr"><div class="pst-t"><b>${wait ? $t('fr_got', wait) : left ? $t('fr_give', left) : $t('fr_all_done')}</b><div class="bat">${Array.from({ length: SOC.takeMost }, (_, i) => `<i class="${i < got ? 'on' : i < got + wait ? 'new' : ''}"></i>`).join('')}</div></div>${wait ? `<button class="mbtn gold" id="fr-take">${$t('fr_take', wait * PF.giftBattery)}</button>` : left ? `<button class="mbtn gold" id="fr-all">${$t('fr_send_all')}</button>` : ''}</div>`;
@@ -6761,8 +6763,7 @@ function accountHTML() {
       <div class="it" style="margin-top:8px"><div class="t"><b>${$t('delete_account')}</b><div class="m fit1">${$t('delete_account_sub')}</div></div></div>
       <button class="btn big" id="delacct" style="background:var(--m-error);color:var(--m-on-error)">${delArm ? $t('delete_account_confirm') : $t('delete_account')}</button>`
     : `<div class="it"><div class="t"><b>${$t('guest')}</b><div class="m">${$t('sign_in_to_back_up')}</div></div></div>
-      ${a.google ? `<button class="btn big" data-signin="google" style="background:#fff;color:#1F1F1F;border:1px solid #747775">${GLOGO}${$t('sign_in_google')}</button>` : ''}
-      ${a.kakao ? `<button class="btn big" data-signin="kakao" style="background:#FEE500;color:rgba(0,0,0,.85);margin-top:8px">${KLOGO}${$t('sign_in_kakao')}</button>` : ''}`);
+      ${signBtns(a)}`);
 }
 let signingIn = false;
 async function signIn(provider, b) {
@@ -6983,7 +6984,9 @@ window.onPurchase = (id, ok, reason) => { const w = waits[id]; delete waits[id];
     const pass = P.bm.activeSpeedPass;
     if (pass && pass.until !== prior?.until) passGot(pass.id);
     else toast($t('purchase_restored'), 'ok');
-  }).catch(() => toast($t('purchase_failed'), 'err')); } };
+  }).catch(() => toast($t('purchase_failed'), 'err')); } else if (id === 'late' && reason === 'other') toast($t('purchase_other'), 'info'); };
+// Play gave the money back: what the purchase brought is out of the save again
+window.onRefund = async () => { await window.onPassChanged(); toast($t('purchase_refunded'), 'info'); };
 window.onRank = (id, ok, reason, info) => { const w = waits[id]; delete waits[id]; if (w) w({ ok, reason, info }); };
 window.onAccount = (id, ok, reason, info) => { const w = waits[id]; delete waits[id]; if (w) w({ ok, reason, info }); };
 // value against the smallest pack (₩22 per data, priced to be skipped): what every "N배 이득" means
@@ -7680,6 +7683,9 @@ async function submitSheetAction(x) {
       track('purchase', { product: playId });
     }
     else if (r.reason === 'pending') toast($t('purchase_pending'), 'info');
+    else if (r.reason === 'checking') toast($t('purchase_checking'), 'info');
+    else if (r.reason === 'other') toast($t('purchase_other'), 'err');
+    else if (r.reason === 'offline') toast($t('purchase_offline'), 'err');
     else if (r.reason !== 'cancel') toast($t('purchase_failed'), 'err');
     return;
   }
@@ -8643,7 +8649,7 @@ function bootAcct(account) {
   const acct = $('boot-acct');
   if (account.enabled && !account.signedIn && (account.google || account.kakao)) {
     acct.innerHTML = `${account.google ? `<button class="opt g" data-signin="google">${GLOGO}${$t('sign_in_google')}</button>` : ''}${account.kakao ? `<button class="opt k" data-signin="kakao">${KLOGO}${$t('sign_in_kakao')}</button>` : ''}
-      <p class="note">${$t('guest_note')}</p>`;
+      <p class="note">${$t('guest_note')}<br>${$t('sign_age')}</p>`;
   } else {
     acct.innerHTML = '';
     if (account.signedIn) {
@@ -9170,7 +9176,9 @@ function contestRivals(r) {
 // my place between visits: what I last saw this week, so being passed while away is said once, where the next run starts
 const contestBoard = () => rankBoard(new Date(), 'C1');
 const contestSaw = () => { try { const o = JSON.parse(localStorage.getItem('ctRank') || '0'); return o && o.w === contestBoard() ? o.r : 0; } catch (_) { return 0; } };
-const contestLost = (r = contestSeen) => { if (rankClosed()) return 0; const now = Number(contestMine(r)?.rank) || 0, was = ctRankLeague() === (Number(r?.league) || 0) ? contestSaw() : 0; return now && was && now > was ? now - was : 0; };
+// far down a big league the server only knows about where one stands
+const rankN = m => (m.about ? $t('rank_about', '') : '') + $t('rank_n', Number(m.rank).toLocaleString());
+const contestLost = (r = contestSeen) => { if (rankClosed() || contestMine(r)?.about) return 0; const now = Number(contestMine(r)?.rank) || 0, was = ctRankLeague() === (Number(r?.league) || 0) ? contestSaw() : 0; return now && was && now > was ? now - was : 0; };
 // the players just below me are remembered by name, so the one who went past can be named
 // the best place ever held: a higher league beats any place in a lower one
 const topKept = () => { try { return JSON.parse(localStorage.getItem('ctTop')) || null; } catch (_) { return null; } };
@@ -9316,7 +9324,7 @@ async function loadGain() {
   const step = i => !top[i] ? `<div class="p${i + 1} seat"><div class="rk-f" style="--w:${i ? 40 : 50}px">?</div><span>${$t('rank_seat')}</span><i>${i + 1}</i></div>` : `<div class="p${i + 1}${top[i].me ? ' me' : ''}" role="button" tabindex="0" data-rv="${i + 1}">${rkFace(top[i], i ? 40 : 50)}<span>${top[i].me ? $t('rank_me') : whoName(top[i])}</span><b>${ptsNum(top[i]).toLocaleString()}</b><i>${i + 1}</i></div>`;
   el.innerHTML = `<div class="lg-ladder gn" style="--la:#FFD08A;--lc:#E0641A"><div class="lg-st"><div class="lg-sh"><span class="gn-b">${gainIcon(42)}</span><div><b class="fit1">${$t('gn_t')}</b><span>${$t('gn_sub')}</span></div><img src="img/ui/mascot/q02.webp" alt=""></div>
       ${last.length ? `<div class="gn-last"><small>${$t('gn_last')}</small>${last.map((x, i) => `<span>${rkFace(x, 26)}<b>${ptsNum(x).toLocaleString()}</b><u>${i + 1}</u></span>`).join('')}</div>` : ''}<div class="ct-pod">${[1, 0, 2].map(step).join('')}</div></div>
-    <div class="gn-me">${mine ? `${rkFace(mine, 34)}<div><small>${$t('gn_mine')}</small><b>${$t('g19_points', ptsNum(mine).toLocaleString())}</b></div><em>${$t('rank_n', Number(mine.rank))}</em>${next ? `<u>${$t('contest_gap', Math.max(1, ptsNum(next) - ptsNum(mine) + 1).toLocaleString())}</u>` : ''}` : `${gainIcon(34)}<div><b>${$t('gn_none')}</b></div>`}</div>
+    <div class="gn-me">${mine ? `${rkFace(mine, 34)}<div><small>${$t('gn_mine')}</small><b>${$t('g19_points', ptsNum(mine).toLocaleString())}</b></div><em>${rankN(mine)}</em>${next ? `<u>${$t('contest_gap', Math.max(1, ptsNum(next) - ptsNum(mine) + 1).toLocaleString())}</u>` : ''}` : `${gainIcon(34)}<div><b>${$t('gn_none')}</b></div>`}</div>
     ${top.map((x, i) => [x, i + 1]).slice(3).concat(r.mine && inTop < 0 ? [[{ ...r.mine, me: true }, Number(r.mine.rank)]] : []).map(([x, at]) => rkLine(x, at)).join('')}</div>`;
   fitLines(el); wireRivals(el, r);
 }

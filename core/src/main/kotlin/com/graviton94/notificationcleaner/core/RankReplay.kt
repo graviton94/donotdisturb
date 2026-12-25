@@ -40,10 +40,6 @@ fun main() {
         jsonEndpoint("/contest/verify", RUN_BYTES) { payload ->
             Json.encodeToString(Contest.verify(Json.decodeFromString<ContestRun>(payload)))
         }
-        jsonEndpoint("/save/check", 900_000) { payload ->
-            val save = SaveCodec.decode(payload)
-            """{"level":${save.level}}"""
-        }
         start()
     }
 }

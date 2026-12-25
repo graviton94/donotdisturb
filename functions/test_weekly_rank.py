@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 import unittest
 
-from weekly_rank import accept_attempt, board_for, rank_id, season_score
+from weekly_rank import PAGE_ROWS, accept_attempt, board_for, rank_id, rung, season_score, turn_page
 
 
 class WeeklyLeagueTest(unittest.TestCase):
@@ -219,3 +219,36 @@ class ContestTest(unittest.TestCase):
         self.assertEqual([("a", 5, 1, 1), ("b", 4, 1, 2), ("c", 4, 2, 2)], by_league([(5, "a"), (4, "b"), (4, "c")]))
         self.assertEqual(["top100", "first", "top10", "top100", "participant"],
                          [tier(1, 9), tier(1, 10), tier(3, 30), tier(4, 30), tier(16, 30)])
+
+class PageTest(unittest.TestCase):
+    def row(self, points, n):
+        return {"points": points, "key": f"{points:07d}{n:04d}", "name": f"#{n}"}
+
+    def test_rungs_match_the_core(self):
+        self.assertEqual([0, 0, 7, 99, 100, 120, 12_000, 990_000], [rung(p) for p in (-3, 0, 7, 99, 100, 129, 12_345, 999_999)])
+
+    def test_the_page_follows_every_change(self):
+        import random
+        r, best, page = random.Random(3), {}, None
+        for step in range(3_000):
+            who = f"p{r.randrange(200)}"
+            if r.random() < .03 and who in best:
+                page = turn_page(page, who, best.pop(who), None)
+                continue
+            points = best.get(who, -1) + 1 + int(r.expovariate(1 / 400))
+            page = turn_page(page, who, best.get(who), self.row(points, step))
+            best[who] = points
+        self.assertEqual(len(best), page["of"])
+        self.assertEqual(len(best), sum(page["steps"].values()))
+        want = {}
+        for points in best.values():
+            want[str(rung(points))] = want.get(str(rung(points)), 0) + 1
+        self.assertEqual(want, page["steps"])
+        self.assertLessEqual(len(page["rows"]), PAGE_ROWS)
+        leader = max(best, key=best.get)
+        self.assertEqual(best[leader], max(row["points"] for row in page["rows"].values()))
+
+    def test_the_last_one_leaves_an_empty_page(self):
+        page = turn_page(turn_page(None, "a", None, self.row(5, 1)), "a", 5, None)
+        self.assertEqual({"rows": {}, "steps": {}, "of": 0}, page)
+

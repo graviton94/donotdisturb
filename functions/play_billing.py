@@ -1,4 +1,7 @@
-"""Google Play receipt verification and an account-bound entitlement ledger."""
+"""Google Play receipt verification and an account-bound entitlement ledger.
+
+The server decides what was paid for and by whom. The phone saves the goods first and then closes the purchase with Play
+itself (consume or acknowledge), so a purchase costs one call here and Play lists it again until it is really delivered."""
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -57,13 +60,6 @@ class Publisher:
     def get(self, sku, token):
         return self.request("GET", publisher_path(sku, token))
 
-    def acknowledge(self, receipt, token):
-        kind = "subscriptions" if receipt.subscription else "products"
-        self.request("POST", f"{kind}/{receipt.sku}/tokens/{token}:acknowledge", json={})
-
-    def consume(self, sku, token):
-        self.request("POST", f"products/{sku}/tokens/{token}:consume")
-
     def voided(self, start, end):
         page = None
         while True:
@@ -85,7 +81,6 @@ class Receipt:
     state: str
     expiry: int
     renew: bool
-    acknowledged: bool
     account: str | None
     order: str | None
     linked: str | None = None
@@ -106,7 +101,7 @@ def read_receipt(sku, raw):
         if raw.get("quantity", 1) != 1 or raw.get("productId", sku) != sku:
             raise ReceiptError("product_mismatch")
         state = {0: "PURCHASED", 1: "CANCELED", 2: "PENDING"}.get(raw.get("purchaseState"), "UNKNOWN")
-        return Receipt(sku, False, state, 0, False, raw.get("acknowledgementState") == 1,
+        return Receipt(sku, False, state, 0, False,
                        raw.get("obfuscatedExternalAccountId"), raw.get("orderId"),
                        consumed=raw.get("consumptionState") == 1, test=raw.get("purchaseType") == 0)
     items = [line for line in raw.get("lineItems", ()) if line.get("productId") in PASSES]
@@ -116,7 +111,6 @@ def read_receipt(sku, raw):
     state = raw.get("subscriptionState", "").removeprefix("SUBSCRIPTION_STATE_") or "UNKNOWN"
     return Receipt(line["productId"], True, state, millis(line.get("expiryTime")),
                    line.get("autoRenewingPlan", {}).get("autoRenewEnabled") is True,
-                   raw.get("acknowledgementState") == "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
                    raw.get("externalAccountIdentifiers", {}).get("obfuscatedExternalAccountId"),
                    line.get("latestSuccessfulOrderId") or raw.get("latestOrderId"), raw.get("linkedPurchaseToken"),
                    test="testPurchase" in raw)
@@ -124,7 +118,7 @@ def read_receipt(sku, raw):
 
 def active_pass(records, now):
     candidates = [r for r in records if r.get("sku") in PASSES and not r.get("voided")
-                  and not r.get("superseded") and r.get("acknowledged") and r["state"] in ACTIVE and r["expiry"] > now]
+                  and not r.get("superseded") and r["state"] in ACTIVE and r["expiry"] > now]
     active = max(candidates, key=lambda r: (PASSES.index(r["sku"]), r["expiry"]), default=None)
     if active is None:
         return None
@@ -163,8 +157,9 @@ class Billing:
             raise
         linked = digest(receipt.linked) if receipt.linked else None
         previous = self.store.get(linked) if linked else None
-        known = (existing and existing.get("owner") == owner) or (previous and previous.get("owner") == owner)
-        if (receipt.account and receipt.account != owner) or (not receipt.account and not known):
+        # Bound here before, set free by a deleted account, bought for this account, or by the guest who became it.
+        known = any(r and (r.get("owner") == owner or r.get("free")) for r in (existing, previous))
+        if not known and receipt.account != owner and not (receipt.account and self.store.heir(receipt.account) == owner):
             raise ReceiptError("account_mismatch")
         if receipt.test and not self.allow_test:
             raise ReceiptError("test_purchase_disabled")
@@ -177,43 +172,20 @@ class Billing:
         grant = eligible and bool(receipt.order) and (not receipt.consumed or bool(existing and existing.get("grant")))
         claim = ("play-order:" + digest(receipt.order)) if receipt.order else (existing or {}).get("claim")
         record = dict(owner=owner, sku=receipt.sku, state=receipt.state, expiry=receipt.expiry, renew=receipt.renew,
-                      grant=grant, claim=claim, observed=now, acknowledged=receipt.acknowledged)
-        saved = self.store.upsert(key, record, linked if previous and previous.get("owner") == owner and eligible else None)
-        if eligible and saved.get("grant") and saved.get("claim") == claim and not receipt.acknowledged and not saved.get("voided"):
-            try:
-                self.play.acknowledge(receipt, token)
-            except PublisherError:
-                latest = read_receipt(receipt.sku, self.play.get(receipt.sku, token))
-                if not latest.acknowledged:
-                    raise
-            self.store.acknowledge(key, claim)
-            saved = self.store.get(key)
-        elif receipt.acknowledged:
-            self.store.acknowledge(key, claim)
+                      grant=grant, claim=claim, observed=now, free=False)
+        saved = self.store.upsert(key, record, linked if previous and eligible else None)
         return dict(ok=True, state="VOIDED" if saved.get("voided") else saved["state"],
                     grant={"productId": saved["sku"], "claimId": saved["claim"]}
-                    if not receipt.subscription and saved.get("grant") and saved.get("acknowledged")
-                    and not saved.get("voided") and saved["state"] == "PURCHASED" else None,
+                    if not receipt.subscription and saved.get("grant") and not saved.get("voided") and saved["state"] == "PURCHASED" else None,
                     subscription=self._status(owner)["subscription"])
 
-    def delivered(self, sku, token, uid, claim):
-        """Call after the host commits the grant in its account save."""
-        self.valid_token(token)
-        record = self.store.get(digest(token)) or {}
-        if (not isinstance(sku, str) or sku not in PRODUCTS or record.get("sku") != sku or record.get("owner") != account_key(uid)
-                or not claim or record.get("claim") != claim or not record.get("grant")
-                or not record.get("acknowledged") or record.get("voided") or record.get("state") != "PURCHASED"):
-            raise ReceiptError("delivery_mismatch")
-        receipt = read_receipt(sku, self.play.get(sku, token))
-        if receipt.state != "PURCHASED":
-            raise ReceiptError("delivery_mismatch")
-        if not receipt.consumed:
-            try:
-                self.play.consume(sku, token)
-            except PublisherError:
-                if not read_receipt(sku, self.play.get(sku, token)).consumed:
-                    raise
-        return {"ok": True}
+    def adopt(self, guest, uid):
+        """A guest signed in: what the hidden account paid for, and what is still on its way, belongs to [uid] now."""
+        self.store.move(account_key(guest), account_key(uid))
+
+    def release(self, uid):
+        """The account is deleted; a running pass can be bound again by whoever holds its Play token."""
+        self.store.release(account_key(uid))
 
     def status(self, uid):
         return self._status(account_key(uid))
@@ -238,6 +210,8 @@ class Billing:
         self.valid_token(token)
         key = digest(token)
         existing = self.store.get(key)
+        if existing and (existing.get("voidAll") or order and "play-order:" + digest(order) in existing.get("voidOrders", ())):
+            return   # the hourly check reads the same 29 days again
         if subscription is None and existing and existing.get("sku"):
             subscription = existing["sku"] in PASSES
         if subscription is False or order:

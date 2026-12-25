@@ -364,6 +364,21 @@ class GameBridge(private val context: Context) {
         }
     }
 
+    /** Once a day, and only for a save with something in it: purchases of the guest days move to the account, refunds are taken back. */
+    fun checkPurchases() {
+        val act = activity ?: return
+        val acc = account?.takeIf { it.enabled && BuildConfig.SERVER_BILLING } ?: return
+        act.lifecycleScope.launch {
+            runCatching { acc.adoptGuests() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            val today = now() / 86_400_000L
+            if (prefs.getLong("refundDay", -1L) == today || !synchronized(lock) { session.refundable }) return@launch
+            val claims = runCatching { acc.refunds() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() ?: return@launch
+            prefs.edit().putLong("refundDay", today).apply()
+            val undone = synchronized(lock) { session.refundPurchases(claims).also { if (it > 0) save() } }
+            if (undone > 0) cb("onRefund", undone)
+        }
+    }
+
     private fun trackGrant(product: String, ok: Boolean) {
         // purchase_granted: verified and saved by the core; first = this install's first successful grant
         val first = ok && !prefs.getBoolean("paidOnce", false)

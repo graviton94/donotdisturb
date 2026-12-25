@@ -38,7 +38,7 @@ import kotlin.coroutines.resumeWithException
  *
  * Everything is off (enabled = false) in builds without google-services.json.
  */
-class Account(private val context: Context) {
+class Account(private val context: Context) : Billing.Desk {
     val enabled: Boolean = BuildConfig.FIREBASE && FirebaseApp.getApps(context).isNotEmpty()
     val kakaoEnabled: Boolean = enabled && BuildConfig.KAKAO_KEY.isNotBlank()
     private val auth get() = FirebaseAuth.getInstance()
@@ -55,7 +55,7 @@ class Account(private val context: Context) {
 
     /** {enabled, kakao, signedIn, provider, name} for the page. */
     fun status(): JSONObject {
-        val u = if (enabled) auth.currentUser else null
+        val u = player
         val provider = when {
             u == null -> null
             u.uid.startsWith("kakao:") -> "kakao"
@@ -67,7 +67,9 @@ class Account(private val context: Context) {
             .put("name", u?.displayName ?: JSONObject.NULL)
     }
 
-    val uid: String? get() = if (enabled) auth.currentUser?.uid else null
+    /** Someone who signed in. The hidden guest account below is nobody: no cloud save, no ranking, no friends. */
+    private val player get() = if (enabled) auth.currentUser?.takeIf { !it.isAnonymous } else null
+    val uid: String? get() = player?.uid
 
     private fun webClientId(): String? {
         val id = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
@@ -86,7 +88,7 @@ class Account(private val context: Context) {
 
     /** Python functions start cold in several seconds: wake `login` while the title is up, so the tap feels instant. */
     fun warmUp() {
-        if (!kakaoEnabled || auth.currentUser != null) return
+        if (!kakaoEnabled || player != null) return
         functions.getHttpsCallable("login").call(mapOf("provider" to "warm")).addOnFailureListener { }
     }
 
@@ -125,6 +127,40 @@ class Account(private val context: Context) {
         if (wasKakao && kakaoEnabled) UserApiClient.instance.unlink { }
     }
 
+    // ---- purchases (functions/play_billing.py): the server asks Play, the phone saves the goods
+
+    private val shopPrefs = context.getSharedPreferences("shop", 0)
+    private val guests: Set<String> get() = shopPrefs.getStringSet("guests", null).orEmpty().toSet()
+
+    /** The account a purchase belongs to. Without a sign-in a hidden guest account is made, only when there is something to buy or restore. */
+    override suspend fun payer(): String {
+        auth.currentUser?.let { return it.uid }
+        val made = auth.signInAnonymously().await().user?.uid ?: throw IllegalStateException("no guest account")
+        shopPrefs.edit().putStringSet("guests", guests + made).apply()
+        return made
+    }
+
+    override suspend fun verify(productId: String, token: String): JSONObject {
+        payer(); adoptGuests()   // in this order: a purchase of the guest days would look like someone else's
+        return answer("verifyPlayPurchase", mapOf("productId" to productId, "purchaseToken" to token), 25)
+    }
+
+    /** What Play took back so far, for whoever is on this phone. Null: nobody ever bought here. */
+    suspend fun refunds(): List<String>? {
+        if (!enabled || auth.currentUser == null) return null
+        val list = answer("playEntitlement", emptyMap()).optJSONArray("revokedOneTimeClaims") ?: return emptyList()
+        return List(list.length()) { list.getString(it) }
+    }
+
+    /** Bought first, signed in later: the guest accounts of this phone hand their purchases to the real one. Tried again until it worked. */
+    suspend fun adoptGuests() {
+        if (player == null) return
+        for (guest in guests) {
+            answer("adoptGuest", mapOf("guest" to guest))   // refused for good or done: either way there is nothing left to try
+            shopPrefs.edit().putStringSet("guests", guests - guest).apply()
+        }
+    }
+
     // ---- profile, friends and notes (functions/social.py): the phone never touches those documents itself
 
     /** One request, one answer: this player's whole view. [args] holds only the fields the server's door knows. */
@@ -133,10 +169,10 @@ class Account(private val context: Context) {
     suspend fun sendFeedback(kind: String, text: String, level: Int, version: String): JSONObject =
         answer("sendFeedback", mapOf("kind" to kind, "text" to text, "level" to level, "version" to version))
 
-    private suspend fun answer(function: String, args: Map<String, Any>): JSONObject =
-        JSONObject(functions.getHttpsCallable(function).call(args).await().data as? Map<*, *> ?: emptyMap<String, Any>())
+    private suspend fun answer(function: String, args: Map<String, Any>, seconds: Long = 70): JSONObject =
+        JSONObject(functions.getHttpsCallable(function).apply { setTimeout(seconds, java.util.concurrent.TimeUnit.SECONDS) }.call(args).await().data as? Map<*, *> ?: emptyMap<String, Any>())
 
-    // ---- weekly rankings: weekly/{week}-L1 (daily challenge) and -C1 (contest), scores/{pseudonym} (firestore.rules: public read, server writes)
+    // ---- weekly rankings: weekly/{week}-L1 (daily challenge) and -C1 (contest), read as one page a league, tops/{league} (the server writes both)
 
     /** Opens a ranked run ("beginWeeklyL1" or "beginContest"). The answer carries ok, runId and the day or week it is for. */
     suspend fun beginRun(function: String): JSONObject {
@@ -178,76 +214,75 @@ class Account(private val context: Context) {
             .put("league", d.getLong("league") ?: 0)
     }
 
-    /** Top 20 of the player's league on a board, plus their entry and rank when signed in. [league] is where they would start; an entry made this week keeps its own. */
+    /** One page of a board (functions weekly_rank.turn_page): the first 50, how many there are, and how many stand where. */
+    private class Page(d: com.google.firebase.firestore.DocumentSnapshot) {
+        class Row(val id: String, private val of: Map<*, *>) {
+            val key get() = of["key"] as? String ?: ""
+            val points get() = (of["points"] as? Number)?.toLong() ?: 0L
+            fun json(me: Boolean) = JSONObject().put("id", id).put("score", points.toString()).put("me", me).also { o ->
+                for (k in listOf("name", "titleId", "face")) o.put(k, of[k] as? String ?: "")
+                for (k in listOf("nick", "picture", "frame")) (of[k] as? String)?.takeIf(String::isNotEmpty)?.let { o.put(k, it) }
+            }
+        }
+        val rows = (d.get("rows") as? Map<*, *>).orEmpty().mapNotNull { (id, r) -> (r as? Map<*, *>)?.let { Row(id.toString(), it) } }.sortedByDescending { it.key }
+        val of = maxOf(d.getLong("of") ?: 0L, rows.size.toLong())
+        private val steps = (d.get("steps") as? Map<*, *>).orEmpty().entries.associate { (k, n) -> (k.toString().toLongOrNull() ?: 0L) to ((n as? Number)?.toLong() ?: 0L) }
+        /** Past the listed ones the place is worked out from the rungs: "about". */
+        fun place(points: Long) = com.graviton94.notificationcleaner.core.RankPage.place(steps, points, rows.size).coerceAtMost(of)
+    }
+    private suspend fun page(board: String, name: String) = Page(db.collection("weekly").document(board).collection("tops").document(name).get().await())
+    private suspend fun entry(board: String, id: String) = db.collection("weekly").document(board).collection("scores").document(id).get().await().takeIf { it.exists() }
+
+    /** The first 20 of the player's league on a board, plus their entry, place and neighbours when signed in: three reads. [league] is where they would start; an entry made this week keeps its own. */
     suspend fun topWeekly(board: String, league: Int): JSONObject {
-        val col = db.collection("weekly").document(board).collection("scores")
-        val key = "rankKey"
         val id = uid?.let { rankedId(board, it) }
-        val mine = id?.let { col.document(it).get().await() }?.takeIf { it.exists() }
+        val mine = id?.let { entry(board, it) }
         val held = mine?.getLong("league")?.toInt() ?: league
-        // the server prefixes rankKey with the league, so one league is one range ("005:" up to "006:")
-        val room = col.whereGreaterThanOrEqualTo(key, "%03d:".format(java.util.Locale.ROOT, held)).whereLessThan(key, "%03d:".format(java.util.Locale.ROOT, held + 1))
-        val top = room.orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING).limit(20).get().await()
+        val name = "%03d".format(java.util.Locale.ROOT, held)
+        val page = page(board, name)
         // last week's first place of this league, written at settlement under this week's pseudonym
-        val crown = runCatching { db.collection("weekly").document(board).collection("champions").document("%03d".format(java.util.Locale.ROOT, held)).get().await() }
+        val crown = runCatching { db.collection("weekly").document(board).collection("champions").document(name).get().await() }
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.takeIf { it.exists() }
         val king = crown?.getString("id")
-        fun row(d: com.google.firebase.firestore.DocumentSnapshot): JSONObject {
-            return JSONObject().put("name", d.getString("name").orEmpty()).put("score", (d.getLong("points") ?: 0L).toString())
-                .put("me", d.id == id).put("champ", d.id == king).put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("face").orEmpty()).badge(d)
-        }
-        val list = org.json.JSONArray()
-        top.documents.forEach { list.put(row(it)) }
-        val out = JSONObject().put("top", list).put("signedIn", id != null).put("league", held)
+        fun row(r: Page.Row) = r.json(r.id == id).put("champ", r.id == king)
+        val out = JSONObject().put("signedIn", id != null).put("league", held).put("of", page.of)
+            .put("top", org.json.JSONArray().apply { page.rows.take(20).forEach { put(row(it)) } })
         crown?.let { out.put("champ", JSONObject().put("name", it.getString("name").orEmpty()).put("score", (it.getLong("points") ?: 0L).toString()).put("face", it.getString("face").orEmpty()).put("me", king == id).badge(it)) }
-        // how many are in the league: the prizes at settlement depend on it (functions/weekly_rank.py tier)
-        val size = top.documents.size
-        out.put("of", if (size < 20) size.toLong() else runCatching { room.count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count }
-            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(size.toLong()))
-        val value = mine?.get(key) ?: return out
-        val over = room.whereGreaterThan(key, value)
-        val above = over.count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count
-        out.put("mine", row(mine).put("rank", above + 1))
-        // the player to overtake next
-        over.orderBy(key, com.google.firebase.firestore.Query.Direction.ASCENDING).limit(1).get().await()
-            .documents.firstOrNull()?.let { out.put("next", row(it).put("rank", above)) }
-        // and the one right behind, only a nicety: the ladder still opens without it
-        runCatching { room.whereLessThan(key, value).orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING).limit(1).get().await() }
-            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
-            ?.documents?.firstOrNull()?.let { out.put("below", row(it).put("rank", above + 2)) }
+        if (mine == null) return out
+        val at = page.rows.indexOfFirst { it.id == id }
+        if (at < 0) {
+            out.put("mine", JSONObject().put("name", mine.getString("name").orEmpty()).put("score", (mine.getLong("points") ?: 0L).toString()).put("me", true).put("champ", king == id)
+                .put("titleId", mine.getString("titleId").orEmpty()).put("face", mine.getString("face").orEmpty()).badge(mine).put("rank", page.place(mine.getLong("points") ?: 0L)).put("about", true))
+            page.rows.lastOrNull()?.let { out.put("next", row(it).put("rank", page.rows.size)) }   // the way onto the list
+            return out
+        }
+        out.put("mine", row(page.rows[at]).put("rank", at + 1L))
+        page.rows.getOrNull(at - 1)?.let { out.put("next", row(it).put("rank", at)) }   // the player to overtake next
+        page.rows.getOrNull(at + 1)?.let { out.put("below", row(it).put("rank", at + 2)) }
         return out
     }
 
     /**
-     * The contest's record board: the same entries as [topWeekly] read by gainedKey, the points won by swiping in one run.
-     * Everyone is on one list, so no league. Top 50, my place, how many took part and the first three of the week [before].
+     * The contest's record board: the points won by swiping in one run. Everyone is on one list, so no league.
+     * Top 50, my place, how many took part and the first three of the week [before].
      */
     suspend fun topGained(board: String, before: String): JSONObject {
-        val key = "gainedKey"
-        fun list(b: String) = db.collection("weekly").document(b).collection("scores").orderBy(key, com.google.firebase.firestore.Query.Direction.DESCENDING)
-        fun row(d: com.google.firebase.firestore.DocumentSnapshot, me: String?) = JSONObject().put("name", d.getString("name").orEmpty())
-            .put("score", (d.getLong("gained") ?: 0L).toString()).put("me", d.id == me)
-            .put("titleId", d.getString("titleId").orEmpty()).put("face", d.getString("gainedFace").orEmpty()).badge(d)
         val id = uid?.let { rankedId(board, it) }
-        val top = list(board).limit(50).get().await().documents
-        val whole = top.size < 50   // the list ends here: nothing left to count
-        val out = JSONObject().put("signedIn", id != null)
-            .put("top", org.json.JSONArray().apply { top.forEach { put(row(it, id)) } })
-            .put("of", if (whole) top.size.toLong() else list(board).count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count)
-        val at = top.indexOfFirst { it.id == id }
-        if (at >= 0) out.put("mine", row(top[at], id).put("rank", at + 1L))
-        else if (!whole && id != null) {
-            val mine = db.collection("weekly").document(board).collection("scores").document(id).get().await()
-            mine.getString(key)?.let {
-                val above = list(board).whereGreaterThan(key, it).count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count
-                out.put("mine", row(mine, id).put("rank", above + 1))
-            }
+        val page = page(board, "all")
+        val out = JSONObject().put("signedIn", id != null).put("of", page.of)
+            .put("top", org.json.JSONArray().apply { page.rows.forEach { put(it.json(it.id == id)) } })
+        val at = page.rows.indexOfFirst { it.id == id }
+        if (at >= 0) out.put("mine", page.rows[at].json(true).put("rank", at + 1L))
+        else if (id != null && page.of > page.rows.size) entry(board, id)?.let { mine ->
+            val gained = mine.getLong("gained") ?: return@let
+            out.put("mine", JSONObject().put("name", mine.getString("name").orEmpty()).put("score", gained.toString()).put("me", true).put("titleId", mine.getString("titleId").orEmpty())
+                .put("face", mine.getString("gainedFace").orEmpty()).badge(mine).put("rank", page.place(gained)).put("about", true))
         }
         // last week's names are last week's pseudonyms; the list still opens without them
         val then = uid?.let { rankedId(before, it) }
-        val last = runCatching { list(before).limit(3).get().await().documents }
+        val last = runCatching { page(before, "all").rows.take(3) }
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(emptyList())
-        return out.put("last", org.json.JSONArray().apply { last.forEach { put(row(it, then)) } })
+        return out.put("last", org.json.JSONArray().apply { last.forEach { put(it.json(it.id == then)) } })
     }
 
     // ---- cloud save: users/{uid} = { save, level, savedAt, app, phone, rev } (firestore.rules: owner only, rev counts writes)

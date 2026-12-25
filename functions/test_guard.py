@@ -36,14 +36,14 @@ class GuardTest(unittest.TestCase):
         self.assertIsNone(self.ask("beginContest", {}))
         self.assertIsNone(self.ask("beginContest", None))
         self.assertIsNone(self.ask("login", {"provider": "warm"}))
-        self.assertIsNone(self.ask("writeCloudSave", {"save": "{}", "expectedRevision": None}))
+        self.assertIsNone(self.ask("adoptGuest", {"guest": "a" * 28}))
         bad = [("beginContest", {"week": 3}), ("beginContest", "x"), ("beginContest", [1]), ("submitContest", {**RUN, "gained": 9}),
                ("submitContest", {k: v for k, v in RUN.items() if k != "build"}), ("submitContest", {**RUN, "points": True}),
                ("submitContest", {**RUN, "points": 1.5}), ("submitContest", {**RUN, "moves": [0] * 201}),
                ("submitContest", {**RUN, "build": "x" * 48_001}), ("login", {"provider": "kakao", "token": "x" * 4_097}),
                ("login", {"token": "x"}), ("verifyPlayPurchase", {"productId": "data_100"}),
                ("verifyPlayPurchase", {"productId": ["data_100"], "purchaseToken": "t"}),
-               ("writeCloudSave", {"save": "x" * 900_001, "expectedRevision": None})]
+               ("adoptGuest", {"guest": "x" * 129})]
         for n, (name, data) in enumerate(bad):
             self.assertEqual("INVALID_ARGUMENT", self.ask(name, data, uid=f"u{n}"), (name, str(data)[:60]))
         self.assertEqual("INVALID_ARGUMENT", self.ask("submitContest", RUN, uid="big", size=200_001))

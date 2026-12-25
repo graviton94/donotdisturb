@@ -1,31 +1,19 @@
 import unittest
 
-from play_billing import Billing, PACKAGE, Publisher, PublisherError, ReceiptError, account_key, digest
+from play_billing import Billing, PACKAGE, Publisher, ReceiptError, account_key, digest
 
 
 class FakePlay:
     def __init__(self):
         self.records = {}
-        self.acks = []
-        self.consumes = []
 
     def get(self, sku, token):
         return self.records[token]
 
-    def acknowledge(self, receipt, token):
-        self.acks.append(token)
-        self.records[token]["acknowledgementState"] = (
-            "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED" if receipt.subscription else 1
-        )
-
-    def consume(self, sku, token):
-        self.consumes.append(token)
-        self.records[token]["consumptionState"] = 1
-
 
 class MemoryStore:
     def __init__(self):
-        self.rows = {}
+        self.rows, self.heirs = {}, {}
 
     def get(self, key):
         return self.rows.get(key)
@@ -42,8 +30,17 @@ class MemoryStore:
             self.rows[replaced]["superseded"] = True
         return updated
 
-    def acknowledge(self, key, claim):
-        self.rows[key]["acknowledged"] = True
+    def heir(self, owner):
+        return self.heirs.get(owner)
+
+    def move(self, old, new):
+        self.heirs[old] = new
+        for row in self.for_user(old):
+            row["owner"] = new
+
+    def release(self, owner):
+        for row in self.for_user(owner):
+            row.update(owner=None, free=True)
 
     def expire(self, key, now):
         self.rows[key].update(state="EXPIRED", renew=False, observed=now)
@@ -76,23 +73,49 @@ class BillingTest(unittest.TestCase):
             **fields,
         }
 
-    def test_delivery_is_durable_before_consumption(self):
+    def test_the_same_purchase_keeps_one_claim_until_the_phone_closed_it(self):
         first = self.sync()
         self.assertEqual(first, self.sync())
-        self.assertEqual(["token"], self.play.acks)
         self.assertEqual(account_key("owner"), self.store.get(digest("token"))["owner"])
-        self.assertFalse(self.play.consumes)
-        claim = first["grant"]["claimId"]
-        self.service.delivered("data_100", "token", "owner", claim)
-        self.service.delivered("data_100", "token", "owner", claim)
-        self.assertEqual(["token"], self.play.consumes)
+        self.play.records["token"]["consumptionState"] = 1   # saved and consumed, the answer was lost
+        self.assertEqual(first["grant"], self.sync()["grant"])
+
+    def test_a_guest_who_signs_in_keeps_what_was_bought(self):
+        self.play.records["late"] = dict(purchaseState=0, orderId="late-order", obfuscatedExternalAccountId=account_key("owner"))
+        self.subscription(token="pass")
+        first = self.sync()
+        self.sync("pass_monthly", "pass")
+        self.service.adopt("owner", "real")
+        self.assertEqual(first["grant"], self.service.sync("data_100", "token", "real")["grant"])
+        self.assertIsNotNone(self.service.status("real")["subscription"])
+        self.assertIsNotNone(self.service.sync("data_100", "late", "real")["grant"], "not checked before the sign-in")
+        for token in ("token", "late"):
+            with self.assertRaises(ReceiptError):
+                self.service.sync("data_100", token, "thief")
+        with self.assertRaises(ReceiptError):
+            self.sync()
+
+    def test_a_running_pass_outlives_a_deleted_account(self):
+        self.subscription()
+        self.sync("pass_monthly")
+        self.service.release("owner")
+        self.assertIsNone(self.service.status("owner")["subscription"])
+        self.assertIsNotNone(self.service.sync("pass_monthly", "token", "next")["subscription"])
+        with self.assertRaises(ReceiptError):
+            self.service.sync("pass_monthly", "token", "third")
+
+    def test_the_hourly_check_writes_a_refund_once(self):
+        self.sync()
+        self.service.void("token", "test-order")
+        self.assertEqual([self.store.get(digest("token"))["claim"]], self.service.status("owner")["revokedOneTimeClaims"])
+        self.store.void = None
+        self.service.void("token", "test-order")
 
     def test_pending_and_wrong_account_cannot_grant(self):
         self.play.records["token"]["purchaseState"] = 2
         self.assertIsNone(self.sync()["grant"])
         with self.assertRaises(ReceiptError):
             self.service.sync("data_100", "token", "other")
-        self.assertFalse(self.play.acks)
 
     def test_malformed_and_already_consumed(self):
         with self.assertRaises(ReceiptError):
@@ -133,28 +156,17 @@ class BillingTest(unittest.TestCase):
     def test_refund_before_verify_never_grants(self):
         self.service.void("token", "test-order")
         self.assertIsNone(self.sync()["grant"])
-        self.assertFalse(self.play.acks)
 
     def test_rtdn_checks_package_and_ignores_unbound_purchases(self):
         self.service.notification({"packageName": "other", "oneTimeProductNotification": {"sku": "data_100",
                                                                                           "purchaseToken": "token"}})
         self.service.notification({"packageName": PACKAGE, "oneTimeProductNotification": {"sku": "data_100",
                                                                                            "purchaseToken": "token"}})
-        self.assertFalse(self.play.acks)
         self.sync()
         self.play.records["token"]["purchaseState"] = 1
         self.service.notification({"packageName": PACKAGE, "oneTimeProductNotification": {"sku": "data_100",
                                                                                            "purchaseToken": "token"}})
         self.assertIsNone(self.sync()["grant"])
-
-    def test_acknowledgement_failure_is_retryable(self):
-        acknowledge = self.play.acknowledge
-        self.play.acknowledge = lambda *args: (_ for _ in ()).throw(PublisherError(503))
-        with self.assertRaises(PublisherError):
-            self.sync()
-        self.assertTrue(self.store.get(digest("token"))["grant"])
-        self.play.acknowledge = acknowledge
-        self.assertIsNotNone(self.sync()["grant"])
 
     def test_test_order_requires_explicit_opt_in(self):
         self.play.records["token"]["purchaseType"] = 0

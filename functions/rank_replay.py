@@ -30,7 +30,3 @@ def replay(day, run):
 
 def replay_contest(week, run):
     return verify("/contest/verify", json={"week": week, "moves": run["moves"], "build": run["build"]})
-
-
-def check_save(raw):
-    return verify("/save/check", data=raw.encode())

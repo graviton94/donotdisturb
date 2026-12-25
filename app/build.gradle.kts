@@ -35,6 +35,8 @@ android {
         val kakaoKey = prop("KAKAO_NATIVE_APP_KEY", "")
         // App Check (Play Integrity): on only after the app is registered in the Firebase console (docs/platform/server-design.md)
         buildConfigField("boolean", "APP_CHECK", (prop("DND_APP_CHECK", "false") == "true").toString())
+        // Purchases are confirmed by our server (functions verifyPlayPurchase). false = the phone believes Play itself, as before 12/25
+        buildConfigField("boolean", "SERVER_BILLING", (prop("DND_SERVER_BILLING", "true") == "true").toString())
         // where this Firebase project's functions run: the test and the release project may differ
         buildConfigField("String", "FUNCTIONS_REGION", "\"${prop("DND_REGION", "").ifBlank { "us-central1" }}\"")
         buildConfigField("String", "KAKAO_KEY", "\"$kakaoKey\"")

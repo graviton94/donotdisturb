@@ -66,7 +66,7 @@ class FirestoreTest(CallTest):
         from google.auth.credentials import AnonymousCredentials
         from google.cloud import firestore
         self.db = firestore.Client(project="demo-dnd", credentials=AnonymousCredentials())
-        for name in ("weekly", "weeklyRankOwners", "growthLog", "growthReview", "users", "social", "friendCodes", "feedback", "ops"):
+        for name in ("weekly", "weeklyRankOwners", "playReceipts", "playHeirs", "growthLog", "growthReview", "users", "social", "friendCodes", "feedback", "ops"):
             for doc in self.db.collection(name).list_documents():
                 self.db.recursive_delete(doc)
         patch = mock.patch.object(main.firestore, "client", return_value=self.db)
@@ -122,10 +122,12 @@ class FirestoreTest(CallTest):
         week = self.db.collection("weekly").document(board)
         week.collection("daily").document(pid).set({"owner": "ua"})
         week.collection("scores").document(pid).set({"nick": "이상한이름", "points": 1})
+        week.collection("tops").document("000").set({"rows": {pid: {"nick": "이상한이름", "points": 1, "key": "1"}}, "of": 1})
         week.collection("results").document("ua").set({"tier": "top10"})
         for who in ("u1", "u2", "u3"):
             self.assertTrue(self.ask(who, "report", board=board, id=pid)["ok"])
         self.assertEqual("", week.collection("scores").document(pid).get().get("nick"))
+        self.assertEqual("", week.collection("tops").document("000").get().to_dict()["rows"][pid]["nick"])
         self.assertTrue(self.ask("ua", "home")["hidden"])
         self.assertEqual("frame", self.ask("ua", "profile", frame="rank_first")["reason"])
         self.assertEqual(["rank_top10"], self.ask("ua", "frames", board=board)["frames"])
@@ -146,7 +148,7 @@ class FirestoreTest(CallTest):
         self.assertEqual([], list(self.db.collection("feedback").stream()))
 
     def left(self):
-        return sorted(doc.reference.path for name in ("scores", "daily", "results", "champions", "runs", "weeks", "growthLog", "growthReview", "users")
+        return sorted(doc.reference.path for name in ("scores", "tops", "daily", "results", "champions", "runs", "weeks", "growthLog", "growthReview", "users")
                       for doc in self.db.collection_group(name).stream())
 
     def test_a_board_is_swept_with_its_notes(self):
@@ -198,14 +200,44 @@ class FirestoreTest(CallTest):
             self.assertEqual((True, None), (honest["accepted"], honest.get("held")))
             self.assertEqual((True, True), (forged["accepted"], forged.get("held")))
             self.assertEqual([3_200], [doc.get("points") for doc in self.db.collection_group("scores").stream()])
+            pages = {doc.id: doc.to_dict() for doc in self.db.collection_group("tops").stream()}
+            self.assertEqual({"000": [3_200], "all": [5]}, {name: [r["points"] for r in p["rows"].values()] for name, p in pages.items()})
+            self.assertEqual((True, 1), (self.run_of("honest", 3_500, 3_000, gained=9)["accepted"], pages["000"]["of"]))
+            pages = {doc.id: doc.to_dict() for doc in self.db.collection_group("tops").stream()}
+            self.assertEqual({"000": ({"3500": 1}, 1), "all": ({"9": 1}, 1)}, {name: (p["steps"], p["of"]) for name, p in pages.items()})
             self.assertEqual(["forged"], [doc.id for doc in self.db.collection("growthReview").stream()])
             self.db.collection("growthLog").document("forged").set({"cleared": True})
             self.assertIsNone(self.run_of("forged", 90_100, 89_000).get("held"), "the owner let this player through")
+            self.assertEqual(2, self.db.collection_group("tops").get()[0].get("of"))
             with mock.patch.object(main, "auth") as auth:
                 for uid in ("honest", "forged"):
                     self.assertEqual(200, self.call(main.deleteAccount, None, uid)[0])
                 self.assertEqual(2, auth.delete_user.call_count)
-            self.assertEqual([], self.left())
+            self.assertEqual([], [path for path in self.left() if "/tops/" not in path])
+            self.assertEqual([({}, {}, 0)] * 2, [(p["rows"], p["steps"], p["of"]) for p in (d.to_dict() for d in self.db.collection_group("tops").stream())])
+
+    def test_purchases_move_from_the_guest_and_survive_a_deleted_account(self):
+        import play_billing as pb
+        raw = {"guest-token": dict(purchaseState=0, orderId="o1", obfuscatedExternalAccountId=pb.account_key("ghost"))}
+        play = types.SimpleNamespace(get=lambda sku, token: raw[token])
+        verify = lambda uid: self.call(main.verifyPlayPurchase, {"productId": "data_100", "purchaseToken": "guest-token"}, uid)[1]["result"]
+        nobody = types.SimpleNamespace(provider_data=[], email=None, phone_number=None)
+        with mock.patch.object(main, "_play", return_value=play), mock.patch.object(main, "auth") as auth:
+            auth.UserNotFoundError = KeyError
+            grant = verify("ghost")["grant"]
+            self.assertTrue(grant["claimId"].startswith("play-order:"))
+            self.assertEqual("account_mismatch", verify("real")["reason"])
+            auth.get_user.return_value = types.SimpleNamespace(provider_data=["google"], email=None, phone_number=None)
+            self.assertFalse(self.call(main.adoptGuest, {"guest": "ghost"}, "real")[1]["result"]["ok"])
+            auth.get_user.return_value = nobody
+            self.assertTrue(self.call(main.adoptGuest, {"guest": "ghost"}, "real")[1]["result"]["ok"])
+            auth.delete_user.assert_called_once_with("ghost")
+            self.assertEqual(grant, verify("real")["grant"])
+            main.PlayStore(self.db).void(pb.digest("guest-token"), pb.digest("o1"), False)
+            self.assertEqual([grant["claimId"]], self.call(main.playEntitlement, {}, "real")[1]["result"]["revokedOneTimeClaims"])
+            self.call(main.deleteAccount, None, "real")
+            self.assertEqual([None], [d.get("owner") for d in self.db.collection("playReceipts").stream()])
+            self.assertEqual([], list(self.db.collection("playHeirs").stream()))
 
 
 if __name__ == "__main__":

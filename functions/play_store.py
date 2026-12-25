@@ -6,12 +6,16 @@ class PlayStore:
     def __init__(self, db):
         self.db = db
         self.ledger = db.collection("playReceipts")
+        self.heirs = db.collection("playHeirs")   # a guest's key → the account it became
 
     def get(self, key):
         return self.ledger.document(key).get().to_dict()
 
     def for_user(self, owner):
-        return [row.to_dict() for row in self.ledger.where(filter=firestore.FieldFilter("owner", "==", owner)).stream()]
+        return [row.to_dict() for row in self._rows(owner).stream()]
+
+    def _rows(self, owner):
+        return self.ledger.where(filter=firestore.FieldFilter("owner", "==", owner))
 
     def upsert(self, key, record, replaced):
         ref = self.ledger.document(key)
@@ -29,25 +33,26 @@ class PlayStore:
             order = record.get("claim")
             voided = existing.get("voidAll", False) or order in existing.get("voidOrders", [])
             updated = {**existing, **record, "voided": voided}
-            if existing.get("claim") == order:
-                updated["acknowledged"] |= existing.get("acknowledged", False)
             tx.set(ref, updated)
-            if old.get("owner") == record["owner"]:
+            if old and old.get("owner") in (None, record["owner"]):
                 tx.update(previous, {"superseded": True})
             return updated
 
         return update(self.db.transaction())
 
-    def acknowledge(self, key, claim):
-        ref = self.ledger.document(key)
+    def heir(self, owner):
+        return (self.heirs.document(owner).get().to_dict() or {}).get("owner")
 
-        @firestore.transactional
-        def mark(tx):
-            old = ref.get(transaction=tx).to_dict() or {}
-            if old and old.get("claim") == claim:
-                tx.update(ref, {"acknowledged": True})
+    def move(self, old, new):
+        self.heirs.document(old).set({"owner": new})
+        for row in self._rows(old).stream():
+            row.reference.update({"owner": new})
 
-        mark(self.db.transaction())
+    def release(self, owner):
+        for row in self._rows(owner).stream():
+            row.reference.update({"owner": None, "free": True})
+        for row in self.heirs.where(filter=firestore.FieldFilter("owner", "==", owner)).stream():
+            row.reference.delete()
 
     def expire(self, key, now):
         ref = self.ledger.document(key)

@@ -51,10 +51,8 @@ DOORS = {
     "login": Door(300, 3_000, {"provider": text(16), "token": text(4_096)}, frozenset({"token"}), signed_in=False),
     "deleteAccount": Door(3, 6, instances=1),
     "verifyPlayPurchase": Door(20, 120, RECEIPT),
-    "finishPlayDelivery": Door(20, 120, {**RECEIPT, "claimId": text(128)}),
+    "adoptGuest": Door(3, 12, {"guest": text(128)}, instances=1),
     "playEntitlement": Door(10, 60),
-    "readCloudSave": Door(6, 60),
-    "writeCloudSave": Door(4, 60, {"save": text(900_000), "expectedRevision": lambda v: v is None or text(80)(v)}, max_bytes=2_000_000),
     # Two and three runs a day are open at most; the rest is a phone asking again.
     "beginWeeklyL1": Door(6, 30),
     "submitWeeklyL1": Door(10, 60, RUN, max_bytes=200_000),

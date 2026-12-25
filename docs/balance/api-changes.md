@@ -1,5 +1,15 @@
 # 화면 계약
 
+## 12/25 결제는 서버가 확인, 환불은 거둬들임
+- `purchase` 답 `reason`에 `checking`(서버가 아직 확인 못 함. 확인되면 `onPurchase`로 옴), `other`(다른 계정의 구매), `offline`. 늦게 `other`가 `onPurchase`로 올 수도 있음.
+- `window.onRefund(n)`: 환불된 구매 n건을 되돌린 뒤. 코어는 `refundPurchases(claims)`(받은 데이터·강화권·쿠폰을 되돌리고, 데이터는 음수가 될 수 있음), `refundable`(물어볼 것이 있나).
+- 데이터가 음수여도 모든 화면이 열리고 데이터로 사는 것만 막힘.
+- 서버: `verifyPlayPurchase`는 확인과 장부만. `finishPlayDelivery`, `readCloudSave`, `writeCloudSave` 없앰. `adoptGuest`(익명으로 산 것을 로그인한 계정으로) 추가.
+
+## 12/25 순위판은 요약 문서 하나
+- 서버가 제출 때마다 `weekly/{판}/tops/{리그}`(기록판은 `all`)에 상위 50명·인원·점수 칸별 인원을 적음. 폰은 이것과 자기 기록만 읽음.
+- `rankTop`·`rankGained`의 모양은 그대로. 50위 밖이면 `mine.about: true`이고 순위는 어림(`RankPage.place`), `next`는 목록의 마지막 사람, `below` 없음. 화면은 "약 N위".
+
 ## 12/25 첫 클라우드 동기화를 둘째 주로
 - `growthV1`의 `v3FirstSyncMinDays` 21 → 12, 첫 동기화는 `syncStallBlockers`를 보지 않음. Lv 58·초기화 3회와 반복 동기화 규칙(3일, 정체)은 그대로.
 - `panel.syncLevel`은 이제 `syncEntryLevel`(첫 번째 58, 그 뒤 19). 전에는 쓰이지 않는 75가 화면에 나왔음.

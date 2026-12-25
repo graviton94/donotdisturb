@@ -46,6 +46,6 @@ claim id: 일회성 = `play:<purchaseToken>`, 구독 = `play:<orderId>`(갱신�
 |---|---|---|
 | 보드 | Firestore `weekly/{ISO주}-L1/scores/{주별 가명}`(일일 도전), `-C1`(주간전) | 주마다 새 보드. 모양은 `docs/balance/api-changes.md` 주간전 3번 |
 | 제출 | 도전 끝 → `Game.rankSubmitRun` → Functions `submitWeeklyL1`·`submitContest` (밀기 기록을 다시 돌려 확인) | 로그인한 플레이어만. 이름은 주마다 바뀌는 가명(`#a1b2c3`), 계정 이름·이메일은 쓰지 않음 |
-| 조회 | 일일 도전 시트 → `Game.rankTop` → 상위 20 + 내 순위(count 집계). 밀기 기록판은 `Game.rankGained` → 상위 50 | 게스트도 볼 수 있음 |
-| 규칙 | `firestore.rules` | 읽기 공개, 쓰기는 Functions만 |
+| 조회 | 일일 도전 시트 → `Game.rankTop` → 리그 요약 문서 `tops/{리그}` 하나 + 내 기록. 상위 20과 내 순위(50위 밖은 "약 N위"). 밀기 기록판은 `Game.rankGained` → `tops/all` 상위 50 | 게스트도 볼 수 있음 |
+| 규칙 | `firestore.rules` | 요약 문서와 기록 한 건씩만 읽기 공개, 목록은 닫힘, 쓰기는 Functions만 |
 | 삭제 | `deleteAccount` | 참가한 모든 주의 본인 기록도 지움 |

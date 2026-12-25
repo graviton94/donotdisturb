@@ -15,7 +15,7 @@ internal class SpendAdvice(private val engine: Engine) {
                allowAd: Boolean, minuteIncome: BigInteger, reserve: Long = 0): Offer {
         if (!enabled(input)) return hold
         val s = engine.tick(input, now)
-        val budget = s.account.credits - reserve.coerceIn(0L, s.account.credits)
+        val budget = s.account.credits - reserve.coerceIn(0L, s.account.credits.coerceAtLeast(0L))
         fun source(pick: Pick, item: CreditItem, ad: AdSlot): Offer {
             if ((s.account.tickets[item] ?: 0) > 0) return Offer(pick, Source.Ticket)
             if (shop.adsLeft(s,ad,now)>0) {

@@ -253,3 +253,36 @@ def contest_entry(old, result, at_ms: int, public_id: str):
     if gained > record:
         public |= {"gained": gained, "gainedFace": shown, "gainedKey": contest_key(gained, at_ms, public_id)}
     return {"best": max(points, best), "gained": max(gained, record), "league": held}, public
+
+
+# ---- what a phone reads: weekly/{board}/tops/{league} and, for the contest's record board, tops/all. Nobody can list the scores.
+PAGE_ROWS = 50
+
+
+def rung(points: int) -> int:
+    """Two leading digits (12345 -> 12000): how many stand on each rung places everyone below the listed ones (core RankPage)."""
+    digits = str(max(0, points))
+    return int(digits[:2] + "0" * (len(digits) - 2)) if len(digits) > 2 else int(digits)
+
+
+def turn_page(page, public_id: str, before, row):
+    """[public_id] moves from [before] points (None: not on this page yet) to [row] ({key, points, ...}; None: leaves)."""
+    page = page or {}
+    rows, steps, of = dict(page.get("rows", {})), dict(page.get("steps", {})), page.get("of", 0)
+
+    def count(points, by):
+        step = str(rung(points))
+        steps[step] = steps.get(step, 0) + by
+        if steps[step] <= 0:
+            del steps[step]
+
+    if before is not None:
+        count(before, -1)
+        of -= 1
+    rows.pop(public_id, None)
+    if row:
+        count(row["points"], 1)
+        of += 1
+        rows[public_id] = row
+        rows = dict(sorted(rows.items(), key=lambda r: r[1]["key"], reverse=True)[:PAGE_ROWS])
+    return {"rows": rows, "steps": steps, "of": max(0, of)}

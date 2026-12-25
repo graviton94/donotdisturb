@@ -1,3 +1,4 @@
+import com.graviton94.notificationcleaner.core.AppMedals
 import com.graviton94.notificationcleaner.core.CommerceTrial
 import com.graviton94.notificationcleaner.core.withAccount
 import com.graviton94.notificationcleaner.core.Assist
@@ -514,7 +515,8 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     audit?.jellyGuide(pendingJellyGuide != null, follows, follows && cue?.pairBurst(o.beats) == true)
                 }
                 audit?.swipe(engine, s, o, t)
-                s = if (screenOnly) meta.record(o.state, o, t) else o.state
+                val won = if (engine.rules.growthEdition == 1) AppMedals.record(o.state, o, shop).first else o.state   // as WebSession pays them
+                s = if (screenOnly) meta.record(won, o, t) else won
                 if (stopAtLv124) tl.bestSwipeP = tl.bestSwipeP.max(o.earned)
                 observe()
                 if (reachedTarget(day)) break@play

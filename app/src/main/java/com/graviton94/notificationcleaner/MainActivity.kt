@@ -115,10 +115,12 @@ class MainActivity : ComponentActivity() {
         bridge.ads = ads
         bridge.activity = this
         bridge.account = Account(applicationContext).also { it.warmUp() }
-        val billing = Billing(applicationContext, bridge::now, bridge::grant, bridge::reconcilePlayPass)
+        val billing = Billing(applicationContext, bridge::now, bridge::grant, bridge::reconcilePlayPass,
+            bridge.account?.takeIf { it.enabled && BuildConfig.SERVER_BILLING })
         bridge.billing = billing
         billing.onReady = { web.post { web.evaluateJavascript("window.onStore && window.onStore()", null) } }
         billing.onLateGrant = { web.post { web.evaluateJavascript("window.onPurchase && window.onPurchase('late', true, 'restored')", null) } }
+        billing.onOtherAccount = { web.post { web.evaluateJavascript("window.onPurchase && window.onPurchase('late', false, 'other')", null) } }
         val assets = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web = WebView(this).apply {
             val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
@@ -243,6 +245,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         bridge.beginReminderForeground()
         bridge.checkTime()
+        bridge.checkPurchases()
         web.postDelayed(backupTick, BACKUP_EVERY_MS)
     }
 

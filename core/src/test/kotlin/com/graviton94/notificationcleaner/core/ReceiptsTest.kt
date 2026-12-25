@@ -45,4 +45,30 @@ class ReceiptsTest {
         assertTrue(Profiles.ownsFrame(kept.saveState(), Profiles.ULTRA_FRAME)); assertTrue(Cosmetics.ULTRA_BURST in kept.saveState().account.ownedCosmetics)
         assertEquals(0L, kept.saveState().account.passUntil)
     }
+
+    @Test fun aRefundTakesBackWhatThePurchaseGaveOnce() {
+        val s = phone(10); val before = s.saveState().account
+        s.grantPurchase(pack, "play-order:a", now); s.grantPurchase("starter_pack", "play-order:b", now); s.grantPurchase("rookie_pass", "play-order:c", now)
+        assertTrue(s.refundable)
+        assertEquals(0, s.refundPurchases(listOf("play-order:someone else")))
+        assertEquals(3, s.refundPurchases(listOf("play-order:a", "play-order:b", "play-order:c", "play-order:a")))
+        val a = s.saveState().account
+        assertEquals(before.credits, a.credits); assertEquals(0L, a.creditsBought); assertEquals(before.starVouchers, a.starVouchers)
+        assertTrue(a.tickets.values.all { it == 0 }); assertFalse(s.refundable)
+        assertEquals(0, s.refundPurchases(listOf("play-order:a")))
+        assertTrue(s.grantPurchase(pack, "play-order:a", now).let { !it.granted && it.settled })
+        assertTrue("\"rookieCanClaim\":false" in s.bm(now)); assertTrue("\"rookieBought\":true" in s.bm(now))
+    }
+
+    @Test fun spentDataGoesBelowZeroAndTheShopWaits() {
+        val s = phone(11); s.grantPurchase(pack, "play-order:d", now)
+        val rich = s.saveState().account.credits
+        val poor = WebSession(state = s.saveState().withAccount { it.copy(credits = 0) }, now = now)
+        assertEquals(1, poor.refundPurchases(listOf("play-order:d")))
+        assertTrue(poor.saveState().account.credits < 0 && poor.saveState().account.credits >= -rich)
+        assertEquals(poor.saveState(), SaveCodec.decode(SaveCodec.encode(poor.saveState())))
+        val panel = poor.bm(now); poor.panel(now)   // every screen still opens
+        assertTrue("\"data\":-" in panel); poor.hint(now); poor.snapshot(now)
+        assertFalse("\"ok\":true" in poor.buyItem(CreditItem.entries.first().name, now))
+    }
 }

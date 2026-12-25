@@ -10,12 +10,13 @@ on:
       - 'firestore.rules'
       - 'firestore.indexes.json'
       - '.github/workflows/functions.yml'
-  # A push deploys from main only. By hand it also runs on a branch: backup = daily Firestore backup and delete protection.
+  # A push deploys from main only. By hand it also runs on a branch: backup = daily Firestore backup and delete protection,
+  # verifier = the private Cloud Run service that replays ranked runs with this commit's core. Deploy it BEFORE the functions.
   workflow_dispatch:
     inputs:
       target:
         type: choice
-        options: [check, deploy, backup]
+        options: [check, deploy, backup, verifier]
         default: check
 
 permissions:
@@ -54,6 +55,30 @@ jobs:
           gcloud firestore databases update --database='(default)' --delete-protection --quiet >/dev/null
           echo "schedules:"; gcloud firestore backups schedules list --database='(default)' --format='value(dailyRecurrence,retention)'
           echo "delete protection:"; gcloud firestore databases describe --database='(default)' --format='value(deleteProtectionState)'
+
+  verifier:
+    if: inputs.target == 'verifier'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build, push and deploy (closed to the public, three small servers at most, none while idle)
+        run: |
+          P=$(gcloud config get-value project 2>/dev/null); R=us-central1; REPO=$R-docker.pkg.dev/$P/verifier
+          gcloud artifacts repositories describe verifier --location=$R >/dev/null 2>&1 || gcloud artifacts repositories create verifier --location=$R --repository-format=docker --quiet
+          gcloud auth configure-docker $R-docker.pkg.dev --quiet
+          docker build -q -f tools/rank-verifier/Dockerfile -t "$REPO/rank-verifier:$GITHUB_SHA" . && docker push -q "$REPO/rank-verifier:$GITHUB_SHA"
+          gcloud run deploy rank-verifier --image "$REPO/rank-verifier:$GITHUB_SHA" --region $R --no-allow-unauthenticated --concurrency 4 \
+            --max-instances 3 --min-instances 0 --cpu 1 --memory 512Mi --cpu-boost --timeout 20 --quiet
+          num=$(gcloud projects describe "$P" --format='value(projectNumber)')
+          gcloud run services add-iam-policy-binding rank-verifier --region $R --member="serviceAccount:$num-compute@developer.gserviceaccount.com" --role=roles/run.invoker --quiet >/dev/null \
+            && echo "the functions may call it" || echo "::warning::Could not let the functions call the verifier: give the function account Cloud Run Invoker."
+          url=$(gcloud run services describe rank-verifier --region $R --format='value(status.url)')
+          echo "without a key: $(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/verify") (403 is right)"
 
   deploy:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || inputs.target == 'deploy'
@@ -133,11 +158,17 @@ jobs:
           KAKAO_APP_ID: ${{ secrets.KAKAO_APP_ID }}
           RANK_VERIFIER_URL: ${{ vars.RANK_VERIFIER_URL }}
           ENFORCE_APP_CHECK: ${{ vars.ENFORCE_APP_CHECK }}
-          GROWTH_GUARD: ${{ vars.GROWTH_GUARD }}
+          GROWTH_GUARD: ${{ vars.GROWTH_GUARD || 'watch' }}
+          # test orders of the licence testers count until the public release: then set the variable to false
+          PLAY_ALLOW_TEST_PURCHASES: ${{ vars.PLAY_ALLOW_TEST_PURCHASES || 'true' }}
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           DND_REGION: ${{ vars.DND_REGION }}
         run: |
           : > functions/.env
-          for name in KAKAO_APP_ID RANK_VERIFIER_URL ENFORCE_APP_CHECK GROWTH_GUARD DND_REGION; do
+          [ -n "$RANK_VERIFIER_URL" ] || RANK_VERIFIER_URL=$(gcloud run services describe rank-verifier --project "$PROJECT" --region us-central1 --format='value(status.url)' 2>/dev/null || true)
+          # the account Play Console trusts; the functions borrow it for purchases only (main.py _play)
+          PLAY_SERVICE_ACCOUNT=$(printf %s "$SA" | python3 -c "import json,sys; print(json.load(sys.stdin)['client_email'])")
+          for name in KAKAO_APP_ID RANK_VERIFIER_URL ENFORCE_APP_CHECK GROWTH_GUARD DND_REGION PLAY_ALLOW_TEST_PURCHASES PLAY_SERVICE_ACCOUNT; do
             if [ -n "${!name}" ]; then echo "$name=${!name}" >> functions/.env; echo "$name: set"; fi
           done
           [ -n "$KAKAO_APP_ID" ] || echo "::warning::KAKAO_APP_ID is not set: Kakao sign-in is refused for everyone."
@@ -150,7 +181,7 @@ jobs:
           DND_REGION: ${{ vars.DND_REGION }}   # firebase-tools reads the functions before it loads .env
         run: |
           if ! npx -y "$FIREBASE_TOOLS" deploy --project "$PROJECT" --non-interactive --force \
-            --only functions:login,functions:deleteAccount,functions:beginWeeklyL1,functions:submitWeeklyL1,functions:beginContest,functions:submitContest,functions:settleWeekly 2>&1 | tee fn.log; then
+            --only functions:login,functions:deleteAccount,functions:beginWeeklyL1,functions:submitWeeklyL1,functions:beginContest,functions:submitContest,functions:social,functions:sendFeedback,functions:verifyPlayPurchase,functions:adoptGuest,functions:playEntitlement,functions:reconcileVoidedPlayPurchases,functions:settleWeekly 2>&1 | tee fn.log; then
             grep -iE "permission|denied|403|scheduler" fn.log | sort -u | head -8
             echo "::error::Deploy failed. settleWeekly is a scheduled function: the deploy service account also needs the Cloud Scheduler Admin role."
             exit 1

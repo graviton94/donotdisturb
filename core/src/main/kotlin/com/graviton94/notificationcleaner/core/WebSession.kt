@@ -821,6 +821,30 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         return moved.size
     }
 
+    /** The one-time purchases in the save that a refund could still take back. */
+    val refundable: Boolean get() = (home ?: state).account.receipts.values.any { it.product != Receipts.ULTRA_LOOK }
+
+    /**
+     * The store gave the money back for these. The bought Data goes, below zero if it was already spent, and nothing can be
+     * paid with Data until it is above zero again. Of what came with it only the unused part goes; upgrades stay as they are.
+     * A claim stays known, so the same purchase never pays twice. Returns how many purchases this undid.
+     */
+    fun refundPurchases(claims: Collection<String>): Int {
+        val undone = claims.toSet().filter { id -> (home ?: state).account.receipts[id]?.let { it.product != Receipts.ULTRA_LOOK } == true }
+        if (undone.isNotEmpty()) onSave { save -> undone.fold(save) { s, id -> s.withAccount { a -> takeBack(a, a.receipts.getValue(id)).copy(receipts = a.receipts - id) } } }
+        return undone.size
+    }
+
+    private fun takeBack(a: Account, r: Receipt): Account {
+        val left = a.copy(credits = a.credits - r.data, creditsBought = (a.creditsBought - r.data).coerceAtLeast(0L))
+        val intro = (left.starVouchers - offers.introUnits(engine.rules)).coerceAtLeast(0)
+        return when (r.product) {
+            offers.starterProductId -> left.copy(starVouchers = intro, tickets = left.tickets.mapValues { (k, n) -> (n - (offers.starterTickets[k] ?: 0)).coerceAtLeast(0) })
+            offers.rookieProductId -> left.copy(starVouchers = intro, rookieDay = 0)   // long over: no more daily Data, and not on sale again
+            else -> left
+        }
+    }
+
     /** The player's own save, also while a daily or contest run is open. */
     private fun onSave(f: (GameState) -> GameState) { val parked = home; if (parked == null) state = f(state) else home = f(parked) }
 

@@ -3,7 +3,10 @@ rules_version = '2';
 // Tests: tools/rules-test (Firestore emulator).
 service cloud.firestore {
   match /databases/{database}/documents {
-    function owns(uid) { return request.auth != null && request.auth.uid == uid; }
+    // A guest account only keeps a purchase (anyone can make thousands), so it owns nothing here.
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
 
     // The signed-in player's own save, nobody else's. Only deleteAccount removes it.
     // Fields: save (the core SaveCodec JSON), level, savedAt (server time), app (version name), phone (random id of the
@@ -24,10 +27,14 @@ service cloud.firestore {
       allow update: if owns(uid) && saveShape() && request.resource.data.rev == resource.data.rev + 1
         && request.time > resource.data.savedAt + duration.value(30, 's');
     }
-    // Weekly rankings, one board per ISO week and kind (daily ladder L1, contest C1): public to read, weekly pseudonyms
-    // only, written only by Functions. A contest entry also carries its place on the record board (gainedKey).
+    // Weekly rankings, one board per ISO week and kind (daily ladder L1, contest C1): weekly pseudonyms only, written only
+    // by Functions. A phone reads the page of its league (the first 50 and how many stand where) and its own entry; nobody
+    // can list the entries, so a board costs three reads however many play and cannot be copied whole.
     match /weekly/{board}/scores/{id} {
-      allow read: if true;
+      allow get: if true;
+    }
+    match /weekly/{board}/tops/{league} {
+      allow get: if true;
     }
     // Last week's first place of each league, by this week's pseudonym (written by settleWeekly only)
     match /weekly/{board}/champions/{league} {
@@ -37,7 +44,7 @@ service cloud.firestore {
     match /weekly/{board}/results/{uid} {
       allow get: if owns(uid);
     }
-    // Everything else stays closed to apps: weekly/daily, weekly/rejected, weeklyRankOwners, growthLog, growthReview, playReceipts,
+    // Everything else stays closed to apps: weekly/daily, weekly/rejected, weeklyRankOwners, growthLog, growthReview, playReceipts, playHeirs,
     // and social, friendCodes, feedback, ops: friends and notes go through one function each, so nobody can read a friend list or fill the database.
     match /{document=**} {
       allow read, write: if false;
