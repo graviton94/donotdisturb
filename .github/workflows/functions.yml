@@ -10,7 +10,13 @@ on:
       - 'firestore.rules'
       - 'firestore.indexes.json'
       - '.github/workflows/functions.yml'
+  # A push deploys from main only. By hand it also runs on a branch: backup = daily Firestore backup and delete protection.
   workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [check, deploy, backup]
+        default: check
 
 permissions:
   contents: read
@@ -32,8 +38,25 @@ jobs:
           python-version: '3.12'
       - run: pip install -q -r functions/requirements.txt && python -m unittest discover -s functions -p 'test_*.py' && python -m compileall -q functions
 
+  backup:
+    if: inputs.target == 'backup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Daily backup kept 7 days, and the database cannot be deleted by accident
+        run: |
+          daily=$(gcloud firestore backups schedules list --database='(default)' --format=json | python3 -c "import json,sys; print(sum('dailyRecurrence' in s for s in json.load(sys.stdin)))")
+          if [ "$daily" = 0 ]; then gcloud firestore backups schedules create --database='(default)' --recurrence=daily --retention=7d --quiet; fi
+          gcloud firestore databases update --database='(default)' --delete-protection --quiet >/dev/null
+          echo "schedules:"; gcloud firestore backups schedules list --database='(default)' --format='value(dailyRecurrence,retention)'
+          echo "delete protection:"; gcloud firestore databases describe --database='(default)' --format='value(deleteProtectionState)'
+
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || inputs.target == 'deploy'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 25
