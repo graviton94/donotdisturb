@@ -1150,7 +1150,10 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 previousMajorEvent = s.previousMajorEvent, openingUpgradeScalePermille = s.openingUpgradeScalePermille,
                 prestigeRhythm = afterSync,
                 dailyBonusDay = carriedDailyAppBonuses(s), previousTimes = s.runTimes.mark(s),
-            )
+            ).let {
+                // The battery upgrades go with the backup shop. One old full battery comes along, so the new start is not over after 30 swipes.
+                if (rules.replayShapePermille == 1_000 || gb.signum() == 0) it else it.copy(energy = maxOf(it.energy, capacity(s.backup)))
+            }
     }
 
     /** A cloud item can be bought now: below max, enough syncs; pack items open one level per 3 resets after the update. */

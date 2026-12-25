@@ -65,6 +65,8 @@ class GrowthHelpTest {
             .let { it.copy(prestigeRhythm = it.prestigeRhythm.copy(paidResets = 5, cycleStartedAt = start * day)) }
         assertFalse(e.canSync(s, (start + 11) * day))
         assertTrue(e.canSync(s, (start + 12) * day))
+        val full = s.copy(backup = s.backup.copy(items = mapOf(BackupItem.EnergyCap to 30)))
+        assertEquals(e.energyCap(full), assertNotNull(e.sync(full, (start + 12) * day)).energy, "one old full battery comes along")
         val next = assertNotNull(e.sync(s, (start + 12) * day))
         assertEquals(0, next.backup.resets)
         assertEquals(5L, everResets(next))
