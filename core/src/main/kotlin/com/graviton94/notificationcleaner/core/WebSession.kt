@@ -1734,7 +1734,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 }
             }
             put("canReset", home == null && s.level >= r.resetLevel)
-            put("syncLevel", r.syncLevel)
+            put("syncLevel", engine.syncEntryLevel(s))
             put("canSync", engine.canSync(s, now))
             put("syncMinResets", r.syncMinResets)
             put("gbNow", engine.cloudGbNow(s, now))
@@ -2713,6 +2713,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         if (home == null && s.level >= engine.rules.resetLevel) putJsonObject("resetProgress") {   // the goal of a long run: how far to the first file, then how many
             put("permille", if (filesNow.signum() > 0) 1000 else (s.runEarned * BigInteger.valueOf(1000) / firstFileAt(s)).toInt().coerceIn(0, 999))
             put("suggested", engine.resetFirst(s, filesNow))
+            if (gbNow.signum() > 0 && engine.syncCadenceReady(s, now)) put("sync", true)   // the second layer goes before the first
         }
         put("backupFilesNow", filesNow.legacyPrestige())
         put("files", s.backup.files)

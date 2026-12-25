@@ -3178,16 +3178,20 @@ function chainGoal(st) {
 const tipChain = g => ({ title: $t('cg_help', g.bursts), icon: ico(g.id, 0), val: g.now + '/' + g.need, bar: g.now / Math.max(1, g.need), line: $t('cg_line', g.need, g.lv), pay: $t('cg_pay', g.unlock, appName(g.id)) });
 // the last levels before the first factory reset: a countdown to it, unless an app can be bought right now
 const RESET_IMG = '<img src="img/ui/asset/asset-resets.webp" alt="">';
+const GB_IMG = '<img src="img/bm/currency-gb.webp" alt="">', gbNowText = st => `+${shortOf(st.prestigePayout?.gb, st.prestigePayout?.gbShort)} GB`;
+// the reset screen, down at the second layer when that is the one to use
+const openPrestige = async sync => { await openSheet('reset'); if (sync) document.querySelector('#sheet-b .sync-wrap')?.scrollIntoView({ block: 'start' }); };
 const resetGoal = st => {
   if (!st || chal) return null;
   if (st.firstResetPermille != null) return st.shopApps?.[0]?.canBuy ? null : { kind: 'reset', id: 'reset', name: $t('fr_chip'), pct: Math.floor(st.firstResetPermille / 10), lv: st.resetLevel };
   // later runs: an app worth buying comes first; else the way to the first file, then how many a reset gives now
-  const r = st.resetProgress; if (!r || !r.suggested && appWant(st)) return null;
+  const r = st.resetProgress; if (r?.sync) return { kind: 'reset', id: 'sync', name: $t('fr_sync'), pct: 100, files: gbNowText(st).replace(' GB', ''), go: true, ready: true };
+  if (!r || !r.suggested && appWant(st)) return null;
   const n = st.prestigePayout?.files, files = r.permille >= 1000 && n != null && L(n) > 0;
   return { kind: 'reset', id: 'reset', name: $t('fr_chip'), pct: Math.floor(r.permille / 10), files: files ? '+' + shortOf(n, st.prestigePayout.filesShort) : '', go: files, ready: !!(files && r.suggested) };
 };
 const tipReset = g => g.lv == null ? { title: $t('fr_chip'), icon: RESET_IMG, val: g.pct + '%', bar: g.pct / 100, line: $t('fr_over') } : ({ title: $t('fr_goal'), icon: RESET_IMG, val: g.pct + '%', bar: g.pct / 100, line: $t('fr_line', g.lv), pay: $t('fr_pay') });
-const goalIcon = g => g.kind === 'reset' ? RESET_IMG : ico(g.id);
+const goalIcon = g => g.id === 'sync' ? GB_IMG : g.kind === 'reset' ? RESET_IMG : ico(g.id);
 function appGoal(st) {
   const list = st?.shopApps || [], says = (st?.nextActions || []).find(a => a.kind === 'buy'), top = list[0]?.helps && BigInt(st.wallet) >= BigInt(list[0].price) && list[0], app = top || says && list.find(a => a.id === says.id) || list[0];   // the same app the shop puts on top
   return app ? { kind: 'app', ...app } : null;
@@ -5190,6 +5194,7 @@ function shopHeroHTML(a, st) {
 // one level of one app: that app's own row carries the mark, so the same button is not offered twice
 const buRow = u => u?.kind === 'level' && !(u.n > 1) && upMode === '1';
 function bestUpgradeHTML() {
+  if (S?.resetProgress?.sync) return `<div class="it gbu" data-bu="sync">${GB_IMG}<div class="t"><b>${$t('cloud_sync_2')}<u>${$t('bu_title')}</u></b></div><span class="gbu-c">${gbNowText(S)}</span></div>`;
   if (S?.resetProgress?.suggested) return `<div class="it gbu" data-bu="reset">${RESET_IMG}<div class="t"><b>${$t('fr_chip')}<u>${$t('bu_title')}</u></b></div><span class="gbu-c"><img src="img/bm/currency-backup.webp" alt="">+${shortOf(S.prestigePayout?.files, S.prestigePayout?.filesShort)}</span></div>`;   // what is bought now is gone after the reset
   const u = S?.bestUpgrade; if (!u || buRow(u)) return '';
   const kind = u.kind === 'pro' ? $t('bu_pro', P.proMultiplier || 2) : u.kind === 'star' ? $t('bu_star') : u.kind === 'mutation' ? $t('bu_mutation') : u.n > 1 ? $t('bu_level_n', u.n) : '';
@@ -6404,6 +6409,12 @@ async function syncGo() {
   await afterAct(o, null, 'sync');
 }
 // the permanent upgrades this very reset puts on the shelf: the reason to press the button, as pictures
+// why the second layer is still shut: the level, the days, or a run that still grows
+function syncWhy(st) {
+  const g = st.telemetry?.syncGate || {}, b = g.blocked || [];
+  if (b.includes('entry_level')) return $t('sync_unlocks_at_lv_now', P.syncLevel, st.level);
+  return g.waitDays ? $t('sync_in_days', g.waitDays) : $t('sync_growing');
+}
 function opensNextHTML() {
   const list = (P.backupShop || []).filter(x => !x.open && x.minResets === (P.resets || 0) + 1 && !(P.resetBuys || []).some(g => g.id === x.id)); if (!list.length) return '';
   return `<div class="kl-col ok rs-open"><h4>${svg('M6 10.500h12V20H6zM8.500 10.500V7a3.800 3.800 0 0 1 7.300-1.500')}${$t('rs_opens')}</h4><div class="rs-og">${list.slice(0, 4).map(x => `<div>${perkArt(x.id)}<b>${perkName(x.label)}</b></div>`).join('')}</div></div>`;
@@ -6504,9 +6515,9 @@ function renderSheet() {
       <div class="goo"><button class="btn big skin claim" data-act="reset" style="margin:0" ${why(P.canReset && L(files) > -Infinity, $t('why_no_files'))}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button></div>${backupGoHTML()}${runTimesHTML()}${runSummaryHTML(st)}` : '')
       + (sheetKind === 'reset' && syncLocked ? `<div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="pst pst-gb"><img class="pst-i" src="img/bm/currency-gb.webp" alt=""><div class="pst-t"><b class="gb-t">${$t('cloud_sync_2')}</b><p><i style="width:${Math.min(1, syncHave / syncNeed) * 100}%"></i></p><span class="note">${$t('sync_locked', syncNeed)}</span></div><em>${ic('lock')}${Math.min(syncHave, syncNeed)}/${syncNeed}</em></div>`
       : sheetKind === 'reset' ? `<div class="sync-wrap"><div class="layer l2"><span>2</span>${$t('layer_2')}</div>
-      <div class="pst pst-gb"><img class="pst-i" src="img/bm/currency-gb.webp" alt=""><div class="pst-t"><span>${$t('you_get_gb')}</span><b>+${gbPaid ? shortOf(pay.gb, pay.gbShort) : shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b>${gbPaid}<span class="note">${P.canSync ? $t('clears_backup_files_and_the') : $t('sync_unlocks_at_lv_now', P.syncLevel, st.level)}</span></div></div>
+      <div class="pst pst-gb"><img class="pst-i" src="img/bm/currency-gb.webp" alt=""><div class="pst-t">${P.canSync ? `<span>${$t('you_get_gb')}</span><b>+${gbPaid ? shortOf(pay.gb, pay.gbShort) : shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b>${gbPaid}<span class="note">${$t('clears_backup_files_and_the')}</span>` : `<b class="gb-t">${$t('cloud_sync_2')}</b><span class="note">${syncWhy(st)}</span>`}</div>${P.canSync ? '' : `<em>${ic('lock')}</em>`}</div>
       ${pxReleaseHTML('sync')}${syncQ ? syncPlanHTML() : `${keepLose('sync')}
-      <button class="btn big skin claim" data-act="sync" ${why(P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity, !P.canSync ? $t('why_need_lv', P.syncLevel) : $t('why_no_gb'))}>${$t('cloud_sync_2')}</button>`}</div>
+      <button class="btn big skin claim" data-act="sync" ${why(P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity, !P.canSync ? syncWhy(st) : $t('why_no_gb'))}>${$t('cloud_sync_2')}</button>`}</div>
       <div class="h3" data-cloud>${$t('cloud_shop')}</div>`
       + cloudShopHTML() : '')
       + (sheetKind === 'backup' ? (syncOffer ? syncOfferHTML() : '') + backupShopHTML() : '');
@@ -7265,7 +7276,7 @@ $('sheet-b').addEventListener('click', async e => {
   }
   if (t.dataset.gdku) { await gCall('buyDeckUpgrade', { id: t.dataset.gdku, rank: t.dataset.rank, n: t.dataset.n, run: S?.deckUpgrades?.run || '' }); return; }
   if (t.closest && t.closest('.gbu')) { const u = t.closest('.gbu');   // recommended upgrade: level = the normal upgrade path; star / mutation = their confirm sheet
-    if (u.dataset.bu === 'reset') { await openSheet('reset'); return; }
+    if (['reset', 'sync'].includes(u.dataset.bu)) { await openPrestige(u.dataset.bu === 'sync'); return; }
     if (['level', 'pro'].includes(u.dataset.bu)) { u.dataset.act = u.dataset.bu === 'pro' ? 'buyPro' : 'upgradeN'; await sheetAct(u); delete u.dataset.act; return; }
     await openSheet('premium'); document.querySelector(`#sheet-b [data-star-app="${u.dataset.id}"]`)?.scrollIntoView({ block: 'center' }); return; }
   if (t.dataset.gmut) { if (await choose($t('mut_start_q', appName(t.dataset.gmut)), $t('mut_pick', S?.mutationTrial?.limit ?? ''), $t('mut_start'), $t('cancel'))) await gCall('startMutationTrial', { app: t.dataset.gmut }); return; }
@@ -10574,7 +10585,7 @@ function goalLabel() {
   return goalReady() ? $t('goal_named_buy', GOAL.name) : $t('goal_named_pct', GOAL.name, Math.min(99, goalPercent()));
 }
 async function focusGoal(forceShop = false) {
-  if (GOAL?.kind === 'reset' && GOAL.go) return openSheet('reset');
+  if (GOAL?.kind === 'reset' && GOAL.go) return openPrestige(GOAL.id === 'sync');
   if (GOAL?.kind === 'reset') return tipAt($('stage-goal'), tipReset(GOAL));
   if (GOAL?.kind === 'chain') return tipAt($('stage-goal'), tipChain(GOAL));
   if (!forceShop && !goalReady()) return openQuickHelp('goal');

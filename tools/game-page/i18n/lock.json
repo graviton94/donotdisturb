@@ -3316,6 +3316,10 @@
 "c6324d933d",
 "b56eb25c2c"
 ],
+"ui:fr_sync": [
+"7ec939dce7",
+"7529deb5bd"
+],
 "ui:fr_take": [
 "182c8a4c91",
 "a090583b05"
@@ -7971,6 +7975,14 @@
 "ui:sx_storageIntervalSwipes": [
 "6b0eef28b7",
 "aa5e3fdcb4"
+],
+"ui:sync_growing": [
+"4386829587",
+"fad876ee0e"
+],
+"ui:sync_in_days": [
+"7f57edf74b",
+"933323b412"
 ],
 "ui:sync_locked": [
 "fd694f776f",

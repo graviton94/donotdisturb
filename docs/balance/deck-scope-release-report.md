@@ -43,7 +43,7 @@
 
 변이 체험은 두 번째 유효 동기화와 대상 ★5 장착 이후, 성공한 본편 밀기 30회 동안 사용할 수 있다. 이번에 `Core WebSession.startMutationTrial(appId)`와 빌드 실험 플래그 `RuleSet.mutationTrialPilot`의 저장 경로를 붙였다. 한 계정에 변이 체험을 한 번 열어 주고, 일반 판의 성공 밀기만 차감한다. 사용 중 장착을 풀면 횟수는 멈추고, 공장 초기화나 동기화에 성공하면 그 체험이 닫힌다. 출석 선택권·별·데이터는 차감하지 않는다. 기존 빌드 기본값에는 화면 필드가 나타나지 않는다.
 
-첫 동기화 최소 기간이 21일이라 일반 새 설치로 14일 비공개 테스트를 하면 이 체험을 보기 어렵다. **신규 설치 플레이와 후기 별도 QA를 두 케이스로 운영**한다. 후기 케이스에는 별 5개와 유효 동기화 2회가 저장된 합성 계정을 준다. 저장 생성기의 노블록스·포크몬 고 두 시드는 로컬·테스트 전용이다. 저장되는 코어 경로로 6쌍을 재실행한 CSV는 직전 일회성 시뮬과 바이트 단위로 일치했다. 두 케이스를 출시 전환율의 같은 모집단으로 합치지 않는다. [노블록스 합성 저장](deck-scope-release-data/mutation-fixtures/game_blocks.json) · [포크몬 고 합성 저장](deck-scope-release-data/mutation-fixtures/game_monster.json) · [저장 경로 지급 CSV](deck-scope-release-data/saved-trial.csv)
+(12/25부터 최소 기간은 12일) 첫 동기화 최소 기간이 21일이라 일반 새 설치로 14일 비공개 테스트를 하면 이 체험을 보기 어렵다. **신규 설치 플레이와 후기 별도 QA를 두 케이스로 운영**한다. 후기 케이스에는 별 5개와 유효 동기화 2회가 저장된 합성 계정을 준다. 저장 생성기의 노블록스·포크몬 고 두 시드는 로컬·테스트 전용이다. 저장되는 코어 경로로 6쌍을 재실행한 CSV는 직전 일회성 시뮬과 바이트 단위로 일치했다. 두 케이스를 출시 전환율의 같은 모집단으로 합치지 않는다. [노블록스 합성 저장](deck-scope-release-data/mutation-fixtures/game_blocks.json) · [포크몬 고 합성 저장](deck-scope-release-data/mutation-fixtures/game_monster.json) · [저장 경로 지급 CSV](deck-scope-release-data/saved-trial.csv)
 
 체험 중 얻은 P, 두 세션 후 덱 유지, 종료 후 연구 선택을 함께 본다. `offered → started → finished → retained → researched`의 단계별 집계에는 실명·메일·영수증 키가 필요 없다. 화면과 호스트 연결, 두 기기의 오래된 저장을 서로 가져왔을 때의 일회성 검증은 다음 통합 검수다. [30회 체험 결과 §4](app-upgrade-crossover-report.md#4-첫-변이-30회-무료-체험) · [비공개 체험 계약](api-changes.md#비공개-시험-변이-체험)
 

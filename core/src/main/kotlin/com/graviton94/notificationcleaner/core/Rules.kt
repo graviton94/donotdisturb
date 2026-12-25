@@ -795,6 +795,7 @@ data class RuleSet(
             // First day (docs/balance/first-day.md): Lv 13 by swipe 45 and the first factory reset by swipe 128 for every style of play.
             deckCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_600, firstRunLatePermille = 6_000, replayShapePermille = 300,
             firstRunPace = listOf(20, 26, 32, 42, 55, 70, 85, 100, 114, 128),
+            v3FirstSyncMinDays = 12,   // the cloud opens in the second week, when the backup shop is bought out
             deckSizePermille = listOf(1_000, 1_000, 1_000, 690, 610, 540, 470, 450, 420, 400), deckSlotPermille = 150, deckFourthPermille = 250, adviceChangePermille = 250)
 
         fun log10(n: BigInteger): Double {

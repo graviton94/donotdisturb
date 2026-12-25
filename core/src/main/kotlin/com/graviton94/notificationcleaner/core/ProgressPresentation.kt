@@ -99,6 +99,7 @@ internal object ProgressPresentation {
         put("minResets", rules.syncMinResets)
         put("entryLevel", engine.syncEntryLevel(s))
         age?.let { put("cycleAgeMs", it) }
+        if ("min_age" in blockers && age != null) put("waitDays", (min - age + DAY_MS - 1) / DAY_MS)
         s.prestigeRhythm.levelImprovement()?.let { put("levelDelta", it) }
         s.prestigeRhythm.fileYieldImprovementPermille()?.let { put("yieldDeltaPermille", it) }
     }

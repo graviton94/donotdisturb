@@ -535,7 +535,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun canSync(s: GameState, now: Long = s.lastActiveSwipeAt): Boolean {
         if (s.backup.resets < rules.syncMinResets) return false
-        if (!rules.progressionV3) return s.level >= rules.syncLevel
+        if (!rules.progressionV3) return s.level >= syncEntryLevel(s)
         val rhythm = s.prestigeRhythm
         val level = maxOf(s.level, rhythm.latestRun?.level ?: 0)
         if (level < syncEntryLevel(s)) return false
@@ -547,6 +547,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     /** A single near-boundary measurement at the first repeat opportunity need not cost an entire extra run. */
     internal fun syncStallBlockers(s: GameState): List<String> {
+        // The first sync does not wait for a wall: the backup shop is bought out by day 11, and with the wall it took a month to get here.
+        if (rules.replayShapePermille != 1_000 && s.backup.cloud.syncs == 0) return emptyList()
         val rhythm = s.prestigeRhythm
         val levelDelta = rhythm.levelImprovement() ?: Int.MAX_VALUE
         val yieldDelta = rhythm.fileYieldImprovementPermille() ?: Int.MAX_VALUE
