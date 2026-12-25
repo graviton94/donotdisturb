@@ -103,7 +103,7 @@
 .lock-note.leaving{pointer-events:none}
 .lock-scene .lock-entry{position:absolute;z-index:6;inset:auto 12px calc(var(--sb,0px) + 4px);display:grid;justify-items:center;gap:3px}
 .lock-scene:has(.lock-acct .opt) .lock-home,.lock-scene:has(.lock-foot:not(:empty)) .lock-home{display:none}
-.lock-scene:has(.lock-acct .opt) .lock-entry .note{display:none}
+.lock-scene:has(.lock-acct .opt) .lock-slide{bottom:calc(5.6% + 38px)}.lock-scene:has(.lock-acct .opt) .lock-mascot{height:calc(53% - 38px)}
 .lock-scene.lock-reduce :is(.lock-bg,.lock-moon,.lock-logo,.lock-badge,.lock-halo,.lock-mascot,.lock-sticker,.lock-tile,.lock-slide,.lock-knob),
 .lock-scene.lock-reduce .lock-bg::before,.lock-scene.lock-reduce .lock-bg::after,.lock-scene.lock-reduce .lock-halo::after,.lock-scene.lock-reduce .lock-slide::before{animation:none!important;transition:none!important}
 .lock-scene.lock-reduce .lock-twinkle{display:none}
@@ -1313,7 +1313,7 @@ body.stage-fold #lane .ln-tw{border-color:#FF4FD8;background:linear-gradient(180
 #lane .ln-tw .tm{background:#FF4FD8;color:#FFFFFF;text-shadow:0 1px 0 #7A0A60}#lane .ln-tw::before{background:linear-gradient(100deg,#FFFFFF00 35%,#FFFFFF40 50%,#FFFFFF00 65%)}
 @keyframes twjit{0%{transform:translateX(-50%)}40%{transform:translateX(calc(-50% + 2px)) skewX(-6deg)}42%{transform:translateX(-50%)}71%{transform:translateX(calc(-50% - 2px))}72.5%{transform:translateX(-50%)}}
 .reduce #tw-hd,.reduce #tw-hd *,.reduce #glitch,.reduce #glitch *,body.reduce #tw-hd,body.reduce #tw-hd *,body.reduce #glitch,body.reduce #glitch *{animation:none!important}.reduce #tw-hd i,.reduce #glitch i,body.reduce #tw-hd i,body.reduce #glitch i{display:none}
-#stage-goal.gmini{--goal-h:28px;top:var(--gm-top)!important;left:var(--gm-left,10px)!important;right:auto!important;transform:none!important;max-width:34%!important;opacity:var(--tile-a,1);background:var(--m-s-low)!important;border:1px solid var(--g-line)!important;box-shadow:0 2px 6px #0002!important;animation:none!important}#stage-goal.gmini.ready{border-color:#34C759!important}
+#stage-goal.gmini{--goal-h:28px;top:var(--gm-top)!important;left:var(--gm-left,10px)!important;right:auto!important;transform:none!important;max-width:34%!important;opacity:var(--tile-a,1);background:var(--m-s-low)!important;border:1px solid var(--g-line)!important;box-shadow:0 2px 6px #0002!important;animation:none!important}#stage-goal.gmini.ready{border-color:#34C759!important}#stage-goal.gmini.noname .gn{display:none}
 #dock{transition:transform .3s cubic-bezier(.3,.8,.3,1)}body.stage-fold #dock{transform:translateY(calc(100% + 14px))}body.stage-fold.fold-peek #dock{transform:none}
 #dock-handle{display:none;position:fixed;z-index:var(--z-chrome);left:50%;bottom:calc(var(--sb,0px) + 4px);transform:translateX(-50%);align-items:center;gap:4px;height:28px;margin:0;padding:0 14px;border:1px solid var(--g-line);border-radius:999px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 8px #0003;font:800 12px/1 var(--font);cursor:pointer}body.stage-fold:not(.fold-peek) #dock-handle{display:flex}
 body.stage-fold :is(#stage-lv,#stage-goal){opacity:0!important;pointer-events:none}body.chal-on:not(.contest-on) #lane{display:none!important}body.plate-show #lane{opacity:.4}
@@ -1640,7 +1640,7 @@ body.contest-on #lane .ln-goal,body.ct-nofv #lane .ln-fvb{display:none!important
 #cf .sv em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:4px 9px;border-radius:99px;background:#16944A;color:#fff;font:800 11px/1 var(--font);white-space:nowrap}
 #cf .sv-warn{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 4px;color:#B3261E;font:700 13px/1.35 var(--font)}#cf .sv-warn svg{width:17px;height:17px;flex:none}#cf .sv-warn.sv-keep{margin-top:2px;color:#14823B}
 #chres .cr-c b{max-width:100%;white-space:nowrap}
-#ct-rule.chase{overflow:hidden;min-width:190px;justify-content:center}#ct-rule.chase>i{position:absolute;inset:0;background:linear-gradient(90deg,#6A3BE8,#C04BFF);transform-origin:0 50%;transform:scaleX(var(--ch,0));transition:transform .35s cubic-bezier(.2,.8,.2,1)}#ct-rule.chase :is(b,em){position:relative}#ct-rule.first>i{background:linear-gradient(90deg,#E08A00,#FFC53D)}#ct-rule.first b{color:#fff}#ct-rule.pick>i{background:linear-gradient(90deg,#C2185B,#FF5A3C)}#ct-rule.pick b{color:#fff}#ct-rule .pk{position:relative;width:16px;height:16px}.pk{flex:none;width:18px;height:18px}.ct-pod .pick{position:relative}.ct-pod .pick .pk{position:absolute;left:50%;top:0;margin-left:16px;width:22px;height:22px}#sheet .rank .lg-ladder .rk.rv.pick{border-color:#E5322D;box-shadow:0 0 0 1px #E5322D}.rk.rv .pk{margin-left:6px;vertical-align:-4px}.ct-me .ct-nx.pick{position:relative;background:linear-gradient(135deg,#FFE1D6,#FFB9A8)}.ct-nx.pick>.pk{position:absolute;z-index:3;left:40px;top:7px}.ct-pass.b3{z-index:121}#chres .cr-c.pick{position:relative;flex-direction:row;padding:8px 8px 8px 9px;gap:9px;background:linear-gradient(135deg,#FFE1D6,#FFB9A8);box-shadow:none;text-align:left}#chres .cr-c.pick span{color:#7A3524}#chres .cr-c.pick .fit1{display:block}.cr-c.pick>div:last-child{flex:1;min-width:0}.cr-c.pick>.pk{position:absolute;z-index:3;left:30px;top:5px}.rv-bt{display:flex;gap:10px}.rv-bt .mbtn{flex:1;min-width:0}#appd .rv-card #rv-pick{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;margin:0;border-radius:26px;font-size:16px;white-space:nowrap}.ct-got{display:flex;align-items:center;gap:12px;margin:14px 0 2px;padding:11px 14px;border-radius:18px;background:linear-gradient(100deg,#FFE1D6,#FFF3EA);color:#2A1E14;text-align:left}.ct-got>div:nth-child(2){flex:1;min-width:0}.ct-got b{display:block;font:900 15px/1.3 var(--font);word-break:keep-all}.ct-got span{display:block;margin-top:3px;font:700 12.5px/1.2 var(--font);color:#A6402C}.ct-got .pk{width:30px;height:30px}
+#ct-rule.chase{overflow:hidden;min-width:190px;justify-content:center}#ct-rule.chase>i{position:absolute;inset:0;background:linear-gradient(90deg,#6A3BE8,#C04BFF);transform-origin:0 50%;transform:scaleX(var(--ch,0));transition:transform .35s cubic-bezier(.2,.8,.2,1)}#ct-rule.chase :is(b,em){position:relative}#ct-rule.first>i{background:linear-gradient(90deg,#E08A00,#FFC53D)}#ct-rule.first b{color:#fff}#ct-rule.pick>i{background:linear-gradient(90deg,#C2185B,#FF5A3C)}#ct-rule.pick b{color:#fff}#ct-rule .pk{position:relative;width:16px;height:16px}.pk{flex:none;width:18px;height:18px}.ct-pod .pick{position:relative}.ct-pod .pick .pk{position:absolute;left:50%;top:0;margin-left:16px;width:22px;height:22px}#sheet .rank .lg-ladder .rk.rv.pick{border-color:#E5322D;box-shadow:0 0 0 1px #E5322D}#sheet .rank .rk.rv>b.far{margin:0 -5px;font-size:11.5px;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}.rk.rv .pk{margin-left:6px;vertical-align:-4px}.ct-me .ct-nx.pick{position:relative;background:linear-gradient(135deg,#FFE1D6,#FFB9A8)}.ct-nx.pick>.pk{position:absolute;z-index:3;left:40px;top:7px}.ct-pass.b3{z-index:121}#chres .cr-c.pick{position:relative;flex-direction:row;padding:8px 8px 8px 9px;gap:9px;background:linear-gradient(135deg,#FFE1D6,#FFB9A8);box-shadow:none;text-align:left}#chres .cr-c.pick span{color:#7A3524}#chres .cr-c.pick .fit1{display:block}.cr-c.pick>div:last-child{flex:1;min-width:0}.cr-c.pick>.pk{position:absolute;z-index:3;left:30px;top:5px}.rv-bt{display:flex;gap:10px}.rv-bt .mbtn{flex:1;min-width:0}#appd .rv-card #rv-pick{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;margin:0;border-radius:26px;font-size:16px;white-space:nowrap}.ct-got{display:flex;align-items:center;gap:12px;margin:14px 0 2px;padding:11px 14px;border-radius:18px;background:linear-gradient(100deg,#FFE1D6,#FFF3EA);color:#2A1E14;text-align:left}.ct-got>div:nth-child(2){flex:1;min-width:0}.ct-got b{display:block;font:900 15px/1.3 var(--font);word-break:keep-all}.ct-got span{display:block;margin-top:3px;font:700 12.5px/1.2 var(--font);color:#A6402C}.ct-got .pk{width:30px;height:30px}
 .ct-pass{width:max-content;position:fixed;z-index:62;left:50%;top:calc(var(--gm-top,120px) + 98px);transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 20px 10px;border:2px solid #2A1E14;border-radius:16px;background:linear-gradient(#8C5BFF,#5A2BD6);color:#fff;box-shadow:0 3px 0 #2A1E14,0 10px 24px #0006;white-space:nowrap;text-align:center}
 .ct-pass b{white-space:nowrap;font:900 22px/1.1 var(--font);text-shadow:0 2px 0 #0004}.ct-pass small{font:800 13px/1.1 var(--font);color:#FFE27A}.ct-pass.b1 b{font-size:28px}.ct-pass.b2,.ct-pass.b3{background:linear-gradient(#FFD45A,#FF9F1C);color:#2A1E14}.ct-pass.b2 b{font-size:32px;text-shadow:none}.ct-pass.b3 b{font-size:38px;text-shadow:none}
 #chres .ct-up{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:14px 0 2px;color:var(--m-on-surface);font-family:var(--font)}#chres .ct-up s{font-size:18px;font-weight:800;opacity:.5;text-decoration:none}#chres .ct-up i{font-style:normal;font-weight:800;opacity:.5}#chres .ct-up b{font-size:32px;font-weight:900;color:#16944A}
@@ -8649,7 +8649,7 @@ function bootAcct(account) {
   const acct = $('boot-acct');
   if (account.enabled && !account.signedIn && (account.google || account.kakao)) {
     acct.innerHTML = `${account.google ? `<button class="opt g" data-signin="google">${GLOGO}${$t('sign_in_google')}</button>` : ''}${account.kakao ? `<button class="opt k" data-signin="kakao">${KLOGO}${$t('sign_in_kakao')}</button>` : ''}
-      <p class="note">${$t('guest_note')}<br>${$t('sign_age')}</p>`;
+      <p class="note">${$t('sign_age')}</p>`;
   } else {
     acct.innerHTML = '';
     if (account.signedIn) {
@@ -8704,24 +8704,25 @@ function bootAcct(account) {
 function afterGuide() {
   if (heldOffline) { const o = heldOffline; heldOffline = null; window.onOffline(o); }
   if (BOOTQ.has('noattend')) return;
-  setTimeout(attendSoon, 700);
+  arriving = true; setTimeout(attendSoon, 700);
 }
 // Coming in, the news stands in one line: what was earned while away, last week's place, a promotion, then the check-in.
 // The check-in waits for the others, and stays behind its badge once the player has begun to swipe.
-let arrivals = 0, attendAuto = false;
+let arrivals = 0, attendAuto = false, arriving = false;   // arriving: Miru's scenes wait until the check-in has had its turn
 async function attendSoon() {
   try {
     if ((await api('bm')).claimedToday) return;
     const from = S?.swipes, t0 = performance.now();
     for (;;) {
       if (S?.swipes !== from || chal || performance.now() - t0 > 9e4) return;
-      if (!uiModalOpen() && !CE.root && !weekLook() && !weekWait && !leagueUp && !boardBusy && !busy) break;
+      if (!vnCur && !uiModalOpen() && !CE.root && !weekLook() && !weekWait && !leagueUp && !boardBusy && !busy) break;
       await new Promise(f => setTimeout(f, 300));
     }
+    if (!P?.bm || panelOld()) await loadPanel();   // read first: a menu opened during the read keeps its place
     if (sheetKind || shadeEl.classList.contains('open')) return;
     // the player checks in by hand: open the check-in sheet on its button, never claim behind their back
     await openSheet('attend'); attendAuto = sheetKind === 'attend';
-  } catch (error) { /* the dock badge still points at the check-in */ }
+  } catch (error) { /* the dock badge still points at the check-in */ } finally { arriving = false; }
 }
 
 // ---------- return-from-away card (bible 16 #13, B6) ----------
@@ -9469,7 +9470,7 @@ const nickOf = n => { let h = 2166136261; for (const c of n.toLowerCase()) h = M
 const faceOf = x => String(x?.face || (x?.me && P?.meta?.contest?.face) || '').split(',').map(t => t.split(':')).filter(([id]) => P?.apps?.some(a => a.id === id)).map(([id, st]) => ({ id, stars: clamp(Number(st) || 0, 0, 5) })).slice(0, 3);
 const rkFace = (x, w = 34) => { if (x.picture || x.me && S?.look?.picture) return `<div class="rk-f who" style="--w:${w}px">${avatar(x.picture ? x : S.look, w)}${x.champ ? '<img class="kg" src="img/ui/crown.webp" alt="">' : ''}</div>`; const f = faceOf(x)[0]; return `<div class="rk-f" style="--w:${w}px">${f ? ico(f.id, f.stars) : svg(ICONP.phone)}${x.champ ? '<img class="kg" src="img/ui/crown.webp" alt="">' : ''}</div>`; };
 const isPick = x => { const k = contestPick(); return !!k && !x.me && k.n === x.name; };
-const rkLine = (x, n, extra = '') => `<div class="rk rv m${n} ${x.me ? 'me' : ''} ${isPick(x) ? 'pick' : ''}" role="button" tabindex="0" data-rv="${n}"><b>${n}</b>${rkFace(x)}<span class="g19-title">${whoName(x)}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}${extra}${isPick(x) ? pickMark() : ''}</span><span class="t-gold">${$t('g19_points', ptsNum(x).toLocaleString())}</span></div>`;
+const rkLine = (x, n, extra = '') => `<div class="rk rv m${n} ${x.me ? 'me' : ''} ${isPick(x) ? 'pick' : ''}" role="button" tabindex="0" data-rv="${n}"><b class="${n > 999 ? 'far' : ''}">${x.about ? $t('rank_about', '') + '<br>' : ''}${n.toLocaleString()}</b>${rkFace(x)}<span class="g19-title">${whoName(x)}${x.me ? ` <em>${$t('rank_me')}</em>` : ''}${extra}${isPick(x) ? pickMark() : ''}</span><span class="t-gold">${$t('g19_points', ptsNum(x).toLocaleString())}</span></div>`;
 // a tap on a player opens their card: the three apps they lead with, and how far apart the two of us are
 function wireRivals(el, r) {
   const mine = contestMine(r), all = (r.top || []).map((x, i) => ({ ...x, rank: i + 1 })); if (r.mine && !all.some(x => x.me)) all.push({ ...r.mine, me: true });
@@ -11692,7 +11693,7 @@ function vnTry() {
   if (onbActive()) return sdTry();
   if (!vnQ.length && !lvPend && !sdPend) { clearInterval(vnPump); vnPump = 0; return; }
   if (!vnIdle()) return sdPend?.key === 'purchase_thanks' ? sdTry() : undefined;
-  if (growOn) return;   // the growth lesson finishes first
+  if (growOn || arriving) return;   // the growth lesson and the check-in on the way in come first
   if (laneFold || feverLeft() > 0) return;   // Bug Time and a fever run on a clock: a scene that covers the board waits for their end
   if (!lvPend && !vnQ.length) return sdTry();
   if (lvPend && lvBig(lvPend) && ((planPopQ && !planPopQ.card) || performance.now() < planPopUntil)) return;   // a two-move success pop is on screen or about to be: the full card waits for it
@@ -12155,9 +12156,10 @@ function updateStageHud() {
   const label = goalLabel(), gReady = goalReady();
   // icon · name · status pill: what the goal is, and how far, at a glance
   const gHtml = GOAL ? `<i class="gi${GOAL.kind === 'level' ? ' lock' : ''}">${goalIcon(GOAL)}</i><span class="gn">${GOAL.name}</span><b class="gp">${GOAL.kind === 'level' ? 'Lv ' + GOAL.lv : GOAL.kind === 'chain' ? GOAL.now + '/' + GOAL.need : GOAL.files ? GOAL.files : gReady ? $t('goal_buy_short') : Math.min(99, goalPercent()) + '%'}</b>` : '';
-  if (goal.dataset.h !== gHtml) { goal.dataset.h = gHtml; goal.innerHTML = gHtml; goal.setAttribute('aria-label', label); }
+  if (goal.dataset.h !== gHtml) { goal.dataset.h = gHtml; goal.innerHTML = gHtml; goal.setAttribute('aria-label', label); goalFit.w = 0; }
   goal.style.setProperty('--p', GOAL && GOAL.kind !== 'level' ? (Math.min(100, goalPercent()) / 100).toFixed(3) : '0');
   goal.classList.toggle('ready', goalReady()); goal.classList.toggle('pre', GOAL?.kind === 'reset');
+  if (laneOn && !goal.hidden && goalFit.w !== innerWidth) goalFit(goal);
   const readyId = goalReady() ? GOAL.id : '';
   if (readyId && readyId !== lastReadyId && plate.phase === 'idle') { sfx.badge(); buzz(8); }
   lastReadyId = readyId;
@@ -12168,6 +12170,11 @@ function updateStageHud() {
   if (laneOn) rowTwo();
   $('stage-footer').hidden = !!chal || !!ev; updateDock();
   updateNoticeCover(); dareChip();
+}
+// a name that would be cut short steps aside: the icon and the number say it whole
+function goalFit(goal) {
+  goal.classList.remove('noname'); const n = goal.querySelector('.gn'); if (!n || !n.offsetWidth) return;
+  goalFit.w = innerWidth; goal.classList.toggle('noname', n.scrollWidth > n.clientWidth + 1);
 }
 // second header row (B): next goal on the left, then the board goal (or a dare), then the two small icons — never on top of each other
 function rowTwo() {

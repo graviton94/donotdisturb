@@ -8,7 +8,7 @@
   "types": {
     "PSL_NAME":                    {"cat": "PSL_DATA_TYPES_PERSONAL",        "shared": false, "optional": true,  "collect": ["PSL_APP_FUNCTIONALITY","PSL_ACCOUNT_MANAGEMENT"], "share": []},
     "PSL_EMAIL":                   {"cat": "PSL_DATA_TYPES_PERSONAL",        "shared": false, "optional": true,  "collect": ["PSL_APP_FUNCTIONALITY","PSL_ACCOUNT_MANAGEMENT"], "share": []},
-    "PSL_USER_ACCOUNT":            {"cat": "PSL_DATA_TYPES_PERSONAL",        "shared": false, "optional": true,  "collect": ["PSL_APP_FUNCTIONALITY","PSL_ACCOUNT_MANAGEMENT"], "share": []},
+    "PSL_USER_ACCOUNT":            {"cat": "PSL_DATA_TYPES_PERSONAL",        "shared": false, "optional": true,  "collect": ["PSL_APP_FUNCTIONALITY","PSL_ACCOUNT_MANAGEMENT","PSL_FRAUD_PREVENTION_SECURITY"], "share": []},
     "PSL_APPROX_LOCATION":         {"cat": "PSL_DATA_TYPES_LOCATION",        "shared": true,  "optional": false, "collect": ["PSL_ANALYTICS","PSL_ADVERTISING"], "share": ["PSL_ADVERTISING"]},
     "PSL_PURCHASE_HISTORY":        {"cat": "PSL_DATA_TYPES_FINANCIAL",       "shared": false, "optional": false, "collect": ["PSL_APP_FUNCTIONALITY","PSL_ANALYTICS","PSL_FRAUD_PREVENTION_SECURITY"], "share": []},
     "PSL_PERFORMANCE_DIAGNOSTICS": {"cat": "PSL_DATA_TYPES_APP_PERFORMANCE", "shared": true,  "optional": false, "collect": ["PSL_ANALYTICS"], "share": ["PSL_ADVERTISING"]},
