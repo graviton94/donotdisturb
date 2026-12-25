@@ -47,3 +47,8 @@ internal fun Engine.appsToRebuy(s: GameState): List<String> {
 }
 
 internal fun Engine.rebuyApps(s: GameState): GameState = appsToRebuy(s).fold(s) { at, id -> buy(at, id, true) }
+
+/** Factory resets of the whole account: `backup.resets` starts again at 0 with every cloud sync. */
+internal fun everResets(s: GameState): Long = maxOf(s.prestigeRhythm.paidResets.toLong(), s.backup.resets.toLong(),
+    s.account.achievementWideCounts[Achievement.FirstReset.name]?.min(BigInteger.valueOf(Int.MAX_VALUE.toLong()))?.toLong()
+        ?: s.account.achievementCounts[Achievement.FirstReset.name] ?: 0L)

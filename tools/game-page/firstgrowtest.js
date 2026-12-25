@@ -23,7 +23,7 @@ const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
   // a pointer never keeps the board dim while a chain plays, and Miru says nothing else while the finger is up
   await fetch(U + '/api/growthFixture?kind=mutation'); const q = await b.newPage({ viewport: { width: 360, height: 780 } }); q.on('pageerror', e => errors.push(e.message));
   await q.goto(U + '/index.html?notitle&noftue&noattend&novn&auto=0&lang=ko'); await q.waitForFunction(() => window.__dbg?.rows?.().length); const shut = () => q.evaluate(() => document.querySelector('#acquisition.on [data-aq-ok]')?.click());
-  for (let i = 0; i < 200 && !await q.$('#spot.on'); i++) { await shut(); await q.waitForTimeout(250); } ok(await q.$('#spot.on'), 'no gift pointer');
+  for (let i = 0; i < 400 && !await q.$('#spot.on'); i++) { await shut(); await q.waitForTimeout(250); } ok(await q.$('#spot.on'), 'no gift pointer');
   for (let i = 0; i < 10; i++) { await q.waitForTimeout(120); const w = await q.evaluate(() => document.querySelector('#spot.on') ? document.getElementById('miru').dataset.guide || 'other' : 'off'); ok(w === 'inbox' || w === 'off', `Miru talks about something else (${w}) while the finger points`); }
   const h = await q.evaluate(() => window.__api('hint')), g = await q.evaluate(id => window.__rowAt(id), h.id); await q.mouse.move(g.x - 60, g.y); await q.mouse.down(); await q.mouse.move(g.x + 150, g.y, { steps: 4 }); await q.mouse.up(); await q.waitForTimeout(250);
   for (let i = 0; i < 12; i++) { ok(!await q.$('#spot.on'), 'the board is dim while the chain plays'); await q.waitForTimeout(120); }

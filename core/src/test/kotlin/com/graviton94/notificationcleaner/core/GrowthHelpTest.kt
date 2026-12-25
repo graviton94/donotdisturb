@@ -58,4 +58,16 @@ class GrowthHelpTest {
         assertTrue(e.resetFirst(s.copy(backup = Backup()), BigInteger.ONE), "the first one is always worth it")
         assertFalse(e.resetFirst(s.copy(level = 5), BigInteger.valueOf(500)))
     }
+
+    @Test fun theFirstSyncOpensInTheSecondWeekAndLeavesNoBeginnerBehind() {
+        val day = 86_400_000L; val start = 20_000L
+        val s = game(BigInteger.ZERO).copy(level = 60, backup = Backup(bestLevel = 60, resets = 5, lifetime = 400_000_000L))
+            .let { it.copy(prestigeRhythm = it.prestigeRhythm.copy(paidResets = 5, cycleStartedAt = start * day)) }
+        assertFalse(e.canSync(s, (start + 11) * day))
+        assertTrue(e.canSync(s, (start + 12) * day))
+        val next = assertNotNull(e.sync(s, (start + 12) * day))
+        assertEquals(0, next.backup.resets)
+        assertEquals(5L, everResets(next))
+        assertTrue(Profiles.progress(next, MiruPicture.Box) >= MiruPicture.Box.goal, "a picture once won stays")
+    }
 }

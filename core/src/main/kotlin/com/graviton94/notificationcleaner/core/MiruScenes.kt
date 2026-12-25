@@ -139,7 +139,7 @@ internal class MiruScenes(private val engine: Engine) {
         addWhen("growth") { GrowthProgress.active(s, now, engine.rules) }
         addWhen("reset") { s.level >= engine.rules.resetLevel || resets > 0 }
         addWhen("cloud") { synced || engine.canSync(s, now) }
-        addWhen("backup_shop") { s.backup.resets > 0 }
+        addWhen("backup_shop") { s.backup.resets > 0 || s.backup.cloud.syncs > 0 }
         addWhen("cloud_shop") { synced }
         addWhen("premium") { s.account.starVouchers > 0 || s.account.premium.isNotEmpty() }
         addWhen("ads") { started && s.account.adUses.values.any { it > 0 } }

@@ -127,7 +127,7 @@ require('fs').mkdirSync(out, { recursive: true });
     await p.screenshot({ path: `${out}/${tag}-2.png` });
     log.push(`now: ${now}`, `files: ${files}`, `reset: ${reset || '(none)'}`);
     if (!now.includes(plan.paidGbShort) || !now.includes(plan.gbAfterSyncShort)) errors.push('GB numbers missing from the sync card');
-    if (!files) errors.push('no files card');
+    if (!!files !== !!(plan.backupInvestmentsNow || []).length) errors.push('files card shown when it should not be (or missing)');
     const ceilingShown = await p.$('#sheet-b .sp-card.now .sp-note') != null, ceiling = plan.atCycleCeiling === true || plan.maxAdditionalGbThisCycle === '0';
     if (ceilingShown !== ceiling) errors.push(`ceiling note ${ceilingShown} but quote says ${ceiling}`);
     if (!!reset !== (plan.canResetForFilesNow === true && !!plan.backupAlternative)) errors.push('reset card shown when it should not be (or missing)');

@@ -813,15 +813,18 @@ body.chal-free #stage-energy,body.chal-free #stage-buffs{display:none!important}
 #sheet .sp-row small{font:600 11px var(--font);color:var(--m-on-sv)}
 #sheet .sp .pi{width:16px;height:16px;vertical-align:-3px}
 #sheet .sp-note{margin:6px 0;padding:6px 10px;border-radius:10px;background:#FFB02E22;color:#8A5A00;font:700 12px/1.4 var(--font)}
-#sheet .sp-lose{margin:4px 0 8px;font:600 12px/1.4 var(--font);color:var(--m-on-sv)}
 #sheet .sp-sub{margin:8px 0 6px;font:800 12px var(--font);color:var(--m-on-sv)}
-#sheet .sp-up{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:6px;padding:8px 10px;border:1.5px solid var(--g-line);border-radius:14px;background:var(--m-s);color:var(--m-on-surface);text-align:left;cursor:pointer}
-#sheet .sp-up.on{border-color:#7C4DFF;background:rgba(124,77,255,.10)}
-#sheet .sp-ck{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #8F84A3}
-#sheet .sp-up.on .sp-ck{border-color:#7C4DFF;background:radial-gradient(#7C4DFF 45%,transparent 50%)}
-#sheet .sp-t{flex:1;min-width:0}#sheet .sp-t b{font:800 13px/1.3 var(--font)}
-#sheet .sp-t em{margin-left:6px;padding:1px 6px;border-radius:8px;background:#34C759;color:#fff;font:800 10px var(--font);font-style:normal}
-#sheet .sp-fx{display:block;font:600 11.5px/1.4 var(--font);color:var(--m-on-sv)}
+#sheet .h3[data-cloud]{scroll-margin-top:14px}
+#sheet .sp-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+#sheet .sp-up{position:relative;display:grid;justify-items:center;align-content:start;gap:5px;padding:12px 4px 10px;border:2px solid var(--g-line);border-radius:16px;background:var(--m-s);color:var(--m-on-surface);text-align:center;cursor:pointer}
+#sheet .sp-up>img{width:52px;height:52px;object-fit:contain}
+#sheet .sp-up>b{font:800 13px/1.25 var(--font);word-break:keep-all;min-height:2.5em;display:grid;place-items:center}
+#sheet .sp-up i{display:flex;align-items:center;gap:3px;font:800 12px/1 var(--font);color:#12833F;white-space:nowrap}#sheet .sp-up i svg{width:11px;height:11px;margin:0}
+#sheet .sp-up .sp-c{margin-top:2px;padding:4px 10px;border-radius:999px;background:rgba(124,77,255,.14)}
+#sheet .sp-up.on{border-color:#7C4DFF;background:rgba(124,77,255,.12)}
+#sheet .sp-up.on::after{content:'';position:absolute;top:-8px;right:-6px;width:24px;height:24px;border-radius:50%;background:#7C4DFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat}
+#sheet .sp-card.now .btn.big em{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font:inherit}
+#sheet .sp-sum{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:6px;font:800 13px var(--font);color:var(--m-on-sv)}
 #sheet .sp-c{flex:none;display:inline-flex;align-items:center;gap:3px;font:800 13px var(--font)}
 #sheet .sp-li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 2px;font:600 12.5px/1.3 var(--font);border-bottom:1px dashed var(--g-line)}
 #sheet .sp-li.dim{color:var(--m-on-sv);border:0}
@@ -1452,7 +1455,7 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83;visibility:hidden}   /
 #ret .ret-stk{position:relative;width:100%;height:66px}#ret .ret-bat{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0 4px;font:400 44px/1 "Black Han Sans",var(--font);color:#8CF0AE;text-shadow:0 3px 0 #0006}#ret .ret-bat img{width:46px;height:46px;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.ce-shn,.ce-shn::after{animation:none}}
 /* shop, upgrade, star sheets (12-22): things you can afford look pressable (green, raised), one big gold action per sheet */
-#sheet-t{font-weight:900;letter-spacing:-.02em}
+#sheet-t{font-weight:900;letter-spacing:-.02em}#sheet[data-kind=reset] #sheet-t{font-size:clamp(16px,4.900vw,20px);letter-spacing:-.04em}
 #sheet:is([data-kind=shop],[data-kind=up],[data-kind=premium],[data-kind=reset],[data-kind=backup]) :is(.it,.shero,.sp-card,.g19-card) .btn.skin:not(:disabled):not(.off){background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;font-weight:900;box-shadow:0 3px 0 #0E6B33,0 6px 14px rgba(22,148,74,.28);text-shadow:0 1px 0 #0E6B3388}
 #sheet:is([data-kind=shop],[data-kind=up],[data-kind=premium],[data-kind=reset],[data-kind=backup]) :is(.it,.shero,.sp-card,.g19-card) .btn.skin:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #0E6B33}
 #sheet:is([data-kind=up],[data-kind=reset],[data-kind=attend]) .btn.claim:not(:disabled){background:linear-gradient(180deg,#FFDB5C,#FFB000);color:#3A2200;font-weight:900;border-radius:999px;box-shadow:0 4px 0 #C98400,0 8px 22px rgba(255,170,0,.4)!important}
@@ -3164,7 +3167,7 @@ let GOAL = null, lastReadyId = '', goalTick = { id: null, p: -1, key: '' }, goal
 // what a new level opens, named in one line under the level-up banner (apps, event cards, board boosts, PRO versions)
 function opensAt(lv) {
   const p = GP || P; if (!p) return '';
-  const names = [...p.apps.filter(a => a.unlockLevel === lv && a.minResets <= (p.resets || 0)).map(a => a.name),
+  const names = [...p.apps.filter(a => a.unlockLevel === lv && a.minResets <= everResets(p)).map(a => a.name),
     ...(p.cards || []).filter(c => c.unlockLevel === lv && CARD_T[c.id]).map(c => CARD_T[c.id][0]),
     ...(p.assists || []).filter(x => x.unlockLevel === lv && ASSIST_T[x.id]).map(x => ASSIST_T[x.id][0]),
     ...p.apps.filter(a => a.owned && a.proLevel === lv).map(a => a.name + ' PRO')];
@@ -3202,7 +3205,7 @@ function computeGoal(p) {
   const st = p.state;
   const quote = appWant(st);
   if (quote) return quote;
-  const next = p.apps.filter(a => !a.owned && !a.open && a.minResets <= (p.resets || 0) && a.unlockLevel > st.level).sort((x, y) => x.unlockLevel - y.unlockLevel)[0];
+  const next = p.apps.filter(a => !a.owned && !a.open && a.minResets <= everResets(p) && a.unlockLevel > st.level).sort((x, y) => x.unlockLevel - y.unlockLevel)[0];
   return next ? { kind: 'level', id: next.id, name: next.name, lv: next.unlockLevel } : appGoal(st);
 }
 function refreshGoal(force) {
@@ -5050,6 +5053,8 @@ const $ = id => document.getElementById(id);
 const shadeEl = $('shade'), sheetEl = $('sheet'), scrimEl = $('scrim');
 let upOrder = null;
 let sheetFresh = false, P = null, sheetKind = null, upMode = '1', shopTier = 0, armReset = false, armSync = false;
+// factory resets of the whole account: P.resets starts again at 0 with every cloud sync, and that player is no beginner
+function everResets(p) { return Math.max(p?.resets || 0, p?.everResets || 0); }
 let syncQ = null, syncOffer = null;   // syncOffer: the core's GB offer right after a factory reset, until the player answers it   // the sync quote on screen: { loading } | { plan, pick, more, sending } (api-changes.md 동기화 확인 견적)
 const ICONP = { phone: 'M8 3h8a1.500 1.500 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 16 21H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3zM11 18h2', trophy: 'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5a3.500 3.500 0 0 0 3.800 4M16 6h3.500a3.500 3.500 0 0 1-3.800 4M12 14v4M8.500 20h7', album: 'M12 20s-7-4.3-8.8-8.7C1.9 8 3.9 4.5 7.3 4.5c1.9 0 3.4 1 4.7 2.8 1.3-1.8 2.8-2.8 4.7-2.8 3.4 0 5.4 3.5 4.1 6.8C19 15.7 12 20 12 20z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z', cos: 'M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7zM5 20h14', book: 'M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2zM7 8h2M15 8h2M7 12h2M15 12h2', chal: 'M13 2 4 14h7l-1 8 9-12h-7z', ach: 'M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4M8 20h8M9 16h6v4H9z', data: 'M4 20V14M9 20V10M14 20V6M19 20V3', pass: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', premium: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', attend: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', shop: 'M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0', up: 'M12 19V5M6 11l6-6 6 6', deck: 'M4 6h16M4 12h16M4 18h10', board: 'M4 4h16v16H4zM4 10h16M10 10v10',
   reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4', backup: 'M6 4h9l3 3v13H6zM9 4v5h6V4', cloud: 'M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z', rec: 'M5 19V9M12 19V5M19 19v-7' };
@@ -5164,8 +5169,8 @@ const mmss = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60); re
 function resetAdviceHTML() {
   const a = S?.resetAdvice; if (!a) return '';
   let h = '';
-  if (a && a.stalled) h += `<div class="ga-row warn">${ic('reset', 'width:16px;height:16px')}<span>${$t('reset_stalled')}</span>${!P?.resets && a.expectedSpeedupPermille ? `<b>${$t('reset_speedup', (a.expectedSpeedupPermille / 1000).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }))}</b>` : ''}</div>`;
-  else if (a && !P?.resets && a.expectedSpeedupPermille) h += `<div class="ga-row">${ic('reset', 'width:16px;height:16px')}<span>${$t('reset_speedup_note', S.level)}</span><b>${$t('reset_speedup', (a.expectedSpeedupPermille / 1000).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }))}</b></div>`;
+  if (a && a.stalled) h += `<div class="ga-row warn">${ic('reset', 'width:16px;height:16px')}<span>${$t('reset_stalled')}</span>${!everResets(P) && a.expectedSpeedupPermille ? `<b>${$t('reset_speedup', (a.expectedSpeedupPermille / 1000).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }))}</b>` : ''}</div>`;
+  else if (a && !everResets(P) && a.expectedSpeedupPermille) h += `<div class="ga-row">${ic('reset', 'width:16px;height:16px')}<span>${$t('reset_speedup_note', S.level)}</span><b>${$t('reset_speedup', (a.expectedSpeedupPermille / 1000).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }))}</b></div>`;
   return h ? `<div class="ga">${h}</div>` : '';
 }
 function runTimesHTML() {   // how fast this run got to each level, next to the last one
@@ -5222,7 +5227,7 @@ function recBoard(st, full) {
   const bk = P.book || {};
   const cell = (img, label, v, cls = '') => `<div class="c ${cls}"><span class="l"><img src="img/${img}.webp" alt="">${label}</span><span class="v">${v}</span></div>`;
   return `<div class="rec-board">${full ? '' : `<div class="hd">${$t('my_best', REC_BEST)}</div>`}<div class="g all">`
-    + cell('ui/asset/asset-resets', $t('reset'), `${P.resets}<small>${$t('times')}</small>`)
+    + cell('ui/asset/asset-resets', $t('reset'), `${everResets(P)}<small>${$t('times')}</small>`)
     + cell('bm/currency-backup', $t('backup_files_collected'), shortOf(P.prestige?.files || P.files, P.prestige?.filesShort))
     + (full ? cell('bm/meta-achievements', $t('ms_level'), (P.meta && P.meta.masteryLevel) || 0) + cell('ui/asset/asset-apps', $t('app_book'), `${bk.owned || 0}<small>/ ${bk.total || (P.apps || []).length}</small>`) : '') + `</div></div>`;
 }
@@ -5242,7 +5247,7 @@ function shadeTiles() {
     ['up', $t('upgrade'), proReady ? $t('pro_ready') : cheap ? $t('upgrade_all') : boostReady ? $t('boost_ready') : $t('up_tile_apps', apps.filter(a => a.active).length), cheap || proReady || boostReady],
     ['deck', $t('deck'), cardReady ? $t('new_card_ready') : slotFree ? $t('card_slot_free') : P.deckBest?.permille >= 50 ? $t('deck_auto') : $t('slots', st.deck, P.maxSlots), cardReady || slotFree || P.deckBest?.permille >= 50],
     ['data', $t('top_up_data'), `${fmt(P.bm ? P.bm.data : 0)}`, false],
-    ['reset', $t('reset'), P.canReset ? $t('files', S?.prestigePayout?.files ? shortOf(S.prestigePayout.files, S.prestigePayout.filesShort) : shortOf(st.backupFilesNow)) : $t('from_lv', st.resetLevel), !!(P.canReset && S?.prestigeRhythm?.resetSuggested)],
+    ['reset', $t('reset'), P.canReset ? $t('files', S?.prestigePayout?.files ? shortOf(S.prestigePayout.files, S.prestigePayout.filesShort) : shortOf(st.backupFilesNow)) : cloudCan() ? $t('bk_can', cloudCan()) : $t('from_lv', st.resetLevel), !!(P.canReset && S?.prestigeRhythm?.resetSuggested) || cloudCan() > 0],
     ['pass', $t('go_faster'), P.bm && P.bm.passActive ? $t('pass_days', S?.activeSpeedPass?.leftMs ? Math.ceil(S.activeSpeedPass.leftMs / 864e5) : P.bm.passDaysLeft) : $t('pass_tile'), false],
     ['premium', $t('upgrade_2'), $t('star_tile', P.bm ? P.bm.premium.reduce((n, a) => n + (a.stars || 0), 0) : 0), false],
     ['chal', $t('daily_challenge'), P.meta ? (dayKeys()[0] ? $t('keys', ...dayKeys()) : $t('again_tomorrow')) : $t('challenge'), P.meta && dayKeys()[0] > 0],
@@ -5260,7 +5265,7 @@ function updateMenuDot() { updateDock(); }
 // what the menu holds: shop, upgrade and deck have their own tabs right below it, so they are not here again. Four tiles that change every day,
 // then the three that make the game faster, then the collections as plain pictures. The first levels see only the first four.
 function menuGroups(st) {
-  const ranked = st.level >= 10 || P.resets > 0, early = st.level < 5 && !P.resets;
+  const ranked = st.level >= 10 || everResets(P) > 0, early = st.level < 5 && !everResets(P);
   const day = ['chal', ranked ? 'contest' : 'book', 'attend', 'reset'];
   return early ? [day] : [day, ['pass', 'premium', 'data'], ranked ? ['book', 'album', 'cos', 'ach'] : ['album', 'cos', 'ach']];
 }
@@ -6267,7 +6272,7 @@ function renderBook(b) {
       return `<div class="h3">${$t('tier_2', t)} <span class="note">${n}/${list.length}</span></div><div class="book-g">${list.map(a => {
         const lock = !a.owned && !a.open, cls = a.owned ? 'own' : lock ? 'lock' : 'seen';
         const tag = a.owned ? `<i class="bdg own">${ic('check', 'width:11px;height:11px')}</i>` : !lock && a.price && geq(P.state.wallet, a.price) ? `<i class="bdg buy" aria-label="${$t('book_can_buy')}"><img src="img/bm/currency-p-sm.webp" alt=""></i>` : '';
-        return `<button class="book-i ${cls}" data-book="${a.id}" data-lv="${a.minResets > P.resets ? 'r' + a.minResets : a.unlockLevel}">${ico(a.id)}${tag}<span>${lock ? '???' : a.name}</span></button>`; }).join('')}</div>`; }).join('');
+        return `<button class="book-i ${cls}" data-book="${a.id}" data-lv="${a.minResets > everResets(P) ? 'r' + a.minResets : a.unlockLevel}">${ico(a.id)}${tag}<span>${lock ? '???' : a.name}</span></button>`; }).join('')}</div>`; }).join('');
   b.querySelectorAll('[data-book]').forEach(x => x.addEventListener('click', () => {
     if (!x.classList.contains('lock')) return appDetail(x.dataset.book);
     const lv = x.dataset.lv; sfx.snap(); toast(lv[0] === 'r' ? $t('book_opens_reset', lv.slice(1)) : $t('book_opens_lv', lv));
@@ -6284,7 +6289,6 @@ const synCaps = a => (a.region && a.region !== $t('built_in') ? `<span class="sc
 // ---- sync confirm (api-changes.md 동기화 확인 견적 · 파일을 쓰고 한 판 더 · 영구 강화 효과 미리보기): one quote, read once
 // when the card opens; the player sees GB now next to spending files and playing on, and picks. Money moves only on the
 // plan's confirm, with the quoteId shown; a changed game answers sync_requote and the card shows a fresh quote. ----
-const SX_NAME = () => ({ batteryChargeMs: $t('sx_batteryChargeMs'), callIntervalSwipes: $t('sx_callIntervalSwipes'), storageIntervalSwipes: $t('sx_storageIntervalSwipes'), crashIntervalSwipes: $t('sx_crashIntervalSwipes'), appSlots: $t('sx_appSlots'), eventSlots: $t('sx_eventSlots'), baseOfflineCapMs: $t('sx_baseOfflineCapMs'), chainBonusTenthsPerLink: $t('sx_chainBonusTenthsPerLink'), backupShopStage: $t('sx_backupShopStage'), backupPricePercent: $t('sx_backupPricePercent'), backupValuePriceFiles: $t('sx_backupValuePriceFiles'), backupFileMultiplierPermille: $t('sx_backupFileMultiplierPermille'), notificationValuePermille: $t('sx_notificationValuePermille'), backupValueMaxRank: $t('sx_backupValueMaxRank') });
 const SX_MS = new Set(['batteryChargeMs', 'baseOfflineCapMs']);
 function sxVal(k, v, short) {
   const n = Number(v);
@@ -6295,10 +6299,6 @@ function sxVal(k, v, short) {
   if (k === 'backupPricePercent') return n + '%';
   return short || v;
 }
-function sxLines(u) {
-  if (u.effectUnavailable || !u.effects) return '';
-  return Object.entries(u.effects).map(([k, e]) => `<span class="sp-fx">${SX_NAME()[k] || k} ${sxVal(k, e.before, e.beforeShort)} → <b>${sxVal(k, e.after, e.afterShort)}</b>${e.atLevel ? ' ' + $t('sx_at_lv', e.atLevel) : ''}</span>`).join('');
-}
 const cloudLabel = id => (P.cloudShop || []).find(x => x.id === id)?.label.split(/\s·\s/)[0] || id;
 const backupLabel = id => (P.backupShop || []).find(x => x.id === id)?.label.split(/\s·\s/)[0] || id;
 function syncPlanHTML() {
@@ -6308,22 +6308,21 @@ function syncPlanHTML() {
   const ceiling = q.atCycleCeiling === true || q.maxAdditionalGbThisCycle === '0';
   // upgrades this GB can pay for: the ones this sync newly opens first, two shown, the rest behind a tap
   const ups = (q.cloudUpgrades || []).filter(u => u.canBuyAfter).sort((x, y) => (!y.canBuyNow - !x.canBuyNow));
-  const shown = syncQ.more ? ups : ups.slice(0, 2), pick = ups.find(u => u.id === syncQ.pick);
-  const upRow = u => `<button class="sp-up ${syncQ.pick === u.id ? 'on' : ''}" data-sp-pick="${u.id}" ${busy}><span class="sp-ck"></span><span class="sp-t"><b>${cloudLabel(u.id)}</b>${!u.canBuyNow ? `<em>${$t('sp_new')}</em>` : ''}${sxLines(u)}</span><span class="sp-c">${gb(u.costGb, u.costGbShort)}</span></button>`;
+  const shown = syncQ.more || ups.length < 4 ? ups : ups.slice(0, 3), pick = ups.find(u => u.id === syncQ.pick);
+  // a picture, its name, what it changes, its price
+  const gain = u => { const e = Object.entries(u.effects || {})[0]; return e ? `<i>${sxVal(e[0], e[1].before, e[1].beforeShort)}${svg('M5 12h13M13 6l6 6-6 6')}${sxVal(e[0], e[1].after, e[1].afterShort)}</i>` : ''; };
+  const upRow = u => `<button class="sp-up ${syncQ.pick === u.id ? 'on' : ''}" data-sp-pick="${u.id}" ${busy}>${perkArt(u.id)}<b>${cloudLabel(u.id)}</b>${gain(u)}<span class="sp-c">${gb(u.costGb, u.costGbShort)}</span></button>`;
   const inv = q.backupInvestmentsNow || [], alt = q.canResetForFilesNow === true ? q.backupAlternative : null;
   const fileRow = x => `<div class="sp-li"><span>${backupLabel(x.id)}</span><span class="sp-c"><img class="pi" src="img/bm/currency-backup.webp" alt="">${shortOf(x.costFiles, x.costFilesShort)}</span></div>`;
   return `<div class="sp" data-sp>
-    <div class="sp-card now"><div class="sp-h">${$t('sp_now')}</div>
-      <div class="sp-row"><span>${$t('sp_paid')}</span><b>+${gb(q.paidGb, q.paidGbShort)}</b></div>
-      <div class="sp-row"><span>${$t('sp_after')}</span><b>${gb(q.gbAfterSync, q.gbAfterSyncShort)}</b></div>
-      ${ceiling ? `<div class="sp-note">${$t('sp_ceiling')}</div>` : ''}
-      <div class="sp-lose">${$t('sp_lose', shortOf(R.points, R.pointsShort), shortOf(R.files, R.filesShort), R.backupRanks ?? 0, R.level ?? 0)}</div>
-      ${ups.length ? `<div class="sp-sub">${$t('sp_pick')}</div>${shown.map(upRow).join('')}${ups.length > shown.length ? `<button class="sp-more" data-sp-more>${$t('sp_more', ups.length - shown.length)}</button>` : ''}` : ''}
-      <button class="btn big" data-act="syncGo" ${busy}>${pick ? $t('sp_go_up', shortOf(pick.costGb, pick.costGbShort)) : $t('sp_go')}</button></div>
-    <div class="sp-card files"><div class="sp-h">${$t('sp_files')}</div>
-      <div class="sp-sub">${inv.length ? $t('sp_files_have', shortOf(R.files, R.filesShort)) : $t('sp_files_none')}</div>
+    <div class="sp-card now">${ceiling ? `<div class="sp-note">${$t('sp_ceiling')}</div>` : ''}
+      ${ups.length ? `<div class="sp-h">${$t('sp_pick')}</div><div class="sp-g">${shown.map(upRow).join('')}</div>${ups.length > shown.length ? `<button class="sp-more" data-sp-more>${$t('sp_more', ups.length - shown.length)}</button>` : ''}` : ''}
+      <button class="btn big skin" data-act="syncGo" ${busy}>${pick ? $t('sp_go_up') : $t('sp_go')}<em>${curIc('gb', 'pi')}+${shortOf(q.paidGb, q.paidGbShort)}</em></button>
+      ${q.gbAfterSyncShort !== q.paidGbShort ? `<div class="sp-sum">${$t('sp_total', '')}${gb(q.gbAfterSync, q.gbAfterSyncShort)}</div>` : ''}</div>
+    ${keepLose('sync')}
+    ${inv.length ? `<div class="sp-card files"><div class="sp-h">${$t('sp_files')}</div>
       ${inv.slice(0, 3).map(fileRow).join('')}${inv.length > 3 ? `<div class="sp-li dim">${$t('sp_more_n', inv.length - 3)}</div>` : ''}
-      <div class="sp-btns"><button class="btn skin gold" data-sp-shop ${busy}>${$t('sp_files_shop')}</button><button class="btn" data-sp-back ${busy}>${$t('sp_back')}</button></div></div>
+      <div class="sp-btns"><button class="btn skin gold" data-sp-shop ${busy}>${$t('sp_files_shop')}</button></div></div>` : ''}
     ${alt ? `<div class="sp-card reset"><div class="sp-h">${$t('sp_reset')}</div>
       <div class="sp-row"><span>${$t('sp_reset_paid')}</span><b><img class="pi" src="img/bm/currency-backup.webp" alt="">+${shortOf(alt.paidFiles, alt.paidFilesShort)} <small>(${$t('sp_total', shortOf(alt.filesAfterReset, alt.filesAfterResetShort))})</small></b></div>
       ${(alt.newlyAffordable || []).length ? `<div class="sp-sub">${$t('sp_reset_new')}</div>${alt.newlyAffordable.slice(0, 3).map(fileRow).join('')}` : ''}
@@ -6346,7 +6345,6 @@ function wireSyncPlan(b) {
   on('[data-sp-pick]', x => () => { if (syncQ?.sending) return; syncQ.pick = syncQ.pick === x.dataset.spPick ? null : x.dataset.spPick; renderSheet(); });
   on('[data-sp-more]', () => () => { syncQ.more = true; renderSheet(); });
   on('[data-sp-cancel]', () => () => { syncQ = null; renderSheet(); });
-  on('[data-sp-back]', () => () => { track('sync_plan_choice', { choice: 'play_on' }); closeAll(); });
   on('[data-sp-shop]', () => async () => { track('sync_plan_choice', { choice: 'files_shop' }); syncQ = null; await openSheet('backup'); });
   on('[data-sp-reset]', () => () => {   // the factory reset's own two-tap confirm, never run from here
     track('sync_plan_choice', { choice: 'reset_files' }); syncQ = null; armReset = false; renderSheet();
@@ -6451,14 +6449,14 @@ function renderSheet() {
     const sale = apps.filter(a => !a.owned && a.open), says = (S?.nextActions || []).find(n => n.kind === 'buy');
     const heroOk = a => !a.deckOffer || a.deckOffer.permille > 0 || a.deckOffer.canJoin;   // only an app that makes the deck stronger now, or after levels there is P for
     const heroA = shopTier ? null : sale.filter(a => a.canBuy && a.deckOffer?.permille > 0).sort((x, y) => y.deckOffer.permille - x.deckOffer.permille)[0] || says && sale.filter(heroOk).find(a => a.id === says.id) || sale.filter(heroOk).find(a => a.id === (GOAL?.kind === 'app' ? GOAL.id : S?.shopApps?.[0]?.id)) || sale.filter(heroOk).sort((x, y) => L(x.price) - L(y.price))[0]
-      || apps.filter(a => !a.owned && !a.open && !(a.resetsRemaining > 0) && !(a.minResets > (P.resets || 0))).sort((x, y) => x.unlockLevel - y.unlockLevel)[0];
-    const list = inTier.filter(a => !a.owned && a.open && a !== heroA), byReset = a => a.resetsRemaining > 0 || a.resetsRemaining == null && a.minResets > (P.resets || 0);
+      || apps.filter(a => !a.owned && !a.open && !(a.resetsRemaining > 0) && !(a.minResets > everResets(P))).sort((x, y) => x.unlockLevel - y.unlockLevel)[0];
+    const list = inTier.filter(a => !a.owned && a.open && a !== heroA), byReset = a => a.resetsRemaining > 0 || a.resetsRemaining == null && a.minResets > everResets(P);
     const shut = inTier.filter(a => !a.owned && !a.open && a !== heroA).sort((x, y) => byReset(x) - byReset(y) || x.unlockLevel - y.unlockLevel), nextLv = shut.length && !byReset(shut[0]) ? shut[0].unlockLevel : 0;
     // S7: nothing left to buy here -> Miru says so, where the next app comes from, and the way on (upgrade)
     let done = '';
     if (!shopTier && !apps.some(a => !a.owned && a.open)) {
       const nx = apps.filter(a => !a.owned).sort((x, y) => x.unlockLevel - y.unlockLevel)[0], lv = S?.level || 0;
-      const sub = !nx ? '' : nx.unlockLevel > lv && !(nx.minResets > (P.resets || 0)) ? $t('shop_done_next', nx.unlockLevel) : $t('shop_done_reset');
+      const sub = !nx ? '' : nx.unlockLevel > lv && !(nx.minResets > everResets(P)) ? $t('shop_done_next', nx.unlockLevel) : $t('shop_done_reset');
       done = `<div class="miru-empty"><img src="img/ui/mascot/g09.webp" alt=""><p>${miruLine('shop_done')}</p>${sub ? `<small>${sub}</small>` : ''}<button class="btn big skin gold" data-empty-sheet="up">${$t('shop_done_go')}</button></div>`;
     }
     const again = shopTier ? null : P.rebuy;
@@ -6512,16 +6510,17 @@ function renderSheet() {
     const syncNeed = P.syncMinResets ?? 3, syncHave = P.resets || 0, syncLocked = syncHave < syncNeed;   // layer 2 opens only after N factory resets since the last sync (core enforces: syncMinResets)
     b.innerHTML = (sheetKind === 'reset' ? `<div class="layer l1"><span>1</span>${$t('layer_1')}</div><div class="pst pst-rs"><img class="pst-i" src="img/bm/currency-backup.webp" alt=""><div class="pst-t"><span>${$t('backup_files_you_ll_get')}</span><b>+${filesPaid ? shortOf(pay.files, pay.filesShort) : shortOf(files, st.backupFilesNowExactShort)}</b>${filesPaid}<span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span>${P.canReset ? '' : `<p><i style="width:${Math.min(100, st.level / Math.max(1, st.resetLevel) * 100)}%"></i></p>`}</div></div>
       ${resetAdviceHTML()}${buysNextHTML()}${opensNextHTML()}${keepLose('reset')}${pxReleaseHTML('reset')}
-      <div class="goo"><button class="btn big skin claim" data-act="reset" style="margin:0" ${why(P.canReset && L(files) > -Infinity, $t('why_no_files'))}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button></div>${backupGoHTML()}${runTimesHTML()}${runSummaryHTML(st)}` : '')
+      <div class="goo"><button class="btn big skin claim" data-act="reset" style="margin:0" ${why(P.canReset && L(files) > -Infinity, $t('why_no_files'))}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button></div>${backupGoHTML()}${cloudGoHTML()}${runTimesHTML()}${runSummaryHTML(st)}` : '')
       + (sheetKind === 'reset' && syncLocked ? `<div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="pst pst-gb"><img class="pst-i" src="img/bm/currency-gb.webp" alt=""><div class="pst-t"><b class="gb-t">${$t('cloud_sync_2')}</b><p><i style="width:${Math.min(1, syncHave / syncNeed) * 100}%"></i></p><span class="note">${$t('sync_locked', syncNeed)}</span></div><em>${ic('lock')}${Math.min(syncHave, syncNeed)}/${syncNeed}</em></div>`
       : sheetKind === 'reset' ? `<div class="sync-wrap"><div class="layer l2"><span>2</span>${$t('layer_2')}</div>
       <div class="pst pst-gb"><img class="pst-i" src="img/bm/currency-gb.webp" alt=""><div class="pst-t">${P.canSync ? `<span>${$t('you_get_gb')}</span><b>+${gbPaid ? shortOf(pay.gb, pay.gbShort) : shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b>${gbPaid}<span class="note">${$t('clears_backup_files_and_the')}</span>` : `<b class="gb-t">${$t('cloud_sync_2')}</b><span class="note">${syncWhy(st)}</span>`}</div>${P.canSync ? '' : `<em>${ic('lock')}</em>`}</div>
-      ${pxReleaseHTML('sync')}${syncQ ? syncPlanHTML() : `${keepLose('sync')}
-      <button class="btn big skin claim" data-act="sync" ${why(P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity, !P.canSync ? syncWhy(st) : $t('why_no_gb'))}>${$t('cloud_sync_2')}</button>`}</div>
-      <div class="h3" data-cloud>${$t('cloud_shop')}</div>`
-      + cloudShopHTML() : '')
+      ${syncQ ? syncPlanHTML() : `${pxReleaseHTML('sync')}${keepLose('sync')}
+      <button class="btn big skin claim" data-act="sync" ${why(P.canSync && L(P.prestige?.gbNow || P.gbNow) > -Infinity, !P.canSync ? syncWhy(st) : $t('why_no_gb'))}>${$t('cloud_sync_2')}</button>`}</div>` : '')
+      // the shop stays open while the next sync is locked: that is exactly when there is GB to spend
+      + (sheetKind === 'reset' && (!syncLocked || (P.prestige?.syncs ?? P.syncs)) ? `<div class="h3" data-cloud>${$t('cloud_shop')}</div>${cloudShopHTML()}` : '')
       + (sheetKind === 'backup' ? (syncOffer ? syncOfferHTML() : '') + backupShopHTML() : '');
     const go = b.querySelector('.bk-go'); if (go) go.onclick = () => openSheet('backup');
+    const cg = b.querySelector('.cl-go'); if (cg) cg.onclick = () => b.querySelector('.h3[data-cloud]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   } else if (sheetKind === 'rec') {
     $('sheet-t').textContent = $t('records');
     $('sheet-w').innerHTML = ''; b.innerHTML = recHero(st) + recBoard(st, true) + (P.meta?.contest ? cupShelf() : '') + runSummaryHTML(st); { const go = b.querySelector('[data-cup-go]'); if (go) go.onclick = () => openSheet('contest'); }   // the same record cards as the shade and the reset sheet
@@ -6579,7 +6578,7 @@ function appDetail(id) {
   const next = a.nextMilestone || a.level + 1, prev = a.owned ? [0, 10, 25, 50, 100, 200, 300, 400, 500].filter(m => m <= a.level).pop() || 0 : 0;
   const can = a.owned ? (a.canUpgrade != null ? a.canUpgrade : geq(st.wallet, a.price1)) : (a.canBuy != null ? a.canBuy : geq(st.wallet, a.price));
   const act = a.owned ? `<button class="btn skin gold" data-act="upgradeN" data-id="${a.id}" data-n="1" ${can ? '' : 'disabled'}>${$t('upgrade_3', P$h(a.price1, a.price1Short))}</button>`
-    : lock ? `<div class="lk">${ic('lock', 'margin:0')}${$t('appd_opens', a.minResets > P.resets ? $t('at_reset', a.minResets) : 'Lv ' + a.unlockLevel)}</div>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${can ? '' : 'disabled'}>${$t('buy', P$h(a.price, a.priceShort))}</button>`;
+    : lock ? `<div class="lk">${ic('lock', 'margin:0')}${$t('appd_opens', a.minResets > everResets(P) ? $t('at_reset', a.minResets) : 'Lv ' + a.unlockLevel)}</div>` : `<button class="btn skin gold" data-act="buy" data-id="${a.id}" ${can ? '' : 'disabled'}>${$t('buy', P$h(a.price, a.priceShort))}</button>`;
   // the other apps in the deck this one would pair with (two or more of a kind switch the bonus on)
   const mates = P.apps.filter(x => x.active && x.id !== id && x.cat === a.cat).slice(0, 4), trig = fx ? fx[0] : '', res = fx ? fx[1] : fxLine(id);
   const el = $('appd'), putIn = a.owned && !a.active && a.deckOffer;
@@ -7505,6 +7504,8 @@ function cloudShopHTML() {
 }
 const backupCan = () => (P.backupShop || []).filter(x => x.open && (x.repeatable || x.lv < x.max) && (x.canBuy ?? geq(P.files, x.price))).length;
 const backupGoHTML = () => { const n = backupCan(); return `<button class="it bk-go"><img src="img/bm/currency-backup.webp" alt=""><b>${$t('backup_shop')}</b>${n ? `<em class="pg">${$t('bk_can', n)}</em>` : ''}${svg('M9 5l7 7-7 7')}</button>`; };
+const cloudCan = () => (P.cloudShop || []).filter(x => x.open && !x.effectUnavailable && (x.repeatable || x.lv < x.max) && (x.canBuy ?? geq(P.gb, x.price))).length;
+const cloudGoHTML = () => { const n = cloudCan(); return n ? `<button class="it bk-go cl-go"><img src="img/bm/currency-gb.webp" alt=""><b>${$t('cloud_shop')}</b><em class="pg">${$t('bk_can', n)}</em>${svg('M9 5l7 7-7 7')}</button>` : ''; };
 function backupShopHTML() {
   const open = P.backupShop.filter(x => x.open || x.lv >= x.max && x.max > 0), shut = P.backupShop.filter(x => !open.includes(x)), byReset = (a, b) => a.minResets - b.minResets;
   return `<div class="pst pst-rs"><img class="pst-i" src="img/bm/currency-backup.webp" alt=""><div class="pst-t"><span>${$t('backup_files_owned')}</span><b>${shortOf(P.prestige?.files || P.files, P.prestige?.filesShort)}</b></div><em>${$t('resets', P.resets)}</em></div>`
@@ -7828,7 +7829,7 @@ try {
 function noteUnlocks(lv) {
   const p = GP || P; if (!p) return;
   const candidates = [
-    ...p.apps.filter(a => a.unlockLevel === lv && a.minResets <= (p.resets || 0)).map(a => 'app_' + a.id),
+    ...p.apps.filter(a => a.unlockLevel === lv && a.minResets <= everResets(p)).map(a => 'app_' + a.id),
     ...(p.cards || []).filter(c => c.unlockLevel === lv).map(c => 'card_' + c.id),
     ...(p.assists || []).filter(a => a.unlockLevel === lv).map(a => 'assist_' + a.id),
   ];
@@ -9011,7 +9012,7 @@ function contestRecord(theme) {
 // a lent deck: its five apps at five stars, what makes it chain, and the chain paying more at every step
 // under each lent app, the way to one's own: its level, a price to pay, or what opens it
 const lentOwned = c => c.kinds.filter(k => (P.apps || []).find(a => a.id === k.id)?.owned).length;
-const lentMine = id => { const a = (P.apps || []).find(x => x.id === id); return !a ? '' : a.owned ? `<small class="own">Lv ${a.level}</small>` : a.open ? `<small class="buy">${$t('goal_buy_short')}</small>` : `<small>${ic('lock', 'width:10px;height:10px;margin:0')}${a.minResets > (P.resets || 0) ? $t('ln_reset', a.minResets) : 'Lv ' + a.unlockLevel}</small>`; };
+const lentMine = id => { const a = (P.apps || []).find(x => x.id === id); return !a ? '' : a.owned ? `<small class="own">Lv ${a.level}</small>` : a.open ? `<small class="buy">${$t('goal_buy_short')}</small>` : `<small>${ic('lock', 'width:10px;height:10px;margin:0')}${a.minResets > everResets(P) ? $t('ln_reset', a.minResets) : 'Lv ' + a.unlockLevel}</small>`; };
 const lentRow = c => `<div class="ln-apps">${c.kinds.map(a => `<button data-lnapp="${a.id}" aria-label="${$t('info', a.name)}">${ico(a.id, 5)}<span class="fit1">${a.name}</span>${lentMine(a.id)}</button>`).join('')}</div>
   <div class="ln-own"><span>${$t('ln_own')}</span><i><u style="width:${20 * lentOwned(c)}%"></u></i><b>${lentOwned(c)}/${c.kinds.length}</b></div>
   <div class="ln-key">${c.tricks.map(id => `<div>${ico(id, 0)}<b>${fxLine(id)}</b></div>`).join('')}</div>`;
@@ -9462,7 +9463,7 @@ function cupShelf(max = 12) {
 async function lastWeek(kind) {
   // the browser preview has made-up results: a first-day account had no last week, so it shows none
   const day = new Date(Date.now() - 7 * 864e5), demo = { C1: contestDemoCrown === 'me' ? { rank: 1, tier: 'first', of: 214, league: contestDemoLeague() } : { rank: 3, tier: 'top10', of: 214, league: Math.max(0, contestDemoLeague() - 1) }, L1: { rank: 21, tier: 'top100', of: 180, league: Math.max(0, contestDemoLeague() - 1) } };
-  const ask = async k => { const b = rankBoard(day, k), r = window.Game ? (window.Game.rankResult && acctInfo().signedIn ? await rankAsk('rankResult', b) : {}) : { ok: weekAge() >= RESULT_AFTER && (S?.level >= 25 || P?.resets > 0 || /[?&](week|crown)\b/.test(location.search)), info: demo[k] }; return r.ok && r.info && r.info.rank ? { ...r.info, kind: k, board: b } : null; };
+  const ask = async k => { const b = rankBoard(day, k), r = window.Game ? (window.Game.rankResult && acctInfo().signedIn ? await rankAsk('rankResult', b) : {}) : { ok: weekAge() >= RESULT_AFTER && (S?.level >= 25 || everResets(P) > 0 || /[?&](week|crown)\b/.test(location.search)), info: demo[k] }; return r.ok && r.info && r.info.rank ? { ...r.info, kind: k, board: b } : null; };
   const all = (await Promise.all(['C1', 'L1'].map(ask))).filter(Boolean), pay = x => WEEKLY_PIECES[x.tier] || 0; if (!all.length) return null;
   cupKeep([...all].sort((a, b) => pay(b) - pay(a) || (b.kind === 'C1') - (a.kind === 'C1'))[0]);   // the same one the Monday card shows
   const paid = all.some(x => wkClaimed().includes(x.board)), best = [...all].sort((a, b) => pay(b) - pay(a) || (b.kind === kind) - (a.kind === kind))[0], o = paid ? all.find(x => x.kind === kind) : best;
@@ -11357,7 +11358,7 @@ function upTrack(a) {
 }
 function lvRoad(lv, n) {   // upcoming unlocks grouped by level: [[level, [{name, icon}]], ...]
   const p = GP || P; if (!p) return [];
-  const all = [...p.apps.filter(a => !a.owned && a.unlockLevel > lv && a.minResets <= (p.resets || 0)).map(a => [a.unlockLevel, a.name, ico(a.id)]),
+  const all = [...p.apps.filter(a => !a.owned && a.unlockLevel > lv && a.minResets <= everResets(p)).map(a => [a.unlockLevel, a.name, ico(a.id)]),
     ...(p.cards || []).filter(x => x.unlockLevel > lv && CARD_T[x.id]).map(x => [x.unlockLevel, CARD_T[x.id][0], cardArt(x.id)]),
     ...(p.assists || []).filter(x => x.unlockLevel > lv && ASSIST_T[x.id]).map(x => [x.unlockLevel, ASSIST_T[x.id][0], boostIcon(x.id)]),
     ...p.apps.filter(a => a.owned && a.proLevel > lv).map(a => [a.proLevel, a.name + ' PRO', ico(a.id)])].sort((a, b) => a[0] - b[0]);
@@ -11366,7 +11367,7 @@ function lvRoad(lv, n) {   // upcoming unlocks grouped by level: [[level, [{name
 }
 function lvNext(lv) {
   const p = GP || P; if (!p) return null;
-  const c = [...p.apps.filter(a => !a.owned && a.unlockLevel > lv && a.minResets <= (p.resets || 0)).map(a => [a.unlockLevel, a.name]),
+  const c = [...p.apps.filter(a => !a.owned && a.unlockLevel > lv && a.minResets <= everResets(p)).map(a => [a.unlockLevel, a.name]),
     ...(p.cards || []).filter(x => x.unlockLevel > lv && CARD_T[x.id]).map(x => [x.unlockLevel, CARD_T[x.id][0]]),
     ...(p.assists || []).filter(x => x.unlockLevel > lv && ASSIST_T[x.id]).map(x => [x.unlockLevel, ASSIST_T[x.id][0]]),
     ...p.apps.filter(a => a.owned && a.proLevel > lv).map(a => [a.proLevel, a.name + ' PRO'])].sort((a, b) => a[0] - b[0]);

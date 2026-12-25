@@ -7648,14 +7648,6 @@
 "c66e6736b0",
 "b9fdd3f053"
 ],
-"ui:sp_after": [
-"14fdbba45c",
-"64acf6be52"
-],
-"ui:sp_back": [
-"7d6e866898",
-"243f4aa34a"
-],
 "ui:sp_bought": [
 "8880552d4e",
 "fd7474bff0"
@@ -7684,14 +7676,6 @@
 "ad8fa82ef3",
 "fea0a4ae4c"
 ],
-"ui:sp_files_have": [
-"16d584ca32",
-"ef783f451a"
-],
-"ui:sp_files_none": [
-"7ee143b96c",
-"8168fac315"
-],
 "ui:sp_files_shop": [
 "ae6fde5512",
 "513ae33636"
@@ -7701,16 +7685,12 @@
 "7529deb5bd"
 ],
 "ui:sp_go_up": [
-"1368b46c7e",
-"9e4779a1b9"
+"413c055c24",
+"3bcbf67924"
 ],
 "ui:sp_loading": [
 "7a8688a87a",
 "64a535a556"
-],
-"ui:sp_lose": [
-"f97db3bbd4",
-"fd9d29a30e"
 ],
 "ui:sp_more": [
 "f7c596f9c4",
@@ -7719,14 +7699,6 @@
 "ui:sp_more_n": [
 "ac3ff3e9b6",
 "e77e891d3e"
-],
-"ui:sp_new": [
-"40d621803f",
-"744f394805"
-],
-"ui:sp_now": [
-"1d45fc1232",
-"063c496829"
 ],
 "ui:sp_offer_gb": [
 "3d9729a7e7",
@@ -7748,13 +7720,9 @@
 "b830d244af",
 "0b82f6f46e"
 ],
-"ui:sp_paid": [
-"a213223aba",
-"4ef80ff784"
-],
 "ui:sp_pick": [
-"d1c7da1ea9",
-"83b3c91b23"
+"96179a29f3",
+"e58bf87f5b"
 ],
 "ui:sp_requote": [
 "15637adefe",
@@ -7904,58 +7872,6 @@
 "b166690361",
 "72611d558d"
 ],
-"ui:sx_appSlots": [
-"6880e07dfc",
-"fb9ba0fdb7"
-],
-"ui:sx_at_lv": [
-"a562f429ea",
-"c7e6621461"
-],
-"ui:sx_backupFileMultiplierPermille": [
-"cd8ff88bc0",
-"993ca92af8"
-],
-"ui:sx_backupPricePercent": [
-"2406622541",
-"5fae942f38"
-],
-"ui:sx_backupShopStage": [
-"04b6a00edb",
-"71f01632b4"
-],
-"ui:sx_backupValueMaxRank": [
-"c7fac3c3fc",
-"870b1a205b"
-],
-"ui:sx_backupValuePriceFiles": [
-"d3564bd23b",
-"0511960386"
-],
-"ui:sx_baseOfflineCapMs": [
-"8eed6a2ee2",
-"13e72a272b"
-],
-"ui:sx_batteryChargeMs": [
-"b2e5e062e7",
-"5a12b4ede2"
-],
-"ui:sx_callIntervalSwipes": [
-"c18523a60d",
-"c9348f5f9c"
-],
-"ui:sx_chainBonusTenthsPerLink": [
-"e59cd3d1d2",
-"37d4b8e626"
-],
-"ui:sx_crashIntervalSwipes": [
-"23b9859c3f",
-"c18e0c713e"
-],
-"ui:sx_eventSlots": [
-"e616754d59",
-"173cd388d0"
-],
 "ui:sx_hour": [
 "5da684fa13",
 "5807eca3ab"
@@ -7964,17 +7880,9 @@
 "329e3b1b6f",
 "9d79caf94e"
 ],
-"ui:sx_notificationValuePermille": [
-"209746d46b",
-"2ecf2924f5"
-],
 "ui:sx_sec": [
 "2461350c9a",
 "2c779b247e"
-],
-"ui:sx_storageIntervalSwipes": [
-"6b0eef28b7",
-"aa5e3fdcb4"
 ],
 "ui:sync_growing": [
 "4386829587",

@@ -1756,6 +1756,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             }
             put("files", s.backup.files)
             put("resets", s.backup.resets)
+            put("everResets", engine.paidFactoryResets(s))   // a sync puts resets back to 0, not this
             if (r.gameExpansion) put("lifetimeResets", engine.paidFactoryResets(s))
             if (home == null) engine.appsToRebuy(s).takeIf { it.size >= 2 }?.let { ids -> putJsonObject("rebuy") {
                 put("apps", JsonArray(ids.map(::JsonPrimitive))); amount("cost", ids.fold(BigInteger.ZERO) { sum, id -> sum + engine.appPrice(s, id) })

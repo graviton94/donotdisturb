@@ -519,9 +519,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun resetSuggested(s: GameState) = s.prestigeRhythm.resetSuggested
 
-    fun paidFactoryResets(s: GameState): Long = maxOf(s.prestigeRhythm.paidResets.toLong(), s.backup.resets.toLong(),
-        s.account.achievementWideCounts[Achievement.FirstReset.name]?.min(BigInteger.valueOf(Int.MAX_VALUE.toLong()))?.toLong()
-            ?: s.account.achievementCounts[Achievement.FirstReset.name] ?: 0L)
+    fun paidFactoryResets(s: GameState): Long = everResets(s)
 
     fun resetCadenceReady(s: GameState) =
         if (rules.progressionV3) s.prestigeRhythm.resetReady else longEconomy(s) && resetWall(s)

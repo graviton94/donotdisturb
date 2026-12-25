@@ -55,7 +55,7 @@ object Profiles {
 
     fun progress(s: GameState, p: MiruPicture): Int = when (p.need) {
         MiruPicture.Need.Free -> 0
-        MiruPicture.Need.Reset -> s.backup.resets
+        MiruPicture.Need.Reset -> everResets(s).toInt()
         MiruPicture.Need.Sync -> s.backup.cloud.syncs
         MiruPicture.Need.Mastery -> SkillBook.level(s.account.skill)
         MiruPicture.Need.Top10 -> if (s.account.profile.frames.any { it != "rank_top100" }) 1 else 0
