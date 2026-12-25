@@ -225,7 +225,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     /** After that account was deleted on the server: the save stays on the phone and the next account may own its weekly prizes. */
     fun releaseWeeklyAccount(accountUid: String) {
         val key = rewardKey(accountUid)
-        fun free(s: GameState) = if (s.account.weeklyOwnerKey == key) s.withAccount { it.copy(weeklyOwnerKey = null) } else s
+        fun free(s: GameState) = Receipts.release(if (s.account.weeklyOwnerKey == key) s.withAccount { it.copy(weeklyOwnerKey = null) } else s, key)
         home = home?.let(::free)
         state = free(state)
         weeklyOwner = null
@@ -797,16 +797,32 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     }
 
     /** The goods of a one-time product, once per receipt. */
-    private fun handOver(s: GameState, productId: String, receipt: String, now: Long): GameState? =
+    /** [carried]: the Data this purchase gave in another save, when it moves here. */
+    private fun handOver(s: GameState, productId: String, receipt: String, now: Long, carried: Long? = null): GameState? =
         shop.claimOnce(installed(s, now), receipt) { st ->
             when (productId) {
                 offers.starterProductId -> bought(shop.credit(st, offers.starterData, bought = true), "starter_pack").withAccount { a ->
                     a.copy(starVouchers = a.starVouchers + offers.introUnits(engine.rules), tickets = offers.starterTickets.entries.fold(a.tickets) { m, (k, v) -> m + (k to (m[k] ?: 0) + v) })
                 }
                 offers.rookieProductId -> shop.credit(st, offers.rookieNow, bought = true).withAccount { it.copy(rookieDay = dayOf(now), rookieClaimDay = -1, starVouchers = it.starVouchers + offers.introUnits(engine.rules)) }
-                else -> offers.packs.firstOrNull { it.id == productId }?.let { p -> bought(shop.credit(st, packGets(st, p), bought = true), "data") }
+                else -> offers.packs.firstOrNull { it.id == productId }?.let { p -> bought(shop.credit(st, carried ?: packGets(st, p), bought = true), "data") }
             }
-        }
+        }?.let { paid -> paid.withAccount { it.copy(receipts = it.receipts + (receipt to Receipt(productId, it.creditsBought - s.account.creditsBought))) } }
+
+    /** The save in play now belongs to this account, with everything bought in it. Call before each upload. */
+    fun ownPurchases(accountUid: String) = onSave { Receipts.own(it, rewardKey(accountUid)) }
+
+    /** After the player chose between two saves: purchases made in [dropped] follow. Returns how many did. */
+    fun carryPurchases(dropped: GameState, accountUid: String, now: Long): Int {
+        val owner = rewardKey(accountUid)
+        val moved = Receipts.missing(dropped, home ?: state, owner)
+        onSave { save -> Receipts.own(moved.entries.fold(save) { s, (id, r) ->
+            if (r.product == Receipts.ULTRA_LOOK) shop.giveUltraLook(s) else handOver(s, r.product, id, now, r.data) ?: s }, owner) }
+        return moved.size
+    }
+
+    /** The player's own save, also while a daily or contest run is open. */
+    private fun onSave(f: (GameState) -> GameState) { val parked = home; if (parked == null) state = f(state) else home = f(parked) }
 
     /** [settled]: this receipt is in the save, now or from before, so the store may close the purchase. */
     data class PurchaseUpdate(val granted: Boolean, val settled: Boolean)

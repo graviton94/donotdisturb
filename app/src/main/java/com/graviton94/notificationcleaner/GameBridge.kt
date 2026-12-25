@@ -431,7 +431,7 @@ class GameBridge(private val context: Context) {
 
     private suspend fun afterSignIn(id: String, acc: Account) {
         val cloud = runCatching { acc.download() }.getOrNull()
-        val (local, level, fresh) = synchronized(lock) { Triple(SaveCodec.encode(session.saveState(), legacyMiruCloud = true), session.state.level,
+        val (local, level, fresh) = synchronized(lock) { Triple(uploadCopy(acc), session.state.level,
             session.state.level <= 2 && session.state.swipes < 30 && session.saveState().account.creditsBought == 0L) }   // something was paid for here: ask first
         when {
             cloud == null -> { acc.goOnFrom(null); send(acc, local, level); cb("onAccount", id, true, "uploaded", JSONObject(acc.status().toString())) }
@@ -441,6 +441,12 @@ class GameBridge(private val context: Context) {
                 cb("onAccount", id, true, "conflict", twoSaves(acc, level, cloud))
             }
         }
+    }
+
+    /** Call inside the lock. What was bought so far belongs to the account this copy goes to. */
+    private fun uploadCopy(acc: Account): String {
+        acc.uid?.let(session::ownPurchases)
+        return SaveCodec.encode(session.saveState(), legacyMiruCloud = true)
     }
 
     private fun twoSaves(acc: Account, level: Int, cloud: Account.Cloud) = JSONObject(acc.status().toString())
@@ -463,7 +469,12 @@ class GameBridge(private val context: Context) {
             if (choice == "cloud" && cloud != null) useCloud(cloud)
             else {
                 if (cloud != null) acc.goOnFrom(cloud)
-                val (save, lv) = synchronized(lock) { SaveCodec.encode(session.saveState(), legacyMiruCloud = true) to session.state.level }; send(acc, save, lv)
+                val (save, lv) = synchronized(lock) {
+                    val dropped = cloud?.let { runCatching { SaveCodec.decode(it.save) }.getOrNull() }; val uid = acc.uid
+                    if (dropped != null && uid != null && session.carryPurchases(dropped, uid, now()) > 0) save()
+                    uploadCopy(acc) to session.state.level
+                }
+                send(acc, save, lv)
             }
         }
     }
@@ -473,7 +484,14 @@ class GameBridge(private val context: Context) {
         reminders.foreground()
         clock.savedElsewhere()
         account?.goOnFrom(cloud)
-        synchronized(lock) { session = WebSession(state = st, now = now()); tune(session); save() }
+        val uid = account?.uid
+        synchronized(lock) {
+            val dropped = session.saveState()
+            session = WebSession(state = st, now = now()); tune(session)
+            if (uid != null) session.carryPurchases(dropped, uid, now())
+            save()
+        }
+        billing?.restore()   // Play says again which pass is running
         reload?.invoke()
     }
 
@@ -677,7 +695,7 @@ class GameBridge(private val context: Context) {
         if (!clock.confirmed) return checkTime()   // another phone must never get dates from a wrong clock
         val acc = account ?: return
         val uid = acc.uid ?: return
-        val snapshot = synchronized(lock) { session.saveState() }
+        val snapshot = synchronized(lock) { session.ownPurchases(uid); session.saveState() }
         val at = SystemClock.elapsedRealtime()
         if (backingUp || snapshot == backedUp || backedUpAt > 0 && at - backedUpAt < BACKUP_GAP_MS) return
         activity?.lifecycleScope?.launch {

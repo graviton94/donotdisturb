@@ -99,6 +99,7 @@ page = page.replace("__GROWTH_COPY__", json.dumps(growth_copy, ensure_ascii=Fals
 import base64
 kit = {f.stem: "data:audio/ogg;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted((pathlib.Path(__file__).parent / "sfx").glob("*.ogg"))}
 page = page.replace("__KIT__", json.dumps(kit))
+page = page.replace("__ART__", json.dumps(sorted(f"{f.parent.name}/{f.stem}" for d in ("league", "cup", "medal", "frame") for f in (UI / d).glob("*.webp")) + sorted(f"mascot/{f.stem}" for n in ("r0?", "t01", "j09", "s01", "pf?") for f in (UI / "mascot").glob(n + ".webp"))))
 page = page.replace("__I18N__", json.dumps(locs, ensure_ascii=False)).replace("__I18N_CORE__", json.dumps(core, ensure_ascii=False)).replace("__TEXTS_L10N__", json.dumps(texts_l10n, ensure_ascii=False)).replace("__SYN_COLORS__", json.dumps(syn_colors, ensure_ascii=False)).replace("__LOGO_LANGS__", json.dumps(sorted(l for l in locs if (ROOT / "docs/design/title" / f"logo-{l}.webp").exists())))
 page = page.replace("__COLORS__", json.dumps(colors)).replace("__TEXTS__", json.dumps(texts, ensure_ascii=False)).replace("__HANDSET__", repr((FX / "handset.b64").read_text().strip())).replace("__PHONE__", (FX / "phone-sfx.json").read_text())
 assert "__" not in re.sub(r"__(proto|dirname)__", "", page.split("<script>")[1])[:0] + "", "placeholder left"

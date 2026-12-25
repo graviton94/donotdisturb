@@ -6992,6 +6992,10 @@
 "0263fb3493",
 "477daf5574"
 ],
+"ui:pz_pay_now": [
+"265e19d712",
+"fc757281ab"
+],
 "ui:pz_per_day": [
 "b99652b24f",
 "6b062bac56"
@@ -7463,6 +7467,10 @@
 "ui:save_at": [
 "ae30793deb",
 "afb8d54dde"
+],
+"ui:save_bought_stays": [
+"806c253088",
+"ca65c475aa"
 ],
 "ui:save_cloud": [
 "48fa552b46",

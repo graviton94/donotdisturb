@@ -176,6 +176,8 @@ data class Account(
     val growthReserveDay: Long = -1,
     /** Granted purchase ids. Older saves also stored debug ad ids here. */
     val processedClaims: List<String> = emptyList(),
+    /** What each one-time purchase was, by its receipt, so it can move to the save the player keeps (Receipts.kt). */
+    val receipts: Map<String, Receipt> = emptyMap(),
     /** UTC claim day → compact rewarded ad ids, kept for seven calendar days. */
     val processedAdClaims: Map<Long, List<String>> = emptyMap(),
     val missionDay: Long = -1,
@@ -421,8 +423,11 @@ class Shop(private val engine: Engine) {
     /** What only Ultra gives: a profile frame and a burst effect. They stay after the pass ends. */
     private fun ultraLook(s: GameState): GameState = if (s.account.speedPass != SpeedPass.Ultra ||
         Profiles.ULTRA_FRAME in s.account.profile.frames && Cosmetics.ULTRA_BURST in s.account.ownedCosmetics) s
-        else s.withAccount { it.copy(ownedCosmetics = it.ownedCosmetics + Cosmetics.ULTRA_BURST,
-            profile = it.profile.copy(frames = it.profile.frames + Profiles.ULTRA_FRAME)) }
+        else giveUltraLook(s)
+
+    internal fun giveUltraLook(s: GameState): GameState = s.withAccount { it.copy(ownedCosmetics = it.ownedCosmetics + Cosmetics.ULTRA_BURST,
+        profile = it.profile.copy(frames = it.profile.frames + Profiles.ULTRA_FRAME),
+        receipts = if (Receipts.ULTRA_LOOK in it.receipts) it.receipts else it.receipts + (Receipts.ULTRA_LOOK to Receipt(Receipts.ULTRA_LOOK))) }
 
     fun claimPassDaily(s: GameState, now: Long): GameState {
         if (!passActive(s, now) || s.account.passDay >= dayOf(now)) return s
