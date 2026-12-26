@@ -1912,11 +1912,14 @@ button.it .t{text-align:center}
   #next-cta,#miru .ax button{font-size:13px}
 }
 
+@media(max-width:340px){#sheet .first-sheet-help .ru-w>span{font-size:11px}#sheet .first-sheet-help .ru-w{padding-inline:3px}#sheet .pst .pf-n b{font-size:14.5px}}
+
 /* ---- piece exchange: a little store (12-22) ---- */
 .px-shop{position:relative;margin:2px 0 14px;border-radius:14px 14px 24px 24px;background:#3B1C86;box-shadow:0 5px 0 #22104F,0 12px 22px #22104F40}
 .px-awn{position:relative;z-index:3;height:34px;margin:0 -5px;filter:drop-shadow(0 3px 2px #0005)}.px-awn i{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;border-radius:12px 12px 0 0;background:linear-gradient(#fff3,#fff0 30%,#0000 60%,#0002),linear-gradient(90deg,#8E4DF2 50%,#FFF6E6 50%) 0 0/25% 100%;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 18px no-repeat,radial-gradient(50% 100% at 50% 0,#000 97%,#0000) 0 18px/12.5% 16px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% 18px no-repeat,radial-gradient(50% 100% at 50% 0,#000 97%,#0000) 0 18px/12.5% 16px repeat-x}
 .px-win{position:relative;margin:-17px 8px 0;overflow:hidden;border-radius:4px 4px 0 0;aspect-ratio:390/280;background:#1D1145;box-shadow:inset 0 0 0 3px #22104F}.px-win .cb19-preview{border-radius:0;padding:0;aspect-ratio:390/292;margin-top:15px}.px-win .cb19-preview::before{display:none}.px-win .cb19-viewport{border-radius:0}.px-win .cb19-silent{right:auto;left:10px;bottom:30px}
 .px-shot{display:block;width:100%;height:100%;object-fit:cover}.px-shot.outfit{object-fit:contain}.px-win .px-rar{position:absolute;left:10px;top:26px;height:22px;padding:0 9px;font-size:12px;box-shadow:0 2px 0 #0003}
+@media(max-width:340px){.px-win .px-rar{left:7px;top:23px;height:18px;padding:0 6px;font-size:10px}}
 .px-miru{position:absolute;right:-6px;bottom:-20px;width:124px;height:124px;filter:drop-shadow(0 2px 5px #0006);pointer-events:none}
 .px-desk{position:relative;z-index:2;padding:13px 14px 14px;border-top:6px solid #B98BFF;border-radius:0 0 24px 24px;background:linear-gradient(#6A35D6,#4A20A4);color:#fff}
 .px-line{display:flex;align-items:center;gap:8px}.px-nm{flex:1;min-width:0}.px-nm b{display:block;font:900 21px/1.2 var(--font);white-space:nowrap;text-shadow:0 2px 0 #22104F80}.px-nm span{display:block;margin-top:3px;font:700 12.5px/1.2 var(--font);color:#DCCBFF}
@@ -9539,6 +9542,8 @@ function cupArt(x) {
   if (x.r <= 100) return open + `<path d="M21 40 13 68l10-4 6 7 5-24zM43 40l8 28-10-4-6 7-5-24z" fill="${gem[1]}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * .7854; return `<circle cx="${(32 + Math.cos(a) * 14).toFixed(1)}" cy="${(28 + Math.sin(a) * 14).toFixed(1)}" r="9.500" fill="${gem[0]}" stroke="${ink}" stroke-width="3"/>`; }).join('')}<circle cx="32" cy="28" r="15" fill="${gem[1]}"/><circle cx="32" cy="28" r="11.500" fill="#fff" stroke="${ink}" stroke-width="2.500"/><path d="M26 28l4.500 4.500L39 24" fill="none" stroke="${ink}" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   return leagueBadge(x.l, 52);
 }
+const cupPic = r => `img/ui/cup/c${r <= 3 ? r : r <= 10 ? 4 : r <= 100 ? 5 : 6}.webp`;
+setTimeout(() => new Set(cupList().slice(0, 12).map(x => cupPic(x.r))).forEach(src => ART.has(src.slice(7, -5)) && preloadImg(src)), 5000);   // so the shelf is never empty when it opens
 function cupShelf(max = 12) {
   const list = cupList(), all = list.slice(0, max), n = Math.max(4, Math.ceil(all.length / 4) * 4), wins = list.filter(x => x.r === 1).length;
   const ghost = '<i class="cup no"><svg viewBox="0 0 64 72" aria-hidden="true"><path d="M13 7h38v14c0 14-8 24-15 26v5h10v6h6v12H12V58h6v-6h10v-5C21 45 13 35 13 21z"/></svg></i>';
