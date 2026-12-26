@@ -126,6 +126,7 @@ class MainActivity : ComponentActivity() {
             val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
             setBackgroundColor(if (night) Color.rgb(13, 9, 7) else Color.rgb(238, 241, 247))
             settings.javaScriptEnabled = true
+            settings.textZoom = 100   // the layout is drawn for one text size: the phone's large-text setting would push words out of their boxes
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
             settings.allowFileAccess = false
