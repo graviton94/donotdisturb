@@ -16,15 +16,16 @@ SHEETS = {
     "ac2": (3, 2, [(f"mascot/pf{i}", 480, "floor") for i in range(1, 7)]),
     "ad": (3, 2, [("frame/ultra", 256, "cell")] + [(f"medal/m{i}", 96, "fit") for i in (1, 2, 3, 4, 0)]),
 }
-SINGLE = "r01 r02 r03 t01 j09 s01 b09 b02 d01 d02 a02 a04 g09 d04 a03 a07 a08 a09 b01 b03 b06 c10 g04 g06 g07 p01".split()
+SINGLE = "r01 r02 r03 t01 j09 s01 b09 b02 d01 d02 a02 a04 g09 d04 a03 a07 a08 a09 b01 b03 b06 c10 g04 g06 g07 p01 c07".split()
 
 
-def key(img):
-    """Flat magenta touching the edge or filling a hole goes, with a soft 4 px rim; violet inside the drawing stays."""
+def key(img, girl=False):
+    """girl: slivers of the background between her locks go too (not for s01, whose apron is violet). Flat magenta touching the edge or filling a hole goes, with a soft 4 px rim; violet inside the drawing stays."""
     if img.mode == "RGBA" and (np.asarray(img)[..., 3] < 16).mean() > .2: return img
     a = np.asarray(img.convert("RGB")).astype(float); k = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]
-    lab, _ = ndimage.label((k > 215) & (np.abs(a[..., 0] - a[..., 2]) < 45)); size = np.bincount(lab.ravel()); size[0] = 0
-    near = ndimage.binary_dilation((size >= 60)[lab], iterations=4); alpha = np.where(near, np.clip((225 - k) / 200, 0, 1), 1.0)
+    lab, _ = ndimage.label((k > 215) & (np.abs(a[..., 0] - a[..., 2]) < 45)); size = np.bincount(lab.ravel()); size[0] = 0; hit = (size >= 60)[lab]
+    if girl: hit |= ndimage.binary_opening((k > 95) & (np.abs(a[..., 0] - a[..., 2]) < 60))
+    near = ndimage.binary_dilation(hit, iterations=4); alpha = np.where(near, np.clip((225 - k) / 200, 0, 1), 1.0)
     spill = np.where(near, np.clip(k, 0, None), 0); a[..., 0] -= spill; a[..., 2] -= spill
     return Image.fromarray(np.dstack([a, alpha * 255]).clip(0, 255).astype(np.uint8), "RGBA")
 
@@ -47,7 +48,7 @@ def find(n): return next((p for e in ("png", "webp", "jpg", "jpeg") for p in SRC
 for n, (cols, rows, items) in SHEETS.items():
     f = find(n)
     if not f: print("missing", n); continue
-    im = key(Image.open(f)); W, H = im.size; cells = []
+    im = key(Image.open(f), n == "ac2"); W, H = im.size; cells = []
     for i in range(len(items)): x, y = i % cols, i // cols; cells.append(tidy(im.crop((round(x * W / cols), round(y * H / rows), round((x + 1) * W / cols), round((y + 1) * H / rows)))))
     boxes = [c.getbbox() for c in cells]
     big = max(max(b[2] - b[0], b[3] - b[1]) for b, it in zip(boxes, items) if b and it[2] == "floor") if any(b and it[2] == "floor" for b, it in zip(boxes, items)) else 1
@@ -59,4 +60,4 @@ for n, (cols, rows, items) in SHEETS.items():
 for n in SINGLE:
     f = find(n)
     if not f: print("missing", n); continue
-    im = tidy(key(Image.open(f))); im = im.crop(im.getbbox()); s = min(480 * .92 / im.width, 480 * .92 / im.height); put(im, f"mascot/{n}", 480, s)
+    im = tidy(key(Image.open(f), n != "s01")); im = im.crop(im.getbbox()); s = min(480 * .92 / im.width, 480 * .92 / im.height); put(im, f"mascot/{n}", 480, s)

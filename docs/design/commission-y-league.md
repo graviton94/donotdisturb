@@ -37,6 +37,8 @@ ONE image only: a sprite sheet. Draw every item in its own grid cell, in the exa
 
 ## Y2 · 경쟁 SD 3장
 
+> **12-26부터 이 발주는 쓰지 않는다.** 새 발주: `commission-sd-miru.md`
+
 첨부: miru-character-sheet.png + miru-sd-ref-v2.png (12-22 변경). 받으면 480×480으로 잘라 `ui/mascot/`에 넣어요.
 
 ### r01 · 리그 승급

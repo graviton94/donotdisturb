@@ -2,25 +2,118 @@
   "spec": "Sticker-style game icon. Thick dark ink outline #1A0E06 (about 5% of icon width), rounded corners. Hard drop shadow in the same ink colour offset straight down about 4%, no blur. Fill with a vertical two-colour gradient (light top, rich bottom) plus one glossy highlight shape at the top left (white 25-35%). Light from the top left, slightly chubby bevelled volume. No realistic texture, no noise, no glow. No letters, numbers, emoji or logos. Do not imitate real brands (battery makers, carriers, app stores). Must stay recognisable by silhouette at 48 px. Keep size, outline weight and angle consistent within a set. Subject centred inside an 80% safe area.",
   "pending": [
     {
-      "id": "ab-spamcall",
-      "title": "AB 스팸 전화 미루 2장",
-      "priority": 2,
+      "id": "sd-miru-1226",
+      "title": "SD 미루 25장 (Z·AB·Y2 대신)",
+      "priority": 1,
       "board": "미루 발주 보드",
       "dest": "tools/game-page/ui/mascot/",
       "refs": [
-        "docs/design/mascot/canon/miru-character-sheet.png",
-        "docs/design/mascot/canon/miru-sd-ref-v2.png"
+        "docs/design/mascot/order-refs/miru-style.png",
+        "docs/design/mascot/order-refs/pose-<id>.png"
       ],
-      "doc": "docs/design/commission-ab-spamcall.md",
-      "ordered": "2026-12-23",
-      "expected": "2026-12-27",
+      "doc": "docs/design/commission-sd-miru.md",
+      "ordered": "2026-12-26",
       "status": "open",
       "items": [
         {
-          "id": "t01"
+          "id": "b01",
+          "note": "앗싸"
         },
         {
-          "id": "j09"
+          "id": "b02",
+          "note": "만세"
+        },
+        {
+          "id": "b03",
+          "note": "깜짝"
+        },
+        {
+          "id": "b06",
+          "note": "브이 둘"
+        },
+        {
+          "id": "d01",
+          "note": "선물 상자 열기"
+        },
+        {
+          "id": "d02",
+          "note": "포인트 주머니"
+        },
+        {
+          "id": "d04",
+          "note": "쇼핑백"
+        },
+        {
+          "id": "g07",
+          "note": "덱 카드"
+        },
+        {
+          "id": "g09",
+          "note": "앱 정리함"
+        },
+        {
+          "id": "c07",
+          "note": "시큰둥"
+        },
+        {
+          "id": "c10",
+          "note": "어질어질"
+        },
+        {
+          "id": "a02",
+          "note": "저기 봐요"
+        },
+        {
+          "id": "a03",
+          "note": "여기예요"
+        },
+        {
+          "id": "a04",
+          "note": "폰 보여 주기"
+        },
+        {
+          "id": "a07",
+          "note": "엄지 척"
+        },
+        {
+          "id": "a08",
+          "note": "고민"
+        },
+        {
+          "id": "a09",
+          "note": "알림 왔어요"
+        },
+        {
+          "id": "g04",
+          "note": "강화 망치"
+        },
+        {
+          "id": "g06",
+          "note": "구름 안기"
+        },
+        {
+          "id": "p01",
+          "note": "피버 준비"
+        },
+        {
+          "id": "t01",
+          "note": "울리는 전화"
+        },
+        {
+          "id": "j09",
+          "note": "속았다"
+        },
+        {
+          "id": "r01",
+          "note": "리그 승급"
+        },
+        {
+          "id": "r02",
+          "note": "추월당함"
+        },
+        {
+          "id": "r03",
+          "note": "앞지름"
         }
       ]
     },
@@ -33,7 +126,7 @@
       "doc": "docs/design/commission-aa-trophies.md",
       "ordered": "2026-12-23",
       "expected": "2026-12-27",
-      "status": "open",
+      "status": "received",
       "cols": 3,
       "rows": 2,
       "cell": [
@@ -65,104 +158,8 @@
           "id": "c6",
           "name": "참가 · 작은 명패"
         }
-      ]
-    },
-    {
-      "id": "z1-sd",
-      "title": "Z1 SD 다시 그리기 · 먼저 9장",
-      "priority": 1,
-      "board": "미루 발주 보드",
-      "dest": "tools/game-page/ui/mascot/",
-      "refs": [
-        "docs/design/mascot/canon/miru-character-sheet.png",
-        "docs/design/mascot/canon/miru-sd-ref-v2.png"
       ],
-      "doc": "docs/design/commission-z-sd-refresh.md",
-      "ordered": "2026-12-22",
-      "status": "open",
-      "items": [
-        {
-          "id": "s01"
-        },
-        {
-          "id": "b09"
-        },
-        {
-          "id": "b02"
-        },
-        {
-          "id": "d01"
-        },
-        {
-          "id": "d02"
-        },
-        {
-          "id": "a02"
-        },
-        {
-          "id": "a04"
-        },
-        {
-          "id": "g09"
-        },
-        {
-          "id": "d04"
-        }
-      ],
-      "expected": "2026-12-27"
-    },
-    {
-      "id": "z2-sd",
-      "title": "Z2 SD 다시 그리기 · 나머지 12장",
-      "priority": 2,
-      "board": "미루 발주 보드",
-      "dest": "tools/game-page/ui/mascot/",
-      "refs": [
-        "docs/design/mascot/canon/miru-character-sheet.png",
-        "docs/design/mascot/canon/miru-sd-ref-v2.png"
-      ],
-      "doc": "docs/design/commission-z-sd-refresh.md",
-      "ordered": "2026-12-22",
-      "status": "open",
-      "items": [
-        {
-          "id": "a03"
-        },
-        {
-          "id": "a07"
-        },
-        {
-          "id": "a08"
-        },
-        {
-          "id": "a09"
-        },
-        {
-          "id": "b01"
-        },
-        {
-          "id": "b03"
-        },
-        {
-          "id": "b06"
-        },
-        {
-          "id": "c10"
-        },
-        {
-          "id": "g04"
-        },
-        {
-          "id": "g06"
-        },
-        {
-          "id": "g07"
-        },
-        {
-          "id": "p01"
-        }
-      ],
-      "expected": "2026-12-27"
+      "received": "2026-12-26"
     },
     {
       "id": "y1-league",
@@ -174,7 +171,7 @@
       "cell": 512,
       "doc": "docs/design/commission-y-league.md",
       "ordered": "2026-12-22",
-      "status": "open",
+      "status": "received",
       "items": [
         {
           "id": "league_0"
@@ -201,33 +198,8 @@
           "id": "league_7"
         }
       ],
-      "expected": "2026-12-27"
-    },
-    {
-      "id": "y2-league-sd",
-      "title": "Y2 경쟁 SD 3장",
-      "priority": 2,
-      "board": "미루 발주 보드",
-      "dest": "tools/game-page/ui/mascot/",
-      "refs": [
-        "docs/design/mascot/canon/miru-character-sheet.png",
-        "docs/design/mascot/canon/miru-sd-ref-v2.png"
-      ],
-      "doc": "docs/design/commission-y-league.md",
-      "ordered": "2026-12-22",
-      "status": "open",
-      "items": [
-        {
-          "id": "r01"
-        },
-        {
-          "id": "r02"
-        },
-        {
-          "id": "r03"
-        }
-      ],
-      "expected": "2026-12-27"
+      "expected": "2026-12-27",
+      "received": "2026-12-26"
     },
     {
       "id": "title-l6",
@@ -695,14 +667,15 @@
       "board": "미루 발주 보드",
       "dest": "docs/design/ui-assets/_sheets/profile-frames.png",
       "doc": "docs/design/commission-ac-profile.md",
-      "status": "waiting",
+      "status": "received",
       "cols": 4,
       "rows": 2,
       "cell": [
         512,
         512
       ],
-      "prompt": "Sticker-style mobile game icons. Thick dark ink outline #251A45 (about 5% of icon width), rounded corners, chubby toy-like volume with glossy highlights at the top left. Light from the top left. Rich two-tone fills, clean cel shading, no realistic texture, no noise, no outer glow. No letters, no numbers, no emoji, no real logos. No wings, no feathers, no laurel wreaths, no loose stars or sparkles around the item.\n\nEight round picture frames for player profiles in a cute phone game about clearing notifications. Each frame is a ring around an EMPTY round hole; the game puts a portrait in the hole and shows the frame at 44 to 92 px, so use big simple shapes and few details.\nThe hole is a perfect circle, exactly centred in the cell, 336 px across, and filled with the same flat #FF00FF as the background. The ring is about 40 px thick. Ornaments sit only on the outer half of the ring and never cover the hole. The bottom centre of every ring carries ONE empty flat pill-shaped plate, 150 px wide and 70 px high: leave it blank, the game writes a number there.\n\nSprite sheet: 4 columns x 2 rows of equal cells, each cell 512x512 px, whole sheet 2048x1024 px. Frames get richer from left to right.\nRow 1, column 1: LEVEL 20. A smooth mint-green ring #A5F0C5 to #1F9A58, plain, dark green plate.\nRow 1, column 2: LEVEL 40. A sky-blue ring #A9D8FF to #1F6FE0 with two small round bolts left and right, blue plate.\nRow 1, column 3: LEVEL 60. A violet ring #E0B8FF to #7B3FE0 with a small notification bell on top, violet plate.\nRow 1, column 4: LEVEL 90. A coral-red ring #FFB4A0 to #E23B3B with a bell on top and a folded ribbon behind the plate, red plate.\nRow 2, column 1: LEVEL 120. A double ring, dark navy outside and holographic mint-to-violet inside, a faceted gem on top, navy plate.\nRow 2, column 2: TOP 100. A polished copper ring #FFD9B0 to #A85528 with a raised check mark badge on top, copper plate.\nRow 2, column 3: TOP 10. A polished gold ring #FFF0A0 to #E08A00 with a small medal on top and short royal-blue ribbon tails beside the plate, dark gold plate.\nRow 2, column 4: FIRST PLACE. The richest: a thick gold ring with a red enamel inlay and a chunky three-point gold crown standing on top, deep red plate.\n\nONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). All holes have the same size and the same position in their cells. Keep at least 6% empty margin on every side; items never touch or cross cell borders. Same line weight and lighting for all items. Fill everything outside the items and inside the holes with flat solid #FF00FF magenta (no transparency, no gradient, no shadow on the background). Never use magenta or hot pink inside the items. No grid lines, no cell borders, no labels, no text anywhere."
+      "prompt": "Sticker-style mobile game icons. Thick dark ink outline #251A45 (about 5% of icon width), rounded corners, chubby toy-like volume with glossy highlights at the top left. Light from the top left. Rich two-tone fills, clean cel shading, no realistic texture, no noise, no outer glow. No letters, no numbers, no emoji, no real logos. No wings, no feathers, no laurel wreaths, no loose stars or sparkles around the item.\n\nEight round picture frames for player profiles in a cute phone game about clearing notifications. Each frame is a ring around an EMPTY round hole; the game puts a portrait in the hole and shows the frame at 44 to 92 px, so use big simple shapes and few details.\nThe hole is a perfect circle, exactly centred in the cell, 336 px across, and filled with the same flat #FF00FF as the background. The ring is about 40 px thick. Ornaments sit only on the outer half of the ring and never cover the hole. The bottom centre of every ring carries ONE empty flat pill-shaped plate, 150 px wide and 70 px high: leave it blank, the game writes a number there.\n\nSprite sheet: 4 columns x 2 rows of equal cells, each cell 512x512 px, whole sheet 2048x1024 px. Frames get richer from left to right.\nRow 1, column 1: LEVEL 20. A smooth mint-green ring #A5F0C5 to #1F9A58, plain, dark green plate.\nRow 1, column 2: LEVEL 40. A sky-blue ring #A9D8FF to #1F6FE0 with two small round bolts left and right, blue plate.\nRow 1, column 3: LEVEL 60. A violet ring #E0B8FF to #7B3FE0 with a small notification bell on top, violet plate.\nRow 1, column 4: LEVEL 90. A coral-red ring #FFB4A0 to #E23B3B with a bell on top and a folded ribbon behind the plate, red plate.\nRow 2, column 1: LEVEL 120. A double ring, dark navy outside and holographic mint-to-violet inside, a faceted gem on top, navy plate.\nRow 2, column 2: TOP 100. A polished copper ring #FFD9B0 to #A85528 with a raised check mark badge on top, copper plate.\nRow 2, column 3: TOP 10. A polished gold ring #FFF0A0 to #E08A00 with a small medal on top and short royal-blue ribbon tails beside the plate, dark gold plate.\nRow 2, column 4: FIRST PLACE. The richest: a thick gold ring with a red enamel inlay and a chunky three-point gold crown standing on top, deep red plate.\n\nONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). All holes have the same size and the same position in their cells. Keep at least 6% empty margin on every side; items never touch or cross cell borders. Same line weight and lighting for all items. Fill everything outside the items and inside the holes with flat solid #FF00FF magenta (no transparency, no gradient, no shadow on the background). Never use magenta or hot pink inside the items. No grid lines, no cell borders, no labels, no text anywhere.",
+      "received": "2026-12-26"
     },
     {
       "id": "profile-miru",
@@ -711,14 +684,15 @@
       "board": "미루 발주 보드",
       "dest": "docs/design/ui-assets/_sheets/profile-miru.png",
       "doc": "docs/design/commission-ac-profile.md",
-      "status": "waiting",
+      "status": "received",
       "cols": 3,
       "rows": 2,
       "cell": [
         512,
         512
       ],
-      "prompt": "Use attachment 1 (character sheet) for who she is: face, hair, outfit and colours. Use attachment 2 (four finished SD stickers) for the drawing style, and match it exactly: chibi proportions, big glossy amber eyes, thick clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading with crisp white hair highlights, saturated royal-blue ribbons.\n\nSix profile portraits of the same girl, SD chibi Miru, for a round picture 44 to 92 px wide. Each is a close-up: her whole head with both hair buns and ribbons fills the cell, shoulders cut off by the bottom edge of the cell. The face is centred. Props stay close to the face, big and simple. Each portrait wears something she does not wear in the rest of the game, because players buy these.\n\nSprite sheet: 3 columns x 2 rows of equal cells, each cell 512x512 px, whole sheet 1536x1024 px.\nRow 1, column 1: NIGHT. Navy pyjama hood with a small moon pin, one finger on her lips, a sly wink.\nRow 1, column 2: SLEEPY. A sleep mask pushed up on her forehead, hugging a round pillow under her chin, half-closed eyes, happy drowsy smile.\nRow 1, column 3: MUSIC. Big glossy cream over-ear headphones worn on her head, eyes closed, singing.\nRow 2, column 1: CARDS. A dealer's green visor, holding a fan of three blank cards next to her cheek, confident grin.\nRow 2, column 2: GOGGLES. Round pilot goggles over her eyes with mint lenses, big open-mouth laugh.\nRow 2, column 3: PARTY. A small striped party hat between her buns, cheeks puffed, blowing a party horn.\n\nONE image only: a sprite sheet, in the exact order listed. Each portrait stays inside its own cell and never crosses a cell border at the left, right or top. No white sticker border here. Fill the background of every cell with flat solid #FF00FF magenta (no transparency, no gradient, no shadow). Never use magenta or hot pink inside the drawings. No grid lines, no labels, no text or numbers anywhere."
+      "prompt": "Use attachment 1 (character sheet) for who she is: face, hair, outfit and colours. Use attachment 2 (four finished SD stickers) for the drawing style, and match it exactly: chibi proportions, big glossy amber eyes, thick clean dark-brown line art (#2A1E14), glossy vinyl mini-figure shading with crisp white hair highlights, saturated royal-blue ribbons.\n\nSix profile portraits of the same girl, SD chibi Miru, for a round picture 44 to 92 px wide. Each is a close-up: her whole head with both hair buns and ribbons fills the cell, shoulders cut off by the bottom edge of the cell. The face is centred. Props stay close to the face, big and simple. Each portrait wears something she does not wear in the rest of the game, because players buy these.\n\nSprite sheet: 3 columns x 2 rows of equal cells, each cell 512x512 px, whole sheet 1536x1024 px.\nRow 1, column 1: NIGHT. Navy pyjama hood with a small moon pin, one finger on her lips, a sly wink.\nRow 1, column 2: SLEEPY. A sleep mask pushed up on her forehead, hugging a round pillow under her chin, half-closed eyes, happy drowsy smile.\nRow 1, column 3: MUSIC. Big glossy cream over-ear headphones worn on her head, eyes closed, singing.\nRow 2, column 1: CARDS. A dealer's green visor, holding a fan of three blank cards next to her cheek, confident grin.\nRow 2, column 2: GOGGLES. Round pilot goggles over her eyes with mint lenses, big open-mouth laugh.\nRow 2, column 3: PARTY. A small striped party hat between her buns, cheeks puffed, blowing a party horn.\n\nONE image only: a sprite sheet, in the exact order listed. Each portrait stays inside its own cell and never crosses a cell border at the left, right or top. No white sticker border here. Fill the background of every cell with flat solid #FF00FF magenta (no transparency, no gradient, no shadow). Never use magenta or hot pink inside the drawings. No grid lines, no labels, no text or numbers anywhere.",
+      "received": "2026-12-26"
     },
     {
       "id": "ultra-frame-medals",
@@ -727,14 +701,15 @@
       "board": "미루 발주 보드",
       "dest": "docs/design/ui-assets/_sheets/ultra-medals.png",
       "doc": "docs/design/commission-ad-ultra-medals.md",
-      "status": "waiting",
+      "status": "received",
       "cols": 3,
       "rows": 2,
       "cell": [
         512,
         512
       ],
-      "prompt": "Sticker-style mobile game icons. Thick dark ink outline #251A45 (about 5% of icon width), rounded corners, chubby toy-like volume with glossy highlights at the top left. Light from the top left. Rich two-tone fills, clean cel shading, no realistic texture, no noise, no outer glow. No letters, no numbers, no emoji, no real logos. No wings, no feathers, no laurel wreaths, no loose stars or sparkles around the item.\n\nOne luxury profile frame and five small round medals for a cute phone game about clearing notifications. The medals are shown at only 21 to 48 px on the corner of an app icon, so each one is ONE big simple disc with ONE big raised symbol, no ribbon, no tiny details.\n\nSprite sheet: 3 columns x 2 rows of equal cells, each cell 512x512 px, whole sheet 1536x1024 px.\nRow 1, column 1: ULTRA FRAME. A round picture frame, the most luxurious one of the game: a thick polished black-obsidian ring about 44 px thick with a bright gold rim on both edges and four faceted gems (violet, cyan, ruby, emerald) set into the ring at the diagonals. A small chunky gold crown stands on the top of the ring. The hole is a perfect EMPTY circle, exactly centred in the cell, 336 px across, filled with the same flat #FF00FF as the background. The bottom centre of the ring carries one empty gold pill-shaped plate, 150 px wide and 70 px high: leave it blank.\nRow 1, column 2: BRONZE MEDAL. A thick round copper disc #FFD0A8 to #A85528 with a wide raised rim and one big raised check mark in the middle.\nRow 1, column 3: SILVER MEDAL. The same disc and check mark in cool silver #FFFFFF to #7F8FAE.\nRow 2, column 1: GOLD MEDAL. The same disc and check mark in rich gold #FFF0A0 to #E08A00.\nRow 2, column 2: STAR MEDAL. The same disc in glassy violet-to-cyan #C9A6FF to #3EC6FF with a gold rim, and one big plump raised five-point star in the middle instead of the check mark.\nRow 2, column 3: EMPTY MEDAL. The same disc as a flat, unlit grey-lilac socket #D5CFE2 to #A79FBB with a sunken blank centre, no symbol.\n\nONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). All five medals have the same size, the same rim and the same position in their cells, about 400 px across. Items never touch or cross cell borders. Same line weight and lighting for all items. Fill everything outside the items and inside the hole of the frame with flat solid #FF00FF magenta (no transparency, no gradient, no shadow on the background). Never use magenta or hot pink inside the items. No grid lines, no cell borders, no labels, no text anywhere."
+      "prompt": "Sticker-style mobile game icons. Thick dark ink outline #251A45 (about 5% of icon width), rounded corners, chubby toy-like volume with glossy highlights at the top left. Light from the top left. Rich two-tone fills, clean cel shading, no realistic texture, no noise, no outer glow. No letters, no numbers, no emoji, no real logos. No wings, no feathers, no laurel wreaths, no loose stars or sparkles around the item.\n\nOne luxury profile frame and five small round medals for a cute phone game about clearing notifications. The medals are shown at only 21 to 48 px on the corner of an app icon, so each one is ONE big simple disc with ONE big raised symbol, no ribbon, no tiny details.\n\nSprite sheet: 3 columns x 2 rows of equal cells, each cell 512x512 px, whole sheet 1536x1024 px.\nRow 1, column 1: ULTRA FRAME. A round picture frame, the most luxurious one of the game: a thick polished black-obsidian ring about 44 px thick with a bright gold rim on both edges and four faceted gems (violet, cyan, ruby, emerald) set into the ring at the diagonals. A small chunky gold crown stands on the top of the ring. The hole is a perfect EMPTY circle, exactly centred in the cell, 336 px across, filled with the same flat #FF00FF as the background. The bottom centre of the ring carries one empty gold pill-shaped plate, 150 px wide and 70 px high: leave it blank.\nRow 1, column 2: BRONZE MEDAL. A thick round copper disc #FFD0A8 to #A85528 with a wide raised rim and one big raised check mark in the middle.\nRow 1, column 3: SILVER MEDAL. The same disc and check mark in cool silver #FFFFFF to #7F8FAE.\nRow 2, column 1: GOLD MEDAL. The same disc and check mark in rich gold #FFF0A0 to #E08A00.\nRow 2, column 2: STAR MEDAL. The same disc in glassy violet-to-cyan #C9A6FF to #3EC6FF with a gold rim, and one big plump raised five-point star in the middle instead of the check mark.\nRow 2, column 3: EMPTY MEDAL. The same disc as a flat, unlit grey-lilac socket #D5CFE2 to #A79FBB with a sunken blank centre, no symbol.\n\nONE image only: a sprite sheet. Draw every item in its own grid cell, in the exact order listed (left to right, top to bottom). All five medals have the same size, the same rim and the same position in their cells, about 400 px across. Items never touch or cross cell borders. Same line weight and lighting for all items. Fill everything outside the items and inside the hole of the frame with flat solid #FF00FF magenta (no transparency, no gradient, no shadow on the background). Never use magenta or hot pink inside the items. No grid lines, no cell borders, no labels, no text anywhere.",
+      "received": "2026-12-26"
     }
   ],
   "delivered": [
