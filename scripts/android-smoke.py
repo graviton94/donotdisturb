@@ -148,15 +148,19 @@ def balance_flow(fixture):
 
 
 def set_debug_departure(away_ms):
-    # Change only the emulator's debug save clock and simulate a different boot.
+    # Move only the moment the player left on the emulator's debug build. The game's own clock (trusted-clock.xml) stays:
+    # what it does after a restart or a changed date is covered by the core clock tests.
     clock = "shared_prefs/clock.xml"
     saved = adb("exec-out", "run-as", PACKAGE, "cat", clock, capture_output=True, timeout=10).stdout
     root = ET.fromstring(saved)
     wall = root.find("./long[@name='wall']")
-    boot = root.find("./int[@name='boot']")
-    assert wall is not None and boot is not None, "Missing persisted departure clock"
-    wall.set("value", str(int(time.time() * 1000) - away_ms))
-    boot.set("value", "-2")
+    assert wall is not None, "Missing persisted departure time"
+    trusted = ET.fromstring(adb("exec-out", "run-as", PACKAGE, "cat", "shared_prefs/trusted-clock.xml",
+                                capture_output=True, timeout=10).stdout).find("./string[@name='clock']")
+    assert trusted is not None and trusted.text, "Missing persisted game clock"
+    now, _, elapsed = (int(part) for part in trusted.text.split(",")[:3])
+    uptime = float(adb("shell", "cat", "/proc/uptime", capture_output=True, text=True, timeout=10).stdout.split()[0])
+    wall.set("value", str(now + int(uptime * 1000) - elapsed - away_ms))
     adb("shell", "-T", "run-as", PACKAGE, "tee", clock, input=ET.tostring(root),
         stdout=subprocess.DEVNULL, timeout=10)
 
