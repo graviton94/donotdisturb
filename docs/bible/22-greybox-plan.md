@@ -1,5 +1,7 @@
 # 22 · 그레이박스 작업 계획 (3단계)
 
+> **끝난 계획이다(12-27).** 3단계는 여기 적힌 것과 다르게, 웹 화면 + 코어 엔진으로 끝났다. 지금 할 일은 [23장](23-done-criteria.md), 지금 상태는 [02장](02-status.md)을 본다. 아래는 11월 기록으로 남긴다.
+
 > **11-24 결정: 게임 화면 = 승인된 시연판(HTML/WebGL) + 실제 core 엔진.** Compose 그레이박스(M1·M2 1차)는 시안·시연판과 달라 폐기(`app/legacy/greybox`). 페이지 원본 `tools/game-page/game.tpl.html` → `build.py` → `app/src/main/assets/game`. 앱은 WebView(AssetLoader) + `GameBridge`(window.Game) → core `WebSession`. 브라우저에서는 `gradle -p core run --args="serve 8765 ../app/src/main/assets/game"` 후 `node tools/game-page/playtest.js`로 손가락처럼 플레이·캡처해 확인하고 넘긴다. 아래 Compose 기준 내용은 참고용.
 >
 > **진행(11-24)**: M1·M2(판·손맛) → 시연판+엔진, M3 셰이드·시트 5종(상점·강화·덱·초기화/백업·기록), 특수 줄(스팸 전화·행운 알림·알림 훈련·이벤트 카드·시스템 알림), M4 수익화 화면(데이터 충전·더 빠르게·프리미엄 ★·매일 들르기·미션·광고 지면, 결제·광고는 가짜 + claimOnce) 완료. 브라우저 점검: playtest · paneltest · eventtest · bmtest. 남은 것: M5 AGSL→(웹이라 이미 WebGL), M6 실제 SDK(Billing·AdMob)·원격 설정·분석.

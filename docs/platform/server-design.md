@@ -288,7 +288,8 @@
 - [x] 지금 프로젝트 › Android 앱 등록, 같은 패키지 이름과 **Play 앱 서명 키·업로드 키** SHA-1 → `google-services.json`. 시험 키도 함께 남긴다
 - [x] 지금 프로젝트 › Authentication에서 Google 로그인 켜기, 요금제를 Blaze로(함수에 필요), AdMob·Play Console 연결
 - [ ] Google Cloud 콘솔 › 결제 › 예산 및 알림 › 예산 만들기 (월 10만원, 10·50·100%)
-- [ ] GitHub › Settings › Secrets and variables › Actions: 비밀값 `KAKAO_APP_ID`, 변수 `RANK_VERIFIER_URL` · `GROWTH_GUARD` · `ENFORCE_APP_CHECK`
+- [x] GitHub › Settings › Secrets and variables › Actions: 비밀값 `KAKAO_APP_ID` (12/27 배포 기록에서 확인). `RANK_VERIFIER_URL`은 비워 두면 배포가 스스로 찾고, `GROWTH_GUARD`는 비우면 `watch`(기록만)
+- [ ] 공개 전: 같은 곳에 변수 `ENFORCE_APP_CHECK=true`, `GROWTH_GUARD=hold`, `PLAY_ALLOW_TEST_PURCHASES=false`
 - [x] Google Cloud 콘솔 › IAM: 배포 서비스 계정에 **Cloud Datastore 색인 관리자**, **Firebase 규칙 관리자**, **Cloud Scheduler 관리자**
 - [x] Firestore 백업: 매일, 7일 보관, 데이터베이스 삭제 방지 (12/25)
 - [x] Firebase 콘솔 › Authentication › 로그인 방법 › **익명** 사용 (결정 6)
