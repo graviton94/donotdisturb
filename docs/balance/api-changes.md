@@ -1,5 +1,12 @@
 # 화면 계약
 
+## 12/27 연쇄 목표 번수가 동기화에 따라 줄어듦 (JY 결정 D9)
+- `lateChainGoal.requiredMoves`: 동기화 1~4번 200, 5번 150, 6번 100, 7번부터 50. `lateChainStep.requiredMoves`도 같음.
+- `lateChainGoal.requiredMovesAfterSync`(새 필드): 다음 동기화 뒤의 번수. 줄지 않으면 안 옴. 화면은 초록 칩 "동기화하면 N번".
+- `RuleSet.lateChainGoalFrom`을 없애고(늘 90) `lateChainGoalSyncs`를 넣음.
+- 첫 동기화 전, 초기화 4번 전에 산 앱은 Lv 55까지만 채워서 시작.
+- 까닭과 84일 계산: [late-growth-edition.md](late-growth-edition.md).
+
 ## 12/25 메달까지 넣은 84일 계산
 - 5유형 × 2계정(`tools/economy-sim`). 이전 계산에는 앱 메달이 빠져 있었음(계산기 순서 오류, 게임은 정상). 고친 뒤 84일째 성장 점수는 이전과 -0.7~+3.2%: 무과금 28,978·29,435, 광고 29,021·29,442, 패스 29,464·29,872, 월 3만 30,155·30,875, 월 10만 30,580·30,949.
 - 메달(첫 계정): 무과금 7일 27, 28일 71, 56일 133, 84일 167. 유형 차이는 작음.

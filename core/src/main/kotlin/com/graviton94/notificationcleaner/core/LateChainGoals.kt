@@ -19,19 +19,30 @@ internal object LateChainGoals {
     const val minLevel = 90
     const val requiredPhysicalBursts = 3
     private const val gateMilestones = 3
+    private const val maxExtraSteps = 3
     private const val frontierMovesPerLevel = 120L
     private val finalApp = Catalog.apps.maxBy { it.unlockLevel }
 
     fun missingP(engine: Engine, s: GameState, targetLevel: Int): BigInteger =
         (engine.rules.levelCeil(targetLevel, s.backup.lv(BackupItem.FastBoot)) - s.runEarned).max(ZERO)
 
+    /** Chains one goal takes: fewer with every cloud sync, so the last levels are not over weeks before the syncs are. */
+    fun required(rules: RuleSet, s: GameState): Int = required(rules, s.backup.cloud.syncs)
+
+    /** What a goal will take after the next sync, or null when that sync changes nothing. */
+    fun afterSync(rules: RuleSet, s: GameState): Int? =
+        required(rules, s.backup.cloud.syncs + 1).takeIf { it < required(rules, s) }
+
+    private fun required(rules: RuleSet, syncs: Int): Int =
+        rules.lateChainGoalMoves * (1 + (rules.lateChainGoalSyncs - syncs).coerceIn(0, maxExtraSteps))
+
     fun current(engine: Engine, s: GameState): LateChainGoal? {
         val rules = engine.rules
         if (rules.lateChainGoalMoves <= 0 || s.challengeBoard || s.backup.cloud.syncs == 0 ||
-            s.level < maxOf(rules.lateChainGoalFrom, s.backup.bestLevel)) return null
+            s.level < maxOf(minLevel, s.backup.bestLevel)) return null
         val stored = s.lateChainGoal
         if (stored != null && Catalog.hasApp(stored.app) && !engine.unlocked(s, stored.app) &&
-            stored.qualifyingMoves in 0..rules.lateChainGoalMoves) {
+            stored.qualifyingMoves in 0..required(rules, s)) {
             val target = stored.targetLevel
             val gate = rules.appUnlockLevel(Catalog.app(stored.app))
             val valid = if (rules.lateProgressionPilot) target == gate && s.level in stored.level until gate
@@ -54,7 +65,7 @@ internal object LateChainGoals {
     /** Level at which goals open in this run, or null when they are open now or no app is left to unlock. */
     fun opensAt(engine: Engine, s: GameState): Int? {
         if (engine.rules.lateChainGoalMoves <= 0 || s.challengeBoard || s.backup.cloud.syncs == 0) return null
-        val from = maxOf(engine.rules.lateChainGoalFrom, s.backup.bestLevel)
+        val from = maxOf(minLevel, s.backup.bestLevel)
         return from.takeIf { s.level < it && nextApp(engine, s) != null }
     }
 
@@ -66,7 +77,7 @@ internal object LateChainGoals {
         if (after.level != before.level)
             return Settlement(if (after.lateChainGoal == null) after else after.copy(lateChainGoal = null))
         val goal = current(engine, before) ?: return Settlement(after)
-        val required = engine.rules.lateChainGoalMoves
+        val required = required(engine.rules, before)
         val progress = goal.copy(qualifyingMoves = minOf(required, goal.qualifyingMoves + 1))
         val left = missingP(engine, after, after.level + 1)
         if (progress.qualifyingMoves < required || left > room || left > progress.quotedP || left.signum() <= 0)
@@ -79,7 +90,7 @@ internal object LateChainGoals {
         val goal = current(engine, before) ?: return Settlement(after)
         val gate = requireNotNull(goal.targetLevel)
         if (after.level >= gate) return Settlement(after.copy(lateChainGoal = null))
-        val needed = engine.rules.lateChainGoalMoves
+        val needed = required(engine.rules, before)
         val count = minOf(needed, goal.qualifyingMoves + 1)
         val milestone = count * gateMilestones / needed
         val span = gate - goal.level

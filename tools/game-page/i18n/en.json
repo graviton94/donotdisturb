@@ -664,6 +664,7 @@
  "cg_help": "{0} bursts in one swipe",
  "cg_line": "{0} times: straight to Lv {1}",
  "cg_pay": "{1} opens at Lv {0}",
+ "cg_less": "{0} after a sync",
  "cg_done": "Chain goal done!",
  "cg_done_line": "Straight to Lv {0}",
  "pf_title": "Profile",

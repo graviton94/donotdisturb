@@ -2455,7 +2455,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 put("nextLevel", s.level + 1)
                 put("appUnlockLevel", engine.rules.appUnlockLevel(Catalog.app(goal.app)))
                 put("qualifyingMoves", goal.qualifyingMoves)
-                put("requiredMoves", engine.rules.lateChainGoalMoves)
+                put("requiredMoves", LateChainGoals.required(engine.rules, s))
+                LateChainGoals.afterSync(engine.rules, s)?.let { put("requiredMovesAfterSync", it) }
                 put("requiredPhysicalBursts", LateChainGoals.requiredPhysicalBursts)
                 amount("quotedP", goal.quotedP)
                 goal.targetLevel?.let { put("targetLevel", it) }
@@ -2882,12 +2883,13 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         if (o.lateChainPaid.signum() > 0) amount("lateChainPaidP", o.lateChainPaid)
         // The state already holds the next goal at zero, so the finished count travels with the swipe.
         if (home == null && engine.rules.latePurchaseGoalMoves == 0) LateChainGoals.current(engine, before)?.let { goal ->
-            val moves = if (o.lateChainPaid.signum() > 0) engine.rules.lateChainGoalMoves else o.state.lateChainGoal?.qualifyingMoves ?: 0
+            val needed = LateChainGoals.required(engine.rules, before)
+            val moves = if (o.lateChainPaid.signum() > 0) needed else o.state.lateChainGoal?.qualifyingMoves ?: 0
             if (moves > goal.qualifyingMoves) putJsonObject("lateChainStep") {
                 put("app", goal.app)
                 put("level", before.level + 1)
                 put("qualifyingMoves", moves)
-                put("requiredMoves", engine.rules.lateChainGoalMoves)
+                put("requiredMoves", needed)
                 put("done", o.lateChainPaid.signum() > 0)
             }
         }

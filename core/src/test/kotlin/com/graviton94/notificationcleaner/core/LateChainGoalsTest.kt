@@ -272,10 +272,11 @@ class LateChainGoalsTest {
 
     private val growth = Engine(RuleSet.growthV1())
     private val goalMoves = growth.rules.lateChainGoalMoves
+    private val manySyncs = growth.rules.lateChainGoalSyncs
 
     private fun grown(done: Int = 0): GameState {
-        val level = growth.rules.lateChainGoalFrom
-        val s = growth.newGame(now, 6, Backup(bestLevel = level, resets = 12, cloud = Cloud(syncs = 2))).copy(
+        val level = LateChainGoals.minLevel
+        val s = growth.newGame(now, 6, Backup(bestLevel = level, resets = 12, cloud = Cloud(syncs = manySyncs))).copy(
             level = level, runEarned = growth.rules.levelCeil(level, 0), appLevels = apps.associateWith { 1 }, active = apps)
         val goal = assertNotNull(LateChainGoals.current(growth, s))
         return chain(s.copy(lateChainGoal = if (done > 0) goal.copy(qualifyingMoves = done) else null))
@@ -298,6 +299,35 @@ class LateChainGoalsTest {
         assertEquals(s.level, LateChainGoals.opensAt(growth, s.copy(level = s.level - 1)))
         assertNull(LateChainGoals.opensAt(growth, s))
         assertNull(LateChainGoals.opensAt(growth, s.copy(level = 1, backup = s.backup.copy(bestLevel = 124))))
+    }
+
+    @Test fun aGoalTakesFewerChainsWithEverySyncUntilTheBaseCount() {
+        fun at(syncs: Int) = grown().let { it.copy(backup = it.backup.copy(cloud = it.backup.cloud.copy(syncs = syncs))) }
+        val counts = (1..manySyncs + 1).map { LateChainGoals.required(growth.rules, at(it)) }
+        assertEquals(counts.sortedDescending(), counts)
+        assertEquals(goalMoves * 4, counts.first())
+        assertEquals(goalMoves, counts.last())
+        assertEquals(goalMoves, LateChainGoals.afterSync(growth.rules, at(manySyncs - 1)))
+        assertNull(LateChainGoals.afterSync(growth.rules, at(1)))
+        assertNull(LateChainGoals.afterSync(growth.rules, at(manySyncs)))
+        val early = at(manySyncs - 1)
+        val goal = assertNotNull(LateChainGoals.current(growth, early))
+        val waits = qualifying(growth, early.copy(lateChainGoal = goal.copy(qualifyingMoves = goalMoves - 1)))
+        assertEquals(ZERO, waits.lateChainPaid)
+        assertTrue(qualifying(growth, early.copy(lateChainGoal = goal.copy(qualifyingMoves = goalMoves * 2 - 1))).lateChainPaid > ZERO)
+    }
+
+    @Test fun anAppBoughtInTheFirstRunsStartsNoHigherThanTheOpeningRank() {
+        fun bought(resets: Int, rank: Int, syncs: Int = 0): Int {
+            val s = grown().let { it.copy(appLevels = it.appLevels.mapValues { rank },
+                backup = it.backup.copy(resets = resets, cloud = it.backup.cloud.copy(syncs = syncs))) }
+            val id = growth.openShopApps(s).first().id
+            return assertNotNull(growth.asBought(s, id)).appLevels.getValue(id)
+        }
+        assertEquals(40, bought(3, 40))
+        assertEquals(55, bought(3, 90))
+        assertEquals(90, bought(4, 90))
+        assertEquals(90, bought(0, 90, syncs = 1))
     }
 
     @Test fun growthGoalPaysTheNextLevelOnceAndStartsOver() {

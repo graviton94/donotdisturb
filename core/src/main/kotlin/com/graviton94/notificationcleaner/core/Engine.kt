@@ -2704,11 +2704,15 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             GrowthProgress.recordCounter(equipped, Achievement.LastApp) else equipped)
     }
 
+    /** Before this many resets of a game that never synced (a sync clears the count) a bought app starts at [openingStartRank] at most. Only the fastest passes own better apps that early, and theirs took one run five digits past the last. */
+    private val openingResets = 4
+    private val openingStartRank = 55
+
     private fun startLevel(s: GameState, appId: String): Int {
         val start = when { !on(s, "store") -> 1; rollStar(s, "store", appId.hashCode()) -> 3; else -> 2 }
         if (!rules.deckCatchUp || s.challengeBoard) return start
         val best = s.appLevels.values.sortedDescending().take(maxSlots(s))   // owned, not equipped: emptying the deck of weak apps gains nothing
-        return if (best.isEmpty()) start else maxOf(start, best.sum() / best.size)
+        return if (best.isEmpty()) start else maxOf(start, minOf(best.sum() / best.size, if (s.backup.cloud.syncs == 0 && s.backup.resets < openingResets) openingStartRank else Int.MAX_VALUE))
     }
 
     /** The game with [appId] owned at its first level and nothing else changed, to show its place in the deck before it is paid for. */

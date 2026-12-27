@@ -183,7 +183,7 @@ data class RuleSet(
     val levelMilestones: List<Int> = listOf(10, 25, 50, 100, 200, 300, 400, 500),
     val appPriceBase: Long = 100,
     val firstRunEarlyPro: Boolean = false,
-    /** A bought app starts at the mean rank of the player's best apps, one for each deck slot: useful the moment it is paid for, in every run. */
+    /** A bought app starts at the mean rank of the player's best apps, one for each deck slot: useful the moment it is paid for. The first runs cap that rank (Engine.startLevel). */
     val deckCatchUp: Boolean = false,
     /** Smallest deck the game insists on until the first factory reset. 0 = [minSlotSteps]. */
     val firstRunMinSlots: Int = 0,
@@ -313,8 +313,8 @@ data class RuleSet(
     val appEffectRefresh: AppEffectPilot = AppEffectPilot.Off,
     /** Qualifying swipes per late-chain goal; zero leaves the live economy unchanged. */
     val lateChainGoalMoves: Int = 0,
-    /** Late-chain goals are offered from this level, at a new best level only. */
-    val lateChainGoalFrom: Int = LateChainGoals.minLevel,
+    /** From this many cloud syncs a late-chain goal costs [lateChainGoalMoves]; each sync short of it adds as many again. */
+    val lateChainGoalSyncs: Int = 0,
     /** Qualifying swipes for a late app purchase or app-rank goal. Zero disables the pilot. */
     val latePurchaseGoalMoves: Int = 0,
     val lateProgressionPilot: Boolean = false,
@@ -791,7 +791,7 @@ data class RuleSet(
         /** Single integration point for host, JVM server and economy runs. */
         fun growthV1() = play().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
             growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true,
-            megaBurstBonusPilot = true, lateChainGoalMoves = 50,
+            megaBurstBonusPilot = true, lateChainGoalMoves = 50, lateChainGoalSyncs = 7,
             // First day (docs/balance/first-day.md): Lv 13 by swipe 45 and the first factory reset by swipe 128 for every style of play.
             deckCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_600, firstRunLatePermille = 6_000, replayShapePermille = 300,
             firstRunPace = listOf(20, 26, 32, 42, 55, 70, 85, 100, 114, 128),
