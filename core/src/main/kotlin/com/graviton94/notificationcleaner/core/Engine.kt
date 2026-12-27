@@ -681,7 +681,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val rankSteps = if (s.challengeBoard) 0 else rules.extraSteps(level)
         val unscaled = num * BigInteger.valueOf((100L + rd) * (100L + cd)) * pro
         val native = if (rankSteps == 0) unscaled else unscaled * BigInteger.valueOf(2L + rankSteps)
-        val nativeDen = if (rankSteps == 0) den * tenThousand else den * tenThousand * BigInteger.TWO
+        val nativeDen = if (rankSteps == 0) den * tenThousand else den * tenThousand * BIG_TWO
         val incomePpm = if (rules.deckUpgradePilot && !s.challengeBoard && s.deckUpgrades != null) {
             DeckUpgrades.incomePpm(s, s.deckUpgrades, app)
         } else s.runIncomePilot?.let { pilot ->
@@ -947,7 +947,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val funds = next.backup.lv(BackupItem.StartFunds)
         if (funds == 0) return next
         // Seed money has no recent swipes yet. Use the starting deck's representative direct P.
-        val startingClear = next.active.map { earn(next, it, BigInteger.TWO, 0, EarnCtx(direct = true)) }.sorted()
+        val startingClear = next.active.map { earn(next, it, BIG_TWO, 0, EarnCtx(direct = true)) }.sorted()
         val rate = startingClear[startingClear.size / 2] * BigInteger.valueOf(rules.referenceClearsPerMinute.toLong())
         val grant = rate * BigInteger.valueOf(funds.toLong() * 2)
         if (rules.progressionV3 && rules.v3StartFundsLevelCap > 0) {
@@ -1096,7 +1096,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             val ceiling = rules.repeatGbCeiling(s.backup.cloud.syncs)
             return record.coerceIn(ceiling / BigInteger.valueOf(4), ceiling)
         }
-        val cadence = if (syncCadenceReady(s, now)) (s.backup.cloud.lifetimeExact / BigInteger.TWO).max(BigInteger.ONE) else ZERO
+        val cadence = if (syncCadenceReady(s, now)) (s.backup.cloud.lifetimeExact / BIG_TWO).max(BigInteger.ONE) else ZERO
         return record.max(cadence)
     }
 
@@ -1469,7 +1469,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     spamCredit = unit * BigInteger.valueOf(rules.spamDirectPermille.coerceAtMost(999).toLong()) / BigInteger.valueOf(1_000)
                 }
                 val p = if (fever && rules.progressionV3)
-                    manualP(state, earn(state, bestApp(state), BigInteger.TWO, 0, ctx(direct = true))) else ZERO
+                    manualP(state, earn(state, bestApp(state), BIG_TWO, 0, ctx(direct = true))) else ZERO
                 earned += p
                 beats += Beat.Swiped(removed, p)
             }
@@ -1809,7 +1809,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 "mega" -> if (!preview) {
                     val growthActive = GrowthProgress.active(s, now, rules)
                     var bonus = if (growthActive) IncomeRewards.amount(s, 2_000)
-                        else rules.appPrice(Catalog.app("mega")) * BigInteger.TWO / BigInteger.valueOf(1_000)
+                        else rules.appPrice(Catalog.app("mega")) * BIG_TWO / BigInteger.valueOf(1_000)
                     if ((rules.megaBurstBonusPilot || rules.lateProgressionPilot) && growthActive) {
                         bonus = bonus.min(burstPaid * BigInteger.valueOf(rules.megaBurstBonusPermille.toLong()) / thousand)
                     }
@@ -2604,7 +2604,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val app = Catalog.app(appId)
         var p = rules.appPrice(app)
         if (on(s, "shopee") && p < rules.appPrice(Catalog.app("shopee"))) p = p * BigInteger.valueOf(1000L - star(s, "shopee", 100)) / BigInteger.valueOf(1000)
-        return if (s.saleNext) p / BigInteger.TWO else p
+        return if (s.saleNext) p / BIG_TWO else p
     }
 
     private fun firstRun(s: GameState) = firstRun(s.backup)

@@ -51,6 +51,8 @@ for n, line in enumerate(page.splitlines(), 1):  # display text must come from t
     code_part = re.split(r"(?<![:'\"])//\s|/\*", line)[0] if "<script" not in line else line
     if HAN.search(code_part) and not re.match(r"\s*(\*|<!--)", line): problems.append(f"game.tpl.html:{n}: Korean text in code — move it to i18n/ko.json")
     # Android 11 emulators ship WebView 83: logical assignment (Chrome 85) is a parse error there and the whole game never starts
+    # and these arrived after 83 too: the call throws, so the menu that uses it never opens
+    if (late := re.search(r"Object\.(hasOwn|groupBy)\(|\.(replaceAll|findLast|findLastIndex|toSorted|toReversed|at)\(|\bstructuredClone\(|Promise\.(any|withResolvers)\b|\bcrypto\.randomUUID\(", code_part)): problems.append(f"game.tpl.html:{n}: {late.group(0)} is missing on old WebViews (83)")
     if re.search(r"(\|\||&&|\?\?)=", code_part) and not re.match(r"\s*(\*|<!--)", line): problems.append(f"game.tpl.html:{n}: ||= / &&= / ??= breaks old WebViews — write a = a || b")
 _ic = page[page.index("const IC = {"):]; _ic = _ic[:_ic.index("\n};")]   # an icon name with no drawing stopped the whole sheet from opening
 for k in sorted(set(re.findall(r"\bic\('([a-zA-Z_0-9]+)'", page)) - set(re.findall(r"(?:^|[,{]\s*|\n\s*)([a-zA-Z_0-9]+)\s*:\s*[`'(]", _ic))): problems.append(f"game.tpl.html: ic('{k}') has no drawing in IC")

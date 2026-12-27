@@ -532,7 +532,7 @@ data class RuleSet(
         val local = appLocalStepPermille > 0 && level in 17..43
         val rankScale = if (local) big(1_000) else if (flat) ONE else big(1_000_000)
         val valueRank = if (local) big(localRankUnits(level)) else if (flat) rank else
-            (rank * big(2_000) * rankScale.pow(2)).sqrt() - big(500) * rankScale
+            floorSqrt(rank * big(2_000) * rankScale.pow(2)) - big(500) * rankScale
         val useAffinity = progressionV3 && v3AppCurve
         val base = if (useAffinity) appAffinity(app) else big(tierBase).pow(app.tier - 1)
         if (decadeActive(level)) {

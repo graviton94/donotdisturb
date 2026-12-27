@@ -49,7 +49,7 @@ object RankedBuild {
 
     /** What the whole deck pays when every app is cleared once: the size of the player's growth. */
     fun strength(engine: Engine, build: GameState): BigInteger =
-        build.active.fold(ZERO) { sum, id -> sum + engine.earn(build, id, BigInteger.TWO, 0, EarnCtx(direct = true)) }.max(BigInteger.ONE)
+        build.active.fold(ZERO) { sum, id -> sum + engine.earn(build, id, BIG_TWO, 0, EarnCtx(direct = true)) }.max(BigInteger.ONE)
 
     fun power(engine: Engine, build: GameState): Int = points(strength(engine, build))
 

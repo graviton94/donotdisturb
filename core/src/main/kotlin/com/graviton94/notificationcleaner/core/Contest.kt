@@ -81,7 +81,7 @@ object Contest {
     /** The apps [build] plays with: its deck's strongest, then its strongest stored ones, then the next of the catalog at level 1. */
     fun kinds(build: GameState): List<String> {
         val e = RankedBuild.engine()
-        fun best(ids: Collection<String>) = ids.sortedByDescending { e.earn(build, it, BigInteger.TWO, 0, EarnCtx(direct = true)) }
+        fun best(ids: Collection<String>) = ids.sortedByDescending { e.earn(build, it, BIG_TWO, 0, EarnCtx(direct = true)) }
         if (build.active.size == KINDS) return build.active
         if (build.active.size > KINDS) return best(build.active).take(KINDS).toSet().let { five -> build.active.filter { it in five } }
         val next = Catalog.forRules(e.rules).filter { it.id !in build.appLevels }.sortedBy { it.unlockLevel }.map { it.id }

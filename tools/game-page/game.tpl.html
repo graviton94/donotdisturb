@@ -977,6 +977,7 @@ html[data-cos-theme=midnight_shade] #shade{background:radial-gradient(circle at 
 #stage-energy[hidden],#stage-speed[hidden],#stage-goal[hidden],#stage-lv[hidden]{display:none}
 :root{--hud1:calc(var(--inset-top,0px) + 8px);--hud2:calc(var(--inset-top,0px) + 42px)}
 #stage-energy{top:var(--hud1);right:12px}
+#lane,#lane *,#stage-lv,#stage-lv *,#stage-p,#stage-p *,#stage-energy,#stage-energy *,#stage-data,#stage-data *,#stage-speed,#stage-speed *,#stage-goal,#stage-goal *,#stage-dare,#stage-dare *,#stage-streak,#stage-streak *{touch-action:none}
 #stage-lv{top:var(--hud1);left:12px}
 #stage-data{position:fixed;z-index:var(--z-board-ui);top:var(--hud1);right:98px;height:28px;padding:0 11px 0 7px;display:inline-flex;align-items:center;gap:4px;margin:0;border:1px solid var(--g-line);border-radius:999px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:800 12.5px/1 var(--font);font-variant-numeric:tabular-nums;cursor:pointer}
 #stage-p{position:fixed;z-index:var(--z-board-ui);top:var(--hud1);left:50%;transform:translateX(-50%);height:28px;padding:0 11px 0 7px;display:inline-flex;align-items:center;gap:4px;margin:0;border:1px solid var(--g-line);border-radius:999px;background:var(--m-s-low);color:var(--m-on-surface);box-shadow:0 2px 6px #0002;font:800 12.5px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap;max-width:40vw;cursor:pointer}
@@ -4768,6 +4769,34 @@ document.getElementById('stage-goal').onclick = () => focusGoal();
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
 document.getElementById('stage-lv').onclick = () => openQuickHelp('level');
+// the capsules and the strip lie over the top of the board: a pull that starts on one opens the menu, like a pull on the bare board there
+const PULL_FROM = '#lane,#stage-lv,#stage-p,#stage-energy,#stage-data,#stage-speed,#stage-goal,#stage-dare,#stage-streak';
+{
+  let g = null;
+  addEventListener('pointerdown', e => {
+    if (g || pointer || !started || onbLocked() || !e.target.closest || !e.target.closest(PULL_FROM)) return;
+    g = { id: e.pointerId, el: e.target.closest(PULL_FROM), x: e.clientX, y: e.clientY, on: false };
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!g || g.id !== e.pointerId) return;
+    if (!g.on) {
+      const dx = Math.abs(e.clientX - g.x), dy = e.clientY - g.y;
+      if (Math.max(dx, Math.abs(dy)) <= tapSlop) return;
+      if (dy <= dx || !shadeDragStart(g.y)) { g = null; return; }
+      g.on = true; touchPress = null; armScrim();
+      g.el.dispatchEvent(new Event('pointerleave'));   // a hold on the dare chip is not a hold any more
+      try { g.el.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    shadeDragMove(e.clientY);
+  }, true);
+  const end = e => {
+    if (!g || g.id !== e.pointerId) return;
+    const was = g; g = null; if (!was.on) return;
+    if (e.type === 'pointercancel') { SD = null; shadeSettle(false); return; }
+    shadeDragMove(e.clientY); shadeDragEnd();
+  };
+  addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
+}
 
 // ---------- auto-clean, charge and the idle hint ----------
 async function tickGame(dt) {
@@ -6643,7 +6672,7 @@ const FRAME_TAG = { rank_top100: '100', rank_top10: '10', rank_first: '1', ultra
 // {picture, frame} as they come from a save or a stranger: whatever is unknown falls back to the plain picture
 function avatar(x, w) {
   const [kind, id] = String(x?.picture || '').split(':'), fr = /^(lv(20|40|60|90|120)|rank_(top100|top10|first)|ultra)$/.test(x?.frame || '') ? x.frame : '';
-  const pic = kind === 'app' && P?.apps?.some(a => a.id === id) ? `<span><div class="ap">${ico(id, 0)}</div></span>` : `<span><img class="mi" src="img/ui/mascot/${kind === 'miru' && Object.hasOwn(PIC_ART, id) ? PIC_ART[id] : 'a01'}.webp" alt=""></span>`;
+  const pic = kind === 'app' && P?.apps?.some(a => a.id === id) ? `<span><div class="ap">${ico(id, 0)}</div></span>` : `<span><img class="mi" src="img/ui/mascot/${kind === 'miru' && Object.prototype.hasOwnProperty.call(PIC_ART, id) ? PIC_ART[id] : 'a01'}.webp" alt=""></span>`;
   if (fr && ART.has('frame/' + fr)) return `<div class="av av-a fr-${fr}"${w ? ` style="--w:${w}px"` : ''}>${pic}<img class="fa" src="img/ui/frame/${fr}.webp" alt="">${fr === 'ultra' || fr === 'rank_first' ? '' : `<u>${FRAME_TAG[fr] || fr.slice(2)}</u>`}</div>`;
   return `<div class="av ${fr ? 'fr-' + fr : ''}"${w ? ` style="--w:${w}px"` : ''}>${pic}${fr === 'rank_first' ? '<img class="kc" src="img/ui/crown.webp" alt="">' : ''}${fr ? `<u>${FRAME_TAG[fr] || fr.slice(2)}</u>` : ''}</div>`;
 }

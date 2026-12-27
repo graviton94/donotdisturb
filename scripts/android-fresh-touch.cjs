@@ -329,10 +329,11 @@ async function run() {
           const tapped = await tapButton('#cer[data-ready] .l3-ok, #l3:not([hidden]) .l3-ok');
           if (tapped) {
             // the level-up card can swallow a tap made while it is still animating in: tap once more before calling it a regression
-            const followed = async () => ['first_level', 'first_unlock'].includes((await screen()).phase);
+            // a card that already showed what opened leads straight back to the board ('done'); one with nothing new leads to the 'first_level' line (12-24, 4bf01991)
+            const followed = async () => ['first_level', 'done'].includes((await screen()).phase);
             milestone.followupCard = await waitFor(followed, 8_000)
               || (await tapButton('#cer[data-ready] .l3-ok, #l3:not([hidden]) .l3-ok'), await waitFor(followed, 17_000));
-            check(milestone.followupCard, 'first level-up card opens the follow-up dialogue');
+            check(milestone.followupCard, 'first level-up card closes and the guide moves on');
           }
         } else if (ui.phase !== 'swipe_animating') {
           // the reminder offer first ("later" keeps the probe free of a permission dialog), then "next"
