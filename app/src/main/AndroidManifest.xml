@@ -16,6 +16,8 @@
         android:theme="@style/Theme.NotificationCleaner">
         <!-- AdMob app id from build.gradle.kts (Google's test id in debug) -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobAppId}" />
+        <!-- Analytics stays off until the consent answer is known (Telemetry.decide switches it on) -->
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
         <receiver android:name=".platform.MiruReminderReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>

@@ -191,7 +191,7 @@ class MainActivity : ComponentActivity() {
         })
 
         bridge.reload = { web.post { web.reload() } }
-        ads.start()
+        ads.start(testEea = debuggable && intent.getBooleanExtra("consent_eea", false))
         billing.start()
     }
 

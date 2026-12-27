@@ -35,9 +35,33 @@
 |---|---|
 | `app/build.gradle.kts` | Firebase BoM(Analytics·Crashlytics·Auth·Firestore·Remote Config), AdMob, UMP. `google-services.json`이 있을 때만 Firebase 플러그인 적용 |
 | `platform/Ads.kt` | UMP 동의 → AdMob 초기화 → 보상형 1개 미리 로드 → 표시 → 보상 여부만 페이지에 알림(지급은 core) |
-| `platform/Telemetry.kt` | Firebase Analytics 이벤트(없으면 무시) |
+| `platform/Telemetry.kt` | Firebase Analytics 이벤트(없으면 무시). 동의 답을 안 뒤에만 켜짐 |
 | `GameBridge.showAd / log` | 페이지 `window.Game.showAd(id)` → `window.onAdResult(id, earned, reason)` |
 | CI | 시크릿 `GOOGLE_SERVICES_JSON`이 있으면 빌드 전에 파일로 기록 |
+
+## 동의와 분석 시험
+
+앱 설정(`AndroidManifest.xml`)이 분석을 꺼 두고, `Telemetry.decide`만 켠다.
+
+| 동의 SDK의 답 | 분석 |
+|---|---|
+| 모름(첫 실행에 인터넷 없음) | 꺼짐. 이벤트는 메모리에 200개까지만 기다림 |
+| 필요 없음(한국 등) | 켜짐. 기다리던 이벤트를 보냄 |
+| 필요한데 아직 답 안 함 | 꺼짐 |
+| 답함(유럽) | 목적 1(기기에 저장)과 10(서비스 개선)에 모두 동의했을 때만 켜짐. 아니면 기다리던 이벤트를 버림 |
+| 설정에서 거둬들임 | 꺼지고 설치 번호도 지움 |
+
+유럽인 것처럼 켜기(시험용 APK, 에뮬레이터):
+
+```
+adb shell pm clear io.github.graviton94.donotdisturb
+adb shell setprop log.tag.FA VERBOSE; adb shell setprop log.tag.FA-SVC VERBOSE
+adb shell am start -n io.github.graviton94.donotdisturb/com.graviton94.notificationcleaner.MainActivity --ez consent_eea true
+adb logcat -s Consent:D FA:V FA-SVC:V Ads:W
+```
+
+통과: 답하기 전과 거부한 뒤에 `FA`가 이벤트를 적거나 올리는 줄이 0개("app measurement is disabled"는 정상)이고 `Consent`가 `analytics=off`나 `waiting`을 찍는다. 동의하면 `analytics=on`이 되고 기다리던 이벤트가 나간다.
+시험용 APK는 구글의 시험 광고 ID를 써서 동의 창이 안 뜰 수 있다. 그때는 답하기 전 0건까지만 이 APK로 보고, 동의·거부는 진짜 AdMob ID가 든 내부 설치본에서 본다.
 
 ## 4. 다음 단계(로그인·서버)
 

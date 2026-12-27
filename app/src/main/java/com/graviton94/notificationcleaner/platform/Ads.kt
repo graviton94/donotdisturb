@@ -11,6 +11,7 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
@@ -18,7 +19,7 @@ import com.graviton94.notificationcleaner.BuildConfig
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Rewarded ads only (21 platform §2): UMP consent first, then one ad kept loaded.
+ * Rewarded ads only (21 platform §2): UMP consent first, then one ad kept loaded. The same answer decides analytics ([Telemetry]).
  * The SDK only shows and confirms; the reward itself is paid by core (Shop.watchAd) after [show] reports earned.
  */
 class Ads(private val activity: Activity) {
@@ -28,16 +29,24 @@ class Ads(private val activity: Activity) {
     private val started = AtomicBoolean(false)
     private val main = Handler(Looper.getMainLooper())
 
-    /** Consent form if the user's region needs it, then the SDK and the first load. Safe to call more than once. */
-    fun start() {
+    /**
+     * Consent form if the user's region needs it, then the SDK and the first load. Safe to call more than once.
+     * [testEea] plays a phone in Europe (debug builds on an emulator, or a phone registered as a test device).
+     */
+    fun start(testEea: Boolean = false) {
         val consent = UserMessagingPlatform.getConsentInformation(activity)
-        val params = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false).build()
-        consent.requestConsentInfoUpdate(activity, params, {
+        val request = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false)
+        if (testEea) request.setConsentDebugSettings(ConsentDebugSettings.Builder(activity)
+            .setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA).build())
+        consent.requestConsentInfoUpdate(activity, request.build(), {
+            Telemetry.decide(activity, consent.consentStatus)
             UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { err ->
                 if (err != null) Log.w(TAG, "consent form: ${err.message}")
+                Telemetry.decide(activity, consent.consentStatus)
                 if (consent.canRequestAds()) initOnce()
             }
         }, { err -> Log.w(TAG, "consent info: ${err.message}"); if (consent.canRequestAds()) initOnce() })
+        Telemetry.decide(activity, consent.consentStatus)   // the answer of an earlier session, until the update is here
         if (consent.canRequestAds()) initOnce()  // consent from an earlier session: don't wait for the update
     }
 
@@ -54,7 +63,10 @@ class Ads(private val activity: Activity) {
 
     /** Re-opens the consent form (settings › 광고 개인정보 설정). */
     fun showPrivacy() = main.post {
-        UserMessagingPlatform.showPrivacyOptionsForm(activity) { err -> if (err != null) Log.w(TAG, "privacy form: ${err.message}") }
+        UserMessagingPlatform.showPrivacyOptionsForm(activity) { err ->
+            if (err != null) Log.w(TAG, "privacy form: ${err.message}")
+            Telemetry.decide(activity, UserMessagingPlatform.getConsentInformation(activity).consentStatus)
+        }
     }
 
     private fun load() {

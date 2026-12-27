@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Type-checks the Android files that talk to the core, without an Android SDK.
 
-GameBridge, GameClock, MiruReminders, Billing, Account and fx are compiled against android-all (Maven Central), the core and stubs
+GameBridge, GameClock, MiruReminders, Billing, Account, Ads, Telemetry and fx are compiled against android-all (Maven Central), the core and stubs
 written by hand (stub/): a wrong idea of a library in a stub is only found by an APK build, and so are the files not judged here.
 Usage: python3 tools/android-check/run.py [gradle options]"""
 import glob, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.path.join(HERE, '../../app/')
-JUDGED = ('GameBridge.kt', 'GameClock.kt', 'MiruReminders.kt', 'fx/', 'platform/Billing.kt', 'platform/Account.kt')
+JUDGED = ('GameBridge.kt', 'GameClock.kt', 'MiruReminders.kt', 'fx/', 'platform/Billing.kt', 'platform/Account.kt', 'platform/Ads.kt', 'platform/Telemetry.kt')
 
 ids, n = {}, 1
 for f in glob.glob(APP + 'src/main/res/*/*'):
