@@ -415,11 +415,8 @@ async function run() {
           back();
         } else back();
       } else if (ui.shade) {
-        if (!milestone.firstApp) {
-          if (!await tapButton('#shade [data-k=shop]')) back();
-        } else if (strict ? needsUpgrade(await panelState()) : !milestone.firstUpgrade || !milestone.bulkUpgrade) {
-          if (!await tapButton('#shade [data-k=up]')) back();
-        } else back();
+        // the shop and the upgrades are tabs of the dock, below the menu: close the menu first
+        back();
       } else if (t > 12 && milestone.upSwipe === null) {
         const footer = await button('#stage-footer');
         if (footer) swipe(footer.px, footer.py, footer.px, footer.py - 170);
@@ -480,9 +477,10 @@ async function run() {
             : Number(now.wallet) >= 400 && !milestone.firstApp || milestone.firstApp && !milestone.firstUpgrade
               || milestone.guide && !milestone.bulkUpgrade && Number(now.wallet) >= 180)) {
         lastMenu = t;
-        dragBoard(ui.stage, .5, .17, .5, .42);
+        const tab = milestone.firstApp ? 'up' : 'shop';
+        await tapButton(`#dock [data-dock=${tab}]`);
         await pause(600);
-        if (!(await screen()).shade) log({ action: 'pull', opened: false, dialogue: ui.dialogue });
+        if ((await screen()).sheetKind !== tab) log({ action: 'dock tab', tab, opened: false, dialogue: ui.dialogue });
       } else if (now.energy > 0) {
         const g = ui.rowGeo || { row0: 176 + Math.round((Math.max(740, 390 * ui.stage.height / ui.stage.width) - 740) * .35), pitch: 72, ch: 60,
           h: Math.max(740, 390 * ui.stage.height / ui.stage.width) };

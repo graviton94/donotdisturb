@@ -155,7 +155,7 @@ fun main(args: Array<String> = emptyArray()) {
         val state = engine.newGame(0, 11)
         val deck = Catalog.starter + listOf("flash", "calc", "recorder")
         val fixture = state.copy(level = level, runEarned = engine.rules.levelP(level),
-            appLevels = deck.associateWith { 1 }, active = deck.dropLast(1))
+            appLevels = deck.associateWith { if (it in listOf("alarm", "memo")) 10 else 1 }, active = deck.dropLast(1))   // rank 10 opens the first star
         require(engine.backupFilesNow(fixture) > 0)
         val output = java.io.File(args[1])
         output.writeText(SaveCodec.encode(fixture))

@@ -158,6 +158,18 @@ async function run() {
   };
   const open = async kind => {
     checkpointStage(`open ${kind}`);
+    if (['shop', 'up', 'deck'].includes(kind)) {   // these three have their own tab in the dock, not a tile in the menu
+      const tab = () => page.evaluate(k => {
+        document.querySelector('#ret.on #ret-ok')?.click();
+        if (document.querySelector('#sheet.open')?.dataset.kind === k) return true;
+        if (uiModalOpen()) { window.onBack?.(); return false; }
+        if (document.querySelector('#shade.open,#sheet.open')) { closeAll(); return false; }
+        document.querySelector(`#dock [data-dock="${k}"]`)?.click();
+        return false;
+      }, kind);
+      await until(async () => { if (await tab()) return true; await page.waitForTimeout(700); return false; }, `The dock did not open ${kind}`);
+      return;
+    }
     await page.evaluate(() => {
       document.querySelector('#ret.on #ret-ok')?.click();
       if (document.querySelector('#sheet.open')) document.getElementById('sheet-x').click();
@@ -209,7 +221,9 @@ async function run() {
     }
     fs.writeFileSync(path.join(output, name + '.png'), adb('exec-out', 'screencap', '-p'));
     const save = adb('exec-out', 'run-as', appPackage, 'cat', 'files/save.json');
-    assert.equal(JSON.parse(save).save, 1);
+    const written = JSON.parse(save);   // the phone writes format 2: the game plus a checksum of it
+    assert.equal(written.save, 2);
+    assert.match(written.sha256, /^[0-9a-f]{64}$/);
     fs.writeFileSync(path.join(output, name + '.json'), save);
   };
   const account = async () => {
@@ -229,6 +243,11 @@ async function run() {
   const checkpoint = name => path.join(output, name + '-checkpoint.json');
   const read = name => JSON.parse(fs.readFileSync(checkpoint(name), 'utf-8'));
   const write = async name => fs.writeFileSync(checkpoint(name), JSON.stringify(await progress(), null, 2));
+  // the middle of a row on screen, from the board's own layout
+  const rowY = async (row, box) => {
+    const g = await page.evaluate(() => window.__rowGeo());
+    return box.y + (g.row0 + row * g.pitch + g.ch / 2) / g.h * box.height;
+  };
   const pack = attr('data-pack', 'data_1200');
   const premium = app => act('premium').and(attr('data-id', app));
 
@@ -251,8 +270,6 @@ async function run() {
     assert.ok(!('autoIntervalMs' in state));
     const stageBox = await page.locator('#stage').boundingBox();
     assert.ok(stageBox);
-    const dimensions = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
-    const h = Math.max(740, Math.round(390 * dimensions.h / dimensions.w));
     // Fever starts from the charge (bolt) icon, the first quick tile on the board canvas. On the software-GL emulator a
     // real tap is held past the 500 ms tap window while a frame draws, so call the tile's tap handler directly
     // (the fresh-touch job checks real touches separately).
@@ -261,7 +278,7 @@ async function run() {
     await page.evaluate(() => tapTile('fever'));
     await until(async () => (await api('snapshot')).fever.activeMs > 0, 'The charge icon did not start fever');
     await close();
-    const y = stageBox.y + (206 + Math.round((h - 740) * .35) + 3 * 72) / h * stageBox.height;
+    const y = await rowY(3, stageBox);
     await drag(stageBox.x + stageBox.width * .75, y, stageBox.x + stageBox.width * .2, y);
     // the software-GL emulator sometimes drops a real drag while a frame draws: retry once before calling it a regression
     for (let i = 0; i < 20 && (await api('snapshot')).swipes === state.swipes; i++) await new Promise(r => setTimeout(r, 150));
@@ -434,24 +451,32 @@ async function run() {
     await pay(act('buyStarter'), 2500);
     await waitData(before.data + 500);
     const after = await bm();
-    assert.equal(after.vouchers, before.vouchers + 1);
+    assert.ok(before.starterVouchers >= 1);
+    assert.equal(after.vouchers, before.vouchers + before.starterVouchers);   // the number the offer card shows
     assert.equal(after.items.find(item => item.id === 'Boost').tickets, before.items.find(item => item.id === 'Boost').tickets + 3);
     assert.equal(after.items.find(item => item.id === 'Overclock').tickets, before.items.find(item => item.id === 'Overclock').tickets + 3);
     await shot('03-starter');
 
-    const warp = after.items.find(item => item.id === 'Warp');
-    assert.equal(warp.tickets, 0);
-    await pay(act('buyItem').and(attr('data-item', 'Warp')), warp.price);
-    await waitData(after.data - warp.price);
-    assert.equal((await bm()).items.find(item => item.id === 'Warp').left, warp.left - 1);
+    // nothing has been earned yet, so a time jump would give nothing: it must not be for sale
+    const itemButton = id => act('buyItem').and(attr('data-item', id));
+    assert.equal(after.items.find(item => item.id === 'Warp').itemOffer.reason, 'no_gain');
+    assert.equal(await itemButton('Warp').isDisabled(), true);
+    const battery = after.items.find(item => item.id === 'Battery');
+    assert.equal(battery.tickets, 0);
+    await pay(itemButton('Battery'), battery.price);
+    await waitData(after.data - battery.price);
+    assert.equal((await bm()).items.find(item => item.id === 'Battery').left, battery.left - 1);
     await shot('04-data-item');
 
     await open('premium');
-    await press(premium('alarm')); // Voucher payment.
+    const star = (app, voucher) => premium(app).and(attr('data-voucher', voucher));
+    const tickets = (await bm()).vouchers, ticketCost = (await bm()).premium.find(a => a.id === 'alarm').rankPath.voucherCost;
+    await pay(star('alarm', 1), ticketCost); // Voucher payment.
     await until(async () => (await bm()).premium.find(a => a.id === 'alarm').stars === 1, 'Voucher did not grant a star');
+    assert.equal((await bm()).vouchers, tickets - ticketCost);
     const preStar = await bm();
     const memo = preStar.premium.find(a => a.id === 'memo');
-    await pay(premium('memo'), memo.price);
+    await pay(star('memo', 0), memo.price);
     await waitData(preStar.data - memo.price);
     assert.equal((await bm()).premium.find(a => a.id === 'memo').stars, 1);
     await shot('05-premium');
@@ -484,11 +509,14 @@ async function run() {
       s.rows[i - 1]?.app === 'memo' && s.rows[i + 1]?.app === 'memo');
     assert.ok(row >= 0, 'The fixed seed lost its sandwich');
     const b = await page.locator('#stage').boundingBox();
-    const dimensions = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
-    const h = Math.max(740, Math.round(390 * dimensions.h / dimensions.w));
-    const y = b.y + (206 + Math.round((h - 740) * .35) + 72 * row) / h * b.height;
+    const y = await rowY(row, b);
     const x = b.x + b.width * .75;
-    await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y)?.id === 'stage', { x, y }, { polling: 100, timeout: 10_000 })
+    // Miru may have something to say after the purchases: read her lines to the end first, as a player would
+    await page.waitForFunction(({ x, y }) => {
+      const scene = document.querySelector('#vn:not([hidden])');
+      if (scene) (scene.querySelector('.vn-box') || scene).click();
+      return document.elementFromPoint(x, y)?.id === 'stage';
+    }, { x, y }, { polling: 700, timeout: 20_000 })
       .catch(async error => {   // name what covers the row, so a failure says which layer is in the way
         const hit = await page.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); return e && `${e.tagName}#${e.id}.${e.className}`; }, { x, y });
         throw new Error(`The sandwich row at ${Math.round(x)},${Math.round(y)} is covered by ${hit}: ${error.message}`);
@@ -572,8 +600,9 @@ async function run() {
     assert.ok(status.leftMs > turbo.leftMs && status.leftMs <= 60 * 86_400_000);
     assert.ok(status.todayData > 0 && status.todayData <= status.dataDaily);
     assert.equal((await api('snapshot')).activeSpeedPass.id, status.id);
+    assert.equal(status.activeIncomeBonusPermille, 800);
     // The active pass shows as a capsule in the footer buff strip; its sheet opens from the shade's pass tile.
-    await until(() => page.evaluate(() => /×8/.test(document.querySelector('#stage-buffs .buff.sp')?.textContent || '')),
+    await until(() => page.evaluate(() => /\+80%/.test(document.querySelector('#stage-buffs .buff.sp')?.textContent || '')),
       'The footer did not show the active Ultra pass');
     await page.locator('#acquisition.on').waitFor({ state: 'hidden' });
     await close();
@@ -583,7 +612,7 @@ async function run() {
     await until(() => page.evaluate(() => document.querySelector('#sheet.open')?.dataset.kind === 'speed'),
       'The pass tile did not open the active speed sheet');
     await page.locator('#sheet.open .speed-benefits').waitFor();
-    assert.match(await page.locator('#sheet.open .speed-benefits').innerText(), /×8/);
+    assert.match(await page.locator('#sheet.open .speed-benefits').innerText(), /\+80%/);
     await shot('12-active-speed-benefits');
     await close();
     fs.writeFileSync(path.join(output, 'offline-bonus-api.json'),
