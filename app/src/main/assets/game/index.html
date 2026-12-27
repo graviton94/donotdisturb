@@ -4708,7 +4708,7 @@ async function endPointer(e) {
         r.fly = r.dx = 0;
         if (o.state) applyState(o.state);
         if (o.reason === 'battery') noteMiruEmptySwipe();
-        else miruOr('c10', $t('miru_say_gone'), 'err');
+        else miruOr('i05', $t('miru_say_gone'), 'err');
         return;
       }
       onbAcceptSwipe(o);
@@ -11942,10 +11942,11 @@ function growTick() {
   if (growOn && sheetKind === growOn.kind) {   // step two, inside the sheet
     if (growOn.in) { if (!spotOn) growOn = null; return; }
     if (!sheetEl.classList.contains('open') || performance.now() - (growOn.at = growOn.at || performance.now()) < 450) return;
-    const btn = [...$('sheet-b').querySelectorAll(`[data-act="${GROW_ACT[growOn.kind]}"]`)].find(x => !x.disabled); if (!btn) { growOn = null; return; }
+    const btn = [...$('sheet-b').querySelectorAll(`[data-act="${GROW_ACT[growOn.kind]}"]`)].find(x => !x.disabled); if (!btn) { if (performance.now() - growOn.at > 5000) growOn = null; return; }   // a slow phone fills the sheet late: wait for the button
     growOn.in = true; document.body.classList.add('grow-in'); spotlight(btn, { ms: 9000, pad: .04 }); return;
   }
   if (!spotOn) document.body.classList.remove('grow-in');
+  if (growOn && (spotOn || sheetKind)) growOn.t = performance.now();   // counted from the tap, so a sheet that opens late still gets its finger
   if (growOn && !spotOn && !sheetKind && performance.now() - growOn.t > 1500) growOn = null;
   if (growOn || swipes < growNext || BOOTQ.has('noftue') || !started || chal || ev || onbLocked()) return;
   if (!P) { if (!growLoad) { growLoad = 1; loadPanel().catch(() => { growLoad = 0; }); } return; }

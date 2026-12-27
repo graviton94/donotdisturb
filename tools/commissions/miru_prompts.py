@@ -7,18 +7,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 # id, Korean name, where it is used, what the picture shows, extra line
+# in the game since 12-27: b01 b02 b03 b06 c07 d01 d02 d04 g07 g09
 FIRST = [
-    ('b01', '앗싸', '연쇄 칭찬', 'She pumps her fist on the right side of the picture at shoulder height, elbow bent. Her other arm hangs down in front. Amber eyes wide open, big open smile.'),
-    ('b02', '만세', '레벨업 · 초기화 완료', 'Both arms are thrown straight up with closed fists, higher than her hair buns. Eyes closed in two happy arcs, big open laugh.'),
-    ('b03', '깜짝', '큰 연쇄', 'Shock. Both fists are held together under her chin. Her eyes are big white circles with one tiny amber dot each, not rings and not spirals. Mouth a big open oval.'),
-    ('b06', '브이 둘', '칭찬 · 인사', 'Both hands make a V sign, one on each side under her cheeks. Exactly two fingers up on each hand. Star highlights in both amber eyes, big open smile.'),
-    ('d01', '선물 상자 열기', '받기 안내 · 보상', 'She hugs an open red gift box with a gold ribbon with one arm and lifts its lid with the other hand, on the right side of the picture. Warm golden light shines out of the box. Both eyes open wide, open smile.'),
-    ('d02', '포인트 주머니', '포인트 안내 · 복귀', 'She hugs a fat cream pouch full of gold coins, tied with a red ribbon, on the right side of the picture. Both arms go around it. Eyes closed in two happy arcs, open smile.'),
-    ('d04', '쇼핑백', '앱을 샀을 때', 'Her fist on the right side of the picture holds a cream paper bag by its two yellow handles. The bag has one golden bell with a plain red dot. Her other fist is in front of her chest. One eye winks, open smile.'),
-    ('g07', '덱 카드', '덱 안내', 'She fans out exactly four blank cards in front of her chest with both hands: yellow, blue, green, red from left to right. One eye winks, open smile.'),
-    ('g09', '앱 정리함', '도감 · 첫 해금', 'She carries an open wooden box with both arms. Exactly four blank rounded tiles stick out of it: blue, yellow, green, red. Both eyes open, open smile.'),
-    ('c07', '시큰둥', '안 풀릴 때 · 읽씹', 'Bored and unimpressed. Her cheek rests in her palm on the left side of the picture. The other hand holds up a white phone, its back to us, with one golden bell and a plain red dot on it. Half-closed eyes, small flat mouth.'),
-    ('c10', '어질어질', '피버 끝 · 연타', 'Dizzy. Both hands hold the sides of her head. Each eye is one clean black spiral on white. Wobbly open mouth. One thin golden ring with two small stars hovers above her hair and does not cut through it.'),
+    ('c10', '손선풍기', '피버 끝', 'Phew, hot. Her fist on the right side of the picture holds a small white handheld electric fan with three amber blades next to her face. Exactly one fan. Eyes closed in two relaxed arcs, small round open mouth, one blue sweat drop on her cheek. Her other arm hangs down in front.'),
 ]
 SECOND = [
     ('a02', '저기 봐요', '안내 (왼쪽 위 가리킴)', 'She points with one straight index finger to the upper left, arm bent. She looks at us, open smile.'),
@@ -62,12 +53,12 @@ STEPS = ['새 대화를 엽니다. 그림 한 장에 새 대화 하나입니다.
 
 def board():
     e = html.escape
-    out = ['<div class="card" style="margin-bottom:14px;border-color:var(--amber)"><div class="top"><span class="tag wait">발주</span><h3>SD 미루 25장 · 새로 쓴 발주 (12-26)</h3></div>'
-           '<p>예전 Z · AB · Y2 발주를 전부 대신합니다. 예전 첨부(캐릭터 시트, 스티커 4장)는 쓰지 마세요.</p>'
-           '<div class="attach" style="margin-top:12px"><img src="img/miru-style-thumb.webp" alt="회색 배경 위의 미루 한 명"><div><p style="margin:0 0 8px"><b>miru-style.png</b><br>25장 모두에 두 번째로 붙이는 그림체 기준</p><button class="btn dlbtn" data-file="miru-style.png">원본 PNG 받기</button><span class="dl-msg" style="margin-left:10px;color:var(--mute);font-size:14px"></span></div></div>'
+    out = ['<div class="card" style="margin-bottom:14px;border-color:var(--amber)"><div class="top"><span class="tag wait">발주</span><h3>SD 미루 남은 15장 (12-27)</h3></div>'
+           '<p>앞 10장은 받아서 게임에 넣었습니다. 같은 방법으로 이어 가면 됩니다.</p>'
+           '<div class="attach" style="margin-top:12px"><img src="img/miru-style-thumb.webp" alt="회색 배경 위의 미루 한 명"><div><p style="margin:0 0 8px"><b>miru-style.png</b><br>15장 모두에 두 번째로 붙이는 그림체 기준</p><button class="btn dlbtn" data-file="miru-style.png">원본 PNG 받기</button><span class="dl-msg" style="margin-left:10px;color:var(--mute);font-size:14px"></span></div></div>'
            '<ol style="margin:0 0 12px;padding-left:20px">' + ''.join(f'<li>{s}</li>' for s in STEPS) + '</ol></div>']
     out.append('<div class="card" style="margin-bottom:14px"><div class="top"><h3>틀어졌을 때 고치는 말</h3></div>' + ''.join(f'<p style="margin-top:10px"><b>{k}</b></p><pre>{e(v)}</pre>' for k, v in FIX) + '</div>')
-    for title, note, items in (('먼저 11장', '표시해 주신 그림입니다.', FIRST), ('다음 14장', '나머지 그림입니다. 순서는 상관없습니다.', SECOND)):
+    for title, note, items in (('바뀐 1장', '어질어질 대신 손선풍기로 바꿨습니다. 예전 pose-c10.png는 쓰지 말고 새로 받아 주세요.', FIRST), ('다음 14장', '나머지 그림입니다. 순서는 상관없습니다.', SECOND)):
         out.append(f'<h3 style="margin:22px 0 4px">{title}</h3><p class="sub" style="margin-bottom:12px">{note}</p>')
         for i, ko, use, pose in items:
             out.append(f'<div class="card" style="margin-bottom:14px"><div class="attach" style="margin-bottom:0"><img loading="lazy" src="img/pose-{i}-thumb.webp" alt="{ko} 자세 그림"><div><div class="top"><h3>{i} · {ko}</h3></div><p>{use}</p>'
@@ -77,14 +68,14 @@ def board():
 
 
 def doc():
-    out = ['# SD 미루 25장 발주 (12-26, Z · AB · Y2를 전부 대신함)', '',
+    out = ['# SD 미루 발주 (12-26, 남은 15장. Z · AB · Y2를 전부 대신함)', '',
            '예전 발주는 긴 몸 캐릭터 시트와 서로 다른 스티커 4장을 같이 붙이고 자세를 글로만 적어서, 뽑을 때마다 비율과 소품이 달라졌다. 이제 그림마다 자세 그림 한 장이 구도를 정하고, 공통 그림 한 장이 그림체만 정한다.', '',
            '- 첨부 1: `docs/design/mascot/order-refs/pose-<이름>.png` (1024, 마젠타)', '- 첨부 2: `docs/design/mascot/order-refs/miru-style.png` (1254, 회색)',
            '- 자세 그림 다시 만들기: `tools/commissions/miru_refs/build.py`, 이 문서와 보드: `tools/commissions/miru_prompts.py`',
-           '- 받으면 `tools/commissions/import_1227.py`가 `tools/game-page/ui/mascot/<이름>.webp`(480)로 넣는다.', '- 게임에서 새로 연결할 것: `spam_ring` → t01, `spam_call` → j09', '', '## 순서', '']
+           '- 앞 10장(b01 b02 b03 b06 c07 d01 d02 d04 g07 g09)은 12-27에 받아 게임에 넣음. c10은 어질어질이 잘 안 나와 손선풍기로 바꿈(`miru_refs/fan.py`)', '- 받으면 `sd_intake.py`로 짝을 맞춘 뒤 `tools/commissions/import_1227.py`가 `tools/game-page/ui/mascot/<이름>.webp`(480)로 넣는다.', '- 게임에서 새로 연결할 것: `spam_ring` → t01, `spam_call` → j09', '', '## 순서', '']
     out += [f'{n}. {s}'.replace('<b>', '**').replace('</b>', '**') for n, s in enumerate(STEPS, 1)] + ['', '## 틀어졌을 때 고치는 말', '']
     for k, v in FIX: out += [f'- {k}: `{v}`']
-    for title, items in (('먼저 11장 (사용자가 표시한 그림)', FIRST), ('다음 14장', SECOND)):
+    for title, items in (('바뀐 1장', FIRST), ('다음 14장', SECOND)):
         out += ['', f'## {title}']
         for i, ko, use, pose in items: out += ['', f'### {i} · {ko}', '', f'쓰임: {use}', '', '```', prompt(i, pose), '```']
     return '\n'.join(out) + '\n'
@@ -94,4 +85,4 @@ if __name__ == '__main__':
     for i, *_ in FIRST + SECOND: assert (ROOT / f'docs/design/mascot/order-refs/pose-{i}.png').exists(), i
     (ROOT / 'docs/design/commission-sd-miru.md').write_text(doc(), encoding='utf-8')
     if len(sys.argv) > 1: pathlib.Path(sys.argv[1]).write_text(board(), encoding='utf-8')
-    print(len(FIRST) + len(SECOND), 'orders,', len(prompt('b01', FIRST[0][3]).split()), 'words')
+    print(len(FIRST) + len(SECOND), 'orders,', len(prompt('c10', FIRST[0][3]).split()), 'words')
