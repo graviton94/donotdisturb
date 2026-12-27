@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /** Pins the examples in docs/core-rules-v3.md. If a number here changes, the document changes too. */
@@ -877,6 +878,10 @@ class CoreRulesTest {
         // one missed day in seven is let go, the next one restarts the board
         assertTrue(shop.attendanceGrace(s, 11 * day))
         s = shop.claimAttendance(s, 11 * day)
+        s = SaveCodec.decode(SaveCodec.encode(s))
+        assertEquals(11L, s.account.graceDay)
+        assertSame(s, shop.claimAttendance(s, 10 * day))
+        assertSame(s, shop.claimAttendance(s, 11 * day))
         assertEquals(11, s.account.streak)
         assertFalse(shop.attendanceGrace(s, 13 * day))
         assertEquals(1, shop.claimAttendance(s, 13 * day).account.streak)

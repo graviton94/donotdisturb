@@ -109,6 +109,7 @@ object Contest {
 
     class Play(val week: Long, build: GameState, practice: Long = 0) : RankedPlay(engine(week), build, board(week, build, practice),
         start(week), SWIPES, RUN_MS, hasFever = true) {
+        val isPractice = practice != 0L
         val theme = ContestTheme.of(week)
         /** Points earned by swiping, by source: how often it paid and how much. */
         val parts = linkedMapOf<String, Pair<Int, Int>>()

@@ -2132,7 +2132,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         ranked = null
         home = null
         val was = gainedBest(main, play.week)
-        val best = if (counted) maxOf(was, play.gained) else was
+        val best = if (counted && !play.isPractice) maxOf(was, play.gained) else was
         val paid = RunPay.finish(meta, shop, main, RunPay.Run.Contest, play.tally, play.swipeLimit, now)
         state = mainEngine.tick(if (best > was) paid.state.withAccount { it.copy(contestGainedWeek = play.week, contestGained = best) } else paid.state, now)
         return buildJsonObject {
@@ -2140,7 +2140,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             put("swipes", play.swipes); put("gained", play.gained); put("gainedBest", best); put("gainedNew", best > was)
             putPaid(paid)
             put("parts", buildJsonArray { play.parts.forEach { (id, v) -> add(buildJsonObject { put("id", id); put("count", v.first); put("points", v.second) }) } })
-            put("moves", movesJson(play))
+            // Do not offer a practice seed to the host for official replay.
+            if (!play.isPractice) put("moves", movesJson(play))
             put("build", RankedBuild.encode(play.build)); put("titleId", main.account.equippedCosmetics["title"] ?: "")
             put("state", snap(state, now))
         }.toString()
@@ -2722,7 +2723,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             val hasFever = home == null || ranked?.hasFever == true   // the daily challenge has none; the contest runs its own
             val activeMs = if (hasFever) (s.feverUntil - now).coerceAtLeast(0) else 0
             put("gauge", if (hasFever) s.feverGaugeBp / 100 else 0)
-            put("ready", hasFever && activeMs == 0L && s.feverGaugeBp >= 10_000)
+            val finished = ranked?.let { it.over(now - it.at(0)) } == true
+            put("ready", hasFever && !finished && activeMs == 0L && s.feverGaugeBp >= 10_000)
             put("activeMs", activeMs)
             if (home==null && engine.rules.skillPlay) {
                 put("extendedMs",if (activeMs>0) s.feverExtendedMs else 0L)
