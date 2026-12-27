@@ -68,7 +68,7 @@ def board():
 
 
 def doc():
-    out = ['# SD 미루 발주 (12-26, 남은 15장. Z · AB · Y2를 전부 대신함)', '',
+    out = ['# SD 미루 발주 (12-26. 12-27에 25장 모두 받아 게임에 넣음. 아래는 나머지 15장의 기록. Z · AB · Y2를 전부 대신함)', '',
            '예전 발주는 긴 몸 캐릭터 시트와 서로 다른 스티커 4장을 같이 붙이고 자세를 글로만 적어서, 뽑을 때마다 비율과 소품이 달라졌다. 이제 그림마다 자세 그림 한 장이 구도를 정하고, 공통 그림 한 장이 그림체만 정한다.', '',
            '- 첨부 1: `docs/design/mascot/order-refs/pose-<이름>.png` (1024, 마젠타)', '- 첨부 2: `docs/design/mascot/order-refs/miru-style.png` (1254, 회색)',
            '- 자세 그림 다시 만들기: `tools/commissions/miru_refs/build.py`, 이 문서와 보드: `tools/commissions/miru_prompts.py`',
