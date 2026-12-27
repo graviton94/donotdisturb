@@ -164,6 +164,31 @@ class ContestTest {
         assertTrue(RankLeague.of(Contest.MAX_POINTS) <= 999, "the server keeps three digits")
     }
 
+    @Test fun practiceCannotBecomeARankedRecordAtFinish() {
+        val session = WebSession(state = grown(40, 30), now = t)
+        session.contestStart(t, practice = true)
+        val end = play(session, t, counted = true)
+        assertTrue(end.int("gained") > 0)
+        assertEquals(0, end.int("gainedBest"))
+        assertFalse(end.getValue("gainedNew").jsonPrimitive.boolean)
+        assertFalse("moves" in end)
+        assertEquals(0, SaveCodec.decode(session.save()).account.contestGained)
+    }
+
+    @Test fun lastSwipeClosesFeverInputAndReplay() {
+        val week = (2960L..2964L).first { ContestTheme.of(it) == ContestTheme.Fever }
+        val build = RankedBuild.of(grown(40, 30))
+        val play = Contest.Play(week, build)
+        repeat(Contest.SWIPES) { n -> assertNotNull(play.swipe(play.state.rows.first().id, n * 1000L)) }
+        assertEquals(10_000, play.state.feverGaugeBp)
+        val run = ContestRun(week, play.moves.toList(), RankedBuild.encode(build))
+        assertEquals(play.points, Contest.replay(run))
+        assertFalse(play.fever(31_000))
+        assertFailsWith<IllegalArgumentException> {
+            Contest.replay(run.copy(moves = run.moves + RankMove(Contest.FEVER_ROW, 31_000)))
+        }
+    }
+
     @Test fun practiceDealsAnotherBoard() {
         val apps = { play: Contest.Play -> play.state.rows.map { it.app } }
         for (week in 2_958L..2_961L) {

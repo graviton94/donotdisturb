@@ -6,6 +6,23 @@ import java.math.BigInteger
 
 /** Taking part in the weekly contest and the daily challenge pays by the player's own pace, once a day, whatever the place. */
 class RunPayTest {
+
+    @Test fun restoredLentDeckRunCannotPayTwiceOrRestartTheDailyAllowance() {
+        val at = Contest.start(2961) + DAY_MS
+        val s = WebSession(state = game(), now = at)
+        val before = s.saveState()
+        run(s, at)
+        val paid = s.saveState()
+        assertEquals(before.active, paid.active)
+        assertEquals(before.account.appBursts, paid.account.appBursts)
+        assertEquals(before.account.skill, paid.account.skill)
+        assertEquals(8_000.toBigInteger(), paid.wallet - before.wallet)
+        val restored = WebSession(state = SaveCodec.decode(s.save()), now = at + hour)
+        assertFalse(json(restored.contestEnd(at + hour, true)).flag("ok"))
+        assertEquals(paid.wallet, restored.saveState().wallet)
+        repeat(3) { run(restored, at + (it + 1) * hour) }
+        assertEquals(3_200.toBigInteger(), restored.saveState().wallet - paid.wallet)
+    }
     private val t = Contest.start(2960) + DAY_MS + 12_345   // a lent-deck week
     private val e = Engine(RuleSet.growthV1())
     private val hour = 3_600_000L

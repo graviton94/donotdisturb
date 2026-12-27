@@ -148,7 +148,7 @@ abstract class RankedPlay(val engine: Engine, val build: GameState, board: GameS
     }
 
     fun fever(ms: Long): Boolean {
-        if (!hasFever || ms >= runMs) return false
+        if (!hasFever || over(ms)) return false
         val next = engine.startFever(state, at(ms))
         if (next === state) return false
         state = next
