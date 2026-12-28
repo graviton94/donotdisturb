@@ -16,6 +16,8 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
 
 [독립 JSON 예시](x7-screen-example.json)는 층별 CSV 원안 기준 발췌본이다. partialList는 문서용 생략 표시다. 전체 응답에서는 후보 전부를 내리고, session.snapshot은 중단 시에도 유지한다. baseCounts에 현재 변이 후보를 더하지 않는다.
 
+최고 도달 레벨로 unlocked를 결정한다. unlockLevel은 잠긴 카드에 표시한다. 5칸 충족 여부는 잠금과 무관하다. categories는 이 계정에 적용할 주간 종류다. entriesLeft는 start 성공 때 이미 차감한 수다. 실패·포기도 result.dungeonId, received, first를 받으며 빈 값은 {}이다. first는 received에 미포함이다. [독립 종료 사례](x7-results.json)는 각각 3회에서 1회 사용한 예다. 아래 목록은 직전 성공과 현재 중단으로 2회 사용했다. start/resume/move의 보드는 일일 도전 응답 재사용 예정이며 아직 연결하지 않았다.
+
 ```json
 {
   "weekId": "2026-W53",
@@ -27,8 +29,6 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
       "unlocked": true,
       "eligibility": {
         "reason": "ready",
-        "minimumPerKind": 5,
-        "ownedMinimum": 6,
         "baseCounts": {
           "Work": 6,
           "Daily": 6,
@@ -36,14 +36,15 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
           "Media": 6,
           "Money": 6
         },
-        "policy": "allSinglesAndPairs",
-        "mutationCountsTowardUnlock": false
+        "policy": "highestLevel",
+        "mutationCountsTowardUnlock": false,
+        "highestLevel": 36
       },
       "categories": [
         "Work",
         "Daily"
       ],
-      "entriesLeft": 2,
+      "entriesLeft": 1,
       "entriesTotal": 3,
       "floorCount": 20,
       "bestEver": 5,
@@ -187,7 +188,8 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
             "mutation": null
           }
         ]
-      }
+      },
+      "unlockLevel": 25
     }
   ],
   "result": {
@@ -197,7 +199,12 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
     "ratioBp": 10000,
     "received": {
       "data": "8"
-    }
+    },
+    "dungeonId": "data",
+    "first": {
+      "data": "2"
+    },
+    "status": "clear"
   },
   "exampleOnly": true
 }
