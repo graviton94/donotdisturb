@@ -283,6 +283,7 @@ private fun trialAttendance(state: GameState, t: Long): GameState {
 }
 
 class Timeline {
+    val dungeonRows = mutableListOf<String>()
     val pacingRows = mutableListOf<String>()
     var firstUnits: Double? = null
     var firstVoucher: Double? = null
@@ -413,6 +414,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
     var weekRunPeak = 1
     val milestonesToRecord = listOf(1, 3, 5, 8, 12)
     fun reachedTarget(day: Int) = stopAtLv124 && day >= (audit?.throughDay ?: 0) && tl.level124Day != null
+    val trialDeck = System.getenv("SIM_DUNGEON")?.let { DungeonSensitivity(it) }
     var moves = 0
     var previousLevel = 1
     var since = 0.0
@@ -441,6 +443,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
         weekRunPeak = maxOf(weekRunPeak, s.level)
         while (highestLevel < s.level) tl.levelDays[++highestLevel] = dayOf(t)
         if (s.appLevels === seenLevels) return
+        trialDeck?.record(s)
         seenLevels = s.appLevels
         for ((app, level) in s.appLevels) {
             tl.appBuys.putIfAbsent(app, dayOf(t))
@@ -768,6 +771,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             tl.pacingRows += listOf(day+1, highestLevel, s.level, moves, s.wallet, left, plateau, tenLevel, tenMoves,
                 s.account.starVouchers, tl.resetDays.size).joinToString(",")
         }
+        if (trialDeck != null) s = trialDeck.end(engine,s,day+1,tl)
         tl.runDigitsByDay[day + 1] = s.runEarned.toString().length
         val week = day / 7 + 1
         tl.bestLevelByWeek[week] = maxOf(s.backup.bestLevel, s.level, tl.bestLevelByWeek[week] ?: 0)
