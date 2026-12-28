@@ -262,7 +262,7 @@ class GrowthEditionTest {
         val ids = listOf("phone","flash")
         val s = start.copy(wallet=java.math.BigInteger.ZERO,appLevels=start.appLevels+ids.associateWith { 10 })
         val routes = StarRoute(e)
-        fun plan(x: GameState) = routes.preparation(x,routes.quote(x,StarEvolution.phoneGuard,1)!!)
+        fun plan(x: GameState) = routes.preparation(x,routes.quote(x,StarEvolution.set(e.rules,"firewall"),1)!!)
         assertEquals(StarRoute.Gate.Acquire,plan(s.copy(appLevels=s.appLevels-"phone")).blocked)
         val locked = plan(s.copy(level=1))
         assertEquals(StarRoute.Gate.PlayerLevel,locked.blocked)
@@ -281,20 +281,25 @@ class GrowthEditionTest {
 
     @Test fun phonePairPaysOnlyOnRealObstructionAndPreservesFinalSet() {
         val start = growthFixture(e,"set",t)!!
-        val pair = StarEvolution.phoneGuard
+        val pair = StarEvolution.set(e.rules,"firewall")
         val deck = StarDeck(e,start).pairs(listOf(pair),true)!!
         val s = e.setDeck(start,deck)!!.copy(swipes=120,nextId=10,
             rows=listOf(Row(1,RowKind.App,"flash"),Row(2,RowKind.Spam),Row(3,RowKind.App,"alarm")))
-        assertEquals(35,e.swipe(s,2,t,true)!!.setGaugeAdded["firewall"])
-        assertNull(e.swipe(s.copy(freeSwipes=1),2,t,true)!!.setGaugeAdded["firewall"])
-        assertNull(Engine(e.rules.copy(phoneGuard=false)).swipe(s,2,t,true)!!.setGaugeAdded["firewall"])
+        // One spam stopped is one step of four at tier 1, and nothing goes to the fever gauge any more.
+        val hit = e.swipe(s,2,t,true)!!
+        assertEquals(1,hit.state.guardWait)
+        assertNull(hit.setGaugeAdded["firewall"])
+        val old = Engine(RuleSet.oldSets())
+        assertEquals(35,old.swipe(s,2,t,true)!!.setGaugeAdded["firewall"])
+        assertNull(old.swipe(s.copy(freeSwipes=1),2,t,true)!!.setGaugeAdded["firewall"])
+        assertNull(Engine(old.rules.copy(phoneGuard=false)).swipe(s,2,t,true)!!.setGaugeAdded["firewall"])
         assertEquals(0,pair.tier(s.copy(challengeBoard=true)))
-        val old = StarEvolution.guard
-        assertEquals(old.members.zip(old.targets(2)).toMap(),pair.members.zip(pair.targets(2)).toMap())
+        val late = StarEvolution.guard
+        assertEquals(late.members.zip(late.targets(2)).toMap(),pair.members.zip(pair.targets(2)).toMap())
         assertNull(StarDeck(e,s).pairs(listOf(pair,StarEvolution.chain),false))
         val prices = StarRoute(e)
         assertEquals(prices.quote(s,pair,1),prices.pairs(s,listOf(pair)))
-        assertNull(prices.pairs(s,listOf(old)))
+        assertNull(prices.pairs(s,listOf(late)))
     }
 
     @Test fun collectionSharesOneWalletAndRequiresManualDeckConfirmation() {
@@ -302,7 +307,7 @@ class GrowthEditionTest {
         val ids = listOf("flash","phone","settings","game_arena")
         val s = initial.copy(appLevels=initial.appLevels+ids.associateWith { 35 })
             .withAccount { it.copy(premium=emptyMap(),starVouchers=5,credits=0) }
-        val sets = listOf(StarEvolution.phoneGuard,StarEvolution.fever)
+        val sets = listOf("firewall","ignition").map { StarEvolution.set(e.rules,it) }
         val joint = StarRoute(e).pairs(s,sets)!!
         val total = joint.steps.sumOf { it.data }
         val budget = starCombinations(e,s).single().jsonObject
@@ -322,6 +327,7 @@ class GrowthEditionTest {
     }
 
     @Test fun counterRequiresBothSetsAndAPaidObstructionWithTwoPhysicalBursts() {
+        val e = Engine(RuleSet.oldSets())
         val ids = listOf("flash","phone","settings","game_arena","memo","alarm","weather","music")
         fun app(id: Long, key: String) = Row(id,RowKind.App,key,count=1,threshold=e.rules.threshold)
         val s = e.newGame(t,3).copy(level=124,runEarned=e.rules.levelP(124),swipes=120,nextId=40,
@@ -329,7 +335,8 @@ class GrowthEditionTest {
             rows=listOf(app(1,"memo"),app(2,"alarm"),Row(3,RowKind.Spam),app(4,"alarm"),app(5,"memo")))
             .withAccount { it.copy(premium=ids.take(4).associateWith { 3 }) }
         val hit = e.swipe(s,3,t,true)!!
-        val w = WebSession.growthV1(s,t)
+        val w = oldSession(s,t)
+        assertNull(obj(WebSession.growthV1(s,t).snapshot(t))["activeCounterBp"],"one effect a set, none for a pair")
         assertEquals(JsonPrimitive(100),obj(w.snapshot(t))["activeCounterBp"])
         val receipt = obj(w.swipe(3,t)).getValue("effectSources").jsonArray.map { it.jsonObject }
             .single { it["id"]==JsonPrimitive("counter") }

@@ -6,7 +6,7 @@ import kotlinx.serialization.json.*
 
 class SettlementBridgeTest {
     private val now = 100 * DAY_MS
-    private val rules = RuleSet.growthV1().copy(skillPlay = true, relayPair = true, directCardCopy = true)
+    private val rules = RuleSet.oldSets().copy(skillPlay = true, relayPair = true, directCardCopy = true)
     private val e = Engine(rules)
 
     private fun card(card: EventCard) = Row(81, RowKind.Event, event = card)

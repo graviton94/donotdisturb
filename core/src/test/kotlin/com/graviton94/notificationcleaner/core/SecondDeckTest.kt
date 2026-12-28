@@ -5,7 +5,7 @@ import kotlin.test.*
 
 class SecondDeckTest {
     private val t=100*DAY_MS
-    private val e=Engine(RuleSet.growthV1())
+    private val e=Engine(RuleSet.oldSets())
     private val main=StarEvolution.relay
     private val second=StarEvolution.chain
     private fun account(): GameState {
@@ -29,7 +29,7 @@ class SecondDeckTest {
             assertEquals(2,main.tier(changed))
             assertEquals(2,second.tier(changed))
             assertEquals(s.account,changed.account)
-            val w=WebSession.growthV1(s,t)
+            val w=oldSession(s,t)
             val plan=Json.parseToJsonElement(w.deckPreview(s.active)).jsonObject.getValue("starPlans").jsonArray
                 .map { it.jsonObject }.single { it["id"]==JsonPrimitive("cascade") && it["tier"]==JsonPrimitive(2) }
             val pick=plan.getValue(plan.getValue("preservesBuild").jsonPrimitive.content).jsonObject

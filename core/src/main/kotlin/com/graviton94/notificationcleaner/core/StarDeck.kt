@@ -82,7 +82,7 @@ internal class StarDeck(private val engine: Engine, private val state: GameState
 
 /** Counts opportunities, not promised income or effective gauge after saturation. */
 internal class SetHistory {
-    private data class Touch(val bursts: Int, val spam: Boolean, val gaugeEligible: Boolean, val batteryPaid: Boolean)
+    private data class Touch(val bursts: Int, val spam: Boolean, val gaugeEligible: Boolean, val batteryPaid: Boolean, val fever: Boolean, val social: Boolean, val guarded: Boolean)
     private val recent = ArrayDeque<Touch>()
     private var key = ""
     fun record(run: String, o: SwipeOutcome, free: Boolean, guided: Boolean = false, stage: Boolean = false) {
@@ -91,16 +91,22 @@ internal class SetHistory {
         val kind = o.beats.filterIsInstance<Beat.Swiped>().firstOrNull()?.row?.kind
         val eligible = !o.fever && o.beats.none { it is Beat.Swapped }
         val paid = eligible && !stage && !guided && !free
-        recent.addLast(Touch(o.beats.count { it is Beat.Burst }, kind == RowKind.Spam || kind == RowKind.Call, paid || (eligible && guided), paid))
+        recent.addLast(Touch(o.beats.count { it is Beat.Burst }, kind == RowKind.Spam || kind == RowKind.Call, paid || (eligible && guided), paid,
+            o.fever, o.beats.any { it is Beat.Burst && Catalog.app(it.valueApp).category == Category.Social }, o.guarded > 0))
     }
     fun size(run: String) = if (run == key) recent.size else 0
     fun hits(run: String, set: StarSet) = if (key != run) 0 else recent.count {
-        when (set.id) {
+        when (set.unit) {
+            "replyCount" -> it.social
+            "feverPermille" -> it.fever && it.bursts > 0
+            "guardNeed" -> it.guarded
+            else -> when (set.id) {
             "relay" -> it.bursts >= 2
             "cascade" -> it.bursts >= 3
             "ignition" -> it.gaugeEligible && it.bursts >= 2
             "firewall" -> it.batteryPaid && it.spam
             else -> false
+            }
         }
     }
 }

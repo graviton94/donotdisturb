@@ -4,7 +4,7 @@ import kotlinx.serialization.json.*
 import kotlin.test.*
 
 class SetPlayTest {
-    private val rules = RuleSet.growthV1()
+    private val rules = RuleSet.oldSets()
     private val e = Engine(rules)
     private val now = 100 * DAY_MS
     private fun load(kind: String) = checkNotNull(growthFixture(e,kind+"Play",now))
@@ -25,7 +25,7 @@ class SetPlayTest {
         assertEquals(0,swipe(s.copy(challengeBoard=true)).guardRefund)
         val low = s.withAccount { it.copy(premium=s.active.associateWith { 3 }) }
         assertEquals(5,swipe(low).state.guardWait)
-        val result = Json.parseToJsonElement(WebSession.growthV1(s,now).swipe(4,now)).jsonObject
+        val result = Json.parseToJsonElement(oldSession(s,now).swipe(4,now)).jsonObject
         assertTrue(result.getValue("effectSources").jsonArray.any { it.jsonObject["refundedCells"]==JsonPrimitive(1) })
     }
 
@@ -56,7 +56,7 @@ class SetPlayTest {
         assertEquals(0,swipe(s.copy(rows=s.rows.take(4))).guardRefund)
         assertEquals(0,swipe(s.copy(guardWait=1)).guardRefund)
         val relay = load("relay")
-        val w = WebSession.growthV1(relay,now)
+        val w = oldSession(relay,now)
         val receipt = Json.parseToJsonElement(w.swipe(4,now)).jsonObject
         assertTrue(receipt.getValue("effectSources").jsonArray.any { it.jsonObject["extraGoalSteps"]==JsonPrimitive(2) })
         val c = load("cascade").copy(cascadeReady=true)

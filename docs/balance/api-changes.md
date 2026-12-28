@@ -1,5 +1,13 @@
 # 화면 계약
 
+## 12/28 기초 세트 4개: 효과 하나씩 (JY 결정, X12)
+- `deckSynergies[].unit`·`starPlans[].unit`: 방어 `guardNeed`(4/3, 필요한 막은 수), 점화 `feverPermille`(1000/3000), 연쇄 `burstPermille`(250/750), 수다 `replyCount`(1/2). `value`는 숙련까지 더한 값.
+- `relay`는 이제 **수다**(sms·reddit·chat). id는 그대로.
+- `state.setPlay`: 방어가 켜졌을 때만 `{"guardCount":1,"guardNeed":3}`, 아니면 `{}`. 예전 `guardWait`·`guardRecovery`·`feverExtraMs`·`forecastSteps`·`followPermille`·`cascadeReady`는 안 옴.
+- swipe `effectSources`(`kind:"set"`): 방어 `{"id":"firewall","refundedCells":1}`(배터리가 찬 때만), 점화·연쇄 `addedBeforeScaleP`(그 효과가 더한 P), 수다 `unit`·`value`. `setFired`는 전과 같음.
+- `activeCounterBp`, `starCombinations[].counterBp`, `ignitionExtraMs`는 안 옴.
+- `starPlans[].mastery`: 비율인 점화·연쇄에만 있음.
+
 ## 12/27 연쇄 목표 번수가 동기화에 따라 줄어듦 (JY 결정 D9)
 - `lateChainGoal.requiredMoves`: 동기화 1~4번 200, 5번 150, 6번 100, 7번부터 50. `lateChainStep.requiredMoves`도 같음.
 - `lateChainGoal.requiredMovesAfterSync`(새 필드): 다음 동기화 뒤의 번수. 줄지 않으면 안 옴. 화면은 초록 칩 "동기화하면 N번".

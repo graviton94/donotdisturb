@@ -266,7 +266,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val scenes = if (started) takeScenes(before, now, "fever_start") else emptyList()
         return buildJsonObject {
             put("ok", started)
-            if (started && engine.rules.setPlay != null) put("ignitionExtraMs",SetPlay.read(engine.rules,before).feverExtraMs)
+            if (started && engine.rules.setPlay == SetBook()) put("ignitionExtraMs",SetPlay.read(engine.rules,before).feverExtraMs)
             if (started) put("telemetryEvent", telemetryEvent("fever_start") {
                 put("durationMs", state.feverDurationAtStart); put("multPermille", state.feverMultAtStart)
             })
@@ -2515,6 +2515,9 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 }
                 if (engine.rules.setPlay != null) putJsonObject("setPlay") {
                     val play = SetPlay.read(engine.rules,s)
+                    // Spam stopped so far and how many it takes. The other base sets need nothing beyond deckSynergies.
+                    if (play.perk("battery") > 0) { put("guardCount",s.guardWait); put("guardNeed",play.perk("battery")) }
+                    if (engine.rules.setPlay != SetBook()) return@putJsonObject
                     put("guardWait",s.guardWait)
                     put("guardRecovery",play.guardRecovery)
                     put("feverExtraMs",play.feverExtraMs)
@@ -2846,7 +2849,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                 if (id == "cascade" && o.followAddedBeforeScale.signum()>0)
                     amount("followBeforeScaleP",o.followAddedBeforeScale)
                 if (id == "relay") amount("addedBeforeScaleP",o.relayAddedBeforeScale)
-                if (id == "cascade") amount("addedBeforeScaleP",o.cascadeAddedBeforeScale)
+                if (id == "cascade") amount("addedBeforeScaleP",o.cascadeAddedBeforeScale + (o.setShare[id] ?: BigInteger.ZERO))
+                if (id == "ignition") o.setShare[id]?.let { amount("addedBeforeScaleP",it) }
                 put("id", id)
                 if (id=="counter") {
                     put("kind","combination"); put("unit","gaugeBp"); put("value",engine.rules.counterBp)

@@ -4,7 +4,7 @@ import kotlinx.serialization.json.*
 import kotlin.test.*
 
 class RelayTest {
-    private val rules = RuleSet.growthV1()
+    private val rules = RuleSet.oldSets()
     private val e = Engine(rules)
     private val now = 100 * DAY_MS
     private val relay = StarEvolution.relay
@@ -25,7 +25,7 @@ class RelayTest {
         assertEquals(hits[1].earned*750.toBigInteger()/1000.toBigInteger(),o.relayAddedBeforeScale)
         assertEquals(without("cascade").drop(2).sumOf { it.earned*750.toBigInteger()/1000.toBigInteger() },o.cascadeAddedBeforeScale)
         assertEquals(o.state,e.swipe(state,4,now)!!.state)
-        val w = WebSession.growthV1(state,now)
+        val w = oldSession(state,now)
         val entries = Json.parseToJsonElement(w.swipe(4,now)).jsonObject.getValue("effectSources").jsonArray
             .map { it.jsonObject }.associateBy { it.getValue("id").jsonPrimitive.content }
         for ((id,extra) in listOf("relay" to o.relayAddedBeforeScale,"cascade" to o.cascadeAddedBeforeScale)) {

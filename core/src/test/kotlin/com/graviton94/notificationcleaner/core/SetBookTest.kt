@@ -1,11 +1,12 @@
 package com.graviton94.notificationcleaner.core
 
 import java.math.BigInteger
+import kotlinx.serialization.json.*
 import kotlin.test.*
 
 /** X12: one effect per set. Off by default until JY signs the numbers off. */
 class SetBookTest {
-    private val base = RuleSet.growthV1()
+    private val base = RuleSet.oldSets()
     private val now = 100 * DAY_MS
     private fun load(kind: String) = checkNotNull(growthFixture(Engine(base),kind+"Play",now))
     private fun engine(book: SetBook, relay: StarSet = StarEvolution.relay) = Engine(base.copy(setPlay=book,relay=relay))
@@ -13,10 +14,38 @@ class SetBookTest {
     private fun Engine.go(s: GameState, row: Long = 4) = checkNotNull(swipe(s,row,now,true))
     private fun low(s: GameState) = s.withAccount { it.copy(premium=s.active.associateWith { 3 }) }
 
-    @Test fun shippedEffectsStayUntilABookIsSet() {
-        assertEquals(SetBook(),base.setPlay)
+    @Test fun theGameRunsTheFourBaseSets() {
+        val r = RuleSet.growthV1()
+        assertEquals(StarEvolution.baseBook,r.setPlay)
+        assertEquals(0,r.counterBp)
+        assertEquals(listOf("cascade" to listOf("game_match","mail","tube"),"ignition" to listOf("settings","game_arena","green"),
+            "firewall" to listOf("flash","phone","secret"),"relay" to listOf("sms","reddit","chat")),StarEvolution.setsFor(r).map { it.id to it.members })
+        // No app belongs to two base sets, so finishing one never blocks another.
+        assertEquals(12,StarEvolution.setsFor(r).flatMap { it.members }.distinct().size)
+        // The card reads the same numbers the engine runs.
+        for (set in StarEvolution.setsFor(r)) {
+            val perk = StarEvolution.baseBook.of(set.id)!!
+            assertEquals(perk.low to perk.high,set.low to set.high,set.id)
+        }
         for (kind in listOf("guard","relay","cascade","ignition"))
             assertEquals(emptyMap(),SetPlay.read(base,load(kind)).perks)
+    }
+
+    @Test fun receiptsCarryWhatTheScreenShows() {
+        val growth = Engine(RuleSet.growthV1())
+        fun start(kind: String) = checkNotNull(growthFixture(growth,kind+"Play",now))
+        fun json(s: String) = Json.parseToJsonElement(s).jsonObject
+        fun source(s: GameState, id: String) = json(WebSession.growthV1(s,now).swipe(4,now)).getValue("effectSources").jsonArray
+            .map { it.jsonObject }.single { it["id"]==JsonPrimitive(id) }
+        val guard = WebSession.growthV1(start("guard").copy(guardWait=1),now)
+        fun play(x: JsonObject) = x.getValue("setPlay").jsonObject
+        assertEquals(json("""{"guardCount":1,"guardNeed":3}"""),play(json(guard.snapshot(now))))
+        assertEquals(JsonPrimitive(1),source(start("guard").copy(guardWait=2),"firewall")["refundedCells"])
+        assertEquals(json("{}"),play(json(WebSession.growthV1(start("cascade"),now).snapshot(now))))
+        assertTrue(source(start("cascade"),"cascade").getValue("addedBeforeScaleP").toString()!="\"0\"")
+        assertNotNull(source(growth.startFever(start("ignition"),now),"ignition")["addedBeforeScaleP"])
+        val talk = source(start("relay"),"relay")
+        assertEquals(JsonPrimitive("replyCount") to JsonPrimitive(2),talk["unit"] to talk["value"])
     }
 
     @Test fun guardChargesByTheSpamItStopsAndReplacesTheGauge() {
