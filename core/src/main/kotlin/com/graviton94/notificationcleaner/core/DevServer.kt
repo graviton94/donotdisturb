@@ -260,7 +260,7 @@ internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? 
         "guardPlay", "relayPlay", "cascadePlay", "ignitionPlay" -> {
             val set = when(kind) {
                 "guardPlay" -> StarEvolution.phoneGuard
-                "relayPlay" -> StarEvolution.relay
+                "relayPlay" -> engine.rules.relay ?: StarEvolution.relay
                 "cascadePlay" -> StarEvolution.chain
                 else -> StarEvolution.fever
             }
@@ -277,8 +277,9 @@ internal fun growthFixture(engine: Engine, kind: String, now: Long): GameState? 
         }
         "setFire" -> {
             val base = checkNotNull(growthFixture(engine,"set",now))
-            val deck = checkNotNull(StarDeck(engine,base).pairs(listOf(StarEvolution.phoneGuard),true))
-            checkNotNull(engine.setDeck(base,deck)).copy(swipes=120,nextId=10,
+            val deck = checkNotNull(StarDeck(engine,base).pairs(listOf(StarEvolution.set(engine.rules,"firewall")),true))
+            // One stopped spam short of the guard set's battery, so the next swipe shows it.
+            checkNotNull(engine.setDeck(base,deck)).copy(swipes=120,nextId=10,guardWait=3,
                 rows=listOf(Row(1,RowKind.App,"flash"),Row(2,RowKind.Spam),Row(3,RowKind.App,"alarm")))
         }
         "first" -> {

@@ -306,6 +306,8 @@ data class SwipeOutcome(
     val relayDrops: Int = 0,
     /** Income each replacement set effect added, before the payout scale. */
     val setShare: Map<String,BigInteger> = emptyMap(),
+    /** Spam and calls stopped by this swipe, by hand or by an app. */
+    val guarded: Int = 0,
 ) {
     val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid + prestigeCarryPaid
 }
@@ -2388,7 +2390,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) ordinaryPaid - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
-            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund || guardPaid && play.perk("battery") > 0) 1 else 0, relaySteps, followAdded, judge, rhythmMove?.note==true, rhythmMove?.prize ?: 0, forecastHit && state.pattern.isEmpty(), planBonus, linkMove, relayDrops, setShare)
+            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund || guardPaid && play.perk("battery") > 0) 1 else 0, relaySteps, followAdded, judge, rhythmMove?.note==true, rhythmMove?.prize ?: 0, forecastHit && state.pattern.isEmpty(), planBonus, linkMove, relayDrops, setShare, guarded)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */

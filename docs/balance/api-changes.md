@@ -1,5 +1,13 @@
 # 화면 계약
 
+## 12/28 기초 세트 4개: 효과 하나씩 (JY 결정, X12)
+- `deckSynergies[].unit`·`starPlans[].unit`: 방어 `guardNeed`(4/3, 필요한 막은 수), 점화 `feverPermille`(1000/3000), 연쇄 `burstPermille`(250/750), 수다 `replyCount`(1/2). `value`는 숙련까지 더한 값.
+- `relay`는 이제 **수다**(sms·reddit·chat). id는 그대로.
+- `state.setPlay`: 방어가 켜졌을 때만 `{"guardCount":1,"guardNeed":3}`, 아니면 `{}`. 예전 `guardWait`·`guardRecovery`·`feverExtraMs`·`forecastSteps`·`followPermille`·`cascadeReady`는 안 옴.
+- swipe `effectSources`(`kind:"set"`): 방어 `{"id":"firewall","refundedCells":1}`(배터리가 찬 때만), 점화·연쇄 `addedBeforeScaleP`(그 효과가 더한 P), 수다 `unit`·`value`. `setFired`는 전과 같음.
+- `activeCounterBp`, `starCombinations[].counterBp`, `ignitionExtraMs`는 안 옴.
+- `starPlans[].mastery`: 비율인 점화·연쇄에만 있음.
+
 ## X7 재화별 속성 던전 · Claude 화면용 합성 예시
 
 [결정과 후보 구분](weekly-dungeon.md). 숫자는 연동 예시이고 실제 지급값이나 실행 API가 아니다. list, saveDeck, autoDeck, start, move, pause, resume, finish, sweep을 분리한다. 목록의 던전 하나와 층 하나만 발췌했다. 별·변이는 입장 시점 값으로 고정하는 안이다. 금액은 10진 문자열, ratioBp는 만분율. result는 종료 응답 예시다.

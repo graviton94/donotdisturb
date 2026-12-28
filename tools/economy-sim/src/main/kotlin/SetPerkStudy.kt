@@ -11,7 +11,7 @@ private fun edit(members: List<String>) = StarSet("relay",members,"burstPermille
 
 internal class PerkCase(val set: String, val name: String, val book: SetBook, val relay: StarSet = StarEvolution.relay)
 
-/** Every effect that was tried. The picks are the first replacement of each set. */
+/** Every effect that was tried. */
 internal val perkCases = buildList {
     fun set(id: String, relay: StarSet, book: (SetPerk) -> SetBook, vararg perks: SetPerk) {
         add(PerkCase(id,"shipped",SetBook(),relay))
@@ -32,9 +32,10 @@ internal val perkCases = buildList {
     set("media",edit(listOf("camera","gallery","dance")),{ SetBook(relay=it) },SetPerk("media",500,1500),SetPerk("media",300,1000))
 }
 
-internal val picks = SetBook(SetPerk("battery",4,3),SetPerk("blaze",1000,3000),SetPerk("pasteAt",4,3),SetPerk("rate",250,750))
+/** The sets of before 12-28, two effects each: what every pick is compared with. */
+internal fun RuleSet.oldSets() = copy(setPlay=SetBook(),relay=StarEvolution.relay)
 
-/** Two finished sets at once: today's effects against the picks, both from the same account. */
+/** Two finished sets at once: the old effects against the base sets of the game, both from the same account. */
 internal fun setPairStudy(folder: File, out: File) {
     val rules = simRules()
     val ids = listOf("firewall","ignition","relay","cascade")
@@ -58,8 +59,8 @@ internal fun setPairStudy(folder: File, out: File) {
                 })
                 return run to burst
             }
-            val old = play(rules) ?: continue
-            val new = play(rules.copy(setPlay=picks,relay=edit(editTrio))) ?: continue
+            val old = play(rules.oldSets()) ?: continue
+            val new = play(rules) ?: continue
             results += listOf(profile,seed,day,s.level,ids[i]+"+"+ids[j],2,"Save","picks",old.first.swipes,new.first.swipes,
                 old.first.fever,new.first.fever,old.first.triples,new.first.triples,old.first.bursts,new.first.bursts,0,0,old.second,new.second,0,0)
         }
@@ -69,8 +70,8 @@ internal fun setPairStudy(folder: File, out: File) {
 }
 
 internal fun setPerkStudy(folder: File, out: File, only: String?) {
-    val rules = simRules()
-    require(screenOnly && rules==RuleSet.growthV1())
+    require(screenOnly && simRules()==RuleSet.growthV1())
+    val rules = simRules().oldSets()
     val files = folder.listFiles()!!.filter { it.extension=="json" }.sortedBy { it.name }
     check(files.isNotEmpty())
     val cases = perkCases.filter { only==null || it.set in only.split(",") }

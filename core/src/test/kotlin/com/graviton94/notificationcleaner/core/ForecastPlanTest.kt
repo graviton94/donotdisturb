@@ -4,14 +4,14 @@ import kotlin.test.*
 import kotlinx.serialization.json.*
 
 class ForecastPlanTest {
-    private val e = Engine(RuleSet.growthV1())
+    private val e = Engine(RuleSet.oldSets())
     private val t = 100*DAY_MS
     private val s = checkNotNull(growthFixture(e,"plan",t))
     private fun obj(str: String) = Json.parseToJsonElement(str).jsonObject
 
     @Test fun bothDirectionsUseTheOriginalPairAndPayOnce() {
         for (first in listOf(2L,3L)) {
-            val w = WebSession.growthV1(s,t)
+            val w = oldSession(s,t)
             assertEquals("possible",obj(w.snapshot(t)).getValue("forecastPlan").jsonObject["phase"]!!.jsonPrimitive.content)
             val a = obj(w.swipe(first,t))
             assertFalse("planBonusPermille" in a)
@@ -71,7 +71,7 @@ class ForecastPlanTest {
             }
         }
         assertNull(e.plans(full.copy(swipes=11),t).firstOrNull { it.first==2L })
-        val w = WebSession.growthV1(full,t)
+        val w = oldSession(full,t)
         assertEquals(5,obj(w.snapshot(t)).getValue("forecastPlan").jsonObject.getValue("sourceSlot").jsonPrimitive.int)
         val ready = obj(w.swipe(2,t)).getValue("state").jsonObject
         assertEquals("game_match",ready.getValue("nextRefill").jsonArray.first().jsonPrimitive.content)
@@ -80,7 +80,7 @@ class ForecastPlanTest {
 
     @Test fun stageWarningDoesNotConsumeAForecastSlotOrPayEarly() {
         val start = checkNotNull(growthFixture(e,"planStage",t))
-        val w = WebSession.growthV1(start,t)
+        val w = oldSession(start,t)
         fun checkLane(state: JsonObject, phase: String, countdown: Int, app: String) {
             val plan = state.getValue("forecastPlan").jsonObject
             assertEquals(phase,plan.getValue("phase").jsonPrimitive.content)
@@ -94,7 +94,7 @@ class ForecastPlanTest {
         }
         for (left in 2..4) {
             val state = start.copy(rhythm=Rhythm(untilStage=left))
-            checkLane(obj(WebSession.growthV1(state,t).snapshot(t)),"possible",left,"game_match")
+            checkLane(obj(oldSession(state,t).snapshot(t)),"possible",left,"game_match")
         }
         val a = obj(w.swipe(2,t))
         checkLane(a.getValue("state").jsonObject,"ready",1,"game_match")

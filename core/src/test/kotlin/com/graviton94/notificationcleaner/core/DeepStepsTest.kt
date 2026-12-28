@@ -65,18 +65,35 @@ class DeepStepsTest {
 
     @Test fun realGaugeAndPreviewAgreeAndNeverOverflow() {
         val s=state(200)
-        val w=WebSession.growthV1(s,now)
+        val old=Engine(RuleSet.oldSets())
+        val w=oldSession(s,now)
         val preview=Json.parseToJsonElement(w.deckPreview(s.active)).jsonObject
         val plan=preview.getValue("starPlans").jsonArray.map { it.jsonObject }
             .single { it["id"]==JsonPrimitive(set.id) && it["tier"]==JsonPrimitive(2) }
         assertEquals(400,plan.getValue("mastery").jsonObject.getValue("nextPeak").jsonPrimitive.int)
         assertEquals(102,plan.getValue("value").jsonPrimitive.int)
-        val swipe=e.swipe(s,2,now,true)!!
+        val swipe=old.swipe(s,2,now,true)!!
         assertEquals(102,swipe.setGaugeAdded[set.id])
         val receipt=Json.parseToJsonElement(w.swipe(2,now)).jsonObject
         val source=receipt.getValue("effectSources").jsonArray.single { it.jsonObject["id"]==JsonPrimitive(set.id) }.jsonObject
         assertEquals(plan["value"],source["value"])
-        assertEquals(10000,e.swipe(s.copy(feverGaugeBp=9999),2,now,true)!!.state.feverGaugeBp)
-        assertNull(e.swipe(s.copy(freeSwipes=1),2,now,true)!!.setGaugeAdded[set.id])
+        assertEquals(10000,old.swipe(s.copy(feverGaugeBp=9999),2,now,true)!!.state.feverGaugeBp)
+        assertNull(old.swipe(s.copy(freeSwipes=1),2,now,true)!!.setGaugeAdded[set.id])
+    }
+
+    @Test fun masteryGrowsSharesAndLeavesCountsAlone() {
+        fun deep(id: String): Pair<StarSet,GameState> {
+            val set=StarEvolution.set(e.rules,id)
+            return set to state(200).copy(active=set.members,appLevels=set.members.associateWith { 200 }).withAccount { it.copy(premium=set.members.associateWith { 5 }) }
+        }
+        for ((id,shown,used) in listOf(Triple("ignition",3600,"blaze" to 3600),Triple("cascade",900,"rate" to 900),Triple("firewall",3,"battery" to 3),Triple("relay",2,"reply" to 2))) {
+            val (set,s)=deep(id)
+            assertEquals(shown,set.amount(s,true),id)
+            assertEquals(used.second,SetPlay.read(e.rules,s).perk(used.first),id)
+            val plan=Json.parseToJsonElement(WebSession.growthV1(s,now).deckPreview(s.active)).jsonObject.getValue("starPlans").jsonArray
+                .map { it.jsonObject }.single { it["id"]==JsonPrimitive(id) && it["tier"]==JsonPrimitive(2) }
+            assertEquals(shown,plan.getValue("value").jsonPrimitive.int)
+            assertEquals(set.deepens,"mastery" in plan)
+        }
     }
 }

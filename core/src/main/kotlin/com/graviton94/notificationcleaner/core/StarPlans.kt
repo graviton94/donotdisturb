@@ -19,7 +19,7 @@ internal fun starPlans(e: Engine, s: GameState, history: SetHistory, run: String
         addJsonObject {
             put("id",set.id); put("tier",tier); put("activeTier",set.tier(s))
             put("unit",set.unit); put("value",if (tier==1) set.low else if (e.rules.deepSteps) set.boosted(set.depth(s)) else set.high)
-            if (e.rules.deepSteps && tier == 2) {
+            if (e.rules.deepSteps && tier == 2 && set.deepens) {
                 val depth = set.depth(s)
                 val next = 100L shl depth
                 putJsonObject("mastery") {
@@ -139,7 +139,7 @@ internal fun starCombinations(e: Engine, s: GameState): JsonArray = buildJsonArr
             put("blocked",prep.blocked?.name)
             put("costP",prep.cost?.toString())
             put("costPShort",prep.cost?.let { short(it) })
-            if (sets.any { it.id=="firewall" } && StarEvolution.fever in sets && e.rules.counterBp>0) put("counterBp",e.rules.counterBp)
+            if (sets.any { it.id=="firewall" } && sets.any { it.id=="ignition" } && e.rules.counterBp>0) put("counterBp",e.rules.counterBp)
             putJsonArray("payData") {
                 for (step in q.keepData.dataSteps) addJsonObject { put("app",step.id); put("star",step.star) }
             }

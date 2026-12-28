@@ -37,7 +37,9 @@ data class StarSet(val id: String, val members: List<String>, val unit: String, 
         return Int.SIZE_BITS - hundred.countLeadingZeroBits()
     }
 
-    fun boosted(depth: Int) = high + high * depth / 10
+    /** Mastery grows a share. A count (rows answered, spam to stop) stays what the card says. */
+    val deepens get() = unit != "replyCount" && unit != "guardNeed"
+    fun boosted(depth: Int) = if (deepens) high + high * depth / 10 else high
 
     fun amount(s: GameState, deep: Boolean = false) = when (tier(s)) { 2 -> if (deep) boosted(depth(s)) else high; 1 -> low; else -> 0 }
 }
@@ -51,7 +53,14 @@ object StarEvolution {
     private val accessible = listOf(chain,fever,phoneGuard)
     val relay = StarSet("relay",listOf("game_match","edit","game_dash"),"burstPermille",250,750)
     private val withRelay = accessible + relay
+    /** The fourth base set since 12-28. It keeps the id "relay" that saves, pictures and events already use. */
+    val talk = StarSet("relay",listOf("sms","reddit","chat"),"replyCount",1,2)
+    /** One effect a set (docs/balance/set-redesign.md). */
+    val baseBook = SetBook(guard=SetPerk("battery",4,3),fever=SetPerk("blaze",1000,3000),relay=SetPerk("reply",1,2),chain=SetPerk("rate",250,750))
+    private val base = listOf(chain,fever.copy(unit="feverPermille",low=1000,high=3000),phoneGuard.copy(unit="guardNeed",low=4,high=3),talk)
+    fun set(r: RuleSet, id: String) = setsFor(r).single { it.id == id }
     fun setsFor(r: RuleSet): List<StarSet> = when {
+        r.phoneGuard && r.relay === talk && r.setPlay == baseBook -> base
         !r.phoneGuard -> sets
         r.relay == null -> accessible
         r.relay === relay -> withRelay

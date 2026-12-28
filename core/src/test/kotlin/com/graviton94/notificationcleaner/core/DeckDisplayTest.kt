@@ -5,7 +5,7 @@ import kotlin.test.*
 
 class DeckDisplayTest {
     private val now = 100 * DAY_MS
-    private val engine = Engine(RuleSet.growthV1().copy(skillPlay=true,mutationLinks=true,relayPair=true))
+    private val engine = Engine(RuleSet.oldSets().copy(skillPlay=true,mutationLinks=true,relayPair=true))
     private fun fixture(kind: String) = checkNotNull(growthFixture(engine,kind,now))
     private fun json(text: String) = Json.parseToJsonElement(text).jsonObject
     private fun snapshot(s: GameState) = json(WebSession(engine,s,now).snapshot(now))
