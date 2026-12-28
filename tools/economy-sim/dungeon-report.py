@@ -24,3 +24,20 @@ with (src/'d-control/dungeon.csv').open() as data, (dest/'dungeon-power.csv').op
         low,high = [max(0,min(20,1+(int(row[k])-4500)//1350)) for k in ('minPower','maxPower')]
         out.writerow([row[k] for k in ('profile','seed','day','firstPair','firstSingle','minSingle',
                       'minPair','validPools','minPower','maxPower')] + [low,high,3*((3*high+1)//2)])
+
+with (dest/'dungeon-injections.csv').open('w', newline='') as output:
+    out = csv.writer(output,lineterminator='\n')
+    out.writerow(['case','profile','seed','firstGrantDay','total','reset_day','sync_day','league_21500','lv124_day','peak'])
+    for mode in ['control','wallet','files','wallet-half','files-half']:
+        def load(name):
+            with (src/('d-'+mode)/(name+'.csv')).open() as handle:
+                return list(csv.DictReader(handle))
+        for r in load('seeds'):
+            def same(row):
+                return (r['profile'],r['seed']) == (row['profile'],row['seed'])
+            days = [x for x in load('dungeon') if same(x)]
+            assert len(days)==84
+            league, = [x for x in load('leagues') if same(x)]
+            first = next((x['day'] for x in days if int(x['injected'])>0),'')
+            out.writerow([mode,r['profile'],r['seed'],first,days[-1]['injected'],r['reset_day'],
+                          r['sync_day'],league['league_21500'],r['lv124_day'],r['peak']])

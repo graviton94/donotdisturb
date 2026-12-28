@@ -28,8 +28,22 @@ X11 400회 권유, 60분 Best 무과금과 월 10만 각 시드 1. 합성 계정
 ```sh
 ./gradlew -p tools/economy-sim installDist
 export SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1 SIM_GROWTH_V1=1 SIM_MILESTONES=1 SIM_FIRST_MOVES=400 SIM_PACE=normal
-for m in control wallet files; do
+for m in control wallet files wallet-half files-half; do
   SIM_DUNGEON=$m tools/economy-sim/build/install/economy-sim/bin/economy-sim launch-v1 out/d-$m 84 1 Free,Spend100 Best
 done
 python3 tools/economy-sim/dungeon-report.py out docs/balance/late-growth-data
 ```
+
+## 성장 재화 단독 상한 시험
+
+[원자료](late-growth-data/dungeon-injections.csv). 각 계정의 무주입 결과가 X11 동일 시드 metrics 파일과 바이트 단위로 일치했다. 매주 한 번 상한을 몰아 지급하는 가정으로 던전 자체 플레이는 생략했다. 주 구간은 D1~7부터 12개로 고정했다. 달력상 13주에 걸치는 경우와 실제로 깨는 층·플레이 시간 차감은 미검증이다. P는 wallet에만, 파일은 filesExact에만 넣어 runEarned나 lifetime을 직접 올리지 않았다. 일말 지급 가능액이 0이면 다음 날 다시 본다.
+
+|경우|무과금 첫 지급일 / Lv124 경과일 / D84 최고|월 10만 첫 지급일 / Lv124 경과일 / D84 최고|
+|---|---|---|
+|무주입|없음 / 67.00 / 133|없음 / 49.34 / 142|
+|두 종류 가능, D7 이후 주 3분 P|7 / 65.17 / 135|7 / 46.33 / 145|
+|두 종류 가능, D9 이후 파일 15%|9 / 65.33 / 131|13 / 49.34 / 142|
+|단일 포함 가능, 주 1.5분 P|27 / 65.01 / 131|8 / 50.00 / 138|
+|단일 포함 가능 후 이틀 이상, 파일 7.5%|31 / 67.00 / 131|13 / 49.34 / 142|
+
+모두 첫 동기화 12.01일, 21,500점 D27/D8 그대로였다. 3분 P는 월 10만 Lv124가 3일 당겨졌다. 절반안도 무과금이 약 2일 당겨지고 월 10만은 늦어졌다. 절반안은 개방 조건도 바꾼 조합이라 금액만의 효과가 아니다. 15% 파일은 무과금이 1.67일 빨라졌다. **권고는 파일 상한 7.5%부터 재검토, P 상한은 1.5분 이하여도 추가 시드 확인 전 확정 보류**다. 앞의 층별 CSV는 비교용 원안이고 절반안은 P초와 파일 비율만 절반으로 본다. 실제 배포 설정은 없다.

@@ -34,14 +34,17 @@ internal class DungeonSensitivity(private val mode: String) {
         }.sorted()
         val week = (day-1)/7
         var result = s
-        val eligible = firstPair > 0 && paid != week
-        if (eligible && mode == "wallet" && day >= 7 && s.earnRate.signum()>0) {
-            amount += s.earnRate * BigInteger.valueOf(3)
-            result = s.copy(wallet=s.wallet+s.earnRate*BigInteger.valueOf(3))
+        val reduced = mode.endsWith("-half")
+        val eligible = firstPair > 0 && paid != week && (!reduced || firstSingle > 0)
+        val divisor = BigInteger.valueOf(if (reduced) 2 else 1)
+        if (eligible && mode in setOf("wallet","wallet-half") && day >= 7 && s.earnRate.signum()>0) {
+            val bonus = s.earnRate * BigInteger.valueOf(3) / divisor
+            amount += bonus
+            result = s.copy(wallet=s.wallet+bonus)
             paid = week
         }
-        if (eligible && mode == "files" && day >= 9 && tl.resetDays.isNotEmpty()) {
-            val bonus = engine.backupFilesExact(s) * BigInteger.valueOf(15) / BigInteger.valueOf(100)
+        if (eligible && mode in setOf("files","files-half") && day >= 9 && (!reduced || day >= firstSingle+2) && tl.resetDays.isNotEmpty()) {
+            val bonus = engine.backupFilesExact(s) * BigInteger.valueOf(15) / BigInteger.valueOf(100) / divisor
             if (bonus.signum()>0) {
                 val n = s.backup.filesExact + bonus
                 val cap = BigInteger.valueOf(Long.MAX_VALUE)
