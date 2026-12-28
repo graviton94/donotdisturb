@@ -222,7 +222,9 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     val stopPaidAfterDay = System.getenv("SIM_STOP_PAID_AFTER_DAY")?.toInt()
     require(stopPaidAfterDay == null || stopPaidAfterDay in 1..days)
     val earlyStop = stopPaidAfterDay?.let { ";stopPaidAfterDay=$it" }.orEmpty()
-    val signature = (if (milestones) "milestones=1;" else "") + "launch-v1;schema=9;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop" +
+    val parameters = listOf("SIM_PACE", "SIM_FIRST_MOVES", "SIM_ONE_STAR")
+        .mapNotNull { key -> System.getenv(key)?.let { "$key=$it;" } }.joinToString("")
+    val signature = parameters + (if (milestones) "milestones=1;" else "") + "launch-v1;schema=9;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop" +
         (if (simLiveRules) ";preset=v3" else "") + if (System.getenv("SIM_GROWTH_V1") == "1") ";growthV1=true" else ""
     out.mkdirs()
     val manifest = File(out, "parameters.txt")
@@ -251,12 +253,14 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
         val runs = File(path, "$filename.runs")
         val levels = File(path, "$filename.levels")
         val leagueFile = File(path, "$filename.leagues")
-        if ((!milestones || leagueFile.isFile) && runs.isFile && levels.isFile && weeksFile.isFile && main.isFile && ad.isFile && chain.isFile && span.isFile && (!screenOnly || actions.isFile)) return@forEach
+        if ((pace.isEmpty() || File(path, "$filename.pacing").isFile) && (!milestones || leagueFile.isFile) && runs.isFile && levels.isFile && weeksFile.isFile && main.isFile && ad.isFile && chain.isFile && span.isFile && (!screenOnly || actions.isFile)) return@forEach
         val horizon = if (case.resets) days else minOf(30, days)
         val feel = LaunchFeel(horizon)
-        val tl = playDays(case.seed.toLong(), horizon, DayPlan(), case.resets, payer = case.payer,
+        val tl = playDays(case.seed.toLong(), horizon, if (pace == "short") DayPlan(1,12) else DayPlan(), case.resets, payer = case.payer,
             slots = case.profile.slots, stopPaidAfterDay = stopPaidAfterDay, audit = feel, input = case.input)
         feel.closeOpenRun(horizon)
+        if (pace.isNotEmpty()) storeCompletedCase(File(path, "$filename.pacing"),
+            tl.pacingRows.joinToString("\n", postfix = "\n") { "${case.key},$it" })
         if (milestones) storeCompletedCase(leagueFile, case.key + "," +
             RankLeague.opens.joinToString(",") { feel.reached[it]?.toString().orEmpty() } + "\n")
         val end = tl.lastAppDay ?: horizon.toDouble()
@@ -313,6 +317,7 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
         Triple("levels.csv", "profile,seed,input,level,first_day", "levels"))
     if (milestones) outputs += Triple("leagues.csv", "profile,seed,input," +
         RankLeague.opens.joinToString(",") { "league_$it" }, "leagues")
+    if (pace.isNotEmpty()) outputs += Triple("pacing.csv", "profile,seed,input,day,peak,level,moves,wallet,left,plateau,tenLevel,tenMoves,units,resets", "pacing")
     if (screenOnly) outputs += Triple("screen-actions.csv", "profile,seed,input,action,item,count", "screen-actions")
     for ((file, header, extension) in outputs) {
         File(out,file).bufferedWriter().use { writer ->
