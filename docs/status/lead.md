@@ -455,3 +455,7 @@ firebase deploy --project "$DEPLOY_PROJECT" --only firestore:rules
 ```
 
 원본은 `ccr-balance-port`의 `docs/balance/play-verification.md` §1·§3과 `docs/balance/ranked-server.md` §2다. 이 절은 실행 순서이며 현재 상태는 사용자 승인 대기다.
+
+## Codex X12 · X11-29 교차 검토
+
+[통합 cdc54e35와 두 시드 추적](../balance/codex-set-check.md). JVM 545건 통과. 저축 재평가는 비교용으로 유지하고 X11 날짜표 확정 뒤 장기 교차 검증한다.
