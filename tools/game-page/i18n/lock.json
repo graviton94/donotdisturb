@@ -2712,6 +2712,282 @@
 "3672150604",
 "b4bd8b683c"
 ],
+"ui:dg_apps": [
+"816f1a5a8b",
+"28ca699306"
+],
+"ui:dg_auto": [
+"48bc46f64c",
+"bab5b975fb"
+],
+"ui:dg_can": [
+"df2954d8f0",
+"3bbd0dd63e"
+],
+"ui:dg_data": [
+"4516c8192d",
+"6c21d6d07f"
+],
+"ui:dg_deck": [
+"2dfaab670c",
+"aa5cf34ddb"
+],
+"ui:dg_deck_t": [
+"1f77073722",
+"9028eaf453"
+],
+"ui:dg_done": [
+"a06ec2a7a9",
+"bcaf651299"
+],
+"ui:dg_drop": [
+"02e3577cbe",
+"ac86d82f2d"
+],
+"ui:dg_drop_q": [
+"c7d929db96",
+"717b224751"
+],
+"ui:dg_drop_w": [
+"55ad78e58f",
+"c87e79ec50"
+],
+"ui:dg_edit": [
+"eec1d5b7ee",
+"ba4b1061b3"
+],
+"ui:dg_enough": [
+"201a821fd6",
+"67d2ca001b"
+],
+"ui:dg_ent": [
+"ae2729bdc7",
+"f2b8f504b3"
+],
+"ui:dg_f": [
+"f01e497db3",
+"48f7167a6c"
+],
+"ui:dg_files": [
+"c51dd09097",
+"38efb032d2"
+],
+"ui:dg_fill": [
+"12797fbf93",
+"28235ebdcc"
+],
+"ui:dg_first": [
+"f1532a62d2",
+"504e852159"
+],
+"ui:dg_floor": [
+"75574c7998",
+"05e6da2b86"
+],
+"ui:dg_full": [
+"67b61f67fe",
+"ca9c1cdb53"
+],
+"ui:dg_gate": [
+"0c8cfd3151",
+"bd0be58e92"
+],
+"ui:dg_go": [
+"015693f709",
+"b436f967d3"
+],
+"ui:dg_hero_a": [
+"d807662f72",
+"11171c07b8"
+],
+"ui:dg_hero_b": [
+"57ca866473",
+"3be1b38c6a"
+],
+"ui:dg_hero_done": [
+"f25e871273",
+"387cc69718"
+],
+"ui:dg_in": [
+"b52bd0f4d4",
+"143384714b"
+],
+"ui:dg_k_daily": [
+"70bf5e83a0",
+"af475f0aeb"
+],
+"ui:dg_k_media": [
+"f7ef5b338e",
+"3d7c801acd"
+],
+"ui:dg_k_money": [
+"7d759e6ba8",
+"b8ead20295"
+],
+"ui:dg_k_social": [
+"198a93f893",
+"1c23d03227"
+],
+"ui:dg_k_work": [
+"322b6d7bca",
+"0571c47aa5"
+],
+"ui:dg_kinds": [
+"fbb5097be7",
+"b6cd15d5eb"
+],
+"ui:dg_left": [
+"290db8ef9f",
+"afca16a035"
+],
+"ui:dg_look": [
+"313c5e5ed9",
+"5b15b21aa6"
+],
+"ui:dg_mon": [
+"0ef22fcfc3",
+"3b8b11eafa"
+],
+"ui:dg_n1": [
+"e61a8446ee",
+"7a30cd70f3"
+],
+"ui:dg_n1b": [
+"4e2b7b722a",
+"8f6bb71a6b"
+],
+"ui:dg_n2": [
+"d0b1d6107c",
+"d0b8d363f3"
+],
+"ui:dg_n2b": [
+"3da5ccd66f",
+"c2b4819093"
+],
+"ui:dg_n3": [
+"12a0f0d7f1",
+"d6a2e3fc32"
+],
+"ui:dg_n3b": [
+"441bbdcba8",
+"3166568e97"
+],
+"ui:dg_need_floor": [
+"7bffc259fa",
+"9d78cee4c8"
+],
+"ui:dg_new": [
+"cf9a32679d",
+"d32e445dd2"
+],
+"ui:dg_new_b": [
+"ad13f2dabb",
+"aef21c9158"
+],
+"ui:dg_once": [
+"4a0c36c5d5",
+"6ed52a977e"
+],
+"ui:dg_p": [
+"0ecb4d9b9f",
+"d2cf3cc972"
+],
+"ui:dg_pieces": [
+"c3ab1c248e",
+"139958b260"
+],
+"ui:dg_power": [
+"29d29ea158",
+"482feea771"
+],
+"ui:dg_r_best": [
+"faa1b5545b",
+"8b15ffcc5f"
+],
+"ui:dg_r_left": [
+"b459d48bec",
+"3bc3d12b7a"
+],
+"ui:dg_r_mine": [
+"e2889543a4",
+"b8419603ec"
+],
+"ui:dg_r_need": [
+"ea4bafb3a8",
+"05e6da2b86"
+],
+"ui:dg_r_next": [
+"ef115e323b",
+"780d8a56db"
+],
+"ui:dg_r_other": [
+"435bf1802e",
+"ef9243b8fd"
+],
+"ui:dg_r_part": [
+"e9b273c05d",
+"593a02e8dd"
+],
+"ui:dg_r_swept": [
+"586daa1dd4",
+"55f2993b68"
+],
+"ui:dg_r_up": [
+"9210ecfd40",
+"2d1c10fd5e"
+],
+"ui:dg_r_was": [
+"dfb3292b63",
+"2385e01870"
+],
+"ui:dg_rest": [
+"003c045579",
+"40590bf080"
+],
+"ui:dg_resume": [
+"6e58d57459",
+"c7360ab0c9"
+],
+"ui:dg_rl_lv": [
+"f36966722f",
+"2cd9c4e694"
+],
+"ui:dg_rl_lv2": [
+"0b61a9c58f",
+"7ccbb23c5f"
+],
+"ui:dg_rl_st": [
+"d497f5dc6b",
+"4953395b7f"
+],
+"ui:dg_rl_st2": [
+"483baf920f",
+"75c8c4481e"
+],
+"ui:dg_short": [
+"59c81ddcb1",
+"ada20ccfc7"
+],
+"ui:dg_stay": [
+"94058648cc",
+"38e751feaa"
+],
+"ui:dg_sweep": [
+"6eae1c10c7",
+"71dd865120"
+],
+"ui:dg_t": [
+"f16a2d9b93",
+"664c984a44"
+],
+"ui:dg_use": [
+"e6b0bd1599",
+"b7490359f9"
+],
+"ui:dg_was": [
+"d6023386a4",
+"29f1fead08"
+],
 "ui:display": [
 "648506db7a",
 "4082bafa85"
