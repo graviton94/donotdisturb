@@ -6,6 +6,8 @@
 
 currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·currentLevel·stars·mutation과 selectedIds를 조합한다. 예를 들어 현재 장착한 변이는 {"grade":1,"category":"Media","synergyActive":true}로 표현한다. 이번 주 종류 허용 여부와 시너지가 실제 켜지는 조건을 분리한다.
 
+[독립 JSON 예시](x7-screen-example.json)는 층별 CSV 원안 기준 발췌본이다. partialList는 문서용 생략 표시다. 전체 응답에서는 후보 전부를 내리고, session.snapshot은 중단 시에도 유지한다. baseCounts에 현재 변이 후보를 더하지 않는다.
+
 ```json
 {
   "weekId": "2026-W53",
@@ -18,7 +20,16 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
       "eligibility": {
         "reason": "ready",
         "minimumPerKind": 5,
-        "ownedMinimum": 6
+        "ownedMinimum": 6,
+        "baseCounts": {
+          "Work": 6,
+          "Daily": 6,
+          "Social": 6,
+          "Media": 6,
+          "Money": 6
+        },
+        "policy": "allSinglesAndPairs",
+        "mutationCountsTowardUnlock": false
       },
       "categories": [
         "Work",
@@ -31,11 +42,11 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
       "floors": [
         {
           "floor": 5,
-          "goalP": "100000",
-          "recommendedPower": 5000,
+          "goalP": "7943282348",
+          "recommendedPower": 9900,
           "gate": true,
           "reward": {
-            "data": "5"
+            "data": "8"
           },
           "weeklyCleared": true,
           "claimedFirst": true,
@@ -50,42 +61,60 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
             "peak": 9,
             "stars": 0,
             "mutation": null,
-            "currentLevel": 1
+            "currentLevel": 1,
+            "baseCategory": "Work"
           },
           {
             "id": "memo",
             "peak": 10,
             "stars": 1,
             "mutation": null,
-            "currentLevel": 8
+            "currentLevel": 8,
+            "baseCategory": "Work"
           },
           {
             "id": "flash",
             "peak": 3,
             "stars": 0,
             "mutation": null,
-            "currentLevel": 0
+            "currentLevel": 0,
+            "baseCategory": "Daily"
           },
           {
             "id": "recorder",
             "peak": 6,
             "stars": 0,
             "mutation": null,
-            "currentLevel": 0
+            "currentLevel": 0,
+            "baseCategory": "Daily"
           },
           {
             "id": "weather",
             "peak": 4,
             "stars": 0,
             "mutation": null,
-            "currentLevel": 2
+            "currentLevel": 2,
+            "baseCategory": "Daily"
           },
           {
             "id": "settings",
             "peak": 12,
             "currentLevel": 3,
             "stars": 0,
-            "mutation": null
+            "mutation": null,
+            "baseCategory": "Daily"
+          },
+          {
+            "id": "game_monster",
+            "peak": 100,
+            "currentLevel": 0,
+            "stars": 5,
+            "mutation": {
+              "grade": 1,
+              "category": "Daily",
+              "synergyActive": false
+            },
+            "baseCategory": "Game"
           }
         ],
         "autoDeck": [
@@ -95,7 +124,7 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
           "recorder",
           "weather"
         ],
-        "power": 5100,
+        "power": 11500,
         "synergyKinds": [
           "Daily"
         ],
@@ -105,7 +134,8 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
           "flash",
           "recorder",
           "weather"
-        ]
+        ],
+        "partialList": true
       },
       "session": {
         "sessionId": "example",
@@ -113,9 +143,42 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
         "status": "paused",
         "movesTotal": 10,
         "movesLeft": 3,
-        "earnedP": "78000",
-        "goalP": "200000",
-        "canResume": true
+        "earnedP": "78000000000",
+        "goalP": "177827941004",
+        "canResume": true,
+        "entryRevision": 13,
+        "snapshot": [
+          {
+            "id": "alarm",
+            "peak": 9,
+            "stars": 0,
+            "mutation": null
+          },
+          {
+            "id": "memo",
+            "peak": 10,
+            "stars": 1,
+            "mutation": null
+          },
+          {
+            "id": "flash",
+            "peak": 3,
+            "stars": 0,
+            "mutation": null
+          },
+          {
+            "id": "recorder",
+            "peak": 6,
+            "stars": 0,
+            "mutation": null
+          },
+          {
+            "id": "weather",
+            "peak": 4,
+            "stars": 0,
+            "mutation": null
+          }
+        ]
       }
     }
   ],
@@ -125,9 +188,10 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
     "cleared": true,
     "ratioBp": 10000,
     "received": {
-      "data": "5"
+      "data": "8"
     }
-  }
+  },
+  "exampleOnly": true
 }
 ```
 
