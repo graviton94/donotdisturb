@@ -204,25 +204,27 @@ async function run() {
     const startBySwipe = ({ px, py }) => swipe(Math.max(1, px - 78), py, Math.min(viewport.width - 1, px + 82), py);
     // the guide may already have moved past its first line (greet -> world) by the time this looks; before the start it reads 'done'
     const greetReady = () => page.waitForFunction(() => document.getElementById('boot')?.hidden && !['done', undefined].includes(window.__onb?.().step), null, { timeout: 10_000 });
-    startBySwipe(startButton);
-    try { await greetReady(); }
-    catch (error) {
-      if (error.name !== 'TimeoutError') throw error;
-      // a second swipe over a game that did start lands on the guide and wedges it: retry only while the title is still up
-      if (await page.evaluate(() => document.getElementById('boot')?.hidden)) await greetReady();
-      else {
-      await foregroundGame(true);
-      const retry = await awaitTouchable('#boot.title #boot-go', 10_000, true);
-      logTitleTouch(retry);
-      startBySwipe(retry);
-      try { await greetReady(); }
-      catch (again) {
-        if (again.name !== 'TimeoutError') throw again;
+    // The page keeps the pointer events it got. A slide the emulator cut (no pointerup) or never delivered says nothing about the game and is
+    // made again; two whole slides that do not start the game are a failure of the title.
+    const slideArrived = events => events.some(e => /^up:/.test(e));
+    let spot = startButton, whole = 0;
+    for (let slide = 1; ; slide++) {
+      await page.evaluate(() => { window.__boot.ptr = []; });
+      startBySwipe(spot);
+      try { await greetReady(); break; }
+      catch (error) {
+        if (error.name !== 'TimeoutError') throw error;
+        // a second swipe over a game that did start lands on the guide and wedges it: retry only while the title is still up
+        if (await page.evaluate(() => document.getElementById('boot')?.hidden)) { await greetReady(); break; }
         const why = await page.evaluate(() => ({ step: window.__onb?.().step ?? null, boot: document.getElementById('boot')?.className,
           bootHidden: document.getElementById('boot')?.hidden, vn: !document.getElementById('vn')?.hidden,
           sheet: document.querySelector('#sheet.open')?.dataset.kind || '', bootStage: window.__boot?.stage || '', bootErrors: (window.__boot?.errors || []).slice(0, 4), pointer: window.__boot?.ptr || [] }));
-        throw new Error('Title start did not reach the greet step · ' + JSON.stringify(why));
-      }
+        if (slideArrived(why.pointer)) whole++;
+        console.log('::notice::Fresh touch title slide ' + slide + (slideArrived(why.pointer) ? ' arrived but did not start: ' : ' was cut by the emulator: ') + JSON.stringify(why.pointer));
+        if (whole >= 2 || slide >= 5) throw new Error('Title start did not reach the greet step · ' + JSON.stringify({ slide, whole, ...why }));
+        await foregroundGame(true);
+        spot = await awaitTouchable('#boot.title #boot-go', 10_000, true);
+        logTitleTouch(spot);
       }
     }
     const initial = await read('snapshot');

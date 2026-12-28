@@ -24,6 +24,12 @@ assert.equal(eligible({ ...done, bulkUpgrade: false }, panel([7, 1], true)), tru
 assert.equal(eligible({ ...done, fiveUpgrades: true }, panel([5, 1])), false);
 console.log('PASS six upgrade gate cases');
 
+const arrived = new Function(src.match(/const slideArrived = .*/)[0] + '\nreturn slideArrived;')();
+assert.equal(arrived(['down:119', 'touchstart', 'cancel:119', 'touchcancel']), false);   // CI 52303916012
+assert.equal(arrived([]), false);
+assert.equal(arrived(['down:119s', 'touchstart', 'up:279s', 'touchend']), true);
+console.log('PASS a slide the emulator cut is told from one the title ignored');
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {

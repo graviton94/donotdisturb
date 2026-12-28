@@ -137,6 +137,25 @@ class Probe(qa['Recovery']):
             self.shell('svc', 'wifi', 'enable')
 
 
+def why_no_form(d):
+    """The screenshots stay in the artifact, so the log itself has to say whether the form was up. Prints no page text."""
+    with urllib.request.urlopen('http://127.0.0.1:9222/json', timeout=5) as r:
+        for tab in json.load(r):
+            try:
+                place = json.loads(tab.get('description') or '{}')
+            except ValueError:
+                place = {}
+            print('WebView', tab.get('type'), tab.get('url', '').split('?')[0][:60],
+                  {k: place.get(k) for k in ('attached', 'visible', 'empty', 'width', 'height', 'screenX', 'screenY')})
+    windows = d.shell('dumpsys', 'window', 'windows', check=False)
+    print('App windows', len(re.findall(r'Window #\d+ Window\{[^}]*' + re.escape(PKG), windows)),
+          re.findall(r'mCurrentFocus=.*', d.shell('dumpsys', 'window', check=False))[:1],
+          re.findall(r'mWakefulness=\w+', d.shell('dumpsys', 'power', check=False))[:1])
+    log = d.adb('logcat', '-d', '-v', 'brief', '-s', 'Ads:V', 'UserMessagingPlatform:V', 'Consent:D').decode(errors='replace')
+    for line in log.splitlines()[-14:]:
+        print('  ', re.sub(r'[0-9A-Fa-f]{12,}', '#', line)[:200])
+
+
 def run():
     require(os.getenv('GITHUB_ACTIONS') == 'true' and os.getenv('RUNNER_ENVIRONMENT') == 'github-hosted',
             'GitHub-hosted runner only')
@@ -198,6 +217,10 @@ def run():
                         return spot['action'], consent['tap_point'](place, spot)
                 return 'none', None
 
+            began = time.monotonic()   # a slow emulator can take longer than the quiet period to put the form up
+            while look()[0] == 'none' and time.monotonic() - began < 60:
+                time.sleep(4)
+            print('Form after', round(time.monotonic() - began), 's more')
             for attempt in (1, 2, 3):
                 Path(f'build/evidence/eea-{attempt}.png').write_bytes(d.adb('exec-out', 'screencap', '-p'))
                 action, point = look()
@@ -227,10 +250,13 @@ def run():
                 matches = [x for x in tree.iter('node') if x.get('package') == PKG and
                            x.get('text', '').strip().lower() in ('reject all', 'decline all', 'do not consent', '모두 거부')]
                 if len(matches) != 1:
-                    return False
+                    print('EEA accessibility tree: reject buttons', len(matches))
+                    time.sleep(1)
+                    continue
                 x, y, right, bottom = map(int, re.findall(r'\d+', matches[0].get('bounds')))
                 d.shell('input', 'tap', str((x+right)//2), str((y+bottom)//2))
                 return True
+            why_no_form(d)
             return False
         code = consent['run'](d, reject=answer, measure=lambda: consent['measured'](d))
         if code:
