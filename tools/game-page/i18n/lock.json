@@ -1436,6 +1436,10 @@
 "fa1da4eb65",
 "fa1da4eb65"
 ],
+"ui:book_after_reset": [
+"d9b9e6bab2",
+"6690bccaa4"
+],
 "ui:book_can_buy": [
 "d0ce812b50",
 "d512995de0"
@@ -7450,7 +7454,7 @@
 ],
 "ui:run_apps": [
 "d50e2de5e4",
-"75110320ea"
+"03c21acd9f"
 ],
 "ui:run_apps_n": [
 "24e2ce9904",
@@ -7458,7 +7462,7 @@
 ],
 "ui:run_level": [
 "8d4034d2f0",
-"90257965c5"
+"0a05cdd79f"
 ],
 "ui:run_time": [
 "770604d6b2",

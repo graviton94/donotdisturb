@@ -515,6 +515,7 @@
  "app_book": "앱 도감",
  "book_progress": "{0}/{1} 수집",
  "book_collected": "수집률 {0}%",
+ "book_after_reset": "초기화 {0}번",
  "book_opens_lv": "Lv {0}부터 쓸 수 있어요",
  "book_opens_reset": "초기화를 {0}번 하면 열려요",
  "mission_done": "미션 완료: {0}",
