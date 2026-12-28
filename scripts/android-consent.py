@@ -1,0 +1,88 @@
+"""X4. Fresh, disposable, Firebase-enabled debug AVD only.
+python3 scripts/android-consent.py --fresh-avd emulator-5554
+Leave the form unanswered until prompted. Exit 2 means incomplete, not passed.
+This examines SDK logs, not packets. Do not use an AVD shared with other apps.
+"""
+import argparse
+import re
+import time
+from dnd_emulator import Device, PKG, require
+
+EVENT = re.compile(r'logging event|event logged|uploading (?:data|events?|bundle)|'
+                   r'successful upload|uploading data|network upload|sending event|'
+                   r'event recorded|saving event|logging .*event:', re.I)
+STATE = re.compile(r'analytics=(on|off|waiting)\b')
+
+
+def inspect(lines, pid, rejected=False):
+    states = []
+    signals = events = 0
+    for line in lines:
+        entry = re.match(r'^[VDIWEF]/(Consent|FA-SVC|FA)\s*\(\s*(\d+)\):\s*(.*)', line)
+        if not entry:
+            continue
+        tag, source, msg = entry.groups()
+        if source != pid and tag != 'FA-SVC':
+            continue
+        if tag == 'Consent':
+            states.extend(STATE.findall(msg))
+        else:
+            if tag == 'FA':
+                signals += 1
+            if EVENT.search(msg) and 'measurement is disabled' not in msg.lower():
+                events += 1
+    require(events == 0, f'Found {events} event or upload log lines. Inspect the isolated AVD.')
+    require('on' not in states, 'Analytics enabled without consent')
+    if rejected:
+        require(states and states[-1] == 'off', 'No fresh off decision after rejection')
+    else:
+        require(signals and states, 'Inconclusive: FA or Consent logs missing')
+    return states
+
+
+def run(device):
+    props = ['log.tag.FA', 'log.tag.FA-SVC']
+    original = {p: device.shell('getprop', p) for p in props}
+
+    def mark():
+        token = 'dndX4' + str(time.monotonic_ns())
+        device.shell('log', '-t', 'DndQa', token)
+        return token
+
+    def read(token):
+        require(device.shell('pidof', PKG) == pid, 'App process changed')
+        log = device.adb('logcat', '-d', '-v', 'brief', '-s', 'DndQa:I', 'Consent:D',
+                         'FA:V', 'FA-SVC:V').decode(errors='replace')
+        require(token in log, 'Observation start lost from log buffer')
+        return log.split(token, 1)[1].splitlines()
+
+    try:
+        for p in props:
+            device.shell('setprop', p, 'VERBOSE')
+        start = mark()
+        pid = device.launch('--ez', 'consent_eea', 'true')
+        time.sleep(15)
+        shown = input('Leave unanswered. Is the EEA form visible? [yes/no] ').strip()
+        require(shown in ('yes', 'no'), 'Need an explicit observation')
+        split = mark()
+        inspect(read(start), pid)
+        print('Before response: 0 event/upload lines with FA and Consent signals.')
+        if shown == 'no':
+            print('INCOMPLETE: test ID did not show a form. Repeat rejection on an internal installation.')
+            return 2
+        require(input('Reject all purposes, return to the game, swipe, then type rejected: ').strip()
+                == 'rejected', 'Rejection not confirmed')
+        time.sleep(20)
+        inspect(read(start), pid)  # include the entire transition, even the gap between markers
+        inspect(read(split), pid, rejected=True)
+        print('After rejection: analytics=off and 0 event/upload lines.')
+        return 0
+    finally:
+        for key, value in original.items():
+            device.shell('setprop', key, value or "''")
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--fresh-avd', required=True)
+    raise SystemExit(run(Device(parser.parse_args().fresh_avd)))
