@@ -4,22 +4,130 @@
 
 [결정과 후보 구분](weekly-dungeon.md). 숫자는 연동 예시이고 실제 지급값이나 실행 API가 아니다. list, saveDeck, autoDeck, start, move, pause, resume, finish, sweep을 분리한다. 목록의 던전 하나와 층 하나만 발췌했다. 별·변이는 입장 시점 값으로 고정하는 안이다. 금액은 10진 문자열, ratioBp는 만분율. result는 종료 응답 예시다.
 
+currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·currentLevel·stars·mutation과 selectedIds를 조합한다. 예를 들어 현재 장착한 변이는 {"grade":1,"category":"Media","synergyActive":true}로 표현한다. 이번 주 종류 허용 여부와 시너지가 실제 켜지는 조건을 분리한다.
+
 ```json
 {
-  "weekId":"2026-W53","nextResetUtc":"2027-01-04T00:00:00Z","revision":14,
-  "dungeons":[{
-    "dungeonId":"data","unlocked":true,"eligibility":{"reason":"ready","minimumPerKind":5,"ownedMinimum":6},
-    "categories":["Work","Daily"],"entriesLeft":2,"entriesTotal":3,"floorCount":20,"bestEver":5,
-    "floors":[{"floor":5,"goalP":"100000","recommendedPower":5000,"gate":true,"reward":{"data":"5"},
-               "weeklyCleared":true,"claimedFirst":true,"canSweep":true}],
-    "deck":{"slots":5,"eligibleApps":["alarm","memo","flash","recorder","weather","settings"],
-            "autoDeck":["alarm","memo","flash","recorder","weather"],"power":5100,"synergyKinds":["Daily"],
-            "apps":[{"id":"alarm","peak":9,"stars":0,"mutation":null},{"id":"memo","peak":10,"stars":1,"mutation":null},
-                    {"id":"flash","peak":3,"stars":0,"mutation":null},{"id":"recorder","peak":6,"stars":0,"mutation":null},
-                    {"id":"weather","peak":4,"stars":0,"mutation":null}]},
-    "session":{"sessionId":"example","floor":6,"status":"paused","movesTotal":10,"movesLeft":3,"earnedP":"78000","goalP":"200000","canResume":true}
-  }],
-  "result":{"sessionId":"previous","floor":5,"cleared":true,"ratioBp":10000,"received":{"data":"5"}}
+  "weekId": "2026-W53",
+  "nextResetUtc": "2027-01-04T00:00:00Z",
+  "revision": 14,
+  "dungeons": [
+    {
+      "dungeonId": "data",
+      "unlocked": true,
+      "eligibility": {
+        "reason": "ready",
+        "minimumPerKind": 5,
+        "ownedMinimum": 6
+      },
+      "categories": [
+        "Work",
+        "Daily"
+      ],
+      "entriesLeft": 2,
+      "entriesTotal": 3,
+      "floorCount": 20,
+      "bestEver": 5,
+      "floors": [
+        {
+          "floor": 5,
+          "goalP": "100000",
+          "recommendedPower": 5000,
+          "gate": true,
+          "reward": {
+            "data": "5"
+          },
+          "weeklyCleared": true,
+          "claimedFirst": true,
+          "canSweep": true
+        }
+      ],
+      "deck": {
+        "slots": 5,
+        "eligibleApps": [
+          {
+            "id": "alarm",
+            "peak": 9,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 1
+          },
+          {
+            "id": "memo",
+            "peak": 10,
+            "stars": 1,
+            "mutation": null,
+            "currentLevel": 8
+          },
+          {
+            "id": "flash",
+            "peak": 3,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 0
+          },
+          {
+            "id": "recorder",
+            "peak": 6,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 0
+          },
+          {
+            "id": "weather",
+            "peak": 4,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 2
+          },
+          {
+            "id": "settings",
+            "peak": 12,
+            "currentLevel": 3,
+            "stars": 0,
+            "mutation": null
+          }
+        ],
+        "autoDeck": [
+          "alarm",
+          "memo",
+          "flash",
+          "recorder",
+          "weather"
+        ],
+        "power": 5100,
+        "synergyKinds": [
+          "Daily"
+        ],
+        "selectedIds": [
+          "alarm",
+          "memo",
+          "flash",
+          "recorder",
+          "weather"
+        ]
+      },
+      "session": {
+        "sessionId": "example",
+        "floor": 6,
+        "status": "paused",
+        "movesTotal": 10,
+        "movesLeft": 3,
+        "earnedP": "78000",
+        "goalP": "200000",
+        "canResume": true
+      }
+    }
+  ],
+  "result": {
+    "sessionId": "previous",
+    "floor": 5,
+    "cleared": true,
+    "ratioBp": 10000,
+    "received": {
+      "data": "5"
+    }
+  }
 }
 ```
 
