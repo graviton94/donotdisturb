@@ -3,7 +3,7 @@ from pathlib import Path
 import json,re,itertools,collections
 x=json.loads(Path('x7-screen-example.json').read_text())
 d=x['dungeons'][0]
-assert d['unlockLevel']==25 and 'minimumPerKind' not in d['eligibility']
+assert d['dungeonId']=='p' and d['unlockLevel']==25 and 'minimumPerKind' not in d['eligibility']
 assert set(d['deck']['selectedIds']) <= {a['id'] for a in d['deck']['eligibleApps']}
 apps=re.findall(r'^\s*app\("[^"]+".*?Category\.(\w+), (\d+)',next(Path('../../core').rglob('Content.kt')).read_text().split('val starter =')[0],re.M)
 for level in [24,25,40,60,79,80]:

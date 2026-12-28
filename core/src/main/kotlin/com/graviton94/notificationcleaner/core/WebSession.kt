@@ -41,6 +41,18 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             WebSession(Engine(RuleSet.growthV1()), state, now)
     }
 
+    private val dungeonConfig = engine.rules.setPlay?.dungeon
+    private val dungeonSession = dungeonConfig?.let { DungeonSession(it,engine) }
+
+    @Synchronized
+    fun dungeon(op: String, args: Map<String,String>, now: Long): String {
+        val game = dungeonSession ?: return """{"ok":false,"reason":"disabled"}"""
+        if (home != null || ranked != null) return """{"ok":false,"reason":"busy"}"""
+        val (updated, response) = game.act(state,op,args,now)
+        state = updated
+        return response
+    }
+
     private val baseEngine = engine
     private var mainEngine = engine
     val engine: Engine get() = ranked?.engine ?: mainEngine
@@ -244,6 +256,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
 
     /** Board, HUD and shop data. */
     fun snapshot(now: Long): String {
+        dungeonSession?.snapshot(state,now)?.let { return it.toString() }
         ranked?.let { return rankedSnap(it, now).toString() }
         val before = tick(now)
         val scenes = takeScenes(before, now, "snapshot")
@@ -1963,9 +1976,13 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     }
 
     /** Achievements with progress, held titles, 꾸미기 조각 and today's challenge keys. */
+    @Synchronized
     fun meta(now: Long): String {
-        val s = home ?: engine.tick(state, now).also { state = it }
+        val cfg = dungeonConfig?.takeIf { home == null && ranked == null }
+        val s = home ?: engine.tick(state, now).let { if (cfg == null) it else Dungeon.current(it,now,cfg) }.also { state = it }
         return buildJsonObject {
+            if (cfg != null && s.account.dungeon!!.high >= cfg.levels.values.minOrNull()!!)
+                put("dungeon",Dungeon.list(engine,s,cfg))
             putJsonArray("achievements") {
                 Achievement.entries.forEach { a -> val (v, g) = achGoal(s, a)
                     add(buildJsonObject { put("id", a.name); put("title", a.title); put("pieces", a.pieces); put("got", a.title in s.account.titles); put("now", minOf(v, g)); put("goal", g) }) }

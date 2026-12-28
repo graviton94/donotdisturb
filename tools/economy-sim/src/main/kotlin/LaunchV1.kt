@@ -322,6 +322,7 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     if (milestones) outputs += Triple("leagues.csv", "profile,seed,input," +
         RankLeague.opens.joinToString(",") { "league_$it" }, "leagues")
     if (System.getenv("SIM_DUNGEON") != null) outputs += Triple("dungeon.csv",
+        if (System.getenv("SIM_DUNGEON").startsWith("play-")) "profile,seed,input,day,dungeon,floor,moves,ratioBp,win,paid,high,deck" else
         "profile,seed,input,day,firstPair,firstSingle,minSingle,minPair,validPools,minPower,maxPower,injected,powers", "dungeon")
     if (pace.isNotEmpty()) outputs += Triple("pacing.csv", "profile,seed,input,day,peak,level,moves,wallet,left,plateau,tenLevel,tenMoves,units,resets", "pacing")
     if (screenOnly) outputs += Triple("screen-actions.csv", "profile,seed,input,action,item,count", "screen-actions")

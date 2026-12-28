@@ -12,7 +12,13 @@ state.resetLevel은 계정별 여는 레벨이다. 초기화 이력과 동기화
 - `activeCounterBp`, `starCombinations[].counterBp`, `ignitionExtraMs`는 안 옴.
 - `starPlans[].mastery`: 비율인 점화·연쇄에만 있음.
 
-## X7 재화별 속성 던전 · Claude 화면용 합성 예시
+## X7 · 격리 개발 서버만 활성
+
+DND_DUNGEON_TEST=1로 로컬 serve를 시작하고 저장 경로와 초기 저장을 생략한다. 기본은 꺼져 있다. meta.dungeon은 열린 던전이 있어야 내려간다. /api/dungeon?op=... 에 dungeonId와 직전 revision을 보낸다. saveDeck(ids 쉼표 구분), autoDeck, start(floor), move(sessionId,id), pause(sessionId), resume(sessionId), finish(sessionId), sweep(floor). 직전 요청과 인자가 같으면 응답 재사용, 더 오래된 revision은 거부한다. 별도 requestId는 필수가 아니다. 받은 최신 목록으로 revision을 갱신한다.
+
+[실제 개발 서버 응답 발췌](x7-dev-responses.json)는 각자 새 합성 저장으로 시작·성공·실패를 캡처한 것이다. 본편 수입률이 0이라 지급이 없다. state.dungeonRun의 earnedP·goalP는 문자열이다. 성공 또는 실패 마지막 move에도 state.dungeonRun과 result를 같이 주고 이후 snapshot은 본편이다. pause와 프로세스 복귀도 본편부터 시작한다. 구주 요청은 week, 낡은 요청은 revision. 첫 보상은 조각·데이터 1개만 시험 중이고 일반 지급과 분리한다. 화면용 P 예시와 데이터 단독 정산 예시의 재화가 다르다.
+
+### Claude 화면용 합성 예시
 
 [결정과 후보 구분](weekly-dungeon.md). 숫자는 연동 예시이고 실제 지급값이나 실행 API가 아니다. list, saveDeck, autoDeck, start, move, pause, resume, finish, sweep을 분리한다. 목록의 던전 하나와 층 하나만 발췌했다. 별·변이는 입장 시점 값으로 고정하는 안이다. 금액은 10진 문자열, ratioBp는 만분율. result는 종료 응답 예시다.
 
@@ -29,7 +35,7 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
   "revision": 14,
   "dungeons": [
     {
-      "dungeonId": "data",
+      "dungeonId": "p",
       "unlocked": true,
       "eligibility": {
         "reason": "ready",
@@ -59,7 +65,7 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
           "recommendedPower": 9900,
           "gate": true,
           "reward": {
-            "data": "8"
+            "p": "8"
           },
           "weeklyCleared": true,
           "claimedFirst": true,
@@ -202,12 +208,10 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
     "cleared": true,
     "ratioBp": 10000,
     "received": {
-      "data": "8"
+      "p": "8"
     },
-    "dungeonId": "data",
-    "first": {
-      "data": "2"
-    },
+    "dungeonId": "p",
+    "first": {},
     "status": "clear"
   },
   "exampleOnly": true

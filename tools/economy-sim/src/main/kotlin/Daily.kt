@@ -423,7 +423,8 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
     var weekRunPeak = 1
     val milestonesToRecord = listOf(1, 3, 5, 8, 12)
     fun reachedTarget(day: Int) = stopAtLv124 && day >= (audit?.throughDay ?: 0) && tl.level124Day != null
-    val trialDeck = System.getenv("SIM_DUNGEON")?.let { DungeonSensitivity(it) }
+    val playDeck = System.getenv("SIM_DUNGEON")?.takeIf { it.startsWith("play-") }?.let { DungeonPlayStudy(it) }
+    val trialDeck = System.getenv("SIM_DUNGEON")?.takeIf { playDeck==null }?.let { DungeonSensitivity(it) }
     var moves = 0
     var previousLevel = 1
     var since = 0.0
@@ -453,6 +454,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
         while (highestLevel < s.level) tl.levelDays[++highestLevel] = dayOf(t)
         if (s.appLevels === seenLevels) return
         trialDeck?.record(s)
+        playDeck?.record(s)
         seenLevels = s.appLevels
         for ((app, level) in s.appLevels) {
             tl.appBuys.putIfAbsent(app, dayOf(t))
@@ -781,6 +783,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 s.account.starVouchers, tl.resetDays.size).joinToString(",")
         }
         if (trialDeck != null) s = trialDeck.end(engine,s,day+1,tl)
+        if (playDeck != null) s = playDeck.end(engine,s,day+1,tl)
         tl.runDigitsByDay[day + 1] = s.runEarned.toString().length
         val week = day / 7 + 1
         tl.bestLevelByWeek[week] = maxOf(s.backup.bestLevel, s.level, tl.bestLevelByWeek[week] ?: 0)

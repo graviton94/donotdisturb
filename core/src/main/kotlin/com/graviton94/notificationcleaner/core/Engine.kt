@@ -534,6 +534,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         return if (s.backup.cloud.syncs == 0 && everResets(s) == 0L) maxOf(gate, rules.resetLevel) else rules.resetLevel
     }
 
+    private fun dungeonRecord(s: GameState) = if (rules.setPlay?.dungeon != null) Dungeon.remember(s) else s
+
     fun paidFactoryResets(s: GameState): Long = everResets(s)
 
     fun resetCadenceReady(s: GameState) =
@@ -976,7 +978,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun factoryReset(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? {
         if (s.level < resetLevelFor(s)) return null
         val paid = applyPrestigePass(s, now, resetFilesWithBooster(s, backupFilesExact(s)))
-        val account = PrestigeExchange.afterPrestige(rules, GrowthPath.seal(rules, s.rememberCollection()).copy(backupBoost = false),
+        val account = PrestigeExchange.afterPrestige(rules, GrowthPath.seal(rules, dungeonRecord(s.rememberCollection())).copy(backupBoost = false),
             exchange, factory = true, paid = paid.signum() > 0) ?: return null
         val files = s.backup.filesExact + paid
         val lifetime = s.backup.lifetimeExact + paid
@@ -1133,7 +1135,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         val gb = cloudGbExact(s, now)
         val collected = s.rememberCollection()
         val c = collected.backup.cloud
-        val account = PrestigeExchange.afterPrestige(rules, GrowthPath.seal(rules, collected), exchange, factory = false, paid = gb.signum() > 0)
+        val account = PrestigeExchange.afterPrestige(rules, GrowthPath.seal(rules, dungeonRecord(collected)), exchange, factory = false, paid = gb.signum() > 0)
             ?: return null
         val spendable = c.gbExact + applyPrestigePass(s, now, gb)
         val lifetime = c.lifetimeExact + gb

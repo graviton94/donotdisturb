@@ -243,6 +243,7 @@ data class Account(
     val rankBuild: String = "",
     val settledReturn: SettledReturn? = null,
     val profile: PlayerProfile = PlayerProfile(),
+    val dungeon: DungeonBook? = null,
 ) {
     fun stars(appId: String) = premium[appId] ?: 0
 }
