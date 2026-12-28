@@ -459,3 +459,7 @@ firebase deploy --project "$DEPLOY_PROJECT" --only firestore:rules
 ## Codex X12 · X11-29 교차 검토
 
 [통합 cdc54e35와 두 시드 추적](../balance/codex-set-check.md). JVM 545건 통과. 저축 재평가는 비교용으로 유지하고 X11 날짜표 확정 뒤 장기 교차 검증한다.
+
+## X11·X7 레벨 비교 · 83fe4553 기준
+
+[108조건 비교](../balance/day-pacing.md)와 [던전 계약](../balance/weekly-dungeon.md). 첫 회 Lv22와 파일 기준 Lv19 유지 권고, 400회 폐기. 긴 첫날 월10만 시드 1의 30.8일 정체 및 세션 말 레벨 관측 누락은 분리 검토한다. 운영 변경 없음.

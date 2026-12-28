@@ -1,0 +1,77 @@
+[
+  {
+    "entriesLeft": 2,
+    "result": {
+      "sessionId": "sample0",
+      "floor": 5,
+      "cleared": true,
+      "ratioBp": 10000,
+      "received": {
+        "data": "8"
+      },
+      "dungeonId": "data",
+      "first": {
+        "data": "2"
+      },
+      "status": "clear"
+    }
+  },
+  {
+    "entriesLeft": 2,
+    "result": {
+      "sessionId": "sample1",
+      "floor": 5,
+      "cleared": true,
+      "ratioBp": 10000,
+      "received": {
+        "data": "8"
+      },
+      "dungeonId": "data",
+      "first": {},
+      "status": "clear"
+    }
+  },
+  {
+    "entriesLeft": 2,
+    "result": {
+      "sessionId": "sample2",
+      "floor": 5,
+      "cleared": false,
+      "ratioBp": 7500,
+      "received": {
+        "data": "3"
+      },
+      "dungeonId": "data",
+      "first": {},
+      "status": "fail"
+    }
+  },
+  {
+    "entriesLeft": 2,
+    "result": {
+      "sessionId": "sample3",
+      "floor": 5,
+      "cleared": false,
+      "ratioBp": 4999,
+      "received": {
+        "data": "1"
+      },
+      "dungeonId": "data",
+      "first": {},
+      "status": "quit"
+    }
+  },
+  {
+    "entriesLeft": 2,
+    "result": {
+      "sessionId": "sample4",
+      "floor": 5,
+      "cleared": false,
+      "ratioBp": 0,
+      "received": {},
+      "dungeonId": "data",
+      "first": {},
+      "status": "quit"
+    }
+  }
+]
