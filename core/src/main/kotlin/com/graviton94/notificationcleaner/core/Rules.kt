@@ -101,7 +101,7 @@ data class RuleSet(
     val deepSteps: Boolean = false,
     val phoneGuard: Boolean = false,
     internal val counterBp: Int = 0,
-    internal val setPlay: Boolean = false,
+    val setPlay: SetBook? = null,
     internal val mutePlayForAudit: String? = null,
     internal val relay: StarSet? = null,
     val premiumMaxStars: Int = 5,
@@ -790,7 +790,7 @@ data class RuleSet(
 
         /** Single integration point for host, JVM server and economy runs. */
         fun growthV1() = play().copy(starMode = StarMode.PathTen, starGaugeOverflow = true,
-            growthEdition = 1, setPlay = true, phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true,
+            growthEdition = 1, setPlay = SetBook(), phoneGuard = true, relay = StarEvolution.relay, counterBp = 100, deepSteps = true, starChainChargeBp = 12, mutationTrialPilot = true, prestigeExchangePilot = true, deckUpgradePilot = true,
             megaBurstBonusPilot = true, lateChainGoalMoves = 50, lateChainGoalSyncs = 7,
             // First day (docs/balance/first-day.md): Lv 13 by swipe 45 and the first factory reset by swipe 128 for every style of play.
             deckCatchUp = true, firstRunMinSlots = 3, firstRunEarlyPro = true, firstRunStartPermille = 1_600, firstRunLatePermille = 6_000, replayShapePermille = 300,

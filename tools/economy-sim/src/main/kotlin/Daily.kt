@@ -48,6 +48,12 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
             counterBp=if (guard) base.counterBp else 0,relay=if (guard) base.relay else null)
     } else if (simLiveRules) com.graviton94.notificationcleaner.core.RuleSet.live()
         else com.graviton94.notificationcleaner.core.RuleSet()
+    // SIM_SET_BOOK=firewall:battery:4:2,relay:copy:50:100 and SIM_EDIT_SET=camera+edit+dance try replacement set effects.
+    System.getenv("SIM_SET_BOOK")?.takeIf { it.isNotEmpty() }?.split(",")?.map { it.split(":") }?.let { list ->
+        fun perk(id: String) = list.find { it[0]==id }?.let { com.graviton94.notificationcleaner.core.SetPerk(it[1],it[2].toInt(),it[3].toInt()) }
+        r = r.copy(setPlay=com.graviton94.notificationcleaner.core.SetBook(perk("firewall"),perk("ignition"),perk("relay"),perk("cascade")))
+    }
+    System.getenv("SIM_EDIT_SET")?.let { r = r.copy(relay=com.graviton94.notificationcleaner.core.StarEvolution.relay.copy(members=it.split("+"))) }
     System.getenv("SIM_RULES")?.split(",")?.filter { "=" in it }?.forEach { kv ->
         val (k, v) = kv.split("=")
         r = when (k.trim()) {

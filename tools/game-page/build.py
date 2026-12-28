@@ -67,6 +67,10 @@ for path in sorted((UI / "mascot-f").glob("f*.webp")):
     if webp_size(path) != (960, 1536): problems.append(f"{path.name} is {webp_size(path)}, must be (960, 1536) — rebuild with tools/commissions/miru_cuts.py")
 for name in ("l1", "l2"):
     if webp_size(UI / f"title-loop/{name}.webp")[1] < 1774: problems.append(f"title-loop/{name}.webp is shorter than 1774px")
+# event card slot levels are written in the page: they must stay the core's own (Rules.kt eventSlotSteps)
+_core = re.search(r"eventSlotSteps[^=]*= listOf\(([^)]*)\)", (pathlib.Path(__file__).resolve().parents[2] / "core/src/main/kotlin/com/graviton94/notificationcleaner/core/Rules.kt").read_text())
+_page = re.search(r"const EV_SLOT_LV = \[([^\]]*)\]", (pathlib.Path(__file__).resolve().parent / "game.tpl.html").read_text())
+if not _core or not _page or [int(x.split()[0]) for x in _core[1].split(",")] != [int(x) for x in _page[1].split(",")]: problems.append("EV_SLOT_LV differs from the core's eventSlotSteps")
 if problems: raise SystemExit("build check failed:\n  " + "\n  ".join(problems[:60]) + (f"\n  … {len(problems) - 60} more" if len(problems) > 60 else ""))
 swap = json.loads(i18n_check.SWAP.read_text()) if SWAP else {"apps": {}, "lines": []}
 spare = {}   # old name → new name

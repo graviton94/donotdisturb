@@ -298,6 +298,8 @@ fun main(args: Array<String>) {
     if (args.firstOrNull()=="copy-audit") return copyAudit(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull()=="relay-forecast") return relayForecastStudy(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull()=="forecast-choice") return forecastChoice(java.io.File(args[1]),args[2].toInt(),args[3].toInt())
+    if (args.firstOrNull()=="set-pairs") return setPairStudy(java.io.File(args[1]),java.io.File(args[2]))
+    if (args.firstOrNull()=="set-perks") return setPerkStudy(java.io.File(args[1]),java.io.File(args[2]),args.getOrNull(3))
     if (args.firstOrNull()=="set-play") return setPlayStudy(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull()=="second-deck") return secondDeck(java.io.File(args[1]),java.io.File(args[2]))
     if (args.firstOrNull() in listOf("integrated","mastery")) return integrated(java.io.File(args[1]),args[2].toInt(),args[3].toInt(),args[0]=="mastery",args.getOrNull(4)?.let { java.io.File(it) })
