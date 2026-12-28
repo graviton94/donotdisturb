@@ -32,9 +32,9 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
         "baseCounts": {
           "Work": 6,
           "Daily": 6,
-          "Social": 6,
+          "Social": 4,
           "Media": 6,
-          "Money": 6
+          "Money": 3
         },
         "policy": "highestLevel",
         "mutationCountsTowardUnlock": false,

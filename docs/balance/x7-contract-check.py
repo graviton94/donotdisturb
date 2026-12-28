@@ -67,3 +67,19 @@ for a in json.loads(Path('x7-results.json').read_text()):
   amount=partial(8,r['ratioBp'])
   assert r['received']==({'data':str(amount)} if amount else {}) and r['first']=={}
 print('OK')
+
+cap=collections.Counter(k for k,v in apps if int(v)<=d['eligibility']['highestLevel'])
+assert all(v<=cap[k] for k,v in d['eligibility']['baseCounts'].items())
+assert Path('x7-screen-example.json').read_text() in Path('api-changes.md').read_text()
+# Paused at rollover, then a late finish. The prior reservation cannot spend a new entry.
+m=Model();m.act('s',1,0,'start','a');m.act('p',1,1,'pause','a')
+m.week=2;m.remaining=3;m.open=None
+assert m.act('late',1,2,'clear','a')=='expired'
+assert m.act('late2',2,2,'clear','a')=='closed'
+assert m.remaining==3 and m.paid==0
+# Competing terminal requests with distinct keys against a single revision.
+for winner,other in [('clear','quit'),('quit','clear')]:
+ m=Model();m.act('s',1,0,'start','a');m.act('w',1,1,winner,'a',7500)
+ assert m.act('l',1,1,other,'a',7500)=='stale'
+ assert m.paid==(10 if winner=='clear' else 3)
+print('rollover, race and fixture OK')
