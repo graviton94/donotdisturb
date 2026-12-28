@@ -73,15 +73,20 @@ class Probe(qa['Recovery']):
         self.capture()
         require(self.evaluate(ready), 'Recovery card missing, obscured or clipped')
         self.evaluate("document.querySelector('#cf-ok').click(); JSON.stringify(true)")
+        # started is scoped to the game script. Use its exported QA accessor.
         for _ in range(30):
-            if self.evaluate("""JSON.stringify(!document.querySelector('#cf.on') &&
-                    document.querySelector('#boot')?.hidden &&
-                    ((typeof started !== 'undefined' && started) ||
-                     !!document.querySelector('#vn.on')?.getClientRects().length))"""):
+            flags = self.evaluate("""JSON.stringify((() => {
+                const qa = window.__mrest?.();
+                return {closed: !document.querySelector('#cf.on'),
+                        bootHidden: !!document.querySelector('#boot')?.hidden,
+                        started: !!qa?.started, guide: !!qa?.vn,
+                        hook: !!qa};
+            })())""")
+            if flags['closed'] and flags['bootHidden'] and (flags['started'] or flags['guide']):
                 print('Recovery card read and dismissed; board or guide started')
                 return
             time.sleep(.5)
-        raise RuntimeError('Game did not start after recovery confirmation')
+        raise RuntimeError('Post-confirm ' + str(flags))
 
     def restarts(self):
         for i in range(10):
