@@ -222,7 +222,7 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     val stopPaidAfterDay = System.getenv("SIM_STOP_PAID_AFTER_DAY")?.toInt()
     require(stopPaidAfterDay == null || stopPaidAfterDay in 1..days)
     val earlyStop = stopPaidAfterDay?.let { ";stopPaidAfterDay=$it" }.orEmpty()
-    val parameters = listOf("SIM_PACE", "SIM_FIRST_MOVES", "SIM_ONE_STAR", "SIM_DUNGEON")
+    val parameters = listOf("SIM_PACE", "SIM_FIRST_MOVES", "SIM_ONE_STAR", "SIM_DUNGEON", "SIM_LAST_HOLD_SESSIONS")
         .mapNotNull { key -> System.getenv(key)?.let { "$key=$it;" } }.joinToString("")
     val signature = parameters + (if (milestones) "milestones=1;" else "") + "launch-v1;schema=9;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop" +
         (if (simLiveRules) ";preset=v3" else "") + if (System.getenv("SIM_GROWTH_V1") == "1") ";growthV1=true" else ""

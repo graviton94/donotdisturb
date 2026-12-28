@@ -275,6 +275,7 @@ interface DailyAudit {
 
 // Offline sensitivity only. All defaults keep the existing launch policy.
 internal val pace = System.getenv("SIM_PACE").orEmpty()
+private val holdLimit = System.getenv("SIM_LAST_HOLD_SESSIONS")?.toInt()?.also { require(it > 0) }
 private val minMoves = System.getenv("SIM_FIRST_MOVES")?.toInt() ?: 0
 private fun trialAttendance(state: GameState, t: Long): GameState {
     val next = shop.claimAttendance(state, t)
@@ -692,7 +693,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             sinceReset++
             val sessionIndex = day * plan.sessions + session
             val scripted = audit?.prestigeAt(sessionIndex)
-            if (scripted == PrestigeChoice.Hold || (scripted == null && savingForLastApp(s))) continue
+            if (scripted == PrestigeChoice.Hold || (scripted == null && savingForLastApp(s) && (holdLimit == null || stallSessions < holdLimit))) continue
             val nearLastApp = screenOnly && engine.rules.progressionV3 && tl.lastAppDay == null &&
                 s.level in LATE_PRESTIGE_MIN_LEVEL until lastApp.unlockLevel
             // 2nd prestige: sync at the wall, when resets have stopped paying for a while.
