@@ -2,17 +2,17 @@
 // serve PORT …, then: node dungeontest.js PORT OUTDIR [lang] [width] [height]
 const { chromium } = require('playwright');
 const [PORT = '8765', OUT = '', LANG = 'ko', VW = '390', VH = '844'] = process.argv.slice(2);
-const CAT = { p: ['Money', 'Social'], data: ['Work', 'Daily'], files: ['Daily', 'Media'], pieces: ['Social', 'Media'] }, PAY = { p: f => ({ p: String(f) + '400000000' }), data: f => ({ data: String(Math.ceil(f * 1.5)) }), files: f => ({ files: String(f * 3) }), pieces: f => ({ pieces: String(Math.ceil(f / 5)) }) };
+const CAT = { p: ['Money', 'Social'], pieces: ['Work', 'Daily'], files: ['Daily', 'Media'], data: ['Social', 'Media'] }, PAY = { p: f => ({ p: String(f) + '400000000' }), data: f => ({ data: String(Math.ceil(f * 1.5)) }), files: f => ({ files: String(f * 3) }), pieces: f => ({ pieces: String(Math.ceil(f / 5)) }) };
 const POOL = { Work: ['alarm', 'memo', 'papago', 'duo', 'glints'], Daily: ['weather', 'flash', 'recorder', 'airbnb', 'ctaxi'], Money: ['calc', 'momo', 'pay', 'mall', 'paypal'], Social: ['phone', 'sms', 'contacts', 'zalo', 'reddit'], Media: ['camera', 'gallery', 'music', 'bigo', 'pin'] };
 const app = (id, i, k) => ({ id, peak: 142 - i * 13, stars: [3, 2, 0, 1, 0][i], mutation: null, currentLevel: 1, baseCategory: k });
 const dungeon = (id, best, left, x = {}) => {
-  const eligibleApps = CAT[id].flatMap(k => POOL[k].map((a, i) => app(a, i, k))); if (id === 'data') eligibleApps.push({ id: 'game_monster', peak: 104, stars: 5, mutation: { grade: 1, category: 'Daily', synergyActive: true }, currentLevel: 0, baseCategory: 'Game' });
+  const eligibleApps = CAT[id].flatMap(k => POOL[k].map((a, i) => app(a, i, k))); if (id === 'pieces') eligibleApps.push({ id: 'game_monster', peak: 104, stars: 5, mutation: { grade: 1, category: 'Daily', synergyActive: true }, currentLevel: 0, baseCategory: 'Game' });
   const autoDeck = eligibleApps.slice(0, 3).concat(eligibleApps.slice(5, 7)).map(a => a.id);
   return { dungeonId: id, unlocked: true, unlockLevel: 30, categories: CAT[id], entriesLeft: left, entriesTotal: 3, floorCount: 20, bestEver: best, session: null,
     floors: Array.from({ length: 20 }, (_, i) => ({ floor: i + 1, goalP: '1000000000', recommendedPower: 4500 + 1350 * i, gate: (i + 1) % 5 === 0, reward: PAY[id](i + 1), weeklyCleared: i + 1 === best, canSweep: i + 1 === best && left > 0 })),
     deck: { slots: 5, eligibleApps, autoDeck, selectedIds: autoDeck.slice(), power: 14100, synergyKinds: CAT[id] }, ...x };
 };
-const week = () => ({ weekId: '2026-W53', nextResetUtc: new Date(Date.now() + 2.7e8).toISOString(), revision: 14, dungeons: [dungeon('p', 9, 1), dungeon('files', 6, 3), dungeon('data', 7, 2), dungeon('pieces', 0, 3, { unlocked: false, unlockLevel: 45 })] });
+const week = () => ({ weekId: '2026-W53', nextResetUtc: new Date(Date.now() + 2.7e8).toISOString(), revision: 14, dungeons: [dungeon('p', 9, 1, { unlockLevel: 25 }), dungeon('files', 6, 3, { unlockLevel: 40 }), dungeon('pieces', 7, 2, { unlockLevel: 60 }), dungeon('data', 0, 3, { unlocked: false, unlockLevel: 80 })] });
 (async () => {
   const b = await chromium.launch(), bad = [], p = await b.newPage({ viewport: { width: +VW, height: +VH }, deviceScaleFactor: OUT ? 2 : 1 }), ok = (n, v) => { if (!v) bad.push(n); };
   p.on('pageerror', e => bad.push('error ' + e.message)); p.on('requestfailed', r => bad.push('missing ' + r.url())); p.on('response', r => r.status() === 404 && bad.push('404 ' + r.url()));
@@ -33,15 +33,17 @@ const week = () => ({ weekId: '2026-W53', nextResetUtc: new Date(Date.now() + 2.
     if (op === 'sweep') { d.entriesLeft--; if (!d.entriesLeft) d.floors.forEach(f => f.canSweep = false); result = { floor: a.floor, cleared: true, ratioBp: 10000, received: d.floors[a.floor - 1].reward }; }
     if (op === 'finish') { d.session = null; d.entriesLeft--; result = { floor: 9, cleared: false, ratioBp: 7830, received: { files: '10' } }; }
     return { ok: true, dungeon: w, result }; }); });
-  await tap('[data-dg=data]'); await p.waitForTimeout(300); ok('opens at the next floor', /8/.test(await T('.dg-rm.on b'))); await shot('d3');
+  await tap('[data-dg=pieces]'); await p.waitForTimeout(300); ok('opens at the next floor', /8/.test(await T('.dg-rm.on b'))); await shot('d3');
   await tap('.dg-rm.far'); await p.waitForTimeout(200); ok('a floor out of reach stays shut', /8/.test(await T('.dg-rm.on b')));
   await tap('.dg-rm.ok'); await p.waitForTimeout(200); ok('a cleared floor can be picked', /7/.test(await T('.dg-rm.on b'))); await tap('[data-dgf="8"]'); await p.waitForTimeout(200);
-  await tap('#dg-go'); await p.waitForTimeout(100); ok('start asks for the picked floor', await p.evaluate(() => { const [o, a] = asked[asked.length - 1]; return o === 'start' && a.floor === 8 && a.dungeonId === 'data' && a.revision === 14; }));
+  await tap('#dg-go'); await p.waitForTimeout(100); ok('start asks for the picked floor', await p.evaluate(() => { const [o, a] = asked[asked.length - 1]; return o === 'start' && a.floor === 8 && a.dungeonId === 'pieces' && a.revision === 14; }));
   await tap('[data-dgdeck]'); await p.waitForTimeout(300); await shot('d4');
   ok('best deck is on already', await p.$eval('#dg-auto', x => x.disabled));
-  await tap('.dg-dk [data-dgapp=alarm]'); await p.waitForTimeout(200); ok('an app comes out', await p.$$eval('.dg-box:nth-of-type(2) [data-dgapp], .dg-in', a => a.length) && await p.$$eval('.dg-in', a => a.length === 4)); ok('a short deck cannot start', await p.$eval('#dg-go', x => x.disabled)); await shot('d5');
+  await tap('.dg-dk [data-dgapp=alarm]'); await p.waitForTimeout(200); ok('an app comes out', await p.$$eval('.dg-box:nth-of-type(2) [data-dgapp], .dg-in', a => a.length) && await p.$$eval('.dg-in', a => a.length === 4)); ok('a short deck can still start', await p.$eval('#dg-go', x => !x.disabled)); await shot('d5');
   await tap('.dg-dk [data-dgapp=game_monster]'); await p.waitForTimeout(200); ok('another goes in', await p.$$eval('.dg-in', a => a.length === 5));
   const n = await p.evaluate(() => asked.length); await tap('.dk-t:not(.dg-in):not(.syn)[data-dgapp]'); await p.waitForTimeout(200); ok('a full deck asks to take one out', await p.evaluate(() => asked.length) === n);
+  for (let i = 0; i < 5; i++) { await tap('.dg-dk .dg-in[data-dgapp]'); await p.waitForTimeout(120); } ok('an empty deck cannot start', await p.$eval('#dg-go', x => x.disabled));
+  await p.evaluate(() => { const d = __dungeon().dungeons.find(x => x.dungeonId === 'pieces'); window.keep = d.deck.eligibleApps; d.deck.eligibleApps = []; __sheet('dungeon'); }); await p.waitForTimeout(500); await tap('[data-dg=pieces]'); await p.waitForTimeout(200); await tap('[data-dgdeck]'); await p.waitForTimeout(200); ok('no apps: the way to the shop', await p.$('.dg-nil + #dg-shop')); await shot('d13'); await p.evaluate(() => { __dungeon().dungeons.find(x => x.dungeonId === 'pieces').deck.eligibleApps = window.keep; __sheet('dungeon'); }); await p.waitForTimeout(500); await tap('[data-dg=pieces]'); await p.waitForTimeout(200); await tap('[data-dgdeck]'); await p.waitForTimeout(200);
   await tap('#dg-auto'); await p.waitForTimeout(200); ok('best deck', await p.$('.dg-in[data-dgapp=alarm]'));
   await tap('.dg-back'); await p.waitForTimeout(200); await tap('#dg-sweep'); await p.waitForTimeout(500); ok('claimed', await on()); await shot('d6'); await tap('#dg-z'); await p.waitForTimeout(200); ok('back to the list', await p.$('.dg-card'));
   // a run left in the middle, and one that failed
@@ -51,6 +53,6 @@ const week = () => ({ weekId: '2026-W53', nextResetUtc: new Date(Date.now() + 2.
   await p.evaluate(() => { __dungeon().dungeons.forEach(d => { d.entriesLeft = 0; d.floors.forEach(f => f.canSweep = false); }); __sheet('dungeon'); }); await p.waitForTimeout(600); ok('all done', await p.$$eval('.dg-card.end', a => a.length === 3)); await shot('d9');
   await tap('[data-dg=p]'); await p.waitForTimeout(300); ok('nothing left this week', await p.$eval('#dg-go', x => x.disabled)); await shot('d10');
   await tap('.dg-back'); await p.waitForTimeout(200); await tap('[data-chtab=week]'); await p.waitForTimeout(500); ok('other tabs still open', await p.$('#contest-go'));
-  await p.evaluate(() => __dgResult({ floor: 8, cleared: true, ratioBp: 10000, received: { data: '12' }, first: { data: '18' } }, 7)); await shot('d11');
+  await p.evaluate(() => __dgResult({ floor: 8, cleared: true, ratioBp: 10000, received: { pieces: '2' }, first: { pieces: '3' } }, 7)); await shot('d11');
   await b.close(); console.log(bad.length ? 'FAILED\n' + bad.join('\n') : 'dungeon ok'); process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.log('FAILED ' + e.message); process.exit(1); });

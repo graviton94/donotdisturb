@@ -1999,6 +1999,7 @@ button.it .t{text-align:center}
 /* deck: the game's own tiles; a crown marks a level that comes from the record */
 .dg-box{margin-bottom:10px;padding:12px 12px 13px;border-radius:18px;background:var(--g-card);border:1px solid var(--g-line);font-family:var(--font);color:var(--m-on-surface)}.dg-box h4{display:flex;align-items:center;justify-content:space-between;margin:0;font:800 14.5px/1.2 var(--font)}.dg-box h4 em{display:inline-flex;align-items:center;height:25px;padding:0 10px;border-radius:13px;background:#D9F6E3;color:#0E6B35;font:900 13px/1 var(--font);font-style:normal}.dg-box h4 em.lo{background:#FFE3DF;color:#A8200F}
 .dg-box h5{margin:13px 0 -1px}
+.dg-nil{margin:14px 0 10px;text-align:center;font:700 14px/1.4 var(--font)}#sheet #dg-shop{display:block;margin:0 auto 4px;min-width:132px}
 .dg-dk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:6px;margin-top:11px}#sheet .dg-dk .dk-t{height:110px;border-radius:16px;grid-gap:0}#sheet .dg-dk .dk-t>img{width:41px;height:41px;flex:none}#sheet .dg-dk .dk-t b{font-size:11.5px;margin-top:4px}
 .dg-lv{display:inline-flex!important;align-items:center;margin-top:4px;padding:3px 4px 3px 3px;border-radius:8px;background:#FFE9A8;color:#6B3E00!important;font:900 11px/1 var(--font)!important;letter-spacing:-.3px}#sheet .dg-dk .dg-lv img{width:11px;height:11px;margin:0 2px 0 0;border-radius:0}
 .dg-st{display:flex;height:12px;margin-top:3px}#sheet .dg-dk .dg-st img{width:12px;height:12px;margin:0 -1px;border-radius:0}#sheet .dg-dk .dk-t>.dg-mu{position:absolute;left:3px;top:3px;width:19px;height:19px;z-index:2;border-radius:0}
@@ -9659,9 +9660,9 @@ const dgTile = (d, a, cls = '') => {
 };
 const dgSlots = d => { const k = d.deck, in_ = k.selectedIds.map(id => k.eligibleApps.find(a => a.id === id)).filter(Boolean); return `<div class="dg-dk">${in_.map(a => dgTile(d, a, 'syn')).join('')}${'<div class="dk-t dg-no">+</div>'.repeat(Math.max(0, k.slots - in_.length))}</div>`; };
 const dgNum = n => Number(n).toLocaleString();
-function dgGoButton(d, label, quiet) {   // what stops a try is said on the button
-  const need = d.deck.slots - d.deck.selectedIds.length;
-  return `<button class="mbtn big ${quiet ? 'tonal' : 'gold' + (d.entriesLeft && need <= 0 ? ' shine cta' : '')}" id="dg-go" ${why(d.entriesLeft > 0 && need <= 0, d.entriesLeft ? $t('dg_fill', need) : $t('dg_mon'))}>${label}</button>`;
+function dgGoButton(d, label, quiet) {   // what stops a try is said on the button. Dungeons open by level, so a deck with empty slots may still go in
+  const any = d.deck.selectedIds.length > 0;
+  return `<button class="mbtn big ${quiet ? 'tonal' : 'gold' + (d.entriesLeft && any ? ' shine cta' : '')}" id="dg-go" ${why(d.entriesLeft > 0 && any, d.entriesLeft ? $t('dg_fill') : $t('dg_mon'))}>${label}</button>`;
 }
 function renderDgFloors(b, d) {
   const [c, name, art, cur] = DG[d.dungeonId], run = d.session?.canResume ? d.session : null, top = dgTop(d);
@@ -9695,11 +9696,11 @@ function renderDgDeck(b, d) {
   const best = k.autoDeck.length === ids.length && k.autoDeck.every(id => ids.includes(id)), syn = k.synergyKinds.filter(x => n[x]);
   b.innerHTML = `<div class="dg-rul"><p>${dgI('ui/crown')}<span>${$t('dg_rl_lv')}<b>${$t('dg_rl_lv2')}</b></span></p><p>${dgI('ui/set/ticket_star')}<span>${$t('dg_rl_st')}<b>${$t('dg_rl_st2')}</b></span></p></div>
     <div class="dg-box"><h4>${$t('dg_apps', d.categories.map(x => DG_KIND[x]?.[0]).join('·'), `${ids.length}/${k.slots}`)}<em>${$t('dg_power', dgNum(k.power))}</em></h4>${dgSlots(d)}${syn.length ? `<div class="dg-sy">${syn.map(x => dgKind(x, ' ' + n[x])).join('')}</div>` : ''}</div>
-    <div class="dg-box"><h4>${$t('dg_can')}</h4>${d.categories.map(c => { const l = k.eligibleApps.filter(a => kindOf(a) === c).sort((x, y) => ids.includes(y.id) - ids.includes(x.id) || y.peak - x.peak); return l.length ? `<h5>${dgKind(c)}</h5><div class="dg-dk">${l.map(a => dgTile(d, a, ids.includes(a.id) ? 'dg-in' : '')).join('')}</div>` : ''; }).join('')}</div>
+    <div class="dg-box"><h4>${$t('dg_can')}</h4>${k.eligibleApps.length ? '' : `<p class="dg-nil">${$t('dg_none')}</p><button class="btn gold" id="dg-shop">${$t('app_store')}</button>`}${d.categories.map(c => { const l = k.eligibleApps.filter(a => kindOf(a) === c).sort((x, y) => ids.includes(y.id) - ids.includes(x.id) || y.peak - x.peak); return l.length ? `<h5>${dgKind(c)}</h5><div class="dg-dk">${l.map(a => dgTile(d, a, ids.includes(a.id) ? 'dg-in' : '')).join('')}</div>` : ''; }).join('')}</div>
     <div class="goo dg-g"><div class="dg-two"><button class="mbtn tonal big" id="dg-auto" ${why(!best, $t('deck_auto_same'))}>${$t('dg_auto')}</button>${dgGoButton(d, $t('dg_use'))}</div></div>`;
   const save = async (op, args) => { const y = b.scrollTop; if (await dgDo(op, args)) { sfx.snap(); renderSheet(); b.scrollTop = y; } };
   b.querySelectorAll('[data-dgapp]').forEach(x => x.onclick = () => { const id = x.dataset.dgapp, on = ids.includes(id); if (!on && ids.length >= k.slots) return toast($t('dg_full', k.slots), 'info'); save('saveDeck', { ids: (on ? ids.filter(i => i !== id) : [...ids, id]).join(',') }); });
-  $('dg-auto').onclick = () => save('autoDeck', {}); $('dg-go').onclick = () => dgStart(null);
+  $('dg-auto').onclick = () => save('autoDeck', {}); if ($('dg-shop')) $('dg-shop').onclick = () => openSheet('shop'); $('dg-go').onclick = () => dgStart(null);
 }
 // a card over the board, Miru leaning on its top edge
 function dgCard(c, miru, h, big, body, go, cls = '') {
@@ -12075,7 +12076,7 @@ $('vn').querySelector('.vn-box').addEventListener('keydown', e => {
 });
 if (vnQ.length) vnPump = setInterval(vnTry, 700);
 window.__api = api; window.__load = () => loadPanel(); window.__goal = g => { GOAL = g; openQuickHelp('goal'); }; window.__srcfx = setSourceFx; window.__aq = (i, t, s, o, stamp) => { showAcquisition(i, t, s, true, o); const e = document.querySelector('#acquisition .aq-stamp'); if (e && stamp) e.textContent = stamp; }; window.__ico = ico; window.__stars = starsRow; window.__best = offerDouble;   // QA: receipt card mock-ups   // QA: show the goal card for a given goal
- window.__sheet = k => openSheet(k); window.__dg = f => { dgAsk = f; }; window.__dungeon = () => DGN(); window.__dgResult = (r, best) => { dgOpen('data'); dgResult(r, best); }; window.__medal = u => medalLater(() => masteryPop(u)); window.__near = u => medalLater(() => masteryNear(u), false); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
+ window.__sheet = k => openSheet(k); window.__dg = f => { dgAsk = f; }; window.__dungeon = () => DGN(); window.__dgResult = (r, best) => { dgOpen('pieces'); dgResult(r, best); }; window.__medal = u => medalLater(() => masteryPop(u)); window.__near = u => medalLater(() => masteryNear(u), false); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
 // S5 resting spot: between lines Miru sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
 // A red dot means she holds a tip (the next best action); a tap hears it, else one idle line. Hidden while she talks.
 function mrestTick() {

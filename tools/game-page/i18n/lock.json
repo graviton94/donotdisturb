@@ -2773,8 +2773,8 @@
 "38efb032d2"
 ],
 "ui:dg_fill": [
-"12797fbf93",
-"28235ebdcc"
+"5e59e5ceb3",
+"abd0262508"
 ],
 "ui:dg_first": [
 "f1532a62d2",
@@ -2884,6 +2884,10 @@
 "ad13f2dabb",
 "aef21c9158"
 ],
+"ui:dg_none": [
+"72bcb12d35",
+"62a5c5ab48"
+],
 "ui:dg_once": [
 "4a0c36c5d5",
 "6ed52a977e"
@@ -2894,7 +2898,7 @@
 ],
 "ui:dg_pieces": [
 "c3ab1c248e",
-"139958b260"
+"cc19b70e37"
 ],
 "ui:dg_power": [
 "29d29ea158",
