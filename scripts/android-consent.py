@@ -16,7 +16,7 @@ STATE = re.compile(r'analytics=(on|off|waiting)\b')
 
 def inspect(lines, pid, rejected=False):
     states = []
-    signals = events = 0
+    signals = events = unrelated = unassigned = 0
     for line in lines:
         entry = re.match(r'^[VDIWEF]/(Consent|FA-SVC|FA)\s*\(\s*(\d+)\):\s*(.*)', line)
         if not entry:
@@ -30,7 +30,22 @@ def inspect(lines, pid, rejected=False):
             if tag == 'FA':
                 signals += 1
             if EVENT.search(msg) and 'measurement is disabled' not in msg.lower():
-                events += 1
+                print('Event match', 'process' if source == pid else 'service',
+                      'package-listed' if PKG in msg else 'no-target-label',
+                      'upload' if 'upload' in msg.lower() else 'event')
+                # FA-SVC also records unrelated emulator packages. Only exclude an
+                # explicitly identified other package. Anonymous service rows stay inconclusive.
+                if tag == 'FA-SVC' and source != pid and PKG not in msg:
+                    if re.search(r'(?:app(?:_id)?[, :]+|package[=: ]+|: )(?:com|org|android)\.[a-zA-Z0-9_.]+', msg, re.I):
+                        unrelated += 1
+                    else:
+                        unassigned += 1
+                else:
+                    events += 1
+    print('SDK counts', 'rejected' if rejected else 'pre-answer',
+          'FA-lines', signals, 'attributed-events', events, 'other-service', unrelated,
+          'unknown-service', unassigned, 'consent', states)
+    require(not unassigned, 'Unattributed FA-SVC events; cannot certify absence')
     require(events == 0, f'Found {events} event or upload log lines. Inspect the isolated AVD.')
     require('on' not in states, 'Analytics enabled without consent')
     if rejected:

@@ -19,6 +19,9 @@ consent = runpy.run_path(str(root / 'android-consent.py'))
 
 class Probe(qa['Recovery']):
     def game(self, method, **args):
+        return self.evaluate('Game.call(' + json.dumps(method) + ',' + json.dumps(json.dumps(args)) + ')')
+
+    def evaluate(self, js):
         import websocket
         pid = self.shell('pidof', PKG)
         self.adb('forward', 'tcp:9222', 'localabstract:webview_devtools_remote_' + pid)
@@ -26,7 +29,6 @@ class Probe(qa['Recovery']):
             page = next(x for x in json.load(r) if 'appassets.androidplatform.net' in x['url'])
         ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=10, suppress_origin=True)
         try:
-            js = 'Game.call(' + json.dumps(method) + ',' + json.dumps(json.dumps(args)) + ')'
             ws.send(json.dumps(dict(id=1, method='Runtime.evaluate', params=dict(expression=js, returnByValue=True))))
             while True:
                 reply = json.loads(ws.recv())
@@ -34,6 +36,30 @@ class Probe(qa['Recovery']):
                     return json.loads(reply['result']['result']['value'])
         finally:
             ws.close()
+
+    def after_previous(self, older):
+        state = self.game('snapshot')
+        require(state['level'] == older.get('level', 1), 'Incorrect in-memory recovery')
+        self.notice()
+        self.game('attend')  # regular game call queues a save even for already-claimed attendance
+        time.sleep(2)
+
+    def notice(self):
+        deadline = time.monotonic()+45
+        while time.monotonic() < deadline:
+            if self.evaluate("JSON.stringify(!!document.querySelector('#boot-go')?.getClientRects().length)"):
+                self.evaluate("document.querySelector('#boot-go').click(); JSON.stringify(true)")
+                break
+            time.sleep(0.5)
+        seen = False
+        for _ in range(14):
+            if self.evaluate("JSON.stringify(!!document.querySelector('#toasts .toast.high')?.getClientRects().length)"):
+                seen = True
+                break
+            time.sleep(.35)
+        time.sleep(.45)
+        self.capture()
+        print('Recovery notice visible:', seen)
 
     def restarts(self):
         for i in range(10):
@@ -119,13 +145,23 @@ def run():
     d.start('MISSING')
     time.sleep(5)
     errors = []
-    def capture(prompt):
+    def capture():
         Path('build/evidence').mkdir(exist_ok=True)
         Path('build/evidence/' + case + '.png').write_bytes(d.adb('exec-out','screencap','-p'))
         print('::warning::Visual check pending for', case)
     # Save recovery, notice review and cloud checks are distinct. Never answer a visual question automatically.
-    qa['Recovery'].corrupt.__globals__['confirm'] = capture
-    for case, test in [('restart', d.restarts), ('clock', d.dates)] + [(v, None) for v in ('cut','missing','both')]:
+    d.capture = capture
+    qa['Recovery'].corrupt.__globals__['confirm'] = lambda prompt: d.notice()
+    if os.getenv('RECOVERY_ONLY') == '1':
+        d.game('attend')
+        time.sleep(2)
+        d.stop()
+        d.start('PRIMARY')
+        time.sleep(6)
+        checks = []
+    else:
+        checks = [('restart', d.restarts), ('clock', d.dates)]
+    for case, test in checks + [(v, None) for v in ('cut','missing','both')]:
         try:
             if test:
                 test()
@@ -135,7 +171,7 @@ def run():
                     require(d.game('snapshot')['level'] == 1, 'Wrong fresh level')
         except Exception as exc:
             errors.append(case)
-            print('::error::', case, type(exc).__name__)
+            print('::error::', case, type(exc).__name__, str(exc)[:100] if isinstance(exc, RuntimeError) else '')
     require(not errors, 'Checks failed: ' + ','.join(errors))
 
 

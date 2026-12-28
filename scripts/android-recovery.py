@@ -58,6 +58,10 @@ class Recovery(Device):
         require(saved.get('swipes', 0) > before, 'No committed swipe. Check overlay or energy.')
         return saved
 
+    def after_previous(self, older):
+        # A recovered session is in memory until the next game action saves it.
+        confirm('Enter the board, check the recovery notice and make a normal save. Ready?')
+
     def corrupt(self, case):
         self.stop()
         older = self.state(PREV)
@@ -77,7 +81,7 @@ class Recovery(Device):
             confirm('New game at level 1 visible without crash or automatic cloud replacement?')
         else:
             self.start('PREVIOUS', older.get('level', 1))
-            confirm('Recovery notice visible at the top?')
+            self.after_previous(older)
             require(self.state().get('level', 1) == older.get('level', 1), 'Wrong restored save')
             self.stop()
             self.start('PRIMARY', older.get('level', 1))

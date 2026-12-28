@@ -53,8 +53,10 @@ class Checks(unittest.TestCase):
         disabled = 'V/FA      (  42): App measurement is disabled'
         inspect([waiting, disabled], '42')
         inspect([off], '42', True)
+        inspect([waiting, disabled, 'V/FA-SVC (77): Logging event: app: com.android.settings'], '42')
         for extra in ['V/FA (42): Logging event (FE): launch',
                       'V/FA-SVC (77): Uploading data. app, uncompressed size',
+                      'V/FA-SVC (77): Logging event: app: io.github.graviton94.donotdisturb',
                       'D/Consent (42): analytics=on']:
             with self.subTest(extra=extra), self.assertRaises(RuntimeError):
                 inspect([waiting, disabled, extra], '42')
