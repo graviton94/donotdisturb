@@ -126,15 +126,64 @@ def run():
     if mode == 'X4':
         d = Device(serial)
         def answer():
-            d.shell('uiautomator', 'dump', '/data/local/tmp/eea.xml')
-            tree = ET.fromstring(d.shell('cat', '/data/local/tmp/eea.xml'))
-            matches = [x for x in tree.iter('node') if x.get('package') == PKG and
-                       x.get('text', '').strip().lower() in ('reject all', 'decline all', '모두 거부')]
-            if len(matches) != 1:
-                return False
-            x, y, right, bottom = map(int, re.findall(r'\d+', matches[0].get('bounds')))
-            d.shell('input', 'tap', str((x+right)//2), str((y+bottom)//2))
-            return True
+            import websocket
+            Path('build/evidence').mkdir(parents=True, exist_ok=True)
+            pid = d.shell('pidof', PKG)
+            d.adb('forward', 'tcp:9222', 'localabstract:webview_devtools_remote_' + pid)
+            # Only use on-screen controls exposed by the consent form. Do not
+            # set TCF preferences or invoke a consent callback from the test.
+            js = """(() => {
+                const visible = x => x.getClientRects().length && !x.disabled &&
+                    getComputedStyle(x).visibility === 'visible';
+                const controls = [...document.querySelectorAll('button,[role=button],a')].filter(visible);
+                for (const [action, choices] of [
+                    ['reject',['reject all','decline all','do not consent','refuse all','모두 거부','동의하지 않음']],
+                    ['manage',['manage options','manage choices','manage settings','옵션 관리']]]) {
+                    const found = controls.filter(e=>choices.includes((e.innerText||'').trim().toLowerCase()));
+                    if (found.length === 1) { found[0].click(); return action; }
+                }
+                return 'none';
+            })()"""
+            for attempt in (1, 2):
+                Path(f'build/evidence/eea-{attempt}.png').write_bytes(d.adb('exec-out', 'screencap', '-p'))
+                with urllib.request.urlopen('http://127.0.0.1:9222/json', timeout=5) as r:
+                    tabs = [x for x in json.load(r) if x.get('type') == 'page' and
+                            'appassets.androidplatform.net' not in x['url']]
+                action = 'none'
+                for tab in tabs:
+                    ws = websocket.create_connection(tab['webSocketDebuggerUrl'],timeout=8,suppress_origin=True)
+                    try:
+                        ws.send(json.dumps(dict(id=2,method='Runtime.evaluate',params=dict(expression=js,returnByValue=True))))
+                        while True:
+                            reply=json.loads(ws.recv())
+                            if reply.get('id') == 2:
+                                action=reply['result']['result'].get('value','none')
+                                break
+                    finally:
+                        ws.close()
+                    if action != 'none':
+                        break
+                print('EEA control:', action, 'extra WebViews:', len(tabs))
+                if action == 'reject':
+                    return True
+                if action == 'manage':
+                    time.sleep(3)
+                    continue
+                # Accessibility fallback. Some animated screens never become idle.
+                path = f'/sdcard/consent-{attempt}.xml'
+                d.shell('uiautomator', 'dump', '--compressed', path, check=False)
+                xml = d.shell('cat', path, check=False)
+                if not xml.strip().startswith('<'):
+                    return False
+                tree = ET.fromstring(xml)
+                matches = [x for x in tree.iter('node') if x.get('package') == PKG and
+                           x.get('text', '').strip().lower() in ('reject all', 'decline all', 'do not consent', '모두 거부')]
+                if len(matches) != 1:
+                    return False
+                x, y, right, bottom = map(int, re.findall(r'\d+', matches[0].get('bounds')))
+                d.shell('input', 'tap', str((x+right)//2), str((y+bottom)//2))
+                return True
+            return False
         code = consent['run'](d, reject=answer)
         if code:
             print('::warning::Rejection unverified. No unambiguous reject-all button.')

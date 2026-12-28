@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   debug:
-    if: ${{ inputs.vfx_apk_run_id == '' && github.event.before != 'f7d4b2e2c72254253f7fd2f560dd369eecbc1eff' }}
+    if: ${{ inputs.vfx_apk_run_id == '' && github.event.before != 'd2d78459bff9d06f762342aa3dc0b875cd5c7f9c' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -184,7 +184,7 @@ jobs:
 
 
   approved-avd:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/ccr-balance-port' && github.event.before == 'f7d4b2e2c72254253f7fd2f560dd369eecbc1eff'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ccr-balance-port' && github.event.before == 'd2d78459bff9d06f762342aa3dc0b875cd5c7f9c'
     env:
       RECOVERY_ONLY: "1"
     runs-on: ubuntu-latest
@@ -192,7 +192,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        probe: [X3, X4]
+        probe: [X4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -221,9 +221,9 @@ jobs:
           force-avd-creation: true
           script: python3 scripts/approved-avd.py ${{ matrix.probe }}
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.probe == 'X3'
+        if: always()
         with:
-          name: recovery-notices
+          name: eea-form
           retention-days: 2
           if-no-files-found: ignore
           path: build/evidence/*.png
