@@ -67,8 +67,9 @@ def run(device, reject=None):
         device.shell('log', '-t', 'DndQa', token)
         return token
 
-    def read(token):
-        require(device.shell('pidof', PKG) == pid, 'App process changed')
+    def read(token, baseline=False):
+        if not baseline:
+            require(device.shell('pidof', PKG) == pid, 'App process changed')
         log = device.adb('logcat', '-d', '-v', 'brief', '-s', 'DndQa:I', 'Consent:D',
                          'FA:V', 'FA-SVC:V').decode(errors='replace')
         require(token in log, 'Observation start lost from log buffer')
@@ -77,8 +78,18 @@ def run(device, reject=None):
     try:
         for p in props:
             device.shell('setprop', p, 'VERBOSE')
+        # Descriptive control only. Never subtract anonymous service activity.
+        require(not device.shell('pidof', PKG, check=False), 'Baseline requires stopped app')
+        control = mark()
+        time.sleep(20)
+        lines = read(control, baseline=True)
+        require(not device.shell('pidof', PKG, check=False), 'App launched during baseline')
+        print('Baseline 20s FA-SVC event-like rows',
+              sum('FA-SVC' in line and bool(EVENT.search(line)) for line in lines))
         start = mark()
         pid = device.launch('--ez', 'consent_eea', 'true')
+        require(pid.isdigit(), 'One app PID required')
+        print('Isolated app PID', pid)
         time.sleep(15)
         shown = 'auto' if reject else input('Leave unanswered. Is the EEA form visible? [yes/no] ').strip()
         require(shown in ('yes', 'no', 'auto'), 'Need an explicit observation')

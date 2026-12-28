@@ -30,3 +30,11 @@ java -Xmx384m -cp "$GRADLE_HOME/lib/groovy-3.0.22.jar:tools/economy-sim/build/in
 |56|3574 / 223|3650 / 469|
 
 v2는 Save.kt의 JSON 재직렬화와 무결성 확인이 추가된다. 두 크기 모두 v1보다 비용이 컸다. v2의 큰 입력이 작은 입력보다 빠르게 나온 단일 JVM 표본이라 비용이 크기에 비례한다고 볼 수 없다. 버전 간 비교이며 코드 최적화나 기기 지연 개선은 주장하지 않는다. 무결성 검사는 유지한다.
+
+## DT1 후속 · c293f3f3 통합 후 로컬 합성
+
+기존 52235297014 결과는 Dots 최종 조회에 따라 debug·smoke 성공, X3·X4·Fresh touch 두 테마 실패다. 하네스를 바꾼 뒤에는 CI·AVD를 실행하지 않았다.
+
+- CHROMIUM_PATH에 로컬 Chromium을 지정해 node scripts/test-fresh-ceremony.cjs 실행. 320×640 합성 화면 7건과 기존 강화 진입 조건 6건 통과. 준비된 #cer의 .l3-ok 또는 button.go만 입력한다. 가림·비활성·대기 상태에서는 뒤쪽을 누르지 않는다. 두 앱 이상 활성화와 한 앱 maxN≥5 등 실제 진입 조건을 유지했다. 화면이 원인이었다는 가설과 실제 5회 입력 성공은 별도 확인 대상이다.
+- python3 -B scripts/test-dnd-evidence.py 3건과 python3 -B scripts/test-dnd-emulator.py 4건 통과. X3는 확인창 닫힘, 부트 화면 숨김, __mrest의 started 또는 vn을 합성 6조건으로 대조했다. 실제 카드 가독성과 전환은 재시험 전이다.
+- X4는 앱이 꺼진 20초 동안 FA-SVC의 이벤트 유사 행 수를 기록한 뒤 단일 앱 PID를 확인한다. 시작 전 수치를 빼거나 미귀속 행을 무관 처리하지 않는다. 실제 거부 동작과 새로운 off 증거가 필요하다. DB 대조는 메모리 SQLite 합성 표만 사용했다. 추후 승인된 격리 환경에서 GMS와 앱 DB를 구분하고 스키마를 먼저 확인한다. app_id 열이 있는 표의 대상 패키지 행 수만 구간별 비교하며 없는 표·열·권한은 미확인으로 남긴다. 기기 DB, 실제 계정, 이벤트 원문에는 접근하지 않았다.
