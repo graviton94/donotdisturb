@@ -1215,6 +1215,10 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 /* level-up v3 (persona.md): one screen for a level that opens something or every fifth level; SD Miru behind the button */
 #l3m{position:fixed;left:50%;top:calc(var(--st,0px) + 92px);transform:translateX(-50%);z-index:88;pointer-events:none;display:flex;align-items:center;gap:10px;min-width:220px;max-width:calc(100% - 32px);padding:8px 18px 8px 10px;border-radius:22px;overflow:hidden;background:var(--m-s-low,#fff);color:var(--m-on-surface,#1d1b26);box-shadow:0 10px 28px #0004,inset 0 0 0 2px #FFD36B}
 #l3m[hidden]{display:none}
+#l3m.in{left:12px;top:calc(var(--st,0px) + 5px);transform:none;gap:7px;min-width:0;padding:2px 10px 2px 6px;border-radius:17px;box-shadow:0 3px 10px #0003,inset 0 0 0 2px #FFD36B}
+#l3m.in .l3m-md{width:34px;height:30px}#l3m.in .l3m-md>b{font-size:13px;-webkit-text-stroke-width:2px}
+#l3m.in .l3m-tx{display:flex;align-items:center}#l3m.in .l3m-tx i{flex:none;font-size:15px;-webkit-text-stroke-width:3px}
+#l3m .l3m-ic{display:flex;align-items:center;font:800 12px/1 var(--font)}#l3m .l3m-ic>i{width:22px;height:22px;margin-left:5px;border-radius:7px;overflow:hidden;display:grid;place-items:center;background:#FFF1CC;color:#D98A00}#l3m .l3m-ic>i>*{width:22px;height:22px}#l3m .l3m-ic>b{margin-left:4px}
 #l3m .l3m-md{position:relative;flex:none;width:62px;height:55px}#l3m .l3m-md>img{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%}
 #l3m .l3m-md>b{position:absolute;left:49.4%;top:37.5%;width:0;height:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:400 22px/1.1 "Black Han Sans",sans-serif;color:#FFB020;-webkit-text-stroke:3px #4a2400;paint-order:stroke fill}
 #l3m .l3m-n{display:block;flex:none;height:1.1em;overflow:hidden;vertical-align:top}#l3m .l3m-n span{display:block;height:1.1em;line-height:1.1em}
@@ -1438,7 +1442,7 @@ body:has(#hud-detail.on,#acquisition.on) #miru{z-index:83;visibility:hidden}   /
 .ce-lvi b{display:block;font:800 15px/1.25 var(--font)}.ce-lvi small{display:block;margin-top:2px;font:500 12.5px/1.35 var(--font);opacity:.7}
 .ce-lvi em{margin-left:auto;flex:none;font:900 10.5px/1 var(--font);font-style:normal;letter-spacing:.1em;color:#fff;padding:4px 8px;border-radius:999px;background:linear-gradient(#FF8FB6,#FF6A9C);transform:rotate(6deg)}
 .ce-lvx{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;padding:10px 8px;border-radius:16px;background:var(--m-s-high,#efeaf7)}.ce-lvx span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.ce-lvx i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#FFF1CC;color:#D98A00;overflow:hidden}.ce-lvx i svg{width:20px;height:20px}.ce-lvx i .ico,.ce-lvx i img{width:36px;height:36px}.ce-lvx .m i{background:#fff;color:#6B5E8C;font:800 14px/36px var(--font);font-style:normal}.ce-lvx small{font:700 11px/1.2 var(--font);text-align:center;word-break:keep-all}
-.ce-lvc .ce-btns{margin-top:12px}
+.ce-lvc .ce-btns{margin-top:12px}.ce-lvc .miru-hint{flex:none;margin:12px 0 0;font:800 14px/1.35 var(--font);text-align:center;word-break:keep-all}
 .ce-cf{position:absolute;pointer-events:none;z-index:3}
 .ce-msh{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;overflow:hidden;-webkit-mask:url(img/ui/cel/medal.webp) center/100% 100% no-repeat;mask:url(img/ui/cel/medal.webp) center/100% 100% no-repeat}
 .ce-msh>i{position:absolute;top:-10%;bottom:-10%;left:0;width:34%;background:linear-gradient(100deg,#fff0,#fffc 50%,#fff0);transform:translateX(-120%) skewX(-18deg);animation:ceMsh 2.8s cubic-bezier(.4,0,.2,1) 2.2s infinite}
@@ -3994,7 +3998,7 @@ function play(o, quiet = false) {
   if (plate.phase !== 'idle') finishPlate();
   boardBusy = true; busy = true; dismissGuide(false);   // the board lights up for the chain: no guide keeps it dim
   Object.assign(plate, { chips: -Infinity, chipsShown: -Infinity, base: 1, syn: 1, wmul: 1, multShown: 1, phase: o.chain > 0 ? 'chain' : 'idle', merge: 0, k: 0, capMode: o.beats.some(b => b.t === 'capped'), capT: 9 });
-  plate.earned = L(o.earned); plate.earnedExact = o.earned; plate.chipSum = -Infinity; plate.newBest = o.newBestSwipe; plate.run = !!chal;
+  plate.earned = L(o.earned); plate.earnedExact = o.earned; plate.chipSum = -Infinity; plate.newBest = o.newBestSwipe; plate.run = !!chal; plate.small = o.chain <= 2 && !o.newBestSwipe && !plate.capMode;   // an everyday result: the number shows, the board stays readable for the next swipe
   // every "+N" is what that burst really paid (its share of the swipe's payout), so the board climbs to exactly the total shown at the end
   { const bs = o.beats.filter(x => x.t === 'burst'), sum = bs.reduce((a, x) => Ladd(a, L(x.earned)), -Infinity); plate.share = sum > -Infinity && plate.earned > -Infinity ? plate.earned - sum : 0; }
   burstStreak = o.beats.some(x => x.t === 'burst') ? burstStreak + 1 : 0;
@@ -4202,7 +4206,7 @@ function payoff(onPaid) {
     ripple(195, BOXY, .02);
 
   });
-  after(.16 + .62 + (plate.capMode ? 2.35 : .6), () => {
+  after(.16 + .62 + (plate.capMode ? 2.35 : plate.small ? .3 : .6), () => {
     plate.phase = 'fly';
     tokens.push({ x0: 195, y0: REVEAL_Y, cx: 380, cy: 160, x1: 195, y1: 52, t: 0, dur: .4, col: [255, 214, 107], r: 10, big: ptsBoard() ? chal.gain ? '+' + chal.gain : '' : fmtL(plate.total), done: () => {
       plate.phase = 'idle'; busy = false; contestBank(); setTimeout(growTick, 40);
@@ -4433,7 +4437,7 @@ function draw(t) {
   pfxDraw();
   if (heat > .02) { const e = ctx.createRadialGradient(195, 400, 230, 195, 400, 470); e.addColorStop(0, 'rgba(255,90,20,0)'); e.addColorStop(1, `rgba(255,90,20,${.38 * heat})`); ctx.fillStyle = e; ctx.fillRect(0, 0, W, H); }
   ctx.globalCompositeOperation = 'source-over';
-  if (plate.phase === 'show') { ctx.fillStyle = day ? `rgba(238,241,247,${.62 * Math.min(1, plate.showT * 6)})` : `rgba(8,5,3,${.55 * Math.min(1, plate.showT * 6)})`;  // light theme: a pale veil, not grey mud
+  if (plate.phase === 'show') { ctx.fillStyle = day ? `rgba(238,241,247,${(plate.small ? .16 : .62) * Math.min(1, plate.showT * 6)})` : `rgba(8,5,3,${(plate.small ? .16 : .55) * Math.min(1, plate.showT * 6)})`;  // light theme: a pale veil, not grey mud
   ctx.fillRect(-20, -20, W + 40, H + 40); drawOverheatWorld(t); }   // the whole shade, header tiles and chips too: only the count stays bright
   if (ev && EVENTS[ev.type].world) EVENTS[ev.type].world(ev, t);
   ctx.restore();
@@ -4516,6 +4520,7 @@ function frame(now) {
   const t = now / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
   let gdt = dt;
   if (stop > 0) { stop -= dt; gdt = 0; } else if (slow > 0) { slow -= dt; gdt = dt * .35; }
+  if (hurry) { if (!boardBusy) hurry = false; else { stop = slow = 0; gdt = Math.min(.12, dt * 2.6); } }
   if (ev && ev.type === 'dnd') gdt *= .55;
   if (ev) { ev.t += dt; EVENTS[ev.type].update(ev, dt, t); }
   else { fx.glitch = chainGlitch > .02 && rnd() < .55 ? chainGlitch : 0; fx.crt = 0; fx.alarm *= Math.pow(.01, dt); }
@@ -4542,7 +4547,7 @@ function frame(now) {
   { const tA = plate.phase === 'chain' || plate.phase === 'merge' ? 0 : 1; tileA = Math.abs(tA - tileA) < .01 ? tA : tileA + (tA - tileA) * Math.min(1, dt * (tA ? 6 : 14)); const q = Math.round(tileA * 20); if (q !== tileAq) { tileAq = q; document.documentElement.style.setProperty('--tile-a', (q / 20).toFixed(2)); } }
   laneBeat(); laneFever(); laneTwist();
   { const pl = plate.phase === 'chain' || plate.phase === 'merge'; if (pl !== plateLive) { plateLive = pl; document.body.classList.toggle('plate-live', pl); } }
-  { const sh = plate.phase === 'show'; if (sh !== plateVeil) { plateVeil = sh; document.body.classList.toggle('plate-show', sh); } }
+  { const sh = plate.phase === 'show' && !plate.small; if (sh !== plateVeil) { plateVeil = sh; document.body.classList.toggle('plate-show', sh); } }
   if (plate.phase === 'show' && !plate.landed) {
     plate.count = Math.min(1, plate.showT / .62); const e = 1 - Math.pow(1 - plate.count, 2.2);
     plate.totalShown = e > 0 ? plate.total + Math.log10(e) : -Infinity; kick(plate.ts, .25);
@@ -4619,7 +4624,7 @@ const toBoard = e => {
   const b = cv.getBoundingClientRect();
   return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H];
 };
-let pointer = null, awaitingSwipe = false;
+let pointer = null, awaitingSwipe = false, hurry = false;
 const tapSlop = 10;
 function beginPointer(e) {
   if (growWait && performance.now() - growWait < 6000) return;   // the first growth lesson is next: this board rests for a moment
@@ -4637,6 +4642,7 @@ function beginPointer(e) {
   const top = y < ROW0 - 30;
   const gauge = y >= ROW0 - 36 && y < ROW0;
   let row;
+  if (boardBusy && !footer && !top && !ev) hurry = true;   // a hand on the board during a chain runs the rest of it fast instead of being ignored
   if (!footer && !top && !gauge && !awaitingSwipe && !boardBusy) {
     row = board.find(r => y >= r.y.x && y <= r.y.x + CH && !r.fly);
     if (!row || (onbLocked() && row.id !== onbRowId)) return;
@@ -4656,6 +4662,11 @@ function movePointer(e) {
       pointer.shade = shadeDragStart(pointer.y0);
     }
     if (pointer.shade) shadeDragMove(e.clientY);
+    return;
+  }
+  if (!pointer.row && !pointer.top && !pointer.footer && !pointer.gauge && !boardBusy && !awaitingSwipe && !busy && !ev && !onbLocked()) {   // still held when the chain ends: the row under the finger is picked up from here (late: letting go of it is never a tap on that row)
+    const [px, py] = toBoard(e), q = board.find(b => Math.abs(py - b.y.x - CH / 2) <= CH / 2 + 8 && !b.fly && Math.abs(b.y.x - b.y.t) < 3);
+    if (q) { pointer.row = q; pointer.late = true; pointer.x = px; pointer.y = py; pointer.x0 = e.clientX; pointer.y0 = e.clientY; pointer.start = performance.now(); pointer.moved = false; Object.assign(drag, { r: q, x0: px, y0: py, t0: performance.now(), moved: false, armed: false }); }
     return;
   }
   const r = pointer.row;
@@ -4683,7 +4694,7 @@ async function endPointer(e) {
   }
   if (held.shade) { shadeDragMove(e.clientY); shadeDragEnd(); return; }
   const delta = Math.hypot(e.clientX - held.x0, e.clientY - held.y0);
-  const tapped = !held.moved && delta <= tapSlop && performance.now() - held.start < 500;
+  const tapped = !held.moved && !held.late && delta <= tapSlop && performance.now() - held.start < 500;
   if (held.footer && tapped) { armScrim(); openShade(); return; }
   if (held.gauge && tapped) { feverSay(); return; }
   const dy = e.clientY - held.y0;
@@ -5304,7 +5315,7 @@ function shadeTiles() {
     ['reset', $t('reset'), P.canReset ? $t('files', S?.prestigePayout?.files ? shortOf(S.prestigePayout.files, S.prestigePayout.filesShort) : shortOf(st.backupFilesNow)) : cloudCan() ? $t('bk_can', cloudCan()) : $t('from_lv', st.resetLevel), !!(P.canReset && S?.prestigeRhythm?.resetSuggested) || cloudCan() > 0],
     ['pass', $t('go_faster'), P.bm && P.bm.passActive ? $t('pass_days', S?.activeSpeedPass?.leftMs ? Math.ceil(S.activeSpeedPass.leftMs / 864e5) : P.bm.passDaysLeft) : $t('pass_tile'), false],
     ['premium', $t('upgrade_2'), $t('star_tile', P.bm ? P.bm.premium.reduce((n, a) => n + (a.stars || 0), 0) : 0), false],
-    ['chal', $t('daily_challenge'), P.meta ? (dayKeys()[0] ? $t('keys', ...dayKeys()) : $t('again_tomorrow')) : $t('challenge'), P.meta && dayKeys()[0] > 0],
+    ['chal', $t('daily_challenge'), P.meta ? (dayKeys()[0] ? $t('keys', ...dayKeys()) : $t('again_tomorrow')) : $t('challenge'), P.meta && dayKeys()[0] > 0 && (S?.level || 0) >= 10],
     P.meta?.contest && ['contest', $t('contest'), contestTileSub(), contestHot()],
     ['book', $t('app_book'), P.book && P.book.milestones.some(z => !z.claimed && P.book.owned >= z.at) ? $t('book_reward_ready') : $t('book_progress', P.book ? P.book.owned : apps.filter(a => a.owned).length, P.book ? P.book.total : apps.length), !!(P.book && P.book.milestones.some(z => !z.claimed && P.book.owned >= z.at))],
     ['album', $t('album'), $t('album_sub', albumCount(), ALBUM.length), false],
@@ -8151,7 +8162,7 @@ document.getElementById('chud-x').onclick = e => {
   setTimeout(() => { if (quitAsk === now) off(); }, 2600);
 };
 if (!window.Game) window.__pickSave = pickSave;
-if (!window.Game) window.__dbg = { plate, words: f => { gtProbe = f; }, ctTel: g => { if (S && S.telemetry) S.telemetry = Object.assign({}, S.telemetry, { syncGate: Object.assign({}, S.telemetry.syncGate, g) }); ctObserve2('snapshot', S); }, ctEnd: () => anCheckpoint(), ctStart: () => anStart('dbg'), help: (k, gauge) => { if (gauge != null && S) S.gauge = gauge; openQuickHelp(k); }, lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, perf: () => { const r = JSON.parse(JSON.stringify(PERF)); Object.assign(PERF, { n: 0, gl: 0, drawMs: 0, glMs: 0, why: {} }); return r; }, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
+if (!window.Game) window.__dbg = { plate, locked: () => boardBusy || awaitingSwipe, words: f => { gtProbe = f; }, ctTel: g => { if (S && S.telemetry) S.telemetry = Object.assign({}, S.telemetry, { syncGate: Object.assign({}, S.telemetry.syncGate, g) }); ctObserve2('snapshot', S); }, ctEnd: () => anCheckpoint(), ctStart: () => anStart('dbg'), help: (k, gauge) => { if (gauge != null && S) S.gauge = gauge; openQuickHelp(k); }, lo: () => LOADOUT, previewStats: () => cosClips?.views.map(v => ({ id: v.item.id, frames: v.frames, visible: v.shown, chain: Number(v.canvas.dataset.chain) })) || [], gain: (q, h) => gainPop(document.querySelector(q), h), red: () => reduce, evPop: s => evPop(s), offer: t => offerDouble(L(t)), audio: () => ({ A, BGM, sfx, phone, phoneLoad }), dnd: () => dndLeft(), aspect: () => gl ? gl.getUniform(U.prog, U.A) : W / H, refresh: () => api('snapshot').then(st => { applyState(st); reconcile(st); }), auto: v => { autoOn = v; }, rowY: id => { const r = byId(id); return r ? r.y.t : -1; }, ev: () => ev && ev.type, perf: () => { const r = JSON.parse(JSON.stringify(PERF)); Object.assign(PERF, { n: 0, gl: 0, drawMs: 0, glMs: 0, why: {} }); return r; }, ids: () => board.map(r => r.id + ':' + r.d.kind).join(' '), flags: () => JSON.stringify({ busy, boardBusy, pendingCall, phase: plate.phase, S: !!S }), open: k => openSheet(k), shade: () => openShade(), fx: (k, a) => {  // visual QA only: fire one effect on its own
     if (EVENTS[k]) { ev = null; busy = false; startEvent(k, a || {}); return; }
     if (k === 'wave') return waveHit(a || 0);
     if (k === 'reset' && a === 'real') return api('snapshot').then(b4 => api('reset').then(o => { if (o.ok) prestigeShow('reset', b4.backupFilesNow, o.state); return o.ok; }));
@@ -10215,9 +10226,13 @@ setInterval(() => { if (feverWasOn && feverLeft() <= 0 && S?.fever) api('snapsho
 function showBatteryEmpty() {
   const el = $('stage-energy');
   if (!reduce) el.animate([{ transform:'translateX(0)' },{ transform:'translateX(-5px)' },{ transform:'translateX(5px)' },{ transform:'translateX(0)' }], { duration:260, iterations:2 });
-  openQuickHelp('energy');
-
+  const now = performance.now();
+  if (now - emptyCardAt < 180000 && nextChargeMs() > 0) {   // the card was read a moment ago: a swipe on every new cell would open it again and again
+    document.querySelectorAll('#toasts .be-t').forEach(x => x.remove()); toast(`${$t('be_next_cell')} <b>${countdown(nextChargeMs())}</b>`, 'info be-t', 1800); buzz(12); return;
+  }
+  emptyCardAt = now; openQuickHelp('energy');
 }
+let emptyCardAt = -Infinity;
 function uiModalOpen() {
   return !!document.querySelector('#title-preview:not([hidden]),#cf.on,#signing.on,#appd.on,#ret.on,#bestpop.on,#chres.on,#hud-detail.on,#acquisition.on,#adov.on,#cosget.on,#tryon.on,#cer');
 }
@@ -10453,7 +10468,7 @@ function updateNoticeCover() {
   if (started) coverNotice(sheetEl.classList.contains('open') || shadeEl.classList.contains('open'));
 }
 // The onboarding uses the existing VN and level-up surfaces, with its own device checkpoint.
-const ONB_KEY = 'onboarding-v3', ONB_DELAY = 60000;
+const ONB_KEY = 'onboarding-v3', ONB_DELAY = 15000;   // input-ready time before the first level card. At 60 s it came 150 s in, past Lv 11, with 14~17 things in one list (12/28 ten-minute play)
 const ONB_PAGES = [
   ['greet', $t('onb_greet'), 'f11', 'c'],
   ['world', $t('onb_world'), 'f12', 'c'],
@@ -11459,10 +11474,12 @@ function queueLevelUp(u) {
   if (onbActive() && !['progress', 'first_level'].includes(onb.step)) {
     onb.progress = mergeLevel(u, onb.progress);
     onbSave();
+    if (onb.step === 'wait') setTimeout(() => { if (onb.step === 'wait' && !chal && !vnCur && !sheetKind && !uiModalOpen() && $('l3').hidden && !CE.root) lvMini(u, true, true); }, 450);   // the full card comes later: the level itself is said now
     return;
   }
-  lvPend = mergeLevel(u, lvPend);
+  lvPend = mergeLevel(u, lvPend); lvSaid = Math.min(lvSaid, u.from);
   if (!vnPump) vnPump = setInterval(vnTry, 700);
+  if (!lvPump) lvPump = setInterval(lvLive, 120);
 }
 function lvIcon(u) {
   if (u.kind === 'app' || u.kind === 'pro') return ico(u.id);
@@ -11510,21 +11527,28 @@ function lvNext(lv) {
     ...p.apps.filter(a => a.owned && a.proLevel > lv).map(a => [a.proLevel, a.name + ' PRO'])].sort((a, b) => a[0] - b[0]);
   return c[0] || null;
 }
-function lvMini(u, early) {
-  const el = $('l3m'), nx = lvNext(u.to), names = u.unlocks.map(x => $t(x.nameKey));
+function lvMini(u, early, live) {   // live: said while the player keeps swiping, growing out of the level chip so the forecast, the chain title and the board stay clear
+  const el = $('l3m'); el.classList.toggle('in', !!live); const tx = live ? '0' : '-50%', nx = lvNext(u.to), names = u.unlocks.map(x => $t(x.nameKey));
   const line = names.length ? $t('lv3_opened', names.slice(0, 2).join(' · ') + (names.length > 2 ? ' +' + (names.length - 2) : '')) : nx ? $t('lv3_next', nx[0], nx[1]) : '';
-  el.innerHTML = `<div class="l3m-md"><img src="img/ui/cel/medal.webp" alt=""><b>${reduce ? u.to : `<span class="l3m-n"><span>${u.from}</span><span>${u.to}</span></span>`}</b></div><div class="l3m-tx"><i>LEVEL UP!</i>${line ? `<small>${line}</small>` : ''}</div><em class="l3m-sh"></em>`;
-  el.hidden = false; celebrate(195, 150, 58, GOLDC); phone('ui.levelup', .4); buzz([12, 30, 12]); refreshGoal(true);
+  el.innerHTML = `<div class="l3m-md"><img src="img/ui/cel/medal.webp" alt=""><b>${reduce ? u.to : `<span class="l3m-n"><span>${u.from}</span><span>${u.to}</span></span>`}</b></div><div class="l3m-tx"><i>LEVEL UP!</i>${line && !live ? `<small>${line}</small>` : ''}</div>${live && u.unlocks.length ? `<span class="l3m-ic">${u.unlocks.slice(0, 2).map(x => `<i>${lvIcon(x)}</i>`).join('')}${u.unlocks.length > 2 ? `<b>+${u.unlocks.length - 2}</b>` : ''}</span>` : ''}<em class="l3m-sh"></em>`;
+  el.hidden = false; if (!live) celebrate(195, 150, 58, GOLDC); phone('ui.levelup', .4); buzz([12, 30, 12]); refreshGoal(true);
   clearTimeout(lvMiniT); el.getAnimations().forEach(a => a.cancel());
-  if (!reduce) { el.animate([{ transform: 'translate(-50%,-30px) scale(.8)', opacity: 0 }, { transform: 'translate(-50%,4px) scale(1.04)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  if (!reduce) { el.animate([{ transform: `translate(${tx},-30px) scale(.8)`, opacity: 0 }, { transform: `translate(${tx},4px) scale(1.04)`, opacity: 1, offset: .6 }, { transform: `translate(${tx},0)`, opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
     // the number rolls over like a counter, then a gold rim and a shine pass once (①A small banner)
     el.querySelector('.l3m-md').animate([{ transform: 'scale(.4) rotate(-20deg)' }, { transform: 'scale(1.15) rotate(6deg)', offset: .6 }, { transform: 'none' }], { duration: 480, delay: 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
     el.querySelector('.l3m-n>span')?.parentNode.firstElementChild.animate([{ marginTop: '0' }, { marginTop: '-1.2em' }, { marginTop: '-1.1em' }], { duration: 320, delay: 380, easing: 'ease-in', fill: 'forwards' });
     el.animate([{ boxShadow: '0 10px 28px #0004,inset 0 0 0 2px #FFD36B' }, { boxShadow: '0 0 26px #FFD36B,inset 0 0 0 3px #FFD36B' }, { boxShadow: '0 10px 28px #0004,inset 0 0 0 2px #FFD36B' }], { duration: 700, delay: 640 });
     el.querySelector('.l3m-sh').animate([{ left: '-60px' }, { left: '110%' }], { duration: 600, delay: 640, easing: 'ease-in-out', fill: 'both' }); }
-  lvMiniT = setTimeout(() => { if (reduce) { el.hidden = true; return; } el.animate([{ opacity: 1 }, { transform: 'translate(-50%,-16px)', opacity: 0 }], { duration: 260 }).onfinish = () => { el.hidden = true; }; }, 2600);
+  lvMiniT = setTimeout(() => { if (reduce) { el.hidden = true; return; } el.animate([{ opacity: 1 }, { transform: `translate(${tx},-16px)`, opacity: 0 }], { duration: 260 }).onfinish = () => { el.hidden = true; }; }, live ? 1900 : 2600);
 }
-let lvMiniT = 0;
+let lvMiniT = 0, lvPump = 0, lvSaid = 0;
+// a player who never pauses still hears about a level: the small banner comes during the swipes, and the full card takes the first gap between two chains
+function lvLive() {
+  if (!lvPend) { clearInterval(lvPump); lvPump = 0; return; }
+  if (!started || VN_OFF && NO_PACE || chal || onbActive() || vnCur || sheetKind || uiModalOpen() || laneFold || feverLeft() > 0 || !$('l3').hidden || CE.root || document.visibilityState !== 'visible') return;
+  if (lvPend.to > lvSaid && $('l3m').hidden && (busy || boardBusy)) { lvSaid = lvPend.to; if (lvBig(lvPend)) { lvPend.bannered = true; lvMini(lvPend, true, true); } else { const u = lvPend; lvPend = null; lvMini(u, false, true); } return; }
+  if (lvPend && lvBig(lvPend) && paceOk() && !pointer && !awaitingSwipe) vnTry();
+}
 function lvShow(guideLevel, onDone) {
   let u = guideLevel || lvPend;
   if (!guideLevel) lvPend = null;
@@ -11600,7 +11624,7 @@ async function lvRun(u, guideLevel, miruHint) {
   if (!reduce) ceAn(mi, [{ translate: '0 0', rotate: '0deg' }, { translate: '0 -5px', rotate: '-2deg' }, { translate: '0 0', rotate: '0deg' }, { translate: '0 -5px', rotate: '2deg' }, { translate: '0 0', rotate: '0deg' }], { duration: 2000, delay: 600, iterations: Infinity, easing: 'ease-in-out' });
   await ceWait(320);
   // the card: what opened (scrolls inside when long), then the button
-  const many = u.unlocks.length > 4, lead = u.to <= 10 ? 1 : 2, list = many ? u.unlocks.slice(0, lead) : u.unlocks, top = Math.round(mtop + msz * .74);
+  const many = u.unlocks.length > 4, lead = u.to <= 10 || miruHint ? 1 : 2, list = many ? u.unlocks.slice(0, lead) : u.unlocks, top = Math.round(mtop + msz * .74);
   const card = ceEl(lay, 'ce-card ce-lvc', { top: top + 'px', zIndex: 4, maxHeight: `calc(100% - ${top}px - var(--sb,0px) - 16px)` },
     `${u.unlocks.length ? `<div class="ce-lvs"><span>${$t('lv3_new')}</span><span>${u.unlocks.length}</span></div>` : ''}<div class="ce-lvl"></div>${miruHint || ''}<div class="ce-btns"></div>`);
   ceA(card, [{ transform: 'translateY(60px) scale(.94)', opacity: 0 }, { transform: 'translateY(-4px)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 460, fill: 'backwards' });

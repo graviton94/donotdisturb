@@ -72,7 +72,7 @@ async function main() {
     await goNext(page, 'handoff');
     await waitStep(page, 'wait');
     assert.equal((await state(page)).locked, false);
-    await page.waitForFunction(() => window.__onb().leftMs < 59500);
+    await page.waitForFunction(() => window.__onb().leftMs < 14500);
     const left = (await state(page)).leftMs;
     await page.reload();
     await waitStep(page, 'wait');
