@@ -40,7 +40,7 @@ def inspect(lines, pid, rejected=False):
     return states
 
 
-def run(device):
+def run(device, reject=None):
     props = ['log.tag.FA', 'log.tag.FA-SVC']
     original = {p: device.shell('getprop', p) for p in props}
 
@@ -62,15 +62,19 @@ def run(device):
         start = mark()
         pid = device.launch('--ez', 'consent_eea', 'true')
         time.sleep(15)
-        shown = input('Leave unanswered. Is the EEA form visible? [yes/no] ').strip()
-        require(shown in ('yes', 'no'), 'Need an explicit observation')
+        shown = 'auto' if reject else input('Leave unanswered. Is the EEA form visible? [yes/no] ').strip()
+        require(shown in ('yes', 'no', 'auto'), 'Need an explicit observation')
         split = mark()
         inspect(read(start), pid)
         print('Before response: 0 event/upload lines with FA and Consent signals.')
         if shown == 'no':
             print('INCOMPLETE: test ID did not show a form. Repeat rejection on an internal installation.')
             return 2
-        require(input('Reject all purposes, return to the game, swipe, then type rejected: ').strip()
+        if reject:
+            if not reject():
+                return 2
+        else:
+            require(input('Reject all purposes, return to the game, swipe, then type rejected: ').strip()
                 == 'rejected', 'Rejection not confirmed')
         time.sleep(20)
         inspect(read(start), pid)  # include the entire transition, even the gap between markers

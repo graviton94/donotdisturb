@@ -1,0 +1,143 @@
+"""Run only on a freshly created GitHub-hosted AVD, never on a paired device."""
+import datetime
+import json
+import os
+import re
+import runpy
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+import xml.etree.ElementTree as ET
+from dnd_emulator import Device, PKG, require
+
+root = Path(__file__).resolve().parent
+qa = runpy.run_path(str(root / 'android-recovery.py'))
+consent = runpy.run_path(str(root / 'android-consent.py'))
+
+
+class Probe(qa['Recovery']):
+    def game(self, method, **args):
+        import websocket
+        pid = self.shell('pidof', PKG)
+        self.adb('forward', 'tcp:9222', 'localabstract:webview_devtools_remote_' + pid)
+        with urllib.request.urlopen('http://127.0.0.1:9222/json', timeout=8) as r:
+            page = next(x for x in json.load(r) if 'appassets.androidplatform.net' in x['url'])
+        ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=10, suppress_origin=True)
+        try:
+            js = 'Game.call(' + json.dumps(method) + ',' + json.dumps(json.dumps(args)) + ')'
+            ws.send(json.dumps(dict(id=1, method='Runtime.evaluate', params=dict(expression=js, returnByValue=True))))
+            while True:
+                reply = json.loads(ws.recv())
+                if reply.get('id') == 1:
+                    return json.loads(reply['result']['result']['value'])
+        finally:
+            ws.close()
+
+    def restarts(self):
+        for i in range(10):
+            s = self.game('snapshot')
+            self.game('swipe', id=str(s['rows'][2]['id']))
+            time.sleep(3)
+            before = self.state()
+            require(before.get('swipes', 0) == s['swipes'] + 1, 'Swipe was not persisted')
+            start = time.monotonic()
+            self.stop()
+            self.start('PRIMARY', before.get('level', 1))
+            after = self.game('snapshot')
+            qa['compare'](before, after, time.monotonic() - start)
+            require(before['swipes'] == after['swipes'], 'Lost swipe')
+            print('PRIMARY', i+1, 'level/wallet/charge checked')
+
+    def dates(self):
+        pid = self.shell('pidof', PKG)
+        self.game('attend')
+        self.game('claimMissions')
+        time.sleep(2)
+        state = self.state()
+        start = time.monotonic()
+        now = int(self.shell('date', '+%s'))
+        self.shell('settings', 'put', 'global', 'auto_time', '0')
+        try:
+            self.shell('cmd', 'connectivity', 'airplane-mode', 'enable')
+            self.shell('svc', 'wifi', 'disable')
+            for days in (1, 2, 0):
+                epoch = now + days * 86400 + int(time.monotonic()-start)
+                stamp = datetime.datetime.fromtimestamp(epoch, datetime.timezone.utc).strftime('%m%d%H%M%Y.%S')
+                self.shell('date', '-u', stamp)
+                require(abs(int(self.shell('date', '+%s')) - epoch) < 5, 'AVD time not changed')
+                if days == 0:
+                    self.shell('cmd', 'connectivity', 'airplane-mode', 'disable')
+                    self.shell('svc', 'wifi', 'enable')
+                time.sleep(5)
+                require(self.shell('pidof', PKG) == pid, 'Process died')
+                self.game('attend')
+                self.game('claimMissions')
+                self.game('snapshot')
+                time.sleep(2)
+                qa['compare'](state, self.state(), time.monotonic()-start, clock=True)
+                print('clock offset days', days, 'saved rewards checked')
+        finally:
+            self.shell('settings', 'put', 'global', 'auto_time', '1')
+            self.shell('cmd', 'connectivity', 'airplane-mode', 'disable')
+            self.shell('svc', 'wifi', 'enable')
+
+
+def run():
+    require(os.getenv('GITHUB_ACTIONS') == 'true' and os.getenv('RUNNER_ENVIRONMENT') == 'github-hosted',
+            'GitHub-hosted runner only')
+    serials = re.findall(r'^(emulator-\d+)\s+device$', subprocess.check_output(['adb','devices'], text=True), re.M)
+    require(len(serials) == 1, 'One fresh AVD required')
+    serial = serials[0]
+    mode = sys.argv[1]
+    if mode == 'X3':
+        subprocess.run(['adb', '-s', serial, 'root'], check=True)
+        subprocess.run(['adb', '-s', serial, 'wait-for-device'], check=True)
+    require(subprocess.run(['adb','-s',serial,'shell','pm','path',PKG], capture_output=True).stdout.strip() == b'',
+            'Unexpected existing installation')
+    subprocess.run(['adb', '-s', serial, 'install', 'build/apk/app-debug.apk'], check=True)
+    if mode == 'X4':
+        d = Device(serial)
+        def answer():
+            d.shell('uiautomator', 'dump', '/data/local/tmp/eea.xml')
+            tree = ET.fromstring(d.shell('cat', '/data/local/tmp/eea.xml'))
+            matches = [x for x in tree.iter('node') if x.get('package') == PKG and
+                       x.get('text', '').strip().lower() in ('reject all', 'decline all', '모두 거부')]
+            if len(matches) != 1:
+                return False
+            x, y, right, bottom = map(int, re.findall(r'\d+', matches[0].get('bounds')))
+            d.shell('input', 'tap', str((x+right)//2), str((y+bottom)//2))
+            return True
+        code = consent['run'](d, reject=answer)
+        if code:
+            print('::warning::Rejection unverified. No unambiguous reject-all button.')
+            raise SystemExit(code)
+        return
+    require(mode == 'X3', 'Unknown mode')
+    d = Probe(serial)
+    d.start('MISSING')
+    time.sleep(5)
+    errors = []
+    def capture(prompt):
+        Path('build/evidence').mkdir(exist_ok=True)
+        Path('build/evidence/' + case + '.png').write_bytes(d.adb('exec-out','screencap','-p'))
+        print('::warning::Visual check pending for', case)
+    # Save recovery, notice review and cloud checks are distinct. Never answer a visual question automatically.
+    qa['Recovery'].corrupt.__globals__['confirm'] = capture
+    for case, test in [('restart', d.restarts), ('clock', d.dates)] + [(v, None) for v in ('cut','missing','both')]:
+        try:
+            if test:
+                test()
+            else:
+                d.corrupt(case)
+                if case == 'both':
+                    require(d.game('snapshot')['level'] == 1, 'Wrong fresh level')
+        except Exception as exc:
+            errors.append(case)
+            print('::error::', case, type(exc).__name__)
+    require(not errors, 'Checks failed: ' + ','.join(errors))
+
+
+if __name__ == '__main__':
+    run()
