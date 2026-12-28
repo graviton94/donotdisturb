@@ -1,5 +1,40 @@
 # 화면 계약
 
+## X9 사전 검토 · 시즌, 목표, 등반형 던전 보류 (구현 전)
+
+현행 Ranked.kt의 RankLeague는 주 첫 유효 기록의 성장 점수로 고정한다. 아래는 Claude 화면·서버 설계용 후보이며 JY 결정 전 사용하지 않는다. 숫자는 합성 예시다.
+
+- 시즌은 월요일 UTC 00시부터 7일 동안 [시작, 종료). 서버 수신 시각 기준으로 마감 이후 이전 시즌 요청은 거절한다. 유효한 개인 최고점의 최종 내림차순 공동 순위만 사용한다. 참여자 N명 중 상하 각 floor(N/5)명 한 칸 이동, 5명 미만 유지. 동점 묶음 전체가 해당 구간 안에 들어와야 이동한다. 예컨대 10명 중 2~3위 동점과 8~9위 동점은 유지한다. 신규는 0에서 유효 기록이 있으면 동일 규칙, 미참여는 모수에서 제외하고 유지. 0~999로 제한한다. 미확정이면 nextLeague=null. 사용자·시즌당 한 행에 revision을 비교해 같은 정산은 무시하고 정정 시 원래 league에서 다시 계산해 교체한다. 다음 시즌이 시작된 뒤의 정정은 별도 검토로 남기고 진행 중 리그를 바꾸지 않는다.
+- next는 순위와 독립인 첫 미달 성장 목표다. current와 target은 같은 unit의 10진 문자열, remaining=max(0,target-current). 넘어선 문턱은 건너뛰고 끝이면 next=null. 21500은 현행 이름 있는 리그 경계이며 새 승급 조건이 아니다.
+- X7은 JY 등반형 선택 대기. 12줄 방식과 던전 응답 계약 전체를 보류한다. 개방 시점과 보상도 미정이다.
+
+```json
+{
+  "season": {
+    "seasonId": "s1",
+    "startUtc": "2026-12-21T00:00:00Z",
+    "endUtc": "2026-12-28T00:00:00Z",
+    "league": 2,
+    "participants": 10,
+    "rank": 2,
+    "tieLast": 3,
+    "finalScore": "8400",
+    "final": true,
+    "nextLeague": 2,
+    "reason": "tieAcrossCut",
+    "revision": 2
+  },
+  "next": {
+    "id": "power21500",
+    "unit": "power",
+    "current": "21260",
+    "target": "21500",
+    "remaining": "240"
+  }
+}
+```
+
+
 ## 12/27 연쇄 목표 번수가 동기화에 따라 줄어듦 (JY 결정 D9)
 - `lateChainGoal.requiredMoves`: 동기화 1~4번 200, 5번 150, 6번 100, 7번부터 50. `lateChainStep.requiredMoves`도 같음.
 - `lateChainGoal.requiredMovesAfterSync`(새 필드): 다음 동기화 뒤의 번수. 줄지 않으면 안 옴. 화면은 초록 칩 "동기화하면 N번".
