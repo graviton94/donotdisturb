@@ -14,7 +14,7 @@ EVENT = re.compile(r'logging event|event logged|uploading (?:data|events?|bundle
 STATE = re.compile(r'analytics=(on|off|waiting)\b')
 
 
-def inspect(lines, pid, rejected=False):
+def inspect(lines, pid, rejected=False, unresolved=None):
     states = []
     signals = events = unrelated = unassigned = 0
     for line in lines:
@@ -45,7 +45,10 @@ def inspect(lines, pid, rejected=False):
     print('SDK counts', 'rejected' if rejected else 'pre-answer',
           'FA-lines', signals, 'attributed-events', events, 'other-service', unrelated,
           'unknown-service', unassigned, 'consent', states)
-    require(not unassigned, 'Unattributed FA-SVC events; cannot certify absence')
+    if unassigned:
+        require(unresolved is not None, 'Unattributed FA-SVC events; cannot certify absence')
+        unresolved.append('rejected' if rejected else 'pre/transition')
+        print('INCOMPLETE: anonymous service signal. Continue evidence collection only.')
     require(events == 0, f'Found {events} event or upload log lines. Inspect the isolated AVD.')
     require('on' not in states, 'Analytics enabled without consent')
     if rejected:
@@ -80,8 +83,10 @@ def run(device, reject=None):
         shown = 'auto' if reject else input('Leave unanswered. Is the EEA form visible? [yes/no] ').strip()
         require(shown in ('yes', 'no', 'auto'), 'Need an explicit observation')
         split = mark()
-        inspect(read(start), pid)
-        print('Before response: 0 event/upload lines with FA and Consent signals.')
+        unresolved = []
+        inspect(read(start), pid, unresolved=unresolved)
+        if not unresolved:
+            print('Before response: 0 event/upload lines with FA and Consent signals.')
         if shown == 'no':
             print('INCOMPLETE: test ID did not show a form. Repeat rejection on an internal installation.')
             return 2
@@ -92,8 +97,11 @@ def run(device, reject=None):
             require(input('Reject all purposes, return to the game, swipe, then type rejected: ').strip()
                 == 'rejected', 'Rejection not confirmed')
         time.sleep(20)
-        inspect(read(start), pid)  # include the entire transition, even the gap between markers
-        inspect(read(split), pid, rejected=True)
+        inspect(read(start), pid, unresolved=unresolved)  # include the entire transition, even the gap between markers
+        inspect(read(split), pid, rejected=True, unresolved=unresolved)
+        if unresolved:
+            print('INCOMPLETE: cannot certify absence for', sorted(set(unresolved)))
+            return 2
         print('After rejection: analytics=off and 0 event/upload lines.')
         return 0
     finally:

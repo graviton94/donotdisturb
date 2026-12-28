@@ -47,6 +47,16 @@ class Checks(unittest.TestCase):
             device.corrupt('both')
         self.assertEqual(device.observed, ('UNREADABLE', 0))
 
+    def test_unassigned_service_does_not_hide_a_target_event_or_rejection(self):
+        pending = []
+        lines = ['D/Consent (42): analytics=waiting', 'V/FA (42): App measurement is disabled',
+                 'V/FA-SVC (77): Logging event: unlabelled']
+        inspect(lines, '42', unresolved=pending)
+        inspect(['D/Consent (42): analytics=off'], '42', rejected=True, unresolved=pending)
+        self.assertEqual(pending, ['pre/transition'])
+        with self.assertRaises(RuntimeError):
+            inspect(lines + ['V/FA (42): Logging event: launch'], '42', unresolved=pending)
+
     def test_consent(self):
         waiting = 'D/Consent (  42): status=2 analytics=waiting for the answer held=1'
         off = 'D/Consent (  42): status=3 analytics=off held=0'
