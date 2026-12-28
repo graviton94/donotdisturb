@@ -151,8 +151,10 @@ def why_no_form(d):
     print('App windows', len(re.findall(r'Window #\d+ Window\{[^}]*' + re.escape(PKG), windows)),
           re.findall(r'mCurrentFocus=.*', d.shell('dumpsys', 'window', check=False))[:1],
           re.findall(r'mWakefulness=\w+', d.shell('dumpsys', 'power', check=False))[:1])
-    log = d.adb('logcat', '-d', '-v', 'brief', '-s', 'Ads:V', 'UserMessagingPlatform:V', 'Consent:D').decode(errors='replace')
-    for line in log.splitlines()[-14:]:
+    log = d.adb('logcat', '-d', '-v', 'time', '-s', 'Ads:V', 'UserMessagingPlatform:V', 'Consent:D').decode(errors='replace')
+    # our own lines say whether the form gave up; the SDK's list of empty settings would push them out
+    ours = [x for x in log.splitlines() if 'Stored info not exists' not in x and 'Receive consent action' not in x]
+    for line in ours[-30:]:
         print('  ', re.sub(r'[0-9A-Fa-f]{12,}', '#', line)[:200])
 
 

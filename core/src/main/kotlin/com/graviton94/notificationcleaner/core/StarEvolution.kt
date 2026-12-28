@@ -56,11 +56,11 @@ object StarEvolution {
     /** The fourth base set since 12-28. It keeps the id "relay" that saves, pictures and events already use. */
     val talk = StarSet("relay",listOf("sms","reddit","chat"),"replyCount",1,2)
     /** One effect a set (docs/balance/set-redesign.md). */
-    val baseBook = SetBook(guard=SetPerk("battery",4,3),fever=SetPerk("blaze",1000,3000),relay=SetPerk("reply",1,2),chain=SetPerk("rate",250,750))
+    val baseBook = SetBook(firstResetLevel=22,guard=SetPerk("battery",4,3),fever=SetPerk("blaze",1000,3000),relay=SetPerk("reply",1,2),chain=SetPerk("rate",250,750))
     private val base = listOf(chain,fever.copy(unit="feverPermille",low=1000,high=3000),phoneGuard.copy(unit="guardNeed",low=4,high=3),talk)
     fun set(r: RuleSet, id: String) = setsFor(r).single { it.id == id }
     fun setsFor(r: RuleSet): List<StarSet> = when {
-        r.phoneGuard && r.relay === talk && r.setPlay == baseBook -> base
+        r.phoneGuard && r.relay === talk && r.setPlay?.let { it.guard == baseBook.guard && it.fever == baseBook.fever && it.chain == baseBook.chain && it.relay == baseBook.relay } == true -> base
         !r.phoneGuard -> sets
         r.relay == null -> accessible
         r.relay === relay -> withRelay

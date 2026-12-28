@@ -248,6 +248,8 @@ class GameBridge(private val context: Context) {
                 session.sync(t, exchange(), upgrade = it, quoteId = a.optString("quoteId"))
             } ?: """{"ok":false,"reason":"sync_selection"}"""
             "meta" -> session.meta(t)
+            "dungeon" -> session.dungeon(a.optString("op"), mapOf("dungeonId" to a.optString("dungeonId"), "revision" to a.optString("revision"),
+                "sessionId" to a.optString("sessionId"), "floor" to a.optString("floor"), "ids" to a.optString("ids"), "id" to a.optString("id")), t)
             "challengeStartV2" -> session.challengeStartV2(t)
             "challengeEnd" -> session.challengeEnd(t).also { rememberRun("daily", it) }
             "contestStart" -> session.contestStart(t, practice = a.optString("practice") == "1" || rankedRun?.let { it.kind == "contest" && it.uid == account?.uid } != true)
@@ -333,6 +335,7 @@ class GameBridge(private val context: Context) {
             firstDepleted -> save()
             previousPassDay != session.state.account.passDay -> save()
             method == "swipe" || method == "fever" -> queueProgressSave()
+            method == "dungeon" && a.optString("op") == "move" && !out.contains("\"result\"") -> queueProgressSave()   // a move that ends the run pays: that one is written at once
             changesState -> save()   // before the fever check: a purchase that ends a fever is still a purchase
             previousFever != session.state.feverUntil -> queueProgressSave()
         }

@@ -28,7 +28,9 @@ fun serve(
     val assets = root.canonicalFile.toPath()
     val saveFile = saveTo?.canonicalFile
     require(saveFile == null || !saveFile.toPath().startsWith(assets)) { "Save outside the served assets" }
-    val live = Engine(if (skillPlay) RuleSet.growthV1().copy(skillPlay=true,mutationLinks=mutationLinks,relayPair=true) else if (growthV1) RuleSet.growthV1() else RuleSet.play().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
+    val live = Engine(if (System.getenv("DND_DUNGEON_TEST") == "1" && saveFile == null && initialSave == null)
+        RuleSet.growthV1().let { it.copy(setPlay=it.setPlay!!.copy(dungeon=DungeonRules())) }
+        else if (skillPlay) RuleSet.growthV1().copy(skillPlay=true,mutationLinks=mutationLinks,relayPair=true) else if (growthV1) RuleSet.growthV1() else RuleSet.play().copy(starMode = starMode, mutationTrialPilot = mutationTrial, prestigeExchangePilot = prestigeExchange,
         deckUpgradePilot = deckUpgrades, recoveryJobPilot = recoveryJobs, notificationSwapPilot = notificationSwap,
         spamFilterStepsPilot = spamFilterSteps, spamShieldPilot = spamShield, appEffectRefresh = appEffectRefresh))
     fun sessionFor(state: GameState? = null, now: Long = System.currentTimeMillis()) = WebSession(live, state, now)
@@ -84,6 +86,7 @@ fun serve(
             "assignPrestigeStar" -> session.assignPrestigeStar(generation ?: -1, q["id"].orEmpty(), app, now)
             "assignPrestigeMutation" -> session.assignPrestigeMutation(generation ?: -1, q["grade"]?.toIntOrNull() ?: 0, app, now)
             "meta" -> session.meta(now)
+            "dungeon" -> session.dungeon(q["op"].orEmpty(),q,now)
             "challengeStartV2" -> session.challengeStartV2(now)
             "claimGrowthMission" -> session.claimGrowthMission(q["period"].orEmpty(), now)
             "claimAchievementRank" -> session.claimAchievementRank(q["id"].orEmpty(), now)

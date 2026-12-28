@@ -38,7 +38,9 @@ object SaveCodec {
         return """{"save":$version,"economy":2,"packs":${json.encodeToString(Catalog.packs.map { it.name })},"state":$payload$integrity}"""
     }
 
-    fun decode(text: String): GameState {
+    fun decode(text: String): GameState = readState(text, true)
+
+    private fun readState(text: String, allowDungeon: Boolean): GameState {
         require(text.length < MAX_BYTES && text.toByteArray().size < MAX_BYTES) { "save too large" }
         requireSafeNesting(text)
         val root = json.parseToJsonElement(text).jsonObject
@@ -60,6 +62,16 @@ object SaveCodec {
         if (version == 2) {
             require(state.active.all { (state.appLevels[it] ?: 0) > 0 })
             require(state.rows.all { it.kind != RowKind.App || it.app != null })
+        }
+        state.account.dungeon?.let { book ->
+            require(allowDungeon && book.revision >= 0 && book.high >= 0)
+            require(book.peaks.values.all { it > 0 } && book.spent.values.all { it >= 0 })
+            book.run?.let { run ->
+                require(run.dungeonId in DungeonRules().levels && run.floor in 1..Dungeon.goals.size)
+                require(run.movesLeft > 0 && run.reward.toBigInteger().signum() >= 0)
+                val board = readState(run.board, false)
+                require(board.runEarned.toString() == run.earned && board.active.distinct() == board.active)
+            }
         }
         val named = MiruSaveNames.read(state, saved, json)
         if ("알림 해일" !in named.account.titles) return named

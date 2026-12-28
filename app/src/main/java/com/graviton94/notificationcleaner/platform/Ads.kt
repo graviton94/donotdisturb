@@ -64,11 +64,18 @@ class Ads(private val activity: Activity) {
         }
         consent.requestConsentInfoUpdate(activity, request.build(), {
             Telemetry.decide(activity, consent.consentStatus)
-            UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { err ->
-                if (err != null) Log.w(TAG, "consent form: ${err.message}")
-                Telemetry.decide(activity, consent.consentStatus)
-                settled("consent")
+            // A form that did not come up (a slow first load, for one) is tried once more: the second load finds its files on the phone.
+            fun form(again: Boolean) {
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { err ->
+                    if (err != null) Log.w(TAG, "consent form: ${err.errorCode} ${err.message}")
+                    if (err != null && again && !activity.isFinishing && !activity.isDestroyed) main.postDelayed({ form(false) }, 2_000)
+                    else {
+                        Telemetry.decide(activity, consent.consentStatus)
+                        settled("consent")
+                    }
+                }
             }
+            form(true)
         }, { err -> Log.w(TAG, "consent info: ${err.message}"); settled("offline") })
     }
 

@@ -222,7 +222,7 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     val stopPaidAfterDay = System.getenv("SIM_STOP_PAID_AFTER_DAY")?.toInt()
     require(stopPaidAfterDay == null || stopPaidAfterDay in 1..days)
     val earlyStop = stopPaidAfterDay?.let { ";stopPaidAfterDay=$it" }.orEmpty()
-    val parameters = listOf("SIM_PACE", "SIM_FIRST_MOVES", "SIM_ONE_STAR", "SIM_DUNGEON", "SIM_LAST_HOLD_SESSIONS")
+    val parameters = listOf("SIM_SEED_START", "SIM_FIRST_RESET_LEVEL", "SIM_PACE", "SIM_FIRST_MOVES", "SIM_ONE_STAR", "SIM_DUNGEON", "SIM_LAST_HOLD_SESSIONS")
         .mapNotNull { key -> System.getenv(key)?.let { "$key=$it;" } }.joinToString("")
     val signature = parameters + (if (milestones) "milestones=1;" else "") + "launch-v1;schema=9;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop" +
         (if (simLiveRules) ";preset=v3" else "") + if (System.getenv("SIM_GROWTH_V1") == "1") ";growthV1=true" else ""
@@ -231,7 +231,9 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     if (manifest.isFile) require(manifest.readText().trim() == signature) { "Results directory already has different parameters" }
     else manifest.writeText(signature + "\n")
     val path = File(out, "cases").apply { mkdirs() }
-    val cases = profiles.flatMap { profile -> (1..seeds).flatMap { seed ->
+    val startSeed = System.getenv("SIM_SEED_START")?.toInt() ?: 1
+    require(startSeed in 1..seeds)
+    val cases = profiles.flatMap { profile -> (startSeed..seeds).flatMap { seed ->
         modes.mapNotNull { name ->
             if (name != "Best" && profile.payer != Payer.Free) return@mapNotNull null
             LaunchCase(profile, seed, if (name == "NoReset") InputPolicy.Best else InputPolicy.valueOf(name), name != "NoReset")
@@ -320,6 +322,7 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     if (milestones) outputs += Triple("leagues.csv", "profile,seed,input," +
         RankLeague.opens.joinToString(",") { "league_$it" }, "leagues")
     if (System.getenv("SIM_DUNGEON") != null) outputs += Triple("dungeon.csv",
+        if (System.getenv("SIM_DUNGEON").startsWith("play-")) "profile,seed,input,day,dungeon,floor,moves,ratioBp,win,paid,high,deck" else
         "profile,seed,input,day,firstPair,firstSingle,minSingle,minPair,validPools,minPower,maxPower,injected,powers", "dungeon")
     if (pace.isNotEmpty()) outputs += Triple("pacing.csv", "profile,seed,input,day,peak,level,moves,wallet,left,plateau,tenLevel,tenMoves,units,resets", "pacing")
     if (screenOnly) outputs += Triple("screen-actions.csv", "profile,seed,input,action,item,count", "screen-actions")

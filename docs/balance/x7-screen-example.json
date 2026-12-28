@@ -4,7 +4,7 @@
   "revision": 14,
   "dungeons": [
     {
-      "dungeonId": "data",
+      "dungeonId": "p",
       "unlocked": true,
       "eligibility": {
         "reason": "ready",
@@ -34,7 +34,7 @@
           "recommendedPower": 9900,
           "gate": true,
           "reward": {
-            "data": "8"
+            "p": "8"
           },
           "weeklyCleared": true,
           "claimedFirst": true,
@@ -177,12 +177,10 @@
     "cleared": true,
     "ratioBp": 10000,
     "received": {
-      "data": "8"
+      "p": "8"
     },
-    "dungeonId": "data",
-    "first": {
-      "data": "2"
-    },
+    "dungeonId": "p",
+    "first": {},
     "status": "clear"
   },
   "exampleOnly": true

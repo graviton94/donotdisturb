@@ -1,0 +1,69 @@
+[
+  {
+    "op": "start",
+    "ok": true,
+    "revision": 4,
+    "state": {
+      "dungeonRun": {
+        "sessionId": "2974-p-3",
+        "dungeonId": "p",
+        "floor": 1,
+        "movesTotal": 10,
+        "movesLeft": 10,
+        "earnedP": "0",
+        "goalP": "31623"
+      }
+    },
+    "result": null
+  },
+  {
+    "op": "move",
+    "ok": true,
+    "revision": 7,
+    "state": {
+      "dungeonRun": {
+        "sessionId": "2974-p-3",
+        "dungeonId": "p",
+        "floor": 1,
+        "movesTotal": 10,
+        "movesLeft": 9,
+        "earnedP": "1555159",
+        "goalP": "31623"
+      }
+    },
+    "result": {
+      "sessionId": "2974-p-3",
+      "dungeonId": "p",
+      "floor": 1,
+      "cleared": true,
+      "ratioBp": 10000,
+      "received": {},
+      "first": {}
+    }
+  },
+  {
+    "op": "move",
+    "ok": true,
+    "revision": 16,
+    "state": {
+      "dungeonRun": {
+        "sessionId": "2974-p-3",
+        "dungeonId": "p",
+        "floor": 1,
+        "movesTotal": 10,
+        "movesLeft": 0,
+        "earnedP": "212",
+        "goalP": "31623"
+      }
+    },
+    "result": {
+      "sessionId": "2974-p-3",
+      "dungeonId": "p",
+      "floor": 1,
+      "cleared": false,
+      "ratioBp": 67,
+      "received": {},
+      "first": {}
+    }
+  }
+]

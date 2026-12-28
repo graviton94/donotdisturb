@@ -44,8 +44,8 @@ internal object ProgressPresentation {
                 val at = (before.level + 1..after.level).first { engine.eventSlots(after.copy(level = it)) > eventsBefore }
                 add(Unlock("event_slot", "feature", "deck", at))
             }
-            if (engine.rules.resetLevel in before.level + 1..after.level)
-                add(Unlock("reset", "feature", "reset", engine.rules.resetLevel))
+            if (engine.resetLevelFor(before) in before.level + 1..after.level)
+                add(Unlock("reset", "feature", "reset", engine.resetLevelFor(before)))
             if (!engine.canSync(before, now) && engine.canSync(after, now))
                 add(Unlock("sync", "feature", "cloud", after.level))
             if (!GrowthProgress.active(before, now, engine.rules) && GrowthProgress.active(after, now, engine.rules))

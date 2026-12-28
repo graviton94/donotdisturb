@@ -41,6 +41,18 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
             WebSession(Engine(RuleSet.growthV1()), state, now)
     }
 
+    private val dungeonConfig = engine.rules.setPlay?.dungeon
+    private val dungeonSession = dungeonConfig?.let { DungeonSession(it,engine) }
+
+    @Synchronized
+    fun dungeon(op: String, args: Map<String,String>, now: Long): String {
+        val game = dungeonSession ?: return """{"ok":false,"reason":"disabled"}"""
+        if (home != null || ranked != null) return """{"ok":false,"reason":"busy"}"""
+        val (updated, response) = game.act(state,op,args,now)
+        state = updated
+        return response
+    }
+
     private val baseEngine = engine
     private var mainEngine = engine
     val engine: Engine get() = ranked?.engine ?: mainEngine
@@ -244,6 +256,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
 
     /** Board, HUD and shop data. */
     fun snapshot(now: Long): String {
+        dungeonSession?.snapshot(state,now)?.let { return it.toString() }
         ranked?.let { return rankedSnap(it, now).toString() }
         val before = tick(now)
         val scenes = takeScenes(before, now, "snapshot")
@@ -461,7 +474,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                     opened("card", card.name, card.label)
                 for (assist in Assist.entries) if (assist.unlockLevel in before.level + 1..after.level)
                     opened("assist", assist.name, assist.label)
-                if (engine.rules.resetLevel in before.level + 1..after.level) opened("reset", "reset", "공장 초기화")
+                if (engine.resetLevelFor(before) in before.level + 1..after.level) opened("reset", "reset", "공장 초기화")
                 if (engine.maxSlots(after) > engine.maxSlots(before)) opened("deck", "slot", "덱 슬롯")
             }
             if (!engine.canSync(before, leftAt) && engine.canSync(after, now))
@@ -1394,7 +1407,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     private val REBUY = "again"
     /** What a reset now would let the player buy at once: two files and forty files look alike as a number. */
     private fun resetBuys(s: GameState, now: Long): JsonArray? {
-        if (s.level < engine.rules.resetLevel || engine.backupFilesExact(s).signum() == 0) return null
+        if (s.level < engine.resetLevelFor(s) || engine.backupFilesExact(s).signum() == 0) return null
         val after = engine.factoryReset(s, now) ?: return null
         val bought = engine.buyBackupAll(after)
         return buildJsonArray {
@@ -1419,8 +1432,8 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
 
     /** How far the last levels before the first factory reset have come: the goal once the shop has little left to offer. */
     private fun firstResetPermille(s: GameState): Int? {
-        val from = engine.rules.resetLevel - 4
-        if (home != null || s.backup.resets > 0 || s.level !in from until engine.rules.resetLevel) return null
+        val from = engine.resetLevelFor(s) - 4
+        if (home != null || everResets(s) > 0L || s.backup.cloud.syncs > 0 || s.level !in from until engine.resetLevelFor(s)) return null
         val boot = s.backup.lv(BackupItem.FastBoot)
         val lo = engine.rules.levelCeil(s.level, boot)
         val hi = engine.rules.levelCeil(s.level + 1, boot)
@@ -1778,7 +1791,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                     })
                 }
             }
-            put("canReset", home == null && s.level >= r.resetLevel)
+            put("canReset", home == null && s.level >= engine.resetLevelFor(s))
             put("syncLevel", engine.syncEntryLevel(s))
             put("canSync", engine.canSync(s, now))
             put("syncMinResets", r.syncMinResets)
@@ -1963,9 +1976,13 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
     }
 
     /** Achievements with progress, held titles, 꾸미기 조각 and today's challenge keys. */
+    @Synchronized
     fun meta(now: Long): String {
-        val s = home ?: engine.tick(state, now).also { state = it }
+        val cfg = dungeonConfig?.takeIf { home == null && ranked == null }
+        val s = home ?: engine.tick(state, now).let { if (cfg == null) it else Dungeon.current(it,now,cfg) }.also { state = it }
         return buildJsonObject {
+            if (cfg != null && s.account.dungeon!!.high >= cfg.levels.values.minOrNull()!!)
+                put("dungeon",Dungeon.list(engine,s,cfg))
             putJsonArray("achievements") {
                 Achievement.entries.forEach { a -> val (v, g) = achGoal(s, a)
                     add(buildJsonObject { put("id", a.name); put("title", a.title); put("pieces", a.pieces); put("got", a.title in s.account.titles); put("now", minOf(v, g)); put("goal", g) }) }
@@ -2318,7 +2335,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val count = stars.size + if (inventory.mutation?.app != null) 1 else 0
         return buildJsonObject {
             put("generation", inventory.generation)
-            put("resetReleaseLimit", if (s.level >= engine.rules.resetLevel && files.signum() > 0) minOf(1, count) else 0)
+            put("resetReleaseLimit", if (s.level >= engine.resetLevelFor(s) && files.signum() > 0) minOf(1, count) else 0)
             put("syncReleaseLimit", if (gb.signum() > 0) count else 0)
             putJsonArray("assignedStars") {
                 stars.forEach { (app, rank) -> add(buildJsonObject {
@@ -2403,7 +2420,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val main = home ?: s
         val gbNow = if (home == null) engine.cloudGbExact(s, now) else BigInteger.ZERO
         if (home == null) putJsonObject("prestigePayout") {
-            val files = if (s.level >= engine.rules.resetLevel) engine.resetFilesWithBooster(s, filesNow) else BigInteger.ZERO
+            val files = if (s.level >= engine.resetLevelFor(s)) engine.resetFilesWithBooster(s, filesNow) else BigInteger.ZERO
             amount("files", engine.applyPrestigePass(s, now, files))
             amount("gb", engine.applyPrestigePass(s, now, gbNow))
         }
@@ -2760,9 +2777,9 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         put("bestSwipe", big(s.bestSwipe))
         put("deck", s.active.size)
         put("slots", engine.maxSlots(s))
-        put("resetLevel", engine.rules.resetLevel)
+        put("resetLevel", engine.resetLevelFor(s))
         firstResetPermille(s)?.let { put("firstResetPermille", it) }
-        if (home == null && s.level >= engine.rules.resetLevel) putJsonObject("resetProgress") {   // the goal of a long run: how far to the first file, then how many
+        if (home == null && s.level >= engine.resetLevelFor(s)) putJsonObject("resetProgress") {   // the goal of a long run: how far to the first file, then how many
             put("permille", if (filesNow.signum() > 0) 1000 else (s.runEarned * BigInteger.valueOf(1000) / firstFileAt(s)).toInt().coerceIn(0, 999))
             put("suggested", engine.resetFirst(s, filesNow))
             if (gbNow.signum() > 0 && engine.syncCadenceReady(s, now)) put("sync", true)   // the second layer goes before the first

@@ -5,7 +5,7 @@ package com.google.android.ump
 import android.app.Activity
 import android.content.Context
 
-class FormError { val message: String = TODO() }
+class FormError { val errorCode: Int = TODO(); val message: String = TODO() }
 
 interface ConsentInformation {
     annotation class ConsentStatus { companion object { const val UNKNOWN = 0; const val NOT_REQUIRED = 1; const val REQUIRED = 2; const val OBTAINED = 3 } }

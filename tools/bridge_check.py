@@ -12,6 +12,7 @@ PAGE = ROOT / "tools/game-page/game.tpl.html"
 DEV = ROOT / "core/src/main/kotlin/com/graviton94/notificationcleaner/core/DevServer.kt"
 HOST = APP / "GameBridge.kt"
 SHELL = APP / "MainActivity.kt"
+DUNGEON = DEV.with_name("Dungeon.kt")
 
 # Dev server only, on purpose: fixtures, cheats, and pilots that are off in the growth rules. The page must not call them.
 DEV_ONLY = {"refill", "new", "devSocial", "v19Fixture", "growthFixture", "batteryReturnFixture", "givePieces", "tune", "row", "bigWallet", "cheat", "offline",
@@ -181,6 +182,9 @@ def native_calls(page):
 def read():
     page, dev, host, shell = (f.read_text() for f in (PAGE, DEV, HOST, SHELL))
     calls, wrong = page_calls(page)
+    # The dev server hands the dungeon every argument it got; the phone picks them. weekId is optional and the page does not send it.
+    reads = " ".join(f'q["{x}"]' for x in sorted(set(re.findall(r'\bq\["(\w+)"\]', DUNGEON.read_text())) - {"weekId"}))
+    dev = dev.replace('session.dungeon(q["op"].orEmpty(),q,now)', f'session.dungeon(q["op"].orEmpty(), {reads}, now)')
     return {
         "page": calls, "wrong": wrong, "natives": native_calls(page),
         "dev": kotlin_calls(dev, "val body = when (route) {\n", "}.toByteArray()", r'\bq(?:\.getValue\(|\[)"(\w+)"'),

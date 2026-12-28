@@ -6671,7 +6671,7 @@ function renderSheet() {
     const syncNeed = P.syncMinResets ?? 3, syncHave = P.resets || 0, syncLocked = syncHave < syncNeed;   // layer 2 opens only after N factory resets since the last sync (core enforces: syncMinResets)
     b.innerHTML = (sheetKind === 'reset' ? `<div class="layer l1"><span>1</span>${$t('layer_1')}</div><div class="pst pst-rs"><img class="pst-i" src="img/bm/currency-backup.webp" alt=""><div class="pst-t"><span>${$t('backup_files_you_ll_get')}</span><b>+${filesPaid ? shortOf(pay.files, pay.filesShort) : shortOf(files, st.backupFilesNowExactShort)}</b>${filesPaid}<span class="note">${P.canReset ? (L(files) > -Infinity ? $t('you_only_get_what_beats') : $t('beat_your_previous_best_this')) : $t('reset_unlocks_at', st.resetLevel, st.level)}</span>${P.canReset ? '' : `<p><i style="width:${Math.min(100, st.level / Math.max(1, st.resetLevel) * 100)}%"></i></p>`}</div></div>
       ${resetAdviceHTML()}${buysNextHTML()}${opensNextHTML()}${keepLose('reset')}${pxReleaseHTML('reset')}
-      <div class="goo"><button class="btn big gold claim" data-act="reset" style="margin:0" ${why(P.canReset && L(files) > -Infinity, $t('why_no_files'))}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button></div>${backupGoHTML()}${cloudGoHTML()}${runTimesHTML()}${runSummaryHTML(st)}` : '')
+      <div class="goo"><button class="btn big gold claim" data-act="reset" style="margin:0" ${why(P.canReset && L(files) > -Infinity, P.canReset ? $t('why_no_files') : $t('speed_files_locked', st.resetLevel))}>${armReset ? $t('really_reset_tap_again') : $t('factory_reset_2')}</button></div>${backupGoHTML()}${cloudGoHTML()}${runTimesHTML()}${runSummaryHTML(st)}` : '')
       + (sheetKind === 'reset' && syncLocked ? `<div class="layer l2"><span>2</span>${$t('layer_2')}</div><div class="pst pst-gb"><img class="pst-i" src="img/bm/currency-gb.webp" alt=""><div class="pst-t"><b class="gb-t">${$t('cloud_sync_2')}</b><p><i style="width:${Math.min(1, syncHave / syncNeed) * 100}%"></i></p><span class="note">${$t('sync_locked', syncNeed)}</span></div><em>${ic('lock')}${Math.min(syncHave, syncNeed)}/${syncNeed}</em></div>`
       : sheetKind === 'reset' ? `<div class="sync-wrap"><div class="layer l2"><span>2</span>${$t('layer_2')}</div>
       <div class="pst pst-gb"><img class="pst-i" src="img/bm/currency-gb.webp" alt=""><div class="pst-t">${P.canSync ? `<span>${$t('you_get_gb')}</span><b>+${gbPaid ? shortOf(pay.gb, pay.gbShort) : shortOf(P.prestige?.gbNow || P.gbNow, P.prestige?.gbNowShort)}</b>${gbPaid}<span class="note">${$t('clears_backup_files_and_the')}</span>` : `<b class="gb-t">${$t('cloud_sync_2')}</b><span class="note">${syncWhy(st)}</span>`}</div>${P.canSync ? '' : `<em>${ic('lock')}</em>`}</div>
@@ -9657,8 +9657,8 @@ const dgTop = d => Math.min(d.floorCount, (d.bestEver || 0) + 1);   // the highe
 const dgSweep = d => d.entriesLeft > 0 ? d.floors.filter(f => f.canSweep).sort((a, b) => b.floor - a.floor)[0] : null;
 let dgAt = '', dgDeckOn = false, dgFloor = 0, dgBusy = false;   // which dungeon is open, whether its deck is, the floor picked there
 function dgOpen(id, deck = false) { if (id !== dgAt) dgFloor = 0; dgAt = id; dgDeckOn = deck; }
-// The one door to the core. It has no dungeon calls yet, so this answers "no"; the tab stays hidden until the core sends P.meta.dungeon.
-let dgAsk = async () => ({ ok: false });
+// The one door to the core. The tab stays hidden until the core sends P.meta.dungeon.
+let dgAsk = (op, a) => api('dungeon', { op, dungeonId: a.dungeonId, revision: a.revision, sessionId: a.sessionId ?? '', floor: a.floor ?? 0, ids: a.ids ?? '', id: a.id ?? '' });
 async function dgDo(op, args) {
   if (dgBusy) return null; dgBusy = true;
   try {
@@ -9703,7 +9703,7 @@ function renderDgFloors(b, d) {
   const low = dgFloorOf(d, f - 1);
   b.innerHTML = `<div class="dg-sc dg-${c}"><div class="sk"></div>${dgI('ui/fx/god-rays', 'ry')}<div class="dg-hd"><div><small>${$t('dg_kinds')}</small>${dgKinds(d)}</div><div><small>${$t('dg_ent')}</small>${dgTickets(d)}</div></div>
     <div class="dg-rl" style="--v:${f / d.floorCount * 100}%"><i></i>${d.floors.filter(x => x.gate && x.floor < d.floorCount).map(x => `<em class="${x.floor < f ? 'dn' : ''}" style="--v:${x.floor / d.floorCount * 100}%">${x.floor}</em>`).join('')}${dgI(art)}</div>
-    <div class="dg-tw">${above}<div class="dg-rm on">${dgI('ui/mascot/' + (lack > 0 ? 'r02' : 'b08'), 'mi')}<div class="t"><b>${$t('dg_floor', f)}</b><span>${run ? `${shortOf(run.earnedP, run.earnedPShort)} / ${shortOf(run.goalP, run.goalPShort)}` : at ? at.gate ? $t('dg_gate') : $t('dg_power', dgNum(at.recommendedPower)) : ''}</span><i>${run ? $t('dg_rest', run.movesLeft) : at ? pay(at) : ''}</i></div></div>${low ? `<button class="dg-rm ok" data-dgf="${low.floor}"><b>${$t('dg_floor', low.floor)}</b><span>${low.weeklyCleared ? $t('dg_done') : $t('dg_was')}</span><i>✓</i></button>` : ''}</div></div>
+    <div class="dg-tw">${above}<div class="dg-rm on">${dgI('ui/mascot/' + (lack > 0 ? 'r02' : 'b08'), 'mi')}<div class="t"><b>${$t('dg_floor', f)}</b><span>${run ? `${shortOf(run.earnedP, run.earnedPShort)} / ${shortOf(run.goalP, run.goalPShort)}` : at ? at.gate ? $t('dg_gate') : $t('dg_power', dgNum(at.recommendedPower)) : ''}</span><i>${run ? $t('dg_rest', run.movesLeft) : at ? pay(at) || $t('dg_nopay') : ''}</i></div></div>${low ? `<button class="dg-rm ok" data-dgf="${low.floor}"><b>${$t('dg_floor', low.floor)}</b><span>${low.weeklyCleared ? $t('dg_done') : $t('dg_was')}</span><i>✓</i></button>` : ''}</div></div>
     <div class="dg-box" ${run ? '' : 'data-dgdeck'}><h4>${$t('dg_deck', dgNum(power))}${run ? '' : `<em class="${lack > 0 ? 'lo' : ''}">${lack > 0 ? $t('dg_short', dgNum(lack)) : $t('dg_enough', f)}</em>`}</h4>${dgSlots(d)}</div>
     <div class="goo dg-g"><div class="${run || sweep ? 'dg-two' : 'dg-one2'}">${run ? `<button class="mbtn tonal big" id="dg-drop">${$t('dg_drop')}</button><button class="mbtn gold big shine cta" id="dg-go">${$t('dg_resume', f)}</button>` : `${sweep ? `<button class="mbtn ${lack > 0 ? 'gold shine cta' : 'tonal'} big" id="dg-sweep">${$t('dg_sweep', sweep.floor)}</button>` : ''}${dgGoButton(d, $t('dg_go', f), sweep && lack > 0)}`}</div></div>`;
   const wasBest = d.bestEver || 0;
@@ -9750,10 +9750,11 @@ function dgSay(t, cls = 'b0') {
 async function dgMove(rowId) {
   const o = await dgAsk('move', { dungeonId: chal.dungeon, revision: DGN().revision, sessionId: chal.run.sessionId, id: rowId });
   if (o.dungeon) P.meta.dungeon = o.dungeon; if (o.result) dgOver(o.result);   // also when the week turned over under the run
+  else if (!o.ok && (o.reason === 'session' || o.reason === 'resume')) dgOver(null);   // the core no longer plays this run: there is nothing left to swipe
   return o;
 }
 function dgTook(o) { if (o.state.dungeonRun) chal.run = o.state.dungeonRun; if (!chal.over) chal.left = chal.run.movesLeft; $('dgh').querySelector('.mv b').textContent = chal.run.movesLeft; }
-function dgOver(r) { chal.over = r; chal.left = 0; chal.overAt = performance.now(); }   // left 0: the board takes no more swipes
+function dgOver(r) { chal.over = r || { gone: true }; chal.left = 0; chal.overAt = performance.now(); }   // left 0: the board takes no more swipes
 function dgBank() {   // what a swipe earned reaches the bar when the big number lands on it
   if (chal.shown === chal.run) return;
   const was = L(chal.shown.earnedP), full = $('dgh').classList.contains('full'); chal.shown = chal.run; chal.bankAt = performance.now(); dgHud();
@@ -9771,7 +9772,9 @@ async function dgLeave() {   // stepping out costs nothing: the floor sheet offe
   if (!chal.out) sfx.snap();
   if (boardBusy || busy || awaitingSwipe) { chal.out = true; return; }   // the board is still moving: dgEnd leaves the moment it stops
   chal.ending = true;
-  const o = await dgDo('pause', { sessionId: chal.run.sessionId }); if (!o) { chal.ending = chal.out = false; return; }
+  const o = await dgAsk('pause', { dungeonId: chal.dungeon, revision: DGN().revision, sessionId: chal.run.sessionId }); if (o.dungeon) P.meta.dungeon = o.dungeon;
+  if (o.result || o.reason === 'session') { chal.ending = false; dgOver(o.result); return; }   // the week turned over: the run is already settled
+  if (!o.ok) { toast($t('not_right_now'), 'err'); chal.ending = chal.out = false; return; }
   await dgClose();
 }
 async function dgEnd() {
@@ -9779,7 +9782,7 @@ async function dgEnd() {
   if (!chal?.over || chal.ending) return;
   const now = performance.now(), landed = plate.phase === 'idle' && !boardBusy && !busy && !awaitingSwipe && chal.shown === chal.run && now - (chal.bankAt || 0) > 1100;   // the last swipe counts too: it lands before the card opens
   if (!landed && now - chal.overAt < 12000) return;
-  chal.ending = true; const r = chal.over, best = chal.wasBest; await dgClose(); dgResult(r, best);
+  chal.ending = true; const r = chal.over, best = chal.wasBest; await dgClose(); if (!r.gone) dgResult(r, best);
 }
 function renderDgDeck(b, d) {
   const k = d.deck, ids = k.selectedIds, n = {}, kindOf = a => a.mutation && !d.categories.includes(a.baseCategory) ? a.mutation.category : a.baseCategory;
@@ -9817,9 +9820,9 @@ function dgResult(r, wasBest, swept) {
   }
   const best = !swept && r.floor > wasBest, next = dgFloorOf(d, r.floor + 1), cell = (k, n, t) => `<div class="${k}">${$t('dg_floor', n)}<small>${t}</small></div>`, more = d.entriesLeft > 0;
   const steps = best ? `<div class="dg-go" style="grid-template-columns:repeat(${1 + (r.floor > 1) + !!next},1fr)">${r.floor > 1 ? cell('', r.floor - 1, $t('dg_r_was')) : ''}${cell('hi', r.floor, $t('dg_r_best'))}${next ? cell('nx', next.floor, $t('dg_r_next')) : ''}</div>` : '';
-  const gift = r.first ? `<div class="dg-gf">${dgI('ui/gift')}<div><small>${$t('dg_first')}</small><b>${dgPay(r.first)}</b></div></div>` : '';
+  const gift = Object.keys(r.first || {}).length ? `<div class="dg-gf">${dgI('ui/gift')}<div><small>${$t('dg_first')}</small><b>${dgPay(r.first)}</b></div></div>` : '';
   const go = !swept && more && next ? $t('dg_go', next.floor) : more || DGN().dungeons.some(x => x.unlocked && x.entriesLeft > 0) ? $t('dg_r_other') : '';   // nothing left anywhere this week: one button
-  const on = dgCard(c, swept ? 'd02' : 'd01', h, dgPay(r.received), steps + gift + tk(swept ? `${$t('dg_r_swept')} · ${more ? left : $t('dg_mon')}` : left), go ? dgTwo($t('close'), go) : dgOne($t('ok')));
+  const on = dgCard(c, swept ? 'd02' : 'd01', h, dgPay(r.received) || $t('dg_r_was'), steps + gift + tk(swept ? `${$t('dg_r_swept')} · ${more ? left : $t('dg_mon')}` : left), go ? dgTwo($t('close'), go) : dgOne($t('ok')));
   sfx.stamp(); buzz([20, 30, 40]); if (best) { dgFloor = 0; fanfare(1); }
   if (go) on('dg-a'); on('dg-z', () => { if (!swept && more && next) { dgFloor = next.floor; dgStart(null); } else { dgOpen(''); renderSheet(); } }); again();
 }
@@ -12566,7 +12569,7 @@ function showDailyData(m) {
   if (paid == null || localStorage.getItem('daily-data-shown') === String(utcDay)) return;
   localStorage.setItem('daily-data-shown', String(utcDay));
   const tryShow = () => {
-    if (!started || !$('boot').hidden || uiModalOpen() || onbLocked() || sheetKind || vnCur) return setTimeout(tryShow, 700);
+    if (!started || chal || !$('boot').hidden || uiModalOpen() || onbLocked() || sheetKind || vnCur) return setTimeout(tryShow, 700);   // never over a challenge, contest or dungeon run
     // something bigger was already shown on the way in: this small one takes no window of its own
     if (arrivals) { toast($t('pass_daily_head') + ' +' + paid.toLocaleString(), 'ok'); return miruLater('i07', $t('miru_say_pass_data')); }
     // the header shows the balance before the grant until the data token lands in it

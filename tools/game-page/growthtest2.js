@@ -39,7 +39,9 @@ const get = path => fetch(BASE + path).then(r => r.json());
   await shot('3-deck-switched');
 
   // B. reset with one star released, then assign the right
-  await sheet('reset');
+  await sheet('reset');   // the fixture is at level 20; the first reset opens at level 22 (JY, 12/28)
+  check(await p.$('#sheet-b [data-gpxr="reset"][data-app]') === null, 'no star release while the reset is still locked');
+  await get('/api/cheat?level=22'); await sheet('reset');
   const rel = await p.$('#sheet-b [data-gpxr="reset"][data-app]');
   check(rel !== null, 'reset sheet offers star release');
   if (rel) {

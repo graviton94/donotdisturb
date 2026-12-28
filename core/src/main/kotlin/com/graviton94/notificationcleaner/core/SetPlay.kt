@@ -17,6 +17,8 @@ data class SetBook(
     val fever: SetPerk? = null,
     val relay: SetPerk? = null,
     val chain: SetPerk? = null,
+    val firstResetLevel: Int? = null,
+    val dungeon: DungeonRules? = null,
 ) {
     fun of(id: String) = when (id) { "firewall" -> guard; "ignition" -> fever; "relay" -> relay; "cascade" -> chain; else -> null }
 }
