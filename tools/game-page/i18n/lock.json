@@ -4065,8 +4065,8 @@
 "a2816c9d7e"
 ],
 "ui:gate_acquire": [
-"2caac3af60",
-"4faff97dde"
+"fe00d8bdbd",
+"23fc575c05"
 ],
 "ui:gate_app_rank": [
 "71efaa4216",
@@ -4077,15 +4077,15 @@
 "d2cc2f560f"
 ],
 "ui:gate_equip": [
-"7f0eab46df",
+"b7fe9d8519",
 "42f360fe60"
 ],
 "ui:gate_player_level": [
 "a1c768e366",
-"90b3b0fbb8"
+"ff43a9276a"
 ],
 "ui:gate_ready": [
-"7da9182309",
+"174b9fa979",
 "1a0e01dad5"
 ],
 "ui:gb_stays_forever_to_the": [
@@ -6721,7 +6721,7 @@
 "79c025c689"
 ],
 "ui:prep_slots": [
-"74074f711f",
+"12b8e71fa1",
 "6c3675be24"
 ],
 "ui:press_back_again_to_exit": [
@@ -7373,32 +7373,32 @@
 "6eb60ad713"
 ],
 "ui:ru_both": [
-"ffe4e912c7",
-"dedde889b1"
+"71d86076ee",
+"5f683c5335"
 ],
 "ui:ru_fever": [
-"972b787c86",
+"514ed896c2",
 "f4e6f5cf51"
 ],
 "ui:ru_pop2": [
-"8de8730a38",
-"183335bef6"
+"d027e285d1",
+"823ff1403d"
 ],
 "ui:ru_second": [
-"c9791c80e4",
-"03774ba054"
+"d027e285d1",
+"823ff1403d"
 ],
 "ui:ru_spam": [
-"378acc413b",
-"74fc510f17"
+"9d60e9aac3",
+"4c4870ee3f"
 ],
 "ui:ru_third": [
-"89b3883179",
-"c44fcfd4c1"
+"256006efa4",
+"c8ba807d4e"
 ],
 "ui:ru_value": [
-"0bc71175ac",
-"34cbcdd3fc"
+"206e08375f",
+"14de925e0a"
 ],
 "ui:run_apps": [
 "d50e2de5e4",
@@ -7525,12 +7525,12 @@
 "48c402986e"
 ],
 "ui:set_cost_both": [
-"a5e880f014",
-"a2bf4618dc"
+"6090222933",
+"11f9fb9a6f"
 ],
 "ui:set_cost_data": [
-"be6a2dd571",
-"997f539e34"
+"53dc1a0780",
+"ed88231188"
 ],
 "ui:set_equip": [
 "54a33092cb",
@@ -7593,8 +7593,8 @@
 "f62eb58b62"
 ],
 "ui:set_next_tier": [
-"49460d6297",
-"120b341266"
+"d91e7539dc",
+"0333c30592"
 ],
 "ui:set_of": [
 "ef41188afc",
@@ -7605,7 +7605,7 @@
 "b12499d1fc"
 ],
 "ui:set_plans_sub": [
-"0c39be397e",
+"6e93b54ea2",
 "e52f6c674e"
 ],
 "ui:set_power": [
@@ -7621,8 +7621,8 @@
 "e39f5a0bb3"
 ],
 "ui:set_relay_steps": [
-"2900702971",
-"a4f37c6e1d"
+"878fd2a7e1",
+"78bfb45312"
 ],
 "ui:set_removed": [
 "06289fee96",
@@ -7637,12 +7637,12 @@
 "c123c38c60"
 ],
 "ui:set_unit_burst": [
-"2e34783473",
-"5faeb9b4ea"
+"ab0a7215d6",
+"fcc29bad48"
 ],
 "ui:set_unit_gauge": [
-"017601500b",
-"7e2ee921fc"
+"d8860b0cf9",
+"41f57cad6f"
 ],
 "ui:settings": [
 "bf2487912a",
@@ -7748,10 +7748,6 @@
 "98a0dca62a",
 "9b074aeb38"
 ],
-"ui:sp_cells": [
-"964224fc75",
-"e4d18bf37d"
-],
 "ui:sp_err_done": [
 "928c4912c0",
 "cad862be11"
@@ -7773,20 +7769,20 @@
 "513ae33636"
 ],
 "ui:sp_g_cascade": [
-"cee1439092",
-"26ca61914f"
+"2036550b78",
+"16b34bf375"
 ],
 "ui:sp_g_firewall": [
-"6dfa1a8642",
-"f3c309165e"
+"41e567f33f",
+"adefe9f278"
 ],
 "ui:sp_g_ignition": [
-"2e4e9c163f",
-"270d5cb7a0"
+"1bbd1daa84",
+"14961e3fe6"
 ],
 "ui:sp_g_relay": [
-"f3bf6b9bf8",
-"6b3d8cf653"
+"b235b67c56",
+"f7e2199fd2"
 ],
 "ui:sp_go": [
 "7ec939dce7",
@@ -7800,6 +7796,10 @@
 "7a8688a87a",
 "64a535a556"
 ],
+"ui:sp_max_x": [
+"7a4d942817",
+"0c6ad90de7"
+],
 "ui:sp_more": [
 "f7c596f9c4",
 "b7f16e1146"
@@ -7809,8 +7809,12 @@
 "e77e891d3e"
 ],
 "ui:sp_n_firewall": [
-"82c7097606",
-"f2aab76950"
+"d98803a95a",
+"f4d3a95088"
+],
+"ui:sp_n_relay": [
+"cc705a8081",
+"d53ed77c86"
 ],
 "ui:sp_offer_gb": [
 "3d9729a7e7",
@@ -7869,20 +7873,20 @@
 "e0802ef7fd"
 ],
 "ui:sp_w_cascade": [
-"50130d691a",
-"97c880ac7f"
+"315d478c99",
+"a8960fea62"
 ],
 "ui:sp_w_firewall": [
-"1b0d616ecc",
-"4df2eb7653"
+"0e65c2a9ae",
+"727dfee5b1"
 ],
 "ui:sp_w_ignition": [
-"0287330132",
-"dd11244e83"
+"50938350c1",
+"77ed368c5d"
 ],
 "ui:sp_w_relay": [
-"4deffddd3f",
-"601fbfa7f1"
+"543a53f94f",
+"f34d01130c"
 ],
 "ui:spam_breaks_chain": [
 "7c97b09c7d",
