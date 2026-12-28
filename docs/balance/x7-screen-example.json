@@ -1,0 +1,184 @@
+{
+  "weekId": "2026-W53",
+  "nextResetUtc": "2027-01-04T00:00:00Z",
+  "revision": 14,
+  "dungeons": [
+    {
+      "dungeonId": "data",
+      "unlocked": true,
+      "eligibility": {
+        "reason": "ready",
+        "minimumPerKind": 5,
+        "ownedMinimum": 6,
+        "baseCounts": {
+          "Work": 6,
+          "Daily": 6,
+          "Social": 6,
+          "Media": 6,
+          "Money": 6
+        },
+        "policy": "allSinglesAndPairs",
+        "mutationCountsTowardUnlock": false
+      },
+      "categories": [
+        "Work",
+        "Daily"
+      ],
+      "entriesLeft": 2,
+      "entriesTotal": 3,
+      "floorCount": 20,
+      "bestEver": 5,
+      "floors": [
+        {
+          "floor": 5,
+          "goalP": "7943282348",
+          "recommendedPower": 9900,
+          "gate": true,
+          "reward": {
+            "data": "8"
+          },
+          "weeklyCleared": true,
+          "claimedFirst": true,
+          "canSweep": true
+        }
+      ],
+      "deck": {
+        "slots": 5,
+        "eligibleApps": [
+          {
+            "id": "alarm",
+            "peak": 9,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 1,
+            "baseCategory": "Work"
+          },
+          {
+            "id": "memo",
+            "peak": 10,
+            "stars": 1,
+            "mutation": null,
+            "currentLevel": 8,
+            "baseCategory": "Work"
+          },
+          {
+            "id": "flash",
+            "peak": 3,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 0,
+            "baseCategory": "Daily"
+          },
+          {
+            "id": "recorder",
+            "peak": 6,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 0,
+            "baseCategory": "Daily"
+          },
+          {
+            "id": "weather",
+            "peak": 4,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 2,
+            "baseCategory": "Daily"
+          },
+          {
+            "id": "settings",
+            "peak": 12,
+            "currentLevel": 3,
+            "stars": 0,
+            "mutation": null,
+            "baseCategory": "Daily"
+          },
+          {
+            "id": "game_monster",
+            "peak": 100,
+            "currentLevel": 0,
+            "stars": 5,
+            "mutation": {
+              "grade": 1,
+              "category": "Daily",
+              "synergyActive": false
+            },
+            "baseCategory": "Game"
+          }
+        ],
+        "autoDeck": [
+          "alarm",
+          "memo",
+          "flash",
+          "recorder",
+          "weather"
+        ],
+        "power": 11500,
+        "synergyKinds": [
+          "Daily"
+        ],
+        "selectedIds": [
+          "alarm",
+          "memo",
+          "flash",
+          "recorder",
+          "weather"
+        ],
+        "partialList": true
+      },
+      "session": {
+        "sessionId": "example",
+        "floor": 6,
+        "status": "paused",
+        "movesTotal": 10,
+        "movesLeft": 3,
+        "earnedP": "78000000000",
+        "goalP": "177827941004",
+        "canResume": true,
+        "entryRevision": 13,
+        "snapshot": [
+          {
+            "id": "alarm",
+            "peak": 9,
+            "stars": 0,
+            "mutation": null
+          },
+          {
+            "id": "memo",
+            "peak": 10,
+            "stars": 1,
+            "mutation": null
+          },
+          {
+            "id": "flash",
+            "peak": 3,
+            "stars": 0,
+            "mutation": null
+          },
+          {
+            "id": "recorder",
+            "peak": 6,
+            "stars": 0,
+            "mutation": null
+          },
+          {
+            "id": "weather",
+            "peak": 4,
+            "stars": 0,
+            "mutation": null
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "sessionId": "previous",
+    "floor": 5,
+    "cleared": true,
+    "ratioBp": 10000,
+    "received": {
+      "data": "8"
+    }
+  },
+  "exampleOnly": true
+}

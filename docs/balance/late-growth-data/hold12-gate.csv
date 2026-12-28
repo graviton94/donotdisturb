@@ -1,0 +1,2 @@
+profile,seed,days,resets,syncs,first_sync_day,lv_day14,lv_day28,lv_day56,lv_day84,last_app_day,longest_wait_days,wait_from_day,largest_jump_digits,jump_run,jump_day,best_p_log10,pass
+Spend100,1,84,38,10,12.0,88,95,124,139,58.0,7.0,53.2,4.83,4,3.344,43.4,yes

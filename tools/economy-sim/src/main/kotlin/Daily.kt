@@ -279,7 +279,19 @@ interface DailyAudit {
     fun dayEconomy(day: Int, state: GameState, timeline: Timeline) = Unit
 }
 
+// Offline sensitivity only. All defaults keep the existing launch policy.
+internal val pace = System.getenv("SIM_PACE").orEmpty()
+private val holdLimit = System.getenv("SIM_LAST_HOLD_SESSIONS")?.toInt()?.also { require(it > 0) }
+private val minMoves = System.getenv("SIM_FIRST_MOVES")?.toInt() ?: 0
+private fun trialAttendance(state: GameState, t: Long): GameState {
+    val next = shop.claimAttendance(state, t)
+    if (System.getenv("SIM_ONE_STAR") != "1" || next.account.attendDay == state.account.attendDay) return next
+    return next.withAccount { it.copy(starVouchers = state.account.starVouchers + if (it.streak == 30) 1 else 0) }
+}
+
 class Timeline {
+    val dungeonRows = mutableListOf<String>()
+    val pacingRows = mutableListOf<String>()
     var firstUnits: Double? = null
     var firstVoucher: Double? = null
     var unitsUsed = 0
@@ -409,7 +421,19 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
     var weekRunPeak = 1
     val milestonesToRecord = listOf(1, 3, 5, 8, 12)
     fun reachedTarget(day: Int) = stopAtLv124 && day >= (audit?.throughDay ?: 0) && tl.level124Day != null
+    val trialDeck = System.getenv("SIM_DUNGEON")?.let { DungeonSensitivity(it) }
+    var moves = 0
+    var previousLevel = 1
+    var since = 0.0
+    var plateau = 0.0
+    var tenLevel = 0
+    var tenMoves = 0
     fun observe() {
+        if (pace.isNotEmpty()) {
+            if (tl.activeMin <= 10.0) { tenLevel = s.level; tenMoves = moves }
+            plateau = maxOf(plateau, tl.activeMin - since)
+            if (s.level != previousLevel) { previousLevel = s.level; since = tl.activeMin }
+        }
         audit?.observe(engine, s, t)
         if (gameApps.isNotEmpty()) {
             val level = maxOf(s.level, s.backup.bestLevel)
@@ -426,6 +450,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
         weekRunPeak = maxOf(weekRunPeak, s.level)
         while (highestLevel < s.level) tl.levelDays[++highestLevel] = dayOf(t)
         if (s.appLevels === seenLevels) return
+        trialDeck?.record(s)
         seenLevels = s.appLevels
         for ((app, level) in s.appLevels) {
             tl.appBuys.putIfAbsent(app, dayOf(t))
@@ -453,8 +478,8 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 val got = settlement.paid
                 audit?.payment("offline", s, back, begin)
                 if (settlement.liveEventExtra.signum() > 0) audit?.offlineEvent(settlement.liveEventExtra)
-                s = if (screenOnly && engine.rules.commerceTrial) shop.claimAttendance(back, begin)
-                    else if (screenOnly) shop.claimPassDaily(shop.claimAttendance(back, begin), begin) else back
+                s = if (screenOnly && engine.rules.commerceTrial) trialAttendance(back, begin)
+                    else if (screenOnly) shop.claimPassDaily(trialAttendance(back, begin), begin) else back
                 tl.vouchersEarned += s.account.starVouchers - back.account.starVouchers
                 tl.offlineP += got
                 t = begin
@@ -486,7 +511,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             audit?.startSession(day + 1, s, t)
             if (s.account.streak > previousAttendance) audit?.reward("attendance", t)
             val levelAtStart = s.level
-            val end = t + plan.sessionMin * 60_000L
+            val end = t + (if (day == 0 && pace == "long") 45 else plan.sessionMin) * 60_000L
             val controls = SessionControls(t, end)
             var pendingJellyGuide: Beat.AppSetup? = null
             while (t < end) {
@@ -565,6 +590,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                         if (!screenOnly || tapAt <= end) s = engine.tapDrill(s, tapAt)
                     }
                 }
+                moves++
                 tl.activeP += o.walletPaid
                 if (engine.rules.starMode.path) {
                     tl.pathChecks++
@@ -673,7 +699,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             sinceReset++
             val sessionIndex = day * plan.sessions + session
             val scripted = audit?.prestigeAt(sessionIndex)
-            if (scripted == PrestigeChoice.Hold || (scripted == null && savingForLastApp(s))) continue
+            if (scripted == PrestigeChoice.Hold || (scripted == null && savingForLastApp(s) && (holdLimit == null || stallSessions < holdLimit))) continue
             val nearLastApp = screenOnly && engine.rules.progressionV3 && tl.lastAppDay == null &&
                 s.level in LATE_PRESTIGE_MIN_LEVEL until lastApp.unlockLevel
             // 2nd prestige: sync at the wall, when resets have stopped paying for a while.
@@ -701,7 +727,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             bestResetSlope = maxOf(bestResetSlope, resetSlope)
             val resetChoice = if (resetInstead || scripted == PrestigeChoice.Reset) true else if (engine.rules.progressionV3)
                 engine.resetCadenceReady(s) else resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s)
-            if (resets && s.level >= engine.rules.resetLevel && offer > 0 && resetChoice) {
+            if (resets && s.level >= engine.rules.resetLevel && offer > 0 && resetChoice && (tl.resetDays.isNotEmpty() || moves >= minMoves)) {
                 if (scripted == null && audit?.deferPrestige(PrestigeChoice.Reset, engine, s, t) == true) continue
                 if (nearLastApp && holdLateReset && !heldResetThisRun && s.level >= s.backup.bestLevel - 1) {
                     heldResetThisRun = true
@@ -747,6 +773,12 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 audit?.missedPrestige(sessionIndex, scripted)
             }
         }
+        if (pace.isNotEmpty()) {
+            val left = engine.rules.levelCeil(s.level + 1, s.backup.lv(BackupItem.FastBoot)) - s.runEarned
+            tl.pacingRows += listOf(day+1, highestLevel, s.level, moves, s.wallet, left, plateau, tenLevel, tenMoves,
+                s.account.starVouchers, tl.resetDays.size).joinToString(",")
+        }
+        if (trialDeck != null) s = trialDeck.end(engine,s,day+1,tl)
         tl.runDigitsByDay[day + 1] = s.runEarned.toString().length
         val week = day / 7 + 1
         tl.bestLevelByWeek[week] = maxOf(s.backup.bestLevel, s.level, tl.bestLevelByWeek[week] ?: 0)
@@ -786,7 +818,7 @@ class AdBudget(private val perDay: Int) {
 
 /** Daily claims, passes, ads, tickets, data spending and premium stars for a [payer] at the start of a session. */
 private fun economy(state: GameState, t: Long, session: Int, payer: Payer, tl: Timeline, slots: Set<AdSlot>, ads: AdBudget, audit: DailyAudit?): GameState {
-    var s = shop.claimAttendance(state, t)
+    var s = trialAttendance(state, t)
     if (!screenOnly) s = shop.claimMissions(s, t)
     tl.vouchersEarned += s.account.starVouchers - state.account.starVouchers
     if (payer.pass && engine.rules.commerceTrial) {

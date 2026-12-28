@@ -99,6 +99,7 @@ async function run() {
         sheet: !!get('#sheet.open'), sheetTitle: get('#sheet.open #sheet-t')?.innerText || '',
         sheetKind: get('#sheet.open')?.dataset.kind || '',
         shade: !!get('#shade.open'),
+        ceremony: !!get('#cer'), card: !!get('#cer[data-ready]'),
         modal: ['ret', 'bestpop', 'cf', 'chres', 'appd', 'hud-detail', 'acquisition'].find(k => get('#'+k+'.on')) || '',
         stage: document.getElementById('stage').getBoundingClientRect().toJSON(),
         rowGeo: window.__rowGeo ? window.__rowGeo() : null,
@@ -119,6 +120,14 @@ async function run() {
       const b = await button(selector);
       if (!b || b.disabled) return false;
       tap(b.px, b.py);
+      return true;
+    }
+    async function handleCeremony(ui) {
+      if (!ui.ceremony) return false;
+      // A waiting or covered ceremony still blocks all gestures behind it.
+      const tapped = ui.card && await tapButton('#cer[data-ready] .l3-ok, #cer[data-ready] button.go');
+      log({ action: 'ceremony', ready: ui.card, tapped });
+      await pause(tapped ? 650 : 300);
       return true;
     }
     const focusStatus = () => {
@@ -317,6 +326,7 @@ async function run() {
         console.log('::notice::Fresh touch progress ' + JSON.stringify({ t: Math.round(t), phase: ui.phase, locked: ui.locked, modal: ui.modal, sheet: ui.sheet, dialogue: String(ui.dialogue || '').slice(0, 40), level: now.level, swipes: now.swipes, more: !!(await button('#vn:not([hidden])[data-onb-step] .vn-box.more')) }));
         lastPhase = ui.phase; lastStep = t;
       }
+      if (await handleCeremony(ui)) continue;
       if (ui.phase === 'done') milestone.guide = true;
       if (ui.next) milestone.calledOut++;
       if (ui.locked) {

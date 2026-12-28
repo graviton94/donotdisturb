@@ -1,0 +1,5 @@
+policy,profile,seed,days,resets,syncs,first_sync_day,lv_day14,lv_day28,lv_day56,lv_day84,last_app_day,longest_wait_days,wait_from_day,largest_jump_digits,jump_run,jump_day,best_p_log10,pass
+files-half,Pass,1,84,40,11,12.0,77,85,110,133,61.2,3.3,61.2,3.94,5,6.177,41.8,yes
+files-half,Pass,2,84,28,7,12.0,78,91,124,124,79.0,29.7,54.3,4.04,6,7.510,38.6,no
+files-review,Pass,1,84,40,11,12.0,77,85,110,133,61.2,3.3,61.2,3.94,5,6.177,41.8,yes
+files-review,Pass,2,84,38,10,12.0,78,91,124,138,59.2,6.2,54.3,4.04,6,7.510,43.6,yes

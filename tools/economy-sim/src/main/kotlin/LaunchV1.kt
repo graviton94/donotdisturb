@@ -1,4 +1,6 @@
 import com.graviton94.notificationcleaner.core.account
+import com.graviton94.notificationcleaner.core.RankedBuild
+import com.graviton94.notificationcleaner.core.RankLeague
 import com.graviton94.notificationcleaner.core.AdSlot
 import com.graviton94.notificationcleaner.core.Alert
 import com.graviton94.notificationcleaner.core.Beat
@@ -30,6 +32,8 @@ private data class ChainPath(
 )
 
 /** Collects actual committed swipes. Fever multiplies income and does not add physical explosions. */
+private val milestones = System.getenv("SIM_MILESTONES") == "1"
+
 private class LaunchFeel(override val throughDay: Int) : DailyAudit {
     var sessions = 0L
     var opening = 0L
@@ -158,9 +162,26 @@ private class LaunchFeel(override val throughDay: Int) : DailyAudit {
         spamMax = maxOf(spamMax, outcome.state.rows.count { it.kind == RowKind.Spam })
     }
 
-    override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) =
+    override fun prestige(kind: String, before: GameState, after: GameState, now: Long, gain: Double, stalls: Int, sessions: Int) {
+        capturePower(before)
         runs.close(kind, before, now)
-    override fun endDay(day: Int, state: GameState) { last = state }
+    }
+    // Same checkpoints as LeaguePowerAudit. Use the end of the day as the observation date.
+    private val ranked = if (milestones) RankedBuild.engine() else null
+    private var bestPower = -1
+    val reached = mutableMapOf<Int, Int>()
+    private fun capturePower(state: GameState) {
+        if (ranked == null) return
+        val build = RankedBuild.decode(RankedBuild.encode(RankedBuild.of(state)))
+        bestPower = maxOf(bestPower, RankedBuild.power(ranked, build))
+    }
+    override fun endDay(day: Int, state: GameState) {
+        last = state
+        if (milestones) {
+            capturePower(state)
+            RankLeague.opens.filter { it <= bestPower }.forEach { reached.putIfAbsent(it, day) }
+        }
+    }
 
     override fun dayEconomy(day: Int, state: GameState, timeline: Timeline) {
         if (day % 7 != 0) return
@@ -201,7 +222,9 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
     val stopPaidAfterDay = System.getenv("SIM_STOP_PAID_AFTER_DAY")?.toInt()
     require(stopPaidAfterDay == null || stopPaidAfterDay in 1..days)
     val earlyStop = stopPaidAfterDay?.let { ";stopPaidAfterDay=$it" }.orEmpty()
-    val signature = "launch-v1;schema=9;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop" +
+    val parameters = listOf("SIM_PACE", "SIM_FIRST_MOVES", "SIM_ONE_STAR", "SIM_DUNGEON", "SIM_LAST_HOLD_SESSIONS")
+        .mapNotNull { key -> System.getenv(key)?.let { "$key=$it;" } }.joinToString("")
+    val signature = parameters + (if (milestones) "milestones=1;" else "") + "launch-v1;schema=9;bookClaims=$claimBookRewards;liveTuning=$simTuningJson;days=$days;seeds=$seeds;profiles=${profiles.map { it.payer }};modes=${modes.sorted()};rules=${System.getenv("SIM_RULES").orEmpty()};slots=$slots$actionPlan$adPlan$earlyStop" +
         (if (simLiveRules) ";preset=v3" else "") + if (System.getenv("SIM_GROWTH_V1") == "1") ";growthV1=true" else ""
     out.mkdirs()
     val manifest = File(out, "parameters.txt")
@@ -229,12 +252,19 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
         val weeksFile = File(path, "$filename.weeks")
         val runs = File(path, "$filename.runs")
         val levels = File(path, "$filename.levels")
-        if (runs.isFile && levels.isFile && weeksFile.isFile && main.isFile && ad.isFile && chain.isFile && span.isFile && (!screenOnly || actions.isFile)) return@forEach
+        val leagueFile = File(path, "$filename.leagues")
+        if ((pace.isEmpty() || File(path, "$filename.pacing").isFile) && (!milestones || leagueFile.isFile) && runs.isFile && levels.isFile && weeksFile.isFile && main.isFile && ad.isFile && chain.isFile && span.isFile && (!screenOnly || actions.isFile)) return@forEach
         val horizon = if (case.resets) days else minOf(30, days)
         val feel = LaunchFeel(horizon)
-        val tl = playDays(case.seed.toLong(), horizon, DayPlan(), case.resets, payer = case.payer,
+        val tl = playDays(case.seed.toLong(), horizon, if (pace == "short") DayPlan(1,12) else DayPlan(), case.resets, payer = case.payer,
             slots = case.profile.slots, stopPaidAfterDay = stopPaidAfterDay, audit = feel, input = case.input)
         feel.closeOpenRun(horizon)
+        if (tl.dungeonRows.isNotEmpty()) storeCompletedCase(File(path, "$filename.dungeon"),
+            tl.dungeonRows.joinToString("\n", postfix = "\n") { "${case.key},$it" })
+        if (pace.isNotEmpty()) storeCompletedCase(File(path, "$filename.pacing"),
+            tl.pacingRows.joinToString("\n", postfix = "\n") { "${case.key},$it" })
+        if (milestones) storeCompletedCase(leagueFile, case.key + "," +
+            RankLeague.opens.joinToString(",") { feel.reached[it]?.toString().orEmpty() } + "\n")
         val end = tl.lastAppDay ?: horizon.toDouble()
         val unlocks = listOf(0.0 to "start") + tl.unlocks.filter { it.second <= end }.map { it.second to it.third } + (end to "end")
         val (gapFrom, gapTo) = unlocks.zipWithNext().maxBy { (from, to) -> to.first - from.first }
@@ -287,6 +317,11 @@ fun launchV1(out: File, days: Int, seeds: Int, profiles: List<Profile>, modes: S
         Triple("weeks.csv", "profile,seed,input,day,peak,active_p,offline_p,event_extra_p,event_swipes,cycle_resets,syncs,book_claims,offline_event_extra_p,offline_event_returns", "weeks"),
         Triple("runs.csv", "profile,seed,input,${RunTrace.header}", "runs"),
         Triple("levels.csv", "profile,seed,input,level,first_day", "levels"))
+    if (milestones) outputs += Triple("leagues.csv", "profile,seed,input," +
+        RankLeague.opens.joinToString(",") { "league_$it" }, "leagues")
+    if (System.getenv("SIM_DUNGEON") != null) outputs += Triple("dungeon.csv",
+        "profile,seed,input,day,firstPair,firstSingle,minSingle,minPair,validPools,minPower,maxPower,injected,powers", "dungeon")
+    if (pace.isNotEmpty()) outputs += Triple("pacing.csv", "profile,seed,input,day,peak,level,moves,wallet,left,plateau,tenLevel,tenMoves,units,resets", "pacing")
     if (screenOnly) outputs += Triple("screen-actions.csv", "profile,seed,input,action,item,count", "screen-actions")
     for ((file, header, extension) in outputs) {
         File(out,file).bufferedWriter().use { writer ->

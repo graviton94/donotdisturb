@@ -8,6 +8,235 @@
 - `activeCounterBp`, `starCombinations[].counterBp`, `ignitionExtraMs`는 안 옴.
 - `starPlans[].mastery`: 비율인 점화·연쇄에만 있음.
 
+## X7 재화별 속성 던전 · Claude 화면용 합성 예시
+
+[결정과 후보 구분](weekly-dungeon.md). 숫자는 연동 예시이고 실제 지급값이나 실행 API가 아니다. list, saveDeck, autoDeck, start, move, pause, resume, finish, sweep을 분리한다. 목록의 던전 하나와 층 하나만 발췌했다. 별·변이는 입장 시점 값으로 고정하는 안이다. 금액은 10진 문자열, ratioBp는 만분율. result는 종료 응답 예시다.
+
+currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·currentLevel·stars·mutation과 selectedIds를 조합한다. 예를 들어 현재 장착한 변이는 {"grade":1,"category":"Media","synergyActive":true}로 표현한다. 이번 주 종류 허용 여부와 시너지가 실제 켜지는 조건을 분리한다.
+
+[독립 JSON 예시](x7-screen-example.json)는 층별 CSV 원안 기준 발췌본이다. partialList는 문서용 생략 표시다. 전체 응답에서는 후보 전부를 내리고, session.snapshot은 중단 시에도 유지한다. baseCounts에 현재 변이 후보를 더하지 않는다.
+
+```json
+{
+  "weekId": "2026-W53",
+  "nextResetUtc": "2027-01-04T00:00:00Z",
+  "revision": 14,
+  "dungeons": [
+    {
+      "dungeonId": "data",
+      "unlocked": true,
+      "eligibility": {
+        "reason": "ready",
+        "minimumPerKind": 5,
+        "ownedMinimum": 6,
+        "baseCounts": {
+          "Work": 6,
+          "Daily": 6,
+          "Social": 6,
+          "Media": 6,
+          "Money": 6
+        },
+        "policy": "allSinglesAndPairs",
+        "mutationCountsTowardUnlock": false
+      },
+      "categories": [
+        "Work",
+        "Daily"
+      ],
+      "entriesLeft": 2,
+      "entriesTotal": 3,
+      "floorCount": 20,
+      "bestEver": 5,
+      "floors": [
+        {
+          "floor": 5,
+          "goalP": "7943282348",
+          "recommendedPower": 9900,
+          "gate": true,
+          "reward": {
+            "data": "8"
+          },
+          "weeklyCleared": true,
+          "claimedFirst": true,
+          "canSweep": true
+        }
+      ],
+      "deck": {
+        "slots": 5,
+        "eligibleApps": [
+          {
+            "id": "alarm",
+            "peak": 9,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 1,
+            "baseCategory": "Work"
+          },
+          {
+            "id": "memo",
+            "peak": 10,
+            "stars": 1,
+            "mutation": null,
+            "currentLevel": 8,
+            "baseCategory": "Work"
+          },
+          {
+            "id": "flash",
+            "peak": 3,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 0,
+            "baseCategory": "Daily"
+          },
+          {
+            "id": "recorder",
+            "peak": 6,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 0,
+            "baseCategory": "Daily"
+          },
+          {
+            "id": "weather",
+            "peak": 4,
+            "stars": 0,
+            "mutation": null,
+            "currentLevel": 2,
+            "baseCategory": "Daily"
+          },
+          {
+            "id": "settings",
+            "peak": 12,
+            "currentLevel": 3,
+            "stars": 0,
+            "mutation": null,
+            "baseCategory": "Daily"
+          },
+          {
+            "id": "game_monster",
+            "peak": 100,
+            "currentLevel": 0,
+            "stars": 5,
+            "mutation": {
+              "grade": 1,
+              "category": "Daily",
+              "synergyActive": false
+            },
+            "baseCategory": "Game"
+          }
+        ],
+        "autoDeck": [
+          "alarm",
+          "memo",
+          "flash",
+          "recorder",
+          "weather"
+        ],
+        "power": 11500,
+        "synergyKinds": [
+          "Daily"
+        ],
+        "selectedIds": [
+          "alarm",
+          "memo",
+          "flash",
+          "recorder",
+          "weather"
+        ],
+        "partialList": true
+      },
+      "session": {
+        "sessionId": "example",
+        "floor": 6,
+        "status": "paused",
+        "movesTotal": 10,
+        "movesLeft": 3,
+        "earnedP": "78000000000",
+        "goalP": "177827941004",
+        "canResume": true,
+        "entryRevision": 13,
+        "snapshot": [
+          {
+            "id": "alarm",
+            "peak": 9,
+            "stars": 0,
+            "mutation": null
+          },
+          {
+            "id": "memo",
+            "peak": 10,
+            "stars": 1,
+            "mutation": null
+          },
+          {
+            "id": "flash",
+            "peak": 3,
+            "stars": 0,
+            "mutation": null
+          },
+          {
+            "id": "recorder",
+            "peak": 6,
+            "stars": 0,
+            "mutation": null
+          },
+          {
+            "id": "weather",
+            "peak": 4,
+            "stars": 0,
+            "mutation": null
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "sessionId": "previous",
+    "floor": 5,
+    "cleared": true,
+    "ratioBp": 10000,
+    "received": {
+      "data": "8"
+    }
+  },
+  "exampleOnly": true
+}
+```
+
+## X9 사전 검토 · 시즌과 목표 (구현 전)
+
+현행 Ranked.kt의 RankLeague는 주 첫 유효 기록의 성장 점수로 고정한다. 아래는 Claude 화면·서버 설계용 후보이며 JY 결정 전 사용하지 않는다. 숫자는 합성 예시다.
+
+- 시즌은 월요일 UTC 00시부터 7일 동안 [시작, 종료). 서버 수신 시각 기준으로 마감 이후 이전 시즌 요청은 거절한다. 유효한 개인 최고점의 최종 내림차순 공동 순위만 사용한다. 참여자 N명 중 상하 각 floor(N/5)명 한 칸 이동, 5명 미만 유지. 동점 묶음 전체가 해당 구간 안에 들어와야 이동한다. 예컨대 10명 중 2~3위 동점과 8~9위 동점은 유지한다. 신규는 0에서 유효 기록이 있으면 동일 규칙, 미참여는 모수에서 제외하고 유지. 0~999로 제한한다. 미확정이면 nextLeague=null. 사용자·시즌당 한 행에 revision을 비교해 같은 정산은 무시하고 정정 시 원래 league에서 다시 계산해 교체한다. 다음 시즌이 시작된 뒤의 정정은 별도 검토로 남기고 진행 중 리그를 바꾸지 않는다.
+- next는 순위와 독립인 첫 미달 성장 목표다. current와 target은 같은 unit의 10진 문자열, remaining=max(0,target-current). 넘어선 문턱은 건너뛰고 끝이면 next=null. 21500은 현행 이름 있는 리그 경계이며 새 승급 조건이 아니다.
+
+```json
+{
+  "season": {
+    "seasonId": "s1",
+    "startUtc": "2026-12-21T00:00:00Z",
+    "endUtc": "2026-12-28T00:00:00Z",
+    "league": 2,
+    "participants": 10,
+    "rank": 2,
+    "tieLast": 3,
+    "finalScore": "8400",
+    "final": true,
+    "nextLeague": 2,
+    "reason": "tieAcrossCut",
+    "revision": 2
+  },
+  "next": {
+    "id": "power21500",
+    "unit": "power",
+    "current": "21260",
+    "target": "21500",
+    "remaining": "240"
+  }
+}
+```
+
+
 ## 12/27 연쇄 목표 번수가 동기화에 따라 줄어듦 (JY 결정 D9)
 - `lateChainGoal.requiredMoves`: 동기화 1~4번 200, 5번 150, 6번 100, 7번부터 50. `lateChainStep.requiredMoves`도 같음.
 - `lateChainGoal.requiredMovesAfterSync`(새 필드): 다음 동기화 뒤의 번수. 줄지 않으면 안 옴. 화면은 초록 칩 "동기화하면 N번".
