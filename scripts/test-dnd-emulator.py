@@ -20,6 +20,33 @@ class Checks(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             recovery['Recovery']('physical')
 
+    def test_unreadable(self):
+        from unittest.mock import patch
+        import json
+
+        class Broken(recovery['Recovery']):
+            def __init__(self):
+                self.files = {name: json.dumps({'state': {'level': lv}}).encode()
+                              for name, lv in [('files/save.json', 9), ('files/save.json.previous', 5)]}
+
+            def stop(self):
+                pass
+
+            def read(self, path):
+                return self.files[path]
+
+            def adb(self, *args, data=None):
+                self.files[args[-1]] = data
+
+            def start(self, source, level):
+                self.observed = (source, level)
+                self.files['files/save.json.unreadable'] = self.files['files/save.json']
+
+        device = Broken()
+        with patch('builtins.input', return_value='yes'):
+            device.corrupt('both')
+        self.assertEqual(device.observed, ('UNREADABLE', 0))
+
     def test_consent(self):
         waiting = 'D/Consent (  42): status=2 analytics=waiting for the answer held=1'
         off = 'D/Consent (  42): status=3 analytics=off held=0'

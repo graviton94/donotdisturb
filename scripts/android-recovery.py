@@ -66,12 +66,15 @@ class Recovery(Device):
         else:
             for path in ([SAVE, PREV] if case == 'both' else [SAVE]):
                 raw = self.read(path)
+                if path == SAVE:
+                    damaged = raw[:len(raw)//2]
                 self.adb('shell', '-T', 'run-as', PKG, 'tee', path, data=raw[:len(raw)//2])
                 require(self.read(path) == raw[:len(raw)//2], 'Truncation failed')
         if case == 'both':
-            self.start('UNREADABLE', 1)
-            require(self.read(SAVE + '.unreadable'), 'Missing quarantine')
-            confirm('New game visible without crash or silent cloud overwrite?')
+            # SaveRecovery reports the decoded state before creating the fallback session.
+            self.start('UNREADABLE', 0)
+            require(self.read(SAVE + '.unreadable') == damaged, 'Wrong quarantined bytes')
+            confirm('New game at level 1 visible without crash or automatic cloud replacement?')
         else:
             self.start('PREVIOUS', older.get('level', 1))
             confirm('Recovery notice visible at the top?')

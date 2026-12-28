@@ -300,6 +300,9 @@ class Account(private val context: Context) : Billing.Desk {
     /** The game on this phone goes on from this cloud copy (null = there was none), so the next write may replace it. */
     fun goOnFrom(cloud: Cloud?) { uid?.let { cloudPrefs.edit().putLong("rev:$it", cloud?.rev ?: 0L).apply() } }
 
+    /** This phone counts as a new one: the next write finds the cloud copy in its way and the player picks. */
+    fun forgetCloud() { cloudPrefs.edit().clear().apply() }
+
     suspend fun download(): Cloud? {
         val u = uid ?: return null
         val d = db.collection("users").document(u).get(com.google.firebase.firestore.Source.SERVER).await()

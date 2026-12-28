@@ -28,26 +28,48 @@ class Ads(private val activity: Activity) {
     private var fails = 0
     private val started = AtomicBoolean(false)
     private val main = Handler(Looper.getMainLooper())
+    private var testEea = false
+    /** The consent question is on its way or on screen: a second one would open a second form. */
+    private var asking = false
+    /** Why there is no ad to show, for the page's words: loading, offline, nofill. */
+    private var why = "loading"
+    /** Counts consent changes: an ad asked for before one must not be shown after it. */
+    private var choice = 0
 
     /**
      * Consent form if the user's region needs it, then the SDK and the first load. Safe to call more than once.
      * [testEea] plays a phone in Europe (debug builds on an emulator, or a phone registered as a test device).
      */
     fun start(testEea: Boolean = false) {
+        this.testEea = testEea
+        val consent = UserMessagingPlatform.getConsentInformation(activity)
+        ask()
+        Telemetry.decide(activity, consent.consentStatus)   // the answer of an earlier session, until the update is here
+        if (consent.canRequestAds()) initOnce()  // consent from an earlier session: don't wait for the update
+    }
+
+    /** Also from an ad button when the first try had no network or its form was left open: [done] says whether ads may load now. */
+    private fun ask(done: (reason: String?) -> Unit = {}) {
+        if (asking) return done("loading")
+        asking = true
         val consent = UserMessagingPlatform.getConsentInformation(activity)
         val request = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false)
         if (testEea) request.setConsentDebugSettings(ConsentDebugSettings.Builder(activity)
             .setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA).build())
+        fun settled(without: String) {
+            asking = false
+            val may = consent.canRequestAds()
+            if (may) initOnce()
+            done(if (may) null else without)
+        }
         consent.requestConsentInfoUpdate(activity, request.build(), {
             Telemetry.decide(activity, consent.consentStatus)
             UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { err ->
                 if (err != null) Log.w(TAG, "consent form: ${err.message}")
                 Telemetry.decide(activity, consent.consentStatus)
-                if (consent.canRequestAds()) initOnce()
+                settled("consent")
             }
-        }, { err -> Log.w(TAG, "consent info: ${err.message}"); if (consent.canRequestAds()) initOnce() })
-        Telemetry.decide(activity, consent.consentStatus)   // the answer of an earlier session, until the update is here
-        if (consent.canRequestAds()) initOnce()  // consent from an earlier session: don't wait for the update
+        }, { err -> Log.w(TAG, "consent info: ${err.message}"); settled("offline") })
     }
 
     private fun initOnce() {
@@ -65,17 +87,28 @@ class Ads(private val activity: Activity) {
     fun showPrivacy() = main.post {
         UserMessagingPlatform.showPrivacyOptionsForm(activity) { err ->
             if (err != null) Log.w(TAG, "privacy form: ${err.message}")
-            Telemetry.decide(activity, UserMessagingPlatform.getConsentInformation(activity).consentStatus)
+            val consent = UserMessagingPlatform.getConsentInformation(activity)
+            Telemetry.decide(activity, consent.consentStatus)
+            // the ad waiting here was asked for under the old answer
+            choice++
+            ad = null
+            if (!consent.canRequestAds()) return@showPrivacyOptionsForm
+            if (started.get()) load() else initOnce()
         }
     }
 
     private fun load() {
         if (loading || ad != null || !started.get()) return
         loading = true
+        val asked = choice
         RewardedAd.load(activity, BuildConfig.ADMOB_REWARDED, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
-            override fun onAdLoaded(a: RewardedAd) { ad = a; loading = false; fails = 0 }
+            override fun onAdLoaded(a: RewardedAd) {
+                loading = false; fails = 0; why = "loading"
+                if (asked == choice) ad = a else load()
+            }
             override fun onAdFailedToLoad(e: LoadAdError) {
                 ad = null; loading = false; fails++
+                why = when (e.code) { AdRequest.ERROR_CODE_NETWORK_ERROR -> "offline"; AdRequest.ERROR_CODE_NO_FILL, NO_FILL_MEDIATED -> "nofill"; else -> "loading" }
                 Log.w(TAG, "load failed ${e.code}: ${e.message}")
                 // 21 §2: back off after repeated failures (30 s, growing), keep trying in the background
                 main.postDelayed({ load() }, 30_000L * minOf(fails, 4))
@@ -86,7 +119,10 @@ class Ads(private val activity: Activity) {
     /** Shows the loaded ad. [onEarned] comes while it is still on screen; [done] once it is gone, true only when the reward was earned. */
     fun show(onImpression: () -> Unit = {}, onEarned: () -> Unit = {}, done: (earned: Boolean, reason: String) -> Unit) = main.post {
         val a = ad
-        if (a == null) { load(); done(false, if (started.get()) "loading" else "consent"); return@post }
+        if (a == null) {
+            if (started.get()) { val reason = why; load(); done(false, reason) } else ask { done(false, it ?: "loading") }
+            return@post
+        }
         ad = null
         var earned = false
         a.fullScreenContentCallback = object : FullScreenContentCallback() {
@@ -97,5 +133,9 @@ class Ads(private val activity: Activity) {
         a.show(activity) { if (!earned) { earned = true; onEarned() } }
     }
 
-    private companion object { const val TAG = "Ads" }
+    private companion object {
+        const val TAG = "Ads"
+        /** AdRequest.ERROR_CODE_MEDIATION_NO_FILL */
+        const val NO_FILL_MEDIATED = 9
+    }
 }
