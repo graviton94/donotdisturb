@@ -61,7 +61,16 @@ jobs:
           DND_VERSION_NAME: ${{ inputs.version }}
           DND_VERSION_CODE: ${{ github.run_number }}
         run: |
-          if [ -z "$ADMOB_APP_ID" ] || [ -z "$ADMOB_REWARDED_ID" ]; then echo "::warning::ADMOB_APP_ID / ADMOB_REWARDED_ID 시크릿이 없어 테스트 광고 ID로 빌드해요 (출시용으로는 쓰지 마세요)"; fi
+          invalid=0
+          check_id() {
+            if [[ "$2" == ca-app-pub-3940256099942544* || ! "$2" =~ $3 ]]; then
+              echo "::error::$1 missing, malformed or test ID"
+              invalid=1
+            fi
+          }
+          check_id ADMOB_APP_ID "${ADMOB_APP_ID:-}" '^ca-app-pub-[0-9]{16}~[0-9]{10}$'
+          check_id ADMOB_REWARDED_ID "${ADMOB_REWARDED_ID:-}" '^ca-app-pub-[0-9]{16}/[0-9]{10}$'
+          if (( invalid )); then exit 1; fi
           ./gradlew -p core test
           ./gradlew :app:bundleRelease
       - name: Check it is signed with the upload key

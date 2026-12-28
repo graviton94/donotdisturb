@@ -11,10 +11,32 @@ if (hasFirebase) {
     apply(plugin = "com.google.gms.google-services")
     apply(plugin = "com.google.firebase.crashlytics")
 }
-// AdMob ids: Google's public test ids unless the real ones are given (gradle.properties, -P or env).
+// Debug always uses Google test IDs. Release requires both IDs from Gradle properties or env.
 fun prop(name: String, fallback: String) = (findProperty(name) as String?) ?: System.getenv(name) ?: fallback
 val admobTestApp = "ca-app-pub-3940256099942544~3347511713"
 val admobTestRewarded = "ca-app-pub-3940256099942544/5224354917"
+
+val releaseAppId = prop("ADMOB_APP_ID", "")
+val releaseRewardedId = prop("ADMOB_REWARDED_ID", "")
+val invalidAdIds = listOf(
+    Triple("ADMOB_APP_ID", releaseAppId, "~"),
+    Triple("ADMOB_REWARDED_ID", releaseRewardedId, "/")
+).filter { (_, value, separator) ->
+    value.startsWith("ca-app-pub-3940256099942544") ||
+        !value.matches(Regex("ca-app-pub-[0-9]{16}${separator}[0-9]{10}"))
+}.map { it.first }
+
+val validateReleaseAdIds = tasks.register("validateReleaseAdIds") {
+    val invalid = invalidAdIds
+    doLast {
+        if (invalid.isNotEmpty()) throw GradleException(
+            "Missing, malformed or test AdMob ID: " + invalid.joinToString()
+        )
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(validateReleaseAdIds)
+}
 
 android {
     namespace = "com.graviton94.notificationcleaner"
@@ -71,8 +93,8 @@ android {
         }
         release {
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.findByName("sideload")
-            manifestPlaceholders["admobAppId"] = prop("ADMOB_APP_ID", admobTestApp)
-            buildConfigField("String", "ADMOB_REWARDED", "\"${prop("ADMOB_REWARDED_ID", admobTestRewarded)}\"")
+            manifestPlaceholders["admobAppId"] = releaseAppId
+            buildConfigField("String", "ADMOB_REWARDED", "\"${releaseRewardedId}\"")
         }
     }
 
