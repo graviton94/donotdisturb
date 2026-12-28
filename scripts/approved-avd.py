@@ -51,15 +51,37 @@ class Probe(qa['Recovery']):
                 self.evaluate("document.querySelector('#boot-go').click(); JSON.stringify(true)")
                 break
             time.sleep(0.5)
-        seen = False
-        for _ in range(14):
-            if self.evaluate("JSON.stringify(!!document.querySelector('#toasts .toast.high')?.getClientRects().length)"):
-                seen = True
+        ready = """JSON.stringify((() => {
+            const card = document.querySelector('#cf.one.on');
+            if (!card) return false;
+            return ['#cf-t','#cf-w','#cf-ok'].every(selector => {
+                const el = card.querySelector(selector);
+                if (!el || !el.textContent.trim()) return false;
+                const box = el.getBoundingClientRect();
+                const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+                return box.width > 0 && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight + 1 &&
+                       box.left >= -1 && box.right <= innerWidth + 1 &&
+                       el.scrollHeight <= el.clientHeight + 2 && el.scrollWidth <= el.clientWidth + 2 &&
+                       (el.contains(top) || card.contains(top));
+            });
+        })())"""
+        for _ in range(40):
+            if self.evaluate(ready):
                 break
-            time.sleep(.35)
-        time.sleep(.45)
+            time.sleep(.5)
+        time.sleep(.6)
         self.capture()
-        print('Recovery notice visible:', seen)
+        require(self.evaluate(ready), 'Recovery card missing, obscured or clipped')
+        self.evaluate("document.querySelector('#cf-ok').click(); JSON.stringify(true)")
+        for _ in range(30):
+            if self.evaluate("""JSON.stringify(!document.querySelector('#cf.on') &&
+                    document.querySelector('#boot')?.hidden &&
+                    ((typeof started !== 'undefined' && started) ||
+                     !!document.querySelector('#vn.on')?.getClientRects().length))"""):
+                print('Recovery card read and dismissed; board or guide started')
+                return
+            time.sleep(.5)
+        raise RuntimeError('Game did not start after recovery confirmation')
 
     def restarts(self):
         for i in range(10):
@@ -174,8 +196,14 @@ def run():
                 d.shell('uiautomator', 'dump', '--compressed', path, check=False)
                 xml = d.shell('cat', path, check=False)
                 if not xml.strip().startswith('<'):
+                    print('EEA accessibility tree unavailable; retry CDP')
+                    time.sleep(1)
+                    continue
+                try:
+                    tree = ET.fromstring(xml)
+                except ET.ParseError:
+                    print('EEA accessibility dump unavailable; rejection unverified')
                     return False
-                tree = ET.fromstring(xml)
                 matches = [x for x in tree.iter('node') if x.get('package') == PKG and
                            x.get('text', '').strip().lower() in ('reject all', 'decline all', 'do not consent', '모두 거부')]
                 if len(matches) != 1:
@@ -195,7 +223,7 @@ def run():
     time.sleep(5)
     errors = []
     def capture():
-        Path('build/evidence').mkdir(exist_ok=True)
+        Path('build/evidence').mkdir(parents=True, exist_ok=True)
         Path('build/evidence/' + case + '.png').write_bytes(d.adb('exec-out','screencap','-p'))
         print('::warning::Visual check pending for', case)
     # Save recovery, notice review and cloud checks are distinct. Never answer a visual question automatically.
