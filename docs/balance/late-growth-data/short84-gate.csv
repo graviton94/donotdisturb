@@ -1,0 +1,7 @@
+profile,seed,days,resets,syncs,first_sync_day,lv_day14,lv_day28,lv_day56,lv_day84,last_app_day,longest_wait_days,wait_from_day,largest_jump_digits,jump_run,jump_day,best_p_log10,pass
+Free,1,84,10,2,37.0,29,44,61,72,,9.0,60.0,4.81,6,37.008,26.8,yes
+Free,2,84,10,2,32.0,31,50,64,73,,11.0,34.0,4.46,5,30.008,27.1,yes
+Pass,1,84,10,3,23.0,40,59,66,79,,10.0,74.0,3.85,4,22.008,29.6,yes
+Pass,2,84,10,3,24.0,40,59,66,79,,11.0,45.0,3.84,4,23.008,29.6,yes
+Spend100,1,84,10,3,16.0,52,66,85,91,,10.0,65.0,3.24,10,56.008,32.1,yes
+Spend100,2,84,11,3,15.0,51,67,85,92,,11.0,63.0,3.01,10,55.008,32.3,yes
