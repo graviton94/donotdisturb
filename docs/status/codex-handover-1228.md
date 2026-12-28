@@ -107,6 +107,8 @@ Codex가 이 문서 하나로 이어서 일할 수 있게 적었다. **무엇을
   실패는 `{"ok":false,"reason":"…"}`. 주가 바뀌었거나 `revision`이 옛것이면 이유와 함께 새 `dungeon`을 준다. 중복을 막는 `requestId`를 화면이 만들어야 하면 이름을 적어 준다.
 - **판이 떠 있는 동안 `state.dungeonRun`(12/28 밤, 화면이 이 이름으로 읽는다).** `start`·`resume`·`move`의 `state`에 넣는다. `{"sessionId","dungeonId","floor","movesTotal","movesLeft","earnedP","goalP"}`. P는 문자열, 짧은 표기가 있으면 `earnedPShort`·`goalPShort`도.
   - `move`가 보내는 것은 `dungeonId`, `revision`, `sessionId`, `id`(민 줄). 응답은 본편 `swipe`와 같은 모양에 `dungeon`을 더한다. 목표를 채우거나 밀기를 다 쓰면 **그 응답에** `result`를 함께 준다. 마지막 밀기의 `state.dungeonRun`에도 끝난 값이 들어 있어야 한다.
+  - 화면은 판이 떠 있는 동안 `dungeonRun`이 없는 `state`를 **버린다**(주간전은 `contest`, 일일 도전은 `challengeV2`가 없으면 버림). 못 밀었을 때와 `snapshot`의 `state`에도 넣는다.
+  - 참고: 주간전 중에 부른 `panel`·`bm`의 `state`는 회차 시계가 아니라 본 게임 시계로 계산된다(`WebSession.snap(state, now)`). 그래서 `fever.ready`가 꺼지고 `nextRefill`이 빠진 채 온다. 화면에서 막았으니 급하지 않다. 던전 판도 같은 식이 되지 않게만 본다.
   - 판이 끝나거나 `pause` 하면 `/api/snapshot`은 본편 알림창을 그대로 준다. 앱이 죽었다 켜져도 본편으로 시작하고, 던전은 목록의 `session`으로 이어한다.
   - 하던 중 주가 바뀌면 `move`는 `ok:false`, `reason`, 새 `dungeon`, 그 판의 `result`를 준다. 화면은 결과 카드로 끝낸다.
   - 나가기는 `pause`(입장은 이미 썼고 이어할 수 있음), 그만하기는 층 화면의 `finish`.

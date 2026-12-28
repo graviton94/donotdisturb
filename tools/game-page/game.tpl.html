@@ -3954,6 +3954,7 @@ const say2 = (text, y, size = 26) => say(text, y, size, '#FFFFFF', '#FFD66B', 1.
 
 /** Replace the board with the engine's rows: known rows keep their springs, new ones drop in from the top. */
 function reconcile(st, arrivals = []) {
+  if (notOfRun(st)) return;
   const keep = new Map(board.map(r => [r.id, r]));
   board.length = 0;
   let drop = 0;
@@ -3974,8 +3975,12 @@ function reconcile(st, arrivals = []) {
   });
   layout();
 }
+// A run has a board and a clock of its own. An answer without the run's own fields (a panel read that crossed its start, say) is worked out on
+// the main game's clock: it calls the run over, so the fever switch and the forecast would vanish in the middle of it.
+const notOfRun = st => !!chal && (chal.contest ? !st.contest : chal.dungeon ? !st.dungeonRun : !!chal.ranked && !st.challengeV2);
 function applyState(st) {
   socJoined(st);
+  if (notOfRun(st)) return;
   if (st.contest && !chal && !contestOpen) contestLeftover();
   S = st; if (st.feelParams?.version === 1 && !chal) FP = st.feelParams; const w = L(st.wallet); showEvent(st.liveEvent); applyLoadout(st.cosmeticLoadout || {});
   GOAL = chainGoal(st) || resetGoal(st) || appWant(st) || (GOAL?.kind === 'level' && GOAL.lv > st.level ? GOAL : appGoal(st));
