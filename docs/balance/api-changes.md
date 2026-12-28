@@ -218,7 +218,9 @@ currentLevel=0은 이번 회차 미보유다. eligibleApps의 앱별 peak·curre
 }
 ```
 
-## X9 사전 검토 · 시즌과 목표 (구현 전)
+## X9 사전 검토 · 시즌과 목표 (순수 함수만)
+
+SeasonPreview.settle은 한 시즌·한 리그의 사용자별 Standing(league,score)과 revision, final, 직전 결과, closed를 받아 원래 리그·다음 리그·사유를 돌려준다. 점수 null은 미참여다. closed는 다음 시즌 개시 이후로 이전 결과를 유지한다. SeasonPreview.next(power)는 아래 next 객체 또는 null을 돌려준다. 실제 공식 리그 전환·보상·서버 정산·화면 응답에는 연결하지 않았다.
 
 현행 Ranked.kt의 RankLeague는 주 첫 유효 기록의 성장 점수로 고정한다. 아래는 Claude 화면·서버 설계용 후보이며 JY 결정 전 사용하지 않는다. 숫자는 합성 예시다.
 
