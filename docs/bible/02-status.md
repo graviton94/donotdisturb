@@ -15,7 +15,7 @@
 | 규칙 엔진 `core/` | ✅ 성장판 규칙 하나로 폰·개발 서버·순위 확인이 같은 코드. 시험 528개 통과 | `./gradlew -p core test` |
 | 게임 화면 | ✅ 판·덱·강화·상점·보상·도감·리그·주간전·일일 도전·프로필·친구·설정. 화면 시험 통과, 한국어·영어, 라이트·다크 | `tools/game-page/*test.js`, [화면 기록](../status/screen.md) |
 | 첫 안내 | ✅ 어느 단계에서 꺼도 이어짐 | `onbresumetest.js` (12/27) |
-| 경제 | 🟡 첫날 기준 통과. 84일 40계정에서 점프·정체 기준 통과. 12/28에 목표가 이정표로 바뀌어 Codex가 다시 맞춤(23장 C4) | [첫날](../balance/first-day.md) · [후반](../balance/late-growth-edition.md) |
+| 경제 | 🟡 첫날 진도는 12/28에 늦추기로 해서 다시 설계(Codex X11). 84일 40계정에서 점프·정체 기준 통과. 12/28에 목표가 이정표로 바뀌어 Codex가 다시 맞춤(23장 C4) | [첫날](../balance/first-day.md) · [후반](../balance/late-growth-edition.md) |
 | 그림 | ✅ 미루 새 그림 25장, 앱 아이콘·스토어 그래픽(5개 언어), 스크린샷 14장. 열린 발주 없음 | `docs/design/commissions.json`, `docs/design/brand` |
 | 소리 | ✅ 배경음과 사건별 효과음 | [20장](20-sound.md) |
 | 안드로이드 앱 | 🟡 시험용 APK는 Android 11·12 에뮬레이터에서 통과. 진짜 폰은 0대 | [12/27 실행](https://github.com/graviton94/donotdisturb/actions/runs/52102633392) (`bcef1d8a`) |

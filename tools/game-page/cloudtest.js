@@ -35,11 +35,13 @@ const URL0 = process.env.GAME_TEST_URL || 'http://127.0.0.1:8765', errors = [], 
       };
     }, [from, signed]);
     await q.goto(URL0 + `/index.html?notitle&noftue&noattend&auto=0&novn&lang=${lang}`);
-    const seen = await q.waitForSelector('.toast.in', { timeout: 6000 }).then(() => q.locator('.toast').first().innerText(), () => ''); await q.waitForTimeout(500);
+    const seen = await q.waitForSelector('#cf.on', { timeout: 6000 }).then(() => q.locator('#cf .box').innerText(), () => ''); await q.waitForTimeout(500);
     ok(!!seen === !!note, `${from}: the notice is ${seen ? 'shown: ' + seen : 'missing'}`);
-    const box = seen && await q.locator('.toast').first().boundingBox(); ok(!box || box.x >= 0 && box.x + box.width <= 360, `${from} ${lang}: the notice leaves the screen`);
+    const box = seen && await q.locator('#cf .box').boundingBox(); ok(!box || box.x >= 0 && box.x + box.width <= 360, `${from} ${lang}: the notice leaves the screen`);
     if (process.env.SHOTS && seen) await q.screenshot({ path: `${process.env.SHOTS}/save-${from}-${signed}-${lang}.png` });
-    await q.waitForTimeout(3200); ok((await q.evaluate(() => window.__asked)) === asks, `${from}, signed in ${signed}: the cloud was asked ${await q.evaluate(() => window.__asked)} times`);
+    ok((await q.evaluate(() => window.__asked)) === 0, `${from}: the cloud was asked over the notice`);
+    if (seen) { ok(!await q.isVisible('#cf-no'), `${from}: a second button with nothing to choose`); await q.click('#cf-ok'); await q.waitForTimeout(300); ok(!await q.$('#cf.on'), `${from}: the notice stays`); }
+    await q.waitForTimeout(300); ok((await q.evaluate(() => window.__asked)) === asks, `${from}, signed in ${signed}: the cloud was asked ${await q.evaluate(() => window.__asked)} times`);
     await q.close();
   }
   await b.close(); if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); } console.log('cloud ok');
