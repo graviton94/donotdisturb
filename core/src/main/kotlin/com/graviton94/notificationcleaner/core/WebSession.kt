@@ -266,7 +266,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
         val scenes = if (started) takeScenes(before, now, "fever_start") else emptyList()
         return buildJsonObject {
             put("ok", started)
-            if (started && engine.rules.setPlay) put("ignitionExtraMs",SetPlay.read(engine.rules,before).feverExtraMs)
+            if (started && engine.rules.setPlay != null) put("ignitionExtraMs",SetPlay.read(engine.rules,before).feverExtraMs)
             if (started) put("telemetryEvent", telemetryEvent("fever_start") {
                 put("durationMs", state.feverDurationAtStart); put("multPermille", state.feverMultAtStart)
             })
@@ -2513,7 +2513,7 @@ class WebSession(engine: Engine = Engine(RuleSet.growthV1()), state: GameState? 
                     put("target",goal.target); put("progress",goal.progress)
                     putJsonObject("reward") { put("cells",1) }
                 }
-                if (engine.rules.setPlay) putJsonObject("setPlay") {
+                if (engine.rules.setPlay != null) putJsonObject("setPlay") {
                     val play = SetPlay.read(engine.rules,s)
                     put("guardWait",s.guardWait)
                     put("guardRecovery",play.guardRecovery)

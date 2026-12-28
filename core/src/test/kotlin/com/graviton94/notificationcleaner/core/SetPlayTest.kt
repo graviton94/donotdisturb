@@ -51,7 +51,7 @@ class SetPlayTest {
 
     @Test fun playReceiptsAndOptionalRules() {
         val s = load("guard")
-        val noPlay = Engine(rules.copy(setPlay=false))
+        val noPlay = Engine(rules.copy(setPlay=null))
         assertEquals(0,noPlay.swipe(s,4,now)!!.guardRefund)
         assertEquals(0,swipe(s.copy(rows=s.rows.take(4))).guardRefund)
         assertEquals(0,swipe(s.copy(guardWait=1)).guardRefund)

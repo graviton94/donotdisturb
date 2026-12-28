@@ -8,12 +8,16 @@ internal class ChoiceStudy(private val policy: Budget, private val preset: Boole
     private val engine = Engine(simRules())
     private val shop = Shop(engine)
     private val offers = RunSpend(engine)
-    private val set = if (integrated) checkNotNull(engine.rules.relay) else StarEvolution.chain
+    // SIM_GOAL_SET: which set the account works towards. The shipped studies always chased relay.
+    private val set = System.getenv("SIM_GOAL_SET")?.let { id -> StarEvolution.setsFor(engine.rules).single { it.id==id } }
+        ?: if (integrated) checkNotNull(engine.rules.relay) else StarEvolution.chain
+    private val sampleDays = System.getenv("SIM_SAMPLE_DAYS")?.split("-")?.map(String::toInt)
     private val mastery = if (continueMastery) MasteryGoal(engine,set) else null
     private var recordedDay = 0
     override fun startSession(day: Int, state: GameState, now: Long) {
         val folder = samples ?: return
-        if (day <= 112 || recordedDay == day || set.tier(state) != 2) return
+        if (recordedDay == day) return
+        if (if (sampleDays!=null) day !in sampleDays[0]..sampleDays[1] else day <= 112 || set.tier(state) != 2) return
         recordedDay = day
         folder.resolve("$payer-$seed-$day-$now.json").writeText(SaveCodec.encode(state,checked=true))
     }
@@ -249,7 +253,7 @@ internal fun choiceStudy(out: File,days: Int,seeds: Int,deck: String) {
 
 internal fun integrated(out: File,days: Int,seeds: Int,mastery: Boolean,samples: File? = null) {
     samples?.let { require(mastery && it.mkdir()) }
-    require(screenOnly && simLiveRules && simRules()==RuleSet.growthV1() && starOwner==null && pathTarget==null)
+    require(screenOnly && simLiveRules && (simRules()==RuleSet.growthV1() || System.getenv("SIM_SET_BOOK")!=null) && starOwner==null && pathTarget==null)
     require(days>0 && seeds>0)
     out.mkdirs()
     val jobs=Payer.entries.flatMap { p -> (1..seeds).map { p to it } }

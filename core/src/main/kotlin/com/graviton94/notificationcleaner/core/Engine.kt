@@ -304,6 +304,8 @@ data class SwipeOutcome(
     val planBonusPermille: Int = 0,
     val mutationLink: MutationLink? = null,
     val relayDrops: Int = 0,
+    /** Income each replacement set effect added, before the payout scale. */
+    val setShare: Map<String,BigInteger> = emptyMap(),
 ) {
     val walletPaid: BigInteger get() = earned - reserveAdded + reserveReleased + recoveryPaid + lateChainPaid + frontierChainPaid + prestigeCarryPaid
 }
@@ -388,7 +390,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
             Math.floorMod(mix(s.rng xor (s.swipes.toLong() shl 32) xor id.hashCode().toLong() xor salt.toLong()), 100L) <
                 StarEvolution.value(s, id)
     private fun setValue(s: GameState, set: StarSet) =
-        if (rules.starMode.hasSets && rules.excludedSetForAudit != set.id) set.amount(s,rules.deepSteps) else 0
+        if (!rules.starMode.hasSets || rules.excludedSetForAudit == set.id) 0
+        else when (val perk = rules.setPlay?.of(set.id)) {
+            null -> set.amount(s,rules.deepSteps)
+            // Same place and time as the shipped gauge, only a different size.
+            else -> if (perk.kind == "gauge") perk.at(set.tier(s)) else 0
+        }
 
     /** Unique effects work only while the app is in the deck. */
     fun on(s: GameState, appId: String) = appId in s.active
@@ -466,7 +473,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     fun startFever(s: GameState, now: Long): GameState {
         if (s.challengeBoard || s.feverGaugeBp < 10_000 || feverActive(s, now)) return s
         val duration = feverDurationMs(s)
-        return s.copy(feverGaugeBp = 0, feverUntil = now + duration, feverExtendedMs = 0, feverPlaybackMs = 0, feverSurge = false,
+        return s.copy(feverGaugeBp = SetPlay.read(rules,s).perk("carry"), feverUntil = now + duration, feverExtendedMs = 0, feverPlaybackMs = 0, feverSurge = false,
             feverDurationAtStart = duration, feverMultAtStart = feverMultiplier(s))
     }
 
@@ -1406,6 +1413,9 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var forecastHit = false
         var relaySteps = 0
         var relayAdded = ZERO
+        var guarded = 0  // spam stopped this swipe: swiped away, hung up on, deleted by 손전등, kept from copying by 텔레그림
+        val cleanBoard = play.perk("clean") > 0 && state.rows.none { it.kind == RowKind.Spam || it.kind == RowKind.Call }
+        val setShare = linkedMapOf<String,BigInteger>()  // income each replacement effect added, before the payout scale
         var cascadeAdded = ZERO
         val setGaugeAdded = if (rules.starMode.hasSets && visuals) linkedMapOf<String,Int>() else null
         val sources = if (evolving(state) && visuals) linkedSetOf<String>() else null
@@ -1452,6 +1462,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 beats += Beat.Swiped(removed, e)
             }
             RowKind.Call -> {
+                guarded++
                 if (on(state, "phone")) energyGain += 2 + proc("phone")
                 if (rules.gameExpansion && on(state, "game_royale")) gameGaugeBp += star(state, "game_royale", 50)
                 val e = if (on(state, "meet")) IncomeRewards.amount(state, star(state, "meet", 1_000)) else ZERO
@@ -1459,6 +1470,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 beats += Beat.Swiped(removed, e)
             }
             RowKind.Spam -> {
+                guarded++
                 if (!fever && !state.challengeBoard && rules.spamDirectPermille > 0) {
                     // Price one notification as if its row had just been removed, before any falls.
                     val visible = rows.filter { it.kind == RowKind.App }.mapNotNull { it.app }.distinct()
@@ -1558,16 +1570,22 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         var drops = emptyList<String>()
         var relayPair = false
         var relayDrops = 0
+        var lastBurstPaid = ZERO
+        var pasting = false
         fun refillChain(): Boolean {
             var replacingSpam = false
             var spawnedSpam = false
             while (rows.size < fallBoardSize && steps < rules.fallWorkLimit) {
                 val below = rows.firstOrNull()
+                val copied = if (pasting && drops.isEmpty() && below?.kind == RowKind.App) below else null
+                pasting = false
                 val baseSpamChance = ((physicalBursts - rules.fallSpamFrom + 1).coerceAtLeast(0) *
                     rules.fallSpamStepPermille).coerceAtMost(rules.fallSpamMaxPermille)
                 val currentSpamChance = baseSpamChance * rules.spamEverySwipes / spamInterval(s)
                 val spamChance = currentSpamChance * BoardTools.spamChainPermille(rules, s.backup.lv(BackupItem.SpamFilter)) / 1_000
                 val row = when {
+                    // The copy lands on its original, so the next burst is certain.
+                    copied != null -> Row(nextId++, RowKind.App, copied.app, count = copied.count, threshold = rules.threshold)
                     drops.isNotEmpty() -> Row(nextId++, RowKind.App, drops.first(), count = if (drops.size >= 2 && !(relayPair && drops.size == 3)) rules.previewCount else 1, threshold = rules.threshold)
                         .also {
                             if (relayPair && drops.size <= 2) {
@@ -1726,6 +1744,20 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                         if (physicalBursts == 2) relayAdded += added else cascadeAdded += added
                         burstPaid += added
                     }
+                    // Replacement effects read the burst as it stood, so two of them never multiply each other.
+                    val plain = burstPaid
+                    fun share(set: String, permille: Int) {
+                        val more = plain * permille.toBigInteger() / thousand
+                        if (more.signum() <= 0) return
+                        setShare.merge(set, more, BigInteger::add)
+                        burstPaid += more
+                        sources?.add(set)
+                    }
+                    if (fever) share("ignition", play.perk("blaze"))
+                    if (cleanBoard) share("firewall", play.perk("clean"))
+                    if (physicalBursts >= 3) share("cascade", play.perk("rate"))
+                    if (physicalBursts >= 2) share("cascade", play.perk("climb") * (physicalBursts - 1).coerceAtMost(10))
+                    lastBurstPaid = plain
                 }
                 if (refreshedAirbnb && burstApp == "airbnb" && on(s, "airbnb") && airbnbBurstPaid == ZERO)
                     airbnbBurstPaid = burstPaid
@@ -1763,7 +1795,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 "music" -> { chainBonus += 1 + extra(); pendingChainEffect = true }
                 "alarm" -> { pattern = pattern + List(1 + extra()) { "alarm" }; fired() }
                 "flash" -> rows.indexOfFirst { it.kind == RowKind.Spam }.takeIf { it >= 0 }
-                    ?.let { rows.removeAt(it); if (it < pivot) pivot--; gameGaugeBp += star(s, "flash", 0); fired() }
+                    ?.let { rows.removeAt(it); if (it < pivot) pivot--; guarded++; gameGaugeBp += star(s, "flash", 0); fired() }
                 "sms" -> rows.getOrNull(pivot - 1)?.takeIf { it.kind == RowKind.App }
                     ?.let { rows[pivot - 1] = it.copy(count = it.count + 1 + extra()); fired() }
                 "chat" -> rows.getOrNull(pivot - 1)?.takeIf { it.app == "chat" }
@@ -1841,6 +1873,25 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 }
                 "why" -> if (whyStacks < 15) { whyStacks++; fired() }
             }
+            if (falling && physicalBursts == 2 && play.perk("copy") > 0 &&
+                Math.floorMod(mix(roll xor 0xED17), 100L) < play.perk("copy")) {
+                pasting = true
+                sources?.add("relay")
+            }
+            // 편집: the app of the second burst is pasted straight back onto the board.
+            if (falling && play.perk("pasteAt") > 0 && physicalBursts == play.perk("pasteAt")) {
+                drops = drops + listOf(burstApp, burstApp)
+                sources?.add("relay")
+            }
+            if (falling && physicalBursts == 2 && play.perk("twin") > 0 &&
+                Math.floorMod(mix(roll xor 0xED17), 100L) < play.perk("twin")) {
+                drops = drops + listOf(burstApp, burstApp)
+                sources?.add("relay")
+            }
+            if (falling && physicalBursts == 2 && play.perk("paste") > 0) {
+                drops = drops + List(play.perk("paste")) { burstApp }
+                sources?.add("relay")
+            }
             if (falling) {
                 if (physicalBursts >= rules.fallBurstLimit || steps >= rules.fallWorkLimit) {
                     stop = ChainEndReason.Cap
@@ -1858,6 +1909,20 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
         if (preview) return SwipeOutcome(state, beats, ZERO, chain, ZERO, false, ZERO)
         if (falling && physicalBursts > 0) beats += Beat.ChainEnd(stop, chain, physicalBursts, steps)
+        if (play.perk("echo") > 0 && physicalBursts >= 3) {
+            val again = lastBurstPaid * play.perk("echo").toBigInteger() / thousand
+            setShare.merge("echo", again, BigInteger::add)
+            earned += again
+            sources?.add("cascade")
+        }
+        if (play.perk("queue") > 0 && physicalBursts >= 2 && pattern.size < 4) {
+            pattern = pattern + List(play.perk("queue")) { valueApp(s, bursts.last()) }
+            sources?.add("relay")
+        }
+        if (play.perk("stack") > 0 && physicalBursts >= 2) {
+            for (i in rows.indices) if (rows[i].kind == RowKind.App) rows[i] = rows[i].copy(count = rows[i].count + play.perk("stack"))
+            sources?.add("relay")
+        }
         val gaugeGain = if (!fever && (usesBattery || guided)) {
             val chainBoost = if (physicalBursts > 0) 3 * s.assist(Assist.Overload) + 5 * s.backup.lv(BackupItem.DeepOverload) else 0
             val deckBoost = when {
@@ -2222,12 +2287,38 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                 }
             }
         }
+        var guardPaid = false
         // A real paid removal must create a burst. Free moves and repeated spam cannot recharge the guard.
         val refund = usesBattery && play.guardRecovery > 0 && state.guardWait == 0 &&
             removed?.kind == RowKind.Spam && physicalBursts > 0 && energy == left
-        if (rules.setPlay && !state.challengeBoard) {
+        if (rules.setPlay?.guard != null && !state.challengeBoard) {
+            if (on(state, "secret")) guarded += next.rows.count { it.kind == RowKind.Spam && it.copyAt == next.swipes }
+            val kind = rules.setPlay.guard.kind
+            val need = play.perk(kind)
+            if (kind != "clean" && need > 0) {
+                val total = state.guardWait + guarded
+                // One reward a swipe at most, so a crowded board cannot pay for itself in a single move.
+                next = next.copy(guardWait = if (total >= need) (total - need).coerceAtMost(need - 1) else total)
+                if (total >= need) {
+                    guardPaid = true
+                    sources?.add("firewall")
+                    next = if (kind == "battery") addEnergy(next,1,now,true) else {
+                        val at = next.rows.indexOfFirst { it.kind == RowKind.App }
+                        if (at < 0) next else stabilizeBoard(next.copy(rows = next.rows.toMutableList().also {
+                            it[at] = it[at].copy(kind = RowKind.Wild, app = null)
+                        }))
+                    }
+                }
+            }
+        }
+        if (play.perk("extend") > 0 && fever && physicalBursts >= 2) {
+            next = next.extendFever(play.perk("extend").toLong())
+            sources?.add("ignition")
+        }
+        if (rules.setPlay != null && !state.challengeBoard) {
             next = next.copy(
                 guardWait = when {
+                    rules.setPlay.guard != null -> next.guardWait
                     refund -> play.guardRecovery
                     usesBattery && removed?.kind != RowKind.Spam -> (state.guardWait-1).coerceAtLeast(0)
                     else -> state.guardWait
@@ -2289,7 +2380,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         }
         return SwipeOutcome(MutationTrials.settle(rules, state, recovery?.state ?: next), beats, earned, chain, cleared, fever, capped,
             if (event?.rewardMilliMinutes == 0) ordinaryPaid - beforeEvent.min(room) else eventReserve, staged.first, staged.second, paid,
-            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund) 1 else 0, relaySteps, followAdded, judge, rhythmMove?.note==true, rhythmMove?.prize ?: 0, forecastHit && state.pattern.isEmpty(), planBonus, linkMove, relayDrops)
+            (ordinaryPaid - directEarned.min(room)).max(ZERO), megaBonusOffered, lateChainPaid, frontierChainPaid, prestigeCarryPaid, sources.orEmpty(), cascadeAdded, setGaugeAdded.orEmpty(), relayAdded, if (refund || guardPaid && play.perk("battery") > 0) 1 else 0, relaySteps, followAdded, judge, rhythmMove?.note==true, rhythmMove?.prize ?: 0, forecastHit && state.pattern.isEmpty(), planBonus, linkMove, relayDrops, setShare)
     }
 
     /** A rising minimum slot count pulls the best owned apps into the deck. */
