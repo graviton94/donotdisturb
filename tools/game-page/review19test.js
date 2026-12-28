@@ -111,7 +111,7 @@ async function exercise(browser, scheme) {
   const claim = page.locator('#rank-claim');
   await take(page, scheme, '04-weekly-claim', '#rank-last');
   if (!before) {
-    assert.equal(await page.locator('#rank-last .rk.last > .mbtn.green').count(), 1);
+    assert.equal(await page.locator('#rank-last .rk.last > .mbtn.gold').count(), 1);
     assert.equal(await page.locator('#sheet-b .mbtn.gold.big').count(), 1);
     await claim.click();
     await page.locator('.gainpop').first().waitFor();
