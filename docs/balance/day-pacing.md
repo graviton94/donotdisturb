@@ -246,3 +246,15 @@ python3 tools/economy-sim/day-pacing.py out out/pacing84.csv normal84 short84 lo
 SIM_LAST_HOLD_SESSIONS=12 SIM_PACE=long SIM_FIRST_MOVES=400 "$sim" launch-v1 out/alt 84 1 Spend100 Best
 python3 tools/economy-sim/late-growth-gate.py out/alt --csv out/alt/gate.csv
 ```
+
+### 첫날 180분 전체 대조 · 42655891
+
+동일한 무과금·패스·월 10만 × 시드 1,2에서 첫날 4×45분, 이후 매일 4×15분을 적용했다. [6쌍 전후 CSV](late-growth-data/x11-hold-comparison.csv)에서 12세션 대조의 기존 월 10만 시드 1은 재사용했다. 위 재현 명령에서 84 1 Spend100 대신 84 2 Free,Pass,Spend100을 사용한다.
+
+|유형|무기한 → 12세션 재평가 D84 최고 레벨 (시드 1 / 2)|최장 정체 일수 (시드 1 / 2)|
+|---|---|---|
+|무과금|130→130 / 129→129|3.2→3.2 / 3.7→3.7|
+|패스|134→134 / 142→142|3.0→3.0 / 3.0→3.0|
+|월 10만|124→139 / 143→143|30.8→7.0 / 3.0→3.0|
+
+D9 통과 5/6→6/6. 첫 동기화, D14·28·56 최고 레벨과 최대 점프는 여섯 쌍 모두 같다. 한 시드의 정체 해소가 관측되었고 다른 다섯 쌍의 표 수치는 변하지 않았다. 저축 재평가는 모의 정책으로만 유지한다.
