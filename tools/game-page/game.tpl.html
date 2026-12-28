@@ -7123,7 +7123,7 @@ function passTable(k) {
   return `<details class="pv"><summary class="pv-t"><span>${$t('pv_title')}</span>${svg('M6 9l6 6 6-6')}</summary>
     ${rows.map(([a, b]) => `<div class="pv-r"><span>${a}</span><b>${b}</b></div>`).join('')}<div class="pv-n">${$t('pv_note')}</div></details>`;
 }
-// the data in the pass at the plain pack price, crossed out over what the pass costs. The basis is in the foot of the sheet
+// the data in the pass at the plain pack price, crossed out over what the pass costs. The basis is the last line of the list below the button
 function passWorth(k, krw) {
   const v = passValue(k), apart = Math.round(v.dataTotal * P.bm.baseWon), off = Math.floor((1 - v.wonPrice / apart) * 100); if (!(off > 0)) return '';
   return `<div class="pz-val">${DIMG}<div><b>${$t('pv_total', Number(v.dataTotal).toLocaleString())}</b>${krw ? `<span>${$t('pv_apart', `<s>${won(apart)}</s>`)}</span>` : ''}</div><em>${$t('pv_off', off)}</em></div>`;
@@ -7160,7 +7160,7 @@ function renderPass(b) {
       ${passTable(kind)}</div>`;
   };
   b.innerHTML = card('month') + card('Turbo') + card('Ultra')
-    + foot([$t('30_days_auto_renews_cancel'), $t('pv_basis'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
+    + foot([$t('30_days_auto_renews_cancel'), ...(STORE.ready ? [] : [ic('alert', 'width:13px;height:13px;vertical-align:-2px') + ' ' + $t('purchases_are_test_only_for')])]);
   const burst = { id: 'ultra_burst', kind: 'burst' }; $('ultra-th').append(cosThumb(burst)); b.querySelector('[data-ultra-try]').onclick = () => tryOn(burst);
 }
 // growth edition (growthEdition=1): the core's starDisplay / rankPath / starOffer, copy from the growth dictionary ($g, starLine)
@@ -7227,13 +7227,16 @@ function setCompleteShow(id, tier) {
   sfx.badge(); buzz([14, 30, 24]); setTimeout(() => { root.dataset.ready = '1'; }, 500); c.querySelector('button').addEventListener('click', () => { sfx.snap(); ceClose(); });
 }
 // what a set adds on the board, as one condition and one before -> after (Engine: guardRefund, feverDuration, relaySteps, cascadeReady). '' when the core sends no number
-function setPlayRow(id, sp) {
+function setPlayOf(id, sp) {
   const sec = x => $t('sec_n', Math.round(x / 100) / 10), base = (S?.fever?.durationMs || 0) - (S?.setPlay?.feverExtraMs || 0);
   const o = { firewall: () => sp.guardRecovery > 0 && [ruImg('no') + ruPops([1]), $t('sp_w_firewall'), $t('sp_g_firewall'), '−1', '0', $t('sp_n_firewall', sp.guardRecovery), ruImg('bat')],
     ignition: () => sp.feverExtraMs > 0 && [ruImg('fv'), $t('sp_w_ignition'), $t('sp_g_ignition'), base > 0 ? sec(base) : '', base > 0 ? sec(base + sp.feverExtraMs) : '+' + sec(sp.feverExtraMs)],
     relay: () => sp.forecastSteps > 0 && [ic('clock', 'width:28px;height:28px') + '<em>+</em>' + ruImg('goal'), $t('sp_w_relay'), $t('sp_g_relay'), $t('sp_cells', 1), $t('sp_cells', 1 + sp.forecastSteps)],
     cascade: () => sp.followPermille > 0 && [ruPops([1, 2, 3]), $t('sp_w_cascade'), $t('sp_g_cascade'), '×1', '×' + xStr2(1 + sp.followPermille / 1000)] }[id]();
-  if (!o) return ''; const [pic, when, gain, was, now, note, icon] = o;
+  return o || null;
+}
+function setPlayRow(id, sp) {
+  const o = setPlayOf(id, sp); if (!o) return ''; const [pic, when, gain, was, now, note, icon] = o;
   return `<div class="sp" style="--a:${SET_LOOK[id].c[0]};--b:${SET_LOOK[id].c[1]}"><div class="sp-w"><span>${pic}</span><b>${when}</b></div><div class="sp-g"><b>${gain}</b><div>${icon || ''}${was ? `<s>${was}</s>${svg('M5 12h13M13 6l6 6-6 6')}` : ''}<strong>${now}</strong></div>${note ? `<small>${note}</small>` : ''}</div></div>`;
 }
 const xStr2 = v => (Math.round(v * 100) / 100).toString();
@@ -7242,11 +7245,12 @@ function missHTML(m) {   // one app the next step needs: stars short, or only a 
   const t = !own ? $t('hs_need_buy', m.needStars) : n ? $t('hs_need_star', n) : m.equipped ? '' : $t('hs_need_equip');
   return `<span class="hs-miss ${own && !n ? 'eq' : ''}">${ico(m.app)}<b>${t}</b></span>`;
 }
+const setPlayLine = id => { const o = setPlayOf(id, S.setPlay || {}); return o ? `${o[1]}<br>${o[2]} ${o[3] ? o[3] + ' → ' : ''}${o[4]}` : ''; };   // the same change in one line, for the strip on top
 function setHeroHTML() {
   const live = (S?.deckSynergies || []).filter(x => SET_LOOK[x.id]).sort((a, b) => b.tier - a.tier), lead = live[0], prog = S?.setProgress || [];
   const next = (lead && prog.find(x => x.setId === lead.id && x.missing?.length)) || prog.filter(x => x.missing?.length && x.owned > 0).sort((a, b) => b.owned / b.need - a.owned / a.need)[0];
   if (!lead && !next) return ''; const show = lead || { id: next.setId, tier: next.tier }, L0 = SET_LOOK[show.id];
-  return `<div class="hs-hero ${lead ? 'on' : ''}" style="--a:${L0.c[0]};--b:${L0.c[1]}">${setEmb(show.id)}<div class="hs-t"><b>${$t('set_tier', setName(show.id), show.tier)}</b><span>${lead ? SET_PLAYS[lead.id](S.setPlay || {}) || setVal(lead.unit, lead.value) : $t('hs_not_yet')}</span></div>
+  return `<div class="hs-hero ${lead ? 'on' : ''}" style="--a:${L0.c[0]};--b:${L0.c[1]}">${setEmb(show.id)}<div class="hs-t"><b>${$t('set_tier', setName(show.id), show.tier)}</b><span>${lead ? setPlayLine(lead.id) || setVal(lead.unit, lead.value) : $t('hs_not_yet')}</span></div>
     ${live.slice(1).map(x => setEmb(x.id)).join('')}</div>${next ? `<div class="hs-next"><span>${$t('hs_next', $t('set_tier', setName(next.setId), next.tier))}</span>${next.missing.map(missHTML).join('')}</div>` : ''}`;
 }
 const deckStars = id => (HSD() && S?.deckApps?.find(a => a.id === id)?.stars) || 0;
