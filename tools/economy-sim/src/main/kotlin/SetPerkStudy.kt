@@ -25,6 +25,11 @@ internal val perkCases = buildList {
     set("cascade",shipped,{ SetBook(chain=it) },SetPerk("rate",250,750),SetPerk("climb",100,300),SetPerk("echo",1000,2000))
     set("relay",edit(editTrio),{ SetBook(relay=it) },SetPerk("pasteAt",4,3),SetPerk("pasteAt",3,2),SetPerk("copy",50,100),
         SetPerk("twin",30,60),SetPerk("stack",1,2),SetPerk("paste",1,2),SetPerk("queue",1,2))
+    // The fourth set again (JY: editing does not fit). Each trio already does what its condition asks for.
+    for (trio in listOf(listOf("sms","reddit","chat"),listOf("sms","chat","michat")))
+        set("talk",edit(trio),{ SetBook(relay=it) },SetPerk("reply",1,2),SetPerk("reply",1,3))
+    set("copy",edit(listOf("alarm","camera","dance")),{ SetBook(relay=it) },SetPerk("again",1,2))
+    set("media",edit(listOf("camera","gallery","dance")),{ SetBook(relay=it) },SetPerk("media",500,1500),SetPerk("media",300,1000))
 }
 
 internal val picks = SetBook(SetPerk("battery",4,3),SetPerk("blaze",1000,3000),SetPerk("pasteAt",4,3),SetPerk("rate",250,750))
@@ -68,13 +73,13 @@ internal fun setPerkStudy(folder: File, out: File, only: String?) {
     require(screenOnly && rules==RuleSet.growthV1())
     val files = folder.listFiles()!!.filter { it.extension=="json" }.sortedBy { it.name }
     check(files.isNotEmpty())
-    val cases = perkCases.filter { only==null || it.set==only }
+    val cases = perkCases.filter { only==null || it.set in only.split(",") }
     val rows = files.parallelStream().map { file ->
         val (profile,seed,day,time) = file.nameWithoutExtension.split("-")
         val original = SaveCodec.decode(file.readText())
         val results = mutableListOf<List<Any>>()
         for (tier in 1..2) for ((key,group) in cases.groupBy { it.set to it.relay.members }) {
-            val set = if (key.first=="relay") group.first().relay else
+            val set = if (key.first in listOf("relay","talk","copy","media")) group.first().relay else
                 StarEvolution.setsFor(rules).single { it.id==key.first }
             val start = granted(Engine(rules),original,set,tier) ?: continue
             for (policy in listOf("Save","Random") + if (key.first=="firewall") listOf("Guard") else emptyList()) {
@@ -92,7 +97,7 @@ internal fun setPerkStudy(folder: File, out: File, only: String?) {
                         most = maxOf(most,o.beats.count { it is Beat.Burst })
                         burst += burstP(o)
                     })
-                    results += listOf(profile,seed,day,start.level,set.id,tier,policy,case.name,
+                    results += listOf(profile,seed,day,start.level,if (key.first in listOf("talk","copy","media")) key.second.joinToString("+") else set.id,tier,policy,case.name,
                         control.swipes,r.swipes,control.fever,r.fever,control.triples,r.triples,control.bursts,r.bursts,
                         fired,most,burst0,burst,start.wallet+control.paid,start.wallet+r.paid)
                 }

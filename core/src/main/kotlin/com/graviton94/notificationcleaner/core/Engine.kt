@@ -1755,6 +1755,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     }
                     if (fever) share("ignition", play.perk("blaze"))
                     if (cleanBoard) share("firewall", play.perk("clean"))
+                    if (Catalog.app(burstApp).category == Category.Media) share("relay", play.perk("media"))
                     if (physicalBursts >= 3) share("cascade", play.perk("rate"))
                     if (physicalBursts >= 2) share("cascade", play.perk("climb") * (physicalBursts - 1).coerceAtMost(10))
                     lastBurstPaid = plain
@@ -1793,7 +1794,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     fired()
                 }
                 "music" -> { chainBonus += 1 + extra(); pendingChainEffect = true }
-                "alarm" -> { pattern = pattern + List(1 + extra()) { "alarm" }; fired() }
+                "alarm" -> { pattern = pattern + List(1 + extra() + play.perk("again")) { "alarm" }; if (play.perk("again") > 0) sources?.add("relay"); fired() }
                 "flash" -> rows.indexOfFirst { it.kind == RowKind.Spam }.takeIf { it >= 0 }
                     ?.let { rows.removeAt(it); if (it < pivot) pivot--; guarded++; gameGaugeBp += star(s, "flash", 0); fired() }
                 "sms" -> rows.getOrNull(pivot - 1)?.takeIf { it.kind == RowKind.App }
@@ -1861,7 +1862,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                             (evolving(s) &&
                                 Math.floorMod(mix(roll xor (chain * 997L)), 75L) < star(s, burstApp, 25) - 25)
                     if (copy) {
-                        pattern = pattern + burstApp
+                        pattern = pattern + List(1 + play.perk("again")) { burstApp }
+                        if (play.perk("again") > 0) sources?.add("relay")
                         if (burstApp == "dance") danceCopied = true
                         fired()
                     }
@@ -1872,6 +1874,11 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
                     fired()
                 }
                 "why" -> if (whyStacks < 15) { whyStacks++; fired() }
+            }
+            // Talk: every burst of a social app answers on every row that is still there.
+            if (play.perk("reply") > 0 && Catalog.app(burstApp).category == Category.Social) {
+                for (i in rows.indices) if (rows[i].kind == RowKind.App) rows[i] = rows[i].copy(count = rows[i].count + play.perk("reply"))
+                sources?.add("relay")
             }
             if (falling && physicalBursts == 2 && play.perk("copy") > 0 &&
                 Math.floorMod(mix(roll xor 0xED17), 100L) < play.perk("copy")) {
@@ -1967,7 +1974,8 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
         } else 0
         if (chain >= 2 && on(s, "camera")) rows.filter { it.kind == RowKind.App }.takeIf { it.isNotEmpty() }
             ?.let { apps ->
-                pattern = pattern + List(1 + proc("camera")) { apps[Math.floorMod(mix(roll xor 0xCA3E), apps.size.toLong()).toInt()].app!! }
+                pattern = pattern + List(1 + proc("camera") + play.perk("again")) { apps[Math.floorMod(mix(roll xor 0xCA3E), apps.size.toLong()).toInt()].app!! }
+                if (play.perk("again") > 0) sources?.add("relay")
                 burstEffects?.lastOrNull()?.add("camera")
             }
 

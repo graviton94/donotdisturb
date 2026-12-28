@@ -99,6 +99,24 @@ class SetBookTest {
         assertEquals(o.state,e.swipe(ready,4,now)!!.state)
     }
 
+    @Test fun talkAnswersOnEveryRowThatIsLeft() {
+        val trio = StarEvolution.relay.copy(members=listOf("sms","reddit","chat"))
+        val e = engine(SetBook(relay=SetPerk("reply",1,2)),trio)
+        fun app(id: Long, name: String) = Row(id,RowKind.App,name,count=1,threshold=base.threshold)
+        val rows = listOf(app(1,"memo"),app(2,"alarm"),app(3,"chat"),Row(4,RowKind.Spam,copyAt=300),app(5,"chat"),app(6,"chat"),app(7,"alarm"))
+        val s = load("cascade").copy(rows=rows,feverGaugeBp=0,active=trio.members+listOf("memo","alarm"),
+            appLevels=(trio.members+listOf("memo","alarm")).associateWith { 80 })
+        fun counts(tier: Int): List<Int> {
+            val o = e.go(s.withAccount { it.copy(premium=trio.members.associateWith { tier }) })
+            assertTrue(o.beats.any { it is Beat.Burst && it.row.app=="chat" })
+            return listOf(1L,2L,7L).mapNotNull { id -> o.state.rows.find { it.id==id }?.count }
+        }
+        // Three stars on the first two apps is tier 1, 5·4·4 is tier 2.
+        val low = counts(3)
+        assertTrue(low.isNotEmpty())
+        assertEquals(low.map { it+1 },counts(5))
+    }
+
     @Test fun allFourTogetherStayBounded() {
         val trio = StarEvolution.relay.copy(members=listOf("camera","edit","dance"))
         val e = engine(SetBook(SetPerk("battery",4,3),SetPerk("blaze",1000,3000),SetPerk("pasteAt",4,3),SetPerk("rate",250,750)),trio)
