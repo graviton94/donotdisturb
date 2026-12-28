@@ -466,6 +466,7 @@ input[type=range]{accent-color:var(--m-primary)}
 #toasts{position:fixed;left:0;right:0;bottom:calc(24px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:70}
 .toast{display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);min-height:48px;padding:12px 18px;border-radius:24px;color:var(--m-on-surface);
  font:500 14px/20px var(--font);opacity:0;transform:translateY(16px) scale(.96);transition:opacity .2s var(--ease-in),transform .2s var(--ease-in)}
+.toast.high{position:fixed;top:calc(12px + var(--st));width:max-content}
 .toast.in{opacity:1;transform:none;transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
 .toast svg,.toast img{width:20px;height:20px;flex:none}
 .toast.ok svg{color:var(--m-ter)}.toast.err svg{color:var(--m-error)}
@@ -6954,13 +6955,13 @@ function sticker(kind, lines, w, style = '') {
   return `<span class="pb pb-first">${t[0]}</span>`;
 }
 // toasts: system messages slide up from the bottom, stack up to three, leave on their own
-function toast(text, kind = 'info') {
+function toast(text, kind = 'info', ms = 2600) {
   const host = document.getElementById('toasts'); if (!host) return;
   const el = document.createElement('div'); el.className = 'toast ' + kind; el.setAttribute('role', 'status');
-  el.innerHTML = (IC[kind] || IC.info) + `<span>${text}</span>`;
+  el.innerHTML = (IC[kind.split(' ')[0]] || IC.info) + `<span>${text}</span>`;
   host.appendChild(el); while (host.children.length > 3) host.firstChild.remove();
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
-  setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 260); }, 2600);
+  setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 260); }, ms);
 }
 // long lists: the first rows paint with the sheet, the rest join a few frames later (style work for 60+ rows was the open's
 // biggest cost on slow phones). revealRows() shows everything at once for code that needs a row's real position.
@@ -8074,7 +8075,7 @@ let lastAdId = '';
 function fakeAd(slot = '') {
   lastAdId = 'ad-' + (slot || 'x') + '-' + Date.now();
   if (window.Game && window.Game.showAd) return new Promise(res => { const id = lastAdId; track('ad_show', { slot, attempt_id: id });
-    adWait[id] = (ok, reason) => { track(ok ? 'ad_reward' : 'ad_fail', { slot, code: reason || '' }); if (!ok && reason === 'loading') toast($t('loading_the_ad_tap_again'), 'err'); else if (!ok && reason === 'consent') toast($t('please_answer_the_ad_consent'), 'err'); else if (!ok) toast($t('ads_no_reward'), 'err'); res(ok); };
+    adWait[id] = (ok, reason) => { track(ok ? 'ad_reward' : 'ad_fail', { slot, code: reason || '' }); if (!ok && reason === 'loading') toast($t('loading_the_ad_tap_again'), 'err'); else if (!ok && reason === 'consent') toast($t('please_answer_the_ad_consent'), 'err'); else if (!ok && reason === 'offline') toast($t('ads_offline'), 'err'); else if (!ok && reason === 'nofill') toast($t('ads_nofill'), 'err'); else if (!ok) toast($t('ads_no_reward'), 'err'); res(ok); };
     window.Game.showAd(id); });
   return new Promise(res => { const ov = $('adov'); let n = 3; $('adt').textContent = n; ov.classList.add('on');
     const iv = setInterval(() => { n--; $('adt').textContent = n; if (n <= 0) { clearInterval(iv); ov.classList.remove('on'); res(true); } }, 1000); });
@@ -8725,6 +8726,7 @@ function bootAcct(account) {
   started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch'); setTimeout(contestPeek, 8000); weekUntil = performance.now() + 9000; setTimeout(weekShow, 1200);
   vnHoldUntil = Math.max(vnHoldUntil, performance.now() + 2500);   // what arrived while away (reward cards) shows before any story notice
   setTimeout(bondHello, 2500);
+  setTimeout(saveNotice, 1200);
   const guiding = onbBoot(st);
   updateStageHud(); refreshGoal(true);
   if (!guiding) {
@@ -8736,6 +8738,16 @@ function bootAcct(account) {
   }
 })();
 
+// the phone's last save could not be read (at the top: the guide's finger and Miru point at the dock): say what the game goes on from, and look for a cloud copy when nothing was left
+function saveNotice() {
+  const from = appInfo?.saveSource;
+  if (from !== 'PREVIOUS' && from !== 'UNREADABLE') return;
+  track('save_recovered', { source: from });
+  if (from === 'PREVIOUS') return toast($t('save_recovered'), 'info high', 5200);
+  const signed = acctInfo().signedIn;
+  toast($t(signed ? 'save_lost_cloud' : 'save_lost'), 'err high', 6400);
+  if (signed) [3000, 20000, 60000].forEach(ms => setTimeout(() => window.Game?.findCloudSave?.(), ms));
+}
 // daily check-in sheet (and a held away-payout card) once the player is in the game and no guide is running
 function afterGuide() {
   if (heldOffline) { const o = heldOffline; heldOffline = null; window.onOffline(o); }

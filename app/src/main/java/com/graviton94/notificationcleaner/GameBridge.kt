@@ -37,18 +37,41 @@ internal object LocalGameSave {
     // AtomicFile readers can clean an unfinished replacement, so they share the writer's lock.
     val lock = Any()
     fun file(context: Context) = File(context.filesDir, "save.json")
-    fun previous(disk: AtomicFile) = File(disk.baseFile.path + ".previous")
-    private fun load(disk: AtomicFile) = synchronized(lock) {
-        SaveCodec.recover(runCatching { disk.openRead().bufferedReader().use { it.readText() } }.getOrNull(), runCatching { previous(disk).readText() }.getOrNull())
-    }
+    private fun previous(disk: AtomicFile) = AtomicFile(File(disk.baseFile.path + ".previous"))
+    private fun unreadable(disk: AtomicFile) = File(disk.baseFile.path + ".unreadable")
+    private fun text(disk: AtomicFile) = runCatching { disk.openRead().bufferedReader().use { it.readText() } }.getOrNull()
+    private fun load(disk: AtomicFile) = synchronized(lock) { SaveCodec.recover(text(disk), text(previous(disk))) }
     fun read(disk: AtomicFile): GameState? = load(disk).state
 
     /** For a new session. A readable save is copied as the older generation; an unreadable one is set aside, never written over. */
-    fun open(disk: AtomicFile): GameState? = synchronized(lock) {
+    fun open(disk: AtomicFile): SaveCodec.Recovery = synchronized(lock) {
         val found = load(disk)
-        val copy = if (found.source == SaveCodec.RecoverySource.PRIMARY) previous(disk) else File(disk.baseFile.path + ".unreadable")
-        runCatching { if (disk.baseFile.exists()) disk.baseFile.copyTo(copy, overwrite = true) }
-        found.state
+        if (found.source == SaveCodec.RecoverySource.PRIMARY) text(disk)?.let { write(previous(disk), it) }
+        else runCatching { if (disk.baseFile.exists()) disk.baseFile.copyTo(unreadable(disk), overwrite = true) }
+        found
+    }
+
+    /**
+     * The older generation of a long session: the save on disk, read back and checked, so a break costs minutes and not
+     * everything since the app was opened. Decoding takes a while on slow phones: call it off the bridge thread.
+     */
+    fun keep(disk: AtomicFile, open: () -> Boolean) {
+        val copy = synchronized(lock) { text(disk) } ?: return
+        if (runCatching { SaveCodec.decode(copy) }.isFailure) return
+        synchronized(lock) { if (open()) write(previous(disk), copy) }
+    }
+
+    private fun write(to: AtomicFile, text: String) {
+        val stream = runCatching { to.startWrite() }.getOrNull() ?: return
+        try { stream.write(text.toByteArray(Charsets.UTF_8)); to.finishWrite(stream) } catch (e: java.io.IOException) { to.failWrite(stream) }
+    }
+
+    /** Every copy goes: this is the player's "delete my data". */
+    fun wipe(disk: AtomicFile) = synchronized(lock) {
+        disk.delete()
+        File(disk.baseFile.path + ".tmp").delete()
+        previous(disk).delete()
+        unreadable(disk).delete()
     }
 }
 
@@ -119,12 +142,19 @@ class GameBridge(private val context: Context) {
     private var saveWorkerQueued = false
     private var saveRevision = 0L
     private var lastWrittenRevision = 0L
-    private var closed = false
+    @Volatile private var closed = false
     private var lastRequestedState: GameState? = null
+    /** Where this session's game came from. The page tells the player when it was not the last save. */
+    private var opened = SaveCodec.RecoverySource.MISSING
+    private var keptAt = SystemClock.elapsedRealtime()
+    @Volatile private var wipes = 0
     // var: 설정의 "게임 데이터 초기화" replaces the whole session (privacy policy §데이터 삭제)
     private var session: WebSession = synchronized(lock) {
-        val saved = LocalGameSave.open(disk)
-        WebSession(state = saved, now = now())
+        val found = LocalGameSave.open(disk)
+        opened = found.source
+        // the emulator tests read this line; no player data in it
+        android.util.Log.i("SaveRecovery", "source=${found.source} level=${found.state?.level ?: 0}")
+        WebSession(state = found.state, now = now())
     }
     // Remote Config knobs (platform/Tuning): applied to every session this bridge creates, never saved.
     private var tuning = "{}"
@@ -227,6 +257,7 @@ class GameBridge(private val context: Context) {
             "claimAchievementRank" -> session.claimAchievementRank(a.optString("id"), t)
             "buyCloud" -> session.buyCloud(a.optString("item"), t)
             "info" -> JSONObject().put("billing", billing?.ready == true).put("version", runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "").put("package", context.packageName).put("adPrivacy", ads?.privacyRequired == true)
+                .put("saveSource", opened.name)
                 .apply { BuildConfig.CLOSED_TEST_COHORT.takeIf(String::isNotBlank)?.let { put("cohort", it) } }
                 .toString()
             "wipe" -> { reminders.clearSave(); wipeSave(); prefs.edit().clear().apply(); rankPrefs.edit().clear().apply(); session = WebSession(now = t); tune(session); session.snapshot(t) }
@@ -334,6 +365,11 @@ class GameBridge(private val context: Context) {
     var activity: ComponentActivity? = null
     var billing: Billing? = null
     var account: Account? = null
+        set(value) {
+            field = value
+            // a new game because the save was unreadable: the next backup must ask before it replaces the one in the cloud
+            if (opened == SaveCodec.RecoverySource.UNREADABLE) value?.forgetCloud()
+        }
     private val signingIn = java.util.concurrent.atomic.AtomicBoolean(false)
     /** While a sign-in is out to KakaoTalk / the Google sheet, coming back is not "returning to the game". */
     val isSigningIn get() = signingIn.get()
@@ -724,6 +760,10 @@ class GameBridge(private val context: Context) {
         }
     }
 
+    /** The page of a game whose save could not be read: looks at the cloud now, and onCloudConflict asks which game to keep. */
+    @JavascriptInterface
+    fun findCloudSave() { if (opened == SaveCodec.RecoverySource.UNREADABLE) backup() }
+
     /** Page asks for a rewarded ad; the answer comes back as window.onAdResult(id, earned, reason). */
     @JavascriptInterface
     fun showAd(id: String) {
@@ -893,6 +933,11 @@ class GameBridge(private val context: Context) {
                 disk.failWrite(stream)
                 throw error
             }
+            if (SystemClock.elapsedRealtime() - keptAt >= KEEP_EVERY_MS) {
+                keptAt = SystemClock.elapsedRealtime()
+                val wipe = wipes
+                runCatching { saveWorker.execute { LocalGameSave.keep(disk) { !closed && wipe == wipes } } }   // refused while closing
+            }
         }
         if (debugTransactions) android.util.Log.d("BridgeSlow",
             "phase persist queue=${started - request.queuedAt} encode=${ready - started} disk=${SystemClock.elapsedRealtime() - ready} main=${onMainThread()}")
@@ -903,9 +948,8 @@ class GameBridge(private val context: Context) {
         lastRequestedState = null
         synchronized(LocalGameSave.lock) {
             lastWrittenRevision = ++saveRevision
-            disk.delete()
-            File(saveFile.path + ".tmp").delete()
-            LocalGameSave.previous(disk).delete()
+            wipes++
+            LocalGameSave.wipe(disk)
         }
         adPrefs.edit().clear().apply()
         offlineForPage.clear()
@@ -927,6 +971,8 @@ class GameBridge(private val context: Context) {
         private val SOCIAL_FIELDS = listOf("do", "code", "name", "picture", "frame", "board", "id")
         /** The rules refuse a second write within 30 seconds. */
         const val BACKUP_GAP_MS = 60_000L
+        /** The most a broken save can cost, while the game stays open. */
+        const val KEEP_EVERY_MS = 5 * 60_000L
     }
 
     private fun recordDepartureClock(wall: Long = now()) {

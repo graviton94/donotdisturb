@@ -44,7 +44,7 @@
 
 ## X3. 에뮬레이터: 저장과 시계
 
-- **지금:** `scripts/android-smoke.py`에 재시작과 자리 비움 시험이 있다. 12/28에 Claude가 앱 쪽을 고친다(이 줄이 가리키는 커밋은 Slack 스레드에 따로 알림): 이전 저장을 5분마다 새로 두고, 복구하면 플레이어에게 알리고, 저장을 못 읽어 새로 시작했을 때 클라우드 기록을 묻지 않고 덮어쓰지 않는다.
+- **지금:** `scripts/android-smoke.py`에 재시작과 자리 비움 시험이 있다. 12/28에 Claude가 앱 쪽을 고쳤다(`GameBridge.kt`의 `LocalGameSave`): 이전 저장을 5분마다 새로 두고, 복구하면 플레이어에게 알리고, 저장을 못 읽어 새로 시작했을 때 클라우드 기록을 묻지 않고 덮어쓰지 않는다.
 - **앱이 주는 단서:** 켤 때마다 `adb logcat -s SaveRecovery:I`에 `source=PRIMARY|PREVIOUS|MISSING|UNREADABLE level=N`을 찍는다. 저장은 `files/save.json`, 이전 저장은 `files/save.json.previous`, 읽지 못해 따로 둔 것은 `files/save.json.unreadable`. 디버그 APK라 `adb shell run-as io.github.graviton94.donotdisturb`로 만질 수 있다.
 
 | 시험 | 방법 | 통과 |
@@ -96,4 +96,4 @@ JY가 X2의 선택지와 X6의 1순위를 고른 뒤 시작한다.
 
 ## X10. 2/15부터
 
-rc2 태그 후보와 CI, Claude가 쓴 순서대로 시험 데이터 비우기 연습, 데이터 보안 답안과 실제로 든 SDK 대조.
+rc2 태그 후보와 CI, [데이터 비우는 순서](../platform/data-reset.md)대로 에뮬레이터에서 연습, 데이터 보안 답안과 실제로 든 SDK 대조.
