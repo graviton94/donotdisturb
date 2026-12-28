@@ -1,12 +1,34 @@
 # 화면 계약
 
-## X9 사전 검토 · 시즌, 목표, 등반형 던전 보류 (구현 전)
+## X7 재화별 속성 던전 · Claude 화면용 합성 예시
+
+[결정과 후보 구분](weekly-dungeon.md). 숫자는 연동 예시이고 실제 지급값이나 실행 API가 아니다. list, saveDeck, autoDeck, start, move, pause, resume, finish, sweep을 분리한다. 목록의 던전 하나와 층 하나만 발췌했다. 별·변이는 입장 시점 값으로 고정하는 안이다. 금액은 10진 문자열, ratioBp는 만분율. result는 종료 응답 예시다.
+
+```json
+{
+  "weekId":"2026-W53","nextResetUtc":"2027-01-04T00:00:00Z","revision":14,
+  "dungeons":[{
+    "dungeonId":"data","unlocked":true,"eligibility":{"reason":"ready","minimumPerKind":5,"ownedMinimum":6},
+    "categories":["Work","Daily"],"entriesLeft":2,"entriesTotal":3,"floorCount":20,"bestEver":5,
+    "floors":[{"floor":5,"goalP":"100000","recommendedPower":5000,"gate":true,"reward":{"data":"5"},
+               "weeklyCleared":true,"claimedFirst":true,"canSweep":true}],
+    "deck":{"slots":5,"eligibleApps":["alarm","memo","flash","recorder","weather","settings"],
+            "autoDeck":["alarm","memo","flash","recorder","weather"],"power":5100,"synergyKinds":["Daily"],
+            "apps":[{"id":"alarm","peak":9,"stars":0,"mutation":null},{"id":"memo","peak":10,"stars":1,"mutation":null},
+                    {"id":"flash","peak":3,"stars":0,"mutation":null},{"id":"recorder","peak":6,"stars":0,"mutation":null},
+                    {"id":"weather","peak":4,"stars":0,"mutation":null}]},
+    "session":{"sessionId":"example","floor":6,"status":"paused","movesTotal":10,"movesLeft":3,"earnedP":"78000","goalP":"200000","canResume":true}
+  }],
+  "result":{"sessionId":"previous","floor":5,"cleared":true,"ratioBp":10000,"received":{"data":"5"}}
+}
+```
+
+## X9 사전 검토 · 시즌과 목표 (구현 전)
 
 현행 Ranked.kt의 RankLeague는 주 첫 유효 기록의 성장 점수로 고정한다. 아래는 Claude 화면·서버 설계용 후보이며 JY 결정 전 사용하지 않는다. 숫자는 합성 예시다.
 
 - 시즌은 월요일 UTC 00시부터 7일 동안 [시작, 종료). 서버 수신 시각 기준으로 마감 이후 이전 시즌 요청은 거절한다. 유효한 개인 최고점의 최종 내림차순 공동 순위만 사용한다. 참여자 N명 중 상하 각 floor(N/5)명 한 칸 이동, 5명 미만 유지. 동점 묶음 전체가 해당 구간 안에 들어와야 이동한다. 예컨대 10명 중 2~3위 동점과 8~9위 동점은 유지한다. 신규는 0에서 유효 기록이 있으면 동일 규칙, 미참여는 모수에서 제외하고 유지. 0~999로 제한한다. 미확정이면 nextLeague=null. 사용자·시즌당 한 행에 revision을 비교해 같은 정산은 무시하고 정정 시 원래 league에서 다시 계산해 교체한다. 다음 시즌이 시작된 뒤의 정정은 별도 검토로 남기고 진행 중 리그를 바꾸지 않는다.
 - next는 순위와 독립인 첫 미달 성장 목표다. current와 target은 같은 unit의 10진 문자열, remaining=max(0,target-current). 넘어선 문턱은 건너뛰고 끝이면 next=null. 21500은 현행 이름 있는 리그 경계이며 새 승급 조건이 아니다.
-- X7은 JY 등반형 선택 대기. 12줄 방식과 던전 응답 계약 전체를 보류한다. 개방 시점과 보상도 미정이다.
 
 ```json
 {
