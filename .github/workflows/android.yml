@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      isolated_checks:
+        description: Run recovery and consent probes on new isolated emulators after the debug build
+        type: boolean
+        default: false
       vfx_apk_run_id:
         description: Reuse an existing Android APK to run only the VFX benchmark
         required: false
@@ -17,7 +21,7 @@ permissions:
 
 jobs:
   debug:
-    if: ${{ inputs.vfx_apk_run_id == '' && github.event.before != 'd2d78459bff9d06f762342aa3dc0b875cd5c7f9c' }}
+    if: ${{ inputs.vfx_apk_run_id == '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -182,9 +186,9 @@ jobs:
           path: build/fresh-touch/
           if-no-files-found: ignore
 
-
-  approved-avd:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/ccr-balance-port' && github.event.before == 'd2d78459bff9d06f762342aa3dc0b875cd5c7f9c'
+  isolated-checks:
+    needs: debug
+    if: inputs.isolated_checks == true || (github.event_name == 'push' && github.ref == 'refs/heads/ccr-balance-port' && contains(github.event.head_commit.message, '[isolated checks]'))
     env:
       RECOVERY_ONLY: "1"
     runs-on: ubuntu-latest
@@ -192,15 +196,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        probe: [X4]
+        probe: [X3, X4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: notification-cleaner-debug
           path: build/apk
-          run-id: 52207383771
-          github-token: ${{ github.token }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -223,7 +225,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: eea-form
+          name: isolated-${{ matrix.probe }}
           retention-days: 2
           if-no-files-found: ignore
           path: build/evidence/*.png
