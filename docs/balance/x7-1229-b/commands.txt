@@ -1,0 +1,22 @@
+# OpenJDK 21.0.13.1, Python 3, Bash. Clean checkout at 4b9b3f0a3de02bd8bba6433b8b5c51831207fc38
+bash gradlew --max-workers=4 -Dorg.gradle.jvmargs=-Xmx2700m -Pkotlin.compiler.execution.strategy=in-process -p tools/economy-sim installDist
+set -euo pipefail
+test "$(git rev-parse HEAD)" = "4b9b3f0a3de02bd8bba6433b8b5c51831207fc38"
+sim=tools/economy-sim/build/install/economy-sim/bin/economy-sim
+test -x "$sim"
+mkdir ../b-results
+export SIM_PACE=normal SIM_LIVE_RULES=1 SIM_SCREEN_ONLY=1 SIM_GROWTH_V1=1 SIM_MILESTONES=1 JAVA_OPTS="-XX:ActiveProcessorCount=1 -XX:+UseSerialGC -Xmx660m"
+unset SIM_DUNGEON
+for pair in Pass-1 Pass-6 Spend30-8;do
+ profile=${pair%-*}
+ n=${pair#*-}
+ for mode in control play-full play-half; do (
+ export SIM_SEED_START="$n"
+ if [ "$mode" != control ];then export SIM_DUNGEON="$mode";fi
+ path="../b-results/$pair-$mode"
+ "$sim" launch-v1 "$path" 84 "$n" "$profile" Best >"$path.log" 2>&1
+ python3 tools/economy-sim/late-growth-gate.py "$path" --csv "$path/gate.csv" >>"$path.log" 2>&1
+ ) &
+ done
+done
+wait
