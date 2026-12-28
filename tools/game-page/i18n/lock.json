@@ -2712,6 +2712,10 @@
 "3672150604",
 "b4bd8b683c"
 ],
+"ui:dg_aim": [
+"f124bfcf5a",
+"529ee221c3"
+],
 "ui:dg_apps": [
 "816f1a5a8b",
 "28ca699306"
@@ -2788,6 +2792,10 @@
 "67b61f67fe",
 "ca9c1cdb53"
 ],
+"ui:dg_full_bar": [
+"ab548d1de2",
+"6e1f6da46c"
+],
 "ui:dg_gate": [
 "0c8cfd3151",
 "bd0be58e92"
@@ -2848,6 +2856,10 @@
 "0ef22fcfc3",
 "3b8b11eafa"
 ],
+"ui:dg_moves": [
+"31e92669b9",
+"72611d558d"
+],
 "ui:dg_n1": [
 "e61a8446ee",
 "7a30cd70f3"
@@ -2891,6 +2903,10 @@
 "ui:dg_once": [
 "4a0c36c5d5",
 "6ed52a977e"
+],
+"ui:dg_out": [
+"ee4fe45eb6",
+"ed96420591"
 ],
 "ui:dg_p": [
 "0ecb4d9b9f",

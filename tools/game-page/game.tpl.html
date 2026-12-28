@@ -2017,6 +2017,15 @@ button.it .t{text-align:center}
 .dg-ar{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0 2px}.dg-ar img{justify-self:center;width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 3px #0003)}.dg-ar img:nth-child(3){transform:scale(1.3)}
 .dg-ln{display:flex;align-items:center;margin-top:8px;padding:9px 12px;border-radius:15px;background:#F1F4FF;text-align:left}.dg-ln>img{width:38px;height:38px;margin-right:12px;object-fit:contain}.dg-ln b{display:block;font:900 15px/1.2 var(--font);color:var(--m-on-surface)}.dg-ln em{display:inline-block;margin-top:4px;padding:4px 8px;border-radius:9px;background:#D9F6E3;color:#0E6B35;font:800 12.5px/1 var(--font);font-style:normal}
 #chres .cr-go.dg-one{display:grid;grid-template-columns:1fr}
+/* the run: swipes left, how full the floor's goal is, the way out */
+body.dg-on #chud{display:none}#dgh{position:fixed;z-index:40;left:10px;right:10px;top:calc(var(--inset-top,0px) + 32px);height:98px;box-sizing:border-box;border-radius:20px;background:radial-gradient(circle at 46px 40px,var(--b) 0,var(--c) 190px);box-shadow:inset 0 0 0 2.5px var(--d),0 4px 0 var(--d),0 10px 18px #0004;color:#fff;font-family:var(--font)}
+#dgh .mv{position:absolute;left:10px;top:11px;width:74px;height:76px;display:grid;align-content:center;justify-items:center;border-radius:15px;background:var(--d)}#dgh .mv small{font:700 11.5px/1 var(--font);white-space:nowrap}#dgh .mv b{margin-top:4px;font:900 34px/1 var(--font);font-variant-numeric:tabular-nums;color:#FFE58A}#dgh .mv.few b{color:#FF8A7A}
+#dgh .c{position:absolute;left:94px;right:70px;top:8px;bottom:8px;display:grid;grid-template-columns:minmax(0,1fr);align-content:center}#dgh p{display:flex;justify-content:space-between;align-items:center;margin:0}#dgh p b{display:flex;align-items:center;font:900 20px/1 var(--font);white-space:nowrap}#dgh p b img{width:26px;height:26px;margin:-3px 5px -3px 0;object-fit:contain}#dgh p small{font:900 13px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap;transform-origin:100% 50%}
+#dgh .br{height:17px;margin:8px 0;border-radius:9px;background:#0006;overflow:hidden}#dgh .br i{display:block;height:100%;width:var(--v);border-radius:9px;background:linear-gradient(180deg,#FFF3AE,#FFB21E);transition:width .45s cubic-bezier(.2,.8,.2,1)}#dgh.full .br i{background:linear-gradient(180deg,#D8FFD0,#3DDC74)}
+#dgh .k{display:flex;min-width:0}#dgh .dg-el{height:21px}#dgh .dg-el img{width:17px;height:17px}#dgh .gt{margin-right:5px;background:#C32345}
+#dgh button{position:absolute;right:10px;top:50%;height:48px;width:52px;margin-top:-24px;padding:0;border:0;border-radius:24px;background:#ffffff2b;color:#fff;font:800 13px/1 var(--font)}.reduce #dgh .br i{transition:none}
+#dgh .k.tight .gt{width:21px;padding:0 2px;overflow:hidden;font-size:0;justify-content:center}#dgh .k.tight .gt img{margin:0}
+@media (max-width:340px){#dgh .mv{left:8px;width:60px}#dgh .c{left:75px;right:62px}#dgh button{right:7px;width:48px;font-size:12px}#dgh .dg-els{grid-gap:3px}#dgh p b{font-size:16px}#dgh p b img{display:none}#dgh p small{font-size:11.5px}#dgh .gt{width:17px;padding:0 2px;overflow:hidden;font-size:0}#dgh .dg-el{padding-right:5px;font-size:10.5px}#dgh .dg-el img{width:15px;height:15px;margin-right:2px}#dgh .gt{width:15px;margin-right:3px}}
 #sheet .ch-tabs.dg-tabs button{flex:1 1 auto}
 @media (max-width:375px){#sheet .ch-tabs.dg-tabs button{padding:0 7px;font-size:12px;letter-spacing:-.3px}.dg-card .dg-els{grid-gap:3px}.dg-card .dg-el{height:21px;padding:0 6px 0 2px;font-size:11px;letter-spacing:-.2px}.dg-card .dg-el img{width:16px;height:16px;margin-right:2px}.dg-card .dg-tk{grid-gap:3px}.dg-card .dg-tk i{width:17px;height:12px}.dg-card .m{grid-column-gap:2px}.dg-rm b{font-size:14.5px;margin-right:7px}.dg-rm span{font-size:11.5px;letter-spacing:-.2px}.dg-rm.gt .dg-sm{width:20px;height:20px;margin-right:5px}.dg-rm.on .t i{font-size:14px;letter-spacing:-.3px}}
 @media (max-width:340px){#sheet .pst.dg-hero{grid-gap:0;padding-right:10px}#sheet .pst.dg-hero .ct-miru{width:96px;height:96px;margin:-8px 2px -20px -14px}#sheet .dg-hero .pst-t b{font-size:19px}.dg-card{grid-template-columns:76px minmax(0,1fr)}.dg-card>.a{width:68px;height:68px}.dg-d>.a{width:78px;height:78px}.dg-card .m{padding-right:11px}.dg-card b{font-size:18px}.dg-tk i{width:18px}.dg-box{padding:11px 8px 12px}.dg-dk{grid-gap:5px}#sheet .dg-dk .dg-lv img{display:none}#sheet .dg-dk .dg-lv{padding:3px 4px}#sheet .dg-dk .dg-st img{width:11px;height:11px;margin:0 -1.5px}#sheet .dg-dk .dk-t b{font-size:11px;letter-spacing:-.5px}.dg-tw{left:46px;right:8px}.dg-rl{left:17px}.dg-rul p{padding:8px}.dg-rul img{width:30px;height:30px;margin-right:7px}.dg-rm.on .mi{width:104px;height:104px;left:0}.dg-rm.on .t{margin-left:98px}}
@@ -4047,6 +4056,7 @@ function play(o, quiet = false) {
     if (o.state.contest) { chal.left = o.state.contest.swipesLeft; if (!chal.left) chal.ends = Date.now(); }
     if (!o.chain) contestBank();
   }
+  if (chal?.dungeon) { laneResult(o); dgBank(); dgTook(o); if (!o.chain) dgBank(); }
   if (chal && o.state.challengeV2) {
     laneResult(o); contestBank(); const v = o.state.challengeV2; chal.next = v.weeklyPoints; chal.gain = Math.max(0, chal.next - chal.points); chal.per = null; chal.bonus = 0; chal.bursts = o.beats.filter(x => x.t === 'burst').length;
     chal.left = v.swipesLeft; if (!v.swipesLeft) chal.ends = Date.now();
@@ -4784,9 +4794,9 @@ async function endPointer(e) {
     r.fly = dx < 0 ? -1 : 1; r.dx = dx; if (feverLeft() > 0) hackRow(r); else swipeFx(r);
     planArm = planRowIds();
     try {
-      const o = await api('swipe', { id: r.id });
+      const o = await (chal?.dungeon ? dgMove(r.id) : api('swipe', { id: r.id }));
       if (!o.ok) {
-        r.fly = r.dx = 0;
+        r.fly = r.dx = 0; if (chal?.dungeon) { if (o.state) applyState(o.state); if (!chal.over) toast($t('not_right_now'), 'err'); return; }
         if (o.state) applyState(o.state);
         if (o.reason === 'battery') noteMiruEmptySwipe();
         else miruOr('i05', $t('miru_say_gone'), 'err');
@@ -5275,7 +5285,7 @@ window.onBack = () => {
   if (on('cosget')) { $('cg-no')?.click(); return true; }
   if (on('tryon')) { $('tryon-close')?.click(); return true; }
   if (on('acquisition')) { closeAcquisition(); return true; }
-  if (chal && !on('chres') && !sheetKind && !shadeEl.classList.contains('open')) { $('chud-x').click(); return true; }
+  if (chal && !on('chres') && !sheetKind && !shadeEl.classList.contains('open')) { $(chal.dungeon ? 'dgh-x' : 'chud-x').click(); return true; }
   if (on('hud-detail')) { closeQuickHelp(); return true; }
   if (on('cf')) { const no = $('cf-no'); (no.style.display === 'none' ? $('cf-ok') : no).click(); return true; }
   if (on('appd')) { $('appd-x').click(); return true; }
@@ -7797,14 +7807,24 @@ function currencyPops(x, prior, act) {
   diffs.filter(([k]) => k !== 'p' || ['buy', 'upgradeN', 'buyPro', 'buyEvent', 'buyAssist'].includes(act) || REWARD_ACTS.has(act))
     .slice(0, 3).forEach(([k, d], i) => setTimeout(() => floatPop(d < 0n && sheetKind && $('sheet-w').firstElementChild || x, `${curIc(k)}${d < 0n ? '−' : '+'}${shortOf((d < 0n ? -d : d).toString())}`, d < 0n ? 'spend' : k === 'p' ? 'gold' : 'gain'), i * 140));
 }
-let purchaseOrAction = false;
+let purchaseOrAction = false, upRun = '', upMore = 0;
+// quick taps on one upgrade: a tap that lands while the last one is still being worked out is kept and done next (a slow phone used to drop it)
+const upKey = x => x.dataset.act === 'upgradeN' && x.dataset.n !== 'all' ? x.dataset.id + ':' + x.dataset.n : '';
 async function sheetAct(x) {
-  const act = x.dataset.act, t0 = performance.now();
-  if (purchaseOrAction) { actTrace(act, 'busy'); toast($t('action_preparing'), 'info'); return; }
-  purchaseOrAction = true; actTrace(act, 'start', sheetKind || '-');
+  const act = x.dataset.act, t0 = performance.now(), key = upKey(x);
+  if (purchaseOrAction) {
+    if (key && key === upRun) { if (upMore < 9) upMore++; actTrace(act, 'queued', upMore); return; }
+    actTrace(act, 'busy'); toast($t('action_preparing'), 'info'); return;
+  }
+  purchaseOrAction = true; upRun = key; actTrace(act, 'start', sheetKind || '-');
   try { await submitSheetAction(x); actTrace(act, 'done', Math.round(performance.now() - t0) + 'ms'); }
-  catch (error) { actTrace(act, 'error', String(error && error.message || error).slice(0, 80)); toast($t('not_right_now'), 'err'); }
-  finally { purchaseOrAction = false; }
+  catch (error) { upMore = 0; actTrace(act, 'error', String(error && error.message || error).slice(0, 80)); toast($t('not_right_now'), 'err'); }
+  finally { purchaseOrAction = false; upRun = ''; }
+  if (!upMore) return;
+  const same = sheetKind === 'up' && !uiModalOpen() ? [...document.querySelectorAll('#sheet-b [data-act=upgradeN]:not([disabled])')].filter(e => upKey(e) === key) : [];
+  const next = same.find(e => e.classList.contains('gbu') === x.classList.contains('gbu')) || same[0];
+  if (!next) { upMore = 0; return; }   // no P left for it, or the sheet is gone: the rest of the taps end here
+  upMore--; sheetAct(next);
 }
 async function submitSheetAction(x) {
   const act = x.dataset.act, prior = P, from = x.getBoundingClientRect(); upLast = act === 'upgradeN' && !x.classList.contains('gbu') ? x.dataset.id : '';
@@ -8193,7 +8213,11 @@ async function afterAct(o, failMsg, act) {
   if (sheetKind) {
     // the button just tapped stays under the finger: whatever grew or shrank above it is taken up by the scroll
     const at = () => sheetKind === 'up' && act === 'upgradeN' && upLast ? $('sheet-b').querySelector(`[data-act=upgradeN][data-id="${upLast}"]`)?.getBoundingClientRect().top : null, y = at();
-    renderSheet(); $('sheet-b').scrollTop = scrollTop; requestAnimationFrame(() => requestAnimationFrame(() => { const y1 = at(); if (y != null && y1 != null && Math.abs(y1 - y) > 1) $('sheet-b').scrollTop += y1 - y; }));   // a new row has only a guessed height (content-visibility) until its first frame
+    renderSheet(); $('sheet-b').scrollTop = scrollTop;
+    const keep = () => { const y1 = at(); if (y != null && y1 != null && Math.abs(y1 - y) > 1) $('sheet-b').scrollTop += y1 - y; };
+    // a new row has only a guessed height (content-visibility) until its first frame, and a slow phone shows that for a tenth of a second: measure the rows above the button now
+    if (y != null) { let row = $('sheet-b').querySelector(`[data-act=upgradeN][data-id="${upLast}"]`); while (row && row.parentElement !== $('sheet-b')) row = row.parentElement; for (; row; row = row.previousElementSibling) row.style.contentVisibility = 'visible'; keep(); }
+    requestAnimationFrame(() => requestAnimationFrame(keep));
   }
 }
 
@@ -9517,7 +9541,7 @@ async function loadContestRank() {
   loadLastWeek('C1');
 }
 const ptsBoard = () => !!chal && !!(chal.contest || chal.ranked && !chal.inP);   // the board's own numbers: a daily run whose rule counts P shows the real P, and its points ride on the score board
-const ptsRun = () => !!chal && !!(chal.contest || chal.ranked);   // a run counted in points: the board shows points, never P
+const ptsRun = () => !!chal && !!(chal.contest || chal.ranked || chal.dungeon);   // a run on a board of its own, with its score box on top (a dungeon counts real P)
 let contestOpen = false;   // true while a start is on its way
 async function contestLeftover() {   // the page was reloaded in the middle of a run: close it, the host still sends its moves
   contestOpen = true; const o = await api('contestEnd').catch(() => ({})); contestOpen = false;
@@ -9554,6 +9578,7 @@ async function startContest() {
   tick(); chal.timer = setInterval(tick, 150); runFrom(c.points);
 }
 function contestBank() {   // the points reach the score board when the big number lands on it (or at once if the next swipe comes first)
+  if (chal?.dungeon) return dgBank();
   if (!ptsRun() || chal.next == null || chal.next === chal.points) return;
   const was = chal.points, n = chal.next - was, el = $('chud-s'); chal.points = chal.next; chal.bankAt = performance.now(); el.textContent = $t('g19_points', chal.points.toLocaleString());
   if (!reduce) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 280 });
@@ -9688,7 +9713,69 @@ const dgAskDrop = () => new Promise(res => {
   const cf = $('cf'), ok = $('cf-ok'), no = $('cf-no'), done = v => { cf.classList.remove('on'); ok.onclick = no.onclick = null; no.textContent = $t('cancel'); res(v); };
   $('cf-t').textContent = $t('dg_drop_q'); $('cf-w').textContent = $t('dg_drop_w'); $('cf-p').innerHTML = ''; $('cf-ico').innerHTML = dgI('ui/fx/spam-mark'); ok.textContent = $t('dg_drop'); no.textContent = $t('dg_stay'); cf.dataset.kind = 'erase'; ok.onclick = () => done(true); no.onclick = () => done(false); cf.classList.add('on'); sfx.snap();
 });
-const dgStart = run => run ? dgDo('resume', { sessionId: run.sessionId }) : dgDo('start', { floor: dgFloor });   // the run itself is drawn once the core can play one
+async function dgStart(run) {
+  if (chal || contestOpen) return;
+  const best = DGN().dungeons.find(x => x.dungeonId === dgAt)?.bestEver || 0, o = await dgDo(run ? 'resume' : 'start', run ? { sessionId: run.sessionId } : { floor: dgFloor });
+  if (o?.state?.dungeonRun) dgRun(o, best); else if (o) renderSheet();
+}
+// ---- the run: the dungeon's own board, a goal in P and a fixed number of swipes. o.state.dungeonRun carries both after every move ----
+function dgRun(o, wasBest) {
+  const id = dgAt, [c, , art] = DG[id], d = DGN().dungeons.find(x => x.dungeonId === id), n = o.state.dungeonRun, f = dgFloorOf(d, n.floor);
+  planPopQ = null; closeAll(); $('chres').classList.remove('on');
+  chal = { dungeon: id, run: n, shown: n, wasBest, left: n.movesLeft, auto: autoOn, free: true, streak: burstStreak }; burstStreak = 0; streakBadge(0, 0); autoOn = false;
+  if (miruState !== 'off') miruRest();
+  const h = document.createElement('div'); h.id = 'dgh'; h.className = 'dg-' + c;
+  h.innerHTML = `<div class="mv"><small>${$t('dg_moves')}</small><b></b></div><div class="c"><p><b>${dgI(art)}${$t('dg_floor', n.floor)}</b><small></small></p><div class="br"><i></i></div><div class="k">${f?.gate ? `<span class="dg-el gt">${dgI('ui/fx/spam-mark')}${$t('dg_gate')}</span>` : ''}${dgKinds(d)}</div></div><button id="dgh-x">${$t('dg_out')}</button>`;
+  document.body.appendChild(h); $('dgh-x').onclick = dgLeave; const k = h.querySelector('.k'); if (k.scrollWidth > k.clientWidth) k.classList.add('tight');   // the gate keeps its picture
+  document.body.classList.add('chal-free', 'chal-on', 'contest-on', 'ct-nofv', 'dg-on'); fvLocalOn = false; dgHud(); dgBoard(o.state);
+  phone('ui.levelup', .4); dgSay($t('dg_aim', shortOf(n.goalP, n.goalPShort)));
+  chal.timer = setInterval(dgEnd, 120);
+}
+function dgBoard(st) { applyState(st); wallet.v = wallet.to = wallet.shown = L(st.wallet); wallet.unit = splitL(wallet.v).unit; reconcile(st); renderLane(st); laneGeo(); layout(); placeLane(); }
+function dgHud() {
+  const h = $('dgh'), n = chal.shown, v = clamp(Math.pow(10, L(n.earnedP) - L(n.goalP)), 0, 1);
+  h.querySelector('.mv b').textContent = chal.left; h.querySelector('.mv').classList.toggle('few', chal.left < 4);
+  h.querySelector('p small').textContent = `${shortOf(n.earnedP, n.earnedPShort)} / ${shortOf(n.goalP, n.goalPShort)}`; h.querySelector('.br i').style.setProperty('--v', (v * 100).toFixed(2) + '%'); h.classList.toggle('full', v >= 1);
+}
+function dgSay(t, cls = 'b0') {
+  document.querySelectorAll('.ct-pass').forEach(e => e.remove());
+  const p = document.createElement('div'); p.className = 'ct-pass ' + cls; p.innerHTML = `<b>${t}</b>`; document.body.appendChild(p);
+  p.animate([{ transform: 'translateX(-50%) scale(1.5)', opacity: 0 }, { transform: 'translateX(-50%) scale(1)', opacity: 1, offset: .15 }, { transform: 'translateX(-50%) scale(1)', opacity: 1, offset: .82 }, { transform: 'translateX(-50%) translateY(-12px)', opacity: 0 }], { duration: 1500, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}).then(() => p.remove());
+}
+async function dgMove(rowId) {
+  const o = await dgAsk('move', { dungeonId: chal.dungeon, revision: DGN().revision, sessionId: chal.run.sessionId, id: rowId });
+  if (o.dungeon) P.meta.dungeon = o.dungeon; if (o.result) dgOver(o.result);   // also when the week turned over under the run
+  return o;
+}
+function dgTook(o) { if (o.state.dungeonRun) chal.run = o.state.dungeonRun; if (!chal.over) chal.left = chal.run.movesLeft; $('dgh').querySelector('.mv b').textContent = chal.run.movesLeft; }
+function dgOver(r) { chal.over = r; chal.left = 0; chal.overAt = performance.now(); }   // left 0: the board takes no more swipes
+function dgBank() {   // what a swipe earned reaches the bar when the big number lands on it
+  if (chal.shown === chal.run) return;
+  const was = L(chal.shown.earnedP), full = $('dgh').classList.contains('full'); chal.shown = chal.run; chal.bankAt = performance.now(); dgHud();
+  if (L(chal.run.earnedP) > was && !reduce) $('dgh').querySelector('p small').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 280 });
+  if (!full && $('dgh').classList.contains('full')) { dgSay($t('dg_full_bar'), 'b2'); sfx.stamp(); buzz([40, 30, 80]); }   // the confetti belongs to the result card
+}
+async function dgClose() {   // back to the main board, exactly as it was left
+  const mode = chal; clearInterval(mode.timer); const st = await api('snapshot').catch(() => null);
+  autoOn = mode.auto; chal = null; streakBadge(0, 0); burstStreak = mode.streak; $('dgh')?.remove(); document.body.classList.remove('chal-free', 'chal-on', 'contest-on', 'ct-nofv', 'dg-on'); $('fever-fx').classList.remove('on', 'ending');
+  if (st) dgBoard(st);
+  await loadPanel().catch(() => {}); await openSheet('dungeon'); dgOpen(mode.dungeon); renderSheet();
+}
+async function dgLeave() {   // stepping out costs nothing: the floor sheet offers to go on or to give up
+  if (!chal?.dungeon || chal.over || chal.ending) return;
+  if (!chal.out) sfx.snap();
+  if (boardBusy || busy || awaitingSwipe) { chal.out = true; return; }   // the board is still moving: dgEnd leaves the moment it stops
+  chal.ending = true;
+  const o = await dgDo('pause', { sessionId: chal.run.sessionId }); if (!o) { chal.ending = chal.out = false; return; }
+  await dgClose();
+}
+async function dgEnd() {
+  if (chal?.out && !chal.over) return dgLeave();
+  if (!chal?.over || chal.ending) return;
+  const now = performance.now(), landed = plate.phase === 'idle' && !boardBusy && !busy && !awaitingSwipe && chal.shown === chal.run && now - (chal.bankAt || 0) > 1100;   // the last swipe counts too: it lands before the card opens
+  if (!landed && now - chal.overAt < 12000) return;
+  chal.ending = true; const r = chal.over, best = chal.wasBest; await dgClose(); dgResult(r, best);
+}
 function renderDgDeck(b, d) {
   const k = d.deck, ids = k.selectedIds, n = {}, kindOf = a => a.mutation && !d.categories.includes(a.baseCategory) ? a.mutation.category : a.baseCategory;
   dgTitle($t('dg_deck_t'), d.dungeonId);
@@ -10119,7 +10206,7 @@ const laneWanted = st => !!(started && st && (chal ? ptsRun() : st.boardGoal));
 const NO_GOAL = { id: 0, kind: 'burst', target: 1, progress: 0 };   // the contest has no board goal; its slot is hidden
 // 12-20 renewal: header row B (28px pills) sits 8px under row A; the lane (one app row tall) 10px under it. Measured from the DOM, so 640-tall letterboxed screens line up too
 function laneGeo() {
-  const cb = cv.getBoundingClientRect(), cu = $('chud'), lv = ptsRun() ? { height: 1, bottom: cu.offsetTop + cu.offsetHeight + 3 } : $('stage-lv').getBoundingClientRect(), en = $('stage-energy').getBoundingClientRect(); if (!cb.height) return;
+  const cb = cv.getBoundingClientRect(), cu = $('chud'), dg = $('dgh'), lv = dg ? { height: 1, bottom: dg.offsetTop + dg.offsetHeight - 40 } : ptsRun() ? { height: 1, bottom: cu.offsetTop + cu.offsetHeight + 3 } : $('stage-lv').getBoundingClientRect(), en = $('stage-energy').getBoundingClientRect(); if (!cb.height) return;
   const k = H / cb.height, top = Math.round((lv.height ? lv.bottom : en.height ? en.bottom : cb.top + 36) + 8);
   document.documentElement.style.setProperty('--gm-top', top + 'px');
   MINIY = (top + 14 - cb.top) * k; MINIK = 14 * k / 26; if (en.width) MINIR = (en.right - cb.left) * W / cb.width;
@@ -12076,7 +12163,7 @@ $('vn').querySelector('.vn-box').addEventListener('keydown', e => {
 });
 if (vnQ.length) vnPump = setInterval(vnTry, 700);
 window.__api = api; window.__load = () => loadPanel(); window.__goal = g => { GOAL = g; openQuickHelp('goal'); }; window.__srcfx = setSourceFx; window.__aq = (i, t, s, o, stamp) => { showAcquisition(i, t, s, true, o); const e = document.querySelector('#acquisition .aq-stamp'); if (e && stamp) e.textContent = stamp; }; window.__ico = ico; window.__stars = starsRow; window.__best = offerDouble;   // QA: receipt card mock-ups   // QA: show the goal card for a given goal
- window.__sheet = k => openSheet(k); window.__dg = f => { dgAsk = f; }; window.__dungeon = () => DGN(); window.__dgResult = (r, best) => { dgOpen('pieces'); dgResult(r, best); }; window.__medal = u => medalLater(() => masteryPop(u)); window.__near = u => medalLater(() => masteryNear(u), false); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
+ window.__sheet = k => openSheet(k); window.__dg = f => { dgAsk = f; }; window.__dungeon = () => DGN(); window.__dgRun = () => chal?.dungeon ? { left: chal.left, over: !!chal.over, ids: board.map(r => r.id), lane: LANE_TOP } : null; window.__dgResult = (r, best) => { dgOpen('pieces'); dgResult(r, best); }; window.__medal = u => medalLater(() => masteryPop(u)); window.__near = u => medalLater(() => masteryNear(u), false); window.__ret = (o, ms) => showReturnCard(o, ms, true); window.__streak = n => { burstStreak = n; streakBadge(n, 0); }; window.__lv = queueLevelUp; window.__vnClear = () => { vnQ.length = 0; vnKeep(); if (vnCur) vnClose(); }; window.__scene = key => queueScenes([{ key: 'miru_' + key, id: 'qa:' + key + ':' + Date.now() }]);   // QA: show a level-up as if a reply carried it   // QA: calls through the scene hook
 // S5 resting spot: between lines Miru sits in a small circle on the dock's top edge (g11, dozing g12 after 90 s idle).
 // A red dot means she holds a tip (the next best action); a tap hears it, else one idle line. Hidden while she talks.
 function mrestTick() {

@@ -5,7 +5,7 @@ const { chromium } = require(process.env.SMOKE_PLAYWRIGHT || 'playwright-core');
 const src = fs.readFileSync(require.resolve('./android-fresh-touch.cjs'), 'utf8');
 const start = src.indexOf('    const screen =');
 const end = src.indexOf('    const focusStatus', start);
-const dispatch = src.indexOf('if (await handleCeremony(ui)) continue;');
+const dispatch = src.indexOf('if (await ceremonyStep(ui)) continue;');
 assert.ok(start >= 0 && end > start && dispatch > end && dispatch < src.indexOf('if (ui.locked)'));
 const helpers = new Function('page', 'tap', 'log', 'pause',
   src.slice(start, end) + '\nreturn { screen, handleCeremony };');
@@ -28,6 +28,29 @@ console.log('PASS six upgrade gate cases');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 640 }, hasTouch: true });
+    // the guide's first level-up card: closing it must also check that the guide moves on
+    const a = src.indexOf('    const guideMovedOn'), z = src.indexOf('    async function verifyFiveUpgrades');
+    assert.ok(a >= 0 && z > a);
+    const step = new Function('milestone', 'screen', 'handleCeremony', 'waitFor', 'check', src.slice(a, z) + '\nreturn { ceremonyStep, guideTookOver };');
+    for (const [label, ui, after, want] of [
+      ['first card, guide moves on', { card: true, ceremony: true, phase: 'progress' }, { phase: 'done' }, [true]],
+      ['first card, guide stuck', { card: true, ceremony: true, phase: 'progress' }, { phase: 'progress' }, [false]],
+      ['tap swallowed, card still up', { card: true, ceremony: true, phase: 'progress' }, { phase: 'progress', card: true }, []],
+      ['card not ready', { card: false, ceremony: true, phase: 'progress' }, { phase: 'progress' }, []],
+      ['a later level-up', { card: true, ceremony: true, phase: 'done' }, { phase: 'done' }, []],
+      ['no card', { card: false, ceremony: false, phase: 'done' }, { phase: 'done' }, []],
+    ]) {
+      const checks = [], milestone = { followupCard: false };
+      const { ceremonyStep } = step(milestone, async () => after, async u => u.ceremony, async f => f(), ok => checks.push(ok));
+      assert.equal(await ceremonyStep(ui), ui.ceremony, label);
+      assert.deepEqual(checks, want, label);
+      assert.equal(milestone.followupCard, want[0] === true, label);
+      console.log('PASS', label);
+    }
+    for (const [label, now, want] of [['card up', { ceremony: true, locked: false }, true], ['guide talking', { ceremony: false, locked: true }, true], ['free board', { ceremony: false, locked: false }, false]]) {
+      assert.equal(await step({}, async () => now).guideTookOver(), want, label);
+      console.log('PASS retry only when the guide has the screen:', label);
+    }
     for (const [label, html, blocked, taps] of [
       ['absent', '', false, 0],
       ['waiting', '<div id="cer"><button class="go">wait</button></div>', true, 0],

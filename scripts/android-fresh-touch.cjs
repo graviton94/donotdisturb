@@ -287,6 +287,21 @@ async function run() {
       }
       return false;
     };
+    // a card that already showed what opened leads straight back to the board ('done'); one with nothing new leads to the 'first_level' line (12-24, 4bf01991)
+    const guideMovedOn = async () => ['first_level', 'done'].includes((await screen()).phase);
+    async function ceremonyStep(ui) {
+      const first = ui.card && ui.phase === 'progress' && !milestone.followupCard;
+      if (!await handleCeremony(ui)) return false;
+      // the guide's own level-up card is closed here too, so what follows it is checked here (a swallowed tap leaves the card up and comes round again)
+      if (first && !(await screen()).card) {
+        milestone.followupCard = await waitFor(guideMovedOn, 25_000);
+        check(milestone.followupCard, 'first level-up card closes and the guide moves on');
+      }
+      return true;
+    }
+    // The guide raises its level-up card the moment the board is free, and blocks the board's buttons under it on purpose.
+    // Only a control tapped while that card was coming up is tried again afterwards; the milestone still has to be reached.
+    const guideTookOver = async () => { const now = await screen(); return now.ceremony || now.locked; };
     async function verifyFiveUpgrades() {
       const p = await panelState();
       if (!readyForFive(p)) return;
@@ -326,7 +341,7 @@ async function run() {
         console.log('::notice::Fresh touch progress ' + JSON.stringify({ t: Math.round(t), phase: ui.phase, locked: ui.locked, modal: ui.modal, sheet: ui.sheet, dialogue: String(ui.dialogue || '').slice(0, 40), level: now.level, swipes: now.swipes, more: !!(await button('#vn:not([hidden])[data-onb-step] .vn-box.more')) }));
         lastPhase = ui.phase; lastStep = t;
       }
-      if (await handleCeremony(ui)) continue;
+      if (await ceremonyStep(ui)) continue;
       if (ui.phase === 'done') milestone.guide = true;
       if (ui.next) milestone.calledOut++;
       if (ui.locked) {
@@ -339,10 +354,8 @@ async function run() {
           const tapped = await tapButton('#cer[data-ready] .l3-ok, #l3:not([hidden]) .l3-ok');
           if (tapped) {
             // the level-up card can swallow a tap made while it is still animating in: tap once more before calling it a regression
-            // a card that already showed what opened leads straight back to the board ('done'); one with nothing new leads to the 'first_level' line (12-24, 4bf01991)
-            const followed = async () => ['first_level', 'done'].includes((await screen()).phase);
-            milestone.followupCard = await waitFor(followed, 8_000)
-              || (await tapButton('#cer[data-ready] .l3-ok, #l3:not([hidden]) .l3-ok'), await waitFor(followed, 17_000));
+            milestone.followupCard = await waitFor(guideMovedOn, 8_000)
+              || (await tapButton('#cer[data-ready] .l3-ok, #l3:not([hidden]) .l3-ok'), await waitFor(guideMovedOn, 17_000));
             check(milestone.followupCard, 'first level-up card closes and the guide moves on');
           }
         } else if (ui.phase !== 'swipe_animating') {
@@ -445,6 +458,11 @@ async function run() {
         testedFooter = true;
         const pressed = await tapButton('#stage-footer');
         milestone.footerTap = pressed && await waitFor(async () => (await screen()).shade);
+        if (!milestone.footerTap && await guideTookOver()) {
+          testedFooter = false; log({ action: 'footer tap', pressed, retry: 'the guide took the screen' });
+          console.log('::notice::Fresh touch the guide took the screen during the footer tap; it is tapped again afterwards');
+          continue;
+        }
         check(milestone.footerTap, 'tapping the footer opens the shade');
         if (milestone.footerTap) { back(); await pause(400); }
       } else if (strict && t > 25 && !testedBattery) {

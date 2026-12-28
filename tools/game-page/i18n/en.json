@@ -2345,5 +2345,9 @@
  "dg_r_part": "Paid for your progress",
  "dg_drop_q": "Stop here?",
  "dg_drop_w": "Uses 1 entry and pays only for your progress",
- "dg_stay": "Stay"
+ "dg_stay": "Stay",
+ "dg_moves": "Swipes",
+ "dg_out": "Leave",
+ "dg_aim": "Goal {0} P",
+ "dg_full_bar": "Goal reached!"
 }
