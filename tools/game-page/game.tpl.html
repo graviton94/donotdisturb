@@ -466,7 +466,6 @@ input[type=range]{accent-color:var(--m-primary)}
 #toasts{position:fixed;left:0;right:0;bottom:calc(24px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:70}
 .toast{display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);min-height:48px;padding:12px 18px;border-radius:24px;color:var(--m-on-surface);
  font:500 14px/20px var(--font);opacity:0;transform:translateY(16px) scale(.96);transition:opacity .2s var(--ease-in),transform .2s var(--ease-in)}
-.toast.high{position:fixed;top:calc(12px + var(--st));width:max-content}
 .toast.in{opacity:1;transform:none;transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
 .toast svg,.toast img{width:20px;height:20px;flex:none}
 .toast.ok svg{color:var(--m-ter)}.toast.err svg{color:var(--m-error)}
@@ -1007,7 +1006,7 @@ body.dare-on #stage-goal{left:auto;right:10px;transform:none;max-width:46%}
 #cf .row button{flex:1;height:50px;border-radius:16px;font-weight:800;font-size:16px;border:2px solid #2A1E14;box-shadow:0 3px 0 #2A1E14}
 #cf .row button.no{flex:.8;background:#FFFDF8;color:#2A1E14}#cf .row button#cf-ok{background:linear-gradient(180deg,#3BD174,#16944A);color:#fff;padding:0 12px;box-shadow:0 3px 0 #2A1E14,0 6px 16px rgba(22,148,74,.35)}
 #cf[data-kind=erase] .row button#cf-ok{background:linear-gradient(180deg,#FF7466,#D93A2B);box-shadow:0 3px 0 #2A1E14,0 6px 16px rgba(217,58,43,.35)}
-#cf[data-kind=choose] .row button#cf-ok{background:linear-gradient(180deg,#5A8CFF,#2F5FE0)}
+#cf.one #cf-no{display:none}#cf[data-kind=choose] .row button#cf-ok{background:linear-gradient(180deg,#5A8CFF,#2F5FE0)}
 #cf .row button:active{transform:translateY(2px);box-shadow:0 1px 0 #2A1E14}
 /* return card is a game pop-up: soft shell, sticker clock, outlined button */
 #ret img.hd-ic{padding:0;background:none;width:48px;height:48px;object-fit:contain}
@@ -1253,7 +1252,7 @@ p,.hh-sub,.first-sheet-help,.foot,.foot li,.gs-box,.gp-p{text-wrap:pretty}
 #sheet .ib-hero2 .ib-chip{height:28px;margin:0;padding:0 11px 0 6px;border-radius:14px;opacity:1;background:#fff;font-size:15px;font-weight:900;color:#3A2600}#sheet .ib-hero2 .ib-chip img{width:21px;height:21px}#sheet .ib-hero2 .ib-until{position:static;display:inline-block;margin-top:9px}
 #sheet .book-i>.fr{width:58px;height:58px;margin:-7px}#sheet .al-hero .note svg{fill:#fff;width:14px;height:14px;margin:0 2px 0 0;vertical-align:-2px}
 .up-best{padding:4px 8px;border-radius:8px;background:#3A2200;color:#FFE9A8;font:800 11.5px/1 var(--font);text-decoration:none}#sheet[data-kind=up] .g19-upcard.best{background:linear-gradient(135deg,#FFF3CF,#FFE08A)!important;border-color:#F0B73A!important;box-shadow:0 3px 0 #DFA22A;color:#3A2200}#sheet .g19-upcard.best b{color:#3A2200}
-.it.gbu{display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:8px}.it.gbu>img,.it.gbu>svg,.it.gbu>.ico{width:32px;height:32px;border-radius:8px}.it.gbu .t{flex:1;min-width:0}.gbu-c{flex:none;font:800 12.5px/1 var(--font);padding:6px 9px;border-radius:999px;background:#00000010;white-space:nowrap}
+.it.gbu{display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:8px}#sheet[data-kind=up] .it.gbu{min-height:74px;box-sizing:border-box}#sheet .gbu .pk-g{flex-wrap:nowrap}#sheet .gbu .pg{padding:0 7px;font-size:12.5px;letter-spacing:-.02em}@media(max-width:340px){#sheet .gbu .pk-g .pg:not(:last-child){display:none}}.it.gbu>img,.it.gbu>svg,.it.gbu>.ico{width:32px;height:32px;border-radius:8px}.it.gbu .t{flex:1;min-width:0}.gbu-c{flex:none;font:800 12.5px/1 var(--font);padding:6px 9px;border-radius:999px;background:#00000010;white-space:nowrap}
 #lane{position:fixed;z-index:var(--z-board-ui);display:flex;align-items:center;box-sizing:border-box;pointer-events:none;padding:0 5px;border:1.5px solid #6F7DE8;border-radius:16px;background:linear-gradient(180deg,#39409A,#23266A 55%,#191A4C);box-shadow:inset 0 1px 0 #FFFFFF4d,0 2px 0 #11123A,0 5px 12px #11123A40;--pa:#5B7BFF;--pb:#2C2A86;--ln-c:calc(var(--ln-h,52px) - 12px);--ln-n:calc(var(--ln-c) - 6px);--jc:#F5B300;--jg:#F5B30055;transition:background .25s,border-color .25s}#lane[hidden],#lane [hidden]{display:none!important}
 #lane>button{pointer-events:auto;height:100%;display:flex;align-items:center;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--m-on-surface);font:800 12px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
 /* 12-22 the strip is a dark display: dots + slanted light at rest; while a chain is counted the same box turns into the score board, rays in the chain's colour (static paint, only opacity moves) */
@@ -5116,7 +5115,7 @@ function drawHint(t) {
 // ---------- pull-down shade and its sheets (screens-v1, M3) ----------
 const $ = id => document.getElementById(id);
 const shadeEl = $('shade'), sheetEl = $('sheet'), scrimEl = $('scrim');
-let upOrder = null;
+let upOrder = null, upCard = false, upLast = '';   // upCard: the best-buy card was shown in this opening and keeps its place; upLast: the app just levelled
 let sheetFresh = false, P = null, sheetKind = null, upMode = '1', shopTier = 0, armReset = false, armSync = false;
 // factory resets of the whole account: P.resets starts again at 0 with every cloud sync, and that player is no beginner
 function everResets(p) { return Math.max(p?.resets || 0, p?.everResets || 0); }
@@ -5266,9 +5265,9 @@ const buRow = u => u?.kind === 'level' && !(u.n > 1) && upMode === '1';
 function bestUpgradeHTML() {
   if (S?.resetProgress?.sync) return `<div class="it gbu" data-bu="sync">${GB_IMG}<div class="t"><b>${$t('cloud_sync_2')}<u>${$t('bu_title')}</u></b></div><span class="gbu-c">${gbNowText(S)}</span></div>`;
   if (S?.resetProgress?.suggested) return `<div class="it gbu" data-bu="reset">${RESET_IMG}<div class="t"><b>${$t('fr_chip')}<u>${$t('bu_title')}</u></b></div><span class="gbu-c"><img src="img/bm/currency-backup.webp" alt="">+${shortOf(S.prestigePayout?.files, S.prestigePayout?.filesShort)}</span></div>`;   // what is bought now is gone after the reset
-  const u = S?.bestUpgrade; if (!u || buRow(u)) return '';
-  const kind = u.kind === 'pro' ? $t('bu_pro', P.proMultiplier || 2) : u.kind === 'star' ? $t('bu_star') : u.kind === 'mutation' ? $t('bu_mutation') : u.n > 1 ? $t('bu_level_n', u.n) : '';
-  const gain = u.gainPermille > 0 ? `<em class="pg">${$t('bu_gain', (u.gainPermille / 10).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }))}</em>` : '';
+  const u = S?.bestUpgrade; if (!u || buRow(u) && !upCard) return ''; upCard = true;
+  const kind = u.kind === 'pro' ? $t('bu_pro', P.proMultiplier || 2) : u.kind === 'star' ? $t('bu_star') : u.kind === 'mutation' ? $t('bu_mutation') : u.kind === 'level' ? $t('bu_level_n', u.n || 1) : '';
+  const gain = u.gainPermille > 0 ? `<em class="pg">${$t('bu_gain', (u.gainPermille / 10).toLocaleString(I18N.lang, { maximumFractionDigits: u.gainPermille < 100 ? 1 : 0 }))}</em>` : '';
   const cost = u.currency === 'P' ? P$h(u.cost) : costUnit(u).replace(/^ · /, '');
   return `<div class="it gbu" data-bu="${u.kind}" data-id="${u.appId}" data-n="${u.n || 1}">${ico(u.appId)}<div class="t"><b>${appName(u.appId)}<u>${$t('bu_title')}</u></b>${kind || gain ? `<div class="pk-g">${kind ? `<em class="pg">${kind}</em>` : ''}${gain}</div>` : ''}</div><span class="gbu-c">${cost}</span></div>`;
 }
@@ -5466,7 +5465,7 @@ async function openSheet(kind) {
   const swapTo = sheetKind !== kind;
   if (sheetKind !== kind) { clearMiruSheetHint(); endDockHint(kind); if (kind === 'ach') achTab = null; }
   if (kind === 'deck' && swapTo) deckPowerShown = null;   // the change is of what happens here, not since the last visit
-  if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) upOrder = null;
+  if (kind === 'up' && (sheetKind !== 'up' || !sheetEl.classList.contains('open'))) { upOrder = null; upCard = false; upLast = ''; }
   if (kind === 'premium' && (sheetKind !== 'premium' || !sheetEl.classList.contains('open'))) premOrder = null;  // fresh order on each opening
   sheetPrevKind = sheetKind; sheetKind = kind; sheetFresh = true;
   for (const k of kind === 'chal' ? ['chal', 'contest'] : [kind]) dotSeen.add(dotOf(k)).add('t:' + dotOf(k));
@@ -6542,7 +6541,7 @@ function renderSheet() {
     $('sheet-t').textContent = $t('upgrade');
     // rows keep the order they had when the sheet opened: re-sorting after each upgrade moved another app under a tapping finger
     const sorted = apps.filter(a => a.owned).sort((x, y) => (y.active - x.active) || (L(x.price1) - L(y.price1)));
-    const best = buRow(S?.bestUpgrade) ? S.bestUpgrade.appId : '';
+    const best = !upCard && buRow(S?.bestUpgrade) ? S.bestUpgrade.appId : '';
     if (!upOrder) upOrder = [...new Set([best, ...sorted.map(a => a.id)])].filter(Boolean);
     const rank = id => { const i = upOrder.indexOf(id); return i < 0 ? 1e9 : i; };
     const mine = sorted.slice().sort((x, y) => rank(x.id) - rank(y.id));
@@ -6966,13 +6965,13 @@ function sticker(kind, lines, w, style = '') {
   return `<span class="pb pb-first">${t[0]}</span>`;
 }
 // toasts: system messages slide up from the bottom, stack up to three, leave on their own
-function toast(text, kind = 'info', ms = 2600) {
+function toast(text, kind = 'info') {
   const host = document.getElementById('toasts'); if (!host) return;
   const el = document.createElement('div'); el.className = 'toast ' + kind; el.setAttribute('role', 'status');
-  el.innerHTML = (IC[kind.split(' ')[0]] || IC.info) + `<span>${text}</span>`;
+  el.innerHTML = (IC[kind] || IC.info) + `<span>${text}</span>`;
   host.appendChild(el); while (host.children.length > 3) host.firstChild.remove();
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
-  setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 260); }, ms);
+  setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 260); }, 2600);
 }
 // long lists: the first rows paint with the sheet, the rest join a few frames later (style work for 60+ rows was the open's
 // biggest cost on slow phones). revealRows() shows everything at once for code that needs a row's real position.
@@ -7719,7 +7718,7 @@ async function sheetAct(x) {
   finally { purchaseOrAction = false; }
 }
 async function submitSheetAction(x) {
-  const act = x.dataset.act, prior = P, from = x.getBoundingClientRect();
+  const act = x.dataset.act, prior = P, from = x.getBoundingClientRect(); upLast = act === 'upgradeN' && !x.classList.contains('gbu') ? x.dataset.id : '';
   loadStore();
   const playId = STORE.ready ? playIdOf(x) : null;
   if (playId) {  // Play shows its own purchase sheet; the core grants inside the app (GameBridge.grant)
@@ -8102,7 +8101,11 @@ async function afterAct(o, failMsg, act) {
   armReset = false;
   const scrollTop = $('sheet-b').scrollTop;
   await loadPanel();
-  if (sheetKind) { renderSheet(); $('sheet-b').scrollTop = scrollTop; }
+  if (sheetKind) {
+    // the button just tapped stays under the finger: whatever grew or shrank above it is taken up by the scroll
+    const at = () => sheetKind === 'up' && act === 'upgradeN' && upLast ? $('sheet-b').querySelector(`[data-act=upgradeN][data-id="${upLast}"]`)?.getBoundingClientRect().top : null, y = at();
+    renderSheet(); $('sheet-b').scrollTop = scrollTop; requestAnimationFrame(() => requestAnimationFrame(() => { const y1 = at(); if (y != null && y1 != null && Math.abs(y1 - y) > 1) $('sheet-b').scrollTop += y1 - y; }));   // a new row has only a guessed height (content-visibility) until its first frame
+  }
 }
 
 
@@ -8734,10 +8737,10 @@ function bootAcct(account) {
   __boot.stage = 'title';
   await bootTitle();
   ac(); sfx.snap();
+  await saveNotice();
   started = true; idleT = 0; lastEnergy = st.energy; BGM.start('main'); anStart('launch'); setTimeout(contestPeek, 8000); weekUntil = performance.now() + 9000; setTimeout(weekShow, 1200);
   vnHoldUntil = Math.max(vnHoldUntil, performance.now() + 2500);   // what arrived while away (reward cards) shows before any story notice
   setTimeout(bondHello, 2500);
-  setTimeout(saveNotice, 1200);
   const guiding = onbBoot(st);
   updateStageHud(); refreshGoal(true);
   if (!guiding) {
@@ -8749,15 +8752,16 @@ function bootAcct(account) {
   }
 })();
 
-// the phone's last save could not be read (at the top: the guide's finger and Miru point at the dock): say what the game goes on from, and look for a cloud copy when nothing was left
-function saveNotice() {
+// the phone's last save could not be read: one card before the game and Miru's guide start (as a toast it lay under her), saying what the game goes on from; when nothing was left, look for a cloud copy
+async function saveNotice() {
   const from = appInfo?.saveSource;
   if (from !== 'PREVIOUS' && from !== 'UNREADABLE') return;
   track('save_recovered', { source: from });
-  if (from === 'PREVIOUS') return toast($t('save_recovered'), 'info high', 5200);
-  const signed = acctInfo().signedIn;
-  toast($t(signed ? 'save_lost_cloud' : 'save_lost'), 'err high', 6400);
-  if (signed) [3000, 20000, 60000].forEach(ms => setTimeout(() => window.Game?.findCloudSave?.(), ms));
+  const signed = from === 'UNREADABLE' && acctInfo().signedIn;
+  $('cf').classList.add('one');
+  await choose($t(from === 'PREVIOUS' ? 'save_recovered_t' : 'save_lost_t'), $t(from === 'PREVIOUS' ? 'save_recovered' : signed ? 'save_lost_cloud' : 'save_lost'), $t('ok'), '');
+  $('cf').classList.remove('one');
+  if (signed) [0, 3000, 20000, 60000].forEach(ms => setTimeout(() => window.Game?.findCloudSave?.(), ms));
 }
 // daily check-in sheet (and a held away-payout card) once the player is in the game and no guide is running
 function afterGuide() {

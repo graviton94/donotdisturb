@@ -78,6 +78,14 @@ const get = path => fetch(BASE + path).then(r => r.json());
 
   check(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'no horizontal overflow at 360px');
   const holes = await p.evaluate(() => [...I18N.missing].filter(k => !k.startsWith('core:') || document.documentElement.lang !== 'ko')); check(!holes.length, 'copy holes: ' + holes.join(','));
+  // D. nine quick taps at one point level the same app nine times: the button stays under the finger while the best-buy card above it changes
+  for (const lv of [6, 12]) {
+    await get('/api/new?seed=5'); await get('/api/cheat?level=' + lv); await open(); await sheet('up');
+    const at = await p.evaluate(() => { const e = document.querySelector('#sheet-b [data-act=upgradeN][data-n="1"]:not([disabled])'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: e.dataset.id }; });
+    const level = async () => (await get('/api/panel')).apps.find(a => a.id === at.id).level, l0 = await level();
+    for (let i = 0; i < 9; i++) { await p.mouse.click(at.x, at.y); await p.waitForTimeout(i % 2 ? 700 : 350); }
+    const l1 = await level(); check(l1 === l0 + 9, `nine taps at one point: ${at.id} ${l0} -> ${l1} (level ${lv})`);
+  }
   check(!errors.length, 'page errors: ' + errors.join(' / '));
   console.log(fails.length ? `${fails.length} failed` : 'all passed');
   await b.close(); process.exit(fails.length ? 1 : 0);
