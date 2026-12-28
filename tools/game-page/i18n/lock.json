@@ -4228,22 +4228,6 @@
 "9d844b5423",
 "43a246ede1"
 ],
-"ui:hs_play_cascade": [
-"b91d4b6a48",
-"c593f390e8"
-],
-"ui:hs_play_firewall": [
-"455128a601",
-"46b53a3bfe"
-],
-"ui:hs_play_ignition": [
-"06e22346e1",
-"a924d78f95"
-],
-"ui:hs_play_relay": [
-"9e910ec461",
-"8c2c7edb6f"
-],
 "ui:hs_say_done": [
 "d569323fcc",
 "361a705ccb"
@@ -6848,9 +6832,17 @@
 "a37fb87c58",
 "e38af7d334"
 ],
+"ui:pv_apart": [
+"113fbef49e",
+"839f290a2a"
+],
 "ui:pv_backup": [
 "c0be62ccc1",
 "bf1744ea91"
+],
+"ui:pv_basis": [
+"fa11c8982e",
+"7513a870db"
 ],
 "ui:pv_daily": [
 "16f8167382",
@@ -6865,7 +6857,7 @@
 "782dd37bac"
 ],
 "ui:pv_note": [
-"6634837fd0",
+"50b4d3db1f",
 "64da3284bb"
 ],
 "ui:pv_now": [
@@ -6875,6 +6867,10 @@
 "ui:pv_oc": [
 "6e7486acf1",
 "2eb994ca2e"
+],
+"ui:pv_off": [
+"6e58b2a722",
+"13354dd536"
 ],
 "ui:pv_offline": [
 "79f89d23f4",
@@ -6889,16 +6885,12 @@
 "78fc6b253f"
 ],
 "ui:pv_total": [
-"d4c64b191a",
-"c89ccf38d0"
+"1931dbc134",
+"dd59a60a22"
 ],
 "ui:pv_up_to": [
 "7a4d942817",
 "0c6ad90de7"
-],
-"ui:pv_worth": [
-"5c2b1985ef",
-"1b5e8db005"
 ],
 "ui:px_assign": [
 "433ddd0c8e",
@@ -7384,73 +7376,33 @@
 "7406892b2e",
 "6eb60ad713"
 ],
-"ui:ru_after3": [
-"2a6134ff3f",
-"25782f33aa"
-],
 "ui:ru_both": [
-"ee4a7922ed",
+"ffe4e912c7",
 "dedde889b1"
 ],
 "ui:ru_fever": [
-"cd08c9476c",
+"972b787c86",
 "f4e6f5cf51"
 ],
-"ui:ru_fever_on": [
-"cd561a78a2",
-"94aff1bcb7"
-],
-"ui:ru_goal": [
-"68d7174cb1",
-"2e52ea654c"
-],
-"ui:ru_hit": [
-"459ea9d967",
-"3c20b65a07"
-],
-"ui:ru_longer": [
-"f62ef8b7f1",
-"ac34433ea4"
-],
 "ui:ru_pop2": [
-"370adc85c7",
+"8de8730a38",
 "183335bef6"
 ],
-"ui:ru_sec": [
-"f0b94330b2",
-"576c9d073a"
-],
 "ui:ru_second": [
-"9c79dd3e56",
+"c9791c80e4",
 "03774ba054"
 ],
-"ui:ru_sometimes": [
-"e70d3252a3",
-"4247611be9"
-],
 "ui:ru_spam": [
-"93258638f5",
+"378acc413b",
 "74fc510f17"
-],
-"ui:ru_spam_pop": [
-"cc82843eb0",
-"1925a812fe"
-],
-"ui:ru_steps": [
-"f50552bea9",
-"e0c406fae4"
 ],
 "ui:ru_third": [
 "89b3883179",
 "c44fcfd4c1"
 ],
-"ui:ru_third_one": [
-"436fce9200",
-"8d14c7ce82"
-],
 "ui:ru_value": [
-"8a7369179d",
-"9a3fc4d663"
+"0bc71175ac",
+"34cbcdd3fc"
 ],
 "ui:run_apps": [
 "d50e2de5e4",
@@ -7800,6 +7752,10 @@
 "98a0dca62a",
 "9b074aeb38"
 ],
+"ui:sp_cells": [
+"964224fc75",
+"e4d18bf37d"
+],
 "ui:sp_err_done": [
 "928c4912c0",
 "cad862be11"
@@ -7820,6 +7776,22 @@
 "ae6fde5512",
 "513ae33636"
 ],
+"ui:sp_g_cascade": [
+"cee1439092",
+"26ca61914f"
+],
+"ui:sp_g_firewall": [
+"6dfa1a8642",
+"f3c309165e"
+],
+"ui:sp_g_ignition": [
+"2e4e9c163f",
+"270d5cb7a0"
+],
+"ui:sp_g_relay": [
+"f3bf6b9bf8",
+"6b3d8cf653"
+],
 "ui:sp_go": [
 "7ec939dce7",
 "7529deb5bd"
@@ -7839,6 +7811,10 @@
 "ui:sp_more_n": [
 "ac3ff3e9b6",
 "e77e891d3e"
+],
+"ui:sp_n_firewall": [
+"82c7097606",
+"f2aab76950"
 ],
 "ui:sp_offer_gb": [
 "3d9729a7e7",
@@ -7895,6 +7871,22 @@
 "ui:sp_total": [
 "b98bf333e1",
 "e0802ef7fd"
+],
+"ui:sp_w_cascade": [
+"50130d691a",
+"97c880ac7f"
+],
+"ui:sp_w_firewall": [
+"1b0d616ecc",
+"4df2eb7653"
+],
+"ui:sp_w_ignition": [
+"0287330132",
+"dd11244e83"
+],
+"ui:sp_w_relay": [
+"4deffddd3f",
+"601fbfa7f1"
 ],
 "ui:spam_breaks_chain": [
 "7c97b09c7d",
