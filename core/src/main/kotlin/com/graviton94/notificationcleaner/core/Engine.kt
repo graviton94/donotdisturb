@@ -513,7 +513,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun resetWall(s: GameState, notice: Boolean = false): Boolean {
         val rhythm = s.prestigeRhythm
-        if (s.level < rules.resetLevel || rhythm.windows < rules.wallMinWindows) return false
+        if (s.level < resetLevelFor(s) || rhythm.windows < rules.wallMinWindows) return false
         val ratio = rhythm.rateRatioPermille() ?: return false
         if (!rules.progressionV3) return ratio <= rules.shallowWallRatioPermille
         val resets = paidFactoryResets(s)
@@ -527,6 +527,12 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
     }
 
     fun resetSuggested(s: GameState) = s.prestigeRhythm.resetSuggested
+
+    /** Only eligibility changes. Keep the file curve, opening support and repeat sync independent. */
+    fun resetLevelFor(s: GameState): Int {
+        val gate = rules.setPlay?.firstResetLevel ?: return rules.resetLevel
+        return if (s.backup.cloud.syncs == 0 && everResets(s) == 0L) maxOf(gate, rules.resetLevel) else rules.resetLevel
+    }
 
     fun paidFactoryResets(s: GameState): Long = everResets(s)
 
@@ -586,7 +592,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     fun resetTimeRatio(s: GameState): Int? =
         rules.replayTimePermille.takeIf { rules.progressionV3 &&
-            s.level >= maxOf(rules.resetLevel, s.prestigeRhythm.wallLevel) &&
+            s.level >= maxOf(resetLevelFor(s), s.prestigeRhythm.wallLevel) &&
             s.prestigeRhythm.activeMs > 0 && backupFilesExact(s).signum() > 0 }
 
     fun backupFilesExact(s: GameState): BigInteger {
@@ -968,7 +974,7 @@ class Engine(val rules: RuleSet = RuleSet(), val tuning: LiveTuning = LiveTuning
 
     /** Factory reset: converts this run into backup files. Null below the reset level. */
     fun factoryReset(s: GameState, now: Long, exchange: PrestigeExchangeSelection? = null): GameState? {
-        if (s.level < rules.resetLevel) return null
+        if (s.level < resetLevelFor(s)) return null
         val paid = applyPrestigePass(s, now, resetFilesWithBooster(s, backupFilesExact(s)))
         val account = PrestigeExchange.afterPrestige(rules, GrowthPath.seal(rules, s.rememberCollection()).copy(backupBoost = false),
             exchange, factory = true, paid = paid.signum() > 0) ?: return null

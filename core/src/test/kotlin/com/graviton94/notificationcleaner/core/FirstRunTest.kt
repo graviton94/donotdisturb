@@ -41,7 +41,7 @@ class FirstRunTest {
         val e = Engine(RuleSet.growthV1())
         fun at(level: Int, resets: Int = 0) = Json.parseToJsonElement(WebSession(e, state(e, "alarm" to 31, "weather" to 20, "memo" to 24, level = level)
             .copy(runEarned = e.rules.levelCeil(level, 0), backup = Backup(resets = resets, bestLevel = level)), now).snapshot(now)).jsonObject["firstResetPermille"]?.jsonPrimitive?.int
-        assertEquals(listOf(null, 0, 250, 500, 750, null), (14..19).map { at(it) })
+        assertEquals(listOf(null, 0, 250, 500, 750, null), (17..22).map { at(it) })
         assertEquals(null, at(17, resets = 1))
     }
 

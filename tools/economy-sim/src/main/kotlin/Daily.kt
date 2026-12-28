@@ -44,7 +44,9 @@ internal fun simRules(): com.graviton94.notificationcleaner.core.RuleSet {
         require(simLiveRules)
         val base = com.graviton94.notificationcleaner.core.RuleSet.growthV1()
         val guard = System.getenv("SIM_PHONE_GUARD") != "0"
-        base.copy(deepSteps=System.getenv("SIM_DEEP_STEPS") != "0",phoneGuard=guard,
+        base.copy(setPlay = System.getenv("SIM_FIRST_RESET_LEVEL")?.let {
+            requireNotNull(base.setPlay).copy(firstResetLevel = it.toInt())
+        } ?: base.setPlay, deepSteps=System.getenv("SIM_DEEP_STEPS") != "0",phoneGuard=guard,
             counterBp=if (guard) base.counterBp else 0,relay=if (guard) base.relay else null)
     } else if (simLiveRules) com.graviton94.notificationcleaner.core.RuleSet.live()
         else com.graviton94.notificationcleaner.core.RuleSet()
@@ -355,7 +357,7 @@ fun unlockLevels(): Map<Int, List<String>> {
     r.maxSlotSteps.drop(1).forEach { add(it.first, "덱 최대 ${it.second}") }
     r.minSlotSteps.drop(1).forEach { add(it.first, "덱 최소 ${it.second}") }
     r.eventSlotSteps.forEach { add(it.first, "이벤트 슬롯 ${it.second}") }
-    add(r.resetLevel, "공장 초기화")
+    add(r.setPlay?.firstResetLevel ?: r.resetLevel, "공장 초기화")
     add(r.syncLevel, "클라우드 동기화")
     add(r.callUnlockLevel, "스팸 전화")
     return m
@@ -636,7 +638,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                     if (stopAtLastApp) break@play
                 }
                 // Exploit probe: from week 2, reset the moment Lv25 is reached.
-                if (spam && day >= 7 && s.level >= engine.rules.resetLevel && engine.backupFilesNow(s) > 0) {
+                if (spam && day >= 7 && s.level >= engine.resetLevelFor(s) && engine.backupFilesNow(s) > 0) {
                     s = chooseDeck(spendBackup(engine.factoryReset(s, t)!!), deckPolicy)
                     tl.resetDays += dayOf(t)
                 }
@@ -711,7 +713,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
                 if (scripted == null && audit?.deferPrestige(PrestigeChoice.Sync, engine, s, t) == true) continue
                 val alternative = if (scripted == null) audit?.alternativeToSync(engine, s, t) else null
                 if (alternative == PrestigeChoice.Hold) continue
-                resetInstead = alternative == PrestigeChoice.Reset && s.level >= engine.rules.resetLevel && offer > 0
+                resetInstead = alternative == PrestigeChoice.Reset && s.level >= engine.resetLevelFor(s) && offer > 0
                 if (!resetInstead) {
                     if (nearLastApp) audit?.latePrestigeChoice("sync", s, dayOf(t), tl.activeMin)
                     syncCurrent(gain, gb)
@@ -727,7 +729,7 @@ fun playDays(seed: Long, days: Int, plan: DayPlan, resets: Boolean, spam: Boolea
             bestResetSlope = maxOf(bestResetSlope, resetSlope)
             val resetChoice = if (resetInstead || scripted == PrestigeChoice.Reset) true else if (engine.rules.progressionV3)
                 engine.resetCadenceReady(s) else resetByPolicy || stallSessions >= 3 || engine.resetCadenceReady(s)
-            if (resets && s.level >= engine.rules.resetLevel && offer > 0 && resetChoice && (tl.resetDays.isNotEmpty() || moves >= minMoves)) {
+            if (resets && s.level >= engine.resetLevelFor(s) && offer > 0 && resetChoice && (tl.resetDays.isNotEmpty() || moves >= minMoves)) {
                 if (scripted == null && audit?.deferPrestige(PrestigeChoice.Reset, engine, s, t) == true) continue
                 if (nearLastApp && holdLateReset && !heldResetThisRun && s.level >= s.backup.bestLevel - 1) {
                     heldResetThisRun = true

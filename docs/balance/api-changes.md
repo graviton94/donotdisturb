@@ -1,5 +1,9 @@
 # 화면 계약
 
+## 12/29 첫 초기화 (X11)
+
+state.resetLevel은 계정별 여는 레벨이다. 초기화 이력과 동기화가 모두 없을 때만 22, 이후 19다. 패널 canReset과 resetProgress, 복귀와 레벨업 안내는 이 값을 따른다. 규칙의 resetLevel은 백업파일의 Lv19 기준과 반복 초기화·반복 동기화의 하한이다. 첫 회차 도우미·보정은 기존 Lv19에서 끝나게 유지해 별도의 P 인플레이션을 피했다. 19~21에서 파일이 계산되어도 초기화 버튼을 여는 신호로 쓰지 않는다. 400회 권유는 폐기했다.
+
 ## 12/28 기초 세트 4개: 효과 하나씩 (JY 결정, X12)
 - `deckSynergies[].unit`·`starPlans[].unit`: 방어 `guardNeed`(4/3, 필요한 막은 수), 점화 `feverPermille`(1000/3000), 연쇄 `burstPermille`(250/750), 수다 `replyCount`(1/2). `value`는 숙련까지 더한 값.
 - `relay`는 이제 **수다**(sms·reddit·chat). id는 그대로.
