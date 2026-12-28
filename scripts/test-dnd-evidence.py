@@ -5,37 +5,66 @@ from pathlib import Path
 import runpy
 import sqlite3
 import subprocess
+import tempfile
 import unittest
 
 root = Path(__file__).parent
 probe = runpy.run_path(str(root / 'android-consent.py'))
 
 
-def measurement_counts(db):
-    # Inspect first. Unknown layouts must never become zero-event evidence.
-    counts = {}
-    for table in ('events', 'raw_events', 'queue'):
-        columns = {r[1] for r in db.execute('PRAGMA table_info(' + table + ')')}
-        print('schema', table, sorted(columns))
-        if 'app_id' not in columns:
-            counts[table] = None
-            continue
-        counts[table] = db.execute('SELECT count(*) FROM ' + table + ' WHERE app_id=?',
-                                   (probe['PKG'],)).fetchone()[0]
-    return counts
-
-
 class Evidence(unittest.TestCase):
-    def test_schema_first(self):
-        db = sqlite3.connect(':memory:')
-        try:
-            db.executescript('CREATE TABLE events(app_id TEXT); CREATE TABLE queue(payload BLOB);'
-                             'INSERT INTO events VALUES ("other.app");')
-            self.assertEqual(measurement_counts(db), dict(events=0, raw_events=None, queue=None))
-            db.execute('INSERT INTO events VALUES (?)', (probe['PKG'],))
-            self.assertEqual(measurement_counts(db)['events'], 1)
-        finally:
-            db.close()
+    def test_measured_counts(self):
+        """Real files through the same copy: only our app counts, an unknown layout is never zero."""
+        with tempfile.TemporaryDirectory() as folder:
+            service, local = Path(folder) / 'service.db', Path(folder) / 'local.db'
+
+            def make(path, script):
+                path.unlink(missing_ok=True)
+                db = sqlite3.connect(path)
+                db.executescript(script)
+                db.commit()
+                db.close()
+
+            files = {probe['GMS_DB']: service, probe['APP_DBS'] + 'google_app_measurement_local.db': local}
+
+            class Phone:
+                def shell(self, _, remote, check=True):
+                    return remote if files.get(remote) and files[remote].exists() else 'No such file'
+
+                def adb(self, _, __, remote):
+                    return files[remote].read_bytes()
+
+            tables = ('CREATE TABLE events(app_id TEXT, name TEXT); CREATE TABLE raw_events(app_id TEXT);'
+                      'CREATE TABLE queue(app_id TEXT); INSERT INTO events VALUES ("other.app", "x");')
+            make(service, tables)
+            make(local, 'CREATE TABLE messages(type INTEGER, entry BLOB); INSERT INTO messages VALUES (1, "");')
+            clean = probe['measured'](Phone())
+            self.assertEqual(set(clean.values()), {0})
+            probe['none_measured'](clean, 'test')
+            make(service, tables + 'INSERT INTO events VALUES ("%s", "first_open");' % probe['PKG'])
+            ours = probe['measured'](Phone())
+            self.assertEqual(ours['service.events'], 1)
+            make(local, 'CREATE TABLE messages(type INTEGER, entry BLOB); INSERT INTO messages VALUES (0, "");')
+            self.assertEqual(probe['measured'](Phone())['app.messages'], 1)
+            waiting = probe['measured'](Phone())
+            make(local, 'CREATE TABLE messages(type INTEGER, entry BLOB);')
+            make(service, 'CREATE TABLE events(payload BLOB); CREATE TABLE raw_events(app_id TEXT);'
+                          'CREATE TABLE queue(app_id TEXT);')
+            unknown = probe['measured'](Phone())
+            self.assertIsNone(unknown['service.events'])
+            for counts in (ours, waiting, unknown, {}):
+                with self.assertRaises(RuntimeError):
+                    probe['none_measured'](counts, 'test')
+
+    def test_only_the_form_on_screen_is_tapped(self):
+        def tab(name, **place):
+            return dict(id=name, description=json.dumps(dict(dict(
+                attached=True, visible=True, empty=False, width=1080, height=2100, screenX=0, screenY=80), **place)))
+        tabs = [tab('kept', attached=False, empty=True, width=0), tab('form'), dict(id='old')]
+        shown = probe['on_screen'](tabs)
+        self.assertEqual([t['id'] for t, _ in shown], ['form'])
+        self.assertEqual(probe['tap_point'](shown[0][1], dict(x=196, y=700, dpr=2.75)), (539, 2005))
+        self.assertIsNone(probe['tap_point'](shown[0][1], dict(x=196, y=900, dpr=2.75)))
 
     def test_service_ambiguity_survives_off(self):
         inspect = probe['inspect']

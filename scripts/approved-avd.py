@@ -144,7 +144,7 @@ def run():
     require(len(serials) == 1, 'One fresh AVD required')
     serial = serials[0]
     mode = sys.argv[1]
-    if mode == 'X3':
+    if mode in ('X3', 'X4'):   # X4 reads the measurement service's own counters
         subprocess.run(['adb', '-s', serial, 'root'], check=True)
         subprocess.run(['adb', '-s', serial, 'wait-for-device'], check=True)
     require(subprocess.run(['adb','-s',serial,'shell','pm','path',PKG], capture_output=True).stdout.strip() == b'',
@@ -159,7 +159,8 @@ def run():
             d.adb('forward', 'tcp:9222', 'localabstract:webview_devtools_remote_' + pid)
             # Only use on-screen controls exposed by the consent form. Do not
             # set TCF preferences or invoke a consent callback from the test.
-            js = """(() => {
+            # The page only says where the button is; a real tap on the display presses it.
+            js = """JSON.stringify((() => {
                 const visible = x => x.getClientRects().length && !x.disabled &&
                     getComputedStyle(x).visibility === 'visible';
                 const controls = [...document.querySelectorAll('button,[role=button],a')].filter(visible);
@@ -167,34 +168,48 @@ def run():
                     ['reject',['reject all','decline all','do not consent','refuse all','모두 거부','동의하지 않음']],
                     ['manage',['manage options','manage choices','manage settings','옵션 관리']]]) {
                     const found = controls.filter(e=>choices.includes((e.innerText||'').trim().toLowerCase()));
-                    if (found.length === 1) { found[0].click(); return action; }
+                    if (found.length === 1) {
+                        found[0].scrollIntoView({block: 'nearest'});
+                        const b = found[0].getBoundingClientRect();
+                        return {action, x: b.x + b.width / 2, y: b.y + b.height / 2, dpr: devicePixelRatio};
+                    }
                 }
-                return 'none';
-            })()"""
-            for attempt in (1, 2):
-                Path(f'build/evidence/eea-{attempt}.png').write_bytes(d.adb('exec-out', 'screencap', '-p'))
+                return {action: 'none'};
+            })())"""
+
+            def look():
                 with urllib.request.urlopen('http://127.0.0.1:9222/json', timeout=5) as r:
                     tabs = [x for x in json.load(r) if x.get('type') == 'page' and
                             'appassets.androidplatform.net' not in x['url']]
-                action = 'none'
-                for tab in tabs:
+                shown = consent['on_screen'](tabs)
+                print('Consent WebViews', len(tabs), 'on screen', len(shown))
+                for tab, place in shown:
                     ws = websocket.create_connection(tab['webSocketDebuggerUrl'],timeout=8,suppress_origin=True)
                     try:
                         ws.send(json.dumps(dict(id=2,method='Runtime.evaluate',params=dict(expression=js,returnByValue=True))))
                         while True:
                             reply=json.loads(ws.recv())
                             if reply.get('id') == 2:
-                                action=reply['result']['result'].get('value','none')
+                                spot=json.loads(reply['result']['result'].get('value','{"action":"none"}'))
                                 break
                     finally:
                         ws.close()
-                    if action != 'none':
-                        break
-                print('EEA control:', action, 'extra WebViews:', len(tabs))
-                if action == 'reject':
-                    return True
-                if action == 'manage':
+                    if spot['action'] != 'none':
+                        return spot['action'], consent['tap_point'](place, spot)
+                return 'none', None
+
+            for attempt in (1, 2, 3):
+                Path(f'build/evidence/eea-{attempt}.png').write_bytes(d.adb('exec-out', 'screencap', '-p'))
+                action, point = look()
+                print('EEA control:', action, 'at', point)
+                if point:
+                    d.shell('input', 'tap', str(point[0]), str(point[1]))
                     time.sleep(3)
+                    Path(f'build/evidence/eea-{attempt}-tapped.png').write_bytes(d.adb('exec-out', 'screencap', '-p'))
+                    if action == 'reject':
+                        if look()[0] == 'none':
+                            return True
+                        print('The form is still open after the tap')
                     continue
                 # Accessibility fallback. Some animated screens never become idle.
                 path = f'/sdcard/consent-{attempt}.xml'
@@ -217,7 +232,7 @@ def run():
                 d.shell('input', 'tap', str((x+right)//2), str((y+bottom)//2))
                 return True
             return False
-        code = consent['run'](d, reject=answer)
+        code = consent['run'](d, reject=answer, measure=lambda: consent['measured'](d))
         if code:
             print('::warning::Rejection unverified. No unambiguous reject-all button.')
             raise SystemExit(code)
