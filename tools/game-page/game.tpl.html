@@ -1995,7 +1995,7 @@ button.it .t{text-align:center}
 /* she stands behind the floor's edge: the cut end of the picture is never seen */
 .dg-rm.on::after{content:'';position:absolute;z-index:1;left:0;right:0;bottom:0;height:13px;background:linear-gradient(180deg,#D98413 0 4px,#A35A00 4px)}.dg-rm.on .mi{position:absolute;left:8px;bottom:-9px;width:122px;height:122px;object-fit:contain;object-position:50% 100%}
 .dg-rm.on .t{margin-left:126px;display:grid;justify-items:start}.dg-rm.on .t b{margin:0;font-size:30px}.dg-rm.on .t span{margin-top:6px;font:800 13px/1.1 var(--font)}.dg-rm.on .t i{display:inline-flex;white-space:nowrap;align-items:center;height:28px;margin-top:8px;padding:0 11px 0 6px;border-radius:14px;background:#fff;color:#4A2600;font:900 16px/1 var(--font);box-shadow:0 2px 0 #C67A0060}.dg-rm.on .t i img{width:21px;height:21px;margin-right:5px;object-fit:contain}
-.dg-rl{position:absolute;left:21px;top:104px;bottom:20px;width:9px;border-radius:5px;background:#0006}.dg-rl>i{position:absolute;left:0;right:0;bottom:0;height:var(--v);border-radius:5px;background:linear-gradient(180deg,#FFF3AE,#FFB629)}.dg-rl em{position:absolute;left:50%;bottom:var(--v);width:26px;height:18px;margin:0 0 -9px -13px;border-radius:9px;background:var(--d);box-shadow:0 0 0 1.5px #ffffff9c;font:900 11.5px/18px var(--font);font-style:normal;text-align:center}.dg-rl em.dn{background:#fff;color:var(--c)}.dg-rl img{position:absolute;left:50%;bottom:100%;width:42px;height:42px;margin:0 0 -4px -21px;object-fit:contain;filter:drop-shadow(0 2px 3px #0006)}
+.dg-rl{position:absolute;left:21px;top:116px;bottom:20px;width:9px;border-radius:5px;background:#0006}.dg-rl>i{position:absolute;left:0;right:0;bottom:0;height:var(--v);border-radius:5px;background:linear-gradient(180deg,#FFF3AE,#FFB629)}.dg-rl em{position:absolute;left:50%;bottom:var(--v);width:26px;height:18px;margin:0 0 -9px -13px;border-radius:9px;background:var(--d);box-shadow:0 0 0 1.5px #ffffff9c;font:900 11.5px/18px var(--font);font-style:normal;text-align:center}.dg-rl em.dn{background:#fff;color:var(--c)}.dg-rl img{position:absolute;left:50%;bottom:100%;width:42px;height:42px;margin:0 0 7px -21px;object-fit:contain;filter:drop-shadow(0 2px 3px #0006)}
 /* deck: the game's own tiles; a crown marks a level that comes from the record */
 .dg-box{margin-bottom:10px;padding:12px 12px 13px;border-radius:18px;background:var(--g-card);border:1px solid var(--g-line);font-family:var(--font);color:var(--m-on-surface)}.dg-box h4{display:flex;align-items:center;justify-content:space-between;margin:0;font:800 14.5px/1.2 var(--font)}.dg-box h4 em{display:inline-flex;align-items:center;height:25px;padding:0 10px;border-radius:13px;background:#D9F6E3;color:#0E6B35;font:900 13px/1 var(--font);font-style:normal}.dg-box h4 em.lo{background:#FFE3DF;color:#A8200F}
 .dg-box h5{margin:13px 0 -1px}
@@ -9653,7 +9653,9 @@ const dgKinds = d => `<span class="dg-els">${d.categories.map(k => dgKind(k)).jo
 const dgTickets = d => `<span class="dg-tk">${Array.from({ length: d.entriesTotal }, (_, i) => `<i class="${i < d.entriesLeft ? 'on' : ''}"></i>`).join('')}</span>`;
 const dgPay = r => Object.keys(DG).filter(k => r && r[k] != null).map(k => dgI(DG[k][3]) + '+' + shortOf(r[k], r[k + 'Short'])).join(' ');
 const dgFloorOf = (d, n) => d.floors.find(f => f.floor === n);
-const dgTop = d => Math.min(d.floorCount, (d.bestEver || 0) + 1);   // the highest floor that can be entered
+const dgTop = d => Math.min(d.floorCount || Infinity, (d.bestEver || 0) + 1);   // the highest floor that can be entered: one new floor an entry
+// The tower has no top: the bar shows ten floors at a time, with the gates in them. at: floors already behind you
+const dgLeg = at => { const lo = Math.floor(at / 10) * 10; return { pc: n => clamp((n - lo) * 10, 0, 100), marks: [lo + 5, lo + 10] }; };
 const dgSweep = d => d.entriesLeft > 0 ? d.floors.filter(f => f.canSweep).sort((a, b) => b.floor - a.floor)[0] : null;
 let dgAt = '', dgDeckOn = false, dgFloor = 0, dgBusy = false;   // which dungeon is open, whether its deck is, the floor picked there
 function dgOpen(id, deck = false) { if (id !== dgAt) dgFloor = 0; dgAt = id; dgDeckOn = deck; }
@@ -9676,8 +9678,8 @@ function renderDungeon(b) {
     + known.map(x => {
       const [c, name, art] = DG[x.dungeonId];
       if (!x.unlocked) return `<div class="dg-card lk">${dgI(art, 'a')}<div class="m"><b>${name}</b><u></u><p class="fit1">${$t('why_need_lv', x.unlockLevel)}</p></div></div>`;
-      const at = x.bestEver || 0, pays = dgFloorOf(x, Math.max(1, at)), pc = n => n / x.floorCount * 100, kind = DG_KIND[x.categories[0]];
-      return `<button class="dg-card dg-${c} ${x.entriesLeft ? '' : 'end'}" data-dg="${x.dungeonId}">${kind ? dgI('ui/fx/' + kind[2], 'w') : ''}${dgI(art, 'a')}<div class="m"><b>${name}</b><u>${at}<small>${$t('dg_f')} / ${x.floorCount}</small></u>${dgKinds(x)}${dgTickets(x)}<div class="dg-bar" style="--v:${pc(at)}%"><i></i>${x.floors.filter(f => f.gate).map(f => `<em class="${f.floor <= at ? '' : 'no'}" style="left:${pc(f.floor)}%"></em>`).join('')}</div><p><span>${pays ? $t('dg_once') + dgPay(pays.reward) : ''}</span><span>${x.session?.canResume ? $t('dg_resume', x.session.floor) : x.entriesLeft ? $t('dg_left', x.entriesLeft) : $t('dg_mon')}</span></p></div></button>`;
+      const at = x.bestEver || 0, pays = dgFloorOf(x, Math.max(1, at)), leg = dgLeg(at), kind = DG_KIND[x.categories[0]];
+      return `<button class="dg-card dg-${c} ${x.entriesLeft ? '' : 'end'}" data-dg="${x.dungeonId}">${kind ? dgI('ui/fx/' + kind[2], 'w') : ''}${dgI(art, 'a')}<div class="m"><b>${name}</b><u>${at}<small>${$t('dg_f')}</small></u>${dgKinds(x)}${dgTickets(x)}<div class="dg-bar" style="--v:${leg.pc(at)}%"><i></i>${leg.marks.map(f => `<em class="${f <= at ? '' : 'no'}" style="left:${leg.pc(f)}%"></em>`).join('')}</div><p><span>${pays ? $t('dg_once') + dgPay(pays.reward) : ''}</span><span>${x.session?.canResume ? $t('dg_resume', x.session.floor) : x.entriesLeft ? $t('dg_left', x.entriesLeft) : $t('dg_mon')}</span></p></div></button>`;
     }).join('');
   wireChalTabs(b); fitLines(b);
   b.querySelectorAll('[data-dg]').forEach(x => x.onclick = () => { sfx.snap(); dgOpen(x.dataset.dg); renderSheet(); b.scrollTop = 0; });
@@ -9690,19 +9692,19 @@ const dgTile = (d, a, cls = '') => {
 };
 const dgSlots = d => { const k = d.deck, in_ = k.selectedIds.map(id => k.eligibleApps.find(a => a.id === id)).filter(Boolean); return `<div class="dg-dk">${in_.map(a => dgTile(d, a, 'syn')).join('')}${'<div class="dk-t dg-no">+</div>'.repeat(Math.max(0, k.slots - in_.length))}</div>`; };
 const dgNum = n => Number(n).toLocaleString();
-function dgGoButton(d, label, quiet) {   // what stops a try is said on the button. Dungeons open by level, so a deck with empty slots may still go in
-  const any = d.deck.selectedIds.length > 0;
-  return `<button class="mbtn big ${quiet ? 'tonal' : 'gold' + (d.entriesLeft && any ? ' shine cta' : '')}" id="dg-go" ${why(d.entriesLeft > 0 && any, d.entriesLeft ? $t('dg_fill') : $t('dg_mon'))}>${label}</button>`;
+function dgGoButton(d, label, quiet) {   // what stops a try is said on the button. Dungeons open by level, so a deck needs only its smallest size
+  const need = d.deck.minSize || 1, any = d.deck.selectedIds.length >= need;
+  return `<button class="mbtn big ${quiet ? 'tonal' : 'gold' + (d.entriesLeft && any ? ' shine cta' : '')}" id="dg-go" ${why(d.entriesLeft > 0 && any, d.entriesLeft ? $t('dg_fill', need) : $t('dg_mon'))}>${label}</button>`;
 }
 function renderDgFloors(b, d) {
   const [c, name, art, cur] = DG[d.dungeonId], run = d.session?.canResume ? d.session : null, top = dgTop(d);
-  const f = run ? run.floor : dgFloor = clamp(dgFloor || top, 1, top), at = dgFloorOf(d, f), power = d.deck.power, lack = at ? at.recommendedPower - power : 0, sweep = run ? null : dgSweep(d);
+  const f = run ? run.floor : dgFloor = clamp(dgFloor || top, 1, top), at = dgFloorOf(d, f), power = d.deck.power, lack = at ? at.recommendedPower - power : 0, sweep = run ? null : dgSweep(d), leg = dgLeg(f - 1);
   dgTitle(name, '');
   const pay = x => dgPay(x.reward).replace('+', '');
   const above = [3, 2, 1].map(k => dgFloorOf(d, f + k)).filter(Boolean).map(x => `<button class="dg-rm ${x.gate ? 'gt' : 'up'} ${x.floor - f > 1 ? 'dg-x' : ''} ${x.floor > top ? 'far' : ''}" data-dgf="${x.floor}"><b>${$t('dg_floor', x.floor)}</b>${x.gate ? dgI('ui/fx/spam-mark', 'dg-sm') : ''}<span>${x.gate ? $t('dg_gate') : $t('dg_power', dgNum(x.recommendedPower))}</span><i>${pay(x)}</i></button>`).join('');
   const low = dgFloorOf(d, f - 1);
   b.innerHTML = `<div class="dg-sc dg-${c}"><div class="sk"></div>${dgI('ui/fx/god-rays', 'ry')}<div class="dg-hd"><div><small>${$t('dg_kinds')}</small>${dgKinds(d)}</div><div><small>${$t('dg_ent')}</small>${dgTickets(d)}</div></div>
-    <div class="dg-rl" style="--v:${f / d.floorCount * 100}%"><i></i>${d.floors.filter(x => x.gate && x.floor < d.floorCount).map(x => `<em class="${x.floor < f ? 'dn' : ''}" style="--v:${x.floor / d.floorCount * 100}%">${x.floor}</em>`).join('')}${dgI(art)}</div>
+    <div class="dg-rl" style="--v:${leg.pc(f)}%"><i></i>${leg.marks.map(n => `<em class="${n < f ? 'dn' : ''}" style="--v:${leg.pc(n)}%">${n}</em>`).join('')}${dgI(art)}</div>
     <div class="dg-tw">${above}<div class="dg-rm on">${dgI('ui/mascot/' + (lack > 0 ? 'r02' : 'b08'), 'mi')}<div class="t"><b>${$t('dg_floor', f)}</b><span>${run ? `${shortOf(run.earnedP, run.earnedPShort)} / ${shortOf(run.goalP, run.goalPShort)}` : at ? at.gate ? $t('dg_gate') : $t('dg_power', dgNum(at.recommendedPower)) : ''}</span><i>${run ? $t('dg_rest', run.movesLeft) : at ? pay(at) || $t('dg_nopay') : ''}</i></div></div>${low ? `<button class="dg-rm ok" data-dgf="${low.floor}"><b>${$t('dg_floor', low.floor)}</b><span>${low.weeklyCleared ? $t('dg_done') : $t('dg_was')}</span><i>✓</i></button>` : ''}</div></div>
     <div class="dg-box" ${run ? '' : 'data-dgdeck'}><h4>${$t('dg_deck', dgNum(power))}${run ? '' : `<em class="${lack > 0 ? 'lo' : ''}">${lack > 0 ? $t('dg_short', dgNum(lack)) : $t('dg_enough', f)}</em>`}</h4>${dgSlots(d)}</div>
     <div class="goo dg-g"><div class="${run || sweep ? 'dg-two' : 'dg-one2'}">${run ? `<button class="mbtn tonal big" id="dg-drop">${$t('dg_drop')}</button><button class="mbtn gold big shine cta" id="dg-go">${$t('dg_resume', f)}</button>` : `${sweep ? `<button class="mbtn ${lack > 0 ? 'gold shine cta' : 'tonal'} big" id="dg-sweep">${$t('dg_sweep', sweep.floor)}</button>` : ''}${dgGoButton(d, $t('dg_go', f), sweep && lack > 0)}`}</div></div>`;
@@ -9791,7 +9793,7 @@ function renderDgDeck(b, d) {
   const best = k.autoDeck.length === ids.length && k.autoDeck.every(id => ids.includes(id)), syn = k.synergyKinds.filter(x => n[x]);
   b.innerHTML = `<div class="dg-rul"><p>${dgI('ui/crown')}<span>${$t('dg_rl_lv')}<b>${$t('dg_rl_lv2')}</b></span></p><p>${dgI('ui/set/ticket_star')}<span>${$t('dg_rl_st')}<b>${$t('dg_rl_st2')}</b></span></p></div>
     <div class="dg-box"><h4>${$t('dg_apps', d.categories.map(x => DG_KIND[x]?.[0]).join('·'), `${ids.length}/${k.slots}`)}<em>${$t('dg_power', dgNum(k.power))}</em></h4>${dgSlots(d)}${syn.length ? `<div class="dg-sy">${syn.map(x => dgKind(x, ' ' + n[x])).join('')}</div>` : ''}</div>
-    <div class="dg-box"><h4>${$t('dg_can')}</h4>${k.eligibleApps.length ? '' : `<p class="dg-nil">${$t('dg_none')}</p><button class="btn gold" id="dg-shop">${$t('app_store')}</button>`}${d.categories.map(c => { const l = k.eligibleApps.filter(a => kindOf(a) === c).sort((x, y) => ids.includes(y.id) - ids.includes(x.id) || y.peak - x.peak); return l.length ? `<h5>${dgKind(c)}</h5><div class="dg-dk">${l.map(a => dgTile(d, a, ids.includes(a.id) ? 'dg-in' : '')).join('')}</div>` : ''; }).join('')}</div>
+    <div class="dg-box"><h4>${$t('dg_can')}</h4>${k.eligibleApps.length >= (k.minSize || 1) ? '' : `<p class="dg-nil">${$t('dg_none', k.minSize || 1, k.eligibleApps.length)}</p><button class="btn gold" id="dg-shop">${$t('app_store')}</button>`}${d.categories.map(c => { const l = k.eligibleApps.filter(a => kindOf(a) === c).sort((x, y) => ids.includes(y.id) - ids.includes(x.id) || y.peak - x.peak); return l.length ? `<h5>${dgKind(c)}</h5><div class="dg-dk">${l.map(a => dgTile(d, a, ids.includes(a.id) ? 'dg-in' : '')).join('')}</div>` : ''; }).join('')}</div>
     <div class="goo dg-g"><div class="dg-two"><button class="mbtn tonal big" id="dg-auto" ${why(!best, $t('deck_auto_same'))}>${$t('dg_auto')}</button>${dgGoButton(d, $t('dg_use'))}</div></div>`;
   const save = async (op, args) => { const y = b.scrollTop; if (await dgDo(op, args)) { sfx.snap(); renderSheet(); b.scrollTop = y; } };
   b.querySelectorAll('[data-dgapp]').forEach(x => x.onclick = () => { const id = x.dataset.dgapp, on = ids.includes(id); if (!on && ids.length >= k.slots) return toast($t('dg_full', k.slots), 'info'); save('saveDeck', { ids: (on ? ids.filter(i => i !== id) : [...ids, id]).join(',') }); });

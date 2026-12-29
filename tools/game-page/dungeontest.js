@@ -8,11 +8,11 @@ const app = (id, i, k) => ({ id, peak: 142 - i * 13, stars: [3, 2, 0, 1, 0][i], 
 const dungeon = (id, best, left, x = {}) => {
   const eligibleApps = CAT[id].flatMap(k => POOL[k].map((a, i) => app(a, i, k))); if (id === 'pieces') eligibleApps.push({ id: 'game_monster', peak: 104, stars: 5, mutation: { grade: 1, category: 'Daily', synergyActive: true }, currentLevel: 0, baseCategory: 'Game' });
   const autoDeck = eligibleApps.slice(0, 3).concat(eligibleApps.slice(5, 7)).map(a => a.id);
-  return { dungeonId: id, unlocked: true, unlockLevel: 30, categories: CAT[id], entriesLeft: left, entriesTotal: 3, floorCount: 20, bestEver: best, session: null,
-    floors: Array.from({ length: 20 }, (_, i) => ({ floor: i + 1, goalP: '1000000000', recommendedPower: 4500 + 1350 * i, gate: (i + 1) % 5 === 0, reward: PAY[id](i + 1), weeklyCleared: i + 1 === best, canSweep: i + 1 === best && left > 0 })),
-    deck: { slots: 5, eligibleApps, autoDeck, selectedIds: autoDeck.slice(), power: 14100, synergyKinds: CAT[id] }, ...x };
+  return { dungeonId: id, unlocked: true, unlockLevel: 30, categories: CAT[id], entriesLeft: left, entriesTotal: 3, bestEver: best, session: null,
+    floors: Array.from({ length: 10 }, (_, i) => best - 3 + i).filter(f => f > 0).map(f => ({ floor: f, goalP: '1000000000', recommendedPower: f < 37 ? 4500 + 750 * (f - 1) : 30750 + 250 * (f - 36), gate: f % 5 === 0, reward: PAY[id](f), weeklyCleared: f === best, canSweep: f === best && left > 0 })),
+    deck: { slots: 5, minSize: id === 'p' ? 3 : 4, eligibleApps, autoDeck, selectedIds: autoDeck.slice(), power: best > 100 ? 56100 : 9900, synergyKinds: CAT[id] }, ...x };
 };
-const week = () => ({ weekId: '2026-W53', nextResetUtc: new Date(Date.now() + 2.7e8).toISOString(), revision: 14, dungeons: [dungeon('p', 9, 1, { unlockLevel: 25 }), dungeon('files', 6, 3, { unlockLevel: 40 }), dungeon('pieces', 7, 2, { unlockLevel: 60 }), dungeon('data', 0, 3, { unlocked: false, unlockLevel: 80 })] });
+const week = () => ({ weekId: '2026-W53', nextResetUtc: new Date(Date.now() + 2.7e8).toISOString(), revision: 14, dungeons: [dungeon('p', 137, 1, { unlockLevel: 25 }), dungeon('files', 6, 3, { unlockLevel: 40 }), dungeon('pieces', 7, 2, { unlockLevel: 60 }), dungeon('data', 0, 3, { unlocked: false, unlockLevel: 80 })] });
 (async () => {
   const b = await chromium.launch(), bad = [], p = await b.newPage({ viewport: { width: +VW, height: +VH }, deviceScaleFactor: OUT ? 2 : 1 }), ok = (n, v) => { if (!v) bad.push(n); };
   p.on('pageerror', e => bad.push('error ' + e.message)); p.on('requestfailed', r => bad.push('missing ' + r.url())); p.on('response', r => r.status() === 404 && bad.push('404 ' + r.url()));
@@ -30,7 +30,7 @@ const week = () => ({ weekId: '2026-W53', nextResetUtc: new Date(Date.now() + 2.
   // the fake core: remembers what it is asked and answers in the same shape
   await p.evaluate(() => { window.asked = []; __dg(async (op, a) => { asked.push([op, a]); const w = JSON.parse(JSON.stringify(__dungeon())), d = w.dungeons.find(x => x.dungeonId === a.dungeonId); w.revision++;
     if (op === 'saveDeck') d.deck.selectedIds = a.ids.split(',').filter(Boolean); if (op === 'autoDeck') d.deck.selectedIds = d.deck.autoDeck; let result;
-    if (op === 'sweep') { d.entriesLeft--; if (!d.entriesLeft) d.floors.forEach(f => f.canSweep = false); result = { floor: a.floor, cleared: true, ratioBp: 10000, received: d.floors[a.floor - 1].reward }; }
+    if (op === 'sweep') { d.entriesLeft--; if (!d.entriesLeft) d.floors.forEach(f => f.canSweep = false); result = { floor: a.floor, cleared: true, ratioBp: 10000, received: d.floors.find(f => f.floor === a.floor).reward }; }
     if (op === 'finish') { d.session = null; d.entriesLeft--; result = { floor: 9, cleared: false, ratioBp: 7830, received: { files: '10' } }; }
     return { ok: true, dungeon: w, result }; }); });
   await tap('[data-dg=pieces]'); await p.waitForTimeout(300); ok('opens at the next floor', /8/.test(await T('.dg-rm.on b'))); await shot('d3');
@@ -40,6 +40,7 @@ const week = () => ({ weekId: '2026-W53', nextResetUtc: new Date(Date.now() + 2.
   await tap('[data-dgdeck]'); await p.waitForTimeout(300); await shot('d4');
   ok('best deck is on already', await p.$eval('#dg-auto', x => x.disabled));
   await tap('.dg-dk [data-dgapp=alarm]'); await p.waitForTimeout(200); ok('an app comes out', await p.$$eval('.dg-box:nth-of-type(2) [data-dgapp], .dg-in', a => a.length) && await p.$$eval('.dg-in', a => a.length === 4)); ok('a short deck can still start', await p.$eval('#dg-go', x => !x.disabled)); await shot('d5');
+  await tap('.dg-dk .dg-in[data-dgapp]'); await p.waitForTimeout(200); ok('three apps are too few for this dungeon', await p.$eval('#dg-go', x => x.disabled)); ok('the button says how many', /4/.test(await T('#dg-go') + await p.$eval('#dg-go', x => x.dataset.why || x.title || x.parentNode.textContent))); await tap('#dg-auto'); await p.waitForTimeout(200); await tap('.dg-dk [data-dgapp=alarm]'); await p.waitForTimeout(200);
   await tap('.dg-dk [data-dgapp=game_monster]'); await p.waitForTimeout(200); ok('another goes in', await p.$$eval('.dg-in', a => a.length === 5));
   const n = await p.evaluate(() => asked.length); await tap('.dk-t:not(.dg-in):not(.syn)[data-dgapp]'); await p.waitForTimeout(200); ok('a full deck asks to take one out', await p.evaluate(() => asked.length) === n);
   for (let i = 0; i < 5; i++) { await tap('.dg-dk .dg-in[data-dgapp]'); await p.waitForTimeout(120); } ok('an empty deck cannot start', await p.$eval('#dg-go', x => x.disabled));
@@ -51,7 +52,7 @@ const week = () => ({ weekId: '2026-W53', nextResetUtc: new Date(Date.now() + 2.
   await tap('[data-dg=files]'); await p.waitForTimeout(300); await shot('d7'); await tap('#dg-go'); await p.waitForTimeout(100); ok('resume', await p.evaluate(() => asked[asked.length - 1][0] === 'resume'));
   await tap('#dg-drop'); await p.waitForTimeout(300); await shot('d12'); await tap('#cf-no'); await p.waitForTimeout(200); ok('staying asks nothing', await p.evaluate(() => asked[asked.length - 1][0] === 'resume')); await tap('#dg-drop'); await p.waitForTimeout(200); await tap('#cf-ok'); await p.waitForTimeout(500); ok('a miss pays a part and spends an entry', /10/.test(await T('.dg-gf b')) && await p.evaluate(() => __dungeon().dungeons.find(x => x.dungeonId === 'files').entriesLeft === 2)); ok('failed card', /78%/.test(await T('.dg-pt .bg'))); await shot('d8'); await tap('#dg-a'); await p.waitForTimeout(300); ok('to the deck', await p.$('#dg-auto'));
   await p.evaluate(() => { __dungeon().dungeons.forEach(d => { d.entriesLeft = 0; d.floors.forEach(f => f.canSweep = false); }); __sheet('dungeon'); }); await p.waitForTimeout(600); ok('all done', await p.$$eval('.dg-card.end', a => a.length === 3)); await shot('d9');
-  await tap('[data-dg=p]'); await p.waitForTimeout(300); ok('nothing left this week', await p.$eval('#dg-go', x => x.disabled)); await shot('d10');
+  await tap('[data-dg=p]'); await p.waitForTimeout(300); ok('a tower with no top: ten floors on the bar', await p.$$eval('.dg-rl em', a => a.map(x => x.textContent).join()) === '135,140'); ok('nothing left this week', await p.$eval('#dg-go', x => x.disabled)); await shot('d10');
   await tap('.dg-back'); await p.waitForTimeout(200); await tap('[data-chtab=week]'); await p.waitForTimeout(500); ok('other tabs still open', await p.$('#contest-go'));
   await p.evaluate(() => __dgResult({ floor: 8, cleared: true, ratioBp: 10000, received: { pieces: '2' }, first: { pieces: '3' } }, 7)); await shot('d11');
   await b.close(); console.log(bad.length ? 'FAILED\n' + bad.join('\n') : 'dungeon ok'); process.exit(bad.length ? 1 : 0);
