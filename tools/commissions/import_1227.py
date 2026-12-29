@@ -16,7 +16,7 @@ SHEETS = {
     "ac2": (3, 2, [(f"mascot/pf{i}", 480, "floor") for i in range(1, 7)]),
     "ad": (3, 2, [("frame/ultra", 256, "cell")] + [(f"medal/m{i}", 96, "fit") for i in (1, 2, 3, 4, 0)]),
 }
-SINGLE = "r01 r02 r03 t01 j09 s01 b09 b02 d01 d02 a02 a04 g09 d04 a03 a07 a08 a09 b01 b03 b06 c10 g04 g06 g07 p01 c07".split()
+SINGLE = "r01 r02 r03 t01 j09 s01 b09 b02 d01 d02 a02 a04 g09 d04 a03 a07 a08 a09 b01 b03 b06 c10 g04 g06 g07 p01 c07 v01 v02 v03 v04 v05 v06 v07 u01 u02 u03 u04 u05".split()
 
 
 def key(img, girl=False):
