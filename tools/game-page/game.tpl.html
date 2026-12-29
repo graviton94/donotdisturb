@@ -9651,7 +9651,7 @@ const dgI = (src, cls = '') => `<img class="${cls}" src="img/${src}.webp" alt=""
 const dgKind = (k, tail = '') => DG_KIND[k] ? `<span class="dg-el" style="--k:${DG_KIND[k][1]}">${dgI('ui/fx/' + DG_KIND[k][2])}${DG_KIND[k][0]}${tail}</span>` : '';
 const dgKinds = d => `<span class="dg-els">${d.categories.map(k => dgKind(k)).join('')}</span>`;
 const dgTickets = d => `<span class="dg-tk">${Array.from({ length: d.entriesTotal }, (_, i) => `<i class="${i < d.entriesLeft ? 'on' : ''}"></i>`).join('')}</span>`;
-const dgPay = r => Object.keys(DG).filter(k => r && r[k] != null).map(k => dgI(DG[k][3]) + '+' + shortOf(r[k], r[k + 'Short'])).join(' ');
+const dgPay = r => Object.keys(DG).filter(k => r && r[k] != null && String(r[k]) !== '0').map(k => dgI(DG[k][3]) + '+' + shortOf(r[k], r[k + 'Short'])).join(' ');
 const dgFloorOf = (d, n) => d.floors.find(f => f.floor === n);
 const dgTop = d => Math.min(d.floorCount || Infinity, (d.bestEver || 0) + 1);   // the highest floor that can be entered: one new floor an entry
 // The tower has no top: the bar shows ten floors at a time, with the gates in them. at: floors already behind you
@@ -9817,7 +9817,7 @@ function dgIntro(times) {
 function dgResult(r, wasBest, swept) {
   const d = DGN().dungeons.find(x => x.dungeonId === dgAt), [c, name] = DG[d.dungeonId], h = `${name} ${$t('dg_floor', r.floor)}`, tk = t => `<p class="dg-lf">${dgTickets(d)}${t}</p>`, left = $t('dg_r_left', d.entriesLeft), again = () => renderSheet();
   if (!r.cleared) {
-    const f = dgFloorOf(d, r.floor), retry = f && d.entriesLeft > 0 && d.deck.power >= f.recommendedPower, on = dgCard(c, 'r02', h, Math.floor(r.ratioBp / 100) + '%', (f ? `<div class="dg-vs"><div><small>${$t('dg_r_mine')}</small><b>${dgNum(d.deck.power)}</b></div><i>→</i><div class="nd"><small>${$t('dg_r_need', r.floor)}</small><b>${dgNum(f.recommendedPower)}</b></div></div>` : '') + (Object.keys(r.received || {}).length ? `<div class="dg-gf">${dgI('ui/gift')}<div><small>${$t('dg_r_part')}</small><b>${dgPay(r.received)}</b></div></div>` : '') + tk(d.entriesLeft ? left : $t('dg_mon')), dgTwo($t('dg_edit'), retry ? $t('dg_go', r.floor) : $t('dg_r_up')), 'no');
+    const f = dgFloorOf(d, r.floor), retry = f && d.entriesLeft > 0 && d.deck.power >= f.recommendedPower, on = dgCard(c, 'r02', h, Math.floor(r.ratioBp / 100) + '%', (f ? `<div class="dg-vs"><div><small>${$t('dg_r_mine')}</small><b>${dgNum(d.deck.power)}</b></div><i>→</i><div class="nd"><small>${$t('dg_r_need', r.floor)}</small><b>${dgNum(f.recommendedPower)}</b></div></div>` : '') + (dgPay(r.received) ? `<div class="dg-gf">${dgI('ui/gift')}<div><small>${$t('dg_r_part')}</small><b>${dgPay(r.received)}</b></div></div>` : '') + tk(d.entriesLeft ? left : $t('dg_mon')), dgTwo($t('dg_edit'), retry ? $t('dg_go', r.floor) : $t('dg_r_up')), 'no');
     on('dg-a', () => { dgOpen(d.dungeonId, true); renderSheet(); }); on('dg-z', () => { if (!retry) return openSheet('up'); dgFloor = r.floor; dgStart(null); }); again(); return;
   }
   const best = !swept && r.floor > wasBest, next = dgFloorOf(d, r.floor + 1), cell = (k, n, t) => `<div class="${k}">${$t('dg_floor', n)}<small>${t}</small></div>`, more = d.entriesLeft > 0;
