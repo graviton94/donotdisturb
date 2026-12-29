@@ -151,8 +151,8 @@ fun main(args: Array<String> = emptyArray()) {
     }
     if (args.firstOrNull() == "android-balance-fixture") {
         val engine = Engine(RuleSet.growthV1())   // what the installed app plays, not the examples' rules
-        val level = engine.rules.resetLevel
         val state = engine.newGame(0, 11)
+        val level = engine.resetLevelFor(state)   // the first reset opens later than the repeats
         val deck = Catalog.starter + listOf("flash", "calc", "recorder")
         val fixture = state.copy(level = level, runEarned = engine.rules.levelP(level),
             appLevels = deck.associateWith { if (it in listOf("alarm", "memo")) 10 else 1 }, active = deck.dropLast(1))   // rank 10 opens the first star

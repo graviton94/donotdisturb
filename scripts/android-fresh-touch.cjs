@@ -467,10 +467,15 @@ async function run() {
         }
         check(milestone.footerTap, 'tapping the footer opens the shade');
         if (milestone.footerTap) { back(); await pause(400); }
-      } else if (strict && t > 25 && !testedBattery) {
+      } else if (strict && t > 25 && !testedBattery && await button('#stage-energy')) {
         testedBattery = true;
         const pressed = await tapButton('#stage-energy');
         milestone.energyHelp = pressed && await waitFor(async () => (await screen()).modal === 'hud-detail');
+        if (!milestone.energyHelp && await guideTookOver()) {
+          testedBattery = false; log({ action: 'battery tap', pressed, retry: 'the guide took the screen' });
+          console.log('::notice::Fresh touch the guide took the screen during the battery tap; it is tapped again afterwards');
+          continue;
+        }
         check(milestone.energyHelp, 'tapping swipe energy explains the meter');
         if (milestone.energyHelp) {
           snap('energy-help'); back();
